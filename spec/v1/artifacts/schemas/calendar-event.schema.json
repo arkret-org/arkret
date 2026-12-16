@@ -38,7 +38,7 @@
     "timezone": {
       "type": "string",
       "pattern": "^[A-Za-z][A-Za-z0-9_+-]*(?:/[A-Za-z0-9_+-]+)*$",
-      "description": "Canonical IANA Zone name in the release named by tzdb_version. Producers MUST resolve Link aliases to their canonical Zone before signing per calendar-timezone-registry.json; this pattern only constrains shape."
+      "description": "Canonical IANA Zone name in the release named by tzdb_version. Producers MUST resolve Link aliases to their canonical Zone before signing per contract-registry.json#/calendar_timezone_registry; this pattern only constrains shape."
     },
     "tzdb_version": {
       "type": "string",

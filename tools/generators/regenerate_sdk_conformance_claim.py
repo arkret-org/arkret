@@ -58,19 +58,19 @@ def _b64u(value: bytes) -> str:
 
 def _did_key_public_bytes(value: Any) -> bytes:
     if not isinstance(value, str) or not value.startswith("did:key:z"):
-        raise ValueError("positive claim proof.kid must be an Ed25519 did:key URL")
+        raise ValueError("positive claim proof.verification_method must be an Ed25519 did:key URL")
     multibase = value.split("did:key:", 1)[1].split("#", 1)[0]
     number = 0
     for char in multibase[1:]:
         index = _BASE58_ALPHABET.find(char)
         if index < 0:
-            raise ValueError("positive claim proof.kid is not valid base58btc")
+            raise ValueError("positive claim proof.verification_method is not valid base58btc")
         number = number * 58 + index
     decoded = number.to_bytes((number.bit_length() + 7) // 8, "big")
     leading = len(multibase[1:]) - len(multibase[1:].lstrip("1"))
     decoded = b"\x00" * leading + decoded
     if not decoded.startswith(b"\xed\x01") or len(decoded) != 34:
-        raise ValueError("positive claim proof.kid does not carry an Ed25519 public key")
+        raise ValueError("positive claim proof.verification_method does not carry an Ed25519 public key")
     return decoded[2:]
 
 
@@ -144,7 +144,7 @@ def rebuild(
         if isinstance(case, dict) and case.get("expect_valid")
     )["instance"]
     template_issuer = copy.deepcopy(positive_template["issuer"])
-    template_kid = positive_template["proof"]["kid"]
+    template_kid = positive_template["proof"]["verification_method"]
 
     for case in rebuilt["schema_validation_cases"]:
         if not isinstance(case, dict):
@@ -163,8 +163,7 @@ def rebuild(
             proof.get("signature"),
         )
         instance["issuer"] = copy.deepcopy(template_issuer)
-        proof["kid"] = template_kid
-        proof["signature_algorithm"] = "Ed25519"
+        proof["verification_method"] = template_kid
         overrides = case.get("regeneration_overrides", {})
         if not isinstance(overrides, dict) or set(overrides) - {
             "contract_digest", "signature", "specification_revision",
@@ -183,8 +182,8 @@ def rebuild(
             instance["contract_digest"] = digest
         elif instance.get("contract_digest") == digest:
             instance["contract_digest"] = "sha256:" + "1" * 64
-        if _did_key_public_bytes(proof["kid"]) != public_key:
-            raise ValueError(f"published conformance seed does not derive {name} proof.kid")
+        if _did_key_public_bytes(proof["verification_method"]) != public_key:
+            raise ValueError(f"published conformance seed does not derive {name} proof.verification_method")
         body = {key: value for key, value in instance.items() if key != "proof"}
         proof["signature"] = _b64u(
             signing_key.sign(CLAIM_DOMAIN + canonical_json(body).encode("utf-8"))
@@ -254,7 +253,7 @@ def verify_claim_semantics(
     if not isinstance(proof, dict):
         return False, "missing_proof"
     try:
-        public_key = _did_key_public_bytes(proof.get("kid"))
+        public_key = _did_key_public_bytes(proof.get("verification_method"))
         signature = _b64u_decode(str(proof.get("signature", "")))
         body = {key: value for key, value in claim.items() if key != "proof"}
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey

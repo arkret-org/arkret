@@ -26,7 +26,7 @@ class HttpReadContractsTest(unittest.TestCase):
             ("ak.self.blob.resource.get.v1", "binary_stream"),
             ("ak.self.blob.resource.head.v1", "metadata_headers"),
             ("ak.server.read.describe.v1", "service_describe"),
-            ("ak.edge.push.command.unregister_device.v1", "empty_response"),
+            ("ak.edge.push.device_registration.command.unregister.v1", "empty_response"),
         ):
             with self.subTest(operation_id=operation_id):
                 row = self.operations[operation_id]

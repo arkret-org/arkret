@@ -138,10 +138,10 @@ class ReactionRoutingAndPlaintextContractTest(unittest.TestCase):
         return {
             "version": "1.0",
             "content_type": "application/json",
-            "encryption_scheme": "ak.encryption.epoch_content_aead.v1",
+            "encryption_profile": "ak.encryption.epoch_content_aead.v1",
             "encryption_context": {
                 "epoch": "3",
-                "group_state_ref": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
+                "group_state_event_id": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
                 "routing_context": {
                     "target_ref": target_ref,
                     "routing_tag": routing_tag,
@@ -152,7 +152,7 @@ class ReactionRoutingAndPlaintextContractTest(unittest.TestCase):
                 "protection": {
                     "root_refs": ["sha256:" + "1" * 64],
                     "blob_refs": [],
-                    "backup_refs": ["ak:backup:019a0000-0000-7000-8000-000000000001"],
+                    "backup_ids": ["ak:backup:019a0000-0000-7000-8000-000000000001"],
                 },
             },
             "ciphertext": "Y2lwaGVydGV4dA",

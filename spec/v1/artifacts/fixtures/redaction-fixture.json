@@ -20,7 +20,7 @@
         },
         "tracks": {
           "synthesis": {
-            "is_primary": true
+            "primary": true
           }
         },
         "state": "redacted",
@@ -50,7 +50,7 @@
           "content_type": "application/vnd.arkret.strand+json",
           "encryption_context": {
             "epoch": "7",
-            "group_state_ref": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
+            "group_state_event_id": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
             "content_key_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
             "root_ref": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
             "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
@@ -59,17 +59,17 @@
                 "sha256:1111111111111111111111111111111111111111111111111111111111111111"
               ],
               "blob_refs": [],
-              "backup_refs": [
+              "backup_ids": [
                 "ak:backup:019a0000-0000-7000-8000-000000000001"
               ]
             }
           },
           "ciphertext": "c3ludGhlc2lzQ2lwaGVydGV4dA",
-          "encryption_scheme": "ak.encryption.epoch_content_aead.v1"
+          "encryption_profile": "ak.encryption.epoch_content_aead.v1"
         },
         "tracks": {
           "synthesis": {
-            "is_primary": true
+            "primary": true
           }
         },
         "state": "redacted",
@@ -96,7 +96,7 @@
         "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
         "tracks": {
           "synthesis": {
-            "is_primary": true,
+            "primary": true,
             "content": {
               "kind": "ak.content.text",
               "body": "synthesis track content that redaction MUST have cleared"
@@ -127,13 +127,13 @@
         "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
         "tracks": {
           "synthesis": {
-            "is_primary": true,
+            "primary": true,
             "encrypted_content": {
               "version": "1.0",
               "content_type": "application/vnd.arkret.strand+json",
               "encryption_context": {
                 "epoch": "7",
-                "group_state_ref": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
+                "group_state_event_id": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
                 "content_key_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
                 "root_ref": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
                 "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
@@ -142,13 +142,13 @@
                     "sha256:1111111111111111111111111111111111111111111111111111111111111111"
                   ],
                   "blob_refs": [],
-                  "backup_refs": [
+                  "backup_ids": [
                     "ak:backup:019a0000-0000-7000-8000-000000000001"
                   ]
                 }
               },
               "ciphertext": "c3ludGhlc2lzQ2lwaGVydGV4dA",
-              "encryption_scheme": "ak.encryption.epoch_content_aead.v1"
+              "encryption_profile": "ak.encryption.epoch_content_aead.v1"
             }
           }
         },
@@ -175,7 +175,7 @@
         "realm_id": "ak:realm:ATB8eFsjx2SsBFehta_0LQT_Gm9Fe3YTrFRzNi9_ve_v",
         "tracks": {
           "synthesis": {
-            "is_primary": true
+            "primary": true
           }
         },
         "state": "redacted",
@@ -213,7 +213,7 @@
         },
         "tracks": {
           "synthesis": {
-            "is_primary": true,
+            "primary": true,
             "content": {
               "kind": "ak.content.text",
               "body": "archive is reversible and MUST NOT clear synthesis track content"
@@ -487,13 +487,11 @@
           "canonical_payload_bytes",
           "derived_plaintext"
         ],
-        "legal_hold_ref": null,
         "completed_at": "2026-04-26T00:05:00.000Z",
         "issued_at": "2026-04-26T00:05:00.000Z",
         "proofs": [
           {
             "verification_method": "did:webvh:z6mkfixturecolandexample:coland.example#federation-fanout-key",
-            "payload_digest": "sha256:7777777777777777777777777777777777777777777777777777777777777777",
             "signature": "receipt-signature-base64url-placeholder"
           }
         ],

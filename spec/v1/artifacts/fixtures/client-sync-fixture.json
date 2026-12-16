@@ -127,12 +127,12 @@
         {
           "stream_position": 0,
           "commit_id": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",
-          "previous_commit_ref": null
+          "previous_commit_id": null
         },
         {
           "stream_position": 1,
           "commit_id": "ak:stream_commit:AdA0TA9zF1BPiudM7qe4WqKZLjMn0r7--gKAHqstAWDZ",
-          "previous_commit_ref": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
+          "previous_commit_id": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
         }
       ],
       "expected": "accepted"
@@ -147,12 +147,12 @@
         {
           "stream_position": 0,
           "commit_id": "ak:stream_commit:AQPhm6Di_JMyu-JM932ww_EvyQU0dIIEO2ykFmYb9nD5",
-          "previous_commit_ref": null
+          "previous_commit_id": null
         },
         {
           "stream_position": 1,
           "commit_id": "ak:stream_commit:AV7vv7afIDHnRUHY83MVXptGXTuamEVXCQpGW2DyEFKD",
-          "previous_commit_ref": "ak:stream_commit:AQPhm6Di_JMyu-JM932ww_EvyQU0dIIEO2ykFmYb9nD5"
+          "previous_commit_id": "ak:stream_commit:AQPhm6Di_JMyu-JM932ww_EvyQU0dIIEO2ykFmYb9nD5"
         }
       ],
       "expected": "accepted"
@@ -167,7 +167,7 @@
         {
           "stream_position": 0,
           "commit_id": "ak:stream_commit:AdXXBmSFeH5Gv-mZ8hWlS4P6lpGPDKYhkl_djKbSdjNL",
-          "previous_commit_ref": null
+          "previous_commit_id": null
         }
       ],
       "expected": "accepted"
@@ -182,12 +182,12 @@
         {
           "stream_position": 0,
           "commit_id": "ak:stream_commit:AQPhm6Di_JMyu-JM932ww_EvyQU0dIIEO2ykFmYb9nD5",
-          "previous_commit_ref": null
+          "previous_commit_id": null
         },
         {
           "stream_position": 2,
           "commit_id": "ak:stream_commit:AV7vv7afIDHnRUHY83MVXptGXTuamEVXCQpGW2DyEFKD",
-          "previous_commit_ref": "ak:stream_commit:AQPhm6Di_JMyu-JM932ww_EvyQU0dIIEO2ykFmYb9nD5"
+          "previous_commit_id": "ak:stream_commit:AQPhm6Di_JMyu-JM932ww_EvyQU0dIIEO2ykFmYb9nD5"
         }
       ],
       "expected": "rejected",

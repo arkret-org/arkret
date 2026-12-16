@@ -187,7 +187,7 @@ class StateSelectorEndpointGateTest(unittest.TestCase):
             write = write_of(registry, "ak.member.state", "member_state")
             write["state_selector"] = {
                 "kind": "canonical_json",
-                "field": "payload.member_id",
+                "field": "payload.member_actor_id",
             }
 
         reported = self._newly_reported(mutate)

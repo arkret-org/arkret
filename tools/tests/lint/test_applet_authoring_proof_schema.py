@@ -24,16 +24,18 @@ class AppletAuthoringProofSchemaTest(unittest.TestCase):
             {"$ref": cls.schema["$id"] + "#/$defs/managed_actor_proof"}, registry=registry
         )
         cls.proof = {
-            "kind": "detached_jws",
             "verification_method": "did:web:station.example#notary-key",
-            "payload_digest": "sha256:" + "01" * 32,
             "created_at": "2026-09-07T00:00:00.000Z",
             "audience_id": "ak:did_core:web:service.example",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..c2lnbmF0dXJl",
+            "signature": "A" * 86,
         }
 
     def test_typed_audience_and_closed_shape(self):
         self.validator.validate(self.proof)
+        legacy = dict(self.proof, kind="detached_jws", jws="eyJhbGciOiJFZDI1NTE5In0..c2lnbmF0dXJl")
+        self.assertFalse(self.validator.is_valid(legacy))
+        del legacy["signature"]
+        self.assertFalse(self.validator.is_valid(legacy))
         for audience in (None, [], [self.proof["audience_id"]],
                          "did:web:service.example", "https://service.example"):
             with self.subTest(audience=audience):

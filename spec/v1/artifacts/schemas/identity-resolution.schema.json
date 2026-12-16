@@ -171,7 +171,7 @@
       "additionalProperties": false
     },
     "method_history_evidence": {
-      "description": "Adapter-routed evidence. evidence_kind is the single-source discriminator: the receiver resolves it through did-method-adapter-registry.json method_evidence_kind, which is unique across active adapters, to exactly one active adapter for this versioned schema. The evidence carries no adapter_version; an adapter change requires a new schema/operation version rather than a registry drift under the same wire shape. Unknown evidence kinds fail closed.",
+      "description": "Adapter-routed evidence. evidence_kind is the single-source discriminator: the receiver resolves it through contract-registry.json#/did_method_adapter_registry method_evidence_kind, which is unique across active adapters, to exactly one active adapter for this versioned schema. The evidence carries no adapter_version; an adapter change requires a new schema/operation version rather than a registry drift under the same wire shape. Unknown evidence kinds fail closed.",
       "oneOf": [
         {
           "$ref": "#/$defs/webvh_method_history_evidence"
@@ -188,7 +188,7 @@
       "type": "object",
       "description": "Owner-committed current did and method-native history position. For a deterministic method, method_history_head and version_id use the adapter-defined deterministic canonical values; they are never omitted.",
       "x-arkret-adapter-derived": {
-        "registry": "registry/did-method-adapter-registry.json",
+        "registry": "registry/contract-registry.json#/did_method_adapter_registry",
         "members": [
           "did",
           "method_history_head",
@@ -244,7 +244,7 @@
           "maxLength": 512
         },
         "resolution_event_ref": {
-          "$ref": "./event-envelope.schema.json#/$defs/event_ref"
+          "$ref": "./event-envelope.schema.json#/$defs/event_id"
         },
         "updated_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
@@ -454,8 +454,8 @@
           "description": "Maximum number of post-genesis predecessor resolution Events to disclose, counted backwards from current_resolution_event. 0 discloses the current head only. A value outside the closed range is param_invalid; an implementation MUST NOT substitute a private cap.",
           "x-arkret-member-role": "count"
         },
-        "after_resolution_event_ref": {
-          "$ref": "./event-envelope.schema.json#/$defs/event_ref",
+        "after_resolution_event_id": {
+          "$ref": "./event-envelope.schema.json#/$defs/event_id",
           "description": "Known ancestor already held by the caller. The disclosed segment stops exclusively at it, so only the unknown suffix is returned. It MUST be the genesis Event or an accepted ak.identity.resolution.update in this account's current lineage; a ref outside that lineage is param_invalid with reason resolution_history_ancestor_unknown. Supplying it with max_predecessor_event_count 0 is param_invalid, because a zero limit discloses no predecessor and the cursor could not apply."
         }
       },
@@ -479,7 +479,7 @@
         "predecessor_resolution_events",
         "predecessor_resolution_commits",
         "accepted_commit",
-        "history_complete"
+        "has_more"
       ],
       "properties": {
         "account_id": {
@@ -517,7 +517,7 @@
         "predecessor_resolution_events": {
           "type": "array",
           "maxItems": 256,
-          "description": "Post-genesis resolution update Events preceding current_resolution_event, ordered from the current event's immediate predecessor toward older events and contiguous with no gaps. The genesis Event is carried separately and MUST NOT be repeated here. The segment ends at whichever comes first: request max_predecessor_event_count items, the exclusive request after_resolution_event_ref ancestor, or head 0. A server MAY return a shorter contiguous segment than requested when a response bound applies, MUST NOT return more items than max_predecessor_event_count, and MUST NOT skip an intermediate Event.",
+          "description": "Post-genesis resolution update Events preceding current_resolution_event, ordered from the current event's immediate predecessor toward older events and contiguous with no gaps. The genesis Event is carried separately and MUST NOT be repeated here. The segment ends at whichever comes first: request max_predecessor_event_count items, the exclusive request after_resolution_event_id ancestor, or head 0. A server MAY return a shorter contiguous segment than requested when a response bound applies, MUST NOT return more items than max_predecessor_event_count, and MUST NOT skip an intermediate Event.",
           "items": {
             "$ref": "#/$defs/resolution_update_event"
           }
@@ -534,13 +534,13 @@
           "$ref": "./stream-commit.schema.json",
           "description": "The authority-signed StreamCommit that accepted current_resolution_event in the Principal Control Realm stream."
         },
-        "history_complete": {
+        "has_more": {
           "type": "boolean",
-          "description": "True exactly when the disclosed segment reaches its requested stop condition: head 0, or the exclusive after_resolution_event_ref ancestor. False means disclosure was truncated and next_audit_cursor is present. Omitted history is unknown rather than absent."
+          "description": "True when more history remains before the requested stop (head 0 or exclusive ancestor). Omitted history is unknown."
         },
         "next_audit_cursor": {
-          "$ref": "./event-envelope.schema.json#/$defs/event_ref",
-          "description": "Present exactly when history_complete is false. Resolve payload.expected_commit_id of the oldest disclosed resolution Event (current when no predecessors are disclosed) to its exact accepted covering StreamCommit in this Account PCR lineage, then return that Commit event_ref. No envelope precondition, whole-value guard, payload echo or unrelated Commit supplies this predecessor. Omitted history is unknown."
+          "$ref": "./event-envelope.schema.json#/$defs/event_id",
+          "description": "Present exactly when has_more is true. Resolve payload.expected_commit_id of the oldest disclosed resolution Event (current when no predecessors are disclosed) to its exact accepted covering StreamCommit in this Account PCR lineage, then return that Commit event_id. No envelope precondition, whole-value guard, payload echo or unrelated Commit supplies this predecessor. Omitted history is unknown."
         },
         "method_history_evidence": {
           "$ref": "#/$defs/method_history_evidence"
@@ -551,12 +551,12 @@
         {
           "if": {
             "properties": {
-              "history_complete": {
-                "const": false
+              "has_more": {
+                "const": true
               }
             },
             "required": [
-              "history_complete"
+              "has_more"
             ]
           },
           "then": {
@@ -697,38 +697,13 @@
       },
       "additionalProperties": false
     },
-    "current_principal_request_body": {
-      "type": "object",
-      "required": [
-        "request_id",
-        "account_id"
-      ],
-      "properties": {
-        "request_id": {
-          "$ref": "./account-operations.schema.json#/$defs/request_id"
-        },
-        "account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-max-canonical-bytes": 65536
-    },
     "current_principal_response_body": {
       "type": "object",
       "required": [
-        "request_id",
-        "account_id",
         "principal_control_realm_id",
         "resolution_projection"
       ],
       "properties": {
-        "request_id": {
-          "$ref": "./account-operations.schema.json#/$defs/request_id"
-        },
-        "account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id"
-        },
         "principal_control_realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },

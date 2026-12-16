@@ -79,16 +79,16 @@ class RosterClientRoleTests(unittest.TestCase):
     def test_self_cannot_use_unprojected_peer_result(self):
         def mutate(name, data):
             if name == "contract-registry.json":
-                row = next(x for x in data["operation_registry"]["operations"] if x["operation_id"] == "ak.self.mls.read.roster_authority.v1")
+                row = next(x for x in data["operation_registry"]["operations"] if x["operation_id"] == "ak.self.mls.roster_authority.read.resolve.v1")
                 row["response_schema_ref"] = "schemas/mls-roster-authority.schema.json#/$defs/roster_read_response_body"
         self.assertTrue(self.run_gate(mutate))
 
     def test_member_selector_cannot_require_prejoin_genesis_or_open_shape(self):
-        for field in ("genesis_event_ref", "additionalProperties"):
+        for field in ("genesis_event_id", "additionalProperties"):
             def mutate(name, data):
                 if name == "mls-roster-authority.schema.json":
                     row = data["$defs"]["mls_member_roster_authority_read_request_body"]
-                    if field == "genesis_event_ref":
+                    if field == "genesis_event_id":
                         row["required"].append(field)
                         row["properties"][field] = {"type": "string"}
                     else:
@@ -98,7 +98,7 @@ class RosterClientRoleTests(unittest.TestCase):
     def test_self_cannot_use_peer_selector(self):
         def mutate(name, data):
             if name == "contract-registry.json":
-                row = next(x for x in data["operation_registry"]["operations"] if x["operation_id"] == "ak.self.mls.read.roster_authority.v1")
+                row = next(x for x in data["operation_registry"]["operations"] if x["operation_id"] == "ak.self.mls.roster_authority.read.resolve.v1")
                 row["request_schema_ref"] = "schemas/mls-roster-authority.schema.json#/$defs/mls_roster_authority_read_request_body"
         self.assertTrue(self.run_gate(mutate))
 
@@ -151,7 +151,7 @@ class RosterClientRoleTests(unittest.TestCase):
             self.assertTrue(self.run_gate(mutate))
 
     def test_agent_recovery_fact_cannot_become_a_boolean_or_open_claim(self):
-        for field in ("event_ref", "authorization_event_ref", "verification_method"):
+        for field in ("event_id", "authorization_event_id", "verification_method"):
             def mutate(name, data):
                 if name == "authority-commit-operations.schema.json":
                     data["$defs"]["agent_runtime_historical_signer_fact"]["required"].remove(field)

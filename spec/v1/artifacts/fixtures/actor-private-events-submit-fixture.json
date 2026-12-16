@@ -1019,12 +1019,12 @@
         "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
         "push_route": "apns_main",
         "expected_server_revision": 0,
-        "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
         "push_gateway_id": "ak:did_core:webvh:z6mkpushgatewayservice",
         "encryption_key": "hpke-public-key",
         "capabilities": [
           "blind_wakeup"
-        ]
+        ],
+        "registration_intent_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       }
     },
     {
@@ -1039,7 +1039,8 @@
         "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
         "push_route": "apns_main",
         "revoked": true,
-        "expected_server_revision": 1
+        "expected_server_revision": 1,
+        "registration_intent_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       }
     },
     {
@@ -1059,8 +1060,7 @@
           "realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV"
         },
         "request_canonical_digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
-        "expires_at": "2026-09-26T02:00:00.000Z",
-        "created_at": "2026-09-26T00:55:00.000Z"
+        "expires_at": "2026-09-26T02:00:00.000Z"
       }
     },
     {
@@ -1144,23 +1144,13 @@
       "schema_ref": "schemas/read-cursor.schema.json",
       "expect_valid": true,
       "instance": {
-        "realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-        "actor_id": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:web:owner.example",
-            "station_id": "ak:did_core:web:station.example"
-          }
-        },
-        "device_id": "ak:device:01964137-0000-7000-8000-00000000000a",
         "read_scope": {
           "kind": "realm"
         },
         "position": {
           "event_id": "ak:event:AXrw54_r8iPVFSBGJhTZduzx5vRg62wu8bdDrUhCm9hR",
           "hlc": "019641370000-0000-0000000a"
-        },
-        "schema": "ak.schema.read_cursor.v1"
+        }
       }
     }
   ]

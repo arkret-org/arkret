@@ -38,9 +38,9 @@ libp2p）属于 **binding extension profile**，core 实现 **不要求** 提供
 `ak.self.account.stream.subscribe.v1` 与 `ak.self.committed_event.stream.subscribe.v1` 的 NDJSON 多帧序列必须按各自 frame schema 与下列完整 trace 断言测试；逐帧 JSON Schema validation 不能替代序列测试：
 
 - 必须固化并执行的 frame 序列约束（散文真相源见 client-sync.md 与 signal.md，本节集中列举其 testable 形式；Account 与 Events 分别约束）：
-  1. 对 `ak.self.account.stream.subscribe.v1`：`catchup=true` 时，`catchup_complete` 之前 MUST 至少出现一个基线 `delta` frame；`catchup=false` 时 MUST NOT 出现 `catchup_complete`。对 `ak.self.committed_event.stream.subscribe.v1`：数据帧为 `committed_event`（无 `delta` 帧）；`catchup=true` 且确无可投递项时允许合法的空追赶直接以携带 `cursor` 的 `catchup_complete` 结束，`catchup=false` 时 MUST NOT 出现 `catchup_complete`。
+  1. 对 `ak.self.account.stream.subscribe.v1`：`catchup_requested=true` 时，`catchup_complete` 之前 MUST 至少出现一个基线 `delta` frame；`catchup_requested=false` 时 MUST NOT 出现 `catchup_complete`。对 `ak.self.committed_event.stream.subscribe.v1`：数据帧为 `committed_event`（无 `delta` 帧）；`catchup_requested=true` 且确无可投递项时允许合法的空追赶直接以携带 `cursor` 的 `catchup_complete` 结束，`catchup_requested=false` 时 MUST NOT 出现 `catchup_complete`。
   2. `dropped` frame MUST 携带 `cursor`；服务端无可用补齐 cursor 时 MUST 改发 `resync_required`（不带 cursor），MUST NOT 发送无 cursor 的 `dropped`。
-  3. Account 的 `delta` / `checkpoint` / `catchup_complete` 与 Events 的 `committed_event` / `checkpoint` / `catchup_complete` MUST 携带 `cursor`；`heartbeat` / `resync_required` / `unauthorized` / `quarantined`（仅影响可披露的确切流）与 Signal 的 `call_media_lease`（仅内存态）MUST NOT 推进任何业务 cursor，且未选流的 tail 不得被推进。
+  3. Account 的 `delta` / `checkpoint` / `catchup_complete` 与 Events 的 `checkpoint` / `catchup_complete` MUST 携带 `cursor`；Events 的 `committed_event` 禁止携带游标，初始检查点和重放按 client-sync.md §4.1；`heartbeat` / `resync_required` / `unauthorized` / `quarantined`（仅影响可披露的确切流）与 Signal 的 `call_media_lease`（仅内存态）MUST NOT 推进任何业务 cursor，且未选流的 tail 不得被推进。
   4. 客户端用作下一次 `after=` 的位置只来自合法且匹配已选订阅过滤的 cursor-bearing frame 的 `cursor`；不带 cursor 的控制帧或跨流不匹配帧不得推进重连位置。
 - 对 Account Subscribe，六种控制帧均不得携带账户聚合数据：`catchup_complete`、`checkpoint`、`dropped` 必须携带 `cursor`；`heartbeat`、`resync_required`、`unauthorized` 不得携带 `cursor`。仅 `dropped` 和 `resync_required` 可选携带 `reconnect_after_ms`；该字段不改变帧序列或重连位置。
 - Stream 帧的事件驱动 schema MAY 另由 AsyncAPI 文档作 informative 补充；AsyncAPI 不改变本节 vector 的 normative 判定，也不改变 §1 的 core transport 锁定。
@@ -88,31 +88,31 @@ Transport binding MUST 映射到 `artifacts/registry/contract-registry.json#oper
 | `ak.server.read.describe.v1` | 返回服务 DID、service type、profile、feature、binding 与限制。 |
 | `ak.root.identity.read.resolve.v1` | 解析 DID，返回 DID document 与 normalized principal view。 |
 | `ak.root.identity.log.read.list.v1` | 获取 DID key log。 |
-| `ak.root.identity.command.submit_did_operation.v1` | 提交 DID 更新操作。 |
+| `ak.root.identity.did_operation.command.submit.v1` | 提交 DID 更新操作。 |
 | `ak.self.events.command.submit.v1` | endpoint-specific closed union：普通 Event、MLS Commit、四 Event DC founding 原子 unit 或 membership compensation 原子 unit。 |
 | `ak.self.committed_event.resource.get.v1` | 按 ID 读取单个 Event。 |
 | `ak.self.committed_event.read.scan.v1` | 按获准的单个 authority stream 与 `stream_position` 连续查询 Event；不使用 cursor。 |
 | `ak.self.committed_event.stream.subscribe.v1` | 订阅获准 stream 的增量流，可选 bounded catch-up replay。 |
 | `ak.peer.events.command.submit.v1` | 唯一 peer Event ingress；closed union 严分 `authority_forward` 单提交、bounded `committed_replication` 与 `registered_atomic_unit`。 |
 | `ak.peer.committed_event.read.scan.v1` | federation peer 按获准的单个 authority stream 与 `stream_position` 拉取或回填 Event；不使用 cursor。 |
-| `ak.peer.contacts.command.submit.v1` | federation peer以closed XOR投递原签名`ak.contact.*` fact、对应source-signed acceptance receipt与可刷新current proof；不得承载`ak.direct_conversation.bound`、共享Realm Event或unsigned service row。 |
-| `ak.self.contact.command.scope_update.v1` | Contact issuer-local signed full-set scope replacement，固定`phase=prepare\|commit`。 |
+| `ak.peer.contact.command.submit.v1` | federation peer以closed XOR投递原签名`ak.contact.*` fact、对应source-signed acceptance receipt与可刷新current proof；不得承载`ak.direct_conversation.bound`、共享Realm Event或unsigned service row。 |
+| `ak.self.contact.scope.command.update.v1` | Contact issuer-local signed full-set scope replacement，固定`phase=prepare\|commit`。 |
 | `ak.self.actor_private_events.command.submit.v1` | controller 携带 `Authorization: DPoP <session_grant>` 与 `DPoP: <dpop_proof_jws>` 在自己的 Account Authority 提交 `ak.agent.participation.set` 等私有事件；不产生 Realm Event、不走 peer relay。 |
 | `ak.self.account.read.viewer.v1` | 当前 holder 的账号主体自读；响应使用 signed handle claim / ref / digest。 |
 | `ak.self.account.stream.subscribe.v1` | 客户端账号视角聚合同步入口；HTTP binding 使用 `AccountSubscribeFrame` NDJSON account-aggregate frame stream。 |
-| `ak.gate.account.exchange.create_handoff.v1` | OIDC code 换 DPoP-bound account handoff，并返回 binding / identity-creation lease 状态；不是 session grant。 |
+| `ak.gate.account.authentication_handoff.exchange.create.v1` | OIDC code 换 DPoP-bound account handoff，并返回 binding / identity-creation lease 状态；不是 session grant。 |
 | `ak.gate.account.command.register.v1` | 凭 live CSPRNG 租约与根控制证明单次提交完成人类账号注册、PCR 创世与首个会话签发。 |
 | `ak.gate.account.command.register.v1` | 注册 / account binding；account-first 分支内部发布客户端签名的 DID inception 并按 account/principal/operation digest 幂等绑定；不接受裸 `handle` 或 root secret。 |
-| `ak.gate.account.command.revoke_session.v1` | 撤销 session grant；不撤销 device authorization。 |
-| `ak.self.blob.upload.create.v1` | 上传 blob。 |
+| `ak.gate.account.session_grant.command.revoke.v1` | 撤销 session grant；不撤销 device authorization。 |
+| `ak.self.blob.command.upload.v1` | 上传 blob。 |
 | `ak.self.blob.resource.get.v1` | 获取 blob 或下载授权。 |
-| `ak.edge.push.command.register_device.v1` | 注册推送设备和推送网关。 |
+| `ak.edge.push.device_registration.command.register.v1` | 注册推送设备和推送网关。 |
 | `ak.edge.push.command.notify.v1` | 投递脱敏唤醒。 |
-| `ak.edge.applet.command.transaction.v1` | 向 Applet 推送事件批次。 |
+| `ak.edge.applet.transaction.command.submit.v1` | 向 Applet 推送事件批次。 |
 | `ak.edge.applet.read.describe.v1` | 查询 Applet profile、namespace 与限制。 |
 | `ak.self.device_messages.command.send.v1` | 将 to-device message 批次放入目标设备短期队列；HTTP binding 是 `POST /_arkret/self/device-messages`，因其语义是 send/fanout command，而不是 URI 资源替换。 |
 | `ak.self.keys.read.lookup.v1` / `ak.peer.keys.read.lookup.v1` | 关系门控的设备验签公钥与信任状态目录查询。 |
-| `ak.self.keys.backups.resource.replace.v1` / `ak.self.keys.backups.read.list.v1` / `ak.self.keys.backups.command.unlock.v1` / `ak.self.keys.backups.command.delete.v1` | 加密密钥备份对象存储、枚举、解锁取回与删除。 |
+| `ak.self.keys.backups.resource.replace.v1` / `ak.self.keys.backups.read.list.v1` / `ak.self.keys.backups.command.unlock.v1` / `ak.self.keys.backups.command.erase.v1` | 加密密钥备份对象存储、枚举、解锁取回与删除。 |
 
 > **Federation peer surface（规范性）**：跨服务器互通必须使用 `/_arkret/peer/*` HTTP trust surface 和 `ak.peer.*` operation_id。`/_arkret/self/*` 只承接当前 principal / 已授权自服务会话的攻击面，不承接 federation server-to-server wire。**联邦接收收敛为单轨**：`POST /_arkret/peer/events`（`ak.peer.events.command.submit.v1`）是唯一的 federation Event 接收轨，但 wire 必须命中闭合的 `authority_forward | committed_replication | registered_atomic_unit` 分支之一。forward 只由 current authority 首次接纳；replication 必须携 source Event+StreamCommit 并且只持久化副本；atomic unit 只能使用 registry 已登记 unit kind 并整组成功或零写。实现私有 peer 入站轨、schema 外 batch 或跨分支字段 MUST NOT 作为跨 deployment 互通入口（详见 [`federation.md` §4.1](./federation.md)）。
 
@@ -126,7 +126,7 @@ HTTP/JSON 是默认 profile：
 
 - JSON request / response 使用 UTF-8。
 - 生产环境使用 HTTPS。
-- 写操作使用 `Idempotency-Key` header 或 body 内 `idempotency_key`。
+- 写操作使用 `Idempotency-Key` header。
 
 > **PQ-hybrid TLS 传输层姿态（canonical 表述）**：本节是 TLS PQ-hybrid 义务的真相源。生产 v1 部署的 service-to-service（federation peer）与 client-service TLS 1.3 连接 SHOULD 支持并优先协商混合后量子 group `X25519MLKEM768`（TLS 1.3 hybrid named group，经典 X25519 + ML-KEM-768 / NIST FIPS 203；`draft-ietf-tls-ecdhe-mlkem-05`）。`ak.profile.high_security_organization.v1`、`ak.profile.sovereign_deployment.v1` 及继承它们的 profile 下，service-to-service 与 client-service 连接 MUST 协商 `X25519MLKEM768`；对端不提供该 group 时 MUST fail closed，MUST NOT 静默降级到纯经典 key exchange。default profile MAY 在对端不支持该 group 时回落到经典 TLS 1.3 key exchange，但 MUST 把该连接记录为 `transport_pq=not_negotiated`（或等价部署探针证据），并且 MUST NOT 宣称该连接具备 Harvest-Now-Decrypt-Later resistant transport posture。该姿态把 HNDL 缓解扩到仅靠 TLS 保护、不进 MLS / E2EE 的传输面（联邦 transaction 元数据、public plaintext Realm 内容、directory / sync 流量），不改任何 canonical `operation_id`、binding、Arkret wire envelope / schema / object model，也不触碰 envelope `scheme` / `version`，与请求级 RFC 9421 签名正交。高安全 / sovereign conformance 验证为 deployment-profile 握手探针：握手完成后检查协商出的 TLS named group 是否等于 `X25519MLKEM768`，并验证对端不提供时 fail closed，而非 object-model conformance vector。完整威胁论据见 [`../security/server-threat-model.md` §2.4](../security/server-threat-model.md)；联邦链路呼应见 [`federation.md` §3.2](./federation.md)；sovereign / 高安全部署的探针落地见 [`sovereign-deployment.md` §3 / §11](./sovereign-deployment.md)。
 - 核心 HTTP 流 MUST 使用 OpenAPI 登记的 `application/x-ndjson`。可选 WebSocket 的通道及帧使用 [WebSocket 绑定](./websocket-binding.md)定义；信号载荷遵循[信号 Schema](../../artifacts/schemas/signal-envelope.schema.json)。
@@ -154,7 +154,7 @@ extension profile slot，不具有可互操作的 wire format、operation mappin
 
 ### 6.1 Per-operation HTTP 伴生 binding（normative）
 
-与上述 service-wide 替代 transport 不同，**per-operation HTTP 伴生 binding** 指仍运行在 HTTPS 之上、只覆盖单个 canonical `operation_id` 的替代 HTTP 交互形态（例如 `ak.self.blob.upload.create.v1` 的 tus 可续传上传 binding，见 [`../crypto-media/media-and-blob.md` §2.1](../crypto-media/media-and-blob.md)）。这类 binding：
+与上述 service-wide 替代 transport 不同，**per-operation HTTP 伴生 binding** 指仍运行在 HTTPS 之上、只覆盖单个 canonical `operation_id` 的替代 HTTP 交互形态（例如 `ak.self.blob.command.upload.v1` 的 tus 可续传上传 binding，见 [`../crypto-media/media-and-blob.md` §2.1](../crypto-media/media-and-blob.md)）。这类 binding：
 
 - MUST 由 core 规范文档直接 normative 化（含 operation 映射、认证/capability 复用、错误语义与 discovery 声明），不要求独立 `ak.profile.binding.<transport>.v1` profile；
 - MUST 以对应 exact `ak.feature.*.v1` id 在 `describe.supported_features` 声明，并通过已登记

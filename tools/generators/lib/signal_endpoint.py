@@ -5,7 +5,7 @@ from functools import lru_cache
 from tools.artifact_lint.core import ARTIFACTS, schema_validator
 from tools.generators.lib.content_history import jcs, unb64
 
-FIELDS = ["actor_id", "endpoint", "authorization_event_ref", "signature_key_base64url"]
+FIELDS = ["actor_id", "endpoint", "authorization_event_id", "signature_key_base64url"]
 CONTEXT_SCHEMA = "schemas/content-encryption.schema.json#/$defs/endpoint"
 CONTEXT_ENCODING = "UTF8(RFC8785_JCS(SignalSenderDomain)); direct closed endpoint object bytes, without prehashing or JSON string wrapping"
 MAX_COUNTER = (1 << 64) - 1

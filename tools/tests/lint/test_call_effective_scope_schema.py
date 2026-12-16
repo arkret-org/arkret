@@ -69,11 +69,11 @@ class CallEffectiveScopeSchemaTest(unittest.TestCase):
             "kind": "call_media_lease", "scope_ref": scope,
             "call_id": self.invitation["call_id"], "actor_id": self.invitation["inviter_actor_id"],
             "endpoint": {"kind": "agent_runtime", "verification_method": "did:web:runtime.example#agent"},
-            "authorization_event_ref": "ak:event:" + "A" * 44,
+            "authorization_event_id": "ak:event:" + "A" * 44,
             "roster_join_commit_id": "ak:stream_commit:" + "A" * 44,
             "granted_media": self.invitation["media"], "call_key_access_revision": "0",
             "issued_at": "2026-12-12T12:00:00.000Z",
-            "authority_valid_until": "2026-12-12T12:01:00.000Z",
+            "authority_expires_at": "2026-12-12T12:01:00.000Z",
         })
 
     def test_closed_invitation_reuses_signed_realm_fixture(self):

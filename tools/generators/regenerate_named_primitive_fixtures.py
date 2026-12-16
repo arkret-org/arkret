@@ -118,7 +118,7 @@ def build(name, source):
             replacements[alias[digest_field]] = digest
             alias[field] = preimage
             if field == 'event_preimage_canonical_bytes_utf8':
-                replacements[alias['event_ref']] = 'ak:event:' + b64(b'\x01' + bytes.fromhex(digest[7:]))
+                replacements[alias['event_id']] = 'ak:event:' + b64(b'\x01' + bytes.fromhex(digest[7:]))
         result = replace_values(result, replacements)
         # The exporter context is JSON; its epoch uses the canonical full-width representation.
         try:
@@ -155,9 +155,17 @@ def build(name, source):
     elif name == 'websocket-binding-fixture.json':
         case = next(row for row in result['frame_schema_cases'] if row['name'] == 'signal_data')
         frame = json.loads(case['wire_utf8'])
-        envelope = frame['payload']['envelope']
-        unsigned = {key: value for key, value in envelope.items() if key != 'proof'}
-        envelope['proof']['envelope_digest'] = sha(canonical(unsigned))
+        envelope = frame['payload']
+        proof = envelope['proof']
+        proof.pop('envelope_digest', None)
+        unsigned = {k:v for k,v in envelope.items() if k != 'proof'}
+        transcript = dict(context='ak.signal_proof.v1', envelope_digest=sha(canonical(unsigned)),
+                          created_at=envelope['sent_at'], verification_method=proof['verification_method'])
+        transcript.update({k: envelope[k] for k in ('sender_actor_id', 'sender_device_id') if k in envelope})
+        transcript.update({k: proof[k] for k in ('domain','audience') if k in proof})
+        signer = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+        frame['delivery_authority']['key']['public_key_base64url'] = b64(signer.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw))
+        proof['signature'] = b64(signer.sign(canonical(transcript).encode()))
         case['wire_utf8'] = canonical(frame)
     elif name == 'expected-state-digest-kat-fixture.json':
         # current-state.md section 2: no domain prefix, just the canonical

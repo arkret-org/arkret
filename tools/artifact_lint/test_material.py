@@ -592,7 +592,7 @@ def check_did_key_artifact_values(lint: Lint) -> None:
                     or (producer.startswith("ak:did_core:key:") and isinstance(value, str)
                         and value.startswith("did:" + producer.removeprefix("ak:did_core:") + "#"))
                     or node.get("sender_kind") == "agent"
-                    or "agent_authorization_event_ref" in node
+                    or "agent_authorization_event_id" in node
                 )
                 is_agent_proof = node.get("proof_kind") == "agent_key_proof"
                 is_agent_direct_contact_signer = set(node) == {
@@ -607,9 +607,10 @@ def check_did_key_artifact_values(lint: Lint) -> None:
                 } or (
                     key == "leaf_signature_key" and "agent_id" in node
                 ) or (
-                    key == "kid" and producer.startswith("ak:did_core:key:")
+                    key == "verification_method" and producer.startswith("ak:did_core:key:")
                 ) or (
-                    key == "kid" and ("private_key_seed" in node or "signature_algorithm" in node or pointer.endswith("/recipient_durable_receipt/signature"))
+                    (key == "kid" and "private_key_seed" in node)
+                    or (key == "verification_method" and pointer.endswith("/recipient_durable_receipt/signature"))
                 )
                 if (
                     (
@@ -626,8 +627,7 @@ def check_did_key_artifact_values(lint: Lint) -> None:
                     ):
                         continue
                     if (
-                        key == "kid"
-                        and ("private_key_seed" in node or "signature_algorithm" in node or pointer.endswith("/recipient_durable_receipt/signature"))
+                        key == "kid" and "private_key_seed" in node
                         and _decode_did_key(value)[1] is None
                     ):
                         continue
@@ -1066,18 +1066,15 @@ def check_sdk_claim_contract_binding(lint: Lint) -> None:
         if not isinstance(proof, dict):
             lint.fail(_claim_fixture_path(), f"{name}.proof must be an object")
             continue
-        if proof.get("signature_algorithm") != "Ed25519":
-            lint.fail(_claim_fixture_path(), f"{name}.proof.signature_algorithm must be Ed25519")
-            continue
         if Ed25519PublicKey is None:  # pragma: no cover - CI installs cryptography.
             lint.fail(_claim_fixture_path(), "cryptography is required to verify the claim signature")
             continue
-        kid = proof.get("kid")
+        kid = proof.get("verification_method")
         public_key = _public_key_from_did_key_url(kid)
         if public_key is None:
             lint.fail(
                 _claim_fixture_path(),
-                f"{name}.proof.kid must be a did:key URL whose multibase value carries the "
+                f"{name}.proof.verification_method must be a did:key URL whose multibase value carries the "
                 f"Ed25519 public key so the signature can be verified: {kid!r}",
             )
             continue

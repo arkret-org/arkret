@@ -10,6 +10,9 @@ from jsonschema.exceptions import ValidationError
 
 import tools.generators.lib.recovery_scope_cleanup as m
 import tools.checks.check_content_history_contract as contract_tests
+from tools.generators.lib.recovery_scope_cleanup import project_self_delivery
+
+
 class RecoveryScopeFollowupTest(unittest.TestCase):
     setUpClass = classmethod(contract_tests.ContentHistoryContractTest.setUpClass.__func__)
     validate = contract_tests.ContentHistoryContractTest.validate
@@ -30,7 +33,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
 
     def test_verified_census_fences_before_participation_result(self):
         old = {'endpoint': self.authorization['replacement']['endpoint'],
-               'authorization_event_ref': self.entry['genesis_event_ref']}
+               'authorization_event_id': self.entry['genesis_event_id']}
         key = m.Ed25519PrivateKey.from_private_bytes(bytes.fromhex(self.f['origin_signing_seed_hex']))
         source = m.sign({**self.authorization, 'superseded_endpoints': [old]}, key, source=True)
         route = {**self.route, 'superseded_endpoints': [old]}
@@ -119,10 +122,10 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
                 entry = copy.deepcopy(self.entry)
                 if kind in {'human_pcr', 'user_managed_agent_pcr'}:
                     entry['effective_scope'] = self.inventory['pcr_cut']['stream_ref']
-                    entry['genesis_event_ref'] = 'ak:event:' + entry['effective_scope']['realm_id'].split(':', 2)[2]
+                    entry['genesis_event_id'] = 'ak:event:' + entry['effective_scope']['realm_id'].split(':', 2)[2]
                 f = m.fixture(self.inventory['replacement'], entry, self.inventory['pcr_cut'], scope_kind=kind)
                 after = f['handoff']
-                self.validate('content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_response_body', after['self_deliveries']['removed'])
+                self.validate('content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_response_body', project_self_delivery(after['self_deliveries']['removed']))
                 m.verify_signature(after['authorization'], after['current_delivery']['origin_public_key'], source=True)
                 m.verify_signature(after['deliveries']['removed']['delivery_attestation'], after['current_delivery']['governor_public_key'], delivery=True)
                 if kind == 'direct':
@@ -172,9 +175,9 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
                    'event_id': 'ak:event:' + m.b64(b'\x01' + bytes([212]) * 32),
                    'commit_id': 'ak:stream_commit:' + m.b64(b'\x01' + bytes([213]) * 32)}
         result = {'state': 'rekeyed', 'effective_scope': self.entry['effective_scope'],
-                  'genesis_event_ref': self.entry['genesis_event_ref'], 'winning_commit': winning,
+                  'genesis_event_id': self.entry['genesis_event_id'], 'winning_commit': winning,
                   'remaining_old_leaf_count': 0, 'root_refs': ['sha256:' + '1' * 64],
-                  'backup_refs': ['ak:backup:019b0000-0000-7000-8000-000000000001']}
+                  'backup_ids': ['ak:backup:019b0000-0000-7000-8000-000000000001']}
         self.validate('content-encryption.schema.json#/$defs/scope_cleanup', result)
         native = {'winning_commit': winning, 'current_eligible': True, 'accepted_rfc_complete': True,
                   'all_old_endpoints_removed': True, 'roots_and_backups_durable': True,
@@ -223,7 +226,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         self.assertIn('已有rekeyed终局的episode不得再首次签发retirement', prose)
         mapping = json.loads((root / 'spec/v1/artifacts/registry/operations-error-mapping.json').read_text(encoding='utf-8'))
         selected = [row for row in mapping['operations'] if row['operation_id'] in {
-            'ak.self.mls.command.reconcile_recovery_scope.v1', 'ak.peer.mls.command.reconcile_recovery_scope.v1'}]
+            'ak.self.mls.recovery_scope.command.reconcile.v1', 'ak.peer.mls.recovery_scope.command.reconcile.v1'}]
         self.assertEqual(len(selected), 2)
         for row in selected:
             self.assertIn('first retirement without a prior terminal', row['description'])
@@ -234,12 +237,12 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         target = {'kind': 'realm',
                   'realm_id': 'ak:realm:' + m.b64(b'\x01' + bytes([221]) * 32)}
         entry = {**self.entry, 'effective_scope': target,
-                 'genesis_event_ref': 'ak:event:' + m.b64(b'\x01' + bytes([223]) * 32)}
+                 'genesis_event_id': 'ak:event:' + m.b64(b'\x01' + bytes([223]) * 32)}
         f = m.fixture(self.inventory['replacement'], entry, self.inventory['pcr_cut'],
                       scope_kind='personal_sidecar', terminal_source_ref=self.inventory['pcr_cut'])
         after = f
         self.validate('content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_response_body',
-                      after['self_deliveries']['removed'])
+                      project_self_delivery(after['self_deliveries']['removed']))
         m.verify_self_retirement(after['self_deliveries']['removed'], after['authorization'], f['inventory'],
             entry, f['reader_authority'], f['historical_completion_basis'], after['current_delivery'],
             '2026-11-09T00:00:03.000Z')
@@ -255,13 +258,13 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         target = {'kind': 'realm',
                   'realm_id': 'ak:realm:' + m.b64(b'\x01' + bytes([224]) * 32)}
         entry = {**self.entry, 'effective_scope': target,
-                 'genesis_event_ref': 'ak:event:' + m.b64(b'\x01' + bytes([225]) * 32)}
+                 'genesis_event_id': 'ak:event:' + m.b64(b'\x01' + bytes([225]) * 32)}
         upstream = copy.deepcopy(self.historical['scope_cut'])
         upstream['event_id'] = 'ak:event:' + m.b64(b'\x01' + bytes([226]) * 32)
         upstream['commit_id'] = 'ak:stream_commit:' + m.b64(b'\x01' + bytes([229]) * 32)
         f = m.fixture(self.inventory['replacement'], entry, self.inventory['pcr_cut'], scope_kind='personal_sidecar', terminal_source_ref=upstream)
         response = f['self_deliveries']['terminated']
-        self.validate('content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_response_body', response)
+        self.validate('content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_response_body', project_self_delivery(response))
         proof = m.verify_self_retirement(response, f['authorization'], f['inventory'], entry, f['reader_authority'],
             f['historical_completion_basis'], f['current_delivery'], '2026-11-09T00:00:03.000Z')
         self.assertEqual(proof['scope_cut']['stream_ref'], target)
@@ -281,7 +284,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
     def test_direct_keeps_its_fixed_governor(self):
         target = {'kind': 'realm', 'realm_id': 'ak:realm:' + m.b64(b'\x01' + bytes([227]) * 32)}
         entry = {**self.entry, 'effective_scope': target,
-                 'genesis_event_ref': 'ak:event:' + m.b64(b'\x01' + bytes([228]) * 32)}
+                 'genesis_event_id': 'ak:event:' + m.b64(b'\x01' + bytes([228]) * 32)}
         f = m.fixture(self.inventory['replacement'], entry, self.inventory['pcr_cut'], scope_kind='direct')
         self.assertNotEqual(target, f['inventory']['pcr_cut']['stream_ref'])
         self.assertEqual(f['inventory']['actor_id'], self.inventory['actor_id'])
@@ -391,22 +394,22 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
     def successor_context(self, state='rekeyed', extra_predecessor=None):
         f = copy.deepcopy(self.f['combination_boundaries']['continuous_recovery'])
         if extra_predecessor is not None:
-            refs = sorted(f['authorization']['predecessor_authorization_event_refs'] + [extra_predecessor])
+            refs = sorted(f['authorization']['predecessor_authorization_event_ids'] + [extra_predecessor])
             key = m.Ed25519PrivateKey.from_private_bytes(bytes.fromhex(self.f['origin_signing_seed_hex']))
             # Reserve the two additional Human recovery-unit positions. This
             # branch has a distinct final authorization/cut from the base case.
             ref = 'ak:event:' + m.b64(b'\x01' + bytes([253]) * 32)
-            f['inventory']['replacement']['authorization_event_ref'] = ref
-            f['inventory']['authorization_event_ref'] = ref
+            f['inventory']['replacement']['authorization_event_id'] = ref
+            f['inventory']['authorization_event_id'] = ref
             f['inventory']['pcr_cut'].update(event_id=ref,
                 commit_id='ak:stream_commit:' + m.b64(b'\x01' + bytes([252]) * 32), stream_position=5)
-            f['reader']['authorization_event_ref'] = ref
+            f['reader']['authorization_event_id'] = ref
             from tools.generators.lib.content_history import inventory_digest
             f['authorization'] = m.sign({**f['authorization'], 'replacement': f['inventory']['replacement'],
-                'inventory_digest': inventory_digest(f['inventory']), 'predecessor_authorization_event_refs': refs}, key, source=True)
+                'inventory_digest': inventory_digest(f['inventory']), 'predecessor_authorization_event_ids': refs}, key, source=True)
             f['rekey_native']['replacement'] = f['inventory']['replacement']
             f['coverage']['supersedes_chain'][-1] = ref
-            f['route']['predecessor_authorization_event_refs'] = refs
+            f['route']['predecessor_authorization_event_ids'] = refs
             f['historical']['authorization'] = f['authorization']
         source = f['authorization']
         m.qualify_source(source, f['inventory'], self.entry, f['reader'], f['route'],
@@ -488,7 +491,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         result['winning_commit']['event_id'] = 'ak:event:' + m.b64(b'\x01' + bytes([238]) * 32)
         result['winning_commit']['commit_id'] = 'ak:stream_commit:' + m.b64(b'\x01' + bytes([239]) * 32)
         result['root_refs'] = ['sha256:' + '2' * 64]
-        result['backup_refs'] = ['ak:backup:019b0000-0000-7000-8000-000000000002']
+        result['backup_ids'] = ['ak:backup:019b0000-0000-7000-8000-000000000002']
         old_native = {**f['rekey_native'], 'replacement': self.authorization['replacement'],
                       'winning_commit': result['winning_commit'], 'accepted_commit_refs': [result['winning_commit']]}
         m.complete_scope_rekey(terminals, blockers, self.authorization, result, old_native)
@@ -573,13 +576,13 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
             return m.transport_replay(outer, 'origin', 'self', source, True,
                 lambda: m.observe_delivery(observations, source, lambda: compute(source)))
         pending = observe(f['authorization'])
-        self.validate('content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_response_body', pending)
+        self.validate('content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_response_body', project_self_delivery(pending))
         m.satisfy_predecessor_obligation(terminals, obligations, records, blockers,
                                          self.authorization, f['authorization'], native)
         self.assertEqual(observe(f['authorization']), pending)
         fresh = m.sign({**f['authorization'], 'delivery_challenge_base64url': m.b64(bytes([108]) * 32)}, origin, source=True)
         response = observe(fresh)
-        self.validate('content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_response_body', response)
+        self.validate('content-encryption.schema.json#/$defs/recovery_scope_cleanup_self_response_body', project_self_delivery(response))
         self.assertEqual(m.verify_self_retirement(response, fresh, f['inventory'], self.entry, f['reader'],
             f['historical'], f['route'], '2026-11-09T00:10:04.000Z'), f['retirement_results']['removed']['retirement_proof'])
 
@@ -590,7 +593,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
                     {'retained_fence_endpoint_ids': []}, {'all_admission_paths_closed': False},
                     {'all_old_endpoints_removed': False}, {'source_cleanup_digest': 'sha256:' + '0' * 64},
                     {'coverage_source_ref': {**self.historical['scope_cut'], 'stream_position': 999}},
-                    {'genesis_event_ref': 'foreign-genesis'}, {'subject_actor_id': {'kind': 'foreign'}},
+                    {'genesis_event_id': 'foreign-genesis'}, {'subject_actor_id': {'kind': 'foreign'}},
                     {'effective_scope': {'kind': 'foreign'}} ]
         for change in changes:
             with self.subTest(change=change):
@@ -618,7 +621,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         f, terminals, _, obligations, records, blockers, native = self.successor_context()
         for old in [{**self.authorization, 'replacement': {**self.authorization['replacement'],
                          'actor_id': {'kind': 'foreign'}}},
-                    {**self.authorization, 'inventory_entry': {**self.entry, 'genesis_event_ref': 'foreign'}},
+                    {**self.authorization, 'inventory_entry': {**self.entry, 'genesis_event_id': 'foreign'}},
                     f['authorization']]:
             with self.subTest(old=old), self.assertRaises(ValueError):
                 m.satisfy_predecessor_obligation(terminals, obligations, records, blockers, old, f['authorization'], native)
@@ -629,22 +632,22 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
 
     def test_multiple_predecessors_require_individual_causal_settlement_and_conflicts_preserve_first(self):
         middle = copy.deepcopy(self.authorization)
-        middle['replacement']['authorization_event_ref'] = 'ak:event:' + m.b64(b'\x01' + bytes([237]) * 32)
+        middle['replacement']['authorization_event_id'] = 'ak:event:' + m.b64(b'\x01' + bytes([237]) * 32)
         middle['replacement']['endpoint']['device_id'] = 'ak:device:019a0000-0000-7000-8000-000000000005'
         middle_key = m.Ed25519PrivateKey.from_private_bytes(bytes([239]) * 32)
         middle['replacement']['signature_key_base64url'] = m.b64(middle_key.public_key().public_bytes(m.Encoding.Raw, m.PublicFormat.Raw))
         origin = m.Ed25519PrivateKey.from_private_bytes(bytes.fromhex(self.f['origin_signing_seed_hex']))
-        middle = m.sign({**middle, 'predecessor_authorization_event_refs': [self.authorization['replacement']['authorization_event_ref']],
+        middle = m.sign({**middle, 'predecessor_authorization_event_ids': [self.authorization['replacement']['authorization_event_id']],
                          'attested_at': '2026-11-09T00:06:00.000Z',
                          'expires_at': '2026-11-09T00:11:00.000Z'}, origin, source=True)
         f, terminals, _, obligations, records, blockers, native = self.successor_context(
-            extra_predecessor=middle['replacement']['authorization_event_ref'])
+            extra_predecessor=middle['replacement']['authorization_event_id'])
         mid_key = m.scope_episode_identity(middle)
         old_key = m.scope_episode_identity(self.authorization)
         obligations[mid_key] = {**copy.deepcopy(obligations[old_key]), 'request_digest': m.request_digest(middle),
                                 'intent_bytes': m.jcs(m.request_intent(middle))}
         blockers.add(mid_key)
-        native['supersedes_chain'].insert(1, middle['replacement']['authorization_event_ref'])
+        native['supersedes_chain'].insert(1, middle['replacement']['authorization_event_id'])
         m.satisfy_predecessor_obligation(terminals, obligations, records, blockers,
                                          self.authorization, f['authorization'], native)
         self.assertEqual(blockers, {mid_key})
@@ -679,15 +682,15 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         source = f['authorization']
         key = m.Ed25519PrivateKey.from_private_bytes(bytes.fromhex(self.f['origin_signing_seed_hex']))
         missing = copy.deepcopy(source)
-        missing.pop('predecessor_authorization_event_refs')
+        missing.pop('predecessor_authorization_event_ids')
         with self.assertRaises(ValidationError):
             self.validate('content-encryption.schema.json#/$defs/recovery_scope_cleanup_authorization', missing)
         ledger = {}
         with self.assertRaises(m.FirstFinalizationRejected):
             m.settle_intent(ledger, source, True, None)
-        for refs in [[], source['predecessor_authorization_event_refs'] * 2,
-                     [source['replacement']['authorization_event_ref']]]:
-            changed = m.sign({**source, 'predecessor_authorization_event_refs': refs,
+        for refs in [[], source['predecessor_authorization_event_ids'] * 2,
+                     [source['replacement']['authorization_event_id']]]:
+            changed = m.sign({**source, 'predecessor_authorization_event_ids': refs,
                 'delivery_challenge_base64url': m.b64(bytes([109]) * 32)}, key, source=True)
             before = copy.deepcopy(ledger)
             with self.subTest(refs=refs), self.assertRaises(ValueError):
@@ -696,7 +699,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'duplicate_conflict'):
                 m.reserve_intent(ledger, changed)
             self.assertEqual(ledger, before)
-        tampered = {**source, 'predecessor_authorization_event_refs': []}
+        tampered = {**source, 'predecessor_authorization_event_ids': []}
         with self.assertRaises(InvalidSignature):
             m.verify_signature(tampered, f['route']['origin_public_key'], source=True)
 
@@ -705,7 +708,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         before = copy.deepcopy((terminals, records, blockers))
         with self.assertRaises(ValueError):
             m.satisfy_predecessor_obligation(terminals, obligations, records, blockers, self.authorization,
-                {**f['authorization'], 'predecessor_authorization_event_refs': []}, native)
+                {**f['authorization'], 'predecessor_authorization_event_ids': []}, native)
         self.assertEqual((terminals, records, blockers), before)
 
         self.assertFalse(m.successor_completion_ready(terminals, obligations, records, f['authorization'], []))
@@ -751,7 +754,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
                 self.assertTrue(m.successor_completion_ready(terminals, obligations, records,
                     third['authorization'], [self.authorization], self.custodies(records, third['coverage'])))
                 source = f['authorization'] if earlier else third['authorization']
-                self.assertEqual(records[old]['successor_authorization_event_ref'], source['replacement']['authorization_event_ref'])
+                self.assertEqual(records[old]['successor_authorization_event_ref'], source['replacement']['authorization_event_id'])
                 if earlier:
                     self.assertEqual(m.jcs(records[old]), original)
                 saved = copy.deepcopy((records, blockers))
@@ -777,7 +780,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
                    {'handoff_import_complete': False}, {'retained_fence_endpoint_ids': []},
                    {'closed_admission_ids': []}, {'record_digest': 'sha256:' + '0' * 64},
                    {'actor_id': {'kind': 'foreign'}}, {'effective_scope': {'kind': 'foreign'}},
-                   {'genesis_event_ref': 'foreign'}]
+                   {'genesis_event_id': 'foreign'}]
         for change in changes + [None]:
             with self.subTest(change=change):
                 current = {} if change is None else {old: {**custody[old], **change}}
@@ -806,11 +809,11 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         second = copy.deepcopy(self.f['combination_boundaries']['continuous_recovery'])
         third = copy.deepcopy(self.f['combination_boundaries']['satisfaction_reuse'])
         a1, a2 = self.authorization, second['authorization']
-        refs = sorted([a1['replacement']['authorization_event_ref'], a2['replacement']['authorization_event_ref']])
+        refs = sorted([a1['replacement']['authorization_event_id'], a2['replacement']['authorization_event_id']])
         origin = m.Ed25519PrivateKey.from_private_bytes(bytes.fromhex(self.f['origin_signing_seed_hex']))
         # This scenario freezes both pending ancestors before E3 is registered.
-        third['authorization'] = m.sign({**third['authorization'], 'predecessor_authorization_event_refs': refs}, origin, source=True)
-        third['route']['predecessor_authorization_event_refs'] = refs
+        third['authorization'] = m.sign({**third['authorization'], 'predecessor_authorization_event_ids': refs}, origin, source=True)
+        third['route']['predecessor_authorization_event_ids'] = refs
         fourth = m.satisfaction_reuse_fixture(self.f, third, third['authorization'], third['rekeyed'],
             third['rekey_native'], third['coverage'], seed=248, ordinal=4, minute=30, predecessor_refs=refs)
         for step, now in [(third, '2026-11-09T00:20:03.000Z'), (fourth, '2026-11-09T00:30:03.000Z')]:
@@ -843,7 +846,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
             [(a1, fourth['coverage']), (a2, native2)], self.custodies(records, fourth['coverage']))
         self.assertFalse(blockers)
         self.assertEqual(m.jcs(records[k1]), original)
-        self.assertEqual(records[k2]['successor_authorization_event_ref'], fourth['authorization']['replacement']['authorization_event_ref'])
+        self.assertEqual(records[k2]['successor_authorization_event_ref'], fourth['authorization']['replacement']['authorization_event_id'])
         self.assertTrue(m.successor_completion_ready(terminals, obligations, records, fourth['authorization'],
             [a1, a2], self.custodies(records, fourth['coverage'])))
 
@@ -934,7 +937,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
     def test_exact_commit_ref_index_rejects_aliases_and_candidate_native_mirror_tampering(self):
         f = self.f['combination_boundaries']['continuous_recovery']
         result, native = f['rekeyed'], f['rekey_native']
-        for field, value in [('event_id', self.authorization['replacement']['authorization_event_ref']),
+        for field, value in [('event_id', self.authorization['replacement']['authorization_event_id']),
                              ('commit_id', 'ak:stream_commit:' + m.b64(b'\x01' + bytes([255]) * 32)),
                              ('stream_position', 999), ('stream_ref', self.inventory['pcr_cut']['stream_ref'])]:
             with self.subTest(field=field):

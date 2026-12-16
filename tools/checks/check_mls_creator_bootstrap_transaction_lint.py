@@ -61,23 +61,23 @@ class MlsCreatorBootstrapTransactionLintTest(unittest.TestCase):
     def test_committed_tree_passes(self) -> None:
         self.assertEqual(self._run(), [])
 
-    def test_timestamp_mismatch_cannot_be_accepted_winner(self) -> None:
+    def test_invalid_clock_cannot_be_accepted_winner(self) -> None:
         def mutate(fixture):
             fixture["timestamp_gate_cases"][1]["expected"]["timestamp_eligible_as_accepted_winner"] = True
         self.assertTrue(any("does not recompute" in e for e in self._run(mutate_fixture=mutate)))
 
-    def test_timestamp_mismatch_cannot_write_accepted_effects(self) -> None:
+    def test_invalid_clock_cannot_write_accepted_effects(self) -> None:
         def mutate(fixture):
             fixture["timestamp_gate_cases"][1]["expected"]["mismatch_accepted_effects"] = ["public_blob", "genesis_slot"]
         self.assertTrue(any("does not recompute" in e for e in self._run(mutate_fixture=mutate)))
 
-    def test_timestamp_comparison_uses_actual_signed_fields(self) -> None:
+    def test_duplicate_payload_clock_is_forbidden(self) -> None:
         def mutate(fixture):
             fixture["timestamp_gate_cases"][0]["event"]["payload"]["created_at"] = "2026-10-02T12:41:42.286Z"
         self.assertTrue(any("does not recompute" in e for e in self._run(mutate_fixture=mutate)))
 
-    def test_timestamp_all_scopes_and_directions_are_required(self) -> None:
-        for index in range(6):
+    def test_timestamp_all_scopes_and_presence_cases_are_required(self) -> None:
+        for index in range(9):
             with self.subTest(index=index):
                 errors = self._run(mutate_fixture=lambda f: f["timestamp_gate_cases"].pop(index))
                 self.assertTrue(any("every scope" in e for e in errors))
@@ -86,7 +86,7 @@ class MlsCreatorBootstrapTransactionLintTest(unittest.TestCase):
         def mutate(catalog):
             row = next(r for r in catalog["event_kind_registry"]["event_kinds"] if r["event_kind"] == "ak.mls.genesis")
             row["genesis_timestamp_contract"]["comparison"] = "one_millisecond_tolerance"
-        self.assertTrue(any("exact equality" in e for e in self._run(mutate_contract=mutate)))
+        self.assertTrue(any("one signed clock" in e for e in self._run(mutate_contract=mutate)))
 
     def test_timestamp_schema_annotation_cannot_drift(self) -> None:
         def mutate(schema):

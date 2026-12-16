@@ -181,16 +181,16 @@ class StateWriteContractTest(unittest.TestCase):
             (artifacts / "registry" / "event-kind-registry.json").write_text(
                 json.dumps({"event_kinds": event_kinds}), encoding="utf-8"
             )
-            (artifacts / "registry" / "current-state-registry.json").write_text(
+            (artifacts / "registry" / "contract-registry.json").write_text(
                 json.dumps(
-                    {
+                    {"current_state_registry": {
                         "state_kinds": [
                             {
                                 "state_kind": "probe_result",
                                 "schema_ref": "schemas/probe.schema.json#/$defs/probe_result_result",
                             }
                         ]
-                    }
+                    }}
                 ),
                 encoding="utf-8",
             )
@@ -211,7 +211,7 @@ class StateWriteContractTest(unittest.TestCase):
                 mock.patch.object(
                     gate,
                     "CURRENT_RESULT_REGISTRY",
-                    artifacts / "registry" / "current-state-registry.json",
+                    artifacts / "registry" / "contract-registry.json",
                 ),
             ):
                 gate.check_result_write_contracts(lint)
@@ -288,16 +288,16 @@ class StateWriteContractTest(unittest.TestCase):
             (artifacts / "registry" / "event-kind-registry.json").write_text(
                 json.dumps({"event_kinds": []}), encoding="utf-8"
             )
-            (artifacts / "registry" / "current-state-registry.json").write_text(
+            (artifacts / "registry" / "contract-registry.json").write_text(
                 json.dumps(
-                    {
+                    {"current_state_registry": {
                         "state_kinds": [
                             {
                                 "state_kind": "probe_result",
                                 "schema_ref": "schemas/probe.schema.json#/$defs/missing",
                             }
                         ]
-                    }
+                    }}
                 ),
                 encoding="utf-8",
             )
@@ -314,7 +314,7 @@ class StateWriteContractTest(unittest.TestCase):
                 mock.patch.object(
                     gate,
                     "CURRENT_RESULT_REGISTRY",
-                    artifacts / "registry" / "current-state-registry.json",
+                    artifacts / "registry" / "contract-registry.json",
                 ),
             ):
                 gate.check_result_write_contracts(lint)

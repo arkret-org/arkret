@@ -2,7 +2,7 @@
 """Machine-derived active Event-kind evidence and release-gap checker (2349).
 
 Replaces substring/suffix text heuristics with locatable fixture case extraction,
-explicitly separating shape_only, preimage_or_signature, admission_and_state,
+explicitly separating shape_only, cryptographic_proof, admission_and_state,
 dynamic_construction, and runtime execution results (which live in implementation
 interop/conformance reports, never in static fixture scans).
 """
@@ -105,7 +105,7 @@ def _has_valid_runner(doc: dict[str, Any]) -> bool:
     if not isinstance(runner, dict):
         return False
     kind = runner.get("kind")
-    return isinstance(kind, str) and bool(kind.strip())
+    return isinstance(kind, str) and kind in REGISTERED_RUNNER_KINDS
 
 
 def _is_negative_case(case: dict[str, Any], container_key: str) -> bool:
@@ -136,17 +136,19 @@ def _has_assertion(case: dict[str, Any]) -> bool:
     return False
 
 
-def _classify_tier(case: dict[str, Any], container_key: str, doc: dict[str, Any]) -> str:
-    runner_kind = str(doc.get("runner", {}).get("kind", ""))
-    if any(k in case for k in ("expected_effects", "expected_state", "state_after", "expected_commit", "expected_result")) or container_key in ("scenarios", "transitions"):
-        return "admission_and_state"
-    if any(k in case for k in ("expected_signature", "expected_digest", "expected_event_id", "expected_canonical_json", "canonical_json")) or "kat" in runner_kind.lower():
-        return "preimage_or_signature"
-    if container_key == "schema_validation_cases" and "semantic_outcome" not in case:
-        return "shape_only"
-    if "semantic_outcome" in case or "expected_outcome" in case or "expected" in case:
-        return "admission_and_state"
-    return "shape_only"
+def _classify_tiers(case: dict[str, Any], container_key: str) -> set[str]:
+    # An expected digest, runner label or named scenario alone proves neither
+    # signature verification nor an admission transition.
+    tiers = {"shape_only"}
+    if container_key == "schema_validation_cases":
+        return tiers
+    if (case.get("expected_signature") and case.get("public_key_hex")
+            and (case.get("source") or case.get("input")) and case.get("expected_event_id")):
+        tiers.add("cryptographic_proof")
+    if ("prestate" in case and "expected_state" in case and case.get("expected_effects")
+            and (case.get("source") or case.get("input") or case.get("steps"))):
+        tiers.add("admission_and_state")
+    return tiers
 
 
 def _extract_static_event_kinds(obj: Any, active_set: set[str], out: set[str]) -> None:
@@ -256,7 +258,7 @@ def collect_event_evidence(artifacts_root: Path) -> dict[str, dict[str, Any]]:
                 if not kinds:
                     continue
                 is_neg = _is_negative_case(case, container_key)
-                tier = _classify_tier(case, container_key, doc)
+                tiers = _classify_tiers(case, container_key)
                 locator = f"{rel}#{container_key}[{idx}]:{case_name}"
                 for kind in kinds:
                     entry = coverage[kind]
@@ -264,7 +266,7 @@ def collect_event_evidence(artifacts_root: Path) -> dict[str, dict[str, Any]]:
                         entry["negative_cases"].append(locator)
                     else:
                         entry["positive_cases"].append(locator)
-                        entry["tiers"].add(tier)
+                        entry["tiers"].update(tiers)
                     entry["active_vectors"].update(vecs)
 
     return coverage
@@ -311,7 +313,7 @@ def validate_gap_registry(
             errors.append(f"row {index} ({ek}) has no rationale")
         if "missing_evidence_tiers" in row:
             tiers = row.get("missing_evidence_tiers")
-            valid_tiers = {"shape_only", "preimage_or_signature", "admission_and_state"}
+            valid_tiers = {"shape_only", "cryptographic_proof", "admission_and_state"}
             if not isinstance(tiers, list) or not tiers or any(t not in valid_tiers for t in tiers):
                 errors.append(f"row {index} ({ek}) has invalid or empty missing_evidence_tiers")
 

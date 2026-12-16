@@ -124,7 +124,7 @@
   "required": [
     "id",
     "schema",
-    "issuer_id",
+    "issuer_actor_id",
     "subject",
     "actions",
     "resources",
@@ -145,7 +145,7 @@
     "realm_id": {
       "$ref": "./common-ids.schema.json#/$defs/realm_id"
     },
-    "issuer_id": {
+    "issuer_actor_id": {
       "$ref": "./common-ids.schema.json#/$defs/actor_id",
       "description": "Exact issuing actor. Its closed ActorId shape already contains the account routing authority when one exists; no parallel station sidecar is permitted."
     },
@@ -253,7 +253,7 @@
             "required": [
               "kind",
               "realm_id",
-              "authority_event_ref",
+              "authority_event_id",
               "authority_generation"
             ],
             "properties": {
@@ -263,7 +263,7 @@
               "realm_id": {
                 "$ref": "./common-ids.schema.json#/$defs/realm_id"
               },
-              "authority_event_ref": {
+              "authority_event_id": {
                 "$ref": "./common-ids.schema.json#/$defs/event_id",
                 "x-arkret-preimage-commitment": "fixed_event",
                 "description": "The accepted Realm genesis or owner-transfer Event that established the issuing controller."
@@ -296,7 +296,7 @@
           "required": [
             "kind",
             "realm_id",
-            "authority_event_ref",
+            "authority_event_id",
             "authority_generation"
           ],
           "properties": {
@@ -306,7 +306,7 @@
             "realm_id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_id"
             },
-            "authority_event_ref": {
+            "authority_event_id": {
               "$ref": "./common-ids.schema.json#/$defs/event_id",
               "x-arkret-preimage-commitment": "fixed_event"
             },
@@ -348,7 +348,7 @@
           "realm_id"
         ],
         "properties": {
-          "issuer_id": {
+          "issuer_actor_id": {
             "$ref": "./common-ids.schema.json#/$defs/actor_id",
             "type": "object",
             "required": [

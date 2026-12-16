@@ -6,18 +6,6 @@
   ],
   "multi_representation_field_contracts": [
     {
-      "field": "issuer_id",
-      "representation_profiles": [
-        "actor_id",
-        "did_core_id"
-      ],
-      "profile_meanings": {
-        "actor_id": "Exact account-or-service actor that issued a grant or durable protocol statement.",
-        "did_core_id": "Stable principal or service core that issued a proof, receipt, claim, or registry statement."
-      },
-      "reason": "The enclosing schema decides whether issuer authority requires an exact routed actor or a stable DID core; each occurrence remains closed to one carrier."
-    },
-    {
       "field": "revoked_by",
       "representation_profiles": [
         "actor_id",
@@ -28,18 +16,6 @@
         "did_core_id": "Stable controller principal core that revoked an Agent key."
       },
       "reason": "The complete revocation byline is carrier-specific in each enclosing schema and never permits an ambiguous union at one occurrence."
-    },
-    {
-      "field": "subject_id",
-      "representation_profiles": [
-        "actor_id",
-        "did_core_id"
-      ],
-      "profile_meanings": {
-        "actor_id": "Exact Contact participant actor, including Station for account actors.",
-        "did_core_id": "Stable claim, mention, selector, or accountability subject core."
-      },
-      "reason": "Contact concurrency requires exact actor identity while claims and selectors intentionally identify stable principals."
     }
   ],
   "responsibility_field_contracts": [
@@ -205,6 +181,16 @@
       "field": "new_service_signature",
       "role_stem": "new_service",
       "reason": "Acceptance signature of the next management Service over the exact Realm actor manager transfer transcript."
+    },
+    {
+      "field": "service_resolutions",
+      "role_stem": "service_resolution",
+      "reason": "Ordered authenticated service resolution records of the forward request"
+    },
+    {
+      "field": "service_resolution_index",
+      "role_stem": "service_resolution",
+      "reason": "Zero-based reference into the request service resolution table"
     }
   ],
   "registered_provenance_byline_fields": [
@@ -285,12 +271,12 @@
   ],
   "registered_network_locator_fields": [
     {
-      "field": "arkret_base_url",
+      "field": "station_base_url",
       "schemes": [
         "http",
         "https"
       ],
-      "reason": "dereferenceable Arkret service base locator"
+      "reason": "Station mount URL. Pairing follows the accepted base. Agent runtime bootstrap always requires HTTPS."
     },
     {
       "field": "base_url",
@@ -368,14 +354,7 @@
       "reason": "complete presigned blob download locator"
     },
     {
-      "field": "station_base_url",
-      "schemes": [
-        "https"
-      ],
-      "reason": "Verified owning Station base URL for Agent runtime bootstrap."
-    },
-    {
-      "field": "auth_base_url",
+      "field": "account_authority_base_url",
       "schemes": [
         "https"
       ],
@@ -383,6 +362,10 @@
     }
   ],
   "registered_uri_reference_fields": [
+    {
+      "field": "canonical_target_uri",
+      "reason": "Exact canonical URI signed by the runtime key and matched to the request target of the holder proof"
+    },
     {
       "field": "gate_audience_uri",
       "reason": "audience identifier committed into the pairing transcript"

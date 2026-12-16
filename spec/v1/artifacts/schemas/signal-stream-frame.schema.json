@@ -283,7 +283,7 @@
             "admission_generation",
             "effective",
             "reply_allowed",
-            "project_valid_until",
+            "project_expires_at",
             "key_scope"
           ],
           "properties": {
@@ -299,7 +299,7 @@
             "reply_allowed": {
               "type": "boolean"
             },
-            "project_valid_until": {
+            "project_expires_at": {
               "$ref": "./time.schema.json#/$defs/timestamp"
             },
             "key_scope": {
@@ -370,11 +370,11 @@
         "roster_join_commit_id",
         "actor_id",
         "endpoint",
-        "authorization_event_ref",
+        "authorization_event_id",
         "call_key_access_revision",
         "granted_media",
         "issued_at",
-        "authority_valid_until"
+        "authority_expires_at"
       ],
       "properties": {
         "kind": {
@@ -395,7 +395,7 @@
         "endpoint": {
           "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
         },
-        "authorization_event_ref": {
+        "authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "call_key_access_revision": {
@@ -407,7 +407,7 @@
         "issued_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
-        "authority_valid_until": {
+        "authority_expires_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
         }
       },

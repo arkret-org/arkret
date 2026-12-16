@@ -6,16 +6,13 @@
   "required": [
     "backup_id",
     "actor_id",
-    "backup_kind",
     "backup_version",
     "series_id",
     "series_sequence",
     "created_at",
     "encryption",
-    "domain_separation",
     "contents",
     "ciphertext",
-    "ciphertext_digest",
     "signature_proof"
   ],
   "properties": {
@@ -30,16 +27,10 @@
       "type": "string",
       "pattern": "^ak:device:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
-    "backup_kind": {
-      "type": "string",
-      "enum": [
-        "secret_storage"
-      ]
-    },
-    "mixed_secret_storage": {
+    "secret_storage_mixed": {
       "type": "boolean",
       "default": false,
-      "description": "True only for the personal_node exception where one encrypted backup envelope contains both identity-signing material and E2EE / MLS history material. Non-personal deployment profiles MUST reject this flag. When true and recipient_method=passphrase_kdf, the stricter Argon2id floor below applies."
+      "description": "True only for the personal_node exception where one encrypted backup envelope contains both identity-signing material and E2EE / MLS history material. Non-personal deployment profiles MUST reject this flag. When true and recipient_kind=passphrase_kdf, the stricter Argon2id floor below applies."
     },
     "backup_version": {
       "type": "string",
@@ -57,42 +48,35 @@
       "description": "0-based, strictly monotonically increasing sequence number within (actor_id, series_id). Genesis envelope of a series MUST set 0. Receivers MUST reject envelopes whose sequence does not strictly exceed the previously accepted sequence in the same series. This predecessor/CAS axis is independent of the optional source_commit_ref checkpoint."
     },
     "supersedes_id": {
-      "oneOf": [
-        {
-          "type": "null"
-        },
-        {
-          "type": "string",
-          "pattern": "^ak:backup:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
-        }
-      ],
-      "description": "backup_id of the immediate predecessor in the same series_id. MUST be absent for series_sequence=0; MUST be present, non-null, and reference an existing predecessor for series_sequence>0."
+      "description": "backup_id of the immediate predecessor in the same series_id. MUST be absent for series_sequence=0; MUST be present, non-null, and reference an existing predecessor for series_sequence>0.",
+      "type": "string",
+      "pattern": "^ak:backup:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "supersedes_digest": {
-      "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
+      "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
       "description": "Required when supersedes_id is non-null. Hash of the canonical_json of the predecessor envelope (excluding signature_proof.signature). Receivers MUST recompute and reject mismatches as `series_chain_broken`."
     },
     "source_commit_ref": {
       "type": "object",
-      "description": "The only canonical optional source checkpoint for genesis and successor authoring. Its exact wire and public builder shape is source_commit_ref{stream_commit_id: StreamCommitId, device_generation_ref: u64 >= 1}. Producers MUST authenticate this member under the envelope signature when present and MUST NOT accept or serialize source_ref, a nested/full CommittedEventRef, a string generation, Seal data, or a frontier digest. This checkpoint is independent of series_sequence, supersedes_id, and supersedes_digest and never substitutes for the successor predecessor/CAS chain.",
+      "description": "The only canonical optional source checkpoint for genesis and successor authoring. Its exact wire and public builder shape is source_commit_ref{stream_commit_id: StreamCommitId, device_generation: u64 >= 1}. Producers MUST authenticate this member under the envelope signature when present and MUST NOT accept or serialize source_ref, a nested/full CommittedEventRef, a string generation, Seal data, or a frontier digest. This checkpoint is independent of series_sequence, supersedes_id, and supersedes_digest and never substitutes for the successor predecessor/CAS chain.",
       "required": [
         "stream_commit_id",
-        "device_generation_ref"
+        "device_generation"
       ],
       "properties": {
         "stream_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
-        "device_generation_ref": {
-          "$ref": "./recovery-session.schema.json#/$defs/pcr_generation_ref",
-          "description": "PCR-local monotonic device generation. This is not a DID versionId and MUST equal the accepted current_device_generation_ref at the referenced checkpoint."
+        "device_generation": {
+          "$ref": "./recovery-session.schema.json#/$defs/device_generation",
+          "description": "PCR-local monotonic device generation. This is not a DID versionId and MUST equal the accepted current_device_generation at the referenced checkpoint."
         }
       },
       "additionalProperties": false
     },
     "recovery_policy_ref": {
       "type": "object",
-      "description": "Required whenever encryption.recipient_method is recovery_public_key, and optional as a signed recovery-strand hint otherwise. Binds the backup envelope to the active recovery policy revision under which it was produced. Receivers MUST compare this tuple to the currently accepted recovery policy before using such an envelope; mismatch fails as recovery_policy_mismatch, but the field does not replace active-series, checkpoint, Realm/MLS authorization, or device-state checks. This is intentionally separate from source_commit_ref: it binds the recovery authorization surface, not only the device trust generation or control-stream position.",
+      "description": "Required whenever encryption.recipient_kind is recovery_public_key, and optional as a signed recovery-strand hint otherwise. Binds the backup envelope to the active recovery policy revision under which it was produced. Receivers MUST compare this tuple to the currently accepted recovery policy before using such an envelope; mismatch fails as recovery_policy_mismatch, but the field does not replace active-series, checkpoint, Realm/MLS authorization, or device-state checks. This is intentionally separate from source_commit_ref: it binds the recovery authorization surface, not only the device trust generation or control-stream position.",
       "required": [
         "policy_id",
         "policy_revision"
@@ -122,11 +106,11 @@
     "encryption": {
       "type": "object",
       "required": [
-        "recipient_method",
+        "recipient_kind",
         "aead"
       ],
       "properties": {
-        "recipient_method": {
+        "recipient_kind": {
           "type": "string",
           "enum": [
             "passphrase_kdf",
@@ -137,7 +121,7 @@
         },
         "recipient_key_ref": {
           "type": "string",
-          "description": "For recipient_method=recovery_public_key, this MUST resolve to the inline backup_hpke.key_agreement_ref of a non-revoked method signing entry in the envelope's referenced accepted recovery policy, and the selected hpke_suite MUST appear in that entry's hpke_suites. DID Document-only key agreements are not an authorization source. A method signing entry's verification_method is a signing-key ref and MUST be rejected here. For realm_actor_recovery it MUST equal the exact accepted native content_backup_recipient.key_agreement_ref selected by authorization_binding.recipient_ref; a current DID-only entry or Account policy is not authority."
+          "description": "For recipient_kind=recovery_public_key, this MUST resolve to the inline backup_hpke.key_agreement_ref of a non-revoked method signing entry in the envelope's referenced accepted recovery policy, and the selected hpke_suite MUST appear in that entry's hpke_suites. DID Document-only key agreements are not an authorization source. A method signing entry's verification_method is a signing-key ref and MUST be rejected here. For realm_actor_recovery it MUST equal the exact accepted native content_backup_recipient.key_agreement_ref selected by authorization_binding.recipient_ref; a current DID-only entry or Account policy is not authority."
         },
         "hpke_suite": {
           "$ref": "./recovery-policy.schema.json#/$defs/recovery_key_agreement_entry/properties/hpke_suites/items",
@@ -346,12 +330,12 @@
             "nonce_salt": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{16,128}$",
-              "description": "Producer-generated base64url random salt (at least 128 bits before encoding) included in the passphrase_kdf nonce derivation transcript. Required when recipient_method=passphrase_kdf; not secret, signed as envelope metadata, and prevents nonce reuse from duplicate business metadata tuples."
+              "description": "Producer-generated base64url random salt (at least 128 bits before encoding) included in the passphrase_kdf nonce derivation transcript. Required when recipient_kind=passphrase_kdf; not secret, signed as envelope metadata, and prevents nonce reuse from duplicate business metadata tuples."
             },
             "enc": {
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]+$",
-              "description": "base64url HPKE KEM encapsulated key. Required for recipient_method=recovery_public_key; the KEM/KDF/AEAD are pinned by encryption.hpke_suite (default ak.hpke_x25519_aead_chacha20poly1305.v1) per artifacts/registry/hpke-suite-registry.json. Absent for the symmetric methods."
+              "description": "base64url HPKE KEM encapsulated key. Required for recipient_kind=recovery_public_key; the KEM/KDF/AEAD are pinned by encryption.hpke_suite (default ak.hpke_x25519_aead_chacha20poly1305.v1) per artifacts/registry/hpke-suite-registry.json. Absent for the symmetric methods."
             }
           },
           "patternProperties": {
@@ -368,7 +352,7 @@
         {
           "if": {
             "properties": {
-              "recipient_method": {
+              "recipient_kind": {
                 "const": "passphrase_kdf"
               }
             }
@@ -408,7 +392,7 @@
         {
           "if": {
             "properties": {
-              "recipient_method": {
+              "recipient_kind": {
                 "const": "secret_storage_key"
               }
             }
@@ -434,7 +418,7 @@
         {
           "if": {
             "properties": {
-              "recipient_method": {
+              "recipient_kind": {
                 "const": "recovery_public_key"
               }
             }
@@ -460,12 +444,12 @@
         {
           "if": {
             "properties": {
-              "recipient_method": {
+              "recipient_kind": {
                 "const": "realm_actor_recovery"
               }
             },
             "required": [
-              "recipient_method"
+              "recipient_kind"
             ]
           },
           "then": {
@@ -524,28 +508,6 @@
       },
       "additionalProperties": false
     },
-    "domain_separation": {
-      "type": "object",
-      "description": "Signed key-backup domain separation inputs. The HKDF info and fixed AEAD/HPKE AAD base are derived exactly from the envelope by key-management.md §7.2; only the subdomain and genuine x_* AAD extensions are carried on the wire.",
-      "required": [
-        "subdomain"
-      ],
-      "properties": {
-        "subdomain": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_]{0,63}$"
-        },
-        "aead_aad_extensions": {
-          "type": "object",
-          "description": "Optional producer-chosen AEAD/HPKE AAD extensions. Every member name MUST be x_*; implementations merge these members into the fixed derived AAD base before RFC 8785 canonicalization and MUST reject collisions.",
-          "patternProperties": {
-            "^x_[a-z][a-z0-9_]{0,63}$": true
-          },
-          "additionalProperties": false
-        }
-      },
-      "additionalProperties": false
-    },
     "contents": {
       "type": "array",
       "minItems": 1,
@@ -588,8 +550,8 @@
           "capture_kind": {
             "$ref": "./content-encryption.schema.json#/$defs/call_capture_segment_key/properties/capture_kind"
           },
-          "start_event_ref": {
-            "$ref": "./content-encryption.schema.json#/$defs/call_capture_segment_key/properties/start_event_ref"
+          "start_event_id": {
+            "$ref": "./content-encryption.schema.json#/$defs/call_capture_segment_key/properties/start_event_id"
           },
           "call_group_state_ref": {
             "$ref": "./content-encryption.schema.json#/$defs/call_capture_segment_key/properties/call_group_state_ref"
@@ -708,7 +670,7 @@
                 "call_id",
                 "recording_id",
                 "capture_kind",
-                "start_event_ref",
+                "start_event_id",
                 "call_group_state_ref"
               ],
               "not": {
@@ -764,7 +726,7 @@
                   },
                   {
                     "required": [
-                      "start_event_ref"
+                      "start_event_id"
                     ]
                   },
                   {
@@ -782,10 +744,6 @@
     "ciphertext": {
       "type": "string",
       "pattern": "^[A-Za-z0-9_-]+$"
-    },
-    "ciphertext_digest": {
-      "type": "string",
-      "pattern": "^(sha256|blake3):[0-9a-f]{64}$"
     },
     "plaintext_commitment": {
       "type": "string",
@@ -818,19 +776,19 @@
             "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         },
-        "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "base64url-encoded signature over RFC 8785 JCS(envelope without signature_proof.signature). Every present closed envelope member, including optional and x_* members, is authenticated; no wire field list selects the projection."
-        },
         "device_authorize_event_id": {
           "type": "string",
           "pattern": "^ak:event:[A-Za-z0-9_-]{44}$",
           "description": "Exact accepted ak.device.authorize Event anchoring this envelope's Device signer at creation and first PUT. Authorization, generation and revocation/fence checks apply at that original admission. Historical verification binds the original authorization instance; later writer revocation or generation changes do not rewrite an already accepted envelope. Current reader authorization remains independently required."
         },
-        "agent_authorization_event_ref": {
+        "agent_authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "base64url-encoded signature over RFC 8785 JCS(envelope without signature_proof.signature). Every present closed envelope member, including optional and x_* members, is authenticated; no wire field list selects the projection."
         }
       },
       "patternProperties": {
@@ -845,13 +803,13 @@
           ],
           "not": {
             "required": [
-              "agent_authorization_event_ref"
+              "agent_authorization_event_id"
             ]
           }
         },
         {
           "required": [
-            "agent_authorization_event_ref"
+            "agent_authorization_event_id"
           ],
           "not": {
             "anyOf": [
@@ -880,7 +838,7 @@
           "$ref": "./time.schema.json#/$defs/nullable_timestamp",
           "x-arkret-member-role": "instant"
         },
-        "legal_hold": {
+        "legal_hold_active": {
           "type": "boolean"
         }
       },
@@ -891,22 +849,22 @@
     {
       "if": {
         "properties": {
-          "mixed_secret_storage": {
+          "secret_storage_mixed": {
             "const": true
           },
           "encryption": {
             "properties": {
-              "recipient_method": {
+              "recipient_kind": {
                 "const": "passphrase_kdf"
               }
             },
             "required": [
-              "recipient_method"
+              "recipient_kind"
             ]
           }
         },
         "required": [
-          "mixed_secret_storage",
+          "secret_storage_mixed",
           "encryption"
         ]
       },
@@ -1015,7 +973,7 @@
         "properties": {
           "signature_proof": {
             "required": [
-              "agent_authorization_event_ref"
+              "agent_authorization_event_id"
             ]
           }
         }
@@ -1067,7 +1025,7 @@
           },
           "encryption": {
             "properties": {
-              "recipient_method": {
+              "recipient_kind": {
                 "enum": [
                   "recovery_public_key",
                   "realm_actor_recovery"
@@ -1085,7 +1043,7 @@
               }
             }
           },
-          "mixed_secret_storage": {
+          "secret_storage_mixed": {
             "const": false
           }
         }
@@ -1121,7 +1079,7 @@
           },
           "encryption": {
             "properties": {
-              "recipient_method": {
+              "recipient_kind": {
                 "const": "realm_actor_recovery"
               }
             }
@@ -1160,7 +1118,7 @@
               "anyOf": [
                 {
                   "required": [
-                    "agent_authorization_event_ref"
+                    "agent_authorization_event_id"
                   ]
                 }
               ]
@@ -1205,12 +1163,12 @@
         "properties": {
           "encryption": {
             "properties": {
-              "recipient_method": {
+              "recipient_kind": {
                 "const": "realm_actor_recovery"
               }
             },
             "required": [
-              "recipient_method"
+              "recipient_kind"
             ]
           }
         },
@@ -1245,7 +1203,7 @@
         "properties": {
           "signature_proof": {
             "required": [
-              "agent_authorization_event_ref"
+              "agent_authorization_event_id"
             ]
           },
           "contents": {
@@ -1303,7 +1261,7 @@
           },
           "encryption": {
             "properties": {
-              "recipient_method": {
+              "recipient_kind": {
                 "const": "recovery_public_key"
               }
             }
@@ -1395,7 +1353,7 @@
         "properties": {
           "signature_proof": {
             "required": [
-              "agent_authorization_event_ref"
+              "agent_authorization_event_id"
             ]
           }
         },
@@ -1476,8 +1434,8 @@
           },
           "encryption": {
             "properties": {
-              "recipient_method": {
-                "$ref": "#/allOf/7/then/properties/encryption/properties/recipient_method"
+              "recipient_kind": {
+                "$ref": "#/allOf/7/then/properties/encryption/properties/recipient_kind"
               },
               "hpke_suite": {
                 "$ref": "#/allOf/4/then/properties/encryption/properties/hpke_suite"
@@ -1487,8 +1445,8 @@
               }
             }
           },
-          "mixed_secret_storage": {
-            "$ref": "#/allOf/4/then/properties/mixed_secret_storage"
+          "secret_storage_mixed": {
+            "$ref": "#/allOf/4/then/properties/secret_storage_mixed"
           }
         }
       }
@@ -1533,6 +1491,125 @@
       },
       "additionalProperties": false,
       "description": "Exact native source material supplied by the authenticated current-material next_prepare_input and echoed byte-for-byte. All refs are previously accepted original writers, not this packet, a future active-series Event or a guessed head. device_generation is the native Realm actor generation; no PCR scalar alias is admitted."
+    },
+    "upload": {
+      "type": "object",
+      "description": "The protected path supplies backup_id before signature verification. Reject any duplicate field, even if equal.",
+      "required": [
+        "actor_id",
+        "backup_version",
+        "series_id",
+        "series_sequence",
+        "created_at",
+        "encryption",
+        "contents",
+        "ciphertext",
+        "signature_proof"
+      ],
+      "properties": {
+        "actor_id": {
+          "$ref": "#/properties/actor_id"
+        },
+        "device_id": {
+          "$ref": "#/properties/device_id"
+        },
+        "secret_storage_mixed": {
+          "$ref": "#/properties/secret_storage_mixed"
+        },
+        "backup_version": {
+          "$ref": "#/properties/backup_version"
+        },
+        "series_id": {
+          "$ref": "#/properties/series_id"
+        },
+        "series_sequence": {
+          "$ref": "#/properties/series_sequence"
+        },
+        "supersedes_id": {
+          "$ref": "#/properties/supersedes_id"
+        },
+        "supersedes_digest": {
+          "$ref": "#/properties/supersedes_digest"
+        },
+        "source_commit_ref": {
+          "$ref": "#/properties/source_commit_ref"
+        },
+        "recovery_policy_ref": {
+          "$ref": "#/properties/recovery_policy_ref"
+        },
+        "expires_at": {
+          "$ref": "#/properties/expires_at"
+        },
+        "created_at": {
+          "$ref": "#/properties/created_at"
+        },
+        "updated_at": {
+          "$ref": "#/properties/updated_at"
+        },
+        "encryption": {
+          "$ref": "#/properties/encryption"
+        },
+        "contents": {
+          "$ref": "#/properties/contents"
+        },
+        "ciphertext": {
+          "$ref": "#/properties/ciphertext"
+        },
+        "plaintext_commitment": {
+          "$ref": "#/properties/plaintext_commitment"
+        },
+        "signature_proof": {
+          "$ref": "#/properties/signature_proof"
+        },
+        "authorization_binding": {
+          "$ref": "#/properties/authorization_binding"
+        },
+        "retention": {
+          "$ref": "#/properties/retention"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/allOf/0"
+        },
+        {
+          "$ref": "#/allOf/1"
+        },
+        {
+          "$ref": "#/allOf/2"
+        },
+        {
+          "$ref": "#/allOf/3"
+        },
+        {
+          "$ref": "#/allOf/4"
+        },
+        {
+          "$ref": "#/allOf/5"
+        },
+        {
+          "$ref": "#/allOf/6"
+        },
+        {
+          "$ref": "#/allOf/7"
+        },
+        {
+          "$ref": "#/allOf/8"
+        },
+        {
+          "$ref": "#/allOf/9"
+        },
+        {
+          "$ref": "#/allOf/10"
+        },
+        {
+          "$ref": "#/allOf/11"
+        }
+      ],
+      "patternProperties": {
+        "^x_[a-z][a-z0-9_]{0,63}$": true
+      },
+      "additionalProperties": false
     }
   },
   "description": "Realm-native root packets contain exactly one current accepted-epoch root of an exact authorized Realm scope. Their native-only AAD appends authorization_binding to the existing canonical base before the existing x_* merge; Account AAD is unchanged. Local seal/freeze is not PUT acknowledgement; physical first PUT starts last-root custody before any business Event. Core keybag backups (1..=64 items, steady_state_max_core_items=32) enforce Gates A/B/C and reject with account_data_key_not_backed_up, backup_omits_in_use_secret, backup_delete_breaks_live_key_coverage, secret_id_reused_for_different_key, or backup_superseded_by_replacement."

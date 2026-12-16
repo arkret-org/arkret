@@ -1122,7 +1122,7 @@ def _typed_id_parts(value: Any) -> tuple[str, bytes] | None:
 
 def _did_core_projection_prefix(lint: Lint, path: Path, method: Any) -> str | None:
     """Projection is method-defined, so the gate reads the adapter, never a guess."""
-    registry = load_json(lint, ARTIFACTS / "registry" / "did-method-adapter-registry.json")
+    registry = (load_json(lint, ARTIFACTS / "registry" / "contract-registry.json") or {}).get("did_method_adapter_registry", {})
     if not isinstance(registry, dict):
         return None
     for adapter in registry.get("adapters", []):
@@ -1157,7 +1157,7 @@ def _did_core_core_shape_rules(lint: Lint) -> dict[str, str] | None:
     tell a SCID apart from the host-and-path that sits next to it in the DID.
     """
 
-    registry = load_json(lint, ARTIFACTS / "registry" / "did-method-adapter-registry.json")
+    registry = (load_json(lint, ARTIFACTS / "registry" / "contract-registry.json") or {}).get("did_method_adapter_registry", {})
     if not isinstance(registry, dict):
         return None
     rules: dict[str, str] = {}
@@ -1171,7 +1171,7 @@ def _did_core_core_shape_rules(lint: Lint) -> dict[str, str] | None:
         prefix = "ak:did_core:" + method.removeprefix("did:") + ":"
         if not template.startswith(prefix):
             lint.fail(
-                ARTIFACTS / "registry" / "did-method-adapter-registry.json",
+                ARTIFACTS / "registry" / "contract-registry.json",
                 f"{method} core_projection MUST start with {prefix}, got {template!r}",
             )
             continue
@@ -1886,7 +1886,7 @@ def check_agent_interaction_contract(lint: Lint) -> None:
 def check_fixture_runner_contract(lint: Lint) -> None:
     check_agent_interaction_contract(lint)
     fixture_root = ARTIFACTS / "fixtures"
-    runner_registry_path = ARTIFACTS / "registry" / "runner-kind-registry.json"
+    runner_registry_path = ARTIFACTS / "registry" / "vector-registry.json"
     runner_registry = load_json(lint, runner_registry_path)
     rows = runner_registry.get("runner_kinds", []) if isinstance(runner_registry, dict) else []
     allowed_kinds = {
@@ -2414,7 +2414,7 @@ def check_normative_clause_registry(lint: Lint) -> None:
     since the clause was reviewed, and the clause names evidence that actually
     exists (an active vector, or an explicit non-vector test plan).
     """
-    path = ARTIFACTS / "registry" / "normative-clause-registry.json"
+    path = ARTIFACTS.parents[2] / "tools/data/registries/normative-clause-registry.json"
     data = load_json(lint, path)
     if not isinstance(data, dict):
         return
@@ -2499,7 +2499,7 @@ def check_normative_clause_registry(lint: Lint) -> None:
         if "section_digest" in row:
             lint.fail(
                 path,
-                f"{clause_id}.section_digest is retired: normative-clause-registry.json tracks source_anchor and evidence_refs without prose SHA-256 locking",
+                f"{clause_id}.section_digest is retired: normative-clause-registry.json tracks source_anchor and evidence_event_ids without prose SHA-256 locking",
             )
 
         grade = row.get("testability_grade")
@@ -2507,18 +2507,18 @@ def check_normative_clause_registry(lint: Lint) -> None:
             lint.fail(path, f"{clause_id}.testability_grade must be one of {sorted(allowed_grades)}")
             continue
         if grade == "vector":
-            evidence = row.get("evidence_refs")
+            evidence = row.get("evidence_event_ids")
             if not isinstance(evidence, list) or not evidence:
-                lint.fail(path, f"{clause_id}.evidence_refs must be a non-empty array for testability_grade=vector")
+                lint.fail(path, f"{clause_id}.evidence_event_ids must be a non-empty array for testability_grade=vector")
                 continue
             if "test_plan" in row:
-                lint.fail(path, f"{clause_id} must not declare both evidence_refs and test_plan")
+                lint.fail(path, f"{clause_id} must not declare both evidence_event_ids and test_plan")
             for vector_id in evidence:
                 if vector_id not in active_vectors:
-                    lint.fail(path, f"{clause_id}.evidence_refs references a non-active vector: {vector_id!r}")
+                    lint.fail(path, f"{clause_id}.evidence_event_ids references a non-active vector: {vector_id!r}")
         else:
-            if "evidence_refs" in row:
-                lint.fail(path, f"{clause_id} must declare test_plan instead of evidence_refs for grade {grade}")
+            if "evidence_event_ids" in row:
+                lint.fail(path, f"{clause_id} must declare test_plan instead of evidence_event_ids for grade {grade}")
             if not isinstance(row.get("test_plan"), str) or not row["test_plan"].strip():
                 lint.fail(path, f"{clause_id}.test_plan must be a non-empty string for testability_grade={grade}")
 
@@ -3739,8 +3739,8 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
         and isinstance(row.get("request_schema_ref"), str)
     }
     expected_operations = {
-        "upload_batch_required_fields": "ak.self.keys.keypackages.upload.create.v1",
-        "upload_batch_agent_runtime": "ak.self.keys.keypackages.upload.create.v1",
+        "upload_batch_required_fields": "ak.self.keys.keypackages.command.upload.v1",
+        "upload_batch_agent_runtime": "ak.self.keys.keypackages.command.upload.v1",
         "consume_single_claim": "ak.self.keys.keypackages.command.consume.v1",
         "consume_receipt_single_source_coordinates": None,
         "revoke_with_reason": "ak.self.keys.keypackages.command.revoke.v1",
@@ -3789,7 +3789,7 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
             try:
                 if len(entries) != 2 or entries[1] != second_human_package(entries[0], signing_key):
                     lint.fail(fixture_path, "expected two different valid Human packages")
-                elif fixture.get("batch_negatives") != batch_negatives(case, signing_key):
+                elif fixture.get("batch_negatives") != batch_negatives(case):
                     lint.fail(fixture_path, "mixed batch inputs must hit the declared validation step")
             except (KeyError, ValueError, InvalidSignature) as error:
                 lint.fail(fixture_path, f"invalid Human KeyPackage KAT: {error}")
@@ -3832,7 +3832,7 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
                     if signed_receipt["request_digest"] != "sha256:" + hashlib.sha256(request_bytes).hexdigest():
                         lint.fail(fixture_path, "consume receipt digest must bind the signed request")
                     inner = request["signature"]
-                    if inner["kid"] != kid or inner["kid"] != request["recipient_agent_verification_method"]:
+                    if inner["verification_method"] != kid or inner["verification_method"] != request["recipient_agent_verification_method"]:
                         lint.fail(fixture_path, "consume endpoint key mismatch")
                     verifying_key.verify(
                         decode_base64url("recipient signature", inner["signature"]),
@@ -3841,7 +3841,7 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
                         ).encode("utf-8"),
                     )
                     station_key = fixture["station_test_key"]
-                    if signature_object.get("kid") != station_key["kid"]:
+                    if signature_object.get("verification_method") != station_key["kid"]:
                         lint.fail(fixture_path, "consume receipt must use the Station key")
                     station_core = "ak:did_core:webvh:" + station_key["kid"].split(":")[2]
                     if request.get("recipient_id") != station_core:
@@ -3875,10 +3875,7 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
         if operation_id != expected_operations.get(name):
             lint.fail(fixture_path, f"{name}.operation_id is not the registered transcript operation")
             continue
-        if domain != ("ak.mls.recipient_durable_receipt.v1" if name == "consume_single_claim" else operation_id) + "\n":
-            lint.fail(fixture_path, f"{name}.domain must equal the registered signing domain plus newline")
-            continue
-        if operation_id == "ak.self.keys.keypackages.upload.create.v1":
+        if operation_id == "ak.self.keys.keypackages.command.upload.v1":
             for kp_idx, entry in enumerate(unsigned.get("keypackages", [])):
                 raw_kp = decode_base64url(f"{name}.keypackages[{kp_idx}].keypackage", entry.get("keypackage"))
                 if raw_kp is not None:
@@ -3889,6 +3886,14 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
                             f"{name}.keypackages[{kp_idx}].keypackage_ref must equal sha256(decoded(keypackage))",
                         )
 
+        if operation_id.endswith((".upload.v1", ".revoke.v1")):
+            if {"signature", "domain", "canonical_jcs", "signing_input_base64url"} & case.keys():
+                lint.fail(fixture_path, f"{name}: session-bound request must not carry a batch proof")
+            check_json_instance_against_schema(lint, fixture_path, name, operation_schema_refs[operation_id], unsigned)
+            continue
+        if domain != "ak.mls.recipient_durable_receipt.v1\n":
+            lint.fail(fixture_path, f"{name}.domain must equal the registered signing domain plus newline")
+            continue
         canonical = canonical_json(unsigned)
         if stated_canonical != canonical:
             lint.fail(fixture_path, f"{name}.canonical_jcs does not equal JCS(unsigned_request)")
@@ -3920,7 +3925,7 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
                 lint.fail(fixture_path, f"{name}.signature does not verify over domain || JCS(unsigned_request)")
 
         signature_object = {
-            "kid": role_kid,
+            "verification_method": role_kid,
             "signature": case.get("signature"),
         }
         schema_ref = operation_schema_refs.get(operation_id)
@@ -3928,12 +3933,7 @@ def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
             lint.fail(fixture_path, f"{name} operation has no request_schema_ref: {operation_id}")
             continue
         instance = copy.deepcopy(unsigned)
-        signature_field = (
-            "endpoint_signature"
-            if operation_id == "ak.self.keys.keypackages.upload.create.v1"
-            else "signature"
-        )
-        instance[signature_field] = signature_object
+        instance["signature"] = signature_object
         check_json_instance_against_schema(lint, fixture_path, name, schema_ref, instance)
 
 
@@ -4108,7 +4108,7 @@ def check_mls_keypackage_actor_ciphersuite_closure(lint: Lint) -> None:
     claim_inputs += [row.get("unsigned_request") for row in lifecycle.get("unsigned_selector_transcripts", [])]
     claim_inputs += [row.get("unsigned_request") for row in lifecycle.get("cases", [])]
     for index, request in enumerate(claim_inputs):
-        if isinstance(request, dict) and "claim_purpose" in request:
+        if isinstance(request, dict) and "claim_kind" in request:
             try:
                 verify_claim_scope(request)
             except ValueError as error:
@@ -5662,7 +5662,7 @@ def check_human_pcr_registration_anchor_binding(lint: Lint) -> None:
 
 BINDING_MEMBERS = (
     "effective_scope",
-    "base_group_state_ref",
+    "base_group_state_event_id",
     "previous_epoch",
     "next_epoch",
     "key_access_revision",
@@ -5831,19 +5831,19 @@ def _check_sidecar_participant_authority(lint: Lint, path: Path, data: dict[str,
     schema_path = ARTIFACTS / "schemas/agent-operations.schema.json"
     document = load_json(lint, schema_path)
     schema = (document or {}).get("$defs", {}).get("sidecar_participant_authority_preimage", {})
-    members = ["domain", "realm_id", "source_realm_id", "controller_account_id", "controller_join_event_ref", "desired_agents", "mode", "solo_intent_event_ref"]
+    members = ["domain", "realm_id", "source_realm_id", "controller_account_id", "controller_join_event_id", "desired_agents", "sidecar_kind", "solo_intent_event_id"]
     properties = schema.get("properties", {})
     agents = properties.get("desired_agents", {})
     item = agents.get("items", {})
-    if (schema.get("required") != members[:4] + ["mode"] or list(properties) != members
-            or schema.get("else", {}).get("required") != ["desired_agents", "controller_join_event_ref"]
-            or schema.get("then", {}).get("required") != ["solo_intent_event_ref"]
+    if (schema.get("required") != members[:4] + ["sidecar_kind"] or list(properties) != members
+            or schema.get("else", {}).get("required") != ["desired_agents", "controller_join_event_id"]
+            or schema.get("then", {}).get("required") != ["solo_intent_event_id"]
             or schema.get("additionalProperties") is not False
             or properties.get("domain", {}).get("const") != "ak.sidecar.participant_authority.v1"
             or properties.get("controller_account_id", {}).get("$ref") != "./common-ids.schema.json#/$defs/account_id"
             or "maxItems" in agents
-            or item.get("required") != ["agent_account_id", "agent_join_event_ref", "admission_generation"]
-            or list(item.get("properties", {})) != ["agent_account_id", "agent_join_event_ref", "admission_generation"]
+            or item.get("required") != ["agent_account_id", "agent_join_event_id", "admission_generation"]
+            or list(item.get("properties", {})) != ["agent_account_id", "agent_join_event_id", "admission_generation"]
             or item.get("additionalProperties") is not False):
         lint.fail(schema_path, "Sidecar participant preimage must retain the distinct project and solo branches, without a business count cap")
     context = (document or {}).get("$defs", {}).get("sidecar_mls_context", {})
@@ -5885,7 +5885,7 @@ def _check_sidecar_participant_authority(lint: Lint, path: Path, data: dict[str,
         if changed_digest == digest:
             lint.fail(path, "Sidecar member incarnation change must change the participant digest")
         restored = copy.deepcopy(changed)
-        restored["desired_agents"][0]["agent_join_event_ref"] = baseline["desired_agents"][0]["agent_join_event_ref"]
+        restored["desired_agents"][0]["agent_join_event_id"] = baseline["desired_agents"][0]["agent_join_event_id"]
         if restored != baseline:
             lint.fail(path, "Sidecar rejoin vector must isolate a join change with unchanged participant IDs")
     if decoded["empty_desired"][0]["desired_agents"]:
@@ -6207,7 +6207,7 @@ def check_mls_governance_binding_closure_vector(lint: Lint) -> None:
             if carrier.get("target_scope") != proposed.get("effective_scope") if isinstance(proposed, dict) else True:
                 lint.fail(path, "proposal target_scope must equal the binding effective_scope field by field")
             if not isinstance(proposed, dict) or (
-                proposed.get("base_group_state_ref") is not None
+                proposed.get("base_group_state_event_id") is not None
                 or proposed.get("previous_epoch") != "0"
                 or proposed.get("next_epoch") != "0"
                 or proposed.get("key_access_revision") != "0"
@@ -6328,10 +6328,10 @@ def check_encrypted_envelope_digest_vector(lint: Lint) -> None:
     if not isinstance(metadata, dict):
         lint.fail(fixture_path, "Encrypted Envelope vector must declare payload_metadata")
         return
-    if set(metadata) != {"version", "content_type", "encryption_scheme", "encryption_context"}:
+    if set(metadata) != {"version", "content_type", "encryption_profile", "encryption_context"}:
         lint.fail(fixture_path, "Encrypted Envelope payload_metadata must be the minimal wire projection")
     context = metadata.get("encryption_context")
-    if not isinstance(context, dict) or set(context) != {"epoch", "group_state_ref", "content_key_salt", "root_ref", "key_commitment", "protection"}:
+    if not isinstance(context, dict) or set(context) != {"epoch", "group_state_event_id", "content_key_salt", "root_ref", "key_commitment", "protection"}:
         lint.fail(fixture_path, "Encrypted Envelope standard MLS context must omit duplicated AAD inputs and counter")
     canonical_metadata = canonical_json(metadata)
     if vector.get("expected_metadata_canonical_bytes_utf8") != canonical_metadata:
@@ -6351,9 +6351,9 @@ def check_encrypted_envelope_digest_vector(lint: Lint) -> None:
         lint.fail(fixture_path, "Encrypted Envelope expected_digest mismatch")
 
     # AK-NC-006 (wire) and AK-NC-011 (security) share the same normative clause
-    # anchor/requirement; verify they stay aligned and AK-NC-006.evidence_refs
-    # remains a subset of AK-NC-011.evidence_refs.
-    clause_reg = load_json(lint, ARTIFACTS / "registry" / "normative-clause-registry.json")
+    # anchor/requirement; verify they stay aligned and AK-NC-006.evidence_event_ids
+    # remains a subset of AK-NC-011.evidence_event_ids.
+    clause_reg = load_json(lint, ARTIFACTS.parents[2] / "tools/data/registries/normative-clause-registry.json")
     if isinstance(clause_reg, dict) and isinstance(clause_reg.get("clauses"), list):
         by_id = {c.get("clause_id"): c for c in clause_reg["clauses"] if isinstance(c, dict)}
         nc006 = by_id.get("AK-NC-006")
@@ -6362,13 +6362,13 @@ def check_encrypted_envelope_digest_vector(lint: Lint) -> None:
             for field in ("source_anchor", "requirement"):
                 if nc006.get(field) != nc011.get(field):
                     lint.fail(
-                        ARTIFACTS / "registry" / "normative-clause-registry.json",
+                        ARTIFACTS.parents[2] / "tools/data/registries/normative-clause-registry.json",
                         f"AK-NC-006 and AK-NC-011 drifted on {field}",
                     )
-            if not set(nc006.get("evidence_refs", [])).issubset(set(nc011.get("evidence_refs", []))):
+            if not set(nc006.get("evidence_event_ids", [])).issubset(set(nc011.get("evidence_event_ids", []))):
                 lint.fail(
-                    ARTIFACTS / "registry" / "normative-clause-registry.json",
-                    "AK-NC-006.evidence_refs must remain a subset of AK-NC-011.evidence_refs",
+                    ARTIFACTS.parents[2] / "tools/data/registries/normative-clause-registry.json",
+                    "AK-NC-006.evidence_event_ids must remain a subset of AK-NC-011.evidence_event_ids",
                 )
 
     # AK-NC-011 is three sentences, and pinning the digest only discharges the
@@ -6381,7 +6381,7 @@ def check_encrypted_envelope_digest_vector(lint: Lint) -> None:
     if not isinstance(closed, dict) or closed.get("wire_members") != [
         "version",
         "content_type",
-        "encryption_scheme",
+        "encryption_profile",
         "encryption_context",
         "ciphertext",
     ]:
@@ -6399,7 +6399,7 @@ def check_encrypted_envelope_digest_vector(lint: Lint) -> None:
     context_members = vector.get("encryption_context_members")
     if not isinstance(context_members, dict) or context_members.get("required") != [
         "epoch",
-        "group_state_ref",
+        "group_state_event_id",
         "content_key_salt",
         "root_ref",
         "key_commitment",
@@ -6408,7 +6408,7 @@ def check_encrypted_envelope_digest_vector(lint: Lint) -> None:
         lint.fail(
             fixture_path,
             "Encrypted Envelope vector must declare encryption_context_members.required as "
-            "[epoch, group_state_ref, content_key_salt, root_ref, key_commitment, protection]",
+            "[epoch, group_state_event_id, content_key_salt, root_ref, key_commitment, protection]",
         )
     elif context_members.get("registered_optional") != ["routing_context"]:
         lint.fail(
@@ -6416,17 +6416,17 @@ def check_encrypted_envelope_digest_vector(lint: Lint) -> None:
             "Encrypted Envelope encryption_context_members.registered_optional must be exactly "
             "the registered routing context",
         )
-    elif "encryption_scheme" not in (context_members.get("forbidden_members") or []):
+    elif "encryption_profile" not in (context_members.get("forbidden_members") or []):
         lint.fail(
             fixture_path,
             "Encrypted Envelope encryption_context_members.forbidden_members must forbid inner "
-            "encryption_scheme duplication",
+            "encryption_profile duplication",
         )
     if "the content scheme" in (closed.get("absent_from_wire") or []):
         lint.fail(
             fixture_path,
             "Encrypted Envelope closed_envelope.absent_from_wire must not claim the content scheme "
-            "is absent from wire while wire_members requires encryption_scheme",
+            "is absent from wire while wire_members requires encryption_profile",
         )
     header = vector.get("reconstructed_header")
     sources = header.get("sources_in_order") if isinstance(header, dict) else None
@@ -7127,7 +7127,13 @@ def check_websocket_bundle_closure_cases(lint: Lint, path: Path, data: dict[str,
 
     frame_path = ARTIFACTS / "schemas" / "websocket-frame.schema.json"
     frame_schema = load_json(lint, frame_path) or {}
-    frame_operations = frame_schema.get("$defs", {}).get("operation_id", {}).get("enum")
+    definitions = frame_schema.get("$defs", {})
+    branches = definitions.get("open", {}).get("oneOf", [])
+    frame_operations = sorted(
+        definitions.get(branch.get("$ref", "").split("/")[-1], {})
+        .get("properties", {}).get("operation_id", {}).get("const", "")
+        for branch in branches
+    )
     if frame_operations != sorted(required_operations):
         lint.fail(path, "the WebSocket frame operation enum must match the bundle closure")
 
@@ -7166,19 +7172,29 @@ def websocket_signal_fixture_digest_error(frame: Any) -> str | None:
     """Check the SHA-256 unsigned projection in the WebSocket Signal vector."""
     if not isinstance(frame, dict):
         return None
-    payload = frame.get("payload")
-    if not isinstance(payload, dict) or payload.get("kind") != "signal":
+    from cryptography.exceptions import InvalidSignature
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    import base64
+    envelope = frame.get("payload")
+    if not isinstance(envelope, dict) or "signal_class" not in envelope:
         return None
-    envelope = payload.get("envelope")
-    if not isinstance(envelope, dict) or not isinstance(envelope.get("proof"), dict):
-        return "Signal envelope requires its proof carrier"
-    # encoding.md section 6.0.2: remove the carrier itself and preserve every
-    # other wire value, including the decimal-string epoch.
-    unsigned = {key: value for key, value in envelope.items() if key != "proof"}
-    expected = sha256_text(canonical_json(unsigned))
-    actual = envelope["proof"].get("envelope_digest")
-    if actual != expected:
-        return f"Signal proof.envelope_digest differs from its unsigned wire bytes: {actual!r} != {expected}"
+    try:
+        proof = envelope["proof"]
+        key = frame["delivery_authority"]["key"]
+        if ("envelope_digest" in proof or key["actor"] != envelope["sender_actor_id"]
+                or key["verification_method"] != proof["verification_method"]):
+            return "Signal authority or proof.envelope_digest carrier mismatch"
+        binding = {k: proof[k] for k in ("verification_method", "audience", "domain") if k in proof}
+        binding.update(context="ak.signal_proof.v1", created_at=envelope["sent_at"],
+                       sender_actor_id=envelope["sender_actor_id"])
+        if "sender_device_id" in envelope:
+            binding["sender_device_id"] = envelope["sender_device_id"]
+        binding["envelope_digest"] = sha256_text(canonical_json({k:v for k,v in envelope.items() if k != "proof"}))
+        public = Ed25519PublicKey.from_public_bytes(base64.urlsafe_b64decode(key["public_key_base64url"] + "=="))
+        public.verify(base64.urlsafe_b64decode(proof["signature"] + "=="), canonical_json(binding).encode())
+    except (KeyError, TypeError, ValueError, InvalidSignature):
+        return "Signal proof.envelope_digest reconstruction or signature failed"
+
     return None
 
 
@@ -7587,6 +7603,7 @@ def check_websocket_binding_fixture(lint: Lint) -> None:
             "opened_events",
             "opened_signal",
             "account_data",
+            "events_checkpoint",
             "events_data",
             "signal_data",
             "channel_control",
@@ -7767,6 +7784,7 @@ def check_websocket_binding_fixture(lint: Lint) -> None:
             "open_signal",
             "opened_signal",
             "account_data",
+            "events_checkpoint",
             "events_data",
             "channel_control",
             "signal_control",
@@ -7783,11 +7801,13 @@ def check_websocket_binding_fixture(lint: Lint) -> None:
         else:
             try:
                 account_data = json.loads(parsed_frame_cases["account_data"]["wire_utf8"])
+                checkpoint = json.loads(parsed_frame_cases["events_checkpoint"]["wire_utf8"])
                 events_data = json.loads(parsed_frame_cases["events_data"]["wire_utf8"])
                 open_events = json.loads(parsed_frame_cases["open_events"]["wire_utf8"])
             except (KeyError, json.JSONDecodeError):
                 account_data = {}
                 events_data = {}
+                checkpoint = {}
                 open_events = {}
             selected_streams = (open_events.get("parameters") or {}).get("stream_refs") or []
             delivered_stream = (
@@ -7802,10 +7822,12 @@ def check_websocket_binding_fixture(lint: Lint) -> None:
                 (account_data.get("payload") or {}).get("cursor")
             ):
                 lint.fail(path, "multiplex_trace account cursor does not come from account_data")
-            if expected_state.get("events_cursor") != (
-                (events_data.get("payload") or {}).get("cursor")
-            ):
-                lint.fail(path, "multiplex_trace events cursor does not come from events_data")
+            anchor = checkpoint.get("payload") or {}
+            if (anchor.get("kind") != "checkpoint" or anchor.get("stream_heads") != []
+                    or checkpoint.get("channel_id") != events_data.get("channel_id")
+                    or not anchor.get("cursor") or expected_state.get("events_cursor") != anchor["cursor"]
+                    or "cursor" in events_data.get("payload", {})):
+                lint.fail(path, "events cursor must come from the initial checkpoint only")
             if (
                 expected_state.get("signal_cursor") is not None
                 or expected_state.get("signal_catchup") is not False
@@ -8179,17 +8201,16 @@ def check_mls_genesis_timestamp_cases(lint: Lint, fixture: dict) -> None:
                     if row.get("event_kind") == "ak.mls.genesis"), {})
     contract = genesis.get("genesis_timestamp_contract")
     required = {
-        "event_field": "created_at", "payload_field": "created_at",
-        "comparison": "canonical_timestamp_string_equality",
+        "event_field": "created_at", "source": "signed_envelope_only",
         "effective_scope_kinds": ["realm", "call"],
         "check_phase": "before_any_accepted_effect",
-        "mismatch_error_code": "failed_precondition", "mismatch_reason_code": None,
+        "mismatch_error_code": "schema_violation", "mismatch_reason_code": None,
         "mismatch_accepted_effects": [],
         "accepted_evidence_rule": "independent_revalidation_before_winner_selection",
         "independent_clocks": ["producer_proof.created_at", "committed_at"],
     }
     if contract != required:
-        lint.fail(contract_path, "Genesis timestamp contract must retain exact equality, all scopes, zero effects and independent revalidation")
+        lint.fail(contract_path, "Genesis timestamp contract must retain one signed clock, all scopes, zero effects and independent revalidation")
         return
     schema_path = ARTIFACTS / "schemas" / "event-payload.schema.json"
     schema = load_json(lint, schema_path)
@@ -8208,25 +8229,23 @@ def check_mls_genesis_timestamp_cases(lint: Lint, fixture: dict) -> None:
             continue
         try:
             event = case["event"]
-            outer = event[contract["event_field"]]
-            inner = event["payload"][contract["payload_field"]]
+            outer = event.get(contract["event_field"])
             scope = event["payload"]["governance_binding"]["effective_scope"]["kind"]
             if event["kind"] != "ak.mls.genesis" or scope not in contract["effective_scope_kinds"]:
                 raise ValueError("not a registered Genesis scope")
-            for timestamp in (outer, inner, event["producer_proof"]["created_at"], case["committed_at"]):
+            for timestamp in (event["producer_proof"]["created_at"], case["committed_at"]):
                 if not validator.is_valid(timestamp):
                     raise ValueError("non-canonical timestamp input")
-            delta = (datetime.fromisoformat(outer) - datetime.fromisoformat(inner)).total_seconds()
-            if delta not in (0, -0.001, 0.001):
-                raise ValueError("case must exercise equality or a one-millisecond difference")
             if event["producer_proof"]["created_at"] == outer or case["committed_at"] == outer:
                 raise ValueError("case must exercise independent proof and commit clocks")
             if scope == "realm":
                 scope = case["verified_realm_purpose"]
-            if (scope, delta) in coverage:
+            state = ("missing" if outer is None else "duplicate" if "created_at" in event["payload"]
+                     else "valid" if validator.is_valid(outer) else "invalid")
+            if (scope, state) in coverage:
                 raise ValueError("duplicate timestamp predicate coverage")
-            coverage.add((scope, delta))
-            passes = outer == inner
+            coverage.add((scope, state))
+            passes = state == "valid"
             expected = {
                 "timestamp_gate_passes": passes,
                 "mismatch_error_code": None if passes else contract["mismatch_error_code"],
@@ -8238,9 +8257,9 @@ def check_mls_genesis_timestamp_cases(lint: Lint, fixture: dict) -> None:
                 raise ValueError("expected timestamp admission/winner outcome does not recompute")
         except (KeyError, TypeError, ValueError) as exc:
             lint.fail(MLS_CREATOR_BOOTSTRAP_FIXTURE_PATH, f"Genesis timestamp case {case.get('name')!r}: {exc}")
-    required_coverage = {(scope, delta) for scope in ("collaboration", "sidecar", "call") for delta in (0, -0.001, 0.001)}
+    required_coverage = {(scope, state) for scope in ("collaboration", "sidecar", "call") for state in ("valid", "duplicate", "missing")}
     if coverage != required_coverage:
-        lint.fail(MLS_CREATOR_BOOTSTRAP_FIXTURE_PATH, "Genesis timestamp cases must cover equality and both one-millisecond directions in every scope")
+        lint.fail(MLS_CREATOR_BOOTSTRAP_FIXTURE_PATH, "Genesis timestamp cases must cover the sole signed clock, a duplicate and absence in every scope")
 
 
 def check_mls_creator_bootstrap_transaction(lint: Lint) -> None:

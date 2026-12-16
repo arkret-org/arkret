@@ -148,7 +148,7 @@ Profile 后续变更通过 `ak.profile.update` Event / compatible Event 提交�
 
 用户 MAY 为特定 Realm 设置不同的显示名或头像（例如在公司 Realm 用真名，在开源项目 Realm 用昵称）：
 
-`ak.profile.realm_override` 是 Realm-scoped profile override 事件 kind，目标 Realm 由 `payload.target_realm_id` 唯一指定，不指向 `ak:space:` 容器，也不创建 Space 级访问边界。
+`ak.profile.realm_override` 是 Realm-scoped profile override 事件 kind，目标 Realm 由 `envelope.scope_ref.realm_id` 唯一指定，不指向 `ak:space:` 容器，也不创建 Space 级访问边界。
 
 该 Event 写 `actor_profile_realm_override` current state：目标 Realm 是结果作用域，selector 只取
 `payload.actor_profile_id`；value 是 canonical Event dot 标记的完整 override payload assertion set。读取方按
@@ -159,7 +159,6 @@ accepted commit 顺序折叠 patch，所得当前值仅含 `display_name`、`han
 ```json schema=schemas/event-payload.schema.json#/$defs/profile_realm_override_payload
 {
   "actor_profile_id": "ak:actor_profile:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
-  "target_realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
   "patch": {
     "display_name": "alice-oss",
     "avatar_blob_ref": {

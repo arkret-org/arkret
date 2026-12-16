@@ -36,7 +36,7 @@ CONTACT_KINDS = (
     "ak.contact.tombstone",
 )
 
-LINEAGE_CURSOR_MEMBERS = ["contact_round_id", "predecessor_event_ref", "version"]
+LINEAGE_CURSOR_MEMBERS = ["contact_round_id", "predecessor_event_id", "version"]
 
 
 def _load(path: Path) -> dict:

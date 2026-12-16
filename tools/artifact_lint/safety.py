@@ -694,6 +694,14 @@ def check_field_order(lint: Lint) -> None:
                 )
         props = node.get("properties")
         if isinstance(props, dict):
+            from .schemas import check_presence_contract
+            check_presence_contract(lint, path, json_path, node)
+            seen_proof = False
+            for name in props:
+                if name in {"proof", "proofs", "signature", "signatures"}:
+                    seen_proof = True
+                elif seen_proof:
+                    lint.fail(path, f"{json_path}.properties.{name}: business field follows proof or signature")
             present_leaders = [member for member in leading_group if member in props]
             enforce_leading_group = (
                 isinstance(required, list)

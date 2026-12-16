@@ -17,11 +17,11 @@ from tools.artifact_lint import runner
 
 OPENAPI = ROOT / "spec" / "v1" / "artifacts" / "openapi" / "arkret-service-api.openapi.yaml"
 OPERATIONS = (
-    "ak.gate.account.command.issue_recovery_policy_approval.v1",
+    "ak.gate.account.recovery_policy_approval.command.issue.v1",
     "ak.self.recovery_policy.resource.get.v1",
     "ak.self.recovery_session.command.create.v1",
     "ak.self.recovery_session.resource.get.v1",
-    "ak.self.recovery_session.command.submit_proof.v1",
+    "ak.self.recovery_session.proof.command.submit.v1",
 )
 
 
@@ -69,6 +69,16 @@ class OpenApiSessionGrantAuthLintTest(unittest.TestCase):
     def test_gate_runs_from_artifact_lint_entry_point(self) -> None:
         self.assertIs(runner.check_openapi_auth_semantics, bindings.check_openapi_auth_semantics)
         self.assertIn("check_openapi_auth_semantics(lint)", inspect.getsource(runner.main))
+
+    def test_global_default_and_undefined_schemes_are_rejected(self):
+        self.assertFalse(self._run())
+        for mutate in (
+            lambda doc: doc.update(security=[{"BearerAuth": []}]),
+            lambda doc: doc["components"]["securitySchemes"].update(BearerAuth={}),
+            lambda doc: self._operation(doc, "ak.open.mimi.provider_directory.resource.get.v1").update(
+                security=[{"Undeclared": []}]),
+        ):
+            self.assertTrue(self._run(mutate))
 
     def test_bearer_regression_is_rejected(self) -> None:
         def mutate(document: dict) -> None:

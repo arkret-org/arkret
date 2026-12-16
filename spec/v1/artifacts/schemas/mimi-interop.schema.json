@@ -399,7 +399,7 @@
           "type": "string",
           "pattern": "^(?!ak:)"
         },
-        "arkret_event_id": {
+        "mapped_event_id": {
           "type": "string",
           "pattern": "^ak:event:[A-Za-z0-9_-]{44}$"
         },

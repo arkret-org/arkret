@@ -30,9 +30,9 @@ class AgentDidServiceResidueCleanupTest(unittest.TestCase):
         self.assertIn("ArkretManagedPrincipalController", rules_text)
         self.assertIn("ArkretPrincipalControlRealm", rules_text)
 
-        derived_path = ARTIFACTS / "registry" / "did-document-contract-registry.json"
+        derived_path = ARTIFACTS / "registry" / "contract-registry.json"
         if derived_path.is_file():
-            derived = json.loads(derived_path.read_text(encoding="utf-8"))
+            derived = json.loads(derived_path.read_text(encoding="utf-8"))["did_document_contract_registry"]
             derived_types = {row["type"]: row for row in derived["arkret_service_types"]}
             self.assertEqual(set(derived_types), {"ArkretService", "ArkretGovernanceService"})
             self.assertNotIn("agent", derived_types["ArkretService"]["subjects"])

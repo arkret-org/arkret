@@ -50,18 +50,18 @@ class PollCloseContractTests(unittest.TestCase):
         envelope = event['payload']['encrypted_content']
         self.assertTrue(validator('poll_close_payload').is_valid(event['payload']))
         self.assertEqual(set(event['payload']), {'strand_id', 'encrypted_content'})
-        event_ref, digest, _ = event_identity(canonical(event), 1)
-        self.assertEqual(event_ref, vector['event_ref'])
+        event_id, digest, _ = event_identity(canonical(event), 1)
+        self.assertEqual(event_id, vector['event_id'])
         self.assertEqual(digest, vector['signature_input']['event_digest'])
         self.assertEqual(event['actor_id'], vector['signature_input']['actor_id'])
         self.assertEqual(detached_jws(bytes.fromhex(source['signing_seed_hex']), vector['signature_input'])['jws'],
                          vector['producer_jws'])
         context = vector['content_context']
-        root = content_root(bytes.fromhex(source['exporter_secret_hex']), context['root_context'])
+        root = content_root(bytes.fromhex(source['exporter_secret_hex']), vector['root_context'])
         key = content_key(root, context)
         self.assertEqual(key.hex(), vector['key_hex'])
         self.assertEqual(key_commitment(key, context), envelope['encryption_context']['key_commitment'])
-        associated = aad(event, envelope, context)
+        associated = aad(event, envelope)
         self.assertEqual(associated.hex(), vector['aad_hex'])
         aead = AESGCM(key)
         ciphertext = unb64(envelope['ciphertext'])
@@ -72,7 +72,7 @@ class PollCloseContractTests(unittest.TestCase):
         wrong_type = dict(envelope, content_type=vector['wrong_content_type'])
         self.assertFalse(validator('poll_close_payload').is_valid(dict(event['payload'], encrypted_content=wrong_type)))
         wrong_kind = dict(event, kind=vector['wrong_outer_kind'])
-        for bad_aad in (aad(event, wrong_type, context), aad(wrong_kind, envelope, context)):
+        for bad_aad in (aad(event, wrong_type), aad(wrong_kind, envelope)):
             with self.assertRaises(InvalidTag):
                 aead.decrypt(bytes(12), ciphertext, bad_aad)
         invalid = aead.decrypt(bytes(12), unb64(vector['invalid_plaintext_ciphertext']), associated)

@@ -153,13 +153,13 @@ class PreimageIdentityExemptionLintTest(unittest.TestCase):
         # Recovery binds already accepted manager/policy/begin Event coordinates.
         self.assertIn(("authority-commit-operations.schema.json", "$.$defs.committed_event_ref.properties", "event_id"), candidates)
         for candidate in (
-            ("content-encryption.schema.json", "$.$defs.history_grant.properties", "recipient_key_event_ref"),
-            ("content-encryption.schema.json", "$.$defs.endpoint.properties", "authorization_event_ref"),
+            ("content-encryption.schema.json", "$.$defs.history_grant.properties", "recipient_key_event_id"),
+            ("content-encryption.schema.json", "$.$defs.endpoint.properties", "authorization_event_id"),
         ):
             self.assertIn(candidate, candidates)
         self.assertNotIn(("key-backup-active-series.schema.json", "$.properties", "custody_authorization_ref"), candidates)
         for name in ("contact_requested_payload", "contact_accepted_payload", "contact_rejected_payload"):
-            self.assertIn(("event-payload.schema.json", f"$.$defs.{name}.properties", "predecessor_event_ref"), candidates)
+            self.assertIn(("event-payload.schema.json", f"$.$defs.{name}.properties", "predecessor_event_id"), candidates)
         self.assertFalse(any(key[0] == "approval-signature.schema.json" for key in candidates))
 
     def test_unreferenced_defs_sibling_is_not_walked(self) -> None:

@@ -96,9 +96,9 @@ def check_key_backup_active_series_source_anchor(lint: Lint) -> None:
     if 'source_commit_ref' in active_series.get('$defs', {}):
         _fail(lint, ACTIVE_SERIES_SCHEMA, 'duplicate source checkpoint definition is forbidden')
     anchor = key_backup.get('properties', {}).get('source_commit_ref', {})
-    expected_fields = {"stream_commit_id", "device_generation_ref"}
+    expected_fields = {"stream_commit_id", "device_generation"}
     if set(anchor.get("required", [])) != expected_fields:
-        _fail(lint, ACTIVE_SERIES_SCHEMA, "source_commit_ref must require exactly stream_commit_id and device_generation_ref")
+        _fail(lint, ACTIVE_SERIES_SCHEMA, "source_commit_ref must require exactly stream_commit_id and device_generation")
     if set(anchor.get("properties", {})) != expected_fields:
         _fail(lint, ACTIVE_SERIES_SCHEMA, "source_commit_ref must define exactly two members and no CommittedEventRef mirror")
     if anchor.get("additionalProperties") is not False:
@@ -108,9 +108,9 @@ def check_key_backup_active_series_source_anchor(lint: Lint) -> None:
         "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
     }:
         _fail(lint, ACTIVE_SERIES_SCHEMA, "stream_commit_id must directly reuse the strong StreamCommitId definition")
-    generation = anchor_properties.get("device_generation_ref", {})
-    if generation.get("$ref") != "./recovery-session.schema.json#/$defs/pcr_generation_ref":
-        _fail(lint, ACTIVE_SERIES_SCHEMA, "device_generation_ref must reuse the positive PCR generation definition")
+    generation = anchor_properties.get("device_generation", {})
+    if generation.get("$ref") != "./recovery-session.schema.json#/$defs/device_generation":
+        _fail(lint, ACTIVE_SERIES_SCHEMA, "device_generation must reuse the positive PCR generation definition")
 
     payload_def = event_payload.get("$defs", {}).get("key_backup_active_series_payload", {})
     if payload_def.get("allOf") != [{"$ref": "./key-backup-active-series.schema.json"}]:
@@ -124,7 +124,7 @@ def check_key_backup_active_series_source_anchor(lint: Lint) -> None:
         if event_row.get("payload_schema_ref") != "schemas/event-payload.schema.json#/$defs/key_backup_active_series_payload":
             _fail(lint, CONTRACT_REGISTRY, "event-kind payload schema ref is missing or wrong")
         contract_text = f"{event_row.get('payload', '')} {event_row.get('state_writes', '')}"
-        for marker in ("source_commit_ref", "stream_commit_id", "device_generation_ref"):
+        for marker in ("source_commit_ref", "stream_commit_id", "device_generation"):
             if marker not in contract_text:
                 _fail(lint, CONTRACT_REGISTRY, f"event contract does not pin {marker}")
         if "source_ref" not in contract_text or "CommittedEventRef" not in contract_text:
@@ -178,7 +178,7 @@ def check_key_backup_active_series_source_anchor(lint: Lint) -> None:
         "key_backup_active_series_source_ref_alias_rejected",
         "key_backup_active_series_full_committed_event_ref_rejected",
         "key_backup_active_series_missing_stream_commit_id_rejected",
-        "key_backup_active_series_missing_device_generation_ref_rejected",
+        "key_backup_active_series_missing_device_generation_rejected",
     }
     cases = fixture.get("schema_validation_cases")
     case_names = {case.get("name") for case in cases or [] if isinstance(case, dict)}

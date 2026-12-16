@@ -39,9 +39,9 @@ class AccountIdentityCarrierClosureTest(unittest.TestCase):
 
     def test_actor_filter_cannot_fall_back_to_core(self):
         def mutate(value):
-            value["$defs"]["events_open_parameters"]["properties"]["actor_ids"]["items"]["$ref"] = "./common-ids.schema.json#/$defs/did_core_id"
+            value["$defs"]["events_subscribe_parameters"]["properties"]["actor_ids"]["items"]["$ref"] = "./common-ids.schema.json#/$defs/did_core_id"
 
-        self.assertTrue(self.check("websocket-frame.schema.json", mutate))
+        self.assertTrue(self.check("committed-event-subscribe-frame.schema.json", mutate))
 
     def test_key_map_cannot_return(self):
         def mutate(value):
@@ -67,30 +67,35 @@ class AccountIdentityCarrierClosureTest(unittest.TestCase):
 
         self.assertTrue(self.check("event-payload.schema.json", mutate, reanchor=True))
 
-    def test_reanchor_cannot_omit_exact_account(self):
+    def test_reanchor_cannot_duplicate_authenticated_account(self):
         def mutate(value):
-            value["$defs"]["device_reanchor_payload"]["required"].remove("account_id")
+            value["$defs"]["device_reanchor_payload"]["properties"]["account_id"] = {"type": "object"}
 
         self.assertTrue(self.check("event-payload.schema.json", mutate, reanchor=True))
 
-    def test_get_subscription_uses_encoded_actor_objects(self):
+    def test_post_subscription_uses_typed_actor_objects(self):
         lint = core.Lint()
         bindings.check_openapi_core_selector_constraints(lint)
         self.assertEqual(lint.errors, [])
 
-    def test_get_subscription_cannot_restore_bare_did_items(self):
-        original = bindings.load_yaml
-        def load(lint, path):
-            value = copy.deepcopy(original(lint, path))
-            operation = bindings.openapi_operations_by_id(value)["ak.self.committed_event.stream.subscribe.v1"]
-            parameter = next(p for p in operation["parameters"] if p.get("name") == "actor_ids")
-            parameter["schema"]["items"] = {"$ref": "../schemas/common-ids.schema.json#/$defs/did_core_id"}
-            return value
-        lint = core.Lint()
-        with patch.object(bindings, "load_yaml", load):
-            bindings.check_openapi_core_selector_constraints(lint)
-        self.assertTrue(any("JCS ActorId" in error for error in lint.errors), lint.errors)
+    def test_post_subscription_cannot_restore_bare_did_items(self):
+        original = bindings.resolve_openapi_schema_node
+        changes = []
 
+        def resolve(*args):
+            value = copy.deepcopy(original(*args))
+            if "actor_ids" in value.get("properties", {}):
+                changes.append(value)
+                value["properties"]["actor_ids"]["items"] = {
+                    "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+                }
+            return value
+
+        lint = core.Lint()
+        with patch.object(bindings, "resolve_openapi_schema_node", resolve):
+            bindings.check_openapi_core_selector_constraints(lint)
+        self.assertEqual(len(changes), 1)
+        self.assertTrue(any("actor_ids" in error for error in lint.errors), lint.errors)
 
 
 if __name__ == "__main__":

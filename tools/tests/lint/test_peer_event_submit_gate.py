@@ -108,7 +108,7 @@ class PeerEventSubmitGateTest(unittest.TestCase):
 
     def test_branch_enum_is_closed(self) -> None:
         def mutate(documents: dict) -> None:
-            self.defs(documents)["peer_submit_request_body"]["properties"]["branch"]["enum"].append("legacy_batch")
+            self.defs(documents)["peer_submit_request_body"]["properties"]["submission_kind"]["enum"].append("legacy_batch")
 
         self.assert_red(mutate, "exact closed three-value list")
 
@@ -180,7 +180,7 @@ class PeerEventSubmitGateTest(unittest.TestCase):
 
         branch = self.defs(self.documents)["peer_submit_request_body"]["oneOf"][1]
         validator = Draft202012Validator(branch)
-        publication = {"branch": "authority_forward", "mls_submission": {},
+        publication = {"submission_kind": "authority_forward", "mls_submission": {},
                        "mls_group_state_material": {"group_info_base64url": "AQ", "ratchet_tree_base64url": "Ag"}}
         self.assertTrue(validator.is_valid(publication))
         missing = copy.deepcopy(publication)
@@ -377,7 +377,7 @@ class PeerEventSubmitGateTest(unittest.TestCase):
 
     def test_authority_schema_founding_slot_keeps_commit_only_marker(self) -> None:
         def mutate(documents: dict) -> None:
-            row = self.defs(documents)["direct_conversation_founding_unit_submission"]["properties"]["idempotency_key"]
+            row = self.defs(documents)["direct_conversation_founding_unit_submission"]
             row["description"] = row["description"].replace("same four byte-identical source StreamCommits", "same opaque result")
 
         self.assert_red(mutate, "authority schema founding-slot description omits commit-only marker")

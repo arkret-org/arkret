@@ -4,7 +4,7 @@
   "title": "Arkret Recovery Completion Carriers",
   "description": "Closed recovery completion attestation and Standard-grant issuance carriers. Device recovery is authorized by the accepted PCR recovery policy; an optional DID-root proof is only one explicitly enabled factor. When deployment policy permits reactivation, the same completed closure is the only operation that may atomically author a deactivated-to-active successor for the original account before issuing its new-generation Standard grant.",
   "$defs": {
-    "pcr_generation_ref": {
+    "device_generation": {
       "type": "integer",
       "minimum": 1,
       "maximum": 9007199254740991
@@ -45,7 +45,7 @@
           "$ref": "./security-transaction.schema.json#/$defs/transaction_id"
         },
         "receipt_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
           "description": "SHA-256 of the RFC 8785 JCS bytes of the complete signed RecoveryReceipt R retained locally by the client. Never trusted as R or device eligibility before fetching and verifying original R+C from the owning Station."
         },
         "initial_session": {
@@ -66,7 +66,7 @@
           ]
         },
         "canonical_request_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         }
       },
       "additionalProperties": false,
@@ -87,7 +87,7 @@
         "terminal_receipt_id",
         "terminal_receipt_digest",
         "replacement_device_id",
-        "new_model_generation_ref",
+        "new_device_generation",
         "completed_at",
         "signature_proof",
         "reanchor_event_ref",
@@ -111,13 +111,13 @@
           "$ref": "#/$defs/receipt_id"
         },
         "terminal_receipt_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "replacement_device_id": {
           "$ref": "./common-ids.schema.json#/$defs/device_id"
         },
-        "new_model_generation_ref": {
-          "$ref": "#/$defs/pcr_generation_ref"
+        "new_device_generation": {
+          "$ref": "#/$defs/device_generation"
         },
         "completed_at": {
           "$ref": "./time.schema.json#/$defs/timestamp",

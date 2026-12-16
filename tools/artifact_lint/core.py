@@ -262,7 +262,7 @@ FORBIDDEN_NAMING_ALIAS_KEYS = {
     "series_seq": "series_sequence",
     "profileRef": "profile_ref",
     "featureRef": "feature_ref",
-    "eventRef": "event_ref",
+    "eventRef": "event_id",
     "criticalExtension": "critical_extension",
     "parent_ref": "parent_space_id",
     "default_realm_ref": "default_realm_id",
@@ -270,7 +270,7 @@ FORBIDDEN_NAMING_ALIAS_KEYS = {
     "retention_policy_ref": "retention_policy_id",
     "disclosure_policy_ref": "disclosure_policy_id",
     "rate_limit_policy_ref": "rate_limit_policy",
-    "policy_ref": "policy_id for Policy objects, or policy_event_ref for policy-revision Event references",
+    "policy_ref": "policy_id for Policy objects, or policy_event_id for policy-revision Event references",
     "allowed_strand_refs": "allowed_strand_ids",
     "denied_strand_refs": "denied_strand_ids",
     "allowed_space_refs": "allowed_space_ids",
@@ -352,7 +352,7 @@ FORBIDDEN_NAMING_ALIAS_KEYS = {
 NAMING_RULES_PATH = ROOT / "tools/data/naming/naming-convention-rules.json"
 
 
-CANONICAL_LEXEME_REGISTRY_PATH = ARTIFACTS / "registry" / "canonical-lexeme-registry.json"
+CANONICAL_LEXEME_REGISTRY_PATH = ARTIFACTS.parents[2] / "tools/data/naming/canonical-lexeme-registry.json"
 
 EVIDENCE_MATERIAL_AUDIT_PATH = ROOT / "tools/data/registries/evidence-material-audit.json"
 
@@ -561,7 +561,7 @@ FIELD_PATH_RE = re.compile(
 # declarations that ever read it were cell subjects, and the typed reducer
 # subjects that replaced them derive object identity from the Event itself
 # rather than by naming an envelope field.
-ENVELOPE_SUBJECT_SOURCES = ("envelope.actor_id", "envelope.actor_id.kind", "envelope.scope_ref.realm_id")
+ENVELOPE_SUBJECT_SOURCES = ("envelope.actor_id", "envelope.actor_id.kind", "envelope.actor_id.account_id", "envelope.scope_ref.realm_id")
 
 
 # Envelope fields §9.5.1 names as explicitly forbidden. Called out separately
@@ -1072,6 +1072,9 @@ _SUPPLY_CALLER_SIGNED_SCHEMAS = frozenset(
         "AcceptedDevicePossessionProof",
         "AgentSessionRefreshProof",
         "AgentSessionGrantRequestBody",
+        # The installer signs this event, including the independently resolved
+        # DID epoch evidence (applet-schema, installation authoring).
+        "registration_event",
         "keypackages_claim_service_binding",
         # The compensation executor assembles this closed transport-only
         # carrier from its own signed delegation plus the terminal failure
@@ -1374,10 +1377,10 @@ def check_event_envelope_candidates(
                 f"{label}{json_path} Event envelope contains forbidden legacy field(s): {forbidden}",
             )
         auth_context = event.get("auth_context")
-        if isinstance(auth_context, dict) and "capability_refs" in auth_context:
+        if isinstance(auth_context, dict) and "delegated_grant_ids" in auth_context:
             lint.fail(
                 owner,
-                f"{label}{json_path}.auth_context contains forbidden legacy capability_refs",
+                f"{label}{json_path}.auth_context contains forbidden legacy delegated_grant_ids",
             )
 
     # Canonical transcript fixtures carry Event digest preimages as JSON strings.
@@ -1984,3 +1987,20 @@ def _supply_load_exemptions(lint: Lint) -> list[dict[str, Any]]:
         if row.get("status") == "active":
             valid_rows.append(row)
     return valid_rows
+
+
+def projected_property_source(properties):
+    """A pure subset of one owner inherits that owner's member-level semantics."""
+    if not properties:
+        return None
+    source = None
+    for key, field in properties.items():
+        if not isinstance(field, dict) or set(field) != {"$ref"}:
+            return None
+        owner, sep, name = field["$ref"].rpartition("/properties/")
+        if not sep or key != name or not owner.startswith("./") or "#" not in owner:
+            return None
+        if source is not None and source != owner:
+            return None
+        source = owner
+    return tuple(source[2:].split("#", 1))

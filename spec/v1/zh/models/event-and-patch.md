@@ -41,7 +41,7 @@ Event Envelope 的顶层字段为：
 
 Event 不携带 `producer_revision`、`hlc`、`domain_refs`、通用 `preconditions`、`commit_authorization_state`、
 `commit_base`、`expected_commit_id`、`requirements` 或 `unsigned`。Event 也不携带前一个 Event/Commit；
-`previous_commit_ref` 只存在于治理 Station 在接纳时创建的 `StreamCommit`。
+`previous_commit_id` 只存在于治理 Station 在接纳时创建的 `StreamCommit`。
 
 ## 2. Event 提交与业务引用
 
@@ -161,7 +161,7 @@ MUST 同批更新，reducer、SDK 与 conformance MUST 从 registry 取值，MUS
 唯一目标载体，其词法空间同时覆盖对象 typed id 与 `ak:event:` 目标；对 `id_source=event_derived` 的对象，
 同一个 33-octet token 有 `ak:event:<T>` 与 `ak:<对象种类>:<T>` 两种合法拼写。两者是**两件不同的断言**：
 
-- `target_ref` 为 `ak:event:` 形态时，语义仅是按 `preserve[]` 对该 Event 自身做字段级裁剪。治理站接纳时 MUST 检查目标原 Event 的 `kind`；若目标 `kind == "ak.poll.close"`，MUST 以 `failed_precondition / poll_close_redaction_forbidden` 整笔零写入拒绝，禁止通过 `preserve[]` 擦除明文 `poll_ref` 或 E2EE `encrypted_content`。它 MUST NOT
+- `target_ref` 为 `ak:event:` 形态时，语义仅是按 `preserve[]` 对该 Event 自身做字段级裁剪。治理站接纳时 MUST 检查目标原 Event 的 `kind`；若目标 `kind == "ak.poll.close"`，MUST 以 `failed_precondition / poll_close_redaction_forbidden` 整笔零写入拒绝，禁止通过 `preserve[]` 擦除明文 `poll_message_id` 或 E2EE `encrypted_content`。它 MUST NOT
   改变任何对象的 `state`，**包括由被指向的 create Event 铸出的 event-derived 对象**。
 - 对象进入 `state=redacted` 只能由 `ak:<对象种类>:` 形态的 `target_ref` 驱动。Message 仍然只走专属
   `ak.message.redact`，cross-object `ak.redaction` 的 schema 已机械排除 `ak:message:` 目标。
@@ -209,3 +209,11 @@ MUST NOT 从散文重新推导。
 ### 5.1 生命周期
 
 `queued` 只是 Account Station 的本地持久态；只有有效 StreamCommit 能表示 `committed`。被拒绝或可重试请求不占 stream position。
+
+### 原签信封提供的字段
+
+以下取值只从已验签的原始 Event 读取，payload 不得再次携带。验 Event ID、签名和 CAS 时始终使用实际传输的闭合 payload。进入 reducer 时，涉及的作用域和主体分支必须存在且与当前授权对象逐字一致，缺失、错支或跨主体均拒绝，零写入。
+
+- `ak.applet.bridge_error`、`ak.direct_conversation.bound`、`ak.member.identity.update`、`ak.profile.realm_override`、`ak.realm.organization`、`ak.realm.owner.transfer`、`ak.realm.set_default_strand` 和 `ak.realm.authority.reset` 的目标 Realm 取 `scope_ref.realm_id`。组织声明的独立签名转录仍须注入该 Realm，跨 Realm 不可移植。桥接错误仍携带 Applet 标识，Realm 不能唯一确定 Applet。
+- `ak.strand.watch.set` 的订阅者与 `ak.audit.accessed` 的写入者取完整 `actor_id`。`ak.device.reanchor` 的账号、`ak.agent.interaction.set` 的控制者、`ak.invite.accept` 的被邀请人取 `actor_id.account_id`。必须独立核验 PCR 归属、控制关系或冻结邀请目标，不能把代执行者当作主体。
+- `ak.direct_conversation.bound`、`ak.agent.action_request`、`ak.applet.registration`、`ak.mls.genesis` 仅使用信封的 `created_at`。时间不从提交时刻、接收时刻或当前时钟补写。

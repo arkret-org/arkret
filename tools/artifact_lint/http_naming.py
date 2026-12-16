@@ -674,6 +674,40 @@ def http_index_errors(text: str, operation_rows: list) -> list[str]:
     return [f"{RULE} {error}" for error in errors]
 
 
+def route_contract_errors(rows):
+    """Check native resource/collection semantics separately from explicit action paths."""
+    pairs = {}
+    for row in rows:
+        name = row.get("operation_id", "")
+        parts = name.split(".")
+        method, _, path = row.get("http", "").partition(" ")
+        if len(parts) < 5:
+            yield f"{name}: operation has no kind and action"
+            continue
+        surface = parts[1]
+        kind, action = parts[-3:-1]
+        tail = path.rsplit("/", 1)[-1]
+        if surface == "open" and kind not in ("resource", "read"):
+            yield f"{name}: public surface cannot mutate state"
+        if tail == "query":
+            yield f"{name}: ambiguous query endpoint"
+        if kind == "resource":
+            if {"get": "GET", "head": "HEAD", "replace": "PUT", "delete": "DELETE"}.get(action) != method:
+                yield f"{name}: resource action conflicts with method"
+        elif method == "POST":
+            collection = (kind in {"command", "exchange"} and
+                          action in {"create", "issue", "provision", "send", "submit"} and
+                          (tail.endswith("s") or tail == "configuration"))
+            if not collection and tail != action.replace("_", "-"):
+                yield f"{name}: explicit POST path must end in the registered action"
+        if surface in {"self", "peer"}:
+            key = tuple(parts[2:])
+            relative = (method, path.removeprefix("/_arkret/" + surface + "/"))
+            if key in pairs and pairs[key] != relative:
+                yield f"{name}: self and peer methods and relative paths must agree"
+            pairs[key] = relative
+
+
 def check_http_naming(lint: Lint) -> None:
     api_path = ARTIFACTS / "openapi" / "arkret-service-api.openapi.yaml"
     registry_path = ARTIFACTS / "registry" / "operation-registry.json"
@@ -681,6 +715,9 @@ def check_http_naming(lint: Lint) -> None:
     registry = load_json(lint, registry_path)
     if not isinstance(registry, dict):
         return
+    if isinstance(registry.get("operations"), list):
+        for error in route_contract_errors(registry["operations"]):
+            lint.fail(registry_path, error)
     for error in http_naming_errors(api, registry.get("operations")):
         lint.fail(api_path, error)
     index_path = ROOT / "spec/v1/zh/sync/service-http-binding.md"

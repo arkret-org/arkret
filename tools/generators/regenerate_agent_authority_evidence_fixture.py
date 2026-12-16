@@ -102,8 +102,8 @@ def sign_event(unsigned_without_id: dict, seed: bytes, verification_method: str,
 def sign_commit(
     stream_ref: dict,
     position: int,
-    previous_commit_ref: str | None,
-    event_ref: str,
+    previous_commit_id: str | None,
+    event_id: str,
     authority_ref: str,
     committed_at: str,
     station_seed: bytes,
@@ -111,8 +111,8 @@ def sign_commit(
     core = {
         "stream_ref": stream_ref,
         "stream_position": position,
-        "previous_commit_ref": previous_commit_ref,
-        "event_ref": event_ref,
+        "previous_commit_id": previous_commit_id,
+        "event_id": event_id,
         "governance_generation": "0",
         "authority_ref": authority_ref,
         "committed_at": committed_at,
@@ -167,7 +167,7 @@ def controller_evidence() -> dict:
         "device_signing_key_did": "did:key:z" + base58btc_encode(b"\xed\x01" + raw),
         "hpke_key": "z" + base58btc_encode(b"\xec\x01" + hashlib.sha256(b"hpke-test").digest()),
         "device_authorize_event_id": "ak:event:AfAnsJqSlM9bHVI7P1QBMOEW3p5P1PNQu7BBMpiSnD_e",
-        "authorized_generation_ref": 1,
+        "authorized_device_generation": 1,
         "device_status": "active",
         "authorization_window": {"not_before": "2026-09-24T00:00:00.000Z", "expires_at": None},
         "attested_at": at,
@@ -251,7 +251,7 @@ def build_states(key_id: str) -> dict:
             "governance_station_id": STATION_CORE,
             "initial_join_rule": "closed",
             "initial_history_access": "since_join",
-            "initial_encryption_backup_strategy": "ak.encryption_backup.epoch_content_roots.v1",
+            "initial_encryption_backup_policy": "ak.encryption_backup.epoch_content_roots.v1",
             "initial_discoverability": "secret",
             "initial_resolution": pcr_initial_res,
         }
@@ -279,7 +279,7 @@ def build_states(key_id: str) -> dict:
         "verification_method": method,
         "public_key": {
             "kty": "OKP",
-            "kid": method,
+            "verification_method": method,
             "algorithm": "Ed25519",
             "key": runtime_pub_b64,
         },
@@ -352,7 +352,7 @@ def build_states(key_id: str) -> dict:
         "verification_method": method,
         "public_key": {
             "kty": "OKP",
-            "kid": method,
+            "verification_method": method,
             "algorithm": "Ed25519",
             "key": runtime_pub_b64,
         },
@@ -388,19 +388,19 @@ def build_states(key_id: str) -> dict:
     authority_bundle = {"realm_id": pcr_realm_id, "signer_histories": [STATION_RESOLUTION]}
     device = controller_evidence()
     controller_signer_ref = "ak:signer_evidence:" + sha256_jcs(device)
-    dependencies = [{"signer_resolution_evidence_ref": controller_signer_ref,
+    dependencies = [{"signer_resolution_evidence_id": controller_signer_ref,
                      "account_device_signer_evidence": device}]
 
     def make_bindings(events_and_commits: list[tuple[dict, dict]]) -> list[dict]:
         rows = [
             {
-                "event_ref": ev["event_id"],
+                "event_id": ev["event_id"],
                 "accepted_commit_id": cm["commit_id"],
-                "signer_resolution_evidence_ref": controller_signer_ref,
+                "signer_resolution_evidence_id": controller_signer_ref,
             }
             for ev, cm in events_and_commits
         ]
-        rows.sort(key=lambda r: r["event_ref"].encode("utf-8"))
+        rows.sort(key=lambda r: r["event_id"].encode("utf-8"))
         return rows
 
     genesis_state = {
@@ -503,7 +503,7 @@ def build_fixture() -> dict:
     empty = copy.deepcopy(genesis_evidence)
     empty["state"]["signer_dependencies"] = []
     wrong = copy.deepcopy(genesis_evidence)
-    wrong["state"]["producer_bindings"][0]["signer_resolution_evidence_ref"] = (
+    wrong["state"]["producer_bindings"][0]["signer_resolution_evidence_id"] = (
         "ak:signer_evidence:sha256:" + "0" * 64)
     default_fragment = build_states(AGENT_DID.removeprefix("did:key:"))["genesis"]
     bad_event = copy.deepcopy(genesis_evidence)

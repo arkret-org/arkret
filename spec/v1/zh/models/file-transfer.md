@@ -23,7 +23,7 @@ see_also:
 
 实现声明 `ak.profile.file_transfer.v1` 时，MUST 支持：
 
-- 用 `ak.self.blob.upload.create.v1` / `ak.self.blob.resource.get.v1` / `ak.self.blob.resource.head.v1` 承载文件密文字节。
+- 用 `ak.self.blob.command.upload.v1` / `ak.self.blob.resource.get.v1` / `ak.self.blob.resource.head.v1` 承载文件密文字节。
 - 用 `ak.account_data.set` 写入 `ak.file_transfer.v1:<transfer_key>` 加密 account-data 记录。
 - 用 `ak.self.actor_private_events.command.submit.v1` 承载 `ak.account_data.set` 的实际写入路径。
 - 用 `ak.self.account.stream.subscribe.v1` 把 account-data 更新同步到 holder 的其它授权设备。
@@ -85,7 +85,7 @@ AEAD AAD MUST 至少绑定：
 - `origin_device_id`
 - `created_at`
 
-整文件 AAD 是 `encryption.aad` 的 RFC 8785 JCS bytes。stream 文件传输使用同一个 nonce/段序/末段算法，但密钥来自本节的 fresh content key，而不是 MLS `key_ref`。其逐段 AAD MUST 恰为 RFC 8785 JCS 对象 `{schema,purpose,transfer_id,origin_device_id,created_at,scheme,nonce_prefix,segment_index,last_segment_flag,segment_count,media_type,size_bytes}`：前五项取经本 record 逐字段相等校验的 `encryption.aad`，`scheme` 固定为 `ak.blob.stream_aead.v1`，`nonce_prefix` 取 descriptor，`segment_index` 为当前段的零基序号，`last_segment_flag` 为整数 `0` 或 `1`，`segment_count=N`，`size_bytes=S`，`media_type` 取 record。`segment_count` 只存在于本地重建的 AAD；MUST NOT 给 record 或 key message 增加该字段，也不得虚构 MLS `key_ref` 或 `epoch`。XChaCha20-Poly1305 的 `nonce_prefix` 解码后恰为 19 bytes，单 nonce 为 24 bytes；两者均为 canonical Base64URL-no-pad。密文为按序拼接的 N 段（每段包含 16-byte tag），接收方 MUST 校验每段 tag、精确末段、总明文长度和完整密文 digest，截断、额外字节及重排均拒绝。
+整文件 AAD 是 `encryption.aad` 的 RFC 8785 JCS bytes。stream 文件传输使用同一个 nonce/段序/末段算法，但密钥来自本节的 fresh content key，而不是 MLS `key_ref`。其逐段 AAD MUST 恰为 RFC 8785 JCS 对象 `{schema,purpose,transfer_id,origin_device_id,created_at,encryption_profile,nonce_prefix,segment_index,last_segment_flag,segment_count,media_type,size_bytes}`：前五项取经本 record 逐字段相等校验的 `encryption.aad`，`encryption_profile` 固定为 `ak.blob.stream_aead.v1`，`nonce_prefix` 取 descriptor，`segment_index` 为当前段的零基序号，`last_segment_flag` 为整数 `0` 或 `1`，`segment_count=N`，`size_bytes=S`，`media_type` 取 record。`segment_count` 只存在于本地重建的 AAD；MUST NOT 给 record 或 key message 增加该字段，也不得虚构 MLS `key_ref` 或 `epoch`。XChaCha20-Poly1305 的 `nonce_prefix` 解码后恰为 19 bytes，单 nonce 为 24 bytes；两者均为 canonical Base64URL-no-pad。密文为按序拼接的 N 段（每段包含 16-byte tag），接收方 MUST 校验每段 tag、精确末段、总明文长度和完整密文 digest，截断、额外字节及重排均拒绝。
 
 AAD MUST NOT 绑定 content-addressed `blob_ref`，因为这会让 `blob_ref = digest(ciphertext)` 与 `ciphertext = AEAD(plaintext, aad(blob_ref))` 形成循环定义。Receiver MUST 在解密前从 `blob_ref` 恢复 suite/digest 并与实际下载字节的重算结果比较；不一致 MUST 拒绝、丢弃已下载字节、不得渲染或写入持久缓存。record 不携 `content_digest` 或任何第二个 ciphertext digest 副本。
 
@@ -101,7 +101,7 @@ AAD MUST NOT 绑定 content-addressed `blob_ref`，因为这会让 `blob_ref = d
 
 `ak.file_transfer.key.v1` 的 `key_envelope` MUST 使用接收设备的 HPKE / device key 加密 content key。服务端只可转发该 envelope，不得看到 content key 明文。该 message 的权威内容只有 `transfer_id`、`key_envelope` 与 `expires_at`；Receiver MUST 以 `transfer_id` 选择已认证、已解密的 exact account-data transfer record，并只从该 record 取得 `blob_ref`（其内嵌 digest 即 ciphertext commitment）、AEAD profile、nonce/nonce_prefix 与 segment 参数。`expires_at` 过期、record 不存在/未认证、envelope 无法在该 record 的 recipient/device context 下解开时 MUST 拒绝；不得接受 message 对这些 record 字段的回声或用回声替代 record 校验。
 
-`key_envelope` 是 RFC 9180 base-mode 单发 authority commit（`SetupBaseS` / `SetupBaseR`），suite 由 `scheme` 选定。其 HPKE `info` 与 AEAD `aad` MUST 是同一份 bytes，即下列对象的 RFC 8785 JCS：
+`key_envelope` 是 RFC 9180 base-mode 单发 authority commit（`SetupBaseS` / `SetupBaseR`），suite 由 `encryption_profile` 选定。其 HPKE `info` 与 AEAD `aad` MUST 是同一份 bytes，即下列对象的 RFC 8785 JCS：
 
 ```text
 file_transfer_key_aad = {
@@ -127,7 +127,7 @@ envelope 成员取承载该 message 的 `DeviceMessageEnvelope` 原始 canonical
 
 CAS 冲突（`cas_conflict`）时客户端 MUST 重新解密 `current_entry`、按上述规则合并后以新的 `expected_server_revision` 重写一次；离线设备的旧字节级 retry 因此必然失败，不会把已被覆盖的状态整体写回。如果设备本地时钟或 HLC 来源不可信，客户端 SHOULD 保留本地冲突副本供用户恢复，但 shared reducer 不参与 file-transfer 合并。
 
-客户端断线恢复 MUST 使用 `ak.self.account.stream.subscribe.v1?after=<cursor>&catchup=true` 重放账号聚合 delta；不得用 `ak.self.committed_event.read.scan.v1` 代替，因为 file-transfer account-data 和 to-device key messages 不属于裸 Realm Event 查询面。
+客户端断线恢复 MUST 使用 `ak.self.account.stream.subscribe.v1?after=<cursor>&catchup_requested=true` 重放账号聚合 delta；不得用 `ak.self.committed_event.read.scan.v1` 代替，因为 file-transfer account-data 和 to-device key messages 不属于裸 Realm Event 查询面。
 
 ## 6. 下载与访问控制
 

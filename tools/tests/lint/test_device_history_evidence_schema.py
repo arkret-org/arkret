@@ -19,10 +19,10 @@ class DeviceHistoryEvidenceSchemaTest(unittest.TestCase):
     def test_device_rows_require_the_retained_signer_evidence_ref(self):
         for name in DEVICE_RECORDS:
             record = self.keys["$defs"][name]
-            self.assertIn("signer_evidence_ref", record["required"], name)
+            self.assertIn("signer_evidence_id", record["required"], name)
             self.assertEqual(
-                record["properties"]["signer_evidence_ref"]["$ref"],
-                "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref",
+                record["properties"]["signer_evidence_id"]["$ref"],
+                "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_id",
                 name,
             )
 

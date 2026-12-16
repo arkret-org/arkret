@@ -110,6 +110,152 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "approval_context": {
+                "required": [
+                  "context_kind",
+                  "management_operation"
+                ],
+                "properties": {
+                  "context_kind": {
+                    "const": "management"
+                  },
+                  "management_operation": {
+                    "const": "join"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "approval_target": {
+                "properties": {
+                  "target_kind": {
+                    "const": "event"
+                  }
+                }
+              },
+              "action": {
+                "enum": [
+                  "ak.agent.join",
+                  "ak.applet.join"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "approval_context": {
+                "required": [
+                  "context_kind",
+                  "management_operation"
+                ],
+                "properties": {
+                  "context_kind": {
+                    "const": "management"
+                  },
+                  "management_operation": {
+                    "const": "publish"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "approval_target": {
+                "properties": {
+                  "target_kind": {
+                    "const": "event"
+                  }
+                }
+              },
+              "action": {
+                "enum": [
+                  "ak.agent.publish",
+                  "ak.applet.publish"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "approval_context": {
+                "required": [
+                  "context_kind",
+                  "management_operation"
+                ],
+                "properties": {
+                  "context_kind": {
+                    "const": "management"
+                  },
+                  "management_operation": {
+                    "const": "create_bot"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "approval_target": {
+                "properties": {
+                  "target_kind": {
+                    "const": "event"
+                  }
+                }
+              },
+              "action": {
+                "enum": [
+                  "ak.applet.bot.provision"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "approval_context": {
+                "required": [
+                  "context_kind",
+                  "management_operation"
+                ],
+                "properties": {
+                  "context_kind": {
+                    "const": "management"
+                  },
+                  "management_operation": {
+                    "const": "map_ghost"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "approval_target": {
+                "properties": {
+                  "target_kind": {
+                    "const": "event"
+                  }
+                }
+              },
+              "action": {
+                "enum": [
+                  "ak.realm.ghost.create"
+                ]
+              }
+            }
+          }
         }
       ],
       "additionalProperties": false,
@@ -117,30 +263,26 @@
     },
     "approval_signature_proof": {
       "type": "object",
-      "description": "The single detached signature over signing_bytes. It is a locally anchored signing domain, not the shared event-envelope detached-proof leaf: that leaf signs a binding object carrying a payload_digest, whereas this domain registers the signing input itself. proof is never a member of input, so no container field outside input is covered. verification_method is not signed and carries no authority of its own: it only selects a key, and it MUST resolve through the signed approver_did, so substituting it yields an invalid signature.",
+      "description": "Ed25519 directly over the registered approval transcript. The key must resolve through the signed approver_did at approved_at. No JOSE wrapper or second timestamp.",
       "required": [
-        "kind",
         "verification_method",
-        "jws"
+        "signature"
       ],
       "properties": {
-        "kind": {
-          "const": "detached_jws"
-        },
         "verification_method": {
           "$ref": "./common-ids.schema.json#/$defs/did_url",
           "description": "Selects the approver key through authenticated history at input.approved_at. For a WebVH principal, identity-did.md section 3.4 also permits the exact native did:key:<multibase>#<multibase> of an effective updateKeys member at that instant; its bare did:key is never the approver identity. No caller-supplied key or synthetic fragment can establish this control relation."
         },
-        "jws": {
+        "signature": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$",
-          "description": "Compact detached JWS whose payload is signing_bytes. The signature algorithm comes from registry/signature-alg-registry.json; this domain introduces no second proof suite and no locally assembled key material."
+          "pattern": "^[A-Za-z0-9_-]{86}$",
+          "description": "Unpadded Base64URL encoding of an Ed25519 signature."
         }
       },
       "additionalProperties": false
     },
     "approval_context": {
-      "description": "Which independent requirement this signature answers. The closed branches are grant, realm_governance, list_wip and management. A qualified grant-context vote MAY count separately toward grant and Realm governance requirements; each quorum remains independent. List WIP binds the exact List metadata revision and cannot cross-count. Management binds a private durable request ledger, its exact operation and effective scope; neither other contexts nor Agent confirmation replace it (zh/authz/constraint-schema.md section 9.2; zh/authz/managed-governance.md section 3).",
+      "description": "Which independent requirement this signature answers. The closed branches are grant, realm_governance, list_wip and management. A qualified grant-context vote MAY count separately toward grant and Realm governance requirements; each quorum remains independent. List WIP binds the exact List metadata revision and cannot cross-count. Management binds the exact governing Policy commit, operation, scope and candidate validity interval; neither other contexts nor Agent confirmation replace it (zh/authz/constraint-schema.md section 9.2; zh/authz/managed-governance.md section 3).",
       "oneOf": [
         {
           "type": "object",
@@ -192,6 +334,43 @@
           },
           "additionalProperties": false,
           "$comment": "An independent one-vote requirement of the exact target List's active_strand_count_enforcement=require_review. The revision is that List's metadata current revision at the authority cut, not a client CAS operand or a new Event payload field."
+        },
+        {
+          "type": "object",
+          "required": [
+            "context_kind",
+            "management_operation",
+            "effective_scope",
+            "expected_commit_id",
+            "issued_at",
+            "expires_at"
+          ],
+          "properties": {
+            "context_kind": {
+              "const": "management"
+            },
+            "management_operation": {
+              "enum": [
+                "join",
+                "publish",
+                "create_bot",
+                "map_ghost"
+              ]
+            },
+            "effective_scope": {
+              "$ref": "./stream-commit.schema.json#/$defs/realm_stream_ref"
+            },
+            "expected_commit_id": {
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+            },
+            "issued_at": {
+              "$ref": "./time.schema.json#/$defs/timestamp"
+            },
+            "expires_at": {
+              "$ref": "./time.schema.json#/$defs/timestamp"
+            }
+          },
+          "additionalProperties": false
         }
       ]
     },

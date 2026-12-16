@@ -19,7 +19,7 @@ def run_named_suite(fixture, catalog=None):
     families=[x['state_family'] for x in writes]
     if families != ['realm_actor_identity','realm_actor_control','realm_actor_manager','realm_actor_device_generation','realm_actor_status','realm_actor_status','realm_actor_recovery']: errors.append('incorrect create effects')
     generation=next((x for x in writes if x['state_family']=='realm_actor_device_generation'),None)
-    if not generation or generation['state_projection'] != {'kind':'set','value_projection':{'kind':'object','members':[{'name':'current_device_generation_ref','literal':1}]}}: errors.append('generation must initialize to one')
+    if not generation or generation['state_projection'] != {'kind':'set','value_projection':{'kind':'object','members':[{'name':'current_device_generation','literal':1}]}}: errors.append('generation must initialize to one')
     recovery=next((x for x in writes if x['state_family']=='realm_actor_recovery'),None)
     recovery_members=[{'name':'kind','literal':'manager_native'},{'name':'enabled','literal':True},{'name':'pending','literal':None},
         {'name':'content_backup_recipient','derivation':'realm_actor_content_backup_recipient'},

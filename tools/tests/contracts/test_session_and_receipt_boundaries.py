@@ -26,11 +26,11 @@ class SessionAndReceiptBoundaries(unittest.TestCase):
 
     def test_exact_session_alternatives(self):
         for operation in (
-            "gate.account.command.logout", "gate.account.command.revoke_session",
-            "gate.account.command.pair_device", "gate.account.command.request_erasure",
-            "gate.account.read.claim_device_pairing_code",
-            "edge.push.command.register_device", "edge.push.command.unregister_device",
-            "self.applet.configuration.command.submit", "self.mls.command.issue_join_receipt",
+            "gate.account.command.logout", "gate.account.session_grant.command.revoke",
+            "gate.account.device_pairing.command.approve", "gate.account.erasure_request.command.create",
+            "gate.account.device_pairing.command.claim_code",
+            "edge.push.device_registration.command.register", "edge.push.device_registration.command.unregister",
+            "self.applet.configuration.command.submit", "self.mls.join_receipt.command.issue",
         ):
             with self.subTest(operation=operation):
                 self.assertEqual(self.ops[f"ak.{operation}.v1"]["http_binding"]["security"],
@@ -57,21 +57,25 @@ class SessionAndReceiptBoundaries(unittest.TestCase):
         objects = read("schemas/push-operations.schema")["$defs"]
         self.assertIn("request_id", objects["push_register_device_request_body"]["required"])
         revoke = objects["push_unregister_device_request_body"]
-        self.assertEqual(revoke["required"], ["registration_id"])
-        self.assertEqual(list(revoke["properties"]), ["registration_id"])
+        self.assertIn("event", objects["push_register_device_request_body"]["required"])
+        self.assertEqual(revoke["required"], ["registration_id", "event"])
+        self.assertEqual(list(revoke["properties"]), ["registration_id", "event"])
         self.assertFalse(revoke["additionalProperties"])
 
     def test_exact_replay(self):
         for name, mechanism in [
-            ("self.keys.keypackages.command.claim", "object_id"),
+            ("self.keys.keypackages.command.claim", "idempotency_key"),
             ("self.keys.keypackages.command.revoke", "canonical_hash"),
             ("self.keys.keypackages.command.consume", "object_id"),
-            ("edge.push.command.register_device", "request_id"),
-            ("edge.push.command.unregister_device", "object_id"),
+            ("edge.push.device_registration.command.register", "request_id"),
+            ("edge.push.device_registration.command.unregister", "object_id"),
         ]:
             op = self.ops[f"ak.{name}.v1"]
             self.assertIs(op["retry_safe"], True)
             self.assertEqual(op["idempotency_mechanism"], mechanism)
+            if name == "self.keys.keypackages.command.claim":
+                self.assertEqual(op["idempotency_carrier"], {"kind": "header", "header_name": "Idempotency-Key"})
+                self.assertTrue(op["uncertain_outcome"]["requires_same_request_identity_and_canonical_intent"])
             self.assertEqual(op["uncertain_outcome"]["strategy"], "replay_same_operation")
             self.assertEqual(op["uncertain_outcome"]["operation_id"], op["operation_id"])
 
@@ -91,14 +95,14 @@ class SessionAndReceiptBoundaries(unittest.TestCase):
             for trail in ("", "/"):
                 base = gate + "/_arkret/gate/account" + trail
                 for operation, suffix in [
-                    ("command.finalize_device_pairing", "/device-pairing/finalizations"),
-                    ("read.claim_device_pairing_code", "/device-pairing/code-claims"),
-                    ("command.pair_device", "/device-pair"),
+                    ("device_pairing.command.create", "/device-pairings"),
+                    ("device_pairing.command.claim_code", "/device-pairings/claim-code"),
+                    ("device_pairing.command.approve", "/device-pairings/approve"),
                 ]:
                     path = self.ops["ak.gate.account." + operation + ".v1"]["http"].split()[1]
                     self.assertEqual(gate + path, base.rstrip("/") + suffix)
                 path = self.ops["ak.open.device_pairing.read.resolve.v1"]["http"].split()[1]
-                self.assertEqual(station + path, station + "/_arkret/open/device-pairing/resolve")
+                self.assertEqual(station + path, station + "/_arkret/open/device-pairings/resolve")
         schema = read("schemas/device-pairing.schema")["$defs"]
         self.assertEqual(set(schema["device_pairing_code_claim_response_body"]["properties"]),
                          {"bootstrap", "target_proof"})
@@ -130,7 +134,7 @@ class SessionAndReceiptBoundaries(unittest.TestCase):
         with self.assertRaises(InvalidSignature):
             key.verify(bytes([signature[0] ^ 1]) + signature[1:], message)
         with self.assertRaises(InvalidSignature):
-            key.verify(signature, canonical_json(dict(attestation, new_model_generation_ref="0")).encode())
+            key.verify(signature, canonical_json(dict(attestation, new_device_generation="0")).encode())
 
     def test_consume_projection_is_bound_to_the_original_method(self):
         fixture = read("fixtures/keypackage-write-transcript-fixture")
@@ -140,14 +144,14 @@ class SessionAndReceiptBoundaries(unittest.TestCase):
         self.assertEqual(dict(output["consume_receipt"], recipient_durable_receipt=receipt["recipient_durable_receipt"]), receipt)
         raw = lambda value: base64.urlsafe_b64decode(value + "==")
         method = output["consume_signing_key"]
-        self.assertEqual(method["verification_method"], receipt["signature"]["kid"])
+        self.assertEqual(method["verification_method"], receipt["signature"]["verification_method"])
         self.assertEqual(method["public_key_base64url"], fixture["station_test_key"]["public_key"])
         signature = raw(receipt["signature"]["signature"])
         transcript = raw(case["signing_input_base64url"])
         projected = dict(output["consume_receipt"])
         proof = projected.pop("signature")
         original = receipt["recipient_durable_receipt"]
-        kid = proof["kid"]
+        kid = proof["verification_method"]
 
         def signing_input(request):
             restored = dict(projected, recipient_durable_receipt=request)
@@ -183,13 +187,16 @@ class SessionAndReceiptBoundaries(unittest.TestCase):
         self.assertNotIn("claim_id", receipt)
         self.assertIn("claim_id", request)
         self.assertEqual(request["signature"]["signature"], cases["consume_single_claim"]["signature"])
-        self.assertNotEqual(receipt["signature"]["kid"], request["signature"]["kid"])
+        self.assertNotEqual(receipt["signature"]["verification_method"], request["signature"]["verification_method"])
         canonical = json.dumps(request, sort_keys=True, separators=(",", ":")).encode()
         self.assertEqual(receipt["request_digest"], "sha256:" + hashlib.sha256(canonical).hexdigest())
         defs = read("schemas/keypackage-operations.schema")["$defs"]
-        self.assertEqual(set(defs["write_signature"]["properties"]), {"kid", "signature"})
-        self.assertIn("signature_algorithm", defs["signature"]["properties"])
-        for name in ("recipient_mls_durable_receipt", "keypackage_consume_receipt",
-                     "keypackages_revoke_request_body", "keypackages_upload_request_body"):
-            field = "endpoint_signature" if "upload" in name else "signature"
-            self.assertEqual(defs[name]["properties"][field]["$ref"], "#/$defs/write_signature")
+        self.assertEqual(set(defs["signature"]["properties"]), {"verification_method", "signature"})
+        self.assertNotIn("signature_algorithm", defs["signature"]["properties"])
+        for name, field in (("keypackages_upload_request_body", "endpoint_signature"),
+                            ("keypackages_revoke_request_body", "signature")):
+            self.assertNotIn(field, defs[name]["properties"])
+            self.assertFalse(defs[name]["additionalProperties"])
+        for name in ("recipient_mls_durable_receipt", "keypackage_consume_receipt"):
+            field = "signature"
+            self.assertEqual(defs[name]["properties"][field]["$ref"], "#/$defs/signature")

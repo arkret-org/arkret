@@ -18,7 +18,7 @@ SCHEMA_NAMES = (
     "security-transaction.schema.json",
     "event-payload.schema.json",
     "service-operation-dtos.schema.json",
-    "erasure-verification-stub.schema.json",
+    "erasure-receipt.schema.json",
     "realm-genesis.schema.json",
 )
 

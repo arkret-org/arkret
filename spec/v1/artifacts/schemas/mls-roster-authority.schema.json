@@ -13,11 +13,10 @@
       "description": "Authenticated member read of exact accepted-epoch public RFC material at an exact target membership/history cut. The Account Station binds caller_actor_id to the session and forwards all selectors unchanged to governance.",
       "required": [
         "effective_scope",
-        "mls_group_id",
         "epoch",
         "group_state_event_id",
         "caller_actor_id",
-        "target_commit_event_ref",
+        "target_commit_event_id",
         "target_epoch",
         "group_info_ref",
         "ratchet_tree_ref"
@@ -25,9 +24,6 @@
       "properties": {
         "effective_scope": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialRequestBody/properties/effective_scope"
-        },
-        "mls_group_id": {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialRequestBody/properties/mls_group_id"
         },
         "epoch": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialRequestBody/properties/epoch"
@@ -38,7 +34,7 @@
         "caller_actor_id": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialRequestBody/properties/caller_actor_id"
         },
-        "target_commit_event_ref": {
+        "target_commit_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "target_epoch": {
@@ -61,8 +57,7 @@
       "type": "object",
       "required": [
         "effective_scope",
-        "mls_group_id",
-        "target_commit_event_ref",
+        "target_commit_event_id",
         "target_epoch",
         "caller_actor_id"
       ],
@@ -70,10 +65,7 @@
         "effective_scope": {
           "$ref": "./event-payload.schema.json#/$defs/mls_effective_scope"
         },
-        "mls_group_id": {
-          "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
-        },
-        "target_commit_event_ref": {
+        "target_commit_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "target_epoch": {
@@ -109,9 +101,8 @@
       "type": "object",
       "required": [
         "effective_scope",
-        "mls_group_id",
-        "genesis_event_ref",
-        "target_commit_event_ref",
+        "genesis_event_id",
+        "target_commit_event_id",
         "target_epoch",
         "caller_actor_id"
       ],
@@ -119,13 +110,10 @@
         "effective_scope": {
           "$ref": "./event-payload.schema.json#/$defs/mls_effective_scope"
         },
-        "mls_group_id": {
-          "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
-        },
-        "genesis_event_ref": {
+        "genesis_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
-        "target_commit_event_ref": {
+        "target_commit_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "target_epoch": {
@@ -161,17 +149,17 @@
       "type": "object",
       "required": [
         "kind",
-        "genesis_event_ref",
+        "genesis_event_id",
         "actor_id",
         "leaf_signature_key_base64url",
         "endpoint",
-        "authorization_event_ref"
+        "authorization_event_id"
       ],
       "properties": {
         "kind": {
           "const": "genesis"
         },
-        "genesis_event_ref": {
+        "genesis_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "actor_id": {
@@ -184,7 +172,7 @@
         "endpoint": {
           "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
         },
-        "authorization_event_ref": {
+        "authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         }
       },
@@ -192,10 +180,10 @@
     },
     "roster_add_record": {
       "type": "object",
-      "description": "Historical MLS Add frozen atomically with the winning Commit at admission time. Governance commits commit_event_ref, commit_stream_position, epoch, consumed_proposal_ordinal, sender_actor_id and proposal_wire_base64url via roster_manifest; the recipient claim issuer Station independently signs claim_attestation at claimed_at, backed by the frozen method-native claim_issuer_resolution. No post-commit recipient round trip is required.",
+      "description": "Historical MLS Add frozen atomically with the winning Commit at admission time. Governance commits commit_event_id, commit_stream_position, epoch, consumed_proposal_ordinal, sender_actor_id and proposal_wire_base64url via roster_manifest; the recipient claim issuer Station independently signs claim_attestation at claimed_at, backed by the frozen method-native claim_issuer_resolution. No post-commit recipient round trip is required.",
       "required": [
         "kind",
-        "commit_event_ref",
+        "commit_event_id",
         "commit_stream_position",
         "epoch",
         "consumed_proposal_ordinal",
@@ -208,7 +196,7 @@
         "kind": {
           "const": "add"
         },
-        "commit_event_ref": {
+        "commit_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "commit_stream_position": {
@@ -276,13 +264,12 @@
       "required": [
         "governance_station_id",
         "effective_scope",
-        "mls_group_id",
-        "genesis_event_ref",
+        "genesis_event_id",
         "group_info_ref",
         "ratchet_tree_ref",
-        "target_commit_event_ref",
+        "target_commit_event_id",
         "target_epoch",
-        "authority_head_commit_event_ref",
+        "authority_head_commit_event_id",
         "caller_actor_id",
         "total_record_count",
         "page_count",
@@ -297,10 +284,7 @@
         "effective_scope": {
           "$ref": "./event-payload.schema.json#/$defs/mls_effective_scope"
         },
-        "mls_group_id": {
-          "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
-        },
-        "genesis_event_ref": {
+        "genesis_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "group_info_ref": {
@@ -309,13 +293,13 @@
         "ratchet_tree_ref": {
           "$ref": "./common-ids.schema.json#/$defs/blob_ref"
         },
-        "target_commit_event_ref": {
+        "target_commit_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "target_epoch": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
-        "authority_head_commit_event_ref": {
+        "authority_head_commit_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "caller_actor_id": {
@@ -342,7 +326,7 @@
         "signature": {
           "$ref": "./keypackage-operations.schema.json#/$defs/signature",
           "properties": {
-            "kid": {
+            "verification_method": {
               "$ref": "./common-ids.schema.json#/$defs/did_url",
               "maxLength": 2304
             },
@@ -382,14 +366,6 @@
             "$ref": "#/$defs/roster_record"
           }
         },
-        "next_cursor": {
-          "$ref": "./common-ids.schema.json#/$defs/cursor",
-          "description": "Continuation of the same result set."
-        },
-        "has_more": {
-          "type": "boolean",
-          "description": "True exactly when next_cursor is present."
-        },
         "installation": {
           "type": "object",
           "required": [
@@ -410,10 +386,44 @@
             }
           },
           "additionalProperties": false
+        },
+        "next_cursor": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor",
+          "description": "Continuation of the same result set."
+        },
+        "has_more": {
+          "type": "boolean",
+          "description": "True exactly when next_cursor is present."
         }
       },
       "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
+      "x-arkret-name-role": "response_body",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "has_more": {
+                "const": true
+              }
+            },
+            "required": [
+              "has_more"
+            ]
+          },
+          "then": {
+            "required": [
+              "next_cursor"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      ]
     },
     "roster_signing_key": {
       "type": "object",
@@ -452,7 +462,7 @@
     },
     "self_roster_read_response_body": {
       "type": "object",
-      "description": "Non-portable authenticated own-Station result. roster preserves the verified governance manifest, records, page order and has_more; only its outer next_cursor is rebound by the Account Station for cross-Station continuation. Exactly one key entry per Add record on that page, in the same order; no entry for Genesis. Keys bind exact signature kid, purpose, timestamp and record digest; current or remote self-asserted keys cannot substitute. Entire canonical response is at most 2 MiB. Recovery records additionally require one ordered recovery_signing_keys entry each, derived by the own Station from independent native historical Event verification, digest-bound to the original record and matching the path/replacement key; never from caller claims or current DID keys. With roster.installation the Account Station must first verify the entire frozen full set and exact excerpt. The same manifest_signing_key verifies both governance signatures.",
+      "description": "Non-portable authenticated own-Station result. roster preserves the verified governance manifest, records, page order and has_more; only its outer next_cursor is rebound by the Account Station for cross-Station continuation. Exactly one key entry per Add record on that page, in the same order; no entry for Genesis. Keys bind exact signature verification_method, purpose, timestamp and record digest; current or remote self-asserted keys cannot substitute. Entire canonical response is at most 2 MiB. Recovery records additionally require one ordered recovery_signing_keys entry each, derived by the own Station from independent native historical Event verification, digest-bound to the original record and matching the path/replacement key; never from caller claims or current DID keys. With roster.installation the Account Station must first verify the entire frozen full set and exact excerpt. The same manifest_signing_key verifies both governance signatures.",
       "required": [
         "roster",
         "manifest_signing_key",
@@ -654,7 +664,7 @@
         "signature": {
           "$ref": "./keypackage-operations.schema.json#/$defs/signature",
           "properties": {
-            "kid": {
+            "verification_method": {
               "$ref": "./common-ids.schema.json#/$defs/did_url",
               "maxLength": 2304
             },
@@ -695,21 +705,21 @@
       "type": "object",
       "required": [
         "effective_scope",
-        "genesis_event_ref",
-        "current_mls_commit_event_ref",
+        "genesis_event_id",
+        "current_mls_commit_event_id",
         "caller_actor_id",
         "endpoint",
-        "authorization_event_ref"
+        "authorization_event_id"
       ],
       "properties": {
         "effective_scope": {
           "$ref": "./event-payload.schema.json#/$defs/mls_effective_scope"
         },
-        "genesis_event_ref": {
+        "genesis_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
-        "current_mls_commit_event_ref": {
+        "current_mls_commit_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
@@ -719,28 +729,28 @@
         "endpoint": {
           "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
         },
-        "authorization_event_ref": {
+        "authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
-        "recovery_authorization_event_ref": {
+        "recovery_authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         }
       },
       "additionalProperties": false,
-      "description": "Exact authenticated repair endpoint. Only replacement recovery uses recovery_authorization_event_ref, required for that branch and forbidden for ordinary removal. No private authorization census.",
+      "description": "Exact authenticated repair endpoint. Only replacement recovery uses recovery_authorization_event_id, required for that branch and forbidden for ordinary removal. No private authorization census.",
       "oneOf": [
         {
           "not": {
             "required": [
-              "recovery_authorization_event_ref"
+              "recovery_authorization_event_id"
             ]
           }
         },
         {
           "required": [
-            "recovery_authorization_event_ref"
+            "recovery_authorization_event_id"
           ],
           "properties": {
             "effective_scope": {
@@ -754,11 +764,11 @@
       "type": "object",
       "required": [
         "effective_scope",
-        "genesis_event_ref",
-        "current_mls_commit_event_ref",
+        "genesis_event_id",
+        "current_mls_commit_event_id",
         "caller_actor_id",
         "endpoint",
-        "authorization_event_ref",
+        "authorization_event_id",
         "public_tree_ref",
         "epoch",
         "current_key_access_revision",
@@ -771,11 +781,11 @@
         "effective_scope": {
           "$ref": "./event-payload.schema.json#/$defs/mls_effective_scope"
         },
-        "genesis_event_ref": {
+        "genesis_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
-        "current_mls_commit_event_ref": {
+        "current_mls_commit_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
@@ -785,11 +795,11 @@
         "endpoint": {
           "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
         },
-        "authorization_event_ref": {
+        "authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
-        "recovery_authorization_event_ref": {
+        "recovery_authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
@@ -822,18 +832,18 @@
         }
       },
       "additionalProperties": false,
-      "description": "Exact authenticated repair endpoint. Only replacement recovery uses recovery_authorization_event_ref, required for that branch and forbidden for ordinary removal. No private authorization census.",
+      "description": "Exact authenticated repair endpoint. Only replacement recovery uses recovery_authorization_event_id, required for that branch and forbidden for ordinary removal. No private authorization census.",
       "oneOf": [
         {
           "not": {
             "required": [
-              "recovery_authorization_event_ref"
+              "recovery_authorization_event_id"
             ]
           }
         },
         {
           "required": [
-            "recovery_authorization_event_ref"
+            "recovery_authorization_event_id"
           ],
           "properties": {
             "effective_scope": {

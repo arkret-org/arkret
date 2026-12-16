@@ -62,7 +62,7 @@ class CallCurrentTest(unittest.TestCase):
         restored = project(current, row, 'moderation', 6, self.fixture['test_keys']['issuer_public_key_b64u'])
         self.assertEqual(restored['entries'], [kick])
         self.assertGreater(restored['last_source']['source_commit']['stream_position'], current['last_source']['source_commit']['stream_position'])
-        self.assertEqual(restored['last_source']['source_commit']['event_ref'], row['event']['event_id'])
+        self.assertEqual(restored['last_source']['source_commit']['event_id'], row['event']['event_id'])
         removed = project(current, self.fixture['original_rows'][10], 'moderation', 6, self.fixture['test_keys']['issuer_public_key_b64u'])
         self.assertEqual(len(removed['entries']), 2)
         self.assertIn(kick, removed['entries'])

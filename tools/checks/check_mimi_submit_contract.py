@@ -69,14 +69,14 @@ class MimiSubmitContract(unittest.TestCase):
             'target_format': 'ak.message.create',
             'original_envelope_digest': sha({'event_submission': {'event': event}}),
             'mapped_operation_id': 'example',
-            'arkret_event_id': event['event_id'],
+            'mapped_event_id': event['event_id'],
         }
         binding = {'context': 'ak.mimi_content_mapping_receipt_proof.v1', 'receipt': receipt}
         proof = {
-            'kind': 'detached_jws', 'verification_method': ORIGIN_VM, 'created_at': T,
-            'payload_digest': sha(binding), 'jws': jws(binding, KEY_A_SEED),
+            'verification_method': ORIGIN_VM, 'created_at': T,
+            'payload_digest': sha(binding), 'signature': jws(binding, KEY_A_SEED).split('..')[1],
         }
-        verify_signature(self.public_key, proof['jws'], binding)
+        verify_signature(self.public_key, 'eyJhbGciOiJFZDI1NTE5In0..'+proof['signature'], binding)
         validator = Draft202012Validator({'$ref': OUTCOME}, registry=self.registry)
         for status in ['accepted', 'partial', 'rejected']:
             body = {'delivery': {'status': status}}
@@ -86,4 +86,4 @@ class MimiSubmitContract(unittest.TestCase):
             self.assertFalse(validator.is_valid(dict(body, content_mapping_receipt=receipt)), status)
         changed = dict(receipt, mapped_operation_id='substitute')
         with self.assertRaises(InvalidSignature):
-            verify_signature(self.public_key, proof['jws'], dict(binding, receipt=changed))
+            verify_signature(self.public_key, 'eyJhbGciOiJFZDI1NTE5In0..'+proof['signature'], dict(binding, receipt=changed))

@@ -224,10 +224,9 @@ def claim_fixture(contract_document: dict) -> dict:
         gate.CLAIM_DOMAIN + jcs(instance)
     )
     instance["proof"] = {
-        "kid": "did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd"
+        "verification_method": "did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd"
         "#z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd",
         "signature": b64u(signature),
-        "signature_algorithm": "Ed25519",
     }
     wrong = copy.deepcopy(instance)
     wrong["contract_digest"] = "sha256:" + "11" * 32

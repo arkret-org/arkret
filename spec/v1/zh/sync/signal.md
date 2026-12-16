@@ -26,8 +26,8 @@ SignalEnvelope {
 ```
 
 Signal 始终是短 TTL encrypted-only transport，不是 Event 或 durable object。Sender proof 使用
-`ak.signal_proof.v1` 并覆盖移除 proof 后的完整 envelope digest；transcript 成员 `created_at` 由外层 `sent_at` 注入
-（proof-context registry 该行的 `binding_field_sources`），proof 本身不携带第二个时间戳，亦不携带常量 `kind` 字段；默认 Ed25519 在线路上传输 86 字符无填充 Base64URL 裸 `signature`（验证端按固定保护头 `{"alg":"Ed25519"}` 重建签名输入），仅可选非 Ed25519 profile（如 ES256）保留 detached `jws`。sender 是 closed XOR：ordinary
+`ak.signal_proof.v1` 并覆盖移除 proof 后的完整 envelope digest。`envelope_digest` 只在验签时从该 JCS 重算，不进入 wire proof。Ed25519 对绑定对象的 JCS 原始字节签名。WebSocket 将同一信封放入 `data.payload`，同帧 `delivery_authority` 仍按原有接收端规则校验；transcript 成员 `created_at` 由外层 `sent_at` 注入
+（proof-context registry 该行的 `binding_field_sources`），proof 本身不携带第二个时间戳，亦不携带常量 `kind` 字段；默认 Ed25519 在线路上传输 86 字符无填充 Base64URL 裸 `signature`（验证端直接使用规范化绑定对象字节），仅可选非 Ed25519 profile（如 ES256）保留 detached `jws`。sender 是 closed XOR：ordinary
 account-device MUST 携带 `sender_device_id: DeviceId`；Agent MUST 省略该字段，且 `null`/空值非法。
 字段存在性只选择候选分支，不能证明 actor 是 Agent；source 与 recipient 自己的 Station MUST 从 accepted principal
 classification 和 current authority 独立确认。
@@ -50,7 +50,7 @@ Signal 的 raw key MUST 按已验证端点实例派生；所有 MLS scope 都使
 的闭合形状，按下列顺序定义四个必填成员，不允许额外成员：
 
 ```text
-SignalSenderDomain = {actor_id, endpoint, authorization_event_ref, signature_key_base64url}
+SignalSenderDomain = {actor_id, endpoint, authorization_event_id, signature_key_base64url}
 sender_domain = UTF8(RFC8785_JCS(SignalSenderDomain))
 ```
 
@@ -58,7 +58,7 @@ sender_domain = UTF8(RFC8785_JCS(SignalSenderDomain))
 Human 的 `endpoint` 是 `{kind:"device",device_id}`，device_id MUST 等于外层 `sender_device_id`；
 Agent 的 `endpoint` 是 `{kind:"agent_runtime",verification_method}`，完整 method MUST 等于
 current accepted runtime binding 与 proof method，且外层 MUST 省略 `sender_device_id`。
-`authorization_event_ref` 是该 leaf 已接纳 provenance 绑定的原生 Device／Agent 授权 Event；
+`authorization_event_id` 是该 leaf 已接纳 provenance 绑定的原生 Device／Agent 授权 Event；
 `signature_key_base64url` 是占据该 leaf 的 32-byte raw Ed25519 公钥的 canonical unpadded base64url。
 两者 MUST 由 accepted creator／Add／recovery 来源和当前端点授权独立核对；proof key 与 leaf key
 各依原生合同验证，不能因使用同一端点而假定二者必然相同，也不能从 proof key 直接补造 leaf key。
@@ -97,14 +97,14 @@ nonce replay 和业务 high-water 前拒绝；新域不复活旧端授权。
 envelope、AAD header 或 plaintext 成员。未发布 candidate 不保留 Actor-only／裸 DeviceId context
 的双读或降级分支；root 不得因端点域变更变成可交付秘密。
 
-Signal encrypted payload 的 closed pre-encryption header 必须绑定 scope/sender/authority commit/class/time/scheme/group/epoch/state/
+Signal encrypted payload 的 closed pre-encryption header 必须绑定 scope/sender/authority commit/class/time/encryption_profile/group/epoch/state/
 counter；AAD 是该 header 的 JCS bytes。header 是下列对象，全部成员在 authority commit 前冻结，并只从 envelope 顶层、
 `encrypted_payload` 的已登记成员与已验证 group state 投影（`sender_device_id` 仅在实际存在时进入，缺席即整体省略该 key）：
 
 ```text
 signal_aad_header = {
   scope_ref, sender_actor_id, sender_device_id?, authority_commit_id, signal_class, sent_at, expires_at,
-  scheme: encrypted_payload.scheme, key_ref: encrypted_payload.key_ref, purpose: encrypted_payload.purpose,
+  encryption_profile: encrypted_payload.encryption_profile, key_ref: encrypted_payload.key_ref, purpose: encrypted_payload.purpose,
   aead_profile: encrypted_payload.aead_profile, epoch: encrypted_payload.epoch, nonce: encrypted_payload.nonce
 }
 AAD = RFC8785_JCS(signal_aad_header)
@@ -154,7 +154,7 @@ MUST NOT 按字段名手工解析。新增 profile 只能新增登记行，不�
 对应可执行向量为 `ak.vector.signal.sequence_high_water.v1`。
 
 - `expires_at` 必须晚于 `sent_at`，差值硬上限 120 seconds；
-- `setup` 最大 120 seconds，`moderation` 最大 60 seconds，`session` 协议最大外层窗口为 **120 seconds**；部署若在 `ServiceDescribe.limits` 广告 `signal_session_max_ttl_ms` 收紧**本机客户端 `POST /_arkret/self/signal` 发送入口**上限，该收紧值 MUST `>= 20000`（未收紧时本账号站有效上限 `own_station_session_outer_ttl = 120000ms`）。合规客户端提交任何 `signal_class == "session"` 信封（`ak.typing` 或 `ak.presence`）时外层 `expires_at` MUST 统一对齐自身账号归属站 `H` 的 `sent_at + own_station_session_outer_ttl`（严禁要求客户端发现远端成员站或逐站分别签包），`H` 在 `self/signal` 本地准入时校验 `0 < expires_at - sent_at <= H.own_station_session_outer_ttl` 且严禁在转发时改写 `expires_at`；而跨站联邦入口 `POST /_arkret/peer/signal`（`ak.peer.signal.command.relay.v1`）对 `signal_class == "session"` 的外层 TTL 准入 MUST 统一按协议标准硬上限 `0 < expires_at - sent_at <= 120s` 接纳，MUST NOT 用本机面向 `self/signal` 的收紧值去拒绝来自 `120s` 远端账号站的合法已签信封；
+- `setup` 最大 120 seconds，`moderation` 最大 60 seconds，`session` 协议最大外层窗口为 **120 seconds**；部署若在 `ServiceDescribe.limits` 广告 `signal_session_max_ttl_ms` 收紧**本机客户端 `POST /_arkret/self/signals` 发送入口**上限，该收紧值 MUST `>= 20000`（未收紧时本账号站有效上限 `own_station_session_outer_ttl = 120000ms`）。合规客户端提交任何 `signal_class == "session"` 信封（`ak.typing` 或 `ak.presence`）时外层 `expires_at` MUST 统一对齐自身账号归属站 `H` 的 `sent_at + own_station_session_outer_ttl`（严禁要求客户端发现远端成员站或逐站分别签包），`H` 在 `self/signal` 本地准入时校验 `0 < expires_at - sent_at <= H.own_station_session_outer_ttl` 且严禁在转发时改写 `expires_at`；而跨站联邦入口 `POST /_arkret/peer/signals/relay`（`ak.peer.signal.command.relay.v1`）对 `signal_class == "session"` 的外层 TTL 准入 MUST 统一按协议标准硬上限 `0 < expires_at - sent_at <= 120s` 接纳，MUST NOT 用本机面向 `self/signal` 的收紧值去拒绝来自 `120s` 远端账号站的合法已签信封；
 - canonical envelope ≤ 64 KiB（65,536 bytes），AEAD plaintext ≤ 46 KiB（47,104 bytes）。AEAD tag 计入
   `ciphertext`（v1 全部 active ciphersuite 的 tag 均为 16 字节），因此 `ciphertext` 的 unpadded base64url
   最大长度为 62,827 characters，与 envelope 上限之间留 2,709 bytes 承载其余 envelope 字段。
@@ -200,7 +200,7 @@ account sender MAY 在该 namespace 内仅存 device/scope 子键，但 MUST 校
 ActorId 一致。同 principal/device 在不同 Station 下的账号具有独立序列域；设备标识碰撞或复用
 不得使一个已验证账号压制另一个账号的合法序列。
 
-部署 MAY 在允许范围内收紧 TTL/byte/rate 上限（`signal_session_max_ttl_ms` 下限 `20000`；`self/signal` 整批字节上限收紧值 MUST `>= 66,048` bytes 以保证至少容纳 1 个最大 `64 KiB` 信封），能力广告必须给出实际值。客户端入口 `POST /_arkret/self/signal`（`ak.self.signal.command.send.v1`）统一采用闭合批量请求 `{ "signals": [1..64] }`（整批 canonical body 上限 `1 MiB` / `1,048,576` bytes，单信封上限仍 `64 KiB` / `65,536` bytes；条数或整批字节超限前客户端 MUST 在信封边界拆批）与闭合响应 `{ "results": [ SignalBatchItemOutcome, ... ], "server_received_at": Timestamp }`（`results` 长度必须等于 `signals`；相同索引的项必须回显该信封的完整 `scope_ref` 及其规范化 `envelope_digest`，包括被拒项）：缺失或无效认证／DPoP 返回既有 `401 unauthenticated`、会话过期返回既有 `401 auth_expired`；整批超 `1 MiB` 或批内任一信封超 `64 KiB` 统一整批返回 `413 payload_too_large`；非法 JSON 返回 `400 json_invalid`；`signals` 条数越界或结构错误整批返回 `422 schema_violation`；通过前两层后逐项独立执行运行时准入并在 `results[i]` 返回 `{accepted: true|false, scope_ref, envelope_digest, ...}`（Sidecar 仅由 H 本地投递。Realm 按 `(destination_station, scope_ref.realm_id)` 分组复用单 Realm `POST /_arkret/peer/signal` 转发）。
+部署 MAY 在允许范围内收紧 TTL/byte/rate 上限（`signal_session_max_ttl_ms` 下限 `20000`；`self/signal` 整批字节上限收紧值 MUST `>= 66,048` bytes 以保证至少容纳 1 个最大 `64 KiB` 信封），能力广告必须给出实际值。客户端入口 `POST /_arkret/self/signals`（`ak.self.signal.command.send.v1`）统一采用闭合批量请求 `{ "signals": [1..64] }`（整批 canonical body 上限 `1 MiB` / `1,048,576` bytes，单信封上限仍 `64 KiB` / `65,536` bytes；条数或整批字节超限前客户端 MUST 在信封边界拆批）与闭合响应 `{ "outcomes": [ SignalBatchItemOutcome, ... ], "server_received_at": Timestamp }`（`outcomes` 长度必须等于 `signals`；相同索引的项必须回显该信封的完整 `scope_ref` 及其规范化 `envelope_digest`，包括被拒项）：缺失或无效认证／DPoP 返回既有 `401 unauthenticated`、会话过期返回既有 `401 auth_expired`；整批超 `1 MiB` 或批内任一信封超 `64 KiB` 统一整批返回 `413 payload_too_large`；非法 JSON 返回 `400 json_invalid`；`signals` 条数越界或结构错误整批返回 `422 schema_violation`；通过前两层后逐项独立执行运行时准入并在 `results[i]` 返回 `{accepted: true|false, scope_ref, envelope_digest, ...}`（Sidecar 仅由 H 本地投递。Realm 按 `(destination_station, scope_ref.realm_id)` 分组复用单 Realm `POST /_arkret/peer/signals/relay` 转发）。
 
 ## 3. Admission 与能力广告
 
@@ -233,7 +233,7 @@ Signal 把来源授权、联邦准入与端到端身份分成三层，MUST NOT �
 信封仅按签名的 `scope_ref` 寻址。Realm 使用 `{kind:"realm", realm_id}`，Sidecar 使用 `{kind:"realm",realm_id}`。两者均逐项核对 `authority_commit_id` 属于该流，签名和 AAD 取同一份完整坐标。Sidecar 的发送和投递均由创世绑定的 H 核验本流资格，不经过项目站或 peer relay。
 
 外层治理检查包括 sender actor 在已验签的 StreamCommit 位置具备发送资格且当前仍有成员资格、`signal_class=moderation` 的对应 action，以及
-已登记加密 scheme/ciphersuite、current epoch/winning state ref 和 §2 TTL；AAD 不上 wire，由 recipient 按 §1 的 header
+已登记加密 encryption_profile/ciphersuite、current epoch/winning state ref 和 §2 TTL；AAD 不上 wire，由 recipient 按 §1 的 header
 投影重算，Station 只核对这些 basis 成员。Station 利用已有 accepted
 scope、MLS genesis/winning Commit 与 governance projection 核对外层 basis；未知、不匹配或已知
 stale 的 basis 不能靠猜测补全。该检查不要求 Station 取得 MLS secret、维护 RFC 9420 public tree
@@ -277,7 +277,7 @@ Event、Commit、授权租约或可写 ledger；客户端 MUST NOT 为它逐帧�
 
 **私人流。** H 对每一帧密文使用相同的只读取材规则，交付 `kind:"sidecar"` 分支。H 不解密，不按明文种类或目标选择证据。分别按原依据在 `sent_at` 与当前投递切面为同一发送者提供 `historical_sender`、`current_sender`，并给出当前已关联上下文的完整去重集合 `attached_context_refs`。证据不可核实或整体超过 32 KiB 时省略整个投影，不能截短集合。客户端在完成验签和解密后执行以下检查。
 
-- 主人两次都须处于活跃且可写状态，并与创世主人一致。Agent 两次都须 `effective`、`reply_allowed`，准入世代相同且仍有效，运行端与已验签密钥一致。H 与项目治理站 G 同站时按同一权威切面核实，不设缓存宽限。异站时 `project_valid_until` 取 G 批次 `evaluated_at` 加 60 秒与更短原期限的较早值，并扣除可证明的时钟误差。时钟回退或基准失效须立即重核，不能用投递时间续期。原切面在发送时有效，当前切面在展示时仍有效。
+- 主人两次都须处于活跃且可写状态，并与创世主人一致。Agent 两次都须 `effective`、`reply_allowed`，准入世代相同且仍有效，运行端与已验签密钥一致。H 与项目治理站 G 同站时按同一权威切面核实，不设缓存宽限。异站时 `project_expires_at` 取 G 批次 `evaluated_at` 加 60 秒与更短原期限的较早值，并扣除可证明的时钟误差。时钟回退或基准失效须立即重核，不能用投递时间续期。原切面在发送时有效，当前切面在展示时仍有效。
 - `key_scope` 只投影当次授权允许的三个相关动作的子集。Agent 输入提示须两次均含 `ak.typing.broadcast`，流式预览须两次均含 `ak.message.stream.send` 与 `ak.sidecar.write`。主人按本流主人资格求值。两种明文的 `target_ref.source_context_ref` 均须命中完整集合，并与本地已知关联和当前可见性一致。缺失、失效或冲突时不展示，不从来源项目授权补全。
 
 **Realm（含 Direct）。** `current_realm_head`、`current_scope_head` 是最终投递 gate 在同一只读一致性 cut 观察的已验证 head。
@@ -333,7 +333,7 @@ active leaf 的 accepted transition binding。已知 revoked、expired、revocat
 拒绝。TTL 不延长授权有效期；同 epoch secret 的其他持有者可以派生公开 sender domain 的 key，
 因此 AEAD 成功、leaf 存在、source service 签名均不能代替 producer signature 和设备信任。
 
-local `POST /_arkret/self/signal` 收到 `expires_at` 已过期的 envelope MUST 以 `param_invalid`
+local `POST /_arkret/self/signals` 收到 `expires_at` 已过期的 envelope MUST 以 `param_invalid`
 拒绝；peer request 内过期 item 按 §4.3 静默丢弃，recipient 也必须丢弃。不能把 local ingress
 的明确错误移植为 peer per-item 结果，也不能把 peer 的 opaque 成功当作设备已认证。
 
@@ -367,15 +367,15 @@ encrypted signal 时，才能为该 scope 广告 Signal；否则必须撤下 sco
 ### 4.1 Local send / subscribe
 
 `send` 接受一个 `SignalEnvelope`。canonical HTTP binding 的 `subscribe` 使用独立
-`GET /_arkret/self/signal/subscribe` NDJSON response，并输出
+`GET /_arkret/self/signals/subscribe` NDJSON response，并输出
 [`SignalStreamFrame`](../../artifacts/schemas/signal-stream-frame.schema.json)：data frame
 固定为 `{kind:"signal", envelope, delivery_authority}`，control frame 只允许 `call_media_lease`、`heartbeat`、`drain` 与
 `unauthorized`。Signal stream 没有 cursor、catch-up、ack 或 durable delivery receipt；
 control frame 不得推进任何 account/events position。
 
-通话治理站通过认证实时连接向当前参会端点单独下发 `call_media_lease`。这是只读、仅存内存的控制帧，禁止持久化、补拉或转授。端点验证 `scope_ref, call_id, actor_id, endpoint`，用 `roster_join_commit_id` 精确绑定本次入册，用 `authorization_event_ref` 绑定当前设备或运行端授权。`granted_media` 为请求与当前授权的交集。同钥续权也重算允许的音频、视频与屏幕，立即停掉被收回的轨道。已安装通话组须覆盖 `call_key_access_revision`，发现更高修订立即停用旧租约，等 Remove 与新租约到齐再恢复。
+通话治理站通过认证实时连接向当前参会端点单独下发 `call_media_lease`。这是只读、仅存内存的控制帧，禁止持久化、补拉或转授。端点验证 `scope_ref, call_id, actor_id, endpoint`，用 `roster_join_commit_id` 精确绑定本次入册，用 `authorization_event_id` 绑定当前设备或运行端授权。`granted_media` 为请求与当前授权的交集。同钥续权也重算允许的音频、视频与屏幕，立即停掉被收回的轨道。已安装通话组须覆盖 `call_key_access_revision`，发现更高修订立即停用旧租约，等 Remove 与新租约到齐再恢复。
 
-每条腿的 `issued_at` 严格递增。等时只接受完全相同的重传，不能顺延。`authority_valid_until` 取签发后 60 秒、会话及密钥授权到期中的最早时刻。跨站 Sidecar 再受 G 原证明 `evaluated_at + 60s` 与 `expires_at` 限制，H 不能重置该窗口。接收方扣除时钟不确定度后映射到本机单调时钟，宜每 25 至 30 秒刷新。基准丢失、重启、获知失权或到期时，立即停止采集、播放和 RTP 发送。治理站停止信令、ICE、SFU 和租约续期，断开可控 SFU 并销毁可控 TURN allocation。断网超时本身不合成 leave。恢复后须重验并重协商，永久失权或逾期退出由原端提交真实离会事件。
+每条腿的 `issued_at` 严格递增。等时只接受完全相同的重传，不能顺延。`authority_expires_at` 取签发后 60 秒、会话及密钥授权到期中的最早时刻。跨站 Sidecar 再受 G 原证明 `evaluated_at + 60s` 与 `expires_at` 限制，H 不能重置该窗口。接收方扣除时钟不确定度后映射到本机单调时钟，宜每 25 至 30 秒刷新。基准丢失、重启、获知失权或到期时，立即停止采集、播放和 RTP 发送。治理站停止信令、ICE、SFU 和租约续期，断开可控 SFU 并销毁可控 TURN allocation。断网超时本身不合成 leave。恢复后须重验并重协商，永久失权或逾期退出由原端提交真实离会事件。
 
 “既有 authenticated live connection”指 binding 可以复用同一 authenticated transport
 session，而不是允许把 Signal 放进其它 operation 的 payload。启用
@@ -392,7 +392,7 @@ server-visible selector；精确 signal kind 和 product target 始终位于 cip
 
 ```text
 operation: ak.peer.signal.command.relay.v1
-POST /_arkret/peer/signal
+POST /_arkret/peer/signals/relay
 request:  ak.schema.signal_relay.v1
 response: empty
 ```
@@ -422,13 +422,12 @@ request 是闭合对象：
 `payload_too_large`。
 
 本 operation 的签名场景是 [`service-http-binding.md` §8](./service-http-binding.md) 的
-`ak.http_signature.scenario.signal_relay.v1`。适用的必需覆盖项：
+`ak.http_signature.scenario.service_to_service.v1`。适用的必需覆盖项：
 
-<!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.signal_relay.v1 -->
-- `@method`、`@target-uri`、`@authority`
-- `content-digest`（relay request 总是带 body）
-- `source-service-id`、`destination-service-id`
-- `source-trust-domain`、`destination-trust-domain`
+<!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.service_to_service.v1 -->
+- 必签 `@method`、`@target-uri`、`@authority`、`source-service-id`、`destination-service-id`。
+- 带请求体必签 `content-digest`；要求或携带业务幂等头时必签 `idempotency-key`。跨信任域须同时携带并签署 `source-trust-domain`、`destination-trust-domain`，同域省略。
+- MIMI Provider 认证另须签署 `provider-id`，定址房间时还须签署 `mimi-room-uri`。各字段必须与已授权调用主体和请求目标一致。
 <!-- END ak-http-signature-covered-set -->
 
 本 operation 的时效窗口是共享的 `ak.http_signature.freshness.v1`，与其余签名场景同一份；
@@ -461,7 +460,7 @@ destination 在任何 local fanout 前 MUST：
    进入下述静默丢弃路径。这同时阻止
    destination 把收到的 signal 再转发第三 peer；
 4. 验证完整 `SignalEnvelope` closed schema、proof method 的 §1 identity projection、
-   重算移除 proof 的 envelope digest、以外层 `sent_at` 注入 `created_at` 重建的 closed detached-JWS
+   重算移除 proof 的 envelope digest、以外层 `sent_at` 注入 `created_at` 重建的闭合签名绑定对象
    transcript 与 header 结构，再验证 `authority_commit_id`、sender 在 signed scope/basis 的资格与
    current membership、三值 `signal_class` action gate、TTL、外层 accepted epoch/state/ciphersuite basis。
    这些是结构、完整性和 transport admission 检查，**不是** producer signature 的密码学验证。

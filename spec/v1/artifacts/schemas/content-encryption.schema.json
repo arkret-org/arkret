@@ -3,35 +3,35 @@
   "$id": "https://arkret.org/v1/schemas/content-encryption.schema.json",
   "title": "Arkret recoverable application-content encryption",
   "$defs": {
-    "encryption_scheme": {
+    "encryption_profile": {
       "const": "ak.encryption.epoch_content_aead.v1"
     },
-    "encryption_backup_strategy": {
+    "encryption_backup_policy": {
       "const": "ak.encryption_backup.epoch_content_roots.v1"
     },
     "root_context": {
       "type": "object",
       "required": [
         "effective_scope",
-        "genesis_event_ref",
+        "genesis_event_id",
         "epoch",
-        "group_state_ref",
+        "group_state_event_id",
         "cipher_suite",
-        "encryption_backup_strategy",
-        "backup_strategy_ref"
+        "encryption_backup_policy",
+        "backup_strategy_event_id"
       ],
       "properties": {
         "effective_scope": {
           "$ref": "./event-payload.schema.json#/$defs/effective_scope"
         },
-        "genesis_event_ref": {
+        "genesis_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
         "epoch": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
-        "group_state_ref": {
+        "group_state_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
@@ -39,10 +39,10 @@
           "type": "string",
           "minLength": 1
         },
-        "encryption_backup_strategy": {
-          "$ref": "#/$defs/encryption_backup_strategy"
+        "encryption_backup_policy": {
+          "$ref": "#/$defs/encryption_backup_policy"
         },
-        "backup_strategy_ref": {
+        "backup_strategy_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         }
@@ -54,7 +54,7 @@
       "required": [
         "actor_id",
         "endpoint",
-        "authorization_event_ref",
+        "authorization_event_id",
         "signature_key_base64url"
       ],
       "properties": {
@@ -64,7 +64,7 @@
         "endpoint": {
           "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
         },
-        "authorization_event_ref": {
+        "authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event",
           "description": "Exact native Device or Agent runtime endpoint authorization Event. This establishes the endpoint key instance, not scope read or disclosure permission."
@@ -81,18 +81,14 @@
     "content_context": {
       "type": "object",
       "required": [
-        "root_context",
         "root_ref",
         "purpose",
-        "encryption_scheme",
+        "encryption_profile",
         "encryption_algorithm",
         "producer",
         "content_key_salt"
       ],
       "properties": {
-        "root_context": {
-          "$ref": "#/$defs/root_context"
-        },
         "root_ref": {
           "type": "string",
           "pattern": "^sha256:[0-9a-f]{64}$"
@@ -100,8 +96,8 @@
         "purpose": {
           "const": "event_body"
         },
-        "encryption_scheme": {
-          "$ref": "#/$defs/encryption_scheme"
+        "encryption_profile": {
+          "$ref": "#/$defs/encryption_profile"
         },
         "encryption_algorithm": {
           "const": "aes128_gcm"
@@ -155,14 +151,14 @@
           "type": "object",
           "required": [
             "kind",
-            "source_event_ref",
+            "source_event_id",
             "content_path"
           ],
           "properties": {
             "kind": {
               "const": "content_key"
             },
-            "source_event_ref": {
+            "source_event_id": {
               "$ref": "./common-ids.schema.json#/$defs/event_id",
               "x-arkret-preimage-commitment": "fixed_event",
               "description": "Exact authenticated immutable original Event, with independently verified Commit, producer and original group provenance. Not a materialized Message or current edit."
@@ -171,7 +167,7 @@
               "type": "string",
               "pattern": "^(?:/(?:[^~/]|~[01])*)+$",
               "maxLength": 1024,
-              "description": "RFC6901 pointer rooted at source_event_ref. Ending at a registered encrypted envelope selects its 16-byte DEK. Descending through an envelope first authenticates and parses its registered plaintext with a separately authorized parent key; an authenticated encrypted_attachment descriptor selects its 32-byte DEK. Arrays use canonical nonnegative decimal indices, never append or leading zeros. No implicit parent-key disclosure, root fallback or current MLS state restoration. See content-history section 4 and media-and-blob section 3.0."
+              "description": "RFC6901 pointer rooted at source_event_id. Ending at a registered encrypted envelope selects its 16-byte DEK. Descending through an envelope first authenticates and parses its registered plaintext with a separately authorized parent key; an authenticated encrypted_attachment descriptor selects its 32-byte DEK. Arrays use canonical nonnegative decimal indices, never append or leading zeros. No implicit parent-key disclosure, root fallback or current MLS state restoration. See content-history section 4 and media-and-blob section 3.0."
             }
           },
           "additionalProperties": false
@@ -247,7 +243,7 @@
       "required": [
         "recipient",
         "recipient_hpke_key_base64url",
-        "recipient_key_event_ref",
+        "recipient_key_event_id",
         "history_cut",
         "expires_at",
         "entries"
@@ -261,7 +257,7 @@
           "pattern": "^[A-Za-z0-9_-]{43}$",
           "x-arkret-member-role": "binary_encoding"
         },
-        "recipient_key_event_ref": {
+        "recipient_key_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
@@ -307,7 +303,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Original signed grant references an accepted ak.mls.history_request authored by its exact recipient endpoint. The complete recipient, recipient_hpke_key_base64url, history_cut and expires_at equal that request; endpoint authorization remains inside recipient. Issuer disclosure and recipient read authority are independently native-verified, not asserted by an opaque payload reference. HPKE info and aad equal JCS({recipient,recipient_hpke_key_base64url,recipient_key_event_ref,history_cut,expires_at,selector}). sealed_key_base64url is canonical unpadded base64url(enc[32] || ciphertext || tag[16]), exactly 64 or 80 decoded bytes for a 16/32-byte key. Default RFC9180 suite is X25519/HKDF-SHA256/ChaCha20Poly1305, mode Base, seq=0; no wire nonce.",
+      "description": "Original signed grant references an accepted ak.mls.history_request authored by its exact recipient endpoint. The complete recipient, recipient_hpke_key_base64url, history_cut and expires_at equal that request; endpoint authorization remains inside recipient. Issuer disclosure and recipient read authority are independently native-verified, not asserted by an opaque payload reference. HPKE info and aad equal JCS({recipient,recipient_hpke_key_base64url,recipient_key_event_id,history_cut,expires_at,selector}). sealed_key_base64url is canonical unpadded base64url(enc[32] || ciphertext || tag[16]), exactly 64 or 80 decoded bytes for a 16/32-byte key. Default RFC9180 suite is X25519/HKDF-SHA256/ChaCha20Poly1305, mode Base, seq=0; no wire nonce.",
       "allOf": [
         {
           "if": {
@@ -336,8 +332,8 @@
       "type": "object",
       "required": [
         "replacement",
-        "authorization_event_ref",
-        "base_group_state_ref",
+        "authorization_event_id",
+        "base_group_state_event_id",
         "expected_epoch",
         "inventory_digest"
       ],
@@ -345,11 +341,11 @@
         "replacement": {
           "$ref": "#/$defs/endpoint"
         },
-        "authorization_event_ref": {
+        "authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
-        "base_group_state_ref": {
+        "base_group_state_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
@@ -430,7 +426,7 @@
           }
         }
       ],
-      "description": "Private unit-derived content-recovery preparation resource. The path authorization Event equals replacement.authorization_event_ref. Replacement is projected from the exact accepted Human recovery Device key or activated Agent runtime key bound to its accepted authorization; no caller-selected key or second episode ID. pending has no inventory ref; prepared fixes the complete canonical inventory Blob and does not attest plaintext restoration or client history-ready. Current native subject holders and purpose-authorized current Agent controller Devices only; no peer, anonymous or candidate disclosure."
+      "description": "Private unit-derived content-recovery preparation resource. The path authorization Event equals replacement.authorization_event_id. Replacement is projected from the exact accepted Human recovery Device key or activated Agent runtime key bound to its accepted authorization; no caller-selected key or second episode ID. pending has no inventory ref; prepared fixes the complete canonical inventory Blob and does not attest plaintext restoration or client history-ready. Current native subject holders and purpose-authorized current Agent controller Devices only; no peer, anonymous or candidate disclosure."
     },
     "history_recovery": {
       "type": "object",
@@ -464,14 +460,40 @@
           "$ref": "#/$defs/endpoint"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "ready"
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "required": [
+              "cleanup_blob_ref"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "cleanup_blob_ref"
+              ]
+            }
+          }
+        }
+      ]
     },
     "protection": {
       "type": "object",
       "required": [
         "root_refs",
         "blob_refs",
-        "backup_refs"
+        "backup_ids"
       ],
       "properties": {
         "root_refs": {
@@ -492,7 +514,7 @@
           "maxItems": 256,
           "uniqueItems": true
         },
-        "backup_refs": {
+        "backup_ids": {
           "type": "array",
           "items": {
             "$ref": "./key-backup.schema.json#/properties/backup_id"
@@ -540,7 +562,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Exact recipient-native-endpoint signed history request. Endpoint authorization is recipient.authorization_event_ref. Scope read authority is independently verified at the accepting StreamCommit cut and again for new grant issuance/delivery; this object is not a permission grant. Its endpoint key is the native verified MLS leaf key and may differ from the independently verified Event producer key. No top-level authorization_event_ref exists."
+      "description": "Exact recipient-native-endpoint signed history request. Endpoint authorization is recipient.authorization_event_id. Scope read authority is independently verified at the accepting StreamCommit cut and again for new grant issuance/delivery; this object is not a permission grant. Its endpoint key is the native verified MLS leaf key and may differ from the independently verified Event producer key. No top-level authorization_event_id exists."
     },
     "history_backup_access": {
       "type": "object",
@@ -569,13 +591,13 @@
       "type": "object",
       "required": [
         "effective_scope",
-        "genesis_event_ref"
+        "genesis_event_id"
       ],
       "properties": {
         "effective_scope": {
           "$ref": "./event-payload.schema.json#/$defs/chat_scope_ref"
         },
-        "genesis_event_ref": {
+        "genesis_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         }
@@ -587,7 +609,7 @@
       "required": [
         "actor_id",
         "replacement",
-        "authorization_event_ref",
+        "authorization_event_id",
         "pcr_cut",
         "entries"
       ],
@@ -598,7 +620,7 @@
         "replacement": {
           "$ref": "#/$defs/endpoint"
         },
-        "authorization_event_ref": {
+        "authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
@@ -615,7 +637,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Canonical private inventory. Each unique effective_scope and chat MLS genesis_event_ref pair is ordered by unsigned JCS bytes. Freeze the local admission census at pcr_cut including unresolved predecessor requests, claims and unknown outcomes. Never infer completeness from roots, membership or leaf indices. An incomplete census cannot publish a partial inventory."
+      "description": "Canonical private inventory. Each unique effective_scope and chat MLS genesis_event_id pair is ordered by unsigned JCS bytes. Freeze the local admission census at pcr_cut including unresolved predecessor requests, claims and unknown outcomes. Never infer completeness from roots, membership or leaf indices. An incomplete census cannot publish a partial inventory."
     },
     "scope_cleanup": {
       "oneOf": [
@@ -624,11 +646,11 @@
           "required": [
             "state",
             "effective_scope",
-            "genesis_event_ref",
+            "genesis_event_id",
             "winning_commit",
             "remaining_old_leaf_count",
             "root_refs",
-            "backup_refs"
+            "backup_ids"
           ],
           "properties": {
             "state": {
@@ -637,7 +659,7 @@
             "effective_scope": {
               "$ref": "./event-payload.schema.json#/$defs/chat_scope_ref"
             },
-            "genesis_event_ref": {
+            "genesis_event_id": {
               "$ref": "./common-ids.schema.json#/$defs/event_id",
               "x-arkret-preimage-commitment": "fixed_event"
             },
@@ -657,7 +679,7 @@
               "uniqueItems": true,
               "maxItems": 256
             },
-            "backup_refs": {
+            "backup_ids": {
               "type": "array",
               "items": {
                 "$ref": "./key-backup.schema.json#/properties/backup_id"
@@ -711,10 +733,10 @@
     "recovery_source_attestation": {
       "type": "object",
       "required": [
-        "event_ref",
+        "event_id",
         "replacement",
         "effective_scope",
-        "base_group_state_ref",
+        "base_group_state_event_id",
         "previous_epoch",
         "inventory_digest",
         "verification_method",
@@ -723,7 +745,7 @@
         "signature"
       ],
       "properties": {
-        "event_ref": {
+        "event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
@@ -733,7 +755,7 @@
         "effective_scope": {
           "$ref": "./event-payload.schema.json#/$defs/effective_scope"
         },
-        "base_group_state_ref": {
+        "base_group_state_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
@@ -780,8 +802,9 @@
     "backup_source_attestation": {
       "type": "object",
       "required": [
-        "event_ref",
-        "event_original_digest",
+        "event_id",
+        "producer_verification_method",
+        "producer_signature",
         "producer",
         "effective_scope",
         "destination_service_id",
@@ -792,13 +815,17 @@
         "signature"
       ],
       "properties": {
-        "event_ref": {
+        "event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
-        "event_original_digest": {
+        "producer_verification_method": {
+          "$ref": "./common-ids.schema.json#/$defs/did_url"
+        },
+        "producer_signature": {
           "type": "string",
-          "pattern": "^sha256:[0-9a-f]{64}$"
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
+          "maxLength": 86
         },
         "producer": {
           "$ref": "#/$defs/endpoint",
@@ -838,14 +865,17 @@
       "type": "object",
       "required": [
         "attestation",
-        "origin_resolution"
+        "service_resolution_index"
       ],
       "properties": {
         "attestation": {
           "$ref": "#/$defs/backup_source_attestation"
         },
-        "origin_resolution": {
-          "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
+        "service_resolution_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Zero-based index into the authenticated request service_resolutions array. Resolve and validate the exact Station version before use."
         }
       },
       "additionalProperties": false
@@ -853,14 +883,14 @@
     "recovery_scope_cleanup_request_body": {
       "type": "object",
       "required": [
-        "authorization_event_ref",
+        "authorization_event_id",
         "inventory_digest",
         "effective_scope",
-        "genesis_event_ref",
+        "genesis_event_id",
         "nonce_base64url"
       ],
       "properties": {
-        "authorization_event_ref": {
+        "authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "inventory_digest": {
@@ -870,7 +900,7 @@
         "effective_scope": {
           "$ref": "./event-payload.schema.json#/$defs/effective_scope"
         },
-        "genesis_event_ref": {
+        "genesis_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "nonce_base64url": {
@@ -890,7 +920,7 @@
         "inventory_digest",
         "inventory_entry",
         "destination_service_id",
-        "predecessor_authorization_event_refs",
+        "predecessor_authorization_event_ids",
         "superseded_endpoints",
         "nonce_base64url",
         "delivery_challenge_base64url",
@@ -913,7 +943,7 @@
         "destination_service_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
-        "predecessor_authorization_event_refs": {
+        "predecessor_authorization_event_ids": {
           "type": "array",
           "items": {
             "$ref": "./common-ids.schema.json#/$defs/event_id",
@@ -929,13 +959,13 @@
             "type": "object",
             "required": [
               "endpoint",
-              "authorization_event_ref"
+              "authorization_event_id"
             ],
             "properties": {
               "endpoint": {
                 "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
               },
-              "authorization_event_ref": {
+              "authorization_event_id": {
                 "$ref": "./common-ids.schema.json#/$defs/event_id",
                 "x-arkret-preimage-commitment": "fixed_event"
               }
@@ -968,7 +998,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Native current origin authorization. Stable I contains exactly replacement, inventory_digest, inventory_entry and nonce_base64url. Current destination, delivery challenge, method, validity and signature are signed but excluded from I. They are included in the full outer request hash; no nonce-only canonical hash is permitted. After current/native qualification, subject/episode/nonce durably reserves exact I even when first domain eligibility rejects; fresh delivery challenge cannot rebind I. Origin reservation is global across destinations and precedes source signing. Reservation alone installs no scope safety effect. The origin-signed predecessor_authorization_event_refs is a frozen native association to I, excluded from its four-field digest but immutable across observations. The governor associates only retained exact same-Actor/scope/genesis obligations; no unsigned or caller-provided causal relation is accepted. Accepting verified supersession evidence durably fences these exact instances under the scope lock before the participation result, independently of reservation or retirement eligibility."
+      "description": "Native current origin authorization. Stable I contains exactly replacement, inventory_digest, inventory_entry and nonce_base64url. Current destination, delivery challenge, method, validity and signature are signed but excluded from I. They are included in the full outer request hash; no nonce-only canonical hash is permitted. After current/native qualification, subject/episode/nonce durably reserves exact I even when first domain eligibility rejects; fresh delivery challenge cannot rebind I. Origin reservation is global across destinations and precedes source signing. Reservation alone installs no scope safety effect. The origin-signed predecessor_authorization_event_ids is a frozen native association to I, excluded from its four-field digest but immutable across observations. The governor associates only retained exact same-Actor/scope/genesis obligations; no unsigned or caller-provided causal relation is accepted. Accepting verified supersession evidence durably fences these exact instances under the scope lock before the participation result, independently of reservation or retirement eligibility."
     },
     "recovery_scope_cleanup_source": {
       "type": "object",
@@ -995,11 +1025,11 @@
         "inventory_entry_digest",
         "request_digest",
         "effective_scope",
-        "genesis_event_ref",
+        "genesis_event_id",
         "governance_station_id",
         "governance_generation",
         "scope_cut",
-        "group_state_ref",
+        "group_state_event_id",
         "epoch",
         "nonce_base64url",
         "attested_at",
@@ -1031,7 +1061,7 @@
         "effective_scope": {
           "$ref": "./event-payload.schema.json#/$defs/chat_scope_ref"
         },
-        "genesis_event_ref": {
+        "genesis_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "governance_station_id": {
@@ -1045,7 +1075,7 @@
         "scope_cut": {
           "$ref": "#/$defs/recovery_chat_commit_ref"
         },
-        "group_state_ref": {
+        "group_state_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "epoch": {
@@ -1178,7 +1208,32 @@
         }
       },
       "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
+      "x-arkret-name-role": "response_body",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "delivery": {
+                "required": [
+                  "cleanup"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "attestor_signing_key"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "attestor_signing_key"
+              ]
+            }
+          }
+        }
+      ]
     },
     "scope_retirement_delivery_attestation": {
       "type": "object",
@@ -1247,29 +1302,18 @@
       "description": "Current-governor signed delivery of one immutable historical proof. It certifies native proof and monotone fence retention/import at delivery, binds the exact fresh origin authorization, challenge, stable intent and recipient Station, and never rewrites the original proof. Signature domain: ak.mls.scope_retirement_delivery.v1 plus LF and JCS(attestation without signature). Freshness applies at receipt, not as a global completion lease."
     },
     "recovery_chat_commit_ref": {
-      "type": "object",
-      "required": [
-        "event_id",
-        "commit_id",
-        "stream_ref",
-        "stream_position"
-      ],
-      "properties": {
-        "event_id": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref/properties/event_id"
+      "allOf": [
+        {
+          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
         },
-        "commit_id": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref/properties/commit_id"
-        },
-        "stream_ref": {
-          "$ref": "./event-payload.schema.json#/$defs/chat_scope_ref"
-        },
-        "stream_position": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref/properties/stream_position"
+        {
+          "properties": {
+            "stream_ref": {
+              "$ref": "./event-payload.schema.json#/$defs/chat_scope_ref"
+            }
+          }
         }
-      },
-      "additionalProperties": false,
-      "description": "Exact committed Event coordinates for persistent chat recovery. Resolve only the original Realm or independent Sidecar chat stream."
+      ]
     },
     "call_capture_segment_key": {
       "type": "object",
@@ -1279,7 +1323,7 @@
         "call_id",
         "recording_id",
         "capture_kind",
-        "start_event_ref",
+        "start_event_id",
         "call_group_state_ref",
         "sealed_dek_base64url"
       ],
@@ -1299,7 +1343,7 @@
         "capture_kind": {
           "$ref": "./event-payload.schema.json#/$defs/call_recording_start_payload/properties/capture_kind"
         },
-        "start_event_ref": {
+        "start_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "call_group_state_ref": {

@@ -142,7 +142,7 @@ class NamingGateBaselineTest(unittest.TestCase):
             document = copy.deepcopy(document)
             components = document["components"]["schemas"]
             components["DidOperationSubmitRequest"] = components.pop("DidOperationSubmitRequestBody")
-            operation = document["paths"]["/_arkret/root/identity/submit-did-operation"]["post"]
+            operation = document["paths"]["/_arkret/root/identity/did-operations"]["post"]
             operation["requestBody"]["content"]["application/json"]["schema"]["$ref"] = "#/components/schemas/DidOperationSubmitRequest"
             return document
 
@@ -725,7 +725,7 @@ class IdentifierRoleSuffixTest(MutationHarness):
             document["multi_representation_field_contracts"] = [
                 row
                 for row in document["multi_representation_field_contracts"]
-                if row["field"] != "issuer_id"
+                if row["field"] != "revoked_by"
             ]
 
         errors = self.lint_with_file(
@@ -734,7 +734,7 @@ class IdentifierRoleSuffixTest(MutationHarness):
             check=check_identifier_role_suffix_contracts,
         )
         self.assertTrue(
-            any("multi-representation field `issuer_id`" in error for error in errors),
+            any("multi-representation field `revoked_by`" in error for error in errors),
             errors,
         )
 
@@ -813,10 +813,10 @@ class IdentifierRoleSuffixTest(MutationHarness):
 
     def test_registered_network_locator_requires_a_network_scheme_terminal(self) -> None:
         def mutate(document):
-            document["properties"]["source_url"].pop("pattern")
+            document["properties"]["endpoint_url"].pop("pattern")
 
         errors = self.lint_with_file(
-            SCHEMA_DIR / "did-webvh-witness-receipt.schema.json",
+            SCHEMA_DIR / "realm-join-candidate.schema.json",
             mutate,
             check=check_identifier_role_suffix_contracts,
         )
@@ -1071,10 +1071,10 @@ class IdentifierRoleSuffixTest(MutationHarness):
         def mutate(document):
             roster = document["$defs"]["member_roster"]
             roster["required"] = [
-                "members_limited" if item == "limited" else item
+                "members_limited" if item == "has_more" else item
                 for item in roster["required"]
             ]
-            roster["properties"]["members_limited"] = roster["properties"].pop("limited")
+            roster["properties"]["members_limited"] = roster["properties"].pop("has_more")
 
         errors = self.lint_with_file(
             SCHEMA_DIR / "account-subscribe-frame.schema.json",
@@ -1133,14 +1133,14 @@ class IdentifierRoleSuffixTest(MutationHarness):
 
     def test_closed_selector_enum_cannot_claim_uri_representation(self) -> None:
         def mutate(document):
-            document["properties"]["source_url"] = document["properties"].pop("source")
+            document["properties"]["endpoint_url"] = document["properties"].pop("source")
 
         errors = self.lint_with_file(
             SCHEMA_DIR / "realm-join-candidate.schema.json",
             mutate,
             check=check_identifier_role_suffix_contracts,
         )
-        self.assertTrue(any("registered network locator `source_url`" in error for error in errors), errors)
+        self.assertTrue(any("registered network locator `endpoint_url`" in error for error in errors), errors)
 
     def test_duplicate_representation_suffix_fails_in_registry(self) -> None:
         def mutate(document):

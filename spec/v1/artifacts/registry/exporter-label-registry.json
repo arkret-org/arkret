@@ -67,7 +67,7 @@
       "context_fields": [
         "actor_id",
         "endpoint",
-        "authorization_event_ref",
+        "authorization_event_id",
         "signature_key_base64url"
       ],
       "context_encoding": "UTF8(RFC8785_JCS(SignalSenderDomain)); direct closed endpoint object bytes, without prehashing or JSON string wrapping",
@@ -87,13 +87,13 @@
       "purpose": "SFrame per-sender media frame key (E2EE media frames)",
       "defined_in": "zh/crypto-media/media-service-binding.md §8.1",
       "context_fields": [
-        "mode",
+        "frame_key_kind",
         "scope_ref",
         "call_id",
         "epoch_id",
         "endpoint"
       ],
-      "context_encoding": "RFC 8785 JCS of the selected closed oneOf sender context in the winning Call MLS epoch (`schemas/media-service-binding-operations.schema.json#/$defs/rtc_frame_key_context`), with `epoch_id` encoded as `uint64_decimal`. Direct SFrame without a focus uses the six-field `direct` branch (`mode`, `scope_ref`, `call_id`, `epoch_id`, `actor_id`, `endpoint`); SFU, MCU, or a committed focus uses the seven-field `focus` branch (`mode`, `scope_ref`, `call_id`, `focus_id`, `epoch_id`, `participant_id`, `endpoint`). The shared `context_fields` list alone is not a complete exportable object, branch switching within one epoch is forbidden, and empty Context is forbidden.",
+      "context_encoding": "RFC 8785 JCS of the selected closed oneOf sender context in the winning Call MLS epoch (`schemas/media-service-binding-operations.schema.json#/$defs/rtc_frame_key_context`), with `epoch_id` encoded as `uint64_decimal`. Direct SFrame without a focus uses the six-field `direct` branch (`frame_key_kind`, `scope_ref`, `call_id`, `epoch_id`, `actor_id`, `endpoint`); SFU, MCU, or a committed focus uses the seven-field `focus` branch (`frame_key_kind`, `scope_ref`, `call_id`, `focus_id`, `epoch_id`, `participant_id`, `endpoint`). The shared `context_fields` list alone is not a complete exportable object, branch switching within one epoch is forbidden, and empty Context is forbidden.",
       "output_bytes": 32,
       "applies_to_profiles": [
         "ak.profile.webrtc_media.v1",
@@ -167,14 +167,14 @@
       "defined_in": "zh/crypto-media/media-and-blob.md §3.0",
       "context_fields": [
         "effective_scope",
-        "genesis_event_ref",
+        "genesis_event_id",
         "epoch",
-        "scheme",
+        "encryption_profile",
         "encryption_algorithm",
         "content_key_salt",
         "producer"
       ],
-      "context_encoding": "SHA-256/SHA-384 of RFC8785 JCS {effective_scope,genesis_event_ref,epoch,scheme,encryption_algorithm,content_key_salt,producer}; hash follows the negotiated MLS suite; parent is the purpose-separated retained content root, never exporter_secret",
+      "context_encoding": "SHA-256/SHA-384 of RFC8785 JCS {effective_scope,genesis_event_id,epoch,scheme,encryption_algorithm,content_key_salt,producer}; hash follows the negotiated MLS suite; parent is the purpose-separated retained content root, never exporter_secret",
       "output_bytes": 32,
       "applies_to_profiles": [
         "ak.profile.blob_node.v1"
@@ -196,12 +196,12 @@
       "defined_in": "zh/crypto-media/content-history.md",
       "context_fields": [
         "effective_scope",
-        "genesis_event_ref",
+        "genesis_event_id",
         "epoch",
-        "group_state_ref",
+        "group_state_event_id",
         "cipher_suite",
-        "encryption_backup_strategy",
-        "backup_strategy_ref"
+        "encryption_backup_policy",
+        "backup_strategy_event_id"
       ],
       "context_encoding": "RFC 8785 JCS bytes",
       "output_bytes": 32,
@@ -220,10 +220,9 @@
       "purpose": "Recoverable application content only; never live MLS, Signal or RTC state",
       "defined_in": "zh/crypto-media/content-history.md",
       "context_fields": [
-        "root_context",
         "root_ref",
         "purpose",
-        "encryption_scheme",
+        "encryption_profile",
         "encryption_algorithm",
         "producer",
         "content_key_salt"

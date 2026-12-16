@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/applet-install-plan.schema.json",
   "title": "Arkret Applet InstallPlan",
-  "description": "Canonical plan returned by ak.self.applet.install.command.prepare.v1 and recomputed by ak.self.applet.command.install.v1 before commit. plan_digest is calculated over the canonical InstallPlan object with plan_digest omitted.",
+  "description": "Canonical plan returned by ak.self.applet.install.read.preview.v1 and recomputed by ak.self.applet.command.install.v1 before commit. plan_digest is calculated over the canonical InstallPlan object with plan_digest omitted.",
   "type": "object",
   "required": [
     "schema",
@@ -98,7 +98,7 @@
     "applet_id": {
       "$ref": "./common-ids.schema.json#/$defs/applet_id"
     },
-    "event_ref": {
+    "event_id": {
       "$ref": "./account-operations.schema.json#/$defs/event_id"
     },
     "non_empty_string": {
@@ -287,10 +287,10 @@
             "policy_declared"
           ]
         },
-        "authorization_refs": {
+        "authorization_event_ids": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/event_ref"
+            "$ref": "#/$defs/event_id"
           },
           "uniqueItems": true
         }
@@ -307,15 +307,8 @@
           "type": "boolean",
           "x-arkret-member-role": "permission"
         },
-        "policy_event_ref": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/event_ref"
-            },
-            {
-              "type": "null"
-            }
-          ]
+        "policy_event_id": {
+          "$ref": "#/$defs/event_id"
         }
       },
       "additionalProperties": false
@@ -332,15 +325,15 @@
         "claimed_profiles",
         "protocols",
         "namespaces",
-        "receive_events",
-        "receive_signals",
+        "events_subscribed",
+        "signals_subscribed",
         "rate_limited",
         "requested_scopes",
         "registration_epoch",
         "webhook_signature_policy",
         "manifest",
-        "proof",
-        "created_at"
+        "created_at",
+        "proof"
       ],
       "properties": {
         "applet_id": {
@@ -395,10 +388,10 @@
           "$ref": "applet-package.schema.json#/$defs/applet_namespaces",
           "description": "Realm/portal and handle routing claims only. Actor DID namespaces are not registered; identity and delegation are verified from accepted creation/current manager and actual grants."
         },
-        "receive_events": {
+        "events_subscribed": {
           "type": "boolean"
         },
-        "receive_signals": {
+        "signals_subscribed": {
           "type": "boolean"
         },
         "rate_limited": {
@@ -412,7 +405,7 @@
           "uniqueItems": true
         },
         "registration_epoch": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "webhook_signature_policy": {
           "$ref": "applet-package.schema.json#/$defs/webhook_signature_policy",
@@ -459,12 +452,12 @@
           },
           "additionalProperties": false
         },
+        "created_at": {
+          "$ref": "./event-payload.schema.json#/$defs/timestamp"
+        },
         "proof": {
           "$ref": "applet-package.schema.json#/$defs/detached_proof",
           "description": "Exact controller-DID detached package proof copied from the accepted Applet package. payload_digest binds the canonical package, while the enclosing formal registration Event has its own unique producer proof and signer-resolution evidence."
-        },
-        "created_at": {
-          "$ref": "./event-payload.schema.json#/$defs/timestamp"
         }
       },
       "additionalProperties": false

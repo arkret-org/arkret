@@ -37,7 +37,7 @@
       "description": "Time after which the locator MUST NOT be used to initiate invite delivery."
     },
     "locator_ref_digest": {
-      "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
+      "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
       "description": "Digest of the private locator ref material. The raw locator token MUST NOT appear in durable Realm events."
     },
     "display_hint": {
@@ -124,46 +124,16 @@
           "default": 900000,
           "description": "Requested locator lifetime in milliseconds. The Station MAY shorten it but MUST NOT exceed the v1 one-hour ceiling."
         },
-        "one_time_use": {
+        "single_use": {
           "type": "boolean",
           "default": false,
           "description": "When true, the first successful resolve atomically consumes the locator."
         },
         "display_hint": {
           "$ref": "#/$defs/display_hint"
-        }
-      },
-      "additionalProperties": false
-    },
-    "invite_locator_rotate_request_body": {
-      "type": "object",
-      "required": [
-        "locator_id"
-      ],
-      "properties": {
-        "locator_id": {
+        },
+        "replaces_locator_id": {
           "$ref": "#/$defs/locator_id"
-        },
-        "ttl_ms": {
-          "type": "integer",
-          "minimum": 60000,
-          "maximum": 3600000,
-          "description": "Requested replacement-locator lifetime in milliseconds. When omitted, preserve the old locator's granted lifetime (old expires_at minus old issued_at). The Station MAY shorten it but MUST NOT exceed the v1 one-hour ceiling."
-        },
-        "one_time_use": {
-          "type": "boolean",
-          "description": "Whether the first successful resolve atomically consumes the replacement locator. When omitted, preserve the old locator's one_time_use value."
-        },
-        "display_hint": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/display_hint"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Replacement display hint. When omitted, preserve the old hint; null explicitly clears it."
         }
       },
       "additionalProperties": false
@@ -186,7 +156,7 @@
         "locator_id",
         "locator_token",
         "expires_at",
-        "one_time_use"
+        "single_use"
       ],
       "properties": {
         "locator_id": {
@@ -200,7 +170,7 @@
         "expires_at": {
           "$ref": "#/$defs/timestamp"
         },
-        "one_time_use": {
+        "single_use": {
           "type": "boolean"
         }
       },

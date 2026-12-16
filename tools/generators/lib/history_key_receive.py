@@ -19,13 +19,13 @@ def validator(name, fragment):
 
 
 def is_envelope(value):
-    return (isinstance(value, dict) and "encryption_scheme" in value
+    return (isinstance(value, dict) and "encryption_profile" in value
             and validator("encrypted-envelope.schema.json", "#").is_valid(value))
 
 
 def locate_key_target(original, selector, open_envelope):
     validator("content-encryption.schema.json", "#/$defs/key_selector").validate(selector)
-    if selector["kind"] != "content_key" or selector["source_event_ref"] != original["event_id"]:
+    if selector["kind"] != "content_key" or selector["source_event_id"] != original["event_id"]:
         raise ValueError("selector is not for this original Event")
     node, consumed = original, []
     for encoded in selector["content_path"].split("/")[1:]:
@@ -57,7 +57,7 @@ def attachment_dek(material, descriptor, context):
     """
     validator("blob.schema.json", "#/$defs/encrypted_attachment").validate(descriptor)
     if (len(material) != 32
-            or context["scheme"] != descriptor.get("scheme", "ak.blob.whole_file_aead.v1")
+            or context["encryption_profile"] != descriptor.get("encryption_profile", "ak.blob.whole_file_aead.v1")
             or any(context[field] != descriptor[field] for field in
                    ("producer", "encryption_algorithm", "content_key_salt"))
             or key_commitment(material, context) != descriptor["key_commitment"]):

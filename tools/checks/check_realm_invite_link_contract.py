@@ -30,9 +30,9 @@ def sha256(value):
 
 
 def verify_binding(proof, public_key, binding):
-    header, empty, signature = proof['jws'].split('.')
-    assert decode(header) == jcs({'alg': 'Ed25519'}) and empty == ''
-    public_key.verify(decode(signature), (header + '.' + b64(jcs(binding))).encode())
+    signature = proof['signature']
+    assert 'jws' not in proof and len(decode(signature)) == 64
+    public_key.verify(decode(signature), jcs(binding))
 
 
 def matches_claim_gate(policy, event, gates):
@@ -56,10 +56,10 @@ def check_restricted_acceptance(case, registry, link_key):
         assert not validator.is_valid(dict(payload, gate_proofs=proofs))
     validator.validate({k: v for k, v in payload.items() if k != 'gate_proofs'})
 
-    link_binding = {k: payload[k] for k in ('realm_invite_link_id', 'request_id', 'subject_account_id')}
+    link_binding = dict(subject_account_id=event['actor_id']['account_id'], **{k: payload[k] for k in ('realm_invite_link_id', 'request_id')})
     link_binding.update(realm_id=event['scope_ref']['realm_id'], audience='arkret.realm_invite_link.accept')
     link_bytes = b'ak.realm_invite_link.accept_proof.v1\n' + jcs(link_binding)
-    assert 'sha256:' + hashlib.sha256(link_bytes).hexdigest() == payload['link_proof']['transcript_digest']
+    assert 'transcript_digest' not in payload['link_proof']
     link_key.verify(decode(payload['link_proof']['signature']), link_bytes)
 
     gate, = payload['gate_proofs']
@@ -68,14 +68,14 @@ def check_restricted_acceptance(case, registry, link_key):
     assert set(rule['required_claims']) <= set(gate['claims'])
     assert gate['issuer_id'] in rule['trusted_issuer_ids']
     assert gate['policy_digest'] == sha256(case['policy']) and gate['realm_id'] == event['scope_ref']['realm_id']
-    assert gate['applicant_actor_id'] == event['actor_id'] == dict(kind='account', account_id=payload['subject_account_id'])
+    assert gate['applicant_actor_id'] == event['actor_id'] == dict(kind='account', account_id=link_binding['subject_account_id'])
     variants = {
         'original': [gate], 'missing': [], 'duplicate_gate_id': [gate, gate],
         'wrong_realm': [dict(gate, realm_id='ak:realm:' + 'B' * 44)],
         'wrong_applicant_station': [dict(gate, applicant_actor_id=dict(
-            kind='account', account_id=dict(payload['subject_account_id'], station_id=gate['issuer_id'])))],
+            kind='account', account_id=dict(link_binding['subject_account_id'], station_id=gate['issuer_id'])))],
         'wrong_policy': [dict(gate, policy_digest=sha256({}))],
-        'wrong_issuer': [dict(gate, issuer_id=payload['subject_account_id']['principal_id'])],
+        'wrong_issuer': [dict(gate, issuer_id=link_binding['subject_account_id']['principal_id'])],
         'missing_claim': [dict(gate, claims=['guest'])],
     }
     assert set(variants) == {c['mutation'] for c in case['binding_cases']}
@@ -108,7 +108,8 @@ def check_restricted_acceptance(case, registry, link_key):
         registry=registry)
     directed_validator.validate(directed['payload'])
     assert directed['payload']['gate_proofs'] == payload['gate_proofs']
-    assert directed['payload']['invitee_account_id'] == event['actor_id']['account_id']
+    assert directed['actor_id'] == event['actor_id']
+    assert not directed_validator.is_valid(dict(directed['payload'], invitee_account_id=event['actor_id']['account_id']))
     assert matches_claim_gate(case['policy'], directed, directed['payload']['gate_proofs'])
     assert not directed_validator.is_valid(dict(directed['payload'], gate_proofs=None))
     directed_body = {k: v for k, v in directed.items() if k not in ('event_id', 'producer_proof')}
@@ -247,7 +248,7 @@ def main():
         body=case['binding'];proof=case['proof'];bindings.append(body)
         data=case['context'].encode()+b'\n'+jcs(body)
         assert data.decode()==case['signing_bytes_utf8']
-        assert proof['transcript_digest']=='sha256:'+hashlib.sha256(data).hexdigest()
+        assert 'transcript_digest' not in proof
         assert b64(key.sign(data))==proof['signature']
         proof_validator.validate(proof);public.verify(decode(proof['signature']),data)
         for path in ['realm_id','realm_invite_link_id','request_id','audience','principal_id','station_id']:

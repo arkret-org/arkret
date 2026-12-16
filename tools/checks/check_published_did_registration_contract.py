@@ -65,6 +65,11 @@ class PublishedDidRegistrationContract(unittest.TestCase):
         outcome = self.account['account_register_response_body']
         self.assertTrue({'pcr_genesis_commits', 'issued_session', 'binding_receipt'} <= set(outcome['required']))
         receipt = self.account['account_binding_receipt']
+        self.assertNotIn('proof', receipt['properties'])
+        self.assertNotIn('status_proof', self.account['own_handle_status']['properties'])
+        for host in ('account_view', 'account_register_response_body'):
+            self.assertEqual(self.account[host]['properties']['primary_handle_claim'],
+                             {'$ref': '#/$defs/own_handle_status'})
         self.assertTrue({'identity_creation_lease_id', 'lease_fence'} <= set(receipt['required']))
 
     def test_reservation_preserves_branch_and_validation_phase(self):

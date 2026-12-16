@@ -77,7 +77,7 @@ class RequestMaterialSupplyLintTest(unittest.TestCase):
         errors = self._run(json_mutations={REGISTRY_PATH: mutate})
         self.assertTrue(
             any(
-                "ak.root.identity.command.submit_did_operation.v1" in error
+                "ak.root.identity.did_operation.command.submit.v1" in error
                 and "operation" in error
                 for error in errors
             ),

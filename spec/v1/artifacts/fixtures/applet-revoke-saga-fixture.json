@@ -7,7 +7,7 @@
     "ak.vector.applet.revoke_saga.v1"
   ],
   "operation_id": "ak.self.applet.command.revoke.v1",
-  "preview_operation_id": "ak.self.applet.revoke.command.preview.v1",
+  "preview_operation_id": "ak.self.applet.revoke.read.preview.v1",
   "preview_plan_digest_kat": {
     "schema_ref": "schemas/applet-install-operations.schema.json#/$defs/applet_revoke_plan",
     "revoke_plan": {

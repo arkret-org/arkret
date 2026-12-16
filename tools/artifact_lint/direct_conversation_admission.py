@@ -11,7 +11,7 @@ CONTRACT = ARTIFACTS / "registry" / "contract-registry.json"
 OPERATIONS = ARTIFACTS / "registry" / "operation-registry.json"
 ERRORS = ARTIFACTS / "registry" / "error-code-registry.json"
 EVENTS = ARTIFACTS / "registry" / "event-kind-registry.json"
-AUTHORITY = ARTIFACTS / "registry" / "authority-source-registry.json"
+AUTHORITY = ARTIFACTS / "registry" / "contract-registry.json"
 ACTIONS = ARTIFACTS / "registry" / "capability-action-registry.json"
 VECTORS = ARTIFACTS / "registry" / "vector-registry.json"
 SCHEMA = ARTIFACTS / "schemas" / "authority-commit-operations.schema.json"
@@ -233,7 +233,7 @@ def check_direct_conversation_admission_producers(lint: Lint) -> None:
     if participant_rule.get("action_surface") != "event_mapped_only":
         lint.fail(CONTRACT, "Event participant reason must exclude encrypted Signal product actions")
 
-    authority = load_json(lint, AUTHORITY)
+    authority = (load_json(lint, AUTHORITY) or {}).get("authority_source_registry", {})
     participant_source = _find(authority.get("sources") if isinstance(authority, dict) else None, "authority_source_id", "ak.authority.direct_conversation_participant.v1")
     if not isinstance(participant_source, dict) or participant_source.get("denial_reason_code") != "direct_conversation_participant_authority_denied" or participant_source.get("denial_privacy") != "collapse_all_failed_activation_checks_without_naming_the_failed_input":
         lint.fail(AUTHORITY, "participant authority projection must carry its closed non-enumerating denial mapping")
@@ -345,7 +345,7 @@ def check_direct_conversation_signal_admission(lint: Lint) -> None:
     if [(x.get("stage"), x.get("owner"), x.get("state"), x.get("result")) for x in stages if isinstance(x, dict)] != expected_stages:
         lint.fail(CONTRACT, "Signal four read-only freshness stages must be exact")
 
-    authority = load_json(lint, AUTHORITY)
+    authority = (load_json(lint, AUTHORITY) or {}).get("authority_source_registry", {})
     source = _find(authority.get("sources") if isinstance(authority, dict) else None, "authority_source_id", "ak.authority.direct_conversation_participant.v1") or {}
     actions_doc = load_json(lint, ACTIONS)
     action_rows = actions_doc.get("actions", []) if isinstance(actions_doc, dict) else []

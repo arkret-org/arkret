@@ -562,7 +562,7 @@ def check_service_describe_alignment(lint: Lint) -> None:
         ("/_arkret/describe", "get"),
         ("/_arkret/root/identity/describe", "get"),
         ("/_arkret/find/directory/describe", "get"),
-        ("/_arkret/edge/applet/describe", "get"),
+        ("/_arkret/edge/applets/describe", "get"),
     ]
     for describe_path, describe_method in describe_bindings:
         response_schema = (
@@ -646,9 +646,9 @@ def check_openapi_dedicated_operation_schemas(lint: Lint) -> None:
         )
 
     expected = {
-        "ak.root.identity.command.submit_did_operation.v1": ("DidOperationSubmitRequestBody", "DidOperationSubmitResponseBody"),
-        "ak.gate.account.command.issue_session_grant.v1": ("SessionGrantRequestBody", "SessionGrantResponseBody"),
-        "ak.gate.account.command.refresh_session_grant.v1": ("SessionGrantRefreshRequestBody", "SessionGrantResponseBody"),
+        "ak.root.identity.did_operation.command.submit.v1": ("DidOperationSubmitRequestBody", "DidOperationSubmitResponseBody"),
+        "ak.gate.account.session_grant.command.issue.v1": ("SessionGrantRequestBody", "SessionGrantResponseBody"),
+        "ak.gate.account.session_grant.command.refresh.v1": ("SessionGrantRefreshRequestBody", "SessionGrantResponseBody"),
     }
     expected_response_only = {}
     dedicated_schema_refs = {
@@ -756,30 +756,6 @@ def check_openapi_core_selector_constraints(lint: Lint) -> None:
             return None
         return operation
 
-    def expect_any_of(operation_id: str, expected: list[list[str]]) -> None:
-        operation = op(operation_id)
-        if operation is None:
-            return
-        actual = operation.get("x-arkret-required-any-of")
-        if actual != expected:
-            lint.fail(openapi_path, f"{operation_id} x-arkret-required-any-of must be {expected!r}")
-
-    def expect_array_param(operation_id: str, name: str, ref: str) -> None:
-        operation = op(operation_id)
-        if operation is None:
-            return
-        schema = openapi_parameter_schema(operation, name)
-        if not isinstance(schema, dict):
-            lint.fail(openapi_path, f"{operation_id}.{name} parameter schema missing")
-            return
-        if schema.get("type") != "array":
-            lint.fail(openapi_path, f"{operation_id}.{name} must be an array parameter")
-        if schema.get("minItems") != 1:
-            lint.fail(openapi_path, f"{operation_id}.{name} must require minItems=1")
-        items = schema.get("items")
-        if not isinstance(items, dict) or items.get("$ref") != ref:
-            lint.fail(openapi_path, f"{operation_id}.{name}.items must reference {ref}")
-
     def expect_param_ref(operation_id: str, name: str, ref: str) -> None:
         operation = op(operation_id)
         if operation is None:
@@ -788,39 +764,68 @@ def check_openapi_core_selector_constraints(lint: Lint) -> None:
         if not isinstance(schema, dict) or schema.get("$ref") != ref:
             lint.fail(openapi_path, f"{operation_id}.{name} parameter must reference {ref}")
 
-    expect_any_of("ak.self.committed_event.stream.subscribe.v1", [["stream_refs"], ["actor_ids"]])
-    subscribe = op("ak.self.committed_event.stream.subscribe.v1")
-    stream_param = next((p for p in (subscribe or {}).get("parameters", []) if p.get("name") == "stream_refs"), {})
-    stream_schema = stream_param.get("schema", {})
-    if (stream_schema.get("maxItems") != 64 or stream_schema.get("uniqueItems") is not True
-            or stream_schema.get("items", {}).get("contentSchema") != {"$ref": "../schemas/stream-commit.schema.json#/$defs/stream_ref"}):
-        lint.fail(openapi_path, "events subscribe stream_refs must use bounded repeated JCS StreamRef values")
-    if subscribe is not None:
-        actor_param = next((p for p in subscribe.get("parameters", []) if p.get("name") == "actor_ids"), {})
-        actor_schema = actor_param.get("schema", {})
-        if (
-            actor_schema.get("type") != "array"
-            or actor_schema.get("minItems") != 1
-            or actor_schema.get("maxItems") != 256
-            or actor_schema.get("uniqueItems") is not True
-            or actor_schema.get("items") != {
-                "type": "string", "minLength": 1, "contentMediaType": "application/json",
-                "contentSchema": {"$ref": "../schemas/common-ids.schema.json#/$defs/actor_id"},
-            }
-            or actor_param.get("style") != "form"
-            or actor_param.get("explode") is not True
-            or "RFC 8785 JCS" not in actor_param.get("description", "")
-            or "ActorId" not in actor_param.get("description", "")
-        ):
-            lint.fail(openapi_path, "events subscribe actor_ids must use repeated percent-encoded JCS ActorId values")
-    expect_param_ref("ak.self.committed_event.stream.subscribe.v1", "after", "#/components/schemas/Cursor")
+    def body_for(operation_id):
+        request = openapi_request_schema(op(operation_id) or {})
+        return resolve_openapi_schema_node(
+            lint, openapi_path, openapi.get("components", {}).get("schemas", {}), request
+        ) or {}
+
+    events = body_for("ak.self.committed_event.stream.subscribe.v1")
+    fields = events.get("properties", {})
+    if events.get("anyOf") != [{"required": ["stream_refs"]}, {"required": ["actor_ids"]}]:
+        lint.fail(openapi_path, "event subscription requires a stream or actor selector")
+    for field, maximum, target in (
+        ("stream_refs", 64, "./stream-commit.schema.json#/$defs/stream_ref"),
+        ("actor_ids", 256, "./common-ids.schema.json#/$defs/actor_id"),
+    ):
+        array = fields.get(field, {})
+        if (array.get("type") != "array" or array.get("minItems") != 1
+                or array.get("maxItems") != maximum or array.get("uniqueItems") is not True
+                or array.get("items", {}).get("$ref") != target):
+            lint.fail(openapi_path, f"{field} must be a bounded, unique array of typed selectors")
+    if fields.get("after", {}).get("$ref") != "./common-ids.schema.json#/$defs/cursor":
+        lint.fail(openapi_path, "event subscription after must reference the canonical cursor")
     expect_param_ref("ak.self.committed_event.resource.get.v1", "event_id", "#/components/schemas/EventId")
-    for operation in ("ak.self.realm_state_snapshot.read.manifest_head.v1", "ak.self.realm_state_snapshot.read.by_ref.v1"):
-        parameters = (op(operation) or {}).get("parameters", [])
-        selector = next((p for p in parameters if p.get("name") == "stream_ref"), {})
-        if (selector.get("content", {}).get("application/json", {}).get("schema", {}).get("$ref")
-                != "../schemas/stream-commit.schema.json#/$defs/stream_ref"):
-            lint.fail(openapi_path, f"{operation} must select a StreamRef")
+    head = body_for("ak.self.realm_state_snapshot.head.read.resolve.v1")
+    if ("stream_ref" not in head.get("required", [])
+            or head.get("properties", {}).get("stream_ref", {}).get("$ref")
+            != "./stream-commit.schema.json#/$defs/stream_ref"):
+        lint.fail(openapi_path, "snapshot head must select a StreamRef in the request body")
+    def carries_json(node, source=openapi_path, depth=0):
+        if depth > 32 or not isinstance(node, dict):
+            return True
+        if (node.get("type") == "object" or "properties" in node or "contentSchema" in node
+                or "json" in node.get("contentMediaType", "").lower()):
+            return True
+        if "$ref" in node:
+            ref = node["$ref"]
+            file, _, pointer = ref.partition("#")
+            target = (source.parent / file).resolve() if file else source
+            if target == openapi_path:
+                document = openapi
+            elif target.parent == (ARTIFACTS / "schemas").resolve() and target.suffix == ".json":
+                document = load_json(lint, target)
+            else:
+                return True
+            try:
+                resolved = resolve_json_pointer(document, "#" + pointer)
+            except (KeyError, TypeError, IndexError):
+                return True
+            if carries_json(resolved, target, depth + 1):
+                return True
+        if "items" in node and carries_json(node["items"], source, depth + 1):
+            return True
+        return any(carries_json(branch, source, depth + 1)
+                   for keyword in ("allOf", "oneOf", "anyOf") for branch in node.get(keyword, []))
+
+    for operation_id, operation in operations.items():
+        for param in operation.get("parameters", []):
+            if param.get("in") not in ("path", "query"):
+                continue
+            shape = param.get("schema", {})
+            if ("content" in param or param.get("style") == "deepObject"
+                    or carries_json(shape)):
+                lint.fail(openapi_path, f"{operation_id}: JSON selectors belong in the request body")
 
     query_body = op("ak.self.committed_event.read.scan.v1")
     if query_body is not None:
@@ -900,29 +905,40 @@ def check_openapi_auth_semantics(lint: Lint) -> None:
     if not isinstance(openapi, dict):
         return
     operations = openapi_operations_by_id(openapi)
+    schemes = openapi.get("components", {}).get("securitySchemes", {})
+    if "security" in openapi or "BearerAuth" in schemes:
+        lint.fail(openapi_path, "declare authentication per operation without a global default or BearerAuth")
+    for name, operation in operations.items():
+        alternatives = operation.get("security")
+        if not isinstance(alternatives, list):
+            lint.fail(openapi_path, f"{name} needs explicit security alternatives")
+            continue
+        for branch in alternatives:
+            if not isinstance(branch, dict) or "BearerAuth" in branch or set(branch) - schemes.keys():
+                lint.fail(openapi_path, f"{name} uses an undeclared or retired security scheme")
     public_metadata_operations = {
         "ak.server.read.describe.v1",
-        "ak.open.mimi.read.provider_directory.v1",
-        "ak.root.identity.registry.read.describe.v1",
-        "ak.open.identity.read.resolution.v1",
-        "ak.open.service.read.resolution.v1",
-        "ak.open.realm_authority.read.bundle.v1",
+        "ak.open.mimi.provider_directory.resource.get.v1",
+        "ak.root.identity.read.describe.v1",
+        "ak.open.principal.resolution.resource.get.v1",
+        "ak.open.service.resolution.resource.get.v1",
+        "ak.open.realm_authority_bundle.read.resolve.v1",
         "ak.find.directory.read.describe.v1",
         "ak.edge.applet.read.describe.v1",
-        "ak.edge.applet.read.protocol_metadata.v1",
+        "ak.edge.applet.protocol.resource.get.v1",
     }
     proof_in_body_operations = {
-        "ak.gate.account.command.issue_session_grant.v1",
+        "ak.gate.account.session_grant.command.issue.v1",
         "ak.open.invite_locator.read.resolve.v1",
         "ak.open.device_pairing.read.resolve.v1",
         "ak.open.device_pairing.read.status.v1",
     }
     recovery_session_grant_operations = {
-        "ak.gate.account.command.issue_recovery_policy_approval.v1",
+        "ak.gate.account.recovery_policy_approval.command.issue.v1",
         "ak.self.recovery_policy.resource.get.v1",
         "ak.self.recovery_session.command.create.v1",
         "ak.self.recovery_session.resource.get.v1",
-        "ak.self.recovery_session.command.submit_proof.v1",
+        "ak.self.recovery_session.proof.command.submit.v1",
     }
     operation_registry = load_json(
         lint, ARTIFACTS / "registry" / "operation-registry.json"
@@ -951,7 +967,7 @@ def check_openapi_auth_semantics(lint: Lint) -> None:
                 lint.fail(openapi_path, f"{operation_id} requires DpopProof in every SessionGrantAuth alternative")
         if operation_id in {
             "ak.gate.account.command.register.v1",
-            "ak.gate.account.command.issue_recovery_completion_grant.v1",
+            "ak.gate.account.recovery_completion_grant.command.issue.v1",
         } and security != [{"AccountHandoffAuth": [], "DpopProof": []}]:
             lint.fail(openapi_path, f"{operation_id} requires holder-bound AccountHandoff in all branches")
         if security == []:
@@ -2007,6 +2023,12 @@ def _supply_walk_demand(
                 ref_supplied = (resolved[0], resolved[2]) in supplied_defs
                 resolved_file = resolved[0]
                 resolved_sub = resolved[3]
+                # A projection pointing directly to its own inline scalar
+                # has exactly the supply semantics of the original property.
+                if (ref_file == file and resolved[2] == f"#/properties/{prop_name}"
+                        and resolved_sub.get("type") in ("string", "integer", "boolean", "number")
+                        and "$ref" not in resolved_sub):
+                    ref_def = ""
                 # A shared scalar encoding supplies no domain-specific CAS echo.
                 if ref_file.endswith("/decimal-integers.schema.json"):
                     ref_def = ""

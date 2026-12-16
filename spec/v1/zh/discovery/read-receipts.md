@@ -69,7 +69,7 @@ Push Gateway MUST NOT 因 read receipt 产生通知。它只能把 receipt / mar
 用户可以随时关闭发送已读回执。此配置属于 Client Preference，按 (strand, realm, default) 顺序解析有效偏好；标准 Key 与字段定义见 [`discovery/client-preferences.md`](./client-preferences.md) §3.8。
 
 - 该偏好同步在用户的加密 account data 中，不公开广播。
-- `send=false` 只影响"是否发送 `ak.receipt.read`"，不影响 §3 私有 Read Cursor。用户若只想隐藏他人的已读头像，客户端应使用 `ak.read_receipt.preferences.display=false` 做本地渲染偏好；该偏好不得改变 Station sync surface 投递或协议状态。
+- `sending_enabled=false` 只影响"是否发送 `ak.receipt.read`"，不影响 §3 私有 Read Cursor。用户若只想隐藏他人的已读头像，客户端应使用 `ak.read_receipt.preferences.display=false` 做本地渲染偏好；该偏好不得改变 Station sync surface 投递或协议状态。
 - 客户端收到他人的 `ak.receipt.read` 时，SHOULD 在 UI 上更新已读头像的小图标位置；接收行为不依赖发送偏好。
 - 当目标 scope 由 §2.5 声明 `disclosure="required"` 或 `disclosure="disabled"` 时，合规客户端 MUST 按该声明覆盖用户偏好（详见 §2.5）。
 
@@ -108,8 +108,8 @@ Push Gateway MUST NOT 因 read receipt 产生通知。它只能把 receipt / mar
 - 策略是软声明／合规承诺，不是密码学审计证明；恶意客户端可不发送或检查自己能解密的 Signal。
   任何 actor/service/relay/peer MUST NOT 伪造他人回执或转发不可验证来源 proof 的回执。
 - 客户端 MUST 在进入 scope/Strand 时明示该 scope 的 disclosure/visibility 与锁定开关。
-  `required` 禁止 `send=false`，并 SHOULD 在每次进入 track 时按 §2.1 至少发送覆盖当前可见 head 的回执；
-  debounce、合并与限流仍适用。`disabled` 覆盖用户 `send=true`，Read Cursor 不受影响。
+  `required` 禁止 `sending_enabled=false`，并 SHOULD 在每次进入 track 时按 §2.1 至少发送覆盖当前可见 head 的回执；
+  debounce、合并与限流仍适用。`disabled` 覆盖用户 `sending_enabled=true`，Read Cursor 不受影响。
 - 回执 target Event、Strand/track、签名 Signal `scope_ref` 和策略的源流 MUST 对应同一 Realm。
   不同 Realm 的策略、回执和源流不能混用。
 - Station sync surface MUST 按签名 scope 与该 scope 的投递授权裁剪 fanout。它看不到加密的 kind/event_id，
@@ -137,14 +137,10 @@ Read Cursor 作为一种持久化的个人状态，MUST 作为加密 account dat
 
 ### 3.2 格式
 
-Read cursor schema：`ak.schema.read_cursor.v1`。Read Cursor 是 actor-private 持久状态，存放在加密 account data 或 actor-private stream 中。wire 对象**没有 typed ID 也没有 `updated_at`**：它不是可原地更新的对象，身份是 `(actor_id, realm_id, read_scope)` 三元组，更新时间是承载它的 `ak.read_cursor.advance` 信封 `created_at`（§6.1）。实现 MAY 为本地存储自选 key，该 key 不进入 wire。Read Cursor 按 §6.1 / §6.6 绑定 `(actor_id, realm_id, read_scope, position, hlc, device_id)`：
+`ak.schema.read_cursor.v1` 由 `ak.read_cursor.advance` 唯一选定。签名 payload 只携带 `read_scope` 和 `position`。接纳时从已验证的账号设备 Event 提取完整账号、Realm 和设备标识，与胜出位置和信封创建时刻一起保管。脱离原信封的存储及设备同步必须保留全部消歧坐标。本人分页 marker 只省略已绑定的账号，切换会话或账号须丢弃未完成分页。
 
 ```json schema=schemas/read-cursor.schema.json
 {
-  "schema": "ak.schema.read_cursor.v1",
-  "actor_id": {"kind": "account", "account_id": {"principal_id": "ak:did_core:webvh:z2gNJAM6eKtNKMnbxHuqHCnaw", "station_id": "ak:did_core:webvh:z2gNKp24kd3DKP6GomQnCtCzX"}},
-  "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
-  "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
   "read_scope": {
     "kind": "strand",
     "container_ref": "ak:strand:AaalePlTK6W4ZKrbKyKzlmmcdhXVx-InxeWY4ul69tiN",
@@ -194,10 +190,6 @@ Read Cursor 是 actor-private 状态。最小结构示例：
 
 ```json schema=schemas/read-cursor.schema.json
 {
-  "schema": "ak.schema.read_cursor.v1",
-  "actor_id": {"kind": "account", "account_id": {"principal_id": "ak:did_core:webvh:z2gNJAM6eKtNKMnbxHuqHCnaw", "station_id": "ak:did_core:webvh:z2gNKp24kd3DKP6GomQnCtCzX"}},
-  "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
-  "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
   "read_scope": {
     "kind": "strand",
     "container_ref": "ak:strand:Aa-h0nYxlvhQk1U9H0yQTY4hZEVTz0be75pj6U70n7qy",

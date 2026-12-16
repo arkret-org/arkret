@@ -54,7 +54,7 @@
       "type": "object",
       "required": [
         "visibility",
-        "history_policy_ref",
+        "history_policy_event_id",
         "scope_ref",
         "event_range"
       ],
@@ -62,7 +62,7 @@
         "visibility": {
           "$ref": "#/$defs/history_access"
         },
-        "history_policy_ref": {
+        "history_policy_event_id": {
           "$ref": "#/$defs/event_id"
         },
         "scope_ref": {
@@ -96,7 +96,7 @@
       "required": [
         "receiver_eligibility_basis",
         "commit_prefixes",
-        "share_authority_ref"
+        "share_authority_event_id"
       ],
       "properties": {
         "receiver_eligibility_basis": {
@@ -123,7 +123,7 @@
           },
           "additionalProperties": false
         },
-        "share_authority_ref": {
+        "share_authority_event_id": {
           "$ref": "#/$defs/event_id"
         }
       },
@@ -163,10 +163,6 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 512
-    },
-    "operation_handle": {
-      "type": "string",
-      "pattern": "^ak:operation:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "participation_bits": {
       "type": "object",
@@ -318,13 +314,13 @@
           "type": "object",
           "required": [
             "kind",
-            "member_ref"
+            "member_event_id"
           ],
           "properties": {
             "kind": {
               "const": "active_member"
             },
-            "member_ref": {
+            "member_event_id": {
               "$ref": "#/$defs/event_id"
             }
           },
@@ -350,13 +346,13 @@
           "type": "object",
           "required": [
             "kind",
-            "remove_ref"
+            "remove_event_id"
           ],
           "properties": {
             "kind": {
               "const": "removed_t0_visible"
             },
-            "remove_ref": {
+            "remove_event_id": {
               "$ref": "#/$defs/event_id"
             }
           },
@@ -382,13 +378,13 @@
           "type": "object",
           "required": [
             "kind",
-            "share_authority_ref"
+            "share_authority_event_id"
           ],
           "properties": {
             "kind": {
               "const": "shared_authorized"
             },
-            "share_authority_ref": {
+            "share_authority_event_id": {
               "$ref": "#/$defs/event_id"
             }
           },
@@ -398,13 +394,13 @@
           "type": "object",
           "required": [
             "kind",
-            "policy_authority_ref"
+            "policy_authority_event_id"
           ],
           "properties": {
             "kind": {
               "const": "restricted_authorized"
             },
-            "policy_authority_ref": {
+            "policy_authority_event_id": {
               "$ref": "#/$defs/event_id"
             }
           },
@@ -415,14 +411,14 @@
     "sidecar_stream_head": {
       "type": "object",
       "required": [
-        "create_event_ref",
-        "authority_refs"
+        "create_event_id",
+        "authority_event_ids"
       ],
       "properties": {
-        "create_event_ref": {
+        "create_event_id": {
           "$ref": "#/$defs/event_id"
         },
-        "authority_refs": {
+        "authority_event_ids": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/event_id"
@@ -511,14 +507,10 @@
     "sidecar_ensure_request_body": {
       "type": "object",
       "required": [
-        "idempotency_key",
         "create_event",
         "main_strand_event"
       ],
       "properties": {
-        "idempotency_key": {
-          "$ref": "#/$defs/opaque_id"
-        },
         "create_event": {
           "$ref": "#/$defs/sidecar_create_event"
         },
@@ -575,7 +567,7 @@
           "required": [
             "kind",
             "agent_id",
-            "agent_key_authorization_ref",
+            "agent_key_authorization_event_id",
             "verification_method"
           ],
           "properties": {
@@ -585,7 +577,7 @@
             "agent_id": {
               "$ref": "#/$defs/did_core_id"
             },
-            "agent_key_authorization_ref": {
+            "agent_key_authorization_event_id": {
               "$ref": "#/$defs/event_id"
             },
             "verification_method": {
@@ -617,10 +609,6 @@
     },
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
-    },
-    "contact_operation_id": {
-      "$ref": "#/$defs/operation_handle",
-      "description": "Pairs one Contact prepare with its exact commit and opaque reservation handle."
     },
     "sidecar_main_strand_event": {
       "allOf": [
@@ -657,7 +645,7 @@
                       "properties": {
                         "discussion": {
                           "properties": {
-                            "is_primary": {
+                            "primary": {
                               "const": true
                             },
                             "enabled": {
@@ -665,7 +653,7 @@
                             }
                           },
                           "required": [
-                            "is_primary"
+                            "primary"
                           ],
                           "additionalProperties": false
                         }

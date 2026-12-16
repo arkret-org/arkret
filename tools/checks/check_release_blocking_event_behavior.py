@@ -52,19 +52,14 @@ def erasure_receipt(pre, payload, checks):
     observed = dict(current_writes=0)
     if checks['stream_ref'] != dict(kind='realm', realm_id=pre['realm_id']):
         return rejected('stream_binding', **observed)
-    stub = payload['retained_stub']
-    if digest(stub) != payload['retained_stub_digest']:
-        return rejected('receipt_verification', 'erasure_receipt_stub_digest_mismatch', **observed)
     if (payload['issuer_id'] != pre['issuer_id'] or payload['trigger'] != pre['trigger']
             or payload['scope']['storage_boundary'] != pre['storage_boundary']
-            or payload['scope']['realm_id'] != pre['realm_id']
-            or any(payload[key] != stub[key] for key in ('receipt_id', 'subject', 'trigger', 'completed_at'))
-            or any(payload['scope'][key] != stub['scope'][key] for key in ('storage_boundary', 'realm_id'))):
+            or payload['scope']['realm_id'] != pre['realm_id']):
         return rejected('receipt_binding', **observed)
     unsigned = {key: value for key, value in payload.items() if key != 'proofs'}
     public_key = Ed25519PublicKey.from_public_bytes(unb64(pre['public_key_base64url']))
     for proof in payload['proofs']:
-        if proof['verification_method'] != pre['verification_method'] or proof['payload_digest'] != digest(unsigned):
+        if proof['verification_method'] != pre['verification_method'] or set(proof) != {'verification_method', 'signature'}:
             continue
         try:
             public_key.verify(unb64(proof['signature']), jcs(unsigned))
@@ -90,7 +85,7 @@ def moderation(kind, pre, payload, checks):
         refs = sorted(ref for ref, decision in decisions.items()
                       if decision == 'require_review'
                       and pre['candidate_digests'][ref] == payload['request_canonical_digest'])
-        if payload['target_ref'] != pre['target_ref'] or payload['decision_refs'] != refs:
+        if payload['target_ref'] != pre['target_ref'] or payload['decision_event_ids'] != refs:
             return rejected('decision_binding', **state())
         replace = payload['resolution'] != 'allow'
         if (payload['issuer_id'] != pre['signer_id']
@@ -100,15 +95,15 @@ def moderation(kind, pre, payload, checks):
         for ref in refs:
             del decisions[ref]
         if replace:
-            decisions[checks['event_ref']] = payload['resolution']
+            decisions[checks['event_id']] = payload['resolution']
     elif kind == 'ak.moderation.decision':
-        decisions[checks['event_ref']] = payload['decision']
+        decisions[checks['event_id']] = payload['decision']
     else:
-        if payload['target_ref'] != pre['target_ref'] or decisions.get(payload['decision_ref']) not in ('quarantine', 'hard_deny'):
+        if payload['target_ref'] != pre['target_ref'] or decisions.get(payload['decision_event_id']) not in ('quarantine', 'hard_deny'):
             return rejected('decision_binding', **state())
         if payload['expected_commit_id'] != pre['head_commit_id']:
             return rejected('precondition', 'cas_conflict', **state())
-        del decisions[payload['decision_ref']]
+        del decisions[payload['decision_event_id']]
     return accepted(**state())
 
 
@@ -159,7 +154,7 @@ def realm_set_default_strand(pre, payload, checks):
         return rejected('authority', 'capability_denied', **before)
     if not pre.get('pre_state_confirmed', True):
         return rejected('precondition', 'revision_unavailable', **before)
-    if payload['realm_id'] != pre['realm_id']:
+    if checks['scope_realm_id'] != pre['realm_id']:
         return rejected('precondition', 'failed_precondition', **before)
 
     never_written = pointer is None and covering is None and not pre.get('cleared', False)
@@ -241,7 +236,7 @@ def strand_watch_set(pre, payload, checks):
     if checks.get('event_id') and checks['event_id'] in pre.get('accepted_event_ids', ()):
         return duplicated(**before)
     if (pre['admitting_station_id'] != pre['authority_id']
-            or payload['watcher_actor_id'] != pre['actor_id']
+            or checks['actor_id'] != pre['actor_id']
             or not pre.get('scope_readable', True)):
         return rejected('authority', 'capability_denied', **before)
     if not pre.get('pre_state_confirmed', True):
@@ -315,13 +310,12 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
                             cleared=pointer is None and pointer_commit is not None,
                         )
                         payload = dict(
-                            realm_id='ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P',
                             strand_id=step['strand_id'],
                         )
                         if 'expected_default_strand_id' in step:
                             payload['expected_default_strand_id'] = step['expected_default_strand_id']
                         outcome = realm_set_default_strand(
-                            pre, payload, dict(event_id=step['event_id'], next_commit_id=step['next_commit_id'])
+                            pre, payload, dict(scope_realm_id=pre['realm_id'], event_id=step['event_id'], next_commit_id=step['next_commit_id'])
                         )
                         pointer = outcome['current']['default_strand_id']
                         pointer_commit = outcome['covering_commit_id']

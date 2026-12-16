@@ -33,9 +33,9 @@ candidate v1 目标基线下，机器 registry 的当前覆盖范围由下表索
 | Registry | 计数（CI 校验，与 registry 精确一致） | Canonical 文件 |
 | --- | --- | --- |
 | Event kind（active） | 134 | `artifacts/registry/event-kind-registry.json` |
-| Schema | 237 | `artifacts/registry/schema-registry.json` |
+| Schema | 234 | `artifacts/registry/schema-registry.json` |
 | Typed ID kind | 35 | `artifacts/registry/id-kind-registry.json` |
-| Service operation | 190 | `artifacts/registry/operation-registry.json` |
+| Service operation | 184 | `artifacts/registry/operation-registry.json` |
 | Claimable conformance profile | 56 | `artifacts/profiles/conformance-profiles.json` |
 | Profile id references | 75 | `artifacts/profiles/conformance-profiles.json` |
 
@@ -98,7 +98,7 @@ candidate v1 目标基线下，机器 registry 的当前覆盖范围由下表索
 
 - `zh/` 与 `artifacts/` registry lint 通过
 - 官方最小 reference validator、reducer、authz evaluator 与 conformance runner 已发布，并由发布 CI 实际执行 core behavioral vectors；仅校验 registry/schema/digest 不满足 stable promotion。
-- `event-kind-vector-gap-registry.json` 由 `tools/checks/check_event_kind_vector_gaps.py` 从活跃事件种类及带已登记 runner、活跃 vector 与非空预期断言的可定位正向 fixture case 机器推导（不再采用全文子串/末两段启发式，显式区分 `shape_only`、`preimage_or_signature`、`admission_and_state` 与实现运行结果 `runtime_execution_result`；权限表、profile/正文提及、仅拒绝例、失活向量与无断言用例均不计覆盖）。候选期如实登记并审定风险分级与理由，未分级不得以空表过关；`release_tag` 切换为 `v1.0.0` 后，`tools/release_gate.py` 机械阻断任何漏行、重复行、未分类或剩余 `critical`/`high` 缺口。`normal` backlog 可保留，但 release notes MUST 明确列出且不得把登记本身称为行为覆盖证据。
+- `event-kind-vector-gap-registry.json` 由 `tools/checks/check_event_kind_vector_gaps.py` 从活跃事件种类及带已登记 runner、活跃 vector 与非空预期断言的可定位正向 fixture case 机器推导（不再采用全文子串/末两段启发式，显式区分 `shape_only`、`cryptographic_proof`、`admission_and_state` 与实现运行结果 `runtime_execution_result`；权限表、profile/正文提及、仅拒绝例、失活向量与无断言用例均不计覆盖）。候选期如实登记并审定风险分级与理由，未分级不得以空表过关；`release_tag` 切换为 `v1.0.0` 后，`tools/release_gate.py` 机械阻断任何漏行、重复行、未分类或剩余 `critical`/`high` 缺口。`normal` backlog 可保留，但 release notes MUST 明确列出且不得把登记本身称为行为覆盖证据。
 - 至少两个相互独立、共享代码不构成同一实现的实现必须通过同一 runner 的 `core_event_store`、sync/state/capability 与安全负向向量；结果必须以绑定实现 artifact digest、spec revision 与 contract digest 的签名 conformance claim 留档。
 - `core_event_store`、`chat_mvp`、`kanban_mvp` 的 schema、fixture、profile 已冻结；若 accepted proposal 改动这些 surface，必须在 freeze 前同步 schema / fixture / profile / vector，而不是只更新 prose
 - OpenAPI MUST NOT 包含未发布生成器报告、占位 body 说明或 operation-level 非法字段
@@ -129,4 +129,4 @@ candidate v1 目标基线下，机器 registry 的当前覆盖范围由下表索
 - 从 OpenAPI / JSON Schema 生成 SDK 类型与 contract tests
 - 对宽泛 payload schema 提供 reference validator 中的语义校验，MUST NOT 只凭 JSON Schema 宣称完全互操作
 
-发布前 MUST 冻结协议类型、字段、枚举与编码合同：名称、类型、必填性、缺省和 null 语义、范围、单位、集合顺序与唯一性、扩展槽及签名覆盖范围均属于 v1 稳定边界。`protocol-member-contract.json` 固化完整 schema 断言、registry 与 OpenAPI；发布标签存在后不得刷新候选快照来覆盖已发布合同。
+发布前 MUST 冻结协议类型、字段、枚举与编码合同：名称、类型、必填性、缺省和 null 语义、范围、单位、集合顺序与唯一性、扩展槽及签名覆盖范围均属于 v1 稳定边界。以发布标签所指的 Schema、注册表、OpenAPI 与一致性向量共同确定已发布合同。候选期按语义校验与变异测试评审变化；发布后不得以刷新候选工件改写已发布合同。

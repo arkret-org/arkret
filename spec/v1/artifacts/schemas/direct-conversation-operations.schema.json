@@ -20,7 +20,7 @@
   "$defs": {
     "direct_conversation_coordinates": {
       "type": "object",
-      "description": "Permanent Direct Conversation coordinates. binding_event_ref appears only from found or suspended onward; it is absent while the pair is still provisional.",
+      "description": "Permanent Direct Conversation coordinates. binding_event_id appears only from found or suspended onward; it is absent while the pair is still provisional.",
       "required": [
         "pair_key",
         "realm_id",
@@ -36,7 +36,7 @@
         "main_strand_id": {
           "$ref": "./principal-operations.schema.json#/$defs/strand_id"
         },
-        "binding_event_ref": {
+        "binding_event_id": {
           "$ref": "./principal-operations.schema.json#/$defs/event_id"
         }
       },
@@ -131,11 +131,11 @@
             "authorization_basis": {
               "$ref": "./event-payload.schema.json#/$defs/direct_conversation_authorization_basis"
             },
-            "group_state_ref": {
+            "group_state_event_id": {
               "$ref": "./principal-operations.schema.json#/$defs/event_id",
               "description": "Complete Event identity of the unique derived MLS group's exact current winning Genesis/Commit state. Consumers recover the suite and full Event digest from this ID."
             },
-            "initial_exact_pair_group_state_ref": {
+            "initial_exact_pair_group_state_event_id": {
               "$ref": "./principal-operations.schema.json#/$defs/event_id",
               "description": "Immutable first accepted exact-pair winning state; present once it exists and never replaced by a repair Commit."
             },
@@ -156,7 +156,7 @@
           "required": [
             "state",
             "coordinates",
-            "group_state_ref",
+            "group_state_event_id",
             "send_blockers"
           ],
           "properties": {
@@ -166,10 +166,10 @@
             "coordinates": {
               "$ref": "#/$defs/direct_conversation_coordinates",
               "required": [
-                "binding_event_ref"
+                "binding_event_id"
               ]
             },
-            "group_state_ref": {
+            "group_state_event_id": {
               "$ref": "./principal-operations.schema.json#/$defs/event_id",
               "description": "Complete Event identity of the exact current winning group-state Event."
             },
@@ -204,7 +204,7 @@
               "minItems": 1,
               "uniqueItems": true
             },
-            "group_state_ref": {
+            "group_state_event_id": {
               "$ref": "./principal-operations.schema.json#/$defs/event_id",
               "description": "Present whenever the unique derived group has an accepted current state."
             }

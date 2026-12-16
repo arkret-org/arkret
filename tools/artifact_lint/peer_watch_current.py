@@ -13,8 +13,8 @@ from .core import ARTIFACTS, Lint, load_json
 
 CONTRACT = ARTIFACTS / "registry/contract-registry.json"
 FIXTURE = ARTIFACTS / "fixtures/strand-watch-current-read-fixture.json"
-PEER = "ak.peer.strand.watch.read.current.v1"
-SELF = "ak.self.strand.watch.read.current.v1"
+PEER = "ak.peer.current_state.read.exact.v1"
+SELF = "ak.self.current_state.read.exact.v1"
 REQUIRED_CASES = {
     "cross_station_never_written_without_local_tenure",
     "cross_station_current_clear_without_local_row",
@@ -120,9 +120,12 @@ def contract_errors(catalog: dict, fixture: dict) -> list[str]:
     operations = {row["operation_id"]: row for row in catalog["operation_registry"]["operations"]}
     peer = operations.get(PEER, {})
     own = operations[SELF]
-    if peer.get("http") != "POST /_arkret/peer/strands/watch/current":
-        errors.append("Missing dedicated peer Watch current operation")
-    for field in ("request_schema_ref", "response_schema_ref", "max_canonical_body_bytes"):
+    if peer.get("http") != "POST /_arkret/peer/current-state/exact":
+        errors.append("Missing peer exact state operation")
+    for row, prefix in ((peer, "peer_"), (own, "")):
+        if row.get("request_schema_ref") != f"schemas/exact-current-state-read.schema.json#/$defs/{prefix}exact_current_state_read_request_body":
+            errors.append("Watch requires exact state selector")
+    for field in ("response_schema_ref", "max_canonical_body_bytes"):
         if peer.get(field) != own[field]:
             errors.append("Peer/self shared closed DTO or budget drift: " + field)
     signature = peer.get("auth_requirements", {}).get("service_signature", {})

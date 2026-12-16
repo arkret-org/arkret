@@ -153,17 +153,17 @@ class CallActorIdentitySchemaTest(unittest.TestCase):
     def test_direct_answer_binds_signed_invitation_and_complete_media(self):
         binding = {"invitation_digest": "sha256:" + "a" * 64, "expires_at": "2026-11-29T00:01:00.000Z"}
         participant = {"actor_id": self.actor, "endpoint": {"kind": "device", "device_id": self.device}, "answer_invitation": binding,
-                       "media": {"audio": True, "video": False, "screen": False}}
+                       "media": {"audio_enabled": True, "video_enabled": False, "screen_share_enabled": False}}
 
         def valid(p):
             return self.roster.is_valid({"operation": "join", "participant": p})
 
         self.assertTrue(valid(participant))
-        self.assertTrue(valid({**participant, "media": {**participant["media"], "video": True}}))
+        self.assertTrue(valid({**participant, "media": {**participant["media"], "video_enabled": True}}))
         for wrong in [None, {}, {**binding, "signature": "other"},
                       {**binding, "invitation_digest": "sha256:" + "A" * 64}]:
             self.assertFalse(valid({**participant, "answer_invitation": wrong}))
-        self.assertFalse(valid({**participant, "media": {"audio": True}}))
+        self.assertFalse(valid({**participant, "media": {"audio_enabled": True}}))
         self.assertFalse(valid({**participant, "focus_id": "sfu"}))
 
     def test_join_and_leave_use_complete_actor_and_real_device(self):
@@ -213,7 +213,7 @@ class CallActorIdentitySchemaTest(unittest.TestCase):
     def test_all_call_signal_data_branches_are_closed(self):
         offer = {"type": "offer", "sdp": "v=0"}
         answer = {"type": "answer", "sdp": "v=0"}
-        media = {"audio": True, "video": False}
+        media = {"audio_enabled": True, "video_enabled": False}
         selection = {
             "invite": {"lifetime_ms": 120000, "media": media},
             "offer": {"offer": offer, "media": media},
@@ -221,7 +221,7 @@ class CallActorIdentitySchemaTest(unittest.TestCase):
             "candidate": {"candidates": [{"candidate": "candidate:example"}]},
             "reject": {"reason": "declined"},
             "hangup": {},
-            "renegotiate": {"reason": "add_track", "ice_restart": False, "offer": offer},
+            "renegotiate": {"reason_code": "add_track", "ice_restart_requested": False, "offer": offer},
             "mute_state": {"audio_muted": True, "video_muted": False, "by": "self"},
             "media_state": {"screen": {"enabled": True}},
             "speaking": {"speaking": True, "audio_level": 0.4},
@@ -260,7 +260,7 @@ class CallActorIdentitySchemaTest(unittest.TestCase):
                   "scope_ref": {"kind": "realm", "realm_id": "ak:realm:" + "A" * 44}, "call_id": "ak:call:" + "A" * 44,
                   "focus_id": "fra-1", "participant_id": "ak:rtc_participant:01964137-0000-7000-8000-000000000001",
                   "expires_at": "2026-10-17T00:05:00.000Z", "issuer_kid": "did:web:media.example#key",
-                  "media": {"audio": True, "video": False, "screen": False}}
+                  "media": {"audio_enabled": True, "video_enabled": False, "screen_share_enabled": False}}
         def transcript(value):
             return b"ak.media.participant_binding.v1\0" + json.dumps(value, sort_keys=True, separators=(",", ":")).encode()
         key = Ed25519PrivateKey.from_private_bytes(bytes([11]) * 32)
@@ -273,7 +273,7 @@ class CallActorIdentitySchemaTest(unittest.TestCase):
             elif mutation == "device":
                 changed["endpoint"]["device_id"] = "ak:device:01964137-0000-7000-8000-000000000002"
             else:
-                changed["media"]["screen"] = True
+                changed["media"]["screen_share_enabled"] = True
             with self.assertRaises(InvalidSignature):
                 key.public_key().verify(signature, transcript(changed))
 

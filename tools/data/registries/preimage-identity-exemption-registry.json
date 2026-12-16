@@ -74,7 +74,7 @@
         "the controller PCR carries a commit-ordered projection current state keyed by payload.principal_control_realm_id, so two provision Events MUST NOT declare the same realm id",
         "the Agent PCR and its controller PCR MUST be hosted by the same Station, because the reverse look-up is a local projection query"
       ],
-      "absent_target_semantics": "The declared Realm simply never comes into existence. The provision fact stays accepted and the operation stays at awaiting_pcr_genesis: no DID service entry, pairing handle or list/get visibility is published, and the Agent never reaches lifecycle active. The controller releases the slug and this realm id claim through the explicit agent provisioning abandonment operation pair; nothing expires the claim implicitly.",
+      "absent_target_semantics": "Reject both Events without writes unless the same transaction carries and admits the exact predeclared genesis.",
       "conformance_vector_ids": [
         "ak.vector.agent.provision.v1",
         "ak.vector.event_id.content_bound.v1"

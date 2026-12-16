@@ -45,13 +45,13 @@ Event 不指向“上一个 Event”。producer 可能离线签名，且多个 p
 
 治理 Station 验证 Event 的 canonical ID、producer proof、current authorization、typed payload、领域不变量和 current target revision 后，在同一事务中写入 Event、领域状态、outbox 与 `StreamCommit`。
 
-一条 `StreamCommit` 恰好接纳一条 Event：`event_ref` 与 `stream_position` 都是单值。多条 Event 的原子性是**事务级**的——治理 Station 在同一个接纳事务内接纳整组 Event，并为每条各自签发同一 stream 上连续的 StreamCommit；不存在覆盖多条 Event 的单张 Commit。
+一条 `StreamCommit` 恰好接纳一条 Event：`event_id` 与 `stream_position` 都是单值。多条 Event 的原子性是**事务级**的——治理 Station 在同一个接纳事务内接纳整组 Event，并为每条各自签发同一 stream 上连续的 StreamCommit；不存在覆盖多条 Event 的单张 Commit。
 
 `StreamCommit` 的唯一流定位符是 `stream_ref`。普通 Realm 为 `{kind:"realm",realm_id}`，私有控制流为 `{kind:"realm_control",realm_id}`，个人 Sidecar 使用自身的 Realm 流。Commit 顶层不再携带 realm_id。不能用来源项目、主人 PCR、裸位置或任期代替流。Sidecar 流由归属站 H 按独立流号签发，治理任期固定为 `"0"`，项目治理交接不变更该流的签发权。跨流引用核完整提交、位置、所属流和原签权威。
 
 Sidecar Realm 位置 0 为本人签署的 `ak.realm.create`，位置 1 为同批主讨论创建。提交以本 Realm 创世 EventId 为 authority_ref，按 H 当时有效服务密钥验签，任期恒为 0。换钥不改变权威。后入端仅披露核验创世、讨论及签名所需证明，不得扩大业务历史。
 
-每个 `StreamCommit` 必须携带 `stream_ref`、`stream_position` 与 `previous_commit_ref`：
+每个 `StreamCommit` 必须携带 `stream_ref`、`stream_position` 与 `previous_commit_id`：
 
 `StreamCommit.signature` 使用 `ak.stream_commit_signature.v1`。Sidecar 按上段核验 H。Realm 与私有控制流的签名方必须是
 `governance_generation` 对应、且由已验证 genesis→handoff authority chain 授权的治理 Station service signing
@@ -63,7 +63,7 @@ key；`verification_method` 必须属于该 exact service identity。按 [`encod
 - `stream_ref` 必须由 Event 的 effective scope 和注册 kind 派生，caller 不得选择；
 - 每条 stream 的 position 从 0 开始严格加一，`stream_position` 是闭合的 JSON 安全整数 `0..9007199254740991`（见 [规范编码 §2](../conformance/encoding.md#2-canonical-json)）；入站在任何浮点转换和签名规范化前 MUST 拒绝越界，分配下一个位置时 MUST 先检查完整单条提交或 §5.1 原子多提交单元所需的连续区间均不超过 `9007199254740991`，位置耗尽时拒绝且零写入，不得四舍五入、回绕、重置或改用双表示；
 - 同一条 `stream_ref` 上 `stream_position > 0` 时，`committed_at >= previous_commit.committed_at`（单调不减，含治理交接 handoff 承接前驱下界）；
-- position 0 的 `previous_commit_ref` 必须为 null；
+- position 0 的 `previous_commit_id` 必须为 null；
 - 其它 position 必须引用同一 stream 的 position - 1 Commit；
 - predecessor 不得引用另一 Realm 或 Sidecar stream；
 - `commit_id` 是按[规范编码 §3.1](../conformance/encoding.md)排除 `commit_id` 与 `signature` 后闭合正文的内容寻址标识 `ak:stream_commit:<44-char-base64url-no-pad>`。原签通过经验证的核心摘要间接绑定 `commit_id`，不再次把 `commit_id` 加入签名原像；
@@ -162,7 +162,7 @@ Recovery／SecurityRotation 是 durable workflow，不能包装成单笔「全�
 1. Realm 与私有控制流按创世和连续交接链核对任期，Sidecar 按 §3 核对本流创世、H 与固定任期；
 2. Commit signature 和 content-addressed ID 正确；
 3. position 连续且 predecessor 等于本地 head；
-4. `event_ref` 对应 exact Event ID；
+4. `event_id` 对应 exact Event ID；
 5. Event producer proof 正确；
 6. `stream_ref` 必须是按 Event 的有效作用域与种类派生的确切流，Sidecar 仅取本 Realm 的 realm_id。
 
@@ -204,7 +204,7 @@ exact Realm／scope 绑定，再在安装 bootstrap 锚点的同一事务保管�
 
 G0 按统一锁序锁定全部适用流与关联私态，重核准备条件，在同一耐久事务接纳 controller 原签的 `ak.realm.governance_station.change` 为 Realm 流最后提交并永久封写旧任期。断电恢复时两者必须同时存在或同时未发生。未提交仍由 G0 唯一写入。已提交则从冻结切面生成 Snapshot，固定唯一 handoff_id、双方、连续任期、原变更及提交、逐流最终头、快照与适用私态承诺，G0 按下述投影签名。重启只续同一交接，拒绝异体、撤回、超时解冻、替换目标和备份接管。
 
-G1 经既有私有运维通道隔离暂存，按原输入幂等续传，逐域验证原件、承诺与实际耐久导入结果。普通协作群还须通过 management_private_state 逐项核验[账号资格处置](../identity/account-lifecycle.md)的完整目标、原加入 J、首次永久作废依据、未结状态与已结清理结果，重启同验。按原任期原件重建，不移交账号权威，不开放已关闭的来源查询。逐项核对消息去重、Watch 空值、撤权、恢复账和适用的私有管理清单，缺项或结果未知保持停写。完整后耐久保存唯一 acceptance 和激活依据。签后安装前双方仍停写。仅双签安装并耐久激活后 G1 可写，逐流承接冻结头，不变更原账号、Realm、历史、授权或 MLS 组。丢回执时精确重试返回原结果，G0 永不重开。无法证明唯一写权时停止相应写入，按披露权限明示最后已证位置与未知原因。永久缺证只能只读或显式另建独立后继 Realm，后继不继承旧身份、位置或 MLS 组。
+G1 经既有私有运维通道隔离暂存，按原输入幂等续传，逐域验证原件、承诺与实际耐久导入结果。普通协作群还须通过 private_state 逐项核验[账号资格处置](../identity/account-lifecycle.md)的完整目标、原加入 J、首次永久作废依据、未结状态与已结清理结果，重启同验。按原任期原件重建，不移交账号权威，不开放已关闭的来源查询。逐项核对消息去重、Watch 空值、撤权、恢复账和适用的私有管理清单，缺项或结果未知保持停写。完整后耐久保存唯一 acceptance 和激活依据。签后安装前双方仍停写。仅双签安装并耐久激活后 G1 可写，逐流承接冻结头，不变更原账号、Realm、历史、授权或 MLS 组。丢回执时精确重试返回原结果，G0 永不重开。无法证明唯一写权时停止相应写入，按披露权限明示最后已证位置与未知原因。永久缺证只能只读或显式另建独立后继 Realm，后继不继承旧身份、位置或 MLS 组。
 
 项目交接不导出个人 Sidecar 的头、通话标识、私有捕获包、Agent 本地准入资料、媒体租约或成员 MLS 私态。G0 封写起 H 保留独立私人流与本人有权只读的历史，暂停依赖该项目的私人协作。须验证 G1 激活、补齐连续项目提交并重核来源名单和加密下限后才可恢复。迟到的旧任期批次证明不能续期。项目自身通话随父流交接已接纳公开证据、名册、换钥修订与未结段原始计时依据。G1 按原时间和新任期重核，G0 封写后不得续租或签发超时结论。
 
@@ -237,7 +237,7 @@ Human PCR MUST NOT 接纳 `ak.realm.governance_station.change`；旧方冻结／
 
 **Direct Conversation 的治理 Station 自 accepted genesis 起终身固定，禁止跨 Station 治理交接**；该限制覆盖建联、materialization 与 bound 后的全部阶段，不是暂未实现的可选能力。current controller、双方 participant 或旧／新 Station 的合法签名均不能授权该变更。change admission、冻结、交接导出／导入、acceptance 与 activation 必须在任何持久化效果前以 failed_precondition 零效果拒绝；authority bundle／history verifier 必须拒绝非空 handoff chain、非零 generation 或不同于 genesis 的 governor。普通 generation-0 Direct authority bundle 与历史原件验证保留，不能照搬 Human PCR 的公开 bundle 禁止。保持同一 Station DID core 身份的 endpoint、key 或部署更新不属于治理交接，不推进任期；本规则不新增逐消息在线探测、A/B 恢复或替代坐标。机器合同为既有 PCR profile 的 `pcr_governance_policy`；allowlist 并集不是每种主体的接纳许可。
 
-Human 的 PCR genesis／Commit／current assertion MUST NOT 经 `ak.open.realm_authority.read.bundle.v1` 公开披露；该入口按既有反枚举合同返回不可区分的 `not_found`。其原生私有验证仍核 accepted genesis、原签名与当前授权，不新增公共发现或 PCR 历史面。
+Human 的 PCR genesis／Commit／current assertion MUST NOT 经 `ak.open.realm_authority_bundle.read.resolve.v1` 公开披露；该入口按既有反枚举合同返回不可区分的 `not_found`。其原生私有验证仍核 accepted genesis、原签名与当前授权，不新增公共发现或 PCR 历史面。
 
 以下 PCR handoff／hosting 代理规则只适用于上述已验证且满足交接门的独立 Organization PCR；Human 和用户管理的 Agent PCR 均不得用于此分支，亦不开放任意账号跨 Station 替换。公开 authority bundle 另按各主体既有披露门执行。
 
@@ -258,7 +258,7 @@ oldG 对其 native first admission 的完整权限判断负责；公开链验证
 
 旧方冻结点必须同时阻止新的控制 Event 与相关 native 私有接受事务；只冻结 Commit 而让 quota、去重或 delivery CAS 继续前进，不构成完整 handoff。完整迁入必须保留所有当前与历史来源、精确重试结果、撤权 tombstone、高水位、未完成私有事务及其业务 fence，不能从成员可读 floor、缺项 Snapshot 或当前设备 key 重建。新方必须对本地导入状态与旧方冻结材料作完整性比较，并在同一激活事务中建立唯一接受位置；任一缺项或未知域都保持不可用，不能签 acceptance。
 
-获准的 Organization PCR handoff MUST 携 `pcr_private_state_digest`；普通非 PCR handoff MUST 不携该成员。Human／用户管理的 Agent PCR 不存在合法 handoff。私有 handoff request 同时携闭合 `pcr_private_state` manifest：`realm_id,holder_account_id,governance_generation,effective_stream_head,nonce,state_digest`，顺序与 `authority-commit-operations.schema.json` 一致。realm／完整 holder 必须匹配 inception PCR，generation/head 必须等于旧任期冻结截点；nonce 至少128 bit CSPRNG，仅旧／新治理方持有。`state_digest` 是完整冻结 native 私有状态导出 canonical bytes 的 SHA256；公开 `pcr_private_state_digest = SHA256(RFC8785_JCS(pcr_private_state))`。双签沿原 unsigned projection 覆盖该实际成员，context 不变。公开 authority bundle 只携带该加盐承诺，不携 manifest、nonce、私有导出或主体集合。
+获准交接的 Organization PCR 与其他合法 Realm 共用唯一 `private_state` manifest 及 `private_state_digest`。Human／用户管理的 Agent PCR 不允许交接。组织持有人与 inception PCR 的一致性必须在私有导入核验，不能通过省略清单隐藏缺失的控制权依据。
 
 私有导出与传输仍是既有操作式迁入，不新增公开下载面或普通 peer scan 权。双方必须验证其格式、完整持有者范围及所有 native 域，比较实际耐久导入／重新导出的 canonical 状态与原 state_digest，并同时验证全部 canonical Event／Commit／current／历史签署事实。单独持有相同 manifest、字节文件、Snapshot 或声称导入完成的 flag 均不足以激活。格式或域不受支持时必须在旧方冻结前报告不可迁移；新方发现任何缺项、未知格式、冲突或摘要不等则零激活。导出不得含旧 Station 的全站 signing key；quota 等 holder-private keyed state 必须独立耐久、完整迁移，不能因治理 key 轮换／handoff 换盐而重置同源额度或去重。
 
@@ -315,7 +315,7 @@ Realm actor 的 claim 原签发方与交接后的 Add 接受方可以不同，�
 
 每个启用 MLS 接纳时间下界的 Realm，计划 handoff 双签必须包含冻结的 `mls_admission_floor_at`。新站须完整承接获胜 claim 索引、原件、私有准入及复制义务并原子安装不低于该值的时间下界，才能签发新 Add 或否定终局。缺证保持该范围停写。
 
-计划handoff MUST 同冻结cut迁移全部原digest-bearing Commit/fact及原既有合法private audit。现RealmAuthorityHandoff在final_stream_heads_digest后携historical_signer_facts_digest，现realm_authority_handoff_request_body在原四字段后携historical_signer_facts；newhandoff即使无facts亦携空数组及其digest。inventory是完整 {target,producer_signer_fact}，按stream_ref JCS UTF8、numeric stream_position、event_id UTF8、commit_id UTF8排序；digest为SHA256(JCS数组)。target只能由原已accepted Commit配出，逐项核Commitfactdigest。new governor MUST 在冻结 cut 下将已导入完整 Commit 链中全部 digest-bearing StreamCommit 的 exact target 集合与 inventory entry target 集合作相等比较：没有重复、缺项或额外项，逐项签名不能代替全集核验。交接治理授权负责迁移所有 stream 的冻结原件（含依法迁移的隐藏 stream/private audit），MUST NOT 以普通成员 readable floor 裁剪此全集；普通 peer Full 披露仍受原成员可见性与 floor 门约束，不能借交接权限扩大普通查询。原非流请求预算不扩，超过既有预算返回 limit_exceeded，禁止 partial 导入后启动。禁止从snapshot current补历史，漏项/冲突/digest错零导入，完成原chain/原件/facts原子导入前不得签new acceptance或启动authority。
+交接必须按同一冻结切面迁移全部带摘要的 Commit、原始 signer fact 与合法私有审计依据。逐条以已冻结的 Commit 和原件确定应有集合。缺失、多余、重复、坐标或摘要不符均拒绝。全量历史属于私有包，公开交接只携加盐承诺。
 
 本段 Commit／fact 全集不以正文是否仍在或普通成员披露分支决定；原 target、fact digest、治理任期／原历史 method 与签名、
 完整逐流链及原来源的适用核验始终必需。仍保有 Full Event 时，双方 MUST 保持其完整原 envelope／producer proof、
@@ -337,10 +337,10 @@ old/new handoff unsigned projection仍仅删两signature，保留handoff_id及�
 
 ## 10. Applet 管理私态的既有交接
 
-所有新建且合法的Realm handoff MUST 携 management_private_state_digest，私有handoff request MUST 携
-management_private_state（含realm_id、governance_generation、final_stream_heads_digest、nonce、state_digest）。
+每次合法交接 MUST 携 `private_state_digest = SHA256(JCS(private_state))`。私有请求 MUST 携
+`private_state`（realm_id、governance_generation、final_stream_heads_digest、nonce、state_digest），前三项须等于旧任期冻结切面。
 状态为空仍携同类加盐承诺，不能按Applet安装／review存在与否决定外露。两份现handoff签名覆盖新承诺，nonce至少128bit CSPRNG。
-state_digest绑定完整冻结配置／review ledger、原intent／候选、来源／批准依据、终态／消费／quota／nonce与exact恢复结果
+state_digest 绑定完整冻结配置、原始事件与 Commit 链、历史签名事实、来源、已消费批准、终态、配额、nonce 与精确恢复结果
 的canonical私有导出；双方以实际完整导入／重新导出比较，缺项／未知保持不可激活，不只比较manifest。
 
 **普通 Collaboration 的有限保留库存（normative）**：同一完整 opaque operational export 及其 `state_digest`
@@ -367,7 +367,7 @@ Event ID 的原像不含 `producer_proof`，因此 ID 列表不等价于完整�
 普通 MLS retry 投影不能代替它。真实非空的必需域缺失、未知或格式不受支持，仍须在旧方冻结前报告不可迁移，不能冒空集合。
 
 上述完整库存继续使用现 `state_digest = SHA256(RFC8785_JCS(canonical export))`，现五字段 manifest 的完整 JCS 摘要
-继续作为 `management_private_state_digest`，由 §8 两份原 handoff 签名覆盖；不新增每正文摘要、manifest 成员、HTTP、版本或平行账本。
+继续作为 `private_state_digest`，由 §8 两份原 handoff 签名覆盖；不新增每正文摘要、manifest 成员、HTTP、版本或平行账本。
 此承诺固定旧治理方对真实 frozen 库存的责任，并防止传输删漏或导入遗漏被冒充为合法缺席；不提供对恶意旧治理方的独立 omission proof。
 新方必须独立验原件、实际完整导入／重新导出比对，并核完整头／fact／current 覆盖后才签 acceptance，按原 generation／head CAS 激活唯一 writer。
 普通 Realm 交接不转移 H 的 Account、Human／用户管理 Agent PCR、Device current、session／pairing、hosting transport journal，
@@ -375,8 +375,8 @@ Event ID 的原像不含 `producer_proof`，因此 ID 列表不等价于完整�
 本条不改变 §8.1／§8.2 的主体资格，Organization PCR 仍须独立满足原组织来源及 PCR 私态合同。
 
 同一冻结cut还必须完整纳入[原生内容根保管](../crypto-media/content-history.md#324-完整保管管理转交与治理交接)的
-RealmActor root namespace：全部首次PUT（含无业务Event、CAS loser及丢ACK）、原签密文／原准入来源、recipient／scope-series原件与指针、coverage／充分替代义务、challenge／nonce／去重／固定结果／未决意图及原archive_revision。此全集使用同一management_private_state.state_digest绑定并实际完整导入／重新导出比较，缺项或未知域不得签acceptance或激活；不能仅从业务引用、当前series或成员可读历史重建。manager的archive私钥、秘密交接challenge与成员private MLS state不进入Station私态导出。
-同一 `management_private_state` opaque operational export MUST 包含本 Realm 每条已 accepted `ak.realm.owner.transfer` 的实际 successor W1 完整 evidence 及其 exact Event／StreamCommit 关联；从 W1 完整原像重算并核对本次 wrapper ref，B proof／intent 则从 exact 原 Event 重建核验，不要求再存冗余镜像。该有限稳定投影属于同一个 state_digest 全集，不能误放入只覆盖实际作者 A 的 historical_signer_facts，也不能仅按 realm_control 的收集范围漏掉它；不要求导出／比较数据库全行、本地 PK 或本地接收元数据。完整导出／导入／重新导出比较必须拒绝缺项、多项、冲突或来源不明。目标先经 Full 原件装入 Event 时，仅能在 exact Event／Commit 相同时填原 null evidence，或对完全相等 W1 作 no-op；非空不同必须失败关闭，不能因原件已存在而忽略证据，也不得覆盖为后来的 W2。缺集不得签 handoff acceptance／激活；备份恢复遵守同一原件绑定。此载体不公开 PCR 正文、B 证据或新 snapshot 字段，不提供新的成员历史 key 查询，也不新增 authority ledger。
+RealmActor root namespace：全部首次PUT（含无业务Event、CAS loser及丢ACK）、原签密文／原准入来源、recipient／scope-series原件与指针、coverage／充分替代义务、challenge／nonce／去重／固定结果／未决意图及原archive_revision。此全集使用同一private_state.state_digest绑定并实际完整导入／重新导出比较，缺项或未知域不得签acceptance或激活；不能仅从业务引用、当前series或成员可读历史重建。manager的archive私钥、秘密交接challenge与成员private MLS state不进入Station私态导出。
+同一 `private_state` opaque operational export MUST 包含本 Realm 每条已 accepted `ak.realm.owner.transfer` 的实际 successor W1 完整 evidence 及其 exact Event／StreamCommit 关联；从 W1 完整原像重算并核对本次 wrapper ref，B proof／intent 则从 exact 原 Event 重建核验，不要求再存冗余镜像。该有限稳定投影属于同一个 state_digest 全集，不能误放入只覆盖实际作者 A 的 historical_signer_facts，也不能仅按 realm_control 的收集范围漏掉它；不要求导出／比较数据库全行、本地 PK 或本地接收元数据。完整导出／导入／重新导出比较必须拒绝缺项、多项、冲突或来源不明。目标先经 Full 原件装入 Event 时，仅能在 exact Event／Commit 相同时填原 null evidence，或对完全相等 W1 作 no-op；非空不同必须失败关闭，不能因原件已存在而忽略证据，也不得覆盖为后来的 W2。缺集不得签 handoff acceptance／激活；备份恢复遵守同一原件绑定。此载体不公开 PCR 正文、B 证据或新 snapshot 字段，不提供新的成员历史 key 查询，也不新增 authority ledger。
 同一完整私有导出还 MUST 有限覆盖本 Realm 中实际首次接纳／终局拒绝的完整普通 MLS submission 的最小原重试记录：
 完整实际 producer namespace、operation、原 retry key、完整原件 canonical hash、原 status／outcome 及原时间。
 来源 MUST 绑定 exact 原 Event；拒绝没有 StreamCommit 时仍保留其原 Event／终态依赖，不能因只 join accepted Commit 而漏集。
@@ -401,8 +401,7 @@ G MUST 先核闭合静态 shape／inner unit／真实 public material 与 authen
 普通 MLS 的缺票是一次提交尝试的可恢复拒绝。G 在同一 Event 的接纳互斥边界内先查完整原结果，
 仅当无获胜 Commit，且其余接纳门均满足而有效票数不足时，返回既有 `claim_required` Problem，
 `reason_code=approval_required`。持久记录该尝试的原 key、完整 hash、原拒绝结果和补交比较摘要；
-业务写入、nonce 消费及成功审计均为零。比较摘要覆盖原提交去除 `approval_signatures` 与
-`idempotency_key` 后的全部成员（客户端保留原内联静态 `mls_group_state_material`；peer 绑定顶层原静态 `mls_group_state_material` 与已认证真实来源，排除可刷新的动态证据）。
+业务写入、nonce 消费及成功审计均为零。比较摘要覆盖原提交去除 `approval_signatures` 后的全部成员（客户端保留原内联静态 `mls_group_state_material`；peer 绑定顶层原静态 `mls_group_state_material` 与已认证真实来源，排除可刷新的动态证据）。
 该最小记录按本节随原 source 完整交接。仅原 key 和完整 hash 命中可恢复该次拒绝，包括后续补交成功之后。
 
 客户端和转发站必须保留原 pending candidate。只有从已认证 G 对精确冻结尝试收到或查回上述缺票结果，

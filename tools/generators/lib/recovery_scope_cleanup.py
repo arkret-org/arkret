@@ -13,7 +13,7 @@ from tools.generators.lib.content_history import b64, jcs, unb64
 
 INTENT_FIELDS = {'replacement', 'inventory_digest', 'inventory_entry', 'nonce_base64url'}
 SOURCE_FIELDS = INTENT_FIELDS | {'destination_service_id', 'delivery_challenge_base64url',
-                                 'predecessor_authorization_event_refs', 'superseded_endpoints',
+                                 'predecessor_authorization_event_ids', 'superseded_endpoints',
                                  'verification_method', 'attested_at', 'expires_at', 'signature'}
 
 
@@ -32,7 +32,7 @@ def request_digest(attestation):
 
 def terminal_source_digest(entry, source_ref, nonce):
     """Commit to the actual native source; registered cascades can cross streams."""
-    binding = {'effective_scope': entry['effective_scope'], 'genesis_event_ref': entry['genesis_event_ref'],
+    binding = {'effective_scope': entry['effective_scope'], 'genesis_event_id': entry['genesis_event_id'],
                'terminal_event_ref': source_ref, 'nonce_base64url': nonce}
     return 'sha256:' + hashlib.sha256(b'ak.mls.scope_terminal_source.v1\n' + jcs(binding)).hexdigest()
 
@@ -48,16 +48,15 @@ def signing_bytes(value, source=False, delivery=False):
 def sign(value, key, source=False, delivery=False):
     value = copy.deepcopy(value)
     value.pop('signature', None)
-    value['signature'] = {'kid': value['verification_method'], 'signature_algorithm': 'Ed25519',
+    value['signature'] = {'verification_method': value['verification_method'],
                           'signature': b64(key.sign(signing_bytes(value, source, delivery)))}
     return value
 
 
 def verify_signature(value, public_key, source=False, delivery=False):
     signature = value['signature']
-    if (set(signature) != {'kid', 'signature_algorithm', 'signature'}
-            or signature['kid'] != value['verification_method']
-            or signature['signature_algorithm'] != 'Ed25519'):
+    if (set(signature) != {'verification_method', 'signature'}
+            or signature['verification_method'] != value['verification_method']):
         raise ValueError('signature role or method mismatch')
     Ed25519PublicKey.from_public_bytes(unb64(public_key)).verify(
         unb64(signature['signature']), signing_bytes(value, source, delivery))
@@ -77,7 +76,7 @@ def qualify_reader(inventory, reader):
     """Current authenticated reader/episode/control only; no old scope membership."""
     if (not reader['current_authorized'] or not reader['episode_current'] or not reader['inventory_prepared']
             or reader['subject_actor_id'] != inventory['actor_id']
-            or reader['authorization_event_ref'] != inventory['authorization_event_ref']
+            or reader['authorization_event_id'] != inventory['authorization_event_id']
             or reader['role'] not in {'subject_holder', 'agent_controller'}
             or (reader['role'] == 'agent_controller' and not reader['control_authorized'])):
         raise ValueError('no current reader authority for this subject and episode')
@@ -98,14 +97,14 @@ def qualify_source(attestation, inventory, entry, reader, route, now):
     targets = attestation['superseded_endpoints']
     replacement = attestation['replacement']
     if (not isinstance(targets, list) or targets != route['superseded_endpoints']
-            or any(not isinstance(t, dict) or set(t) != {'endpoint', 'authorization_event_ref'}
-                   or t['authorization_event_ref'] == replacement['authorization_event_ref'] for t in targets)
+            or any(not isinstance(t, dict) or set(t) != {'endpoint', 'authorization_event_id'}
+                   or t['authorization_event_id'] == replacement['authorization_event_id'] for t in targets)
             or list(map(jcs, targets)) != sorted(set(map(jcs, targets)))):
         raise ValueError('invalid superseded endpoint census')
-    predecessors = attestation['predecessor_authorization_event_refs']
+    predecessors = attestation['predecessor_authorization_event_ids']
     if (predecessors != sorted(set(predecessors), key=lambda ref: ref.encode('utf-8'))
-            or attestation['replacement']['authorization_event_ref'] in predecessors
-            or predecessors != route['predecessor_authorization_event_refs']):
+            or attestation['replacement']['authorization_event_id'] in predecessors
+            or predecessors != route['predecessor_authorization_event_ids']):
         raise ValueError('predecessor association lacks complete native source qualification')
     if (not route['governance_active'] or not route['origin_native_qualified']
             or route['origin_service_id'] != inventory['replacement']['actor_id']['account_id']['station_id']
@@ -134,8 +133,8 @@ def verify_retirement(result, attestation, inventory, entry, historical):
     if state not in {'removed', 'terminated'}:
         raise ValueError('wrong retirement branch')
     expected = {'state', 'replacement', 'inventory_digest', 'inventory_entry_digest', 'request_digest',
-                'effective_scope', 'genesis_event_ref', 'governance_station_id', 'governance_generation',
-                'scope_cut', 'group_state_ref', 'epoch', 'nonce_base64url', 'attested_at', 'verification_method', 'signature'}
+                'effective_scope', 'genesis_event_id', 'governance_station_id', 'governance_generation',
+                'scope_cut', 'group_state_event_id', 'epoch', 'nonce_base64url', 'attested_at', 'verification_method', 'signature'}
     expected.add('remaining_old_leaf_count' if state == 'removed' else 'terminal_source_digest')
     if set(proof) != expected:
         raise ValueError('retirement proof is not closed')
@@ -150,10 +149,10 @@ def verify_retirement(result, attestation, inventory, entry, historical):
             or not historical['episode_fenced'] or historical['pending_admission_count'] != 0
             or request_intent(original) != request_intent(attestation)
             or original['superseded_endpoints'] != attestation['superseded_endpoints']
-            or original['predecessor_authorization_event_refs'] != attestation['predecessor_authorization_event_refs']
+            or original['predecessor_authorization_event_ids'] != attestation['predecessor_authorization_event_ids']
             or original['destination_service_id'] != historical['governance_station_id']):
         raise ValueError('original finalization authority or intent mismatch')
-    for key in ('effective_scope', 'genesis_event_ref'):
+    for key in ('effective_scope', 'genesis_event_id'):
         if proof[key] != entry[key]:
             raise ValueError('retirement selected another scope')
     if (proof['replacement'] != inventory['replacement']
@@ -162,7 +161,7 @@ def verify_retirement(result, attestation, inventory, entry, historical):
             or proof['request_digest'] != request_digest(attestation)
             or proof['nonce_base64url'] != attestation['nonce_base64url']):
         raise ValueError('proof does not bind the immutable inventory and intent')
-    for key in ('governance_station_id', 'governance_generation', 'scope_cut', 'group_state_ref', 'epoch'):
+    for key in ('governance_station_id', 'governance_generation', 'scope_cut', 'group_state_event_id', 'epoch'):
         if proof[key] != historical[key]:
             raise ValueError('original governance or cut mismatch')
     if not moment(original['attested_at']) <= moment(proof['attested_at']) < moment(original['expires_at']):
@@ -214,6 +213,18 @@ def verify_delivery(peer, authorization, route, now):
     return delivery
 
 
+def project_self_delivery(evidence):
+    """Project the verified Station record, keeping the fresh peer exchange private."""
+    if evidence == {'delivery': {'state': 'pending'}}:
+        return copy.deepcopy(evidence)
+    proof = evidence['delivery']['cleanup']['retirement_proof']
+    key = evidence['attestor_signing_key']
+    if key['proof_digest'] != digest(proof) or key['verification_method'] != proof['verification_method']:
+        raise ValueError('retirement proof key mismatch')
+    return copy.deepcopy({'delivery': {'cleanup': evidence['delivery']['cleanup']},
+                          'attestor_signing_key': key})
+
+
 def verify_self_retirement(response, authorization, inventory, entry, reader, historical, route, now):
     """Compose current reader, original proof and current delivery with two key projections."""
     qualify_source(authorization, inventory, entry, reader, route, now)
@@ -248,19 +259,19 @@ def reserve_intent(ledger, authorization):
     obligation or terminal is created by this reservation.
     """
     replacement = authorization['replacement']
-    identity = (jcs(replacement['actor_id']), replacement['authorization_event_ref'], authorization['nonce_base64url'])
+    identity = (jcs(replacement['actor_id']), replacement['authorization_event_id'], authorization['nonce_base64url'])
     intent = request_digest(authorization)
     intent_bytes = jcs(request_intent(authorization))
-    predecessors = copy.deepcopy(authorization['predecessor_authorization_event_refs'])
+    predecessors = copy.deepcopy(authorization['predecessor_authorization_event_ids'])
     if identity in ledger:
         row = ledger[identity]
         if (row['request_digest'] != intent or row['intent_bytes'] != intent_bytes
                 or row['superseded_endpoints'] != authorization['superseded_endpoints']
-                or row['predecessor_authorization_event_refs'] != predecessors):
+                or row['predecessor_authorization_event_ids'] != predecessors):
             raise ValueError('duplicate_conflict')
     else:
         ledger[identity] = {'request_digest': intent, 'intent_bytes': intent_bytes,
-                            'predecessor_authorization_event_refs': predecessors,
+                            'predecessor_authorization_event_ids': predecessors,
                             'superseded_endpoints': copy.deepcopy(authorization['superseded_endpoints']), 'cleanup': None}
     return ledger[identity]
 
@@ -343,7 +354,7 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
     if scope_kind == 'personal_sidecar':
         governor_id, governor_method = origin_id, 'did:web:origin.example#scope-retirement'
     scope_cut = {**copy.deepcopy(pcr_cut), 'stream_ref': copy.deepcopy(entry['effective_scope']),
-                 'event_id': entry['genesis_event_ref'],
+                 'event_id': entry['genesis_event_id'],
                  'commit_id': 'ak:stream_commit:' + b64(b'\x01' + bytes([211]) * 32), 'stream_position': 17}
     if terminal_source_ref is None:
         if scope_kind == 'personal_sidecar':
@@ -351,12 +362,12 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
         terminal_source_ref = scope_cut
     scope_authority = {'kind': scope_kind, 'native_source_complete': True,
                        'effective_scope': copy.deepcopy(entry['effective_scope']),
-                       'genesis_event_ref': entry['genesis_event_ref'], 'inception_governor': governor_id}
+                       'genesis_event_id': entry['genesis_event_id'], 'inception_governor': governor_id}
     inventory = {'actor_id': replacement['actor_id'], 'replacement': replacement,
-                 'authorization_event_ref': replacement['authorization_event_ref'], 'pcr_cut': pcr_cut, 'entries': [entry]}
+                 'authorization_event_id': replacement['authorization_event_id'], 'pcr_cut': pcr_cut, 'entries': [entry]}
     authorization = sign({'replacement': replacement, 'inventory_digest': inventory_digest(inventory),
                           'inventory_entry': entry, 'destination_service_id': governor_id,
-                          'predecessor_authorization_event_refs': [], 'superseded_endpoints': [],
+                          'predecessor_authorization_event_ids': [], 'superseded_endpoints': [],
                           'nonce_base64url': b64(bytes([93]) * 32), 'delivery_challenge_base64url': b64(bytes([94]) * 32),
                           'verification_method': origin_method, 'attested_at': '2026-11-09T00:00:00.000Z',
                           'expires_at': '2026-11-09T00:05:00.000Z'}, origin, source=True)
@@ -366,15 +377,15 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
                   'native_source_complete': True, 'episode_fenced': True, 'pending_admission_count': 0,
                   'old_endpoint_count': 0, 'governance_station_id': governor_id, 'governance_generation': 0,
                   'scope_authority': scope_authority, 'handoff_native_qualified': False,
-                  'scope_cut': scope_cut, 'group_state_ref': entry['genesis_event_ref'], 'epoch': '12',
+                  'scope_cut': scope_cut, 'group_state_event_id': entry['genesis_event_id'], 'epoch': '12',
                   'terminal_irreversible': True, 'terminal_all_writes_blocked': True,
                   'terminal_source_ref': copy.deepcopy(terminal_source_ref), 'terminal_source_native_qualified': True,
                   'terminal_source_digest': terminal_source_digest(entry, terminal_source_ref, authorization['nonce_base64url'])}
     removed = {'state': 'removed', 'replacement': replacement, 'inventory_digest': inventory_digest(inventory),
                'inventory_entry_digest': digest(entry), 'request_digest': request_digest(authorization),
-               'effective_scope': entry['effective_scope'], 'genesis_event_ref': entry['genesis_event_ref'],
+               'effective_scope': entry['effective_scope'], 'genesis_event_id': entry['genesis_event_id'],
                'governance_station_id': governor_id, 'governance_generation': 0, 'scope_cut': scope_cut,
-               'group_state_ref': entry['genesis_event_ref'], 'epoch': '12',
+               'group_state_event_id': entry['genesis_event_id'], 'epoch': '12',
                'nonce_base64url': authorization['nonce_base64url'], 'attested_at': '2026-11-09T00:00:01.000Z',
                'verification_method': governor_method, 'remaining_old_leaf_count': 0}
     terminated = copy.deepcopy(removed)
@@ -383,11 +394,11 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
     terminated['terminal_source_digest'] = historical['terminal_source_digest']
     results = {state: {'retirement_proof': sign(proof, governor)}
                for state, proof in [('removed', removed), ('terminated', terminated)]}
-    reader = {'subject_actor_id': inventory['actor_id'], 'authorization_event_ref': inventory['authorization_event_ref'],
+    reader = {'subject_actor_id': inventory['actor_id'], 'authorization_event_id': inventory['authorization_event_id'],
               'role': 'subject_holder', 'current_authorized': True, 'episode_current': True,
               'inventory_prepared': True, 'control_authorized': False}
     route = {'origin_service_id': origin_id, 'origin_verification_method': origin_method, 'origin_public_key': public(origin),
-             'predecessor_authorization_event_refs': [], 'superseded_endpoints': [],
+             'predecessor_authorization_event_ids': [], 'superseded_endpoints': [],
              'origin_native_qualified': True, 'governance_active': True, 'governance_station_id': governor_id,
              'scope_authority': scope_authority, 'handoff_native_qualified': False,
              'governance_generation': 0, 'governor_verification_method': governor_method, 'governor_public_key': public(governor),
@@ -442,7 +453,7 @@ def qualify_scope_governance(inventory, entry, facts):
     origin = facts['scope_authority']
     if (not origin['native_source_complete']
             or origin['effective_scope'] != entry['effective_scope']
-            or origin['genesis_event_ref'] != entry['genesis_event_ref']
+            or origin['genesis_event_id'] != entry['genesis_event_id']
             or ('scope_cut' in facts and facts['scope_cut']['stream_ref'] != entry['effective_scope'])):
         raise ValueError('scope has no exact accepted native origin')
     kind = origin['kind']
@@ -502,8 +513,8 @@ def resume_accepted_retirement(ledger, identity, inventory, entry, reader):
 
 def scope_episode_identity(authorization):
     entry, replacement = authorization['inventory_entry'], authorization['replacement']
-    return (jcs(replacement['actor_id']), replacement['authorization_event_ref'],
-            jcs(entry['effective_scope']), entry['genesis_event_ref'])
+    return (jcs(replacement['actor_id']), replacement['authorization_event_id'],
+            jcs(entry['effective_scope']), entry['genesis_event_id'])
 
 
 def cleanup_facts(cleanup):
@@ -567,11 +578,11 @@ def complete_scope_rekey(terminals, blockers, authorization, result, native):
     if actor_is_agent and purpose not in {'collaboration', 'direct_conversation', 'sidecar'}:
         raise ValueError('missing verified Realm purpose for Agent recovery')
     sidecar = purpose == 'sidecar'
-    backups = result.get('backup_refs')
+    backups = result.get('backup_ids')
     must_deposit = not actor_is_agent or (sidecar and native.get('owner_recovery_unlock') is not False)
     if (result.get('state') != 'rekeyed' or result.get('remaining_old_leaf_count') != 0
             or result.get('effective_scope') != entry['effective_scope']
-            or result.get('genesis_event_ref') != entry['genesis_event_ref']
+            or result.get('genesis_event_id') != entry['genesis_event_id']
             or not result.get('root_refs') or not isinstance(backups, list)
             or (must_deposit and not backups) or (actor_is_agent and not sidecar and backups)
             or result.get('winning_commit') != native['winning_commit']
@@ -599,7 +610,7 @@ def _satisfaction_record(terminals, obligations, predecessor, successor, native)
     """Reconstruct an audit from retained, qualified facts, without mutating it."""
     old, new = scope_episode_identity(predecessor), scope_episode_identity(successor)
     if (old == new or old[0] != new[0] or old[2:] != new[2:]
-            or old[1] not in successor['predecessor_authorization_event_refs']
+            or old[1] not in successor['predecessor_authorization_event_ids']
             or old not in obligations or new not in terminals):
         raise ValueError('no exact pending predecessor and qualified successor terminal')
     obligation, terminal = obligations[old], terminals[new]
@@ -608,7 +619,7 @@ def _satisfaction_record(terminals, obligations, predecessor, successor, native)
                   else cleanup['retirement_proof']['scope_cut'])
     entry = successor['inventory_entry']
     if (cleanup_facts(cleanup)['effective_scope'] != entry['effective_scope']
-            or cleanup_facts(cleanup)['genesis_event_ref'] != entry['genesis_event_ref']
+            or cleanup_facts(cleanup)['genesis_event_id'] != entry['genesis_event_id']
             or source_cut['stream_ref'] != entry['effective_scope']):
         raise ValueError('original source selects another target scope')
     verify_exact_committed_ref(source_cut, native['accepted_commit_refs'])
@@ -624,7 +635,7 @@ def _satisfaction_record(terminals, obligations, predecessor, successor, native)
             or terminal['inventory_digest'] != successor['inventory_digest']
             or native['subject_actor_id'] != successor['replacement']['actor_id']
             or native['effective_scope'] != successor['inventory_entry']['effective_scope']
-            or native['genesis_event_ref'] != successor['inventory_entry']['genesis_event_ref']
+            or native['genesis_event_id'] != successor['inventory_entry']['genesis_event_id']
             or native['source_cleanup_digest'] != digest(terminal['cleanup'])
             or native['coverage_source_ref'] != source_cut
             or not native['source_native_qualified'] or not native['source_facts_durable']
@@ -663,7 +674,7 @@ def satisfaction_custody(record, native):
     return {'record_digest': digest(record),
             'actor_id': copy.deepcopy(native['subject_actor_id']),
             'effective_scope': copy.deepcopy(native['effective_scope']),
-            'genesis_event_ref': native['genesis_event_ref'],
+            'genesis_event_id': native['genesis_event_id'],
             'current_governance_qualified': native['current_governance_qualified'],
             'source_retention_complete': native['source_facts_durable'],
             'handoff_import_complete': native['handoff_import_complete'],
@@ -680,7 +691,7 @@ def verify_satisfaction_record(terminals, obligations, satisfactions, predecesso
         if (custody is None or custody['record_digest'] != digest(record)
                 or custody['actor_id'] != predecessor['replacement']['actor_id']
                 or custody['effective_scope'] != predecessor['inventory_entry']['effective_scope']
-                or custody['genesis_event_ref'] != predecessor['inventory_entry']['genesis_event_ref']
+                or custody['genesis_event_id'] != predecessor['inventory_entry']['genesis_event_id']
                 or not custody['current_governance_qualified'] or not custody['source_retention_complete']
                 or not custody['handoff_import_complete']
                 or (record['source_state'] == 'terminated' and not custody['scope_terminal'])
@@ -725,8 +736,8 @@ def successor_completion_ready(terminals, obligations, satisfactions, successor,
     client selector. No audit record is delivered to a reader by this helper.
     """
     current = scope_episode_identity(successor)
-    refs = sorted(old['replacement']['authorization_event_ref'] for old in predecessors)
-    if (current not in terminals or refs != successor['predecessor_authorization_event_refs']):
+    refs = sorted(old['replacement']['authorization_event_id'] for old in predecessors)
+    if (current not in terminals or refs != successor['predecessor_authorization_event_ids']):
         return False
     for old in predecessors:
         identity = scope_episode_identity(old)
@@ -779,8 +790,8 @@ def finalize_successor_rekey(terminals, obligations, satisfactions, blockers,
     """
     staged_terminals, staged_records, staged_blockers = copy.deepcopy((terminals, satisfactions, blockers))
     current_custodies = copy.deepcopy(custodies or {})
-    refs = sorted(old['replacement']['authorization_event_ref'] for old, _ in predecessor_sources)
-    if refs != successor['predecessor_authorization_event_refs']:
+    refs = sorted(old['replacement']['authorization_event_id'] for old, _ in predecessor_sources)
+    if refs != successor['predecessor_authorization_event_ids']:
         raise ValueError('revision_unavailable: incomplete signed predecessor census')
     complete_scope_rekey(staged_terminals, staged_blockers, successor, result, rekey_native)
     for predecessor, native in predecessor_sources:
@@ -817,23 +828,23 @@ def combination_fixture(base):
     entry = inventory['entries'][0]
     other = {**copy.deepcopy(entry), 'effective_scope': {'kind': 'realm',
              'realm_id': 'ak:realm:' + b64(b'\x01' + bytes([230]) * 32)},
-             'genesis_event_ref': event(231)}
+             'genesis_event_id': event(231)}
     inventory['entries'] = sorted([entry, other], key=lambda row: jcs({
-        'effective_scope': row['effective_scope'], 'genesis_event_ref': row['genesis_event_ref']}))
+        'effective_scope': row['effective_scope'], 'genesis_event_id': row['genesis_event_id']}))
     first = sign({**base['authorization'], 'inventory_digest': inventory_digest(inventory)}, origin, source=True)
     second = sign({**first, 'inventory_entry': other,
                    'delivery_challenge_base64url': b64(bytes([102]) * 32)}, origin, source=True)
     other_route = fixture(inventory['replacement'], other, inventory['pcr_cut'])['current_delivery']
     replacement = copy.deepcopy(base['inventory']['replacement'])
-    replacement['authorization_event_ref'] = event(233)
+    replacement['authorization_event_id'] = event(233)
     replacement['endpoint']['device_id'] = 'ak:device:019a0000-0000-7000-8000-000000000003'
     key = Ed25519PrivateKey.from_private_bytes(bytes([240]) * 32)
     replacement['signature_key_base64url'] = b64(key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw))
-    cut = {**base['inventory']['pcr_cut'], 'event_id': replacement['authorization_event_ref'],
+    cut = {**base['inventory']['pcr_cut'], 'event_id': replacement['authorization_event_id'],
            'commit_id': 'ak:stream_commit:' + b64(b'\x01' + bytes([234]) * 32), 'stream_position': 3}
     later = fixture(replacement, entry, cut)
-    predecessor_refs = [base['authorization']['replacement']['authorization_event_ref']]
-    source = sign({**later['authorization'], 'predecessor_authorization_event_refs': predecessor_refs,
+    predecessor_refs = [base['authorization']['replacement']['authorization_event_id']]
+    source = sign({**later['authorization'], 'predecessor_authorization_event_ids': predecessor_refs,
                    'attested_at': '2026-11-09T00:10:00.000Z',
                    'expires_at': '2026-11-09T00:15:00.000Z'}, origin, source=True)
     historical = {**later['historical_completion_basis'], 'authorization': source}
@@ -845,9 +856,9 @@ def combination_fixture(base):
     winning = {**historical['scope_cut'], 'stream_position': 19,
                'event_id': event(235), 'commit_id': 'ak:stream_commit:' + b64(b'\x01' + bytes([236]) * 32)}
     rekeyed = {'state': 'rekeyed', 'effective_scope': entry['effective_scope'],
-               'genesis_event_ref': entry['genesis_event_ref'], 'winning_commit': winning,
+               'genesis_event_id': entry['genesis_event_id'], 'winning_commit': winning,
                'remaining_old_leaf_count': 0, 'root_refs': ['sha256:' + '1' * 64],
-               'backup_refs': ['ak:backup:019b0000-0000-7000-8000-000000000001']}
+               'backup_ids': ['ak:backup:019b0000-0000-7000-8000-000000000001']}
     rekey_native = {'winning_commit': winning, 'current_eligible': True, 'accepted_rfc_complete': True,
                     'all_old_endpoints_removed': True, 'roots_and_backups_durable': True,
                     'current_governance_qualified': True, 'handoff_import_complete': True,
@@ -859,7 +870,7 @@ def combination_fixture(base):
                   'endpoint_ids': ['old-native-endpoint', 'other-displaced-native-endpoint'],
                   'admission_ids': ['issued-claim', 'inflight-outgoing', 'claimed-not-consumed']}
     coverage = {'subject_actor_id': replacement['actor_id'], 'effective_scope': entry['effective_scope'],
-                'genesis_event_ref': entry['genesis_event_ref'], 'source_cleanup_digest': digest(rekeyed),
+                'genesis_event_id': entry['genesis_event_id'], 'source_cleanup_digest': digest(rekeyed),
                 'coverage_source_ref': winning,
                 'source_native_qualified': True, 'source_facts_durable': True,
                 'current_governance_qualified': True, 'handoff_import_complete': True,
@@ -869,8 +880,8 @@ def combination_fixture(base):
                 'origin_verification_method': later['current_delivery']['origin_verification_method'],
                 'origin_public_key': later['current_delivery']['origin_public_key'], 'origin_native_qualified': True,
                 'causal_source_accepted_at': '2026-11-09T00:10:03.000Z',
-                'supersedes_chain': [base['authorization']['replacement']['authorization_event_ref'],
-                                     replacement['authorization_event_ref']],
+                'supersedes_chain': [base['authorization']['replacement']['authorization_event_id'],
+                                     replacement['authorization_event_id']],
                 'supersedes_chain_qualified': True,
                 'covered_endpoint_ids': obligation['endpoint_ids'] + ['displaced-D1'],
                 'closed_admission_ids': obligation['admission_ids'],
@@ -885,7 +896,7 @@ def combination_fixture(base):
             'continuous_recovery': {'authorization': source, 'inventory': later['inventory'],
                                     'reader': later['reader_authority'],
                                     'route': {**later['current_delivery'],
-                                        'predecessor_authorization_event_refs': predecessor_refs,
+                                        'predecessor_authorization_event_ids': predecessor_refs,
                                         'retained_proof_digests': [
                                         digest(value['retirement_proof']) for value in retired.values()]},
                                     'historical': historical, 'retirement_results': retired,
@@ -901,23 +912,23 @@ def satisfaction_reuse_fixture(base, previous, source, rekeyed, rekey_native, co
     event = lambda seed: 'ak:event:' + b64(b'\x01' + bytes([seed]) * 32)
     commit = lambda seed: 'ak:stream_commit:' + b64(b'\x01' + bytes([seed]) * 32)
     replacement = copy.deepcopy(source['replacement'])
-    replacement['authorization_event_ref'] = event(seed)
+    replacement['authorization_event_id'] = event(seed)
     replacement['endpoint']['device_id'] = f'ak:device:019a0000-0000-7000-8000-{ordinal + 1:012d}'
     key = Ed25519PrivateKey.from_private_bytes(bytes([seed + 1]) * 32)
     replacement['signature_key_base64url'] = b64(key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw))
-    cut = {**previous['inventory']['pcr_cut'], 'event_id': replacement['authorization_event_ref'],
+    cut = {**previous['inventory']['pcr_cut'], 'event_id': replacement['authorization_event_id'],
            'commit_id': commit(seed + 2), 'stream_position': previous['inventory']['pcr_cut']['stream_position'] + 2}
     third = fixture(replacement, source['inventory_entry'], cut)
     origin = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(base['origin_signing_seed_hex']))
-    refs = sorted(predecessor_refs if predecessor_refs is not None else [base['authorization']['replacement']['authorization_event_ref']])
-    authorization = sign({**third['authorization'], 'predecessor_authorization_event_refs': refs,
+    refs = sorted(predecessor_refs if predecessor_refs is not None else [base['authorization']['replacement']['authorization_event_id']])
+    authorization = sign({**third['authorization'], 'predecessor_authorization_event_ids': refs,
                           'attested_at': f'2026-11-09T00:{minute:02d}:00.000Z',
                           'expires_at': f'2026-11-09T00:{minute + 5:02d}:00.000Z'},
                          origin, source=True)
     winning = {**rekeyed['winning_commit'], 'event_id': event(seed + 3), 'commit_id': commit(seed + 4),
                'stream_position': rekeyed['winning_commit']['stream_position'] + 2}
     result = {**copy.deepcopy(rekeyed), 'winning_commit': winning, 'root_refs': ['sha256:' + str(ordinal) * 64],
-              'backup_refs': [f'ak:backup:019b0000-0000-7000-8000-{ordinal:012d}']}
+              'backup_ids': [f'ak:backup:019b0000-0000-7000-8000-{ordinal:012d}']}
     accepted = [*rekey_native['accepted_commit_refs'], winning]
     native = {**copy.deepcopy(rekey_native), 'replacement': replacement, 'winning_commit': winning,
               'accepted_commit_refs': accepted, 'epoch': rekey_native['epoch'] + 2}
@@ -925,8 +936,8 @@ def satisfaction_reuse_fixture(base, previous, source, rekeyed, rekey_native, co
              'accepted_commit_refs': accepted, 'causal_source_accepted_at': f'2026-11-09T00:{minute:02d}:03.000Z',
              'covered_endpoint_ids': coverage['covered_endpoint_ids'] + [f'displaced-D{ordinal - 1}'],
              'retained_fence_endpoint_ids': coverage['retained_fence_endpoint_ids'] + [f'displaced-D{ordinal - 1}'],
-             'supersedes_chain': coverage['supersedes_chain'] + [replacement['authorization_event_ref']]}
+             'supersedes_chain': coverage['supersedes_chain'] + [replacement['authorization_event_id']]}
     return {'authorization': authorization, 'inventory': third['inventory'], 'reader': third['reader_authority'],
-            'route': {**third['current_delivery'], 'predecessor_authorization_event_refs': refs},
+            'route': {**third['current_delivery'], 'predecessor_authorization_event_ids': refs},
             'rekeyed': result, 'rekey_native': native, 'coverage': basis,
             'expected': 'reuse_original_verified_audit_without_rewriting_for_current_successor'}

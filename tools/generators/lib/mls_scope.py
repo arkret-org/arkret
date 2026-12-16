@@ -24,5 +24,5 @@ def verify_claim_scope(request: dict) -> None:
         raise ValueError("claim requires its complete target scope")
     if canonical_mls_group_id(scope) != request.get("mls_group_id"):
         raise ValueError("claim scope differs from signed MLS group ID")
-    if request.get("claim_purpose") == "direct_conversation" and scope["kind"] != "realm":
+    if request.get("claim_kind") == "direct_conversation" and scope["kind"] != "realm":
         raise ValueError("Direct claim requires its own Realm scope")

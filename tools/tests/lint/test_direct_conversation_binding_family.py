@@ -34,7 +34,7 @@ class DirectConversationBindingFamilyTest(unittest.TestCase):
 
     def test_changing_source_ref_rejected(self):
         self.bound["state_writes"][0]["state_projection"]["value_projection"]["members"][0] = {
-            "name": "binding_event_ref", "field": "payload.initial_exact_pair_group_state_ref"}
+            "name": "binding_event_id", "field": "payload.initial_exact_pair_group_state_event_id"}
         self.assertTrue(self.errors())
 
     def test_endorsement_array_rejected(self):

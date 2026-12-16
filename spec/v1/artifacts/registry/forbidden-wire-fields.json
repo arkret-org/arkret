@@ -1,5 +1,5 @@
 {
-  "description": "Field names and values forbidden on current Arkret v1 wire only in the registered context. Consumers MUST first select context_definitions using the trusted document kind and owning schema reference, then apply the entry matcher inside the selected instance_pointer and match_scope. A same-named field in another context is not forbidden by this entry. allowed_contexts only exempts references in documentation, interop definitions and negative tests; it never exempts submitted wire data.",
+  "description": "Field names and values forbidden on current Arkret v1 wire only in the registered context. Consumers MUST first select context_definitions using the trusted document kind and owning schema reference, then apply the entry matcher inside the selected instance_pointer and match_kind. A same-named field in another context is not forbidden by this entry. allowed_contexts only exempts references in documentation, interop definitions and negative tests; it never exempts submitted wire data.",
   "rejection_levels": {
     "hard_reject": "Reducer / parser MUST fail with schema_violation when the field appears in the listed context."
   },
@@ -38,9 +38,9 @@
       "selectors": [
         {
           "document_kind": "schema_instance",
-          "schema_ref": "account-subscribe-frame.schema.json#/$defs/recipient_delivery_container",
+          "schema_ref": "service-operation-dtos.schema.json#/$defs/DeviceMessagesGetResponseBody",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -50,7 +50,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "account-subscribe-frame.schema.json",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -60,7 +60,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "actor-profile.schema.json",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -70,7 +70,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "actor-profile.schema.json",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -80,7 +80,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/agent_key_authorize_payload",
           "instance_pointer": "/runtime_attestation",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -90,13 +90,13 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/agent_key_authorize_payload",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         },
         {
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/agent_key_revoke_payload",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -106,19 +106,19 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/agent_pause_payload",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         },
         {
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/agent_resume_payload",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         },
         {
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/agent_deactivate_payload",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -128,13 +128,13 @@
           "document_kind": "wire",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "descendants"
+          "match_kind": "descendants"
         },
         {
           "document_kind": "executable_artifact",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "descendants"
+          "match_kind": "descendants"
         }
       ]
     },
@@ -144,7 +144,7 @@
           "document_kind": "wire",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "descendants"
+          "match_kind": "descendants"
         }
       ]
     },
@@ -154,7 +154,7 @@
           "document_kind": "executable_artifact",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "descendants"
+          "match_kind": "descendants"
         }
       ]
     },
@@ -164,7 +164,7 @@
           "document_kind": "executable_artifact",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "descendants"
+          "match_kind": "descendants"
         }
       ]
     },
@@ -174,7 +174,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "blob.schema.json",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -184,7 +184,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "blob-operations.schema.json#/$defs/blob_upload_request_body",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -194,7 +194,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/capability_grant_payload",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -204,7 +204,7 @@
           "document_kind": "wire",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "descendants"
+          "match_kind": "descendants"
         }
       ]
     },
@@ -212,9 +212,9 @@
       "selectors": [
         {
           "document_kind": "schema_instance",
-          "schema_ref": "event-payload.schema.json#/$defs/content_block",
+          "schema_ref": "message.schema.json#/$defs/content_block",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -224,7 +224,7 @@
           "document_kind": "content_carrier",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -234,7 +234,7 @@
           "document_kind": "authority_ordered_projection_kind_value",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "descendants"
+          "match_kind": "descendants"
         }
       ]
     },
@@ -244,7 +244,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/device_authorize_payload",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -254,7 +254,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "directory-operations.schema.json#/$defs/directory_search_realms_request_body",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -264,7 +264,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "encrypted-envelope.schema.json",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -274,7 +274,7 @@
           "document_kind": "error_code_value",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "descendants"
+          "match_kind": "descendants"
         }
       ]
     },
@@ -284,13 +284,13 @@
           "document_kind": "event_envelope",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         },
         {
           "document_kind": "event_payload",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -300,7 +300,7 @@
           "document_kind": "event_kind_value",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "descendants"
+          "match_kind": "descendants"
         }
       ]
     },
@@ -310,13 +310,13 @@
           "document_kind": "event_kind_value",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "descendants"
+          "match_kind": "descendants"
         },
         {
           "document_kind": "capability_action_value",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "descendants"
+          "match_kind": "descendants"
         }
       ]
     },
@@ -326,13 +326,13 @@
           "document_kind": "event_payload",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         },
         {
           "document_kind": "materialized_object",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -342,7 +342,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-envelope.schema.json#/$defs/proof",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -352,7 +352,7 @@
           "document_kind": "federation_verification",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "descendants"
+          "match_kind": "descendants"
         }
       ]
     },
@@ -362,7 +362,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "file-transfer.schema.json",
           "instance_pointer": "",
-          "match_scope": "descendants"
+          "match_kind": "descendants"
         }
       ]
     },
@@ -372,7 +372,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "grant-constraint.schema.json",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -382,7 +382,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "handle-claim.schema.json",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -392,7 +392,7 @@
           "document_kind": "http_response",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -402,7 +402,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "invite-receive-policy.schema.json#/$defs/receive_policy_constraints",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -412,7 +412,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/join_policy_component",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -422,7 +422,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "key-backup.schema.json",
           "instance_pointer": "/encryption/kdf/parameters",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -432,7 +432,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "key-backup.schema.json",
           "instance_pointer": "/signature_proof",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -442,7 +442,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "keypackage-operations.schema.json#/$defs/keypackage_upload_entry",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -452,7 +452,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "keypackage-operations.schema.json#/$defs/keypackages_upload_response_body",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -462,7 +462,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "media-metadata.schema.json",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -472,7 +472,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "member-identity.schema.json",
           "instance_pointer": "/display_profile",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -482,7 +482,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/membership_payload",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -492,7 +492,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "message.schema.json",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -502,7 +502,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/message_create_payload",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -512,7 +512,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "mimi-operations.schema.json#/$defs/mimi_request_consent_request_body",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -522,7 +522,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "mimi-operations.schema.json#/$defs/mimi_update_consent_request_body",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -532,7 +532,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "push-operations.schema.json#/$defs/push_notify_request_body",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -542,7 +542,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "notification.schema.json",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -552,7 +552,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/object_lifecycle_payload",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -562,13 +562,13 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/strand_patch_payload",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         },
         {
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/space_patch_payload",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -578,21 +578,21 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/message_create_payload",
           "instance_pointer": "",
-          "match_scope": "descendants",
+          "match_kind": "descendants",
           "except_instance_pointer": "/metadata/sidecar_exchange_binding"
         },
         {
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/message_revise_payload",
           "instance_pointer": "",
-          "match_scope": "descendants",
+          "match_kind": "descendants",
           "except_instance_pointer": "/metadata/sidecar_exchange_binding"
         },
         {
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/strand_create_payload",
           "instance_pointer": "/object",
-          "match_scope": "descendants"
+          "match_kind": "descendants"
         }
       ]
     },
@@ -602,7 +602,7 @@
           "document_kind": "event_envelope",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -612,7 +612,7 @@
           "document_kind": "proof",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -622,7 +622,7 @@
           "document_kind": "wire",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "descendants"
+          "match_kind": "descendants"
         }
       ]
     },
@@ -632,25 +632,25 @@
           "document_kind": "schema_instance",
           "schema_ref": "realm.schema.json",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         },
         {
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/realm_create_payload",
           "instance_pointer": "/object",
-          "match_scope": "root"
+          "match_kind": "root"
         },
         {
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/realm_archive_payload",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         },
         {
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/realm_tombstone_payload",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -660,13 +660,13 @@
           "document_kind": "schema_instance",
           "schema_ref": "recovery-session.schema.json#/$defs/generic_recovery_transcript",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         },
         {
           "document_kind": "schema_instance",
           "schema_ref": "recovery-session.schema.json#/$defs/did_root_transcript",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -676,13 +676,13 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/relation_create_payload",
           "instance_pointer": "/relation",
-          "match_scope": "root"
+          "match_kind": "root"
         },
         {
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/relation_update_payload",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -692,7 +692,7 @@
           "document_kind": "schema_id_value",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "descendants"
+          "match_kind": "descendants"
         }
       ]
     },
@@ -702,7 +702,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "service-describe.schema.json",
           "instance_pointer": "/verified_profiles/*",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -712,7 +712,7 @@
           "document_kind": "wire",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "descendants"
+          "match_kind": "descendants"
         }
       ]
     },
@@ -722,13 +722,13 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/space_create_payload",
           "instance_pointer": "/object",
-          "match_scope": "root"
+          "match_kind": "root"
         },
         {
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/space_patch_payload",
           "instance_pointer": "",
-          "match_scope": "patch"
+          "match_kind": "patch"
         }
       ]
     },
@@ -738,19 +738,19 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/strand_create_payload",
           "instance_pointer": "/object",
-          "match_scope": "root"
+          "match_kind": "root"
         },
         {
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/message_create_payload",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         },
         {
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/message_revise_payload",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -760,7 +760,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/strand_create_payload",
           "instance_pointer": "/object",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -770,7 +770,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/strand_patch_payload",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -780,13 +780,13 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/strand_create_payload",
           "instance_pointer": "/object",
-          "match_scope": "root"
+          "match_kind": "root"
         },
         {
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/strand_patch_payload",
           "instance_pointer": "",
-          "match_scope": "patch"
+          "match_kind": "patch"
         }
       ]
     },
@@ -796,7 +796,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/strand_create_payload",
           "instance_pointer": "/object",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -806,7 +806,7 @@
           "document_kind": "wire",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "descendants"
+          "match_kind": "descendants"
         }
       ]
     },
@@ -816,7 +816,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-envelope.schema.json",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -826,7 +826,7 @@
           "document_kind": "typed_id_value",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     },
@@ -836,7 +836,7 @@
           "document_kind": "duration_value",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "descendants"
+          "match_kind": "descendants"
         }
       ]
     },
@@ -846,7 +846,7 @@
           "document_kind": "wire",
           "schema_ref": "*",
           "instance_pointer": "",
-          "match_scope": "descendants"
+          "match_kind": "descendants"
         }
       ]
     },
@@ -856,7 +856,7 @@
           "document_kind": "schema_instance",
           "schema_ref": "keypackage-operations.schema.json#/$defs/mls_join_reservation",
           "instance_pointer": "",
-          "match_scope": "root"
+          "match_kind": "root"
         }
       ]
     }
@@ -3962,7 +3962,7 @@
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
       "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
-      "replacement": "risk_tier",
+      "replacement": "action_risk_tier",
       "allowed_contexts": [
         "changelog",
         "negative_test"

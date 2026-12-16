@@ -372,11 +372,155 @@
         "e2ee_required"
       ],
       "semantic_axis": "extension_confidentiality_class"
+    },
+    {
+      "context": "schemas/erasure-receipt.schema.json#/properties/erased_classes",
+      "allowed_values": [
+        "canonical_payload_bytes",
+        "blob_bytes",
+        "projection_rows",
+        "account_private_state",
+        "push_routes",
+        "device_secrets",
+        "search_index_entries",
+        "derived_plaintext",
+        "media_derivatives"
+      ],
+      "semantic_axis": "erased_classes"
+    },
+    {
+      "context": "schemas/event-payload.schema.json#/$defs/applet_bridge_error_payload/properties/error_class",
+      "allowed_values": [
+        "external_network",
+        "authentication",
+        "schema",
+        "rate_limit",
+        "policy"
+      ],
+      "semantic_axis": "error_class"
+    },
+    {
+      "context": "schemas/event-payload.schema.json#/$defs/plaintext_visible_services_payload/properties/services/items/properties/data_classes",
+      "allowed_values": [
+        "message_content",
+        "strand_content",
+        "attachment_plaintext",
+        "attachment_preview",
+        "thumbnail",
+        "full_text_index",
+        "search_snippet",
+        "embedding",
+        "notification_summary",
+        "inbox_preview",
+        "history_preview",
+        "public_history_export",
+        "media_plaintext",
+        "derived_plaintext",
+        "account_private_state",
+        "profile_private_field",
+        "rsvp_response"
+      ],
+      "semantic_axis": "data_classes"
+    },
+    {
+      "context": "schemas/event-payload.schema.json#/$defs/realm_policy_bundle_payload/properties/handle_issuer_policies/items/properties/issuer_class",
+      "allowed_values": [
+        "domain_authority",
+        "delegated_issuer",
+        "directory_mirror"
+      ],
+      "semantic_axis": "issuer_class"
+    },
+    {
+      "context": "schemas/realm-genesis.schema.json#/properties/security_class",
+      "allowed_values": [
+        "standard",
+        "high_assurance"
+      ],
+      "semantic_axis": "security_class"
+    },
+    {
+      "context": "schemas/realm.schema.json#/properties/security_class",
+      "allowed_values": [
+        "standard",
+        "high_assurance"
+      ],
+      "semantic_axis": "security_class"
+    },
+    {
+      "context": "schemas/search-service.schema.json#/$defs/search_policy/properties/data_classes",
+      "allowed_values": [
+        "encrypted_index",
+        "blind_tokens",
+        "plaintext",
+        "reversible_summary"
+      ],
+      "semantic_axis": "data_classes"
+    },
+    {
+      "context": "schemas/search-service.schema.json#/$defs/search_policy/properties/leakage_class",
+      "allowed_values": [
+        "deterministic_token",
+        "forward_private",
+        "access_hiding"
+      ],
+      "semantic_axis": "leakage_class"
+    },
+    {
+      "context": "schemas/service-describe.schema.json#/properties/plaintext_visibility/properties/data_classes",
+      "allowed_values": [
+        "message_content",
+        "strand_content",
+        "attachment_plaintext",
+        "attachment_preview",
+        "thumbnail",
+        "full_text_index",
+        "search_snippet",
+        "embedding",
+        "notification_summary",
+        "inbox_preview",
+        "media_plaintext",
+        "derived_plaintext",
+        "account_private_state",
+        "profile_private_field",
+        "rsvp_response"
+      ],
+      "semantic_axis": "data_classes"
+    },
+    {
+      "context": "schemas/service-operation-dtos.schema.json#/$defs/RecoverySessionGrantRequestBody/properties/credential_class",
+      "allowed_values": [
+        "recovery_session"
+      ],
+      "semantic_axis": "credential_class"
+    },
+    {
+      "context": "schemas/service-operation-dtos.schema.json#/$defs/SessionGrantMetadata/properties/credential_class",
+      "allowed_values": [
+        "standard",
+        "recovery_session"
+      ],
+      "semantic_axis": "credential_class"
+    },
+    {
+      "context": "schemas/service-operation-dtos.schema.json#/$defs/SessionGrantMetadata/allOf/0/if/properties/credential_class",
+      "allowed_values": [
+        "recovery_session"
+      ],
+      "semantic_axis": "credential_class"
+    },
+    {
+      "context": "schemas/current-state.schema.json#/$defs/realm_genesis_state_value/properties/security_class",
+      "allowed_values": [
+        "standard",
+        "high_assurance"
+      ],
+      "semantic_axis": "security_class"
     }
   ],
   "ordered_tier_fields": [
     {
-      "field": "risk_tier",
+      "field": "freshness_risk_tier",
       "allowed_values": [
         "high",
         "critical"
@@ -385,7 +529,7 @@
         "high",
         "critical"
       ],
-      "comparison_semantics": "A greater risk_tier requires at least as strict freshness and authorization handling."
+      "comparison_semantics": "A higher freshness risk requires at least as strict freshness and authorization handling."
     },
     {
       "field": "trust_tier",
@@ -400,6 +544,20 @@
         "high"
       ],
       "comparison_semantics": "Invite quarantine trust increases from low through discovery to high; a higher tier may relax review handling only where the consent policy explicitly permits it."
+    },
+    {
+      "field": "action_risk_tier",
+      "allowed_values": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "strict_order": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "comparison_semantics": "Increasing risk tightens the required capability checks. Unknown actions default to high risk without acquiring authorization."
     }
   ],
   "semantic_axis_declarations": [

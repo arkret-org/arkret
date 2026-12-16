@@ -147,7 +147,7 @@ class CanonicalWireSourceLintTest(unittest.TestCase):
 
     def test_key_backup_generation_string_fails(self) -> None:
         def mutate(schema) -> None:
-            schema["properties"]["source_commit_ref"]["properties"]["device_generation_ref"] = {
+            schema["properties"]["source_commit_ref"]["properties"]["device_generation"] = {
                 "type": "string",
             }
 

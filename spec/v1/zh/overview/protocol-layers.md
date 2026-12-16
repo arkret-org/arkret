@@ -49,7 +49,7 @@ Blob-backed long text。**分层不是 conformance 声明单位**：v1 没有、
 `collaboration_base` 对应的 profile id，实现的 conformance 声明一律通过
 [`conformance-profiles.json`](../../artifacts/profiles/conformance-profiles.json) 的 implementation
 profile 作出（协作对象由 `ak.profile.full_client.v1` 一类 profile 覆盖）。分层的规范作用只有两条：
-[`protocol-layer-registry.json`](../../artifacts/registry/protocol-layer-registry.json) 对每个 active
+[`contract-registry.json#/event_kind_registry/protocol_layers`](../../artifacts/registry/contract-registry.json) 对每个 active
 Event.kind 的唯一归属，以及本节开头的依赖方向约束。只覆盖 Kernel 层 kind 的实现 MAY 完全不理解上述
 协作 payload。
 
@@ -66,7 +66,7 @@ transport、资源上限与 vectors，不得把领域特例写回 Kernel gate。
 
 ### 1.4 Event.kind 的机器归属
 
-[`protocol-layer-registry.json`](../../artifacts/registry/protocol-layer-registry.json) 是全部
+[`contract-registry.json#/event_kind_registry/protocol_layers`](../../artifacts/registry/contract-registry.json) 是全部
 active `Event.kind` 的穷尽分类真源。每个 kind 必须且只能出现在 `kernel`、
 `collaboration_base`、`extension` 之一。新增或移动 kind 时，受影响的 conformance profile、向量以及引用该 kind 的 Extension Manifest MUST 在同一变更中更新。仅修改正文描述不构成有效分层。
 

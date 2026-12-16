@@ -38,7 +38,7 @@ SIGNATURE_ALG_PATH = ARTIFACTS / "registry" / "signature-alg-registry.json"
 FIXTURE_PATH = ARTIFACTS / "fixtures" / "final-conformance-closure-fixture.json"
 PROSE_PATH = SPEC / "zh" / "extensions" / "applet-integration.md"
 
-OPERATION_ID = "ak.edge.applet.command.transaction.v1"
+OPERATION_ID = "ak.edge.applet.transaction.command.submit.v1"
 VECTOR_ID = "ak.vector.applet.transaction_delivery_authentication_record_digest.v1"
 DIRECTIONS = {"node_to_applet", "applet_to_arkret_inbound"}
 
@@ -171,7 +171,7 @@ def _derived_expectations(transaction: dict[str, Any], case: dict[str, Any]) -> 
     install = case.get("active_install", {})
     expected = {
         "operation_id": OPERATION_ID if (transaction.get("method"), transaction.get("path"))
-        == ("POST", "/_arkret/edge/applet/transactions") else None,
+        == ("POST", "/_arkret/edge/applets/transactions") else None,
         "source_id": transaction.get("source_id_header"),
         "destination_id": transaction.get("destination_id_header"),
         "verification_method": transaction.get("keyid"),
@@ -284,6 +284,11 @@ def _scenario_components(
         for row in scenario.get("conditional_covered_components", [])
         if isinstance(row, dict)
     )
+    # Both registered delivery KATs are same-domain Applet POSTs.
+    # The service scenario also covers cross-domain and provider requests.
+    components.difference_update({
+        "source-trust-domain", "destination-trust-domain", "provider-id", "mimi-room-uri",
+    })
     components.discard(None)
     if not components:
         return [], [f"{scenario_id} resolves to an empty covered set"]

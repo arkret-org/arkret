@@ -432,12 +432,11 @@
   ],
   "timestamp_gate_cases": [
     {
-      "name": "realm_equal",
+      "name": "collaboration_clock_valid",
       "event": {
         "kind": "ak.mls.genesis",
         "created_at": "2026-10-02T12:41:42.285Z",
         "payload": {
-          "created_at": "2026-10-02T12:41:42.285Z",
           "governance_binding": {
             "effective_scope": {
               "kind": "realm"
@@ -459,12 +458,37 @@
       "verified_realm_purpose": "collaboration"
     },
     {
-      "name": "realm_outer_one_ms_later",
+      "name": "collaboration_clock_duplicate",
       "event": {
         "kind": "ak.mls.genesis",
         "created_at": "2026-10-02T12:41:42.286Z",
         "payload": {
-          "created_at": "2026-10-02T12:41:42.285Z",
+          "governance_binding": {
+            "effective_scope": {
+              "kind": "realm"
+            }
+          },
+          "created_at": "2026-10-02T12:41:42.286Z"
+        },
+        "producer_proof": {
+          "created_at": "2026-10-02T12:41:43.000Z"
+        }
+      },
+      "committed_at": "2026-10-02T12:41:44.000Z",
+      "expected": {
+        "timestamp_gate_passes": false,
+        "mismatch_error_code": "schema_violation",
+        "mismatch_reason_code": null,
+        "mismatch_accepted_effects": [],
+        "timestamp_eligible_as_accepted_winner": false
+      },
+      "verified_realm_purpose": "collaboration"
+    },
+    {
+      "name": "collaboration_clock_missing",
+      "event": {
+        "kind": "ak.mls.genesis",
+        "payload": {
           "governance_binding": {
             "effective_scope": {
               "kind": "realm"
@@ -478,7 +502,7 @@
       "committed_at": "2026-10-02T12:41:44.000Z",
       "expected": {
         "timestamp_gate_passes": false,
-        "mismatch_error_code": "failed_precondition",
+        "mismatch_error_code": "schema_violation",
         "mismatch_reason_code": null,
         "mismatch_accepted_effects": [],
         "timestamp_eligible_as_accepted_winner": false
@@ -486,39 +510,11 @@
       "verified_realm_purpose": "collaboration"
     },
     {
-      "name": "realm_payload_one_ms_later",
+      "name": "sidecar_clock_valid",
       "event": {
         "kind": "ak.mls.genesis",
         "created_at": "2026-10-02T12:41:42.285Z",
         "payload": {
-          "created_at": "2026-10-02T12:41:42.286Z",
-          "governance_binding": {
-            "effective_scope": {
-              "kind": "realm"
-            }
-          }
-        },
-        "producer_proof": {
-          "created_at": "2026-10-02T12:41:43.000Z"
-        }
-      },
-      "committed_at": "2026-10-02T12:41:44.000Z",
-      "expected": {
-        "timestamp_gate_passes": false,
-        "mismatch_error_code": "failed_precondition",
-        "mismatch_reason_code": null,
-        "mismatch_accepted_effects": [],
-        "timestamp_eligible_as_accepted_winner": false
-      },
-      "verified_realm_purpose": "collaboration"
-    },
-    {
-      "name": "sidecar_equal",
-      "event": {
-        "kind": "ak.mls.genesis",
-        "created_at": "2026-10-02T12:41:42.285Z",
-        "payload": {
-          "created_at": "2026-10-02T12:41:42.285Z",
           "governance_binding": {
             "effective_scope": {
               "kind": "realm"
@@ -540,12 +536,37 @@
       "verified_realm_purpose": "sidecar"
     },
     {
-      "name": "sidecar_outer_one_ms_later",
+      "name": "sidecar_clock_duplicate",
       "event": {
         "kind": "ak.mls.genesis",
         "created_at": "2026-10-02T12:41:42.286Z",
         "payload": {
-          "created_at": "2026-10-02T12:41:42.285Z",
+          "governance_binding": {
+            "effective_scope": {
+              "kind": "realm"
+            }
+          },
+          "created_at": "2026-10-02T12:41:42.286Z"
+        },
+        "producer_proof": {
+          "created_at": "2026-10-02T12:41:43.000Z"
+        }
+      },
+      "committed_at": "2026-10-02T12:41:44.000Z",
+      "expected": {
+        "timestamp_gate_passes": false,
+        "mismatch_error_code": "schema_violation",
+        "mismatch_reason_code": null,
+        "mismatch_accepted_effects": [],
+        "timestamp_eligible_as_accepted_winner": false
+      },
+      "verified_realm_purpose": "sidecar"
+    },
+    {
+      "name": "sidecar_clock_missing",
+      "event": {
+        "kind": "ak.mls.genesis",
+        "payload": {
           "governance_binding": {
             "effective_scope": {
               "kind": "realm"
@@ -559,7 +580,7 @@
       "committed_at": "2026-10-02T12:41:44.000Z",
       "expected": {
         "timestamp_gate_passes": false,
-        "mismatch_error_code": "failed_precondition",
+        "mismatch_error_code": "schema_violation",
         "mismatch_reason_code": null,
         "mismatch_accepted_effects": [],
         "timestamp_eligible_as_accepted_winner": false
@@ -567,39 +588,11 @@
       "verified_realm_purpose": "sidecar"
     },
     {
-      "name": "sidecar_payload_one_ms_later",
+      "name": "call_clock_valid",
       "event": {
         "kind": "ak.mls.genesis",
         "created_at": "2026-10-02T12:41:42.285Z",
         "payload": {
-          "created_at": "2026-10-02T12:41:42.286Z",
-          "governance_binding": {
-            "effective_scope": {
-              "kind": "realm"
-            }
-          }
-        },
-        "producer_proof": {
-          "created_at": "2026-10-02T12:41:43.000Z"
-        }
-      },
-      "committed_at": "2026-10-02T12:41:44.000Z",
-      "expected": {
-        "timestamp_gate_passes": false,
-        "mismatch_error_code": "failed_precondition",
-        "mismatch_reason_code": null,
-        "mismatch_accepted_effects": [],
-        "timestamp_eligible_as_accepted_winner": false
-      },
-      "verified_realm_purpose": "sidecar"
-    },
-    {
-      "name": "call_equal",
-      "event": {
-        "kind": "ak.mls.genesis",
-        "created_at": "2026-10-02T12:41:42.285Z",
-        "payload": {
-          "created_at": "2026-10-02T12:41:42.285Z",
           "governance_binding": {
             "effective_scope": {
               "kind": "call"
@@ -620,17 +613,17 @@
       }
     },
     {
-      "name": "call_outer_one_ms_later",
+      "name": "call_clock_duplicate",
       "event": {
         "kind": "ak.mls.genesis",
         "created_at": "2026-10-02T12:41:42.286Z",
         "payload": {
-          "created_at": "2026-10-02T12:41:42.285Z",
           "governance_binding": {
             "effective_scope": {
               "kind": "call"
             }
-          }
+          },
+          "created_at": "2026-10-02T12:41:42.286Z"
         },
         "producer_proof": {
           "created_at": "2026-10-02T12:41:43.000Z"
@@ -639,19 +632,17 @@
       "committed_at": "2026-10-02T12:41:44.000Z",
       "expected": {
         "timestamp_gate_passes": false,
-        "mismatch_error_code": "failed_precondition",
+        "mismatch_error_code": "schema_violation",
         "mismatch_reason_code": null,
         "mismatch_accepted_effects": [],
         "timestamp_eligible_as_accepted_winner": false
       }
     },
     {
-      "name": "call_payload_one_ms_later",
+      "name": "call_clock_missing",
       "event": {
         "kind": "ak.mls.genesis",
-        "created_at": "2026-10-02T12:41:42.285Z",
         "payload": {
-          "created_at": "2026-10-02T12:41:42.286Z",
           "governance_binding": {
             "effective_scope": {
               "kind": "call"
@@ -665,7 +656,7 @@
       "committed_at": "2026-10-02T12:41:44.000Z",
       "expected": {
         "timestamp_gate_passes": false,
-        "mismatch_error_code": "failed_precondition",
+        "mismatch_error_code": "schema_violation",
         "mismatch_reason_code": null,
         "mismatch_accepted_effects": [],
         "timestamp_eligible_as_accepted_winner": false

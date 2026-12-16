@@ -69,7 +69,7 @@
         "realm_id",
         "current_generation",
         "current_service_id",
-        "last_handoff_ref",
+        "last_handoff_id",
         "realm_stream_head",
         "nonce",
         "expires_at",
@@ -85,7 +85,7 @@
         "current_service_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
-        "last_handoff_ref": {
+        "last_handoff_id": {
           "oneOf": [
             {
               "$ref": "./common-ids.schema.json#/$defs/realm_authority_handoff_id"
@@ -174,7 +174,7 @@
               "current_generation": {
                 "const": "0"
               },
-              "last_handoff_ref": {
+              "last_handoff_id": {
                 "type": "null"
               }
             }

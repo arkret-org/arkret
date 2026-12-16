@@ -51,7 +51,7 @@ CAS revision / create-once key 的不同 Event 按 branch 的 `concurrency.confl
 
 六种 actor-private Event 统一提交到 `ak.self.actor_private_events.command.submit.v1`（`POST /_arkret/self/actor-private-events`）。
 Station 基线操作包 `ak.operation_bundle.station.http_core_active.v1` 提供此操作。请求按 closed
-`service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitRequestBody` 只携一个原签 `event`，其 `kind`
+`service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitRequestBody` 的请求体直接是原签 EventEnvelope，不增加 `event` 包装。该事件，其 `kind`
 是 §1 的六类之一。服务 MUST 按 §2 验证已认证 caller 是 Event 的实际签名 actor，并逐字校验原签 Event。
 按 `storage_owner.account_id_source` 选出的 AccountId 的 `station_id` MUST 等于本服务，否则返回
 `param_invalid` 且零写入。通过校验后，在同一私有事务求值 `concurrency`、保存 `value_projection` 和首次接纳响应。
@@ -87,7 +87,7 @@ Realm 状态。只有 exact retry 命中已经存在的相同 outcome 时可以�
 | `ak.agent.action_reject` | `envelope.actor_id.account_id` | `(controller AccountId, agent_id, rejection_id)` | rejection-id create-once + target-state CAS |
 | `ak.agent.participation.set` | `envelope.actor_id.account_id` | `(controller AccountId, agent_id, target_scope)` | `expected_server_revision` CAS |
 | `ak.device.push_route` | `payload.account_id` | `(AccountId, device_id, push_route)` | `expected_server_revision` CAS |
-| `ak.read_cursor.advance` | `payload.actor_id.account_id` | `(AccountId, realm_id, canonical read_scope)` | causal → concurrent HLC → equal-HLC device id |
+| `ak.read_cursor.advance` | `envelope.actor_id.account_id` | `(AccountId, realm_id, canonical read_scope)` | causal → concurrent HLC → equal-HLC device id |
 
 ### 3.1 Account Data（含个人 blocklist）
 
@@ -115,11 +115,11 @@ high-water。
 `ak.device.push_route` 的 active 与 revoked 是互斥 whole-value。其唯一 CAS 字段是
 `expected_server_revision`；接受后 revision 加一。revoked tombstone 必须移除 target、gateway、
 encryption key、capabilities 与 expiry。任何 route queue / gateway 可见动作都必须发生在私有 CAS
-成功之后；CAS 或 owner binding 失败时不得先行注册或撤销 provider route。
+成功之后；CAS 或 owner binding 失败时不得先行注册或撤销 provider route。首次写入仅允许由注册或注销请求内联提交，按 [推送注册](../discovery/push-notifications.md) §3.1 核对原签意图、冻结交接并按当前步骤核销。私有 revision 记载已接受的意图，不能作为网关已安装的证明。
 
 ### 3.4 Read cursor
 
-`ak.read_cursor.advance` 不使用 revision CAS。服务先比较 position 的支配关系：两个 position Event 提交在
+`ak.read_cursor.advance` 只接受本人账号设备原签。账号取信封 actor，Realm 取 `scope_ref.realm_id`，设备取已验证的 `producer_proof.verification_method` 片段。任一缺失、非设备签名或跨账号、跨 Realm 均拒绝。本人 marker 省略可由当前会话唯一恢复的 actor，必须保留胜出设备。该事件不使用 revision CAS。服务先比较 position 的支配关系：两个 position Event 提交在
 同一 `CommitStreamRef` 上时 `stream_position` 大者支配；不同 stream 或同一 Event 互不支配，才比较 HLC，HLC
 相等才以 `device_id` 字典序决胜（[`../discovery/read-receipts.md` §6.5](../discovery/read-receipts.md)）。
 Station 不持有 position 的已提交坐标时以 universal `temporarily_unavailable` 零写入拒绝，不能改变 durable

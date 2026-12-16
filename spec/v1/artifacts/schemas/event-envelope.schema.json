@@ -180,7 +180,7 @@
           "$ref": "#/$defs/grant_ref"
         },
         {
-          "$ref": "#/$defs/event_ref"
+          "$ref": "#/$defs/event_id"
         },
         {
           "$ref": "#/$defs/did_delegation_ref"
@@ -412,7 +412,7 @@
               ],
               "properties": {
                 "id": {
-                  "$ref": "#/$defs/event_ref"
+                  "$ref": "#/$defs/event_id"
                 },
                 "role": {
                   "const": "direct_conversation_binding"
@@ -460,7 +460,7 @@
               ],
               "properties": {
                 "id": {
-                  "$ref": "#/$defs/event_ref"
+                  "$ref": "#/$defs/event_id"
                 },
                 "role": {
                   "const": "direct_conversation_founding_unit"
@@ -4501,7 +4501,7 @@
       "type": "string",
       "pattern": "^ak:space:[A-Za-z0-9_-]{44}$"
     },
-    "event_ref": {
+    "event_id": {
       "type": "string",
       "pattern": "^ak:event:[A-Za-z0-9_-]{44}$",
       "description": "Complete Event reference carrying the suite wire_code and all 32 digest octets. It is suitable for authorization, equality, deduplication, StreamCommit coverage, and exact replay after normal recomputation and acceptance checks."
@@ -4535,7 +4535,7 @@
       "description": "Content-addressed accepted-at membership compensation delegation. It is valid only for ak.member.state leave/remove submitted with the matching closed Event submission transport-only membership_compensation_evidence carrier and registered single-use evaluator. This carrier is not a private workspace and has no participant semantics. The lowercase hex suffix is the sole wire carrier of the delegation digest (encoding.md 4.0.1)."
     },
     "semantic_ref": {
-      "description": "Closed business-reference union. authorized_by names a stable GrantId; all other roles name an immutable Event. Commit continuity is carried only by StreamCommit.previous_commit_ref.",
+      "description": "Closed business-reference union. authorized_by names a stable GrantId; all other roles name an immutable Event. Commit continuity is carried only by StreamCommit.previous_commit_id.",
       "anyOf": [
         {
           "type": "object",
@@ -4566,7 +4566,7 @@
           ],
           "properties": {
             "id": {
-              "$ref": "#/$defs/event_ref"
+              "$ref": "#/$defs/event_id"
             },
             "role": {
               "enum": [
@@ -4607,7 +4607,7 @@
           "description": "DID URL of the signing key for this non-Event detached proof. Same pattern as $defs/event_proof.verification_method; semantics are decoupled from Event proof (see $defs/event_proof for the Event-only shape)."
         },
         "payload_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
           "description": "Generic non-Event detached-proof hash. This $defs/proof shape is reused by non-Event schemas; Event.properties.producer_proof references $defs/event_proof and MUST use event_digest instead."
         },
         "created_at": {
@@ -4648,7 +4648,7 @@
         "signature": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]{86}$",
-          "description": "Default Ed25519 raw unpadded Base64URL signature; verifier reconstructs fixed protected header {\"alg\":\"Ed25519\"}."
+          "description": "Unpadded Base64URL encoding of the raw Ed25519 signature over RFC 8785 canonical bytes of the registered binding object. No JOSE header or Base64URL wrapping of the signing input."
         }
       },
       "additionalProperties": false,
@@ -4722,7 +4722,7 @@
         "signature": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]{86}$",
-          "description": "Default Ed25519 raw unpadded Base64URL signature; verifier reconstructs fixed protected header {\"alg\":\"Ed25519\"}."
+          "description": "Unpadded Base64URL encoding of the raw Ed25519 signature over RFC 8785 canonical bytes of the registered binding object. No JOSE header or Base64URL wrapping of the signing input."
         }
       },
       "additionalProperties": false,

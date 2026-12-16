@@ -17,7 +17,7 @@
         "request_id",
         "creation_scope",
         "registration_ref",
-        "creation_authorization_ref",
+        "creation_authorization_grant_id",
         "initial_resolution",
         "method_history_evidence",
         "control_method_kid",
@@ -50,7 +50,7 @@
         "registration_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
-        "creation_authorization_ref": {
+        "creation_authorization_grant_id": {
           "$ref": "./common-ids.schema.json#/$defs/grant_id"
         },
         "initial_resolution": {
@@ -103,7 +103,7 @@
         "request_id",
         "creation_scope",
         "registration_ref",
-        "creation_authorization_ref",
+        "creation_authorization_grant_id",
         "initial_resolution",
         "method_history_evidence",
         "control_method_kid",
@@ -135,7 +135,7 @@
         "registration_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
-        "creation_authorization_ref": {
+        "creation_authorization_grant_id": {
           "$ref": "./common-ids.schema.json#/$defs/grant_id"
         },
         "initial_resolution": {
@@ -294,8 +294,8 @@
         "expected_generation",
         "new_generation",
         "new_service_id",
-        "new_registration_ref",
-        "management_authorization_ref",
+        "new_registration_event_id",
+        "management_authorization_grant_id",
         "new_service_signature",
         "next_resolution",
         "method_history_evidence",
@@ -326,10 +326,11 @@
         "new_service_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
-        "new_registration_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        "new_registration_event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id",
+          "x-arkret-preimage-commitment": "fixed_event"
         },
-        "management_authorization_ref": {
+        "management_authorization_grant_id": {
           "$ref": "./common-ids.schema.json#/$defs/grant_id"
         },
         "new_service_signature": {
@@ -365,8 +366,8 @@
         "expected_generation",
         "new_generation",
         "new_service_id",
-        "new_registration_ref",
-        "management_authorization_ref",
+        "new_registration_event_id",
+        "management_authorization_grant_id",
         "next_resolution",
         "method_history_evidence",
         "next_content_backup_recipient",
@@ -402,10 +403,10 @@
         "new_service_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
-        "new_registration_ref": {
+        "new_registration_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
-        "management_authorization_ref": {
+        "management_authorization_grant_id": {
           "$ref": "./common-ids.schema.json#/$defs/grant_id"
         },
         "next_resolution": {
@@ -698,7 +699,7 @@
         "candidate_digest",
         "manager_revision",
         "control_revision",
-        "device_generation_ref"
+        "device_generation"
       ],
       "properties": {
         "begin_ref": {
@@ -713,7 +714,7 @@
         "control_revision": {
           "$ref": "./current-state.schema.json#/$defs/revision"
         },
-        "device_generation_ref": {
+        "device_generation": {
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991

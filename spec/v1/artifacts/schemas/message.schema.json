@@ -88,7 +88,7 @@
         }
       },
       "required": [
-        "redaction_ref",
+        "redaction_event_id",
         "state_changed_at"
       ],
       "not": {
@@ -180,7 +180,7 @@
     "edited_at": {
       "$ref": "#/$defs/timestamp"
     },
-    "redaction_ref": {
+    "redaction_event_id": {
       "type": "string",
       "pattern": "^ak:event:[A-Za-z0-9_-]{44}$",
       "description": "Required when state=redacted; references the accepted ak.message.redact Event id that produced this state. A cross-object ak.redaction can never be the source: its payload class excludes Message targets, so this reference is single-valued and unambiguous (models/common-fields.md 5.1 Message exemption). MUST be absent for other states."
@@ -315,7 +315,7 @@
       },
       "additionalProperties": true,
       "not": {
-        "$comment": "Mirror of event-payload.schema.json $defs.content_block: reject discriminator field `type` (canonical: `kind`), composite child array name `blocks` (canonical: `parts`), and byte-count field `size` (canonical: `size_bytes`). Keeps materialized Message and Event payload schemas in lockstep so that the materialized Message.content cannot smuggle through wire-forbidden field names.",
+        "$comment": "The same closed ContentBlock contract applies to Event payloads and materialized messages.",
         "anyOf": [
           {
             "required": [
@@ -465,7 +465,17 @@
           "description": "Exchange binding for the verified Sidecar scope only. Carry in plaintext metadata when plaintext is allowed and MLS inactive, otherwise only within authenticated encrypted metadata."
         },
         "sidecar_exchange_ref": {
-          "$ref": "./event-payload.schema.json#/$defs/message_metadata/properties/sidecar_exchange_ref"
+          "type": "object",
+          "required": [
+            "request_event_id"
+          ],
+          "properties": {
+            "request_event_id": {
+              "$ref": "./common-ids.schema.json#/$defs/event_id",
+              "x-arkret-preimage-commitment": "fixed_event"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "not": {
@@ -523,7 +533,7 @@
           },
           {
             "required": [
-              "redaction_ref"
+              "redaction_event_id"
             ]
           },
           {
@@ -602,7 +612,7 @@
           },
           {
             "required": [
-              "redaction_ref"
+              "redaction_event_id"
             ]
           },
           {
@@ -640,7 +650,7 @@
         "verification_method",
         "public_key_base64url",
         "device_authorize_event_id",
-        "authorized_generation_ref"
+        "authorized_device_generation"
       ],
       "properties": {
         "account_id": {
@@ -659,8 +669,8 @@
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
-        "authorized_generation_ref": {
-          "$ref": "./recovery-session.schema.json#/$defs/pcr_generation_ref"
+        "authorized_device_generation": {
+          "$ref": "./recovery-session.schema.json#/$defs/device_generation"
         }
       },
       "additionalProperties": false

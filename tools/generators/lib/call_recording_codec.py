@@ -150,7 +150,7 @@ def header(artifact, start, source):
     # no serialized bool here is a production authorization assertion.
     if not re.fullmatch(r"0|[1-9][0-9]*", source["epoch"]):
         raise ValueError("source epoch")
-    state_event_id({"algorithm": "MLS", "group_state_ref": source["genesis_event_ref"]})
+    state_event_id({"algorithm": "MLS", "group_state_ref": source["genesis_event_id"]})
     prefix = unb64u(encryption["nonce_prefix"], 19)
     dimensions(artifact["size_bytes"], encryption["segment_bytes"])
     return encryption, prefix
@@ -255,15 +255,15 @@ def run_codec_case(kat, name):
         elif suffix == "prefix_short": encryption["nonce_prefix"] = b64u(bytes(18))
         elif suffix == "legacy_whole_algorithm": encryption["encryption_algorithm"] = ALGORITHM.removesuffix("_stream")
         elif suffix == "legacy_aes_stream_algorithm": encryption["encryption_algorithm"] = "mls_exporter_aead_aes_256_gcm_stream"
-        elif suffix == "scheme_mirror": encryption["scheme"] = "ak.blob.stream_aead.v1"
+        elif suffix == "scheme_mirror": encryption["encryption_profile"] = "ak.blob.stream_aead.v1"
         elif suffix == "plaintext_size_mirror": encryption["plaintext_size"] = 1041
         elif suffix == "missing_start_key_ref": del start["payload"]["capture_metadata"]["key_ref"]
         elif suffix == "changed_key_ref_encoding":
             raw = unb64u(encryption["key_ref"]["group_state_ref"][9:], 33)
             encryption["key_ref"]["group_state_ref"] = "sha256:" + raw[1:].hex()
         elif suffix == "wrong_source_scope": source["effective_scope"] = {"kind": "realm", "realm_id": "ak:realm:wrong"}
-        elif suffix == "wrong_source_event": source["group_state_event_ref"] = source["genesis_event_ref"]
-        elif suffix == "wrong_context_start": encryption["context"]["recording_start_event_id"] = source["genesis_event_ref"]
+        elif suffix == "wrong_source_event": source["group_state_event_ref"] = source["genesis_event_id"]
+        elif suffix == "wrong_context_start": encryption["context"]["recording_start_event_id"] = source["genesis_event_id"]
         elif suffix == "wrong_segment_bytes": encryption["segment_bytes"] = 2048
         elif suffix == "invalid_ciphertext_length_gap":
             artifact["size_bytes"] = encryption["segment_bytes"] + 17

@@ -42,8 +42,12 @@ class DurationContract1414Test(unittest.TestCase):
 
     def test_grant_constraint_duration_fields_bounds_and_rejections(self) -> None:
         validator = self.validator("grant-constraint.schema.json")
+        for key in ("max_duration_ms", "max_session_duration_ms"):
+            for value, valid in ((0, True), (MAX_SAFE_INTEGER, True), (-1, False), (1.5, False), (None, False)):
+                self.assertEqual(validator.is_valid({"constraint_kind": "temporal", "effect": "allow", key: value}), valid)
+        self.assertFalse(validator.is_valid({"constraint_kind": "temporal", "effect": "allow", "expires_after_ms": 1}))
         positive_fields = (
-            "expires_after_ms",
+            "period_ms",
             "timeout_ms",
             "claim_max_age_ms",
             "key_rotation_period_ms",
@@ -155,15 +159,13 @@ class DurationContract1414Test(unittest.TestCase):
         validator = self.validator("did-binding-contracts.schema.json", "/$defs/freshness_profile")
         base = {
             "freshness_profile_id": "ak.did_freshness.test.v1",
-            "risk_tier": "low",
+            "freshness_risk_tier": "high",
             "did_method_selector": ["*"],
             "fresh_for_ms": 300000,
-            "stale_grace_ms": 600000,
             "hard_expiry_ms": 3600000,
-            "stale_behavior": "accepted_without_network",
         }
         self.assertTrue(validator.is_valid(base))
-        self.assertTrue(validator.is_valid({**base, "fresh_for_ms": None, "stale_grace_ms": None, "hard_expiry_ms": None}))
+        self.assertTrue(validator.is_valid({**base, "fresh_for_ms": None, "hard_expiry_ms": None}))
         self.assertFalse(validator.is_valid({**base, "fresh_for_ms": 999}))
         self.assertFalse(validator.is_valid({**base, "fresh_for_ms": 0}))
         self.assertFalse(validator.is_valid({**base, "fresh_for_ms": MAX_SAFE_INTEGER + 1}))

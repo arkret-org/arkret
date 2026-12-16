@@ -23,9 +23,9 @@
   "registry_rules": [
     "clause_id values are stable and MUST NOT be reused after a clause is closed; retire a clause by setting status=inactive instead of deleting the row.",
     "source_anchor MUST be a repository-relative markdown path plus an existing heading slug. Prose SHA-256 section_digest locking is retired in favor of executable evidence traceability.",
-    "testability_grade=vector rows MUST list evidence_refs containing active vector ids from vector-registry.json. testability_grade=api_shape or audit rows MUST instead declare test_plan describing the non-vector proof.",
+    "testability_grade=vector rows MUST list evidence_event_ids containing active vector ids from vector-registry.json. testability_grade=api_shape or audit rows MUST instead declare test_plan describing the non-vector proof.",
     "A clause MUST NOT claim evidence it does not have: an obligation with no executable proof stays out of this registry rather than pointing at an unrelated vector.",
-    "A clause whose category is listed in coverage_scope.executable_fixture_categories MUST have executable fixture evidence for each of its evidence_refs. Adding such a clause without the fixture entry, or deleting the fixture entry, turns the security evidence gate red."
+    "A clause whose category is listed in coverage_scope.executable_fixture_categories MUST have executable fixture evidence for each of its evidence_event_ids. Adding such a clause without the fixture entry, or deleting the fixture entry, turns the security evidence gate red."
   ],
   "clauses": [
     {
@@ -35,7 +35,7 @@
       "source_anchor": "spec/v1/zh/conformance/encoding.md#2-canonical-json",
       "requirement": "Canonical JSON serialization (key order, number form, NFC strings, duplicate-key rejection) is the single encoding used for every digest, signature and canonical comparison.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.encoding.canonical_json.basic.v1",
         "ak.vector.encoding.canonical_json.nested.v1",
         "ak.vector.encoding.canonical_json.utf16_supplementary_order.v1",
@@ -59,7 +59,7 @@
       "source_anchor": "spec/v1/zh/conformance/encoding.md#3-digest-suite",
       "requirement": "Digest suite identifiers, canonical event digest computation and the bytewise tie-break order are fixed; implementations MUST NOT substitute another hash encoding or comparison direction.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.encoding.digest.blake3.v1",
         "ak.vector.event_id.content_bound.v1"
       ]
@@ -71,7 +71,7 @@
       "source_anchor": "spec/v1/zh/conformance/encoding.md#6-detached-signature",
       "requirement": "The signature carrier MUST cryptographically protect its algorithm selection, and the binding payload MUST bind domain and audience; a signature valid for one algorithm, domain or audience MUST NOT verify for another. Section 6.0.2 fixes one construction for every registered proof context: the unsigned projection deletes the proof carrier member rather than nulling it and never defaults an absent optional, an absent optional binding field is omitted rather than written as null, audience is a single string or a duplicate-free array with the single-value form mandatory for one audience, and the context constant is a binding object member rather than a JWS header parameter, so a signature valid under one object family's context MUST NOT verify for another.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.encoding.signature_binding_payload.v1",
         "ak.vector.encoding.signature_binding_payload_domain.v1",
         "ak.vector.encoding.signature_binding_payload_audience.v1",
@@ -86,7 +86,7 @@
       "source_anchor": "spec/v1/zh/conformance/encoding.md#7-时间",
       "requirement": "HLC well-formedness, logical-counter overflow handling and the causal-first usage boundary: HLC breaks ties between causally incomparable items only and MUST NOT select a winner in shared protocol state.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.encoding.hlc_order.v1",
         "ak.vector.encoding.hlc_logical_overflow.v1",
         "ak.vector.encoding.reject_malformed_hlc.v1"
@@ -99,7 +99,7 @@
       "source_anchor": "spec/v1/zh/conformance/encoding.md#8-cursor",
       "requirement": "The complete decoded cursor body, including private fields, is limited to 4,096 UTF-8 bytes. Cursors are opaque server-issued tokens bound to their query scope; clients MUST NOT parse or forge them and cross-scope replay MUST be rejected. Unknown handles, including a fresh foreign-service handle, fail with cursor_integrity_invalid before server-side advancement. Foreign-service and local-tamper recovery remain independent cases and preserve verified Commits, MLS private state and delivery ACKs through durable fresh-process readback.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.encoding.cursor_opaque.core.v1",
         "ak.vector.encoding.reject_invalid_cursor.core.v1",
         "ak.vector.sync.cursor_binding.v1",
@@ -111,9 +111,9 @@
       "status": "active",
       "category": "wire",
       "source_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md#23-应用载荷加密",
-      "requirement": "Application envelopes are closed {version,content_type,encryption_scheme,encryption_context,ciphertext}; current registered epoch-content AEAD authenticates the reconstructed original outer Event and historical accepted scope/producer context, salt/root/key commitments and durable protection dependencies. Unknown schemes, altered metadata, incomplete dependencies and plaintext downgrade fail closed with no partial effects. MLS activation remains irreversible. Exact KDF/AAD and retained-content history use content-history.md.",
+      "requirement": "Application envelopes are closed {version,content_type,encryption_profile,encryption_context,ciphertext}; current registered epoch-content AEAD authenticates the reconstructed original outer Event and historical accepted scope/producer context, salt/root/key commitments and durable protection dependencies. Unknown schemes, altered metadata, incomplete dependencies and plaintext downgrade fail closed with no partial effects. MLS activation remains irreversible. Exact KDF/AAD and retained-content history use content-history.md.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.crypto.content_history.v1",
         "ak.vector.encoding.encrypted_envelope_digest.v1"
       ]
@@ -125,7 +125,7 @@
       "source_anchor": "spec/v1/zh/sync/api-conventions.md#2-http-传输与编码",
       "requirement": "Transport encoding bounds: Content-Encoding is forbidden on non-streaming JSON operations and every size limit MUST be enforced before the body is fully buffered or parsed.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.scalability.content_encoding_forbidden.v1",
         "ak.vector.scalability.http_body_preparse_limit.v1",
         "ak.vector.scalability.operation_body_size_limit.v1",
@@ -148,7 +148,7 @@
       "source_anchor": "spec/v1/zh/sync/api-conventions.md#6-幂等",
       "requirement": "Every write operation declares a machine-readable idempotency mechanism and retry safety; clients MUST NOT be left to guess the recovery path of an uncertain outcome. Committed-replication dependency_missing is an unfinished position: retry the original complete canonical body after verified repair without rewriting successful positions or bypassing current transport, origin binding or recipient authority; existing terminal idempotency retention remains at least 24 hours. Recovery scope reconciliation uses canonical_hash/full_body at the outer principal/operation layer, independently of the durable subject/episode/nonce intent. Stable I excludes current route and delivery challenge. Source renewal or polling uses a fresh challenge and outer body; the original pending observation stays immutable, and the inner intent may reach its original terminal without duplicate effects.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.api.request_idempotency.v1",
         "ak.vector.federation.terminal_replication_authority.v1",
         "ak.vector.crypto.content_history.v1"
@@ -161,7 +161,7 @@
       "source_anchor": "spec/v1/zh/sync/api-conventions.md#3-认证",
       "requirement": "All current-v1 self endpoints require sender-constrained proof of possession. Bare bearer session grants MUST NOT authenticate a protected request.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.session.pop_presentation.v1",
         "ak.vector.session.bare_bearer_rejected_protected.v1",
         "ak.vector.session.dpop_target_uri_binding.v1",
@@ -174,9 +174,9 @@
       "status": "active",
       "category": "security",
       "source_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md#23-应用载荷加密",
-      "requirement": "Application envelopes are closed {version,content_type,encryption_scheme,encryption_context,ciphertext}; current registered epoch-content AEAD authenticates the reconstructed original outer Event and historical accepted scope/producer context, salt/root/key commitments and durable protection dependencies. Unknown schemes, altered metadata, incomplete dependencies and plaintext downgrade fail closed with no partial effects. MLS activation remains irreversible. Exact KDF/AAD and retained-content history use content-history.md.",
+      "requirement": "Application envelopes are closed {version,content_type,encryption_profile,encryption_context,ciphertext}; current registered epoch-content AEAD authenticates the reconstructed original outer Event and historical accepted scope/producer context, salt/root/key commitments and durable protection dependencies. Unknown schemes, altered metadata, incomplete dependencies and plaintext downgrade fail closed with no partial effects. MLS activation remains irreversible. Exact KDF/AAD and retained-content history use content-history.md.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.crypto.content_history.v1",
         "ak.vector.e2ee.ciphertext_write_before_activation_rejected.v1",
         "ak.vector.e2ee.mls_activation_irreversible.v1",
@@ -191,7 +191,7 @@
       "source_anchor": "spec/v1/zh/discovery/discovery-directory.md#2-可索引条件normative",
       "requirement": "Directory v1 is read-only and exposes only closed public Realm metadata through describe, search and exact resolve. It registers no announce, withdraw, ingest proof or governance-authority surface; hidden, expired and unknown Realm locators remain indistinguishable, and no query result is authorization evidence.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.directory.public_realm_search.v1"
       ]
     },
@@ -200,9 +200,9 @@
       "status": "active",
       "category": "authorization",
       "source_anchor": "spec/v1/zh/authz/capabilities.md#10-issuer-authority",
-      "requirement": "For ordinary grant/root lineage (the dedicated owned_agent terminal source has its own registered contract): A grant stays within the union of the authorities its issuer_authority_refs name and within their per-action validity window. A grant without ordinary authority_control cannot be a grant ref; a ref with authority_regrant_allowed=false can issue only an explicitly terminal max_authority_depth=0 child. A grant ref supplies issuer authority only when its concrete subject ActorId equals the child issuer ActorId in full; nonpreceding parent sources, excessive depth, inactive refs and same-DID cross-Station replay MUST fail closed rather than widen the effective permission set. A first-issued grant whose ancestor no longer authorizes uses failed_precondition with grant_exceeds_issuer_authority; other security operations use capability_denied without disclosing inaccessible ancestor state. A realm_root ref is valid only while the authority-root current state's current authority_generation still equals the generation the ref carries, read under the registered inclusion proof at a StreamCommit basis; that delegation generation advances only on ak.realm.authority.reset and MUST NOT be conflated with the governing Station tenure governance_generation, so a planned Station handoff MUST NOT invalidate any grant and a controller transfer MUST leave every child grant valid. The closed root current includes authority_event_ref: genesis create initially, replaced only by authority reset, retained across controller transfer and Station handoff. Root CAS digests include all four members. The managed Applet terminal relationship has one closed executor rebinding from parent Service to its accepted Realm actor subject; every other narrowing rule stays effective. This is not general delegation. Immutable parent sources strictly precede child creation, so the lineage is acyclic without DFS; all ordinary parents reduce to one current Realm root. Each explicit finite root authorization uses this acceptance time plus its effective lifetime; finite upstream windows cannot be extended, and action-resource coverage retains the union of its real source windows. At admission and current evaluation, nonempty ordinary parent allow paths match every ordered issuing-principal DID on each contributing branch at the original edge. Missing source evidence cannot grant permission.",
+      "requirement": "For ordinary grant/root lineage (the dedicated owned_agent terminal source has its own registered contract): A grant stays within the union of the authorities its issuer_authority_refs name and within their per-action validity window. A grant without ordinary authority_control cannot be a grant ref; a ref with authority_regrant_allowed=false can issue only an explicitly terminal max_authority_depth=0 child. A grant ref supplies issuer authority only when its concrete subject ActorId equals the child issuer ActorId in full; nonpreceding parent sources, excessive depth, inactive refs and same-DID cross-Station replay MUST fail closed rather than widen the effective permission set. A first-issued grant whose ancestor no longer authorizes uses failed_precondition with grant_exceeds_issuer_authority; other security operations use capability_denied without disclosing inaccessible ancestor state. A realm_root ref is valid only while the authority-root current state's current authority_generation still equals the generation the ref carries, read under the registered inclusion proof at a StreamCommit basis; that delegation generation advances only on ak.realm.authority.reset and MUST NOT be conflated with the governing Station tenure governance_generation, so a planned Station handoff MUST NOT invalidate any grant and a controller transfer MUST leave every child grant valid. The closed root current includes authority_event_id: genesis create initially, replaced only by authority reset, retained across controller transfer and Station handoff. Root CAS digests include all four members. The managed Applet terminal relationship has one closed executor rebinding from parent Service to its accepted Realm actor subject; every other narrowing rule stays effective. This is not general delegation. Immutable parent sources strictly precede child creation, so the lineage is acyclic without DFS; all ordinary parents reduce to one current Realm root. Each explicit finite root authorization uses this acceptance time plus its effective lifetime; finite upstream windows cannot be extended, and action-resource coverage retains the union of its real source windows. At admission and current evaluation, nonempty ordinary parent allow paths match every ordered issuing-principal DID on each contributing branch at the original edge. Missing source evidence cannot grant permission.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.capability.authority_order_depth.v1",
         "ak.vector.capability.authority_lifetime.v1",
         "ak.vector.capability.issuer_authority_bound.v1",
@@ -216,7 +216,7 @@
       "source_anchor": "spec/v1/zh/models/event-and-patch.md#431-patch-冲突",
       "requirement": "Field patches apply atomically against the declared pre-state; a partially applied patch or an unbound pre-state MUST be rejected. $op=\"unset\" MUST NOT remove a registered redactable content-carrier slot, while $op=\"set\" on the same slot and $op=\"unset\" on metadata paths MUST be accepted. A patch path MUST NOT address a reducer-managed field of the target object kind; the per-object forbidden set and its universal minimum set are read from registry/reducer-managed-path-registry.json, never re-derived from prose.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.patch.path_grammar_bounds.v1",
         "ak.vector.relation.effective_scope_reducer_managed.v1"
       ]
@@ -228,7 +228,7 @@
       "source_anchor": "spec/v1/zh/crypto-media/call-state.md#4-会议状态事件",
       "requirement": "Call transitions retain their registered matrix, terminal absorption, exact replay and whole-axis CAS. Direct answers reuse the endpoint-signed join Event with an exact signed per-holder invitation digest and expiry. The holder Station rechecks current consent and the governance Station serializes admission, preventing new uses after expiry, duplicate consumption and competing accepted legs. Roster join/leave use complete ActorId and real EndpointId; account identity includes principal_id and station_id. Public participant_binding contains expires_at/issuer_kid/signature and signs the exact nine fields scope_ref,call_id,focus_id,actor_id,endpoint,participant_id,expires_at,media,issuer_kid. Refresh resolves the accepted active full actor/device/participant at a current cut and preserves historical issuer verification and independent permissions; anonymous aliases, private subject receipts and their digests are not protocol inputs. A moderator cannot force a participant to mute. Call roster/moderation current is the complete effective entries plus last_source, not accumulated history: leave/restore advance the whole-axis revision even when empty, restore preserves kick, exact full ActorId/device isolates targets, and each effective SFU binding retains its original issuer key. Ordinary reads are complete authority Snapshots with explicit context and omission trust limits. Capture start atomically creates permission and pending result; stop is one-way and source-derived. Only ready/failed result writes carry scalar expected_commit_id against the artifact axis. Complete result currents are status plus branch-specific details, and recording ready details contain only the signed artifact. Actual Service signer provenance and the exact original selected initiator grant remain independently enforced; historical approval/quota fulfillment is not repeated at publication. Retained participants can retrieve exact signed removal indices before media lease recovery.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.call_state.transition_matrix.v1",
         "ak.vector.call_state.terminal_absorbing.v1",
         "ak.vector.call_state.replay_same_state_noop.v1",
@@ -246,7 +246,7 @@
       "source_anchor": "spec/v1/zh/models/account-data.md#5-并发写入与收敛契约normative",
       "requirement": "Account Data keys are server-versioned compare-and-set registers with explicitly registered writer authority and holder self operations. An exact retry of an accepted Event returns its original outcome with zero writes, including after a later accepted write; a different Event with a stale revision MUST fail with cas_conflict. The revision high-water mark never goes backwards, and domain merge runs client-side on plaintext.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.account_data.cas_convergence.v1",
         "ak.vector.actor_private_events.submit.v1"
       ]
@@ -258,7 +258,7 @@
       "source_anchor": "spec/v1/zh/sync/client-sync.md#10-to-device-delivery",
       "requirement": "Recipient-private delivery preserves exact DeviceMessageEnvelope and MlsWelcomeDelivery branches in one ordered queue: each kind uses its closed durable deduplication key, unacknowledged items survive content expiry and capacity pressure, full capacity rejects new first admission atomically while a Welcome a member Station stores through committed replication counts toward capacity without being refused, and only explicit ACK confirms durable processing. Deferred items keep capacity while other Realms and DeviceMessages progress. Freeze the continuation chain's actual outputs at token issuance and restore deferred Welcomes beyond prior cursors in Realm order. Invalidation releases capacity without claiming receipt and survives replication and late ACK. Both account delta and list/continuation execute the same home-Station Welcome delivery gate for Human devices and Agent runtimes before emitting Welcome ciphertext (local exact session/endpoint authorization plus the anchored local verified Realm replica cut for current effective membership, current join generation, and applicable owned-Agent delivery policy, under the symmetric G-to-H replication propagation boundary without per-read remote governor RPC). Leave/ban or rejoin Commit installation terminally invalidates prior-generation undelivered Welcomes in the same transaction so cumulative ACK stays intact; re-emitting Welcome ciphertext re-runs the gate while ACK/consume confirmation retries never emit new Welcome bytes. Devices of managed Bots and authorized bridge gateways receive only Welcome, never DeviceMessage; unexpected deliveries cannot be processed, skipped or cumulatively acknowledged.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.sync.delivery_ack.v1",
         "ak.vector.mls.welcome_recipient_delivery_queue.v1"
       ]
@@ -279,7 +279,7 @@
       "source_anchor": "spec/v1/zh/conformance/encoding.md#31-内容寻址预映射",
       "requirement": "The pointer-level closure seeded by the Event envelope root and every registered payload pointer is the jurisdiction of the event_digest preimage rule; following a document-root $ref MUST NOT pull in unreferenced $defs siblings. Every Event-identity candidate in that closure MUST carry one closed x-arkret-preimage-commitment declaration, and prose wording MUST NOT select the verdict. self_identity and same_unit_sibling have no fixed point and MUST NOT be exempted. later_submission is constructible only when preimage-identity-exemption-registry.json carries the exact active row, including the holder-authored Agent draft source-pending forward declaration; non-Event objects outside the closure need no §3.1 exemption.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.event_id.content_bound.v1",
         "ak.vector.encoding.derived_relation_evidence.v1"
       ]
@@ -291,7 +291,7 @@
       "source_anchor": "spec/v1/zh/models/event-and-patch.md#424-redactable-content-slots-normative",
       "requirement": "A cross-object ak.redaction whose target_ref uses the ak:event: form only trims that Event's fields per preserve[] and MUST NOT change any object's state, including the event-derived object minted from a targeted create Event; an object enters state=redacted only through the object typed-id form of target_ref (Message still goes exclusively through ak.message.redact). The two spellings of one 33-octet token land in two distinct object_redaction typed results that are independent and never merge; a reducer MUST NOT canonicalize the ak:event: spelling into the derived object typed id.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.redaction.event_target_does_not_drive_object_state.v1"
       ]
     },
@@ -390,9 +390,9 @@
       "status": "active",
       "category": "state_machine",
       "source_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md#512-创建-transaction",
-      "requirement": "A creator client keeps exactly one client-local durable transaction per (owner_actor_id, effective_scope, operation=mls_genesis) for an ordinary realm scope, never for a sidecar scope, and advances it only along the registered arrows genesis_intent_persisted -> realm_accepted -> governance_result_pinned -> epoch0_state_persisted -> genesis_queued -> genesis_accepted -> artifacts_converged -> ready. The selector is persisted before the first Realm-create side effect, before any governance-evidence read and before any selector-dependent randomness; while the record is still at genesis_intent_persisted the whole closed creation intent MAY be replaced in one atomic durable commit and it is immutable from realm_accepted on; the signed Genesis bytes and the outbound queue item are established atomically; ready and the send-gate index are published atomically. Only an exact accepted Event proves completion, the record never reaches a wire, projection, Account Data key, sync or federation surface, and it never authorizes a peer to trust another party's local state. The accepted Genesis producer explicitly signs creator_leaf_authority binding its sole RFC leaf signature key, endpoint and historical authorization Event; the leaf key need not equal the Event signer key. Before any MLS randomness, governance_result_pinned durably binds the exact accepted scope-create Event and covering Commit, independently verified nonce-bound current authority bundle and complete chain, a verified complete authorized current cut proving exact-scope Genesis absence, complete current creator Actor/device/signer authorization, canonical closed local proposal bytes and digest, and its unchanged governance_binding. Missing, partial, unauthenticated or unavailable reads cannot establish absence or permit generation, signing or enqueue. Existing verified reads supply this evidence; no proof RPC, new wire carrier or Station-signed local proposal is introduced. Every Genesis, including Sidecar, freezes one canonical authoring timestamp into both Event.created_at and payload.created_at. The governing Station rejects inequality with generic failed_precondition before any accepted effect, and consumers independently revalidate this equality before accepting a winner. Proof and commit clocks are independent. The independently qualified original Agent PCR controller role in content-history section 6.1 preserves Agent resource ownership while binding its sole Genesis leaf and actual MLS sender to the current Human controller Device; this does not authorize ordinary business scopes, clone runtime private state or make history custody a write grant. The complete recovery inventory attributes such leaves to the actual endpoint Actor, including empty groups. Clients submit mls_group_state_material inline on ak.self.events.command.submit.v1 for every Genesis and Commit rather than pre-uploading via ak.self.blob.upload.create.v1; the complete outer self and cross-Station peer request bodies must fit 8,388,608 canonical UTF-8 bytes before material schema validation, each member independently allows up to 4194304 decoded bytes, first-submit ref mismatch is digest_mismatch with zero writes, and reused idempotency keys or finalized Events with altered material return duplicate_conflict.",
+      "requirement": "A creator client keeps exactly one client-local durable transaction per (owner_actor_id, effective_scope, operation=mls_genesis) for an ordinary realm scope, never for a sidecar scope, and advances it only along the registered arrows genesis_intent_persisted -> realm_accepted -> governance_result_pinned -> epoch0_state_persisted -> genesis_queued -> genesis_accepted -> artifacts_converged -> ready. The selector is persisted before the first Realm-create side effect, before any governance-evidence read and before any selector-dependent randomness; while the record is still at genesis_intent_persisted the whole closed creation intent MAY be replaced in one atomic durable commit and it is immutable from realm_accepted on; the signed Genesis bytes and the outbound queue item are established atomically; ready and the send-gate index are published atomically. Only an exact accepted Event proves completion, the record never reaches a wire, projection, Account Data key, sync or federation surface, and it never authorizes a peer to trust another party's local state. The accepted Genesis producer explicitly signs creator_leaf_authority binding its sole RFC leaf signature key, endpoint and historical authorization Event; the leaf key need not equal the Event signer key. Before any MLS randomness, governance_result_pinned durably binds the exact accepted scope-create Event and covering Commit, independently verified nonce-bound current authority bundle and complete chain, a verified complete authorized current cut proving exact-scope Genesis absence, complete current creator Actor/device/signer authorization, canonical closed local proposal bytes and digest, and its unchanged governance_binding. Missing, partial, unauthenticated or unavailable reads cannot establish absence or permit generation, signing or enqueue. Existing verified reads supply this evidence; no proof RPC, new wire carrier or Station-signed local proposal is introduced. Every Genesis, including Sidecar, freezes one canonical authoring timestamp into both Event.created_at and payload.created_at. The governing Station rejects inequality with generic failed_precondition before any accepted effect, and consumers independently revalidate this equality before accepting a winner. Proof and commit clocks are independent. The independently qualified original Agent PCR controller role in content-history section 6.1 preserves Agent resource ownership while binding its sole Genesis leaf and actual MLS sender to the current Human controller Device; this does not authorize ordinary business scopes, clone runtime private state or make history custody a write grant. The complete recovery inventory attributes such leaves to the actual endpoint Actor, including empty groups. Clients submit mls_group_state_material inline on ak.self.events.command.submit.v1 for every Genesis and Commit rather than pre-uploading via ak.self.blob.command.upload.v1; the complete outer self and cross-Station peer request bodies must fit 8,388,608 canonical UTF-8 bytes before material schema validation, each member independently allows up to 4194304 decoded bytes, first-submit ref mismatch is digest_mismatch with zero writes, and reused idempotency keys or finalized Events with altered material return duplicate_conflict.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.mls.creator_bootstrap_recovery.v1",
         "ak.vector.mls.roster_authority.v1",
         "ak.vector.crypto.content_history.v1",
@@ -406,7 +406,7 @@
       "source_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md#21-keypackage-与服务发现",
       "requirement": "Only MLS ciphersuites registered and active in mls-ciphersuite-registry.json reach the wire. KeyPackage publish, claim and Commit submission each reject an unregistered or inactive ciphersuite; an implementation MUST NOT try several suites in turn until one is accepted, and MUST NOT rewrite a foreign suite identifier into a registered value locally. The recipient endpoint and KeyPackage holder identity is the complete ActorId, and claim, Welcome delivery and leaf credential preserve it verbatim rather than collapsing it to a signing principal, bare DID or handle.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.mls.keypackage_actor_and_ciphersuite_closure.v1"
       ]
     },
@@ -444,7 +444,7 @@
       "source_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md#251-固定-groupcontext-binding",
       "requirement": "The fixed GroupContext binding is one closed, bounded deterministic-CBOR MlsGroupBinding of five shared members plus only participant_authority_digest, which the Sidecar scope requires and every other scope MUST omit; the removed authority_stream_head member is rejected without a compatibility shape. The generic decoder bounds never impose a desired-Agent count or authority-write limit: unknown, missing, scope-misplaced, indefinite-length, non-minimal, duplicate, out-of-order, trailing, wrong-major-type, out-of-range, invalid-length or resource-limit inputs are rejected. Genesis is 0 -> 0 and a Commit is next_epoch = previous_epoch + 1. Scope, base, epoch and the monotonic unsigned 64-bit key_access_revision counter match the Station current public state and Commit payload field by field, including for otherwise-valid RFC 9420 public material. proposed_group_genesis_binding is not a second binding shape: its formal closed carrier names the ak.mls.genesis route, proposal type, complete sender and target scope, and directly references the same binding schema; any missing required carrier member is rejected as schema_violation before semantic evaluation. Historical accepted material is checked against its historical binding and grants no current send authority. The revision governs key access only and carries no authorization or membership decision of its own. Authorized recovery External Commit inherits the exact accepted-base GroupContext extensions and carries the same deterministic-CBOR binding in RFC FramedContent.authenticated_data; it cannot contain GroupContextExtensions, and the following Member cleanup resumes ordinary extension updates.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.mls.governance_binding_closure.v1",
         "ak.vector.mls.key_access_revision_key_access_only.v1"
       ]
@@ -456,7 +456,7 @@
       "source_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md#261-welcome-producer-proof",
       "requirement": "The Welcome producer proof removes only producer_proof from the closed delivery, recomputes its RFC 8785 JCS SHA-256 digest, signs the registered context-plus-LF and five-member envelope with Ed25519, and is authorized only by the exact winning Commit Event producer method.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.detached_object_signature_transcripts.v1"
       ]
     },
@@ -467,7 +467,7 @@
       "source_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md#511-epoch-0-public-material",
       "requirement": "Epoch-0 leaf indices are recovered only from the digest-verified RFC 9420 GroupInfo and ratchet_tree extension bytes committed by the accepted genesis, and only from occupied leaves of the verified tree. The consumer hashes the raw bytes against both the explicit digests and the content-addressed refs and validates GroupInfo/tree consistency before use, discarding the whole response on any mismatch. A leaf index is never derived from Add arrival order, Welcome delivery order, roster display order, a recipient list index, an inferred leaf DTO or a proof-bundle leaf, and the provider returns no private tree material, member secret or inferred leaf DTO.",
       "testability_grade": "audit",
-      "test_plan": "Audited against ak.peer.mls.read.group_state_material.v1, whose contract fixes the all-or-nothing digest verification and the \"occupied leaves of the verified RFC tree\" derivation rule. The review pass asserts the response schema exposes no leaf DTO, no private tree material and no secret, and that no other registered operation offers a second epoch-0 leaf-index source. No vector exists because the obligation is on the absence of alternative sources."
+      "test_plan": "Audited against ak.peer.mls.group_state_material.read.resolve.v1, whose contract fixes the all-or-nothing digest verification and the \"occupied leaves of the verified RFC tree\" derivation rule. The review pass asserts the response schema exposes no leaf DTO, no private tree material and no secret, and that no other registered operation offers a second epoch-0 leaf-index source. No vector exists because the obligation is on the absence of alternative sources."
     },
     {
       "clause_id": "AK-NC-065",
@@ -476,7 +476,7 @@
       "source_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#921-双重授权与签名-transcript",
       "requirement": "Every peer KeyPackage claim binds the accepted authorization Event id of its closed branch and a destination-signed claim_receipt over the exact claim bytes. On the device branch the requester Station verifies the target device's signed peer directory attestation obtained through ak.peer.keys.read.lookup.v1 with purpose mls_group_admission, requiring its device_authorize_event_id to equal the claim record's and its device_signing_key_did to verify the KeyPackage and LeafNode signatures; the Agent branch keeps its Agent signer evidence rule. The requester completes that check, the claim receipt, the KeyPackage signature and every selector before installing a KeyPackage or authoring a Welcome. The wire carries no PCR, control-history, device or Agent signer-evidence sidecar, and an external verifier never replays PCR genesis, StreamCommits or complete control history. The requester is the original authorized Account/RealmActor role, not a permission granted to every governor or every Agent; governance and scope fences do not expand lookup ACLs. Remote recipient claim freshness remains the recipient Station replica-delivery responsibility, not an all-recipient native-current prerequisite for governance admission. Both the selected record and its signed per-claim authorization refer to the target endpoint. The source persists the verified claim and issuer history before authoring the Welcome.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.keypackage.peer_claim_double_authorization_privacy.v1"
       ]
     },
@@ -485,9 +485,9 @@
       "status": "active",
       "category": "security",
       "source_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#924-welcomeconsume-与已接受的-founding-unit",
-      "requirement": "Before decrypting a producer-signed MlsWelcomeDelivery, the recipient resolves its typed keypackage_claim_ref to the exact durable claim outcome through ak.self.keys.keypackages.read.claim.v1 at its own Account Station, verifies the destination receipt, recomputes the KeyPackage digest and signed LeafNode capabilities, verifies current endpoint authorization and the accepted winning Add Commit on the same Genesis lineage, and compares requester, recipient, KeyPackage, group and epoch bindings. A Welcome Event payload, duplicate claim_ref digest, claim_envelope or embedded claim_receipt MUST NOT be accepted. The original claim is consumed only after new group state is durably stored.",
+      "requirement": "Before decrypting a producer-signed MlsWelcomeDelivery, the recipient resolves its typed keypackage_claim_id to the exact durable claim outcome through ak.self.keys.keypackage_claim.read.resolve.v1 at its own Account Station, verifies the destination receipt, recomputes the KeyPackage digest and signed LeafNode capabilities, verifies current endpoint authorization and the accepted winning Add Commit on the same Genesis lineage, and compares requester, recipient, KeyPackage, group and epoch bindings. A Welcome Event payload, duplicate claim_ref digest, claim_envelope or embedded claim_receipt MUST NOT be accepted. The original claim is consumed only after new group state is durably stored.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.mls.welcome_keypackage_hash.v1"
       ]
     },
@@ -534,7 +534,7 @@
       "source_anchor": "spec/v1/zh/authz/capabilities.md#104-revoke-与-relinquish-的分工normative",
       "requirement": "ak.capability.relinquish is subject-only self-service: the reducer accepts it only when the acting actor is the grant's own subject, and it MUST NOT additionally require the actor to hold ak.capability.revoke, because a narrow holder would otherwise be unable to give up what it holds. A relinquish by anyone other than the subject is rejected with reason grant_relinquish_not_subject. Descendants of the relinquished grant fail on read through refs, exactly as they do after a revoke.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.capability.relinquish_authoring_basis.v1"
       ]
     },
@@ -545,7 +545,7 @@
       "source_anchor": "spec/v1/zh/conformance/conformance-vectors.md#31-account-与偏好",
       "requirement": "The personal blocklist is a holder-private whole-value CAS result on one revision counter with a closed target set; shared history and holder-private requests are received before client-side filtering, unblocking rebuilds the projection from retained material, and server submission responses do not reveal blocklist hits. Holder-side automatic receipt differences may reveal filtering and are outside that server guarantee.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.account.blocklist_projection.v1"
       ]
     },
@@ -556,7 +556,7 @@
       "source_anchor": "spec/v1/zh/conformance/conformance-vectors.md#35-consent-与-identity-link",
       "requirement": "Complete exact-peer permission replacements invalidate affected current admission decisions for invite, call, presence and MIMI; empty closes all concrete scopes without any or independent-record fallback, revision never rolls back, excluded discovery/PSI stay unavailable and requester outcomes remain opaque.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.consent.cache_invalidation.v1"
       ]
     },
@@ -567,7 +567,7 @@
       "source_anchor": "spec/v1/zh/conformance/conformance-vectors.md#39-federation-与-mimi",
       "requirement": "Current peer service authentication precedes idempotency lookup: a revoked origin key yields signature_invalid with zero writes, an active key with a removed origin binding yields capability_denied, and any changed authorization basis requires fresh authorization before an exact cached outcome may replay.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.federation.idempotency_after_key_revoke.v1"
       ]
     },
@@ -587,7 +587,7 @@
       "source_anchor": "spec/v1/zh/conformance/conformance-vectors.md#315-媒体",
       "requirement": "Joining a decrypting conference is refused and no media key is published when Realm policy has not authorized media-service decryption, when the SFU service DID is absent from plaintext_visible_services, or when the required plaintext warning was not shown.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.webrtc.media_plaintext_downgrade.v1"
       ]
     },
@@ -598,7 +598,7 @@
       "source_anchor": "spec/v1/zh/identity/account-lifecycle.md#31-account-authority-issuer-ledger-与复制载体normative",
       "requirement": "The Account Authority issuer ledger chains genesis and CAS successors inside the binding commit transaction, binds each record to its issuer identity and proof, classifies every replica state through one closed table, and bounds the fanout outbox.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.account_status.issuer_ledger.v1"
       ]
     },
@@ -609,7 +609,7 @@
       "source_anchor": "spec/v1/zh/identity/did-usage-and-verification.md#8-公开测试签名材料与保留测试标识的拒收normative",
       "requirement": "Published test signing material and reserved test identifiers registered in artifacts/registry/test-material-registry.json MUST be refused on every formal verification, authorization and trust-admission path, independently of whether the signature verifies, because the private key ships with the specification. Matching is by a fingerprint over algorithm-defined public key bytes, so a rename or re-encoding of the same key still matches; the did, key_id and trust_domain reserved-identifier rules are matched independently and by their own typed-identifier semantics, never inferred from the words test, fixture, did:key or example. The refusal is fail-closed with reason test_signing_material_denied, leaves no verified binding, cache entry or accepted auth state, and MUST NOT degrade to a weaker evidence class, a limited_trust pin or a retryable unavailable. Unlisted material is still verified by the ordinary rules, and the isolated conformance harness is the only place the material may execute: the formal API MUST NOT expose a switch onto the test trust path.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.identity.test_signing_material_rejected.v1",
         "ak.vector.identity.reserved_test_identifier_rejected.v1"
       ]
@@ -657,7 +657,7 @@
       "source_anchor": "spec/v1/zh/authz/owned-agent-authority.md#1-显式自有授权来源",
       "requirement": "An explicit original-controller grant to an exact owned Agent needs no general grant action or parent regrant right; both membership generations and ownership are verified, the source is terminal and cannot be reentered by an Agent controller.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.agent.interaction_mode.v1"
       ]
     },
@@ -668,7 +668,7 @@
       "source_anchor": "spec/v1/zh/authz/owned-agent-authority.md#2-动作与持续上界",
       "requirement": "All ordinary owned-Agent grant and reading paths remain bounded by current controller authority, original scope, global/key ceilings and shared parent quotas; partial loss, global deny, own-object conditions and equivalent current sources are evaluated without cross-grant splicing. Agent session issuance includes complete registered profile read sources without mandatory literal grants, preserves resource/action correlation, and uses fresh issue for scope changes; refresh is non-expanding and Sidecar bootstrap eligibility is distinct from effective payload access. A sole remediable missing owned-Agent grant returns a non-authorizing opaque approval correlation; a fresh signed issue intent pins current accepted controller grant Events, while all nonremediable gates fail closed and normal refresh and completed replay preserve their existing ceilings. Participation predicates apply only to registered gates for the actual action; the current reply-selection refusal uses a complete capability grant for message.create and does not invent a reading selection bit. The payload approval example binds a granted message.create to the existing exact-target act-on-behalf confirmation; session-scope approval does not replace that independent action confirmation. The payload condition and quota examples bind actual constrained message.create grant paths: a temporal window closes while the row and session remain active; issuance does not debit quota, accepted effects count once, exact retry does not count twice, and an exhausted fresh operation leaves no business or reservation effect. Independent membership reading is not charged to an unrelated allow path. An explicitly authorized Agent may recover its own current joined-Realm locators using account sync before requesting content access; each disclosure and later content action retains its independent current gate. The narrowly authorized plaintext endpoint confirmation action needs current desired authority and the exact confirmation reference, without reply permission or prior effectiveness. First payload delivery requires the established endpoint floor.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.agent.interaction_mode.v1",
         "ak.vector.agent.session_content_authority.v1",
         "ak.vector.agent_auth.human_approval_required.v1",
@@ -682,7 +682,7 @@
       "source_anchor": "spec/v1/zh/authz/owned-agent-authority.md#3-管理限制与默认值",
       "requirement": "The default Agent management gate permits member self-service only with verified current absence of restrictions; controller selectors cover current and future Agents and user grants cannot override effective bans. Agent Policy payloads require nullable exact current CAS; nonmanagement families forbid it and rebinding cannot bypass it. Join-only restrictions preserve existing participation.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.agent.interaction_mode.v1",
         "ak.vector.applet.managed_governance.v1"
       ]
@@ -694,7 +694,7 @@
       "source_anchor": "spec/v1/zh/authz/owned-agent-authority.md#4-主人撤回恢复与重试",
       "requirement": "The original issuer may revoke its owned-Agent grant with exact CAS without a revoke action or online runtime; ineffective and terminal exact reads remain available, old revoked records never restore and fresh explicitly confirmed grants may be issued under current gates. Withdrawal needs no runtime notification. After confirmed withdrawal, affected unattempted work stops and uncertain submissions use read-only reconciliation.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.agent.interaction_mode.v1"
       ]
     },
@@ -705,7 +705,7 @@
       "source_anchor": "spec/v1/zh/authz/owned-agent-authority.md#5-current-依赖远端与审计",
       "requirement": "Current admission and future reads, subscriptions, attachments and access-material delivery use authoritative controller and management gates; accepted exact retries preserve history and unaccepted candidates revalidate, unknown remote evidence never authorizes new delivery. The owning Station checks the native Agent session and expiration on first forward; the governing Station enforces its own current membership and action at acceptance and actual project history/write delivery. For a cross-station project Welcome already replicated into the home Station's private queue, the home Station enforces the unified delivery gate before emitting ciphertext using its local exact Agent endpoint/ownership/ceiling checks plus the anchored local verified Realm replica cut (both current join generations and replicated Agent delivery policy), under the symmetric G-to-H replication propagation boundary without per-read remote governor RPC. For each new controller-signed public-mode setting the owning Station rechecks current Agent ownership and active status before forwarding, and the governing Station admits the exact setting under current membership and group policy. For an exclusive owned_agent grant originally signed by the controller for their own Agent, the home verifies the exact grant against private provision scope and current native ownership before forwarding; the governor verifies the two current joins, controller coverage and policy. Private Sidecar enrollment, history, queue handoff and recovery use only the controller Account Station. Project authority remains independent. Reversible Agent delivery restrictions defer only affected Welcomes, while termination of the original controller membership binding invalidates them.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.agent.interaction_mode.v1"
       ]
     },
@@ -761,7 +761,7 @@
       "source_anchor": "spec/v1/zh/authz/managed-governance.md#4-applet-授权来源与持续上界",
       "requirement": "An Applet business parent grants exact Service issuer a role-restricted terminal child to its accepted Realm actor. Creation is not a business parent; exact subject identity, narrowing, shared quotas, revocation and per-scope current ceilings are required. Parent and child each require one allow/grant_local Applet binding: Service parent executor, full Realm actor child executor, unchanged Applet/epoch and verified role/hosting provenance. All other constraints persist; evaluate parent with Service facts and child with actual Realm actor producer facts. Service borrowing, duplicate/missing binding and cross-Applet/epoch/Realm must fail. Service child grant and issuer revoke use the registered Applet transaction admission, not the self/events creation/recovery exception. Current-binding material separates current installation from original grant provenance; inactive reveals no replacement Service. Historical creation confirmation and independent recovery do not require active business installation, and confer no business authority.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.applet.managed_governance.v1"
       ]
     },
@@ -772,7 +772,7 @@
       "source_anchor": "spec/v1/zh/crypto-media/webrtc-signaling.md#3b-通话邀请的三层-consent-准入normative",
       "requirement": "Producer-signed exact encrypted invitation and per-holder current product/ring/token cuts, unique exact-peer concrete permissions with no OR fallback, revoke races, explicit token lifecycle branches, opaque responses and lawful recovery. Human and user-managed Agent PCRs reject independent handoff; only independently authorized Organization PCRs with existing Consent capability may switch governor.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.consent.call_invitation_admission.v1"
       ]
     },
@@ -783,7 +783,7 @@
       "source_anchor": "spec/v1/zh/sync/authority-commit-log.md#51-登记式原子单元normative",
       "requirement": "Registered closed typed unit execution, durable whole-unit replay, one stream and separate first admission/replication.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.state.registered_atomic_units.v1"
       ]
     },
@@ -812,7 +812,7 @@
       "source_anchor": "spec/v1/zh/crypto-media/content-history.md#31-跨station的根保管来源normative",
       "requirement": "For each forwarded Human Account Device Event with registered encrypted slots, a separate backup-keeper source binds the complete original signed Event, independently qualified actual endpoint, exact scope and destination, and every registered protection slot. It is signed under its distinct fixed domain, rejects changed bindings and expired or unbounded observation windows, and cannot substitute signer-only evidence. Producer forward-body evidence covers the complete backup sources.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.crypto.content_backup_source.v1"
       ]
     },
@@ -841,7 +841,7 @@
       "source_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#925-已获胜-welcome-的履行领取终局与单次私钥销毁",
       "requirement": "Only the current governor with complete history may certify non-admission beyond its durable admission floor. A timely winner survives expiry until the original authorized endpoint installs and consumes or the binding terminates. An endpoint disposes an uninstalled single-use key only on a verified package-specific terminal basis. Exact delivery, consume and batch outcome retention have independent completion conditions.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.keypackage.recipient_claim_read.v1",
         "ak.vector.mls.cross_station_welcome_replication.v1",
         "ak.vector.mls.welcome_recipient_delivery_queue.v1"
@@ -854,7 +854,7 @@
       "source_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#93-普通-mls-join-admission-与补偿normative",
       "requirement": "Ordinary Human MLS first join and rejoin activate the exact conditional compensation delegation and winning receipt at the member Commit J. Only the target Station receives the winning digest. New allocation requires anchored J, current endpoint authorization and a single durable winning slot. Remote executor compensation is first-admitted at the governor only for the activated, still-current J before any winning Add.",
       "testability_grade": "vector",
-      "evidence_refs": [
+      "evidence_event_ids": [
         "ak.vector.mls.roster_authority.v1"
       ]
     }

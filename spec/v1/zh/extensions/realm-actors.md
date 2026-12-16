@@ -101,7 +101,7 @@ Device 业务授权、Sidecar 创建或通用 capability 的 effective scope。
 create 与业务 Event 的 `applet_id`、真实 `authorization_ref` 仍必填且精确绑定。
 本人控制分支要求 `applet_id` 等于 accepted identity，**MUST NOT** 携带 `executed_by` 或 envelope
 `authorization_ref`；这是精确的 realm actor＋允许 kind＋控制方法例外，不是全局取消 Applet 授权。
-governance status 与 recovery.set 不命中例外。recovery.begin／control.reset 是仅限当前 manager Service 的另一封闭例外，按§10核 accepted 恢复权且不带业务 authorization_ref。manager.change 在 payload 中另持真实 `management_authorization_ref`。原生 ak.key_backup.active_series 另按§10.9只允许真实 current manager Service 维护 exact scope pointer，不授业务例外。
+governance status 与 recovery.set 不命中例外。recovery.begin／control.reset 是仅限当前 manager Service 的另一封闭例外，按§10核 accepted 恢复权且不带业务 authorization_ref。manager.change 在 payload 中另持真实 `management_authorization_grant_id`。原生 ak.key_backup.active_series 另按§10.9只允许真实 current manager Service 维护 exact scope pointer，不授业务例外。
 
 Bot 创建使用 `ak.applet.bot.provision`，按 candidate.creation_scope 验权。轻量 Ghost 使用 §3.1。
 创建许可与安装是不同事实；安装不会自动创建主体、Device、成员、Profile、grant child 或 MLS 成员。
@@ -162,7 +162,7 @@ realm_control；revision 复用 `{commit_id,stream_position}`，来自原接受 
 | realm_actor_control | actor_id | resolution、control_method_kid；create／control.update／control.reset／manager.change |
 | realm_actor_manager | actor_id | service_id、registration_ref、binding_ref；create／manager.change |
 | realm_actor_status | actor_id、gate | active／paused／retired；create 两行／status.set 指定行／recovery.begin 的 owner paused |
-| realm_actor_device_generation | actor_id | current_device_generation_ref；create=1，devices.reset／manager.change／recovery.begin=old+1；control.reset 不再递增 |
+| realm_actor_device_generation | actor_id | current_device_generation；create=1，devices.reset／manager.change／recovery.begin=old+1；control.reset 不再递增 |
 | realm_actor_recovery | actor_id | kind、enabled、pending、content_backup_recipient、content_backup_recipient_ref；create／recovery.begin／control.reset／manager.change／recovery.set／status.set(retired) |
 | realm_actor_key_backup_active_series | actor_id、effective_scope、backup_kind | scope 独立的原生 series pointer；ak.key_backup.active_series 的 current manager Service 分支 |
 | realm_actor_device_authorization | actor_id、device_id | 准确 realm Device 授权及原 authorize EventId；device.authorize |
@@ -188,12 +188,12 @@ Device 仍用原 DeviceId，authority key 为完整 RealmActorId＋DeviceId。
 `ak.device.authorize` 的新 binding 为 `realm_managed_delegation`，由 current 控制方法签 Event，
 Device 自己用 Ed25519 签 possession proof。authorized_by 必须等于 actor.realm_actor_id.principal_id。
 payload 的 `expected_control_commit_id` 与 `expected_device_commit_id`（仅首次为 null）均锁内 CAS；
-authorized_generation_ref 等于本主体当前 generation，不得由空目录、Service epoch、DID version 或首 Device 初始化。
+authorized_device_generation 等于本主体当前 generation，不得由空目录、Service epoch、DID version 或首 Device 初始化。
 
 raw Device PoP 分域为 `ak.device_authorize_realm_actor_possession_proof.v1`，输入
 `UTF8(context + LF) || JCS(transcript)`。完整 transcript 是从 envelope 注入 actor_id，加 payload 的
 device_id、device_public_key_did、hpke_key、algorithms、device_key_algorithm、authorized_by、
-authorization_binding_kind、authorized_generation_ref、not_before、expires_at、scopes、applet_id、
+authorization_binding_kind、authorized_device_generation、not_before、expires_at、scopes、applet_id、
 expected_control_commit_id、expected_device_commit_id。不得含签名、Event／Commit ID、recovery_session、
 pairing challenge 或第二份主体字段。expires_at 必须有限非 null；非空 scope／action 配对全部属于同一 Realm。
 列表按既有 canonical 排序去重规则验原输入，不重排后验签。
@@ -215,7 +215,7 @@ runtime 使用设备前必须核对原 Event／Commit、完整 actor、key、PoP
 applet_id、effective_scope、nonce；actor_id 仅 realm 分支。请求直达所属 Realm 当前治理方，以 accepted
 Device key 按 ak.http_signature.scenario.applet_managed_device.v1 做 RFC9421 签名。签名有效不等于业务有权，不发 SessionGrant。
 
-控制 HTTP 场景 `ak.http_signature.scenario.realm_actor_control.v1` 使用
+控制 HTTP 场景 `ak.http_signature.scenario.realm_actor_direct.v1` 使用
 `Arkret-Realm-Actor-Control=base64url_no_pad(JCS({actor_id,control_ref,nonce}))`；control_ref 是 current
 control 来源的完整 CommittedEventRef，不能从两字段 revision 猜 EventId。
 当前已接受控制方法按本场景登记的组件签 RFC9421。
@@ -241,7 +241,7 @@ RFC9420 BasicCredential 使用完整 ActorId 的 canonical bytes；Device 与 ke
 
 本节的候选签名合同适用于 Managed Bot。Bot 创建 payload 是 `ak.schema.realm_actor_create.v1` 的 RealmActorCreateCandidate，包含完整 actor、
 Applet、Service、角色、标准 Typed ID `request_id`（`ak:request:<uuidv7>`）、creation_scope、registration_ref、
-creation_authorization_ref、initial_resolution、完整 method_history_evidence、control_method_kid、expires_at、
+creation_authorization_grant_id、initial_resolution、完整 method_history_evidence、control_method_kid、expires_at、
 control_signature、recovery={kind:"manager_native",enabled:true,content_backup_recipient}；content_backup_recipient 的原签与密钥职责见§10.9。所有精确成员以 closed schema 为准。
 `provision_bot` 路径的候选与 transcript `request_id` **MUST** 逐字等于治理站签发的 `bot_authoring_request_basis.request_id`（禁止派生或换号）。
 WebVH 证据遵守既有 1 MiB／4096 log entries 等限制。主体控制方法必须由这些原生证据授权。
@@ -278,8 +278,8 @@ current control update 必须晚于旧 manager binding，新公钥不同于旧 b
 比较真实公钥和原件，不只比较 fragment。旧 key 不得再作新命令签署者。
 
 payload 锁 expected_manager_commit_id、expected_control_commit_id、expected_device_generation_commit_id、
-expected_generation；new_generation 必须 old+1。new_service_id／new_registration_ref 绑定新 Service，
-management_authorization_ref 是治理方授予该新 Service、该完整 actor 的真实管理变更许可，仍验当前 review。
+expected_generation；new_generation 必须 old+1。new_service_id／new_registration_event_id 绑定新 Service，
+management_authorization_grant_id 是治理方授予该新 Service、该完整 actor 的真实管理变更许可，仍验当前 review。
 新 Service 用 `ak.realm_actor_manager_acceptance_signature.v1` 签注入 actor_id／固定 applet_id 后，
 只去掉 new_service_signature 的 payload transcript；主体新控制方法再签完整 Event。
 
@@ -302,7 +302,7 @@ Realm 治理交接沿 §9 完整移交所有 Service 登记、scope grants、管
 
 ## 8. Exact 控制材料与历史验签
 
-`ak.self.realm_actor.read.material.v1` 对应 `POST /_arkret/self/realm-actors/material`。
+`ak.self.realm_actor.material.read.resolve.v1` 对应 `POST /_arkret/self/realm-actors/material/resolve`。
 写入复用原 self Event submit。请求公共字段为 actor_id、purpose、request_nonce；nonce 为至少 128-bit
 CSPRNG base64url，22–128 字符。current 加 1–16 个同 actor 唯一 selectors；event 加完整 target CommittedEventRef；
 outcome 加原登记操作请求的 target_request_digest。禁止 wildcard、跨主体查找、无界设备列表。
@@ -340,7 +340,7 @@ identity／control／manager／双 status／generation／recovery 创建后必�
 event 返回原 event、commit、producer_signer_fact，逐项校原 target 与签名；不声称提供全流证明。
 outcome 返回原 target_request_digest 与登记的真实结果；accepted 必有原 Commit，pending／unknown 不等于完成。
 Realm Device revoke 以原 self 请求摘要定位 closed `device_revoke` 结果，字段依次为
-`status="device_revoke"`、`proposal_ref`、`device_id`、`authorization_ref`、`authorized_generation_ref`、
+`status="device_revoke"`、`proposal_ref`、`device_id`、`authorization_ref`、`authorized_device_generation`、
 `state`、`decided_at`。两个 ref 都是同一 Realm 私有控制流的 CommittedEventRef；authorization 必须对应
 该主体、设备在 proposal 接纳时解析的原授权实例及正整数代次，不能由调用者自报。
 `state=pending|accepted|rejected`；pending 的 decided_at 必为 null，terminal 必为首次真实决定时间。
@@ -352,7 +352,7 @@ proposal Commit 只证明登记，原 submit_response_body 的 committed／dupli
 请求／响应各最多 4 MiB，超限整体拒绝，不能截断后签部分数据。
 
 历史 producer fact 新增 realm_device／realm_control，共有 kind、event_id、actor_id、verification_method、
-public_key_base64url、accepted_at。realm_device 另有 device_id、authorization_event_id、authorized_generation_ref；
+public_key_base64url、accepted_at。realm_device 另有 device_id、authorization_event_id、authorized_device_generation；
 不携控制流 position 或授权 Commit 坐标。realm_control 另有 control_event_ref，只向获准私有审计披露。
 完整 DID／授权依据留在治理私态。SHA256(JCS(fact)) 在目标 Commit 计算 ID／签名前冻结，accepted_at 与 committed_at
 相同；外层 target 坐标随后建立，不能放回 fact 形成自引用。
@@ -365,7 +365,7 @@ scope confirmation 不再作为主体入口。Realm actor 材料使用本节唯�
 ### 8.1 Account 跨站私有审计材料读取（normative）
 
 Account 调用自己的账号 Station 的 self material 入口。目标 Realm 在外站治理时，账号 Station **MUST** 使用
-`ak.peer.realm_actor.read.material.v1`（`POST /_arkret/peer/realm-actors/material`）。closed 请求按顺序为
+`ak.peer.realm_actor.material.read.resolve.v1`（`POST /_arkret/peer/realm-actors/material/resolve`）。closed 请求按顺序为
 requester_account_id（完整 AccountId）、request（原 self material 请求），定义见
 [peer_request](../../artifacts/schemas/realm-actor-material.schema.json#/$defs/peer_realm_actor_material_request_body)。不能向外站转发 bearer、
 SessionGrant 或 DPoP，不能把服务器身份当作 Account，不能补造读 Event 或改用普通 scan。
@@ -395,8 +395,8 @@ requester_actor_id 为来源站认证的完整 Account Actor；外层 requester 
 ### 8.2 轻量 Ghost 的具名审计（normative）
 
 复用 §8 的 self／peer material 操作与签名上下文。Ghost 分支在请求和签名响应中携完整
-`realm_ghost_id:{realm_id,ghost_id}`；只接受 `purpose=current` 或
-`purpose=event`。current 请求恰含一个同 ID 的 `realm_ghost_status` selector。
+`realm_ghost_id:{realm_id,ghost_id}`；只接受 `material_kind=current` 或
+`material_kind=event`。current 请求恰含一个同 ID 的 `realm_ghost_status` selector。
 event 请求携完整 `CommittedEventRef`，仅接受该 ID 对应的实际 Ghost 创建、资料更新或状态设置
 原件。创建原件可独立于 current 读取；其目标按原接纳 EventId 派生，其余原件核 payload 的完整 ID。
 禁止跨主体混读、查询全部及通过外部身份或裸 GhostId 搜索。
@@ -440,7 +440,7 @@ archive_revision／挑战去重固定结果／coverage 必须同 cut 纳入既�
 material 值与 nonce／requester_actor_id／cut 绑定、双 gate／撤权竞态、管理转交、完整导入与隐私十组。
 schema 验证只证明结构；真实签名 KAT、跨字段接纳、事务效果和生产联合验收分别报告，不相互替代。
 
-<!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.realm_actor_control.v1 -->
+<!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.realm_actor_direct.v1 -->
 - `@method`、`@target-uri`、`@authority`
 - `arkret-realm-actor-control`、`destination-service-id`
 - `content-digest`（有 body 时）、`idempotency-key`（操作使用时）
@@ -495,7 +495,7 @@ schema 验证只证明结构；真实签名 KAT、跨字段接纳、事务效果
 
 身份恢复 current `realm_actor_recovery`，selector 为完整 `actor_id`，来源为所属 Realm 的 `realm_control`，revision 沿用原 `{commit_id,stream_position}`。value 为 closed `{kind:"manager_native", enabled:boolean, pending:null|RecoveryIntent, content_backup_recipient, content_backup_recipient_ref}`，两个内容归档成员依§10.9。create 初始化 enabled=true、pending=null；不单独复制一个可能与 manager 漂移的 service_id。恢复每次同时读取并锁定本 row 和 `realm_actor_manager`。
 
-`RecoveryIntent` 固定为 `{begin_ref,candidate_digest,manager_revision,control_revision,device_generation_ref}`：begin_ref 是原接受 begin 的完整 CommittedEventRef；candidate_digest 为该 Event payload 的 SHA256(JCS)，包含新方法签名；两项 revision 冻结 begin 前态，device_generation_ref 为 begin 产生的新代次。精确目标和原生计划从 begin_ref 对应不可变原件取得，不接受另一份未绑定的候选副本；begin_ref 在 Commit 定值后同事务写入，不进入自身签名原像。策略前态从该原件的 recovery_ref 追溯。
+`RecoveryIntent` 固定为 `{begin_ref,candidate_digest,manager_revision,control_revision,device_generation}`：begin_ref 是原接受 begin 的完整 CommittedEventRef；candidate_digest 为该 Event payload 的 SHA256(JCS)，包含新方法签名；两项 revision 冻结 begin 前态，device_generation 为 begin 产生的新代次。精确目标和原生计划从 begin_ref 对应不可变原件取得，不接受另一份未绑定的候选副本；begin_ref 在 Commit 定值后同事务写入，不进入自身签名原像。策略前态从该原件的 recovery_ref 追溯。
 
 新增 `ak.realm.actor.recovery.set`：有 `ak.realm.actor.manage` 的真实 Account Device，按既有精确主体资源和适用审批设置 enabled；payload 为 `target_actor_id, expected_recovery_commit_id, expected_manager_commit_id, enabled`。相同 enabled 的重写不产生新授权代次；精确重试只返回原结果。变更时未完成 intent 终结为 cancelled，不回滚已经产生的 generation fence 或已发布 DID 日志。
 
@@ -652,7 +652,7 @@ active series 才可新的 first-use，旧 writer／旧 recipient 不可借历�
 actor_id 是完整 Realm Actor，applet_id 与目标固定；禁止 executed_by、假 Device／Account／PCR 和业务
 child authorization_ref。该窄分支不使 Service 成为普通业务 producer。record 必带 exact effective_scope、
 manager_ref、recovery_ref、recipient_ref，签名 proof 只含真实 Service method、Ed25519 算法与签名，
-不得带 device_authorize_event_id。Service 原签 durable Event 必须沿既有 ak.edge.applet.command.transaction.v1
+不得带 device_authorize_event_id。Service 原签 durable Event 必须沿既有 ak.edge.applet.transaction.command.submit.v1
 的 events[] 封闭入口提交，依 applet-integration §11；本分支不授 self/events Session 或 Bearer 权。
 接纳必须同时核真实 Service HTTP/producer/record 签名、current registration／manager、已登记 exact known scope、
 原 recovery／recipient／manager 来源与 scoped pointer CAS，pending 必须为 null；不依赖业务 active install／grant。
@@ -673,7 +673,7 @@ series.record.recovery_ref 只冻结选择时的真实 Recovery 来源，新 sel
 current cut 核 manager_ref／recipient_ref 仍当前一致、exact scope／selected series 有效及 pending=null；
 不得把不同历史对象 ref 相等误作 same-cut。manager／recipient 替换、代次与全部业务门仍依原合同。
 
-**受限材料供给**：既有 material purpose=current 对原生 Device 仅开放本 actor 的公共 recovery 与 exact scope
+**受限材料供给**：既有 material material_kind=current 对原生 Device 仅开放本 actor 的公共 recovery 与 exact scope
 active-series 两种 selector，且 Device 必须仍 current、pending 为 null、元数据 scope 与请求一致。只有本次两项
 在同一个受验 cut 完整成立、Device 原授权／device_generation 与 current scoped series 均匹配时，才可提供
 optional、非 null、closed next_prepare_input，字段精确为 authorization_binding、content_backup_recipient、active_series_id。
@@ -681,7 +681,7 @@ Device 逐字 echo 该对象，不拼装 refs、推导嵌套 Event 坐标或补�
 scoped series 的公共 current value 仅为 active_series_id、series_pointer_version、manager_ref、recovery_ref、
 recipient_ref 五字段，selector 绑定完整 Actor／exact Scope／class，source／revision 保留真实原接受 ref。
 完整 record／previous_series_ids／inner proof 不进入 Device current；Manager 库存中的完整原件仍必须保留。
-purpose=event 保持原权限，只披露本 Device 自己的 exact authorize 原件；本次不增加 current recipient 声明／
+material_kind=event 保持原权限，只披露本 Device 自己的 exact authorize 原件；本次不增加 current recipient 声明／
 series 或 create／reset／manager.change／begin 控制 Event 的读取权。Station 在供给前独立验完整声明／DID／series
 和 reset→accepted begin，同 cut 后只给上述公共 current／bound next_prepare_input；Device 不自行回放，也不由
 metadata／嵌套值推导 Event 坐标。此 typed 供给不冒充完整历史原件，不能泄漏 creation_scope 或
@@ -699,7 +699,7 @@ membership／MLS／Policy／quota，按 [device-lifecycle §16.2](../crypto-medi
 持久 custody，不能被通用过期过滤／后台清理隐去或删掉；原包／来源／索引／固定结果／coverage 及最后充分根
 依 content-history §3.2 保管，Account／Agent expiry 合同不变。
 
-**Device 续链来源**：purpose=series_predecessor 的 list／challenge／unlock 只允许本 Actor、exact scope、当前
+**Device 续链来源**：unlock_kind=series_predecessor 的 list／challenge／unlock 只允许本 Actor、exact scope、当前
 selected series 的当前 head，空 series 返回空；禁止 cursor、任意 series_id、previous series 或旧包枚举。它仅
 交付 head metadata／完整签名密文与最小 signed admission 用于续链和 current root 识别；Station 必须独立
 保管／验完整原 first-PUT 授权闭包，Device 只在本次 own-Station bound response 验证后以 receipt 原公钥验包 Ed。
@@ -755,7 +755,7 @@ private MLS state。Account／Agent 固定原 Station 的规则不变。各独�
 不得携 requester_account_id 或 Agent 身份；完整 ActorId 位于原 unsigned request 中，不能只签裸 principal。
 Account Device 与 Agent 原分支不得携 Realm 身份字段；缺身份或混合分支必须拒绝。
 
-任一端为 Realm actor 时，claim_purpose 必须是 realm_membership；所属 RealmId 必须等于
+任一端为 Realm actor 时，claim_kind 必须是 realm_membership；所属 RealmId 必须等于
 intended_scope，实际 group／effective scope 只可为该 Realm。禁止个人 PCR、
 DirectConversation、Sidecar 和 realm_control。原 requester 签名与服务请求签名覆盖完整 closed 请求及
 现有 service_binding；新增字段不得从签名投影、request digest、幂等或限速键中排除。双方继续核真实
@@ -799,7 +799,7 @@ record 同样携 `claim_attestation` 与 `claim_issuer_resolution`，但不得�
 原 authority bundle 的签名承诺和来源验证不因此获得普通私态读取权。
 
 普通客户端仍从已绑定的自己 Station（Realm Device 为当前已验证治理站）的认证 self 结果消费
-`manifest_signing_key` 与 `claim_attestation_signing_key`，分别将原 kid 的无网络 core 投影绑定到
+`manifest_signing_key` 与 `claim_attestation_signing_key`，分别将原 verification_method 的无网络 core 投影绑定到
 `manifest.governance_station_id` 与 `claim_attestation.issuer_station_id`；realm 分支允许两者分属同 Realm 不同任期的治理站。
 两份历史签名、全名册 `claim_id` 唯一性、完整记录摘要、原请求 selector、Add Proposal／完整 ActorId／Device／`keypackage_ref`／leaf key 和 RFC MLS
 验证仍全部独立执行。客户端不执行方法历史 verifier，也不因本合同接受第三方自报公钥；Station 必须先完成
@@ -807,7 +807,7 @@ record 同样携 `claim_attestation` 与 `claim_issuer_resolution`，但不得�
 
 已有 2 MiB peer／完整 self 页双预算、每页最多8条与不能拆单条 record 的规则保持；计算边界必须包含
 完整 `claim_issuer_resolution`、实际签名、所有引用及公钥投影。单条超限在 Add 接纳时即零写入拒绝，已存缺损仍整体 revision_unavailable，不截断历史、
-不跳项或引入由 kid 猜路由的网络补证。realm record 的新增字段不得绕过 records_digest。
+不跳项或引入由 verification_method 猜路由的网络补证。realm record 的新增字段不得绕过 records_digest。
 
 ### 11.3 Consume、未知结果与连续交接
 

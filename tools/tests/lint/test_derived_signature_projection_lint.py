@@ -66,7 +66,7 @@ class DerivedSignatureProjectionLintTest(unittest.TestCase):
 
     def test_compound_generation_string_reintroduction_fails(self) -> None:
         def mutate(schema) -> None:
-            schema["properties"]["source_commit_ref"]["properties"]["device_generation_ref"] = {
+            schema["properties"]["source_commit_ref"]["properties"]["device_generation"] = {
                 "type": "string",
                 "pattern": "^[1-9][0-9]*-[^\\s]+$",
             }

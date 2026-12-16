@@ -128,15 +128,12 @@ def check_account_data_revision_name(lint: Lint) -> None:
     operation_rows = contract.get("operation_registry", {}).get("operations")
     row = _find(operation_rows, "operation_id", OPERATION)
     submit = submit_schema.get("$defs", {}).get("ActorPrivateEventSubmitRequestBody", {})
-    fields = submit.get("properties", {})
-    event = fields.get("event", {})
+    event = submit
     kinds = event.get("properties", {}).get("kind", {}).get("enum")
     if not row or row.get("request_schema_ref") != SUBMIT_REF:
         _fail(lint, CONTRACT_REGISTRY, f"{OPERATION} must bind the signed Event request")
     if (
-        submit.get("required") != ["event"]
-        or submit.get("additionalProperties") is not False
-        or set(fields) != {"event"}
+        set(event.get("properties", {})) != {"kind"}
         or event.get("$ref") != "./event-envelope.schema.json"
         or not isinstance(kinds, list)
         or EVENT_KIND not in kinds

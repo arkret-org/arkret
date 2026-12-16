@@ -75,7 +75,7 @@ def check_key_backup_envelope_source_anchor(lint: Lint) -> None:
     if envelope.get("additionalProperties") is not False:
         _fail(lint, ENVELOPE_SCHEMA, "envelope must reject unregistered top-level aliases")
 
-    expected_fields = {"stream_commit_id", "device_generation_ref"}
+    expected_fields = {"stream_commit_id", "device_generation"}
     anchor = _source_shape(envelope)
     if set(anchor.get("required", [])) != expected_fields:
         _fail(lint, ENVELOPE_SCHEMA, "source_commit_ref must require exactly two canonical members")
@@ -88,9 +88,9 @@ def check_key_backup_envelope_source_anchor(lint: Lint) -> None:
         "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
     }:
         _fail(lint, ENVELOPE_SCHEMA, "stream_commit_id must directly reuse the strong StreamCommitId definition")
-    generation = anchor_properties.get("device_generation_ref", {})
-    if generation.get("$ref") != "./recovery-session.schema.json#/$defs/pcr_generation_ref":
-        _fail(lint, ENVELOPE_SCHEMA, "device_generation_ref must reuse the positive integer PCR generation definition")
+    generation = anchor_properties.get("device_generation", {})
+    if generation.get("$ref") != "./recovery-session.schema.json#/$defs/device_generation":
+        _fail(lint, ENVELOPE_SCHEMA, "device_generation must reuse the positive integer PCR generation definition")
 
     if _source_shape(active_series).get('$ref') != './key-backup.schema.json#/properties/source_commit_ref':
         _fail(lint, ACTIVE_SERIES_SCHEMA, 'active-series and envelope source anchors must have the same closed typed shape through the canonical reference')
@@ -119,14 +119,14 @@ def check_key_backup_envelope_source_anchor(lint: Lint) -> None:
                 _fail(lint, CONTRACT_REGISTRY, "successor builder typed value must require both canonical members")
             if builder.get("member_types") != {
                 "stream_commit_id": "StreamCommitId",
-                "device_generation_ref": "u64_positive_integer",
+                "device_generation": "u64_positive_integer",
             }:
                 _fail(lint, CONTRACT_REGISTRY, "successor builder member types must remain strong and exact")
             forbidden = set(builder.get("forbidden_inputs", []))
             expected_forbidden = {
                 "source_ref",
                 "CommittedEventRef",
-                "string_device_generation_ref",
+                "string_device_generation",
                 "seal",
                 "frontier_surrogate",
             }
@@ -148,7 +148,7 @@ def check_key_backup_envelope_source_anchor(lint: Lint) -> None:
         "key_backup_envelope_full_committed_event_ref_rejected",
         "key_backup_envelope_string_generation_rejected",
         "key_backup_envelope_missing_stream_commit_id_rejected",
-        "key_backup_envelope_missing_device_generation_ref_rejected",
+        "key_backup_envelope_missing_device_generation_rejected",
         "key_backup_envelope_source_anchor_cannot_replace_predecessor_rejected",
     }
     cases = fixture.get("schema_validation_cases")
@@ -159,7 +159,7 @@ def check_key_backup_envelope_source_anchor(lint: Lint) -> None:
 
     prose_markers = {
         KEY_MANAGEMENT_PROSE: (
-            "KeyBackupSourceCommitRef{stream_commit_id: StreamCommitId, device_generation_ref: u64}",
+            "KeyBackupSourceCommitRef{stream_commit_id: StreamCommitId, device_generation: u64}",
             "验签后改名、兼容别名或双读均被禁止",
             "来源锚不能替代、推导或合并这组 predecessor/CAS 字段",
         ),

@@ -36,8 +36,8 @@ class OwnerTransferAcceptance(unittest.TestCase):
     def test_finite_intent_has_no_signature_or_event_id_cycle(self):
         intent = owner_transfer_intent(self.sample['event'])
         self.assertEqual(set(intent), {'scope_ref', 'actor_id', 'payload_without_successor_acceptance'})
-        self.assertEqual(set(intent['payload_without_successor_acceptance']), {'realm_id', 'expected_state_digest', 'patch'})
-        self.assertEqual(self.sample['acceptance']['signed_digest'], 'sha256:' + hashlib.sha256(jcs(intent)).hexdigest())
+        self.assertEqual(set(intent['payload_without_successor_acceptance']), {'expected_state_digest', 'patch'})
+        self.assertEqual(self.sample['expected_signed_digest'], 'sha256:' + hashlib.sha256(jcs(intent)).hexdigest())
         validator = schema_validator(SCHEMAS/'event-payload.schema.json', '#/$defs/realm_owner_transfer_acceptance_transcript')
         for key in ('event_id', 'producer_proof', 'successor_acceptance', 'controller_epoch', 'nonce'):
             changed = copy.deepcopy(intent)
@@ -50,7 +50,7 @@ class OwnerTransferAcceptance(unittest.TestCase):
         sample['event']['payload']['expected_state_digest'] = 'sha256:' + hashlib.sha256(jcs(sample['prestate_root'])).hexdigest()
         sample['event'] = sign_owner_transfer_event(sample['event'])
         verify_producer(sample['event'], sample['outer_signer_basis']['public_key_base64url'])
-        with self.assertRaisesRegex(ValueError, 'independent intent commitment'):
+        with self.assertRaises(InvalidSignature):
             validate_owner_transfer_reference(sample)
 
     def test_wrong_successor_key_is_a_real_ed25519_rejection(self):
@@ -170,11 +170,11 @@ class OwnerTransferAcceptance(unittest.TestCase):
             if branch.get('then', {}).get('required') == ['successor_device_evidence']
         )
         guard=schema_validator(SCHEMAS/'authority-commit-operations.schema.json','#/$defs/peer_submit_request_body/allOf/'+str(index))
-        ordinary={'branch':'authority_forward','event_submission':{'event':{'kind':'ak.call.state'}}}
+        ordinary={'submission_kind':'authority_forward','event_submission':{'event':{'kind':'ak.call.state'}}}
         self.assertTrue(guard.is_valid(ordinary))
         ordinary['successor_device_evidence']={}
         self.assertFalse(guard.is_valid(ordinary))
-        transfer={'branch':'authority_forward','event_submission':{'event':{'kind':'ak.realm.owner.transfer'}}}
+        transfer={'submission_kind':'authority_forward','event_submission':{'event':{'kind':'ak.realm.owner.transfer'}}}
         self.assertFalse(guard.is_valid(transfer))
         transfer['successor_device_evidence']={}
         self.assertTrue(guard.is_valid(transfer))

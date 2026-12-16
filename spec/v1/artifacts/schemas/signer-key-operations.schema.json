@@ -415,7 +415,6 @@
           "type": "array",
           "minItems": 1,
           "maxItems": 64,
-          "uniqueItems": true,
           "items": {
             "oneOf": [
               {
@@ -446,7 +445,8 @@
                 "$ref": "#/$defs/compensation_service_signer_key_resolution"
               }
             ]
-          }
+          },
+          "description": "Exactly one result per frozen query, in request order. Equal values, including multiple unavailable entries, must be retained. Reject count mismatch and never reorder, deduplicate or reuse a result across invocations."
         }
       },
       "additionalProperties": false,
@@ -557,7 +557,7 @@
           "$ref": "./common-ids.schema.json#/$defs/applet_id"
         },
         "registration_epoch": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "registration_ref": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"

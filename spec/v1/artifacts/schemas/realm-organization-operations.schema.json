@@ -115,7 +115,7 @@
           "$ref": "./string-profiles.schema.json#/$defs/organization_statement_handle"
         },
         "stream_commit_ref": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "issuer_role": {
           "$ref": "#/$defs/issuer_role"
@@ -136,15 +136,11 @@
     "realm_organization_relationship_page": {
       "type": "object",
       "required": [
-        "realm_id",
         "relationships",
         "declared_organization_hint_ids",
         "has_more"
       ],
       "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
         "relationships": {
           "type": "array",
           "items": {
@@ -169,7 +165,33 @@
           "type": "boolean"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "has_more": {
+                "const": true
+              }
+            },
+            "required": [
+              "has_more"
+            ]
+          },
+          "then": {
+            "required": [
+              "next_cursor"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      ]
     }
   }
 }

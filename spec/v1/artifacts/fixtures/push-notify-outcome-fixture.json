@@ -32,18 +32,16 @@
   "request_context": {
     "notes": "Structural conservation only. Use the separate authenticated route cases for actual device addressing.",
     "instance": {
-      "notification": {
-        "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
-        "wakeup_kind": "message",
-        "devices": [
-          {
-            "device_id": "ak:device:0192f3a1-4c2b-7d5e-9f10-2a3b4c5d6e7f"
-          },
-          {
-            "device_id": "ak:device:0192f3a1-4c2b-7d5e-b021-3c4d5e6f7a8b"
-          }
-        ]
-      }
+      "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
+      "wakeup_kind": "message",
+      "devices": [
+        {
+          "device_id": "ak:device:0192f3a1-4c2b-7d5e-9f10-2a3b4c5d6e7f"
+        },
+        {
+          "device_id": "ak:device:0192f3a1-4c2b-7d5e-b021-3c4d5e6f7a8b"
+        }
+      ]
     }
   },
   "schema_validation_cases": [
@@ -364,18 +362,16 @@
       "expected_reason_code": "schema_violation",
       "notes": "devices[] is a closed set of device_id-only objects; duplicate devices now fail uniqueItems directly.",
       "instance": {
-        "notification": {
-          "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
-          "wakeup_kind": "message",
-          "devices": [
-            {
-              "device_id": "ak:device:0192f3a1-4c2b-7d5e-9f10-2a3b4c5d6e7f"
-            },
-            {
-              "device_id": "ak:device:0192f3a1-4c2b-7d5e-9f10-2a3b4c5d6e7f"
-            }
-          ]
-        }
+        "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
+        "wakeup_kind": "message",
+        "devices": [
+          {
+            "device_id": "ak:device:0192f3a1-4c2b-7d5e-9f10-2a3b4c5d6e7f"
+          },
+          {
+            "device_id": "ak:device:0192f3a1-4c2b-7d5e-9f10-2a3b4c5d6e7f"
+          }
+        ]
       },
       "first_expected_error": "contains:is not valid under any of the given schemas"
     },
@@ -412,7 +408,7 @@
         "push_key": "fcm:eJx9k2-example",
         "platform": "android",
         "app_id": "org.arkret.client",
-        "visible_notification_opt_in": false,
+        "visible_notification_opted_in": false,
         "expires_at": "2026-09-15T00:00:00.000Z"
       }
     },
@@ -469,7 +465,7 @@
         "device_id": "ak:device:0192f3a1-4c2b-7d5e-9f10-2a3b4c5d6e7f",
         "state": "active",
         "push_key": "fcm:eJx9k2-example",
-        "visible_notification_opt_in": false,
+        "visible_notification_opted_in": false,
         "account_id": {
           "principal_id": "ak:did_core:webvh:z6mkfixturealice",
           "station_id": "ak:did_core:webvh:z6mkfixturestationa"
@@ -488,12 +484,12 @@
         "device_id": "ak:device:0192f3a1-4c2b-7d5e-9f10-2a3b4c5d6e7f",
         "push_route": "apns_main",
         "expected_server_revision": 0,
-        "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
         "push_gateway_id": "ak:did_core:webvh:z6mkpushgatewayservice",
         "encryption_key": "hpke-public-key",
         "capabilities": [
           "blind_wakeup"
-        ]
+        ],
+        "registration_intent_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       }
     },
     {
@@ -508,7 +504,8 @@
         "device_id": "ak:device:0192f3a1-4c2b-7d5e-9f10-2a3b4c5d6e7f",
         "push_route": "apns_main",
         "expected_server_revision": 2,
-        "revoked": true
+        "revoked": true,
+        "registration_intent_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       }
     },
     {
@@ -523,12 +520,12 @@
         },
         "device_id": "ak:device:0192f3a1-4c2b-7d5e-9f10-2a3b4c5d6e7f",
         "push_route": "apns_main",
-        "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
         "push_gateway_id": "ak:did_core:webvh:z6mkpushgatewayservice",
         "encryption_key": "hpke-public-key",
         "capabilities": [
           "blind_wakeup"
-        ]
+        ],
+        "registration_intent_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       }
     },
     {
@@ -545,8 +542,67 @@
         "push_route": "apns_main",
         "expected_server_revision": 2,
         "revoked": true,
-        "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8"
+        "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
+        "registration_intent_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
       }
+    },
+    {
+      "name": "device_push_route_active_revision_zero_without_intent_is_invalid",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/device_push_route_payload",
+      "expect_valid": false,
+      "instance": {
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkpushprincipal",
+          "station_id": "ak:did_core:webvh:z6mkpushrecipientservice"
+        },
+        "device_id": "ak:device:0192f3a1-4c2b-7d5e-9f10-2a3b4c5d6e7f",
+        "push_route": "apns_main",
+        "expected_server_revision": 0,
+        "push_gateway_id": "ak:did_core:webvh:z6mkpushgatewayservice",
+        "encryption_key": "hpke-public-key",
+        "capabilities": [
+          "blind_wakeup"
+        ]
+      },
+      "first_expected_error": "contains:not valid under any"
+    },
+    {
+      "name": "device_push_route_active_client_target_is_invalid",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/device_push_route_payload",
+      "expect_valid": false,
+      "instance": {
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkpushprincipal",
+          "station_id": "ak:did_core:webvh:z6mkpushrecipientservice"
+        },
+        "device_id": "ak:device:0192f3a1-4c2b-7d5e-9f10-2a3b4c5d6e7f",
+        "push_route": "apns_main",
+        "expected_server_revision": 0,
+        "push_gateway_id": "ak:did_core:webvh:z6mkpushgatewayservice",
+        "encryption_key": "hpke-public-key",
+        "capabilities": [
+          "blind_wakeup"
+        ],
+        "registration_intent_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8"
+      },
+      "first_expected_error": "contains:not valid under any"
+    },
+    {
+      "name": "device_push_route_revoked_revision_two_without_intent_is_invalid",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/device_push_route_payload",
+      "expect_valid": false,
+      "instance": {
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkpushprincipal",
+          "station_id": "ak:did_core:webvh:z6mkpushrecipientservice"
+        },
+        "device_id": "ak:device:0192f3a1-4c2b-7d5e-9f10-2a3b4c5d6e7f",
+        "push_route": "apns_main",
+        "expected_server_revision": 2,
+        "revoked": true
+      },
+      "first_expected_error": "contains:not valid under any"
     }
   ],
   "registration_handoff_lifecycle_cases": [
@@ -682,15 +738,13 @@
       },
       "idempotency_key": "notify-base",
       "request": {
-        "notification": {
-          "push_target_id": "ak:pseudonym:push:u-sSj7Z3qoZfBE3SP68G317YXwpkHIV4JjDcEmTBU5k",
-          "wakeup_kind": "message",
-          "devices": [
-            {
-              "device_id": "ak:device:01964137-0000-7000-8000-000000000000"
-            }
-          ]
-        }
+        "push_target_id": "ak:pseudonym:push:u-sSj7Z3qoZfBE3SP68G317YXwpkHIV4JjDcEmTBU5k",
+        "wakeup_kind": "message",
+        "devices": [
+          {
+            "device_id": "ak:device:01964137-0000-7000-8000-000000000000"
+          }
+        ]
       },
       "first_response": {
         "push_target_id": "ak:pseudonym:push:u-sSj7Z3qoZfBE3SP68G317YXwpkHIV4JjDcEmTBU5k",
@@ -721,15 +775,13 @@
       },
       "idempotency_key": "notify-other_device",
       "request": {
-        "notification": {
-          "push_target_id": "ak:pseudonym:push:-iPd89kiumtd_UVMuoD3ago5lW2D2BC1wB8zWLjqdHY",
-          "wakeup_kind": "message",
-          "devices": [
-            {
-              "device_id": "ak:device:01964137-0000-7000-8000-000000000001"
-            }
-          ]
-        }
+        "push_target_id": "ak:pseudonym:push:-iPd89kiumtd_UVMuoD3ago5lW2D2BC1wB8zWLjqdHY",
+        "wakeup_kind": "message",
+        "devices": [
+          {
+            "device_id": "ak:device:01964137-0000-7000-8000-000000000001"
+          }
+        ]
       },
       "first_response": {
         "push_target_id": "ak:pseudonym:push:-iPd89kiumtd_UVMuoD3ago5lW2D2BC1wB8zWLjqdHY",

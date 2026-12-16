@@ -44,8 +44,6 @@ class ObjectTargetNamingTest(unittest.TestCase):
 
     def payload(self, definition, name, patch):
         value = {name: token(name[:-3]), 'patch': copy.deepcopy(patch)}
-        if definition == 'profile_realm_override_payload':
-            value['target_realm_id'] = token('realm')
         return value
 
     def test_closed_payloads_accept_new_name_and_reject_old_or_both(self):
@@ -73,8 +71,7 @@ class ObjectTargetNamingTest(unittest.TestCase):
             self.assertFalse(validator.is_valid({**valid, 'scope_ref': {'kind': 'realm', 'realm_id': token('realm')}}))
         value = self.payload('profile_realm_override_payload', 'actor_profile_id', {'display_name': 'Name'})
         self.assertFalse(self.validator('profile_realm_override_payload').is_valid({**value, 'target_realm_id': token('strand')}))
-        value.pop('target_realm_id')
-        self.assertFalse(self.validator('profile_realm_override_payload').is_valid(value))
+        self.assertFalse(self.validator('profile_realm_override_payload').is_valid({**value, 'target_realm_id': token('realm')}))
         profile = self.payload('actor_profile_update_payload', 'actor_profile_id', {'display_name': 'Name'})
         commit = json.loads((ART / 'fixtures/authority-commit-fixture.json').read_text(encoding='utf-8'))[
             'independent_streams'][0]['commits'][1]
@@ -97,7 +94,7 @@ class ObjectTargetNamingTest(unittest.TestCase):
                 'actor_id': {'kind': 'account', 'account_id': {
                     'principal_id': 'ak:did_core:web:alice.example', 'station_id': 'ak:did_core:web:station.example'}},
                 'created_at': '2026-11-11T00:00:00.000Z',
-                'producer_proof': {'kind': 'detached_jws', 'verification_method': 'did:web:alice.example#key-1',
+                'producer_proof': {'verification_method': 'did:web:alice.example#key-1',
                     'created_at': '2026-11-11T00:00:00.000Z',
                     'jws': 'eyJhbGciOiJFZDI1NTE5In0..' + 'A' * 86}}
         # These are schema-only values, not valid cryptographic transcripts.

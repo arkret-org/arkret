@@ -35,6 +35,15 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 300000
+    },
+    "stream_heads": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "./stream-commit.schema.json#/$defs/stream_head"
+      },
+      "description": "Only on the initial explicit-stream checkpoint. One authorized nonempty head per stream. Never disclose matching streams for an actor-only selection."
     }
   },
   "oneOf": [
@@ -49,8 +58,7 @@
       },
       "required": [
         "kind",
-        "payload",
-        "cursor"
+        "payload"
       ],
       "not": {
         "anyOf": [
@@ -62,6 +70,11 @@
           {
             "required": [
               "stream_ref"
+            ]
+          },
+          {
+            "required": [
+              "cursor"
             ]
           }
         ]
@@ -296,6 +309,68 @@
         }
       },
       "additionalProperties": false
+    },
+    "events_subscribe_parameters": {
+      "type": "object",
+      "properties": {
+        "stream_refs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
+          }
+        },
+        "actor_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "./common-ids.schema.json#/$defs/actor_id"
+          }
+        },
+        "after": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
+        },
+        "catchup_requested": {
+          "type": "boolean"
+        },
+        "include_authority_signatures": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "stream_refs"
+          ]
+        },
+        {
+          "required": [
+            "actor_ids"
+          ]
+        }
+      ],
+      "additionalProperties": false
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "stream_heads"
+        ]
+      },
+      "then": {
+        "properties": {
+          "kind": {
+            "const": "checkpoint"
+          }
+        }
+      }
+    }
+  ]
 }

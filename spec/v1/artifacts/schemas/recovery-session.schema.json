@@ -38,8 +38,8 @@
       "const": "pcr_policy",
       "description": "The v1 base recovery model: an accepted PCR recovery policy directly authorizes the next device generation. Current DID control is not implicit."
     },
-    "pcr_generation_ref": {
-      "$ref": "./recovery-authority.schema.json#/$defs/pcr_generation_ref"
+    "device_generation": {
+      "$ref": "./recovery-authority.schema.json#/$defs/device_generation"
     },
     "recovery_policy_ref": {
       "$ref": "./recovery-policy.schema.json#/$defs/recovery_policy_ref"
@@ -74,7 +74,7 @@
           "$ref": "#/$defs/proof_kind"
         },
         "proof_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
           "description": "Digest of the canonical recovery proof transcript that satisfied this session."
         }
       },
@@ -128,7 +128,7 @@
         "policy_id",
         "policy_revision",
         "identity_model",
-        "current_device_generation_ref",
+        "current_device_generation",
         "realm_stream_head",
         "publication_authority_context",
         "publication_authority_context_digest",
@@ -181,8 +181,8 @@
         "identity_model": {
           "$ref": "#/$defs/identity_model"
         },
-        "current_device_generation_ref": {
-          "$ref": "#/$defs/pcr_generation_ref",
+        "current_device_generation": {
+          "$ref": "#/$defs/device_generation",
           "description": "Reducer-managed PCR device generation snapshotted at session creation."
         },
         "realm_stream_head": {
@@ -192,7 +192,7 @@
           "$ref": "#/$defs/publication_authority_context"
         },
         "publication_authority_context_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
           "description": "SHA-256 of JCS(publication_authority_context). Recovery proof transcripts and RecoveryTransaction session snapshots bind this exact digest."
         },
         "challenge": {
@@ -307,9 +307,17 @@
         "expected_recovery_policy_ref": {
           "$ref": "#/$defs/recovery_policy_ref",
           "description": "Optional client CAS hint. Servers MUST snapshot the currently accepted policy; if this hint is present and differs, the request fails with recovery_policy_mismatch."
+        },
+        "recovery_proof": {
+          "$ref": "#/$defs/inline_recovery_proof"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "dependentRequired": {
+        "recovery_proof": [
+          "expected_recovery_policy_ref"
+        ]
+      }
     },
     "did_root_proof": {
       "type": "object",
@@ -519,7 +527,7 @@
     },
     "recovery_session_proof_submit_response_body": {
       "type": "object",
-      "description": "Success outcome of ak.self.recovery_session.command.submit_proof.v1. A 2xx reply means the proof verified and the session entered state=verified; a proof that does not verify is an error reply, so no state member is echoed.",
+      "description": "Success outcome of ak.self.recovery_session.proof.command.submit.v1. A 2xx reply means the proof verified and the session entered state=verified; a proof that does not verify is an error reply, so no state member is echoed.",
       "required": [
         "recovery_session_id",
         "proof_summary"
@@ -551,7 +559,7 @@
         "policy_revision",
         "recovery_session_id",
         "identity_model",
-        "model_generation_ref",
+        "device_generation",
         "publication_authority_context_digest",
         "challenge",
         "expires_at",
@@ -600,12 +608,12 @@
         "identity_model": {
           "$ref": "#/$defs/identity_model"
         },
-        "model_generation_ref": {
-          "$ref": "#/$defs/pcr_generation_ref",
+        "device_generation": {
+          "$ref": "#/$defs/device_generation",
           "description": "Accepted PCR generation fenced by this recovery. DID method versioning is orthogonal."
         },
         "publication_authority_context_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "challenge": {
           "$ref": "#/$defs/challenge"
@@ -767,7 +775,7 @@
         "policy_revision",
         "recovery_session_id",
         "identity_model",
-        "model_generation_ref",
+        "device_generation",
         "publication_authority_context_digest",
         "challenge",
         "expires_at",
@@ -822,12 +830,12 @@
         "identity_model": {
           "$ref": "#/$defs/identity_model"
         },
-        "model_generation_ref": {
-          "$ref": "#/$defs/pcr_generation_ref",
+        "device_generation": {
+          "$ref": "#/$defs/device_generation",
           "description": "PCR-local monotonic device generation accepted for this recovery session; it is never a DID method versionId."
         },
         "publication_authority_context_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "challenge": {
           "$ref": "#/$defs/challenge"
@@ -966,6 +974,107 @@
       },
       "additionalProperties": false,
       "x-arkret-signature-domain": "ak.identity.recovery_device_possession.v1"
+    },
+    "inline_recovery_proof": {
+      "type": "object",
+      "required": [
+        "kind",
+        "client_nonce",
+        "audience_id",
+        "device_generation",
+        "publication_authority_context_digest",
+        "verification_method",
+        "expires_at",
+        "created_at",
+        "signature"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/proof_kind",
+          "not": {
+            "const": "device_quorum"
+          }
+        },
+        "client_nonce": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+        },
+        "audience_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "device_generation": {
+          "$ref": "#/$defs/device_generation"
+        },
+        "publication_authority_context_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
+        },
+        "verification_method": {
+          "$ref": "#/$defs/did_url"
+        },
+        "expires_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "created_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-signature-domain": "ak.identity.inline_recovery_proof.v1"
+    },
+    "inline_recovery_transcript": {
+      "type": "object",
+      "required": [
+        "possession",
+        "kind",
+        "client_nonce",
+        "audience_id",
+        "device_generation",
+        "publication_authority_context_digest",
+        "verification_method",
+        "expires_at",
+        "created_at"
+      ],
+      "properties": {
+        "possession": {
+          "$ref": "#/$defs/recovery_device_possession_transcript",
+          "required": [
+            "expected_recovery_policy_ref"
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/proof_kind",
+          "not": {
+            "const": "device_quorum"
+          }
+        },
+        "client_nonce": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+        },
+        "audience_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "device_generation": {
+          "$ref": "#/$defs/device_generation"
+        },
+        "publication_authority_context_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
+        },
+        "verification_method": {
+          "$ref": "#/$defs/did_url"
+        },
+        "expires_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "created_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

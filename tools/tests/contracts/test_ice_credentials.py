@@ -128,11 +128,11 @@ class IceCredentialTest(unittest.TestCase):
         self.assertEqual(len(canonical_b64), 86)
         self.assertEqual(base64.urlsafe_b64decode(canonical_b64 + "=="), sig_bytes)
 
-        for schema_name in ("blob-operations.schema.json",):
-            validator = gate.schema_validator(gate.ARTIFACTS / "schemas" / schema_name, "#/$defs/signature")
+        for schema_name in ("detached-object-signature.schema.json",):
+            validator = gate.schema_validator(gate.ARTIFACTS / "schemas" / schema_name, "#")
             valid_obj = {
-                "kid": "did:web:media.example#ed25519-1",
-                "signature_algorithm": "Ed25519",
+                "verification_method": "did:web:media.example#ed25519-1",
+                "created_at": "2026-04-26T00:00:00.000Z",
                 "signature": canonical_b64,
             }
             self.assertEqual(list(validator.iter_errors(valid_obj)), [])
@@ -175,7 +175,7 @@ class IceCredentialTest(unittest.TestCase):
 
     def test_ed25519_signature_schemas_require_zero_unused_bits(self):
         fragments = (
-            ("blob-operations", "/$defs/signature"),
+            ("detached-object-signature", ""),
             ("key-backup-unlock-proof", "/properties/signature_proof"),
             ("recovery-receipt", "/properties/signature_proof"),
             ("sdk-conformance-claim", "/$defs/proof"),

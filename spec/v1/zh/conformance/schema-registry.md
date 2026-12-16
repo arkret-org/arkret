@@ -24,7 +24,7 @@ sidebar:
 
 - `artifacts/registry/contract-registry.json`
 - `artifacts/registry/schema-registry.json`
-- `artifacts/registry/track-name-registry.json`
+- `artifacts/registry/contract-registry.json#/track_name_registry`
 - `artifacts/registry/id-kind-registry.json`
 - `artifacts/registry/event-kind-registry.json`
 - `artifacts/registry/operation-registry.json`
@@ -32,8 +32,7 @@ sidebar:
 
 其中 `error-code-registry.json` 是标准 service error code 与批处理逐项 `reason_code` 的 canonical registry；本文后续 event/schema 表只提供文档视图，不重复维护错误码全集。
 
-`track-name-registry.json` 是 `contract-registry.json#track_name_registry.track_names`
-生成的唯一 TrackName 视图。`Strand.tracks`、track-scoped constraint、正文与 conformance
+`contract-registry.json#/track_name_registry/track_names` 唯一定义 TrackName。`Strand.tracks`、track-scoped constraint、正文与 conformance
 vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` 必须可解析，未登记名称
 一律 fail closed。
 
@@ -82,7 +81,7 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 | 字段或用途 | 例子 | 权威定义与校验 |
 | --- | --- | --- |
 | Event、Action、Operation、Schema、符合性 Profile | `ak.event.read` 是动作，不是 Event kind | 各自登记表或 profile 矩阵。登记、端点资格和资源授权分别检查。 |
-| Feature 协商 | `ak.feature.identity.webvh_native_log.v1` | MUST 在 [feature registry](../../artifacts/registry/feature-registry.json) 登记，并满足所需 operation 与 binding。不能扩大响应 schema。 |
+| Feature 协商 | `ak.feature.identity.webvh_native_log.v1` | MUST 在 [feature registry](../../artifacts/registry/contract-registry.json) 登记，并满足所需 operation 与 binding。不能扩大响应 schema。 |
 | Proof context 与独立域分隔 | `ak.realm_invite_link.accept_proof.v1`、`ak.realm_invite_link.preview_proof.v1` | 两个邀请值是已登记的 `contexts[]`，不能互换；独立签名域按 [proof-context registry](../../artifacts/registry/proof-context-registry.json) 的 `domain_separations[]` 核验，两个集合不得重叠。 |
 | 专用密码标签与算法 | 内容根摘要、HPKE info/AAD、`ak.rtc-frame-key/v1` | 专用标签按所属原语的逐字节合同，不做拼写归一化；MLS exporter 和 HPKE suite 仍查各自专表。 |
 | client-local scheme 与非互操作编码 | `ak.secret_storage.v1`、`ak.rank.lexofractional.v1` | 由各自定义文档或 schema 常量确定，不进入符合性 profile 表。 |
@@ -95,7 +94,7 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 
 | 名称 | 当前语义 | 允许理由 | 防护参考 |
 | --- | --- | --- | --- |
-| operation id `ak.open.mimi.command.update_room.v1` | MIMI interop 命名空间内的标准操作；`room_update` 中的 `room` 术语与上游 MIMI 规范对齐 | 仅在 MIMI interop module 内部使用，不污染 core | `forbidden-model-terms.json` 把 `Room` 列为 `interop_module` allowed context |
+| operation id `ak.peer.mimi.strand.command.update.v1` | MIMI interop 命名空间内的标准操作；`room_update` 中的 `room` 术语与上游 MIMI 规范对齐 | 仅在 MIMI interop module 内部使用，不污染 core | `forbidden-model-terms.json` 把 `Room` 列为 `interop_module` allowed context |
 | `Room visibility` | 外部 Matrix/MIMI 互通文档中引用的上游术语；Arkret core 必须拆成 discoverability / join rule / history visibility 三轴 | 仅允许在 interop module 中说明外部语义映射，不得作为 Arkret core 字段或 policy 名 | `forbidden-model-terms.json` 把 `Room visibility` 列为 `interop_module` allowed context |
 
 新增 interop 命名空间例外必须在此表登记并在对应 schema / registry 内联说明允许理由；不得仅靠口头约定。下游漂移扫描器 SHOULD 把此表作为 interop-only allowlist。
@@ -274,7 +273,7 @@ OpenAPI DTO MAY 使用 `additionalProperties: false`。若 DTO 内嵌 canonical 
 - 已发布实现遇到不在其本地 registry 快照中的值时，MUST 按**未知值保留**处理：不得因此让整个对象 / 信封反序列化失败。反序列化层保留之后的语义处置按各消费面既有规则执行——未知值保留**不等于**语义接受：写入权威接收方对未声明支持的标准 event kind 仍按 [conformance-profiles.md §2.1](./conformance-profiles.md) 返回 `unsupported_feature` / `unsupported_event_kind` / `schema_violation` 或 quarantine；未注册 relation kind 按 relation-kind-registry `registry_rules` 保留为 opaque edge 且不得推断语义；fail-closed 门（未知 critical feature、授权判定）照常适用。
 - 生成代码 SHOULD 为开放注册集值提供 non-exhaustive / `Unknown(String)` 兜底变体，MUST NOT 用封闭 enum 让未知值导致整体反序列化失败。
 
-**b. schema 内闭集枚举（closed enum）**——由 JSON Schema `enum` 关键词在 canonical schema 中承载的封闭值集：如 Actor Profile 的 `actor_kind`（`user` / `organization` / `team` / `agent` / `bot` / `service` / `integration`）、cursor 的 `purpose`（`stream` / `barrier`）。
+**b. schema 内闭集枚举（closed enum）**——由 JSON Schema `enum` 关键词在 canonical schema 中承载的封闭值集：如 Actor Profile 的 `actor_kind`（`user` / `organization` / `team` / `agent` / `bot` / `service` / `integration`）、cursor 的 `cursor_kind`（`stream` / `barrier`）。
 
 - 已发布 stable schema 向闭集枚举新增值 MUST 伴随对应 schema 版本 bump，并经 §6 的变更说明流程反映到 `conformance-profiles.json#profile_requirements` 的 `required_schemas`。尚未发布的 current-v1 candidate 在冻结前发现分类错误时 MUST 直接修正 current-v1 canonical schema、fixtures、SDK 与全部 consumer，不得为未发布错误保留 compatibility alias 或另造 v2。
 - 已发布旧实现对新值按 `schema_violation` 硬拒是**合规行为**，不是互操作缺陷；发起方在对端未声明新 schema 版本前 MUST NOT 发送新值（能力交集原则）。
@@ -297,7 +296,7 @@ OpenAPI DTO MAY 使用 `additionalProperties: false`。若 DTO 内嵌 canonical 
 
 `forbidden-wire-fields.json` 的 `context_definitions`、`context_matching` 与每条 entry 的
 `match` 是唯一匹配合同。context 选择先于禁字段匹配：以调用面的已知文档类别、owning schema
-引用和实例 JSON Pointer 域选中规则，再按登记的 match_scope 执行；不得在实现中维护另一份
+引用和实例 JSON Pointer 域选中规则，再按登记的 match_kind 执行；不得在实现中维护另一份
 context 名称到 Event kind 的手写映射。Event payload 的 owning schema 只从 event-kind registry
 的 `payload_schema_ref` 取得。嵌套 typed instance 由 owning schema 确认，不能因为一个对象碰巧
 含 `kind`、`schema` 或 `track_name` 就猜其类型。
@@ -333,4 +332,4 @@ Applet Realm 主体的私有材料使用 `ak.schema.realm_actor_material.v1`（s
 
 `ak.schema.content_encryption.v1`定义于`schemas/content-encryption.schema.json`，由encrypted envelope、KeyBackup、history grant及recovery receipt引用；格式／策略及用途label真源见content-encryption-registry.json与exporter-label-registry.json。
 
-`ak.schema.content_encryption_context.v1`引用content-encryption.schema.json的封闭content_context，供重建KDF／AAD消费。
+`ak.schema.content_encryption_context.v1`引用content-encryption.schema.json的封闭content_context，供重建KDF和密钥承诺使用。

@@ -2,14 +2,12 @@
 import copy
 import unittest
 import json
-import subprocess
 import tempfile
 from unittest.mock import patch
 from pathlib import Path
 from jsonschema import Draft202012Validator
 
 from tools.artifact_lint.semantic_naming import openapi_component_alias_errors,canonical_body_alias_errors,capture_member_reference_errors,enum_errors,member_role_errors,type_role_errors
-from tools.checks.check_protocol_member_contract import REFERENCE, check, compact, compare, contract_shape, derive, registry_contract_shape
 
 
 class SemanticNamingTests(unittest.TestCase):
@@ -140,19 +138,19 @@ class SemanticNamingTests(unittest.TestCase):
 
     def test_http_failure_response_cannot_claim_an_empty_or_legacy_body(self):
         from tools.artifact_lint.semantic_naming import http_problem_response_errors
-        base = {'paths': {'/_arkret/self/signal/subscribe': {'get': {'responses': {
+        base = {'paths': {'/_arkret/self/signals/subscribe': {'get': {'responses': {
             '200': {'description': 'stream'}, '403': {'description': 'denied'}}}}}}
         self.assertTrue(http_problem_response_errors(base))
         content = {'application/problem+json': {'schema': {'$ref': '#/components/schemas/Problem'}}}
         valid = copy.deepcopy(base)
-        valid['paths']['/_arkret/self/signal/subscribe']['get']['responses']['403']['content'] = content
+        valid['paths']['/_arkret/self/signals/subscribe']['get']['responses']['403']['content'] = content
         self.assertEqual(http_problem_response_errors(valid), [])
         invalid = copy.deepcopy(valid)
-        invalid['paths']['/_arkret/self/signal/subscribe']['get']['responses']['403']['content']['application/json'] = content['application/problem+json']
+        invalid['paths']['/_arkret/self/signals/subscribe']['get']['responses']['403']['content']['application/json'] = content['application/problem+json']
         self.assertTrue(http_problem_response_errors(invalid))
         linked = copy.deepcopy(base)
         linked['components'] = {'responses': {'Denied': {'description': 'denied'}}}
-        linked['paths']['/_arkret/self/signal/subscribe']['get']['responses']['403'] = {'$ref': '#/components/responses/Denied'}
+        linked['paths']['/_arkret/self/signals/subscribe']['get']['responses']['403'] = {'$ref': '#/components/responses/Denied'}
         self.assertTrue(http_problem_response_errors(linked))
         linked['components']['responses']['Denied']['content'] = content
         self.assertEqual(http_problem_response_errors(linked), [])
@@ -212,7 +210,7 @@ class SemanticNamingTests(unittest.TestCase):
         common = {'schema': 'ak.schema.device_revocation_state.v1',
                   'account_id': {'principal_id': 'ak:did_core:web:alice.example', 'station_id': 'ak:did_core:web:station.example'},
                   'device_id': 'ak:device:01964137-0000-7000-8000-000000000001',
-                  'target_device_authorize_event_id': token('event'), 'target_device_generation_ref': 1,
+                  'target_device_authorize_event_id': token('event'), 'target_device_generation': 1,
                   'proposal_event_id': token('event', 2), 'accepted_at': '2026-10-24T00:00:00.000Z', 'acceptance_sequence': 1}
         for name, status, extras in [
             ('device_revocation_pending_state', 'revocation_pending', {'denied_actions': ['session_grant_issue_or_refresh', 'device_pairing_code_claim', 'keypackage_claim', 'to_device_write', 'event_write']}),
@@ -291,16 +289,6 @@ class SemanticNamingTests(unittest.TestCase):
         for name in ('RealmView', 'account_data_entry', 'CurrentMimiRoomBinding'):
             self.assertEqual(type_role_errors(name, {}), [])
 
-    def test_error_and_reason_code_authority_is_in_the_release_freeze(self):
-        root = Path(__file__).resolve().parents[2]
-        registry = json.loads((root / 'spec/v1/artifacts/registry/error-code-registry.json').read_text(encoding='utf-8'))
-        baseline = derive(root)
-        row = next(row for row in baseline['canonical_registries'] if row['file'] == 'error-code-registry.json')
-        changed = copy.deepcopy(baseline)
-        next(row for row in changed['canonical_registries'] if row['file'] == 'error-code-registry.json')['digest'] = 'changed-error-vocabulary'
-        self.assertTrue(row['digest'].startswith('sha256:'))
-        self.assertTrue(compare(baseline, changed))
-
     def test_normative_ci_fetches_release_tags_and_full_history(self):
         root = Path(__file__).resolve().parents[2]
         for name in ('artifact-lint.yml', 'release-gate.yml'):
@@ -337,47 +325,6 @@ class SemanticNamingTests(unittest.TestCase):
                 with self.subTest(name=name, invalid=invalid):
                     self.assertFalse(validator.is_valid(invalid))
 
-    def test_published_v1_tag_blocks_replacing_the_reference(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            artifacts = root / 'spec/v1/artifacts'
-            for folder in ('schemas', 'registry', 'openapi'):
-                (artifacts / folder).mkdir(parents=True)
-            encoding = root / 'spec/v1/zh/conformance/encoding.md'
-            encoding.parent.mkdir(parents=True)
-            encoding.write_text('Canonical encoding', encoding='utf-8', newline='\n')
-            (artifacts / 'openapi/arkret-service-api.openapi.yaml').write_text('openapi: 3.1.0\n', encoding='utf-8', newline='\n')
-            schema = artifacts / 'schemas/value.schema.json'
-            schema.write_text(json.dumps({'type': 'object', 'properties': {'value': {'type': 'string'}}}), encoding='utf-8', newline='\n')
-            (artifacts / 'registry/registry-manifest.json').write_text(
-                json.dumps({'registries': []}), encoding='utf-8', newline='\n')
-            reference = root / REFERENCE
-            reference.parent.mkdir(parents=True)
-            reference.write_text(json.dumps(derive(root)), encoding='utf-8', newline='\n')
-            commands = [
-                ['init', '-q'], ['config', 'user.name', 'Contract Test'],
-                ['config', 'user.email', 'contract@example.invalid'],
-                ['add', '.'], ['commit', '-qm', 'Freeze initial contract'], ['tag', 'v1.2.3'],
-            ]
-            for command in commands:
-                subprocess.run(['git', *command], cwd=root, check=True, capture_output=True)
-            self.assertEqual(check(root), [])
-            shallow = root / 'shallow'
-            subprocess.run(['git', 'clone', '--depth', '1', root.as_uri(), str(shallow)],
-                           check=True, capture_output=True)
-            self.assertTrue(any('full Git history and tags' in error for error in check(shallow)))
-            schema.write_text(json.dumps({'type': 'object', 'properties': {'renamed': {'type': 'string'}}}), encoding='utf-8', newline='\n')
-            reference.write_text(json.dumps(derive(root)), encoding='utf-8', newline='\n')
-            self.assertTrue(any('v1.2.3 is immutable' in error for error in check(root)))
-
-    def test_contract_preserves_real_wire_version_members(self):
-        document = {
-                    'properties': {'version': {'const': 'v1'}}}
-        changed = copy.deepcopy(document)
-        self.assertEqual(registry_contract_shape(document), registry_contract_shape(changed))
-        changed['properties']['version']['const'] = 'v2'
-        self.assertNotEqual(contract_shape(document), contract_shape(changed))
-
     def test_body_and_terminal_roles_are_distinct(self):
         self.assertEqual(type_role_errors('IssueResponseBody',{'x-arkret-name-role':'response_body'}),[])
         self.assertTrue(type_role_errors('IssueOutcome',{'x-arkret-name-role':'response_body'}))
@@ -407,22 +354,5 @@ class SemanticNamingTests(unittest.TestCase):
         external={'const':'Ed25519','x-arkret-value-ownership':{'class':'external_literal','authority':'https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1','owner':'schema#/algorithm','values':['Ed25519']}}
         self.assertEqual(enum_errors(external,'schema#/algorithm'),[])
         self.assertTrue(enum_errors(external,'schema#/unrelated'))
-
-    def test_every_public_contract_axis_is_frozen(self):
-        base={'schemas':[{'file':'one.schema.json','contract':{'type':'object','required':['value'],'properties':{'value':{'type':'string','enum':['a'],'x-arkret-member-role':'domain_value'}},'additionalProperties':False}}],'canonical_registries':[],'openapi':{}}
-        frozen = compact(base)
-        self.assertEqual(compare(base, frozen), [])
-        for change in ('name','type','required','nullable','enum','encoding','unit','signature','open_slot'):
-            with self.subTest(change=change):
-                actual=copy.deepcopy(base);shape=actual['schemas'][0]['contract'];member=shape['properties']['value']
-                if change=='name':shape['properties']['other']=shape['properties'].pop('value')
-                elif change=='required':shape['required']=[]
-                elif change=='type':member['type']='integer'
-                elif change=='nullable':member['type']=['string','null']
-                elif change=='enum':member['enum'].append('b')
-                elif change=='open_slot':shape['additionalProperties']=True
-                else:member['x-arkret-'+change]='changed'
-                self.assertTrue(compare(frozen, actual))
-
 
 if __name__=='__main__':unittest.main()

@@ -188,15 +188,15 @@
       "type": "object",
       "required": [
         "verification_method",
-        "jws"
+        "signature"
       ],
       "properties": {
         "verification_method": {
           "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
-        "jws": {
+        "signature": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$"
+          "pattern": "^[A-Za-z0-9_-]{86}$"
         }
       },
       "additionalProperties": false

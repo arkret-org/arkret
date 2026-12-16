@@ -11,7 +11,7 @@
     "A recoverer reads the durable record and executes the single next arrow its current state allows. A retryable transport failure, a page reload, a process crash and an unavailable accepted-Genesis query do not change the logical state. Rebuilding material from UI state is never a recovery path.",
     "Any change to a field of an active attempt after the Genesis is signed is not a retry and MUST fail closed. A second window or a background effect may only join the existing record.",
     "The selector is read only from the formal transaction record. A local draft without that record follows the retention rules: converge on an existing accepted Genesis, discard the draft when there is definitely none, and stay unwritable while the accepted state is unknown.",
-    "The ak.mls.genesis genesis_timestamp_contract in canonical contract-registry.json applies to every Genesis, including Sidecar outside this FSM. Freeze one canonical authoring timestamp for both outer Event.created_at and payload.created_at in the unsigned core. Signing, queueing and recovery preserve the exact bytes. Independently revalidate equality before accepting own completion or a competing accepted winner; invalid accepted evidence leaves the client unwritable and MUST NOT trigger superseded or material regeneration. Producer-proof and Station commit timestamps remain independent.",
+    "The ak.mls.genesis genesis_timestamp_contract applies in every scope. Freeze only Event.created_at and preserve exact signed bytes through queueing and reload. Missing or duplicate clocks fail schema validation before any accepted effects.",
     "Adding a state, an arrow or a required durable field requires an active vector-registry.json row that injects a crash and a reload on both sides of the new arrow in the same registry release."
   ],
   "record_identity": {
@@ -37,7 +37,7 @@
       "proposal_kind": "group_genesis_binding"
     },
     "identity_and_scope_rule": "sender_actor_id is the complete owner_actor_id and target_scope equals proposed_group_genesis_binding.effective_scope field by field.",
-    "genesis_rule": "base_group_state_ref is null and previous_epoch, next_epoch and key_access_revision are all the unsigned integer 0.",
+    "genesis_rule": "base_group_state_event_id is null and previous_epoch, next_epoch and key_access_revision are all the unsigned integer 0.",
     "wire_exposure": "none"
   },
   "governance_evidence_contract": {
@@ -52,7 +52,7 @@
     ],
     "genesis_absence_rule": "Only a cryptographically verified complete authorized current cut covering the exact effective scope proves absence. Missing rows in an incomplete projection, HTTP not_found alone, a timeout or an unavailable read do not prove absence. An accepted Genesis winner moves to superseded rather than regenerating material.",
     "creator_authority_rule": "The complete owner ActorId, creator device and signer method must match the immutable intent and the accepted creator and current endpoint authorization at this cut. A principal-only match or another Station/device cannot take over the record.",
-    "binding_rule": "The canonical local proposal carrier uses the same durable proposed_group_genesis_binding unchanged: exact effective scope and derived group id, null base_group_state_ref, and unsigned previous_epoch, next_epoch and key_access_revision equal to zero.",
+    "binding_rule": "The canonical local proposal carrier uses the same durable proposed_group_genesis_binding unchanged: exact effective scope and derived group id, null base_group_state_event_id, and unsigned previous_epoch, next_epoch and key_access_revision equal to zero.",
     "wire_rule": "No proof RPC, proof request/outcome carrier, new operation or new wire field is introduced. Existing authority/current evidence remains independently verified; the local proposal is not a Station-signed governance outcome.",
     "unavailable_rule": "Unknown, unauthenticated, incomplete or inconsistent evidence leaves realm_accepted unchanged and prohibits random generation, blob upload, signing and enqueue."
   },

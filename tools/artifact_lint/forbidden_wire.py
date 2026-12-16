@@ -75,11 +75,11 @@ def vocabulary_errors(registry: dict, schemas: Path) -> list[str]:
             errors.append(f'{name}: nonempty selectors required')
             continue
         for selector in selectors:
-            if set(selector) - {'except_instance_pointer'} != {'document_kind', 'schema_ref', 'instance_pointer', 'match_scope'}:
+            if set(selector) - {'except_instance_pointer'} != {'document_kind', 'schema_ref', 'instance_pointer', 'match_kind'}:
                 errors.append(f'{name}: selector must use the closed selector shape')
             if selector.get('document_kind') not in kinds:
                 errors.append(f'{name}: unknown document kind')
-            if selector.get('match_scope') not in ('root', 'descendants', 'patch'):
+            if selector.get('match_kind') not in ('root', 'descendants', 'patch'):
                 errors.append(f'{name}: unknown match scope')
             pointer = selector.get('instance_pointer', '')
             if not isinstance(pointer, str) or (pointer and not pointer.startswith('/')) or re.search(r'~(?![01])', pointer):
@@ -102,11 +102,11 @@ def vocabulary_errors(registry: dict, schemas: Path) -> list[str]:
                     errors.append(f'{name}: instance_pointer {pointer} has no declared domain in {ref}')
                 if 'except_instance_pointer' in selector:
                     exception = selector['except_instance_pointer']
-                    if (selector.get('match_scope') != 'descendants' or not isinstance(exception, str)
+                    if (selector.get('match_kind') != 'descendants' or not isinstance(exception, str)
                             or not exception.startswith(pointer + '/') or '*' in exception
                             or not instance_pointer_resolves(schemas, file, value, exception)):
                         errors.append(f'{name}: invalid except_instance_pointer in {ref}')
-                if selector.get('match_scope') == 'patch' and not instance_pointer_resolves(schemas, file, value, pointer + '/patch'):
+                if selector.get('match_kind') == 'patch' and not instance_pointer_resolves(schemas, file, value, pointer + '/patch'):
                     errors.append(f'{name}: patch scope requires a declared canonical patch member')
             except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
                 errors.append(f'{name}: unresolved schema_ref {ref}: {error}')
@@ -127,7 +127,7 @@ def vocabulary_errors(registry: dict, schemas: Path) -> list[str]:
             errors.append(f'{entry.get("id")}: unknown matcher property')
         if entry.get('context') not in definitions:
             errors.append(f'{entry.get("id")}: undefined context')
-        elif any(s.get('match_scope') == 'patch' for s in definitions[entry['context']].get('selectors', [])) and matcher.get('kind') not in ('field', 'path'):
+        elif any(s.get('match_kind') == 'patch' for s in definitions[entry['context']].get('selectors', [])) and matcher.get('kind') not in ('field', 'path'):
             errors.append(f'{entry.get("id")}: create-context patch scope requires a field or path matcher')
         pointer = matcher.get('value_pointer', '')
         if not isinstance(pointer, str) or (pointer and not pointer.startswith('/')) or re.search(r'~(?![01])', pointer):

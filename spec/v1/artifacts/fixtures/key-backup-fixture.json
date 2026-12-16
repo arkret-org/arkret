@@ -1,5 +1,5 @@
 {
-  "description": "Schema-only positive and negative wire-form validation cases for key backup and recovery contracts. Placeholder nonce/ciphertext/signature values are intentional and MUST NOT be treated as cryptographic conformance vectors. Covers ak.schema.key_backup.v1 series chain rules (genesis vs successor), passphrase_kdf nonce_salt, Argon2id memory-hard floor, PBKDF2 degraded-profile requirement, mixed_secret_storage policy gate, Agent PCR binding across public/plaintext/AAD views, derived whole-object signature projections, the canonical envelope and active-series source_commit_ref{stream_commit_id,device_generation_ref} with noncanonical alias, CommittedEventRef, string generation and missing-member rejection, source-anchor optionality, predecessor-chain independence, and minimal ak.schema.recovery_policy.v1 / ak.schema.recovery_receipt.v1 binding cases for the closed four-method union. Per identity/key-management.md §7.2 / §7.3 / §7.6 / §8, identity/security-transactions.md §2, and crypto-media/device-lifecycle.md §12 / §14. Lint runs tools/artifact_lint against schema_validation_cases[]. Real AEAD/HPKE/signature transcript vectors belong in a separate crypto fixture with reproducible key material and canonical bytes. Signed public contents index is required and closed; empty, unknown item kind, missing identity, and extra members fail schema.",
+  "description": "Schema-only positive and negative wire-form validation cases for key backup and recovery contracts. Placeholder nonce/ciphertext/signature values are intentional and MUST NOT be treated as cryptographic conformance vectors. Covers ak.schema.key_backup.v1 series chain rules (genesis vs successor), passphrase_kdf nonce_salt, Argon2id memory-hard floor, PBKDF2 degraded-profile requirement, secret_storage_mixed policy gate, Agent PCR binding across public/plaintext/AAD views, derived whole-object signature projections, the canonical envelope and active-series source_commit_ref{stream_commit_id,device_generation} with noncanonical alias, CommittedEventRef, string generation and missing-member rejection, source-anchor optionality, predecessor-chain independence, and minimal ak.schema.recovery_policy.v1 / ak.schema.recovery_receipt.v1 binding cases for the closed four-method union. Per identity/key-management.md §7.2 / §7.3 / §7.6 / §8, identity/security-transactions.md §2, and crypto-media/device-lifecycle.md §12 / §14. Lint runs tools/artifact_lint against schema_validation_cases[]. Real AEAD/HPKE/signature transcript vectors belong in a separate crypto fixture with reproducible key material and canonical bytes. Signed public contents index is required and closed; empty, unknown item kind, missing identity, and extra members fail schema.",
   "runner": {
     "kind": "json_schema_validation_cases",
     "schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -107,7 +107,6 @@
                 "signature_algorithm": "Ed25519",
                 "not_before": "2026-04-26T00:00:00.000Z",
                 "expires_at": "2036-04-26T00:00:00.000Z",
-                "revoked_at": null,
                 "backup_hpke": {
                   "key_agreement_ref": "did:webvh:QmZ7p8K3pV4cXbKqL2nMsR9tWfH:alice.example#backup-hpke-1",
                   "key_agreement_algorithm": "X25519",
@@ -118,8 +117,7 @@
                   ],
                   "use": "backup_hpke",
                   "not_before": "2026-04-26T00:00:00.000Z",
-                  "expires_at": "2036-04-26T00:00:00.000Z",
-                  "revoked_at": null
+                  "expires_at": "2036-04-26T00:00:00.000Z"
                 }
               }
             ]
@@ -290,7 +288,7 @@
       "schema_ref": "schemas/key-backup.schema.json#/properties/source_commit_ref",
       "expect_valid": true,
       "instance": {
-        "device_generation_ref": 7,
+        "device_generation": 7,
         "stream_commit_id": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4"
       }
     },
@@ -298,9 +296,9 @@
       "name": "key_backup_checkpoint_compound_string_generation_rejected",
       "schema_ref": "schemas/key-backup.schema.json#/properties/source_commit_ref",
       "expect_valid": false,
-      "first_expected_error": "$.device_generation_ref: '7-did-version' is not of type 'integer'",
+      "first_expected_error": "$.device_generation: '7-did-version' is not of type 'integer'",
       "instance": {
-        "device_generation_ref": "7-did-version",
+        "device_generation": "7-did-version",
         "stream_commit_id": "ak:stream_commit:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       }
     },
@@ -323,7 +321,7 @@
         "previous_series_ids": [],
         "source_commit_ref": {
           "stream_commit_id": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",
-          "device_generation_ref": 7
+          "device_generation": 7
         },
         "issued_at": "2026-09-20T00:00:00.000Z",
         "signature_proof": {
@@ -357,7 +355,7 @@
               },
               "stream_position": 4
             },
-            "device_generation_ref": 7
+            "device_generation": 7
           }
         }
       ],
@@ -409,17 +407,17 @@
       "first_expected_error": "$.source_commit_ref: 'stream_commit_id' is a required property"
     },
     {
-      "name": "key_backup_active_series_missing_device_generation_ref_rejected",
+      "name": "key_backup_active_series_missing_device_generation_rejected",
       "schema_ref": "schemas/key-backup-active-series.schema.json",
       "expect_valid": false,
       "instance_from": "key_backup_active_series_canonical_source_commit_ref_valid",
       "mutations": [
         {
           "op": "remove",
-          "path": "/source_commit_ref/device_generation_ref"
+          "path": "/source_commit_ref/device_generation"
         }
       ],
-      "first_expected_error": "$.source_commit_ref: 'device_generation_ref' is a required property"
+      "first_expected_error": "$.source_commit_ref: 'device_generation' is a required property"
     },
     {
       "name": "key_backup_envelope_canonical_source_commit_ref_successor_valid",
@@ -434,7 +432,6 @@
             "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
           }
         },
-        "backup_kind": "secret_storage",
         "backup_version": "kb_fixture_successor",
         "series_id": "ak:backup_series:01964137-1000-7000-8000-000000000000",
         "series_sequence": 1,
@@ -442,20 +439,17 @@
         "supersedes_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
         "source_commit_ref": {
           "stream_commit_id": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",
-          "device_generation_ref": 7
+          "device_generation": 7
         },
         "created_at": "2026-09-20T00:00:00.000Z",
         "encryption": {
-          "recipient_method": "secret_storage_key",
+          "recipient_kind": "secret_storage_key",
           "recipient_key_ref": "ak.secret_storage.v1",
           "aead": {
             "name": "xchacha20_poly1305",
             "nonce": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
           },
           "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
-        },
-        "domain_separation": {
-          "subdomain": "key_backup"
         },
         "contents": [
           {
@@ -464,7 +458,6 @@
           }
         ],
         "ciphertext": "AA",
-        "ciphertext_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
         "signature_proof": {
           "device_id": "ak:device:01964137-0000-7000-8000-000000000000",
           "verification_method": "did:webvh:QmZ7p8K3pV4cXbKqL2nMsR9tWfH:alice.example#ak_device_01964137",
@@ -609,7 +602,7 @@
               "commit_id": "ak:stream_commit:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
               "stream_position": 4
             },
-            "device_generation_ref": "7"
+            "device_generation": "7"
           }
         }
       ],
@@ -641,11 +634,11 @@
       "mutations": [
         {
           "op": "replace",
-          "path": "/source_commit_ref/device_generation_ref",
+          "path": "/source_commit_ref/device_generation",
           "value": "7"
         }
       ],
-      "first_expected_error": "$.source_commit_ref.device_generation_ref: '7' is not of type 'integer'"
+      "first_expected_error": "$.source_commit_ref.device_generation: '7' is not of type 'integer'"
     },
     {
       "name": "key_backup_envelope_missing_stream_commit_id_rejected",
@@ -661,17 +654,17 @@
       "first_expected_error": "$.source_commit_ref: 'stream_commit_id' is a required property"
     },
     {
-      "name": "key_backup_envelope_missing_device_generation_ref_rejected",
+      "name": "key_backup_envelope_missing_device_generation_rejected",
       "schema_ref": "schemas/key-backup.schema.json",
       "expect_valid": false,
       "instance_from": "key_backup_envelope_canonical_source_commit_ref_successor_valid",
       "mutations": [
         {
           "op": "remove",
-          "path": "/source_commit_ref/device_generation_ref"
+          "path": "/source_commit_ref/device_generation"
         }
       ],
-      "first_expected_error": "$.source_commit_ref: 'device_generation_ref' is a required property"
+      "first_expected_error": "$.source_commit_ref: 'device_generation' is a required property"
     },
     {
       "name": "key_backup_envelope_source_anchor_cannot_replace_predecessor_rejected",
@@ -695,7 +688,7 @@
       "schema_ref": "schemas/key-backup.schema.json#/properties/encryption",
       "expect_valid": true,
       "instance": {
-        "recipient_method": "recovery_public_key",
+        "recipient_kind": "recovery_public_key",
         "recipient_key_ref": "did:webvh:QmZ7p8K3pV4cXbKqL2nMsR9tWfH:alice.example#backup-hpke-1",
         "aead": {
           "name": "chacha20_poly1305",

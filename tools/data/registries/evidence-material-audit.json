@@ -230,7 +230,7 @@
     },
     {
       "file": "authenticated-signer-resolution-evidence.schema.json",
-      "key": "signer_evidence_ref",
+      "key": "signer_evidence_id",
       "occurrences": 1,
       "disposition": "qualifier",
       "reason": "Binds, locates, or bounds registered evidence material without carrying a second independently authoritative proof object."
@@ -399,7 +399,7 @@
     {
       "file": "contract-registry.json",
       "key": "deployment_evidence",
-      "occurrences": 24,
+      "occurrences": 23,
       "disposition": "registry_contract",
       "reason": "References the registered implementation prototype or normative role requirement that proves one frozen operation bundle support vector."
     },
@@ -413,7 +413,7 @@
     {
       "file": "contract-registry.json",
       "key": "evidence_class",
-      "occurrences": 14,
+      "occurrences": 13,
       "disposition": "registry_contract",
       "reason": "Closed DID-authority evidence classification on exact operation and Event call sites; it carries no evidence instance."
     },
@@ -510,37 +510,9 @@
       "reason": "did:webvh method proof row inside the evidence receipt: witness attestations (witness set sorted by witness_did plus the canonical witness proof set digest) and the verified log head commitment."
     },
     {
-      "file": "did-evidence-boundary-registry.json",
-      "key": "agent_authority_evidence_contract",
-      "occurrences": 1,
-      "disposition": "registry_contract",
-      "reason": "Agent producer closure uses only actual signer dependencies; authority evidence never grants participation current. References address exact canonical roots and do not themselves carry material."
-    },
-    {
-      "file": "did-evidence-boundary-registry.json",
-      "key": "authority_evidence_grants_participation",
-      "occurrences": 1,
-      "disposition": "qualifier",
-      "reason": "Agent producer closure uses only actual signer dependencies; authority evidence never grants participation current. References address exact canonical roots and do not themselves carry material."
-    },
-    {
-      "file": "did-evidence-boundary-registry.json",
-      "key": "evidence_schema_ref",
-      "occurrences": 1,
-      "disposition": "registry_contract",
-      "reason": "Names the existing closed forward-only real Account Device source carrier. It is applicability metadata, not evidence material or a new directory disclosure."
-    },
-    {
-      "file": "did-evidence-boundary-registry.json",
-      "key": "route_evidence",
-      "occurrences": 9,
-      "disposition": "registry_contract",
-      "reason": "Generated view of the closed route-coordinate requirement for each DID evidence boundary; it carries no evidence instance."
-    },
-    {
       "file": "did-freshness-profile-registry.json",
       "key": "evidence_class",
-      "occurrences": 20,
+      "occurrences": 19,
       "disposition": "registry_contract",
       "reason": "Bidirectional call-site metadata distinguishing registration, historical, current, successor, recovery and governance checks."
     },
@@ -550,41 +522,6 @@
       "occurrences": 1,
       "disposition": "registry_contract",
       "reason": "Closed registry metadata separating current DID, accepted-at history, PCR freshness and method-successor validation classes."
-    },
-    {
-      "file": "did-method-adapter-registry.json",
-      "key": "evidence_class",
-      "occurrences": 1,
-      "disposition": "registry_contract",
-      "reason": "Generated adapter metadata naming its method-evidence classification."
-    },
-    {
-      "file": "did-method-adapter-registry.json",
-      "key": "history_evidence_kind",
-      "occurrences": 4,
-      "disposition": "registry_contract",
-      "reason": "Generated objective adapter history-property metadata mirrored from the contract registry."
-    },
-    {
-      "file": "did-method-adapter-registry.json",
-      "key": "method_evidence_kind",
-      "occurrences": 3,
-      "disposition": "registry_contract",
-      "reason": "Generated adapter discriminator metadata mirrored from the contract registry."
-    },
-    {
-      "file": "did-method-adapter-registry.json",
-      "key": "required_evidence",
-      "occurrences": 3,
-      "disposition": "registry_contract",
-      "reason": "Generated required-evidence category metadata mirrored from the contract registry."
-    },
-    {
-      "file": "did-method-adapter-registry.json",
-      "key": "resolution_audit_evidence_evaluator",
-      "occurrences": 1,
-      "disposition": "registry_contract",
-      "reason": "Generated evaluator-contract metadata mirrored from the contract registry."
     },
     {
       "file": "direct-conversation-operations.schema.json",
@@ -647,7 +584,7 @@
     },
     {
       "file": "event-payload.schema.json",
-      "key": "evidence_refs",
+      "key": "evidence_event_ids",
       "occurrences": 1,
       "disposition": "polymorphic_container",
       "material_families": [
@@ -823,7 +760,7 @@
     },
     {
       "file": "keys-operations.schema.json",
-      "key": "signer_evidence_ref",
+      "key": "signer_evidence_id",
       "occurrences": 2,
       "disposition": "qualifier",
       "reason": "Locates the immutable historical signer evidence containing this exact device attestation; the client-facing device_key_view and the Station-to-Station peer_device_key_view carry the same reference."
@@ -866,51 +803,16 @@
       "reason": "Defines independently verified existing authority and complete authorized current-read inputs to the client-local durable transaction; it introduces no wire evidence carrier, proof RPC or Station-signed local proposal."
     },
     {
-      "file": "normative-clause-registry.json",
-      "key": "evidence_refs",
-      "occurrences": 42,
-      "disposition": "registry_contract",
-      "reason": "Names the conformance vectors that prove a normative clause; it is a coverage pointer, not a wire material instance."
-    },
-    {
-      "file": "normative-clause-registry.json",
-      "key": "executable_evidence_exemption_rule",
-      "occurrences": 1,
-      "disposition": "registry_contract",
-      "reason": "States, inside the registry, that the exemption ledger only shrinks."
-    },
-    {
-      "file": "normative-clause-registry.json",
-      "key": "executable_evidence_exemptions",
-      "occurrences": 1,
-      "disposition": "registry_contract",
-      "reason": "Enumerates the clause/vector pairs inside the executable-evidence categories that have no fixture evidence yet; it is a shrink-only gap ledger, not wire material."
-    },
-    {
-      "file": "operation-clause-registry.json",
-      "key": "missing_evidence",
-      "occurrences": 1,
-      "disposition": "registry_contract",
-      "reason": "Names a conformance diagnostic over the registry's heterogeneous evidence vocabulary."
-    },
-    {
-      "file": "operation-clause-registry.json",
-      "key": "required_evidence",
-      "occurrences": 8,
-      "disposition": "registry_contract",
-      "reason": "Declares conformance evidence kinds rather than a wire material instance."
-    },
-    {
       "file": "operation-registry.json",
       "key": "deployment_evidence",
-      "occurrences": 24,
+      "occurrences": 23,
       "disposition": "registry_contract",
       "reason": "Generated operation-bundle projection of the canonical deployment evidence references."
     },
     {
       "file": "operation-registry.json",
       "key": "evidence_class",
-      "occurrences": 8,
+      "occurrences": 7,
       "disposition": "registry_contract",
       "reason": "Generated exact DID-authority call-site classification for registered operations."
     },
@@ -1036,7 +938,7 @@
     },
     {
       "file": "service-operation-dtos.schema.json",
-      "key": "approval_evidence_refs",
+      "key": "approval_evidence_event_ids",
       "occurrences": 1,
       "disposition": "qualifier",
       "reason": "Pins accepted controller capability grant Events actually used by current source qualification. A reference confers no authority and cannot replace the signed Event, covering Commit or current grant."
@@ -1074,10 +976,34 @@
     },
     {
       "file": "agent-authority-evidence.schema.json",
-      "key": "signer_resolution_evidence_ref",
+      "key": "signer_resolution_evidence_id",
       "occurrences": 4,
       "disposition": "qualifier",
       "reason": "Agent producer closure uses only actual signer dependencies; authority evidence never grants participation current. References address exact canonical roots and do not themselves carry material."
+    },
+    {
+      "file": "current-state.schema.json",
+      "key": "evidence_event_ids",
+      "occurrences": 1,
+      "disposition": "polymorphic_container",
+      "material_families": [
+        "proof",
+        "attestation",
+        "receipt"
+      ],
+      "reason": "Realm-link references admit multiple registered material families."
+    },
+    {
+      "file": "keypackage-operations.schema.json",
+      "key": "mls_join_evidence",
+      "occurrences": 1,
+      "disposition": "polymorphic_container",
+      "material_families": [
+        "proof",
+        "commitment",
+        "receipt"
+      ],
+      "reason": "Three independently signed objects bind the target, committer and issuer in order."
     }
   ]
 }

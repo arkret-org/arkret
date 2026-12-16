@@ -293,7 +293,6 @@
         "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
         "ghost_id": "ak:ghost:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
       },
-      "purpose": "current",
       "request_nonce": "BBBBBBBBBBBBBBBBBBBBBB",
       "selectors": [
         {
@@ -303,14 +302,14 @@
             "ghost_id": "ak:ghost:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
           }
         }
-      ]
+      ],
+      "material_kind": "current"
     },
     "event": {
       "realm_ghost_id": {
         "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
         "ghost_id": "ak:ghost:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
       },
-      "purpose": "event",
       "request_nonce": "AAAAAAAAAAAAAAAAAAAAAA",
       "target": {
         "event_id": "ak:event:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC",
@@ -320,7 +319,8 @@
           "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
         },
         "stream_position": 0
-      }
+      },
+      "material_kind": "event"
     }
   },
   "audit_cases": [
@@ -447,8 +447,7 @@
       "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
       "ghost_id": "ak:ghost:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
     },
-    "purpose": "current",
-    "request_digest": "sha256:5d27dedd51d61142de8456f2bb18d1212cc34f94712ffebfd814e9f94e999242",
+    "request_digest": "sha256:76d7559ace8226eddc2cb5332b2fb153acd012b806820f9b7e7188f2b5eb7d32",
     "request_nonce": "BBBBBBBBBBBBBBBBBBBBBB",
     "requester_actor_id": {
       "kind": "account",
@@ -481,19 +480,11 @@
                 "ghost_id": "ak:ghost:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
               }
             },
-            "source_stream_ref": {
-              "kind": "realm_control",
-              "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"
-            },
             "revision": {
               "commit_id": "ak:stream_commit:AQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUF",
               "stream_position": 1
             },
             "value": {
-              "realm_ghost_id": {
-                "realm_id": "ak:realm:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB",
-                "ghost_id": "ak:ghost:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
-              },
               "status": "paused",
               "external_ref": {
                 "protocol": "slack",
@@ -516,10 +507,11 @@
         }
       ]
     },
+    "material_kind": "current",
     "signature": {
       "verification_method": "did:webvh:z6mkfixturegovernor:governor.example#fixture",
       "created_at": "2026-11-08T00:00:00.000Z",
-      "signature": "dnDQIbPPRHsAfDovIFMN0NlOqp9M1229CDho5Tv6n3eOplH-0Z1yuAu3URmaAfaQxCiJehL4w1dYtlF9YjrWDw"
+      "signature": "Qd06140D24t0pyXQxnjg3V3bi2fwZ8_xumrIcMiQ2JqWqv_Bu9JOO0G_KLa_4ykgeBcxO3CSlhd8B7JR517sCA"
     }
   },
   "management_review": {

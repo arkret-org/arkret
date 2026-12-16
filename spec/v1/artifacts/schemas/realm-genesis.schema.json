@@ -12,7 +12,7 @@
     "governance_station_id",
     "initial_join_rule",
     "initial_history_access",
-    "initial_encryption_backup_strategy",
+    "initial_encryption_backup_policy",
     "initial_discoverability"
   ],
   "properties": {
@@ -59,8 +59,8 @@
     "initial_history_access": {
       "$ref": "./realm.schema.json#/properties/history_access"
     },
-    "initial_encryption_backup_strategy": {
-      "$ref": "./content-encryption.schema.json#/$defs/encryption_backup_strategy"
+    "initial_encryption_backup_policy": {
+      "$ref": "./content-encryption.schema.json#/$defs/encryption_backup_policy"
     },
     "initial_discoverability": {
       "$ref": "./realm.schema.json#/properties/default_discoverability"
@@ -282,7 +282,7 @@
           "uniqueItems": true
         },
         "founding_authorize_payload_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
           "description": "Canonical digest of the proof-free founding ak.device.authorize payload. It MUST NOT be an Event id or envelope digest."
         }
       },

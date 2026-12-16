@@ -54,28 +54,12 @@
       "type": "object",
       "required": [
         "verification_method",
-        "signature_algorithm",
-        "payload_digest",
         "signature"
       ],
       "properties": {
         "verification_method": {
           "type": "string",
           "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
-        },
-        "signature_algorithm": {
-          "type": "string",
-          "enum": [
-            "Ed25519"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
-          }
-        },
-        "payload_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
-          "description": "sha256 over RFC 8785 JCS canonical JSON of this MemberIdentity object with the top-level proof field excluded. The signature MUST cover the same canonical bytes."
         },
         "signature": {
           "type": "string",

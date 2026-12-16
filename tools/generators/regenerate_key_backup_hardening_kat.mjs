@@ -35,14 +35,14 @@ const did = 'did:key:' + multikey;
 const old = vector.envelope;
 // The fixed vector is a genesis envelope: plaintext metadata must agree with it.
 vector.plaintext.series_sequence = 0;
-const item = vector.plaintext.items[0];
+const item = vector.plaintext.secret_entries[0];
 const contents = [{ item_kind: item.item_kind, secret_id: item.secret_id }];
-const encryption = { recipient_method: 'secret_storage_key', recipient_key_ref: 'ak.secret_storage.v1', aead: { name: 'chacha20_poly1305', nonce: vector.crypto_transcript.nonce_b64u } };
+const encryption = { recipient_kind: 'secret_storage_key', recipient_key_ref: 'ak.secret_storage.v1', aead: { name: 'chacha20_poly1305', nonce: vector.crypto_transcript.nonce_b64u } };
 const envelope = {
-  backup_id: old.backup_id, actor_id: old.actor_id, backup_kind: old.backup_kind,
+  backup_id: old.backup_id, actor_id: old.actor_id,
   backup_version: 'kb_hardening_kat', series_id: old.series_id, series_sequence: 0,
-  created_at: old.created_at, encryption, domain_separation: { subdomain: 'key_backup' },
-  contents, ciphertext: '', ciphertext_digest: '',
+  created_at: old.created_at, encryption,
+  contents, ciphertext: '',
   signature_proof: {
     device_id: vector.session.requesting_device_id,
     verification_method: did + '#' + multikey,
@@ -52,9 +52,9 @@ const envelope = {
 };
 const aad = canonical({
   schema: 'ak.schema.key_backup.v1', actor_id: envelope.actor_id, device_id: null,
-  backup_kind: envelope.backup_kind, backup_version: envelope.backup_version,
+  backup_kind: 'secret_storage', backup_version: envelope.backup_version,
   created_at: envelope.created_at, item_kinds: [...new Set(contents.map(c => c.item_kind))].sort(),
-  recipient_method: encryption.recipient_method, recipient_key_ref: encryption.recipient_key_ref
+  recipient_kind: encryption.recipient_kind, recipient_key_ref: encryption.recipient_key_ref
 });
 const plaintext = canonical(vector.plaintext);
 const key = Buffer.from(vector.crypto_transcript.key_b64u, 'base64url');
@@ -66,11 +66,11 @@ const tag = cipher.getAuthTag();
 const combined = Buffer.concat([encrypted, tag]);
 const digest = 'sha256:' + createHash('sha256').update(combined).digest('hex');
 envelope.ciphertext = b64u(combined);
-envelope.ciphertext_digest = digest;
-for (const field of ['backup_id', 'backup_kind', 'series_id', 'series_sequence']) {
+if (vector.plaintext.backup_kind !== 'secret_storage') throw Error('wrong backup kind');
+for (const field of ['backup_id', 'series_id', 'series_sequence']) {
   if (envelope[field] !== vector.plaintext[field]) throw Error(`plaintext/envelope ${field} mismatch`);
 }
-if (canonical(contents) !== canonical(vector.plaintext.items.map(({ item_kind, secret_id }) => ({ item_kind, secret_id })))) {
+if (canonical(contents) !== canonical(vector.plaintext.secret_entries.map(({ item_kind, secret_id }) => ({ item_kind, secret_id })))) {
   throw Error('plaintext/public contents mismatch');
 }
 const envelopeUnsigned = structuredClone(envelope);

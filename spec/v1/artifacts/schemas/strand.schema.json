@@ -118,7 +118,7 @@
     },
     "tracks": {
       "type": "object",
-      "description": "Active Strand collaboration surfaces, keyed by an active name in track-name-registry.json. The synthesis entry may carry its own content / encrypted_content; the discussion entry configures a Message timeline and may not carry either field. Tracks do NOT carry independent membership / permissions / history visibility / E2EE: the entire Strand shares a single effective scope determined by its Realm. At most one track entry may explicitly set is_primary=true; when none does, the reducer derives the primary track by the deterministic rules in models/strand-and-message.md §4.5. The map MUST contain at least one entry; propertyNames fails closed for names outside the registry-backed TrackName enum.",
+      "description": "Active Strand collaboration surfaces, keyed by an active name in contract-registry.json#/track_name_registry. The synthesis entry may carry its own content / encrypted_content; the discussion entry configures a Message timeline and may not carry either field. Tracks do NOT carry independent membership / permissions / history visibility / E2EE: the entire Strand shares a single effective scope determined by its Realm. At most one track entry may explicitly set primary=true; when none does, the reducer derives the primary track by the deterministic rules in models/strand-and-message.md §4.5. The map MUST contain at least one entry; propertyNames fails closed for names outside the registry-backed TrackName enum.",
       "minProperties": 1,
       "propertyNames": {
         "$ref": "#/$defs/track_name"
@@ -573,11 +573,6 @@
           },
           {
             "required": [
-              "scope_circle_id"
-            ]
-          },
-          {
-            "required": [
               "created_by"
             ]
           },
@@ -713,11 +708,6 @@
           },
           {
             "required": [
-              "scope_circle_id"
-            ]
-          },
-          {
-            "required": [
               "profile"
             ],
             "$comment": "profile activation impostor; the canonical activation axis is Strand.schema_refs"
@@ -780,7 +770,7 @@
         "discussion",
         "synthesis"
       ],
-      "description": "Closed active TrackName set mirrored from registry/track-name-registry.json. The artifact gate requires exact set equality; an unregistered map key is a schema violation."
+      "description": "Closed active TrackName set mirrored from registry/contract-registry.json#/track_name_registry. The artifact gate requires exact set equality; an unregistered map key is a schema violation."
     },
     "strand_track": {
       "type": "object",
@@ -791,7 +781,7 @@
           "default": true,
           "description": "Whether this track currently accepts new writes (synthesis edits / discussion messages). Default true when omitted. Setting enabled=false MUST cause the reducer to reject subsequent writes to this track with 'track_disabled' until enabled is set back to true. Disabling a track does NOT delete prior history; it freezes new writes only. UI MAY hide a disabled track or render it read-only."
         },
-        "is_primary": {
+        "primary": {
           "type": "boolean"
         },
         "profile": {

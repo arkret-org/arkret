@@ -57,20 +57,19 @@ def validate_advertisement(value):
     verified = [x['profile_id'] for x in value['verified_profiles']]
     if len(set(verified)) != len(verified) or not set(verified) <= supported:
         raise ValueError('verified profile relationship')
-    registered = {x['tzdb_version'] for x in load('registry/calendar-timezone-registry.json')['releases']}
+    registered = {x['tzdb_version'] for x in load('registry/contract-registry.json')['calendar_timezone_registry']['releases']}
     if not set(value.get('calendar_tzdb_versions', [])) <= registered:
         raise ValueError('unregistered TZDB release')
 
 def associate(request, outcome):
-    for field in ['request_id', 'stream_ref', 'recipient_account_id']:
+    for field in ('request_id', 'stream_ref'):
         if request[field] != outcome[field]:
             raise ValueError('invocation mismatch')
-    canonical = lambda x: json.dumps(x, sort_keys=True, separators=(',', ':'))
-    queries = [canonical(x) for x in request['queries']]
-    results = [canonical(x['selector']) for x in outcome['results']]
-    if len(set(results)) != len(results) or set(queries) != set(results):
-        raise ValueError('selector conservation')
-    return dict(zip(results, outcome['results']))
+    queries = [json.dumps(x, sort_keys=True) for x in request['queries']]
+    if len(set(queries)) != len(queries):
+        raise ValueError('duplicate selector')
+    return dict(zip(queries, outcome['resolutions'], strict=True))
+
 
 def hpke_key_nonce(private, peer_public, enc, recipient_public, info):
     kem = b'KEM\x00\x20'
@@ -118,20 +117,24 @@ class ResidualSimplificationTests(unittest.TestCase):
                     del changed['calendar_tzdb_versions']
                     self.assertFalse(self.describe.is_valid(changed))
 
-    def test_exact_selector_association_is_order_independent(self):
-        helper=signer_tests.SelfSignerResultTests()
-        request=helper.request('historical_event')
-        a=request['queries'][0]
-        b=copy.deepcopy(a);b['verification_method']+='.other'
-        c=copy.deepcopy(a);c['event_id']='ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g'
-        request['queries']=[a,b,c]
-        outcome={k:v for k,v in request.items() if k!='queries'}
-        outcome['results']=[{'selector':x,'status':'unavailable'} for x in [c,a,b]]
-        self.assertEqual(len(associate(request,outcome)),3)
-        for results in [outcome['results'][:2],outcome['results']+[outcome['results'][0]]]:
-            with self.assertRaises(ValueError):associate(request,{**outcome,'results':results})
-        for field in ['request_id','stream_ref','recipient_account_id']:
-            with self.assertRaises(ValueError):associate(request,{**outcome,field:'other'})
+    def test_exact_selector_association_preserves_positions_and_equal_results(self):
+        helper = signer_tests.SelfSignerResultTests()
+        request = helper.request('historical_event')
+        second = copy.deepcopy(request['queries'][0])
+        second['committed_event_ref']['event_id'] = 'ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g'
+        request['queries'].append(second)
+        outcome = {k:v for k,v in request.items() if k != 'queries'}
+        outcome['resolutions'] = [{'status':'unavailable'} for _ in request['queries']]
+        schema = load('schemas/signer-key-operations.schema.json')
+        for name, value in [('query_request_body',request), ('query_response_body',outcome)]:
+            Draft202012Validator({'$ref':schema['$id']+'#/$defs/'+name},registry=self.registry).validate(value)
+        self.assertEqual(len(associate(request, outcome)), 2)
+        for count in (1, 3):
+            with self.assertRaises(ValueError):
+                associate(request, dict(outcome, resolutions=[{'status':'unavailable'}]*count))
+        for field in ('request_id','stream_ref'):
+            with self.assertRaises(ValueError):
+                associate(request, {**outcome, field:'other'})
 
     def test_query_keys_reject_mirrors_and_signal_retains_identity(self):
         s=load('schemas/signer-key-operations.schema.json')

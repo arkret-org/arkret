@@ -1,0 +1,61 @@
+"""FSM-1. Two renewals, two erasure objects and four irreversible steps."""
+from typing import NamedTuple
+
+from . import artifact, explore
+
+
+class State(NamedTuple):
+    prefix: int = 0
+    remaining: int = 3
+    paused: bool = False
+    consumed: tuple = ()
+
+
+def edges(s):
+    basis = (s.prefix, s.remaining, len(s.consumed))
+    for old in s.consumed:
+        yield ("recover", old), s
+    yield "expired unused", s
+    yield "wrong basis", s
+    if s.prefix == 4:
+        return
+    if s.paused:
+        if s.prefix and len(s.consumed) < 2:
+            yield "renew", s._replace(paused=False, consumed=s.consumed + (basis,))
+        return
+    yield "timeout", s._replace(paused=True)
+    if s.prefix < 3:
+        yield "step", s._replace(prefix=s.prefix + 1)
+    else:
+        for bit in (1, 2):
+            if bit & s.remaining:
+                left = s.remaining ^ bit
+                yield ("erase", bit), s._replace(prefix=3 if left else 4, remaining=left)
+
+
+def check(s, action, t):
+    assert s.prefix <= t.prefix <= s.prefix + 1
+    assert t.remaining & s.remaining == t.remaining
+    assert (t.prefix == 4) == (not t.remaining)
+    assert t.consumed[:len(s.consumed)] == s.consumed
+    if action == "renew":
+        assert s.paused and 0 < s.prefix < 4 and not t.paused
+        assert len(set(t.consumed)) == len(s.consumed) + 1
+    elif s.paused or action in ("expired unused", "wrong basis") or action[0] == "recover":
+        assert t == s
+
+
+def run():
+    defs = artifact("schemas/security-transaction.schema.json")["$defs"]
+    assert defs["security_rotation_accepted_steps"]["maxItems"] == 4
+    assert defs["security_transaction_continue_request_body"]["required"] == ["aa_rotation_approval"]
+    paths = explore(State(), edges, check)
+    # If fresh approvals and sufficient time are provided, no accepted
+    # irreversible prefix can strand the remaining work within this bound.
+    for start in paths:
+        if not start.prefix or start.paused and len(start.consumed) == 2:
+            continue
+        s = start
+        while s.prefix < 4:
+            s = next(t for a, t in edges(s) if t != s and a != "timeout")
+    return paths

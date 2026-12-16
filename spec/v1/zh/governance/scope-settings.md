@@ -64,7 +64,7 @@ presign 的 hold 检查、强一致回查及拒绝继续按 Blob 专章；不能
 缩略图、preview、转码、搜索文本、embedding 与通知摘要仍须随真实源的撤回／擦除重新裁剪、删除或最小化；
 已有 hold 覆盖的保留材料不得因该普通披露失效被物理删除，也不得反向恢复普通访问。
 
-部署本地的 `retention_expires_at` / `legal_hold` 是本 Station 保留元数据，
+部署本地的 `retention_expires_at` / `legal_hold_active` 是本 Station 保留元数据，
 不是 canonical moderation decision，不能改写其它 Station 的决定或授权，见 [审核 §2.6](./content-moderation.md#26-moderation-决策-must-committed)。
 Realm terminal、GC 与 erasure receipt 仍按 [Realm §2.6](../models/realm-and-space.md)区分；
 terminal 不自动擦除，hold 可以阻止适用的物理删除，receipt 必须如实记录结果。

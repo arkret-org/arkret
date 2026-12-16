@@ -93,7 +93,7 @@ v1 的密钥类型与 proof kind 是闭集。需要当前设备持有证明的�
 
 recovery secret 是派生源，不是可跨用途复用的一把 recovery private key。Arkret v1 的派生合同隔离代际 DID update root、稳定 recovery-session proof key 与稳定 backup HPKE key。客户端 MAY 在首次配置时由同一 secret 派生这些角色，但 accepted PCR recovery policy MAY 独立登记由另一 secret 派生的 recovery-session proof key；后者不得被要求等于或控制注册 DID 的 root。客户端恢复 UI MAY 把 secret 呈现为 24 词 BIP-39 助记词，但 MUST NOT 上传助记词、BIP-39 seed、PRK 或任何派生 private key；本地 MAY 仅保留不可逆指纹用于输入校验。恢复 policy key 不授予 DID update authority；备份解锁仍须满足该备份自身的 key binding。
 
-24 词助记词与“至少 32-byte 均匀随机 secret”是两条互斥的**本地输入表示路径**，不是两种 wire recovery key。若产品把 raw secret 显示为 Crockford/Base32 等可抄录文本，其 codec MUST 无损往返全部 secret bits，KDF 输入 MUST 是解码后的原始 bytes，MUST NOT 是编码文本的 UTF-8 bytes。`ak.schema.key_backup.v1` 的 `recipient_method="passphrase_kdf"` 所用产品自选 backup passphrase 是另一类本地凭证；实现 MUST NOT 把它命名或解释为本节 identity recovery secret，也 MUST NOT 将其送入本节 identity recovery KDF。标准内容恢复凭证与 backup-HPKE 关系仍以 §7.5.2 为准。
+24 词助记词与“至少 32-byte 均匀随机 secret”是两条互斥的**本地输入表示路径**，不是两种 wire recovery key。若产品把 raw secret 显示为 Crockford/Base32 等可抄录文本，其 codec MUST 无损往返全部 secret bits，KDF 输入 MUST 是解码后的原始 bytes，MUST NOT 是编码文本的 UTF-8 bytes。`ak.schema.key_backup.v1` 的 `recipient_kind="passphrase_kdf"` 所用产品自选 backup passphrase 是另一类本地凭证；实现 MUST NOT 把它命名或解释为本节 identity recovery secret，也 MUST NOT 将其送入本节 identity recovery KDF。标准内容恢复凭证与 backup-HPKE 关系仍以 §7.5.2 为准。
 
 24 词路径 MUST 严格按 BIP-39 对 mnemonic 与 passphrase 做 NFKD/UTF-8 处理并得到 64-byte seed；未提供附加 passphrase 时 passphrase 是空字符串。非助记词路径 MUST 输入至少 32-byte 均匀随机 secret。所得原始 bytes 直接作为 `recovery_secret_bytes`，不得先转成 hex/Base64 文本。byte-exact KDF 为：
 
@@ -166,9 +166,9 @@ agent key 的授权、轮换和撤销 MUST 进入可审计状态，而不能只�
 | `ak.agent.key.authorize` | Payload MUST validate as `event-payload.schema.json#/$defs/agent_key_authorize_payload`，绑定 `agent_id` / `key_id` / `verification_method` / `accountable_principal_id` / `agent_key_scope` / `audience` / `issued_at` / `expected_control_commit_id`，以及可选 `expires_at`（缺省表示不设时间过期，授权有效性由撤销链治理）。 | `ak.agent.key.authorize` |
 | `ak.agent.key.revoke` | Payload MUST validate as `agent_key_revoke_payload`，绑定 `agent_id` / `key_id` / `revoked_at` / `revoked_by`；撤销的控制面基准取当前已接受的 authority-committed state，payload 不携带 checkpoint；自被 accepted StreamCommit 覆盖起使后续 session / protocol action proof fail closed。 | `ak.agent.key.revoke` |
 
-主人设备通过 Agent GET 读取同一已接纳截点的 `control_commit_id` 与全部 active authorize dots。该修订初值为 Agent PCR genesis 的 covering StreamCommit，此后取最新的 accepted key authorize、revoke 或 lifecycle transition 的 covering Commit。Profile、业务与其他 Realm 写入不推进该修订。每个 authorize payload MUST 签入该 `expected_control_commit_id` 及完整 `supersedes[]`。该数组最多 256 项，每项为不可变 `{key_id, authorized_event_ref}`，按二元组 UTF-8 字节序排序，active 集为空时省略。治理站在同一接受事务比较修订与完整集合，拒绝失配（`cas_conflict`，零效果）。空集合也有修订，旧的空前态授权不得越过已经发生的授权、撤销或 pause/resume。成功后原子移除全部 observed dots、加入新 dot、推进控制修订并冻结旧授权的使用资格。外层提交及 Event 根不得携带另一份 `expected_commit_id`。
+主人设备通过 Agent GET 读取同一已接纳截点的 `control_commit_id` 与全部 active authorize dots。该修订初值为 Agent PCR genesis 的 covering StreamCommit，此后取最新的 accepted key authorize、revoke 或 lifecycle transition 的 covering Commit。Profile、业务与其他 Realm 写入不推进该修订。每个 authorize payload MUST 签入该 `expected_control_commit_id` 及完整 `supersedes[]`。该数组最多 256 项，每项为不可变 `{key_id, authorized_event_id}`，按二元组 UTF-8 字节序排序，active 集为空时省略。治理站在同一接受事务比较修订与完整集合，拒绝失配（`cas_conflict`，零效果）。空集合也有修订，旧的空前态授权不得越过已经发生的授权、撤销或 pause/resume。成功后原子移除全部 observed dots、加入新 dot、推进控制修订并冻结旧授权的使用资格。外层提交及 Event 根不得携带另一份 `expected_commit_id`。
 
-作为 [EndpointId](../models/common-fields.md) 的 Agent 运行端必须使用本地 key_id 片段，verification_method 逐字等于已验证的 Agent DID、一个 # 和该片段。一般 selector 可表示完整 DID URL 的词法不授权将其拼成双片段，也不得拆改已签 selector。H 在同一授权事务按完整 Agent 核历史首次绑定，已撤销的 key_id 不能重新指向不同原始公钥。历史绑定与当前实例分开保存，不能以当前集合为空证明从未使用。自有 Agent 的方法基址是经出生绑定核准的 did:key。运行端片段只选择该 Agent PCR 的授权密钥，禁止使用重复出生 multibase 的默认自证片段。运行端 Ed25519 公钥只取确切已接纳授权的 payload.public_key，kid 与方法逐字相等，不能从出生锚解出或用其公钥替换。历史用途固定当时原件，当前用途另验有效授权。
+作为 [EndpointId](../models/common-fields.md) 的 Agent 运行端必须使用本地 key_id 片段，verification_method 逐字等于已验证的 Agent DID、一个 # 和该片段。一般 selector 可表示完整 DID URL 的词法不授权将其拼成双片段，也不得拆改已签 selector。H 在同一授权事务按完整 Agent 核历史首次绑定，已撤销的 key_id 不能重新指向不同原始公钥。历史绑定与当前实例分开保存，不能以当前集合为空证明从未使用。自有 Agent 的方法基址是经出生绑定核准的 did:key。运行端片段只选择该 Agent PCR 的授权密钥，禁止使用重复出生 multibase 的默认自证片段。运行端 Ed25519 公钥只取确切已接纳授权的 payload.public_key，verification_method 与方法逐字相等，不能从出生锚解出或用其公钥替换。历史用途固定当时原件，当前用途另验有效授权。
 
 同一 active key 的续权沿用其 `key_id`、method 和 raw key，仍由主人设备签署并替换完整 active 集合。已有 key 的 Signal durable 序号状态丢失时必须换新 raw key。历史 raw key 即使已经撤销也不得作为新 key 重用。首次绑定、撤销后重绑和换 raw key 统一按 §3.6.2 处理。旧运行端不需要在线。
 
@@ -180,9 +180,9 @@ agent key 行使的 capability grant 无论 action 风险级别都与其它主�
 
 所有 runtime key 授权都由主人受控设备为该 Agent PCR 原签并直交 `ak.self.events.command.submit.v1`。Station MUST 在一次接受中校验主人当前权限、执行委派、完整出生绑定、前态、lifecycle、scope、历史 raw-key 指纹及适用 PoP，并接受控制 Event 和 covering StreamCommit。只有已接受的 Commit 和可构造的 signer evidence 才构成启动结果。Agent paused 时允许安装新 key 并保持 paused，resume 之前禁止签发；terminal 不接受新授权。
 
-Agent runtime 使用 `ak.gate.account.command.issue_session_grant.v1` 的 `agent_key_proof` 分支。它必须提供精确 `agent_key_authorization_ref` 和 DPoP holder proof。owning Account Authority 使用已登记的 service 身份，向原账号站的 `ak.self.agent.resource.get.v1` 取得经认证的 `issuer` 投影。投影同一截点交付完整 Agent／主人 Account、PCR、已验证的出生对象 `verified_birth`（accepted provision 和 genesis ref 及出生承诺摘要）、lifecycle、控制修订、当前授权 Event 与 covering Commit，以及 `current_signer_evidence`（其内含 `signer_resolution_evidence_ref` 与六成员 `authenticated_signer_evidence`，不在同级重复 `signer_resolution_evidence_ref`）。Station 只有验证出生来源和当前有效授权后才交付。发行方 MUST 核对调用角色和目标、身份、授权引用、scope、audience、expiry、method、raw key、当前账号状态及本次 Runtime proof 和 DPoP。出生 scope 原文不向发行方或 Runtime 交付。首签请求不携 `requested_scope_disclosure`。会话 ceiling 取本次请求、当前原签 key scope、已登记的实际资源授权路径和各独立当前门的交集。无法证明当前有效来源则拒绝。原发行账本处理 exact replay，资源侧每次使用重验 exact authorization；签发响应与撤销交错时，旧授权的凭据不得通过资源门。正常会话续签不要求主人在线。
+Agent runtime 使用 `ak.gate.account.session_grant.command.issue.v1` 的 `agent_key_proof` 分支。它必须提供精确 `agent_key_authorization_event_id` 和 DPoP holder proof。owning Account Authority 使用已登记的 service 身份，向原账号站的 `ak.self.agent.resource.get.v1` 取得经认证的 `issuer` 投影。投影同一截点交付完整 Agent／主人 Account、PCR、已验证的出生对象 `verified_birth`（accepted provision 和 genesis ref 及出生承诺摘要）、lifecycle、控制修订、当前授权 Event 与 covering Commit，以及 `current_signer_evidence`（其内含 `signer_resolution_evidence_id` 与六成员 `authenticated_signer_evidence`，不在同级重复 `signer_resolution_evidence_id`）。Station 只有验证出生来源和当前有效授权后才交付。发行方 MUST 核对调用角色和目标、身份、授权引用、scope、audience、expiry、method、raw key、当前账号状态及本次 Runtime proof 和 DPoP。出生 scope 原文不向发行方或 Runtime 交付。首签请求不携 `requested_scope_disclosure`。会话 ceiling 取本次请求、当前原签 key scope、已登记的实际资源授权路径和各独立当前门的交集。无法证明当前有效来源则拒绝。原发行账本处理 exact replay，资源侧每次使用重验 exact authorization；签发响应与撤销交错时，旧授权的凭据不得通过资源门。正常会话续签不要求主人在线。
 
-`ak.self.agent.resource.get.v1` 根据认证角色返回必填 `projection_kind` 的三个封闭响应。主人 `controller` 取得管理视图与同截点控制前态；已登记发行方取得 `issuer` 视图；有效的 holder-bound Agent 会话取得 `runtime_self` 的最小证据视图。三个视图（`key_state`、`agent_issuer_view`、`agent_runtime_self_view`）均只在 `current_signer_evidence` 内部携带唯一 `signer_resolution_evidence_ref`，不再携带同级重复字段。该自读权绑定 session 的完整 Agent Account、原账号站、method 与 exact 当前授权 Event，属于自身 Account Station 最小自读合同，不要求 Runtime 拉取或回放便携历史闭包 `agent_authority_state_evidence`。它不依赖业务 grant、MLS 或已有 signer evidence。响应仅含 Agent Account、PCR、method、当前授权引用及 `current_signer_evidence`。其他角色的私有字段不得混入。错误主体按不可枚举边界拒绝；旧凭据不得取得新授权证据。Runtime MUST 校验 `agent_account_id`（含原账号站）、`principal_control_realm_id`、`verification_method`、`authorized_event_ref`，以及 `current_signer_evidence.authenticated_signer_evidence` 的 `signer_kind`、`subject_id`、`verification_method`、解码后的 32 字节本地 raw key 与 `authority_commit_id`（即 `ak.agent.key.authorize` 的 covering StreamCommit，而非后续 `control_commit_id`），并重算 `signer_resolution_evidence_ref` 逐字比对，然后原子持久化再签普通 Event 或发布 MLS KeyPackage。通用 Agent 视图分离 lifecycle、readiness 与 presence。主体级 readiness 仅使用 `runtime_key_missing` 表达缺少有效 key。
+`ak.self.agent.resource.get.v1` 根据认证角色返回必填 `projection_kind` 的三个封闭响应。主人 `controller` 取得管理视图与同截点控制前态；已登记发行方取得 `issuer` 视图；有效的 holder-bound Agent 会话取得 `runtime_self` 的最小证据视图。三个视图（`key_state`、`agent_issuer_view`、`agent_runtime_self_view`）均只在 `current_signer_evidence` 内部携带唯一 `signer_resolution_evidence_id`，不再携带同级重复字段。该自读权绑定 session 的完整 Agent Account、原账号站、method 与 exact 当前授权 Event，属于自身 Account Station 最小自读合同，不要求 Runtime 拉取或回放便携历史闭包 `agent_authority_state_evidence`。它不依赖业务 grant、MLS 或已有 signer evidence。响应仅含 Agent Account、PCR、method、当前授权引用及 `current_signer_evidence`。其他角色的私有字段不得混入。错误主体按不可枚举边界拒绝；旧凭据不得取得新授权证据。Runtime MUST 校验 `agent_account_id`（含原账号站）、`principal_control_realm_id`、`verification_method`、`authorized_event_id`，以及 `current_signer_evidence.authenticated_signer_evidence` 的 `signer_kind`、`subject_id`、`verification_method`、解码后的 32 字节本地 raw key 与 `authority_commit_id`（即 `ak.agent.key.authorize` 的 covering StreamCommit，而非后续 `control_commit_id`），并重算 `signer_resolution_evidence_id` 逐字比对，然后原子持久化再签普通 Event 或发布 MLS KeyPackage。通用 Agent 视图分离 lifecycle、readiness 与 presence。主体级 readiness 仅使用 `runtime_key_missing` 表达缺少有效 key。
 
 - **Agent runtime capability 选择与最小服务面（normative）**：唯一机读规则见 `../../artifacts/registry/agent-runtime-scope-registry.json`。初始 provision 按自身 intent 校验完整 floor；新 key authorization 按该次主人原签 `agent_key_scope.actions[]` 的 exact activation_operations 选择 capability，session 继承该 exact accepted key 的选择集。interactive_chat 的 submit、scan、subscribe 任一出现均须完整覆盖该组 mandatory_operations；e2ee 按 registry 要求 KeyPackage upload、read.claim、consume 与 read.disposal，查销钥不得阻塞正常交付。realtime_call 仅由 ICE 配置、定向邀请或媒体令牌兑换激活。激活后，授权和会话必须完整覆盖 ICE 配置、定向邀请、信令发送与订阅。只用通用信令的在线状态、打字提示或流式文本不激活通话能力。使用 SFU 还必须显式具有令牌兑换操作。参与通话必须在当前密钥及会话均具有 `ak.call.join`、`ak.call.signal.send`。发布屏幕共享、端侧录制和端侧转写分别另核 `ak.call.screen_share`、`ak.call.record` 和 `ak.call.transcribe`。不能由少报 session scope、内容 action、runtime attestation、Realm grant 或 participation 取消已选 floor。现行单包 revoke 仍是 device-only；Agent 不构造假 Device。内容读写还必须满足资源的独立合法来源与当前 gate。
 初始 provision 的不完整范围必须在预留／提交前拒绝；key 缺项返回 `failed_precondition` / `agent_key_scope_reauthorization_required`，session 缺项返回 `failed_precondition` / `agent_session_scope_refresh_required`。同一 Agent 的新增范围由主人签新 key authorization 明示，不以出生范围否决。fresh issue 可在该 accepted key 上界内请求新增会话范围；refresh 只继承或收窄 predecessor 的既有范围，不接收新 scope intent。重试返回原结果，不静默扩大旧 key／session。
@@ -208,12 +208,12 @@ challenge 不是服务端预发凭证，不需要新增 challenge endpoint，与
 
 令 `R` 为完整 typed 请求 JSON：`request_canonical_digest` 固定为
 `sha256:hex(SHA-256(JCS(R 删除 proof.signature 与 proof.request_canonical_digest)))`。
-所有其它实际存在成员，包括 `holder_jkt`、发证方、操作、方法、规范外部目标 URI、资源 `audience_id`、scope、`agent_key_authorization_ref`、`challenge`、两个时间与全部实际可选披露成员，均进入长期 `agent_key_proof` 签名摘要；缺席 optional 不补 `null`。runtime 使用当前 accepted Agent key 对 `JCS(proof 删除 signature)` 直接作 Ed25519 签名，signature 使用无 padding 的 canonical Base64URL 编码的 64-byte raw signature。proof_kind 与 request digest 都在签名内；不得套用 Event JWS transcript 或添加私有前缀。接收方从收到的完整 typed 请求独立重算两段 bytes。
+所有其它实际存在成员，包括 `holder_jkt`、发证方、操作、方法、规范外部目标 URI、资源 `audience_id`、scope、`agent_key_authorization_event_id`、`challenge`、两个时间与全部实际可选披露成员，均进入长期 `agent_key_proof` 签名摘要；缺席 optional 不补 `null`。runtime 使用当前 accepted Agent key 对 `JCS(proof 删除 signature)` 直接作 Ed25519 签名，signature 使用无 padding 的 canonical Base64URL 编码的 64-byte raw signature。proof_kind 与 request digest 都在签名内；不得套用 Event JWS transcript 或添加私有前缀。接收方从收到的完整 typed 请求独立重算两段 bytes。
 
 在长期 `agent_key_proof` 已完整绑定上述 `holder_jkt`、发证方、操作、方法、规范外部目标、受众、scope、授权引用与 `challenge` 的前提下，请求体不再重复携带内嵌 `dpop_binding_proof.proof_jwt`；逐次 HTTP `DPoP` header 仍 MUST 独立验证同一 `holder_jkt`、当前规范外部目标、适用 nonce、`jti` 与独立 HTTP 新鲜度窗口（**MUST NOT** 把最长 300 秒的长期 `agent_key_proof` 窗口当作 HTTP 传输新鲜度）。换用新鲜 HTTP `DPoP` header 重试时保持冻结请求体与请求身份不变；命中 §6.2 已完成 issuance record 后，仍须重验当前 HTTP `DPoP` header 与原 `holder_jkt`、method/target、issuer/audience、canonical request digest 及 exact intent，未决与已完成精确重取严格分开，失效不重发。
 
 Agent 初次签发的 request identity 由完整
-`(principal_id, agent_key_authorization_ref, verification_method, challenge)` 确定，并由 §6.2
+`(principal_id, agent_key_authorization_event_id, verification_method, challenge)` 确定，并由 §6.2
 的 issuer/operation namespace 隔离。immutable intent 绑定完整冻结请求和已验证 holder JKT，
 不包含可轮换的 HTTP header JWT。同 identity + 同 intent 只能恢复原结果；不同 intent 必须
 `duplicate_conflict`。初次 proof 消费与 issuance 的事务/恢复必须保证失败或崩溃不会留下无法
@@ -227,11 +227,11 @@ Agent 初次签发的 request identity 由完整
 的 self key 结果，current 每次查询且不跨未来 Signal/操作复用，historical 精确绑定原 Event/receiver；
 不缓存或 hydrate 本节完整 authority 闭包。controller签署完整authorize Event与客户端真实内容验签不变。
 
-每次直签授权或 same-key re-authorization 都只用一个 controller-signed `ak.agent.key.authorize` 认证完整公开 key：payload的 `public_key` 使用唯一 closed Ed25519 PublicKey profile（`kty`、`kid`、`algorithm`、`key`），`kid` MUST 等于 `verification_method`，method经注册DID adapter投影为 `agent_id`，raw key恰为32 bytes。Event同时认证accountable controller、scope、audience、issued_at、expiry和控制修订；不另发公开key-binding对象、第二份controller签名或binding-core摘要。portable verifier从完整accepted Event、原producer proof、producer signer evidence 与已确认 StreamCommit/state witness验证同一事实；不得改删已签Event字段再复用签名。私有出生 scope、PoP 和 session material不进入公开Event。
+每次直签授权或 same-key re-authorization 都只用一个 controller-signed `ak.agent.key.authorize` 认证完整公开 key：payload的 `public_key` 使用唯一 closed Ed25519 PublicKey profile（`kty`、`verification_method`、`algorithm`、`key`），内层 `public_key.verification_method` MUST 等于外层 `verification_method`，method经注册DID adapter投影为 `agent_id`，raw key恰为32 bytes。Event同时认证accountable controller、scope、audience、issued_at、expiry和控制修订；不另发公开key-binding对象、第二份controller签名或binding-core摘要。portable verifier从完整accepted Event、原producer proof、producer signer evidence 与已确认 StreamCommit/state witness验证同一事实；不得改删已签Event字段再复用签名。私有出生 scope、PoP 和 session material不进入公开Event。
 
 raw-key索引与显示只允许 SDK唯一 `agent_signing_public_key_digest` 对decoded 32-byte Ed25519 bytes计算SHA-256，不hash PublicKey DTO/JWK/multibase/hex文本。runtime claim 也使用该 raw-key helper；固定profile与完整method/kid约束在schema/admission独立校验，不保留第二套DTO digest。普通自己Station的self key结果继续遵循server-trusted-results；它们不要求客户端携完整portable evidence。
 
-`agent_key` 的 registered reducer projection 是 portable state witness 的唯一状态来源，不能只把 key Event 写入历史。typed current row locator MUST 使用 `event-kind-registry.json#typed_current_key_derivations` 登记的 family-specific typed API `derive_agent_key_current_key(agent_id, key_id)`；不得使用任何通用复合键 helper、字符串拼接、diagnostic subject 或调用方自选 component。每个 `ak.agent.key.authorize` 的 reducer MUST 先对 `payload.supersedes[]` 逐项在对应旧 key current state 投影 `remove(tag=authorized_event_ref 对应的 observed canonical Event dot)`，再在当前 key current state 投影 `add(tag=canonical_event_dot(event_id, write_index), value=完整 authorize payload)`；authorization 元素的稳定 tag 是 [`event-and-patch.md` §2.4.2](../models/event-and-patch.md) 定义的 `<event_id>:<write_index>`，绝不是裸 `event_id`。`ak.agent.key.revoke` MUST 在当前已接受的 authority-committed state 观察到的对应 key current state 中移除全部 active authorize dot，并加入 `add(tag=canonical_event_dot(event_id, write_index), value=完整 revoke payload)` 的 transition marker；marker 只保留可见证的撤销边界，不是 active authorization。**「全部 active authorize dot」这个过滤器的登记写法是唯一的（normative）**：`ak.agent.key.revoke.state_writes[0]` 的 `state_projection` 是 `keyed_set_remove_observed`，其 `match` 取**存在性谓词** `{"element_field": "verification_method", "present": true}`。`match` 只有两种登记形态——`{element_field, source}` 是等值谓词，`{element_field, present: true}` 是存在性谓词；`present: false` **不予登记**，因为它取的是「缺该成员」的补集，正好会删掉本节要求保留的撤销边界 marker。选存在性谓词的理由是机械的：`agent_key_authorization_entry.value` 是 `agent_key_authorize_payload` 与 `agent_key_revoke_payload` 的 `oneOf`，两分支都 `additionalProperties: false` 且 required 集合不相交，所以 `verification_method` 在每个 authorize 元素上必存、在每个 marker 上必无——判别是确定的；而 revoke payload 里没有任何成员等于 authorize 独有的元素成员，等值谓词表达不出这个过滤器。**省略 `match` 的形态 MUST NOT 用在本 family 上**：它会取走 scope 下全部 observed 元素（见 [`../models/pins.md` §4.1](../models/pins.md)），而本节上文与本节的 active 集合规则（先 revoke 后重新 attach 时 active 集为空、旧 marker 仍在 observed 集里）要求旧 marker 存活。marker 的极性不是元素字段：按 [`../models/common-fields.md` §2](../models/common-fields.md)，keyed-set family 的极性与断言者一律从签名 envelope 读出。Station MUST 在接受前从 `kind + payload` 重建并逐项校验这些 canonical writes；write 缺失、多余、current state/tag/value/顺序不一致均须 `reducer_projection_failed`。这样 authorize、same-key re-authorization、replacement supersede 与 explicit revoke 都能从签名 StreamCommit 的 resolved current state 独立证明，不依赖服务端私有投影。
+`agent_key` 的 registered reducer projection 是 portable state witness 的唯一状态来源，不能只把 key Event 写入历史。typed current row locator MUST 使用 `event-kind-registry.json#typed_current_key_derivations` 登记的 family-specific typed API `derive_agent_key_current_key(agent_id, key_id)`；不得使用任何通用复合键 helper、字符串拼接、diagnostic subject 或调用方自选 component。每个 `ak.agent.key.authorize` 的 reducer MUST 先对 `payload.supersedes[]` 逐项在对应旧 key current state 投影 `remove(tag=authorized_event_id 对应的 observed canonical Event dot)`，再在当前 key current state 投影 `add(tag=canonical_event_dot(event_id, write_index), value=完整 authorize payload)`；authorization 元素的稳定 tag 是 [`event-and-patch.md` §2.4.2](../models/event-and-patch.md) 定义的 `<event_id>:<write_index>`，绝不是裸 `event_id`。`ak.agent.key.revoke` MUST 在当前已接受的 authority-committed state 观察到的对应 key current state 中移除全部 active authorize dot，并加入 `add(tag=canonical_event_dot(event_id, write_index), value=完整 revoke payload)` 的 transition marker；marker 只保留可见证的撤销边界，不是 active authorization。**「全部 active authorize dot」这个过滤器的登记写法是唯一的（normative）**：`ak.agent.key.revoke.state_writes[0]` 的 `state_projection` 是 `keyed_set_remove_observed`，其 `match` 取**存在性谓词** `{"element_field": "verification_method", "present": true}`。`match` 只有两种登记形态——`{element_field, source}` 是等值谓词，`{element_field, present: true}` 是存在性谓词；`present: false` **不予登记**，因为它取的是「缺该成员」的补集，正好会删掉本节要求保留的撤销边界 marker。选存在性谓词的理由是机械的：`agent_key_authorization_entry.value` 是 `agent_key_authorize_payload` 与 `agent_key_revoke_payload` 的 `oneOf`，两分支都 `additionalProperties: false` 且 required 集合不相交，所以 `verification_method` 在每个 authorize 元素上必存、在每个 marker 上必无——判别是确定的；而 revoke payload 里没有任何成员等于 authorize 独有的元素成员，等值谓词表达不出这个过滤器。**省略 `match` 的形态 MUST NOT 用在本 family 上**：它会取走 scope 下全部 observed 元素（见 [`../models/pins.md` §4.1](../models/pins.md)），而本节上文与本节的 active 集合规则（先 revoke 后重新 attach 时 active 集为空、旧 marker 仍在 observed 集里）要求旧 marker 存活。marker 的极性不是元素字段：按 [`../models/common-fields.md` §2](../models/common-fields.md)，keyed-set family 的极性与断言者一律从签名 envelope 读出。Station MUST 在接受前从 `kind + payload` 重建并逐项校验这些 canonical writes；write 缺失、多余、current state/tag/value/顺序不一致均须 `reducer_projection_failed`。这样 authorize、same-key re-authorization、replacement supersede 与 explicit revoke 都能从签名 StreamCommit 的 resolved current state 独立证明，不依赖服务端私有投影。
 
 signer-key 查询面（[`signer-key-operations.schema.json`](../../artifacts/schemas/signer-key-operations.schema.json)）
 的 selector 是 structural XOR：每个 selector 只能是 `verification_mode=current_admission` 或
@@ -334,7 +334,7 @@ gate 的正有效期 MUST 不超过 300 秒；相同 request id 与 canonical in
 
 #### 可复用当前授权
 
-`current_admission` 是 [`signer-key-operations.schema.json`](../../artifacts/schemas/signer-key-operations.schema.json) 里 signer-key 查询 selector 上的 `verification_mode`（对偶取值是 `historical_event`），表示该材料在签发时来自 current basis；它**不是**签名证据对象的变体，该名称也不赋予普通 Event 周期租约语义。**证据对象的形态是封闭的两层（normative）**：`AuthenticatedSignerResolutionEvidence`（下称 ASRE）是**紧凑对象**，成员恰好六项——`signer_kind`、`subject_id`、`verification_method`、`public_key_jwk`、`authority_commit_id`、`resolved_at`——且 `additionalProperties: false`，三个 `oneOf` 分支之间只差 `signer_kind` 的 const。它只把一个已解析 key 绑定到一条 authority commit，MUST NOT 承载闭包、变体标签、attester ref 或 transparency 材料。可携带的冻结 Agent 授权闭包只有一个登记形态：[`agent-authority-evidence.schema.json`](../../artifacts/schemas/agent-authority-evidence.schema.json) 的 `agent_authority_state_evidence`（`{schema, state?, state_digest, attestation}`），它与 ASRE 是**兄弟**而不是嵌套关系；ASRE 与其 content ref 合成的封闭对象是 `agent_current_signer_evidence`。任何要求 ASRE 多带一个成员的表述都与该 closed schema 冲突，MUST 按本段收敛，MUST NOT 反过来放开 ASRE。 普通 human 设备的 [`account_device_signer_evidence`](../../artifacts/schemas/account-device-signer-evidence.schema.json) 是独立 closed sibling，包含已签设备投影与完整 Service method-native 历史，不是 ASRE 第四支；它的 `signer_evidence_ref` 同样对自己的完整对象作 RFC 8785 JCS SHA-256。human 设备签署的任何 Event 都按 [`device-lifecycle.md` §8.2.2](../crypto-media/device-lifecycle.md) 的单一 producer 规则解析：同站读本地 PCR，跨站只使用 `authority_forward` 携带的这一类型对象（`producer_device_evidence`）；不存在 Control 专用的 human signer root。Agent Authority 的唯一状态签名为
+`current_admission` 是 [`signer-key-operations.schema.json`](../../artifacts/schemas/signer-key-operations.schema.json) 里 signer-key 查询 selector 上的 `verification_mode`（对偶取值是 `historical_event`），表示该材料在签发时来自 current basis；它**不是**签名证据对象的变体，该名称也不赋予普通 Event 周期租约语义。**证据对象的形态是封闭的两层（normative）**：`AuthenticatedSignerResolutionEvidence`（下称 ASRE）是**紧凑对象**，成员恰好六项——`signer_kind`、`subject_id`、`verification_method`、`public_key_jwk`、`authority_commit_id`、`resolved_at`——且 `additionalProperties: false`，三个 `oneOf` 分支之间只差 `signer_kind` 的 const。它只把一个已解析 key 绑定到一条 authority commit，MUST NOT 承载闭包、变体标签、attester ref 或 transparency 材料。可携带的冻结 Agent 授权闭包只有一个登记形态：[`agent-authority-evidence.schema.json`](../../artifacts/schemas/agent-authority-evidence.schema.json) 的 `agent_authority_state_evidence`（`{schema, state?, state_digest, attestation}`），它与 ASRE 是**兄弟**而不是嵌套关系；ASRE 与其 content ref 合成的封闭对象是 `agent_current_signer_evidence`。任何要求 ASRE 多带一个成员的表述都与该 closed schema 冲突，MUST 按本段收敛，MUST NOT 反过来放开 ASRE。 普通 human 设备的 [`account_device_signer_evidence`](../../artifacts/schemas/account-device-signer-evidence.schema.json) 是独立 closed sibling，包含已签设备投影与完整 Service method-native 历史，不是 ASRE 第四支；它的 `signer_evidence_id` 同样对自己的完整对象作 RFC 8785 JCS SHA-256。human 设备签署的任何 Event 都按 [`device-lifecycle.md` §8.2.2](../crypto-media/device-lifecycle.md) 的单一 producer 规则解析：同站读本地 PCR，跨站只使用 `authority_forward` 携带的这一类型对象（`producer_device_evidence`）；不存在 Control 专用的 human signer root。Agent Authority 的唯一状态签名为
 `agent_authority_state_evidence.attestation`，它绑定 exact authority、method、state digest 和观察时窗；独立的 controller
 proof、Account Authority gate 和 StreamCommit 签名各自保留。不再定义 current observation、Agent outer 或 query response
 签名。attestation `issued_at` MUST 是读取权威状态的真实时刻，`0 < expires_at-issued_at <= 300s`；转发、重新包装、重连、
@@ -362,17 +362,17 @@ canonical CAS。`state` 变更必须完整交付，冷缓存收不到可省略�
 
 稳定 state MUST 始终携带原始 pcr_genesis_event 与 exact key_authorization_event，二者均为已有完整 accepted Event，不是新 proof。前者必须是本 Agent 完整 Account actor 的唯一 ak.realm.create，event-derived Realm 必须等于 principal_control_realm_id，且本站 `H` 与外站 `G` 统一离线校验：① `pcr_genesis_event.authorization_ref == "ak.authority.owned_agent_birth_anchor.v1"`，从 `agent_id`（`ak:did_core:key:<multibase>`）解码 32 字节 Ed25519 出生公钥并验签 `pcr_genesis_event.payload.birth_anchor_assertion`（绑定 `pcr_genesis_event.executed_by`、`station_id`、`genesis_salt` 与 `requested_scope_digest`）与 generation-0 governance Station；② 后继授权与状态事件（`ak.agent.key.authorize`、`ak.agent.key.revoke`、`ak.self.agent.pause/resume/deactivate`、`ak.profile.create/update`）的 `executed_by == pcr_genesis_event.executed_by` 且 `authorization_ref == pcr_genesis_event.event_id`。即使当前 lifecycle provenance 已是 resume/pause，仍须携带原 genesis，不能把后续状态 Event 当作 genesis。后者的 Event ID、完整 Agent actor、executed_by 的完整 controller Account、Agent/key、binding core digest 与授权 witness 必须逐字匹配。两者都独立验证唯一 producer proof 及其精确 signer evidence，再验证所属安全序列的确认；controller binding 的签名方法必须精确等于授权 Event 的 producer method，并使用同一已接纳 key 验证。不得改查当前设备或 Principal DID assertionMethod。
 
-闭包的必需边**不在 ASRE 上**——ASRE 只有一条 `authority_commit_id`，没有 authority ref、没有 Account Authority ref、也没有 attester ref。必需边是 `agent_authority_state` 自己的登记成员：`source_commit_id`、`pcr_genesis_event`、`key_authorization_event`、`authorization`、`key_state_witness`、`agent_lifecycle_witness`、`commits`、`authority_bundle` 与 `producer_bindings`（显式承载 genesis、key authorization、lifecycle 原 Event 的 `signer_resolution_evidence_ref`，而非写入已冻结的 `producer_proof`）。Account Authority 这条边由独立的 `controller_account_gate_attestation` 承载，不是 ASRE 的成员。相同 ref 仅保留一次。用户管理的 Agent PCR StreamCommit 仅属于 accepted genesis 的同一 Station、generation0；其专用 authority bundle 不携 `authority_transitions`，禁止历史 handoff／跨站 governor。所有 Commit 和 state attestation 用原 Station DID 的各签名时刻历史 method 验证；Station 签名不得替代 controller 对 producer Event 的签名。缺少原 Event、历史签名 method、连续 authority history 或任一签名均为不完整闭包；不得以额外在线 DID 查询补足。未被实际 proof/ref 使用的材料仍为 surplus。闭包规模的唯一登记上限是 `agent_authority_state_evidence` 的 `x-arkret-max-canonical-bytes`（262144），MUST NOT 另立一个无机读表达的计数上限。
+闭包的必需边**不在 ASRE 上**——ASRE 只有一条 `authority_commit_id`，没有 authority ref、没有 Account Authority ref、也没有 attester ref。必需边是 `agent_authority_state` 自己的登记成员：`source_commit_id`、`pcr_genesis_event`、`key_authorization_event`、`authorization`、`key_state_witness`、`agent_lifecycle_witness`、`commits`、`authority_bundle` 与 `producer_bindings`（显式承载 genesis、key authorization、lifecycle 原 Event 的 `signer_resolution_evidence_id`，而非写入已冻结的 `producer_proof`）。Account Authority 这条边由独立的 `controller_account_gate_attestation` 承载，不是 ASRE 的成员。相同 ref 仅保留一次。用户管理的 Agent PCR StreamCommit 仅属于 accepted genesis 的同一 Station、generation0；其专用 authority bundle 不携 `authority_transitions`，禁止历史 handoff／跨站 governor。所有 Commit 和 state attestation 用原 Station DID 的各签名时刻历史 method 验证；Station 签名不得替代 controller 对 producer Event 的签名。缺少原 Event、历史签名 method、连续 authority history 或任一签名均为不完整闭包；不得以额外在线 DID 查询补足。未被实际 proof/ref 使用的材料仍为 surplus。闭包规模的唯一登记上限是 `agent_authority_state_evidence` 的 `x-arkret-max-canonical-bytes`（262144），MUST NOT 另立一个无机读表达的计数上限。
 
-state 必须携带其确切 StreamCommit 集合与同一原账号 Station、generation0 的最小 accepted authority bundle。consumer 逐条校验 stream identity、连续 `previous_commit_ref`、position、Event digest 与原 Station service signature；不得接受额外 signer 数组、controller 代签、跨 Station signer 或非零治理任期。
+state 必须携带其确切 StreamCommit 集合与同一原账号 Station、generation0 的最小 accepted authority bundle。consumer 逐条校验 stream identity、连续 `previous_commit_id`、position、Event digest 与原 Station service signature；不得接受额外 signer 数组、controller 代签、跨 Station signer 或非零治理任期。
 
 上述闭包的正式 closed 成员是 `commits`、`authority_bundle`、`signer_dependencies`、`producer_bindings`，字段顺序在 `agent-authority-evidence.schema.json#/$defs/agent_authority_state` 登记。`commits` MUST 为 genesis（position 0）至 `source_commit_id` 的同 PCR Realm stream 连续原件，按 `stream_position` 严格升序；`key_state_witness` 与 `agent_lifecycle_witness` 只携 `commit_id`（不重复内嵌 `commit`），各自到 `source_commit_id` 的线性路径直接从 `commits` 导出（不再携单独 `commit_lineages`）。重复 ID/position、断链、分叉、跨 stream、遗漏中间 Commit 或 source 之后的 surplus 均不得放行。`agent_lifecycle_witness.accepted_status_event` 在 `provenance.kind == "genesis"` 时禁止出现（含 `null`），消费者直接读取顶层唯一 `pcr_genesis_event`；在 `pause` / `resume` / `deactivate` 时必填。
 
 `authority_bundle` 复用 `agent_accepted_authority_bundle` 定义的最小 accepted-at 投影：`{realm_id, signer_histories}`（创世 Event 唯一在顶层 `pcr_genesis_event`，创世 Commit 唯一在 `commits[0]`，不再重复 `genesis_event` / `genesis_commit`）。accepted genesis 固定原治理 Station，generation 为0，MUST NOT 携 `authority_transitions`（即使为空也拒绝）；method-native histories 在各原始签发/接纳时刻验签；不携在线 nonce/current assertion，也不因此授予实时 route 或其它 Event 权限。历史 resolution 仅保留实际签名所需记录；缺历史 unresolved，未使用记录 surplus。
 
-现行 closed producer proof 不含 signer ref，MUST NOT 新增该字段或改写原始已签 bytes。原接纳事务的 signer 取材由 state 的 `producer_bindings` 显式承载：每项 closed `{event_ref,accepted_commit_id,signer_resolution_evidence_ref}`，按完整 Event ID 的 UTF-8 字节严格升序；恰好覆盖 genesis、authorization 与 lifecycle 的去重原 Event 集。各 accepted Commit MUST 在 `commits` 中逐字绑定该 Event，`accepted_at` 仅取该 Commit 的 `committed_at`。binding 与来源材料在原接纳事务冻结并保留，由唯一 state attestation 认证，不能从当前设备状态重建。
+现行 closed producer proof 不含 signer ref，MUST NOT 新增该字段或改写原始已签 bytes。原接纳事务的 signer 取材由 state 的 `producer_bindings` 显式承载：每项 closed `{event_id,accepted_commit_id,signer_resolution_evidence_id}`，按完整 Event ID 的 UTF-8 字节严格升序；恰好覆盖 genesis、authorization 与 lifecycle 的去重原 Event 集。各 accepted Commit MUST 在 `commits` 中逐字绑定该 Event，`accepted_at` 仅取该 Commit 的 `committed_at`。binding 与来源材料在原接纳事务冻结并保留，由唯一 state attestation 认证，不能从当前设备状态重建。
 
-`signer_dependencies` 按 `signer_resolution_evidence_ref` 的 UTF-8 字节严格升序，恰好包含上述 producer bindings 实际使用的递归依赖。机读 closed union 仅允许 human device root、service ASRE 加 method-native resolution、Agent sibling closure。human ref 寻址完整 device root；service/Agent ref 寻址六成员 ASRE，额外的闭包/历史是独立 sibling。不得把 ASRE 自报 key 当作已验证 authority。递归 Agent 的 accepted-at 由引用它的原 Event 对应 Commit 冻结，不能用接收时间；跨不同 AccountId、scope 或 cut 的同名方法不能代换。相同 ref 在同一依赖集合仅保留一次，同 ref 异内容、循环和 surplus 拒绝；缺项 unresolved。恢复 compact 后以完整 evidence 的 RFC 8785 JCS bytes 计唯一 262144-byte 上限，不另计一套 state 限额。大小检查须在递归展开之前进行，循环检查须在再次进入同一 ref 之前进行。
+`signer_dependencies` 按 `signer_resolution_evidence_id` 的 UTF-8 字节严格升序，恰好包含上述 producer bindings 实际使用的递归依赖。机读 closed union 仅允许 human device root、service ASRE 加 method-native resolution、Agent sibling closure。human ref 寻址完整 device root；service/Agent ref 寻址六成员 ASRE，额外的闭包/历史是独立 sibling。不得把 ASRE 自报 key 当作已验证 authority。递归 Agent 的 accepted-at 由引用它的原 Event 对应 Commit 冻结，不能用接收时间；跨不同 AccountId、scope 或 cut 的同名方法不能代换。相同 ref 在同一依赖集合仅保留一次，同 ref 异内容、循环和 surplus 拒绝；缺项 unresolved。恢复 compact 后以完整 evidence 的 RFC 8785 JCS bytes 计唯一 262144-byte 上限，不另计一套 state 限额。大小检查须在递归展开之前进行，循环检查须在再次进入同一 ref 之前进行。
 
 正式 peer ingress 只在 `authority_forward` 登记 `producer_agent_evidence`（`ak.schema.agent_producer_evidence.v1`）：`{authenticated_signer_evidence,agent_authority_state_evidence,controller_account_gate_attestation,authority_resolution}`。实际 producer 是 Agent runtime 时 required，human device/service 与其它 peer 分支 forbidden；实际 producer 取 `executed_by`（存在时），否则 `actor_id`，MLS 取 Commit Event。同携 device/Agent evidence、缺 required carrier 或 surplus 为 `schema_violation` 且零写入。该 producer 的 signer ref 由六字段 ASRE 的 JCS SHA-256 派生并在本次接纳事务保留，不能要求 Event proof 携不存在的 ref。ASRE method/key/subject/authority Commit 必须与完整 Agent AccountId、state authorization/source cut 一致，且其 key 必须验证原 producer proof。authenticated forwarding Station MUST 等于该 Agent AccountId.station_id；入口身份、producer proof、state attestation 与 controller gate 各自验证。`authority_resolution` 在 attestation/gate 的各观察时刻认证历史方法。
 
@@ -405,11 +405,11 @@ Agent projection MUST 分离三轴：`lifecycle=active|paused|deactivated` 是du
 `expires_at`与`refresh_after`并由客户端jitter刷新；offline 不表示 Agent 已停用、缺少运行密钥或会话不存在。
 #### 3.6.2 Runtime key claim 与直签接纳（normative）
 
-导入前 MUST 以已认证的 provision 结果或经独立确认的主人交付绑定目标。对已接纳的 Station describe 核对完整 Station base 和账号站身份，按已认证 Account Authority 的 origin、auth_base_url 与 gate 部署路径核服务绑定。粘贴内容不得自行建立信任。导入连接时逐项比较已冻结的五项目标，不得覆盖或隐式重定向。进入首次业务签名或发布前仍须核对本地运行密钥与 runtime_self 的当前证据。
+导入前 MUST 以已认证的 provision 结果或经独立确认的主人交付绑定目标。对已接纳的 Station describe 核对完整 Station base 和账号站身份，按已认证 Account Authority 的 origin、account_authority_base_url 与 gate 部署路径核服务绑定。粘贴内容不得自行建立信任。导入连接时逐项比较已冻结的五项目标，不得覆盖或隐式重定向。进入首次业务签名或发布前仍须核对本地运行密钥与 runtime_self 的当前证据。
 
-目标配置（`agent-operations.schema.json#/$defs/agent_runtime_target_config`，闭合五项）由已接受的 provision 回执生成，固定包含 `station_base_url`、`auth_base_url`、`agent_account_id`、`controller_account_id` 与 `principal_control_realm_id`。空白远端依次导入目标配置、交付 Claim、导入接纳后的连接配置。已配置目标的 runtime 只执行后两次交付。连接配置（`agent-operations.schema.json#/$defs/agent_runtime_connection_config`，闭合八项）在确认 `ak.agent.key.authorize` 的 covering StreamCommit 后，在上述五项基础上固定增加 exact `verification_method`、`authorized_event_ref` 与 `authority_commit_id`（必须是该授权 Event 的 covering StreamCommit，而非后续 `control_commit_id`）；不携私钥或 bearer token。
+目标配置（`agent-operations.schema.json#/$defs/agent_runtime_target_config`，闭合五项）由已接受的 provision 回执生成，固定包含 `station_base_url`、`account_authority_base_url`、`agent_account_id`、`controller_account_id` 与 `principal_control_realm_id`。空白远端依次导入目标配置、交付 Claim、导入接纳后的连接配置。已配置目标的 runtime 只执行后两次交付。连接配置（`agent-operations.schema.json#/$defs/agent_runtime_connection_config`，闭合八项）在确认 `ak.agent.key.authorize` 的 covering StreamCommit 后，在上述五项基础上固定增加 exact `verification_method`、`authorized_event_id` 与 `authority_commit_id`（必须是该授权 Event 的 covering StreamCommit，而非后续 `control_commit_id`）；不携私钥或 bearer token。
 
-Runtime 持久化本地 Ed25519 私钥，输出仅有 `kty`、`algorithm`、`key` 的公钥。后两层 proof 与 Event 公钥分别按其各自合同编码。Claim MUST 写明完整 `agent_account_id`、`controller_account_id` 和 `principal_control_realm_id`。主人设备验证目标及 raw-key 指纹，再分配 `key_id` 并使 authorize Event 公钥的 `kid` 逐字等于 `verification_method`。
+Runtime 持久化本地 Ed25519 私钥，输出仅有 `kty`、`algorithm`、`key` 的公钥。后两层 proof 与 Event 公钥分别按其各自合同编码。Claim MUST 写明完整 `agent_account_id`、`controller_account_id` 和 `principal_control_realm_id`。主人设备验证目标及 raw-key 指纹，再分配 `key_id` 并使 authorize Event 公钥的 `verification_method` 逐字等于 `verification_method`。
 
 PoP 签署 `JCS({context, agent_account_id, controller_account_id, principal_control_realm_id, public_key_digest, attestation_digest?, signature_algorithm, created_at, expires_at})`。context 固定为 `ak.agent_runtime_key_claim_proof.v1`；`public_key_digest` 按已登记的 decoded 32-byte Ed25519 helper 计算；可选 attestation 用其 canonical JCS 摘要，缺席时略去该成员。签名用 canonical unpadded Base64URL 的 64-byte Ed25519 原始值。权威首次接纳使用 canonical UTC 毫秒，要求 `created_at <= now + 60s`、`0 < expires_at - created_at <= 900s` 且 `now < expires_at`。attestation 本身不授予权限。
 
@@ -422,22 +422,15 @@ Conformance vector：`ak.vector.agent.runtime_key_authorization.v1`。
 Agent PCR 的 `realm_id` 按 [Realm §2.5.0](../models/realm-and-space.md#250-realm_id-由-genesis-event-派生且自证normative) 从 `ak.realm.create` 的 `event_id` 派生。
 
 1. 主人设备生成 `did:key` 出生锚并按 `ak.agent.birth_anchor_binding.v1` 签署 Agent、主人 Account、Station、genesis salt 及出生 scope 承诺。Station 不持有该私钥。
-2. prepare 校验主人当前会话和独立出生锚，冻结同一 `initial_resolution` 与私有 scope 承诺。返回的 allocation 只用于同一 provision 意图。
+2. 主人按 did:key 确定性解析规则构造 `initial_resolution`。Station 在接纳时独立重算并验证主人会话、出生锚、Station 与私有 scope 承诺。
 3. 主人设备冻结并自算 Agent PCR genesis 的 EventId，取 `retype(event_id)` 声明 Realm，不在此步提交。
 
-4. **提交 `ak.agent.provision`**。payload 保留 `principal_control_realm_id`，其值就是上一步算出的 id；它是
+4. **签署 `ak.agent.provision`**。payload 保留 `principal_control_realm_id`，其值就是上一步算出的 id；它是
    对一条**尚未提交**的 Event 的**前向声明**。这是 [`../conformance/encoding.md` §3.1](../conformance/encoding.md)
    的具名 C 类例外 `ak.exemption.preimage_identity.agent_provision_principal_control_realm_id.v1`：
    inception 不依赖 PCR；genesis 只依赖 accepted inception；provision 依赖已冻结 genesis 的派生 id，依赖
    方向严格单向，每个对象都可构造。
-5. **另一次提交 genesis create**。该 create MUST 在一次**独立的提交**中送出，MUST NOT 与 provision 同属
-   一个原子 unit 或同一 ordered submit batch。v1 没有 Agent provision/genesis 的通用同批提交载体；
-   `ak.self.events.command.submit.v1` 的 closed `self_submit_request_body` 不接受 `events[]`，封闭的
-   `ordinary_realm_bootstrap` 也不得承载 Agent PCR。把安全事务内部的单条 `EventAdmissionSubmission`
-   误送 self submit MUST 按未知/错误载体返回 `schema_violation` 且零写入，不能报成已执行的批内授权
-   或 `event_id_digest_mismatch`。两条正常独立冻结的 Event 仍为上文单向可构造；是否存在未登记载体
-   不是内容寻址失败的判据。真正原像不匹配继续按 encoding 的原 digest 检查拒绝。
-   Genesis admission MUST 反查：controller PCR 中是否存在一条此前独立提交中**已 accepted** 的 `ak.agent.provision`，其
+5. **一次提交** 主人用 `Idempotency-Key` 和同一请求内的 `provision_event`、`genesis_event` 交付两个完整原签单元。仅限该专用入口。禁止普通单 Event、普通 Realm 引导或任意批次获得同等权限。Station 在同一串行化事务中验证两条原签、身份、初始解析、权限和所有唯一性约束。先暂存主人声明的四项投影，再由 genesis 在事务内反查本次 `ak.agent.provision`，其
    `payload.principal_control_realm_id` 逐字等于 `retype(本 create 的 event_id)`。无匹配 MUST 零写入拒绝。
 6. Station 接纳匹配的 genesis 后直接返回 `complete` 并发布已接受的 Agent 投影。无需另一条 DID publication。
 
@@ -452,7 +445,7 @@ provision"，反查证明"某条 accepted provision 恰好声明了我"）。`de
 索引**兜底：同一部署内任意两条 accepted provision MUST NOT 声明同一 `principal_control_realm_id`，冲突
 MUST 零写入拒绝。两层合起来使"一个 realm id 至多一条 provision 声明"成立。
 
-prepare、provision、结果与 key_state 均不得携带 DID URL 控制委托。主人以自身身份在主人 PCR 提交声明，声明不能授权后继控制事件。只有创世已接纳后才能以创世 EventId 引用授权。
+provision、结果与 key_state 均不得携带 DID URL 控制委托。主人以自身身份在主人 PCR 提交声明，声明不能授权后继控制事件。只有创世已接纳后才能以创世 EventId 引用授权。
 
 **四个投影的家族名、subject 与 value（normative）**：一次 accepted reducer transaction 原子写入的四个 current state 各自封闭且最小，家族名与 subject 逐条固定如下。它们是**一个整体**：`ak.agent.provision.state_writes[]` MUST 同时登记这四行，按 [`../models/realm-and-space.md` §2.5.1](../models/realm-and-space.md) 的完整性规则，只登记其中一部分就是把这个 kind 描述错。
 
@@ -475,7 +468,7 @@ prepare、provision、结果与 key_state 均不得携带 DID URL 控制委托�
 线性化的唯一性判定点；上面的本地唯一索引同样是部署内事实。这不改变 PCR 的既有作用域语义——PCR 的
 作用域本来就是 `(DID, Station)`。
 
-**中间态不外显（normative）**：provision 已接纳而 genesis 尚未接纳时返回 `awaiting_pcr_genesis`。没有可读取的 Agent，也不能安装 key 或取得 runtime session。genesis 接纳才确认 PCR、建立首次 `active` 并进入 `complete`。
+**双流原子提交（normative）** 两条独立 Commit、四项投影、Agent 初态、唯一索引、私有 scope 和幂等结果同事务生效。任一步失败全部回滚，不发布中间状态或授权。超时按完整账号、操作、幂等键与规范请求重放原结果，异意图返回 `duplicate_conflict`。重新授权后才可披露，不得因重试追加任一流。
 
 **genesis 是唯一的首次 active 写入（normative）**：`agent_status` 的 FSM 只有
 `uninitialized -> active` 一条离开初始态的边，而 `ak.self.agent.pause` / `resume` / `deactivate` 都要求非
@@ -540,7 +533,7 @@ MLS KeyPackage 携带 MLS leaf/init 等群组加入材料，但 Arkret 不为它
 - control Realm 的 `ak.realm.create` 或等价 genesis record MUST 绑定 principal `did_core_id`、`initial_resolution={did,method_history_head,version_id}`、control stream policy 和可发现的 service endpoint。Station MUST 用 method adapter 独立验证 `project(did) == principal_id`，并以 genesis 初始化 `identity_resolution`。该 Realm 使用标准 `ak.schema.realm.v1`；类别由签名 genesis `purpose` 唯一决定（human / organization PCR 为 `principal_control`，Agent PCR 为 `agent_control`），materialized `fields.purpose` 只是它的只读投影（见 [`../models/realm-and-space.md` §2.3.A](../models/realm-and-space.md#23a-字段-carrier-inventorynormative)）。control realm **不**使用单独的 Realm kind——所有 Realm-level 验证（schema、boundary、E2EE、federation）走标准 Realm 路径。
 - 普通 Collaboration Realm 的业务事件 MAY 通过 `semantic_refs[role=authorized_by]` 引用不可变 grant record；若需引用已接受的 principal control Event，MUST 使用现有 `semantic_refs[role=attestation]` Event ref，并按被引用 Event 所属域的要求验证其原始 proof、StreamCommit 与必要的 unit／receipt closure ——该 ref 本身不授予任何 device/session authority。非 Event 的 verified snapshot reference 与 device-state authority commit 继续走各自的专用载体，MUST NOT 塞进 `semantic_ref.id`；`authorized_by` 不得使用 Event id alias，也不得把另一个 principal 的 device/session 事件直接写入该 Collaboration Realm history 来改变身份状态。
 
-**`principal_control_realm_id` 不在公开面上（normative）**：`ak.open.identity.read.resolution.v1` 的 public projection MUST NOT 携带它（见 [`./identity-did.md` §4.2](./identity-did.md)）。实际需要使用该 principal PCR 控制事实的一方，MUST 从与自身角色相符的授权来源取得并独立验证 canonical `principal_control_realm_id`：holder 与 recovery actor 用 `ak.self.identity.read.resolution_audit.v1`；关系对端只使用其特定 operation 已登记且获授权的 carrier（`ak.peer.contacts.command.submit.v1` 逐字投递的 signed Event envelope、`ak.peer.account_status.*` 的 authority evidence）；用户管理 Agent 使用其已接受的 provision 与 Agent PCR genesis；本地账号还可用自己的 account binding。normalized principal view 只在其输入本身来自上述已验证来源时可用。外部 verifier 对敏感操作 MUST 获取最新 evidence 并独立验证；它不必长期持久化其他 principal 的 resolution，短 TTL cache 也不得代替 freshness。需要 PCR authority 的操作无法验证 control Realm 与 principal `did_core_id` / `did` projection 的绑定时，MUST fail closed。
+**`principal_control_realm_id` 不在公开面上（normative）**：`ak.open.principal.resolution.resource.get.v1` 的 public projection MUST NOT 携带它（见 [`./identity-did.md` §4.2](./identity-did.md)）。实际需要使用该 principal PCR 控制事实的一方，MUST 从与自身角色相符的授权来源取得并独立验证 canonical `principal_control_realm_id`：holder 与 recovery actor 用 `ak.self.identity.resolution_audit.read.list.v1`；关系对端只使用其特定 operation 已登记且获授权的 carrier（`ak.peer.contact.command.submit.v1` 逐字投递的 signed Event envelope、`ak.peer.account_status.*` 的 authority evidence）；用户管理 Agent 使用其已接受的 provision 与 Agent PCR genesis；本地账号还可用自己的 account binding。normalized principal view 只在其输入本身来自上述已验证来源时可用。外部 verifier 对敏感操作 MUST 获取最新 evidence 并独立验证；它不必长期持久化其他 principal 的 resolution，短 TTL cache 也不得代替 freshness。需要 PCR authority 的操作无法验证 control Realm 与 principal `did_core_id` / `did` projection 的绑定时，MUST fail closed。
 
 跨账号 `ak.self.keys.read.lookup.v1` 的 device row **不承载** `principal_genesis_receipt` 或任何 PCR chain/StreamCommit；其设备投影由自己的 Station 按 [`device-lifecycle.md` §8.2/§8.3](../crypto-media/device-lifecycle.md) 验证 origin Station signed `device_projection_attestation` 后，以 closed `device_projection` 投影交付；attestation 与其 proof 只存在于 Station↔Station 的 peer row，不进入客户端 row。跨账号查询由自己的 Station 以该合同验证当前 device/generation/key，客户端消费 exact account/selector 绑定的结果，不取得或重放对方 PCR；这与内部设备投影的 §5.5 PCR authority 要求是不同角色，不能互相替代或扩大披露。
 
@@ -600,7 +593,7 @@ PCR accepted 前，账号只有 provisional reservation。新设备通过同一�
 
 PCR 尚未 accepted 且 identity root 也丢失时，可以显式放弃 provisional identity，以全新 root/DID/PCR 开始。本段 provisional orphan-anchor 后果仅适用于 `binding_kind=identity_creation`；已有 DID 的 `published_did` reservation 取消按 `account-lifecycle.md` §2.1.2a 仅终止本站尝试，不注销或使外部 DID 永久不可用。放弃 provisional identity MUST 是显式用户动作，MUST NOT 由普通账号登录、session 恢复、lease fence 递增或任何自动流程触发；MUST 在执行前向用户明示后果——旧 entry 0 将永久不可用且**无法注销**，其上不存在可延续的业务状态。重认证强度、风险检查项与冷却期时长属**部署治理**，实现 SHOULD 施加与账号敏感操作同级的重认证与冷却，具体由部署自定，本规范不规定也不强制。放弃后：已发布 entry 0 作为 orphan anchor，不得复用或声称连续性，registry 必须保留 tombstone/audit reservation。显式放弃处置的是同一账号/audience 下已冻结、可能已发布的那一份 reservation；它不承担清理由并发实现错误额外制造的第二份 DID 的职责——registry 唯一性由 [`account-lifecycle.md` §2.1.2](./account-lifecycle.md) 的 frozen-reservation barrier 保证。
 
-**执行放弃（normative）**：仅调用 `ak.gate.account.command.abandon_identity_creation.v1`，携带稳定 request_id、principal_id、did_version_id、lease id/fence 和为此次显式确认新取得的 holder-bound handoff。字段顺序、固定后果、当前 checkpoint 重验、PCR 竞态、单 tombstone 与 exact replay 由 [account-lifecycle §2.1.2](./account-lifecycle.md) 唯一规定。不存在前置 abandonment challenge；该删除不降低 fresh handoff、明确用户动作或零写入原子边界。身份已经 accepted 必须拒绝放弃并走其既有生命周期，不能通过 lease expiry、fence takeover 或垃圾回收模拟显式放弃。
+**执行放弃（normative）**：仅调用 `ak.gate.account.identity_creation.command.abandon.v1`，携带稳定 request_id、principal_id、did_version_id、lease id/fence 和为此次显式确认新取得的 holder-bound handoff。字段顺序、固定后果、当前 checkpoint 重验、PCR 竞态、单 tombstone 与 exact replay 由 [account-lifecycle §2.1.2](./account-lifecycle.md) 唯一规定。不存在前置 abandonment challenge；该删除不降低 fresh handoff、明确用户动作或零写入原子边界。身份已经 accepted 必须拒绝放弃并走其既有生命周期，不能通过 lease expiry、fence takeover 或垃圾回收模拟显式放弃。
 
 #### 5.0.3 PCR-Policy Re-anchor Unit（normative）
 
@@ -638,11 +631,11 @@ gate 的作用范围是：**发起任何 post-bootstrap E2EE Realm 创建/加入
 推荐流程：
 
 1. 新设备本地生成 device key。
-2. 新设备没有 accepted-device signer 时不得调用 `issue_session_grant`，也不会得到任何 restricted SessionGrant；它先以自己持有的 Bound `account_handoff_grant` 与匹配 DPoP 调用认证 gate 端点 `ak.gate.account.command.stage_device_pairing.v1` 取得请求 id、8 位手动码与其余 server 生成字段，再以同一 Bound 账号与 holder 调用 `ak.gate.account.command.finalize_device_pairing.v1`，把签有 exact `AccountId` 的唯一 `device_pairing_target_proof` 附着到该请求，然后把二维码 / 链接 / 短码通过带外通道交给一台由用户选择的旧设备。匿名只读 resolve/status **始终**不得泄露 principal 或 sibling device 集合；gate stage/finalize 不授予新设备任何 `/_arkret/self/*` 能力。只有 step 5 的 authorize Event 已 durable accepted、新设备出现在 current durable device list，且重新认证取得 AccountHandoff 后，才能用 accepted-device proof 换取 Standard grant。在此之前 MUST NOT 读取 E2EE history、解锁 key backup、发送或接收 `ak.secret.request/send`。带外 pairing 确认只允许进入授权确认，不构成 secret-transfer 例外。
-3. 已授权设备扫描或打开带外 pairing payload 调用匿名 body-only resolve，或只输入 8 位短码调用认证的 `ak.gate.account.read.claim_device_pairing_code.v1`，两条入口按 [`device-lifecycle.md` §2.1.1](../crypto-media/device-lifecycle.md) 解析到同一份请求与 byte-equivalent 的唯一 `device_pairing_target_proof`，独立重算并验签后显示 requesting-device metadata、完整 pairing code 与所属账号；key fingerprint、`device_id` 与 `gate_audience` 继续参与机器校验但 MAY 收进高级信息。用户必须确认这是自己正在添加的设备；经输入短码进入时，输入动作本身已完成短码比对。新设备在本步骤不得发送任何 to-device 消息；已授权设备的选择由带外交付动作完成，不存在 fresh-device sibling target discovery。
+2. 新设备经 Bound AccountHandoff 和匹配的 DPoP 调用 `ak.gate.account.device_pairing.command.create.v1`。按 [设备生命周期 §2.1](../crypto-media/device-lifecycle.md) 完成批准和 PCR 原件核验，接纳前不签发 SessionGrant 或取回密钥。
+3. 已授权设备扫描或打开带外 pairing payload 调用匿名 body-only resolve，或只输入 8 位短码调用认证的 `ak.gate.account.device_pairing.command.claim_code.v1`，两条入口按 [`device-lifecycle.md` §2.1.1](../crypto-media/device-lifecycle.md) 解析到同一份请求与 byte-equivalent 的唯一 `device_pairing_target_proof`，独立重算并验签后显示 requesting-device metadata、完整 pairing code 与所属账号；key fingerprint、`device_id` 与 `gate_audience` 继续参与机器校验但 MAY 收进高级信息。用户必须确认这是自己正在添加的设备；经输入短码进入时，输入动作本身已完成短码比对。新设备在本步骤不得发送任何 to-device 消息；已授权设备的选择由带外交付动作完成，不存在 fresh-device sibling target discovery。
 4. push 或 to-device 通知不是本 bootstrap 的一部分，也不得承载 token、pairing code、target proof 或 sibling device 列表。部署若在已认证账号边界内提供额外的脱敏唤醒，只能作为可选 UI 提示，不能替代步骤 3 的带外交付、验签和人工确认，也不能给予新设备任何账号能力。
-5. 用户在已授权设备上逐位核对 pairing code 并批准后，该设备先验签 `device_pairing_target_proof`、从中取出 `hpke_key` 与 `algorithms`（MUST NOT 从服务端响应或 UI 输入取），据此对完整 `ak.device.authorize` payload 签署 Event Initial Submission，再调用 `POST /_arkret/gate/account/device-pair`，提交 transcript 绑定的 `pairing_code`、`new_device_public_key`、payload 内 exact `hpke_key`、exact `device_signature`、完整 `authorize_event` 与当前设备 fresh proof；challenge digest 的重建规则见 [`device-lifecycle.md` §2.1.2](../crypto-media/device-lifecycle.md)，target `device_signature` 的 `accepted_device` possession domain 与签名对象见 [`device-lifecycle.md` §5.2](../crypto-media/device-lifecycle.md) §5.2.2。服务端必须按普通 Event admission 接受该 exact submission，不得自行 mint Event 或直接写 device projection。`/_arkret/self/devices/pairing-requests*` 不是 v1 core approval surface。 <!-- lint-ignore: CW001 - forbidden historical path named only as a negative example. -->
-6. Events API / identity registry durable 接受并传播 `ak.device.authorize`；gate 返回 `authorized_event_ref` 或等价引用。新设备可通过 [`device-lifecycle.md` §2.1.1](../crypto-media/device-lifecycle.md) 的匿名 status、重新签发/升级后的 session grant、或后续 account subscribe/device list baseline 观察结果，但 MUST 以 durable device list 为准；只有观察到该 exact authorize Event 已进入 current durable device list 后，才可开始同步 Event history、Realm membership，发布自己的 KeyPackage 并接收必要的 MLS Welcome；账户级 material 按 §12 加密备份恢复，不发送 `ak.secret.request`。
+5. 用户在已授权设备上逐位核对 pairing code 并批准后，该设备先验签 `device_pairing_target_proof`、从中取出 `hpke_key` 与 `algorithms`（MUST NOT 从服务端响应或 UI 输入取），据此对完整 `ak.device.authorize` payload 签署 Event Initial Submission，再调用 `POST /_arkret/gate/account/device-pairings/approve`，提交 transcript 绑定的 `pairing_code`、`new_device_public_key`、payload 内 exact `hpke_key`、exact `device_signature`、完整 `authorize_event` 与当前设备 fresh proof；challenge digest 的重建规则见 [`device-lifecycle.md` §2.1.2](../crypto-media/device-lifecycle.md)，target `device_signature` 的 `accepted_device` possession domain 与签名对象见 [`device-lifecycle.md` §5.2](../crypto-media/device-lifecycle.md) §5.2.2。服务端必须按普通 Event admission 接受该 exact submission，不得自行 mint Event 或直接写 device projection。`/_arkret/self/devices/pairing-requests*` 不是 v1 core approval surface。 <!-- lint-ignore: CW001 - forbidden historical path named only as a negative example. -->
+6. Events API / identity registry durable 接受并传播 `ak.device.authorize`；gate 返回 `authorized_event_id` 或等价引用。新设备可通过 [`device-lifecycle.md` §2.1.1](../crypto-media/device-lifecycle.md) 的匿名 status、重新签发/升级后的 session grant、或后续 account subscribe/device list baseline 观察结果，但 MUST 以 durable device list 为准；只有观察到该 exact authorize Event 已进入 current durable device list 后，才可开始同步 Event history、Realm membership，发布自己的 KeyPackage 并接收必要的 MLS Welcome；账户级 material 按 §12 加密备份恢复，不发送 `ak.secret.request`。
 
 如果用户没有任何可用的已授权设备，UI SHOULD 明确优先提示"在已有设备确认"；确认不可用后，才进入恢复密钥 / social recovery 路径。新设备仅凭登录 session grant MUST NOT 获得 MLS private state 或既有密文的解密材料。
 
@@ -702,7 +695,7 @@ class/holder 是闭合组合：
 | credential_class | holder_binding.kind | 完整资格 |
 | --- | --- | --- |
 | `standard` | `human_device` | origin current-device gate 的 accepted device_binding、完整 AccountId 与 generation；不得接受 candidate 冒充 |
-| `standard` | `agent_runtime` | 完整 Agent Account、真实 verification_method、当前 active agent_key_authorization_ref；禁止伪 Device 字段，保留主人/current/selection/管理门 |
+| `standard` | `agent_runtime` | 完整 Agent Account、真实 verification_method、当前 active agent_key_authorization_event_id；禁止伪 Device 字段，保留主人/current/selection/管理门 |
 | `recovery_session` | `recovery_candidate_device` | fresh Bound AccountHandoff 与 candidate 持钥，最长 15 分钟、不可 refresh/upgrade、无 accepted device_binding，仅限已登记恢复操作 |
 
 恢复完成只能经独立 Standard 签发，旧 record 不得原地升级。issuer 与资源服务 MUST 拒绝 not_before 前、expires_at 后或 class/holder/scope 不一致的请求。尚未 not_before 使用既有 failed_precondition，不新增生命周期状态。
@@ -762,21 +755,22 @@ MLS authoring state只能由已验证本地状态、新Add／Welcome或content-h
 
 ### 7.2 Backup Envelope
 
-`ak.schema.key_backup.v1` 是 encrypted, signed, append-only series envelope。Human上传必须用当前accepted device key签署完整metadata与ciphertext digest，并携device_authorize_event_id；Agent runtime 仅按 content-history §3.3 给主人寄存个人 Sidecar 的单个聊天根或单段捕获密钥，不能伪造Device。Account Device 的 `source_commit_ref` 整体可选；出现时 MUST 同时携带 `stream_commit_id` 与 `device_generation_ref`，MUST NOT 携带其它成员。`device_generation_ref` 是最小值为 1 的 PCR-local monotonic integer，绝不是 DID `versionId` 或其字符串编码。两个成员 MUST 指向创建时可验证的 PCR checkpoint：`stream_commit_id` MUST 解析为该 PCR control stream 上一条 accepted StreamCommit，`device_generation_ref` MUST 等于该 checkpoint 处 accepted 的 `current_device_generation_ref`。首次 PUT 接纳 MUST 从该 Account 的 accepted authorization 解析实际签名 key，拒绝当前 revoked/fenced device、错误 authorize ref、stale checkpoint、破损 supersedes chain 或 digest mismatch。历史 envelope 的原签名与当前读取资格分别按 §7.4.1 与 §7.6／§7.8 核验；[content-history §8.1](../crypto-media/content-history.md#81-原创建资格与当前领取资格分离) 的窄历史根领取例外保持。
+`ak.schema.key_backup.v1` 是 encrypted, signed, append-only series envelope。Human上传必须用当前accepted device key签署完整metadata与ciphertext digest，并携device_authorize_event_id；Agent runtime 仅按 content-history §3.3 给主人寄存个人 Sidecar 的单个聊天根或单段捕获密钥，不能伪造Device。Account Device 的 `source_commit_ref` 整体可选；出现时 MUST 同时携带 `stream_commit_id` 与 `device_generation`，MUST NOT 携带其它成员。`device_generation` 是最小值为 1 的 PCR-local monotonic integer，绝不是 DID `versionId` 或其字符串编码。两个成员 MUST 指向创建时可验证的 PCR checkpoint：`stream_commit_id` MUST 解析为该 PCR control stream 上一条 accepted StreamCommit，`device_generation` MUST 等于该 checkpoint 处 accepted 的 `current_device_generation`。首次 PUT 接纳 MUST 从该 Account 的 accepted authorization 解析实际签名 key，拒绝当前 revoked/fenced device、错误 authorize ref、stale checkpoint、破损 supersedes chain 或 digest mismatch。历史 envelope 的原签名与当前读取资格分别按 §7.4.1 与 §7.6／§7.8 核验；[content-history §8.1](../crypto-media/content-history.md#81-原创建资格与当前领取资格分离) 的窄历史根领取例外保持。
 
-Account Device envelope genesis／successor 的公开来源锚类型 MUST 等价于 `KeyBackupSourceCommitRef{stream_commit_id: StreamCommitId, device_generation_ref: u64}`；builder 只接受该 typed value 或整体缺省，不得接受 `source_ref`、内嵌／完整 `CommittedEventRef`、字符串 generation、Seal、frontier digest 或调用方自定义对象。字段出现时 MUST 在签名之前以 `source_commit_ref` 原名进入 envelope，随后由 `RFC8785_JCS(envelope 删除 signature_proof.signature)` 认证；验签后改名、兼容别名或双读均被禁止。successor 仍 MUST 独立从直接 predecessor 生成并校验 `series_sequence + supersedes_id + supersedes_digest`；来源锚不能替代、推导或合并这组 predecessor/CAS 字段。
+Account Device envelope genesis／successor 的公开来源锚类型 MUST 等价于 `KeyBackupSourceCommitRef{stream_commit_id: StreamCommitId, device_generation: u64}`；builder 只接受该 typed value 或整体缺省，不得接受 `source_ref`、内嵌／完整 `CommittedEventRef`、字符串 generation、Seal、frontier digest 或调用方自定义对象。字段出现时 MUST 在签名之前以 `source_commit_ref` 原名进入 envelope，随后由 `RFC8785_JCS(envelope 删除 signature_proof.signature)` 认证；验签后改名、兼容别名或双读均被禁止。successor 仍 MUST 独立从直接 predecessor 生成并校验 `series_sequence + supersedes_id + supersedes_digest`；来源锚不能替代、推导或合并这组 predecessor/CAS 字段。
 
-`domain_separation` 只携带 producer 选择的 `subdomain` 与可选 `aead_aad_extensions`；不得携带 `hkdf_info` 或固定 AAD 成员的 wire 镜像。`hkdf_info` 的唯一派生式是 `arkret-key-backup/<backup_kind>/<subdomain>/v1`。AEAD/HPKE AAD 的唯一构造过程如下，sealer 与 opener MUST 使用同一过程，任一输入缺失、扩展名非法或扩展与固定字段冲突时 MUST 在解密前 fail closed：
+KeyBackup 的 `backup_kind` 固定为 `secret_storage`，子域固定为 `key_backup`。外层不得传 `backup_kind`、`domain_separation` 或 `ciphertext_digest`。明文包、AAD、HPKE info 和独立选择器所需的类型值均取上述常量。`hkdf_info` 固定为 `arkret-key-backup/secret_storage/key_backup/v1`。独立元数据、挑战与回执所需的 `ciphertext_digest` 由接收方对严格解码的 `ciphertext`（含认证标签）做 SHA-256，编码为 `sha256:` 加小写十六进制。解锁时必须重算比对。AEAD/HPKE AAD 按以下步骤构造。
 
-**Sidecar 捕获段。** 沿用现有单层 KeyBackup HPKE 和前驱序列。每包仅一个 `call_capture_segment_key`，`mixed_secret_storage` 不得为 true。外层签名的 `contents[0]` 精确为 `{item_kind,realm_id,call_id,recording_id,capture_kind,start_event_ref,call_group_state_ref}`。按原 Start 逐字保留组状态引用，段定位由这些成员完成，不附 secret_id、root_context、root_ref 或 key_ref。密文内 `items[0]` 在相同索引上仅增加 `sealed_dek_base64url`，取本段录音或转写的 32 字节 DEK 的规范无填充 base64url。该值只存在于 HPKE 保护的明文中，禁止将它复制到公开索引。禁止混装、跨用途重用或包含 MLS 私态。仅用 `recovery_public_key` 和实际选定的 X25519 接收公钥。原签覆盖整个包和接收公钥引用，明密索引必须一一相等。准备、原签公钥冻结、替代、解锁与作用域见[内容历史 §3.3](../crypto-media/content-history.md)。
+`PUT /_arkret/self/keys/backups/{backup_id}` 使用 `key-backup.schema.json#/$defs/upload`。请求体严禁携带 `backup_id`，即使相等也拒绝。先验证受保护路径、原始请求体和会话绑定，再将唯一规范路径值注入顶层，按完整 KeyBackup 校验并验签。HTTP 摘要和请求幂等绑定使用实际传输体与目标路径，存储、转交和前驱摘要使用还原后的完整签名对象。路径或密文被替换均须验签失败，不得写入或推进序列。
 
-envelope `contents` 是必填、非空、闭合的明文 item 索引：普通核心条目携带 `item_kind` 与 `secret_id`（其中 `item_kind == "mls_account_secret"` 时 MUST 额外携带 64 位小写 hex `key_ref`，其余 5 种核心条目及 `content_epoch_root` 均禁止携带 `key_ref`）；`content_epoch_root` 必带 `root_context` 与 `root_ref`。严禁在同一个 `KeyBackup`（含 `contents[]` 及明文 `items[]`）中混装 `content_epoch_root` 与核心条目；核心秘钥信封严禁携带 `expires_at`（即使为 `null` 也拒绝），且单包核心条目数量限制为 `1..=64`（稳态上限 `steady_state_max_core_items=32`），`mls_account_secret` 明文固定为 32 字节（43 字符 base64url），其余 5 种核心条目解码后不超过 4096 字节。写操作须满足 Gate A（`account_data_key_not_backed_up`）、Gate B（`backup_omits_in_use_secret`、`secret_id_reused_for_different_key`、`backup_superseded_by_replacement`）与 Gate C（`backup_delete_breaks_live_key_coverage`）。解密后必须逐项核对对应完整索引投影；任何缺项、额外字段或不一致均拒绝。`secret_generation` 只属于 plaintext，不是公开索引或 AAD 的输入。既有缺少 `contents` 的 envelope 不能作为 v1 正例迁移或静默补默认值，须由持有明文及授权签名 key 的客户端重新加密、重签并按 series 规则发布后继 envelope。
+**Sidecar 捕获段。** 沿用现有单层 KeyBackup HPKE 和前驱序列。每包仅一个 `call_capture_segment_key`，`secret_storage_mixed` 不得为 true。外层签名的 `contents[0]` 精确为 `{item_kind,realm_id,call_id,recording_id,capture_kind,start_event_id,call_group_state_ref}`。按原 Start 逐字保留组状态引用，段定位由这些成员完成，不附 secret_id、root_context、root_ref 或 key_ref。密文内 `secret_entries[0]` 在相同索引上仅增加 `sealed_dek_base64url`，取本段录音或转写的 32 字节 DEK 的规范无填充 base64url。该值只存在于 HPKE 保护的明文中，禁止将它复制到公开索引。禁止混装、跨用途重用或包含 MLS 私态。仅用 `recovery_public_key` 和实际选定的 X25519 接收公钥。原签覆盖整个包和接收公钥引用，明密索引必须一一相等。准备、原签公钥冻结、替代、解锁与作用域见[内容历史 §3.3](../crypto-media/content-history.md)。
+
+envelope `contents` 是必填、非空、闭合的明文 item 索引：普通核心条目携带 `item_kind` 与 `secret_id`（其中 `item_kind == "mls_account_secret"` 时 MUST 额外携带 64 位小写 hex `key_ref`，其余 5 种核心条目及 `content_epoch_root` 均禁止携带 `key_ref`）；`content_epoch_root` 必带 `root_context` 与 `root_ref`。严禁在同一个 `KeyBackup`（含 `contents[]` 及明文 `secret_entries[]`）中混装 `content_epoch_root` 与核心条目；核心秘钥信封严禁携带 `expires_at`（即使为 `null` 也拒绝），且单包核心条目数量限制为 `1..=64`（稳态上限 `steady_state_max_core_items=32`），`mls_account_secret` 明文固定为 32 字节（43 字符 base64url），其余 5 种核心条目解码后不超过 4096 字节。写操作须满足 Gate A（`account_data_key_not_backed_up`）、Gate B（`backup_omits_in_use_secret`、`secret_id_reused_for_different_key`、`backup_superseded_by_replacement`）与 Gate C（`backup_delete_breaks_live_key_coverage`）。解密后必须逐项核对对应完整索引投影；任何缺项、额外字段或不一致均拒绝。`secret_generation` 只属于 plaintext，不是公开索引或 AAD 的输入。既有缺少 `contents` 的 envelope 不能作为 v1 正例迁移或静默补默认值，须由持有明文及授权签名 key 的客户端重新加密、重签并按 series 规则发布后继 envelope。
 
 1. 从 `contents[].item_kind` 取 UTF-8 字节串，按 unsigned UTF-8 bytewise lexicographic order 排序，并按逐字 byte equality 去重，得到唯一的 `item_kinds` 数组；content 原始顺序和重复 item 不得改变 AAD。
-2. 构造固定 base object：`{schema:"ak.schema.key_backup.v1",actor_id,device_id,backup_kind,backup_version,created_at,item_kinds,recipient_method}`。`device_id` 缺失时 base 中该 key 的值固定为 JSON `null`；`recipient_method` 从 `encryption.recipient_method` 派生。仅当 `encryption.recipient_key_ref` 实际存在时，向 base 加入 `recipient_key_ref`。
+2. 构造固定 base object：`{schema:"ak.schema.key_backup.v1",actor_id,device_id,backup_kind,backup_version,created_at,item_kinds,recipient_kind}`。`device_id` 缺失时 base 中该 key 的值固定为 JSON `null`；`recipient_kind` 从 `encryption.recipient_kind` 派生。仅当 `encryption.recipient_key_ref` 实际存在时，向 base 加入 `recipient_key_ref`。
 3. 仅 `realm_actor_recovery` 原生分支将完整 `authorization_binding` 以同名成员加入 base；其它分支禁止该成员。仅当唯一条目为 `call_capture_segment_key` 时，另以 `capture_segment` 将完整原签 `contents[0]` 加入 base，连同完整主人身份及实际 `recipient_key_ref` 一起认证。其它条目的 AAD 不变。
-4. 将 `domain_separation.aead_aad_extensions` 的每个 `x_*` 成员逐字合并进 base；extension map 不得包含非 `x_*` 名称，也不得覆盖任何固定成员。
-5. `aead_aad_bytes = RFC8785_JCS(merged_base)`。该字节串同时用于对称 AEAD AAD 与 §7.5.2 HPKE `aad`；无扩展时对空 map 不增加任何成员。
+4. `aead_aad_bytes = RFC8785_JCS(base)`。该字节串同时用于对称 AEAD AAD 与 §7.5.2 HPKE `aad`，不得合并自选扩展。
 
 Envelope 的签名输入固定为 `RFC8785_JCS(envelope 删除 signature_proof.signature)`。因此顶层所有实际存在的 required、optional 与 `x_*` 成员，以及 `signature_proof` 中除 `signature` 外的成员，都自动进入同一转录；缺席的 optional 成员不进入对象，producer 不得改写为 `null`。wire 上不携字段名清单，receiver 也不得按调用方提供的清单选择投影。
 
@@ -871,7 +865,7 @@ generation、policy 与 active-series 门仍按各自操作执行；content-hist
 
 ### 7.5 Recipient Method Profiles
 
-`ak.schema.key_backup.v1.encryption.recipient_method` 为 Account 保留以下三种 envelope 解锁方式；Realm Actor 另有§7.5.6的严格原生分支。每种方式 MUST 按下列 normative 约束实现；服务端遇到本节未定义的 `recipient_method` MUST fail closed。
+`ak.schema.key_backup.v1.encryption.recipient_kind` 为 Account 保留以下三种 envelope 解锁方式；Realm Actor 另有§7.5.6的严格原生分支。每种方式 MUST 按下列 normative 约束实现；服务端遇到本节未定义的 `recipient_kind` MUST fail closed。
 
 #### 7.5.0 `backup_kind` 与 recipient method（normative）
 
@@ -890,8 +884,8 @@ v1 的 `backup_kind` 固定为 `secret_storage`。它可使用 `passphrase_kdf`�
 
 **与 recovery secret 的关系（normative）**：内容恢复的标准用户凭证是 §3.3 recovery secret；它经固定域派生 backup-HPKE key。实现 SHOULD NOT 引入独立 vault 口令作为标准凭证。
 
-- 新写入的 `secret_storage` envelope SHOULD 使用 `recipient_method="recovery_public_key"`（加密给 §3.3 backup-HPKE public key）；`passphrase_kdf` envelope MAY 用于实现自选的口令派生场景。
-- `passphrase_kdf` 是合法 wire `recipient_method`：服务端 key-backup 端点（§7.8、[`../crypto-media/device-lifecycle.md` §12.1](../crypto-media/device-lifecycle.md)）不区分凭证来源，`passphrase_kdf` envelope MUST 可被列出、读取与删除，本节与 §7.2 的 KDF / nonce / commitment 约束对其适用。
+- 新写入的 `secret_storage` envelope SHOULD 使用 `recipient_kind="recovery_public_key"`（加密给 §3.3 backup-HPKE public key）；`passphrase_kdf` envelope MAY 用于实现自选的口令派生场景。
+- `passphrase_kdf` 是合法 wire `recipient_kind`：服务端 key-backup 端点（§7.8、[`../crypto-media/device-lifecycle.md` §12.1](../crypto-media/device-lifecycle.md)）不区分凭证来源，`passphrase_kdf` envelope MUST 可被列出、读取与删除，本节与 §7.2 的 KDF / nonce / commitment 约束对其适用。
 
 #### 7.5.2 `recovery_public_key`
 
@@ -901,7 +895,7 @@ DEK 通过 HPKE（base mode）加密给 `recovery_public_key`：
 - `encryption.hpke_suite` 只允许恢复策略的两项 X25519 套件：`ak.hpke_x25519_aead_chacha20poly1305.v1`（缺省）和 `ak.hpke_x25519_aead_aes256gcm.v1`。省略字段也须由该收件项授权缺省套件。其他套件或收件项未授权的套件 MUST 返回 `unsupported_hpke_suite`。双方声明通用 P-256 HPKE 能力也不能改变恢复密钥的类型。所选套件的 AEAD 由 [HPKE 注册表](../../artifacts/registry/hpke-suite-registry.json) 定义，`aead.name` MUST 与之相同。HPKE 单发 base mode 内部派生 nonce，信封不携带 wire `nonce`。
 - HPKE `info` MUST 包含 `canonical_json({backup_id, series_id, series_sequence, actor_id, backup_kind, backup_version, created_at})`；HPKE `aad` MUST 等于 envelope 的 AEAD AAD。
 - 普通 DID root generation 轮换不改变 backup-HPKE key。只有 recovery secret handoff 才改变 recipient key；handoff 后所有 active backup class MUST 按 §3.3 建新 series/重封装并推进 signed active-series pointer。
-- 任何 `recipient_method="recovery_public_key"` envelope 都 MUST 携带 `recovery_policy_ref{policy_id, policy_revision}`；它作为实际存在的顶层成员自动进入 §7.2 的完整 envelope 签名转录。`recipient_key_ref` 只在该 accepted policy 的 method 内联 `backup_hpke` 中解析。各 backup class 在读取/恢复时 MUST 验证 referenced policy 仍属于该 principal 的 accepted policy history，并按 active-series 与轮换规则拒绝回滚。不匹配 MUST `recovery_policy_mismatch`。这项 policy 绑定不替代 MLS 历史或 secret-storage 的独立授权判断。
+- 任何 `recipient_kind="recovery_public_key"` envelope 都 MUST 携带 `recovery_policy_ref{policy_id, policy_revision}`；它作为实际存在的顶层成员自动进入 §7.2 的完整 envelope 签名转录。`recipient_key_ref` 只在该 accepted policy 的 method 内联 `backup_hpke` 中解析。各 backup class 在读取/恢复时 MUST 验证 referenced policy 仍属于该 principal 的 accepted policy history，并按 active-series 与轮换规则拒绝回滚。不匹配 MUST `recovery_policy_mismatch`。这项 policy 绑定不替代 MLS 历史或 secret-storage 的独立授权判断。
 - **备份接收 key 的角色隔离（normative）**：wire 名称 `recovery_public_key` 指 §3.3 派生的 X25519 backup-HPKE public key。它与 Ed25519 recovery-proof key、任一代 identity root 是不同 key，但三者来自同一用户 recovery secret。实现 MUST NOT 在 `secret_storage` 中再制造第四把长期 backup keypair，也不得把 Ed25519 key 转换成 X25519 key。
 
 recovery policy 的 signing entry MUST 内联独立 `backup_hpke` entry：`recovery_unlock.keys[]` 是 v1 唯一携带 backup-HPKE recipient 的 method entry，recipient ref 唯一解析到其中的 `backup_hpke.key_agreement_ref`，不得跨 method 猜选。HPKE entry 的 use 固定为 `backup_hpke`，只能接收备份，不能验 recovery proof 或授权 DID/Event。向量 `ak.vector.identity.recovery_key_role_separation.v1` 验证这些独立角色。所有内联材料进入完整 policy 签名；悬空/重复 ref、同一 signing/HPKE material、suite 不匹配、已撤销/过期或 DID Document-only 旁路均 fail closed。
@@ -913,11 +907,11 @@ recovery policy 的 signing entry MUST 内联独立 `backup_hpke` entry：`recov
 - `recipient_key_ref` MUST 命名一个已经在该设备 device-local secret storage（参见 `crypto-media/device-lifecycle.md` §11 `ak.secret_storage.v1`）中存在的 key id（例如 `mls_group_secrets_backup_key`）。
 - 新设备 MUST NOT 通过 `secret_storage_key` envelope 直接 bootstrap：它必须先经 recovery policy 接受 recovery proof，再由用户 recovery secret 派生 backup-HPKE private key以打开 `recovery_public_key` envelope，之后才能拉取 `secret_storage_key` envelope。
 - 这是为了消除"新设备能解 wire envelope"的循环依赖。
-- **AEAD nonce 唯一性（normative）**：`secret_storage_key` 是长期复用的对称 wrap key，因此 `aead.nonce` MUST 在该 `recipient_key_ref` key 的整个生命周期内对每条 envelope 唯一——producer MUST 为每条新 envelope 生成至少 96-bit 的随机 nonce（或在该 key 下严格单调不回绕的 counter），且 MUST NOT 用同一 (`recipient_key_ref` key, `aead.nonce`) 对写第二条 envelope；需要更新内容时 MUST 生成新 `backup_id` 与新 `nonce`，并 SHOULD 轮换底层 wrap key。`nonce` 作为 `encryption.aead` 成员自动进入 §7.2 的完整 envelope 签名转录，并进入 AEAD AAD。该约束与 `passphrase_kdf` 的 `nonce_salt` deterministic derivation（§7.5.1）、`recovery_public_key` 的 HPKE 内部 nonce 派生共同关闭 Account 三种 `recipient_method` 的 nonce-reuse 面；原生 HPKE 分支同样必须 fresh ephemeral 且禁止复用上下文。
+- **AEAD nonce 唯一性（normative）**：`secret_storage_key` 是长期复用的对称 wrap key，因此 `aead.nonce` MUST 在该 `recipient_key_ref` key 的整个生命周期内对每条 envelope 唯一——producer MUST 为每条新 envelope 生成至少 96-bit 的随机 nonce（或在该 key 下严格单调不回绕的 counter），且 MUST NOT 用同一 (`recipient_key_ref` key, `aead.nonce`) 对写第二条 envelope；需要更新内容时 MUST 生成新 `backup_id` 与新 `nonce`，并 SHOULD 轮换底层 wrap key。`nonce` 作为 `encryption.aead` 成员自动进入 §7.2 的完整 envelope 签名转录，并进入 AEAD AAD。该约束与 `passphrase_kdf` 的 `nonce_salt` deterministic derivation（§7.5.1）、`recovery_public_key` 的 HPKE 内部 nonce 派生共同关闭 Account 三种 `recipient_kind` 的 nonce-reuse 面；原生 HPKE 分支同样必须 fresh ephemeral 且禁止复用上下文。
 
 #### 7.5.4 恢复授权因子不是 recipient method
 
-`ak.schema.key_backup.v1.encryption.recipient_method` 的封闭枚举由 §7.5.1–§7.5.3 的 Account 三项与§7.5.6的 Realm Actor 原生项组成，各分支不得混用。recovery policy 的 `methods[]`（`did_root` / `recovery_unlock` / `device_quorum` / `trusted_recovery_service`）是 policy 层的解锁因子，MUST NOT 出现在 `recipient_method` 位置；`threshold_recovery`、`hardware_wrapped_key`、`device_snapshot_secret` 既不是 v1 recovery method 也不是 v1 recipient method，receiver / validator MUST fail closed。
+`ak.schema.key_backup.v1.encryption.recipient_kind` 的封闭枚举由 §7.5.1–§7.5.3 的 Account 三项与§7.5.6的 Realm Actor 原生项组成，各分支不得混用。recovery policy 的 `methods[]`（`did_root` / `recovery_unlock` / `device_quorum` / `trusted_recovery_service`）是 policy 层的解锁因子，MUST NOT 出现在 `recipient_kind` 位置；`threshold_recovery`、`hardware_wrapped_key`、`device_snapshot_secret` 既不是 v1 recovery method 也不是 v1 recipient method，receiver / validator MUST fail closed。
 
 - 恢复授权在 policy 层完成后才释放 recovery private key 或 secret-storage root，客户端随后用 `recovery_public_key` 或 `secret_storage_key` 解开 envelope；授权本身不解密任何 envelope。
 - 释放出的 recovery secret、PRK 或任一派生 private key MUST NOT 写入在线持久化存储；上下文在用途结束后立即清除。
@@ -925,10 +919,10 @@ recovery policy 的 signing entry MUST 内联独立 `backup_hpke` entry：`recov
 
 #### 7.5.5 硬件本地保护层
 
-v1 core 不把 `hardware_wrapped_key` 作为 `ak.schema.key_backup.v1.encryption.recipient_method`，也没有独立 hardware recovery method。HSM、TPM 或 Secure Enclave MAY 在本地保护既有方法使用的 recovery secret、backup-HPKE key 或 secret-storage root；该本地保护不产生新的 policy authority，也不改变 `methods[]`、门限或签名验证规则。
+v1 core 不把 `hardware_wrapped_key` 作为 `ak.schema.key_backup.v1.encryption.recipient_kind`，也没有独立 hardware recovery method。HSM、TPM 或 Secure Enclave MAY 在本地保护既有方法使用的 recovery secret、backup-HPKE key 或 secret-storage root；该本地保护不产生新的 policy authority，也不改变 `methods[]`、门限或签名验证规则。
 
 - closed recovery policy 不接受自定义 hardware profile、wrap key id、hardware holder 或 attestation 字段；不得以这些字段、任意 `did:key` 或“硬件已解锁”的本地标记满足恢复授权。v1 没有 `attestation_required` 之类的可配置外观，实现 MUST NOT 复活它。
-- `recipient_method=hardware_wrapped_key` MUST 被 schema/receiver 拒绝为未知枚举值。未来若引入可互操作的硬件证明，必须先定义签名原像、session/challenge 绑定、受信 profile、key identity、验证与失败合同，再登记对应能力；v1 不承诺可配置该能力。
+- `recipient_kind=hardware_wrapped_key` MUST 被 schema/receiver 拒绝为未知枚举值。未来若引入可互操作的硬件证明，必须先定义签名原像、session/challenge 绑定、受信 profile、key identity、验证与失败合同，再登记对应能力；v1 不承诺可配置该能力。
 
 #### 7.5.6 `realm_actor_recovery`
 
@@ -947,7 +941,7 @@ begin 原件读取。它只 echo 已认证 bound next_prepare_input，不能从 
 
 原生 authorization_binding 精确为 kind=realm_device、manager_ref、recovery_ref、recipient_ref、device_generation；
 四项来源由同一 accepted current cut 提供，Device 逐字 echo。device_generation 是正整数 Realm-native 代次，
-不借用 Human PCR device_generation_ref。原生 body 必带自己的 DeviceId，signature_proof 必带实际
+不借用 Human PCR device_generation。原生 body 必带自己的 DeviceId，signature_proof 必带实际
 DeviceId／device_authorize_event_id／verification_method／Ed25519 signature。只允许一个真实 root item，
 并把 exact effective_scope 与元数据、scoped series、完整 Actor 绑定。
 原生 envelope MUST NOT 携 expires_at，含 null 亦拒；原生 metadata 不含 expiry。已首次 PUT 的持久 custody
@@ -960,7 +954,7 @@ child 业务 grant；各当前 Device／manager／registration／install／conse
 真正业务 Event 的 grant／审批权独立，不因 root 已存而放宽。
 
 原生分支禁止 recovery_policy_ref、source_commit_ref、custodian_actor_id、custody_authorization_ref、
-Agent signature、passphrase_kdf、recovery_public_key 及 mixed_secret_storage=true。manager-only vault
+Agent signature、passphrase_kdf、recovery_public_key 及 secret_storage_mixed=true。manager-only vault
 独立持有 recipient 私钥，日常 Device 不持该 key 或 vault 解锁能力。服务端原生 PUT、历史密文与当前权威
 分工、首次归档和 last-root 保管义务以 content-history §3.2 为准；所有未知／混合／null／额外分支字段必须拒绝。
 原生 admission.envelope_digest 认证完整原 signed envelope，包含 signature；既有 supersedes_digest 仍使用其
@@ -969,10 +963,10 @@ Agent signature、passphrase_kdf、recovery_public_key 及 mixed_secret_storage=
 
 ### 7.6 Backup Series & Freshness
 
-Account 每个 `(actor_id, backup_kind)` 的 series 使用严格递增 `series_sequence` 与 digest-bound `supersedes_id` 链。Active-series record由Human主体当前accepted device签名，不接受 Agent 指针或委托代签。签名输入固定为 `RFC8785_JCS(record 删除 signature_proof.signature)`；闭合 record 的全部实际存在成员自动受认证，不携字段名清单。record 携带其 `device_authorize_event_id`，并以整数 `source_commit_ref.device_generation_ref` 绑定 current generation。服务器在 accepted PCR 状态中验证 pointer 的单调性、签名、generation 与分支，拒绝回滚、fork 和链缺口；**陈旧判据（normative）**：envelope、active-series record 与已冻结的 backup 清单只在 `source_commit_ref.device_generation_ref` 不再等于当前活动 `current_device_generation_ref` 时陈旧（`backup_revision_stale`），或在所绑 series pointer / 清单内容本身改变时失效；**同一 stream 上此后出现更晚的 StreamCommit 本身不使其陈旧**，因此不得以流头前进作废一份已冻结清单。普通客户端使用下述自己Station的当前指针结果，不验证PCR历史或要求列表携completeness/witness evidence。content-history §8.1的current-device、原件保护绑定history-only领取例外不受该创建时generation陈旧判据阻断；普通active读取及所有新写入继续本规则。
+Account 每个 `(actor_id, backup_kind)` 的 series 使用严格递增 `series_sequence` 与 digest-bound `supersedes_id` 链。Active-series record由Human主体当前accepted device签名，不接受 Agent 指针或委托代签。签名输入固定为 `RFC8785_JCS(record 删除 signature_proof.signature)`；闭合 record 的全部实际存在成员自动受认证，不携字段名清单。record 携带其 `device_authorize_event_id`，并以整数 `source_commit_ref.device_generation` 绑定 current generation。服务器在 accepted PCR 状态中验证 pointer 的单调性、签名、generation 与分支，拒绝回滚、fork 和链缺口；**陈旧判据（normative）**：envelope、active-series record 与已冻结的 backup 清单只在 `source_commit_ref.device_generation` 不再等于当前活动 `current_device_generation` 时陈旧（`backup_revision_stale`），或在所绑 series pointer / 清单内容本身改变时失效；**同一 stream 上此后出现更晚的 StreamCommit 本身不使其陈旧**，因此不得以流头前进作废一份已冻结清单。普通客户端使用下述自己Station的当前指针结果，不验证PCR历史或要求列表携completeness/witness evidence。content-history §8.1的current-device、原件保护绑定history-only领取例外不受该创建时generation陈旧判据阻断；普通active读取及所有新写入继续本规则。
 
 Account active-series signed payload 的来源锚只有一个 canonical wire 形状：顶层成员必须逐字为
-`source_commit_ref`，其闭合值必须逐字为 `{stream_commit_id, device_generation_ref}`。
+`source_commit_ref`，其闭合值必须逐字为 `{stream_commit_id, device_generation}`。
 `stream_commit_id` 直接采用强类型 `StreamCommitId`；payload 不携 `source_ref`、内层 `commit_ref`，也不携
 `CommittedEventRef` 的 Event、stream 或 position 成员。producer、verifier 与签名转录不得接受别名、双读或
 从完整 committed Event reference 猜测／压缩该值。任一旧形状即 schema-invalid，并在验签或状态变异前
@@ -1032,13 +1026,13 @@ recipient_ref；selector 绑定完整 Actor／exact scope／class，原 source�
 previous_series_ids／inner proof。Device 不得签选 pointer，亦不使用 PCR source_commit_ref。首次选定可为空 series，pointer version=1；
 该 scope 的首个真实 PUT 使用 sequence=0，之后只认同 scope 直接 predecessor 的 sequence 和 supersedes digest。
 
-GET /_arkret/self/keys/backups 的原生 query 必须同时提供完整 realm_actor_id 的两个 deepObject 成员
-realm_actor_id[realm_id]、realm_actor_id[principal_id]，由完整 Realm actor 标识确定所属 Realm。
-按标准 percent encoding 编码括号及值，禁止用任意 JSON query string 替代。
+GET /_arkret/self/keys/backups 的原生 query 必须同时提供完整 realm_actor_id 的两个标量参数
+`realm_actor_realm_id`、`realm_actor_principal_id`，由完整 Realm actor 标识确定所属 Realm。
+按标准 percent encoding 编码参数值，禁止用任意 JSON query string 替代。
 agent_id 在所有备份查询中均禁止；partial、重复、未知参数或混用必须拒绝，不能悄悄忽略。原生只允许 secret_storage。
-Device 使用 purpose=series_predecessor，query 必须与签名 metadata 的 Actor／scope 逐字匹配，仅返回当前
+Device 使用 query_kind=series_predecessor，query 必须与签名 metadata 的 Actor／scope 逐字匹配，仅返回当前
 selected series 当前 head 的 metadata；空 series 返回空。禁止 cursor、series_id、previous series、任意旧包或
-跨 scope 枚举；Device 同样禁止 limit／backup_kind 过滤。Manager list 只使用 purpose=archive_inventory，
+跨 scope 枚举；Device 同样禁止 limit／backup_kind 过滤。Manager list 只使用 query_kind=archive_inventory，
 依 content-history §3.2.5 列出该完整 Actor 全部 first-PUT、scope series 与历史 recipient 来源；此独立分页分支
 只允许适用的 limit／cursor，禁止 Device／Account、series_id／backup_kind／agent_id 子集过滤，
 不能将库存当业务 scope 授权。manager 的 archive_recovery challenge／unlock 仍逐对象绑定一个 exact scope。
@@ -1065,9 +1059,9 @@ fresh series 与覆盖就绪，再显式 resume。旧 recipient 仅历史解封�
 以下 Account 恢复 UI 是用户唯一能识别"我在恢复一个真实的自己 vs 我在被钓鱼"的界面。实现 MUST：
 
 - 密钥备份解密凭证 MUST 是 Recovery Key（24 词 BIP-39 助记词，§3.3）：由其派生 / 解锁 recovery private key 后按 §7.5.2 HPKE-open `recovery_public_key` envelope；硬件只能作为 §7.5.5 的本地保护层。恢复 UI MUST NOT 要求用户设置独立 vault passphrase 作为标准凭证；仅当目标 envelope 是 `passphrase_kdf`（§7.5.1）时，MAY 提示输入对应口令完成解密，并 SHOULD 在恢复成功后引导写入加密给 recovery key 的新 envelope（§7.5.2，按 §7.6 series 规则开新链或追加）。
-- 在尝试解密任何备份 envelope 之前，向用户展示：`backup_kind`、`series_id`、`series_sequence`、`backup_version`、`encryption.recipient_method`、`encryption.aead.aead_profile?`（缺省时显示 `aead.name`）、`principal_id`、`device_id`（当前请求恢复的新设备）与 `source_commit_ref.device_generation_ref`。
+- 在尝试解密任何备份 envelope 之前，向用户展示：`backup_kind`、`series_id`、`series_sequence`、`backup_version`、`encryption.recipient_kind`、`encryption.aead.aead_profile?`（缺省时显示 `aead.name`）、`principal_id`、`device_id`（当前请求恢复的新设备）与 `source_commit_ref.device_generation`。
 - 在使用 `passphrase_kdf` 时，明确展示 KDF（Argon2id / PBKDF2）与参数；用 PBKDF2 的 envelope MUST 在 UI 中显示 `degraded_profile_reason`，且不得自动选用 PBKDF2 envelope 当 Argon2id envelope 同时存在。
-- 在 envelope 携带 `mixed_secret_storage=true` 时 MUST 显著警告"该备份同时保护身份签名与 E2EE 历史，单一口令被攻破将同时丢失两者"；非 `personal_node` profile 下 MUST 直接拒绝展示此类 envelope 作为 primary recovery source。
+- 在 envelope 携带 `secret_storage_mixed=true` 时 MUST 显著警告"该备份同时保护身份签名与 E2EE 历史，单一口令被攻破将同时丢失两者"；非 `personal_node` profile 下 MUST 直接拒绝展示此类 envelope 作为 primary recovery source。
 - envelope 携带 `recovery_policy_ref` 时 MUST 展示当前 envelope 的 `policy_id` / `policy_revision` 与当前 accepted recovery policy 的一致性并验证。不一致时 MUST `recovery_policy_mismatch`，并指向"更新 recovery policy"流程而不是默默继续。
 - 不得从本地缓存读取用户先前确认的 fingerprint / passphrase / OOB token 跳过当次显式确认。本地缓存 MAY 用于自动补全，但用户 MUST 显式提交本次输入。
 - 在 §7.4 列出的禁用证明类型（历史明文、邮箱验证码、撤销设备等）被用户尝试时 MUST 给出可读的拒绝原因。
@@ -1079,7 +1073,7 @@ Account 每次读取并尝试解密 key backup 都 MUST 产出一条对应 unloc
 
 - unlock proof MUST validate as `ak.schema.key_backup_unlock_proof.v1`；签名输入为 `RFC8785_JCS(proof 删除 signature_proof.signature)`，闭合分支全部实际存在字段均被认证。公共字段为 `kind/account_id/requesting_device_id/backup_id/backup_kind/series_id/ciphertext_digest/challenge/audience/service_id/issued_at/expires_at/signature_proof`。`kind="current_device"` 仅另携 `challenge_id`，MUST NOT 携独立 nonce，MUST NOT 携 session id，由 exact AccountId 当前 accepted、active、未撤销且 generation 匹配的设备 identity key 签署。`kind="recovery_session"` 仅另携 `recovery_session_id`，由 session 创建时冻结的 `requesting_device_public_key_did` 对应 replacement identity key 签署，MUST NOT 使用恢复因子 key。恢复分支的 challenge、audience/service、有效期与完整 AccountId/device 必须精确匹配该 verified、未过期、未完成、未撤销 session；实际恢复方法只读取其 durable proof_summary，不由 object proof 重报。grant/JKT 必须与冻结 session 相同，不能降级为 bearer 或任意 DID resolver fallback。Completed 后的新设备读取必须走 current_device。
 - 取回完整 ciphertext 的协议操作是 `ak.self.keys.backups.command.unlock.v1`（`POST /_arkret/self/keys/backups/{backup_id}/unlock`）：unlock proof MUST 作为 request body 的 `proof` 字段提交（`keys-operations.schema.json#/$defs/keys_backups_unlock_request_body`），path `backup_id` 与 `proof.backup_id` MUST 一致；实现 MUST NOT 用 header、query string 或私有载体承载该 proof。服务端在返回完整 ciphertext 之前，MUST 校验该 unlock proof 与请求 session、caller、新设备 key、active-series record 和目标 envelope 一致；任一不符 MUST fail closed（`recovery_evidence_unbound` / `backup_revision_stale` / `series_chain_broken` / `signature_invalid`）。
-- AEAD/HPKE open 后得到的明文 MUST validate as `ak.schema.key_backup_plaintext.v1`，且其中 `backup_id`、`backup_kind`、`series_id`、`series_sequence` MUST byte-for-byte 等于外层 envelope。适用的 `items[].secret_id` / `item_kind` 是 keybag 内部路由字段，不得替代外层 envelope 的授权判断。
+- AEAD/HPKE open 后得到的明文 MUST validate as `ak.schema.key_backup_plaintext.v1`，且其中 `backup_id`、`backup_kind`、`series_id`、`series_sequence` MUST byte-for-byte 等于外层 envelope。适用的 `secret_entries[].secret_id` / `item_kind` 是 keybag 内部路由字段，不得替代外层 envelope 的授权判断。
 - 实现 MUST 把 plaintext keybag 限定为本地瞬时处理材料；除非它被重新加密进本地 secret storage，否则不得持久化明文。日志、crash dump、telemetry MUST NOT 记录 `secret_base64url`。
 
 ### 7.8 Server-Side Hardening for Backup Access
@@ -1101,8 +1095,8 @@ Account 每次读取并尝试解密 key backup 都 MUST 产出一条对应 unloc
 
 freshness MUST 由服务端发放，不得接受 caller 自造 nonce：
 
-1. **challenge 签发**。`ak.self.keys.backups.command.issue_delete_challenge.v1`
-   （`POST /_arkret/self/keys/backups/{backup_id}/delete-challenge`，request body 为闭合
+1. **challenge 签发**。`ak.self.keys.backup.delete_challenge.command.issue.v1`
+   （`POST /_arkret/self/keys/backups/{backup_id}/delete-challenges`，request body 为闭合
    `{request_id}`）返回 durable、单次使用、TTL 不超过 300 秒的 challenge
    （[`keys-operations.schema.json#/$defs/keys_backups_delete_challenge`](../../artifacts/schemas/keys-operations.schema.json)），
    至少绑定 `{challenge_id, challenge, operation, account_id, backup_id, audience,
@@ -1116,7 +1110,7 @@ freshness MUST 由服务端发放，不得接受 caller 自造 nonce：
    ```text
    {
      "context": "ak.key_backup_delete_proof.v1",
-     "operation": "ak.self.keys.backups.command.delete.v1",
+     "operation": "ak.self.keys.backups.command.erase.v1",
      "authority_branch": <proof.kind: "recovery_unlock" | "device_quorum" | "trusted_recovery_service">,
      "recovery_session_id": <仅 recovery_unlock / trusted_recovery_service 分支必填，device_quorum 分支省略>,
      "min_device_count": <仅 device_quorum 分支必填，recovery_unlock / trusted_recovery_service 分支省略>,
@@ -1139,7 +1133,7 @@ freshness MUST 由服务端发放，不得接受 caller 自造 nonce：
 
    `context` 是本 consumer 在 [`proof-context-registry.json`](../../artifacts/registry/proof-context-registry.json)
    登记的唯一对象族 context `ak.key_backup_delete_proof.v1`，其 registry row 以
-   `consumer_operation = "ak.self.keys.backups.command.delete.v1"` 声明归属。
+   `consumer_operation = "ak.self.keys.backups.command.erase.v1"` 声明归属。
    [`high-risk-authority-proof.schema.json`](../../artifacts/schemas/high-risk-authority-proof.schema.json)
    是**一套 wire leaf、多 consumer context**：leaf 自身不拥有 context，schema 根的
    `x-arkret-proof-contexts` 逐字枚举全部已登记 consumer context。后续把该 family 复用到别的
@@ -1168,7 +1162,7 @@ freshness MUST 由服务端发放，不得接受 caller 自造 nonce：
 
 备份删除与解锁 challenge 的 `request_id` MUST 使用通用 `ak:request:<UUIDv7>`（包括 Realm actor 备份请求），签发响应保持同值。高风险删除仍须签入该值。解锁通过签入的 challenge_id 与 challenge 绑定原子冻结的唯一请求号、角色、意图、对象及窗口，记录缺失或不符即拒绝，不向前像注入隐藏字段。服务签发的 `challenge_id` 保持其独立的不透明 base64url 格式。
 
-`ak.self.keys.backups.command.issue_unlock_challenge.v1`（`POST /_arkret/self/keys/backups/{backup_id}/unlock-challenge`）使用`keys-operations.schema.json`登记的closed请求：必带`request_id`，仅可选`content_history`严格按content-history §8绑定；返回`keys_backups_unlock_challenge`。服务端从当前caller与immutable备份记录填入完整AccountId、requesting device、backup/series/ciphertext、audience/service、challenge_id、challenge、operation、issued_at/expires_at；TTL ≤ 300秒，challenge为32-byte CSPRNG。不得接受caller自造challenge。相同`(AccountId,device_id,backup_id,request_id)`且完整canonical请求相同的有效未消费issuance返回同一对象；更改subject、custody或history选择必须幂等冲突，原challenge过期或消费不允许重绑请求。过期或已消费后重新申请必须用新 request_id 和新挑战。已接纳结果仅按当前披露权重取。challenge存储、限额、消费与exact result ledger MUST跨实例耐久。
+`ak.self.keys.backup.unlock_challenge.command.issue.v1`（`POST /_arkret/self/keys/backups/{backup_id}/unlock-challenges`）使用`keys-operations.schema.json`登记的closed请求：必带`request_id`，仅可选`content_history`严格按content-history §8绑定；返回`keys_backups_unlock_challenge`。服务端从当前caller与immutable备份记录填入完整AccountId、requesting device、backup/series/ciphertext、audience/service、challenge_id、challenge、operation、issued_at/expires_at；TTL ≤ 300秒，challenge为32-byte CSPRNG。不得接受caller自造challenge。相同`(AccountId,device_id,backup_id,request_id)`且完整canonical请求相同的有效未消费issuance返回同一对象；更改subject、custody或history选择必须幂等冲突，原challenge过期或消费不允许重绑请求。过期或已消费后重新申请必须用新 request_id 和新挑战。已接纳结果仅按当前披露权重取。challenge存储、限额、消费与exact result ledger MUST跨实例耐久。
 
 current_device proof 的 challenge_id、challenge、audience、service、account/device、backup/series/digest 逐字匹配服务端记录，`issued_at` 位于签发窗口，`expires_at` 等于签发截止时间；首次消费必须仍在窗口内。恢复分支复用 session.challenge 与 session.expires_at，不额外调用本接口。两分支均只授权一个 exact object，首次消费与结果引用原子提交；exact replay 仍校验当前 holder authority、对象未被撤销/删除、session 未完成且未过期。服务端不能以只发送 HTTP 成功作为耐久边界。
 
@@ -1183,13 +1177,13 @@ current head 与 packet digest，发放及消费均核 current head，不能以�
 缺失、null、额外、混合身份或过期均拒绝。TTL≤300秒、fresh challenge、单次消费、同请求 exact
 结果恢复与实际交付 CAS 仍同事务；合法性不能由调用者自报角色或 decrypted 标记决定。
 
-Device 分支只用于 purpose=series_predecessor，另带真实 requesting_device_id、device_authorize_event_id、
+Device 分支只用于 query_kind=series_predecessor，另带真实 requesting_device_id、device_authorize_event_id、
 device_generation，以 current native Device 身份只取得本 Actor／exact scope 当前 selected series 的当前 head
 签名密文；空 series 不发旧包 challenge。只能用于严格续链和 current root 识别，不得选 previous series、任意旧包
 或以 cursor 枚举。head 的原作者可为同 Actor 的 sibling Device，Station 必须以原 first-PUT 原授权／key／cut
 独立验并保管完整源，Device 只取最小 admission 并在 authenticated bound response 后以原公钥验包 Ed，
 不与今日 Device key 比较，也不自行网络发现历史 signer。此维护来源不返回 archive 私钥、明文根、旧 Event 读取资格、任意旧控制材料或其它
-scope。manager 分支只用于 purpose=archive_recovery，由当前
+scope。manager 分支只用于 query_kind=archive_recovery，由当前
 真实 manager Service 认证和签名，禁止 Device／Account／session 字段；只提供该主体该 scope 的原始加密包。
 原包历史 Device 已过期／撤销不否定原签真实性，当前调用者仍须通过自己的资格及披露门，旧 manager 无权读取。
 proof 的 manager_ref／recovery_ref 与当前 requester Device／generation 按本次 current cut 验资格；recipient_ref
@@ -1215,7 +1209,7 @@ v1 的备份枚举数量有限，但 envelope 结构需要支持未来 PQ / hybr
 
 - method signing entry 的 `signature_algorithm` MUST 取自 active [`signature-alg-registry.json`](../../artifacts/registry/signature-alg-registry.json) row 的非空 `raw_signature_algorithm`；current-v1 机读集合只有 `Ed25519`。`ML-DSA-65` 与 `ak.profile.signature.pqc.v1` 保留为 future activation 输入，但在生产 signer/verifier、RFC 9964 key lifecycle、current governance Station authority-key 路径、capability discovery、全部 carrier/consumer 与 byte-level KAT 同一 release 原子闭合前为 reserved，MUST NOT 出现在 current wire 或 capability advertisement。`ES256` 只有 JOSE mapping，没有 Arkret raw-signature mapping，因此也不得出现在该字段。receiver 收到未知或 reserved algorithm 时 MUST fail closed `unsupported_signature_alg`，不得回退为 Ed25519、忽略该 recovery key或先进入 test-material matcher。
 
-- Receiver MUST 对未知 `encryption.kdf.name`、`encryption.aead.name`、`encryption.aead.aead_profile`、`encryption.recipient_method` fail closed（不得回退到默认）。未知或未激活 `aead_profile`（含 reserved 但未发布的 `ak.aead.hybrid_kem.*`）的 reason code 为 `unsupported_aead_profile`；禁止仅凭 `aead.name` 推断参数。
+- Receiver MUST 对未知 `encryption.kdf.name`、`encryption.aead.name`、`encryption.aead.aead_profile`、`encryption.recipient_kind` fail closed（不得回退到默认）。未知或未激活 `aead_profile`（含 reserved 但未发布的 `ak.aead.hybrid_kem.*`）的 reason code 为 `unsupported_aead_profile`；禁止仅凭 `aead.name` 推断参数。
 - PQ / hybrid KEM agility MUST 通过 `encryption.hpke_suite` 选择子 + [`hpke-suite-registry.json`](../../artifacts/registry/hpke-suite-registry.json) 声明，不得塞进 AEAD profile。PQ hybrid（X25519+ML-KEM-768）已在该 registry 预留 `ak.hpke_xwing_aead_chacha20poly1305.v1`（status=reserved，profile `ak.profile.kem.hybrid_xwing.v1`），与 `ak.aead.hybrid_kem.*` 预留 namespace 对齐；只有该 registry row 的 activation requirements 全部满足并翻为 active 后才可出现在 wire 上。`ak.aead.*` 只描述 AEAD 算法、nonce/tag/key 长度和 AAD 构造；receiver 收到把 KEM 语义编码进 `encryption.aead.aead_profile` 的 envelope MUST fail closed。
 - 当 `source_commit_ref` 出现时，client 可以用其 `stream_commit_id` 所指的 signed StreamCommit 证明 envelope 创建时刻不晚于该 Commit；receiver MAY 在 sovereign / high_security_organization profile 中要求该证明。该 Commit 本身即承诺，MUST NOT 要求附加的聚合摘要、leaf digest/index/count 或 Merkle inclusion proof。
 - 实现 MUST 在 envelope metadata 中保留 `additionalProperties` 与 `x_*` 前缀作为 forward-compat 扩展槽；MUST NOT 在 wire 上接受未知顶层字段（已由 schema `additionalProperties: false` 强制）。
@@ -1249,7 +1243,7 @@ AccountId，MUST 遵守 [`common-fields.md` §4.2](../models/common-fields.md#42
 MUST NOT 将其解释为另一账号的权限继承或跨 Station 迁移。原 Station 永久停止服务不提供跨 Station
 re-anchor 出口。
 
-Recovery policy 的所有发布、轮换和撤销均进入 PCR control stream。签名设备必须满足 `authorized_generation_ref == current_device_generation_ref` 与未撤销状态；`signature_proof` 只承载该设备的单一签名。
+Recovery policy 的所有发布、轮换和撤销均进入 PCR control stream。签名设备必须满足 `authorized_device_generation == current_device_generation` 与未撤销状态；`signature_proof` 只承载该设备的单一签名。
 
 Policy 签名输入固定为 `UTF8("ak.identity.recovery_policy.signature.v1\n") || RFC8785_JCS(policy 的全部实际存在顶层成员，排除 signature_proof)`。schema 允许的 optional 成员出现时自动进入投影，缺席时省略；只有 schema 明确允许 `null` 的位置才能保留 `null`。wire 上不携字段名清单，receiver 不得按调用方自报清单缩小投影。
 
@@ -1297,7 +1291,7 @@ JCS SHA256；发布方与当前代有效 Device 的授权、策略 CAS 和原有
 
 恢复权限只授权受限 reanchor/unlock，MUST NOT 自动授予历史内容解密、active backup 删除或任意内容发布；高风险删除仍执行 §7.8.1 的独立 intent 与权限条件，历史内容解密仍以 MLS 与 backup envelope 自身的授权与密钥要求为准。恢复通过不等于备份或历史消息已恢复。
 
-任何允许的恢复方式（did_root / recovery_unlock / device_quorum / trusted_recovery_service）的 create request、session state 与 proof transcript MUST 绑定 exact closed `account_id: AccountId {principal_id, station_id}`，以及 `(policy_id, policy_revision, recovery_session_id)`；create wire 不接受旧顶层 `principal_id`。接收方 MUST 要求 `account_id.station_id` 等于自身 authenticated service DID，并以完整 pair 选择唯一 lifetime PCR lineage，unknown/wrong-service/mismatch fail closed。不绑定的 proof MUST `recovery_evidence_unbound`。Device recovery 场景还 MUST 使用 `crypto-media/device-lifecycle.md` §14 定义的 canonical transcript，其字段集同时绑定 create `request_id`、认证该 create 的 `recovery_session` SessionGrantRef、该grant 的 `cnf.jkt`、`requesting_device_id`、`requesting_device_public_key_did`、`trust_domain`、`identity_model="pcr_policy"`、`model_generation_ref`、session `challenge`、session `created_at` 与 `expires_at`；`model_generation_ref` 必须等于 PCR current device generation，且不得由 DID `versionId` 推导。RecoverySession get、proof submit、backup unlock与RecoveryTransaction首次create MUST出示同一原issuer grant ref/JKT；transport grant、session state 或 proof transcript 任一 binding 不同都必须 `recovery_evidence_unbound`。`did_root` 仅在冻结 policy 显式启用时成立。
+任何允许的恢复方式（did_root / recovery_unlock / device_quorum / trusted_recovery_service）的 create request、session state 与 proof transcript MUST 绑定 exact closed `account_id: AccountId {principal_id, station_id}`，以及 `(policy_id, policy_revision, recovery_session_id)`；create wire 不接受旧顶层 `principal_id`。接收方 MUST 要求 `account_id.station_id` 等于自身 authenticated service DID，并以完整 pair 选择唯一 lifetime PCR lineage，unknown/wrong-service/mismatch fail closed。不绑定的 proof MUST `recovery_evidence_unbound`。Device recovery 场景还 MUST 使用 `crypto-media/device-lifecycle.md` §14 定义的 canonical transcript，其字段集同时绑定 create `request_id`、认证该 create 的 `recovery_session` SessionGrantRef、该grant 的 `cnf.jkt`、`requesting_device_id`、`requesting_device_public_key_did`、`trust_domain`、`identity_model="pcr_policy"`、`device_generation`、session `challenge`、session `created_at` 与 `expires_at`；`device_generation` 必须等于 PCR current device generation，且不得由 DID `versionId` 推导。RecoverySession get、proof submit、backup unlock与RecoveryTransaction首次create MUST出示同一原issuer grant ref/JKT；transport grant、session state 或 proof transcript 任一 binding 不同都必须 `recovery_evidence_unbound`。`did_root` 仅在冻结 policy 显式启用时成立。
 
 `recovery-session.schema.json#/$defs/publication_authority_context` 的 schema identity 固定
 `pcr_policy` authority model，因此该内嵌 context 不携 `identity_model`；session state 与 proof transcript
@@ -1369,11 +1363,11 @@ Arkret v1 对设备、会话和恢复要求如下：
 - Device record JSON Schema 由 `../models/common-fields.md`（`id:device` 类型与 typed-id 规则）与 `../crypto-media/device-lifecycle.md` 共同固定。设备记录 MUST 绑定 principal `did_core_id`、device id、verification method、算法、创建时间、撤销状态和签名链；verification method 的 base `did` 必须经 adapter 投影回该 `did_core_id`。
 - `ak.device.authorize` 与 `ak.device.revoke` MUST 进入 schema registry，并按 event auth 规则验证。`ak.device.revoke` 的控制面位置由其 state-changing Event 信封 `expected_commit_id`（授权基准，签名覆盖）、首次原子持久化的 Ack + `ak.schema.device_revocation_state.v1` pending record，以及覆盖它的 accepted StreamCommit（永久生效切点）表达，payload 不携带 checkpoint / generation 字段；已知 pending 起接收方不得为该设备提供新的 session grant、KeyPackage claim、to-device / Event write 或 可携带 producer signer evidence，只有 exact 已确认 rejected command result 可清该 proposal 的 pending；committed command result 才永久撤销。
 - Session grant MUST 绑定 principal `did_core_id`、device id、service `did_core_id` / audience、scope、过期时间、proof 和 revocation reference；服务账户登录不得替代 DID 控制权。
-- Backup envelope test vector MUST 覆盖：加密备份、错误 recovery key 拒绝、weak passphrase policy、domain / audience 绑定、服务端不可解密要求、`series_sequence` 严格单调、`supersedes_id` / `supersedes_digest` 链完整、可选 canonical `source_commit_ref{stream_commit_id,device_generation_ref}` 的完整 envelope 正例，以及 `source_ref`、完整 `CommittedEventRef`、字符串 generation、缺成员与用来源锚替代 predecessor chain 的负例、`mixed_secret_storage=true` 在 non-personal_node profile 下被拒绝、MLS private material 作为 plaintext 被拒绝、§7.8 服务端限速与跨 actor 拒绝。
+- Backup envelope test vector MUST 覆盖：加密备份、错误 recovery key 拒绝、weak passphrase policy、domain / audience 绑定、服务端不可解密要求、`series_sequence` 严格单调、`supersedes_id` / `supersedes_digest` 链完整、可选 canonical `source_commit_ref{stream_commit_id,device_generation}` 的完整 envelope 正例，以及 `source_ref`、完整 `CommittedEventRef`、字符串 generation、缺成员与用来源锚替代 predecessor chain 的负例、`secret_storage_mixed=true` 在 non-personal_node profile 下被拒绝、MLS private material 作为 plaintext 被拒绝、§7.8 服务端限速与跨 actor 拒绝。
 - MLS KeyPackage 上传按 device-lifecycle §9 一次验证批次签署者的原生设备、Agent 或受管授权，逐包独立核完整 ActorId、BasicCredential、LeafNode 实际钥、签名、摘要、能力及有效期。
 - Recovery policy grammar 由 `ak.schema.recovery_policy.v1`（`artifacts/schemas/recovery-policy.schema.json`）规范化；publish / rotate 与 `recovery_unlock` key revoke 的 wire 形态由 §8.1 描述。grammar MUST 表达封闭的 `methods`（`did_root`、`recovery_unlock`、`device_quorum`、`trusted_recovery_service` 四项）、每个 `recovery_unlock` key 的 `not_before` / `expires_at` / `revoked_at`、顶层 `cooldown_ms` 与恢复 receipt。v1 不存在 threshold、share holder、`n` 镜像或 signed approval requirement，grammar MUST NOT 恢复它们。恢复只改变控制链，不自动授予内容读取、历史内容解密或业务 capability。
 - Recovery policy publication 的 `ak.vector.identity.recovery_policy_publication.v1` MUST 由至少两个独立 runner 覆盖 canonical `EventAdmissionSubmission`、PCR allowlist/reducer/StreamCommit admission、threshold recovery signing/HPKE key 闭包、issuer projection、跨字段不一致、未 StreamCommit retry 与特殊写路径绕过拒绝。
-- Recovery receipt 由 `ak.schema.recovery_receipt.v1`（`artifacts/schemas/recovery-receipt.schema.json`）规范化；签名输入固定为 `UTF8("ak.identity.recovery_receipt.signature.v1\n") || RFC8785_JCS(receipt 的全部实际存在顶层成员，排除 signature_proof)`，不携字段名清单。`crypto-media/device-lifecycle.md` §14单次create接受的receipt MUST 通过该 schema 校验，并绑定 `recovery_session_id` / `policy_id` / `policy_revision` / `new_device_id` / `identity_model` / `previous_model_generation_ref` / `new_model_generation_ref` / authorization path refs / `proof_summary` / `unlocked_backups` / `welcome_count` / `outcome`。
+- Recovery receipt 由 `ak.schema.recovery_receipt.v1`（`artifacts/schemas/recovery-receipt.schema.json`）规范化；签名输入固定为 `UTF8("ak.identity.recovery_receipt.signature.v1\n") || RFC8785_JCS(receipt 的全部实际存在顶层成员，排除 signature_proof)`，不携字段名清单。`crypto-media/device-lifecycle.md` §14单次create接受的receipt MUST 通过该 schema 校验，并绑定 `recovery_session_id` / `policy_id` / `policy_revision` / `new_device_id` / `identity_model` / `previous_device_generation` / `new_device_generation` / authorization path refs / `proof_summary` / `unlocked_backups` / `welcome_count` / `outcome`。
 - Backup series MUST 满足 §7.6：客户端检查自己 Station 列表结果的 exact AccountId、PCR 与当前 active pointer，按 immutable envelope 的 `supersedes_id` 链选择对应尾部并解密；不得以下载或重放 PCR/control stream 历史作为普通备份读取的前置条件。本次自签提交及原 bound accepted outcome 可按
   [server-trusted-results §2.1](../sync/server-trusted-results.md#21-普通客户端消费既有治理结果normative) 构造 exact target，
   独立历史验签公钥按该文 §5.6 的原 self-admission/fullAccount/immutable fact 规则取得；不得因此开放 PCR 历史、

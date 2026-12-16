@@ -82,22 +82,12 @@
     "signature": {
       "type": "object",
       "required": [
-        "kid",
+        "verification_method",
         "signature"
       ],
       "properties": {
-        "kid": {
-          "$ref": "#/$defs/non_empty_string"
-        },
-        "signature_algorithm": {
-          "type": "string",
-          "enum": [
-            "Ed25519"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
-          }
+        "verification_method": {
+          "$ref": "./event-envelope.schema.json#/$defs/proof/properties/verification_method"
         },
         "signature": {
           "$ref": "#/$defs/base64url"
@@ -186,7 +176,7 @@
         "created_at": {
           "$ref": "#/$defs/timestamp"
         },
-        "last_resort": {
+        "last_resort_only": {
           "type": "boolean",
           "description": "When true, this entry is a reusable last-resort KeyPackage (RFC 9420 Section 10). It remains published across claims and never enters the single-use claimed or consumed states; rotation, expiry, or explicit revocation transitions it to revoked with a registered revocation_reason. This application-layer flag is covered by the required upload batch endpoint_signature. Optional capability gated by ak.feature.mls_last_resort_keypackage.v1. See encryption-and-audit.md section 2.6.2."
         }
@@ -208,7 +198,7 @@
         "requester_actor_id",
         "actor_id",
         "endpoint",
-        "authorization_event_ref",
+        "authorization_event_id",
         "keypackage_ref",
         "leaf_signature_key_base64url",
         "claimed_at",
@@ -229,7 +219,7 @@
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "claim_id": {
-          "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_ref"
+          "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_id"
         },
         "intended_scope": {
           "$ref": "./event-payload.schema.json#/$defs/mls_effective_scope",
@@ -251,7 +241,7 @@
         "endpoint": {
           "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
         },
-        "authorization_event_ref": {
+        "authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "keypackage_ref": {
@@ -270,11 +260,11 @@
         "expires_at": {
           "$ref": "#/$defs/timestamp"
         },
-        "signature": {
-          "$ref": "#/$defs/signature"
-        },
         "leaf_allocation_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "signature": {
+          "$ref": "#/$defs/signature"
         }
       },
       "additionalProperties": false,
@@ -384,7 +374,7 @@
       ],
       "properties": {
         "claim_id": {
-          "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_ref"
+          "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_id"
         },
         "keypackage_ref": {
           "$ref": "./string-profiles.schema.json#/$defs/keypackage_reference"
@@ -433,7 +423,7 @@
             "device_revoked"
           ]
         },
-        "last_resort": {
+        "last_resort_only": {
           "type": "boolean",
           "description": "When true, this claim record returns a reusable last-resort KeyPackage (RFC 9420 Section 10) because the single-use pool was empty. The package may be reused within the same intended_scope and is not transitioned to consumed; the holder MUST rotate it and trigger group updates on next online. Optional capability gated by ak.feature.mls_last_resort_keypackage.v1. See encryption-and-audit.md section 2.6.2."
         },
@@ -497,8 +487,7 @@
       "type": "object",
       "required": [
         "actor_id",
-        "keypackages",
-        "endpoint_signature"
+        "keypackages"
       ],
       "oneOf": [
         {
@@ -556,9 +545,6 @@
             "$ref": "#/$defs/keypackage_upload_entry"
           },
           "minItems": 1
-        },
-        "endpoint_signature": {
-          "$ref": "#/$defs/write_signature"
         },
         "expires_at": {
           "$ref": "#/$defs/timestamp"
@@ -719,498 +705,6 @@
         }
       ]
     },
-    "peer_keypackages_claim_fields": {
-      "type": "object",
-      "required": [
-        "claim_request_id",
-        "intended_scope",
-        "mls_group_id",
-        "claim_purpose",
-        "required_capabilities",
-        "expires_at"
-      ],
-      "properties": {
-        "claim_request_id": {
-          "$ref": "#/$defs/claim_request_id"
-        },
-        "target_account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id",
-          "description": "Exact cross-Station AccountId for the human-device target branch. It is forbidden for Agent targets."
-        },
-        "target_actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-        },
-        "requester_account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id",
-          "description": "Exact cross-Station AccountId for the human-device requester branch. It is forbidden for Agent requesters."
-        },
-        "requester_actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-        },
-        "intended_scope": {
-          "$ref": "./event-payload.schema.json#/$defs/mls_effective_scope",
-          "description": "Exact executable chat target. The signed claim and attestation bind this scope and its canonical MLS group ID. Personal claims are local to the owner home Station."
-        },
-        "mls_group_id": {
-          "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
-        },
-        "target_membership_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
-          "description": "Optional accepted StreamCommitId of the target member's current effective join Commit in intended_scope. Covered by requester_authorization, request_digest, claim_receipt.request and keypackage_claim_attestation. Mandatory for an Add after any prior departure of that member in intended_scope; whenever present it MUST match the member's current effective join Commit."
-        },
-        "claim_purpose": {
-          "type": "string",
-          "enum": [
-            "realm_membership",
-            "direct_conversation",
-            "call_participation"
-          ]
-        },
-        "required_capabilities": {
-          "$ref": "#/$defs/keypackage_capability_set"
-        },
-        "expires_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "target_device_ids": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/device_id"
-          },
-          "minItems": 1,
-          "uniqueItems": true
-        },
-        "target_keypackage_ref": {
-          "$ref": "./string-profiles.schema.json#/$defs/keypackage_reference",
-          "description": "Optional exact ordinary KeyPackage selector for a normal same-group Direct Conversation Add/Welcome after accepted member rejoin. When present, the owner authority atomically claims exactly this current, unconsumed package or returns the same opaque claim_failed result as every other target-side failure; it is never a best-effort hint."
-        },
-        "target_agent_id": {
-          "$ref": "#/$defs/did_core_id",
-          "description": "Agent exact-target branch only. This field is the sole target identity carrier and MUST match the Agent identity in the returned claim record and current AgentSignerEvidence."
-        },
-        "target_agent_verification_method": {
-          "$ref": "./common-ids.schema.json#/$defs/did_url",
-          "description": "Agent exact-target branch current runtime verification method."
-        },
-        "target_agent_key_authorize_event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id",
-          "description": "Agent exact-target branch current accepted ak.agent.key.authorize Event."
-        },
-        "timeout_ms": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
-        },
-        "strand_id": {
-          "$ref": "#/$defs/strand_id"
-        },
-        "pair_key": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "last_resort_allowed": {
-          "type": "boolean",
-          "default": false,
-          "x-arkret-member-role": "permission"
-        },
-        "join_admission_receipt_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "leaf_allocation_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "claim_purpose": {
-                "const": "direct_conversation"
-              }
-            },
-            "required": [
-              "claim_purpose"
-            ]
-          },
-          "then": {
-            "required": [
-              "strand_id",
-              "pair_key"
-            ],
-            "properties": {
-              "intended_scope": {
-                "$ref": "./event-payload.schema.json#/$defs/effective_scope",
-                "properties": {
-                  "kind": {
-                    "const": "realm"
-                  }
-                }
-              },
-              "last_resort_allowed": {
-                "const": false
-              }
-            }
-          }
-        },
-        {
-          "oneOf": [
-            {
-              "required": [
-                "target_account_id",
-                "target_device_ids"
-              ],
-              "not": {
-                "anyOf": [
-                  {
-                    "required": [
-                      "target_agent_id"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "target_agent_verification_method"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "target_agent_key_authorize_event_id"
-                    ]
-                  }
-                ]
-              },
-              "allOf": [
-                {
-                  "not": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "target_actor_id"
-                        ]
-                      }
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "required": [
-                "target_agent_id",
-                "target_agent_verification_method",
-                "target_agent_key_authorize_event_id"
-              ],
-              "not": {
-                "anyOf": [
-                  {
-                    "required": [
-                      "target_account_id"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "target_device_ids"
-                    ]
-                  }
-                ]
-              },
-              "allOf": [
-                {
-                  "not": {
-                    "anyOf": [
-                      {
-                        "required": [
-                          "target_actor_id"
-                        ]
-                      }
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "required": [
-                "target_actor_id",
-                "target_device_ids"
-              ],
-              "not": {
-                "anyOf": [
-                  {
-                    "required": [
-                      "target_account_id"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "target_agent_id"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "target_agent_verification_method"
-                    ]
-                  },
-                  {
-                    "required": [
-                      "target_agent_key_authorize_event_id"
-                    ]
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "if": {
-            "required": [
-              "target_keypackage_ref"
-            ]
-          },
-          "then": {
-            "properties": {
-              "target_device_ids": {
-                "maxItems": 1
-              },
-              "last_resort_allowed": {
-                "const": false
-              }
-            }
-          }
-        },
-        {
-          "not": {
-            "required": [
-              "requester_account_id",
-              "requester_actor_id"
-            ]
-          }
-        },
-        {
-          "if": {
-            "anyOf": [
-              {
-                "required": [
-                  "target_actor_id"
-                ]
-              },
-              {
-                "required": [
-                  "requester_actor_id"
-                ]
-              }
-            ]
-          },
-          "then": {
-            "properties": {
-              "claim_purpose": {
-                "const": "realm_membership"
-              }
-            },
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "strand_id"
-                  ]
-                },
-                {
-                  "required": [
-                    "pair_key"
-                  ]
-                }
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "intended_scope": {
-                "$ref": "./event-payload.schema.json#/$defs/call_mls_scope"
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "claim_purpose": {
-                "const": "call_participation"
-              },
-              "target_device_ids": {
-                "maxItems": 1
-              },
-              "last_resort_allowed": {
-                "$ref": "#/$defs/keypackages_claim_request_body/allOf/0/then/properties/last_resort_allowed"
-              }
-            },
-            "required": [
-              "target_membership_commit_id"
-            ],
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "pair_key"
-                  ]
-                },
-                {
-                  "required": [
-                    "strand_id"
-                  ]
-                },
-                {
-                  "required": [
-                    "mls_join_admission_receipt"
-                  ]
-                },
-                {
-                  "required": [
-                    "leaf_allocation"
-                  ]
-                }
-              ]
-            }
-          },
-          "else": {
-            "properties": {
-              "claim_purpose": {
-                "not": {
-                  "$ref": "#/$defs/keypackages_claim_request_body/allOf/5/then/properties/claim_purpose"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "additionalProperties": false,
-      "description": "Server-prepared immutable peer claim request fields before requester_authorization is attached. claim_request_id carries at least 128 bits of entropy and equals the Idempotency-Key value on the peer command.",
-      "x-arkret-name-role": "shared_fields",
-      "dependentSchemas": {
-        "join_admission_receipt_digest": {
-          "required": [
-            "target_account_id",
-            "target_device_ids",
-            "requester_account_id",
-            "target_membership_commit_id"
-          ],
-          "properties": {
-            "claim_purpose": {
-              "const": "realm_membership",
-              "x-arkret-value-source": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/properties/claim_purpose"
-            },
-            "target_device_ids": {
-              "maxItems": 1
-            },
-            "intended_scope": {
-              "properties": {
-                "kind": {
-                  "const": "realm",
-                  "x-arkret-value-source": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/allOf/0/then/properties/intended_scope/properties/kind"
-                }
-              }
-            },
-            "last_resort_allowed": {
-              "$ref": "#/$defs/peer_keypackages_claim_fields/allOf/2/then/properties/last_resort_allowed"
-            }
-          },
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "requester_actor_id"
-                ]
-              },
-              {
-                "required": [
-                  "target_actor_id"
-                ]
-              },
-              {
-                "required": [
-                  "target_agent_id"
-                ]
-              },
-              {
-                "required": [
-                  "target_agent_verification_method"
-                ]
-              },
-              {
-                "required": [
-                  "target_agent_key_authorize_event_id"
-                ]
-              },
-              {
-                "required": [
-                  "strand_id"
-                ]
-              },
-              {
-                "required": [
-                  "pair_key"
-                ]
-              }
-            ]
-          }
-        },
-        "leaf_allocation_digest": {
-          "required": [
-            "target_account_id",
-            "target_device_ids",
-            "target_membership_commit_id"
-          ],
-          "properties": {
-            "claim_purpose": {
-              "$ref": "#/$defs/peer_keypackages_claim_fields/dependentSchemas/join_admission_receipt_digest/properties/claim_purpose"
-            },
-            "target_device_ids": {
-              "maxItems": 1
-            },
-            "intended_scope": {
-              "$ref": "#/$defs/peer_keypackages_claim_fields/dependentSchemas/join_admission_receipt_digest/properties/intended_scope"
-            },
-            "last_resort_allowed": {
-              "$ref": "#/$defs/peer_keypackages_claim_fields/allOf/2/then/properties/last_resort_allowed"
-            }
-          },
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "target_actor_id"
-                ]
-              },
-              {
-                "required": [
-                  "target_agent_id"
-                ]
-              },
-              {
-                "required": [
-                  "target_agent_verification_method"
-                ]
-              },
-              {
-                "required": [
-                  "target_agent_key_authorize_event_id"
-                ]
-              },
-              {
-                "required": [
-                  "strand_id"
-                ]
-              },
-              {
-                "required": [
-                  "pair_key"
-                ]
-              },
-              {
-                "required": [
-                  "join_admission_receipt_digest"
-                ]
-              }
-            ]
-          }
-        }
-      }
-    },
     "keypackages_claim_service_binding": {
       "type": "object",
       "required": [
@@ -1234,7 +728,7 @@
         "claim_request_id",
         "intended_scope",
         "mls_group_id",
-        "claim_purpose",
+        "claim_kind",
         "required_capabilities",
         "expires_at",
         "service_binding",
@@ -1269,7 +763,7 @@
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
           "description": "Optional accepted StreamCommitId of the target member's current effective join Commit in intended_scope. Covered by requester_authorization, request_digest, claim_receipt.request and keypackage_claim_attestation. Mandatory for an Add after any prior departure of that member in intended_scope; whenever present it MUST match the member's current effective join Commit."
         },
-        "claim_purpose": {
+        "claim_kind": {
           "type": "string",
           "enum": [
             "realm_membership",
@@ -1329,25 +823,15 @@
         "requester_authorization": {
           "$ref": "#/$defs/requester_authorization"
         },
-        "join_admission_receipt_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
         "mls_join_admission_receipt": {
-          "$ref": "#/$defs/mls_join_admission_receipt",
+          "$ref": "#/$defs/mls_join_evidence",
           "properties": {
-            "commitment": {
-              "properties": {
-                "reservation": {
-                  "required": [
-                    "post_join_claim_max_count"
-                  ]
-                }
-              }
+            "reservation": {
+              "required": [
+                "post_join_claim_max_count"
+              ]
             }
           }
-        },
-        "leaf_allocation_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "leaf_allocation": {
           "$ref": "#/$defs/mls_leaf_allocation"
@@ -1357,12 +841,12 @@
         {
           "if": {
             "properties": {
-              "claim_purpose": {
+              "claim_kind": {
                 "const": "direct_conversation"
               }
             },
             "required": [
-              "claim_purpose"
+              "claim_kind"
             ]
           },
           "then": {
@@ -1533,7 +1017,7 @@
           },
           "then": {
             "properties": {
-              "claim_purpose": {
+              "claim_kind": {
                 "const": "realm_membership"
               }
             },
@@ -1563,7 +1047,7 @@
           },
           "then": {
             "properties": {
-              "claim_purpose": {
+              "claim_kind": {
                 "const": "call_participation"
               },
               "target_device_ids": {
@@ -1603,9 +1087,9 @@
           },
           "else": {
             "properties": {
-              "claim_purpose": {
+              "claim_kind": {
                 "not": {
-                  "$ref": "#/$defs/keypackages_claim_request_body/allOf/5/then/properties/claim_purpose"
+                  "$ref": "#/$defs/keypackages_claim_request_body/allOf/5/then/properties/claim_kind"
                 }
               }
             }
@@ -1688,7 +1172,7 @@
             }
           ]
         },
-        "join_admission_receipt_digest": {
+        "mls_join_admission_receipt": {
           "required": [
             "target_account_id",
             "target_device_ids",
@@ -1696,9 +1180,9 @@
             "target_membership_commit_id"
           ],
           "properties": {
-            "claim_purpose": {
+            "claim_kind": {
               "const": "realm_membership",
-              "x-arkret-value-source": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/properties/claim_purpose"
+              "x-arkret-value-source": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/properties/claim_kind"
             },
             "target_device_ids": {
               "maxItems": 1
@@ -1755,21 +1239,21 @@
             ]
           }
         },
-        "leaf_allocation_digest": {
+        "leaf_allocation": {
           "required": [
             "target_account_id",
             "target_device_ids",
             "target_membership_commit_id"
           ],
           "properties": {
-            "claim_purpose": {
-              "$ref": "#/$defs/keypackages_claim_request_body/dependentSchemas/join_admission_receipt_digest/properties/claim_purpose"
+            "claim_kind": {
+              "$ref": "#/$defs/keypackages_claim_request_body/dependentSchemas/mls_join_admission_receipt/properties/claim_kind"
             },
             "target_device_ids": {
               "maxItems": 1
             },
             "intended_scope": {
-              "$ref": "#/$defs/keypackages_claim_request_body/dependentSchemas/join_admission_receipt_digest/properties/intended_scope"
+              "$ref": "#/$defs/keypackages_claim_request_body/dependentSchemas/mls_join_admission_receipt/properties/intended_scope"
             },
             "last_resort_allowed": {
               "$ref": "#/$defs/keypackages_claim_request_body/allOf/2/then/properties/last_resort_allowed"
@@ -1809,28 +1293,14 @@
               },
               {
                 "required": [
-                  "join_admission_receipt_digest"
+                  "mls_join_admission_receipt"
                 ]
               }
             ]
           }
         }
       },
-      "additionalProperties": false,
-      "dependentRequired": {
-        "mls_join_admission_receipt": [
-          "join_admission_receipt_digest"
-        ],
-        "join_admission_receipt_digest": [
-          "mls_join_admission_receipt"
-        ],
-        "leaf_allocation": [
-          "leaf_allocation_digest"
-        ],
-        "leaf_allocation_digest": [
-          "leaf_allocation"
-        ]
-      }
+      "additionalProperties": false
     },
     "peer_keypackage_claim_receipt": {
       "type": "object",
@@ -1841,7 +1311,6 @@
         "claims_digest",
         "source_id",
         "destination_id",
-        "request",
         "claimed_at",
         "expires_at",
         "signature"
@@ -1863,11 +1332,8 @@
           "$ref": "#/$defs/did_core_id"
         },
         "claim_authority_ref": {
-          "$ref": "./stream-commit.schema.json#/properties/authority_ref"
-        },
-        "request": {
-          "$ref": "#/$defs/peer_keypackages_claim_fields",
-          "description": "The exact participant-authorized unsigned request fields. Together with request_digest, this lets the destination bind a later Welcome and Direct Conversation binding to the durable claim without trusting source-service assertions."
+          "$ref": "./stream-commit.schema.json#/properties/authority_ref",
+          "description": "Required exactly for Realm claims. Match the signed claim attestation and authenticated request before admission."
         },
         "claimed_at": {
           "$ref": "#/$defs/timestamp"
@@ -1880,44 +1346,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Destination-service-signed durable receipt. source_id and request are covered by the receipt signature; request_digest additionally binds the complete transport command, including participant authorization. Realm target receipts additionally sign claim_authority_ref from the actual claim acceptance cut; it must resolve to destination_id as that Realm's authority at claimed_at. Originals remain immutable across governance handoff.",
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "request": {
-                "properties": {
-                  "target_actor_id": {
-                    "$ref": "./common-ids.schema.json#/$defs/realm_actor"
-                  }
-                },
-                "required": [
-                  "target_actor_id"
-                ]
-              }
-            },
-            "required": [
-              "request"
-            ]
-          },
-          "then": {
-            "required": [
-              "claim_authority_ref"
-            ]
-          },
-          "else": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "claim_authority_ref"
-                  ]
-                }
-              ]
-            }
-          }
-        }
-      ]
+      "description": "Destination-service-signed durable receipt. source_id and request are covered by the receipt signature; request_digest additionally binds the complete transport command, including participant authorization. Realm target receipts additionally sign claim_authority_ref from the actual claim acceptance cut; it must resolve to destination_id as that Realm's authority at claimed_at. Originals remain immutable across governance handoff."
     },
     "keypackage_claim_terminal_receipt": {
       "type": "object",
@@ -2038,12 +1467,12 @@
       ],
       "properties": {
         "claim_id": {
-          "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_ref",
-          "description": "KeypackageClaimId of the claim to read, byte-identical to the Welcome keypackage_claim_ref. The caller's authenticated endpoint MUST be the claim record's exact endpoint."
+          "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_id",
+          "description": "KeypackageClaimId of the claim to read, byte-identical to the Welcome keypackage_claim_id. The caller's authenticated endpoint MUST be the claim record's exact endpoint."
         }
       },
       "additionalProperties": false,
-      "description": "Self read of one claim of the caller's own KeyPackage (ak.self.keys.keypackages.read.claim.v1). The response is the byte-identical keypackages_claim_response_body first serialized for the claim request that allocated claim_id."
+      "description": "Self read of one claim of the caller's own KeyPackage (ak.self.keys.keypackage_claim.read.resolve.v1). The response is the byte-identical keypackages_claim_response_body first serialized for the claim request that allocated claim_id."
     },
     "peer_keypackages_claim_query_request_body": {
       "type": "object",
@@ -2393,9 +1822,8 @@
         "keypackage_ref",
         "recipient_id",
         "effective_scope",
-        "mls_group_id",
         "mls_epoch",
-        "welcome_ref",
+        "welcome_delivery_id",
         "welcome_digest",
         "durable_at",
         "signature"
@@ -2508,7 +1936,7 @@
           "const": "ak.mls.recipient_durable_receipt.v1"
         },
         "claim_id": {
-          "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_ref"
+          "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_id"
         },
         "claim_request_id": {
           "$ref": "#/$defs/claim_request_id"
@@ -2542,28 +1970,25 @@
         "effective_scope": {
           "$ref": "./event-payload.schema.json#/$defs/mls_effective_scope"
         },
-        "mls_group_id": {
-          "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
-        },
         "mls_epoch": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
-        "welcome_ref": {
+        "welcome_delivery_id": {
           "$ref": "./common-ids.schema.json#/$defs/mls_welcome_delivery_id",
           "description": "Exact MlsWelcomeDelivery referenced by this durable receipt. The delivery is not an Event and has no independent StreamCommit."
         },
         "welcome_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-          "description": "sha256:-prefixed lowercase hex SHA-256 of the RFC 8785 JCS bytes of the complete MlsWelcomeDelivery named by welcome_ref, producer_proof included. The consuming Station compares it with the Welcome binding it wrote on the claim ledger when it enqueued that delivery."
+          "description": "sha256:-prefixed lowercase hex SHA-256 of the RFC 8785 JCS bytes of the complete MlsWelcomeDelivery named by welcome_delivery_id, producer_proof included. The consuming Station compares it with the Welcome binding it wrote on the claim ledger when it enqueued that delivery."
         },
         "durable_at": {
           "$ref": "#/$defs/timestamp"
         },
-        "signature": {
-          "$ref": "#/$defs/write_signature"
-        },
         "recipient_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+        },
+        "signature": {
+          "$ref": "#/$defs/signature"
         }
       },
       "additionalProperties": false,
@@ -2593,7 +2018,7 @@
           "$ref": "#/$defs/timestamp"
         },
         "signature": {
-          "$ref": "#/$defs/write_signature"
+          "$ref": "#/$defs/signature"
         }
       },
       "additionalProperties": false,
@@ -2620,7 +2045,7 @@
           "$ref": "#/$defs/timestamp"
         },
         "signature": {
-          "$ref": "#/$defs/write_signature"
+          "$ref": "#/$defs/signature"
         }
       },
       "additionalProperties": false,
@@ -2648,8 +2073,7 @@
       "type": "object",
       "required": [
         "keypackage_refs",
-        "device_id",
-        "signature"
+        "device_id"
       ],
       "properties": {
         "keypackage_refs": {
@@ -2657,9 +2081,6 @@
         },
         "device_id": {
           "$ref": "#/$defs/device_id"
-        },
-        "signature": {
-          "$ref": "#/$defs/write_signature"
         },
         "reason": {
           "$ref": "string-profiles.schema.json#/$defs/audit_reason_text"
@@ -2718,7 +2139,7 @@
       "required": [
         "actor_id",
         "endpoint",
-        "authorization_event_ref",
+        "authorization_event_id",
         "verification_method"
       ],
       "properties": {
@@ -2728,7 +2149,7 @@
         "endpoint": {
           "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
         },
-        "authorization_event_ref": {
+        "authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "verification_method": {
@@ -2741,13 +2162,12 @@
       "type": "object",
       "required": [
         "admission_id",
-        "join_event_ref",
+        "join_event_id",
         "join_event_envelope_digest",
         "realm_id",
         "effective_scope",
-        "mls_group_id",
         "governance_generation",
-        "base_group_state_ref",
+        "base_group_state_event_id",
         "previous_epoch",
         "key_access_revision",
         "cipher_suite",
@@ -2763,7 +2183,7 @@
         "admission_id": {
           "$ref": "./string-profiles.schema.json#/$defs/membership_admission_handle"
         },
-        "join_event_ref": {
+        "join_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "join_event_envelope_digest": {
@@ -2776,13 +2196,10 @@
         "effective_scope": {
           "$ref": "./event-payload.schema.json#/$defs/effective_scope"
         },
-        "mls_group_id": {
-          "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
-        },
         "governance_generation": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
-        "base_group_state_ref": {
+        "base_group_state_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "previous_epoch": {
@@ -2846,12 +2263,12 @@
     "mls_join_commitment": {
       "type": "object",
       "required": [
-        "reservation",
+        "reservation_digest",
         "signature"
       ],
       "properties": {
-        "reservation": {
-          "$ref": "#/$defs/mls_join_reservation"
+        "reservation_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "claim_attestation": {
           "$ref": "#/$defs/keypackage_claim_attestation"
@@ -2861,7 +2278,32 @@
         }
       },
       "additionalProperties": false,
-      "x-arkret-signature-domain": "ak.mls_join_commitment.v1",
+      "x-arkret-signature-domain": "ak.mls_join_commitment.v1"
+    },
+    "mls_join_receipt_issue_request_body": {
+      "type": "object",
+      "required": [
+        "event",
+        "reservation",
+        "commitment",
+        "claim_request_id"
+      ],
+      "properties": {
+        "event": {
+          "$ref": "#/$defs/mls_join_member_event"
+        },
+        "reservation": {
+          "$ref": "#/$defs/mls_join_reservation"
+        },
+        "commitment": {
+          "$ref": "#/$defs/mls_join_commitment"
+        },
+        "claim_request_id": {
+          "$ref": "#/$defs/claim_request_id",
+          "description": "Preallocated requester nonce for this private journal attempt. Its presence allocates no package and attests no membership Commit."
+        }
+      },
+      "additionalProperties": false,
       "allOf": [
         {
           "if": {
@@ -2874,53 +2316,16 @@
             }
           },
           "then": {
-            "not": {
-              "required": [
-                "claim_attestation"
-              ]
+            "properties": {
+              "commitment": {
+                "not": {
+                  "required": [
+                    "claim_attestation"
+                  ]
+                }
+              }
             }
           }
-        }
-      ]
-    },
-    "mls_join_receipt_issue_request_body": {
-      "oneOf": [
-        {
-          "type": "object",
-          "required": [
-            "event",
-            "reservation",
-            "claim_request_id"
-          ],
-          "properties": {
-            "event": {
-              "$ref": "#/$defs/mls_join_member_event"
-            },
-            "reservation": {
-              "$ref": "#/$defs/mls_join_reservation"
-            },
-            "claim_request_id": {
-              "$ref": "#/$defs/claim_request_id",
-              "description": "Preallocated requester nonce for this private journal attempt. Its presence allocates no package and attests no membership Commit."
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "event",
-            "commitment"
-          ],
-          "properties": {
-            "event": {
-              "$ref": "#/$defs/mls_join_member_event"
-            },
-            "commitment": {
-              "$ref": "#/$defs/mls_join_commitment"
-            }
-          },
-          "additionalProperties": false
         }
       ],
       "x-arkret-name-role": "request_body"
@@ -2928,13 +2333,13 @@
     "mls_join_admission_receipt": {
       "type": "object",
       "required": [
-        "commitment",
+        "commitment_digest",
         "issued_at",
         "signature"
       ],
       "properties": {
-        "commitment": {
-          "$ref": "#/$defs/mls_join_commitment"
+        "commitment_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "issued_at": {
           "$ref": "#/$defs/timestamp"
@@ -2967,7 +2372,7 @@
           ],
           "properties": {
             "admission_receipt": {
-              "$ref": "#/$defs/mls_join_admission_receipt"
+              "$ref": "#/$defs/mls_join_evidence"
             }
           },
           "additionalProperties": false
@@ -3010,7 +2415,7 @@
         "checked_at": {
           "$ref": "#/$defs/timestamp"
         },
-        "commit_event_ref": {
+        "commit_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "signature": {
@@ -3161,10 +2566,10 @@
     "mls_replaced_leaf": {
       "type": "object",
       "required": [
-        "commit_event_ref"
+        "commit_event_id"
       ],
       "properties": {
-        "commit_event_ref": {
+        "commit_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "consumed_proposal_ordinal": {
@@ -3178,10 +2583,9 @@
       "type": "object",
       "required": [
         "nonce",
-        "genesis_event_ref",
+        "genesis_event_id",
         "target_membership_commit_id",
         "effective_scope",
-        "mls_group_id",
         "target",
         "committer",
         "issued_at",
@@ -3193,7 +2597,7 @@
           "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
           "description": "Canonical unpadded base64url of 32 private random octets."
         },
-        "genesis_event_ref": {
+        "genesis_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "target_membership_commit_id": {
@@ -3201,9 +2605,6 @@
         },
         "effective_scope": {
           "$ref": "./event-payload.schema.json#/$defs/effective_scope"
-        },
-        "mls_group_id": {
-          "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
         },
         "target": {
           "$ref": "#/$defs/mls_join_signer"
@@ -3220,7 +2621,7 @@
         "replaced_leaf": {
           "$ref": "#/$defs/mls_replaced_leaf"
         },
-        "maintenance_authority_event_ref": {
+        "maintenance_authority_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "signature": {
@@ -3235,14 +2636,14 @@
           ],
           "not": {
             "required": [
-              "maintenance_authority_event_ref"
+              "maintenance_authority_event_id"
             ]
           }
         },
         {
           "required": [
             "replaced_leaf",
-            "maintenance_authority_event_ref"
+            "maintenance_authority_event_id"
           ],
           "not": {
             "required": [
@@ -3259,18 +2660,544 @@
       "maxLength": 128,
       "description": "CSPRNG-minted claim transaction token carrying at least 128 bits of unpredictable entropy (device-lifecycle.md section 9.2.1); never a UUIDv7."
     },
-    "write_signature": {
+    "mls_join_evidence": {
       "type": "object",
       "required": [
-        "kid",
-        "signature"
+        "reservation",
+        "commitment",
+        "receipt"
       ],
       "properties": {
-        "kid": {
-          "$ref": "#/$defs/non_empty_string"
+        "reservation": {
+          "$ref": "#/$defs/mls_join_reservation"
         },
-        "signature": {
-          "$ref": "#/$defs/base64url"
+        "commitment": {
+          "$ref": "#/$defs/mls_join_commitment"
+        },
+        "receipt": {
+          "$ref": "#/$defs/mls_join_admission_receipt"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "reservation": {
+                "required": [
+                  "post_join_claim_max_count"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "commitment": {
+                "not": {
+                  "required": [
+                    "claim_attestation"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "peer_keypackages_claim_fields": {
+      "type": "object",
+      "x-arkret-signature-domain": "ak.keypackage.peer_claim_authorization.v1",
+      "required": [
+        "claim_request_id",
+        "intended_scope",
+        "mls_group_id",
+        "claim_kind",
+        "required_capabilities",
+        "expires_at"
+      ],
+      "properties": {
+        "claim_request_id": {
+          "$ref": "#/$defs/claim_request_id"
+        },
+        "target_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id",
+          "description": "Exact cross-Station AccountId for the human-device target branch. It is forbidden for Agent targets."
+        },
+        "target_actor_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+        },
+        "requester_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id",
+          "description": "Exact cross-Station AccountId for the human-device requester branch. It is forbidden for Agent requesters."
+        },
+        "requester_actor_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+        },
+        "intended_scope": {
+          "$ref": "./event-payload.schema.json#/$defs/mls_effective_scope",
+          "description": "Exact executable chat target. The signed claim and attestation bind this scope and its canonical MLS group ID. Personal claims are local to the owner home Station."
+        },
+        "mls_group_id": {
+          "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
+        },
+        "target_membership_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
+          "description": "Optional accepted StreamCommitId of the target member's current effective join Commit in intended_scope. Covered by requester_authorization, request_digest, claim_receipt.request and keypackage_claim_attestation. Mandatory for an Add after any prior departure of that member in intended_scope; whenever present it MUST match the member's current effective join Commit."
+        },
+        "claim_kind": {
+          "type": "string",
+          "enum": [
+            "realm_membership",
+            "direct_conversation",
+            "call_participation"
+          ]
+        },
+        "required_capabilities": {
+          "$ref": "#/$defs/keypackage_capability_set"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "target_device_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/device_id"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "target_keypackage_ref": {
+          "$ref": "./string-profiles.schema.json#/$defs/keypackage_reference",
+          "description": "Optional exact ordinary KeyPackage selector for a normal same-group Direct Conversation Add/Welcome after accepted member rejoin. When present, the owner authority atomically claims exactly this current, unconsumed package or returns the same opaque claim_failed result as every other target-side failure; it is never a best-effort hint."
+        },
+        "target_agent_id": {
+          "$ref": "#/$defs/did_core_id",
+          "description": "Agent exact-target branch only. This field is the sole target identity carrier and MUST match the Agent identity in the returned claim record and current AgentSignerEvidence."
+        },
+        "target_agent_verification_method": {
+          "$ref": "./common-ids.schema.json#/$defs/did_url",
+          "description": "Agent exact-target branch current runtime verification method."
+        },
+        "target_agent_key_authorize_event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id",
+          "description": "Agent exact-target branch current accepted ak.agent.key.authorize Event."
+        },
+        "timeout_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "strand_id": {
+          "$ref": "#/$defs/strand_id"
+        },
+        "pair_key": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "last_resort_allowed": {
+          "type": "boolean",
+          "default": false,
+          "x-arkret-member-role": "permission"
+        },
+        "mls_join_admission_receipt": {
+          "$ref": "#/$defs/mls_join_evidence",
+          "properties": {
+            "reservation": {
+              "required": [
+                "post_join_claim_max_count"
+              ]
+            }
+          }
+        },
+        "leaf_allocation": {
+          "$ref": "#/$defs/mls_leaf_allocation"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "claim_kind": {
+                "const": "direct_conversation"
+              }
+            },
+            "required": [
+              "claim_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "strand_id",
+              "pair_key"
+            ],
+            "properties": {
+              "intended_scope": {
+                "$ref": "./event-payload.schema.json#/$defs/effective_scope",
+                "properties": {
+                  "kind": {
+                    "const": "realm"
+                  }
+                }
+              },
+              "last_resort_allowed": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "oneOf": [
+            {
+              "required": [
+                "target_account_id",
+                "target_device_ids"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "target_agent_id"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "target_agent_verification_method"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "target_agent_key_authorize_event_id"
+                    ]
+                  }
+                ]
+              },
+              "allOf": [
+                {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "target_actor_id"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "required": [
+                "target_agent_id",
+                "target_agent_verification_method",
+                "target_agent_key_authorize_event_id"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "target_account_id"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "target_device_ids"
+                    ]
+                  }
+                ]
+              },
+              "allOf": [
+                {
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "target_actor_id"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "required": [
+                "target_actor_id",
+                "target_device_ids"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "target_account_id"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "target_agent_id"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "target_agent_verification_method"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "target_agent_key_authorize_event_id"
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "if": {
+            "required": [
+              "target_keypackage_ref"
+            ]
+          },
+          "then": {
+            "properties": {
+              "target_device_ids": {
+                "maxItems": 1
+              },
+              "last_resort_allowed": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "requester_account_id",
+              "requester_actor_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "target_actor_id"
+                ]
+              },
+              {
+                "required": [
+                  "requester_actor_id"
+                ]
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "claim_kind": {
+                "const": "realm_membership"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "strand_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "pair_key"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "intended_scope": {
+                "$ref": "./event-payload.schema.json#/$defs/call_mls_scope"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "claim_kind": {
+                "const": "call_participation"
+              },
+              "target_device_ids": {
+                "maxItems": 1
+              },
+              "last_resort_allowed": {
+                "$ref": "#/$defs/keypackages_claim_request_body/allOf/0/then/properties/last_resort_allowed"
+              }
+            },
+            "required": [
+              "target_membership_commit_id"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "pair_key"
+                  ]
+                },
+                {
+                  "required": [
+                    "strand_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "mls_join_admission_receipt"
+                  ]
+                },
+                {
+                  "required": [
+                    "leaf_allocation"
+                  ]
+                }
+              ]
+            }
+          },
+          "else": {
+            "properties": {
+              "claim_kind": {
+                "not": {
+                  "$ref": "#/$defs/keypackages_claim_request_body/allOf/5/then/properties/claim_kind"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dependentSchemas": {
+        "mls_join_admission_receipt": {
+          "required": [
+            "target_account_id",
+            "target_device_ids",
+            "requester_account_id",
+            "target_membership_commit_id"
+          ],
+          "properties": {
+            "claim_kind": {
+              "const": "realm_membership",
+              "x-arkret-value-source": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/properties/claim_kind"
+            },
+            "target_device_ids": {
+              "maxItems": 1
+            },
+            "intended_scope": {
+              "properties": {
+                "kind": {
+                  "const": "realm",
+                  "x-arkret-value-source": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/allOf/0/then/properties/intended_scope/properties/kind"
+                }
+              }
+            },
+            "last_resort_allowed": {
+              "$ref": "#/$defs/peer_keypackages_claim_fields/allOf/2/then/properties/last_resort_allowed"
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "requester_actor_id"
+                ]
+              },
+              {
+                "required": [
+                  "target_actor_id"
+                ]
+              },
+              {
+                "required": [
+                  "target_agent_id"
+                ]
+              },
+              {
+                "required": [
+                  "target_agent_verification_method"
+                ]
+              },
+              {
+                "required": [
+                  "target_agent_key_authorize_event_id"
+                ]
+              },
+              {
+                "required": [
+                  "strand_id"
+                ]
+              },
+              {
+                "required": [
+                  "pair_key"
+                ]
+              }
+            ]
+          }
+        },
+        "leaf_allocation": {
+          "required": [
+            "target_account_id",
+            "target_device_ids",
+            "target_membership_commit_id"
+          ],
+          "properties": {
+            "claim_kind": {
+              "$ref": "#/$defs/peer_keypackages_claim_fields/dependentSchemas/mls_join_admission_receipt/properties/claim_kind"
+            },
+            "target_device_ids": {
+              "maxItems": 1
+            },
+            "intended_scope": {
+              "$ref": "#/$defs/peer_keypackages_claim_fields/dependentSchemas/mls_join_admission_receipt/properties/intended_scope"
+            },
+            "last_resort_allowed": {
+              "$ref": "#/$defs/peer_keypackages_claim_fields/allOf/2/then/properties/last_resort_allowed"
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "target_actor_id"
+                ]
+              },
+              {
+                "required": [
+                  "target_agent_id"
+                ]
+              },
+              {
+                "required": [
+                  "target_agent_verification_method"
+                ]
+              },
+              {
+                "required": [
+                  "target_agent_key_authorize_event_id"
+                ]
+              },
+              {
+                "required": [
+                  "strand_id"
+                ]
+              },
+              {
+                "required": [
+                  "pair_key"
+                ]
+              },
+              {
+                "required": [
+                  "mls_join_admission_receipt"
+                ]
+              }
+            ]
+          }
         }
       },
       "additionalProperties": false

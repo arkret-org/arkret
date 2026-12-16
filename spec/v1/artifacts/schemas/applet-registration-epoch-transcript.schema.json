@@ -73,8 +73,8 @@
         "base_url",
         "protocols",
         "namespaces",
-        "receive_events",
-        "receive_signals",
+        "events_subscribed",
+        "signals_subscribed",
         "rate_limited",
         "requested_scopes",
         "created_at"
@@ -107,10 +107,10 @@
         "namespaces": {
           "$ref": "./applet-package.schema.json#/$defs/applet_namespaces"
         },
-        "receive_events": {
+        "events_subscribed": {
           "type": "boolean"
         },
-        "receive_signals": {
+        "signals_subscribed": {
           "type": "boolean"
         },
         "rate_limited": {
@@ -150,7 +150,7 @@
       "type": "object",
       "required": [
         "method",
-        "unversioned_refetch"
+        "unversioned_refetch_performed"
       ],
       "properties": {
         "method": {
@@ -171,7 +171,7 @@
           "$ref": "#/$defs/timestamp",
           "x-arkret-member-role": "instant"
         },
-        "unversioned_refetch": {
+        "unversioned_refetch_performed": {
           "type": "boolean"
         }
       },
@@ -184,27 +184,27 @@
                 "did:key"
               ]
             },
-            "unversioned_refetch": {
+            "unversioned_refetch_performed": {
               "const": false
             }
           },
           "required": [
             "method",
-            "unversioned_refetch",
+            "unversioned_refetch_performed",
             "version_id"
           ]
         },
         {
           "required": [
             "method",
-            "unversioned_refetch",
+            "unversioned_refetch_performed",
             "version_created_at"
           ],
           "properties": {
             "method": {
               "const": "did:webvh"
             },
-            "unversioned_refetch": {
+            "unversioned_refetch_performed": {
               "const": false
             }
           },

@@ -4,7 +4,7 @@ const registry = (name) => `registry/${name}-registry.json`;
 export function namespaceIndex(read) {
   const rows = [];
   function add(role, file, field, key, describe = () => ({}), document = read(file)) {
-    const values = document[field];
+    const values = field.split("/").reduce((node, key) => node?.[key], document);
     if (!Array.isArray(values)) throw new Error(`Missing namespace input ${file}#/${field}`);
     const seen = new Set();
     values.forEach((entry, index) => {
@@ -16,7 +16,7 @@ export function namespaceIndex(read) {
       rows.push({ role, value, file, pointer, ...describe(entry) });
     });
   }
-  const layer = read(registry("protocol-layer"));
+  const layer = read(registry("contract")).event_kind_registry.protocol_layers;
   const layerByKind = new Map(Object.entries(layer.event_kinds).flatMap(([name, kinds]) => kinds.map((kind) => [kind, name])));
   add("Event.kind", registry("event-kind"), "event_kinds", "event_kind", (e) => ({
     status: e.status, domain: e.category, layer: layerByKind.get(e.event_kind), carrier: e.wire_scope,
@@ -44,7 +44,7 @@ export function namespaceIndex(read) {
     add(field === "vector_groups" ? "Vector group" : "Profile", profiles, field, null, (e) => ({
       domain: field, href: `/zh/catalog/profiles/${encodeURIComponent(e)}/`,
     }), profileDoc);
-  add("Feature", registry("feature"), "features", "feature_id", (e) => ({ status: e.status }));
+  add("Feature", registry("contract"), "feature_registry/features", "feature_id", (e) => ({ status: e.status }));
   add("Vector", registry("vector"), "vectors", "vector_id", (e) => {
     if (e.vector_id.split(".")[2] !== e.domain) throw new Error(`Vector ID and domain disagree: ${e.vector_id}`);
     return {

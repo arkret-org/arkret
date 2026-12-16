@@ -2,19 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/device-pairing.schema.json",
   "title": "Arkret Device Pairing Short-Link DTOs",
-  "description": "Closed request and response DTOs for the server-mediated device-pairing short-link handoff (device-lifecycle.md sections 2.1.1 and 2.1.2). Staging is unauthenticated and account-less. Finalize is the one authenticated call that binds a staged record to an exact AccountId by attaching the signed target proof, and it is the only legal one-way step from staged to ready_for_claim. Anonymous resolve returns only the account-less bootstrap challenge inputs; authenticated code claim returns the bootstrap and byte-equivalent signed target proof to an accepted device of that exact AccountId; anonymous status returns only the public lifecycle state (and device_id plus authorized_event_ref EventId once authorized). None of them authorizes anything until an accepted device signs ak.device.authorize. The Account Authority also owns the service-private ten-failure ledger keyed only by device_pairing_request_id; that ledger has no wire member, and its tenth counted failure atomically expires an otherwise pending record without creating an Event, authorization, current state or success outcome.",
+  "description": "Authenticated one-step creation and bounded short-link pairing. See device-lifecycle.md sections 2.1.1 and 5.2.2.",
   "oneOf": [
     {
-      "$ref": "#/$defs/device_pairing_stage_request_body"
+      "$ref": "#/$defs/device_pairing_create_request_body"
     },
     {
-      "$ref": "#/$defs/device_pairing_stage_response_body"
-    },
-    {
-      "$ref": "#/$defs/device_pairing_finalize_request_body"
-    },
-    {
-      "$ref": "#/$defs/device_pairing_finalize_response_body"
+      "$ref": "#/$defs/device_pairing_create_response_body"
     },
     {
       "$ref": "#/$defs/device_pairing_resolve_request_body"
@@ -68,7 +62,7 @@
     },
     "device_pairing_request_id": {
       "$ref": "./agent-operations.schema.json#/$defs/device_pairing_request_id",
-      "description": "Opaque identity of one staged request and the exact key of its service-private ten-failure ledger. An unknown id never creates a failure-counter row."
+      "description": "Opaque identity of one ."
     },
     "device_pairing_code": {
       "$ref": "./agent-operations.schema.json#/$defs/device_pairing_code",
@@ -76,7 +70,7 @@
     },
     "account_id": {
       "$ref": "./common-ids.schema.json#/$defs/account_id",
-      "description": "Complete AccountId of the account this pairing request was finalized against. It is a signed member of device_pairing_target_proof, never a server-side side channel and never an unsigned client claim."
+      "description": "Complete AccountId of the account this pairing request was ."
     },
     "device_id": {
       "$ref": "./account-operations.schema.json#/$defs/device_id"
@@ -86,117 +80,19 @@
     },
     "public_key": {
       "$ref": "./public-key.schema.json#/$defs/public_key",
-      "description": "Canonical PublicKey shape shared with agent-operations. For a staged device the key material is carried in `key` and `kid` is the target `ak:device:<uuid>` id."
+      "description": "Canonical PublicKey shape shared with agent-operations."
     },
     "device_metadata": {
       "$ref": "./agent-operations.schema.json#/$defs/device_metadata"
     },
     "device_pairing_state": {
       "type": "string",
-      "description": "Public lifecycle projection of the sole device-pairing record. A staged record starts staged and account-less, moves one way to ready_for_claim once ak.gate.account.command.finalize_device_pairing.v1 attaches a valid target proof for an exact AccountId, flips to authorized only after ak.gate.account.command.pair_device.v1 durably commits the Event, unique StreamCommit and terminal outcome, and reports expired once its bounded TTL has elapsed, once a later successful finalize supersedes it, or once the Account Authority atomically records the tenth countable failure. Internal recovery progress is never exposed as a public state: resolve, status and code claim return not_found while admission is incomplete, never an in_progress extension. There is no path back from ready_for_claim to staged and no path that reaches authorized without passing through ready_for_claim; authorized and a durable pair_device terminal outcome are never rewritten by failure counting.",
+      "description": "A request starts ready_for_claim. Expiry and successful authorization are terminal. A claimed pending record is reserved to its claimant and cannot be replaced by a later creation.",
       "enum": [
-        "staged",
         "ready_for_claim",
         "authorized",
         "expired"
       ]
-    },
-    "device_pairing_stage_request_body": {
-      "type": "object",
-      "description": "Authenticated gate stage request (ak.gate.account.command.stage_device_pairing.v1) submitted with a pairable Bound account's DPoP-bound AccountHandoff. It carries only the canonical new_device_public_key and a client_nonce (plus optional display_name and device_metadata): the target proof cannot exist yet, because it must commit to the request id, pairing code, expiry, gate audience and server nonce that this call mints. It deliberately omits hpke_key and algorithms. Each invocation mints a fresh staged record bound to the authenticated Bound account and holder; it grants no authorization and does not supersede existing ready_for_claim records.",
-      "required": [
-        "new_device_public_key",
-        "client_nonce"
-      ],
-      "properties": {
-        "new_device_public_key": {
-          "$ref": "#/$defs/public_key"
-        },
-        "client_nonce": {
-          "$ref": "#/$defs/pairing_nonce"
-        },
-        "display_name": {
-          "$ref": "#/$defs/non_empty_string"
-        },
-        "device_metadata": {
-          "$ref": "#/$defs/device_metadata"
-        }
-      },
-      "additionalProperties": false
-    },
-    "device_pairing_stage_response_body": {
-      "type": "object",
-      "description": "Server-minted challenge inputs for the sole target proof, bound to the authenticated Bound account and handoff holder that staged the record. request id and pairing code are body-only lookup credentials for finalize and status; they MUST NOT enter URL path/query.",
-      "required": [
-        "device_pairing_request_id",
-        "pairing_code",
-        "gate_audience_uri",
-        "server_nonce",
-        "expires_at"
-      ],
-      "properties": {
-        "device_pairing_request_id": {
-          "$ref": "#/$defs/device_pairing_request_id"
-        },
-        "pairing_code": {
-          "$ref": "#/$defs/device_pairing_code"
-        },
-        "gate_audience_uri": {
-          "$ref": "#/$defs/gate_audience_uri"
-        },
-        "server_nonce": {
-          "$ref": "#/$defs/pairing_nonce"
-        },
-        "expires_at": {
-          "$ref": "#/$defs/timestamp"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
-    },
-    "device_pairing_finalize_request_body": {
-      "type": "object",
-      "description": "Authenticated one-way transition of a staged record from staged to ready_for_claim. The caller presents the exact request id and pairing code, holds the staged candidate key, and authenticates with the sender-constrained Bound account handoff matching the same full AccountId and holder that staged the record. The service recomputes the device-lifecycle.md 2.1.2 challenge transcript from its own durable stage, verifies target_proof.device_signature with the staged new_device_public_key, and requires target_proof.account_id to equal the AccountId bound to that handoff and staged record. Exact retry of the same intent returns the same outcome, performs no second supersession, and the same request id with different content conflicts. A successful call also moves every other unaccepted ready_for_claim record of the same AccountId to terminal expired in the same durable transaction, so that account never holds two approvable records at once.",
-      "required": [
-        "device_pairing_request_id",
-        "pairing_code",
-        "target_proof"
-      ],
-      "properties": {
-        "device_pairing_request_id": {
-          "$ref": "#/$defs/device_pairing_request_id"
-        },
-        "pairing_code": {
-          "$ref": "#/$defs/device_pairing_code"
-        },
-        "target_proof": {
-          "$ref": "#/$defs/device_pairing_target_proof",
-          "description": "The single signed target possession proof. This authenticated call is its only server-facing carrier; it is public, signature-protected material and carries no private key."
-        }
-      },
-      "additionalProperties": false
-    },
-    "device_pairing_finalize_response_body": {
-      "type": "object",
-      "description": "Result of attaching the target proof to a pending record. state is always ready_for_claim: the transition is one-way and the operation never reports a state it did not reach. Records of the same AccountId that this call superseded are not enumerated here; supersession is a server-side invariant, not an outcome member.",
-      "required": [
-        "device_pairing_request_id",
-        "state",
-        "expires_at"
-      ],
-      "properties": {
-        "device_pairing_request_id": {
-          "$ref": "#/$defs/device_pairing_request_id"
-        },
-        "state": {
-          "const": "ready_for_claim"
-        },
-        "expires_at": {
-          "$ref": "#/$defs/timestamp"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
     },
     "device_pairing_resolve_request_body": {
       "type": "object",
@@ -213,9 +109,9 @@
     },
     "device_pairing_bootstrap": {
       "type": "object",
-      "description": "Anonymous challenge inputs used to independently recompute the staged challenge digest before checking the out-of-band target proof. Contains no target proof, HPKE key or algorithm fingerprint. No authorization is granted.",
+      "description": "Public candidate bootstrap for a single account-bound request. It never discloses AccountId or the private target proof.",
       "required": [
-        "arkret_base_url",
+        "station_base_url",
         "device_pairing_request_id",
         "pairing_code",
         "new_device_public_key",
@@ -225,7 +121,7 @@
         "expires_at"
       ],
       "properties": {
-        "arkret_base_url": {
+        "station_base_url": {
           "description": "Accepted public Station HTTP JSON base including its mount path. Compare the complete base for open, link, resolve and code claim.",
           "type": "string",
           "format": "uri",
@@ -263,7 +159,7 @@
     },
     "device_pairing_code_claim_request_body": {
       "type": "object",
-      "description": "Authenticated claim of one pending pairing request by its normalized eight-character code. The caller is a current accepted, non-pending-revocation device of an exact AccountId and presents nothing else: the code is the whole input and MUST be sent in the JSON body, never in URL path or query string. Unknown, wrong, expired, superseded, cross-account, not yet finalized and already consumed codes MUST all return the same not_found. A code that resolves to an exact retained request but then fails the AccountId, gate audience, proof, staged-material or usable-state checks consumes one unit of that request's ten-failure budget; a code that resolves to no request creates no counter row.",
+      "description": "Authenticated claim of one pending pairing request by its normalized eight-character code. The caller is a current accepted, non-pending-revocation device of an exact AccountId and presents nothing else: the code is the whole input and MUST be sent in the JSON body, never in URL path or query string.",
       "required": [
         "pairing_code"
       ],
@@ -287,7 +183,7 @@
         },
         "target_proof": {
           "$ref": "#/$defs/device_pairing_target_proof",
-          "description": "The exact proof attached at finalize. It MUST be byte-equivalent to the proof a QR or link carries for the same request; the code entry point MUST NOT produce a weaker code-only authorization branch."
+          "description": "The exact proof verified at creation. It MUST be byte-equivalent to the proof a QR or link carries for the same request; the code entry point MUST NOT produce a weaker code-only authorization branch."
         }
       },
       "additionalProperties": false,
@@ -295,7 +191,7 @@
     },
     "device_pairing_status_request_body": {
       "type": "object",
-      "description": "Body-only poll for the authorization status of a staged device-pairing record. The device_pairing_request_id + pairing_code pair is the query credential and MUST be sent in the JSON body; a record miss and a pairing_code mismatch MUST be indistinguishable (both not_found).",
+      "description": "Body-only poll for the authorization status of a .",
       "required": [
         "device_pairing_request_id",
         "pairing_code"
@@ -312,7 +208,7 @@
     },
     "device_pairing_status_response_body": {
       "type": "object",
-      "description": "Authorization status for a staged device-pairing record read from the sole ledger. While the record is account-less the state is staged; after finalize it is ready_for_claim. Incomplete admission returns not_found and is never exposed as in_progress or ready_for_claim. Once pair_device durably completes, state is authorized and device_id plus authorized_event_ref are present. An open record whose bounded TTL has elapsed reports state expired, as does a record a later finalize superseded or whose exact-request failure budget reached ten; all causes are indistinguishable for the bounded tombstone retention period.",
+      "description": "Only a matching live credential may observe state. Internal incomplete admission is never exposed.",
       "required": [
         "state"
       ],
@@ -323,7 +219,7 @@
         "device_id": {
           "$ref": "#/$defs/device_id"
         },
-        "authorized_event_ref": {
+        "authorized_event_id": {
           "$ref": "#/$defs/event_id",
           "description": "Accepted ak.device.authorize Event id. It is the entry point for the mandatory pre-assembly check in crypto-media/device-lifecycle.md section 5.4.1: before the target device assembles the identity locally it MUST fetch this Event and confirm byte-identical device_signature, byte-identical device_public_key_did, hpke_key and algorithms, and an expected complete AccountId, or fail closed."
         }
@@ -343,7 +239,7 @@
           "then": {
             "required": [
               "device_id",
-              "authorized_event_ref"
+              "authorized_event_id"
             ]
           },
           "else": {
@@ -356,7 +252,7 @@
                 },
                 {
                   "required": [
-                    "authorized_event_ref"
+                    "authorized_event_id"
                   ]
                 }
               ]
@@ -369,16 +265,16 @@
     },
     "device_pairing_target_proof": {
       "type": "object",
-      "description": "The single target possession proof for staged accepted_device pairing. Sign UTF8(\"ak.device_authorize_accepted_device_possession_proof.v1\n\") || JCS(all fields except device_signature). The unsigned challenge digest is independently recomputed from the server record; the signed descriptor covers the exact AccountId this pairing is being finalized against, the target key, the HPKE key, the algorithms and the binding kind. The candidate can only sign it after it has obtained that AccountId from its own sender-constrained pending account handoff, so this object exists from finalize on and never at stage time. It reaches the server exactly once, through the authenticated finalize call, and the anonymous stage and resolve request surfaces MUST NOT accept it. The approved Event retains the descriptor and the challenge digest so its signature stays re-verifiable after stage cleanup.",
+      "description": "Sign the domain prefix and JCS of this object without device_signature before any server allocation. Account and audience must equal the holder-bound gate authorization.",
       "required": [
         "account_id",
         "device_id",
         "device_public_key_did",
         "hpke_key",
         "algorithms",
-        "device_key_algorithm",
-        "authorization_binding_kind",
-        "pairing_challenge_transcript_digest",
+        "gate_audience_uri",
+        "client_nonce",
+        "issued_at",
         "device_signature"
       ],
       "properties": {
@@ -388,12 +284,12 @@
         },
         "device_id": {
           "$ref": "#/$defs/device_id",
-          "description": "MUST equal new_device_public_key.kid."
+          "description": "MUST equal new_device_public_key.verification_method."
         },
         "device_public_key_did": {
           "type": "string",
           "pattern": "^did:key:z[1-9A-HJ-NP-Za-km-z]+$",
-          "description": "Self-describing did:key form of the same Ed25519 key as new_device_public_key.key. A verifier MUST reject an proof whose device_public_key_did decodes to different key bytes than the staged or forwarded new_device_public_key."
+          "description": "Must decode to exactly the new Ed25519 public key."
         },
         "hpke_key": {
           "$ref": "#/$defs/non_empty_string",
@@ -402,20 +298,14 @@
         "algorithms": {
           "$ref": "#/$defs/algorithm_set"
         },
-        "device_key_algorithm": {
-          "const": "Ed25519",
-          "x-arkret-value-ownership": {
-            "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
-          }
+        "gate_audience_uri": {
+          "$ref": "#/$defs/gate_audience_uri"
         },
-        "authorization_binding_kind": {
-          "const": "accepted_device",
-          "description": "This transcript exists only for accepted_device pairing. registration_anchor and pcr_recovery use their separate full possession objects, and a transcript from one binding kind MUST NOT be accepted for another."
+        "client_nonce": {
+          "$ref": "#/$defs/pairing_nonce"
         },
-        "pairing_challenge_transcript_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-          "description": "SHA-256 of the domain-separated canonical staged challenge bytes defined in device-lifecycle.md 2.1.2. Verifiers independently reconstruct it from bootstrap/server stage. Covers request id, code, audience, expiry, both nonces, staged key and metadata digest; never accepts a caller-self-reported challenge."
+        "issued_at": {
+          "$ref": "#/$defs/timestamp"
         },
         "device_signature": {
           "$ref": "./event-payload.schema.json#/$defs/signature_material",
@@ -424,6 +314,99 @@
       },
       "additionalProperties": false,
       "x-arkret-signature-domain": "ak.device_authorize_accepted_device_possession_proof.v1"
+    },
+    "pairing_proof_context": {
+      "type": "object",
+      "required": [
+        "gate_audience_uri",
+        "client_nonce",
+        "issued_at"
+      ],
+      "properties": {
+        "gate_audience_uri": {
+          "$ref": "#/$defs/gate_audience_uri"
+        },
+        "client_nonce": {
+          "$ref": "#/$defs/pairing_nonce"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    },
+    "device_pairing_create_request_body": {
+      "type": "object",
+      "description": "All repeated target fields must match the verified target proof exactly. Freeze metadata and display name in the same operation.",
+      "required": [
+        "new_device_public_key",
+        "client_nonce",
+        "device_id",
+        "hpke_key",
+        "algorithms",
+        "target_proof"
+      ],
+      "properties": {
+        "new_device_public_key": {
+          "$ref": "#/$defs/public_key"
+        },
+        "client_nonce": {
+          "$ref": "#/$defs/pairing_nonce"
+        },
+        "display_name": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "device_metadata": {
+          "$ref": "#/$defs/device_metadata"
+        },
+        "device_id": {
+          "$ref": "#/$defs/device_id"
+        },
+        "hpke_key": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "algorithms": {
+          "$ref": "#/$defs/algorithm_set"
+        },
+        "target_proof": {
+          "$ref": "#/$defs/device_pairing_target_proof"
+        }
+      },
+      "additionalProperties": false
+    },
+    "device_pairing_create_response_body": {
+      "type": "object",
+      "description": "Frozen result of one idempotent creation. Replay never renews expiry or reactivates a request.",
+      "required": [
+        "device_pairing_request_id",
+        "pairing_code",
+        "gate_audience_uri",
+        "server_nonce",
+        "expires_at",
+        "state"
+      ],
+      "properties": {
+        "device_pairing_request_id": {
+          "$ref": "#/$defs/device_pairing_request_id"
+        },
+        "pairing_code": {
+          "$ref": "#/$defs/device_pairing_code"
+        },
+        "gate_audience_uri": {
+          "$ref": "#/$defs/gate_audience_uri"
+        },
+        "server_nonce": {
+          "$ref": "#/$defs/pairing_nonce"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "state": {
+          "const": "ready_for_claim"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "response_body"
     }
   }
 }

@@ -46,7 +46,7 @@ COMMON_FIELDS = [
     "policy_revision",
     "recovery_session_id",
     "identity_model",
-    "model_generation_ref",
+    "device_generation",
     "publication_authority_context_digest",
     "challenge",
     "expires_at",

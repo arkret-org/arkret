@@ -165,7 +165,7 @@ OWNER_TRANSFER_CASES = [(name, "accept") for name in ("accepted_human", "scope_o
 def owner_transfer_intent(event: dict) -> dict:
     return {"scope_ref": copy.deepcopy(event["scope_ref"]), "actor_id": copy.deepcopy(event["actor_id"]),
             "payload_without_successor_acceptance": {key: copy.deepcopy(event["payload"][key])
-                 for key in ("realm_id", "expected_state_digest", "patch")}}
+                 for key in ("expected_state_digest", "patch")}}
 
 
 def sign_owner_transfer_event(event: dict) -> dict:
@@ -215,15 +215,15 @@ def owner_transfer_source_attestation(source, intent, attested_at="2026-09-20T00
         encoded = alphabet[remainder] + encoded
     core = {"account_id": copy.deepcopy(source["actor_id"]["account_id"]), "device_id": source["device_id"],
         "device_signing_key_did": "did:key:z"+encoded, "hpke_key": b64u(bytes(range(32))),
-        "device_authorize_event_id": source["authorization_event_ref"],
-        "authorized_generation_ref": source["authorized_generation_ref"], "device_status": "active",
+        "device_authorize_event_id": source["authorization_event_id"],
+        "authorized_device_generation": source["authorized_device_generation"], "device_status": "active",
         "attested_at": attested_at, "expires_at": expires_at,
         "authorization_window": {"not_before": source["not_before"], "expires_at": source["expires_at"]},
         "owner_transfer_acceptance_intent_digest": "sha256:" + hashlib.sha256(jcs(intent)).hexdigest()}
     vm = "did:web:successor-station.example#assertion-1"
     binding = {"context": "ak.device_projection_attestation_proof.v1", "payload_digest": "sha256:" + hashlib.sha256(jcs({"attestation":core})).hexdigest()}
     for field in ("account_id", "device_id", "device_signing_key_did", "hpke_key", "device_authorize_event_id",
-                  "authorized_generation_ref", "device_status", "attested_at", "expires_at", "owner_transfer_acceptance_intent_digest"):
+                  "authorized_device_generation", "device_status", "attested_at", "expires_at", "owner_transfer_acceptance_intent_digest"):
         binding[field] = core[field]
     binding.update(verification_method=vm,created_at=attested_at)
     signing_input=refresh_jws_input({"protected_header":{"alg":"Ed25519"}},jcs(binding))
@@ -247,7 +247,7 @@ def owner_transfer_transport(event, source):
         "purpose":"realm_owner_transfer_acceptance","relationship_basis":{"kind":"realm_membership","realm_id":event['scope_ref']['realm_id']},
         "device_keys":[{"account_id":copy.deepcopy(source['actor_id']['account_id']),"device_ids":[source['device_id']]}],
         "owner_transfer_acceptance":{"intent":intent,"acceptance":copy.deepcopy(event['payload']['successor_acceptance'])}}
-    body=lambda evidence:{"branch":"authority_forward","event_submission":{"event":copy.deepcopy(event)},"successor_device_evidence":copy.deepcopy(evidence)}
+    body=lambda evidence:{"submission_kind":"authority_forward","event_submission":{"event":copy.deepcopy(event)},"successor_device_evidence":copy.deepcopy(evidence)}
     before,after=body(wrapper),body(fresh)
     stable=lambda value:{k:v for k,v in value.items() if k not in ('producer_device_evidence','successor_device_evidence')}
     return {"boundary":"Actual C-signature bytes and typed reference wrappers. did:web HTTPS retrieval/authority and both source document observations are qualified inputs, not native DID history or peer HTTP execution. Primary producer authority is checked separately by the original ingress.",
@@ -265,11 +265,11 @@ def owner_transfer_transport(event, source):
 
 def owner_transfer_fixture() -> dict:
     root = {"controller_actor_id": copy.deepcopy(OWNER_TRANSFER_AUTHOR), "controller_epoch": 4,
-            "authority_generation": "2", "authority_event_ref": EVENT_ID}
+            "authority_generation": "2", "authority_event_id": EVENT_ID}
     event = {"kind": "ak.realm.owner.transfer",
              "scope_ref": {"kind": "realm", "realm_id": REALM_ID},
              "actor_id": copy.deepcopy(OWNER_TRANSFER_AUTHOR), "created_at": "2026-09-20T00:00:00.000Z",
-             "payload": {"realm_id": REALM_ID, "expected_state_digest": "sha256:" + hashlib.sha256(jcs(root)).hexdigest(),
+             "payload": {"expected_state_digest": "sha256:" + hashlib.sha256(jcs(root)).hexdigest(),
                          "patch": {"controller_actor_id": copy.deepcopy(OWNER_TRANSFER_ACTOR)}}}
     acceptance, derived = make_signature(OWNER_TRANSFER_CONTEXT, owner_transfer_intent(event), OWNER_TRANSFER_VM, KEY_B_SEED)
     event["payload"]["successor_acceptance"] = acceptance
@@ -279,8 +279,8 @@ def owner_transfer_fixture() -> dict:
             "outer_signer_basis": {"actor_id": copy.deepcopy(OWNER_TRANSFER_AUTHOR),
                 "verification_method": OWNER_TRANSFER_AUTHOR_VM, "public_key_base64url": public_key(KEY_A_SEED)},
             "successor_source": {"actor_id": copy.deepcopy(OWNER_TRANSFER_ACTOR), "principal_kind": "human",
-                "device_id": OWNER_TRANSFER_DEVICE, "authorization_event_ref": EVENT_ID,
-                "authorized_generation_ref": 7, "current_generation_ref": 7,
+                "device_id": OWNER_TRANSFER_DEVICE, "authorization_event_id": EVENT_ID,
+                "authorized_device_generation": 7, "current_generation_ref": 7,
                 "device_status": "accepted", "account_status": "active", "membership": "join",
                 "not_before": "2026-09-20T00:00:00.000Z", "expires_at": "2026-09-20T01:00:00.000Z",
                 "verification_method": OWNER_TRANSFER_VM, "public_key_base64url": public_key(KEY_B_SEED),
@@ -299,8 +299,8 @@ def build_fixture() -> dict:
     stream_commit_core = {
         "stream_ref": {"kind": "realm", "realm_id": REALM_ID},
         "stream_position": 0,
-        "previous_commit_ref": None,
-        "event_ref": EVENT_ID,
+        "previous_commit_id": None,
+        "event_id": EVENT_ID,
         "governance_generation": "1",
         "authority_ref": EVENT_ID,
         "committed_at": "2026-09-20T00:00:00.000Z",
@@ -316,7 +316,7 @@ def build_fixture() -> dict:
     stream_commit_host = dict(commit_id=commit_id, **stream_commit_core, signature=commit_sig)
 
     snapshot_core = {
-        "purpose": "full_recovery",
+        "snapshot_kind": "full_recovery",
         "realm_id": REALM_ID,
         "governance_generation": "2",
         "visible_stream_heads": [
@@ -350,10 +350,18 @@ def build_fixture() -> dict:
         "from_service_id": OLD_SERVICE,
         "to_service_id": NEW_SERVICE,
         "final_stream_heads_digest": "sha256:" + "1" * 64,
-        "snapshot_ref": snapshot_id,
-        "change_event_ref": EVENT_ID,
+        "snapshot_id": snapshot_id,
+        "change_event_id": EVENT_ID,
         "change_commit_id": commit_id,
     }
+    # Fixed salt for the reproducible KAT only. Production exports use a fresh CSPRNG salt.
+    manifest = {
+        "realm_id": REALM_ID, "governance_generation": handoff_core["from_generation"],
+        "final_stream_heads_digest": handoff_core["final_stream_heads_digest"],
+        "nonce": b64u(bytes(range(16))),
+        "state_digest": "sha256:" + hashlib.sha256(jcs({"events": [], "consumed": []})).hexdigest(),
+    }
+    handoff_core["private_state_digest"] = "sha256:" + hashlib.sha256(jcs(manifest)).hexdigest()
     handoff_id = content_addressed_id("realm_authority_handoff", handoff_core)
     old_sig, old_derived = make_signature(
         "ak.realm_authority_handoff_old_signature.v1",
@@ -380,7 +388,7 @@ def build_fixture() -> dict:
         "realm_id": REALM_ID,
         "current_generation": "2",
         "current_service_id": NEW_SERVICE,
-        "last_handoff_ref": handoff_id,
+        "last_handoff_id": handoff_id,
         "realm_stream_head": {
             "stream_ref": {"kind": "realm", "realm_id": REALM_ID},
             "stream_position": 0,
@@ -400,13 +408,13 @@ def build_fixture() -> dict:
     welcome_unsigned = {
         "welcome_id": "ak:mls_welcome_delivery:0199aaaa-aaaa-7aaa-8aaa-aaaaaaaaaaaa",
         "effective_scope": {"kind": "realm", "realm_id": REALM_ID},
-        "commit_event_ref": EVENT_ID,
+        "commit_event_id": EVENT_ID,
         "recipient_actor_id": {"kind": "service", "service_id": NEW_SERVICE},
         "recipient_endpoint": {
             "kind": "device",
             "device_id": "ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbb",
         },
-        "keypackage_claim_ref": "ak:keypackage_claim:0199cccc-cccc-7ccc-8ccc-cccccccccccc",
+        "keypackage_claim_id": "ak:keypackage_claim:0199cccc-cccc-7ccc-8ccc-cccccccccccc",
         "ciphertext_base64url": "AQIDBA",
     }
     welcome_sig, welcome_derived = make_signature(
@@ -418,7 +426,7 @@ def build_fixture() -> dict:
     welcome_host = dict(welcome_unsigned, producer_proof=welcome_sig)
 
     head_batch = {
-        "branch": "head_freshness",
+        "query_kind": "head_freshness",
         "request_nonce": b64u(bytes(range(16))),
         "destination_station_id": NEW_SERVICE,
         "evaluated_at": "2026-09-20T00:00:00.000Z",
@@ -546,7 +554,7 @@ def build_fixture() -> dict:
             "authority_basis": authority_basis(
                 "winning_commit_event_exact_producer",
                 {
-                    "commit_event_ref": EVENT_ID,
+                    "commit_event_id": EVENT_ID,
                     "producer_actor_id": {
                         "kind": "service",
                         "service_id": PRODUCER_SERVICE,
@@ -609,7 +617,7 @@ def build_fixture() -> dict:
                     },
                     {
                         "id": "welcome_signer_is_the_exact_commit_producer",
-                        "requirement": "The structured authority basis binds commit_event_ref to the winning Commit Event's exact producer actor, verified method and public key rather than a governance, recipient or claim-service key.",
+                        "requirement": "The structured authority basis binds commit_event_id to the winning Commit Event's exact producer actor, verified method and public key rather than a governance, recipient or claim-service key.",
                         "evidence": ["/cases/5/authority_basis"],
                     },
                 ],

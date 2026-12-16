@@ -28,7 +28,7 @@ Applet runtime 为 Bot 与受管网关保管 DID／Device 私钥并生成候选�
 通用 describe 与 Applet edge describe 是两个既有操作，角色通用 describe bundle 仍独立保留。
 Applet 自行提供现有公开 Service 解析接口时，MUST 声明
 `ak.operation_bundle.applet_service.service_resolution.v1`，其唯一成员为既有
-`ak.open.service.read.resolution.v1`。该声明不授予 Station 角色、主体控制或任何治理权限，
+`ak.open.service.resolution.resource.get.v1`。该声明不授予 Station 角色、主体控制或任何治理权限，
 也不替代 Applet edge bundle。通用 describe 与公开解析均按唯一 HTTP 方法与路径绑定确定精确操作 ID；method-native DID 文档／日志／见证地址不因此成为 Arkret operation。
 合并部署也必须按每个 endpoint 的真实 Service 身份和角色声明能力；共同进程或地址不授予代签权，
 不得借用另一个角色的 bundle，也不得以 HTTP 路由存在替代完整能力声明或完整实现验证。
@@ -39,10 +39,11 @@ Applet 自行提供现有公开 Service 解析接口时，MUST 声明
 existing 选择必须包含同 Realm 的完整 ActorId.realm，匹配当前 Applet／manager，不能用显示名或裸 core 认领。
 governor 检查真实 Account 操作者权限、current registration、安装与 Policy，持久化意图后再调用 runtime。
 execution_intent 绑定 Applet／Service、原始治理任期、scope、registration／epoch、操作者和选择；
-applet_configuration_execution_request_body 外层绑定当前治理方、时窗与签名。recover 可由新任治理方处理原意图，但不得改写意图。
+`applet_configuration_execution_request_body` 外层通过已认证的 HTTP 消息签名绑定当前治理方、请求目标、时窗和完整正文。只有 `configure` 且 `selection.kind="new_bot"` 时，治理方 MUST 内联其已签署的 `authoring_request`，其余分支禁止携带。治理方必须在首次派发前持久化该原件与 intent 的关联，重试不得生成第二个创作请求。`recover` 可由新任治理方查询原意图，不触发重新创作。
 
-runtime MUST 验当前治理链、请求签名、准确 Applet／Service／scope 与有效期，按原 request_id／完整 intent
-去重；当 `selection.kind="new_bot"` 时，runtime 首次落盘该配置执行记录时 **MUST** 分配并先持久化专用的 Bot 创作 `author_request_id`（`ak:request:<uuidv7>`，用于 `bot.preview` 与候选 `request_id` 逐字绑定，避免与管理员外层 `intent.request_id` 碰撞），并在同一配置记录的全部重试与冷热恢复中始终复用该 `author_request_id`。它准备独立 DID／控制 key，返回控制 PoP 与 Service 原签创建 Event，不在本地宣称已被治理接纳。
+runtime MUST 验当前治理链、请求签名、准确 Applet／Service／scope 与有效期，按原 request_id／完整 intent 去重。首次创建前还须核验 `provision_bot` 域、签署者、接收服务、有效窗口、授权和登记 epoch 原件。`basis.request_id` 与 `intent.request_id` 必须相等，创作和管理的幂等记录按操作域隔离。Applet、Service、scope、显示名和登记引用须与意图逐项一致。同键异文拒绝，冷热恢复均复用持久记录。返回结果仅在校验 `intent_digest`、服务身份和有效上下文后使用。`proof.signature` 为 Ed25519 直接签署 `UTF8("ak.applet.configuration_outcome.v1") || 0x0A || RFC8785_JCS(仅移除 proof 的响应)` 的无填充 Base64URL。
+
+runtime 准备独立 DID／控制 key，返回控制 PoP 与 Service 原签创建 Event，不在本地宣称已被治理接纳。
 身份生成阶段是 candidate；治理方把精确候选与管理员意图绑定，执行所需 review，沿标准 self Event submit 接受。
 若候选已在 runtime 签名落盘但在 `create_event.payload.expires_at` 前既未被治理站接纳也未合法登记 `management_review`，runtime 冷重启仍返回原候选，治理站在核实无接纳、无有效审批且已过 `payload.expires_at` 时 **MUST** 将该配置记录持久化定格为终态 `admission_status="denied"`（不得报暂态不可用或循环拉取重放同一死候选；管理员如需创建须使用新 `intent.request_id` 重新发起）。
 治理前验证候选创建权限与当前状态，不能把最初管理员点击当作永久授权。

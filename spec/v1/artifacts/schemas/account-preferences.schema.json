@@ -86,10 +86,10 @@
     "receipt_override": {
       "type": "object",
       "properties": {
-        "send": {
+        "sending_enabled": {
           "type": "boolean"
         },
-        "display": {
+        "display_enabled": {
           "type": "boolean"
         }
       },

@@ -77,7 +77,7 @@ class SdkConformanceClaimRegeneratorTest(unittest.TestCase):
         positive = rebuilt["schema_validation_cases"][0]["instance"]
         body = {key: value for key, value in positive.items() if key != "proof"}
         signature = _b64u_decode(positive["proof"]["signature"])
-        public_key = _did_key_public_bytes(positive["proof"]["kid"])
+        public_key = _did_key_public_bytes(positive["proof"]["verification_method"])
 
         self.assertEqual(len(changed), len(rebuilt["schema_validation_cases"]) - 1)
         self.assertNotEqual(
@@ -103,7 +103,7 @@ class SdkConformanceClaimRegeneratorTest(unittest.TestCase):
                 self.assertEqual(proof["signature"], overrides["signature"], case["name"])
                 continue
             body = {key: value for key, value in instance.items() if key != "proof"}
-            Ed25519PublicKey.from_public_bytes(_did_key_public_bytes(proof["kid"])).verify(
+            Ed25519PublicKey.from_public_bytes(_did_key_public_bytes(proof["verification_method"])).verify(
                 _b64u_decode(proof["signature"]),
                 CLAIM_DOMAIN + canonical_json(body).encode("utf-8"),
             )

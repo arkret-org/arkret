@@ -33,8 +33,8 @@ updated: 2026-11-15
     "realms": [],
     "handles": []
   },
-  "receive_events": true,
-  "receive_signals": false,
+  "events_subscribed": true,
+  "signals_subscribed": false,
   "rate_limited": true,
   "requested_scopes": [],
   "registration_epoch": "sha256:<canonical-registration-epoch-hash>",
@@ -46,18 +46,16 @@ updated: 2026-11-15
     ]
   },
   "proof": {
-    "kind": "detached_jws",
     "verification_method": "did:webvh:z2dmjQyDxVnosYTzHAMbzYDRZkVrD32ea9Sr2XNs8NkgMB5mn:acme.example#controller-key-1",
-    "payload_digest": "sha256:<canonical-registration-hash>",
     "created_at": "2026-04-26T00:00:00Z",
-    "jws": "<detached-jws-signature>"
+    "signature": "<base64url-ed25519>"
   },
   "created_at": "2026-04-26T00:00:00Z"
 }
 ```
 > 示例中 `proof` 字段省略字段不是合法 v1 wire 形态：它必须是 accepted Applet Package
 > 的 controller DID detached proof 的逐字副本，并包含 `detached_proof` schema 的全部 required
-> 字段；`payload_digest` 覆盖 canonical package（不含 package `proof` 自身）。formal registration
+> 字段。签名输入为 UTF8(上下文名 + LF) 拼接 JCS(注册绑定对象)，不另携 JWS 或摘要。验签端重算的 `payload_digest` 覆盖 canonical package（不含 package `proof` 自身）。formal registration
 > Event 另由安装管理员签署，且由接收 Station 加 admission proof。
 > 空 `"proof": {}` 形态 MUST 被 receiver 以 `schema_violation` 拒绝。
 
@@ -70,13 +68,15 @@ updated: 2026-11-15
 
 > **`registration_epoch`（registration epoch hash）**：对该 registration 的 canonical security transcript（不含 `proof` 与 `registration_epoch` 自身）取的稳定 epoch hash，唯一标识本次 registration 的安全版本。它用于 [`applet-integration.md` §11](./applet-integration.md) 的 delegated-agent grant 绑定：grant constraint MUST 绑定 `registration_epoch`。transcript MUST 通过 [`ak.schema.applet_registration_epoch_transcript.v1`](../../artifacts/schemas/applet-registration-epoch-transcript.schema.json) 校验，并按下方 §1.0.1 的唯一算法计算。registration 首次接受、renew / key 变更或 binding invalidation 时，verifier MUST 展开 transcript evidence，按 method-specific version evidence 读取 service DID Document，并确认 DID Document digest、accepted signing key set 与 epoch 捕获值一致。Applet service 必须能为所有 creation / Event 提供可历史复验的 `AuthenticatedSignerResolutionEvidence::Service`，因此 v1 registration epoch 只接受 `did:webvh` 与 `did:key`；无历史版本证明的 `did:web` 必须 fail closed，不能以 current snapshot、HTTP 来源签名或 registration epoch hash替代。普通 grant 存储、匹配与 reducer replay 只绑定已接受的该 epoch，不得逐次 re-fetch。该字段 required。
 
+**包摘要与原签的计算顺序（normative）**。先冻结发布者分配的 `package_id` 和包原文，应排序的集合先完成排序。仅删除顶层 `proof`、`package_digest`、`registration_epoch` 三项，计算 `package_digest = "sha256:" + lowercase_hex(SHA-256(JCS(剩余包)))`。再由派生注册和已核实的服务材料计算下节的 `registration_epoch`。最后对仅删除 `proof` 的完整包（已含两个摘要）计算签名输入中的 `payload_digest`。三者不得互代，接收方按相同顺序逐项重算和核对。原签输入为 `UTF8("ak.applet_package_proof.v1" + LF) || JCS({context, payload_digest, applet_id, controller_principal_id, verification_method, created_at, domain?, audience?})`，context 取此前缀名。接收方必须核对发布主体有权使用该方法以及适用的域和受众。
+
 ### 1.0.1 `registration_epoch` transcript 与计算算法（normative）
 
 唯一 canonical transcript 是 `ak.schema.applet_registration_epoch_transcript.v1` 的 closed object，顶层字段依次为：`schema`、`derived_registration`、`service_did_document`、`accepted_signing_keys`、`endpoint_policy`、`webhook_signature_policy`、`security_policy`。不得加入 package id、package digest、proof、registration epoch 自身或实现私有缓存字段。
 
 - registration 的 `expected_commit_id` 是安装管理员签入 Event 的 Service 级 CAS 前态，不属于 package，也不进入 epoch transcript 或安全绑定等价比较；null 仅允许该 Service 从未登记。相同 Applet 的其它 Service 不提供此 revision。
 - `derived_registration` MUST 固定包含 schema 所列的 registration 安全字段；`proof`、`registration_epoch` 与派生 `manifest` 不进入该对象。manifest 的安全含义必须展开到 `endpoint_policy`、`webhook_signature_policy` 与 `security_policy`，不得通过嵌套 opaque manifest 间接参与 hash。
-- `service_did_document` MUST 包含 `service_id`、canonical DID Document 的 `document_digest` 与 closed `method_version`。`method_version.method` 只允许 `did:webvh|did:key`，`unversioned_refetch` 固定为 `false`，并至少给出 `version_id` 或 `version_time`；`did:key` 使用其合成稳定 version id。没有稳定版本证据、必须依赖 current refetch 的 method 不能形成 Applet producer 的历史 signer root，MUST fail closed。
+- `service_did_document` MUST 包含 `service_id`、canonical DID Document 的 `document_digest` 与 closed `method_version`。`method_version.method` 只允许 `did:webvh|did:key`，`unversioned_refetch_performed` 固定为 `false`，并至少给出 `version_id` 或 `version_time`；`did:key` 使用其合成稳定 version id。没有稳定版本证据、必须依赖 current refetch 的 method 不能形成 Applet producer 的历史 signer root，MUST fail closed。
 - 以下数组是数学集合，producer MUST 先按 UTF-8 字节序升序排列并拒绝重复项：`protocols`、`requested_scopes`、`claimed_profiles`、`webhook_signature_policy.accepted_signature_algorithms`、`accepted_signing_keys`（按 `key_ref`）、两个 namespace bucket（按 `pattern`，相同 pattern 再按 `exclusive=false` 在前）、`endpoint_policy.endpoints`（按 `method`、`path`、`authentication_kind` 的 tuple）。同一排序键重复 MUST fail closed，不能靠“保留第一项”消歧。
 - 任意 optional 字段缺失时 MUST 直接省略；不得以 JSON `null` 代替。对象成员顺序最终由 JCS 处理；上述数组排序在 JCS 之前完成。
 - transcript 通过 schema 与集合规范化校验后，令 `canonical_bytes = JCS(transcript)`；令域分离字节为 UTF-8 `arkret-applet-registration-epoch-v1\n`（末尾单个 LF，字节 `0a`）；最终值为 `registration_epoch = "sha256:" + lowercase_hex(SHA-256(domain_separator || canonical_bytes))`。
@@ -113,8 +113,8 @@ required 集合与顺序均直接从 schema 读取，本节不复述派生清单
 | `requested_scopes` | yes | capability action 请求列表；只用于审批 UI。 |
 | `endpoint_policy` | yes | 实际支持的 Applet API endpoint 与 auth requirement。 |
 | `webhook_signature_policy` | yes | HTTP message signature key ref / accepted algorithms；`key_ref` MUST 是某个 Applet service `did` 下的 DID URL，该 `did` 经已登记 adapter 投影后 MUST 等于 `service_id`（`did_core_id`），并作为 app/bridge→arkret inbound transaction push 的投递验签 key。 |
-| `receive_events` | yes | 派生 registration 的接收事件声明。 |
-| `receive_signals` | yes | 派生 registration 的 encrypted Signal Extension 接收声明。 |
+| `events_subscribed` | yes | 派生 registration 的接收事件声明。 |
+| `signals_subscribed` | yes | 派生 registration 的 encrypted Signal Extension 接收声明。 |
 | `rate_limited` | yes | 派生 registration 的服务端限流声明。 |
 | `limits` | yes | `max_transaction_event_count`、`max_payload_bytes` 与 `max_transaction_count_per_minute` 资源提示。 |
 | `ghost_policy` | yes | Ghost Actor 支持与 accountability 模板。 |
@@ -127,7 +127,7 @@ required 集合与顺序均直接从 schema 读取，本节不复述派生清单
 | `created_at` | yes | package 创建时间。 |
 | `proof` | yes | controller DID detached proof。 |
 
-`limits.max_transaction_count_per_minute` 是 Applet Service 对入站 `ak.edge.applet.command.transaction.v1` 每分钟调用数的上限提示；一次 transaction 调用计为一项，不按批内 Event／Signal 数计数。批内 Event 数与字节仍分别受 `max_transaction_event_count`、`max_payload_bytes` 限制。该提示不是 quota grant，也不另建 HTTP 限流权威；实际窗口、执行与重试指引仍遵循该服务 `ServiceDescribe.rate_limit_policy` 的既有合同。
+`limits.max_transaction_count_per_minute` 是 Applet Service 对入站 `ak.edge.applet.transaction.command.submit.v1` 每分钟调用数的上限提示；一次 transaction 调用计为一项，不按批内 Event／Signal 数计数。批内 Event 数与字节仍分别受 `max_transaction_event_count`、`max_payload_bytes` 限制。该提示不是 quota grant，也不另建 HTTP 限流权威；实际窗口、执行与重试指引仍遵循该服务 `ServiceDescribe.rate_limit_policy` 的既有合同。
 
 Package -> registration 派生映射:
 
@@ -139,8 +139,8 @@ Package -> registration 派生映射:
 | `base_url` | `base_url` | 原样复制；必须与 service DID Document binding 一致。 |
 | `protocols` | `protocols` | 原样复制；空数组非法。 |
 | `namespaces` | `namespaces` | canonicalize 后复制；只接受对象形态。 |
-| `receive_events` | `receive_events` | 原样复制；不得从 `endpoint_policy` 猜测默认值。 |
-| `receive_signals` | `receive_signals` | 原样复制；不得省略。 |
+| `events_subscribed` | `events_subscribed` | 原样复制；不得从 `endpoint_policy` 猜测默认值。 |
+| `signals_subscribed` | `signals_subscribed` | 原样复制；不得省略。 |
 | `rate_limited` | `rate_limited` | 原样复制；不得省略。 |
 | `requested_scopes` | `requested_scopes` | 原样复制；仍只是请求声明。 |
 | `registration_epoch` | `registration_epoch` | 由 canonical derived registration + DID/key/endpoint/auth evidence 计算。 |
@@ -162,7 +162,7 @@ Bot 创建不附赠 Device、Profile、成员、grant 或 MLS。Ghost 资料取�
 
 Service安装与Bot／Ghost创建已分离。唯一wire源是[install operations](../../artifacts/schemas/applet-install-operations.schema.json)、
 [install plan](../../artifacts/schemas/applet-install-plan.schema.json)、[managed authoring](../../artifacts/schemas/applet-install-authoring.schema.json)、
-[Bot operations](../../artifacts/schemas/applet-bot-operations.schema.json)及[Realm ghost](../../artifacts/schemas/realm-ghost.schema.json)。
+[Bot 配置执行](../../artifacts/schemas/applet-configuration-operations.schema.json)及[Realm ghost](../../artifacts/schemas/realm-ghost.schema.json)。
 
 install prepare request 携 `applet_package` 与未签名的闭合 `install_intent`，返回使用 `planned_registration_projection` 的稳定 `InstallPlan`（不含 `registration_epoch_evidence` 或管理员签名字节）。
 commit 携 `applet_package`、`authoring_request_basis`（唯一内嵌管理员完整原签 `registration_event` 与 `capability_grant_events`）、`plan_digest` 与幂等 header；独立验证 `registration_epoch_evidence` 并投影回同一计划；没有默认 Bot、managed bundle 或 reuse 分支。
@@ -172,7 +172,9 @@ Service可用已登记authority material读取面取得自己的parent及current
 managed author 请求只消费 provision_bot。basis 携完整 effective_scope、accepted registration／
 creation authority／epoch evidence、目标 Station、Applet／Service、package 与标准 `request_id`（`ak:request:<uuidv7>`）。Bridge Service 直接签署轻量 Ghost 的创建 Event，见 [Realm 主体 §3.1](./realm-actors.md#31-轻量-ghost-创建接纳normative)。
 Station request proof绑定exactbasis、current governance identity、issued_at/expires_at，期限≤5minutes；
-Service 返回唯一原签 create_event，其中候选的控制签名与外层 Service 签名独立验证；`provision_bot` 返回的 `create_event.payload.request_id` 与 creation transcript `request_id` **MUST** 与 `basis.request_id` 逐字相等，禁止派生或换号。Service 一旦在预览有效期内生成并落盘原签 `create_event`，后续冷热重放即使原 `authoring_request.expires_at` 已过或治理换任，仍逐字节返回同一 `create_event`；仅当崩溃发生在候选签名落盘前且预览已过期时，才以同一持久化 `request_id` 重新请求 preview 刷新时窗后再签唯一候选。创立单元、runtimecompletion、current复验、审批及重试按
+配置执行的 `new_bot` 路径必须携带治理站签发的 `authoring_request` 原件。验证端只移除请求顶层 `proof`，对其余完整请求的 RFC 8785 规范字节计算 SHA-256 并注入 `payload_digest`，禁止在 proof 中传输该摘要。绑定对象由 `context`、`payload_digest`、`verification_method`、`created_at`、`audience_id` 组成，后三项必须分别匹配已验证治理方签名方法、请求签发时间、目标 Applet Service。`context` 固定注入 `ak.applet_managed_actor_authoring_request_proof.v1`，Ed25519 直接签署 `UTF8(context) || 0x0A || RFC8785_JCS(binding)`，无填充 Base64URL 编码的 64 字节签名仅通过 `proof.signature` 传输。
+
+Service 返回唯一原签 create_event，其中候选的控制签名与外层 Service 签名独立验证。`provision_bot` 返回的 `create_event.payload.request_id` 与 creation transcript 的 `request_id` MUST 与 `basis.request_id` 逐字相等。原件落盘后冷热重放均返回原件，不续期或重签。首次落盘前若授权已过期，必须拒绝创作，由治理方先查询原结果并确认无候选，再重新核权；禁止凭客户端超时推定失败。创立单元、runtimecompletion、current复验、审批及重试按
 [Applet integration §9.1、§18](./applet-integration.md)和[managed governance](../authz/managed-governance.md)执行。
 同 Applet 新增主体不更新 Service epoch。
 
@@ -211,7 +213,7 @@ Pattern 语法：
 ## 3. Transaction Endpoint
 
 ```text
-POST /_arkret/edge/applet/transactions
+POST /_arkret/edge/applets/transactions
 Idempotency-Key: <opaque-string>
 ```
 
@@ -223,7 +225,7 @@ Idempotency-Key: <opaque-string>
 | `Source-Service-ID` | header | `did_core_id` | required | 推送来源 service `did_core_id`；MUST 等于 body `source_id`，并进入 HTTP Message Signature transcript。来源 VM 的 bare `did` 必须经 adapter 投影到该值。 |
 | `Destination-Service-ID` | header | `did_core_id` | required | 接收方 service `did_core_id`；MUST 等于实际接收服务 identity，并进入 HTTP Message Signature transcript。 |
 | `Content-Digest` | header | `sha-256=:...:` | required | 按 [`../sync/service-http-binding.md` §8.2](../sync/service-http-binding.md) 覆盖 exact canonical HTTP content bytes；接收方 MUST 在 JSON 业务解析与验签前对 exact bytes 重算，拒绝 `sha256=:` alias、非 canonical JSON wire 与 parse-then-canonicalize verification。 |
-| `Signature-Input` | header | `string` | required | covered components 与 signature parameters 的唯一合同是 `ak.http_signature.scenario.applet_transaction.v1`，正文见 [`applet-integration.md` §7.3.1](./applet-integration.md)。本页不复制该清单。 |
+| `Signature-Input` | header | `string` | required | covered components 与 signature parameters 的唯一合同是 `ak.http_signature.scenario.service_to_service.v1`，正文见 [`applet-integration.md` §7.3.1](./applet-integration.md)。本页不复制该清单。 |
 | `Signature` | header | `string` | required | 来源 service 已验证 `did` / VM 的逐次 HTTP Message Signature；纯 bearer 不满足 transaction push 认证。 |
 | `applet_id` | body | `applet_id` | required | 精确选择 active install；必须与来源 service、当前 registration epoch/key 唯一交叉绑定，不得按同 service 任取首条安装。 |
 | `source_id` | body | `did_core_id` | required | 推送来源 service 的稳定 `did_core_id`。 |
@@ -267,7 +269,7 @@ Idempotency-Key: <opaque-string>
 ## 4. Query Actor
 
 ```text
-GET /_arkret/edge/applet/actors/{actor_id}
+POST /_arkret/edge/applets/actors/resolve
 ```
 
 路径中的 `actor_id` 是完整 `ActorId.realm` 的 RFC 8785 JCS JSON 经 percent-encoding 后的单个路径段，不能只传 DID Core。该查询由当前管理主体的 Applet Service 回答，调用与授权边界遵循 [Applet 集成 §7.4](applet-integration.md#74-query-actor)。
@@ -292,7 +294,7 @@ GET /_arkret/edge/applet/actors/{actor_id}
 ## 5. Query Realm
 
 ```text
-GET /_arkret/edge/applet/realms/{realm_id_or_alias}
+GET /_arkret/edge/applets/realms/{realm_id_or_alias}
 ```
 
 响应字段：`exists: boolean` required；`realm_id: id` optional；`title: string` optional；`external_ref: object` optional。
@@ -310,7 +312,7 @@ GET /_arkret/edge/applet/realms/{realm_id_or_alias}
 ## 6. Protocol Metadata
 
 ```text
-GET /_arkret/edge/applet/protocols/{protocol}
+GET /_arkret/edge/applets/protocols/{protocol}
 ```
 
 响应字段：`protocol: string` required；`display_name: string` required；`icon_blob_ref: string` optional；`field_definitions: object` required；`instances: object[]` optional。
@@ -350,7 +352,7 @@ GET /_arkret/edge/applet/protocols/{protocol}
 | `applet_id` | `id` | required | 产生该错误的 Applet id。 |
 | `realm_id` | `id` | required | 该 bridge error 所属 Realm；reducer / 客户端据此做可见范围与授权判定。 |
 | `failed_transaction_ref` | `ref` | required | 指向失败的 transaction / 源 Event（如 push 中的 `event_id` 或 transaction idempotency 记录），用于审计回溯。MUST NOT 内联未授权外部正文。 |
-| `error_class` | `string`（封闭枚举） | required | 错误类别封闭枚举，取值 **MUST** 属于 `external_network` / `auth` / `schema` / `rate_limit` / `policy`(供聚合与告警)。`error_class` 是粗粒度类别，具体错误码由 `error_code` 承载(例如 `error_class="rate_limit"` 配 `error_code="external_rate_limited"`);二者不得混用。`rate_limit` 是该枚举的 canonical 类别名,[`applet-integration.md` §14](./applet-integration.md) 的重试语境用 `rate_limited` 指同一类错误状态。该枚举的机读 enum 权威源为 [`schemas/event-payload.schema.json`](../../artifacts/schemas/event-payload.schema.json) 的 `ak.applet.bridge_error` payload。 |
+| `error_class` | `string`（封闭枚举） | required | 错误类别封闭枚举，取值 **MUST** 属于 `external_network` / `authentication` / `schema` / `rate_limit` / `policy`(供聚合与告警)。`error_class` 是粗粒度类别，具体错误码由 `error_code` 承载(例如 `error_class="rate_limit"` 配 `error_code="external_rate_limited"`);二者不得混用。`rate_limit` 是该枚举的 canonical 类别名,[`applet-integration.md` §14](./applet-integration.md) 的重试语境用 `rate_limited` 指同一类错误状态。该枚举的机读 enum 权威源为 [`schemas/event-payload.schema.json`](../../artifacts/schemas/event-payload.schema.json) 的 `ak.applet.bridge_error` payload。 |
 | `error_code` | `string` | required | 具体错误码（如 `external_rate_limited`）。 |
 | `retriable` | `boolean` | required | 该错误是否可重试；发送方据此决定是否以相同 `Idempotency-Key` 重试（与 [`applet-integration.md` §14](./applet-integration.md) 重试规则一致）。 |
 | `visibility_scope` | `string`（封闭枚举） | required | 该 error event 的可见范围枚举，取值 MUST 属于 `realm_admins` / `applet_controller` / `realm_members`；客户端 MUST 按此限制展示，MUST NOT 把 bridge 内部错误细节暴露给无关成员。 |

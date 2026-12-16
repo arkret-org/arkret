@@ -30,7 +30,7 @@ sidebar:
 
 ```json fragment
 {
-  "kid": "did:webvh:zCxjAemtszNh7bTFGWFS4m8gv:media.example#key-1",
+  "verification_method": "did:webvh:zCxjAemtszNh7bTFGWFS4m8gv:media.example#key-1",
   "payload": {
     "call_id": "ak:call:...",
     "focus_id": "fra-1",
@@ -38,16 +38,15 @@ sidebar:
     "issued_at": "2026-05-27T12:29:56Z",
     "expires_at": "2026-05-27T12:34:56Z",
     "media": {
-      "audio": true,
-      "video": true,
-      "screen": false
+      "audio_enabled": true,
+      "video_enabled": true,
+      "screen_share_enabled": false
     }
   },
-  "signature": "base64url...",
-  "signature_algorithm": "Ed25519"
+  "signature": "base64url..."
 }
 ```
-`signature` 是 base64url（无 padding）编码的 Ed25519 签名，由 token issuer 用 `kid` 指向的 service DID
+`signature` 是 base64url（无 padding）编码的 Ed25519 签名，由 token issuer 用 `verification_method` 指向的 service DID
 `assertionMethod` key 生成。**signing_input（normative）**：
 
 ```text
@@ -55,14 +54,14 @@ sidebar:
 ```
 
 `canonical_json` 按 [`../../conformance/encoding.md` §2](../../conformance/encoding.md) 的 JCS 规则序列化
-上面的 `payload` 对象本身（不含 `kid` / `signature` / `signature_algorithm`）。domain label 与
+上面的 `payload` 对象本身（不含 `verification_method` / `signature`）。domain label 与
 [`../media-service-binding.md` §3.1](../media-service-binding.md) 表中其它媒体签名点互不相同，防止一把
 issuer key 的签名在另一条验证路径下被重解释。SFU 在每次 SDP 协商前 MUST 用该 signing_input 校验签名，
 并继续校验：
 
 该对象直接作为 token-exchange response 的 `backend_token`；不得先 JSON 编码成 string。它与同级 `backend_kind="arkret_native"` 构成一个 closed branch，任意未知 member、缺字段或 string 形态均须在进入 backend 前拒绝。
 
-- `kid` 出现在当前 `ak.realm.media_service.service_id` 锚定的 DID 列表中（与 [`../media-service-binding.md` §3](../media-service-binding.md) issuer DID 锚定一致）；
+- `verification_method` 出现在当前 `ak.realm.media_service.service_id` 锚定的 DID 列表中（与 [`../media-service-binding.md` §3](../media-service-binding.md) issuer DID 锚定一致）；
 - `call_id` / `focus_id` 与 SFU 当前 session 一致；
 - `expires_at` 未过期；
 - `participant_id` 唯一性（同 call、同 focus 内不复用）。
@@ -82,13 +81,13 @@ issuer key 的签名在另一条验证路径下被重解释。SFU 在每次 SDP 
     "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
   },
   "backend_token": "<token from §2>",
-  "capability_refs": [
+  "delegated_grant_ids": [
     "ak:grant:..."
   ],
   "desired_media": {
-    "audio": true,
-    "video": true,
-    "screen": false
+    "audio_enabled": true,
+    "video_enabled": true,
+    "screen_share_enabled": false
   }
 }
 ```
@@ -103,12 +102,12 @@ SFU response：
     "sdp": "v=0\r\n..."
   },
   "sfu_signature": {
-    "kid": "did:webvh:zCxjAemtszNh7bTFGWFS4m8gv:media.example#key-1",
+    "verification_method": "did:webvh:zCxjAemtszNh7bTFGWFS4m8gv:media.example#key-1",
     "signature": "base64url..."
   }
 }
 ```
-`sfu_signature.signature` 同样是 base64url（无 padding）Ed25519 签名，由 SFU 用 `kid` 指向的 service DID
+`sfu_signature.signature` 同样是 base64url（无 padding）Ed25519 签名，由 SFU 用 `verification_method` 指向的 service DID
 `assertionMethod` key 生成。**signing_input（normative）**：
 
 ```text
@@ -116,14 +115,14 @@ SFU response：
 ```
 
 `sdp` 取该响应 `offer.sdp`（或 `answer.sdp`，取决于该轮协商方向）的逐字节原值；其余四项取该轮
-handshake 的对应值。客户端 MUST 用同一 signing_input 验签，并 MUST 确认 `kid` 落在当前
+handshake 的对应值。客户端 MUST 用同一 signing_input 验签，并 MUST 确认 `verification_method` 落在当前
 `ak.realm.media_service.service_id` 锚定的 DID 列表内。
 
 SFU MUST 在 response 中回显 token exchange 阶段已 issued 的同一 `participant_id`；如果 SFU 派生了新的 internal participant id（如 RTP SSRC 或 LiveKit-style 短 ID），它 MUST 自己内部映射，不出 SFU API 边界。
 
 客户端 MUST：
 
-1. 验证 `sfu_signature` 的 `kid` 与 token issuer 同 DID 集合（不必同 key，但同 service）；
+1. 验证 `sfu_signature` 的 `verification_method` 与 token issuer 同 DID 集合（不必同 key，但同 service）；
 2. 验证 `participant_id` 与 §2 token 响应中的值一致；不一致 → `participant_id_unrecognised` 并断连。
 
 ## 4. SDP 协商

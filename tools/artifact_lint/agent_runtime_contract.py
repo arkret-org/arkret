@@ -200,7 +200,7 @@ def check_agent_runtime_contract(lint: Lint) -> None:
     if peer['properties'].get('producer_agent_evidence', {}).get('$ref') != './agent-authority-evidence.schema.json#/$defs/agent_producer_evidence':
         lint.fail(peer_path, 'formal peer ingress must reference Agent carrier')
     for branch in peer['oneOf']:
-        if branch.get('properties', {}).get('branch', {}).get('const') == 'authority_forward':
+        if branch.get('properties', {}).get('submission_kind', {}).get('const') == 'authority_forward':
             continue
         if {'required': ['producer_agent_evidence']} not in branch['not']['anyOf']:
             lint.fail(peer_path, 'non-forwarding peer branches must forbid Agent evidence')
@@ -333,7 +333,7 @@ def check_agent_authority_evidence_fixture(lint: Lint) -> None:
             sig["signed_digest"] = digest(unsigned)
             Ed25519PublicKey.from_public_bytes(decode(station["public_key"])).verify(
                 signature, b"ak.stream_commit_signature.v1\n" + jcs(sig))
-            require(commit["stream_ref"] == stream and commit["previous_commit_ref"] == previous
+            require(commit["stream_ref"] == stream and commit["previous_commit_id"] == previous
                     and commit["stream_position"] == position and commit["governance_generation"] == "0"
                     and commit["authority_ref"] == genesis["event_id"], "commit_continuity")
             previous = commit["commit_id"]
@@ -349,15 +349,15 @@ def check_agent_authority_evidence_fixture(lint: Lint) -> None:
             current = witness["current_state"]
             revision = current["revision"]
             commit = commits[revision["stream_position"]]
-            require(commit["event_ref"] == event["event_id"]
+            require(commit["event_id"] == event["event_id"]
                     and commit["commit_id"] == revision["commit_id"] == witness["commit_id"], "witness")
         events = {e["event_id"]: e for e in [genesis, key_event, status]}
-        require([row["event_ref"] for row in state["producer_bindings"]] == sorted(events), "event_set")
+        require([row["event_id"] for row in state["producer_bindings"]] == sorted(events), "event_set")
         require(state["signer_dependencies"], "missing_dependency")
         dependency, = state["signer_dependencies"]
         device = dependency["account_device_signer_evidence"]
         ref = "ak:signer_evidence:" + digest(device)
-        require(dependency["signer_resolution_evidence_ref"] == ref and
+        require(dependency["signer_resolution_evidence_id"] == ref and
                 device["service_resolution"] == history, "dependency_digest")
         projection = device["device_projection_attestation"]
         controller = projection["attestation"]
@@ -369,11 +369,11 @@ def check_agent_authority_evidence_fixture(lint: Lint) -> None:
                        verification_method=station["kid"], created_at=controller["attested_at"])
         verify_jws("station_test_key", projection["proof"]["jws"], jcs(binding))
         for row in state["producer_bindings"]:
-            require(row["signer_resolution_evidence_ref"] == ref, "unbound_dependency")
-            event = events[row["event_ref"]]
+            require(row["signer_resolution_evidence_id"] == ref, "unbound_dependency")
+            event = events[row["event_id"]]
             commit, = [c for c in commits if c["commit_id"] == row["accepted_commit_id"]]
             require(event["executed_by"]["account_id"] == controller["account_id"]
-                    and event["event_id"] == commit["event_ref"]
+                    and event["event_id"] == commit["event_id"]
                     and controller["attested_at"] <= commit["committed_at"] < controller["expires_at"],
                     "controller_at_acceptance")
             event_proof(event, "controller_test_key")

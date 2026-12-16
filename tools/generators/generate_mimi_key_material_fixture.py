@@ -22,7 +22,7 @@ else:
 ROOT = Path(__file__).resolve().parents[2]
 ART = ROOT / 'spec/v1/artifacts'
 OUT = ART / 'fixtures/mimi-key-material-claim-fixture.json'
-OP = 'ak.open.mimi.exchange.request_key_material.v1'
+OP = 'ak.peer.mimi.key_material.exchange.request.v1'
 REQUEST = 'schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_request_body'
 OUTCOME = 'schemas/keypackage-operations.schema.json#/$defs/peer_keypackages_claim_command_response_body'
 
@@ -69,7 +69,7 @@ def build():
         'device_signing_key_did': 'did:key:' + ed25519_multikey(base64.urlsafe_b64decode(kat['leaf_signature_key'] + '=')),
         'hpke_key': b64(bytes(range(32))),
         'device_authorize_event_id': target_authorization,
-        'authorized_generation_ref': 1,
+        'authorized_device_generation': 1,
         'device_status': 'active',
         'attested_at': signed_at,
         'expires_at': (datetime.fromisoformat(signed_at.replace('Z', '+00:00')) + timedelta(seconds=30)).isoformat(timespec='milliseconds').replace('+00:00', 'Z'),
@@ -95,15 +95,14 @@ def build():
         'requester_actor_id': {'kind': 'account', 'account_id': request['requester_account_id']},
         'actor_id': kat['endpoint']['actor_id'],
         'endpoint': {'kind': 'device', 'device_id': kat['endpoint']['device_id']},
-        'authorization_event_ref': projection['device_authorize_event_id'],
+        'authorization_event_id': projection['device_authorize_event_id'],
         'keypackage_ref': kat['keypackage_ref'],
         'leaf_signature_key_base64url': kat['leaf_signature_key'],
         'claimed_at': signed_at,
         'expires_at': request['expires_at'],
     }
     claim_attestation['signature'] = {
-        'kid': 'did:webvh:z6mkfixturestationa:station.example#service-1',
-        'signature_algorithm': 'Ed25519',
+        'verification_method': 'did:webvh:z6mkfixturestationa:station.example#service-1',
         'signature': b64(destination.sign(b'ak.keypackage_claim_attestation.v1\n' + jcs(claim_attestation))),
     }
     claim = {
@@ -120,12 +119,11 @@ def build():
     }
     receipt = {
         'claim_request_id': request['claim_request_id'], 'request_digest': request_digest,
-        'claims_digest': digest([claim]), **request['service_binding'], 'request': unsigned,
+        'claims_digest': digest([claim]), **request['service_binding'],
         'claimed_at': signed_at, 'expires_at': request['expires_at'],
     }
     receipt['signature'] = {
-        'kid': 'did:webvh:z6mkfixturestationa:station.example#service-1',
-        'signature_algorithm': 'Ed25519',
+        'verification_method': 'did:webvh:z6mkfixturestationa:station.example#service-1',
         'signature': b64(destination.sign(b'ak.keypackage.peer_claim_receipt.v1\n' + jcs(receipt))),
     }
     outcome = {'claim_request_id': request['claim_request_id'], 'state': 'claimed', 'claim_outcome': {
@@ -164,7 +162,7 @@ def build():
     changed = deepcopy(outcome)
     del changed['claim_outcome']['claim_receipt']
     case('missing_native_signed_receipt', OUTCOME, changed, False)
-    for field, value in (('signature', {'kid': 'provider', 'signature': 'AA'}), ('available_count', 1), ('failures', [])):
+    for field, value in (('signature', {'verification_method': 'provider', 'signature': 'AA'}), ('available_count', 1), ('failures', [])):
         changed = deepcopy(outcome)
         changed[field] = value
         case('no_mimi_' + field + '_mirror', OUTCOME, changed, False)
@@ -195,7 +193,7 @@ def build():
     ):
         decisions.append({'name': 'reject_' + field, 'overrides': {field: value}, 'expect_valid': False})
     wrong_target = deepcopy(claim_attestation)
-    wrong_target['authorization_event_ref'] = authorization['device_authorize_event_id']
+    wrong_target['authorization_event_id'] = authorization['device_authorize_event_id']
     signature = wrong_target.pop('signature')
     signature['signature'] = b64(destination.sign(
         b'ak.keypackage_claim_attestation.v1\n' + jcs(wrong_target)))

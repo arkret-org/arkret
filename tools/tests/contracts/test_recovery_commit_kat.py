@@ -122,10 +122,10 @@ class RecoveryCommitKatTests(unittest.TestCase):
         self.reject(change_qualified=lambda q: q.update(current_generation=2))
 
     def test_non_successor_generation(self):
-        self.reject(lambda r: r.update(new_model_generation_ref=3))
+        self.reject(lambda r: r.update(new_device_generation=3))
 
     def test_stale_head(self):
-        self.reject(lambda r: r['recovery_unit'].update(predecessor_ref='ak:stream_commit:wrong'))
+        self.reject(lambda r: r['recovery_unit'].update(predecessor_commit_id='ak:stream_commit:wrong'))
 
     def test_swapped_submission_slots(self):
         self.reject(lambda r: r['recovery_unit']['events'].reverse())
@@ -134,7 +134,7 @@ class RecoveryCommitKatTests(unittest.TestCase):
         self.reject(lambda r: r['recovery_unit']['events'].pop())
 
     def test_changed_signed_event(self):
-        self.reject(lambda r: r['recovery_unit']['events'][1]['event']['payload'].update(authorized_generation_ref=3))
+        self.reject(lambda r: r['recovery_unit']['events'][1]['event']['payload'].update(authorized_device_generation=3))
 
     def test_generic_approval_is_inapplicable_even_with_a_valid_receipt_signature(self):
         approvals = json.loads((FIXTURE.parent / 'approval-signature-kat-fixture.json').read_text(encoding='utf-8'))

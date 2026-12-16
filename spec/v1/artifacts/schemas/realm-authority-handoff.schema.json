@@ -16,9 +16,10 @@
     "from_service_id",
     "to_service_id",
     "final_stream_heads_digest",
-    "snapshot_ref",
-    "change_event_ref",
+    "snapshot_id",
+    "change_event_id",
     "change_commit_id",
+    "private_state_digest",
     "old_authority_signature",
     "new_authority_acceptance_signature"
   ],
@@ -47,23 +48,17 @@
       "$ref": "./common-ids.schema.json#/$defs/did_core_id"
     },
     "final_stream_heads_digest": {
-      "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+      "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
     },
-    "snapshot_ref": {
+    "snapshot_id": {
       "$ref": "./common-ids.schema.json#/$defs/realm_snapshot_id"
     },
-    "change_event_ref": {
+    "change_event_id": {
       "$ref": "./common-ids.schema.json#/$defs/event_id"
     },
     "change_commit_id": {
       "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
-      "description": "The Realm-stream commit for change_event_ref; it is not a cross-stream final commit."
-    },
-    "old_authority_signature": {
-      "$ref": "./detached-object-signature.schema.json#/$defs/realm_authority_handoff_old_signature"
-    },
-    "new_authority_acceptance_signature": {
-      "$ref": "./detached-object-signature.schema.json#/$defs/realm_authority_handoff_new_acceptance_signature"
+      "description": "The Realm-stream commit for change_event_id; it is not a cross-stream final commit."
     },
     "mls_admission_floor_at": {
       "$ref": "./time.schema.json#/$defs/timestamp",
@@ -73,6 +68,12 @@
     "private_state_digest": {
       "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
       "description": "128-bit CSPRNG salted SHA-256 commitment over JCS(private_handoff_manifest) binding frozen StreamCommit chain, full original Events, all Commit-bound historical signer facts, active consumed request/approval nonce/idempotency dedup records, and applicable Org PCR private state."
+    },
+    "old_authority_signature": {
+      "$ref": "./detached-object-signature.schema.json#/$defs/realm_authority_handoff_old_signature"
+    },
+    "new_authority_acceptance_signature": {
+      "$ref": "./detached-object-signature.schema.json#/$defs/realm_authority_handoff_new_acceptance_signature"
     }
   },
   "additionalProperties": false

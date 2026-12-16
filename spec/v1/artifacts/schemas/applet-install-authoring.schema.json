@@ -23,24 +23,16 @@
     },
     "managed_actor_proof": {
       "type": "object",
-      "description": "Closed Applet managed-actor request/bundle proof. audience_id is the exact recipient service DidCoreId: basis.service_id for the request and basis.target_station_id for the bundle. It is an identity binding, not a generic string or multi-audience selector.",
+      "description": "Signed provisioning context. audience_id must equal basis.service_id. Bind the authority key at issued_at and the exact unmodified context.",
       "required": [
-        "kind",
         "verification_method",
-        "payload_digest",
         "created_at",
         "audience_id",
-        "jws"
+        "signature"
       ],
       "properties": {
-        "kind": {
-          "const": "detached_jws"
-        },
         "verification_method": {
           "$ref": "./common-ids.schema.json#/$defs/did_url"
-        },
-        "payload_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "created_at": {
           "$ref": "#/$defs/timestamp"
@@ -48,9 +40,9 @@
         "audience_id": {
           "$ref": "#/$defs/did_core_id"
         },
-        "jws": {
+        "signature": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$"
+          "pattern": "^[A-Za-z0-9_-]{86}$"
         }
       },
       "additionalProperties": false
@@ -195,7 +187,6 @@
       "type": "object",
       "required": [
         "schema",
-        "purpose",
         "target_station_id",
         "install_actor_id",
         "applet_id",
@@ -209,9 +200,6 @@
       "properties": {
         "schema": {
           "const": "ak.schema.applet_install_authoring_request_basis.v1"
-        },
-        "purpose": {
-          "const": "install_applet"
         },
         "target_station_id": {
           "$ref": "#/$defs/did_core_id"
@@ -280,7 +268,7 @@
         "target_station_id",
         "applet_id",
         "service_id",
-        "registration_event_ref",
+        "registration_event_id",
         "authorization_ref",
         "registration_epoch_evidence",
         "package_digest",
@@ -306,7 +294,7 @@
         "display_name": {
           "$ref": "./string-profiles.schema.json#/$defs/display_text_256"
         },
-        "registration_event_ref": {
+        "registration_event_id": {
           "$ref": "./account-operations.schema.json#/$defs/event_id"
         },
         "authorization_ref": {
@@ -364,10 +352,9 @@
     },
     "install_intent": {
       "type": "object",
-      "description": "Closed unsigned administrator installation intent for ak.self.applet.install.command.prepare.v1. Fixes all non-uniquely-derivable inputs (target station, install actor, applet, service, package digest, effective scope, approval request, expected registration epoch, optional expected registration commit CAS, issued_at, authority_ref, capability grant intents, and optional policies) without requiring pre-signed admin Events.",
+      "description": "Closed unsigned administrator installation intent for ak.self.applet.install.read.preview.v1. Fixes all non-uniquely-derivable inputs (target station, install actor, applet, service, package digest, effective scope, approval request, expected registration epoch, optional expected registration commit CAS, issued_at, authority_ref, capability grant intents, and optional policies) without requiring pre-signed admin Events.",
       "required": [
         "schema",
-        "purpose",
         "target_station_id",
         "install_actor_id",
         "applet_id",
@@ -376,6 +363,7 @@
         "effective_scope",
         "approval_request",
         "expected_registration_epoch",
+        "expected_commit_id",
         "issued_at",
         "authority_ref",
         "capability_grants"
@@ -383,10 +371,6 @@
       "properties": {
         "schema": {
           "const": "ak.schema.applet_install_intent.v1"
-        },
-        "purpose": {
-          "const": "install_applet",
-          "x-arkret-value-source": "applet-install-authoring.schema.json#/$defs/install_authoring_request_basis/properties/purpose"
         },
         "target_station_id": {
           "$ref": "#/$defs/did_core_id"
@@ -421,7 +405,7 @@
               "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
             }
           ],
-          "description": "Optional CAS against the current registration commit ID; checked separately from expected_registration_epoch so same-epoch reassertion advances version."
+          "description": "Registration CAS. Explicit null asserts no current registration, otherwise match the exact commit."
         },
         "issued_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"

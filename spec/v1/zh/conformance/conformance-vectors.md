@@ -21,8 +21,8 @@ Authority-commit 基线由 `ak.vector.authority_commit.independent_streams.v1` �
 该向量必须证明：
 
 1. Realm 与每个 Sidecar 各自从 position 0 开始，分别维护连续
-   `previous_commit_ref`；不得存在跨 stream position 或 predecessor。
-2. Event 不携带 `previous_commit_ref`，最终 predecessor 只属于治理 Station 签署的 `StreamCommit`。
+   `previous_commit_id`；不得存在跨 stream position 或 predecessor。
+2. Event 不携带 `previous_commit_id`，最终 predecessor 只属于治理 Station 签署的 `StreamCommit`。
 3. 私有 handoff manifest 覆盖所有 stream heads；公开 authority bundle 只公开 Realm stream head。
 4. join locator 只是提示；snapshot 与获准 stream tails 来自验证后的当前治理 Station。
 5. MLS Add Commit 与全部 Welcome deliveries 在同一 authority transaction 全成或全败。
@@ -39,10 +39,10 @@ DeviceMessage 或 MLS Commit+Welcome 并保持原队列与请求幂等 ledger �
 
 `ak.vector.mls.cross_station_welcome_replication.v1` MUST 证明：跨站 recipient 的 Welcome 由治理 Station 在 Commit
 接纳事务内写入指向其 routing service 的 outbox intent，随该 `ak.mls.commit` 的 committed-replication item 以
-已认证治理请求签名覆盖的 immutable `genesis_event_ref` 和 `welcomes[]` 送达；后期 epoch 的 base ref 不得代替 Genesis，
+已认证治理请求签名覆盖的 immutable `genesis_event_id` 和 `welcomes[]` 送达；后期 epoch 的 base ref 不得代替 Genesis，
 缺失／错配／重放改变 ref 或非 Commit 带 ref 均失败关闭、零写。成员站以本地 claim ledger 复核并与 Commit replica 同一事务入队，复核失败的 Welcome 不入队也不阻止
 Commit replica，经 scan 已保存 Commit 后的重放补写 Welcome 并返回 `duplicate`，复制 Welcome 计入但不因容量被拒绝。
-`ak.vector.keypackage.recipient_claim_read.v1` MUST 证明：`ak.self.keys.keypackages.read.claim.v1` 只向 claim record
+`ak.vector.keypackage.recipient_claim_read.v1` MUST 证明：`ak.self.keys.keypackage_claim.read.resolve.v1` 只向 claim record
 的 exact endpoint 返回逐字节相同的原 claim outcome，其它情形统一 `keypackage_unknown`，接收端读取并验证 receipt 后才
 解密。`ak.vector.federation.authority_forward_mls_material.v1` MUST证明：跨站Genesis、普通Member及获准External Commit经`authority_forward`携
 `mls_group_state_material` 经原签refs、RFC GroupInfo／external_pub及exact post-context／tree核验后与winning Commit原子保存；在请求满足通用大小预算时，缺失／多余、成员超过 5592406 字符为 `schema_violation`，摘要不符为
@@ -251,7 +251,7 @@ Event 提交与其 `StreamCommit` 之间授权被撤销时，该 Event MUST 以�
 已经本地投影或使用同一 request key 重试而被放行；已 revoked 的授权 MUST NOT 在重试路径上复活。
 
 `ak.vector.authority_commit_projection.invalid_proof_fails_closed.v1` MUST 证明：
-producer proof 或 `StreamCommit` 签名无效、绑定错误 `governance_generation`、或 `previous_commit_ref` /
+producer proof 或 `StreamCommit` 签名无效、绑定错误 `governance_generation`、或 `previous_commit_id` /
 `stream_position` 链接不成立时，消费 Station / 独立审计 verifier MUST 拒绝该 Commit 并保持依赖它的状态未变更，
 MUST NOT 降级为“签名可疑但内容看起来合理”的接受路径。
 
@@ -269,27 +269,14 @@ revision 或重新激活许可。invite delivery 对 requester 保持 opaque `de
 
 v1 不登记通用 identity-link 当前查询或披露操作，因此原四层 directory／sync／invite／本地 profile 的当前 lookup 与统一失效向量不适用。客户端为验证已接受历史 MLS 消息而保存的 IdentityLink 仍按消息对应的历史 Event、Commit、MLS epoch 与 leaf 验签；成员离开、ban 或 policy 收紧不追溯清除该历史认证证据。任何已登记操作若在当前 cut 披露身份，仍须按该操作自己的 current authorization、membership 和 visibility gate 重验，不能把历史 IdentityLink 当作当前披露许可。
 
-该历史 MLS plaintext 的唯一 wire schema 为 `ak.schema.identity_link.v1`，机器合同为
-[`identity-link.schema.json`](../../artifacts/schemas/identity-link.schema.json)，MLS content type 为
-`application/vnd.arkret.identity-link+json`。所有 required 成员必须逐字承载；optional 成员缺席与
-显式 null 不等价，本合同不接纳 null，也不补写默认 status。完整 plaintext 必须是其对象的 RFC 8785
-canonical JSON。response-signing public key 是 pairwise DID 下的 Ed25519 公钥，其 digest 为该原始
-32 octets 的 SHA-256；这些字段、scope、epoch 与 leaf index 都只是待验证的绑定，不能代替对应历史
-Event/Commit、MLS group 与 LeafNode 的独立验证。
-
-IdentityLink 的本地 proof 不是通用 Event detached-JWS leaf。其原像为精确 UTF-8 bytes
-`ak.identity_link.v1` 后接一个 LF octet，再接 `proof_preimage` 的 JCS bytes；`proof_preimage` 保留
-完整对象与 proof 的 verification_method/signature_algorithm，仅删除 proof.payload_digest 与
-proof.signature。payload_digest 为该完整原像的 SHA-256，signature 覆盖同一原像。该唯一分隔符登记在
-proof-context-registry 的 domain_separations，不得用于其它 object family。验证者必须按该历史消息
-的已认证来源与已授权的历史 key 验签，不能使用本对象自报的 principal、key 或字段作为信任起点。
+当前协议不再签发或接纳新的 IdentityLink。历史重放必须依据消息接纳时已锁定的协议版本、原始规范字节和授权密钥验证，不将旧域重新登记为当前签名域。缺少历史版本、原件或可验证来源时，该历史身份关联不可用；不得改用最新密钥、自报标识或当前目录结果补全。
 
 ### 3.6 Contact 与 Direct Conversation
 
 `ak.vector.contact.next_prepare_input.v1` MUST 证明：`ak.self.contact.read.list.v1` 投影携带封闭的
 `next_prepare_input` 后继游标——accepted 行 MUST 携带它，五个不可作者化的 `contact_state` 值 MUST NOT 携带；
-其 `contact_round_id`、`version` 与 `predecessor_event_ref` 逐字复制进 scope update 与 tombstone 两个 prepare 阶段；
-`version` 是下一条 Event 的 version，`predecessor_event_ref` 是当前谱系头而不是该头的前驱；
+其 `contact_round_id`、`version` 与 `predecessor_event_id` 逐字复制进 scope update 与 tombstone 两个 prepare 阶段；
+`version` 是下一条 Event 的 version，`predecessor_event_id` 是当前谱系头而不是该头的前驱；
 过期游标以 `contact_lineage_conflict` 或 `contact_scope_stale` 拒绝，且 MUST 重新读取而不是猜测或原样重试。
 founding edge 与方向无关：normal responder 的 accepted Event 是自己方向的 version 1；normal requester 与 glare 双方
 以各自的 request Event ID 作 bootstrap predecessor，首个 successor 的 `version` MUST 为 2——因此 normal requester 在
@@ -297,7 +284,7 @@ founding edge 与方向无关：normal responder 的 accepted Event 是自己方
 与该 version 1 一致；首个 successor 的 issuer、contact round、head 或 version 任一不符 MUST 零写入拒绝。
 
 `ak.vector.contact.pending_incoming_prepare.v1` MUST 证明：本 Station 已验证的 incoming request 投影包含
-exact `request_event_ref` 与可选的原始 `request_message`；客户端只提交 peer 与 ref、核对准备好的意图并签名，
+exact `request_event_id` 与可选的原始 `request_message`；客户端只提交 peer 与 ref、核对准备好的意图并签名，
 不解析请求 Event、也不验证外部 receipt 或历史；服务端加载 durable evidence，并对过期、持有者错误、peer 错误、
 glare 与已消费 slot 一律零写入拒绝；Contact 镜像永不通过 Event resolve 暴露。
 
@@ -350,7 +337,7 @@ canonical 展示顺序——对一组互不排序的候选 Event，排序键是*
 升序，octets 相同而 suite 不同时以 canonical suite id 的 UTF-8 unsigned bytewise 升序作第二键。向量 MUST
 包含一条 wire string 顺序与 decoded octets 顺序**相反**的 case，证明直接比较 `<suite>:<hex>` 或 base64url
 字符串会得到错误序列。全部候选 MUST 保留且没有 winner：该顺序 MUST NOT 决定授权、admission、finality、
-`stream_position` 或 `previous_commit_ref`，也 MUST NOT 使任一候选被删除或遮蔽。digest preimage MUST 逐字
+`stream_position` 或 `previous_commit_id`，也 MUST NOT 使任一候选被删除或遮蔽。digest preimage MUST 逐字
 使用移除 `event_id` 与 `producer_proof` 后的 canonical Event body；加入额外业务字段的实现 MUST 失败。
 仅 `producer_proof` 不同而 canonical preimage 逐字相同的两个输入 MUST NOT 被报成 collision；同 suite、
 同 octets 而 canonical preimage 不同 MUST fail closed，MUST NOT 回退到 `event_id`、`created_at`、到达顺序或
@@ -531,9 +518,9 @@ sibling Account、foreign admission、非 Human actual producer、registration �
 `metadata.title`、`metadata.summary` 与 `metadata.fields.*` 接受 unset，使可选字段不会变成只写一次。
 
 `ak.vector.strand_tracks_update.atomic.v1` MUST 证明：单条 `ak.strand.tracks.update` 对 `tracks` 的原子 patch——
-单条 Event 内把 primary 从一个 track 切到另一个时，reducer 投影中不得出现两个 `is_primary=true`
-或零个 `is_primary=true` 的中间态；启停与 profile 更新在同一次 typed current 更新内完成，不得拆成多次独立写入；
-合并后 `tracks` 至多一个 `is_primary=true`，违反时整条 Event 以 `schema_violation` 拒绝且 `tracks` 不变；
+单条 Event 内把 primary 从一个 track 切到另一个时，reducer 投影中不得出现两个 `primary=true`
+或零个 `primary=true` 的中间态；启停与 profile 更新在同一次 typed current 更新内完成，不得拆成多次独立写入；
+合并后 `tracks` 至多一个 `primary=true`，违反时整条 Event 以 `schema_violation` 拒绝且 `tracks` 不变；
 patch path 中的 TrackName 必须先与 active registry 集合比较，未登记名称 MUST `schema_violation`，
 不得因匹配基础正则而创建。
 

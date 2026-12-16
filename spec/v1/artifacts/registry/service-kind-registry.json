@@ -1,8 +1,8 @@
 {
-  "description": "Canonical service_kind vocabulary. A service_kind names an independent protocol identity or trust role that a remote party must distinguish. It never classifies Station-internal processes, operation bundles, features, limits, or transport bindings. This registry is the single source of valid values and per-context eligibility for Service Describe, Realm join candidates, ServiceRegistrationKey, and the MIMI provider directory. Consumers MUST derive their closed value space from active rows whose valid_in includes the applicable context.",
+  "description": "Canonical service_kind vocabulary. A service_kind names an independent protocol identity or trust role that a remote party must distinguish. It never classifies Station-internal processes, operation bundles, features, limits, or transport bindings. This registry is the single source of valid values and per-context eligibility for Service Describe, Realm join candidates, ServiceRegistrationResolveRequestBody, and the MIMI provider directory. Consumers MUST derive their closed value space from active rows whose valid_in includes the applicable context.",
   "registry_rules": [
     "A service_kind id matches [a-z][a-z0-9_]* and is lowercase snake_case. Only ids present as rows in this registry exist; only status=active rows are valid on wire.",
-    "Value spaces are NOT interchangeable. Each row declares valid_in, the set of contexts the id may legally appear in. A service_kind valid for Service Describe is not thereby valid as a Realm join-candidate class or as a ServiceRegistrationKey component. Consumers MUST derive their enum from the rows whose valid_in contains that consumer's context, never from the full row list.",
+    "Value spaces are NOT interchangeable. Each row declares valid_in, the set of contexts the id may legally appear in. A service_kind valid for Service Describe is not thereby valid as a Realm join-candidate class or as a ServiceRegistrationResolveRequestBody component. Consumers MUST derive their enum from the rows whose valid_in contains that consumer's context, never from the full row list.",
     "Schema enum values for every service_kind selector field MUST be generated from active rows filtered by valid_in; tools/artifact_lint check_service_kind_registry asserts each declared JSON pointer.",
     "service_registration_key is the most restrictive context: it admits only service types that are a standalone deployment owning a service DID under a canonical public base. Adding a row to this context means that service type can hold a service identity and appear in ak.root.identity.service_registration.* operations.",
     "New service types enter only when a remote party must distinguish an independent service DID or signature, explicit delegation or allowlist, plaintext/key/recovery/compliance boundary, direct discovered base URL, or different normative authority/state result. Process separation, scaling, private RPC, internal hostnames, compute cost, or future deployment flexibility are insufficient.",
@@ -32,11 +32,11 @@
     },
     {
       "id": "service_registration_key",
-      "description": "The service_kind half of a ServiceRegistrationKey (service_kind + canonical public_base_url). Only roles that own a service DID under a public base belong here. Producers and validators MUST reject any service_kind absent from this context.",
+      "description": "The service_kind half of a ServiceRegistrationResolveRequestBody (service_kind + canonical public_base_url). Only roles that own a service DID under a public base belong here. Producers and validators MUST reject any service_kind absent from this context.",
       "consumers": [
         {
           "file": "schemas/service-operation-dtos.schema.json",
-          "pointer": "/$defs/ServiceRegistrationKey/properties/service_kind/enum"
+          "pointer": "/$defs/ServiceRegistrationResolveRequestBody/properties/service_kind/enum"
         },
         {
           "file": "schemas/service-operation-dtos.schema.json",

@@ -65,7 +65,7 @@ class OperationErrorMappingAliasTest(unittest.TestCase):
                 self.assertTrue(any("cursor recovery errors missing" in error for error in errors), errors)
 
     def test_explicit_non_enumerating_not_found_cannot_be_omitted(self) -> None:
-        for identifier in ("ak.open.identity.read.resolution.v1", "ak.peer.strand.watch.read.current.v1", "ak.edge.applet.ghost.read.resolve.v1", "ak.self.realm_actor.read.material.v1"):
+        for identifier in ("ak.open.principal.resolution.resource.get.v1", "ak.peer.current_state.read.exact.v1", "ak.edge.applet.ghost.read.resolve.v1", "ak.self.realm_actor.material.read.resolve.v1"):
             with self.subTest(operation=identifier):
                 def mutate(mapping: dict) -> None:
                     row = next(row for row in mapping["operations"] if row["operation_id"] == identifier)
@@ -74,7 +74,7 @@ class OperationErrorMappingAliasTest(unittest.TestCase):
 
     def test_explicit_revision_unavailable_cannot_be_omitted(self) -> None:
         def mutate(mapping: dict) -> None:
-            row = next(row for row in mapping["operations"] if row["operation_id"] == "ak.peer.strand.watch.read.current.v1")
+            row = next(row for row in mapping["operations"] if row["operation_id"] == "ak.peer.current_state.read.exact.v1")
             row["operation_specific"].remove("revision_unavailable")
         self.assertTrue(any("explicit domain error mapping missing: revision_unavailable" in error for error in self.run_gate(mutate)))
 

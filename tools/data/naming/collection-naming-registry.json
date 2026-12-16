@@ -87,16 +87,6 @@
     },
     {
       "file": "account-subscribe-frame.schema.json",
-      "pointer": "/$defs/recipient_delivery_container",
-      "collection_field": "deliveries",
-      "companion_fields": [
-        "limited",
-        "next_cursor"
-      ],
-      "reason": "the named recipient-delivery page owns pagination for DeviceMessage and MLS Welcome items in one ordered queue"
-    },
-    {
-      "file": "account-subscribe-frame.schema.json",
       "pointer": "/$defs/member_roster_entry",
       "collection_field": "handle_claims",
       "companion_fields": [
@@ -116,10 +106,10 @@
     {
       "file": "account-subscribe-frame.schema.json",
       "pointer": "/$defs/member_roster",
-      "collection_field": "entries",
+      "collection_field": "members",
       "companion_fields": [
-        "limited",
-        "next_cursor"
+        "next_cursor",
+        "has_more"
       ],
       "reason": "member roster is an optional named page inside realm_sync_entry; nesting keeps its collection and pagination state under one semantic root"
     },
@@ -199,7 +189,6 @@
       "collection_field": "deliveries",
       "companion_fields": [
         "has_more",
-        "limited",
         "next_cursor"
       ],
       "reason": "recipient-delivery outcome paginates DeviceMessage and MLS Welcome items together"
@@ -247,9 +236,10 @@
     {
       "file": "account-subscribe-frame.schema.json",
       "pointer": "/$defs/realm_list_page",
-      "collection_field": "items",
+      "collection_field": "realms",
       "companion_fields": [
-        "next_cursor"
+        "next_cursor",
+        "has_more"
       ],
       "reason": "Account Realm summaries paginate a frozen account-private snapshot; absence of next_cursor marks its terminal page."
     },
@@ -302,6 +292,16 @@
         "has_more"
       ],
       "reason": "Frozen exact-account read cut, stable ordering, current authorization rechecks and count/bytes bounds under api-conventions section 7.1."
+    },
+    {
+      "file": "identity-resolution.schema.json",
+      "pointer": "/$defs/principal_resolution_audit_evidence",
+      "collection_field": "predecessor_resolution_events",
+      "companion_fields": [
+        "has_more",
+        "next_audit_cursor"
+      ],
+      "reason": "Bound to a single Account PCR lineage. Every predecessor is paired with its covering accepted commit."
     }
   ]
 }

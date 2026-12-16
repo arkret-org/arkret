@@ -455,17 +455,17 @@
     "call_signal_media_selection": {
       "type": "object",
       "required": [
-        "audio",
-        "video"
+        "audio_enabled",
+        "video_enabled"
       ],
       "properties": {
-        "audio": {
+        "audio_enabled": {
           "type": "boolean"
         },
-        "video": {
+        "video_enabled": {
           "type": "boolean"
         },
-        "screen": {
+        "screen_share_enabled": {
           "type": "boolean"
         }
       },
@@ -485,7 +485,7 @@
           "minLength": 1,
           "$ref": "./string-profiles.schema.json#/$defs/non_typed_identifier_floor"
         },
-        "with_audio": {
+        "audio_enabled": {
           "type": "boolean"
         }
       },
@@ -578,19 +578,19 @@
     "call_signal_renegotiate_data": {
       "type": "object",
       "required": [
-        "reason",
-        "ice_restart"
+        "reason_code",
+        "ice_restart_requested"
       ],
       "properties": {
-        "reason": {
+        "reason_code": {
           "enum": [
             "add_track",
             "remove_track",
             "codec_change",
-            "ice_restart"
+            "ice_restart_requested"
           ]
         },
-        "ice_restart": {
+        "ice_restart_requested": {
           "type": "boolean"
         },
         "offer": {

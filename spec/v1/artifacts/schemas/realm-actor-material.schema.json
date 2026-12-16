@@ -54,7 +54,7 @@
           "type": "object",
           "required": [
             "actor_id",
-            "purpose",
+            "material_kind",
             "request_nonce",
             "selectors"
           ],
@@ -62,7 +62,7 @@
             "actor_id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_actor"
             },
-            "purpose": {
+            "material_kind": {
               "const": "current"
             },
             "request_nonce": {
@@ -85,7 +85,7 @@
           "type": "object",
           "required": [
             "actor_id",
-            "purpose",
+            "material_kind",
             "request_nonce",
             "target"
           ],
@@ -93,7 +93,7 @@
             "actor_id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_actor"
             },
-            "purpose": {
+            "material_kind": {
               "const": "event"
             },
             "request_nonce": {
@@ -110,7 +110,7 @@
           "type": "object",
           "required": [
             "actor_id",
-            "purpose",
+            "material_kind",
             "request_nonce",
             "target_request_digest"
           ],
@@ -118,7 +118,7 @@
             "actor_id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_actor"
             },
-            "purpose": {
+            "material_kind": {
               "const": "request_status"
             },
             "request_nonce": {
@@ -135,7 +135,7 @@
           "type": "object",
           "required": [
             "realm_ghost_id",
-            "purpose",
+            "material_kind",
             "request_nonce",
             "selectors"
           ],
@@ -143,7 +143,7 @@
             "realm_ghost_id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_ghost_id"
             },
-            "purpose": {
+            "material_kind": {
               "const": "current"
             },
             "request_nonce": {
@@ -165,7 +165,7 @@
           "type": "object",
           "required": [
             "realm_ghost_id",
-            "purpose",
+            "material_kind",
             "request_nonce",
             "target"
           ],
@@ -173,7 +173,7 @@
             "realm_ghost_id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_ghost_id"
             },
-            "purpose": {
+            "material_kind": {
               "const": "event"
             },
             "request_nonce": {
@@ -320,7 +320,7 @@
         "proposal_ref",
         "device_id",
         "authorization_ref",
-        "authorized_generation_ref",
+        "authorized_device_generation",
         "state",
         "decided_at"
       ],
@@ -337,7 +337,7 @@
         "authorization_ref": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
         },
-        "authorized_generation_ref": {
+        "authorized_device_generation": {
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
@@ -500,7 +500,7 @@
       "type": "object",
       "required": [
         "realm_id",
-        "purpose",
+        "material_kind",
         "request_digest",
         "request_nonce",
         "requester_actor_id",
@@ -519,7 +519,7 @@
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
         },
-        "purpose": {
+        "material_kind": {
           "enum": [
             "current",
             "event",
@@ -581,11 +581,11 @@
             }
           ]
         },
-        "signature": {
-          "$ref": "./detached-object-signature.schema.json#/$defs/realm_actor_material_signature"
-        },
         "realm_ghost_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_ghost_id"
+        },
+        "signature": {
+          "$ref": "./detached-object-signature.schema.json#/$defs/realm_actor_material_signature"
         }
       },
       "additionalProperties": false,
@@ -595,12 +595,12 @@
         {
           "if": {
             "properties": {
-              "purpose": {
+              "material_kind": {
                 "const": "current"
               }
             },
             "required": [
-              "purpose"
+              "material_kind"
             ]
           },
           "then": {
@@ -639,12 +639,12 @@
         {
           "if": {
             "properties": {
-              "purpose": {
+              "material_kind": {
                 "const": "event"
               }
             },
             "required": [
-              "purpose"
+              "material_kind"
             ]
           },
           "then": {
@@ -683,12 +683,12 @@
         {
           "if": {
             "properties": {
-              "purpose": {
+              "material_kind": {
                 "const": "request_status"
               }
             },
             "required": [
-              "purpose"
+              "material_kind"
             ]
           },
           "then": {
@@ -738,7 +738,7 @@
       "type": "object",
       "required": [
         "realm_id",
-        "purpose",
+        "material_kind",
         "request_digest",
         "request_nonce",
         "requester_actor_id",
@@ -756,7 +756,7 @@
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_actor"
         },
-        "purpose": {
+        "material_kind": {
           "enum": [
             "current",
             "event",
@@ -828,12 +828,12 @@
         {
           "if": {
             "properties": {
-              "purpose": {
+              "material_kind": {
                 "const": "current"
               }
             },
             "required": [
-              "purpose"
+              "material_kind"
             ]
           },
           "then": {
@@ -872,12 +872,12 @@
         {
           "if": {
             "properties": {
-              "purpose": {
+              "material_kind": {
                 "const": "event"
               }
             },
             "required": [
-              "purpose"
+              "material_kind"
             ]
           },
           "then": {
@@ -916,12 +916,12 @@
         {
           "if": {
             "properties": {
-              "purpose": {
+              "material_kind": {
                 "const": "request_status"
               }
             },
             "required": [
-              "purpose"
+              "material_kind"
             ]
           },
           "then": {

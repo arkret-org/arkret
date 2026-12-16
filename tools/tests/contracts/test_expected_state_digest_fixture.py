@@ -38,7 +38,7 @@ class ExpectedStateDigestFixtureTest(unittest.TestCase):
         first = self.fixture["cases"][0]
         self.assertEqual(first["inputs"]["frozen_value"], first["digest_input_value"])
         self.assertEqual(first["digest_input_value"]["authority_generation"], "0")
-        self.assertEqual(first["expected_digest"], "sha256:bf339e4a62487a260f19d4f727052e8f7b9f5b19ad713d24635a7a7a8d36c934")
+        self.assertEqual(first["expected_digest"], "sha256:3a3a04f20bb9deaabf9c1fe96b8f787e43ad00499be9cf3dc00f95bdd88ad70c")
 
     def test_decimal_migration_cannot_retain_integer_known_answer(self):
         stale = copy.deepcopy(self.fixture)

@@ -30,7 +30,7 @@ class DirectoryMetadataLintTest(unittest.TestCase):
 
     def test_source_refs_cannot_expand_directory_entry(self):
         def mutate(data):
-            data["$defs"]["public_realm_directory_entry"]["properties"]["source_refs"] = {}
+            data["$defs"]["public_realm_directory_entry"]["properties"]["source_event_ids"] = {}
         self.assertTrue(self.check_mutation("directory-operations.schema.json", mutate))
 
     def test_public_metadata_cannot_gain_membership(self):

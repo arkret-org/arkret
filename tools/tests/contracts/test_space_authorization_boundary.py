@@ -30,17 +30,15 @@ class SpaceAuthorizationBoundaryTests(unittest.TestCase):
                 "space_id": "ak:space:" + "B" * 44}
 
     def test_explicit_space_and_realm_scope_remain_valid(self):
-        for selector in [self.target(), {**self.target(), "match_scope": "exact"},
-                         {"kind": "space", "realm_id": self.target()["realm_id"],
-                          "match_scope": "realm_wide"}]:
+        for selector in [self.target(), {**self.target(), "space_id": "*"}]:
             with self.subTest(selector=selector):
                 self.selector.validate(selector)
                 self.grant_resources.validate([selector])
 
     def test_hierarchy_selector_invalidates_grant_resources(self):
-        for scope in ["children", "subtree"]:
+        for scope in ["exact", "realm_wide", "children", "subtree"]:
             with self.subTest(scope=scope):
-                invalid = {**self.target(), "match_scope": scope}
+                invalid = {**self.target(), "match_kind": scope}
                 self.assertFalse(self.selector.is_valid(invalid))
                 self.assertFalse(self.grant_resources.is_valid([self.target(), invalid]))
 
@@ -51,16 +49,13 @@ class SpaceAuthorizationBoundaryTests(unittest.TestCase):
                 self.assertFalse(self.selector.is_valid(invalid))
 
     def current_space(self):
-        realm = self.target()["realm_id"]
         space = self.target()["space_id"]
         return {
             "selector": {"kind": "space", "space_id": space},
-            "source_stream_ref": {"kind": "realm", "realm_id": realm},
             "revision": {"commit_id": "ak:stream_commit:" + "A" * 44,
                          "stream_position": 7},
             "value": {
-                "schema": "ak.schema.space.v1", "id": space,
-                "realm_id": realm, "kind": "board", "title": "Planning",
+                "kind": "board", "title": "Planning",
                 "created_at": "2026-09-19T00:00:00.017Z",
                 "created_by": {"kind": "account", "account_id": {
                     "principal_id": "ak:did_core:webvh:QmYXuueXFw66Cdv8dXuJpvwRr1yEbA91JS3JuoirU39cRR",
@@ -70,7 +65,11 @@ class SpaceAuthorizationBoundaryTests(unittest.TestCase):
         }
 
     def test_materialized_space_is_readable_through_the_current_state_root(self):
-        self.current.validate(self.current_space())
+        row = self.current_space()
+        self.current.validate(row)
+        for key, value in (("schema", "ak.schema.space.v1"), ("id", self.target()["space_id"]),
+                           ("realm_id", self.target()["realm_id"])):
+            self.assertFalse(self.current.is_valid(dict(row, value=dict(row["value"], **{key: value}))))
 
     def test_space_current_read_keeps_selector_and_value_closed(self):
         row = self.current_space()

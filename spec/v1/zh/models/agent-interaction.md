@@ -34,7 +34,7 @@ Station，不新增 REST endpoint、storage key 或通用 resolver。读取复�
 authorized snapshot／replication，使用同一 Realm stream revision，不造第二份 CAS/version。
 
 admission class `agent_controller_self_authored_proof` MUST 验证 authenticated original requester account、Event account
-author 和 payload.controller_account_id 逐字相等，并验证其 current active Realm membership、Agent exact
+author 的完整 AccountId 逐字相等，控制者账号取自原签 Event author，并验证其 current active Realm membership、Agent exact
 active membership／controller generation、有效 ownership／provisioning／accountability 与设备 producer proof。
 Service author、Agent 自改、第三方管理员及任何 executed_by 代行 MUST 被拒绝；Realm capability 不得替代
 controller 签名或放宽该谓词。动作不授予任何 capability。required authority 未决时 MUST fail closed。

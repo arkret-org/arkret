@@ -75,7 +75,7 @@ def main() -> int:
     if proof["payload_digest"] != core_digest or proof["domain"] != core["domain"]:
         raise SystemExit("HandleClaim proof input does not bind core/domain")
     if set(proof) != {
-        "kind", "verification_method", "payload_digest", "created_at",
+        "verification_method", "payload_digest", "created_at",
         "domain", "audience", "proof_purpose",
     }:
         raise SystemExit("HandleClaim proof signing input is not closed")

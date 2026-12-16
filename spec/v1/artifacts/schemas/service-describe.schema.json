@@ -22,7 +22,7 @@
     "rate_limit_policy",
     "verified_profiles",
     "interop_surfaces",
-    "development_mode",
+    "development_only",
     "supported_operation_bundles",
     "transport_bindings"
   ],
@@ -98,7 +98,7 @@
     },
     "calendar_tzdb_versions": {
       "type": "array",
-      "description": "IANA TZDB release tags this service can execute for calendar schedules, taken from calendar-timezone-registry.json. Required when the service claims a calendar profile. A schedule whose signed tzdb_version is absent here MUST fail closed with calendar_tzdb_mismatch or project its instants as unresolved; the service MUST NOT fall back to a nearby or newer release.",
+      "description": "IANA TZDB release tags this service can execute for calendar schedules, taken from contract-registry.json#/calendar_timezone_registry. Required when the service claims a calendar profile. A schedule whose signed tzdb_version is absent here MUST fail closed with calendar_tzdb_mismatch or project its instants as unresolved; the service MUST NOT fall back to a nearby or newer release.",
       "items": {
         "type": "string",
         "pattern": "^[0-9]{4}[a-z]$"
@@ -179,7 +179,7 @@
           "type": "integer",
           "minimum": 20000,
           "maximum": 120000,
-          "description": "Optional station-tightened outer SignalEnvelope TTL cap (milliseconds) for signal_class=session on POST /_arkret/self/signal (20000..120000). When omitted, the effective cap is the protocol ceiling of 120000ms. Cross-station POST /_arkret/peer/signal always admits up to 120000ms."
+          "description": "Optional station-tightened outer SignalEnvelope TTL cap (milliseconds) for signal_class=session on POST /_arkret/self/signals (20000..120000). When omitted, the effective cap is the protocol ceiling of 120000ms. Cross-station POST /_arkret/peer/signals/relay always admits up to 120000ms."
         }
       },
       "additionalProperties": true
@@ -439,8 +439,8 @@
         "version",
         "private_network_default",
         "protected_purposes",
-        "dns_rebind_protection",
-        "redirect_recheck"
+        "dns_rebind_protection_enabled",
+        "redirect_recheck_required"
       ],
       "properties": {
         "version": {
@@ -524,7 +524,7 @@
                 },
                 "uniqueItems": true
               },
-              "development_mode_only": {
+              "development_only": {
                 "type": "boolean"
               },
               "expires_at": {
@@ -534,10 +534,10 @@
             "additionalProperties": false
           }
         },
-        "dns_rebind_protection": {
+        "dns_rebind_protection_enabled": {
           "type": "boolean"
         },
-        "redirect_recheck": {
+        "redirect_recheck_required": {
           "type": "boolean"
         }
       },
@@ -554,7 +554,7 @@
     },
     "verified_profiles": {
       "type": "array",
-      "description": "Profiles for which a Conformance Verifier run (conformance-suite.md §6.2) has produced a passing verification artifact. Each entry MUST identify the verification run, artifact hash, artifact retrieval reference, verifier DID, verifier signature, and verification timestamp. When the service is in `development_mode=true` this array MUST be empty. Each profile_id MUST occur in supported_profiles and be unique within verified_profiles; consumers MUST verify this relationship and applicable artifact evidence before displaying a verified badge. Evidence alone MUST NOT activate a profile.",
+      "description": "Profiles for which a Conformance Verifier run (conformance-suite.md §6.2) has produced a passing verification artifact. Each entry MUST identify the verification run, artifact hash, artifact retrieval reference, verifier DID, verifier signature, and verification timestamp. When the service is in `development_only=true` this array MUST be empty. Each profile_id MUST occur in supported_profiles and be unique within verified_profiles; consumers MUST verify this relationship and applicable artifact evidence before displaying a verified badge. Evidence alone MUST NOT activate a profile.",
       "items": {
         "type": "object",
         "required": [
@@ -564,8 +564,8 @@
           "artifact_digest",
           "artifact_ref",
           "verifier_id",
-          "signature",
-          "verified_at"
+          "verified_at",
+          "signature"
         ],
         "additionalProperties": true,
         "properties": {
@@ -598,17 +598,17 @@
             "$ref": "./common-ids.schema.json#/$defs/did_core_id",
             "description": "Stable did_core_id of the Conformance Verifier that signed the artifact statement. The artifact's DID URL signing key is verified separately and its canonical bare did MUST project through the registered adapter to this value."
           },
-          "signature": {
-            "type": "string",
-            "minLength": 1,
-            "description": "Signature over profile_id, verification_run_id, artifact_digest, artifact_ref, verifier and timestamp."
-          },
           "verified_at": {
             "$ref": "./time.schema.json#/$defs/timestamp",
             "x-arkret-member-role": "instant"
           },
           "expires_at": {
             "$ref": "./time.schema.json#/$defs/timestamp"
+          },
+          "signature": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Signature over profile_id, verification_run_id, artifact_digest, artifact_ref, verifier and timestamp."
           }
         }
       },
@@ -648,9 +648,9 @@
       },
       "uniqueItems": true
     },
-    "development_mode": {
+    "development_only": {
       "type": "boolean",
-      "description": "Mirror of the service's development_mode flag. When true, `verified_profiles` MUST be empty."
+      "description": "Mirror of the service's development_only flag. When true, `verified_profiles` MUST be empty."
     },
     "supported_operation_bundles": {
       "type": "array",
@@ -753,12 +753,12 @@
     {
       "if": {
         "properties": {
-          "development_mode": {
+          "development_only": {
             "const": true
           }
         },
         "required": [
-          "development_mode"
+          "development_only"
         ]
       },
       "then": {

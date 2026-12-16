@@ -45,7 +45,7 @@ class ExactCurrentStateReadTest(unittest.TestCase):
         sample = next(item for item in cleanup["samples"] if item["name"] == "reactivated_self_after_cache_loss")
         basis = next(case["value"] for case in self.fixture["valid_outcomes"] if case["name"] == "reactivated_self_cleanup_basis")
         self.assertEqual(sample["basis"], basis)
-        self.assertEqual(sample["payload"]["member_id"], basis["selector"]["actor_id"])
+        self.assertEqual(sample["payload"]["member_actor_id"], basis["selector"]["actor_id"])
         self.assertEqual(sample["payload"]["cleanup"]["expected_commit_id"], basis["join_commit_id"])
         schema = {"$ref": "https://arkret.org/v1/schemas/event-payload.schema.json#/$defs/membership_payload"}
         Draft202012Validator(schema, registry=self.resource_registry).validate(sample["payload"])
@@ -117,7 +117,8 @@ class ExactCurrentStateReadTest(unittest.TestCase):
             lambda row: row["selector"]["primary_conflict_domain"].update(unregistered_field=None),
             lambda row: row["selector"].pop("primary_conflict_domain"),
             lambda row: row["value"].update(to_ref="ak:did_core:web:alice.example"),
-            lambda row: row.pop("source_stream_ref"),
+            lambda row: row.update(source_stream_ref={"kind": "realm", "realm_id": "ak:realm:" + "A" * 44}),
+            lambda row: row.pop("revision"),
         ]
         for mutate in mutations:
             invalid = json.loads(json.dumps(entry))

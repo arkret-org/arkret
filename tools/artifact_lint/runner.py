@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from .metadata import check_artifact_metadata
 
-from .semantic_naming import check_semantic_naming, check_protocol_member_contract
+from .semantic_naming import check_semantic_naming
 from .primitive_fixtures import check_named_primitive_fixtures
 from .signal_endpoint import check_signal_endpoint_contract
 
@@ -573,7 +573,6 @@ def main(argv: list[str] | None = None) -> int:
             ("wire_scope", lambda: check_wire_schema_no_bare_scope(lint)),
             ("closed_object_required", lambda: check_closed_object_required_declared(lint)),
             ("semantic_naming", lambda: check_semantic_naming(lint)),
-            ("protocol_member_contract", lambda: check_protocol_member_contract(lint)),
             ("fsm_reachability", lambda: check_fsm_state_reachability(lint)),
             ("read_scope", lambda: check_read_scope_schema_closure(lint)),
             ("signed_objects", lambda: check_signed_object_closure(lint)),

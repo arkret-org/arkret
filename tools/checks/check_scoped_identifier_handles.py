@@ -31,7 +31,7 @@ OWNERS = [
     ('realm-organization-operations.schema.json', '/$defs/realm_organization_relationship_view/properties/statement_id'),
     ('realm-organization-operations.schema.json', '/$defs/realm_organization_relationship_view/properties/supersedes_statement_id'),
     ('realm-organization-operations.schema.json', '/$defs/realm_organization_relationship_view/properties/revokes_statement_id'),
-    ('service-operation-dtos.schema.json', '/$defs/ArkretNativeMediaBackendToken/properties/payload/properties/focus_id'),
+    ('service-operation-dtos.schema.json', '/$defs/NativeMediaBackendToken/properties/payload/properties/focus_id'),
     ('service-operation-dtos.schema.json', '/$defs/CallMediaTokenExchangeResponseBody/properties/focus_id'),
     ('service-operation-dtos.schema.json', '/$defs/CallMediaTokenExchangeRequestBody/properties/focus_id'),
 ]

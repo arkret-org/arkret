@@ -204,7 +204,7 @@ class SecurityTransactionSchemaClosureLintTest(unittest.TestCase):
 
     def test_changed_real_completion_bytes_fails(self) -> None:
         def mutate(fixture):
-            fixture["single_submit_recovery_kat"]["expected_outcome"]["completion_attestation"]["new_model_generation_ref"] += 1
+            fixture["single_submit_recovery_kat"]["expected_outcome"]["completion_attestation"]["new_device_generation"] += 1
         self.assertTrue(any("output mismatch" in error for error in self._lint(fixture_mutation=mutate)))
 
     def test_non_plan_reference_does_not_hide_orphan_prepared_material(self) -> None:

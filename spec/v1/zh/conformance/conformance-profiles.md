@@ -54,7 +54,7 @@ ak.profile.<name>.v<major>
 
 Document、File、Poll 在 v1 MVP 中默认是 extension profile，不是 core 标准对象。实现不得因为未来可能标准化这些类型，就在 v1 wire contract 中要求对端支持专用对象类型。
 
-Core identity conformance 要求 DID Core 解析 / 验证抽象、`did:webvh:1.0`（v1 core 唯一 human 注册锚及 MTI/default service adapter）、`did:web`（只作显式 no-history service adapter；human 注册 MUST 以 `unsupported_did_method` 早拒绝）与 `did:key`（用于 deterministic local expansion、设备/Agent 密钥与 service evidence）。human anchor 的封闭集合只有 `did:webvh`，且 `principal_registration_anchor` 只有 `webvh_registration` 正例；`did:key` 与 `did:web` 均有早拒绝负例。角色资格 MUST 从 `did-method-adapter-registry.json` 的 active adapter 客观属性与 `role_requirements` 推导；profile 的 `allowed_principal_methods` 与 `allowed_service_methods` 是该推导结果的受检副本，不是独立真相源。承担外部身份接纳/解析的 Station、Registry 与独立审计角色 MUST 支持 `did:webvh:1.0` witness / SCID / entry hash chain 验证；full/e2ee 客户端消费自己 Station 的结果，保留 subject、账号、用途与端到端密钥绑定检查，不重放方法历史，MLS roster 也无例外：own Station 验 frozen closure，客户端消费精确 self 公钥结果并独立验治理 manifest、逐条收件站 claim 证明及 RFC leaf，必验 `ak.vector.mls.roster_client_roles.v1`；自己 Station 的首次接入、重连与认证绑定变化也 MUST 按 [server-trusted-results §1.2](../sync/server-trusted-results.md#12-普通客户端的-station-接入normative) 执行，不能以接入为由恢复历史 verifier。符合性验证须覆盖正常首次接入、预配身份不符、认证权威变化、持久状态重载、并发不同绑定不得覆盖和陌生 redirect 拒绝。以下方法证据验证规则约束接纳该外部证据的服务器/审计角色；method evidence 中的 `parameters.method` MUST 精确等于 `did:webvh:1.0`，缺失或未知版本 MUST `unsupported_did_method`，不得按“当前最新版”解释。组织高保证实现 SHOULD 声明 `ak.profile.organization_high_assurance_identity.v1` 并要求 `did:webvh` witness evidence threshold ≥ 1；`watchers` 只按 adapter 登记为 accepted-but-not-consumed，不参与 authorization。AT Protocol 互通实现 SHOULD 额外声明 `ak.profile.public_network_identity.v1` 并支持 `did:plc` adapter；该 adapter 只产生外部 interop claim，不扩展 v1 principal 创建 allowlist。
+Core identity conformance 要求 DID Core 解析 / 验证抽象、`did:webvh:1.0`（v1 core 唯一 human 注册锚及 MTI/default service adapter）、`did:web`（只作显式 no-history service adapter；human 注册 MUST 以 `unsupported_did_method` 早拒绝）与 `did:key`（用于 deterministic local expansion、设备/Agent 密钥与 service evidence）。human anchor 的封闭集合只有 `did:webvh`，且 `principal_registration_anchor` 只有 `webvh_registration` 正例；`did:key` 与 `did:web` 均有早拒绝负例。角色资格 MUST 从 `contract-registry.json#/did_method_adapter_registry` 的 active adapter 客观属性与 `role_requirements` 推导；profile 的 `allowed_principal_methods` 与 `allowed_service_methods` 是该推导结果的受检副本，不是独立真相源。承担外部身份接纳/解析的 Station、Registry 与独立审计角色 MUST 支持 `did:webvh:1.0` witness / SCID / entry hash chain 验证；full/e2ee 客户端消费自己 Station 的结果，保留 subject、账号、用途与端到端密钥绑定检查，不重放方法历史，MLS roster 也无例外：own Station 验 frozen closure，客户端消费精确 self 公钥结果并独立验治理 manifest、逐条收件站 claim 证明及 RFC leaf，必验 `ak.vector.mls.roster_client_roles.v1`；自己 Station 的首次接入、重连与认证绑定变化也 MUST 按 [server-trusted-results §1.2](../sync/server-trusted-results.md#12-普通客户端的-station-接入normative) 执行，不能以接入为由恢复历史 verifier。符合性验证须覆盖正常首次接入、预配身份不符、认证权威变化、持久状态重载、并发不同绑定不得覆盖和陌生 redirect 拒绝。以下方法证据验证规则约束接纳该外部证据的服务器/审计角色；method evidence 中的 `parameters.method` MUST 精确等于 `did:webvh:1.0`，缺失或未知版本 MUST `unsupported_did_method`，不得按“当前最新版”解释。组织高保证实现 SHOULD 声明 `ak.profile.organization_high_assurance_identity.v1` 并要求 `did:webvh` witness evidence threshold ≥ 1；`watchers` 只按 adapter 登记为 accepted-but-not-consumed，不参与 authorization。AT Protocol 互通实现 SHOULD 额外声明 `ak.profile.public_network_identity.v1` 并支持 `did:plc` adapter；该 adapter 只产生外部 interop claim，不扩展 v1 principal 创建 allowlist。
 
 v1 的首轮互操作验收 SHOULD 拆成三个可运行闭环：
 
@@ -76,7 +76,7 @@ Profile 不支持某个标准能力时的默认行为：
 
 机器可读默认行为见 `artifacts/profiles/conformance-profiles.json.default_unsupported_behavior`。其中 `must_not_accept`、`must_fail_closed`、`allowed_results` 等字段用于 conformance lint / test，而不是自由文本提示。
 
-Profile 之间的 `inherits` / `depends_on` / `mutually_exclusive_with` 关系以 DAG 形式集中聚合在 [`artifacts/registry/profiles-dependency-graph.json`](../../artifacts/registry/profiles-dependency-graph.json)（canonical mirror，每次新增或修改 profile 关系时 MUST 同步）。该 graph 用于可视化 DAG 工具与 conformance loader：实现 SHOULD 先按 `inherits` 边做拓扑排序，再按 `depends_on` 检查共生约束，最后按 `mutually_exclusive_with` 检查冲突；任一阶段失败 MUST 拒绝 profile claim。
+Profile 之间的 `inherits` / `depends_on` / `mutually_exclusive_with` 关系以 DAG 形式集中聚合在 [`artifacts/registry/../profiles/conformance-profiles.json#/profile_requirements`](../../artifacts/registry/../profiles/conformance-profiles.json)（canonical mirror，每次新增或修改 profile 关系时 MUST 同步）。该 graph 用于可视化 DAG 工具与 conformance loader：实现 SHOULD 先按 `inherits` 边做拓扑排序，再按 `depends_on` 检查共生约束，最后按 `mutually_exclusive_with` 检查冲突；任一阶段失败 MUST 拒绝 profile claim。
 
 `profile_requirements.enforcement_phases[]` 是封闭执行阶段：`build`、`conformance`、
 `startup_claim_guard`、`peer_eligibility`、`runtime_negotiation`、`runtime_admission`。其中：
@@ -116,7 +116,7 @@ Profile 正文中的 prose MUST 项必须能映射到 `artifacts/profiles/confor
 
 `feature_discovery.required[]` 的名字是 conformance runner 要检查的发现字段、行为断言或 UI/配置证据，不是
 ServiceDescribe feature identity，也不得被生成器合并进 `supported_features`。profile 的运行时 feature 前置只由顶层
-`required_features[]` 表达；其中每一项 MUST 是 `feature-registry.json` 登记的 exact `ak.feature.*.v1`。生成器不得把裸
+`required_features[]` 表达；其中每一项 MUST 是 `contract-registry.json#/feature_registry` 登记的 exact `ak.feature.*.v1`。生成器不得把裸
 assertion 名补前缀、映射为 feature，或为缺失项生成未登记 alias。
 
 ### 2.1.2 可裁剪构建与 profile 声明对账（normative）
@@ -144,7 +144,7 @@ MUST 支持：
 - service DID authentication
 - federation transaction idempotency
 - destination binding 校验
-- 本人 Watch 的 `ak.peer.strand.watch.read.current.v1` 提供／消费、同 cut 肯定前态与最终交付验证（[Strand §8.3.1](../models/strand-and-message.md#831-跨站本人精确-watch-读取normative)）；共享请求／响应及既有 Watch vector 由机器矩阵登记
+- 本人 Watch 的 `ak.peer.current_state.read.exact.v1` 提供／消费、同 cut 肯定前态与最终交付验证（[Strand §8.3.1](../models/strand-and-message.md#831-跨站本人精确-watch-读取normative)）；共享请求／响应及既有 Watch vector 由机器矩阵登记
 - signed Event Envelope 逐条验签与授权
 - `accepted[]` / `rejected[]` / `quarantine[]` 分项结果
 - dependency missing 的 pull / backfill 恢复
@@ -305,7 +305,7 @@ MUST 支持：
 
 - subscribe / sync stream
 - backfill
-- account-aggregate streaming subscription (`GET /_arkret/self/account/subscribe`)
+- account-aggregate streaming subscription (`POST /_arkret/self/account/subscribe`)
 - cursor stability
 - duplicate suppression
 - encrypted payload forwarding
@@ -351,8 +351,8 @@ SHOULD 支持：
 
 MUST 支持：
 
-- `ak.gate.account.command.issue_session_grant.v1` / `/_arkret/gate/account/session-grants` 的规范化签发路径
-- `ak.gate.account.command.refresh_session_grant.v1`、`ak.gate.account.command.revoke_session.v1` 与
+- `ak.gate.account.session_grant.command.issue.v1` / `/_arkret/gate/account/session-grants` 的规范化签发路径
+- `ak.gate.account.session_grant.command.refresh.v1`、`ak.gate.account.session_grant.command.revoke.v1` 与
 - 至少一种登录因子（password / passkey / OIDC / SSO / device pairing / recovery challenge）
 - 短期、audience-bound `ak.session.grant` 签发
 - session_grant TTL 上限远低于 Realm policy review horizon（minutes-to-hours，不得跨越多日）
@@ -365,8 +365,8 @@ MUST 支持：
 
 SHOULD 支持：
 
-- `ak.gate.account.command.issue_session_grant.v1` 规范化 HTTP binding
-- 采用 account-first onboarding 时，完整实现 `ak.gate.account.exchange.create_handoff.v1` → `ak.gate.account.command.register.v1` 单次提交；不得以私有 endpoint、普通 OAuth bearer 或无熵可复用 lease ID 替代
+- `ak.gate.account.session_grant.command.issue.v1` 规范化 HTTP binding
+- 采用 account-first onboarding 时，完整实现 `ak.gate.account.authentication_handoff.exchange.create.v1` → `ak.gate.account.command.register.v1` 单次提交；不得以私有 endpoint、普通 OAuth bearer 或无熵可复用 lease ID 替代
 - DID binding / claim attestation
 
 部署内部认证组件 MUST NOT 声明任何 Arkret role profile，也不得发布独立 service DID、service registration 或 role-local Describe。DID document / key-log 能力只能由 Station 委托给已登记 resolver，并通过 `interop_surfaces[]` 以 `delegated_resolver` 形式声明。
@@ -379,7 +379,7 @@ subject PCR authoring checkpoint 或依赖 grant Event/current state。客户端
 签 holder/request proof；真正的 principal Event 必须由当前获授权客户端 signer 签署，S2S transport proof
 不能替代内层 Event proof。
 
-`development_mode=true` 时，`verified_profiles[]` MUST 为 `[]`（见 `sync/service-surface.md` §3.0）；Conformance Verifier 在 verified-profile suite 通过后才能写入 verified entry。
+`development_only=true` 时，`verified_profiles[]` MUST 为 `[]`（见 `sync/service-surface.md` §3.0）；Conformance Verifier 在 verified-profile suite 通过后才能写入 verified entry。
 
 Release readiness MUST 至少覆盖：签发路径拒绝陌生 audience；returning-human issue 同时验证 AccountHandoff DPoP 与 accepted-device proof 的 request/account/handoff/principal/device/audience/holder/session-intent/时窗绑定；accepted-device key 读取、验签与 current authorization 判定处于同一 linearization；human scope 与 TTL 为 issuer-fixed；issuer domain separation、canonical JWK、ID/JTI recomputation、exact replay/conflict/terminal outcomes；`soft_logged_out` 只能经完整重新认证后的 fresh AccountHandoff 或明确的账户控制动作恢复，而不是 refresh challenge；以及 development mode 下不得声明 verified profile。对应 conformance vector 为 `ak.vector.auth.session_grant_audience_binding.v1`、`ak.vector.session_grant.accepted_device_possession.v1` 与 `ak.vector.auth.session_grant_issuer_record.v1`。
 
@@ -818,10 +818,10 @@ Applet v1 家族适用于运行 Applet 集成服务。`ak.profile.applet_service
 - transaction push per-delivery authentication record（`delivery_authentication_record`）
 - idempotency / replay binding across `Source-Service-ID`、`Destination-Service-ID`、`Idempotency-Key`、canonical body digest and source verification method
 - capability enforcement
-- HTTP message signature verification（RFC 9421；覆盖集的唯一合同是 `ak.http_signature.scenario.applet_transaction.v1`，正文见 [`../extensions/applet-integration.md` §7.3.1](../extensions/applet-integration.md)）
+- HTTP message signature verification（RFC 9421；覆盖集的唯一合同是 `ak.http_signature.scenario.service_to_service.v1`，正文见 [`../extensions/applet-integration.md` §7.3.1](../extensions/applet-integration.md)）
 - event signature verification
 - bot actor attribution
-- `ak.edge.applet.command.transaction.v1` as operation_id only, never as durable Event kind
+- `ak.edge.applet.transaction.command.submit.v1` as operation_id only, never as durable Event kind
 - fail-closed reasons for transaction push: `http_signature_required`、`http_signature_invalid`、`signature_window_invalid`、`duplicate_conflict`、`applet_registration_unauthorized`、`applet_namespace_mismatch`
 
 MUST NOT：
@@ -1071,7 +1071,7 @@ Conformance 面此前全部以部署形态 profile 为单位（`profile_requirem
 - MUST 让 outer shape 与 payload shape 的非法组合无法通过公开构造器产生；raw wire Event 只能进入解析/草稿态，必须显式转换成 immutable verified submission 后才可交给 publication evidence 或 submit API（对应条款 23）。
 - SHOULD 让 describe/ping 的公开消费 API 从 raw JSON bootstrap 判别开始，并只在版本精确匹配后产出 typed service 值；不得提供跳过该判别而直接写入已验证路由缓存的公开入口（对应条款 24）。
 
-声明遵循本节的 SDK MUST 发布符合 [`sdk-conformance-claim.schema.json`](../../artifacts/schemas/sdk-conformance-claim.schema.json)（`ak.schema.sdk_conformance_claim.v1`）的 machine-readable claim；`ak.vector.sdk_conformance.claim_validation.v1` 与 `sdk-conformance-claim-fixture.json` 是其可执行证据。SDK 为每个适用 `AK-SDK-NNN` clause 提供一个 `clause_claims[]` 条目，至少给出 `verdict` 与不可变 `evidence[]` 引用；每条 evidence 都 MUST 携带非零 content digest。V 级证据引用向量结果，A级引用 public API inventory，U 级引用代码 / 配置 / 数据流审计；`not_applicable` 必须携带机器可读理由。SDK release 必须以 `sdk_artifact.uri + sdk_artifact.digest` 绑定确切发布物，同时钉定非零 `specification_revision` 与 `sdk_conformance_contract` 的 canonical digest，防止用新条款解释旧证据或把一份结果移植到另一产物。claim 必须声明 `issued_at`、issuer DID 与 verification method；`proof.signature` 覆盖 UTF-8 `"arkret-sdk-conformance-claim-v1\n"` 加移除顶层 `proof` 后对象的 RFC 8785 JCS bytes，`proof.kid` 必须等于 `issuer.verification_method`。验证器除执行 JSON Schema 外，MUST 验证发布物和证据，按声明的 `specification_revision` 取得对应版本的 `sdk_conformance_contract` 并复算摘要，验证 issuer 当前授权及签名，并执行 clause ID 唯一性与已知 clause 集合检查；任一步失败都不得接受 conformance 声明，遇到重复 clause 时 MUST 拒绝声明并报告重复的条款 ID。验证器还 MUST 按 `sdk_conformance_contract.evidence_coverage_semantics`（`acceptable_set`）强制证据类型覆盖：对每个 `verdict=pass` / `verdict=fail` 的 clause claim，MUST 存在至少一条 evidence，且每条 `evidence[].kind` MUST 属于该 clause 在 contract 中登记的 `required_evidence` 集合；仅由该集合外类型佐证的 pass / fail clause MUST 被拒绝。该检查独立于且叠加于上面的 digest / 签名检查，`required_evidence` 采用可接受集合语义（列出可接受的证据类型，而非要求全部类型齐备）。
+声明遵循本节的 SDK MUST 发布符合 [`sdk-conformance-claim.schema.json`](../../artifacts/schemas/sdk-conformance-claim.schema.json)（`ak.schema.sdk_conformance_claim.v1`）的 machine-readable claim；`ak.vector.sdk_conformance.claim_validation.v1` 与 `sdk-conformance-claim-fixture.json` 是其可执行证据。SDK 为每个适用 `AK-SDK-NNN` clause 提供一个 `clause_claims[]` 条目，至少给出 `verdict` 与不可变 `evidence[]` 引用；每条 evidence 都 MUST 携带非零 content digest。V 级证据引用向量结果，A级引用 public API inventory，U 级引用代码 / 配置 / 数据流审计；`not_applicable` 必须携带机器可读理由。SDK release 必须以 `sdk_artifact.uri + sdk_artifact.digest` 绑定确切发布物，同时钉定非零 `specification_revision` 与 `sdk_conformance_contract` 的 canonical digest，防止用新条款解释旧证据或把一份结果移植到另一产物。claim 必须声明 `issued_at`、issuer DID 与 verification method；`proof.signature` 覆盖 UTF-8 `"arkret-sdk-conformance-claim-v1\n"` 加移除顶层 `proof` 后对象的 RFC 8785 JCS bytes，`proof.verification_method` 必须等于 `issuer.verification_method`。验证器除执行 JSON Schema 外，MUST 验证发布物和证据，按声明的 `specification_revision` 取得对应版本的 `sdk_conformance_contract` 并复算摘要，验证 issuer 当前授权及签名，并执行 clause ID 唯一性与已知 clause 集合检查；任一步失败都不得接受 conformance 声明，遇到重复 clause 时 MUST 拒绝声明并报告重复的条款 ID。验证器还 MUST 按 `sdk_conformance_contract.evidence_coverage_semantics`（`acceptable_set`）强制证据类型覆盖：对每个 `verdict=pass` / `verdict=fail` 的 clause claim，MUST 存在至少一条 evidence，且每条 `evidence[].kind` MUST 属于该 clause 在 contract 中登记的 `required_evidence` 集合；仅由该集合外类型佐证的 pass / fail clause MUST 被拒绝。该检查独立于且叠加于上面的 digest / 签名检查，`required_evidence` 采用可接受集合语义（列出可接受的证据类型，而非要求全部类型齐备）。
 
 ### 23.4 与机读面的关系
 

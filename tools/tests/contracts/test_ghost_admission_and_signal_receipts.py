@@ -81,7 +81,7 @@ def audit_decision(request, context):
         or not context["governor_current"]
     ):
         return "not_found"
-    if request["purpose"] == "current":
+    if request["material_kind"] == "current":
         if request["selectors"][0]["realm_ghost_id"] != target:
             return "not_found"
     elif context["event_ghost_id"] != target:
@@ -140,7 +140,7 @@ class GhostAdmissionAndAuditVectors(unittest.TestCase):
         baseline = self.fixture["audit_context"]
         resource.validate(baseline["grant_resource"])
         self.assertFalse(resource.is_valid({"kind": "realm_ghost", "realm_ghost_id": baseline["event_ghost_id"]["ghost_id"]}))
-        self.assertFalse(resource.is_valid({**baseline["grant_resource"], "match_scope": "realm_wide"}))
+        self.assertFalse(resource.is_valid({**baseline["grant_resource"], "match_kind": "realm_wide"}))
         for case in self.fixture["audit_cases"]:
             with self.subTest(case=case["name"]):
                 inner = self.fixture["audit_requests"][case["purpose"]]
@@ -152,15 +152,19 @@ class GhostAdmissionAndAuditVectors(unittest.TestCase):
         current = self.fixture["audit_requests"]["current"]
         self.assertFalse(request.is_valid({**current, "selectors": []}))
         self.assertFalse(request.is_valid({**current, "selectors": current["selectors"] * 2}))
-        self.assertFalse(request.is_valid({**current, "purpose": "request_status"}))
+        self.assertFalse(request.is_valid({**current, "material_kind": "request_status"}))
 
     def test_create_wire_and_management_review_target_use_the_same_event(self):
         envelope = validator("event-envelope")
-        review = validator("management-review-operations", "management_review_request_body")
+        review = validator("approval-signature", "approval_context")
         request = self.fixture["management_review"]
         event = request["target"]["event"]
         envelope.validate(event)
-        review.validate(request)
+        context = {"context_kind": "management", "management_operation": "map_ghost",
+                   "expected_commit_id": committed()["commit_id"], "effective_scope": request["effective_scope"],
+                   "issued_at": "2026-12-16T00:00:00.000Z", "expires_at": "2026-12-16T01:00:00.000Z"}
+        review.validate(context)
+        self.assertFalse(review.is_valid(request))
         for invalid in (
             {**event, "actor_id": self.fixture["audit_context"]["requester"]},
             {**event, "scope_ref": request["effective_scope"]},
@@ -170,7 +174,7 @@ class GhostAdmissionAndAuditVectors(unittest.TestCase):
             self.assertFalse(envelope.is_valid(invalid))
         for kind in ("ak.realm.actor.create", "ak.realm.ghost.status.set"):
             invalid = {**request, "target": {"kind": "event", "event": {**event, "kind": kind}}}
-            self.assertFalse(review.is_valid(invalid))
+            self.assertFalse(envelope.is_valid(invalid["target"]["event"]))
 
     def test_current_source_is_bound_to_the_signed_material(self):
         response = self.fixture["signed_current"]
@@ -181,7 +185,8 @@ class GhostAdmissionAndAuditVectors(unittest.TestCase):
         entry, = host["material"]["entries"]
         self.assertEqual(entry["source_ref"], committed(4, position=1))
         self.assertEqual(entry["current_state"]["revision"]["commit_id"], entry["source_ref"]["commit_id"])
-        self.assertEqual(entry["current_state"]["source_stream_ref"], entry["source_ref"]["stream_ref"])
+        self.assertNotIn("source_stream_ref", entry["current_state"])
+        self.assertEqual(entry["source_ref"]["stream_ref"], host["control_stream_head"]["stream_ref"])
         self.assertNotEqual(entry["source_ref"], self.fixture["transaction_response"]["committed_event_refs"][0])
         self.assertEqual(host["request_digest"], digest(self.fixture["audit_requests"]["current"]))
         context = "ak.realm_actor_material_signature.v1"
@@ -208,7 +213,7 @@ class SignalBatchResultVectors(unittest.TestCase):
                 schema_valid = schema.is_valid(response)
                 self.assertEqual(schema_valid, case["schema_valid"])
                 if schema_valid:
-                    actual = [(item["scope_ref"], item["envelope_digest"]) for item in response["results"]]
+                    actual = [(item["scope_ref"], item["envelope_digest"]) for item in response["outcomes"]]
                     self.assertEqual(actual == inputs, case["binding_valid"])
-        mixed = fixture["cases"][0]["response"]["results"]
+        mixed = fixture["cases"][0]["response"]["outcomes"]
         self.assertEqual([item["accepted"] for item in mixed], [True, False, True])

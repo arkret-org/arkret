@@ -13,7 +13,7 @@ from tools.artifact_lint import naming_contracts
 from tools.artifact_lint.core import ARTIFACTS
 
 SCHEMA = ARTIFACTS / "schemas" / "current-state.schema.json"
-REGISTRY = ARTIFACTS / "registry" / "current-state-registry.json"
+REGISTRY = ARTIFACTS / "registry" / "contract-registry.json"
 OTHER_SCHEMA = ARTIFACTS / "schemas" / "keys-operations.schema.json"
 
 
@@ -24,7 +24,7 @@ class CurrentStateNamingTest(unittest.TestCase):
         documents = {}
         for path, mutate in mutations.items():
             document = copy.deepcopy(original_load_json(naming_contracts.Lint(), path))
-            mutate(document)
+            mutate(document["current_state_registry"] if path == REGISTRY else document)
             documents[path.resolve()] = document
 
         def load_json_with_mutation(lint, path):

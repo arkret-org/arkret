@@ -41,7 +41,7 @@
       "description": "Canonical closed accountability scope."
     },
     "requested_scope_digest": {
-      "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+      "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
     },
     "selector_visibility": {
       "type": "string",

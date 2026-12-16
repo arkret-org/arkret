@@ -255,7 +255,7 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
 
     def test_p21_known_answer_reference_must_resolve_one_exact_pair(self) -> None:
         self.assert_red(
-            lambda d: _row(d, "ak.contact.request_acceptance_core.v1").__setitem__(
+            lambda d: _row(d, "ak.contact.glare_unconsumed_slot.v1").__setitem__(
                 "known_answer_ref", "fixtures/contact-round-kat.json"
             ),
             "resolves no registered KAT pair",

@@ -84,8 +84,8 @@
       "ak.object.read_metadata",
       "ak.strand.read"
     ],
-    "issuance_operation": "ak.gate.account.command.issue_session_grant.v1",
-    "refresh_operation": "ak.gate.account.command.refresh_session_grant.v1",
+    "issuance_operation": "ak.gate.account.session_grant.command.issue.v1",
+    "refresh_operation": "ak.gate.account.session_grant.command.refresh.v1",
     "scope_addition": "fresh_issue_new_signed_intent",
     "refresh_ceiling": "preserve_predecessor_no_expansion",
     "source_supply": "owning_station_authenticated_current_with_exact_binding",
@@ -122,7 +122,7 @@
   "session_human_approval_contract": {
     "vector_id": "ak.vector.agent_auth.human_approval_required.v1",
     "request_schema": "schemas/service-operation-dtos.schema.json#/$defs/AgentSessionGrantRequestBody",
-    "evidence_member": "approval_evidence_refs",
+    "evidence_member": "approval_evidence_event_ids",
     "evidence_event_kind": "ak.capability.grant",
     "trigger": "only_missing_explicit_owned_agent_grant_with_all_other_current_gates_satisfied",
     "eligible_actions": [
@@ -183,7 +183,7 @@
       "event_kind": "ak.agent.interaction.set",
       "interaction_mode": "public",
       "operation": "ak.peer.events.command.submit.v1",
-      "branch": "authority_forward",
+      "submission_kind": "authority_forward",
       "home_before_first_forward": [
         "original_controller_device_proof",
         "exact_controller_and_agent_accounts",
@@ -207,7 +207,7 @@
       "event_kind": "ak.capability.grant",
       "issuer_authority_ref": "owned_agent",
       "operation": "ak.peer.events.command.submit.v1",
-      "branch": "authority_forward",
+      "submission_kind": "authority_forward",
       "home_before_forward": [
         "original_controller_device_proof",
         "exact_owned_agent",

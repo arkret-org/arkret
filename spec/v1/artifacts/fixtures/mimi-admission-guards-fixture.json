@@ -3,7 +3,7 @@
     "kind": "named_suite",
     "entrypoint": "ak.suite.mimi.admission_guards.v1"
   },
-  "operation_id": "ak.open.mimi.command.submit_message.v1",
+  "operation_id": "ak.peer.mimi.message.command.submit.v1",
   "covers_vectors": [
     "ak.vector.mimi.admission_guards.v1"
   ],
@@ -62,8 +62,8 @@
     {
       "id": "without_encrypted_slots",
       "additional_projected_members": {},
-      "forward_body_digest": "sha256:dac3b698f328b47856c074fa60c6887b6dad82f3df42067dffda7f746c5d5375",
-      "origin_jws": "eyJhbGciOiJFZDI1NTE5In0..Ign4c2yVxsbqZhb6TB_WAMsMV0XdXPC95zEoM6RQ_T6N5_oE86dxjObrnehn-I_NjOTFSvEpKfjCeOMpd_HLBQ"
+      "forward_body_digest": "sha256:18ec805d7ca230d4d1e2704e9e2425cd22d32a41f52543e8a41b1eb2095f7c55",
+      "origin_jws": "eyJhbGciOiJFZDI1NTE5In0..yeNXnAcU2ONoVS9Jx-cruLV-NXoPfLtuXTsw7uEQM7mk3LP5uYh19vIj1RNliBNEbwRbRrj8JIQwaGg6uXK9CA"
     },
     {
       "id": "with_encrypted_slots",
@@ -78,8 +78,8 @@
           "protections_digest": "sha256:a0be1ac6e82a61ce6f7d582881955461e55affe2d12b775f2c90e715c2d7e281"
         }
       },
-      "forward_body_digest": "sha256:3f620fbe4a77877e5de3dcb44d78114f8d84ba0036f12becb3d6f3c990730ad9",
-      "origin_jws": "eyJhbGciOiJFZDI1NTE5In0..h5jf18VJ8M-ofIlJoBetrNo2BSh5uI0euOtWDHj97tiBiAbyoevIfn_CsY0wUg194W7hPj1w7dep9MPgx2EfCQ"
+      "forward_body_digest": "sha256:a60a9be8ea79a873d1892830b63570f91564631543a10ca71376220e4c521422",
+      "origin_jws": "eyJhbGciOiJFZDI1NTE5In0..Vi0H71qIED-7MpUl2K3swKHCvGFjC_cUF3jNzspct3wowDqgTdG9VFWffZX1sNoOs-j0hxcTj3H_BIdw5pbEBQ"
     }
   ]
 }

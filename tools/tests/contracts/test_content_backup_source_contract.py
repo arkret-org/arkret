@@ -39,7 +39,7 @@ def signed_original_and_attestation():
                                                 'key_commitment': key_commitment(key, context)})
         plaintext = ({'kind': 'ak.content.text', 'body': 'original recoverable content', 'format': 'plain'}
                      if index == 0 else {'fields': {'title': 'original metadata'}})
-        envelope['ciphertext'] = b64(AESGCM(key).encrypt(bytes(12), jcs(plaintext), aad(event, envelope, context)))
+        envelope['ciphertext'] = b64(AESGCM(key).encrypt(bytes(12), jcs(plaintext), aad(event, envelope)))
         event['payload'][field] = envelope
     digest = hashlib.sha256(jcs(event)).digest()
     event['event_id'] = 'ak:event:' + b64(b'\x01' + digest)
@@ -49,20 +49,21 @@ def signed_original_and_attestation():
     signer = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(fixture['kat']['signing_seed_hex']))
     signature = signer.sign(jcs(binding))
     event['producer_proof'] = {key: binding[key] for key in ['verification_method', 'created_at']}
-    event['producer_proof'].update({'kind': 'detached_jws', 'jws': b64(b'{"alg":"Ed25519"}') + '..' + b64(signature)})
+    event['producer_proof'].update({'signature': b64(signature)})
     slots = [{'content_path': '/payload/' + key, 'protection': event['payload'][key]['encryption_context']['protection']}
              for key in ['encrypted_content', 'encrypted_metadata']]
     origin = producer['actor_id']['account_id']['station_id']
     service_method = 'did:webvh:z6mkfixturestationexample:station.example#service-key-fixture'
     service = Ed25519PrivateKey.from_private_bytes(bytes([233]) * 32)
-    attestation = {'event_ref': event['event_id'], 'event_original_digest': 'sha256:' + hashlib.sha256(jcs(event)).hexdigest(),
+    attestation = {'event_id': event['event_id'], 'producer_verification_method': event['producer_proof']['verification_method'],
+                   'producer_signature': event['producer_proof']['signature'],
                    'producer': copy.deepcopy(producer), 'effective_scope': event['scope_ref'],
                    'destination_service_id': 'ak:did_core:web:governor.example',
                    'protections_digest': 'sha256:' + hashlib.sha256(jcs(slots)).hexdigest(),
                    'verification_method': service_method, 'attested_at': '2026-11-08T00:00:01.000Z',
                    'expires_at': '2026-11-08T00:05:01.000Z'}
     transcript = b'ak.content.backup_source.v1\n' + jcs(attestation)
-    attestation['signature'] = {'kid': service_method, 'signature_algorithm': 'Ed25519', 'signature': b64(service.sign(transcript))}
+    attestation['signature'] = {'verification_method': service_method, 'signature': b64(service.sign(transcript))}
     origin_key = {'station_id': origin, 'verification_method': service_method,
                   'public_key_base64url': b64(service.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw))}
     return event, attestation, producer, origin_key, transcript, binding
@@ -89,7 +90,7 @@ class ContentBackupSourceContractTest(unittest.TestCase):
                          {'$ref': './content-encryption.schema.json#/$defs/backup_source'})
         self.assertEqual(peer['properties']['content_backup_sources']['maxItems'], 2)
         for branch in peer['oneOf']:
-            if branch['properties']['branch']['const'] != 'authority_forward':
+            if branch['properties']['submission_kind']['const'] != 'authority_forward':
                 self.assertIn({'required': ['content_backup_sources']}, branch['not']['anyOf'])
 
     def slots(self, event):
@@ -133,7 +134,7 @@ class ContentBackupSourceContractTest(unittest.TestCase):
                 self.assertEqual(producer_binding['event_digest'], 'sha256:' + digest.hex())
                 self.assertEqual(producer_binding['verification_method'], event['producer_proof']['verification_method'])
                 Ed25519PublicKey.from_public_bytes(unb64(case['producer']['signature_key_base64url'])).verify(
-                    unb64(event['producer_proof']['jws'].split('..')[1]), bytes.fromhex(case['producer_binding_hex']))
+                    unb64(event['producer_proof']['signature']), bytes.fromhex(case['producer_binding_hex']))
                 for field, expected in [('encrypted_content', self.fixture['kat']), ('encrypted_metadata', self.fixture['metadata_kat'])]:
                     envelope = event['payload'][field]
                     context = copy.deepcopy(expected['content_context'])
@@ -141,17 +142,17 @@ class ContentBackupSourceContractTest(unittest.TestCase):
                     context['content_key_salt'] = envelope['encryption_context']['content_key_salt']
                     key = content_key(bytes.fromhex(self.fixture['kat']['root_hex']), context)
                     self.assertEqual(key_commitment(key, context), envelope['encryption_context']['key_commitment'])
-                    self.assertEqual(AESGCM(key).decrypt(bytes(12), unb64(envelope['ciphertext']), aad(event, envelope, context)).hex(), case['plaintexts_hex'][field])
+                    self.assertEqual(AESGCM(key).decrypt(bytes(12), unb64(envelope['ciphertext']), aad(event, envelope)).hex(), case['plaintexts_hex'][field])
 
     def test_valid_service_signature_cannot_rebind_original_scope_producer_or_destination(self):
         case = self.cases['human']
-        for field in ['event_ref', 'event_original_digest', 'producer', 'effective_scope', 'destination_service_id', 'protections_digest']:
+        for field in ['event_id', 'producer_verification_method', 'producer_signature', 'producer', 'effective_scope', 'destination_service_id', 'protections_digest']:
             changed = copy.deepcopy(case['attestation'])
             if field == 'producer':
-                changed[field]['authorization_event_ref'] = 'ak:event:' + b64(b'\x01' + bytes([19]) * 32)
+                changed[field]['authorization_event_id'] = 'ak:event:' + b64(b'\x01' + bytes([19]) * 32)
             elif field == 'effective_scope':
                 changed[field]['realm_id'] = 'ak:realm:' + b64(b'\x01' + bytes([19]) * 32)
-            elif field == 'event_ref':
+            elif field == 'event_id':
                 changed[field] = 'ak:event:' + b64(b'\x01' + bytes([19]) * 32)
             elif field == 'destination_service_id':
                 changed[field] = 'ak:did_core:web:another-governor.example'
@@ -166,7 +167,7 @@ class ContentBackupSourceContractTest(unittest.TestCase):
         for field in ['proof', 'body', 'metadata', 'unsigned']:
             event = copy.deepcopy(case['event'])
             if field == 'proof':
-                event['producer_proof']['jws'] += 'A'
+                event['producer_proof']['signature'] += 'A'
             elif field == 'unsigned':
                 event['unsigned'] = {'extra': True}
             else:

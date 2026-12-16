@@ -196,12 +196,6 @@
       }
     },
     {
-      "schema_id": "ak.schema.applet_bot_operations.v1",
-      "file": "schemas/applet-bot-operations.schema.json",
-      "status": "active",
-      "description": "Closed post-install Bot creation preview and commit DTOs."
-    },
-    {
       "schema_id": "ak.schema.applet_configuration_operations.v1",
       "status": "active",
       "file": "schemas/applet-configuration-operations.schema.json",
@@ -252,7 +246,7 @@
       "schema_id": "ak.schema.applet_install_operations.v1",
       "file": "schemas/applet-install-operations.schema.json",
       "status": "active",
-      "description": "Closed request/response DTO bundle for ak.self.applet.install.command.prepare.v1 and ak.applet.install."
+      "description": "Closed request/response DTO bundle for ak.self.applet.install.read.preview.v1 and ak.applet.install."
     },
     {
       "schema_id": "ak.schema.applet_install_plan.v1",
@@ -491,13 +485,6 @@
       "fragment": "#/$defs/controller_account_gate_attestation_issue_response_body",
       "status": "active",
       "description": "Byte-stable controller gate issuance outcome; an exact replay returns the original bytes."
-    },
-    {
-      "schema_id": "ak.schema.current_principal_request.v1",
-      "file": "schemas/identity-resolution.schema.json",
-      "fragment": "#/$defs/current_principal_request_body",
-      "status": "active",
-      "description": "Authenticated own-account current principal and unique PCR request."
     },
     {
       "schema_id": "ak.schema.current_principal_response_body.v1",
@@ -741,17 +728,6 @@
       }
     },
     {
-      "schema_id": "ak.schema.identity_link.v1",
-      "file": "schemas/identity-link.schema.json",
-      "status": "active",
-      "description": "Closed canonical historical MLS IdentityLink plaintext; no current identity disclosure authority.",
-      "consumer_binding": {
-        "kind": "mls_encrypted_payload",
-        "selector": "application/vnd.arkret.identity-link+json",
-        "normative_ref": "zh/conformance/conformance-vectors.md#35-consent-与-identity-link"
-      }
-    },
-    {
       "schema_id": "ak.schema.identity_receipt.v1",
       "file": "schemas/identity-receipt.schema.json"
     },
@@ -801,7 +777,7 @@
       "schema_id": "ak.schema.key_backup.v1",
       "file": "schemas/key-backup.schema.json",
       "status": "active",
-      "description": "Encrypted signed append-only key-backup envelope. Its only optional source checkpoint is source_commit_ref{stream_commit_id,device_generation_ref}; source_ref, nested/full CommittedEventRef, string generation, Seal and frontier forms are not v1 wire.",
+      "description": "Encrypted signed append-only key-backup envelope. Its only optional source checkpoint is source_commit_ref{stream_commit_id,device_generation}; source_ref, nested/full CommittedEventRef, string generation, Seal and frontier forms are not v1 wire.",
       "authoring_contract": {
         "canonical_source_field": "source_commit_ref",
         "presence": "optional",
@@ -811,16 +787,16 @@
           "type_name": "KeyBackupSourceCommitRef",
           "required_members": [
             "stream_commit_id",
-            "device_generation_ref"
+            "device_generation"
           ],
           "member_types": {
             "stream_commit_id": "StreamCommitId",
-            "device_generation_ref": "u64_positive_integer"
+            "device_generation": "u64_positive_integer"
           },
           "forbidden_inputs": [
             "source_ref",
             "CommittedEventRef",
-            "string_device_generation_ref",
+            "string_device_generation",
             "seal",
             "frontier_surrogate"
           ]
@@ -842,7 +818,7 @@
       "schema_id": "ak.schema.key_backup_active_series.v1",
       "file": "schemas/key-backup-active-series.schema.json",
       "status": "active",
-      "description": "Signed principal-control record selecting the active backup series for one (actor_id, backup_kind), with the sole source anchor source_commit_ref{stream_commit_id,device_generation_ref}."
+      "description": "Signed principal-control record selecting the active backup series for one (actor_id, backup_kind), with the sole source anchor source_commit_ref{stream_commit_id,device_generation}."
     },
     {
       "schema_id": "ak.schema.key_backup_plaintext.v1",
@@ -1155,7 +1131,7 @@
       "description": "Realm-owned Applet Bot or managed bridge gateway private identity/control contract.",
       "consumer_binding": {
         "kind": "standalone_schema_alias",
-        "selector": "ak.self.realm_actor.read.material.v1",
+        "selector": "ak.self.realm_actor.material.read.resolve.v1",
         "normative_ref": "zh/extensions/realm-actors.md"
       }
     },
@@ -1290,7 +1266,7 @@
       "file": "schemas/realm-read-operations.schema.json",
       "fragment": "#/$defs/realm_stream_page",
       "status": "active",
-      "description": "Paginated ACL-filtered enumeration outcome of one Realm's authority streams: per-stream head_commit_ref, next_position and the caller's readable_floor, plus next_cursor and has_more."
+      "description": "Paginated ACL-filtered enumeration outcome of one Realm's authority streams: per-stream head_commit_id, next_position and the caller's readable_floor, plus next_cursor and has_more."
     },
     {
       "schema_id": "ak.schema.recovery_completion_attestation.v1",
@@ -1374,7 +1350,7 @@
       "schema_id": "ak.schema.service_describe.v1",
       "file": "schemas/service-describe.schema.json",
       "status": "active",
-      "description": "Canonical ServiceDescribe response for ak.server.read.describe.v1 and per-surface describe operations: base service metadata plus exact supported_operation_bundles and claim-level partitions (supported_features / supported_profiles / verified_profiles / interop_surfaces). Directory describe exposes only its public-Realm resource kind, never private policy or resolver configuration. Enforces development_mode=true => verified_profiles=[]. interop_surfaces is limited to external interop surfaces. See service-surface.md §3.0."
+      "description": "Canonical ServiceDescribe response for ak.server.read.describe.v1 and per-surface describe operations: base service metadata plus exact supported_operation_bundles and claim-level partitions (supported_features / supported_profiles / verified_profiles / interop_surfaces). Directory describe exposes only its public-Realm resource kind, never private policy or resolver configuration. Enforces development_only=true => verified_profiles=[]. interop_surfaces is limited to external interop surfaces. See service-surface.md §3.0."
     },
     {
       "schema_id": "ak.schema.service_identity_bundle.v1",

@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 from .core import ARTIFACTS, Lint, load_json, resolve_json_pointer
-from .naming_contracts import resolve_terminal_constraints
+from .naming_contracts import _registered_schema_reference, resolve_terminal_constraints
 
 
 # common-fields.md 2.1.1 distinguishes these materialized objects from artifacts.
@@ -89,6 +89,47 @@ def object_target_contract_errors(documents, catalog):
     return sorted(set(errors))
 
 
+def integer_reference_errors(documents):
+    """Generation counters remain integers even behind nullable rows or shared definitions."""
+    def numeric(file_name, node, seen):
+        if not isinstance(node, dict) or id(node) in seen:
+            return False
+        seen.add(id(node))
+        kinds = node.get("type", [])
+        if isinstance(kinds, str):
+            kinds = [kinds]
+        if ("integer" in kinds or type(node.get("const")) is int
+                or any(type(value) is int for value in node.get("enum", []))):
+            return True
+        if "$ref" in node:
+            target = _registered_schema_reference(documents, file_name, node["$ref"])
+            if target and target[0] in documents:
+                try:
+                    linked = resolve_json_pointer(documents[target[0]], target[1])
+                except (KeyError, TypeError, ValueError):
+                    pass  # Diagnosed by reference closure.
+                else:
+                    if numeric(target[0], linked, seen):
+                        return True
+        return numeric(file_name, node.get("items"), seen) or any(
+            numeric(file_name, branch, seen)
+            for key in ("allOf", "oneOf", "anyOf") for branch in node.get(key, []))
+
+    def walk(file_name, node, path):
+        if isinstance(node, dict):
+            for name, shape in node.get("properties", {}).items():
+                if name.endswith(("_ref", "_refs")) and numeric(file_name, shape, set()):
+                    yield file_name, f"{path}/properties/{name}: integer counters cannot use reference suffixes"
+            for name, child in node.items():
+                yield from walk(file_name, child, f"{path}/{name}")
+        elif isinstance(node, list):
+            for index, child in enumerate(node):
+                yield from walk(file_name, child, f"{path}/{index}")
+
+    for file_name, root in documents.items():
+        yield from walk(file_name, root, "#")
+
+
 def check_object_target_naming(lint: Lint) -> None:
     documents = {path.name: load_json(lint, path)
                  for path in sorted((ARTIFACTS / 'schemas').glob('*.schema.json'))}
@@ -96,5 +137,7 @@ def check_object_target_naming(lint: Lint) -> None:
     catalog = load_json(lint, catalog_path)
     if not isinstance(catalog, dict) or any(not isinstance(value, dict) for value in documents.values()):
         return
+    for name, error in integer_reference_errors(documents):
+        lint.fail(ARTIFACTS / "schemas" / name, error)
     for error in object_target_contract_errors(documents, catalog):
         lint.fail(catalog_path, error)

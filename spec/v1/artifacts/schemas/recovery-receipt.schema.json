@@ -19,8 +19,8 @@
     "new_device_id",
     "identity_model",
     "recovery_authority_kind",
-    "previous_model_generation_ref",
-    "new_model_generation_ref",
+    "previous_device_generation",
+    "new_device_generation",
     "proof_summary",
     "recovery_unit",
     "unlocked_backups",
@@ -89,13 +89,13 @@
       ],
       "description": "did_root is valid only when the accepted PCR policy explicitly enabled that optional factor."
     },
-    "previous_model_generation_ref": {
+    "previous_device_generation": {
       "type": "integer",
       "minimum": 1,
       "maximum": 9007199254740991,
       "description": "PCR device generation snapshotted at recovery-session creation."
     },
-    "new_model_generation_ref": {
+    "new_device_generation": {
       "type": "integer",
       "minimum": 2,
       "maximum": 9007199254740991,
@@ -107,11 +107,11 @@
     "recovery_unit": {
       "type": "object",
       "required": [
-        "predecessor_ref",
+        "predecessor_commit_id",
         "events"
       ],
       "properties": {
-        "predecessor_ref": {
+        "predecessor_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "events": {
@@ -200,7 +200,7 @@
             "pattern": "^ak:backup_series:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
           },
           "ciphertext_digest": {
-            "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+            "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
           }
         },
         "additionalProperties": false

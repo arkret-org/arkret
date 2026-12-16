@@ -16,6 +16,9 @@ Realm join locator 的闭包由 `ak.vector.realm_join_candidate.untrusted_locato
 
 本文中的规范关键字（**MUST** / **SHOULD** / **MAY** 等）按 [`../conformance/normative-language.md`](../conformance/normative-language.md) 解释；仅大写形式具规范约束力。
 
+私有邀请策略替换须核对请求的 `account_id` 与认证账号相等，成功只返回 `revision` 与 `updated_at`。对同一账号串行提交策略替换与 Contact 拒收更新，策略替换不得清除独立生效的拒收事实。修订从 1 开始，内容变更时严格递增，不得回绕。当前内容相同的重试返回已存修订与更新时间。
+
+
 ## 1. 模型
 
 Realm invite 的基础寻址模型是：
@@ -56,7 +59,7 @@ invite/locator 必须携带 `service_resolution` 作为发现载体。可选 tra
 | `kind` | 信任强度 | 说明 |
 | --- | --- | --- |
 | `locator_ref` | 高 | 被邀请方主动生成 / 交付的在线 locator ref。默认推荐。 |
-| `consent_grant` | 高 | 邀请者出示被邀请方主动签发给邀请者的 `ak.consent.replace`（目标包含 `invite`）的 `consent_grant_ref`。信任来源与 `locator_ref` 同构:都是被邀请方主动交付给邀请者的授权材料。已是联系人(互授 invite consent)拉群走此 kind,**无需 locator URL**。 |
+| `consent_grant` | 高 | 邀请者出示被邀请方主动签发给邀请者的 `ak.consent.replace`（目标包含 `invite`）的 `consent_grant_event_id`。信任来源与 `locator_ref` 同构:都是被邀请方主动交付给邀请者的授权材料。已是联系人(互授 invite consent)拉群走此 kind,**无需 locator URL**。 |
 | `shared_realm` | 高 | 邀请者与被邀请者已经同在某个 Realm；接收方按本地 policy 判断该 Realm 是否可信。 |
 | `handle_claim` | 发现信任 | 邀请者通过 verified handle claim 找到 exact `account_id`。它证明 holder 或受信 issuer 将某 handle 披露为可解析入口，但**不**证明 holder 已同意该邀请者联系自己。默认 SHOULD quarantine 或 drop；只有 subject policy 与部署约束都允许时才可 notify。 |
 | `same_station` | 中 / 部署相关 | receiver-only 分类：已验 invite Event 的 `actor_id` 必须是 account Actor，且其 `account_id.station_id` 与 `invite_address.account_id.station_id` 逐字相等。sender 不携带此 evidence。 |
@@ -66,7 +69,7 @@ invite/locator 必须携带 `service_resolution` 作为发现载体。可选 tra
 
 引入信任分档(normative):**高信任档** = `{locator_ref, consent_grant, shared_realm}`;**发现信任档** = `{handle_claim}`;**低信任档** = `{same_station, explicit_address, 无 / 非法 evidence}`。该分档同时决定 §5 的分级披露行为。
 
-`consent_grant` evidence 的接收方验证:`consent_grant_ref` 指向的 `ak.consent.replace` 必须原先由被邀请方(`invite_address.account_id`)为完整 inviter 签发且目标包含 invite；实际接收向其 current authority 检查同 peer 唯一集合当前 invite 条目、窗口与约束。`consent_grant_ref` 只定位授权材料，不能替代当前集合或复活已关闭项。验证通过即按高信任处理。`consent_grant_ref` 校验失败时，接收方 MUST 降级按 `explicit_address`(低信任)处理，MUST NOT 因为携带了 evidence 字段就放行。
+`consent_grant` evidence 的接收方验证:`consent_grant_event_id` 指向的 `ak.consent.replace` 必须原先由被邀请方(`invite_address.account_id`)为完整 inviter 签发且目标包含 invite；实际接收向其 current authority 检查同 peer 唯一集合当前 invite 条目、窗口与约束。`consent_grant_event_id` 只定位授权材料，不能替代当前集合或复活已关闭项。验证通过即按高信任处理。`consent_grant_event_id` 校验失败时，接收方 MUST 降级按 `explicit_address`(低信任)处理，MUST NOT 因为携带了 evidence 字段就放行。
 
 `InviteAddress` 唯一收件身份是 `account_id`。`handle_claim` evidence 的接收方验证：`handle_claim.claim.handle == evidence.handle`，`handle_claim.claim.subject_account_id` MUST 精确等于 `invite_address.account_id`，`handle_claim.status=verified`，`evaluated_at < cache_expires_at` 且当前时刻仍在该 signed freshness window 内，`claim.expires_at` 未过期，`claim.proofs[0..1]` 与顶层 `evidence` 均有效，`revocation` 为 null，且 `claim.issuer_id` / Directory / `claim.visibility` / `claim.audience` 满足该账号的 policy 与部署约束。任何校验失败 MUST 降级按低信任 explicit address 处理；不得从 handle、DID Document 或当前服务补齐 AccountId 分量。
 
@@ -80,15 +83,14 @@ locator 只能由 subject 当前 Station 的认证 self surface 管理；客户�
 
 | operation | HTTP binding | 语义 |
 | --- | --- | --- |
-| `ak.self.invite_locator.command.issue.v1` | `POST /_arkret/self/invite-locators` | 为 session actor 发行新 locator。body 可含 `ttl_ms`（默认 900000，范围 60000..3600000）、`one_time_use`（默认 false）与可选 `display_hint`。`account_id` 与当前 `service_resolution` 均由服务端从认证 session、本机 service identity 和已验证 route record 推导，MUST NOT 由客户端提交。 |
-| `ak.self.invite_locator.command.rotate.v1` | `POST /_arkret/self/invite-locators/rotate` | 在同一 durable transaction 中撤销 `locator_id` 指向的旧 locator 并返回全新 locator/token。旧 locator 不存在、已撤销、已消费或不属于 session actor 时 MUST 返回 `not_found`，不得替调用方泄露归属或状态。 |
+| `ak.self.invite_locator.command.issue.v1` | `POST /_arkret/self/invite-locators` | 为 session actor 发行新 locator。要求 `Idempotency-Key`。body 可含 `replaces_locator_id`、 `ttl_ms`（默认 900000，范围 60000..3600000）、`single_use`（默认 false）与可选 `display_hint`。`account_id` 与当前 `service_resolution` 均由服务端从认证 session、本机 service identity 和已验证 route record 推导，MUST NOT 由客户端提交。 |
 | `ak.self.invite_locator.command.revoke.v1` | `POST /_arkret/self/invite-locators/revoke` | 撤销属于 session actor 的 locator；对同一已撤销 locator 的重复请求是 idempotent success。不存在、不属于 actor 或已消费的 locator 返回 `not_found`。 |
 
-issue / rotate 的成功响应是 `principal-locator.schema.json#/$defs/invite_locator_issue_response_body`，其中 `locator_token` 是以 CSPRNG 生成、至少含 192 bit 熵且只返回一次的 bearer secret；响应 MUST 携带 `Cache-Control: private, no-store`，服务端 MUST NOT 持久化 raw token，任何中间层也不得缓存响应体。revoke 成功响应是 `#/$defs/invite_locator_revoke_response_body`；同一 AccountId 对已撤销 locator 的重试 MUST 返回首次撤销记录的原始 `revoked_at`，不得用重试时刻改写它。这些 self operation 使用普通 session + PoP 写认证；locator 归属绑定 principal account，而不是某个 device/session，因此同一 AccountId 的其它有效 session MAY 轮换或撤销它。
+issue 的成功响应是 `principal-locator.schema.json#/$defs/invite_locator_issue_response_body`，其中 `locator_token` 是以 CSPRNG 生成、至少含 192 bit 熵且每个意图只签发一次的 bearer secret；响应 MUST 携带 `Cache-Control: private, no-store`，服务端 MUST NOT 持久化 raw token，任何中间层也不得缓存响应体。revoke 成功响应是 `#/$defs/invite_locator_revoke_response_body`；同一 AccountId 对已撤销 locator 的重试 MUST 返回首次撤销记录的原始 `revoked_at`，不得用重试时刻改写它。这些 self operation 使用普通 session + PoP 写认证；locator 归属绑定 principal account，而不是某个 device/session，因此同一 AccountId 的其它有效 session MAY 轮换或撤销它。
 
-服务端 durable locator record MUST 至少保存：`locator_id`、`token_digest`（唯一索引）、`account_id`、`service_resolution`、`issued_at`、`expires_at`、`one_time_use`、`display_hint?`、`revoked_at?`、`consumed_at?`。`token_digest` MUST 使用 `sha256:<lowercase_hex>`，raw token MUST NOT 出现在数据库、audit log、analytics、crash report 或 durable event。resolve 成功时，返回的签名 `principal_locator.locator_ref_digest` MUST 精确等于该 record 的 `token_digest`，且 `account_id`、`service_resolution`、有效期与 `display_hint?` 必须从同一 record 派生，不得信任 resolve 调用方输入这些字段。每个 exact AccountId 同时 active locator 的 v1 上限为 16；达到上限时 issue MUST fail closed（`rate_limited` 或 `failed_precondition`），不得隐式撤销调用方未指定的 locator。
+服务端 durable locator record MUST 至少保存：`locator_id`、`token_digest`（唯一索引）、`account_id`、`service_resolution`、`issued_at`、`expires_at`、`single_use`、`display_hint?`、`revoked_at?`、`consumed_at?`。`token_digest` MUST 使用 `sha256:<lowercase_hex>`，raw token MUST NOT 出现在数据库、audit log、analytics、crash report 或 durable event。resolve 成功时，返回的签名 `principal_locator.locator_ref_digest` MUST 精确等于该 record 的 `token_digest`，且 `account_id`、`service_resolution`、有效期与 `display_hint?` 必须从同一 record 派生，不得信任 resolve 调用方输入这些字段。每个 exact AccountId 同时 active locator 的 v1 上限为 16；达到上限时 issue MUST fail closed（`rate_limited` 或 `failed_precondition`），不得隐式撤销调用方未指定的 locator。
 
-rotate 必须是“发行新 token + 原子撤销旧 token”，不另设 refresh alias；客户端点击刷新时调用 rotate，并用返回的新 token 替换进程内显示值。rotate 省略 `ttl_ms` 时 MUST 保留旧 record 的已授予 lifetime（`expires_at - issued_at`），省略 `one_time_use` 时 MUST 保留旧值，省略 `display_hint` 时 MUST 保留旧 hint；仅显式 `display_hint:null` 清除 hint，避免普通刷新静默扩大可用性或丢失展示信息。若 rotate 的 transport outcome 不确定，客户端 MUST NOT 直接调用 issue：它必须先对旧 `locator_id` 调用幂等 revoke，取得成功或可确认的终态，使旧 token 确定失效，再以 fresh request 调用 issue；首次 rotate 若已提交但响应丢失，其不可恢复的新 token 只作为短 TTL orphan 等待过期。`one_time_use=true` 时，resolve 在读取 record、检查 TTL/撤销/策略并准备成功响应的同一原子操作中写入 `consumed_at`；并发 resolve 最多一个成功。消费是 resolve 的内部状态迁移，不定义独立公开 consume operation。
+提供 `replaces_locator_id` 时，服务端必须在同一事务中验证归属、未消费、未过期及未撤销，撤销旧码并签发新码。任一前提不成立统一返回 `not_found`。轮换省略 `ttl_ms` 时 MUST 保留旧 record 的已授予 lifetime（`expires_at - issued_at`），省略 `single_use` 时 MUST 保留旧值，省略 `display_hint` 时 MUST 保留旧 hint；仅显式 `display_hint:null` 清除 hint，避免普通刷新静默扩大可用性或丢失展示信息。每次先验证会话与当前权限，再以完整账号、操作与幂等键查重，最后检查旧码状态。相同意图重试从限时加密重放记录返回原结果，不重复签发或延长有效期。不同意图拒绝为 `duplicate_conflict`。重放记录与状态转换共同提交，禁止明文落盘。新码撤销、消费或过期后停止披露并保留去重墓碑至重试窗口结束。`single_use=true` 时，resolve 在读取 record、检查 TTL/撤销/策略并准备成功响应的同一原子操作中写入 `consumed_at`；并发 resolve 最多一个成功。消费是 resolve 的内部状态迁移，不定义独立公开 consume operation。
 
 ### 3.2 OOB handoff 与 resolve
 
@@ -316,30 +318,27 @@ effective_receive_policy =
 
 ## 7. 私有 Invite Delivery
 
-客户端在 `ak.invite.create` 被邀请方 Station 接受后，必须把 raw
-`introduction_evidence` 交给邀请方 Station 启动私有投递：
+客户端向邀请方 Station 提交私有投递请求：
 
 ```text
 POST /_arkret/self/invites/dispatch
 operation_id = ak.self.invites.command.dispatch.v1
 ```
 
-请求 body 使用 `ak.schema.invite_delivery_request.v1#/$defs/self_invite_dispatch_request_body`，只携
-`schema=ak.schema.invite_delivery_request.v1`、`invite_event_id`、`invite_address`、`introduction_evidence` 与 `idempotency_key`。服务端 MUST 以
-`invite_event_id` 读取自己已接受并持久化的 canonical Event bytes；客户端不得回声、代签、重新 author
-或重建该 Event。Event 未被本服务接受，或持久化 Event 的签署者不等于当前认证 session actor，
-MUST 以 active `failed_precondition` 拒绝；未激活的 `invite_event_unaccepted` 与
-`invite_event_actor_mismatch` 不得发射。两类拒绝 MUST NOT 产生任何投递、outbox
-入队或 holder-private 写入。由于 self wire 不再承载 Event bytes，不存在客户端 Event bytes
-不一致的协议分支。
+请求 body 使用 `ak.schema.invite_delivery_request.v1#/$defs/self_invite_dispatch_request_body`，必含 `schema`、`invite_address`、`introduction_evidence`，且以下二者恰有其一。
 
-这个 self operation 只接受 raw evidence 并启动投递，不把它写入 Realm history。目标
+- 首发携带 `signed_invite_event` 原件。先核验会话主体、邀请目标与证据绑定，仅将已签名的 `ak.invite.create` 送正常 Realm 准入，严格复用签名、权限、去重与 Commit 规则。不得将引介证据写入治理流。
+- 补派携带 `invite_id`。在当前发起人范围内必须唯一命中已接受、仍有效、目标一致的原邀请，不得新建 Event 或延长有效期。
+
+两条路径都必须从持久化的 canonical Event 及 Commit 取证并核对原签署者等于认证会话主体。未接受、冲突或不确定时以 `failed_precondition` 拒绝，禁止投递、outbox 入队与 holder-private 写入。首次提交前持久绑定幂等键、主体及完整请求意图，跨站提交结果未知时按相同 Event 身份对账，确认已提交后原子记录投递任务与幂等结果。私密投递失败不撤销已生效的治理事实。
+
+目标
 `invite_address.account_id.station_id` 等于本机 service id 时，服务端 MUST 从下述接收验证的**第 4 步**开始执行同一套
 验证、receive policy 与 holder-private projection；第 1–3 步是 service-to-service 专属绑定，本地分支
 MUST 以"已认证 self session + 上述两条 accepted-event 前置"作为等价绑定，MUST NOT 合成 federation
 trust header、伪造 peer session 或自签 S2S 认证材料来走 peer 路径。本地已接受 Event 的 producer / admission 验证可以复用其准入结果；两条投递分支均不重放 Realm 授权闭包，也不依赖接收方持有 Realm 状态。目标为其它 Station 时，服务端 MUST 用持久化 Event 与请求中的寻址和 introduction evidence 构造 exact canonical request body，
-交给下述 peer operation，并以 body 内 `idempotency_key` 绑定 durable retry / outbox。客户端在投递结果不确定时 MUST 用同一 body 与同一 `idempotency_key`
-重试，不得替换 evidence 或 `invite_event_id`。
+交给下述 peer operation，并以请求头 `Idempotency-Key` 绑定 durable retry / outbox。客户端在投递结果不确定时 MUST 用同一 body 与同一 `Idempotency-Key`
+重试，不得替换 evidence 或邀请分支及其内容。
 
 邀请方 Station 使用：
 
@@ -355,7 +354,7 @@ request body 为 `ak.schema.invite_delivery_request.v1`。接收方 Station MUST
 1. 验证 service-to-service authentication，绑定 Source/Destination service `did_core_id`、trust domain、Content-Digest 与 idempotency key；接收方从已验证的 exact canonical body bytes 内部计算 request digest。
 2. 验证 `Destination-Service-ID == invite_address.account_id.station_id`。
 3. 验证 `invite_address.service_resolution`，要求完整证据的 `service_id` 等于 `invite_address.account_id.station_id`、adapter 投影 `project(did)` 等于该 `did_core_id`，并校验 freshness、service kind 与实际 target URL；carrier 不能单独授权投递。
-4. 验证 invite_event.kind 为 ak.invite.create、内容绑定的 Event / Invite ID 与 Realm ID，并按 [`federation.md` §3](./federation.md) 的“非治理接收方以治理签名为准”验证：producer proof 自身一致（`event_digest`、`verification_method` 投影与 Account Device fragment）；`invite_commit` 的治理签名有效，且其签发方在已验证的 authority chain 中是当时的 current governance Station；`invite_commit.event_ref` 与 invite Event 逐字对应。接收方不为此查询外站 current Account Device key 或 PCR；新普通 Human Account Device 或 Realm Device Invite MUST 用随附原 fact 核 digest 与 Event Ed，inviter 恰为本站托管账号也使用原不可变事实，不能以 current key 改写历史来源。不得相信发送者自报公钥、仅使用 Source-Service-ID，或要求账号原站在线。保留目标、有效期及重放约束。
+4. 验证 invite_event.kind 为 ak.invite.create、内容绑定的 Event / Invite ID 与 Realm ID，并按 [`federation.md` §3](./federation.md) 的“非治理接收方以治理签名为准”验证：producer proof 自身一致（`event_digest`、`verification_method` 投影与 Account Device fragment）；`invite_commit` 的治理签名有效，且其签发方在已验证的 authority chain 中是当时的 current governance Station；`invite_commit.event_id` 与 invite Event 逐字对应。接收方不为此查询外站 current Account Device key 或 PCR；新普通 Human Account Device 或 Realm Device Invite MUST 用随附原 fact 核 digest 与 Event Ed，inviter 恰为本站托管账号也使用原不可变事实，不能以 current key 改写历史来源。不得相信发送者自报公钥、仅使用 Source-Service-ID，或要求账号原站在线。保留目标、有效期及重放约束。
    投递仅证明已认证发送者发出邀请，**不验证或宣称**其 Realm 管理权限、成员资格或邀请 durable acceptance。接收方 MUST NOT 为投递求值成员级 Realm 授权闭包、要求本地 accepted StreamCommit 或获取 Realm peer dependencies。请求不承载邀请专用 authority-commit bundles；普通 authority-commit、StreamCommit 签名和 signer authority 准入规则保持不变。正常加入 / 同步负责 Realm 授权及 durable acceptance，投递不得物化 Realm、membership、accepted StreamCommit、projection 或 checkpoint。
    本步在 holder 查询、policy、consent、quota 与任何写入之前执行。结构错误返回 schema_violation，无效签名或 proof 绑定返回已注册的 signature_invalid；请求体仍受现有 8 MiB 上限约束。未能验证的 authority ref 不得作为任何可信状态或授权依据。
 5. 验证 `invite_event.payload.invitee_account_id == invite_address.account_id`，必须比较完整 AccountId。
@@ -390,7 +389,7 @@ MUST NOT 成为预览来源；locator 与定位规则见 [`../governance/join-po
   `target.realm_id`、`target.invite_id` 与 `target.authority_locator_hints` 逐字取自 §7 的
   `ak.account.invite_delivery` entry；非邀请目标只携 `realm_id` 与取自 Directory discovery projection 的 hints。
 - 自己的 Station 以 `target.realm_id` 为唯一 Realm scope，用自己生成的 nonce 经
-  `ak.open.realm_authority.read.bundle.v1` 取得 RealmAuthorityBundle，验证 genesis、连续 handoff chain 与未过期的
+  `ak.open.realm_authority_bundle.read.resolve.v1` 取得 RealmAuthorityBundle，验证 genesis、连续 handoff chain 与未过期的
   nonce-bound `current_assertion`，由此确定 current governance Station。该 Station 就是本服务时 MUST 走等价的本地
   路径，MUST NOT 合成 federation trust header 或自签 S2S 材料；否则调用
   `ak.peer.realm_join.read.preview.v1`（`POST /_arkret/peer/realm-joins/preview`），请求体只携 `request_id`、
@@ -405,7 +404,7 @@ current governance Station MUST：
    要求其处于 live 状态并逐字绑定 `requester_account_id` 的完整 AccountId；
 2. 求值 effective `ak.realm.preview_policy` 对该 audience（受邀者或非受邀者）的披露范围，并只按其 `fields` 披露；
 3. 返回 closed `peer_preview_response_body`（`request_id`、`preview`）。响应 MUST NOT 携带 authority bundle、
-   `join_candidates`、`source_refs`、`stale` 或 `divergent`，也 MUST NOT 携带正文历史、成员列表、policy 原文、
+   `join_candidates`、`source_event_ids`、`stale` 或 `divergent`，也 MUST NOT 携带正文历史、成员列表、policy 原文、
    隐藏 edge 或 E2EE 明文。
 
 策略允许但没有可披露内容时，MUST 返回只含必填成员的最小 `preview`，MUST NOT 因此扩张读取。无预览权限（或策略拒绝预览）不表示不能发起入群或敲门申请。未知 Realm、
@@ -426,7 +425,6 @@ current governance Station MUST：
 支持 invite addressing 的 Station MUST 广告能展开出下列精确 `http_json` pair 的 registered operation bundle：
 
 - `ak.self.invite_locator.command.issue.v1`
-- `ak.self.invite_locator.command.rotate.v1`
 - `ak.self.invite_locator.command.revoke.v1`
 - `ak.self.invites.command.dispatch.v1`
 - `ak.open.invite_locator.read.resolve.v1`

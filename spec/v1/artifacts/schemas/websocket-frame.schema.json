@@ -22,14 +22,6 @@
       "type": "string",
       "pattern": "^[A-Za-z0-9._~-]{1,64}$"
     },
-    "operation_id": {
-      "type": "string",
-      "enum": [
-        "ak.self.account.stream.subscribe.v1",
-        "ak.self.committed_event.stream.subscribe.v1",
-        "ak.self.signal.stream.subscribe.v1"
-      ]
-    },
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
     },
@@ -50,7 +42,7 @@
             "after": {
               "$ref": "#/$defs/cursor"
             },
-            "catchup": {
+            "catchup_requested": {
               "type": "boolean"
             },
             "filter": {
@@ -62,7 +54,11 @@
             "realm_list_parameters": {
               "$ref": "./account-subscribe-frame.schema.json#/$defs/realm_list_parameters"
             },
-            "replace_filter": {
+            "filter_replaced": {
+              "type": "boolean",
+              "default": false
+            },
+            "include_authority_signatures": {
               "type": "boolean",
               "default": false
             }
@@ -72,12 +68,12 @@
             {
               "if": {
                 "properties": {
-                  "replace_filter": {
+                  "filter_replaced": {
                     "const": true
                   }
                 },
                 "required": [
-                  "replace_filter"
+                  "filter_replaced"
                 ]
               },
               "then": {
@@ -95,46 +91,7 @@
       ]
     },
     "events_open_parameters": {
-      "type": "object",
-      "properties": {
-        "stream_refs": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 64,
-          "uniqueItems": true,
-          "items": {
-            "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
-          }
-        },
-        "actor_ids": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 256,
-          "uniqueItems": true,
-          "items": {
-            "$ref": "./common-ids.schema.json#/$defs/actor_id"
-          }
-        },
-        "after": {
-          "$ref": "#/$defs/cursor"
-        },
-        "catchup": {
-          "type": "boolean"
-        }
-      },
-      "anyOf": [
-        {
-          "required": [
-            "stream_refs"
-          ]
-        },
-        {
-          "required": [
-            "actor_ids"
-          ]
-        }
-      ],
-      "additionalProperties": false
+      "$ref": "./committed-event-subscribe-frame.schema.json#/$defs/events_subscribe_parameters"
     },
     "signal_open_parameters": {
       "type": "object",
@@ -199,7 +156,6 @@
       "type": "object",
       "required": [
         "kind",
-        "connection_id",
         "max_frame_bytes",
         "max_channel_count",
         "max_connection_pending_bytes",
@@ -212,9 +168,6 @@
       "properties": {
         "kind": {
           "const": "welcome"
-        },
-        "connection_id": {
-          "$ref": "#/$defs/connection_id"
         },
         "max_frame_bytes": {
           "type": "integer",
@@ -349,8 +302,7 @@
       "type": "object",
       "required": [
         "kind",
-        "channel_id",
-        "operation_id"
+        "channel_id"
       ],
       "properties": {
         "kind": {
@@ -358,9 +310,6 @@
         },
         "channel_id": {
           "$ref": "#/$defs/channel_id"
-        },
-        "operation_id": {
-          "$ref": "#/$defs/operation_id"
         }
       },
       "additionalProperties": false
@@ -381,9 +330,31 @@
         },
         "payload": {
           "$ref": "#/$defs/data_payload"
+        },
+        "delivery_authority": {
+          "$ref": "./signal-stream-frame.schema.json#/$defs/delivery_authority"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "payload": {
+            "$ref": "./signal-envelope.schema.json"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "delivery_authority"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "delivery_authority"
+          ]
+        }
+      }
     },
     "data_payload": {
       "oneOf": [
@@ -416,7 +387,7 @@
           ]
         },
         {
-          "$ref": "./signal-stream-frame.schema.json#/$defs/signal"
+          "$ref": "./signal-envelope.schema.json"
         }
       ]
     },
@@ -522,16 +493,12 @@
       "type": "object",
       "required": [
         "kind",
-        "frame_scope",
         "channel_id",
         "payload"
       ],
       "properties": {
         "kind": {
           "const": "control"
-        },
-        "frame_scope": {
-          "const": "channel"
         },
         "channel_id": {
           "$ref": "#/$defs/channel_id"
@@ -546,15 +513,11 @@
       "type": "object",
       "required": [
         "kind",
-        "frame_scope",
         "payload"
       ],
       "properties": {
         "kind": {
           "const": "control"
-        },
-        "frame_scope": {
-          "const": "connection"
         },
         "payload": {
           "$ref": "#/$defs/connection_drain_payload"
@@ -601,16 +564,12 @@
       "type": "object",
       "required": [
         "kind",
-        "frame_scope",
         "channel_id",
         "error"
       ],
       "properties": {
         "kind": {
           "const": "error"
-        },
-        "frame_scope": {
-          "const": "channel"
         },
         "channel_id": {
           "$ref": "#/$defs/channel_id"
@@ -625,15 +584,11 @@
       "type": "object",
       "required": [
         "kind",
-        "frame_scope",
         "error"
       ],
       "properties": {
         "kind": {
           "const": "error"
-        },
-        "frame_scope": {
-          "const": "connection"
         },
         "error": {
           "$ref": "#/$defs/error_body"
@@ -646,7 +601,7 @@
       "required": [
         "kind",
         "channel_id",
-        "reason"
+        "reason_code"
       ],
       "properties": {
         "kind": {
@@ -655,7 +610,7 @@
         "channel_id": {
           "$ref": "#/$defs/channel_id"
         },
-        "reason": {
+        "reason_code": {
           "enum": [
             "client_request",
             "transport_switch"
@@ -669,7 +624,7 @@
       "required": [
         "kind",
         "channel_id",
-        "reason"
+        "reason_code"
       ],
       "properties": {
         "kind": {
@@ -678,7 +633,7 @@
         "channel_id": {
           "$ref": "#/$defs/channel_id"
         },
-        "reason": {
+        "reason_code": {
           "enum": [
             "completed",
             "client_request",
@@ -732,26 +687,18 @@
       "type": "object",
       "required": [
         "kind",
-        "connection_id",
         "nonce",
-        "expires_at",
-        "reason"
+        "expires_at"
       ],
       "properties": {
         "kind": {
           "const": "reauth_required"
-        },
-        "connection_id": {
-          "$ref": "#/$defs/connection_id"
         },
         "nonce": {
           "$ref": "#/$defs/nonce"
         },
         "expires_at": {
           "$ref": "#/$defs/timestamp"
-        },
-        "reason": {
-          "const": "grant_expiring"
         }
       },
       "additionalProperties": false

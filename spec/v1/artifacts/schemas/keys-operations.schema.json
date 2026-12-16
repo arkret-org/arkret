@@ -76,11 +76,11 @@
       "type": "object",
       "description": "Reducer-managed identity-root generation fence for the principal device directory.",
       "required": [
-        "current_device_generation_ref"
+        "current_device_generation"
       ],
       "properties": {
-        "current_device_generation_ref": {
-          "$ref": "./recovery-session.schema.json#/$defs/pcr_generation_ref",
+        "current_device_generation": {
+          "$ref": "./recovery-session.schema.json#/$defs/device_generation",
           "description": "PCR-local monotonic generation; it is not and MUST NOT be derived from a DID versionId."
         }
       },
@@ -109,14 +109,14 @@
     },
     "device_projection_attestation_core": {
       "type": "object",
-      "description": "Origin Station assertion that this exact device projection is the account's current accepted one. It is the whole verification closure of the Station-to-Station device directory read and of the account_device signer evidence: the attested body carries no PCR genesis receipt, no device authorization chain and no accepted StreamCommit, because that material is account-internal governance and is disclosed only through ak.self.identity.read.resolution_audit.v1 under exact current-holder authorization. Required device_authorize_event_id and authorized_generation_ref fields describe the closed shape of a returned usable row; they do not require an unauthorized device to have a partial projection. A device with no current accepted authorization is omitted or reported through the non-enumerating failure shape. attested_at is a monotone freshness marker and, with authorized_generation_ref, is the cache key of device-lifecycle.md section 8.3. The finite owner-transfer peer purpose alone may add owner_transfer_acceptance_intent_digest; this is covered by the unchanged full-wrapper payload_digest and original origin proof. It does not appear in the self verified_device_projection.",
+      "description": "Origin Station assertion that this exact device projection is the account's current accepted one. It is the whole verification closure of the Station-to-Station device directory read and of the account_device signer evidence: the attested body carries no PCR genesis receipt, no device authorization chain and no accepted StreamCommit, because that material is account-internal governance and is disclosed only through ak.self.identity.resolution_audit.read.list.v1 under exact current-holder authorization. Required device_authorize_event_id and authorized_device_generation fields describe the closed shape of a returned usable row; they do not require an unauthorized device to have a partial projection. A device with no current accepted authorization is omitted or reported through the non-enumerating failure shape. attested_at is a monotone freshness marker and, with authorized_device_generation, is the cache key of device-lifecycle.md section 8.3. The finite owner-transfer peer purpose alone may add owner_transfer_acceptance_intent_digest; this is covered by the unchanged full-wrapper payload_digest and original origin proof. It does not appear in the self verified_device_projection.",
       "required": [
         "account_id",
         "device_id",
         "device_signing_key_did",
         "hpke_key",
         "device_authorize_event_id",
-        "authorized_generation_ref",
+        "authorized_device_generation",
         "device_status",
         "attested_at",
         "expires_at",
@@ -140,8 +140,8 @@
           "$ref": "#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
-        "authorized_generation_ref": {
-          "$ref": "./recovery-session.schema.json#/$defs/pcr_generation_ref"
+        "authorized_device_generation": {
+          "$ref": "./recovery-session.schema.json#/$defs/device_generation"
         },
         "device_status": {
           "const": "active",
@@ -205,12 +205,12 @@
     },
     "verified_device_projection": {
       "type": "object",
-      "description": "The device projection a client receives from its own authenticated Station on the self keys/query surface. The values are the ones the Station read out of the origin Station's verified device_projection_attestation; the row therefore carries no origin proof and no wrapper whose only job was to verify that proof, and a client MUST NOT treat this projection as portable evidence about the origin. account_id and device_id are not repeated here: they are the enclosing entry's account_id and the device_keys map key, and the returning Station MUST have checked that the verified attestation named exactly that pair before projecting it. attested_at is the origin's own observation instant, forwarded verbatim; together with authorized_generation_ref it is the cache key of device-lifecycle.md section 8.3. Required device_authorize_event_id and authorized_generation_ref describe the closed shape of a usable row; a device with no current accepted authorization is omitted or reported through the non-enumerating failure shape rather than degraded into a partial projection.",
+      "description": "The device projection a client receives from its own authenticated Station on the self keys/query surface. The values are the ones the Station read out of the origin Station's verified device_projection_attestation; the row therefore carries no origin proof and no wrapper whose only job was to verify that proof, and a client MUST NOT treat this projection as portable evidence about the origin. account_id and device_id are not repeated here: they are the enclosing entry's account_id and the device_keys map key, and the returning Station MUST have checked that the verified attestation named exactly that pair before projecting it. attested_at is the origin's own observation instant, forwarded verbatim; together with authorized_device_generation it is the cache key of device-lifecycle.md section 8.3. Required device_authorize_event_id and authorized_device_generation describe the closed shape of a usable row; a device with no current accepted authorization is omitted or reported through the non-enumerating failure shape rather than degraded into a partial projection.",
       "required": [
         "device_signing_key_did",
         "hpke_key",
         "device_authorize_event_id",
-        "authorized_generation_ref",
+        "authorized_device_generation",
         "device_status",
         "attested_at",
         "expires_at",
@@ -226,8 +226,8 @@
         "device_authorize_event_id": {
           "$ref": "#/$defs/event_id"
         },
-        "authorized_generation_ref": {
-          "$ref": "./recovery-session.schema.json#/$defs/pcr_generation_ref"
+        "authorized_device_generation": {
+          "$ref": "./recovery-session.schema.json#/$defs/device_generation"
         },
         "device_status": {
           "const": "active",
@@ -270,15 +270,15 @@
     },
     "device_key_view": {
       "type": "object",
-      "description": "Per-(account_id, device_id) entry in keys_query_response_body, the client-facing self surface. account_id and device_id are the device_keys entry and map keys, not row fields. The row is the restricted typed result the client's own authenticated Station produces after it verified the origin Station's device_projection_attestation, so it carries the verified projection and the signer_evidence_ref the client actually uses, and never the origin proof or its verification wrapper. A device whose generation is fenced, or which is revoked, is not degraded into a partial row -- it is omitted from device_keys or reported through the non-enumerating failures shape, so an incomplete row can never be mistaken for a usable one.",
+      "description": "Per-(account_id, device_id) entry in keys_query_response_body, the client-facing self surface. account_id and device_id are the device_keys entry and map keys, not row fields. The row is the restricted typed result the client's own authenticated Station produces after it verified the origin Station's device_projection_attestation, so it carries the verified projection and the signer_evidence_id the client actually uses, and never the origin proof or its verification wrapper. A device whose generation is fenced, or which is revoked, is not degraded into a partial row -- it is omitted from device_keys or reported through the non-enumerating failures shape, so an incomplete row can never be mistaken for a usable one.",
       "required": [
-        "signer_evidence_ref",
+        "signer_evidence_id",
         "trust_algorithms",
         "device_projection"
       ],
       "properties": {
-        "signer_evidence_ref": {
-          "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref",
+        "signer_evidence_id": {
+          "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_id",
           "description": "Exact account_device signer evidence the origin Station retained with its Station attester closure before the row was returned. It keeps pointing at that complete immutable evidence object: it is neither recomputed from this pruned projection nor an additional device-authority claim."
         },
         "trust_algorithms": {
@@ -329,13 +329,13 @@
       "type": "object",
       "description": "Per-(account_id, device_id) entry in peer_keys_query_response_body, the Station-to-Station surface. account_id and device_id are the device_keys entry and map keys, not row fields. Every returned row is complete and attested: the origin Station signs the exact projection, so the requesting Station can verify the row without ever seeing PCR material. This is deliberately a different type from the client-facing device_key_view: the signed attestation is the object the requesting Station verifies, and a Station MUST NOT turn an unverified peer row into a client result by dropping its proof. A device whose generation is fenced, or which is revoked, is not degraded into a partial row -- it is omitted from device_keys or reported through the non-enumerating failures shape, so an incomplete row can never be mistaken for a usable one.",
       "required": [
-        "signer_evidence_ref",
+        "signer_evidence_id",
         "trust_algorithms",
         "device_projection_attestation"
       ],
       "properties": {
-        "signer_evidence_ref": {
-          "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref",
+        "signer_evidence_id": {
+          "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_id",
           "description": "Exact account_device signer evidence retained with its Station attester closure before this row is returned. Its embedded attestation equals this row's attestation byte for byte; the ref is not an additional device-authority claim."
         },
         "trust_algorithms": {
@@ -347,7 +347,7 @@
         },
         "device_projection_attestation": {
           "$ref": "#/$defs/device_projection_attestation",
-          "description": "Origin-Station signature over the authoritative device projection. Consumers read device_signing_key_did, hpke_key, device_status, device_authorize_event_id and authorized_generation_ref from the verified attestation. Its account_id and device_id MUST match the enclosing result group and device key; its signer MUST project onto account_id.station_id."
+          "description": "Origin-Station signature over the authoritative device projection. Consumers read device_signing_key_did, hpke_key, device_status, device_authorize_event_id and authorized_device_generation from the verified attestation. Its account_id and device_id MUST match the enclosing result group and device key; its signer MUST project onto account_id.station_id."
         }
       },
       "additionalProperties": false,
@@ -482,27 +482,13 @@
           "maximum": 9007199254740991
         },
         "supersedes_id": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "$ref": "#/$defs/backup_id"
-            }
-          ]
+          "$ref": "#/$defs/backup_id"
         },
         "supersedes_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "expires_at": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/timestamp"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "$ref": "#/$defs/timestamp"
         },
         "created_at": {
           "$ref": "#/$defs/timestamp"
@@ -511,16 +497,16 @@
           "$ref": "#/$defs/timestamp"
         },
         "ciphertext_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "encryption": {
           "type": "object",
           "description": "Non-secret recipient metadata so the client can categorize a backup (recovery_public_key vs passphrase_kdf vs secret_storage_key) without downloading the ciphertext. The aead/kdf material is withheld from the list summary.",
           "required": [
-            "recipient_method"
+            "recipient_kind"
           ],
           "properties": {
-            "recipient_method": {
+            "recipient_kind": {
               "type": "string",
               "enum": [
                 "passphrase_kdf",
@@ -974,7 +960,7 @@
               "$ref": "#/$defs/backup_id"
             },
             "ciphertext_digest": {
-              "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+              "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
             }
           },
           "additionalProperties": false,
@@ -1000,7 +986,7 @@
               "$ref": "#/$defs/backup_id"
             },
             "ciphertext_digest": {
-              "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+              "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
             },
             "admission": {
               "$ref": "#/$defs/realm_actor_content_backup_admission"
@@ -1040,7 +1026,33 @@
       },
       "additionalProperties": false,
       "description": "Bounded Account Station metadata page with the current accepted secret_storage backup-class pointer, independent of list filters. key-management.md section 7.6.1 fixes cursor and unknown-state semantics.",
-      "x-arkret-name-role": "page"
+      "x-arkret-name-role": "page",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "has_more": {
+                "const": true
+              }
+            },
+            "required": [
+              "has_more"
+            ]
+          },
+          "then": {
+            "required": [
+              "next_cursor"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      ]
     },
     "keys_backups_unlock_request_body": {
       "type": "object",
@@ -1057,7 +1069,7 @@
     },
     "keys_backups_issue_delete_challenge_request_body": {
       "type": "object",
-      "description": "Request body for ak.self.keys.backups.command.issue_delete_challenge.v1. An authorized retry for the same (account_id, backup_id, request_id) MUST return the original unexpired, unconsumed challenge. After consumption or expiry the same issuance MUST return conflict without replacing the record. A fresh challenge requires a new request_id.",
+      "description": "Request body for ak.self.keys.backup.delete_challenge.command.issue.v1. An authorized retry for the same (account_id, backup_id, request_id) MUST return the original unexpired, unconsumed challenge. After consumption or expiry the same issuance MUST return conflict without replacing the record. A fresh challenge requires a new request_id.",
       "required": [
         "request_id"
       ],
@@ -1096,7 +1108,7 @@
           "description": "Exactly 32 CSPRNG octets encoded as canonical unpadded Base64URL. The service atomically binds and consumes this one unpredictable challenge with the complete existing operation context."
         },
         "operation": {
-          "const": "ak.self.keys.backups.command.delete.v1"
+          "const": "ak.self.keys.backups.command.erase.v1"
         },
         "account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id",
@@ -1127,7 +1139,7 @@
     },
     "keys_backups_delete_request_body": {
       "type": "object",
-      "description": "Request body for ak.self.keys.backups.command.delete.v1. The service verifies the referenced challenge against the current caller/path/service, verifies the high-risk proof over the canonical delete-intent transcript, and consumes the challenge in the same transaction as the successful delete. A byte-identical network retry returns the stored terminal outcome without re-admitting the consumed challenge; the same request_id with a different canonical digest is a duplicate conflict.",
+      "description": "Request body for ak.self.keys.backups.command.erase.v1. The service verifies the referenced challenge against the current caller/path/service, verifies the high-risk proof over the canonical delete-intent transcript, and consumes the challenge in the same transaction as the successful delete. A byte-identical network retry returns the stored terminal outcome without re-admitting the consumed challenge; the same request_id with a different canonical digest is a duplicate conflict.",
       "required": [
         "request_id",
         "challenge_id",
@@ -1143,11 +1155,11 @@
           "maxLength": 128,
           "description": "Exact echo of the server-issued challenge_id being consumed."
         },
-        "proof": {
-          "$ref": "#/$defs/keys_backups_delete_proof"
-        },
         "reason": {
           "$ref": "string-profiles.schema.json#/$defs/audit_reason_text"
+        },
+        "proof": {
+          "$ref": "#/$defs/keys_backups_delete_proof"
         }
       },
       "additionalProperties": false
@@ -1169,10 +1181,10 @@
           "$ref": "./security-transaction.schema.json#/$defs/transaction_id"
         },
         "transaction_request_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "prepared_plan_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "series": {
           "type": "array",
@@ -1272,7 +1284,7 @@
           "required": [
             "request_id",
             "kind",
-            "purpose",
+            "unlock_kind",
             "realm_actor_id",
             "effective_scope",
             "envelope_digest"
@@ -1287,7 +1299,7 @@
                 "realm_actor_manager"
               ]
             },
-            "purpose": {
+            "unlock_kind": {
               "enum": [
                 "series_predecessor",
                 "archive_recovery"
@@ -1335,14 +1347,14 @@
               },
               "then": {
                 "properties": {
-                  "purpose": {
+                  "unlock_kind": {
                     "const": "series_predecessor"
                   }
                 }
               },
               "else": {
                 "properties": {
-                  "purpose": {
+                  "unlock_kind": {
                     "const": "archive_recovery"
                   }
                 }
@@ -1419,7 +1431,7 @@
           "$ref": "./agent-operations.schema.json#/$defs/backup_series_id"
         },
         "ciphertext_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "content_history": {
           "$ref": "./content-encryption.schema.json#/$defs/history_backup_access"
@@ -1477,7 +1489,7 @@
         "device_signing_key_did",
         "hpke_key",
         "device_authorize_event_id",
-        "authorized_generation_ref",
+        "authorized_device_generation",
         "device_status",
         "attested_at",
         "expires_at",
@@ -1502,8 +1514,8 @@
           "$ref": "#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
-        "authorized_generation_ref": {
-          "$ref": "./recovery-session.schema.json#/$defs/pcr_generation_ref"
+        "authorized_device_generation": {
+          "$ref": "./recovery-session.schema.json#/$defs/device_generation"
         },
         "device_status": {
           "const": "active",
@@ -1643,11 +1655,11 @@
         {
           "type": "object",
           "required": [
-            "purpose",
+            "query_kind",
             "realm_actor_id"
           ],
           "properties": {
-            "purpose": {
+            "query_kind": {
               "const": "series_predecessor"
             },
             "realm_actor_id": {
@@ -1660,11 +1672,11 @@
         {
           "type": "object",
           "required": [
-            "purpose",
+            "query_kind",
             "realm_actor_id"
           ],
           "properties": {
-            "purpose": {
+            "query_kind": {
               "const": "archive_inventory"
             },
             "realm_actor_id": {
@@ -1698,13 +1710,13 @@
           "type": "object",
           "required": [
             "realm_id",
-            "start_event_ref"
+            "start_event_id"
           ],
           "properties": {
             "realm_id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_id"
             },
-            "start_event_ref": {
+            "start_event_id": {
               "$ref": "./common-ids.schema.json#/$defs/event_id"
             }
           },
@@ -2044,7 +2056,7 @@
     "realm_actor_archive_inventory_page": {
       "type": "object",
       "required": [
-        "purpose",
+        "query_kind",
         "realm_actor_id",
         "manager_ref",
         "archive_revision",
@@ -2053,7 +2065,7 @@
         "has_more"
       ],
       "properties": {
-        "purpose": {
+        "query_kind": {
           "const": "archive_inventory"
         },
         "realm_actor_id": {
@@ -2416,17 +2428,10 @@
           "maximum": 9007199254740991
         },
         "supersedes_id": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "$ref": "#/$defs/backup_id"
-            }
-          ]
+          "$ref": "#/$defs/backup_id"
         },
         "supersedes_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "created_at": {
           "$ref": "#/$defs/timestamp"
@@ -2435,17 +2440,17 @@
           "$ref": "#/$defs/timestamp"
         },
         "ciphertext_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "encryption": {
           "type": "object",
           "required": [
-            "recipient_method",
+            "recipient_kind",
             "recipient_key_ref",
             "hpke_suite"
           ],
           "properties": {
-            "recipient_method": {
+            "recipient_kind": {
               "const": "realm_actor_recovery"
             },
             "recipient_key_ref": {
@@ -2541,7 +2546,7 @@
                 "signature_proof": {
                   "not": {
                     "required": [
-                      "agent_authorization_event_ref"
+                      "agent_authorization_event_id"
                     ]
                   }
                 }
@@ -2759,14 +2764,14 @@
     "realm_actor_backup_series_head_response_body": {
       "type": "object",
       "required": [
-        "purpose",
+        "query_kind",
         "realm_actor_id",
         "effective_scope",
         "active_series",
         "backup_heads"
       ],
       "properties": {
-        "purpose": {
+        "query_kind": {
           "const": "series_predecessor"
         },
         "realm_actor_id": {
@@ -2826,7 +2831,7 @@
         "series_id",
         "ciphertext_digest",
         "kind",
-        "purpose",
+        "unlock_kind",
         "realm_actor_id",
         "effective_scope",
         "manager_ref",
@@ -2873,7 +2878,7 @@
           "$ref": "./agent-operations.schema.json#/$defs/backup_series_id"
         },
         "ciphertext_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "kind": {
           "enum": [
@@ -2881,7 +2886,7 @@
             "realm_actor_manager"
           ]
         },
-        "purpose": {
+        "unlock_kind": {
           "enum": [
             "series_predecessor",
             "archive_recovery"
@@ -2949,7 +2954,7 @@
           },
           "then": {
             "properties": {
-              "purpose": {
+              "unlock_kind": {
                 "const": "series_predecessor"
               }
             },
@@ -2961,7 +2966,7 @@
           },
           "else": {
             "properties": {
-              "purpose": {
+              "unlock_kind": {
                 "const": "archive_recovery"
               }
             },
@@ -3031,7 +3036,7 @@
           "$ref": "#/$defs/backup_id"
         },
         "supersedes_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "recovery_policy_ref": {
           "$ref": "./recovery-policy.schema.json#/$defs/recovery_policy_ref"
@@ -3100,7 +3105,7 @@
           "properties": {
             "signature_proof": {
               "required": [
-                "agent_authorization_event_ref"
+                "agent_authorization_event_id"
               ]
             }
           }
@@ -3148,7 +3153,7 @@
       "required": [
         "backup_id",
         "agent_account_id",
-        "agent_authorization_event_ref",
+        "agent_authorization_event_id",
         "agent_authorization_commit_id",
         "verification_method",
         "public_key_base64url"
@@ -3160,8 +3165,8 @@
         "agent_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id"
         },
-        "agent_authorization_event_ref": {
-          "$ref": "./key-backup.schema.json#/properties/signature_proof/properties/agent_authorization_event_ref"
+        "agent_authorization_event_id": {
+          "$ref": "./key-backup.schema.json#/properties/signature_proof/properties/agent_authorization_event_id"
         },
         "agent_authorization_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
@@ -3180,7 +3185,7 @@
       "type": "object",
       "required": [
         "realm_id",
-        "start_event_ref",
+        "start_event_id",
         "series_id",
         "series_sequence",
         "recovery_policy_ref",
@@ -3190,7 +3195,7 @@
         "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
-        "start_event_ref": {
+        "start_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "series_id": {
@@ -3205,7 +3210,7 @@
           "$ref": "#/$defs/backup_id"
         },
         "supersedes_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "recovery_policy_ref": {
           "$ref": "./recovery-policy.schema.json#/$defs/recovery_policy_ref"

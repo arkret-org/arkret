@@ -99,7 +99,7 @@
           "type": "object",
           "description": "Six-field SFrame exporter Context for a direct Call leg with no committed session_focus.",
           "required": [
-            "mode",
+            "frame_key_kind",
             "scope_ref",
             "call_id",
             "epoch_id",
@@ -107,7 +107,7 @@
             "endpoint"
           ],
           "properties": {
-            "mode": {
+            "frame_key_kind": {
               "const": "direct"
             },
             "scope_ref": {
@@ -132,7 +132,7 @@
           "type": "object",
           "description": "Seven-field SFrame exporter Context for an SFU, MCU, or committed session_focus Call leg, cross-checked against the verified call_roster entry and participant_binding.",
           "required": [
-            "mode",
+            "frame_key_kind",
             "scope_ref",
             "call_id",
             "focus_id",
@@ -141,7 +141,7 @@
             "endpoint"
           ],
           "properties": {
-            "mode": {
+            "frame_key_kind": {
               "const": "focus"
             },
             "scope_ref": {

@@ -90,7 +90,7 @@ class KeyBackupEnvelopeSourceAnchorGateTest(unittest.TestCase):
     def test_generation_cannot_become_string(self) -> None:
         def mutate(documents: dict) -> None:
             anchor = documents[gate.ENVELOPE_SCHEMA.resolve()]["properties"]["source_commit_ref"]
-            anchor["properties"]["device_generation_ref"] = {"type": "string"}
+            anchor["properties"]["device_generation"] = {"type": "string"}
 
         self.assert_red(mutate, "positive integer PCR generation")
 

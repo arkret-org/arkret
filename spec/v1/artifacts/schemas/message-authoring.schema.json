@@ -7,15 +7,15 @@
     "message_encryption_context": {
       "type": "object",
       "required": [
-        "scheme",
+        "encryption_profile",
         "effective_scope",
         "sender_domain",
         "producer",
         "outer_event_digest"
       ],
       "properties": {
-        "scheme": {
-          "$ref": "./encrypted-envelope.schema.json#/properties/encryption_scheme"
+        "encryption_profile": {
+          "$ref": "./encrypted-envelope.schema.json#/properties/encryption_profile"
         },
         "effective_scope": {
           "$ref": "./event-envelope.schema.json#/properties/scope_ref"
@@ -47,10 +47,10 @@
               "const": "plaintext"
             },
             "content": {
-              "$ref": "./event-payload.schema.json#/$defs/content_block"
+              "$ref": "./message.schema.json#/$defs/content_block"
             },
             "metadata": {
-              "$ref": "./event-payload.schema.json#/$defs/message_metadata",
+              "$ref": "./message.schema.json#/$defs/message_metadata",
               "not": {
                 "anyOf": [
                   {
@@ -118,7 +118,7 @@
           "$ref": "./event-payload.schema.json#/$defs/message_create_payload/properties/reply_to_id"
         },
         "sidecar_exchange_ref": {
-          "$ref": "./event-payload.schema.json#/$defs/message_metadata/properties/sidecar_exchange_ref"
+          "$ref": "./message.schema.json#/$defs/message_metadata/properties/sidecar_exchange_ref"
         },
         "sidecar_exchange_binding": {
           "$ref": "./sidecar-event-exchange-binding.schema.json"

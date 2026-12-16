@@ -46,10 +46,10 @@ class ReactionSelfRemoveAcrossWindowsTest(unittest.TestCase):
                     "encrypted_payload": {
                         "version": "1.0",
                         "content_type": "application/json",
-                        "encryption_scheme": "ak.encryption.epoch_content_aead.v1",
+                        "encryption_profile": "ak.encryption.epoch_content_aead.v1",
                         "encryption_context": {
                             "epoch": "1",
-                            "group_state_ref": ev_id,
+                            "group_state_event_id": ev_id,
                             "routing_context": {
                                 "target_ref": TARGET,
                                 "routing_tag": exact_self["key"],
@@ -60,7 +60,7 @@ class ReactionSelfRemoveAcrossWindowsTest(unittest.TestCase):
                             "protection": {
                                 "root_refs": ["sha256:" + "1" * 64],
                                 "blob_refs": [],
-                                "backup_refs": [],
+                                "backup_ids": [],
                             },
                         },
                         "ciphertext": "YWJj",

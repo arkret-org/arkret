@@ -134,7 +134,7 @@ class SchemaValueAuthorityPointersTest(unittest.TestCase):
             "const": "ak.mls.commit",
             "x-arkret-value-ownership": {
                 "class": "namespaced_symbol",
-                "authority": "mls-commit-submission.schema.json#/properties/idempotency_key",
+                "authority": "mls-commit-submission.schema.json#/properties/commit_event",
                 "owner": owner,
                 "values": ["ak.mls.commit"],
             },

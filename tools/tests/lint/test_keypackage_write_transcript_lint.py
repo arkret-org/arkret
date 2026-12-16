@@ -67,7 +67,6 @@ class KeyPackageWriteTranscriptLintTest(unittest.TestCase):
                 "principal_id": "ak:did_core:did:webvh:z6mkfixtureagentexample:agent.example",
                 "station_id": "ak:did_core:did:webvh:z6mkfixtureps:ps.example",
             }
-            self._resign(fixture, case)
 
         errors = self._lint_mutation(mutate)
         self.assertTrue(
@@ -100,8 +99,8 @@ class KeyPackageWriteTranscriptLintTest(unittest.TestCase):
 
     def test_case_cannot_switch_operation(self) -> None:
         def mutate(fixture):
-            case = self._case(fixture, "revoke_with_reason")
-            case["operation_id"] = "ak.self.keys.keypackages.command.consume.v1"
+            case = self._case(fixture, "consume_single_claim")
+            case["operation_id"] = "ak.self.keys.keypackages.command.revoke.v1"
             case["domain"] = case["operation_id"] + "\n"
             self._resign(fixture, case)
 
@@ -117,21 +116,21 @@ class KeyPackageWriteTranscriptLintTest(unittest.TestCase):
 
     def test_stale_canonical_jcs_fails(self) -> None:
         def mutate(fixture):
-            self._case(fixture, "revoke_with_reason")["canonical_jcs"] += " "
+            self._case(fixture, "consume_single_claim")["canonical_jcs"] += " "
 
         errors = self._lint_mutation(mutate)
         self.assertTrue(any("canonical_jcs" in error for error in errors), errors)
 
     def test_stale_signing_input_fails(self) -> None:
         def mutate(fixture):
-            self._case(fixture, "revoke_with_reason")["signing_input_base64url"] = "AA"
+            self._case(fixture, "consume_single_claim")["signing_input_base64url"] = "AA"
 
         errors = self._lint_mutation(mutate)
         self.assertTrue(any("signing_input_base64url" in error for error in errors), errors)
 
     def test_invalid_signature_fails(self) -> None:
         def mutate(fixture):
-            self._case(fixture, "revoke_with_reason")["signature"] = base64.urlsafe_b64encode(
+            self._case(fixture, "consume_single_claim")["signature"] = base64.urlsafe_b64encode(
                 b"\x00" * 64
             ).rstrip(b"=").decode("ascii")
 
@@ -140,7 +139,7 @@ class KeyPackageWriteTranscriptLintTest(unittest.TestCase):
 
     def test_regenerator_updates_invalid_case_transcript_without_repairing_signature(self) -> None:
         fixture = json.loads(FIXTURE.read_text(encoding="utf-8"))
-        case = copy.deepcopy(self._case(fixture, "revoke_with_reason"))
+        case = copy.deepcopy(self._case(fixture, "consume_single_claim"))
         case["name"] = "intentionally_invalid_signature"
         case["expect_invalid_signature"] = True
         case["canonical_jcs"] = "stale"

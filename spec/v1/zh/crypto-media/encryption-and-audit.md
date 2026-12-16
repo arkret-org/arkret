@@ -8,6 +8,8 @@ sidebar:
   label: Encryption & MLS
 ---
 
+同层强制携带 `effective_scope` 的名册读取、组材料读取、名册清单、入群预约、叶分配与接收端耐久回执，必须从该精确作用域按登记算法导出组标识，不得再传 `mls_group_id`。接收方始终校验 MLS 原始字节内的组标识与导出结果相同，且与创世锚、纪元、服务授权一致。签名覆盖实际紧凑对象，不注入多余的组标识。仅含预期范围的独立领取证明保留原始组标识。
+
 ## 0. 规范语言
 
 本文中的规范关键字按 [conformance/normative-language.md](../conformance/normative-language.md) 解释。
@@ -63,7 +65,6 @@ client 使用 `client_mls_commit_submission` specialization，MUST 内联携带 
 MlsCommitSubmission {
   commit_event
   welcomes[]
-  idempotency_key
   mls_group_state_material
   approval_signatures[]?
 }
@@ -78,8 +79,8 @@ C 转发完整原序票数组，在签 producer evidence 前将其纳入 `forwar
 grant／治理上下文、审批人资格、票龄与唯一审批人阈值逐项验证。
 Direct 仍先执行专用资格门；携带通用票不能授权 Direct 写入。原生 recovery 提交禁止此字段。
 
-每条 delivery 至少包含 `welcome_id`、`effective_scope`、`commit_event_ref`、
-recipient actor 与 endpoint、`keypackage_claim_ref`、canonical ciphertext 和 producer proof。客户端在首次网络
+每条 delivery 至少包含 `welcome_id`、`effective_scope`、`commit_event_id`、
+recipient actor 与 endpoint、`keypackage_claim_id`、canonical ciphertext 和 producer proof。客户端在首次网络
 副作用前原子保存 exact Commit Event、post-Commit private state 与全部 delivery material。
 
 治理 Station MUST 在同一数据库事务中：
@@ -112,7 +113,7 @@ destination 是 recipient 的 Account Station），因此由提交者站通过 `
 Station 在接纳事务内离线验证全部 `mls_add_claim_sources[]`（见下文「接纳时冻结的完整 leaf authority 取证」）、核验每条 delivery 的
 全部绑定、重入成员的 `target_membership_commit_id` 与 2 MiB 名册页预算，在同一事务原子冻结每条 Add 的历史名册原件，并把该
 delivery 原样写入指向该 routing service 的 outbox intent。该 intent 的 `committed_replication` item 除 source
-Event 与 `StreamCommit` 外携必填 `genesis_event_ref` 和 `welcomes[]`：前者是治理 Station 在原 Commit 接纳
+Event 与 `StreamCommit` 外携必填 `genesis_event_id` 和 `welcomes[]`：前者是治理 Station 在原 Commit 接纳
 cut 从该 effective scope、`mls_group_id` 的已接受 Genesis provenance 冻结的唯一 Genesis EventId，后者恰为
 该 service 托管的 recipient 的全部 delivery，按 submission 中的顺序；
 目标集中没有该 service 时整个 submission 以不带 reason 的 `failed_precondition` 零写入。成员 Station 是这些 claim 的
@@ -136,9 +137,9 @@ G MUST 在接纳事务内以原生已生效排除事实和最新树重算非空�
 
 仅可逆 archive 或 freeze 放行此修复及必要验证材料，不解冻、不扩权。治理交接封写、治理双签分叉冻结或不可逆终态优先，均不得执行。成员站离线本身不构成排除事实。
 
-**定向读取纯排除目标（normative）。** `ak.self.mls.read.removal_targets.v1` 经当前认证的准确端点发起。归属站以 `ak.peer.mls.read.removal_targets.v1` 向当前治理站转取并证明已认证的调用者、端点和授权实例，治理站核来源站资格及该绑定。同站本地执行相同检查，个人 Sidecar 仅由 H 处理。两者均按 `mls-roster-authority.schema.json` 的 `mls_removal_targets_read_request_body` 和 `mls_removal_targets_read_response_body`。不得接受无调用者的复制请求。读取和交付时均核当前权限，不能凭父流订阅、同账号其他设备或先前投影取得结果。
+**定向读取纯排除目标（normative）。** `ak.self.mls.removal_target.read.resolve.v1` 经当前认证的准确端点发起。归属站以 `ak.peer.mls.removal_target.read.resolve.v1` 向当前治理站转取并证明已认证的调用者、端点和授权实例，治理站核来源站资格及该绑定。同站本地执行相同检查，个人 Sidecar 仅由 H 处理。两者均按 `mls-roster-authority.schema.json` 的 `mls_removal_targets_read_request_body` 和 `mls_removal_targets_read_response_body`。不得接受无调用者的复制请求。读取和交付时均核当前权限，不能凭父流订阅、同账号其他设备或先前投影取得结果。
 
-普通分支禁止携带 `recovery_authorization_event_ref`。Collaboration 和 Direct 按上述各自资格，个人 Sidecar 仅按该流已有清理权限，通话按 [Call 生命周期](./call-state.md) 的合法留存端资格。恢复例外分支请求与响应均须携带该引用，逐字匹配本人本次 replacement 授权，仅在已入树后返回本人被替换的旧叶。不得披露他人恢复授权、失权原因、私有清单或设备目录。两分支都拒绝待移除端。不得借局部清理解除其他排除义务。
+普通分支禁止携带 `recovery_authorization_event_id`。Collaboration 和 Direct 按上述各自资格，个人 Sidecar 仅按该流已有清理权限，通话按 [Call 生命周期](./call-state.md) 的合法留存端资格。恢复例外分支请求与响应均须携带该引用，逐字匹配本人本次 replacement 授权，仅在已入树后返回本人被替换的旧叶。不得披露他人恢复授权、失权原因、私有清单或设备目录。两分支都拒绝待移除端。不得借局部清理解除其他排除义务。
 
 治理站在同一原生切面核精确作用域、创世、获胜基线、树、epoch 与两项持钥修订，原样绑定请求各项。按本分支全部已生效排除事实与当前非空叶的授权来源求交，`removal_leaf_indices` 为 uint32 升序无重复的完整集合，多次失权须合并。仅领取未入树者单独封禁。已证无目标才返回空数组，空数组不解除发送屏障。无权或未知返回 `not_found`，合法端基线过期、缺证或矛盾返回 `revision_unavailable`，不得返回部分集合。
 
@@ -201,17 +202,17 @@ Event／StreamCommit／public group current 在同一接纳事务完成；拒绝
 **接纳时冻结的完整 leaf authority 取证（normative）**：接收方不得用 RFC `BasicCredential.identity`、leaf
 位置或自己的 KeyPackage claim 推断其它已占用 leaf 的 endpoint 授权。为消除“远端 Add 已接纳后收件站永久离线或竞态撤权导致全群名册永久 `revision_unavailable`”的故障耦合，并使治理 Station 在三站分离拓扑下也能在接纳前独立核验重新入群的领取原件，v1 不采用接纳后异步回传证明（不登记接纳后 Add 证明操作）：
 
-1. **领取时签发单条可移植证明**：收件站 H（Realm actor 为当时治理 Station）在 KeyPackage claim 原子 CAS 事务内，为每条 `keypackage_claim_record` 同步签署独立的 `keypackage_claim_attestation`（签名输入为 `UTF8("ak.keypackage_claim_attestation.v1\n") + JCS(attestation 去掉 signature)`，见 [`device-lifecycle.md` §9.2.3](./device-lifecycle.md)），绑定 `issuer_station_id`、`source_station_id`、`claim_request_id`、`request_digest`、`claim_id`、`intended_scope`、`mls_group_id`、原请求携带的 `target_membership_commit_id`（若有）、`requester_actor_id`、`actor_id`、`endpoint`、`authorization_event_ref`、`keypackage_ref`、`leaf_signature_key_base64url`、`claim_authority_ref`（仅 Realm actor）、`claimed_at` 与 `expires_at`；它不携带也不泄露同一 claim batch 内未加入该 group 的其它 KeyPackage。
+1. **领取时签发单条可移植证明**：收件站 H（Realm actor 为当时治理 Station）在 KeyPackage claim 原子 CAS 事务内，为每条 `keypackage_claim_record` 同步签署独立的 `keypackage_claim_attestation`（签名输入为 `UTF8("ak.keypackage_claim_attestation.v1\n") + JCS(attestation 去掉 signature)`，见 [`device-lifecycle.md` §9.2.3](./device-lifecycle.md)），绑定 `issuer_station_id`、`source_station_id`、`claim_request_id`、`request_digest`、`claim_id`、`intended_scope`、`mls_group_id`、原请求携带的 `target_membership_commit_id`（若有）、`requester_actor_id`、`actor_id`、`endpoint`、`authorization_event_id`、`keypackage_ref`、`leaf_signature_key_base64url`、`claim_authority_ref`（仅 Realm actor）、`claimed_at` 与 `expires_at`；它不携带也不泄露同一 claim batch 内未加入该 group 的其它 KeyPackage。
 2. **提交时按拓扑供给证据**：
    - 同站收件人（`H == G`）：治理 Station 直接从本地 claim ledger 与自身在 `claimed_at` 的 `AuthenticatedServiceResolution` 读取并核验原 `claim_attestation`，不依赖请求附带证据。
    - 提交者站即治理站（`C == G` 且 `H != G`）：治理 Station 作为原 claim `source_id`，直接复用自己在领取响应时已验证并耐久保存的该条 `claim_attestation` 与 `claim_issuer_resolution`。同一 Realm Device 请求者经合法治理交接后，由后继 G 按 realm-actors §11.3 复用实际导入的原领取，保留历史 source。
    - 三站分离或外站提交跨站收件人（`C != G` 且 `H != G`）：转发站 C MUST 在 `ak.peer.events.command.submit.v1` 的 `authority_forward` `mls_submission` 分支携带 `mls_add_claim_sources[]`，按 `welcomes[]` 中跨站收件人的精确相对次序一对一提供 `{claim_attestation, claim_issuer_resolution}`，且在构造 `producer_device_evidence` 之前冻结（纳入原 `forward_body_digest`）；无跨站收件人或 `welcomes` 为空时 MUST 省略 `mls_add_claim_sources`。客户端不在 `self/events` 自报该字段，也不新增跨站实时查询。
 3. **接纳事务内离线验签与原子冻结**：治理 Station 在接纳 `ak.mls.commit` 产生任何写入前，对每条 Add 对应的 `claim_attestation` 与 `claim_issuer_resolution` 逐项验证：
-   - `claim_issuer_resolution.service_id == claim_attestation.issuer_station_id`、`service_kind == "station"`，离线验证完整 method-native 历史、`claimed_at` 时刻的 `assertionMethod` 及 `claim_attestation.signature`；不得从 `kid` 或 DID 托管域发起首次网络解析，也不得将历史 closure 写入当前路由缓存；
+   - `claim_issuer_resolution.service_id == claim_attestation.issuer_station_id`、`service_kind == "station"`，离线验证完整 method-native 历史、`claimed_at` 时刻的 `assertionMethod` 及 `claim_attestation.signature`；不得从 `verification_method` 或 DID 托管域发起首次网络解析，也不得将历史 closure 写入当前路由缓存；
    - Account／Agent 的 `issuer_station_id` 逐字等于 `actor_id` 的权威路由站 H；Realm actor 按 [Realm actors §11](../extensions/realm-actors.md#11-mls-领取与跨治理交接续跑) 验证 `claim_authority_ref`、同 Realm 连续交接链与已导入私有 claim ledger；外站转发时 `source_station_id` MUST 等于已认证 `Source-Service-ID`；
-   - `intended_scope`、`mls_group_id`、`requester_actor_id`（等于 `commit_event.actor_id`）、`claim_id`（等于 `welcome.keypackage_claim_ref`）、`actor_id`、`endpoint`、`keypackage_ref`（等于 Add Proposal 中 `KeyPackage` 原始字节的 `SHA-256`）及 `leaf_signature_key_base64url` 与本次 Commit 唯一被消费的 Add Proposal 及对应 Welcome 逐字相等；
+   - `intended_scope`、`mls_group_id`、`requester_actor_id`（等于 `commit_event.actor_id`）、`claim_id`（等于 `welcome.keypackage_claim_id`）、`actor_id`、`endpoint`、`keypackage_ref`（等于 Add Proposal 中 `KeyPackage` 原始字节的 `SHA-256`）及 `leaf_signature_key_base64url` 与本次 Commit 唯一被消费的 Add Proposal 及对应 Welcome 逐字相等；
    - 普通 Human Device 入群领取的 Add，或 `claim_attestation` 携带 `target_membership_commit_id`，或该 `actor_id` 在本 scope 的 `mls_membership_departures` 存在任何前序离群／剔除记录（重新入群），则 `target_membership_commit_id` MUST 存在且逐字等于治理 Station 锁定事务切面下该成员当前的有效 join `StreamCommitId`（且严格晚于最近一次离群）；不得用跨站时间戳比较代替该因果绑定；除明确适用专用非 Human 首加预领取合同的初次 join 外，若成员资格在 KeyPackage 领取请求与 Commit 接纳之间发生改变（例如已离群、或离群后再次重入使当前有效 join `StreamCommitId` 推进），治理 Station MUST 在该锁内事务以 `failed_precondition` 零写入拒绝整笔 Commit（Event／StreamCommit／group state／roster／Welcome 均不落盘），调用方 MUST 以新的 `claim_request_id` 重新发起绑定新 `target_membership_commit_id` 的 KeyPackage 领取，并用新的 `event_id` 与 `welcome_id` 提交新 Commit，不得复用旧 `claim_id` 或旧 `claim_attestation`；
-   - 治理 Station 在最终接纳锁内按 device-lifecycle §9.2.5 选定并签入 committed_at 的时刻严格早于 `claim_attestation.expires_at`（同站收件人另核本地 claim 尚处 live 且未绑定其它 Welcome），且 `(effective_scope, claim_id)` 未曾被本群另一笔已接纳 Commit／Welcome 消费（重复 `claim_id` 以 `duplicate_conflict` 零写入拒绝，兼容 `last_resort=true` 每次独立分配 `claim_id`）；
+   - 治理 Station 在最终接纳锁内按 device-lifecycle §9.2.5 选定并签入 committed_at 的时刻严格早于 `claim_attestation.expires_at`（同站收件人另核本地 claim 尚处 live 且未绑定其它 Welcome），且 `(effective_scope, claim_id)` 未曾被本群另一笔已接纳 Commit／Welcome 消费（重复 `claim_id` 以 `duplicate_conflict` 零写入拒绝，兼容 `last_resort_only=true` 每次独立分配 `claim_id`）；
    - 预检完整 `roster_add_record`（含 `proposal_wire_base64url`、`claim_attestation`、`claim_issuer_resolution`）及 `roster_manifest`／`self_roster_read_response_body` 公钥投影是否可装入 2 MiB 页上限，超限直接零写入拒绝。
    - 全部通过后，治理 Station 在**同一 Commit 接纳事务**内原子持久化 consumed Proposal provenance、已用 `claim_id` 唯一槽位、`claim_attestation` 与完整冻结 `claim_issuer_resolution`。已接纳 Commit 不再因收件站事后离线、丢包或撤销竞态而缺少名册原件；缺证据、错世代或混用原件只拒绝包含该成员 Add 的那笔提交，不影响其他成员收发、首次合法加入、不含该成员的 Add 或纯 Remove 换钥。
 
@@ -233,11 +234,11 @@ Sidecar仅含同H的本人/自有Agent，H检查其native参与意图，G检查�
 各方职责内所需来源缺失时拒绝对应新业务/供给；不能将本不负责的H私有事实未知当作G必须新增查询的理由。
 服务角色或HTTP签名不授予额外lookup/内容披露权限。已披露secret无法追溯召回，恶意获权成员主动泄密也不在本合同保证内。
 
-`ak.self.mls.read.roster_authority.v1` 经成员的 Account Station 用
-`ak.peer.mls.read.roster_authority.v1` 向治理 Station 取得同一 accepted group／epoch cut 的完整历史
+`ak.self.mls.roster_authority.read.resolve.v1` 经成员的 Account Station 用
+`ak.peer.mls.roster_authority.read.resolve.v1` 向治理 Station 取得同一 accepted group／epoch cut 的完整历史
 provenance。self 使用封闭的 `mls_member_roster_authority_read_request_body`，按顺序提交
-`effective_scope`、`mls_group_id`、`target_commit_event_ref`、`target_epoch`、`caller_actor_id` 及可选
-`cursor`，不接受调用方的 `genesis_event_ref`。Account Station 绑定自己的认证会话与完整 ActorId，
+`effective_scope`、`target_commit_event_id`、`target_epoch`、`caller_actor_id` 及可选
+`cursor`，不接受调用方的 `genesis_event_id`。Account Station 绑定自己的认证会话与完整 ActorId，
 在同一授权读取 cut 核验目标后，从 exact scope/group 的已接纳 typed current 或治理方已签署并耐久
 冻结的 replica Genesis provenance 得到唯一 Genesis；两者同时存在时必须一致。缺失或冲突使已授权
 请求 `revision_unavailable`，无权或不可见目标仍为 `not_found`。Station 将该 Genesis 与原目标选择器
@@ -261,7 +262,7 @@ G 须修复可重建的本地索引。其他已有完整可验证状态的设备
 | peer 页的 next_cursor | 固定保守预留 6,146 字节；共享 ASCII cursor 最长 5,472 字符，含 JSON 引号实际最多 5,474 字节 |
 | self 外层 manifest_signing_key.verification_method | 13,826 字节，2,304 个 Unicode 码点各最多 6 字节，另加引号 |
 
-首次接纳还须核新增后记录总数在上述安全整数上界内。治理站必须使用符合名册专用上限的历史 assertion method 签发 manifest，设立、轮换或合法交接治理签名 key 时须保有这样的可用方法。`signature.kid` 须为已登记 DID URL，最多 2,304 个码点，Ed25519 签名为固定 86 个无填充 base64url 字符。该上限仅约束 manifest 及其同值 self 投影。收件站已冻结的原签方法标识在 Add record 和 self 公钥条目中按其实际完整编码分别计入。32,768 字节足以容纳一个 2,304 码点的 kid、治理站与最长 Account caller 共三个各至多 512 码点的 DID core、固定长度的 Realm／Blob／Event 引用、合法 scope、uint64 epoch、两个安全整数计数及其余封闭成员；实际签发与读取仍须验证 manifest 和两个完整响应的上限。接纳预算采用固定预留，签发分页仍按真实编码装入最长前缀。
+首次接纳还须核新增后记录总数在上述安全整数上界内。治理站必须使用符合名册专用上限的历史 assertion method 签发 manifest，设立、轮换或合法交接治理签名 key 时须保有这样的可用方法。`signature.verification_method` 须为已登记 DID URL，最多 2,304 个码点，Ed25519 签名为固定 86 个无填充 base64url 字符。该上限仅约束 manifest 及其同值 self 投影。收件站已冻结的原签方法标识在 Add record 和 self 公钥条目中按其实际完整编码分别计入。32,768 字节足以容纳一个 2,304 码点的 verification_method、治理站与最长 Account caller 共三个各至多 512 码点的 DID core、固定长度的 Realm／Blob／Event 引用、合法 scope、uint64 epoch、两个安全整数计数及其余封闭成员；实际签发与读取仍须验证 manifest 和两个完整响应的上限。接纳预算采用固定预留，签发分页仍按真实编码装入最长前缀。
 
 每条历史 Add 的完整 `claim_issuer_resolution` 仅随这条受权记录披露，不提供按 Station ID 独立枚举的读面；
 虽然 service resolution 本身可公开取得，该记录揭示某个 scope 的历史收件站拓扑，故必须服从上述
@@ -274,13 +275,13 @@ verifier；不允许用 manifest 签名代替收件站 `claim_attestation` 签�
 作 domain-separated 签名；分页只传输同一冻结集合，客户端须收齐、验签并重算 digest，拒绝重复、跳页或
 不同 cut。两条 Blob ref 必须从 exact accepted Genesis payload 取出，不得从当前 epoch 的 public tree、
 Welcome、调用方输入或缺证据的历史投影反推；治理 Station 在签名每页 manifest 前核对，缺原始依据时
-整份 roster 为 `revision_unavailable`。epoch 0 的 `target_commit_event_ref` 与 `authority_head_commit_event_ref` 均填写该 Genesis
+整份 roster 为 `revision_unavailable`。epoch 0 的 `target_commit_event_id` 与 `authority_head_commit_event_id` 均填写该 Genesis
 Event ref；其它 epoch 的目标 ref 必须是产生目标 epoch 的 accepted Commit Event，head ref 是签发时
 同一 group 的最新 accepted Commit Event。冻结集合的唯一Genesis／历史Add／恢复recovery全序、原来源及self key对应按content-history §9。治理
 Station 在签 manifest 前按完整 canonical JSON 响应的 2 MiB 上限确定页边界：每页取从下一个
 未返回记录开始、peer 页与下述完整 self 公钥投影两者均在该上限内可容纳的最长连续前缀，
 记录数为 1..256；不得截断单条或跳项。self 预算包括 wrapper、manifest 公钥与每条 Add 的
-`claim_attestation_signing_key` 精确公钥条目；verification method 直接取原签名 kid，公钥均为 43 字符，因此治理 Station 可
+`claim_attestation_signing_key` 精确公钥条目；verification method 直接取原签名 verification_method，公钥均为 43 字符，因此治理 Station 可
 在分页前计算该投影的精确编码大小。Account Station MUST 重验两者上限，不得自行分裂治理页。
 `page_count` 是按该确定性边界得到的页数，不由 `ceil(total_record_count/256)` 推算。计算页边界时须计入
 最终签名 manifest、`page_index` 与 `next_cursor` 的编码大小；签名后若最终页超限，必须重算并
@@ -295,7 +296,7 @@ Station 在签 manifest 前按完整 canonical JSON 响应的 2 MiB 上限确定
 请求没有调用方选择的 page size；服务端
 必须按最终 2 MiB 响应上限自动选择完整记录前缀。若一条完整记录连同必需的签名 manifest 与
 分页 envelope 仍超限，已授权请求 MUST 整份 `revision_unavailable`，不得裁剪 closure、返回部分
-roster、跳项或让客户端改用从 `kid` 推导的 URL 取证。
+roster、跳项或让客户端改用从 `verification_method` 推导的 URL 取证。
 每条 Add record 的 `commit_stream_position` 与 `epoch` 是该 accepted Commit 的精确流位置与新周期；`consumed_proposal_ordinal` 是该 accepted Commit `proposals[]` 中从零开始、
 计入所有 Proposal kind 的原位置；`sender_actor_id` 是上述已验 Member sender 的完整 ActorId；
 `proposal_wire_base64url` 是该位置**内联** RFC 9420 `Proposal` body 的精确 TLS bytes 的无填充
@@ -343,8 +344,8 @@ peer 返回原 `roster_read_response_body`；self 返回封闭 `self_roster_read
 generation 的治理 Station。每条 Add key row 按该页 Add 顺序携 `record_digest` 与
 `claim_attestation_signing_key`；digest 是完整该记录（含 `claim_issuer_resolution`）的 JCS
 SHA-256，该 key 在原 `claimed_at` 选取，verification method 必须等于
-`claim_attestation.signature.kid`，且同 core 的 Station 在 `claimed_at` 拥有 `assertionMethod`。Genesis 没有 Add
-key row；缺项、重复、额外 key row 或不同记录绑定 MUST 拒绝。客户端还 MUST 对原 kid
+`claim_attestation.signature.verification_method`，且同 core 的 Station 在 `claimed_at` 拥有 `assertionMethod`。Genesis 没有 Add
+key row；缺项、重复、额外 key row 或不同记录绑定 MUST 拒绝。客户端还 MUST 对原 verification_method
 做无网络的注册 adapter 投影，逐字匹配 manifest 的 `governance_station_id` 或 `claim_attestation.issuer_station_id`；
 Account／Agent 再核 `claim_attestation.issuer_station_id` 等于目标收件人的权威 Station，Realm actor 则由本站预先验证同 Realm 的领取治理任期及连续交接；该确定性标识投影不是
 方法历史验证。公钥可以因历史轮换而不同。
@@ -371,20 +372,20 @@ digest 内，但普通客户端不做 method-native 重放、human PCR reducer �
 **取证与路由（normative）**：内联历史验证只消费受权冻结 closure，不产生网络请求。首次治理
 定位和缺失服务证据 MUST 沿用已登记 locator、独立 bootstrap `resolution_url` 或已验证 same-core
 route，由 own Station 执行相应已登记调用；客户端不能从 retained StreamCommit signer、
-`claim_attestation` kid、DID 托管域或裸 core 推导首次 live discovery 权限。缺少起点时失败关闭，
+`claim_attestation` verification_method、DID 托管域或裸 core 推导首次 live discovery 权限。缺少起点时失败关闭，
 不增加新的 call site。历史 closure 不得写入当前 endpoint route cache；当前路由 freshness
 与原时点签名有效性分别验证，不能以当前重新 resolve 替换 accepted-at evidence。机器职责与
 来源以 canonical `did_evidence_boundary_registry.mls_roster_verification_contract` 和
 `mls_roster_retained_claim_issuer_history` 为准。
 
-**成员读取 Genesis public material（normative）**：`ak.self.mls.read.group_state_material.v1` 是成员设备
+**成员读取 Genesis public material（normative）**：`ak.self.mls.group_state_material.read.resolve.v1` 是成员设备
 取得已接受epoch公开物料的既有操作；content-history §5／§9的恢复分支同样适用，使用已核原accepted
 Genesis／Commit的epoch、Event ref与两条Blob refs。后文描述epoch 0的通常Genesis取证；非零恢复base
 按content-history §9从完整recovery记录的原base refs构造请求，并保持原manifest的current／target读取门。
 此扩展不允许调用者自报任意历史业务Blob或越过业务history floor。
-`ak.self.mls.read.group_state_material.v1` 是成员设备
+`ak.self.mls.group_state_material.read.resolve.v1` 是成员设备
 取得同一 accepted Genesis 所承诺 RFC GroupInfo 与 ratchet tree 原字节的唯一成员端操作；它不授予设备
-`ak.peer.mls.read.group_state_material.v1` 的服务身份。self 请求必带完整 `caller_actor_id`、Realm、
+`ak.peer.mls.group_state_material.read.resolve.v1` 的服务身份。self 请求必带完整 `caller_actor_id`、Realm、
 effective scope、group、epoch 0、Genesis Event ref、两条 content-addressed Blob ref 与可选响应字节上限。
 后来加入的成员先取得并验证同一 target cut 的完整 signed roster manifest，再从其中已签名且与 exact
 accepted Genesis 核对的 `group_info_ref`、`ratchet_tree_ref` 构造物料请求；这些 ref 不是设备自报的
@@ -409,14 +410,14 @@ Genesis 核对所有 selector，再对两份公开原字节分别按 ref 内嵌 
 ### 2.3 应用载荷加密
 
 effective scope无accepted MLS Genesis时只允许该kind的明文payload；激活后禁止回退明文。
-应用格式由必填`encryption_scheme`选择，当前为`ak.encryption.epoch_content_aead.v1`；
+应用格式由必填`encryption_profile`选择，当前为`ak.encryption.epoch_content_aead.v1`；
 MLS继续承担成员／epoch及握手，应用ciphertext不再是RFC PrivateMessage。
 
-closed envelope为`{version,content_type,encryption_scheme,encryption_context,ciphertext}`。
-context只含epoch、group_state_ref、content_key_salt、root_ref、key_commitment、protection及已登记routing context。
+closed envelope为`{version,content_type,encryption_profile,encryption_context,ciphertext}`。
+context只含epoch、group_state_event_id、content_key_salt、root_ref、key_commitment、protection及已登记routing context。
 原签outer Event、历史scope／group结果、producer原授权共同重建封闭AAD；不得传入header副本、counter或任意算法开关。对于外部桥接 Ghost（`actor_id.kind == "ghost"`、`executed_by = BridgeGatewayActorId`），持久消息走 `epoch_content_aead.v1` 并由接收端从 `mls_roster_authority` 的 Bridge 唯一网关叶子确定性重建 `C_item.producer`，同时核验完整外层 `outer_event`（含 `actor_id` 与 `authorization_ref`）的 AAD、`producer_proof` 及治理站 `producer_signer_fact_digest` 绑定（见 [`../extensions/realm-actors.md` §1.1](../extensions/realm-actors.md#11-ghost-actor-与共享安装级单-mls-叶子)）。
 byte-exact KDF、AAD、原件key承诺、nonce和备份耐久规则以[可恢复内容 §2／§3](./content-history.md#2-精确kdf与原件绑定)为准。
-encryption_scheme与Realm encryption_backup_strategy不是同一个字段；必须核对原件产生时的已接纳basis，
+encryption_scheme与Realm encryption_backup_policy不是同一个字段；必须核对原件产生时的已接纳basis，
 不能根据Realm当前配置猜旧密文。未知／不匹配格式拒绝，不尝试降级或另一组secret，不产生部分typed current／outbox结果。
 
 ### 2.4 Sync 与 MLS Epoch
@@ -449,9 +450,9 @@ revision 未被获胜的安全 Commit 覆盖时，G MUST 拒绝该范围新的 e
 ```text
 MlsGroupValue {
   effective_scope
-  genesis_event_ref
+  genesis_event_id
   cipher_suite
-  current_mls_commit_event_ref
+  current_mls_commit_event_id
   epoch
   current_key_access_revision
   covered_key_access_revision
@@ -470,7 +471,7 @@ RFC 9420 GroupContext extension `0xF1C0` 使用 deterministic CBOR 编码唯一�
 ```text
 {
   effective_scope,
-  base_group_state_ref,
+  base_group_state_event_id,
   previous_epoch,
   next_epoch,
   key_access_revision,
@@ -482,7 +483,7 @@ RFC 9420 GroupContext extension `0xF1C0` 使用 deterministic CBOR 编码唯一�
 [`../models/sidecar.md` §6](../models/sidecar.md)）；缺失或其他用途携带它即 `schema_violation`。
 不存在 authority 引用数组或其兼容分支。三个整数都限于 `0..2^64-1`。外层 map 的
 deterministic-CBOR key 编码字节顺序逐字等于 schema `map_key_order`：`next_epoch`、`previous_epoch`、
-`effective_scope`、`key_access_revision`、`base_group_state_ref`、
+`effective_scope`、`key_access_revision`、`base_group_state_event_id`、
 `participant_authority_digest`，缺席成员直接跳过；嵌套 `effective_scope` 同样按 RFC 8949 的编码后 key 字节排序。未知字段、缺字段、
 indefinite-length CBOR、非最短整数、重复或乱序 map key、trailing bytes、错误 major type、超出整数范围、
 声明长度超过剩余输入均拒绝，接收方不得规范化后再接受。decoder 在解析前和递归中 MUST 执行共同上限：输入最多
@@ -510,7 +511,7 @@ GroupContextExtensions Proposal，内部新binding放入RFC `FramedContent.authe
 `event_kind` 固定为 `ak.mls.genesis`，`proposal_kind` 固定为 `group_genesis_binding`，`sender_actor_id` 是完整 ActorId，
 `target_scope` 是精确 effective scope，`proposed_group_genesis_binding` 直接引用同一
 `#/$defs/mls_governance_binding`。`target_scope` 必须与 binding 的 `effective_scope` 逐字段相等；提案 binding 的
-`base_group_state_ref` 为 null，三个整数均为 `0`。因此提案与 Event kind、发送者和目标 scope 都可结构化判定，
+`base_group_state_event_id` 为 null，三个整数均为 `0`。因此提案与 Event kind、发送者和目标 scope 都可结构化判定，
 同时没有第二份 binding 字段表或第二条校验路径。
 
 在尚无 accepted Genesis 时，消费该本地 carrier 的 `0 -> 0` key-access revision 计算 MUST 使用精确的提案不可变
@@ -533,7 +534,7 @@ G 在接纳获胜 Commit 或核齐原件的同一耐久切面重算全部相关�
 
 纯新增不得赋予旧 epoch 密钥或绕过新成员的历史可见性边界；经协议原有授权接纳的 Add 只对其获胜的新 epoch 生效。
 
-encrypted application Event 只以 `epoch` 和 `group_state_ref` 标识组状态。治理站按目标作用域在同一接纳事务读取当前访问修订和获胜握手覆盖值，不接受应用自报修订。切面变化须重判，同一切面可共享已验组结果，各槽仍独立核盐、绑定和信封。仅在两项匹配
+encrypted application Event 只以 `epoch` 和 `group_state_event_id` 标识组状态。治理站按目标作用域在同一接纳事务读取当前访问修订和获胜握手覆盖值，不接受应用自报修订。切面变化须重判，同一切面可共享已验组结果，各槽仍独立核盐、绑定和信封。仅在两项匹配
 current `mls_group` result 且 producer current-authorized 时提交。治理 Station MUST 先判定 current scope 的
 MLS 状态：确定没有 accepted `ak.mls.genesis`／current group 时，密文 prepare 与 self／peer authority-forward
 submit 均 MUST 返回通用 `failed_precondition`（无专用 reason），且不得写入；客户端必须先激活该 scope 或改发明文，
@@ -550,7 +551,7 @@ Station MUST 判定 membership／policy／key-access checkpoint 是否已被 win
 `device_generation_fenced`、`device_unauthorized` 零写入拒绝；Agent runtime 读取本地 current `agent_key`，其
 `ak.agent.key.authorize` 已撤销、被替换或过期时以 `capability_denied` 零写入拒绝。跨站实际签名方的撤销由其 account
 Station 在转发前按 §8.2.2 判定。该判定先于 `epoch_update_required` 与 `epoch_mismatch`，不推进 `key_access_revision`。若 current scope 已被 winning Commit 覆盖，
-但本次发送冻结的 `epoch` 或 `group_state_ref` 与 current `mls_group` result 不符，
+但本次发送冻结的 `epoch` 或 `group_state_event_id` 与 current `mls_group` result 不符，
 MUST 返回顶层 `epoch_mismatch`（HTTP 409）。客户端 MUST 获取并验证 current public group result 与连续 MLS
 transition，在取得对应本地 private state 后重新加密，本地构造新的 signed Event 并 submit（先按终局规则恢复可能已接纳的旧 Event）；不得把旧 ciphertext 改绑到新
 epoch，也不得在原请求的 exact retry 中重新加密。`mls_governance_binding_stale` 用于解密媒体服务的令牌签发、入会或采集启动
@@ -569,7 +570,7 @@ Station 的 acceptance 不证明 recipient已经解密或具有正确 secret。
 #### 2.5.4 跨 Station 验证
 
 接收 Station通过 authority bundle找到 current governance Station，验证对应 Realm stream 的连续
-`previous_commit_ref`、StreamCommit signature与 committed Event。缺少同 stream commit prefix或 public transition
+`previous_commit_id`、StreamCommit signature与 committed Event。缺少同 stream commit prefix或 public transition
 material时 fail closed；producer提交的摘要不能补足。
 
 ### 2.6 KeyPackage Claim 生命周期
@@ -589,12 +590,12 @@ revoke或claim timeout只影响尚未被 accepted Commit消费的 reservation。
 SHA-256 digest，再对 `UTF8("ak.mls_welcome_delivery_signature.v1\n")` 与五成员 signature envelope 的 RFC 8785
 JCS bytes 串接值作 Ed25519 签名；`signature` 是完整 64-byte 签名的 86 字符无 padding Base64URL。接收方必须从原始
 Welcome delivery 重建 projection、digest、prefix 与完整签名输入，不能信任载荷自报 digest。authority basis 必须解析
-`commit_event_ref` 所指 winning `ak.mls.commit` Event 的 exact producer signing authority，并要求
+`commit_event_id` 所指 winning `ak.mls.commit` Event 的 exact producer signing authority，并要求
 `verification_method` 等于该 producer proof 已验证的方法；治理 Station、recipient 或 claim service key 均不能替代。
 
 producer proof覆盖 delivery中除 proof 自身外的完整 canonical object，并绑定 exact Commit EventId、recipient endpoint、
 claim ref与ciphertext digest。Station在 Commit transaction中验签；recipient在解密前再次验签和核对，并以
-`ak.self.keys.keypackages.read.claim.v1` 从自己 Account Station 读取 `keypackage_claim_ref` 所指的 exact claim outcome
+`ak.self.keys.keypackage_claim.read.resolve.v1` 从自己 Account Station 读取 `keypackage_claim_id` 所指的 exact claim outcome
 独立验证 claim 与 receipt（[`device-lifecycle.md` §9](./device-lifecycle.md)）。
 
 #### 2.6.2 KeyPackage 使用边界
@@ -611,7 +612,7 @@ AAD只绑定 exact signed Event与其引用的 public group revision。客户端
 
 加密 `ak.reaction.add` 及携带 `encrypted_payload` 的普通按键 `ak.reaction.remove` **MUST** 在 `encryption_context` 中携带闭合 `routing_context = {target_ref, routing_tag}`（精确自行撤回与审核删除不携带 `encrypted_payload`），使 Station 在不解密正文时路由到目标 `ak:message:` Message。未登记其它表态目标前，`routing_context.target_ref` 按 `common-ids.schema.json#/$defs/message_id` 校验且 MUST 与外层 `payload.target_ref` 及 KDF 输入逐字一致，禁止隐式改型为 `ak:event:`。`routing_window = floor(unix_ms(outer.created_at) / 3600000)` 由原签 `Event.created_at` 导出；外层 `payload.key` 与 `routing_context.routing_tag` MUST 同为同一 `HMAC-SHA256(ExpandWithLabel(routing_root, "ak.reaction-routing-v1", JCS({effective_scope, target_ref, routing_window}), 32), UTF8(NFC(canonical_emoji)))` 的 43 字符无填充 Base64URL。它不授予读取或写入权限。v1 的 key context 不含 sender：同一 MLS epoch、target、scope、routing window 和真实 emoji 的不同 sender 产生相同 tag，以便 `(target_ref, key)` 跨 actor 聚合 reaction `members[]`／`count`。Station 因此可观察同窗同 target 的等值聚类与频率，客户端与高隐私部署 MUST NOT 宣称此 tag 按 sender 隔离或隐藏该关联性；Event 的签名 `actor_id` 与权限验证仍须独立执行，不能从 tag 推断或授予 sender 身份。
 
-### 2.9 内容 scheme
+### 2.9 内容 encryption_profile
 
 应用正文采用注册的可恢复epoch-content AEAD格式，Realm以签名genesis声明备份策略。
 专用应用内容根可按权限加密保管；原始MLS exporter_secret、ratchet和endpoint私态不得当历史包克隆。
@@ -675,20 +676,12 @@ Genesis 经 `ak.self.events.command.submit.v1` 的普通 Event 分支单独提�
 不携 Welcome；其它初始 endpoint 由随后第一条带 Welcome 的 `ak.mls.commit` 加入。Station 提交前验证 creator
 current authority 与「roster 恰为创建者」。
 
-**Genesis 创建时间（normative）**：每条 `ak.mls.genesis` 的 payload `created_at` MUST 与外层 Event
-`created_at` 逐字相等；两者使用同一个 canonical UTC 毫秒 timestamp，表示同一次 Genesis 创建。
+**Genesis 创建时间（normative）**：每条 `ak.mls.genesis` 仅由外层 Event 的 `created_at` 提供唯一的 canonical UTC 毫秒创建时间。
 本规则适用于所有 effective scope，包括保留独立握手合同的 Sidecar。创建者 MUST 在冻结 unsigned Genesis core
-时只确定一次该值，并同时写入两处；签名、入队、重试与 reload MUST 保持该值和 exact Event 字节，
+时只确定一次该值，仅写入信封；签名、入队、重试与 reload MUST 保持该值和 exact Event 字节，
 不得各取一次墙钟或在重试时刷新时间。它不要求 `producer_proof.created_at` 或服务器 `committed_at` 与之相等，
 也不引入提交时限、时钟容差或以创建时间判断竞争赢家的规则。
-治理 Station MUST 在准入事务产生任何 accepted effects 前验证两字段相等；即使只相差一毫秒，
-也 MUST 以不带 `reason_code` 的 `failed_precondition` 零写入拒绝，包含不保存该事务附带的 public Blob、
-不占用 Genesis 槽、不写 Event／Commit／current／outbox。跨站转发 MUST 保持原签名 Event，禁止改写任一时间。
-消费者在认定 exact accepted Genesis（包括 creator-bootstrap 的竞争赢家）时 MUST 独立重验本规则；
-Station 的 accepted 标签不能替代验证。时间不一致的历史 Event 不得被修补或视为合法赢家；
-本地保持不可写并报告无效 accepted evidence，不得仅凭该 Event 转入 `superseded` 或再造 Genesis。
-JSON Schema 仅验证两处 timestamp 的形状；跨字段相等由 canonical Event-kind registry 的
-`genesis_timestamp_contract` 登记为语义准入义务，不能以 payload schema 通过代替它。
+治理 Station 和消费已接纳证据的各方均须重验 `genesis_timestamp_contract`。信封时间缺失、非法或 payload 出现第二个时间（即使相同）均以 `schema_violation` 零写入拒绝，不得占槽、写 Blob、选举赢家或推进 current。
 
 Genesis 的签名 payload 必带 `creator_leaf_authority`：声明 epoch-0 唯一 leaf 的 Ed25519 signature key、
 创建者 exact endpoint 与该 endpoint 在 Genesis accepted cut 的授权 Event ref。它由 Genesis 的
@@ -701,19 +694,19 @@ creator leaf 归资源 Event.actor_id。实际业务群的 Member、Proposal 与
 后来的成员须按 exact accepted Genesis Event／Commit 和历史签名 key 独立重验该绑定；
 缺 `creator_leaf_authority` 的旧 Genesis 不得被静默推断或由 current keys lookup 补齐。
 
-**MLS 状态的 public material 内联交付与跨站转发（normative）**：Genesis 或 Commit 引用的 GroupInfo 与 ratchet tree 不通过 `ak.self.blob.upload.create.v1` 预上传，而是由客户端在调用 `ak.self.events.command.submit.v1` 时随请求单轨必带内联 `mls_group_state_material`（`{group_info_base64url, ratchet_tree_base64url}`，两份 unpadded base64url 原始字节）：单 Event 分支仅 `ak.mls.genesis` 必带（其余全部 Event kind 禁带），MLS 分支每份 `client_mls_commit_submission`（包括普通 Member、日常 `self-update`、获准的恢复 External Commit 与后继 Member Remove 清理 Commit，以及同站受管 Bot 或桥接网关提交）均必带。producer 的 Account Station 不是治理 Station 时，它在接纳 self submit 进入转发队列前先验证调用方提交资格、原签 producer 及恢复 episode，再校验两份内联字节的规范编码并按 `group_info_ref`／`ratchet_tree_ref` 各自内嵌的 digest suite 重算核对，不符以 `digest_mismatch` 零写入拒绝，缺失或越支携带以 `schema_violation` 零写入拒绝，不得转发未通过核验的请求；随后 `ak.peer.events.command.submit.v1` 的 `authority_forward` 在顶层 `event_submission` 或 `mls_submission` 旁必带同一 `mls_group_state_material`（内层 `event_submission`／`mls_submission`、其它 Event、`atomic` 及 `committed_replication` 分支一律禁带）。同站接纳直接核验客户端内联材料，执行完全相同的字节、RFC 及耐久验证。
+**MLS 状态的 public material 内联交付与跨站转发（normative）**：Genesis 或 Commit 引用的 GroupInfo 与 ratchet tree 不通过 `ak.self.blob.command.upload.v1` 预上传，而是由客户端在调用 `ak.self.events.command.submit.v1` 时随请求单轨必带内联 `mls_group_state_material`（`{group_info_base64url, ratchet_tree_base64url}`，两份 unpadded base64url 原始字节）：单 Event 分支仅 `ak.mls.genesis` 必带（其余全部 Event kind 禁带），MLS 分支每份 `client_mls_commit_submission`（包括普通 Member、日常 `self-update`、获准的恢复 External Commit 与后继 Member Remove 清理 Commit，以及同站受管 Bot 或桥接网关提交）均必带。producer 的 Account Station 不是治理 Station 时，它在接纳 self submit 进入转发队列前先验证调用方提交资格、原签 producer 及恢复 episode，再校验两份内联字节的规范编码并按 `group_info_ref`／`ratchet_tree_ref` 各自内嵌的 digest suite 重算核对，不符以 `digest_mismatch` 零写入拒绝，缺失或越支携带以 `schema_violation` 零写入拒绝，不得转发未通过核验的请求；随后 `ak.peer.events.command.submit.v1` 的 `authority_forward` 在顶层 `event_submission` 或 `mls_submission` 旁必带同一 `mls_group_state_material`（内层 `event_submission`／`mls_submission`、其它 Event、`atomic` 及 `committed_replication` 分支一律禁带）。同站接纳直接核验客户端内联材料，执行完全相同的字节、RFC 及耐久验证。
 两个成员各自至多 5592406 个 unpadded base64url 字符，即解码后每份至多 4194304 bytes，两份解码后的字节合计至多 8388608 bytes。
 成员均取上限时，局部材料形状合法。完整客户端提交与转发请求均适用 scalability-constraints §2.1 的独立预算：签名 Event 至多 1 MiB，
 非流式 HTTP content 至多 16 MiB。含编码材料、Event 与全部证明的完整外层请求按 RFC 8785 规范化后，UTF-8 长度至多 8,388,608 字节。
 正文超预算时在 schema 校验前返回 `payload_too_large`；通过预算检查后，任一成员超长或编码不规范才返回
 `schema_violation`。两类拒绝均零写入。自站与治理 Station 在任何写入前解码两份字节，按 ref 内嵌 suite 重算 digest，
-与原 producer 签名的 Genesis／Commit payload ref 逐字比较：首次提交（未命中已登记的 `idempotency_key`、请求幂等哈希或已终局 Event）摘要不符以 `digest_mismatch` 零写入拒绝；复用已登记同一幂等键或对已终局 Event 换键而增删／篡改材料字节则以 `duplicate_conflict` 拒绝。
+与原 producer 签名的 Genesis／Commit payload ref 逐字比较：首次提交（未命中已登记的 `Idempotency-Key`、请求幂等哈希或已终局 Event）摘要不符以 `digest_mismatch` 零写入拒绝；复用已登记同一幂等键或对已终局 Event 换键而增删／篡改材料字节则以 `duplicate_conflict` 拒绝。
 Genesis 按§5.1.1验证epoch 0；Commit先沿exact accepted base完成原RFC握手验证，再独立验证新GroupInfo签名、
 所含external_pub及同epoch tree，完整GroupContext原字节和tree必须与该winning transition的post-state一致。
 仅比较epoch、binding或leaf集合不充分；恢复External Commit按§2.5.1核AAD和继承extensions，不能要求旧extension等于新binding。
 原签有效而公开物料不能供RFC ExternalInit使用、缺external_pub、错transcript／tree／epoch均为`schema_violation`零写入。
 两份原字节及其公开 Blob 记录必须仅在治理 Station 的 winning Event／StreamCommit 同一接纳事务耐久，CAS 失利或拒绝时零孤儿 Blob，不能只保留 tracker 生成的 tree 或稍后重新导出 GroupInfo；未获治理接纳前，转发站不得将内联候选字节暴露为通用可读 Blob。
-随后既有 `ak.peer.mls.read.group_state_material.v1` 按原 refs 原样提供；接受后的公开握手读取仍受 current／target cut 门，不因携 public material 就公开 PCR 业务。
+随后既有 `ak.peer.mls.group_state_material.read.resolve.v1` 按原 refs 原样提供；接受后的公开握手读取仍受 current／target cut 门，不因携 public material 就公开 PCR 业务。
 origin 与 outgoing intent 耐久冻结 exact 物料，终局未知仅重放原件；exact 重复返回原 outcome，普通 MLS 缺票（`approval_required`）换键补交须按 authority-commit-log §10 保持原静态材料与来源不变。
 
 **MLS 准入的其它拒绝（normative）**：Genesis roster 不是恰好创建者一个 leaf、Commit 的 Welcome 与其新增 leaf 不
@@ -833,7 +826,7 @@ authority transaction。
 ## 持久恢复的完成条件（normative）
 
 sender只有在exact submission已由current governance Station确认为accepted/duplicate并耐久保存post-Commit private state后，
-才把本地transition标为完成。recipient只有在Welcome、producer proof、经 `ak.self.keys.keypackages.read.claim.v1` 读取并验证的
+才把本地transition标为完成。recipient只有在Welcome、producer proof、经 `ak.self.keys.keypackage_claim.read.resolve.v1` 读取并验证的
 claim binding、Commit lineage与完整RFC 9420处理均成功且private state耐久保存后才ACK。任何崩溃恢复都重放相同ID和bytes，不生成平行transition。
 
 Watch 只允许本人写入与本人精确读取；显式公开值按正常 scope 披露，不提供专用私人 watch 审计读取或代设授权。

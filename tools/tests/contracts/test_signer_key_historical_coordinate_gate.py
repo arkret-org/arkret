@@ -253,12 +253,12 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
         self.assert_red(substitute_current, "verification_mode")
 
         def accept_history_as_current(docs):
-            resolution = self.defs(docs)["current_signer_key_resolution"]["oneOf"][0]
-            resolution["properties"]["selector"]["$ref"] = "#/$defs/query_selector"
+            resolution = self.defs(docs)["current_signer_key_resolution"]
+            resolution["properties"]["principal_kind"]["const"] = "agent"
         self.assert_red(accept_history_as_current, "current_signer_key_resolution")
 
     def test_selector_dispatch_cannot_be_empty_or_cross_modes(self) -> None:
-        for name in ("query_selector", "historical_selector", "current_selector", "current_signer_key_resolution"):
+        for name in ("query_selector", "historical_selector", "current_selector"):
             def empty(docs):
                 self.defs(docs)[name]["oneOf"] = []
             with self.subTest(name=name):
@@ -271,7 +271,7 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
     def test_unavailable_cannot_supply_a_key_or_disappear(self) -> None:
         def leak_key(docs):
             self.defs(docs)["unavailable_signer_key_resolution"]["properties"]["key"] = {"type": "object"}
-        self.assert_red(leak_key, "unavailable must echo")
+        self.assert_red(leak_key, "unavailable must carry only")
 
         def remove_unavailable(docs):
             branches = self.defs(docs)["query_response_body"]["properties"]["resolutions"]["items"]["oneOf"]
@@ -535,7 +535,8 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
         h = t["handoff"]
         old_vm = h["old_authority_signature"]["verification_method"]
         new_vm = h["new_authority_acceptance_signature"]["verification_method"]
-        h["historical_signer_facts_digest"] = sha([])
+        t["private_state"]["state_digest"] = sha({"facts": [], "originals": t["handoff_fenced_imported_originals"]})
+        h["private_state_digest"] = sha(t["private_state"])
         unsigned = {k:v for k,v in h.items() if k not in ["handoff_id", "old_authority_signature", "new_authority_acceptance_signature"]}
         h["handoff_id"] = typed_id("realm_authority_handoff", unsigned)
         unsigned = {k:v for k,v in h.items() if k not in ["old_authority_signature", "new_authority_acceptance_signature"]}

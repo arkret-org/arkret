@@ -360,7 +360,7 @@
     },
     {
       "name": "refresh_of_revoked_binding_is_rejected",
-      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationRefreshRequestBody",
+      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationEnsureRequestBody",
       "expect_valid": true,
       "schema_only_valid": true,
       "semantic_outcome": "reject",
@@ -382,7 +382,11 @@
               "jws": "eyJhbGciOiJFZDI1NTE5In0..c2lnbmF0dXJlLXBsYWNlaG9sZGVy"
             }
           ]
-        }
+        },
+        "local_admin_subject_id": "ak:did_core:webvh:z6mkfixtureadminexample",
+        "requested_scopes": [
+          "organization_profile_manage"
+        ]
       }
     },
     {

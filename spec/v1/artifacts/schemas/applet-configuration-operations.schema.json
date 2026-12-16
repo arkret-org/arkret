@@ -186,12 +186,59 @@
         },
         "governance_generation": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "authoring_request": {
+          "allOf": [
+            {
+              "$ref": "./applet-install-authoring.schema.json#/$defs/authoring_request"
+            },
+            {
+              "properties": {
+                "purpose": {
+                  "const": "provision_bot"
+                }
+              }
+            }
+          ]
         }
       },
       "additionalProperties": false,
-      "x-arkret-signature-domain": "ak.applet.configuration_command.v1",
       "x-arkret-max-canonical-bytes": 262144,
-      "x-arkret-name-role": "request_body"
+      "x-arkret-name-role": "request_body",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "command": {
+                "const": "configure"
+              },
+              "intent": {
+                "properties": {
+                  "selection": {
+                    "properties": {
+                      "kind": {
+                        "const": "new_bot"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "authoring_request"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "authoring_request"
+              ]
+            }
+          }
+        }
+      ]
     },
     "execution_response_body": {
       "type": "object",
@@ -238,9 +285,6 @@
         "evaluated_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
-        "proof": {
-          "$ref": "#/$defs/signature"
-        },
         "create_event": {
           "allOf": [
             {
@@ -257,6 +301,9 @@
               ]
             }
           ]
+        },
+        "proof": {
+          "$ref": "#/$defs/signature"
         }
       },
       "additionalProperties": false,
@@ -350,9 +397,6 @@
             "denied",
             "cancelled"
           ]
-        },
-        "review_request_id": {
-          "$ref": "./realm-join-intake.schema.json#/$defs/request_id"
         }
       },
       "additionalProperties": false,
@@ -363,15 +407,15 @@
       "type": "object",
       "required": [
         "verification_method",
-        "jws"
+        "signature"
       ],
       "properties": {
         "verification_method": {
           "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
-        "jws": {
+        "signature": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$"
+          "pattern": "^[A-Za-z0-9_-]{86}$"
         }
       },
       "additionalProperties": false

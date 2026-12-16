@@ -17,7 +17,7 @@ def protections_digest(registered_slots):
     for slot in registered_slots:
         if (set(slot) != {'content_path', 'protection'}
                 or not slot['content_path'].startswith('/payload/')
-                or not slot['protection']['root_refs'] or not slot['protection']['backup_refs']):
+                or not slot['protection']['root_refs'] or not slot['protection']['backup_ids']):
             raise ValueError('incomplete registered protection slot')
         paths.append(slot['content_path'])
     if len(set(paths)) != len(paths):
@@ -43,17 +43,37 @@ def verify_backup_source_bytes(attestation, original_event, actual_producer,
     if (actor.get('kind') != 'account'
             or origin_key['station_id'] != actor['account_id']['station_id']
             or origin_key['verification_method'] != attestation['verification_method']
-            or attestation['signature']['kid'] != attestation['verification_method']
-            or attestation['signature'].get('signature_algorithm', 'Ed25519') != 'Ed25519'):
+            or attestation['signature']['verification_method'] != attestation['verification_method']
+            or set(attestation['signature']) != {'verification_method', 'signature'}):
         raise ValueError('backup source is not the exact owning Station method')
     public = unb64(origin_key['public_key_base64url'])
     signature = unb64(attestation['signature']['signature'])
     if len(signature) != 64:
         raise ValueError('invalid backup source signature width')
     Ed25519PublicKey.from_public_bytes(public).verify(signature, signing_bytes(attestation))
+    # This fixture suite uses the SHA-256 Event token. Never accept unsigned
+    # annotations as part of the authenticated original.
+    from cryptography.exceptions import InvalidSignature
+    from tools.generators.lib.content_history import b64
+    if 'unsigned' in original_event:
+        raise ValueError('unsigned projection cannot establish a backup source')
+    proof = original_event['producer_proof']
+    body = {k: v for k, v in original_event.items() if k not in ('producer_proof', 'event_id')}
+    digest = hashlib.sha256(jcs(body)).digest()
+    if original_event['event_id'] != 'ak:event:' + b64(b'\x01' + digest):
+        raise ValueError('Event ID does not match the original')
+    binding = dict(context='ak.event_proof.v1', actor_id=body['actor_id'],
+                   event_digest='sha256:' + digest.hex(),
+                   **{k: proof[k] for k in ('verification_method', 'created_at', 'domain', 'audience') if k in proof})
+    try:
+        Ed25519PublicKey.from_public_bytes(unb64(actual_producer['signature_key_base64url'])).verify(
+            unb64(proof['signature']), jcs(binding))
+    except (InvalidSignature, KeyError, ValueError) as exc:
+        raise ValueError('invalid original producer signature') from exc
     expected = {
-        'event_ref': original_event['event_id'],
-        'event_original_digest': 'sha256:' + hashlib.sha256(jcs(original_event)).hexdigest(),
+        'event_id': original_event['event_id'],
+        'producer_verification_method': proof['verification_method'],
+        'producer_signature': proof['signature'],
         'producer': actual_producer,
         'effective_scope': original_event['scope_ref'],
         'destination_service_id': destination,
@@ -67,3 +87,41 @@ def verify_backup_source_bytes(attestation, original_event, actual_producer,
     if not (datetime.timedelta(0) < expires - created <= datetime.timedelta(seconds=300)
             and created <= now < expires):
         raise ValueError('backup source is outside its bounded observation window')
+
+
+def expand_forward_sources(request, authenticate_version, authorize_use):
+    """Expand a schema-validated body. The callbacks must validate native history and each role."""
+    result = dict(request)
+    table = result.pop('service_resolutions', [])
+    backups = request.get('content_backup_sources', [])
+    producer = request.get('producer_device_evidence')
+    if (len(table) > 3 or len(backups) > 2
+            or ('service_resolutions' in request and not table)
+            or (table and request['submission_kind'] != 'authority_forward')):
+        raise ValueError('invalid resolution table')
+    used = set()
+
+    def expand(row, field):
+        index = row.get('service_resolution_index')
+        if type(index) is not int or not 0 <= index < len(table) or index > len(used) or field in row:
+            raise ValueError('invalid resolution reference')
+        entry = table[index]
+        if index == len(used):
+            service, version = authenticate_version(entry)
+            if not service or service != entry['service_id'] or not version or (service, version) in used:
+                raise ValueError('duplicate or unauthenticated service version')
+            used.add((service, version))
+        if not authorize_use(row, field, entry):
+            raise ValueError('service not authorized for this use')
+        expanded = dict(row)
+        del expanded['service_resolution_index']
+        expanded[field] = entry
+        return expanded
+
+    if backups:
+        result['content_backup_sources'] = [expand(row, 'origin_resolution') for row in backups]
+    if producer is not None:
+        result['producer_device_evidence'] = expand(producer, 'service_resolution')
+    if len(used) != len(table):
+        raise ValueError('unused resolution')
+    return result

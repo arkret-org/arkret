@@ -47,7 +47,11 @@ class SessionBudgetTest(unittest.TestCase):
         self.assertTrue(self.change_case('missing_session_facts', lambda row: row['context'].update(auth_branch='registered_sessionless')))
 
     def test_explicit_wrong_dependency_class_is_unknown(self):
-        self.assertTrue(self.change_case('wrong_evaluation_class', lambda row: row.update(expected_predicate='match')))
+        data = gate.load_json(gate.Lint(), gate.FIXTURE)
+        case = next(row for row in data['predicate_cases'] if row['expected_predicate'] == 'match')
+        self.assertEqual(gate.predicate(case), 'match')
+        case['constraint']['evaluation_class'] = 'external'
+        self.assertEqual(gate.predicate(case), 'unknown')
 
     def test_sessionless_cannot_remove_grant_budget(self):
         self.assertTrue(self.change_case('sessionless_grant_expired', lambda row: row.update(expected_predicate='not_applicable')))

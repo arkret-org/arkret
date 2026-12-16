@@ -18,7 +18,7 @@ from tools.generators.lib.grant_lineage import derive_lineage, moderation_depend
 
 class GrantLineageTest(unittest.TestCase):
     def setUp(self):
-        self.root = {"kind": "realm_root", "realm_id": "realm", "authority_event_ref": "genesis",
+        self.root = {"kind": "realm_root", "realm_id": "realm", "authority_event_id": "genesis",
                      "authority_generation": "0"}
         self.actor = {"kind": "account", "account_id": {"principal_id": "alice", "station_id": "station"}}
         self.parent = {"realm_id": "realm", "subject": self.actor, "current": True,
@@ -145,9 +145,9 @@ class GrantLineageTest(unittest.TestCase):
         sample = json.loads(re.search(r"```json schema=schemas/capability-grant.schema.json\n(.*?)\n```", prose, re.S)[1])
         validator.validate(sample)
         owned = {"kind": "owned_agent", "realm_id": sample["realm_id"],
-                 "controller_account_id": sample["issuer_id"]["account_id"],
-                 "controller_join_event_id": sample["issuer_authority_refs"][0]["authority_event_ref"],
-                 "agent_join_event_id": sample["issuer_authority_refs"][0]["authority_event_ref"]}
+                 "controller_account_id": sample["issuer_actor_id"]["account_id"],
+                 "controller_join_event_id": sample["issuer_authority_refs"][0]["authority_event_id"],
+                 "agent_join_event_id": sample["issuer_authority_refs"][0]["authority_event_id"]}
         ordinary_root = copy.deepcopy(sample["authority_root_ref"])
         sample["issuer_authority_refs"] = [owned]
         sample["authority_root_ref"] = owned

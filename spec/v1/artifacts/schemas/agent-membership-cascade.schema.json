@@ -23,17 +23,18 @@
       "type": "object",
       "required": [
         "controller_account_id",
-        "controller_membership_generation_ref"
+        "controller_membership_generation_event_id"
       ],
       "properties": {
         "controller_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id"
         },
-        "controller_membership_generation_ref": {
+        "controller_membership_generation_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
-          "description": "Exact controller ak.member.state join Event that establishes the bound membership generation. It must already be accepted, except that the complete controller-Agent Direct Conversation founding unit explicitly references its preceding staged founder join and activates all four Events atomically. A later rejoin has another Event ID and never revives this binding."
+          "description": "Exact controller ak.member.state join Event that establishes the bound membership generation. It must already be accepted, except that the complete controller-Agent Direct Conversation founding unit explicitly references its preceding staged founder join and activates all four Events atomically. A later rejoin has another Event ID and never revives this binding.",
+          "x-arkret-preimage-commitment": "fixed_event"
         },
-        "controller_terminal_event_ref": {
+        "controller_terminal_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event",
           "description": "Required only on an explicit controller-membership-ended cleanup Event. It identifies the accepted terminal controller transition whose pre-state determines the exact Agent set and one-shot cascade authority."
@@ -47,7 +48,7 @@
         "schema",
         "realm_id",
         "controller_account_id",
-        "controller_membership_generation_ref",
+        "controller_membership_generation_event_id",
         "initiator_actor_id",
         "controller_terminal_event_id",
         "expected_agent_ids",
@@ -65,7 +66,7 @@
         "controller_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id"
         },
-        "controller_membership_generation_ref": {
+        "controller_membership_generation_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "initiator_actor_id": {
@@ -84,7 +85,7 @@
           "description": "Exact set of active controlled Agent ActorIds frozen from terminal pre-state, sorted by unsigned UTF-8 bytes of each RFC 8785 JCS ActorId. Every element MUST identify an Agent in that pre-state; a bare principal DID or a different Station is not the same member."
         },
         "cleanup_intent_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
           "description": "sha256 of the RFC 8785 canonical record fields through expected_agent_ids. It is the durable idempotency key for emergency cleanup."
         },
         "accepted_at": {

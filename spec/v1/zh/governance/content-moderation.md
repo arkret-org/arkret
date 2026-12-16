@@ -72,13 +72,13 @@ flowchart TB
 
 任何会改变其他 peer 对事件可见性、可写性或可分发性判断的 moderation decision——即 `hard_deny`、`quarantine`、`require_review`——MUST 通过 committed Event 写入 `moderation_state` current state。个人 blocklist 仍是 out-of-band，不进入该 current state。
 
-**提交路径（normative）**：`ak.moderation.decision` 以 Event ID 作为稳定 decision identity；`ak.moderation.decision.lift` 的 payload 必须携带该 `decision_ref` 与目标 moderation result 的 `expected_commit_id`。裁决一律经 `POST /_arkret/self/events` 作为 self-authored Event 提交，不经实现私有运维写路径。治理 Station在同一 commit 事务中检查 decision 当前仍 active、target 一致且 revision 精确匹配；stale lift 拒绝。lift 只解除被指名 decision 的后续治理效力，不删除审计事实，也不复原已经接受的 redaction、已经密码学销毁的 content key 或其它不可逆 effect。
+**提交路径（normative）**：`ak.moderation.decision` 以 Event ID 作为稳定 decision identity；`ak.moderation.decision.lift` 的 payload 必须携带该 `decision_event_id` 与目标 moderation result 的 `expected_commit_id`。裁决一律经 `POST /_arkret/self/events` 作为 self-authored Event 提交，不经实现私有运维写路径。治理 Station在同一 commit 事务中检查 decision 当前仍 active、target 一致且 revision 精确匹配；stale lift 拒绝。lift 只解除被指名 decision 的后续治理效力，不删除审计事实，也不复原已经接受的 redaction、已经密码学销毁的 content key 或其它不可逆 effect。
 
 **active decision set 与 effective decision（normative）**：moderation_state current value 是按 target 索引的全部已提交断言，active 集合由断言推导。对 read/write/distribute，reducer 先筛选适用 records，再按 `hard_deny > quarantine > require_review > none` 取最严格结果。多个 issuer 的 records 可以同时 active，顺序只来自该 stream 的 StreamCommit，不按本地到达时间选择。
 
 **`require_review` 承载与解除（normative）**：active `decision="require_review"` add 本身就是 pending-review 的 canonical 承载；review queue 从这些 active adds 派生，不另造第三套中间态。候选 Event / operation 在 review 期间保持 proposal / observed-only，不得进入 effective state。reviewer 必须用以下封闭路径结束该 gate：
 
-即使只有一条待审，唯一结案入口也是审核人原签的 `ak.moderation.review.resolve`，经上述 self Event 提交。闭合载荷 `moderation_review_resolve_payload` 必带完整 `target_ref`、原候选 `request_canonical_digest`、按 Event ID 的 UTF-8 字节严格递增的非空去重 `decision_refs`、该目标当前版本 `expected_commit_id`、与原签主体一致的 `issuer_id` 和 `resolution`。只有隔离或禁止才可附加匹配结论的 action、reason_code、reason、expires_at。接纳即生效，不支持延迟生效，期限必须晚于接纳时刻。
+即使只有一条待审，唯一结案入口也是审核人原签的 `ak.moderation.review.resolve`，经上述 self Event 提交。闭合载荷 `moderation_review_resolve_payload` 必带完整 `target_ref`、原候选 `request_canonical_digest`、按 Event ID 的 UTF-8 字节严格递增的非空去重 `decision_event_ids`、该目标当前版本 `expected_commit_id`、与原签主体一致的 `issuer_id` 和 `resolution`。只有隔离或禁止才可附加匹配结论的 action、reason_code、reason、expires_at。接纳即生效，不支持延迟生效，期限必须晚于接纳时刻。
 
 G 在同一提交事务锁定目标和候选摘要，核当前版本及结案能力，按该流已接纳顺序重算二者共同定位的全部有效待审项。逐一核对解除权限；替代处置另核当前决定权。集合不等、版本变化或任一授权失败均零写入。不得拆为多次提交或自组批次。
 

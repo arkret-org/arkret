@@ -70,6 +70,27 @@
       "revoked_at",
       "producer_proof",
       "proof"
+    ],
+    "scope_coordinates": [
+      "trust_domain",
+      "realm_id",
+      "space_id",
+      "strand_id",
+      "event_id",
+      "commit_id"
+    ],
+    "subject_device": [
+      "actor_id",
+      "device_id"
+    ],
+    "page_request": [
+      "cursor",
+      "limit"
+    ],
+    "page_response": [
+      "total_count",
+      "next_cursor",
+      "has_more"
     ]
   },
   "role_after_subject": {

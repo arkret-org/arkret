@@ -1,12 +1,12 @@
 {
-  "description": "Canonical registry of the did-usage-and-verification.md section 5.4 freshness profile ids a DID authority call site may reference. Registration fixes the id and its risk_tier; the numeric windows are declared per deployment and enter profile_policy of the section 5.3 resolver policy snapshot, so no network-wide minute count is implied.",
+  "description": "Canonical registry of the did-usage-and-verification.md section 5.4 freshness profile ids a DID authority call site may reference. Registration fixes the id and its freshness_risk_tier; the numeric windows are declared per deployment and enter profile_policy of the section 5.3 resolver policy snapshot, so no network-wide minute count is implied.",
   "registry_rules": [
     "freshness_profile_id values MUST be unique and MUST match ^ak\\.did_freshness\\.[a-z0-9_]+\\.v[0-9]+$",
     "Every current-DID authority call site MUST reference exactly one registered freshness_profile_id; accepted_at_history verifier actions carry freshness_profile_id=null and are pinned to their registered historical position; natural-language tier guessing is forbidden",
     "An unknown id, an unregistered action or a non-matching did_method_selector MUST be treated as the high tier with synchronous_refresh_or_fail_closed; there is no path that defaults to accepting any cached binding",
-    "risk_tier is fixed by registration. A deployment declares only the numeric windows, which MUST satisfy the tier constraints in did-usage-and-verification.md section 5.4",
-    "Adding a profile is a backward-compatible minor; changing an existing profile's risk_tier requires a new id",
-    "call_sites is the exhaustive bidirectional map. Every row MUST byte-match did_authority on the corresponding operation or event-kind source row; risk_tier never creates an implicit call site",
+    "freshness_risk_tier is fixed by registration. A deployment declares only the numeric windows, which MUST satisfy the tier constraints in did-usage-and-verification.md section 5.4",
+    "Adding a profile is a backward-compatible minor; changing an existing profile's freshness_risk_tier requires a new id",
+    "call_sites is the exhaustive bidirectional map. Every row MUST byte-match did_authority on the corresponding operation or event-kind source row; freshness_risk_tier never creates an implicit call site",
     "A resolver with verified did:webvh cached evidence older than seven days reports webvh_cache_too_stale in its local identity-fact rejection before a current-DID-dependent call may consume the evidence. HTTP failures use the operation's mapped Problem."
   ],
   "evidence_classes": [
@@ -51,7 +51,7 @@
   "profiles": [
     {
       "freshness_profile_id": "ak.did_freshness.unregistered_fail_closed.v1",
-      "risk_tier": "high",
+      "freshness_risk_tier": "high",
       "did_method_selector": [
         "*"
       ],
@@ -61,7 +61,7 @@
     },
     {
       "freshness_profile_id": "ak.did_freshness.registration_current.v1",
-      "risk_tier": "high",
+      "freshness_risk_tier": "high",
       "did_method_selector": [
         "*"
       ],
@@ -71,7 +71,7 @@
     },
     {
       "freshness_profile_id": "ak.did_freshness.current_external_claim.v1",
-      "risk_tier": "high",
+      "freshness_risk_tier": "high",
       "did_method_selector": [
         "*"
       ],
@@ -81,7 +81,7 @@
     },
     {
       "freshness_profile_id": "ak.did_freshness.method_successor.v1",
-      "risk_tier": "high",
+      "freshness_risk_tier": "high",
       "did_method_selector": [
         "*"
       ],
@@ -91,7 +91,7 @@
     },
     {
       "freshness_profile_id": "ak.did_freshness.optional_did_root_recovery.v1",
-      "risk_tier": "high",
+      "freshness_risk_tier": "high",
       "did_method_selector": [
         "*"
       ],
@@ -101,7 +101,7 @@
     },
     {
       "freshness_profile_id": "ak.did_freshness.ongoing_governance.v1",
-      "risk_tier": "high",
+      "freshness_risk_tier": "high",
       "did_method_selector": [
         "*"
       ],
@@ -113,7 +113,7 @@
   "call_sites": [
     {
       "site_kind": "operation",
-      "site_id": "ak.root.identity.command.submit_did_operation.v1",
+      "site_id": "ak.root.identity.did_operation.command.submit.v1",
       "evidence_class": "method_successor",
       "freshness_profile_id": "ak.did_freshness.method_successor.v1"
     },
@@ -131,12 +131,6 @@
     },
     {
       "site_kind": "operation",
-      "site_id": "ak.root.identity.organization_registration.command.refresh.v1",
-      "evidence_class": "ongoing_governance",
-      "freshness_profile_id": "ak.did_freshness.ongoing_governance.v1"
-    },
-    {
-      "site_kind": "operation",
       "site_id": "ak.root.identity.organization_registration.command.revoke.v1",
       "evidence_class": "ongoing_governance",
       "freshness_profile_id": "ak.did_freshness.ongoing_governance.v1"
@@ -149,7 +143,7 @@
     },
     {
       "site_kind": "operation",
-      "site_id": "ak.self.recovery_session.command.submit_proof.v1",
+      "site_id": "ak.self.recovery_session.proof.command.submit.v1",
       "evidence_class": "optional_did_root_recovery",
       "freshness_profile_id": "ak.did_freshness.optional_did_root_recovery.v1",
       "when": "proof_kind == did_root and the accepted PCR recovery policy explicitly enables the factor"

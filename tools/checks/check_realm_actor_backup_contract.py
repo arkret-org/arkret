@@ -25,6 +25,20 @@ class RealmActorBackupContractTest(unittest.TestCase):
     def private(self):
         return bytes.fromhex(self.f["test_material"]["archive_private_hex"])
 
+    def test_upload_reconstructs_exact_signed_object(self):
+        packet = self.f["native_packet"]
+        body = copy.deepcopy(packet)
+        path_id = body.pop("backup_id")
+        self.assertEqual(verify_upload(path_id, body, self.public()), packet)
+        with self.assertRaises(ValueError):
+            verify_upload(path_id, packet, self.public())
+        with self.assertRaises(InvalidSignature):
+            verify_upload(path_id[:-1] + ("1" if path_id[-1] != "1" else "2"), body, self.public())
+        raw = unb64(body["ciphertext"])
+        body["ciphertext"] = b64(bytes([raw[0] ^ 1]) + raw[1:])
+        with self.assertRaises(InvalidSignature):
+            verify_upload(path_id, body, self.public())
+
     def sign_packet(self, packet):
         return sign_envelope(packet, bytes.fromhex(self.f["test_material"]["device_seed_hex"]))
 
@@ -109,7 +123,7 @@ class RealmActorBackupContractTest(unittest.TestCase):
 
     def test_native_and_account_pcr_agent_branches_cannot_mix(self):
         packet=copy.deepcopy(self.f["native_packet"])
-        for name,value in [("source_commit_ref",{"stream_commit_id":committed()["commit_id"],"device_generation_ref":1}),
+        for name,value in [("source_commit_ref",{"stream_commit_id":committed()["commit_id"],"device_generation":1}),
                 ("recovery_policy_ref",{"policy_id":"ak:policy:019a0000-0000-7000-8000-000000000011","policy_revision":1}),
                 ("custodian_actor_id",packet["actor_id"]),("custody_authorization_ref",token("event",21)),("kdf",{})]:
             mixed=copy.deepcopy(packet);mixed[name]=value
@@ -117,8 +131,8 @@ class RealmActorBackupContractTest(unittest.TestCase):
         for change in ["account","method","agent_proof","extra_auth","alias","null","boolean_generation","nonce","two_roots","other_item"]:
             mixed=copy.deepcopy(packet)
             if change=="account":mixed["actor_id"]={"kind":"account","account_id":{"principal_id":"ak:did_core:web:alice.example","station_id":"ak:did_core:web:station.example"}}
-            if change=="method":mixed["encryption"]["recipient_method"]="recovery_public_key"
-            if change=="agent_proof":mixed["signature_proof"]["agent_authorization_event_ref"]=token("event",22)
+            if change=="method":mixed["encryption"]["recipient_kind"]="recovery_public_key"
+            if change=="agent_proof":mixed["signature_proof"]["agent_authorization_event_id"]=token("event",22)
             if change=="extra_auth":mixed["authorization_binding"]["x_extra"]=1
             if change=="alias":mixed["authorization_binding"]["device_generation_ref"]=mixed["authorization_binding"].pop("device_generation")
             if change=="null":mixed["authorization_binding"]["recipient_ref"]=None
@@ -187,7 +201,7 @@ class RealmActorBackupContractTest(unittest.TestCase):
         packet,current,pointer=self.inputs();current["recovery_enabled"]=False
         self.assertFalse(current["recovery_enabled"])
         result=admit_packet(packet,current,pointer,self.public())
-        self.assertEqual(result["ciphertext_digest"],packet["ciphertext_digest"])
+        self.assertEqual(result["ciphertext_digest"], ciphertext_digest(packet))
         select_series(pointer,None,current,unb64(self.f["test_material"]["manager_public_base64url"]))
 
     def test_recovery_source_advance_keeps_original_series_and_uses_current_packet_binding(self):
@@ -249,7 +263,7 @@ class RealmActorBackupContractTest(unittest.TestCase):
             store=ArchiveReference();before=copy.deepcopy(store.__dict__)
             with self.subTest(field=field),self.assertRaises(ValueError):store.put(packet,current,pointer,self.public())
             self.assertEqual(store.__dict__,before)
-        for field,value in [("epoch","13"),("group_state_ref",token("event",94)),("backup_strategy_ref",token("event",95))]:
+        for field,value in [("epoch","13"),("group_state_event_id",token("event",94)),("backup_strategy_event_id",token("event",95))]:
             packet,current,pointer=self.inputs();current["root_context"][field]=value
             with self.assertRaises(ValueError):admit_packet(packet,current,pointer,self.public())
 
@@ -395,6 +409,8 @@ class RealmActorBackupContractTest(unittest.TestCase):
             self.assertEqual(canonical(case["unsigned_projection"]).hex(),case["canonical_hex"])
             self.assertTrue(verify(case["context"],case["unsigned_projection"],case["signature"],public))
             envelope={key:value for key,value in case["signature"].items() if key!="signature"}
+            envelope.update(context=case["context"], signature_algorithm="Ed25519",
+                            signed_digest=digest(case["unsigned_projection"]))
             self.assertEqual((case["context"].encode()+b"\n"+canonical(envelope)).hex(),case["signature_input_hex"])
             for key in case["unsigned_projection"]:
                 wrong=copy.deepcopy(case["unsigned_projection"]);wrong.pop(key)
@@ -414,7 +430,7 @@ class RealmActorBackupContractTest(unittest.TestCase):
     def test_real_source_authorization_and_historical_governance_mutations_fail(self):
         for failure in ["event","commit","fact","genesis","issuer","scope","generation","original_key","authorization_ref"]:
             source=copy.deepcopy(self.f["native_source"]);packet=self.f["native_packet"]
-            if failure=="event":source["device_authorization"]["event"]["payload"]["authorized_generation_ref"]=2
+            if failure=="event":source["device_authorization"]["event"]["payload"]["authorized_device_generation"]=2
             if failure=="commit":source["device_authorization"]["commit"]["stream_position"]=999
             if failure=="fact":source["device_authorization"]["producer_signer_fact"]["public_key_base64url"]=b64(bytes([42])*32)
             if failure=="genesis":source["governance_history"]["genesis"]["event"]["payload"]["object"]["governance_station_id"]="ak:did_core:web:attacker.example"
@@ -563,7 +579,7 @@ class RealmActorBackupContractTest(unittest.TestCase):
         from tools.artifact_lint.realm_actor_backup import validate_fixture
         for failure in ["plaintext","source","confirmation","transcript","missing_namespace"]:
             changed=copy.deepcopy(self.f)
-            if failure=="plaintext":changed["plaintext"]["items"][0]["root_base64url"]=b64(bytes(32))
+            if failure=="plaintext":changed["plaintext"]["secret_entries"][0]["root_base64url"]=b64(bytes(32))
             if failure=="source":changed["native_source"]["admission"]["envelope_digest"]="sha256:"+"0"*64
             if failure=="confirmation":changed["private_handover"]["confirmation"]["challenge_response_base64url"]=b64(bytes(32))
             if failure=="transcript":changed["kat"]["aad_hex"]="00"

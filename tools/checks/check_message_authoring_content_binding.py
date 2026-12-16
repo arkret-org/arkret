@@ -38,7 +38,7 @@ class MessageAuthoringContentBindingTest(unittest.TestCase):
                 'encrypted_content': copy.deepcopy(kat['envelope']),
                 'encrypted_metadata': copy.deepcopy(self.fixture['metadata_kat']['envelope']),
                 'encryption_context': {
-                    'scheme': kat['envelope']['encryption_scheme'],
+                    'encryption_profile': kat['envelope']['encryption_profile'],
                     'effective_scope': copy.deepcopy(kat['root_context']['effective_scope']),
                     'sender_domain': jcs(producer['actor_id']).decode('utf-8'),
                     'producer': copy.deepcopy(producer),
@@ -55,8 +55,8 @@ class MessageAuthoringContentBindingTest(unittest.TestCase):
 
     def test_scheme_reuses_the_canonical_envelope_selector(self):
         self.assertEqual(
-            self.schema['$defs']['message_encryption_context']['properties']['scheme'],
-            {'$ref': './encrypted-envelope.schema.json#/properties/encryption_scheme'},
+            self.schema['$defs']['message_encryption_context']['properties']['encryption_profile'],
+            {'$ref': './encrypted-envelope.schema.json#/properties/encryption_profile'},
         )
 
     def test_frozen_local_carrier_matches_independent_outer_and_producer(self):
@@ -72,7 +72,7 @@ class MessageAuthoringContentBindingTest(unittest.TestCase):
             if mutation == 'scope':
                 context['effective_scope'] = {'kind': 'realm', 'realm_id': 'ak:realm:ARQRpvtCGBgQfVQzTK4_Hgbg0D0HSnc3gPCvXOQUICir'}
             elif mutation == 'producer':
-                context['producer']['authorization_event_ref'] = 'ak:event:ARQRpvtCGBgQfVQzTK4_Hgbg0D0HSnc3gPCvXOQUICir'
+                context['producer']['authorization_event_id'] = 'ak:event:ARQRpvtCGBgQfVQzTK4_Hgbg0D0HSnc3gPCvXOQUICir'
             elif mutation == 'sender':
                 context['sender_domain'] = ' ' + context['sender_domain']
             elif mutation == 'outer_digest':
@@ -99,7 +99,7 @@ class MessageAuthoringContentBindingTest(unittest.TestCase):
         self.assertNotEqual(key.hex(), body['key_hex'])
         envelope = metadata['envelope']
         self.assertEqual(key_commitment(key, context), envelope['encryption_context']['key_commitment'])
-        associated = aad(body['outer_event'], envelope, context)
+        associated = aad(body['outer_event'], envelope)
         self.assertEqual(associated.hex(), metadata['aad_hex'])
         self.assertEqual(AESGCM(key).decrypt(bytes(12), unb64(envelope['ciphertext']), associated).hex(),
                          metadata['plaintext_hex'])
@@ -107,7 +107,7 @@ class MessageAuthoringContentBindingTest(unittest.TestCase):
     def test_old_unknown_and_null_scheme_are_not_compatibility_branches(self):
         for scheme in ['mls_rfc9420', 'ak.encryption.unknown.v1', None]:
             value = self.intent()
-            value['content']['encryption_context']['scheme'] = scheme
+            value['content']['encryption_context']['encryption_profile'] = scheme
             self.assertFalse(self.validator.is_valid(value), scheme)
 
     def test_endpoint_and_complete_outer_digest_are_required_and_closed(self):

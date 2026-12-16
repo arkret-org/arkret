@@ -210,14 +210,14 @@
     "consent_revoke_invalidation": {
       "type": "object",
       "required": [
-        "reason",
+        "reason_code",
         "peer_actor_id",
         "consent_scope",
         "revoked_at",
         "removed_entry_count"
       ],
       "properties": {
-        "reason": {
+        "reason_code": {
           "const": "consent_revoke"
         },
         "peer_actor_id": {

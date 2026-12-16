@@ -8,7 +8,7 @@ import yaml
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 from pathlib import Path
-from tools.artifact_lint.core import schema_assertions
+from tools.artifact_lint.core import build_schema_registry
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -51,11 +51,63 @@ def openapi_operation_lifecycle_errors(document):
 
 
 class AuthorityCommitProtocolTest(unittest.TestCase):
+    def test_peer_signatures_are_required_at_the_disclosure_boundary(self):
+        from copy import deepcopy
+
+        registry = build_schema_registry()
+        evidence = read("fixtures/signer-key-historical-coordinate-fixture.json")[
+            "foreign_human_historical_signer_delivery"]["crypto_transcript"]
+        snapshot = next(c["host_object"] for c in read(
+            "fixtures/detached-object-signature-kat-fixture.json")["cases"]
+            if "snapshot_id" in c.get("host_object", {}) and "snapshot_kind" in c["host_object"])
+
+        def validator(name, path):
+            uri = read("schemas/" + name + ".schema.json")["$id"]
+            return Draft202012Validator({"$ref": uri + "#/$defs/" + path}, registry=registry)
+
+        peer = "authority-commit-operations"
+        samples = [
+            (peer, "peer_submit_request_body/properties/replications",
+             [evidence["replication"]], (0, "source_commit")),
+            (peer, "peer_stream_scan_response_body", evidence["peer_scan"],
+             ("committed_events", 0, "commit")),
+            ("realm-join-intake", "peer_bootstrap_response_body/properties/snapshot",
+             snapshot, ()),
+        ]
+
+        for view in ("key_state", "agent_issuer_view"):
+            samples.append(("agent-operations", view + "/properties/current_key_authorization",
+                            evidence["peer_scan"]["committed_events"][0], ("commit",)))
+
+        def leaves(error):
+            if not error.context:
+                yield error
+            for inner in error.context:
+                yield from leaves(inner)
+
+        for name, path, original, location in samples:
+            with self.subTest(carrier=path):
+                check = validator(name, path)
+                self.assertEqual([e.message[:120] for e in check.iter_errors(original)], [])
+                value = deepcopy(original)
+                obj = value
+                for key in location:
+                    obj = obj[key]
+                before = len(obj)
+                del obj["signature"]
+                self.assertEqual(before - len(obj), 1)
+                self.assertTrue(any(e.validator == "required" and
+                                    e.message == "'signature' is a required property" and
+                                    tuple(e.absolute_path) == location
+                                    for outer in check.iter_errors(value) for e in leaves(outer)))
+                kind = "stream_commit" if location else "realm_state_snapshot"
+                self.assertTrue(validator(kind.replace("_", "-"), "self_" + kind + "_view").is_valid(obj))
+
     def test_member_bootstrap_genesis_fact_presence_binds_original_commit(self):
         schema = read("schemas/realm-join-intake.schema.json")
         response = schema["$defs"]["peer_bootstrap_response_body"]
         self.assertEqual(list(response["properties"]), [
-            "request_id", "authority_bundle", "producer_signer_fact", "snapshot", "visible_stream_heads",
+            "request_id", "authority_bundle", "producer_signer_fact", "snapshot",
             "content_intent", "membership_commit_id", "scope_details",
         ])
         self.assertFalse(response["additionalProperties"])
@@ -192,7 +244,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
         self.assertIn("Realm stream 的 `ak.member.state{join}`", prose)
         self.assertIn("定向 invite 的 `ak.invite.accept`", prose)
 
-    def test_every_current_state_binds_exact_source_stream(self):
+    def test_current_state_derives_source_stream_instead_of_repeating_it(self):
         schema = read("schemas/current-state.schema.json")
         branches = {
             name: definition
@@ -203,20 +255,9 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
         self.assertGreaterEqual(len(branches), 80)
         for name, branch in branches.items():
             with self.subTest(name=name):
-                self.assertIn("source_stream_ref", branch["required"])
-                expected_stream = (
-                    {"$ref": "./realm-actor.schema.json#/$defs/control_scope"}
-                    if name.startswith("current_realm_actor_") or name == "current_realm_ghost_status"
-                    else {"$ref": "./stream-commit.schema.json#/$defs/stream_ref"}
-                )
-                if name == "current_scope_read_receipt_policy":
-                    expected_stream = {"$ref": "./stream-commit.schema.json#/$defs/realm_stream_ref"}
-                if name == "current_applet_registration":
-                    expected_stream["properties"] = {"kind": {"const": "realm"}}
-                self.assertEqual(
-                    schema_assertions(branch["properties"]["source_stream_ref"]),
-                    expected_stream,
-                )
+                self.assertNotIn("source_stream_ref", branch["required"])
+                self.assertNotIn("source_stream_ref", branch["properties"])
+                self.assertIn("selector", branch["properties"])
                 self.assertFalse(branch.get("additionalProperties", True))
         self.assertEqual(
             schema["$defs"]["revision"]["required"],
@@ -269,13 +310,13 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
         for stream in streams:
             commits = stream["commits"]
             self.assertEqual(commits[0]["stream_position"], 0)
-            self.assertIsNone(commits[0]["previous_commit_ref"])
+            self.assertIsNone(commits[0]["previous_commit_id"])
             for previous, current in zip(commits, commits[1:]):
                 self.assertEqual(
                     current["stream_position"], previous["stream_position"] + 1
                 )
                 self.assertEqual(
-                    current["previous_commit_ref"], previous["commit_id"]
+                    current["previous_commit_id"], previous["commit_id"]
                 )
         manifest = fixture["handoff_private_manifest"]
         expected_heads = [
@@ -358,7 +399,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
             # Every row must actually break exactly the continuity rule it names.
             continuous = (
                 candidate["stream_position"] == head["stream_position"] + 1
-                and candidate["previous_commit_ref"] == head["commit_id"]
+                and candidate["previous_commit_id"] == head["commit_id"]
             )
             self.assertFalse(continuous, row["name"])
 
@@ -375,7 +416,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
         self.assertEqual(len(observed), 2)
         self.assertTrue(all(entry["signature_valid"] for entry in observed))
         self.assertNotEqual(observed[0]["commit_id"], observed[1]["commit_id"])
-        self.assertEqual(observed[0]["previous_commit_ref"], observed[1]["previous_commit_ref"])
+        self.assertEqual(observed[0]["previous_commit_id"], observed[1]["previous_commit_id"])
         expected = row["expected"]
         self.assertEqual(expected["stream_state"], "frozen")
         self.assertFalse(expected["winner_selected"])
@@ -405,7 +446,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
         # the old generation was refused, so no position is skipped or duplicated.
         self.assertEqual(successor["stream_position"], candidate["stream_position"])
         self.assertEqual(
-            successor["previous_commit_ref"], candidate["previous_commit_ref"]
+            successor["previous_commit_id"], candidate["previous_commit_id"]
         )
 
     def test_cross_stream_workflow_is_a_saga_not_an_atomic_write(self):
@@ -463,11 +504,11 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
     def test_predecessor_is_commit_owned_not_event_owned(self):
         event = read("schemas/event-envelope.schema.json")
         commit = read("schemas/stream-commit.schema.json")
-        self.assertNotIn("previous_commit_ref", event["properties"])
-        self.assertIn("previous_commit_ref", commit["required"])
+        self.assertNotIn("previous_commit_id", event["properties"])
+        self.assertIn("previous_commit_id", commit["required"])
         self.assertIn("stream_position", commit["required"])
         self.assertEqual(
-            commit["allOf"][0]["then"]["properties"]["previous_commit_ref"],
+            commit["allOf"][0]["then"]["properties"]["previous_commit_id"],
             {"type": "null"},
         )
 
@@ -482,7 +523,8 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
             "./stream-commit.schema.json#/$defs/stream_head",
         )
         public_bundle = read("schemas/realm-authority-bundle.schema.json")
-        self.assertIn("realm_stream_head", public_bundle["required"])
+        self.assertNotIn("realm_stream_head", public_bundle["properties"])
+        self.assertIn("current_assertion", public_bundle["required"])
         self.assertNotIn("current_heads", public_bundle["properties"])
 
     def test_authority_changes_are_registered(self):
@@ -497,7 +539,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
             set(binding["required"]),
             {
                 "effective_scope",
-                "base_group_state_ref",
+                "base_group_state_event_id",
                 "previous_epoch",
                 "next_epoch",
                 "key_access_revision",

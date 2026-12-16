@@ -2,12 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/encrypted-envelope.schema.json",
   "title": "Arkret Encrypted Payload Envelope",
-  "description": "Closed recoverable application ciphertext. encryption_scheme selects the registered construction, content_type selects decrypted business content. No implicit standard-MLS or plaintext fallback.",
+  "description": "Closed recoverable application ciphertext. encryption_profile selects the registered construction, content_type selects decrypted business content. No implicit standard-MLS or plaintext fallback.",
   "type": "object",
   "required": [
     "version",
     "content_type",
-    "encryption_scheme",
+    "encryption_profile",
     "encryption_context",
     "ciphertext"
   ],
@@ -19,8 +19,8 @@
       "type": "string",
       "pattern": "^[a-z0-9.+-]+/[a-z0-9.+-]+$"
     },
-    "encryption_scheme": {
-      "$ref": "./content-encryption.schema.json#/$defs/encryption_scheme"
+    "encryption_profile": {
+      "$ref": "./content-encryption.schema.json#/$defs/encryption_profile"
     },
     "encryption_context": {
       "$ref": "#/$defs/encryption_context"
@@ -54,7 +54,7 @@
       "type": "object",
       "required": [
         "epoch",
-        "group_state_ref",
+        "group_state_event_id",
         "content_key_salt",
         "root_ref",
         "key_commitment",
@@ -64,8 +64,9 @@
         "epoch": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
-        "group_state_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        "group_state_event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id",
+          "x-arkret-preimage-commitment": "fixed_event"
         },
         "routing_context": {
           "$ref": "#/$defs/routing_context"

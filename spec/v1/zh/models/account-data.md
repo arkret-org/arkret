@@ -6,6 +6,8 @@ stability: v1
 updated: 2026-09-20
 ---
 
+`ak.account_data.set` 的 payload 不接受 `updated_at`。写入意图的时间取已签外层创建时间。接纳结果的 `updated_at` 由 Station 产生，客户端不得用本地时间覆盖该值或替代版本比较。
+
 ## 0. 规范语言
 
 本文中的规范关键字（**MUST** / **SHOULD** / **MAY** 等）按 [normative-language.md](../conformance/normative-language.md) 解释；仅大写形式具规范约束力。
@@ -92,7 +94,7 @@ AEAD AAD 是 envelope `aad` 的 canonical JSON，且 MUST 精确包含 `actor_id
 
 ### 5.5 Station-CAS 同步投影（normative）
 
-registry 中 `writer_authorities` 含 `station_cas` 的 row 必须进入 `ak.self.account.stream.subscribe.v1` 顶层 `account_data.station_cas`。服务端 MUST 在 accepted CAS 写入的同一事务中推进 per-exact-AccountId 投影位置并保存可重放的 upsert 或 remove；replay cursor 覆盖该位置。initial sync 省略 `after` 且 `catchup=true` 时，服务端 MUST 以 client-sync §2.3 的分段 baseline 覆盖 registry 当前全部 holder-readable Station-CAS live row（允许为空），仅 completed_channels 声明 station_cas 完成后执行完整集合协调，不得由 filter 截断。带 `after` 的 catch-up 返回 cursor 之后各 key 的最终 revision，允许同 key 窗口内合并，但不得改变最终状态。
+registry 中 `writer_authorities` 含 `station_cas` 的 row 必须进入 `ak.self.account.stream.subscribe.v1` 顶层 `account_data.station_cas`。服务端 MUST 在 accepted CAS 写入的同一事务中推进 per-exact-AccountId 投影位置并保存可重放的 upsert 或 remove；replay cursor 覆盖该位置。initial sync 省略 `after` 且 `catchup_requested=true` 时，服务端 MUST 以 client-sync §2.3 的分段 baseline 覆盖 registry 当前全部 holder-readable Station-CAS live row（允许为空），仅 completed_channels 声明 station_cas 完成后执行完整集合协调，不得由 filter 截断。带 `after` 的 catch-up 返回 cursor 之后各 key 的最终 revision，允许同 key 窗口内合并，但不得改变最终状态。
 
 upsert 必须复用 `account_data_entry`；remove 必须显式携带 key、revision 与更新时间。客户端 MUST 按 key 单调应用 revision：较高 revision 替换，较低 revision 拒绝；同 revision 只有 canonical 内容/删除态完全相同时才是幂等 replay，否则为同步冲突并 fail closed。frame payload、各 key revision 与 cursor 必须在同一本地事务提交。
 

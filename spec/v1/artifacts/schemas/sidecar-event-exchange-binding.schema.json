@@ -33,14 +33,14 @@
       "description": "Accepted Event id of the private request event of the same exchange. Event id is the only canonical reference form; Message ids MUST NOT be used here.",
       "x-arkret-preimage-commitment": "fixed_event"
     },
-    "completes_exchange": {
+    "exchange_completed": {
       "const": true,
       "description": "Optional coordinator completion request; legal only with role=user_facing_response. It does not itself make the exchange terminal. A controller device validates the actor against coordinator_assignment_event_id and, on success, authors a durable ak.sidecar.exchange.control Event with action=close."
     },
     "coordinator_assignment_event_id": {
       "type": "string",
       "pattern": "^ak:event:[A-Za-z0-9_-]{44}$",
-      "description": "Request Event id for the initial coordinator assignment, or the accepted reassign_coordinator control Event id. Required only when completes_exchange=true.",
+      "description": "Request Event id for the initial coordinator assignment, or the accepted reassign_coordinator control Event id. Required only when exchange_completed=true.",
       "x-arkret-preimage-commitment": "fixed_event"
     },
     "request_context": {
@@ -129,7 +129,7 @@
       "then": {
         "not": {
           "required": [
-            "completes_exchange"
+            "exchange_completed"
           ]
         }
       }
@@ -137,12 +137,12 @@
     {
       "if": {
         "properties": {
-          "completes_exchange": {
+          "exchange_completed": {
             "const": true
           }
         },
         "required": [
-          "completes_exchange"
+          "exchange_completed"
         ]
       },
       "then": {
@@ -160,12 +160,12 @@
       "if": {
         "not": {
           "properties": {
-            "completes_exchange": {
+            "exchange_completed": {
               "const": true
             }
           },
           "required": [
-            "completes_exchange"
+            "exchange_completed"
           ]
         }
       },

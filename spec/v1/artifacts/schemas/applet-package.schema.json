@@ -17,8 +17,8 @@
     "requested_scopes",
     "endpoint_policy",
     "webhook_signature_policy",
-    "receive_events",
-    "receive_signals",
+    "events_subscribed",
+    "signals_subscribed",
     "rate_limited",
     "limits",
     "ghost_policy",
@@ -85,10 +85,10 @@
     "webhook_signature_policy": {
       "$ref": "#/$defs/webhook_signature_policy"
     },
-    "receive_events": {
+    "events_subscribed": {
       "type": "boolean"
     },
-    "receive_signals": {
+    "signals_subscribed": {
       "type": "boolean"
     },
     "rate_limited": {
@@ -110,7 +110,8 @@
       "$ref": "#/$defs/widget"
     },
     "package_digest": {
-      "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+      "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
+      "description": "SHA-256 over JCS of the package excluding proof, package_digest and registration_epoch. Compute before the epoch, then sign the entire package except proof."
     },
     "registration_epoch": {
       "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
@@ -123,7 +124,7 @@
     },
     "proof": {
       "$ref": "#/$defs/detached_proof",
-      "description": "Controller DID detached proof over the canonical package or derived registration object. proof.payload_digest MUST equal package_digest (proof over canonical package) or the derived registration object digest. Empty object is invalid."
+      "description": "Controller signature over the original package. A registration carries the exact same signed proof and must resolve the corresponding package."
     }
   },
   "$defs": {
@@ -202,29 +203,18 @@
     },
     "detached_proof": {
       "type": "object",
-      "description": "Controller-DID detached-JWS proof shape, aligned with event-envelope.schema.json#/$defs/proof (the generic non-Event signed-object proof). Non-Event objects bind their canonical payload via payload_digest; Event proofs MUST instead use event_digest and event_proof.",
+      "description": "Ed25519 over the domain-prefixed JCS binding. Compute payload_digest locally from the complete original without its outer proof. Bind the audience and domain exactly as carried.",
       "required": [
-        "kind",
         "verification_method",
-        "payload_digest",
         "created_at",
-        "jws"
+        "signature"
       ],
       "properties": {
-        "kind": {
-          "type": "string",
-          "enum": [
-            "detached_jws"
-          ]
-        },
         "verification_method": {
-          "$ref": "#/$defs/did_url"
-        },
-        "payload_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+          "$ref": "./detached-object-signature.schema.json#/properties/verification_method"
         },
         "created_at": {
-          "$ref": "#/$defs/timestamp"
+          "$ref": "./detached-object-signature.schema.json#/properties/created_at"
         },
         "domain": {
           "type": "string"
@@ -242,13 +232,9 @@
             }
           ]
         },
-        "jws": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$"
+        "signature": {
+          "$ref": "./detached-object-signature.schema.json#/properties/signature"
         }
-      },
-      "patternProperties": {
-        "^x_[a-z][a-z0-9_]{0,63}$": true
       },
       "additionalProperties": false
     },
@@ -371,7 +357,7 @@
           "minimum": 0,
           "maximum": 9007199254740991,
           "x-arkret-member-role": "count",
-          "description": "Advertised inbound ak.edge.applet.command.transaction.v1 call ceiling per minute for this Applet Service. One transaction call is one counted unit regardless of its Event/Signal batch size; max_transaction_event_count and max_payload_bytes remain independent. This is a resource hint, not a quota grant or a second HTTP rate-limit authority; effective HTTP windows, enforcement and retry guidance remain in ServiceDescribe.rate_limit_policy."
+          "description": "Advertised inbound ak.edge.applet.transaction.command.submit.v1 call ceiling per minute for this Applet Service. One transaction call is one counted unit regardless of its Event/Signal batch size; max_transaction_event_count and max_payload_bytes remain independent. This is a resource hint, not a quota grant or a second HTTP rate-limit authority; effective HTTP windows, enforcement and retry guidance remain in ServiceDescribe.rate_limit_policy."
         }
       },
       "patternProperties": {

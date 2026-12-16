@@ -15,7 +15,7 @@
     }
   ],
   "$defs": {
-    "signer_evidence_ref": {
+    "signer_evidence_id": {
       "type": "string",
       "pattern": "^ak:signer_evidence:sha256:[0-9a-f]{64}$"
     },

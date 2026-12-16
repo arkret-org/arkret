@@ -50,14 +50,14 @@
           "minLength": 1,
           "maxLength": 128
         },
+        "cursor": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
+        },
         "limit": {
           "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "default": 20
-        },
-        "cursor": {
-          "$ref": "./common-ids.schema.json#/$defs/cursor"
         }
       },
       "additionalProperties": false
@@ -76,15 +76,41 @@
             "$ref": "#/$defs/public_realm_directory_entry"
           }
         },
-        "has_more": {
-          "type": "boolean"
-        },
         "next_cursor": {
           "$ref": "./common-ids.schema.json#/$defs/cursor"
+        },
+        "has_more": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
+      "x-arkret-name-role": "response_body",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "has_more": {
+                "const": true
+              }
+            },
+            "required": [
+              "has_more"
+            ]
+          },
+          "then": {
+            "required": [
+              "next_cursor"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      ]
     },
     "directory_resolve_realm_request_body": {
       "type": "object",

@@ -34,10 +34,8 @@ updated: 2026-11-15
   ],
   "context_ref": "ak:strand:ATnpmocFhz_fKex3WQSfweBfBfLKp8y4i_EfWE_daew7",
   "filters": [],
-  "relation": null,
   "order_by": [],
   "projection": "collection",
-  "cursor": null,
   "limit": 50
 }
 ```

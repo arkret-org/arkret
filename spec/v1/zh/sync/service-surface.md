@@ -72,20 +72,20 @@ Realm authority 还必须验证 genesis 的 generation-0 service、连续 old→
 
 `current_assertion.signature` 使用 `ak.realm_authority_current_assertion_signature.v1`。其 unsigned projection 是从
 closed `current_assertion` 删除 `signature` 后的全部实际存在成员，包括 `nonce`、`expires_at`，以及允许为 `null` 的
-`last_handoff_ref`；缺席成员不得补 `null`。验证方对该投影作 RFC 8785 JCS 与 SHA-256，比较载荷内 `signed_digest`，
+`last_handoff_id`；缺席成员不得补 `null`。验证方对该投影作 RFC 8785 JCS 与 SHA-256，比较载荷内 `signed_digest`，
 再验证 `UTF8(context + "\n")` 与五成员 signature envelope JCS 串接后的 Ed25519 签名。authority basis 必须证明
 `current_generation/current_service_id` 与已验证 genesis→handoff chain 得出的 current governance Station 完全相同，
 并证明 `verification_method` 是该 Station 的 service signing key；自报 method 不能自行授权。
 
 ### 2.7 Device-pairing 分离部署边界（normative）
 
-device-pairing 的 open 三项及 bootstrap 共用已接纳的 Station HTTP JSON base，保留路径。已接纳描述给出的 `gate_account_base_url` 已含完整的账号 gate 路径，去除可选尾斜杠后 finalize、claim、pair 分别只追加一次 `/device-pairing/finalizations`、`/device-pairing/code-claims`、`/device-pair`。DPoP 的 htu 绑定实际目的 URI。分离主机或同源不同路径同样适用，不另开 open 面。Account Authority 是 Station 内部职责，不取得独立
+device-pairing 的 open 两项及 bootstrap 共用已接纳的 Station HTTP JSON base，保留路径。已接纳描述给出的 `gate_account_base_url` 已含完整的账号 gate 路径，去除可选尾斜杠后 create、claim、pair 分别只追加一次 `/device-pairings`、`/device-pairings/claim-code`、`/device-pairings/approve`。DPoP 的 htu 绑定实际目的 URI。分离主机或同源不同路径同样适用，不另开 open 面。Account Authority 是 Station 内部职责，不取得独立
 `service_kind` 或 Service DID；分离部署时，Station 按 [`service-http-binding.md` §2.2.3](./service-http-binding.md#223-deployment-internal-channel)
 的部署内私有通道，把 `ak.open.device_pairing.read.resolve.v1`、
-`ak.open.device_pairing.read.status.v1` 三项 open operation 以及 `ak.gate.account.command.finalize_device_pairing.v1`、
-`ak.gate.account.read.claim_device_pairing_code.v1` 两项 gate operation 的已登记 canonical DTO 原样代理给 Account
-Authority。该通道不登记任何 operation，代理范围只限这五项 operation 的请求与响应转交，不扩大 Station 的写入职责。
-`finalize_device_pairing` 与 `claim_device_pairing_code` 由 Account Authority 作唯一业务裁决和耐久写入；承载这两个
+`ak.open.device_pairing.read.status.v1` 两项 open operation 以及 `ak.gate.account.device_pairing.command.create.v1`、
+`ak.gate.account.device_pairing.command.claim_code.v1` 两项 gate operation 的已登记 canonical DTO 原样代理给 Account
+Authority。该通道不登记任何 operation，代理范围只限这四项 operation 的请求与响应转交，不扩大 Station 的写入职责。
+`device_pairing.command.create` 与 `claim_device_pairing_code` 由 Account Authority 作唯一业务裁决和耐久写入；承载这两个
 gate 路由的 Station 角色 endpoint 只能在实际挂载并代理到该 Authority 时广告
 `ak.operation_bundle.station.account_gate_pairing_current.v1`。其它 Station endpoint 不得仅凭共同 Station 身份广告此 bundle。
 Account Authority 是 pending、abuse、admission fence 与 terminal outcome 的唯一 durable owner；Station 不拥有 pairing
@@ -206,7 +206,7 @@ Space、Strand、跨 Realm Link 和 Realm Organization 列表均为可读当前�
 
 ### 4.6 获取 stream head
 
-每条获准 stream 以 `{head_commit_ref, next_position}` 表示当前进度。公开 authority bundle只披露 Realm stream head；个人 Sidecar heads 仅供 H 的获权私有读取，禁止进入项目 snapshot 或 handoff manifest。
+每条获准 stream 以 `{head_commit_id, next_position}` 表示当前进度。公开 authority bundle只披露 Realm stream head；个人 Sidecar heads 仅供 H 的获权私有读取，禁止进入项目 snapshot 或 handoff manifest。
 
 ## 5. Account Aggregate / Snapshot Surface
 
@@ -218,11 +218,11 @@ viewer、profile、account subscribe 与 cursor revoke 只作用于已认证账�
 
 ### 5.2 snapshot 入口
 
-`ak.self.realm_state_snapshot.read.manifest_head.v1` 返回 current governance Station 签署的 closed typed snapshot。其 wire 成员是 `snapshot_id`、`realm_id`、`governance_generation`、每条获准 `visible_stream_heads[]`、内联 `current_state_entries[]`、`retention_and_history_floor`、`created_at` 与 `signature`；rows 是 typed current state，必须和 heads/floors 来自同一 durable cut 且只覆盖请求者可见范围。完整 canonical signed body 不得超过 8 MiB；治理 Station 必须按 [`scalability-constraints.md` §4.1](../conformance/scalability-constraints.md) 在写入 admission 时预检最大披露投影并拒绝会越界的状态。v1 不存在另一个 `sections`／`chunk_digests`、分页、state root 或 reducer replay program 字段。客户端从 current authority 取得 snapshot，再从各自 head 继续拉获准 tail；签名不证明未授权隐藏 stream 的存在或缺席。
+`ak.self.realm_state_snapshot.head.read.resolve.v1` 返回 current governance Station 签署的 closed typed snapshot。其 wire 成员是 `snapshot_id`、`realm_id`、`governance_generation`、每条获准 `visible_stream_heads[]`、内联 `current_state_entries[]`、`retention_and_history_floor`、`created_at` 与 `signature`；rows 是 typed current state，必须和 heads/floors 来自同一 durable cut 且只覆盖请求者可见范围。完整 canonical signed body 不得超过 8 MiB；治理 Station 必须按 [`scalability-constraints.md` §4.1](../conformance/scalability-constraints.md) 在写入 admission 时预检最大披露投影并拒绝会越界的状态。v1 不存在另一个 `sections`／`chunk_digests`、分页、state root 或 reducer replay program 字段。客户端从 current authority 取得 snapshot，再从各自 head 继续拉获准 tail；签名不证明未授权隐藏 stream 的存在或缺席。
 
 #### Snapshot exact read
 
-`ak.self.realm_state_snapshot.read.by_ref.v1` 按 exact `realm_id` 与 `snapshot_id` 取回先前已向同一认证账号披露的**原完整签名对象**。响应复用上述 closed schema，两个 ID 必须与请求逐字相等；读取时重新检查该账号当前对 Realm 及 snapshot 中每项 row、head、floor 的披露权限。snapshot ID 不是授权凭据，不得向另一账号转发、按当前状态重造同名对象、重签或以当前 `/head` 替换。Station 发出非 preview 窗口时，必须从承载窗口的 Account stream cursor 签发起至少保留引用至该 cursor 的 `expires_at`，并保证同一账号在仍有披露权限时可取回；现有 cursor 合同的 stream TTL 上限为 7 天，不能以 barrier cursor 的 1 小时上限代替。客户端将 cursor 视为 opaque，无需解析过期时刻。不能保证保留与披露时该流只许 `preview_only=true`。cursor 有效期后允许现有 `realm_state_snapshot_unavailable`；无权、失效或缺失时沿既有授权／unavailable 错误面失败关闭，客户端不得由本地缓存或 shape-only cursor 猜测前态。
+`ak.self.realm_state_snapshot.resource.get.v1` 按 exact `realm_id` 与 `snapshot_id` 取回先前已向同一认证账号披露的**原完整签名对象**。响应复用上述 closed schema，两个 ID 必须与请求逐字相等；读取时重新检查该账号当前对 Realm 及 snapshot 中每项 row、head、floor 的披露权限。snapshot ID 不是授权凭据，不得向另一账号转发、按当前状态重造同名对象、重签或以当前 `/head` 替换。Station 发出非 preview 窗口时，必须从承载窗口的 Account stream cursor 签发起至少保留引用至该 cursor 的 `expires_at`，并保证同一账号在仍有披露权限时可取回；现有 cursor 合同的 stream TTL 上限为 7 天，不能以 barrier cursor 的 1 小时上限代替。客户端将 cursor 视为 opaque，无需解析过期时刻。不能保证保留与披露时该流只许 `preview_only=true`。cursor 有效期后允许现有 `realm_state_snapshot_unavailable`；无权、失效或缺失时沿既有授权／unavailable 错误面失败关闭，客户端不得由本地缓存或 shape-only cursor 猜测前态。
 
 ### 5.3 Event / StreamCommit 状态与确定性 current
 

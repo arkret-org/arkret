@@ -869,7 +869,7 @@
   "chokepoint_contract": {
     "converging_surface_operation_ids": [
       "ak.peer.invites.command.submit.v1",
-      "ak.peer.contacts.command.submit.v1",
+      "ak.peer.contact.command.submit.v1",
       "ak.self.consent.command.request.v1"
     ],
     "evaluated_exactly_once_before_result_cas_write": true,
@@ -880,12 +880,12 @@
     "substitutable_by_private_configuration": false,
     "surface_drop_targets": {
       "ak.peer.invites.command.submit.v1": "holder_quarantine_entry",
-      "ak.peer.contacts.command.submit.v1": "contact_pending_incoming_head",
+      "ak.peer.contact.command.submit.v1": "contact_pending_incoming_head",
       "ak.self.consent.command.request.v1": "holder_quarantine_entry"
     },
     "surface_kind_written": {
       "ak.peer.invites.command.submit.v1": "invite_delivery",
-      "ak.peer.contacts.command.submit.v1": null,
+      "ak.peer.contact.command.submit.v1": null,
       "ak.self.consent.command.request.v1": "consent_request"
     },
     "contact_delivery_writes_a_quarantine_entry": false,

@@ -15,6 +15,7 @@ import json
 import re
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
@@ -68,7 +69,7 @@ def run_link_gate() -> list[str]:
 
 
 class MutateFile:
-    """Apply one substring replacement to a file, then restore it verbatim."""
+    """Present a mutation to this process only; never edit the checkout."""
 
     def __init__(self, path: Path, old: str, new: str) -> None:
         self.path = path
@@ -76,15 +77,22 @@ class MutateFile:
         self.new = new
 
     def __enter__(self) -> "MutateFile":
-        self.original = self.path.read_text(encoding="utf-8")
-        assert self.old in self.original, f"mutation anchor missing in {self.path.name}"
-        self.path.write_text(
-            self.original.replace(self.old, self.new, 1), encoding="utf-8", newline="\n"
-        )
+        read_text = Path.read_text
+        original = read_text(self.path, encoding="utf-8")
+        assert self.old in original, f"mutation anchor missing in {self.path.name}"
+        changed = original.replace(self.old, self.new, 1)
+
+        def read_mutation(path, *args, **kwargs):
+            if path == self.path:
+                return changed
+            return read_text(path, *args, **kwargs)
+
+        self.reader = patch.object(Path, "read_text", read_mutation)
+        self.reader.start()
         return self
 
     def __exit__(self, *exc: object) -> None:
-        self.path.write_text(self.original, encoding="utf-8", newline="\n")
+        self.reader.stop()
 
 
 class ArtifactProseSectionRefGateTest(unittest.TestCase):

@@ -213,14 +213,7 @@
           }
         },
         "relation": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/relation_query"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "$ref": "#/$defs/relation_query"
         },
         "filters": {
           "type": "array",
@@ -235,14 +228,7 @@
           }
         },
         "cursor": {
-          "oneOf": [
-            {
-              "$ref": "./common-ids.schema.json#/$defs/cursor"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
         },
         "limit": {
           "type": "integer",

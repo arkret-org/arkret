@@ -43,6 +43,9 @@
         },
         {
           "$ref": "#/$defs/member_cleanup_basis_selector"
+        },
+        {
+          "$ref": "./current-state.schema.json#/$defs/current_strand_watch/properties/selector"
         }
       ]
     },
@@ -128,6 +131,9 @@
         },
         {
           "$ref": "#/$defs/current_member_join_origin"
+        },
+        {
+          "$ref": "./current-state.schema.json#/$defs/current_strand_watch"
         }
       ]
     },
@@ -522,6 +528,9 @@
                 },
                 {
                   "$ref": "./current-state.schema.json#/$defs/current_applet_registration/properties/selector"
+                },
+                {
+                  "$ref": "./current-state.schema.json#/$defs/current_strand_watch/properties/selector"
                 }
               ]
             },
@@ -557,6 +566,9 @@
                     },
                     {
                       "$ref": "./current-state.schema.json#/$defs/current_applet_registration/properties/selector"
+                    },
+                    {
+                      "$ref": "./current-state.schema.json#/$defs/current_strand_watch/properties/selector"
                     }
                   ]
                 }

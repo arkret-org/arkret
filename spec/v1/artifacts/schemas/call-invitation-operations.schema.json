@@ -24,18 +24,18 @@
     "media": {
       "type": "object",
       "required": [
-        "audio",
-        "video",
-        "screen"
+        "audio_enabled",
+        "video_enabled",
+        "screen_share_enabled"
       ],
       "properties": {
-        "audio": {
+        "audio_enabled": {
           "type": "boolean"
         },
-        "video": {
+        "video_enabled": {
           "type": "boolean"
         },
-        "screen": {
+        "screen_share_enabled": {
           "type": "boolean"
         }
       },
@@ -78,14 +78,14 @@
         "expires_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
-        "proof": {
-          "$ref": "#/$defs/invitation_proof"
-        },
         "holder_admission_generation": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "inviter_admission_generation": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "proof": {
+          "$ref": "#/$defs/invitation_proof"
         }
       },
       "additionalProperties": false,
@@ -263,16 +263,16 @@
       "type": "object",
       "required": [
         "verification_method",
-        "jws"
+        "signature"
       ],
       "properties": {
         "verification_method": {
           "type": "string",
           "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
         },
-        "jws": {
+        "signature": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$"
+          "pattern": "^[A-Za-z0-9_-]{86}$"
         }
       },
       "additionalProperties": false
@@ -281,16 +281,16 @@
       "type": "object",
       "required": [
         "verification_method",
-        "jws"
+        "signature"
       ],
       "properties": {
         "verification_method": {
           "type": "string",
           "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
         },
-        "jws": {
+        "signature": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$"
+          "pattern": "^[A-Za-z0-9_-]{86}$"
         }
       },
       "additionalProperties": false
@@ -325,8 +325,7 @@
         "kind",
         "expires_at",
         "created_at",
-        "nonce",
-        "proof"
+        "nonce"
       ],
       "properties": {
         "kind": {
@@ -351,23 +350,23 @@
         }
       },
       "additionalProperties": false,
-      "description": "Explicit affirmative join intent signed by the requesting actor/device over the complete token RequestBody with this proof omitted. It cannot be selected by receipt of an invitation, background retry, push handler or automatic fallback.",
+      "description": "Require endpoint proof for a first join across distinct services. Omit only on same-service admission or a current exact endpoint renewal under media-service-binding section 3.",
       "x-arkret-signature-domain": "ak.call.voluntary_join.v1"
     },
     "voluntary_join_proof": {
       "type": "object",
       "required": [
         "verification_method",
-        "jws"
+        "signature"
       ],
       "properties": {
         "verification_method": {
           "type": "string",
           "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
         },
-        "jws": {
+        "signature": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$"
+          "pattern": "^[A-Za-z0-9_-]{86}$"
         }
       },
       "additionalProperties": false

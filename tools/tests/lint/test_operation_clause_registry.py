@@ -11,8 +11,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from tools.artifact_lint import schemas
 from tools.artifact_lint.core import ARTIFACTS, Lint
 
-WRITE = "ak.edge.push.command.register_device.v1"
-READ = "ak.find.directory.read.resolve_realm.v1"
+WRITE = "ak.edge.push.device_registration.command.register.v1"
+READ = "ak.find.directory.realm.read.resolve.v1"
 STREAM = "ak.self.account.stream.subscribe.v1"
 
 
@@ -20,7 +20,7 @@ class OperationClauseTests(unittest.TestCase):
     def setUp(self):
         registry = ARTIFACTS / "registry"
         self.documents = {
-            name: json.loads((registry / name).read_text(encoding="utf-8"))
+            name: json.loads(((ARTIFACTS.parents[2] / "tools/data/registries" if name == "operation-clause-registry.json" else registry) / name).read_text(encoding="utf-8"))
             for name in ("operation-clause-registry.json", "operation-registry.json", "contract-registry.json")
         }
         clauses = self.documents["operation-clause-registry.json"]
@@ -36,7 +36,7 @@ class OperationClauseTests(unittest.TestCase):
         return "\n".join(lint.errors)
 
     def test_current_registry_includes_non_retryable_writes(self):
-        self.assertIs(self.rows["ak.self.keys.keypackages.upload.create.v1"]["retry_safe"], False)
+        self.assertIs(self.rows["ak.self.keys.keypackages.command.upload.v1"]["retry_safe"], False)
         self.assertIs(self.rows[WRITE]["retry_safe"], True)
         self.assertEqual(self.rows[WRITE]["idempotency_mechanism"], "request_id")
         self.assertEqual(self.errors(), "")

@@ -161,7 +161,7 @@ E2EE Message 的 long-text descriptor 位于已认证的 `encrypted_content` pla
   "attachment": {
     "blob_ref": "ak:blob:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
     "encrypted": true,
-    "scheme": "ak.blob.stream_aead.v1",
+    "encryption_profile": "ak.blob.stream_aead.v1",
     "key_ref": {
       "algorithm": "MLS",
       "group_state_ref": "ak:event:AckEwH4jJdfBphZALp-M3ga3R1KDhI2KpvVb8MZiOMbW"
@@ -169,7 +169,6 @@ E2EE Message 的 long-text descriptor 位于已认证的 `encrypted_content` pla
     "content_key_salt": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
     "size_bytes": 700000,
     "media_type": "text/plain",
-    "nonce_prefix": "AAAAAAAAAAAAAAAAAAAAAAAAAA",
     "segment_bytes": 262144,
     "encryption_algorithm": "mls_exporter_aead_xchacha20poly1305_stream",
     "producer": {
@@ -184,7 +183,7 @@ E2EE Message 的 long-text descriptor 位于已认证的 `encrypted_content` pla
         "kind": "device",
         "device_id": "ak:device:019a0000-0000-7000-8000-000000000001"
       },
-      "authorization_event_ref": "ak:event:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB",
+      "authorization_event_id": "ak:event:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB",
       "signature_key_base64url": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
     },
     "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
@@ -194,7 +193,7 @@ E2EE Message 的 long-text descriptor 位于已认证的 `encrypted_content` pla
 规则：
 
 - 完整正文的明文字节数由 `attachment.size_bytes` 承载（[`../crypto-media/media-and-blob.md` §3.1](../crypto-media/media-and-blob.md)：`encrypted_attachment.size_bytes` 是**明文**字节数，段数由 `N=max(1,ceil(size_bytes/segment_bytes))` 本地派生）。本 kind MUST NOT 再定义 `plaintext_size_bytes` 之类的第二个明文尺寸字段；
-- `attachment.scheme` MUST 是 `ak.blob.stream_aead.v1`，`attachment.alg` MUST 是对应的 `_stream` 算法。E2EE long text MUST NOT 使用 whole-file AEAD——强制 streaming 是为了让超过分界的正文能边下边验且内存有界，不作为同一语义的第二种可选形态；
+- `attachment.encryption_profile` MUST 是 `ak.blob.stream_aead.v1`，`attachment.alg` MUST 是对应的 `_stream` 算法。E2EE long text MUST NOT 使用 whole-file AEAD——强制 streaming 是为了让超过分界的正文能边下边验且内存有界，不作为同一语义的第二种可选形态；
 - `attachment.blob_ref` MUST 是 content-addressed，其中的 `<suite>:<hex>` 是按 `segment_index` 顺序拼接、每段包含 AEAD tag 的完整 stored ciphertext bytes 的唯一 wire commitment；attachment 不携 sibling `ciphertext_digest`，独立 Blob metadata 的 `content_digest` 必须与 ref 内嵌值相等；
 - `attachment.media_type` MUST 是 `text/plain` 或 `text/markdown`，MUST NOT 携带参数，charset 固定为 UTF-8；它是完整正文的唯一媒体类型及渲染判别字段，并继续按通用附件规则进入逐段 AAD。根级 MUST NOT 携带 `format` 或 `media_type`，MUST NOT 从 Blob 服务 metadata 或 HTTP Content-Type 推断正文渲染类型；
 - 接收端 MUST 本地派生 `N=max(1,ceil(attachment.size_bytes/attachment.segment_bytes))`，并验证实际 segment 数与 `N` 一致；attachment MUST NOT 携带 `segment_count` 或 `epoch`，epoch 从 `key_ref.group_state_ref` 指向的已验证 group state 派生（[`../crypto-media/media-and-blob.md` §3.3.1](../crypto-media/media-and-blob.md)）；接收端 MUST NOT 从 stored ciphertext 长度反推明文长度；
@@ -449,7 +448,7 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
 
 **创建位点 $p_0$ 完整 `ak.content.poll` 内容块不可变冻结规则（normative）**：承载投票的完整 `ak.content.poll` 内容块（含顶层 fallback `body` 以及完整 `poll` 对象：`kind`、`max_selection_count`、`question`、全部 `answers[]` 的 `id` 与 `text` 展示文案、以及 `closes_at` 是否存在与精确值）永久冻结在承载 $M_{\text{poll}}$ 的原始创建事件（位点 $p_0$）上。明文分支治理站 MUST 以 `failed_precondition / poll_immutable_field_modified` 零写入拒绝任何修改 $M_{\text{poll}}$ 中 `ak.content.poll` 内容块任意字节的 `ak.message.revise`；明文与 E2EE 的计票归约器及结果展示 UI 统一仅从位点 $p_0$ 的原始创建内容读取题干、候选项 `(id, text)`、`max_selection_count` 与 `closes_at`，完全忽略后续任何对 $M_{\text{poll}}$ 的 `ak.message.revise`。
 
-**显式手工封票独立持久事件 `ak.poll.close`（normative）**：显式手工封票采用同一讨论流上的独立持久事件 `ak.poll.close`（顶层 ID 为 `ak:event:...`，不生成 `ak:message:` 行，故 `ak.message.redact` 与 `ak.message.revise` 在 Schema 层无法指向它；同时 `ak.redaction` 准入门禁禁止对 `kind == "ak.poll.close"` 执行通用裁剪）。明文 scope 分支 payload 为 `{ "strand_id": id:strand, "poll_ref": id:message }`；E2EE scope 分支 payload 为 `{ "strand_id": id:strand, "encrypted_content": EpochContentAeadEnvelope }`（解密明文为 `{ "kind": "ak.poll.close", "poll_ref": id:message }`，外层 `kind` 与 `strand_id` 可见，内部 `poll_ref` 受群 Epoch 根加密保护）。信封复用 EpochContentAeadEnvelope，`content_type` MUST 为 `application/vnd.arkret.poll-close+json` 并进入既有 AAD。接收者验证原签与 AEAD 后按 `ak.schema.poll_close_plaintext.v1` 校验明文，外层事件 kind、信封媒体类型和明文 kind 必须匹配。已验证的非投票消息不能被封票。目标原件尚未到达或仍为 `decryption_pending` 时保留该事实，待原投票验证后按已接受的流位点重新归约。非发起者（`Event.actor_id != M_poll.created_by`）发出的 `ak.poll.close` 在明文准入直接以 HTTP `403` 的 `capability_denied / poll_close_not_creator` 零写入拒绝，在 E2EE 归约中一律忽略。
+**显式手工封票独立持久事件 `ak.poll.close`（normative）**：显式手工封票采用同一讨论流上的独立持久事件 `ak.poll.close`（顶层 ID 为 `ak:event:...`，不生成 `ak:message:` 行，故 `ak.message.redact` 与 `ak.message.revise` 在 Schema 层无法指向它；同时 `ak.redaction` 准入门禁禁止对 `kind == "ak.poll.close"` 执行通用裁剪）。明文 scope 分支 payload 为 `{ "strand_id": id:strand, "poll_message_id": id:message }`；E2EE scope 分支 payload 为 `{ "strand_id": id:strand, "encrypted_content": EpochContentAeadEnvelope }`（解密明文为 `{ "kind": "ak.poll.close", "poll_message_id": id:message }`，外层 `kind` 与 `strand_id` 可见，内部 `poll_message_id` 受群 Epoch 根加密保护）。信封复用 EpochContentAeadEnvelope，`content_type` MUST 为 `application/vnd.arkret.poll-close+json` 并进入既有 AAD。接收者验证原签与 AEAD 后按 `ak.schema.poll_close_plaintext.v1` 校验明文，外层事件 kind、信封媒体类型和明文 kind 必须匹配。已验证的非投票消息不能被封票。目标原件尚未到达或仍为 `decryption_pending` 时保留该事实，待原投票验证后按已接受的流位点重新归约。非发起者（`Event.actor_id != M_poll.created_by`）发出的 `ak.poll.close` 在明文准入直接以 HTTP `403` 的 `capability_denied / poll_close_not_creator` 零写入拒绝，在 E2EE 归约中一律忽略。
 
 `ak.content.poll.response` block 字段：
 
@@ -457,30 +456,30 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
 | --- | --- | --- | --- |
 | `kind` | const `ak.content.poll.response` | MUST | content block 判别。 |
 | `body` | `string` | MUST | fallback 文本。 |
-| `poll_response.poll_ref` | `id:message` | MUST | 指向承载该 poll 的 Message。 |
+| `poll_response.poll_message_id` | `id:message` | MUST | 指向承载该 poll 的 Message。 |
 | `poll_response.selections` | `array<string>` | MUST | 所选 answer `id` 列表；数量 MUST ≤ 对应 poll 的 `max_selection_count`。 |
 
-**消息身份与修订（normative）。** `ak.content.poll` 和 `ak.content.poll.response` 各自独占消息顶层。组合 parts、转发正文和评论、题干、选项以及其它任意深度的内容子树均 MUST NOT 含两类互动块。只以原 MessageId 指向投票，不按子块、数组位置或首项选择。创建时固定普通消息、投票或响应类别，修订不得跨类。整个投票块按创建位点冻结，响应锁定原 poll_ref 与完整投票 Actor。改选、撤票、封票和隔离重算仍按本节截止规则，改票声明不改变赢家。
+**消息身份与修订（normative）。** `ak.content.poll` 和 `ak.content.poll.response` 各自独占消息顶层。组合 parts、转发正文和评论、题干、选项以及其它任意深度的内容子树均 MUST NOT 含两类互动块。只以原 MessageId 指向投票，不按子块、数组位置或首项选择。创建时固定普通消息、投票或响应类别，修订不得跨类。整个投票块按创建位点冻结，响应锁定原 poll_message_id 与完整投票 Actor。改选、撤票、封票和隔离重算仍按本节截止规则，改票声明不改变赢家。
 
 创作、明文准入、物化与修订均须验证完整内容树，非法明文整笔拒绝。服务不得从密文推断互动类型。获权端验签解密后执行同一验证，非法互动不参与计票，非法修订不覆盖原有效票、不改写历史，证据不全不得宣称完整。
 
 **v1 准入边界（normative）**：正式 poll 与 response 可以放入符合目标 scope 策略的明文 content 或 encrypted_content。加密 scope 由有权客户端在验证原 Event／StreamCommit、同域身份与 AEAD 后解密计票；治理站不验证密文内类型或选项。客户端必须绑定同一有效 scope 的 poll Message、完整投票 ActorId、原 accepted 顺序、当前修订与撤回，按既有每 Actor 唯一当前票规则折叠。加密投票消息沿标准 Message create/revise/redact 保留来源；撤回不再计票，修订按 accepted Commit 顺序生效。缺历史或解密材料时只展示部分结果与覆盖范围，不宣称完整 tally。治理 Station 对不透明密文只按普通加密 Message 准入，不能声称已验证其 poll 类型、选项或分区；`encrypted_content` 与 `poll_response_heads[]` 同时出现 MUST 以 `schema_violation` 拒绝并零写入。明文 poll 可用于未启用 E2EE 且允许明文 content 的 scope；不得为开放加密投票泄露题目、答案或选择到明文 sidecar。
 
-响应投票时，客户端发送 `ak.content.poll.response` Content Block，最小形态为 `{ "kind": "ak.content.poll.response", "body": <fallback>, "poll_response": { "poll_ref": id:message, "selections": array<string> } }`。`poll_ref` MUST 解析到同一 Realm 内已接受且包含目标 `ak.content.poll` block 的 Message；缺失、跨 scope 或不指向 poll 时接收方 MUST 拒绝 response Event。`selections` MUST 非空、无重复，且每个成员都属于该 poll 的闭合 answer-id 集合；去重后的成员数 MUST 不大于 `max_selection_count`。未知 answer 或超选 MUST 整体拒绝，不得过滤、截断或部分计票。
+响应投票时，客户端发送 `ak.content.poll.response` Content Block，最小形态为 `{ "kind": "ak.content.poll.response", "body": <fallback>, "poll_response": { "poll_message_id": id:message, "selections": array<string> } }`。`poll_message_id` MUST 解析到同一 Realm 内已接受且包含目标 `ak.content.poll` block 的 Message；缺失、跨 scope 或不指向 poll 时接收方 MUST 拒绝 response Event。`selections` MUST 非空、无重复，且每个成员都属于该 poll 的闭合 answer-id 集合；去重后的成员数 MUST 不大于 `max_selection_count`。未知 answer 或超选 MUST 整体拒绝，不得过滤、截断或部分计票。
 
 权威计票由已接受的标准 Message Event 流承担。response Event 保留在 canonical Event log 中作为审计事实，并折叠进目标 poll 的 `PollState`；它不物化为时间线中的独立 `MessageState`。Relation 只能投影此状态，不得成为第二真相源。canonical block schema 见 [`../conformance/schema-registry.md`](../conformance/schema-registry.md) 与 `artifacts/schemas/content-block-poll.schema.json`；对应一致性向量为 `ak.vector.message.poll_reducer.v1`。
 
 #### 4.9.1 改票声明与唯一计票（normative）
 
-分区键为 `(realm_id, poll_ref, JCS(Event.actor_id))`。`actor_id` 保留完整 AccountId：Agent 自身作为 actor 时独立计票；代理写入仍归 `actor_id`，不得按 controller、裸 principal、设备、签名 key 或 `executed_by` 合并或拆分票。
+分区键为 `(realm_id, poll_message_id, JCS(Event.actor_id))`。`actor_id` 保留完整 AccountId：Agent 自身作为 actor 时独立计票；代理写入仍归 `actor_id`，不得按 controller、裸 principal、设备、签名 key 或 `executed_by` 合并或拆分票。
 
 **一个分区恰好落在一条 authority stream 内（normative）**：分区键已经固定了 Realm，每个 Realm 拥有一条普通内容流（[`../sync/authority-commit-log.md` §3](../sync/authority-commit-log.md)）。因此同一分区的全部 response Event 都由同一个治理 Station 在同一条 stream 上接纳，各自取得该 stream 严格 +1 的 `StreamCommit.stream_position`。它们之间是**全序**：并发 head 在这个分区里不可能出现。
 
 每个分区的输入集合 S 仅含通过上述验证、在当前有效性基线下 accepted 且非 quarantine 的 response Event，按 canonical Event digest 去重。**当前票唯一由 position 决定**：S 为空时该 actor 不计票，否则当前票是 S 中 `stream_position` 最大的那一条，完整采用它的 `selections`，不得合并多条 response 的选项。Event 不携带 `domain_refs`、`producer_revision` 或 `hlc`（[`../sync/authority-commit-log.md` §2](../sync/authority-commit-log.md) 的封闭禁止清单）；`created_at`、HLC、墙钟时间、canonical Event digest、本地接收顺序与数据库 ID 都不参与当前票的选择，也不得把 position 较小者重新扶为当前票。
 
-**改票声明的唯一载体（normative）**：producer 改票时 MAY 在该明文 `ak.message.create` payload 顶层的 typed `poll_response_heads[]` 中逐条列出它替换的 response——每项是一对 `{poll_event_ref, response_event_ref}`，前者指向承载该 poll 的 Event，后者指向被替换的 response Event（`event-payload.schema.json#/$defs/poll_response_head`，见 [`event-and-patch.md` §2](./event-and-patch.md)）。该外层字段只能与明文 poll response block 共存；加密票的改票依据保留在密文内容与标准 Message 修订中，不能把密文内部引用泄漏到外层。明文分支；治理 Station 以可见 block 验证本条确为 response，再校验每项的两个 ref 都落在本分区——`poll_event_ref` 指向同一 Realm、同一 Realm 内已接受且含目标 `ak.content.poll` block 的 Event，`response_event_ref` 指向同一分区（同 poll、同 actor、同 scope）内已接受的 response Event；指向其它消息、其它 poll、其它 actor、其它 scope 或无法解析时 MUST 整组拒绝该 response Event 并零写入。
+**改票声明的唯一载体（normative）**：producer 改票时 MAY 在该明文 `ak.message.create` payload 顶层的 typed `poll_response_heads[]` 中逐条列出它替换的 response——每项是一对 `{poll_event_id, response_event_id}`，前者指向承载该 poll 的 Event，后者指向被替换的 response Event（`event-payload.schema.json#/$defs/poll_response_head`，见 [`event-and-patch.md` §2](./event-and-patch.md)）。该外层字段只能与明文 poll response block 共存；加密票的改票依据保留在密文内容与标准 Message 修订中，不能把密文内部引用泄漏到外层。明文分支；治理 Station 以可见 block 验证本条确为 response，再校验每项的两个 ref 都落在本分区——`poll_event_id` 指向同一 Realm、同一 Realm 内已接受且含目标 `ak.content.poll` block 的 Event，`response_event_id` 指向同一分区（同 poll、同 actor、同 scope）内已接受的 response Event；指向其它消息、其它 poll、其它 actor、其它 scope 或无法解析时 MUST 整组拒绝该 response Event 并零写入。
 
-`poll_response_heads[]` **不是** winner 判据，也不得被实现当作第二真相源：当前票只由 position 决定，声明只是 producer 对“本条替换了哪几条”的可验证陈述，供审计面与 UI 呈现改票轨迹。省略该字段或声明不完整的 response 不因此丧失或取得当前票。`response_event_ref` 指向本条 Event 自身在结构上不可能——payload 已被 `event_id` 覆盖——因此这里没有因果环，也不需要环检测。
+`poll_response_heads[]` **不是** winner 判据，也不得被实现当作第二真相源：当前票只由 position 决定，声明只是 producer 对“本条替换了哪几条”的可验证陈述，供审计面与 UI 呈现改票轨迹。省略该字段或声明不完整的 response 不因此丧失或取得当前票。`response_event_id` 指向本条 Event 自身在结构上不可能——payload 已被 `event_id` 覆盖——因此这里没有因果环，也不需要环检测。
 
 消费方持有的永远是该 stream 的一个**前缀**：position 连续性校验（[`../sync/authority-commit-log.md` §4](../sync/authority-commit-log.md)）保证它不会把中间缺口当成“没有更晚的票”。缺口未补齐时 MUST 把该分区报告为 provisional，MUST NOT 宣布已收敛；补齐后当前票只沿 position 单向前移，原先可用的 response 不因此消失。本规则不新增通用 Event 接受状态或 wire reason code。
 
@@ -492,7 +491,7 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
 
 追溯 quarantine、fork resolution 等改变 accepted 输入集合时，按既有有效性规则撤除失效输入，再重建 projection；跨有效性基线不能假设输入永远只增不减，当前票 MAY 因此回退到 position 更小的 response。snapshot／压缩 MUST 至少保存每个分区当前票的完整 response 与其 position，并 MUST 与上述集合语义等价，不得只保存展示 winner 或 tally 计数。
 
-**单基线不可重开截止位点 $p_{\text{cutoff}}$ 与治理隔离重算（normative）**：设承载 $M_{\text{poll}}$ 的原始创建位点为 $p_0$、发起者完整身份为 $A_0 = M_{\text{poll}}.\text{created\_by}$。同一 Realm、同一有效 scope 流内，满足 `stream_position > p_0`、`Event.actor_id == A_0`、内部 `poll_ref == M_poll.id` 且在当前有效性基线下未被 `ak.moderation.decision{quarantine}` 隔离的已接受 `ak.poll.close` 事件构成有效显式封票集 $C$，记 $p_{\text{manual}} = \min_{c \in C} c.\text{stream\_position}$（$C=\varnothing$ 时为 $+\infty$）。若位点 $p_0$ 原始创建版本中 `poll.closes_at` 存在，令 $p_{\text{auto}}$ 为该流上满足 `stream_position > p_0` 且 `StreamCommit.committed_at > p_0_poll.closes_at` 的最小 `stream_position`（流头 `committed_at <= p_0_poll.closes_at` 时为 $+\infty$）；综合截止位点 $p_{\text{cutoff}} = \min(p_{\text{manual}}, p_{\text{auto}})$。
+**单基线不可重开截止位点 $p_{\text{cutoff}}$ 与治理隔离重算（normative）**：设承载 $M_{\text{poll}}$ 的原始创建位点为 $p_0$、发起者完整身份为 $A_0 = M_{\text{poll}}.\text{created\_by}$。同一 Realm、同一有效 scope 流内，满足 `stream_position > p_0`、`Event.actor_id == A_0`、内部 `poll_message_id == M_poll.id` 且在当前有效性基线下未被 `ak.moderation.decision{quarantine}` 隔离的已接受 `ak.poll.close` 事件构成有效显式封票集 $C$，记 $p_{\text{manual}} = \min_{c \in C} c.\text{stream\_position}$（$C=\varnothing$ 时为 $+\infty$）。若位点 $p_0$ 原始创建版本中 `poll.closes_at` 存在，令 $p_{\text{auto}}$ 为该流上满足 `stream_position > p_0` 且 `StreamCommit.committed_at > p_0_poll.closes_at` 的最小 `stream_position`（流头 `committed_at <= p_0_poll.closes_at` 时为 $+\infty$）；综合截止位点 $p_{\text{cutoff}} = \min(p_{\text{manual}}, p_{\text{auto}})$。
 
 - **治理站明文准入进程单调门禁**：当治理站 `G` 在目标流接受锁内处理针对明文投票 $M_{\text{poll}}$ 的新选票 `ak.message.create`、选票修订 `ak.message.revise` 或投票人自助撤票 `ak.message.redact.own` 时，`G` 使用仅作用于单个存活工作进程内部的进程单调候选时间 `process_monotonic_utc_ms = max(last_process_monotonic_utc_ms, server_now_utc_ms, current_stream_head.committed_at)`；只要当前已存在有效 `ak.poll.close`，或者 `p_0_poll.closes_at` 存在且 `process_monotonic_utc_ms > p_0_poll.closes_at`，`G` MUST 当场以 `failed_precondition / poll_already_closed` 零写入拒绝该请求（不为被拒绝请求持久化或跨实例同步拒绝时间戳）。
 - **流归约过滤与撤回边界**：在当前 $p_{\text{cutoff}}$ 下，E2EE 分支归约器 MUST 忽略所有位点 $\ge p_{\text{cutoff}}$ 的新建 response 与 `ak.message.revise`（每条创建于 $p_0 < p_r < p_{\text{cutoff}}$ 的选票仅采用其在 `< p_{\text{cutoff}}$ 窗口内最后一次满足 $p_0$ 冻结选项规则的 `selections`）；若某条选票消息确被已接纳的 `ak.message.redact`（按已登记的 `ak.message.redact` 管理动作或 `ak.message.redact.own` 自有动作的适用条件，包括已接纳的 E2EE 外层撤回）物理擦除，统一将该已擦除消息移出 $S$。
@@ -569,7 +568,7 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
 
 将单条或多条消息合并转发到另一个讨论串、私聊或 Realm 时，使用闭合单层扁平内容块 `ak.content.forwarded`（canonical schema 见 `artifacts/schemas/content-block-forwarded.schema.json`，一致性向量为 `ak.vector.message.forwarded_content_block.v1`）：
 
-- **单层扁平无递归结构（无 `mode` 字段）**：包含必填 `kind = "ak.content.forwarded"`、必填 `body`（fallback 文本）、可选 `comment`（附加文本说明，非转发块）以及必填 `forwarded` 对象（可选 `origin_label`、必填 `items` 数组 `minItems: 1, maxItems: 100`，`additionalProperties: false`）。`items.length == 1` 为单条转发，`items.length >= 2` 为合并转发，不设冗余 `mode` 字段。每项 `items[i]` 包含：`claimed_sender_label`（可选）、`claimed_sender_actor_id`（可选 `ActorId`）、`claimed_sent_at`（可选 UTC 毫秒时间戳）、必填 `snapshot_content`（闭合叶子 Content Block，**MUST NOT** 为 `"ak.content.forwarded"`，出现嵌套立即 `schema_violation` 拒绝）以及可选 `source_hint: {realm_id, strand_id, message_id, event_id}`。二次转发已有转发卡片时，客户端 MUST 将所选条目展平为单层 `items`（超出 100 条由发送端截断或分条发送）。
+- **单层扁平无递归结构（无 `mode` 字段）**：包含必填 `kind = "ak.content.forwarded"`、必填 `body`（fallback 文本）、可选 `comment`（附加文本说明，非转发块）以及必填 `forwarded` 对象（可选 `origin_label`、必填 `forwarded_messages` 数组 `minItems: 1, maxItems: 100`，`additionalProperties: false`）。`forwarded_messages.length == 1` 为单条转发，`forwarded_messages.length >= 2` 为合并转发，不设冗余 `mode` 字段。每项 `forwarded_messages[i]` 包含：`claimed_sender_label`（可选）、`claimed_sender_actor_id`（可选 `ActorId`）、`claimed_sent_at`（可选 UTC 毫秒时间戳）、必填 `snapshot_content`（闭合叶子 Content Block，**MUST NOT** 为 `"ak.content.forwarded"`，出现嵌套立即 `schema_violation` 拒绝）以及可选 `source_hint: {realm_id, strand_id, message_id, event_id}`。二次转发已有转发卡片时，客户端 MUST 将所选条目展平为单层 `forwarded_messages`（超出 100 条由发送端截断或分条发送）。
 - **零附加读取授权与跨 Scope 附件重发布**：服务端 Reducer、Blob 读取面与事件扫描面 MUST NOT 因已接受消息的 `ak.content.forwarded` 包含 `source_hint` 而授予接收者对源 Realm、源 Strand、源 Event 或源 Blob 的任何读取、探测或同步权限；跨私密群转发时客户端默认 SHOULD 省略 `source_hint` 与 `claimed_sender_actor_id`。`snapshot_content` 内若含携带 `blob_ref` 的媒体块，该 `blob_ref` MUST 是已按当前目标消息所属 Realm/MLS scope 重新加密上传并受目标 scope 授权保护的对象，严禁跨私密群直接复用源群密文 `blob_ref`。
 - **客户端强制渲染区分与同域五要件全量验真**：默认情况下客户端 UI MUST 将转发卡片标示为“由 `<Event.actor_id>` 转发的快照（标注来源：`claimed_sender_label`）”，不得展示“原作者已验证”徽标。仅当接收方本地已有权读取并获取到 `source_hint` 原件，且同时核对通过以下全部五项条件时，UI 才 MAY 显示“源消息已验证”并支持跳转原消息：① `source_hint` 的 `(realm_id, strand_id, message_id, event_id)` 与本地已验证原件及所属容器精确相等；② 原 Event 签名与治理站 `StreamCommit` 验证通过；③ `claimed_sender_actor_id` 存在且与原 `Event.actor_id` 精确相等；④ `claimed_sent_at` 存在且与原消息权威发送/提交时间一致；⑤ 原消息在对应版本的有效内容块与 `snapshot_content` 逐字段一致。进入“已验证”展示态时，UI MUST 从已核实的原 `Event.actor_id`（及其本地已验证 Profile 投影 / Handle）渲染作者身份，MUST NOT 在已验证徽标旁直接渲染转发者自填的 `claimed_sender_label`（若与原 Actor 当前显示名不同，只能显式标为“转发者备注”）。
 

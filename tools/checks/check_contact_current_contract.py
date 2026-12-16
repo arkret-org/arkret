@@ -8,7 +8,7 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
-from tools.checks.check_contact_round_kat import unb64u, verify_detached_jws, canonical_json
+from tools.checks.check_contact_round_kat import unb64u, fact_bytes, canonical_json
 from tools.generators.generate_contact_current_fixture import build, OUT
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -17,7 +17,7 @@ ARTIFACTS=ROOT/'spec/v1/artifacts'
 def evaluate(row):
     x=row['input'];rule=row['rule']
     if rule=='bounded_slot':return {'current_request_count':len(x['current_request_refs']),'history_scan_required':False}
-    if rule=='scope_instances':return {scope:x['before'].get(scope,x['event_ref']) for scope in x['scopes']}
+    if rule=='scope_instances':return {scope:x['before'].get(scope,x['event_id']) for scope in x['scopes']}
     if rule=='same_version':return 'conflict' if x['old_version']==x['new_version'] and x['old_event']!=x['new_event'] else 'same_operation'
     if rule=='round_live':return x['round'] not in x['closed']
     if rule=='freshness':
@@ -69,11 +69,11 @@ class ContactCurrentContract(unittest.TestCase):
     def test_source_signature_and_every_signed_member_mutation(self):
         proof=self.fixture['signed_current'];key=Ed25519PublicKey.from_public_bytes(unb64u(self.fixture['source_public_key_b64u']))
         body={k:v for k,v in proof.items() if k!='signature'}
-        verify_detached_jws(key,proof['signature']['jws'],canonical_json(body).encode())
+        key.verify(unb64u(proof['signature']['signature']), fact_bytes('contact_current_proof', body))
         for member in body:
             with self.subTest(member):
                 changed=deepcopy(body);del changed[member]
-                with self.assertRaises(InvalidSignature):verify_detached_jws(key,proof['signature']['jws'],canonical_json(changed).encode())
+                with self.assertRaises(InvalidSignature):key.verify(unb64u(proof['signature']['signature']), fact_bytes('contact_current_proof', changed))
     def test_lifecycle_counterexamples(self):
         for row in self.fixture['decision_cases']:
             with self.subTest(row['name']):self.assertEqual(evaluate(row),row['expected'])
@@ -87,7 +87,7 @@ class ContactCurrentContract(unittest.TestCase):
     def test_current_refresh_has_no_prior_mirror_dependency(self):
         branch=next(x for x in self.schema['$defs']['peer_contact_submit_request_body']['oneOf'] if x.get('properties',{}).get('kind',{}).get('const')=='current_refresh')
         self.assertNotIn('prior_mirror_receipt',branch['properties'])
-        for field in ['requester','trust_domain_id','known_version','grant_event_refs']:self.assertIn(field,branch['required'])
+        for field in ['requester','trust_domain_id','known_version','grant_event_ids']:self.assertIn(field,branch['required'])
     def test_five_holder_payloads_carry_lifetime_version_and_domain(self):
         payloads=json.loads((ARTIFACTS/'schemas/event-payload.schema.json').read_text(encoding='utf-8'))['$defs']
         for name in ['contact_requested_payload','contact_accepted_payload','contact_rejected_payload','contact_tombstoned_payload']:

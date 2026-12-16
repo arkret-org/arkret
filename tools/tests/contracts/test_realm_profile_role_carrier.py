@@ -49,7 +49,7 @@ class RealmProfileRoleCarrierTest(unittest.TestCase):
             else "invite_only",
             "default_join_rule": "closed",
             "history_access": "since_join",
-            "encryption_backup_strategy": "ak.encryption_backup.epoch_content_roots.v1",
+            "encryption_backup_policy": "ak.encryption_backup.epoch_content_roots.v1",
             "governance_station_id": "ak:did_core:webvh:z6mkstation",
             "federation_policy": "closed",
             "created_by": actor,
@@ -103,18 +103,16 @@ class RealmProfileRoleCarrierTest(unittest.TestCase):
         # and rejects ak.profile.*.v1 entries.
         self.assertTrue(
             self.realm_schema_payload_validator.is_valid(
-                {"value": {"schema_refs": ["ak.schema.realm.v1", "ak.schema.space.v1"]}}
+                {"schema_refs": ["ak.schema.realm.v1", "ak.schema.space.v1"]}
             )
         )
         self.assertFalse(
             self.realm_schema_payload_validator.is_valid(
                 {
-                    "value": {
                         "schema_refs": [
                             "ak.schema.realm.v1",
                             "ak.profile.direct_conversation_realm.v1",
                         ]
-                    }
                 }
             )
         )

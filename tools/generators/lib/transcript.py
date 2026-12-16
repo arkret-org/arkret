@@ -1,0 +1,124 @@
+"""Typed transcript projections for registered object-signature domains."""
+import copy
+import hashlib
+import json
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
+
+def canonical(value):
+    """Conformance subset of JCS. Reject floats, non-I-JSON integers and surrogates."""
+    def order(item):
+        if isinstance(item, dict):
+            return {k: order(item[k]) for k in sorted(item, key=lambda k: k.encode("utf-16be"))}
+        if isinstance(item, list):
+            return [order(x) for x in item]
+        if isinstance(item, float) or isinstance(item, int) and abs(item) >= 2**53:
+            raise ValueError("number outside transcript KAT profile")
+        return item
+    return json.dumps(order(value), ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()
+
+
+def pointer(value, path):
+    if not path:
+        return value
+    if not path.startswith("/"):
+        raise ValueError(path)
+    for part in path[1:].split("/"):
+        key = part.replace("~1", "/").replace("~0", "~")
+        value = value[int(key)] if isinstance(value, list) else value[key]
+    return value
+
+
+def project(descriptor, carrier, context):
+    unsigned = copy.deepcopy(carrier)
+    for path in descriptor["stripped_fields"]:
+        parent, _, key = path.rpartition("/")
+        del pointer(unsigned, parent)[key]
+    bindings = descriptor["injected_context_bindings"]
+    external = {source[1:] for source in bindings.values() if source.startswith("@")}
+    if context.keys() != external:
+        raise ValueError("missing or unregistered transcript context")
+    if not bindings:
+        return unsigned
+
+    def resolve(source):
+        if source.startswith("@"):
+            return context[source[1:]]
+        if source == "$domain":
+            return descriptor["domain"]
+        if source == "$algorithm":
+            return "Ed25519"
+        if source == "$digest":
+            return "sha256:" + hashlib.sha256(canonical(unsigned)).hexdigest()
+        if source.startswith("$unsigned"):
+            return pointer(unsigned, source[len("$unsigned"):])
+        if source.startswith("$omit:"):
+            return {k: v for k, v in carrier.items() if k not in source[6:].split(",")}
+        if source.startswith("$auth:"):
+            return {k: v for k, v in carrier["requester_authorization"].items()
+                    if k not in source[6:].split(",")}
+        return pointer(carrier, source)
+
+    if "" in bindings:
+        if len(bindings) != 1:
+            raise ValueError("ambiguous root projection")
+        return resolve(bindings[""])
+    result = {}
+    for name, source in bindings.items():
+        if name.endswith("?") and source[1:] not in carrier:
+            continue
+        result[name.rstrip("?")] = resolve(source)
+    return result
+
+
+def preimage(descriptor, carrier, context):
+    if descriptor["preimage_encoding"] != "domain_prefixed_jcs":
+        raise ValueError("unsupported encoding")
+    return (descriptor["domain"] + "\n").encode() + canonical(project(descriptor, carrier, context))
+
+
+def verify(descriptor, public_key, signature, message):
+    if descriptor["allowed_algorithms"] != ["Ed25519"]:
+        raise ValueError("unregistered algorithm")
+    Ed25519PublicKey.from_public_bytes(public_key).verify(signature, message)
+
+
+def context_preimage(row, carrier, index=0):
+    """Build the registered Applet or MIMI binding after carrier validation."""
+    if (row["preimage_construction"] != "domain_prefixed_jcs"
+            or row["prefix_form"] != "UTF8(context + LF)"
+            or row["signature_algorithm"] != "Ed25519"):
+        raise ValueError("wrong object proof profile")
+    domain = row["context"]
+    field = {"ak.applet_package_proof.v1": "proof",
+             "ak.mimi_request_consent_request_proof.v1": "proofs",
+             "ak.mimi_update_consent_request_proof.v1": "signature"}[domain]
+    unsigned = dict(carrier)
+    proof = unsigned.pop(field)
+    if field == "proofs":
+        if not 0 <= index < len(proof):
+            raise ValueError("invalid signer index")
+        proof = proof[index]
+    elif index != 0:
+        raise ValueError("single signer")
+    if field == "proof":
+        source = {k: v for k, v in unsigned.items() if k not in ("package_digest", "registration_epoch")}
+        if unsigned["package_digest"] != "sha256:" + hashlib.sha256(canonical(source)).hexdigest():
+            raise ValueError("package digest mismatch")
+    binding = {"context": domain}
+    sources = {v["field"]: v["source"] for v in row["injected_fields"]}
+    for name in row["binding_fields"]:
+        key = name.rstrip("?")
+        if key == "payload_digest":
+            binding[key] = "sha256:" + hashlib.sha256(canonical(unsigned)).hexdigest()
+        elif key == "issuer":
+            binding[key] = unsigned[sources[key].removeprefix("request.")]
+        elif key == "operation_id":
+            binding[key] = sources[key].removeprefix("constant ")
+        elif key in ("verification_method", "created_at", "domain", "audience"):
+            if key in proof or not name.endswith("?"):
+                binding[key] = proof[key]
+        else:
+            binding[key] = unsigned[key]
+    return (domain + "\n").encode() + canonical(binding)

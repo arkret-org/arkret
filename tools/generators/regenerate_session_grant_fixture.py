@@ -48,7 +48,7 @@ def build_fixture(previous: dict) -> dict:
         "session_id": "session-chain-fixture-001", "session_public_key": canonical,
         "cnf_jkt": jwk_thumbprint(canonical), "credential_class": "standard",
         "holder_binding": {"kind": "human_device", "device_binding": DEVICE},
-        "device_binding": {"device_id": DEVICE, "authorization_event_id": EVENT, "model_generation_ref": 1},
+        "device_binding": {"device_id": DEVICE, "authorization_event_id": EVENT, "device_generation": 1},
         "proof_kind": "account_handoff",
     }
     issuer_b = copy.deepcopy(base)
@@ -68,13 +68,13 @@ def build_fixture(previous: dict) -> dict:
     agent["account_id"]["principal_id"] = AGENT_BIRTH_CORE
     agent.pop("device_binding")
     agent.pop("device_id")
-    agent["holder_binding"] = {"kind": "agent_runtime", "agent_id": agent["account_id"]["principal_id"], "agent_key_authorization_ref": EVENT, "verification_method": AGENT_RUNTIME_METHOD}
+    agent["holder_binding"] = {"kind": "agent_runtime", "agent_id": agent["account_id"]["principal_id"], "agent_key_authorization_event_id": EVENT, "verification_method": AGENT_RUNTIME_METHOD}
     agent["proof_kind"] = "agent_key_proof"
     agent["scope_details"] = {
-        "controller_principal_id": PRINCIPAL, "agent_key_authorization_ref": EVENT,
+        "controller_principal_id": PRINCIPAL, "agent_key_authorization_event_id": EVENT,
         "realm_ids": [], "strand_ids": [], "resources": {"realm_ids": [], "strand_ids": []},
         "constraints": {"allowed_tracks": ["discussion"], "allowed_data_labels": [], "allowed_endpoints": []},
-        "capability_grant_refs": [], "policy_refs": [],
+        "capability_grant_ids": [], "policy_refs": [],
     }
     successor = copy.deepcopy(base)
     successor["id"] = RECORD[:-2] + "14"

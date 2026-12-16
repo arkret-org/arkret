@@ -111,10 +111,10 @@ Schema id: `ak.schema.actor_profile.v1`
 - **canonical value（normative）**：该 family 的 canonical 业务值固定为
   `{subject_account_id, visibility, audience?}`。`subject_account_id` 恒为完整 AccountId；
   `audience` 缺席表示 public 情形，MUST NOT 写 JSON `null`。
-  值里**没有** `claim_scope`——开放对象不能承载 MUST 级授权判定所依赖的状态而仍让所有 verifier
+  值里**没有** 任意声明范围对象——开放对象不能承载 MUST 级授权判定所依赖的状态而仍让所有 verifier
   判定一致，理由与 [`../identity/identity-handles.md` §3.2](../identity/identity-handles.md) 对 `HandleClaimCore`
   的既有裁决同一条；disclosure 边界只有 `visibility` 与 `audience`，`intent` 是请求参数而不是值成员。
-  `issuer_id`、`vouching_id`、`source_refs`、`created_at`、`verified_at`、`expires_at` 与 `proofs`
+  `issuer_id`、`vouching_id`、`source_event_ids`、`created_at`、`verified_at`、`expires_at` 与 `proofs`
   同样不进入值：来源身份已由 head Event 及其接纳证明承载，provision 绑定不按时钟过期。
   值也不重复自己的 subject——与 `identity_accountability` 不同，本 family 没有「把值当便携记录逐字段读」的读者。
 - **provision 侧 AccountId 的唯一登记派生（normative）**：provision 的 selector 投影里，
@@ -179,7 +179,7 @@ provision 原子投影问责事实，**后续独立变更仍使用通用 account
   `expires_at` **省略**（含义是不设时间到期，MUST NOT 写 JSON `null`，
   MUST NOT 采用服务器接收时间）；`grant_status = "active"`。
   时间条件成立不代表尚未 accepted 的 provision 可以提前生效。
-- **`source_event_ref` 与内层 `proof` MUST NOT 进入业务值。**来源身份已由该 current state 的 head Event
+- **`source_event_id` 与内层 `proof` MUST NOT 进入业务值。**来源身份已由该 current state 的 head Event
   及其 accepted 证明承载；把 `event_id` 放进值会让语义完全相同的两个背书因来源不同变成异值，
   而无需把来源身份复制进业务值。读取与快照 MUST 保留 head 到源 Event 的
   可验证关联，MUST NOT 丢掉证据或任选一个来源。

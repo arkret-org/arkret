@@ -3,10 +3,7 @@
 import copy
 import json
 import unittest
-from urllib.parse import quote, unquote
 
-from jsonschema import Draft202012Validator
-from referencing import Registry, Resource
 
 from tools.artifact_lint.http_naming import http_naming_errors, operation_id_errors, path_name_errors, http_index_errors, SCALAR_PARAMETER_REFS
 from tools.artifact_lint.core import ARTIFACTS, Lint, load_json, load_yaml
@@ -88,16 +85,18 @@ class HttpNamingTests(unittest.TestCase):
         registry = load_json(lint, ARTIFACTS / "registry/operation-registry.json")
         self.assertEqual(lint.errors, [])
         self.assertEqual(http_naming_errors(document, registry["operations"]), [])
-        for path, name, carrier in (
-            ("/_arkret/self/authz/effective-grants", "subject_actor_id", "actor_id"),
-        ):
-            parameters = document["paths"][path]["get"]["parameters"]
-            selected = [value for value in parameters if value.get("in") == "query" and value.get("name") == name]
-            self.assertEqual(len(selected), 1)
-            self.assertFalse(selected[0]["required"])
-            self.assertEqual(selected[0]["content"]["application/json"]["schema"],
-                             {"$ref": "../schemas/common-ids.schema.json#/$defs/" + carrier})
-            self.assertFalse({"subject", "subject_station_id"} & {value.get("name") for value in parameters})
+        path = document["paths"]["/_arkret/self/authz/effective-grants/resolve"]
+        self.assertNotIn("get", path)
+        binding = path["post"]
+        self.assertFalse(any(p["in"] == "query" for p in binding.get("parameters", [])))
+        ref = binding["requestBody"]["content"]["application/json"]["schema"]["$ref"]
+        self.assertEqual(ref, "../schemas/service-operation-dtos.schema.json#/$defs/EffectiveGrantsRequestBody")
+        body = load_json(lint, ARTIFACTS / "schemas/service-operation-dtos.schema.json")["$defs"][
+            "EffectiveGrantsRequestBody"]
+        self.assertEqual(body["properties"]["subject_actor_id"],
+                         {"$ref": "./common-ids.schema.json#/$defs/actor_id"})
+        self.assertNotIn("subject_actor_id", body.get("required", []))
+        self.assertFalse({"subject", "subject_station_id"} & set(body["properties"]))
 
     def test_compound_query_identity_name_cannot_hide_a_bare_or_different_carrier(self):
         for name, carrier in (("subject_account_id", "account_id"), ("subject_actor_id", "actor_id"),
@@ -254,17 +253,34 @@ class HttpNamingTests(unittest.TestCase):
                     with self.subTest(carrier=carrier, local=local, sibling=sibling):
                         self.assertTrue(any("transparent aliases" in error for error in errors), errors)
 
-    def test_real_repeated_actor_ids_decode_before_canonical_identity_validation(self):
-        """Content annotations identify the decoded schema; receivers perform validation."""
+    def test_url_parameters_cannot_hide_json_behind_refs(self):
+        from unittest.mock import patch
+        from tools.artifact_lint import bindings
+
+        document = load_yaml(Lint(), ARTIFACTS / "openapi/arkret-service-api.openapi.yaml")
+        from copy import deepcopy
+        for shape in ({"$ref": "../schemas/common-ids.schema.json#/$defs/actor_id"},
+                      {"type": "array", "items": {"type": "object"}},
+                      {"oneOf": [{"type": "string"}, {"type": "object"}]},
+                      {"type": "string", "contentMediaType": "application/json"}):
+            mutated = deepcopy(document)
+            operation = mutated["paths"]["/_arkret/self/committed-events/subscribe"]["post"]
+            operation.setdefault("parameters", []).append({"in": "query", "name": "filter", "schema": shape})
+            lint = Lint()
+            with patch.object(bindings, "load_yaml", return_value=mutated):
+                bindings.check_openapi_core_selector_constraints(lint)
+            self.assertTrue(any("JSON selectors belong" in error for error in lint.errors), shape)
+
+    def test_real_actor_ids_are_native_and_canonical(self):
+        from tools.artifact_lint.core import schema_validator
         lint = Lint()
         document = load_yaml(lint, ARTIFACTS / "openapi/arkret-service-api.openapi.yaml")
-        parameters = document["paths"]["/_arkret/self/committed-events/subscribe"]["get"]["parameters"]
-        parameter = next(value for value in parameters if value.get("name") == "actor_ids")
-        items = parameter["schema"]["items"]
-        filename, pointer = items["contentSchema"]["$ref"].split("#", 1)
-        canonical = json.loads((ARTIFACTS / "openapi" / filename).read_text(encoding="utf-8"))
-        registry = Registry().with_resource(canonical["$id"], Resource.from_contents(canonical))
-        validator = Draft202012Validator({"$ref": canonical["$id"] + "#" + pointer}, registry=registry)
+        path = document["paths"]["/_arkret/self/committed-events/subscribe"]
+        self.assertNotIn("get", path)
+        body = path["post"]["requestBody"]
+        ref = body["content"]["application/json"]["schema"]["$ref"]
+        file, pointer = ref.split("#")
+        validator = schema_validator(ARTIFACTS / "openapi" / file, "#" + pointer)
         account = {"kind": "account", "account_id": {
             "principal_id": "ak:did_core:web:alice.example", "station_id": "ak:did_core:web:station.example"}}
         missing_station = {"kind": "account", "account_id": {"principal_id": "ak:did_core:web:alice.example"}}
@@ -273,14 +289,10 @@ class HttpNamingTests(unittest.TestCase):
             (missing_station, False), ({}, False), ("did:web:alice.example", False),
             ({**account, "unknown_member": True}, False),
         ):
-            jcs = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
-            encoded = quote(jcs, safe="")
-            decoded = json.loads(unquote(encoded, encoding="utf-8", errors="strict"))
             with self.subTest(value=value):
-                self.assertEqual(validator.is_valid(decoded), valid)
-        with self.assertRaises(json.JSONDecodeError):
-            json.loads(unquote(quote("did:web:alice.example", safe="")))
-        self.assertTrue(Draft202012Validator(items).is_valid(json.dumps(missing_station)))
+                self.assertEqual(validator.is_valid({"actor_ids": [value]}), valid)
+                self.assertFalse(validator.is_valid({"actor_ids": [json.dumps(value)]}))
+        self.assertFalse(validator.is_valid({"actor_ids": [account, account]}))
 
     def test_canonical_public_dto_mirrors_cannot_create_type_name_aliases(self):
         document, rows = specimen()
@@ -334,7 +346,7 @@ class HttpNamingTests(unittest.TestCase):
             "/_arkret/self/strands#fragment", "/_arkret/self/%73trands", "/_arkret/self/{strandId}",
             "/_arkret/self/resources:ensure/next", "/_matrix/client/v3/account_data",
             "/_arkret/edge/push/registrations:apply",
-            "/_arkret/root/identity/service-registrations:ensure",
+            "/_arkret/root/identity/service-registrations/resolve:ensure",
             "/_arkret/self/sidecars:ensure",
         ):
             self.assertTrue(path_name_errors(value), value)
@@ -357,7 +369,7 @@ class HttpNamingTests(unittest.TestCase):
     def test_slash_command_segment_accepted_and_colon_action_rejected(self):
         slash_path = "/_arkret/edge/push/registrations/apply"
         colon_path = "/_arkret/edge/push/registrations:apply"
-        endpoint = "ak.edge.push.command.apply_registration.v1"
+        endpoint = "ak.edge.push.registration.command.apply.v1"
         document = {"paths": {slash_path: {"post": {"operationId": endpoint}}}}
         rows = [{"operation_id": endpoint, "http": "POST " + slash_path}]
         self.assertEqual(http_naming_errors(document, rows), [])
@@ -549,29 +561,25 @@ class HttpNamingTests(unittest.TestCase):
 
     def test_ruling_1416_slash_command_paths_and_target_uri_matching(self):
         expected_bindings = {
-            "ak.edge.push.command.apply_registration.v1": (
+            "ak.edge.push.registration.command.apply.v1": (
                 "/_arkret/edge/push/registrations/apply",
                 "/_arkret/edge/push/registrations:apply",
             ),
             "ak.root.identity.organization_registration.command.ensure.v1": (
                 "/_arkret/root/identity/organization-registrations/ensure",
-                "/_arkret/root/identity/organization-registrations:ensure",
+                "/_arkret/root/identity/organization-registrations/{organization_id}:ensure",
             ),
             "ak.root.identity.organization_registration.command.prepare.v1": (
                 "/_arkret/root/identity/organization-registrations/prepare",
-                "/_arkret/root/identity/organization-registrations:prepare",
-            ),
-            "ak.root.identity.organization_registration.command.refresh.v1": (
-                "/_arkret/root/identity/organization-registrations/refresh",
-                "/_arkret/root/identity/organization-registrations:refresh",
+                "/_arkret/root/identity/organization-registrations/{organization_id}:prepare",
             ),
             "ak.root.identity.organization_registration.command.revoke.v1": (
                 "/_arkret/root/identity/organization-registrations/revoke",
-                "/_arkret/root/identity/organization-registrations:revoke",
+                "/_arkret/root/identity/organization-registrations/{organization_id}:revoke",
             ),
             "ak.root.identity.service_registration.command.ensure.v1": (
                 "/_arkret/root/identity/service-registrations/ensure",
-                "/_arkret/root/identity/service-registrations:ensure",
+                "/_arkret/root/identity/service-registrations/resolve:ensure",
             ),
             "ak.self.sidecar.command.ensure.v1": (
                 "/_arkret/self/sidecars/ensure",

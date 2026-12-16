@@ -37,16 +37,16 @@ class AppletDeviceScopeContractTest(unittest.TestCase):
                          if "managed_device_signature" in v.get("auth_requirements", {})})
         self.assertEqual(set(contract["operations"]), {v["operation_id"] for v in operations
                          if any("ManagedDeviceMetadata" in option for option in v["http_binding"]["security"])})
-        repair = next(r for r in rules if r['operation_id'] == 'ak.self.mls.read.removal_targets.v1')
+        repair = next(r for r in rules if r['operation_id'] == 'ak.self.mls.removal_target.read.resolve.v1')
         self.assertEqual(repair['actions'], ['ak.event.read'])
         self.assertEqual(repair['mode'], 'all_actions')
         native_backups = {
             'ak.self.keys.backups.resource.replace.v1',
             'ak.self.keys.backups.read.list.v1',
-            'ak.self.keys.backups.command.issue_unlock_challenge.v1',
+            'ak.self.keys.backup.unlock_challenge.command.issue.v1',
             'ak.self.keys.backups.command.unlock.v1',
         }
-        self.assertEqual({r['operation_id'] for r in rules if '.keys.backups.' in r['operation_id']}, native_backups)
+        self.assertEqual({r['operation_id'] for r in rules if r['operation_id'].startswith(('ak.self.keys.backups.', 'ak.self.keys.backup.'))}, native_backups)
         actions = {r['action'] for r in json.loads((ART / 'registry/capability-action-registry.json').read_text(encoding='utf-8'))['actions']}
         for r in rules:
             self.assertTrue(set(r['actions']) <= actions)
@@ -58,10 +58,10 @@ class AppletDeviceScopeContractTest(unittest.TestCase):
                 self.assertEqual(r['mode'], 'all_actions')
                 self.assertEqual(r['actions'], [r['operation_id']])
                 self.assertEqual(r['control_rule'], 'exact_self_native_root_scope_and_current_epoch_for_PUT_same_scope_predecessor_ciphertext_for_reads_no_archive_private_key_or_manager_role')
-        material = next(r for r in rules if r['operation_id'] == 'ak.self.realm_actor.read.material.v1')
+        material = next(r for r in rules if r['operation_id'] == 'ak.self.realm_actor.material.read.resolve.v1')
         self.assertEqual(material['control_rule'], 'own_exact_device_authorization_or_native_backup_current_material_read')
         self.assertEqual(sum(r['mode'] == 'device_control' for r in rules), 6)
-        disposal = next(r for r in rules if r['operation_id'] == 'ak.self.keys.keypackages.read.disposal.v1')
+        disposal = next(r for r in rules if r['operation_id'] == 'ak.self.keys.keypackage_disposal.read.resolve.v1')
         self.assertEqual(disposal['control_rule'], 'own_exact_keypackage_disposal')
 
     def test_payload_and_possession_use_the_same_pairs(self):

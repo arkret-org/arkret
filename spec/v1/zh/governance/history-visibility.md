@@ -55,17 +55,17 @@ recent tail；全历史是后续按需分页，不是 join 的前置条件。
 
 floor 不只是"更早的数据取不到"，它是该 caller 允许区间的下端，必须能被绑定到已接受的链上验证：
 `ak.self.committed_event.read.scan.v1` 的 `stream_scan_response_body.readable_floor` 给出 `oldest_position`、该位置的
-`floor_commit_id` 与 `floor_reason`（`stream_start` / `membership_join` / `history_access_policy`）。窗口侧没有 floor 之前的状态锚点：起点恰为 floor（> 0）的逐流窗口不携带 `window_start_basis`、按 [`../sync/client-sync.md` §5.2](../sync/client-sync.md) 为 `preview_only=true`，起点在 floor 之后的窗口以已向该 caller 签发、head 不早于 floor 的 snapshot 作 committed-prefix basis。
+`floor_commit_id` 与 `floor_reason_code`（`stream_start` / `membership_join` / `history_access_policy`）。窗口侧没有 floor 之前的状态锚点：起点恰为 floor（> 0）的逐流窗口不携带 `window_start_basis`、按 [`../sync/client-sync.md` §5.2](../sync/client-sync.md) 为 `preview_only=true`，起点在 floor 之后的窗口以已向该 caller 签发、head 不早于 floor 的 snapshot 作 committed-prefix basis。
 `since_join` 的成员因此**不必**拿到 position 0 才能验证其获准前缀完整；floor 处的 Commit 是唯一允许
-携带该 caller 无法解析的 `previous_commit_ref` 的可读行。
+携带该 caller 无法解析的 `previous_commit_id` 的可读行。
 
 `since_join` 的 floor 唯一确定如下，scan、Snapshot `retention_and_history_floor`、窗口 `limited` 判定与客户端校验
 MUST 使用同一数值：
 
-1. 一般成员：`oldest_position` 是该 actor **当前有效** join Commit 自身的 position，`floor_reason=membership_join`，
+1. 一般成员：`oldest_position` 是该 actor **当前有效** join Commit 自身的 position，`floor_reason_code=membership_join`，
    `floor_commit_id` 是该 join Commit。join Commit 本身可读，caller 由此验证自己的 membership。
 2. 该 actor 的有效 join Commit 与该 stream 的 position 0 由同一个已登记原子接纳单元接纳（普通 Realm bootstrap
-   的创建者、Direct Conversation founding 的成员）时，floor 是 position 0，`floor_reason=stream_start`，
+   的创建者、Direct Conversation founding 的成员）时，floor 是 position 0，`floor_reason_code=stream_start`，
    `floor_commit_id` 是 position 0 的 Commit；原子单元内先于 join 的 Commit 与 join 同属一次接纳，不构成加入前历史。
 3. 离开后重新加入的成员只以当前有效 join Commit 为 floor；此前在册期间的区间在 `since_join` 下不可读。
    `readable_floor` 是单一下界，协议不表达多段可读区间。

@@ -119,7 +119,7 @@ class MimiKeyMaterialClaimContract(unittest.TestCase):
             self.assertNotEqual(digest(changed), receipt['claims_digest'])
 
     def test_transport_covers_idempotency_and_cross_domain_binding(self):
-        scenario = next(x for x in self.catalog['http_signature_contract_registry']['scenarios'] if x['scenario_id'] == 'ak.http_signature.scenario.mimi_provider.v1')
+        scenario = next(x for x in self.catalog['http_signature_contract_registry']['scenarios'] if x['scenario_id'] == 'ak.http_signature.scenario.service_to_service.v1')
         conditions = {x['component']: x['condition'] for x in scenario['conditional_covered_components']}
         for field in ('idempotency-key', 'source-trust-domain', 'destination-trust-domain'):
             self.assertIn(OP, conditions[field])

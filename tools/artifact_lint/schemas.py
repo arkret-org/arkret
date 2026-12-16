@@ -128,6 +128,41 @@ def check_trust_domain_constraints(lint: Lint) -> None:
                     )
 
 
+def check_presence_contract(lint, path, pointer, node):
+    """Validate direct property declarations, not conditional refinement fragments."""
+    if node.get("type") != "object":
+        return
+
+    def nullable(value):
+        if not isinstance(value, dict):
+            return False
+        kind = value.get("type")
+        return (
+            kind == "null"
+            or isinstance(kind, list) and "null" in kind
+            or None in value.get("enum", [])
+            or value.get("const", False) is None
+            or any(nullable(branch) for key in ("oneOf", "anyOf") for branch in value.get(key, []))
+        )
+
+    for key, value in node.get("properties", {}).items():
+        if not nullable(value) or key in node.get("required", []):
+            continue
+        if value.get("x-arkret-presence-semantics") == "distinct":
+            continue
+        # Scan direction is mandatory in its selected branch. Other arms forbid it.
+        arms = node.get("oneOf", [])
+        if arms and all(key in arm.get("required", []) or
+                        arm.get("not") == {"required": [key]} for arm in arms):
+            continue
+        # Managed device CAS exists only on the managed authorization branch.
+        if any(key in rule.get("then", {}).get("required", []) and
+               {"required": [key]} in rule.get("else", {}).get("not", {}).get("anyOf", [])
+               for rule in node.get("allOf", [])):
+            continue
+        lint.fail(path, f"{pointer}.properties.{key}: optional nullable member lacks distinct presence semantics")
+
+
 def check_foundational_schema_dependency_direction(lint: Lint) -> None:
     """Keep foundational lexical schemas below operation DTO schemas."""
     path = ARTIFACTS / "schemas" / "common-ids.schema.json"
@@ -466,8 +501,8 @@ def check_event_reference_inventory(lint: Lint) -> None:
     if isinstance(event_schema, dict) and "prev_refs" in event_schema.get("properties", {}):
         lint.fail(path, "event-envelope.prev_refs is retired; predecessor linkage belongs to StreamCommit")
     commit_schema = load_json(lint, ARTIFACTS / "schemas" / "stream-commit.schema.json")
-    if isinstance(commit_schema, dict) and "previous_commit_ref" not in commit_schema.get("properties", {}):
-        lint.fail(path, "stream-commit.previous_commit_ref is required for per-stream continuity")
+    if isinstance(commit_schema, dict) and "previous_commit_id" not in commit_schema.get("properties", {}):
+        lint.fail(path, "stream-commit.previous_commit_id is required for per-stream continuity")
     valid = {"complete_event_id", "digest_copy_or_commitment", "external_event_namespace"}
     for index, row in enumerate(rows):
         if not isinstance(row, dict) or row.get("classification") not in valid:
@@ -818,7 +853,7 @@ def _check_aead_carrier_mirrors(lint: Lint, schema_dir: Path) -> None:
         signal_proof = signal.get("$defs", {}).get("signal_proof", {})
         if "created_at" in _members(signal_proof):
             lint.fail(signal_path, "signal_proof must inject created_at from the outer sent_at instead of carrying it")
-        if not isinstance(signal_proof, dict) or signal_proof.get("x-arkret-binding-field-sources") != {"created_at": "sent_at"}:
+        if not isinstance(signal_proof, dict) or signal_proof.get("x-arkret-binding-field-sources") != {"created_at": "sent_at", "envelope_digest": "sha256(JCS(envelope without proof))"}:
             lint.fail(signal_path, "signal_proof must declare x-arkret-binding-field-sources created_at=sent_at")
     if isinstance(file_transfer, dict):
         key_envelope = file_transfer.get("$defs", {}).get("key_envelope", {})
@@ -899,7 +934,7 @@ def check_canonical_wire_source_closure(lint: Lint) -> None:
 
     _check_aead_carrier_mirrors(lint, schema_dir)
 
-    generation_ref = "./recovery-session.schema.json#/$defs/pcr_generation_ref"
+    generation_ref = "./recovery-session.schema.json#/$defs/device_generation"
     backup_commit_ref = key_backup.get("properties", {}).get("source_commit_ref", {})
     shared_checkpoint = './key-backup.schema.json#/properties/source_commit_ref'
     series_commit_ref = (backup_commit_ref if active_series.get('properties', {}).get('source_commit_ref', {}).get('$ref') == shared_checkpoint else {})
@@ -907,11 +942,11 @@ def check_canonical_wire_source_closure(lint: Lint) -> None:
         (key_backup_path, backup_commit_ref),
         (active_series_path, series_commit_ref),
     ):
-        field = commit_ref.get("properties", {}).get("device_generation_ref", {})
+        field = commit_ref.get("properties", {}).get("device_generation", {})
         if field.get("$ref") != generation_ref:
             lint.fail(
                 path,
-                "source_commit_ref.device_generation_ref must reuse the canonical PCR generation integer",
+                "source_commit_ref.device_generation must reuse the canonical PCR generation integer",
             )
 
     sidecar_outcome = principal_defs.get("sidecar_ensure_response_body") if isinstance(principal_defs, dict) else None
@@ -962,19 +997,19 @@ def check_agent_runtime_scope_registry(lint: Lint, known: dict[str, set[str]]) -
         "ak.self.committed_event.read.scan.v1",
         "ak.self.events.command.submit.v1",
     }
-    expected_e2ee = {'ak.self.keys.keypackages.command.consume.v1', 'ak.self.keys.keypackages.read.disposal.v1', 'ak.self.keys.keypackages.upload.create.v1', 'ak.self.keys.keypackages.read.claim.v1'}
+    expected_e2ee = {'ak.self.keys.keypackages.command.consume.v1', 'ak.self.keys.keypackage_disposal.read.resolve.v1', 'ak.self.keys.keypackages.command.upload.v1', 'ak.self.keys.keypackage_claim.read.resolve.v1'}
     expected_activation = {
         "interactive_chat": expected_interactive,
         "realtime_call": {
-            "ak.self.media.read.ice_config.v1",
+            "ak.self.rtc.ice_configuration.read.resolve.v1",
             "ak.self.call.invitation.command.send.v1",
-            "ak.self.call.media.exchange.issue_token.v1",
+            "ak.self.call.media_token.exchange.issue.v1",
         },
         "e2ee": {
-            "ak.self.keys.keypackages.upload.create.v1",
+            "ak.self.keys.keypackages.command.upload.v1",
             "ak.self.keys.keypackages.command.consume.v1",
-            "ak.self.keys.keypackages.read.claim.v1",
-            "ak.self.keys.keypackages.read.disposal.v1",
+            "ak.self.keys.keypackage_claim.read.resolve.v1",
+            "ak.self.keys.keypackage_disposal.read.resolve.v1",
         },
     }
     interactive = set((capability_sets.get("interactive_chat") or {}).get("mandatory_operations") or [])
@@ -997,7 +1032,7 @@ def check_agent_runtime_scope_registry(lint: Lint, known: dict[str, set[str]]) -
         mandatory = set(rule.get("mandatory_operations") or [])
         if capability_name == "realtime_call":
             if mandatory != {
-                "ak.self.media.read.ice_config.v1", "ak.self.call.invitation.command.send.v1",
+                "ak.self.rtc.ice_configuration.read.resolve.v1", "ak.self.call.invitation.command.send.v1",
                 "ak.self.signal.command.send.v1", "ak.self.signal.stream.subscribe.v1",
             }:
                 lint.fail(path, f"realtime_call mandatory operations drift: {sorted(mandatory)}")
@@ -1064,7 +1099,7 @@ def check_agent_runtime_scope_registry(lint: Lint, known: dict[str, set[str]]) -
         "ak.self.events.command.submit.v1": {
             "agent_key_scope_reauthorization_required",
         },
-        "ak.gate.account.command.issue_session_grant.v1": layer_reasons,
+        "ak.gate.account.session_grant.command.issue.v1": layer_reasons,
     }
     for operation_id, expected_reasons in expected_by_operation.items():
         observed_reasons = mapped_reasons.get(operation_id, set()) & layer_reasons
@@ -1107,7 +1142,7 @@ def check_profile_requirements(lint: Lint, known: dict[str, set[str]]) -> None:
         for fixture in (ARTIFACTS / "fixtures").glob("*.json")
     }
     vector_registry = load_json(lint, ARTIFACTS / "registry" / "vector-registry.json")
-    feature_registry = load_json(lint, ARTIFACTS / "registry" / "feature-registry.json")
+    feature_registry = (load_json(lint, ARTIFACTS / "registry" / "contract-registry.json") or {}).get("feature_registry", {})
     registered_features = {
         row.get("feature_id")
         for row in (feature_registry or {}).get("features", [])
@@ -1362,7 +1397,7 @@ def check_keypackage_claim_unsigned_projection(lint: Lint) -> None:
         lint.fail(schema_path, "KeyPackage claim signed and unsigned request definitions must exist")
         return
 
-    transport_members = {"service_binding", "requester_authorization", "mls_join_admission_receipt", "leaf_allocation"}
+    transport_members = {"service_binding", "requester_authorization"}
     signed_properties = signed.get("properties", {})
     unsigned_properties = unsigned.get("properties", {})
     if not isinstance(signed_properties, dict) or not isinstance(unsigned_properties, dict):
@@ -1374,7 +1409,7 @@ def check_keypackage_claim_unsigned_projection(lint: Lint) -> None:
     if projected_properties != unsigned_properties:
         lint.fail(
             schema_path,
-            "peer_keypackages_claim_fields properties must equal the signed claim request projection excluding service_binding, requester_authorization and the private receipt or leaf allocation preimage",
+            "peer_keypackages_claim_fields properties must equal the signed claim request projection excluding service_binding and requester_authorization",
         )
     signed_required = [
         key for key in signed.get("required", []) if key not in transport_members
@@ -1536,7 +1571,7 @@ def _operation_sets(rows: list, *, canonical: bool) -> dict[str, set[str]]:
 
 
 def check_operation_clause_registry(lint: Lint) -> None:
-    clause_path = ARTIFACTS / "registry" / "operation-clause-registry.json"
+    clause_path = ARTIFACTS.parents[2] / "tools/data/registries/operation-clause-registry.json"
     operation_path = ARTIFACTS / "registry" / "operation-registry.json"
     clause_data = load_json(lint, clause_path)
     operation_data = load_json(lint, operation_path)
@@ -2754,8 +2789,8 @@ def check_read_scope_schema_closure(lint: Lint) -> None:
     receipt = load_json(lint, receipt_path)
 
     if isinstance(cursor, dict):
-        if "device_id" not in set(cursor.get("required") or []):
-            lint.fail(cursor_path, "read cursor required must include device_id")
+        if set(cursor.get("required") or []) != {"read_scope", "position"} or set(cursor.get("properties", {})) != {"read_scope", "position"}:
+            lint.fail(cursor_path, "read cursor must derive identity from the signed envelope")
         if cursor.get("additionalProperties") is not False:
             lint.fail(cursor_path, "read cursor root additionalProperties must be false")
         read_scope = (cursor.get("properties") or {}).get("read_scope")
@@ -2844,9 +2879,9 @@ def check_derived_signature_projection_closure(lint: Lint) -> None:
         documents[name] = document
         reject_signed_fields(path, document)
 
-    canonical_ref = "./recovery-session.schema.json#/$defs/pcr_generation_ref"
+    canonical_ref = "./recovery-session.schema.json#/$defs/device_generation"
     generation_paths = {
-        "key-backup.schema.json": ("properties", "source_commit_ref", "properties", "device_generation_ref"),
+        "key-backup.schema.json": ("properties", "source_commit_ref", "properties", "device_generation"),
     }
     if documents.get('key-backup-active-series.schema.json', {}).get('properties', {}).get('source_commit_ref', {}).get('$ref') != './key-backup.schema.json#/properties/source_commit_ref':
         lint.fail(ARTIFACTS / 'schemas/key-backup-active-series.schema.json',
@@ -2857,12 +2892,12 @@ def check_derived_signature_projection_closure(lint: Lint) -> None:
             for key in keys:
                 node = node[key]
         except (KeyError, TypeError):
-            lint.fail(ARTIFACTS / "schemas" / name, "missing source_commit_ref.device_generation_ref")
+            lint.fail(ARTIFACTS / "schemas" / name, "missing source_commit_ref.device_generation")
             continue
         if not isinstance(node, dict) or node.get("$ref") != canonical_ref:
             lint.fail(
                 ARTIFACTS / "schemas" / name,
-                "source_commit_ref.device_generation_ref must reuse recovery-session pcr_generation_ref",
+                "source_commit_ref.device_generation must reuse recovery-session device_generation",
             )
 
     authority_path = ARTIFACTS / "schemas" / "recovery-authority.schema.json"
@@ -3251,7 +3286,7 @@ def check_wire_schema_no_bare_scope(lint: Lint) -> None:
     allowed = {
         ("erasure-receipt.schema.json", "$.properties"),
         ("erasure-receipt.schema.json", "$.$defs.verification_stub.properties"),
-        ("erasure-verification-stub.schema.json", "$.properties"),
+        ("erasure-receipt.schema.json", "$.properties.verification_linkage.properties"),
         ("event-batch-receipt.schema.json", "$.properties"),
         ("event-batch-receipt.schema.json", "$.allOf[0].if.properties"),
         ("event-batch-receipt.schema.json", "$.allOf[1].if.properties"),
@@ -3374,7 +3409,6 @@ def check_blob_identifier_form_closure(lint: Lint) -> None:
 
 CONTENT_ADDRESSED_REF_MIRROR_REMOVALS = (
     ("blob.schema.json", ("$defs", "encrypted_attachment"), "blob_ref", "ciphertext_digest"),
-    ("blob-operations.schema.json", ("$defs", "upload_receipt"), "blob_ref", "content_digest"),
     ("blob-operations.schema.json", ("$defs", "blob_upload_response_body"), "blob_ref", "content_digest"),
     ("file-transfer.schema.json", (), "blob_ref", "content_digest"),
     ("media-metadata.schema.json", ("properties", "thumbnails", "items"), "source_blob_ref", "source_ciphertext_digest"),
@@ -3385,16 +3419,16 @@ CONTENT_ADDRESSED_REF_MIRROR_REMOVALS = (
     ("event-payload.schema.json", ("$defs", "agent_key_authorize_payload", "properties", "runtime_attestation"), "attestation_ref", "attestation_digest"),
     ("agent-membership-cascade.schema.json", ("$defs", "agent_cleanup_record"), "controller_terminal_event_id", "controller_terminal_event_digest"),
     ("recovery-authority.schema.json", ("$defs", "recovery_completion_attestation"), "device_authorization_event_ref", "device_authorization_event_digest"),
-    ("contact-operations.schema.json", ("$defs", "contact_current_proof"), "head_event_ref", "head_digest"),
-    ("contact-operations.schema.json", ("$defs", "request_acceptance_receipt_core"), "request_event_ref", "request_digest"),
-    ("contact-operations.schema.json", ("$defs", "normal_response_acceptance_receipt"), "response_event_ref", "response_digest"),
-    ("contact-operations.schema.json", ("$defs", "reject_acceptance_receipt"), "reject_event_ref", "reject_digest"),
-    ("contact-operations.schema.json", ("$defs", "peer_contact_mirror_receipt"), "signed_event_ref", "signed_event_digest"),
-    ("service-operation-dtos.schema.json", ("$defs", "DirectConversationFoundingAuthorityEvidence", "oneOf", 1), "agent_provision_ref", "agent_provision_digest"),
+    ("contact-operations.schema.json", ("$defs", "contact_current_proof"), "head_event_id", "head_digest"),
+    ("contact-operations.schema.json", ("$defs", "request_acceptance_receipt_core"), "request_event_id", "request_digest"),
+    ("contact-operations.schema.json", ("$defs", "normal_response_acceptance_receipt"), "response_event_id", "response_digest"),
+    ("contact-operations.schema.json", ("$defs", "reject_acceptance_receipt"), "reject_event_id", "reject_digest"),
+    ("contact-operations.schema.json", ("$defs", "peer_contact_mirror_receipt"), "signed_event_id", "signed_event_digest"),
+    ("service-operation-dtos.schema.json", ("$defs", "DirectConversationFoundingAuthorityEvidence", "oneOf", 1), "agent_provision_event_id", "agent_provision_digest"),
     ("device-revocation-state.schema.json", ("$defs", "device_revocation_fields"), "proposal_event_id", "proposal_digest"),
-    ("direct-conversation-operations.schema.json", ("$defs", "direct_conversation_resolve_response_body", "oneOf", 3), "group_state_ref", "group_state_digest"),
-    ("direct-conversation-operations.schema.json", ("$defs", "direct_conversation_resolve_response_body", "oneOf", 4), "group_state_ref", "group_state_digest"),
-    ("direct-conversation-operations.schema.json", ("$defs", "direct_conversation_resolve_response_body", "oneOf", 5), "group_state_ref", "group_state_digest"),
+    ("direct-conversation-operations.schema.json", ("$defs", "direct_conversation_resolve_response_body", "oneOf", 3), "group_state_event_id", "group_state_digest"),
+    ("direct-conversation-operations.schema.json", ("$defs", "direct_conversation_resolve_response_body", "oneOf", 4), "group_state_event_id", "group_state_digest"),
+    ("direct-conversation-operations.schema.json", ("$defs", "direct_conversation_resolve_response_body", "oneOf", 5), "group_state_event_id", "group_state_digest"),
     ("holder-quarantine.schema.json", ("$defs", "quarantine_entry"), "invite_event_id", "invite_event_digest"),
     ("event-payload.schema.json", ("$defs", "mls_genesis_payload"), "group_info_ref", "group_info_digest"),
     ("event-payload.schema.json", ("$defs", "mls_genesis_payload"), "ratchet_tree_ref", "ratchet_tree_digest"),
@@ -3662,7 +3696,13 @@ def check_content_addressed_ref_sibling_digests(lint: Lint) -> None:
             if not refs or not digests:
                 continue
             for name in digests:
+                from .core import projected_property_source
                 row = exemptions.get((file_name, json_path, name))
+                source = projected_property_source(value)
+                if row is None and source:
+                    origin, pointer = source
+                    path_key = "$" + pointer.replace("/", ".") + ".properties"
+                    row = exemptions.get((origin, path_key, name))
                 if row is None:
                     lint.fail(
                         path,
@@ -3708,9 +3748,7 @@ def check_account_identity_carrier_closure(lint: Lint) -> None:
     reanchor = load_json(lint, payload_path).get("$defs", {}).get("device_reanchor_payload", {})
     props = reanchor.get("properties", {})
     required = reanchor.get("required", [])
-    if props.get("account_id") != {"$ref": "./common-ids.schema.json#/$defs/account_id"} or "account_id" not in required:
-        lint.fail(payload_path, "device_reanchor_payload must require the exact AccountId")
-    for field in (*REANCHOR_RETIRED_AUTHORITY_FIELDS, "station_id", "did_core_id"):
+    for field in (*REANCHOR_RETIRED_AUTHORITY_FIELDS, "account_id", "station_id", "did_core_id"):
         if field in props or field in required:
             lint.fail(payload_path, "device_reanchor_payload must not restore split or retired authority selectors")
     for field in ("previous_device_generation", "new_device_generation"):
@@ -3718,7 +3756,7 @@ def check_account_identity_carrier_closure(lint: Lint) -> None:
             lint.fail(payload_path, "device_reanchor_payload requires canonical integer device generation CAS")
 
     targets = (
-        ("websocket-frame", "/$defs/events_open_parameters/properties/actor_ids/items", "actor_id"),
+        ("committed-event-subscribe-frame", "/$defs/events_subscribe_parameters/properties/actor_ids/items", "actor_id"),
         ("service-operation-dtos", "/$defs/EventsQueryPostRequestBody/properties/actor_ids/items", "actor_id"),
         ("actor-profile-operations", "/$defs/resolve_request_body/properties/actor_ids/items", "actor_id"),
         ("account-subscribe-frame", "/$defs/realm_summary/properties/hero_ids/items", "actor_id"),
@@ -3778,7 +3816,7 @@ def check_classification_context_paths(lint: Lint) -> None:
     so a registration slip reads as coverage it never had. `*` matches any element
     of a list or any value of an object.
     """
-    path = ARTIFACTS / "registry" / "classification-field-registry.json"
+    path = ARTIFACTS.parents[2] / "tools/data/naming/classification-field-registry.json"
     registry = load_json(lint, path)
     if not isinstance(registry, dict):
         return
@@ -3786,6 +3824,49 @@ def check_classification_context_paths(lint: Lint) -> None:
     if not isinstance(rows, list):
         lint.fail(path, "closed_class_fields must be an array")
         return
+
+    registered = {}
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("context"), str):
+            continue
+        context = row["context"]
+        if context in registered:
+            lint.fail(path, f"duplicate classification context {context}")
+        registered[context] = row.get("allowed_values")
+
+    def walk(node, pointer):
+        if isinstance(node, dict):
+            for key, child in node.items():
+                member = pointer + "/" + key.replace("~", "~0").replace("/", "~1")
+                if pointer.endswith("/properties") and re.fullmatch(r"\w+_class(?:es)?", key):
+                    yield member, child
+                yield from walk(child, member)
+        elif isinstance(node, list):
+            for index, child in enumerate(node):
+                yield from walk(child, pointer + "/" + str(index))
+
+    for file in sorted((ARTIFACTS / "schemas").glob("*.json")):
+        document = load_json(lint, file)
+        for pointer, node in walk(document, ""):
+            context = f"schemas/{file.name}#{pointer}"
+            node = node.get("items", node)
+            owner = file
+            visited = set()
+            while isinstance(node, dict) and "$ref" in node:
+                relative, _, fragment = node["$ref"].partition("#")
+                if relative:
+                    owner = owner.parent / relative
+                if (owner, fragment) in visited:
+                    lint.fail(path, f"cyclic classification reference at {context}")
+                    node = {}
+                    break
+                visited.add((owner, fragment))
+                node = load_json(lint, owner)
+                for part in fragment.split("/")[1:]:
+                    node = node.get(part, {}) if isinstance(node, dict) else {}
+            values = node.get("enum") or ([node["const"]] if "const" in node else [])
+            if not values or registered.get(context) != values:
+                lint.fail(path, f"classification values missing or stale at {context}")
 
     for index, row in enumerate(rows):
         if not isinstance(row, dict):
@@ -3811,6 +3892,9 @@ def check_classification_context_paths(lint: Lint) -> None:
                         following.extend(node)
                     elif isinstance(node, dict):
                         following.extend(node.values())
+                elif isinstance(node, list) and re.fullmatch(r"0|[1-9][0-9]*", segment):
+                    if len(segment) <= len(str(len(node))) and int(segment) < len(node):
+                        following.append(node[int(segment)])
                 elif isinstance(node, dict) and segment in node:
                     following.append(node[segment])
             if not following:
@@ -3929,8 +4013,8 @@ def check_did_and_device_constraints(lint: Lint) -> None:
     common_defs = schema_docs.get("common-ids.schema.json", {}).get("$defs", {})
     human_principal = common_defs.get("human_principal_did", {})
 
-    adapter_registry_path = ARTIFACTS / "registry" / "did-method-adapter-registry.json"
-    adapter_registry = load_json(lint, adapter_registry_path)
+    adapter_registry_path = ARTIFACTS / "registry" / "contract-registry.json"
+    adapter_registry = (load_json(lint, adapter_registry_path) or {}).get("did_method_adapter_registry", {})
     role_requirements = adapter_registry.get("role_requirements", {}) if isinstance(adapter_registry, dict) else {}
     adapters = adapter_registry.get("adapters", []) if isinstance(adapter_registry, dict) else []
     if not isinstance(role_requirements, dict):
@@ -4156,8 +4240,8 @@ def check_did_and_device_constraints(lint: Lint) -> None:
         if actual_sites[key] != declared_sites[key]:
             lint.fail(freshness_path, f"{key!r} does not byte-match its operation/event did_authority object")
 
-    evidence_boundary_path = ARTIFACTS / "registry" / "did-evidence-boundary-registry.json"
-    evidence_boundary_doc = load_json(lint, evidence_boundary_path)
+    evidence_boundary_path = ARTIFACTS / "registry" / "contract-registry.json"
+    evidence_boundary_doc = (load_json(lint, evidence_boundary_path) or {}).get("did_evidence_boundary_registry", {})
     boundaries = evidence_boundary_doc.get("boundaries", []) if isinstance(evidence_boundary_doc, dict) else []
     expected_boundary_ids = {
         "human_or_organization_pcr_genesis",
@@ -4215,8 +4299,8 @@ def check_did_and_device_constraints(lint: Lint) -> None:
     if contains_forbidden_adapter_key(adapter_registry):
         lint.fail(adapter_registry_path, "DID adapters must not expose core_to_did/expand")
 
-    document_contract_path = ARTIFACTS / "registry" / "did-document-contract-registry.json"
-    document_contract = load_json(lint, document_contract_path)
+    document_contract_path = ARTIFACTS / "registry" / "contract-registry.json"
+    document_contract = (load_json(lint, document_contract_path) or {}).get("did_document_contract_registry", {})
     normalized_ref = document_contract.get("normalized_document_schema_ref") if isinstance(document_contract, dict) else None
     if normalized_ref != "schemas/did-binding-contracts.schema.json#/$defs/normalized_did_document":
         lint.fail(document_contract_path, "normalized_document_schema_ref must have one canonical owner")
@@ -4854,9 +4938,9 @@ def check_did_method_adapter_evidence_kind_routing(lint: Lint) -> None:
     active kinds and must not carry a second discriminator (adapter_version): an adapter
     change is a schema/operation version change, not a registry drift under the same wire.
     """
-    registry_path = ARTIFACTS / "registry" / "did-method-adapter-registry.json"
+    registry_path = ARTIFACTS / "registry" / "contract-registry.json"
     schema_path = ARTIFACTS / "schemas" / "identity-resolution.schema.json"
-    registry = load_json(lint, registry_path)
+    registry = (load_json(lint, registry_path) or {}).get("did_method_adapter_registry", {})
     schema = load_json(lint, schema_path)
     if not isinstance(registry, dict) or not isinstance(schema, dict):
         return

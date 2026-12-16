@@ -118,7 +118,7 @@ def check_naming_predicates(lint: Lint) -> None:
     if rules_data.get("evidence_material_audit") != "tools/data/registries/evidence-material-audit.json":
         lint.fail(NAMING_RULES_PATH, "NC-EVIDENCE-001 must point to the exact-path evidence audit")
     if rules_data.get("canonical_lexeme_registry") != (
-        "spec/v1/artifacts/registry/canonical-lexeme-registry.json"
+        "tools/data/naming/canonical-lexeme-registry.json"
     ):
         lint.fail(NAMING_RULES_PATH, "NC-LEXEME-001 must point to the canonical lexeme registry")
     rules = rules_data.get("rules")
@@ -453,6 +453,12 @@ def check_naming_predicates(lint: Lint) -> None:
             if not pointer.startswith("/"):
                 lint.fail(source_path, f"{where} pointer `{pointer}` must be an RFC 6901 pointer")
                 continue
+            if "anchor" in row:
+                anchor = row["anchor"]
+                root = ARTIFACTS.parents[2]
+                target = (root / anchor).resolve() if isinstance(anchor, str) else root
+                if not target.is_relative_to(root.resolve()) or not target.is_file():
+                    lint.fail(source_path, f"{where} has missing or invalid anchor {anchor!r}")
             key = (file_name, pointer, name)
             if key in index:
                 lint.fail(source_path, f"{where} duplicates {file_name}#{pointer}")
@@ -785,6 +791,12 @@ def check_naming_predicates(lint: Lint) -> None:
             # Arkret contract lexemes (for example org.example.work).
             return
         replacement = FORBIDDEN_NAMING_ALIAS_KEYS.get(key)
+        if key.endswith("_valid_until"):
+            replacement = key.removesuffix("_valid_until") + "_expires_at"
+        elif key.endswith("_not_after"):
+            replacement = key.removesuffix("_not_after") + "_expires_at"
+        elif key.endswith("_valid_from"):
+            replacement = key.removesuffix("_valid_from") + "_not_before"
         if replacement:
             lint.fail(path, f"{where} uses forbidden legacy field `{key}`; use `{replacement}`")
             return
@@ -869,9 +881,10 @@ def check_profile_dependency_graph(lint: Lint) -> None:
     """Keep the generated profile graph aligned with its canonical requirements."""
 
     profiles_path = ARTIFACTS / "profiles" / "conformance-profiles.json"
-    graph_path = ARTIFACTS / "registry" / "profiles-dependency-graph.json"
+    graph_path = profiles_path
+    from tools.artifact_pipeline import profiles_dependency_graph_payload
     profiles = load_json(lint, profiles_path)
-    graph = load_json(lint, graph_path)
+    graph = profiles_dependency_graph_payload(profiles) if isinstance(profiles, dict) else None
     if not isinstance(profiles, dict) or not isinstance(graph, dict):
         return
     requirements = profiles.get("profile_requirements")
@@ -2523,9 +2536,9 @@ def check_resolver_policy_matches_did_method_adapter_registry(lint: Lint) -> Non
     current human anchor methods counts the same set the registry does.
     """
     path = SPEC_ROOT / "zh" / "identity" / "identity-did.md"
-    registry_path = ARTIFACTS / "registry" / "did-method-adapter-registry.json"
+    registry_path = ARTIFACTS / "registry" / "contract-registry.json"
     text = read_text(path)
-    registry = load_json(lint, registry_path)
+    registry = (load_json(lint, registry_path) or {}).get("did_method_adapter_registry", {})
     if not text or not isinstance(registry, dict):
         return
 

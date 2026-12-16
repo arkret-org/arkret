@@ -52,7 +52,7 @@ def clause_registry() -> dict:
                 "section_digest": "sha256:0",
                 "requirement": "The probe refuses an unauthorized write.",
                 "testability_grade": "vector",
-                "evidence_refs": [VECTOR],
+                "evidence_event_ids": [VECTOR],
             }
         ],
     }
@@ -118,12 +118,13 @@ class SecurityEvidenceClosureTest(unittest.TestCase):
             (artifacts / "fixtures").mkdir(parents=True)
 
             def dump(path: Path, body: dict) -> None:
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(
                     json.dumps(body, ensure_ascii=False), encoding="utf-8", newline="\n"
                 )
 
             dump(
-                artifacts / "registry" / "normative-clause-registry.json",
+                root / "tools/data/registries/normative-clause-registry.json",
                 clause_registry() if clauses is None else clauses,
             )
             dump(
@@ -172,7 +173,7 @@ class SecurityEvidenceClosureTest(unittest.TestCase):
         registry = clause_registry()
         added = copy.deepcopy(registry["clauses"][0])
         added["clause_id"] = "AK-NC-998"
-        added["evidence_refs"] = ["ak.vector.probe.new_obligation.v1"]
+        added["evidence_event_ids"] = ["ak.vector.probe.new_obligation.v1"]
         registry["clauses"].append(added)
         self.assertRedWith(self.run_gate(clauses=registry), "AK-NC-998")
 
@@ -283,9 +284,9 @@ class SecurityEvidenceClosureTest(unittest.TestCase):
 
     def test_a_clause_that_does_not_list_the_vector_turns_the_gate_red(self) -> None:
         registry = clause_registry()
-        registry["clauses"][0]["evidence_refs"] = ["ak.vector.probe.other.v1"]
+        registry["clauses"][0]["evidence_event_ids"] = ["ak.vector.probe.other.v1"]
         errors = self.run_gate(clauses=registry)
-        self.assertRedWith(errors, "does not list the vector in evidence_refs")
+        self.assertRedWith(errors, "does not list the vector in evidence_event_ids")
 
     # ----------------------------------------------------- the exemption ratchet
 

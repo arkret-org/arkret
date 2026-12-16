@@ -142,12 +142,12 @@ HandleClaimCore {
   claim: {kind:"handle_binding"} |
          {kind:"organization_handle", organization_id},
   visibility, audience: string | null,
-  issued_at, expires_at: timestamp | null, source_refs[],
+  issued_at, expires_at: timestamp | null, source_event_ids[],
   proofs: [issuer_attestation, holder_acceptance]
 }
 ```
 
-`HandleClaimCore` 是 immutable issuer/holder 共同签名对象；数组字段始终出现并按 UTF-8 bytewise 升序，nullable 字段始终出现，禁止 null/absent 双编码。`visibility=public` 时 `audience=null`；`restricted|private` 时 audience 为非空 exact invocation context。`claim.kind=organization_handle` 时 `organization_id` 必填，MUST 是该 Organization 的完整稳定 `did_core_id`，不得使用组织名称、域名、裸 opaque 字符串或完整 W3C DID 代替。它不改变 `issuer_id` 的既有签发权语义，verifier 仍按本节的 issuer/domain authority 与 proof 合同校验；本字段本身不另授组织控制权。其它 claim/scope 扩展均 forbidden。`challenge` 属 request/presentation transcript，不进入 core；`vouching_id`、开放 `claim_scope`、`claims[]`、`binding_state` 与 core 内 `verified_at` 均 forbidden。
+`HandleClaimCore` 是 immutable issuer/holder 共同签名对象；数组字段始终出现并按 UTF-8 bytewise 升序，nullable 字段始终出现，禁止 null/absent 双编码。`visibility=public` 时 `audience=null`；`restricted|private` 时 audience 为非空 exact invocation context。`claim.kind=organization_handle` 时 `organization_id` 必填，MUST 是该 Organization 的完整稳定 `did_core_id`，不得使用组织名称、域名、裸 opaque 字符串或完整 W3C DID 代替。它不改变 `issuer_id` 的既有签发权语义，verifier 仍按本节的 issuer/domain authority 与 proof 合同校验；本字段本身不另授组织控制权。其它 claim/scope 扩展均 forbidden。`challenge` 属 request/presentation transcript，不进入 core；`vouching_id`、开放 任意声明范围对象、`claims[]`、`binding_state` 与 core 内 `verified_at` 均 forbidden。
 
 core digest 固定为 `sha256(utf8("ak.handle_claim_proof.v1\n") || JCS(core_without_proofs))`，其中字段集合与 schema `handle_claim_core` property 集合逐字相同，仅移除 `proofs`；不得使用裸 JCS hash、数据库行或本地 DTO。`proofs[0]` 固定 `proof_purpose=issuer_attestation`，其 DID URL 在 `issued_at` 有效且 adapter projection 等于 `issuer_id`；`proofs[1]` 固定 `holder_acceptance`，其方法在 `issued_at` 属于 `subject_account_id.station_id` 的 accepted account-service authority。两条 proof 均令 `domain=ak.handle_claim_proof.v1`、`payload_digest=claim_digest`，并覆盖完整 AccountId；同 core 异 Station 不得复用 holder proof。
 
@@ -300,7 +300,7 @@ claim_digest(c) = "sha256:" || hex( sha256( utf8("ak.handle_claim_proof.v1\n") |
   | `audience` | required string/null | — |
   | `issued_at` | required | — |
   | `expires_at` | required timestamp/null | — |
-  | `source_refs` | required array | producer MUST UTF-8 bytewise sort |
+  | `source_event_ids` | required array | producer MUST UTF-8 bytewise sort |
 
   Status、revocation 与 cache hint 位于 core 外，绝不进入 claim digest。由于 core `additionalProperties=false`，不存在 producer/Directory 自选的 hint 通道。
 
@@ -321,7 +321,7 @@ JCS（RFC 8785）保留数组顺序。为使签名字节唯一，producer 在签
 | 数组字段 | 排序规则 | 排序粒度 |
 | --- | --- | --- |
 | `handle_aliases` | 元素字符串 lexicographic ascending（UTF-8 byte order，与 JCS 字符串排序保持一致） | 顶层数组元素 |
-| `source_refs` | 元素 event_ref 字符串 lexicographic ascending（仅用于确定性 canonicalization，不表达签发时序） | 顶层数组元素 |
+| `source_event_ids` | 元素 event_id 字符串 lexicographic ascending（仅用于确定性 canonicalization，不表达签发时序） | 顶层数组元素 |
 
 `proofs` 是 fixed tuple `[issuer_attestation, holder_acceptance]`，整体不进 digest；不存在 `claims[]`。Directory 与中间方不得 reorder core 数组或 proof tuple，任何改变都会使签名或 shape 校验失败。
 
@@ -574,7 +574,7 @@ Handle 解析分为两个方向：
    - **`.well-known/arkret/handle` 是签名 issuer 通道，不是泛 resolver 端点（normative）。** 该路径的语义被钉死为"返回该 `<domain>` 作为 issuer 为 `<localpart>` 签发的 signed `ak.schema.handle_claim.v1`"。任何在该路径作出响应的部署都被 verifier 当作该 handle 的候选 issuer。因此：
      - 能签发 claim 的 issuer（holder 自托管 well-known、单实例 / 组织 Station）MUST 在此返回 200 + 签名 claim，或返回 issuer-side not-found / revoked 状态；但对匿名或未授权调用方，not-found、revoked、restricted、unauthorized 与 rate-limited MUST 使用不可区分响应，避免把该端点变成 handle / 雇佣关系枚举 oracle。只有已认证且按 policy 有权观察该 claim 的调用方 MAY 获得精确 revoked / expired / not-found 诊断。
      - 受限 handle claim MUST 经 requester / audience 授权后才可由 well-known 返回。授权证据 MAY 是 bearer session、DPoP/device proof、Realm invitation / membership context 或 issuer 本地 policy 可验证的等价证明；Directory 永久只读，不承载任何 claim 出示载体；缺失或验证失败时按上一条不可区分拒绝处理。
-     - **纯 resolver（只索引 / 转发、自身签不了 handle claim 的服务）MUST NOT 占用该路径返回未签名的 issuer-probe 结果。** 纯 resolver 在 `.well-known/arkret/handle` 的合规行为只有两种：(a) **不提供该端点 / 返回 `404`**；或 (b) **显式委托**到上游可签发 issuer（例如 HTTP 重定向到该 issuer 的 well-known，或在响应中给出可独立验签的上游 `source_refs` 指向 signed claim）。它 MUST NOT 在该路径返回任何未签名的 handle / subject / probe payload——否则 verifier 会把一个签不了 claim 的服务误当 issuer，污染 §5 的 issuer 选择与 §6 的双向验证。
+     - **纯 resolver（只索引 / 转发、自身签不了 handle claim 的服务）MUST NOT 占用该路径返回未签名的 issuer-probe 结果。** 纯 resolver 在 `.well-known/arkret/handle` 的合规行为只有两种：(a) **不提供该端点 / 返回 `404`**；或 (b) **显式委托**到上游可签发 issuer（例如 HTTP 重定向到该 issuer 的 well-known，或在响应中给出可独立验签的上游 `source_event_ids` 指向 signed claim）。它 MUST NOT 在该路径返回任何未签名的 handle / subject / probe payload——否则 verifier 会把一个签不了 claim 的服务误当 issuer，污染 §5 的 issuer 选择与 §6 的双向验证。
      - resolver 想暴露"这个 handle 我索引到哪个 subject / issuer"这类 **issuer-probe / 索引查询**，MUST 走产品私有面（私有 API、内部 directory query 等），不得借用 `.well-known/arkret/handle`。需要被 Arkret verifier 采信时，必须取得受权发行方可独立验证的原始 signed claim；公开 Directory 不提供身份查询或 signed Directory response。
 2. **DNS TXT**：`_arkret.<domain>` 或 `_arkret.<localpart>.<domain>`。仅当 DNSSEC validation 成功**且** TXT 内含可验证签名时才能作为 issuer 通道；裸 DNS TXT 只是发现 hint。
 3. **Bridge / 外部 issuer**：当 handle 来自 bridge 或外部体系（例如组织自有 IDP），claim 由该体系签发并通过 §7 VC presentation 出示。
@@ -598,7 +598,7 @@ HandleClaimStatusView {
     audience: null,
     issued_at: 2026-05-19T00:00:00.000Z,
     expires_at: 2026-08-19T00:00:00.000Z,
-    source_refs: [],
+    source_event_ids: [],
     proofs: [issuer_attestation, holder_acceptance]
   },
   status: verified,
@@ -627,7 +627,7 @@ HandleClaimStatusView {
     audience: ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5,
     issued_at: 2026-05-19T00:00:00.000Z,
     expires_at: 2026-08-19T00:00:00.000Z,
-    source_refs: [],
+    source_event_ids: [],
     proofs: [issuer_attestation, holder_acceptance]
   },
   status: verified,
@@ -665,7 +665,7 @@ did_document.alsoKnownAs contains the canonical handle
 - **holder 侧接受证据存在且有效**（见下方"对称信任"要求）；
 - `claim.audience` 与当前调用上下文一致；
 - request / presentation transcript 的 challenge 未过期、未重复使用；challenge 不在 HandleClaim core 内；
-- `claim.claim` closed variant 与 `claim.audience` 覆盖当前用途，不存在开放 `claim_scope`；
+- `claim.claim` closed variant 与 `claim.audience` 覆盖当前用途，不存在开放 任意声明范围对象；
 - 顶层 signed `status` 仍为 `verified`，`cache_expires_at` 与 `claim.expires_at` 均未过期，revocation fields 为 null；
 - holder consent / organization policy 允许向当前 requester 披露。
 
@@ -933,7 +933,7 @@ Verifier MUST 原子消费 `(verifier_id, request_id, challenge)`。同一 wire 
 
   以下位置是**允许的派生投影 / audit 例外**，handle 字符串在其中不构成权威源：
 
-  - **Roster 内联 handle claim evidence**：`/_arkret/self/account/subscribe` 的 `member_roster.entries[].handle_claims[]` MAY 携带完整签名 `ak.schema.handle_claim.v1`，用于 roster / member picker / mention autocomplete 的本地 claim cache。这里的 handle 字符串属于 claim 本身，不是 roster 自造字段；issuer 重新签发或撤销后，roster digest / claim set 必须随之变化。该 evidence 只能在同一 roster entry 已披露 `subject_account_id` 时返回；未披露 `subject_account_id` 时，`handle_claims[]`、`handle_claim_digests[]` 与 `handle_claims_limited` 都必须省略。
+  - **Roster 内联 handle claim evidence**：`/_arkret/self/account/subscribe` 的 `member_roster.members[].handle_claims[]` MAY 携带完整签名 `ak.schema.handle_claim.v1`，用于 roster / member picker / mention autocomplete 的本地 claim cache。这里的 handle 字符串属于 claim 本身，不是 roster 自造字段；issuer 重新签发或撤销后，roster digest / claim set 必须随之变化。该 evidence 只能在同一 roster entry 已披露 `subject_account_id` 时返回；未披露 `subject_account_id` 时，`handle_claims[]`、`handle_claim_digests[]` 与 `handle_claims_limited` 都必须省略。
   - **Mention reference 的 audit metadata**：§3.8.1 定义的 `handle_at_time`、`display_name_at_time`、`controller_subject_account_id`、`controller_handle_at_time`、`agent_slug_at_time`、`mention_text_original` MAY 出现在 mention / profile reference 等位置，但仅作为 audit / search / fallback 元数据，不参与权威决策（见 §3.8.3）。
 
   `@<controller-handle>/<agent_slug>` 不是 v1 客户端输入别名、canonical handle、公开 Directory 搜索 / 列表索引键或 handle claim 形态。客户端 MUST NOT 从该自由文本自动生成 Agent mention；未解析文本只能作为普通文本保存，不得携带 Agent selector metadata 或触发定向通知。已授权 picker 先取得目标完整 `subject_account_id`，再 MAY 用当前可见 `agent_selector_claim` typed current 校验并展示 controller-scoped label；绑定目标必须逐字节匹配，不得按 slug 或裸 principal 重建 AccountId。该绑定的 visibility、audience 与 Agent lifecycle 保留用于此受限披露；它不改变 canonical handle ABNF，也不得把 `agent_slug` 拼进 `ak.schema.handle_claim.v1.handle`。

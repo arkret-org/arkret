@@ -35,7 +35,7 @@
       "$ref": "#/$defs/account_status_resolve_response_body"
     },
     {
-      "$ref": "#/$defs/account_status_publication_request_body"
+      "$ref": "#/$defs/account_status_publication"
     },
     {
       "$ref": "#/$defs/account_status_publication_response_body"
@@ -158,7 +158,7 @@
           ],
           "description": "Closed provenance of the verification checkpoint behind verification_state, per device-lifecycle.md section 10.1. genesis is the PCR genesis first device, pairing_code an accepted-device pairing or re-verification ceremony, and recovery an accepted recovery unit replacement device. Login factors, SSO sessions, ordinary session grants and bare server projections MUST NOT mint a checkpoint. Required when verification_state is verified, retained when a previously verified checkpoint went stale, and absent when verification_state is unresolved."
         },
-        "authorized_event_ref": {
+        "authorized_event_id": {
           "$ref": "#/$defs/event_id"
         },
         "authorized_at": {
@@ -196,7 +196,7 @@
           "then": {
             "required": [
               "verification_source",
-              "authorized_event_ref"
+              "authorized_event_id"
             ]
           }
         },
@@ -309,7 +309,7 @@
     "handle_claim_digests": {
       "type": "array",
       "items": {
-        "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+        "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
       },
       "uniqueItems": true
     },
@@ -590,7 +590,7 @@
         },
         "reserved_identity": {
           "$ref": "#/$defs/reserved_identity_creation",
-          "description": "Holder-authenticated identity-creation checkpoint carried while a reservation exists. It MUST be omitted once the provisional identity has been explicitly abandoned through ak.gate.account.command.abandon_identity_creation.v1: after abandonment the checkpoint MUST NOT remain readable on this or any other holder-readable surface, because leaving it would keep publishing that some account once tried to create an identity. That is a security property, not a cleanup policy."
+          "description": "Holder-authenticated identity-creation checkpoint carried while a reservation exists. It MUST be omitted once the provisional identity has been explicitly abandoned through ak.gate.account.identity_creation.command.abandon.v1: after abandonment the checkpoint MUST NOT remain readable on this or any other holder-readable surface, because leaving it would keep publishing that some account once tried to create an identity. That is a security property, not a cleanup policy."
         }
       },
       "additionalProperties": false
@@ -716,14 +716,13 @@
         "allowed_operations": {
           "const": [
             "ak.gate.account.read.onboarding.v1",
-            "ak.gate.account.command.abandon_identity_creation.v1",
+            "ak.gate.account.identity_creation.command.abandon.v1",
             "ak.gate.account.command.register.v1",
-            "ak.gate.account.command.stage_device_pairing.v1",
-            "ak.gate.account.command.finalize_device_pairing.v1",
-            "ak.gate.account.command.issue_session_grant.v1",
-            "ak.gate.account.command.issue_recovery_completion_grant.v1"
+            "ak.gate.account.device_pairing.command.create.v1",
+            "ak.gate.account.session_grant.command.issue.v1",
+            "ak.gate.account.recovery_completion_grant.command.issue.v1"
           ],
-          "description": "Closed set of operations this handoff may be presented at. read.onboarding is registered exclusively for same-account, same-bearer, same-holder read-only reconciliation and remains readable until original handoff expiry after register consumption (unless revoked), separate from consumable command authority. abandon_identity_creation is a member because a never-accepted PCR leaves the holder without a principal. stage_device_pairing and finalize_device_pairing are members for a pairable bound account's fresh candidate device that has no accepted-device signer yet; deactivated recovery-only handoffs, registration leases, and read-only onboarding exceptions MUST NOT be widened into pairing authority. Membership here does not widen the handoff into a session credential."
+          "description": "Closed set of operations this handoff may be presented at. read.onboarding is registered exclusively for same-account, same-bearer, same-holder read-only reconciliation and remains readable until original handoff expiry after register consumption (unless revoked), separate from consumable command authority. abandon_identity_creation is a member because a never-accepted PCR leaves the holder without a principal. device pairing creation and device pairing creation are members for a pairable bound account's fresh candidate device that has no accepted-device signer yet; deactivated recovery-only handoffs, registration leases, and read-only onboarding exceptions MUST NOT be widened into pairing authority. Membership here does not widen the handoff into a session credential."
         },
         "binding": {
           "$ref": "#/$defs/account_handoff_binding"
@@ -1010,8 +1009,7 @@
         "lease_fence",
         "operation_status",
         "registration_anchor_digest",
-        "issued_at",
-        "proof"
+        "issued_at"
       ],
       "properties": {
         "binding_state": {
@@ -1077,10 +1075,6 @@
         },
         "issued_at": {
           "$ref": "#/$defs/timestamp"
-        },
-        "proof": {
-          "$ref": "./event-envelope.schema.json#/$defs/proof",
-          "description": "Account Authority detached proof. payload_digest is SHA-256 over RFC 8785 JCS of the complete receipt with proof omitted, including binding_kind, principal_id, did, did_version_id, control_key_digest, registration_anchor_digest, and the account initialization lease/fence in both branches. JWS signs canonical_json({context:'ak.account_binding_receipt_proof.v1', payload_digest, account_authority_id, account_subject, principal_id, did, did_version_id, control_key_digest, verification_method, created_at}); proof.created_at MUST equal issued_at and verification_method MUST be an assertion method of account_authority_id valid at issued_at."
         }
       },
       "additionalProperties": false,
@@ -1104,7 +1098,8 @@
             }
           }
         }
-      ]
+      ],
+      "description": "Authenticated registration result bound to the frozen local command. Not a transferable authority proof."
     },
     "account_registration_policy_evidence": {
       "type": "object",
@@ -1168,7 +1163,7 @@
           "x-arkret-outcome-scope": "account_registration_attempt"
         },
         "policy_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "evidence": {
           "$ref": "#/$defs/account_registration_evidence_summary"
@@ -1207,7 +1202,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "primary_handle_claim": {
-          "$ref": "./handle-claim.schema.json"
+          "$ref": "#/$defs/own_handle_status"
         },
         "primary_handle_claim_ref": {
           "$ref": "#/$defs/handle_claim_ref"
@@ -1225,7 +1220,7 @@
           "$ref": "#/$defs/account_materialized_profile",
           "description": "Present only when the authenticated principal has exactly one unambiguous accepted Actor Profile across its account-local-lineage PCR lineages. Because this request has no authority selector, multiple accepted lineages MUST fail closed by omitting profile; the service MUST NOT choose an implicit current PCR."
         },
-        "is_server_admin": {
+        "server_administrator_enabled": {
           "type": "boolean",
           "description": "True when the authenticated principal is a deployment server administrator (the server's configured admin principal set). Operator-only product surfaces (e.g. organization creation) gate their UI on this. Reducer/config-derived, not a stored account field; absent or false means non-admin."
         }
@@ -1256,9 +1251,6 @@
         "display_name": {
           "$ref": "#/$defs/display_name"
         },
-        "proof": {
-          "$ref": "#/$defs/account_registration_control_proof"
-        },
         "published_identity": {
           "$ref": "#/$defs/published_identity_registration"
         },
@@ -1267,6 +1259,9 @@
         },
         "policy_evidence": {
           "$ref": "#/$defs/account_registration_policy_evidence"
+        },
+        "proof": {
+          "$ref": "#/$defs/account_registration_control_proof"
         }
       },
       "oneOf": [
@@ -1324,7 +1319,7 @@
           "$ref": "#/$defs/device_summaries"
         },
         "primary_handle_claim": {
-          "$ref": "./handle-claim.schema.json"
+          "$ref": "#/$defs/own_handle_status"
         },
         "primary_handle_claim_ref": {
           "$ref": "#/$defs/handle_claim_ref"
@@ -1514,7 +1509,7 @@
           "$ref": "./common-ids.schema.json#/$defs/account_status_record_id"
         },
         "record_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "account_authority_id": {
           "$ref": "#/$defs/did_core_id"
@@ -1535,18 +1530,6 @@
         },
         "proof": {
           "$ref": "./event-envelope.schema.json#/$defs/proof"
-        }
-      },
-      "additionalProperties": false
-    },
-    "account_status_publication_request_body": {
-      "type": "object",
-      "required": [
-        "publication"
-      ],
-      "properties": {
-        "publication": {
-          "$ref": "#/$defs/account_status_publication"
         }
       },
       "additionalProperties": false
@@ -1839,7 +1822,7 @@
     },
     "account_request_erasure_request_body": {
       "type": "object",
-      "description": "Record the authenticated account holder's explicit request to erase the account (ak.gate.account.command.request_erasure.v1; zh/identity/account-lifecycle.md section 8.1). The Account Authority accepts it directly on the gate surface; acceptance only records the intent and continues the Account Authority's existing erasure_pending issuance flow within the same service — it is neither the signed AccountStatusRecord nor a completion receipt. The Account Authority MUST treat this as a high-risk action and require fresh high-risk action authentication (recent login, WebAuthn, recovery key or a deployment equivalent), judged locally by the Account Authority; re-authentication strength, risk checks and cooldown are deployment governance.",
+      "description": "Record the authenticated account holder's explicit request to erase the account (ak.gate.account.erasure_request.command.create.v1; zh/identity/account-lifecycle.md section 8.1). The Account Authority accepts it directly on the gate surface; acceptance only records the intent and continues the Account Authority's existing erasure_pending issuance flow within the same service — it is neither the signed AccountStatusRecord nor a completion receipt. The Account Authority MUST treat this as a high-risk action and require fresh high-risk action authentication (recent login, WebAuthn, recovery key or a deployment equivalent), judged locally by the Account Authority; re-authentication strength, risk checks and cooldown are deployment governance.",
       "required": [
         "request_id"
       ],
@@ -1918,6 +1901,57 @@
       },
       "additionalProperties": false,
       "description": "Complete already-published Human DID account initialization material. Submitted together with the outer proof, never alone. The live lease/fence reserves this Station account initialization, not publication of another DID. The exact anchor, evidence draft, ordered PCR genesis and initial session are all bound by proof.request_canonical_digest. No DID operation is published, replayed to a registry or hosted by this branch."
+    },
+    "own_handle_status": {
+      "type": "object",
+      "required": [
+        "schema",
+        "claim",
+        "status",
+        "evaluated_at",
+        "verifier_id",
+        "verified_at",
+        "revocation",
+        "cache_expires_at"
+      ],
+      "properties": {
+        "schema": {
+          "$ref": "./handle-claim.schema.json#/$defs/handle_claim_status_view/properties/schema"
+        },
+        "claim": {
+          "$ref": "./handle-claim.schema.json#/$defs/handle_claim_status_view/properties/claim"
+        },
+        "status": {
+          "$ref": "./handle-claim.schema.json#/$defs/handle_claim_status_view/properties/status"
+        },
+        "evaluated_at": {
+          "$ref": "./handle-claim.schema.json#/$defs/handle_claim_status_view/properties/evaluated_at"
+        },
+        "verifier_id": {
+          "$ref": "./handle-claim.schema.json#/$defs/handle_claim_status_view/properties/verifier_id"
+        },
+        "verified_at": {
+          "$ref": "./handle-claim.schema.json#/$defs/handle_claim_status_view/properties/verified_at"
+        },
+        "revocation": {
+          "$ref": "./handle-claim.schema.json#/$defs/handle_claim_status_view/properties/revocation"
+        },
+        "cache_expires_at": {
+          "$ref": "./handle-claim.schema.json#/$defs/handle_claim_status_view/properties/cache_expires_at"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$ref": "./handle-claim.schema.json#/$defs/handle_claim_status_view/allOf/0"
+        },
+        {
+          "$ref": "./handle-claim.schema.json#/$defs/handle_claim_status_view/allOf/1"
+        },
+        {
+          "$ref": "./handle-claim.schema.json#/$defs/handle_claim_status_view/allOf/2"
+        }
+      ]
     }
   }
 }

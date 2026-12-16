@@ -12,10 +12,10 @@ from .core import ARTIFACTS, SPEC_ROOT, Lint, canonical_json, load_json, read_te
 FIXTURE = ARTIFACTS / "fixtures/ice-credential-lifecycle-fixture.json"
 SCHEMA = ARTIFACTS / "schemas/media-operations.schema.json"
 PROSE = SPEC_ROOT / "zh/crypto-media/webrtc-signaling.md"
-FIELDS = {"scope_ref", "call_id", "actor_id", "endpoint", "mode"}
-PHASES = {"first", "refresh", "parallel", "ice_restart", "cold_recovery", "expired_recovery", "new_device", "new_account", "new_station", "new_call", "new_realm", "new_issuer"}
+FIELDS = {"scope_ref", "call_id", "actor_id", "endpoint", "ice_transport_kind"}
+PHASES = {"first", "refresh", "parallel", "ice_restart_requested", "cold_recovery", "expired_recovery", "new_device", "new_account", "new_station", "new_call", "new_realm", "new_issuer"}
 TRANSITIONS = {
-    "new_configuration": ["allocate_with_new_username", "ice_restart", "select_new_pair", "migrate_rtp", "delete_old_allocation_with_old_auth_refresh_lifetime_zero"],
+    "new_configuration": ["allocate_with_new_username", "ice_restart_requested", "select_new_pair", "migrate_rtp", "delete_old_allocation_with_old_auth_refresh_lifetime_zero"],
     "stale_nonce": ["retry_turn_request_with_challenge_nonce"],
     "old_path_expired": ["do_not_extend_expiry", "recover_or_graceful_hangup"],
     "identity_or_membership_revoked": ["deny_configuration", "deny_media"],
@@ -28,7 +28,7 @@ def derive(request, service_id, bucket, nonce_hex, secret_hex):
     nonce = bytes.fromhex(nonce_hex)
     if len(nonce) < 16:
         raise ValueError("issuance nonce must have at least 128 bits")
-    context = {key: request[key] for key in FIELDS - {"mode"}}
+    context = {key: request[key] for key in FIELDS - {"ice_transport_kind"}}
     bucket_at = datetime.fromtimestamp(bucket, timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
     context.update(media_service_id=service_id, ice_bucket=bucket_at, nonce=nonce_hex)
     tag = hmac.new(bytes.fromhex(secret_hex), canonical_json(context).encode(), hashlib.sha256).digest()[:16]

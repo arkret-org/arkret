@@ -136,8 +136,7 @@
         ],
         "functions": [
           "prose.py:check_naming_predicates",
-          "semantic_naming.py:check_semantic_naming",
-          "semantic_naming.py:check_protocol_member_contract"
+          "semantic_naming.py:check_semantic_naming"
         ],
         "registries": [
           "tools/data/naming/naming-convention-rules.json"
@@ -145,8 +144,7 @@
       },
       "entry_points": [
         "naming_predicates",
-        "semantic_naming",
-        "protocol_member_contract"
+        "semantic_naming"
       ],
       "tests": [
         "tools/tests/lint/test_naming_gate_lint.py",
@@ -215,7 +213,7 @@
           "prose.py:check_naming_predicates"
         ],
         "registries": [
-          "spec/v1/artifacts/registry/canonical-lexeme-registry.json",
+          "tools/data/naming/canonical-lexeme-registry.json",
           "tools/data/naming/naming-convention-rules.json"
         ]
       },
@@ -387,7 +385,7 @@
           "schemas.py:check_classification_context_paths"
         ],
         "registries": [
-          "spec/v1/artifacts/registry/classification-field-registry.json"
+          "tools/data/naming/classification-field-registry.json"
         ]
       },
       "entry_points": [
@@ -810,7 +808,7 @@
         "tools/tests/lint/test_lint_artifacts_runtime.py"
       ],
       "coverage_level": "partial",
-      "residual_gap": "Bare `scope` is rejected on the guarded wire schemas outside the registered self-boundary objects; choosing the right domain prefix among read_scope, match_scope, claim_scope and the rest is not decided mechanically."
+      "residual_gap": "Bare `scope` is rejected on the guarded wire schemas outside the registered self-boundary objects; choosing the right domain prefix among read_scope, match_kind, claim_scope and the rest is not decided mechanically."
     },
     {
       "rule_id": "NC-LIFECYCLE-001",

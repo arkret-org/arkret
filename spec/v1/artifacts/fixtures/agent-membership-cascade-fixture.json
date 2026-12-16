@@ -18,7 +18,7 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/membership_payload",
       "expect_valid": true,
       "instance": {
-        "member_id": {
+        "member_actor_id": {
           "kind": "account",
           "account_id": {
             "principal_id": "ak:did_core:key:z6MkiYpmbjpC2bLj7dLz6KEoV4imdzWa5prKs6CeoM2nxeLf",
@@ -33,8 +33,8 @@
             "principal_id": "ak:did_core:webvh:z6mkfixture",
             "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
           },
-          "controller_membership_generation_ref": "ak:event:ARTzU1T6HTPffn8VGBicK6XWx4KIC4PXvv0NX-EMSj4G",
-          "controller_terminal_event_ref": "ak:event:Aao964Xuq1Q7PmnLt9I97ih00Qs2N6qMkBgKgYCvUFFe"
+          "controller_membership_generation_event_id": "ak:event:ARTzU1T6HTPffn8VGBicK6XWx4KIC4PXvv0NX-EMSj4G",
+          "controller_terminal_event_id": "ak:event:Aao964Xuq1Q7PmnLt9I97ih00Qs2N6qMkBgKgYCvUFFe"
         }
       }
     }
@@ -45,7 +45,7 @@
       "expected": "agent_active_only_while_all_conjuncts_hold",
       "invariants": [
         "agent member current state is join",
-        "controller current join Event equals controller_membership_generation_ref",
+        "controller current join Event equals controller_membership_generation_event_id",
         "controller authority pair matches exactly",
         "Agent lifecycle and provision/accountability bindings remain active"
       ]
@@ -81,7 +81,7 @@
       "expected": "cleanup_completed",
       "invariants": [
         "each Agent Event is caller-signed with actor_id equal to the Agent and executed_by equal to the original initiator",
-        "controller_terminal_event_ref and cleanup_intent_digest match",
+        "controller_terminal_event_id and cleanup_intent_digest match",
         "all Agent transitions commit atomically"
       ]
     },

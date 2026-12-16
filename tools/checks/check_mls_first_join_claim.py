@@ -35,22 +35,22 @@ class PostJoinAllocationTests(unittest.TestCase):
         v = self.vector
         req = v['claim']
         self.assertTrue(self.accepts('keypackage-operations', 'keypackages_claim_request_body', req))
-        for required in ('target_membership_commit_id', 'mls_join_admission_receipt', 'join_admission_receipt_digest'):
+        for required in ('target_membership_commit_id',):
             self.assertFalse(self.accepts('keypackage-operations', 'keypackages_claim_request_body',
                                           {k: val for k, val in req.items() if k != required}))
         receipt = req['mls_join_admission_receipt']
-        reservation = receipt['commitment']['reservation']
+        reservation = receipt['reservation']
         self.assertEqual(reservation['post_join_claim_max_count'], 1)
         missing_count = {key: value for key, value in reservation.items() if key != 'post_join_claim_max_count'}
         self.assertTrue(self.accepts('keypackage-operations', 'mls_join_reservation', missing_count))
         for invalid in (dict(reservation, post_join_claim_max_count=2), dict(missing_count, post_join_claim_limit=1)):
             self.assertFalse(self.accepts('keypackage-operations', 'mls_join_reservation', invalid))
-        without_consent = dict(receipt, commitment=dict(receipt['commitment'], reservation=missing_count))
+        without_consent = dict(receipt, reservation=missing_count)
         self.assertFalse(self.accepts('keypackage-operations', 'keypackages_claim_request_body',
                                       dict(req, mls_join_admission_receipt=without_consent)))
         self.assertNotIn('claim_attestation', receipt['commitment'])
         self.assertEqual(digest(receipt), v['recipient_receipt_digest'])
-        self.assertEqual(digest(receipt), req['join_admission_receipt_digest'])
+        self.assertNotIn('join_admission_receipt_digest', req)
         self.assertEqual(req['target_membership_commit_id'], v['accepted_join_ref'])
         self.assertFalse(self.accepts('keypackage-operations', 'mls_join_commitment',
                                      dict(receipt['commitment'], claim_attestation={})))
@@ -63,20 +63,27 @@ class PostJoinAllocationTests(unittest.TestCase):
         self.assertEqual(digest(req), batch['request_digest'])
         self.assertEqual(digest(req), claim['request_digest'])
         unsigned = {k: val for k, val in req.items() if k not in (
-            'mls_join_admission_receipt', 'service_binding', 'requester_authorization')}
-        self.assertEqual(unsigned, batch['request'])
+            'service_binding', 'requester_authorization')}
+        self.assertNotIn('request', batch)
         auth = req['requester_authorization']
         transcript = dict(authorization={k: val for k, val in auth.items() if k not in ('kind', 'signature')},
                           request=unsigned, service_binding=req['service_binding'])
+        from cryptography.exceptions import InvalidSignature
+        missing = dict(transcript, request={k: v for k, v in transcript['request'].items()
+                                            if k not in ('mls_join_admission_receipt', 'leaf_allocation')})
+        with self.assertRaises(InvalidSignature):
+            Ed25519PrivateKey.from_private_bytes(bytes([2])*32).public_key().verify(
+                base64.urlsafe_b64decode(auth['signature']['signature']+'=='),
+                b'ak.keypackage.peer_claim_authorization.v1\n'+jcs(missing))
         Ed25519PrivateKey.from_private_bytes(bytes([2])*32).public_key().verify(
             base64.urlsafe_b64decode(auth['signature']['signature']+'=='),
             b'ak.keypackage.peer_claim_authorization.v1\n'+jcs(transcript))
         for obj, domain in ((batch, 'ak.keypackage.peer_claim_receipt.v1'),
                             (claim, 'ak.keypackage_claim_attestation.v1')):
-            self.assertTrue(verify_signature(obj, verifier_key(obj['signature']['kid'], bytes(range(32,64))), domain+'\n'))
+            self.assertTrue(verify_signature(obj, verifier_key(obj['signature']['verification_method'], bytes(range(32,64))), domain+'\n'))
         package = base64.urlsafe_b64decode(record['keypackage']+'==')
         self.assertEqual('sha256:'+hashlib.sha256(package).hexdigest(), claim['keypackage_ref'])
-        self.assertEqual(claim['authorization_event_ref'], receipt['commitment']['reservation']['target']['authorization_event_ref'])
+        self.assertEqual(claim['authorization_event_id'], receipt['reservation']['target']['authorization_event_id'])
 
     def test_existing_member_first_leaf_transcripts(self):
         case = fixture('mls-roster-authority')['existing_member_leaf_allocation']
@@ -90,27 +97,34 @@ class PostJoinAllocationTests(unittest.TestCase):
         batch = outcome['claim_receipt']
         record, = outcome['claims']
         att = record['claim_attestation']
-        for obj in (req, batch['request'], att):
-            self.assertEqual(obj['leaf_allocation_digest'], digest(grant))
+        self.assertEqual(att['leaf_allocation_digest'], digest(grant))
+        for obj in (req, att):
             self.assertEqual(obj['target_membership_commit_id'], grant['target_membership_commit_id'])
         expected = {k: v for k, v in req.items() if k not in
-                    ('leaf_allocation', 'service_binding', 'requester_authorization')}
-        self.assertEqual(batch['request'], expected)
+                    ('service_binding', 'requester_authorization')}
+        self.assertNotIn('request', batch)
         auth = req['requester_authorization']
         transcript = dict(request=expected, service_binding=req['service_binding'],
                           authorization={k: v for k, v in auth.items() if k not in ('kind', 'signature')})
+        from cryptography.exceptions import InvalidSignature
+        missing = dict(transcript, request={k: v for k, v in transcript['request'].items()
+                                            if k not in ('mls_join_admission_receipt', 'leaf_allocation')})
+        with self.assertRaises(InvalidSignature):
+            Ed25519PrivateKey.from_private_bytes(bytes([2])*32).public_key().verify(
+                base64.urlsafe_b64decode(auth['signature']['signature']+'=='),
+                b'ak.keypackage.peer_claim_authorization.v1\n'+jcs(missing))
         Ed25519PrivateKey.from_private_bytes(bytes([2])*32).public_key().verify(
             base64.urlsafe_b64decode(auth['signature']['signature']+'=='),
             b'ak.keypackage.peer_claim_authorization.v1\n'+jcs(transcript))
         for obj, domain in ((att, 'ak.keypackage_claim_attestation.v1'),
                             (batch, 'ak.keypackage.peer_claim_receipt.v1')):
             self.assertEqual(obj['request_digest'], digest(req))
-            self.assertTrue(verify_signature(obj, verifier_key(obj['signature']['kid'],
+            self.assertTrue(verify_signature(obj, verifier_key(obj['signature']['verification_method'],
                                            bytes(range(32,64))), domain+'\n'))
         self.assertEqual(batch['claims_digest'], digest(outcome['claims']))
         self.assertEqual(att['expires_at'], min(req['expires_at'], grant['expires_at'],
                                                record['expires_at'], batch['expires_at']))
-        for missing in ('leaf_allocation', 'leaf_allocation_digest', 'target_membership_commit_id'):
+        for missing in ('target_membership_commit_id',):
             self.assertFalse(self.accepts('keypackage-operations','keypackages_claim_request_body',
                                           {k: v for k, v in req.items() if k != missing}))
 
@@ -121,13 +135,13 @@ class PostJoinAllocationTests(unittest.TestCase):
         request, outcome = case['first_claim'], case['first_outcome']
         attestation, = [record['claim_attestation'] for record in outcome['claims']]
         self.assertEqual(proof['claim_attestation'], attestation)
-        self.assertNotIn('commit_event_ref', proof)
+        self.assertNotIn('commit_event_id', proof)
         self.assertGreaterEqual(proof['checked_at'], attestation['expires_at'])
-        self.assertTrue(verify_signature(proof, verifier_key(proof['signature']['kid'], bytes([4])*32),
+        self.assertTrue(verify_signature(proof, verifier_key(proof['signature']['verification_method'], bytes([4])*32),
                                          'ak.mls_claim_finality.v1\n'))
         self.assertTrue(self.accepts('keypackage-operations', 'mls_claim_finality_response_body', {'proof': proof}))
         terminal = response['terminal_receipt']
-        key = verifier_key(outcome['claim_receipt']['signature']['kid'], bytes(range(32,64)))
+        key = verifier_key(outcome['claim_receipt']['signature']['verification_method'], bytes(range(32,64)))
         domain = 'ak.keypackage.claim_terminal_receipt.v1\n'
         self.assertEqual(terminal['terminal_state'], 'unaccepted_expired')
         self.assertEqual(terminal['request_digest'], digest(request))
@@ -184,7 +198,7 @@ class PostJoinAllocationTests(unittest.TestCase):
             self.assertEqual(receipt['claim_request_id'], request['claim_request_id'])
             self.assertEqual(receipt['source_id'],request['service_binding']['source_id'])
             self.assertEqual(receipt['destination_id'],request['service_binding']['destination_id'])
-            key = verifier_key(receipt['signature']['kid'], bytes(range(32,64)))
+            key = verifier_key(receipt['signature']['verification_method'], bytes(range(32,64)))
             self.assertTrue(verify_signature(receipt, key, receipt['domain']+'\n'))
             self.assertFalse(verify_signature(dict(receipt, terminal_state='unaccepted_expired'),key,receipt['domain']+'\n'))
             for op in ('query', 'command'):
@@ -235,7 +249,7 @@ class PostJoinAllocationTests(unittest.TestCase):
             self.assertFalse(self.accepts('keypackage-operations','mls_leaf_allocation',bad))
 
     def test_single_use_reservation_handle_survives_signed_compensation(self):
-        reservation = self.vector['claim']['mls_join_admission_receipt']['commitment']['reservation']
+        reservation = self.vector['claim']['mls_join_admission_receipt']['reservation']
         self.assertTrue(self.accepts('keypackage-operations', 'mls_join_reservation', reservation))
         for handle in ('private-reservation', reservation['admission_id'].upper()):
             self.assertFalse(self.accepts('keypackage-operations', 'mls_join_reservation',
@@ -254,8 +268,8 @@ class PostJoinAllocationTests(unittest.TestCase):
             self.assertEqual(case['may_submit'], case['issuer_durable'] and case['executor_durable'])
         core, proof = delegation['core'], delegation['proof']
         self.assertTrue(self.accepts('authority-commit-operations', 'membership_compensation_delegation', delegation))
-        self.assertNotIn('join_commit_ref', core)
-        self.assertEqual(core['reservation_digest'], digest(v['claim']['mls_join_admission_receipt']['commitment']['reservation']))
+        self.assertNotIn('join_commit_id', core)
+        self.assertEqual(core['reservation_digest'], digest(v['claim']['mls_join_admission_receipt']['reservation']))
         self.assertEqual(delegation['delegation_id'], 'ak:membership_compensation_delegation:'+digest(core))
         transcript = dict(delegation_id=delegation['delegation_id'], core=core,
                           verification_method=proof['verification_method'], created_at=proof['created_at'])
@@ -291,16 +305,16 @@ class PostJoinAllocationTests(unittest.TestCase):
         catalog = 'authority-commit-operations'
         self.assertTrue(self.accepts(catalog, 'peer_submit_request_body', forward))
         self.assertFalse(self.accepts(catalog, 'peer_submit_request_body',
-                                     dict(branch='registered_atomic_unit', unit=unit)))
+                                     dict(submission_kind='registered_atomic_unit', unit=unit)))
         self.assertFalse(self.accepts(catalog, 'peer_submit_request_body',
                                      dict(forward, atomic_producer_evidence=[])))
         self.assertEqual(evidence['delegation'], v['delegation'])
         ct = evidence['terminal_certificate']
         bind = evidence['single_use_binding']
-        self.assertEqual(ct['join_commit_ref'], v['accepted_join_ref'])
+        self.assertEqual(ct['join_commit_id'], v['accepted_join_ref'])
         self.assertEqual(bind, {k: ct[k] for k in ('admission_id', 'delegation_id')})
         core = evidence['delegation']['core']
-        self.assertEqual(ct['issuer_id'], v['claim']['mls_join_admission_receipt']['commitment']['reservation']['issuer_station_id'])
+        self.assertEqual(ct['issuer_id'], v['claim']['mls_join_admission_receipt']['reservation']['issuer_station_id'])
         proof = ct['proof']
         signed = dict(certificate={k: val for k, val in ct.items() if k != 'proof'},
                       verification_method=proof['verification_method'], created_at=proof['created_at'])
@@ -312,11 +326,11 @@ class PostJoinAllocationTests(unittest.TestCase):
         transcript = dict(context='ak.event_proof.v1', event_digest=digest(content),
                           actor_id=event['actor_id'], verification_method=proof['verification_method'],
                           created_at=proof['created_at'])
-        self.assertEqual(proof['jws'], detached_jws(bytes([3])*32, transcript)['jws'])
+        self.assertEqual(base64.urlsafe_b64decode(proof['signature']+'=='), Ed25519PrivateKey.from_private_bytes(bytes([3])*32).sign(jcs(transcript)))
         self.assertEqual(event['authorization_ref'], bind['delegation_id'])
-        self.assertEqual(event['executed_by'], core['executor_id'])
+        self.assertEqual(event['executed_by'], core['executor_actor_id'])
         self.assertEqual(event['producer_proof']['verification_method'], core['verification_method'])
-        self.assertEqual(event['payload']['member_id'], core['subject_id'])
+        self.assertEqual(event['payload']['member_actor_id'], core['subject_actor_id'])
         self.assertEqual(event['payload']['membership'], 'leave')
 
     def test_selected_recipient_replication(self):
@@ -339,19 +353,19 @@ class PostJoinAllocationTests(unittest.TestCase):
         event = unit['event_submission']['event']
         fact = item['producer_signer_fact']
         commit = item['source_commit']
-        private = dict(nonce=case['private_nonce'], join_commit_ref=self.vector['accepted_join_ref'],
+        private = dict(nonce=case['private_nonce'], join_commit_id=self.vector['accepted_join_ref'],
                        member_event=data['reserved_member_event'],
                        mls_join_admission_receipt=self.vector['claim']['mls_join_admission_receipt'],
                        compensation_submission=unit)
         member = private['member_event']
-        reservation = private['mls_join_admission_receipt']['commitment']['reservation']
+        reservation = private['mls_join_admission_receipt']['reservation']
         delegation = unit['membership_compensation_evidence']['delegation']['core']
-        self.assertEqual(reservation['join_event_ref'], member['event_id'])
+        self.assertEqual(reservation['join_event_id'], member['event_id'])
         self.assertEqual(reservation['join_event_envelope_digest'], digest(member))
-        self.assertEqual(delegation['join_event_ref'], member['event_id'])
+        self.assertEqual(delegation['join_event_id'], member['event_id'])
         self.assertEqual(delegation['reservation_digest'], digest(reservation))
         other = data['invite_admissions'][0]['event']
-        self.assertNotEqual(reservation['join_event_ref'], other['event_id'])
+        self.assertNotEqual(reservation['join_event_id'], other['event_id'])
         self.assertNotEqual(reservation['join_event_envelope_digest'], digest(other))
         self.assertEqual(fact['compensation_basis_digest'], digest(private))
         for name in private:
@@ -361,14 +375,14 @@ class PostJoinAllocationTests(unittest.TestCase):
         schema = 'authority-commit-operations'
         definition = 'membership_compensation_federation_submission'
         self.assertTrue(self.accepts(schema, definition, replica))
-        for name in ('membership_compensation_evidence', 'join_commit_ref', 'nonce'):
+        for name in ('membership_compensation_evidence', 'join_commit_id', 'nonce'):
             self.assertFalse(self.accepts(schema, definition, dict(replica, **{name: private})))
         missing = deepcopy(replica)
         del missing['committed_event']['producer_signer_fact']
         self.assertFalse(self.accepts(schema, definition, missing))
         self.assertEqual(item['event_submission']['event'], event)
         self.assertNotIn(self.vector['accepted_join_ref'], json.dumps(replica))
-        self.assertEqual(commit['event_ref'], event['event_id'])
+        self.assertEqual(commit['event_id'], event['event_id'])
         self.assertEqual(commit['producer_signer_fact_digest'], digest(fact))
         self.assertNotEqual(commit['producer_signer_fact_digest'], digest(dict(fact, compensation_basis_digest=digest({}))))
         body = {k:v for k,v in commit.items() if k != 'signature'}
@@ -379,7 +393,7 @@ class PostJoinAllocationTests(unittest.TestCase):
         decode = lambda s: base64.urlsafe_b64decode(s + '==')
         governor = Ed25519PublicKey.from_public_bytes(decode(case['source_governor_public_key']))
         env = {k:v for k,v in proof.items() if k != 'signature'}
-        env['signed_digest'] = digest(core)
+        env.update(context='ak.stream_commit_signature.v1', signature_algorithm='Ed25519'); env['signed_digest'] = digest(core)
         governor.verify(decode(proof['signature']), b'ak.stream_commit_signature.v1\n' + jcs(env))
         signer = fact['executor_signer_fact']
         self.assertEqual(signer['event_id'], event['event_id'])
@@ -391,9 +405,9 @@ class PostJoinAllocationTests(unittest.TestCase):
         self.assertNotIn('event_digest', proof)
         binding = dict(context='ak.event_proof.v1', event_digest=digest(content), actor_id=event['actor_id'],
                        verification_method=proof['verification_method'], created_at=proof['created_at'])
-        header, _, signature = proof['jws'].split('.')
-        encoded = base64.urlsafe_b64encode(jcs(binding)).rstrip(b'=')
-        signed = header.encode() + b'.' + encoded
+        signature = proof['signature']
+        signed = jcs(binding)
+
         executor = Ed25519PublicKey.from_public_bytes(decode(signer['public_key_base64url']))
         executor.verify(decode(signature), signed)
         with self.assertRaises(InvalidSignature):
@@ -421,11 +435,12 @@ class PostJoinAllocationTests(unittest.TestCase):
             with self.subTest(kind=kind):
                 answer = cases[kind]
                 defn = 'compensation_' + kind + '_signer_key_resolution'
-                self.assertTrue(self.accepts('signer-key-operations', defn, answer))
+                projection = {k:v for k,v in answer.items() if k != 'selector'}
+                self.assertTrue(self.accepts('signer-key-operations', defn, projection))
                 other = 'service' if kind == 'account_device' else 'account_device'
-                self.assertFalse(self.accepts('signer-key-operations', defn, cases[other]))
-                for field in ('nonce', 'join_commit_ref', 'delegation', 'terminal_certificate'):
-                    self.assertFalse(self.accepts('signer-key-operations', defn, dict(answer, **{field: 'private'})))
+                self.assertFalse(self.accepts('signer-key-operations', defn, {k:v for k,v in cases[other].items() if k != 'selector'}))
+                for field in ('nonce', 'join_commit_id', 'delegation', 'terminal_certificate'):
+                    self.assertFalse(self.accepts('signer-key-operations', defn, dict(projection, **{field: 'private'})))
                 c = item['source_commit']
                 event = item['event_submission']['event']
                 sel = answer['selector']
@@ -449,17 +464,17 @@ class PostJoinAllocationTests(unittest.TestCase):
                 public = Ed25519PublicKey.from_public_bytes(decode(answer['key']['public_key_base64url']))
                 proof = event['producer_proof']
                 content = {k:v for k,v in event.items() if k not in ('event_id','producer_proof')}
-                self.assertEqual(typed('event',content), c['event_ref'])
+                self.assertEqual(typed('event',content), c['event_id'])
                 self.assertNotIn('event_digest', proof)
                 transcript = dict(context='ak.event_proof.v1',event_digest=digest(content),actor_id=event['actor_id'],
                                   verification_method=sel['verification_method'],created_at=proof['created_at'])
-                header, _, sig = proof['jws'].split('.')
-                public.verify(decode(sig), header.encode()+b'.'+base64.urlsafe_b64encode(jcs(transcript)).rstrip(b'='))
+                public.verify(decode(proof['signature']), jcs(transcript))
+
                 gov = Ed25519PublicKey.from_public_bytes(decode(case['source_governor_public_key']))
                 signed = c['signature']
                 c_core = {k:v for k,v in c.items() if k not in ('commit_id','signature')}
                 self.assertEqual(c['commit_id'], typed('stream_commit', c_core))
                 self.assertNotIn('signed_digest', signed)
                 c_env = {k:v for k,v in signed.items() if k != 'signature'}
-                c_env['signed_digest'] = digest(c_core)
+                c_env.update(context='ak.stream_commit_signature.v1', signature_algorithm='Ed25519'); c_env['signed_digest'] = digest(c_core)
                 gov.verify(decode(signed['signature']), b'ak.stream_commit_signature.v1\n'+jcs(c_env))

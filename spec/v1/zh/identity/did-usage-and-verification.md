@@ -101,7 +101,7 @@ W3C DID Document 的 `controller` 因而可以同时是 external-standard-owned 
 从未具有 DID 的主体必须使用其它已登记 ID 类型。
 
 上述职责边界的机器真相源是
-[`did-evidence-boundary-registry.json`](../../artifacts/registry/did-evidence-boundary-registry.json)。每个
+[`contract-registry.json#/did_evidence_boundary_registry`](../../artifacts/registry/contract-registry.json)。每个
 authority verifier 必须从登记的 registration/genesis、resolution record、method evidence 或 proof
 carrier 取得 required `did` / `verification_method`，经 active adapter 验证并投影后与 expected core
 逐字比较。孤立 `did_core_id` 没有 route evidence，**不得**触发 resolver；adapter 不登记 `expand` 或
@@ -132,7 +132,7 @@ Document 解析、history 验证或网络请求：
 
 ## 4. DID 权威验证的封闭触发条件
 
-调用点必须先选择下表中的证据类别，再决定是否存在 DID authority call。动作的 `risk_tier` 与
+调用点必须先选择下表中的证据类别，再决定是否存在 DID authority call。动作的 `action_risk_tier` 与
 DID freshness 是正交维度；高风险只要求其**实际授权根**新鲜，不能自动推导“刷新 DID”。
 
 | 证据类别 | 封闭触发场景 | 必须验证的内容 | freshness |
@@ -203,7 +203,7 @@ closed。
 - 计算固定为 `"sha256:" + lowercase_hex(SHA-256(RFC8785_JCS(normalized_document)))`；
 - raw 响应若需取证，使用**不同名**的 `raw_document_digest`，两者 MUST NOT 互换或混用；禁止另造
   第三个 DID-document digest 字段。digest owner 与 Arkret DID Document member/service type 闭集见
-  [`did-document-contract-registry.json`](../../artifacts/registry/did-document-contract-registry.json)。
+  [`contract-registry.json#/did_document_contract_registry`](../../artifacts/registry/contract-registry.json)。
 
 ### 5.2 `evidence_digest`：canonical evidence receipt 经 resolver 通道产生
 
@@ -274,7 +274,7 @@ policy_digest = "sha256:" + lowercase_hex(SHA-256(RFC8785_JCS(policy_snapshot)))
   已登记的 `freshness_profile_id`；不得靠「directory 一类」这样的自然语言猜档，更不得由
   实现方或部署自行编造 id。未知 id、未登记 action 或 method selector 不匹配时，一律按
   `high` tier 的 `synchronous_refresh_or_fail_closed` 处理；**不存在**默认为「任意缓存
-  皆可」的路径；registry 只固定 id 与 `risk_tier`，数值窗口仍由部署申报（见本节末）；
+  皆可」的路径；registry 只固定 id 与 `freshness_risk_tier`，数值窗口仍由部署申报（见本节末）；
 - `high` tier 只覆盖登记为 current-DID-dependent 的调用点；principal registration、method successor、
   optional DID-root recovery 与 ongoing governance 的 current 检查属于此列。`high` 不得消费 stale binding，必须同步 refresh 或 fail closed，
   `fresh_for_ms` 与 `hard_expiry_ms` 全部有限且
@@ -297,7 +297,7 @@ policy_digest = "sha256:" + lowercase_hex(SHA-256(RFC8785_JCS(policy_snapshot)))
 
 registry lint MUST 双向验证：所有 `did_authority` 引用的 profile 存在且 evidence class 与 profile
 用途相容；所有列入 DID authority call-site 清单的 operation/action 恰有一个引用；未列入的项不得
-携带引用。`risk_tier`、动作名称包含 `recovery`/`device` 或自然语言“高风险”均不得参与推导。
+携带引用。`action_risk_tier`、动作名称包含 `recovery`/`device` 或自然语言“高风险”均不得参与推导。
 
 ### 5.5 limited trust：逐 pin 记录，构造期一致性是协议义务
 

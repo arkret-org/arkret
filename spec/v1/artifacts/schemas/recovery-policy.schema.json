@@ -61,14 +61,7 @@
       "$ref": "#/$defs/timestamp"
     },
     "expires_at": {
-      "oneOf": [
-        {
-          "type": "null"
-        },
-        {
-          "$ref": "#/$defs/timestamp"
-        }
-      ]
+      "$ref": "#/$defs/timestamp"
     },
     "signature_proof": {
       "type": "object",
@@ -180,15 +173,8 @@
           "description": "Instant after which this recovery key MUST NOT authorize a recovery_unlock proof."
         },
         "revoked_at": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "$ref": "#/$defs/timestamp"
-            }
-          ],
-          "description": "When set, the entry is revoked from this instant onward and MUST NOT satisfy any recovery_unlock proof whose binding time is at or after it."
+          "description": "When set, the entry is revoked from this instant onward and MUST NOT satisfy any recovery_unlock proof whose binding time is at or after it.",
+          "$ref": "#/$defs/timestamp"
         },
         "backup_hpke": {
           "$ref": "#/$defs/recovery_key_agreement_entry"
@@ -247,14 +233,7 @@
           "$ref": "#/$defs/timestamp"
         },
         "revoked_at": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "$ref": "#/$defs/timestamp"
-            }
-          ]
+          "$ref": "#/$defs/timestamp"
         }
       },
       "additionalProperties": false
@@ -290,7 +269,7 @@
         "policy_id",
         "account_id",
         "policy_revision",
-        "acceptance_basis_ref",
+        "acceptance_basis_commit_id",
         "trust_domain",
         "issued_at",
         "methods"
@@ -307,7 +286,7 @@
           "minimum": 1,
           "maximum": 9007199254740991
         },
-        "acceptance_basis_ref": {
+        "acceptance_basis_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
           "description": "StreamCommit that accepted this exact recovery policy revision."
         },
@@ -319,27 +298,13 @@
           "$ref": "./common-ids.schema.json#/$defs/trust_domain"
         },
         "supersedes_id": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "$ref": "#/$defs/policy_id_ref"
-            }
-          ]
+          "$ref": "#/$defs/policy_id_ref"
         },
         "issued_at": {
           "$ref": "#/$defs/timestamp"
         },
         "expires_at": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "$ref": "#/$defs/timestamp"
-            }
-          ]
+          "$ref": "#/$defs/timestamp"
         },
         "accepted_at": {
           "$ref": "#/$defs/timestamp"
@@ -372,7 +337,7 @@
           "uniqueItems": true
         },
         "source_commit_ref": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "observed_at": {
           "$ref": "#/$defs/timestamp"

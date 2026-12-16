@@ -20,7 +20,7 @@ Consent 不授予 Realm capability，也不替代目标 Realm 的 membership、p
 
 ## 2. 唯一 peer current
 
-Consent 的唯一 subject 是 holder 的实际 inception PCR namespace 与完整 exact peer ActorId；Account 分支包含 Station，Realm pairwise actor 也不得按 principal 合并。typed selector 为 `{kind:"consent",peer_id:ActorId}`，value 为 `{permissions:[...]}`。原生许可不分配 `consent_id`；该 typed ID 仅保留为 MIMI 私有请求 correlation。历史写以原 Event／StreamCommit 定位。
+Consent 的唯一 subject 是 holder 的实际 inception PCR namespace 与完整 exact peer ActorId；Account 分支包含 Station，Realm pairwise actor 也不得按 principal 合并。typed selector 为 `{kind:"consent",peer_actor_id:ActorId}`，value 为 `{permissions:[...]}`。原生许可不分配 `consent_id`；该 typed ID 仅保留为 MIMI 私有请求 correlation。历史写以原 Event／StreamCommit 定位。
 
 每个 concrete scope 最多一项，permissions 按 `invite,voice_call,video_call,presence` 的固定次序排列，最多四项；每项携 `consent_scope` 及可选 `not_before,expires_at,constraints,evidence_ref,reason`，字段含义和 optional 成员存在性均被用户签名覆盖。重复 scope 或非规范次序 MUST 拒绝，不能排序后改写原件。省略 scope 即不许可，空集合是已确认的全部关闭，仍保留真实 revision／来源；不得删除或 GC 成从未写入。到期只影响实际 gate 求值，不写 clock-driven Event。
 
@@ -54,7 +54,7 @@ current-v1 不提供 private-contact discovery 或 PSI；未登记入口不可�
 
 ### 4.1.2 引入证据
 
-holder 可主动提供原 accepted replacement 的 `EventId` 作为 audience-bound introduction evidence（`consent_grant_ref`，以 Invite delivery schema 的 event_ref 为准）；该原目标必须含 invite，并绑定完整 holder、peer。接收方在实际 delivery 向 current authority 检查同 peer 当前 invite 条目、窗口和来源。历史原签只帮助认证／定位，不是永久授权；证据不复制完整许可集合，也不授予 Realm 权限。无关 scope 替换保留 invite 时，不得仅因 current 指向另一个 replacement 就否认原引入来源；当前 invite 的实际准入仍须独立通过。
+holder 可主动提供原 accepted replacement 的 `EventId` 作为 audience-bound introduction evidence（`consent_grant_event_id`，以 Invite delivery schema 的 event_id 为准）；该原目标必须含 invite，并绑定完整 holder、peer。接收方在实际 delivery 向 current authority 检查同 peer 当前 invite 条目、窗口和来源。历史原签只帮助认证／定位，不是永久授权；证据不复制完整许可集合，也不授予 Realm 权限。无关 scope 替换保留 invite 时，不得仅因 current 指向另一个 replacement 就否认原引入来源；当前 invite 的实际准入仍须独立通过。
 
 ## 5. Effective Consent
 
@@ -80,7 +80,7 @@ holder Station必须在 invite delivery、Contact delivery 与 consent request �
 
 ### 6.2 跨 Station
 
-请求者可通过 `POST /_arkret/self/consent/request` 请求单项 `voice_call`、`video_call` 或 `presence`。请求者归属站 MUST 从有效的本地会话取得完整 ActorId，按真实来源执行出站限速，并将 `Idempotency-Key` 与同一规范化请求绑定。网络结果不确定时以同一键重放同一请求。响应固定为 `{ "accepted_for_processing": true }`，发起方无核查读口。
+请求者可通过 `POST /_arkret/self/consents/request` 请求单项 `voice_call`、`video_call` 或 `presence`。请求者归属站 MUST 从有效的本地会话取得完整 ActorId，按真实来源执行出站限速，并将 `Idempotency-Key` 与同一规范化请求绑定。网络结果不确定时以同一键重放同一请求。响应固定为 `{ "accepted_for_processing": true }`，发起方无核查读口。
 
 目标 `AccountId.station_id` 与发起站不同时，发起站 MUST 使用 `ak.peer.consent.command.request.v1`，按 RFC 9421 签名向精确目标归属站单跳提交 `{requester_actor_id, holder_account_id, consent_scope}`。签名绑定本次投递的稳定幂等键。接收站 MUST 验证实际签名源是 `requester_actor_id` 的归属站，且签名目的地、本机与 `holder_account_id.station_id` 一致。接收站以完整来源身份进入 §6.1.1 的当地共同入口，限速、去重和 `holder_quarantine` 写入共用事务。分离治理的 Organization PCR 继续由目标归属站经 §6.3.2 代理 `request`，原来源保持不变。Peer 请求的授权成功响应与客户端一致，均不披露目标存在性和受理结果。
 
@@ -96,7 +96,7 @@ v1 不定义独立主动披露票据。跨主体许可只能经已登记的原�
 
 ### 6.3.1 Holder-private 完整 current 读取
 
-普通 Realm snapshot 不开放 holder PCR。完整编辑前态唯一复用 `ak.self.consent.read.current.v1`（`POST /_arkret/self/consent/current`）和仅供可交接 Organization PCR 的 hosting 代理的 `ak.peer.consent.read.current.v1`（`POST /_arkret/peer/consent/current`），closed DTO 见 `consent-operations.schema.json`。
+普通 Realm snapshot 不开放 holder PCR。完整编辑前态唯一复用 `ak.self.consent.read.current.v1`（`POST /_arkret/self/consents/current`）和仅供可交接 Organization PCR 的 hosting 代理的 `ak.peer.consent.read.current.v1`（`POST /_arkret/peer/consents/current`），closed DTO 见 `consent-operations.schema.json`。
 
 request 为 exact `holder_account_id,peer,audience_actor_id,nonce`，没有 consent_scope filter；nonce 至少128 bit CSPRNG。self 的认证 holder／正式controller 必须通过既有 holder root 权限，audience 为 holder hosting Station 完整 Service ActorId。peer 只供已独立验证可交接 Organization PCR 的 exact hosting Station；Human 在 owning Station TCB 读取；用户管理的 Agent 不进入跨站代理分支，也不因此获得 Consent 能力。requester、MIMI provider、邀请发起者、media issuer、另一 Station Account 与普通 Realm governor不得取得完整结果；correlation／purpose 不授予读取权。完整结果仅回原获准 holder／controller self 会话。
 
@@ -110,19 +110,18 @@ present 必须返回所有尚未被显式移除的条目，包括过期、未来
 request_digest 为完整请求 RFC8785 JCS 的 SHA-256。响应按请求前已独立确定的主体类别分为两个封闭形状（不得把公共 schema 的 `proof` 全局改为可选）：
 
 - **Human 本人固定原站 `self` 读取（`human_self_consent_current_read_response_body`）**：仅当客户端在请求前已据此核实认证原站、本人完整账号、原始注册 PCR、已接纳的 Human PCR 创世（固定 owning Station、代次 `0`）及未变化的本次会话与设备时，适用封闭的无 `proof` 最小结果（`governance_generation="0"`，不要求普通客户端执行 DID 历史解析）。此分支接受已认证原站通道提供当次读取的完整性，明确放弃在可信验签钥独立可得时发现响应单独被修改的能力；不得作为可转交凭证，**MUST NOT** 根据响应自报的 `generation=0`、缺签、解析失败或请求用途（如响铃）选择此分支。
-- **Organization PCR `self` 读取与全部 `peer` 代理读取（`consent_current_read_response_body`）**：Organization 即使仍处代次 `0`、尚未交接也不适用 Human 例外；所有 Organization `self` 与全部 `ak.peer.consent.read.current.v1` 读取均 MUST 携带封闭 `proof: {verification_method, jws}`，签名输入为 `UTF8("ak.consent.current_read.v1") || 0x0A || RFC8785_JCS(outcome仅去除proof)`，authority key／generation 从独立可信来源与权威链锚定。
+- **Organization PCR `self` 读取与全部 `peer` 代理读取（`consent_current_read_response_body`）**：Organization 即使仍处代次 `0`、尚未交接也不适用 Human 例外；所有 Organization `self` 与全部 `ak.peer.consent.read.current.v1` 读取均 MUST 携带封闭 `proof: {verification_method, signature}`，直接签署原像，Ed25519 签名以无填充 Base64URL 表示。签名输入为 `UTF8("ak.consent.current_read.v1") || 0x0A || RFC8785_JCS(outcome仅去除proof)`，authority key／generation 从独立可信来源与权威链锚定。
 
 两个分支均 MUST 满足：`expires_at` 不超过 `evaluated_at` 后 30 秒；验证 outstanding 请求、`request_digest`、`nonce`、`audience`、`holder`、完整 `peer`、实际 PCR／`governance_generation`／`effective_stream_head`、已知高水位与本地阻止规则后才可交付。`present` 的 selector、source stream、revision 与 accepted source 必须一致；旧读不得覆盖更新的 head 或 `empty`；撤销、重置、换会话、任期变化或窗口过期使本次结果失效，不得补本地空值。**响铃前仍 MUST 按 exact peer 发起实时读取**以拦截投递后另一设备撤销而通知帧尚未到达的竞态，不得仅凭旧投递、summary 或缓存响铃；原有 `ak.call.invitation.admission.v1`、媒体令牌判定、许可替换 Event 原签与写入 CAS 均不变。
 
 读取不是预约：后续替换在新的接受事务检查 exact current；never_written 同样须仍未写入。所有真实 gate 仍在获准边界内部对所需 concrete scope 求值，对外只返回既有最小短期 audience-bound outcome，不能转发完整编辑结果。
 
-peer 签名继续唯一引用 `ak.http_signature.scenario.consent_current_read.v1`，覆盖集如下：
+peer 签名继续唯一引用 `ak.http_signature.scenario.service_to_service.v1`，覆盖集如下：
 
-<!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.consent_current_read.v1 -->
-- `@method`、`@target-uri`、`@authority`
-- `content-digest`（relay request 总是带 body）
-- `source-service-id`、`destination-service-id`
-- `source-trust-domain`、`destination-trust-domain`
+<!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.service_to_service.v1 -->
+- 必签 `@method`、`@target-uri`、`@authority`、`source-service-id`、`destination-service-id`。
+- 带请求体必签 `content-digest`；要求或携带业务幂等头时必签 `idempotency-key`。跨信任域须同时携带并签署 `source-trust-domain`、`destination-trust-domain`，同域省略。
+- MIMI Provider 认证另须签署 `provider-id`，定址房间时还须签署 `mimi-room-uri`。各字段必须与已授权调用主体和请求目标一致。
 <!-- END ak-http-signature-covered-set -->
 
 ### 6.3.2 交接后的私有接受与 hosting 代理（normative）
@@ -133,7 +132,7 @@ Human 的 完整替换、current、quarantine、quota／去重、policy、delive
 
 完整替换 MUST 继续携原 `EventAdmissionSubmission` 经既有 `ak.peer.events.command.submit.v1` 的 `authority_forward` 接纳。该 PCR native 分支只允许 exact holder hosting Station 转发，目标必须是已验证的 holder inception PCR／当前治理任期，producer 必须仍为该 PCR 当前 authority-root controller；当前方在同一 PCR 锁下重验原 device proof、当前设备状态、root ref 与 Consent CAS，并同事务更新 quarantine。它不变成普通协作 Human writer，不创建 `producer_signer_fact_digest`，不复制其它 PCR 历史，也不以 hosting 侧缓存证明当前授权。转发原件、已接受原件的精确重试和原结果必须保留；不能在 hosting Station 重新接纳或代签。
 
-其它私有服务接受正式使用 `ak.peer.consent.command.proxy.v1`（`POST /_arkret/peer/consent/proxy`），closed DTO 见 `consent-private-operations.schema.json`。这不是任意 RPC 或 AccountData PUT；命令集合只包含下表五项。所有请求绑定完整 holder、inception PCR、当前治理 generation、至少128 bit CSPRNG nonce、最多30秒的 outstanding `expires_at`、认证上下文与完整命令。只允许 exact holder hosting Station 作为 RFC9421 Source，Destination 必须是独立验证的当前 PCR authority。沿用 `ak.http_signature.scenario.service_to_service.v1`，不另抄覆盖集，不转发用户 bearer／DPoP／session credential。
+其它私有服务接受正式使用 `ak.peer.consent.command.proxy.v1`（`POST /_arkret/peer/consents/proxy`），closed DTO 见 `consent-private-operations.schema.json`。这不是任意 RPC 或 AccountData PUT；命令集合只包含下表五项。所有请求绑定完整 holder、inception PCR、当前治理 generation、至少128 bit CSPRNG nonce、最多30秒的 outstanding `expires_at`、认证上下文与完整命令。只允许 exact holder hosting Station 作为 RFC9421 Source，Destination 必须是独立验证的当前 PCR authority。沿用 `ak.http_signature.scenario.service_to_service.v1`，不另抄覆盖集，不转发用户 bearer／DPoP／session credential。
 
 | command.kind | context | 接受语义与结果 |
 | --- | --- | --- |
@@ -155,7 +154,7 @@ hosting 侧 AccountData／device 更新只展示已验证 authority 接受的内
 
 本节仅服务 §6.3.2 的已验证 Organization 分离 governor；Human 的本地通知不依赖此 peer publication，Human／用户管理的 Agent 的跨站请求零效果拒绝。
 
-`ak.peer.consent.command.publish_effects.v1`（`POST /_arkret/peer/consent/effects`）是当前 PCR authority 到 exact holder hosting Station 的闭合发布载体，DTO 见 `consent-private-operations.schema.json`。它只发布 `holder_quarantine,invite_delivery,invite_receive_policy` 三个 required nullable cell 的完整原 revision/content；不是第六个 proxy 命令，不提供任意 key 或任意 AccountData PUT，也不放宽 §6.3.2 的 holder-session／station 两个 context。
+`ak.peer.consent.effect.command.publish.v1`（`POST /_arkret/peer/consents/effects/publish`）是当前 PCR authority 到 exact holder hosting Station 的闭合发布载体，DTO 见 `consent-private-operations.schema.json`。它只发布 `holder_quarantine,invite_delivery,invite_receive_policy` 三个 required nullable cell 的完整原 revision/content；不是第六个 proxy 命令，不提供任意 key 或任意 AccountData PUT，也不放宽 §6.3.2 的 holder-session／station 两个 context。
 
 Source MUST 是从 holder inception PCR 与连续 handoff chain 独立验证的当前治理 Station，Destination MUST 等于完整 holder 的 hosting Station。沿用 `ak.http_signature.scenario.service_to_service.v1`。请求绑定完整 holder、realm、generation、至少128 bit CSPRNG nonce、实际 effective Realm stream head、evaluated_at、expires_at 和完整 effects；窗口最多30秒。hosting 不接受调用方地址、自报 key、旧任期、冻结或不完整来源作为权威。新收到的 cut 不得低于包括新 authority assertion 在内的已知 head；同位置不同 Commit 或同 cell revision 不同 content 是分叉，必须拒绝。null 不得抹去已知的非空 cell revision，来源缺失不能被投影成空。
 

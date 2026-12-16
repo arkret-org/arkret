@@ -16,7 +16,7 @@
     "schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialRequestBody",
     "schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialResponseBody"
   ],
-  "description": "Executable evidence for ak.vector.federation.authority_forward_mls_material.v1 (zh/crypto-media/encryption-and-audit.md sections 5.1.1 and 5.1.2, zh/sync/federation.md section 4.1, decisions 0119 and 0123, and 2026-12-05 ruling 0034). The creator is an Account or Agent runtime on the forwarding Station and a joined member of a Realm the governance Station governs, granted ak.mls.genesis. Unless a variant says otherwise the creator's epoch-0 group holds only its own leaf under the 0 -> 0 governance binding, both refs are sha256 content addresses of its exported GroupInfo and ratchet_tree, the client submits mls_group_state_material inline on ak.self.events.command.submit.v1 (never pre-uploaded via ak.self.blob.upload.create.v1), and the forwarding Station validates the inline bytes against both refs and forwards the Genesis through ak.peer.events.command.submit.v1 authority_forward with fresh producer evidence and top-level mls_group_state_material holding the exact bytes. carried, carried_mutation and carried_decoded_bytes replace what the request carries; forwarded tells whether a request left the forwarding Station, stream_commits counts accepted Genesis Commits and public_blobs the Blobs the governance Station stores. Every case starts from fresh Stations and later variants continue from the state earlier ones left; a refused variant MUST leave both Stations exactly as before. Commit cases start from a separately accepted exact base and exercise both ordinary Member and approved External recovery; material must be the new epoch public state, not base bytes. These named-suite cases are requirements for a native runner, not an assertion that service production admission is implemented by the specification tools.",
+  "description": "Executable evidence for ak.vector.federation.authority_forward_mls_material.v1 (zh/crypto-media/encryption-and-audit.md sections 5.1.1 and 5.1.2, zh/sync/federation.md section 4.1, decisions 0119 and 0123, and 2026-12-05 ruling 0034). The creator is an Account or Agent runtime on the forwarding Station and a joined member of a Realm the governance Station governs, granted ak.mls.genesis. Unless a variant says otherwise the creator's epoch-0 group holds only its own leaf under the 0 -> 0 governance binding, both refs are sha256 content addresses of its exported GroupInfo and ratchet_tree, the client submits mls_group_state_material inline on ak.self.events.command.submit.v1 (never pre-uploaded via ak.self.blob.command.upload.v1), and the forwarding Station validates the inline bytes against both refs and forwards the Genesis through ak.peer.events.command.submit.v1 authority_forward with fresh producer evidence and top-level mls_group_state_material holding the exact bytes. carried, carried_mutation and carried_decoded_bytes replace what the request carries; forwarded tells whether a request left the forwarding Station, stream_commits counts accepted Genesis Commits and public_blobs the Blobs the governance Station stores. Every case starts from fresh Stations and later variants continue from the state earlier ones left; a refused variant MUST leave both Stations exactly as before. Commit cases start from a separately accepted exact base and exercise both ordinary Member and approved External recovery; material must be the new epoch public state, not base bytes. These named-suite cases are requirements for a native runner, not an assertion that service production admission is implemented by the specification tools.",
   "world": {
     "forwarding_station": "the creator's Account Station, a member Station of the Realm",
     "governance_station": "the Realm's current governance Station",
@@ -152,7 +152,7 @@
         },
         {
           "name": "group_state_material_serves_the_carried_bytes",
-          "operation_id": "ak.peer.mls.read.group_state_material.v1",
+          "operation_id": "ak.peer.mls.group_state_material.read.resolve.v1",
           "requester": "forwarding_station",
           "expected": {
             "decision": "accept",
@@ -495,7 +495,7 @@
         {
           "name": "member_exact_post_state",
           "operation_id": "ak.peer.events.command.submit.v1",
-          "branch": "authority_forward",
+          "submission_kind": "authority_forward",
           "event_kind": "ak.mls.commit",
           "sender_class": "member",
           "recovery_authorization": "not_applicable",
@@ -511,7 +511,7 @@
         {
           "name": "member_none",
           "operation_id": "ak.peer.events.command.submit.v1",
-          "branch": "authority_forward",
+          "submission_kind": "authority_forward",
           "event_kind": "ak.mls.commit",
           "sender_class": "member",
           "recovery_authorization": "not_applicable",
@@ -528,7 +528,7 @@
         {
           "name": "new_member_commit_exact_post_state",
           "operation_id": "ak.peer.events.command.submit.v1",
-          "branch": "authority_forward",
+          "submission_kind": "authority_forward",
           "event_kind": "ak.mls.commit",
           "sender_class": "new_member_commit",
           "recovery_authorization": "accepted_exact_replacement_inventory",
@@ -544,7 +544,7 @@
         {
           "name": "new_member_commit_none",
           "operation_id": "ak.peer.events.command.submit.v1",
-          "branch": "authority_forward",
+          "submission_kind": "authority_forward",
           "event_kind": "ak.mls.commit",
           "sender_class": "new_member_commit",
           "recovery_authorization": "accepted_exact_replacement_inventory",
@@ -561,7 +561,7 @@
         {
           "name": "base_epoch",
           "operation_id": "ak.peer.events.command.submit.v1",
-          "branch": "authority_forward",
+          "submission_kind": "authority_forward",
           "event_kind": "ak.mls.commit",
           "carried": "base_epoch",
           "expected": {
@@ -576,7 +576,7 @@
         {
           "name": "wrong_post_transcript",
           "operation_id": "ak.peer.events.command.submit.v1",
-          "branch": "authority_forward",
+          "submission_kind": "authority_forward",
           "event_kind": "ak.mls.commit",
           "carried": "wrong_post_transcript",
           "expected": {
@@ -591,7 +591,7 @@
         {
           "name": "wrong_post_tree",
           "operation_id": "ak.peer.events.command.submit.v1",
-          "branch": "authority_forward",
+          "submission_kind": "authority_forward",
           "event_kind": "ak.mls.commit",
           "carried": "wrong_post_tree",
           "expected": {
@@ -606,7 +606,7 @@
         {
           "name": "no_external_pub",
           "operation_id": "ak.peer.events.command.submit.v1",
-          "branch": "authority_forward",
+          "submission_kind": "authority_forward",
           "event_kind": "ak.mls.commit",
           "carried": "no_external_pub",
           "expected": {
@@ -621,7 +621,7 @@
         {
           "name": "bad_group_info_signature",
           "operation_id": "ak.peer.events.command.submit.v1",
-          "branch": "authority_forward",
+          "submission_kind": "authority_forward",
           "event_kind": "ak.mls.commit",
           "carried": "bad_group_info_signature",
           "expected": {
@@ -636,7 +636,7 @@
         {
           "name": "different_content_address",
           "operation_id": "ak.peer.events.command.submit.v1",
-          "branch": "authority_forward",
+          "submission_kind": "authority_forward",
           "event_kind": "ak.mls.commit",
           "carried": "different_content_address",
           "expected": {

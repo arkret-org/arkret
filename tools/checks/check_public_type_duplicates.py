@@ -30,11 +30,8 @@ DISTINCT_PURPOSES = {
         'call-invitation-operations.schema.json#/$defs/invitation_proof',
         'call-invitation-operations.schema.json#/$defs/admission_proof',
         'call-invitation-operations.schema.json#/$defs/voluntary_join_proof',
-    }): 'Configuration, Consent read, invitation, holder admission and voluntary join bind different registered transcripts.',
-    frozenset({
-        'blob-operations.schema.json#/$defs/signature',
-        'sdk-conformance-claim.schema.json#/$defs/proof',
-    }): 'Blob receipt signatures and SDK conformance claim proofs cover different purpose-bound preimages.',
+        'approval-signature.schema.json#/$defs/approval_signature_proof',
+    }): 'Approval, configuration, Consent read, invitation, holder admission and voluntary join select distinct signers and registered transcripts. Equal Ed25519 shapes never imply interchangeable authority.',
     frozenset({
         'event-payload.schema.json#/$defs/capability_relinquish_payload',
         'event-payload.schema.json#/$defs/capability_revoke_payload',

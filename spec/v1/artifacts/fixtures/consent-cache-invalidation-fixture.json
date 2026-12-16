@@ -16,7 +16,7 @@
     "schemas/consent-private-operations.schema.json",
     "schemas/realm-authority-handoff.schema.json",
     "schemas/authority-commit-operations.schema.json",
-    "registry/pcr-exposure-registry.json"
+    "registry/contract-registry.json#/event_kind_registry/pcr_exposure"
   ],
   "description": "Complete exact-peer permission set replacements invalidate affected invite/call/presence/MIMI decisions at actual admission cuts; current revisions never roll back and requester outcomes remain opaque.",
   "security_evidence": [

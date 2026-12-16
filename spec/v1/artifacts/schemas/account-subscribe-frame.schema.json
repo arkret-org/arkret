@@ -22,7 +22,7 @@
     },
     "cursor": {
       "$ref": "./common-ids.schema.json#/$defs/cursor",
-      "description": "Stream cursor (purpose='stream'). On `delta` / `catchup_complete` / `checkpoint` frames it points to the position covered by this frame; pass back as `after=` on the next subscribe call to resume. REQUIRED on `dropped` frames as the account-aggregate catch-up start for `GET /account/subscribe?after=<cursor>&catchup=true`. MUST be present on `delta` / `catchup_complete` / `checkpoint` / `dropped`; absent on `heartbeat` / `resync_required` / `unauthorized`. This one stays opaque even though each individual stream now has a total order: the account aggregate spans N independent streams so there is no scalar position to state in the clear, a cleartext position vector would let the caller infer private streams it cannot see from the gaps (zh/sync/client-sync.md §4), and the server-side handle also binds filter_digest and device so a changed filter cannot silently skip events. Single-stream reads do NOT use a cursor — see zh/sync/api-conventions.md §7.2."
+      "description": "Stream cursor (purpose='stream'). On `delta` / `catchup_complete` / `checkpoint` frames it points to the position covered by this frame; pass back as `after=` on the next subscribe call to resume. REQUIRED on `dropped` frames as the account-aggregate catch-up start for `GET /account/subscribe?after=<cursor>&catchup_requested=true`. MUST be present on `delta` / `catchup_complete` / `checkpoint` / `dropped`; absent on `heartbeat` / `resync_required` / `unauthorized`. This one stays opaque even though each individual stream now has a total order: the account aggregate spans N independent streams so there is no scalar position to state in the clear, a cleartext position vector would let the caller infer private streams it cannot see from the gaps (zh/sync/client-sync.md §4), and the server-side handle also binds filter_digest and device so a changed filter cannot silently skip events. Single-stream reads do NOT use a cursor — see zh/sync/api-conventions.md §7.2."
     },
     "realms": {
       "type": "object",
@@ -36,7 +36,7 @@
       "maxProperties": 16
     },
     "to_device": {
-      "$ref": "#/$defs/recipient_delivery_container",
+      "$ref": "./service-operation-dtos.schema.json#/$defs/DeviceMessagesGetResponseBody",
       "description": "To-device message batch on `delta` frames."
     },
     "device_lists": {
@@ -99,7 +99,7 @@
           "realm_id",
           "source_realm_id",
           "admission_generation",
-          "audience_event_ref"
+          "audience_event_id"
         ],
         "properties": {
           "realm_id": {
@@ -111,7 +111,7 @@
           "admission_generation": {
             "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
           },
-          "audience_event_ref": {
+          "audience_event_id": {
             "$ref": "./common-ids.schema.json#/$defs/event_id",
             "x-arkret-preimage-commitment": "fixed_event"
           }
@@ -313,10 +313,10 @@
       "type": "object",
       "description": "Why one ordinary source-Event notification projection left the recipient's current set. It is a server-observable cause only: inbox disposition (read / dismissed / archived) stays in holder-private account data and never removes a current row.",
       "required": [
-        "reason"
+        "reason_code"
       ],
       "properties": {
-        "reason": {
+        "reason_code": {
           "type": "string",
           "enum": [
             "source_removed",
@@ -391,78 +391,12 @@
       ],
       "description": "One exact recipient-private queue item. The discriminator selects an unchanged DeviceMessageEnvelope or producer-signed MlsWelcomeDelivery; neither payload is rewritten into the other."
     },
-    "recipient_delivery_container": {
-      "type": "object",
-      "required": [
-        "deliveries"
-      ],
-      "properties": {
-        "deliveries": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/recipient_delivery"
-          }
-        },
-        "acknowledgement_token": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 1024,
-          "description": "Server-issued opaque acknowledgement token, REQUIRED whenever deliveries[] is non-empty. Bound server-side to the authenticated recipient endpoint and frozen identities actually returned on this continuation chain, covering both delivery kinds. Deferred or unreturned items are excluded. NOT a cursor. The client passes it verbatim to ak.self.device_messages.command.ack.v1 only after durably processing every covered delivery (client-sync.md §10.1)."
-        },
-        "lost": {
-          "type": "boolean",
-          "description": "SHOULD be true only when durable evidence proves a historical gap or failure since this recipient endpoint's last acknowledged position. Normal expiry and capacity MUST NOT delete unacknowledged deliveries of either kind; clients MUST NOT silently assume completeness when lost is true."
-        },
-        "limited": {
-          "type": "boolean",
-          "description": "True when this account subscribe recipient-delivery batch is truncated by the stream frame budget. When true, `next_cursor` is REQUIRED and the client MUST continue the same queue with ak.self.device_messages.read.list.v1?after=<next_cursor>."
-        },
-        "next_cursor": {
-          "$ref": "./common-ids.schema.json#/$defs/cursor",
-          "description": "Read-only to-device queue continuation cursor for ak.self.device_messages.read.list.v1?after=... . Recovered Welcomes remain reachable after this frontier. It is not an acknowledgement and MUST NOT delete queued messages; queue deletion happens only through `acknowledgement_token` passed to ak.self.device_messages.command.ack.v1."
-        }
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "deliveries": {
-                "minItems": 1
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "acknowledgement_token"
-            ]
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "limited": {
-                "const": true
-              }
-            },
-            "required": [
-              "limited"
-            ]
-          },
-          "then": {
-            "required": [
-              "next_cursor"
-            ]
-          }
-        }
-      ],
-      "additionalProperties": false
-    },
     "realm_stream_window": {
       "type": "object",
       "description": "Per-stream delivery window for one visible authority stream of this Realm bucket. Realm and each Sidecar are independent commit streams, so every window boundary marker is per stream: a bucket-level 'there is more history' boolean has no referent once the bucket spans N streams, and a bucket-level one would make one stream's window a function of activity on streams the caller cannot see (zh/sync/client-sync.md §4).",
       "required": [
         "stream_ref",
-        "head_commit_ref",
+        "head_commit_id",
         "next_position",
         "limited",
         "max_window_event_count",
@@ -472,9 +406,9 @@
         "stream_ref": {
           "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
-        "head_commit_ref": {
+        "head_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
-          "description": "Current head commit of this stream as known to the server at window freeze. Same {head_commit_ref, next_position} progress shape as zh/sync/service-surface.md §4.6."
+          "description": "Current head commit of this stream as known to the server at window freeze. Same {head_commit_id, next_position} progress shape as zh/sync/service-surface.md §4.6."
         },
         "next_position": {
           "type": "integer",
@@ -506,8 +440,8 @@
           "description": "Verifiable material only for THIS stream window starting after position 0. It names the exact committed prefix the state is valid after (all Commits of THIS stream through anchor_position) and an authority-signed realm-state-snapshot slice whose head on THIS stream is that Commit; the server must retain the exact snapshot throughout the actual lifetime of the Account stream cursor carrying the window (issued_at through expires_at, at most 7 days), while current disclosure authorization still applies. The client fetches and verifies the basis before persisting the Account frame. Without sufficient basis, this stream is preview_only regardless of limited. A position-0 window has no basis and starts verification at genesis. No cross-stream order or typed-current client reconstruction is implied.",
           "required": [
             "anchor_position",
-            "anchor_commit_ref",
-            "snapshot_ref",
+            "anchor_commit_id",
+            "snapshot_id",
             "governance_generation"
           ],
           "properties": {
@@ -515,18 +449,18 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 9007199254740991,
-              "description": "stream_position of anchor_commit_ref on THIS stream; the basis state is valid after every Commit of THIS stream through this position. A window that starts at the caller readable floor Commit (floor > 0) has no Commit of the caller readable range before it and therefore carries no basis: that stream is preview_only. Positions are never compared across streams."
+              "description": "stream_position of anchor_commit_id on THIS stream; the basis state is valid after every Commit of THIS stream through this position. A window that starts at the caller readable floor Commit (floor > 0) has no Commit of the caller readable range before it and therefore carries no basis: that stream is preview_only. Positions are never compared across streams."
             },
-            "anchor_commit_ref": {
+            "anchor_commit_id": {
               "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
               "description": "commit_id of the Commit at anchor_position."
             },
-            "snapshot_ref": {
+            "snapshot_id": {
               "$ref": "./common-ids.schema.json#/$defs/realm_snapshot_id",
               "description": "The authority-signed realm-state-snapshot whose per-stream slice carries this basis. The client verifies that snapshot's signature and generation and reads the slice for this stream_ref; a slice missing the security or MLS context this stream needs means preview_only for this stream and no other."
             },
             "governance_generation": {
-              "description": "Station tenure the anchor and snapshot slice are bound to. A client MUST resolve this historical generation and its Station through a fresh verified genesis-to-current authority bundle; an unknown generation or Station is invalid. The snapshot_ref names the exact signed object from this tenure, not a substitute current head.",
+              "description": "Station tenure the anchor and snapshot slice are bound to. A client MUST resolve this historical generation and its Station through a fresh verified genesis-to-current authority bundle; an unknown generation or Station is invalid. The snapshot_id names the exact signed object from this tenure, not a substitute current head.",
               "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
             },
             "accepted_dependency_refs": {
@@ -542,30 +476,23 @@
           "additionalProperties": false
         },
         "e2ee_epoch": {
-          "oneOf": [
-            {
-              "type": "null"
-            },
-            {
-              "type": "object",
-              "required": [
-                "epoch",
-                "key_ref"
-              ],
-              "properties": {
-                "epoch": {
-                  "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-                },
-                "key_ref": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 2048
-                }
-              },
-              "additionalProperties": false
-            }
+          "description": "Projection-only MLS epoch of THIS stream at its window start. Each Sidecar owns an independent MLS group and epoch, so this cannot be a Realm-level scalar. null when the stream has no MLS group. Not part of any state hash, checkpoint or causal graph.",
+          "type": "object",
+          "required": [
+            "epoch",
+            "key_ref"
           ],
-          "description": "Projection-only MLS epoch of THIS stream at its window start. Each Sidecar owns an independent MLS group and epoch, so this cannot be a Realm-level scalar. null when the stream has no MLS group. Not part of any state hash, checkpoint or causal graph."
+          "properties": {
+            "epoch": {
+              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+            },
+            "key_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
@@ -580,7 +507,7 @@
           "items": {
             "$ref": "#/$defs/realm_stream_window"
           },
-          "description": "Per-stream window boundaries for the streams of this Realm bucket that the caller is authorized to see and whose Commit chain is already established. A container with no Commit yet MUST NOT appear here: head_commit_ref and next_position have no value to carry before position 0 exists, and the server MUST NOT fabricate a window with an empty head. Such a container becomes visible through stream enumeration (ak.self.realm.read.streams.v1) or a later frame once its first Commit lands. Entries MUST be sorted by unsigned bytes of RFC 8785 JCS(stream_ref) and stream_ref MUST be unique. Delivery rows live in committed_events[]; this array carries only the window scalars, which are per stream because Realm / each Sidecar are independent commit streams. The caller MUST NOT infer anything about streams absent from this array other than what streams_limited states: an authorized-but-absent stream and a stream the caller cannot see are indistinguishable here by construction."
+          "description": "Per-stream window boundaries for the streams of this Realm bucket that the caller is authorized to see and whose Commit chain is already established. A container with no Commit yet MUST NOT appear here: head_commit_id and next_position have no value to carry before position 0 exists, and the server MUST NOT fabricate a window with an empty head. Such a container becomes visible through stream enumeration (ak.self.realm_stream.read.list.v1) or a later frame once its first Commit lands. Entries MUST be sorted by unsigned bytes of RFC 8785 JCS(stream_ref) and stream_ref MUST be unique. Delivery rows live in committed_events[]; this array carries only the window scalars, which are per stream because Realm / each Sidecar are independent commit streams. The caller MUST NOT infer anything about streams absent from this array other than what streams_limited states: an authorized-but-absent stream and a stream the caller cannot see are indistinguishable here by construction."
         },
         "streams_limited": {
           "type": "boolean",
@@ -699,9 +626,6 @@
                   "required": [
                     "unread_notifications"
                   ]
-                },
-                {
-                  "required": []
                 },
                 {
                   "required": [
@@ -845,29 +769,56 @@
     },
     "member_roster": {
       "type": "object",
-      "description": "Lightweight roster page derived from effective ak.member.state, effective ak.member.identity.update references, and currently visible handle-claim evidence. Entries MUST NOT carry display fields or naked handle strings directly; handle strings may appear only inside signed ak.schema.handle_claim.v1 objects.",
+      "description": "Frozen visible page. has_more is true exactly when next_cursor is present. A nonterminal page must be nonempty.",
       "required": [
-        "entries",
-        "limited"
+        "members",
+        "has_more"
       ],
       "properties": {
-        "entries": {
+        "members": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/member_roster_entry"
           },
           "maxItems": 100
         },
-        "limited": {
-          "type": "boolean",
-          "description": "True when entries[] is truncated and MUST NOT be treated as the complete Realm roster."
-        },
         "next_cursor": {
           "$ref": "./common-ids.schema.json#/$defs/cursor",
           "description": "Optional pagination cursor for continuing member roster retrieval."
+        },
+        "has_more": {
+          "type": "boolean"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "has_more": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "next_cursor"
+            ],
+            "properties": {
+              "members": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      ]
     },
     "member_roster_entry": {
       "type": "object",
@@ -947,7 +898,36 @@
           "subject_account_id"
         ]
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "identity_events",
+              "identity_event_ids"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "handle_claims"
+            ],
+            "properties": {
+              "handle_claims_limited": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "handle_claim_digests"
+              ]
+            }
+          }
+        }
+      ]
     },
     "data_or_control_payload_present": {
       "anyOf": [
@@ -1078,7 +1058,7 @@
           "description": "Per-VISIBLE-STREAM item ceiling after merging the request targets, same name and same meaning as the response-side realm_sync_entry.streams[].max_window_event_count. For a frozen baseline window it is the cumulative ceiling across every segment of that window; for live delta it applies per frame. Byte budgets only decide segmentation and never lower it. It is deliberately not a per-Realm budget: a bucket-level quota would force the server to divide it across N streams, so one stream being marked limited could mean only that another stream consumed the budget.",
           "x-arkret-member-role": "count"
         },
-        "lazy_load_members": {
+        "member_lazy_loading_requested": {
           "type": "boolean",
           "default": true
         },
@@ -1114,7 +1094,7 @@
         "after": {
           "$ref": "./common-ids.schema.json#/$defs/cursor"
         },
-        "catchup": {
+        "catchup_requested": {
           "type": "boolean",
           "default": false
         },
@@ -1124,7 +1104,11 @@
         "realm_list_parameters": {
           "$ref": "#/$defs/realm_list_parameters"
         },
-        "replace_filter": {
+        "filter_replaced": {
+          "type": "boolean",
+          "default": false
+        },
+        "include_authority_signatures": {
           "type": "boolean",
           "default": false
         }
@@ -1135,12 +1119,12 @@
         {
           "if": {
             "properties": {
-              "replace_filter": {
+              "filter_replaced": {
                 "const": true
               }
             },
             "required": [
-              "replace_filter"
+              "filter_replaced"
             ]
           },
           "then": {
@@ -1229,7 +1213,7 @@
           "minimum": 0,
           "maximum": 9007199254740991
         },
-        "items": {
+        "realms": {
           "type": "array",
           "maxItems": 100,
           "uniqueItems": true,
@@ -1239,31 +1223,47 @@
         },
         "next_cursor": {
           "$ref": "./common-ids.schema.json#/$defs/cursor"
+        },
+        "has_more": {
+          "type": "boolean"
         }
       },
       "required": [
         "snapshot_cursor",
         "snapshot_revision",
-        "items"
+        "realms",
+        "has_more"
       ],
       "additionalProperties": false,
       "allOf": [
         {
           "if": {
-            "required": [
-              "next_cursor"
-            ]
+            "properties": {
+              "has_more": {
+                "const": true
+              }
+            }
           },
           "then": {
+            "required": [
+              "next_cursor"
+            ],
             "properties": {
-              "items": {
+              "realms": {
                 "minItems": 1
               }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "next_cursor"
+              ]
             }
           }
         }
       ],
-      "description": "Only next_cursor presence indicates another page. A nonterminal page MUST contain at least one item; no duplicated terminal flag is carried."
+      "description": "Frozen visible page. has_more is true exactly when next_cursor is present. A nonterminal page must be nonempty."
     },
     "realm_list_removal": {
       "type": "object",
@@ -1451,7 +1451,7 @@
       }
     },
     {
-      "description": "This bounded catchup round completed. Per-channel and Realm baseline completion is declared separately.",
+      "description": "This bounded catchup_requested round completed. Per-channel and Realm baseline completion is declared separately.",
       "properties": {
         "kind": {
           "const": "catchup_complete"

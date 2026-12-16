@@ -32,10 +32,10 @@
       "$ref": "./common-ids.schema.json#/$defs/account_id"
     },
     "introduction_evidence_digest": {
-      "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
+      "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
       "description": "Digest of private invite delivery introduction_evidence. Raw locator tokens and receive-policy state MUST NOT appear in durable Realm events."
     },
-    "capability_grant_refs": {
+    "capability_grant_ids": {
       "type": "array",
       "items": {
         "type": "string",

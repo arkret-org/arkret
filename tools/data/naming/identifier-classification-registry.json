@@ -149,7 +149,7 @@
       "name": "connection_id",
       "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9_-]{22,128}$\"]]",
       "category": "opaque_correlation",
-      "occurrences": 4,
+      "occurrences": 2,
       "example_path": "websocket-frame.schema.json#/$defs/challenge/properties/connection_id",
       "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },
@@ -197,7 +197,7 @@
       "name": "device_pairing_request_id",
       "terminal_signature": "[[\"pattern\", \"^device_pairing_request:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\"]]",
       "category": "opaque_correlation",
-      "occurrences": 6,
+      "occurrences": 4,
       "example_path": "agent-operations.schema.json#/$defs/account_device_pair_request_body/properties/device_pairing_request_id",
       "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },
@@ -343,7 +343,7 @@
       "category": "opaque_correlation",
       "occurrences": 1,
       "example_path": "applet-install-operations.schema.json#/$defs/applet_install_response_body/properties/install_id",
-      "reason": "Exact semantic scope and actual authority are defined by string-profiles.schema.json#/$defs/applet_install_handle. One Applet install operation lifecycle under the exact caller, applet_id and service_id. This response handle does not identify an independent authorization object: registration_event_ref, registration_epoch and the accepted capability/E2EE authorization references prove the installed state. It must not select authorization, replace the registration coordinate, or deduplicate an Event by itself."
+      "reason": "Exact semantic scope and actual authority are defined by string-profiles.schema.json#/$defs/applet_install_handle. One Applet install operation lifecycle under the exact caller, applet_id and service_id. This response handle does not identify an independent authorization object: registration_event_id, registration_epoch and the accepted capability/E2EE authorization references prove the installed state. It must not select authorization, replace the registration coordinate, or deduplicate an Event by itself."
     },
     {
       "name": "instance_id",
@@ -397,7 +397,7 @@
       "name": "mls_group_id",
       "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9_-]{43}$\"]]",
       "category": "external_system_identifier",
-      "occurrences": 21,
+      "occurrences": 11,
       "example_path": "agent-operations.schema.json#/$defs/sidecar_mls_context/properties/mls_group_id",
       "reason": "RFC 9420 MLS group_id, derived from the effective scope by the fixed v1 digest and never an Arkret typed ID. Every occurrence now refs the one terminal in common-ids.schema.json, so the three earlier signatures collapsed into this one."
     },
@@ -485,7 +485,7 @@
       "name": "request_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"], [\"type\", \"\\\"string\\\"\"]]",
       "category": "opaque_correlation",
-      "occurrences": 3,
+      "occurrences": 4,
       "example_path": "event-payload.schema.json#/$defs/agent_action_approve_payload/properties/request_id",
       "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },
@@ -493,7 +493,7 @@
       "name": "revokes_statement_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "opaque_correlation",
-      "occurrences": 2,
+      "occurrences": 3,
       "example_path": "event-payload.schema.json#/$defs/realm_organization_payload/properties/revokes_statement_id",
       "reason": "Exact semantic scope and actual authority are defined by string-profiles.schema.json#/$defs/organization_statement_handle. Organization endorsement audit lineage under exact (realm_id, organization_id, relationship). statement_id, supersedes_statement_id and revokes_statement_id use the same opaque profile and retain that same scope. They correlate audit/replacement/revocation records, not an external SIWE/OIDC identity or the current-state subject. Authority comes from the original signed Event, accepted organization control and current relationship cut; a handle alone grants no authority and never replaces Event deduplication."
     },
@@ -541,7 +541,7 @@
       "name": "statement_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "opaque_correlation",
-      "occurrences": 2,
+      "occurrences": 3,
       "example_path": "event-payload.schema.json#/$defs/realm_organization_payload/properties/statement_id",
       "reason": "Exact semantic scope and actual authority are defined by string-profiles.schema.json#/$defs/organization_statement_handle. Organization endorsement audit lineage under exact (realm_id, organization_id, relationship). statement_id, supersedes_statement_id and revokes_statement_id use the same opaque profile and retain that same scope. They correlate audit/replacement/revocation records, not an external SIWE/OIDC identity or the current-state subject. Authority comes from the original signed Event, accepted organization control and current relationship cut; a handle alone grants no authority and never replaces Event deduplication."
     },
@@ -557,7 +557,7 @@
       "name": "supersedes_statement_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "opaque_correlation",
-      "occurrences": 2,
+      "occurrences": 3,
       "example_path": "event-payload.schema.json#/$defs/realm_organization_payload/properties/supersedes_statement_id",
       "reason": "Exact semantic scope and actual authority are defined by string-profiles.schema.json#/$defs/organization_statement_handle. Organization endorsement audit lineage under exact (realm_id, organization_id, relationship). statement_id, supersedes_statement_id and revokes_statement_id use the same opaque profile and retain that same scope. They correlate audit/replacement/revocation records, not an external SIWE/OIDC identity or the current-state subject. Authority comes from the original signed Event, accepted organization control and current relationship cut; a handle alone grants no authority and never replaces Event deduplication."
     },
@@ -576,14 +576,6 @@
       "occurrences": 1,
       "example_path": "service-operation-dtos.schema.json#/$defs/EventDeliveryTargetStatus/properties/target_id",
       "reason": "Service-generated bounded opaque coordinate for one frozen fanout target status. It correlates delivery-status reads but does not encode the destination service DID and cannot authorize delivery."
-    },
-    {
-      "name": "target_space_id",
-      "terminal_signature": "[]",
-      "category": "typed_object_id",
-      "occurrences": 1,
-      "example_path": "event-payload.schema.json#/$defs/strand_move_payload/allOf/0/if/properties/target_space_id",
-      "reason": "Null-only refinement of the typed destination union declared on the same payload; no new identifier namespace."
     },
     {
       "name": "to_version_id",
@@ -653,7 +645,7 @@
       "name": "version_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "external_system_identifier",
-      "occurrences": 11,
+      "occurrences": 10,
       "example_path": "identity-resolution.schema.json#/$defs/resolution_commitment/properties/version_id",
       "reason": "did:webvh DID Log coordinate copied verbatim; its lexical space belongs to the external method."
     }

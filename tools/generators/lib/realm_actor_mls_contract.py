@@ -15,11 +15,11 @@ MANIFEST_DOMAIN = "ak.mls_roster_authority_manifest.v1\n"
 def b64(value):
     return base64.urlsafe_b64encode(value).decode().rstrip("=")
 
-def sign(value, seed, kid, domain):
+def sign(value, seed, verification_method, domain):
     key = Ed25519PrivateKey.from_private_bytes(bytes([seed]) * 32)
-    value["signature"] = {"kid": kid, "signature_algorithm": "Ed25519", "signature": ""}
+    value["signature"] = {"verification_method": verification_method, "signature": ""}
     value["signature"]["signature"] = b64(key.sign(signing_bytes(value, domain)))
-    return {"verification_method": kid, "public_key_base64url": b64(key.public_key().public_bytes_raw())}
+    return {"verification_method": verification_method, "public_key_base64url": b64(key.public_key().public_bytes_raw())}
 
 def handoff_fixture():
     template = json.loads((ART / "fixtures/mls-roster-client-roles-fixture.json").read_text(encoding="utf-8"))["signature_binding_kat"]
@@ -27,10 +27,8 @@ def handoff_fixture():
     claim_attestation = copy.deepcopy(template["claim_attestation"])
     manifest = copy.deepcopy(template["manifest"])
     actor = {"kind": "realm", "realm_actor_id": {"realm_id": claim_attestation["intended_scope"]["realm_id"], "principal_id": "ak:did_core:webvh:zRealmActorFixture"}}
-    del claim["request"]["target_account_id"]
-    claim["request"]["target_actor_id"] = actor
     claim["source_id"] = claim["destination_id"] = "ak:did_core:web:old-governor.example"
-    claim["claim_authority_ref"] = manifest["genesis_event_ref"]
+    claim["claim_authority_ref"] = manifest["genesis_event_id"]
     claim_key = sign(claim, 71, "did:web:old-governor.example#claim", CLAIM_DOMAIN)
     claim_attestation.update(
         issuer_station_id="ak:did_core:web:old-governor.example",

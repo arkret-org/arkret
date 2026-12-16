@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/contact-operations.schema.json",
   "title": "Arkret Contact and Direct Conversation Operation DTOs",
-  "description": "Closed request/response DTO bundle for the Contact lifecycle: request, respond, reject, scope replacement, tombstone, the portable Contact round evidence bundle, acceptance receipts and the peer Contact carrier, plus the contact-list projection. The contact_operation_id and reservation_handle pair the prepare and commit phases. The idempotency_key binds only one phase request.",
+  "description": "Closed request/response DTO bundle for the Contact lifecycle: request, respond, reject, scope replacement, tombstone, the portable Contact round evidence bundle, acceptance receipts and the peer Contact carrier, plus the contact-list projection. Self commands bind the Idempotency-Key header to the exact signed Event and applicable private evidence.",
   "anyOf": [
     {
       "$ref": "./contact-operations.schema.json#/$defs/contact_request_request_body"
@@ -55,17 +55,9 @@
       "type": "object",
       "description": "Single-shot original-signed Contact ak.contact.accepted submission. Legacy phase/prepare/reservation_handle draft flow is retired.",
       "required": [
-        "contact_operation_id",
-        "idempotency_key",
         "signed_event"
       ],
       "properties": {
-        "contact_operation_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-        },
-        "idempotency_key": {
-          "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-        },
         "signed_event": {
           "allOf": [
             {
@@ -145,7 +137,7 @@
           "required": [
             "kind",
             "sorted_pair_member_ids",
-            "request_event_ref",
+            "request_event_id",
             "request_acceptance_receipt_digest"
           ],
           "properties": {
@@ -162,7 +154,7 @@
               "uniqueItems": true,
               "description": "Exactly two distinct full ActorIds, strictly ascending by their RFC 8785 JCS UTF-8 unsigned bytes. Validation rejects noncanonical order without sorting the received array."
             },
-            "request_event_ref": {
+            "request_event_id": {
               "$ref": "#/$defs/event_id"
             },
             "request_acceptance_receipt_digest": {
@@ -197,11 +189,11 @@
               "items": {
                 "type": "object",
                 "required": [
-                  "request_event_ref",
+                  "request_event_id",
                   "request_acceptance_receipt_digest"
                 ],
                 "properties": {
-                  "request_event_ref": {
+                  "request_event_id": {
                     "$ref": "#/$defs/event_id"
                   },
                   "request_acceptance_receipt_digest": {
@@ -213,7 +205,7 @@
               "minItems": 2,
               "maxItems": 2,
               "uniqueItems": true,
-              "description": "Exactly two distinct request_event_ref values, strictly ascending by the complete typed EventId wire string UTF-8 unsigned bytes. Receipt digest is not a sort key or tiebreaker. Duplicate refs are invalid even with different digests. Receivers reject unsorted input without normalization. The signed request Event author ActorId of requests[0], not the Station receipt issuer_id, is the root-round founder."
+              "description": "Exactly two distinct request_event_id values, strictly ascending by the complete typed EventId wire string UTF-8 unsigned bytes. Receipt digest is not a sort key or tiebreaker. Duplicate refs are invalid even with different digests. Receivers reject unsorted input without normalization. The signed request Event author ActorId of requests[0], not the Station receipt issuer_id, is the root-round founder."
             }
           },
           "additionalProperties": false
@@ -372,7 +364,7 @@
         "holder",
         "peer",
         "issuer_id",
-        "head_event_ref",
+        "head_event_id",
         "version",
         "scope_instances",
         "issued_at",
@@ -398,7 +390,7 @@
         "issuer_id": {
           "$ref": "#/$defs/did_core_id"
         },
-        "head_event_ref": {
+        "head_event_id": {
           "$ref": "#/$defs/event_id"
         },
         "version": {
@@ -426,11 +418,12 @@
           "x-arkret-member-role": "instant"
         },
         "signature": {
-          "$ref": "./principal-operations.schema.json#/$defs/signature"
+          "$ref": "./detached-object-signature.schema.json"
         }
       },
       "additionalProperties": false,
-      "description": "Complete source-authenticated directional current at one durable cut. Only a new committed holder operation advances version; establishment, peer closure and proof refresh do not. Same-version conflicts compare immutable operation bytes, not proof bytes. Refresh never replaces known closures. The expected Station is independently derived from holder; no shared tombstone head or per-round completeness chain."
+      "description": "Complete source-authenticated directional current at one durable cut. Only a new committed holder operation advances version; establishment, peer closure and proof refresh do not. Same-version conflicts compare immutable operation bytes, not proof bytes. Refresh never replaces known closures. The expected Station is independently derived from holder; no shared tombstone head or per-round completeness chain.",
+      "x-arkret-signature-domain": "ak.contact.contact_current_proof.v1"
     },
     "contact_introduction_evidence": {
       "oneOf": [
@@ -455,8 +448,8 @@
           "required": [
             "kind",
             "realm_id",
-            "requester_member_ref",
-            "target_member_ref"
+            "requester_member_event_id",
+            "target_member_event_id"
           ],
           "properties": {
             "kind": {
@@ -465,10 +458,10 @@
             "realm_id": {
               "$ref": "./principal-operations.schema.json#/$defs/realm_id"
             },
-            "requester_member_ref": {
+            "requester_member_event_id": {
               "$ref": "#/$defs/event_id"
             },
-            "target_member_ref": {
+            "target_member_event_id": {
               "$ref": "#/$defs/event_id"
             }
           },
@@ -533,7 +526,7 @@
         "issuer",
         "peer",
         "version",
-        "event_ref",
+        "event_id",
         "producer_signer",
         "granted_to_peer_scopes",
         "accepted_at",
@@ -560,11 +553,11 @@
           "minimum": 1,
           "maximum": 9007199254740991
         },
-        "predecessor_event_ref": {
+        "predecessor_event_id": {
           "$ref": "#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
-        "event_ref": {
+        "event_id": {
           "$ref": "#/$defs/event_id"
         },
         "producer_signer": {
@@ -577,7 +570,7 @@
           "$ref": "#/$defs/timestamp"
         },
         "signature": {
-          "$ref": "./principal-operations.schema.json#/$defs/signature"
+          "$ref": "./detached-object-signature.schema.json"
         }
       },
       "additionalProperties": false,
@@ -597,17 +590,18 @@
           "then": {
             "not": {
               "required": [
-                "predecessor_event_ref"
+                "predecessor_event_id"
               ]
             }
           },
           "else": {
             "required": [
-              "predecessor_event_ref"
+              "predecessor_event_id"
             ]
           }
         }
-      ]
+      ],
+      "x-arkret-signature-domain": "ak.contact.contact_lineage.v1"
     },
     "contact_page": {
       "type": "object",
@@ -633,7 +627,33 @@
       "x-arkret-pcr-outward-event-kinds": [
         "ak.contact.requested"
       ],
-      "x-arkret-name-role": "page"
+      "x-arkret-name-role": "page",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "has_more": {
+                "const": true
+              }
+            },
+            "required": [
+              "has_more"
+            ]
+          },
+          "then": {
+            "required": [
+              "next_cursor"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      ]
     },
     "contact_view": {
       "type": "object",
@@ -651,16 +671,16 @@
         "state": {
           "$ref": "#/$defs/contact_state"
         },
-        "request_event_ref": {
+        "request_event_id": {
           "$ref": "#/$defs/event_id"
         },
         "request_message": {
           "$ref": "#/$defs/contact_request_message"
         },
-        "response_event_ref": {
+        "response_event_id": {
           "$ref": "#/$defs/event_id"
         },
-        "tombstone_event_ref": {
+        "tombstone_event_id": {
           "$ref": "#/$defs/event_id"
         },
         "next_prepare_input": {
@@ -726,7 +746,7 @@
           },
           "then": {
             "required": [
-              "request_event_ref"
+              "request_event_id"
             ]
           },
           "else": {
@@ -766,7 +786,7 @@
       "required": [
         "contact_round_id",
         "version",
-        "predecessor_event_ref"
+        "predecessor_event_id"
       ],
       "properties": {
         "contact_round_id": {
@@ -777,12 +797,12 @@
           "minimum": 2,
           "maximum": 9007199254740991
         },
-        "predecessor_event_ref": {
+        "predecessor_event_id": {
           "$ref": "#/$defs/event_id"
         }
       },
       "additionalProperties": false,
-      "description": "Server-provided exact next operation cursor: same contact_round_id, version=current lifetime holder direction version+1 and predecessor_event_ref=own exact current operation head. Copy verbatim; do not derive from list summary refs. Accepted rows carry it; pending/terminal rows do not. Normal requester and glare heads are their original requests, without synthetic accepted Events."
+      "description": "Server-provided exact next operation cursor: same contact_round_id, version=current lifetime holder direction version+1 and predecessor_event_id=own exact current operation head. Copy verbatim; do not derive from list summary refs. Accepted rows carry it; pending/terminal rows do not. Normal requester and glare heads are their original requests, without synthetic accepted Events."
     },
     "contact_operation_response_body": {
       "oneOf": [
@@ -791,8 +811,7 @@
           "required": [
             "status",
             "operation_kind",
-            "contact_operation_id",
-            "request_acceptance_receipt"
+            "acceptance_receipt_digest"
           ],
           "properties": {
             "status": {
@@ -801,11 +820,8 @@
             "operation_kind": {
               "const": "request"
             },
-            "contact_operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-            },
-            "request_acceptance_receipt": {
-              "$ref": "#/$defs/request_acceptance_receipt"
+            "acceptance_receipt_digest": {
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             }
           },
           "additionalProperties": false
@@ -815,10 +831,9 @@
           "required": [
             "status",
             "operation_kind",
-            "contact_operation_id",
-            "normal_response_acceptance_receipt",
-            "lineage",
-            "current_proof"
+            "acceptance_receipt_digest",
+            "head_event_id",
+            "version"
           ],
           "properties": {
             "status": {
@@ -827,17 +842,14 @@
             "operation_kind": {
               "const": "response"
             },
-            "contact_operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
+            "acceptance_receipt_digest": {
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             },
-            "normal_response_acceptance_receipt": {
-              "$ref": "#/$defs/normal_response_acceptance_receipt"
+            "head_event_id": {
+              "$ref": "#/$defs/contact_current_proof/properties/head_event_id"
             },
-            "lineage": {
-              "$ref": "#/$defs/contact_lineage"
-            },
-            "current_proof": {
-              "$ref": "#/$defs/contact_current_proof"
+            "version": {
+              "$ref": "#/$defs/contact_current_proof/properties/version"
             }
           },
           "additionalProperties": false
@@ -847,8 +859,7 @@
           "required": [
             "status",
             "operation_kind",
-            "contact_operation_id",
-            "reject_acceptance_receipt"
+            "acceptance_receipt_digest"
           ],
           "properties": {
             "status": {
@@ -857,11 +868,8 @@
             "operation_kind": {
               "const": "reject"
             },
-            "contact_operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-            },
-            "reject_acceptance_receipt": {
-              "$ref": "#/$defs/reject_acceptance_receipt"
+            "acceptance_receipt_digest": {
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             }
           },
           "additionalProperties": false
@@ -871,9 +879,8 @@
           "required": [
             "status",
             "operation_kind",
-            "contact_operation_id",
-            "lineage",
-            "current_proof"
+            "head_event_id",
+            "version"
           ],
           "properties": {
             "status": {
@@ -882,14 +889,11 @@
             "operation_kind": {
               "const": "scope_update"
             },
-            "contact_operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
+            "head_event_id": {
+              "$ref": "#/$defs/contact_current_proof/properties/head_event_id"
             },
-            "lineage": {
-              "$ref": "#/$defs/contact_lineage"
-            },
-            "current_proof": {
-              "$ref": "#/$defs/contact_current_proof"
+            "version": {
+              "$ref": "#/$defs/contact_current_proof/properties/version"
             }
           },
           "additionalProperties": false
@@ -899,9 +903,8 @@
           "required": [
             "status",
             "operation_kind",
-            "contact_operation_id",
-            "lineage",
-            "current_proof"
+            "head_event_id",
+            "version"
           ],
           "properties": {
             "status": {
@@ -910,14 +913,11 @@
             "operation_kind": {
               "const": "tombstone"
             },
-            "contact_operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
+            "head_event_id": {
+              "$ref": "#/$defs/contact_current_proof/properties/head_event_id"
             },
-            "lineage": {
-              "$ref": "#/$defs/contact_lineage"
-            },
-            "current_proof": {
-              "$ref": "#/$defs/contact_current_proof"
+            "version": {
+              "$ref": "#/$defs/contact_current_proof/properties/version"
             }
           },
           "additionalProperties": false
@@ -927,8 +927,7 @@
           "required": [
             "status",
             "operation_kind",
-            "contact_operation_id",
-            "reason"
+            "reason_code"
           ],
           "properties": {
             "status": {
@@ -943,10 +942,7 @@
                 "tombstone"
               ]
             },
-            "contact_operation_id": {
-              "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-            },
-            "reason": {
+            "reason_code": {
               "type": "string",
               "enum": [
                 "contact_idempotency_conflict",
@@ -966,17 +962,9 @@
       "type": "object",
       "description": "Single-shot original-signed Contact ak.contact.requested submission. Legacy phase/prepare/reservation_handle draft flow is retired.",
       "required": [
-        "contact_operation_id",
-        "idempotency_key",
         "signed_event"
       ],
       "properties": {
-        "contact_operation_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-        },
-        "idempotency_key": {
-          "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-        },
         "signed_event": {
           "allOf": [
             {
@@ -1065,17 +1053,9 @@
       "type": "object",
       "description": "Single-shot original-signed Contact ak.contact.rejected submission. Legacy phase/prepare/reservation_handle draft flow is retired.",
       "required": [
-        "contact_operation_id",
-        "idempotency_key",
         "signed_event"
       ],
       "properties": {
-        "contact_operation_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-        },
-        "idempotency_key": {
-          "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-        },
         "signed_event": {
           "allOf": [
             {
@@ -1173,7 +1153,7 @@
         "peer",
         "contact_round_id",
         "version",
-        "predecessor_event_ref",
+        "predecessor_event_id",
         "granted_to_peer_scopes"
       ],
       "properties": {
@@ -1197,7 +1177,7 @@
           "minimum": 1,
           "maximum": 9007199254740991
         },
-        "predecessor_event_ref": {
+        "predecessor_event_id": {
           "$ref": "#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
@@ -1212,17 +1192,9 @@
       "type": "object",
       "description": "Single-shot original-signed Contact ak.contact.scope.update submission. Legacy phase/prepare/reservation_handle draft flow is retired.",
       "required": [
-        "contact_operation_id",
-        "idempotency_key",
         "signed_event"
       ],
       "properties": {
-        "contact_operation_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-        },
-        "idempotency_key": {
-          "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-        },
         "signed_event": {
           "allOf": [
             {
@@ -1285,17 +1257,9 @@
       "type": "object",
       "description": "Single-shot original-signed Contact ak.contact.tombstone submission. Legacy phase/prepare/reservation_handle draft flow is retired.",
       "required": [
-        "contact_operation_id",
-        "idempotency_key",
         "signed_event"
       ],
       "properties": {
-        "contact_operation_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/contact_operation_id"
-        },
-        "idempotency_key": {
-          "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-        },
         "signed_event": {
           "allOf": [
             {
@@ -1329,7 +1293,7 @@
       "required": [
         "realm_id",
         "main_strand_id",
-        "binding_event_ref",
+        "binding_event_id",
         "state"
       ],
       "properties": {
@@ -1339,7 +1303,7 @@
         "main_strand_id": {
           "$ref": "#/$defs/strand_id"
         },
-        "binding_event_ref": {
+        "binding_event_id": {
           "$ref": "#/$defs/event_id"
         },
         "state": {
@@ -1361,10 +1325,10 @@
         "trust_domain_id",
         "contact_round_id",
         "version",
-        "request_event_ref",
-        "subject_id",
+        "request_event_id",
+        "subject_actor_id",
         "issuer_id",
-        "peer_id",
+        "peer_actor_id",
         "request_receipt_digests",
         "unconsumed_slot_checkpoint",
         "observed_at",
@@ -1385,10 +1349,10 @@
           "minimum": 1,
           "maximum": 9007199254740991
         },
-        "request_event_ref": {
+        "request_event_id": {
           "$ref": "#/$defs/event_id"
         },
-        "subject_id": {
+        "subject_actor_id": {
           "$ref": "#/$defs/actor_id",
           "description": "Exact Contact participant whose Station issued this directional attestation."
         },
@@ -1396,7 +1360,7 @@
           "$ref": "#/$defs/did_core_id",
           "description": "Station service authority that signed this attestation at observed_at."
         },
-        "peer_id": {
+        "peer_actor_id": {
           "$ref": "#/$defs/actor_id",
           "description": "Exact opposite Contact participant."
         },
@@ -1416,11 +1380,12 @@
           "$ref": "#/$defs/timestamp"
         },
         "signature": {
-          "$ref": "./principal-operations.schema.json#/$defs/signature"
+          "$ref": "./detached-object-signature.schema.json"
         }
       },
       "additionalProperties": false,
-      "description": "The source durably chooses glare for these exact requests in the same transaction as this attestation. version is the subject request operation version; finalizing glare does not increment it. No cumulative observed Event list, no later normal/reject choice, no unilateral authorizing success."
+      "description": "The source durably chooses glare for these exact requests in the same transaction as this attestation. version is the subject request operation version; finalizing glare does not increment it. No cumulative observed Event list, no later normal/reject choice, no unilateral authorizing success.",
+      "x-arkret-signature-domain": "ak.contact.glare_concurrency_attestation.v1"
     },
     "normal_response_acceptance_receipt": {
       "type": "object",
@@ -1430,7 +1395,7 @@
         "version",
         "contact_round_id",
         "request_receipt",
-        "response_event_ref",
+        "response_event_id",
         "producer_signer",
         "outgoing_slot_absence_digest",
         "accepted_at",
@@ -1449,7 +1414,7 @@
           "minimum": 1,
           "maximum": 9007199254740991
         },
-        "predecessor_event_ref": {
+        "predecessor_event_id": {
           "$ref": "#/$defs/event_id"
         },
         "contact_round_id": {
@@ -1458,7 +1423,7 @@
         "request_receipt": {
           "$ref": "#/$defs/request_acceptance_receipt"
         },
-        "response_event_ref": {
+        "response_event_id": {
           "$ref": "#/$defs/event_id",
           "description": "Complete identity of the accepted response Event. Its digest is derived by decoding this suite-tagged full-digest EventId; no parallel response_digest is carried."
         },
@@ -1476,7 +1441,7 @@
           "$ref": "#/$defs/did_core_id"
         },
         "signature": {
-          "$ref": "./principal-operations.schema.json#/$defs/signature"
+          "$ref": "./detached-object-signature.schema.json"
         }
       },
       "additionalProperties": false,
@@ -1495,17 +1460,18 @@
           "then": {
             "not": {
               "required": [
-                "predecessor_event_ref"
+                "predecessor_event_id"
               ]
             }
           },
           "else": {
             "required": [
-              "predecessor_event_ref"
+              "predecessor_event_id"
             ]
           }
         }
-      ]
+      ],
+      "x-arkret-signature-domain": "ak.contact.normal_response_acceptance_receipt.v1"
     },
     "peer_contact_authoritative_mirror_receipt": {
       "allOf": [
@@ -1533,7 +1499,6 @@
     "peer_contact_control_receipt": {
       "type": "object",
       "required": [
-        "domain",
         "request_kind",
         "request_digest",
         "outcome",
@@ -1543,9 +1508,6 @@
         "signature"
       ],
       "properties": {
-        "domain": {
-          "const": "ak.peer_contact.control_receipt.v1"
-        },
         "request_kind": {
           "type": "string",
           "enum": [
@@ -1579,7 +1541,7 @@
           "$ref": "#/$defs/did_core_id"
         },
         "signature": {
-          "$ref": "./principal-operations.schema.json#/$defs/signature"
+          "$ref": "./detached-object-signature.schema.json"
         }
       },
       "allOf": [
@@ -1805,9 +1767,8 @@
     "peer_contact_mirror_receipt": {
       "type": "object",
       "required": [
-        "domain",
         "request_digest",
-        "signed_event_ref",
+        "signed_event_id",
         "outcome",
         "recipient_id",
         "received_at",
@@ -1815,13 +1776,10 @@
         "signature"
       ],
       "properties": {
-        "domain": {
-          "const": "ak.peer_contact.mirror_receipt.v1"
-        },
         "request_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
-        "signed_event_ref": {
+        "signed_event_id": {
           "$ref": "#/$defs/event_id",
           "description": "Complete identity of the mirrored signed Event. Its digest is derived by decoding this suite-tagged full-digest EventId; request_digest remains the distinct digest of the peer submit request."
         },
@@ -1844,7 +1802,7 @@
           "$ref": "#/$defs/did_core_id"
         },
         "signature": {
-          "$ref": "./principal-operations.schema.json#/$defs/signature"
+          "$ref": "./detached-object-signature.schema.json"
         }
       },
       "additionalProperties": false,
@@ -2087,7 +2045,6 @@
           "type": "object",
           "required": [
             "kind",
-            "idempotency_key",
             "signed_event",
             "request_receipt",
             "contact_address",
@@ -2096,9 +2053,6 @@
           "properties": {
             "kind": {
               "const": "request"
-            },
-            "idempotency_key": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
             },
             "signed_event": {
               "allOf": [
@@ -2235,7 +2189,6 @@
           "type": "object",
           "required": [
             "kind",
-            "idempotency_key",
             "signed_event",
             "response_receipt",
             "contact_address"
@@ -2243,9 +2196,6 @@
           "properties": {
             "kind": {
               "const": "response"
-            },
-            "idempotency_key": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
             },
             "signed_event": {
               "allOf": [
@@ -2372,7 +2322,6 @@
           "type": "object",
           "required": [
             "kind",
-            "idempotency_key",
             "signed_event",
             "reject_receipt",
             "contact_address"
@@ -2380,9 +2329,6 @@
           "properties": {
             "kind": {
               "const": "reject"
-            },
-            "idempotency_key": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
             },
             "signed_event": {
               "allOf": [
@@ -2506,7 +2452,6 @@
           "type": "object",
           "required": [
             "kind",
-            "idempotency_key",
             "signed_event",
             "lineage",
             "current_proof",
@@ -2515,9 +2460,6 @@
           "properties": {
             "kind": {
               "const": "scope_update"
-            },
-            "idempotency_key": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
             },
             "signed_event": {
               "allOf": [
@@ -2630,7 +2572,6 @@
           "type": "object",
           "required": [
             "kind",
-            "idempotency_key",
             "signed_event",
             "lineage",
             "current_proof",
@@ -2639,9 +2580,6 @@
           "properties": {
             "kind": {
               "const": "tombstone"
-            },
-            "idempotency_key": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
             },
             "signed_event": {
               "allOf": [
@@ -2754,19 +2692,15 @@
           "type": "object",
           "required": [
             "kind",
-            "idempotency_key",
             "requester",
             "trust_domain_id",
             "known_version",
-            "grant_event_refs",
+            "grant_event_ids",
             "contact_address"
           ],
           "properties": {
             "kind": {
               "const": "current_refresh"
-            },
-            "idempotency_key": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
             },
             "requester": {
               "$ref": "#/$defs/contact_peer"
@@ -2782,7 +2716,7 @@
               "minimum": 0,
               "maximum": 9007199254740991
             },
-            "grant_event_refs": {
+            "grant_event_ids": {
               "type": "array",
               "items": {
                 "$ref": "#/$defs/event_id"
@@ -2802,7 +2736,6 @@
           "type": "object",
           "required": [
             "kind",
-            "idempotency_key",
             "contact_round_id",
             "contact_round",
             "request_receipts",
@@ -2813,9 +2746,6 @@
           "properties": {
             "kind": {
               "const": "glare_finalize"
-            },
-            "idempotency_key": {
-              "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
             },
             "contact_round_id": {
               "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
@@ -2868,7 +2798,7 @@
         "trust_domain_id",
         "version",
         "request_receipt",
-        "reject_event_ref",
+        "reject_event_id",
         "producer_signer",
         "accepted_at",
         "issuer_id",
@@ -2886,13 +2816,13 @@
           "minimum": 1,
           "maximum": 9007199254740991
         },
-        "predecessor_event_ref": {
+        "predecessor_event_id": {
           "$ref": "#/$defs/event_id"
         },
         "request_receipt": {
           "$ref": "#/$defs/request_acceptance_receipt"
         },
-        "reject_event_ref": {
+        "reject_event_id": {
           "$ref": "#/$defs/event_id",
           "description": "Complete identity of the accepted reject Event. Its digest is derived by decoding this suite-tagged full-digest EventId; no parallel reject_digest is carried."
         },
@@ -2906,7 +2836,7 @@
           "$ref": "#/$defs/did_core_id"
         },
         "signature": {
-          "$ref": "./principal-operations.schema.json#/$defs/signature"
+          "$ref": "./detached-object-signature.schema.json"
         }
       },
       "additionalProperties": false,
@@ -2925,38 +2855,36 @@
           "then": {
             "not": {
               "required": [
-                "predecessor_event_ref"
+                "predecessor_event_id"
               ]
             }
           },
           "else": {
             "required": [
-              "predecessor_event_ref"
+              "predecessor_event_id"
             ]
           }
         }
-      ]
+      ],
+      "x-arkret-signature-domain": "ak.contact.reject_acceptance_receipt.v1"
     },
     "request_acceptance_receipt": {
       "type": "object",
       "description": "Source Station attestation issued only after the exact request Event's command unit is committed and its Contact effect atomically installed. It may seed normal/glare round evidence; a pending admission receipt cannot occupy this type.",
       "required": [
         "core",
-        "receipt_digest",
         "signature"
       ],
       "properties": {
         "core": {
           "$ref": "#/$defs/request_acceptance_receipt_core"
         },
-        "receipt_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
         "signature": {
-          "$ref": "./principal-operations.schema.json#/$defs/signature"
+          "$ref": "./detached-object-signature.schema.json"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-signature-domain": "ak.contact.request_acceptance_receipt.v1"
     },
     "request_acceptance_receipt_core": {
       "type": "object",
@@ -2965,9 +2893,8 @@
         "holder",
         "peer",
         "version",
-        "request_event_ref",
+        "request_event_id",
         "producer_signer",
-        "source_checkpoint",
         "accepted_at",
         "issuer_id"
       ],
@@ -2989,18 +2916,15 @@
           "minimum": 1,
           "maximum": 9007199254740991
         },
-        "predecessor_event_ref": {
+        "predecessor_event_id": {
           "$ref": "#/$defs/event_id"
         },
-        "request_event_ref": {
+        "request_event_id": {
           "$ref": "#/$defs/event_id",
           "description": "Complete identity of the accepted request Event. Its digest is derived by decoding this suite-tagged full-digest EventId; no parallel request_digest is carried."
         },
         "producer_signer": {
           "$ref": "#/$defs/contact_producer_signer"
-        },
-        "source_checkpoint": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "accepted_at": {
           "$ref": "#/$defs/timestamp"
@@ -3024,13 +2948,13 @@
           "then": {
             "not": {
               "required": [
-                "predecessor_event_ref"
+                "predecessor_event_id"
               ]
             }
           },
           "else": {
             "required": [
-              "predecessor_event_ref"
+              "predecessor_event_id"
             ]
           }
         }
@@ -3107,11 +3031,11 @@
     "contact_peer_endpoint": {
       "type": "object",
       "required": [
-        "contact_event_ref",
+        "contact_event_id",
         "device_id"
       ],
       "properties": {
-        "contact_event_ref": {
+        "contact_event_id": {
           "$ref": "#/$defs/event_id"
         },
         "device_id": {
@@ -3244,13 +3168,13 @@
       "type": "object",
       "required": [
         "contact_scope",
-        "grant_event_ref"
+        "grant_event_id"
       ],
       "properties": {
         "contact_scope": {
           "$ref": "#/$defs/contact_scope"
         },
-        "grant_event_ref": {
+        "grant_event_id": {
           "$ref": "#/$defs/event_id"
         }
       },
@@ -3639,7 +3563,7 @@
           "type": "object",
           "required": [
             "version",
-            "head_event_ref"
+            "head_event_id"
           ],
           "properties": {
             "version": {
@@ -3647,7 +3571,7 @@
               "minimum": 1,
               "maximum": 9007199254740991
             },
-            "head_event_ref": {
+            "head_event_id": {
               "$ref": "#/$defs/event_id"
             },
             "first_round_id": {
@@ -3662,11 +3586,11 @@
         "inbound_pending_request": {
           "type": "object",
           "required": [
-            "request_event_ref",
+            "request_event_id",
             "acceptance_receipt_digest"
           ],
           "properties": {
-            "request_event_ref": {
+            "request_event_id": {
               "$ref": "#/$defs/event_id"
             },
             "acceptance_receipt_digest": {
@@ -3706,7 +3630,7 @@
           "type": "object",
           "required": [
             "closed_at_version",
-            "closed_event_ref"
+            "closed_event_id"
           ],
           "properties": {
             "closed_at_version": {
@@ -3714,7 +3638,7 @@
               "minimum": 1,
               "maximum": 9007199254740991
             },
-            "closed_event_ref": {
+            "closed_event_id": {
               "$ref": "#/$defs/event_id"
             },
             "first_round_id": {

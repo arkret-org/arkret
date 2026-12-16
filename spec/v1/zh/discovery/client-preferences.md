@@ -163,7 +163,7 @@ blocklist 没有独立 Event kind：它是 account-data key `ak.account.blocklis
           }
         }
       },
-      "mode": "block",
+      "block_action_kind": "block",
       "applies_to": [
         "messages",
         "mentions",
@@ -199,8 +199,8 @@ blocklist 没有独立 Event kind：它是 account-data key `ak.account.blocklis
 - `target` 是闭合 discriminated union：`actor` 必须且只能携带完整 `actor_id`；`applet` 必须且只能携带 canonical `ak:applet:` `object_ref`；`handle | domain | keyword` 必须且只能携带 `value`；`device` 携带 canonical `ak:device:` `object_ref`，或在无法取得 device id 时携带 verification-method DID URL `value`。仅有裸 display name、W3C DID 或 `did_core_id` 不得成为 actor target；device 与 applet 的 typed-id 前缀必须由 schema 校验，不能把其它 `object_ref` 塞入对应分支。
 - `actor` target 只按被过滤 Event / request 已验证的完整发送者 `actor_id` 逐字匹配：Station 承载的 user、organization、team、Agent、Bot 或 integration 账号均使用 `ActorId.account{account_id:{principal_id,station_id}}`，service 以自身身份实际作为发送者时使用 `ActorId.service{service_id}`。不得按 `actor_kind`、Organization DID / claim、`ak.realm.organization`、托管 Station、转发 service 或其它 affiliation 把一条 actor rule 扩张到关联主体；service 仅作为 transport / relay 时也不得命中。
 - v1 不定义 `organization` 或 `realm` blocklist target。Organization 官方账号发出的内容按其 exact account ActorId 过滤；service 自身发出的内容按其 service ActorId 过滤。整个 Realm 的通知或导航偏好属于独立 per-Realm 客户端偏好；退出、拒绝新写入或撤销共享权限必须使用 membership / Contact / capability 的既有协议路径，不得由个人 blocklist 合成。
-- 同一 revision 内最多 4096 个 entry；规范化后的 `(target, applies_to)` 不得被多个 entry 重复覆盖；需要不同 mode 时必须使用互不重叠的 `applies_to`。`applies_to` 至少一个值并决定规则作用面，其中 `contacts` 覆盖 contact request/relationship surface，`applets` 覆盖 applet-mediated request；不得用 `dm` 或 `notifications` 猜测替代这两个独立 surface。
-- `mode="block"`：在所选 holder-facing surface 上拒绝新的 contact / DM / call / applet request 或隐藏来自 target 的内容；但共享 Realm Event 仍按下文“收取与过滤边界”处理。`mode="mute"`：内容仍可见、可搜索和正常同步，只抑制铃声、push、mention badge 等 attention surface。`mode="hide"`：内容仍同步、验证和保留，但从默认 holder view / search 中排除；它不拒绝新的协议请求。
+- 同一 revision 内最多 4096 个 entry；规范化后的 `(target, applies_to)` 不得被多个 entry 重复覆盖；需要不同 block_action_kind 时必须使用互不重叠的 `applies_to`。`applies_to` 至少一个值并决定规则作用面，其中 `contacts` 覆盖 contact request/relationship surface，`applets` 覆盖 applet-mediated request；不得用 `dm` 或 `notifications` 猜测替代这两个独立 surface。
+- `block_action_kind="block"`：在所选 holder-facing surface 上拒绝新的 contact / DM / call / applet request 或隐藏来自 target 的内容；但共享 Realm Event 仍按下文“收取与过滤边界”处理。`block_action_kind="mute"`：内容仍可见、可搜索和正常同步，只抑制铃声、push、mention badge 等 attention surface。`block_action_kind="hide"`：内容仍同步、验证和保留，但从默认 holder view / search 中排除；它不拒绝新的协议请求。
 - 通过非可信服务同步时，account blocklist MUST 仅为 holder 自己的设备加密。
 - 客户端 SHOULD 抑制来自被屏蔽对象的通知、联系人请求、通话邀请与 DM 请求。
 - 客户端 MAY 在共享 Realm 视图中隐藏或折叠被屏蔽内容。
@@ -236,7 +236,7 @@ receipt 是独立行为，不能拿不同用户行为的结果归因于 blocklis
 
 用户可以为 `ak.self.contact.read.list.v1` 中 `peer.kind="human"` 且状态为 `accepted` 的联系人保存只对自己可见的全局备注名（wire 字段 `petname`）、笔记和私有标签。逻辑记录由 `(holder principal_id, peer.principal_id)` 唯一确定；同一 holder 对同一联系人至多存在一条 live value，并在所有 Realm 共用。用户不得设置 per-Realm 联系人备注名，也不得创建 `ak.contacts.realm_actor.*`、`ak.contacts.actor.<principal_key>.<realm_id>` 或等价分叉载体。
 
-该数据是 principal-private 的渲染覆盖层，**不**修改对方公开 profile，**不**写入 Realm history、mention、sender attribution 或任何协议主体字段。`peer.principal_id` 是 human Contact 的用户 `did_core_id`；`peer_id` 只是托管对端的 Station service DID，不是联系人身份键。Realm `actor_id`、Realm-scoped pairwise DID、MemberIdentity row、`realm_id`、handle、display name 与 `ak.profile.realm_override` 均不得成为联系人备注的逻辑键。
+该数据是 principal-private 的渲染覆盖层，**不**修改对方公开 profile，**不**写入 Realm history、mention、sender attribution 或任何协议主体字段。`peer.principal_id` 是 human Contact 的用户 `did_core_id`；`peer_actor_id` 只是托管对端的 Station service DID，不是联系人身份键。Realm `actor_id`、Realm-scoped pairwise DID、MemberIdentity row、`realm_id`、handle、display name 与 `ak.profile.realm_override` 均不得成为联系人备注的逻辑键。
 
 `ak.contacts.*` account-data key 只表达 holder-private 备注、标签、置顶、别名和本地排序。它不通知对方，不证明对方接受，也不打开 `direct_message` / `invite` / `call` / `presence` gate。联系人关系状态与 Contact-based action gate MUST 只从 [`../identity/contact-and-direct-conversation.md`](../identity/contact-and-direct-conversation.md) 定义的 `ak.contact.*` directional fact log 投影；Consent不得参与。客户端 MAY 把本地备注与 `ak.self.contact.read.list.v1` 结果合并展示，但不得把 account-data note 当作 accepted contact。
 
@@ -310,7 +310,7 @@ storage key 绑定、显式确认证据与 tag 命名空间是同一客户端另
 - `petname` 与 `note` MUST NOT 通过 mention、quote、forward、profile、Realm state、directory 或 Realm export 泄露给备注对象本人或其他成员。客户端构造引用、转发或导出时 MUST 使用对方公开的 display name / handle，不得替换为备注名。
 - 本地备注 MUST NOT 参与 ACL、grant subject、policy condition、audit attribution、sender verification 或 MLS credential 判定，约束与 [`identity/identity-handles.md`](../identity/identity-handles.md) §2.3 中 display name 一致。
 - roster、消息 sender、联系人 / DM 列表、mention autocomplete、邀请 / 请求确认等实时 holder-facing 身份面，只有在 verified evidence 能把可见主体唯一归约到 accepted Contact 的 `peer.principal_id` 时才可 join 备注；映射缺失、不唯一或仅有 display name / handle 时 MUST 按“无备注”处理，不得按字符串猜测关联。非空 `petname` MUST 作为主标签并带可识别的“备注”角标，当前 verified PCR Profile display 作为次要上下文；没有 `petname` 时主标签使用当前 verified PCR Profile display，不可达时才按既有 verified handle / protocol ID 降级。`confirmed_display_name` 是确认基准，不得充当实时名称缓存。
-- 历史 replay、audit 与 export 中，当前 `petname` MAY 作为明确标注的 holder-private name 并列，但 MUST NOT 取代事件的 `subject_id`、as-of handle、`display_name_at_time` 或 audit attribution。安全敏感 UI MUST 能直接显示完整 `peer.principal_id`；若显示 `peer_id`，必须标记为托管服务而不是联系人身份。
+- 历史 replay、audit 与 export 中，当前 `petname` MAY 作为明确标注的 holder-private name 并列，但 MUST NOT 取代事件的 `subject_id`、as-of handle、`display_name_at_time` 或 audit attribution。安全敏感 UI MUST 能直接显示完整 `peer.principal_id`；若显示 `peer_actor_id`，必须标记为托管服务而不是联系人身份。
 - 当对方当前 verified handle 与 `verified_handle_at_save` 不一致时，客户端 SHOULD 在该联系人的渲染处显示 handle changed / transferred 标记，并提示用户复核备注，与 [`identity/identity-handles.md`](../identity/identity-handles.md) §6.1 的缓存失效语义一致。
 - 当前可验证的 PCR `actor_profile.display_name` 与 `confirmed_display_name` 不一致时，普通实时身份面 SHOULD、安全敏感面 MUST 显示“全局显示名已变更”并同时提供旧确认值。profile 不可达、候选不唯一或只有 Realm override 时状态是 unknown，不得伪报 changed；只有 holder 的显式身份确认动作才可刷新已有值。普通 petname / note / tags / pin 编辑与 account-data CAS merge MUST 原样保留该字段。
 - 客户端 MUST 在本地构造 accepted human Contact 的 confusable comparison set（confusable 比较基准集）：每个非空 `petname` 及已保存的 `confirmed_display_name`。渲染主体 S 的当前 surface public display 时，MUST 以 [`conformance/encoding.md` §2.2](../conformance/encoding.md) 的 `arkret_display_confusable_v1` 与其它 Contact 的比较基准值比较，并排除 S 自己的基准值。碰撞主体不是 Contact 时必须显示“非联系人”及 verified handle / DID；是另一 Contact 时使用其自己的 `petname`（若有）并加 handle / DID 消歧，且不得继承被碰撞联系人的头像信任环、verified-contact badge 或颜色。roster、请求、mention autocomplete、邀请确认与不可逆操作面必须使用同一判据。

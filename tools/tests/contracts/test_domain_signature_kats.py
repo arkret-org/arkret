@@ -13,12 +13,12 @@ from tools.generators.lib.domain_signature_kats import ROOT, b64, build, canonic
 
 
 class DomainSignatureKatTest(unittest.TestCase):
-    def test_six_registered_domains_bind_the_exact_lf_projection(self):
+    def test_registered_domains_bind_the_exact_lf_projection(self):
         artifacts = ROOT / 'spec/v1/artifacts'
         fixture = json.loads((artifacts / 'fixtures/crypto-signature-fixture.json').read_text(encoding='utf-8'))
         rows = fixture['domain_separation_kats']
         self.assertEqual(build(), rows)
-        self.assertEqual(6, len(rows))
+        self.assertEqual(5, len(rows))
         documents = [json.loads(path.read_text(encoding='utf-8')) for path in (artifacts / 'schemas').glob('*.json')]
         registry = Registry().with_resources((doc['$id'], Resource.from_contents(doc)) for doc in documents)
         contexts = json.loads((artifacts / 'registry/proof-context-registry.json').read_text(encoding='utf-8'))
@@ -32,15 +32,18 @@ class DomainSignatureKatTest(unittest.TestCase):
                 self.assertEqual(canonical(host).hex(), row['unsigned_canonical_hex'])
                 self.assertEqual(domains[row['domain']]['prefix_bytes_hex'], row['prefix_hex'])
                 proof = (row['signed_object']['join_context'] if row['nested_join_proof'] else row['signed_object'])['proof']
-                header, empty, encoded = proof['jws'].split('.')
-                self.assertEqual('', empty)
-                signature = base64.urlsafe_b64decode(encoded + '=' * (-len(encoded) % 4))
+                self.assertNotIn('jws', proof)
+                encoded = proof['signature']
+                signature = base64.urlsafe_b64decode(encoded + '==')
                 key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(row['public_key_hex']))
-                key.verify(signature, bytes.fromhex(row['jws_signing_input_hex']))
-                old_input = (header + '.' + b64(row['domain'].encode('ascii') + b'\0' + canonical(host))).encode('ascii')
-                with self.assertRaises(InvalidSignature):
-                    key.verify(signature, old_input)
+                payload = row['domain'].encode('ascii') + b'\n' + canonical(host)
+                self.assertEqual(payload.hex(), row['signing_input_hex'])
+                key.verify(signature, payload)
                 changed = copy.deepcopy(host)
                 changed['unbound_extra'] = True
-                with self.assertRaises(InvalidSignature):
-                    key.verify(signature, (header + '.' + b64(row['domain'].encode('ascii') + b'\n' + canonical(changed))).encode('ascii'))
+                for wrong in (row['domain'].encode() + b'\0' + canonical(host),
+                              b'wrong\n' + canonical(host),
+                              row['domain'].encode() + b'\n' + canonical(changed),
+                              (b64(b'{"alg":"Ed25519"}') + '.' + b64(payload)).encode()):
+                    with self.assertRaises(InvalidSignature):
+                        key.verify(signature, wrong)

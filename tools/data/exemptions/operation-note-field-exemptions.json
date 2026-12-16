@@ -5,15 +5,11 @@
       "external_user_id",
       "ghost_lookup_namespaces"
     ],
-    "ak.gate.account.command.finalize_device_pairing.v1": [
-      "account_handoff_grant",
-      "new_device_public_key"
-    ],
-    "ak.gate.account.command.issue_session_grant.v1": [
+    "ak.gate.account.session_grant.command.issue.v1": [
       "account_handoff_grant",
       "device_binding"
     ],
-    "ak.gate.account.command.refresh_session_grant.v1": [
+    "ak.gate.account.session_grant.command.refresh.v1": [
       "device_binding",
       "proof_kind",
       "session_id"
@@ -25,25 +21,16 @@
       "initial_resolution",
       "validated_at"
     ],
-    "ak.gate.account.command.request_erasure.v1": [
+    "ak.gate.account.erasure_request.command.create.v1": [
       "reason_code"
     ],
-    "ak.gate.account.command.stage_device_pairing.v1": [
-      "account_handoff_grant"
-    ],
-    "ak.gate.account.read.claim_device_pairing_code.v1": [
+    "ak.gate.account.device_pairing.command.claim_code.v1": [
       "device_binding"
     ],
     "ak.open.device_pairing.read.resolve.v1": [
       "hpke_key"
     ],
-    "ak.open.device_pairing.read.status.v1": [
-      "device_public_key_did",
-      "device_signature",
-      "hpke_key",
-      "principal_id"
-    ],
-    "ak.open.identity.read.resolution.v1": [
+    "ak.open.principal.resolution.resource.get.v1": [
       "principal_control_realm_id"
     ],
     "ak.open.invite_locator.read.resolve.v1": [
@@ -53,7 +40,7 @@
       "invite_receive_policy",
       "invitee_account_id"
     ],
-    "ak.peer.mls.read.group_state_material.v1": [
+    "ak.peer.mls.group_state_material.read.resolve.v1": [
       "leaf_index"
     ],
     "ak.self.account_data.read.list.v1": [
@@ -69,18 +56,16 @@
       "push_route"
     ],
     "ak.self.applet.command.revoke.v1": [
-      "expected_commit_id",
       "registration_epoch"
     ],
-    "ak.self.applet.install.command.prepare.v1": [
+    "ak.self.applet.install.read.preview.v1": [
       "registration_epoch_evidence"
     ],
-    "ak.self.applet.revoke.command.preview.v1": [
+    "ak.self.applet.revoke.read.preview.v1": [
       "revoke_plan_digest"
     ],
-    "ak.self.authz.grants.read.effective.v1": [
-      "subject_account_id",
-      "subject_actor_id"
+    "ak.self.authz.effective_grant.read.resolve.v1": [
+      "subject_account_id"
     ],
     "ak.self.committed_event.stream.subscribe.v1": [
       "rate_limited"
@@ -96,29 +81,26 @@
     "ak.self.invite_locator.command.issue.v1": [
       "account_id"
     ],
-    "ak.self.invite_receive_policy.resource.replace.v1": [
-      "subject_id"
-    ],
     "ak.self.keys.backups.resource.replace.v1": [
       "archive_revision",
       "native_source"
     ],
-    "ak.self.keys.keypackages.read.claim.v1": [
-      "keypackage_claim_ref"
+    "ak.self.keys.keypackage_claim.read.resolve.v1": [
+      "keypackage_claim_id"
     ],
-    "ak.self.mls.command.reconcile_recovery_scope.v1": [
-      "predecessor_authorization_event_refs"
+    "ak.self.mls.recovery_scope.command.reconcile.v1": [
+      "predecessor_authorization_event_ids"
     ],
-    "ak.self.realm_actor.read.material.v1": [
+    "ak.self.realm_actor.material.read.resolve.v1": [
       "creation_scope"
     ],
     "ak.self.realm_organization.read.list.v1": [
       "owning_organization_ids"
     ],
-    "ak.self.realm_state_snapshot.read.by_ref.v1": [
+    "ak.self.realm_state_snapshot.resource.get.v1": [
       "preview_only"
     ],
-    "ak.self.recovery_session.command.submit_proof.v1": [
+    "ak.self.recovery_session.proof.command.submit.v1": [
       "request_id"
     ]
   }

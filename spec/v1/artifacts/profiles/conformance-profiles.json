@@ -1518,7 +1518,7 @@
       "ak.profile.search.blind_index.v1",
       "ak.profile.search.forward_private.v1"
     ],
-    "test_build_stance_rule": "Test/conformance builds are marked solely by the canonical development_mode=true flag on the ServiceDescribe (see zh/sync/service-http-binding.md §2.1.2 and zh/sync/service-surface.md §3.0), which gates the test-only /_arkret/_conformance/* debug namespace and forces verified_profiles=[]. There is no separate ak.profile.* test-build profile: a test build is a deployment stance, not a negotiated interop capability.",
+    "test_build_stance_rule": "Test/conformance builds are marked solely by the canonical development_only=true flag on the ServiceDescribe (see zh/sync/service-http-binding.md §2.1.2 and zh/sync/service-surface.md §3.0), which gates the test-only /_arkret/_conformance/* debug namespace and forces verified_profiles=[]. There is no separate ak.profile.* test-build profile: a test build is a deployment stance, not a negotiated interop capability.",
     "profile_set_rules": {
       "v1_profile_catalog": "Profiles that belong to the v1 stable catalog. This is not a bundle requirement; implementations MUST claim only the profiles, event kinds, schemas, and operations they actually support.",
       "v1_minimal_interop_floor": "Minimum profile for claiming v1 Event Store interop. Higher-level client, service, federation, blob, push, identity, and sovereign profiles remain independently claimable.",
@@ -1937,7 +1937,7 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.contact.command.scope_update.v1",
+          "operation_id": "ak.self.contact.scope.command.update.v1",
           "binding_kind": "http_json"
         },
         {
@@ -1952,7 +1952,7 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.peer.contacts.command.submit.v1",
+          "operation_id": "ak.peer.contact.command.submit.v1",
           "binding_kind": "http_json"
         },
         {
@@ -1962,7 +1962,7 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.peer.keys.keypackages.read.claim.v1",
+          "operation_id": "ak.peer.keys.keypackage_claim.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {
@@ -2175,7 +2175,7 @@
         },
         "personal_watch_contract": {
           "action": "ak.strand.watch.set",
-          "watcher": "full_payload_watcher_actor_id_equals_envelope_actor_id",
+          "watcher": "watcher_from_envelope_actor_id",
           "target": "actual_chat_strand_in_same_direct_realm",
           "authority": "stable_participant_and_unique_binding_confirmation_only",
           "bootstrap": "forbidden",
@@ -2252,7 +2252,7 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.keys.keypackages.upload.create.v1",
+          "operation_id": "ak.self.keys.keypackages.command.upload.v1",
           "binding_kind": "http_json"
         },
         {
@@ -2272,12 +2272,12 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.keys.keypackages.read.claim.v1",
+          "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.keys.keypackages.read.disposal.v1",
+          "operation_id": "ak.self.keys.keypackage_disposal.read.resolve.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -2411,7 +2411,7 @@
         "Agent PCR genesis actor_id MUST be the complete Agent Account ActorId on the generation-0 Account/governance Station (projected verbatim to Realm.created_by as the full ActorId, never a bare DID), governance_station_id MUST equal that Station, and a controller authoring under delegation MUST be recorded as executed_by (complete controller Account ActorId) and MUST NOT synthesize an Agent signature.",
         "An Agent PCR genesis carries no anchor ref: delegated_pcr_genesis is selected by payload.object.purpose alone, and admission MUST instead reverse-look-up an already accepted ak.agent.provision in the controller PCR whose payload.principal_control_realm_id equals retype(this genesis event_id). No match means zero writes. The genesis MUST arrive in a submission separate from that provision, because a same-unit or same-batch pair is the unconstructible shape encoding.md §3.1 forbids. The Agent PCR and its controller PCR MUST be hosted by the same Station, since the reverse look-up and the realm-id claim uniqueness are both local decisions.",
         "A PCR MUST NOT carry a Realm alias. ak.realm.alias is absent from realm_event_kind_policy.allowed_event_kinds, so a PCR is addressable only by realm_id; a human-readable alias on an identity-infrastructure control stream would publish the principal's control Realm under a guessable name.",
-        "realm_event_kind_policy.allowed_event_kinds is closed in both directions: every kind whose normative prose requires a PCR write MUST appear in it, and every listed kind MUST have such prose. ak.identity.resolution.update is the only post-genesis successor of the create-locked identity_resolution current state, and ak.contact.scope.update is the only directional Contact scope fact; both commit in the holder PCR and both are listed. The pcr-exposure-registry.json event-kind set MUST equal this allowlist, so an admitted kind can never lack a declared outward-exposure decision.",
+        "realm_event_kind_policy.allowed_event_kinds is closed in both directions: every kind whose normative prose requires a PCR write MUST appear in it, and every listed kind MUST have such prose. ak.identity.resolution.update is the only post-genesis successor of the create-locked identity_resolution current state, and ak.contact.scope.update is the only directional Contact scope fact; both commit in the holder PCR and both are listed. The contract-registry.json#/event_kind_registry/pcr_exposure event-kind set MUST equal this allowlist, so an admitted kind can never lack a declared outward-exposure decision.",
         "Human accepted registration_anchor genesis, its ordered unit and accepted receipt permanently bind the full Account, inception PCR and account Station. Human governance change, freeze/export/import/acceptance/activation, foreign current authority and separated-governor Consent proxy/publication reject without effects. Same-Station valid endpoint/key/deployment changes preserve governance_generation. User-managed Agent accepted genesis and controller provision likewise permanently bind its PCR and complete Agent/controller Accounts to the original Station at generation zero. Agent change/freeze/export/import/acceptance/activation/foreign-current/proxy/publication reject without effects; its dedicated accepted authority bundle has no authority_transitions member. Legitimate generation-zero Agent disclosure retains its existing gates and is not subject to the Human public-bundle ban. The shared allowlist and required transfer support apply only to independently verified Organization PCR provenance; Realm Bot/Ghost have no independent PCR and their realm_control state follows the owning Realm handoff. pcr_governance_policy is mandatory at every entry point. Unknown provenance never falls back to an ordinary Realm. See zh/sync/authority-commit-log.md section 8.1."
       ],
       "pcr_governance_policy": {
@@ -2861,7 +2861,7 @@
         },
         {
           "direction": "consume",
-          "operation_id": "ak.self.blob.upload.create.v1",
+          "operation_id": "ak.self.blob.command.upload.v1",
           "binding_kind": "http_json"
         },
         {
@@ -2871,7 +2871,7 @@
         },
         {
           "direction": "consume",
-          "operation_id": "ak.self.authz.grants.read.effective.v1",
+          "operation_id": "ak.self.authz.effective_grant.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {
@@ -2997,7 +2997,7 @@
         },
         {
           "direction": "consume",
-          "operation_id": "ak.self.keys.keypackages.upload.create.v1",
+          "operation_id": "ak.self.keys.keypackages.command.upload.v1",
           "binding_kind": "http_json"
         },
         {
@@ -3032,37 +3032,37 @@
         },
         {
           "direction": "consume",
-          "operation_id": "ak.self.keys.backups.command.delete.v1",
+          "operation_id": "ak.self.keys.backups.command.erase.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "consume",
-          "operation_id": "ak.self.mls.read.roster_authority.v1",
+          "operation_id": "ak.self.mls.roster_authority.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "consume",
-          "operation_id": "ak.self.mls.read.group_state_material.v1",
+          "operation_id": "ak.self.mls.group_state_material.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "consume",
-          "operation_id": "ak.self.keys.backups.command.issue_unlock_challenge.v1",
+          "operation_id": "ak.self.keys.backup.unlock_challenge.command.issue.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "consume",
-          "operation_id": "ak.self.keys.backups.command.issue_delete_challenge.v1",
+          "operation_id": "ak.self.keys.backup.delete_challenge.command.issue.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "consume",
-          "operation_id": "ak.self.keys.keypackages.read.claim.v1",
+          "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "consume",
-          "operation_id": "ak.self.keys.keypackages.read.disposal.v1",
+          "operation_id": "ak.self.keys.keypackage_disposal.read.resolve.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -3208,7 +3208,7 @@
       "operation_requirements": [
         {
           "direction": "consume",
-          "operation_id": "ak.self.authz.grants.read.effective.v1",
+          "operation_id": "ak.self.authz.effective_grant.read.resolve.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -3253,12 +3253,12 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.find.directory.read.search_realms.v1",
+          "operation_id": "ak.find.directory.realm.read.search.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.find.directory.read.resolve_realm.v1",
+          "operation_id": "ak.find.directory.realm.read.resolve.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -3330,7 +3330,7 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.open.identity.read.resolution.v1",
+          "operation_id": "ak.open.principal.resolution.resource.get.v1",
           "binding_kind": "http_json"
         },
         {
@@ -3350,17 +3350,17 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.realm_state_snapshot.read.by_ref.v1",
+          "operation_id": "ak.self.realm_state_snapshot.resource.get.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.realm_state_snapshot.read.manifest_head.v1",
+          "operation_id": "ak.self.realm_state_snapshot.head.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.authz.grants.read.effective.v1",
+          "operation_id": "ak.self.authz.effective_grant.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {
@@ -3370,17 +3370,17 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.gate.account.command.issue_session_grant.v1",
+          "operation_id": "ak.gate.account.session_grant.command.issue.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.gate.account.command.refresh_session_grant.v1",
+          "operation_id": "ak.gate.account.session_grant.command.refresh.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.gate.account.command.revoke_session.v1",
+          "operation_id": "ak.gate.account.session_grant.command.revoke.v1",
           "binding_kind": "http_json"
         },
         {
@@ -3395,12 +3395,12 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.peer.strand.watch.read.current.v1",
+          "operation_id": "ak.peer.current_state.read.exact.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "consume",
-          "operation_id": "ak.peer.strand.watch.read.current.v1",
+          "operation_id": "ak.peer.current_state.read.exact.v1",
           "binding_kind": "http_json"
         },
         {
@@ -3415,7 +3415,7 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.recovery_session.command.submit_proof.v1",
+          "operation_id": "ak.self.recovery_session.proof.command.submit.v1",
           "binding_kind": "http_json"
         },
         {
@@ -3425,27 +3425,17 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.strand.watch.read.current.v1",
+          "operation_id": "ak.self.current_state.read.exact.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.peer.current_state.read.exact.v1",
+          "operation_id": "ak.peer.call.media_token.exchange.issue.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "consume",
-          "operation_id": "ak.peer.current_state.read.exact.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation_id": "ak.peer.call.media.exchange.issue_token.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "consume",
-          "operation_id": "ak.peer.call.media.exchange.issue_token.v1",
+          "operation_id": "ak.peer.call.media_token.exchange.issue.v1",
           "binding_kind": "http_json"
         },
         {
@@ -3455,12 +3445,12 @@
         },
         {
           "direction": "consume",
-          "operation_id": "ak.gate.account.command.issue_recovery_completion_grant.v1",
+          "operation_id": "ak.gate.account.recovery_completion_grant.command.issue.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "consume",
-          "operation_id": "ak.gate.account.command.issue_recovery_policy_approval.v1",
+          "operation_id": "ak.gate.account.recovery_policy_approval.command.issue.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -3613,12 +3603,12 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.peer.strand.watch.read.current.v1",
+          "operation_id": "ak.peer.current_state.read.exact.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "consume",
-          "operation_id": "ak.peer.strand.watch.read.current.v1",
+          "operation_id": "ak.peer.current_state.read.exact.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -3709,7 +3699,7 @@
           "mls_governance_binding GroupContext extension 0xF1C0"
         ],
         "fail_closed_behavior": "A receiver that cannot verify the minimum profile, sees a missing/inconsistent binding_profile or key_access_revision, or cannot prove the relaxed federation guard MUST reject or quarantine the affected MLS artifact/Event.",
-        "minimum_binding": "The fixed v1 MLS GroupContext binding of crypto-media/encryption-and-audit.md section 2.5.1 {effective_scope, base_group_state_ref, previous_epoch, next_epoch, key_access_revision}."
+        "minimum_binding": "The fixed v1 MLS GroupContext binding of crypto-media/encryption-and-audit.md section 2.5.1 {effective_scope, base_group_state_event_id, previous_epoch, next_epoch, key_access_revision}."
       },
       "required_vectors": [
         "ak.vector.state.strand_watch_current_read.v1"
@@ -3863,7 +3853,7 @@
       "operation_requirements": [
         {
           "direction": "provide",
-          "operation_id": "ak.root.identity.registry.read.describe.v1",
+          "operation_id": "ak.root.identity.read.describe.v1",
           "binding_kind": "http_json"
         },
         {
@@ -3873,7 +3863,7 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.root.identity.document.resource.get.v1",
+          "operation_id": "ak.root.identity.document.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {
@@ -3883,12 +3873,12 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.root.identity.receipts.read.list.v1",
+          "operation_id": "ak.root.identity.receipt.read.list.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.root.identity.command.submit_did_operation.v1",
+          "operation_id": "ak.root.identity.did_operation.command.submit.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -3939,7 +3929,7 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.root.identity.document.resource.get.v1",
+          "operation_id": "ak.root.identity.document.read.resolve.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -3976,7 +3966,7 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.root.identity.document.resource.get.v1",
+          "operation_id": "ak.root.identity.document.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {
@@ -4032,7 +4022,7 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.root.identity.receipts.read.list.v1",
+          "operation_id": "ak.root.identity.receipt.read.list.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -4075,7 +4065,7 @@
       "operation_requirements": [
         {
           "direction": "provide",
-          "operation_id": "ak.self.blob.upload.create.v1",
+          "operation_id": "ak.self.blob.command.upload.v1",
           "binding_kind": "http_json"
         },
         {
@@ -4268,7 +4258,7 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.edge.applet.command.transaction.v1",
+          "operation_id": "ak.edge.applet.transaction.command.submit.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -4304,7 +4294,7 @@
         "unsupported_optional": "return unsupported_feature"
       },
       "additional_requirements": {
-        "transaction_push_per_delivery_signature_must": "ak.edge.applet.command.transaction.v1 MUST require a per-delivery RFC 9421 HTTP Message Signature in both node->Applet and app/bridge->arkret inbound directions; pure bearer-only transaction push MUST be rejected with http_signature_required.",
+        "transaction_push_per_delivery_signature_must": "ak.edge.applet.transaction.command.submit.v1 MUST require a per-delivery RFC 9421 HTTP Message Signature in both node->Applet and app/bridge->arkret inbound directions; pure bearer-only transaction push MUST be rejected with http_signature_required.",
         "transaction_push_covered_components_must": {
           "signature_scenario_id": "ak.http_signature.scenario.applet_transaction.v1",
           "covered_components": [
@@ -4360,7 +4350,7 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.edge.applet.read.protocol_metadata.v1",
+          "operation_id": "ak.edge.applet.protocol.resource.get.v1",
           "binding_kind": "http_json"
         },
         {
@@ -4548,7 +4538,7 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.keys.keypackages.upload.create.v1",
+          "operation_id": "ak.self.keys.keypackages.command.upload.v1",
           "binding_kind": "http_json"
         },
         {
@@ -4578,12 +4568,12 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.keys.keypackages.read.claim.v1",
+          "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.keys.keypackages.read.disposal.v1",
+          "operation_id": "ak.self.keys.keypackage_disposal.read.resolve.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -4664,7 +4654,7 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.keys.backups.command.issue_unlock_challenge.v1",
+          "operation_id": "ak.self.keys.backup.unlock_challenge.command.issue.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -4722,7 +4712,7 @@
       "operation_requirements": [
         {
           "direction": "provide",
-          "operation_id": "ak.gate.account.command.issue_session_grant.v1",
+          "operation_id": "ak.gate.account.session_grant.command.issue.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -5066,27 +5056,27 @@
       "operation_requirements": [
         {
           "direction": "provide",
-          "operation_id": "ak.open.mimi.read.provider_directory.v1",
+          "operation_id": "ak.open.mimi.provider_directory.resource.get.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.open.mimi.command.request_consent.v1",
+          "operation_id": "ak.peer.mimi.consent.command.request.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.open.mimi.command.update_consent.v1",
+          "operation_id": "ak.peer.mimi.consent.command.update.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.open.mimi.command.update_room.v1",
+          "operation_id": "ak.peer.mimi.strand.command.update.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.open.mimi.command.submit_message.v1",
+          "operation_id": "ak.peer.mimi.message.command.submit.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -5207,7 +5197,7 @@
       ],
       "additional_requirements": {
         "sender_constrained_session_pop_must": "Per RFC 9700 (BCP 240) sender-constrained-token guidance, production current-v1 protected endpoints MUST ALWAYS reject Authorization: Bearer for ak.session.grant even if another proof header is present. For this high-security profile, every protected ak.self.* HTTP operation MUST use single-proof Authorization: Arkret-Session <ak.session.grant> with RFC 9421 HTTP Message Signature (client_session_pop) whose signing key is the session_public_key delegated by ak.session.grant, covering @method/@target-uri/@authority/authorization, content-digest (when body present), idempotency-key (when participating), and x-arkret-wait-for (when present), with created/expires/nonce inside §8.3; DPoP header MUST NOT be mixed into this single-proof mode and raw signature base strings MUST NOT be logged or persisted. The ak.self. prefix is the machine-enforceable default-protected surface; new or unknown operations default to fail closed. See api-conventions.md §3.2 and service-http-binding.md §8.",
-        "mls_last_resort_forbidden_must": "Realms claiming this profile MUST NOT allow last-resort KeyPackage join: services MUST NOT advertise ak.feature.mls_last_resort_keypackage.v1 for those Realms, claim responses MUST NOT return last_resort=true packages, and requesters MUST treat any last_resort=true claim record as profile-forbidden and fail closed.",
+        "mls_last_resort_forbidden_must": "Realms claiming this profile MUST NOT allow last-resort KeyPackage join: services MUST NOT advertise ak.feature.mls_last_resort_keypackage.v1 for those Realms, claim responses MUST NOT return last_resort_only=true packages, and requesters MUST treat any last_resort_only=true claim record as profile-forbidden and fail closed.",
         "key_transparency_must": "High-risk identity, recovery, service delegation and membership decisions MUST verify ak.schema.key_transparency.v1 inclusion and consistency proofs under ak.profile.key_transparency.v1; missing or invalid proof fails closed.",
         "realm_hosting_boundary_must": "This deployment profile is advertised only through ServiceDescribe.supported_profiles and MUST NOT be written into Realm genesis, schema_refs or any Realm facet. It creates no primary_server, hosted_on, home_server, canonical mirror or complete-history authority.",
         "canonical_realm_data_path_must": "Realm creation, facets, invitation, membership, Event persistence, federation and recovery MUST use registered ak.* Event kinds and operations backed by the canonical durable Event store. Private /_coland/* endpoints, in-memory Realm records, caller-seeded Realm ids and arbitrary JSON store-and-forward queues MUST NOT satisfy this profile.",
@@ -5313,7 +5303,7 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.media.read.ice_config.v1",
+          "operation_id": "ak.self.rtc.ice_configuration.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {
@@ -5362,12 +5352,12 @@
       "operation_requirements": [
         {
           "direction": "provide",
-          "operation_id": "ak.self.call.media.exchange.issue_token.v1",
+          "operation_id": "ak.self.call.media_token.exchange.issue.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.peer.call.media.exchange.issue_token.v1",
+          "operation_id": "ak.peer.call.media_token.exchange.issue.v1",
           "binding_kind": "http_json"
         },
         {
@@ -5417,7 +5407,7 @@
         "session_focus_must": "ak.call.state.session_focus is write-once per call; in-session focus migration is not supported in v1. Token issuer MUST reject focus_id != committed session_focus (focus_mismatch).",
         "participant_binding_must": "ak.call.state.roster_delta join participant_binding MUST be verified by both reducer (on event acceptance) and client (on backend ParticipantConnected event). Failure surfaces as participant_binding_invalid (reducer) or participant_id_unrecognised (client).",
         "e2ee_key_source_must": "Client binding adapter MUST derive frame keys from the winning Call MLS epoch via Arkret MLS-Exporter label ak.rtc-frame-key/v1 (KDF.Nh=32 bytes) over the RFC 8785 JCS closed oneOf Context (`schemas/media-service-binding-operations.schema.json#/$defs/rtc_frame_key_context`) with `epoch_id` encoded as `uint64_decimal`: six-field `{mode:\"direct\", scope_ref, call_id, epoch_id, actor_id, endpoint}` when direct SFrame is enabled without a committed focus, or seven-field `{mode:\"focus\", scope_ref, call_id, focus_id, epoch_id, participant_id, endpoint}` for SFU, MCU, or a committed focus where sender identity is cross-checked against the verified call_roster entry and participant_binding. Empty Context, shared-field partial objects, cross-branch mixes, non-canonical epoch_id encodings, same-epoch branch switches, non-winning or foreign-scope epochs, and backend cloud key escrow MUST be rejected with e2ee_key_source_unauthorised.",
-        "recording_pipeline_must": "Backend-generated recording artifacts MUST strand through Arkret authenticated blob upload (media-and-blob.md) with recording_initiator_capability_ref. Direct backend-to-storage paths are forbidden (recording_artifact_pipeline_bypassed).",
+        "recording_pipeline_must": "Backend-generated recording artifacts MUST strand through Arkret authenticated blob upload (media-and-blob.md) with recording_initiator_capability_grant_id. Direct backend-to-storage paths are forbidden (recording_artifact_pipeline_bypassed).",
         "recording_key_source_must": "Recording artifact encryption keys MUST derive 32 bytes from the original Start-bound winning Call MLS epoch via Arkret MLS-Exporter label ak.rtc-recording-key/v1 over the RFC 8785 JCS closed oneOf Context (schemas/call-recording-artifact.schema.json#/$defs/recording_encryption/properties/context): six-field service branch {scope_ref, call_id, focus_id, recording_id, media_service_id, recording_start_event_id} matching the exact assigned media service and focus (forbidden for personal Sidecar, which grants no service decryption permission), or seven-field participant branch {scope_ref, call_id, epoch_id, recording_id, producer_actor_id, producer_endpoint, recording_start_event_id} with epoch_id encoded as uint64_decimal matching the full original participating actor and endpoint. Flattening scope_ref to realm_id or malformed branch shapes fail schema validation; historical verification stays pinned to the original Start epoch rather than switching to the latest epoch; unauthorised key sources, empty Context, cross-purpose label reuse (ak.rtc-frame-key/v1 or ak.rtc-transcript-key/v1, which keeps its own label and transcript_start_event_id), and backend KMS-generated keys MUST be rejected with e2ee_key_source_unauthorised."
       }
     },
@@ -5431,7 +5421,7 @@
       "operation_requirements": [
         {
           "direction": "provide",
-          "operation_id": "ak.self.call.media.exchange.issue_token.v1",
+          "operation_id": "ak.self.call.media_token.exchange.issue.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -5478,7 +5468,7 @@
       "operation_requirements": [
         {
           "direction": "provide",
-          "operation_id": "ak.self.call.media.exchange.issue_token.v1",
+          "operation_id": "ak.self.call.media_token.exchange.issue.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -5698,7 +5688,7 @@
       "operation_requirements": [
         {
           "direction": "provide",
-          "operation_id": "ak.self.authz.grants.read.effective.v1",
+          "operation_id": "ak.self.authz.effective_grant.read.resolve.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -5752,12 +5742,12 @@
       "operation_requirements": [
         {
           "direction": "provide",
-          "operation_id": "ak.self.realm_state_snapshot.read.by_ref.v1",
+          "operation_id": "ak.self.realm_state_snapshot.resource.get.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.realm_state_snapshot.read.manifest_head.v1",
+          "operation_id": "ak.self.realm_state_snapshot.head.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {
@@ -5805,7 +5795,7 @@
       ],
       "additional_requirements": {
         "sender_constrained_session_pop_must": "Per RFC 9700 (BCP 240) sender-constrained-token guidance, production current-v1 protected endpoints MUST ALWAYS reject Authorization: Bearer for ak.session.grant even if another proof header is present. For this high-security profile, every protected ak.self.* HTTP operation MUST use single-proof Authorization: Arkret-Session <ak.session.grant> with RFC 9421 HTTP Message Signature (client_session_pop) whose signing key is the session_public_key delegated by ak.session.grant, covering @method/@target-uri/@authority/authorization, content-digest (when body present), idempotency-key (when participating), and x-arkret-wait-for (when present), with created/expires/nonce inside §8.3; DPoP header MUST NOT be mixed into this single-proof mode and raw signature base strings MUST NOT be logged or persisted. The ak.self. prefix is the machine-enforceable default-protected surface; new or unknown operations default to fail closed. See api-conventions.md §3.2 and service-http-binding.md §8.",
-        "mls_last_resort_forbidden_must": "Realms claiming this profile MUST NOT allow last-resort KeyPackage join: services MUST NOT advertise ak.feature.mls_last_resort_keypackage.v1 for those Realms, claim responses MUST NOT return last_resort=true packages, and requesters MUST treat any last_resort=true claim record as profile-forbidden and fail closed.",
+        "mls_last_resort_forbidden_must": "Realms claiming this profile MUST NOT allow last-resort KeyPackage join: services MUST NOT advertise ak.feature.mls_last_resort_keypackage.v1 for those Realms, claim responses MUST NOT return last_resort_only=true packages, and requesters MUST treat any last_resort_only=true claim record as profile-forbidden and fail closed.",
         "key_transparency_must": "High-risk identity, recovery, service delegation and membership decisions MUST verify ak.schema.key_transparency.v1 inclusion and consistency proofs under ak.profile.key_transparency.v1; missing or invalid proof fails closed.",
         "sender_constrained_session_pop_covered_components_must": {
           "signature_scenario_id": "ak.http_signature.scenario.client_session_pop.v1",
@@ -6105,7 +6095,7 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.keys.backups.command.delete.v1",
+          "operation_id": "ak.self.keys.backups.command.erase.v1",
           "binding_kind": "http_json"
         },
         {
@@ -6120,7 +6110,7 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.recovery_session.command.submit_proof.v1",
+          "operation_id": "ak.self.recovery_session.proof.command.submit.v1",
           "binding_kind": "http_json"
         },
         {
@@ -6130,22 +6120,22 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.keys.backups.command.issue_unlock_challenge.v1",
+          "operation_id": "ak.self.keys.backup.unlock_challenge.command.issue.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.keys.backups.command.issue_delete_challenge.v1",
+          "operation_id": "ak.self.keys.backup.delete_challenge.command.issue.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "consume",
-          "operation_id": "ak.gate.account.command.issue_recovery_completion_grant.v1",
+          "operation_id": "ak.gate.account.recovery_completion_grant.command.issue.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "consume",
-          "operation_id": "ak.gate.account.command.issue_recovery_policy_approval.v1",
+          "operation_id": "ak.gate.account.recovery_policy_approval.command.issue.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -6284,7 +6274,7 @@
         },
         {
           "direction": "consume",
-          "operation_id": "ak.self.blob.upload.create.v1",
+          "operation_id": "ak.self.blob.command.upload.v1",
           "binding_kind": "http_json"
         },
         {
@@ -6481,7 +6471,7 @@
         },
         {
           "direction": "consume",
-          "operation_id": "ak.self.blob.upload.create.v1",
+          "operation_id": "ak.self.blob.command.upload.v1",
           "binding_kind": "http_json"
         },
         {

@@ -5,6 +5,7 @@ import unittest
 
 from tools.artifact_lint import core
 from tools.artifact_lint.mls_roster_client_roles import verify_signature
+from tools.artifact_lint.mls_roster_client_roles import same_claim_authority
 from tools.generators.lib.realm_actor_mls_contract import ART, CLAIM_ATTESTATION_DOMAIN, CLAIM_DOMAIN, MANIFEST_DOMAIN, ClaimContinuationModel, handoff_fixture
 
 class RealmActorMlsTests(unittest.TestCase):
@@ -46,7 +47,7 @@ class RealmActorMlsTests(unittest.TestCase):
         self.assertFalse(validator.is_valid(bad))
 
     def test_realm_claim_cannot_enter_direct_conversation(self):
-        req = self.request(); req["claim_purpose"] = "direct_conversation"
+        req = self.request(); req["claim_kind"] = "direct_conversation"
         self.assertFalse(self.validator("keypackage-operations", "keypackages_claim_request_body").is_valid(req))
 
     def test_claim_and_add_authority_fields_are_required_for_realm(self):
@@ -58,7 +59,10 @@ class RealmActorMlsTests(unittest.TestCase):
             value = copy.deepcopy(f[field]); validator = self.validator(schema, definition)
             validator.validate(value)
             del value["claim_authority_ref"]
-            self.assertFalse(validator.is_valid(value))
+            if field == "claim_receipt":
+                self.assertFalse(same_claim_authority(value, f["claim_attestation"]))
+            else:
+                self.assertFalse(validator.is_valid(value))
 
     def test_ordinary_claim_and_add_forbid_realm_authority_fields(self):
         f = json.loads((ART / "fixtures/mls-roster-client-roles-fixture.json").read_text(encoding="utf-8"))["signature_binding_kat"]
@@ -68,8 +72,11 @@ class RealmActorMlsTests(unittest.TestCase):
         ):
             value = copy.deepcopy(f[field]); validator = self.validator(schema, definition)
             validator.validate(value)
-            value["claim_authority_ref"] = f["manifest"]["genesis_event_ref"]
-            self.assertFalse(validator.is_valid(value))
+            value["claim_authority_ref"] = f["manifest"]["genesis_event_id"]
+            if field == "claim_receipt":
+                self.assertFalse(same_claim_authority(value, f["claim_attestation"]))
+            else:
+                self.assertFalse(validator.is_valid(value))
 
     def test_independent_real_signatures_bind_predecessor_claim_and_successor_manifest(self):
         f = handoff_fixture()

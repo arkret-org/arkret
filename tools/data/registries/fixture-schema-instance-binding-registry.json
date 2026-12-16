@@ -17,13 +17,13 @@
       "fixture": "pcr-genesis-fixture.json",
       "pointer": "/founding_authorize/payload",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/device_authorize_payload",
-      "why": "The founding ak.device.authorize payload is embedded in the genesis unit, so it carries no schema member and had no landing point at all. It shipped a principal_id the closed payload forbids, omitted the required authorized_generation_ref and carried a DID where authorized_by admits only a device_id or a did_core_id, while its own payload_digest stayed self-consistent -- a recomputable digest over an inadmissible preimage."
+      "why": "The founding ak.device.authorize payload is embedded in the genesis unit, so it carries no schema member and had no landing point at all. It shipped a principal_id the closed payload forbids, omitted the required authorized_device_generation and carried a DID where authorized_by admits only a device_id or a did_core_id, while its own payload_digest stayed self-consistent -- a recomputable digest over an inadmissible preimage."
     },
     {
       "fixture": "pcr-genesis-fixture.json",
       "pointer": "/device_possession/canonical_object",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/device_authorize_possession_transcript",
-      "why": "The signed possession transcript is a real wire signing object with no schema member. It shipped an eleven-member shape with principal_id and without account_id or authorized_generation_ref, disagreeing with both proof-context-registry.json binding_fields and device-lifecycle.md section 5.2.1, and nothing validated it."
+      "why": "The signed possession transcript is a real wire signing object with no schema member. It shipped an eleven-member shape with principal_id and without account_id or authorized_device_generation, disagreeing with both proof-context-registry.json binding_fields and device-lifecycle.md section 5.2.1, and nothing validated it."
     },
     {
       "fixture": "file-transfer-stream-aead-fixture.json",
@@ -47,62 +47,62 @@
     {
       "fixture": "contact-round-kat.json",
       "pointer": "/producer_signer_kat/cases/0/signed_object/signature",
-      "schema_ref": "schemas/principal-operations.schema.json#/$defs/signature",
-      "why": "The Contact producer KAT embeds this proof below a signed receipt and carries no schema discriminator on the proof object. Binding every occurrence prevents raw Ed25519 bytes from returning in a member whose wire contract is compact detached JWS."
+      "schema_ref": "schemas/detached-object-signature.schema.json",
+      "why": "Each nested Contact proof carries the registered detached Ed25519 signature, including proofs inside signed receipts."
     },
     {
       "fixture": "contact-round-kat.json",
       "pointer": "/producer_signer_kat/cases/1/signed_object/signature",
-      "schema_ref": "schemas/principal-operations.schema.json#/$defs/signature",
-      "why": "The Contact producer KAT embeds this proof below a signed receipt and carries no schema discriminator on the proof object. Binding every occurrence prevents raw Ed25519 bytes from returning in a member whose wire contract is compact detached JWS."
+      "schema_ref": "schemas/detached-object-signature.schema.json",
+      "why": "Each nested Contact proof carries the registered detached Ed25519 signature, including proofs inside signed receipts."
     },
     {
       "fixture": "contact-round-kat.json",
       "pointer": "/producer_signer_kat/cases/2/signed_object/request_receipt/signature",
-      "schema_ref": "schemas/principal-operations.schema.json#/$defs/signature",
-      "why": "The Contact producer KAT embeds this proof below a signed receipt and carries no schema discriminator on the proof object. Binding every occurrence prevents raw Ed25519 bytes from returning in a member whose wire contract is compact detached JWS."
+      "schema_ref": "schemas/detached-object-signature.schema.json",
+      "why": "Each nested Contact proof carries the registered detached Ed25519 signature, including proofs inside signed receipts."
     },
     {
       "fixture": "contact-round-kat.json",
       "pointer": "/producer_signer_kat/cases/2/signed_object/signature",
-      "schema_ref": "schemas/principal-operations.schema.json#/$defs/signature",
-      "why": "The Contact producer KAT embeds this proof below a signed receipt and carries no schema discriminator on the proof object. Binding every occurrence prevents raw Ed25519 bytes from returning in a member whose wire contract is compact detached JWS."
+      "schema_ref": "schemas/detached-object-signature.schema.json",
+      "why": "Each nested Contact proof carries the registered detached Ed25519 signature, including proofs inside signed receipts."
     },
     {
       "fixture": "contact-round-kat.json",
       "pointer": "/producer_signer_kat/cases/3/signed_object/request_receipt/signature",
-      "schema_ref": "schemas/principal-operations.schema.json#/$defs/signature",
-      "why": "The Contact producer KAT embeds this proof below a signed receipt and carries no schema discriminator on the proof object. Binding every occurrence prevents raw Ed25519 bytes from returning in a member whose wire contract is compact detached JWS."
+      "schema_ref": "schemas/detached-object-signature.schema.json",
+      "why": "Each nested Contact proof carries the registered detached Ed25519 signature, including proofs inside signed receipts."
     },
     {
       "fixture": "contact-round-kat.json",
       "pointer": "/producer_signer_kat/cases/3/signed_object/signature",
-      "schema_ref": "schemas/principal-operations.schema.json#/$defs/signature",
-      "why": "The Contact producer KAT embeds this proof below a signed receipt and carries no schema discriminator on the proof object. Binding every occurrence prevents raw Ed25519 bytes from returning in a member whose wire contract is compact detached JWS."
+      "schema_ref": "schemas/detached-object-signature.schema.json",
+      "why": "Each nested Contact proof carries the registered detached Ed25519 signature, including proofs inside signed receipts."
     },
     {
       "fixture": "contact-round-kat.json",
       "pointer": "/producer_signer_kat/cases/4/signed_object/signature",
-      "schema_ref": "schemas/principal-operations.schema.json#/$defs/signature",
-      "why": "The Contact producer KAT embeds this proof below a signed receipt and carries no schema discriminator on the proof object. Binding every occurrence prevents raw Ed25519 bytes from returning in a member whose wire contract is compact detached JWS."
+      "schema_ref": "schemas/detached-object-signature.schema.json",
+      "why": "Each nested Contact proof carries the registered detached Ed25519 signature, including proofs inside signed receipts."
     },
     {
       "fixture": "contact-round-kat.json",
       "pointer": "/delegated_actor_locator_kat/cases/0/signed_request_receipt/signature",
-      "schema_ref": "schemas/principal-operations.schema.json#/$defs/signature",
-      "why": "The delegated Actor branch reuses the same Contact receipt proof carrier. This exact binding keeps its compact detached JWS shape under generic fixture schema validation as well as the dedicated KAT checker."
+      "schema_ref": "schemas/detached-object-signature.schema.json",
+      "why": "Each nested Contact proof carries the registered detached Ed25519 signature, including proofs inside signed receipts."
     },
     {
       "fixture": "contact-round-kat.json",
       "pointer": "/delegated_actor_locator_kat/cases/1/signed_request_receipt/signature",
-      "schema_ref": "schemas/principal-operations.schema.json#/$defs/signature",
-      "why": "The delegated Actor branch reuses the same Contact receipt proof carrier. This exact binding keeps its compact detached JWS shape under generic fixture schema validation as well as the dedicated KAT checker."
+      "schema_ref": "schemas/detached-object-signature.schema.json",
+      "why": "Each nested Contact proof carries the registered detached Ed25519 signature, including proofs inside signed receipts."
     },
     {
       "fixture": "contact-round-kat.json",
       "pointer": "/delegated_actor_locator_kat/cases/2/signed_request_receipt/signature",
-      "schema_ref": "schemas/principal-operations.schema.json#/$defs/signature",
-      "why": "The delegated Actor branch reuses the same Contact receipt proof carrier. This exact binding keeps its compact detached JWS shape under generic fixture schema validation as well as the dedicated KAT checker."
+      "schema_ref": "schemas/detached-object-signature.schema.json",
+      "why": "Each nested Contact proof carries the registered detached Ed25519 signature, including proofs inside signed receipts."
     },
     {
       "fixture": "call-current-fixture.json",

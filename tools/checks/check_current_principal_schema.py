@@ -17,22 +17,19 @@ class CurrentPrincipalSchemaTests(unittest.TestCase):
     def validator(self, name):
         return Draft202012Validator({"$ref": "https://arkret.org/v1/schemas/identity-resolution.schema.json#/$defs/" + name}, registry=self.registry)
 
-    def request(self):
-        return {"request_id": "ak:request:01964137-0000-7000-8000-000000000001", "account_id": {"principal_id": "ak:did_core:web:alice.example", "station_id": "ak:did_core:web:station.example"}}
-
     def outcome(self):
-        return {**self.request(), "principal_control_realm_id": "ak:realm:AZocxLUuB-7lfxVbVJzNCcxSEn-aDa07Di6MnigFwGfd", "resolution_projection": {"did": "did:web:alice.example", "method_history_head": "sha256:" + "a" * 64, "version_id": "synthetic-jcs-sha256:" + "a" * 64, "resolution_event_ref": "ak:event:ARf0hBMoVkQqflOWgdkxNzM3DDLeIZcTJgfcuk16MrSh", "updated_at": "2026-09-10T00:00:00.000Z"}}
+        return {"principal_control_realm_id": "ak:realm:AZocxLUuB-7lfxVbVJzNCcxSEn-aDa07Di6MnigFwGfd", "resolution_projection": {"did": "did:web:alice.example", "method_history_head": "sha256:" + "a" * 64, "version_id": "synthetic-jcs-sha256:" + "a" * 64, "resolution_event_ref": "ak:event:ARf0hBMoVkQqflOWgdkxNzM3DDLeIZcTJgfcuk16MrSh", "updated_at": "2026-09-10T00:00:00.000Z"}}
 
-    def test_request_requires_exact_account_and_no_audit_selector(self):
-        validator = self.validator("current_principal_request_body")
-        request = self.request()
-        validator.validate(request)
-        for key in request:
-            changed = copy.deepcopy(request)
-            del changed[key]
-            self.assertFalse(validator.is_valid(changed))
-        request["max_predecessor_event_count"] = 0
-        self.assertFalse(validator.is_valid(request))
+    def test_only_the_authenticated_session_selects_the_account(self):
+        catalog = json.loads((ROOT / "spec/v1/artifacts/registry/contract-registry.json").read_text(encoding="utf-8"))
+        operation = next(o for o in catalog["operation_registry"]["operations"]
+                         if o["http"] == "GET /_arkret/self/account/current-principal")
+        self.assertNotIn("request_schema_ref", operation)
+        self.assertNotIn("requestBody", operation["http_binding"])
+        self.assertFalse(operation["http_binding"]["parameters"])
+        for name in ("request_id", "account_id"):
+            self.assertFalse(self.validator("current_principal_response_body").is_valid(
+                dict(self.outcome(), **{name: "unsolicited"})))
 
     def test_success_requires_pcr_and_complete_projection(self):
         validator = self.validator("current_principal_response_body")

@@ -1,7 +1,7 @@
 """evidence_kind single-source adapter routing gate.
 
 method history evidence carries no adapter_version: the wire evidence_kind reverse-resolves
-through did-method-adapter-registry.json method_evidence_kind, which must therefore stay
+through contract-registry.json method_evidence_kind, which must therefore stay
 unique across active adapters and cover exactly the schema branches.
 """
 
@@ -19,7 +19,7 @@ from tools.artifact_lint import core, schemas
 
 
 SCHEMA_PATH = ROOT / "spec" / "v1" / "artifacts" / "schemas" / "identity-resolution.schema.json"
-REGISTRY_PATH = ROOT / "spec" / "v1" / "artifacts" / "registry" / "did-method-adapter-registry.json"
+REGISTRY_PATH = ROOT / "spec" / "v1" / "artifacts" / "registry" / "contract-registry.json"
 
 
 class _MutatingLint(unittest.TestCase):
@@ -34,7 +34,7 @@ class _MutatingLint(unittest.TestCase):
         if schema_mutation is not None:
             schema_mutation(schema)
         if registry_mutation is not None:
-            registry_mutation(registry)
+            registry_mutation(registry["did_method_adapter_registry"])
         original_load_json = schemas.load_json
 
         def load_json_with_mutation(lint, path):

@@ -122,7 +122,7 @@ class StateSelectorGrammarTest(unittest.TestCase):
         way, because adding one there would give it an undefined encoding."""
         for kind in ("canonical_json", "string_set_digest"):
             with self.subTest(kind=kind):
-                reported = errors_for({"kind": kind, "field": "payload.member_id"})
+                reported = errors_for({"kind": kind, "field": "payload.member_actor_id"})
                 self.assertEqual(len(reported), 1, reported)
                 self.assertIn("closed subject table", reported[0])
 
@@ -153,7 +153,7 @@ class StateSelectorGrammarTest(unittest.TestCase):
             {
                 "kind": "composite",
                 "components": [
-                    {"kind": "canonical_json", "field": "payload.member_id", "name": "member"}
+                    {"kind": "canonical_json", "field": "payload.member_actor_id", "name": "member"}
                 ],
             }
         )

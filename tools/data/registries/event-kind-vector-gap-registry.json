@@ -1,5 +1,5 @@
 {
-  "description": "Machine-derived v1 backlog for active Event kinds lacking a locatable positive fixture case backed by an active vector, registered runner, and non-empty expected assertion. Explicitly separates shape_only, preimage_or_signature, admission_and_state, and runtime execution results (which live in implementation conformance reports).",
+  "description": "Machine-derived v1 backlog for active Event kinds lacking a locatable positive fixture case backed by an active vector, registered runner, and non-empty expected assertion. Explicitly separates shape_only, cryptographic_proof, admission_and_state, and runtime execution results (which live in implementation conformance reports).",
   "evidence_contract": {
     "required_sources": [
       "fixtures/*.json (with registered runner, active covers_vectors, named case, and non-empty expected assertion)",
@@ -15,7 +15,7 @@
     ],
     "evidence_tiers": [
       "shape_only",
-      "preimage_or_signature",
+      "cryptographic_proof",
       "admission_and_state",
       "runtime_execution_result"
     ]
@@ -26,7 +26,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -36,7 +36,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -46,7 +46,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -56,7 +56,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "Only negative/rejection case(s) (1) found; positive locatable acceptance and state-effect case is pending for v1.0.0."
@@ -66,7 +66,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -76,7 +76,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -86,7 +86,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -96,7 +96,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -106,7 +106,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -116,7 +116,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -126,7 +126,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -136,7 +136,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -146,7 +146,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -156,7 +156,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -166,7 +166,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -176,7 +176,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -186,7 +186,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -196,7 +196,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -206,7 +206,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -216,7 +216,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -226,7 +226,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -236,7 +236,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -246,7 +246,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -256,7 +256,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -266,7 +266,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -276,7 +276,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -286,7 +286,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -296,7 +296,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -306,7 +306,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -316,7 +316,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -326,7 +326,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -336,7 +336,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -346,7 +346,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -356,7 +356,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -366,7 +366,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -376,7 +376,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -386,7 +386,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -396,7 +396,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -406,7 +406,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -416,7 +416,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -426,7 +426,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -436,7 +436,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -446,7 +446,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -456,7 +456,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -466,7 +466,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -476,7 +476,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "Only negative/rejection case(s) (2) found; positive locatable acceptance and state-effect case is pending for v1.0.0."
@@ -486,7 +486,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -496,7 +496,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -506,7 +506,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -516,7 +516,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -526,7 +526,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -536,7 +536,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -546,7 +546,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -556,7 +556,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -566,7 +566,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -576,7 +576,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -586,7 +586,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -596,7 +596,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -606,7 +606,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -616,7 +616,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -626,7 +626,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -636,7 +636,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -646,7 +646,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -656,7 +656,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -666,7 +666,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -676,7 +676,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -686,7 +686,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -696,7 +696,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -706,7 +706,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -716,7 +716,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -726,7 +726,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -736,7 +736,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -746,7 +746,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -756,7 +756,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -766,7 +766,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -776,7 +776,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -786,7 +786,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -796,7 +796,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -806,7 +806,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -816,7 +816,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -826,7 +826,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -836,7 +836,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -846,7 +846,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -856,7 +856,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -866,7 +866,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -876,7 +876,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -886,7 +886,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -896,7 +896,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -906,7 +906,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -916,7 +916,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -926,7 +926,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -936,7 +936,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -946,7 +946,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -956,7 +956,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -966,7 +966,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -976,7 +976,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -986,7 +986,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -996,7 +996,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -1006,7 +1006,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -1016,7 +1016,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "Only negative/rejection case(s) (1) found; positive locatable acceptance and state-effect case is pending for v1.0.0."
@@ -1026,7 +1026,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "Only negative/rejection case(s) (1) found; positive locatable acceptance and state-effect case is pending for v1.0.0."
@@ -1036,7 +1036,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -1046,7 +1046,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -1056,7 +1056,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -1066,7 +1066,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -1076,7 +1076,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -1086,7 +1086,7 @@
       "priority": "high",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case with active vector and expected assertion yet; required before stable promotion."
@@ -1096,7 +1096,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -1106,7 +1106,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -1116,7 +1116,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -1126,7 +1126,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -1136,7 +1136,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -1146,7 +1146,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -1156,7 +1156,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -1166,7 +1166,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -1176,7 +1176,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -1186,7 +1186,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -1196,7 +1196,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -1206,7 +1206,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -1216,7 +1216,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."
@@ -1226,7 +1226,7 @@
       "priority": "normal",
       "missing_evidence_tiers": [
         "shape_only",
-        "preimage_or_signature",
+        "cryptographic_proof",
         "admission_and_state"
       ],
       "rationale": "No locatable positive fixture case yet; tracked in candidate backlog and disclosed in release notes if deferred."

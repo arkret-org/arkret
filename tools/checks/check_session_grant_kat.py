@@ -58,7 +58,7 @@ def check_agent_initial_proof() -> list[str]:
     agent_holder = {
         "kind": "agent_runtime",
         "agent_id": request["principal_id"],
-        "agent_key_authorization_ref": request["agent_key_authorization_ref"],
+        "agent_key_authorization_event_id": request["agent_key_authorization_event_id"],
         "verification_method": request["proof"]["verification_method"],
     }
     if not holder_validator.is_valid(agent_holder):
@@ -75,6 +75,17 @@ def check_agent_initial_proof() -> list[str]:
         public.verify(signature, proof_bytes)
     except InvalidSignature:
         errors.append("agent proof signature invalid")
+    import base64
+    thumbprint = hashlib.sha256(jcs_text(row["holder_public_jwk"]).encode()).digest()
+    if proof["holder_jkt"] != base64.urlsafe_b64encode(thumbprint).decode().rstrip("="):
+        errors.append("long-term Agent proof must bind the HTTP holder")
+    for field in ("holder_jkt", "operation_id", "http_method", "canonical_target_uri", "issuer_id", "audience_id"):
+        changed = dict(proof, **{field: proof[field] + "x"})
+        try:
+            public.verify(signature, jcs_text(changed).encode())
+            errors.append(f"Agent proof accepted a changed {field}")
+        except InvalidSignature:
+            pass
     changed = dict(proof, issued_at="2026-09-09T00:00:00.001Z")
     try:
         public.verify(signature, jcs_text(changed).encode())

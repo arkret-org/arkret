@@ -25,7 +25,7 @@
         "encrypted": {
           "const": true
         },
-        "scheme": {
+        "encryption_profile": {
           "type": "string",
           "enum": [
             "ak.blob.whole_file_aead.v1",
@@ -100,7 +100,7 @@
         {
           "$comment": "whole-file AEAD form: single nonce; blob_ref embeds the whole stored-ciphertext digest",
           "properties": {
-            "scheme": {
+            "encryption_profile": {
               "const": "ak.blob.whole_file_aead.v1"
             },
             "encryption_algorithm": {
@@ -111,7 +111,7 @@
             }
           },
           "required": [
-            "scheme"
+            "encryption_profile"
           ],
           "not": {
             "required": [
@@ -120,9 +120,9 @@
           }
         },
         {
-          "$comment": "streaming chunked AEAD form (STREAM / OAE2): per-segment AEAD, per-object random nonce_prefix",
+          "$comment": "streaming chunked AEAD form (STREAM / OAE2): per-segment AEAD, implicit zero prefix under a single-use MLS attachment key",
           "properties": {
-            "scheme": {
+            "encryption_profile": {
               "const": "ak.blob.stream_aead.v1"
             },
             "encryption_algorithm": {
@@ -138,7 +138,7 @@
             }
           },
           "required": [
-            "scheme",
+            "encryption_profile",
             "segment_bytes"
           ]
         }
@@ -155,10 +155,10 @@
         {
           "type": "object",
           "required": [
-            "scheme"
+            "encryption_profile"
           ],
           "properties": {
-            "scheme": {
+            "encryption_profile": {
               "enum": [
                 "ak.blob.whole_file_aead.v1",
                 "ak.blob.stream_aead.v1"

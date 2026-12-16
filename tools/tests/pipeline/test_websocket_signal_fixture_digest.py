@@ -58,7 +58,7 @@ class WebSocketSignalFixtureDigestTest(unittest.TestCase):
     def test_integer_migration_cannot_retain_the_old_digest(self):
         stale = copy.deepcopy(self.fixture)
         frame = json.loads(signal_case(stale)["wire_utf8"])
-        envelope = frame["payload"]["envelope"]
+        envelope = frame["payload"]
         self.assertEqual(envelope["encrypted_payload"]["epoch"], "7")
         envelope["proof"]["envelope_digest"] = (
             "sha256:27fa7559bd09fb59725f88e4f4b2b05070b82ea8d89d4279f9d1a50e022ea639"
@@ -67,11 +67,11 @@ class WebSocketSignalFixtureDigestTest(unittest.TestCase):
         self.assertTrue(any("proof.envelope_digest" in error for error in self.lint_fixture(stale)))
         regenerated = build(FIXTURE.name, stale)
         self.assertEqual(regenerated, self.fixture, "regeneration must change only the stale commitment")
-        self.assertEqual(len(regenerated["frame_schema_cases"]), 22)
+        self.assertEqual(sum(c["name"] == "events_checkpoint" for c in regenerated["frame_schema_cases"]), 1)
 
     def test_ciphertext_change_without_a_new_commitment_is_rejected(self):
         frame = json.loads(signal_case(self.fixture)["wire_utf8"])
-        frame["payload"]["envelope"]["encrypted_payload"]["ciphertext"] = "AQAAAAAAAAAAAAAAAAAAAA"
+        frame["payload"]["encrypted_payload"]["ciphertext"] = "AQAAAAAAAAAAAAAAAAAAAA"
         self.assertIn("proof.envelope_digest", fixtures.websocket_signal_fixture_digest_error(frame))
 
 

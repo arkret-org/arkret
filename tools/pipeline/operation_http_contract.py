@@ -53,7 +53,7 @@ def idempotency_carrier(row, shared_item, documents):
         if len(matches) > 1:
             raise ValueError(f"duplicate Idempotency-Key parameters for {row['operation_id']}")
         if matches:
-            headers = matches
+            headers.extend(matches)
     paths = set()
     reference = row.get("request_schema_ref")
     if reference and "application/json" in binding.get("requestBody", {}).get("content", {}):
@@ -61,10 +61,9 @@ def idempotency_carrier(row, shared_item, documents):
         if node is None:
             raise ValueError(f"unresolved idempotency body schema for {row['operation_id']}: {reference}")
         paths = body_key_paths(documents, node, file_name)
-    if len(headers) + len(paths) != 1:
+    if paths or len(headers) != 1:
         raise ValueError(f"missing or ambiguous idempotency key carrier for {row['operation_id']}")
-    return ({"kind": "header", "header_name": headers[0]} if headers else
-            {"kind": "body", "json_pointer": next(iter(paths))})
+    return {"kind": "header", "header_name": headers[0]}
 
 
 def error_responses(row, binding, default_security, projection, mapping, codes):

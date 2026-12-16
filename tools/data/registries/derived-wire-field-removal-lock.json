@@ -138,7 +138,7 @@
       "path": "/$defs/key_envelope",
       "removed": "aad_digest",
       "source": {
-        "field": "scheme"
+        "field": "encryption_profile"
       },
       "derivation": "AAD := the unique projection written into zh/models/file-transfer.md in the same change (record members plus the envelope header); the digest is recomputed locally",
       "spec_anchor": "spec/v1/zh/models/file-transfer.md"
@@ -576,7 +576,7 @@
       "ruling": "2026-09-12-1825",
       "schema": "schemas/push-operations.schema.json",
       "path": "/$defs/device_route",
-      "removed": "visible_notification_opt_in",
+      "removed": "visible_notification_opted_in",
       "source": {
         "field": "device_id"
       },

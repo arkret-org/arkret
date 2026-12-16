@@ -94,7 +94,7 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
       "to": "active"
     },
     "focus": {
-      "mode": "sfu",
+      "call_topology_kind": "sfu",
       "session_focus": "fra-1"
     },
     "roster_delta": {
@@ -120,9 +120,9 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
           "signature": "base64url..."
         },
         "media": {
-          "audio": true,
-          "video": true,
-          "screen": false
+          "audio_enabled": true,
+          "video_enabled": true,
+          "screen_share_enabled": false
         },
         "focus_id": "fra-1"
       }
@@ -151,9 +151,9 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
 
 **捕获态按段切分**：录制 / 转写 current state 的 subject 是 `(call_id, recording_id)` composite，因此同一通话的多段捕获天然落在不同 current state，互不冲突。段键选用 `payload.recording_id` 而不是 start Event 的 `event_id`：`envelope.event_id` 只在 create-once 对象的 `id:<种类>` 派生形态下可用（[`../conformance/encoding.md` §9.5.1](../conformance/encoding.md)），而录制段不是这样的对象——一次通话里有多段捕获，start Event 不是任何一段的身份来源；而 `recording_id` 已经是 `ak.call.recording.start` 的 required 字段、已按 §5 要求在同一通话内逐段唯一、且已是录制 / 转写 key exporter Context 的 member，因此是两侧都能派生的同一个键。`ak.call.recording.start` 按 `payload.capture_kind` 写入 `call_recording_state` 或 `call_transcript_state`，subject 为 `[payload.call_id, payload.recording_id]`；后续 `ak.call.state` 用 `recording_transition.recording_id` / `transcript_transition.recording_id` 指向同一段，其值 MUST 与该段 start event 的 `recording_id` 逐字节相同。`capture_kind` 是 required 字段，MUST NOT 由 missing-field default 推断——它决定目标 current state family。
 
-**捕获 transition 与 result 分离（normative）**：开始后安全状态为 capturing；停止命令只把安全状态推进到 stopped。ready/failed 结果必须从 stopped 发布。治理 Station MUST 从同段 stopped current 的 revision 定位其唯一原生 StreamCommit 与 `event_ref`，独立验证原 stop Event 的 scope、call、段、capture kind、精确 from/to 和唯一确认结果；ready 录制不得另传 stop 镜像，录制或转写 failed 携带的 stop metadata MUST 与该原件相同。产物 transition MUST 携带 scalar `expected_commit_id`，精确比较产物轴当前 revision；停止分支 MUST NOT 携带该字段。result 保存 `{status,details}`，status 为 pending/ready/failed，details 保留所属分支 metadata，写入 guard 不存入 value；唯一接受位置是外层 revision。治理 Station 按 stream 顺序执行并拒绝 stale revision，且结果不能重开捕获。start 的 pending result 与许可创建在同一原子提交内生效。 `call_capture_pending_details` 的唯一定义是复制已接受 Start 的 `capture_metadata`，再由接收方按 `capture_kind` 附加完整原 EventID 至 `recording_start_event_id` 或 `transcript_start_event_id`；该字段不得签回 Start。停止不改写 pending 结果。已 ready 的产物不得被 failed 覆盖而抹去其保留/删除审计义务；ready 再写必须保持同一 Blob、加密 Context、原 start 和生产/authority 绑定，retention/audit 更新仍须通过既有具名权限与 hold 门。首次发布只允许从 pending 写入 ready 或 failed。failed 是终态。已接纳结果的精确重试返回原结果，不能复活已结束的段。
+**捕获 transition 与 result 分离（normative）**：开始后安全状态为 capturing；停止命令只把安全状态推进到 stopped。ready/failed 结果必须从 stopped 发布。治理 Station MUST 从同段 stopped current 的 revision 定位其唯一原生 StreamCommit 与 `event_id`，独立验证原 stop Event 的 scope、call、段、capture kind、精确 from/to 和唯一确认结果；ready 录制不得另传 stop 镜像，录制或转写 failed 携带的 stop metadata MUST 与该原件相同。产物 transition MUST 携带 scalar `expected_commit_id`，精确比较产物轴当前 revision；停止分支 MUST NOT 携带该字段。result 保存 `{status,details}`，status 为 pending/ready/failed，details 保留所属分支 metadata，写入 guard 不存入 value；唯一接受位置是外层 revision。治理 Station 按 stream 顺序执行并拒绝 stale revision，且结果不能重开捕获。start 的 pending result 与许可创建在同一原子提交内生效。 `call_capture_pending_details` 的唯一定义是复制已接受 Start 的 `capture_metadata`，再由接收方按 `capture_kind` 附加完整原 EventID 至 `recording_start_event_id` 或 `transcript_start_event_id`；该字段不得签回 Start。停止不改写 pending 结果。已 ready 的产物不得被 failed 覆盖而抹去其保留/删除审计义务；ready 再写必须保持同一 Blob、加密 Context、原 start 和生产/authority 绑定，retention/audit 更新仍须通过既有具名权限与 hold 门。首次发布只允许从 pending 写入 ready 或 failed。failed 是终态。已接纳结果的精确重试返回原结果，不能复活已结束的段。
 
-- `focus`：是 `call_focus` 的**完整目标值**，`mode` required、`session_focus` optional。首个 committed `session_focus` 后，任何后继 `focus` 写入都 MUST 原样携带它；省略或改写均以 `session_focus_already_committed` 拒绝。`mode` 只允许按 §6 单向升级。
+- `focus`：是 `call_focus` 的**完整目标值**，`call_topology_kind` required、`session_focus` optional。首个 committed `session_focus` 后，任何后继 `focus` 写入都 MUST 原样携带它；省略或改写均以 `session_focus_already_committed` 拒绝。`call_topology_kind` 只允许按 §6 单向升级。
 - `roster_delta`：participant 的稳定领域身份是 `(call_id, actor_id, endpoint)`。`operation=join` 创建或更新该 participant；`operation=leave` 携带同一 `actor_id/endpoint` 与 roster `expected_commit_id`。未知 participant、跨 call、身份不匹配或 stale revision MUST 拒绝。每 Event 只允许一个 roster delta；effective roster 上限为 1,000。
 - `roster_delta.participant` 的 `actor_id` MUST 为完整 ActorId，`account` 分支同时保留 exact `principal_id` 与 `station_id`；`endpoint` MUST 为已认证 EndpointId。join、leave、token outcome 和媒体续期 MUST 使用同一身份，不使用匿名 DID 或设备别名。`joined_at` 若写入 durable event MUST 向下取整到 5 分钟 bucket。
 - participant_binding 直接签署完整 ActorId、完整 EndpointId 与本次媒体范围。refresh 从 accepted 活跃 roster 核对认证主体，不使用私有主体映射、subject_binding 回执或其摘要；具体生命周期见 media-service-binding §3.2。
@@ -165,12 +165,12 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
   3. `expires_at` > event `created_at`（不接受已过期 binding）；
   4. `signature` 通过签名验证。
   任一失败 → `failed_precondition` `reason="participant_binding_invalid"`。
-- **P2P / mesh roster 分支**：当当前 `focus.mode ∈ {p2p, mesh}` 且尚无
+- **P2P / mesh roster 分支**：当当前 `focus.call_topology_kind ∈ {p2p, mesh}` 且尚无
   `session_focus` 时，roster join MUST 省略 `participant_id` 与
   `participant_binding`；接听证明就是接听端点签署的本次 `ak.call.state` join Event 的原有 producer proof。签名覆盖完整 payload、Call、scope 和参与端点。语音和视频沿用同一账号和端点。
   接听方的 `participant.answer_invitation` 必填并且只含 `invitation_digest` 与 `expires_at`。digest 为 `sha256:` 加 SHA-256(RFC 8785 JCS(完整 per-holder invitation_envelope，含 inviter proof)) 的小写十六进制，时间逐字取原关系的规范时间。入会 Event 不携带 Signal 密文、SDP 或 Consent。参加者必须等于 Event 的直接签署账号和设备；接听的三个 media 布尔值必填且是邀请范围的非空子集。
   初始发起 leg 由已接受的 CallCreate 的同一直接签署账号及端点签 join，省略 answer_invitation；此例外只建立发起者自己的 leg。SFU/MCU join 禁携 answer_invitation。已接受的历史行按原 Commit 读取。首次接纳、跨站及防重放执行 [WebRTC 信令 §7](./webrtc-signaling.md#7-多设备冲突处理)。
-  当 `focus.mode ∈ {sfu, mcu}` 或已 committed `session_focus` 时，上述两个字段反而都 MUST
+  当 `focus.call_topology_kind ∈ {sfu, mcu}` 或已 committed `session_focus` 时，上述两个字段反而都 MUST
   出现并按本节四项校验。模式分支由包含 roster delta 的同一 accepted call-state basis
   决定，producer 不得自行声明第三个判据。
 - 参与者通过 `mute_state{by=self}` 控制自身采集。具备[已验证精确停轨能力](./media-service-binding.md#62-后端控制执行normative)的 SFU／MCU focus 上，持有当前 `ak.call.moderate` 的主持人可提交 `moderation_delta.operation=stop_track`，精确绑定已入会的完整 `actor_id`、真实 `endpoint`、当前已发布 `track_id` 与 `media=audio／screen_share`。接纳与耐久控制意图 MUST 在同一事务保存。已接受的 Event／Commit 表示控制获准，执行结果以实际转发路径确认。当前表每个 actor/device/media 只保留最新停止原件；新采集 MUST 由本人显式操作并使用新的 track 身份。mesh 不声称可强制端点停麦，v1 不提供通用远程开麦或 `lock_audio`。
@@ -250,14 +250,14 @@ media、public binding、moderator 或其它原字段。roster entry 有 `partic
 `participant_signing_key{public_key_base64url}`，否则 MUST 省略此成员。它是原 issuer 在该 join
 `source_commit.committed_at` 适用的 Ed25519 公钥，不是当前其它 key、producer key 或新身份。
 治理接纳 MUST 从独立验证的原 issuer 方法权威取得并耐久保留该精确材料；副本／消费 Account Station
-MUST 独立核原时点 issuer authority、kid/controller 与该 key 的配对，不能只因 snapshot 内有公钥就判其权威。
+MUST 独立核原时点 issuer authority、verification_method/controller 与该 key 的配对，不能只因 snapshot 内有公钥就判其权威。
 该窄公开 key 随已有可见 join 披露，不披露方法历史、Device 目录、PCR 原件或私有回执。缺材料时
 MUST 按既有 operation 不可用合同失败，不能用当前 key 补齐或返回缺 key 的伪完整结果。
 
 **来源、排序与修订**：两条 `entries` 都按 canonical tag_id 字节升序排列，目标键唯一；MUST 拒绝
 重复 dot、重复目标、同一轴 entry 的重复 position 或不同同 dot carrier。`last_source` 与某 entry
 引用同一来源时，三字段 MUST 完全相等，此引用复用不算重复 entry。consumer MUST 核所有来源的
-Realm、Call 所属 stream、`source_commit.event_ref` 与 dot 的 EventId、write index 对应轴，以及
+Realm、Call 所属 stream、`source_commit.event_id` 与 dot 的 EventId、write index 对应轴，以及
 source position 不晚于该轴 revision／enclosing head；同一来源 Commit 可在不同轴用各自 dot 被引用。
 来源中稀疏 position 不构成连续历史，不得补出隐含全局 position 或拿它推进 stream head。
 原 delta 与 Event 的对应由真实 materializer／已验证 replica 原件保证；Commit 单独没有承诺 delta bytes，
@@ -334,7 +334,7 @@ refresh；只可在同一实际 stream 比较，无法确认来源则失败关�
     "recording_id": "rtc-recording-0196441d-0000-7000-8000-000000000000",
     "capture_producer": {"kind": "media_service", "service_id": "ak:did_core:web:recorder.example"},
     "capture_kind": "recording",
-    "mode": "audio_video",
+    "recording_media_kind": "audio_video",
     "visible_notice": true,
     "capture_metadata": {
       "key_ref": {"algorithm": "MLS", "group_state_ref": "ak:event:..."},
@@ -346,7 +346,7 @@ refresh；只可在同一实际 stream 比较，无法确认来源则失败关�
 要求：
 
 - Start 按 capture_kind 精确要求 ak.call.record（录制）或 ak.call.transcribe（转写），不得互代。`ak.call.recording.start` 通过 **required** `capture_kind`(`recording` / `transcript`)区分录制与转写两条平行生命周期(转写见 §5.1)；它选择目标 current state family(`call_recording_state` / `call_transcript_state`)，因此 MUST 显式携带，缺失 MUST `schema_violation`，MUST NOT 由 missing-field default 推断。
-- `payload.mode` MUST 显式携带，封闭为 `audio` / `audio_video`；无缺省值，缺失 MUST `schema_violation`。
+- `payload.recording_media_kind` MUST 显式携带，封闭为 `audio` / `audio_video`；无缺省值，缺失 MUST `schema_violation`。
 - `payload.visible_notice` MUST 显式为 `true`；客户端 MUST 对所有参会者显示录制中。
 - `payload.capture_metadata` MUST NOT 携带 `recording_start_event_id` 或 `transcript_start_event_id`：本 Event 的 ID 依赖 payload digest，写入自身 ID 会形成无解自引用。`capture_metadata.retention.consent_confirmed` MUST 为 `true`，否则 reducer 在创建 capture 领域状态 current state 前拒绝 `recording_consent_required`。Event 完成 digest / ID 校验后，reducer 按 `capture_kind` 把完整 accepted Event identity 写入对应 projected artifact current state；该 receiver-derived 字段不属于原 Event preimage。start event 原子写入 capture FSM 与独立 artifact current state，不能先进入捕获态再补交同意事实。
 - 录制或转写 Start 的 `capture_metadata.key_ref` MUST 按 §5.3 冻结同接纳截点的真实 accepted winning MLS state；pending result 复制该 exact 引用。transcript Start 同样冻结该字段，不替代原 consent、capability、当前 Service 或原签门。
@@ -356,7 +356,7 @@ refresh；只可在同一实际 stream 比较，无法确认来源则失败关�
 - 录制 artifact MUST 作为 encrypted Blob 或受控 media object 存储。
 - **Backend-generated recording 必经 Arkret blob pipeline**（参见 [`media-service-binding.md` §8.1](./media-service-binding.md)）：backend 可能自带录制能力（LiveKit Egress、Janus recording plugin 等），但生成的 artifact MUST：
   1. 作为加密 blob 上传到 Arkret media service（通过 [`media-and-blob.md`](./media-and-blob.md) 的 authenticated upload 端点），不得 backend 自行托管。
-  2. 普通 Blob 上传继续执行既有身份、ACL 与 quota 门，不引入录制专用上传字段，也不在上传时声称已验证录制许可。发布 ready 的签名 artifact MUST 携带 `recording_initiator_capability_ref`；治理 Station 在发布准入时独立核对真实原 start、发起 actor、该 grant 的原接受来源和持续 live 资格。原 Start 行动的审批、quota 与字段限制在真实 Start Event/Commit 的接受事务履行一次；ready 不重做原计费或要求为旧 Event 新造审批。发布时 MUST 以原 capture 事实与当前动态源重核该 grant 的 status、root/lineage、时窗、资源及 claim/device/Applet/session/policy 等持续限制；未知动态源 MUST 拒绝。ready 作者自己的当前 Event 则独立执行其完整授权、审批及 quota 门。未发布的 Blob 不因此授予录制、读取或解密权限。
+  2. 普通 Blob 上传继续执行既有身份、ACL 与 quota 门，不引入录制专用上传字段，也不在上传时声称已验证录制许可。发布 ready 的签名 artifact MUST 携带 `recording_initiator_capability_grant_id`；治理 Station 在发布准入时独立核对真实原 start、发起 actor、该 grant 的原接受来源和持续 live 资格。原 Start 行动的审批、quota 与字段限制在真实 Start Event/Commit 的接受事务履行一次；ready 不重做原计费或要求为旧 Event 新造审批。发布时 MUST 以原 capture 事实与当前动态源重核该 grant 的 status、root/lineage、时窗、资源及 claim/device/Applet/session/policy 等持续限制；未知动态源 MUST 拒绝。ready 作者自己的当前 Event 则独立执行其完整授权、审批及 quota 门。未发布的 Blob 不因此授予录制、读取或解密权限。
   3. 加密 key MUST 由 Arkret 协议层提供（与 [`media-service-binding.md` §8.1](./media-service-binding.md) 同源，从 MLS exporter 派生），backend 不持久化明文。Recording artifact key label 固定为 `"ak.rtc-recording-key/v1"`，`Context=canonical_json({scope_ref, call_id, focus_id, recording_id, media_service_id, recording_start_event_id})`，输出 32 bytes；不得复用 SFrame label `"ak.rtc-frame-key/v1"` 或空 Context。
   4. 入库后通过 `ak.call.state` 的 `recording_transition` 发布 lifecycle；ready 的 `capture_metadata` 仅携唯一完整 artifact，其他字段从该 artifact 派生。
   绕过该 pipeline（如 backend 直接对外暴露 recording URL）MUST 被客户端拒绝并报 `recording_artifact_pipeline_bypassed`。这保证 backend 是 "录制执行单元" 而非 "录制档案库"。
@@ -385,7 +385,7 @@ refresh；只可在同一实际 stream 比较，无法确认来源则失败关�
 
 - **保留期**：`retention.retention_expires_at` 是协议固定的**最早**可删除时间；缺省时由 `retention_policy_id` 指向的 Realm retention policy 决定。写入时 MUST NOT 为过去时刻。
 - **删除触发**：`retention.deletion_trigger ∈ { retention_expiry, manual, realm_policy, participant_erasure }`。`participant_erasure` 对应某参与者发起 erasure 时对其媒体片段的级联删除（见 account erasure 流程）。实际删除尝试的触发事实写入 result artifact 的 `deletion_audit.trigger`（或转写后续定义的等价 artifact 字段）；该值 MUST 与 retention 的 `deletion_trigger` 一致，不得由 Blob 服务或媒体 backend 自行改写。
-- **审计锁定**：`retention.audit_lock=true` 时该 artifact 处于 legal / audit hold，**任何**删除（含 retention 到期、manual）MUST 被拒绝 `legal_hold_active`，直到 audit 级 action 解除锁定；audit_lock 优先于 `retention_expires_at` 与 capability。**解除后删除（normative）**：audit_lock 被 audit 级 action 解除后，删除按**原本适用的** `deletion_trigger` 继续（`retention_expiry` 若已到期、否则按触发来源取 `manual` / `realm_policy` / `participant_erasure`），**不**新增独立 trigger 枚举值；该次删除的 deletion audit MUST 记录解锁来源（`legal_hold_ref` + 对应 `trigger_event_id`），使"曾被 legal hold 阻塞、解锁后按原 trigger 删除"在审计上可追溯。
+- **审计锁定**：`retention.audit_locked=true` 时该 artifact 处于 legal / audit hold，**任何**删除（含 retention 到期、manual）MUST 被拒绝 `legal_hold_active`，直到 audit 级 action 解除锁定；audit_locked 优先于 `retention_expires_at` 与 capability。**解除后删除（normative）**：audit_locked 被 audit 级 action 解除后，删除按**原本适用的** `deletion_trigger` 继续（`retention_expiry` 若已到期、否则按触发来源取 `manual` / `realm_policy` / `participant_erasure`），**不**新增独立 trigger 枚举值；该次删除的 deletion audit MUST 记录解锁来源（`legal_hold_ref` + 对应 `trigger_event_id`），使"曾被 legal hold 阻塞、解锁后按原 trigger 删除"在审计上可追溯。
 - **删除审计**：每次删除尝试 MUST 至少在服务审计日志中记录 `trigger`、`status`、`requested_by?`、`trigger_event_id?`、`requested_at`、`completed_at?`、`erasure_receipt_ref?`、`legal_hold_ref?` 与 `failure_reason_code?`，其 wire 形态见 `call-recording-artifact.schema.json#/$defs/call_recording_deletion_audit`。删除完成时 MUST 产出或引用 `ak.schema.erasure_receipt.v1`（可作为 `ak.audit.erasure_receipt` durable event），并把 `erasure_receipt_ref` 绑定到 deletion audit；因 legal hold 阻塞时 MUST 记录 `status="blocked_by_legal_hold"` 与 `legal_hold_ref`，不得伪造成已删除。
 - **客户端二次确认**:录制 / 转写进入捕获态只能由 `ak.call.recording.start` 完成；接受该 Event 前 MUST 取得用户的第二次显式同意，并将事实记入 `payload.capture_metadata.retention.consent_confirmed=true`。reducer MUST 原子验证该事实并写入独立 artifact current state，缺失或不为 true 时 MUST `failed_precondition` `reason_code="recording_consent_required"`；`ak.call.state` 不得提交 `to="recording"` / `to="transcribing"` 绕过 start gate。
 - **`consent_confirmed` 的保证类别（normative，诚实标注）**：`consent_confirmed=true` 是**流程性约束**，**不是**密码学同意证明——它由发起方客户端单方面置真，协议层无法强制其真实性。实现、UI、采购或合规文案 MUST NOT 把 `consent_confirmed=true` 表述为"已获得（被录制方的）密码学同意"或等价措辞，避免 false-positive 合规声明；该字段只表示"发起方声明已在本端取得用户二次确认"。
@@ -408,7 +408,7 @@ pending 复制 Start 的 key_ref 和 retention，附完整 Start EventId。产�
 
 #### 5.3.2 唯一形状与字节
 
-`artifact.encryption` MUST 恰含 `encryption_algorithm`、`exporter_label`、`context`、`key_ref`、`nonce_prefix`、`segment_bytes`。算法固定；录制的 label 与 Context 依 §5，转写依 §5.1，二者不得互换。`nonce_prefix` 是 canonical base64url-no-pad 的恰好 19 octets，production MUST 取 CSPRNG。`segment_bytes=L` 显式声明并沿既有 STREAM 的 1KiB–8MiB、段数 2^20 及 u32 index 上限；不存在 scheme、plaintext_size、segment_count、ciphertext_digest 或 content_digest wire 镜像。普通 Blob storage 的独立 classification 仍为 `{scheme:"ak.blob.stream_aead.v1"}`，上传授权不变。
+`artifact.encryption` MUST 恰含 `encryption_algorithm`、`exporter_label`、`context`、`key_ref`、`nonce_prefix`、`segment_bytes`。算法固定；录制的 label 与 Context 依 §5，转写依 §5.1，二者不得互换。`nonce_prefix` 是 canonical base64url-no-pad 的恰好 19 octets，production MUST 取 CSPRNG。`segment_bytes=L` 显式声明并沿既有 STREAM 的 1KiB–8MiB、段数 2^20 及 u32 index 上限；不存在 encryption_profile、plaintext_size、segment_count、ciphertext_digest 或 content_digest wire 镜像。普通 Blob storage 的独立 classification 仍为 `{encryption_profile:"ak.blob.stream_aead.v1"}`，上传授权不变。
 
 Blob 的 exact stored bytes 是各段 `ciphertext || 16-octet tag` 按顺序直接拼接，不嵌新的 header／framing。除最后一段外明文长度恰 L，最后为 1..L；空文件为唯一一个 0-byte 明文末段。nonce 严格是 `nonce_prefix[19] || u32_be(segment_index) || last_segment_flag`，flag 为单字节 0x00／0x01。每段从 0 连续编号，既有 STREAM 的 nonce、AEAD 和拼接算法不变。
 
@@ -438,16 +438,16 @@ artifact.size_bytes 是包含所有 tag 的完整 stored ciphertext octet 数 B�
 
 ## 6. P2P→SFU 升级（normative）
 
-通话可以 P2P 起步（`mode="p2p"`），但当并发参与者人数 **> 2** 时 MUST 从 P2P 收敛到 SFU。
+通话可以 P2P 起步（`call_topology_kind="p2p"`），但当并发参与者人数 **> 2** 时 MUST 从 P2P 收敛到 SFU。
 
 **并发升级收敛性（normative）**：分布式下各设备对"将达 3 人"的本地观测可能不同步，因而多台设备可能并发发起升级。这**不**产生 split-brain：升级 MUST 复用 [`media-service-binding.md` §5](./media-service-binding.md) 的 deterministic, no-vote focus 选举（由 oldest_membership 的 `foci_preferred[0]` 确定性选出 `session_focus`），且 `session_focus` 为 write-once（本文 §6 第 5 条 / §4.1，由 `call_focus` 的 `commit-ordered projection` CAS precondition 表达），任意子集设备并发发起的升级最终都被同一 `session_focus` 值吸收——首个被接受的 CAS 写入定锚，其余并发 CAS 收敛到同值或以 `session_focus_already_committed` 失败。因此并发升级收敛到同一 SFU focus，不依赖各设备观测同步，也不引入投票或 leader 选举。
 
 触发与协商规则:
 
 1. 一对一默认使用 P2P。第三人加入时有合格焦点则按本节升级。没有 SFU 时三至四人可用 mesh，超出能力不得加入。
-2. **focus 协商**:升级 MUST 复用 [`media-service-binding.md` §5](./media-service-binding.md) 的 deterministic, no-vote focus 选举——由 oldest_membership 的 `foci_preferred[0]` 选出 `session_focus` 并写入首个携带 `focus={mode:"sfu",session_focus}` 的 `ak.call.state`。升级**不**引入新的投票或 leader 选举路径。
+2. **focus 协商**:升级 MUST 复用 [`media-service-binding.md` §5](./media-service-binding.md) 的 deterministic, no-vote focus 选举——由 oldest_membership 的 `foci_preferred[0]` 选出 `session_focus` 并写入首个携带 `focus={call_topology_kind:"sfu",session_focus}` 的 `ak.call.state`。升级**不**引入新的投票或 leader 选举路径。
 3. 确定 session_focus 后各腿兑换凭证并更新权威名册，再提交通话 MLS Commit 推进 epoch。仅在新周期用 focus 上下文派生密钥并以 `focus_join` 迁移，禁止同周期混用两种拓扑的密钥。
-4. **`mode` 写入**:升级落定后，下一条 `ak.call.state` 的 `focus.mode` MUST 写 `sfu`,且一旦 `session_focus` committed 即不可在本生命周期内回退到 `p2p`(回退 P2P 需新 call)。
+4. **`call_topology_kind` 写入**:升级落定后，下一条 `ak.call.state` 的 `focus.call_topology_kind` MUST 写 `sfu`,且一旦 `session_focus` committed 即不可在本生命周期内回退到 `p2p`(回退 P2P 需新 call)。
 5. **单调性**:`session_focus` 一经 committed 即 write-once——由 `call_focus` 的 CAS precondition 强制，改写 MUST 以 `session_focus_already_committed` 失败(见 §4.1);升级到 SFU 后人数回落到 2 人 MUST NOT 自动降级回 P2P。
 6. **升级失败 / 迁移中断（normative）**:升级编排可能在三处失败——focus 不可达(选举出的 `session_focus` 无法建立媒体)、某设备 `focus_join` 中途失败、原 P2P leg 已拆除但 SFU leg 未建成的部分迁移态。处置规则:
    - **focus 不可达且无可选 focus**：尚未提交 `session_focus` 时，发起方 MUST 保留尚未拆除的 P2P/mesh leg，并 SHOULD 按 §5.1 在新 accepted basis 上尝试剩余候选。候选耗尽，或已提交的 focus 确认不可达时，通话 MUST 提交 `state_transition={from:"active",to:"failed",failure_reason_code:"backend_unavailable"}`；不得换写已提交的 focus、回退到 P2P 或静默遗留悬挂状态。
@@ -457,4 +457,4 @@ artifact.size_bytes 是包含所有 tag 的完整 stored ciphertext octet 数 B�
 
 ## 7. 通话记录（normative）
 
-协议不定义独立的通话摘要 Event。通话到达终态后的持久记录由 `call_state` 终态 head（`state`、`mode` 等）与各捕获段 current state（`call_recording_artifact` / `call_transcript_artifact`）共同给出；客户端从这些 typed current 渲染通话记录，无需重放 ephemeral 信令。逐段捕获状态只读对应段的 capture typed current，不存在把多段折叠成单值的持久字段。
+协议不定义独立的通话摘要 Event。通话到达终态后的持久记录由 `call_state` 终态 head（`state`、`call_topology_kind` 等）与各捕获段 current state（`call_recording_artifact` / `call_transcript_artifact`）共同给出；客户端从这些 typed current 渲染通话记录，无需重放 ephemeral 信令。逐段捕获状态只读对应段的 capture typed current，不存在把多段折叠成单值的持久字段。

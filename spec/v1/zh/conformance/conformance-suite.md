@@ -32,15 +32,15 @@ Schema 依赖由注册 Event kind 与 closed payload schema 决定；Realm 与 S
 
 仅限 SDK 的向量以 execution 明示非部署范围、入口、断言集合及证据责任人，其 fixture selector 只指定该专项输入。发布时须能从每个 active 向量反查合法声明或独立执行入口，并从每项 required_vectors 反查本声明可选的证据。可达不等于已经执行。fixture selector 只是适用性索引，`source_refs[]` 仍必须包含同一 fixture，二者由 lint 逐字校验。
 
-**规范条款反向覆盖（normative）**：上面的适用性闭包只证明"每个 active vector 都有消费者"，不能证明"每条可测试 MUST 都有测试"。反方向由 [`normative-clause-registry.json`](../../artifacts/registry/normative-clause-registry.json) 承载：每条登记条款绑定稳定 `clause_id`、精确 `source_anchor`（文件 + 章节 slug）、该章节当前正文的 `section_digest`、`testability_grade`（`vector` / `api_shape` / `audit`）以及 `evidence_refs[]` 或显式 `test_plan`。release gate MUST 校验四件事：anchor 指向的章节存在；`section_digest` 与当前正文一致；`vector` 级条款的 `evidence_refs[]` 全部是 active vector；非 `vector` 级条款声明了非空 `test_plan`。因此在已登记章节内新增或修改 normative 文本会直接使门禁失败，直到条款与其证据被重新复核。
+**规范条款反向覆盖（normative）**：上面的适用性闭包只证明"每个 active vector 都有消费者"，不能证明"每条可测试 MUST 都有测试"。反方向由 [`normative-clause-registry.json`](../../../../tools/data/registries/normative-clause-registry.json) 承载：每条登记条款绑定稳定 `clause_id`、精确 `source_anchor`（文件 + 章节 slug）、该章节当前正文的 `section_digest`、`testability_grade`（`vector` / `api_shape` / `audit`）以及 `evidence_event_ids[]` 或显式 `test_plan`。release gate MUST 校验四件事：anchor 指向的章节存在；`section_digest` 与当前正文一致；`vector` 级条款的 `evidence_event_ids[]` 全部是 active vector；非 `vector` 级条款声明了非空 `test_plan`。因此在已登记章节内新增或修改 normative 文本会直接使门禁失败，直到条款与其证据被重新复核。
 
 该 registry 的覆盖面由其 `coverage_scope` 显式声明，当前限于 wire、安全、隐私、授权、reducer、状态机与分布式写入七类高风险可观察义务。它**不是**对 `spec/v1/zh` 全部规范语句的机械编号——那只会制造无意义的 MUST。门禁全绿只证明"每条已登记条款有活证据、且已登记章节未静默漂移"，MUST NOT 被解读为"规范中每条 MUST 都已被测试覆盖"。在上述类别内新增协议义务时 MUST 在同一次变更中新增或更新条款。
 
 **夹具适用性（normative）**：夹具顶层不声明 `profile`。符合性要求只由 profile/group 矩阵、继承与向量 selector 决定；fixture 名称及 `runner` 描述执行输入。具体测试 case 仍可传入真实 wire profile 值。两个不同文件共用入口时必须分别保留输入。
 
-**Fixture runner 归属（normative）**：随件 fixture 顶层 `runner.kind` 是执行层的机读入口，其封闭词表、执行契约摘要与 contract owner 以 [`runner-kind-registry.json`](../../artifacts/registry/runner-kind-registry.json) 为唯一真源；owner 只维护协议执行契约，不指定验证工具。未知 kind MUST 在 lint 与 conformance 加载阶段 fail closed。`named_suite.runner.entrypoint` 是工具中立 suite id，MUST 匹配 `^ak\.suite\.[a-z0-9_.-]+\.v1$`；验证器自行映射到本地实现，未知、语法无效或未映射 suite id MUST fail closed。每个 `runner.kind=named_suite` fixture MUST 至少被一条 active vector 的 `applies_to_fixtures[]` 或 `source_refs[]` 索引，lint 必须双向校验，避免 profile 的 fixture closure 只剩无关 universal vector。`json_schema_validation_cases` runner MUST 逐 case 解析 `schema_ref`、用声明的 JSON Schema dialect 校验 `instance`，并将结果与 `expect_valid` 精确比较；`json_schema_and_semantic_cases` 在完成同一 schema 步骤后，还 MUST 把 `semantic_outcome` 与 `expected_reason_code` 交给 reducer/validator 断言。`required_runner_suites[*].artifact_fixture` MUST 指向 `artifacts/fixtures/` 中存在的随件文件；runner 不得把缺失的本地私有夹具当作 profile 已满足。
+**Fixture runner 归属（normative）**：随件 fixture 顶层 `runner.kind` 是执行层的机读入口，其封闭词表、执行契约摘要与 contract owner 以 [`vector-registry.json`](../../artifacts/registry/vector-registry.json) 为唯一真源；owner 只维护协议执行契约，不指定验证工具。未知 kind MUST 在 lint 与 conformance 加载阶段 fail closed。`named_suite.runner.entrypoint` 是工具中立 suite id，MUST 匹配 `^ak\.suite\.[a-z0-9_.-]+\.v1$`；验证器自行映射到本地实现，未知、语法无效或未映射 suite id MUST fail closed。每个 `runner.kind=named_suite` fixture MUST 至少被一条 active vector 的 `applies_to_fixtures[]` 或 `source_refs[]` 索引，lint 必须双向校验，避免 profile 的 fixture closure 只剩无关 universal vector。`json_schema_validation_cases` runner MUST 逐 case 解析 `schema_ref`、用声明的 JSON Schema dialect 校验 `instance`，并将结果与 `expect_valid` 精确比较；`json_schema_and_semantic_cases` 在完成同一 schema 步骤后，还 MUST 把 `semantic_outcome` 与 `expected_reason_code` 交给 reducer/validator 断言。`required_runner_suites[*].artifact_fixture` MUST 指向 `artifacts/fixtures/` 中存在的随件文件；runner 不得把缺失的本地私有夹具当作 profile 已满足。
 
-`runner-kind-registry.json#runner_kinds[*].execution_status` 是执行契约发布状态。`active` vector 表示“规范要求执行”，不表示任何外部参考仓库已经实现；它只有在所有 `applies_to_fixtures` 的 runner kind 均为 `contract_published` 时才可登记。认证器必须实际执行本地映射并保存逐 case 结果；仅看到 `active` 或 `contract_published` 不得声称 gate 已通过。`planned` / 未知状态的 runner 不得进入 `v1-conformance-certified` 闭包。
+`vector-registry.json#runner_kinds[*].execution_status` 是执行契约发布状态。`active` vector 表示“规范要求执行”，不表示任何外部参考仓库已经实现；它只有在所有 `applies_to_fixtures` 的 runner kind 均为 `contract_published` 时才可登记。认证器必须实际执行本地映射并保存逐 case 结果；仅看到 `active` 或 `contract_published` 不得声称 gate 已通过。`planned` / 未知状态的 runner 不得进入 `v1-conformance-certified` 闭包。
 
 Profile 分两类（分类口径以 [`conformance-profiles.json`](../../artifacts/profiles/conformance-profiles.json) 的 `profile_roles` / `role` 为准）:**实现 profile**（声明实现承担的角色与能力集合）与 **hardening profile**（在某实现 profile 之上叠加的安全加固 overlay,`role=admin`,不单独作为可声明的实现角色）。
 
@@ -111,7 +111,7 @@ Profile 分两类（分类口径以 [`conformance-profiles.json`](../../artifact
   - 期望输出：无 Commit 时不报告 accepted、不更新共享 current、不 fanout、不成为后续授权依据，只允许与 committed 可区分的本地排队或草稿显示；取得有效 Commit 后进入 `committed`。
 - `ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1`
   - 输入带有效领域 CAS 的 state-changing Event，及缺失／错误 basis 的负向样例；`expected_commit_id` 只在该 kind 的领域 payload 定义 CAS 时出现，Event 顶层携带它仍被拒。
-  - 期望输出：取得该 stream 上有效的 StreamCommit 后才进入 `committed`。判据是该 Commit 本身：验证方重算 Commit ID 并校验 `previous_commit_ref` 与 `stream_position` 链接，除此之外没有可供申诉的第二判据，因此缺少覆盖它的 Commit 时 MUST 保持本地 `queued` / `forwarding` 或明确失败，而不是自行判定已生效。
+  - 期望输出：取得该 stream 上有效的 StreamCommit 后才进入 `committed`。判据是该 Commit 本身：验证方重算 Commit ID 并校验 `previous_commit_id` 与 `stream_position` 链接，除此之外没有可供申诉的第二判据，因此缺少覆盖它的 Commit 时 MUST 保持本地 `queued` / `forwarding` 或明确失败，而不是自行判定已生效。
 - `ak.vector.authority_commit_projection.same_batch_does_not_advance_authorization_basis.v1`
   - 输入同一 ordered submit batch 内相互依赖的 state-changing Event，以及一组合法与非法的 genesis founding unit。
   - 期望输出：普通批次的同批前序 projected write 不提前成为后续授权 basis，依赖方必须等待后续 StreamCommit；登记的 staged authority-root proof founding unit 仍被整体接纳，槽位或 actor 漂移的 unit 被整体拒绝。
@@ -172,9 +172,9 @@ Profile 分两类（分类口径以 [`conformance-profiles.json`](../../artifact
 逐流窗口与位置化扫描另 MUST 执行同一 fixture 中的 `ak.vector.sync.window_start_basis.v1`、`ak.vector.sync.stream_scan_permitted_range.v1`、`ak.vector.sync.stream_enumeration_no_starvation.v1`、`ak.vector.sync.committed_event_view_integrity.v1` 与 `ak.vector.sync.zero_window_and_empty_stream.v1`：
 
 - window start basis：同一帧混合 Realm／Sidecar 起点，逐流声明覆盖范围；position 0 起始无 basis 且不是 preview，起点 > 0 缺 exact basis 时无论 `limited` 值都逐流 preview；`state_at_window_start` 是显示预览，MUST NOT 清除任何流的 `preview_only`；缺该流所需安全／MLS 上下文时只该流 `preview_only`。签名 snapshot、row、head、floor 或 tail 验证失败则拒绝整份 Account 帧且不推进聚合 cursor；verified scan 只有拿到 position 0 到目标 head 的完整链才能解除 preview，不能自建 typed current。
-- scan 允许区间：`after_position` / `before_position` 各自的逐页结果、`truncated` 只反映获准可读的 Commit、`readable_floor` 在非零 floor 上给出可验证下端、空获准区间不等于空物理流，并在跨页上校验 `newer.previous_commit_ref == older.commit_id`。
+- scan 允许区间：`after_position` / `before_position` 各自的逐页结果、`truncated` 只反映获准可读的 Commit、`readable_floor` 在非零 floor 上给出可验证下端、空获准区间不等于空物理流，并在跨页上校验 `newer.previous_commit_id == older.commit_id`。
 - 流枚举不饥饿：70 条可见流下枚举分页、显式 `stream_refs` 选择、第 65 条流在首页之后产生 Commit 仍能发现并续传、固定快照分页与每页权限重查。
-- CommittedEventView 完整性：full 分支的 `event.event_id` 与 `commit.event_ref` 不一致 MUST 拒绝；withheld 分支只允许 `{status:"withheld"}` 且不作为 reducer 输入；不得出现第三种 redacted／stub 形态。
+- CommittedEventView 完整性：full 分支的 `event.event_id` 与 `commit.event_id` 不一致 MUST 拒绝；withheld 分支只允许 `{status:"withheld"}` 且不作为 reducer 输入；不得出现第三种 redacted／stub 形态。
 - 零窗口与空流：`max_window_event_count=0` 只投递边界与上下文，`complete` 只证明投递完成，`limited` 只按 caller 可读区间解释，byte budget 只影响分段。
 
 ## 5. 组件级测试矩阵（必测）
@@ -192,7 +192,7 @@ Profile 分两类（分类口径以 [`conformance-profiles.json`](../../artifact
 | Moderation | committed decision / lift schema、严格 fold、ban / redaction capability、operator ACL | audit trail |
 | Agent Runtime | capability grant 解释、knowledge source 声明、owner presence policy、join policy、capability revoke | approval UX、tool call audit |
 
-**向量与 operation clause 覆盖（normative）**：领域行为的 active 向量以 [`vector-registry.json`](../../artifacts/registry/vector-registry.json) 为真相源；HTTP/API 行为以 [`operation-clause-registry.json`](../../artifacts/registry/operation-clause-registry.json) 的 selector-based clause closure 为认证入口。runner MUST 先计算 profile 继承后的 `operation_requirements`，再对每个 operation 执行全部匹配的 active `AK-OP-NNN` clause；OpenAPI shape、认证、错误、限额、幂等/uncertain outcome、stream recovery、partial outcome 与 privacy evidence 任一缺失，均不得声明该 profile 为 `v1-conformance-certified`。prose 或 OpenAPI 形状检查不能替代 registry 声明的行为证据。
+**向量与 operation clause 覆盖（normative）**：领域行为的 active 向量以 [`vector-registry.json`](../../artifacts/registry/vector-registry.json) 为真相源；HTTP/API 行为以 [`operation-clause-registry.json`](../../../../tools/data/registries/operation-clause-registry.json) 的 selector-based clause closure 为认证入口。runner MUST 先计算 profile 继承后的 `operation_requirements`，再对每个 operation 执行全部匹配的 active `AK-OP-NNN` clause；OpenAPI shape、认证、错误、限额、幂等/uncertain outcome、stream recovery、partial outcome 与 privacy evidence 任一缺失，均不得声明该 profile 为 `v1-conformance-certified`。prose 或 OpenAPI 形状检查不能替代 registry 声明的行为证据。
 
 不变量（normative）：实现 **MUST NOT 仅凭通过现有向量集合就宣称尚未被 registry active vectors 覆盖的行"已认证覆盖"**；某行的 gate 是否生效 MUST 以 vector-registry 的 active 状态、fixture 证据与 runner 断言为准（见 §6.1），不得以本表"MUST 覆盖"承诺或任何 prose 列举替代该查询。
 

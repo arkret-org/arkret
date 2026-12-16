@@ -245,7 +245,7 @@
           "rotate_at_limit": "success"
         },
         {
-          "field": "authority commit.predecessor_ref",
+          "field": "authority commit.predecessor_commit_id",
           "genesis_value": null,
           "successor_cardinality": 1,
           "invalid": [
@@ -817,7 +817,7 @@
         "target_failure_mode": "fail_closed_and_warn_user"
       },
       "assertions": [
-        "the accepted_device possession object is closed over account_id, device_id, device_public_key_did, hpke_key, algorithms, device_key_algorithm, authorization_binding_kind and pairing_challenge_transcript_digest, and over nothing the approving device chooses",
+        "the accepted_device possession object is closed over account_id, device_id, device_public_key_did, hpke_key, algorithms, gate_audience_uri, client_nonce and issued_at, and over nothing the approving device chooses",
         "the approving device and the Account Authority each rebuild that object independently and never accept a requester-supplied attestation copy",
         "pairing_challenge_transcript_digest is compared against a locally recomputed challenge transcript before signature verification",
         "hpke_key and algorithms are read only from the verified attestation; neither the stage request nor the bootstrap carries them",
@@ -900,7 +900,7 @@
         "a successful finalize moves every other unaccepted ready_for_claim record of the same AccountId to terminal expired in the same durable transaction, so the account never holds two approvable records at once",
         "the supersession key is the AccountId alone: reusing the candidate key (a refreshed pairing page) and minting a fresh candidate key (a different new device) retire the earlier record identically",
         "a superseded record keeps a bounded tombstone that covers at least its own expires_at, so its code stays consumed for the rest of the window it could otherwise be replayed in",
-        "a record already accepted by pair_device keeps its terminal outcome: a later finalize for the same account never rewrites it and its exact replay still returns the same authorized_event_ref",
+        "a record already accepted by pair_device keeps its terminal outcome: a later finalize for the same account never rewrites it and its exact replay still returns the same authorized_event_id",
         "an exact finalize retry returns the same outcome and performs no second supersession",
         "the superseded request is not_found for code claim, resolve and pair_device, while status with the correct request id and pairing code reports expired, indistinguishable from a naturally elapsed TTL",
         "an exact finalize retry returns the same outcome without re-attaching a proof, and the same request id with different canonical content conflicts",
@@ -951,7 +951,7 @@
       "assertions": [
         "one frame carries mixed Realm and Sidecar window starts and each stream states its own coverage",
         "state_at_window_start is display context and MUST NOT clear any stream preview_only",
-        "a position-0 start has no basis and verifies from genesis; every basis carries anchor_position and anchor_commit_ref naming the committed prefix of that stream the state is valid after",
+        "a position-0 start has no basis and verifies from genesis; every basis carries anchor_position and anchor_commit_id naming the committed prefix of that stream the state is valid after",
         "a nonzero start missing exact basis MUST be preview_only regardless of limited",
         "a window starting exactly at a nonzero caller readable floor has no basis and is preview_only; the floor itself is verified through scan readable_floor without requiring position 0",
         "a snapshot, row, head, floor or tail verification failure rejects the whole Account frame and leaves its aggregate cursor unchanged; preview_only remains a per-stream display state",
@@ -1015,8 +1015,8 @@
         "truncated reports only Commits the caller is permitted to read, so positions 10..12 MUST NOT set it",
         "an empty committed_events[] with truncated false MUST NOT be read as an absent or empty physical stream",
         "readable_floor.oldest_position is 4 and floor_commit_id is the Commit at 4, so the permitted prefix is verifiable without position 0",
-        "the commit at the floor is the only readable row allowed to carry an unresolvable previous_commit_ref",
-        "newer.previous_commit_ref equals older.commit_id in both directions and across the page boundary between the first and second page",
+        "the commit at the floor is the only readable row allowed to carry an unresolvable previous_commit_id",
+        "newer.previous_commit_id equals older.commit_id in both directions and across the page boundary between the first and second page",
         "a request carrying both or neither of after_position and before_position is a schema violation and MUST NOT be repaired by defaulting a direction",
         "the scan surface MUST reject an ak:cursor: value and MUST NOT issue one"
       ]
@@ -1024,7 +1024,7 @@
     {
       "name": "stream_enumeration_has_no_starvation",
       "vector_id": "ak.vector.sync.stream_enumeration_no_starvation.v1",
-      "basis": "one Realm with 70 streams visible to the caller, a 64-entry subscribe window and ak.self.realm.read.streams.v1 paging",
+      "basis": "one Realm with 70 streams visible to the caller, a 64-entry subscribe window and ak.self.realm_stream.read.list.v1 paging",
       "variants": [
         "bounded_first_screen_reports_streams_limited",
         "enumeration_pages_every_visible_stream",
@@ -1071,7 +1071,7 @@
         "obsolete_redacted_or_stub_shape": "schema_violation"
       },
       "assertions": [
-        "a mismatch between event_id and commit.event_ref MUST be rejected and MUST NOT be reconciled by preferring either side",
+        "a mismatch between event_id and commit.event_id MUST be rejected and MUST NOT be reconciled by preferring either side",
         "the withheld branch contains only commit and event_disclosure.status=withheld",
         "a withheld view is not complete reducer input",
         "obsolete redacted Event and locked-stub shapes are not members of CommittedEventView"
@@ -1310,7 +1310,9 @@
     },
     {
       "operation_id": "ak.self.blob.resource.head.v1",
-      "expected_success_statuses": ["200"],
+      "expected_success_statuses": [
+        "200"
+      ],
       "direct_blob_delivery": true,
       "expected_bodyless_statuses": [
         "200",
@@ -1341,24 +1343,30 @@
     {
       "operation_id": "ak.self.contact.command.request.v1",
       "expected_carrier": {
-        "kind": "body",
-        "json_pointer": "/idempotency_key"
+        "kind": "header",
+        "header_name": "Idempotency-Key"
       }
     },
     {
       "operation_id": "ak.self.events.command.submit.v1",
-      "expected_carrier": null,
-      "contains_business_key": true
+      "expected_carrier": null
     },
     {
-      "operation_id": "ak.self.contact.command.request.v1",
+      "operation_id": "ak.self.sidecar.command.ensure.v1",
       "binding_mutation": "add_header",
-      "expected_error": "missing or ambiguous idempotency key carrier"
+      "expected_error": "duplicate Idempotency-Key"
     },
     {
       "operation_id": "ak.peer.erasure_receipt.command.submit.v1",
       "binding_mutation": "remove_header",
       "expected_error": "missing or ambiguous idempotency key carrier"
+    },
+    {
+      "operation_id": "ak.self.sidecar.command.ensure.v1",
+      "expected_carrier": {
+        "kind": "header",
+        "header_name": "Idempotency-Key"
+      }
     }
   ]
 }

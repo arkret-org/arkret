@@ -57,8 +57,8 @@
     "account_id": {
       "$ref": "./common-ids.schema.json#/$defs/account_id"
     },
-    "device_generation_ref": {
-      "$ref": "./recovery-session.schema.json#/$defs/pcr_generation_ref",
+    "device_generation": {
+      "$ref": "./recovery-session.schema.json#/$defs/device_generation",
       "description": "Reducer-derived monotonic generation local to the exact Account PCR or Realm actor; never a DID version."
     },
     "denied_actions": {
@@ -89,12 +89,12 @@
       "type": "object",
       "required": [
         "schema",
-        "device_id",
         "target_device_authorize_event_id",
-        "target_device_generation_ref",
+        "target_device_generation",
         "proposal_event_id",
         "accepted_at",
-        "acceptance_sequence"
+        "acceptance_sequence",
+        "device_id"
       ],
       "properties": {
         "schema": {
@@ -103,15 +103,15 @@
         "account_id": {
           "$ref": "#/$defs/account_id"
         },
-        "device_id": {
-          "$ref": "./common-ids.schema.json#/$defs/device_id"
+        "actor_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
         },
         "target_device_authorize_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "description": "Reducer-derived accepted ak.device.authorize Event targeted by this proposal."
         },
-        "target_device_generation_ref": {
-          "$ref": "#/$defs/device_generation_ref"
+        "target_device_generation": {
+          "$ref": "#/$defs/device_generation"
         },
         "proposal_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
@@ -127,8 +127,8 @@
           "maximum": 9007199254740991,
           "description": "Monotonic sequence assigned by the origin Station in the same atomic commit as accepted_at and the pending index."
         },
-        "actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+        "device_id": {
+          "$ref": "./common-ids.schema.json#/$defs/device_id"
         }
       },
       "oneOf": [

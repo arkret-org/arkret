@@ -74,7 +74,7 @@ Event、StreamCommit、handoff 与 snapshot 的 ID 都从各自 canonical body
 先验证 closed schema，再移除对象自身 ID 和签名字段，最后对 canonical JSON 求摘要。
 
 预映射内**不得承诺 Event 标识**：自身标识与同一原子单元内的兄弟标识都会让摘要的原像包含该摘要自身的函数，按构造不可满足。唯一允许的两类例外是 envelope omission 与 forward declaration，且必须逐条登记在
-[`preimage-identity-exemption-registry.json`](../../tools/data/registries/preimage-identity-exemption-registry.json)。**封闭例外清单**：下表是该 registry 的封闭列表投影，两侧 MUST 同批更新：
+[`preimage-identity-exemption-registry.json`](../../../../tools/data/registries/preimage-identity-exemption-registry.json)。**封闭例外清单**：下表是该 registry 的封闭列表投影，两侧 MUST 同批更新：
 
 本规则的机器管辖面是 `event-envelope.schema.json#` 根与
 `event-kind-registry.json` 全部 `payload_schema_ref` 的 JSON Pointer 级 `$ref` 传递闭包；
@@ -97,7 +97,7 @@ Event、StreamCommit、handoff 与 snapshot 的 ID 都从各自 canonical body
 
 ### 3.3 Stream 链接与 Commit ID 承诺
 
-每条 Realm 或 Sidecar stream 的完整性由 `StreamCommit.previous_commit_ref` 与 `stream_position` 的链接
+每条 Realm 或 Sidecar stream 的完整性由 `StreamCommit.previous_commit_id` 与 `stream_position` 的链接
 承诺给出：位置从 0 起在本 stream 内连续递增，每个 Commit 指向本 stream 的上一个 Commit。**区分内容地址与原签摘要**：`commit_id` 是对闭合 `StreamCommit` 正文**排除 `commit_id` 与 `signature` 自身后**的 canonical 摘要（`ak:stream_commit:<44-char-base64url-no-pad>`），承诺 Event ID、stream、位置、前驱、authority generation 与权威引用，**不承诺** `signature` 字节（更换签名字节不改变 `commit_id`，而原签覆盖该核心摘要与签名信封）。验证方据此先验证 closed schema 与规范编码，从 typed ID 恢复 suite 并重算无自身 ID 与签名的核心摘要，再独立验证 `signature` 与流链接。
 
 对 `EventEnvelope` 的 `producer_proof`，线路形式省略可由 `event_id` 唯一还原的重复 `event_digest`：验证方先核对封闭 Event、规范编码、33 字节 suite-tagged token 与固定 `0x01` 前缀，重算不含 `event_id` 与 `producer_proof` 的正文摘要并比对后，再将带 suite 的摘要注入原 JWS binding 验签（不得从未核 ID 直接信任正文；完整已签 Event 的 JCS 随之变化，入群预约、回执、审批、转发、证据与幂等摘要须基于新完整原件重算，禁止恢复旧线路成员后再算摘要）。
@@ -129,7 +129,7 @@ Event digest 只是 producer 可控内容的摘要：producer 要击败一个已
 **本节只定义一个 comparator，不是任何展示面的默认序**：这是 scope restriction（允许用在哪里），不是
 「timeline 必须用此序」的义务。跨流展示序的唯一定义点是
 [`../sync/client-sync.md` §6](../sync/client-sync.md)——同流按 `stream_position`，跨流无 protocol 序。
-它 MUST NOT 决定授权、admission、finality、`stream_position`、`previous_commit_ref` 或任何不可逆副作用，也
+它 MUST NOT 决定授权、admission、finality、`stream_position`、`previous_commit_id` 或任何不可逆副作用，也
 MUST NOT 从互斥候选中选出唯一 winner。需要单值语义的领域 MUST 使用已登记的 `expected_commit_id` compare-and-set
 或该领域自己的 validator，不得把本节 comparator 包装成领域规则重新引入 winner。
 
@@ -225,7 +225,7 @@ domain 或 audience 任一不同也 MUST NOT 互相验证。
 ## 7. 时间
 
 `created_at` 是 producer 声明的审计/展示时间，不提供排序或 finality。Commit 的顺序只来自同一 stream 的
-`stream_position` 与 `previous_commit_ref`。未来偏移与过期限制只用于 admission/DoS 防护，不得改变历史中
+`stream_position` 与 `previous_commit_id`。未来偏移与过期限制只用于 admission/DoS 防护，不得改变历史中
 既有 Commit 的顺序。
 
 ### 7.1 HLC 编码与使用边界（normative）
@@ -282,18 +282,18 @@ Cursor 是签发服务端可验证的不透明 continuation token。v1 core 只�
 
 签发服务在 base64url 编码前按[通用 Wire 上限](scalability-constraints.md#2-通用-wire-上限)检查完整 canonical JSON 的 UTF-8 字节数。接收服务去除 `ak:cursor:` 前缀，先对无填充 base64url 后缀执行有界长度预检，再在解析 JSON 或忽略私有字段前检查实际解码字节数。超过上限按 [client-sync §12.2](../sync/client-sync.md#122-校验流程-normative) 的第一阶段返回 `param_invalid`／`invalid_cursor`。
 
-**cursor 的适用面（normative）**：v1 只有两处用 cursor——account 聚合流的续传（`purpose=stream`）与列表分页，
-外加写后读屏障（`purpose=barrier`）。**单条 stream 的扫描不用 cursor**：治理 Station 在每条 stream 上给出严格
+**cursor 的适用面（normative）**：v1 只有两处用 cursor——account 聚合流的续传（`cursor_kind=stream`）与列表分页，
+外加写后读屏障（`cursor_kind=barrier`）。**单条 stream 的扫描不用 cursor**：治理 Station 在每条 stream 上给出严格
 +1 的 `stream_position`，位置本身就是完整续传凭据，`ak.self.committed_event.read.scan.v1` 与
 `ak.peer.committed_event.read.scan.v1` 因此收 `after_position` / `before_position` 整数而不是 token，见
 [`../sync/api-conventions.md` §7.2](../sync/api-conventions.md)。
 
 ### 8.3 Cursor 范围绑定
 
-Cursor 必须绑定调用方（完整 `AccountId` 与 device）、purpose、operation 与 filter digest，不得跨调用方、
+Cursor 必须绑定调用方（完整 `AccountId` 与 device）、cursor_kind、operation 与 filter digest，不得跨调用方、
 跨 operation、跨过滤条件或跨签发服务重放；任一项变化都要求新 cursor。
 
-服务按 [`../sync/client-sync.md` §12.2](../sync/client-sync.md) 的唯一阶段顺序先校验 syntax/schema、TTL 与 context purpose，再核对 wire `expires_at`，再查本服务的 `h` 绑定并逐毫秒核对不可变时间与适用面的私有签发会话身份。未知句柄（包括新鲜的外站正常签发 token）、存储绑定过期、跨会话或绑定不匹配 MUST 零状态推进返回 `cursor_integrity_invalid`；wire 过期使用 `cursor_expired`；公开游标撤销已退役。不透明 wire 没有公开 issuer，接收站 MUST NOT 将未知外站句柄与未知篡改句柄分成不同错误，也不能信任 caller、私有辅助字段或 Account Station 来推断签发者。跨站恢复仍单独验收，见 client-sync §12.3.1。
+服务按 [`../sync/client-sync.md` §12.2](../sync/client-sync.md) 的唯一阶段顺序先校验 syntax/schema、TTL 与 context cursor_kind，再核对 wire `expires_at`，再查本服务的 `h` 绑定并逐毫秒核对不可变时间与适用面的私有签发会话身份。未知句柄（包括新鲜的外站正常签发 token）、存储绑定过期、跨会话或绑定不匹配 MUST 零状态推进返回 `cursor_integrity_invalid`；wire 过期使用 `cursor_expired`；公开游标撤销已退役。不透明 wire 没有公开 issuer，接收站 MUST NOT 将未知外站句柄与未知篡改句柄分成不同错误，也不能信任 caller、私有辅助字段或 Account Station 来推断签发者。跨站恢复仍单独验收，见 client-sync §12.3.1。
 
 **stream 绑定按面区分**：列表分页 cursor 绑定它那一个列表；account 聚合 cursor 绑定的是一**组**获准 stream 的
 位置（`positions` 是复数），服务端把它解析成每条流各自的位置后逐流推进——这不构成跨流位置比较，也不得被
@@ -401,7 +401,7 @@ Typed reducer 直接读取 kind 对应的封闭 Event payload 和 envelope；sub
 subject 的 registry 字段来源必须显式命名：payload 来源写成 `payload.<具名路径>`，Event Envelope 来源写成
 `envelope.<字段>`；裸字段名与"先查 payload、再查 envelope"的 fallback 求值一律未定义并 MUST
 `schema_violation`。
-v1 的 envelope 来源白名单包含 `envelope.scope_ref.realm_id`（仅私人流上下文与交互控制）、`envelope.actor_id` 与 `envelope.actor_id.kind`；`envelope.realm_id`、`envelope.executed_by` 及其它未登记字段均不得用于 subject。
+v1 的 envelope 来源白名单包含 `envelope.scope_ref.realm_id`（仅私人流上下文与交互控制）、`envelope.actor_id` 、`envelope.actor_id.kind` 与 `envelope.actor_id.account_id`（仅限已认证的账号分支，取完整 AccountId）；`envelope.realm_id`、`envelope.executed_by` 及其它未登记字段均不得用于 subject。
 
 需要多字段业务键时，schema 必须列出固定字段、顺序与正规化方法；实现按 typed reducer 构造数据库唯一
 键。该数据库键不是 wire ID，也不得作为跨实现授权材料。
@@ -452,3 +452,14 @@ accepted StreamCommit 与权限门仍是唯一 authority。
 ### 10.2 集合限制
 
 数组、map、分页和 batch 上限以 schema 与 scalability registry 为准，超限整体拒绝。
+
+## 规范审计规则
+
+| 规则 | 约束 | 关联检查（仍须复核语义） |
+| --- | --- | --- |
+| `AUD-STRUCT-01` | 上下文从外至内排列，主体在设备之前，游标在限制之前，签名和证明在业务字段之后。声明顺序不改变 JCS 排序。 | `check_field_order` |
+| `AUD-STRUCT-02` | 业务联合应有封闭判别。互斥的标准原件可以通过已验证的结构唯一选择，不能按尝试顺序择一。 | `check_one_of_branch_discriminability` |
+| `AUD-STRUCT-03` | 集合先于续页元数据。游标分页中 has_more 当且仅当 next_cursor 存在。 | `check_collection_field_contracts` |
+| `AUD-STRUCT-04` | 单流用位置扫描，不能混用跨流游标。历史缺口与当前窗口完成分别表达。 | `check_cursor_wait_bindings` |
+| `AUD-STRUCT-05` | 批处理结果按输入逐项对应。结果名称不得与业务对象集合混用，原子失败不能被报告为部分成功。 | `check_operation_dto_closure` |
+| `AUD-STRUCT-06` | 禁止无语义包装和无消费者定义。单独签署、可验证或独立版本约束的对象必须保留自身边界。 | `check_schema_root_reachability`、`check_registered_context_schema_duplicates` |

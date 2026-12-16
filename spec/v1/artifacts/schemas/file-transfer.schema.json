@@ -212,12 +212,12 @@
     "encryption": {
       "type": "object",
       "required": [
-        "scheme",
+        "encryption_profile",
         "aead_profile",
         "key_delivery"
       ],
       "properties": {
-        "scheme": {
+        "encryption_profile": {
           "type": "string",
           "enum": [
             "ak.blob.whole_file_aead.v1",
@@ -258,7 +258,7 @@
         {
           "$comment": "whole-file AEAD form: single nonce, no stream segment parameters",
           "properties": {
-            "scheme": {
+            "encryption_profile": {
               "const": "ak.blob.whole_file_aead.v1"
             }
           },
@@ -283,7 +283,7 @@
         {
           "$comment": "streaming chunked AEAD form: nonce_prefix and fixed segment parameters, no whole-file nonce",
           "properties": {
-            "scheme": {
+            "encryption_profile": {
               "const": "ak.blob.stream_aead.v1"
             }
           },
@@ -353,12 +353,12 @@
       "type": "object",
       "description": "HPKE base-mode authority commit of the content key for one recipient device. The HPKE info and AAD are the same JCS bytes projected from the authenticated DeviceMessageEnvelope and the message transfer_id (zh/models/file-transfer.md section 4.2); they are rebuilt by the recipient and never carried as an aad_digest.",
       "required": [
-        "scheme",
+        "encryption_profile",
         "enc",
         "ciphertext"
       ],
       "properties": {
-        "scheme": {
+        "encryption_profile": {
           "const": "ak.hpke_x25519_aead_chacha20poly1305.v1"
         },
         "enc": {

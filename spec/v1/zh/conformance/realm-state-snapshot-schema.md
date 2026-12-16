@@ -19,12 +19,12 @@ Station 更换规则见[治理提交日志](../sync/authority-commit-log.md)。
 Snapshot 是加速恢复的派生物，不是真相源。真相源是 producer-signed Event 与当前治理 Station 签发的
 StreamCommit。Snapshot 必须绑定 Realm、authority generation、签发时各个可见 stream head、内联 typed
 current rows、对应 history floor、创建时间和 Station proof。closed wire 成员是 `snapshot_id`、
-Realm 快照才有的 `realm_id`、`governance_generation`、`purpose`、可选 `history_basis`、`visible_stream_heads[]`、`current_state_entries[]`、
+Realm 快照才有的 `realm_id`、`governance_generation`、`snapshot_kind`、可选 `history_basis`、`visible_stream_heads[]`、`current_state_entries[]`、
 `retention_and_history_floor`、`created_at` 与 `signature`。v1 没有额外的 sections、chunk/chunk digest、
 state root 或 Blob 引用层；不得把旧 replay 容器作为此 schema 的兼容分支。
 
-`purpose="full_recovery"` 的同 cut 基线用于 join、新设备、缓存修复、跨站副本 bootstrap 及 planned
-handoff；历史窗口只使用 `purpose="stream_history"` 的独立原签 basis。受限成员不必下载 floor 之前的治理历史；分别读取多项 current 与 heads 不能替代这个
+`snapshot_kind="full_recovery"` 的同 cut 基线用于 join、新设备、缓存修复、跨站副本 bootstrap 及 planned
+handoff；历史窗口只使用 `snapshot_kind="stream_history"` 的独立原签 basis。受限成员不必下载 floor 之前的治理历史；分别读取多项 current 与 heads 不能替代这个
 一致截面。Account current baseline 冻结账号发现和各 channel 的交付进度，不承诺同一 Realm 的完整 typed
 rows、逐流 heads 与 floors，也不承载原治理签名，MUST NOT 替代 Snapshot 或历史窗口的 exact basis。
 Snapshot 不授予写权限、不交付 MLS 私钥，也不替代当前授权、最终交付门或 handoff 的完整私有迁移。
@@ -75,7 +75,7 @@ row——已撤回 Message 只下发其 `object_redaction` row，原 payload 不
 （[`../models/strand-and-message.md` §9.5.1](../models/strand-and-message.md)）。其余 family 都是状态型，按
 membership 与 scope 可见性披露，并保留各 family 自身的额外披露条件；状态行的 source revision 不要求位于 history floor 之后。
 `message_reactions` 还 MUST 满足目标 Message 当前可读且未撤回；不得利用该状态行绕过目标的 history floor、scope 或 redaction，亦不得披露受限 opaque tag 计数。
-按 `snapshot_ref` 重取已签发 snapshot 时同样按请求者当前可读区间、各 family 披露门与当前撤回状态重验，已含不再可披露
+按 `snapshot_id` 重取已签发 snapshot 时同样按请求者当前可读区间、各 family 披露门与当前撤回状态重验，已含不再可披露
 `message_revision` row 的 snapshot 对该请求者不可用。接收方 MUST 接受「只有 `object_redaction`、没有
 `message_revision` row」的 Message，也 MUST NOT 把 floor 以下 Message row 的缺席当作缺口。
 承担归约职责的 Station 从 snapshot 边界之后的逐 stream tail 继续运行同一 typed reducer；普通客户端安装可信完整 typed current rows 与原子 checkpoint，再连续承接可信 current 更新，不新增领域归约职责。不得用 generic patch、
@@ -89,9 +89,9 @@ Snapshot 的 `signature` 使用 `ak.realm_snapshot_signature.v1`。按 [`encodin
 上的 64-byte Ed25519 签名（线路信封省略重复 `signed_digest`）。以下原治理证明由消费 Account Station 与独立审计者执行；普通客户端按
 [server-trusted-results §2.1](../sync/server-trusted-results.md#21-普通客户端消费既有治理结果normative)
 消费已持久接纳、绑定完整认证账号及本地会话的自己 Station 原件，不执行治理链、方法历史、治理签名或 nonce 验证。
-当前 `/head` MUST 是 `purpose="full_recovery"` 且不携带 `history_basis`。历史窄对象 MUST NOT 进入 join/bootstrap/handoff 或 current 覆盖安装；其未覆盖项不表示缺失、删除或不可见。
+当前 `/head` MUST 是 `snapshot_kind="full_recovery"` 且不携带 `history_basis`。历史窄对象 MUST NOT 进入 join/bootstrap/handoff 或 current 覆盖安装；其未覆盖项不表示缺失、删除或不可见。
 当前 `/head` snapshot 的 `governance_generation` 必须等于 fresh current authority bundle 的当前任期，
-其 `verification_method` 必须是当前 Station 的 service signing key。按已发出 `snapshot_ref` 读取的历史 exact snapshot 可属于更早任期；
+其 `verification_method` 必须是当前 Station 的 service signing key。按已发出 `snapshot_id` 读取的历史 exact snapshot 可属于更早任期；
 消费 Account Station／独立审计者必须由同一 fresh current authority bundle 的完整 genesis-to-current 历史链定位该 generation 当时的治理 Station，
 以该 Station 在 snapshot 签署时有效的 exact service signing key 验签。未知 generation、链外 Station、旧 key 代签新任期均必须拒绝；
 不能拿当前 Station key 替旧任期签名，也不能把已被取代的 snapshot 冒充当前 `/head`。
@@ -112,10 +112,10 @@ signer selector、MLS 与附件验证。历史 exact by-ref 的任期 MUST 与�
 
 ### 4.1 Exact 历史原件与当前披露权限
 
-v1 在窗口引用发布前签发独立 `purpose="stream_history"` 原件；签名与 content ID 覆盖用途和整个
-`history_basis={account_id,stream_ref,anchor_position,anchor_commit_ref,accepted_dependency_refs}`。
+v1 在窗口引用发布前签发独立 `snapshot_kind="stream_history"` 原件；签名与 content ID 覆盖用途和整个
+`history_basis={account_id,stream_ref,anchor_position,anchor_commit_id,accepted_dependency_refs}`。
 完整 AccountId 同时绑定认证主体和 Station；Realm、generation、exact ref 与窗口逐字一致。by-ref 请求仍使用既有
-认证账号、Realm 与 snapshot_ref 路由，不新增操作；结果的 signed coverage 必须匹配该窗口，`/head` 仅提供完整恢复。
+认证账号、Realm 与 snapshot_id 路由，不新增操作；结果的 signed coverage 必须匹配该窗口，`/head` 仅提供完整恢复。
 跨站 Account Station 可经既有 `ak.peer.realm_join.read.bootstrap.v1` 的可选 `history_stream_ref` 请求源站当前 cut 的窄原件；省略时仍为完整恢复。请求必须绑定真实当前 membership Commit 与 member Account，响应的 signed Account／目标／任期须逐字匹配。接收站只归档原件及所需已接受依赖，不将此结果送入完整 bootstrap 安装；旧 cut 使用已保留原件，不能用此 fresh 请求替换已发窗口。
 
 个人 Sidecar 的握手、历史与备份仅由主人归属站 H 验证。项目历史由实际治理站 G 按当前入群世代签发。两种依据的适用范围按
@@ -123,7 +123,7 @@ v1 在窗口引用发布前签发独立 `purpose="stream_history"` 原件；签�
 
 **selector 完备性（normative）**。治理方从签发切面物化目标流所有当时可披露的 typed rows，每个 selector 恰一次。签名承诺完整物化，不提供额外遗漏证明。必要且可披露的跨流来源须解析为原 accepted Event 与 Commit 四坐标，排序去重后与窗口及 `history_basis.accepted_dependency_refs` 逐项一致。head 与 floor 恰覆盖目标和有连续读取权的必要来源。目标 head 等于 anchor，所有行及来源均取同一切面。必要依据未齐只能预览，不得补入较晚的原件。
 
-**个人 Sidecar 创建依据。** head 和 by-ref 均用唯一的 `stream_ref` 查询，按 JCS 序列化后百分号编码。H 只在本流签发 `purpose="stream_history"`，任期为 `"0"`，流身份由 `history_basis.stream_ref` 指定。主人设备与有效 Agent 各自的 heads、floors 都只含本流一项。全部行取本流。唯一的定义行指向本流位置 0 的创建 Commit。`accepted_dependency_refs` 为空。按创建 Event 的同一 token 恢复 私人 RealmId，核主人、签名、H、位置及定义。后加入者仅按 [验签规则](../sync/server-trusted-results.md) 取得最小创世锚点，不披露早于其下界的业务原件，不新增 PCR 读取权。
+**个人 Sidecar 创建依据。** head 的 POST 请求体携带完整 `stream_ref`。按引用读取仅以路径中的 `snapshot_id` 定位原件，服务端重验同一账号和当前披露权限，客户端须核对已保存的流、快照与原签名。URL 不承载序列化对象。H 只在本流签发 `snapshot_kind="stream_history"`，任期为 `"0"`，流身份由 `history_basis.stream_ref` 指定。主人设备与有效 Agent 各自的 heads、floors 都只含本流一项。全部行取本流。唯一的定义行指向本流位置 0 的创建 Commit。`accepted_dependency_refs` 为空。按创建 Event 的同一 token 恢复 私人 RealmId，核主人、签名、H、位置及定义。后加入者仅按 [验签规则](../sync/server-trusted-results.md) 取得最小创世锚点，不披露早于其下界的业务原件，不新增 PCR 读取权。
 
 H 在窗口有效期内保留原始依据。签发与每次领取均重核完整账号、当前端点、原准入世代、目标下界、所含各行和原签取材的披露资格。失权、换代、错配或依据不可用时拒绝整份快照。主人历史和 Agent 本次下界分别裁剪。来源项目和账号的状态变化不得改写已签切面。
 
@@ -158,7 +158,7 @@ genesis-to-current 的 nonce-bound authority bundle，再从该 current governan
 
 旧 Station 私下向新 Station 交付 snapshot、完整 stream-head manifest 及每条 stream 的缺口材料。公开
 handoff certificate 只披露 Realm stream head 与 full manifest digest。新 generation 在每条既有 stream 上的
-第一笔 Commit 必须以前一 generation 导入的该 stream head 为 `previous_commit_ref`，位置加一；它们彼此没有
+第一笔 Commit 必须以前一 generation 导入的该 stream head 为 `previous_commit_id`，位置加一；它们彼此没有
 统一的“handoff 后第一笔”顺序。
 
 若旧 Station 丢失且未完成双签 handoff，v1 不自动选主，也不允许新 Station从成员投票或最长链自行接管。

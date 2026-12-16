@@ -72,14 +72,16 @@ def lineage_effective(state):
             and state["parent_binding_count"] == state["child_binding_count"] == 1
             and state["parent_binding"]["executed_by"] == state["parent_subject"]
             and state["child_binding"]["executed_by"] == state["child_subject"] == state["actual_producer"]
+            and state["parent_binding"]["constraint_kind"] == "authority_control"
+            and state["parent_binding"]["constraint_subkind"] == "applet_authority"
             and all(state["parent_binding"][key] == state["child_binding"][key]
-                    for key in ["applet_id", "registration_epoch", "effect", "evaluation_class"]))
+                    for key in ["applet_id", "registration_epoch", "effect", "constraint_kind", "constraint_subkind"]))
 
 
 NATIVE_BACKUP_DEVICE_OPERATIONS = frozenset({
     "ak.self.keys.backups.resource.replace.v1",
     "ak.self.keys.backups.read.list.v1",
-    "ak.self.keys.backups.command.issue_unlock_challenge.v1",
+    "ak.self.keys.backup.unlock_challenge.command.issue.v1",
     "ak.self.keys.backups.command.unlock.v1",
 })
 
@@ -91,9 +93,9 @@ def native_backup_device_permission_errors(contract):
     allowed = device["operations"]
     if len(allowed) != len(set(allowed)):
         errors.append("duplicate Device operation")
-    if {op for op in allowed if ".keys.backups." in op} != NATIVE_BACKUP_DEVICE_OPERATIONS:
+    if {op for op in allowed if op.startswith(("ak.self.keys.backups.", "ak.self.keys.backup."))} != NATIVE_BACKUP_DEVICE_OPERATIONS:
         errors.append("native Device backup operation set differs from exact four")
-    if any("recovery" in op or "pair_device" in op for op in allowed):
+    if any("recovery" in op or "device_pairing" in op for op in allowed):
         errors.append("Device gained an account recovery or pairing operation")
     for operation in NATIVE_BACKUP_DEVICE_OPERATIONS:
         rows = [row for row in device["operation_scope_rules"] if row["operation_id"] == operation]
@@ -117,29 +119,33 @@ def native_backup_device_permission_errors(contract):
     return errors
 
 
-class ReviewLedger:
-    """Reference atomic visibility model for an exact immutable candidate."""
-    def __init__(self, digest, current):
-        self.digest, self.current = digest, current
-        self.status, self.effects = "pending", 0
+class ApprovalAdmission:
+    """One business idempotency slot. Votes are authenticated before this boundary."""
+
+    def __init__(self):
+        self.result = None
+        self.effects = 0
         self.lock = Lock()
 
-    def decide(self, digest, approve=True):
-        if self.status != "pending" or digest != self.digest:
-            return False
-        self.status = "approved" if approve else "rejected"
-        return True
-
-    def accept(self, digest, current):
+    def accept(self, candidate, votes, *, now, policy, eligible, timeout_ms):
         with self.lock:
-            if self.status == "consumed" and digest == self.digest:
-                return True
-            if self.status != "approved" or digest != self.digest:
+            request = (candidate, votes)
+            if self.result is not None:
+                return request == self.result
+            digest, expected, issued, expires = candidate
+            if policy != expected or not 0 < expires - issued <= min(timeout_ms, 86400000):
                 return False
-            if current != self.current:
-                self.status = "superseded"
+            principals = set()
+            for target, principal, approved_at in votes:
+                if target != candidate or principal not in eligible or principal == "requester":
+                    return False
+                if not issued <= approved_at <= now < expires:
+                    return False
+                principals.add(principal)
+            if len(principals) < 2:
                 return False
-            self.status, self.effects = "consumed", self.effects + 1
+            self.result = request
+            self.effects += 1
             return True
 
 
@@ -183,7 +189,7 @@ class ManagedGovernanceTests(unittest.TestCase):
     def test_scope_and_role_creation_contract_cannot_reintroduce_pull(self):
         operations = {o["operation_id"] for o in self.catalog["operation_registry"]["operations"]}
         self.assertIn("ak.self.events.command.submit.v1", operations)
-        self.assertIn("ak.self.realm_actor.read.material.v1", operations)
+        self.assertIn("ak.self.realm_actor.material.read.resolve.v1", operations)
         self.assertNotIn("ak.edge.applet.client.command.exchange.v1", operations)
         defs = json.loads((ART / "schemas/applet-install-authoring.schema.json").read_text(encoding="utf-8"))["$defs"]
         self.assertEqual(defs["authoring_request"]["properties"]["purpose"]["const"], "provision_bot")
@@ -293,24 +299,28 @@ class ManagedGovernanceTests(unittest.TestCase):
         self.assertEqual(outcomes, [True, True, False])
         self.assertEqual(consumed, maximum)
 
-    def test_review_pending_current_binding_once_and_terminal(self):
-        ledger = ReviewLedger("exact_signed_candidate", "cut_1")
-        self.assertFalse(ledger.accept(ledger.digest, ledger.current))
-        self.assertEqual(ledger.effects, 0)
-        self.assertFalse(ledger.decide("changed_key_or_scope"))
-        self.assertTrue(ledger.decide(ledger.digest))
-        self.assertFalse(ledger.accept(ledger.digest, "changed_ownership_or_policy"))
-        self.assertEqual(ledger.status, "superseded")
-        self.assertFalse(ledger.accept(ledger.digest, ledger.current))
-        ledger = ReviewLedger("exact_signed_candidate", "cut_1")
-        self.assertTrue(ledger.decide(ledger.digest))
+    def test_offline_approval_current_binding_once_and_terminal(self):
+        admission = ApprovalAdmission()
+        candidate = ("exact_signed_candidate", "policy_commit_1", 0, 3600000)
+        first = (candidate, "alice", 1000)
+        second = (candidate, "bob", 600000)
+        votes = (first, second)
+        current = dict(now=900000, policy="policy_commit_1",
+                       eligible={"alice", "bob", "requester"}, timeout_ms=3600000)
+        for invalid in ((), (first,), (first, first), (first, (candidate, "requester", 1)),
+                        (first, (("changed", *candidate[1:]), "bob", 1))):
+            self.assertFalse(admission.accept(candidate, invalid, **current))
+        for change in (dict(now=3600000), dict(policy="policy_commit_2"),
+                       dict(eligible={"alice"}), dict(timeout_ms=300000)):
+            self.assertFalse(admission.accept(candidate, votes, **{**current, **change}))
+        self.assertEqual(admission.effects, 0)
         with ThreadPoolExecutor(max_workers=4) as executor:
-            self.assertTrue(all(executor.map(lambda _: ledger.accept(ledger.digest, ledger.current), range(12))))
-        self.assertEqual(ledger.effects, 1)
-        rejected = ReviewLedger("candidate", "cut")
-        self.assertTrue(rejected.decide("candidate", False))
-        self.assertFalse(rejected.decide("candidate", True))
-        self.assertFalse(rejected.accept("candidate", "cut"))
+            self.assertTrue(all(executor.map(
+                lambda _: admission.accept(candidate, votes, **current), range(12)
+            )))
+        self.assertTrue(admission.accept(candidate, votes, **dict(current, now=4000000)))
+        self.assertFalse(admission.accept(candidate, (second,), **current))
+        self.assertEqual(admission.effects, 1)
 
     def test_signed_delivery_nonce_and_replay_boundary(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -354,7 +364,10 @@ class ManagedGovernanceTests(unittest.TestCase):
         bad = copy.deepcopy(case["metadata"])
         bad["service_key"] = case["public_key_base64url"]
         self.assertFalse(validator.is_valid(bad))
-        self.assertFalse(validator.is_valid({**case["metadata"], "nonce": "short"}))
+        self.assertFalse(validator.is_valid({**case["metadata"], "nonce": "AAECAwQFBgcICQoLDA0ODw"}))
+        self.assertEqual(case["signature_params"].count(';nonce="'), 1)
+        with self.assertRaises(InvalidSignature):
+            key.verify(signature, signing.replace(';nonce="', ';nonce="X').encode())
 
     def test_review_capable_operations_and_closed_public_intent(self):
         p = copy.deepcopy(self.fixture["policy"])
@@ -365,10 +378,10 @@ class ManagedGovernanceTests(unittest.TestCase):
         self.assertTrue(self.validator("policy.schema.json").is_valid(p))
         p["default_operations"] = ["create_bot"]
         self.assertFalse(self.validator("policy.schema.json").is_valid(p))
-        intent = {"effective_scope": self.fixture["device_request"]["metadata"]["effective_scope"], "mode": "public"}
+        intent = {"effective_scope": self.fixture["device_request"]["metadata"]["effective_scope"], "interaction_visibility": "public"}
         validator = self.validator("actor-profile.schema.json", "#/$defs/applet_interaction")
         self.assertTrue(validator.is_valid(intent))
-        for bad in [{**intent, "mode": "all"}, {**intent, "approved": True}, {"mode": "public"}]:
+        for bad in [{**intent, "interaction_visibility": "all"}, {**intent, "approved": True}, {"interaction_visibility": "public"}]:
             self.assertFalse(validator.is_valid(bad))
 
     def test_policy_exact_read_supply_and_scope_only_never_written(self):
@@ -378,11 +391,18 @@ class ManagedGovernanceTests(unittest.TestCase):
         self.assertFalse(self.validator("exact-current-state-read.schema.json", "#/$defs/exact_current_state_read_request_body").is_valid(request))
 
     def test_management_approval_context_is_closed(self):
-        context = {"context_kind": "management", "request_id": "ak:request:01904100-0000-7000-8000-000000000019", "management_operation": "join", "effective_scope": self.fixture["device_request"]["metadata"]["effective_scope"]}
+        context = {
+            "context_kind": "management", "management_operation": "join",
+            "effective_scope": self.fixture["device_request"]["metadata"]["effective_scope"],
+            "expected_commit_id": "ak:stream_commit:" + "A" * 44,
+            "issued_at": "2026-12-16T00:00:00.000Z",
+            "expires_at": "2026-12-16T12:00:00.000Z",
+        }
         validator = self.validator("approval-signature.schema.json", "#/$defs/approval_context")
         validator.validate(context)
         self.assertFalse(validator.is_valid({**context, "management_operation": "deliver"}))
         self.assertFalse(validator.is_valid({**context, "approved": True}))
+        self.assertFalse(validator.is_valid({**context, "request_id": "ak:request:01904100-0000-7000-8000-000000000019"}))
 
     def test_registered_approval_operation_targets_and_contexts_are_closed(self):
         schema = json.loads((ART / "schemas/approval-signature.schema.json").read_text(encoding="utf-8"))
@@ -394,14 +414,17 @@ class ManagedGovernanceTests(unittest.TestCase):
         self.assertEqual(set(schema["x-arkret-operation-target-carrier-operations"]), projected)
         fixture = json.loads((ART / "fixtures/approval-signature-kat-fixture.json").read_text(encoding="utf-8"))
         candidate = copy.deepcopy(fixture["vectors"][0]["approval_signature"])
+        # These mutations exercise target shape; proof validity is checked
+        # independently by the approval KAT against the unchanged original.
         candidate["input"]["approval_target"] = {"target_kind": "operation"}
-        validator = self.validator("approval-signature.schema.json")
+        validator = self.validator("approval-signature.schema.json", "#/$defs/approval_signature_input")
+        candidate = candidate["input"]
         for operation in projected:
-            candidate["input"]["operation"] = operation
+            candidate["operation"] = operation
             validator.validate(candidate)
-        candidate["input"]["operation"] = "ak.self.management_review.command.decide.v1"
+        candidate["operation"] = "ak.self.management_review.command.decide.v1"
         self.assertFalse(validator.is_valid(candidate))
-        candidate["input"]["approval_context"] = {"context_kind": "proposal"}
+        candidate["approval_context"] = {"context_kind": "proposal"}
         self.assertFalse(validator.is_valid(candidate))
         for override in eligibility["action_overrides"]:
             carrier = carriers[override["carrier_id"]]
@@ -425,13 +448,14 @@ class ManagedGovernanceTests(unittest.TestCase):
         actions = {row["action"]: row for row in self.catalog["capability_action_registry"]["actions"]}
         self.assertEqual(actions["ak.applet.join"]["target_event_kinds"], ["ak.member.state"])
         self.assertEqual(actions["ak.applet.join"]["required_evaluator_checks"], ["applet_managed_self_join"])
-        schema = json.loads((ART / "schemas/management-review-operations.schema.json").read_text())
-        join = next(row for row in schema["$defs"]["management_review_request_body"]["allOf"]
-                    if row.get("if", {}).get("properties", {}).get("management_operation", {}).get("const") == "join")
-        gate = join["then"]["properties"]["target"]["properties"]["event"]
-        validator = Draft202012Validator({"$id": schema["$id"], **gate}, registry=self.registry)
-        self.assertTrue(validator.is_valid({"kind": "ak.member.state"}))
-        self.assertFalse(validator.is_valid({"kind": "ak.profile.create"}))
+        def admits(action, kind):
+            return kind in actions[action]["target_event_kinds"]
+
+        self.assertTrue(admits("ak.applet.join", "ak.member.state"))
+        self.assertFalse(admits("ak.applet.join", "ak.profile.create"))
+        self.assertNotIn("management_review", " ".join(
+            op["operation_id"] for op in self.catalog["operation_registry"]["operations"]
+        ))
 
     def test_first_device_and_service_child_have_a_real_transport_carrier(self):
         operations = {o["operation_id"]: o for o in self.catalog["operation_registry"]["operations"]}
@@ -455,9 +479,9 @@ class ManagedGovernanceTests(unittest.TestCase):
     def test_device_allowlist_content_supply_and_no_admin_recovery(self):
         contract = json.loads((ART / "registry/applet-managed-authority-registry.json").read_text(encoding="utf-8"))
         allowed = contract["device_authentication"]["operations"]
-        for operation in ["ak.self.keys.keypackages.upload.create.v1", "ak.self.keys.keypackages.read.claim.v1",
+        for operation in ["ak.self.keys.keypackages.command.upload.v1", "ak.self.keys.keypackage_claim.read.resolve.v1",
                           "ak.self.keys.keypackages.command.consume.v1", "ak.self.device_messages.read.list.v1",
-                          "ak.self.device_messages.command.ack.v1", "ak.self.mls.read.group_state_material.v1",
+                          "ak.self.device_messages.command.ack.v1", "ak.self.mls.group_state_material.read.resolve.v1",
                           "ak.self.blob.resource.get.v1", "ak.self.events.command.submit.v1"]:
             self.assertIn(operation, allowed)
         self.assertEqual(native_backup_device_permission_errors(contract), [])
@@ -468,8 +492,8 @@ class ManagedGovernanceTests(unittest.TestCase):
             self.assertEqual(action["category"], "service")
             self.assertEqual(action["event_mapping_kind"], "non_event_surface")
             self.assertEqual(action["target_event_kinds"], [])
-        self.assertNotIn("ak.self.keys.backups.command.delete.v1", allowed)
-        self.assertNotIn("ak.self.keys.backups.command.issue_delete_challenge.v1", allowed)
+        self.assertNotIn("ak.self.keys.backups.command.erase.v1", allowed)
+        self.assertNotIn("ak.self.keys.backup.delete_challenge.command.issue.v1", allowed)
         self.assertEqual(contract["personal_agent_source"], "owned_agent")
         self.assertFalse(contract["creation_scope_revoke_is_global_device_revoke"])
 
@@ -480,9 +504,9 @@ class ManagedGovernanceTests(unittest.TestCase):
                 changed = copy.deepcopy(contract)
                 changed["device_authentication"]["operations"].remove(operation)
                 self.assertTrue(native_backup_device_permission_errors(changed))
-        for operation in ("ak.self.keys.backups.command.delete.v1",
-                          "ak.self.keys.backups.command.issue_delete_challenge.v1",
-                          "ak.gate.account.command.pair_device.v1",
+        for operation in ("ak.self.keys.backups.command.erase.v1",
+                          "ak.self.keys.backup.delete_challenge.command.issue.v1",
+                          "ak.gate.account.device_pairing.command.approve.v1",
                           "ak.root.identity.recovery_session.command.create.v1"):
             with self.subTest(extra=operation):
                 changed = copy.deepcopy(contract)
@@ -505,10 +529,10 @@ class ManagedGovernanceTests(unittest.TestCase):
 
     def test_native_device_head_query_and_results_cannot_become_archive_sources(self):
         realm_actor = self.fixture["identities"]["bot"]["realm_actor_id"]
-        query = {"purpose": "series_predecessor", "realm_actor_id": realm_actor}
+        query = {"query_kind": "series_predecessor", "realm_actor_id": realm_actor}
         validator = self.validator("keys-operations.schema.json", "#/$defs/keys_backups_list_query/oneOf/1")
         self.assertTrue(validator.is_valid(query))
-        for key, value in (("purpose", "archive_inventory"), ("cursor", "opaque"), ("limit", 1),
+        for key, value in (("query_kind", "archive_inventory"), ("cursor", "opaque"), ("limit", 1),
                            ("series_id", "ak:backup_series:01904100-0000-7000-8000-000000000001"),
                            ("backup_kind", "secret_storage"), ("native_source", {}),
                            ("full_source", True), ("agent_id", realm_actor["principal_id"])):

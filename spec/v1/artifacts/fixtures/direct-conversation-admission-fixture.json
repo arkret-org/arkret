@@ -25,7 +25,7 @@
         },
         {
           "case_id": "binding_wrong_group_state_rejects",
-          "mutation": "initial_exact_pair_group_state_ref",
+          "mutation": "initial_exact_pair_group_state_event_id",
           "expected_reason_code": "direct_conversation_binding_invalid"
         }
       ]

@@ -196,27 +196,27 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         return
 
     peer = defs["peer_submit_request_body"]
-    branch = peer.get("properties", {}).get("branch", {}) if isinstance(peer, dict) else {}
+    branch = peer.get("properties", {}).get("submission_kind", {}) if isinstance(peer, dict) else {}
     if branch.get("enum") != ["authority_forward", "committed_replication", "registered_atomic_unit"]:
         _fail(lint, SCHEMA, "peer_submit_request_body branch enum must be the exact closed three-value list")
-    if peer.get("additionalProperties") is not False or _required(peer) != {"branch"}:
+    if peer.get("additionalProperties") is not False or _required(peer) != {"submission_kind"}:
         _fail(lint, SCHEMA, "peer_submit_request_body must be closed with branch as its common required field")
     branches = peer.get("oneOf") if isinstance(peer, dict) else None
     if not isinstance(branches, list) or len(branches) != 6:
         _fail(lint, SCHEMA, "peer_submit_request_body must have four authority-forward alternatives plus replication and atomic-unit alternatives")
     else:
-        constants = [item.get("properties", {}).get("branch", {}).get("const") for item in branches if isinstance(item, dict)]
+        constants = [item.get("properties", {}).get("submission_kind", {}).get("const") for item in branches if isinstance(item, dict)]
         if constants != ["authority_forward", "authority_forward", "authority_forward", "committed_replication", "registered_atomic_unit", "authority_forward"]:
             _fail(lint, SCHEMA, "peer_submit_request_body alternatives drift from the registered branch partition")
         allowed_fields = (
-            {"branch", "event_submission", "mls_group_state_material", "content_backup_sources", "producer_device_evidence", "producer_agent_evidence", "successor_device_evidence"},
-            {"branch", "mls_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "producer_device_evidence", "producer_agent_evidence"},
-            {"branch", "atomic_submission", "content_backup_sources", "producer_device_evidence"},
-            {"branch", "replications"},
-            {"branch", "unit"},
-            {"branch", "direct_conversation_founding_forward"},
+            {"submission_kind", "service_resolutions", "event_submission", "mls_group_state_material", "content_backup_sources", "producer_device_evidence", "producer_agent_evidence", "successor_device_evidence"},
+            {"submission_kind", "service_resolutions", "mls_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "producer_device_evidence", "producer_agent_evidence"},
+            {"submission_kind", "service_resolutions", "atomic_submission", "content_backup_sources", "producer_device_evidence"},
+            {"submission_kind", "replications"},
+            {"submission_kind", "unit"},
+            {"submission_kind", "direct_conversation_founding_forward"},
         )
-        all_branch_fields = {"event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "successor_device_evidence", "direct_conversation_founding_forward"}
+        all_branch_fields = {"service_resolutions", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "successor_device_evidence", "direct_conversation_founding_forward"}
         for index, (item, allowed) in enumerate(zip(branches, allowed_fields, strict=True)):
             forbidden = {
                 next(iter(_required(candidate)))
@@ -227,7 +227,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
                 _fail(lint, SCHEMA, f"peer_submit_request_body alternative {index} must reject every cross-branch field")
 
     peer_properties = peer.get("properties", {})
-    if set(peer_properties) != {"branch", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "successor_device_evidence", "direct_conversation_founding_forward"}:
+    if set(peer_properties) != {"submission_kind", "service_resolutions", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "successor_device_evidence", "direct_conversation_founding_forward"}:
         _fail(lint, SCHEMA, "peer_submit_request_body properties must be the exact branch field set")
     add_claim_sources = peer_properties.get("mls_add_claim_sources", {})
     if add_claim_sources.get("minItems") != 1 or add_claim_sources.get("maxItems") != 1000 or add_claim_sources.get("uniqueItems") is not True or _ref_name(add_claim_sources.get("items")) != "#/$defs/mls_add_claim_source":
@@ -251,9 +251,9 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         rule=successor_rules[0]
         condition=rule.get("if",{})
         event_kind=condition.get("properties",{}).get("event_submission",{}).get("properties",{}).get("event",{}).get("properties",{}).get("kind",{}).get("const")
-        branch_kind=condition.get("properties",{}).get("branch",{}).get("const")
+        branch_kind=condition.get("properties",{}).get("submission_kind",{}).get("const")
         if (event_kind!="ak.realm.owner.transfer" or branch_kind!="authority_forward"
-                or _required(condition)!={"branch","event_submission"}
+                or _required(condition)!={"submission_kind","event_submission"}
                 or _required(rule.get("else",{}).get("not",{}))!={"successor_device_evidence"}):
             _fail(lint, SCHEMA, "successor_device_evidence is required for only owner-transfer single forward and forbidden elsewhere")
     if _ref_name(peer_properties.get("mls_group_state_material")) != "#/$defs/mls_group_state_material":
@@ -270,7 +270,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         if kind_const != "ak.mls.genesis" or _required(genesis_rule.get("then", {})) != {"mls_group_state_material"} or _required(genesis_rule.get("else", {}).get("not", {})) != {"mls_group_state_material"}:
             _fail(lint, SCHEMA, "the Event kind alone must decide mls_group_state_material: required for ak.mls.genesis, forbidden otherwise")
         if len(branches) > 1:
-            if _required(branches[1]) != {"branch", "mls_submission", "mls_group_state_material"}:
+            if _required(branches[1]) != {"submission_kind", "mls_submission", "mls_group_state_material"}:
                 _fail(lint, SCHEMA, "every forwarded MLS Commit requires exact mls_group_state_material")
             nested_mls_forbid = branches[1].get("properties", {}).get("mls_submission", {}).get("not", {})
             if _required(nested_mls_forbid) != {"mls_group_state_material"}:
@@ -301,20 +301,20 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
     committed = defs["committed_event_submission"]
     if _required(committed) != {"event_submission", "source_commit"} or committed.get("additionalProperties") is not False:
         _fail(lint, SCHEMA, "committed_event_submission must be closed EventAdmissionSubmission + source_commit")
-    if set(committed.get("properties", {})) != {"event_submission", "source_commit", "genesis_event_ref", "welcomes", "producer_signer_fact", "join_admission_receipt_digest"}:
+    if set(committed.get("properties", {})) != {"event_submission", "source_commit", "genesis_event_id", "welcomes", "producer_signer_fact", "join_admission_receipt_digest"}:
         _fail(lint, SCHEMA, "committed_event_submission properties must be the Event pair plus the MLS Commit Genesis ref, welcomes and original Human fact carriers, with no echoes or hints")
-    if _ref_name(committed.get("properties", {}).get("genesis_event_ref")) != "./common-ids.schema.json#/$defs/event_id":
-        _fail(lint, SCHEMA, "committed_event_submission.genesis_event_ref must be a canonical EventId")
+    if _ref_name(committed.get("properties", {}).get("genesis_event_id")) != "./common-ids.schema.json#/$defs/event_id":
+        _fail(lint, SCHEMA, "committed_event_submission.genesis_event_id must be a canonical EventId")
     genesis_rules = [
         rule for rule in committed.get("allOf", [])
-        if isinstance(rule, dict) and _required(rule.get("then", {})) == {"genesis_event_ref"}
+        if isinstance(rule, dict) and _required(rule.get("then", {})) == {"genesis_event_id"}
     ]
-    if len(genesis_rules) != 1 or _required(genesis_rules[0].get("else", {}).get("not", {})) != {"genesis_event_ref"}:
-        _fail(lint, SCHEMA, "only an MLS Commit may carry required immutable genesis_event_ref")
+    if len(genesis_rules) != 1 or _required(genesis_rules[0].get("else", {}).get("not", {})) != {"genesis_event_id"}:
+        _fail(lint, SCHEMA, "only an MLS Commit may carry required immutable genesis_event_id")
     else:
         kind = genesis_rules[0].get("if", {}).get("properties", {}).get("event_submission", {}).get("properties", {}).get("event", {}).get("properties", {}).get("kind", {}).get("const")
         if kind != "ak.mls.commit":
-            _fail(lint, SCHEMA, "genesis_event_ref presence must be decided by ak.mls.commit Event kind")
+            _fail(lint, SCHEMA, "genesis_event_id presence must be decided by ak.mls.commit Event kind")
     welcomes = committed.get("properties", {}).get("welcomes", {})
     if welcomes.get("minItems") != 1 or _ref_name(welcomes.get("items")) != "./mls-welcome-delivery.schema.json":
         _fail(lint, SCHEMA, "committed_event_submission.welcomes must be a non-empty array of exact MlsWelcomeDelivery objects")
@@ -334,10 +334,10 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
 
     replication_outcome = defs["peer_committed_replication_response_body"]
     outcome_properties = replication_outcome.get("properties", {})
-    if set(outcome_properties) != {"branch", "replication_outcomes"}:
+    if set(outcome_properties) != {"submission_kind", "replication_outcomes"}:
         _fail(lint, SCHEMA, "replication outcome properties must be exactly branch and replication_outcomes")
     outcomes = outcome_properties.get("replication_outcomes", {})
-    if _required(replication_outcome) != {"branch", "replication_outcomes"}:
+    if _required(replication_outcome) != {"submission_kind", "replication_outcomes"}:
         _fail(lint, SCHEMA, "replication outcome must require only branch and replication_outcomes")
     if outcomes.get("minItems") != 1 or outcomes.get("maxItems") != 100 or _ref_name(outcomes.get("items")) != "#/$defs/committed_event_replication_outcome":
         _fail(lint, SCHEMA, "replication outcome must return 1..100 same-order typed replication_outcomes")
@@ -410,8 +410,8 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             _fail(lint, CONTRACT, "peer submit must use endpoint-specific request/outcome refs")
         effect = peer_row.get("durable_effect", {})
         effect_branches = effect.get("effect_branches", []) if isinstance(effect, dict) else []
-        if effect.get("kind") != "branched" or effect.get("discriminator", {}).get("request_path") != "/branch" or len(effect_branches) != 3:
-            _fail(lint, CONTRACT, "peer durable effect must branch exactly on /branch")
+        if effect.get("kind") != "branched" or effect.get("discriminator", {}).get("request_path") != "/submission_kind" or len(effect_branches) != 3:
+            _fail(lint, CONTRACT, "peer durable effect must branch exactly on /submission_kind")
         else:
             if effect_branches[0].get("equals") != "authority_forward" or effect_branches[0].get("effect", {}).get("kind") != "event_log":
                 _fail(lint, CONTRACT, "authority_forward must be the only event_log branch")
@@ -538,7 +538,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
     )
 
     founding_slot_description = str(
-        defs["direct_conversation_founding_unit_submission"].get("properties", {}).get("idempotency_key", {}).get("description", "")
+        defs["direct_conversation_founding_unit_submission"].get("description", "")
     )
     _check_founding_commit_only_surface(
         lint,

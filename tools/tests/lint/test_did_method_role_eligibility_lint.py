@@ -16,7 +16,7 @@ PROFILES_PATH = (
     ROOT / "spec" / "v1" / "artifacts" / "profiles" / "conformance-profiles.json"
 ).resolve()
 ADAPTERS_PATH = (
-    ROOT / "spec" / "v1" / "artifacts" / "registry" / "did-method-adapter-registry.json"
+    ROOT / "spec" / "v1" / "artifacts" / "registry" / "contract-registry.json"
 ).resolve()
 
 
@@ -29,7 +29,7 @@ class PrincipalMethodAllowlistLintTest(unittest.TestCase):
         adapters = copy.deepcopy(
             original_load_json(lint_artifacts.Lint(), ADAPTERS_PATH)
         )
-        mutate(profiles, adapters)
+        mutate(profiles, adapters["did_method_adapter_registry"])
 
         def load_json_with_mutation(lint, path):
             if path.resolve() == PROFILES_PATH:

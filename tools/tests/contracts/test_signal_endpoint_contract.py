@@ -46,11 +46,11 @@ class SignalEndpointContractTest(unittest.TestCase):
     def test_each_endpoint_field_independently_separates_keys(self):
         cases = [("human_phone", "human_other_actor", "actor_id"),
                  ("human_phone", "human_other_station", "actor_id"),
-                 ("human_phone", "human_reauthorized", "authorization_event_ref"),
+                 ("human_phone", "human_reauthorized", "authorization_event_id"),
                  ("human_phone", "human_new_leaf_key", "signature_key_base64url"),
                  ("agent_old", "agent_new_key", "signature_key_base64url"),
                  ("agent_old", "agent_new_method", "endpoint"),
-                 ("agent_old", "agent_reauthorized", "authorization_event_ref")]
+                 ("agent_old", "agent_reauthorized", "authorization_event_id")]
         for left, right, changed in cases:
             with self.subTest(case=right):
                 a, b = self.endpoint(left), self.endpoint(right)

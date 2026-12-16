@@ -212,7 +212,7 @@ Sovereign deployment 不增加 Realm 类型或 Realm hosting authority。实现�
         "initial_join_rule": "invite",
         "initial_history_access": "since_join",
         "initial_discoverability": "invite_only",
-        "initial_encryption_backup_strategy": "ak.encryption_backup.epoch_content_roots.v1"
+        "initial_encryption_backup_policy": "ak.encryption_backup.epoch_content_roots.v1"
       }
     }
   },
@@ -249,7 +249,7 @@ Sovereign deployment 不增加 Realm 类型或 Realm hosting authority。实现�
       "value": {
         "discoverability": "unlisted",
         "directory_visibility": {
-          "public_directory": false
+          "public_directory_listed": false
         }
       }
     }
@@ -258,7 +258,7 @@ Sovereign deployment 不增加 Realm 类型或 Realm hosting authority。实现�
     "kind": "ak.member.state",
     "payload": {
       "realm_id": "ak:realm:AT_SiZlQ_-94UNHCwJMH62ckd3G0BPmq-EeRbqXfjh-W",
-      "member_id": {
+      "member_actor_id": {
         "kind": "account",
         "account_id": {
           "principal_id": "ak:did_core:webvh:zGsmzvyUSDby8As5bHG3kAtWL",
@@ -279,7 +279,7 @@ Sovereign deployment 不增加 Realm 类型或 Realm hosting authority。实现�
 - `history_access=since_join`
 - 在 Realm 建立后立即提交该 scope 的 `ak.mls.genesis`，把 scope 不可逆激活为 standard RFC 9420
 - `federation_policy=restricted`；允许的外部 peer 由 [`federation.md`](./federation.md) §3.4 的部署本地 peer policy / allowlist 控制
-- `ak.realm.discovery.directory_visibility.public_directory=false`
+- `ak.realm.discovery.directory_visibility.public_directory_listed=false`
 - 默认禁用 reshare / export
 - 默认禁用 applet / agent，需显式授权方可使用
 
@@ -312,7 +312,7 @@ Sovereign deployment 不增加 Realm 类型或 Realm hosting authority。实现�
   "claim_kind": "external_organization_authorization",
   "issuer": "ak:did_core:webvh:zGsmzvyUSDby8As5bHG3kAtWL",
   "subject": "ak:did_core:webvh:zGTog8Hi4N3h8YrvWRQ2Lr3RP",
-  "claim_scope": {
+  "authorization_scope": {
     "realm_id": "ak:realm:AdWzSfd6qUSWZ7yTEm3s-ICCpjkzBWzz2DrtY8FQvjIv",
     "roles": [
       "contractor_reviewer"
@@ -352,7 +352,7 @@ Sovereign deployment 不增加 Realm 类型或 Realm hosting authority。实现�
 | 创建 enclave 内 Collaboration Realm | `ak.self.events.command.submit.v1` 提交原子 `ak.realm.create → ak.realm.profile → ak.realm.policy_bundle → ak.realm.join_rule → ak.realm.history_access → ak.realm.discovery → creator ak.member.state{join}` | 不得调用私有 Realm create endpoint，也不得由 enclave 配置预置同一 `realm_id` |
 | 邀请与外部加入 | durable `ak.invite.create` / `ak.invite.accept`；私有投递使用 `ak.self.invites.command.dispatch.v1` 与 `ak.peer.invites.command.submit.v1` | invite locator、路由 token 与 receive policy 不进入 Realm Event；加入事实不存入部署私有 account/invite map |
 | 客户端提交与读取 | `ak.self.events.command.submit.v1`、`ak.self.committed_event.read.scan.v1`、`ak.self.committed_event.resource.get.v1`、`ak.self.committed_event.stream.subscribe.v1` | 这些 operation 访问 canonical Event store，不得切换到 `/_coland/*` shadow state |
-| Blob 进入目标域 | `ak.self.blob.upload.create.v1` 创建目标域 Blob，再由目标 Realm 的新 canonical Event 引用；读取使用 `ak.self.blob.resource.get.v1` | v1 没有“保留源 Event identity 的跨 Realm/跨区 Blob copy”operation；密钥不得随 export 泄露给非目标受众 |
+| Blob 进入目标域 | `ak.self.blob.command.upload.v1` 创建目标域 Blob，再由目标 Realm 的新 canonical Event 引用；读取使用 `ak.self.blob.resource.get.v1` | v1 没有“保留源 Event identity 的跨 Realm/跨区 Blob copy”operation；密钥不得随 export 泄露给非目标受众 |
 | Realm policy、组织关系与成员路由 | `ak.realm.policy_bundle`、`ak.realm.discovery`、`ak.realm.organization`、`ak.member.state` | deployment profile、organization relationship、governance Station 与成员 Station routing 各自保持 §3.2 的边界 |
 | 源 Realm 内撤回/隔离 | `ak.message.redact`、`ak.redaction`、committed `ak.moderation.decision` / `ak.moderation.decision.lift` / `ak.moderation.review.resolve` | 这些 Event 只改变其所在 scope 的状态；不构成“已净化导出包”或跨区传输许可 |
 
@@ -434,6 +434,6 @@ ServiceDescribe 只有在同一实现已用上述标准 operation/Event 完成 l
 
 ### 11.1 联邦诊断与 high-assurance 边界
 
-sovereign / regulated 部署 MUST 对 authority bundle、StreamCommit 签名、authority generation continuity 与同 stream `previous_commit_ref` 连续性执行完整验证。缺失 commit 前缀或当前 authority 资料时 fail closed，并通过 exact committed-ref 拉取补齐；协议不定义基于多头集合比较的 governance Station reconciliation。
+sovereign / regulated 部署 MUST 对 authority bundle、StreamCommit 签名、authority generation continuity 与同 stream `previous_commit_id` 连续性执行完整验证。缺失 commit 前缀或当前 authority 资料时 fail closed，并通过 exact committed-ref 拉取补齐；协议不定义基于多头集合比较的 governance Station reconciliation。
 
 `federation_policy=closed` 只限制网络可达性与 peer allowlist，不把任何 service、receipt 或 witness 升级成历史完整性权威。checkpoint/root、duplicate outcome、StreamCommit、Snapshot 与 witness receipt 都只能验证各自已观察、已列出的视图。实现 MUST NOT 宣称它们能证明“对方没藏分支”；已知缺口恢复依赖 durable outbox、known-ID/dependency resolve 与 admission，未知 withholding 在 v1 中没有 completeness 证明。

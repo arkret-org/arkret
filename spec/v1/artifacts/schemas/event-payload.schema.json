@@ -49,9 +49,6 @@
         "tombstone": {
           "const": true
         },
-        "updated_at": {
-          "$ref": "#/$defs/timestamp"
-        },
         "expected_server_revision": {
           "type": "integer",
           "minimum": 0,
@@ -121,7 +118,7 @@
           ]
         },
         "expected_state_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "expected_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
@@ -231,8 +228,7 @@
         "proposed_action",
         "target",
         "request_canonical_digest",
-        "expires_at",
-        "created_at"
+        "expires_at"
       ],
       "properties": {
         "request_id": {
@@ -262,12 +258,9 @@
           "$ref": "#/$defs/agent_action_target"
         },
         "request_canonical_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "expires_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "created_at": {
           "$ref": "#/$defs/timestamp"
         }
       },
@@ -391,7 +384,7 @@
         },
         "public_key": {
           "$ref": "./agent-operations.schema.json#/$defs/agent_runtime_public_key",
-          "description": "The complete canonical Ed25519 signing key authenticated by this Event. kid MUST equal verification_method; key decodes to exactly 32 bytes. No second controller signature or independently authored key digest exists."
+          "description": "The complete canonical Ed25519 signing key authenticated by this Event. verification_method MUST equal verification_method; key decodes to exactly 32 bytes. No second controller signature or independently authored key digest exists."
         },
         "accountable_principal_id": {
           "$ref": "#/$defs/did_core_id"
@@ -411,21 +404,21 @@
         },
         "supersedes": {
           "type": "array",
-          "description": "Exact complete signed active authorization basis at first acceptance, sorted byte-lexicographically by (key_id, authorized_event_ref). Each original accepted authorization Event identifies its immutable add dot; the verifier independently checks its covering StreamCommit, relevant typed current revision and current active set in the same confirmation transaction. No separate expected_commit_id wire member exists for this family. Omit exactly when the active set is empty; after revoke, reattach follows the registered fresh pairing and activation fence. Same-key reauthorization requires a current active key and names every old dot. Remove observed old-key typed results atomically and add one replacement; stale basis fails closed, and historical rows or prior pairing receipts never restore a revoked key.",
+          "description": "Exact complete signed active authorization basis at first acceptance, sorted byte-lexicographically by (key_id, authorized_event_id). Each original accepted authorization Event identifies its immutable add dot; the verifier independently checks its covering StreamCommit, relevant typed current revision and current active set in the same confirmation transaction. No separate expected_commit_id wire member exists for this family. Omit exactly when the active set is empty; after revoke, reattach follows the registered fresh pairing and activation fence. Same-key reauthorization requires a current active key and names every old dot. Remove observed old-key typed results atomically and add one replacement; stale basis fails closed, and historical rows or prior pairing receipts never restore a revoked key.",
           "minItems": 1,
           "uniqueItems": true,
           "items": {
             "type": "object",
             "required": [
               "key_id",
-              "authorized_event_ref"
+              "authorized_event_id"
             ],
             "properties": {
               "key_id": {
                 "$ref": "#/$defs/agent_key_id"
               },
-              "authorized_event_ref": {
-                "$ref": "#/$defs/event_ref",
+              "authorized_event_id": {
+                "$ref": "#/$defs/event_id",
                 "x-arkret-preimage-commitment": "fixed_event"
               }
             },
@@ -856,7 +849,7 @@
           "$ref": "./sidecar-exchange-control.schema.json"
         },
         "participant_authority_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "audience_revision": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
@@ -912,7 +905,6 @@
       "description": "Payload for ak.applet.bridge_error. Durable Realm-history Event recording a bridge / external-network failure. Field table: zh/extensions/applet-schema.md §7. MUST bind realm_id, failed_transaction_ref, retriable, and visibility_scope; missing any required field MUST be rejected as schema_violation. MUST NOT inline unauthorized external plaintext.",
       "required": [
         "applet_id",
-        "realm_id",
         "failed_transaction_ref",
         "error_class",
         "error_code",
@@ -923,9 +915,6 @@
         "applet_id": {
           "$ref": "./common-ids.schema.json#/$defs/applet_id"
         },
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
         "failed_transaction_ref": {
           "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref",
           "description": "Reference to the failed transaction / source Event. MUST NOT inline unauthorized external plaintext."
@@ -934,7 +923,7 @@
           "type": "string",
           "enum": [
             "external_network",
-            "auth",
+            "authentication",
             "schema",
             "rate_limit",
             "policy"
@@ -987,15 +976,14 @@
         "claimed_profiles",
         "protocols",
         "namespaces",
-        "receive_events",
-        "receive_signals",
+        "events_subscribed",
+        "signals_subscribed",
         "rate_limited",
         "requested_scopes",
         "registration_epoch",
         "webhook_signature_policy",
         "manifest",
-        "proof",
-        "created_at"
+        "proof"
       ],
       "properties": {
         "applet_id": {
@@ -1049,10 +1037,10 @@
           "$ref": "applet-package.schema.json#/$defs/applet_namespaces",
           "description": "Realm/portal and handle routing claims only. Actor DID namespaces are not registered; identity and delegation are verified from accepted creation/current manager and actual grants."
         },
-        "receive_events": {
+        "events_subscribed": {
           "type": "boolean"
         },
-        "receive_signals": {
+        "signals_subscribed": {
           "type": "boolean"
         },
         "rate_limited": {
@@ -1066,7 +1054,7 @@
           "uniqueItems": true
         },
         "registration_epoch": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "webhook_signature_policy": {
           "$ref": "applet-package.schema.json#/$defs/webhook_signature_policy",
@@ -1119,9 +1107,6 @@
         "proof": {
           "$ref": "applet-package.schema.json#/$defs/detached_proof",
           "description": "Exact controller-DID detached package proof copied from the accepted Applet package. payload_digest binds the canonical package, while the enclosing formal registration Event has its own unique producer proof and signer-resolution evidence."
-        },
-        "created_at": {
-          "$ref": "#/$defs/timestamp"
         }
       },
       "additionalProperties": false
@@ -1162,7 +1147,6 @@
       "description": "Strict audit payload for the remaining registered access purposes. No watch audit or private-watch enumeration authority.",
       "required": [
         "access_kind",
-        "writer_actor_id",
         "target_ref",
         "purpose",
         "accessed_at"
@@ -1176,9 +1160,6 @@
             "other"
           ]
         },
-        "writer_actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/actor_id"
-        },
         "target_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
@@ -1186,7 +1167,7 @@
           "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref"
         },
         "late_recovery_original_event_id": {
-          "$ref": "#/$defs/event_ref",
+          "$ref": "#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event",
           "description": "Required when access_kind=e2ee_late_recovery; identifies the original encrypted event recorded by this audit marker. The marker is not historical membership proof, an epoch-to-commit proof, a decrypt-success receipt, or authorization to reveal plaintext. Ordinary verified MLS pending-decrypt retry remains separate."
         },
@@ -1280,13 +1261,13 @@
         "media": {
           "type": "object",
           "properties": {
-            "audio": {
+            "audio_enabled": {
               "type": "boolean"
             },
-            "video": {
+            "video_enabled": {
               "type": "boolean"
             },
-            "screen": {
+            "screen_share_enabled": {
               "type": "boolean"
             }
           },
@@ -1340,9 +1321,9 @@
           "properties": {
             "media": {
               "required": [
-                "audio",
-                "video",
-                "screen"
+                "audio_enabled",
+                "video_enabled",
+                "screen_share_enabled"
               ]
             }
           }
@@ -1356,9 +1337,9 @@
           "properties": {
             "media": {
               "required": [
-                "audio",
-                "video",
-                "screen"
+                "audio_enabled",
+                "video_enabled",
+                "screen_share_enabled"
               ]
             }
           }
@@ -1376,7 +1357,7 @@
         "recording_id",
         "capture_producer",
         "capture_kind",
-        "mode",
+        "recording_media_kind",
         "visible_notice",
         "capture_metadata"
       ],
@@ -1401,7 +1382,7 @@
           ],
           "description": "Whether this start event opens a recording or a transcription segment. REQUIRED: it selects the target capture current state family (call_recording vs call_transcript) in the registered current state contract, so it MUST NOT be inferred from a missing-field default."
         },
-        "mode": {
+        "recording_media_kind": {
           "type": "string",
           "enum": [
             "audio",
@@ -1654,10 +1635,10 @@
         "focus": {
           "type": "object",
           "required": [
-            "mode"
+            "call_topology_kind"
           ],
           "properties": {
-            "mode": {
+            "call_topology_kind": {
               "type": "string",
               "enum": [
                 "p2p",
@@ -1710,7 +1691,7 @@
                   "description": "Canonical artifact metadata for recording_transition.to=ready. It binds the Arkret blob, recording exporter context, retention policy and deletion audit surface."
                 },
                 "recording_start_event_id": {
-                  "$ref": "#/$defs/event_ref",
+                  "$ref": "#/$defs/event_id",
                   "x-arkret-preimage-commitment": "fixed_event"
                 },
                 "failure_reason_code": {
@@ -1718,7 +1699,7 @@
                   "description": "Machine reason for recording_state=failed."
                 },
                 "recording_stop_event_id": {
-                  "$ref": "#/$defs/event_ref",
+                  "$ref": "#/$defs/event_id",
                   "x-arkret-preimage-commitment": "fixed_event"
                 }
               },
@@ -1905,7 +1886,7 @@
                   "$ref": "./call-transcript-artifact.schema.json"
                 },
                 "transcript_start_event_id": {
-                  "$ref": "#/$defs/event_ref",
+                  "$ref": "#/$defs/event_id",
                   "x-arkret-preimage-commitment": "fixed_event"
                 },
                 "failure_reason_code": {
@@ -1913,7 +1894,7 @@
                   "description": "Machine reason for transcript_state=failed."
                 },
                 "transcript_stop_event_id": {
-                  "$ref": "#/$defs/event_ref",
+                  "$ref": "#/$defs/event_id",
                   "x-arkret-preimage-commitment": "fixed_event"
                 }
               },
@@ -1996,7 +1977,7 @@
                     ],
                     "properties": {
                       "transcript_start_event_id": {
-                        "$ref": "#/$defs/event_ref",
+                        "$ref": "#/$defs/event_id",
                         "x-arkret-preimage-commitment": "fixed_event"
                       },
                       "failure_reason_code": {
@@ -2004,7 +1985,7 @@
                         "description": "Machine reason for transcript_state=failed."
                       },
                       "transcript_stop_event_id": {
-                        "$ref": "#/$defs/event_ref",
+                        "$ref": "#/$defs/event_id",
                         "x-arkret-preimage-commitment": "fixed_event"
                       }
                     },
@@ -2259,13 +2240,13 @@
       "required": [
         "grant"
       ],
-      "description": "Canonical ak.capability.grant genesis payload. Both top-level grant_id and grant.id are forbidden because the durable GrantId is derived by retyping this Event's event_id. status, authority_depth and authority_root_ref are reducer-derived and forbidden in this closed authoring shape. issuer_id and a concrete subject are already exact ActorIds; no parallel Station sidecar is permitted. issuer_authority_refs is signed semantic lineage and cannot carry expected_commit_id, auth_state_digest or a Station-local commit basis; current authority is checked by the governing Station at acceptance. The Event envelope proof is the sole durable issuer signature.",
+      "description": "Canonical ak.capability.grant genesis payload. Both top-level grant_id and grant.id are forbidden because the durable GrantId is derived by retyping this Event's event_id. status, authority_depth and authority_root_ref are reducer-derived and forbidden in this closed authoring shape. issuer_actor_id and a concrete subject are already exact ActorIds; no parallel Station sidecar is permitted. issuer_authority_refs is signed semantic lineage and cannot carry expected_commit_id, auth_state_digest or a Station-local commit basis; current authority is checked by the governing Station at acceptance. The Event envelope proof is the sole durable issuer signature.",
       "properties": {
         "grant": {
           "type": "object",
           "required": [
             "schema",
-            "issuer_id",
+            "issuer_actor_id",
             "subject",
             "actions",
             "resources",
@@ -2279,8 +2260,8 @@
             "realm_id": {
               "$ref": "./capability-grant.schema.json#/properties/realm_id"
             },
-            "issuer_id": {
-              "$ref": "./capability-grant.schema.json#/properties/issuer_id"
+            "issuer_actor_id": {
+              "$ref": "./capability-grant.schema.json#/properties/issuer_actor_id"
             },
             "subject": {
               "$ref": "./capability-grant.schema.json#/properties/subject"
@@ -2322,7 +2303,7 @@
                   "realm_id"
                 ],
                 "properties": {
-                  "issuer_id": {
+                  "issuer_actor_id": {
                     "$ref": "./common-ids.schema.json#/$defs/actor_id",
                     "type": "object",
                     "required": [
@@ -2555,7 +2536,7 @@
         "version",
         "peer",
         "contact_round_id",
-        "request_event_ref",
+        "request_event_id",
         "request_acceptance_receipt_digest",
         "granted_to_peer_scopes"
       ],
@@ -2571,7 +2552,7 @@
           "minimum": 1,
           "maximum": 9007199254740991
         },
-        "predecessor_event_ref": {
+        "predecessor_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
@@ -2579,14 +2560,14 @@
           "$ref": "./contact-operations.schema.json#/$defs/contact_peer"
         },
         "contact_round_id": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
-        "request_event_ref": {
-          "$ref": "#/$defs/event_ref",
+        "request_event_id": {
+          "$ref": "#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
         "request_acceptance_receipt_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "granted_to_peer_scopes": {
           "$ref": "./contact-operations.schema.json#/$defs/contact_scopes"
@@ -2608,13 +2589,13 @@
           "then": {
             "not": {
               "required": [
-                "predecessor_event_ref"
+                "predecessor_event_id"
               ]
             }
           },
           "else": {
             "required": [
-              "predecessor_event_ref"
+              "predecessor_event_id"
             ]
           }
         }
@@ -2627,7 +2608,7 @@
         "trust_domain_id",
         "version",
         "peer",
-        "request_event_ref",
+        "request_event_id",
         "request_acceptance_receipt_digest"
       ],
       "properties": {
@@ -2642,19 +2623,19 @@
           "minimum": 1,
           "maximum": 9007199254740991
         },
-        "predecessor_event_ref": {
+        "predecessor_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
         "peer": {
           "$ref": "./contact-operations.schema.json#/$defs/contact_peer"
         },
-        "request_event_ref": {
-          "$ref": "#/$defs/event_ref",
+        "request_event_id": {
+          "$ref": "#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
         "request_acceptance_receipt_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "reason": {
           "type": "string"
@@ -2676,13 +2657,13 @@
           "then": {
             "not": {
               "required": [
-                "predecessor_event_ref"
+                "predecessor_event_id"
               ]
             }
           },
           "else": {
             "required": [
-              "predecessor_event_ref"
+              "predecessor_event_id"
             ]
           }
         }
@@ -2710,7 +2691,7 @@
           "minimum": 1,
           "maximum": 9007199254740991
         },
-        "predecessor_event_ref": {
+        "predecessor_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
@@ -2721,8 +2702,8 @@
           "$ref": "./contact-operations.schema.json#/$defs/contact_scopes"
         },
         "introduction_evidence_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
-          "description": "Required digest of the exact private introduction_evidence carried by the request branch of ak.peer.contacts.command.submit.v1. Raw evidence is not written into the contact fact log."
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
+          "description": "Required digest of the exact private introduction_evidence carried by the request branch of ak.peer.contact.command.submit.v1. Raw evidence is not written into the contact fact log."
         },
         "message": {
           "$ref": "./contact-operations.schema.json#/$defs/contact_request_message"
@@ -2744,13 +2725,13 @@
           "then": {
             "not": {
               "required": [
-                "predecessor_event_ref"
+                "predecessor_event_id"
               ]
             }
           },
           "else": {
             "required": [
-              "predecessor_event_ref"
+              "predecessor_event_id"
             ]
           }
         }
@@ -2766,7 +2747,7 @@
         "trust_domain_id",
         "initial_contact_round_id",
         "version",
-        "predecessor_event_ref",
+        "predecessor_event_id",
         "peer",
         "contact_round_id"
       ],
@@ -2782,15 +2763,15 @@
           "minimum": 1,
           "maximum": 9007199254740991
         },
-        "predecessor_event_ref": {
-          "$ref": "#/$defs/event_ref",
+        "predecessor_event_id": {
+          "$ref": "#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
         "peer": {
           "$ref": "./contact-operations.schema.json#/$defs/contact_peer"
         },
         "contact_round_id": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "reason": {
           "type": "string"
@@ -2812,251 +2793,14 @@
           "then": {
             "not": {
               "required": [
-                "predecessor_event_ref"
+                "predecessor_event_id"
               ]
             }
           },
           "else": {
             "required": [
-              "predecessor_event_ref"
+              "predecessor_event_id"
             ]
-          }
-        }
-      ]
-    },
-    "content_block": {
-      "type": "object",
-      "required": [
-        "kind",
-        "body"
-      ],
-      "properties": {
-        "kind": {
-          "$ref": "#/$defs/content_kind"
-        },
-        "body": {
-          "type": "string"
-        },
-        "format": {
-          "type": "string",
-          "enum": [
-            "plain",
-            "markdown",
-            "prosemirror_json"
-          ]
-        },
-        "formatted_body": {
-          "oneOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "object"
-            }
-          ]
-        },
-        "parts": {
-          "type": "array",
-          "items": {
-            "$ref": "./message.schema.json#/$defs/content_block",
-            "not": {
-              "properties": {
-                "kind": {
-                  "anyOf": [
-                    {
-                      "$ref": "./content-block-poll.schema.json#/$defs/poll_block/properties/kind"
-                    },
-                    {
-                      "$ref": "./content-block-poll.schema.json#/$defs/poll_response_block/properties/kind"
-                    },
-                    {
-                      "$ref": "./message.schema.json#/$defs/contact_verification_block/properties/kind"
-                    }
-                  ]
-                }
-              },
-              "required": [
-                "kind"
-              ]
-            }
-          }
-        },
-        "mentions": {
-          "type": "array",
-          "description": "Structured direct mention AST nodes for this Content Block. This is the only carrier of a direct mention: authorization, notification routing and audit attribution read the exclusive mention_node.subject_account_id or Realm-only subject_actor_id, and compare the complete identity (zh/models/strand-and-message.md §9.4.1-§9.4.2).",
-          "items": {
-            "$ref": "#/$defs/mention_node"
-          }
-        },
-        "audience_mentions": {
-          "type": "array",
-          "description": "Structured broadcast mention AST nodes for this Content Block (zh/models/strand-and-message.md §9.4.3).",
-          "items": {
-            "$ref": "#/$defs/audience_mention_node"
-          }
-        },
-        "attachments": {
-          "type": "array",
-          "maxItems": 32,
-          "description": "Profile-defined attachment hints. At most 32; canonical durable attachment relations SHOULD use Relation attached_to.",
-          "items": {
-            "type": "object"
-          }
-        },
-        "reply_context": {
-          "type": "object",
-          "properties": {
-            "message_ref": {
-              "$ref": "#/$defs/message_id"
-            },
-            "sender_actor_id": {
-              "$ref": "./common-ids.schema.json#/$defs/actor_id"
-            },
-            "excerpt": {
-              "type": "string"
-            }
-          },
-          "additionalProperties": true,
-          "not": {
-            "required": [
-              "type"
-            ]
-          }
-        }
-      },
-      "additionalProperties": true,
-      "not": {
-        "$comment": "Reject discriminator field name `type`, composite child array name `blocks`, and byte-count field `size`. The discriminator is `kind`, the composite child array is `parts`, and byte counts use `size_bytes` (see schemas/message.schema.json and forbidden-wire-fields.json `blocks/content_block_composite`).",
-        "anyOf": [
-          {
-            "required": [
-              "type"
-            ]
-          },
-          {
-            "required": [
-              "blocks"
-            ]
-          },
-          {
-            "required": [
-              "size"
-            ],
-            "$comment": "byte counts use size_bytes"
-          }
-        ]
-      },
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "kind": {
-                "const": "ak.content.composite"
-              }
-            },
-            "required": [
-              "kind"
-            ]
-          },
-          "then": {
-            "required": [
-              "parts"
-            ]
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "kind": {
-                "const": "ak.content.long_text"
-              }
-            },
-            "required": [
-              "kind"
-            ]
-          },
-          "then": {
-            "$ref": "#/$defs/content_block_long_text"
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "kind": {
-                "const": "ak.content.text"
-              }
-            },
-            "required": [
-              "kind"
-            ]
-          },
-          "then": {
-            "properties": {
-              "body": {
-                "maxLength": 262144,
-                "description": "Inline text body. Authoritative bound is 256 KiB UTF-8 bytes enforced by a byte validator; maxLength is a not-wider code-point fast bound. Longer bodies MUST use ak.content.long_text (zh/models/content-types.md section 4.1.4)."
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "kind": {
-                "const": "ak.content.forwarded"
-              }
-            },
-            "required": [
-              "kind"
-            ]
-          },
-          "then": {
-            "$ref": "./content-block-forwarded.schema.json"
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "kind": {
-                "$ref": "./content-block-poll.schema.json#/$defs/poll_block/properties/kind"
-              }
-            },
-            "required": [
-              "kind"
-            ]
-          },
-          "then": {
-            "$ref": "./content-block-poll.schema.json#/$defs/poll_block"
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "kind": {
-                "$ref": "./content-block-poll.schema.json#/$defs/poll_response_block/properties/kind"
-              }
-            },
-            "required": [
-              "kind"
-            ]
-          },
-          "then": {
-            "$ref": "./content-block-poll.schema.json#/$defs/poll_response_block"
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "kind": {
-                "$ref": "./message.schema.json#/$defs/contact_verification_block/properties/kind"
-              }
-            },
-            "required": [
-              "kind"
-            ]
-          },
-          "then": {
-            "$ref": "./message.schema.json#/$defs/contact_verification_block"
           }
         }
       ]
@@ -3160,12 +2904,12 @@
               "properties": {
                 "attachment": {
                   "properties": {
-                    "scheme": {
+                    "encryption_profile": {
                       "const": "ak.blob.stream_aead.v1"
                     }
                   },
                   "required": [
-                    "scheme"
+                    "encryption_profile"
                   ]
                 }
               }
@@ -3175,7 +2919,7 @@
                 "attachment": {
                   "required": [
                     "size_bytes",
-                    "scheme",
+                    "encryption_profile",
                     "segment_bytes"
                   ],
                   "properties": {
@@ -3255,7 +2999,7 @@
         "device_key_algorithm",
         "authorized_by",
         "authorization_binding_kind",
-        "authorized_generation_ref",
+        "authorized_device_generation",
         "not_before",
         "device_signature"
       ],
@@ -3295,8 +3039,8 @@
           ],
           "description": "Ordinary Account branches retain PCR genesis, recovery and paired-device rules. realm_managed_delegation is exclusive to a Realm actor in its owning private realm_control stream, with current controller authority and exact active installation at every authorized business scope."
         },
-        "authorized_generation_ref": {
-          "$ref": "./recovery-session.schema.json#/$defs/pcr_generation_ref",
+        "authorized_device_generation": {
+          "$ref": "./recovery-session.schema.json#/$defs/device_generation",
           "description": "Exact current Account PCR or Realm actor generation, never DID version. registration_anchor=1; pcr_recovery equals sibling reanchor new generation; accepted_device equals Account current generation; realm_managed_delegation equals the actor-local current generation and signed CAS. The Device possession transcript covers it except accepted_device, where the approving Device Event proof covers it."
         },
         "scopes": {
@@ -3325,8 +3069,8 @@
           "description": "Required by the pcr_recovery branch and omitted for registration_anchor, ordinary accepted_device pairing and realm_managed_delegation."
         },
         "pairing_challenge_transcript_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
-          "description": "Required only for accepted_device. SHA-256 typed digest of the complete canonical challenge descriptor authenticated by device_signature; the verifier persists the descriptor and rechecks the exact final AccountId and authorization core."
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
+          "description": "Approving device commitment to the complete server challenge. The candidate separately signs the original pre-allocation input."
         },
         "applet_id": {
           "$ref": "./common-ids.schema.json#/$defs/applet_id",
@@ -3344,6 +3088,9 @@
               "type": "null"
             }
           ]
+        },
+        "pairing_proof_context": {
+          "$ref": "./device-pairing.schema.json#/$defs/pairing_proof_context"
         }
       },
       "additionalProperties": false,
@@ -3361,13 +3108,23 @@
           },
           "then": {
             "required": [
-              "pairing_challenge_transcript_digest"
+              "pairing_challenge_transcript_digest",
+              "pairing_proof_context"
             ]
           },
           "else": {
             "not": {
-              "required": [
-                "pairing_challenge_transcript_digest"
+              "anyOf": [
+                {
+                  "required": [
+                    "pairing_challenge_transcript_digest"
+                  ]
+                },
+                {
+                  "required": [
+                    "pairing_proof_context"
+                  ]
+                }
               ]
             }
           }
@@ -3473,11 +3230,11 @@
         "account_id",
         "device_id",
         "push_route",
-        "push_target_id",
         "push_gateway_id",
         "encryption_key",
         "capabilities",
-        "expected_server_revision"
+        "expected_server_revision",
+        "registration_intent_digest"
       ],
       "properties": {
         "account_id": {
@@ -3489,9 +3246,6 @@
         "push_route": {
           "type": "string",
           "minLength": 1
-        },
-        "push_target_id": {
-          "$ref": "./common-ids.schema.json#/$defs/push_target_id"
         },
         "push_gateway_id": {
           "$ref": "#/$defs/did_core_id"
@@ -3513,6 +3267,11 @@
           "minimum": 0,
           "maximum": 9007199254740991,
           "description": "This is the Station-maintained monotone per-key counter of the server_revision_cas merge on the account-private face. It is a different mechanism from the shared face’s scalar expected_commit_id (StreamCommitId) and carries a different name so the two can never be compared against each other."
+        },
+        "registration_intent_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "Commitment to the operation and exact outer registration or unregistration request excluding the signed event, as defined by push-notifications.md section 3.1."
         }
       },
       "additionalProperties": false
@@ -3524,7 +3283,8 @@
         "device_id",
         "push_route",
         "revoked",
-        "expected_server_revision"
+        "expected_server_revision",
+        "registration_intent_digest"
       ],
       "properties": {
         "account_id": {
@@ -3548,6 +3308,11 @@
           "minimum": 0,
           "maximum": 9007199254740991,
           "description": "This is the Station-maintained monotone per-key counter of the server_revision_cas merge on the account-private face. It is a different mechanism from the shared face’s scalar expected_commit_id (StreamCommitId) and carries a different name so the two can never be compared against each other."
+        },
+        "registration_intent_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "Commitment to the operation and exact outer registration or unregistration request excluding the signed event, as defined by push-notifications.md section 3.1."
         }
       },
       "additionalProperties": false
@@ -3556,7 +3321,6 @@
       "type": "object",
       "description": "Closed account-local PCR recovery payload. The account authority is selected by the exact AccountId and one monotonic local device-generation CAS. PCR realm/checkpoint identifiers remain local recovery state and are not an external principal identity selector.",
       "required": [
-        "account_id",
         "recovery_authority_kind",
         "recovery_policy_id",
         "recovery_policy_revision",
@@ -3566,9 +3330,6 @@
         "replacement_authorize_payload_digest"
       ],
       "properties": {
-        "account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id"
-        },
         "recovery_authority_kind": {
           "type": "string",
           "enum": [
@@ -3601,11 +3362,11 @@
           "description": "Must be the immediate monotonic successor of previous_device_generation."
         },
         "did_root_evidence_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
           "description": "Required only when recovery_authority_kind=did_root; proves the optional factor enabled by the frozen PCR policy."
         },
         "replacement_authorize_payload_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
           "description": "canonical_digest of the replacement ak.device.authorize payload object, using the Realm live digest suite."
         }
       },
@@ -3690,7 +3451,7 @@
         "event_refs": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/event_ref"
+            "$ref": "#/$defs/event_id"
           },
           "minItems": 1,
           "uniqueItems": true
@@ -3746,12 +3507,10 @@
       "required": [
         "pair_key",
         "unordered_participant_ids",
-        "realm_id",
         "main_strand_id",
         "founding_unit_digest",
         "authorization_basis",
-        "initial_exact_pair_group_state_ref",
-        "created_at"
+        "initial_exact_pair_group_state_event_id"
       ],
       "properties": {
         "pair_key": {
@@ -3768,9 +3527,6 @@
           "maxItems": 2,
           "uniqueItems": true
         },
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
         "main_strand_id": {
           "$ref": "#/$defs/strand_id"
         },
@@ -3782,12 +3538,10 @@
         "authorization_basis": {
           "$ref": "#/$defs/direct_conversation_authorization_basis"
         },
-        "initial_exact_pair_group_state_ref": {
-          "$ref": "#/$defs/event_ref",
-          "description": "The winning Add Commit Event that first establishes both exact participants in the scope's single immutable derived MLS group."
-        },
-        "created_at": {
-          "$ref": "#/$defs/timestamp"
+        "initial_exact_pair_group_state_event_id": {
+          "$ref": "#/$defs/event_id",
+          "description": "The winning Add Commit Event that first establishes both exact participants in the scope's single immutable derived MLS group.",
+          "x-arkret-preimage-commitment": "fixed_event"
         }
       },
       "additionalProperties": false
@@ -3818,7 +3572,7 @@
     "erasure_receipt_payload": {
       "$ref": "./erasure-receipt.schema.json"
     },
-    "event_ref": {
+    "event_id": {
       "$ref": "./account-operations.schema.json#/$defs/event_id"
     },
     "grant_id": {
@@ -3882,7 +3636,7 @@
           "description": "Exact directed invite account. The Invite id is derived from this Event's event_id and MUST NOT be carried in the genesis payload. Delivery resolves this AccountId's station_id outside durable Realm state."
         },
         "introduction_evidence_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
           "description": "Digest of private invite delivery introduction_evidence. Raw locator tokens and receive-policy state MUST NOT appear in durable Realm events."
         },
         "expires_at": {
@@ -3899,8 +3653,7 @@
       "type": "object",
       "required": [
         "invite_id",
-        "expected_state",
-        "invitee_account_id"
+        "expected_state"
       ],
       "properties": {
         "invite_id": {
@@ -3908,10 +3661,6 @@
         },
         "expected_state": {
           "$ref": "#/$defs/invite_expected_state"
-        },
-        "invitee_account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id",
-          "description": "Exact directed invite account; MUST equal stored invite_directed_invitee. Acceptance also MUST equal the Event account actor."
         },
         "gate_proofs": {
           "$ref": "#/$defs/membership_payload/properties/gate_proofs"
@@ -4006,7 +3755,7 @@
     },
     "join_gate_proof": {
       "type": "object",
-      "description": "Closed applicant-supplied proof for one automatic join gate (zh/governance/join-policy.md section 4 rule 4). The binding tuple gate_id / realm_id / applicant_actor_id / policy_digest / created_at is carried as wire members and covered by the detached proof, so a proof replayed across Realms, applicants or policy revisions fails by field comparison before any signature is checked. realm_id MUST equal the enclosing membership_payload.realm_id and applicant_actor_id MUST equal member_id; policy_digest is sha256 over the canonical JSON of the accepted join_policy component the reducer evaluates against. Freshness is judged against the enclosing Event's signed created_at, never a receiver clock: created_at + max_proof_age_ms < event created_at is challenge_expired, created_at > event created_at is challenge_proof_invalid.",
+      "description": "Closed applicant-supplied proof for one automatic join gate (zh/governance/join-policy.md section 4 rule 4). The binding tuple gate_id / realm_id / applicant_actor_id / policy_digest / created_at is carried as wire members and covered by the detached proof, so a proof replayed across Realms, applicants or policy revisions fails by field comparison before any signature is checked. realm_id MUST equal the enclosing membership_payload.realm_id and applicant_actor_id MUST equal member_actor_id; policy_digest is sha256 over the canonical JSON of the accepted join_policy component the reducer evaluates against. Freshness is judged against the enclosing Event's signed created_at, never a receiver clock: created_at + max_proof_age_ms < event created_at is challenge_expired, created_at > event created_at is challenge_proof_invalid.",
       "$comment": "proofs[] is the shared detached-proof leaf under the registered context ak.join_gate_proof.v1 (proof-context-registry.json); payload_digest is sha256 over this object without proofs. For kind=challenge_response the signing verification_method MUST resolve, through the registered DID method adapter, to a key controlled by the gate's provider_did; for kind=claim_required it MUST resolve to a key controlled by issuer_id, and issuer_id MUST be listed in the gate's trusted_issuer_ids. parent_membership, principal_admission and cooldown gates take no proof item; a proof whose kind differs from the referenced gate's kind, or whose gate_id names no gate in the accepted policy, fails as gate_check_failed for a non-member caller.",
       "required": [
         "gate_id",
@@ -4035,7 +3784,7 @@
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
         "policy_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "created_at": {
           "$ref": "#/$defs/timestamp"
@@ -4499,16 +4248,12 @@
       "type": "object",
       "description": "Payload for ak.member.identity.update. Append-only replacement event for one Realm-scoped member display/subject projection segment. Service-visible metadata names the segment and the prior events it replaces; the segment body is plaintext or the original encrypted envelope and MUST contain the complete data for that segment. Handle lifecycle is excluded from this event and is governed by ak.schema.handle_claim.v1 issuer claims.",
       "required": [
-        "realm_id",
-        "member_id",
+        "member_actor_id",
         "segment",
         "identity_payload"
       ],
       "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "member_id": {
+        "member_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
         "segment": {
@@ -4530,11 +4275,11 @@
             ],
             "properties": {
               "event_id": {
-                "$ref": "#/$defs/event_ref",
+                "$ref": "#/$defs/event_id",
                 "x-arkret-preimage-commitment": "fixed_event"
               },
               "payload_digest": {
-                "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
+                "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
                 "description": "sha256 over RFC 8785 JCS canonical JSON of the replaced event's full payload.identity_payload carrier wrapper ({member_identity: ...} or {encrypted_payload: ...}). Prevents replacing a different payload under a reused or confused event id."
               }
             },
@@ -4571,8 +4316,8 @@
           ]
         },
         "expected_state_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
-          "description": "Optional optimistic concurrency guard for the current effective set of this (realm_id, member_id, segment). When present, it MUST equal sha256 over RFC 8785 JCS of the array of the exact signed payload objects of every update in that effective set, ordered by carrying event_id ascending (the empty set is []), before applying this event (zh/sync/current-state.md section 2); a mismatch is member_identity_state_mismatch with zero writes. It is distinct from the locally derived identity_payload carrier digest and from a roster member_display_state_digest."
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
+          "description": "Optional optimistic concurrency guard for the current effective set of this (realm_id, member_actor_id, segment). When present, it MUST equal sha256 over RFC 8785 JCS of the array of the exact signed payload objects of every update in that effective set, ordered by carrying event_id ascending (the empty set is []), before applying this event (zh/sync/current-state.md section 2); a mismatch is member_identity_state_mismatch with zero writes. It is distinct from the locally derived identity_payload carrier digest and from a roster member_display_state_digest."
         }
       },
       "additionalProperties": false
@@ -4580,17 +4325,17 @@
     "membership_payload": {
       "type": "object",
       "required": [
-        "member_id",
+        "member_actor_id",
         "membership"
       ],
       "properties": {
-        "strand_id": {
-          "$ref": "#/$defs/strand_id"
-        },
         "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
-        "member_id": {
+        "strand_id": {
+          "$ref": "#/$defs/strand_id"
+        },
+        "member_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id",
           "description": "Exact member identity. Station-hosted Human and user-managed Agent principals use the AccountId-bearing account variant; Applet Realm Bot or managed bridge gateway principals use the complete RealmActorId-bearing realm variant; directly authoring services use the service variant."
         },
@@ -4621,7 +4366,7 @@
         "invite_ref": {
           "oneOf": [
             {
-              "$ref": "#/$defs/event_ref"
+              "$ref": "#/$defs/event_id"
             },
             {
               "$ref": "#/$defs/invite_id"
@@ -4677,7 +4422,7 @@
               },
               "agent_controller_binding": {
                 "required": [
-                  "controller_terminal_event_ref"
+                  "controller_terminal_event_id"
                 ]
               }
             }
@@ -4691,7 +4436,7 @@
           },
           "then": {
             "properties": {
-              "member_id": {
+              "member_actor_id": {
                 "$ref": "./common-ids.schema.json#/$defs/account_actor"
               },
               "membership": {
@@ -4963,7 +4708,7 @@
           "$ref": "#/$defs/track_name"
         },
         "content": {
-          "$ref": "#/$defs/content_block",
+          "$ref": "./message.schema.json#/$defs/content_block",
           "not": {
             "properties": {
               "kind": {
@@ -4979,7 +4724,7 @@
           "$ref": "#/$defs/message_encrypted_content"
         },
         "metadata": {
-          "$ref": "#/$defs/message_metadata"
+          "$ref": "./message.schema.json#/$defs/message_metadata"
         },
         "encrypted_metadata": {
           "$ref": "#/$defs/message_encrypted_metadata"
@@ -5005,7 +4750,7 @@
           "description": "Each entry binds a poll to the exact response Event being superseded."
         },
         "participant_authority_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "audience_revision": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
@@ -5050,194 +4795,9 @@
     "message_id": {
       "$ref": "./agent-operations.schema.json#/$defs/message_id"
     },
-    "message_metadata": {
-      "type": "object",
-      "description": "Extensible user-readable Message metadata. In MLS / E2EE realms this object is encrypted as encrypted_metadata unless the Realm explicitly opts into plaintext metadata.",
-      "properties": {
-        "fields": {
-          "$ref": "#/$defs/message_metadata_fields"
-        },
-        "sidecar_exchange_binding": {
-          "$ref": "./sidecar-event-exchange-binding.schema.json",
-          "description": "Exchange binding for the verified Sidecar scope only. Carry in plaintext metadata when plaintext is allowed and MLS inactive, otherwise only within authenticated encrypted metadata."
-        },
-        "sidecar_exchange_ref": {
-          "type": "object",
-          "required": [
-            "request_event_id"
-          ],
-          "properties": {
-            "request_event_id": {
-              "$ref": "./common-ids.schema.json#/$defs/event_id",
-              "x-arkret-preimage-commitment": "fixed_event"
-            }
-          },
-          "additionalProperties": false
-        }
-      },
-      "not": {
-        "$comment": "Reducer-owned fields stay top-level and MUST NOT be mirrored inside metadata.",
-        "anyOf": [
-          {
-            "required": [
-              "id"
-            ]
-          },
-          {
-            "required": [
-              "schema"
-            ]
-          },
-          {
-            "required": [
-              "realm_id"
-            ]
-          },
-          {
-            "required": [
-              "strand_id"
-            ]
-          },
-          {
-            "required": [
-              "track"
-            ]
-          },
-          {
-            "required": [
-              "track_name"
-            ]
-          },
-          {
-            "required": [
-              "state"
-            ]
-          },
-          {
-            "required": [
-              "state_changed_at"
-            ]
-          },
-          {
-            "required": [
-              "revision_root"
-            ]
-          },
-          {
-            "required": [
-              "edited_at"
-            ]
-          },
-          {
-            "required": [
-              "redaction_ref"
-            ]
-          },
-          {
-            "required": [
-              "created_by"
-            ]
-          },
-          {
-            "required": [
-              "created_at"
-            ]
-          },
-          {
-            "required": [
-              "updated_by"
-            ]
-          },
-          {
-            "required": [
-              "updated_at"
-            ]
-          },
-          {
-            "required": [
-              "content"
-            ]
-          },
-          {
-            "required": [
-              "encrypted_content"
-            ]
-          },
-          {
-            "required": [
-              "encrypted_payload"
-            ]
-          }
-        ]
-      },
-      "additionalProperties": true,
-      "allOf": [
-        {
-          "not": {
-            "required": [
-              "sidecar_exchange_ref",
-              "sidecar_exchange_binding"
-            ]
-          }
-        }
-      ]
-    },
-    "message_metadata_fields": {
-      "type": "object",
-      "not": {
-        "anyOf": [
-          {
-            "required": [
-              "revision_root"
-            ]
-          },
-          {
-            "required": [
-              "visible_state"
-            ]
-          },
-          {
-            "required": [
-              "redacted"
-            ]
-          },
-          {
-            "required": [
-              "edited_at"
-            ]
-          },
-          {
-            "required": [
-              "redaction_ref"
-            ]
-          },
-          {
-            "required": [
-              "state"
-            ]
-          },
-          {
-            "required": [
-              "state_changed_at"
-            ]
-          },
-          {
-            "required": [
-              "track"
-            ]
-          },
-          {
-            "required": [
-              "track_name"
-            ]
-          }
-        ]
-      },
-      "additionalProperties": true
-    },
     "message_redact_payload": {
       "type": "object",
-      "description": "Payload for ak.message.redact, the object-scoped redact kind registered for Message. Message is the only object that enters state=redacted through its own kind rather than a cross-object ak.redaction, which is why message.schema.json materializes redaction_ref (models/common-fields.md 5.2). message_id is the single target carrier, so the object_redaction current state subject is always the Message typed ID.",
+      "description": "Payload for ak.message.redact, the object-scoped redact kind registered for Message. Message is the only object that enters state=redacted through its own kind rather than a cross-object ak.redaction, which is why message.schema.json materializes redaction_event_id (models/common-fields.md 5.2). message_id is the single target carrier, so the object_redaction current state subject is always the Message typed ID.",
       "required": [
         "message_id"
       ],
@@ -5341,7 +4901,7 @@
           "description": "Active track_name of the target Strand. Optional on revise/redact: when omitted, reducers MUST resolve from the existing message identified by message_id. When present, MUST equal that resolved track_name."
         },
         "content": {
-          "$ref": "#/$defs/content_block",
+          "$ref": "./message.schema.json#/$defs/content_block",
           "not": {
             "properties": {
               "kind": {
@@ -5357,7 +4917,7 @@
           "$ref": "#/$defs/message_encrypted_content"
         },
         "metadata": {
-          "$ref": "#/$defs/message_metadata"
+          "$ref": "./message.schema.json#/$defs/message_metadata"
         },
         "encrypted_metadata": {
           "$ref": "#/$defs/message_encrypted_metadata"
@@ -5366,7 +4926,7 @@
           "type": "string"
         },
         "participant_authority_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "audience_revision": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
@@ -5491,14 +5051,14 @@
       ],
       "properties": {
         "previous_accepted_event_id": {
-          "$ref": "#/$defs/event_ref",
+          "$ref": "#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
         "previous_accepted_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "migrating_event_id": {
-          "$ref": "#/$defs/event_ref",
+          "$ref": "#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
         "migrating_commit_id": {
@@ -5510,7 +5070,7 @@
     "mls_commit_payload": {
       "type": "object",
       "required": [
-        "base_group_state_ref",
+        "base_group_state_event_id",
         "previous_epoch",
         "next_epoch",
         "covers_key_access_revision",
@@ -5520,8 +5080,9 @@
         "ratchet_tree_ref"
       ],
       "properties": {
-        "base_group_state_ref": {
-          "$ref": "#/$defs/event_ref"
+        "base_group_state_event_id": {
+          "$ref": "#/$defs/event_id",
+          "x-arkret-preimage-commitment": "fixed_event"
         },
         "previous_epoch": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
@@ -5578,7 +5139,7 @@
       "required": [
         "leaf_signature_key_base64url",
         "endpoint",
-        "authorization_event_ref"
+        "authorization_event_id"
       ],
       "properties": {
         "leaf_signature_key_base64url": {
@@ -5589,8 +5150,8 @@
         "endpoint": {
           "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
         },
-        "authorization_event_ref": {
-          "$ref": "#/$defs/event_ref",
+        "authorization_event_id": {
+          "$ref": "#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         }
       },
@@ -5603,8 +5164,7 @@
         "group_info_ref",
         "ratchet_tree_ref",
         "creator_leaf_authority",
-        "governance_binding",
-        "created_at"
+        "governance_binding"
       ],
       "properties": {
         "cipher_suite": {
@@ -5625,10 +5185,6 @@
         },
         "governance_binding": {
           "$ref": "#/$defs/mls_governance_binding"
-        },
-        "created_at": {
-          "$ref": "#/$defs/timestamp",
-          "description": "The single frozen Genesis authoring timestamp. MUST equal the outer Event.created_at exactly. Cross-field equality is semantic admission, registered by ak.mls.genesis genesis_timestamp_contract in the canonical contract registry; JSON Schema shape validation alone is insufficient."
         }
       },
       "allOf": [
@@ -5636,8 +5192,9 @@
           "properties": {
             "governance_binding": {
               "properties": {
-                "base_group_state_ref": {
-                  "type": "null"
+                "base_group_state_event_id": {
+                  "type": "null",
+                  "x-arkret-preimage-commitment": "fixed_event"
                 },
                 "previous_epoch": {
                   "const": "0"
@@ -5656,21 +5213,20 @@
       "additionalProperties": false,
       "x-arkret-genesis-timestamp-contract": {
         "event_field": "created_at",
-        "payload_field": "created_at",
-        "comparison": "canonical_timestamp_string_equality",
         "effective_scope_kinds": [
           "realm",
           "call"
         ],
         "check_phase": "before_any_accepted_effect",
-        "mismatch_error_code": "failed_precondition",
+        "mismatch_error_code": "schema_violation",
         "mismatch_reason_code": null,
         "mismatch_accepted_effects": [],
         "accepted_evidence_rule": "independent_revalidation_before_winner_selection",
         "independent_clocks": [
           "producer_proof.created_at",
           "committed_at"
-        ]
+        ],
+        "source": "signed_envelope_only"
       }
     },
     "mls_governance_binding": {
@@ -5682,7 +5238,7 @@
           "previous_epoch",
           "effective_scope",
           "key_access_revision",
-          "base_group_state_ref",
+          "base_group_state_event_id",
           "participant_authority_digest"
         ],
         "maximum_input_bytes": 16384,
@@ -5692,7 +5248,7 @@
       },
       "required": [
         "effective_scope",
-        "base_group_state_ref",
+        "base_group_state_event_id",
         "previous_epoch",
         "next_epoch",
         "key_access_revision"
@@ -5701,15 +5257,16 @@
         "effective_scope": {
           "$ref": "#/$defs/mls_effective_scope"
         },
-        "base_group_state_ref": {
+        "base_group_state_event_id": {
           "oneOf": [
             {
-              "$ref": "#/$defs/event_ref"
+              "$ref": "#/$defs/event_id"
             },
             {
               "type": "null"
             }
-          ]
+          ],
+          "x-arkret-preimage-commitment": "fixed_event"
         },
         "previous_epoch": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
@@ -5722,7 +5279,7 @@
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "participant_authority_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         }
       },
       "allOf": [
@@ -5755,7 +5312,7 @@
     },
     "mls_genesis_binding_proposal_carrier": {
       "type": "object",
-      "description": "Closed local pre-Genesis proposal carrier. It identifies the future ak.mls.genesis Event route, proposal class, complete sender and target scope, and reuses the exact mls_governance_binding definition instead of declaring a second binding shape. target_scope MUST equal proposed_group_genesis_binding.effective_scope field by field; the binding MUST carry a null base_group_state_ref, previous_epoch=0, next_epoch=0 and key_access_revision=0.",
+      "description": "Closed local pre-Genesis proposal carrier. It identifies the future ak.mls.genesis Event route, proposal class, complete sender and target scope, and reuses the exact mls_governance_binding definition instead of declaring a second binding shape. target_scope MUST equal proposed_group_genesis_binding.effective_scope field by field; the binding MUST carry a null base_group_state_event_id, previous_epoch=0, next_epoch=0 and key_access_revision=0.",
       "required": [
         "event_kind",
         "proposal_kind",
@@ -5784,10 +5341,10 @@
     },
     "moderation_decision_lift_payload": {
       "type": "object",
-      "description": "Payload for ak.moderation.decision.lift. The governance Station resolves decision_ref to the active decision for target_ref and applies the lift at exactly expected_commit_id.",
+      "description": "Payload for ak.moderation.decision.lift. The governance Station resolves decision_event_id to the active decision for target_ref and applies the lift at exactly expected_commit_id.",
       "required": [
         "target_ref",
-        "decision_ref",
+        "decision_event_id",
         "expected_commit_id"
       ],
       "properties": {
@@ -5795,9 +5352,10 @@
           "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref",
           "description": "The moderated target whose moderation_state current state the lift mutates. Same current state subject as the original ak.moderation.decision."
         },
-        "decision_ref": {
-          "$ref": "#/$defs/event_ref",
-          "description": "Event ID of an active quarantine or hard_deny decision or replacement, never a pending review."
+        "decision_event_id": {
+          "$ref": "#/$defs/event_id",
+          "description": "Event ID of an active quarantine or hard_deny decision or replacement, never a pending review.",
+          "x-arkret-preimage-commitment": "fixed_event"
         },
         "expected_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
@@ -5844,7 +5402,7 @@
           "description": "Actor or service DID issuing the committed moderation decision. It is part of the projected element VALUE, not of the element tag: a keyed_set_add tag is exactly the canonical <event_id>:<write_index> dot (models/event-and-patch.md section 2.4.2), so no payload member ever enters set identity. content-moderation.md section 5.3 folds several issuers' active records together, which is why the issuer has to survive in the value."
         },
         "request_canonical_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
           "description": "JCS SHA-256 digest of the moderated request or Event preview. It is part of the projected element VALUE, not of the element tag: a keyed_set_add tag is exactly the canonical <event_id>:<write_index> dot, so no payload member ever enters set identity."
         },
         "action": {
@@ -5868,7 +5426,7 @@
           "description": "Machine-readable diagnostic. Values that cross service or federation boundaries MUST be registered in error-code-registry.json reason_codes."
         },
         "reason": {
-          "type": "string"
+          "$ref": "string-profiles.schema.json#/$defs/audit_reason_text"
         },
         "effective_at": {
           "$ref": "#/$defs/timestamp"
@@ -6233,7 +5791,8 @@
               "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
             }
           ],
-          "description": "Exact covering Commit ID of this current write target. Preserve the registered selector, current authority, null/never-written and acceptance-transaction checks; read-side revision retains its position."
+          "description": "Exact covering Commit ID of this current write target. Preserve the registered selector, current authority, null/never-written and acceptance-transaction checks; read-side revision retains its position.",
+          "x-arkret-presence-semantics": "distinct"
         },
         "value": {
           "oneOf": [
@@ -6293,12 +5852,12 @@
         "value": {
           "type": "object",
           "required": [
-            "mode",
+            "preview_kind",
             "audiences",
             "fields"
           ],
           "properties": {
-            "mode": {
+            "preview_kind": {
               "type": "string",
               "enum": [
                 "none",
@@ -6422,7 +5981,7 @@
             {
               "if": {
                 "properties": {
-                  "mode": {
+                  "preview_kind": {
                     "enum": [
                       "history_stub",
                       "history_snippet"
@@ -6430,7 +5989,7 @@
                   }
                 },
                 "required": [
-                  "mode"
+                  "preview_kind"
                 ]
               },
               "then": {
@@ -6452,18 +6011,14 @@
     },
     "profile_realm_override_payload": {
       "type": "object",
-      "description": "Realm-scoped actor profile override payload for ak.profile.realm_override. actor_profile_id is the Actor Profile being overridden; target_realm_id is the Realm where the override applies. resolution, principal_id and actor_kind are forbidden here for the same reasons they are forbidden on the generic profile write surface -- a per-Realm override is still not a place to rebind identity; the object-specific forbidden path set is machine-indexed in registry/reducer-managed-path-registry.json.",
+      "description": "Realm-scoped actor profile override payload for ak.profile.realm_override. actor_profile_id is the Actor Profile being overridden; the envelope scope_ref supplies the Realm where the override applies. resolution, principal_id and actor_kind are forbidden here for the same reasons they are forbidden on the generic profile write surface -- a per-Realm override is still not a place to rebind identity; the object-specific forbidden path set is machine-indexed in registry/reducer-managed-path-registry.json.",
       "required": [
         "actor_profile_id",
-        "target_realm_id",
         "patch"
       ],
       "properties": {
         "actor_profile_id": {
           "$ref": "#/$defs/actor_profile_id"
-        },
-        "target_realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
         "patch": {
           "allOf": [
@@ -6501,7 +6056,7 @@
           ]
         },
         "expected_state_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
           "description": "Optional guard over the folded current override: sha256 over RFC 8785 JCS of the display object obtained by applying every accepted assertion patch of this target in accepted commit order to {} ({} when there is none), zh/sync/current-state.md section 2. A mismatch rejects with zero writes."
         }
       },
@@ -6759,22 +6314,22 @@
           "$ref": "string-profiles.schema.json#/$defs/display_text_256"
         },
         "commitment": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
-        "counterpart_event_ref": {
-          "$ref": "#/$defs/event_ref",
+        "counterpart_event_id": {
+          "$ref": "#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
         "edge_nonce": {
           "$ref": "#/$defs/non_empty_string"
         },
         "edge_digest_commitment": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
-        "evidence_refs": {
+        "evidence_event_ids": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/event_ref"
+            "$ref": "#/$defs/event_id"
           },
           "uniqueItems": true
         },
@@ -6789,7 +6344,6 @@
       "description": "Organization-side endorsement or revocation for a Realm relationship. Reducer validation MUST require realm_id to match the top-level Event.realm_id, organization_id to identify an Organization principal in accepted registration state, the Realm-side writer to hold ak.realm.admin, and authorization to verify against current organization DID control evidence or a delegated service whose purpose covers this relationship and control_scopes. The stable organization_id is not itself resolvable DID material.",
       "required": [
         "statement_id",
-        "realm_id",
         "organization_id",
         "relationship",
         "status",
@@ -6801,10 +6355,6 @@
         "statement_id": {
           "$ref": "./string-profiles.schema.json#/$defs/organization_statement_handle",
           "description": "Stable id of this organization statement. It is audit identity, not the reducer current state subject; the reducer current state subject is (organization_id, relationship)."
-        },
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id",
-          "description": "Realm the organization statement is bound to. MUST equal the enclosing Event.realm_id."
         },
         "organization_id": {
           "$ref": "#/$defs/did_core_id",
@@ -6963,15 +6513,11 @@
       "type": "object",
       "description": "ak.realm.owner.transfer — rotate the controller binding of the Realm authority-root current state. It changes controller_actor_id and increments controller_epoch only: authority_generation, the current state ref and every existing grant are untouched, so the whole authority tree issued by the previous controller stays valid. This is not a reparent — the root never moves.",
       "required": [
-        "realm_id",
         "expected_state_digest",
         "patch",
         "successor_acceptance"
       ],
       "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
         "expected_state_digest": {
           "type": "string",
           "pattern": "^sha256:[0-9a-f]{64}$",
@@ -7015,14 +6561,10 @@
         "payload_without_successor_acceptance": {
           "type": "object",
           "required": [
-            "realm_id",
             "expected_state_digest",
             "patch"
           ],
           "properties": {
-            "realm_id": {
-              "$ref": "#/$defs/realm_owner_transfer_payload/properties/realm_id"
-            },
             "expected_state_digest": {
               "$ref": "#/$defs/realm_owner_transfer_payload/properties/expected_state_digest"
             },
@@ -7034,7 +6576,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Receiver-derived finite intent for the owner-transfer context. Copy the enclosing scope_ref and full actor_id and exactly the three payload members shown; exclude successor_acceptance, producer_proof and EventId. The fixed context uniquely selects ak.realm.owner.transfer. Scope is the target ordinary Collaboration Realm, checked against payload.realm_id and the exact current root.",
+      "description": "Receiver-derived finite intent for the owner-transfer context. Copy the enclosing scope_ref and full actor_id and exactly the two payload members shown; exclude successor_acceptance, producer_proof and EventId. The fixed context uniquely selects ak.realm.owner.transfer. Scope is the target ordinary Collaboration Realm, checked against the exact current root.",
       "x-arkret-signature-domain": "ak.realm_owner_transfer_acceptance_signature.v1"
     },
     "realm_policy_bundle_payload": {
@@ -7150,13 +6692,9 @@
       "type": "object",
       "description": "Select a projected active Strand in the same Realm, or pass explicit null in strand_id to clear the default pointer. Evaluate expected_default_strand_id and strand_id separately under the same transaction lock. Indeterminate prior state fails with revision_unavailable; guard mismatch or ineligible non-null target fails with failed_precondition. Every accepted new event produces a Commit and advances pointer revision, including same-value and null-to-null writes; exact Event replay returns the original outcome without a new Commit.",
       "required": [
-        "realm_id",
         "strand_id"
       ],
       "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
         "strand_id": {
           "oneOf": [
             {
@@ -7177,7 +6715,8 @@
               "type": "null"
             }
           ],
-          "description": "Omission matches only verified never-written. Explicit null matches never-written or cleared; clients observing a null projection without proof of never-written MUST explicitly sign null. A non-null StrandId matches the current pointer, including when clearing a non-null pointer or after ABA."
+          "description": "Omission matches only verified never-written. Explicit null matches never-written or cleared; clients observing a null projection without proof of never-written MUST explicitly sign null. A non-null StrandId matches the current pointer, including when clearing a non-null pointer or after ABA.",
+          "x-arkret-presence-semantics": "distinct"
         },
         "reason": {
           "type": "string"
@@ -7200,7 +6739,7 @@
           "description": "Required distinct successor. Compare against the accepted source Realm identity before admission."
         },
         "replacement_event_id": {
-          "$ref": "#/$defs/event_ref",
+          "$ref": "#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         }
       },
@@ -7388,16 +6927,16 @@
       "type": "object",
       "description": "Complete RSVP current state value. The whole entry is the current-value projection set value, so the deterministic winner carries the schedule source the responder observed plus the response itself.",
       "required": [
-        "schedule_basis_refs"
+        "schedule_basis_event_ids"
       ],
       "properties": {
-        "schedule_basis_refs": {
+        "schedule_basis_event_ids": {
           "type": "array",
           "minItems": 1,
           "maxItems": 1,
           "uniqueItems": true,
           "items": {
-            "$ref": "#/$defs/event_ref"
+            "$ref": "#/$defs/event_id"
           },
           "description": "The unique schedule revision the responder actually observed, retained in the existing array wire shape as exactly one ak:event: typed id. It is the sole carrier of that association: the payload holds exactly one entry, so no envelope mirror is required and none is defined. Shape admission is decidable from this field alone, without resolving the referenced Event."
         },
@@ -7460,12 +6999,12 @@
     "rsvp_set_payload": {
       "type": "object",
       "required": [
-        "event_ref",
+        "event_strand_id",
         "occurrence",
         "entry"
       ],
       "properties": {
-        "event_ref": {
+        "event_strand_id": {
           "$ref": "#/$defs/strand_id",
           "description": "Calendar event Strand id; encoded as a ak:strand: typed id."
         },
@@ -7579,8 +7118,8 @@
           "minimum": 1,
           "maximum": 9007199254740991
         },
-        "predecessor_event_ref": {
-          "$ref": "#/$defs/event_ref",
+        "predecessor_event_id": {
+          "$ref": "#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         }
       },
@@ -7599,13 +7138,13 @@
           "then": {
             "not": {
               "required": [
-                "predecessor_event_ref"
+                "predecessor_event_id"
               ]
             }
           },
           "else": {
             "required": [
-              "predecessor_event_ref"
+              "predecessor_event_id"
             ]
           }
         }
@@ -7668,7 +7207,7 @@
           "$ref": "#/$defs/space_id"
         },
         "replacement_event_id": {
-          "$ref": "#/$defs/event_ref",
+          "$ref": "#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
         "effective_at": {
@@ -7806,7 +7345,7 @@
           ]
         },
         "expected_state_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         }
       },
       "additionalProperties": false
@@ -7846,7 +7385,7 @@
           "properties": {
             "service_id": {
               "$ref": "./common-ids.schema.json#/$defs/did_core_id",
-              "description": "Media service principal. Every issued participant_binding.issuer_kid and service_signature.kid MUST project onto this DID (media-service-binding.md section 3)."
+              "description": "Media service principal. Every issued participant_binding.issuer_kid and service_signature.verification_method MUST project onto this DID (media-service-binding.md section 3)."
             },
             "modes": {
               "type": "array",
@@ -8016,13 +7555,13 @@
             "directory_visibility": {
               "type": "object",
               "properties": {
-                "public_directory": {
+                "public_directory_listed": {
                   "type": "boolean"
                 },
-                "organization_directory": {
+                "organization_directory_listed": {
                   "type": "boolean"
                 },
-                "source_realm_directory": {
+                "source_realm_directory_listed": {
                   "type": "boolean"
                 }
               },
@@ -8079,7 +7618,7 @@
                     "omit"
                   ]
                 },
-                "not_found_blinding": {
+                "not_found_blinding_enabled": {
                   "type": "boolean"
                 },
                 "member_count_hysteresis": {
@@ -8198,35 +7737,26 @@
     },
     "realm_schema_payload": {
       "type": "object",
-      "description": "Closed whole-value payload for ak.realm.schema. value.schema_refs is the complete replacement set of activated schema ids; it is not merged with any previous set. Every member MUST be a registered ak.schema.*.vN id, and the core member ak.schema.realm.v1 MUST be present in every update, so the set can never drop self-contained Realm validation. The Realm structural role is carried only by the signed ak.schema.realm_genesis.v1 purpose and is not writable here; policy and deployment profiles have their own carriers.",
       "required": [
-        "value"
+        "schema_refs"
       ],
       "properties": {
-        "value": {
-          "type": "object",
-          "required": [
-            "schema_refs"
-          ],
-          "properties": {
-            "schema_refs": {
-              "type": "array",
-              "minItems": 1,
-              "uniqueItems": true,
-              "items": {
-                "type": "string",
-                "pattern": "^ak\\.schema\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*\\.v[0-9]+$"
-              },
-              "contains": {
-                "const": "ak.schema.realm.v1"
-              },
-              "description": "Complete replacement set of activated schema ids. Members MUST be registered ak.schema.*.vN ids; unknown or unregistered ids fail closed. ak.schema.realm.v1 MUST be a member of every accepted value."
-            }
+        "schema_refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^ak\\.schema\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*\\.v[0-9]+$"
           },
-          "additionalProperties": false
+          "contains": {
+            "const": "ak.schema.realm.v1"
+          },
+          "description": "Complete replacement set of activated schema ids. Members MUST be registered ak.schema.*.vN ids; unknown or unregistered ids fail closed. ak.schema.realm.v1 MUST be a member of every accepted value."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Closed whole-value payload for ak.realm.schema. schema_refs is the complete replacement set of activated schema ids; it is not merged with any previous set. Every member MUST be a registered ak.schema.*.vN id, and the core member ak.schema.realm.v1 MUST be present in every update, so the set can never drop self-contained Realm validation. The Realm structural role is carried only by the signed ak.schema.realm_genesis.v1 purpose and is not writable here; policy and deployment profiles have their own carriers."
     },
     "strand_create_payload": {
       "type": "object",
@@ -8281,7 +7811,7 @@
           ]
         },
         "participant_authority_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "audience_revision": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
@@ -8355,7 +7885,8 @@
               "additionalProperties": false
             }
           ],
-          "description": "Optional exact whole-value CAS. null compares an unplaced value (never placed or cleared); omission does not compare. Any mismatch is failed_precondition. Clear requires a complete non-null preimage."
+          "description": "Optional exact whole-value CAS. null compares an unplaced value (never placed or cleared); omission does not compare. Any mismatch is failed_precondition. Clear requires a complete non-null preimage.",
+          "x-arkret-presence-semantics": "distinct"
         }
       },
       "additionalProperties": false,
@@ -8511,7 +8042,7 @@
           }
         },
         "expected_state_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "expected_synthesis_commit_id": {
           "oneOf": [
@@ -8522,10 +8053,11 @@
               "type": "null"
             }
           ],
-          "description": "Required for either synthesis content path. The exact synthesis revision used by the author, or null only for authoritative never-written. Independent of the full Strand object digest."
+          "description": "Required for either synthesis content path. The exact synthesis revision used by the author, or null only for authoritative never-written. Independent of the full Strand object digest.",
+          "x-arkret-presence-semantics": "distinct"
         },
         "participant_authority_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "audience_revision": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
@@ -8614,20 +8146,20 @@
       "type": "object",
       "required": [
         "board_space_id",
-        "strand_id",
         "space_id",
+        "strand_id",
         "rank"
       ],
       "properties": {
         "board_space_id": {
           "$ref": "#/$defs/board_space_id"
         },
-        "strand_id": {
-          "$ref": "#/$defs/strand_id"
-        },
         "space_id": {
           "$ref": "#/$defs/list_space_id",
           "description": "List Space within which the reorder happens."
+        },
+        "strand_id": {
+          "$ref": "#/$defs/strand_id"
         },
         "rank": {
           "$ref": "#/$defs/rank"
@@ -8730,18 +8262,14 @@
     },
     "strand_watch_set_payload": {
       "type": "object",
-      "description": "Own-account watch update. watcher_actor_id must equal the complete Event actor_id; no cross-actor authorization branch. Existing whole-value CAS, current scope authority and explicit public opt-in apply.",
+      "description": "Own-account watch update. The watcher is the complete Event actor_id; no cross-actor authorization branch. Existing whole-value CAS, current scope authority and explicit public opt-in apply.",
       "required": [
         "strand_id",
-        "watcher_actor_id",
         "level"
       ],
       "properties": {
         "strand_id": {
           "$ref": "#/$defs/strand_id"
-        },
-        "watcher_actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
         "level": {
           "type": [
@@ -8788,7 +8316,8 @@
               },
               "additionalProperties": false
             }
-          ]
+          ],
+          "x-arkret-presence-semantics": "distinct"
         }
       },
       "additionalProperties": false,
@@ -8855,19 +8384,19 @@
       "description": " Admission requires verified transfer eligibility under the PCR profile pcr_governance_policy; Human PCR rejects without effects even with valid signatures. The payload has no subject-role override."
     },
     "poll_close_payload": {
-      "description": "Explicit creator-signed poll closure Event ak.poll.close (non-Message durable event; protected from ak.redaction). Exactly one of the plaintext branch (strand_id + poll_ref) or E2EE branch (strand_id + encrypted_content) applies.",
+      "description": "Explicit creator-signed poll closure Event ak.poll.close (non-Message durable event; protected from ak.redaction). Exactly one of the plaintext branch (strand_id + poll_message_id) or E2EE branch (strand_id + encrypted_content) applies.",
       "oneOf": [
         {
           "type": "object",
           "required": [
             "strand_id",
-            "poll_ref"
+            "poll_message_id"
           ],
           "properties": {
             "strand_id": {
               "$ref": "#/$defs/strand_id"
             },
-            "poll_ref": {
+            "poll_message_id": {
               "$ref": "#/$defs/message_id"
             }
           },
@@ -8894,23 +8423,23 @@
     "poll_response_head": {
       "type": "object",
       "required": [
-        "poll_event_ref",
-        "response_event_ref"
+        "poll_event_id",
+        "response_event_id"
       ],
       "properties": {
-        "poll_event_ref": {
-          "$ref": "#/$defs/event_ref",
+        "poll_event_id": {
+          "$ref": "#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
-        "response_event_ref": {
-          "$ref": "#/$defs/event_ref",
+        "response_event_id": {
+          "$ref": "#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         }
       },
       "additionalProperties": false
     },
     "device_authorize_possession_transcript": {
-      "description": "Candidate-device possession transcript of the registration_anchor branch: the second Event of a PCR genesis unit. The signing input is UTF8(\"ak.device_authorize_possession_proof.v1\\n\") || canonical_json(this object); the signature it produces is the payload's device_signature, which is why device_signature is not a member here. authorized_generation_ref is fixed to 1, the value the same pcr_genesis_unit initializes. recovery_session_id and scopes are the normalized nulls of a branch whose payload carries neither.",
+      "description": "Candidate-device possession transcript of the registration_anchor branch: the second Event of a PCR genesis unit. The signing input is UTF8(\"ak.device_authorize_possession_proof.v1\\n\") || canonical_json(this object); the signature it produces is the payload's device_signature, which is why device_signature is not a member here. authorized_device_generation is fixed to 1, the value the same pcr_genesis_unit initializes. recovery_session_id and scopes are the normalized nulls of a branch whose payload carries neither.",
       "x-arkret-signature-domain": "ak.device_authorize_possession_proof.v1",
       "allOf": [
         {
@@ -8921,7 +8450,7 @@
         "authorization_binding_kind": {
           "const": "registration_anchor"
         },
-        "authorized_generation_ref": {
+        "authorized_device_generation": {
           "const": 1
         },
         "scopes": {
@@ -8940,7 +8469,7 @@
       "unevaluatedProperties": false
     },
     "device_authorize_recovery_possession_transcript": {
-      "description": "Candidate-device possession transcript of the pcr_recovery branch. The signing input is UTF8(\"ak.device_authorize_recovery_possession_proof.v1\\n\") || canonical_json(this object); the signature it produces is the payload's device_signature, which is why device_signature is not a member here. recovery_session_id is narrowed to the non-null accepted recovery session, so the transcript cannot be replayed outside the unit that authorized it, and authorized_generation_ref MUST equal the sibling ak.device.reanchor new_device_generation.",
+      "description": "Candidate-device possession transcript of the pcr_recovery branch. The signing input is UTF8(\"ak.device_authorize_recovery_possession_proof.v1\\n\") || canonical_json(this object); the signature it produces is the payload's device_signature, which is why device_signature is not a member here. recovery_session_id is narrowed to the non-null accepted recovery session, so the transcript cannot be replayed outside the unit that authorized it, and authorized_device_generation MUST equal the sibling ak.device.reanchor new_device_generation.",
       "x-arkret-signature-domain": "ak.device_authorize_recovery_possession_proof.v1",
       "allOf": [
         {
@@ -8971,13 +8500,9 @@
       "type": "object",
       "description": "ak.realm.authority.reset — invalidate every capability grant that descends from this Realm's authority root in one accepted Event. It increments authority_generation only: controller_actor_id and controller_epoch are preserved verbatim, so the reset is not a controller change and never moves the root. Every realm_root grant ref carries the generation it was issued under, so advancing the generation is exactly what makes a whole delegated authority tree stop evaluating; ak.realm.owner.transfer preserves the generation and therefore leaves every child grant valid. The current controller is the only possible author: the compare-and-set below requires the frozen pre-state digest, so this is a deliberate act by the holder of root control, never an automatic takeover of a lost authority.",
       "required": [
-        "realm_id",
         "expected_state_digest"
       ],
       "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
         "expected_state_digest": {
           "type": "string",
           "pattern": "^sha256:[0-9a-f]{64}$",
@@ -9003,7 +8528,7 @@
         "device_key_algorithm",
         "authorized_by",
         "authorization_binding_kind",
-        "authorized_generation_ref",
+        "authorized_device_generation",
         "not_before",
         "expires_at",
         "scopes",
@@ -9051,9 +8576,9 @@
           ],
           "description": "The branch this transcript is signed for. accepted_device is absent by construction: that branch's candidate signs device-pairing.schema.json#/$defs/device_pairing_target_proof under its own domain instead, because at stage time it does not yet know the approving sibling. A verifier MUST select the domain from this member and MUST NOT accept a transcript reused across binding kinds."
         },
-        "authorized_generation_ref": {
-          "$ref": "./recovery-session.schema.json#/$defs/pcr_generation_ref",
-          "description": "PCR-local device generation this authorization is bound to, byte-equal to device_authorize_payload.authorized_generation_ref. The candidate device signs it, so a relay cannot move an authorization to another generation without invalidating this signature (crypto-media/device-lifecycle.md section 5.5.2)."
+        "authorized_device_generation": {
+          "$ref": "./recovery-session.schema.json#/$defs/device_generation",
+          "description": "PCR-local device generation this authorization is bound to, byte-equal to device_authorize_payload.authorized_device_generation. The candidate device signs it, so a relay cannot move an authorization to another generation without invalidating this signature (crypto-media/device-lifecycle.md section 5.5.2)."
         },
         "not_before": {
           "$ref": "#/$defs/timestamp",
@@ -9104,11 +8629,11 @@
         "patch": {
           "$ref": "#/$defs/patch",
           "propertyNames": {
-            "pattern": "^tracks\\.(?:discussion|synthesis)\\.(?:(?:enabled|is_primary|profile)|metadata(?:\\.[a-z][a-z0-9_]{0,63})*)$"
+            "pattern": "^tracks\\.(?:discussion|synthesis)\\.(?:(?:enabled|primary|profile)|metadata(?:\\.[a-z][a-z0-9_]{0,63})*)$"
           }
         },
         "expected_state_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         }
       },
       "additionalProperties": false
@@ -9118,14 +8643,10 @@
       "description": "Realm-scoped controller-only Agent interaction mode. Signed plaintext control, not membership or private participation selection. CAS and authority admission are defined in zh/models/agent-interaction.md section 1.",
       "required": [
         "agent_account_id",
-        "controller_account_id",
         "interaction_mode"
       ],
       "properties": {
         "agent_account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id"
-        },
-        "controller_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id"
         },
         "interaction_mode": {
@@ -9198,7 +8719,7 @@
         "device_key_algorithm",
         "authorized_by",
         "authorization_binding_kind",
-        "authorized_generation_ref",
+        "authorized_device_generation",
         "not_before",
         "expires_at",
         "scopes",
@@ -9237,8 +8758,8 @@
         "authorization_binding_kind": {
           "const": "realm_managed_delegation"
         },
-        "authorized_generation_ref": {
-          "$ref": "./recovery-session.schema.json#/$defs/pcr_generation_ref",
+        "authorized_device_generation": {
+          "$ref": "./recovery-session.schema.json#/$defs/device_generation",
           "description": "Exact actor-local accepted generation, bound by the signed control and Device CAS. Never inferred from a DID version, Station epoch or PCR."
         },
         "not_before": {
@@ -9448,13 +8969,13 @@
       "type": "object",
       "required": [
         "kind",
-        "poll_ref"
+        "poll_message_id"
       ],
       "properties": {
         "kind": {
           "const": "ak.poll.close"
         },
-        "poll_ref": {
+        "poll_message_id": {
           "$ref": "#/$defs/message_id"
         }
       },
@@ -9476,7 +8997,7 @@
         "issuer_id",
         "request_canonical_digest",
         "expected_commit_id",
-        "decision_refs",
+        "decision_event_ids",
         "resolution"
       ],
       "properties": {
@@ -9504,12 +9025,12 @@
         "expected_commit_id": {
           "$ref": "#/$defs/moderation_decision_lift_payload/properties/expected_commit_id"
         },
-        "decision_refs": {
+        "decision_event_ids": {
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
           "items": {
-            "$ref": "#/$defs/event_ref"
+            "$ref": "#/$defs/event_id"
           },
           "description": "All and only active require_review Event IDs for the exact target and candidate digest, strictly ascending by UTF-8 bytes."
         },
@@ -9594,7 +9115,7 @@
         "encryption_mode": {
           "$ref": "./realm-genesis.schema.json#/properties/encryption_mode"
         },
-        "genesis_event_ref": {
+        "genesis_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
@@ -9609,7 +9130,7 @@
             "properties": {
               "participant_authority": {
                 "properties": {
-                  "mode": {
+                  "sidecar_kind": {
                     "const": "solo"
                   }
                 }
@@ -9619,7 +9140,7 @@
           "then": {
             "required": [
               "epoch",
-              "genesis_event_ref"
+              "genesis_event_id"
             ],
             "properties": {
               "encryption_mode": {
@@ -9649,7 +9170,7 @@
           },
           "then": {
             "required": [
-              "genesis_event_ref"
+              "genesis_event_id"
             ]
           },
           "else": {
@@ -9657,7 +9178,7 @@
               "anyOf": [
                 {
                   "required": [
-                    "genesis_event_ref"
+                    "genesis_event_id"
                   ]
                 }
               ]
@@ -9714,18 +9235,18 @@
         "allowed_call_media": {
           "type": "object",
           "required": [
-            "audio",
-            "video",
-            "screen"
+            "audio_enabled",
+            "video_enabled",
+            "screen_share_enabled"
           ],
           "properties": {
-            "audio": {
+            "audio_enabled": {
               "type": "boolean"
             },
-            "video": {
+            "video_enabled": {
               "type": "boolean"
             },
-            "screen": {
+            "screen_share_enabled": {
               "type": "boolean"
             }
           },
@@ -9769,8 +9290,8 @@
       "required": [
         "admission_generation",
         "endpoint",
-        "authorization_event_ref",
-        "audience_event_ref"
+        "authorization_event_id",
+        "audience_event_id"
       ],
       "properties": {
         "admission_generation": {
@@ -9779,11 +9300,11 @@
         "endpoint": {
           "$ref": "./common-ids.schema.json#/$defs/endpoint_id/oneOf/1"
         },
-        "authorization_event_ref": {
+        "authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
-        "audience_event_ref": {
+        "audience_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         }

@@ -56,7 +56,7 @@ ERROR_CODE_PATH = ARTIFACTS / "registry" / "error-code-registry.json"
 
 EVENT_KIND_PATH = ARTIFACTS / "registry" / "event-kind-registry.json"
 
-CURRENT_RESULT_REGISTRY_PATH = ARTIFACTS / "registry" / "current-state-registry.json"
+CURRENT_RESULT_REGISTRY_PATH = ARTIFACTS / "registry" / "contract-registry.json"
 
 
 REASON_CODE = "patch_unset_redactable_field"
@@ -948,7 +948,7 @@ def _registered_state_families(lint: Lint) -> set[str]:
     forbidden path that cites a family as its write authority is citing that
     registry's rows, not whichever Event kind happens to write one today.
     """
-    data = load_json(lint, CURRENT_RESULT_REGISTRY_PATH)
+    data = (load_json(lint, CURRENT_RESULT_REGISTRY_PATH) or {}).get("current_state_registry", {})
     if not isinstance(data, dict):
         return set()
     return {

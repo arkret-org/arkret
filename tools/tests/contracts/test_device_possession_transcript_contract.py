@@ -8,7 +8,7 @@ which ``proof-context-registry.json`` says is injected from the Event envelope
 actor_id. No instance could ever validate, so nothing did, and
 ``pcr-genesis-fixture.json`` shipped an eleven-member possession object with
 ``principal_id``, without ``account_id`` and without
-``authorized_generation_ref`` while its stated digest stayed self-consistent.
+``authorized_device_generation`` while its stated digest stayed self-consistent.
 
 The registry rule that was supposed to catch this is one-directional: it only
 asks whether each ``binding_fields`` entry has a schema source. It cannot see a
@@ -126,11 +126,11 @@ class DevicePossessionTranscriptContractTest(unittest.TestCase):
 
     # --- the generation the registry used to omit ----------------------------
 
-    def test_missing_authorized_generation_ref_is_rejected(self) -> None:
-        self.assertRejected(self.mutated(authorized_generation_ref=_REMOVE))
+    def test_missing_authorized_device_generation_is_rejected(self) -> None:
+        self.assertRejected(self.mutated(authorized_device_generation=_REMOVE))
 
     def test_registration_generation_other_than_one_is_rejected(self) -> None:
-        self.assertRejected(self.mutated(authorized_generation_ref=2))
+        self.assertRejected(self.mutated(authorized_device_generation=2))
 
     # --- required-and-nullable is what makes normalization executable --------
 
@@ -203,7 +203,7 @@ class DevicePossessionTranscriptContractTest(unittest.TestCase):
     def test_flipped_transcript_bit_fails_verification(self) -> None:
         from cryptography.exceptions import InvalidSignature
 
-        tampered = self.mutated(authorized_generation_ref=1)
+        tampered = self.mutated(authorized_device_generation=1)
         tampered["not_before"] = "2026-08-09T00:00:00.001Z"
         with self.assertRaises(InvalidSignature):
             self._device_public_key().verify(
@@ -253,7 +253,7 @@ class DevicePossessionTranscriptContractTest(unittest.TestCase):
             "device_key_algorithm",
             "authorized_by",
             "authorization_binding_kind",
-            "authorized_generation_ref",
+            "authorized_device_generation",
             "not_before",
         ):
             with self.subTest(field=field):

@@ -82,34 +82,21 @@
     "non_empty_string": {
       "$ref": "./account-operations.schema.json#/$defs/non_empty_string"
     },
-    "proof": {
-      "$ref": "./event-envelope.schema.json#/$defs/proof",
-      "$comment": "Wire shape only. Every request/outcome family that carries actor proofs declares its own proofs array inline so that each object family owns a distinct detached-proof node with its own registered context (mimi-interop.md section 5.1); a single shared proofs alias would put unrelated MIMI operations under one domain separation."
-    },
     "signature": {
       "type": "object",
       "required": [
-        "kind",
         "verification_method",
-        "payload_digest",
         "created_at",
         "domain",
         "audience",
-        "jws"
+        "signature"
       ],
       "properties": {
-        "kind": {
-          "const": "detached_jws"
-        },
         "verification_method": {
-          "$ref": "./common-ids.schema.json#/$defs/did_url",
-          "description": "DID URL of a verification method authorized by the issuer's current DID Document (extensions/mimi-interop.md section 5.1)."
-        },
-        "payload_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./detached-object-signature.schema.json#/properties/verification_method"
         },
         "created_at": {
-          "$ref": "#/$defs/timestamp"
+          "$ref": "./detached-object-signature.schema.json#/properties/created_at"
         },
         "domain": {
           "$ref": "#/$defs/non_empty_string"
@@ -129,12 +116,12 @@
             }
           ]
         },
-        "jws": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$"
+        "signature": {
+          "$ref": "./detached-object-signature.schema.json#/properties/signature"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Ed25519 over the domain-prefixed JCS binding. Compute payload_digest locally from the complete original without its outer proof. Bind the audience and domain exactly as carried."
     },
     "opaque_payload": {
       "type": "object",
@@ -147,7 +134,7 @@
           "$ref": "#/$defs/non_empty_string"
         },
         "payload_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "payload": {
           "$ref": "#/$defs/base64url"
@@ -207,7 +194,7 @@
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "confirmed_transcript_hash": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "sender_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -228,7 +215,7 @@
         "accepted": {
           "type": "boolean"
         },
-        "room_state_ref": {
+        "room_state_event_id": {
           "$ref": "#/$defs/event_id"
         },
         "rejections": {
@@ -444,7 +431,7 @@
         "delivery"
       ],
       "properties": {
-        "event_ref": {
+        "event_id": {
           "$ref": "#/$defs/event_id"
         },
         "delivery": {
@@ -480,7 +467,7 @@
         "content_mapping_receipt": {
           "$ref": "./mimi-interop.schema.json#/$defs/content_mapping_receipt",
           "required": [
-            "arkret_event_id",
+            "mapped_event_id",
             "proof"
           ],
           "description": "The original facade-signed receipt persisted atomically with the accepted Event. An exact replay returns the same signed receipt."
@@ -559,7 +546,7 @@
         "proofs": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/proof"
+            "$ref": "#/$defs/signature"
           },
           "minItems": 1,
           "description": "Required requester operation proof over ak.mimi_request_consent_request_proof.v1. Resolve the exact Actor's current accepted Account device generation or Agent runtime authorization under mimi-interop.md section 5.1; DID controller key possession and provider transport signatures do not authorize an Actor. Agent runtime requires current controller/lifecycle, the current signed key ceiling and operation-scoped authenticated runtime authority. No generic remote PCR disclosure carrier is registered for this request: missing authorized current evidence MUST fail closed before correlation creation or holder lookup."
@@ -614,14 +601,14 @@
           "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
           "description": "Caller signs a complete ak.consent.replace Event. body.consent_id equals private correlation.consent_id only; it is never the native selector. Exact holder Account/PCR/peer and original root/device/source gates apply. Accept adds or replaces only the correlation concrete scope; deny/revoke removes an existing entry, including expired ones. All other entries and optional-member presence remain byte-for-byte equal to the signed exact prestate. Facade compares the authenticated complete exact prestate; final PCR acceptance atomically checks that same expected revision or never_written predicate and performs the full replacement, never server merge or a distributed transaction. Wrong correlation/decision/stale new write uses opaque not_found. Exact accepted retry restores original correlation/decision/Event outcome before new-current evaluation and never replays a write."
         },
-        "signature": {
-          "$ref": "#/$defs/signature"
-        },
         "reason": {
           "$ref": "string-profiles.schema.json#/$defs/audit_reason_text"
         },
         "expires_at": {
           "$ref": "#/$defs/timestamp"
+        },
+        "signature": {
+          "$ref": "#/$defs/signature"
         }
       },
       "additionalProperties": false,
@@ -655,7 +642,7 @@
         "consent_id",
         "decision",
         "updated_at",
-        "event_ref"
+        "event_id"
       ],
       "properties": {
         "consent_id": {
@@ -672,7 +659,7 @@
         "updated_at": {
           "$ref": "#/$defs/timestamp"
         },
-        "event_ref": {
+        "event_id": {
           "$ref": "#/$defs/event_id"
         }
       },
@@ -698,14 +685,13 @@
           ]
         },
         "identifier_commitment": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         }
       },
       "additionalProperties": false
     },
     "mimi_identifier_query_request_body": {
       "type": "object",
-      "x-arkret-proof-context": "ak.mimi_identifier_query_request_proof.v1",
       "required": [
         "identifiers"
       ],
@@ -723,20 +709,12 @@
         },
         "privacy_profile": {
           "$ref": "#/$defs/non_empty_string"
-        },
-        "proofs": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/proof"
-          },
-          "minItems": 1
         }
       },
       "additionalProperties": false
     },
     "mimi_identifier_query_response_body": {
       "type": "object",
-      "x-arkret-proof-context": "ak.mimi_identifier_query_outcome_proof.v1",
       "required": [
         "matches"
       ],
@@ -751,7 +729,7 @@
             ],
             "properties": {
               "identifier_commitment": {
-                "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+                "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
               },
               "matched": {
                 "type": "boolean"
@@ -765,13 +743,6 @@
             },
             "additionalProperties": false
           }
-        },
-        "proofs": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/proof"
-          },
-          "minItems": 1
         }
       },
       "additionalProperties": false,
@@ -818,7 +789,7 @@
               ]
             },
             "request_digest": {
-              "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+              "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
             },
             "relay_provider_id": {
               "$ref": "#/$defs/did_core_id"

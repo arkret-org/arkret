@@ -252,8 +252,7 @@ class ProofContextClosureLintTest(unittest.TestCase):
 
     def test_dto_container_may_not_pack_families_behind_one_proof_node(self) -> None:
         families = {
-            "mimi_identifier_query_request_body": "ak.mimi_identifier_query_request_proof.v1",
-            "mimi_identifier_query_response_body": "ak.mimi_identifier_query_outcome_proof.v1",
+            "mimi_update_consent_request_body": "ak.mimi_update_consent_request_proof.v1",
             "mimi_request_consent_request_body": "ak.mimi_request_consent_request_proof.v1",
         }
         def repack_registry(document) -> None:
@@ -283,18 +282,18 @@ class ProofContextClosureLintTest(unittest.TestCase):
         errors = self._run_with_mutations(
             {
                 REGISTRY: lambda doc: self._drop_row(
-                    doc, "ak.mimi_identifier_query_outcome_proof.v1"
+                    doc, "ak.mimi_request_consent_request_proof.v1"
                 ),
                 SCHEMAS
                 / "mimi-operations.schema.json": lambda doc: doc["$defs"][
-                    "mimi_identifier_query_response_body"
+                    "mimi_request_consent_request_body"
                 ].pop("x-arkret-proof-context"),
             }
         )
         self.assertAnyContains(
             errors,
             "shared detached-proof use point has no registered context: "
-            "schemas/mimi-operations.schema.json#/$defs/mimi_identifier_query_response_body"
+            "schemas/mimi-operations.schema.json#/$defs/mimi_request_consent_request_body"
             "/properties/proofs/items",
         )
 
@@ -319,18 +318,20 @@ class ProofContextClosureLintTest(unittest.TestCase):
     def test_replay_cache_namespace_must_appear_in_its_declared_source(self) -> None:
         def move_source(document) -> None:
             for row in document["domain_separations"]:
-                if row.get("domain") == "ak.websocket_auth.v1":
+                if row.get("domain") == "ak.approval.signature.v1":
+                    from tools.artifact_lint.foundation import REPLAY_CACHE_NAMESPACE_PRIMITIVE
+                    row["primitive"] = REPLAY_CACHE_NAMESPACE_PRIMITIVE
                     row["defined_in"] = "zh/sync/federation.md"
 
         errors = self._run_with_mutations({REGISTRY: move_source})
         self.assertAnyContains(
-            errors, "ak.websocket_auth.v1 is not defined in its declared source"
+            errors, "ak.approval.signature.v1 is not defined in its declared source"
         )
 
     def test_domain_separation_may_not_reuse_a_proof_context_label(self) -> None:
         def rename(document) -> None:
             for row in document["domain_separations"]:
-                if row.get("domain") == "ak.websocket_auth.v1":
+                if row.get("domain") == "ak.approval.signature.v1":
                     row["domain"] = "ak.event_proof.v1"
 
         errors = self._run_with_mutations({REGISTRY: rename})
@@ -341,7 +342,7 @@ class ProofContextClosureLintTest(unittest.TestCase):
     def test_domain_separation_primitive_is_a_closed_set(self) -> None:
         def widen(document) -> None:
             for row in document["domain_separations"]:
-                if row.get("domain") == "ak.websocket_auth.v1":
+                if row.get("domain") == "ak.approval.signature.v1":
                     row["primitive"] = "replay_namespace"
 
         errors = self._run_with_mutations({REGISTRY: widen})
@@ -359,7 +360,7 @@ class ProofContextClosureLintTest(unittest.TestCase):
     def test_domain_separation_label_must_use_dot_and_snake_case(self) -> None:
         def drift(document) -> None:
             for row in document["domain_separations"]:
-                if row.get("domain") == "ak.websocket_auth.v1":
+                if row.get("domain") == "ak.approval.signature.v1":
                     row["domain"] = "ak.websocket-auth.v1"
 
         errors = self._run_with_mutations({REGISTRY: drift})

@@ -377,7 +377,7 @@
       "applies_to_fixtures": [
         "agent-vectors-fixture.json"
       ],
-      "description": "Agent session issuance pins ak.gate.account.command.issue_session_grant.v1: exact replay with a fresh matching-holder DPoP returns the original grant while reused DPoP, conflicting intent, audience mismatch and bad signatures fail closed, and a missing accountability grant is pinned as accountability_grant_missing.",
+      "description": "Agent session issuance pins ak.gate.account.session_grant.command.issue.v1: exact replay with a fresh matching-holder DPoP returns the original grant while reused DPoP, conflicting intent, audience mismatch and bad signatures fail closed, and a missing accountability grant is pinned as accountability_grant_missing.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/agent-vectors-fixture.json"
       ]
@@ -649,7 +649,7 @@
       "applies_to_profiles": [
         "ak.profile.core_event_store.v1"
       ],
-      "description": "An invalid producer proof or StreamCommit signature, a wrong governance_generation binding, or a broken previous_commit_ref/stream_position link rejects the Commit and leaves dependent state unchanged, with no plausible-content acceptance path.",
+      "description": "An invalid producer proof or StreamCommit signature, a wrong governance_generation binding, or a broken previous_commit_id/stream_position link rejects the Commit and leaves dependent state unchanged, with no plausible-content acceptance path.",
       "source_refs": [
         "spec/v1/zh/conformance/conformance-suite.md",
         "spec/v1/zh/conformance/conformance-vectors.md",
@@ -986,7 +986,7 @@
       "applies_to_fixtures": [
         "calendar-rsvp-fixture.json"
       ],
-      "description": "RSVP admission is capability-based rather than attendee-based, refuses cancelled events, and layers basis checks so that e2ee and plaintext Realms accept the identical canonical set: shape admission requires exactly one well-formed ak:event: typed id in entry.schedule_basis_refs and is decidable from that field alone without resolving it, target admission reads only the referenced Event plaintext envelope and pends on dependency_missing, and basis validity is projection-only. Missing, invisible, cross-Realm and non-calendar targets remain externally indistinguishable.",
+      "description": "RSVP admission is capability-based rather than attendee-based, refuses cancelled events, and layers basis checks so that e2ee and plaintext Realms accept the identical canonical set: shape admission requires exactly one well-formed ak:event: typed id in entry.schedule_basis_event_ids and is decidable from that field alone without resolving it, target admission reads only the referenced Event plaintext envelope and pends on dependency_missing, and basis validity is projection-only. Missing, invisible, cross-Realm and non-calendar targets remain externally indistinguishable.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/calendar-rsvp-fixture.json"
       ]
@@ -1204,7 +1204,7 @@
       "applies_to_fixtures": [
         "call-state-media-lifecycle-fixture.json"
       ],
-      "description": "Recording retention: audit_lock blocks deletion (legal_hold_active) regardless of retention_expires_at, and ak.call.recording.start cannot enter a capturing state without an atomically persisted consent_confirmed result.",
+      "description": "Recording retention: audit_locked blocks deletion (legal_hold_active) regardless of retention_expires_at, and ak.call.recording.start cannot enter a capturing state without an atomically persisted consent_confirmed result.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/call-state-media-lifecycle-fixture.json"
       ]
@@ -1491,7 +1491,7 @@
       "applies_to_profiles": [
         "ak.profile.direct_conversation_realm.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The ak.self.contact.read.list.v1 projection carries the closed next_prepare_input successor cursor: an accepted row MUST carry it and the five non-authorable contact_state values MUST NOT, its contact_round_id, version and predecessor_event_ref are copied verbatim into the scope_update and tombstone prepare phases, version is the next Event's version and predecessor_event_ref is the current lineage head rather than that head's predecessor, and a stale cursor is refused with contact_lineage_conflict or contact_scope_stale and MUST be re-read rather than guessed or retried unchanged. It also covers the direction-independent founding edge: the normal responder's accepted Event is its own direction's version 1, while the normal requester and both glare sides take their own request Event ID as the bootstrap predecessor and MUST author their first successor at version 2, so a normal requester narrowing scope or tombstoning right after acceptance is accepted rather than refused as a glare-only shape; complete_through agrees with that version 1 in all three directions, and a first successor naming the wrong issuer, the wrong contact round, a head that is not the current lineage head, or a version other than 2 is refused with zero writes. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The ak.self.contact.read.list.v1 projection carries the closed next_prepare_input successor cursor: an accepted row MUST carry it and the five non-authorable contact_state values MUST NOT, its contact_round_id, version and predecessor_event_id are copied verbatim into the scope_update and tombstone prepare phases, version is the next Event's version and predecessor_event_id is the current lineage head rather than that head's predecessor, and a stale cursor is refused with contact_lineage_conflict or contact_scope_stale and MUST be re-read rather than guessed or retried unchanged. It also covers the direction-independent founding edge: the normal responder's accepted Event is its own direction's version 1, while the normal requester and both glare sides take their own request Event ID as the bootstrap predecessor and MUST author their first successor at version 2, so a normal requester narrowing scope or tombstoning right after acceptance is accepted rather than refused as a glare-only shape; complete_through agrees with that version 1 in all three directions, and a first successor naming the wrong issuer, the wrong contact round, a head that is not the current lineage head, or a version other than 2 is refused with zero writes. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
         "spec/v1/zh/identity/contact-and-direct-conversation.md"
       ]
@@ -1516,7 +1516,7 @@
       "applies_to_profiles": [
         "ak.profile.direct_conversation_realm.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Own-Station verified incoming request projection includes exact request_event_ref and optional original request_message. The client submits peer/ref, checks the prepared intent and signs without resolving the request Event or verifying foreign receipts/history. The server loads durable evidence and rejects stale, wrong-holder, wrong-peer, glare and consumed slots with zero writes. Contact mirrors are never exposed through Event resolve. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Own-Station verified incoming request projection includes exact request_event_id and optional original request_message. The client submits peer/ref, checks the prepared intent and signs without resolving the request Event or verifying foreign receipts/history. The server loads durable evidence and rejects stale, wrong-holder, wrong-peer, glare and consumed slots with zero writes. Contact mirrors are never exposed through Event resolve. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
         "spec/v1/zh/identity/contact-and-direct-conversation.md"
       ]
@@ -1664,7 +1664,7 @@
       "applies_to_fixtures": [
         "privacy-security-fixture.json"
       ],
-      "description": "A complete account_device evidence object contains the exact signed device projection and full method-native Service resolution, and its signer_evidence_ref hashes the complete canonical object. Wrong Station, historical assertion method, device, authorization window, ref or missing accepted authorization Commit blocks a usable row and cannot be accepted as authority_forward producer_device_evidence.",
+      "description": "A complete account_device evidence object contains the exact signed device projection and full method-native Service resolution, and its signer_evidence_id hashes the complete canonical object. Wrong Station, historical assertion method, device, authorization window, ref or missing accepted authorization Commit blocks a usable row and cannot be accepted as authority_forward producer_device_evidence.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/privacy-security-fixture.json",
         "spec/v1/zh/crypto-media/device-lifecycle.md",
@@ -2055,7 +2055,7 @@
       "status": "reserved",
       "domain": "encoding",
       "scope": "universal",
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Canonical presentation order over unordered candidate Events sorts on decoded digest octets in unsigned lexicographic order with the canonical suite id as the second key, includes a case where wire-string order contradicts octet order, keeps every candidate with no winner, and never lets the order decide authorization, admission, finality, stream_position or previous_commit_ref. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Canonical presentation order over unordered candidate Events sorts on decoded digest octets in unsigned lexicographic order with the canonical suite id as the second key, includes a case where wire-string order contradicts octet order, keeps every candidate with no winner, and never lets the order decide authorization, admission, finality, stream_position or previous_commit_id. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
         "spec/v1/zh/conformance/conformance-vectors.md"
       ]
@@ -3254,7 +3254,7 @@
       "applies_to_fixtures": [
         "keypackage-lifecycle-fixture.json"
       ],
-      "description": "Last-resort KeyPackage Realm affinity, optionality, and profile gating: cross-intended_scope reuse MUST be rejected with last_resort_realm_affinity_violation; a server not declaring the feature MUST fail closed on an empty pool and MUST NOT return a last_resort package, with explicit last-resort fallback returning last_resort_not_supported; high_security_organization and sovereign_deployment Realms MUST treat last-resort as forbidden even when the service supports the feature.",
+      "description": "Last-resort KeyPackage Realm affinity, optionality, and profile gating: cross-intended_scope reuse MUST be rejected with last_resort_realm_affinity_violation; a server not declaring the feature MUST fail closed on an empty pool and MUST NOT return a last_resort_only package, with explicit last-resort fallback returning last_resort_not_supported; high_security_organization and sovereign_deployment Realms MUST treat last-resort as forbidden even when the service supports the feature.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/keypackage-lifecycle-fixture.json"
       ]
@@ -3266,7 +3266,7 @@
       "applies_to_fixtures": [
         "keypackage-lifecycle-fixture.json"
       ],
-      "description": "Last-resort KeyPackage (ak.feature.mls_last_resort_keypackage.v1): when the normal pool is empty, claim MAY return last_resort=true; the package is reused across multiple Welcomes within the same intended_scope, consume is idempotent (stays published, never keypackage_already_consumed), and each consumption emits an append-only audit record per encryption-and-audit.md section 2.6.2.",
+      "description": "Last-resort KeyPackage (ak.feature.mls_last_resort_keypackage.v1): when the normal pool is empty, claim MAY return last_resort_only=true; the package is reused across multiple Welcomes within the same intended_scope, consume is idempotent (stays published, never keypackage_already_consumed), and each consumption emits an append-only audit record per encryption-and-audit.md section 2.6.2.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/keypackage-lifecycle-fixture.json"
       ]
@@ -3314,7 +3314,7 @@
       "applies_to_fixtures": [
         "keypackage-recipient-claim-read-fixture.json"
       ],
-      "description": "ak.self.keys.keypackages.read.claim.v1 returns to the claim record's exact human-device endpoint, or its Agent endpoint under the current key authorization, the byte-identical original keypackages_claim_response_body; the requester, another device of the same Account, an unknown claim id, a superseded Agent authorization and a claim past its query retention are one keypackage_unknown; no read changes claim or KeyPackage state; the recipient reads the claim from its own Account Station, recomputes claims_digest, verifies the destination receipt under that Station's service key and binds claim, Welcome, winning Add Commit and current endpoint authorization before decrypting, and any failure, including a failed read, leaves the Welcome undecrypted.",
+      "description": "ak.self.keys.keypackage_claim.read.resolve.v1 returns to the claim record's exact human-device endpoint, or its Agent endpoint under the current key authorization, the byte-identical original keypackages_claim_response_body; the requester, another device of the same Account, an unknown claim id, a superseded Agent authorization and a claim past its query retention are one keypackage_unknown; no read changes claim or KeyPackage state; the recipient reads the claim from its own Account Station, recomputes claims_digest, verifies the destination receipt under that Station's service key and binds claim, Welcome, winning Add Commit and current endpoint authorization before decrypting, and any failure, including a failed read, leaves the Welcome undecrypted.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/keypackage-recipient-claim-read-fixture.json",
         "spec/v1/zh/conformance/conformance-vectors.md"
@@ -3472,7 +3472,7 @@
       "applies_to_fixtures": [
         "media-binding-fixture.json"
       ],
-      "description": "Media token exchange pins ak.self.call.media.exchange.issue_token.v1 and the ak.media.participant_binding.v1 scheme, with a positive TTL no greater than 600 seconds.",
+      "description": "Media token exchange pins ak.self.call.media_token.exchange.issue.v1 and the ak.media.participant_binding.v1 scheme, with a positive TTL no greater than 600 seconds.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/media-binding-fixture.json",
         "spec/v1/zh/crypto-media/media-service-binding.md"
@@ -3622,7 +3622,7 @@
       "applies_to_fixtures": [
         "mls-cross-station-welcome-replication-fixture.json"
       ],
-      "description": "The governance Station verifies every non-claim binding of a Welcome whose recipient another Station hosts and, inside the Commit acceptance transaction, writes it into the committed-replication intent of that recipient's routing service: every ak.mls.commit item carries immutable genesis_event_ref from the exact accepted group Genesis under the authenticated canonical peer signature, including later epochs whose base ref names another Commit. Other kinds forbid that field. The Commit item carries exactly that service's recipients' welcomes[] in submission order and no welcomes member when the service hosts none, a hosted recipient's Welcome is queued locally, and a Welcome for a service outside the target set refuses the whole submission with a bare failed_precondition and zero writes. Missing, mismatched or replay-mutated Genesis ref refuses the replica and attestation with zero writes; welcomes on any other Event kind, or empty, is schema_violation. The destination re-verifies each claim against its own ledger and queues the passing Welcomes with their claim bindings in the same replica transaction as the Commit; a failing Welcome is never queued and never blocks the replica; a replay after the Commit was stored through scan queues the missing Welcomes and returns duplicate, and a further replay queues nothing; replicated Welcomes count toward but are never refused by endpoint capacity, unlike a first admission at capacity (quota_exceeded), and leave the queue only through ACK.",
+      "description": "The governance Station verifies every non-claim binding of a Welcome whose recipient another Station hosts and, inside the Commit acceptance transaction, writes it into the committed-replication intent of that recipient's routing service: every ak.mls.commit item carries immutable genesis_event_id from the exact accepted group Genesis under the authenticated canonical peer signature, including later epochs whose base ref names another Commit. Other kinds forbid that field. The Commit item carries exactly that service's recipients' welcomes[] in submission order and no welcomes member when the service hosts none, a hosted recipient's Welcome is queued locally, and a Welcome for a service outside the target set refuses the whole submission with a bare failed_precondition and zero writes. Missing, mismatched or replay-mutated Genesis ref refuses the replica and attestation with zero writes; welcomes on any other Event kind, or empty, is schema_violation. The destination re-verifies each claim against its own ledger and queues the passing Welcomes with their claim bindings in the same replica transaction as the Commit; a failing Welcome is never queued and never blocks the replica; a replay after the Commit was stored through scan queues the missing Welcomes and returns duplicate, and a further replay queues nothing; replicated Welcomes count toward but are never refused by endpoint capacity, unlike a first admission at capacity (quota_exceeded), and leave the queue only through ACK.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/mls-cross-station-welcome-replication-fixture.json",
         "spec/v1/zh/conformance/conformance-vectors.md"
@@ -3763,7 +3763,7 @@
       "applies_to_fixtures": [
         "keypackage-lifecycle-fixture.json"
       ],
-      "description": "A producer-signed MlsWelcomeDelivery is queued with the winning Add Commit and carries one typed keypackage_claim_ref, recipient endpoint and exact ciphertext. Before decrypting, the recipient resolves the durable claim record, recomputes the KeyPackage digest and signed LeafNode capability set, checks current endpoint authority, and binds the delivery to the accepted winning Commit on the same lineage. A Welcome Event payload, duplicate claim_ref digest, claim_envelope or embedded claim_receipt MUST NOT be accepted; the original claim is consumed only after durable group state.",
+      "description": "A producer-signed MlsWelcomeDelivery is queued with the winning Add Commit and carries one typed keypackage_claim_id, recipient endpoint and exact ciphertext. Before decrypting, the recipient resolves the durable claim record, recomputes the KeyPackage digest and signed LeafNode capability set, checks current endpoint authority, and binds the delivery to the accepted winning Commit on the same lineage. A Welcome Event payload, duplicate claim_ref digest, claim_envelope or embedded claim_receipt MUST NOT be accepted; the original claim is consumed only after durable group state.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/keypackage-lifecycle-fixture.json"
       ]
@@ -4433,7 +4433,7 @@
       "applies_to_fixtures": [
         "protocol-edge-cases-fixture.json"
       ],
-      "description": "Generated boundary and injected-clock cases for the registered protocol windows: invite locator TTL and active count, authority commit predecessor_ref, compaction commit covered digests, device message expiry, push routes, contact request pending TTL, erasure and deactivation propagation windows, MLS deactivation grace, call empty timeout, push target mapping retention and third-party invite replay TTL.",
+      "description": "Generated boundary and injected-clock cases for the registered protocol windows: invite locator TTL and active count, authority commit predecessor_commit_id, compaction commit covered digests, device message expiry, push routes, contact request pending TTL, erasure and deactivation propagation windows, MLS deactivation grace, call empty timeout, push target mapping retention and third-party invite replay TTL.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json"
       ]
@@ -4988,7 +4988,7 @@
       "applies_to_fixtures": [
         "arkret-private-kdf-fixture.json"
       ],
-      "description": "Byte-level MLS-Exporter ak.signal-root-v1 with canonical effective scope key context, then ak.signal-v1 ExpandWithLabel directly over RFC8785 JCS of the closed verified endpoint {actor_id,endpoint,authorization_event_ref,signature_key_base64url}. Covers same-Actor devices, complete Actor/Station separation, Human and Agent authorization/method/leaf-key changes, equal-nonce AEAD confidentiality and independent nonce replay domains, leaf-index reuse and stable restart counters; rejects Actor-only, bare-device, prehashed and string-wrapped contexts. Native authority, accepted MLS transitions, durable multi-writer allocation and business payload_sequence remain independent runtime obligations.",
+      "description": "Byte-level MLS-Exporter ak.signal-root-v1 with canonical effective scope key context, then ak.signal-v1 ExpandWithLabel directly over RFC8785 JCS of the closed verified endpoint {actor_id,endpoint,authorization_event_id,signature_key_base64url}. Covers same-Actor devices, complete Actor/Station separation, Human and Agent authorization/method/leaf-key changes, equal-nonce AEAD confidentiality and independent nonce replay domains, leaf-index reuse and stable restart counters; rejects Actor-only, bare-device, prehashed and string-wrapped contexts. Native authority, accepted MLS transitions, durable multi-writer allocation and business payload_sequence remain independent runtime obligations.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/arkret-private-kdf-fixture.json",
         "spec/v1/zh/sync/signal.md"
@@ -5092,7 +5092,7 @@
       "applies_to_profiles": [
         "ak.profile.core_event_store.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: One ak.strand.tracks.update patches tracks atomically: switching the primary within a single Event never exposes an intermediate projection with two or zero is_primary=true, enable/disable and profile updates land in the same typed current update, a violating Event is rejected with schema_violation leaving tracks unchanged, and unregistered TrackNames are rejected rather than created from regex shape. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: One ak.strand.tracks.update patches tracks atomically: switching the primary within a single Event never exposes an intermediate projection with two or zero primary=true, enable/disable and profile updates land in the same typed current update, a violating Event is rejected with schema_violation leaving tracks unchanged, and unregistered TrackNames are rejected rather than created from regex shape. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
         "spec/v1/zh/conformance/conformance-vectors.md"
       ]
@@ -5116,7 +5116,7 @@
       "applies_to_fixtures": [
         "protocol-edge-cases-fixture.json"
       ],
-      "description": "CommittedEventView integrity: a full Event id equals commit.event_ref; the only non-full branch is the closed withheld marker, which is never reducer input; obsolete redacted and locked-stub shapes are rejected.",
+      "description": "CommittedEventView integrity: a full Event id equals commit.event_id; the only non-full branch is the closed withheld marker, which is never reducer input; obsolete redacted and locked-stub shapes are rejected.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json",
         "spec/v1/zh/conformance/conformance-suite.md"
@@ -5528,6 +5528,68 @@
         "spec/v1/artifacts/fixtures/release-blocking-event-behavior-fixture.json",
         "spec/v1/zh/conformance/conformance-vectors.md"
       ]
+    }
+  ],
+  "runner_kinds": [
+    {
+      "kind": "named_suite",
+      "execution_status": "contract_published",
+      "execution_contract": "runner.entrypoint MUST match ^ak\\.suite\\.[a-z0-9_.-]+\\.v1$ and is a tool-neutral suite identifier. A verifier maps it to a local implementation and MUST execute the fixture assertions, not merely load the file. Unknown or unmapped suite IDs fail closed.",
+      "owner": "protocol"
+    },
+    {
+      "kind": "registry_coverage",
+      "execution_status": "contract_published",
+      "execution_contract": "Load runner.inputs and execute the registered assertion IDs against canonical registries and generated views.",
+      "owner": "in_tree_lint"
+    },
+    {
+      "kind": "json_schema_and_semantic_cases",
+      "execution_status": "contract_published",
+      "execution_contract": "Validate each case against its declared JSON Schema, then execute the semantic acceptance or rejection assertion.",
+      "owner": "cotest"
+    },
+    {
+      "kind": "json_schema_validation_cases",
+      "execution_status": "contract_published",
+      "execution_contract": "Validate each case against its declared JSON Schema and compare the validation decision with expected_valid.",
+      "owner": "cotest"
+    },
+    {
+      "kind": "did_method_adapter_cases",
+      "execution_status": "contract_published",
+      "execution_contract": "Execute DID method adapter resolution and normalization cases with fail-closed method/profile dispatch.",
+      "owner": "cotest"
+    },
+    {
+      "kind": "known_answer_tests",
+      "execution_status": "contract_published",
+      "execution_contract": "Recompute every declared cryptographic derivation and encoding from the fixture inputs and compare every intermediate and final byte value; copying fixture expected values without executing the algorithm is non-conformant.",
+      "owner": "cotest"
+    },
+    {
+      "kind": "identity_root_anchor_state_machine",
+      "execution_status": "contract_published",
+      "execution_contract": "Execute the delegated-bootstrap, root-anchor exclusivity, device re-anchor, generation-fence, conflict-quarantine, recovery-secret-handoff, and recovery-policy signing/HPKE key-role separation state transitions in all declared arrival/crash variants.",
+      "owner": "cotest"
+    },
+    {
+      "kind": "profile_discovery_coverage",
+      "execution_status": "contract_published",
+      "execution_contract": "Cross-check claimed and discovered profiles against conformance profile requirements and role metadata.",
+      "owner": "in_tree_lint_and_cotest"
+    },
+    {
+      "kind": "generated_limit_cases",
+      "execution_status": "contract_published",
+      "execution_contract": "Materialize bounded adversarial inputs from each generator rule and execute the declared limit decision.",
+      "owner": "cotest"
+    },
+    {
+      "kind": "arkret_private_kdf_and_durability",
+      "execution_status": "contract_published",
+      "execution_contract": "Execute RFC 9420 KDFLabel/MLS-Exporter bytes, NFC/HMAC KATs from arkret-private-kdf-fixture.json.",
+      "owner": "cotest"
     }
   ]
 }

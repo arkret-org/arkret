@@ -78,7 +78,7 @@ def evaluate_frame_key_source(
     if context["epoch_id"] != winning_call_epoch:
         return ("reject", "e2ee_key_source_unauthorised")
 
-    branch = context["mode"]
+    branch = context["frame_key_kind"]
     expected_branch = "focus" if committed_focus_id is not None else "direct"
     if branch != expected_branch:
         return ("reject", "e2ee_key_source_unauthorised")
@@ -166,7 +166,7 @@ class MediaFrameKeyContractTest(unittest.TestCase):
             "endpoint": {"kind": "device", "device_id": "ak:device:0198c2f4-0000-7000-8000-000000000099"},
             "participant_id": "ak:rtc_participant:0198c2f4-0000-7000-8000-000000000099",
             "expires_at": "2026-05-27T12:35:00.000Z",
-            "media": {"audio": True, "video": False, "screen": False},
+            "media": {"audio_enabled": True, "video_enabled": False, "screen_share_enabled": False},
             "issuer_kid": "did:webvh:z6mkfixturemedia:media.example#key-2",
         }
         self.assertEqual(set(substitutions.keys()), set(reconstructed.keys()))

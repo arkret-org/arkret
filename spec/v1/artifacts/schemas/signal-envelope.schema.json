@@ -47,7 +47,7 @@
       "type": "object",
       "description": "AEAD ciphertext. The AAD is the JCS bytes of the closed pre-encryption header projected from the envelope top level, this object's scheme/key_ref/purpose/aead_profile/epoch/nonce and the verified group state (zh/sync/signal.md section 1); it is rebuilt by the recipient and never carried as an aad_digest. Exact payload kind, product target, and sender sequence exist only in plaintext after recipient decryption. The scheme names the construction, never the algorithm: aead_profile carries the algorithm and MUST equal the active MLS ciphersuite the group at key_ref.group_state_ref actually negotiated (zh/conformance/encoding.md section 10.1), so key_ref carries no algorithm mirror. Activating a further ciphersuite therefore reaches Signal with no wire change.",
       "required": [
-        "scheme",
+        "encryption_profile",
         "key_ref",
         "purpose",
         "aead_profile",
@@ -56,7 +56,7 @@
         "ciphertext"
       ],
       "properties": {
-        "scheme": {
+        "encryption_profile": {
           "const": "ak.signal_exporter_aead.v1"
         },
         "key_ref": {
@@ -129,20 +129,17 @@
       "type": "object",
       "description": "Detached sender proof over canonical_json({context:'ak.signal_proof.v1', envelope_digest, sender_actor_id, sender_device_id?, verification_method, created_at, domain?, audience?}). sender_device_id exists only for the ordinary branch and is omitted for Agent. envelope_digest hashes the complete SignalEnvelope with proof removed. The transcript member created_at is injected from the outer sent_at (x-arkret-binding-field-sources) and is not a wire member of this proof. Source and recipient authenticate current endpoint authority and verify this producer signature. Peer destination validates closed proof/transcript structure and recomputed digest, not the producer signature or remote authority; recipient must independently authenticate before display or effects (zh/sync/signal.md section 3).",
       "x-arkret-binding-field-sources": {
-        "created_at": "sent_at"
+        "created_at": "sent_at",
+        "envelope_digest": "sha256(JCS(envelope without proof))"
       },
       "required": [
-        "verification_method",
-        "envelope_digest"
+        "verification_method"
       ],
       "properties": {
         "verification_method": {
           "type": "string",
           "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$",
           "description": "The DID URL bare DID component MUST project through its registered adapter to the signing principal component of sender_actor_id (account_id.principal_id for account). Ordinary requires fragment == sender_device_id. Agent requires the complete method byte-identical to the current accepted Agent signing-key binding and forbids sender_device_id. Constructing a method by appending to did_core_id is forbidden. The projection does not establish Station, Agent classification, or authority. Source and recipient independently bind current exact endpoint authority; destination validates projection and transcript structure but does not query remote authority or verify the producer signature as a relay prerequisite."
-        },
-        "envelope_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
         },
         "domain": {
           "type": "string"
@@ -168,7 +165,7 @@
         "signature": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]{86}$",
-          "description": "Default Ed25519 raw unpadded Base64URL signature; verifier reconstructs fixed protected header {\"alg\":\"Ed25519\"}."
+          "description": "Raw Ed25519 signature over the JCS binding object. Recompute envelope_digest from the complete envelope without proof."
         }
       },
       "additionalProperties": false,

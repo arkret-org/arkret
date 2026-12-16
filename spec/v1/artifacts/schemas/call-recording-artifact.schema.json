@@ -33,7 +33,7 @@
       "$ref": "#/$defs/recording_id"
     },
     "recording_start_event_id": {
-      "$ref": "#/$defs/event_ref",
+      "$ref": "#/$defs/event_id",
       "x-arkret-preimage-commitment": "fixed_event"
     },
     "blob_ref": {
@@ -65,7 +65,7 @@
     "produced_by": {
       "$ref": "./call-recording-artifact.schema.json#/$defs/capture_producer"
     },
-    "recording_initiator_capability_ref": {
+    "recording_initiator_capability_grant_id": {
       "$ref": "#/$defs/grant_ref",
       "description": "Required for ordinary group capture. Omitted for native Direct and Sidecar authority."
     },
@@ -115,7 +115,7 @@
       "type": "string",
       "pattern": "^[A-Za-z0-9._-]{1,128}$"
     },
-    "event_ref": {
+    "event_id": {
       "$ref": "./account-operations.schema.json#/$defs/event_id"
     },
     "blob_ref": {
@@ -183,7 +183,7 @@
                   "$ref": "#/$defs/did_core_id"
                 },
                 "recording_start_event_id": {
-                  "$ref": "#/$defs/event_ref",
+                  "$ref": "#/$defs/event_id",
                   "x-arkret-preimage-commitment": "fixed_event"
                 }
               },
@@ -220,7 +220,7 @@
                   "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
                 },
                 "recording_start_event_id": {
-                  "$ref": "#/$defs/event_ref",
+                  "$ref": "#/$defs/event_id",
                   "x-arkret-preimage-commitment": "fixed_event"
                 }
               },
@@ -245,7 +245,7 @@
     },
     "call_recording_retention": {
       "type": "object",
-      "description": "Retention contract for a recording or transcript capture artifact. retention_expires_at is the earliest deletion time; deletion_trigger declares the only accepted purge cause; audit_lock blocks all purge paths until an audit-grade release is accepted; consent_confirmed records the required second client-side capture confirmation.",
+      "description": "Retention contract for a recording or transcript capture artifact. retention_expires_at is the earliest deletion time; deletion_trigger declares the only accepted purge cause; audit_locked blocks all purge paths until an audit-grade release is accepted; consent_confirmed records the required second client-side capture confirmation.",
       "properties": {
         "retention_expires_at": {
           "$ref": "#/$defs/timestamp",
@@ -260,7 +260,7 @@
             "participant_erasure"
           ]
         },
-        "audit_lock": {
+        "audit_locked": {
           "type": "boolean",
           "description": "When true the artifact is under audit / legal hold; purge MUST be rejected with legal_hold_active until the lock is released by an audit-grade action."
         },
@@ -301,7 +301,7 @@
           "$ref": "#/$defs/did_core_id"
         },
         "trigger_event_id": {
-          "$ref": "#/$defs/event_ref",
+          "$ref": "#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event",
           "description": "Durable event that caused this delete attempt, when the trigger is event-backed."
         },
@@ -400,7 +400,7 @@
       },
       "then": {
         "required": [
-          "recording_initiator_capability_ref"
+          "recording_initiator_capability_grant_id"
         ],
         "properties": {
           "encryption": {

@@ -29,7 +29,7 @@ class AudienceContractTest(unittest.TestCase):
                            initial_discoverability="invite_only", source_realm_id=token("realm"),
                            encryption_mode=mode)
             validate.validate(private)
-            for key in ("initial_encryption_backup_strategy", "source_realm_id", "encryption_mode"):
+            for key in ("initial_encryption_backup_policy", "source_realm_id", "encryption_mode"):
                 self.assertFalse(validate.is_valid({k: v for k, v in private.items() if k != key}))
             for changed in (dict(initial_join_rule="invite"), dict(initial_discoverability="listed"),
                             dict(purpose="collaboration"), dict(sidecar_id=token("realm"))):
@@ -43,19 +43,19 @@ class AudienceContractTest(unittest.TestCase):
             initial_discoverability="invite_only", source_realm_id=token("realm"),
             encryption_mode="mls_required")
         realm = create["event_id"].replace("ak:event:", "ak:realm:")
-        discussion = dict(is_primary=True)
+        discussion = dict(primary=True)
         obj = dict(schema="ak.schema.strand.v1", realm_id=realm, created_by=create["actor_id"],
                    created_at=create["created_at"], tracks=dict(discussion=discussion))
         main = dict(create, event_id=token("event", 8), kind="ak.strand.create",
                     scope_ref=dict(kind="realm", realm_id=realm), payload=dict(object=obj))
-        request = dict(idempotency_key="retry", create_event=create, main_strand_event=main)
+        request = dict(create_event=create, main_strand_event=main)
         check = validator("principal-operations", "#/$defs/sidecar_ensure_request_body")
         check.validate(request)
         for key in request:
             self.assertFalse(check.is_valid({k: v for k, v in request.items() if k != key}))
         self.assertFalse(check.is_valid(dict(request, join_event=create)))
         self.assertFalse(check.is_valid(dict(request, main_strand_event=create)))
-        for track in ({}, dict(is_primary=True, enabled=False), dict(is_primary=True, metadata={})):
+        for track in ({}, dict(primary=True, enabled=False), dict(primary=True, metadata={})):
             obj["tracks"]["discussion"] = track
             self.assertFalse(check.is_valid(request))
 
@@ -128,7 +128,7 @@ class AudienceContractTest(unittest.TestCase):
     def test_admission_and_business_are_separate(self):
         hints = validator("account-subscribe-frame", "#/properties/sidecar_admissions")
         row = dict(realm_id=token("realm", 2), source_realm_id=token("realm"),
-                   admission_generation="1", audience_event_ref=token("event"))
+                   admission_generation="1", audience_event_id=token("event"))
         hints.validate([row])
         for k in row:
             self.assertFalse(hints.is_valid([{name: value for name, value in row.items() if name != k}]))
@@ -137,7 +137,7 @@ class AudienceContractTest(unittest.TestCase):
     def test_author_signed_sidecar_branches(self):
         check = validator("event-envelope")
         now = "2026-11-09T00:00:01.000Z"
-        proof = dict(kind="detached_jws", verification_method="did:web:origin.example#key",
+        proof = dict(verification_method="did:web:origin.example#key",
                      created_at=now, jws="YQ..Yg")
         content = dict(kind="ak.content.text", body="test")
         control = dict(schema="ak.schema.sidecar_exchange_control.v1", action="close",
@@ -166,24 +166,23 @@ class AudienceContractTest(unittest.TestCase):
     def test_projection_closed_and_call_never_uses_recovery(self):
         request = validator("mls-roster-authority", "#/$defs/mls_removal_targets_read_request_body")
         response = validator("mls-roster-authority", "#/$defs/mls_removal_targets_read_response_body")
-        req = dict(effective_scope=self.scope, genesis_event_ref=token("event"),
-                   current_mls_commit_event_ref=token("event", 2), caller_actor_id=self.endpoint["actor_id"],
-                   endpoint=self.endpoint["endpoint"], authorization_event_ref=self.endpoint["authorization_event_ref"])
+        req = dict(effective_scope=self.scope, genesis_event_id=token("event"),
+                   current_mls_commit_event_id=token("event", 2), caller_actor_id=self.endpoint["actor_id"],
+                   endpoint=self.endpoint["endpoint"], authorization_event_id=self.endpoint["authorization_event_id"])
         request.validate(req)
-        recovery = dict(recovery_authorization_event_ref=req["authorization_event_ref"])
+        recovery = dict(recovery_authorization_event_id=req["authorization_event_id"])
         request.validate({**req, **recovery})
         call = {**req, "effective_scope": dict(kind="call", parent_scope=self.scope, call_id=token("call"))}
         request.validate(call)
         self.assertFalse(request.is_valid({**call, **recovery}))
         data = dict(**req, epoch="7", public_tree_ref="ak:blob:sha256:" + "1" * 64, current_key_access_revision="3",
                     covered_key_access_revision="2", removal_leaf_indices=[1, 4],
-                    governance_station_id=self.source["destination_service_id"], governance_generation="0",
-                    issued_at=self.source["attested_at"], expires_at="2026-11-09T00:00:45.000Z",
-                    signature=self.source["signature"])
+                    governance_station_id=self.source["destination_service_id"], governance_generation="0")
         response.validate(data)
+        self.assertFalse(response.is_valid({**data, "signature": self.source["signature"]}))
         for bad in ([1, 1], [-1], [2**32], ["2"]):
             self.assertFalse(response.is_valid({**data, "removal_leaf_indices": bad}))
-        for key in ("superseded_endpoints", "predecessor_authorization_event_refs"):
+        for key in ("superseded_endpoints", "predecessor_authorization_event_ids"):
             self.assertFalse(response.is_valid({**data, key: []}))
             self.assertNotIn(key, json.loads((ART / "schemas/content-encryption.schema.json").read_text(
                 encoding="utf-8"))["$defs"]["recovery_source_attestation"]["properties"])

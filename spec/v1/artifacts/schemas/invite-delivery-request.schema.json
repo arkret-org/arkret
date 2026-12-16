@@ -10,8 +10,7 @@
     "invite_commit",
     "authority_locator_hints",
     "invite_address",
-    "introduction_evidence",
-    "idempotency_key"
+    "introduction_evidence"
   ],
   "properties": {
     "schema": {
@@ -23,7 +22,7 @@
     },
     "invite_commit": {
       "$ref": "./stream-commit.schema.json",
-      "description": "Realm-stream authority commit whose event_ref equals invite_event.event_id."
+      "description": "Realm-stream authority commit whose event_id equals invite_event.event_id."
     },
     "producer_signer_fact": {
       "$ref": "./authority-commit-operations.schema.json#/$defs/account_device_historical_signer_fact",
@@ -44,11 +43,6 @@
     },
     "introduction_evidence": {
       "$ref": "#/$defs/introduction_evidence"
-    },
-    "idempotency_key": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 256
     }
   },
   "additionalProperties": false,
@@ -82,21 +76,15 @@
   ],
   "$defs": {
     "self_invite_dispatch_request_body": {
-      "$comment": "The authenticated inviter submits an accepted Event id; the Station forwards its signed Event as a notification.",
       "type": "object",
       "required": [
         "schema",
-        "invite_event_id",
         "invite_address",
-        "introduction_evidence",
-        "idempotency_key"
+        "introduction_evidence"
       ],
       "properties": {
         "schema": {
           "$ref": "#/properties/schema"
-        },
-        "invite_event_id": {
-          "$ref": "#/$defs/event_ref"
         },
         "invite_address": {
           "$ref": "#/properties/invite_address"
@@ -104,11 +92,31 @@
         "introduction_evidence": {
           "$ref": "#/properties/introduction_evidence"
         },
-        "idempotency_key": {
-          "$ref": "#/properties/idempotency_key"
+        "signed_invite_event": {
+          "$ref": "./event-envelope.schema.json",
+          "properties": {
+            "kind": {
+              "const": "ak.invite.create"
+            }
+          }
+        },
+        "invite_id": {
+          "$ref": "./common-ids.schema.json#/$defs/invite_id"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "signed_invite_event"
+          ]
+        },
+        {
+          "required": [
+            "invite_id"
+          ]
+        }
+      ]
     },
     "did_core_id": {
       "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -119,7 +127,7 @@
     "handle": {
       "$ref": "string-profiles.schema.json#/$defs/canonical_handle"
     },
-    "event_ref": {
+    "event_id": {
       "$ref": "./account-operations.schema.json#/$defs/event_id"
     },
     "invite_address": {
@@ -170,14 +178,14 @@
       "type": "object",
       "required": [
         "kind",
-        "consent_grant_ref"
+        "consent_grant_event_id"
       ],
       "properties": {
         "kind": {
           "const": "consent_grant"
         },
-        "consent_grant_ref": {
-          "$ref": "#/$defs/event_ref",
+        "consent_grant_event_id": {
+          "$ref": "#/$defs/event_id",
           "description": "Original accepted ak.consent.replace Event issued by this exact holder for this exact peer, whose target contains invite. Historical reference only: actual delivery rechecks the current exact-peer invite entry, source and window. Does not disclose full-set value or confer Realm authority."
         }
       },
@@ -188,8 +196,8 @@
       "required": [
         "kind",
         "realm_id",
-        "inviter_member_ref",
-        "invitee_member_ref"
+        "inviter_member_event_id",
+        "invitee_member_event_id"
       ],
       "properties": {
         "kind": {
@@ -198,11 +206,11 @@
         "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
-        "inviter_member_ref": {
-          "$ref": "#/$defs/event_ref"
+        "inviter_member_event_id": {
+          "$ref": "#/$defs/event_id"
         },
-        "invitee_member_ref": {
-          "$ref": "#/$defs/event_ref"
+        "invitee_member_event_id": {
+          "$ref": "#/$defs/event_id"
         }
       },
       "additionalProperties": false

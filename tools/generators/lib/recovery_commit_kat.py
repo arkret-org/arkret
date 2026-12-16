@@ -106,14 +106,14 @@ def resign_receipt(receipt):
 
 
 def specimen():
-    authorize = {'device_id': DEVICE, 'device_public_key_did': key_did(), 'hpke_key': b64u(bytes(range(32))), 'algorithms': ['Ed25519'], 'device_key_algorithm': 'Ed25519', 'authorized_by': ACCOUNT['principal_id'], 'authorization_binding_kind': 'pcr_recovery', 'authorized_generation_ref': 2, 'not_before': T, 'recovery_session_id': SESSION}
+    authorize = {'device_id': DEVICE, 'device_public_key_did': key_did(), 'hpke_key': b64u(bytes(range(32))), 'algorithms': ['Ed25519'], 'device_key_algorithm': 'Ed25519', 'authorized_by': ACCOUNT['principal_id'], 'authorization_binding_kind': 'pcr_recovery', 'authorized_device_generation': 2, 'not_before': T, 'recovery_session_id': SESSION}
     possession = {'account_id': ACCOUNT, **authorize, 'expires_at': None, 'scopes': None}
     authorize['device_signature'] = b64u(Ed25519PrivateKey.from_private_bytes(SEED).sign(b'ak.device_authorize_recovery_possession_proof.v1\n' + jcs(possession)))
-    reanchor = {'account_id': ACCOUNT, 'recovery_authority_kind': 'pcr_policy', 'recovery_policy_id': POLICY, 'recovery_policy_revision': 1, 'recovery_session_id': SESSION, 'previous_device_generation': 1, 'new_device_generation': 2, 'replacement_authorize_payload_digest': digest(authorize)}
-    receipt = {'schema': 'ak.schema.recovery_receipt.v1', 'receipt_id': 'ak:receipt:019ba000-0000-7000-8000-000000000004', 'transaction_id': 'ak:transaction:019ba000-0000-7000-8000-000000000005', 'account_id': copy.deepcopy(ACCOUNT), 'expires_at': END, 'recovery_session_id': SESSION, 'session_grant_ref': {'issuer_id': ACCOUNT['station_id'], 'id': 'ak:session_grant:019ba000-0000-7000-8000-000000000006'}, 'session_grant_cnf_jkt': 'A' * 43, 'policy_id': POLICY, 'policy_revision': 1, 'trust_domain': 'ak:trust_domain:single-submit-recovery', 'new_device_id': DEVICE, 'identity_model': 'pcr_policy', 'recovery_authority_kind': 'pcr_policy', 'previous_model_generation_ref': 1, 'new_model_generation_ref': 2, 'proof_summary': {'kind': 'recovery_unlock', 'proof_digest': 'sha256:' + '11' * 32}, 'recovery_unit': {'predecessor_ref': PREDECESSOR, 'events': [{'event': signed_event('ak.device.reanchor', reanchor)}, {'event': signed_event('ak.device.authorize', authorize)}]}, 'unlocked_backups': [], 'welcome_count': 0, 'outcome': 'completed', 'started_at': T, 'completed_at': T}
+    reanchor = {'recovery_authority_kind': 'pcr_policy', 'recovery_policy_id': POLICY, 'recovery_policy_revision': 1, 'recovery_session_id': SESSION, 'previous_device_generation': 1, 'new_device_generation': 2, 'replacement_authorize_payload_digest': digest(authorize)}
+    receipt = {'schema': 'ak.schema.recovery_receipt.v1', 'receipt_id': 'ak:receipt:019ba000-0000-7000-8000-000000000004', 'transaction_id': 'ak:transaction:019ba000-0000-7000-8000-000000000005', 'account_id': copy.deepcopy(ACCOUNT), 'expires_at': END, 'recovery_session_id': SESSION, 'session_grant_ref': {'issuer_id': ACCOUNT['station_id'], 'id': 'ak:session_grant:019ba000-0000-7000-8000-000000000006'}, 'session_grant_cnf_jkt': 'A' * 43, 'policy_id': POLICY, 'policy_revision': 1, 'trust_domain': 'ak:trust_domain:single-submit-recovery', 'new_device_id': DEVICE, 'identity_model': 'pcr_policy', 'recovery_authority_kind': 'pcr_policy', 'previous_device_generation': 1, 'new_device_generation': 2, 'proof_summary': {'kind': 'recovery_unlock', 'proof_digest': 'sha256:' + '11' * 32}, 'recovery_unit': {'predecessor_commit_id': PREDECESSOR, 'events': [{'event': signed_event('ak.device.reanchor', reanchor)}, {'event': signed_event('ak.device.authorize', authorize)}]}, 'unlocked_backups': [], 'welcome_count': 0, 'outcome': 'completed', 'started_at': T, 'completed_at': T}
     resign_receipt(receipt)
-    qualified = {name: copy.deepcopy(receipt[name]) for name in ['account_id', 'recovery_session_id', 'session_grant_ref', 'session_grant_cnf_jkt', 'policy_id', 'policy_revision', 'trust_domain', 'new_device_id', 'proof_summary', 'previous_model_generation_ref']}
-    qualified.update(candidate_public_key=b64u(Ed25519PrivateKey.from_private_bytes(SEED).public_key().public_bytes_raw()), candidate_method=VM, candidate_key_did=key_did(), predecessor_ref=PREDECESSOR, policy_active=True, session_verified=True, grant_active=True, session_consumed=False, current_reader_authorized=True, current_generation=1, now=T, session_expires_at=END, grant_expires_at=END, candidate_already_authorized=False)
+    qualified = {name: copy.deepcopy(receipt[name]) for name in ['account_id', 'recovery_session_id', 'session_grant_ref', 'session_grant_cnf_jkt', 'policy_id', 'policy_revision', 'trust_domain', 'new_device_id', 'proof_summary', 'previous_device_generation']}
+    qualified.update(candidate_public_key=b64u(Ed25519PrivateKey.from_private_bytes(SEED).public_key().public_bytes_raw()), candidate_method=VM, candidate_key_did=key_did(), predecessor_commit_id=PREDECESSOR, policy_active=True, session_verified=True, grant_active=True, session_consumed=False, current_reader_authorized=True, current_generation=1, now=T, session_expires_at=END, grant_expires_at=END, candidate_already_authorized=False)
     return receipt, qualified
 
 
@@ -145,7 +145,7 @@ def admit(receipt, qualified, ledger):
     if receipt['signature_proof']['verification_method'] != qualified['candidate_method'] or receipt['signature_proof']['signature_algorithm'] != 'Ed25519':
         raise ValueError('candidate_method_mismatch')
     public.verify(unb64(receipt['signature_proof']['signature']), b'ak.identity.recovery_receipt.signature.v1\n' + jcs(unsigned))
-    for name in ['account_id', 'recovery_session_id', 'session_grant_ref', 'session_grant_cnf_jkt', 'policy_id', 'policy_revision', 'trust_domain', 'new_device_id', 'proof_summary', 'previous_model_generation_ref']:
+    for name in ['account_id', 'recovery_session_id', 'session_grant_ref', 'session_grant_cnf_jkt', 'policy_id', 'policy_revision', 'trust_domain', 'new_device_id', 'proof_summary', 'previous_device_generation']:
         if receipt[name] != qualified[name]:
             raise ValueError('recovery_evidence_unbound:' + name)
     if not all(qualified[name] for name in ['policy_active', 'session_verified', 'grant_active']) or qualified['session_consumed']:
@@ -154,11 +154,11 @@ def admit(receipt, qualified, ledger):
         raise ValueError('first_admission_expired')
     if receipt['expires_at'] > min(qualified['session_expires_at'], qualified['grant_expires_at']):
         raise ValueError('recovery_deadline_widening')
-    previous = receipt['previous_model_generation_ref']
-    if previous >= 9_007_199_254_740_991 or previous != qualified['current_generation'] or receipt['new_model_generation_ref'] != previous + 1:
+    previous = receipt['previous_device_generation']
+    if previous >= 9_007_199_254_740_991 or previous != qualified['current_generation'] or receipt['new_device_generation'] != previous + 1:
         raise ValueError('generation_conflict')
     unit = receipt['recovery_unit']
-    if unit['predecessor_ref'] != qualified['predecessor_ref'] or len(unit['events']) != 2:
+    if unit['predecessor_commit_id'] != qualified['predecessor_commit_id'] or len(unit['events']) != 2:
         raise ValueError('predecessor_or_cardinality')
     if any('approval_signatures' in item for item in unit['events']):
         raise ValueError('pcr_native_unit_has_no_generic_approval_carrier')
@@ -170,23 +170,23 @@ def admit(receipt, qualified, ledger):
         if event['actor_id'] != {'kind': 'account', 'account_id': receipt['account_id']} or event['scope_ref'] != STREAM:
             raise ValueError('event_account_or_scope')
     reanchor, authorize = [event['payload'] for event in events]
-    if authorize['device_id'] != receipt['new_device_id'] or authorize['device_public_key_did'] != qualified['candidate_key_did'] or authorize['authorized_generation_ref'] != previous + 1 or authorize['recovery_session_id'] != receipt['recovery_session_id'] or authorize['authorization_binding_kind'] != 'pcr_recovery':
+    if authorize['device_id'] != receipt['new_device_id'] or authorize['device_public_key_did'] != qualified['candidate_key_did'] or authorize['authorized_device_generation'] != previous + 1 or authorize['recovery_session_id'] != receipt['recovery_session_id'] or authorize['authorization_binding_kind'] != 'pcr_recovery':
         raise ValueError('replacement_binding')
-    if reanchor['replacement_authorize_payload_digest'] != digest(authorize) or reanchor['new_device_generation'] != previous + 1 or reanchor['previous_device_generation'] != previous or reanchor['account_id'] != receipt['account_id'] or reanchor['recovery_policy_id'] != receipt['policy_id'] or reanchor['recovery_policy_revision'] != receipt['policy_revision'] or reanchor['recovery_session_id'] != receipt['recovery_session_id'] or reanchor['recovery_authority_kind'] != receipt['recovery_authority_kind']:
+    if reanchor['replacement_authorize_payload_digest'] != digest(authorize) or reanchor['new_device_generation'] != previous + 1 or reanchor['previous_device_generation'] != previous or events[0]['actor_id'] != {'kind': 'account', 'account_id': receipt['account_id']} or reanchor['recovery_policy_id'] != receipt['policy_id'] or reanchor['recovery_policy_revision'] != receipt['policy_revision'] or reanchor['recovery_session_id'] != receipt['recovery_session_id'] or reanchor['recovery_authority_kind'] != receipt['recovery_authority_kind']:
         raise ValueError('reanchor_binding')
     possession = {name: item for name, item in authorize.items() if name != 'device_signature'}
     possession.update(account_id=receipt['account_id'], expires_at=authorize.get('expires_at'), scopes=authorize.get('scopes'))
     public.verify(unb64(authorize['device_signature']), b'ak.device_authorize_recovery_possession_proof.v1\n' + jcs(possession))
     commits = []
-    predecessor = qualified['predecessor_ref']
+    predecessor = qualified['predecessor_commit_id']
     for index, event in enumerate(events):
-        body = {'governance_generation': '0', 'authority_ref': AUTHORITY, 'stream_ref': STREAM, 'stream_position': index + 10, 'previous_commit_ref': predecessor, 'event_ref': event['event_id'], 'committed_at': T}
+        body = {'governance_generation': '0', 'authority_ref': AUTHORITY, 'stream_ref': STREAM, 'stream_position': index + 10, 'previous_commit_id': predecessor, 'event_id': event['event_id'], 'committed_at': T}
         commit = {**body, 'commit_id': typed('stream_commit', body)}
         commit['signature'] = sign_commit(commit)
         commits.append(commit)
         predecessor = commit['commit_id']
     refs = [{'event_id': event['event_id'], 'commit_id': commit['commit_id'], 'stream_ref': STREAM, 'stream_position': commit['stream_position']} for event, commit in zip(events, commits)]
-    completion = {'schema': 'ak.schema.recovery_completion_attestation.v1', 'transaction_id': receipt['transaction_id'], 'account_id': receipt['account_id'], 'recovery_session_id': receipt['recovery_session_id'], 'terminal_receipt_id': receipt['receipt_id'], 'terminal_receipt_digest': digest(receipt), 'replacement_device_id': receipt['new_device_id'], 'new_model_generation_ref': previous + 1, 'completed_at': T, 'reanchor_event_ref': refs[0], 'device_authorization_event_ref': refs[1]}
+    completion = {'schema': 'ak.schema.recovery_completion_attestation.v1', 'transaction_id': receipt['transaction_id'], 'account_id': receipt['account_id'], 'recovery_session_id': receipt['recovery_session_id'], 'terminal_receipt_id': receipt['receipt_id'], 'terminal_receipt_digest': digest(receipt), 'replacement_device_id': receipt['new_device_id'], 'new_device_generation': previous + 1, 'completed_at': T, 'reanchor_event_ref': refs[0], 'device_authorization_event_ref': refs[1]}
     completion['signature_proof'] = {'verification_method': SERVICE_VM, 'signature_algorithm': 'Ed25519', 'signature': b64u(Ed25519PrivateKey.from_private_bytes(SERVICE_SEED).sign(jcs(completion)))}
     outcome = {'transaction_id': receipt['transaction_id'], 'kind': 'recovery', 'account_id': receipt['account_id'], 'created_at': T, 'recovery_receipt': copy.deepcopy(receipt), 'completion_attestation': completion}
     ledger[key] = (frozen, copy.deepcopy(outcome), commits)
@@ -213,7 +213,7 @@ def issue_completion(request, completion, qualified, ledger):
     proof = request['accepted_device_possession_proof']
     initial = request['initial_session']
     tx_id = request['transaction_id']
-    identity = (qualified['issuer_id'], 'ak.gate.account.command.issue_recovery_completion_grant.v1', jcs(qualified['account_id']), tx_id)
+    identity = (qualified['issuer_id'], 'ak.gate.account.recovery_completion_grant.command.issue.v1', jcs(qualified['account_id']), tx_id)
     if not qualified['authenticated_handoff'] or not qualified['dpop_verified'] or not qualified['current_device_active']:
         raise ValueError('current_completion_authentication')
     if initial['audience_id'] != qualified['audience_id'] or initial['device_id'] != qualified['device_id']:
@@ -248,9 +248,9 @@ def issue_completion(request, completion, qualified, ledger):
         raise ValueError('native_completion_signer')
     service = Ed25519PrivateKey.from_private_bytes(SERVICE_SEED).public_key()
     service.verify(unb64(completion['signature_proof']['signature']), jcs({name: item for name, item in completion.items() if name != 'signature_proof'}))
-    if receipt['account_id'] != qualified['account_id'] or receipt['transaction_id'] != tx_id or digest(receipt) != request['receipt_digest'] or receipt['new_device_id'] != qualified['device_id'] or receipt['new_model_generation_ref'] != qualified['current_generation']:
+    if receipt['account_id'] != qualified['account_id'] or receipt['transaction_id'] != tx_id or digest(receipt) != request['receipt_digest'] or receipt['new_device_id'] != qualified['device_id'] or receipt['new_device_generation'] != qualified['current_generation']:
         raise ValueError('native_receipt_binding')
-    if completion['account_id'] != qualified['account_id'] or completion['account_id']['station_id'] != qualified['issuer_id'] or completion['transaction_id'] != tx_id or completion['terminal_receipt_digest'] != request['receipt_digest'] or completion['replacement_device_id'] != qualified['device_id'] or completion['new_model_generation_ref'] != qualified['current_generation']:
+    if completion['account_id'] != qualified['account_id'] or completion['account_id']['station_id'] != qualified['issuer_id'] or completion['transaction_id'] != tx_id or completion['terminal_receipt_digest'] != request['receipt_digest'] or completion['replacement_device_id'] != qualified['device_id'] or completion['new_device_generation'] != qualified['current_generation']:
         raise ValueError('native_completion_binding')
     candidate.verify(unb64(receipt['signature_proof']['signature']), b'ak.identity.recovery_receipt.signature.v1\n' + jcs({name: item for name, item in receipt.items() if name != 'signature_proof'}))
     token = qualified['secret_entropy']
@@ -296,9 +296,9 @@ def check_fixture(fixture):
             envelope['context'] = 'ak.stream_commit_signature.v1'; envelope['signature_algorithm'] = 'Ed25519'; envelope['signed_digest'] = digest(body)
             service.verify(unb64(commit['signature']['signature']), b'ak.stream_commit_signature.v1\n' + jcs(envelope))
             source = outcome['completion_attestation'][['reanchor_event_ref', 'device_authorization_event_ref'][index]]
-            if source != {'event_id': commit['event_ref'], 'commit_id': commit['commit_id'], 'stream_ref': commit['stream_ref'], 'stream_position': commit['stream_position']}:
+            if source != {'event_id': commit['event_id'], 'commit_id': commit['commit_id'], 'stream_ref': commit['stream_ref'], 'stream_position': commit['stream_position']}:
                 errors.append('native completion reference mismatch')
-        if native[1]['previous_commit_ref'] != native[0]['commit_id'] or native[1]['stream_position'] != native[0]['stream_position'] + 1:
+        if native[1]['previous_commit_id'] != native[0]['commit_id'] or native[1]['stream_position'] != native[0]['stream_position'] + 1:
             errors.append('native Commit pair continuity mismatch')
         request, fresh = kat['completion_request'], copy.deepcopy(kat['completion_qualified_inputs'])
         issuer_ledger = {}

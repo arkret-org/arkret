@@ -355,6 +355,25 @@
         }
       },
       "additionalProperties": false
+    },
+    "replace_response_body": {
+      "type": "object",
+      "required": [
+        "revision",
+        "updated_at"
+      ],
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "updated_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "response_body"
     }
   }
 }

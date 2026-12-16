@@ -32,7 +32,7 @@ class RecoverySessionStateContractTest(unittest.TestCase):
     def test_authoritative_pcr_snapshot_fields_are_required_and_non_nullable(self) -> None:
         required = set(self.state["required"])
         snapshot_fields = {
-            "current_device_generation_ref",
+            "current_device_generation",
             "realm_stream_head",
         }
         self.assertLessEqual(snapshot_fields, required)

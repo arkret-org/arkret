@@ -23,7 +23,7 @@ RUNNER = ROOT / "tools" / "artifact_lint" / "runner.py"
 OPERATION_ID = "ak.self.signer_keys.read.resolve.v1"
 VECTOR_ID = "ak.vector.signer_key.historical_commit_coordinate.v1"
 COMMITTED_REF = "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-QUERY_HTTP = "POST /_arkret/self/signer-keys/query"
+QUERY_HTTP = "POST /_arkret/self/signer-keys/resolve"
 QUERY_SCHEMAS = {
     "request": "schemas/signer-key-operations.schema.json#/$defs/query_request_body",
     "outcome": "schemas/signer-key-operations.schema.json#/$defs/query_response_body",
@@ -142,6 +142,15 @@ def _check_query_boundary(lint: Lint, definitions: dict[str, Any]) -> None:
                  "current_signer_key_resolution", "unavailable_signer_key_resolution"):
         if not isinstance(branches, list) or {"$ref": f"#/$defs/{name}"} not in branches:
             lint.fail(SCHEMA, f"signer resolutions must include {name}")
+
+    for branch, kind in (("current_signer_key_resolution", "current_device"),
+                         ("historical_account_device_signer_key_resolution", "account"),
+                         ("historical_agent_signer_key_resolution", "agent")):
+        result = definitions.get(branch, {})
+        properties = result.get("properties", {})
+        if ("principal_kind" not in result.get("required", []) or "selector" in properties
+                or properties.get("principal_kind", {}).get("const") != kind):
+            lint.fail(SCHEMA, f"{branch} must bind {kind} without a selector echo")
 
     unavailable = definitions.get("unavailable_signer_key_resolution", {})
     fields = unavailable.get("properties", {})
@@ -457,7 +466,7 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
     def verify_origin(wrapper, public):
         core=wrapper['attestation'];proof=wrapper['proof']
         binding={'context':'ak.device_projection_attestation_proof.v1','payload_digest':sha({'attestation':core})}
-        for key in ['account_id','device_id','device_signing_key_did','hpke_key','device_authorize_event_id','authorized_generation_ref','device_status','attested_at','expires_at']:
+        for key in ['account_id','device_id','device_signing_key_did','hpke_key','device_authorize_event_id','authorized_device_generation','device_status','attested_at','expires_at']:
             binding[key]=core[key]
         binding.update(verification_method=proof['verification_method'],created_at=proof['created_at'])
         check(proof['created_at']==core['attested_at'], 'origin_time_binding')
@@ -487,7 +496,8 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
         binding={'context':'ak.event_proof.v1','event_digest':sha(body),'actor_id':event['actor_id'],'verification_method':proof['verification_method'],'created_at':proof['created_at']}
         for key in ['domain','audience']:
             if key in proof:binding[key]=proof[key]
-        verify_jws(proof,binding,human)
+        check('jws' not in proof, 'event_proof_single_signature')
+        Ed25519PublicKey.from_public_bytes(raw(human)).verify(raw(proof['signature']), jcs(binding))
         check(transcript['event_binding']==binding,'event_binding_record')
         core,ob=verify_origin(transcript['origin_attestation'],station)
         check(transcript['origin_binding']==ob,'origin_binding_record')
@@ -502,7 +512,7 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
         check(fact['key']['public_key_base64url']==human,'fact_actual_key')
         check(auth['authorization_ref']['event_id']==core['device_authorize_event_id'],'origin_authorizer_event')
         check(auth['event_id']==event['event_id'] and auth['verification_method']==proof['verification_method'],'origin_exact_event_method')
-        check(auth['forward_body_digest']==sha({'branch':'authority_forward','event_submission':{'event':event}}),'origin_exact_forward_body')
+        check(auth['forward_body_digest']==sha({'submission_kind':'authority_forward','event_submission':{'event':event}}),'origin_exact_forward_body')
         check(auth['destination_service_id']=='ak:did_core:webvh:z6mkfixturegovernor','origin_exact_destination')
         for key in ['authorization_ref','revision','governance_generation']:
             check(auth[key]==fact['key'][key],'origin_fact_'+key)
@@ -520,7 +530,7 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
         check(transcript['alternate_fact'] == expected_alternate_fact, 'alternate_fact_from_authentic_origin')
         commit=transcript['commit'];unsigned={key:value for key,value in commit.items() if key!='signature'};id_body={key:value for key,value in unsigned.items() if key!='commit_id'}
         check(commit['commit_id']==token('stream_commit',id_body),'commit_content_id')
-        check(commit['event_ref']==event['event_id'] and commit['stream_ref']['realm_id']==event['scope_ref']['realm_id'] and commit['stream_ref']==event['scope_ref'],'commit_exact_target')
+        check(commit['event_id']==event['event_id'] and commit['stream_ref']['realm_id']==event['scope_ref']['realm_id'] and commit['stream_ref']==event['scope_ref'],'commit_exact_target')
         check(commit['producer_signer_fact_digest']==sha(fact),'original_governor_fact_digest')
         check(commit['producer_signer_fact_digest']!=sha(transcript['alternate_fact']),'alternate_source_cannot_replace_governor_choice')
         verify_detached(commit['signature'],id_body,station,'ak.stream_commit_signature.v1')
@@ -538,14 +548,19 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
         check_json_instance_against_schema(probe, FIXTURE, "legacy scan", schema, dict(scan, producer_signer_facts=[entry]))
         check(bool(probe.errors), "scan_rejects_handoff_wrapper")
         h=transcript['handoff'];hu={key:value for key,value in h.items() if key not in ['old_authority_signature','new_authority_acceptance_signature']}
-        check(h['historical_signer_facts_digest']==sha(transcript['handoff_inventory']),'handoff_inventory_digest')
+        manifest = transcript['private_state']
+        state = {'facts': transcript['handoff_inventory'], 'originals': transcript['handoff_fenced_imported_originals']}
+        check(manifest['state_digest'] == sha(state) and h['private_state_digest'] == sha(manifest),
+              'handoff_inventory_digest')
+        check(manifest['realm_id'] == h['realm_id'] and manifest['governance_generation'] == h['from_generation']
+              and manifest['final_stream_heads_digest'] == h['final_stream_heads_digest'], 'handoff_manifest_binding')
         inventory = transcript['handoff_inventory']
         expected_targets = []
         for original in transcript['handoff_fenced_imported_originals']:
             oc = original['commit']; oe = original['event']
             check(oc == commit and oe == event, 'handoff_exact_verified_original_bytes')
             if 'producer_signer_fact_digest' in oc:
-                check(oc['event_ref'] == oe['event_id'], 'handoff_original_event_pair')
+                check(oc['event_id'] == oe['event_id'], 'handoff_original_event_pair')
                 expected_targets.append({'event_id':oe['event_id'],'commit_id':oc['commit_id'],'stream_ref':oc['stream_ref'],'stream_position':oc['stream_position']})
         def order(t):
             return (jcs(t['stream_ref']), t['stream_position'], t['event_id'].encode(), t['commit_id'].encode())

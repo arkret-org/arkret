@@ -32,7 +32,7 @@ class OperationResidualClosureTest(unittest.TestCase):
         }
 
     def test_delivery_status_is_a_complete_registered_operation(self) -> None:
-        operation_id = "ak.self.events.read.delivery_status.v1"
+        operation_id = "ak.self.committed_event.delivery_status.resource.get.v1"
         row = self.operations[operation_id]
         self.assertEqual("GET /_arkret/self/committed-events/{event_id}/delivery-status", row["http"])
         self.assertIsNone(row.get("request_schema_ref"))
@@ -44,7 +44,7 @@ class OperationResidualClosureTest(unittest.TestCase):
         self.assertIn(operation_id, events_surface["operations"])
 
     def test_delivery_status_is_closed_across_openapi_and_prose(self) -> None:
-        operation_id = "ak.self.events.read.delivery_status.v1"
+        operation_id = "ak.self.committed_event.delivery_status.resource.get.v1"
         openapi = yaml.safe_load(
             (ARTIFACTS / "openapi" / "arkret-service-api.openapi.yaml").read_text(
                 encoding="utf-8"
@@ -68,7 +68,7 @@ class OperationResidualClosureTest(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn(
-            "| `ak.self.events.read.delivery_status.v1` | `GET "
+            "| `ak.self.committed_event.delivery_status.resource.get.v1` | `GET "
             "/_arkret/self/committed-events/{event_id}/delivery-status` |",
             binding,
         )
@@ -105,7 +105,8 @@ class OperationResidualClosureTest(unittest.TestCase):
         self.assertNotIn("EventDeliveryStatusRequestBody", defs)
         outcome = defs["EventDeliveryStatusResponseBody"]
         target = defs["EventDeliveryTargetStatus"]
-        self.assertEqual(["event_id", "targets"], outcome["required"])
+        self.assertEqual(["targets"], outcome["required"])
+        self.assertNotIn("event_id", outcome["properties"])
         self.assertFalse(outcome["additionalProperties"])
         self.assertFalse(target["additionalProperties"])
         self.assertEqual(
@@ -122,7 +123,7 @@ class OperationResidualClosureTest(unittest.TestCase):
         text = (ARTIFACTS / "fixtures" / "fanout-route-miss-fixture.json").read_text(
             encoding="utf-8"
         )
-        self.assertIn("GET ak.self.events.read.delivery_status.v1", text)
+        self.assertIn("GET ak.self.committed_event.delivery_status.resource.get.v1", text)
         self.assertNotIn("pending_delivery_count", text)
 
     def test_abandonment_has_no_preceding_challenge_contract(self) -> None:
@@ -145,7 +146,7 @@ class OperationResidualClosureTest(unittest.TestCase):
             row["operation_id"]: row
             for row in load("registry/operations-error-mapping.json")["operations"]
         }
-        abandonment = error_rows["ak.gate.account.command.abandon_identity_creation.v1"]
+        abandonment = error_rows["ak.gate.account.identity_creation.command.abandon.v1"]
         self.assertNotIn("identity_creation_challenge_expired", abandonment["operation_specific"])
         self.assertNotIn(
             "identity_creation_challenge_already_consumed",

@@ -91,7 +91,7 @@ class PrincipalResolutionCasTests(unittest.TestCase):
 
     def test_cursor_uses_accepted_commit_and_exact_lineage(self):
         cursor = self.schema['$defs']['principal_resolution_audit_evidence']['properties']['next_audit_cursor']['description']
-        for requirement in ['payload.expected_commit_id', 'accepted covering StreamCommit', 'Account PCR lineage', 'Commit event_ref']:
+        for requirement in ['payload.expected_commit_id', 'accepted covering StreamCommit', 'Account PCR lineage', 'Commit event_id']:
             self.assertIn(requirement, cursor)
         self.assertNotIn('value.resolution_event_ref', cursor)
 

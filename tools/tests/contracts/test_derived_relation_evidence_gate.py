@@ -215,7 +215,7 @@ class DerivedRelationEvidenceGateTest(unittest.TestCase):
 
         def mutate(_bound, pcr):
             payload = pcr["founding_authorize"]["payload"]
-            payload["authorized_generation_ref"] = 2
+            payload["authorized_device_generation"] = 2
             body = lint_artifacts.canonical_json(payload)
             pcr["founding_authorize"]["canonical_payload_json"] = body
             digest = "sha256:" + hashlib.sha256(body.encode("utf-8")).hexdigest()

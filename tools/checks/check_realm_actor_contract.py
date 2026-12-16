@@ -53,9 +53,9 @@ class RealmActorContractTests(unittest.TestCase):
         validator = Draft202012Validator(guard)
         validator.validate({"kind": "ak.applet.registration", "scope_ref": {"kind": "realm", "realm_id": token("realm")}})
         self.assertFalse(validator.is_valid({"kind": "ak.applet.registration", "scope_ref": {"kind": "sidecar", "realm_id": token("realm"), "sidecar_id": token("sidecar")}}))
-        stream = self.validator("current-state", "#/$defs/current_applet_registration/properties/source_stream_ref")
-        stream.validate({"kind": "realm", "realm_id": token("realm")})
-        self.assertFalse(stream.is_valid({"kind": "sidecar", "realm_id": token("realm"), "sidecar_id": token("sidecar")}))
+        registration = json.loads((ART / "schemas/current-state.schema.json").read_text(encoding="utf-8"))["$defs"]["current_applet_registration"]
+        self.assertNotIn("source_stream_ref", registration["properties"])
+        self.assertIn("revision", registration["required"])
 
     def test_service_selectors_are_required_and_cannot_widen_revoke(self):
         applet = "ak:applet:0195be74-0000-7000-8000-000000000001"
@@ -73,7 +73,7 @@ class RealmActorContractTests(unittest.TestCase):
         plan = json.loads((ART / "fixtures/applet-revoke-saga-fixture.json").read_text(encoding="utf-8"))["preview_plan_digest_kat"]
         changed = dict(plan["revoke_plan"], service_id="ak:did_core:webvh:zOther")
         self.assertNotEqual(plan["expected_revoke_plan_digest"], digest(changed))
-        for name, definition in [("applet-install-operations", "applet_revoke_request_body"), ("applet-install-operations", "applet_revoke_preview_request_body"), ("applet-configuration-operations", "intent"), ("applet-bot-operations", "bot_prepare_request_body")]:
+        for name, definition in [("applet-install-operations", "applet_revoke_request_body"), ("applet-install-operations", "applet_revoke_preview_request_body"), ("applet-configuration-operations", "intent")]:
             schema = json.loads((ART / f"schemas/{name}.schema.json").read_text(encoding="utf-8"))["$defs"][definition]
             self.assertIn("service_id", schema["required"])
 
@@ -141,7 +141,7 @@ class RealmActorContractTests(unittest.TestCase):
             'ak.self.blob.command.presign.v1',
             'ak.self.blob.resource.get.v1',
             'ak.self.blob.resource.head.v1',
-            'ak.self.blob.upload.create.v1',
+            'ak.self.blob.command.upload.v1',
             'ak.self.committed_event.read.scan.v1',
             'ak.self.committed_event.resource.get.v1',
             'ak.self.committed_event.stream.subscribe.v1',
@@ -149,22 +149,22 @@ class RealmActorContractTests(unittest.TestCase):
             'ak.self.device_messages.command.ack.v1',
             'ak.self.device_messages.read.list.v1',
             'ak.self.events.command.submit.v1',
-            'ak.self.keys.backups.command.issue_unlock_challenge.v1',
+            'ak.self.keys.backup.unlock_challenge.command.issue.v1',
             'ak.self.keys.backups.command.unlock.v1',
             'ak.self.keys.backups.read.list.v1',
             'ak.self.keys.backups.resource.replace.v1',
             'ak.self.keys.keypackages.command.claim.v1',
             'ak.self.keys.keypackages.command.consume.v1',
             'ak.self.keys.keypackages.command.revoke.v1',
-            'ak.self.keys.keypackages.read.claim.v1',
-            'ak.self.keys.keypackages.read.disposal.v1',
-            'ak.self.keys.keypackages.upload.create.v1',
-            'ak.self.mls.read.group_state_material.v1',
-            'ak.self.mls.read.removal_targets.v1',
-            'ak.self.mls.read.roster_authority.v1',
-            'ak.self.realm_actor.read.material.v1',
-            'ak.self.realm_state_snapshot.read.by_ref.v1',
-            'ak.self.realm_state_snapshot.read.manifest_head.v1',
+            'ak.self.keys.keypackage_claim.read.resolve.v1',
+            'ak.self.keys.keypackage_disposal.read.resolve.v1',
+            'ak.self.keys.keypackages.command.upload.v1',
+            'ak.self.mls.group_state_material.read.resolve.v1',
+            'ak.self.mls.removal_target.read.resolve.v1',
+            'ak.self.mls.roster_authority.read.resolve.v1',
+            'ak.self.realm_actor.material.read.resolve.v1',
+            'ak.self.realm_state_snapshot.resource.get.v1',
+            'ak.self.realm_state_snapshot.head.read.resolve.v1',
             'ak.self.signer_keys.read.resolve.v1',
         }
         self.assertEqual(set(auth["operations"]), expected_operations)
@@ -205,7 +205,7 @@ class RealmActorContractTests(unittest.TestCase):
 
     def test_configuration_peer_wrapper_preserves_full_account_and_original_request(self):
         fixture = json.loads((ART / "fixtures/applet-management-source-fixture.json").read_text(encoding="utf-8"))
-        execution = fixture["signature_kats"][0]["unsigned_host"]["intent"]
+        execution = fixture["command"]["intent"]
         request = {
             "command": "configure",
             "intent": {k: execution[k] for k in ("request_id", "service_id", "effective_scope", "selection")},
@@ -244,8 +244,8 @@ class RealmActorContractTests(unittest.TestCase):
                                for entry in row["members"]}
         exclusive = {
             ("ak.edge.applet.realm.read.resolve.v1", "http_json"),
-            ("ak.edge.applet.read.protocol_metadata.v1", "http_json"),
-            ("ak.edge.applet.third_party_locations.read.list.v1", "http_json"),
+            ("ak.edge.applet.protocol.resource.get.v1", "http_json"),
+            ("ak.edge.applet.third_party_location.read.resolve.v1", "http_json"),
             ("ak.edge.applet.actor.read.resolve.v1", "http_json"),
             ("ak.edge.applet.configuration.command.execute.v1", "http_json"),
         }
@@ -254,12 +254,12 @@ class RealmActorContractTests(unittest.TestCase):
         self.assertIn(resolve, members(station))
         self.assertNotIn(resolve, members(applet))
         self.assertEqual((members(station) - {resolve}) | exclusive, members(applet))
-        self.assertIn(("ak.edge.applet.command.transaction.v1", "http_json"), members(station))
+        self.assertIn(("ak.edge.applet.transaction.command.submit.v1", "http_json"), members(station))
         self.assertIn(("ak.self.applet.configuration.command.submit.v1", "http_json"),
                       members(bundles["ak.operation_bundle.station.applet_install.v1"]))
         self.assertNotIn("ak.operation_bundle.applet_service.describe.v1", bundles)
         self.assertIn(("ak.edge.applet.read.describe.v1", "http_json"), members(applet))
-        self.assertEqual({("ak.open.service.read.resolution.v1", "http_json")},
+        self.assertEqual({("ak.open.service.resolution.resource.get.v1", "http_json")},
                          members(bundles["ak.operation_bundle.applet_service.service_resolution.v1"]))
         self.assertEqual("applet_service",
                          bundles["ak.operation_bundle.applet_service.service_resolution.v1"]["service_kind"])
@@ -298,7 +298,7 @@ class RealmActorContractTests(unittest.TestCase):
         for state in ["pending", "accepted", "rejected"]:
             outcome = {"status": "device_revoke", "proposal_ref": committed(4, 2),
                        "device_id": "ak:device:00000000-0000-7000-8000-000000000001", "authorization_ref": committed(),
-                       "authorized_generation_ref": 1, "state": state,
+                       "authorized_device_generation": 1, "state": state,
                        "decided_at": None if state == "pending" else "2026-10-20T00:00:00.000Z"}
             value = {"target_request_digest": "sha256:" + "1" * 64, "request_status": outcome}
             validator.validate(value)
@@ -307,7 +307,7 @@ class RealmActorContractTests(unittest.TestCase):
                 del bad["request_status"][field]
                 self.assertFalse(validator.is_valid(bad), field)
             for field, invalid in [("decided_at", "2026-10-20T00:00:00.000Z" if state == "pending" else None),
-                                   ("authorized_generation_ref", 0), ("state", "committed"),
+                                   ("authorized_device_generation", 0), ("state", "committed"),
                                    ("device_id", token("event")), ("extra", True)]:
                 bad = copy.deepcopy(value)
                 bad["request_status"][field] = invalid
@@ -315,7 +315,7 @@ class RealmActorContractTests(unittest.TestCase):
 
     def test_account_peer_material_closed_carrier_and_signed_audience(self):
         schema = self.validator("realm-actor-material", "#/$defs/peer_realm_actor_material_request_body")
-        request = {"actor_id": actor(), "purpose": "current", "request_nonce": "N" * 22,
+        request = {"actor_id": actor(), "material_kind": "current", "request_nonce": "N" * 22,
                    "selectors": [{"kind": "realm_actor_control", "actor_id": actor()}]}
         account = {"principal_id": "ak:did_core:webvh:zPerson", "station_id": "ak:did_core:webvh:zAccountStation"}
         peer = {"requester_account_id": account, "request": request}
@@ -325,7 +325,7 @@ class RealmActorContractTests(unittest.TestCase):
         self.assertFalse(schema.is_valid({"request": request}))
         self.assertFalse(schema.is_valid({**peer, "requester_account_id": account["principal_id"]}))
         catalog = json.loads((ART / "registry/contract-registry.json").read_text(encoding="utf-8"))
-        operation = next(row for row in catalog["operation_registry"]["operations"] if row["operation_id"] == "ak.peer.realm_actor.read.material.v1")
+        operation = next(row for row in catalog["operation_registry"]["operations"] if row["operation_id"] == "ak.peer.realm_actor.material.read.resolve.v1")
         self.assertEqual("schemas/realm-actor-material.schema.json#/$defs/peer_realm_actor_material_request_body", operation["request_schema_ref"])
         self.assertEqual("schemas/realm-actor-material.schema.json#/$defs/realm_actor_material_response_body", operation["response_schema_ref"])
         self.assertEqual(4194304, operation["max_canonical_body_bytes"])
@@ -395,7 +395,7 @@ class RealmActorContractTests(unittest.TestCase):
     def test_ra_device_transcript_complete_fields_and_no_account_fallback(self):
         schema = json.loads((ART / "schemas/event-payload.schema.json").read_text(encoding="utf-8"))["$defs"]
         transcript = schema["device_authorize_realm_actor_possession_transcript"]
-        expected = "actor_id device_id device_public_key_did hpke_key algorithms device_key_algorithm authorized_by authorization_binding_kind authorized_generation_ref not_before expires_at scopes applet_id expected_control_commit_id expected_device_commit_id".split()
+        expected = "actor_id device_id device_public_key_did hpke_key algorithms device_key_algorithm authorized_by authorization_binding_kind authorized_device_generation not_before expires_at scopes applet_id expected_control_commit_id expected_device_commit_id".split()
         self.assertEqual(list(transcript["properties"]), expected)
         self.assertEqual(transcript["required"], expected)
         self.assertFalse(transcript["additionalProperties"])
@@ -458,9 +458,9 @@ class RealmActorContractTests(unittest.TestCase):
     def test_ra_privacy_minimal_fact_and_exact_current_selector(self):
         defs = json.loads((ART / "schemas/authority-commit-operations.schema.json").read_text(encoding="utf-8"))["$defs"]
         public = defs["realm_device_historical_signer_fact"]["properties"]
-        self.assertEqual(set(public), {"kind", "event_id", "actor_id", "verification_method", "public_key_base64url", "accepted_at", "device_id", "authorization_event_id", "authorized_generation_ref"})
+        self.assertEqual(set(public), {"kind", "event_id", "actor_id", "verification_method", "public_key_base64url", "accepted_at", "device_id", "authorization_event_id", "authorized_device_generation"})
         for field in ["control_event_ref", "stream_position", "method_history_evidence", "commit_id"]: self.assertNotIn(field, public)
-        request = {"actor_id": actor(), "purpose": "current", "request_nonce": "N" * 22, "selectors": [{"kind": "realm_actor_identity", "actor_id": actor()}]}
+        request = {"actor_id": actor(), "material_kind": "current", "request_nonce": "N" * 22, "selectors": [{"kind": "realm_actor_identity", "actor_id": actor()}]}
         v = self.validator("realm-actor-material", "#/$defs/realm_actor_material_request_body"); v.validate(request)
         request["selectors"].append(request["selectors"][0]); self.assertFalse(v.is_valid(request))
 
@@ -515,7 +515,7 @@ class RealmActorContractTests(unittest.TestCase):
         ordinary = {"kind":"mention", "subject_account_id":account}; mention.validate(ordinary)
         value["subject_actor_id"]={"kind":"account","account_id":account}
         self.assertFalse(mention.is_valid(value))
-        record = {"schema":"ak.schema.device_revocation_state.v1", "actor_id":actor(), "device_id":"ak:device:0195be74-0000-7000-8000-000000000001", "target_device_authorize_event_id":token("event"), "target_device_generation_ref":1,"proposal_event_id":token("event",2),"accepted_at":"2026-10-19T00:00:00.000Z","acceptance_sequence":1}
+        record = {"schema":"ak.schema.device_revocation_state.v1", "actor_id":actor(), "device_id":"ak:device:0195be74-0000-7000-8000-000000000001", "target_device_authorize_event_id":token("event"), "target_device_generation":1,"proposal_event_id":token("event",2),"accepted_at":"2026-10-19T00:00:00.000Z","acceptance_sequence":1}
         validator = self.validator("device-revocation-state", "#/$defs/device_revocation_fields")
         validator.validate(record)
         self.assertFalse(validator.is_valid({**record,"account_id":account}))
@@ -532,7 +532,7 @@ class RealmActorContractTests(unittest.TestCase):
 
     def test_private_create_envelope_and_controller_branch(self):
         candidate = signature_fixture()["cases"][0]["candidate"]
-        event = {"event_id":token("event"), "kind":"ak.realm.actor.create", "scope_ref":{"kind":"realm_control","realm_id":token("realm")}, "actor_id":{"kind":"service","service_id":candidate["service_id"]}, "created_at":"2026-10-19T00:00:00.000Z", "payload":candidate, "applet_id":candidate["applet_id"], "authorization_ref":candidate["creation_authorization_ref"], "producer_proof":{"kind":"detached_jws","verification_method":candidate["control_method_kid"],"created_at":"2026-10-19T00:00:00.000Z","jws":"YQ..Yg"}}
+        event = {"event_id":token("event"), "kind":"ak.realm.actor.create", "scope_ref":{"kind":"realm_control","realm_id":token("realm")}, "actor_id":{"kind":"service","service_id":candidate["service_id"]}, "created_at":"2026-10-19T00:00:00.000Z", "payload":candidate, "applet_id":candidate["applet_id"], "authorization_ref":candidate["creation_authorization_grant_id"], "producer_proof":{"verification_method":candidate["control_method_kid"],"created_at":"2026-10-19T00:00:00.000Z","jws":"YQ..Yg"}}
         validator = self.validator("event-envelope", "#/$defs/shared_event_envelope")
         validator.validate(event)
         for change in [{"scope_ref":{"kind":"realm","realm_id":token("realm")}}, {"actor_id":actor()}, {"executed_by":actor()}]:
@@ -591,14 +591,14 @@ class RealmActorContractTests(unittest.TestCase):
         surfaces = {row["surface"]: row for row in catalog["operation_registry"]["surface_groups"]}
         self.assertNotIn("applet_ghost", surfaces)
         self.assertEqual(surfaces["applet_install"]["surface_class"], "extension")
-        self.assertIn("ak.self.applet.bot.command.prepare.v1", surfaces["applet_install"]["operations"])
+        self.assertIn("ak.self.applet.configuration.command.submit.v1", surfaces["applet_install"]["operations"])
 
         bundles = {row["operation_bundle_id"]: row for row in catalog["operation_registry"]["operation_bundles"]}
         self.assertNotIn("ak.operation_bundle.station.applet_ghost.v1", bundles)
         install_bundle_ops = {m["operation_id"] for m in bundles["ak.operation_bundle.station.applet_install.v1"]["members"]}
         applet_bundle_ops = {m["operation_id"] for m in bundles["ak.operation_bundle.station.applet.v1"]["members"]}
-        self.assertIn("ak.self.applet.bot.command.prepare.v1", install_bundle_ops)
-        self.assertIn("ak.self.applet.install.command.prepare.v1", install_bundle_ops)
+        self.assertIn("ak.self.applet.configuration.command.submit.v1", install_bundle_ops)
+        self.assertIn("ak.self.applet.install.read.preview.v1", install_bundle_ops)
         self.assertIn("ak.edge.applet.ghost.read.resolve.v1", applet_bundle_ops)
 
         def evaluate_deployment(implemented_ops: set[str], ghost_resolve_authorized: bool):
@@ -608,13 +608,13 @@ class RealmActorContractTests(unittest.TestCase):
                 if bundle["service_kind"] == "station"
                 and {m["operation_id"] for m in bundle["members"]}.issubset(implemented_ops)
             }
-            bot_prepare_routed = "ak.self.applet.bot.command.prepare.v1" in implemented_ops
+            configuration_routed = "ak.self.applet.configuration.command.submit.v1" in implemented_ops
             ghost_resolve_outcome = (
                 "not_implemented"
                 if "ak.edge.applet.ghost.read.resolve.v1" not in implemented_ops
                 else ("authorized" if ghost_resolve_authorized else "capability_denied")
             )
-            return advertised_bundles, bot_prepare_routed, ghost_resolve_outcome
+            return advertised_bundles, configuration_routed, ghost_resolve_outcome
 
         # 1. Bot management enabled only (full applet_install implemented, no Ghost resolve grant)
         adv_1, bot_1, ghost_1 = evaluate_deployment(install_bundle_ops, ghost_resolve_authorized=False)
@@ -622,8 +622,8 @@ class RealmActorContractTests(unittest.TestCase):
         self.assertTrue(bot_1)
         self.assertEqual(ghost_1, "not_implemented")
 
-        # 2. Incomplete bundle implementation (missing ak.self.applet.bot.command.prepare.v1)
-        incomplete_ops = install_bundle_ops - {"ak.self.applet.bot.command.prepare.v1"}
+        # 2. Incomplete bundle implementation (missing ak.self.applet.configuration.command.submit.v1)
+        incomplete_ops = install_bundle_ops - {"ak.self.applet.configuration.command.submit.v1"}
         adv_2, bot_2, _ = evaluate_deployment(incomplete_ops, ghost_resolve_authorized=False)
         self.assertNotIn("ak.operation_bundle.station.applet_install.v1", adv_2)
         self.assertFalse(bot_2)
@@ -667,7 +667,7 @@ class RealmActorContractTests(unittest.TestCase):
         payload = {**case["unsigned_projection"]["payload_without_control_signature"], "control_signature":case["signature"]}
         self.validator("realm-actor", "#/$defs/recovery_begin_payload").validate(payload)
         candidate=signature_fixture()["cases"][0]["candidate"]
-        event={"event_id":token("event"),"kind":"ak.realm.actor.recovery.begin","scope_ref":{"kind":"realm_control","realm_id":token("realm")},"actor_id":{"kind":"service","service_id":candidate["service_id"]},"created_at":"2026-10-19T00:00:00.000Z","payload":payload,"applet_id":candidate["applet_id"],"producer_proof":{"kind":"detached_jws","verification_method":candidate["control_method_kid"],"created_at":"2026-10-19T00:00:00.000Z","jws":"YQ..Yg"}}
+        event={"event_id":token("event"),"kind":"ak.realm.actor.recovery.begin","scope_ref":{"kind":"realm_control","realm_id":token("realm")},"actor_id":{"kind":"service","service_id":candidate["service_id"]},"created_at":"2026-10-19T00:00:00.000Z","payload":payload,"applet_id":candidate["applet_id"],"producer_proof":{"verification_method":candidate["control_method_kid"],"created_at":"2026-10-19T00:00:00.000Z","jws":"YQ..Yg"}}
         v=self.validator("event-envelope","#/$defs/shared_event_envelope");v.validate(event)
         for change in [{"actor_id":actor()},{"authorization_ref":token("grant")},{"executed_by":actor()},{"scope_ref":{"kind":"realm","realm_id":token("realm")}}]:
             self.assertFalse(v.is_valid({**event,**change}))
@@ -745,7 +745,7 @@ class RealmActorContractTests(unittest.TestCase):
             with self.assertRaises(ValueError):ControlModel.handoff(export,incomplete,True)
 
     def test_kr_private_recovery_current_and_terminal_carrier(self):
-        value={"selector":{"kind":"realm_actor_recovery","actor_id":actor()},"source_stream_ref":committed()["stream_ref"],"revision":{ "commit_id":committed()["commit_id"],"stream_position":0},"value":{"kind":"manager_native","enabled":True,"pending":None}}
+        value={"selector":{"kind":"realm_actor_recovery","actor_id":actor()},"revision":{ "commit_id":committed()["commit_id"],"stream_position":0},"value":{"kind":"manager_native","enabled":True,"pending":None}}
         material = signature_fixture()["cases"][3]["unsigned_projection"]["material"]["entries"][0]["current_state"]["value"]
         value["value"] = copy.deepcopy(material)
         self.validator("current-state","#/$defs/current_realm_actor_recovery").validate(value)

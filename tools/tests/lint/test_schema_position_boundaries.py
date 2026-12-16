@@ -33,20 +33,13 @@ class SchemaPositionBoundariesTests(unittest.TestCase):
         self.assertTrue(any("/components/mediaTypes/Payload/schema/properties/camelCase" in error
                             for error in errors), errors)
 
-    def test_repeated_query_identity_content_schema_is_a_real_declaration(self):
+    def test_native_subscription_body_schema_is_a_real_declaration(self):
         lint = Lint()
         document = copy.deepcopy(load_yaml(lint, ARTIFACTS / "openapi/arkret-service-api.openapi.yaml"))
-        positions = dict(naming_contracts.openapi_schema_positions(document))
-        parameters = document["paths"]["/_arkret/self/committed-events/subscribe"]["get"]["parameters"]
-        [(index, parameter)] = [
-            (index, parameter) for index, parameter in enumerate(parameters)
-            if (parameter.get("in"), parameter.get("name")) == ("query", "actor_ids")
-        ]
-        pointer = (f"/paths/~1_arkret~1self~1committed-events~1subscribe/get/parameters/{index}"
-                   "/schema/items/contentSchema")
-        self.assertEqual(positions[pointer], {
-            "$ref": "../schemas/common-ids.schema.json#/$defs/actor_id"})
-        parameter["schema"]["items"]["contentSchema"] = self.malformed_schema()
+        media = document["paths"]["/_arkret/self/committed-events/subscribe"]["post"]["requestBody"]["content"]["application/json"]
+        pointer = "/paths/~1_arkret~1self~1committed-events~1subscribe/post/requestBody/content/application~1json/schema"
+        self.assertEqual(dict(naming_contracts.openapi_schema_positions(document))[pointer], media["schema"])
+        media["schema"] = self.malformed_schema()
         errors = self.openapi_errors(document)
         self.assertTrue(any(pointer + "/properties/camelCase" in error for error in errors), errors)
 

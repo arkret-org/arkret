@@ -65,9 +65,9 @@ class EncryptedEnvelopeEncodingContractTest(unittest.TestCase):
             self.vector["expected_digest"],
         )
 
-        # Missing encryption_scheme, extra 6th member, missing protection, or inner duplicate scheme all fail.
+        # Missing encryption_profile, extra 6th member, missing protection, or inner duplicate scheme all fail.
         missing_scheme = copy.deepcopy(envelope)
-        del missing_scheme["encryption_scheme"]
+        del missing_scheme["encryption_profile"]
         self.assertFalse(self.validator.is_valid(missing_scheme))
 
         sixth_member = {**copy.deepcopy(envelope), "reconstructed_header": {}}
@@ -78,7 +78,7 @@ class EncryptedEnvelopeEncodingContractTest(unittest.TestCase):
         self.assertFalse(self.validator.is_valid(missing_protection))
 
         inner_dup_scheme = copy.deepcopy(envelope)
-        inner_dup_scheme["encryption_context"]["encryption_scheme"] = (
+        inner_dup_scheme["encryption_context"]["encryption_profile"] = (
             "ak.encryption.epoch_content_aead.v1"
         )
         self.assertFalse(self.validator.is_valid(inner_dup_scheme))

@@ -1,4 +1,4 @@
-"""Deterministic vectors for the six LF-separated v1 detached JWS domains."""
+"""Deterministic vectors for the five LF-separated v1 Ed25519 domains."""
 from __future__ import annotations
 
 import base64
@@ -41,7 +41,7 @@ def build():
         ('ak.call.invitation.v1', 'schemas/call-invitation-operations.schema.json#/$defs/invitation_envelope', {
             'inviter_actor_id': actor, 'holder_account_id': account,
             'scope_ref': {'kind': 'realm', 'realm_id': realm}, 'call_id': call,
-            'media': {'audio': True, 'video': False, 'screen': False},
+            'media': {'audio_enabled': True, 'video_enabled': False, 'screen_share_enabled': False},
             'envelope_digest': 'sha256:' + '1' * 64, 'expires_at': end,
         }, False),
         ('ak.call.invitation.admission.v1', 'schemas/call-invitation-operations.schema.json#/$defs/admission_decision', {
@@ -51,8 +51,8 @@ def build():
         ('ak.call.voluntary_join.v1', 'schemas/service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeRequestBody', {
             'scope_ref': {'kind': 'realm', 'realm_id': realm}, 'call_id': call, 'actor_id': actor,
             'endpoint': {'kind':'device', 'device_id': 'ak:device:01964137-0000-7000-8000-000000000000'},
-            'focus_id': 'fra-1', 'capability_refs': [],
-            'desired_media': {'audio': True, 'video': False, 'screen': False},
+            'focus_id': 'fra-1', 'delegated_grant_ids': [],
+            'desired_media': {'audio_enabled': True, 'video_enabled': False, 'screen_share_enabled': False},
             'join_context': {'kind': 'voluntary', 'created_at': start, 'expires_at': end, 'nonce': 'A' * 22},
         }, True),
         ('ak.consent.current_read.v1', 'schemas/consent-operations.schema.json#/$defs/consent_current_read_response_body', {
@@ -65,16 +65,15 @@ def build():
     hosts.extend((row['domain'], row['schema_ref'], row['unsigned_host'], False) for row in applet['signature_kats'])
     key = Ed25519PrivateKey.from_private_bytes(SEED)
     public = key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex()
-    header = b64(b'{"alg":"Ed25519"}')
     rows = []
     for domain, schema, host, nested in hosts:
         payload = domain.encode('ascii') + b'\n' + canonical(host)
-        signing_input = (header + '.' + b64(payload)).encode('ascii')
-        proof = {'verification_method': VM, 'jws': header + '..' + b64(key.sign(signing_input))}
+        signing_input = payload
+        proof = {'verification_method': VM, 'signature': b64(key.sign(signing_input))}
         signed = copy.deepcopy(host)
         (signed['join_context'] if nested else signed)['proof'] = proof
         rows.append({'domain': domain, 'schema_ref': schema, 'signed_object': signed,
                      'nested_join_proof': nested, 'prefix_hex': (domain.encode('ascii') + b'\n').hex(),
-                     'unsigned_canonical_hex': canonical(host).hex(), 'jws_signing_input_hex': signing_input.hex(),
+                     'unsigned_canonical_hex': canonical(host).hex(), 'signing_input_hex': signing_input.hex(),
                      'public_key_hex': public})
     return rows

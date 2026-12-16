@@ -42,7 +42,7 @@ class SignalEnvelopeSchemaTest(unittest.TestCase):
             "sent_at": "2026-08-31T00:00:00.000Z",
             "expires_at": "2026-08-31T00:00:30.000Z",
             "encrypted_payload": {
-                "scheme": "ak.signal_exporter_aead.v1",
+                "encryption_profile": "ak.signal_exporter_aead.v1",
                 "key_ref": {
                     "group_state_ref": "sha256:" + "b" * 64,
                 },
@@ -54,7 +54,6 @@ class SignalEnvelopeSchemaTest(unittest.TestCase):
             },
             "proof": {
                 "verification_method": "did:webvh:z6mkfixture:alice.example#" + device,
-                "envelope_digest": "sha256:" + "d" * 64,
                 "signature": "A" * 86,
             },
         }
@@ -62,6 +61,9 @@ class SignalEnvelopeSchemaTest(unittest.TestCase):
     def test_rebuilt_aad_and_injected_created_at_never_travel_on_the_wire(self):
         envelope = self.envelope()
         self.validator.validate(envelope)
+        redundant = copy.deepcopy(envelope)
+        redundant["proof"]["envelope_digest"] = "sha256:" + "d" * 64
+        self.assertFalse(self.validator.is_valid(redundant))
         with_aad_digest = copy.deepcopy(envelope)
         with_aad_digest["encrypted_payload"]["aad_digest"] = "sha256:" + "c" * 64
         self.assertFalse(self.validator.is_valid(with_aad_digest))

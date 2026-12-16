@@ -74,7 +74,7 @@ class ReducerManagedOwnerGateTest(unittest.TestCase):
         'every owner is fine'."""
 
         def mutate(families: dict) -> None:
-            families["state_kinds"] = []
+            families["current_state_registry"]["state_kinds"] = []
 
         reported = self._newly_reported({FAMILIES: mutate})
         self.assertTrue(

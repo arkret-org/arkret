@@ -69,16 +69,16 @@
             "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         },
-        "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "base64url signature over RFC 8785 JCS(record without signature_proof.signature). The closed record shape fixes the authenticated projection."
-        },
         "device_authorize_event_id": {
           "type": "string",
           "pattern": "^ak:event:[A-Za-z0-9_-]{44}$",
           "x-arkret-preimage-commitment": "fixed_event",
           "description": "Accepted current-generation ak.device.authorize Event anchoring the device that signed this active-series selection."
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "base64url signature over RFC 8785 JCS(record without signature_proof.signature). The closed record shape fixes the authenticated projection."
         }
       },
       "additionalProperties": false

@@ -52,7 +52,7 @@ class SelfSignerResultTests(unittest.TestCase):
                 "commit_id": ref["commit_id"],
                 "stream_position": ref["stream_position"],
             }
-        return {"request_id": "ak:request:01964137-0000-7000-8000-000000000001", "stream_ref": self.committed_ref()["stream_ref"], "recipient_account_id": actor["account_id"], "queries": [selector]}
+        return {"request_id": "ak:request:01964137-0000-7000-8000-000000000001", "stream_ref": self.committed_ref()["stream_ref"], "queries": [selector]}
 
     def test_all_four_modes_are_closed_and_receiver_is_not_selectable(self):
         for mode in ["current_admission", "historical_event"]:
@@ -83,7 +83,7 @@ class SelfSignerResultTests(unittest.TestCase):
 
     def test_historical_device_requires_independent_authorization_and_revision(self):
         selector = self.request("historical_event", "account_device")["queries"][0]
-        result = {"selector": selector, "status": "resolved", "key": self.key(), "accepted_at": "2026-09-10T00:00:00.000Z"}
+        result = {"principal_kind": "account", "status": "resolved", "key": self.key(), "accepted_at": "2026-09-10T00:00:00.000Z"}
         validator = self.validator("historical_account_device_signer_key_resolution")
         validator.validate(result)
         self.assertNotEqual(result["key"]["authorization_ref"], selector["committed_event_ref"])
@@ -91,12 +91,12 @@ class SelfSignerResultTests(unittest.TestCase):
             changed = copy.deepcopy(result)
             del changed["key"][field]
             self.assertFalse(validator.is_valid(changed))
-        result["signer_evidence_ref"] = "ak:signer_evidence:sha256:" + "a" * 64
+        result["signer_evidence_id"] = "ak:signer_evidence:sha256:" + "a" * 64
         self.assertFalse(validator.is_valid(result))
 
     def test_historical_agent_retains_independent_authorization_coordinate(self):
         selector = self.request("historical_event")["queries"][0]
-        result = {"selector": selector, "status": "resolved", "key": self.key(), "accepted_at": "2026-09-10T00:00:00.000Z"}
+        result = {"principal_kind": "agent", "status": "resolved", "key": self.key(), "accepted_at": "2026-09-10T00:00:00.000Z"}
         validator = self.validator("historical_agent_signer_key_resolution")
         validator.validate(result)
         del result["key"]["authorization_ref"]
@@ -115,7 +115,7 @@ class SelfSignerResultTests(unittest.TestCase):
 
     def test_human_current_is_key_only_and_cannot_cross_branches(self):
         selector = self.request("current_admission", "account_device")["queries"][0]
-        result = {"selector": selector, "status": "resolved", "key": {"public_key_base64url": "A" * 43}}
+        result = {"principal_kind": "current_device", "status": "resolved", "key": {"public_key_base64url": "A" * 43}}
         self.validator("current_signer_key_resolution").validate(result)
         for field, value in self.key().items():
             if field == "public_key_base64url":
@@ -132,15 +132,15 @@ class SelfSignerResultTests(unittest.TestCase):
             self.assertFalse(self.validator(fragment).is_valid(changed))
 
     def test_contact_endpoint_is_closed_and_only_for_accepted_humans(self):
-        row = {"peer": {"kind": "human", "account_id": self.request()["recipient_account_id"]},
+        row = {"peer": {"kind": "human", "account_id": self.request()["queries"][0]["actor"]["account_id"]},
                "state": "accepted", "granted_to_peer_scopes": [], "granted_by_peer_scopes": [], "bidirectional_scopes": [],
                "next_prepare_input": {"contact_round_id": "sha256:" + "1" * 64, "version": 2,
-                                      "predecessor_event_ref": self.committed_ref()["event_id"]},
-               "peer_endpoint": {"contact_event_ref": self.committed_ref()["event_id"],
+                                      "predecessor_event_id": self.committed_ref()["event_id"]},
+               "peer_endpoint": {"contact_event_id": self.committed_ref()["event_id"],
                                  "device_id": "ak:device:01964137-0000-7000-8000-000000000001"}}
         validator = self.validator("contact_view", "contact-operations.schema.json")
         validator.validate(row)
-        for field in ["contact_event_ref", "device_id"]:
+        for field in ["contact_event_id", "device_id"]:
             changed = copy.deepcopy(row)
             del changed["peer_endpoint"][field]
             self.assertFalse(validator.is_valid(changed))
@@ -151,7 +151,7 @@ class SelfSignerResultTests(unittest.TestCase):
             changed = copy.deepcopy(row)
             changed["state"] = state
             del changed["next_prepare_input"]
-            changed["request_event_ref"] = self.committed_ref()["event_id"]
+            changed["request_event_id"] = self.committed_ref()["event_id"]
             self.assertFalse(validator.is_valid(changed))
 
     def test_no_sync_bundle_on_the_subscribe_frame(self):

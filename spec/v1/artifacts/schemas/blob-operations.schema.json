@@ -12,83 +12,12 @@
     }
   ],
   "$defs": {
-    "did_core_id": {
-      "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-    },
-    "did_url": {
-      "$ref": "./account-operations.schema.json#/$defs/did_url"
-    },
     "blob_ref": {
       "$ref": "./agent-operations.schema.json#/$defs/blob_ref"
-    },
-    "timestamp": {
-      "$ref": "./time.schema.json#/$defs/timestamp"
     },
     "media_type": {
       "type": "string",
       "pattern": "^[a-z0-9.+-]+/[a-z0-9.+-]+$"
-    },
-    "signature": {
-      "type": "object",
-      "required": [
-        "kid",
-        "signature_algorithm",
-        "signature"
-      ],
-      "properties": {
-        "kid": {
-          "$ref": "#/$defs/did_url",
-          "description": "DID URL of the concrete issuer verification method. Bare DID is not accepted because the receipt must pin one already accepted service key binding."
-        },
-        "signature_algorithm": {
-          "type": "string",
-          "enum": [
-            "Ed25519"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
-          }
-        },
-        "signature": {
-          "type": "string",
-          "minLength": 86,
-          "maxLength": 86,
-          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
-          "description": "Canonical unpadded Base64URL encoding of the 64-octet Ed25519 signature (zero trailing pad bits; '=' padding is rejected)."
-        }
-      },
-      "additionalProperties": false
-    },
-    "upload_receipt": {
-      "type": "object",
-      "required": [
-        "blob_ref",
-        "size_bytes",
-        "received_at",
-        "issuer_id",
-        "signature"
-      ],
-      "properties": {
-        "blob_ref": {
-          "$ref": "#/$defs/blob_ref"
-        },
-        "size_bytes": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991
-        },
-        "received_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "issuer_id": {
-          "$ref": "#/$defs/did_core_id"
-        },
-        "signature": {
-          "$ref": "#/$defs/signature"
-        }
-      },
-      "additionalProperties": false
     },
     "blob_upload_request_body": {
       "type": "object",
@@ -112,7 +41,7 @@
           "$ref": "./event-payload.schema.json#/$defs/chat_scope_ref"
         },
         "content_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "media_type": {
           "$ref": "#/$defs/media_type",
@@ -168,9 +97,6 @@
         },
         "media_type": {
           "$ref": "#/$defs/media_type"
-        },
-        "upload_receipt": {
-          "$ref": "#/$defs/upload_receipt"
         }
       },
       "additionalProperties": false,

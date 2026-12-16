@@ -184,7 +184,7 @@
         }
       },
       "expected": {
-        "scheme": "ak.blob.stream_aead.v1",
+        "encryption_profile": "ak.blob.stream_aead.v1",
         "algorithm_suffix": "_stream",
         "segment_count_rule": "max(1,ceil(size_bytes/segment_bytes))",
         "complete_only_after_all_segment_tags_and_digest_verify": true,

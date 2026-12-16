@@ -46,7 +46,7 @@ class OwnedAgentAuthorityTest(unittest.TestCase):
                           'realm_id': source['realm_id'], 'policy_kind': 'agent',
                           'rules': [{'rule_id': 'ban', 'kind': 'agent', 'effect': 'deny',
                                      'agent_target': {'kind': 'all'}, 'agent_operations': ['join']}],
-                          'default_effect': 'allow', 'created_by': source['issuer_id'],
+                          'default_effect': 'allow', 'created_by': source['issuer_actor_id'],
                           'created_at': source['issued_at']}}
         validator = gate.schema_validator(gate.ARTIFACTS / 'schemas/event-payload.schema.json',
                                           '#/$defs/policy_set_state_payload')
@@ -157,7 +157,7 @@ class AgentSessionContentTest(unittest.TestCase):
     def test_canonical_scope_cannot_require_a_literal_grant(self):
         def mutate(name, doc):
             if name == 'service-operation-dtos.schema.json':
-                doc['$defs']['SessionGrantScope']['properties']['capability_grant_refs']['minItems'] = 1
+                doc['$defs']['SessionGrantScope']['properties']['capability_grant_ids']['minItems'] = 1
         self.assertTrue(self.run_gate(mutate))
 
     def test_missing_canonical_scope_fails_without_crashing(self):
@@ -223,8 +223,8 @@ class AgentSessionContentTest(unittest.TestCase):
             with self.subTest(mode=mode):
                 def mutate(name, doc):
                     if name == 'operations-error-mapping.json':
-                        issue = next(row for row in doc['operations'] if row['operation_id'] == 'ak.gate.account.command.issue_session_grant.v1')
-                        refresh = next(row for row in doc['operations'] if row['operation_id'] == 'ak.gate.account.command.refresh_session_grant.v1')
+                        issue = next(row for row in doc['operations'] if row['operation_id'] == 'ak.gate.account.session_grant.command.issue.v1')
+                        refresh = next(row for row in doc['operations'] if row['operation_id'] == 'ak.gate.account.session_grant.command.refresh.v1')
                         if mode == 'missing_issue':
                             issue['operation_specific'].remove('human_approval_required')
                         elif mode == 'wrong_refresh':
@@ -284,7 +284,7 @@ class AgentSessionContentTest(unittest.TestCase):
         self.assertTrue(self.run_gate(mutate))
         def mutate_refs(name, doc):
             if name == 'service-operation-dtos.schema.json':
-                doc['$defs']['SessionGrantScope']['properties']['capability_grant_refs']['minItems'] = 1
+                doc['$defs']['SessionGrantScope']['properties']['capability_grant_ids']['minItems'] = 1
         self.assertTrue(self.run_gate(mutate_refs))
 
     def test_cross_station_queued_welcome_delivery_contract_cannot_drift(self):

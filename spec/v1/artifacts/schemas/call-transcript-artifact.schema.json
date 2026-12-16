@@ -32,7 +32,7 @@
       "$ref": "./call-recording-artifact.schema.json#/$defs/recording_id"
     },
     "transcript_start_event_id": {
-      "$ref": "./call-recording-artifact.schema.json#/$defs/event_ref",
+      "$ref": "./call-recording-artifact.schema.json#/$defs/event_id",
       "x-arkret-preimage-commitment": "fixed_event"
     },
     "blob_ref": {
@@ -64,7 +64,7 @@
     "produced_by": {
       "$ref": "./call-recording-artifact.schema.json#/$defs/capture_producer"
     },
-    "transcript_initiator_capability_ref": {
+    "transcript_initiator_capability_grant_id": {
       "$ref": "./call-recording-artifact.schema.json#/$defs/grant_ref",
       "description": "Required for ordinary group capture. Omitted for native Direct and Sidecar authority."
     },
@@ -147,7 +147,7 @@
                   "$ref": "./call-recording-artifact.schema.json#/$defs/did_core_id"
                 },
                 "transcript_start_event_id": {
-                  "$ref": "./call-recording-artifact.schema.json#/$defs/event_ref",
+                  "$ref": "./call-recording-artifact.schema.json#/$defs/event_id",
                   "x-arkret-preimage-commitment": "fixed_event"
                 }
               },
@@ -184,7 +184,7 @@
                   "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
                 },
                 "transcript_start_event_id": {
-                  "$ref": "./call-recording-artifact.schema.json#/$defs/event_ref",
+                  "$ref": "./call-recording-artifact.schema.json#/$defs/event_id",
                   "x-arkret-preimage-commitment": "fixed_event"
                 }
               },
@@ -216,7 +216,7 @@
       },
       "then": {
         "required": [
-          "transcript_initiator_capability_ref"
+          "transcript_initiator_capability_grant_id"
         ],
         "properties": {
           "encryption": {

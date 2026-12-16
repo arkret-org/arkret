@@ -105,12 +105,13 @@ class OrganizationGenesisPublicSourceTests(unittest.TestCase):
         ref = {"$ref": "#/$defs/organization_genesis_signer_fact"}
         self.assertEqual(self.operations["$defs"]["historical_producer_signer_fact"]["oneOf"].count(ref), 1)
 
-    def test_private_handoff_inventory_keeps_its_full_target_model(self):
-        inventory = self.operations["$defs"]["realm_authority_handoff_request_body"]["properties"]["historical_signer_facts"]
-        self.assertEqual(inventory["items"]["$ref"], "#/$defs/historical_producer_signer_fact_entry")
-        self.assertNotIn("maxItems", inventory)
-        entry = self.operations["$defs"]["historical_producer_signer_fact_entry"]
-        self.assertEqual(entry["required"], ["target", "producer_signer_fact"])
+    def test_private_handoff_manifest_commits_the_inventory(self):
+        request = self.operations["$defs"]["realm_authority_handoff_request_body"]
+        self.assertNotIn("historical_signer_facts", request["properties"])
+        self.assertTrue(request["additionalProperties"] is False)
+        self.assertEqual(request["properties"]["private_state"], {"$ref": "#/$defs/private_handoff_manifest"})
+        manifest = self.operations["$defs"]["private_handoff_manifest"]
+        self.assertTrue({"state_digest", "nonce", "final_stream_heads_digest"} <= set(manifest["required"]))
 
 
 if __name__ == "__main__":

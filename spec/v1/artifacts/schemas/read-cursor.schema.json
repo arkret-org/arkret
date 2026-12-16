@@ -154,31 +154,13 @@
     }
   },
   "title": "Arkret Read Cursor",
-  "description": "Actor-private multi-device read cursor. Stored in encrypted account data or actor-private stream; NEVER published into a shared Realm Event history. Bound to (actor_id, realm_id, read_scope, position, HLC, device_id) per zh/discovery/read-receipts.md §6.6. Multi-device merge is causal-first per §6.5: the position that causally dominates wins regardless of HLC; HLC max decides only causally concurrent positions, and device_id only breaks equal HLCs. The object carries NO typed id and NO update timestamp. A cursor is never updated in place: its identity is the (actor_id, realm_id, read_scope) tuple, each advance is a freshly authored ak.read_cursor.advance Event (event-kind-registry id_source=not_an_object_id), and the time of that update is that Event envelope created_at. There is no read_cursor typed ID kind, no id-addressed read surface, and capability selectors address read cursors only as read_cursor:<realm>:*. Derived views that need a time (read-cursor-operations.schema.json#/$defs/read_cursor_marker, the ak.read_cursor.update device-message content ak.schema.read_cursor_update.v1) take updated_at from the winning advance envelope.",
+  "description": "Signed read cursor advance payload. Resolve account and Realm from the authenticated envelope and device from the verified device method fragment. Retain these coordinates with the winning position. Derive `updated_at` from the winning signed envelope `created_at`.",
   "type": "object",
   "required": [
-    "schema",
-    "actor_id",
-    "device_id",
-    "realm_id",
     "read_scope",
     "position"
   ],
   "properties": {
-    "schema": {
-      "const": "ak.schema.read_cursor.v1"
-    },
-    "actor_id": {
-      "$ref": "./common-ids.schema.json#/$defs/actor_id"
-    },
-    "device_id": {
-      "type": "string",
-      "pattern": "^ak:device:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
-      "description": "Originating device. Required for multi-device convergence: when two devices race on the same (actor_id, realm_id, read_scope) the receiver first picks the later position when both position Events are committed on the same CommitStreamRef; only when neither dominates (different streams or the same Event) does it pick the greater HLC, and device_id provides a deterministic actor_id-scoped tiebreaker when those HLCs are equal. device_id MUST NOT be used to select a position that another position dominates."
-    },
-    "realm_id": {
-      "$ref": "./common-ids.schema.json#/$defs/realm_id"
-    },
     "read_scope": {
       "$ref": "#/$defs/read_scope"
     },

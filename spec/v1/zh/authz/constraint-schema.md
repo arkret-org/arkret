@@ -299,7 +299,7 @@ grant 内的预算失败只关闭该授权路径。issuer 自身会话策略的�
 `discussion` 不是独立实体或 selector kind。授权 discussion track 应使用 `allowed_tracks=["discussion"]`。`tracks.<name>.profile` 只是 track-local profile hint，v1 grant constraint 不定义按 profile 名称授权的字段；能否读取、发送或管理消息仍由 action、`allowed_tracks` action scope、history visibility 和 E2EE key eligibility 决定。
 
 `allowed_tracks` 和 `denied_tracks` 的元素 MUST 使用 Strand `tracks` map key 的同一
-[`track-name-registry.json`](../../artifacts/registry/track-name-registry.json) active 集合；
+[`contract-registry.json#/track_name_registry`](../../artifacts/registry/contract-registry.json) active 集合；
 `^[a-z][a-z0-9_]{0,63}$` 只是在 registry 中登记名称的语法，不是独立准入条件。当前集合为
 `discussion` 与 `synthesis`。profile MAY 声明其他 track 名，但必须先完成带 owner 的机器登记，
 且不得用 profile 名称替代 track name；未登记名称 MUST fail closed。
@@ -410,8 +410,8 @@ fail closed。这些规则与 [`capabilities.md` §10.1](./capabilities.md) 的�
 
 对普通 grant parent 上适用于本次动作的正向路径规则，接纳与持续求值 MUST 使用相同的比较：
 
-1. 在同一授权 cut，按具体 `(action, resource)` 找出实际贡献的每条父路线。每条边先验证父记录、合法根及代次、父 `subject` 与子 `issuer_id` 的完整 ActorId 相等，以及既有状态、顺序和深度要求。GrantId 只定位记录。缺失来源且无法确定它是否贡献时，该依据为 unknown。
-2. 每条路线从已接纳的根直授 grant 的实际 `issuer_id` 开始，沿该支顺序列出签发者，直到本次子 grant 的 `issuer_id`（含）。子 grant 的收件人不计入。根控制人转移后仍取原直授记录的签发者。每项取已验证 ActorId 的签发主体 DID：account 取 `account_id.principal_id`，service 取 `service_id`，realm 取 `realm_actor_id.principal_id`。账号的 Station 和 Realm actor 所属 Realm 仍参与完整 ActorId 校验。
+1. 在同一授权 cut，按具体 `(action, resource)` 找出实际贡献的每条父路线。每条边先验证父记录、合法根及代次、父 `subject` 与子 `issuer_actor_id` 的完整 ActorId 相等，以及既有状态、顺序和深度要求。GrantId 只定位记录。缺失来源且无法确定它是否贡献时，该依据为 unknown。
+2. 每条路线从已接纳的根直授 grant 的实际 `issuer_actor_id` 开始，沿该支顺序列出签发者，直到本次子 grant 的 `issuer_actor_id`（含）。子 grant 的收件人不计入。根控制人转移后仍取原直授记录的签发者。每项取已验证 ActorId 的签发主体 DID：account 取 `account_id.principal_id`，service 取 `service_id`，realm 取 `realm_actor_id.principal_id`。账号的 Station 和 Realm actor 所属 Realm 仍参与完整 ActorId 校验。
 3. 非空声明 MUST 与这条路线等长且逐项相等，保留重复 DID。不得按包含、前后缀、排序或去重比较。每个贡献父来源的适用声明须在经过它的每条贡献路线上分别满足；不可拼接分支或只取其中一支。已证明仅覆盖其它动作或资源的来源不参与本项判断。
 4. 规则约束携带它的父 grant 被用来签发子 grant 的那条边。接纳更深的后代或消费已接纳 grant 时，沿当前有效来源在各自原边复核，比较到该边子 grant 的签发者为止。末端 grant 自身携带的路径声明留待它作为父来源时检查。子 grant 新声明的路径不能覆盖或解除祖先原边上的检查。
 5. 已证实不匹配时，接纳 MUST 拒绝且零写入；证据缺失时 MUST 保留 unknown，按既有依赖处理且不得接纳。持续求值时，不匹配或 unknown 均不能提供该条正向授权；其它独立完整授权和全局拒绝规则仍按 §15 求值。路径匹配只满足这一项，仍须通过其它授权检查。
@@ -619,7 +619,8 @@ MUST NOT 被实现成「先对 JSON 求 SHA-256、再签那个摘要」的第二
 | `grant` | `{"context_kind":"grant","grant_id": GrantId}` | §9.1 挂在**一份具体 grant** 上的审批要求。`grant_id` MUST 是本次操作的某个**满足的依赖 grant**。 |
 | `realm_governance` | `{"context_kind":"realm_governance"}` | [`../models/governance-objects.md` §3.5](../models/governance-objects.md) 登记在 `(action token, scope)` 上的 Realm 治理面审批要求。 |
 | `list_wip` | `{"context_kind":"list_wip","list_space_id": SpaceId,"list_policy_revision": CurrentRevision}` | [`../models/space-hierarchy.md` §6](../models/space-hierarchy.md) 的精确目标 List 在超限且 `active_strand_count_enforcement=require_review` 时独立施加的一票审批要求；revision 是该 List metadata typed current 的完整 `{commit_id,stream_position}`。 |
-| `management` | `{"context_kind":"management","management_operation": ManagementOperation,"effective_scope": ScopeRef,"request_id": RequestId}` | [`managed-governance.md` §3](./managed-governance.md) 的私有耐久申请；operation 封闭为 `join/publish/create_bot/map_ghost`，scope 与 request id 绑定原候选及该申请的治理依据。 |
+| `management` | `{context_kind, management_operation, effective_scope, expected_commit_id, issued_at, expires_at}` | [管理审批 §3](./managed-governance.md) 的操作、实际作用域、Policy 版本与候选有效期。 |
+
 
 `realm_governance` 支 MUST NOT 携带 `policy_id` / `action_id` 一类治理配置标识：
 本 Realm 对该动作的审批要求由 `realm_id` + `action` + `approval_target` 已经完整确定，
@@ -630,9 +631,9 @@ MUST NOT 被实现成「先对 JSON 求 SHA-256、再签那个摘要」的第二
 的批准。一份 `grant` 支证据若**同时**满足两层各自现行的资格条件，MAY 分别计入两层；
 两层的合并方式仍按 §9.3，各自 quorum 独立判定，MUST NOT 把票数合并成一个阈值。
 
-`management` 支 MUST 命中 §3 的同一私有 request ledger，并按该节验证候选、请求人、实际 producer、
+`management` 支 MUST 命中管理治理 §3 的同一候选及其 Policy 覆盖 Commit，并按该节验证候选、请求人、实际 producer、
 受益主体、批准权、current revisions、期限及终态。管理票 MUST NOT 计入 grant、Realm governance
-或 List WIP 的 quorum，反向也不得替代管理批准。管理申请、决定与查询不是审批证据的业务载体；
+或 List WIP 的 quorum，反向也不得替代管理批准。申请方离线收集签名；
 最终批准仍经原 Event submission 或已登记 creation operation 接纳并同事务消费。
 
 `list_wip` 支仅能用于 `ak.strand.move` 的 Event target：`action` MUST 为 `ak.strand.move`，
@@ -820,13 +821,13 @@ Agent 的 Sidecar 私密提案与既有 action_request／action_reject 不产生
 并 MUST 拒绝它的每一条否例。
 
 该 KAT 的范围是下表已有 grant／Realm governance 的 Event 与 self-submit operation 原像，
-不宣称验证 management ledger 或 Bot／Ghost creation 的生产消费。四支 context、creation carrier
+不宣称验证 管理审批的提交时 CAS 或 Bot／Ghost creation 的生产消费。四支 context、creation carrier
 的 closed 分派及管理原子性参考决策由 [`tools/checks/check_managed_governance_contract.py`](../../../../tools/checks/check_managed_governance_contract.py)
 与 carrier eligibility 门禁共同验证；实现还须执行 SDK 管理签名正反例及真实 Station 接纳事务。
 
 | 向量 | 覆盖 |
 | --- | --- |
-| `ak.vector.authz.approval_signature_bytes.v1` | `grant` + `event` 支：§9.2.1 的 `signing_bytes` 逐字节、detached JWS 空 payload 段、`request_canonical_digest` 覆盖含 producer proof 的完整 Event |
+| `ak.vector.authz.approval_signature_bytes.v1` | `grant` + `event` 支：§9.2.1 的 `signing_bytes` 逐字节、Ed25519 直接签名并拒绝 JWS 包装、`request_canonical_digest` 覆盖含 producer proof 的完整 Event |
 | `ak.vector.authz.approval_signature_governance_context.v1` | `realm_governance` + `event` 支：该支不携带 `grant_id` 或治理配置引用，不能满足 grant 层；合格 `grant` 支票能否分别计入两层仍按 §9.2.2 与 §9.3 的独立资格／quorum 判定 |
 | `ak.vector.authz.approval_signature_operation_target.v1` | `grant` + `operation` 支：action=`ak.strand.create`，operation=`ak.self.events.command.submit.v1`；摘要覆盖省略 evidence 字段的原 typed RequestBody；本向量只验证 self-submit 分支，不代表覆盖所有 registered-operation carrier |
 | `ak.vector.authz.approval_signature_negative.v1` | 三类否例：换字节或错构造 → `signature_invalid`；形状错误 → `schema_violation`；签名有效但不可接纳 → `claim_required` reason=`approval_required` 或 `failed_precondition` reason=`approval_nonce_reused` |

@@ -42,7 +42,7 @@
         "value": {
           "discoverability": "listed",
           "preview": {
-            "mode": "directory_card",
+            "preview_kind": "directory_card",
             "fields": [
               "title"
             ]
@@ -80,11 +80,9 @@
       "expect_valid": false,
       "first_expected_error": "contains:does not contain items matching the given schema",
       "instance": {
-        "value": {
-          "schema_refs": [
-            "ak.schema.message.v1"
-          ]
-        }
+        "schema_refs": [
+          "ak.schema.message.v1"
+        ]
       }
     },
     {
@@ -390,10 +388,6 @@
           "principal_id": "ak:did_core:key:z6MkozYvWnS3c3SeonHCCRotkZoy96BafNdjyMdXhEsqKdTv",
           "station_id": "ak:did_core:webvh:z6mkfixturestation"
         },
-        "controller_account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixturecontroller",
-          "station_id": "ak:did_core:webvh:z6mkfixturestation"
-        },
         "interaction_mode": "private"
       }
     },
@@ -404,10 +398,6 @@
       "instance": {
         "agent_account_id": {
           "principal_id": "ak:did_core:key:z6MkozYvWnS3c3SeonHCCRotkZoy96BafNdjyMdXhEsqKdTv",
-          "station_id": "ak:did_core:webvh:z6mkfixturestation"
-        },
-        "controller_account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixturecontroller",
           "station_id": "ak:did_core:webvh:z6mkfixturestation"
         },
         "interaction_mode": "public"
@@ -421,10 +411,6 @@
         "agent_account_id": {
           "principal_id": "ak:did_core:key:z6MkozYvWnS3c3SeonHCCRotkZoy96BafNdjyMdXhEsqKdTv",
           "station_id": "ak:did_core:webvh:z6mkfixturestation"
-        },
-        "controller_account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixturecontroller",
-          "station_id": "ak:did_core:webvh:z6mkfixturestation"
         }
       },
       "first_expected_error": "contains:interaction_mode"
@@ -436,10 +422,6 @@
       "instance": {
         "agent_account_id": {
           "principal_id": "ak:did_core:key:z6MkozYvWnS3c3SeonHCCRotkZoy96BafNdjyMdXhEsqKdTv",
-          "station_id": "ak:did_core:webvh:z6mkfixturestation"
-        },
-        "controller_account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixturecontroller",
           "station_id": "ak:did_core:webvh:z6mkfixturestation"
         },
         "interaction_mode": null
@@ -455,10 +437,6 @@
           "principal_id": "ak:did_core:key:z6MkozYvWnS3c3SeonHCCRotkZoy96BafNdjyMdXhEsqKdTv",
           "station_id": "ak:did_core:webvh:z6mkfixturestation"
         },
-        "controller_account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixturecontroller",
-          "station_id": "ak:did_core:webvh:z6mkfixturestation"
-        },
         "interaction_mode": "unknown"
       },
       "first_expected_error": "contains:interaction_mode"
@@ -470,10 +448,6 @@
       "instance": {
         "agent_account_id": {
           "principal_id": "ak:did_core:key:z6MkozYvWnS3c3SeonHCCRotkZoy96BafNdjyMdXhEsqKdTv",
-          "station_id": "ak:did_core:webvh:z6mkfixturestation"
-        },
-        "controller_account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixturecontroller",
           "station_id": "ak:did_core:webvh:z6mkfixturestation"
         },
         "interaction_mode": "private",
@@ -488,10 +462,6 @@
       "instance": {
         "agent_account_id": {
           "principal_id": "ak:did_core:key:z6MkozYvWnS3c3SeonHCCRotkZoy96BafNdjyMdXhEsqKdTv",
-          "station_id": "ak:did_core:webvh:z6mkfixturestation"
-        },
-        "controller_account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixturecontroller",
           "station_id": "ak:did_core:webvh:z6mkfixturestation"
         },
         "interaction_mode": "private",

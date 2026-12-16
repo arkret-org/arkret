@@ -227,7 +227,7 @@
         },
         "public_key": {
           "$ref": "./agent-operations.schema.json#/$defs/agent_runtime_public_key",
-          "description": "Closed Ed25519 profile. kid MUST equal verification_method and key MUST decode to exactly 32 octets."
+          "description": "Closed Ed25519 profile. verification_method MUST equal verification_method and key MUST decode to exactly 32 octets."
         },
         "public_key_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
@@ -459,7 +459,7 @@
           "items": {
             "$ref": "#/$defs/agent_signer_dependency"
           },
-          "description": "Exactly the recursive producer proof dependencies used by genesis, authorization, lifecycle and authority transition Events. Sorted by signer_resolution_evidence_ref UTF-8 bytes. Missing ref is unresolved; duplicate ref, conflicting bytes, cycle or surplus is rejected."
+          "description": "Exactly the recursive producer proof dependencies used by genesis, authorization, lifecycle and authority transition Events. Sorted by signer_resolution_evidence_id UTF-8 bytes. Missing ref is unresolved; duplicate ref, conflicting bytes, cycle or surplus is rejected."
         },
         "producer_bindings": {
           "type": "array",
@@ -576,7 +576,7 @@
     },
     "agent_producer_evidence": {
       "type": "object",
-      "description": "authority_forward Agent sibling. The retained producer signer_resolution_evidence_ref addresses the six-member authenticated_signer_evidence alone; authority state and controller gate are independent signed siblings. authority_resolution supplies method-native history for the state attestation and controller gate at their respective observation times. It carries no participation selection. Canonical persistence restores compact state first.",
+      "description": "authority_forward Agent sibling. The retained producer signer_resolution_evidence_id addresses the six-member authenticated_signer_evidence alone; authority state and controller gate are independent signed siblings. authority_resolution supplies method-native history for the state attestation and controller gate at their respective observation times. It carries no participation selection. Canonical persistence restores compact state first.",
       "required": [
         "authenticated_signer_evidence",
         "agent_authority_state_evidence",
@@ -605,12 +605,12 @@
           "type": "object",
           "description": "Ref is the JCS SHA-256 content address of account_device_signer_evidence. Validate the original accepted producer at its accepted_at, not against a newly issued current device projection.",
           "required": [
-            "signer_resolution_evidence_ref",
+            "signer_resolution_evidence_id",
             "account_device_signer_evidence"
           ],
           "properties": {
-            "signer_resolution_evidence_ref": {
-              "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref"
+            "signer_resolution_evidence_id": {
+              "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_id"
             },
             "account_device_signer_evidence": {
               "$ref": "./account-device-signer-evidence.schema.json"
@@ -622,13 +622,13 @@
           "type": "object",
           "description": "Ref addresses authenticated_signer_evidence alone. Verify its exact method/key/subject using the carried method-native history at the original accepted-at instant.",
           "required": [
-            "signer_resolution_evidence_ref",
+            "signer_resolution_evidence_id",
             "authenticated_signer_evidence",
             "service_resolution"
           ],
           "properties": {
-            "signer_resolution_evidence_ref": {
-              "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref"
+            "signer_resolution_evidence_id": {
+              "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_id"
             },
             "authenticated_signer_evidence": {
               "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/service_signer_evidence"
@@ -643,12 +643,12 @@
           "type": "object",
           "description": "Ref addresses agent_evidence.authenticated_signer_evidence alone. Recursively validate the complete accepted-at Agent closure; repeated refs are deduplicated and cycles rejected.",
           "required": [
-            "signer_resolution_evidence_ref",
+            "signer_resolution_evidence_id",
             "agent_evidence"
           ],
           "properties": {
-            "signer_resolution_evidence_ref": {
-              "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref"
+            "signer_resolution_evidence_id": {
+              "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_id"
             },
             "agent_evidence": {
               "$ref": "#/$defs/agent_producer_evidence"
@@ -661,19 +661,19 @@
     "agent_producer_binding": {
       "type": "object",
       "required": [
-        "event_ref",
+        "event_id",
         "accepted_commit_id",
-        "signer_resolution_evidence_ref"
+        "signer_resolution_evidence_id"
       ],
       "properties": {
-        "event_ref": {
+        "event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "accepted_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
-        "signer_resolution_evidence_ref": {
-          "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_ref"
+        "signer_resolution_evidence_id": {
+          "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_id"
         }
       },
       "additionalProperties": false

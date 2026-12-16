@@ -104,7 +104,7 @@ class StateFamilyWriterGateTest(unittest.TestCase):
         """Registering a family is not enough; someone has to produce it."""
 
         def register_an_unwritten_family(registry):
-            registry["state_kinds"].append(
+            registry["current_state_registry"]["state_kinds"].append(
                 {
                     "state_kind": "hypothetical_family",
                     "schema_ref": (

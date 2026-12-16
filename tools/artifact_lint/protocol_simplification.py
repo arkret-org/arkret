@@ -94,10 +94,10 @@ def contract_errors(contract, operations, typed):
         errors.append("Present read must supply the full typed current")
     bound = next(row for row in events if row["event_kind"] == "ak.direct_conversation.bound")
     projection = {"kind": "set", "value_projection": {"kind": "object", "members": [
-        {"name": "binding_event_ref", "envelope_field": "event_id"}, {"name": "binding", "field": "payload"}]}}
+        {"name": "binding_event_id", "envelope_field": "event_id"}, {"name": "binding", "field": "payload"}]}}
     if len(bound["state_writes"]) != 1 or bound["state_writes"][0]["state_projection"] != projection:
         errors.append("Binding must store one original Event ref and exact payload")
-    if set(typed["$defs"]["direct_conversation_binding_value"]["required"]) != {"binding_event_ref", "binding"}:
+    if set(typed["$defs"]["direct_conversation_binding_value"]["required"]) != {"binding_event_id", "binding"}:
         errors.append("Binding cannot retain endorsement collections")
     guard = contract["event_kind_registry"].get("direct_conversation_binding_contract", {})
     if (guard.get("first_write_predicate") != "never_written" or guard.get("replacement_allowed") is not False
@@ -171,7 +171,7 @@ def direct_governance_errors(bundle, handoff, profiles):
     expected = {"authority_transitions": {"maxItems": 0}, "current_generation": {"const": "0"},
                 "genesis_commit": {"properties": {"governance_generation": {"const": "0"}}},
                 "current_assertion": {"properties": {"current_generation": {"const": "0"},
-                                                     "last_handoff_ref": {"type": "null"}}}}
+                                                     "last_handoff_id": {"type": "null"}}}}
     if len(rules) != 1 or rules[0].get("then", {}).get("properties") != expected:
         errors.append("Direct authority bundles must close generation zero and empty transitions")
     request = handoff["$defs"]["realm_authority_handoff_request_body"]

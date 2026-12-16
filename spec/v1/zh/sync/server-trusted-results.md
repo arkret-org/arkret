@@ -27,6 +27,13 @@ see_also:
 
 服务不得返回一个既无 StreamCommit 又无 typed snapshot/current signature 绑定的 `accepted=true`。
 
+在 `self` 的 committed-event 单取、扫描、事件与账号订阅、快照读取中，`include_authority_signatures` 缺省为 `false`，普通读取投影省略 Commit 和快照的权威 `signature`。内容 ID 原像、生产者原签、连续性和同位冲突检查保持不变。`peer`、独立审计与权威证据一律要求完整原签，不得使用读取投影。
+
+Agent 的 `current_key_authorization` 是控制权证据，控制者和签发者视图均须保留 Commit 原签，不参与普通订阅省签。
+
+需要离线举证的读取方 MUST 从首次观察开始选择 `include_authority_signatures=true`，同时保存对象原件和原签。交付方无法提供原签时必须拒绝该交付，禁止降级为无签名成功。无签名投影可发现本地冲突，不能证明权威站双签；事后重取不保证恢复另一分支。该选项不改变普通客户端的信任职责或当前披露权限。
+
+
 ## 2. 消费方验证
 
 消费 Station 必须：
@@ -46,8 +53,7 @@ MLS roster 也按此分工：Account Station 验原时点完整方法权威，se
 
 content-history §10.1的scope_retirement_proof及scope_retirement_delivery_attestation是只用于原episode收尾的窄native证明。
 原proof按首次终局cut／原governor／历史method验证；当前交付确认按fresh来源、challenge、current治理链／任期和实际native proof／fence保管或合法import验证。
-own Station分别核两套原生资格与签名历史，再返回proof_digest绑定的attestor_signing_key和delivery_digest绑定的delivery_signing_key。
-普通客户端从自己的已绑定Station消费，独立核原意图／scope、两个exact摘要、公钥及原签；不以当前群成员资格否决历史终局，也不以旧proof授当前API权。
+own Station 按 content-history §10.1 区分同站原生事务与跨站当次交付。客户端仅取得绑定原证明的 attestor_signing_key，核对原意图、scope、proof_digest 和原签。旧证明不授予当前 API 权限。
 本节对这组窄结果明确复用§2的职责分工，不要求普通客户端原生Service verifier，不提供通用key、verified布尔、PCR或业务读取权限。
 两类证明及self投影只对当前subject／按 content-history §8.2 当前获准的 Agent 控制者设备私密交付；上游终态来源仅公开按请求绑定的摘要，不披露外scope PCR坐标。
 
@@ -76,13 +82,13 @@ authority chain 定位历史任期的原 signer 与 exact signing-time key；普
 
 **本次 self 提交原件（normative）**：成功 self submit outcome 也是本合同的既有输入。客户端
 MUST 先按本次冻结请求验证 outcome 分支及每个 aggregate slot 的逐项对应，再将该请求中完整自签 Event
-与该 slot 返回的原 accepted StreamCommit 配对；MUST 核对 Event/Commit content ID、event_ref、Realm、scope、
+与该 slot 返回的原 accepted StreamCommit 配对；MUST 核对 Event/Commit content ID、event_id、Realm、scope、
 stream 与 position，且请求及结果仍绑定同一已接纳 Station、完整 authenticated AccountId 与本地会话/账号世代。
 Rejected 分支、任意本地 Event、外来 Commit 或错 slot 不构成此来源。消费该配对只构造本次 exact target，
 MUST NOT 推进 stream head/floor、宣称已读取 timeline，或要求下载/重放 PCR/control stream；后续 timeline
 仍按其独立 scan floor 与连续性消费。独立 producer proof、精确历史公钥、Ed 签名与 MLS 检查仍全部必需。
 
-**普通 Collaboration Realm 的本人敲门和本人 leave 提交确认（normative）。** 仅适用于原账号站 H 认证的 Human Device 通过普通 self 单 Event 提交原签 `ak.member.state`，Realm scope、实际作者、成员目标、完整 AccountId 与原转发及设备均匹配，动作限无正文 `knock`、普通本人 `leave` 或[重激活本人 cleanup](./current-state.md)。后者另核实际目标与原加入 J，仅为本节确认及必要终止安装按普通本人 leave 处理，不开放群读权。治理站 G 独立核入群策略和真实成员前态。H 从认证转发取得 `committed`／`duplicate` 后，必须把获胜 Commit 与实际冻结的完整原签请求配对，核 Event 和 Commit 内容 ID、原签与历史设备绑定、Realm、stream、position、event_ref、治理链、原签发任期与历史方法。每次交付均核当前会话及披露资格。同位置双签或与已验前驱冲突仍须拒绝并按原规则冻结；晚于该结果的合法已验 head 本身不构成冲突。
+**普通 Collaboration Realm 的本人敲门和本人 leave 提交确认（normative）。** 仅适用于原账号站 H 认证的 Human Device 通过普通 self 单 Event 提交原签 `ak.member.state`，Realm scope、实际作者、成员目标、完整 AccountId 与原转发及设备均匹配，动作限无正文 `knock`、普通本人 `leave` 或[重激活本人 cleanup](./current-state.md)。后者另核实际目标与原加入 J，仅为本节确认及必要终止安装按普通本人 leave 处理，不开放群读权。治理站 G 独立核入群策略和真实成员前态。H 从认证转发取得 `committed`／`duplicate` 后，必须把获胜 Commit 与实际冻结的完整原签请求配对，核 Event 和 Commit 内容 ID、原签与历史设备绑定、Realm、stream、position、event_id、治理链、原签发任期与历史方法。每次交付均核当前会话及披露资格。同位置双签或与已验前驱冲突仍须拒绝并按原规则冻结；晚于该结果的合法已验 head 本身不构成冲突。
 
 本人敲门只确认这一笔已获接纳；普通本人 leave 只有在 H 已确认该账号没有须安装本次终止的已锚定成员区间时，才可作同样的单笔确认。仅为该确认，H 不需要取得前一条群记录、bootstrap 或扫描历史。客户端以本次冻结自签原件、原设备签名公钥及响应核对 producer proof 和本次绑定；密钥材料缺失时不能确认，不为未安装的该位置触发历史 signer 查询。这一用途不产生 current、head、floor、写权、历史读取或 MLS 资格，亦不能仅由 leave 推断操作前是 knock 还是 join。对于 H 已锚定的本人有效 join 区间，H 必须按 federation §4.1.1 追平并原子安装终止 leave、失效旧世代 Welcome、关闭已无其它托管成员的复制流，再按既有本人退群合同返回或重放原结果。已安装同一终止记录的重试仍核原成员区间、原签事实和完整冻结请求；不能因当前已非 join 而降级。本人的入群开流尚待锚定时，按 federation §4.1.1 核实并原子封口后方可确认；本人提交响应不能代替站间收存。无法确定本地依据时按原不可用合同处理。
 
@@ -224,7 +230,7 @@ MUST NOT 用于 historical、Agent、Signal 的独立 signer 或高风险 Contro
 或因 key bytes 相同而合并授权代次。构造来源封闭为普通 row、本次 self 提交、下述精确创世成员原件和个人 Sidecar 窄历史快照引用的创建原件。普通 row来自已验证
 `realm_sync_entry.committed_events[]` 或 `stream_scan_response_body.committed_events[]` 的 `committed_event_view{commit,event}`：客户端先验证
 该 row 所属认证 self 结果的原 StreamCommit generation／stream／position／predecessor，消费 Station 先验治理签名；
-普通客户端按 §2.1 消费该原件并核对 `commit.event_ref == event.event_id`，
+普通客户端按 §2.1 消费该原件并核对 `commit.event_id == event.event_id`，
 再逐字复制四坐标；或者 §2.1 本次 self 提交的冻结完整自签请求 Event 与 bound accepted outcome
 原 Commit 配对，按该节逐项核对后复制同一四坐标。后者不是新的历史传输 carrier，不需要补扫 PCR，
 也不提供 predecessor 历史或推进 stream head 的依据。current projection 中嵌套的 Event、`event_states[]`、account cursor、arrival order、
@@ -236,7 +242,7 @@ MUST NOT 用于 historical、Agent、Signal 的独立 signer 或高风险 Contro
 `committed_event_view`，只适用于 Collaboration／Direct Conversation 的当前成员；不包括任一 PCR。
 该例外不接纳任意裸 GET：请求 EventId MUST 由请求 RealmId 派生，原 Event MUST 为该 Realm 的
 `ak.realm.create` kind与`realm_genesis` scope，原 Commit MUST 是同一 Realm stream 的 position0、无 predecessor、
-generation0；客户端 MUST 核 Event／Commit content ID、`event_ref` 及上述全部绑定，再逐字复制四坐标。
+generation0；客户端 MUST 核 Event／Commit content ID、`event_id` 及上述全部绑定，再逐字复制四坐标。
 认证结果 MUST 绑定持久接纳的自己 Station、完整当前 recipient 与原 request epoch；Realm Device 还 MUST
 绑定完整 Actor、DeviceId、原 authorization Event、effective scope 的 Realm 与仍有效的同一 reader instance。
 响应到达后的失效、过期、换端或 sibling Device 不得借此取得新权限。

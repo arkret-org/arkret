@@ -19,7 +19,7 @@
     "spec/v1/artifacts/schemas/calendar-event.schema.json",
     "spec/v1/artifacts/schemas/strand.schema.json",
     "spec/v1/artifacts/schemas/event-payload.schema.json#/$defs/rsvp_set_payload",
-    "spec/v1/artifacts/registry/calendar-timezone-registry.json",
+    "spec/v1/artifacts/registry/contract-registry.json#/calendar_timezone_registry",
     "spec/v1/artifacts/profiles/conformance-profiles.json#profile_requirements"
   ],
   "description": "Schema and semantic vectors for the calendar-event Strand profile: single canonical schema activation, half-open all-day and timed intervals on signed local anchors, the RFC 8984 recurrence subset with its implicit defaults and rejected members, TZDB identity, schedule revision checkpoint and basis binding, deterministic RSVP reducer projection, series/instance effective projection, RSVP admission, attendee roster invariants, and the RSVP response privacy branches. Server-side schedule notification derivation is carried by calendar-notification-fixture.json so the client and server profiles do not inherit each other vector closure.",
@@ -67,7 +67,7 @@
         "tracks": {
           "synthesis": {
             "enabled": true,
-            "is_primary": true
+            "primary": true
           }
         },
         "created_by": {
@@ -100,7 +100,7 @@
         "tracks": {
           "synthesis": {
             "enabled": true,
-            "is_primary": true
+            "primary": true
           }
         },
         "created_by": {
@@ -139,7 +139,7 @@
         "tracks": {
           "synthesis": {
             "enabled": true,
-            "is_primary": true
+            "primary": true
           }
         },
         "created_by": {
@@ -169,7 +169,7 @@
         "tracks": {
           "synthesis": {
             "enabled": true,
-            "is_primary": true
+            "primary": true
           }
         },
         "created_by": {
@@ -201,7 +201,7 @@
         "tracks": {
           "synthesis": {
             "enabled": true,
-            "is_primary": true
+            "primary": true
           }
         },
         "created_by": {
@@ -663,10 +663,10 @@
       "expect_valid": true,
       "semantic_outcome": "accept",
       "instance": {
-        "event_ref": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+        "event_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
         "occurrence": null,
         "entry": {
-          "schedule_basis_refs": [
+          "schedule_basis_event_ids": [
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
           ],
           "encrypted_response": {
@@ -674,7 +674,7 @@
             "content_type": "application/vnd.arkret.calendar-rsvp-response+json",
             "encryption_context": {
               "epoch": "7",
-              "group_state_ref": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
+              "group_state_event_id": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
               "content_key_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
               "root_ref": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
               "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
@@ -683,13 +683,13 @@
                   "sha256:1111111111111111111111111111111111111111111111111111111111111111"
                 ],
                 "blob_refs": [],
-                "backup_refs": [
+                "backup_ids": [
                   "ak:backup:019a0000-0000-7000-8000-000000000001"
                 ]
               }
             },
             "ciphertext": "rsvpAlpha",
-            "encryption_scheme": "ak.encryption.epoch_content_aead.v1"
+            "encryption_profile": "ak.encryption.epoch_content_aead.v1"
           }
         }
       }
@@ -700,10 +700,10 @@
       "expect_valid": true,
       "semantic_outcome": "accept",
       "instance": {
-        "event_ref": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+        "event_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
         "occurrence": "2026-06-22T09:00:00[America/Los_Angeles]",
         "entry": {
-          "schedule_basis_refs": [
+          "schedule_basis_event_ids": [
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
           ],
           "response": {
@@ -721,10 +721,10 @@
       "expected_reason_code": "schema_violation",
       "first_expected_error": "contains:entry",
       "instance": {
-        "event_ref": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+        "event_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
         "occurrence": null,
         "entry": {
-          "schedule_basis_refs": [
+          "schedule_basis_event_ids": [
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
           ],
           "response": {
@@ -735,7 +735,7 @@
             "content_type": "application/vnd.arkret.calendar-rsvp-response+json",
             "encryption_context": {
               "epoch": "7",
-              "group_state_ref": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
+              "group_state_event_id": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
               "content_key_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
               "root_ref": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
               "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
@@ -744,13 +744,13 @@
                   "sha256:1111111111111111111111111111111111111111111111111111111111111111"
                 ],
                 "blob_refs": [],
-                "backup_refs": [
+                "backup_ids": [
                   "ak:backup:019a0000-0000-7000-8000-000000000001"
                 ]
               }
             },
             "ciphertext": "rsvpAlpha",
-            "encryption_scheme": "ak.encryption.epoch_content_aead.v1"
+            "encryption_profile": "ak.encryption.epoch_content_aead.v1"
           }
         }
       }
@@ -761,12 +761,12 @@
       "expect_valid": false,
       "semantic_outcome": "reject",
       "expected_reason_code": "rsvp_basis_malformed",
-      "first_expected_error": "contains:schedule_basis_refs",
+      "first_expected_error": "contains:schedule_basis_event_ids",
       "instance": {
-        "event_ref": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+        "event_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
         "occurrence": null,
         "entry": {
-          "schedule_basis_refs": [],
+          "schedule_basis_event_ids": [],
           "response": {
             "status": "accepted"
           }
@@ -779,12 +779,12 @@
       "expect_valid": false,
       "semantic_outcome": "reject",
       "expected_reason_code": "rsvp_basis_malformed",
-      "first_expected_error": "contains:schedule_basis_refs",
+      "first_expected_error": "contains:schedule_basis_event_ids",
       "instance": {
-        "event_ref": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+        "event_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
         "occurrence": null,
         "entry": {
-          "schedule_basis_refs": [
+          "schedule_basis_event_ids": [
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA",
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
           ],
@@ -802,10 +802,10 @@
       "expected_reason_code": "rsvp_occurrence_not_canonical",
       "first_expected_error": "contains:occurrence",
       "instance": {
-        "event_ref": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+        "event_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
         "occurrence": "2026-06-22T16:00:00.000Z",
         "entry": {
-          "schedule_basis_refs": [
+          "schedule_basis_event_ids": [
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
           ],
           "response": {
@@ -822,10 +822,10 @@
       "expected_reason_code": "rsvp_occurrence_not_canonical",
       "first_expected_error": "contains:occurrence",
       "instance": {
-        "event_ref": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+        "event_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
         "occurrence": "2026-02-30",
         "entry": {
-          "schedule_basis_refs": [
+          "schedule_basis_event_ids": [
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
           ],
           "response": {
@@ -842,10 +842,10 @@
       "expected_reason_code": "rsvp_occurrence_not_canonical",
       "first_expected_error": "contains:occurrence",
       "instance": {
-        "event_ref": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+        "event_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
         "occurrence": "series",
         "entry": {
-          "schedule_basis_refs": [
+          "schedule_basis_event_ids": [
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
           ],
           "response": {
@@ -905,12 +905,12 @@
       "expect_valid": false,
       "semantic_outcome": "reject",
       "expected_reason_code": "schema_violation",
-      "first_expected_error": "contains:schedule_basis_refs",
+      "first_expected_error": "contains:schedule_basis_event_ids",
       "instance": {
-        "event_ref": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+        "event_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
         "occurrence": null,
         "entry": {
-          "schedule_basis_refs": [
+          "schedule_basis_event_ids": [
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAB",
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAC",
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAD",
@@ -1056,10 +1056,10 @@
       "expected_reason_code": "rsvp_occurrence_not_canonical",
       "first_expected_error": "contains:occurrence",
       "instance": {
-        "event_ref": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+        "event_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
         "occurrence": "2026-06-22T09:00:00",
         "entry": {
-          "schedule_basis_refs": [
+          "schedule_basis_event_ids": [
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAB"
           ],
           "response": {
@@ -1076,10 +1076,10 @@
       "expected_reason_code": "schema_violation",
       "first_expected_error": "contains:entry",
       "instance": {
-        "event_ref": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+        "event_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
         "occurrence": null,
         "entry": {
-          "schedule_basis_refs": [
+          "schedule_basis_event_ids": [
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAB"
           ]
         }
@@ -1093,10 +1093,10 @@
       "expected_reason_code": "schema_violation",
       "first_expected_error": "contains:application/vnd.arkret.calendar-rsvp-response+json",
       "instance": {
-        "event_ref": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+        "event_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
         "occurrence": null,
         "entry": {
-          "schedule_basis_refs": [
+          "schedule_basis_event_ids": [
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
           ],
           "encrypted_response": {
@@ -1104,7 +1104,7 @@
             "content_type": "application/json",
             "encryption_context": {
               "epoch": "7",
-              "group_state_ref": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
+              "group_state_event_id": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
               "content_key_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
               "root_ref": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
               "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
@@ -1113,13 +1113,13 @@
                   "sha256:1111111111111111111111111111111111111111111111111111111111111111"
                 ],
                 "blob_refs": [],
-                "backup_refs": [
+                "backup_ids": [
                   "ak:backup:019a0000-0000-7000-8000-000000000001"
                 ]
               }
             },
             "ciphertext": "rsvpAlpha",
-            "encryption_scheme": "ak.encryption.epoch_content_aead.v1"
+            "encryption_profile": "ak.encryption.epoch_content_aead.v1"
           }
         }
       }
@@ -1228,7 +1228,7 @@
       "precondition": "two accepted schedule updates on the same authoritative stream produce different canonical calendar bytes",
       "action": "compute the schedule current-value projection and author ak.rsvp.set against its current source",
       "semantic_outcome": "accept",
-      "expected_projection": "the Governing Station serializes accepted writes by stream_position so the highest stream_position eligible schedule write is the unique schedule_revision_source; schedule_basis_refs contains only that source and no resolution Event is required"
+      "expected_projection": "the Governing Station serializes accepted writes by stream_position so the highest stream_position eligible schedule write is the unique schedule_revision_source; schedule_basis_event_ids contains only that source and no resolution Event is required"
     },
     {
       "name": "schedule_revision_unreadable_winner_blocks_local_authoring",
@@ -1339,10 +1339,10 @@
     {
       "name": "rsvp_admission_basis_not_typed_event_id_rejected",
       "vector_id": "ak.vector.calendar.rsvp_admission.v1",
-      "precondition": "Same authorized responder, active respondable Calendar Strand, valid privacy branch, and accepted same-Realm schedule revision, except entry.schedule_basis_refs holds one bare sha256 digest instead of an ak:event: typed id (shape admission, decidable without resolving anything).",
+      "precondition": "Same authorized responder, active respondable Calendar Strand, valid privacy branch, and accepted same-Realm schedule revision, except entry.schedule_basis_event_ids holds one bare sha256 digest instead of an ak:event: typed id (shape admission, decidable without resolving anything).",
       "action": "submit ak.rsvp.set carrying [sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]",
       "input": {
-        "schedule_basis_refs": [
+        "schedule_basis_event_ids": [
           "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
         ],
         "known_same_realm_calendar_events": [
@@ -1360,7 +1360,7 @@
       "precondition": "basis passes shape admission with one well-formed ak:event: typed id, but the referenced Event has not arrived yet",
       "action": "submit ak.rsvp.set",
       "input": {
-        "schedule_basis_refs": [
+        "schedule_basis_event_ids": [
           "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBC"
         ],
         "known_same_realm_calendar_events": [
@@ -1376,7 +1376,7 @@
     {
       "name": "rsvp_admission_missing_target_is_not_an_oracle",
       "vector_id": "ak.vector.calendar.rsvp_admission.v1",
-      "precondition": "event_ref is absent, invisible, cross-Realm, or not a calendar Strand",
+      "precondition": "event_id is absent, invisible, cross-Realm, or not a calendar Strand",
       "action": "submit ak.rsvp.set",
       "semantic_outcome": "reject",
       "expected_projection": "all four inputs produce the same externally visible error under the existing anti-enumeration policy; internal reason codes may differ"
@@ -1539,7 +1539,7 @@
       "precondition": "encrypted response branch",
       "action": "enumerate service-visible RSVP metadata",
       "semantic_outcome": "accept",
-      "expected_projection": "event_ref, occurrence, schedule_basis_refs, responder actor and ciphertext size are routing-visible and MUST appear in the privacy disclosure; status and comment are not readable"
+      "expected_projection": "event_id, occurrence, schedule_basis_event_ids, responder actor and ciphertext size are routing-visible and MUST appear in the privacy disclosure; status and comment are not readable"
     },
     {
       "name": "rsvp_admission_basis_validity_is_projection_only",
@@ -1547,7 +1547,7 @@
       "precondition": "basis passes shape and target admission with a single valid ak:event: typed id on the same Calendar Strand, while decryption later shows the referenced update did not touch the calendar subtree",
       "action": "Compare admission of the same RSVP with the same public inputs, including response branch, accepted scope activation and authorization, with and without access to the schedule plaintext.",
       "input": {
-        "schedule_basis_refs": [
+        "schedule_basis_event_ids": [
           "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBB"
         ],
         "known_same_realm_calendar_events": [
@@ -1563,10 +1563,10 @@
     {
       "name": "rsvp_admission_basis_multiple_refs_rejected",
       "vector_id": "ak.vector.calendar.rsvp_admission.v1",
-      "precondition": "Same authorized responder, active respondable Calendar Strand, valid privacy branch, and visible accepted same-Realm schedule revisions, except entry.schedule_basis_refs holds two distinct well-formed ak:event: typed ids in ascending lexical order.",
+      "precondition": "Same authorized responder, active respondable Calendar Strand, valid privacy branch, and visible accepted same-Realm schedule revisions, except entry.schedule_basis_event_ids holds two distinct well-formed ak:event: typed ids in ascending lexical order.",
       "action": "submit ak.rsvp.set carrying [ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBA, ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBB]",
       "input": {
-        "schedule_basis_refs": [
+        "schedule_basis_event_ids": [
           "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBA",
           "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBB"
         ],
@@ -1587,7 +1587,7 @@
       "precondition": "Same authorized responder, active respondable Calendar Strand, valid privacy branch, and the same two visible accepted same-Realm schedule revisions in descending lexical order.",
       "action": "submit ak.rsvp.set carrying [ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBB, ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBA]",
       "input": {
-        "schedule_basis_refs": [
+        "schedule_basis_event_ids": [
           "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBB",
           "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBA"
         ],
@@ -1605,10 +1605,10 @@
     {
       "name": "rsvp_admission_single_typed_basis_ref_accepted",
       "vector_id": "ak.vector.calendar.rsvp_admission.v1",
-      "precondition": "Same authorized responder, active respondable Calendar Strand, valid privacy branch, and visible accepted same-Realm schedule revision, with entry.schedule_basis_refs carrying exactly that single valid ak:event: typed id.",
+      "precondition": "Same authorized responder, active respondable Calendar Strand, valid privacy branch, and visible accepted same-Realm schedule revision, with entry.schedule_basis_event_ids carrying exactly that single valid ak:event: typed id.",
       "action": "submit ak.rsvp.set carrying [ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBA]",
       "input": {
-        "schedule_basis_refs": [
+        "schedule_basis_event_ids": [
           "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrBA"
         ],
         "known_same_realm_calendar_events": [
@@ -1798,7 +1798,7 @@
             }
           },
           "occurrence": null,
-          "schedule_basis_refs": [
+          "schedule_basis_event_ids": [
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
           ],
           "status": "accepted",
@@ -1825,7 +1825,7 @@
             }
           },
           "occurrence": null,
-          "schedule_basis_refs": [
+          "schedule_basis_event_ids": [
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
           ],
           "status": "declined",
@@ -1933,7 +1933,7 @@
             }
           },
           "occurrence": "2026-06-22T09:00:00[America/Los_Angeles]",
-          "schedule_basis_refs": [
+          "schedule_basis_event_ids": [
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
           ],
           "status": "accepted",
@@ -2057,7 +2057,7 @@
             }
           },
           "occurrence": null,
-          "schedule_basis_refs": [
+          "schedule_basis_event_ids": [
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
           ],
           "status": "accepted",
@@ -2084,7 +2084,7 @@
             }
           },
           "occurrence": null,
-          "schedule_basis_refs": [
+          "schedule_basis_event_ids": [
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
           ],
           "status": "accepted",
@@ -2111,7 +2111,7 @@
             }
           },
           "occurrence": null,
-          "schedule_basis_refs": [
+          "schedule_basis_event_ids": [
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
           ],
           "status": "declined",
@@ -2138,7 +2138,7 @@
             }
           },
           "occurrence": "2026-06-22T09:00:00[America/Los_Angeles]",
-          "schedule_basis_refs": [
+          "schedule_basis_event_ids": [
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
           ],
           "status": "tentative",
@@ -2255,7 +2255,7 @@
             }
           },
           "occurrence": "2026-06-22T09:00:00[America/Los_Angeles]",
-          "schedule_basis_refs": [
+          "schedule_basis_event_ids": [
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
           ],
           "status": "accepted",
@@ -2304,7 +2304,7 @@
             }
           },
           "occurrence": "2026-06-22T09:00:00[America/Los_Angeles]",
-          "schedule_basis_refs": [
+          "schedule_basis_event_ids": [
             "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAA"
           ],
           "status": "declined",

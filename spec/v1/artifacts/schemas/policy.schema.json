@@ -621,7 +621,7 @@
         "domain": {
           "$ref": "#/$defs/domain_name"
         },
-        "match_subdomains": {
+        "subdomains_matched": {
           "type": "boolean",
           "default": false
         },

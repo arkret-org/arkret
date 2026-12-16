@@ -298,7 +298,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "./event-payload.schema.json#/$defs/agent_action_approve_payload"
+          "$ref": "#/$defs/agent_action_approval_state_value"
         }
       },
       "additionalProperties": false,
@@ -406,7 +406,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "./event-payload.schema.json#/$defs/applet_registration_payload"
+          "$ref": "#/$defs/applet_registration_state_value"
         }
       },
       "additionalProperties": false,
@@ -460,7 +460,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "./key-backup-active-series.schema.json"
+          "$ref": "#/$defs/key_backup_active_series_state_value"
         }
       },
       "additionalProperties": false,
@@ -510,14 +510,14 @@
           "type": "object",
           "required": [
             "kind",
-            "member_id",
+            "member_actor_id",
             "segment"
           ],
           "properties": {
             "kind": {
               "const": "member_identity_updates"
             },
-            "member_id": {
+            "member_actor_id": {
               "$ref": "./common-ids.schema.json#/$defs/actor_id"
             },
             "segment": {
@@ -678,7 +678,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "./event-payload.schema.json#/$defs/realm_organization_payload"
+          "$ref": "#/$defs/realm_organization_state_value"
         }
       },
       "additionalProperties": false,
@@ -686,13 +686,13 @@
     },
     "direct_conversation_binding_value": {
       "type": "object",
-      "description": "One immutable confirmation; binding_event_ref is the exact Event producing this revision. Its original covering Commit remains source. Never a collection.",
+      "description": "One immutable confirmation; binding_event_id is the exact Event producing this revision. Its original covering Commit remains source. Never a collection.",
       "required": [
-        "binding_event_ref",
+        "binding_event_id",
         "binding"
       ],
       "properties": {
-        "binding_event_ref": {
+        "binding_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "binding": {
@@ -761,7 +761,7 @@
         "controller_actor_id",
         "controller_epoch",
         "authority_generation",
-        "authority_event_ref"
+        "authority_event_id"
       ],
       "properties": {
         "controller_actor_id": {
@@ -778,7 +778,7 @@
           "description": "Realm delegation-root generation. Genesis is 0 and only accepted ak.realm.authority.reset increments it; owner transfer and planned governance Station handoff preserve it, so neither invalidates existing grants.",
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
-        "authority_event_ref": {
+        "authority_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "description": "Exact create Event at delegation generation zero or the accepted authority reset Event establishing the current nonzero generation. Owner transfer and Station handoff preserve this anchor. It is not the current state revision and grants no historical Event read."
         }
@@ -840,7 +840,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "./realm-profile.schema.json"
+          "$ref": "#/$defs/realm_profile_state_value"
         }
       },
       "additionalProperties": false,
@@ -927,7 +927,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "./strand.schema.json"
+          "$ref": "#/$defs/strand_state_value"
         }
       },
       "additionalProperties": false,
@@ -1014,7 +1014,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "#/$defs/mls_group_value"
+          "$ref": "#/$defs/mls_group_state_value"
         }
       },
       "additionalProperties": false,
@@ -1024,9 +1024,9 @@
       "type": "object",
       "required": [
         "effective_scope",
-        "genesis_event_ref",
+        "genesis_event_id",
         "cipher_suite",
-        "current_mls_commit_event_ref",
+        "current_mls_commit_event_id",
         "epoch",
         "current_key_access_revision",
         "covered_key_access_revision",
@@ -1036,13 +1036,13 @@
         "effective_scope": {
           "$ref": "./event-envelope.schema.json#/$defs/scope_ref"
         },
-        "genesis_event_ref": {
+        "genesis_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "cipher_suite": {
           "$ref": "./event-payload.schema.json#/$defs/non_empty_string"
         },
-        "current_mls_commit_event_ref": {
+        "current_mls_commit_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "epoch": {
@@ -1213,7 +1213,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "./realm-genesis.schema.json"
+          "$ref": "#/$defs/realm_genesis_state_value"
         }
       },
       "additionalProperties": false,
@@ -1319,7 +1319,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "./accountability-grant.schema.json#/$defs/accountability_projection"
+          "$ref": "#/$defs/identity_accountability_state_value"
         }
       },
       "additionalProperties": false,
@@ -1354,7 +1354,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "./capability-grant.schema.json"
+          "$ref": "#/$defs/capability_grant_state_value"
         }
       },
       "additionalProperties": false,
@@ -2059,7 +2059,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "./event-payload.schema.json#/$defs/realm_schema_payload/properties/value"
+          "$ref": "./event-payload.schema.json#/$defs/realm_schema_payload"
         }
       },
       "additionalProperties": false,
@@ -2098,7 +2098,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "./event-payload.schema.json#/$defs/realm_link_payload"
+          "$ref": "#/$defs/realm_link_state_value"
         }
       },
       "additionalProperties": false,
@@ -2350,7 +2350,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "./event-payload.schema.json#/$defs/mimi_room_binding_payload"
+          "$ref": "#/$defs/mimi_room_binding_state_value"
         }
       },
       "additionalProperties": false,
@@ -2426,7 +2426,14 @@
       ],
       "properties": {
         "default_strand_id": {
-          "$ref": "./realm.schema.json#/properties/default_strand_id"
+          "oneOf": [
+            {
+              "$ref": "./realm.schema.json#/properties/default_strand_id"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "additionalProperties": false
@@ -2797,7 +2804,7 @@
           "description": "The forward-declared Agent PCR. Until its ak.realm.create is accepted this names a Realm that does not exist yet; that is the registered class C preimage exemption of zh/conformance/encoding.md §3.1 and not an inconsistency."
         },
         "requested_scope_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         }
       },
       "additionalProperties": false
@@ -2887,7 +2894,7 @@
     },
     "agent_selector_claim_value": {
       "type": "object",
-      "description": "The registered value shape of agent_selector_claim, written only by the selector projection of ak.agent.provision. zh/models/actor.md section 3.3 is authoritative. These are exactly the members label verification reads: the target, and the disclosure boundary. It deliberately does not repeat its own subject: the controller principal and the slug are the selector. issuer_id, vouching_id, source_refs, created_at, verified_at, expires_at and proofs are absent: the head Event and its acceptance proof already answer where the row came from, and a provision binding does not expire on a clock. There is no claim_scope, open or closed, and no portable signed-claim form of this value.",
+      "description": "The registered value shape of agent_selector_claim, written only by the selector projection of ak.agent.provision. zh/models/actor.md section 3.3 is authoritative. These are exactly the members label verification reads: the target, and the disclosure boundary. It deliberately does not repeat its own subject: the controller principal and the slug are the selector. issuer_id, vouching_id, source_event_ids, created_at, verified_at, expires_at and proofs are absent: the head Event and its acceptance proof already answer where the row came from, and a provision binding does not expire on a clock. There is no portable signed-claim form of this value.",
       "required": [
         "subject_account_id",
         "visibility"
@@ -2971,13 +2978,13 @@
           "type": "object",
           "required": [
             "kind",
-            "peer_id"
+            "peer_actor_id"
           ],
           "properties": {
             "kind": {
               "const": "consent"
             },
-            "peer_id": {
+            "peer_actor_id": {
               "$ref": "./common-ids.schema.json#/$defs/actor_id"
             }
           },
@@ -3098,7 +3105,7 @@
     },
     "object_redaction_value": {
       "type": "object",
-      "description": "Closed value of the object_redaction current state: the canonically sorted dot set of committed redaction assertions on one subject. The join is the keyed-set union of models/common-fields.md section 2. Both writers project keyed_set_add and neither removes a dot, because redaction is terminal and audit-sealed and a removal would erase the audit record of the redaction itself. models/event-and-patch.md section 4.2.4 fixes what this value depends on: the two target spellings of one event-derived token are two independent subjects that never merge, the ak:event: spelling trims that Event by preserve[] and MUST NOT move any object state, and several assertions may stand on one subject with no ordering rule. The object's own state=redacted and message.redaction_ref stay where they are and MUST NOT be mirrored here.",
+      "description": "Closed value of the object_redaction current state: the canonically sorted dot set of committed redaction assertions on one subject. The join is the keyed-set union of models/common-fields.md section 2. Both writers project keyed_set_add and neither removes a dot, because redaction is terminal and audit-sealed and a removal would erase the audit record of the redaction itself. models/event-and-patch.md section 4.2.4 fixes what this value depends on: the two target spellings of one event-derived token are two independent subjects that never merge, the ak:event: spelling trims that Event by preserve[] and MUST NOT move any object state, and several assertions may stand on one subject with no ordering rule. The object's own state=redacted and message.redaction_event_id stay where they are and MUST NOT be mirrored here.",
       "required": [
         "assertions"
       ],
@@ -3180,7 +3187,14 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "#/$defs/policy_value"
+          "oneOf": [
+            {
+              "$ref": "#/$defs/policy_state_value"
+            },
+            {
+              "$ref": "#/$defs/recovery_policy_state_value"
+            }
+          ]
         }
       },
       "additionalProperties": false,
@@ -3202,12 +3216,12 @@
           "type": "object",
           "required": [
             "kind",
-            "branch"
+            "target_kind"
           ],
           "oneOf": [
             {
               "properties": {
-                "branch": {
+                "target_kind": {
                   "const": "policy_ref"
                 }
               },
@@ -3223,7 +3237,7 @@
             },
             {
               "properties": {
-                "branch": {
+                "target_kind": {
                   "const": "realm_action"
                 }
               },
@@ -3250,7 +3264,7 @@
             "kind": {
               "const": "policy_action"
             },
-            "branch": {
+            "target_kind": {
               "enum": [
                 "policy_ref",
                 "realm_action"
@@ -3289,7 +3303,7 @@
         "device_key_algorithm",
         "authorized_by",
         "authorization_binding_kind",
-        "authorized_generation_ref",
+        "authorized_device_generation",
         "not_before",
         "device_signature",
         "device_authorize_event_id"
@@ -3324,8 +3338,8 @@
             "accepted_device"
           ]
         },
-        "authorized_generation_ref": {
-          "$ref": "./recovery-session.schema.json#/$defs/pcr_generation_ref",
+        "authorized_device_generation": {
+          "$ref": "./recovery-session.schema.json#/$defs/device_generation",
           "description": "The PCR generation this authorization was accepted under. Section 5.5.2 puts it on the wire rather than deriving it, because no expected_state_digest freezes this Event's pre-state."
         },
         "not_before": {
@@ -3345,17 +3359,56 @@
           "pattern": "^ak:recovery_session:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
         },
         "pairing_challenge_transcript_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
-          "description": "Section 5.2.2 requires the accepted payload to keep it so the target signature stays reverifiable after the staged short-link record is cleaned up."
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
+          "description": "Approving device commitment to the complete server challenge. The candidate separately signs the original pre-allocation input."
         },
         "device_signature": {
           "$ref": "./event-payload.schema.json#/$defs/signature_material"
         },
         "device_authorize_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "pairing_proof_context": {
+          "$ref": "./device-pairing.schema.json#/$defs/pairing_proof_context"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "authorization_binding_kind": {
+                "const": "accepted_device"
+              }
+            },
+            "required": [
+              "authorization_binding_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "pairing_challenge_transcript_digest",
+              "pairing_proof_context"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "pairing_challenge_transcript_digest"
+                  ]
+                },
+                {
+                  "required": [
+                    "pairing_proof_context"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     "current_device_authorization": {
       "type": "object",
@@ -3459,7 +3512,7 @@
     },
     "current_device_revocation_proposals": {
       "type": "object",
-      "description": "Accepted revocation proposals against one device (family device_revocation_proposals), keyed by device_id inside its principal control Realm. ak.schema.device_revocation_state.v1 in device-revocation-state.schema.json is the READ-SIDE fold of this set, not its write shape: its target_device_authorize_event_id and target_device_generation_ref come from joining the device_authorization result of the same device_id, accepted_at / acceptance_sequence from the accepting transaction, and committed_at / denied_actions from the covering command result. That is why a producer never self-reports a derived pending selector.",
+      "description": "Accepted revocation proposals against one device (family device_revocation_proposals), keyed by device_id inside its principal control Realm. ak.schema.device_revocation_state.v1 in device-revocation-state.schema.json is the READ-SIDE fold of this set, not its write shape: its target_device_authorize_event_id and target_device_generation come from joining the device_authorization result of the same device_id, accepted_at / acceptance_sequence from the accepting transaction, and committed_at / denied_actions from the covering command result. That is why a producer never self-reports a derived pending selector.",
       "required": [
         "selector",
         "revision",
@@ -3521,7 +3574,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "./relation.schema.json"
+          "$ref": "#/$defs/relation_state_value"
         }
       },
       "additionalProperties": false,
@@ -3557,7 +3610,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "./space.schema.json"
+          "$ref": "#/$defs/space_state_value"
         }
       },
       "additionalProperties": false,
@@ -3683,7 +3736,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "./actor-profile.schema.json"
+          "$ref": "#/$defs/actor_profile_state_value"
         }
       },
       "additionalProperties": false,
@@ -3731,7 +3784,7 @@
           "type": "object",
           "required": [
             "kind",
-            "event_ref",
+            "event_strand_id",
             "occurrence",
             "responder_actor_id"
           ],
@@ -3739,7 +3792,7 @@
             "kind": {
               "const": "rsvp"
             },
-            "event_ref": {
+            "event_strand_id": {
               "$ref": "./event-payload.schema.json#/$defs/strand_id"
             },
             "occurrence": {
@@ -3828,7 +3881,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "./event-payload.schema.json#/$defs/sidecar_context_attach_payload"
+          "$ref": "#/$defs/sidecar_context_state_value"
         }
       },
       "additionalProperties": false,
@@ -3862,7 +3915,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "./sidecar.schema.json"
+          "$ref": "#/$defs/sidecar_state_value"
         }
       },
       "additionalProperties": false,
@@ -3993,7 +4046,7 @@
       "required": [
         "source",
         "event_kind",
-        "signer_id",
+        "signer_actor_id",
         "payload_digest"
       ],
       "properties": {
@@ -4006,11 +4059,11 @@
             "ak.strand.update"
           ]
         },
-        "signer_id": {
+        "signer_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
         "payload_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         }
       },
       "additionalProperties": false
@@ -4588,7 +4641,7 @@
         "device_key_algorithm",
         "authorized_by",
         "authorization_binding_kind",
-        "authorized_generation_ref",
+        "authorized_device_generation",
         "not_before",
         "expires_at",
         "scopes",
@@ -4621,8 +4674,8 @@
         "authorization_binding_kind": {
           "const": "realm_managed_delegation"
         },
-        "authorized_generation_ref": {
-          "$ref": "./recovery-session.schema.json#/$defs/pcr_generation_ref",
+        "authorized_device_generation": {
+          "$ref": "./recovery-session.schema.json#/$defs/device_generation",
           "description": "The PCR generation this authorization was accepted under. Section 5.5.2 puts it on the wire rather than deriving it, because no expected_state_digest freezes this Event's pre-state."
         },
         "not_before": {
@@ -4940,7 +4993,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "./realm-invite-link.schema.json#/$defs/use_record"
+          "$ref": "#/$defs/realm_invite_link_use_state_value"
         }
       },
       "additionalProperties": false,
@@ -5085,7 +5138,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "./realm-ghost.schema.json#/$defs/realm_ghost_status_value"
+          "$ref": "#/$defs/realm_ghost_status_state_value"
         }
       },
       "additionalProperties": false,
@@ -5106,6 +5159,885 @@
         }
       },
       "additionalProperties": false
+    },
+    "agent_action_approval_state_value": {
+      "type": "object",
+      "required": [
+        "agent_id",
+        "proposed_action",
+        "target",
+        "approved_event_id",
+        "approval_nonce",
+        "expires_at"
+      ],
+      "properties": {
+        "request_id": {
+          "$ref": "./event-payload.schema.json#/$defs/agent_action_approve_payload/properties/request_id"
+        },
+        "agent_id": {
+          "$ref": "./event-payload.schema.json#/$defs/agent_action_approve_payload/properties/agent_id"
+        },
+        "proposed_action": {
+          "$ref": "./event-payload.schema.json#/$defs/agent_action_approve_payload/properties/proposed_action"
+        },
+        "target": {
+          "$ref": "./event-payload.schema.json#/$defs/agent_action_approve_payload/properties/target"
+        },
+        "approved_event_id": {
+          "$ref": "./event-payload.schema.json#/$defs/agent_action_approve_payload/properties/approved_event_id"
+        },
+        "approval_nonce": {
+          "$ref": "./event-payload.schema.json#/$defs/agent_action_approve_payload/properties/approval_nonce"
+        },
+        "expires_at": {
+          "$ref": "./event-payload.schema.json#/$defs/agent_action_approve_payload/properties/expires_at"
+        }
+      },
+      "additionalProperties": false
+    },
+    "applet_registration_state_value": {
+      "type": "object",
+      "required": [
+        "expected_commit_id",
+        "controller_principal_id",
+        "base_url",
+        "claimed_profiles",
+        "protocols",
+        "namespaces",
+        "events_subscribed",
+        "signals_subscribed",
+        "rate_limited",
+        "requested_scopes",
+        "registration_epoch",
+        "webhook_signature_policy",
+        "manifest",
+        "proof"
+      ],
+      "properties": {
+        "expected_commit_id": {
+          "$ref": "./event-payload.schema.json#/$defs/applet_registration_payload/properties/expected_commit_id"
+        },
+        "controller_principal_id": {
+          "$ref": "./event-payload.schema.json#/$defs/applet_registration_payload/properties/controller_principal_id"
+        },
+        "base_url": {
+          "$ref": "./event-payload.schema.json#/$defs/applet_registration_payload/properties/base_url"
+        },
+        "claimed_profiles": {
+          "$ref": "./event-payload.schema.json#/$defs/applet_registration_payload/properties/claimed_profiles"
+        },
+        "protocols": {
+          "$ref": "./event-payload.schema.json#/$defs/applet_registration_payload/properties/protocols"
+        },
+        "namespaces": {
+          "$ref": "./event-payload.schema.json#/$defs/applet_registration_payload/properties/namespaces"
+        },
+        "events_subscribed": {
+          "$ref": "./event-payload.schema.json#/$defs/applet_registration_payload/properties/events_subscribed"
+        },
+        "signals_subscribed": {
+          "$ref": "./event-payload.schema.json#/$defs/applet_registration_payload/properties/signals_subscribed"
+        },
+        "rate_limited": {
+          "$ref": "./event-payload.schema.json#/$defs/applet_registration_payload/properties/rate_limited"
+        },
+        "requested_scopes": {
+          "$ref": "./event-payload.schema.json#/$defs/applet_registration_payload/properties/requested_scopes"
+        },
+        "registration_epoch": {
+          "$ref": "./event-payload.schema.json#/$defs/applet_registration_payload/properties/registration_epoch"
+        },
+        "webhook_signature_policy": {
+          "$ref": "./event-payload.schema.json#/$defs/applet_registration_payload/properties/webhook_signature_policy"
+        },
+        "manifest": {
+          "$ref": "./event-payload.schema.json#/$defs/applet_registration_payload/properties/manifest"
+        },
+        "proof": {
+          "$ref": "./event-payload.schema.json#/$defs/applet_registration_payload/properties/proof"
+        }
+      },
+      "additionalProperties": false
+    },
+    "key_backup_active_series_state_value": {
+      "type": "object",
+      "required": [
+        "active_series_id",
+        "series_pointer_version",
+        "previous_series_ids",
+        "issued_at",
+        "signature_proof"
+      ],
+      "properties": {
+        "active_series_id": {
+          "$ref": "./key-backup-active-series.schema.json#/properties/active_series_id"
+        },
+        "series_pointer_version": {
+          "$ref": "./key-backup-active-series.schema.json#/properties/series_pointer_version"
+        },
+        "previous_series_ids": {
+          "$ref": "./key-backup-active-series.schema.json#/properties/previous_series_ids"
+        },
+        "source_commit_ref": {
+          "$ref": "./key-backup-active-series.schema.json#/properties/source_commit_ref"
+        },
+        "issued_at": {
+          "$ref": "./key-backup-active-series.schema.json#/properties/issued_at"
+        },
+        "signature_proof": {
+          "$ref": "./key-backup-active-series.schema.json#/properties/signature_proof"
+        },
+        "effective_scope": {
+          "$ref": "./key-backup-active-series.schema.json#/properties/effective_scope"
+        },
+        "manager_ref": {
+          "$ref": "./key-backup-active-series.schema.json#/properties/manager_ref"
+        },
+        "recovery_ref": {
+          "$ref": "./key-backup-active-series.schema.json#/properties/recovery_ref"
+        },
+        "recipient_ref": {
+          "$ref": "./key-backup-active-series.schema.json#/properties/recipient_ref"
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x_[a-z][a-z0-9_]{0,63}$": true
+      }
+    },
+    "realm_organization_state_value": {
+      "type": "object",
+      "required": [
+        "statement_id",
+        "status",
+        "control_scopes",
+        "issued_at",
+        "authorization"
+      ],
+      "properties": {
+        "statement_id": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_organization_payload/properties/statement_id"
+        },
+        "status": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_organization_payload/properties/status"
+        },
+        "control_scopes": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_organization_payload/properties/control_scopes"
+        },
+        "issued_at": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_organization_payload/properties/issued_at"
+        },
+        "not_before": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_organization_payload/properties/not_before"
+        },
+        "expires_at": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_organization_payload/properties/expires_at"
+        },
+        "supersedes_statement_id": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_organization_payload/properties/supersedes_statement_id"
+        },
+        "revokes_statement_id": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_organization_payload/properties/revokes_statement_id"
+        },
+        "stream_commit_ref": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_organization_payload/properties/stream_commit_ref"
+        },
+        "organization_policy_ref": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_organization_payload/properties/organization_policy_ref"
+        },
+        "authorization": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_organization_payload/properties/authorization"
+        }
+      },
+      "additionalProperties": false
+    },
+    "realm_profile_state_value": {
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "./realm-profile.schema.json#/properties/title"
+        },
+        "summary": {
+          "$ref": "./realm-profile.schema.json#/properties/summary"
+        },
+        "avatar_blob_ref": {
+          "$ref": "./realm-profile.schema.json#/properties/avatar_blob_ref"
+        }
+      },
+      "additionalProperties": false
+    },
+    "strand_state_value": {
+      "type": "object",
+      "required": [
+        "tracks",
+        "created_by",
+        "created_at"
+      ],
+      "properties": {
+        "schema_refs": {
+          "$ref": "./strand.schema.json#/properties/schema_refs"
+        },
+        "agent_participation": {
+          "$ref": "./strand.schema.json#/properties/agent_participation"
+        },
+        "metadata": {
+          "$ref": "./strand.schema.json#/properties/metadata"
+        },
+        "encrypted_metadata": {
+          "$ref": "./strand.schema.json#/properties/encrypted_metadata"
+        },
+        "topic": {
+          "$ref": "./strand.schema.json#/properties/topic"
+        },
+        "chat_rank": {
+          "$ref": "./strand.schema.json#/properties/chat_rank"
+        },
+        "content": {
+          "$ref": "./strand.schema.json#/properties/content"
+        },
+        "encrypted_content": {
+          "$ref": "./strand.schema.json#/properties/encrypted_content"
+        },
+        "tracks": {
+          "$ref": "./strand.schema.json#/properties/tracks"
+        },
+        "state": {
+          "$ref": "./strand.schema.json#/properties/state"
+        },
+        "state_changed_at": {
+          "$ref": "./strand.schema.json#/properties/state_changed_at"
+        },
+        "stage": {
+          "$ref": "./strand.schema.json#/properties/stage"
+        },
+        "stage_changed_at": {
+          "$ref": "./strand.schema.json#/properties/stage_changed_at"
+        },
+        "created_by": {
+          "$ref": "./strand.schema.json#/properties/created_by"
+        },
+        "created_at": {
+          "$ref": "./strand.schema.json#/properties/created_at"
+        },
+        "updated_by": {
+          "$ref": "./strand.schema.json#/properties/updated_by"
+        },
+        "updated_at": {
+          "$ref": "./strand.schema.json#/properties/updated_at"
+        },
+        "synthesis_revision": {
+          "$ref": "./strand.schema.json#/properties/synthesis_revision"
+        }
+      },
+      "additionalProperties": false
+    },
+    "realm_genesis_state_value": {
+      "type": "object",
+      "required": [
+        "purpose",
+        "genesis_salt",
+        "trust_domain",
+        "security_class",
+        "governance_station_id",
+        "initial_join_rule",
+        "initial_history_access",
+        "initial_encryption_backup_policy",
+        "initial_discoverability"
+      ],
+      "properties": {
+        "purpose": {
+          "$ref": "./realm-genesis.schema.json#/properties/purpose"
+        },
+        "genesis_salt": {
+          "$ref": "./realm-genesis.schema.json#/properties/genesis_salt"
+        },
+        "founding_device_descriptor": {
+          "$ref": "./realm-genesis.schema.json#/properties/founding_device_descriptor"
+        },
+        "initial_resolution": {
+          "$ref": "./realm-genesis.schema.json#/properties/initial_resolution"
+        },
+        "trust_domain": {
+          "$ref": "./realm-genesis.schema.json#/properties/trust_domain"
+        },
+        "security_class": {
+          "$ref": "./realm-genesis.schema.json#/properties/security_class"
+        },
+        "governance_station_id": {
+          "$ref": "./realm-genesis.schema.json#/properties/governance_station_id"
+        },
+        "initial_join_rule": {
+          "$ref": "./realm-genesis.schema.json#/properties/initial_join_rule"
+        },
+        "initial_history_access": {
+          "$ref": "./realm-genesis.schema.json#/properties/initial_history_access"
+        },
+        "initial_encryption_backup_policy": {
+          "$ref": "./realm-genesis.schema.json#/properties/initial_encryption_backup_policy"
+        },
+        "initial_discoverability": {
+          "$ref": "./realm-genesis.schema.json#/properties/initial_discoverability"
+        },
+        "source_realm_id": {
+          "$ref": "./realm-genesis.schema.json#/properties/source_realm_id"
+        },
+        "encryption_mode": {
+          "$ref": "./realm-genesis.schema.json#/properties/encryption_mode"
+        }
+      },
+      "additionalProperties": false
+    },
+    "identity_accountability_state_value": {
+      "type": "object",
+      "required": [
+        "not_before",
+        "grant_status"
+      ],
+      "properties": {
+        "not_before": {
+          "$ref": "./accountability-grant.schema.json#/$defs/accountability_projection/properties/not_before"
+        },
+        "expires_at": {
+          "$ref": "./accountability-grant.schema.json#/$defs/accountability_projection/properties/expires_at"
+        },
+        "grant_status": {
+          "$ref": "./accountability-grant.schema.json#/$defs/accountability_projection/properties/grant_status"
+        }
+      },
+      "additionalProperties": false
+    },
+    "capability_grant_state_value": {
+      "type": "object",
+      "required": [
+        "issuer_actor_id",
+        "subject",
+        "actions",
+        "resources",
+        "issued_at",
+        "status",
+        "issuer_authority_refs",
+        "authority_depth",
+        "authority_root_ref"
+      ],
+      "properties": {
+        "realm_id": {
+          "$ref": "./capability-grant.schema.json#/properties/realm_id"
+        },
+        "issuer_actor_id": {
+          "$ref": "./capability-grant.schema.json#/properties/issuer_actor_id"
+        },
+        "subject": {
+          "$ref": "./capability-grant.schema.json#/properties/subject"
+        },
+        "actions": {
+          "$ref": "./capability-grant.schema.json#/properties/actions"
+        },
+        "resources": {
+          "$ref": "./capability-grant.schema.json#/properties/resources"
+        },
+        "constraints": {
+          "$ref": "./capability-grant.schema.json#/properties/constraints"
+        },
+        "issued_at": {
+          "$ref": "./capability-grant.schema.json#/properties/issued_at"
+        },
+        "status": {
+          "$ref": "./capability-grant.schema.json#/properties/status"
+        },
+        "updated_by": {
+          "$ref": "./capability-grant.schema.json#/properties/updated_by"
+        },
+        "updated_at": {
+          "$ref": "./capability-grant.schema.json#/properties/updated_at"
+        },
+        "revoked_by": {
+          "$ref": "./capability-grant.schema.json#/properties/revoked_by"
+        },
+        "revoked_at": {
+          "$ref": "./capability-grant.schema.json#/properties/revoked_at"
+        },
+        "issuer_authority_refs": {
+          "$ref": "./capability-grant.schema.json#/properties/issuer_authority_refs"
+        },
+        "authority_depth": {
+          "$ref": "./capability-grant.schema.json#/properties/authority_depth"
+        },
+        "authority_root_ref": {
+          "$ref": "./capability-grant.schema.json#/properties/authority_root_ref"
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x_[a-z][a-z0-9_]{0,63}$": true
+      }
+    },
+    "realm_link_state_value": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_link_payload/properties/status"
+        },
+        "label": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_link_payload/properties/label"
+        },
+        "commitment": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_link_payload/properties/commitment"
+        },
+        "counterpart_event_id": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_link_payload/properties/counterpart_event_id"
+        },
+        "edge_nonce": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_link_payload/properties/edge_nonce"
+        },
+        "edge_digest_commitment": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_link_payload/properties/edge_digest_commitment"
+        },
+        "evidence_event_ids": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_link_payload/properties/evidence_event_ids"
+        },
+        "reason": {
+          "$ref": "./event-payload.schema.json#/$defs/realm_link_payload/properties/reason"
+        }
+      },
+      "additionalProperties": false
+    },
+    "mimi_room_binding_state_value": {
+      "type": "object",
+      "required": [
+        "profile",
+        "binding_scope",
+        "hub_provider_id",
+        "local_provider_role",
+        "status"
+      ],
+      "properties": {
+        "profile": {
+          "$ref": "./event-payload.schema.json#/$defs/mimi_room_binding_payload/properties/profile"
+        },
+        "binding_scope": {
+          "$ref": "./event-payload.schema.json#/$defs/mimi_room_binding_payload/properties/binding_scope"
+        },
+        "hub_provider_id": {
+          "$ref": "./event-payload.schema.json#/$defs/mimi_room_binding_payload/properties/hub_provider_id"
+        },
+        "local_provider_role": {
+          "$ref": "./event-payload.schema.json#/$defs/mimi_room_binding_payload/properties/local_provider_role"
+        },
+        "follower_provider_ids": {
+          "$ref": "./event-payload.schema.json#/$defs/mimi_room_binding_payload/properties/follower_provider_ids"
+        },
+        "mls_group_id": {
+          "$ref": "./event-payload.schema.json#/$defs/mimi_room_binding_payload/properties/mls_group_id"
+        },
+        "content_profile": {
+          "$ref": "./event-payload.schema.json#/$defs/mimi_room_binding_payload/properties/content_profile"
+        },
+        "policy_revision": {
+          "$ref": "./event-payload.schema.json#/$defs/mimi_room_binding_payload/properties/policy_revision"
+        },
+        "status": {
+          "$ref": "./event-payload.schema.json#/$defs/mimi_room_binding_payload/properties/status"
+        },
+        "migration_outcome": {
+          "$ref": "./event-payload.schema.json#/$defs/mimi_room_binding_payload/properties/migration_outcome"
+        },
+        "migration_proof": {
+          "$ref": "./event-payload.schema.json#/$defs/mimi_room_binding_payload/properties/migration_proof"
+        },
+        "created_at": {
+          "$ref": "./event-payload.schema.json#/$defs/mimi_room_binding_payload/properties/created_at"
+        }
+      },
+      "additionalProperties": false
+    },
+    "relation_state_value": {
+      "type": "object",
+      "required": [
+        "to_ref",
+        "created_by",
+        "created_at"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "./relation.schema.json#/properties/id"
+        },
+        "effective_scope": {
+          "$ref": "./relation.schema.json#/properties/effective_scope"
+        },
+        "to_ref": {
+          "$ref": "./relation.schema.json#/properties/to_ref"
+        },
+        "rank": {
+          "$ref": "./relation.schema.json#/properties/rank"
+        },
+        "fields": {
+          "$ref": "./relation.schema.json#/properties/fields"
+        },
+        "state": {
+          "$ref": "./relation.schema.json#/properties/state"
+        },
+        "state_changed_at": {
+          "$ref": "./relation.schema.json#/properties/state_changed_at"
+        },
+        "created_by": {
+          "$ref": "./relation.schema.json#/properties/created_by"
+        },
+        "created_at": {
+          "$ref": "./relation.schema.json#/properties/created_at"
+        },
+        "updated_by": {
+          "$ref": "./relation.schema.json#/properties/updated_by"
+        },
+        "updated_at": {
+          "$ref": "./relation.schema.json#/properties/updated_at"
+        }
+      },
+      "additionalProperties": false
+    },
+    "space_state_value": {
+      "type": "object",
+      "required": [
+        "kind",
+        "created_by",
+        "created_at"
+      ],
+      "properties": {
+        "parent_space_id": {
+          "$ref": "./space.schema.json#/properties/parent_space_id"
+        },
+        "kind": {
+          "$ref": "./space.schema.json#/properties/kind"
+        },
+        "rank": {
+          "$ref": "./space.schema.json#/properties/rank"
+        },
+        "schema_refs": {
+          "$ref": "./space.schema.json#/properties/schema_refs"
+        },
+        "title": {
+          "$ref": "./space.schema.json#/properties/title"
+        },
+        "summary": {
+          "$ref": "./space.schema.json#/properties/summary"
+        },
+        "labels": {
+          "$ref": "./space.schema.json#/properties/labels"
+        },
+        "fields": {
+          "$ref": "./space.schema.json#/properties/fields"
+        },
+        "avatar_blob_ref": {
+          "$ref": "./space.schema.json#/properties/avatar_blob_ref"
+        },
+        "encrypted_metadata": {
+          "$ref": "./space.schema.json#/properties/encrypted_metadata"
+        },
+        "state": {
+          "$ref": "./space.schema.json#/properties/state"
+        },
+        "state_changed_at": {
+          "$ref": "./space.schema.json#/properties/state_changed_at"
+        },
+        "created_by": {
+          "$ref": "./space.schema.json#/properties/created_by"
+        },
+        "created_at": {
+          "$ref": "./space.schema.json#/properties/created_at"
+        },
+        "updated_by": {
+          "$ref": "./space.schema.json#/properties/updated_by"
+        },
+        "updated_at": {
+          "$ref": "./space.schema.json#/properties/updated_at"
+        }
+      },
+      "additionalProperties": false
+    },
+    "actor_profile_state_value": {
+      "type": "object",
+      "required": [
+        "actor_kind",
+        "display_name",
+        "created_at"
+      ],
+      "properties": {
+        "realm_id": {
+          "$ref": "./actor-profile.schema.json#/properties/realm_id"
+        },
+        "principal_id": {
+          "$ref": "./actor-profile.schema.json#/properties/principal_id"
+        },
+        "actor_kind": {
+          "$ref": "./actor-profile.schema.json#/properties/actor_kind"
+        },
+        "display_name": {
+          "$ref": "./actor-profile.schema.json#/properties/display_name"
+        },
+        "handle": {
+          "$ref": "./actor-profile.schema.json#/properties/handle"
+        },
+        "agent_slug": {
+          "$ref": "./actor-profile.schema.json#/properties/agent_slug"
+        },
+        "avatar_blob_ref": {
+          "$ref": "./actor-profile.schema.json#/properties/avatar_blob_ref"
+        },
+        "accountable_principal_ids": {
+          "$ref": "./actor-profile.schema.json#/properties/accountable_principal_ids"
+        },
+        "resolution": {
+          "$ref": "./actor-profile.schema.json#/properties/resolution"
+        },
+        "profile_fields": {
+          "$ref": "./actor-profile.schema.json#/properties/profile_fields"
+        },
+        "created_at": {
+          "$ref": "./actor-profile.schema.json#/properties/created_at"
+        },
+        "updated_by": {
+          "$ref": "./actor-profile.schema.json#/properties/updated_by"
+        },
+        "updated_at": {
+          "$ref": "./actor-profile.schema.json#/properties/updated_at"
+        },
+        "actor_id": {
+          "$ref": "./actor-profile.schema.json#/properties/actor_id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "sidecar_context_state_value": {
+      "type": "object",
+      "required": [
+        "version"
+      ],
+      "properties": {
+        "version": {
+          "$ref": "./event-payload.schema.json#/$defs/sidecar_context_attach_payload/properties/version"
+        },
+        "predecessor_event_id": {
+          "$ref": "./event-payload.schema.json#/$defs/sidecar_context_attach_payload/properties/predecessor_event_id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "sidecar_state_value": {
+      "type": "object",
+      "required": [
+        "source_realm_id",
+        "controller_account_id",
+        "state",
+        "created_at",
+        "encryption_mode"
+      ],
+      "properties": {
+        "source_realm_id": {
+          "$ref": "./sidecar.schema.json#/properties/source_realm_id"
+        },
+        "controller_account_id": {
+          "$ref": "./sidecar.schema.json#/properties/controller_account_id"
+        },
+        "state": {
+          "$ref": "./sidecar.schema.json#/properties/state"
+        },
+        "state_changed_at": {
+          "$ref": "./sidecar.schema.json#/properties/state_changed_at"
+        },
+        "created_at": {
+          "$ref": "./sidecar.schema.json#/properties/created_at"
+        },
+        "updated_at": {
+          "$ref": "./sidecar.schema.json#/properties/updated_at"
+        },
+        "encryption_mode": {
+          "$ref": "./sidecar.schema.json#/properties/encryption_mode"
+        }
+      },
+      "additionalProperties": false
+    },
+    "realm_invite_link_use_state_value": {
+      "type": "object",
+      "required": [
+        "accept_event_id"
+      ],
+      "properties": {
+        "accept_event_id": {
+          "$ref": "./realm-invite-link.schema.json#/$defs/use_record/properties/accept_event_id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "realm_ghost_status_state_value": {
+      "type": "object",
+      "required": [
+        "status",
+        "external_ref",
+        "display_name",
+        "updated_at"
+      ],
+      "properties": {
+        "status": {
+          "$ref": "./realm-ghost.schema.json#/$defs/realm_ghost_status_value/properties/status"
+        },
+        "external_ref": {
+          "$ref": "./realm-ghost.schema.json#/$defs/realm_ghost_status_value/properties/external_ref"
+        },
+        "display_name": {
+          "$ref": "./realm-ghost.schema.json#/$defs/realm_ghost_status_value/properties/display_name"
+        },
+        "avatar_blob_ref": {
+          "$ref": "./realm-ghost.schema.json#/$defs/realm_ghost_status_value/properties/avatar_blob_ref"
+        },
+        "updated_at": {
+          "$ref": "./realm-ghost.schema.json#/$defs/realm_ghost_status_value/properties/updated_at"
+        }
+      },
+      "additionalProperties": false
+    },
+    "mls_group_state_value": {
+      "type": "object",
+      "required": [
+        "genesis_event_id",
+        "cipher_suite",
+        "current_mls_commit_event_id",
+        "epoch",
+        "current_key_access_revision",
+        "covered_key_access_revision",
+        "public_tree_ref"
+      ],
+      "properties": {
+        "genesis_event_id": {
+          "$ref": "#/$defs/mls_group_value/properties/genesis_event_id"
+        },
+        "cipher_suite": {
+          "$ref": "#/$defs/mls_group_value/properties/cipher_suite"
+        },
+        "current_mls_commit_event_id": {
+          "$ref": "#/$defs/mls_group_value/properties/current_mls_commit_event_id"
+        },
+        "epoch": {
+          "$ref": "#/$defs/mls_group_value/properties/epoch"
+        },
+        "current_key_access_revision": {
+          "$ref": "#/$defs/mls_group_value/properties/current_key_access_revision"
+        },
+        "covered_key_access_revision": {
+          "$ref": "#/$defs/mls_group_value/properties/covered_key_access_revision"
+        },
+        "public_tree_ref": {
+          "$ref": "#/$defs/mls_group_value/properties/public_tree_ref"
+        }
+      },
+      "additionalProperties": false
+    },
+    "policy_state_value": {
+      "type": "object",
+      "required": [
+        "policy_kind",
+        "rules",
+        "default_effect",
+        "created_by",
+        "created_at"
+      ],
+      "properties": {
+        "realm_id": {
+          "$ref": "./policy.schema.json#/properties/realm_id"
+        },
+        "policy_kind": {
+          "$ref": "./policy.schema.json#/properties/policy_kind"
+        },
+        "rules": {
+          "$ref": "./policy.schema.json#/properties/rules"
+        },
+        "default_effect": {
+          "$ref": "./policy.schema.json#/properties/default_effect"
+        },
+        "default_review_requirement": {
+          "$ref": "./policy.schema.json#/properties/default_review_requirement"
+        },
+        "default_operations": {
+          "$ref": "./policy.schema.json#/properties/default_operations"
+        },
+        "priority": {
+          "$ref": "./policy.schema.json#/properties/priority"
+        },
+        "not_before": {
+          "$ref": "./policy.schema.json#/properties/not_before"
+        },
+        "expires_at": {
+          "$ref": "./policy.schema.json#/properties/expires_at"
+        },
+        "created_by": {
+          "$ref": "./policy.schema.json#/properties/created_by"
+        },
+        "created_at": {
+          "$ref": "./policy.schema.json#/properties/created_at"
+        },
+        "updated_by": {
+          "$ref": "./policy.schema.json#/properties/updated_by"
+        },
+        "updated_at": {
+          "$ref": "./policy.schema.json#/properties/updated_at"
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x_[a-z][a-z0-9_]{0,63}$": true
+      }
+    },
+    "recovery_policy_state_value": {
+      "type": "object",
+      "required": [
+        "account_id",
+        "policy_revision",
+        "supersedes_id",
+        "trust_domain",
+        "issued_at",
+        "signature_proof",
+        "methods"
+      ],
+      "properties": {
+        "account_id": {
+          "$ref": "./recovery-policy.schema.json#/properties/account_id"
+        },
+        "policy_revision": {
+          "$ref": "./recovery-policy.schema.json#/properties/policy_revision"
+        },
+        "supersedes_id": {
+          "$ref": "./recovery-policy.schema.json#/properties/supersedes_id"
+        },
+        "trust_domain": {
+          "$ref": "./recovery-policy.schema.json#/properties/trust_domain"
+        },
+        "cooldown_ms": {
+          "$ref": "./recovery-policy.schema.json#/properties/cooldown_ms"
+        },
+        "issued_at": {
+          "$ref": "./recovery-policy.schema.json#/properties/issued_at"
+        },
+        "not_before": {
+          "$ref": "./recovery-policy.schema.json#/properties/not_before"
+        },
+        "expires_at": {
+          "$ref": "./recovery-policy.schema.json#/properties/expires_at"
+        },
+        "signature_proof": {
+          "$ref": "./recovery-policy.schema.json#/properties/signature_proof"
+        },
+        "methods": {
+          "$ref": "./recovery-policy.schema.json#/properties/methods"
+        }
+      },
+      "additionalProperties": false,
+      "patternProperties": {
+        "^x_[a-z][a-z0-9_]{0,63}$": true
+      }
     }
   }
 }

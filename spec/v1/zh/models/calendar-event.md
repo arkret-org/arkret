@@ -10,7 +10,7 @@ see_also:
   - views.md
   - ../../artifacts/schemas/calendar-event.schema.json
   - ../../artifacts/schemas/rsvp.schema.json
-  - ../../artifacts/registry/calendar-timezone-registry.json
+  - ../../artifacts/registry/contract-registry.json#/calendar_timezone_registry
 ---
 
 ## 0. 规范语言
@@ -87,7 +87,7 @@ v1 recurrence 是 RFC 8984 JSCalendar `RecurrenceRule` 的 snake_case 子集：`
 
 ## 5. Timezone 与 TZDB 版本
 
-`timezone` MUST 是 [`calendar-timezone-registry.json`](../../artifacts/registry/calendar-timezone-registry.json) 中**该 schedule 所 pin 的那一行 release** 的 **canonical Zone name**。registry 的 `required_normalizations` 是**逐 release** 冻结的：某个后续 IANA release 改变了 Link target 时，由它自己的行携带新映射，早先的行保持签名当时生效的映射。实现 MUST 用 `tzdb_version` 选中行后再查表，MUST NOT 使用跨 release 的全局映射。producer MUST 在签名前把 Link alias 归一化为 canonical Zone；receiver MUST NOT 对已签名的值再做归一化——出现在 wire 上的 alias 是 producer 缺陷，MUST 拒绝而不是修复。occurrence key 复用该 exact signed value。
+`timezone` MUST 是 [`contract-registry.json#/calendar_timezone_registry`](../../artifacts/registry/contract-registry.json) 中**该 schedule 所 pin 的那一行 release** 的 **canonical Zone name**。registry 的 `required_normalizations` 是**逐 release** 冻结的：某个后续 IANA release 改变了 Link target 时，由它自己的行携带新映射，早先的行保持签名当时生效的映射。实现 MUST 用 `tzdb_version` 选中行后再查表，MUST NOT 使用跨 release 的全局映射。producer MUST 在签名前把 Link alias 归一化为 canonical Zone；receiver MUST NOT 对已签名的值再做归一化——出现在 wire 上的 alias 是 producer 缺陷，MUST 拒绝而不是修复。occurrence key 复用该 exact signed value。
 
 `tzdb_version` 是被签名覆盖的 IANA release tag（形如 `2026a`）。receiver MUST 用该 release 的规则解释 `timezone` 与全部派生 instant，MUST NOT 依赖本地安装版本。服务在 `ServiceDescribe.calendar_tzdb_versions` 声明可执行版本集合；无法执行某 schedule 的版本时 MUST 返回 `calendar_tzdb_mismatch` / `unsupported_feature`，或把 instant projection 标为 `unresolved`，MUST NOT 回退到相近或更新的 release 后静默产生另一结果。conformance 比较 MUST 在 schedule 所绑定的同一 TZDB version 下进行。
 
@@ -104,7 +104,7 @@ Calendar patch 与标题／正文 patch 使用同一对象基线规则，不添�
 
 **受限历史的 current 来源（normative）**：既有 current 体系的 `calendar_schedule_source` selector 以 `strand_id` 精确选择 closed `calendar_schedule_source_value`，字段顺序固定为 `effective_scope, source, strand_revision, metadata_context`。每个 Strand writer MUST 同事务更新此结果与 Strand current；两结果的 revision／stream MUST 相同，value.strand_revision MUST 等于该 revision。`accepted_current_revision` 派生本次 accepted Commit 的 `{commit_id,stream_position}`；`calendar_source_effective_scope` 从 create-locked Strand scope 派生。来源 `source` 是最后 eligible 写入的 exact committed ref 或 JSON null；`calendar_schedule_source_ref` 按完整原接纳前缀与签名写入空间求值，title-only／tracks／生命周期后继保留来源。不得以本次对象 revision 补造来源。whole `encrypted_metadata` set/unset 是 metadata 祖先写入，不按明文差异或密文相等判断。
 
-`calendar_metadata_context` 在当前 encrypted_metadata 存在时保存其原加密上下文：closed `{source,event_kind,signer_id,payload_digest}`，source 为产生当前 envelope 的 exact committed ref，event_kind 只允许 Strand create/update，signer_id 为原已验证 Event 的 actual_signer（执行代署取 executed_by），payload_digest 为该 exact envelope 的既有摘要。未加密时 metadata_context MUST 为 null。不能用最后对象写入的 kind/signer覆盖旧加密上下文。客户端 MUST 与同 cut Strand ciphertext、effective scope、来源 stream／position 和完整请求账号／会话绑定；sender domain 使用完整 ActorId 的 canonical JCS，复用现有 AEAD context 重建。该材料是 own Station 认证 current 投影，不是 producer 对裁剪 Event 的签名，不交付原 Event 的无关旧标题或字段。
+`calendar_metadata_context` 在当前 encrypted_metadata 存在时保存其原加密上下文：closed `{source,event_kind,signer_actor_id,payload_digest}`，source 为产生当前 envelope 的 exact committed ref，event_kind 只允许 Strand create/update，signer_actor_id 为原已验证 Event 的 actual_signer（执行代署取 executed_by），payload_digest 为该 exact envelope 的既有摘要。未加密时 metadata_context MUST 为 null。不能用最后对象写入的 kind/signer覆盖旧加密上下文。客户端 MUST 与同 cut Strand ciphertext、effective scope、来源 stream／position 和完整请求账号／会话绑定；sender domain 使用完整 ActorId 的 canonical JCS，复用现有 AEAD context 重建。该材料是 own Station 认证 current 投影，不是 producer 对裁剪 Event 的签名，不交付原 Event 的无关旧标题或字段。
 
 current 来源／最小上下文 MAY 早于 caller history floor，但只有当前 Strand scope 的获授权读者能取得；该例外不开放历史 scan、runtime 私有材料或历史解密密钥。现有 exact current 读取登记该 selector，不枚举对象；无权／隐藏目标保持既有不披露结果，缺准确配对／来源／上下文保持 unavailable。本站和审计者仍完整验证原接纳事实；普通客户端按既有 own Station 角色消费，重启与新设备不要求本机旧 Event 缓存。服务只判公开 intent/envelope，available 与 encrypted_unresolved 由持钥客户端解密并校验完整日程后求值。
 
@@ -149,14 +149,14 @@ Calendar schedule projection MUST 暴露 canonical `schedule_revision_source` �
 
 ## 8. RSVP
 
-RSVP 通过 `ak.rsvp.set` 写入，payload 是 `{event_ref, occurrence, entry}`。
+RSVP 通过 `ak.rsvp.set` 写入，payload 是 `{event_id, occurrence, entry}`。
 
 - `occurrence`：JSON `null` 表示整个 series；实例级 RSVP 使用 canonical instance key——all-day 写成 `YYYY-MM-DD`，timed 写成 `YYYY-MM-DDTHH:mm:ss[Zone]`（Zone 为已签名的 canonical IANA Zone name）。两种分支的日期部分都 MUST 是真实的 proleptic-Gregorian date；只匹配数字正则但实际不存在的日期（如 `2026-02-30`）MUST 以 `rsvp_occurrence_not_canonical` 拒绝。该判定只需解析本 Event 的签名字符串，属于 shape admission，不依赖 Calendar 子树明文。producer MUST 在签名前生成 canonical key；receiver MUST 拒绝非 canonical key，MUST NOT "接受后修复"自己的缓存地址。非 recurring Calendar 只允许 `occurrence=null`，避免同一单次事件同时出现 series 与 base-instance 两个 current state。
-- `entry` 是封闭对象 `{schedule_basis_refs, response | encrypted_response}`。
+- `entry` 是封闭对象 `{schedule_basis_event_ids, response | encrypted_response}`。
 
-### 8.1 schedule_basis_refs
+### 8.1 schedule_basis_event_ids
 
-`entry.schedule_basis_refs[]` 精确列出 responder 实际观察到的唯一 schedule revision，series 与 instance RSVP
+`entry.schedule_basis_event_ids[]` 精确列出 responder 实际观察到的唯一 schedule revision，series 与 instance RSVP
 **均必填且长度固定为 1**。保留数组 wire 形状是既有 payload 合同，不表示多头；其 item 是 `ak:event:` typed id：
 
 - schema 将 `minItems=maxItems=1` 固定为单来源；空数组、多项或重复项都以 `rsvp_basis_malformed` 拒绝；
@@ -170,7 +170,7 @@ RSVP 通过 `ak.rsvp.set` 写入，payload 是 `{event_ref, occurrence, entry}`�
 
 | 层 | 判定材料 | 未通过时 |
 | --- | --- | --- |
-| shape admission | 只看本 Event 自身的 `schedule_basis_refs`（恰好一项、格式合法的 `ak:event:` typed id） | `rsvp_basis_malformed` 或 `schema_violation` 拒绝，MUST NOT pending |
+| shape admission | 只看本 Event 自身的 `schedule_basis_event_ids`（恰好一项、格式合法的 `ak:event:` typed id） | `rsvp_basis_malformed` 或 `schema_violation` 拒绝，MUST NOT pending |
 | target admission | 被引用 Event 的**明文 envelope**：`realm_id`、`kind`、target ref | 引用 Event 尚未到达时按 [`event-and-patch.md` §4.3.1](./event-and-patch.md) 的 `dependency_missing` 保持 pending；已到达但 Realm / kind / target 不符时拒绝 |
 | basis 有效性 | 需要读取 Calendar 子树明文：唯一引用来源是否构成目标 schedule revision、是否等于 authoring 时实际观察的 winner | **不是** admission 条件，只在授权投影中判定，见 §9 的 `unresolved_basis` / `stale_orphaned` |
 
@@ -196,11 +196,11 @@ Envelope 在 E2EE 下同样是明文，因此 target admission 不构成解密�
 
 `encrypted_response` MUST 复用 [`../crypto-media/content-history.md` §2](../crypto-media/content-history.md) 的 `ak.encryption.epoch_content_aead.v1` 周期内容根与逐项内容密钥派生，绑定原有效作用域（`effective_scope`）、已接纳 `ak.mls.genesis`、获胜组状态、周期（epoch）、producer 与原 Event AAD；MUST NOT 借用他域周期，MUST NOT 直接使用周期根加密，也 MUST NOT 以今日最新周期重解历史密文。其 `content_type` 由 schema 以 `const` 固定为 `application/vnd.arkret.calendar-rsvp-response+json`（`event-payload.schema.json#/$defs/rsvp_encrypted_response`），使 receiver 能把该 ciphertext 唯一路由到 `rsvp_response` 一个解密 schema；携带其它 `content_type` MUST `schema_violation`。MUST NOT 为 RSVP 引入服务端可读的旁路 key。
 
-`event_ref`、`occurrence`、`schedule_basis_refs`、responder actor 与 ciphertext size 仍是 routing-visible metadata，MUST 进入 privacy disclosure 与对应向量。实现 MUST NOT 用 `strand_content`、`profile_private_field` 或自由文本 notes 覆盖 RSVP 语义。
+`event_id`、`occurrence`、`schedule_basis_event_ids`、responder actor 与 ciphertext size 仍是 routing-visible metadata，MUST 进入 privacy disclosure 与对应向量。实现 MUST NOT 用 `strand_content`、`profile_private_field` 或自由文本 notes 覆盖 RSVP 语义。
 
 ### 8.3 收敛
 
-RSVP projection 按 accountable actor 对 `(event_ref, occurrence)` 使用 `current-value projection` 收敛；current state subject 固定为 [`encoding.md` §9.5.2](../conformance/encoding.md) 的 `[payload.event_ref, payload.occurrence, envelope.actor_id]`。`schedule_basis_refs` 不进入 subject，但 MUST 进入 current state value。
+RSVP projection 按 accountable actor 对 `(event_id, occurrence)` 使用 `current-value projection` 收敛；current state subject 固定为 [`encoding.md` §9.5.2](../conformance/encoding.md) 的 `[payload.event_id, payload.occurrence, envelope.actor_id]`。`schedule_basis_event_ids` 不进入 subject，但 MUST 进入 current state value。
 
 registry 为该 current state write 登记 `state_projection = set(payload.entry)`：**整个 entry** 是 projection set value，因此 winner 独立携带 basis 与 response。receiver MUST 从 Event payload 重算 reducer projection；无法唯一投影、写目标数量错误或投影值与 payload entry 不一致，MUST 以 `reducer_projection_failed` 拒绝整个 Event。Event wire 不携带 reducer write。
 
@@ -214,10 +214,10 @@ registry 为该 current state write 登记 `state_projection = set(payload.entry
 
 据此，`ak.rsvp.set` 的服务端 admission predicate 是：
 
-- `event_ref` MUST 解析到同 Realm 的 Strand，且该 Strand `state=active`、`schema_refs` 激活 Calendar schema。这三项都是顶层明文字段，E2EE 下同样可判定；
+- `event_id` MUST 解析到同 Realm 的 Strand，且该 Strand `state=active`、`schema_refs` 激活 Calendar schema。这三项都是顶层明文字段，E2EE 下同样可判定；
 - capability resource MUST 覆盖该精确 Strand / effective scope。**attendee 身份不自动授予 `ak.rsvp.set`**：持有显式 capability 才是授权真源；反之，持有精确 capability 的非 attendee 允许 RSVP，因为 attendees 是 schedule 数据而非授权真源。产品若只允许 attendees 回应，应通过 grant materialization / profile policy 实现，MUST NOT 在 reducer 中暗加身份判断；
 - `occurrence` MUST 过 canonical 语法校验（纯语法，不需要 schedule）；
-- `entry.schedule_basis_refs` 按 §8.1 的三层表处理——shape admission 直接拒绝，target admission 在引用 Event 未到达时 `dependency_missing` pending，basis 有效性不进 admission；
+- `entry.schedule_basis_event_ids` 按 §8.1 的三层表处理——shape admission 直接拒绝，target admission 在引用 Event 未到达时 `dependency_missing` pending，basis 有效性不进 admission；
 - 在同一接纳截点读取目标有效作用域已确认的 `ak.mls.genesis` 状态，按 §8.2 的双向互斥表检查 `response` 或 `encrypted_response`（状态无法确认时保持依赖未决而不推定未激活；新写按接纳截点重验，历史重放按原接纳事实重放，拒绝路径零 Event／Commit／投影写入；服务端只核验分支、权限、作用域激活状态与信封上下文，无需解密 RSVP）。
 - target 不存在、不可见、跨 Realm、非 Calendar、非 active 与 capability denied 的**对外**错误 MUST 服从既有反枚举策略；内部 reason code 可以更细，但 MUST NOT 形成 target existence oracle。
 

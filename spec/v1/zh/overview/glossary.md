@@ -41,7 +41,7 @@ see_also:
 | kind 轴 | 协议自有分类轴 | Arkret 自有 discriminator、routing、registry family 与 reducer/projection 分派字段；使用 `kind` / `*_kind(s)`。与外部 `type`、闭集 `class`、有序 `tier` 正交；权威判据见 [`common-fields.md` §2](../models/common-fields.md#2-类型记法)。 |
 | type 轴 | 外部标准分类轴 | 只允许直接继承外部标准字段和值集并要求原样往返的分类；每个路径必须登记在 `classification-field-registry.json`，不得作为 Arkret 自有分派。与 `kind` / `class` / `tier` 交叉参照同上。 |
 | class 轴 | 无序闭集分类轴 | 有限、无序、闭合且不选择互斥对象 shape 的分类；使用 `*_class(es)` 并必须解析到 finite value set。自由标签和开放 taxonomy 不属于 class。 |
-| tier 轴 | 严格有序等级轴 | 有限且具有严格全序及比较语义的等级；使用 `*_tier`。v1 当前唯一协议字段是 `risk_tier`，顺序为 `low < medium < high`。 |
+| tier 轴 | 严格有序等级轴 | 有限且具有严格全序及比较语义的等级；使用 `*_tier`。动作风险 `action_risk_tier` 按 `low < medium < high`，证据新鲜度 `freshness_risk_tier` 按 `high < critical`，信任等级 `trust_tier` 按 `low < discovery < high` 分别排序。禁止跨轴比较或从一个轴推导另一个轴。 |
 | protocol_version | 协议大版本字段 | wire-level 协议代际标识，canonical 字段值固定为字符串 `"1.0"`；它是 describe / 协商响应承载的 wire 版本。MUST NOT 写成 `1.0.0` 或 `v1.0.0`，也 MUST NOT 与发布 release tag（`v1.0.0`）互换填入对方位置。引用其格式与互换约束以本条为单一锚点，见 [`index.md` §5](../index.md)。 |
 | release tag (`v1.0.0`) | 仓库发布线标签 | 规范仓库的发布 / release tag（语义化版本 `v1.0.0`），是文档 / artifact 发布维度的标识，**不**进入 wire。与 `protocol_version`（`"1.0"`）是两个不同维度，两者 MUST NOT 互换。详见 [`release-readiness.md` §2](./release-readiness.md)。 |
 | Principal | 主体 | 协议中的稳定行为者身份；通常由 DID 标识，包含个人主体、组织、agent、Applet 等。 |
@@ -68,8 +68,8 @@ see_also:
 | Space Hierarchy | Space 层级 | Space 之间通过 `parent_space_id` + `ak.space.parent` 表达同一 Realm 内的父子关系；跨 Realm 展示使用 已授权投影 / 普通引用，不传播权限或密钥。 |
 | Discoverability | 可发现性 | 资源是否可被目录、搜索、邀请、组织页或精确链接发现。 |
 | Strand | 协作主对象 | Realm 内承载协作议题、任务、正式表达与讨论轨道的标准对象。 |
-| Track | Strand 轨道 | Strand 内的协作面：`Strand.tracks` map 的 key 与对应 entry。TrackName 以 [`track-name-registry.json`](../../artifacts/registry/track-name-registry.json) 为 canonical 集合；`^[a-z][a-z0-9_]{0,63}$` 只是登记语法，未登记名称 fail closed。当前 active 名称为 `discussion` 与 `synthesis`。Track 可持有自己的配置；`synthesis` entry 还可持有独立正文。Track 不携带独立的 membership / history visibility / E2EE security boundary——整个 Strand 共享单一 effective scope（取自所属 Realm）。默认入口按 track primary 解析规则得到（见 Strand primary track 条目）。详见 [`../models/strand-and-message.md` §4.4](../models/strand-and-message.md) 与 [`spec-map.md` §3.2](../spec-map.md)。 |
-| Strand primary track | Strand 默认入口 | 按 track primary 解析规则得到的默认 track；显式 `is_primary=true` 优先，未显式时标准 `synthesis` 优先。 |
+| Track | Strand 轨道 | Strand 内的协作面：`Strand.tracks` map 的 key 与对应 entry。TrackName 以 [`contract-registry.json#/track_name_registry`](../../artifacts/registry/contract-registry.json) 为 canonical 集合；`^[a-z][a-z0-9_]{0,63}$` 只是登记语法，未登记名称 fail closed。当前 active 名称为 `discussion` 与 `synthesis`。Track 可持有自己的配置；`synthesis` entry 还可持有独立正文。Track 不携带独立的 membership / history visibility / E2EE security boundary——整个 Strand 共享单一 effective scope（取自所属 Realm）。默认入口按 track primary 解析规则得到（见 Strand primary track 条目）。详见 [`../models/strand-and-message.md` §4.4](../models/strand-and-message.md) 与 [`spec-map.md` §3.2](../spec-map.md)。 |
+| Strand primary track | Strand 默认入口 | 按 track primary 解析规则得到的默认 track；显式 `primary=true` 优先，未显式时标准 `synthesis` 优先。 |
 | synthesis track | 正式表达轨道 | Strand 的 `synthesis` 轨道，其独立正文位于 `tracks.synthesis.content` / `tracks.synthesis.encrypted_content`。Strand 顶层 `content` / `encrypted_content` 是 Description；标题、摘要、结构化字段与 stage 仍属于 Strand 本体，不因默认入口而归入 Synthesis。完整字段、profile、适用场景以 [`../models/strand-and-message.md` §4.2](../models/strand-and-message.md) 为准。 |
 | discussion track | 讨论轨道 | 承载 Strand 的消息与讨论时间线，沿用所属 Realm 的成员、历史与 MLS 边界。[Strand 模型](../models/strand-and-message.md) |
 | `scope_ref` / effective scope | 签名 scope 与只读投影 | `Event.scope_ref` 是 producer 必填、proof 覆盖并由 receiver 验证的 immutable tagged scope。对象或 read projection MAY 暴露名为 `effective_scope` 的派生字段，但它不得替代、改写或晚于签名 scope 决定 Event 授权。 |
@@ -97,7 +97,7 @@ see_also:
 | Historical completeness | 历史完整性 | Arkret v1 不提供“source 未隐藏任何 Event”的证明。cursor、分页结束、checkpoint/root、receipt、Snapshot、StreamCommit listed-set commitment 或 witness 对已见视图的签名都不得升级为无遗漏保证。 |
 | Snapshot | 快照 | 恢复/同步起点对象，包含某时刻 Materialized State 与 checkpoint。 |
 | HLC | 混合逻辑时钟 | `HLC` 为 `clock` 排序标签，固定格式 `<unix_ms_hex(12)>-<logical_hex(4)>-<node_id_hash(8)>`（hex 字段宽度依次 12 / 4 / 8）；canonical 规则见 [`../conformance/encoding.md` §7](../conformance/encoding.md)。 |
-| Cursor | 同步游标 | `ak:cursor:<base64url>` 形态的不透明 token，`purpose ∈ {stream, barrier}`；只表示某一读取或订阅 rail 的分页/续传位置，不声明因果、StreamCommit、安全或可见性边界，**不得**与任何 Checkpoint 互换。只用于 account 聚合流续传、列表分页与写后读屏障三处；**单条 stream 的扫描不用 cursor**，用 `stream_position` 整数（[`../sync/api-conventions.md` §7.2](../sync/api-conventions.md)）。内部结构与验证规则的单一真相源见 [`../conformance/encoding.md` §8](../conformance/encoding.md)。 |
+| Cursor | 同步游标 | `ak:cursor:<base64url>` 形态的不透明 token，`cursor_kind ∈ {stream, barrier}`；只表示某一读取或订阅 rail 的分页/续传位置，不声明因果、StreamCommit、安全或可见性边界，**不得**与任何 Checkpoint 互换。只用于 account 聚合流续传、列表分页与写后读屏障三处；**单条 stream 的扫描不用 cursor**，用 `stream_position` 整数（[`../sync/api-conventions.md` §7.2](../sync/api-conventions.md)）。内部结构与验证规则的单一真相源见 [`../conformance/encoding.md` §8](../conformance/encoding.md)。 |
 | Canonical JSON | 规范 JSON | 确定性 JSON 序列化格式，所有签名/哈希/对账输入必须使用；要求 UTF-8、key 排序、无空白、唯一 number 表示。 |
 | 内置投影 | 展示 | Realm 页面查询并呈现已授权的对象。 |
 | Capability | 能力 | 授权语义与对象的绑定关系，授予 subject 执行特定 action。 |
@@ -105,7 +105,7 @@ see_also:
 | Policy | 策略 | 运行期约束对象，用于授权、密钥、留存、治理与安全边界。 |
 | Invite | 邀请 | 邀请主体加入 Realm 或授予特定能力的标准对象/事件 payload。 |
 | Station | 主体服务 | 主体控制或委托入口服务，承载 events / account aggregate / snapshot / discovery 等核心 API。账号由 `principal_id + station_id` 唯一确定；Realm 内实际投递服务直接由成员 ActorId 的分支投影，DID Document 不提供账号选择或 delivery fallback。 |
-| Account Aggregate | 账号聚合 | Station 对某 principal 的 actor-private 数据面聚合视图，聚合该账号跨 Realm 的 checkpoint 摘要、`to_device`、`account_data`、`device_lists` 与 notification / unread counts；通过 `ak.self.account.stream.subscribe.v1`（`GET /_arkret/self/account/subscribe`）以 delta frame 推送。presence 是有界 TTL 的 encrypted Signal，走 Signal live rail，不进入账号聚合。它与「裸 Realm Event 查询面」（`ak.self.committed_event.read.scan.v1` / `ak.self.committed_event.stream.subscribe.v1`，逐 Realm 事件流）是不同的 selector / auth / freshness 边界，实现 MUST NOT 把二者合并为语义不明的单一 stream。中文统一译「账号聚合」。详见 [`sync/client-sync.md`](../sync/client-sync.md)。 |
+| Account Aggregate | 账号聚合 | Station 对某 principal 的 actor-private 数据面聚合视图，聚合该账号跨 Realm 的 checkpoint 摘要、`to_device`、`account_data`、`device_lists` 与 notification / unread counts；通过 `ak.self.account.stream.subscribe.v1`（`POST /_arkret/self/account/subscribe`）以 delta frame 推送。presence 是有界 TTL 的 encrypted Signal，走 Signal live rail，不进入账号聚合。它与「裸 Realm Event 查询面」（`ak.self.committed_event.read.scan.v1` / `ak.self.committed_event.stream.subscribe.v1`，逐 Realm 事件流）是不同的 selector / auth / freshness 边界，实现 MUST NOT 把二者合并为语义不明的单一 stream。中文统一译「账号聚合」。详见 [`sync/client-sync.md`](../sync/client-sync.md)。 |
 | Station sync surface | Station 同步面 | 公开/订阅事件与 checkpoint 的受控能力；它是 Station surface，不是独立服务角色。 |
 | Event Store Service | 事件存储服务 | 与 Station sync surface 关联的持久化与检索服务角色。 |
 | Blob Store | 二进制对象存储 | 附件、媒体、文件对象的存储与引用服务。 |
@@ -119,15 +119,15 @@ see_also:
 | Erasure | 物理擦除 | 在某个存储边界内对原始 payload、blob、派生内容的不可恢复删除；不同于 Redaction，它不保留正文。 |
 | Data Plane | 数据面 | 消息、reaction、对象字段、排序、协作文本与计数等业务 Event；共享持久 Event 均由当前治理 Station 接纳并进入对应独立 stream。 |
 | Control Plane | 控制面 | membership、capability、policy、lifecycle 与 MLS epoch 等治理 Event；它们与业务 Event 使用相同的 producer Event + authority commit 路径，并由各自 typed payload 定义额外 signer 与 domain invariant。 |
-| authority commit | 权威提交 | 当前治理 Station 对一个 producer Event 的接纳记录。Realm 与每个 Sidecar 各有独立连续 stream；只有 StreamCommit 携带同 stream 的 `previous_commit_ref`。 |
+| authority commit | 权威提交 | 当前治理 Station 对一个 producer Event 的接纳记录。Realm 与每个 Sidecar 各有独立连续 stream；只有 StreamCommit 携带同 stream 的 `previous_commit_id`。 |
 | Authority Set | 权威集合 | 在某个 authority-commit basis 下决定 signer、quorum、delegation 与 revocation authority 的已接受 policy。wire 引用统一为 `{authority_set_id, authority_set_digest}`，不得只按可变名称解析。 |
 | IngressReceipt | 入口签收回执 | 接收方对某个 exact Event 的签收记录；不证明 reducer acceptance、投影可见性或 StreamCommit finality。 |
 | SecurityTransaction | 安全事务资源 | 可查询、可幂等续跑的闭合跨服务安全过程；v1 仅允许 RecoveryTransaction 与 SecurityRotationTransaction，不是通用 Saga/Plan DSL。 |
 | RecoveryTransaction | 恢复事务 | 固定绑定 recovery session、replacement device、按 `[reanchor, authorize]` 排列的两条 producer Event、当前 PCR stream predecessor、预期连续 authority-commit 边界与 terminal receipt 的 SecurityTransaction；唯一 client-attested step 是 `commit_recovery_unit`。replacement device 只签 Event 与 receipt，StreamCommit 仅由当前治理 Station 在原子终结时签发。 |
 | SecurityRotationTransaction | 安全轮换事务 | 固定绑定 revoke Event、新 secret commitment、backup series/envelope、active-series Event、erase confirmation 与 local commit 的 SecurityTransaction。 |
 | Rejected | 已拒绝 | 当前治理 Station 在格式、签名、schema、授权、stream head 或领域不变量校验上拒绝 Event；拒绝不写入共享 stream。 |
-| StreamCommit | 权威提交记录 | 当前治理 Station 对单个 producer Event 签发的接纳记录，包含 `commit_id`、authority generation、stream ref/position、同 stream `previous_commit_ref`、Event ID/digest、接纳时间与 Station 签名。 |
-| Genesis StreamCommit | Stream 根提交 | 某条 Realm/Sidecar stream 的 position 0 提交；其 `previous_commit_ref=null`，并接纳该 stream 的首个 closed create Event。 |
+| StreamCommit | 权威提交记录 | 当前治理 Station 对单个 producer Event 签发的接纳记录，包含 `commit_id`、authority generation、stream ref/position、同 stream `previous_commit_id`、Event ID/digest、接纳时间与 Station 签名。 |
+| Genesis StreamCommit | Stream 根提交 | 某条 Realm/Sidecar stream 的 position 0 提交；其 `previous_commit_id=null`，并接纳该 stream 的首个 closed create Event。 |
 | current state | 领域当前结果 | 治理 Station 按同一 stream 的 commit 顺序执行特定领域 reducer 后得到的 current projection；其 schema、revision 与来源 committed Event references 由对应领域合同定义。 |
 | Reset | 重置语义 | capability 使用 revoke + reissue；身份恢复使用已授权 re-anchor。普通寄存器用引用当前来源的有权因果后继继续编辑，安全状态不能任意 reset。 |
 | Governance Binding Payload | 治理绑定 payload | 每个 `ak.mls.commit` 携带的闭合 binding，把 effective scope、base、previous/next epoch 与 authority-committed `key_access_revision` 同时绑定到 Event payload 和 MLS GroupContext。GroupContext 进入 key schedule，GroupInfo 签名覆盖 GroupContext；epoch 0 不笼统描述为“进入 transcript hash”。 |
@@ -173,7 +173,7 @@ see_also:
 | Home Realm | 主 Realm | 对象 `realm_id` 字段指向的 Realm；每个 object 有 exactly one home Realm，是该对象 metadata 授权、policy、capability、E2EE key 的根。Space、Strand、Message 等 canonical object 均通过 `realm_id` 解析 home Realm。 |
 | Group (capability subject) | 大写 Group（授权主体集合） | 大写 **Group** 表示作为 capability grant subject 的 principal / actor 集合（即"一组主体被授予同一 capability"），与 **MLS group**（小写，MLS 加密会话）无关。当两者并列出现时，prose MUST 加限定词：`capability subject Group` vs `MLS group`，不得仅写裸 `group`。 |
 | Provision vs Register vs Install | provision / register / install 用词分工 | 三者不互换：**provision** = principal 主体一等创建（如 `ak.self.agent.command.provision.v1`），主体身份进入协议线；**registration** = service / applet 描述符接入（如 `ak.applet.registration`），描述符进入 directory / registry；**install** = client-side 软件安装（应用商店安装、桌面安装），**不**进入 wire。Normative prose 描述 protocol 主体生命周期时 MUST 使用 provision，不得写 "install agent"。 |
-| InstallPlan | Applet 安装计划 | `ak.self.applet.install.command.prepare.v1` 返回、`ak.self.applet.command.install.v1` 重新计算并用 `plan_digest` 绑定的 canonical plan。机器契约为 `ak.schema.applet_install_plan.v1`（[`schemas/applet-install-plan.schema.json`](../../artifacts/schemas/applet-install-plan.schema.json)）；`plan_digest` 按 [`applet-schema.md` §1b](../extensions/applet-schema.md) 对省略自身后的 InstallPlan canonical JSON 计算。 |
+| InstallPlan | Applet 安装计划 | `ak.self.applet.install.read.preview.v1` 返回、`ak.self.applet.command.install.v1` 重新计算并用 `plan_digest` 绑定的 canonical plan。机器契约为 `ak.schema.applet_install_plan.v1`（[`schemas/applet-install-plan.schema.json`](../../artifacts/schemas/applet-install-plan.schema.json)）；`plan_digest` 按 [`applet-schema.md` §1b](../extensions/applet-schema.md) 对省略自身后的 InstallPlan canonical JSON 计算。 |
 | backup_kind | 密钥备份分类 | `ak.schema.key_backup.v1` 的 closed enum；v1 仅有 `secret_storage`，且不得承载 MLS state、epoch/exporter secret 或 sender counter。详见 [`key-management.md` §7](../identity/key-management.md)。 |
 | ServiceDescribe | 服务描述响应（discovery / operation-response 契约） | 各 `/describe` 端点（`server/describe`、`directory/describe`、`applet/describe` 等）统一的 canonical 响应 shape（schema `ak.schema.service_describe.v1`，artifact [`service-describe.schema.json`](../../artifacts/schemas/service-describe.schema.json)）。它是 operation-response / discovery 契约，含 `service_id`、`trust_domain`、`service_kind`、claim-level profile 分区、`plaintext_visibility` 等。详见 [`service-surface.md` §3.0](../sync/service-surface.md)。 |
 | Applet Service | Applet 服务（service role） | 承载受注册、受授权集成（applet describe / transaction / Ghost Actor / portal Realm / third-party lookup）的服务角色；运行时 `service_kind=applet_service`，端点前缀 `/applet`、`/server`。属 extension profile，非 v1 core 互操作必需。详见 [`applet-integration.md` §3.1](../extensions/applet-integration.md)。 |
@@ -231,11 +231,11 @@ see_also:
 
 - 同一个缩写在本规范中 MUST 只有一种展开形式；出现同形异义时 MUST 在 §4.3 显式登记消歧条件，不得依赖读者按上下文猜测。
 - 新增缩写进入 normative 正文时 MUST 同步登记进本节，并按 §3 的通用规则在 prose 中全大写、在 wire 形态中保持 snake_case 小写。
-- 本节不是 wire 契约：某个缩写能否出现在 schema property、type、enum 或 registry symbol 上，由 [`canonical-lexeme-registry.json`](../../artifacts/registry/canonical-lexeme-registry.json) 的 `abbreviation_authorities` 裁决。
+- 本节不是 wire 契约：某个缩写能否出现在 schema property、type、enum 或 registry symbol 上，由 [`canonical-lexeme-registry.json`](../../../../tools/data/naming/canonical-lexeme-registry.json) 的 `abbreviation_authorities` 裁决。
 
 ### 4.1 Arkret 自有缩写（normative）
 
-本表是 [`canonical-lexeme-registry.json`](../../artifacts/registry/canonical-lexeme-registry.json) `abbreviation_authorities` 中 `arkret_glossary_initialism` authority class 所指的封闭清单：只有本表登记的缩写符合该 class，未登记的 Arkret 域名词 MUST 保持完整拼写。全称与缩写的对应关系由本表规定；各术语的完整语义定义在“权威出处”列。
+本表是 [`canonical-lexeme-registry.json`](../../../../tools/data/naming/canonical-lexeme-registry.json) `abbreviation_authorities` 中 `arkret_glossary_initialism` authority class 所指的封闭清单：只有本表登记的缩写符合该 class，未登记的 Arkret 域名词 MUST 保持完整拼写。全称与缩写的对应关系由本表规定；各术语的完整语义定义在“权威出处”列。
 
 | 缩写 | 全称 | 中文 | 权威出处 |
 | --- | --- | --- | --- |

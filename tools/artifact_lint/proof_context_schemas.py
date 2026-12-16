@@ -111,7 +111,7 @@ REALM_JOIN_CANDIDATE_FORBIDDEN_FIELDS = frozenset(
         "proofs",
         "signature",
         "verification_method",
-        "source_refs",
+        "source_event_ids",
         "role",
         "operations",
         "join_methods",
@@ -971,7 +971,7 @@ DETACHED_SIGNATURE_CONTEXTS: dict[str, dict[str, Any]] = {
         "defined_in": "zh/crypto-media/encryption-and-audit.md#261-welcome-producer-proof",
         "case_id": "mls_welcome_delivery",
         "test_key_ref": "conformance_ed25519_fixture_key",
-        "signer_authority": "commit_event_ref exact winning ak.mls.commit Event producer signing authority and its already verified verification_method",
+        "signer_authority": "commit_event_id exact winning ak.mls.commit Event producer signing authority and its already verified verification_method",
     },
     "ak.project_head_freshness_signature.v1": {
         "object_family": "project_head_freshness_signature",
@@ -1134,7 +1134,7 @@ def _detached_authority_basis(case: dict[str, Any]) -> dict[str, Any] | None:
         return {
             "basis_kind": "winning_commit_event_exact_producer",
             "coordinate": {
-                "commit_event_ref": host.get("commit_event_ref"),
+                "commit_event_id": host.get("commit_event_id"),
                 "producer_actor_id": {
                     "kind": "service",
                     "service_id": "ak:did_core:webvh:z6mkfixturealice",
@@ -1179,9 +1179,7 @@ def validate_owner_transfer_reference(sample: dict) -> dict:
         errors = jsonschema_errors(Lint(), DETACHED_OBJECT_SIGNATURE_FIXTURE, ref, value)
         if errors:
             raise ValueError("owner-transfer schema: " + str(errors))
-    if (event["kind"] != "ak.realm.owner.transfer" or event["scope_ref"] != {
-            "kind": "realm", "realm_id": event["payload"]["realm_id"]}
-            or event["scope_ref"]["realm_id"] != event["payload"]["realm_id"]):
+    if event["kind"] != "ak.realm.owner.transfer" or event["scope_ref"]["kind"] != "realm":
         raise ValueError("owner-transfer scope")
     if root["controller_epoch"] >= 9007199254740991:
         raise ValueError("owner-transfer counter overflow")
@@ -1197,19 +1195,19 @@ def validate_owner_transfer_reference(sample: dict) -> dict:
         raise ValueError("owner-transfer unsupported or mismatched native root source")
     if (source["device_status"] != "accepted" or source["account_status"] != "active"
             or source["membership"] != "join"
-            or source["authorized_generation_ref"] != source["current_generation_ref"]):
+            or source["authorized_device_generation"] != source["current_generation_ref"]):
         raise ValueError("owner-transfer current successor source")
     from datetime import datetime
     instant = lambda value: datetime.fromisoformat(value.replace("Z", "+00:00"))
     if not instant(source["not_before"]) <= instant(sample["evaluation_at"]) < instant(source["expires_at"]):
         raise ValueError("owner-transfer Device key window")
-    for field in ("authorization_event_ref",):
+    for field in ("authorization_event_id",):
         if jsonschema_errors(Lint(), DETACHED_OBJECT_SIGNATURE_FIXTURE,
                              "schemas/common-ids.schema.json#/$defs/event_id", source[field]):
             raise ValueError("owner-transfer original Device source coordinate")
-    for field in ("authorized_generation_ref", "current_generation_ref"):
+    for field in ("authorized_device_generation", "current_generation_ref"):
         if jsonschema_errors(Lint(), DETACHED_OBJECT_SIGNATURE_FIXTURE,
-                             "schemas/recovery-session.schema.json#/$defs/pcr_generation_ref", source[field]):
+                             "schemas/recovery-session.schema.json#/$defs/device_generation", source[field]):
             raise ValueError("owner-transfer Device generation coordinate")
     if "scopes" in source and (not isinstance(source["scopes"], list)
             or not source["scopes"] or "ak.realm.owner.transfer" not in source["scopes"]):
@@ -1222,7 +1220,7 @@ def validate_owner_transfer_reference(sample: dict) -> dict:
         raise ValueError("owner-transfer exact successor Device method")
     intent = {"scope_ref": copy.deepcopy(event["scope_ref"]), "actor_id": copy.deepcopy(event["actor_id"]),
               "payload_without_successor_acceptance": {key: copy.deepcopy(event["payload"][key])
-                   for key in ("realm_id", "expected_state_digest", "patch")}}
+                   for key in ("expected_state_digest", "patch")}}
     if jsonschema_errors(Lint(), DETACHED_OBJECT_SIGNATURE_FIXTURE,
                          "schemas/event-payload.schema.json#/$defs/realm_owner_transfer_acceptance_transcript", intent):
         raise ValueError("owner-transfer closed finite intent")
@@ -1330,8 +1328,8 @@ def validate_owner_transfer_transport_reference(sample: dict, evidence=None, evi
     wrapper,resolution=evidence["device_projection_attestation"],evidence["service_resolution"]
     core,proof=wrapper["attestation"],wrapper["proof"]
     if (core["account_id"]!=source["actor_id"]["account_id"] or core["device_id"]!=source["device_id"]
-            or core["device_authorize_event_id"]!=source["authorization_event_ref"]
-            or core["authorized_generation_ref"]!=source["current_generation_ref"]
+            or core["device_authorize_event_id"]!=source["authorization_event_id"]
+            or core["authorized_device_generation"]!=source["current_generation_ref"]
             or core["owner_transfer_acceptance_intent_digest"]!=sha(intent)
             or core["authorization_window"]!={"not_before":source["not_before"],"expires_at":source["expires_at"]}):
         raise ValueError("owner-transfer C exact source/intent binding")
@@ -1367,7 +1365,7 @@ def validate_owner_transfer_transport_reference(sample: dict, evidence=None, evi
     if key.get("kty")!="OKP" or key.get("crv")!="Ed25519": raise ValueError("owner-transfer C Ed25519 key")
     binding={"context":"ak.device_projection_attestation_proof.v1","payload_digest":sha({"attestation":core})}
     for field in ("account_id","device_id","device_signing_key_did","hpke_key","device_authorize_event_id",
-                  "authorized_generation_ref","device_status","attested_at","expires_at","owner_transfer_acceptance_intent_digest"):
+                  "authorized_device_generation","device_status","attested_at","expires_at","owner_transfer_acceptance_intent_digest"):
         binding[field]=core[field]
     binding.update(verification_method=proof["verification_method"],created_at=proof["created_at"])
     protected,empty,signature=proof["jws"].split(".")
@@ -1490,6 +1488,11 @@ def check_detached_object_signature_registration(lint: Lint) -> None:
     realm_contexts = ["ak.realm_actor_" + name + "_signature.v1" for name in ("creation", "control_acceptance", "manager_acceptance", "material", "recovery_acceptance")]
     realm_contexts += ["ak.realm_actor_content_backup_" + name + "_signature.v1" for name in ("admission", "offer", "confirmation")]
     realm_contexts += [OWNER_TRANSFER_CONTEXT]
+    for context in realm_contexts:
+        branch = context.removeprefix("ak.").removesuffix(".v1")
+        definition = signature_schema.get("$defs", {}).get(branch, {})
+        if not isinstance(definition, dict) or definition.get("$ref") != "#":
+            lint.fail(DETACHED_OBJECT_SIGNATURE_SCHEMA, f"native detached branch {branch} must use the shared wire schema")
     properties = signature_schema.get("properties")
     defs = signature_schema.get("$defs")
     if not isinstance(properties, dict) or set(properties) != {"verification_method", "created_at", "signature"}:
@@ -1538,7 +1541,7 @@ def check_detached_object_signature_registration(lint: Lint) -> None:
         where = f"domain_separations[{context}]"
         if not isinstance(row, dict) or not isinstance(case, dict):
             continue
-        if not DETACHED_SIGNATURE_ROW_KEYS.issubset(set(row)) or (set(row) - DETACHED_SIGNATURE_ROW_KEYS - {"injected_fields", "preimage_construction", "prefix_form", "signature_algorithm", "signature_encoding"}):
+        if not DETACHED_SIGNATURE_ROW_KEYS.issubset(set(row)) or (set(row) - DETACHED_SIGNATURE_ROW_KEYS - {"transcript_descriptor", "injected_fields", "preimage_construction", "prefix_form", "signature_algorithm", "signature_encoding"}):
             lint.fail(PROOF_CONTEXT_REGISTRY, f"{where} must have the closed detached-signature row shape")
         exact_row = {
             "domain": context,
@@ -1739,15 +1742,11 @@ def _digest_reference(lint: Lint, reference: object, *, prose: bool) -> Any:
 
 
 def _digest_kat_pairs(node: Any) -> list[tuple[dict[str, Any], str]]:
-    """Return the two explicitly registered exact-pointer KAT shapes."""
+    """Return the registered transcript and expected digest at this pointer."""
     if isinstance(node, dict) and isinstance(node.get("transcript"), dict) and isinstance(
         node.get("expected_digest"), str
     ):
         return [(node["transcript"], node["expected_digest"])]
-    if isinstance(node, dict) and isinstance(node.get("core"), dict) and isinstance(
-        node.get("receipt_digest"), str
-    ):
-        return [(node["core"], node["receipt_digest"])]
     return []
 
 
@@ -2030,7 +2029,7 @@ _AGENT_SUPERSEDES_SELECTOR = {
 }
 _AGENT_SUPERSEDES_PROJECTION = {
     "kind": "keyed_set_remove_dots",
-    "dots": {"agent_authorization_dot": {"field": "item.authorized_event_ref"}},
+    "dots": {"agent_authorization_dot": {"field": "item.authorized_event_id"}},
 }
 
 # An `allowed_paths` entry names one top-level member of the family value, which
@@ -3007,12 +3006,12 @@ RESULT_FAMILY_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 _COVERAGE_NOTE_RE = re.compile(
     r"(\d+) of the (\d+) reducer_input kinds declare it; the remaining (\d+)"
 )
-CURRENT_RESULT_REGISTRY = ARTIFACTS / "registry" / "current-state-registry.json"
+CURRENT_RESULT_REGISTRY = ARTIFACTS / "registry" / "contract-registry.json"
 
 
 def _registered_state_families(lint: Lint) -> set[str] | None:
     """The closed current state families, with each row's schema resolved."""
-    data = load_json(lint, CURRENT_RESULT_REGISTRY)
+    data = (load_json(lint, CURRENT_RESULT_REGISTRY) or {}).get("current_state_registry", {})
     kinds = data.get("state_kinds") if isinstance(data, dict) else None
     if not isinstance(kinds, list) or not kinds:
         lint.fail(CURRENT_RESULT_REGISTRY, "state_kinds[] must be a non-empty array")
@@ -4101,7 +4100,7 @@ def check_pre_state_requirement_closure(lint: Lint) -> None:
         lint.fail(EVENT_KIND_REGISTRY, "event_kinds[] must be an array")
         return
     error_codes = _registered_error_codes(lint)
-    valid_predicates = sorted({"stored_field_present"} | _PRE_STATE_PAYLOAD_PREDICATES)
+    valid_predicates = sorted({"stored_field_present", "stored_invitee_equals_account_actor"} | _PRE_STATE_PAYLOAD_PREDICATES)
     for row in rows:
         if not isinstance(row, dict):
             continue
@@ -4167,6 +4166,10 @@ def check_pre_state_requirement_closure(lint: Lint) -> None:
                         f"{where}.predicate stored_field_present takes exactly "
                         "{kind, field}",
                     )
+            elif predicate.get("kind") == "stored_invitee_equals_account_actor":
+                if (kind != "ak.invite.accept" or requirement["state_family"] != "invite_directed_invitee"
+                        or predicate != {"kind": "stored_invitee_equals_account_actor", "field": "invitee_account_id"}):
+                    lint.fail(EVENT_KIND_REGISTRY, f"{where}: invalid directed invite account comparison")
             elif predicate.get("kind") in _PRE_STATE_PAYLOAD_PREDICATES:
                 payload_field = predicate.get("payload_field")
                 if set(predicate) != {"kind", "field", "payload_field"} or not (

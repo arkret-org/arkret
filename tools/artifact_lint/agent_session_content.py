@@ -144,8 +144,8 @@ def check_agent_session_content(lint: Lint) -> None:
         'authority_paths': ['capability_grant', 'membership_read', 'direct_participant', 'sidecar_read', 'sidecar_private_reply', 'sidecar_endpoint_confirmation'],
         'plaintext_confirmation_action': 'ak.sidecar.endpoint.confirm',
         'read_actions': READ_ACTIONS,
-        'issuance_operation': 'ak.gate.account.command.issue_session_grant.v1',
-        'refresh_operation': 'ak.gate.account.command.refresh_session_grant.v1',
+        'issuance_operation': 'ak.gate.account.session_grant.command.issue.v1',
+        'refresh_operation': 'ak.gate.account.session_grant.command.refresh.v1',
         'scope_addition': 'fresh_issue_new_signed_intent',
         'refresh_ceiling': 'preserve_predecessor_no_expansion',
         'source_supply': 'owning_station_authenticated_current_with_exact_binding',
@@ -164,7 +164,7 @@ def check_agent_session_content(lint: Lint) -> None:
     if (grant.get('issuer_authority_ref') != 'owned_agent'
             or grant.get('event_kind') != 'ak.capability.grant'
             or grant.get('operation') != foreign.get('first_join_operation')
-            or grant.get('branch') != 'authority_forward'
+            or grant.get('submission_kind') != 'authority_forward'
             or grant.get('disclosure_recipient') != 'home_only'
             or grant.get('reusable') is not False
             or set(grant.get('home_before_forward', [])) != {
@@ -178,7 +178,7 @@ def check_agent_session_content(lint: Lint) -> None:
         lint.fail(registry_path, 'Owned grant must bind the home ceiling and current governing sources')
     mode = foreign.get('controller_set_public', {})
     if (mode.get('operation') != foreign.get('first_join_operation')
-            or mode.get('branch') != 'authority_forward'
+            or mode.get('submission_kind') != 'authority_forward'
             or mode.get('event_kind') != 'ak.agent.interaction.set'
             or mode.get('interaction_mode') != 'public'
             or set(mode.get('home_before_first_forward', [])) != {
@@ -281,7 +281,7 @@ def check_agent_session_content(lint: Lint) -> None:
         if scope.get('$ref') != '#/$defs/SessionGrantScope':
             lint.fail(registry_path, f'{name} must consume the canonical SessionGrantScope')
     scope_details = schemas.get('SessionGrantScope', {})
-    refs = scope_details.get('properties', {}).get('capability_grant_refs', {})
+    refs = scope_details.get('properties', {}).get('capability_grant_ids', {})
     if scope_details.get('additionalProperties') is not False or refs.get('type') != 'array':
         lint.fail(registry_path, 'Agent scope details must retain a closed grant-reference array contract')
     if refs.get('minItems', 0) != 0:

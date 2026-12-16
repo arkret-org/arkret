@@ -1,7 +1,7 @@
 {
   "narrative_source": "spec/v1/zh/models/common-fields.md#2-类型记法",
-  "classification_registry": "spec/v1/artifacts/registry/classification-field-registry.json",
-  "canonical_lexeme_registry": "spec/v1/artifacts/registry/canonical-lexeme-registry.json",
+  "classification_registry": "tools/data/naming/classification-field-registry.json",
+  "canonical_lexeme_registry": "tools/data/naming/canonical-lexeme-registry.json",
   "evidence_material_audit": "tools/data/registries/evidence-material-audit.json",
   "coverage_matrix": "tools/data/naming/naming-rule-coverage-matrix.json",
   "identifier_classification_registry": "tools/data/naming/identifier-classification-registry.json",
@@ -54,7 +54,7 @@
           "id": "external-symbolic-literals",
           "basis": "external_literal",
           "reason": "External literals must round-trip byte-for-byte.",
-          "anchor": "spec/v1/artifacts/registry/classification-field-registry.json",
+          "anchor": "tools/data/naming/classification-field-registry.json",
           "external_anchor": "The external specification or codepoint recorded by the owning suite registry"
         }
       ],
@@ -90,7 +90,7 @@
           "name": "rsvp_response",
           "basis": "domain_subject",
           "reason": "`response` is the calendar RSVP domain noun (the invitee's answer), not a transport response.",
-          "anchor": "spec/v1/zh/extensions/calendar.md"
+          "anchor": "spec/v1/zh/models/calendar-event.md"
         },
         {
           "id": "rsvp-encrypted-response-domain-subject",
@@ -99,7 +99,7 @@
           "name": "rsvp_encrypted_response",
           "basis": "domain_subject",
           "reason": "Encrypted carrier of the same RSVP domain noun.",
-          "anchor": "spec/v1/zh/extensions/calendar.md"
+          "anchor": "spec/v1/zh/models/calendar-event.md"
         },
         {
           "id": "secret-storage-item-domain-subject",
@@ -108,7 +108,7 @@
           "name": "secret_storage_item",
           "basis": "domain_subject",
           "reason": "A secret storage item is the domain noun for one stored secret; the object carries its own `item_kind` discriminator, so `item` is the subject rather than a row wrapper.",
-          "anchor": "spec/v1/zh/crypto-media/key-backup.md"
+          "anchor": "spec/v1/artifacts/schemas/key-backup-plaintext.schema.json"
         },
         {
           "id": "saved-item-domain-subject",
@@ -117,7 +117,7 @@
           "name": "saved_item",
           "basis": "domain_subject",
           "reason": "A saved item is the user-facing domain object of the save/collection feature and carries its own `kind` discriminator; it is not a row inside some enclosing list type.",
-          "anchor": "spec/v1/zh/extensions/personal-productivity.md"
+          "anchor": "spec/v1/zh/models/personal-productivity.md"
         }
       ]
     },

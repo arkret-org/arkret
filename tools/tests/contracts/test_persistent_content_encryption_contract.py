@@ -36,17 +36,17 @@ class PersistentContentEncryptionContractTest(unittest.TestCase):
         return {
             "version": "1.0",
             "content_type": content_type,
-            "encryption_scheme": "ak.encryption.epoch_content_aead.v1",
+            "encryption_profile": "ak.encryption.epoch_content_aead.v1",
             "encryption_context": {
                 "epoch": "1",
-                "group_state_ref": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
+                "group_state_event_id": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
                 "content_key_salt": salt_char * 43,
                 "root_ref": "sha256:" + "1" * 64,
                 "key_commitment": "sha256:" + "2" * 64,
                 "protection": {
                     "root_refs": ["sha256:" + "1" * 64],
                     "blob_refs": [],
-                    "backup_refs": ["ak:backup:019a0000-0000-7000-8000-000000000001"],
+                    "backup_ids": ["ak:backup:019a0000-0000-7000-8000-000000000001"],
                 },
             },
             "ciphertext": "Y2lwaGVydGV4dC1leGFtcGxlLTAwMQ",
@@ -67,7 +67,7 @@ class PersistentContentEncryptionContractTest(unittest.TestCase):
         # Raw MLS PrivateMessage or retired mls_application scheme is rejected.
         for bad_scheme in ("mls_application", "ak.encryption.mls_private_message.v1", "plaintext"):
             bad = copy.deepcopy(msg_env)
-            bad["encryption_scheme"] = bad_scheme
+            bad["encryption_profile"] = bad_scheme
             self.assertFalse(self.envelope_validator.is_valid(bad))
         self.assertFalse(
             self.envelope_validator.is_valid(
@@ -77,21 +77,9 @@ class PersistentContentEncryptionContractTest(unittest.TestCase):
 
         # Space metadata content_context MUST use purpose="event_body" (never "metadata") and carries no self EventId.
         c_item = {
-            "root_context": {
-                "effective_scope": {
-                    "kind": "realm",
-                    "realm_id": "ak:realm:AXHSTVD5ytlxxQe9ylL4IJEfvL9QDJ0A6XqSjW8G2tBI",
-                },
-                "genesis_event_ref": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
-                "epoch": "1",
-                "group_state_ref": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
-                "cipher_suite": "MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519",
-                "encryption_backup_strategy": "ak.encryption_backup.epoch_content_roots.v1",
-                "backup_strategy_ref": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
-            },
             "root_ref": "sha256:" + "1" * 64,
             "purpose": "event_body",
-            "encryption_scheme": "ak.encryption.epoch_content_aead.v1",
+            "encryption_profile": "ak.encryption.epoch_content_aead.v1",
             "encryption_algorithm": "aes128_gcm",
             "content_key_salt": "B" * 43,
             "producer": {
@@ -106,11 +94,12 @@ class PersistentContentEncryptionContractTest(unittest.TestCase):
                     "kind": "device",
                     "device_id": "ak:device:019a0000-0000-7000-8000-000000000002",
                 },
-                "authorization_event_ref": "ak:event:AaUJiCU-JUNsjdd0UdUOZsTKXp2FHI0hH6JBpxHn0QEO",
+                "authorization_event_id": "ak:event:AaUJiCU-JUNsjdd0UdUOZsTKXp2FHI0hH6JBpxHn0QEO",
                 "signature_key_base64url": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
             },
         }
         self.assertTrue(self.content_ctx_validator.is_valid(c_item))
+        self.assertFalse(self.content_ctx_validator.is_valid(dict(c_item, root_context={})))
 
         bad_purpose = {**copy.deepcopy(c_item), "purpose": "metadata"}
         self.assertFalse(self.content_ctx_validator.is_valid(bad_purpose))

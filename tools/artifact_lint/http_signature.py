@@ -382,6 +382,17 @@ def _check_machine_projections(
                 continue
             declared = set(value)
             expected = applicable[scenario_id]
+            # Applet transaction projections describe a same-domain POST, not
+            # a cross-domain request or a MIMI provider exchange.
+            if scenario_id == "ak.http_signature.scenario.service_to_service.v1" and (
+                "/ak.profile.applet_service.v1/" in fragment
+                or pointer == "fixtures/final-conformance-closure-fixture.json#/cases/0/required_components"
+            ):
+                expected = expected - {
+                    "source-trust-domain", "destination-trust-domain", "provider-id", "mimi-room-uri",
+                }
+            if len(value) != len(declared):
+                lint.fail(target, f"{scenario_id}: duplicate component in {fragment}")
             if declared != expected:
                 missing = sorted(expected - declared)
                 extra = sorted(declared - expected)
@@ -453,16 +464,18 @@ def _check_boundary_vectors(
     boundary vector also names the operations whose requests it decides, and this
     gate resolves operation -> scenario -> profile to check the claim.
     """
-    resolved: dict[str, str] = {}
+    resolved: dict[str, set[str]] = {}
     for operation in catalog.get("operation_registry", {}).get("operations", []):
         if not isinstance(operation, dict):
             continue
-        signature = operation.get("auth_requirements", {}).get("service_signature") or operation.get("auth_requirements", {}).get("managed_device_signature")
-        if not isinstance(signature, dict):
-            continue
-        scenario = scenarios.get(signature.get("signature_scenario_id"))
-        if isinstance(scenario, dict):
-            resolved[operation.get("operation_id")] = scenario.get("freshness_profile_id")
+        for key in SIGNATURE_BRANCHES:
+            signature = operation.get("auth_requirements", {}).get(key)
+            if isinstance(signature, dict):
+                scenario = scenarios.get(signature.get("signature_scenario_id"))
+                if isinstance(scenario, dict):
+                    resolved.setdefault(operation.get("operation_id"), set()).add(
+                        scenario.get("freshness_profile_id")
+                    )
 
     for profile_id, profile in profiles.items():
         binding = profile.get("boundary_vector")
@@ -511,12 +524,19 @@ def _check_boundary_vectors(
                     f"{profile_id}: boundary_vector names {operation_id}, which binds no "
                     "signature scenario, so it resolves no window at all",
                 )
-            elif resolved[operation_id] != profile_id:
+            elif resolved[operation_id] != {profile_id}:
                 lint.fail(
                     CONTRACT_REGISTRY,
                     f"{profile_id}: boundary_vector claims {operation_id}, but that operation "
-                    f"resolves {resolved[operation_id]}",
+                    f"resolves {', '.join(sorted(resolved[operation_id]))}",
                 )
+
+
+SIGNATURE_BRANCHES = {
+    "service_signature": ("SourceServiceId", "service_to_service"),
+    "managed_device_signature": ("ManagedDeviceMetadata", "applet_managed_device"),
+    "realm_actor_control_signature": ("RealmActorControlMetadata", "realm_actor_direct"),
+}
 
 
 def _check_operations(
@@ -530,39 +550,53 @@ def _check_operations(
         for operation in operations
         if isinstance(operation, dict)
     }
-    bound: set[str] = set()
+    bound: set[tuple[str, str]] = set()
     for operation in operations:
         if not isinstance(operation, dict):
             continue
-        signature = operation.get("auth_requirements", {}).get("service_signature") or operation.get("auth_requirements", {}).get("managed_device_signature")
-        if not isinstance(signature, dict):
-            continue
         operation_id = operation.get("operation_id")
-        scenario_id = signature.get("signature_scenario_id")
-        if scenario_id not in scenarios:
-            lint.fail(
-                CONTRACT_REGISTRY,
-                f"{operation_id}: service_signature names unregistered scenario {scenario_id!r}",
-            )
-            continue
-        bound.add(operation_id)
-        for forbidden in ("covered_components", "freshness"):
-            if forbidden in signature:
+        security = operation.get("http_binding", {}).get("security", [])
+        signed = [branch for branch in security if "HttpMessageSignature" in branch]
+        for branch in signed:
+            if sum(header in branch for header, _ in SIGNATURE_BRANCHES.values()) != 1:
+                lint.fail(CONTRACT_REGISTRY, f"{operation_id}: ambiguous signature identity")
+        for key, (header, name) in SIGNATURE_BRANCHES.items():
+            signature = operation.get("auth_requirements", {}).get(key)
+            if "http_binding" in operation:
+                if any(header in branch for branch in signed) != isinstance(signature, dict):
+                    lint.fail(CONTRACT_REGISTRY, f"{operation_id}: {key} security branch mismatch")
+                if key == "service_signature" and operation_id.startswith("ak.edge.push."):
+                    name = "push_gateway_delivery"
+                expected = f"ak.http_signature.scenario.{name}.v1"
+                if isinstance(signature, dict) and signature.get("signature_scenario_id") != expected:
+                    lint.fail(CONTRACT_REGISTRY, f"{operation_id}: {key} requires {expected}")
+            if not isinstance(signature, dict):
+                continue
+            scenario_id = signature.get("signature_scenario_id")
+            if scenario_id not in scenarios:
                 lint.fail(
                     CONTRACT_REGISTRY,
-                    f"{operation_id}: service_signature restates {forbidden}; the scenario owns it",
+                    f"{operation_id}: {key} names unregistered scenario {scenario_id!r}",
                 )
-        if operation_id not in scenarios[scenario_id].get("operations", []):
-            lint.fail(
-                CONTRACT_REGISTRY,
-                f"{scenario_id} does not list {operation_id}, but that operation binds it",
-            )
+                continue
+            bound.add((operation_id, scenario_id))
+            for forbidden in ("covered_components", "freshness"):
+                if forbidden in signature:
+                    lint.fail(
+                        CONTRACT_REGISTRY,
+                        f"{operation_id}: {key} restates {forbidden}; the scenario owns it",
+                    )
+            if operation_id not in scenarios[scenario_id].get("operations", []):
+                lint.fail(
+                    CONTRACT_REGISTRY,
+                    f"{scenario_id} does not list {operation_id}, but that operation binds it",
+                )
 
     for scenario_id, scenario in scenarios.items():
         for operation_id in scenario.get("operations", []):
             if operation_id not in known:
                 lint.fail(CONTRACT_REGISTRY, f"{scenario_id} names unknown operation {operation_id}")
-            elif operation_id not in bound:
+            elif (operation_id, scenario_id) not in bound:
                 lint.fail(
                     CONTRACT_REGISTRY,
                     f"{scenario_id} names {operation_id}, but that operation does not bind the scenario",

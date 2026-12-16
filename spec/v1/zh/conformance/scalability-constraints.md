@@ -120,7 +120,7 @@ Authority commit 预算如下：
 | 单 stream并发 head CAS | 1 winner | 相同 predecessor并发提交只有一个成功。 |
 | 单个治理任期内同一 stream、同一位置的有效 Commit | 1 | 两份不同的有效 Commit 构成治理站双签；冻结范围见[联邦故障规则](../sync/federation.md#4-完整性与故障)。 |
 | Realm active Sidecar数 | 10,000 | Sidecar各有独立 stream；部署可收紧。 |
-| Realm State Snapshot inline response | 8 MiB | `ak.self.realm_state_snapshot.read.manifest_head.v1` 属于 non-streaming JSON；超限必须 fail closed，不得截断 `current_state_entries[]`、visible heads 或 floors；v1 未登记 chunk/paging fallback。治理 Station 必须把可向任一 caller 披露的最大 closed signed snapshot 的 RFC 8785 canonical bytes 作为 Realm 硬容量预算。 |
+| Realm State Snapshot inline response | 8 MiB | `ak.self.realm_state_snapshot.head.read.resolve.v1` 属于 non-streaming JSON；超限必须 fail closed，不得截断 `current_state_entries[]`、visible heads 或 floors；v1 未登记 chunk/paging fallback。治理 Station 必须把可向任一 caller 披露的最大 closed signed snapshot 的 RFC 8785 canonical bytes 作为 Realm 硬容量预算。 |
 | snapshot manifest streams | 11,001 | Realm + 上述 Sidecar理论上限；只返回 caller获准的 streams。 |
 | handoff manifest streams | 同上 | 私有传输覆盖全部 stream heads，不公开隐藏 stream。 |
 

@@ -112,16 +112,16 @@ class PolicyActionFamilyContractTest(unittest.TestCase):
         accident of the members that happen to be registered.
         """
         selector = self.results["$defs"]["current_policy_action"]["properties"]["selector"]
-        self.assertIn("branch", selector["required"])
+        self.assertIn("target_kind", selector["required"])
         self.assertEqual(
-            selector["properties"]["branch"]["enum"], ["policy_ref", "realm_action"]
+            selector["properties"]["target_kind"]["enum"], ["policy_ref", "realm_action"]
         )
         self.assertFalse(selector["additionalProperties"])
 
     def test_neither_branch_admits_the_other_branch_members(self) -> None:
         selector = self.results["$defs"]["current_policy_action"]["properties"]["selector"]
         branches = {
-            option["properties"]["branch"]["const"]: option
+            option["properties"]["target_kind"]["const"]: option
             for option in selector["oneOf"]
         }
         self.assertEqual(set(branches), {"policy_ref", "realm_action"})

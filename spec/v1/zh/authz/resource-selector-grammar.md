@@ -170,7 +170,7 @@ strand_part            ::= strand_id | "*"
 
 **运算符优先级**：`+`（合取/AND）优先级高于 `,`（析取/OR）。即 `a+b,c` 解析为 `(a AND b) OR c`。需要表达 `a AND (b OR c)` 时，MUST 使用 §2 JSON canonical selector，不得仅用 shorthand 表达。
 
-Shorthand 中位于对象-id 位置的 `*` 只表示“省略对应 canonical id 字段”，绝不是 canonical JSON 的字段值。例如 `strand:<realm>:*` 解析为 `{"kind":"strand","realm_id":<realm>}`，MUST NOT 产生 `"strand_id":"*"`。同理适用于 `space_id`、`message_id`、`relation_id`、`event_id`、`policy_id`、`invite_id` 与 `object_ref`。`realm_part="*"` 只允许能由全局 kind 安全表达的 shorthand；对 Realm-local kind，若对象 id 也为 `*`，parser MUST 拒绝缺失 Realm 范围的选择器；HTTP 参数入口返回 `param_invalid`。
+Space 必须保留显式 `space_id="*"`。除此之外，shorthand 中位于对象-id 位置的 `*` 只表示“省略对应 canonical id 字段”，绝不是 canonical JSON 的字段值。例如 `strand:<realm>:*` 解析为 `{"kind":"strand","realm_id":<realm>}`，MUST NOT 产生 `"strand_id":"*"`。同理适用于 `message_id`、`relation_id`、`event_id`、`policy_id`、`invite_id` 与 `object_ref`。`realm_part="*"` 只允许能由全局 kind 安全表达的 shorthand；对 Realm-local kind，若对象 id 也为 `*`，parser MUST 拒绝缺失 Realm 范围的选择器；HTTP 参数入口返回 `param_invalid`。
 
 ### 3.2 词法规则（reference）
 
@@ -234,11 +234,7 @@ Shorthand 中位于对象-id 位置的 `*` 只表示“省略对应 canonical id
 
 `space:ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5:*`
 
-- 匹配：指定 Realm 内所有可评估 Space，**但只有在同一 selector 显式声明 `match_scope="realm_wide"` 时**。
-- 原因：shorthand 的 `*` 只表示"省略 `space_id`"（§3.1），而 `match_scope` 省略时的默认值是 `exact`；
-  §6 的匹配算法在 `space_id` 缺席时只对 `match_scope=="realm_wide"` 返回 true。因此不带
-  `match_scope` 的 `space:<realm>:*` **不匹配任何资源**，而不是匹配全部——实现 MUST NOT 把它当作通配放行。
-- 要求：MUST 携带 `realm_id` 与 `match_scope="realm_wide"`；SHOULD 配合 `allowed_space_kinds`、短有效期和审计理由。
+- 必须给出明确的 `realm_id` 和 `space_id="*"`，匹配该 Realm 内所有可评估 Space。缺失任一字段必须拒绝整个 grant。SHOULD 配合 `allowed_space_kinds`、短有效期和审计理由。
 
 ### 4.3 Strand 选择器
 
@@ -318,7 +314,7 @@ Canonical JSON 中，多个 `resources[]` 的默认语义是 OR；同一 grant �
 
 ## 6. 匹配算法
 
-给定目标资源和 selector：
+匹配前必须用闭合的 Resource Selector Schema 验证整个 grant 的所有选择器。任一失败均拒绝整个 grant，禁止利用短路求值跳过校验。
 
 ```text
 function matches(target, selector):
@@ -346,19 +342,6 @@ function matches(target, selector):
     }
     if selector.kind in realm_local_kinds and not selector.realm_id:
         raise SchemaViolation("selector_missing_realm_scope")
-
-    if selector.match_scope is absent:
-        selector.match_scope = "exact"
-
-    # fail-closed：非法的 match_scope / kind 组合 MUST 拒绝整个 grant，
-    # 不得 `return false` 静默跳过该条目（与 §6 表的 schema_violation 裁决一致）。
-    if selector.match_scope not in {"exact", "realm_wide"}:
-        raise SchemaViolation("unknown match_scope")
-    if selector.match_scope == "realm_wide" and not selector.realm_id:
-        raise SchemaViolation("realm_wide selector missing realm_id")
-    # Authorization does not traverse current or creation ancestry.
-    if selector.match_scope == "realm_wide" and selector.kind not in {"space", "object"}:
-        raise SchemaViolation("realm_wide match_scope only valid for space/object")
 
     if selector.kind == "realm":
         if selector.realm_id == "*":
@@ -428,11 +411,7 @@ function matches(target, selector):
     if selector.kind == "space":
         if target.type != "space":
             return false
-        if selector.space_id:
-            if selector.match_scope == "exact":
-                return selector.space_id == target.id
-        return selector.match_scope == "realm_wide"
-
+        return selector.space_id == "*" or selector.space_id == target.id
 
     if selector.kind == "blob":
         return target.type == "blob" and (
@@ -446,16 +425,9 @@ function matches(target, selector):
     return false
 ```
 
-> `space` 配合 `allowed_space_kinds` 等 constraint 在 selector 命中之后再做收窄（见 §6 末段与 §7）；`space` / `object` 的 `realm_wide` wildcard 形态 MUST 携带 `realm_id`，不得跨 Realm 命中（`object` 的 `realm_wide` 命中该 Realm 内对应 `object_kind` 的全部资源，用于表达 Realm 全域的对象 授权）；`blob` 的目标身份字段为 `blob_ref`；`read_cursor` 是 realm-scoped 的 \*-only selector，schema 已强制 `realm_id` 必填、不接受精确对象 id。
+命中后再应用 `allowed_space_kinds` 等约束。Object 省略 `object_ref` 时仍受 Realm 与指定对象类型限制。Blob 以 `blob_ref` 标识，读游标只匹配指定 Realm。
 
-`match_scope` 的语义固定如下：
-
-| 值 | 语义 |
-| --- | --- |
-| `exact` | 仅匹配 selector 指定的对象；缺省值。 |
-| `realm_wide` | 仅在 `realm_id` 存在时有效，匹配该 Realm 内该 kind 的全部资源；缺少 `realm_id` MUST `schema_violation`。 |
-
-**导航与授权分离（normative）**：Space 的当前 parent、创建时 parent、祖先链与 placement 均不是权限继承路径。授权选择器只按本节登记的显式目标、对象类型与 Realm 范围匹配，不遍历 Space 树。`match_scope=children` 或 `subtree` MUST `schema_violation`，不得静默解释为 `exact`、`realm_wide` 或忽略该条目；包含非法选择器的整个 grant 无效。查询仍可遍历子树，但必须逐对象执行独立的可见性检查，查询结果不能成为授权证明。
+**导航与授权分离（normative）**：Space 的当前 parent、创建时 parent、祖先链与 placement 均不是权限继承路径。授权选择器只按本节登记的显式目标、对象类型与 Realm 范围匹配，不遍历 Space 树。任何额外的层级匹配字段 MUST 触发 `schema_violation`，不得扩大范围或忽略该条目；包含非法选择器的整个 grant 无效。查询仍可遍历子树，但必须逐对象执行独立的可见性检查，查询结果不能成为授权证明。
 
 操作 Space 自身仍必须具有命中该 Space 的 action、resource selector 与 constraints。该授权不自动扩展到子 Space、Strand、Message 或其它内容。普通 move/reparent 不改变对象的 Realm、capability 或密钥访问资格。权限变更必须由相应的显式安全操作完成。用户界面可以帮助批量选择对象，但批准时必须冻结确切对象集合并使用各自已登记的授权操作；后续导航变化不扩大该集合。
 

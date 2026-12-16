@@ -236,13 +236,13 @@
       "type": "object",
       "required": [
         "effective_scope",
-        "mode"
+        "interaction_visibility"
       ],
       "properties": {
         "effective_scope": {
           "$ref": "./applet-install-plan.schema.json#/$defs/effective_scope"
         },
-        "mode": {
+        "interaction_visibility": {
           "enum": [
             "private",
             "public"

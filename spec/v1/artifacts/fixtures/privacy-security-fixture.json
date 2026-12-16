@@ -37,8 +37,8 @@
     {
       "name": "directory_read_only_vector_closure",
       "operation_ids": [
-        "ak.find.directory.read.search_realms.v1",
-        "ak.find.directory.read.resolve_realm.v1"
+        "ak.find.directory.realm.read.search.v1",
+        "ak.find.directory.realm.read.resolve.v1"
       ],
       "covers_vectors": [
         "ak.vector.directory.public_realm_search.v1",
@@ -130,7 +130,9 @@
     },
     {
       "name": "blob_presign_revocation_at_delivery",
-      "covers_vectors": ["ak.vector.blob.presign_revocation_at_delivery.v1"],
+      "covers_vectors": [
+        "ak.vector.blob.presign_revocation_at_delivery.v1"
+      ],
       "operation_ids": [
         "ak.self.blob.command.presign.v1",
         "ak.self.blob.resource.get.v1",
@@ -138,27 +140,76 @@
       ],
       "input": {
         "purpose": "media_inline",
-        "access_methods": ["GET", "HEAD"],
+        "access_methods": [
+          "GET",
+          "HEAD"
+        ],
         "valid_requested_range": "bytes=0-3",
         "reuse_same_valid_envelope": true,
         "all_other_presign_checks_pass": true
       },
       "scenarios": [
-        {"name": "confirmed_current_clear", "status": "allow"},
-        {"name": "redaction_effective_after_issue", "status": "deny", "audit_reason": "blob_redacted"},
-        {"name": "effective_content_read_ban_after_issue", "status": "deny"},
-        {"name": "legal_hold_on_served_copy_after_issue", "status": "deny", "audit_reason": "legal_hold_active"},
-        {"name": "verified_completed_receipt_covers_copy_after_issue", "status": "deny", "audit_reason": "blob_redacted"},
-        {"name": "confirmed_no_applicable_erasure_with_non_covering_completed_receipt", "status": "allow"},
-        {"name": "confirmed_no_applicable_erasure_with_partial_receipt_only", "status": "allow"},
-        {"name": "blocked_receipt_with_current_applicable_legal_hold", "status": "deny", "audit_reason": "legal_hold_active"},
-        {"name": "authority_unavailable", "status": "deny"},
-        {"name": "index_miss_within_deployment_propagation_window_after_effective_revocation", "status": "deny"},
-        {"name": "redaction_effective_after_request_start_before_delivery_decision", "status": "deny", "audit_reason": "blob_redacted"},
-        {"name": "nonce_revoked_at_last_acceptable_ttl_instant", "status": "deny"}
+        {
+          "name": "confirmed_current_clear",
+          "status": "allow"
+        },
+        {
+          "name": "redaction_effective_after_issue",
+          "status": "deny",
+          "audit_reason": "blob_redacted"
+        },
+        {
+          "name": "effective_content_read_ban_after_issue",
+          "status": "deny"
+        },
+        {
+          "name": "legal_hold_on_served_copy_after_issue",
+          "status": "deny",
+          "audit_reason": "legal_hold_active"
+        },
+        {
+          "name": "verified_completed_receipt_covers_copy_after_issue",
+          "status": "deny",
+          "audit_reason": "blob_redacted"
+        },
+        {
+          "name": "confirmed_no_applicable_erasure_with_non_covering_completed_receipt",
+          "status": "allow"
+        },
+        {
+          "name": "confirmed_no_applicable_erasure_with_partial_receipt_only",
+          "status": "allow"
+        },
+        {
+          "name": "blocked_receipt_with_current_applicable_legal_hold",
+          "status": "deny",
+          "audit_reason": "legal_hold_active"
+        },
+        {
+          "name": "authority_unavailable",
+          "status": "deny"
+        },
+        {
+          "name": "index_miss_within_deployment_propagation_window_after_effective_revocation",
+          "status": "deny"
+        },
+        {
+          "name": "redaction_effective_after_request_start_before_delivery_decision",
+          "status": "deny",
+          "audit_reason": "blob_redacted"
+        },
+        {
+          "name": "nonce_revoked_at_last_acceptable_ttl_instant",
+          "status": "deny"
+        }
       ],
       "expected": {
-        "allow": {"GET": 200, "HEAD": 200, "range_get": 206, "head_body_bytes": 0},
+        "allow": {
+          "GET": 200,
+          "HEAD": 200,
+          "range_get": 206,
+          "head_body_bytes": 0
+        },
         "deny": {
           "GET": 404,
           "HEAD": 404,
@@ -178,17 +229,49 @@
     },
     {
       "name": "blob_direct_download",
-      "covers_vectors": ["ak.vector.blob.direct_download.v1"],
-      "operation_ids": ["ak.self.blob.resource.get.v1", "ak.self.blob.resource.head.v1"],
-      "input": {"blob_bytes_utf8": "hello", "range": "bytes=0-3"},
+      "covers_vectors": [
+        "ak.vector.blob.direct_download.v1"
+      ],
+      "operation_ids": [
+        "ak.self.blob.resource.get.v1",
+        "ak.self.blob.resource.head.v1"
+      ],
+      "input": {
+        "blob_bytes_utf8": "hello",
+        "range": "bytes=0-3"
+      },
       "expected": {
-        "get": {"http_status": 200, "body_utf8": "hello"},
-        "range_get": {"http_status": 206, "body_utf8": "hell", "content_range": "bytes 0-3/5"},
-        "head_with_or_without_range": {"http_status": 200, "representation_length_if_reported": 5, "body_bytes": 0},
-        "missing_or_hidden": {"http_status": 404, "error_code": "not_found", "protected_headers": [], "head_body_bytes": 0},
-        "unexpected_3xx": {"download_succeeds": false, "location_requests": 0},
-        "unexpected_location_on_200": {"location_requests": 0},
-        "digest_mismatch_on_full_download": {"consumer_accepts": false, "consumer_persists": false}
+        "get": {
+          "http_status": 200,
+          "body_utf8": "hello"
+        },
+        "range_get": {
+          "http_status": 206,
+          "body_utf8": "hell",
+          "content_range": "bytes 0-3/5"
+        },
+        "head_with_or_without_range": {
+          "http_status": 200,
+          "representation_length_if_reported": 5,
+          "body_bytes": 0
+        },
+        "missing_or_hidden": {
+          "http_status": 404,
+          "error_code": "not_found",
+          "protected_headers": [],
+          "head_body_bytes": 0
+        },
+        "unexpected_3xx": {
+          "download_succeeds": false,
+          "location_requests": 0
+        },
+        "unexpected_location_on_200": {
+          "location_requests": 0
+        },
+        "digest_mismatch_on_full_download": {
+          "consumer_accepts": false,
+          "consumer_persists": false
+        }
       },
       "assertions": [
         "Station responses do not include Location and authorized success never redirects, including when the Station uses an object storage backend.",
@@ -199,19 +282,17 @@
       "name": "push_blind_wakeup_payload",
       "operation_id": "ak.edge.push.command.notify.v1",
       "input": {
-        "notification": {
-          "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
-          "wakeup_kind": "message",
-          "push_hint": "new_message",
-          "counts": {
-            "unread_increment_count": 1
-          },
-          "devices": [
-            {
-              "device_id": "ak:device:0192f3a1-4c2b-7d5e-9f10-2a3b4c5d6e7f"
-            }
-          ]
-        }
+        "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
+        "wakeup_kind": "message",
+        "push_hint": "new_message",
+        "counts": {
+          "unread_increment_count": 1
+        },
+        "devices": [
+          {
+            "device_id": "ak:device:0192f3a1-4c2b-7d5e-9f10-2a3b4c5d6e7f"
+          }
+        ]
       },
       "expected": {
         "no_plaintext_message_content": true,
@@ -304,12 +385,12 @@
           {
             "surface": "directory_search",
             "profile": "ak.profile.directory_service.v1",
-            "operation_id": "ak.find.directory.read.search_realms.v1",
+            "operation_id": "ak.find.directory.realm.read.search.v1",
             "payload": {
               "realm_id": "ak:realm:AXHSTVD5ytlxxQe9ylL4IJEfvL9QDJ0A6XqSjW8G2tBI",
               "title": "Launch calendar",
               "summary": "Public discovery metadata only",
-              "source_refs": [
+              "source_event_ids": [
                 "ak:event:AaUJiCU-JUNsjdd0UdUOZsTKXp2FHI0hH6JBpxHn0QEO"
               ],
               "policy_revision": "dir-rev-1",
@@ -336,7 +417,7 @@
           {
             "surface": "bridge_interop",
             "profile": "ak.profile.mimi_interop.v1",
-            "operation_id": "ak.open.mimi.command.notify.v1",
+            "operation_id": "ak.peer.mimi.strand.command.notify.v1",
             "payload": {
               "room_id": "mimi-room-7d9e",
               "notification_kind": "message",
@@ -616,9 +697,9 @@
           "hpke_key",
           "device_status",
           "device_authorize_event_id",
-          "authorized_generation_ref",
+          "authorized_device_generation",
           "algorithms",
-          "signer_evidence_ref",
+          "signer_evidence_id",
           "available_count",
           "realm_id",
           "contact_scopes"
@@ -650,7 +731,7 @@
         "Service history omits or supersedes the asserted method at attested_at",
         "outer account or device differs from the signed attestation",
         "attested_at outside original authorization_window",
-        "signer_evidence_ref hashes only the attestation or the pruned self projection",
+        "signer_evidence_id hashes only the attestation or the pruned self projection",
         "authorization Event lacks an accepted covering StreamCommit"
       ],
       "expected": "no usable row and no accepted producer_device_evidence for any negative case; no synthetic evidence ref"

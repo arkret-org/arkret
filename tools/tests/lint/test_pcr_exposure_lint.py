@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 from tools.artifact_lint import foundation as lint_artifacts
 
 ARTIFACTS = ROOT / "spec" / "v1" / "artifacts"
-REGISTRY = ARTIFACTS / "registry" / "pcr-exposure-registry.json"
+REGISTRY = ARTIFACTS / "registry" / "contract-registry.json"
 PROFILES = ARTIFACTS / "profiles" / "conformance-profiles.json"
 
 
@@ -30,7 +30,7 @@ def _load(path: Path) -> object:
 
 class PcrExposureLintTest(unittest.TestCase):
     def setUp(self) -> None:
-        self.registry = _load(REGISTRY)
+        self.registry = _load(REGISTRY)["event_kind_registry"]["pcr_exposure"]
         self.real_load_json = lint_artifacts.load_json
 
     def tearDown(self) -> None:
@@ -39,7 +39,9 @@ class PcrExposureLintTest(unittest.TestCase):
     def _run(self, registry: object) -> list[str]:
         def fake_load_json(lint: object, path: Path) -> object:
             if path == REGISTRY:
-                return registry
+                catalog = _load(REGISTRY)
+                catalog["event_kind_registry"]["pcr_exposure"] = registry
+                return catalog
             return self.real_load_json(lint, path)
 
         lint_artifacts.load_json = fake_load_json
@@ -335,22 +337,15 @@ class PcrPrivateContractTest(unittest.TestCase):
         self.assertEqual(len(fixture["cases"]), 14)
         self.assertTrue(any("consent_only" in assertion for assertion in fixture["cases"][2]["assertions"]))
 
-    def test_manifest_and_public_digest_are_required_exactly_for_pcr(self) -> None:
-        # Isolate the contextual rule; complete cryptographic handoff acceptance
-        # remains an SDK/server responsibility, never a schema-test assertion.
-        rules = [row for row in self.authority["$defs"]["realm_authority_handoff_request_body"]["allOf"]
-                 if "authority_bundle" in row.get("if", {}).get("properties", {})]
-        self.assertEqual(len(rules), 1)
-        rule = rules[0]
-        validator = self.validator_type(rule)
-        for purpose in ("principal_control", "agent_control", "collaboration"):
-            request = {"authority_bundle": {"genesis_event": {"payload": {"object": {"purpose": purpose}}}}, "handoff": {}}
-            self.assertEqual(validator.is_valid(request), purpose == "collaboration")
-            request["pcr_private_state"] = {}
-            request["handoff"]["pcr_private_state_digest"] = "sha256:" + "0" * 64
-            self.assertEqual(validator.is_valid(request), purpose != "collaboration")
-            del request["pcr_private_state"]
-            self.assertFalse(validator.is_valid(request))
+    def test_all_handoffs_require_the_salted_manifest_and_public_digest(self):
+        request = self.authority["$defs"]["realm_authority_handoff_request_body"]
+        self.assertIn("private_state", request["required"])
+        self.assertNotIn("pcr_private_state", request["properties"])
+        public = json.loads((Path(__file__).resolve().parents[3] /
+                             "spec/v1/artifacts/schemas/realm-authority-handoff.schema.json").read_text(encoding="utf-8"))
+        self.assertIn("private_state_digest", public["required"])
+        for private in ("private_state", "pcr_private_state_digest", "historical_signer_facts_digest"):
+            self.assertNotIn(private, public["properties"])
 
 
 if __name__ == "__main__":

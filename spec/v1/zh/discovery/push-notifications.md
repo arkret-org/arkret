@@ -35,7 +35,7 @@ Blind wakeup **不是可选 extension**，而是 push gateway 的**默认互操�
 - secret、epoch label、rotation 配置与输入绑定属于 Station 内部派生材料；ServiceDescribe MUST NOT 发布 `privacy_derivation`，也不得借扩展重新引入供协议决策使用的等价算法声明。客户端只使用 §3.1 注册响应的 target，不重算派生，不根据算法自报接受注册或证明隔离。secret 独立性与实际执行须由实现、部署和具名行为检查验证，公开参数、schema 通过或服务签名均不能证明它们。HMAC 已知答案与 Describe 正反例由 [`push-target-boundary-fixture.json`](../../artifacts/fixtures/push-target-boundary-fixture.json) 固定；公开测试 secret 只用于合同检查，不是生产隐私证明。
 - 隐私保证限于：在 secret 保密、上下文正确隔离且 HMAC 安全的前提下，不持有 secret 的观察者不能仅凭公开输入重算 target，或仅凭不同上下文的 target 值建立身份映射。它不对注册 Station 匿名；Gateway 可见 source Station、注册用 `device_id`、target、provider token 与时序，provider 可见其投递地址／token 与出向时序。同设备、多 route 或跨 Station 的活动仍可能经这些信号关联；MUST NOT 宣称全局匿名、抵抗 provider 关联或仅凭轮换实现向后不可恢复。
 - 客户端被唤醒后自行从 Station sync surface 拉取并解密实际内容；本地通知文案在客户端解密后生成。
-- **`push_hint` 即使在 `plaintext_visible_services` 下也 MUST 受白名单约束**：受信通知服务 MAY 附加 `push_hint` 字段，其封闭枚举的**权威定义在 §5.1**（取值 `new_message` / `incoming_call` / `mention_self`，或哨兵值 `l10n_key`——后者为「形态选择器」，实际本地化键由独立字段 `push_hint_l10n_key` 承载，由客户端在解密后渲染）；本节及 §4.5 一律交叉引用 §5.1，不另列重复枚举。`push_hint` 与 `wakeup_kind` 是**两个独立字段**：`wakeup_kind`（封闭枚举 `message` / `mention` / `assignment` / `schedule` / `reaction` / `call_invite` / `reminder` / `scheduled_send` / `expiry_invalidation`，后三者为 Phase-P2 生产力唤醒类别，同为粗粒度、不带 Realm / sender 信息）是独立的粗粒度唤醒类别字段，**不是** `push_hint` 的子内容，二者 MUST NOT 互相替代或嵌套。`push_hint` **MUST NOT** 携带：正文（任何形态）、sender DID 或 handle、principal_id、Realm id / 名称 / 头像、Strand id / 名称、Space id / 名称、Message id、reaction emoji 实际值、附件文件名、badge / 未读绝对计数明文（计数走 `notification.counts`，且按 §5.1 / §6.2 最小化约束）、stable correlation key、IP / geolocation。`plaintext_visible_services` 是"允许接收明文"的授权而非"放行 metadata"的授权——push gateway 即使被授权也不得变成跨 Realm 行为追踪点。违反此约束的推送实现 MUST 在 conformance lint 中标记为不合规。
+- **`push_hint` 即使在 `plaintext_visible_services` 下也 MUST 受白名单约束**：受信通知服务 MAY 附加 `push_hint` 字段，其封闭枚举的**权威定义在 §5.1**（取值 `new_message` / `incoming_call` / `mention_self`，或哨兵值 `l10n_key`——后者为「形态选择器」，实际本地化键由独立字段 `push_hint_l10n_key` 承载，由客户端在解密后渲染）；本节及 §4.5 一律交叉引用 §5.1，不另列重复枚举。`push_hint` 与 `wakeup_kind` 是**两个独立字段**：`wakeup_kind`（封闭枚举 `message` / `mention` / `assignment` / `schedule` / `reaction` / `call_invite` / `reminder` / `scheduled_send` / `expiry_invalidation`，后三者为 Phase-P2 生产力唤醒类别，同为粗粒度、不带 Realm / sender 信息）是独立的粗粒度唤醒类别字段，**不是** `push_hint` 的子内容，二者 MUST NOT 互相替代或嵌套。`push_hint` **MUST NOT** 携带：正文（任何形态）、sender DID 或 handle、principal_id、Realm id / 名称 / 头像、Strand id / 名称、Space id / 名称、Message id、reaction emoji 实际值、附件文件名、badge / 未读绝对计数明文（计数走 `counts`，且按 §5.1 / §6.2 最小化约束）、stable correlation key、IP / geolocation。`plaintext_visible_services` 是"允许接收明文"的授权而非"放行 metadata"的授权——push gateway 即使被授权也不得变成跨 Realm 行为追踪点。违反此约束的推送实现 MUST 在 conformance lint 中标记为不合规。
 
 - **Station sync surface 转发也必须执行同一白名单**：Sync / notification service 在调用 `/_arkret/edge/push/notify` 前 MUST 校验将要转发给 Push Gateway 的字段集合。默认 `blind_wakeup` profile 下，超出 §5.1 枚举字段的 metadata MUST 被 strip，并写入最小化 audit 记录；若字段属于 event / realm / sender 识别字段且未满足 `visible_notification` profile gate，服务 MUST 拒绝该通知或降级为 blind wakeup，不得原样转发。
 
@@ -61,7 +61,7 @@ Presence 不得作为精确 push timing oracle。服务端把 presence update、
 客户端在上线时 SHOULD 向 Station sync surface 注册推送设备：
 
 ```
-POST /_arkret/edge/push/register-device
+POST /_arkret/edge/push/device-registrations/register
 ```
 
 请求示例（非完整 schema）：
@@ -85,12 +85,20 @@ POST /_arkret/edge/push/register-device
 | `platform` | string | SHOULD | `android`, `ios`, `web`, `desktop` |
 | `app_id` | string | SHOULD | 应用的包名 / Bundle ID |
 | `display_name` | string | MAY | 用户可读设备名 |
-| `visible_notification_opt_in` | boolean | optional（默认 false） | 同一已认证 Account/device 对 visible 通知的显式授权；仅由设备注册更新，不从 notify 取得。 |
+| `visible_notification_opted_in` | boolean | optional（默认 false） | 同一已认证 Account/device 对 visible 通知的显式授权；仅由设备注册更新，不从 notify 取得。 |
 | `request_id` | RequestId | MUST | 同一注册意图持久复用 |
+| `event` | EventEnvelope | MUST | 当前设备签署的 `ak.device.push_route` active 事件，不含服务端派生目标。 |
 
 注册和注销均使用 SessionGrant 及匹配 DPoP。Station 核完整账号、受众、设备、当前授权及注册请求或原安装的设备绑定。用户凭据不得交给 Gateway。
 
 Push registration 的作用域是认证 session 的完整 `AccountId`。客户端以同一 principal 在两个 Station 登录时，MUST 分别注册互不相关的 push route / `push_target_id`；服务端不得把一个账号的 push token 或伪名复制到另一个账号。self-service 注册请求不重复携带 `account_id`、`principal_id` 或 `recipient_id`，服务端必须从 session grant 取得 exact `AccountId`，并要求当前服务 DID 等于 `account_id.station_id`。
+
+**签署与提交顺序（注册和注销共用）**
+
+1. 先构造除 `event` 外的完整闭合请求 `B`，不补可选缺省值。设备将 `registration_intent_digest = "sha256:" + lowercase_hex(SHA256(JCS({operation_id, body: B})))` 写入路由 payload，再以本次设备身份钥签署完整事件。`operation_id` 是实际调用的规范操作标识。服务端从请求重算摘要，核对原签、账号、设备、通道、目标网关服务及准许运营的 URL；注销必须指向同一安装。令牌明文不得写入事件、日志或网关回执。单独的私有事件入口只可核对已接受的精确重试，缺少外层意图不得首次写入或触发交接。
+2. 鉴权后按账号、设备和操作分区，注册以 `request_id`、注销以原 `registration_id` 查重。精确重试先返回已冻结结果或续办原意图，不再执行 CAS；同键异文不得覆盖原意图。新意图在通道锁内核对 `expected_server_revision`，冲突零副作用。原子提交私有事件、单调递增的 revision、原活动指针、请求摘要与加密保存的待交付体。注册生成新安装号，注销沿用原号并立即停止新通知。仅提交成功后才可执行网关调用，独立网关结果不得通过回滚本站事务补偿。共享权威存储可将交接与本地提交合为一个事务。
+3. 独立网关的每个子步骤冻结目的网关、安装号、请求摘要和期望状态。按 §3.4 验签并核对全部绑定后，站端在事务内比较通道、当前未决意图、revision、原指针及未完成步骤。只有匹配的结果可消费一次；回执、步骤和终态原子同写。迟到的成功、错误、超时与重复回执均不得推进其他步骤、重启已撤销通知或清除后继。安装成功切换至新安装；用户注销仅清除仍指向本安装的指针。未获有效终局证明不得返回注销成功。
+4. 超时、断连、未认证的错误、429 或服务端故障保留待办，按原交接体重试。安装收到已认证的确定性拒绝时，先持久记录分类及需要撤销的精确安装集合。新路由无效或碰撞，仅围栏本次新号，保留原指针。前驱缺失或已终结时分别围栏新号和原前驱。每个围栏均为 §3.4 的精确撤销，回执可乱序到达；只有所需回执全部持久化后才终结本次失败，只有已证明原前驱终结才能清空原指针。不得回退 revision。重启后只重试未完成步骤。围栏回执不等于用户注销成功；错绑或围栏被拒时不得递归清理、盲撤其他安装或报告成功，保留待核对记录并停用受影响目标。
 
 响应字段：
 
@@ -99,8 +107,10 @@ Push registration 的作用域是认证 session 的完整 `AccountId`。客户�
 | `push_target_id` | `PushTargetId` | required | 服务端按 §2.2 派生的完整 32-octet HMAC-SHA256 typed pairwise pseudonym；见下方 normative 约束 |
 | `registration_id` | opaque string | required | Station 为本次精确注册生成的高熵 pairwise identity；不得以 `ak:` 开头，不编码 Account、设备或 provider 材料。它是公共 Gateway 交接、替换与终局撤销的唯一注册身份，不是新的 Arkret typed ID。 |
 | `expires_at` | datetime | optional | 本 Sync / Principal Service 上该 push registration 记录的服务端有效期；不表示 APNs / FCM / WebPush provider token 自身过期时间 |
+| `revision` | integer | required | 本次原子提交的通道版本。 |
+| `accepted_event_id` | EventId | required | 已接纳的设备原签事件标识。 |
 
-**`push_target_id` 响应约束（normative）**：注册成功响应 MUST 携带服务端按 §2.2 派生的 `push_target_id`，这是调用方取得该伪名的唯一契约通路。`/_arkret/edge/push/notify` 的调用方 MUST 使用该值作为 `notification.push_target_id`，MUST NOT 自行推导、改造或复用其它标识；设备 MUST 以该值为准写入 / 核对 `ak.device.push_route` actor-private state（见 [`../crypto-media/device-lifecycle.md`](../crypto-media/device-lifecycle.md) §5.6）。
+**授权与回执**：设备只能从注册响应取得站端派生的 `push_target_id`。原签事件不得携带该伪名，网关交接和通知按 §2.2 使用站端派生值。注册成功还 MUST 返回此次接受的 `accepted_event_id` 与正整数 `revision`。
 
 **`registration_id` 生命周期（normative）**：Station 为每次新 provider route、token 轮换或替代注册生成新的、至少 128-bit entropy 的 `registration_id`；不得复用已终局撤销的值。它只在同一 `(source Station, destination Gateway)` 信任关系内定址一份 immutable installation，不进入 notify。替代安装通过 §3.4 的 `supersedes_registration_id` 精确指向当前前驱；这条 immutable-id 链只排序 Gateway 外部副作用，不参与、覆盖或成为 `ak.device.push_route` 的 `server_revision_cas` 权威。
 
@@ -111,7 +121,7 @@ Push registration 的作用域是认证 session 的完整 `AccountId`。客户�
 ### 3.2 注销接口
 
 ```
-POST /_arkret/edge/push/unregister-device
+POST /_arkret/edge/push/device-registrations/unregister
 ```
 
 请求字段：
@@ -119,6 +129,7 @@ POST /_arkret/edge/push/unregister-device
 | 字段 | 类型 | 必填 | 说明 |
 |------|------|------|------|
 | `registration_id` | opaque string | required | 原注册响应中的确切安装号，账号与设备由当前会话确定 |
+| `event` | EventEnvelope | required | 当前设备签署的 `ak.device.push_route` 撤销事件，绑定本次原安装号。 |
 
 成功响应固定为 HTTP 204 且没有 entity body；注册不存在也必须按同一幂等成功处理。不得返回 JSON 占位对象。共享权威状态部署必须先原子提交本地终局注销；使用 §3.4 公共 Gateway 交接的部署还必须取得该 Gateway 对 exact `registration_id` 的 durable revoked receipt 后才可返回 204。Gateway 不可达时 Station 保留 durable revoke intent 并返回失败/可重试响应，不得以 204 伪装远端已经删除。 按原安装号精确重试，异主体统一无内容成功且零写入。已知未决不可当作缺失。签名替代收据及其原请求摘要能证明前驱已终结时无需重复撤销。不得清理后继。
 
@@ -126,7 +137,7 @@ POST /_arkret/edge/push/unregister-device
 
 设备注册和注销由认证 `AccountId.station_id` 对应的 Station 提供；Gateway 的服务身份、`service_signature` 或 `push_gateway` profile 不授予账号 self-service 注册权。Push 对 Station 仍是可选能力；声明 `ak.operation_bundle.station.push.v1` 时 MUST 同时实现 §3.1 与 §3.2，不提供 `notify`。`push_gateway` 角色通过 `ak.operation_bundle.push_gateway.http_notify.v1` 提供 §5 的 `notify`。同一部署可以同时运行两种角色，但 MUST 按 `ServiceDescribe.service_kind` 分别声明角色及操作束；共享进程或 URL 不合并两种授权。
 
-Gateway MUST 在 durable 接管前取得与 `(registration_id, push_target_id, device_id)` 精确匹配的有效注册、注册 Station 身份、被授权的通知来源、provider 路由与设备 opt-in；不得把请求中的 `device_id`、`push_target_id` 或 `Destination-Service-ID` 当成注册证明。`notification.devices[]` 仍仅携带 `device_id`，不得恢复 provider token、app id、注册身份或 opt-in 镜像。
+Gateway MUST 在 durable 接管前取得与 `(registration_id, push_target_id, device_id)` 精确匹配的有效注册、注册 Station 身份、被授权的通知来源、provider 路由与设备 opt-in；不得把请求中的 `device_id`、`push_target_id` 或 `Destination-Service-ID` 当成注册证明。`devices[]` 仍仅携带 `device_id`，不得恢复 provider token、app id、注册身份或 opt-in 镜像。
 
 current-v1 有两条且仅有两条注册状态交付路径：同一受信部署中的 Station 与 Gateway 访问同一权威耐久注册状态；或 Station 按 §3.4 调用公共 Gateway 的标准 registration handoff。前者属于部署内部存储边界，不要求特定数据库；后者把 Gateway 明确纳入仅限 provider route 处理的受信数据处理边界。两者都不得复制 AccountId、principal、Realm 或用户 session，且注册更新、注销、设备撤销、过期与 provider 失效回收 MUST 对 Gateway 的后续接管生效；旧注册不得因 worker、缓存或延迟请求复活。
 
@@ -134,7 +145,7 @@ current-v1 有两条且仅有两条注册状态交付路径：同一受信部署
 
 ### 3.4 受信公共 Gateway 注册交接（normative）
 
-提供注册交接的 Push Gateway MUST 同时广告并提供 `ak.open.service.read.resolution.v1`，供首次注册按目标 Service 验证其服务身份。
+提供注册交接的 Push Gateway MUST 同时广告并提供 `ak.open.service.resolution.resource.get.v1`，供首次注册按目标 Service 验证其服务身份。
 
 独立存储的公共 Gateway 通过以下 HTTP-only operation 接收 Station 的注册 desired state：
 
@@ -144,14 +155,22 @@ POST /_arkret/edge/push/registrations/apply
 
 请求必须使用 [`../sync/service-http-binding.md`](../sync/service-http-binding.md) §8 的 HTTP Message Signature；签名覆盖 exact `Source-Service-ID`、`Destination-Service-ID` 与 `Content-Digest`。来源必须是完成 §3.1 exact AccountId 认证并预先与 Gateway 建立 tenant trust 的 Station；目标必须是该 Station 选择并验证的 exact Gateway service DID。用户 session grant、AccountId、principal、Realm、Strand、Message、Event、handle 与设备 DID URL 均不得进入请求或收据。
 
-active desired state 是闭合 whole-value：`registration_id`、`push_target_id`、`device_id`、`state="active"`、`push_key`、可选 `platform` / `app_id`、显式 `visible_notification_opt_in`、可选 `expires_at`，以及替代时的 `supersedes_registration_id`。revoked desired state 只携 `registration_id`、`push_target_id`、`device_id` 与 `state="revoked"`；不得回携 token、app、opt-in 或替代值。此最小合同只授权 authenticated `Source-Service-ID` Station 为该 installation 调用 notify；不得从 profile、相同运营方、目的 header 或 body 字段推导其它 delegated notification source。
+active desired state 是闭合 whole-value：`registration_id`、`push_target_id`、`device_id`、`state="active"`、`push_key`、可选 `platform` / `app_id`、显式 `visible_notification_opted_in`、可选 `expires_at`，以及替代时的 `supersedes_registration_id`。revoked desired state 只携 `registration_id`、`push_target_id`、`device_id` 与 `state="revoked"`；不得回携 token、app、opt-in 或替代值。此最小合同只授权 authenticated `Source-Service-ID` Station 为该 installation 调用 notify；不得从 profile、相同运营方、目的 header 或 body 字段推导其它 delegated notification source。
 
 公共 Gateway 是受信的 provider-route 数据处理方，但不是 Account Authority：
 
+Station 向网关发送注册交接和通知时使用 `ak.http_signature.scenario.push_gateway_delivery.v1`，不能复用用户会话或其他服务的授权。
+
+<!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.push_gateway_delivery.v1 -->
+- 必签 `@method`、`@target-uri`、`@authority`、`source-service-id`、`destination-service-id` 与 `content-digest`。
+- 跨域追加 `source-trust-domain`、`destination-trust-domain`，要求或携带幂等头时追加 `idempotency-key`。
+<!-- END ak-http-signature-covered-set -->
+
 - Gateway 必须以 authenticated `Source-Service-ID` 为顶层 tenant partition；同名 `registration_id` 在不同 Station 下是不同对象。数据库键、加密密钥、worker 队列、cache、备份、管理员访问与删除任务都必须保持该分区。
 - `push_key` 只可进入该 tenant 的 provider adapter 与必要的加密静态存储；不得进入应用日志、访问日志、审计正文、metrics label、trace、crash report、receipt 或跨 tenant token/dedup 索引。Gateway 不得比较或合并两个 Station 的 provider token。这里选择的是运营信任和强租户隔离，不声称 Gateway 对重复 provider token 具有密码学不可见性。
-- apply_registration 按 canonical_hash / full_body 去重，不携 notify 的幂等头。精确重放返回原签收据。不同请求另核 (authenticated Source-Service-ID, registration_id) 生命周期，首次 active 原子安装，仅允许原绑定匹配的 active → revoked 终局转换。原地改写 token 或路由返回 `duplicate_conflict` 且零修改。revoked 是该 key 的永久终局；删除私密 route 后仍保留最小 source/key/request-digest/outcome high-water，延迟 active 不得复活。
-- active 携 `supersedes_registration_id` 时，Gateway 必须在一个事务中确认该前驱是同 source tenant、同 device 的当前 active registration，终局 tombstone 前驱并安装新值；前驱缺失、已由其它 successor 替代、错 device、错 Gateway 或新路由与其它活动安装不可区分 或跨 tenant 一律冲突且零修改。初始安装不得携该字段。token 轮换和 opt-in 改变都走新 registration + exact supersedes，不做旧值 patch。 旧 target 仅取自前驱，换盐允许新旧伪名不同。原地改写禁止，单项撤销仍须精确匹配原 target。跨网关分别结束和建立，不转投旧通知。
+- `apply_registration` 按 `canonical_hash / full_body` 去重，精确重试返回原签回执，不表示该安装仍然活动。已知安装仅接受原租户、设备和目标匹配的终局撤销。对授权来源从未安装的精确安装号也必须原子建立撤销墓碑并返回签名回执。错绑不得改写其他安装。永久保留最小租户、安装号、请求摘要及终局高水位，删除私密材料后也禁止重新激活。
+- 同一租户、安装号与精确 active 请求的安装和确定性拒绝必须串行决议并持久去重。只有已冻结且可认证、可关联至该请求的终态拒绝才能触发 §3.1 围栏。即使碰撞条件随后消失，迟到的同体重试也不得转为成功并替换前驱。已成功请求重放原回执，不得因当前前驱已终结而改判失败。网络错误、验签失败或无法确定结果不冻结为业务拒绝。不同请求体不得覆盖原决议。拒绝去重仅存最小摘要及结果，不产生安装或前驱写入。
+- active 携 `supersedes_registration_id` 时，Gateway 必须在一个事务中确认该前驱是同 source tenant、同 device 的当前 active registration，终局 tombstone 前驱并安装新值；前驱缺失、已由其它 successor 替代、错 device、错 Gateway 或新路由与其它活动安装不可区分 或跨 tenant 均零修改。不存在、已撤销或已替代的同租户前驱返回 `failed_precondition`；绑定错配、同号异体或路由碰撞返回 `duplicate_conflict`，不得据此断言前驱已失效。初始安装不得携该字段。token 轮换和 opt-in 改变都走新 registration + exact supersedes，不做旧值 patch。 旧 target 仅取自前驱，换盐允许新旧伪名不同。原地改写禁止，单项撤销仍须精确匹配原 target。跨网关分别结束和建立，不转投旧通知。
 - 成功前 Gateway 必须完成 durable commit，再返回 `push_registration_installation_receipt`。收据绑定 exact request digest、source Station、destination Gateway、registration、target、device、state 与 stored time，并由 Gateway DID detached JWS 签名；它不重复 provider route。Station 必须验证签名与全部回显并 durable 保存后，才可把该 route 视为可用。
 - Gateway 已提交而 Station 未收到响应时，Station 重放同一 body并取得原收据；Station 未取得有效收据时不得报告可用。注销、设备撤销、到期和 provider invalidation 必须停止 Station 产生新的 notify，并驱动同一 registration 的 terminal tombstone；Gateway 一旦提交 tombstone，旧 worker、cache、重放或乱序 active 均不得投递。Gateway 提交 tombstone 前已经 durable 接管的 provider attempt MAY 完成；这条有界在途窗口不是新通知授权，也不得延长或重建 registration。
 
@@ -374,9 +393,9 @@ Station sync surface 不读取 encrypted `ak.push_rules`，在 E2EE Realm 中也
 
 1. **完整链客户端求值**：v1 每条 push rule 都 MUST 声明 `evaluation_locus="client"`。客户端被唤醒并同步后，必须从最高优先级开始对**完整有序链**重新求值，直到第一条匹配；不得只评估某个“未解析子集”，也不得把服务端 coarse gate 的结果当作链中已匹配规则。客户端在本地决定是否触发系统 banner、桌面提示或声音；Station sync surface 不参与用户规则匹配。
 2. **Server fallback notify**：E2EE Realm 中，针对 client-side rule，Station sync surface MUST 走 Realm policy 声明的保守 wakeup 策略。`wakeup_default` 取值为 `wakeup_for_all_messages` / `batch_wakeup` / `no_notification`，缺省为 `batch_wakeup`。**术语区分（normative）**：此处 Realm policy 字段 `wakeup_default`（决定 server 在无法解密 client-side rule 时**是否 / 以何种频次唤醒**的策略枚举）与 [`../overview/glossary.md`](../overview/glossary.md) "Push terminology layering" 中作为 **payload disclosure class** 的 Wakeup（即 `ak.profile.push_gateway.blind_wakeup.v1` 等 wakeup 信封 profile，决定 payload 可见性等级）处于**两个不同语义轴**，不得互换：`wakeup_default` 不改变 payload disclosure class，blind_wakeup 信封约束（§2.2 / §5.1）在任何 `wakeup_default` 取值下仍然适用。高隐私与 audited Realm SHOULD 使用 `no_notification` 或 `batch_wakeup`。服务部署对某 route 应用 `ak.profile.traffic_metadata_hardened.v1` 时，该 route MUST 使用 `batch_wakeup` 或 `no_notification`，并按该 profile 的 `push_wakeup_mode` 与 retry cadence padding 参数执行；这不构成 Realm profile activation。客户端被唤醒后本地解密、本地评估 client-side rule，再决定显示哪个通知 surface（普通 banner / 高亮 banner / 静默处理）。若 `wakeup_default=no_notification`，server 不得因为无法解密 client-side rule 而单独唤醒，只能等待客户端下次 sync 或命中 server-side opaque routing token。
-3. **降级标记**：Station sync surface 在 push payload 中携带 `evaluation_locus_unresolved=true`，让客户端知道"我已经被 wakeup 但匹配尚未在 server 端确定"。客户端 MUST 完成本地评估后才决定是否进入用户感知的通知 surface；不得仅凭 wakeup 就在 system tray 弹出。
+3. **降级标记**：Station sync surface 在 push payload 中携带 `evaluation_locus_resolved=false`，让客户端知道"我已经被 wakeup 但匹配尚未在 server 端确定"。客户端 MUST 完成本地评估后才决定是否进入用户感知的通知 surface；不得仅凭 wakeup 就在 system tray 弹出。
 4. **明文 hint 限制**：E2EE Realm 中，`push_hint` MUST NOT 包含会让 push gateway 间接获得规则匹配信息的字段（例如 "matched_keyword: 'urgent'"）。默认 `blind_wakeup` 下，hint 只能携带固定枚举字段（`new_message` / `incoming_call` / `mention_self`）或 `l10n_key`，不能携带匹配到的具体内容。即使 Realm policy 把 push gateway 列入 `plaintext_visible_services`，也只允许进入 §5.1 的 `visible_notification` profile；不得把该授权解释为放宽 `blind_wakeup` 的 metadata 限制。
-5. **限速降级**：E2EE Realm + client-side rule 多的 client 在高消息量场景会被持续 wakeup，电池负担显著。客户端 MUST 暴露 `aggressive_wakeup_threshold`（默认每 60 秒 ≤ 30 次）；超过阈值后切换到批量 wakeup 模式，Station sync surface 把多个 wakeup 合并为单个 batch wakeup（仍携带 `evaluation_locus_unresolved=true`），客户端醒来一次评估全部待处理 Event。
+5. **限速降级**：E2EE Realm + client-side rule 多的 client 在高消息量场景会被持续 wakeup，电池负担显著。客户端 MUST 暴露 `aggressive_wakeup_threshold`（默认每 60 秒 ≤ 30 次）；超过阈值后切换到批量 wakeup 模式，Station sync surface 把多个 wakeup 合并为单个 batch wakeup（仍携带 `evaluation_locus_resolved=false`），客户端醒来一次评估全部待处理 Event。
 6. **Mention 保持端到端加密**：v1 不定义专用 mention recipient token、routing sidecar、注册表或服务端等值比较。E2EE mention 只能留在 ciphertext 中；Station 一律按第 1-5 步 blind / batch wakeup，客户端同步、解密后本地判断 mention 与展示。任何专用 mention routing wire 输入均必须 schema reject。
 
 明确禁止：
@@ -398,32 +417,28 @@ POST /_arkret/edge/push/notify
 
 | 字段 | 类型 | 必填 | 说明与约束 |
 |------|------|------|------|
-| `notification` | object | required | 推送通知对象。 |
-| `notification.push_target_id` | `PushTargetId` | required | per-(account_id, device, push_route) pairwise pseudonym（见 [`crypto-media/device-lifecycle.md` §5.6](../crypto-media/device-lifecycle.md)）。MUST NOT 是 AccountId、principal DID、device verification-method DID URL、handle 或可跨 Realm / Station 上下文关联的稳定 ID。 |
-| `notification.wakeup_kind` | string | required | 粗粒度唤醒类别，封闭枚举 `message` / `mention` / `assignment` / `schedule` / `reaction` / `call_invite` / `reminder` / `scheduled_send` / `expiry_invalidation`（与 §2.2 一致；后三者为 Phase-P2 生产力唤醒）；只是粗粒度提示，不带 Realm / sender 信息。 |
-| `notification.push_hint` | string | optional | 受信通知服务提供的脱敏提示形态选择器，与 `wakeup_kind` 是不同字段：`blind_wakeup` 下其封闭枚举为 `new_message` / `incoming_call` / `mention_self`（见 §4.5），或哨兵值 `l10n_key`。**`l10n_key` 是「形态选择器」而非字面展示 token**：当 `push_hint == "l10n_key"` 时，实际本地化键 MUST 由独立字段 `push_hint_l10n_key` 承载（不得把 l10n key 直接塞进 `push_hint` 值）。不得包含正文、sender DID / handle、Realm id / 名称、Strand / Message id、reaction 实际值或 stable correlation key。 |
-| `notification.push_hint_l10n_key` | string | conditional | 仅当 `push_hint == "l10n_key"` 时出现且 MUST 提供；承载实际本地化键 token（如 `push.new_message`），由客户端在解密后用于本地渲染。MUST NOT 携带正文或任何识别性 metadata。 |
-| `notification.evaluation_locus_unresolved` | boolean | optional | 客户端规则待求值信号（见 §4.5 第 3 步）：为 `true` 表示设备已被唤醒，但完整用户规则链尚未在客户端求值。纯本地评估信号，不携带 metadata。 |
-| `notification.counts` | object | optional | 未读数、未接来电数等计数。**`blind_wakeup` 下约束（normative）**：绝对未读数是活动侧信道，会让 provider 推断用户的累计活跃度，且 §2.2 已将"未读绝对计数明文"列入 `push_hint` MUST NOT 清单；为避免该 MUST NOT 被本字段架空，`blind_wakeup` 下 counts **MUST NOT** 携带明文绝对未读数。counts MUST 改用以下形态之一：粗粒度布尔 badge（如"有/无新内容"）、`unread_increment_count` 增量，或按 Realm policy 声明粒度 **bucket 化**的未读数。**封闭默认 bucket grid（normative）**：采用 bucket 化形态时，未声明 policy grid 的实现 MUST 使用封闭默认 grid `1` / `2-5` / `6-20` / `21+`（与 [`discovery-directory.md` §3](./discovery-directory.md) member_count bucket 同为协议固定枚举，使迟滞带宽有可计算基准）。policy MAY 声明更细或更粗的自定义 grid，但 MUST 是封闭枚举（请求方收到不在 grid 内的 bucket 字符串 MUST 视作不合规并丢弃），不得使用开放 / 无界粒度——否则下方迟滞带宽公式（依赖"相邻有限 bucket 跨度"）无可计算基准。无论何种形态，counts MUST NOT 跨 `push_target_id` 关联，也不得用于在 provider 侧重建跨 Realm 累计活动画像。**边界振荡侧信道（normative）**：与 [`discovery-directory.md` §3](./discovery-directory.md) member_count bucket 同理，真实未读数在两个 bucket 边界附近抖动时，provider 反复观察 bucket 翻转可逼近精确计数。因此采用 bucket 化形态时，bucket 输出 MUST 带迟滞（hysteresis）且最小驻留时间：bucket 一旦切换，MUST 在 policy 声明或本段默认的最小驻留窗口内保持稳定，不得在边界两侧逐次 notify 即翻转；实现 MUST 仅在真实计数越过 bucket 边界并持续超过 policy 声明或本段默认的迟滞带宽后才切换输出 bucket。默认最小驻留窗口与默认迟滞带宽复用 [`discovery-directory.md` §3](./discovery-directory.md) member_count bucket 口径：最小驻留窗口 MUST ≥ max(当前通知聚合窗口、provider 可观察刷新间隔)；默认迟滞带宽 = max(2, ceil(相邻有限 bucket 跨度较小者 × 0.10))，其中 bucket"跨度"按**含端点计数**（`upper − lower + 1`）计算，与 [`discovery-directory.md` §3](./discovery-directory.md) 同口径（如 `501-2000` 跨度 = 1500）；开放上界 bucket（如 `21+`）以前一个有限 bucket 的跨度为参照基数（默认 grid 下 `6-20` 跨度 = 15，故 `21+` 参照基数 = 15）。policy MAY 声明更大的绝对值或比例，但不得低于该默认值；声明 0 或更小值 MUST 按不合规处理。`unread_increment_count` 与布尔 badge 形态不受 bucket 迟滞约束（前者只传增量、后者不暴露绝对量级）。 |
-| `notification.devices` | object[] | required | 非空且唯一的 `{device_id}` 集合；重复 device_id MUST `schema_violation`。路由参数和 visible opt-in 仅从当前已认证设备注册解析，不接受 notify 覆盖。 |
-| `notification.devices[].device_id` | id:device | required | 目标设备的 typed device id，与 `ak.edge.push.command.register_device.v1` 注册时使用的同一 id。它与 `notification.push_target_id` 组成本次 notify 的逐项身份，§5.2 响应即以此定址；协议不存在第三套 route identity。 |
-| `notification.route_tokens` | object | optional（routing-stripped） | gateway-internal opaque token 集合，blind 与 visible 通知共有。第三方 Push Gateway 只可把 token 用作路由、去重、熔断和等值比较输入；token 由接收 Sync / Principal Service 生成，并绑定完整 `account_id`、Push Gateway service DID、用途、scope 与 salt epoch。其下所有字段 **MUST 在出 provider 前 strip，MUST NOT 转发给 provider**。 |
-| `notification.route_tokens.realm_route_token` | string | optional（routing-stripped） | Realm 级路由 / 去重 / 熔断 token；不得是 Realm id 或可逆 Realm id 编码。 |
-| `notification.route_tokens.scope_route_token` | string | optional（routing-stripped） | effective Realm scope 的 opaque token；不得携带`effective_scope` 对象或其它可识别 scope 原文。 |
-| `notification.event_id` | id:event | visible-only required | profile-gated Event id。仅 visible notification 形态必填，绝不进 blind 或 provider 出向 payload。 |
-| `notification.realm_id` | id:realm | visible-only required | profile-gated Realm id。仅 visible notification 形态必填，绝不进 blind 或 provider 出向 payload。 |
-| `notification.sender_actor_id` | ActorId | visible-only required | profile-gated 发送者的完整 Actor identity。仅 visible notification 形态必填，绝不进 blind 或 provider 出向 payload；不得降格为 principal DID。 |
-| `notification.strand_id` | id:strand | visible-only | profile-gated Strand id。绝不进 blind。 |
-| `notification.message_id` | id:message | visible-only | profile-gated Message id。绝不进 blind。 |
-| `notification.sender_actor_display_name` | string | visible-only | profile-gated 发送者显示名。绝不进 blind（§2.2 已列入 MUST NOT 清单）。 |
-| `notification.strand_title` | string | visible-only | profile-gated Strand 标题。绝不进 blind。 |
-| `notification.realm_title` | string | visible-only | profile-gated Realm 安全边界可读标签。绝不进 blind。 |
-| `notification.user_is_target` | boolean | visible-only | profile-gated：当前接收用户是否为定向目标。绝不进 blind。 |
-| `notification.priority` | string | visible-only | profile-gated 优先级提示（如 `low`）。绝不进 blind。 |
-| `notification.membership` | string | visible-only | profile-gated 接收用户的成员关系状态。绝不进 blind。 |
-| `event_kind` | string | optional | 顶层（与 `notification` 并列）：源 Event kind（如 `ak.message.create`），供 gateway 将已登记的 Agent 生命周期 / actor-private kind 路由为 no-fanout ack。该分支 MUST 返回 200 且逐 device 返回 `gateway_status="duplicate"`，表示本次无需新投递；首次收到也不得伪报新 durable route 接管或触发 provider。粗粒度路由选择器，不带 Realm / sender / event 识别字段。 |
-| `reason_code` | string | optional | 顶层：caller 提供的 wire-safe reason code。well-known 值 `historical_only` 标记诊断重放（非新事件），**MUST NOT** 触发新 push fanout。gateway 仍返回 200，且响应 **MUST 满足 §5.2 的逐项守恒**：`notification.devices[]` 的每个 `device_id` 恰好对应一条 `outcomes[]` 项，其 `gateway_status="duplicate"`（未产生新投递的幂等 ack），MUST NOT 返回空 `outcomes[]`。其它取值仅在操作显式定义处被接受。 |
-| `audit_envelope` | object | optional | 顶层：`ak.audit.accessed` 信封路由片段（`{access_kind, late_recovery_original_event_id?}`）。present 时该请求是审计管线事件（如 `e2ee_late_recovery` 访问通知）而非 push notify：gateway 写审计事件、回 200、跳过整条 push 管线。 |
+| `push_target_id` | `PushTargetId` | required | per-(account_id, device, push_route) pairwise pseudonym（见 [`crypto-media/device-lifecycle.md` §5.6](../crypto-media/device-lifecycle.md)）。MUST NOT 是 AccountId、principal DID、device verification-method DID URL、handle 或可跨 Realm / Station 上下文关联的稳定 ID。 |
+| `wakeup_kind` | string | required | 粗粒度唤醒类别，封闭枚举 `message` / `mention` / `assignment` / `schedule` / `reaction` / `call_invite` / `reminder` / `scheduled_send` / `expiry_invalidation`（与 §2.2 一致；后三者为 Phase-P2 生产力唤醒）；只是粗粒度提示，不带 Realm / sender 信息。 |
+| `push_hint` | string | optional | 受信通知服务提供的脱敏提示形态选择器，与 `wakeup_kind` 是不同字段：`blind_wakeup` 下其封闭枚举为 `new_message` / `incoming_call` / `mention_self`（见 §4.5），或哨兵值 `l10n_key`。**`l10n_key` 是「形态选择器」而非字面展示 token**：当 `push_hint == "l10n_key"` 时，实际本地化键 MUST 由独立字段 `push_hint_l10n_key` 承载（不得把 l10n key 直接塞进 `push_hint` 值）。不得包含正文、sender DID / handle、Realm id / 名称、Strand / Message id、reaction 实际值或 stable correlation key。 |
+| `push_hint_l10n_key` | string | conditional | 仅当 `push_hint == "l10n_key"` 时出现且 MUST 提供；承载实际本地化键 token（如 `push.new_message`），由客户端在解密后用于本地渲染。MUST NOT 携带正文或任何识别性 metadata。 |
+| `evaluation_locus_resolved` | boolean | optional | 规则已求值时为 `true`；仍待客户端求值时为 `false`。缺省不得推断已求值。 |
+| `counts` | object | optional | 未读数、未接来电数等计数。**`blind_wakeup` 下约束（normative）**：绝对未读数是活动侧信道，会让 provider 推断用户的累计活跃度，且 §2.2 已将"未读绝对计数明文"列入 `push_hint` MUST NOT 清单；为避免该 MUST NOT 被本字段架空，`blind_wakeup` 下 counts **MUST NOT** 携带明文绝对未读数。counts MUST 改用以下形态之一：粗粒度布尔 badge（如"有/无新内容"）、`unread_increment_count` 增量，或按 Realm policy 声明粒度 **bucket 化**的未读数。**封闭默认 bucket grid（normative）**：采用 bucket 化形态时，未声明 policy grid 的实现 MUST 使用封闭默认 grid `1` / `2-5` / `6-20` / `21+`（与 [`discovery-directory.md` §3](./discovery-directory.md) member_count bucket 同为协议固定枚举，使迟滞带宽有可计算基准）。policy MAY 声明更细或更粗的自定义 grid，但 MUST 是封闭枚举（请求方收到不在 grid 内的 bucket 字符串 MUST 视作不合规并丢弃），不得使用开放 / 无界粒度——否则下方迟滞带宽公式（依赖"相邻有限 bucket 跨度"）无可计算基准。无论何种形态，counts MUST NOT 跨 `push_target_id` 关联，也不得用于在 provider 侧重建跨 Realm 累计活动画像。**边界振荡侧信道（normative）**：与 [`discovery-directory.md` §3](./discovery-directory.md) member_count bucket 同理，真实未读数在两个 bucket 边界附近抖动时，provider 反复观察 bucket 翻转可逼近精确计数。因此采用 bucket 化形态时，bucket 输出 MUST 带迟滞（hysteresis）且最小驻留时间：bucket 一旦切换，MUST 在 policy 声明或本段默认的最小驻留窗口内保持稳定，不得在边界两侧逐次 notify 即翻转；实现 MUST 仅在真实计数越过 bucket 边界并持续超过 policy 声明或本段默认的迟滞带宽后才切换输出 bucket。默认最小驻留窗口与默认迟滞带宽复用 [`discovery-directory.md` §3](./discovery-directory.md) member_count bucket 口径：最小驻留窗口 MUST ≥ max(当前通知聚合窗口、provider 可观察刷新间隔)；默认迟滞带宽 = max(2, ceil(相邻有限 bucket 跨度较小者 × 0.10))，其中 bucket"跨度"按**含端点计数**（`upper − lower + 1`）计算，与 [`discovery-directory.md` §3](./discovery-directory.md) 同口径（如 `501-2000` 跨度 = 1500）；开放上界 bucket（如 `21+`）以前一个有限 bucket 的跨度为参照基数（默认 grid 下 `6-20` 跨度 = 15，故 `21+` 参照基数 = 15）。policy MAY 声明更大的绝对值或比例，但不得低于该默认值；声明 0 或更小值 MUST 按不合规处理。`unread_increment_count` 与布尔 badge 形态不受 bucket 迟滞约束（前者只传增量、后者不暴露绝对量级）。 |
+| `devices` | object[] | required | 非空且唯一的 `{device_id}` 集合；重复 device_id MUST `schema_violation`。路由参数和 visible opt-in 仅从当前已认证设备注册解析，不接受 notify 覆盖。 |
+| `devices[].device_id` | id:device | required | 目标设备的 typed device id，与 `ak.edge.push.device_registration.command.register.v1` 注册时使用的同一 id。它与 `push_target_id` 组成本次 notify 的逐项身份，§5.2 响应即以此定址；协议不存在第三套 route identity。 |
+| `route_tokens` | object | optional（routing-stripped） | gateway-internal opaque token 集合，blind 与 visible 通知共有。第三方 Push Gateway 只可把 token 用作路由、去重、熔断和等值比较输入；token 由接收 Sync / Principal Service 生成，并绑定完整 `account_id`、Push Gateway service DID、用途、scope 与 salt epoch。其下所有字段 **MUST 在出 provider 前 strip，MUST NOT 转发给 provider**。 |
+| `route_tokens.realm_route_token` | string | optional（routing-stripped） | Realm 级路由 / 去重 / 熔断 token；不得是 Realm id 或可逆 Realm id 编码。 |
+| `route_tokens.scope_route_token` | string | optional（routing-stripped） | effective Realm scope 的 opaque token；不得携带`effective_scope` 对象或其它可识别 scope 原文。 |
+| `event_id` | id:event | visible-only required | profile-gated Event id。仅 visible notification 形态必填，绝不进 blind 或 provider 出向 payload。 |
+| `realm_id` | id:realm | visible-only required | profile-gated Realm id。仅 visible notification 形态必填，绝不进 blind 或 provider 出向 payload。 |
+| `sender_actor_id` | ActorId | visible-only required | profile-gated 发送者的完整 Actor identity。仅 visible notification 形态必填，绝不进 blind 或 provider 出向 payload；不得降格为 principal DID。 |
+| `strand_id` | id:strand | visible-only | profile-gated Strand id。绝不进 blind。 |
+| `message_id` | id:message | visible-only | profile-gated Message id。绝不进 blind。 |
+| `sender_actor_display_name` | string | visible-only | profile-gated 发送者显示名。绝不进 blind（§2.2 已列入 MUST NOT 清单）。 |
+| `strand_title` | string | visible-only | profile-gated Strand 标题。绝不进 blind。 |
+| `realm_title` | string | visible-only | profile-gated Realm 安全边界可读标签。绝不进 blind。 |
+| `user_is_target` | boolean | visible-only | profile-gated：当前接收用户是否为定向目标。绝不进 blind。 |
+| `priority` | string | visible-only | profile-gated 优先级提示（如 `low`）。绝不进 blind。 |
+| `membership` | string | visible-only | profile-gated 接收用户的成员关系状态。绝不进 blind。 |
 
 `blind_wakeup` 下上述最小化义务覆盖 `counts` 内的所有绝对活动计数，包括未读数与未接来电数；`badge` 与 `missed_call` 均只能使用布尔存在标志或 policy 声明的封闭 bucket 字符串，MUST NOT 发送明文绝对计数。`unread_increment_count` 是唯一允许的有界增量形态，不得被解释为累计总数。
 
@@ -432,11 +447,11 @@ POST /_arkret/edge/push/notify
 **Notify body / product-private body / provider payload 三层边界（normative）**：
 
 1. `/_arkret/edge/push/notify` 请求体只承载本节表中定义的协议字段，且由 `push-operations.schema.json#/$defs/push_notify_request_body` 的闭合 schema 约束。产品内部 UI 草稿、DND/snooze 状态、push rule 明文、provider adapter 原始字段、APNs/FCM/WebPush 私有 body、`provider_payload`、`content` 或 `content_*` preview 字段 **MUST NOT** 进入该协议 body；实现需要这些信息时，只能在调用方产品私有进程内完成求值，并把结果压缩成本节定义的 `wakeup_kind` / `push_hint` / `reason_code` / `route_tokens` 等最小协议字段。
-2. Product-private body 是调用方服务内部状态，不是 Arkret v1 wire surface。它 MAY 包含本地化资源键、UI 文案模板、静默时段、snooze target 或 provider adapter 配置，但这些字段 MUST 在进入 `ak.edge.push.command.notify.v1` 前被消费或丢弃。不得通过 `notification.extra`、`content`、`payload`、`data`、`provider_payload` 或任何自由对象把 product-private body 透传给 Push Gateway。
+2. Product-private body 是调用方服务内部状态，不是 Arkret v1 wire surface。它 MAY 包含本地化资源键、UI 文案模板、静默时段、snooze target 或 provider adapter 配置，但这些字段 MUST 在进入 `ak.edge.push.command.notify.v1` 前被消费或丢弃。不得通过 `extra`、`content`、`payload`、`data`、`provider_payload` 或任何自由对象把 product-private body 透传给 Push Gateway。
 3. Provider payload 是 Push Gateway 对 APNs / FCM / WebPush / OEM provider 的出向请求；它由 gateway 根据已验证的 notify body 重新构造。默认 `blind_wakeup` 下 provider payload 的允许集合是 `push_target_id`、`wakeup_kind`、合规的 `push_hint` / `push_hint_l10n_key`、最小化 counts 以及 provider 必需的不可链接 collapse key；`route_tokens`、`reason_code`、`event_kind`、`audit_envelope` 和任何 Realm / sender / event / content 字段 MUST 在出 provider 前 strip。
-4. `ak.profile.push_gateway.visible_notification.v1` 只放宽本表列出的 profile-gated 标题/标签/typed-id 字段，不引入自由正文容器。即使 Realm policy 和设备 opt-in 允许 visible notification，`notification.content`、`body`、`preview`、`summary`、provider-specific `data` 或任意 `content_*` 字段仍不属于 v1 notify body；需要完整标题与正文的客户端 SHOULD 由 blind wakeup 唤醒后本地拉取、解密并渲染。
+4. `ak.profile.push_gateway.visible_notification.v1` 只放宽本表列出的 profile-gated 标题/标签/typed-id 字段，不引入自由正文容器。即使 Realm policy 和设备 opt-in 允许 visible notification，`content`、`body`、`preview`、`summary`、provider-specific `data` 或任意 `content_*` 字段仍不属于 v1 notify body；需要完整标题与正文的客户端 SHOULD 由 blind wakeup 唤醒后本地拉取、解密并渲染。
 
-`notification.event_id`、`notification.realm_id`（client-visible 顶层）、`notification.kind`、`notification.sender_actor_id`、`notification.sender_actor_display_name`、`notification.realm_title`、`notification.strand_title` 等识别字段 **MUST NOT** 出现在 `ak.profile.push_gateway.blind_wakeup.v1`（默认互操作隐私基线）的 payload 中。独立第三方 Push Gateway 的路由输入只能使用顶层 pairwise `push_target_id` 与 `route_tokens`；raw Realm id、`effective_scope`、actor DID allow-list 或其它可识别路由原文不得进入 `/_arkret/edge/push/notify` wire。若某部署确实需要让受信 Push Gateway 承载可见通知，必须声明独立的 `ak.profile.push_gateway.visible_notification.v1` profile，并满足全部条件：
+`event_id`、`realm_id`（client-visible 顶层）、`kind`、`sender_actor_id`、`sender_actor_display_name`、`realm_title`、`strand_title` 等识别字段 **MUST NOT** 出现在 `ak.profile.push_gateway.blind_wakeup.v1`（默认互操作隐私基线）的 payload 中。独立第三方 Push Gateway 的路由输入只能使用顶层 pairwise `push_target_id` 与 `route_tokens`；raw Realm id、`effective_scope`、actor DID allow-list 或其它可识别路由原文不得进入 `/_arkret/edge/push/notify` wire。若某部署确实需要让受信 Push Gateway 承载可见通知，必须声明独立的 `ak.profile.push_gateway.visible_notification.v1` profile，并满足全部条件：
 
 1. Realm policy 显式把该 Push Gateway 列入 `plaintext_visible_services`，且声明允许 `visible_notification`。
 2. 接收设备在其授权状态中显式记录 `visible_notification` opt-in；未 opt-in 的设备 MUST 回退到 `ak.profile.push_gateway.blind_wakeup.v1`。
@@ -446,32 +461,30 @@ POST /_arkret/edge/push/notify
 6. E2EE 默认实现不得依赖该 profile；完整通知标题与正文 SHOULD 由客户端被唤醒、拉取并本地解密后渲染。
 7. `visible_notification` 只放宽本表列出的展示字段，不放宽路由元数据边界；独立第三方 Push Gateway 仍只能接收 opaque route token。与 Sync / Principal Service 同一运营、日志、审计和信任边界内的 co-resident gateway 可以在实现内部使用 raw id，但这些 raw id 不属于 Arkret edge notify wire。
 
-默认 blind wakeup 请求示例：
+请求体直接为通知对象，以 `wakeup_kind` 和对应的披露约束校验，不加 `notification` 外层。禁止夹带内部判定信息 `event_kind`、`reason_code` 和 `audit_envelope`。默认 blind wakeup 请求示例：
 
 ```json schema=schemas/push-operations.schema.json#/$defs/push_notify_request_body
 {
-  "notification": {
-    "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
-    "wakeup_kind": "message",
-    "counts": {
-      "badge": "2-5",
-      "missed_call": false
+  "push_target_id": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8",
+  "wakeup_kind": "message",
+  "counts": {
+    "badge": "2-5",
+    "missed_call": false
+  },
+  "devices": [
+    {
+      "device_id": "ak:device:0192f3a1-4c2b-7d5e-9f10-2a3b4c5d6e7f"
     },
-    "devices": [
-      {
-        "device_id": "ak:device:0192f3a1-4c2b-7d5e-9f10-2a3b4c5d6e7f"
-      },
-      {
-        "device_id": "ak:device:0192f3a1-4c2b-7d5e-b021-3c4d5e6f7a8b"
-      }
-    ]
-  }
+    {
+      "device_id": "ak:device:0192f3a1-4c2b-7d5e-b021-3c4d5e6f7a8b"
+    }
+  ]
 }
 ```
 
 ### 5.2 响应
 
-响应对 `notification.devices[]` **逐项守恒**：每个输入 `device_id` 在 `outcomes[]` 中恰好出现一次。
+响应对 `devices[]` **逐项守恒**：每个输入 `device_id` 在 `outcomes[]` 中恰好出现一次。
 
 ```json schema=schemas/push-operations.schema.json#/$defs/push_notify_response_body
 {
@@ -494,16 +507,16 @@ POST /_arkret/edge/push/notify
 
 | 字段 | 类型 | 必填 | 说明与约束 |
 |------|------|------|------|
-| `push_target_id` | `PushTargetId` | required | 回显 `notification.push_target_id`，MUST 与请求一致。 |
+| `push_target_id` | `PushTargetId` | required | 回显 `push_target_id`，MUST 与请求一致。 |
 | `outcomes` | object[] | required | 逐 device 的 gateway 接管结论，`minItems=1`。 |
-| `outcomes[].device_id` | id:device | required | 对应 `notification.devices[].device_id`。逐项身份是 `(push_target_id, device_id)` 复合键——请求侧已经承载它，响应不引入第三套 route identity。 |
+| `outcomes[].device_id` | id:device | required | 对应 `devices[].device_id`。逐项身份是 `(push_target_id, device_id)` 复合键——请求侧已经承载它，响应不引入第三套 route identity。 |
 | `outcomes[].gateway_status` | string | required | 封闭枚举 `accepted` / `duplicate` / `rejected`。`accepted`=本次请求 durable 接管该 device route；`duplicate`=此前请求已接管，或本操作明确规定 no-fanout ack，本次不产生新投递；`rejected`=未接管。 |
 | `outcomes[].reason_code` | string | conditional | 封闭枚举，`gateway_status=rejected` 时 MUST 出现，否则 MUST 缺席。取值见下表，全部登记于 [`error-code-registry.json`](../../artifacts/registry/error-code-registry.json)。 |
 | `outcomes[].retry_after_ms` | integer | optional | caller 退避毫秒数。仅当 gateway 未接管且 `reason_code` 属 caller-retryable 子集时出现；它的出现是"下一次尝试归调用方"的唯一 wire 信号。 |
 
 **守恒规则（normative）**：
 
-- 对 `notification.devices[]` 中每个 `device_id`，`outcomes[]` 中恰有一项同 `device_id`；
+- 对 `devices[]` 中每个 `device_id`，`outcomes[]` 中恰有一项同 `device_id`；
 - `outcomes[]` MUST NOT 出现请求中不存在的 `device_id`，MUST NOT 重复；
 - **target 级失败 MUST 展开**：未知 `push_target_id`、target 级 policy 拒绝、payload 超限或 profile 不匹配等整体性失败，MUST 为请求中每个 device 各产出一条 `gateway_status=rejected` 且 `reason_code` 相同的 outcome。请求已携带完整 `devices[]`，展开总是可计算，因此协议不定义第二种响应形状，也不设可选定址字段。
 

@@ -48,11 +48,10 @@ def signed_basis():
     """An independently established G cut expressed in existing fields only."""
     anchor = typed_id("stream_commit", {"fixture": "accepted_project_head"})
     row = {"selector": {"kind": "member_state", "actor_id": {"kind": "account", "account_id": AGENT}},
-           "source_stream_ref": PARENT, "revision": {key: JOIN[key] for key in ("commit_id","stream_position")},
+           "revision": {key: JOIN[key] for key in ("commit_id","stream_position")},
            "value": {"membership": "join"}}
-    return sign_basis({"realm_id": REALM, "governance_generation": "0", "purpose": "stream_history",
-        "history_basis": {"account_id": AGENT, "stream_ref": PARENT, "anchor_position": 8,
-                          "anchor_commit_ref": anchor, "accepted_dependency_refs": [JOIN]},
+    return sign_basis({"realm_id": REALM, "governance_generation": "0", "snapshot_kind": "stream_history",
+        "history_basis": {"account_id": AGENT, "stream_ref": PARENT, "accepted_dependency_refs": [JOIN]},
         "visible_stream_heads": [{"stream_ref": PARENT, "stream_position": 8, "commit_id": anchor}],
         "current_state_entries": [row], "retention_and_history_floor": {"history_access": "since_join",
             "stream_floors": [{"stream_ref": PARENT, "oldest_position": 6}]},
@@ -68,7 +67,7 @@ def bound_floor(snapshot, request, current_join):
     verify_detached(snapshot, "signature", public_key(KEY_A_SEED), "ak.realm_snapshot_signature.v1")
     unsigned = {k: v for k, v in snapshot.items() if k not in ("snapshot_id", "signature")}
     basis = snapshot.get("history_basis", {})
-    if (snapshot["snapshot_id"] != typed_id("realm_snapshot", unsigned) or snapshot["purpose"] != "stream_history"
+    if (snapshot["snapshot_id"] != typed_id("realm_snapshot", unsigned) or snapshot["snapshot_kind"] != "stream_history"
             or snapshot["realm_id"] != request["realm_id"] or snapshot["governance_generation"] != "0"
             or basis.get("account_id") != request["member_account_id"]
             or basis.get("stream_ref") != request["history_stream_ref"]
@@ -78,15 +77,15 @@ def bound_floor(snapshot, request, current_join):
     member = {"kind": "member_state", "actor_id": {"kind": "account", "account_id": request["member_account_id"]}}
     matching = [r for r in snapshot["current_state_entries"] if r["selector"] == member]
     if (len(matching) != 1 or matching[0]["value"]["membership"] != "join"
-            or matching[0]["source_stream_ref"] != current_join["stream_ref"]
+            or basis["stream_ref"] != current_join["stream_ref"]
             or matching[0]["revision"] != {k: current_join[k] for k in ("commit_id", "stream_position")}):
         raise ValueError("complete current membership dependency")
     target = basis["stream_ref"]
     heads = [h for h in snapshot["visible_stream_heads"] if h["stream_ref"] == target]
     floors = [f for f in snapshot["retention_and_history_floor"]["stream_floors"] if f["stream_ref"] == target]
-    if (len(heads) != 1 or len(floors) != 1 or heads[0]["commit_id"] != basis["anchor_commit_ref"]
-            or heads[0]["stream_position"] != basis["anchor_position"]
-            or not 0 <= floors[0]["oldest_position"] <= basis["anchor_position"]):
+    if (len(heads) != 1 or len(floors) != 1 or heads[0]["stream_position"] < current_join["stream_position"]
+            or (heads[0]["stream_position"] == current_join["stream_position"] and heads[0]["commit_id"] != current_join["commit_id"])
+            or not 0 <= floors[0]["oldest_position"] <= heads[0]["stream_position"]):
         raise ValueError("same signed target head and floor")
     return floors[0]["oldest_position"]
 
@@ -143,9 +142,8 @@ class PersonalSidecarSnapshotSchemaTest(unittest.TestCase):
         snapshot["realm_id"] = SIDECAR
         snapshot["current_state_entries"] = [{
             "selector": {"kind": "sidecar", "realm_id": SIDECAR},
-            "source_stream_ref": STREAM,
             "revision": {"commit_id": CREATE["commit_id"], "stream_position": 0},
-            "value": {"schema": "ak.schema.sidecar.v1", "id": SIDECAR, "encryption_mode": "mls_required",
+            "value": {"encryption_mode": "mls_required",
                       "source_realm_id": typed_id("realm", {"fixture": "source_project"}),
                       "controller_account_id": CONTROLLER, "state": "active",
                       "created_at": snapshot["created_at"]},
@@ -163,7 +161,7 @@ def content_exchange():
     request["content_intent"] = {
         "controller_account_id": CONTROLLER,
         "controller_membership_commit_id": CREATE["commit_id"],
-        "agent_key_authorization_ref": CREATE["event_id"],
+        "agent_key_authorization_event_id": CREATE["event_id"],
         "action": "ak.object.read_content",
         "effective_scope": PARENT,
         "request_digest": "sha256:" + "a" * 64,
@@ -173,11 +171,11 @@ def content_exchange():
         "membership_commit_id": JOIN["commit_id"],
         "scope_details": {
             "controller_principal_id": CONTROLLER["principal_id"],
-            "agent_key_authorization_ref": CREATE["event_id"],
+            "agent_key_authorization_event_id": CREATE["event_id"],
             "realm_ids": [REALM], "strand_ids": [],
             "resources": {"realm_ids": [REALM], "strand_ids": []},
             "constraints": {"allowed_tracks": [], "allowed_data_labels": [], "allowed_endpoints": []},
-            "capability_grant_refs": [], "policy_refs": [],
+            "capability_grant_ids": [], "policy_refs": [],
         },
     }
     return request, response
@@ -214,12 +212,12 @@ class OwnedAgentWireTest(unittest.TestCase):
                                    "#/$defs/sidecar_audience_confirm_payload")
         base = dict(domain="ak.sidecar.participant_authority.v1", realm_id=SIDECAR,
                     source_realm_id=REALM, controller_account_id=CONTROLLER)
-        project = dict(base, mode="project", controller_join_event_ref=JOIN["event_id"], desired_agents=[])
-        solo = dict(base, mode="solo", solo_intent_event_ref=CREATE["event_id"])
-        payload = dict(participant_authority=project, participant_authority_digest="sha256:" + "a" * 64,
-                       encryption_mode="mls_required", genesis_event_ref=CREATE["event_id"],
+        project = dict(base, sidecar_kind="project", controller_join_event_id=JOIN["event_id"], desired_agents=[])
+        solo = dict(base, sidecar_kind="solo", solo_intent_event_id=CREATE["event_id"])
+        payload = dict(participant_authority=project,
+                       encryption_mode="mls_required", genesis_event_id=CREATE["event_id"],
                        expected_audience_revision="3")
-        view = dict(payload, solo_intent_event_ref=CREATE["event_id"])
+        view = dict(payload, solo_intent_event_id=CREATE["event_id"])
         candidate.validate(view)
         confirm.validate(payload)
         confirm.validate(dict(payload, participant_authority=solo, epoch="2"))
@@ -237,7 +235,7 @@ class OwnedAgentWireTest(unittest.TestCase):
         check.validate({"agent_account_id": AGENT, "admission_generation": "1",
                         "controller_join_event_id": CREATE["event_id"], "agent_join_event_id": JOIN["event_id"],
                         "expected_commit_id": None, "reply_allowed": True, "call_initiate_allowed": False,
-                        "allowed_call_media": {"audio": False, "video": False, "screen": False},
+                        "allowed_call_media": {"audio_enabled": False, "video_enabled": False, "screen_share_enabled": False},
                         "recording_allowed": False, "transcription_allowed": False})
 
     def test_session_source_and_history_are_exclusive(self):
@@ -290,7 +288,7 @@ class OwnedAgentWireTest(unittest.TestCase):
         packet["actor_id"] = {"kind": "account", "account_id": CONTROLLER}
         proof = packet["signature_proof"]
         del proof["device_id"], proof["device_authorize_event_id"]
-        proof["agent_authorization_event_ref"] = JOIN["event_id"]
+        proof["agent_authorization_event_id"] = JOIN["event_id"]
         item = packet["contents"][0]
         item["root_context"]["effective_scope"] = {"kind": "realm", "realm_id": SIDECAR}
         validator = schema_validator(ARTIFACTS / "schemas/key-backup.schema.json", "#")

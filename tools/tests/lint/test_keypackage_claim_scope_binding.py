@@ -69,7 +69,7 @@ class KeypackageClaimScopeBindingTest(unittest.TestCase):
 
     def test_direct_uses_original_realm_scope(self):
         request = self.request()
-        request["claim_purpose"] = "direct_conversation"
+        request["claim_kind"] = "direct_conversation"
         request["strand_id"] = request["intended_scope"]["realm_id"].replace("ak:realm:", "ak:strand:")
         request["pair_key"] = "sha256:" + "11" * 32
         request["last_resort_allowed"] = False

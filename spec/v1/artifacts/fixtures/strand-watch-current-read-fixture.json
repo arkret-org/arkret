@@ -92,40 +92,14 @@
     }
   ],
   "minimum_independent_runners": 2,
-  "cross_station_operation_id": "ak.peer.strand.watch.read.current.v1",
+  "cross_station_operation_id": "ak.peer.current_state.read.exact.v1",
   "evidence_boundary": "Executable schema and abstract admission/delivery/CAS vectors; no cryptographic, production PG/HTTP, SDK or independent runner completion claim.",
   "schema_validation_cases": [
     {
       "name": "shared_peer_request_complete_account",
-      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentRequestBody",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body",
       "instance": {
         "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
-        "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
-        "watcher_actor_id": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:web:alice.example",
-            "station_id": "ak:did_core:web:station.example"
-          }
-        }
-      },
-      "expect_valid": true
-    },
-    {
-      "name": "peer_handoff_generation_four_never_written",
-      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentResponseBody",
-      "instance": {
-        "status": "never_written",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
-        "governance_generation": "4",
-        "stream_head": {
-          "stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-          },
-          "stream_position": 12,
-          "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-        },
         "selector": {
           "kind": "strand_watch",
           "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
@@ -136,25 +110,48 @@
               "station_id": "ak:did_core:web:station.example"
             }
           }
+        },
+        "requester_account_id": {
+          "principal_id": "ak:did_core:web:alice.example",
+          "station_id": "ak:did_core:web:station.example"
         }
       },
       "expect_valid": true
     },
     {
-      "name": "peer_written_clear_current_with_revision",
-      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentResponseBody",
+      "name": "peer_handoff_generation_four_never_written",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "instance": {
-        "status": "current",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+        "status": "never_written",
         "governance_generation": "4",
-        "stream_head": {
+        "selector": {
+          "kind": "strand_watch",
+          "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
+          "watcher_actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          }
+        },
+        "effective_stream_head": {
           "stream_ref": {
             "kind": "realm",
             "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
           },
           "stream_position": 12,
           "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-        },
+        }
+      },
+      "expect_valid": true
+    },
+    {
+      "name": "peer_written_clear_current_with_revision",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
+      "instance": {
+        "status": "present",
+        "governance_generation": "4",
         "current_state": {
           "selector": {
             "kind": "strand_watch",
@@ -172,25 +169,24 @@
             "stream_position": 12
           },
           "value": null
-        }
-      },
-      "expect_valid": true
-    },
-    {
-      "name": "peer_whole_value_includes_public_flag",
-      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentResponseBody",
-      "instance": {
-        "status": "current",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
-        "governance_generation": "4",
-        "stream_head": {
+        },
+        "effective_stream_head": {
           "stream_ref": {
             "kind": "realm",
             "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
           },
           "stream_position": 12,
           "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-        },
+        }
+      },
+      "expect_valid": true
+    },
+    {
+      "name": "peer_whole_value_includes_public_flag",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
+      "instance": {
+        "status": "present",
+        "governance_generation": "4",
         "current_state": {
           "selector": {
             "kind": "strand_watch",
@@ -211,97 +207,76 @@
             "level": "all",
             "level_public": true
           }
-        }
-      },
-      "expect_valid": true
-    },
-    {
-      "name": "caller_cannot_supply_governor",
-      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentRequestBody",
-      "instance": {
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
-        "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
-        "watcher_actor_id": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:web:alice.example",
-            "station_id": "ak:did_core:web:station.example"
-          }
         },
-        "governing_service_id": "ak:did_core:web:governor.example"
-      },
-      "expect_valid": false,
-      "first_expected_error": "$: Additional properties are not allowed ('governing_service_id' was unexpected)"
-    },
-    {
-      "name": "caller_cannot_supply_cas",
-      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentRequestBody",
-      "instance": {
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
-        "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
-        "watcher_actor_id": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:web:alice.example",
-            "station_id": "ak:did_core:web:station.example"
-          }
-        },
-        "expected_value": null
-      },
-      "expect_valid": false,
-      "first_expected_error": "$: Additional properties are not allowed ('expected_value' was unexpected)"
-    },
-    {
-      "name": "caller_cannot_supply_scope",
-      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentRequestBody",
-      "instance": {
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
-        "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
-        "watcher_actor_id": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:web:alice.example",
-            "station_id": "ak:did_core:web:station.example"
-          }
-        },
-        "effective_scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-        }
-      },
-      "expect_valid": false,
-      "first_expected_error": "$: Additional properties are not allowed ('effective_scope' was unexpected)"
-    },
-    {
-      "name": "principal_only_selector_rejected",
-      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentRequestBody",
-      "instance": {
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
-        "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
-        "watcher_actor_id": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:web:alice.example"
-          }
-        }
-      },
-      "expect_valid": false,
-      "first_expected_error": "$.watcher_actor_id: {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:web:alice.example'}} is not valid under any of the given schemas"
-    },
-    {
-      "name": "never_written_cannot_carry_value",
-      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentResponseBody",
-      "instance": {
-        "status": "never_written",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
-        "governance_generation": "4",
-        "stream_head": {
+        "effective_stream_head": {
           "stream_ref": {
             "kind": "realm",
             "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
           },
           "stream_position": 12,
           "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
+        }
+      },
+      "expect_valid": true
+    },
+    {
+      "name": "caller_cannot_supply_governor",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body",
+      "instance": {
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+        "governing_service_id": "ak:did_core:web:governor.example",
+        "selector": {
+          "kind": "strand_watch",
+          "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
+          "watcher_actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          }
+        },
+        "requester_account_id": {
+          "principal_id": "ak:did_core:web:alice.example",
+          "station_id": "ak:did_core:web:station.example"
+        }
+      },
+      "expect_valid": false,
+      "first_expected_error": "$: Additional properties are not allowed ('governing_service_id' was unexpected)"
+    },
+    {
+      "name": "caller_cannot_supply_cas",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body",
+      "instance": {
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+        "expected_value": null,
+        "selector": {
+          "kind": "strand_watch",
+          "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
+          "watcher_actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          }
+        },
+        "requester_account_id": {
+          "principal_id": "ak:did_core:web:alice.example",
+          "station_id": "ak:did_core:web:station.example"
+        }
+      },
+      "expect_valid": false,
+      "first_expected_error": "$: Additional properties are not allowed ('expected_value' was unexpected)"
+    },
+    {
+      "name": "caller_cannot_supply_scope",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body",
+      "instance": {
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+        "effective_scope": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
         },
         "selector": {
           "kind": "strand_watch",
@@ -314,26 +289,72 @@
             }
           }
         },
-        "value": null
+        "requester_account_id": {
+          "principal_id": "ak:did_core:web:alice.example",
+          "station_id": "ak:did_core:web:station.example"
+        }
       },
       "expect_valid": false,
-      "first_expected_error": "$: {'status': 'never_written', 'realm_id': 'ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19', 'governance_generation': '4', 'stream_head': {'stream_ref': {'kind': 'realm', 'realm_id': 'ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19'}, 'stream_position': 12, 'commit_id': 'ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq'}, 'selector': {'kind': 'strand_watch', 'strand_id': 'ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0', 'watcher_actor_id': {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:web:alice.example', 'station_id': 'ak:did_core:web:station.example'}}}, 'value': None} is not valid under any of the given schemas"
+      "first_expected_error": "$: Additional properties are not allowed ('effective_scope' was unexpected)"
     },
     {
-      "name": "never_written_cannot_carry_revision",
-      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentResponseBody",
+      "name": "principal_only_selector_rejected",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body",
+      "instance": {
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+        "selector": {
+          "kind": "strand_watch",
+          "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
+          "watcher_actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example"
+            }
+          }
+        },
+        "requester_account_id": {
+          "principal_id": "ak:did_core:web:alice.example"
+        }
+      },
+      "expect_valid": false,
+      "first_expected_error": "contains:'station_id' is a required property"
+    },
+    {
+      "name": "never_written_cannot_carry_value",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "instance": {
         "status": "never_written",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
         "governance_generation": "4",
-        "stream_head": {
+        "selector": {
+          "kind": "strand_watch",
+          "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
+          "watcher_actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          }
+        },
+        "value": null,
+        "effective_stream_head": {
           "stream_ref": {
             "kind": "realm",
             "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
           },
           "stream_position": 12,
           "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-        },
+        }
+      },
+      "expect_valid": false,
+      "first_expected_error": "contains:is not valid under any of the given schemas"
+    },
+    {
+      "name": "never_written_cannot_carry_revision",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
+      "instance": {
+        "status": "never_written",
+        "governance_generation": "4",
         "selector": {
           "kind": "strand_watch",
           "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
@@ -348,26 +369,25 @@
         "revision": {
           "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq",
           "stream_position": 12
-        }
-      },
-      "expect_valid": false,
-      "first_expected_error": "$: {'status': 'never_written', 'realm_id': 'ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19', 'governance_generation': '4', 'stream_head': {'stream_ref': {'kind': 'realm', 'realm_id': 'ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19'}, 'stream_position': 12, 'commit_id': 'ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq'}, 'selector': {'kind': 'strand_watch', 'strand_id': 'ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0', 'watcher_actor_id': {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:web:alice.example', 'station_id': 'ak:did_core:web:station.example'}}}, 'revision': {'commit_id': 'ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq', 'stream_position': 12}} is not valid under any of the given schemas"
-    },
-    {
-      "name": "no_omission_proof_wire_extension",
-      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentResponseBody",
-      "instance": {
-        "status": "never_written",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
-        "governance_generation": "4",
-        "stream_head": {
+        },
+        "effective_stream_head": {
           "stream_ref": {
             "kind": "realm",
             "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
           },
           "stream_position": 12,
           "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-        },
+        }
+      },
+      "expect_valid": false,
+      "first_expected_error": "contains:is not valid under any of the given schemas"
+    },
+    {
+      "name": "no_omission_proof_wire_extension",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
+      "instance": {
+        "status": "never_written",
+        "governance_generation": "4",
         "selector": {
           "kind": "strand_watch",
           "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
@@ -379,26 +399,25 @@
             }
           }
         },
-        "omission_proof": "invented"
-      },
-      "expect_valid": false,
-      "first_expected_error": "$: {'status': 'never_written', 'realm_id': 'ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19', 'governance_generation': '4', 'stream_head': {'stream_ref': {'kind': 'realm', 'realm_id': 'ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19'}, 'stream_position': 12, 'commit_id': 'ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq'}, 'selector': {'kind': 'strand_watch', 'strand_id': 'ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0', 'watcher_actor_id': {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:web:alice.example', 'station_id': 'ak:did_core:web:station.example'}}}, 'omission_proof': 'invented'} is not valid under any of the given schemas"
-    },
-    {
-      "name": "written_null_requires_revision",
-      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentResponseBody",
-      "instance": {
-        "status": "current",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
-        "governance_generation": "4",
-        "stream_head": {
+        "omission_proof": "invented",
+        "effective_stream_head": {
           "stream_ref": {
             "kind": "realm",
             "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
           },
           "stream_position": 12,
           "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-        },
+        }
+      },
+      "expect_valid": false,
+      "first_expected_error": "contains:is not valid under any of the given schemas"
+    },
+    {
+      "name": "written_null_requires_revision",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
+      "instance": {
+        "status": "present",
+        "governance_generation": "4",
         "current_state": {
           "selector": {
             "kind": "strand_watch",
@@ -412,26 +431,25 @@
             }
           },
           "value": null
-        }
-      },
-      "expect_valid": false,
-      "first_expected_error": "$: {'status': 'current', 'realm_id': 'ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19', 'governance_generation': '4', 'stream_head': {'stream_ref': {'kind': 'realm', 'realm_id': 'ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19'}, 'stream_position': 12, 'commit_id': 'ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq'}, 'current_state': {'selector': {'kind': 'strand_watch', 'strand_id': 'ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0', 'watcher_actor_id': {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:web:alice.example', 'station_id': 'ak:did_core:web:station.example'}}}, 'value': None}} is not valid under any of the given schemas"
-    },
-    {
-      "name": "mutually_exclusive_presence_branches",
-      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentResponseBody",
-      "instance": {
-        "status": "current",
-        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
-        "governance_generation": "4",
-        "stream_head": {
+        },
+        "effective_stream_head": {
           "stream_ref": {
             "kind": "realm",
             "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
           },
           "stream_position": 12,
           "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-        },
+        }
+      },
+      "expect_valid": false,
+      "first_expected_error": "contains:is not valid under any of the given schemas"
+    },
+    {
+      "name": "mutually_exclusive_presence_branches",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
+      "instance": {
+        "status": "present",
+        "governance_generation": "4",
         "selector": {
           "kind": "strand_watch",
           "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
@@ -442,55 +460,53 @@
               "station_id": "ak:did_core:web:station.example"
             }
           }
+        },
+        "effective_stream_head": {
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 12,
+          "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
         }
       },
       "expect_valid": false,
-      "first_expected_error": "$: {'status': 'current', 'realm_id': 'ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19', 'governance_generation': '4', 'stream_head': {'stream_ref': {'kind': 'realm', 'realm_id': 'ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19'}, 'stream_position': 12, 'commit_id': 'ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq'}, 'selector': {'kind': 'strand_watch', 'strand_id': 'ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0', 'watcher_actor_id': {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:web:alice.example', 'station_id': 'ak:did_core:web:station.example'}}}} is not valid under any of the given schemas"
+      "first_expected_error": "contains:is not valid under any of the given schemas"
     },
     {
       "name": "peer_second_realm_never_written",
-      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentResponseBody",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "instance": {
         "status": "never_written",
-        "realm_id": "ak:realm:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
         "governance_generation": "4",
-        "stream_head": {
+        "selector": {
+          "kind": "strand_watch",
+          "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
+          "watcher_actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          }
+        },
+        "effective_stream_head": {
           "stream_ref": {
             "kind": "realm",
             "realm_id": "ak:realm:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0"
           },
           "stream_position": 12,
           "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-        },
-        "selector": {
-          "kind": "strand_watch",
-          "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
-          "watcher_actor_id": {
-            "kind": "account",
-            "account_id": {
-              "principal_id": "ak:did_core:web:alice.example",
-              "station_id": "ak:did_core:web:station.example"
-            }
-          }
         }
       },
       "expect_valid": true
     },
     {
       "name": "peer_second_realm_clear_current",
-      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/StrandWatchCurrentResponseBody",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "instance": {
-        "status": "current",
-        "realm_id": "ak:realm:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
+        "status": "present",
         "governance_generation": "4",
-        "stream_head": {
-          "stream_ref": {
-            "kind": "realm",
-            "realm_id": "ak:realm:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0"
-          },
-          "stream_position": 12,
-          "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-        },
         "current_state": {
           "selector": {
             "kind": "strand_watch",
@@ -508,6 +524,14 @@
             "stream_position": 12
           },
           "value": null
+        },
+        "effective_stream_head": {
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0"
+          },
+          "stream_position": 12,
+          "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
         }
       },
       "expect_valid": true

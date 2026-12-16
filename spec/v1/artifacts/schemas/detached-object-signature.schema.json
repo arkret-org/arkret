@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/detached-object-signature.schema.json",
   "title": "Arkret Detached Object Signature",
-  "description": "Closed Ed25519 detached signature over one registered object-family transcript. Wire omits static context, signature_algorithm ('Ed25519'), and reconstructible signed_digest; verifier injects them into UTF8(context + LF) || RFC8785_JCS({context,signature_algorithm,verification_method,signed_digest,created_at}) before Ed25519 verification.",
+  "description": "Closed Ed25519 detached signature. The registered transcript descriptor determines the exact signed bytes. Contact direct signatures bind the unsigned object and signer metadata directly. For signed-digest profiles the wire omits static context, signature_algorithm ('Ed25519'), and reconstructible signed_digest; verifier injects them into UTF8(context + LF) || RFC8785_JCS({context,signature_algorithm,verification_method,signed_digest,created_at}) before Ed25519 verification.",
   "type": "object",
   "required": [
     "verification_method",
@@ -18,8 +18,9 @@
     },
     "signature": {
       "type": "string",
-      "pattern": "^[A-Za-z0-9_-]{86}$",
-      "description": "Unpadded Base64URL encoding of an Ed25519 signature."
+      "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
+      "description": "Unpadded Base64URL encoding of an Ed25519 signature.",
+      "maxLength": 86
     }
   },
   "additionalProperties": false,

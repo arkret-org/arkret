@@ -307,7 +307,6 @@ class AgentBirthScopeAndContactHistoryTest(unittest.TestCase):
             **unsigned,
             "proofs": [
                 {
-                    "kind": "detached_jws",
                     "verification_method": method,
                     "payload_digest": payload_digest,
                     "created_at": unsigned["issued_at"],

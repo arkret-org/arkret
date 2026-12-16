@@ -132,7 +132,7 @@
       "x-arkret-name-role": "response_body"
     },
     "self_submit_request_body": {
-      "description": "Closed self Event-submit union: single producer Event, MLS Commit, and exactly the registered ordinary Realm bootstrap, Direct Conversation founding, membership compensation unit. Shared atomic execution rules are in authority-commit-log section 5.1 and contract-registry.atomic_unit_registry; each registered branch retains its own typed shape and admission policy. No arbitrary events[] or atomic=true. Every ak.mls.genesis in the single-Event branch and every ak.mls.commit in client_mls_commit_submission MUST inline mls_group_state_material instead of pre-uploading via ak.self.blob.upload.create.v1; every other Event kind forbids mls_group_state_material. Every first ak.mls.commit uses the complete client MLS branch, including no-Add Commit with welcomes=[]; the single-Event branch excludes that kind for every Actor. Client recovery_source is forbidden; only the independent peer recovery specialization may carry it.",
+      "description": "Closed self Event-submit union: single producer Event, MLS Commit, and exactly the registered ordinary Realm bootstrap, Direct Conversation founding, membership compensation unit. Shared atomic execution rules are in authority-commit-log section 5.1 and contract-registry.atomic_unit_registry; each registered branch retains its own typed shape and admission policy. No arbitrary events[] or atomic=true. Every ak.mls.genesis in the single-Event branch and every ak.mls.commit in client_mls_commit_submission MUST inline mls_group_state_material instead of pre-uploading via ak.self.blob.command.upload.v1; every other Event kind forbids mls_group_state_material. Every first ak.mls.commit uses the complete client MLS branch, including no-Add Commit with welcomes=[]; the single-Event branch excludes that kind for every Actor. Client recovery_source is forbidden; only the independent peer recovery specialization may carry it.",
       "oneOf": [
         {
           "allOf": [
@@ -287,10 +287,10 @@
       "type": "object",
       "description": "Closed authority-forward, committed-replication and registered-atomic-unit ingress. Ordinary Account and Agent evidence rules remain. Realm actor first admission routes directly to its owning Realm governor, whose original control/Device facts are local; committed replication uses original minimal realm_device signer facts. No foreign Applet Account/PCR provenance or scope-confirmation carrier. An ordinary complete MLS submission with an actual Account producer, no recovery_source and neither dynamic producer evidence object is an original-result-only probe: exact source identity and complete unit binding are mandatory; a missing terminal result returns not_found without admission or writes. Producer evidence remains mandatory for first admission. Personal Sidecar events, MLS and private replicas are confined to the owning Account Station.",
       "required": [
-        "branch"
+        "submission_kind"
       ],
       "properties": {
-        "branch": {
+        "submission_kind": {
           "enum": [
             "authority_forward",
             "committed_replication",
@@ -403,16 +403,26 @@
         },
         "direct_conversation_founding_forward": {
           "$ref": "#/$defs/direct_conversation_founding_forward"
+        },
+        "service_resolutions": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
+          },
+          "description": "Forward only. One authenticated resolution per exact service and verified version, in first-use order across backup sources then producer device. Expand before computing forward_body_digest."
         }
       },
       "oneOf": [
         {
           "required": [
-            "branch",
+            "submission_kind",
             "event_submission"
           ],
           "properties": {
-            "branch": {
+            "submission_kind": {
               "const": "authority_forward"
             }
           },
@@ -489,12 +499,12 @@
         },
         {
           "required": [
-            "branch",
+            "submission_kind",
             "mls_submission",
             "mls_group_state_material"
           ],
           "properties": {
-            "branch": {
+            "submission_kind": {
               "const": "authority_forward"
             },
             "mls_submission": {
@@ -542,11 +552,11 @@
         },
         {
           "required": [
-            "branch",
+            "submission_kind",
             "atomic_submission"
           ],
           "properties": {
-            "branch": {
+            "submission_kind": {
               "const": "authority_forward"
             }
           },
@@ -635,11 +645,11 @@
         },
         {
           "required": [
-            "branch",
+            "submission_kind",
             "replications"
           ],
           "properties": {
-            "branch": {
+            "submission_kind": {
               "const": "committed_replication"
             }
           },
@@ -699,17 +709,22 @@
                 "required": [
                   "direct_conversation_founding_forward"
                 ]
+              },
+              {
+                "required": [
+                  "service_resolutions"
+                ]
               }
             ]
           }
         },
         {
           "required": [
-            "branch",
+            "submission_kind",
             "unit"
           ],
           "properties": {
-            "branch": {
+            "submission_kind": {
               "const": "registered_atomic_unit"
             }
           },
@@ -769,17 +784,22 @@
                 "required": [
                   "direct_conversation_founding_forward"
                 ]
+              },
+              {
+                "required": [
+                  "service_resolutions"
+                ]
               }
             ]
           }
         },
         {
           "required": [
-            "branch",
+            "submission_kind",
             "direct_conversation_founding_forward"
           ],
           "properties": {
-            "branch": {
+            "submission_kind": {
               "const": "authority_forward"
             }
           },
@@ -839,6 +859,11 @@
                 "required": [
                   "successor_device_evidence"
                 ]
+              },
+              {
+                "required": [
+                  "service_resolutions"
+                ]
               }
             ]
           }
@@ -857,7 +882,7 @@
         {
           "if": {
             "properties": {
-              "branch": {
+              "submission_kind": {
                 "const": "authority_forward"
               },
               "event_submission": {
@@ -879,7 +904,7 @@
               }
             },
             "required": [
-              "branch",
+              "submission_kind",
               "event_submission"
             ]
           },
@@ -1029,6 +1054,39 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "producer_device_evidence"
+                ]
+              },
+              {
+                "required": [
+                  "content_backup_sources"
+                ],
+                "properties": {
+                  "content_backup_sources": {
+                    "minItems": 1
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "service_resolutions"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "service_resolutions"
+              ]
+            }
+          }
         }
       ],
       "x-arkret-pcr-outward-event-kinds": [
@@ -1076,11 +1134,11 @@
     "peer_authority_forward_response_body": {
       "type": "object",
       "required": [
-        "branch",
+        "submission_kind",
         "response_body"
       ],
       "properties": {
-        "branch": {
+        "submission_kind": {
           "const": "authority_forward"
         },
         "response_body": {
@@ -1099,7 +1157,7 @@
     },
     "committed_event_submission": {
       "type": "object",
-      "description": "One exact source canonical Event inside an EventAdmissionSubmission containing only event, paired with the source-signed StreamCommit that accepted it. Private approval_signatures are forbidden on committed replication and stay in the governance Station's accepted-at audit. event_submission.event.event_id MUST equal source_commit.event_ref; realm and stream coordinates, governance generation, current source authority signature and previous_commit_ref continuity MUST verify exactly. The receiver does not redo the source admission approval. This shape accepts only the full producer Event, never a withheld or projection-only read view. For every ak.mls.commit, genesis_event_ref is required, frozen from the exact accepted group Genesis in the governance acceptance transaction, and covered by the authenticated canonical peer request; it is forbidden for other kinds. The receiver binds it to the exact Commit and immutable group provenance in the same replica transaction and never infers it from base_group_state_ref. welcomes is allowed only when the source Event is ak.mls.commit and carries exactly the MlsWelcomeDelivery objects of that Commit whose recipients the destination Station hosts, in submission order; the destination re-verifies each claim against its own claim ledger and queues the passing Welcomes in the same replica transaction as the Commit (zh/crypto-media/encryption-and-audit.md section 2.2). Every source Commit carrying producer_signer_fact_digest requires exactly the matching immutable historical_producer_signer_fact branch for its actual producer; a fact without the digest is forbidden. Receiver checks exact Event/actual producer/method and sender-specific device or registration/install/scope, original Commit digest and true Event Ed proof, retaining fact with canonical Event/Commit atomically. The fact does not replace admission/current membership or approval evidence.",
+      "description": "One exact source canonical Event inside an EventAdmissionSubmission containing only event, paired with the source-signed StreamCommit that accepted it. Private approval_signatures are forbidden on committed replication and stay in the governance Station's accepted-at audit. event_submission.event.event_id MUST equal source_commit.event_id; realm and stream coordinates, governance generation, current source authority signature and previous_commit_id continuity MUST verify exactly. The receiver does not redo the source admission approval. This shape accepts only the full producer Event, never a withheld or projection-only read view. For every ak.mls.commit, genesis_event_id is required, frozen from the exact accepted group Genesis in the governance acceptance transaction, and covered by the authenticated canonical peer request; it is forbidden for other kinds. The receiver binds it to the exact Commit and immutable group provenance in the same replica transaction and never infers it from base_group_state_event_id. welcomes is allowed only when the source Event is ak.mls.commit and carries exactly the MlsWelcomeDelivery objects of that Commit whose recipients the destination Station hosts, in submission order; the destination re-verifies each claim against its own claim ledger and queues the passing Welcomes in the same replica transaction as the Commit (zh/crypto-media/encryption-and-audit.md section 2.2). Every source Commit carrying producer_signer_fact_digest requires exactly the matching immutable historical_producer_signer_fact branch for its actual producer; a fact without the digest is forbidden. Receiver checks exact Event/actual producer/method and sender-specific device or registration/install/scope, original Commit digest and true Event Ed proof, retaining fact with canonical Event/Commit atomically. The fact does not replace admission/current membership or approval evidence.",
       "required": [
         "event_submission",
         "source_commit"
@@ -1117,7 +1175,7 @@
         "source_commit": {
           "$ref": "./stream-commit.schema.json"
         },
-        "genesis_event_ref": {
+        "genesis_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "description": "Immutable exact accepted Genesis EventId for the effective scope and MLS group of an ak.mls.commit. Required for every replicated MLS Commit, forbidden otherwise; signed peer-body metadata, not a recipient guess or a replacement for governance-side provenance verification."
         },
@@ -1180,13 +1238,13 @@
           },
           "then": {
             "required": [
-              "genesis_event_ref"
+              "genesis_event_id"
             ]
           },
           "else": {
             "not": {
               "required": [
-                "genesis_event_ref"
+                "genesis_event_id"
               ]
             }
           }
@@ -1321,7 +1379,7 @@
     },
     "mls_group_state_material": {
       "type": "object",
-      "description": "Exact raw GroupInfo and ratchet_tree Blob bytes for the new epoch published by an ak.mls.genesis or ak.mls.commit. Unpadded canonical base64url; no ref or digest echoes. Supplied inline by the client on ak.self.events.command.submit.v1 (for ak.mls.genesis and every client_mls_commit_submission) and forwarded at the top level of peer authority_forward; never pre-uploaded via ak.self.blob.upload.create.v1. The original producer-signed Event carries both content addresses. Each member is at most 5592406 characters and decodes to at most 4194304 bytes; each decodes to at most 4194304 bytes; the complete encoded canonical request, including all other fields, is bounded by 8388608 bytes. The complete outer self and peer submit requests, including the encoded material and all evidence, each have a maximum of 8388608 UTF-8 bytes after RFC 8785 canonicalization. This budget is measured before Schema validation and is independent of the decoded material bounds. Origin journals exact bytes with the outgoing intent; lost responses retry that same candidate.",
+      "description": "Exact raw GroupInfo and ratchet_tree Blob bytes for the new epoch published by an ak.mls.genesis or ak.mls.commit. Unpadded canonical base64url; no ref or digest echoes. Supplied inline by the client on ak.self.events.command.submit.v1 (for ak.mls.genesis and every client_mls_commit_submission) and forwarded at the top level of peer authority_forward; never pre-uploaded via ak.self.blob.command.upload.v1. The original producer-signed Event carries both content addresses. Each member is at most 5592406 characters and decodes to at most 4194304 bytes; each decodes to at most 4194304 bytes; the complete encoded canonical request, including all other fields, is bounded by 8388608 bytes. The complete outer self and peer submit requests, including the encoded material and all evidence, each have a maximum of 8388608 UTF-8 bytes after RFC 8785 canonicalization. This budget is measured before Schema validation and is independent of the decoded material bounds. Origin journals exact bytes with the outgoing intent; lost responses retry that same candidate.",
       "required": [
         "group_info_base64url",
         "ratchet_tree_base64url"
@@ -1393,11 +1451,11 @@
       "type": "object",
       "description": "Per-item replication outcome. replication_outcomes has exactly the same length and order as request.replications. Input order identifies each row, so an outcome does not repeat an index or source coordinates. rejected means that item was not stored. Transport retry replays the complete request body and returns the same outcomes. This branch has no accepted finality vocabulary.",
       "required": [
-        "branch",
+        "submission_kind",
         "replication_outcomes"
       ],
       "properties": {
-        "branch": {
+        "submission_kind": {
           "const": "committed_replication"
         },
         "replication_outcomes": {
@@ -1455,17 +1513,11 @@
       "description": "Self-only ordinary Collaboration Realm bootstrap. The caller submits the complete registered ordered unit to one current governance Station. Slot 0 derives the Realm ID; all following Events use that Realm and the same actor authority. The optional alias and conditional plaintext-visible-services slots retain registry order. The Station validates all slots against staged state, then atomically stores one consecutive StreamCommit per Event, every registered typed result, idempotency outcome and outbox or stores none. No batch-level authority artifact or receipt exists.",
       "required": [
         "unit_kind",
-        "idempotency_key",
         "events"
       ],
       "properties": {
         "unit_kind": {
           "const": "ordinary_realm_bootstrap"
-        },
-        "idempotency_key": {
-          "type": "string",
-          "format": "uuid",
-          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
         },
         "events": {
           "description": "Exactly the ordinary_collaboration ordered slots in contract-registry.json.realm_bootstrap_registry. Runtime validation also checks the conditional visibility slot, all producer/approval proofs, staged authority-root evidence, exact Realm and actor bindings, and the final creator join.",
@@ -1849,21 +1901,14 @@
     },
     "direct_conversation_founding_unit_submission": {
       "type": "object",
-      "description": "Self-only caller-authored Direct Conversation founding unit. The current Station recomputes authority from current evidence and therefore rejects a founding_authority_evidence echo. The four Events are accepted atomically in this exact order with consecutive StreamCommits: realm create, founder join, peer join, strand create. realm_id is retyped from events[0].event.event_id and main_strand_id from events[3].event.event_id.",
+      "description": "Self-only caller-authored Direct Conversation founding unit. The current Station recomputes authority from current evidence and therefore rejects a founding_authority_evidence echo. The four Events are accepted atomically in this exact order with consecutive StreamCommits: realm create, founder join, peer join, strand create. realm_id is retyped from events[0].event.event_id and main_strand_id from events[3].event.event_id. Idempotency-Key header: Lowercase UUIDv7 founding slot key. Exact replay returns the same four byte-identical source StreamCommits without changing the fourth committed_at.",
       "required": [
         "unit_kind",
-        "idempotency_key",
         "events"
       ],
       "properties": {
         "unit_kind": {
           "const": "direct_conversation_founding"
-        },
-        "idempotency_key": {
-          "type": "string",
-          "format": "uuid",
-          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
-          "description": "Lowercase UUIDv7 founding slot key. Exact replay returns the same four byte-identical source StreamCommits without changing the fourth committed_at."
         },
         "events": {
           "type": "array",
@@ -1986,7 +2031,7 @@
     },
     "direct_conversation_founding_federation_submission": {
       "type": "object",
-      "description": "Peer-only source-committed Direct Conversation founding unit. The four committed rows have the same Event order as the self unit; their source commits have one Realm/generation/stream, consecutive positions and exact previous_commit_ref linkage. The receiver derives every coordinate from the four Events, verifies the source commits and bounded authority evidence, then materializes all four rows or none without re-signing commits or creating fanout. No second acceptance receipt or finality object exists.",
+      "description": "Peer-only source-committed Direct Conversation founding unit. The four committed rows have the same Event order as the self unit; their source commits have one Realm/generation/stream, consecutive positions and exact previous_commit_id linkage. The receiver derives every coordinate from the four Events, verifies the source commits and bounded authority evidence, then materializes all four rows or none without re-signing commits or creating fanout. No second acceptance receipt or finality object exists.",
       "required": [
         "unit_kind",
         "committed_events",
@@ -2109,11 +2154,11 @@
     "peer_registered_atomic_unit_response_body": {
       "type": "object",
       "required": [
-        "branch",
+        "submission_kind",
         "outcome"
       ],
       "properties": {
-        "branch": {
+        "submission_kind": {
           "const": "registered_atomic_unit"
         },
         "outcome": {
@@ -2278,7 +2323,7 @@
             "properties": {
               "terminal_certificate": {
                 "required": [
-                  "join_commit_ref"
+                  "join_commit_id"
                 ]
               }
             }
@@ -2311,9 +2356,9 @@
       "type": "object",
       "required": [
         "admission_id",
-        "join_event_ref",
-        "subject_id",
-        "executor_id",
+        "join_event_id",
+        "subject_actor_id",
+        "executor_actor_id",
         "executor_service_id",
         "verification_method",
         "resource_realm_id",
@@ -2325,20 +2370,20 @@
           "$ref": "./string-profiles.schema.json#/$defs/membership_admission_handle",
           "format": "uuid"
         },
-        "join_event_ref": {
+        "join_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "reservation_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
           "description": "SHA-256 of the target-signed reservation, including the complete signed member Event commitment."
         },
-        "join_commit_ref": {
+        "join_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
-        "subject_id": {
+        "subject_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
-        "executor_id": {
+        "executor_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
         "executor_service_id": {
@@ -2371,7 +2416,7 @@
         },
         {
           "required": [
-            "join_commit_ref"
+            "join_commit_id"
           ]
         }
       ]
@@ -2394,7 +2439,7 @@
         "delegation_id": {
           "$ref": "./event-envelope.schema.json#/$defs/membership_compensation_delegation_ref"
         },
-        "join_commit_ref": {
+        "join_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
         "status": {
@@ -2563,16 +2608,16 @@
           "type": "object",
           "required": [
             "kind",
-            "source_event_ref"
+            "source_event_id"
           ],
           "properties": {
             "kind": {
               "enum": [
                 "contact_round_evidence",
-                "agent_provision_ref"
+                "agent_provision_event_id"
               ]
             },
-            "source_event_ref": {
+            "source_event_id": {
               "$ref": "./common-ids.schema.json#/$defs/event_id"
             }
           },
@@ -2671,7 +2716,7 @@
       "required": [
         "oldest_position",
         "floor_commit_id",
-        "floor_reason"
+        "floor_reason_code"
       ],
       "properties": {
         "oldest_position": {
@@ -2682,9 +2727,9 @@
         },
         "floor_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
-          "description": "commit_id of the StreamCommit at oldest_position, so the boundary binds to the chain the caller has already accepted. The commit at the floor is the only readable commit allowed to carry a previous_commit_ref the caller cannot resolve, because its predecessor is outside that caller's range."
+          "description": "commit_id of the StreamCommit at oldest_position, so the boundary binds to the chain the caller has already accepted. The commit at the floor is the only readable commit allowed to carry a previous_commit_id the caller cannot resolve, because its predecessor is outside that caller's range."
         },
-        "floor_reason": {
+        "floor_reason_code": {
           "type": "string",
           "description": "Why the range starts here. stream_start means the floor is the physical start of the stream and oldest_position is 0; the other two are trimmed ranges and MUST NOT be reported as stream_start. Retention never moves a floor: v1 never deletes an accepted StreamCommit and expired Events are returned through the withheld CommittedEventView branch.",
           "enum": [
@@ -2789,7 +2834,8 @@
         "handoff",
         "final_stream_heads",
         "snapshot",
-        "authority_bundle"
+        "authority_bundle",
+        "private_state"
       ],
       "properties": {
         "handoff": {
@@ -2934,7 +2980,7 @@
               "maxItems": 1000,
               "description": "Contiguous caller-visible committed Event views for the requested stream, ordered by StreamCommit stream_position. Full and withheld rows preserve the same verifiable Commit chain.",
               "items": {
-                "$ref": "./service-operation-dtos.schema.json#/$defs/CommittedEventView"
+                "$ref": "./service-operation-dtos.schema.json#/$defs/PeerCommittedEventView"
               }
             },
             "readable_floor": {
@@ -3150,7 +3196,7 @@
         "accepted_at",
         "device_id",
         "authorization_event_id",
-        "authorized_generation_ref"
+        "authorized_device_generation"
       ],
       "properties": {
         "kind": {
@@ -3179,7 +3225,7 @@
         "authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
-        "authorized_generation_ref": {
+        "authorized_device_generation": {
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
@@ -3284,7 +3330,7 @@
           "$ref": "./common-ids.schema.json#/$defs/applet_id"
         },
         "registration_epoch": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "registration_ref": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
@@ -3303,18 +3349,18 @@
       "type": "object",
       "required": [
         "kind",
-        "event_ref",
+        "event_id",
         "actor_id",
         "verification_method",
         "public_key_base64url",
-        "authorization_event_ref",
+        "authorization_event_id",
         "accepted_at"
       ],
       "properties": {
         "kind": {
           "const": "agent_runtime"
         },
-        "event_ref": {
+        "event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
@@ -3329,7 +3375,7 @@
           "pattern": "^[A-Za-z0-9_-]{43}$",
           "x-arkret-member-role": "binary_encoding"
         },
-        "authorization_event_ref": {
+        "authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
@@ -3483,12 +3529,12 @@
     "project_head_query": {
       "type": "object",
       "required": [
-        "branch",
+        "query_kind",
         "request_nonce",
         "realm_ids"
       ],
       "properties": {
-        "branch": {
+        "query_kind": {
           "const": "head_freshness"
         },
         "request_nonce": {
@@ -3510,7 +3556,7 @@
     "project_head_freshness": {
       "type": "object",
       "required": [
-        "branch",
+        "query_kind",
         "request_nonce",
         "destination_station_id",
         "evaluated_at",
@@ -3519,8 +3565,8 @@
         "signature"
       ],
       "properties": {
-        "branch": {
-          "$ref": "#/$defs/project_head_query/properties/branch"
+        "query_kind": {
+          "$ref": "#/$defs/project_head_query/properties/query_kind"
         },
         "request_nonce": {
           "type": "string",
@@ -3625,6 +3671,23 @@
         }
       },
       "additionalProperties": false
+    },
+    "snapshot_head_request_body": {
+      "type": "object",
+      "required": [
+        "stream_ref"
+      ],
+      "properties": {
+        "stream_ref": {
+          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
+        },
+        "include_authority_signatures": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "request_body"
     }
   }
 }

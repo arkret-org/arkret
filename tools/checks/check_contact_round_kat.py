@@ -19,7 +19,11 @@ from referencing import Registry, Resource
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "spec" / "v1" / "artifacts" / "fixtures" / "contact-round-kat.json"
-CORE_DOMAIN = "ak.contact.request_acceptance_core.v1"
+REQUEST = "request_acceptance_receipt"
+
+
+def fact_bytes(family, body):
+    return ("ak.contact." + family + ".v1\n" + canonical_json(body)).encode("utf-8")
 TEST_PUBLIC_KEY = "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
 TEST_DIDS = {
     "ak:did_core:webvh:z6mkfixturealice": "did:webvh:z6mkfixturealice:alice.example",
@@ -62,13 +66,13 @@ def verify_detached_jws(key: Ed25519PublicKey, value: str, payload: bytes) -> No
     key.verify(unb64u(parts[2]), signing_input)
 
 
-def signed_fact(body: dict, method: str, created_at: str) -> dict:
+def signed_fact(body: dict, method: str, created_at: str, family: str) -> dict:
     # Published conformance seed 00..1f; never a production authority input.
     key = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
     return {**body, "signature": {
         "verification_method": method,
         "created_at": created_at,
-        "jws": detached_jws(key, canonical_json(body).encode("utf-8")),
+        "signature": b64u(key.sign(fact_bytes(family, body))),
     }}
 
 
@@ -77,23 +81,22 @@ def rebuild_producer_vectors(fixture: dict) -> None:
     cases = {case["name"]: case for case in fixture["cases"]}
     pair = cases["normal"]["contact_round"]["sorted_pair_member_ids"]
     peers = [{"kind": "human", "account_id": member["account_id"]} for member in pair]
-    request_refs = [row["request_event_ref"] for row in cases["glare"]["contact_round"]["requests"]]
+    request_refs = [row["request_event_id"] for row in cases["glare"]["contact_round"]["requests"]]
     at = fixture["outgoing_slot_absence"]["case"]["transcript"]["observed_at"]
     receipts = []
     vectors = []
-    for index, event_ref in enumerate(request_refs):
+    for index, event_id in enumerate(request_refs):
         # Complete DID locators are explicit fixture inputs, never reconstructed
         # from the deliberately location-free core identifier.
         station = TEST_DIDS[pair[index]["account_id"]["station_id"]]
         principal = TEST_DIDS[pair[index]["account_id"]["principal_id"]]
         core = {
             "trust_domain_id": "ak:trust_domain:fixture", "holder": peers[index], "peer": peers[1-index], "version": 1,
-            "request_event_ref": event_ref,
+            "request_event_id": event_id,
             "producer_signer": {"verification_method": principal + "#device-fixture", "public_key_base64url": TEST_PUBLIC_KEY},
-            "source_checkpoint": "sha256:" + str(index + 1) * 64,
             "accepted_at": at, "issuer_id": pair[index]["account_id"]["station_id"],
         }
-        receipt = signed_fact({"core": core, "receipt_digest": digest(core, CORE_DOMAIN)}, station + "#assertion-fixture", at)
+        receipt = signed_fact({"core": core}, station + "#assertion-fixture", at, REQUEST)
         receipts.append(receipt)
         vectors.append({"name": "request_" + str(index), "schema_def": "request_acceptance_receipt", "signed_object": receipt,
                         "canonical_unsigned": canonical_json({k:v for k,v in receipt.items() if k != "signature"}),
@@ -115,24 +118,24 @@ def rebuild_producer_vectors(fixture: dict) -> None:
     method = receipts[1]["signature"]["verification_method"]
     bodies = [
         ("normal_response_acceptance_receipt", {
-            "trust_domain_id": "ak:trust_domain:fixture", "version": 2, "predecessor_event_ref": reject_ref,
-            "contact_round_id": round_id, "request_receipt": receipts[0], "response_event_ref": response_ref,
+            "trust_domain_id": "ak:trust_domain:fixture", "version": 2, "predecessor_event_id": reject_ref,
+            "contact_round_id": round_id, "request_receipt": receipts[0], "response_event_id": response_ref,
             "producer_signer": producer, "outgoing_slot_absence_digest": absence["expected_digest"],
             "accepted_at": at, "issuer_id": receipts[1]["core"]["issuer_id"],
         }),
         ("reject_acceptance_receipt", {
             "trust_domain_id": "ak:trust_domain:fixture", "version": 1,
-            "request_receipt": receipts[0], "reject_event_ref": reject_ref, "producer_signer": producer,
+            "request_receipt": receipts[0], "reject_event_id": reject_ref, "producer_signer": producer,
             "accepted_at": at, "issuer_id": receipts[1]["core"]["issuer_id"],
         }),
         ("contact_lineage", {
             "trust_domain_id": "ak:trust_domain:fixture", "accepted_at": at,
-            "contact_round_id": round_id, "issuer": peers[1], "peer": peers[0], "version": 2, "predecessor_event_ref": reject_ref,
-            "event_ref": response_ref, "producer_signer": producer, "granted_to_peer_scopes": ["direct_message"],
+            "contact_round_id": round_id, "issuer": peers[1], "peer": peers[0], "version": 2, "predecessor_event_id": reject_ref,
+            "event_id": response_ref, "producer_signer": producer, "granted_to_peer_scopes": ["direct_message"],
         }),
     ]
     for definition, body in bodies:
-        signed = signed_fact(body, method, at)
+        signed = signed_fact(body, method, at, definition)
         vectors.append({"name": definition, "schema_def": definition, "signed_object": signed,
                         "canonical_unsigned": canonical_json(body), "expected_signed_digest": digest(signed)})
     fixture["producer_signer_kat"] = {
@@ -164,9 +167,7 @@ def check_producer_vectors(fixture: dict) -> None:
         canonical = canonical_json(unsigned)
         if canonical != case["canonical_unsigned"] or digest(signed) != case["expected_signed_digest"]:
             raise SystemExit(case["name"] + ": signed object canonical bytes/digest drifted")
-        verify_detached_jws(source_key, signed["signature"]["jws"], canonical.encode("utf-8"))
-        if "core" in signed and digest(signed["core"], CORE_DOMAIN) != signed["receipt_digest"]:
-            raise SystemExit("request core digest mismatch")
+        source_key.verify(unb64u(signed["signature"]["signature"]), fact_bytes(case["schema_def"], unsigned))
         for mutation in section["negative_cases"]:
             tampered = deepcopy(signed)
             body = tampered.get("core", tampered)
@@ -185,18 +186,18 @@ def check_producer_vectors(fixture: dict) -> None:
                 raise SystemExit(case["name"] + ": schema accepted " + mutation)
             transcript = canonical_json({k:v for k,v in tampered.items() if k != "signature"}).encode()
             try:
-                verify_detached_jws(source_key, signed["signature"]["jws"], transcript)
+                source_key.verify(unb64u(signed["signature"]["signature"]), fact_bytes(case["schema_def"], json.loads(transcript)))
             except InvalidSignature:
                 pass
             else:
                 raise SystemExit(case["name"] + ": source signature accepted " + mutation)
     receipts = [case["signed_object"] for case in section["cases"] if case["schema_def"] == "request_acceptance_receipt"]
-    by_ref = {receipt["core"]["request_event_ref"]: receipt for receipt in receipts}
+    by_ref = {receipt["core"]["request_event_id"]: receipt for receipt in receipts}
     for case in fixture["cases"]:
         if case["name"] not in section["linked_round_cases"]: continue
         rows = case["contact_round"].get("requests", [case["contact_round"]])
         for row in rows:
-            if row["request_acceptance_receipt_digest"] != digest(by_ref[row["request_event_ref"]]):
+            if row["request_acceptance_receipt_digest"] != digest(by_ref[row["request_event_id"]]):
                 raise SystemExit(case["name"] + ": round does not bind complete signed receipt")
 
 
@@ -256,7 +257,7 @@ def rebuild_delegated_actor_vectors(fixture: dict) -> None:
         if branch == "agent_controller_device":
             identity["executed_by"] = {"kind": "account", "account_id": deepcopy(account)}
             body["producer_signer"]["delegated_actor_did"] = agent_did
-        signed = signed_fact({"core": body, "receipt_digest": digest(body, CORE_DOMAIN)}, direct["signature"]["verification_method"], core["accepted_at"])
+        signed = signed_fact({"core": body}, direct["signature"]["verification_method"], core["accepted_at"], REQUEST)
         rows.append({"name": branch, "event_identity": identity, "signed_request_receipt": signed,
                      "canonical_unsigned": canonical_json({k:v for k,v in signed.items() if k != "signature"})})
     fixture["delegated_actor_locator_kat"] = {
@@ -347,10 +348,8 @@ def check_delegated_actor_vectors(fixture: dict) -> None:
                     raise ValueError("Agent runtime forbids repeating the default birth multibase fragment")
                 if unb64u(producer_signer["public_key_base64url"]) == birth_raw32:
                     raise ValueError("Agent runtime forbids substituting the did:key birth key for the runtime key")
-        if digest(core, CORE_DOMAIN) != signed["receipt_digest"]:
-            raise ValueError("changed signed receipt core")
         transcript = canonical_json({k:v for k,v in signed.items() if k != "signature"}).encode()
-        verify_detached_jws(source_key, signed["signature"]["jws"], transcript)
+        source_key.verify(unb64u(signed["signature"]["signature"]), fact_bytes(REQUEST, json.loads(transcript)))
         return True
 
     rows = {row["name"]: row for row in section["cases"]}
@@ -384,9 +383,7 @@ def check_delegated_actor_vectors(fixture: dict) -> None:
         # branch/core predicate rather than merely a stale signature/digest.
         if name != "changed_locator_with_original_signature":
             signed = row["signed_request_receipt"]
-            row["signed_request_receipt"] = signed_fact({"core": signed["core"], "receipt_digest": digest(signed["core"], CORE_DOMAIN)}, signed["signature"]["verification_method"], signed["signature"]["created_at"])
-        else:
-            row["signed_request_receipt"]["receipt_digest"] = digest(row["signed_request_receipt"]["core"], CORE_DOMAIN)
+            row["signed_request_receipt"] = signed_fact({"core": signed["core"]}, signed["signature"]["verification_method"], signed["signature"]["created_at"], REQUEST)
         for carrier_kind in conditionals:
             try:
                 valid(row, carrier_kind)
@@ -407,7 +404,7 @@ def canonical_request_order(contact_round: dict) -> bool:
     requests = contact_round.get("requests")
     if not isinstance(requests, list) or len(requests) != 2:
         return False
-    keys = [row["request_event_ref"].encode("utf-8") for row in requests]
+    keys = [row["request_event_id"].encode("utf-8") for row in requests]
     return keys[0] < keys[1]
 
 
@@ -457,7 +454,7 @@ def main() -> int:
 
     ordering = fixture["request_ordering"]
     if (
-        ordering["key"] != "request_event_ref"
+        ordering["key"] != "request_event_id"
         or ordering["encoding"] != "complete_wire_string_utf8"
         or ordering["comparison"] != "unsigned_byte_lexicographic_strict_ascending"
         or ordering["receipt_digest_is_tiebreaker"] is not False
@@ -521,7 +518,7 @@ def main() -> int:
         if name == "missing_observed_at":
             del value["observed_at"]
         elif name == "omitted_predecessor_event_ref":
-            del value["predecessor_event_ref"]
+            del value["predecessor_event_id"]
         elif name == "null_outgoing_request_state":
             value["outgoing_request_state"] = None
         elif name == "swapped_pair":

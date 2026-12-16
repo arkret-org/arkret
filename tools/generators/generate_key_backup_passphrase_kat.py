@@ -59,11 +59,11 @@ def main() -> int:
         "created_at": "2026-08-24T00:00:00.000Z",
         "subdomain": "recovery_vault",
         "item_kinds": ["private_account_state"],
-        "recipient_method": "passphrase_kdf",
+        "recipient_kind": "passphrase_kdf",
     }
     plaintext = {
         "backup_kind": "secret_storage",
-        "items": [{
+        "secret_entries": [{
             "item_kind": "private_account_state",
             "secret_id": "account.state",
             "secret_base64url": "c2VjcmV0LW9uZQ",
@@ -72,7 +72,7 @@ def main() -> int:
     }
     aad = {key: binding[key] for key in (
         "actor_id", "device_id", "backup_kind", "backup_version",
-        "created_at", "item_kinds", "recipient_method",
+        "created_at", "item_kinds", "recipient_kind",
     )}
     aad["schema"] = "ak.schema.key_backup.v1"
     nonce_transcript = {key: binding[key] for key in (

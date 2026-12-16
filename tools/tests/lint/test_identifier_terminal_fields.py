@@ -53,14 +53,13 @@ class IdentifierTerminalTests(unittest.TestCase):
             for value in ("", "authorize-event", event_id.replace("ak:event:", "ak:message:"), "did:web:agent.example"):
                 self.assertTrue(list(field_validator.iter_errors(value)), (field, value))
 
-    def test_space_view_parent_is_nullable_canonical_space_identity(self):
+    def test_space_view_parent_is_optional_non_null_canonical_space_identity(self):
         validator = self.validator("service-operation-dtos.schema.json", "/$defs/SpaceView/properties/parent_space_id")
         fixture = json.loads((ROOT / "spec/v1/artifacts/fixtures/keypackage-lifecycle-fixture.json").read_text(encoding="utf-8"))
         event_id = fixture["schema_validation_cases"][2]["instance"]["device_authorize_event_id"]
         # This check exercises the lexical carrier, not creation provenance.
         validator.validate(event_id.replace("ak:event:", "ak:space:"))
-        validator.validate(None)
-        for value in ("", event_id, "space-a", "did:web:space.example"):
+        for value in (None, "", event_id, "space-a", "did:web:space.example"):
             self.assertTrue(list(validator.iter_errors(value)), value)
 
     def test_organization_handle_names_the_stable_organization_core(self):

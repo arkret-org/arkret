@@ -315,25 +315,25 @@ def lint_derived_members(lint: Lint, path: Path, ref: str, members: object) -> N
         return
     seen_names: set[str] = set()
     for index, member in enumerate(members):
-        member_ref = f"{ref}[{index}]"
+        member_event_id = f"{ref}[{index}]"
         if not isinstance(member, dict):
-            lint.fail(path, f"{member_ref} must be an object")
+            lint.fail(path, f"{member_event_id} must be an object")
             continue
         unknown = set(member) - {"name", "derivation"}
         if unknown:
-            lint.fail(path, f"{member_ref} has unknown member(s) {sorted(unknown)}")
+            lint.fail(path, f"{member_event_id} has unknown member(s) {sorted(unknown)}")
         name = member.get("name")
         if not isinstance(name, str) or not name:
-            lint.fail(path, f"{member_ref}.name must be a non-empty string")
+            lint.fail(path, f"{member_event_id}.name must be a non-empty string")
         elif name in seen_names:
-            lint.fail(path, f"{member_ref}.name duplicates another member")
+            lint.fail(path, f"{member_event_id}.name duplicates another member")
         else:
             seen_names.add(name)
         derivation = member.get("derivation")
         if derivation not in CELL_WRITE_DERIVATIONS:
             lint.fail(
                 path,
-                f"{member_ref}.derivation must be one of {sorted(CELL_WRITE_DERIVATIONS)}",
+                f"{member_event_id}.derivation must be one of {sorted(CELL_WRITE_DERIVATIONS)}",
             )
 
 
@@ -483,15 +483,15 @@ def lint_value_projection(lint: Lint, path: Path, ref: str, projection: object) 
         return
     seen_names: set[str] = set()
     for index, member in enumerate(members):
-        member_ref = f"{ref}.members[{index}]"
+        member_event_id = f"{ref}.members[{index}]"
         if not isinstance(member, dict):
-            lint.fail(path, f"{member_ref} must be an object")
+            lint.fail(path, f"{member_event_id} must be an object")
             continue
         name = member.get("name")
         if not isinstance(name, str) or not name:
-            lint.fail(path, f"{member_ref}.name must be a non-empty string")
+            lint.fail(path, f"{member_event_id}.name must be a non-empty string")
         elif name in seen_names:
-            lint.fail(path, f"{member_ref}.name duplicates another member")
+            lint.fail(path, f"{member_event_id}.name duplicates another member")
         else:
             seen_names.add(name)
         sources = [
@@ -510,7 +510,7 @@ def lint_value_projection(lint: Lint, path: Path, ref: str, projection: object) 
         if len(sources) != 1:
             lint.fail(
                 path,
-                f"{member_ref} must declare exactly one of "
+                f"{member_event_id} must declare exactly one of "
                 "literal/field/envelope_field/select/derivation/digest_of/normalized_string_set",
             )
             continue
@@ -522,26 +522,26 @@ def lint_value_projection(lint: Lint, path: Path, ref: str, projection: object) 
             # behind a plain `field` keeps the reshaping visible and closed.
             descriptor = member["normalized_string_set"]
             if not isinstance(descriptor, dict):
-                lint.fail(path, f"{member_ref}.normalized_string_set must be an object")
+                lint.fail(path, f"{member_event_id}.normalized_string_set must be an object")
                 continue
             unknown = set(descriptor) - {"field", "context"}
             if unknown:
                 lint.fail(
                     path,
-                    f"{member_ref}.normalized_string_set has unknown member(s) {sorted(unknown)}",
+                    f"{member_event_id}.normalized_string_set has unknown member(s) {sorted(unknown)}",
                 )
             lint_field_path(
-                lint, path, f"{member_ref}.normalized_string_set.field", descriptor.get("field")
+                lint, path, f"{member_event_id}.normalized_string_set.field", descriptor.get("field")
             )
             if descriptor.get("context") not in NORMALIZED_STRING_SET_CONTEXTS:
                 lint.fail(
                     path,
-                    f"{member_ref}.normalized_string_set.context must be one of "
+                    f"{member_event_id}.normalized_string_set.context must be one of "
                     f"{sorted(NORMALIZED_STRING_SET_CONTEXTS)}",
                 )
             continue
         if source == "field":
-            lint_field_path(lint, path, f"{member_ref}.field", member["field"])
+            lint_field_path(lint, path, f"{member_event_id}.field", member["field"])
         elif source == "envelope_field":
             if member["envelope_field"] not in {
                 "actor_id",
@@ -551,52 +551,52 @@ def lint_value_projection(lint: Lint, path: Path, ref: str, projection: object) 
             }:
                 lint.fail(
                     path,
-                    f"{member_ref}.envelope_field must be actor_id, created_at, event_id, or realm_id",
+                    f"{member_event_id}.envelope_field must be actor_id, created_at, event_id, or realm_id",
                 )
         elif source == "select":
-            lint_select_component(lint, path, f"{member_ref}.select", member["select"])
+            lint_select_component(lint, path, f"{member_event_id}.select", member["select"])
         elif source == "derivation":
             if member["derivation"] not in VALUE_PROJECTION_DERIVATIONS:
                 lint.fail(
                     path,
-                    f"{member_ref}.derivation must be one of "
+                    f"{member_event_id}.derivation must be one of "
                     f"{sorted(VALUE_PROJECTION_DERIVATIONS)}",
                 )
         elif source == "digest_of":
             digest = member["digest_of"]
             if not isinstance(digest, dict):
-                lint.fail(path, f"{member_ref}.digest_of must be an object")
+                lint.fail(path, f"{member_event_id}.digest_of must be an object")
             else:
                 digest_input = digest.get("input")
                 if digest_input == "event_payload_canonical_bytes":
                     if "field" in digest:
                         lint.fail(
                             path,
-                            f"{member_ref}.digest_of.field must be omitted when digesting "
+                            f"{member_event_id}.digest_of.field must be omitted when digesting "
                             "the whole event payload",
                         )
                 elif "field" in digest:
-                    lint_field_path(lint, path, f"{member_ref}.digest_of.field", digest["field"])
+                    lint_field_path(lint, path, f"{member_event_id}.digest_of.field", digest["field"])
                 else:
                     lint.fail(
                         path,
-                        f"{member_ref}.digest_of must declare a field unless it digests the "
+                        f"{member_event_id}.digest_of must declare a field unless it digests the "
                         "whole event payload",
                     )
                 if digest_input not in VALUE_PROJECTION_DIGEST_INPUTS:
                     lint.fail(
                         path,
-                        f"{member_ref}.digest_of.input must be one of {sorted(VALUE_PROJECTION_DIGEST_INPUTS)}",
+                        f"{member_event_id}.digest_of.input must be one of {sorted(VALUE_PROJECTION_DIGEST_INPUTS)}",
                     )
                 unknown = set(digest) - {"field", "input"}
                 if unknown:
-                    lint.fail(path, f"{member_ref}.digest_of has unknown member(s) {sorted(unknown)}")
+                    lint.fail(path, f"{member_event_id}.digest_of has unknown member(s) {sorted(unknown)}")
         identity_metadata_keys = {"terminal_category", "subject_class"}
         present_identity_metadata = identity_metadata_keys & set(member)
         if present_identity_metadata and present_identity_metadata != identity_metadata_keys:
             lint.fail(
                 path,
-                f"{member_ref}.terminal_category and .subject_class must be declared together",
+                f"{member_event_id}.terminal_category and .subject_class must be declared together",
             )
         elif present_identity_metadata:
             terminal_category = member["terminal_category"]
@@ -607,7 +607,7 @@ def lint_value_projection(lint: Lint, path: Path, ref: str, projection: object) 
             ):
                 lint.fail(
                     path,
-                    f"{member_ref}.terminal_category must be one of "
+                    f"{member_event_id}.terminal_category must be one of "
                     f"{sorted(VALUE_PROJECTION_IDENTITY_SUBJECTS)}",
                 )
             else:
@@ -615,14 +615,14 @@ def lint_value_projection(lint: Lint, path: Path, ref: str, projection: object) 
                 if not isinstance(subject_class, str) or subject_class not in allowed_subjects:
                     lint.fail(
                         path,
-                        f"{member_ref}.subject_class must be one of {sorted(allowed_subjects)} "
+                        f"{member_event_id}.subject_class must be one of {sorted(allowed_subjects)} "
                         f"for terminal_category={terminal_category!r}",
                     )
         unknown_keys = set(member) - {"name", "optional", source} - identity_metadata_keys
         if unknown_keys:
-            lint.fail(path, f"{member_ref} has unknown member(s) {sorted(unknown_keys)}")
+            lint.fail(path, f"{member_event_id} has unknown member(s) {sorted(unknown_keys)}")
         if "optional" in member and not isinstance(member["optional"], bool):
-            lint.fail(path, f"{member_ref}.optional must be a boolean")
+            lint.fail(path, f"{member_event_id}.optional must be a boolean")
 
 
 
@@ -715,7 +715,7 @@ def check_mimi_admission_guards(lint: Lint) -> None:
     errors = load_json(lint, errors_path) or {}
     fixture = load_json(lint, fixture_path) or {}
     operations = (registry.get("operation_registry") or {}).get("operations") or []
-    operation = next((row for row in operations if row.get("operation_id") == "ak.open.mimi.command.submit_message.v1"), {})
+    operation = next((row for row in operations if row.get("operation_id") == "ak.peer.mimi.message.command.submit.v1"), {})
     guards = {row.get("reason_code"): row for row in operation.get("admission_guards", [])}
     observer = guards.get("mimi_observer_write_forbidden") or {}
     if observer.get("producer_path_id") != "mimi.submit_message.observer_role_guard" or observer.get("rejection_effects") != "none" or observer.get("stage") != "before_event_construction_or_any_durable_or_external_effect":
@@ -843,7 +843,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
     check_mimi_room_binding_migration(lint)
     event_path = ARTIFACTS / "registry" / "event-kind-registry.json"
     schema_path = ARTIFACTS / "registry" / "schema-registry.json"
-    track_path = ARTIFACTS / "registry" / "track-name-registry.json"
+    track_path = ARTIFACTS / "registry" / "contract-registry.json"
     id_path = ARTIFACTS / "registry" / "id-kind-registry.json"
     operation_path = ARTIFACTS / "registry" / "operation-registry.json"
     profile_path = ARTIFACTS / "profiles" / "conformance-profiles.json"
@@ -851,7 +851,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
 
     event_registry = load_json(lint, event_path) or {}
     schema_registry = load_json(lint, schema_path) or {}
-    track_registry = load_json(lint, track_path) or {}
+    track_registry = (load_json(lint, track_path) or {}).get("track_name_registry", {}) or {}
     id_registry = load_json(lint, id_path) or {}
     operation_registry = load_json(lint, operation_path) or {}
     profile_registry = load_json(lint, profile_path) or {}
@@ -1909,14 +1909,14 @@ def operation_bundle_inclusion_errors(bundles: list) -> list[str]:
 def check_operation_bundles_and_features(lint: Lint) -> None:
     """Validate the clean-break ServiceDescribe deployment catalogs."""
     operation_path = ARTIFACTS / "registry" / "operation-registry.json"
-    binding_path = ARTIFACTS / "registry" / "binding-kind-registry.json"
+    binding_path = ARTIFACTS / "registry" / "contract-registry.json"
     service_path = ARTIFACTS / "registry" / "service-kind-registry.json"
-    feature_path = ARTIFACTS / "registry" / "feature-registry.json"
+    feature_path = ARTIFACTS / "registry" / "contract-registry.json"
     profile_path = ARTIFACTS / "profiles" / "conformance-profiles.json"
     operation_registry = load_json(lint, operation_path) or {}
-    binding_registry = load_json(lint, binding_path) or {}
+    binding_registry = (load_json(lint, binding_path) or {}).get("binding_kind_registry", {}) or {}
     service_registry = load_json(lint, service_path) or {}
-    feature_registry = load_json(lint, feature_path) or {}
+    feature_registry = (load_json(lint, feature_path) or {}).get("feature_registry", {}) or {}
     profile_registry = load_json(lint, profile_path) or {}
 
     operations = {
@@ -2065,8 +2065,8 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
     directory_public_read = exact_http_members("ak.operation_bundle.directory_service.public_read.v1")
     expected_public_read = {
         "ak.find.directory.read.describe.v1",
-        "ak.find.directory.read.resolve_realm.v1",
-        "ak.find.directory.read.search_realms.v1",
+        "ak.find.directory.realm.read.resolve.v1",
+        "ak.find.directory.realm.read.search.v1",
     }
     if directory_public_read != expected_public_read:
         lint.fail(operation_path, "directory_service.public_read must contain exactly the three registered read operations")
@@ -2076,8 +2076,8 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
         "ak.operation_bundle.station.account_authority_current.v1"
     )
     expected_auth_account_authority = {
-        "ak.gate.account.command.abandon_identity_creation.v1",
-        "ak.gate.account.command.request_erasure.v1",
+        "ak.gate.account.identity_creation.command.abandon.v1",
+        "ak.gate.account.erasure_request.command.create.v1",
         "ak.gate.account.read.onboarding.v1",
     }
     if auth_account_authority != expected_auth_account_authority:
@@ -2198,8 +2198,8 @@ def check_event_id_suite_registry(lint: Lint) -> None:
 
 def check_protocol_layer_registry(lint: Lint) -> None:
     """Require an exhaustive, single-owner layer classification for active Event kinds."""
-    path = ARTIFACTS / "registry" / "protocol-layer-registry.json"
-    data = load_json(lint, path)
+    path = ARTIFACTS / "registry" / "contract-registry.json"
+    data = (load_json(lint, path) or {}).get("event_kind_registry", {}).get("protocol_layers", {})
     event_registry_path = ARTIFACTS / "registry" / "event-kind-registry.json"
     event_registry = load_json(lint, event_registry_path)
     if not isinstance(data, dict) or not isinstance(event_registry, dict):
@@ -4021,14 +4021,15 @@ def _shared_proof_use_points(documents: dict[str, Any]) -> list[tuple[str, str]]
     """Terminal use points of the shared detached-proof leaf.
 
     A node is proof-carrying when its ``$ref`` chain terminates at
-    ``event-envelope.schema.json#/$defs/proof``. Intermediate aliases such as
+    ``event-envelope.schema.json#/$defs/proof`` or the shared MIMI operation signature. Intermediate aliases such as
     ``high-risk-authority-proof.schema.json#/$defs/detached_proof`` are consumed by
     the nodes that reference them, so only unreferenced proof-carrying nodes are
     reported: those are the places where a detached proof actually lands in a wire
     object family and therefore need a registered context.
     """
     edges = _proof_ref_edges(documents)
-    proof_nodes = {(file, pointer) for file, pointer, tf, tp in edges if (tf, tp) == SHARED_PROOF_LEAF}
+    leaves = {SHARED_PROOF_LEAF, ("mimi-operations.schema.json", "/$defs/signature")}
+    proof_nodes = {(file, pointer) for file, pointer, tf, tp in edges if (tf, tp) in leaves}
     changed = True
     while changed:
         changed = False
@@ -4696,8 +4697,8 @@ def check_pcr_governance_policy(lint: Lint) -> None:
         lint.fail(path, "Human PCR must not require unconditional handoff support")
     if change not in profile.get("realm_event_kind_policy", {}).get("allowed_event_kinds", []) or policy.get("required_event_kinds_for_transferable_provenance") != [change]:
         lint.fail(path, "shared PCR allowlist must retain conditional Organization handoff support")
-    exposure_path = ARTIFACTS / "registry" / "pcr-exposure-registry.json"
-    exposure = load_json(lint, exposure_path) or {}
+    exposure_path = ARTIFACTS / "registry" / "contract-registry.json"
+    exposure = (load_json(lint, exposure_path) or {}).get("event_kind_registry", {}).get("pcr_exposure", {}) or {}
     scoped = {"ak.pcr_exposure_policy." + name + ".v1" for name in (
         "planned_handoff_participant", "holder_hosting_proxy", "current_pcr_effect_publication"
     )}
@@ -4719,13 +4720,13 @@ def check_pcr_exposure_registry(lint: Lint) -> None:
     disagree.
     """
     check_pcr_governance_policy(lint)
-    path = ARTIFACTS / "registry" / "pcr-exposure-registry.json"
-    data = load_json(lint, path)
+    path = ARTIFACTS / "registry" / "contract-registry.json"
+    data = (load_json(lint, path) or {}).get("event_kind_registry", {}).get("pcr_exposure", {})
     if not isinstance(data, dict):
         lint.fail(path, "pcr exposure registry must be an object")
         return
 
-    disclosure_path = ARTIFACTS / "registry" / "outward-disclosure-policy-registry.json"
+    disclosure_path = ARTIFACTS.parents[2] / "tools/data/registries/outward-disclosure-policy-registry.json"
     disclosure = load_json(lint, disclosure_path)
     if not isinstance(disclosure, dict):
         lint.fail(disclosure_path, "outward disclosure policy registry must be an object")
@@ -4826,20 +4827,20 @@ def check_pcr_exposure_registry(lint: Lint) -> None:
         "signature_window_invalid",
     }
     expected_mimi_signature_operations = {
-        "ak.open.mimi.command.notify.v1",
-        "ak.open.mimi.command.proxy_download.v1",
-        "ak.open.mimi.command.request_consent.v1",
-        "ak.open.mimi.command.submit_message.v1",
-        "ak.open.mimi.command.update_consent.v1",
-        "ak.open.mimi.command.update_room.v1",
-        "ak.open.mimi.exchange.request_key_material.v1",
-        "ak.open.mimi.read.identifiers.v1",
+        "ak.peer.mimi.strand.command.notify.v1",
+        "ak.peer.mimi.media.command.proxy_download.v1",
+        "ak.peer.mimi.consent.command.request.v1",
+        "ak.peer.mimi.message.command.submit.v1",
+        "ak.peer.mimi.consent.command.update.v1",
+        "ak.peer.mimi.strand.command.update.v1",
+        "ak.peer.mimi.key_material.exchange.request.v1",
+        "ak.open.mimi.identifier.read.lookup.v1",
     }
     actual_mimi_signature_operations = {
         operation_id
         for operation_id, codes in mapped_codes.items()
         if isinstance(operation_id, str)
-        and operation_id.startswith("ak.open.mimi.")
+        and operation_id.startswith(("ak.open.mimi.", "ak.peer.mimi."))
         and mimi_signature_codes.issubset(codes)
     }
     if actual_mimi_signature_operations != expected_mimi_signature_operations:
@@ -4849,7 +4850,7 @@ def check_pcr_exposure_registry(lint: Lint) -> None:
             f"missing={sorted(expected_mimi_signature_operations - actual_mimi_signature_operations)!r}, "
             f"stale={sorted(actual_mimi_signature_operations - expected_mimi_signature_operations)!r}",
         )
-    for unsigned_read in ("ak.open.mimi.read.provider_directory.v1",):
+    for unsigned_read in ("ak.open.mimi.provider_directory.resource.get.v1",):
         if mapped_codes.get(unsigned_read, set()) & mimi_signature_codes:
             lint.fail(
                 ARTIFACTS / "registry" / "operations-error-mapping.json",

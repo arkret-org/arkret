@@ -33,7 +33,7 @@ def claim_source(mimi):
     claim['actor_id']['account_id']['station_id'] = closure['service_id']
     claim.pop('signature')
     signed = Ed25519PrivateKey.from_private_bytes(bytes(range(32))).sign(b'ak.keypackage_claim_attestation.v1\n'+jcs(claim))
-    claim['signature'] = dict(kid=method['verification_method'],signature_algorithm='Ed25519',signature=b64(signed))
+    claim['signature'] = dict(verification_method=method['verification_method'],signature=b64(signed))
     return dict(claim_attestation=claim,claim_issuer_resolution=closure)
 
 
@@ -62,15 +62,17 @@ class AdmissionAndFinalityTests(unittest.TestCase):
                                                  registry=self.registry)
                 self.assertEqual(case['expect_valid'], validator.is_valid(case['instance']))
 
-    def test_nested_join_signatures_and_phase(self):
+    def test_flat_join_signatures_and_phase(self):
         for name, first in [('first_join_signed_receipt', True), ('rejoin_join_signed_receipt', False)]:
             receipt = self.cases[name]['instance']
             commitment = receipt['commitment']
-            reservation = commitment['reservation']
+            reservation = receipt['reservation']
+            self.assertEqual(commitment['reservation_digest'], jcs_digest(reservation))
+            self.assertEqual(receipt['receipt']['commitment_digest'], jcs_digest(commitment))
             self.assertNotIn('claim_attestation', commitment)
             checks = [(reservation, 'ak.mls_join_reservation.v1', reservation['target']['verification_method'], bytes(range(32))),
                       (commitment, 'ak.mls_join_commitment.v1', reservation['committer']['verification_method'], bytes([2])*32),
-                      (receipt, 'ak.mls_join_admission_receipt.v1', 'did:webvh:z6mkfixturepsexample:source.example#service', bytes([3])*32)]
+                      (receipt['receipt'], 'ak.mls_join_admission_receipt.v1', 'did:webvh:z6mkfixturepsexample:source.example#service', bytes([3])*32)]
             for obj, domain, method, seed in checks:
                 key = verifier_key(method, seed)
                 self.assertTrue(verify_signature(obj, key, domain+'\n'))
@@ -88,9 +90,9 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         binding = dict(context='ak.event_proof.v1', actor_id=event['actor_id'],
                        created_at=proof['created_at'], event_digest=digest,
                        verification_method=proof['verification_method'])
-        self.assertEqual(proof['jws'], detached_jws(bytes(range(32)),binding)['jws'])
+        self.assertEqual(proof['signature'], b64(Ed25519PrivateKey.from_private_bytes(bytes(range(32))).sign(jcs(binding))))
         receipt = self.cases['rejoin_join_signed_receipt']['instance']
-        self.assertEqual(receipt['commitment']['reservation']['join_event_ref'],ref)
+        self.assertEqual(receipt['reservation']['join_event_id'],ref)
         submission = dict(event=event, mls_join_admission_receipt=receipt,
                           membership_compensation_delegation=fixture('mls-roster-authority')['reserved_member_delegation'])
         def validator(doc, fragment):
@@ -105,10 +107,12 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         replica = fixture('mls-cross-station-welcome-replication')['schema_validation_cases'][1]['instance']
         replica['event_submission'] = submission
         self.assertFalse(validator(authority,'committed_event_submission').is_valid(replica))
-        for stage in [{'event':event,'reservation':receipt['commitment']['reservation'],
-                       'claim_request_id':self.claims['request']['claim_request_id']},
-                      {'event':event,'commitment':receipt['commitment']}]:
-            self.assertTrue(validator('keypackage-operations','mls_join_receipt_issue_request_body').is_valid(stage))
+        stage = dict(event=event, reservation=receipt['reservation'], commitment=receipt['commitment'],
+                     claim_request_id=self.claims['request']['claim_request_id'])
+        issue = validator('keypackage-operations', 'mls_join_receipt_issue_request_body')
+        self.assertTrue(issue.is_valid(stage))
+        for field in stage:
+            self.assertFalse(issue.is_valid({k: v for k, v in stage.items() if k != field}))
         for payload in [{'membership':'leave'}, {}]:
             event['payload']=payload
             self.assertFalse(forward.is_valid(submission))
@@ -128,7 +132,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         entries.extend((case['event'], case['receipt']) for case in vector['invite_admissions'])
         self.assertEqual(len(entries), 6)
         for event, receipt in entries:
-            reservation = receipt['commitment']['reservation']
+            reservation = receipt['reservation']
             with self.subTest(kind=event['kind'], first='claim_attestation' in receipt['commitment']):
                 original_hash = reservation['join_event_envelope_digest']
                 self.assertTrue(validator.is_valid(reservation))
@@ -148,16 +152,16 @@ class AdmissionAndFinalityTests(unittest.TestCase):
                 self.assertNotEqual(signed_again['device_id'], reservation['target']['endpoint']['device_id'])
                 body = {k:v for k,v in other.items() if k not in ('event_id', 'producer_proof')}
                 ref, content_hash, _ = event_identity(canonical(body), 1)
-                self.assertEqual(ref, reservation['join_event_ref'])
+                self.assertEqual(ref, reservation['join_event_id'])
                 self.assertNotIn('event_digest', proof)
                 transcript = dict(context='ak.event_proof.v1', actor_id=event['actor_id'],
                                   event_digest=content_hash,
                                   **{k:proof[k] for k in ('verification_method','created_at')})
-                protected, empty, signature = proof['jws'].split('.')
-                self.assertEqual(empty, '')
+                signature = proof['signature']
+
                 verifier = Ed25519PublicKey.from_public_bytes(base64.urlsafe_b64decode(
                     signed_again['public_key_base64url'] + '=='))
-                signed = (protected + '.' + b64(jcs(transcript))).encode()
+                signed = jcs(transcript)
                 sig = base64.urlsafe_b64decode(signature + '==')
                 verifier.verify(sig, signed)
                 with self.assertRaises(InvalidSignature):
@@ -184,23 +188,25 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         for case in cases:
             event, receipt = case['event'], case['receipt']
             commitment = receipt['commitment']
-            reservation = commitment['reservation']
+            reservation = receipt['reservation']
+            self.assertEqual(commitment['reservation_digest'], jcs_digest(reservation))
+            self.assertEqual(receipt['receipt']['commitment_digest'], jcs_digest(commitment))
             unsigned = {k: v for k, v in event.items() if k not in {'event_id', 'producer_proof'}}
             event_id, digest, _ = event_identity(canonical(unsigned), 1)
-            self.assertEqual(event_id, reservation['join_event_ref'])
+            self.assertEqual(event_id, reservation['join_event_id'])
             self.assertEqual(event['event_id'], event_id)
             self.assertNotIn('event_digest', event['producer_proof'])
             proof = event['producer_proof']
             transcript = dict(context='ak.event_proof.v1', actor_id=event['actor_id'],
                               created_at=proof['created_at'], event_digest=digest,
                               verification_method=reservation['target']['verification_method'])
-            self.assertEqual(proof['jws'], detached_jws(bytes(range(32)), transcript)['jws'])
+            self.assertEqual(proof['signature'], b64(Ed25519PrivateKey.from_private_bytes(bytes(range(32))).sign(jcs(transcript))))
             if case['entry'] == 'link':
                 payload = event['payload']
                 binding = dict(realm_id=event['scope_ref']['realm_id'], audience='arkret.realm_invite_link.accept',
-                               **{k:payload[k] for k in ('realm_invite_link_id','request_id','subject_account_id')})
+                               subject_account_id=event['actor_id']['account_id'], **{k:payload[k] for k in ('realm_invite_link_id','request_id')})
                 data = b'ak.realm_invite_link.accept_proof.v1\n' + jcs(binding)
-                self.assertEqual(payload['link_proof']['transcript_digest'], 'sha256:' + hashlib.sha256(data).hexdigest())
+                self.assertNotIn('transcript_digest', payload['link_proof'])
                 raw_key = fixture('realm-invite-link-proof-kat')['public_key']
                 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
                 Ed25519PublicKey.from_public_bytes(base64.urlsafe_b64decode(raw_key+'==')).verify(
@@ -208,13 +214,11 @@ class AdmissionAndFinalityTests(unittest.TestCase):
             self.assertNotIn('claim_attestation', commitment)
             for obj, seed, domain in [(reservation, bytes(range(32)), 'mls_join_reservation'),
                                       (commitment, bytes([2])*32, 'mls_join_commitment'),
-                                      (receipt, bytes([3])*32, 'mls_join_admission_receipt')]:
-                self.assertTrue(verify_signature(obj, verifier_key(obj['signature']['kid'], seed),
+                                      (receipt['receipt'], bytes([3])*32, 'mls_join_admission_receipt')]:
+                self.assertTrue(verify_signature(obj, verifier_key(obj['signature']['verification_method'], seed),
                                                  'ak.' + domain + '.v1\n'))
             self.assertTrue(accepts('keypackage-operations', 'mls_join_receipt_issue_request_body',
-                                    dict(event=event, commitment=commitment)))
-            self.assertTrue(accepts('keypackage-operations', 'mls_join_receipt_issue_request_body',
-                                    dict(event=event, reservation=reservation,
+                                    dict(event=event, reservation=reservation, commitment=commitment,
                                          claim_request_id=self.claims['request']['claim_request_id'])))
             submission = dict(event=event, mls_join_admission_receipt=receipt,
                               membership_compensation_delegation=case['delegation'])
@@ -223,7 +227,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
                 mixed = deepcopy(submission)
                 mixed['event']['payload'] = {'membership': 'join'}
                 self.assertFalse(accepts('authority-commit-operations', branch, mixed))
-            self.assertNotEqual(reservation['join_event_ref'], next(
+            self.assertNotEqual(reservation['join_event_id'], next(
                 c['event']['event_id'] for c in cases if c['entry'] != case['entry']))
 
     def test_one_reservation_device_check(self):
@@ -236,7 +240,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         self.assertTrue(accepts('request', request))
         self.assertTrue(accepts('response', response))
         proof = response['reservation_check']
-        key = verifier_key(proof['signature']['kid'], bytes(range(32, 64)))
+        key = verifier_key(proof['signature']['verification_method'], bytes(range(32, 64)))
         self.assertTrue(verify_signature(proof, key, 'ak.mls_join_device_check.v1\n'))
         self.assertEqual(proof['request_digest'], 'sha256:' + hashlib.sha256(jcs(request)).hexdigest())
         reservation = request['relationship_basis']['reservation']
@@ -274,22 +278,22 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         self.assertNotEqual(native_auth, self.claims['request']['requester_authorization']['device_authorize_event_id'])
         for value, matches in [(record['claim_attestation'], True),
                                (self.claims['wrong_target_signed_attestation'], False)]:
-            key = {'verification_method': record['claim_attestation']['signature']['kid'],
+            key = {'verification_method': record['claim_attestation']['signature']['verification_method'],
                    'public_key_base64url': self.claims['destination_public_key']}
             self.assertTrue(verify_signature(value, key, 'ak.keypackage_claim_attestation.v1\n'))
-            self.assertEqual(value['authorization_event_ref'] == record['device_authorize_event_id'] == native_auth, matches)
+            self.assertEqual(value['authorization_event_id'] == record['device_authorize_event_id'] == native_auth, matches)
 
     def test_finality_and_disposal_proofs(self):
         for name in ('verified_finality_accepted', 'verified_finality_unaccepted_expired', 'exact_owner_package_disposal'):
+            if name == 'exact_owner_package_disposal':
+                self.assertEqual(set(self.cases[name]['instance']), {'disposable', 'keypackage_ref', 'closed_at'})
+                continue
             proof = self.cases[name]['instance']['proof']
             if name.startswith('verified_finality'):
                 domain = 'ak.mls_claim_finality.v1'
                 key = verifier_key('did:web:governance.example#assertion', bytes([4])*32)
                 self.assertEqual(proof['claim_attestation'], self.claims['outcome']['claim_outcome']['claims'][0]['claim_attestation'])
-                self.assertEqual('commit_event_ref' in proof, name=='verified_finality_accepted')
-            else:
-                domain = 'ak.keypackage_disposal.v1'
-                key = verifier_key('did:webvh:z6mkfixturestationa:station.example#service-1', bytes(range(32,64)))
+                self.assertEqual('commit_event_id' in proof, name=='verified_finality_accepted')
             self.assertTrue(verify_signature(proof, key, domain+'\n'))
             altered = deepcopy(proof)
             altered['issued_at' if 'owner' in proof else 'checked_at'] = '2020-01-01T00:00:00.000Z'
@@ -325,8 +329,13 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         self.assertTrue(schema.is_valid([original]))
         self.assertFalse(schema.is_valid([original,dict(reversed(list(original.items())))]))
         second = deepcopy(original)
-        # This optional algorithm identifies the same Ed25519 method even when omitted.
-        second['claim_attestation']['signature'].pop('signature_algorithm')
+        # A second valid signature over a different request must not reuse this claim slot.
+        modified = second['claim_attestation']
+        signature = modified.pop('signature')
+        modified['claim_request_id'] = 'B' * 32
+        key = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+        signature['signature'] = b64(key.sign(b'ak.keypackage_claim_attestation.v1\n' + jcs(modified)))
+        modified['signature'] = signature
         self.assertTrue(schema.is_valid([original,second]))
         key = dict(verification_method=method['verification_method'],public_key_base64url=method['public_key_material']['publicKeyJwk']['x'])
         claimed = set()
@@ -351,12 +360,12 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         source = claim_source(self.claims)
         attestation = source['claim_attestation']
         # Size calculation is subsequent to historical-method and MLS validation.
-        record = dict(kind='add', commit_event_ref=page['roster']['manifest']['target_commit_event_ref'],
+        record = dict(kind='add', commit_event_id=page['roster']['manifest']['target_commit_event_id'],
                       commit_stream_position=2,epoch='1',consumed_proposal_ordinal=0,
                       sender_actor_id=attestation['requester_actor_id'],proposal_wire_base64url='AA',
                       **source)
         page['roster'].update(records=[record],next_cursor='界'*1024)
-        projected = verifier_key(attestation['signature']['kid'], bytes(range(32)))
+        projected = verifier_key(attestation['signature']['verification_method'], bytes(range(32)))
         entry = dict(record_digest='sha256:'+hashlib.sha256(jcs(record)).hexdigest(),claim_attestation_signing_key=projected)
         page['add_signing_keys']=[entry]
         limit = 2097152

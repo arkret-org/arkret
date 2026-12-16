@@ -130,7 +130,7 @@ def build_fixture():
     for position, (actor, action) in enumerate(actions, 1):
         ev = event(actor, action, position)
         core = {"stream_ref": STREAM, "stream_position": position,
-                "previous_commit_ref": previous, "event_ref": ev["event_id"], "governance_generation": "0",
+                "previous_commit_id": previous, "event_id": ev["event_id"], "governance_generation": "0",
                 "authority_ref": typed_id("event", {"fixture": "accepted_realm_genesis"}),
                 "committed_at": ev["created_at"]}
         commit = {"commit_id": typed_id("stream_commit", core), **core}
@@ -142,7 +142,7 @@ def build_fixture():
                    "revision": revision(commit),
                    "value": {"entries": copy.deepcopy(entries)}}
         checkpoints.append(sign_snapshot({
-            "realm_id": REALM, "governance_generation": "0", "purpose": "full_recovery",
+            "realm_id": REALM, "governance_generation": "0", "snapshot_kind": "full_recovery",
             "visible_stream_heads": [{"stream_ref": STREAM, **revision(commit)}],
             "current_state_entries": [current],
             "retention_and_history_floor": {"history_access": "since_join", "stream_floors": [
@@ -151,7 +151,7 @@ def build_fixture():
     foreign_realm = typed_id("realm", {"fixture": "foreign_reaction_realm"})
     foreign_event = event(ACTOR, "add", 1, realm=foreign_realm)
     foreign_core = {k: v for k, v in rows[0]["commit"].items() if k not in {"commit_id", "signature"}}
-    foreign_core.update(stream_ref=foreign_event["scope_ref"], event_ref=foreign_event["event_id"])
+    foreign_core.update(stream_ref=foreign_event["scope_ref"], event_id=foreign_event["event_id"])
     foreign_commit = {"commit_id": typed_id("stream_commit", foreign_core), **foreign_core}
     foreign_commit["signature"], _ = make_signature("ak.stream_commit_signature.v1", foreign_commit, OLD_VM, KEY_A_SEED)
     authority_ref = typed_id("event", {"fixture": "accepted_realm_genesis"})
@@ -159,8 +159,8 @@ def build_fixture():
     tag_hour_1 = "Ov3F9TxbDox4_YRwKUuZKzei9MTbwH5JnPr1QpKcFCA"
 
     def make_committed_row(ev, pos, prev_ref):
-        core = {"stream_ref": STREAM, "stream_position": pos, "previous_commit_ref": prev_ref,
-                "event_ref": ev["event_id"], "governance_generation": "0",
+        core = {"stream_ref": STREAM, "stream_position": pos, "previous_commit_id": prev_ref,
+                "event_id": ev["event_id"], "governance_generation": "0",
                 "authority_ref": authority_ref, "committed_at": ev["created_at"]}
         commit = {"commit_id": typed_id("stream_commit", core), **core}
         commit["signature"], _ = make_signature("ak.stream_commit_signature.v1", commit, OLD_VM, KEY_A_SEED)
@@ -194,7 +194,7 @@ def build_fixture():
                "revision": revision(r["commit"]),
                "value": {"entries": copy.deepcopy(exact_entries)}}
         exact_checkpoints.append(sign_snapshot({
-            "realm_id": REALM, "governance_generation": "0", "purpose": "full_recovery",
+            "realm_id": REALM, "governance_generation": "0", "snapshot_kind": "full_recovery",
             "visible_stream_heads": [{"stream_ref": STREAM, **revision(r["commit"])}],
             "current_state_entries": [cur],
             "retention_and_history_floor": {"history_access": "since_join", "stream_floors": [

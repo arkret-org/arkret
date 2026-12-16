@@ -197,11 +197,11 @@
     "poll_vote": {
       "type": "object",
       "required": [
-        "poll_ref",
+        "poll_message_id",
         "selections"
       ],
       "properties": {
-        "poll_ref": {
+        "poll_message_id": {
           "$ref": "#/$defs/message_id"
         },
         "selections": {

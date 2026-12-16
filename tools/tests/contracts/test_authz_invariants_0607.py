@@ -53,8 +53,8 @@ class AuthzInvariants0607Test(unittest.TestCase):
         self.assertTrue(self.selector_v.is_valid({"kind": "space", "realm_id": realm_id, "space_id": space_id}))
         self.assertTrue(self.selector_v.is_valid({"kind": "space", "realm_id": realm_id, "space_id": "*"}))
         self.assertFalse(self.selector_v.is_valid({"kind": "space", "realm_id": realm_id}))
-        self.assertFalse(self.selector_v.is_valid({"kind": "space", "realm_id": realm_id, "space_id": space_id, "match_scope": "realm_wide"}))
-        self.assertFalse(self.selector_v.is_valid({"kind": "space", "realm_id": realm_id, "space_id": space_id, "match_scope": "children"}))
+        self.assertFalse(self.selector_v.is_valid({"kind": "space", "realm_id": realm_id, "space_id": space_id, "match_kind": "realm_wide"}))
+        self.assertFalse(self.selector_v.is_valid({"kind": "space", "realm_id": realm_id, "space_id": space_id, "match_kind": "children"}))
 
     def test_constraint_rejects_wire_evaluation_class_and_retired_fields(self) -> None:
         base = {"constraint_kind": "claim_based", "constraint_subkind": "approval", "effect": "require_review", "approval_relation": "guardian"}

@@ -72,14 +72,16 @@ def second_human_package(entry: dict, signing_key: Ed25519PrivateKey) -> dict:
                 keypackage_ref="sha256:" + hashlib.sha256(encoded).hexdigest(), keypackage=b64u(encoded))
 
 
-def batch_negatives(case: dict, key: Ed25519PrivateKey) -> list[dict]:
+def batch_negatives(case: dict) -> list[dict]:
     import copy
     output = []
     for reason in ["signature", "reference", "suite", "capability", "tls"]:
         request = copy.deepcopy(case["unsigned_request"])
         entries = request["keypackages"]
         if reason == "signature":
-            entries.reverse()
+            raw = bytearray(b64u_decode(entries[1]["keypackage"]))
+            raw[-1] ^= 1
+            entries[1].update(keypackage=b64u(raw), keypackage_ref="sha256:" + hashlib.sha256(raw).hexdigest())
         elif reason == "reference":
             entries[1]["keypackage_ref"] = "sha256:" + "0" * 64
         elif reason == "suite":
@@ -88,9 +90,7 @@ def batch_negatives(case: dict, key: Ed25519PrivateKey) -> list[dict]:
             entries[1]["capabilities"] = ["ak.content.v1"]
         else:
             entries[1].update(keypackage="AA", keypackage_ref="sha256:" + hashlib.sha256(bytes(1)).hexdigest())
-        transcript = (case["domain"] + canonical_json(request)).encode()
-        signature = case["signature"] if reason == "signature" else b64u(key.sign(transcript))
-        output.append(dict(check=reason, unsigned_request=request, signature=signature,
+        output.append(dict(check=reason, unsigned_request=request,
                            expected="signature_invalid" if reason == "signature" else "param_invalid",
                            inventory_delta=0, projection_delta=0))
     return output
@@ -114,7 +114,7 @@ def rebuild(document: dict) -> tuple[dict, list[str]]:
                 continue
             role = case.get("signer_role", "endpoint")
             _, signing_key = key_for_role(document, role)
-            if group == "cases" and case.get("operation_id") == "ak.self.keys.keypackages.upload.create.v1":
+            if group == "cases" and case.get("operation_id") == "ak.self.keys.keypackages.command.upload.v1":
                 for entry in case["unsigned_request"].get("keypackages", []):
                     raw = b64u_decode(entry["keypackage"])
                     expected_ref = "sha256:" + hashlib.sha256(raw).hexdigest()
@@ -122,6 +122,8 @@ def rebuild(document: dict) -> tuple[dict, list[str]]:
                         raise ValueError(
                             f"{case.get('name')}: keypackage_ref {entry.get('keypackage_ref')} != {expected_ref}"
                         )
+            if case.get("operation_id", "").endswith((".upload.v1", ".revoke.v1")):
+                continue
             # Intentionally invalid cases still need current canonical bytes and
             # signing input after a field rename. Preserve only their broken
             # signature so regeneration cannot erase the negative condition.
@@ -134,7 +136,7 @@ def rebuild(document: dict) -> tuple[dict, list[str]]:
             if case.get("name") == "consume_single_claim":
                 request = dict(case["unsigned_request"])
                 request["signature"] = {
-                    "kid": request["recipient_agent_verification_method"],
+                    "verification_method": request["recipient_agent_verification_method"],
                     "signature": signature,
                 }
                 consume_signed_request = request
@@ -179,7 +181,7 @@ def rebuild(document: dict) -> tuple[dict, list[str]]:
                 "request_digest": receipt["request_digest"],
                 "consumed_at": receipt["consumed_at"],
                 "signature": {
-                    "kid": station_kid,
+                    "verification_method": station_kid,
                     "signature": signature,
                 },
             },
@@ -201,10 +203,10 @@ def rebuild(document: dict) -> tuple[dict, list[str]]:
         case["canonical_jcs"] = canonical
         case["signing_input_base64url"] = b64u(signing_input)
         case["signature"] = signature
-        receipt["signature"]["kid"] = station_kid
+        receipt["signature"]["verification_method"] = station_kid
         receipt["signature"]["signature"] = signature
         case["self_consume_response"] = projected_response
-    negatives = batch_negatives(human, key)
+    negatives = batch_negatives(human)
     if document.get("batch_negatives") != negatives:
         document["batch_negatives"] = negatives
         changed.append("batch_negatives")

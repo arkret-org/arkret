@@ -83,18 +83,18 @@
     "samples": [
       {
         "name": "baseline",
-        "preimage_utf8": "{\"controller_account_id\":{\"principal_id\":\"ak:did_core:web:controller.example\",\"station_id\":\"ak:did_core:web:home.example\"},\"controller_join_event_ref\":\"ak:event:ASHiVXyAqOaiZ1jm4hGvcigU2ryMqp29Jctc_su9N5aG\",\"desired_agents\":[{\"admission_generation\":\"1\",\"agent_account_id\":{\"principal_id\":\"ak:did_core:key:z6MkjLWUvSjevkLYtKnJpGuBxxJhS7WDw8F8vo229yZGcxAz\",\"station_id\":\"ak:did_core:web:home.example\"},\"agent_join_event_ref\":\"ak:event:AcA5nPdCjRkbXZrp598jleLQtgLSLPlYPpGRxC_nKb8u\"},{\"admission_generation\":\"1\",\"agent_account_id\":{\"principal_id\":\"ak:did_core:key:z6Mkjx3CyVWNfbQPWfNCdbgMfkbfnRRhQEBnFVuuw2K5MCu5\",\"station_id\":\"ak:did_core:web:home.example\"},\"agent_join_event_ref\":\"ak:event:ASpYVGomLqFT-MXHEunAeQkyIB8o_R3J7CrK2SQvjdCM\"}],\"domain\":\"ak.sidecar.participant_authority.v1\",\"mode\":\"project\",\"realm_id\":\"ak:realm:AZUfzdx1qBOtCsg2CGmS3QLP7vlDe_kxRx0pxdxefWTa\",\"source_realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}",
-        "expected": "sha256:f24cb099a428b0742e0ad734cef0703105516cb7b02a46393ad31f13c3a6c7ce"
+        "preimage_utf8": "{\"controller_account_id\":{\"principal_id\":\"ak:did_core:web:controller.example\",\"station_id\":\"ak:did_core:web:home.example\"},\"controller_join_event_id\":\"ak:event:ASHiVXyAqOaiZ1jm4hGvcigU2ryMqp29Jctc_su9N5aG\",\"desired_agents\":[{\"admission_generation\":\"1\",\"agent_account_id\":{\"principal_id\":\"ak:did_core:web:agent-a.example\",\"station_id\":\"ak:did_core:web:home.example\"},\"agent_join_event_id\":\"ak:event:AcA5nPdCjRkbXZrp598jleLQtgLSLPlYPpGRxC_nKb8u\"},{\"admission_generation\":\"1\",\"agent_account_id\":{\"principal_id\":\"ak:did_core:web:agent-b.example\",\"station_id\":\"ak:did_core:web:home.example\"},\"agent_join_event_id\":\"ak:event:ASpYVGomLqFT-MXHEunAeQkyIB8o_R3J7CrK2SQvjdCM\"}],\"domain\":\"ak.sidecar.participant_authority.v1\",\"realm_id\":\"ak:realm:AZUfzdx1qBOtCsg2CGmS3QLP7vlDe_kxRx0pxdxefWTa\",\"sidecar_kind\":\"project\",\"source_realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}",
+        "expected": "sha256:9b6a12970da2bc8bffa6ffa11be221174eaa8044d8d27bda4d11f14f281f617d"
       },
       {
         "name": "agent_rejoin",
-        "preimage_utf8": "{\"controller_account_id\":{\"principal_id\":\"ak:did_core:web:controller.example\",\"station_id\":\"ak:did_core:web:home.example\"},\"controller_join_event_ref\":\"ak:event:ASHiVXyAqOaiZ1jm4hGvcigU2ryMqp29Jctc_su9N5aG\",\"desired_agents\":[{\"admission_generation\":\"1\",\"agent_account_id\":{\"principal_id\":\"ak:did_core:key:z6MkjLWUvSjevkLYtKnJpGuBxxJhS7WDw8F8vo229yZGcxAz\",\"station_id\":\"ak:did_core:web:home.example\"},\"agent_join_event_ref\":\"ak:event:AeSe0qZ6GDtRfsc-kB5XpuSPQWgxc_AR9o7iu3mtfFt_\"},{\"admission_generation\":\"1\",\"agent_account_id\":{\"principal_id\":\"ak:did_core:key:z6Mkjx3CyVWNfbQPWfNCdbgMfkbfnRRhQEBnFVuuw2K5MCu5\",\"station_id\":\"ak:did_core:web:home.example\"},\"agent_join_event_ref\":\"ak:event:ASpYVGomLqFT-MXHEunAeQkyIB8o_R3J7CrK2SQvjdCM\"}],\"domain\":\"ak.sidecar.participant_authority.v1\",\"mode\":\"project\",\"realm_id\":\"ak:realm:AZUfzdx1qBOtCsg2CGmS3QLP7vlDe_kxRx0pxdxefWTa\",\"source_realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}",
-        "expected": "sha256:12fddf7f26252e7a524a56c914ac6c700502025bb791730f0170d761cb18600a"
+        "preimage_utf8": "{\"controller_account_id\":{\"principal_id\":\"ak:did_core:web:controller.example\",\"station_id\":\"ak:did_core:web:home.example\"},\"controller_join_event_id\":\"ak:event:ASHiVXyAqOaiZ1jm4hGvcigU2ryMqp29Jctc_su9N5aG\",\"desired_agents\":[{\"admission_generation\":\"1\",\"agent_account_id\":{\"principal_id\":\"ak:did_core:web:agent-a.example\",\"station_id\":\"ak:did_core:web:home.example\"},\"agent_join_event_id\":\"ak:event:AeSe0qZ6GDtRfsc-kB5XpuSPQWgxc_AR9o7iu3mtfFt_\"},{\"admission_generation\":\"1\",\"agent_account_id\":{\"principal_id\":\"ak:did_core:web:agent-b.example\",\"station_id\":\"ak:did_core:web:home.example\"},\"agent_join_event_id\":\"ak:event:ASpYVGomLqFT-MXHEunAeQkyIB8o_R3J7CrK2SQvjdCM\"}],\"domain\":\"ak.sidecar.participant_authority.v1\",\"realm_id\":\"ak:realm:AZUfzdx1qBOtCsg2CGmS3QLP7vlDe_kxRx0pxdxefWTa\",\"sidecar_kind\":\"project\",\"source_realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}",
+        "expected": "sha256:052efcda903bbd0ce0fb370be412d4de9b94494c4cb4b24640a2b2f8e2588968"
       },
       {
         "name": "empty_desired",
-        "preimage_utf8": "{\"controller_account_id\":{\"principal_id\":\"ak:did_core:web:controller.example\",\"station_id\":\"ak:did_core:web:home.example\"},\"controller_join_event_ref\":\"ak:event:ASHiVXyAqOaiZ1jm4hGvcigU2ryMqp29Jctc_su9N5aG\",\"desired_agents\":[],\"domain\":\"ak.sidecar.participant_authority.v1\",\"mode\":\"project\",\"realm_id\":\"ak:realm:AZUfzdx1qBOtCsg2CGmS3QLP7vlDe_kxRx0pxdxefWTa\",\"source_realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}",
-        "expected": "sha256:923e50ecadd63af249938363741e54fce23f56ac6abfac860c8980a4ccd07d94"
+        "preimage_utf8": "{\"controller_account_id\":{\"principal_id\":\"ak:did_core:web:controller.example\",\"station_id\":\"ak:did_core:web:home.example\"},\"controller_join_event_id\":\"ak:event:ASHiVXyAqOaiZ1jm4hGvcigU2ryMqp29Jctc_su9N5aG\",\"desired_agents\":[],\"domain\":\"ak.sidecar.participant_authority.v1\",\"realm_id\":\"ak:realm:AZUfzdx1qBOtCsg2CGmS3QLP7vlDe_kxRx0pxdxefWTa\",\"sidecar_kind\":\"project\",\"source_realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}",
+        "expected": "sha256:ea15e98dc66c3fbf3526f34dab1dd6243257299407f789ec04a01ef03fcc8afa"
       }
     ]
   },
@@ -114,7 +114,7 @@
         "previous_epoch",
         "effective_scope",
         "key_access_revision",
-        "base_group_state_ref",
+        "base_group_state_event_id",
         "participant_authority_digest"
       ],
       "sidecar_only_members": [
@@ -134,12 +134,12 @@
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
             },
-            "base_group_state_ref": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
+            "base_group_state_event_id": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
             "previous_epoch": "41",
             "next_epoch": "42",
             "key_access_revision": "17"
           },
-          "encoded_map_hex": "a56a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e1174626173655f67726f75705f73746174655f7265667835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
+          "encoded_map_hex": "a56a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e117819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
           "expected": {
             "decision": "accept"
           }
@@ -151,13 +151,13 @@
               "kind": "realm",
               "realm_id": "ak:realm:AZUfzdx1qBOtCsg2CGmS3QLP7vlDe_kxRx0pxdxefWTa"
             },
-            "base_group_state_ref": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
+            "base_group_state_event_id": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
             "previous_epoch": "41",
             "next_epoch": "42",
             "key_access_revision": "17",
-            "participant_authority_digest": "sha256:f24cb099a428b0742e0ad734cef0703105516cb7b02a46393ad31f13c3a6c7ce"
+            "participant_authority_digest": "sha256:9b6a12970da2bc8bffa6ffa11be221174eaa8044d8d27bda4d11f14f281f617d"
           },
-          "encoded_map_hex": "a66a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a415a55667a64783171424f744373673243476d5333514c5037766c44655f6b78527830707864786566575461736b65795f6163636573735f7265766973696f6e1174626173655f67726f75705f73746174655f7265667835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871781c7061727469636970616e745f617574686f726974795f64696765737478477368613235363a66323463623039396134323862303734326530616437333463656630373033313035353136636237623032613436333933616433316631336333613663376365",
+          "encoded_map_hex": "a66a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a415a55667a64783171424f744373673243476d5333514c5037766c44655f6b78527830707864786566575461736b65795f6163636573735f7265766973696f6e117819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871781c7061727469636970616e745f617574686f726974795f64696765737478477368613235363a39623661313239373064613262633862666661366666613131626532323131373465616138303434643864323762646134643131663134663238316636313764",
           "expected": {
             "decision": "accept"
           }
@@ -169,12 +169,12 @@
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
             },
-            "base_group_state_ref": null,
+            "base_group_state_event_id": null,
             "previous_epoch": "0",
             "next_epoch": "0",
             "key_access_revision": "0"
           },
-          "encoded_map_hex": "a56a6e6578745f65706f6368006e70726576696f75735f65706f6368006f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e0074626173655f67726f75705f73746174655f726566f6",
+          "encoded_map_hex": "a56a6e6578745f65706f6368006e70726576696f75735f65706f6368006f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e007819626173655f67726f75705f73746174655f6576656e745f6964f6",
           "expected": {
             "decision": "accept"
           }
@@ -184,7 +184,7 @@
         {
           "name": "unknown_member",
           "violation": "member outside the registered binding members",
-          "encoded_map_hex": "a66a6e6578745f65706f6368182a6c73656e6465725f696e646578036e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e1174626173655f67726f75705f73746174655f7265667835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
+          "encoded_map_hex": "a66a6e6578745f65706f6368182a6c73656e6465725f696e646578036e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e117819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
           "expected": {
             "decision": "reject",
             "reason": "schema_violation"
@@ -193,7 +193,7 @@
         {
           "name": "missing_member",
           "violation": "key_access_revision absent",
-          "encoded_map_hex": "a46a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a3574626173655f67726f75705f73746174655f7265667835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
+          "encoded_map_hex": "a46a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a357819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
           "expected": {
             "decision": "reject",
             "reason": "schema_violation"
@@ -202,7 +202,7 @@
         {
           "name": "sidecar_member_missing",
           "violation": "Sidecar scope omits participant_authority_digest",
-          "encoded_map_hex": "a56a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a415a55667a64783171424f744373673243476d5333514c5037766c44655f6b78527830707864786566575461736b65795f6163636573735f7265766973696f6e1174626173655f67726f75705f73746174655f7265667835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
+          "encoded_map_hex": "a56a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a415a55667a64783171424f744373673243476d5333514c5037766c44655f6b78527830707864786566575461736b65795f6163636573735f7265766973696f6e117819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
           "expected": {
             "decision": "reject",
             "reason": "schema_violation"
@@ -211,7 +211,7 @@
         {
           "name": "non_sidecar_carries_sidecar_member",
           "violation": "Realm scope carries participant_authority_digest",
-          "encoded_map_hex": "a66a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e1174626173655f67726f75705f73746174655f7265667835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871781c7061727469636970616e745f617574686f726974795f64696765737478477368613235363a66323463623039396134323862303734326530616437333463656630373033313035353136636237623032613436333933616433316631336333613663376365",
+          "encoded_map_hex": "a66a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e117819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871781c7061727469636970616e745f617574686f726974795f64696765737478477368613235363a39623661313239373064613262633862666661366666613131626532323131373465616138303434643864323762646134643131663134663238316636313764",
           "expected": {
             "decision": "reject",
             "reason": "schema_violation"
@@ -220,7 +220,7 @@
         {
           "name": "authority_stream_head_forbidden",
           "violation": "removed member is not accepted for compatibility",
-          "encoded_map_hex": "a76a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a415a55667a64783171424f744373673243476d5333514c5037766c44655f6b78527830707864786566575461736b65795f6163636573735f7265766973696f6e1174626173655f67726f75705f73746174655f7265667835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e5636587175617574686f726974795f73747265616d5f68656164817835616b3a6576656e743a41654746596f646b384a346479646f5531726a554f707466323231774e3571626378444b706d533234694c35781c7061727469636970616e745f617574686f726974795f64696765737478477368613235363a66323463623039396134323862303734326530616437333463656630373033313035353136636237623032613436333933616433316631336333613663376365",
+          "encoded_map_hex": "a76a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a415a55667a64783171424f744373673243476d5333514c5037766c44655f6b78527830707864786566575461736b65795f6163636573735f7265766973696f6e1175617574686f726974795f73747265616d5f68656164817835616b3a6576656e743a41654746596f646b384a346479646f5531726a554f707466323231774e3571626378444b706d533234694c357819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871781c7061727469636970616e745f617574686f726974795f64696765737478477368613235363a39623661313239373064613262633862666661366666613131626532323131373465616138303434643864323762646134643131663134663238316636313764",
           "expected": {
             "decision": "reject",
             "reason": "schema_violation"
@@ -229,7 +229,7 @@
         {
           "name": "indefinite_length_map",
           "violation": "indefinite-length map",
-          "encoded_map_hex": "bf6a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e1174626173655f67726f75705f73746174655f7265667835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871ff",
+          "encoded_map_hex": "bf6a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e117819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871ff",
           "expected": {
             "decision": "reject",
             "reason": "schema_violation"
@@ -238,7 +238,7 @@
         {
           "name": "non_minimal_integer",
           "violation": "previous_epoch uses a wider-than-minimal head",
-          "encoded_map_hex": "a56a6e6578745f65706f6368182a6e70726576696f75735f65706f63681900296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e1174626173655f67726f75705f73746174655f7265667835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
+          "encoded_map_hex": "a56a6e6578745f65706f6368182a6e70726576696f75735f65706f63681900296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e117819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
           "expected": {
             "decision": "reject",
             "reason": "schema_violation"
@@ -247,7 +247,7 @@
         {
           "name": "duplicate_map_key",
           "violation": "next_epoch appears twice",
-          "encoded_map_hex": "a66a6e6578745f65706f6368182a6a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e1174626173655f67726f75705f73746174655f7265667835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
+          "encoded_map_hex": "a66a6e6578745f65706f6368182a6a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e117819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
           "expected": {
             "decision": "reject",
             "reason": "schema_violation"
@@ -256,7 +256,7 @@
         {
           "name": "out_of_order_map_key",
           "violation": "schema declaration order is not CBOR deterministic order",
-          "encoded_map_hex": "a56f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a3574626173655f67726f75705f73746174655f7265667835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e563658716e70726576696f75735f65706f636818296a6e6578745f65706f6368182a736b65795f6163636573735f7265766973696f6e11",
+          "encoded_map_hex": "a56f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a357819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e563658716e70726576696f75735f65706f636818296a6e6578745f65706f6368182a736b65795f6163636573735f7265766973696f6e11",
           "expected": {
             "decision": "reject",
             "reason": "schema_violation"
@@ -265,7 +265,7 @@
         {
           "name": "trailing_bytes",
           "violation": "one complete map is followed by an extra item",
-          "encoded_map_hex": "a56a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e1174626173655f67726f75705f73746174655f7265667835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e5636587100",
+          "encoded_map_hex": "a56a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e117819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e5636587100",
           "expected": {
             "decision": "reject",
             "reason": "schema_violation"
@@ -292,7 +292,7 @@
         {
           "name": "unsigned_integer_overflow",
           "violation": "2^64 is encoded as a bignum tag outside the uint64 contract",
-          "encoded_map_hex": "a56a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6ec24901000000000000000074626173655f67726f75705f73746174655f7265667835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
+          "encoded_map_hex": "a56a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6ec2490100000000000000007819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
           "expected": {
             "decision": "reject",
             "reason": "schema_violation"
@@ -333,12 +333,12 @@
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
             },
-            "base_group_state_ref": null,
+            "base_group_state_event_id": null,
             "previous_epoch": "0",
             "next_epoch": "0",
             "key_access_revision": "0"
           },
-          "encoded_map_hex": "a56a6e6578745f65706f6368006e70726576696f75735f65706f6368006f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e0074626173655f67726f75705f73746174655f726566f6",
+          "encoded_map_hex": "a56a6e6578745f65706f6368006e70726576696f75735f65706f6368006f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e007819626173655f67726f75705f73746174655f6576656e745f6964f6",
           "expected": {
             "decision": "accept"
           }
@@ -350,12 +350,12 @@
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
             },
-            "base_group_state_ref": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
+            "base_group_state_event_id": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
             "previous_epoch": "41",
             "next_epoch": "42",
             "key_access_revision": "17"
           },
-          "encoded_map_hex": "a56a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e1174626173655f67726f75705f73746174655f7265667835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
+          "encoded_map_hex": "a56a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e117819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
           "expected": {
             "decision": "accept"
           }
@@ -370,7 +370,7 @@
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
             },
-            "base_group_state_ref": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
+            "base_group_state_event_id": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
             "previous_epoch": "41",
             "next_epoch": "43",
             "key_access_revision": "17"
@@ -390,7 +390,7 @@
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
             },
-            "base_group_state_ref": null,
+            "base_group_state_event_id": null,
             "previous_epoch": "0",
             "next_epoch": "1",
             "key_access_revision": "0"
@@ -410,7 +410,7 @@
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
             },
-            "base_group_state_ref": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
+            "base_group_state_event_id": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
             "previous_epoch": "41",
             "next_epoch": "41",
             "key_access_revision": "17"
@@ -430,7 +430,7 @@
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
             },
-            "base_group_state_ref": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
+            "base_group_state_event_id": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
             "previous_epoch": "41",
             "next_epoch": "42",
             "key_access_revision": "17"
@@ -459,7 +459,7 @@
           "kind": "realm",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
         },
-        "base_group_state_ref": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
+        "base_group_state_event_id": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
         "current_key_access_revision": 17
       },
       "event_payload_binding": {
@@ -467,7 +467,7 @@
           "kind": "realm",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
         },
-        "base_group_state_ref": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
+        "base_group_state_event_id": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
         "previous_epoch": "41",
         "next_epoch": "42",
         "key_access_revision": "17"
@@ -480,7 +480,7 @@
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
             },
-            "base_group_state_ref": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
+            "base_group_state_event_id": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
             "previous_epoch": "41",
             "next_epoch": "42",
             "key_access_revision": "17"
@@ -496,7 +496,7 @@
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
             },
-            "base_group_state_ref": "ak:event:AbhX3-n_FG8scl_4zkFai8VRhqvIwjOeWHvA8D3mQ9V7",
+            "base_group_state_event_id": "ak:event:AbhX3-n_FG8scl_4zkFai8VRhqvIwjOeWHvA8D3mQ9V7",
             "previous_epoch": "41",
             "next_epoch": "42",
             "key_access_revision": "17"
@@ -513,7 +513,7 @@
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
             },
-            "base_group_state_ref": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
+            "base_group_state_event_id": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
             "previous_epoch": "41",
             "next_epoch": "42",
             "key_access_revision": "18"
@@ -530,7 +530,7 @@
               "kind": "realm",
               "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
             },
-            "base_group_state_ref": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
+            "base_group_state_event_id": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
             "previous_epoch": "41",
             "next_epoch": "42",
             "key_access_revision": "16"
@@ -553,7 +553,7 @@
           "kind": "realm",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
         },
-        "base_group_state_ref": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
+        "base_group_state_event_id": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
         "previous_epoch": "41",
         "next_epoch": "42",
         "key_access_revision": "17"
@@ -593,7 +593,7 @@
             "kind": "realm",
             "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
           },
-          "base_group_state_ref": null,
+          "base_group_state_event_id": null,
           "previous_epoch": "0",
           "next_epoch": "0",
           "key_access_revision": "0"
@@ -639,7 +639,7 @@
                 "kind": "realm",
                 "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
               },
-              "base_group_state_ref": null,
+              "base_group_state_event_id": null,
               "previous_epoch": "0",
               "next_epoch": "0",
               "key_access_revision": "0"
@@ -670,7 +670,7 @@
                 "kind": "realm",
                 "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
               },
-              "base_group_state_ref": null,
+              "base_group_state_event_id": null,
               "previous_epoch": "0",
               "next_epoch": "0",
               "key_access_revision": "0"
@@ -697,7 +697,7 @@
                 "kind": "realm",
                 "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
               },
-              "base_group_state_ref": null,
+              "base_group_state_event_id": null,
               "previous_epoch": "0",
               "next_epoch": "0",
               "key_access_revision": "0"
@@ -725,12 +725,12 @@
             "kind": "realm",
             "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
           },
-          "base_group_state_ref": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
+          "base_group_state_event_id": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
           "previous_epoch": "41",
           "next_epoch": "42",
           "key_access_revision": "17"
         },
-        "encoded_map_hex": "a56a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e1174626173655f67726f75705f73746174655f7265667835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
+        "encoded_map_hex": "a56a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e117819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871",
         "expected": {
           "decision": "accept"
         }
@@ -742,13 +742,13 @@
             "kind": "realm",
             "realm_id": "ak:realm:AZUfzdx1qBOtCsg2CGmS3QLP7vlDe_kxRx0pxdxefWTa"
           },
-          "base_group_state_ref": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
+          "base_group_state_event_id": "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq",
           "previous_epoch": "41",
           "next_epoch": "42",
           "key_access_revision": "17",
-          "participant_authority_digest": "sha256:f24cb099a428b0742e0ad734cef0703105516cb7b02a46393ad31f13c3a6c7ce"
+          "participant_authority_digest": "sha256:9b6a12970da2bc8bffa6ffa11be221174eaa8044d8d27bda4d11f14f281f617d"
         },
-        "encoded_map_hex": "a66a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a415a55667a64783171424f744373673243476d5333514c5037766c44655f6b78527830707864786566575461736b65795f6163636573735f7265766973696f6e1174626173655f67726f75705f73746174655f7265667835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871781c7061727469636970616e745f617574686f726974795f64696765737478477368613235363a66323463623039396134323862303734326530616437333463656630373033313035353136636237623032613436333933616433316631336333613663376365",
+        "encoded_map_hex": "a66a6e6578745f65706f6368182a6e70726576696f75735f65706f636818296f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a415a55667a64783171424f744373673243476d5333514c5037766c44655f6b78527830707864786566575461736b65795f6163636573735f7265766973696f6e117819626173655f67726f75705f73746174655f6576656e745f69647835616b3a6576656e743a415a6b3450587a4a364d706b78586e5954556d67587a6549594e643057666e7a334e3068774c484e56365871781c7061727469636970616e745f617574686f726974795f64696765737478477368613235363a39623661313239373064613262633862666661366666613131626532323131373465616138303434643864323762646134643131663134663238316636313764",
         "expected": {
           "decision": "accept"
         }
@@ -760,12 +760,12 @@
             "kind": "realm",
             "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
           },
-          "base_group_state_ref": null,
+          "base_group_state_event_id": null,
           "previous_epoch": "0",
           "next_epoch": "0",
           "key_access_revision": "0"
         },
-        "encoded_map_hex": "a56a6e6578745f65706f6368006e70726576696f75735f65706f6368006f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e0074626173655f67726f75705f73746174655f726566f6",
+        "encoded_map_hex": "a56a6e6578745f65706f6368006e70726576696f75735f65706f6368006f6566666563746976655f73636f7065a2646b696e64657265616c6d687265616c6d5f69647835616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35736b65795f6163636573735f7265766973696f6e007819626173655f67726f75705f73746174655f6576656e745f6964f6",
         "expected": {
           "decision": "accept"
         }

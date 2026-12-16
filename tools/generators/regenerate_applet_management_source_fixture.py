@@ -18,16 +18,14 @@ def canonical(v):
 def b64(v):return base64.urlsafe_b64encode(v).rstrip(b'=').decode('ascii')
 def digest(v):return 'sha256:'+hashlib.sha256(canonical(v)).hexdigest()
 def sign(domain,host):
-    header=b64(b'{"alg":"Ed25519"}')
     payload=domain.encode()+b'\x0a'+canonical(host)
-    signing=(header+'.'+b64(payload)).encode()
-    signature=Ed25519PrivateKey.from_private_bytes(SEED).sign(signing)
-    return {'domain':domain,'unsigned_host':host,'canonical_hex':canonical(host).hex(),'payload_hex':payload.hex(),'jws_signing_input_hex':signing.hex(),'jws':header+'..'+b64(signature)}
+    signature=Ed25519PrivateKey.from_private_bytes(SEED).sign(payload)
+    return {'domain':domain,'unsigned_host':host,'canonical_hex':canonical(host).hex(),'payload_hex':payload.hex(),'signature':b64(signature)}
 
 def governance_delivery_kats():
     """Real Event/Commit/HTTP signatures; qualified key/source rows, not native admission."""
     import copy
-    from tools.generators.regenerate_crypto_signature_fixture import refresh_jws_input
+
     from tools.generators.regenerate_detached_object_signature_kat import make_signature
     ids=json.loads((ROOT/'spec/v1/artifacts/fixtures/managed-governance-fixture.json').read_text(encoding='utf-8'))['identities']
     realm=ids['realm_id']; service=ids['service']; applet=ids['applet_id']
@@ -45,22 +43,22 @@ def governance_delivery_kats():
         if actor['kind']=='service':body['applet_id']=applet
         if authorization is not None:body['authorization_ref']=authorization
         binding={'context':'ak.event_proof.v1','event_digest':digest(body),'actor_id':actor,'verification_method':vm,'created_at':signed_at}
-        signing=refresh_jws_input({'protected_header':{'alg':'Ed25519'}},canonical(binding))
-        proof={'kind':'detached_jws','verification_method':vm,'created_at':signed_at,'jws':signing.decode().split('.')[0]+'..'+b64(Ed25519PrivateKey.from_private_bytes(signing_seed or old_seed).sign(signing))}
+        signing=canonical(binding)
+        proof={'verification_method':vm,'created_at':signed_at,'signature':b64(Ed25519PrivateKey.from_private_bytes(signing_seed or old_seed).sign(signing))}
         return {**body,'event_id':token('event',body),'producer_proof':proof}
-    root_ref={'kind':'realm_root','realm_id':realm,'authority_event_ref':token('event',{'source':'qualified_root'}),'authority_generation':'0'}
+    root_ref={'kind':'realm_root','realm_id':realm,'authority_event_id':token('event',{'source':'qualified_root'}),'authority_generation':'0'}
     binding={'constraint_kind':'authority_control','constraint_subkind':'applet_authority','effect':'allow','applet_id':applet,'executed_by':service,'registration_epoch':'sha256:'+'a'*64}
-    parent={'schema':'ak.schema.capability.v1','realm_id':realm,'issuer_id':ids['alice'],'subject':service,'actions':['ak.message.create'],'resources':[scope],
+    parent={'schema':'ak.schema.capability.v1','realm_id':realm,'issuer_actor_id':ids['alice'],'subject':service,'actions':['ak.message.create'],'resources':[scope],
             'constraints':[binding,{'constraint_kind':'authority_control','effect':'allow','authority_regrant_allowed':True,'max_authority_depth':2,'allowed_managed_actor_roles':['bot']}],
             'issuer_authority_refs':[root_ref],'issued_at':at}
     parent_event=event('ak.capability.grant',{'grant':parent},ids['alice'])
     parent_id='ak:grant:'+parent_event['event_id'].split(':')[-1]
-    child=copy.deepcopy(parent);child['issuer_id']=service;child['subject']=ids['bot'];child['issuer_authority_refs']=[{'kind':'grant','grant_id':parent_id}]
+    child=copy.deepcopy(parent);child['issuer_actor_id']=service;child['subject']=ids['bot'];child['issuer_authority_refs']=[{'kind':'grant','grant_id':parent_id}]
     child['constraints'][0]['executed_by']=ids['bot']
     child['constraints'][1]={'constraint_kind':'authority_control','effect':'allow','authority_regrant_allowed':False,'max_authority_depth':0}
     child_event=event('ak.capability.grant',{'grant':child},service,parent_id)
     def commit(original,position,previous,fact):
-        unsigned={'stream_ref':stream,'stream_position':position,'previous_commit_ref':previous,'event_ref':original['event_id'],'governance_generation':'0','authority_ref':root_ref['authority_event_ref'],'committed_at':at}
+        unsigned={'stream_ref':stream,'stream_position':position,'previous_commit_id':previous,'event_id':original['event_id'],'governance_generation':'0','authority_ref':root_ref['authority_event_id'],'committed_at':at}
         unsigned['producer_signer_fact_digest']=digest(fact)
         identified={**unsigned,'commit_id':token('stream_commit',unsigned)}
         signature,_=make_signature('ak.stream_commit_signature.v1',identified,authority_vm,authority_seed)
@@ -84,12 +82,12 @@ def governance_delivery_kats():
     def delivery(name,seed,vm,epoch,created,key,body_override=None):
         exact_content=canonical(body if body_override is None else body_override)
         exact_content_digest='sha-256=:'+base64.b64encode(hashlib.sha256(exact_content).digest()).decode()+':'
-        components={'@method':'POST','@target-uri':'https://governor.example/_arkret/edge/applet/transactions','@authority':'governor.example','content-digest':exact_content_digest,'source-service-id':service['service_id'],'destination-service-id':'ak:did_core:webvh:z6mkfixturegovernor','idempotency-key':key}
+        components={'@method':'POST','@target-uri':'https://governor.example/_arkret/edge/applets/transactions','@authority':'governor.example','content-digest':exact_content_digest,'source-service-id':service['service_id'],'destination-service-id':'ak:did_core:webvh:z6mkfixturegovernor','idempotency-key':key}
         expires=created+60
         params='('+' '.join('"'+x+'"' for x in covered)+');created='+str(created)+';expires='+str(expires)+';nonce="'+b64(hashlib.sha256(name.encode()).digest()[:16])+'";keyid="'+vm+'";alg="ed25519"'
         base='\n'.join('"'+k+'": '+components[k] for k in covered)+'\n"@signature-params": '+params
         public=Ed25519PrivateKey.from_private_bytes(seed).public_key().public_bytes(Encoding.Raw,PublicFormat.Raw)
-        record={'operation_id':'ak.edge.applet.command.transaction.v1','direction':'applet_to_arkret_inbound','source_id':service['service_id'],'destination_id':components['destination-service-id'],'signature_label':'sig1','verification_method':vm,'verification_key_digest':'sha256:'+hashlib.sha256(public).hexdigest(),'signature_algorithm':'ed25519','registration_epoch':epoch,'idempotency_key':key,'content_digest':exact_content_digest,'covered_components':covered,'created':created,'expires':expires}
+        record={'operation_id':'ak.edge.applet.transaction.command.submit.v1','direction':'applet_to_arkret_inbound','source_id':service['service_id'],'destination_id':components['destination-service-id'],'signature_label':'sig1','verification_method':vm,'verification_key_digest':'sha256:'+hashlib.sha256(public).hexdigest(),'signature_algorithm':'ed25519','registration_epoch':epoch,'idempotency_key':key,'content_digest':exact_content_digest,'covered_components':covered,'created':created,'expires':expires}
         stable={k:v for k,v in record.items() if k not in {'created','expires'}}
         return {'name':name,'components':components,'signature_params':params,'signature_base_utf8':base,'public_key_base64url':b64(public),'signature_base64url':b64(Ed25519PrivateKey.from_private_bytes(seed).sign(base.encode())),'record':record,'stable_canonical_utf8':canonical(stable).decode(),'stable_digest':'sha256:'+hashlib.sha256(b'ak.applet.delivery_authentication_record.v1\n'+canonical(stable)).hexdigest()}
     first_current_revoke=event('ak.capability.revoke',{'grant_id':child_id,'expected_commit_id':child_commit['commit_id']},service,parent_id,
@@ -107,14 +105,34 @@ def build():
     event='ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD'
     commit={'event_id':event,'commit_id':'ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4','stream_ref':scope,'stream_position':4}
     intent={'request_id':'ak:request:019640ed-8000-7000-8000-000000000001','applet_id':ids['applet_id'],'service_id':ids['service']['service_id'],'governance_station_id':station,'governance_generation':"2",'effective_scope':scope,'registration_ref':commit,'registration_epoch':'sha256:'+'a'*64,'originating_actor_id':ids['alice'],'selection':{'kind':'new_bot','display_name':'Bridge helper'}}
-    command={'command':'configure','intent':intent,'governance_station_id':station,'governance_generation':"2",'issued_at':'2026-10-19T08:00:00.000Z','expires_at':'2026-10-19T08:05:00.000Z'}
+    command={'command':'configure','intent':intent,'governance_station_id':station,'governance_generation':"2"}
     outcome={'request_id':'ak:request:019640ed-8000-7000-8000-000000000001','intent_digest':digest(intent),'service_id':ids['service']['service_id'],'status':'created','actor_id':ids['bot'],'creation_refs':[dict(commit,stream_ref={'kind':'realm_control','realm_id':ids['realm_id']})],'evaluated_at':'2026-10-19T08:00:00.000Z'}
-    kats=[sign('ak.applet.configuration_command.v1',command),sign('ak.applet.configuration_outcome.v1',outcome)]
-    for k,schema in zip(kats,['applet-configuration-operations.schema.json#/$defs/applet_configuration_execution_request_body','applet-configuration-operations.schema.json#/$defs/execution_response_body']):k['schema_ref']='schemas/'+schema
+    epoch = json.loads((ROOT/'spec/v1/artifacts/fixtures/applet-registration-epoch-fixture.json').read_text(encoding='utf-8'))['positive']['transcript']
+    doc = epoch['service_did_document']
+    evidence = dict(did=doc['did'], document_digest=doc['document_digest'],
+                    method_version_evidence=doc['method_version'], accepted_signing_keys=epoch['accepted_signing_keys'])
+    evidence = json.loads(json.dumps(evidence).replace('z6mkfixtureappletexample', 'z6mkfixtureapplet'))
+    basis = dict(schema='ak.schema.applet_bot_authoring_request_basis.v1', purpose='provision_bot',
+                 target_station_id=station, display_name=intent['selection']['display_name'],
+                 registration_event_id=event, authorization_ref=event.replace('ak:event:', 'ak:grant:'),
+                 registration_epoch_evidence=evidence, package_digest=digest({'test':'package'}),
+                 **{k:intent[k] for k in ('applet_id','service_id','effective_scope','request_id')})
+    request = dict(schema='ak.schema.applet_managed_actor_authoring_request.v1', purpose='provision_bot',
+                   basis=basis, governance_station_id=station, issued_at='2026-10-19T08:00:00.000Z',
+                   expires_at='2026-10-19T08:05:00.000Z')
+    binding = dict(context='ak.applet_managed_actor_authoring_request_proof.v1', payload_digest=digest(request),
+                   verification_method='did:webvh:z6mkfixturegovernor:governor.example#fixture',
+                   created_at=request['issued_at'], audience_id=intent['service_id'])
+    signing_bytes = binding['context'].encode() + b'\n' + canonical(binding)
+    request['proof'] = dict(signature=b64(Ed25519PrivateKey.from_private_bytes(SEED).sign(signing_bytes)),
+                            **{k:v for k,v in binding.items() if k not in ('context','payload_digest')})
+    command['authoring_request'] = request
+    kats=[sign('ak.applet.configuration_outcome.v1',outcome)]
+    for k,schema in zip(kats,['applet-configuration-operations.schema.json#/$defs/execution_response_body']):k['schema_ref']='schemas/'+schema
     for k in kats:
-        k['verification_method']='did:webvh:z6mkfixtureapplet:applet.example#fixture' if k['domain']=='ak.applet.configuration_outcome.v1' else 'did:webvh:z6mkfixturegovernor:governor.example#fixture'
+        k['verification_method']='did:webvh:z6mkfixtureapplet:applet.example#fixture'
     cases=[('MR-1','foreign_review'),('MR-2','local_and_split'),('MR-3','wrong_binding'),('MR-4','refresh_same_intent'),('MR-5','binding_change'),('MR-6','visibility_and_self_review'),('MR-7','atomic_recovery'),('MR-8','handoff'),('MR-9','private_audit'),('CR-1','automatic_ghost'),('CR-2','admin_configuration'),('CR-3','source_permission'),('CR-4','configuration_retry'),('CR-5','created_not_admitted'),('CR-6','actual_candidate'),('CR-7','bootstrap'),('CR-8','external_tuple'),('CR-9','cancel_race'),('CR-10','originating_actor'),('CR-11','ghost_quota'),('CR-12','readiness')]
-    return {'runner':{'kind':'named_suite','entrypoint':'ak.suite.applet.management_source.v1','in_tree_checker':'tools/checks/check_applet_management_source.py'},'covers_vectors':['ak.vector.applet.management_source.v1'],'generated_by':'tools/generators/regenerate_applet_management_source_fixture.py','description':'Executable reference models plus real deterministic Ed25519 outer transcript KATs. Referenced IDs and creation refs are shape material, not proof of accepted native Events. Native Realm actor create/Commit/current verification and all production MR/CR live runs remain required; no SUT or complete native signature-chain claim. Source binding tests are separate from whole-source cryptographic/native acceptance.','governance_delivery_kats':governance_delivery_kats(),'test_key':{'seed_hex':SEED.hex(),'public_key_hex':Ed25519PrivateKey.from_private_bytes(SEED).public_key().public_bytes(Encoding.Raw,PublicFormat.Raw).hex(),'verification_method':'did:webvh:z6mkfixturegovernor:governor.example#fixture'},'signature_kats':kats,'cases':[{'name':label+'_'+name,'acceptance_id':label,'model_case':name} for label,name in cases]}
+    return {'runner':{'kind':'named_suite','entrypoint':'ak.suite.applet.management_source.v1','in_tree_checker':'tools/checks/check_applet_management_source.py'},'covers_vectors':['ak.vector.applet.management_source.v1'],'generated_by':'tools/generators/regenerate_applet_management_source_fixture.py','description':'Executable reference models plus real deterministic Ed25519 outer transcript KATs. Referenced IDs and creation refs are shape material, not proof of accepted native Events. Native Realm actor create/Commit/current verification and all production MR/CR live runs remain required; no SUT or complete native signature-chain claim. Source binding tests are separate from whole-source cryptographic/native acceptance.','governance_delivery_kats':governance_delivery_kats(),'test_key':{'seed_hex':SEED.hex(),'public_key_hex':Ed25519PrivateKey.from_private_bytes(SEED).public_key().public_bytes(Encoding.Raw,PublicFormat.Raw).hex(),'verification_method':'did:webvh:z6mkfixturegovernor:governor.example#fixture'},'command':command,'signature_kats':kats,'cases':[{'name':label+'_'+name,'acceptance_id':label,'model_case':name} for label,name in cases]}
 def main():
     p=argparse.ArgumentParser();p.add_argument('--check',action='store_true');a=p.parse_args();text=json.dumps(build(),ensure_ascii=False,indent=2)+'\n'
     if a.check:

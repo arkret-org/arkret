@@ -24,8 +24,12 @@ def signing_bytes(value: dict, domain: str) -> bytes:
     ).encode()
 
 
+def same_claim_authority(receipt, attestation):
+    return receipt.get("claim_authority_ref") == attestation.get("claim_authority_ref")
+
+
 def verify_signature(value: dict, key: dict, domain: str) -> bool:
-    if value["signature"]["kid"] != key["verification_method"]:
+    if value["signature"]["verification_method"] != key["verification_method"]:
         return False
     try:
         public = base64.urlsafe_b64decode(key["public_key_base64url"] + "=")
@@ -61,14 +65,14 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
         lint.fail(path, "retained roster closure must not authorize network discovery")
     operations = {row["operation_id"]: row for row in contract["operation_registry"]["operations"]}
     for surface, definition in (("self", "self_roster_read_response_body"), ("peer", "roster_read_response_body")):
-        operation = operations[f"ak.{surface}.mls.read.roster_authority.v1"]
+        operation = operations[f"ak.{surface}.mls.roster_authority.read.resolve.v1"]
         if operation["response_schema_ref"] != f"schemas/mls-roster-authority.schema.json#/$defs/{definition}":
             lint.fail(path, f"{surface} roster carrier must retain its role boundary")
     selector = rules.get("member_selector", {})
     if selector.get("genesis_source") != "own_station_same_authorized_cut_immutable_accepted_provenance" or selector.get("requires_client_prejoin_genesis_or_complete_current_baseline") is not False:
         lint.fail(path, "member roster must authorize before deriving immutable Genesis without a client baseline")
     for surface, definition in (("self", "mls_member_roster_authority_read_request_body"), ("peer", "mls_roster_authority_read_request_body")):
-        if operations[f"ak.{surface}.mls.read.roster_authority.v1"]["request_schema_ref"] != f"schemas/mls-roster-authority.schema.json#/$defs/{definition}":
+        if operations[f"ak.{surface}.mls.roster_authority.read.resolve.v1"]["request_schema_ref"] != f"schemas/mls-roster-authority.schema.json#/$defs/{definition}":
             lint.fail(path, f"{surface} roster selector must retain its role boundary")
     profile_path = ARTIFACTS / "profiles/conformance-profiles.json"
     profiles = load_json(lint, profile_path)["profile_requirements"]
@@ -91,8 +95,8 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
         } & prop.keys():
             lint.fail(schema_path, f"{name}.{field} must use the common Cursor wire contract")
     for name, fields in (
-        ("mls_member_roster_authority_read_request_body", ["effective_scope", "mls_group_id", "target_commit_event_ref", "target_epoch", "caller_actor_id", "cursor", "installation_nonce", "full_manifest_digest"]),
-        ("roster_add_record", ["kind", "commit_event_ref", "commit_stream_position", "epoch", "consumed_proposal_ordinal", "sender_actor_id", "proposal_wire_base64url", "claim_attestation", "claim_issuer_resolution"]),
+        ("mls_member_roster_authority_read_request_body", ["effective_scope", "target_commit_event_id", "target_epoch", "caller_actor_id", "cursor", "installation_nonce", "full_manifest_digest"]),
+        ("roster_add_record", ["kind", "commit_event_id", "commit_stream_position", "epoch", "consumed_proposal_ordinal", "sender_actor_id", "proposal_wire_base64url", "claim_attestation", "claim_issuer_resolution"]),
         ("self_roster_read_response_body", ["roster", "manifest_signing_key", "add_signing_keys", "recovery_signing_keys"]),
         ("roster_add_signing_keys", ["record_digest", "claim_attestation_signing_key"]),
         ("roster_signing_key", ["verification_method", "public_key_base64url"]),
@@ -105,7 +109,7 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
     native_path = ARTIFACTS / "schemas/authority-commit-operations.schema.json"
     native = load_json(lint, native_path)["$defs"]
     agent = native.get("agent_runtime_historical_signer_fact", {})
-    agent_fields = ["kind", "event_ref", "actor_id", "verification_method", "public_key_base64url", "authorization_event_ref", "accepted_at"]
+    agent_fields = ["kind", "event_id", "actor_id", "verification_method", "public_key_base64url", "authorization_event_id", "accepted_at"]
     if agent.get("required") != agent_fields or list(agent.get("properties", {})) != agent_fields or agent.get("additionalProperties") is not False:
         lint.fail(native_path, "Agent recovery fact must retain its single native canonical owner and exact source")
     if {"$ref": "#/$defs/agent_runtime_historical_signer_fact"} not in native.get("historical_producer_signer_fact", {}).get("oneOf", []):
@@ -136,17 +140,18 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
     claim_attestation = kat["claim_attestation"]
     claim_receipt = kat["claim_receipt"]
     if (
-        claim_attestation["issuer_station_id"] != claim_receipt["destination_id"]
+        not same_claim_authority(claim_receipt, claim_attestation)
+        or claim_attestation["issuer_station_id"] != claim_receipt["destination_id"]
         or claim_attestation["source_station_id"] != claim_receipt["source_id"]
         or claim_attestation["claim_request_id"] != claim_receipt["claim_request_id"]
         or claim_attestation["request_digest"] != claim_receipt["request_digest"]
         or claim_attestation["claimed_at"] != claim_receipt["claimed_at"]
-        or claim_attestation.get("target_membership_commit_id") != claim_receipt["request"].get("target_membership_commit_id")
+        or claim_attestation.get("target_membership_commit_id") != kat["claim_fields"].get("target_membership_commit_id")
     ):
         lint.fail(fixture_path, "claim_attestation must bind the exact original claim receipt coordinates and target_membership_commit_id")
     try:
-        verify_claim_scope(claim_receipt["request"])
-        if claim_receipt["request"]["intended_scope"] != claim_attestation["intended_scope"]:
+        verify_claim_scope(kat["claim_fields"])
+        if kat["claim_fields"]["intended_scope"] != claim_attestation["intended_scope"]:
             raise ValueError("claim and claim_attestation target scopes differ")
     except ValueError as error:
         lint.fail(fixture_path, f"claim target scope: {error}")

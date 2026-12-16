@@ -21,8 +21,8 @@ def canonical_key(value: object) -> str:
 
 
 def evaluate_rsvp_basis_admission(case_input: dict) -> dict:
-    """Evaluate §8.1 three-layer schedule_basis_refs admission without schedule decryption."""
-    refs = case_input["schedule_basis_refs"]
+    """Evaluate §8.1 three-layer schedule_basis_event_ids admission without schedule decryption."""
+    refs = case_input["schedule_basis_event_ids"]
     if not isinstance(refs, list) or len(refs) != 1 or len(set(refs)) != len(refs):
         return {
             "semantic_outcome": "reject",
@@ -172,7 +172,7 @@ def reduce_calendar_projection(case: dict, *, lift_quarantine: bool = False) -> 
     for item in ordered:
         if item["kind"] != "ak.rsvp.set":
             continue
-        if len(item["schedule_basis_refs"]) != 1:
+        if len(item["schedule_basis_event_ids"]) != 1:
             return {"decision": "reject", "reason_code": "rsvp_basis_malformed"}
         key = (
             canonical_key(item["actor_id"]),
@@ -182,7 +182,7 @@ def reduce_calendar_projection(case: dict, *, lift_quarantine: bool = False) -> 
 
     rendered_partitions = []
     for (_, _), winner in sorted(partitions.items(), key=lambda entry: entry[0]):
-        basis_id = winner["schedule_basis_refs"][0]
+        basis_id = winner["schedule_basis_event_ids"][0]
         rendered_partitions.append(
             {
                 "actor_id": winner["actor_id"],
@@ -268,7 +268,7 @@ class CalendarRsvpActivationTest(unittest.TestCase):
         examples = {case["name"]: case for case in calendar["schema_validation_cases"]}
         self.assertNotIn("rsvp_admission_basis_sorted_ascending_accepted", cases)
 
-        # Verify schema-level rejections for empty, duplicate, and >1 schedule_basis_refs.
+        # Verify schema-level rejections for empty, duplicate, and >1 schedule_basis_event_ids.
         sample = examples["rsvp_payload_empty_basis_rejected"]
         filename, pointer = sample["schema_ref"].split("#")
         validator = core.schema_validator(ARTIFACTS / filename, "#" + pointer)

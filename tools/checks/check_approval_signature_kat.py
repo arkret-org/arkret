@@ -272,25 +272,12 @@ def check_vector(vector: dict[str, Any], expected_public: bytes) -> list[str]:
     if b64u(payload) != vector["detached_payload_b64u"]:
         fail("detached_payload_b64u is not the base64url of signing_bytes")
 
-    protected_canonical = jcs_text(vector["protected_header"])
-    if protected_canonical != vector["protected_header_canonical"]:
-        fail("protected_header_canonical mismatch")
-    if vector["protected_header"].get("alg") != vector["jose_algorithm"]:
-        fail("protected header alg disagrees with jose_algorithm")
-
-    protected_b64u, payload_segment, signature_segment = split_jws(approval["proof"]["jws"])
-    if protected_b64u != b64u(protected_canonical.encode("utf-8")):
-        fail("JWS protected segment is not the canonical protected header")
-    if payload_segment != "":
-        fail("detached_jws compact serialization MUST carry an empty payload segment")
-    expected_signing_input = f"{protected_b64u}.{b64u(payload)}"
-    if vector["jws_signing_input"] != expected_signing_input:
-        fail("jws_signing_input is not b64u(protected) || '.' || b64u(signing_bytes)")
-
     public_key = Ed25519PublicKey.from_public_bytes(public_raw)
-    signature = b64u_decode(signature_segment)
-    if not verify(public_key, signature, expected_signing_input.encode("ascii")):
-        fail("the Ed25519 signature does not verify over the recomputed signing input")
+    signature = b64u_decode(approval["proof"]["signature"])
+    if not verify(public_key, signature, payload):
+        fail("approval signature does not verify directly over signing_bytes")
+    if b64u(signature) != approval["proof"]["signature"]:
+        fail("signature is not canonical unpadded base64url")
 
     # The digest-then-sign shape section 9.2.1 forbids must not also verify:
     # if it did, the two constructions would be interchangeable in practice.
@@ -431,8 +418,8 @@ def check_negative(
     if base is None:
         fail("base_vector does not name a vector of this fixture")
         return errors
-    base_signature = b64u_decode(split_jws(base["approval_signature"]["proof"]["jws"])[2])
-    base_input_signing = base["jws_signing_input"].encode("ascii")
+    base_signature = b64u_decode(base["approval_signature"]["proof"]["signature"])
+    base_input_signing = signing_bytes(base["approval_signature"]["input"])
 
     if code == "signature_invalid":
         if "mutated_input" in case:
@@ -449,13 +436,11 @@ def check_negative(
             if jcs_text(mutated) != case["mutated_canonical_input_utf8"]:
                 fail("mutated_canonical_input_utf8 does not match recomputed JCS")
             payload = signing_bytes(mutated)
-            protected_b64u = split_jws(base["approval_signature"]["proof"]["jws"])[0]
-            expected_input = f"{protected_b64u}.{b64u(payload)}"
-            if case["mutated_jws_signing_input"] != expected_input:
-                fail("mutated_jws_signing_input mismatch")
-            if case["proof_jws"] != base["approval_signature"]["proof"]["jws"]:
-                fail("a substitution case must retain the base vector's signature verbatim")
-            if verify(public_key, base_signature, expected_input.encode("ascii")):
+            if case["mutated_signing_bytes_hex"] != payload.hex():
+                fail("mutated signing bytes mismatch")
+            if b64u(base_signature) != case["signature"]:
+                fail("mutated vector must retain the original signature")
+            if verify(public_key, base_signature, payload):
                 fail("the retained signature verifies over the mutated input; nothing is refuted")
             if mutated == base["approval_signature"]["input"]:
                 fail("the mutated input is identical to the base input")
@@ -468,7 +453,7 @@ def check_negative(
             if not verify(public_key, base_signature, base_input_signing):
                 fail("the retained signature must still verify under the correct key")
         elif name == "reject_flipped_signature_bit":
-            signature = b64u_decode(split_jws(case["proof_jws"])[2])
+            signature = b64u_decode(case["signature"])
             if len(signature) != len(base_signature):
                 fail("the flipped signature changed length")
             differing = sum(
@@ -476,7 +461,7 @@ def check_negative(
             )
             if differing != 1:
                 fail(f"expected exactly one flipped bit, found {differing}")
-            if verify(public_key, signature, case["jws_signing_input"].encode("ascii")):
+            if verify(public_key, signature, base_input_signing):
                 fail("the flipped signature still verifies")
         elif name == "reject_non_empty_jws_payload_segment":
             protected_b64u, payload_segment, signature_segment = split_jws(case["proof_jws"])
@@ -484,39 +469,24 @@ def check_negative(
                 fail("this case must carry a non-empty payload segment")
             if b64u_decode(payload_segment) != signing_bytes(base["approval_signature"]["input"]):
                 fail("the payload segment must carry the correct signing bytes")
-            if b64u_decode(signature_segment) != base_signature:
-                fail("this case must retain the base signature; only the serialization differs")
-            # The attached form does verify over its own signing input: the
-            # refutation is the profile, not the arithmetic, and saying so is
-            # the point of the case.
-            if not verify(
-                public_key,
-                base_signature,
-                f"{protected_b64u}.{payload_segment}".encode("ascii"),
-            ):
-                fail("the attached serialization does not even verify over its own input")
+            legacy_signature = b64u_decode(signature_segment)
+            if not verify(public_key, legacy_signature, f"{protected_b64u}.{payload_segment}".encode()):
+                fail("legacy signature is not authentic")
+            if verify(public_key, legacy_signature, base_input_signing):
+                fail("legacy JWS accepted as a raw approval")
         else:
-            signature = b64u_decode(split_jws(case["proof_jws"])[2])
-            own_input = case["jws_signing_input"].encode("ascii")
+            signature = b64u_decode(case["signature"])
+            own_input = bytes.fromhex(case["wrong_signing_bytes_hex"])
             if not verify(public_key, signature, own_input):
-                fail(
-                    "this case must carry a genuine signature over the wrong bytes; it does not "
-                    "verify over its own signing input either, so it refutes nothing"
-                )
-            correct = case.get("expected_signing_input")
-            if correct is None:
-                fail("a wrong-bytes case must record the correct expected_signing_input")
-            else:
-                if correct != base["jws_signing_input"]:
-                    fail("expected_signing_input is not the base vector's signing input")
-                if verify(public_key, signature, correct.encode("ascii")):
-                    fail("the signature also verifies over the correct signing input")
+                fail("wrong transcript does not carry a genuine signature")
+            if verify(public_key, signature, base_input_signing):
+                fail("wrong transcript verifies as an approval")
             if name == "reject_signature_over_input_without_domain_prefix":
-                payload = b64u_decode(case["signed_payload_b64u"])
+                payload = own_input
                 if payload != jcs_text(base["approval_signature"]["input"]).encode("utf-8"):
                     fail("the signed payload is not JCS(input) with the domain prefix dropped")
             if name == "reject_signature_over_a_digest_of_the_input":
-                payload = b64u_decode(case["signed_payload_b64u"])
+                payload = own_input
                 if payload != hashlib.sha256(
                     jcs_text(base["approval_signature"]["input"]).encode("utf-8")
                 ).digest():
@@ -524,7 +494,7 @@ def check_negative(
             if name == "reject_producer_proof_jws_presented_as_approval_proof":
                 event = fixture["event_id_invariance"]["submission_with_evidence"]["event"]
                 proof = event["producer_proof"]
-                if case["proof_jws"] != proof["jws"]:
+                if case["signature"] != proof["signature"]:
                     fail("this case must present the target Event's own producer proof verbatim")
                 binding = {
                     "context": EVENT_PROOF_CONTEXT,
@@ -534,9 +504,9 @@ def check_negative(
                     "created_at": proof["created_at"],
                     "domain": proof["domain"],
                 }
-                protected_b64u = split_jws(proof["jws"])[0]
+                protected_b64u = case["producer_protected_header"]
                 rebuilt = f"{protected_b64u}.{b64u(jcs_text(binding).encode('utf-8'))}"
-                if rebuilt != case["jws_signing_input"]:
+                if rebuilt.encode("ascii") != own_input:
                     fail("the producer proof's signing input is not the registered event-proof binding")
     elif code == "schema_violation":
         detected_by = expected.get("detected_by")
@@ -725,9 +695,7 @@ def check_mls_commit_approval(case: dict[str, Any], public_key: Ed25519PublicKey
             or vote["initiating_actor_id"] != event["actor_id"] or vote["realm_id"] != event["scope_ref"]["realm_id"]
             or vote["action"] != "ak.mls.commit" or vote["operation"] != "ak.self.events.command.submit.v1"):
         errors.append("MLS approval does not bind the complete original Event and action")
-    header, payload, signature = split_jws(ticket["proof"]["jws"])
-    if payload or not verify(public_key, b64u_decode(signature),
-                             (header + "." + b64u(signing_bytes(vote))).encode()):
+    if not verify(public_key, b64u_decode(ticket["proof"]["signature"]), signing_bytes(vote)):
         errors.append("MLS approval signature mismatch")
     peer_base = {"commit_event": event, "welcomes": replica["welcomes"]}
     material = case.get("mls_group_state_material")
@@ -735,10 +703,10 @@ def check_mls_commit_approval(case: dict[str, Any], public_key: Ed25519PublicKey
         errors.append("MLS approval fixture must carry canonical inline mls_group_state_material")
         return errors
     base = dict(peer_base, mls_group_state_material=material)
-    short = dict(base, idempotency_key=case["short_key"])
-    accepted = dict(base, idempotency_key=case["supplement_key"], approval_signatures=[ticket])
-    peer_short = dict(peer_base, idempotency_key=case["short_key"])
-    peer_accepted = dict(peer_base, idempotency_key=case["supplement_key"], approval_signatures=[ticket])
+    short = dict(base)
+    accepted = dict(base, approval_signatures=[ticket])
+    peer_short = dict(peer_base)
+    peer_accepted = dict(peer_base, approval_signatures=[ticket])
     for name, value in (("retry_comparison_digest", base), ("short_unit_digest", short),
                         ("accepted_unit_digest", accepted)):
         if digest(value) != case[name]:
@@ -772,7 +740,7 @@ def check_mls_commit_approval(case: dict[str, Any], public_key: Ed25519PublicKey
         registry=registry,
     )
     if peer_mls_validator.is_valid({
-        "branch": "authority_forward",
+        "submission_kind": "authority_forward",
         "mls_submission": short,
         "mls_group_state_material": material,
     }):
@@ -789,7 +757,8 @@ def check_mls_commit_approval(case: dict[str, Any], public_key: Ed25519PublicKey
             else material
         )
         attempt_base = dict(peer_base, mls_group_state_material=attempt_material)
-        unit = dict(attempt_base, idempotency_key=case.get(key + "_key", "019aa000-0000-7000-8000-000000000125"))
+        unit = dict(attempt_base)
+        key = case.get(key + "_key", "019aa000-0000-7000-8000-000000000125")
         if ballots:
             unit["approval_signatures"] = ballots
         fingerprint = digest(unit)

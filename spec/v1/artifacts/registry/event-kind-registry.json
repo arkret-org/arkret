@@ -13,7 +13,7 @@
     "registration_anchor": "Admitted only for self-principal PCR genesis: a purpose=principal_control ak.realm.create carrying neither executed_by nor authorization_ref. The create carries no DID-inception Event reference, because DID inception is method-native material and not an Arkret Event. Registration-time DID control evidence is the frozen typed principal_registration_anchor carried by the genesis submission: the verifier rebuilds the registration-time DID, terminal version / history head, normalized DID Document and then-active update key from that one anchor, recomputes SHA-256 over its RFC 8785 JCS bytes and requires the result to equal the identity creation control proof registration_anchor_digest. It validates the accepted-at adapter/method evidence and project(did)=actor_id; current DID state after registration is irrelevant. The selector only routes to this verifier and proves no authorization: a create that reaches it without the complete ordered genesis unit, anchor and accepted receipt closure is still rejected with zero writes.",
     "pcr_recovery": "Admitted only for ak.device.reanchor under the account-local lineage's accepted PCR recovery policy/session and monotonic generation CAS. did_root is merely one optional policy-enabled factor. A current DID proof without the matching account-local lineage and policy cannot enter this class.",
     "direct_conversation_agent_genesis": "Admitted only for an ak.realm.create that carries exactly one critical semantic_refs[] role=direct_conversation_agent_provision pointing to an accepted ak.agent.provision Event. Used solely for the controller-to-own-Agent Direct Conversation branch, which has no Contact round. The verifier cross-binds participants to exactly that controller and Agent, requires the Direct Conversation profile rather than a PCR profile, checks the controller binding is current, and fixes founder = controller so the Agent runtime key never needs Direct Conversation founding scope. This role is structurally exclusive with direct_conversation_contact_round and with the Agent PCR agent_provision role.",
-    "direct_conversation_genesis": "Admitted only for an ak.realm.create that carries exactly one critical semantic_refs[] role=direct_conversation_contact_round pointing to the portable Contact round evidence bundle and its continuity chain to the pair's root Contact round. The verifier derives the immutable founding governance station G_0 = founder(contact_round).account_id.station_id from the root Contact round (normal branch: the root-round responder; glare branch: the full signed request Event author ActorId referenced by requests[0], never the Station receipt issuer_id; requests MUST be strictly ascending by the complete request_event_ref wire string UTF-8 unsigned bytes, with duplicate Event refs rejected regardless of receipt digest and no receiver-side sorting or deduplication), then requires ak.realm.create.payload.object.governance_station_id == G_0 and created_by == actor_id in sorted_pair_member_ids (the winning author is accepted_realm_create.created_by; either authorized participant may submit to G_0, which atomically admits 0 or 4 events), recomputes pair_key from sorted_pair_member_ids and the trust domain, and pins the Direct Conversation profile, exact-two participants and the create-locked baseline: genesis initial_join_rule=closed, initial_discoverability=invite_only and initial_history_access=since_join are constants, and any other value rejects the whole unit with direct_conversation_founding_unit_invalid. Accepted-at Contact round validity and current directional Contact gates are evaluated separately so Event validity never depends on delivery order.",
+    "direct_conversation_genesis": "Admitted only for an ak.realm.create that carries exactly one critical semantic_refs[] role=direct_conversation_contact_round pointing to the portable Contact round evidence bundle and its continuity chain to the pair's root Contact round. The verifier derives the immutable founding governance station G_0 = founder(contact_round).account_id.station_id from the root Contact round (normal branch: the root-round responder; glare branch: the full signed request Event author ActorId referenced by requests[0], never the Station receipt issuer_id; requests MUST be strictly ascending by the complete request_event_id wire string UTF-8 unsigned bytes, with duplicate Event refs rejected regardless of receipt digest and no receiver-side sorting or deduplication), then requires ak.realm.create.payload.object.governance_station_id == G_0 and created_by == actor_id in sorted_pair_member_ids (the winning author is accepted_realm_create.created_by; either authorized participant may submit to G_0, which atomically admits 0 or 4 events), recomputes pair_key from sorted_pair_member_ids and the trust domain, and pins the Direct Conversation profile, exact-two participants and the create-locked baseline: genesis initial_join_rule=closed, initial_discoverability=invite_only and initial_history_access=since_join are constants, and any other value rejects the whole unit with direct_conversation_founding_unit_invalid. Accepted-at Contact round validity and current directional Contact gates are evaluated separately so Event validity never depends on delivery order.",
     "self_authored_proof": "Admitted by a proof bound to the subject principal's identity: either the subject's DID-bound signature / proof of possession, or a currently valid delegated-control proof whose authorization_ref is bound by the subject DID Document. Reducer MUST verify actor == subject, executed_by/authorization_ref when delegated, a fresh replay-protected proof, and that the accepted-at delegation purpose/scope explicitly covers the target event kind, resource and operation; mere presence of a DID-bound delegation is never sufficient. No Realm capability grant is consulted. Fail-closed: missing, stale, unbound, purpose-inapplicable or scope-inapplicable proof MUST be rejected.",
     "sidecar_account_self_authored_proof": "Admitted only when Event actor_id is the account branch and its complete AccountId is the authenticated controller account. The reducer derives controller_account_id byte-for-byte from actor_id.account_id, uses (controller_account_id, source_realm_id) as the singleton key, and rejects the service actor branch with sidecar_create_denied before revealing existence. The same exact AccountId binds Sidecar membership, MLS genesis and participant authority; principal-only equality is forbidden.",
     "service_attested": "Written by a protocol service component (Auth/Gate server, Events node, applet host, agent runtime) under its service-ID attestation as part of operating the protocol. Reducer MUST verify the issuing service's authority and its binding to the subject/scope; not a user capability. Fail-closed.",
@@ -138,7 +138,7 @@
             "normalization": "rfc8785_jcs_value",
             "registry_sources": [
               "envelope.actor_id",
-              "payload.member_id"
+              "payload.member_actor_id"
             ]
           }
         ],
@@ -523,7 +523,7 @@
     "Every standard ak.* Event.kind admitted through Event Envelope MUST appear in this registry and resolve to exactly one closed payload schema.",
     "An accepted durable Event becomes shared history only when the current authority includes its exact bytes in a signed StreamCommit for the Event's own Realm or Sidecar stream.",
     "Stream identity is derived from the Event's closed scope. The Realm and each Sidecar have independent commit streams; no Realm-global total chain exists.",
-    "Event carries no chain predecessor or authority-commit proof. Only StreamCommit carries previous_commit_ref, and only within the same stream.",
+    "Event carries no chain predecessor or authority-commit proof. Only StreamCommit carries previous_commit_id, and only within the same stream.",
     "Reducers derive typed current state by replaying committed Events in stream position order. Account-private material is outside shared authority-commit streams.",
     "wire_scope=durable_event does NOT imply reducer_input=true. A durable Event is one whose exact bytes a StreamCommit can cover; reducer_input=true additionally asserts that replaying this Realm's committed Events suffices to derive the typed current state the kind writes. A kind whose real durable effect is holder-Station private service state -- keyed on material that never enters the Event stream, or on a counterpart mirror that zh/identity/contact-and-direct-conversation.md section 3 forbids from advancing a reducer -- MUST carry reducer_input=false and MUST name the canonical service_contracts row that spells out its branches, durable effect, unique key, prior-state CAS, exact retry and zero-side-effect rejection. Withdrawing Realm typed-result dispatch never withdraws the kind's admission, signature, commit evidence or private transactional effect: the five ak.contact.* kinds are the worked example (ak.contact.admission.v1). Setting reducer_input=false without registering where the effect actually lands is the defect this rule exists to prevent.",
     "state_writes[] is the machine contract for which typed current state one Event kind writes, in what order, and under which closed condition; zh/models/realm-and-space.md section 2.5.1 and zh/authz/capabilities.md section 10 read it as the source of truth, and tools/artifact_lint:result_write_contracts validates every declared row: a declared value_projection member MUST be declared by that row's value_schema_ref, and a whole-value set MUST write every member that schema requires. COVERAGE IS PARTIAL AND THIS IS A KNOWN GAP: 111 of the 119 reducer_input kinds declare it; the remaining 8 have an explicit durable-fact or authority-commit effect classification and intentionally no current-state row. The declaring kinds are deliberately not enumerated here: event_kinds[] already is that list, and tools/artifact_lint:result_write_coverage_note recomputes both counts from the rows. Normative prose MUST NOT cite state_writes[] for a kind that does not declare it. The converse obligation binds a declaring kind: its rows MUST enumerate EVERY current state its accepted admission writes on the shared face; atomic multi-family writes land all rows in one batch or none.",
@@ -801,7 +801,7 @@
               "members": [
                 {
                   "name": "controller_account_id",
-                  "field": "payload.controller_account_id"
+                  "field": "envelope.actor_id.account_id"
                 },
                 {
                   "name": "interaction_mode",
@@ -845,12 +845,12 @@
             "kind": "keyed_set_remove_dots",
             "dots": {
               "agent_authorization_dot": {
-                "field": "item.authorized_event_ref"
+                "field": "item.authorized_event_id"
               }
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/agent_key_value",
-          "notes": "identity/key-management.md section 3.6.1 fixes the order: the reducer MUST first project, for every payload.supersedes[] item, a remove of the observed canonical Event dot named by that item's authorized_event_ref on the OLD key subject, and only then add the new authorization. So this is write_index 0 and the add below is write_index 1. The subject moves per item, which is why the selector reads item.key_id while the add reads payload.key_id; payload.supersedes is the exact complete active authorization set at expected_commit_id, bounded at 256 items, so the loop is closed rather than open. Removing the exact observed dot rather than the whole observed set is what makes same-key re-authorization and replacement supersede provable from the signed StreamCommit without a service-private key table."
+          "notes": "identity/key-management.md section 3.6.1 fixes the order: the reducer MUST first project, for every payload.supersedes[] item, a remove of the observed canonical Event dot named by that item's authorized_event_id on the OLD key subject, and only then add the new authorization. So this is write_index 0 and the add below is write_index 1. The subject moves per item, which is why the selector reads item.key_id while the add reads payload.key_id; payload.supersedes is the exact complete active authorization set at expected_commit_id, bounded at 256 items, so the loop is closed rather than open. Removing the exact observed dot rather than the whole observed set is what makes same-key re-authorization and replacement supersede provable from the signed StreamCommit without a service-private key table."
         },
         {
           "state_family": "agent_key",
@@ -1043,7 +1043,7 @@
             }
           },
           "value_schema_ref": "schemas/accountability-grant.schema.json#/$defs/accountability_projection",
-          "notes": "One of the FOUR typed current state one accepted ak.agent.provision writes in a single reducer transaction; identity/key-management.md section 3.6.3 forbids exposing a partially completed state, so any required write failing rolls the whole set back. The second registered writer of the record ak.identity.accountability_grant also writes; models/actor.md section 3.3.1 fixes both to one subject and one canonical business value, and a later generic grant that changes this endorsement MUST be written into this same controller PCR. The scope component is digested and the stored member goes through normalized_string_set for the same reason the standalone writer does it: this payload's const is a bare string and the standalone payload MAY carry a one-element array, and both have to reach the same subject and the same stored value. not_before is envelope.created_at, which is safe to read here only because an admission check requires payload.created_at to equal it byte-for-byte -- two signed times MUST NOT disagree. grant_status is the literal active. expires_at is NOT projected: section 3.3.1 makes absence mean non-expiring and forbids both a JSON null and the server's receive time. source_event_ref and the inner proof are likewise absent -- the head Event and its acceptance proof carry provenance, and copying an event_id into the value would make two semantically identical endorsements unequal."
+          "notes": "One of the FOUR typed current state one accepted ak.agent.provision writes in a single reducer transaction; identity/key-management.md section 3.6.3 forbids exposing a partially completed state, so any required write failing rolls the whole set back. The second registered writer of the record ak.identity.accountability_grant also writes; models/actor.md section 3.3.1 fixes both to one subject and one canonical business value, and a later generic grant that changes this endorsement MUST be written into this same controller PCR. The scope component is digested and the stored member goes through normalized_string_set for the same reason the standalone writer does it: this payload's const is a bare string and the standalone payload MAY carry a one-element array, and both have to reach the same subject and the same stored value. not_before is envelope.created_at, which is safe to read here only because an admission check requires payload.created_at to equal it byte-for-byte -- two signed times MUST NOT disagree. grant_status is the literal active. expires_at is NOT projected: section 3.3.1 makes absence mean non-expiring and forbids both a JSON null and the server's receive time. source_event_id and the inner proof are likewise absent -- the head Event and its acceptance proof carry provenance, and copying an event_id into the value would make two semantically identical endorsements unequal."
         },
         {
           "state_family": "agent_selector_claim",
@@ -1710,7 +1710,7 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "self_authored_proof",
-      "payload": "Subject-authored release of the actor own capability grant",
+      "payload": "Only the grant subject may relinquish it. Reject any other actor with grant_relinquish_not_subject before changing grant state.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/capability_relinquish_payload",
       "state_writes": [
         {
@@ -1977,8 +1977,8 @@
                   "field": "payload.authorization_binding_kind"
                 },
                 {
-                  "name": "authorized_generation_ref",
-                  "field": "payload.authorized_generation_ref"
+                  "name": "authorized_device_generation",
+                  "field": "payload.authorized_device_generation"
                 },
                 {
                   "name": "not_before",
@@ -2005,6 +2005,10 @@
                   "field": "payload.pairing_challenge_transcript_digest"
                 },
                 {
+                  "name": "pairing_proof_context",
+                  "field": "payload.pairing_proof_context"
+                },
+                {
                   "name": "device_signature",
                   "field": "payload.device_signature"
                 },
@@ -2016,7 +2020,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/device_authorization_value",
-          "notes": "Unconditional whole-value replacement of one device's current authorization inside its principal control Realm. crypto-media/device-lifecycle.md 5.5.1 fixes this member list and says what is deliberately NOT in it. device_status is absent because 5.5.3 makes the lifecycle axis a read-side fold: two of its edges (revocation_pending to revoked, and the clearing of pending) are decided by the committed command result of the covering StreamCommit, so a stored axis would have to register a state machine with only inbound edges. attested_at and the attestation's own expires_at are absent because the section 8.2 device_projection_attestation is a DOWNSTREAM signed projection of this result plus the device_generation result, and 5.5.1 forbids letting its freshness coordinates define the stored value. authorization_window is not a member either: it is the paired presentation of not_before and expires_at. authorized_generation_ref is a plain payload copy and NOT a derivation, which is the whole point of 5.5.2 -- the two derivation vocabularies admit only pure functions of this Event plus the two authority-root successor counters an expected_state_digest freezes, and this Event has no such CAS, so a pre-state read here could not be guaranteed to agree across implementations. device_authorize_event_id is the one non-payload member and the envelope is its only legal source. The selector is the device_id alone: the PCR already fixes the account.",
+          "notes": "Unconditional whole-value replacement of one device's current authorization inside its principal control Realm. crypto-media/device-lifecycle.md 5.5.1 fixes this member list and says what is deliberately NOT in it. device_status is absent because 5.5.3 makes the lifecycle axis a read-side fold: two of its edges (revocation_pending to revoked, and the clearing of pending) are decided by the committed command result of the covering StreamCommit, so a stored axis would have to register a state machine with only inbound edges. attested_at and the attestation's own expires_at are absent because the section 8.2 device_projection_attestation is a DOWNSTREAM signed projection of this result plus the device_generation result, and 5.5.1 forbids letting its freshness coordinates define the stored value. authorization_window is not a member either: it is the paired presentation of not_before and expires_at. authorized_device_generation is a plain payload copy and NOT a derivation, which is the whole point of 5.5.2 -- the two derivation vocabularies admit only pure functions of this Event plus the two authority-root successor counters an expected_state_digest freezes, and this Event has no such CAS, so a pre-state read here could not be guaranteed to agree across implementations. device_authorize_event_id is the one non-payload member and the envelope is its only legal source. The selector is the device_id alone: the PCR already fixes the account.",
           "condition": {
             "kind": "field_equals",
             "field": "envelope.actor_id.kind",
@@ -2037,7 +2041,7 @@
               "kind": "object",
               "members": [
                 {
-                  "name": "current_device_generation_ref",
+                  "name": "current_device_generation",
                   "literal": 1
                 }
               ]
@@ -2088,8 +2092,8 @@
                   "field": "payload.authorization_binding_kind"
                 },
                 {
-                  "name": "authorized_generation_ref",
-                  "field": "payload.authorized_generation_ref"
+                  "name": "authorized_device_generation",
+                  "field": "payload.authorized_device_generation"
                 },
                 {
                   "name": "not_before",
@@ -2190,14 +2194,14 @@
               "kind": "object",
               "members": [
                 {
-                  "name": "current_device_generation_ref",
+                  "name": "current_device_generation",
                   "field": "payload.new_device_generation"
                 }
               ]
             }
           },
           "value_schema_ref": "schemas/keys-operations.schema.json#/$defs/device_generation_state",
-          "notes": "The only advance of the PCR-local generation. Admission MUST require payload.previous_device_generation to equal the current value and new_device_generation to be its immediate successor, which is the CAS that makes this self-reported pre-state coordinate safe -- the same shape crypto-media/device-lifecycle.md 5.5.2 uses to justify putting authorized_generation_ref on the ak.device.authorize wire. The keys/query device_generation_state object presents only current_device_generation_ref; there is no generation-level status (5.5.4)."
+          "notes": "The only advance of the PCR-local generation. Admission MUST require payload.previous_device_generation to equal the current value and new_device_generation to be its immediate successor, which is the CAS that makes this self-reported pre-state coordinate safe -- the same shape crypto-media/device-lifecycle.md 5.5.2 uses to justify putting authorized_device_generation on the ak.device.authorize wire. The keys/query device_generation_state object presents only current_device_generation; there is no generation-level status (5.5.4)."
         }
       ],
       "id_source": "not_an_object_id",
@@ -2234,7 +2238,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/device_revocation_proposals_value",
-          "notes": "One accepted revoke appends one immutable element; nothing ever removes a dot. crypto-media/device-lifecycle.md 5.5.3 makes the pending / rejected / revoked trio a fold of each element against the committed command result of the StreamCommit covering it, whose durability identity/security-transactions.md section 3 already requires -- so the pending-to-terminal convergence has a carrier without v1 needing a non-Event producer vocabulary, and no second Event has to mutate the element. That is also why 'several transactions count independently, rejecting one does not clear another' (security/server-threat-model.md) is structural here rather than a rule an implementation could miss. The value is the whole payload, unassembled: ak.schema.device_revocation_state.v1 is the READ shape, and its target_device_authorize_event_id / target_device_generation_ref come from joining the device_authorization result of the same device_id, its accepted_at / acceptance_sequence from the accepting transaction and its committed_at / denied_actions from the covering command result. The producer therefore self-reports no derived pending selector.",
+          "notes": "One accepted revoke appends one immutable element; nothing ever removes a dot. crypto-media/device-lifecycle.md 5.5.3 makes the pending / rejected / revoked trio a fold of each element against the committed command result of the StreamCommit covering it, whose durability identity/security-transactions.md section 3 already requires -- so the pending-to-terminal convergence has a carrier without v1 needing a non-Event producer vocabulary, and no second Event has to mutate the element. That is also why 'several transactions count independently, rejecting one does not clear another' (security/server-threat-model.md) is structural here rather than a rule an implementation could miss. The value is the whole payload, unassembled: ak.schema.device_revocation_state.v1 is the READ shape, and its target_device_authorize_event_id / target_device_generation come from joining the device_authorization result of the same device_id, its accepted_at / acceptance_sequence from the accepting transaction and its committed_at / denied_actions from the covering command result. The producer therefore self-reports no derived pending selector.",
           "condition": {
             "kind": "field_equals",
             "field": "envelope.actor_id.kind",
@@ -2263,7 +2267,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_actor_device_revocation_proposals_value",
-          "notes": "One accepted revoke appends one immutable element; nothing ever removes a dot. crypto-media/device-lifecycle.md 5.5.3 makes the pending / rejected / revoked trio a fold of each element against the committed command result of the StreamCommit covering it, whose durability identity/security-transactions.md section 3 already requires -- so the pending-to-terminal convergence has a carrier without v1 needing a non-Event producer vocabulary, and no second Event has to mutate the element. That is also why 'several transactions count independently, rejecting one does not clear another' (security/server-threat-model.md) is structural here rather than a rule an implementation could miss. The value is the whole payload, unassembled: ak.schema.device_revocation_state.v1 is the READ shape, and its target_device_authorize_event_id / target_device_generation_ref come from joining the device_authorization result of the same device_id, its accepted_at / acceptance_sequence from the accepting transaction and its committed_at / denied_actions from the covering command result. The producer therefore self-reports no derived pending selector.",
+          "notes": "One accepted revoke appends one immutable element; nothing ever removes a dot. crypto-media/device-lifecycle.md 5.5.3 makes the pending / rejected / revoked trio a fold of each element against the committed command result of the StreamCommit covering it, whose durability identity/security-transactions.md section 3 already requires -- so the pending-to-terminal convergence has a carrier without v1 needing a non-Event producer vocabulary, and no second Event has to mutate the element. That is also why 'several transactions count independently, rejecting one does not clear another' (security/server-threat-model.md) is structural here rather than a rule an implementation could miss. The value is the whole payload, unassembled: ak.schema.device_revocation_state.v1 is the READ shape, and its target_device_authorize_event_id / target_device_generation come from joining the device_authorization result of the same device_id, its accepted_at / acceptance_sequence from the accepting transaction and its committed_at / denied_actions from the covering command result. The producer therefore self-reports no derived pending selector.",
           "condition": {
             "kind": "field_equals",
             "field": "envelope.actor_id.kind",
@@ -2318,7 +2322,7 @@
               "kind": "object",
               "members": [
                 {
-                  "name": "binding_event_ref",
+                  "name": "binding_event_id",
                   "envelope_field": "event_id"
                 },
                 {
@@ -2467,7 +2471,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Only the stored exact invitee may accept pending. The required invitee_account_id equals the account actor and frozen direct target. Lifecycle accepted, live slot null and member transition to join commit atomically. At new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule. On effective Collaboration Realm join, atomically retain the unique admission basis for member_join_origin per zh/sync/current-state.md section 2.3. Its revision is the join itself.",
+      "payload": "Only the stored exact invitee may accept pending. The authenticated invitee equals the account actor and frozen direct target. Lifecycle accepted, live slot null and member transition to join commit atomically. At new member admission, the authoritative previous membership of the exact applicant in this Realm must be knock under knock_restricted, otherwise leave under an eligible rule. On effective Collaboration Realm join, atomically retain the unique admission basis for member_join_origin per zh/sync/current-state.md section 2.3. Its revision is the join itself.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/invite_accept_payload",
       "id_source": "reference",
       "state_writes": [
@@ -2522,7 +2526,7 @@
             "components": [
               {
                 "kind": "canonical_json",
-                "field": "payload.invitee_account_id"
+                "field": "envelope.actor_id.account_id"
               }
             ]
           },
@@ -2533,7 +2537,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/invite_live_target_value",
-          "notes": "Required payload invitee_account_id identifies the exact frozen target. Release writes explicit null with durable revision; never clear a later occupying create Event."
+          "notes": "The authenticated account actor identifies the exact frozen target. Release writes explicit null with durable revision; never clear a later occupying create Event."
         }
       ],
       "pre_state_requirements": [
@@ -2544,9 +2548,8 @@
             "field": "payload.invite_id"
           },
           "predicate": {
-            "kind": "stored_field_matches_payload",
-            "field": "invitee_account_id",
-            "payload_field": "payload.invitee_account_id"
+            "kind": "stored_invitee_equals_account_actor",
+            "field": "invitee_account_id"
           },
           "failure": {
             "code": "failed_precondition",
@@ -2805,7 +2808,7 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "conditional",
-      "payload": "Key backup active series selection for one principal and backup_kind. The signed payload has exactly one source-anchor member: source_commit_ref{stream_commit_id,device_generation_ref}; source_ref and nested CommittedEventRef shapes are invalid. Account selection requires its own current Device and PCR; user-managed Agents have no series. Native Realm actor records instead select the private realm_control manager-authorized scope-specific series. The real Event producer is current manager Service, target is payload.actor_id, no executed_by or business authorization_ref, and recovery.enabled does not gate this archive operation.",
+      "payload": "Key backup active series selection for one principal and backup_kind. The signed payload has exactly one source-anchor member: source_commit_ref{stream_commit_id,device_generation}; source_ref and nested CommittedEventRef shapes are invalid. Account selection requires its own current Device and PCR; user-managed Agents have no series. Native Realm actor records instead select the private realm_control manager-authorized scope-specific series. The real Event producer is current manager Service, target is payload.actor_id, no executed_by or business authorization_ref, and recovery.enabled does not gate this archive operation.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/key_backup_active_series_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -2831,7 +2834,7 @@
             }
           },
           "value_schema_ref": "schemas/key-backup-active-series.schema.json",
-          "notes": "identity/key-management.md sections 7.6 and 7.6.1. ActorId and backup_kind select one pointer. Admission verifies signature/device authorization and the exact source_commit_ref{stream_commit_id,device_generation_ref}; it does not accept source_ref, commit_ref or a full CommittedEventRef. Version must be 1 on first write or exactly current+1 afterwards; rollback, gaps and same-version forks fail with zero writes. Only the authenticated Account selects its own pointer.",
+          "notes": "identity/key-management.md sections 7.6 and 7.6.1. ActorId and backup_kind select one pointer. Admission verifies signature/device authorization and the exact source_commit_ref{stream_commit_id,device_generation}; it does not accept source_ref, commit_ref or a full CommittedEventRef. Version must be 1 on first write or exactly current+1 afterwards; rollback, gaps and same-version forks fail with zero writes. Only the authenticated Account selects its own pointer.",
           "condition": {
             "kind": "field_equals",
             "field": "payload.actor_id.kind",
@@ -2930,7 +2933,7 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "self_authored_proof",
-      "payload": "Realm-scoped MemberIdentity segment replacement event. Append-only log entry that may supersede prior ak.member.identity.update events via payload.replaces[] without overloading ak.profile.update patch semantics. The event always enters the append-only log: proof and replacement validation are consumption/verification-surface semantics, not reducer rejection. When the MemberIdentity proof fails validation (payload_digest mismatch, signature failure, or verification_method not controlled by subject_id), receivers surface reason=member_identity_proof_invalid and MUST NOT promote the event to a verified display identity. When a replaces[] entry payload_digest or (realm_id, member_id, segment) does not match, only that replacement edge is invalid (surface member_identity_replacement_digest_mismatch); receivers MUST NOT remove the referenced event from the effective set on that basis. Only the optional expected_state_digest guard retains reducer semantics: when expected_state_digest does not equal the current effective-set digest, the server/reducer MUST reject or quarantine the event with reason=member_identity_state_mismatch. See zh/sync/client-sync.md §8.1.",
+      "payload": "Realm-scoped MemberIdentity segment replacement event. Append-only log entry that may supersede prior ak.member.identity.update events via payload.replaces[] without overloading ak.profile.update patch semantics. The event always enters the append-only log: proof and replacement validation are consumption/verification-surface semantics, not reducer rejection. When the MemberIdentity proof fails validation (payload_digest mismatch, signature failure, or verification_method not controlled by subject_id), receivers surface reason=member_identity_proof_invalid and MUST NOT promote the event to a verified display identity. When a replaces[] entry payload_digest or (realm_id, member_actor_id, segment) does not match, only that replacement edge is invalid (surface member_identity_replacement_digest_mismatch); receivers MUST NOT remove the referenced event from the effective set on that basis. Only the optional expected_state_digest guard retains reducer semantics: when expected_state_digest does not equal the current effective-set digest, the server/reducer MUST reject or quarantine the event with reason=member_identity_state_mismatch. See zh/sync/client-sync.md §8.1.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/member_identity_update_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -2944,7 +2947,7 @@
             "components": [
               {
                 "kind": "canonical_json",
-                "field": "payload.member_id"
+                "field": "payload.member_actor_id"
               },
               "payload.segment"
             ]
@@ -2981,7 +2984,7 @@
             "components": [
               {
                 "kind": "canonical_json",
-                "field": "payload.member_id"
+                "field": "payload.member_actor_id"
               }
             ]
           },
@@ -2998,7 +3001,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/member_state_value",
-          "notes": "models/realm-and-space.md section 2.7 says ak.member.state writes member_state under the complete payload.member_id ActorId, and the account branch compares both AccountId components, so the subject is the canonical JSON of the whole ActorId and never a bare DID. The shared materialized membership FSM of models/common-fields.md section 4.5 is a four-state register over join/knock/leave/ban, so the projection is a whole-value set of the one member the payload carries. The membership register has no joined_at. Exact-only join origin derives its time from the winning Commit, never envelope.created_at. Invite acceptance follows the join policy and uses the accepting actor as subject."
+          "notes": "models/realm-and-space.md section 2.7 says ak.member.state writes member_state under the complete payload.member_actor_id ActorId, and the account branch compares both AccountId components, so the subject is the canonical JSON of the whole ActorId and never a bare DID. The shared materialized membership FSM of models/common-fields.md section 4.5 is a four-state register over join/knock/leave/ban, so the projection is a whole-value set of the one member the payload carries. The membership register has no joined_at. Exact-only join origin derives its time from the winning Commit, never envelope.created_at. Invite acceptance follows the join policy and uses the accepting actor as subject."
         }
       ],
       "id_source": "not_an_object_id",
@@ -3078,7 +3081,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/object_redaction_value",
-          "notes": "models/event-and-patch.md section 4.2.4: Message is the only object with its own registered redact kind, so the cross-object ak.redaction schema mechanically excludes ak:message: and this row owns every ak:message: subject. The subject is the canonical typed-id string taken verbatim from payload.message_id, which is why the selector is a one-component composite rather than a coalesce over the two carriers. The projection is keyed_set_add because that section registers no rule for choosing among several redactions of one subject and states that adding a single-valued redaction_ref to Strand would invent one; message.schema.json materialises redaction_ref only because Message has exactly one redacting kind."
+          "notes": "models/event-and-patch.md section 4.2.4: Message is the only object with its own registered redact kind, so the cross-object ak.redaction schema mechanically excludes ak:message: and this row owns every ak:message: subject. The subject is the canonical typed-id string taken verbatim from payload.message_id, which is why the selector is a one-component composite rather than a coalesce over the two carriers. The projection is keyed_set_add because that section registers no rule for choosing among several redactions of one subject and states that adding a single-valued redaction_event_id to Strand would invent one; message.schema.json materialises redaction_event_id only because Message has exactly one redacting kind."
         }
       ],
       "effect_ownership": {
@@ -3176,7 +3179,7 @@
               "kind": "object",
               "members": [
                 {
-                  "name": "current_mls_commit_event_ref",
+                  "name": "current_mls_commit_event_id",
                   "envelope_field": "event_id"
                 },
                 {
@@ -3234,7 +3237,7 @@
                   "field": "payload.governance_binding.effective_scope"
                 },
                 {
-                  "name": "genesis_event_ref",
+                  "name": "genesis_event_id",
                   "envelope_field": "event_id"
                 },
                 {
@@ -3242,7 +3245,7 @@
                   "field": "payload.cipher_suite"
                 },
                 {
-                  "name": "current_mls_commit_event_ref",
+                  "name": "current_mls_commit_event_id",
                   "envelope_field": "event_id"
                 },
                 {
@@ -3274,21 +3277,20 @@
       },
       "genesis_timestamp_contract": {
         "event_field": "created_at",
-        "payload_field": "created_at",
-        "comparison": "canonical_timestamp_string_equality",
         "effective_scope_kinds": [
           "realm",
           "call"
         ],
         "check_phase": "before_any_accepted_effect",
-        "mismatch_error_code": "failed_precondition",
+        "mismatch_error_code": "schema_violation",
         "mismatch_reason_code": null,
         "mismatch_accepted_effects": [],
         "accepted_evidence_rule": "independent_revalidation_before_winner_selection",
         "independent_clocks": [
           "producer_proof.created_at",
           "committed_at"
-        ]
+        ],
+        "source": "signed_envelope_only"
       }
     },
     {
@@ -3371,7 +3373,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/moderation_state_value",
-          "notes": "The lift is one more asserted element, not a removal. models/common-fields.md section 2 says every Event of a keyed-set family MUST keyed_set_add and that revocation MUST be expressed as another assertion, and reserves keyed_set_remove_observed / keyed_set_remove_dots for same-writer explicitly named sets that carry no concurrent assertion semantics -- which moderation_state is not, because content-moderation.md section 5.3 has several issuers' records active at once. Deleting the decision dot would drop one side of a concurrent (decision, lift) pair and leave the audit view unrebuildable. payload.decision_ref names which prior decision the fold must stop honouring; the reducer resolves it, the projection does not erase it. payload.expected_commit_id is a staleness guard on this result's revision; the registry has no spelling for an optimistic-concurrency guard, so it stays a prose rule."
+          "notes": "The lift is one more asserted element, not a removal. models/common-fields.md section 2 says every Event of a keyed-set family MUST keyed_set_add and that revocation MUST be expressed as another assertion, and reserves keyed_set_remove_observed / keyed_set_remove_dots for same-writer explicitly named sets that carry no concurrent assertion semantics -- which moderation_state is not, because content-moderation.md section 5.3 has several issuers' records active at once. Deleting the decision dot would drop one side of a concurrent (decision, lift) pair and leave the audit view unrebuildable. payload.decision_event_id names which prior decision the fold must stop honouring; the reducer resolves it, the projection does not erase it. payload.expected_commit_id is a staleness guard on this result's revision; the registry has no spelling for an optimistic-concurrency guard, so it stays a prose rule."
         }
       ],
       "effect_ownership": {
@@ -3422,7 +3424,7 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "capability_gated",
-      "payload": "Explicit poll closure event ak.poll.close (plaintext {strand_id, poll_ref} or E2EE {strand_id, encrypted_content}). Protected from ak.redaction; creator-only in plaintext admission and E2EE reduction; recomputed under governance quarantine/lift.",
+      "payload": "Explicit poll closure event ak.poll.close (plaintext {strand_id, poll_message_id} or E2EE {strand_id, encrypted_content}). Protected from ak.redaction; creator-only in plaintext admission and E2EE reduction; recomputed under governance quarantine/lift.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/poll_close_payload",
       "conformance_vectors": [
         "ak.vector.message.poll_reducer.v1"
@@ -3807,7 +3809,7 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "self_authored_proof",
-      "payload": "Realm-scoped profile override. payload.target_realm_id is the target Realm and no Space boundary is created.",
+      "payload": "Realm-scoped profile override. envelope.scope_ref.realm_id is the target Realm and no Space boundary is created.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/profile_realm_override_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -3830,7 +3832,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/actor_profile_realm_override_value",
-          "notes": "discovery/profiles-presence.md section 2.4. The result lives in payload.target_realm_id, which MUST equal the envelope Realm, so the selector contains only actor_profile_id. The exact patch payload is retained under its canonical Event dot and readers fold assertions in accepted commit order; this makes the first patch an explicit set element rather than an update against an invented empty base. expected_state_digest freezes the folded prior override. Only the six display paths may change; identity and reducer-owned paths are rejected."
+          "notes": "discovery/profiles-presence.md section 2.4. The result lives in envelope.scope_ref.realm_id, which MUST equal the envelope Realm, so the selector contains only actor_profile_id. The exact patch payload is retained under its canonical Event dot and readers fold assertions in accepted commit order; this makes the first patch an explicit set element rather than an update against an invented empty base. expected_state_digest freezes the folded prior override. Only the six display paths may change; identity and reducer-owned paths are rejected."
         }
       ]
     },
@@ -4351,7 +4353,7 @@
               "kind": "object",
               "members": [
                 {
-                  "name": "current_device_generation_ref",
+                  "name": "current_device_generation",
                   "literal": 1
                 }
               ]
@@ -4484,7 +4486,7 @@
               "kind": "object",
               "members": [
                 {
-                  "name": "current_device_generation_ref",
+                  "name": "current_device_generation",
                   "field": "payload.new_generation"
                 }
               ]
@@ -4532,7 +4534,7 @@
                 },
                 {
                   "name": "registration_ref",
-                  "field": "payload.new_registration_ref"
+                  "field": "payload.new_registration_event_id"
                 },
                 {
                   "name": "binding_ref",
@@ -4561,7 +4563,7 @@
               "kind": "object",
               "members": [
                 {
-                  "name": "current_device_generation_ref",
+                  "name": "current_device_generation",
                   "field": "payload.new_generation"
                 }
               ]
@@ -4742,7 +4744,7 @@
               "kind": "object",
               "members": [
                 {
-                  "name": "current_device_generation_ref",
+                  "name": "current_device_generation",
                   "field": "payload.new_generation"
                 }
               ]
@@ -5050,7 +5052,7 @@
               "derivation": "realm_authority_generation_successor"
             },
             {
-              "name": "authority_event_ref",
+              "name": "authority_event_id",
               "derivation": "realm_authority_event_ref"
             }
           ],
@@ -5059,7 +5061,7 @@
             "controller_epoch"
           ],
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_authority_root_value",
-          "notes": "authz/capabilities.md section on authority-root successor counters fixes the whole write: the payload carries no patch, so allowed_paths is empty and the changes are the derived successor generation and authority_event_ref set to this accepted reset Event ID; controller_actor_id and controller_epoch are preserved verbatim from the CAS-frozen pre-state. Overflow of the JSON safe-integer ceiling MUST fail the Event with realm_authority_root_conflict rather than wrap, saturate or keep the old value. This is the only kind that advances authority_generation, which is why a realm_root grant ref binding a generation is a revocable delegation rather than a permanent one."
+          "notes": "authz/capabilities.md section on authority-root successor counters fixes the whole write: the payload carries no patch, so allowed_paths is empty and the changes are the derived successor generation and authority_event_id set to this accepted reset Event ID; controller_actor_id and controller_epoch are preserved verbatim from the CAS-frozen pre-state. Overflow of the JSON safe-integer ceiling MUST fail the Event with realm_authority_root_conflict rather than wrap, saturate or keep the old value. This is the only kind that advances authority_generation, which is why a realm_root grant ref binding a generation is a revocable delegation rather than a permanent one."
         }
       ],
       "effect_ownership": {
@@ -5153,7 +5155,7 @@
           "admission": "deny"
         }
       ],
-      "payload": "Realm create initial_encryption_backup_strategy is a required signed, create-locked genesis member and participates in the Realm ID preimage.",
+      "payload": "Realm create initial_encryption_backup_policy is a required signed, create-locked genesis member and participates in the Realm ID preimage.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_create_payload",
       "state_writes": [
         {
@@ -5189,7 +5191,7 @@
                   "literal": 0
                 },
                 {
-                  "name": "authority_event_ref",
+                  "name": "authority_event_id",
                   "envelope_field": "event_id"
                 }
               ]
@@ -5812,10 +5814,10 @@
           ],
           "retained_members": [
             "authority_generation",
-            "authority_event_ref"
+            "authority_event_id"
           ],
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_authority_root_value",
-          "notes": "authz/capabilities.md section on authority-root successor counters fixes the write: controller_actor_id is the single author-writable member and controller_epoch is derived by checked_add from the CAS-frozen pre-state, so no counter is author-selectable. authority_generation is preserved verbatim, which is what keeps every existing child grant valid across a controller rotation. Overflow MUST fail the Event with realm_authority_root_conflict. Without this write the registered controller rotation of models/realm-and-space.md section 2.5 had no machine expression at all and controller_epoch could never leave the genesis literal 0. authority_event_ref is preserved with authority_generation; the current revision is not the delegation anchor. First admission independently verifies the closed successor acceptance and current Human Account Device root eligibility from capabilities.md section 3.2 under the same acceptance cut; author root control is a separate gate. Exact accepted Event retry preserves the original Commit and does not re-exercise transfer authority."
+          "notes": "authz/capabilities.md section on authority-root successor counters fixes the write: controller_actor_id is the single author-writable member and controller_epoch is derived by checked_add from the CAS-frozen pre-state, so no counter is author-selectable. authority_generation is preserved verbatim, which is what keeps every existing child grant valid across a controller rotation. Overflow MUST fail the Event with realm_authority_root_conflict. Without this write the registered controller rotation of models/realm-and-space.md section 2.5 had no machine expression at all and controller_epoch could never leave the genesis literal 0. authority_event_id is preserved with authority_generation; the current revision is not the delegation anchor. First admission independently verifies the closed successor acceptance and current Human Account Device root eligibility from capabilities.md section 3.2 under the same acceptance cut; author root control is a separate gate. Exact accepted Event retry preserves the original Commit and does not re-exercise transfer authority."
         }
       ],
       "effect_ownership": {
@@ -5984,11 +5986,11 @@
           "state_projection": {
             "kind": "set",
             "value": {
-              "field": "payload.value"
+              "field": "payload"
             }
           },
-          "value_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_schema_payload/properties/value",
-          "notes": "models/governance-objects.md section 4 names ak.realm.schema the writer of realm_schema and names the closed realm_schema_payload.value the written object in the same sentence. Per-Realm singleton: conformance/encoding.md section 9.5.1 forbids realm_id in a subject, so the selector is null."
+          "value_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_schema_payload",
+          "notes": "models/governance-objects.md section 4 names ak.realm.schema the writer of realm_schema and names the closed realm_schema_payload the written object in the same sentence. Per-Realm singleton: conformance/encoding.md section 9.5.1 forbids realm_id in a subject, so the selector is null."
         }
       ],
       "id_source": "not_an_object_id",
@@ -6031,7 +6033,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Sets, changes, or actively clears the Realm's authoritative default discussion Strand pointer. payload = {realm_id, strand_id, expected_default_strand_id?, reason?}; strand_id is required and takes either a projected active StrandId in this Realm or explicit JSON null to clear the default pointer (omitting strand_id is schema_violation). Reducer evaluates expected_default_strand_id and strand_id separately under the same transaction lock: indeterminate prior state fails with revision_unavailable; omitting expected_default_strand_id matches only confirmed never-written; explicit null matches never-written or cleared; a non-null StrandId must equal the current pointer. For non-null strand_id, the target MUST be an already projected active Strand in this Realm (unprojected, archived, or redacted targets reject with failed_precondition); archiving an already-selected default Strand retains the pointer and allows clearing to null without allowing archived re-selection. Every accepted new event produces a StreamCommit and advances pointer revision, including same-value and null-to-null writes; exact Event replay returns the original outcome with zero new Commits. Strand-side is_default is a derived marker (strand_id == realm.default_strand_id), never independent storage. Authorization is the standard Realm-admin gate (hold ak.realm.admin, or the same-name action ak.realm.set_default_strand).",
+      "payload": "Sets, changes, or actively clears the Realm's authoritative default discussion Strand pointer. payload = {realm_id, strand_id, expected_default_strand_id?, reason?}; strand_id is required and takes either a projected active StrandId in this Realm or explicit JSON null to clear the default pointer (omitting strand_id is schema_violation). Reducer evaluates expected_default_strand_id and strand_id separately under the same transaction lock: indeterminate prior state fails with revision_unavailable; omitting expected_default_strand_id matches only confirmed never-written; explicit null matches never-written or cleared; a non-null StrandId must equal the current pointer. For non-null strand_id, the target MUST be an already projected active Strand in this Realm (unprojected, archived, or redacted targets reject with failed_precondition); archiving an already-selected default Strand retains the pointer and allows clearing to null without allowing archived re-selection. Every accepted new event produces a StreamCommit and advances pointer revision, including same-value and null-to-null writes; exact Event replay returns the original outcome with zero new Commits. Strand-side default_strand is a derived marker (strand_id == realm.default_strand_id), never independent storage. Authorization is the standard Realm-admin gate (hold ak.realm.admin, or the same-name action ak.realm.set_default_strand).",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_set_default_strand_payload",
       "state_writes": [
         {
@@ -6701,7 +6703,7 @@
           "state_selector": {
             "kind": "composite",
             "components": [
-              "payload.event_ref",
+              "payload.event_strand_id",
               "payload.occurrence",
               {
                 "kind": "canonical_json",
@@ -8091,7 +8093,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Track configuration patch with full Strand paths tracks.<registered_name>.<configuration_member>. Only enabled, is_primary, profile and metadata paths are admitted. Whole map or entry replacement and all content paths are forbidden; Synthesis content uses ak.strand.update exclusively.",
+      "payload": "Track configuration patch with full Strand paths tracks.<registered_name>.<configuration_member>. Only enabled, primary, profile and metadata paths are admitted. Whole map or entry replacement and all content paths are forbidden; Synthesis content uses ak.strand.update exclusively.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/strand_tracks_update_payload",
       "id_source": "reference",
       "state_writes": [
@@ -8310,7 +8312,7 @@
               "payload.strand_id",
               {
                 "kind": "canonical_json",
-                "field": "payload.watcher_actor_id"
+                "field": "envelope.actor_id"
               }
             ]
           },
@@ -8336,7 +8338,7 @@
               "payload.strand_id",
               {
                 "kind": "canonical_json",
-                "field": "payload.watcher_actor_id"
+                "field": "envelope.actor_id"
               }
             ]
           },
@@ -8373,7 +8375,7 @@
               "payload.strand_id",
               {
                 "kind": "canonical_json",
-                "field": "payload.watcher_actor_id"
+                "field": "envelope.actor_id"
               }
             ]
           },
@@ -8410,7 +8412,7 @@
               "payload.strand_id",
               {
                 "kind": "canonical_json",
-                "field": "payload.watcher_actor_id"
+                "field": "envelope.actor_id"
               }
             ]
           },
@@ -8447,7 +8449,7 @@
               "payload.strand_id",
               {
                 "kind": "canonical_json",
-                "field": "payload.watcher_actor_id"
+                "field": "envelope.actor_id"
               }
             ]
           },
@@ -8971,13 +8973,13 @@
         "durable_effect": "Merge one actor/scope cursor candidate and store only the deterministic private winner.",
         "storage_owner": {
           "kind": "account_station_private_store",
-          "account_id_source": "payload.actor_id.account_id",
+          "account_id_source": "envelope.actor_id",
           "station_id_source": "selected_account_id.station_id"
         },
         "unique_key": {
           "components": [
-            "canonical_json(payload.actor_id.account_id)",
-            "payload.realm_id",
+            "canonical_json(envelope.actor_id.account_id)",
+            "envelope.scope_ref.realm_id",
             "canonical_json(payload.read_scope)"
           ]
         },
@@ -9002,7 +9004,7 @@
         "field_maintenance": [
           {
             "target": "cursor",
-            "source": "payload position, HLC and device_id",
+            "source": "payload position and HLC, with device_id from the verified producer method fragment",
             "rule": "stream-position dominance on the same CommitStreamRef first, HLC only when neither position dominates, device_id only for equal HLC"
           },
           {
@@ -9024,8 +9026,8 @@
         },
         "rejection": {
           "conditions": [
-            "payload actor differs from the verified envelope actor",
-            "the position Event is committed outside payload.realm_id or outside the owner's readable interval, or realm or scope validation fails (param_invalid)",
+            "missing account actor, Realm scope, or verified device method for the authenticated caller",
+            "the position Event is committed outside envelope.scope_ref.realm_id or outside the owner's readable interval, or realm or scope validation fails (param_invalid)",
             "the owner's Station does not hold the committed coordinate of the position Event (temporarily_unavailable)"
           ],
           "side_effects": "zero"
@@ -9189,5 +9191,1454 @@
       "status": "reserved",
       "notes": "Reserved name only. Self and peer ingress reject before admission without effects."
     }
-  ]
+  ],
+  "pcr_exposure": {
+    "description": "Closed outward-exposure decision for every event kind admitted into a Principal Control Realm. ak.profile.principal_control_realm.v1 realm_event_kind_policy.allowed_event_kinds closes the write direction; this registry closes the read direction. A kind with an empty exposures[] is PCR-private and MUST NOT be reachable through any ak.open.* / ak.peer.* / cross-principal ak.self.* surface or public DID Document entry. A kind with exposures[] declares every path by which it legitimately leaves the Realm, each with its carrier form, exact schema location and gating authorization policy. Adding an outward path without registering it here is a release-gate failure, not an implementation detail.",
+    "registry_rules": [
+      "The event_kind set MUST equal ak.profile.principal_control_realm.v1 realm_event_kind_policy.allowed_event_kinds exactly. A kind admitted for write with no exposure decision, and an exposure decision for a kind that cannot be written, both fail the gate.",
+      "exposures[] is a list, not a single value: one kind MAY leave the Realm through several independent paths, and each path carries its own authorization policy.",
+      "An empty exposures[] means PCR-private. The gate rejects a private kind whose literal kind string is reachable inside any outward carrier schema fragment registered here.",
+      "carrier declares what actually crosses the boundary: exact_event is the verbatim signed Event, derived_field is a projected value, receipt and authority commit are acceptance evidence over the Event, did_service_entry is a public DID Document service entry.",
+      "authorization_policy_id and anti_enumeration_policy_id MUST reference a policy registered below. public is an explicit policy value; a missing authorization_policy_id is never read as public.",
+      "Every exposure resolves exactly one reusable outward disclosure policy through outward_disclosure_policy_mapping, unless it carries an explicit outward_disclosure_policy_id override. The referenced policy is defined in outward-disclosure-policy-registry.json.",
+      "surface=operation requires an operation_id registered in operation-registry.json and a direction of request or response. surface=did_document carries no operation_id because a DID Document is published outside the operation registry.",
+      "Existing self signer-key historical results for a self-submitted Human PCR target expose only query_signing_key: original same-Station self-admission and exact target must bind the authenticated recipient fullAccount to the actual Human producer fullAccount and complete immutable historical authorization/proof. Controller Human Agent PCR genesis additionally binds original accepted provision, complete controllerAccount and original delegation in that same transaction. This does not expose PCR Events/history, grant scan/membership, alter floor, allow sibling/foreign admission, or reconstruct missing facts from current rows.",
+      "All carriers intersect the PCR profile pcr_governance_policy derived from verified accepted genesis provenance. Human PCR has no governance-change, handoff Snapshot/import, separated-governor proxy/publication or foreign-current-authority exposure; Human PCR genesis/Commit/current assertion MUST NOT be disclosed through the public authority-bundle operation; indistinguishable not_found applies. User-managed Agent PCR likewise forbids governance change, handoff and separated-governor proxy/publication/foreign current; existing generation-zero minimal authority disclosure remains governed by its own gates. The shared union is not per-subject permission. Unknown provenance fails closed; ordinary client projections do not establish provenance.",
+      "The two exact self scan/get carriers under current_agent_controller apply only to authorized control originals of the verified same-Station agent_control PCR, including original covering StreamCommits. Never infer authorization from a shared PCR kind. No key backup, generic Blob, business or Human PCR access follows.",
+      "Only independently verified Organization PCR Genesis additionally exposes its original organization_genesis_signer_fact through the public authority bundle. This includes only necessary complete Org root/governance approval originals and method history plus independently verified Service history or finite Device minimal historical key. All non-Organization bundles omit this entire member; no change private approvals, Human Device PCR originals, ordinary private approvals or additional PCR Events become public."
+    ],
+    "carrier_kinds": {
+      "exact_event": "The verbatim signed Event Envelope, byte-preserved by the carrier.",
+      "derived_field": "A value projected from the Event or from the current state it writes; not the Event itself.",
+      "receipt": "Signed acceptance evidence naming the Event.",
+      "did_service_entry": "A service entry in a publicly resolvable DID Document.",
+      "stream_commit": "The authority-signed StreamCommit that accepted the disclosed Event."
+    },
+    "surface_kinds": {
+      "operation": "A registered service operation in operation-registry.json.",
+      "did_document": "A publicly resolvable DID Document, outside the operation registry."
+    },
+    "outward_disclosure_policy_mapping": {
+      "public_authorization_policy_id": "ak.pcr_exposure_policy.public.v1",
+      "public_policy_id": "ak.outward_disclosure.public.v1",
+      "anti_enumeration_policy_ids": {
+        "ak.pcr_anti_enumeration.indistinguishable_not_found.v1": "ak.outward_disclosure.private_not_found.v1",
+        "ak.pcr_anti_enumeration.single_valued_failure.v1": "ak.outward_disclosure.private_single_failure.v1",
+        "ak.pcr_anti_enumeration.rate_limited_uniform_failure.v1": "ak.outward_disclosure.target_private_claim.v1"
+      },
+      "authenticated_default_policy_id": "ak.outward_disclosure.authenticated_exact.v1"
+    },
+    "authorization_policies": [
+      {
+        "policy_id": "ak.pcr_exposure_policy.current_holder_authorized.v1",
+        "description": "Current holder session bound to the exact target account authority pair. A recovery actor first completes the existing recovery transaction and becomes current holder; caller-declared intent is never authorization."
+      },
+      {
+        "policy_id": "ak.pcr_exposure_policy.shared_realm_membership.v1",
+        "description": "Caller and subject are both effective joined members of the request Collaboration Realm at evaluation time. That Realm MUST NOT be a Principal Control Realm."
+      },
+      {
+        "policy_id": "ak.pcr_exposure_policy.relationship_or_shared_context.v1",
+        "description": "A current authorization relationship between caller and subject: a shared Realm the caller is joined to, or a current call, session or Contact context."
+      },
+      {
+        "policy_id": "ak.pcr_exposure_policy.federation_peer_service_auth.v1",
+        "description": "Authenticated federation peer service with Source/Destination service DID and Content-Digest binding over the exact carrier bytes."
+      },
+      {
+        "policy_id": "ak.pcr_exposure_policy.account_authority_service_auth.v1",
+        "description": "Authenticated Account Authority or Station service call carrying that operation's own authority evidence."
+      },
+      {
+        "policy_id": "ak.pcr_exposure_policy.public.v1",
+        "description": "Deliberately unauthenticated. Only a value the subject itself chose to publish may use this policy."
+      },
+      {
+        "policy_id": "ak.pcr_exposure_policy.contact_incoming_target.v1",
+        "description": "The authenticated complete holder Account is the exact target of a durably verified pending_incoming Contact request. Only its request reference and optional message projection are disclosed; other states omit the message and no PCR Event access is granted."
+      },
+      {
+        "policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+        "description": "Authenticated original producer hosting Station (or independently registered actual Service producer) forwards the exact signed native PCR Event only to its independently verified current governing authority. The current authority rechecks inception/placement, original producer, current device/root/action and native transaction. This is first admission only, never ordinary PCR replication, history scan, current disclosure, cached authorization or collaboration producer-fact issuance. Human PCR native writes use the owning Station boundary, never a foreign PCR governor; this does not restrict ordinary foreign-Human collaboration Event forwarding."
+      },
+      {
+        "policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
+        "description": "Only verified transferable Organization PCR provenance under the PCR profile pcr_governance_policy is eligible; Human and user-managed Agent reject without effects. Only the exact old/new governing Stations of the independently verified signed planned handoff may exchange the complete frozen private Snapshot. New authority remains unavailable until all original, current, private native-effect and retry/fence material is completely imported and verified. This grants no ordinary peer or member history visibility."
+      },
+      {
+        "policy_id": "ak.pcr_exposure_policy.holder_hosting_proxy.v1",
+        "description": "Only verified transferable Organization PCR provenance under the PCR profile pcr_governance_policy is eligible; Human and user-managed Agent reject without effects. Only the exact full holder Account hosting Station authenticated as Source may proxy to its independently verified current PCR authority. Private list/version/effects/policy values require the exact holder-session actor and active device rechecked at the PCR lock. Station-context admission commands have only the original opaque outcome. Exact request/nonce, current tenure, time window, source/head/cell high-water and current disclosure bind every response."
+      },
+      {
+        "policy_id": "ak.pcr_exposure_policy.current_pcr_effect_publication.v1",
+        "description": "Only verified transferable Organization PCR provenance under the PCR profile pcr_governance_policy is eligible; Human and user-managed Agent reject without effects. Only the independently verified current authority of the exact holder inception PCR publishes the closed three private-effect cells to that holder hosting Station. Source/generation/window/head/cell high-water and equal-revision content bind the projection. No peer history, human disclosure, second business acceptance or arbitrary key is authorized."
+      },
+      {
+        "policy_id": "ak.pcr_exposure_policy.applet_operation_source.v1",
+        "description": "Exact accepted C/S managed Account operation source: current authorized owning Service, exact subject and purpose, candidate binding, bounded private audit only; no generic PCR read or source preregistration."
+      },
+      {
+        "policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+        "description": "Only the current authorized Human controller Device with live native delegation for the exact control purpose may read these accepted Agent PCR originals and covering Commits. Verify every native fact before disclosure on every lookup, continuation and retry. No role, runtime key, identifier or prior cursor substitutes for authority. An unauthorized target is indistinguishable from a missing one.",
+        "required_native_facts": [
+          "accepted_agent_control_genesis",
+          "accepted_immutable_controller_provision",
+          "complete_same_station_subject_and_controller_accounts",
+          "current_controller_binding_and_lifecycle",
+          "current_controller_device_generation_and_lifecycle",
+          "current_native_control_delegation_for_exact_purpose",
+          "exact_subject_pcr_original_and_covering_commit"
+        ],
+        "forbidden_surfaces": [
+          "human_pcr",
+          "foreign_realm",
+          "peer",
+          "public",
+          "key_backup",
+          "business_history"
+        ]
+      }
+    ],
+    "anti_enumeration_policies": [
+      {
+        "policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1",
+        "description": "Unknown subject, wrong authority pair and unauthorized caller share one not_found outcome."
+      },
+      {
+        "policy_id": "ak.pcr_anti_enumeration.single_valued_failure.v1",
+        "description": "Per-subject failure uses a single value, so absent, withheld and unauthorized are indistinguishable."
+      },
+      {
+        "policy_id": "ak.pcr_anti_enumeration.rate_limited_uniform_failure.v1",
+        "description": "Uniform failure shape plus a registered per-caller rate limit on the subject selector."
+      }
+    ],
+    "event_kinds": [
+      {
+        "event_kind": "ak.agent.key.authorize",
+        "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
+            "json_pointers": [
+              "/$defs/realm_authority_handoff_request_body/properties/snapshot"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "direction": "response",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
+            "json_pointers": [
+              "/$defs/stream_scan_response_body/properties/committed_events"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "direction": "response",
+            "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
+            "json_pointers": [
+              "/$defs/CommittedEventView"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.agent.key.revoke",
+        "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
+            "json_pointers": [
+              "/$defs/realm_authority_handoff_request_body/properties/snapshot"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "direction": "response",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
+            "json_pointers": [
+              "/$defs/stream_scan_response_body/properties/committed_events"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "direction": "response",
+            "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
+            "json_pointers": [
+              "/$defs/CommittedEventView"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.agent.provision",
+        "exposures": [
+          {
+            "carrier": "did_service_entry",
+            "surface": "did_document",
+            "schema_ref": "schemas/agent-provision.schema.json",
+            "json_pointers": [],
+            "authorization_policy_id": "ak.pcr_exposure_policy.public.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
+            "json_pointers": [
+              "/$defs/realm_authority_handoff_request_body/properties/snapshot"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.consent.replace",
+        "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
+            "json_pointers": [
+              "/$defs/realm_authority_handoff_request_body/properties/snapshot"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.consent.read.current.v1",
+            "direction": "response",
+            "schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_current_read_response_body",
+            "json_pointers": [
+              "/$defs/consent_current_read_response_body/properties/current"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.holder_hosting_proxy.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.consent.command.proxy.v1",
+            "direction": "response",
+            "schema_ref": "schemas/consent-private-operations.schema.json",
+            "json_pointers": [
+              "/$defs/list_response_body/properties/body"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.holder_hosting_proxy.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.consent.command.proxy.v1",
+            "direction": "response",
+            "schema_ref": "schemas/consent-private-operations.schema.json",
+            "json_pointers": [
+              "/$defs/effects_response_body/properties/body"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.holder_hosting_proxy.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.consent.effect.command.publish.v1",
+            "direction": "request",
+            "schema_ref": "schemas/consent-private-operations.schema.json",
+            "json_pointers": [
+              "/$defs/effects_publish_request_body/properties/effects"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_effect_publication.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.contact.accepted",
+        "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.contact.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/contact-operations.schema.json#/$defs/peer_contact_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_contact_submit_request_body/oneOf/1/properties/signed_event"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.federation_peer_service_auth.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.contact.rejected",
+        "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.contact.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/contact-operations.schema.json#/$defs/peer_contact_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_contact_submit_request_body/oneOf/2/properties/signed_event"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.federation_peer_service_auth.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.contact.requested",
+        "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.contact.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/contact-operations.schema.json#/$defs/peer_contact_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_contact_submit_request_body/oneOf/0/properties/signed_event"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.federation_peer_service_auth.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.self.contact.read.list.v1",
+            "direction": "response",
+            "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_page",
+            "json_pointers": [
+              "/$defs/contact_view/properties/request_event_id",
+              "/$defs/contact_view/properties/request_message"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.contact_incoming_target.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.contact.scope.update",
+        "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.contact.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/contact-operations.schema.json#/$defs/peer_contact_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_contact_submit_request_body/oneOf/3/properties/signed_event"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.federation_peer_service_auth.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.contact.tombstone",
+        "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.contact.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/contact-operations.schema.json#/$defs/peer_contact_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_contact_submit_request_body/oneOf/4/properties/signed_event"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.federation_peer_service_auth.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.device.authorize",
+        "exposures": [
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.self.keys.read.lookup.v1",
+            "direction": "response",
+            "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_query_response_body",
+            "json_pointers": [
+              "/$defs/verified_device_projection/properties/device_authorize_event_id",
+              "/$defs/verified_device_projection/properties/device_signing_key_did"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.relationship_or_shared_context.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.single_valued_failure.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
+            "json_pointers": [
+              "/$defs/realm_authority_handoff_request_body/properties/snapshot"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.device.reanchor",
+        "exposures": [
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.self.keys.read.lookup.v1",
+            "direction": "response",
+            "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_query_response_body",
+            "json_pointers": [
+              "/$defs/verified_device_projection/properties/authorized_device_generation"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.relationship_or_shared_context.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.single_valued_failure.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
+            "json_pointers": [
+              "/$defs/realm_authority_handoff_request_body/properties/snapshot"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.device.revoke",
+        "exposures": [
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.self.keys.read.lookup.v1",
+            "direction": "response",
+            "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_query_response_body",
+            "json_pointers": [
+              "/$defs/verified_device_projection/properties/device_status"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.relationship_or_shared_context.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.single_valued_failure.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
+            "json_pointers": [
+              "/$defs/realm_authority_handoff_request_body/properties/snapshot"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.direct_conversation.bound",
+        "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
+            "json_pointers": [
+              "/$defs/realm_authority_handoff_request_body/properties/snapshot"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.identity.accountability_grant",
+        "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
+            "json_pointers": [
+              "/$defs/realm_authority_handoff_request_body/properties/snapshot"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.identity.resolution.update",
+        "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.identity.resolution_audit.read.list.v1",
+            "direction": "response",
+            "schema_ref": "schemas/identity-resolution.schema.json#/$defs/principal_resolution_audit_evidence",
+            "json_pointers": [
+              "/$defs/principal_resolution_audit_evidence/properties/current_resolution_event",
+              "/$defs/principal_resolution_audit_evidence/properties/predecessor_resolution_events"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_holder_authorized.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
+            "json_pointers": [
+              "/$defs/realm_authority_handoff_request_body/properties/snapshot"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "direction": "response",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
+            "json_pointers": [
+              "/$defs/stream_scan_response_body/properties/committed_events"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "direction": "response",
+            "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
+            "json_pointers": [
+              "/$defs/CommittedEventView"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.key_backup.active_series",
+        "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
+            "json_pointers": [
+              "/$defs/realm_authority_handoff_request_body/properties/snapshot"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.mls.history_recovery",
+        "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "direction": "response",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
+            "json_pointers": [
+              "/$defs/stream_scan_response_body/properties/committed_events"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "direction": "response",
+            "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
+            "json_pointers": [
+              "/$defs/CommittedEventView"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.policy.set",
+        "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
+            "json_pointers": [
+              "/$defs/realm_authority_handoff_request_body/properties/snapshot"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "direction": "response",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
+            "json_pointers": [
+              "/$defs/stream_scan_response_body/properties/committed_events"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "direction": "response",
+            "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
+            "json_pointers": [
+              "/$defs/CommittedEventView"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.profile.create",
+        "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.actor_profile.read.resolve.v1",
+            "direction": "response",
+            "schema_ref": "schemas/actor-profile-operations.schema.json#/$defs/resolve_response_body",
+            "json_pointers": [
+              "/$defs/resolved_actor_profile/properties/profile_event"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.shared_realm_membership.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.single_valued_failure.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
+            "json_pointers": [
+              "/$defs/realm_authority_handoff_request_body/properties/snapshot"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "direction": "response",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
+            "json_pointers": [
+              "/$defs/stream_scan_response_body/properties/committed_events"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "direction": "response",
+            "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
+            "json_pointers": [
+              "/$defs/CommittedEventView"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.profile.update",
+        "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.actor_profile.read.resolve.v1",
+            "direction": "response",
+            "schema_ref": "schemas/actor-profile-operations.schema.json#/$defs/resolve_response_body",
+            "json_pointers": [
+              "/$defs/resolved_actor_profile/properties/profile_event"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.shared_realm_membership.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.single_valued_failure.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
+            "json_pointers": [
+              "/$defs/realm_authority_handoff_request_body/properties/snapshot"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "direction": "response",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
+            "json_pointers": [
+              "/$defs/stream_scan_response_body/properties/committed_events"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "direction": "response",
+            "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
+            "json_pointers": [
+              "/$defs/CommittedEventView"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.realm.create",
+        "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.identity.resolution_audit.read.list.v1",
+            "direction": "response",
+            "schema_ref": "schemas/identity-resolution.schema.json#/$defs/principal_resolution_audit_evidence",
+            "json_pointers": [
+              "/$defs/principal_resolution_audit_evidence/properties/principal_genesis_event"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_holder_authorized.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.self.identity.resolution_audit.read.list.v1",
+            "direction": "response",
+            "schema_ref": "schemas/identity-resolution.schema.json#/$defs/principal_resolution_audit_evidence",
+            "json_pointers": [
+              "/$defs/principal_resolution_audit_evidence/properties/principal_control_realm_id"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_holder_authorized.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "stream_commit",
+            "surface": "operation",
+            "operation_id": "ak.self.identity.resolution_audit.read.list.v1",
+            "direction": "response",
+            "schema_ref": "schemas/identity-resolution.schema.json#/$defs/principal_resolution_audit_evidence",
+            "json_pointers": [
+              "/$defs/principal_resolution_audit_evidence/properties/accepted_commit"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_holder_authorized.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.open.realm_authority_bundle.read.resolve.v1",
+            "direction": "response",
+            "schema_ref": "schemas/realm-authority-bundle.schema.json",
+            "json_pointers": [
+              "/properties/genesis_event"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.public.v1"
+          },
+          {
+            "carrier": "stream_commit",
+            "surface": "operation",
+            "operation_id": "ak.open.realm_authority_bundle.read.resolve.v1",
+            "direction": "response",
+            "schema_ref": "schemas/realm-authority-bundle.schema.json",
+            "json_pointers": [
+              "/properties/genesis_commit"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.public.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.open.realm_authority_bundle.read.resolve.v1",
+            "direction": "response",
+            "schema_ref": "schemas/realm-authority-bundle.schema.json",
+            "json_pointers": [
+              "/properties/producer_signer_fact"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.public.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
+            "json_pointers": [
+              "/$defs/realm_authority_handoff_request_body/properties/snapshot"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "direction": "response",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
+            "json_pointers": [
+              "/$defs/stream_scan_response_body/properties/committed_events"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "direction": "response",
+            "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
+            "json_pointers": [
+              "/$defs/CommittedEventView"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.realm.governance_station.change",
+        "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.open.realm_authority_bundle.read.resolve.v1",
+            "direction": "response",
+            "schema_ref": "schemas/realm-authority-bundle.schema.json",
+            "json_pointers": [
+              "/$defs/authority_transition/properties/change_event"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.public.v1"
+          },
+          {
+            "carrier": "stream_commit",
+            "surface": "operation",
+            "operation_id": "ak.open.realm_authority_bundle.read.resolve.v1",
+            "direction": "response",
+            "schema_ref": "schemas/realm-authority-bundle.schema.json",
+            "json_pointers": [
+              "/$defs/authority_transition/properties/change_commit"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.public.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.self.agent.deactivate",
+        "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
+            "json_pointers": [
+              "/$defs/realm_authority_handoff_request_body/properties/snapshot"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "direction": "response",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
+            "json_pointers": [
+              "/$defs/stream_scan_response_body/properties/committed_events"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "direction": "response",
+            "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
+            "json_pointers": [
+              "/$defs/CommittedEventView"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.self.agent.pause",
+        "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
+            "json_pointers": [
+              "/$defs/realm_authority_handoff_request_body/properties/snapshot"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "direction": "response",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
+            "json_pointers": [
+              "/$defs/stream_scan_response_body/properties/committed_events"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "direction": "response",
+            "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
+            "json_pointers": [
+              "/$defs/CommittedEventView"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      },
+      {
+        "event_kind": "ak.self.agent.resume",
+        "exposures": [
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.peer.events.command.submit.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
+            "json_pointers": [
+              "/$defs/peer_submit_request_body/properties/event_submission"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "derived_field",
+            "surface": "operation",
+            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
+            "direction": "request",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
+            "json_pointers": [
+              "/$defs/realm_authority_handoff_request_body/properties/snapshot"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.read.scan.v1",
+            "direction": "response",
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_response_body",
+            "json_pointers": [
+              "/$defs/stream_scan_response_body/properties/committed_events"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          },
+          {
+            "carrier": "exact_event",
+            "surface": "operation",
+            "operation_id": "ak.self.committed_event.resource.get.v1",
+            "direction": "response",
+            "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
+            "json_pointers": [
+              "/$defs/CommittedEventView"
+            ],
+            "authorization_policy_id": "ak.pcr_exposure_policy.current_agent_controller.v1",
+            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
+          }
+        ]
+      }
+    ]
+  },
+  "protocol_layers": {
+    "description": "Exhaustive ownership of every active Arkret v1 Event.kind by Kernel, Collaboration Base, or Extension. Each kind appears exactly once. Layer ownership constrains conformance packaging and dependency direction; it does not change the Event Envelope wire shape.",
+    "layer_rules": {
+      "kernel": "Security and convergence primitives only: identity proof, native realm/sidecar security scope shapes plus the create-only realm_genesis exception, Realm lifecycle, authority-commit/authz/membership/policy, MLS/key delivery, audit commitments, invitations, and device/account security. Sidecar domain Event kinds remain Extension-owned.",
+      "collaboration_base": "Official collaboration object package: Strand, Message/content interactions, Relation and their direct reducer projections.",
+      "extension": "Optional product, deployment, privacy-hardening, discovery, organization, automation, media, moderation, and specialized object families."
+    },
+    "event_kinds": {
+      "kernel": [
+        "ak.audit.accessed",
+        "ak.audit.erasure_receipt",
+        "ak.capability.grant",
+        "ak.capability.relinquish",
+        "ak.capability.revoke",
+        "ak.device.authorize",
+        "ak.device.reanchor",
+        "ak.device.revoke",
+        "ak.identity.resolution.update",
+        "ak.invite.accept",
+        "ak.invite.cancel",
+        "ak.invite.create",
+        "ak.invite.revoke",
+        "ak.key_backup.active_series",
+        "ak.member.identity.update",
+        "ak.member.state",
+        "ak.mls.commit",
+        "ak.mls.genesis",
+        "ak.mls.history_grant",
+        "ak.mls.history_recovery",
+        "ak.mls.history_request",
+        "ak.policy.action",
+        "ak.policy.set",
+        "ak.realm.archive",
+        "ak.realm.authority.reset",
+        "ak.realm.create",
+        "ak.realm.freeze",
+        "ak.realm.governance_station.change",
+        "ak.realm.history_access",
+        "ak.realm.join_rule",
+        "ak.realm.link",
+        "ak.realm.owner.transfer",
+        "ak.realm.plaintext_visible_services",
+        "ak.realm.policy_bundle",
+        "ak.realm.profile",
+        "ak.realm.restore",
+        "ak.realm.tombstone",
+        "ak.realm.unfreeze",
+        "ak.realm_invite_link.accept",
+        "ak.realm_invite_link.create",
+        "ak.realm_invite_link.revoke",
+        "ak.schema.define"
+      ],
+      "collaboration_base": [
+        "ak.message.create",
+        "ak.message.redact",
+        "ak.message.revise",
+        "ak.pin.add",
+        "ak.pin.remove",
+        "ak.pin.reorder",
+        "ak.reaction.add",
+        "ak.reaction.remove",
+        "ak.redaction",
+        "ak.relation.create",
+        "ak.relation.replace",
+        "ak.relation.tombstone",
+        "ak.relation.update",
+        "ak.strand.archive",
+        "ak.strand.create",
+        "ak.strand.move",
+        "ak.strand.reorder",
+        "ak.strand.restore",
+        "ak.strand.stage.set",
+        "ak.strand.tracks.update",
+        "ak.strand.update",
+        "ak.strand.watch.set"
+      ],
+      "extension": [
+        "ak.account_data.set",
+        "ak.agent.action_approve",
+        "ak.agent.action_reject",
+        "ak.agent.action_request",
+        "ak.agent.interaction.set",
+        "ak.agent.key.authorize",
+        "ak.agent.key.revoke",
+        "ak.agent.participation.set",
+        "ak.agent.provision",
+        "ak.applet.bridge_error",
+        "ak.applet.registration",
+        "ak.call.create",
+        "ak.call.recording.start",
+        "ak.call.state",
+        "ak.consent.replace",
+        "ak.contact.accepted",
+        "ak.contact.rejected",
+        "ak.contact.requested",
+        "ak.contact.scope.update",
+        "ak.contact.tombstone",
+        "ak.device.push_route",
+        "ak.direct_conversation.bound",
+        "ak.identity.accountability_grant",
+        "ak.mimi.room_binding",
+        "ak.moderation.decision",
+        "ak.moderation.decision.lift",
+        "ak.moderation.review.resolve",
+        "ak.poll.close",
+        "ak.profile.create",
+        "ak.profile.realm_override",
+        "ak.profile.update",
+        "ak.read_cursor.advance",
+        "ak.realm.actor.control.reset",
+        "ak.realm.actor.control.update",
+        "ak.realm.actor.create",
+        "ak.realm.actor.devices.reset",
+        "ak.realm.actor.manager.change",
+        "ak.realm.actor.recovery.begin",
+        "ak.realm.actor.recovery.set",
+        "ak.realm.actor.status.set",
+        "ak.realm.alias",
+        "ak.realm.asset_privacy_policy",
+        "ak.realm.discovery",
+        "ak.realm.ghost.create",
+        "ak.realm.ghost.profile.update",
+        "ak.realm.ghost.status.set",
+        "ak.realm.media_service",
+        "ak.realm.organization",
+        "ak.realm.preview_policy",
+        "ak.realm.schema",
+        "ak.realm.search_policy",
+        "ak.realm.set_default_strand",
+        "ak.rsvp.set",
+        "ak.scope.read_receipt_policy",
+        "ak.self.agent.deactivate",
+        "ak.self.agent.pause",
+        "ak.self.agent.resume",
+        "ak.sidecar.audience.confirm",
+        "ak.sidecar.context.attach",
+        "ak.sidecar.endpoint.confirm",
+        "ak.sidecar.exchange.control",
+        "ak.sidecar.permission.set",
+        "ak.sidecar.solo.begin",
+        "ak.space.archive",
+        "ak.space.create",
+        "ak.space.parent",
+        "ak.space.rebalance_ranks",
+        "ak.space.restore",
+        "ak.space.tombstone",
+        "ak.space.update"
+      ]
+    },
+    "invariants": [
+      "Every active Event.kind in event-kind-registry.json MUST appear in exactly one layer array.",
+      "Kernel MUST NOT depend on a Collaboration Base or Extension schema, fixed reducer semantics, operation, or fixture.",
+      "Collaboration Base MAY depend on Kernel and MUST NOT depend on an Extension.",
+      "An Extension MAY depend on Kernel and Collaboration Base and MUST declare its closure through an Extension Manifest.",
+      "A layer reassignment is a conformance-packaging change and requires updating dependent profiles, manifests, and vectors in the same change."
+    ]
+  }
 }

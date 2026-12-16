@@ -119,7 +119,7 @@
       "name": "session_grant_audience_binding",
       "vector_id": "ak.vector.auth.session_grant_audience_binding.v1",
       "kind": "session_grant_request_binding",
-      "operation_id": "ak.gate.account.command.issue_session_grant.v1",
+      "operation_id": "ak.gate.account.session_grant.command.issue.v1",
       "target_audience": "ak:did_core:webvh:z6mkfixtureserviceexample",
       "mismatched_audience": "ak:did_core:webvh:z6mkfixtureotherexample",
       "request": {
@@ -174,7 +174,7 @@
         "the accepted-device proof binds request_id, account_subject, account_handoff_grant_digest, the complete account_id, device_id, audience, holder_jkt, verification_method, session intent, and a window no longer than 300 seconds",
         "the origin verifies the accepted-device signature with the durable current accepted-device key in the same current-authorization linearization",
         "human scope and lifetime are issuer-fixed and are not request fields",
-        "development_mode=true must not advertise ak.profile.station.v1 in verified_profiles"
+        "development_only=true must not advertise ak.profile.station.v1 in verified_profiles"
       ]
     },
     {
@@ -620,7 +620,7 @@
         }
       ],
       "resolved_by_operations": [
-        "ak.edge.applet.command.transaction.v1",
+        "ak.edge.applet.transaction.command.submit.v1",
         "ak.peer.keys.read.lookup.v1",
         "ak.peer.signal.command.relay.v1"
       ]

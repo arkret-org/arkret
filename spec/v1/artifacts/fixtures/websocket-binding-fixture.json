@@ -95,7 +95,7 @@
         },
         "verified_profiles": [],
         "interop_surfaces": [],
-        "development_mode": false,
+        "development_only": false,
         "supported_operation_bundles": [
           "ak.operation_bundle.station.http_core_active.v1",
           "ak.operation_bundle.station.websocket.v1"
@@ -285,19 +285,19 @@
     {
       "name": "welcome",
       "direction_schema_ref": "schemas/websocket-frame.schema.json#/$defs/server_frame",
-      "wire_utf8": "{\"authentication_expires_at\":\"2026-07-29T00:15:00.000Z\",\"connection_id\":\"Y29ubmVjdGlvbi0wMTIzNDU2Nzg5YWJjZGVm\",\"heartbeat_interval_ms\":30000,\"kind\":\"welcome\",\"max_channel_pending_bytes\":16384,\"max_channel_pending_frame_count\":32,\"max_channel_count\":16,\"max_connection_pending_bytes\":65536,\"max_connection_pending_frame_count\":128,\"max_frame_bytes\":4096}",
+      "wire_utf8": "{\"authentication_expires_at\":\"2026-07-29T00:15:00.000Z\",\"heartbeat_interval_ms\":30000,\"kind\":\"welcome\",\"max_channel_count\":16,\"max_channel_pending_bytes\":16384,\"max_channel_pending_frame_count\":32,\"max_connection_pending_bytes\":65536,\"max_connection_pending_frame_count\":128,\"max_frame_bytes\":4096}",
       "expect_valid": true
     },
     {
       "name": "open_account",
       "direction_schema_ref": "schemas/websocket-frame.schema.json#/$defs/client_frame",
-      "wire_utf8": "{\"channel_id\":\"account-1\",\"kind\":\"open\",\"operation_id\":\"ak.self.account.stream.subscribe.v1\",\"parameters\":{\"catchup\":true}}",
+      "wire_utf8": "{\"channel_id\":\"account-1\",\"kind\":\"open\",\"operation_id\":\"ak.self.account.stream.subscribe.v1\",\"parameters\":{\"catchup_requested\":true}}",
       "expect_valid": true
     },
     {
       "name": "open_events",
       "direction_schema_ref": "schemas/websocket-frame.schema.json#/$defs/client_frame",
-      "wire_utf8": "{\"channel_id\":\"events-1\",\"kind\":\"open\",\"operation_id\":\"ak.self.committed_event.stream.subscribe.v1\",\"parameters\":{\"catchup\":false,\"stream_refs\":[{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}]}}",
+      "wire_utf8": "{\"channel_id\":\"events-1\",\"kind\":\"open\",\"operation_id\":\"ak.self.committed_event.stream.subscribe.v1\",\"parameters\":{\"catchup_requested\":false,\"stream_refs\":[{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}]}}",
       "expect_valid": true
     },
     {
@@ -309,19 +309,19 @@
     {
       "name": "opened",
       "direction_schema_ref": "schemas/websocket-frame.schema.json#/$defs/server_frame",
-      "wire_utf8": "{\"channel_id\":\"account-1\",\"kind\":\"opened\",\"operation_id\":\"ak.self.account.stream.subscribe.v1\"}",
+      "wire_utf8": "{\"channel_id\":\"account-1\",\"kind\":\"opened\"}",
       "expect_valid": true
     },
     {
       "name": "opened_events",
       "direction_schema_ref": "schemas/websocket-frame.schema.json#/$defs/server_frame",
-      "wire_utf8": "{\"channel_id\":\"events-1\",\"kind\":\"opened\",\"operation_id\":\"ak.self.committed_event.stream.subscribe.v1\"}",
+      "wire_utf8": "{\"channel_id\":\"events-1\",\"kind\":\"opened\"}",
       "expect_valid": true
     },
     {
       "name": "opened_signal",
       "direction_schema_ref": "schemas/websocket-frame.schema.json#/$defs/server_frame",
-      "wire_utf8": "{\"channel_id\":\"signal-1\",\"kind\":\"opened\",\"operation_id\":\"ak.self.signal.stream.subscribe.v1\"}",
+      "wire_utf8": "{\"channel_id\":\"signal-1\",\"kind\":\"opened\"}",
       "expect_valid": true
     },
     {
@@ -331,51 +331,57 @@
       "expect_valid": true
     },
     {
+      "name": "events_checkpoint",
+      "direction_schema_ref": "schemas/websocket-frame.schema.json#/$defs/server_frame",
+      "wire_utf8": "{\"channel_id\":\"events-1\",\"kind\":\"control\",\"payload\":{\"cursor\":\"ak:cursor:ZXZlbnRzLWN1cnNvci0wMDAx\",\"kind\":\"checkpoint\",\"stream_heads\":[]}}",
+      "expect_valid": true
+    },
+    {
       "name": "events_data",
       "direction_schema_ref": "schemas/websocket-frame.schema.json#/$defs/server_frame",
-      "wire_utf8": "{\"channel_id\":\"events-1\",\"kind\":\"data\",\"payload\":{\"cursor\":\"ak:cursor:ZXZlbnRzLWN1cnNvci0wMDAx\",\"kind\":\"committed_event\",\"payload\":{\"commit\":{\"authority_ref\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"commit_id\":\"ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4\",\"committed_at\":\"2026-09-20T00:00:00.000Z\",\"event_ref\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"governance_generation\":\"1\",\"previous_commit_ref\":null,\"signature\":{\"created_at\":\"2026-09-20T00:00:00.000Z\",\"signature\":\"jWBLjI88A3F2Qe_Y4PaU1_Udhl7ArLP6PSlnn-_XmZ-2eWdNhcsLgJyTQkwgqH3Ij8ARyXybOP06U60P2BKECA\",\"verification_method\":\"did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture\"},\"stream_position\":0,\"stream_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}},\"event_disclosure\":{\"status\":\"withheld\"}}}}",
+      "wire_utf8": "{\"channel_id\":\"events-1\",\"kind\":\"data\",\"payload\":{\"kind\":\"committed_event\",\"payload\":{\"commit\":{\"authority_ref\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"commit_id\":\"ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4\",\"committed_at\":\"2026-09-20T00:00:00.000Z\",\"event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"governance_generation\":\"1\",\"previous_commit_id\":null,\"stream_position\":0,\"stream_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}},\"event_disclosure\":{\"status\":\"withheld\"}}}}",
       "expect_valid": true
     },
     {
       "name": "signal_data",
       "direction_schema_ref": "schemas/websocket-frame.schema.json#/$defs/server_frame",
-      "wire_utf8": "{\"channel_id\":\"signal-1\",\"kind\":\"data\",\"payload\":{\"delivery_authority\":{\"key\":{\"actor\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"},\"kind\":\"account\"},\"authorization_ref\":\"ak:event:ARf0hBMoVkQqflOWgdkxNzM3DDLeIZcTJgfcuk16MrSh\",\"public_key_base64url\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"verification_method\":\"did:webvh:z6mkfixture:alice.example#ak:device:0196419b-0000-7000-8000-000000000002\"}},\"envelope\":{\"authority_commit_id\":\"ak:stream_commit:AQpwDm7ZXVTjUWCnaqcmxxZ49Y8CpzFJ-vLzmvCjBXfw\",\"encrypted_payload\":{\"aead_profile\":\"MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519\",\"ciphertext\":\"AAAAAAAAAAAAAAAAAAAAAA\",\"epoch\":\"7\",\"key_ref\":{\"group_state_ref\":\"sha256:2222222222222222222222222222222222222222222222222222222222222222\"},\"nonce\":\"AAAAAAAAAAAAAAAA\",\"purpose\":\"ak.signal.v1\",\"scheme\":\"ak.signal_exporter_aead.v1\"},\"expires_at\":\"2026-07-29T00:01:30.000Z\",\"proof\":{\"envelope_digest\":\"sha256:9f95743c18f80239f51a9971fa3f4fac0002b3e105dfdcf7b5e0133bc418e97b\",\"signature\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"verification_method\":\"did:webvh:z6mkfixture:alice.example#ak:device:0196419b-0000-7000-8000-000000000002\"},\"scope_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:AQwfxZZieb7Udz28u8Z_wXvR3hFpZzHl4sWKOICaiKC6\"},\"sender_actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"},\"kind\":\"account\"},\"sender_device_id\":\"ak:device:0196419b-0000-7000-8000-000000000002\",\"sent_at\":\"2026-07-29T00:01:00.000Z\",\"signal_class\":\"session\"},\"kind\":\"signal\"}}",
+      "wire_utf8": "{\"channel_id\":\"signal-1\",\"delivery_authority\":{\"key\":{\"actor\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"},\"kind\":\"account\"},\"authorization_ref\":\"ak:event:ARf0hBMoVkQqflOWgdkxNzM3DDLeIZcTJgfcuk16MrSh\",\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixture:alice.example#ak:device:0196419b-0000-7000-8000-000000000002\"}},\"kind\":\"data\",\"payload\":{\"authority_commit_id\":\"ak:stream_commit:AQpwDm7ZXVTjUWCnaqcmxxZ49Y8CpzFJ-vLzmvCjBXfw\",\"encrypted_payload\":{\"aead_profile\":\"MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519\",\"ciphertext\":\"AAAAAAAAAAAAAAAAAAAAAA\",\"encryption_profile\":\"ak.signal_exporter_aead.v1\",\"epoch\":\"7\",\"key_ref\":{\"group_state_ref\":\"sha256:2222222222222222222222222222222222222222222222222222222222222222\"},\"nonce\":\"AAAAAAAAAAAAAAAA\",\"purpose\":\"ak.signal.v1\"},\"expires_at\":\"2026-07-29T00:01:30.000Z\",\"proof\":{\"signature\":\"8qizOhUULanU_1v5YDpHzasTa7N2-zgvBZyzUw_iiYSMyXfpOslZSu85M4mAfp7HrsS9eQrK1CbBeKIqzBFQBw\",\"verification_method\":\"did:webvh:z6mkfixture:alice.example#ak:device:0196419b-0000-7000-8000-000000000002\"},\"scope_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:AQwfxZZieb7Udz28u8Z_wXvR3hFpZzHl4sWKOICaiKC6\"},\"sender_actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestation\"},\"kind\":\"account\"},\"sender_device_id\":\"ak:device:0196419b-0000-7000-8000-000000000002\",\"sent_at\":\"2026-07-29T00:01:00.000Z\",\"signal_class\":\"session\"}}",
       "expect_valid": true
     },
     {
       "name": "channel_control",
       "direction_schema_ref": "schemas/websocket-frame.schema.json#/$defs/server_frame",
-      "wire_utf8": "{\"channel_id\":\"events-1\",\"frame_scope\":\"channel\",\"kind\":\"control\",\"payload\":{\"kind\":\"heartbeat\"}}",
+      "wire_utf8": "{\"channel_id\":\"events-1\",\"kind\":\"control\",\"payload\":{\"kind\":\"heartbeat\"}}",
       "expect_valid": true
     },
     {
       "name": "signal_control",
       "direction_schema_ref": "schemas/websocket-frame.schema.json#/$defs/server_frame",
-      "wire_utf8": "{\"channel_id\":\"signal-1\",\"frame_scope\":\"channel\",\"kind\":\"control\",\"payload\":{\"kind\":\"heartbeat\"}}",
+      "wire_utf8": "{\"channel_id\":\"signal-1\",\"kind\":\"control\",\"payload\":{\"kind\":\"heartbeat\"}}",
       "expect_valid": true
     },
     {
       "name": "channel_error",
       "direction_schema_ref": "schemas/websocket-frame.schema.json#/$defs/server_frame",
-      "wire_utf8": "{\"channel_id\":\"events-1\",\"error\":{\"error_code\":\"rate_limited\",\"message\":\"channel limit reached\",\"retry_after_ms\":1000},\"frame_scope\":\"channel\",\"kind\":\"error\"}",
+      "wire_utf8": "{\"channel_id\":\"events-1\",\"error\":{\"error_code\":\"rate_limited\",\"message\":\"channel limit reached\",\"retry_after_ms\":1000},\"kind\":\"error\"}",
       "expect_valid": true
     },
     {
       "name": "connection_error",
       "direction_schema_ref": "schemas/websocket-frame.schema.json#/$defs/server_frame",
-      "wire_utf8": "{\"error\":{\"error_code\":\"internal_error\",\"message\":\"connection state unavailable\"},\"frame_scope\":\"connection\",\"kind\":\"error\"}",
+      "wire_utf8": "{\"error\":{\"error_code\":\"internal_error\",\"message\":\"connection state unavailable\"},\"kind\":\"error\"}",
       "expect_valid": true
     },
     {
       "name": "client_close",
       "direction_schema_ref": "schemas/websocket-frame.schema.json#/$defs/client_frame",
-      "wire_utf8": "{\"channel_id\":\"events-1\",\"kind\":\"close\",\"reason\":\"client_request\"}",
+      "wire_utf8": "{\"channel_id\":\"events-1\",\"kind\":\"close\",\"reason_code\":\"client_request\"}",
       "expect_valid": true
     },
     {
       "name": "server_closed",
       "direction_schema_ref": "schemas/websocket-frame.schema.json#/$defs/server_frame",
-      "wire_utf8": "{\"channel_id\":\"events-1\",\"kind\":\"closed\",\"reason\":\"client_request\"}",
+      "wire_utf8": "{\"channel_id\":\"events-1\",\"kind\":\"closed\",\"reason_code\":\"client_request\"}",
       "expect_valid": true
     },
     {
@@ -393,13 +399,13 @@
     {
       "name": "reauth_required",
       "direction_schema_ref": "schemas/websocket-frame.schema.json#/$defs/server_frame",
-      "wire_utf8": "{\"connection_id\":\"Y29ubmVjdGlvbi0wMTIzNDU2Nzg5YWJjZGVm\",\"expires_at\":\"2026-07-29T00:14:05.000Z\",\"kind\":\"reauth_required\",\"nonce\":\"cmVhdXRoLW5vbmNlLTAxMjM0NTY3ODlhYg\",\"reason\":\"grant_expiring\"}",
+      "wire_utf8": "{\"expires_at\":\"2026-07-29T00:14:05.000Z\",\"kind\":\"reauth_required\",\"nonce\":\"cmVhdXRoLW5vbmNlLTAxMjM0NTY3ODlhYg\"}",
       "expect_valid": true
     },
     {
       "name": "connection_drain",
       "direction_schema_ref": "schemas/websocket-frame.schema.json#/$defs/server_frame",
-      "wire_utf8": "{\"frame_scope\":\"connection\",\"kind\":\"control\",\"payload\":{\"close_at\":\"2026-07-29T00:14:30.000Z\",\"kind\":\"drain\",\"reason\":\"service_restart\",\"reconnect_after_ms\":5000}}",
+      "wire_utf8": "{\"kind\":\"control\",\"payload\":{\"close_at\":\"2026-07-29T00:14:30.000Z\",\"kind\":\"drain\",\"reason\":\"service_restart\",\"reconnect_after_ms\":5000}}",
       "expect_valid": true
     }
   ],
@@ -459,7 +465,7 @@
     {
       "name": "payload_does_not_match_channel_operation",
       "channel_operation": "ak.self.signal.stream.subscribe.v1",
-      "wire_utf8": "{\"channel_id\":\"signal-1\",\"frame_scope\":\"channel\",\"kind\":\"control\",\"payload\":{\"kind\":\"resync_required\"}}",
+      "wire_utf8": "{\"channel_id\":\"signal-1\",\"kind\":\"control\",\"payload\":{\"kind\":\"resync_required\"}}",
       "rejection_stage": "channel_operation_schema",
       "expected_channel_result": "error_then_closed",
       "connection_remains_open": true
@@ -467,7 +473,7 @@
     {
       "name": "events_data_unselected_stream_rejected",
       "channel_operation": "ak.self.committed_event.stream.subscribe.v1",
-      "wire_utf8": "{\"channel_id\":\"events-1\",\"kind\":\"data\",\"payload\":{\"cursor\":\"ak:cursor:ZXZlbnRzLWN1cnNvci0wMDAy\",\"kind\":\"committed_event\",\"payload\":{\"commit\":{\"authority_ref\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"commit_id\":\"ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4\",\"committed_at\":\"2026-09-20T00:00:00.000Z\",\"event_ref\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"governance_generation\":\"1\",\"previous_commit_ref\":null,\"signature\":{\"context\":\"ak.stream_commit_signature.v1\",\"created_at\":\"2026-09-20T00:00:00.000Z\",\"signature\":\"jWBLjI88A3F2Qe_Y4PaU1_Udhl7ArLP6PSlnn-_XmZ-2eWdNhcsLgJyTQkwgqH3Ij8ARyXybOP06U60P2BKECA\",\"signature_algorithm\":\"Ed25519\",\"signed_digest\":\"sha256:fd778be71a6bbea85ca326438efd6f3478c7268b1db71e69a0489e76fc86d8d0\",\"verification_method\":\"did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture\"},\"stream_position\":0,\"stream_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:AQwfxZZieb7Udz28u8Z_wXvR3hFpZzHl4sWKOICaiKC6\"}},\"event_disclosure\":{\"status\":\"withheld\"}}}}",
+      "wire_utf8": "{\"channel_id\":\"events-1\",\"kind\":\"data\",\"payload\":{\"cursor\":\"ak:cursor:ZXZlbnRzLWN1cnNvci0wMDAy\",\"kind\":\"committed_event\",\"payload\":{\"commit\":{\"authority_ref\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"commit_id\":\"ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4\",\"committed_at\":\"2026-09-20T00:00:00.000Z\",\"event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"governance_generation\":\"1\",\"previous_commit_id\":null,\"signature\":{\"context\":\"ak.stream_commit_signature.v1\",\"created_at\":\"2026-09-20T00:00:00.000Z\",\"signature\":\"jWBLjI88A3F2Qe_Y4PaU1_Udhl7ArLP6PSlnn-_XmZ-2eWdNhcsLgJyTQkwgqH3Ij8ARyXybOP06U60P2BKECA\",\"signature_algorithm\":\"Ed25519\",\"signed_digest\":\"sha256:fd778be71a6bbea85ca326438efd6f3478c7268b1db71e69a0489e76fc86d8d0\",\"verification_method\":\"did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture\"},\"stream_position\":0,\"stream_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:AQwfxZZieb7Udz28u8Z_wXvR3hFpZzHl4sWKOICaiKC6\"}},\"event_disclosure\":{\"status\":\"withheld\"}}}}",
       "rejection_stage": "channel_filter_scope",
       "expected_channel_result": "error_then_closed",
       "cursor_advanced": false,
@@ -486,7 +492,8 @@
       "open signal-1",
       "opened signal-1",
       "account-1 data delta advances only account durable cursor",
-      "events-1 data event advances only events durable cursor",
+      "events-1 initial checkpoint anchors the empty stream",
+      "events-1 data event does not advance a durable cursor",
       "events-1 control heartbeat advances no cursor",
       "signal-1 control heartbeat creates no cursor or catch-up state",
       "events-1 channel error and closed leave account-1 and signal-1 open",
@@ -503,6 +510,7 @@
       "open_signal",
       "opened_signal",
       "account_data",
+      "events_checkpoint",
       "events_data",
       "channel_control",
       "signal_control",
@@ -614,7 +622,6 @@
         "channel_id": "events-1",
         "kind": "data",
         "payload": {
-          "cursor": "ak:cursor:ZXZlbnRzLWN1cnNvci0wMDAx",
           "kind": "committed_event",
           "payload": {
             "commit": {
@@ -624,8 +631,8 @@
                 "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
               },
               "stream_position": 0,
-              "previous_commit_ref": null,
-              "event_ref": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
+              "previous_commit_id": null,
+              "event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
               "governance_generation": "1",
               "authority_ref": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
               "committed_at": "2026-09-20T00:00:00.000Z",

@@ -68,7 +68,7 @@
     "forwarded_bundle": {
       "type": "object",
       "required": [
-        "items"
+        "forwarded_messages"
       ],
       "properties": {
         "origin_label": {
@@ -76,7 +76,7 @@
           "minLength": 1,
           "maxLength": 256
         },
-        "items": {
+        "forwarded_messages": {
           "type": "array",
           "minItems": 1,
           "maxItems": 100,

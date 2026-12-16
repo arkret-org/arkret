@@ -1,4 +1,4 @@
-"""Verify ongoing_governance DID freshness is restricted to the 5 registered org/service operations."""
+"""Verify ongoing_governance DID freshness is restricted to the 4 registered org/service operations."""
 
 from __future__ import annotations
 
@@ -12,7 +12,6 @@ ARTIFACTS = Path(__file__).resolve().parents[3] / "spec/v1/artifacts"
 EXPECTED_ONGOING_GOVERNANCE_OPERATIONS = {
     "ak.root.identity.organization_registration.command.ensure.v1",
     "ak.root.identity.organization_registration.command.prepare.v1",
-    "ak.root.identity.organization_registration.command.refresh.v1",
     "ak.root.identity.organization_registration.command.revoke.v1",
     "ak.root.identity.service_registration.command.ensure.v1",
 }
@@ -54,14 +53,14 @@ class DidFreshnessOngoingGovernanceTest(unittest.TestCase):
         self.assertNotIn("organization, Agent and service", profile["description"])
         self.assertNotIn("organization、Agent 或 service", self.prose)
 
-    def test_exact_four_organization_and_one_service_positive_call_sites(self) -> None:
+    def test_exact_three_organization_and_one_service_positive_call_sites(self) -> None:
         ongoing_sites = [
             row
             for row in self.freshness["call_sites"]
             if row["evidence_class"] == "ongoing_governance"
             or row["freshness_profile_id"] == "ak.did_freshness.ongoing_governance.v1"
         ]
-        self.assertEqual(len(ongoing_sites), 5)
+        self.assertEqual(len(ongoing_sites), 4)
         for row in ongoing_sites:
             self.assertEqual(row["site_kind"], "operation")
             self.assertEqual(row["evidence_class"], "ongoing_governance")
@@ -70,7 +69,7 @@ class DidFreshnessOngoingGovernanceTest(unittest.TestCase):
 
         org_ops = [op for op in EXPECTED_ONGOING_GOVERNANCE_OPERATIONS if ".organization_registration." in op]
         svc_ops = [op for op in EXPECTED_ONGOING_GOVERNANCE_OPERATIONS if ".service_registration." in op]
-        self.assertEqual(len(org_ops), 4)
+        self.assertEqual(len(org_ops), 3)
         self.assertEqual(len(svc_ops), 1)
 
         catalog_ops = {
@@ -99,8 +98,8 @@ class DidFreshnessOngoingGovernanceTest(unittest.TestCase):
             ("event_kind", "ak.self.agent.resume"),
             ("event_kind", "ak.self.agent.deactivate"),
             ("operation", "ak.self.agent.resource.get.v1"),
-            ("operation", "ak.gate.account.command.issue_session_grant.v1"),
-            ("operation", "ak.peer.contacts.command.submit.v1"),
+            ("operation", "ak.gate.account.session_grant.command.issue.v1"),
+            ("operation", "ak.peer.contact.command.submit.v1"),
             ("verifier_action", "ak.verifier.mls.roster_attestor_at_signed_times.v1"),
         ]
         for site_kind, site_id in agent_live_and_historical_inputs:

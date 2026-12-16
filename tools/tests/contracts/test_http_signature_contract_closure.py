@@ -459,6 +459,23 @@ class HttpSignatureContractClosureTest(unittest.TestCase):
         del data["http_signature_contract_registry"]
         self.assertRedWith(self.run_gate(data=data), "is missing")
 
+    def test_every_registered_signature_branch_is_checked(self) -> None:
+        data = json.loads((ROOT / "spec/v1/artifacts/registry/contract-registry.json").read_text(
+            encoding="utf-8"
+        ))
+        operation = next(
+            row for row in data["operation_registry"]["operations"]
+            if "realm_actor_control_signature" in row.get("auth_requirements", {})
+            and "service_signature" in row["auth_requirements"]
+        )
+        for key in ("service_signature", "managed_device_signature", "realm_actor_control_signature"):
+            with self.subTest(key=key):
+                signature = operation["auth_requirements"].pop(key)
+                try:
+                    self.assertRedWith(self.run_gate(data=data), f"{key} security branch mismatch")
+                finally:
+                    operation["auth_requirements"][key] = signature
+
     # ---------------------------------------------------------------- wiring
 
     def test_the_runner_calls_this_gate(self) -> None:

@@ -53,7 +53,7 @@
     },
     "resolved_actor_profile": {
       "type": "object",
-      "description": "One actor display projection from the authenticated own Station, the exact accepted profile Event sourcing its deterministic current value and that Event's covering StreamCommit. The Station verifies commit.event_ref == profile_event.event_id, the PCR stream binding, authority generation and signature before serving it. A single patch Event plus Commit does not prove the full retained evidence set, patch ancestry, historical completeness or global freshness. An independent verifier needs the complete authorized projection closure; this DTO makes no such proof claim. No field is a grant, selector authority or identity-resolution authority.",
+      "description": "One actor display projection from the authenticated own Station, the exact accepted profile Event sourcing its deterministic current value and that Event's covering StreamCommit. The Station verifies commit.event_id == profile_event.event_id, the PCR stream binding, authority generation and signature before serving it. A single patch Event plus Commit does not prove the full retained evidence set, patch ancestry, historical completeness or global freshness. An independent verifier needs the complete authorized projection closure; this DTO makes no such proof claim. No field is a grant, selector authority or identity-resolution authority.",
       "required": [
         "actor_id",
         "actor_profile",
@@ -72,7 +72,7 @@
         },
         "profile_commit": {
           "$ref": "./stream-commit.schema.json",
-          "description": "The exact StreamCommit that accepted profile_event in the owner's Principal Control Realm stream. commit.event_ref MUST equal profile_event.event_id."
+          "description": "The exact StreamCommit that accepted profile_event in the owner's Principal Control Realm stream. commit.event_id MUST equal profile_event.event_id."
         },
         "account_status": {
           "$ref": "#/$defs/account_status_projection"
@@ -85,13 +85,13 @@
       "description": "Per-actor failure. The reason vocabulary is deliberately single-valued: unknown actor, actor without an accepted profile, actor that is not an effective joined member of realm_id, and a caller not authorized for that actor MUST all report profile_unavailable so the operation cannot be used to probe membership or account existence.",
       "required": [
         "actor_id",
-        "reason"
+        "reason_code"
       ],
       "properties": {
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
-        "reason": {
+        "reason_code": {
           "enum": [
             "profile_unavailable"
           ]

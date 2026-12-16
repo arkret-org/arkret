@@ -1449,6 +1449,13 @@ def check_identifier_role_suffix_contracts(lint: Lint) -> None:
 
             name = occurrence.name
             exception = exceptions.get((file_name, occurrence.pointer))
+            if not exception and isinstance(occurrence.shape, dict) and occurrence.shape.get("$ref", "").endswith("/properties/" + name):
+                from .core import projected_property_source
+                owner = resolve_json_pointer(document, "#" + owner_pointer)
+                source = projected_property_source(owner.get("properties", {}))
+                if source:
+                    origin, pointer = source
+                    exception = exceptions.get((origin, pointer + "/properties/" + name))
             exception_reason = exception[0] if exception else "none"
 
             if name in forbidden_fields:
@@ -1577,6 +1584,8 @@ def check_identifier_role_suffix_contracts(lint: Lint) -> None:
             if network_locator is not None:
                 observed_schemes = _terminal_uri_schemes(terminals)
                 allowed_schemes = network_locator[1]
+                if name == "station_base_url" and file_name == "agent-operations.schema.json":
+                    allowed_schemes = allowed_schemes & {"https"}
                 if cardinalities not in ({"scalar"}, set()):
                     lint.fail(
                         SCHEMA_DIR / file_name,
@@ -2158,6 +2167,12 @@ def check_identifier_value_categories(lint: Lint) -> None:
         pending_only = []
 
     id_kind_registry = load_json(lint, ID_KIND_REGISTRY_PATH)
+    actor = documents.get("common-ids.schema.json", {}).get("$defs", {}).get("actor_id", {})
+    if "oneOf" in actor and isinstance(id_kind_registry, dict):
+        tags = [v.get("properties", {}).get("kind", {}).get("const") for v in actor["oneOf"]]
+        declared = id_kind_registry.get("composite_identity_contract", {}).get("actor_id", {}).get("variants")
+        if not isinstance(declared, list) or sorted(declared, key=str) != sorted(tags, key=str):
+            lint.fail(ID_KIND_REGISTRY_PATH, "ActorId variants must match every closed actor_id branch")
     id_kinds = registered_id_kinds(id_kind_registry)
     if not id_kinds:
         lint.fail(ID_KIND_REGISTRY_PATH, "id_kinds must be a non-empty array of kind rows")
@@ -2208,6 +2223,10 @@ def check_identifier_value_categories(lint: Lint) -> None:
     for file_name, document in documents.items():
         for occurrence in enumerate_schema_properties(file_name, document):
             name = occurrence.name
+            # A null-only refinement contributes no identifier. The actual carrier
+            # is still visited at its declaring property.
+            if isinstance(occurrence.shape, dict) and occurrence.shape.get("type") == "null":
+                continue
             if name != "id" and not name.endswith(IDENTIFIER_NAME_SUFFIXES):
                 continue
             terminals = resolve_terminal_constraints(documents, file_name, occurrence.shape)
@@ -2650,10 +2669,10 @@ def check_current_state_naming(lint: Lint) -> None:
 
     schema_name = "current-state.schema.json"
     schema_path = ARTIFACTS / "schemas" / schema_name
-    registry_path = ARTIFACTS / "registry" / "current-state-registry.json"
+    registry_path = ARTIFACTS / "registry" / "contract-registry.json"
 
     schema = load_json(lint, schema_path)
-    registry = load_json(lint, registry_path)
+    registry = (load_json(lint, registry_path) or {}).get("current_state_registry", {})
     if schema is None or registry is None:
         return
 

@@ -25,7 +25,7 @@ def snapshot_decision(case: dict) -> str:
     if case.get("history_coverage_matches", True) is not True or case.get("selector_closure_complete", True) is not True:
         return "reject"
     if case["operation"] == "head":
-        if case.get("purpose", "full_recovery") != "full_recovery":
+        if case.get("snapshot_kind", "full_recovery") != "full_recovery":
             return "reject"
         if generation != current:
             return "reject"

@@ -18,11 +18,9 @@ ART=ROOT/'spec/v1/artifacts'
 STRIPPED={'approval_signatures'}
 def projection(request):return {k:v for k,v in request.items() if k not in STRIPPED}
 def decode(s):return base64.urlsafe_b64decode(s+'='*(-len(s)%4))
-def verify(domain,host,jws,key):
-    head,empty,signature=jws.split('.')
-    if empty or decode(head)!=b'{"alg":"Ed25519"}':return False
+def verify(domain, host, signature, key):
     try:
-        Ed25519PublicKey.from_public_bytes(key).verify(decode(signature),(head+'.'+base64.urlsafe_b64encode(domain.encode()+b'\x0a'+canonical(host)).rstrip(b'=').decode()).encode())
+        Ed25519PublicKey.from_public_bytes(key).verify(decode(signature), domain.encode() + b'\n' + canonical(host))
         return True
     except (InvalidSignature,ValueError):return False
 
@@ -154,26 +152,27 @@ class AppletManagementSourceTests(unittest.TestCase):
             unsigned={k:v for k,v in event.items() if k not in {'event_id','producer_proof'}}
             event_digest='sha256:'+hashlib.sha256(canonical(unsigned)).hexdigest()
             self.assertEqual(event['event_id'],'ak:event:'+base64.urlsafe_b64encode(b'\x01'+hashlib.sha256(canonical(unsigned)).digest()).rstrip(b'=').decode())
-            proof=event['producer_proof'];head,empty,sig=proof['jws'].split('.')
-            self.assertEqual(empty,'');self.assertNotIn('event_digest',proof)
+            proof=event['producer_proof'];sig=proof['signature']
+            self.assertNotIn('event_digest',proof)
             binding={'context':'ak.event_proof.v1','event_digest':event_digest,'actor_id':event['actor_id'],'verification_method':proof['verification_method'],'created_at':event['created_at']}
-            Ed25519PublicKey.from_public_bytes(public).verify(decode(sig),(head+'.'+base64.urlsafe_b64encode(canonical(binding)).rstrip(b'=').decode()).encode())
+            Ed25519PublicKey.from_public_bytes(public).verify(decode(sig),canonical(binding))
             self.assertEqual(event['scope_ref'],{'kind':'realm','realm_id':event['scope_ref']['realm_id']})
-            self.assertEqual(commit['stream_ref'],event['scope_ref']);self.assertEqual(commit['event_ref'],event['event_id'])
+            self.assertEqual(commit['stream_ref'],event['scope_ref']);self.assertEqual(commit['event_id'],event['event_id'])
             body={k:v for k,v in commit.items() if k not in {'commit_id','signature'}}
             self.assertEqual(commit['commit_id'],'ak:stream_commit:'+base64.urlsafe_b64encode(b'\x01'+hashlib.sha256(canonical(body)).digest()).rstrip(b'=').decode())
             signature=commit['signature'];self.assertNotIn('signed_digest',signature)
             envelope={k:v for k,v in signature.items() if k!='signature'}
+            envelope.update(context='ak.stream_commit_signature.v1', signature_algorithm='Ed25519')
             envelope['signed_digest']='sha256:'+hashlib.sha256(canonical(body)).hexdigest()
             Ed25519PublicKey.from_public_bytes(decode(case['authority_public_key_base64url'])).verify(decode(signature['signature']),b'ak.stream_commit_signature.v1\n'+canonical(envelope))
-            if previous is not None:self.assertEqual(commit['previous_commit_ref'],previous)
+            if previous is not None:self.assertEqual(commit['previous_commit_id'],previous)
             previous=commit['commit_id']
         parent,child=(x['event'] for x in case['source_rows'])
         self.assertEqual(child['authorization_ref'],'ak:grant:'+parent['event_id'].split(':')[-1])
         self.assertEqual(child['payload']['grant']['issuer_authority_refs'],[{'kind':'grant','grant_id':child['authorization_ref']}])
         self.assertEqual(parent['payload']['grant']['resources'],[case['effect_scope']])
         self.assertEqual(child['payload']['grant']['resources'],[case['effect_scope']])
-        self.assertEqual(child['payload']['grant']['issuer_id'],parent['payload']['grant']['subject'])
+        self.assertEqual(child['payload']['grant']['issuer_actor_id'],parent['payload']['grant']['subject'])
 
     def test_governance_authoring_requires_realm_scope(self):
         case=self.f['governance_delivery_kats']
@@ -216,8 +215,8 @@ class AppletManagementSourceTests(unittest.TestCase):
         self.assertNotEqual(event['event_id'],case['body']['events'][0]['event_id'])
         self.assertNotIn('event_digest',proof)
         binding={'context':'ak.event_proof.v1','event_digest':'sha256:'+content_hash.hex(),'actor_id':event['actor_id'],'verification_method':proof['verification_method'],'created_at':event['created_at']}
-        head,empty,sig=proof['jws'].split('.');self.assertEqual(empty,'')
-        signing=(head+'.'+base64.urlsafe_b64encode(canonical(binding)).rstrip(b'=').decode()).encode()
+        sig=proof['signature']
+        signing=canonical(binding)
         current=Ed25519PublicKey.from_public_bytes(decode(delivery['public_key_base64url']))
         current.verify(decode(sig),signing)
         old=Ed25519PublicKey.from_public_bytes(decode(case['deliveries'][0]['public_key_base64url']))
@@ -276,17 +275,17 @@ class AppletManagementSourceTests(unittest.TestCase):
                 host=kat['unsigned_host'];domain=kat['domain']
                 self.assertEqual(canonical(host).hex(),kat['canonical_hex'])
                 self.assertEqual((domain.encode()+b'\n'+canonical(host)).hex(),kat['payload_hex'])
-                self.assertTrue(verify(domain,host,kat['jws'],key))
+                self.assertTrue(verify(domain,host,kat['signature'],key))
                 for member in host:
                     changed=copy.deepcopy(host);changed.pop(member)
-                    self.assertFalse(verify(domain,changed,kat['jws'],key),member)
-                self.assertFalse(verify(domain+'.wrong',host,kat['jws'],key))
-                self.assertFalse(verify(domain,host,kat['jws'],bytes(reversed(key))))
-                broken=kat['jws'][:-8]+'AAAAAAAA'
+                    self.assertFalse(verify(domain,changed,kat['signature'],key),member)
+                self.assertFalse(verify(domain+'.wrong',host,kat['signature'],key))
+                self.assertFalse(verify(domain,host,kat['signature'],bytes(reversed(key))))
+                broken=kat['signature'][:-8]+'AAAAAAAA'
                 self.assertFalse(verify(domain,host,broken,key))
     def test_wire_positive_and_closed_mutations(self):
         for k in self.f['signature_kats']:
-            obj=copy.deepcopy(k['unsigned_host']);obj['proof']={'verification_method':k['verification_method'],'jws':k['jws']}
+            obj=copy.deepcopy(k['unsigned_host']);obj['proof']={'verification_method':k['verification_method'],'signature':k['signature']}
             v=self.schema(k['schema_ref']);v.validate(obj)
             bad=copy.deepcopy(obj);bad['unknown']=True;self.assertFalse(v.is_valid(bad))
             for field in obj:
@@ -305,7 +304,8 @@ class AppletManagementSourceTests(unittest.TestCase):
             './recovery-policy.schema.json#/$defs/recovery_policy_approval',
         )
         domains=json.loads((ART/'registry/proof-context-registry.json').read_text(encoding='utf-8'))['domain_separations']
-        for domain in ['ak.applet.configuration_command.v1','ak.applet.configuration_outcome.v1']:
+        self.assertNotIn('ak.applet.configuration_command.v1',{r['domain'] for r in domains})
+        for domain in ['ak.applet.configuration_outcome.v1']:
             row=next(x for x in domains if x['domain']==domain)
             self.assertEqual(row['prefix_bytes_hex'],(domain.encode()+b'\n').hex())
             self.assertEqual(row['signature_algorithm'],'Ed25519')
@@ -319,9 +319,31 @@ class AppletManagementSourceTests(unittest.TestCase):
         self.assertNotEqual(digest(projection(request)['event']),target)
 
     def test_handoff_recovery_preserves_intent_but_uses_current_governor(self):
-        command=copy.deepcopy(self.f['signature_kats'][0]['unsigned_host'])
+        command=copy.deepcopy(self.f['command'])
+        validator=self.schema('schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_execution_request_body')
+        validator.validate(command)
+        context = command.pop('authoring_request')
+        self.assertFalse(validator.is_valid(command))
+        self.assertFalse(validator.is_valid(dict(command,command='recover',authoring_request=context)))
+        for name in ('request_id', 'applet_id', 'service_id', 'effective_scope'):
+            self.assertEqual(context['basis'][name],command['intent'][name])
+        self.assertNotIn('payload_digest', context['proof'])
+        proof = context['proof']
+        self.assertEqual(proof['audience_id'], context['basis']['service_id'])
+        self.assertEqual(proof['created_at'], context['issued_at'])
+        domain = 'ak.applet_managed_actor_authoring_request_proof.v1'
+        binding = dict(context=domain, payload_digest=digest({k:v for k,v in context.items() if k!='proof'}), **{k:v for k,v in proof.items() if k!='signature'})
+        public = bytes.fromhex(self.f['test_key']['public_key_hex'])
+        self.assertTrue(verify(domain, binding, proof['signature'], public))
+        for member in binding:
+            altered = dict(binding)
+            del altered[member]
+            self.assertFalse(verify(domain, altered, proof['signature'], public))
+        self.assertFalse(verify(domain+'.other', binding, proof['signature'], public))
+        validator.validate(dict(command,command='recover'))
+        self.assertFalse(validator.is_valid(dict(command, authoring_request=context, proof={})))
         old_intent=digest(command['intent'])
-        command['command']='recover';command['governance_station_id']='ak:did_core:webvh:z6mkfixturenewgovernor';command['governance_generation']=3
+        command['command']='recover';command['governance_station_id']='ak:did_core:webvh:z6mkfixturenewgovernor';command['governance_generation']='3'
         self.assertEqual(digest(command['intent']),old_intent)
         self.assertNotEqual(command['governance_generation'],command['intent']['governance_generation'])
         self.assertEqual(command['command'],'recover')

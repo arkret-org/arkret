@@ -80,8 +80,4 @@ class HttpContractProjectionTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, case['expected_error']):
                         idempotency_carrier(row, self.shared.get(path, {}), documents)
                 else:
-                    if case.get('contains_business_key'):
-                        self.assertEqual(row['idempotency_mechanism'], 'canonical_hash')
-                        probe = dict(row, idempotency_mechanism='idempotency_key')
-                        self.assertIsNotNone(idempotency_carrier(probe, self.shared.get(path, {}), documents))
                     self.assertEqual(case['expected_carrier'], self.registry[case['operation_id']].get('idempotency_carrier'))

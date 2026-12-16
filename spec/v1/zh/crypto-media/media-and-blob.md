@@ -44,7 +44,7 @@ Blob service 提供内容寻址存储。Media profile 在 Blob 之上定义 MIME
 | `updated_by` | `ActorId` | optional | 最近更新 Blob metadata 的 Actor 或 service 的完整 Arkret 身份。 |
 | `updated_at` | `datetime` | optional | 最近更新时间。 |
 | `filename` | `string` | optional | 用户提供或服务生成的文件名；不得用于路径拼接。 |
-| `encryption` | `object/null` | required | 最小存储加密分类：plaintext 为 `null`；ciphertext 为 closed `{scheme}`，scheme 只取 `ak.blob.whole_file_aead.v1` / `ak.blob.stream_aead.v1`。不含密钥、group refs、明文 MIME / size 或完整 Content Block descriptor。 |
+| `encryption` | `object/null` | required | 最小存储加密分类：plaintext 为 `null`；ciphertext 为 closed `{encryption_profile}`，encryption_profile 只取 `ak.blob.whole_file_aead.v1` / `ak.blob.stream_aead.v1`。不含密钥、group refs、明文 MIME / size 或完整 Content Block descriptor。 |
 
 命名说明：`blob_id=ak:blob:<uuidv7>` 只标识 Blob metadata 资源，`blob_ref=ak:blob:<suite>:<hex>` 只标识并承诺 exact content bytes；两者的 schema 形态互斥，consumer 不得按值猜测一种字段的含义。Blob metadata、Media metadata 和 Content Block descriptor 中的字节数统一使用 `size_bytes`；不得使用裸 `size` 表示字节数（见 [`models/common-fields.md` §3.0.1](../models/common-fields.md#301-size-字段命名)）。Blob metadata 以 `content_digest` 承诺其 metadata id 对应的内容；任何携带 content-addressed `blob_ref` 的 carrier 不得再携同原像 `content_digest` / `ciphertext_digest` 镜像。
 
@@ -68,25 +68,25 @@ Blob service 提供内容寻址存储。Media profile 在 Blob 之上定义 MIME
 - 客户端 SHOULD 提供准确 `Content-Type`，但服务端 MUST 把上传声明的 MIME 和文件名视为不可信 metadata。
 - 如果服务端发现声明 MIME 与内容明显冲突，MAY 把 `media_type` 降级为 `application/octet-stream`，并记录安全标记。
 - 文件名 MUST 做控制字符、路径分隔符和过长字段清理；不得影响 `blob_ref` 或存储路径。
-- `upload_receipt` 若返回，MUST 绑定 content-addressed `blob_ref`、`size_bytes`、`received_at` 与 `issuer_id`，并由 Blob Service DID 对 receipt canonical bytes 签名；digest 从 `blob_ref` 唯一恢复，不得作为 sibling 字段重复；receipt 不得作为开放实现私有对象返回。
+- 上传成功只返回 `blob_ref`、`size_bytes` 与可选 `media_type`。客户端必须据完整原件复核大小与引用。上传结果不得作为第三方可转交的存储或持久性证明。
 - 大文件 / 弱网场景 MAY 通过 §2.1 的可续传上传 binding 完成同一次上传；该 binding 是可选扩展，是否支持以及如何发现见 §2.1 与 [`sync/service-surface.md` §3](../sync/service-surface.md)。
 
 ### 2.1 可续传上传（Resumable Upload binding，optional extension）
 
-可续传上传是 `ak.self.blob.upload.create.v1` 操作的**可选替代传输 binding**，面向大文件与弱网下的断点续传。它不是新的 operation_id，也不改变 Blob 的内容寻址与 receipt 语义；§2 的上传规则（声明 metadata 不可信、文件名清理、receipt 签名）对该 binding 同样适用。普通实现 MAY 暴露该 binding；当服务端未在 `/_arkret/describe` 声明该能力时，客户端 MUST 回退到 §2 的 canonical `multipart/form-data` 上传，不得对猜测的 endpoint 直接发起续传。
+可续传上传是 `ak.self.blob.command.upload.v1` 操作的**可选替代传输 binding**，面向大文件与弱网下的断点续传。它不是新的 operation_id，也不改变 Blob 的内容寻址与 receipt 语义；§2 的上传规则（声明 metadata 不可信、文件名清理、receipt 签名）对该 binding 同样适用。普通实现 MAY 暴露该 binding；当服务端未在 `/_arkret/describe` 声明该能力时，客户端 MUST 回退到 §2 的 canonical `multipart/form-data` 上传，不得对猜测的 endpoint 直接发起续传。
 
 TUS 创建的 `POST` 及上传资源的 `PATCH`、`HEAD`、`DELETE` 通过其登记的 HTTP 方法与路径
-唯一绑定 `ak.self.blob.upload.create.v1`。服务端 MUST 在读取 upload metadata/body 前核对
+唯一绑定 `ak.self.blob.command.upload.v1`。服务端 MUST 在读取 upload metadata/body 前核对
 该操作已按 TUS binding 广告，并对上传资源继续验证创建时持久化的绑定与授权。
 
 **协议绑定（normative）**
 
 - 该 binding MUST 采用 tus resumable upload 协议，当前 baseline 为 `tus 1.0.0`。服务端 MUST 支持 `creation` 扩展；SHOULD 支持 `creation-with-upload`、`checksum`、`expiration` 与 `termination`。
-- 创建续传资源（tus `POST`、`ak.self.blob.upload.create.v1`，强制携带精确 `Upload-Length`，不接受 `Upload-Defer-Length`）时，服务端 MUST 在创建续传会话的第一跳（客户端开始流式分块加密与 `PATCH` 传输包体之前）同时校验 `Upload-Length <= effective_max_blob_bytes` 及调用方账户／目标作用域当前剩余存储配额；配额不足时立即在 `tus POST` 返回 `blob_quota_exceeded`，并在最终完成落库事务中再次原子复核配额以防并发超支。后续 `PATCH`（写入 segment）、`HEAD`（查询 `Upload-Offset` 续传点）、`DELETE`（终止）作用于服务端返回的 upload URL，是 tus 原生 verb，不注册为独立 arkret operation。
+- 创建续传资源（tus `POST`、`ak.self.blob.command.upload.v1`，强制携带精确 `Upload-Length`，不接受 `Upload-Defer-Length`）时，服务端 MUST 在创建续传会话的第一跳（客户端开始流式分块加密与 `PATCH` 传输包体之前）同时校验 `Upload-Length <= effective_max_blob_bytes` 及调用方账户／目标作用域当前剩余存储配额；配额不足时立即在 `tus POST` 返回 `blob_quota_exceeded`，并在最终完成落库事务中再次原子复核配额以防并发超支。后续 `PATCH`（写入 segment）、`HEAD`（查询 `Upload-Offset` 续传点）、`DELETE`（终止）作用于服务端返回的 upload URL，是 tus 原生 verb，不注册为独立 arkret operation。
 
 **内容寻址不变式（normative）**
 
-- 续传只是字节传输方式。所有 segment 组装完成后，服务端 MUST 对完整字节计算 Realm-selected digest 并编码为最终 `blob_ref`；同一字节序列走 §2 canonical multipart 上传必须得到 byte-identical `blob_ref`，并按 §2 规则签发不含 sibling digest 的 `upload_receipt`。独立 Blob metadata 资源仍以 `blob_id` + `content_digest` 表达其身份与内容承诺。
+- 续传只是字节传输方式。所有 segment 组装完成后，服务端 MUST 对完整字节计算 Realm-selected digest 并编码为最终 `blob_ref`；同一字节序列走 §2 canonical multipart 上传必须得到 byte-identical `blob_ref`，并按 §2 返回相同的上传结果。独立 Blob metadata 资源仍以 `blob_id` + `content_digest` 表达其身份与内容承诺。
 - tus 的 offset 分块（`Upload-Offset` / 每个 `PATCH` chunk）是**传输层切分**，与加密附件 `ak.blob.stream_aead.v1`（§3.3）的 **AEAD segment** 是两个独立维度：实现 MUST NOT 把 tus chunk 边界与 AEAD segment 边界互相约束或混为一谈。续传承载的始终是（可能已在客户端 AEAD 加密的）Blob 字节，加密形态由客户端在上传前决定。
 
 **能力发现（normative）**
@@ -96,11 +96,11 @@ TUS 创建的 `POST` 及上传资源的 `PATCH`、`HEAD`、`DELETE` 通过其登
   - `supported_features` 含 `ak.feature.blob.resumable_upload.tus.v1`；
   - `transport_bindings` 含一条 `kind="tus"` 的 binding，携带 tus endpoint 的 `base_url`、`extension_profile_required: null`、`tus_version`（支持的协议版本列表）与 `tus_extensions`（支持的扩展列表）；
   - `limits` 携带下文的续传相关上限。
-- 该 binding 只伴随 authenticated `ak.self.blob.upload.create.v1`，目标固定为当前账号会话已经绑定的自己 Station；v1 不允许客户端从任意 `blob_node` describe 选择一个写入目标。客户端首次接受 binding、binding / policy 变化或会话/route freshness 失效时，MUST 核对当前会话的 exact Station/HTTPS origin 与 describe 中该 operation 的声明；不得为此下载 DID 历史或信任陌生 endpoint 自报。`/_arkret/describe` 是**服务级**能力声明面；tus `OPTIONS` 响应（`Tus-Resumable`、`Tus-Version`、`Tus-Extension`、`Tus-Max-Size`）是 **endpoint 级**的线上确认。二者 MUST 一致；冲突时客户端以已绑定自己 Station 的 describe 与服务端实际拒绝为准，不得仅凭对猜测 endpoint 的裸 `OPTIONS` 探测作为发现手段。跨 Station/独立 Blob 服务若未来需要该 binding，必须先登记具体代理/结果合同；本节不提供该能力。
+- 该 binding 只伴随 authenticated `ak.self.blob.command.upload.v1`，目标固定为当前账号会话已经绑定的自己 Station；v1 不允许客户端从任意 `blob_node` describe 选择一个写入目标。客户端首次接受 binding、binding / policy 变化或会话/route freshness 失效时，MUST 核对当前会话的 exact Station/HTTPS origin 与 describe 中该 operation 的声明；不得为此下载 DID 历史或信任陌生 endpoint 自报。`/_arkret/describe` 是**服务级**能力声明面；tus `OPTIONS` 响应（`Tus-Resumable`、`Tus-Version`、`Tus-Extension`、`Tus-Max-Size`）是 **endpoint 级**的线上确认。二者 MUST 一致；冲突时客户端以已绑定自己 Station 的 describe 与服务端实际拒绝为准，不得仅凭对猜测 endpoint 的裸 `OPTIONS` 探测作为发现手段。跨 Station/独立 Blob 服务若未来需要该 binding，必须先登记具体代理/结果合同；本节不提供该能力。
 
 **隐私（normative）**
 
-- tus `Upload-Metadata` header MUST NOT 携带私有或 E2EE Blob 的明文文件名、MIME 或任何可枚举本地路径；此类 Blob 的 `Upload-Metadata` 只允许必要的 scope_ref、声明摘要和必填 encryption，scope_ref 用 Base64 编码的 UTF-8 JCS 对象。创建时 `encryption` metadata 是 Base64 编码的 UTF-8 RFC 8785 JCS（`null` 或上述 closed `{scheme}`），服务端冻结至 finalize，后续 PATCH 不得变更；不得携带完整附件 descriptor、解密材料或明文 MIME / group refs。原始文件名 / MIME 的归属与 [`models/file-transfer.md` §2](../models/file-transfer.md) 的 file-transfer 规则一致。
+- tus `Upload-Metadata` header MUST NOT 携带私有或 E2EE Blob 的明文文件名、MIME 或任何可枚举本地路径；此类 Blob 的 `Upload-Metadata` 只允许必要的 scope_ref、声明摘要和必填 encryption，scope_ref 用 Base64 编码的 UTF-8 JCS 对象。创建时 `encryption` metadata 是 Base64 编码的 UTF-8 RFC 8785 JCS（`null` 或上述 closed `{encryption_profile}`），服务端冻结至 finalize，后续 PATCH 不得变更；不得携带完整附件 descriptor、解密材料或明文 MIME / group refs。原始文件名 / MIME 的归属与 [`models/file-transfer.md` §2](../models/file-transfer.md) 的 file-transfer 规则一致。
 - upload URL MUST 按 authenticated 资源处理：每个 tus 请求（`POST`/`PATCH`/`HEAD`/`DELETE`）MUST 独立认证；upload URL MUST NOT 作为可转发 bearer 凭证对待——这与 §5.4 presign 的只读 bearer URL 边界相反：presign 仅授权只读 `get`/`head`，续传是写路径。
 
 **过期与 GC**
@@ -150,7 +150,6 @@ Blob 的 `blake3:` 支持不得扩展到 group-state proof hash。解析者 MUST
     "group_state_ref": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix"
   },
   "content_key_salt": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
-  "nonce": "base64url...",
   "size_bytes": 1234,
   "media_type": "image/png",
   "encryption_algorithm": "xchacha20_poly1305",
@@ -166,7 +165,7 @@ Blob 的 `blake3:` 支持不得扩展到 group-state proof hash。解析者 MUST
       "kind": "device",
       "device_id": "ak:device:019a0000-0000-7000-8000-000000000001"
     },
-    "authorization_event_ref": "ak:event:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB",
+    "authorization_event_id": "ak:event:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB",
     "signature_key_base64url": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
   },
   "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
@@ -188,7 +187,7 @@ MLS state、其 epoch、immutable genesis Event ref 和 effective scope。Produc
 非 canonical salt 或未授权时 MUST 在派生／解密前 fail closed，不使用其它 epoch、随机 key 或其它 label fallback。
 
 ```text
-Context = JCS({effective_scope,genesis_event_ref,epoch,scheme,encryption_algorithm,content_key_salt,producer})
+Context = JCS({effective_scope,genesis_event_id,epoch,encryption_profile,encryption_algorithm,content_key_salt,producer})
 content_key = ExpandWithLabel(R, "ak.blob-content-key-v1", Hash(Context), 32)
 ```
 
@@ -196,8 +195,8 @@ primitive是ExpandWithLabel，R是content-history.md中同一accepted状态的�
 cipher suite 的 Hash／KDF；不是 Realm ID 的 digest suite，也不是对 secret 直接 HKDF。label 的唯一真源是
 exporter-label-registry。Context 的逻辑字段顺序如上，实际 UTF-8 字节严格由 RFC 8785 JCS 排序，
 不加换行、BOM、null、未知成员或字符串化的数字；`epoch`为canonical uint64 decimal string。whole-file descriptor 省略
-`scheme` 时唯一补为 `ak.blob.whole_file_aead.v1`；algorithm 保持 descriptor 的 exact registered string。
-`genesis_event_ref` 是已验证 group 的 immutable genesis EventId，不是当前 Commit ref；Event ref 与等价
+`encryption_profile` 时唯一补为 `ak.blob.whole_file_aead.v1`；algorithm 保持 descriptor 的 exact registered string。
+`genesis_event_id` 是已验证 group 的 immutable genesis EventId，不是当前 Commit ref；Event ref 与等价
 proof-hash `key_ref` 解析到同一 group state 时 MUST 得到同一 Context 与 key，wire `key_ref` 不直接进入 KDF。
 32 bytes对应已登记AES-256-GCM／XChaCha20-Poly1305。producer使用content-history.md的原作者端点事实；descriptor新增required producer和key_commitment，后者为SHA256(UTF8("ak.content.key_commitment.v1\n") || Context || content_key)。两者进入原件认证和immutable AAD。指定DEK的历史grant必须有source_event_ref及content_path，不能用一个Event ID混淆正文与多个附件。
 
@@ -210,10 +209,10 @@ Receiver 的两条合法key输入路径（normative）：
 
 `blob_ref`、密文 digest、enclosing Event ID 和接受后的 Commit 不得进入 KDF：它们依赖密文，会造成循环。
 `content_key_salt` MUST 同时进入 §3.1／§3.3.3 的 immutable AAD。原 canonical `key_ref` 继续进入 AAD，
-所以等价 ref 的 key 相同不允许在加密后替换 descriptor 的 ref。完整 descriptor（包括 salt、ref、scheme、
-algorithm、nonce／prefix、分段参数、明文尺寸与 MIME）必须由已认证 ContentBlock／Event 绑定，
+所以等价 ref 的 key 相同不允许在加密后替换 descriptor 的 ref。完整 descriptor（包括 salt、ref、encryption_profile、
+algorithm、分段参数、明文尺寸与 MIME）必须由已认证 ContentBlock／Event 绑定，
 Blob metadata 的最小 encryption 分类不携带这些字段，也不能作为派生权威。thumbnail 使用独立 salt
-与 nonce，仍是本合同的附件；不另登记 thumbnail 密钥载体或 label。
+与独立派生的密钥，仍是本合同的附件；不另登记 thumbnail 密钥载体或 label。
 
 字节级 KAT、Context 分离、ref 等价与失败关闭向量见
 `ak.vector.blob.content_key_derivation.v1`；此合同不修改非 MLS file-transfer 的独立 key_delivery。
@@ -221,14 +220,12 @@ Blob metadata 的最小 encryption 分类不携带这些字段，也不能作为
 
 ### 3.1 AEAD nonce uniqueness（normative）
 
-AEAD nonce 在同一 §3.0 派生 key 下复用会使相关密文同时失去机密性与完整性；不同 salt 的不同 key 不共享 replay 域。整文件形态使用 full-width counter 编码：`nonce = I2OSP(durable_sender_counter, AEAD.Nn)`；nonce 长度、counter 持久化、replay 防护与 AAD binding 以本节为准。Blob / attachment envelope 的 `purpose` 取值固定为 `"blob-attachment"`。
-
-1. **Wire encoding**: `nonce` 字段 base64url 编码 N_AEAD 字节(XChaCha20-Poly1305 → 24 bytes;AES-GCM → 12 bytes);接收方 MUST 在解密前校验 nonce 长度匹配 AEAD algorithm 声明。
+1. **单次密钥**：每一次 MLS 附件或缩略图加密 MUST 独立生成 256-bit CSPRNG `content_key_salt`，按 §3.0 派生一次性密钥。整文件 nonce 为 `AEAD.Nn` 个零字节（XChaCha20-Poly1305 为 24，AES-GCM 为 12）。同一密钥、同一位置只能加密一次。网络重试只可重传已冻结的原密文字节；崩溃、并发或丢失密文导致不能确认盐是否已用时，必须换盐换钥重新加密整个对象。
 
 2. **AAD binding（normative）**: Blob / attachment envelope 的 AEAD AAD MUST 是 本节 **pre-encryption immutable header** 的 RFC 8785 JCS UTF-8 bytes。该 header 对整文件形态 (`ak.blob.whole_file_aead.v1`) 至少绑定：
 
-   - `scheme`、`alg`、`key_ref`（canonical 形态）、按本节唯一规则派生的 `epoch`；
-   - `content_key_salt`、`nonce`；
+   - `encryption_profile`、`alg`、`key_ref`（canonical 形态）、按本节唯一规则派生的 `epoch`；
+   - `content_key_salt`；
    - `purpose = "blob-attachment"`、`aead_profile`；
    - `media_type`；
    - `size_bytes`——在 `encrypted_attachment` descriptor 中它是**明文**字节数（§3.3.1 的段数只从它与 `segment_bytes` 派生），在 authority commit 之前即已确定，因此进入 AAD 不产生任何循环。它与 Blob metadata 顶层的 `size_bytes`（存储的密文字节数）是两个不同对象上的不同量，实现 MUST NOT 互相替代；descriptor 中 MUST NOT 再增加第二个明文尺寸字段；
@@ -236,29 +233,22 @@ AEAD nonce 在同一 §3.0 派生 key 下复用会使相关密文同时失去机
 
    分块形态的逐段 AAD 见 §3.3.3。**content-addressed `blob_ref` MUST NOT 进入 AAD**：其内嵌 digest 覆盖含 AEAD tag 的完整密文，进入生成同一 tag 的 AAD 会形成不可构造循环（本节 immutable header 规则）。它是 post-encryption commitment，MUST 由引用该附件的已签名 Event / encrypted descriptor / upload receipt 覆盖；若某条 Blob 路径没有任何外层认证，MUST 补齐该认证，MUST NOT 把 ref 或其 digest 塞回 AEAD AAD。
 
-3. **禁止形态**: 实现 **MUST NOT** 使用以下 nonce 来源:
-   - 纯随机 96-bit nonce(birthday bound 不够);
-   - 全局共享 counter(协调成本 / 同步攻击面);
-   - 用户输入派生(可控 = 可碰撞);
-   - HMAC/Hash 输出截断后直接作为完整 nonce 的形态；
-   - 任何不是 `I2OSP(durable_sender_counter, AEAD.Nn)` 的整文件 nonce 形态。
-
-4. **整文件形态（`ak.blob.whole_file_aead.v1`）接收方校验（normative）**：整文件 envelope 只携单 `nonce` 字段。Producer MUST 以原子 CAS 耐久预留严格递增的 `durable_sender_counter`，并把整个 `AEAD.Nn` 字节 nonce 编码为 `I2OSP(counter, AEAD.Nn)`；不得为 sender domain、device 或其它信息保留高位 prefix。Receiver MUST 使用 §3.0 的 exact canonical Context 作为 key identity（不是 raw `key_ref`，等价 ref 不分裂 replay 域），解码恰好 `AEAD.Nn` 字节的 nonce，以 `OS2IP(nonce)` 取得 counter，并把 `(Context, purpose, aead_profile, counter)` 绑定到 exact ciphertext digest。相同 tuple 的相同密文折叠；相同 tuple 的不同密文 MUST 以 `failed_precondition`（`aead_nonce_counter_replay`）fail closed。高位字节不是任意 padding：任何不等于该 counter 的 canonical full-width `I2OSP` 编码、counter 回退／复用、counter 耗尽后的继续发送或 random fallback 都 MUST 拒绝（reason 已退役的非零 nonce 派生错误码）。
+3. **接收**：整文件与分段 MLS 附件均不得在线上或 AAD 中携带 `nonce` 或 `nonce_prefix`。接收方按 §3.0 重建完整 canonical Context、验证密钥承诺及密文摘要，验证 AEAD 后原子绑定 `(Context, purpose)` 到 `blob_ref`。精确重放折叠，异密文冲突以 `failed_precondition` 拒绝，验证失败不得污染索引。
 
 E2EE 附件 metadata MUST 使用 [`blob.schema.json#/$defs/encrypted_attachment`](../../artifacts/schemas/blob.schema.json) 的 wire 形态。Producer 必须提供由 stored ciphertext bytes 派生的 content-addressed `blob_ref`，不得再提供 sibling `ciphertext_digest` 或明文 hash；若 deployment 出于审计需要保留 plaintext commitment，必须使用每事件随机 salt 的 commitment 或服务持有的 HMAC / pepper commitment，边界见 [`encryption-and-audit.md` §2.3](./encryption-and-audit.md)。
 
 ### 3.2 形态选择：整文件 AEAD 与分块流式 AEAD
 
-加密附件 envelope 通过 `scheme` 字段声明密文构造形态，v1 定义两种**并存**的合法形态：
+加密附件 envelope 通过 `encryption_profile` 字段声明密文构造形态，v1 定义两种**并存**的合法形态：
 
-| `scheme` | 形态 | 适用 |
+| `encryption_profile` | 形态 | 适用 |
 | --- | --- | --- |
-| `ak.blob.whole_file_aead.v1` | 整文件单次 AEAD：单 `nonce`；整体密文 digest 由 content-addressed `blob_ref` 内嵌承诺，校验通过后才释放明文。 | 默认形态；小文件、缩略图。 |
+| `ak.blob.whole_file_aead.v1` | 整文件单次 AEAD：固定全零 nonce；整体密文 digest 由 content-addressed `blob_ref` 内嵌承诺，校验通过后才释放明文。 | 默认形态；小文件、缩略图。 |
 | `ak.blob.stream_aead.v1` | 分块流式 AEAD（STREAM / OAE2）：明文切成固定大小 segment，每段独立 AEAD 加密，可边下边验、内存有界。 | 大文件、流式播放、跨设备传输。见 §3.3。 |
 
-- envelope **MUST** 携带 `scheme` 字段。未携带 `scheme` 字段时的 missing-field default 为 `ak.blob.whole_file_aead.v1`（整文件形态）。
+- envelope **MUST** 携带 `encryption_profile` 字段。未携带 `encryption_profile` 字段时的 missing-field default 为 `ak.blob.whole_file_aead.v1`（整文件形态）。
 - 发送方 **MAY** 对任意附件选用 `ak.blob.stream_aead.v1`；大文件 **SHOULD** 选用分块形态（见 [`models/file-transfer.md`](../models/file-transfer.md)）。
-- 接收方 **MUST** 按 envelope 的 `scheme` 字段分派解密路径；遇到未知 `scheme` MUST fail closed（`unsupported_attachment_scheme`），不得回退到任何其它形态尝试解密。
+- 接收方 **MUST** 按 envelope 的 `encryption_profile` 字段分派解密路径；遇到未知 `encryption_profile` MUST fail closed（`unsupported_attachment_scheme`），不得回退到任何其它形态尝试解密。
 - **`ak.content.long_text` 例外（normative）**：[`../models/content-types.md` §4.1.1](../models/content-types.md) 的 E2EE 长文本正文 **MUST** 使用 `ak.blob.stream_aead.v1` 与对应的 `_stream` 算法，MUST NOT 使用整文件形态；其 `blob_ref` MUST 是 content-addressed（`ak:blob:(sha256|blake3):<64 hex>`），且内嵌 digest MUST 等于完整 stored ciphertext bytes 的 digest。attachment 不再携 sibling `ciphertext_digest`；独立 Blob metadata 的 `content_digest` 必须与 ref 内嵌值一致。plaintext 长文本的 `blob_ref` 同样承诺完整规范化正文字节；`blob_id` 不得用于该 Content Block。强制 streaming 是为了让超过 256 KiB 的正文能边下边验且内存有界，不是同一语义的第二种可选形态。
 - 两种形态的 envelope 都 MUST 满足 §3.1 的 AEAD nonce 纪律；分块形态的 nonce 兼容关系见 §3.3.2。
 
@@ -271,7 +261,7 @@ file-transfer 复用本节的段长、段数、nonce、末段与密文拼接算�
 
 Call recording 仅复用本节的 XChaCha STREAM nonce／分段／tag 拼接算法；其 Start 冻结 key_ref、RTC exporter、ciphertext 长度反解和独立在线 AAD 唯一合同在 [call-state.md §5.3](./call-state.md#53-录制-blob-的单一-stream-编码normative)。不得借附件 Context、salt、key commitment 或总长 AAD 冒替录制来源；本节附件合同不变。
 
-本节定义分块流式 AEAD scheme。其构造采用业界已生产化的 STREAM（OAE2，online authenticated encryption）形态，使接收方能在收到每个 segment 时增量验证并安全释放对应明文段，同时保留顶层单值整体完整性语义。
+本节定义分块流式 AEAD encryption_profile。其构造采用业界已生产化的 STREAM（OAE2，online authenticated encryption）形态，使接收方能在收到每个 segment 时增量验证并安全释放对应明文段，同时保留顶层单值整体完整性语义。
 
 #### 3.3.1 Segment 切分
 
@@ -288,25 +278,23 @@ Call recording 仅复用本节的 XChaCha STREAM nonce／分段／tag 拼接算�
 nonce = nonce_prefix || u32_be(segment_index) || last_segment_flag
 
 其中：
-  nonce_prefix       长度 = N_AEAD - 5 字节（per-object 随机，单调性由后缀保证）
+  nonce_prefix       MLS 附件固定为 N_AEAD - 5 个零字节
   u32_be(segment_index)  4 字节 unsigned big-endian segment 序号
   last_segment_flag  1 字节：0x00 普通段 / 0x01 末段
 ```
 
 `N_AEAD` 取值见 §3.1（XChaCha20-Poly1305 → 24，因此 `nonce_prefix` 为 19 字节；AES-GCM → 12，`nonce_prefix` 为 7 字节）。
 
-- `nonce_prefix` MUST per-object 随机生成（至少 `N_AEAD - 5` 字节 CSPRNG 输出），并在 envelope 中以 base64url 编码携带（字段 `nonce_prefix`）。同一 content key 下不同 object MUST 使用不同 `nonce_prefix`。
-- 与 §3.1 整文件形态的兼容关系：§3.1 的 nonce 是整个 `AEAD.Nn` 字节宽度上的 `I2OSP(durable_sender_counter, AEAD.Nn)`，没有 sender prefix。本 scheme 使用 per-object 随机 `nonce_prefix` 加单调 segment 后缀；每个 transfer 又使用 fresh content key（content key MUST NOT 跨 transfer 复用，见 §3.3.4），因此 `(content key, nonce)` 对在全局唯一。两种 scheme 的 nonce 构造由 `scheme` 封闭分派，接收方不得把 stream prefix 规则套用到 whole-file nonce，也不得把 whole-file full-width counter 规则套用到 stream segment nonce。
+- 仅 MLS 附件按上述规则隐式生成零前缀。跨设备文件传输与通话录制、转写各自按其独立合同取得前缀和 AAD，不得将附件规则套用于这些密钥。
 - 因 `segment_index` 为 `u32`，单 object 的 segment 数硬上界为 `2^32`；v1 实际派生段数上限远低于此（见 scalability-constraints §6），二者 MUST 同时满足。
 
 #### 3.3.3 AAD binding（normative）
 
 每个 segment 的 AEAD AAD MUST 绑定以下 canonical 形态，使任一 segment 密文不能被挪用到其它 object、其它位置或另一末段判定：
 
-- `scheme = "ak.blob.stream_aead.v1"`
+- `encryption_profile = "ak.blob.stream_aead.v1"`
 - `key_ref`（canonical 形态，见 §3）
 - `content_key_salt`（canonical 形态，见 §3.0）
-- `nonce_prefix`（本 object 的随机前缀）
 - `segment_index`
 - `last_segment_flag`
 - `segment_count = N`（从已认证的 `size_bytes` 与 `segment_bytes` 重算，只存在于 AAD，不是 envelope 字段）
@@ -319,7 +307,7 @@ nonce = nonce_prefix || u32_be(segment_index) || last_segment_flag
 #### 3.3.4 Content key 与 thumbnail
 
 - 每个附件 object MUST 使用 §3.0 的 fresh per-object content key；content key MUST NOT 跨 object / 跨 transfer 复用，不能把 PrivateMessage 的 application ratchet 当附件 KDF。
-- thumbnail 在分块形态下仍走 §4 / §5.3 的**整文件形态**：其独立 salt、key 与 nonce 按 §3.0／§3.1 产生，`purpose` 仍为 `blob-attachment`。正文密文使用 `ak.blob.stream_aead.v1` 时，其缩略图附件 envelope 仍 SHOULD 使用 `ak.blob.whole_file_aead.v1`。
+- thumbnail 在分块形态下仍走 §4 / §5.3 的**整文件形态**：其独立 salt、key 与固定全零 nonce 按 §3.0／§3.1 产生，`purpose` 仍为 `blob-attachment`。正文密文使用 `ak.blob.stream_aead.v1` 时，其缩略图附件 envelope 仍 SHOULD 使用 `ak.blob.whole_file_aead.v1`。
 
 #### 3.3.5 `blob_ref` 内嵌 digest（分块形态语义，normative）
 
@@ -350,13 +338,12 @@ nonce = nonce_prefix || u32_be(segment_index) || last_segment_flag
 {
   "blob_ref": "ak:blob:sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
   "encrypted": true,
-  "scheme": "ak.blob.stream_aead.v1",
+  "encryption_profile": "ak.blob.stream_aead.v1",
   "key_ref": {
     "algorithm": "MLS",
     "group_state_ref": "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix"
   },
   "content_key_salt": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
-  "nonce_prefix": "base64url-N_AEAD-minus-5-bytes",
   "segment_bytes": 262144,
   "size_bytes": 3211264,
   "media_type": "video/mp4",
@@ -373,13 +360,13 @@ nonce = nonce_prefix || u32_be(segment_index) || last_segment_flag
       "kind": "device",
       "device_id": "ak:device:019a0000-0000-7000-8000-000000000001"
     },
-    "authorization_event_ref": "ak:event:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB",
+    "authorization_event_id": "ak:event:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB",
     "signature_key_base64url": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
   },
   "key_commitment": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
 }
 ```
-整文件形态（`ak.blob.whole_file_aead.v1`）的 envelope 仍按 §3 示例（携带单 `nonce` 而非 `nonce_prefix` / `segment_*`）。
+整文件形态见 §3 示例，不携带分段参数。
 
 ## 4. Thumbnail
 
@@ -397,7 +384,7 @@ Thumbnail descriptor:
 ## 5. Authenticated Download
 
 ```text
-GET /_arkret/self/blob/get?blob_ref=<ref>
+GET /_arkret/self/blobs/{blob_ref}?blob_ref=<ref>
 ```
 
 请求字段：
@@ -407,7 +394,7 @@ GET /_arkret/self/blob/get?blob_ref=<ref>
 | `blob_ref` | query | `string` | required | 内容寻址 blob 引用。 |
 | `Authorization` | header | `bearer token` 或 `device proof` | 私有 blob required | 调用者认证。 |
 | `Range` | header | `string` | optional | Range 下载范围。 |
-| `X-Arkret-Wait-For` | header | `cursor` | optional | barrier cursor（`purpose=barrier`）；服务端在 checkpoint 覆盖该 cursor 描述的 target event 前阻塞响应。 |
+| `X-Arkret-Wait-For` | header | `cursor` | optional | barrier cursor（`cursor_kind=barrier`）；服务端在 checkpoint 覆盖该 cursor 描述的 target event 前阻塞响应。 |
 
 成功响应分支（normative）：
 
@@ -415,7 +402,7 @@ GET /_arkret/self/blob/get?blob_ref=<ref>
 | --- | --- | --- |
 | 完整 Blob GET | `200` | Station 在本次响应中交付完整 Blob 字节。 |
 | 获准且接受的 GET Range | `206` | Station 在本次响应中交付对应字节，`Content-Range` 说明所返回的区间。 |
-| `HEAD /_arkret/self/blob/get` | `200` | Station 返回已获准读取的完整表示的适用元数据。`Range` 不改变 HEAD 的状态或元数据，成功与错误均无正文。 |
+| `HEAD /_arkret/self/blobs/{blob_ref}` | `200` | Station 返回已获准读取的完整表示的适用元数据。`Range` 不改变 HEAD 的状态或元数据，成功与错误均无正文。 |
 
 GET 和 HEAD 的服务端 MUST NOT 返回 3xx 状态或 `Location` 头。客户端 MUST 将 3xx 视为下载失败，且 MUST NOT 根据响应中的 `Location` 发起后续下载。Station MAY 从内部对象存储读取，并在自身响应中交付，后端地址与凭据留在服务端。§5.4 的 presign 签发命令返回的 URL 用于向签发站的 Blob 读取操作发起独立请求。合规向量为 `ak.vector.blob.direct_download.v1`。
 
@@ -463,7 +450,7 @@ Range: bytes=<start>-<end>
 
 规则：
 
-- `X-Arkret-Wait-For` 接受 [`cursor.schema.json`](../../artifacts/schemas/cursor.schema.json) 的 `purpose=barrier` cursor，用于避免客户端刚收到引用但 Blob 服务尚未完成授权物化。Blob 服务 SHOULD 等待本地授权 checkpoint 覆盖该 cursor 描述的 target event，超时返回 `revision_stale` 或 `temporarily_unavailable`。
+- `X-Arkret-Wait-For` 接受 [`cursor.schema.json`](../../artifacts/schemas/cursor.schema.json) 的 `cursor_kind=barrier` cursor，用于避免客户端刚收到引用但 Blob 服务尚未完成授权物化。Blob 服务 SHOULD 等待本地授权 checkpoint 覆盖该 cursor 描述的 target event，超时返回 `revision_stale` 或 `temporarily_unavailable`。
 - 下载授权 MUST 绑定 actor DID、device/session、Realm id、blob ref、purpose 和过期时间。服务端不得只凭 URL 随机串放行私有媒体。
 - 受保护下载 MUST NOT 接受 query string 中的 session credential 或长期 capability。浏览器客户端应通过 `Authorization` header、service worker 代理或 device-bound proof 获取媒体。
 - 客户端 MUST 重新计算完整下载的内容 digest，并与 content-addressed `blob_ref` 内嵌值比对；若同时读取独立 Blob metadata，其 `content_digest` 也必须相等。
@@ -472,7 +459,7 @@ Range: bytes=<start>-<end>
 - 对采用 `ak.blob.stream_aead.v1`（§3.3）的加密附件，Range 下载的语义从"密文任意字节分片"升级为"可独立验证的明文分段"：客户端 SHOULD 按 segment 边界（`segment_bytes` 的整数倍偏移）请求 Range，使每个取回的 segment 能立即用 per-segment AEAD tag 增量校验并安全释放对应明文，无需先下完整文件。客户端仍 MUST 按 §3.3.6 完成按序、末段与 `blob_ref` 内嵌整体 digest 校验后才认为附件完整；服务端对密文字节本身的 Range 语义不变（仍以 `Content-Range` 描述密文字节区间）。
 - 对不可见 blob，服务端 SHOULD 返回与不存在资源一致的 `not_found`，并避免返回 `Content-Length`、`Content-Type`、`Content-Disposition`、`Accept-Ranges` 等可枚举 header。
 
-`HEAD /_arkret/self/blob/get` 使用 `ak.self.blob.resource.head.v1`。成功与失败都不得发送响应正文。向获准读取的调用方可披露同一资源的响应元数据；不可见 Blob 沿缺失 Blob 的 `404` 与同一响应头边界处理，不披露对象元数据。
+`HEAD /_arkret/self/blobs/{blob_ref}` 使用 `ak.self.blob.resource.head.v1`。成功与失败都不得发送响应正文。向获准读取的调用方可披露同一资源的响应元数据；不可见 Blob 沿缺失 Blob 的 `404` 与同一响应头边界处理，不披露对象元数据。
 
 ### 5.1 Content-Type 与 Content-Disposition
 
@@ -564,64 +551,35 @@ Cache-Control: public, immutable, max-age=31536000
 #### 5.4.1 流程
 
 ```text
-1. 客户端 → POST /_arkret/self/blob/presign
+1. 客户端 → POST /_arkret/self/blobs/presign
    body: { blob_ref, max_age_ms?, purpose? }
-   auth: Authorization (standard bearer / service signature)
+   auth: 按该操作登记的会话与持钥证明
 
 2. 服务端 (ak.self.blob.command.presign.v1 capability 通过后):
-   - 生成 presign envelope (见 §5.4.2)
-   - 用 blob service DID 签名
+   - 为单一授权对象签发站内不透明令牌（见 §5.4.2）
    - 返回 url、expires_at
 
 3. 浏览器 / 客户端:
    <img src="<url with embedded presign=...>" />
-   → GET /_arkret/self/blob/get?blob_ref=...&presign=...
-   → 服务端验证 presign envelope 后吐 bytes
+   → GET /_arkret/self/blobs/{blob_ref}?blob_ref=...&presign=...
+   → 服务端验证令牌并完成交付点授权后返回字节
 ```
 
-#### 5.4.2 Presign envelope wire 形态
+#### 5.4.2 Presign 令牌
 
-`presign` query 参数的值是 base64url 编码的 detached-JWS envelope，覆盖 canonical JSON：
+`presign` MUST 是单个无填充 canonical base64url 不透明值，由交付站签发且只能交回该站。URL 不得编码可读的 Realm、DID、`scope_ref`、`audience_hint` 或可复用身份凭据。禁止将令牌本身作为日志或持久索引键。
 
-```json fragment
-{
-  "scheme": "ak.blob.presign.v1",
-  "blob_ref": "ak:blob:sha256:0123456789abcdef...",
-  "scope_ref": {"kind":"realm","realm_id":"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"},
-  "issuer_id": "ak:did_core:webvh:z9L9sKcFqigzdgN2ucF1V6ztq",
-  "issued_at": "2026-05-18T10:00:00Z",
-  "expires_at": "2026-05-18T10:05:00Z",
-  "purpose": "media_inline",
-  "audience_hint": "did:webvh:z2dmj...:alice.example",
-  "nonce": "base64url:random_16_bytes",
-  "access_scope": {
-    "method": ["GET", "HEAD"],
-    "byte_range": null
-  }
-}
-```
-字段约束：
+签发站可用 256-bit CSPRNG 随机值（43 字符），仅存其 SHA-256 摘要与授权记录；也可用站内轮换密钥按独立用途进行 AEAD 密封，保证同钥 nonce 唯一、验证完整性并在到期前保留解密能力。两者都必须能独立撤销。下文 envelope 专指站内验证还原的授权记录，不是 URL 传输对象。
 
-| 字段 | 必填 | 说明 |
-| --- | --- | --- |
-| `scheme` | yes | 固定 `ak.blob.presign.v1`；未来版本 MUST 用新 scheme id（不接受 in-space 升级） |
-| `blob_ref` | yes | 单一 blob 引用；与请求 `?blob_ref=` 必须完全匹配 |
-| `scope_ref` | conditional | 流对象必填，与签发时授权及存储绑定完全相同。 |
-| `issuer_id` | yes | 签发该 presign 的 blob service DID；MUST 是被部署 trust 的 service DID |
-| `issued_at` / `expires_at` | yes | TTL 硬上限 1h；deployment SHOULD 默认 ≤ 5 min |
-| `purpose` | yes | `media_inline` / `thumbnail` / `download`；服务端按 purpose 决定 `Content-Disposition`、限流强度等 |
-| `audience_hint` | optional | 期望使用者 DID（**仅诊断 hint，不构成访问控制**；浏览器原生标签无法证明调用者身份，详见 §5.4.4.1）。（注意：`audience_hint` 仅为路由/下载体验提示，**不构成授权，也不是密码学意义上的 audience 绑定**。） |
-| `nonce` | yes | 16+ bytes 随机；作为 presign envelope id、audit key 与撤销列表 key。除非显式声明 single-use profile，服务端不得因同一 nonce 被浏览器重复 GET / HEAD / Range 拉取而拒绝正常媒体加载。 |
-| `access_scope.method` | yes | 仅允许 `GET` / `HEAD` 中的子集；MUST NOT 包含写方法 |
-| `access_scope.byte_range` | optional | 可限制可访问字节区间（如 `[0, 65536]` 仅头部） |
+记录绑定签发站、唯一撤销标识 `nonce`、精确 `blob_ref`、实际 `scope_ref`（流对象必填）、签发与到期时间、`purpose`（`media_inline`、`thumbnail` 或 `download`）、允许的 GET/HEAD 方法及可选字节范围。默认有效期 SHOULD 不超过 5 分钟。`audience_hint` 仅作站内诊断，不授予权限。
 
 #### 5.4.3 接收方校验
 
-处理带 `presign` 的 `GET`（含 `Range`）或 `HEAD /_arkret/self/blob/get` 时：
+处理带 `presign` 的 `GET`（含 `Range`）或 `HEAD /_arkret/self/blobs/{blob_ref}` 时：
 
 1. **互斥检查**：`Authorization` header 与 `?presign=` 同时出现 MUST 拒绝 `param_invalid`，避免混合 auth 模式
-2. **签名校验**：用 envelope 内 `issuer_id` 当前 verification method 验证签名
-3. **scheme 校验**：仅识别注册 scheme id（v1 = `ak.blob.presign.v1`）；未知 scheme MUST 拒绝
+2. **令牌校验**：检查唯一参数和规范编码，按摘要检索授权或认证解密；不能确定签发站、用途或完整性的请求拒绝。
+3. **范围校验**：请求返回的全部字节都必须在授权范围内；不得以省略 Range 或多段请求绕过限制。令牌有效仍须逐次执行以下实时检查。
 4. **blob_ref 一致性**：envelope `blob_ref` 与 query `blob_ref` 必须完全相同
 5. **作用域绑定校验**：若 blob metadata 有 `scope_ref`，envelope `scope_ref` MUST 存在且完全相同；若 envelope 省略 `scope_ref`，该 blob **MUST** 是 deployment public/global 白名单中**显式登记**的 blob。服务端 **MUST NOT** 仅因 blob metadata 缺 `scope_ref` 即推断其为 public/global——"缺失 `scope_ref`"与"已授权公开"必须解耦：未显式登记在白名单的 realm-less blob（例如因上传 bug 漏设 `realm_id` 的 Realm-owned blob）MUST fail closed（`not_found`），不得为其签发无 Realm 绑定的 bearer URL。为 Realm A 签发的 presign 不能作为 Realm B 的授权使用。
 6. **method 校验**：本次请求方法在 envelope `access_scope.method` 列表内
@@ -655,7 +613,7 @@ Cache-Control: public, immutable, max-age=31536000
 - 单 blob，不接受通配
 - 仅读（GET / HEAD），不接受 PUT / POST / DELETE
 - envelope 不得包含可重用 credential（refresh token、session token、long-lived capability 等）
-- envelope 由 blob service DID 签发，**不能**由 user device key 签发——这是 server-issued capability，不是 user delegation
+- 仅受信的交付站可签发；每次 GET、HEAD 和 Range 在交付点都必须重新核验当前权威状态，令牌查表或解密成功本身不授予交付权。
 - 已 revoked / redacted / erased blob 即使 envelope 仍有效 MUST 拒绝
 - presign nonce 撤销 / 失效记录 MUST 保留至该 envelope 按 §5.4.3 步骤 7 仍可通过校验的最后时刻（含容差边界）。普通 `media_inline` / `thumbnail` presign 的正常重复请求继续按 §5.4.3 步骤 8 处理。
 - presign URL MUST 指向签发站的 Blob 读取操作，且不得透传给第三方 origin。
@@ -663,7 +621,7 @@ Cache-Control: public, immutable, max-age=31536000
 **MUST NOT**：
 
 - 用于 E2EE 附件 ciphertext fetch — E2EE 附件的 `blob_ref` + decryption key 都 MUST NOT 出现在服务端可记录的 URL；E2EE 客户端坚持 header auth 路径，由 client-side `fetch()` 配合 `Authorization` 完成
-- 用于 `ak.self.blob.upload.create.v1`、删除、mutation 或任何写/副作用操作；presign 只对 envelope 明确授权的 `ak.self.blob.resource.get.v1` / `ak.self.blob.resource.head.v1` 只读路径有效
+- 用于 `ak.self.blob.command.upload.v1`、删除、mutation 或任何写/副作用操作；presign 只对 envelope 明确授权的 `ak.self.blob.resource.get.v1` / `ak.self.blob.resource.head.v1` 只读路径有效
 - 由 user device 凭 capability 自签自用（必须经过 `ak.self.blob.command.presign.v1` operation 走一次服务端签发，进 audit log 与 capability check）
 
 **SHOULD**：
@@ -702,7 +660,7 @@ Cache-Control: public, immutable, max-age=31536000
 
 #### 5.4.5 与 capability 的衔接
 
-`ak.self.blob.command.presign.v1` capability action（risk_tier=medium）控制谁可以**为某 blob 签发 presign**。grant 上的两个 constraint 收紧使用范围：
+`ak.self.blob.command.presign.v1` capability action（action_risk_tier=medium）控制谁可以**为某 blob 签发 presign**。grant 上的两个 constraint 收紧使用范围：
 
 - `blob_presign_max_ttl_ms`：grant 允许的最大 TTL 上限（硬上限不超过 3600000 ms）
 - `blob_presign_scope`：grant 允许的 purpose 集合（`media_inline` / `thumbnail` / `download`）与可选 blob_ref pattern（按 Realm / purpose 细分）
@@ -785,7 +743,7 @@ tus 上传能力由 Describe 的 `supported_operation_bundles` 声明 `ak.operat
 
 ## 8. Lifecycle
 
-部署 MUST 同时在服务端执行并在 `ServiceDescribe.limits.unreferenced_blob_ttl_ms`（`>= 3600000`，推荐缺省 `86400000`）中机器可读披露未引用 Blob 的最短保留毫秒数，覆盖成功上传至合法引用接纳之间的窗口及精确重试；严禁配置低于 `3600000` ms 的短命孤儿回收。一旦客户端已向归属站 `H` 提交引用某本地已上传 Blob 的共享 Event 且处于 `queued` / `forwarding` 待跨站投递状态，`H` MUST 将该待投递队列项视为对该 Blob 的本地活跃出站引用（`pending_outbound_reference`），在该队列项终结（远端返回权威 `committed` 并转入正常对象引用保护，或远端返回确定性不可重试 `rejected`）前，严禁按孤儿 TTL 回收该 Blob。客户端挂起本地草稿接近或超过 `unreferenced_blob_ttl_ms` 时，MUST 在签名提交前先调用既有 `HEAD /_arkret/self/blob/get`（`ak.self.blob.resource.head.v1`）探活；对象尚未引用且按策略合法回收后，读取返回既有 `not_found`，客户端保留原材料并按目标 scope 的当前权限重新上传再提交引用，不能把回收失败当作原 Event 已接纳。legal hold 与已引用内容的保管义务继续生效。
+部署 MUST 同时在服务端执行并在 `ServiceDescribe.limits.unreferenced_blob_ttl_ms`（`>= 3600000`，推荐缺省 `86400000`）中机器可读披露未引用 Blob 的最短保留毫秒数，覆盖成功上传至合法引用接纳之间的窗口及精确重试；严禁配置低于 `3600000` ms 的短命孤儿回收。一旦客户端已向归属站 `H` 提交引用某本地已上传 Blob 的共享 Event 且处于 `queued` / `forwarding` 待跨站投递状态，`H` MUST 将该待投递队列项视为对该 Blob 的本地活跃出站引用（`pending_outbound_reference`），在该队列项终结（远端返回权威 `committed` 并转入正常对象引用保护，或远端返回确定性不可重试 `rejected`）前，严禁按孤儿 TTL 回收该 Blob。客户端挂起本地草稿接近或超过 `unreferenced_blob_ttl_ms` 时，MUST 在签名提交前先调用既有 `HEAD /_arkret/self/blobs/{blob_ref}`（`ak.self.blob.resource.head.v1`）探活；对象尚未引用且按策略合法回收后，读取返回既有 `not_found`，客户端保留原材料并按目标 scope 的当前权限重新上传再提交引用，不能把回收失败当作原 Event 已接纳。legal hold 与已引用内容的保管义务继续生效。
 
 Blob MAY be GC'ed if:
 

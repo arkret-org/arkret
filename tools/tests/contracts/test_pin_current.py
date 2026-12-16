@@ -46,7 +46,7 @@ class PinCurrentTests(unittest.TestCase):
         stream = {"kind": "realm", "realm_id": realm}
         revision = {"commit_id": identifier("stream_commit", "reorder"), "stream_position": 12}
         row = {"selector": {"kind": "pin", "pin_scope": {"kind": "realm", "id": realm}},
-               "source_stream_ref": stream, "revision": revision}
+               "revision": revision}
         entry = {"target_ref": identifier("message", "visible-target"), "rank": "b0"}
         source = {"event_id": identifier("event", "add-with-note"),
                   "commit_id": identifier("stream_commit", "add-with-note"),

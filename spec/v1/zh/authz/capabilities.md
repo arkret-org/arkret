@@ -29,7 +29,7 @@ Arkret 的权限模型采用 capability 思路，而不是只依赖成员关系�
 
 ### 2.1 授权主体 MUST 使用完整 ActorId
 
-grant 的 `issuer_id` 与具体主体分支的 `subject` MUST 使用闭合 `ActorId`。账号主体使用 `{kind:"account", account_id:{principal_id, station_id}}`；托管 principal 与 service 分别使用对应的 ActorId 分支。裸 `did_core_id` 不足以标识账号，也不得再附加平行的 `*_station_id` sidecar。
+grant 的 `issuer_actor_id` 与具体主体分支的 `subject` MUST 使用闭合 `ActorId`。账号主体使用 `{kind:"account", account_id:{principal_id, station_id}}`；托管 principal 与 service 分别使用对应的 ActorId 分支。裸 `did_core_id` 不足以标识账号，也不得再附加平行的 `*_station_id` sidecar。
 
 Handle、邮箱、域名用户名等人类可读标识 MUST NOT 作为权限主体主键。
 
@@ -76,7 +76,7 @@ ID 语义：
   "id": "ak:grant:AU1_A5a8MMz_OdxEleQlWPFn-ljdJteaJv3ZZ9APkcrZ",
   "schema": "ak.schema.capability.v1",
   "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-  "issuer_id": {
+  "issuer_actor_id": {
     "kind": "account",
     "account_id": {
       "principal_id": "ak:did_core:webvh:z6qRDFWgaBgTY3UGDLivJztno",
@@ -94,7 +94,7 @@ ID 语义：
     {
       "kind": "realm_root",
       "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-      "authority_event_ref": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrqv",
+      "authority_event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrqv",
       "authority_generation": "0"
     }
   ],
@@ -102,7 +102,7 @@ ID 语义：
   "authority_root_ref": {
     "kind": "realm_root",
     "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
-    "authority_event_ref": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrqv",
+    "authority_event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrqv",
     "authority_generation": "0"
   },
   "actions": [
@@ -141,7 +141,7 @@ ID 语义：
 
 ### 3.0.1 单一 durable signature（normative）
 
-`ak.capability.grant` 的 `event.payload.grant` 是无 `id`、无 `status`、无 `authority_depth`、无 `authority_root_ref`、无内层 proof 的 closed authoring body；这些 reducer-derived 字段若由 producer 自填，schema MUST 拒绝。唯一 durable issuer signature 是承载该 payload 的 Event envelope proof；它同时覆盖完整 `ActorId`、scope、typed authority refs、完整 create body 与时间。Event accepted 后 reducer MUST 以 `retype(event_id,"grant")` 同时作为 current state subject 和投影 `grant.id`。该 Event 的 `actor_id` MUST 逐字段等于 `grant.issuer_id`，且本 kind MUST NOT 使用 `executed_by`。账号与托管 principal 的 server 归属已经封闭在 ActorId 内，reducer 不再复制或派生 `issuer_station_id`，也不得接受 `subject_station_id`。需要独立携带、不同 signer、quorum/threshold 或独立密码学 transcript 的证明必须使用另行注册的 typed payload，不得把通用 `proofs[]` 加回 grant body。服务端不得代签或补造 Event proof。
+`ak.capability.grant` 的 `event.payload.grant` 是无 `id`、无 `status`、无 `authority_depth`、无 `authority_root_ref`、无内层 proof 的 closed authoring body；这些 reducer-derived 字段若由 producer 自填，schema MUST 拒绝。唯一 durable issuer signature 是承载该 payload 的 Event envelope proof；它同时覆盖完整 `ActorId`、scope、typed authority refs、完整 create body 与时间。Event accepted 后 reducer MUST 以 `retype(event_id,"grant")` 同时作为 current state subject 和投影 `grant.id`。该 Event 的 `actor_id` MUST 逐字段等于 `grant.issuer_actor_id`，且本 kind MUST NOT 使用 `executed_by`。账号与托管 principal 的 server 归属已经封闭在 ActorId 内，reducer 不再复制或派生 `issuer_station_id`，也不得接受 `subject_station_id`。需要独立携带、不同 signer、quorum/threshold 或独立密码学 transcript 的证明必须使用另行注册的 typed payload，不得把通用 `proofs[]` 加回 grant body。服务端不得代签或补造 Event proof。
 
 ### 3.1 条件化 Grant
 
@@ -179,14 +179,13 @@ owned Agent 的普通行为仍须与主人当前行动权求 AND；转根后 `Ro
   scope_ref: enclosing Event.scope_ref,
   actor_id: enclosing Event.actor_id,
   payload_without_successor_acceptance: {
-    realm_id: payload.realm_id,
     expected_state_digest: payload.expected_state_digest,
     patch: {controller_actor_id: payload.patch.controller_actor_id}
   }
 }
 ```
 
-它的 closed schema 为 `event-payload.schema.json#/$defs/realm_owner_transfer_acceptance_transcript`。scope 必须是目标普通 Collaboration 的合法 Realm scope，payload.realm_id／outer Realm 必须相等；两 Actor 均逐字保留完整身份。固定 context 已唯一选择 Event kind，不重复 kind。successor 先按现 detached-object 规则对 `SHA256(JCS(intent))` 构造签名；current controller 再对包含该 acceptance 的完整最终 Event 作原 producer proof，最后派生 EventId。intent 不含 acceptance、自身签名、外层 producer_proof 或 EventId；不得签一个含自身的 payload，也不得用最终 EventId approval 冒替预签同意。更改 scope／当前 actor／前态 digest／目标 patch 任一项都须重新取得 successor 签名。
+它的 closed schema 为 `event-payload.schema.json#/$defs/realm_owner_transfer_acceptance_transcript`。scope 必须是目标普通 Collaboration 的合法 Realm scope，以原签 scope_ref 唯一确定 Realm；两 Actor 均逐字保留完整身份。固定 context 已唯一选择 Event kind，不重复 kind。successor 先按现 detached-object 规则对 `SHA256(JCS(intent))` 构造签名；current controller 再对包含该 acceptance 的完整最终 Event 作原 producer proof，最后派生 EventId。intent 不含 acceptance、自身签名、外层 producer_proof 或 EventId；不得签一个含自身的 payload，也不得用最终 EventId approval 冒替预签同意。更改 scope／当前 actor／前态 digest／目标 patch 任一项都须重新取得 successor 签名。
 
 normal first-admission 必须独立解析 patch 指定 successor 的真实 current accepted Account Device 身份 key；它不是外层作者 Device。Human `ak.device.authorize.scopes` 省略时沿原无显式 ceiling；若声明 string-list，此有限 acceptance 用途必须逐字包含已有 `ak.realm.owner.transfer`。未知 token、空列表或 wildcard 不授本用途，显式 null 原 payload 非法（possession transcript 的省略归一化 null 不改变 payload 合同）。这只是 Device-key 用途 ceiling，不要求 prospective 在成为 controller 前已经拥有不可 grant 的 root action。当前作者自己的 root_control_only、approval／quota 和所有原 current 门独立保持。
 
@@ -236,7 +235,7 @@ Capability grant wire body MUST NOT 携带 registry version、timestamp 或 dige
 
 v1 普通授权仍以 capability grant 为默认。唯一注册的 profile-scoped 非 grant source 是
 `ak.authority.direct_conversation_participant.v1`，canonical 行见
-[`authority-source-registry.json`](../../artifacts/registry/authority-source-registry.json)。语法匹配、membership、
+[`contract-registry.json#/authority_source_registry`](../../artifacts/registry/contract-registry.json)。语法匹配、membership、
 任意 Event/current state ref 或本地 projection row 都不能创建 source。该 source：
 
 - 只在 `ak.profile.direct_conversation_realm.v1` 内，按唯一 immutable binding 与 exact participant/member/
@@ -278,9 +277,9 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 
 动作名称与标准 event kind / operation id 的语义对齐，使用 `ak.<domain>.<action>` 点分记法。Wire 层 `actions[]` 字段 MUST 是具体动作字符串；实现 **MUST NOT 接受任何 wildcard / segment 通配**（含 `*`、`ak.<domain>.*`、`ak.<domain>.<sub>.*`）。`capability-grant.schema.json` 已用 pattern 静态拒绝 wildcard。
 
-机器可读的 canonical 动作集（含 `risk_tier`、`required_constraints`、`required_evaluator_checks`、`target_event_kinds`、`event_mapping_kind`、`profile`）MUST 来自 [`registry/capability-action-registry.json`](../../artifacts/registry/capability-action-registry.json)；本节的散文枚举只是该 registry 的 human-readable 镜像，新增 / 修改动作 MUST 先改 `contract-registry.json` 的 `capability_action_registry` 节并跑 `tools/artifact_pipeline.py generate`，再回流到本节。
+机器可读的 canonical 动作集（含 `action_risk_tier`、`required_constraints`、`required_evaluator_checks`、`target_event_kinds`、`event_mapping_kind`、`profile`）MUST 来自 [`registry/capability-action-registry.json`](../../artifacts/registry/capability-action-registry.json)；本节的散文枚举只是该 registry 的 human-readable 镜像，新增 / 修改动作 MUST 先改 `contract-registry.json` 的 `capability_action_registry` 节并跑 `tools/artifact_pipeline.py generate`，再回流到本节。
 
-**散文枚举 ↔ registry 一致性 gate（normative）**：本节 §5.1–§5.6 散文枚举的 action token 集合，及散文中标注的每个 action 的 `target_event_kinds` / `risk_tier` / `event_mapping_kind` / `profile`，**MUST** 与 `capability-action-registry.json` 对应字段**双向等价**——既不得有散文列出而 registry 缺失的 action（反之亦然），也不得有同一 action 在散文标注与 registry 声明之间的 `target_event_kinds` / `risk_tier` 不一致。该等价性 **MUST** 由 artifact lint gate(`tools/artifact_lint` 的 registry 一致性校验，纳入 CI 强制)双向自动校验：任一方向的成员漂移或属性漂移 **MUST** 触发 conformance 失败，MUST NOT 仅靠人工 review 保证。该 gate 既覆盖 §5 整体动作集，也覆盖 §5.0 四类偏离与 §5.0.1 聚合 admin 覆盖集的 RFC 约束（散文新增 target_event_kinds 成员必须同步 registry 且经 RFC）。
+**散文枚举 ↔ registry 一致性 gate（normative）**：本节 §5.1–§5.6 散文枚举的 action token 集合，及散文中标注的每个 action 的 `target_event_kinds` / `action_risk_tier` / `event_mapping_kind` / `profile`，**MUST** 与 `capability-action-registry.json` 对应字段**双向等价**——既不得有散文列出而 registry 缺失的 action（反之亦然），也不得有同一 action 在散文标注与 registry 声明之间的 `target_event_kinds` / `action_risk_tier` 不一致。该等价性 **MUST** 由 artifact lint gate(`tools/artifact_lint` 的 registry 一致性校验，纳入 CI 强制)双向自动校验：任一方向的成员漂移或属性漂移 **MUST** 触发 conformance 失败，MUST NOT 仅靠人工 review 保证。该 gate 既覆盖 §5 整体动作集，也覆盖 §5.0 四类偏离与 §5.0.1 聚合 admin 覆盖集的 RFC 约束（散文新增 target_event_kinds 成员必须同步 registry 且经 RFC）。
 
 裸名动作（例如 `realm.upgrade` 或 `realm.link.manage`）MUST NOT 被接受。`ak.realm.admin` 覆盖普通 Realm 管理动作，但 MUST NOT 自动覆盖 E2EE key export、legal hold bypass 或审计降级——后者 MUST 在 grant `actions[]` 中显式列出对应 high-risk 动作。
 
@@ -297,7 +296,7 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 
 `ak.mls.commit` action 只授权提交 `ak.mls.commit` Event。普通提交按高风险动作授权。仅[加密 §2.2.1](../crypto-media/encryption-and-audit.md#221-mls-group-admin-推导)已由治理站确定目标的纯排除依原生成员和叶资格执行，不要求另授管理能力或审批。Commit 校验失败是本地 operation outcome，不产生共享诊断 Event。
 
-`ak.message.redact` → `{ak.message.redact, ak.redaction}` **不是聚合 admin**：registry 把它标为 `event_mapping_kind="operation_verb"`（risk_tier=medium），即上表第四类“操作动词动作”。授权决策、IAM 工具与 audit 解析 MUST 以 registry 的 `event_mapping_kind` 与 `target_event_kinds` 为准。
+`ak.message.redact` → `{ak.message.redact, ak.redaction}` **不是聚合 admin**：registry 把它标为 `event_mapping_kind="operation_verb"`（action_risk_tier=medium），即上表第四类“操作动词动作”。授权决策、IAM 工具与 audit 解析 MUST 以 registry 的 `event_mapping_kind` 与 `target_event_kinds` 为准。
 
 **聚合 admin 的覆盖语义仅作用于 event-kind 解析层，不改变授权层 `actions[]` 的逐字命中规则。** 例如 `ak.policy.manage` 在 §5.4 与具体的 `ak.policy.set` / `ak.policy.action` 并列：持有 `ak.policy.manage` 的 grant 表示该 admin action 在 registry 中聚合覆盖 `ak.policy.*` 与 `ak.realm.policy_*` 系列对应的 **event kinds**（audit / reducer 据 `target_event_kinds` 解析），但它**不在授权层自动等价于持有 `ak.policy.set` / `ak.policy.action` 这两个具体 action token**。授权判定仍 MUST 按 §5「`actions[]` MUST 逐字命中、MUST NOT wildcard / segment 通配」执行：要授予某具体 policy 子动作，grant 的 `actions[]` MUST 显式列出 `ak.policy.manage`（若 receiver 已声明并接受该 action 对相应 event kinds 的聚合覆盖）或对应的具体 action token，二者不可互相推断。
 
@@ -432,8 +431,8 @@ Strand 权限只覆盖 Strand 自身字段、track entry 和 position / relation
 - `ak.invite.create`
 - `ak.invite.cancel`
 - `ak.invite.revoke`
-- `ak.member.leave.own`（risk_tier=medium；profile=`ak.profile.direct_conversation_realm.v1`；scope_suffix_variant，target=`ak.member.state`；只允许 `actor_id == payload.member_id`（完整 ActorId）的 `join → leave`，不得 leave/ban 对方或执行 join）
-- `ak.member.rejoin.own`（risk_tier=medium；profile=`ak.profile.direct_conversation_repair.v1`；scope_suffix_variant，target=`ak.member.state`；Direct Conversation exact-pair self-rejoin 专用，只允许 `actor_id == payload.member_id`（完整 ActorId）的 `leave → join`，不得承载首次 join、第三 participant 或代对方 join，也不得取得 grant/policy/admin/Strand/binding 变更权）
+- `ak.member.leave.own`（action_risk_tier=medium；profile=`ak.profile.direct_conversation_realm.v1`；scope_suffix_variant，target=`ak.member.state`；只允许 `actor_id == payload.member_actor_id`（完整 ActorId）的 `join → leave`，不得 leave/ban 对方或执行 join）
+- `ak.member.rejoin.own`（action_risk_tier=medium；profile=`ak.profile.direct_conversation_repair.v1`；scope_suffix_variant，target=`ak.member.state`；Direct Conversation exact-pair self-rejoin 专用，只允许 `actor_id == payload.member_actor_id`（完整 ActorId）的 `leave → join`，不得承载首次 join、第三 participant 或代对方 join，也不得取得 grant/policy/admin/Strand/binding 变更权）
 - `ak.moderation.decision`（写入 committed moderation state current state；详见 [`../governance/content-moderation.md`](../governance/content-moderation.md)）
 - `ak.moderation.decision.lift`（仅解除点名且生效的隔离或禁止，包括结案替代项）
 - `ak.moderation.review.resolve`（单笔结案，另核每项解除权和适用的替代处置权）
@@ -563,12 +562,12 @@ Capability 必须支持“有直接身份但需要责任主体/监护主体/控�
 - accountability 不等于 capability。
 - owner / guardian / controller 不会自动把自己的权限传给 subject。
 - subject 要执行操作，仍然必须命中显式 grant。
-- 高风险动作 MUST 按 action registry 的 `risk_tier` 要求 responsible / guardian / controller approval（证据形态见 [`constraint-schema.md` §9.2](./constraint-schema.md)）。
+- 高风险动作 MUST 按 action registry 的 `action_risk_tier` 要求 responsible / guardian / controller approval（证据形态见 [`constraint-schema.md` §9.2](./constraint-schema.md)）。
 - **接纳审计记录** MUST 可解析到 grant、issuer-authority chain、原始审批证据与执行上下文；任一项不可解析时 reducer MUST fail closed。审批证据**不在** Event 内：它随提交容器 `EventAdmissionSubmission.approval_signatures[]` 到达，由接纳该 Event 的治理 Station 在同一原子事务内耐久保存并绑定原始提交（[`constraint-schema.md` §9.2.5](./constraint-schema.md)）。因此 EventEnvelope 本身 MUST NOT 携带 approver 字段集。
 
 风险分层硬约束：
 
-- 含 `risk_tier=high` action 的 grant 对所有主体适用同一套规则，`risk_tier=high` 本身不按 subject 的主体类型附加约束：action registry `required_constraints`、具体 operation 或 profile 明列的约束对所有主体适用，reducer 在接纳该 grant 的同一 authority cut 校验，缺失时以现有 `failed_precondition` 失败关闭；行使时也 MUST 重验 current grant 及其有效期。
+- 含 `action_risk_tier=high` action 的 grant 对所有主体适用同一套规则，`action_risk_tier=high` 本身不按 subject 的主体类型附加约束：action registry `required_constraints`、具体 operation 或 profile 明列的约束对所有主体适用，reducer 在接纳该 grant 的同一 authority cut 校验，缺失时以现有 `failed_precondition` 失败关闭；行使时也 MUST 重验 current grant 及其有效期。
 - 对需要更高保证的 high-risk action，profile MAY 要求显式 approval workflow、默认不可转授（无 `authority_control` 约束，等价 `max_authority_depth=0`）、更短 child grant TTL、不可扩大 scope 和 approver DID 记录；该要求 MUST NOT 通过 registry 未定义的第四级风险字符串表达。
 - grant 接纳不按 subject 的主体类型（human／Agent／service／Bot／Ghost／integration）分支：resource selector、`expires_at` 与其它约束的要求只来自 action registry `required_constraints`、具体 operation 或 profile 明列的约束，对所有主体相同。治理 Station 接纳 grant 时 MUST NOT 读取 Actor Profile `actor_kind` 或其它主体类型分类来附加或豁免约束。§9.1 的 Agent current key ceiling 子集判定是该 Agent 当前运行钥的授权上界，以确切已接纳且仍有效的主人原签 `ak.agent.key.authorize` 为唯一上界来源（出生 `requested_scope` 承诺及其私有披露仅核对出生绑定，不构成后续 key 的父 ceiling），不属于主体类型分支。
 - `expires_at` 要求：registry `required_constraints` 列出 `expires_at` 的 actionMUST 有有限 `effective_expires_at`（§6.1），缺失时 reducer MUST `failed_precondition`。其余 action **无论风险级别**，grant MAY 不设时间过期（longevity-safe）：失效控制由撤销链承担；Agent 另由 pause / deactivate kill switch 与 controller lifecycle / membership 级联兜底（见 [`../identity/key-management.md` §3.6.1](../identity/key-management.md)）。agent 的常驻工作面（read / draft / reply_as_agent / organizer）全部落在该层，因此配对完成后的持续在线不依赖任何 grant 定时器。
@@ -651,7 +650,7 @@ canonical 展开表:
 
 **Membership 派生读取与受托读取(normative)。** Realm 成员的常规事件读取由 membership + history visibility + E2EE epoch policy 判定(见 [`../governance/history-visibility.md`](../governance/history-visibility.md) 与 [`../sync/service-http-binding.md`](../sync/service-http-binding.md) 中 events 读取面的授权规则),实现 **MUST NOT** 把持有显式 `ak.event.read` grant 作为成员读取的前置条件；本表 `read` 预设的 grant 形态服务于**受托主体**(Agent 等非成员 principal)的显式窄化授权。在 E2EE Realm 中,`ak.event.read` grant 只界定读取 surface 可向该受托 session 返回的 event envelope 范围；内容可解密性由 MLS membership 决定——agent 的 E2EE access MUST 作为独立 MLS member 表达(Agent 见 [`conformance-profiles.md` §18.1](../conformance/conformance-profiles.md)),本 grant **MUST NOT** 被解释为 MLS admission 或任何 key share。低于 Realm 粒度的 resource selector 收窄由读取 surface 的投递过滤执行——实现 **MUST** 在读取 surface enforce 该过滤，且 **MUST NOT** 把该过滤宣称为密码学隔离(同 Realm 内不承诺对已入组成员的强读隔离，强读隔离必须切分 Realm,见 [`../models/realm-and-space.md` §1](../models/realm-and-space.md))。
 
-> 上表 canonical actions 与 required constraints 以 [`../../artifacts/registry/capability-action-registry.json`](../../artifacts/registry/capability-action-registry.json) 为准。当 registry 声明某 action 的 `required_constraints` 或 `risk_tier` 变化时，本表 MUST 随之更新；二者冲突时以 registry 为权威。
+> 上表 canonical actions 与 required constraints 以 [`../../artifacts/registry/capability-action-registry.json`](../../artifacts/registry/capability-action-registry.json) 为准。当 registry 声明某 action 的 `required_constraints` 或 `action_risk_tier` 变化时，本表 MUST 随之更新；二者冲突时以 registry 为权威。
 
 ## 10. Issuer authority
 
@@ -661,8 +660,8 @@ v1 只有**一种** grant 形态。每条 grant 用 `issuer_authority_refs[]` �
 
 | | root controller 直发 | 普通 principal 再授予 |
 | --- | --- | --- |
-| ref | `{kind:"realm_root", realm_id, authority_event_ref, authority_generation}` | 一个或多个 `{kind:"grant", grant_id}` |
-| issuer 证明 | 签发 StreamCommit basis 下 root current state 的 `controller_actor_id == issuer_id`，且 `issuer_id == Event.actor_id` | 每条 ref 的具体 `subject == child.issuer_id`（完整 ActorId 相等） |
+| ref | `{kind:"realm_root", realm_id, authority_event_id, authority_generation}` | 一个或多个 `{kind:"grant", grant_id}` |
+| issuer 证明 | 签发 StreamCommit basis 下 root current state 的 `controller_actor_id == issuer_actor_id`，且 `issuer_actor_id == Event.actor_id` | 每条 ref 的具体 `subject == child.issuer_actor_id`（完整 ActorId 相等） |
 | 持续有效性 | root 存在、Realm 未终止且 `authority_generation` 与 ref 相同；controller transfer 不影响 | 该 ref grant 当前 active |
 | 上界 | root owner ceiling ∩ Realm policy | union(ref grants) ∩ Realm policy |
 
@@ -682,9 +681,9 @@ wire 上不存在"这是不是一次转授"的语义位——ref 的类型就是
 
 没有普通 `authority_control` constraint 的 grant 不具备再授权能力，MUST NOT 被任何 child grant 引用为 ref。若某条 ref 的普通 `authority_control` constraint 声明 `authority_regrant_allowed=false`（字段缺省同样为 false），则以它为 ref 的 child grant MUST 在 wire 上显式携带普通 `authority_control` 与 `max_authority_depth=0`，且 child 的 `authority_regrant_allowed` 必须为 false（字段省略按 false 求值）；该 terminal child MUST NOT 再被任何 grant 引用为 ref。省略 carrier、声明正深度或重新开启 regrant 时 reducer MUST 以 `failed_precondition` reason=`authority_regrant_denied` 拒绝。`constraint_subkind=applet_authority` 不构成普通再授权控制。
 
-**求值时机（normative）**：child grant 的有效性在**每次授权判定时**按当前 refs 状态重算，不做级联写。`kind="grant"` ref 必须保持 active，且其具体 `subject` 必须与 child 的 `issuer_id` 做完整 ActorId 相等比较；只比较 `signing_principal_id` 或裸 DID MUST 视为未提供 issuer authority，并以 `failed_precondition`、reason=`grant_exceeds_issuer_authority` fail closed。该比较只读取已物化 ActorId，不得按 DID 二次查询或把当前路由服务替换进身份；因此离线 replay、迁移和联邦重放不会把同一 DID 的另一 Station 实例串成授权链。`kind="grant"` ref 失活按 action 传播；`kind="realm_root"` ref 只检查 current state 存在、Realm 未终止且当前 `authority_generation` 与 ref 相同，**不比较** current controller / epoch。因此 `ak.realm.owner.transfer` 不影响任何既有 child，只有 `ak.realm.authority.reset` 才整代失效。
+**求值时机（normative）**：child grant 的有效性在**每次授权判定时**按当前 refs 状态重算，不做级联写。`kind="grant"` ref 必须保持 active，且其具体 `subject` 必须与 child 的 `issuer_actor_id` 做完整 ActorId 相等比较；只比较 `signing_principal_id` 或裸 DID MUST 视为未提供 issuer authority，并以 `failed_precondition`、reason=`grant_exceeds_issuer_authority` fail closed。该比较只读取已物化 ActorId，不得按 DID 二次查询或把当前路由服务替换进身份；因此离线 replay、迁移和联邦重放不会把同一 DID 的另一 Station 实例串成授权链。`kind="grant"` ref 失活按 action 传播；`kind="realm_root"` ref 只检查 current state 存在、Realm 未终止且当前 `authority_generation` 与 ref 相同，**不比较** current controller / epoch。因此 `ak.realm.owner.transfer` 不影响任何既有 child，只有 `ak.realm.authority.reset` 才整代失效。
 
-普通 author MUST 从已认证 own Station 的既有 exact `realm_authority_root` current value 取得 required `authority_event_ref` 与 `authority_generation`，绑定请求完整账号／会话、Realm、selector 和 current cut。genesis 引用 accepted create Event；reset 同事务换代并更新引用；owner transfer／Station handoff MUST 保留委派 anchor。current revision 可能来自较后 transfer，MUST NOT 作为该 anchor。current 引用披露不扩大历史 floor，也不要求普通客户端取得隐藏 reset 原件；缺准确材料 MUST fail closed。`realm_authority_event_ref` 是 reset writer 的具名派生，值恰为该 accepted reset 的 envelope.event_id，作者无可选值。
+普通 author MUST 从已认证 own Station 的既有 exact `realm_authority_root` current value 取得 required `authority_event_id` 与 `authority_generation`，绑定请求完整账号／会话、Realm、selector 和 current cut。genesis 引用 accepted create Event；reset 同事务换代并更新引用；owner transfer／Station handoff MUST 保留委派 anchor。current revision 可能来自较后 transfer，MUST NOT 作为该 anchor。current 引用披露不扩大历史 floor，也不要求普通客户端取得隐藏 reset 原件；缺准确材料 MUST fail closed。`realm_authority_event_ref` 是 reset writer 的具名派生，值恰为该 accepted reset 的 envelope.event_id，作者无可选值。
 
 普通父授权的非空 `authority_path_ids` 按每条实际贡献路线检查，从历史根直授的签发者到被检查边的子签发者逐项匹配。接纳与持续求值均按原边比较，须保留分支及次序；已物化的根、深度或去重后的祖先集合均不足以证明路径。身份投影与缺证据处理见 [constraint-schema §7.4](./constraint-schema.md#74-再授权控制字段的-reducer-求值规则normative)。
 
@@ -751,7 +750,7 @@ current root 的每次新明确批准可签新 GrantId，并在本次 `t+L` 内�
 上面的 revoke 普通 action gate 有且仅有 [自有受限授权撤回](./owned-agent-authority.md) 的 original issuer/controller 收权例外：合法主人签名和 exact target CAS 足够，无需 revoke action、仍有父行动权、管理新增许可或 Agent runtime 在线。该例外不适用于他人／管理员独立 grant。exact revision 读面覆盖自己的 ineffective/terminal owned_agent grant，撤回终态不阻止以后重新确认签发新的 grant。
 - target guard 需要 target 才能校验 issuer / root-controller / subject 关系，所以 target grant 尚未投影时治理方 **MUST NOT** 接纳该 revoke / relinquish，也 **MUST NOT** 预写未经关系校验的 tombstone。提交方 MAY 把它留在本地队列（[`../models/event-and-patch.md` §5.1](../models/event-and-patch.md) 的 `queued` 本地持久态），在 target grant 可见后**重新**检查 target guard 与 exact revision 并重新提交；该本地待发状态不是共享 reducer 状态，也不得被当作已接纳。接纳发生在治理方的单次原子接纳事务内，因此不存在"grant 先短暂可用于授权判定"的窗口；验证通过后 §12.1 的终态规则照旧（已 revoked 的 `grant_id` re-add 不复活）。材料不全时 MUST NOT 反过来伪造终局拒绝——未知不是 rejected。
 
-subject authoring 的唯一 revision 读面是 `ak.self.authz.grants.read.effective.v1`：治理 Station MUST 从同一次原子
+subject authoring 的唯一 revision 读面是 `ak.self.authz.effective_grant.read.resolve.v1`：治理 Station MUST 从同一次原子
 `capability_grant` current-state 快照返回 closed `EffectiveCapabilityGrantView { grant, revision }`。`revision` MUST 与该 row 的
 canonical grant value 属于同一个 current state；列表级 `state_digest`、`evaluated_at`、Event id、本地历史折叠或其它
 Realm checkpoint 都不能替代它。客户端选择 row 后只能逐字复制该 `revision.commit_id` 到 `ak.capability.relinquish.expected_commit_id`；
@@ -803,7 +802,7 @@ capability 授权状态投影到 current state family `capability_grant`。该 f
 - **终态**：已撤销或主动放弃的 `grant_id` 不得通过重放或另一条 create Event 复活。
 - **压缩**：可以压缩 payload，但必须保留 grant ID、terminal status、revision 与 Commit 引用，snapshot / export 不得把 terminal grant 计为有效授权。
 
-`ak.self.authz.grants.read.effective.v1` 的每个 `EffectiveCapabilityGrantView` MUST 由本节所定义的同一个
+`ak.self.authz.effective_grant.read.resolve.v1` 的每个 `EffectiveCapabilityGrantView` MUST 由本节所定义的同一个
 `capability_grant` current state 原子读取 grant value 与 revision；它是 revoke / relinquish authoring 的 exact CAS carrier，
 不是新的授权真相。列表级 digest 仅绑定整次查询结果，绝不等于任一 row revision。带 `at` 的查询只在该求值时点筛选
 effective 集合，不是历史 current-state snapshot，也不是可直接签名的 authoring basis；发起 relinquish 前客户端 MUST

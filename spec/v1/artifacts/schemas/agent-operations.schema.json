@@ -116,7 +116,7 @@
       "type": "object",
       "required": [
         "kty",
-        "kid",
+        "verification_method",
         "algorithm",
         "key"
       ],
@@ -128,8 +128,8 @@
             "authority": "https://www.rfc-editor.org/rfc/rfc8037.html#section-2"
           }
         },
-        "kid": {
-          "$ref": "#/$defs/non_empty_string"
+        "verification_method": {
+          "$ref": "./event-envelope.schema.json#/$defs/proof/properties/verification_method"
         },
         "algorithm": {
           "const": "Ed25519",
@@ -328,7 +328,7 @@
           "description": "Realm that owns the capability grant current state and therefore the required ak.capability.revoke write surface."
         },
         "grant_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "expires_at": {
           "$ref": "#/$defs/timestamp"
@@ -372,7 +372,7 @@
           "$ref": "#/$defs/agent_current_signer_evidence"
         },
         "current_key_authorization": {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/CommittedEventView",
+          "$ref": "./service-operation-dtos.schema.json#/$defs/PeerCommittedEventView",
           "description": "Complete accepted current ak.agent.key.authorize Event and its covering StreamCommit; the full Event branch is required, never withheld. Required when an active authorization exists and omitted otherwise. Event id, actor Account, controller execution/delegation, PCR, method, raw key digest, expiry and covering Commit must match the active dot and sibling compact signer evidence. The source grants no authority and cannot replace current lifecycle, accountability or current signed key ceiling checks. It carries neither private requested_scope disclosure nor raw pairing PoP."
         },
         "control_commit_id": {
@@ -384,7 +384,7 @@
           "current_key_authorization"
         ],
         "current_key_authorization": [
-          "authorized_event_ref",
+          "authorized_event_id",
           "authorized_verification_method",
           "authorized_public_key_digest",
           "current_signer_evidence"
@@ -394,7 +394,7 @@
     },
     "agent_current_signer_evidence": {
       "type": "object",
-      "description": "Complete content-addressed Agent signer root for the currently authorized runtime key. signer_resolution_evidence_ref MUST equal SHA-256(RFC8785-JCS(authenticated_signer_evidence)) in the registered ak:signer_evidence form. authenticated_signer_evidence is the compact six-member signer-resolution evidence and carries no closure of its own; the portable Agent Authority closure travels as agent-authority-evidence.schema.json#/$defs/agent_authority_state_evidence, never inside this root.",
+      "description": "Complete content-addressed Agent signer root for the currently authorized runtime key. signer_resolution_evidence_id MUST equal SHA-256(RFC8785-JCS(authenticated_signer_evidence)) in the registered ak:signer_evidence form. authenticated_signer_evidence is the compact six-member signer-resolution evidence and carries no closure of its own; the portable Agent Authority closure travels as agent-authority-evidence.schema.json#/$defs/agent_authority_state_evidence, never inside this root.",
       "required": [
         "authenticated_signer_evidence"
       ],
@@ -410,7 +410,7 @@
       "required": [
         "key_id",
         "verification_method",
-        "authorized_event_ref"
+        "authorized_event_id"
       ],
       "properties": {
         "key_id": {
@@ -419,7 +419,7 @@
         "verification_method": {
           "$ref": "#/$defs/did_url"
         },
-        "authorized_event_ref": {
+        "authorized_event_id": {
           "$ref": "#/$defs/event_id"
         },
         "expires_at": {
@@ -472,13 +472,13 @@
       "description": "Byte-identical terminal outcome stored by the Account Authority only after the owning Station StreamCommit has been verified and the local fence reaches completed. Exact replay returns these bytes without another Event submission or pending read.",
       "required": [
         "device_id",
-        "authorized_event_ref"
+        "authorized_event_id"
       ],
       "properties": {
         "device_id": {
           "$ref": "#/$defs/device_id"
         },
-        "authorized_event_ref": {
+        "authorized_event_id": {
           "$ref": "#/$defs/event_id"
         },
         "device_grant": {
@@ -494,7 +494,7 @@
     },
     "agent_human_approval_problem_extensions": {
       "type": "object",
-      "description": "Closed RFC 9457 extension set returned by ak.gate.account.command.issue_session_grant.v1 when an agent_key_proof request needs out-of-band controller approval. The enclosing Problem type MUST be https://arkret.org/problems/claim_required. The agent runtime MUST NOT be given CAPTCHA, OTP, browser-login, or other interactive human challenge material.",
+      "description": "Closed RFC 9457 extension set returned by ak.gate.account.session_grant.command.issue.v1 when an agent_key_proof request needs out-of-band controller approval. The enclosing Problem type MUST be https://arkret.org/problems/claim_required. The agent runtime MUST NOT be given CAPTCHA, OTP, browser-login, or other interactive human challenge material.",
       "required": [
         "reason_code",
         "approval_request_id"
@@ -514,26 +514,15 @@
       "type": "object",
       "description": "Controller-authored did:key birth anchor and two accepted provisioning Events. The initial scope is private to the owning Station.",
       "required": [
-        "phase",
-        "operation_id",
-        "idempotency_key",
+        "agent_id",
         "did",
+        "principal_control_realm_id",
         "slug",
-        "requested_scope"
+        "requested_scope",
+        "provision_event",
+        "genesis_event"
       ],
       "properties": {
-        "phase": {
-          "enum": [
-            "prepare",
-            "commit"
-          ]
-        },
-        "operation_id": {
-          "$ref": "./principal-operations.schema.json#/$defs/operation_handle"
-        },
-        "idempotency_key": {
-          "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-        },
         "agent_id": {
           "$ref": "#/$defs/did_core_id"
         },
@@ -552,73 +541,31 @@
           "$ref": "#/$defs/agent_key_scope",
           "description": "Required immutable initial requested scope, committed by the original provision and accepted DID binding. It does not grant content authority or constrain later independently controller-signed key authorizations. New keys may explicitly widen on the same Agent DID/PCR; existing keys and sessions keep their exact original ceilings. Current controller, resource policy, membership and participation gates remain independent."
         },
-        "allocation_handle": {
-          "$ref": "./principal-operations.schema.json#/$defs/opaque_id"
-        },
         "provision_event": {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
+          "properties": {
+            "event": {
+              "properties": {
+                "kind": {
+                  "const": "ak.agent.provision"
+                }
+              }
+            }
+          }
         },
-        "controller_station_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id",
-          "x-arkret-service-kind": "station",
-          "description": "Authenticated controller account Station. Together with the session principal_id this selects the controller authority; PCR identifiers are not exposed."
+        "genesis_event": {
+          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
+          "properties": {
+            "event": {
+              "properties": {
+                "kind": {
+                  "const": "ak.realm.create"
+                }
+              }
+            }
+          }
         }
       },
-      "oneOf": [
-        {
-          "required": [
-            "controller_station_id"
-          ],
-          "properties": {
-            "phase": {
-              "const": "prepare"
-            }
-          },
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "agent_id"
-                ]
-              },
-              {
-                "required": [
-                  "principal_control_realm_id"
-                ]
-              },
-              {
-                "required": [
-                  "provision_event"
-                ]
-              },
-              {
-                "required": [
-                  "allocation_handle"
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "required": [
-            "agent_id",
-            "did",
-            "principal_control_realm_id",
-            "allocation_handle",
-            "provision_event"
-          ],
-          "properties": {
-            "phase": {
-              "const": "commit"
-            }
-          },
-          "not": {
-            "required": [
-              "controller_station_id"
-            ]
-          }
-        }
-      ],
       "additionalProperties": false
     },
     "agent_provision_response_body": {
@@ -628,15 +575,16 @@
         "status",
         "agent_id",
         "did",
-        "initial_resolution"
+        "initial_resolution",
+        "principal_control_realm_id",
+        "agent_account_id",
+        "controller_account_id",
+        "station_base_url",
+        "account_authority_base_url"
       ],
       "properties": {
         "status": {
-          "enum": [
-            "awaiting_controller_event",
-            "awaiting_pcr_genesis",
-            "complete"
-          ]
+          "const": "complete"
         },
         "agent_id": {
           "$ref": "#/$defs/did_core_id"
@@ -652,14 +600,6 @@
         "principal_control_realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
-        "controller_realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id",
-          "description": "Authenticated controller PCR in which the provision Event must be authored. Present only while status is awaiting_controller_event."
-        },
-        "allocation_handle": {
-          "$ref": "./principal-operations.schema.json#/$defs/opaque_id",
-          "description": "Service-signed opaque allocation binding returned only by prepare and presented unchanged by commit."
-        },
         "agent_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id"
         },
@@ -671,82 +611,12 @@
           "format": "uri",
           "pattern": "^https://[^?#]+$"
         },
-        "auth_base_url": {
+        "account_authority_base_url": {
           "type": "string",
           "format": "uri",
           "pattern": "^https://[^?#]+$"
         }
       },
-      "oneOf": [
-        {
-          "properties": {
-            "status": {
-              "const": "awaiting_controller_event"
-            }
-          },
-          "required": [
-            "controller_realm_id",
-            "allocation_handle"
-          ],
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "principal_control_realm_id"
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "properties": {
-            "status": {
-              "const": "awaiting_pcr_genesis"
-            }
-          },
-          "required": [
-            "principal_control_realm_id",
-            "allocation_handle"
-          ],
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "controller_realm_id"
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "required": [
-            "principal_control_realm_id",
-            "agent_account_id",
-            "controller_account_id",
-            "station_base_url",
-            "auth_base_url"
-          ],
-          "properties": {
-            "status": {
-              "const": "complete"
-            }
-          },
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "controller_realm_id"
-                ]
-              },
-              {
-                "required": [
-                  "allocation_handle"
-                ]
-              }
-            ]
-          }
-        }
-      ],
       "additionalProperties": false,
       "x-arkret-name-role": "response_body"
     },
@@ -771,7 +641,33 @@
         }
       },
       "additionalProperties": false,
-      "x-arkret-name-role": "page"
+      "x-arkret-name-role": "page",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "has_more": {
+                "const": true
+              }
+            },
+            "required": [
+              "has_more"
+            ]
+          },
+          "then": {
+            "required": [
+              "next_cursor"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      ]
     },
     "agent_view": {
       "type": "object",
@@ -810,12 +706,12 @@
         "participant_authority_digest",
         "mls_group_id",
         "epoch",
-        "genesis_event_ref",
+        "genesis_event_id",
         "current_controller_device_ready"
       ],
       "properties": {
         "participant_authority_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest",
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
           "description": "Expected digest of the ordered project audience, both join sources and admission generations. Endpoint readiness is evaluated independently."
         },
         "mls_group_id": {
@@ -824,7 +720,7 @@
         "epoch": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
-        "genesis_event_ref": {
+        "genesis_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "current_controller_device_ready": {
@@ -866,7 +762,7 @@
               "agent_account_id",
               "admission_generation",
               "endpoint",
-              "authorization_event_ref",
+              "authorization_event_id",
               "history_floor"
             ],
             "properties": {
@@ -879,7 +775,7 @@
               "endpoint": {
                 "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
               },
-              "authorization_event_ref": {
+              "authorization_event_id": {
                 "$ref": "./common-ids.schema.json#/$defs/event_id"
               },
               "history_floor": {
@@ -1061,7 +957,7 @@
         "realm_id",
         "source_realm_id",
         "controller_account_id",
-        "mode"
+        "sidecar_kind"
       ],
       "properties": {
         "domain": {
@@ -1076,7 +972,7 @@
         "controller_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id"
         },
-        "controller_join_event_ref": {
+        "controller_join_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
@@ -1087,14 +983,14 @@
             "type": "object",
             "required": [
               "agent_account_id",
-              "agent_join_event_ref",
+              "agent_join_event_id",
               "admission_generation"
             ],
             "properties": {
               "agent_account_id": {
                 "$ref": "./common-ids.schema.json#/$defs/account_id"
               },
-              "agent_join_event_ref": {
+              "agent_join_event_id": {
                 "$ref": "./common-ids.schema.json#/$defs/event_id",
                 "x-arkret-preimage-commitment": "fixed_event"
               },
@@ -1105,13 +1001,13 @@
             "additionalProperties": false
           }
         },
-        "mode": {
+        "sidecar_kind": {
           "enum": [
             "project",
             "solo"
           ]
         },
-        "solo_intent_event_ref": {
+        "solo_intent_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         }
@@ -1119,14 +1015,14 @@
       "additionalProperties": false,
       "if": {
         "properties": {
-          "mode": {
+          "sidecar_kind": {
             "const": "solo"
           }
         }
       },
       "then": {
         "required": [
-          "solo_intent_event_ref"
+          "solo_intent_event_id"
         ],
         "not": {
           "anyOf": [
@@ -1137,7 +1033,7 @@
             },
             {
               "required": [
-                "controller_join_event_ref"
+                "controller_join_event_id"
               ]
             }
           ]
@@ -1146,13 +1042,13 @@
       "else": {
         "required": [
           "desired_agents",
-          "controller_join_event_ref"
+          "controller_join_event_id"
         ],
         "not": {
           "anyOf": [
             {
               "required": [
-                "solo_intent_event_ref"
+                "solo_intent_event_id"
               ]
             }
           ]
@@ -1312,7 +1208,7 @@
           "$ref": "#/$defs/agent_status"
         },
         "current_key_authorization": {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/CommittedEventView",
+          "$ref": "./service-operation-dtos.schema.json#/$defs/PeerCommittedEventView",
           "description": "Complete accepted current ak.agent.key.authorize Event and its covering StreamCommit; the full Event branch is required, never withheld. Required when an active authorization exists and omitted otherwise. Event id, actor Account, controller execution/delegation, PCR, method, raw key digest, expiry and covering Commit must match the active dot and sibling compact signer evidence. The source grants no authority and cannot replace current lifecycle, accountability or current signed key ceiling checks. It carries neither private requested_scope disclosure nor raw pairing PoP."
         },
         "current_signer_evidence": {
@@ -1331,7 +1227,7 @@
         "agent_account_id",
         "principal_control_realm_id",
         "verification_method",
-        "authorized_event_ref",
+        "authorized_event_id",
         "current_signer_evidence"
       ],
       "properties": {
@@ -1347,7 +1243,7 @@
         "verification_method": {
           "$ref": "#/$defs/did_url"
         },
-        "authorized_event_ref": {
+        "authorized_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "current_signer_evidence": {
@@ -1361,7 +1257,7 @@
       "description": "Closed five-field cross-implementation Agent runtime target configuration derived from an accepted provision receipt. Contains no private keys or bearer credentials.",
       "required": [
         "station_base_url",
-        "auth_base_url",
+        "account_authority_base_url",
         "agent_account_id",
         "controller_account_id",
         "principal_control_realm_id"
@@ -1372,7 +1268,7 @@
           "format": "uri",
           "pattern": "^https://[^?#]+$"
         },
-        "auth_base_url": {
+        "account_authority_base_url": {
           "type": "string",
           "format": "uri",
           "pattern": "^https://[^?#]+$"
@@ -1394,12 +1290,12 @@
       "description": "Closed eight-field cross-implementation Agent runtime connection configuration imported after the controller confirms the covering StreamCommit of ak.agent.key.authorize. authority_commit_id MUST be that exact covering StreamCommit id, never a later control_commit_id. Contains no private keys or bearer credentials.",
       "required": [
         "station_base_url",
-        "auth_base_url",
+        "account_authority_base_url",
         "agent_account_id",
         "controller_account_id",
         "principal_control_realm_id",
         "verification_method",
-        "authorized_event_ref",
+        "authorized_event_id",
         "authority_commit_id"
       ],
       "properties": {
@@ -1408,7 +1304,7 @@
           "format": "uri",
           "pattern": "^https://[^?#]+$"
         },
-        "auth_base_url": {
+        "account_authority_base_url": {
           "type": "string",
           "format": "uri",
           "pattern": "^https://[^?#]+$"
@@ -1425,7 +1321,7 @@
         "verification_method": {
           "$ref": "#/$defs/did_url"
         },
-        "authorized_event_ref": {
+        "authorized_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "authority_commit_id": {
@@ -1451,15 +1347,15 @@
     "agent_verified_birth": {
       "type": "object",
       "required": [
-        "provision_event_ref",
-        "genesis_event_ref",
+        "provision_event_id",
+        "genesis_event_id",
         "requested_scope_digest"
       ],
       "properties": {
-        "provision_event_ref": {
+        "provision_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
-        "genesis_event_ref": {
+        "genesis_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "requested_scope_digest": {
@@ -1482,7 +1378,7 @@
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
         "participant_authority_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "audience_revision": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
@@ -1500,16 +1396,16 @@
       "type": "object",
       "required": [
         "expected_audience_revision",
-        "solo_intent_event_ref",
+        "solo_intent_event_id",
         "participant_authority",
         "encryption_mode",
-        "genesis_event_ref"
+        "genesis_event_id"
       ],
       "properties": {
         "expected_audience_revision": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
-        "solo_intent_event_ref": {
+        "solo_intent_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
@@ -1517,13 +1413,13 @@
           "$ref": "#/$defs/sidecar_participant_authority_preimage",
           "required": [
             "desired_agents",
-            "controller_join_event_ref"
+            "controller_join_event_id"
           ]
         },
         "encryption_mode": {
           "const": "mls_required"
         },
-        "genesis_event_ref": {
+        "genesis_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         }

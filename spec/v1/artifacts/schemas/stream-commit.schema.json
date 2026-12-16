@@ -6,16 +6,20 @@
   "description": "The only shared stream acceptance, ordering, finality and replication record. Every visibility scope has an authority-signed predecessor chain.",
   "type": "object",
   "required": [
+    "event_id",
     "commit_id",
     "stream_ref",
     "stream_position",
-    "previous_commit_ref",
-    "event_ref",
+    "previous_commit_id",
     "governance_generation",
     "authority_ref",
-    "committed_at"
+    "committed_at",
+    "signature"
   ],
   "properties": {
+    "event_id": {
+      "$ref": "./common-ids.schema.json#/$defs/event_id"
+    },
     "commit_id": {
       "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
     },
@@ -27,7 +31,7 @@
       "minimum": 0,
       "maximum": 9007199254740991
     },
-    "previous_commit_ref": {
+    "previous_commit_id": {
       "oneOf": [
         {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
@@ -36,9 +40,6 @@
           "type": "null"
         }
       ]
-    },
-    "event_ref": {
-      "$ref": "./common-ids.schema.json#/$defs/event_id"
     },
     "governance_generation": {
       "description": "Tenure counter of the governing Station that signed this Commit; it advances only on an accepted ak.realm.governance_station.change. It is not the Realm authority-root delegation generation of current-state.schema.json#/$defs/realm_authority_root_value, which advances only on ak.realm.authority.reset.",
@@ -79,14 +80,14 @@
       },
       "then": {
         "properties": {
-          "previous_commit_ref": {
+          "previous_commit_id": {
             "type": "null"
           }
         }
       },
       "else": {
         "properties": {
-          "previous_commit_ref": {
+          "previous_commit_id": {
             "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
           }
         }
@@ -158,6 +159,58 @@
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         }
       },
+      "additionalProperties": false
+    },
+    "self_stream_commit_view": {
+      "description": "Read-only self projection. The signature may be omitted only when authority signatures were not requested. Never admissible as independent authority evidence.",
+      "type": "object",
+      "required": [
+        "event_id",
+        "commit_id",
+        "stream_ref",
+        "stream_position",
+        "previous_commit_id",
+        "governance_generation",
+        "authority_ref",
+        "committed_at"
+      ],
+      "properties": {
+        "event_id": {
+          "$ref": "#/properties/event_id"
+        },
+        "commit_id": {
+          "$ref": "#/properties/commit_id"
+        },
+        "stream_ref": {
+          "$ref": "#/properties/stream_ref"
+        },
+        "stream_position": {
+          "$ref": "#/properties/stream_position"
+        },
+        "previous_commit_id": {
+          "$ref": "#/properties/previous_commit_id"
+        },
+        "governance_generation": {
+          "$ref": "#/properties/governance_generation"
+        },
+        "authority_ref": {
+          "$ref": "#/properties/authority_ref"
+        },
+        "committed_at": {
+          "$ref": "#/properties/committed_at"
+        },
+        "producer_signer_fact_digest": {
+          "$ref": "#/properties/producer_signer_fact_digest"
+        },
+        "signature": {
+          "$ref": "#/properties/signature"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/allOf/0"
+        }
+      ],
       "additionalProperties": false
     }
   }

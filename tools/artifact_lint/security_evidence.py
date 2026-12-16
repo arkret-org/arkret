@@ -207,7 +207,7 @@ def _check_decision_points(
 
 
 def check_security_evidence_closure(lint: Lint) -> None:
-    clause_path = ARTIFACTS / "registry" / "normative-clause-registry.json"
+    clause_path = ARTIFACTS.parents[2] / "tools/data/registries/normative-clause-registry.json"
     clause_data = load_json(lint, clause_path)
     if not isinstance(clause_data, dict):
         return
@@ -276,10 +276,10 @@ def check_security_evidence_closure(lint: Lint) -> None:
             continue
         if clause.get("testability_grade") != "vector":
             continue
-        evidence_refs = clause.get("evidence_refs")
-        if not isinstance(evidence_refs, list):
+        evidence_event_ids = clause.get("evidence_event_ids")
+        if not isinstance(evidence_event_ids, list):
             continue
-        for vector_id in evidence_refs:
+        for vector_id in evidence_event_ids:
             if isinstance(vector_id, str):
                 required_vectors.setdefault(vector_id, clause_id if isinstance(clause_id, str) else "")
 
@@ -366,12 +366,12 @@ def check_security_evidence_closure(lint: Lint) -> None:
             continue
         if clause.get("status") != "active":
             lint.fail(fixture_path, f"security_evidence names clause {clause_id}, which is not active")
-        evidence_refs = clause.get("evidence_refs")
-        if not isinstance(evidence_refs, list) or vector_id not in evidence_refs:
+        evidence_event_ids = clause.get("evidence_event_ids")
+        if not isinstance(evidence_event_ids, list) or vector_id not in evidence_event_ids:
             lint.fail(
                 fixture_path,
                 f"security_evidence claims {vector_id} discharges {clause_id}, but that clause "
-                "does not list the vector in evidence_refs",
+                "does not list the vector in evidence_event_ids",
             )
 
 

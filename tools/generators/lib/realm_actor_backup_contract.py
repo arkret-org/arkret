@@ -16,7 +16,7 @@ from cryptography.exceptions import InvalidSignature, InvalidTag
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
 
-from tools.generators.lib.content_history import b64, unb64, hpke_seal, hpke_open, content_root, root_ref, verify_root_index
+from tools.generators.lib.content_history import ciphertext_digest, b64, unb64, hpke_seal, hpke_open, content_root, root_ref, verify_root_index
 from tools.generators.lib.realm_actor_contract import (canonical, digest, token, committed, native_recovery_fixture,
     verify_native_recovery, base58, unbase58, sign, verify)
 
@@ -25,7 +25,7 @@ ART = ROOT / "spec/v1/artifacts"
 SUITE = "ak.hpke_x25519_aead_chacha20poly1305.v1"
 PUT = "ak.self.keys.backups.resource.replace.v1"
 NATIVE_BACKUP_OPERATIONS = [PUT, "ak.self.keys.backups.read.list.v1",
-    "ak.self.keys.backups.command.issue_unlock_challenge.v1", "ak.self.keys.backups.command.unlock.v1"]
+    "ak.self.keys.backup.unlock_challenge.command.issue.v1", "ak.self.keys.backups.command.unlock.v1"]
 NATIVE_AUTH = {"kind", "manager_ref", "recovery_ref", "recipient_ref", "device_generation"}
 NATIVE_FORBIDDEN = {"source_commit_ref", "recovery_policy_ref", "custodian_actor_id", "custody_authorization_ref", "kdf", "expires_at"}
 
@@ -42,23 +42,19 @@ def envelope_bytes(envelope):
 
 def backup_aad(envelope):
     """Existing base plus native authorization_binding only; Account/Agent bytes stay unchanged."""
-    value = {"schema": "ak.schema.key_backup.v1", **{name: envelope[name] for name in ("actor_id", "backup_kind", "backup_version", "created_at")}}
+    value = {"schema": "ak.schema.key_backup.v1", "backup_kind": "secret_storage", **{name: envelope[name] for name in ("actor_id", "backup_version", "created_at")}}
     value.update(device_id=envelope.get("device_id"),
         item_kinds=sorted({item["item_kind"] for item in envelope["contents"]}, key=lambda x: x.encode()),
-        recipient_method=envelope["encryption"]["recipient_method"])
+        recipient_kind=envelope["encryption"]["recipient_kind"])
     if "recipient_key_ref" in envelope["encryption"]:
         value["recipient_key_ref"] = envelope["encryption"]["recipient_key_ref"]
     if envelope["actor_id"].get("kind") == "realm":
         value["authorization_binding"] = envelope["authorization_binding"]
-    for name, extension in envelope["domain_separation"].get("aead_aad_extensions", {}).items():
-        if not name.startswith("x_") or name in value:
-            raise ValueError("invalid AAD extension")
-        value[name] = extension
     return canonical(value)
 
 
 def backup_info(envelope):
-    return canonical({name: envelope[name] for name in ("backup_id", "series_id", "series_sequence", "actor_id", "backup_kind", "backup_version", "created_at")})
+    return canonical(dict(backup_kind="secret_storage", **{name: envelope[name] for name in ("backup_id", "series_id", "series_sequence", "actor_id", "backup_version", "created_at")}))
 
 
 def check_recipient(descriptor, history, declaration_index):
@@ -91,9 +87,9 @@ def validate_native_shape(envelope):
     auth = envelope.get("authorization_binding", {})
     if (actor.get("kind") != "realm" or set(actor) != {"kind", "realm_actor_id"}
             or set(actor["realm_actor_id"]) != {"realm_id", "principal_id"}
-            or encryption.get("recipient_method") != "realm_actor_recovery"
+            or encryption.get("recipient_kind") != "realm_actor_recovery"
             or encryption.get("hpke_suite") != SUITE
-            or set(encryption) != {"recipient_method", "recipient_key_ref", "hpke_suite", "aead"}
+            or set(encryption) != {"recipient_kind", "recipient_key_ref", "hpke_suite", "aead"}
             or set(encryption["aead"]) != {"name", "enc"}
             or encryption["aead"]["name"] != "chacha20_poly1305"
             or NATIVE_FORBIDDEN.intersection(envelope)
@@ -102,7 +98,7 @@ def validate_native_shape(envelope):
             or set(proof) != {"device_id", "verification_method", "signature_algorithm", "device_authorize_event_id", "signature"}
             or proof.get("device_id") != envelope.get("device_id")
             or proof.get("signature_algorithm") != "Ed25519"
-            or envelope.get("backup_kind") != "secret_storage"
+            or {"backup_kind", "domain_separation", "ciphertext_digest"} & envelope.keys()
             or len(envelope.get("contents", [])) != 1
             or envelope["contents"][0].get("item_kind") != "content_epoch_root"):
         raise ValueError("not a closed native root-only backup")
@@ -138,8 +134,17 @@ def seal(envelope, plaintext, recipient_public, ephemeral_seed, signer_seed):
     envelope["encryption"]["aead"]["enc"] = b64(enc)
     sealed = hpke_seal(ephemeral_seed, recipient_public, backup_info(envelope), canonical(plaintext), backup_aad(envelope))
     envelope["ciphertext"] = b64(sealed[32:])
-    envelope["ciphertext_digest"] = "sha256:" + hashlib.sha256(sealed[32:]).hexdigest()
     return sign_envelope(envelope, signer_seed)
+
+
+def verify_upload(path_id, body, author_public):
+    if "backup_id" in body:
+        raise ValueError("duplicate backup identity")
+    envelope = {"backup_id": path_id, **body}
+    validate_native_shape(envelope)
+    Ed25519PublicKey.from_public_bytes(author_public).verify(
+        unb64(envelope["signature_proof"]["signature"]), envelope_bytes(envelope))
+    return envelope
 
 
 def open_backup(envelope, recipient_private, author_public):
@@ -147,8 +152,6 @@ def open_backup(envelope, recipient_private, author_public):
     signature = unb64(envelope["signature_proof"]["signature"])
     Ed25519PublicKey.from_public_bytes(author_public).verify(signature, envelope_bytes(envelope))
     ciphertext = unb64(envelope["ciphertext"])
-    if "sha256:" + hashlib.sha256(ciphertext).hexdigest() != envelope["ciphertext_digest"]:
-        raise ValueError("ciphertext digest mismatch")
     plain = hpke_open(recipient_private, unb64(envelope["encryption"]["aead"]["enc"]) + ciphertext,
         backup_info(envelope), backup_aad(envelope))
     value = json.loads(plain)
@@ -202,8 +205,6 @@ def admit_packet(envelope, current, pointer, author_public, existing=None):
             raise ValueError("duplicate_conflict: immutable full-packet retry changed")
         return "exact_retry"
     Ed25519PublicKey.from_public_bytes(author_public).verify(unb64(envelope["signature_proof"]["signature"]), envelope_bytes(envelope))
-    if "sha256:" + hashlib.sha256(unb64(envelope["ciphertext"])).hexdigest() != envelope["ciphertext_digest"]:
-        raise ValueError("bad ciphertext digest")
     context = envelope["contents"][0]["root_context"]
     scope = context["effective_scope"]
     if (envelope["actor_id"] != current["actor_id"] or scope != current["effective_scope"]
@@ -232,7 +233,7 @@ def admit_packet(envelope, current, pointer, author_public, existing=None):
             raise ValueError("packet predecessor conflict")
     elif envelope["series_sequence"] != 0:
         raise ValueError("missing exact predecessor")
-    return {"backup_id": envelope["backup_id"], "ciphertext_digest": envelope["ciphertext_digest"]}
+    return {"backup_id": envelope["backup_id"], "ciphertext_digest": ciphertext_digest(envelope)}
 
 
 def select_series(record, previous, current, manager_public):
@@ -287,25 +288,24 @@ def fixture():
     references = {"manager_ref": committed(51, 1), "recovery_ref": committed(53, 2), "recipient_ref": committed(55, 0)}
     for ref in references.values():
         ref["stream_ref"]["realm_id"] = scope["realm_id"]
-    context = copy.deepcopy(old["root_backup"]["plaintext"]["items"][0]["root_context"])
-    context.update(effective_scope=scope, genesis_event_ref=token("event", 61),
-        group_state_ref=token("event", 62), backup_strategy_ref=governance["history"]["genesis"]["event"]["event_id"])
+    context = copy.deepcopy(old["root_backup"]["plaintext"]["secret_entries"][0]["root_context"])
+    context.update(effective_scope=scope, genesis_event_id=token("event", 61),
+        group_state_event_id=token("event", 62), backup_strategy_event_id=governance["history"]["genesis"]["event"]["event_id"])
     exporter = bytes.fromhex(old["kat"]["exporter_secret_hex"])
     root = content_root(exporter, context)
     entry = {"item_kind": "content_epoch_root", "secret_id": "root_12", "root_context": context,
         "root_ref": root_ref(root, context), "root_base64url": b64(root)}
     packet = {"backup_id": "ak:backup:019a0000-0000-7000-8000-000000000011",
-        "actor_id": subject, "device_id": device, "backup_kind": "secret_storage", "backup_version": "kb_content_roots",
+        "actor_id": subject, "device_id": device, "backup_version": "kb_content_roots",
         "series_id": "ak:backup_series:019a0000-0000-7000-8000-000000000011", "series_sequence": 0,
         "created_at": "2026-11-08T00:00:00.000Z", "authorization_binding": {"kind": "realm_device", **references, "device_generation": 1},
-        "encryption": {"recipient_method": "realm_actor_recovery", "recipient_key_ref": recipient["key_agreement_ref"],
+        "encryption": {"recipient_kind": "realm_actor_recovery", "recipient_key_ref": recipient["key_agreement_ref"],
             "hpke_suite": SUITE, "aead": {"name": "chacha20_poly1305"}},
-        "domain_separation": {"subdomain": "key_backup"},
         "contents": [{name: value for name, value in entry.items() if name != "root_base64url"}],
         "signature_proof": {"device_id": device, "verification_method": method, "signature_algorithm": "Ed25519",
             "device_authorize_event_id": token("event", 63)}}
     plaintext = {"schema": "ak.schema.key_backup_plaintext.v1",
-        **{name: packet[name] for name in ["backup_id", "backup_kind", "series_id", "series_sequence"]}, "items": [entry]}
+        "backup_kind": "secret_storage", **{name: packet[name] for name in ["backup_id", "series_id", "series_sequence"]}, "secret_entries": [entry]}
     sources = admission_fixture(packet, {"effective_scope": scope}, recipient, history, device_seed)
     references = {name: original_reference(sources["create_material"]) for name in ["manager_ref", "recovery_ref", "recipient_ref"]}
     packet["authorization_binding"].update(references)
@@ -344,7 +344,7 @@ def fixture():
     transfer.update(actor_id=subject, new_service_id="ak:did_core:web:new-manager.example", next_content_backup_recipient=next_recipient)
     for name in ["expected_manager_commit_id","expected_control_commit_id","expected_device_generation_commit_id"]:
         transfer[name] = references["manager_ref"]["commit_id"]
-    admission = {"backup_id": packet["backup_id"], "envelope_digest": digest(packet), "ciphertext_digest": packet["ciphertext_digest"],
+    admission = {"backup_id": packet["backup_id"], "envelope_digest": digest(packet), "ciphertext_digest": ciphertext_digest(packet),
         "realm_actor_id": subject["realm_actor_id"], "effective_scope": scope, "device_id": device,
         "device_authorize_ref": sources["device_authorize_ref"], "device_generation": 1,
         "device_public_key_base64url": b64(device_public), **references,
@@ -398,13 +398,14 @@ def fixture():
         "unsigned_projection":confirmation_input,"signature":confirmation["signature"],"public_key_base64url":b64(offer_public),
         "test_seed_hex":(bytes([152])*32).hex(),"canonical_hex":canonical(confirmation_input).hex(),"signature_input_hex":confirmation_bytes.hex()}
 
-    metadata={name:packet[name] for name in ["backup_id","actor_id","backup_kind","backup_version","series_id","series_sequence",
-        "created_at","ciphertext_digest","encryption","device_id","authorization_binding"]}
-    metadata["encryption"]={name:packet["encryption"][name] for name in ["recipient_method","recipient_key_ref","hpke_suite"]}
+    metadata={name:packet[name] for name in ["backup_id","actor_id","backup_version","series_id","series_sequence",
+        "created_at","encryption","device_id","authorization_binding"]}
+    metadata.update(backup_kind="secret_storage", ciphertext_digest=ciphertext_digest(packet))
+    metadata["encryption"]={name:packet["encryption"][name] for name in ["recipient_kind","recipient_key_ref","hpke_suite"]}
     head_state={"realm_actor_id":subject["realm_actor_id"],"effective_scope":scope,**references,
         "authority_commit_id":series_source["commit"]["commit_id"],"secret_storage":{"state":"active",
             "active_series_id":pointer["active_series_id"],"series_pointer_version":pointer["series_pointer_version"]}}
-    head_response={"purpose":"series_predecessor","realm_actor_id":subject["realm_actor_id"],"effective_scope":scope,
+    head_response={"query_kind":"series_predecessor","realm_actor_id":subject["realm_actor_id"],"effective_scope":scope,
         "active_series":head_state,"backup_heads":[{"metadata":metadata,"admission":admission}]}
     native_current={"selector":{"kind":"realm_actor_key_backup_active_series","actor_id":subject,"effective_scope":scope,"backup_kind":"secret_storage"},
         "revision":{"commit_id":series_source["commit"]["commit_id"],"stream_position":series_source["commit"]["stream_position"]},
@@ -429,7 +430,7 @@ def fixture():
             "canonical_hex": canonical({name:value for name,value in admission.items() if name != "signature"}).hex(),
             "signature_input_hex": admission_bytes.hex(), "test_seed_hex": sources["governor_seed_hex"]},
         "native_source": native_source, "original_authority_reference": sources,
-        "native_put_response": {"status":"accepted", "backup_id": packet["backup_id"], "ciphertext_digest": packet["ciphertext_digest"], "admission": admission},
+        "native_put_response": {"status":"accepted", "backup_id": packet["backup_id"], "ciphertext_digest": ciphertext_digest(packet), "admission": admission},
         "archive_inventory":full_manifest,"inventory_cut":inventory_cut,
         "device_head_response":head_response,"device_unlock_response":{"backup":packet,"admission":admission},
         "native_current":native_current,"native_current_entry":{"status":"present","current_state":native_current,"source_ref":original_reference(series_source)},
@@ -468,7 +469,7 @@ class ArchiveReference:
         result = admit_packet(packet, current, pointer, author_public, previous)
         self.packets[packet["backup_id"]] = copy.deepcopy(packet)
         if result == "exact_retry":
-            result = {name: packet[name] for name in ["backup_id", "ciphertext_digest"]}
+            result = {"backup_id": packet["backup_id"], "ciphertext_digest": ciphertext_digest(packet)}
         return result
 
     def acknowledge(self, packet, result, issuer_public):
@@ -505,7 +506,7 @@ def execute_decision_cases(data):
         raise ValueError("an unrelated private key opened the manager archive packet")
     store=ArchiveReference()
     store.packets[packet["backup_id"]]=copy.deepcopy(packet)
-    root=data["plaintext"]["items"][0]
+    root=data["plaintext"]["secret_entries"][0]
     try:
         store.dependencies(root["root_context"],root["root_ref"])
     except ValueError:
@@ -561,8 +562,8 @@ def native_schema_cases(packet, pointer, recipient):
         value=copy.deepcopy(packet)
         if name=="old_generation_alias": value["authorization_binding"]["device_generation_ref"]=value["authorization_binding"].pop("device_generation")
         if name=="mixed_account_subject": value["actor_id"]={"kind":"account","account_id":{"principal_id":"ak:did_core:web:alice.example","station_id":"ak:did_core:web:station.example"}}
-        if name=="mixed_recipient": value["encryption"]["recipient_method"]="recovery_public_key"
-        if name=="agent_author": value["signature_proof"]["agent_authorization_event_ref"]=token("event",88)
+        if name=="mixed_recipient": value["encryption"]["recipient_kind"]="recovery_public_key"
+        if name=="agent_author": value["signature_proof"]["agent_authorization_event_id"]=token("event",88)
         if name=="extra_auth": value["authorization_binding"]["unregistered"]=True
         if name=="two_root_items": value["contents"]*=2
         if name=="aead_nonce": value["encryption"]["aead"]["nonce"]=b64(bytes(12))
@@ -589,7 +590,7 @@ def signed_reference_event(kind, actor, payload, scope, seed, method, at, applet
     if applet is not None:
         event["applet_id"] = applet
     if kind == "ak.realm.actor.create":
-        event["authorization_ref"] = payload["creation_authorization_ref"]
+        event["authorization_ref"] = payload["creation_authorization_grant_id"]
     event_digest = digest(event)
     event["event_id"] = "ak:event:" + b64(b"\x01" + bytes.fromhex(event_digest.removeprefix("sha256:")))
     binding = {"context": "ak.event_proof.v1", "event_digest": event_digest, "actor_id": actor,
@@ -606,7 +607,7 @@ def attach_reference_commit(event, fact, governor_seed, governor_method, authori
     realm = event["scope_ref"].get("realm_id", "ak:realm:" + event["event_id"].removeprefix("ak:event:"))
     stream_kind = "realm" if event["scope_ref"]["kind"] == "realm_genesis" else event["scope_ref"]["kind"]
     commit = {"stream_ref": {"kind": stream_kind, "realm_id": realm},
-        "stream_position": position, "previous_commit_ref": previous, "event_ref": event["event_id"],
+        "stream_position": position, "previous_commit_id": previous, "event_id": event["event_id"],
         "governance_generation": "0", "authority_ref": authority_ref,
         "committed_at": event["created_at"], "producer_signer_fact_digest": digest(fact)}
     commit["commit_id"] = "ak:stream_commit:" + b64(b"\x01" + hashlib.sha256(canonical(commit)).digest())
@@ -617,7 +618,7 @@ def attach_reference_commit(event, fact, governor_seed, governor_method, authori
 
 def original_reference(material):
     commit = material["commit"]
-    return {"event_id": commit["event_ref"], "commit_id": commit["commit_id"],
+    return {"event_id": commit["event_id"], "commit_id": commit["commit_id"],
         "stream_ref": commit["stream_ref"], "stream_position": commit["stream_position"]}
 
 
@@ -680,7 +681,7 @@ def admission_fixture(packet, current, recipient, history, device_seed, authoriz
     authorize = {"device_id": packet["device_id"], "device_public_key_did": "did:key:z" + base58(b"\xed\x01"+device_public),
         "hpke_key": "z"+base58(b"\xec\x01"+welcome_public), "algorithms": ["Ed25519"], "device_key_algorithm": "Ed25519",
         "authorized_by": actor["realm_actor_id"]["principal_id"], "authorization_binding_kind": "realm_managed_delegation",
-        "authorized_generation_ref": 1, "not_before": "2026-11-07T00:00:00.000Z", "expires_at": "2026-11-09T00:00:00.000Z",
+        "authorized_device_generation": 1, "not_before": "2026-11-07T00:00:00.000Z", "expires_at": "2026-11-09T00:00:00.000Z",
         "scopes": [{"effective_scope": current["effective_scope"], "actions": list(NATIVE_BACKUP_OPERATIONS if authorized_actions is None else authorized_actions)}], "applet_id": applet,
         "expected_control_commit_id": create_ref["commit_id"], "expected_device_commit_id": None}
     possession = {"actor_id": actor, **authorize}
@@ -713,7 +714,7 @@ def governance_fixture():
         "genesis_salt": b64(bytes([211]) * 32), "trust_domain": "ak:trust_domain:governor.example",
         "security_class": "standard", "governance_station_id": resolution["service_id"],
         "initial_join_rule": "invite", "initial_history_access": "since_join",
-        "initial_encryption_backup_strategy": "ak.encryption_backup.epoch_content_roots.v1", "initial_discoverability": "listed"}}
+        "initial_encryption_backup_policy": "ak.encryption_backup.epoch_content_roots.v1", "initial_discoverability": "listed"}}
     event, _, _ = signed_reference_event("ak.realm.create",actor,payload,{"kind":"realm_genesis"},human_seed,method,
         "2026-11-05T00:00:00.000Z",None)
     auth = committed(213,0);auth["stream_ref"]["kind"]="realm"
@@ -773,7 +774,7 @@ def verify_reference_original(material, issuer_resolution):
     if commit["commit_id"] != "ak:stream_commit:"+b64(b"\x01"+hashlib.sha256(canonical(unsigned)).digest()):
         raise ValueError("original Commit identity mismatch")
     realm=event["scope_ref"].get("realm_id","ak:realm:"+event["event_id"].removeprefix("ak:event:"))
-    if commit["event_ref"] != event["event_id"] or commit["stream_ref"] != {"kind": "realm" if event["scope_ref"]["kind"] == "realm_genesis" else event["scope_ref"]["kind"], "realm_id": realm}:
+    if commit["event_id"] != event["event_id"] or commit["stream_ref"] != {"kind": "realm" if event["scope_ref"]["kind"] == "realm_genesis" else event["scope_ref"]["kind"], "realm_id": realm}:
         raise ValueError("original Event and Commit scope mismatch")
     unsigned={name:value for name,value in commit.items() if name != "signature"}
     issuer=resolution_public(issuer_resolution,commit["signature"]["verification_method"])
@@ -790,7 +791,7 @@ def verify_governance_history(history, admission):
     realm="ak:realm:"+event["event_id"].removeprefix("ak:event:")
     if (event["kind"] != "ak.realm.create" or event["scope_ref"] != {"kind":"realm_genesis"}
             or event["scope_ref"].get("realm_id") is not None or commit["stream_ref"] != {"kind":"realm","realm_id":realm}
-            or commit["stream_position"] != 0 or commit["previous_commit_ref"] is not None
+            or commit["stream_position"] != 0 or commit["previous_commit_id"] is not None
             or commit["governance_generation"] != "0" or commit["authority_ref"] != event["event_id"]
             or admission["realm_actor_id"]["realm_id"] != realm
             or event["payload"]["object"]["governance_station_id"] != resolution["service_id"]):
@@ -808,7 +809,7 @@ def verify_governance_history(history, admission):
                 or handoff["from_generation"] != str(index) or handoff["to_generation"] != str(index+1)
                 or handoff["realm_id"] != realm or handoff["from_service_id"] != resolutions[index]["service_id"]
                 or handoff["to_service_id"] != target["service_id"]
-                or handoff["change_event_ref"] != source["event"]["event_id"]
+                or handoff["change_event_id"] != source["event"]["event_id"]
                 or handoff["change_commit_id"] != source["commit"]["commit_id"]):
             raise ValueError("governance handoff is not a consecutive original transition")
         body={name:value for name,value in handoff.items() if name not in {"handoff_id","old_authority_signature","new_authority_acceptance_signature"}}
@@ -836,7 +837,7 @@ def verify_native_device_operation(authorization, resolution, actor, device_id, 
             or event["actor_id"] != actor or actor.get("kind") != "realm"
             or event["scope_ref"] != {"kind":"realm_control","realm_id":actor["realm_actor_id"]["realm_id"]}
             or payload["authorization_binding_kind"] != "realm_managed_delegation"
-            or payload["device_id"] != device_id or payload["authorized_generation_ref"] != generation
+            or payload["device_id"] != device_id or payload["authorized_device_generation"] != generation
             or not payload["not_before"] <= accepted_at < payload["expires_at"]
             or not any(row["effective_scope"] == scope and operation in row["actions"] for row in payload["scopes"])):
         raise ValueError("original Device authorization does not permit this operation in this exact scope")
@@ -873,7 +874,7 @@ def verify_native_receipt(packet, native_source):
     validate_native_shape(packet)
     Ed25519PublicKey.from_public_bytes(public).verify(unb64(packet["signature_proof"]["signature"]),envelope_bytes(packet))
     if (admission["envelope_digest"] != digest(packet) or admission["backup_id"] != packet["backup_id"]
-            or admission["ciphertext_digest"] != packet["ciphertext_digest"]
+            or admission["ciphertext_digest"] != ciphertext_digest(packet)
             or admission["realm_actor_id"] != packet["actor_id"]["realm_actor_id"]
             or admission["device_id"] != packet["device_id"] or admission["effective_scope"] != context["effective_scope"]
             or packet["signature_proof"]["device_authorize_event_id"] != ref["event_id"]
@@ -1052,9 +1053,9 @@ def verify_device_put_response(packet,response,issuer_public):
     unsigned={name:value for name,value in admission.items() if name!="signature"}
     if not verify("ak.realm_actor_content_backup_admission_signature.v1",unsigned,admission["signature"],issuer_public):
         raise ValueError("original immutable native receipt signature invalid")
-    if (any(response[name]!=packet[name] for name in ["backup_id","ciphertext_digest"])
+    if (response["backup_id"] != packet["backup_id"] or response["ciphertext_digest"] != ciphertext_digest(packet)
             or admission["backup_id"]!=packet["backup_id"] or admission["envelope_digest"]!=digest(packet)
-            or admission["ciphertext_digest"]!=packet["ciphertext_digest"]
+            or admission["ciphertext_digest"]!=ciphertext_digest(packet)
             or admission["realm_actor_id"]!=packet["actor_id"]["realm_actor_id"]
             or admission["device_id"]!=packet["device_id"]
             or admission["effective_scope"]!=packet["contents"][0]["root_context"]["effective_scope"]

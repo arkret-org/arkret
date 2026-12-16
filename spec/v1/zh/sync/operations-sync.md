@@ -46,7 +46,7 @@ Account Station先验证session、Event canonical ID和producer proof，再定�
 
 ### 3.3 StreamCommit 验证
 
-消费方验证 StreamCommit 的 authority generation、signature、stream_ref、position、previous_commit_ref、event_id 和 Event digest/proof。
+消费方验证 StreamCommit 的 authority generation、signature、stream_ref、position、previous_commit_id、event_id 和 Event digest/proof。
 
 ## 4. Event-first 发布模型
 

@@ -25,9 +25,9 @@ class ConsentIntroductionSchemaTest(unittest.TestCase):
         document = json.loads((schemas / "invite-delivery-request.schema.json").read_text(encoding="utf-8"))
         validator = Draft202012Validator({"$ref": document["$id"] + "#/$defs/introduction_evidence"}, registry=registry)
         event_id = "ak:event:ARf0hBMoVkQqflOWgdkxNzM3DDLeIZcTJgfcuk16MrSh"
-        evidence = {"kind": "consent_grant", "consent_grant_ref": event_id}
+        evidence = {"kind": "consent_grant", "consent_grant_event_id": event_id}
         self.assertTrue(validator.is_valid(evidence))
-        self.assertFalse(validator.is_valid({**evidence, "consent_grant_ref": {
+        self.assertFalse(validator.is_valid({**evidence, "consent_grant_event_id": {
             "event_id": event_id,
             "commit_id": "ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4",
             "stream_ref": {"kind": "realm", "realm_id": "ak:realm:AZocxLUuB-7lfxVbVJzNCcxSEn-aDa07Di6MnigFwGfd"},

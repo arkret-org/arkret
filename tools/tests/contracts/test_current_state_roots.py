@@ -24,7 +24,6 @@ class TypedCurrentRootTests(unittest.TestCase):
     def row(self, kind, field, value):
         return {
             "selector": {"kind": kind},
-            "source_stream_ref": {"kind": "realm", "realm_id": "ak:realm:" + "A" * 44},
             "revision": {"commit_id": "ak:stream_commit:" + "B" * 44, "stream_position": 25},
             "value": {field: value},
         }
@@ -56,7 +55,6 @@ class TypedCurrentRootTests(unittest.TestCase):
             "strand": "ak:strand:AUWg9ZNZBVNnkaSzPmpzkVewAlUWyhg0zoQttwVeVCzo",
         }
         row = self.row("pin", "entries", [])
-        row["source_stream_ref"]["realm_id"] = scope_ids["realm"]
         for kind, scope_id in scope_ids.items():
             with self.subTest(kind=kind):
                 selector = {"kind": "pin", "pin_scope": {"kind": kind, "id": scope_id}}

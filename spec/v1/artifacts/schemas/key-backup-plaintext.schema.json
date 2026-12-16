@@ -9,7 +9,7 @@
     "backup_kind",
     "series_id",
     "series_sequence",
-    "items"
+    "secret_entries"
   ],
   "properties": {
     "schema": {
@@ -31,7 +31,7 @@
       "minimum": 0,
       "maximum": 9007199254740991
     },
-    "items": {
+    "secret_entries": {
       "type": "array",
       "minItems": 1,
       "items": {
@@ -142,7 +142,7 @@
     {
       "if": {
         "properties": {
-          "items": {
+          "secret_entries": {
             "contains": {
               "properties": {
                 "item_kind": {
@@ -156,12 +156,12 @@
           }
         },
         "required": [
-          "items"
+          "secret_entries"
         ]
       },
       "then": {
         "properties": {
-          "items": {
+          "secret_entries": {
             "items": {
               "properties": {
                 "item_kind": {
@@ -174,7 +174,7 @@
       },
       "else": {
         "properties": {
-          "items": {
+          "secret_entries": {
             "maxItems": 64
           }
         }
@@ -183,7 +183,7 @@
     {
       "if": {
         "properties": {
-          "items": {
+          "secret_entries": {
             "contains": {
               "properties": {
                 "item_kind": {
@@ -199,7 +199,7 @@
       },
       "then": {
         "properties": {
-          "items": {
+          "secret_entries": {
             "maxItems": 1
           }
         }

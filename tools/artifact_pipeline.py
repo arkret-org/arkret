@@ -76,8 +76,7 @@ OPERATION_STRING_CLASSIFICATION_SCRIPT = (ROOT / "tools/checks/check_operation_s
 OPERATION_STRING_CLASSIFICATION_TEST = (ROOT / "tools/checks/check_operation_string_field_classification.py")
 OPERATION_CLOSURE_LOCK_SCRIPT = (ROOT / "tools/checks/check_operation_closure_locks.py")
 OPERATION_SCHEMA_INDEX_PATH = ARTIFACTS / "reports" / "operation-schema-index.json"
-PROFILES_DEPENDENCY_GRAPH_PATH = REGISTRY / "profiles-dependency-graph.json"
-CLASSIFICATION_FIELD_REGISTRY_PATH = REGISTRY / "classification-field-registry.json"
+CLASSIFICATION_FIELD_REGISTRY_PATH = ROOT / "tools/data/naming/classification-field-registry.json"
 OPENAPI_PATH = ARTIFACTS / "openapi" / "arkret-service-api.openapi.yaml"
 
 
@@ -988,26 +987,6 @@ def profiles_dependency_graph_payload(profiles: dict[str, Any]) -> dict[str, Any
     }
 
 
-def write_profiles_dependency_graph() -> None:
-    payload = profiles_dependency_graph_payload(load_json(PROFILE_REGISTRY_PATH))
-    PROFILES_DEPENDENCY_GRAPH_PATH.write_text(
-        dump_json(payload), encoding="utf-8", newline="\n"
-    )
-    print(f"updated {PROFILES_DEPENDENCY_GRAPH_PATH.relative_to(ROOT).as_posix()}")
-
-
-def check_profiles_dependency_graph() -> list[str]:
-    expected = dump_json(profiles_dependency_graph_payload(load_json(PROFILE_REGISTRY_PATH)))
-    if not PROFILES_DEPENDENCY_GRAPH_PATH.exists():
-        return [f"missing generated registry {PROFILES_DEPENDENCY_GRAPH_PATH.relative_to(ROOT).as_posix()}"]
-    actual = PROFILES_DEPENDENCY_GRAPH_PATH.read_text(encoding="utf-8")
-    if actual != expected:
-        return [
-            f"generated registry drift: {PROFILES_DEPENDENCY_GRAPH_PATH.relative_to(ROOT).as_posix()} (run python tools/artifact_pipeline.py generate)"
-        ]
-    return []
-
-
 def write_operation_schema_index() -> None:
     OPERATION_SCHEMA_INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)
     OPERATION_SCHEMA_INDEX_PATH.write_text(
@@ -1259,7 +1238,6 @@ def cmd_generate(_: argparse.Namespace) -> int:
     write_openapi_projection()
     closure_status = run_operation_closure_locks("generate")
     write_derived_registry_views()
-    write_profiles_dependency_graph()
     synchronize_http_operation_table(ROOT, check=False)
     synchronize_release_readiness_counts(ROOT)
     write_operation_schema_index()
@@ -1304,7 +1282,6 @@ def cmd_check(args: argparse.Namespace) -> int:
     errors.extend(check_id_wire_form_derivations())
     errors.extend(check_openapi_projection())
     errors.extend(check_derived_registry_views())
-    errors.extend(check_profiles_dependency_graph())
     errors.extend(check_operation_schema_index())
     errors.extend(check_public_registry_snapshot())
     errors.extend(check_classification_discipline())
@@ -1396,23 +1373,6 @@ def cmd_refresh_operation_closure_locks(_: argparse.Namespace) -> int:
     return verdict("refresh-operation-closure-locks", ["operation closure locks"] if status else [])
 
 
-def cmd_refresh_normative_clause_digests(args: argparse.Namespace) -> int:
-    if str(ROOT) not in sys.path:
-        sys.path.insert(0, str(ROOT))
-    from tools.pipeline.refresh_normative_clause_digests import refresh
-
-    try:
-        changes = refresh(ROOT, args.clause_id, write=args.reviewed)
-    except (OSError, ValueError) as exc:
-        print(f"normative clause digest refresh: {exc}", file=sys.stderr)
-        return 1
-    for clause, before, after in changes:
-        print(f"{clause}: {before} -> {after}")
-    if changes and not args.reviewed:
-        print("Preview only. Review affected prose and evidence before using --reviewed.")
-    return 0
-
-
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -1444,14 +1404,6 @@ def build_parser() -> argparse.ArgumentParser:
         ),
     )
     refresh_closure_parser.set_defaults(func=cmd_refresh_operation_closure_locks)
-
-    refresh_clauses = subparsers.add_parser(
-        "refresh-normative-clause-digests",
-        help="preview or refresh named normative clauses after prose and evidence review",
-    )
-    refresh_clauses.add_argument("clause_id", nargs="+", help="explicit AK-NC-NNN clause id")
-    refresh_clauses.add_argument("--reviewed", action="store_true", help="write reviewed changes")
-    refresh_clauses.set_defaults(func=cmd_refresh_normative_clause_digests)
 
     return parser
 

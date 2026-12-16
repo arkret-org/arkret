@@ -11,8 +11,7 @@ updated: 2026-11-15
 本文的 **MUST**、**MUST NOT**、**MAY** 按 [规范语言](../conformance/normative-language.md) 解释。
 管理规则使用 `ak.policy.set`、[Policy schema](../../artifacts/schemas/policy.schema.json) 及其既有 typed current。
 审批准入使用唯一 [ApprovalSignature](../../artifacts/schemas/approval-signature.schema.json)，不另造授权签名类型。
-无状态 `before_commit` `ApprovalSignature`（见 `approval-signature.schema.json`） 只承载私有耐久申请状态；
-它不进入 Realm history，不是 grant、membership、运行密钥授权 或公开模式。
+申请方离线收集 `before_commit` 签名。未提交的签名不产生授权、成员关系或运行密钥资格。
 
 ## 1. 身份、默认值与规则组合
 
@@ -70,7 +69,7 @@ Agent join 与 publish 用完整已 producer 签署的 `ak.member.state`／`ak.a
 通过原 Event admission 的 `approval_signatures` 消费批准。两个治理 action 标签 `ak.agent.join`、`ak.agent.publish`
 只选择该审批门，不把 subject-only join 或 controller-only 模式改变成持 grant 即可代写。
 Bot 或获准的受管网关本人加入 Realm 使用其 Device 原签的 `ak.member.state`。管理操作为 join，治理 action 为 `ak.applet.join`。机器动作映射的 `applet_managed_self_join` 上下文检查只适用于受管主体本人加入。Station 还须独立验证 Realm 加入规则、安装和 Device 授权。不得要求被代表的 Ghost 签署加入或为其分配设备、MLS 叶。
-Applet 服务发布使用受管主体在 realm_control 的控制方法原签 `ak.profile.create`／`ak.profile.update`，以 `profile_fields.applet_interaction={effective_scope,mode:"public"|"private"}` 表达本 scope 意图；
+Applet 服务发布使用受管主体在 realm_control 的控制方法原签 `ak.profile.create`／`ak.profile.update`，以 `profile_fields.applet_interaction={effective_scope,interaction_visibility:"public"|"private"}` 表达本 scope 意图；
 对应管理发布 action `ak.applet.publish`。该 reserved profile 成员必须通过闭合类型核验，不能由普通展示字段或缺值推断 public。
 private 或未写入不开放公开服务；private 切换不要求 publish 审批，serve 仍是持续上界。Service 可为自己的 accepted 受管主体申请审批，不能代主体控制方法签 Profile，不能代 Device 签 join Event。
 Bot／Ghost 创建动作自身的 grant／Realm-governance 批准资格按 [constraint-schema §9.1](./constraint-schema.md)
@@ -78,30 +77,13 @@ Bot／Ghost 创建动作自身的 grant／Realm-governance 批准资格按 [cons
 Service 创建许可；该资格与本节管理审批及各自 roster/quorum 独立判定。
 Bot 和轻量 Ghost 分别批准完整 Service 原签 `ak.realm.actor.create` 与 `ak.realm.ghost.create`。签名放在 EventAdmissionSubmission 的外层 approval_signatures；原件不得改写。
 
-申请通过 `ak.self.management_review.command.request.v1`；查询通过 `ak.self.management_review.read.status.v1`；
-批准／拒绝／取消通过 `ak.self.management_review.command.decide.v1`。请求人 **MUST** 是当前合法 controller
-（Agent join／publish），或 exact installed Applet Service（Bot／Ghost 创建、受管主体本人 join／服务发布）。Service 请求沿正式 RFC 9421 Service
-认证，个人请求沿自身 SessionGrant 认证；不得由 Bot 冒充 Service或以 运行密钥授权 批准替代 Realm 审批。
+申请方在客户端收集签名，Station 不登记待决申请。请求人 **MUST** 为当前合法 controller 或获准的 Service，实际 producer 取原签 Event 的 `executed_by`（缺省取 `actor_id`）。创建时必须是获准的 Service。批准人必须拥有实际 scope 当前显式 `ak.realm.admin`，并满足每条命中规则的 roster 与 threshold。申请人、实际 producer 与受益人均不得自批。先核完整 Actor 资格，再按 principal 去重，各规则独立计票。
 
-Station **MUST** 在返回 pending 前耐久固定 request id、候选 canonical digest、请求人、scope、management operation、
-ownership/provision、controller join、候选 Agent join意图、installation/epoch、当前 Policy revisions、原 interaction／Profile revision、原签范围及 expires_at。
-申请 TTL **MUST** 不超过 24 hours（86400000 ms）且受命中规则 `max_age_ms` 上界约束。对受管 Bot 创建候选，时窗分三个时点严格判定：① **首次登记审批（`management_review.command.request`）** MUST 在 `now < authoring_request.expires_at` 且 `now < create_event.payload.expires_at`（≤ 5 minutes）均成立时完成，任一已过期则拒绝登记且零写入；② **登记后存续与决定（`decide`）** 由本审批记录自身的 `expires_at`／`max_age_ms` 及冻结治理依据未 `superseded` 决定，初始 5 分钟 `authoring_request`／候选窗口不再截断已登记待决审批；③ **最终业务接纳（`ak.realm.actor.create`）** 在核实精确命中仍有效（`approved`、未过期、未 `superseded`、未消费）的审批记录后放行初始 `payload.expires_at` 门，但仍按本节末段在同一接纳事务重验全部当前权限与 quota。Policy 变化或任一绑定变化使未消费批准 superseded，
-不能靠新 Policy 更宽松就复活旧批准。轻量 Ghost 申请登记时验证当前 Grant 与安装，并固定原签 Event 摘要、外部元组及当前 Policy。登记与最终接纳均执行 Grant、原件、有效审批及安装检查；审批记录按本节 TTL 和 superseded 规则处理。一个请求 id 的 exact retry 返回同一 outcome；同 id 异 canonical candidate 拒绝 `duplicate_conflict`。
-同一请求人、scope、operation、候选摘要只允许一个非 terminal 申请；不同候选是不同请求，批准不得换主体、公钥、external tuple 或 scope。
+签名输入按 [constraint-schema §9.2](./constraint-schema.md) 绑定原签候选的 `request_canonical_digest`、动作、主体、批准人、签署时刻和 nonce。`management` 分支再绑定操作、实际 scope、命中 Policy 当前覆盖 Commit 的 `expected_commit_id`、候选签发与截止时刻。每个独立 Policy 单独收票，同一门的票必须绑定同一候选和同一上下文。不得用繁忙 Realm 的全局最新 Commit 代替 Policy 版本。
 
-审批者 **MUST** 持有实际 scope 当前 `ak.realm.admin`，并满足命中规则／治理审批的指定审批人及 threshold。
-申请人不得自批；review_requirement或default_review_requirement固定approver_actor_ids、min_approver_count和max_age_ms；min_approver_count不得超过distinct授权批准人的数目。多人最低批准数按完整Actor资格核验，并对同principal的跨Station重复票去重；自批始终拒绝。
-每个批准沿唯一 ApprovalSignature 的 `context_kind=management` context，绑定 operation、action、effective scope、exact request_id、request digest、
-initiating actor、批准人、nonce和签名时刻；initiating actor 必须等于候选 Event 的实际 producer（executed_by 存在时为它，否则为 actor_id），创建时为 Service。
-申请人 controller／Service 单独绑定在 ledger，并不改写实际 producer；申请人、实际 producer及受益主体均不得自批；不得以 UI 管理员标签或私有布尔值代替。
-Station 保留审批签名、历史 key 验证依据和当前资格；decision 只从 pending 转移，批准达到全部 threshold 才变 approved。
-拒绝／取消／过期／superseded **MUST** terminal，迟到签名与重放不得复活。请求人只能取消自己未消费的请求，管理员可拒绝。
+预览和 authoring 请求仅在自身有效期内生成候选。生成时固定 `issued_at` 与 `expires_at`，候选若携带相应时间须逐项相等。时长须为正，至多 86400000 ms，并取所有命中审批规则 `max_age_ms` 与适用审批约束 `timeout_ms` 的更小上限。可以超过五分钟。每票须满足 `issued_at ≤ approved_at < expires_at`，且 `approved_at ≤ committed_at < expires_at`。原业务自身的有效期、grant 每票时限与当前资格仍须独立满足。不得在收票或重试时改写候选或顺延窗口。
 
-pending/approved 本身没有业务效果，**MUST NOT** 产生 membership、Welcome、群材料、读取／订阅或公开执行资格。
-最终业务接纳 **MUST** 再验原签候选、全部 current 管理门、批准人权利、ownership、生命周期、controller membership、
-安装／epoch、业务 grant 及原 Join／MLS 条件；该审批不是免检 token。消费 ledger、nonce、exact business outcome 和业务
-接纳 **MUST** 属于同一可恢复治理事务；失败零业务效果且不消费，结果不确定保留恢复 intent，exact retry返回原 accepted outcome。
-已成功的消费与历史批准证据不被后续 Policy 变化改写；新交付仍受当前门。部署不得用收到 approve response 代替业务 accepted。
+首次接纳在同一写事务内重算候选、核验原签和批准人历史钥，逐一比较各 Policy 的覆盖 Commit，并重验当前批准权、控制关系、成员资格、安装、epoch、外部元组、生命周期、grant、quota 及 Join／MLS 条件。任一失败零写入，策略改回原值也不得复用旧版本签名。成功时原子持久化业务效果、Commit、审批证据、nonce 消费及精确结果。经身份与结果可见性检查的已消费精确重试只恢复原结果，不重复写入或续期。
 
 ## 4. Applet 授权来源与持续上界
 
@@ -112,7 +94,7 @@ namespace、requested_scopes 与 `applet_authority` 绑定均不是业务转授�
 
 业务 parent **MUST** 有明确普通 `authority_control`，批准本 Applet 可接收下放的 `allowed_managed_actor_roles`，
 实际业务 actions/resources、期限、quota和审批要求；其 `applet_authority` 绑定 exact Applet／Service／registration epoch。
-Service 通过 `ak.edge.applet.command.transaction.v1` 的既有 Event admission 原签 terminal child；Event.actor_id 与 grant issuer 都为该 Service，不携 executed_by。
+Service 通过 `ak.edge.applet.transaction.command.submit.v1` 的既有 Event admission 原签 terminal child；Event.actor_id 与 grant issuer 都为该 Service，不携 executed_by。
 child subject **MUST** 是 accepted provision 属于本 Applet 的具体 Bot 或受管网关的完整 realm ActorId，并在批准 role与实际 scope内。
 `issuer_authority_refs.kind=grant` 指向真实有效parent；depth、roots、逐动作／资源贡献、全部约束收窄沿普通 lineage合同计算。
 child **MUST** 显式 `max_authority_depth=0`、`authority_regrant_allowed=false`；Service不能授予第三方或另一Applet的主体。
@@ -131,7 +113,7 @@ Service身份／historical signer证据沿 accepted registration与原签grant�
 没有普通控制、role许可、实际业务 action 或有效 parent均拒绝。创建 grant不能当message action的parent。
 
 parent revoke、期限、本 Service 的 registration实例／epoch或相应scope安装失效即时使child ineffective，不逐个铸造child revoke。其它 Service 不受这次精确撤销影响；明确 applet target 的 deny 仍覆盖其全部 Service，精确 allow 不覆盖该 deny。聚合 quota 与 Ghost tuple 去重不得按 Service 分裂。
-Service 沿 `ak.edge.applet.command.transaction.v1` 的封闭原 issuer 准入原签撤销自己的 accepted terminal child，携 exact revision；业务 parent 已失效也不阻止合法收权，不赋一般 revoke 权。child revoke只影响自己；parent共享quota按原parent／constraint／Service／时间切片原子消耗，新增主体／设备／child不重置总额。
+Service 沿 `ak.edge.applet.transaction.command.submit.v1` 的封闭原 issuer 准入原签撤销自己的 accepted terminal child，携 exact revision；业务 parent 已失效也不阻止合法收权，不赋一般 revoke 权。child revoke只影响自己；parent共享quota按原parent／constraint／Service／时间切片原子消耗，新增主体／设备／child不重置总额。
 Revoke MUST 从指定原 accepted child、原 issuer 与其已接受 parent ancestry 恢复同一来源；不要求 parent 业务权限、原业务安装或已被替换的 manager 仍授权该收权。本次 HTTP 仍 MUST 验 `(Realm, Applet, 原 issuer Service)` pair 当前合法 registration／method-native signing key；正常 key／epoch 轮换使用该 pair 的当前来源，不改旧 child／parent source epoch。 首次新 Revoke 的内层 producer_proof 与 HTTP 都 MUST 使用当前 pair 的实际合法 key／epoch（例如 B），首次接纳的 Service signer fact 也冻结本次 B；被收权 child／parent 的历史 source（例如 A）仍只定位原目标与 ancestry，不要求复活 A。旧已 accepted Revoke A 的 exact Event 重放则保其当年原 proof／fact，当前 HTTP 独立认证 B，不能按 today B 改判历史或重签原 Event。另一 Service pair 的新增不关闭原 pair；原 pair 真正 retired 或无当前合法 key 时拒绝，禁止旧 retired key、其它 Service 或裸 DID fallback。治理 owner 原有收权与 Realm lifecycle 门保持。
 
 同一 transaction 可混合普通业务与上述有限治理 Event，但每 item MUST 独立解析并核得同一完整历史来源 tuple；任何 item 不继承其它 item 的权限。旧 source epoch 的 Revoke 与新 source epoch 的业务须分投，不能以 HTTP key 相同合并。原生 series 维护的既有窄条件不因此扩大。HTTP 当前认证／投递幂等先独立通过；同 Event 的 accepted exact replay 保持原 Event／Commit／evidence／outcome，不重跑历史准入、不重扣 quota。换 key／epoch 导致稳定认证记录改变时，同 delivery identity 仍 duplicate_conflict；新 delivery identity 可恢复同 accepted Event。
@@ -140,7 +122,7 @@ Revoke MUST 从指定原 accepted child、原 issuer 与其已接受 parent ance
 普通成员读取不必另外创建child read grant，但上游须覆盖读取：Event／Commit／history、Welcome及MLS状态供给要求
 `ak.event.read` 上界；内容／附件还要求对应 `ak.object.read_content` 与原对象／history资格；依赖metadata只披露该合法操作所需材料。
 
-Service通过 `ak.self.applet.authority.read.material.v1` 用自己的 Service认证取得自己exact scope／指定grant的
+Service通过 `ak.edge.applet.authority_material.read.resolve.v1` 用自己的 Service认证取得自己exact scope／指定grant的
 原文、accepted Event／Commit及同cut current结果。只接受parent.subject等于该Service且绑定本Applet的grant，
 已失效／terminal仍可用于受限审计；不提供其他grant枚举、群history、私钥或SessionGrant。
 结果每个grant与请求、原registration及授权实例、exact effect scope、Realm/current generation、revision及effective head **MUST**一致。原 Grant Event／Commit、Grant current.source_stream_ref 与 effective governance head MUST 核所属 Realm stream；request.effective_scope 和原 parent 的规范 resources 则独立核 Realm 安装来源，不要求两者等于原 Event.scope_ref。单一 registration 响应不能以最新同 epoch 登记替换不同原来源；不能完整表达的原件组应拆分既有请求。
@@ -170,7 +152,6 @@ future delivery fence不等待MLS Remove；密码学移除仍由合法committer�
 
 ## 6. 披露与验收
 
-申请人只读自己request，审批人只读合法scope审批所需候选；隐藏request、无权、未知统一not_found。
 批准权不提供Sidecar、private selection或群私有内容。对外解释只披露本人可见的scope、门类、pending／accepted／effective差别，
 不得泄露其他成员、parentgrant或审批存在性。
 规范fixture及可执行门 **MUST** 覆盖默认例外／上级deny、批准前无效果、ownership/epoch/current变化、并发和exactretry、
@@ -186,8 +167,6 @@ Realm 主体只有一个私有 Profile。reserved applet_interaction 的 effecti
 
 管理申请 target 与 operation 必须唯一匹配：join→本人 join Event，publish→开启 public 的真实 interaction／Profile Event，create_bot→原签 ak.realm.actor.create，map_ghost→原签 ak.realm.ghost.create；必须核 Event kind、目标完整主体、actual scope及 public transition。创建审批的目标摘要按完整已签 create Event重算；private pending 请求外包装摘要不得代替 ApprovalSignature 的原业务摘要。
 
-management ApprovalSignature 的 context.request_id 必须命中同一可见 pending ledger，签署时刻不得早于该 request 建立；不同 request 的批准不能转借。decision 与消费都验证这个签名绑定；已 superseded 的申请即使相同候选也不能用新 ledger 回收旧批准。
-
 误合入的 client-pull、Service 同 core Applet Account 与专用 invocation/result/relay 合同已撤回；
 不保留可选 transport、exchange/cancel、专用消息块／proof domain 或 invoke capability。业务使用实际动作授权，
 内容使用具体 Bot 或受管网关 Device 的原生 MLS／Blob 通道。AK-NC-083／084／085 仅保留失效编号记录，不构成有效协议要求。
@@ -197,5 +176,5 @@ management ApprovalSignature 的 context.request_id 必须命中同一可见 pen
 治理方在同一 Realm 接纳事务读取 identity、manager、双 gate、Device 与业务 current；不向账号 Station 请求 Bot／Ghost 来源。Ghost 代发还须按 [Realm 主体 §1.1](../extensions/realm-actors.md#11-ghost-actor-与共享安装级单-mls-叶子) 核对完整 Ghost 身份、当前状态、安装与网关绑定及频道授权。网关的业务 child 不替代这些检查，Ghost 不作为持钥 child。
 普通 Account 管理员沿自身原有身份认证与治理 grant 验证，权限不能由 Applet 标签替代。
 exact 材料只按 [Realm 主体 §8](../extensions/realm-actors.md#8-exact-控制材料与历史验签) 披露。
-治理交接必须迁入审批签名、nonce、原候选、终态结果和未完成恢复 intent；未消费且权威依据改变的批准 superseded。
+治理交接必须迁入已消费的审批签名、nonce、原候选及终态结果。未消费签名按当前权威依据重新校验。
 已消费结果保持原 Commit；服务返回 candidate 不等于主体已创建或业务可用。

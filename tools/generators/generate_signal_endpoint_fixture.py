@@ -28,7 +28,7 @@ def endpoint(seed, device=None, method=None, authorization=1, principal="signal.
             "station_id": "ak:did_core:web:" + station}},
         "endpoint": ({"kind": "device", "device_id": device} if device else
                      {"kind": "agent_runtime", "verification_method": method}),
-        "authorization_event_ref": event(authorization),
+        "authorization_event_id": event(authorization),
         "signature_key_base64url": b64(key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)),
     }
 
@@ -45,12 +45,12 @@ def build(source):
         "human_laptop": laptop,
         "human_other_actor": {**phone, "actor_id": endpoint(1, principal="other.example")["actor_id"]},
         "human_other_station": {**phone, "actor_id": endpoint(1, station="other-station.example")["actor_id"]},
-        "human_reauthorized": {**phone, "authorization_event_ref": event(4)},
+        "human_reauthorized": {**phone, "authorization_event_id": event(4)},
         "human_new_leaf_key": {**phone, "signature_key_base64url": laptop["signature_key_base64url"]},
         "agent_old": agent,
         "agent_new_key": {**agent, "signature_key_base64url": phone["signature_key_base64url"]},
         "agent_new_method": {**agent, "endpoint": {"kind": "agent_runtime", "verification_method": "did:key:z6MksUjeM2FVUnipsFW6Q4p9TZe6eXooex5LBzAWe988QSPG#runtime-2"}},
-        "agent_reauthorized": {**agent, "authorization_event_ref": event(5)},
+        "agent_reauthorized": {**agent, "authorization_event_id": event(5)},
     }
     exporter_secret = bytes.fromhex(given["exporter_secret_hex"])
     scope = given["realm_id_utf8"].encode()

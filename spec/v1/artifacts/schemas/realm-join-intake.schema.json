@@ -430,9 +430,6 @@
                 ]
               },
               {
-                "required": []
-              },
-              {
                 "required": [
                   "producer_signer_fact"
                 ]
@@ -447,7 +444,7 @@
       "required": [
         "controller_account_id",
         "controller_membership_commit_id",
-        "agent_key_authorization_ref",
+        "agent_key_authorization_event_id",
         "action",
         "effective_scope",
         "request_digest"
@@ -459,7 +456,7 @@
         "controller_membership_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
-        "agent_key_authorization_ref": {
+        "agent_key_authorization_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "action": {
@@ -487,7 +484,7 @@
           "$ref": "./event-payload.schema.json#/$defs/effective_scope"
         },
         "request_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "strand_id": {
           "$ref": "./agent-operations.schema.json#/$defs/strand_id"

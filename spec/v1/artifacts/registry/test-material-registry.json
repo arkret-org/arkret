@@ -321,7 +321,8 @@
       "value": "did:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR:identity.example:webvh:service#did-key-1",
       "role": "derived_positive",
       "sources": [
-        "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json"
+        "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json",
+        "spec/v1/artifacts/fixtures/crypto-signature-fixture.json"
       ],
       "derivation_ref": "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json#/station_test_key/kid"
     },
@@ -370,6 +371,7 @@
       "value": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net#ak:device:019ba000-0000-7000-8000-000000000001",
       "role": "deployment_like_example",
       "sources": [
+        "spec/v1/artifacts/fixtures/crypto-signature-fixture.json",
         "spec/v1/artifacts/fixtures/security-transaction-resilience-fixture.json"
       ]
     },
@@ -765,7 +767,8 @@
       "value": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
       "role": "deployment_like_example",
       "sources": [
-        "spec/v1/artifacts/fixtures/account-status-issuer-ledger-fixture.json"
+        "spec/v1/artifacts/fixtures/account-status-issuer-ledger-fixture.json",
+        "spec/v1/artifacts/fixtures/crypto-signature-fixture.json"
       ]
     },
     {
@@ -837,7 +840,28 @@
       ]
     },
     {
+      "value": "did:webvh:z6mkfixtureapplet:applet.example",
+      "role": "test_material",
+      "sources": [
+        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json"
+      ]
+    },
+    {
       "value": "did:webvh:z6mkfixtureapplet:applet.example#fixture",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:z6mkfixtureapplet:applet.example#server-key-1",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:z6mkfixtureapplet:applet.example#server-key-2",
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/applet-management-source-fixture.json"
@@ -1042,6 +1066,7 @@
         "spec/v1/artifacts/fixtures/call-current-fixture.json",
         "spec/v1/artifacts/fixtures/contact-current-state-fixture.json",
         "spec/v1/artifacts/fixtures/contact-round-kat.json",
+        "spec/v1/artifacts/fixtures/crypto-signature-fixture.json",
         "spec/v1/artifacts/fixtures/detached-object-signature-kat-fixture.json",
         "spec/v1/artifacts/fixtures/reaction-authority-order-fixture.json",
         "spec/v1/artifacts/fixtures/websocket-binding-fixture.json"

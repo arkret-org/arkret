@@ -58,7 +58,7 @@ _ACTOR_PRIVATE_OWNER_SOURCES = {
     "ak.agent.action_request": "payload.controller_account_id",
     "ak.agent.participation.set": "envelope.actor_id",
     "ak.device.push_route": "payload.account_id",
-    "ak.read_cursor.advance": "payload.actor_id.account_id",
+    "ak.read_cursor.advance": "envelope.actor_id",
 }
 _SHARED_GAP_CLOSURE_TERMS = (
     "state_writes[]",
@@ -531,7 +531,7 @@ def check_event_admission_paths(lint: Lint) -> None:
     producers = {branch["properties"]["kind"]["const"]
                  for branch in identifiers["$defs"]["actor_id"]["oneOf"]}
     signed = {"actor_id", "producer_proof", "scope_ref", "payload"} <= set(envelope["required"])
-    private = dto["ActorPrivateEventSubmitRequestBody"]["properties"]["event"]
+    private = dto["ActorPrivateEventSubmitRequestBody"]
     private_kinds = set(private["properties"]["kind"]["enum"])
     replies = {kind for branch in dto["ActorPrivateEventSubmitResponseBody"]["oneOf"]
                for selector in [branch["properties"]["event_kind"]]

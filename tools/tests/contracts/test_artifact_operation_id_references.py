@@ -51,7 +51,7 @@ NEGATIVE_ROW = {
 }
 
 OWNED_ROW = {
-    "token": "ak.self.events.read.delivery_status.v1",
+    "token": "ak.self.committed_event.delivery_status.resource.get.v1",
     "artifact": "spec/v1/artifacts/fixtures/probe-fixture.json",
     "kind": "owned_gap",
     "owner_report": "arkret-work/tasks/spec-open/probe.md",
@@ -138,18 +138,18 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
     def test_an_unregistered_reference_turns_the_gate_red(self) -> None:
         fixture = {
             "suite": "probe",
-            "cases": [{"operation_id": "ak.self.events.read.delivery_status.v1"}],
+            "cases": [{"operation_id": "ak.self.committed_event.delivery_status.resource.get.v1"}],
         }
         errors = self.run_gate(fixtures={"fixtures/probe-fixture.json": fixture})
         self.assertEqual(1, len(errors), errors)
-        self.assertIn("ak.self.events.read.delivery_status.v1", errors[0])
+        self.assertIn("ak.self.committed_event.delivery_status.resource.get.v1", errors[0])
 
     def test_a_reference_inside_free_text_is_caught_too(self) -> None:
         """The dangling reference report found one inside a case's action string."""
         fixture = {
             "suite": "probe",
             "semantic_cases": [
-                {"action": "GET ak.self.events.read.delivery_status.v1"}
+                {"action": "GET ak.self.committed_event.delivery_status.resource.get.v1"}
             ],
         }
         errors = self.run_gate(fixtures={"fixtures/probe-fixture.json": fixture})
@@ -178,7 +178,7 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
     def test_a_ledger_row_licenses_exactly_its_own_artifact(self) -> None:
         fixture = {
             "suite": "probe",
-            "cases": [{"operation_id": "ak.self.events.read.delivery_status.v1"}],
+            "cases": [{"operation_id": "ak.self.committed_event.delivery_status.resource.get.v1"}],
         }
         self.assertEqual(
             [],
@@ -192,7 +192,7 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
         """An exemption is per artifact, so it cannot shield a second reference."""
         fixture = {
             "suite": "probe",
-            "cases": [{"operation_id": "ak.self.events.read.delivery_status.v1"}],
+            "cases": [{"operation_id": "ak.self.committed_event.delivery_status.resource.get.v1"}],
         }
         errors = self.run_gate(
             fixtures={
@@ -209,7 +209,7 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
         row.pop("owner_report")
         fixture = {
             "suite": "probe",
-            "cases": [{"operation_id": "ak.self.events.read.delivery_status.v1"}],
+            "cases": [{"operation_id": "ak.self.committed_event.delivery_status.resource.get.v1"}],
         }
         errors = self.run_gate(
             fixtures={"fixtures/probe-fixture.json": fixture},
@@ -252,7 +252,7 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
         row["kind"] = "historical"
         fixture = {
             "suite": "probe",
-            "cases": [{"operation_id": "ak.self.events.read.delivery_status.v1"}],
+            "cases": [{"operation_id": "ak.self.committed_event.delivery_status.resource.get.v1"}],
         }
         errors = self.run_gate(
             fixtures={"fixtures/probe-fixture.json": fixture},
@@ -266,7 +266,7 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
         row["reason"] = "   "
         fixture = {
             "suite": "probe",
-            "cases": [{"operation_id": "ak.self.events.read.delivery_status.v1"}],
+            "cases": [{"operation_id": "ak.self.committed_event.delivery_status.resource.get.v1"}],
         }
         errors = self.run_gate(
             fixtures={"fixtures/probe-fixture.json": fixture},

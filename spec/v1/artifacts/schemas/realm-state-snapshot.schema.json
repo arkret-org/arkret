@@ -9,11 +9,12 @@
     "snapshot_id",
     "realm_id",
     "governance_generation",
-    "purpose",
+    "snapshot_kind",
     "visible_stream_heads",
     "current_state_entries",
     "retention_and_history_floor",
-    "created_at"
+    "created_at",
+    "signature"
   ],
   "properties": {
     "snapshot_id": {
@@ -26,12 +27,12 @@
       "description": "Station tenure this snapshot is bound to. Current /head MUST equal the fresh current authority generation. Exact historical by-ref MUST equal its requested basis generation and may precede current authority after a valid handoff; the consuming Account Station or independent auditor resolves that tenure and its exact signing-time service key from the fresh genesis-to-current chain. Unknown/future tenure, wrong signer, old tenure presented as current head, or rollback of saved current/checkpoints MUST be refused. Ordinary clients apply the bound own-Station consumption contract rather than independently resolving governance history.",
       "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
     },
-    "purpose": {
+    "snapshot_kind": {
       "enum": [
         "full_recovery",
         "stream_history"
       ],
-      "description": "Signed installation purpose. Only full_recovery can replace a Realm current baseline. stream_history is bound to one Account historical window and MUST NOT clear omitted selectors or advance current checkpoints."
+      "description": "Signed installation snapshot_kind. Only full_recovery can replace a Realm current baseline. stream_history is bound to one Account historical window and MUST NOT clear omitted selectors or advance current checkpoints."
     },
     "history_basis": {
       "$ref": "#/$defs/history_basis"
@@ -103,12 +104,12 @@
     {
       "if": {
         "properties": {
-          "purpose": {
+          "snapshot_kind": {
             "const": "stream_history"
           }
         },
         "required": [
-          "purpose"
+          "snapshot_kind"
         ]
       },
       "then": {
@@ -223,6 +224,61 @@
           }
         }
       },
+      "additionalProperties": false
+    },
+    "self_realm_state_snapshot_view": {
+      "description": "Read-only self projection. The signature may be omitted only when authority signatures were not requested. Never admissible as independent authority evidence.",
+      "type": "object",
+      "required": [
+        "snapshot_id",
+        "realm_id",
+        "governance_generation",
+        "snapshot_kind",
+        "visible_stream_heads",
+        "current_state_entries",
+        "retention_and_history_floor",
+        "created_at"
+      ],
+      "properties": {
+        "snapshot_id": {
+          "$ref": "#/properties/snapshot_id"
+        },
+        "realm_id": {
+          "$ref": "#/properties/realm_id"
+        },
+        "governance_generation": {
+          "$ref": "#/properties/governance_generation"
+        },
+        "snapshot_kind": {
+          "$ref": "#/properties/snapshot_kind"
+        },
+        "history_basis": {
+          "$ref": "#/properties/history_basis"
+        },
+        "visible_stream_heads": {
+          "$ref": "#/properties/visible_stream_heads"
+        },
+        "current_state_entries": {
+          "$ref": "#/properties/current_state_entries"
+        },
+        "retention_and_history_floor": {
+          "$ref": "#/properties/retention_and_history_floor"
+        },
+        "created_at": {
+          "$ref": "#/properties/created_at"
+        },
+        "signature": {
+          "$ref": "#/properties/signature"
+        }
+      },
+      "allOf": [
+        {
+          "$ref": "#/allOf/0"
+        },
+        {
+          "$ref": "#/allOf/1"
+        }
+      ],
       "additionalProperties": false
     }
   },

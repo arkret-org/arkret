@@ -186,7 +186,7 @@ def validate_snapshot(snapshot, request, response, keys, *, known_rows=(), histo
             if typed_id('stream_commit', core) != commit['commit_id']:
                 raise ValueError('Commit ID')
             index = indices[axis]
-            if entry['tag_id'] != commit['event_ref'] + ':' + str(index):
+            if entry['tag_id'] != commit['event_id'] + ':' + str(index):
                 raise ValueError('source dot Event/index')
             if commit['stream_ref']['realm_id'] != request['realm_id']:
                 raise ValueError('source scope')
@@ -288,14 +288,14 @@ def run_case(fixture, name):
         elif field == 'participant':
             participant['participant_id'] = participant['participant_id'][:-1] + '9'
         elif field == 'media':
-            participant['media']['screen'] = True
+            participant['media']['screen_share_enabled'] = True
     elif name == 'wrong_scope':
         snapshot['visible_stream_heads'][0]['stream_ref'] = {'kind': 'realm_control', 'realm_id': request['realm_id']}
     elif name == 'wrong_call':
         row['selector']['call_id'] = typed_id('call', {})
     elif name in ('wrong_source_position', 'wrong_source_event'):
         commit = entry['source_commit']
-        commit['stream_position' if name == 'wrong_source_position' else 'event_ref'] = 1 if name == 'wrong_source_position' else typed_id('event', {})
+        commit['stream_position' if name == 'wrong_source_position' else 'event_id'] = 1 if name == 'wrong_source_position' else typed_id('event', {})
     elif name == 'wrong_dot_index':
         entry['tag_id'] = entry['tag_id'][:-1] + '6'
     elif name in ('duplicate_target', 'duplicate_position'):
@@ -401,7 +401,7 @@ def validate_capture_transcripts(fixture):
         schema_validator(ARTIFACTS / 'schemas/event-payload.schema.json', '#/$defs/' + fragment).validate(event['payload'])
         verify_producer(event, fixture['test_keys']['producer_public_key_b64u'])
         verify_detached(commit, 'signature', fixture['test_keys']['governance_public_key_b64u'], 'ak.stream_commit_signature.v1')
-        if commit['event_ref'] != event['event_id'] or commit['stream_ref'] != event['scope_ref']:
+        if commit['event_id'] != event['event_id'] or commit['stream_ref'] != event['scope_ref']:
             raise ValueError('capture original scope or commit')
     for index, original in enumerate(transcript['original_rows']):
         event, commit = original['event'], original['commit']
@@ -432,7 +432,7 @@ def validate_capture_transcripts(fixture):
                 if transition['to'] == 'ready':
                     if details['artifact'][kind + '_start_event_id'] != starts[key] or details['artifact']['recording_id'] != key[1]:
                         raise ValueError('recording artifact original start')
-                    if details['artifact'][kind + '_initiator_capability_ref'] != grant['event']['event_id'].replace('ak:event:', 'ak:grant:'):
+                    if details['artifact'][kind + '_initiator_capability_grant_id'] != grant['event']['event_id'].replace('ak:event:', 'ak:grant:'):
                         raise ValueError('recording initiator accepted grant')
                 elif details[kind + '_stop_event_id'] != stops[key]:
                     raise ValueError('capture failure stop source')

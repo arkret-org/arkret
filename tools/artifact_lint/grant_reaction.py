@@ -30,7 +30,7 @@ def verified_row(row, keys):
         raise ValueError("Commit content identity")
     if event["scope_ref"] != STREAM:
         raise ValueError("scope_ref_mismatch")
-    if (commit["event_ref"] != event["event_id"] or commit["stream_ref"] != STREAM
+    if (commit["event_id"] != event["event_id"] or commit["stream_ref"] != STREAM
             or event["scope_ref"]["realm_id"] != REALM
             or commit["stream_ref"]["realm_id"] != REALM or event["payload"]["target_ref"] != TARGET
             or event["kind"] not in {"ak.reaction.add", "ak.reaction.remove"}):
@@ -69,7 +69,7 @@ class ReactionReference:
 
     def _next(self, row):
         commit = row["commit"]
-        if commit["stream_position"] != self.checkpoint + 1 or commit["previous_commit_ref"] != self.head:
+        if commit["stream_position"] != self.checkpoint + 1 or commit["previous_commit_id"] != self.head:
             raise ValueError("stream continuity")
         self.entries = apply(self.entries, row)
         self.current_revision = revision(commit)
@@ -87,7 +87,7 @@ class ReactionReference:
         unsigned = {key: value for key, value in snapshot.items() if key not in {"snapshot_id", "signature"}}
         if typed_id("realm_snapshot", unsigned) != snapshot["snapshot_id"]:
             raise ValueError("Snapshot content identity")
-        if snapshot["purpose"] != "full_recovery" or snapshot["realm_id"] != REALM:
+        if snapshot["snapshot_kind"] != "full_recovery" or snapshot["realm_id"] != REALM:
             raise ValueError("complete scoped baseline required")
         heads = [head for head in snapshot["visible_stream_heads"] if head["stream_ref"] == STREAM]
         rows = [row for row in snapshot["current_state_entries"]
@@ -192,7 +192,7 @@ def run_reaction_case(fixture, name):
                 entries[0]["source"]["stream_position"] = 99
             model.install(sign_snapshot(snapshot))
         elif name == "partial_snapshot_not_installed":
-            snapshot["purpose"] = "stream_history"
+            snapshot["snapshot_kind"] = "stream_history"
             model.install(sign_snapshot(snapshot))
         elif name == "history_scan_read_only":
             model.install(snapshot)
@@ -253,8 +253,8 @@ def run_reaction_case(fixture, name):
             readd_core = {
                 "stream_ref": STREAM,
                 "stream_position": 50,
-                "previous_commit_ref": exact_rows[2]["commit"]["commit_id"],
-                "event_ref": readd_ev["event_id"],
+                "previous_commit_id": exact_rows[2]["commit"]["commit_id"],
+                "event_id": readd_ev["event_id"],
                 "governance_generation": "0",
                 "authority_ref": exact_rows[0]["commit"]["authority_ref"],
                 "committed_at": readd_ev["created_at"],

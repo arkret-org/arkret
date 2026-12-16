@@ -113,7 +113,7 @@ v1 的参与管理动作包括 kick／ban／end-for-all：通过 `ak.call.signal
 
 `envelope_digest` 是 SHA-256 的 RFC 8785 JCS **完整 producer-signed SignalEnvelope（含 proof）**，仅绑定此次 exact 密文。它 **MUST NOT** 成为持久 Signal ID，也不能证明明文为 invite。关系 `expires_at` **MUST** 不晚于 envelope expiry；各消费者仍独立检查实际时间和 Invite 的解密 lifetime。每个 holder 单独签一份关系，禁止一个 holder 的通过覆盖多人邀请。
 
-关系由实际 producer 以与 envelope.proof 相同的受权 verification method 签名。签名输入为 `UTF8("ak.call.invitation.v1") || 0x0A || RFC8785_JCS(invitation_envelope 去除 proof)`，JWS 为 detached；`proof` 仅含 `verification_method,jws`。验证者 **MUST** 校验完整 inviter 等于已验证 envelope sender、scope 与 Realm 相等、exact digest、当前设备／Agent key 权限以及原 Signal rail 的 membership／capability／AEAD 规则。仅 requester 自报关系、签名有效但来源未受权或 digest 相等都不足以准入。不得改变、解密、重签或再加密原 envelope。
+关系由实际 producer 以与 envelope.proof 相同的受权 verification method 签名。签名输入为 `UTF8("ak.call.invitation.v1") || 0x0A || RFC8785_JCS(invitation_envelope 去除 proof)`，邀请、准入决定与跨站主动入会的 `proof` 均仅含 `verification_method,signature`。Ed25519 直接签署各域的前缀、LF 和无证明投影 JCS 拼接字节，64 字节签名以无填充 Base64URL 表示，禁止添加 JOSE 头。验证者 **MUST** 校验完整 inviter 等于已验证 envelope sender、scope 与 Realm 相等、exact digest、当前设备／Agent key 权限以及原 Signal rail 的 membership／capability／AEAD 规则。仅 requester 自报关系、签名有效但来源未受权或 digest 相等都不足以准入。不得改变、解密、重签或再加密原 envelope。
 
 #### 3b.2 受权提交、交付与 current 判定
 
@@ -121,17 +121,16 @@ v1 的参与管理动作包括 kick／ban／end-for-all：通过 `ak.call.signal
 
 | operation | HTTP | request / outcome |
 | --- | --- | --- |
-| `ak.self.call.invitation.command.send.v1` | `POST /_arkret/self/rtc/invitation` | `send_request_body` / `send_response_body` |
-| `ak.peer.call.invitation.command.relay.v1` | `POST /_arkret/peer/rtc/invitation` | 同上 |
-| `ak.peer.call.invitation.read.admission.v1` | `POST /_arkret/peer/rtc/invitation-admission` | `admission_request_body` / `admission_decision` |
+| `ak.self.call.invitation.command.send.v1` | `POST /_arkret/self/rtc/invitations` | `send_request_body` / `send_response_body` |
+| `ak.peer.call.invitation.command.relay.v1` | `POST /_arkret/peer/rtc/invitations/relay` | 同上 |
+| `ak.peer.call.invitation_admission.read.resolve.v1` | `POST /_arkret/peer/rtc/invitations/admission/resolve` | `admission_request_body` / `admission_decision` |
 
-sender 向自身 Station 提交 exact `{invitation,envelope}`；认证主体 **MUST** 等于 inviter。Station 在校验 producer 与现有 call signaling 权限后，只向 holder hosting Station 作单跳 relay。peer relay 的来源 **MUST** 是已验证实际 inviter hosting Station；Agent 来源按现有受权托管关系解析。peer operations 的 RFC 9421 覆盖集、窗口、参数与 shared-ingress 条件只引用 `ak.http_signature.scenario.call_invitation.v1`。relay 不允许提交者指定另一来源、另一消费者或任意 audience。
+sender 向自身 Station 提交 exact `{invitation,envelope}`；认证主体 **MUST** 等于 inviter。Station 在校验 producer 与现有 call signaling 权限后，只向 holder hosting Station 作单跳 relay。peer relay 的来源 **MUST** 是已验证实际 inviter hosting Station；Agent 来源按现有受权托管关系解析。peer operations 的 RFC 9421 覆盖集、窗口、参数与 shared-ingress 条件只引用 `ak.http_signature.scenario.service_to_service.v1`。relay 不允许提交者指定另一来源、另一消费者或任意 audience。
 
-<!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.call_invitation.v1 -->
-- `@method`、`@target-uri`、`@authority`
-- `content-digest`（relay request 总是带 body）
-- `source-service-id`、`destination-service-id`
-- `source-trust-domain`、`destination-trust-domain`
+<!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.service_to_service.v1 -->
+- 必签 `@method`、`@target-uri`、`@authority`、`source-service-id`、`destination-service-id`。
+- 带请求体必签 `content-digest`；要求或携带业务幂等头时必签 `idempotency-key`。跨信任域须同时携带并签署 `source-trust-domain`、`destination-trust-domain`，同域省略。
+- MIMI Provider 认证另须签署 `provider-id`，定址房间时还须签署 `mimi-room-uri`。各字段必须与已授权调用主体和请求目标一致。
 <!-- END ak-http-signature-covered-set -->
 
 两个 send／relay operation 对合法形状与受权来源一律返回闭合 `{"status":"deferred"}`，不披露 holder existence、Consent、限速结果、产品送达／响铃。schema／producer authentication／来源权限错误可按已有错误合同拒绝，但不得以 holder 或 Consent 相关错误区分正常投递与静默拒绝。无 Consent 的 call invite **MUST NOT** 进入响铃／push；本通话接口不提供 quarantine 的自动产品 fallback。
@@ -161,7 +160,7 @@ holder hosting Station 只能向 **holder PCR 的当前 authority** 发起 `admi
 `CallMediaTokenExchangeRequestBody.join_context` 必填，是闭合 union，原 body 其它字段保持各自语义：
 
 - `kind=invitation` 携带此次 invitation 与 exact envelope。首次邀请导致的加入及尚未完成相应准入只能走此分支；请求 actor 必须是 holder，media 不超过关系，token issuer 在 §3b.3 final cut 向 holder current authority 重新求值，不能以 product verdict 替代。重复邀请必须重新检查。此分支绝不适用首腿引导，当服务将解密媒体时要求通话专属 MLS 组已创世且父域与通话组均已覆盖各自当前修订。
-- `kind=voluntary` 必填 `created_at,expires_at,nonce,proof`，有效窗口不超过 60 秒，nonce 为至少 128 bit CSPRNG；不得重放为另一次主动意图。它携带独立 detached proof，表达本次请求 actor／endpoint 的显式主动建会／加入意图。签名输入为 `UTF8("ak.call.voluntary_join.v1") || 0x0A || RFC8785_JCS(完整 token RequestBody 仅去除 join_context.proof)`，preserve 所有 optional 成员存在性。verification method 必须是当前受权请求设备／Agent endpoint 的 signer；接收邀请、后台重试、自动 push handler 不得选择或生成此分支，客户端必须由新的明确主动用户意图驱动。该分支无 inviter／holder 推断，不取消 membership／capability／focus／device 检查。仅当请求命中 [`media-service-binding.md` §3](./media-service-binding.md) 的精确创建者原发起端、已接纳 `ringing`、名册从未入册且通话组从未创世条件时，本分支可作为首腿引导豁免此时的通话组存在性（仍须通过适用父域屏障且在建组前不授予任何实际媒体或帧密钥权限）；同主体另一端点、非创建者或名册曾入册后的 `voluntary` 请求仍要求通话组已创世且覆盖当前修订。
+- `kind=voluntary` 必填 `created_at,expires_at,nonce`，有效窗口不超过 60 秒，nonce 为至少 128 bit CSPRNG；不得重放为另一次主动意图。媒体服务 M 与入口 H 经受信绑定确认同一服务时，或 M 确认同一通话中精确 (actor_id, endpoint) 仍活跃且仅原权限续期时，MUST 省略 `proof`。其余跨服务主动入会 MUST 携带并验证独立 detached proof（离会、过期、换端、提权均不得沿用续期豁免），表达本次请求 actor／endpoint 的显式主动建会／加入意图。签名输入为 `UTF8("ak.call.voluntary_join.v1") || 0x0A || RFC8785_JCS(完整 token RequestBody 仅去除 join_context.proof)`，preserve 所有 optional 成员存在性。verification method 必须是当前受权请求设备／Agent endpoint 的 signer；接收邀请、后台重试、自动 push handler 不得选择或生成此分支，客户端必须由新的明确主动用户意图驱动。该分支无 inviter／holder 推断，不取消 membership／capability／focus／device 检查。仅当请求命中 [`media-service-binding.md` §3](./media-service-binding.md) 的精确创建者原发起端、已接纳 `ringing`、名册从未入册且通话组从未创世条件时，本分支可作为首腿引导豁免此时的通话组存在性（仍须通过适用父域屏障且在建组前不授予任何实际媒体或帧密钥权限）；同主体另一端点、非创建者或名册曾入册后的 `voluntary` 请求仍要求通话组已创世且覆盖当前修订。
 - `kind=refresh` 必填 `participant_id`。issuer **MUST** 从 accepted durable roster 校验同 Realm／Call／完整 actor／device 的当前 active participant 与 participant binding，不接受 requester 自报 established；媒体只能在现有已接受 participant 授权范围内。没有 accepted participant、尚未完成 first invite 或扩大媒体不得走 refresh；前两者须 invitation／显式 voluntary，扩大媒体需适用的新准入及既有独立 capability。此分支绝不适用首腿引导，服务解密时同样要求通话组已存在且父域与通话组各自覆盖当前修订。
 
 三分支都继续执行 [`media-service-binding.md` §3／§6](./media-service-binding.md) 的全部参与授权与后续 durable roster 落账。本节关系／判定不签发 Realm membership、不替代 participant binding，不把 call.create 作者当 inviter，不引入第二 Consent 授权账本。
@@ -177,7 +176,7 @@ holder hosting Station 只能向 **holder PCR 的当前 authority** 发起 `admi
 默认 HTTP binding：
 
 ```http
-POST /_arkret/self/rtc/ice-config
+POST /_arkret/self/rtc/ice-configurations/resolve
 Authorization: DPoP <session_grant>
 DPoP: <dpop_proof_jws>
 Content-Type: application/json
@@ -189,9 +188,9 @@ Content-Type: application/json
 
 本 endpoint 是传输配置发现，允许在 Call 创建／accepted roster join 之前调用。`call_id` 在此仅限定本次凭据作用域，既不证明 Call 存在，也不建立或恢复 accepted leg。入会、媒体 token、已接受 participant 的续期和最终媒体交付仍 MUST 通过 §3b 及 [`media-service-binding.md` §3／§6](./media-service-binding.md) 的独立当前授权门；同一五字段请求的重复出现 MUST NOT 被解释为已入会或恢复成功。
 
-设备 MUST 向本账号归属 Station 的已认证 `self/rtc/ice-config` 取得用于本设备的 ICE 配置，包括 P2P、强制 TURN、SFU 接入及其续期（媒体服务描述符中的其它 URL 不得覆盖所选本人归属站）。归属站验证当前会话、完整账号、设备、Realm 成员及适用的中继策略；要求纯中继时只能返回 TURN，设备 MUST 设置 relay-only。本响应不携带 detached `signature` 或同包裸公钥，亦不要求普通客户端执行 DID 历史解析或独立对象验签；按 [`server-trusted-results.md`](../sync/server-trusted-results.md) 与 [`server-threat-model.md`](../security/server-threat-model.md) 的普通端信任边界，当次网络接入配置的完整性依赖已持久接纳的本人归属站身份、受认证 TLS 通道与当次请求绑定，明确放弃仅响应通道被改写时由独立对象签名提供的额外检测（且本响应不得作为可转交凭证）。客户端 MUST 为每次调用在本地冻结会话、scope、call、actor、endpoint 与 `mode`，逐字段核对回显四坐标与当前有效调用、拒绝策略/模式变更后迟到的旧响应、校验 `issued_at`/`ttl_ms`/`refresh_lead_ms` 范围与加法不溢出；请求为 `turn` 或有效策略要求中继时，只接受携带有效凭证的 TURN 并强制 relay-only。房间媒体服务指派决定 SFU 签发方。归属站的中继凭据只授权网络接入，不得从中推导成员权或延长媒体租约。
+设备 MUST 向本账号归属 Station 的已认证 `self/rtc/ice-config` 取得用于本设备的 ICE 配置，包括 P2P、强制 TURN、SFU 接入及其续期（媒体服务描述符中的其它 URL 不得覆盖所选本人归属站）。归属站验证当前会话、完整账号、设备、Realm 成员及适用的中继策略；要求纯中继时只能返回 TURN，设备 MUST 设置 relay-only。本响应不携带 detached `signature` 或同包裸公钥，亦不要求普通客户端执行 DID 历史解析或独立对象验签；按 [`server-trusted-results.md`](../sync/server-trusted-results.md) 与 [`server-threat-model.md`](../security/server-threat-model.md) 的普通端信任边界，当次网络接入配置的完整性依赖已持久接纳的本人归属站身份、受认证 TLS 通道与当次请求绑定，明确放弃仅响应通道被改写时由独立对象签名提供的额外检测（且本响应不得作为可转交凭证）。客户端 MUST 为每次调用在本地冻结会话、scope、call、actor、endpoint 与 `ice_transport_kind`，逐字段核对回显四坐标与当前有效调用、拒绝策略/模式变更后迟到的旧响应、校验 `issued_at`/`ttl_ms`/`refresh_lead_ms` 范围与加法不溢出；请求为 `turn` 或有效策略要求中继时，只接受携带有效凭证的 TURN 并强制 relay-only。房间媒体服务指派决定 SFU 签发方。归属站的中继凭据只授权网络接入，不得从中推导成员权或延长媒体租约。
 
-**凭证缓存与日志脱敏（normative）**：ICE config 响应体携带短期 TURN `credential` / `username`（bearer 性质）。`POST /_arkret/self/rtc/ice-config` 响应 MUST 携带 `Cache-Control: private, no-store`；服务端 MUST NOT 在 access log / metrics / tracing 中记录响应体中的 `credential` 与 `username` 原文，客户端 MUST NOT 把 TURN credential 持久化到普通日志 / 浏览器历史 / analytics。这与 blob presign bearer URL（[`media-and-blob.md` §5.4.3](./media-and-blob.md)）同级:虽然媒体帧另有 SFrame E2EE 且 credential 短时效 per-call，被缓存 / 落日志的 credential 在 TTL 窗口内仍可被取用以滥用 TURN 中继资源。
+**凭证缓存与日志脱敏（normative）**：ICE config 响应体携带短期 TURN `credential` / `username`（bearer 性质）。`POST /_arkret/self/rtc/ice-configurations/resolve` 响应 MUST 携带 `Cache-Control: private, no-store`；服务端 MUST NOT 在 access log / metrics / tracing 中记录响应体中的 `credential` 与 `username` 原文，客户端 MUST NOT 把 TURN credential 持久化到普通日志 / 浏览器历史 / analytics。这与 blob presign bearer URL（[`media-and-blob.md` §5.4.3](./media-and-blob.md)）同级:虽然媒体帧另有 SFrame E2EE 且 credential 短时效 per-call，被缓存 / 落日志的 credential 在 TTL 窗口内仍可被取用以滥用 TURN 中继资源。
 
 | 字段 | 位置 | 类型 | 必填 | 说明与约束 |
 | --- | --- | --- | --- | --- |
@@ -201,7 +200,7 @@ Content-Type: application/json
 | `call_id` | body | `id` | required | 通话 ID。 |
 | `actor_id` | body | `ActorId` | required | 请求 ICE 配置的 Actor，完整 tagged `ActorId` 对象（`common-ids.schema.json#/$defs/actor_id`）；裸 DID 字符串 MUST `schema_violation`。 |
 | `endpoint` | body | `EndpointId` | required | 请求端点。 |
-| `mode` | body | `enum(p2p,sfu,turn)` | required | **传输模式请求**，与 [`call-state.md` §2](./call-state.md) 的会议拓扑 `call_mode`（`{p2p,mesh,sfu,mcu}`）**不是同一枚举、不是同一概念**：本字段表达"客户端希望服务端为本次 ICE 协商返回何种传输面凭证"，`call_mode` 表达"整通会议在 §2 模型下的拓扑形态"。二者同名值（`p2p` / `sfu`）只是巧合，MUST NOT 互相推导或混用。各取值语义：`p2p` = 请求直连 / srflx candidate 优先的对等传输；`sfu` = 请求接入 SFU focus 所需的 ICE/TURN 凭证；`turn` = 请求纯 TURN 中继传输（强制经 TURN server 转发，不暴露 host/srflx candidate，等价于 `force_turn=true` 的传输诉求，用于高隐私 / 受限网络）。本字段不决定也不改写 `ak.call.state.focus.mode`；会议拓扑的权威值始终是 `call-state.md` 的 `call_mode`。**call_mode → 传输 mode 映射（normative）**：`call_mode=mesh` 的各对等腿请求 `mode=p2p`（或受限网络下 `mode=turn`）；`call_mode=mcu` 与 `call_mode=sfu` 均请求 `mode=sfu`（接入 focus 的 ICE/TURN 凭证；纯中继诉求用 `mode=turn`）。即 `mesh` 映射到对等传输、`mcu`/`sfu` 映射到 focus 传输，不存在未覆盖的拓扑→传输空白。 |
+| `ice_transport_kind` | body | `enum(p2p,sfu,turn)` | required | **传输模式请求**，与 [`call-state.md` §2](./call-state.md) 的会议拓扑 `call_mode`（`{p2p,mesh,sfu,mcu}`）**不是同一枚举、不是同一概念**：本字段表达"客户端希望服务端为本次 ICE 协商返回何种传输面凭证"，`call_mode` 表达"整通会议在 §2 模型下的拓扑形态"。二者同名值（`p2p` / `sfu`）只是巧合，MUST NOT 互相推导或混用。各取值语义：`p2p` = 请求直连 / srflx candidate 优先的对等传输；`sfu` = 请求接入 SFU focus 所需的 ICE/TURN 凭证；`turn` = 请求纯 TURN 中继传输（强制经 TURN server 转发，不暴露 host/srflx candidate，等价于 `force_turn=true` 的传输诉求，用于高隐私 / 受限网络）。本字段不决定也不改写 `ak.call.state.focus.ice_transport_kind`；会议拓扑的权威值始终是 `call-state.md` 的 `call_mode`。**call_mode → 传输 ice_transport_kind 映射（normative）**：`call_mode=mesh` 的各对等腿请求 `ice_transport_kind=p2p`（或受限网络下 `ice_transport_kind=turn`）；`call_mode=mcu` 与 `call_mode=sfu` 均请求 `ice_transport_kind=sfu`（接入 focus 的 ICE/TURN 凭证；纯中继诉求用 `ice_transport_kind=turn`）。即 `mesh` 映射到对等传输、`mcu`/`sfu` 映射到 focus 传输，不存在未覆盖的拓扑→传输空白。 |
 
 请求示例：
 
@@ -217,7 +216,7 @@ Content-Type: application/json
     }
   },
   "endpoint": {"kind":"device","device_id":"ak:device:01964137-0000-7000-8000-000000000000"},
-  "mode": "p2p"
+  "ice_transport_kind": "p2p"
 }
 ```
 
@@ -297,7 +296,7 @@ Content-Type: application/json
   ```
 
   `nonce` MUST 对每次签发 fresh，不得由主体元组、bucket 或私有密钥确定性重算；输出随机 tag 至少 128 bit。不得把 nonce 或可关联的内部输入复制到响应的其它字段、TURN 请求或 telemetry。客户端只把归属站响应中的完整 username／credential 交给 ICE agent，不生成、选择、镜像或认领 pseudonym。无需建立用于跨签发复用的 pseudonym→leg 身份映射、持久化 nonce 回执或客户端匿名主体。完整主体仍对 issuer 可见；该最小披露不承诺抵抗 IP、时序或流量关联。
-- **信任边界与响应校验（normative）**：`POST /_arkret/self/rtc/ice-config` 响应不携带 detached `signature` 字段，也不携带内联公钥；封闭响应 schema MUST 拒绝混带旧 `signature` 或未声明公钥的输入。当次接入配置依赖已持久接纳的本人归属站身份、受认证 TLS 与当前请求上下文（明确放弃仅响应通道被篡改时的独立对象签名检测；不以无独立锚的方式宣称防任意合法形状改写）。客户端 MUST 在本地冻结当次请求的 `(session, scope_ref, call_id, actor_id, endpoint, mode)`，逐字段验证响应回显四坐标与当前有效调用一致、拒绝策略或 `mode` 更新后迟到的旧响应、校验 `issued_at` / `ttl_ms` / `refresh_lead_ms` 与加法不溢出；当请求 `mode=turn` 或有效策略要求中继时，MUST 只接受携带有效 `username`/`credential` 的 TURN 项并强制 `relay-only`，拒绝含直连 `stun:`/`stuns:` 项的配置。TURN 凭证认证、`participant_binding`、媒体令牌与 SFU 独立证明均保持不变。
+- **信任边界与响应校验（normative）**：`POST /_arkret/self/rtc/ice-configurations/resolve` 响应不携带 detached `signature` 字段，也不携带内联公钥；封闭响应 schema MUST 拒绝混带旧 `signature` 或未声明公钥的输入。当次接入配置依赖已持久接纳的本人归属站身份、受认证 TLS 与当前请求上下文（明确放弃仅响应通道被篡改时的独立对象签名检测；不以无独立锚的方式宣称防任意合法形状改写）。客户端 MUST 在本地冻结当次请求的 `(session, scope_ref, call_id, actor_id, endpoint, ice_transport_kind)`，逐字段验证响应回显四坐标与当前有效调用一致、拒绝策略或 `ice_transport_kind` 更新后迟到的旧响应、校验 `issued_at` / `ttl_ms` / `refresh_lead_ms` 与加法不溢出；当请求 `ice_transport_kind=turn` 或有效策略要求中继时，MUST 只接受携带有效 `username`/`credential` 的 TURN 项并强制 `relay-only`，拒绝含直连 `stun:`/`stuns:` 项的配置。TURN 凭证认证、`participant_binding`、媒体令牌与 SFU 独立证明均保持不变。
 - 客户端 MUST 尊重 `ttl_ms`，过期后重新获取。
 - 高隐私 Realm MAY 设置 `turn_required=true`，禁止 host/srflx candidate 泄露本地或公网 IP。
 
@@ -324,7 +323,7 @@ Content-Type: application/json
 | --- | --- | --- |
 | 首领／入会前协商 | 当前认证主体、设备、membership／policy；issuer 签发 | fresh pseudonym；不要求先有 accepted leg，也不建立 leg。 |
 | 定时续期／同 bucket 并发签发 | 同一五字段 body，逐次重新认证；issuer 签发 | 各次独立 fresh；不按请求顺序选定或替换 Call winner，不猜测任何 peer leg。 |
-| ICE restart／mode 切换／mesh 多 peer leg | 同一设备的五字段 body；ICE agent 管理各 allocation／candidate pair | 新签发 fresh；同一有效配置可供本设备各 peer connection 使用，allocation 仍各自独立。`mode` 不选择或改写 durable leg。 |
+| ICE restart／ice_transport_kind 切换／mesh 多 peer leg | 同一设备的五字段 body；ICE agent 管理各 allocation／candidate pair | 新签发 fresh；同一有效配置可供本设备各 peer connection 使用，allocation 仍各自独立。`ice_transport_kind` 不选择或改写 durable leg。 |
 | 冷恢复／凭据过期／issuer 重启 | 重新认证并重新获取配置；accepted Call current 是已有参与资格的 owner | fresh；不凭旧 username 恢复身份或媒体资格。SFU accepted participant 的恢复仍按 media-service-binding §3.2，不用本 endpoint 替代。 |
 | 新 Account／Station／device／Realm／Call／issuer | 新请求坐标与各自当前认证／服务绑定 | fresh 且不得继承旧主体的响应、allocation 或 accepted leg。即使 principal_id 相同而 Station 不同，也不是同一 Account。 |
 | membership／设备／policy 撤权，或 Call leave／kick／ban／终态 | 当前身份与 membership 门负责配置签发；Call admission／issuer／最终媒体门负责参与资格 | 身份／membership 门失败不得再签发；Call 撤权立即阻止媒体续期与交付，旧 TURN bearer 或资源残留不恢复媒体授权。 |
@@ -379,9 +378,9 @@ Invite payload:
   "data": {
     "lifetime_ms": 60000,
     "media": {
-      "audio": true,
-      "video": true,
-      "screen": false
+      "audio_enabled": true,
+      "video_enabled": true,
+      "screen_share_enabled": false
     }
   }
 }
@@ -401,8 +400,8 @@ Answer payload:
       "sdp": "v=0\r\n..."
     },
     "accepted_media": {
-      "audio": true,
-      "video": true
+      "audio_enabled": true,
+      "video_enabled": true
     }
   }
 }
@@ -439,9 +438,9 @@ Candidate payload:
 | candidate | candidates；元素为 candidate、sdp_mid?、sdp_m_line_index? |
 | reject | reason（受控短码，如 call_already_answered、timeout、declined、busy） |
 | hangup | reason?；普通挂断可发送空对象 |
-| renegotiate | reason、ice_restart、offer 或 answer（恰一个）、media? |
+| renegotiate | reason、ice_restart_requested、offer 或 answer（恰一个）、media? |
 | mute_state | audio_muted、video_muted、by、target_actor_id?、target_endpoint?；self 禁止两个 target，moderator 只能识别形状，语义层仍拒绝 |
-| media_state | screen?；screen 是 enabled、source_id?、with_audio? |
+| media_state | screen?；screen 是 enabled、source_id?、audio_enabled? |
 | speaking | speaking、audio_level?（0 到 1） |
 | focus_join / focus_leave | focus_id，采用已登记媒体 focus handle |
 | moderation | 保持 §3a 已登记的 action、目标与 reason 条件 |
@@ -463,22 +462,22 @@ offer / answer 的 type 分别固定为 offer / answer，SDP 非空；media 和 
   "signal_kind": "renegotiate",
   "sequence": "20",
   "data": {
-    "reason": "add_track",
-    "ice_restart": false,
+    "reason_code": "add_track",
+    "ice_restart_requested": false,
     "offer": {
       "type": "offer",
       "sdp": "v=0\r\n..."
     },
     "media": {
-      "audio": true,
-      "video": true,
-      "screen": false
+      "audio_enabled": true,
+      "video_enabled": true,
+      "screen_share_enabled": false
     }
   }
 }
 ```
-- `reason` MUST 为 `add_track` / `remove_track` / `codec_change` / `ice_restart` 之一。
-- `ice_restart=true` 时 MUST 触发 ICE restart（见 §4.2 凭证刷新触发）；此时 `offer` / `answer` 中的 SDP MUST 携带新的 ICE ufrag/pwd。
+- `reason_code` MUST 为 `add_track` / `remove_track` / `codec_change` / `ice_restart_requested` 之一。
+- `ice_restart_requested=true` 时 MUST 触发 ICE restart（见 §4.2 凭证刷新触发）；此时 `offer` / `answer` 中的 SDP MUST 携带新的 ICE ufrag/pwd。
 - `media` optional，反映本帧后发送侧期望的媒体轨道集合。
 
 `mute_state` payload —— 音频/视频静音状态变更。
@@ -566,7 +565,7 @@ offer / answer 的 type 分别固定为 offer / answer，SDP 非空；media 和 
     "screen": {
       "enabled": true,
       "source_id": "screen_01",
-      "with_audio": false
+      "audio_enabled": false
     }
   }
 }

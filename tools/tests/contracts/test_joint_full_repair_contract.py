@@ -51,7 +51,7 @@ class JointFullRepairContractTest(unittest.TestCase):
         validator = self.validator('event-payload.schema.json', 'strand_tracks_update_payload')
         target = 'ak:strand:' + 'A' * 44
         valid = {'strand_id': target, 'patch': {'tracks.discussion.enabled': True,
-                                              'tracks.synthesis.is_primary': False}}
+                                              'tracks.synthesis.primary': False}}
         self.assertTrue(validator.is_valid(valid))
         for path in ('tracks', 'tracks.synthesis', 'tracks.synthesis.content',
                      'tracks.synthesis.encrypted_content', 'tracks.unknown.enabled'):
@@ -64,7 +64,7 @@ class JointFullRepairContractTest(unittest.TestCase):
         validator = self.validator('blob-operations.schema.json', 'blob_upload_request_body')
         request = {'content': 'bytes', 'size_bytes': 5, 'encryption': None}
         self.assertTrue(validator.is_valid(request))
-        request['encryption'] = {'scheme': 'ak.blob.whole_file_aead.v1'}
+        request['encryption'] = {'encryption_profile': 'ak.blob.whole_file_aead.v1'}
         self.assertTrue(validator.is_valid(request))
         invalid = copy.deepcopy(request)
         invalid['media_type'] = 'text/plain'
@@ -93,7 +93,7 @@ class JointFullRepairContractTest(unittest.TestCase):
         mapping = load('registry/operations-error-mapping.json')
         operations = {row['operation_id']: row for row in mapping['operations']}
         for operation in ('ak.self.events.command.submit.v1', 'ak.peer.events.command.submit.v1',
-                          'ak.edge.applet.command.transaction.v1'):
+                          'ak.edge.applet.transaction.command.submit.v1'):
             self.assertIn('invalid_membership_transition', operations[operation]['operation_specific'])
 
     def test_revoke_membership_intent_has_no_nonexistent_remove_state(self) -> None:

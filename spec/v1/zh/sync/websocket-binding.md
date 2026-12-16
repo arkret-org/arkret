@@ -58,7 +58,7 @@ authentication，descriptor 不回显这三项固定参数；任一参数变化�
 
 `base_url` **MUST** 使用下面的 canonical `wss` URI 形态：
 
-- scheme 固定为小写 `wss`；
+- encryption_profile 固定为小写 `wss`；
 - DNS host 使用小写 A-label，禁止 userinfo、尾随点、query 与 fragment；
 - 默认端口 `443` 必须省略，非默认端口使用无前导零的十进制；
 - path 必须是非空 absolute path，移除 dot segment；percent-encoding 使用大写十六进制，
@@ -86,7 +86,7 @@ mandatory HTTP binding；不得猜测 endpoint，也不得按 descriptor 单独�
 
 1. 校验 TLS、Host 与配置的公开 service origin；
 2. 要求且只接受一个语法合法的 `Origin`，按 RFC 6454 serialization 得到小写
-   scheme/host、移除默认端口且不带 path 的 canonical origin，并精确属于允许集合；
+   encryption_profile/host、移除默认端口且不带 path 的 canonical origin，并精确属于允许集合；
 3. 拒绝缺失、重复或值为 `null` 的 `Origin`；本 profile 不定义无 Origin 的 native 旁路；
 4. 不从 URL query、cookie fallback 或 `Sec-WebSocket-Protocol` 接受长期 bearer。
 
@@ -172,7 +172,7 @@ detached proof 的 domain separation：它以
 状态，不能用 process-local map。proof 重放、connection id/nonce/origin/htu/ath 不匹配或
 认证超时均以 policy failure 关闭连接。
 
-认证成功后服务端发送 `welcome`，至少包含 `connection_id`、实际 limits 与 heartbeat
+认证成功后服务端发送 `welcome`，至少包含 实际 limits 与 heartbeat
 interval。认证完成前双方不得发送/接受 `open`、`data` 或业务 control frame。
 
 Session 临近过期时服务端可发 `reauth_required`；它建立一条新的上述 challenge record。
@@ -222,15 +222,15 @@ frame，不依赖 WebSocket reason string 传递完整诊断。
   "operation_id": "ak.self.account.stream.subscribe.v1",
   "parameters": {
     "after": "ak:cursor:opaque",
-    "catchup": true
+    "catchup_requested": true
   }
 }
 ```
 `open` 是按 operation discriminator 闭合的 union：
 
-- account：`parameters={after?,catchup?,filter?,wait_for?}`；`filter` 只有
-  `realm_ids/stream_refs/max_window_event_count/lazy_load_members/include_redundant_members`；Event kind 与 Strand 展示过滤由客户端在完整 Commit 链上完成；
-- events：`parameters={stream_refs?,actor_ids?,after?,catchup?}`，`stream_refs` / `actor_ids` 至少一个出现。显式流为最多 64 个互异的完整 StreamRef，按账号过滤的同一授权边界独立选择。仅指定 Actor 不选择私人流。`actor_ids` 为完整 canonical `ActorId` 对象数组，不接受裸 DID；
+- account：`parameters={after?,catchup_requested?,filter?,wait_for?}`；`filter` 只有
+  `realm_ids/stream_refs/max_window_event_count/member_lazy_loading_requested/include_redundant_members`；Event kind 与 Strand 展示过滤由客户端在完整 Commit 链上完成；
+- events：`parameters={stream_refs?,actor_ids?,after?,catchup_requested?,include_authority_signatures?}`，`stream_refs` / `actor_ids` 至少一个出现。显式流为最多 64 个互异的完整 StreamRef，按账号过滤的同一授权边界独立选择。仅指定 Actor 不选择私人流。`actor_ids` 为完整 canonical `ActorId` 对象数组，不接受裸 DID；
 - signal：`parameters={}`。
 
 这些字段与 canonical HTTP operation 的 query/header 语义一致；`wait_for` 对应
@@ -246,7 +246,7 @@ frame/parameter family 不匹配时 MUST 为
 不得从参数 shape、无版本别名或相邻版本推导。连接级 challenge/welcome 不选择业务
 operation，不适用该字段。
 
-成功后返回 `opened`，其中 `operation_id` 必须与 pending `open` 精确相同。重复 id 返回
+成功后返回 `opened`，由当前连接唯一的 `channel_id` 关联未决 open，安装冻结的操作与过滤器。未请求、重复或已关闭的 id 不得恢复旧状态。重复 id 返回
 channel-scoped `error(code="conflict")`；该 id 仍永久占用。超过 `max_channel_count` 返回
 `rate_limited`，不得驱逐现有 channel。
 
@@ -271,10 +271,10 @@ limit 内一致执行。
 | --- | --- |
 | `ak.self.account.stream.subscribe.v1` | `AccountSubscribeFrame` |
 | `ak.self.committed_event.stream.subscribe.v1` | canonical `EventsSubscribeFrame` |
-| `ak.self.signal.stream.subscribe.v1` | `SignalStreamFrame` 中 `kind=signal` |
+| `ak.self.signal.stream.subscribe.v1` | `data.payload` 直接承载 `SignalEnvelope`，同帧必须同时携带 `delivery_authority` |
 
-`data.payload` 只接受 account `delta`、events `committed_event` 或 Signal `signal`；`control` 的
-`frame_scope="channel"` 只承载对应 operation 已定义的 heartbeat/drain/dropped/resync_required/unauthorized/
+`data.payload` 只接受 account `delta`、events `committed_event` 或 Signal 原始信封。仅 Signal 分支必须有同级 `delivery_authority`，按同一可信投递切点逐条核验，禁止独立缓存或跨帧借用。物理连接从 challenge 建立并保存标识，welcome 和续认证挑战不回显标识，续认证严格复用该连接标识配合新 nonce，禁止跨连接移植。
+由 `channel_id` 是否存在区分 channel 和 connection 控制或错误。带该字段的 control 只承载对应 operation 已定义的 heartbeat/drain/dropped/resync_required/unauthorized/
 checkpoint/catchup_complete/epoch_rotation/quarantined（仅影响可披露的确切流）/call_media_lease（仅内存使用）等 control payload，均不得推进无关位置。接收方先由 channel state 取得 operation，再用该
 operation 的 canonical payload schema 与已打开的订阅过滤验证；仅仅匹配其它 operation 的 union branch 或不属于已选流的事件仍必须
 拒绝并关闭该 channel。connection-scoped `control` 只接受 closed drain payload
@@ -396,4 +396,4 @@ channel-scoped 拒绝合同。
 runner **MUST** 真正 materialize 每个 case 的 mutation，mutation 指向的 carrier 不存在时
 **MUST** 判为 fixture 失败，而不是跳过该 case。
 
-Account open 的 filter、realm_list_parameters、replace_filter 与按需 baseline 完全复用 [client-sync §2.3](./client-sync.md#23-按需列表详情与分段-baselinenormative)。filter 使用 realm_ids，不接受旧 realms 别名；channel 重开不能清空账号全局进度。
+Account open 的 filter、realm_list_parameters、filter_replaced 与按需 baseline 完全复用 [client-sync §2.3](./client-sync.md#23-按需列表详情与分段-baselinenormative)。filter 使用 realm_ids，不接受旧 realms 别名；channel 重开不能清空账号全局进度。

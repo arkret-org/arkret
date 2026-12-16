@@ -258,7 +258,7 @@
           "uniqueItems": true
         },
         "event_set_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         "max_hlc": {
           "$ref": "#/$defs/hlc"

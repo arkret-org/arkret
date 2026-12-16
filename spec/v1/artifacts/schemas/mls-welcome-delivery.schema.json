@@ -8,10 +8,10 @@
   "required": [
     "welcome_id",
     "effective_scope",
-    "commit_event_ref",
+    "commit_event_id",
     "recipient_actor_id",
     "recipient_endpoint",
-    "keypackage_claim_ref",
+    "keypackage_claim_id",
     "ciphertext_base64url",
     "producer_proof"
   ],
@@ -22,7 +22,7 @@
     "effective_scope": {
       "$ref": "./event-payload.schema.json#/$defs/mls_effective_scope"
     },
-    "commit_event_ref": {
+    "commit_event_id": {
       "$ref": "./common-ids.schema.json#/$defs/event_id"
     },
     "recipient_actor_id": {
@@ -31,7 +31,7 @@
     "recipient_endpoint": {
       "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
     },
-    "keypackage_claim_ref": {
+    "keypackage_claim_id": {
       "type": "string",
       "pattern": "^ak:keypackage_claim:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },

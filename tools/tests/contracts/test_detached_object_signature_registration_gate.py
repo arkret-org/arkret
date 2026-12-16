@@ -73,7 +73,7 @@ class DetachedObjectSignatureRegistrationGateTest(unittest.TestCase):
         self.assertEqual(self.errors_after(lambda _: None), [])
 
     def test_p01_enum_def_host_ref_and_row_are_closed(self) -> None:
-        self.assert_red(lambda d: d["signature_schema"]["properties"]["context"]["enum"].pop(), "context enum")
+        self.assert_red(lambda d: d["signature_schema"]["properties"].update(context={"type": "string"}), "wire detached-object-signature")
 
     def test_p02_seventh_or_wrong_primitive_is_rejected(self) -> None:
         self.assert_red(lambda d: self.row(d, "ak.stream_commit_signature.v1").__setitem__("primitive", "canonical_json_sha256"), "primitive")
@@ -121,14 +121,14 @@ class DetachedObjectSignatureRegistrationGateTest(unittest.TestCase):
                 self.assert_red(lambda d, context=context: self.case(d, context)["authority_basis"].__setitem__("authorized_verification_method", "did:webvh:wrong:wrong.example#key"), "authority_basis")
 
     def test_p13_context_substitution_is_rejected_even_without_resigning(self) -> None:
-        self.assert_red(lambda d: self.case(d, "ak.stream_commit_signature.v1")["host_object"]["signature"].__setitem__("context", "ak.realm_snapshot_signature.v1"), "carrier context")
+        self.assert_red(lambda d: self.case(d, "ak.stream_commit_signature.v1")["host_object"]["signature"].__setitem__("context", "ak.realm_snapshot_signature.v1"), "wire signature carrier must omit context")
 
     def test_p14_cross_family_signature_move_is_rejected(self) -> None:
         def mutate(d: dict) -> None:
             commit = self.case(d, "ak.stream_commit_signature.v1")
             snapshot = self.case(d, "ak.realm_snapshot_signature.v1")
             snapshot["host_object"]["signature"] = copy.deepcopy(commit["host_object"]["signature"])
-        self.assert_red(mutate, "carrier context")
+        self.assert_red(mutate, "expected_sig differs from the host carrier")
 
     def test_p15_handoff_old_and_new_share_one_digest_and_distinct_keys(self) -> None:
         self.assert_red(lambda d: self.case(d, "ak.realm_authority_handoff_new_acceptance_signature.v1").__setitem__("expected_signed_digest", "sha256:" + "f" * 64), "handoff old and new")
@@ -146,7 +146,7 @@ class DetachedObjectSignatureRegistrationGateTest(unittest.TestCase):
         for name in ("admission", "offer", "confirmation"):
             definition="realm_actor_content_backup_"+name+"_signature"
             def mutate(document, definition=definition):
-                document["signature_schema"]["$defs"][definition]["allOf"][1]["properties"]["context"]["const"]="ak.realm_actor_material_signature.v1"
+                document["signature_schema"]["$defs"][definition]["$ref"]="#/$defs/realm_actor_material_signature"
             with self.subTest(name=name):self.assert_red(mutate,"native detached branch")
 
 

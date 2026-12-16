@@ -15,7 +15,6 @@ from tools.checks import check_operation_completeness as completeness
 from tools.checks import check_operation_string_classification as strings
 from tools.checks import check_property_presence as presence
 from tools.checks import check_schema_consumer_coverage as coverage
-from tools.pipeline.refresh_normative_clause_digests import refresh
 from tools.artifact_lint import schemas
 from tools.artifact_lint.core import Lint
 from tools.artifact_lint.prose import render_release_readiness_counts
@@ -81,7 +80,7 @@ class DerivedChecksTests(unittest.TestCase):
             with patch.object(schemas, "ARTIFACTS", artifacts), patch.object(event_refs, "SCHEMAS", schema_dir):
                 schemas.check_event_reference_inventory(lint)
             self.assertTrue(any("prev_refs is retired" in error for error in lint.errors))
-            self.assertTrue(any("previous_commit_ref is required" in error for error in lint.errors))
+            self.assertTrue(any("previous_commit_id is required" in error for error in lint.errors))
 
     def test_release_counts_update_idempotently_and_reject_malformed_rows(self):
         text = "| Schema | 1 | source |\n\n" + chr(96) + "profile_sets" + chr(96) + " (3)\n"
@@ -93,34 +92,6 @@ class DerivedChecksTests(unittest.TestCase):
             with self.subTest(broken=broken), self.assertRaisesRegex(ValueError, "exactly one"):
                 render_release_readiness_counts(broken, expected)
 
-
-    def test_clause_digest_refresh_requires_named_reviewed_clauses(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            source = root / "spec/v1/zh/example.md"
-            source.parent.mkdir(parents=True)
-            source.write_text("# One\n\nNormative prose.\n", encoding="utf-8")
-            path = root / "spec/v1/artifacts/registry/normative-clause-registry.json"
-            path.parent.mkdir(parents=True)
-            rows = [
-                {"clause_id": "AK-NC-001", "source_anchor": "spec/v1/zh/example.md#one",
-                 "section_digest": "old-a", "evidence_refs": ["ak.vector.example.v1"]},
-                {"clause_id": "AK-NC-002", "source_anchor": "spec/v1/zh/example.md#missing",
-                 "section_digest": "old-b"},
-            ]
-            original = json.dumps({"clauses": rows})
-            path.write_text(original, encoding="utf-8")
-            changes = refresh(root, ["AK-NC-001"])
-            self.assertEqual(path.read_text(encoding="utf-8"), original)
-            self.assertEqual(changes[0][:2], ("AK-NC-001", "old-a"))
-            self.assertTrue(changes[0][2].startswith("sha256:"))
-            with self.assertRaisesRegex(ValueError, "source anchor does not exist"):
-                refresh(root, ["AK-NC-001", "AK-NC-002"], write=True)
-            self.assertEqual(path.read_text(encoding="utf-8"), original)
-            refresh(root, ["AK-NC-001"], write=True)
-            updated = json.loads(path.read_text(encoding="utf-8"))["clauses"]
-            self.assertEqual(updated, [{**rows[0], "section_digest": changes[0][2]}, rows[1]])
-            self.assertEqual(refresh(root, ["AK-NC-001"], write=True), [])
 
     def test_profile_dependency_graph_is_deterministic_and_rejects_cycles_or_duplicates(self):
         import tools.artifact_pipeline as pipeline
@@ -152,9 +123,6 @@ class DerivedChecksTests(unittest.TestCase):
             (artifacts / "profiles/conformance-profiles.json").write_text(
                 json.dumps(profiles_doc), encoding="utf-8"
             )
-            (artifacts / "registry/profiles-dependency-graph.json").write_text(
-                json.dumps(payload), encoding="utf-8"
-            )
             lint = Lint()
             with patch.object(prose, "ARTIFACTS", artifacts):
                 prose.check_profile_dependency_graph(lint)
@@ -162,13 +130,10 @@ class DerivedChecksTests(unittest.TestCase):
 
             # Duplicate edge must fail exact check.
             dup_payload = {**payload, "edges": payload["edges"] * 2}
-            (artifacts / "registry/profiles-dependency-graph.json").write_text(
-                json.dumps(dup_payload), encoding="utf-8"
-            )
             parse_json_file.cache_clear()
             read_text.cache_clear()
             lint = Lint()
-            with patch.object(prose, "ARTIFACTS", artifacts):
+            with patch.object(prose, "ARTIFACTS", artifacts), patch.object(pipeline, "profiles_dependency_graph_payload", return_value=dup_payload):
                 prose.check_profile_dependency_graph(lint)
             self.assertTrue(any("edges drift" in err for err in lint.errors))
 
@@ -181,9 +146,6 @@ class DerivedChecksTests(unittest.TestCase):
             }
             (artifacts / "profiles/conformance-profiles.json").write_text(
                 json.dumps(cyclic), encoding="utf-8"
-            )
-            (artifacts / "registry/profiles-dependency-graph.json").write_text(
-                json.dumps(pipeline.profiles_dependency_graph_payload(cyclic)), encoding="utf-8"
             )
             parse_json_file.cache_clear()
             read_text.cache_clear()

@@ -120,7 +120,7 @@
     },
     "applet_install_handle": {
       "$ref": "#/$defs/bounded_non_typed_identifier",
-      "description": "One Applet install operation lifecycle under the exact caller, applet_id and service_id. This response handle does not identify an independent authorization object: registration_event_ref, registration_epoch and the accepted capability/E2EE authorization references prove the installed state. It must not select authorization, replace the registration coordinate, or deduplicate an Event by itself."
+      "description": "One Applet install operation lifecycle under the exact caller, applet_id and service_id. This response handle does not identify an independent authorization object: registration_event_id, registration_epoch and the accepted capability/E2EE authorization references prove the installed state. It must not select authorization, replace the registration coordinate, or deduplicate an Event by itself."
     },
     "agent_rejection_handle": {
       "$ref": "#/$defs/bounded_non_typed_identifier",
@@ -130,7 +130,7 @@
       "$ref": "#/$defs/bounded_non_typed_identifier",
       "description": "Organization endorsement audit lineage under exact (realm_id, organization_id, relationship). statement_id, supersedes_statement_id and revokes_statement_id use the same opaque profile and retain that same scope. They correlate audit/replacement/revocation records, not an external SIWE/OIDC identity or the current-state subject. Authority comes from the original signed Event, accepted organization control and current relationship cut; a handle alone grants no authority and never replaces Event deduplication."
     },
-    "arkret_digest": {
+    "prefixed_digest": {
       "type": "string",
       "pattern": "^(sha256|blake3):[0-9a-f]{64}$"
     },

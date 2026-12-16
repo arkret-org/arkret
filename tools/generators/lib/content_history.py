@@ -99,7 +99,7 @@ def verify_local_message_binding(intent, original_event, actual_producer):
     content = intent["content"]
     context = content["encryption_context"]
     expected_actor = original_event.get("executed_by", original_event["actor_id"])
-    if (content["kind"] != "mls" or context["scheme"] != SCHEME
+    if (content["kind"] != "mls" or context["encryption_profile"] != SCHEME
             or context["effective_scope"] != original_event["scope_ref"]
             or context["producer"] != actual_producer
             or actual_producer["actor_id"] != expected_actor
@@ -111,18 +111,18 @@ def verify_local_message_binding(intent, original_event, actual_producer):
     if "encrypted_metadata" in content:
         envelopes.append(content["encrypted_metadata"])
     for envelope in envelopes:
-        if (envelope["encryption_scheme"] != context["scheme"]
+        if (envelope["encryption_profile"] != context["encryption_profile"]
                 or any(envelope["encryption_context"][field] != body["encryption_context"][field]
-                       for field in ["epoch", "group_state_ref", "root_ref"])):
+                       for field in ["epoch", "group_state_event_id", "root_ref"])):
             raise ValueError("local encrypted message mixes construction or original group state")
     if len({e["encryption_context"]["content_key_salt"] for e in envelopes}) != len(envelopes):
         raise ValueError("local encrypted content slots reuse the same key derivation domain")
 
 
-def aad(outer_event, envelope, context):
+def aad(outer_event, envelope):
     frozen = content_outer_event(outer_event)
     metadata = {k: v for k, v in envelope.items() if k != "ciphertext"}
-    return jcs({"outer_event": frozen, "envelope": metadata, "content_context": context})
+    return jcs({"outer_event": frozen, "envelope": metadata})
 
 
 def _hkdf_expand(prk, info, length):
@@ -187,7 +187,7 @@ def mnemonic_backup_key(mnemonic, passphrase=""):
 
 
 def grant_header(grant, selector):
-    fields = ("recipient", "recipient_hpke_key_base64url", "recipient_key_event_ref", "history_cut", "expires_at")
+    fields = ("recipient", "recipient_hpke_key_base64url", "recipient_key_event_id", "history_cut", "expires_at")
     return jcs({**{k: grant[k] for k in fields}, "selector": selector})
 
 
@@ -209,7 +209,7 @@ def qualify_history_request(request, signer_actor, signer_endpoint, signer_autho
     if set(request) != fields or not current_read or request["recipient"] != current_leaf:
         raise ValueError("not the exact current readable endpoint")
     recipient = request["recipient"]
-    if (recipient["actor_id"], recipient["endpoint"], recipient["authorization_event_ref"]) != (
+    if (recipient["actor_id"], recipient["endpoint"], recipient["authorization_event_id"]) != (
             signer_actor, signer_endpoint, signer_authorization):
         raise ValueError("request signer differs from native leaf ownership")
     moment = lambda value: datetime.fromisoformat(value.replace("Z", "+00:00"))
@@ -233,7 +233,7 @@ def qualify_history_grant(grant, accepted_request_ref, accepted_request,
 
     This is not the current-holder archival scan of historical PCR originals.
     """
-    fields = {"recipient", "recipient_hpke_key_base64url", "recipient_key_event_ref",
+    fields = {"recipient", "recipient_hpke_key_base64url", "recipient_key_event_id",
               "history_cut", "expires_at", "entries"}
     if "current_list_space_ids" in accepted_request:
         fields.add("sealed_list_titles_base64url")
@@ -244,7 +244,7 @@ def qualify_history_grant(grant, accepted_request_ref, accepted_request,
         raise ValueError("empty historical key grant")
     if set(grant) != fields or not issuer_disclose or not selection_authorized:
         raise ValueError("no current disclosure authority for this selection")
-    if grant["recipient_key_event_ref"] != accepted_request_ref or any(
+    if grant["recipient_key_event_id"] != accepted_request_ref or any(
             grant[key] != accepted_request[key] for key in
             ("recipient", "recipient_hpke_key_base64url", "history_cut", "expires_at")):
         raise ValueError("grant differs from its original accepted request")
@@ -255,17 +255,17 @@ def qualify_history_grant(grant, accepted_request_ref, accepted_request,
 
 def verify_backup_signer_scope(envelope, verified_purposes):
     """Check an Agent deposit against locally verified genesis facts, never wire hints."""
-    if "agent_authorization_event_ref" not in envelope["signature_proof"]:
+    if "agent_authorization_event_id" not in envelope["signature_proof"]:
         return
     for item in envelope["contents"]:
         context = item["root_context"]
         scope = context["effective_scope"]
-        key = (scope["realm_id"], context["genesis_event_ref"])
+        key = (scope["realm_id"], context["genesis_event_id"])
         if scope["kind"] != "realm" or verified_purposes.get(key) != "sidecar":
             raise ValueError("Agent deposits require verified Sidecar genesis")
 
 
-def coverage_pages(scope, genesis, cut, entries, backup_refs):
+def coverage_pages(scope, genesis, cut, entries, backup_ids):
     positions = [row["source"]["stream_position"] for row in entries]
     if positions != list(range(cut["stream_position"] + 1)):
         raise ValueError("coverage is not the exact genesis-to-cut prefix")
@@ -281,9 +281,9 @@ def coverage_pages(scope, genesis, cut, entries, backup_refs):
         selected = []
         for row in entries[offset:offset + 256]:
             selected.append({"source": row["source"], "root_refs": sorted(set(row["root_refs"])), "blob_refs": sorted(set(row["blob_refs"]))})
-        refs = sorted({ref for row in selected for ref in backup_refs[row["source"]["event_id"]]})
-        page = {"effective_scope": scope, "genesis_event_ref": genesis, "cut": cut, "entries": selected,
-                "backup_refs": refs, "previous_page_digest": previous}
+        refs = sorted({ref for row in selected for ref in backup_ids[row["source"]["event_id"]]})
+        page = {"effective_scope": scope, "genesis_event_id": genesis, "cut": cut, "entries": selected,
+                "backup_ids": refs, "previous_page_digest": previous}
         page["page_digest"] = "sha256:" + hashlib.sha256(jcs(page)).hexdigest()
         pages.append(page)
         previous = page["page_digest"]
@@ -292,7 +292,7 @@ def coverage_pages(scope, genesis, cut, entries, backup_refs):
 
 def inventory_digest(inventory):
     entries = inventory["entries"]
-    if any(set(row) != {"effective_scope", "genesis_event_ref"} for row in entries):
+    if any(set(row) != {"effective_scope", "genesis_event_id"} for row in entries):
         raise ValueError("inventory entry must be an exact scope and genesis pair")
     keys = [jcs(row) for row in entries]
     if keys != sorted(set(keys)):
@@ -301,15 +301,15 @@ def inventory_digest(inventory):
 
 
 def cleanup_digest(inventory, results):
-    expected = [(x["effective_scope"], x["genesis_event_ref"]) for x in inventory["entries"]]
+    expected = [(x["effective_scope"], x["genesis_event_id"]) for x in inventory["entries"]]
     facts = [x.get("retirement_proof", x) for x in results]
-    actual = [(x.get("effective_scope"), x.get("genesis_event_ref")) for x in facts]
+    actual = [(x.get("effective_scope"), x.get("genesis_event_id")) for x in facts]
     if actual != expected:
         raise ValueError("missing, reordered or unfinished cleanup")
     for entry, result in zip(inventory['entries'], results):
         if result.get('state') == 'rekeyed':
             if (result.get('remaining_old_leaf_count') != 0 or not result.get('root_refs')
-                    or not isinstance(result.get('backup_refs'), list) or 'winning_commit' not in result
+                    or not isinstance(result.get('backup_ids'), list) or 'winning_commit' not in result
                     or 'retirement_proof' in result):
                 raise ValueError('unfinished rekeyed cleanup')
         elif result.get('retirement_proof', {}).get('state') in {'removed', 'terminated'}:
@@ -319,7 +319,7 @@ def cleanup_digest(inventory, results):
                     or proof.get('replacement') != inventory['replacement']
                     or proof.get('inventory_digest') != inventory_digest(inventory)
                     or proof.get('inventory_entry_digest') != digest(entry)
-                    or any(proof.get(k) != entry[k] for k in ('effective_scope', 'genesis_event_ref'))
+                    or any(proof.get(k) != entry[k] for k in ('effective_scope', 'genesis_event_id'))
                     or 'signature' not in proof):
                 raise ValueError('retirement does not bind the exact inventory entry')
         else:
@@ -343,7 +343,7 @@ def verify_preparation_resource(resource, authorization, replacement, pcr_cut, p
         raise ValueError("unknown preparation state")
     if set(resource) != expected:
         raise ValueError("missing or extra preparation fields")
-    if replacement["actor_id"].get("kind") != "account" or replacement["authorization_event_ref"] != authorization:
+    if replacement["actor_id"].get("kind") != "account" or replacement["authorization_event_id"] != authorization:
         raise ValueError("wrong native replacement source")
     if resource["replacement"] != replacement or resource["pcr_cut"] != pcr_cut:
         raise ValueError("preparation differs from original episode")
@@ -353,11 +353,17 @@ def verify_preparation_resource(resource, authorization, replacement, pcr_cut, p
             raise ValueError("prepared inventory cannot roll back or rebind")
 
 
+def ciphertext_digest(envelope):
+    return "sha256:" + hashlib.sha256(unb64(envelope["ciphertext"])).hexdigest()
+
+
 def verify_root_index(envelope, plaintext):
-    for field in ("backup_id", "backup_kind", "series_id", "series_sequence"):
+    if plaintext["backup_kind"] != "secret_storage":
+        raise ValueError("invalid backup kind")
+    for field in ("backup_id", "series_id", "series_sequence"):
         if envelope[field] != plaintext[field]:
             raise ValueError("backup identity mismatch")
-    items = plaintext["items"]
+    items = plaintext["secret_entries"]
     if len({x["secret_id"] for x in items}) != len(items):
         raise ValueError("duplicate secret id")
     projection = []
@@ -401,7 +407,9 @@ def authorize_history_read(proof, challenge, current, source, envelope):
         raise ValueError("retired backup custody fields")
     if source["subject_actor_id"] != current["actor_id"] or envelope["actor_id"] != current["actor_id"]:
         raise ValueError("wrong subject")
-    for field in ("backup_id", "series_id", "ciphertext_digest"):
+    if proof["ciphertext_digest"] != ciphertext_digest(envelope):
+        raise ValueError("wrong immutable ciphertext")
+    for field in ("backup_id", "series_id"):
         if proof[field] != envelope[field]:
             raise ValueError("wrong immutable object")
     history = proof["content_history"]
@@ -411,7 +419,7 @@ def authorize_history_read(proof, challenge, current, source, envelope):
     available = {row.get("root_ref") for row in envelope["contents"] if row["item_kind"] == "content_epoch_root"}
     if not requested or not requested <= set(source["protection"]["root_refs"]) or not requested <= available:
         raise ValueError("unprotected or missing root")
-    if envelope["backup_id"] not in source["protection"]["backup_refs"] and envelope["backup_id"] not in source.get("retained_replacement_backup_refs", []):
+    if envelope["backup_id"] not in source["protection"]["backup_ids"] and envelope["backup_id"] not in source.get("retained_replacement_backup_refs", []):
         raise ValueError("unverified substitute block")
     signed = {**proof, "signature_proof": {k: v for k, v in proof["signature_proof"].items() if k != "signature"}}
     Ed25519PublicKey.from_public_bytes(unb64(current["public_key_base64url"])).verify(unb64(proof["signature_proof"]["signature"]), jcs(signed))
@@ -475,15 +483,15 @@ def verify_recovery_source(record, origin_key):
         raise ValueError("wrong original producer actor")
     if source["replacement"]["actor_id"].get("kind") != "account" or origin_key["station_id"] != source["replacement"]["actor_id"]["account_id"]["station_id"]:
         raise ValueError("origin is not the original owning Account Station")
-    if source["signature"]["kid"] != origin_key["verification_method"] or source["verification_method"] != origin_key["verification_method"]:
+    if source["signature"]["verification_method"] != origin_key["verification_method"] or source["verification_method"] != origin_key["verification_method"]:
         raise ValueError("wrong original origin method")
     Ed25519PublicKey.from_public_bytes(unb64(origin_key["public_key_base64url"])).verify(
         unb64(source["signature"]["signature"]), b"ak.mls.recovery_source.v1\n" + jcs({k: v for k, v in source.items() if k != "signature"}))
-    checks = {"event_ref": event["event_id"], "replacement": binding["replacement"], "effective_scope": event["scope_ref"],
-              "base_group_state_ref": payload["base_group_state_ref"], "previous_epoch": payload["previous_epoch"], "inventory_digest": binding["inventory_digest"]}
+    checks = {"event_id": event["event_id"], "replacement": binding["replacement"], "effective_scope": event["scope_ref"],
+              "base_group_state_event_id": payload["base_group_state_event_id"], "previous_epoch": payload["previous_epoch"], "inventory_digest": binding["inventory_digest"]}
     if any(source[k] != value for k, value in checks.items()):
         raise ValueError("recovery source differs from original submission")
-    if binding["authorization_event_ref"] != binding["replacement"]["authorization_event_ref"] or binding["base_group_state_ref"] != payload["base_group_state_ref"] or binding["expected_epoch"] != payload["previous_epoch"]:
+    if binding["authorization_event_id"] != binding["replacement"]["authorization_event_id"] or binding["base_group_state_event_id"] != payload["base_group_state_event_id"] or binding["expected_epoch"] != payload["previous_epoch"]:
         raise ValueError("inconsistent original recovery binding")
     parse_time = lambda value: datetime.fromisoformat(value.replace("Z", "+00:00"))
     issued, expiry, accepted = map(parse_time, (source["attested_at"], source["expires_at"], record["covering_commit"]["committed_at"]))
@@ -495,17 +503,17 @@ def verify_recovery_source(record, origin_key):
     fact = record["producer_signer_fact"]
     if fact.get("kind") == "agent_runtime":
         valid_time = parse_time(fact["accepted_at"]) == accepted
-        actor, public, authorization, event_ref = fact["actor_id"], fact["public_key_base64url"], fact["authorization_event_ref"], fact["event_ref"]
+        actor, public, authorization, event_id = fact["actor_id"], fact["public_key_base64url"], fact["authorization_event_id"], fact["event_id"]
         if source["replacement"]["endpoint"] != {"kind": "agent_runtime", "verification_method": fact["verification_method"]}:
             raise ValueError("Agent recovery cannot use a Device endpoint")
     elif "device_id" in fact:
         valid_time = parse_time(fact["accepted_at"]) <= issued
-        actor, public, authorization, event_ref = fact["actor"], fact["key"]["public_key_base64url"], fact["key"]["authorization_ref"]["event_id"], fact["event_id"]
+        actor, public, authorization, event_id = fact["actor"], fact["key"]["public_key_base64url"], fact["key"]["authorization_ref"]["event_id"], fact["event_id"]
         if source["replacement"]["endpoint"] != {"kind": "device", "device_id": fact["device_id"]}:
             raise ValueError("wrong original device endpoint")
     else:
         raise ValueError("unsupported recovery producer")
-    if actor != source["replacement"]["actor_id"] or public != source["replacement"]["signature_key_base64url"] or authorization != source["replacement"]["authorization_event_ref"] or event_ref != source["event_ref"] or fact["verification_method"] != event["producer_proof"]["verification_method"] or not valid_time:
+    if actor != source["replacement"]["actor_id"] or public != source["replacement"]["signature_key_base64url"] or authorization != source["replacement"]["authorization_event_id"] or event_id != source["event_id"] or fact["verification_method"] != event["producer_proof"]["verification_method"] or not valid_time:
         raise ValueError("original signer fact differs from origin endpoint proof")
 
 

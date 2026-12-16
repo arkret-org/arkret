@@ -88,7 +88,7 @@ def project(prior, row, axis, index, issuer_key):
 def participant(call_id, actor, serial):
     value = {'actor_id': copy.deepcopy(actor), 'endpoint': {'kind': 'device', 'device_id': DEVICE}, 'joined_at': T,
              'participant_id': 'ak:rtc_participant:01964137-0000-7000-8000-' + f'{serial:012d}',
-             'focus_id': 'fra-1', 'media': {'audio': True, 'video': False, 'screen': False}}
+             'focus_id': 'fra-1', 'media': {'audio_enabled': True, 'video_enabled': False, 'screen_share_enabled': False}}
     binding = {'expires_at': '2026-09-20T00:10:00.000Z', 'issuer_kid': ISSUER_VM}
     fields = {k: value[k] for k in ('actor_id', 'endpoint', 'participant_id', 'focus_id', 'media')}
     fields.update(scope_ref=STREAM, call_id=call_id, **binding)
@@ -128,7 +128,7 @@ def event(payload, position, kind='ak.call.state', authorization_ref=None, servi
 
 
 def sign_snapshot(snapshot):
-    snapshot = dict(snapshot, purpose='full_recovery')
+    snapshot = dict(snapshot, snapshot_kind='full_recovery')
     unsigned = {k: v for k, v in snapshot.items() if k not in ('snapshot_id', 'signature')}
     value = {'snapshot_id': typed_id('realm_snapshot', unsigned), **unsigned}
     signature, _ = make_signature('ak.realm_snapshot_signature.v1', value, OLD_VM, KEY_A_SEED)
@@ -144,7 +144,7 @@ def capture_fixture(call_id, previous):
     recording_source = {
         'boundary': 'Qualified public winning MLS state and public exporter secret for reference bytes; not native MLS, authority, storage or HTTP proof.',
         'effective_scope': call_scope,
-        'genesis_event_ref': typed_id('event', {'fixture': 'recording_mls_genesis', 'scope_ref': call_scope}),
+        'genesis_event_id': typed_id('event', {'fixture': 'recording_mls_genesis', 'scope_ref': call_scope}),
         'group_state_event_ref': typed_id('event', {'fixture': 'recording_winning_mls_state', 'scope_ref': call_scope, 'epoch': '7'}),
         'epoch': '7', 'focus_id': 'fra-1', 'exporter_secret': b64u(bytes(range(80, 112))),
     }
@@ -152,18 +152,18 @@ def capture_fixture(call_id, previous):
     recording_kat = None
     transcript_kat = None
     root_ref = {'kind': 'realm_root', 'realm_id': REALM,
-                'authority_event_ref': typed_id('event', {'fixture': 'capture_authority'}),
+                'authority_event_id': typed_id('event', {'fixture': 'capture_authority'}),
                 'authority_generation': '1'}
     grant_body = {'schema': 'ak.schema.capability.v1', 'realm_id': REALM,
-                  'issuer_id': ACTOR, 'subject': ACTOR,
+                  'issuer_actor_id': ACTOR, 'subject': ACTOR,
                   'actions': ['ak.call.record', 'ak.call.transcribe'],
                   'resources': [{'kind': 'realm', 'realm_id': REALM}], 'constraints': [],
                   'issued_at': T, 'issuer_authority_refs': [root_ref]}
     grant_event = event({'grant': grant_body}, 19, 'ak.capability.grant')
     grant_id = grant_event['event_id'].replace('ak:event:', 'ak:grant:')
     grant_core = {'stream_ref': STREAM, 'stream_position': 19,
-                  'previous_commit_ref': previous, 'event_ref': grant_event['event_id'],
-                  'governance_generation': '1', 'authority_ref': root_ref['authority_event_ref'],
+                  'previous_commit_id': previous, 'event_id': grant_event['event_id'],
+                  'governance_generation': '1', 'authority_ref': root_ref['authority_event_id'],
                   'committed_at': grant_event['created_at']}
     grant_commit = {'commit_id': typed_id('stream_commit', grant_core), **grant_core}
     grant_commit['signature'], _ = make_signature('ak.stream_commit_signature.v1', grant_commit, OLD_VM, KEY_A_SEED)
@@ -177,7 +177,7 @@ def capture_fixture(call_id, previous):
                                for capture in ('recording', 'transcript'))
         ev = event({'call_id': call_id, **payload}, position, kind, authorization_ref=grant_id if kind == 'ak.call.recording.start' or service_producer else None, service_producer=service_producer)
         core = {'stream_ref': STREAM, 'stream_position': position,
-                'previous_commit_ref': previous, 'event_ref': ev['event_id'],
+                'previous_commit_id': previous, 'event_id': ev['event_id'],
                 'governance_generation': "1", 'authority_ref': typed_id('event', {'fixture': 'capture_authority'}),
                 'committed_at': ev['created_at']}
         commit = {'commit_id': typed_id('stream_commit', core), **core}
@@ -212,7 +212,7 @@ def capture_fixture(call_id, previous):
         metadata = {'retention': {'consent_confirmed': True, 'retention_expires_at': '2027-09-20T00:00:00.000Z'}}
         metadata = {'key_ref': copy.deepcopy(key_ref), **metadata}
         opening = append({'recording_id': segment, 'capture_producer': producer,
-                          'capture_kind': capture, 'mode': 'audio', 'visible_notice': True,
+                          'capture_kind': capture, 'recording_media_kind': 'audio', 'visible_notice': True,
                           'capture_metadata': metadata},
                          'ak.call.recording.start')
         stopped = append({capture + '_transition': {'recording_id': segment, 'from': 'recording' if capture == 'recording' else 'transcribing', 'to': 'stopped'}})
@@ -233,7 +233,7 @@ def capture_fixture(call_id, previous):
                     'recording_start_event_id': opening['event']['event_id']},
                     'key_ref': copy.deepcopy(key_ref), 'nonce_prefix': b64u(bytes(range(19))), 'segment_bytes': 1024},
                 'retention': copy.deepcopy(opening['event']['payload']['capture_metadata']['retention']),
-                'produced_by': producer, 'recording_initiator_capability_ref': grant_id,
+                'produced_by': producer, 'recording_initiator_capability_grant_id': grant_id,
                 'created_at': rows[-1]['event']['created_at']}
             plaintext = bytes(index % 251 for index in range(1041))
             artifact, expected = seal(plaintext, artifact, opening['event'], recording_source)
@@ -263,7 +263,7 @@ def capture_fixture(call_id, previous):
                     'segment_bytes': 1024},
                 'retention': copy.deepcopy(metadata['retention']),
                 'produced_by': producer,
-                'transcript_initiator_capability_ref': grant_id, 'created_at': rows[-1]['event']['created_at'],
+                'transcript_initiator_capability_grant_id': grant_id, 'created_at': rows[-1]['event']['created_at'],
             }
             plaintext = b'Transcript STREAM conformance. ' * 40
             artifact, expected = seal(plaintext, artifact, opening['event'], recording_source)
@@ -291,7 +291,7 @@ def build_fixture():
         pos = len(rows) + 1
         ev = create if kind == 'ak.call.create' else event({'call_id': call_id, **payload}, pos)
         core = {'stream_ref': STREAM, 'stream_position': pos,
-                'previous_commit_ref': previous, 'event_ref': ev['event_id'],
+                'previous_commit_id': previous, 'event_id': ev['event_id'],
                 'governance_generation': "1", 'authority_ref': create['event_id'], 'committed_at': ev['created_at']}
         commit = {'commit_id': typed_id('stream_commit', core), **core}
         signature, _ = make_signature('ak.stream_commit_signature.v1', commit, OLD_VM, KEY_A_SEED)
@@ -309,7 +309,7 @@ def build_fixture():
         if len(rows) >= 2:
             entries.append({'selector': {'kind': 'call_focus', 'call_id': call_id},
                             'revision': revision(rows[1]['commit']),
-                            'value': {'mode': 'sfu', 'session_focus': 'fra-1'}})
+                            'value': {'call_topology_kind': 'sfu', 'session_focus': 'fra-1'}})
         for axis in ('roster', 'moderation'):
             if axis in axes:
                 entries.append({'selector': {'kind': 'call_' + axis, 'call_id': call_id},
@@ -330,7 +330,7 @@ def build_fixture():
             removal['endpoint'] = {'kind': 'device', 'device_id': DEVICE}
         return {'operation': 'remove_participant', 'removal': removal}
     append({}, 'ak.call.create')
-    append({'focus': {'mode': 'sfu', 'session_focus': 'fra-1'}})
+    append({'focus': {'call_topology_kind': 'sfu', 'session_focus': 'fra-1'}})
     append({'roster_delta': {'operation': 'join', 'participant': participant(call_id, ACTOR, 1)}})
     append({'roster_delta': {'operation': 'join', 'participant': participant(call_id, OTHER, 2)}})
     append({'moderation_delta': remove(OTHER, 'ban')})
@@ -350,8 +350,8 @@ def build_fixture():
         'expected_commit_id': revision(axes['moderation']['last_source']['source_commit'])['commit_id'],
     }}, 12)
     restore_core = {'stream_ref': STREAM, 'stream_position': 12,
-                    'previous_commit_ref': rows[-1]['commit']['commit_id'],
-                    'event_ref': restore_event['event_id'], 'governance_generation': "1",
+                    'previous_commit_id': rows[-1]['commit']['commit_id'],
+                    'event_id': restore_event['event_id'], 'governance_generation': "1",
                     'authority_ref': create['event_id'], 'committed_at': restore_event['created_at']}
     restore_commit = {'commit_id': typed_id('stream_commit', restore_core), **restore_core}
     restore_commit['signature'], _ = make_signature('ak.stream_commit_signature.v1', restore_commit, OLD_VM, KEY_A_SEED)

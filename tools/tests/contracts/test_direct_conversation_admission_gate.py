@@ -242,7 +242,7 @@ class DirectConversationAdmissionGateTest(unittest.TestCase):
 
     def test_signal_event_surface_mixing_fails(self) -> None:
         def mutate(documents: dict) -> None:
-            row = next(r for r in documents[gate.AUTHORITY.resolve()]["sources"] if r["authority_source_id"] == "ak.authority.direct_conversation_participant.v1")
+            row = next(r for r in documents[gate.AUTHORITY.resolve()]["authority_source_registry"]["sources"] if r["authority_source_id"] == "ak.authority.direct_conversation_participant.v1")
             row["event_action_allowlist"].append("ak.typing.broadcast")
 
         self.assertTrue(any("partitions" in e for e in self.run_signal_gate(mutate)))

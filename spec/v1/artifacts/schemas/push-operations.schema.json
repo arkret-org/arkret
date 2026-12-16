@@ -169,9 +169,9 @@
           "$ref": "#/$defs/non_empty_string",
           "description": "Localization key value, only present (and required) when push_hint == \"l10n_key\". MUST be an l10n key token, never plaintext body or any identifying metadata."
         },
-        "evaluation_locus_unresolved": {
+        "evaluation_locus_resolved": {
           "type": "boolean",
-          "description": "Set true when the client has been woken but server-side rule matching is not yet resolved (E2EE client-side rule fallback). Pure local-evaluation signal; carries no metadata. See push-notifications.md §4.5."
+          "description": "Set false when the client has been woken but server-side rule matching is not yet resolved (E2EE client-side rule fallback). Pure local-evaluation signal; carries no metadata. See push-notifications.md §4.5."
         },
         "counts": {
           "$ref": "#/$defs/counts"
@@ -231,9 +231,9 @@
         "push_target_id",
         "wakeup_kind",
         "devices",
-        "event_id",
         "realm_id",
-        "sender_actor_id"
+        "sender_actor_id",
+        "event_id"
       ],
       "properties": {
         "push_target_id": {
@@ -267,9 +267,9 @@
           "$ref": "#/$defs/non_empty_string",
           "description": "Localization key value, only present (and required) when push_hint == \"l10n_key\"."
         },
-        "evaluation_locus_unresolved": {
+        "evaluation_locus_resolved": {
           "type": "boolean",
-          "description": "Set true when the client has been woken but server-side rule matching is not yet resolved. See push-notifications.md §4.5."
+          "description": "Set false when the client has been woken but server-side rule matching is not yet resolved. See push-notifications.md §4.5."
         },
         "counts": {
           "$ref": "#/$defs/counts"
@@ -286,17 +286,17 @@
           },
           "description": "Nonempty unique device_id set. Routes, platform, application and visible-notification opt-in are resolved exclusively from authenticated current device registrations."
         },
-        "event_id": {
-          "$ref": "#/$defs/event_id"
-        },
         "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "strand_id": {
+          "$ref": "#/$defs/strand_id"
         },
         "sender_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
-        "strand_id": {
-          "$ref": "#/$defs/strand_id"
+        "event_id": {
+          "$ref": "#/$defs/event_id"
         },
         "message_id": {
           "$ref": "#/$defs/message_id"
@@ -328,7 +328,8 @@
         "device_id",
         "push_gateway_url",
         "push_key",
-        "request_id"
+        "request_id",
+        "event"
       ],
       "properties": {
         "device_id": {
@@ -363,13 +364,24 @@
         "display_name": {
           "$ref": "string-profiles.schema.json#/$defs/display_text_256"
         },
-        "visible_notification_opt_in": {
+        "visible_notification_opted_in": {
           "type": "boolean",
           "default": false,
           "description": "Receiver device authorization state for ak.profile.push_gateway.visible_notification.v1. Missing or false means this device MUST receive only blind_wakeup output even if the caller service is plaintext-visible; visible metadata requires an explicit per-device opt-in."
         },
         "request_id": {
           "$ref": "./common-ids.schema.json#/$defs/request_id"
+        },
+        "event": {
+          "$ref": "./event-envelope.schema.json",
+          "properties": {
+            "kind": {
+              "const": "ak.device.push_route"
+            },
+            "payload": {
+              "$ref": "./event-payload.schema.json#/$defs/device_push_route_active_shape"
+            }
+          }
         }
       },
       "additionalProperties": false,
@@ -379,7 +391,9 @@
       "type": "object",
       "required": [
         "push_target_id",
-        "registration_id"
+        "registration_id",
+        "revision",
+        "accepted_event_id"
       ],
       "properties": {
         "push_target_id": {
@@ -392,6 +406,14 @@
         },
         "expires_at": {
           "$ref": "#/$defs/timestamp"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "accepted_event_id": {
+          "$ref": "#/$defs/event_id"
         }
       },
       "additionalProperties": false,
@@ -400,11 +422,23 @@
     "push_unregister_device_request_body": {
       "type": "object",
       "required": [
-        "registration_id"
+        "registration_id",
+        "event"
       ],
       "properties": {
         "registration_id": {
           "$ref": "#/$defs/registration_id"
+        },
+        "event": {
+          "$ref": "./event-envelope.schema.json",
+          "properties": {
+            "kind": {
+              "const": "ak.device.push_route"
+            },
+            "payload": {
+              "$ref": "./event-payload.schema.json#/$defs/device_push_route_revoked_shape"
+            }
+          }
         }
       },
       "additionalProperties": false,
@@ -418,7 +452,7 @@
         "device_id",
         "state",
         "push_key",
-        "visible_notification_opt_in"
+        "visible_notification_opted_in"
       ],
       "properties": {
         "registration_id": {
@@ -450,7 +484,7 @@
             }
           ]
         },
-        "visible_notification_opt_in": {
+        "visible_notification_opted_in": {
           "type": "boolean",
           "description": "Exact device opt-in derived by the source Station. False restricts the installation to blind wakeup even when the Gateway also advertises the visible-notification profile."
         },
@@ -568,24 +602,15 @@
       "x-arkret-name-role": "response_body"
     },
     "push_notify_request_body": {
-      "type": "object",
-      "description": "Closed Arkret notify body. Product-private notification bodies, provider adapter payloads, APNs/FCM/WebPush data dictionaries, `content`, `content_*`, `provider_payload`, DND/snooze state, and push-rule plaintext are outside this wire surface and MUST be consumed before this body is built. Provider-facing payloads are reconstructed by the gateway from this closed shape and MUST strip route_tokens / reason_code / event_kind / audit_envelope before provider dispatch.",
-      "required": [
-        "notification"
-      ],
-      "properties": {
-        "notification": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/blind_notification"
-            },
-            {
-              "$ref": "#/$defs/visible_notification"
-            }
-          ]
+      "oneOf": [
+        {
+          "$ref": "#/$defs/blind_notification"
+        },
+        {
+          "$ref": "#/$defs/visible_notification"
         }
-      },
-      "additionalProperties": false
+      ],
+      "description": "Closed Arkret notify body. Product-private notification bodies, provider adapter payloads, APNs/FCM/WebPush data dictionaries, `content`, `content_*`, `provider_payload`, DND/snooze state, and push-rule plaintext are outside this wire surface and MUST be consumed before this body is built. Provider-facing payloads are reconstructed by the gateway from this closed shape and MUST strip route_tokens / reason_code / event_kind / audit_envelope before provider dispatch."
     },
     "push_gateway_submission_outcome": {
       "type": "object",
@@ -688,7 +713,7 @@
     },
     "push_notify_response_body": {
       "type": "object",
-      "description": "Closed notify response. outcomes[] is conserved against notification.devices[]: every input device_id appears exactly once, no device_id appears twice, and no device_id appears that was not requested. A target-level failure is expanded into one same-reason rejected outcome per input device rather than collapsing into a second response shape, so the conservation invariant holds unconditionally. Counts, if a deployment surfaces them, are derived from outcomes[] and are never an independent truth source.",
+      "description": "Closed notify response. outcomes[] is conserved against devices[]: every input device_id appears exactly once, no device_id appears twice, and no device_id appears that was not requested. A target-level failure is expanded into one same-reason rejected outcome per input device rather than collapsing into a second response shape, so the conservation invariant holds unconditionally. Counts, if a deployment surfaces them, are derived from outcomes[] and are never an independent truth source.",
       "required": [
         "push_target_id",
         "outcomes"
@@ -696,7 +721,7 @@
       "properties": {
         "push_target_id": {
           "$ref": "./common-ids.schema.json#/$defs/push_target_id",
-          "description": "Echo of notification.push_target_id. MUST equal the request value."
+          "description": "Echo of push_target_id. MUST equal the request value."
         },
         "outcomes": {
           "type": "array",
@@ -704,7 +729,7 @@
           "items": {
             "$ref": "#/$defs/push_gateway_submission_outcome"
           },
-          "description": "One entry per unique device_id in notification.devices[]. device_id MUST be unique across the array."
+          "description": "One entry per unique device_id in devices[]. device_id MUST be unique across the array."
         }
       },
       "additionalProperties": false,

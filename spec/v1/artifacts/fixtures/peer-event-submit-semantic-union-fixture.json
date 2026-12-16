@@ -443,7 +443,7 @@
         },
         {
           "name": "evidence_on_committed_replication_branch",
-          "branch": "committed_replication",
+          "submission_kind": "committed_replication",
           "carries_producer_device_evidence": true,
           "expected": {
             "decision": "reject",
@@ -454,7 +454,7 @@
         },
         {
           "name": "evidence_on_registered_atomic_unit_branch",
-          "branch": "registered_atomic_unit",
+          "submission_kind": "registered_atomic_unit",
           "carries_producer_device_evidence": true,
           "expected": {
             "decision": "reject",

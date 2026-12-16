@@ -212,11 +212,11 @@ class CapabilityGrantLifecycleTest(unittest.TestCase):
         )["allOf"][1]
         self.assertEqual(
             set(parent["required"]),
-            {"kind", "membership_source_realm_ids", "require_min_membership"},
+            {"kind", "membership_source_realm_ids"},
         )
         self.assertEqual(
             set(parent["properties"]),
-            {"kind", "membership_source_realm_ids", "require_min_membership"},
+            {"kind", "membership_source_realm_ids"},
         )
         description = parent["properties"]["kind"]["description"]
         self.assertIn("authority-tenure service_id", description)

@@ -152,7 +152,7 @@ class MlsGovernanceBindingClosureTest(unittest.TestCase):
         def drop_agents(value):
             value["$defs"]["sidecar_participant_authority_preimage"]["else"]["required"].remove("desired_agents")
         def drop_join(value):
-            value["$defs"]["sidecar_participant_authority_preimage"]["properties"]["desired_agents"]["items"]["required"].remove("agent_join_event_ref")
+            value["$defs"]["sidecar_participant_authority_preimage"]["properties"]["desired_agents"]["items"]["required"].remove("agent_join_event_id")
         for mutate in (drop_agents, drop_join):
             with self.subTest(mutation=mutate.__name__):
                 self.assertTrue(any("distinct project" in error for error in self._run(AGENT_SCHEMA, mutate)))
@@ -180,7 +180,7 @@ class MlsGovernanceBindingClosureTest(unittest.TestCase):
     def test_more_than_sixty_four_desired_agents_is_not_a_decoder_input_array(self) -> None:
         fixture = gate.load_json(gate.Lint(), FIXTURE)
         preimage = json.loads(fixture["participant_authority"]["samples"][0]["preimage_utf8"])
-        preimage["desired_agents"] = [{"agent_account_id": {"principal_id": f"ak:did_core:web:agent-{index:03}.example", "station_id": "ak:did_core:web:home.example"}, "admission_generation": "1", "agent_join_event_ref": generator._fixture_event_ref(f"large-preimage/agent-{index:03}/join")} for index in range(65)]
+        preimage["desired_agents"] = [{"agent_account_id": {"principal_id": f"ak:did_core:web:agent-{index:03}.example", "station_id": "ak:did_core:web:home.example"}, "admission_generation": "1", "agent_join_event_id": generator._fixture_event_ref(f"large-preimage/agent-{index:03}/join")} for index in range(65)]
         lint = gate.Lint()
         gate.check_json_instance_against_schema(lint, FIXTURE, "large desired preimage", fixture["participant_authority"]["schema_ref"], preimage)
         self.assertEqual(lint.errors, [])

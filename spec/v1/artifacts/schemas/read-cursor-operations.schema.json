@@ -16,7 +16,6 @@
       "type": "object",
       "required": [
         "realm_id",
-        "actor_id",
         "device_id",
         "read_scope",
         "position",
@@ -25,9 +24,6 @@
       "properties": {
         "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/actor_id"
         },
         "device_id": {
           "$ref": "#/$defs/device_id"

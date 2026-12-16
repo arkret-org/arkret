@@ -19,14 +19,14 @@ def build() -> dict:
     at = source['core']['accepted_at']
     holder,peer = source['core']['holder'],source['core']['peer']
     round_id=round_fixture['cases'][0]['expected_contact_round_id']
-    ref = source['core']['request_event_ref']
+    ref = source['core']['request_event_id']
     proof=signed_fact({'trust_domain_id':'ak:trust_domain:fixture','holder':holder,'peer':peer,
         'initial_contact_round_id':round_id,'contact_round_id':round_id,
-        'issuer_id':source['core']['issuer_id'],'head_event_ref':ref,'version':12,
-        'scope_instances':[{'contact_scope':'direct_message','grant_event_ref':ref}],
-        'issued_at':at,'cache_expires_at':'2026-10-21T23:59:59.000Z'},source['signature']['verification_method'],at)
-    request={'kind':'current_refresh','idempotency_key':'contact-current-refresh-0001','requester':peer,
-        'trust_domain_id':'ak:trust_domain:fixture','known_version':0,'grant_event_refs':[],
+        'issuer_id':source['core']['issuer_id'],'head_event_id':ref,'version':12,
+        'scope_instances':[{'contact_scope':'direct_message','grant_event_id':ref}],
+        'issued_at':at,'cache_expires_at':'2026-10-21T23:59:59.000Z'},source['signature']['verification_method'],at,'contact_current_proof')
+    request={'kind':'current_refresh','requester':peer,
+        'trust_domain_id':'ak:trust_domain:fixture','known_version':0,'grant_event_ids':[],
         'contact_address':{'recipient':holder,'service_resolution':{
             'resolution_url':'https://station-a.example/.well-known/did.json',
         }}}
@@ -46,7 +46,7 @@ def build() -> dict:
         ('scope_retained',{'direct_message':'E10'},['direct_message','presence'],{'direct_message':'E10','presence':'E12'}),
         ('scope_empty',{'direct_message':'E10'},[],{}),
     ]:
-        rows.append({'name':name,'rule':'scope_instances','input':{'before':before,'scopes':after,'event_ref':'E12'},'expected':expected})
+        rows.append({'name':name,'rule':'scope_instances','input':{'before':before,'scopes':after,'event_id':'E12'},'expected':expected})
     for name,old,new,expected in [('refresh_same_operation','E8','E8','same_operation'),('same_version_other_operation','E8','X8','conflict')]:
         rows.append({'name':name,'rule':'same_version','input':{'old_event':old,'new_event':new,'old_version':8,'new_version':8},'expected':expected})
     for name,closed,round_,expected in [('known_close_blocks_old_accept',['R1'],'R1',False),('old_close_does_not_close_new',['R1'],'R2',True)]:

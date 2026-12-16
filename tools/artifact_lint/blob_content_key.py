@@ -8,7 +8,7 @@ import re
 
 from .core import ARTIFACTS, ROOT, load_json, schema_validator
 
-FIELDS = ["effective_scope", "genesis_event_ref", "epoch", "scheme",
+FIELDS = ["effective_scope", "genesis_event_id", "epoch", "encryption_profile",
           "encryption_algorithm", "content_key_salt", "producer"]
 LABEL = "ak.blob-content-key-v1"
 
@@ -55,7 +55,7 @@ def check(lint, registry):
         assert jcs(state_event).decode() == preimage
         event_digest = hashlib.sha256(preimage.encode()).digest()
         assert alias["proof_hash"] == "sha256:" + event_digest.hex()
-        assert alias["event_ref"] == "ak:event:" + base64.urlsafe_b64encode(b"\x01" + event_digest).decode().rstrip("=")
+        assert alias["event_id"] == "ak:event:" + base64.urlsafe_b64encode(b"\x01" + event_digest).decode().rstrip("=")
         assert hashlib.sha256(alias["wrong_preimage_utf8"].encode()).digest() != event_digest
         for case in alias["resolution_cases"]:
             given = case["input"]
@@ -63,17 +63,17 @@ def check(lint, registry):
             if re.fullmatch(r"sha256:[0-9a-f]{64}", reference):
                 reference = "ak:event:" + base64.urlsafe_b64encode(b"\x01" + bytes.fromhex(reference[7:])).decode().rstrip("=")
             candidates = [state for state in given["authenticated_states"]
-                          if state["event_ref"] == reference and state["accepted_winner"]]
+                          if state["event_id"] == reference and state["accepted_winner"]]
             epoch = None
             if len(candidates) == 1:
                 state = candidates[0]
                 checkpoint = given["checkpoint"]
                 if (checkpoint and checkpoint["authorized"]
-                        and checkpoint["event_ref"] == reference
+                        and checkpoint["event_id"] == reference
                         and all(state[field] == checkpoint[field] for field in
-                                ("effective_scope", "genesis_event_ref", "epoch"))
+                                ("effective_scope", "genesis_event_id", "epoch"))
                         and all(state[field] == given[field] for field in
-                                ("effective_scope", "genesis_event_ref"))):
+                                ("effective_scope", "genesis_event_id"))):
                     epoch = state["epoch"]
             assert epoch == case["expected_epoch"], case["name"]
         assert len(fixture["kats"]) == 4

@@ -200,7 +200,7 @@
       "x-arkret-name-role": "response_body"
     },
     "applet_transaction_request_body": {
-      "description": "Body for ak.edge.applet.command.transaction.v1. Transport-layer requirements are mandatory but not body fields: RFC 9421 Signature/Signature-Input, Source-Service-ID, Destination-Service-ID, Content-Digest, Idempotency-Key, received_at audit metadata, and a persisted delivery_authentication_record. See zh/extensions/applet-integration.md section 7.3.1. Event/Signal delivery and managed-actor completion are mutually exclusive closed branches. The authenticated direction selects the sole allowed branch. The management endpoint receives only authoring completion; group content is delivered through the authorized Device native interface.",
+      "description": "Body for ak.edge.applet.transaction.command.submit.v1. Transport-layer requirements are mandatory but not body fields: RFC 9421 Signature/Signature-Input, Source-Service-ID, Destination-Service-ID, Content-Digest, Idempotency-Key, received_at audit metadata, and a persisted delivery_authentication_record. See zh/extensions/applet-integration.md section 7.3.1. Event/Signal delivery and managed-actor completion are mutually exclusive closed branches. The authenticated direction selects the sole allowed branch. The management endpoint receives only authoring completion; group content is delivered through the authorized Device native interface.",
       "oneOf": [
         {
           "$ref": "#/$defs/applet_event_transaction_request_body"
@@ -590,6 +590,19 @@
         }
       },
       "additionalProperties": false
+    },
+    "applet_actor_resolve_request_body": {
+      "type": "object",
+      "required": [
+        "actor_id"
+      ],
+      "properties": {
+        "actor_id": {
+          "$ref": "./common-ids.schema.json#/$defs/actor_id"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "request_body"
     }
   }
 }

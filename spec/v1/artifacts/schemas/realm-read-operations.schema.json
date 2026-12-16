@@ -10,17 +10,21 @@
     },
     "realm_stream_view": {
       "type": "object",
-      "description": "One authority stream of the Realm that this caller is permitted to know exists and whose Commit chain is already established. Progress uses the same {head_commit_ref, next_position} shape as zh/sync/service-surface.md section 4.6, and readable_floor is the same anchor the scan surface returns, so a client can enumerate, bind its permitted prefix and continue the tail without a second vocabulary.",
+      "description": "One authority stream of the Realm that this caller is permitted to know exists and whose Commit chain is already established. Progress uses the same {head_commit_id, next_position} shape as zh/sync/service-surface.md section 4.6, and readable_floor is the same anchor the scan surface returns, so a client can enumerate, bind its permitted prefix and continue the tail without a second vocabulary.",
       "required": [
-        "stream_ref",
-        "head_commit_ref",
+        "stream_kind",
+        "head_commit_id",
         "next_position"
       ],
       "properties": {
-        "stream_ref": {
-          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
+        "stream_kind": {
+          "enum": [
+            "realm",
+            "realm_control"
+          ],
+          "description": "Combine with the authenticated Realm path before comparison or use."
         },
-        "head_commit_ref": {
+        "head_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
           "description": "Head Commit of this stream as known to the server when the page was served. A stream with no Commit yet MUST NOT appear in this list at all rather than appear with an empty head."
         },
@@ -39,16 +43,12 @@
     },
     "realm_stream_page": {
       "type": "object",
-      "description": "ACL-filtered, paginated enumeration of one Realm's authority streams (ak.self.realm.read.streams.v1). It is the discovery surface that positional scan cannot be: scan requires a stream_ref the caller already knows, so without this list a stream outside the bounded subscribe window would be undiscoverable. Pagination is a fixed snapshot: the page sequence is taken against one server-side generation, so a stream that appears after the first page is NOT inserted into the earlier pages and is therefore never skipped; it is discovered by a later enumeration or by the visible discovery delta. Permissions are re-checked on every page, so a page MAY be narrower than its predecessor, and a stream the caller has stopped being permitted to know about MUST disappear rather than be served from the frozen generation.",
+      "description": "ACL-filtered, paginated enumeration of one Realm's authority streams (ak.self.realm_stream.read.list.v1). It is the discovery surface that positional scan cannot be: scan requires a stream_ref the caller already knows, so without this list a stream outside the bounded subscribe window would be undiscoverable. Pagination is a fixed snapshot: the page sequence is taken against one server-side generation, so a stream that appears after the first page is NOT inserted into the earlier pages and is therefore never skipped; it is discovered by a later enumeration or by the visible discovery delta. Permissions are re-checked on every page, so a page MAY be narrower than its predecessor, and a stream the caller has stopped being permitted to know about MUST disappear rather than be served from the frozen generation.",
       "required": [
-        "realm_id",
         "streams",
         "has_more"
       ],
       "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
         "streams": {
           "type": "array",
           "maxItems": 500,
@@ -68,7 +68,33 @@
         }
       },
       "additionalProperties": false,
-      "x-arkret-name-role": "page"
+      "x-arkret-name-role": "page",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "has_more": {
+                "const": true
+              }
+            },
+            "required": [
+              "has_more"
+            ]
+          },
+          "then": {
+            "required": [
+              "next_cursor"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      ]
     }
   }
 }

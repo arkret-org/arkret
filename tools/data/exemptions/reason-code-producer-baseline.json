@@ -5,7 +5,7 @@
     {
       "code": "attestation_missing",
       "ruling": "0032 product-owned account recovery minimal protocol",
-      "why": "Named recipient_method=hardware_wrapped_key, which is not a v1 enum value, and trusted_recovery_service.attestation_required, which ruling 0032 deleted together with the hardware attestation framework. No v1 carrier can raise it."
+      "why": "Named recipient_kind=hardware_wrapped_key, which is not a v1 enum value, and trusted_recovery_service.attestation_required, which ruling 0032 deleted together with the hardware attestation framework. No v1 carrier can raise it."
     },
     {
       "code": "audit_agent_attestation_mismatch",

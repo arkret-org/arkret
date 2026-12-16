@@ -323,7 +323,7 @@ Schema id: `ak.schema.capability.v1`
 | `id` | yes | `id:grant` | `ak:grant:<44-char-suite-tagged-full-digest-token>`。 | Grant ID；由承载 Event 的 `event_id` 重类型派生，create payload 不得自带。 |
 | `schema` | yes | `ak.schema.capability.v1` |  | Schema ID。 |
 | `realm_id` | no | `id:realm` | 全局 grant 可省略但 SHOULD 避免。 | 作用域。 |
-| `issuer_id` | yes | `ActorId` | 必须持有授予权限；承载 Event 的 `actor_id` MUST 与本字段逐字段相等。账号与托管 principal 的 server 归属已封闭在 ActorId 内，不得另设 station sidecar（见 [`../authz/capabilities.md` §3.0.1](../authz/capabilities.md)）。 | 授权方。 |
+| `issuer_actor_id` | yes | `ActorId` | 必须持有授予权限；承载 Event 的 `actor_id` MUST 与本字段逐字段相等。账号与托管 principal 的 server 归属已封闭在 ActorId 内，不得另设 station sidecar（见 [`../authz/capabilities.md` §3.0.1](../authz/capabilities.md)）。 | 授权方。 |
 | `subject` | yes | `ActorId` 或 condition selector | 可为完整 ActorId 或 condition selector；condition selector 的结构与 `required_claims` 等求值语义见 [`../authz/constraint-schema.md`](../authz/constraint-schema.md)（claim/attestation 条件）与 [`../authz/capabilities.md` §2.4 / §7](../authz/capabilities.md)（主体 + Claim 条件模型）。matching 失败 fail-closed（deny）。 | 被授权主体。 |
 | `actions` | yes | `array<string>` | 例如 `ak.strand.update`、`ak.message.create`；逐字命中、不接受 wildcard，见 [`../authz/capabilities.md` §5](../authz/capabilities.md)。 | 允许动作。 |
 | `resources` | yes | `array<object>` | 资源 selector array，其 kind 词表、canonical JSON 结构、匹配算法与求值时机由 [`../authz/resource-selector-grammar.md`](../authz/resource-selector-grammar.md) 与 [`resource-selector.schema.json`](../../artifacts/schemas/resource-selector.schema.json) 权威定义；多个 `resources[]` 默认 OR。匹配失败 fail-closed（不命中即不授权）。 | 资源范围。 |
@@ -359,7 +359,7 @@ Invite 是针对一个完整 AccountId 的定向邀请。它不携带可转发�
 | `inviter_account_id` | yes | AccountId | 创建者的完整账号。 |
 | `invitee_account_id` | yes | AccountId | 不可变的唯一被邀请账号，含 principal_id 与 station_id。 |
 | `introduction_evidence_digest` | yes | hash | 私有引介材料的摘要；raw locator token 不进入共享历史。 |
-| `capability_grant_refs` | no | GrantId[] | 另行已授权的 grant 引用；邀请本身不授予管理能力。 |
+| `capability_grant_ids` | no | GrantId[] | 另行已授权的 grant 引用；邀请本身不授予管理能力。 |
 | `state` | yes | enum | pending、accepted、rejected、revoked、expired。 |
 | `expires_at` | yes | timestamp | 硬有效期，canonical UTC。 |
 | `created_at` | yes | timestamp | 创建原件时间。 |
@@ -378,7 +378,7 @@ Invite 是针对一个完整 AccountId 的定向邀请。它不携带可转发�
 
 唯一非终态是 pending；四个终态为 accepted、rejected、revoked、expired。允许边仅为 pending 到上述四种终态。后续任何状态变更 MUST 以 `invite_already_terminal` 拒绝；精确已接纳 Event 的重试只返回原结果，不重复写入。
 
-- `ak.invite.accept`：仅被邀请完整账号本人接受，payload.invitee_account_id MUST 等于 envelope.actor_id 的 account 分量，并等于 stored target。接受时必须尚未过期、成员前态在 knock_restricted 下必须为已接纳的 knock，其它允许接受的规则要求 leave，ban 不可绕过。普通 Realm、当前 join-policy、主体资格及 MLS 等独立边界继续适用。定向接受入口需要申请人证明时，被邀请账号在签署实际接受 Event 前于 payload 中附同一成员 join 定义的 `gate_proofs[]`；每项的完整申请人是该 Event.actor_id。成员事务验证原 Event、当前策略和邀请，成功时才推进邀请生命周期。Bot 和受管网关按现有 Applet 规则验证精确执行者及目标，不扩大账号授权；轻量 Ghost 不独立入群。
+- `ak.invite.accept`：仅被邀请完整账号本人接受，被邀请人取自 envelope.actor_id 的 account 分量，必须等于 stored target。接受时必须尚未过期、成员前态在 knock_restricted 下必须为已接纳的 knock，其它允许接受的规则要求 leave，ban 不可绕过。普通 Realm、当前 join-policy、主体资格及 MLS 等独立边界继续适用。定向接受入口需要申请人证明时，被邀请账号在签署实际接受 Event 前于 payload 中附同一成员 join 定义的 `gate_proofs[]`；每项的完整申请人是该 Event.actor_id。成员事务验证原 Event、当前策略和邀请，成功时才推进邀请生命周期。Bot 和受管网关按现有 Applet 规则验证精确执行者及目标，不扩大账号授权；轻量 Ghost 不独立入群。
 - `ak.invite.cancel`：target_state 为 rejected 时只有被邀请人可拒绝；target_state 为 revoked 时由当前仍有相应资格的创建者或有权管理者撤销。invitee_account_id 与 expected_state 均必填。
 - `ak.invite.revoke`：由当前具备该操作权限的 producer 执行，target_state 只为 revoked／expired。invitee_account_id 与 expected_state 均必填。
 - `expected_state` 必须为 pending，接纳时与锁定的 lifecycle 精确比较。过期的准入拒绝不能凭空生成 expired Event；状态推进仍需要合法原签 Event 与 StreamCommit。
@@ -395,7 +395,7 @@ Invite 是针对一个完整 AccountId 的定向邀请。它不携带可转发�
 
 接受／拒绝／撤销／到期的终态事务必须确认 slot 仍指向本邀请的创建 Event，然后显式 set null。释放后保留该 current head；它是可复用寄存器，不是 singleton-once-set，下一次合法 create 可以重新占位。旧邀请永远不能释放后继邀请的 slot。
 
-slot 保存逐字 `ak:event:` create_event_id；InviteId 与 EventId 虽共享 token，前缀不同，wire 上不可互换。不能把 create_event_id 当 expected_commit_id；shared-face CAS 的 expected_commit_id 始终为该 typed row 最后接纳的 StreamCommit ID。签名 payload 的 invitee_account_id 是 slot subject 的唯一可派生来源；不能在 projection 中裁剪 ActorId 或隐式改名。
+slot 保存逐字 `ak:event:` create_event_id；InviteId 与 EventId 虽共享 token，前缀不同，wire 上不可互换。不能把 create_event_id 当 expected_commit_id；shared-face CAS 的 expected_commit_id 始终为该 typed row 最后接纳的 StreamCommit ID。定向接受的 slot subject 取自原签 envelope.actor_id.account_id，创建、取消和撤销取自签名 payload 的 invitee_account_id；不能在 projection 中裁剪 ActorId 或隐式改名。
 
 接受还必须在相同事务中按当前规则完成成员 knock→join 或 leave→join；其它终态只改邀请并释放 slot，MUST NOT 合成成员 leave。Event、StreamCommit、全部登记 current 写和必要 outbox 要么一起成功，要么零写入。任何登记外成员写 MUST 以 reducer_projection_failed 原子拒绝。权限、额度或状态检查不得依赖 reducer 缓存或复制表作为权威。
 

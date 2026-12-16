@@ -42,7 +42,7 @@
       "$ref": "#/$defs/backup_series_id"
     },
     "ciphertext_digest": {
-      "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+      "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
     },
     "challenge": {
       "type": "string",
@@ -148,7 +148,7 @@
       "minimum": 1,
       "maximum": 9007199254740991
     },
-    "purpose": {
+    "unlock_kind": {
       "enum": [
         "series_predecessor",
         "archive_recovery"
@@ -249,7 +249,7 @@
               },
               {
                 "required": [
-                  "purpose"
+                  "unlock_kind"
                 ]
               }
             ]
@@ -328,7 +328,7 @@
               },
               {
                 "required": [
-                  "purpose"
+                  "unlock_kind"
                 ]
               }
             ]
@@ -341,7 +341,7 @@
         "kind": {
           "const": "realm_actor_device"
         },
-        "purpose": {
+        "unlock_kind": {
           "const": "series_predecessor"
         },
         "signature_proof": {
@@ -362,7 +362,7 @@
         "manager_ref",
         "recovery_ref",
         "recipient_ref",
-        "purpose",
+        "unlock_kind",
         "challenge_id",
         "requesting_device_id",
         "device_authorize_event_id",
@@ -394,7 +394,7 @@
         "kind": {
           "const": "realm_actor_manager"
         },
-        "purpose": {
+        "unlock_kind": {
           "const": "archive_recovery"
         },
         "signature_proof": {
@@ -415,7 +415,7 @@
         "manager_ref",
         "recovery_ref",
         "recipient_ref",
-        "purpose",
+        "unlock_kind",
         "challenge_id",
         "envelope_digest"
       ],

@@ -72,7 +72,7 @@
     "nonzero_digest": {
       "allOf": [
         {
-          "$ref": "./string-profiles.schema.json#/$defs/arkret_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
         {
           "not": {
@@ -169,23 +169,12 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "kid",
-        "signature_algorithm",
+        "verification_method",
         "signature"
       ],
       "properties": {
-        "kid": {
+        "verification_method": {
           "$ref": "./common-ids.schema.json#/$defs/did_url"
-        },
-        "signature_algorithm": {
-          "type": "string",
-          "enum": [
-            "Ed25519"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
-          }
         },
         "signature": {
           "type": "string",

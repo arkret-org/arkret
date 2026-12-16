@@ -40,7 +40,7 @@ handoff proof 必须分别验证。
 
 1. authority generation 与已验证的 genesis/handoff chain 一致；
 2. position 从请求起点严格递增；
-3. `previous_commit_ref` 只引用同 stream 的直接前驱；
+3. `previous_commit_id` 只引用同 stream 的直接前驱；
 4. Commit/Event ID 有效，并按下文“非治理接收方以治理签名为准”验证 producer proof 与治理签名；
 5. response 不携带调用方不可见的其它 stream head。
 
@@ -53,7 +53,7 @@ PCR history（不调用 peer 设备目录、不要求 `producer_device_evidence`
    设备的 fragment 逐字等于完整 `device_id`；
 2. 治理 Station 签发的 `StreamCommit` 签名有效，且该 Station 在已验证的 authority chain（genesis／handoff）中是
    该 Commit 所在 generation 当时的 current governance Station；
-3. `StreamCommit` 与 Event 的 ref、position、`previous_commit_ref` 连续性按上文第 1–3 项核对。
+3. `StreamCommit` 与 Event 的 ref、position、`previous_commit_id` 连续性按上文第 1–3 项核对。
 4. 普通 Human Account Device Full Event MUST 按本文 Account Device historical signer fact transport 核原不可变 fact、
    `producer_signer_fact_digest` 与原 Event Ed；仅治理签名和 proof 自身一致不能替代该检查。旧原件缺原
    digest／fact 时保持 Unavailable，不从当前目录、snapshot 或新签名补材。
@@ -160,7 +160,7 @@ Realm Bot 或桥接网关直接由所属 Realm 当前治理方验证 realm_contr
 
 对 Realm 共享 Event，发送方 MUST 从同一 accepted Realm view 取所有未撤销的 effective joined member ActorId，按 [`../models/common-fields.md`](../models/common-fields.md) §4.2 的封闭规则投影 routing service，排除本机并按 service `did_core_id` 去重。多个成员由同一 remote service 托管时只创建一份 Event transaction。bot、service、archive 或 search projection 若要持有 Realm Event，必须成为显式 joined ActorId，并受 membership、capability、E2EE 与 canonical payload／plaintext visibility 约束；已知 peer、allowlist、mirror、resolver 或部署拓扑都不自动取得内容。只有至少一个本机托管成员被授权取得该 Event 的**完整 canonical bytes** 时，其 remote Station 才进入 committed-replication target set。无权取得完整 Event 的成员不建立 canonical replica；授权读取面可返回 `CommittedEventView` 的 withheld 分支，但它不得进入 canonical Event store 或 reducer。E2EE ciphertext 的 canonical 持有权不自动授予 Station plaintext key 或本地 caller 明文读取权。
 
-**终止托管成员资格的 membership Event（normative）**：使某成员由 effective joined 变为非 joined 的 membership Event（本人或管理员提交的 `ak.member.state{leave|ban}`）被接纳后，该成员在同一 accepted Realm view 里已不是 joined，上文目标集不会包含只因它而持有本 stream 的 Station。发送方 MUST 在事件前该成员为 effective joined 时，为该 Event 额外创建一份指向该成员 routing service（排除本机、按 service 去重）的 intent，其 basis 是 `(realm_id, member_id, 本 Event 的 ref)`；发送前的重验只把「仍是 effective joined」换成「该成员当前 effective membership Event 逐字就是本 Event」，`route(member_id)` 等于冻结 target 等其余 basis 规则不变——该成员随后再次加入或状态再变，本 intent 即 `cancelled_authority_lost`。接收方按事件前状态重验本机托管成员资格（该 `member_id` 在本地为 joined），并要求它是持有 head 的直接后继；保存后以 reducer 推进 membership 与账号摘要。此后该成员不再构成持有依据，本 Station 若再无其它 joined 托管成员，即不再是该 stream 后继 Commit 的目标。该 Station 因这名成员而有的 `ak.peer.committed_event.read.scan.v1` 复制权延续到这条终止 Commit（含）为止：它可按下文「Withheld 链节点」补齐终止 Commit 之前本地缺失的位置（包括因该成员离开而被取消投递的位置），此后不再有复制权。
+**终止托管成员资格的 membership Event（normative）**：使某成员由 effective joined 变为非 joined 的 membership Event（本人或管理员提交的 `ak.member.state{leave|ban}`）被接纳后，该成员在同一 accepted Realm view 里已不是 joined，上文目标集不会包含只因它而持有本 stream 的 Station。发送方 MUST 在事件前该成员为 effective joined 时，为该 Event 额外创建一份指向该成员 routing service（排除本机、按 service 去重）的 intent，其 basis 是 `(realm_id, member_actor_id, 本 Event 的 ref)`；发送前的重验只把「仍是 effective joined」换成「该成员当前 effective membership Event 逐字就是本 Event」，`route(member_actor_id)` 等于冻结 target 等其余 basis 规则不变——该成员随后再次加入或状态再变，本 intent 即 `cancelled_authority_lost`。接收方按事件前状态重验本机托管成员资格（该 `member_actor_id` 在本地为 joined），并要求它是持有 head 的直接后继；保存后以 reducer 推进 membership 与账号摘要。此后该成员不再构成持有依据，本 Station 若再无其它 joined 托管成员，即不再是该 stream 后继 Commit 的目标。该 Station 因这名成员而有的 `ak.peer.committed_event.read.scan.v1` 复制权延续到这条终止 Commit（含）为止：它可按下文「Withheld 链节点」补齐终止 Commit 之前本地缺失的位置（包括因该成员离开而被取消投递的位置），此后不再有复制权。
 
 **普通 Collaboration Realm 的本人终止原件收存（normative）。** 原账号站 H 在已认证的普通 `committed_replication` 单项中，可收存由现任治理站 G 投递、原治理任期接纳的本人普通 `ak.member.state{leave}`。H MUST 验证现任来源、原治理链与签发公钥、Event／Commit 的完整性与坐标、Commit 承诺的历史 Human Device 签名事实，并逐项匹配 H 曾实际转发的冻结 self／peer 原请求、签名、作者、完整账号、设备、Realm 与成员目标。仅单笔普通本人 leave 和按[当前状态 §2.3](./current-state.md)精确匹配 J 的重激活本人 cleanup 可用。后者仅在原托管区间仍需封口时按同一合同收存，永久失效不重新开流或扩展投递集；额外审批、委托、代签、聚合或附带 MLS 材料均不适用。已知竞争原件或矛盾前后继按既有冲突处理。self 成功响应、孤立 ID 或传输 ACK 均不能结束 peer 投递。
 
@@ -174,7 +174,7 @@ H 在同一耐久事务中核实该范围的复制资格。已有需要安装本
 
 目标暂时缺少 verified route **不得**拒绝已经通过 admission 的本地 Event，也不得返回 `service_unavailable` 来撤销本地 acceptance。该目标必须以 `pending_route` 状态原子写入；已有 verified route 但尚未收到 peer 成功响应的目标写为 `pending_delivery`。两种 pending 状态都必须跨重启恢复、按同一 idempotency key 重试，并在超过部署运维阈值后告警；只要冻结的接收 authority 仍有效，就不得因 TTL、尝试次数、dead-letter 上限、cache eviction 或进程重启静默终止义务。
 
-每个 intent MUST 在**发送方本地 durable outbox metadata** 冻结 `target_service_id`，以及使它获得投递 authority 的非空 `fanout_authorization_basis` 集。每个 basis 是完整三元组 `(realm_id, member_id: ActorId, membership_event_ref)`，不是其中任意一个字段。每次真正发送前，发送方 MUST 在同一当前 accepted Realm view 中验证一个 basis 的全部条件同时成立：完整 ActorId 仍是 effective joined、其 effective membership Event ref 与冻结值逐字相等、`route(member_id)` 等于 intent 的冻结 target service，并且该 Event 的 scope、history、reference disclosure、canonical payload 与 plaintext policy 仍允许发送。只有至少一个完整 basis 通过全部条件，目标才仍有权接收；这是 tuple 内 AND、tuple 间 OR，MUST NOT 跨两个 basis 拼凑条件，也 MUST NOT 把恒定的 ActorId routing projection、可达 endpoint 或 service resolution 当成独立授权依据。全部 basis 失效时 intent MUST 原子进入 terminal `cancelled_authority_lost` 且绝不发送。capability、install 或 policy 撤销若使全部 frozen basis 不再满足 scope / history / disclosure 条件，同样 MUST `cancelled_authority_lost`；此规则以本节 §4.1.1 为准，不撤销既有 accepted Event / Commit。
+每个 intent MUST 在**发送方本地 durable outbox metadata** 冻结 `target_service_id`，以及使它获得投递 authority 的非空 `fanout_authorization_basis` 集。每个 basis 是完整三元组 `(realm_id, member_actor_id: ActorId, membership_event_ref)`，不是其中任意一个字段。每次真正发送前，发送方 MUST 在同一当前 accepted Realm view 中验证一个 basis 的全部条件同时成立：完整 ActorId 仍是 effective joined、其 effective membership Event ref 与冻结值逐字相等、`route(member_actor_id)` 等于 intent 的冻结 target service，并且该 Event 的 scope、history、reference disclosure、canonical payload 与 plaintext policy 仍允许发送。只有至少一个完整 basis 通过全部条件，目标才仍有权接收；这是 tuple 内 AND、tuple 间 OR，MUST NOT 跨两个 basis 拼凑条件，也 MUST NOT 把恒定的 ActorId routing projection、可达 endpoint 或 service resolution 当成独立授权依据。全部 basis 失效时 intent MUST 原子进入 terminal `cancelled_authority_lost` 且绝不发送。capability、install 或 policy 撤销若使全部 frozen basis 不再满足 scope / history / disclosure 条件，同样 MUST `cancelled_authority_lost`；此规则以本节 §4.1.1 为准，不撤销既有 accepted Event / Commit。
 
 同一 service DID 的 endpoint/record 更新只刷新 transport route，MUST NOT 改变冻结 basis、target identity 或原幂等键。AccountId 的 Station 分量变化意味着另一完整 ActorId，不是旧 intent 的 route 更新；之后同一 principal 以新 AccountId、其它 ActorId 或新 membership Event 重新加入，只能影响新 intent，MUST NOT 复活或重定向旧 intent。多个 frozen members 共享同一 service 时，一个成员退出不影响其它仍完整有效的 basis。
 
@@ -188,13 +188,13 @@ MUST 是完整、逐字不变的 source canonical Event。
 `approval_signatures` MUST 省略，即使首次准入的 source submission
 带有该字段也一样。治理 Station 在本地 accepted-at 私密审计中保留原提交及审批证据；
 复制目标不得取得审批证据，也不得以缺少它为由重做首次准入或拒绝已验证的 Event／Commit。
-source Event 是 `ak.mls.commit` 时，每条 `committed_replication` item 必携 `genesis_event_ref`，由治理
+source Event 是 `ak.mls.commit` 时，每条 `committed_replication` item 必携 `genesis_event_id`，由治理
 Station 在原 accepted Commit 同一事务从该 effective scope、`mls_group_id` 的 exact accepted Genesis
 provenance 冻结；其它 kind 禁带。该字段在 canonical peer body 中被已认证治理 Station 的请求签名覆盖，
 outbox 重试只能逐字重发。recipient 在同一 replica transaction 核对来源、Commit 的 scope／group／epoch、
 已持有的 immutable group provenance（若有）与该 ref 一致，保存为该 group 的 immutable ref；缺失、
 错误、与已持有 ref 冲突或重复投递改变 ref 时失败关闭并零写，不能从 Commit 的
-`base_group_state_ref`、当前 tree 或 group id 推断 Genesis。source Event 是 `ak.mls.commit` 且目标 service 托管该
+`base_group_state_event_id`、当前 tree 或 group id 推断 Genesis。source Event 是 `ak.mls.commit` 且目标 service 托管该
 Commit 的 Welcome recipient 时，另携这些 recipient 的全部 exact `MlsWelcomeDelivery`（`welcomes[]`，由治理 Station 在
 接纳事务内写入该 intent；其它 kind 禁带），成员站在同一 replica 事务内按本地 claim ledger 复核（含 `target_membership_commit_id` 若存在）并入队
 （[`../crypto-media/encryption-and-audit.md` §2.2](../crypto-media/encryption-and-audit.md)）。`fanout_authorization_basis`
@@ -237,10 +237,10 @@ caller/stream scope、当前有效 join、原子单元证明、visible heads 与
 一般 rejoin 的原规则。
 
 **Withheld 链节点（normative）**：同一 stream 上本机托管成员无权取得完整 bytes 的位置不会进入本 Station 的
-目标集，其后继的 `previous_commit_ref` 因而指向本地未持有的位置。接收方对该项仍 MUST `dependency_missing` 零写入，
+目标集，其后继的 `previous_commit_id` 因而指向本地未持有的位置。接收方对该项仍 MUST `dependency_missing` 零写入，
 并 MUST 以 `ak.peer.committed_event.read.scan.v1` 拉取缺口：scan 对这些位置返回的 withheld 行（经已验证 authority
-chain 验签、带 `event_ref` 的 `StreamCommit`，不带 Event bytes）作为**仅用于连续性的链节点**保存——它推进持有
-head 并参与 `previous_commit_ref` 核对，但 MUST NOT 进入 canonical Event store、reducer、dedupe 或
+chain 验签、带 `event_id` 的 `StreamCommit`，不带 Event bytes）作为**仅用于连续性的链节点**保存——它推进持有
+head 并参与 `previous_commit_id` 核对，但 MUST NOT 进入 canonical Event store、reducer、dedupe 或
 `proof.event_digest` 重算，本地读取面对它同样只返回 withheld 分支。发送方对 `dependency_missing` 保留原完整 body、同一 canonical-hash identity 与原幂等键
 正常重试；该位置尚无首次耐久终局，已验证缺口补齐后同一 Commit 即可 `stored`，不重新写入同请求已经成功的位置。
 每次仍先验当前 transport、origin binding 与复制权；复制截止线之后的缺口不构成新的历史权限。已有幂等记录及首次耐久成功结果的至少24小时保留下限不变（api-conventions §6.1／§6.2）；committed replication 本身仍不携带 withheld 项
@@ -280,7 +280,7 @@ target 状态的读取面 MUST 不泄露成员拓扑：未知 Event 与不可见
 
 H 与 G 同站时，新建与每项协作均在同一权威切面裁决，无缓存宽限。异站时，H 只将本地至少有一个活跃成员客户端或运行端已激活项目视图的普通项目纳入刷新池。最后一个会话退出即停。按站对固定节拍合并项目，建议 30 秒加有界抖动。浏览项目与使用私人流共用该节拍。私人创建、聊天、通话起止和重试不得触发额外请求或改变批次。该机制不隐藏项目在线时长或进出刷新池的长期相关性。
 
-1. H 使用原站际签名和 `POST /_arkret/peer/streams/scan`，按 `project_head_query` 发送 `branch="head_freshness"`、一次性随机 16 字节无填充 base64url `request_nonce` 与按 UTF-8 字节序升序排列的不重复 `realm_ids`。每批 1 至 256 个普通项目。请求与响应的未压缩 JSON UTF-8 分别不得超过 16 KiB、64 KiB。超量分批，禁止夹带 Sidecar 标识、成员或业务动作。
+1. H 使用原站际签名和 `POST /_arkret/peer/streams/scan`，按 `project_head_query` 发送 `query_kind="head_freshness"`、一次性随机 16 字节无填充 base64url `request_nonce` 与按 UTF-8 字节序升序排列的不重复 `realm_ids`。每批 1 至 256 个普通项目。请求与响应的未压缩 JSON UTF-8 分别不得超过 16 KiB、64 KiB。超量分批，禁止夹带 Sidecar 标识、成员或业务动作。
 2. G 在求值切面逐项核对当前治理任期和 H 的复制接收资格，按原顺序逐项返回最新已接纳 StreamCommit 的 Realm、任期、位置和 ID。无权、不存在、非普通项目或本端非当前权威时，均只回该 ID 与 `status="restricted"`。不返回 Event、游标或签名者材料。G 将 H 的完整 Station ID、请求随机数、求值时间、到期时间与整组结果绑定为 `project_head_freshness`。按既有 detached-object signature 规则只排除 signature，以 `ak.project_head_freshness_signature.v1` 为域由 G 当前授权服务密钥签名一次。
 3. H 先验站对、未消费的随机数、签名、时间及一一对应的有序集合。批次不可信时不更新。每个可见项独立核原治理链与高水位，持久记录任期、位置和 Commit ID。回退、同位分叉、旧任期、缺口、受限项、策略或成员材料不全时，只暂停该项目。新鲜 head 不能代替有序复制。追至该位置并核连续性后，才可按同一串行切面放行。超过并发或重试预算不能续期。
 4. 有效期从 G 的 `evaluated_at` 起算，最迟 60 秒，以更早的 `expires_at` 为准并扣除可证时钟误差。过期即停，缓存、转发和重启不续时。时钟回退或基准丢失时暂停至下次可信求值。交接冻结立即废止旧任期证明。H 本地撤权立即生效。

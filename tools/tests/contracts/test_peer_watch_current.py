@@ -47,7 +47,7 @@ class PeerWatchCurrentTest(unittest.TestCase):
             self.assertTrue(contract_errors(self.catalog, fixture), name)
 
     def test_known_response_faults_have_concrete_wrong_bindings(self):
-        for name in ["realm", "selector", "generation", "stream", "revision"]:
+        for name in ["realm", "selector", "generation", "revision"]:
             case = next(case for case in self.fixture["cross_station_cases"] if case["name"] == "wrong_response_" + name + "_rejected")
             value = case_input(self.fixture, case)
             self.assertEqual("revision_unavailable", evaluate_read(value), name)

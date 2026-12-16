@@ -170,22 +170,22 @@ def validate_metadata(metadata: dict[str, Any]) -> None:
         if set(holder) != {"kind", "device_binding"} or not isinstance(metadata.get("device_binding"), dict):
             raise GrantError("human_requires_accepted_binding")
         binding = metadata["device_binding"]
-        if set(binding) != {"device_id", "authorization_event_id", "model_generation_ref"}:
+        if set(binding) != {"device_id", "authorization_event_id", "device_generation"}:
             raise GrantError("invalid_accepted_binding")
         if holder["device_binding"] != binding["device_id"] or ("device_id" in metadata and metadata["device_id"] != binding["device_id"]):
             raise GrantError("human_device_mismatch")
         if "scope_details" in metadata:
             raise GrantError("human_carries_agent_scope")
     elif credential_class == "standard" and kind == "agent_runtime":
-        if set(holder) != {"kind", "agent_id", "agent_key_authorization_ref", "verification_method"}:
+        if set(holder) != {"kind", "agent_id", "agent_key_authorization_event_id", "verification_method"}:
             raise GrantError("invalid_agent_endpoint")
         if holder["agent_id"] != account["principal_id"] or "device_binding" in metadata or "device_id" in metadata:
             raise GrantError("agent_carries_synthetic_device")
         scope = metadata.get("scope_details")
-        required = {"controller_principal_id", "agent_key_authorization_ref", "realm_ids", "strand_ids", "resources", "constraints", "capability_grant_refs", "policy_refs"}
+        required = {"controller_principal_id", "agent_key_authorization_event_id", "realm_ids", "strand_ids", "resources", "constraints", "capability_grant_ids", "policy_refs"}
         if not isinstance(scope, dict) or not required <= set(scope):
             raise GrantError("agent_scope_incomplete")
-        if scope["agent_key_authorization_ref"] != holder["agent_key_authorization_ref"]:
+        if scope["agent_key_authorization_event_id"] != holder["agent_key_authorization_event_id"]:
             raise GrantError("agent_authorization_mismatch")
     else:
         raise GrantError("credential_class_holder_mismatch")
