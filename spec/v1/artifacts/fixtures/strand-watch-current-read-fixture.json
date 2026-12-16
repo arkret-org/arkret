@@ -415,7 +415,7 @@
         }
       },
       "expect_valid": false,
-      "first_expected_error": "$: {'status': 'current', 'realm_id': 'ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19', 'governance_generation': '4', 'stream_head': {'stream_ref': {'kind': 'realm', 'realm_id': 'ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19'}, 'stream_position': 12, 'commit_id': 'ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq'}, 'current_state': {'selector': {'kind': 'strand_watch', 'strand_id': 'ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0', 'watcher_actor_id': {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:web:alice.example', 'station_id': 'ak:did_core:web:station.example'}}}, 'source_stream_ref': {'kind': 'realm', 'realm_id': 'ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19'}, 'value': None}} is not valid under any of the given schemas"
+      "first_expected_error": "$: {'status': 'current', 'realm_id': 'ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19', 'governance_generation': '4', 'stream_head': {'stream_ref': {'kind': 'realm', 'realm_id': 'ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19'}, 'stream_position': 12, 'commit_id': 'ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq'}, 'current_state': {'selector': {'kind': 'strand_watch', 'strand_id': 'ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0', 'watcher_actor_id': {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:web:alice.example', 'station_id': 'ak:did_core:web:station.example'}}}, 'value': None}} is not valid under any of the given schemas"
     },
     {
       "name": "mutually_exclusive_presence_branches",
@@ -1255,112 +1255,6 @@
           "status": "current",
           "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
           "governance_generation": "3",
-          "stream_head": {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-            },
-            "stream_position": 12,
-            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-          },
-          "current_state": {
-            "selector": {
-              "kind": "strand_watch",
-              "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
-              "watcher_actor_id": {
-                "kind": "account",
-                "account_id": {
-                  "principal_id": "ak:did_core:web:alice.example",
-                  "station_id": "ak:did_core:web:station.example"
-                }
-              }
-            },
-            "revision": {
-              "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq",
-              "stream_position": 12
-            },
-            "value": null
-          }
-        },
-        "confirmed_response": {
-          "status": "current",
-          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
-          "governance_generation": "4",
-          "stream_head": {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-            },
-            "stream_position": 12,
-            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-          },
-          "current_state": {
-            "selector": {
-              "kind": "strand_watch",
-              "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
-              "watcher_actor_id": {
-                "kind": "account",
-                "account_id": {
-                  "principal_id": "ak:did_core:web:alice.example",
-                  "station_id": "ak:did_core:web:station.example"
-                }
-              }
-            },
-            "revision": {
-              "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq",
-              "stream_position": 12
-            },
-            "value": null
-          }
-        }
-      },
-      "expected": "revision_unavailable"
-    },
-    {
-      "name": "wrong_response_stream_rejected",
-      "input": {
-        "accepted_writes": [
-          {
-            "author": {
-              "kind": "account",
-              "account_id": {
-                "principal_id": "ak:did_core:web:bob.example",
-                "station_id": "ak:did_core:web:other.example"
-              }
-            },
-            "watcher_actor_id": {
-              "kind": "account",
-              "account_id": {
-                "principal_id": "ak:did_core:web:alice.example",
-                "station_id": "ak:did_core:web:station.example"
-              }
-            },
-            "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
-            "value": null
-          }
-        ],
-        "durable_row": {
-          "selector": {
-            "kind": "strand_watch",
-            "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
-            "watcher_actor_id": {
-              "kind": "account",
-              "account_id": {
-                "principal_id": "ak:did_core:web:alice.example",
-                "station_id": "ak:did_core:web:station.example"
-              }
-            }
-          },
-          "revision": {
-            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq",
-            "stream_position": 12
-          },
-          "value": null
-        },
-        "response": {
-          "status": "current",
-          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
-          "governance_generation": "4",
           "stream_head": {
             "stream_ref": {
               "kind": "realm",

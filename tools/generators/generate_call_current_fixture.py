@@ -121,11 +121,10 @@ def event(payload, position, kind='ak.call.state', authorization_ref=None, servi
     binding = {'context': 'ak.event_proof.v1', 'event_digest': digest, 'actor_id': body['actor_id'],
                'verification_method': producer_vm, 'created_at': created_at}
     signing_input = refresh_jws_input({'protected_header': {'alg': 'Ed25519'}}, jcs(binding))
-    jws = signing_input.decode().split('.')[0] + '..' + b64u(
-        signer.sign(signing_input))
+    sig = b64u(signer.sign(signing_input))
     return {**body, 'event_id': typed_id('event', body), 'producer_proof': {
-        'kind': 'detached_jws', 'verification_method': producer_vm,
-        'created_at': created_at, 'jws': jws}}
+        'verification_method': producer_vm,
+        'created_at': created_at, 'signature': sig}}
 
 
 def sign_snapshot(snapshot):

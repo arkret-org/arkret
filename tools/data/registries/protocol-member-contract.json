@@ -6,7 +6,7 @@
   ],
   "generated_by": "tools/checks/check_protocol_member_contract.py --refresh-candidate",
   "description": "Derived release contract: names, members, constraints, presence, enum ownership, encoding, units, ordering, open slots and canonical/signature bindings.",
-  "contract_digest": "sha256:cb790b756347eeefdad647c7888e9a3a97095039cc2e2345d7ee07daf0f3ca2b",
+  "contract_digest": "sha256:354b6b325aa034d2e6e4155af9762771a7035c042af55cf9d9eab3ec7f6275d6",
   "encoding_profile_digest": "sha256:5941b16c5ee313a4586daf6e250fa7065bc8d1ac44a17dad7de68c1b5cf59b39",
   "schemas": [
     {
@@ -55,7 +55,7 @@
     },
     {
       "file": "agent-authority-evidence.schema.json",
-      "digest": "sha256:44e2c07b247adc8c9e763edf8f0a26f9fc678074632146c9ef292a3c2929010e"
+      "digest": "sha256:3e15f5ef1e1a0810d4fc4f4243e27c7b16e408f7f62eb43eb615e07b6bc7ae81"
     },
     {
       "file": "agent-membership-cascade.schema.json",
@@ -219,7 +219,7 @@
     },
     {
       "file": "detached-object-signature.schema.json",
-      "digest": "sha256:dbceeb770158204b1fdfd7da851b2a48a7c66fbedc56b465d55e6baf96c00ab6"
+      "digest": "sha256:3f62a49ef2c5f5c512c9e11e8472f350041b0303ae0de811a2b8b68fe566724a"
     },
     {
       "file": "device-message.schema.json",
@@ -275,7 +275,7 @@
     },
     {
       "file": "event-envelope.schema.json",
-      "digest": "sha256:a88748867ec7dc82b771c5c41f2a587f13b207bcb87173bdd7a395935604e069"
+      "digest": "sha256:845de88042bd650fc66f8ded1727a35fd737fdbcadef6301498275811680dc40"
     },
     {
       "file": "event-payload.schema.json",
@@ -283,7 +283,7 @@
     },
     {
       "file": "exact-current-state-read.schema.json",
-      "digest": "sha256:f019917751b40bafd5771eb2d36adf13e8a9d5b45872a9abf01a43b1f35d5e08"
+      "digest": "sha256:30cb98832548aa0f5bf37d326797edfcb9feefa0a659e26a1106f158fcea2248"
     },
     {
       "file": "extension-manifest.schema.json",
@@ -551,7 +551,7 @@
     },
     {
       "file": "realm-state-snapshot.schema.json",
-      "digest": "sha256:664115e2f0f13dfe7beef5698b50309253a1565a0a6e7d02b8db61ce295dad82"
+      "digest": "sha256:a90fcb8484d244d05b3c9ed3f42a8f0f771141891ae69ebd45079193dc5511d9"
     },
     {
       "file": "realm.schema.json",
@@ -659,7 +659,7 @@
     },
     {
       "file": "signer-key-operations.schema.json",
-      "digest": "sha256:ddf0de61ee05d903e40e974d0101c39fc965f9f978992adec1ba462dd072df7a"
+      "digest": "sha256:be496e58ad401221da47c4c1bda627ef0d826a3531a7a284991eaaa138c5f416"
     },
     {
       "file": "space.schema.json",
@@ -671,7 +671,7 @@
     },
     {
       "file": "stream-commit.schema.json",
-      "digest": "sha256:5964ec2d38f0dd6b7f2f5e569df4e83d94e086e05284fae463b4db3a298f171c"
+      "digest": "sha256:0e07ed2903c222cad28efbb2a24cb144c4cc963d7843d350b8e61a58ca7681be"
     },
     {
       "file": "string-profiles.schema.json",
@@ -737,11 +737,11 @@
     },
     {
       "file": "contract-registry.json",
-      "digest": "sha256:1fa9838ecac2469bf7e9365303bfab08110c2c80ee71e7fa601fc7a3f87574cb"
+      "digest": "sha256:a8a041f7319d17c8700334fc6d594e394279930cd1129685a535e79d19617df7"
     },
     {
       "file": "derived-wire-field-removal-lock.json",
-      "digest": "sha256:441a9b23ad8bcb4dba2a2605663c9db1c1bdafc8ef5b85708e35410aa50ee5dd"
+      "digest": "sha256:a5e46a907c3fb04045438895ee6a4621e8c0b06066c1fb93357dd314843d299d"
     },
     {
       "file": "did-freshness-profile-registry.json",
@@ -825,7 +825,7 @@
     },
     {
       "file": "proof-context-registry.json",
-      "digest": "sha256:586a566be40b89aecc240f6488695bcaa3f2bc75960069721ebc69772b83ff09"
+      "digest": "sha256:bcfeb4aa9f3dc17206261dc7bd96664f7a1177057e4ba787b33ea249b94cfcca"
     },
     {
       "file": "protocol-layer-registry.json",
@@ -853,7 +853,7 @@
     },
     {
       "file": "request-material-supply-exemption-registry.json",
-      "digest": "sha256:ab9a6f4223b75d2b9a05bd8449f83b7fb386afafae5850421a0c4c4b7c21623c"
+      "digest": "sha256:81445e9268220af38175ed29e9af7855856719fe3631546ccdc64455203c23e7"
     },
     {
       "file": "runner-kind-registry.json",

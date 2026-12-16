@@ -60,7 +60,7 @@ def sign(context, unsigned, seed, method, created_at):
     envelope = {"context": context, "signature_algorithm": "Ed25519", "verification_method": method, "signed_digest": digest(unsigned), "created_at": created_at}
     message = (context + "\n").encode() + canonical(envelope)
     key = Ed25519PrivateKey.from_private_bytes(seed)
-    wire = {k: v for k, v in envelope.items() if not (context in FOUR_WIRE_OMITTED and k == "signed_digest")}
+    wire = {"verification_method": method, "created_at": created_at}
     return {**wire, "signature": b64(key.sign(message))}, message, key.public_key().public_bytes_raw()
 
 
@@ -68,22 +68,20 @@ def verify(context, unsigned, signature, public_key):
     if context in FOUR_WIRE_OMITTED:
         id_field = FOUR_WIRE_OMITTED[context]
         unsigned = {k: v for k, v in unsigned.items() if k != id_field}
-    expected_keys = {"context", "signature_algorithm", "verification_method", "created_at", "signature"}
-    if context not in FOUR_WIRE_OMITTED:
-        expected_keys.add("signed_digest")
+    expected_keys = {"verification_method", "created_at", "signature"}
     if set(signature) != expected_keys:
-        return False
-    if signature["context"] != context or signature["signature_algorithm"] != "Ed25519":
-        return False
-    if context not in FOUR_WIRE_OMITTED and signature["signed_digest"] != digest(unsigned):
         return False
     try:
         raw = base64.urlsafe_b64decode(signature["signature"] + "==")
         if len(raw) != 64 or b64(raw) != signature["signature"]:
             return False
-        envelope = {k: v for k, v in signature.items() if k != "signature"}
-        if context in FOUR_WIRE_OMITTED:
-            envelope["signed_digest"] = digest(unsigned)
+        envelope = {
+            "context": context,
+            "signature_algorithm": "Ed25519",
+            "verification_method": signature["verification_method"],
+            "signed_digest": digest(unsigned),
+            "created_at": signature["created_at"],
+        }
         Ed25519PublicKey.from_public_bytes(public_key).verify(raw, (context + "\n").encode() + canonical(envelope))
         return True
     except (InvalidSignature, ValueError, TypeError):

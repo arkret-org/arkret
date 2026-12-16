@@ -291,7 +291,8 @@ def check_agent_authority_evidence_fixture(lint: Lint) -> None:
                    "event_digest": recomputed, "verification_method": proof["verification_method"],
                    "created_at": proof["created_at"]}
         try:
-            verify_jws(role, proof["jws"], jcs(message))
+            sig_token = proof["jws"] if "jws" in proof else "eyJhbGciOiJFZDI1NTE5In0.." + proof["signature"]
+            verify_jws(role, sig_token, jcs(message))
         except InvalidSignature as error:
             raise ValueError("producer_signature_invalid") from error
 
@@ -327,6 +328,8 @@ def check_agent_authority_evidence_fixture(lint: Lint) -> None:
                     "commit_method_or_digest")
             require(unsigned.pop("commit_id") == address("stream_commit", unsigned), "commit_content_address")
             signature = decode(sig.pop("signature"))
+            sig["context"] = "ak.stream_commit_signature.v1"
+            sig["signature_algorithm"] = "Ed25519"
             sig["signed_digest"] = digest(unsigned)
             Ed25519PublicKey.from_public_bytes(decode(station["public_key"])).verify(
                 signature, b"ak.stream_commit_signature.v1\n" + jcs(sig))
@@ -346,7 +349,7 @@ def check_agent_authority_evidence_fixture(lint: Lint) -> None:
             current = witness["current_state"]
             revision = current["revision"]
             commit = commits[revision["stream_position"]]
-            require(current["source_stream_ref"] == stream and commit["event_ref"] == event["event_id"]
+            require(commit["event_ref"] == event["event_id"]
                     and commit["commit_id"] == revision["commit_id"] == witness["commit_id"], "witness")
         events = {e["event_id"]: e for e in [genesis, key_event, status]}
         require([row["event_ref"] for row in state["producer_bindings"]] == sorted(events), "event_set")

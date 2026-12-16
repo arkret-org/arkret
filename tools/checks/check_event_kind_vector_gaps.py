@@ -309,6 +309,11 @@ def validate_gap_registry(
         rationale = row.get("rationale")
         if not isinstance(rationale, str) or not rationale.strip():
             errors.append(f"row {index} ({ek}) has no rationale")
+        if "missing_evidence_tiers" in row:
+            tiers = row.get("missing_evidence_tiers")
+            valid_tiers = {"shape_only", "preimage_or_signature", "admission_and_state"}
+            if not isinstance(tiers, list) or not tiers or any(t not in valid_tiers for t in tiers):
+                errors.append(f"row {index} ({ek}) has invalid or empty missing_evidence_tiers")
 
     missing = sorted(computed_gaps - declared)
     stale = sorted(declared - computed_gaps)

@@ -199,11 +199,10 @@
             ],
             "proofs": [
               {
-                "kind": "detached_jws",
                 "verification_method": "did:web:issuer.example#signing",
                 "payload_digest": "sha256:9aee08244f94c23efae72c66f4e724a533f1a192577de9254ae5c7f225f66c5f",
                 "created_at": "2026-08-25T17:33:02.920Z",
-                "jws": "eyJhbGciOiJFZDI1NTE5In0..D6qfDHPrnfPWQhkTgf3MyNTdkCrz-n99zoWOKqmM-YJ8Jn9bUnn7NrRXf8-w17pg0QC88PLELqhmmZkK-l1nBw"
+                "signature": "D6qfDHPrnfPWQhkTgf3MyNTdkCrz-n99zoWOKqmM-YJ8Jn9bUnn7NrRXf8-w17pg0QC88PLELqhmmZkK-l1nBw"
               }
             ]
           }
@@ -211,10 +210,9 @@
       },
       "event_id": "ak:event:AYmX6bLEob7sDhBEKSae9x7d8UYGxGF4-JAIjeXKsGOM",
       "producer_proof": {
-        "kind": "detached_jws",
         "created_at": "2026-08-25T17:33:02.920Z",
         "verification_method": "did:webvh:z6mkkatordinary:target.example#ak:device:01904100-0000-7000-8000-00000000aa11",
-        "jws": "eyJhbGciOiJFZDI1NTE5In0..QxG6lOZXubPTuqWiQN3Ft0l0NhXRgnknlLh2cm-lnjI41hOnUoATtTv91nMkvBlnY_3GD7AITU54ERDIyj1iBw"
+        "signature": "QxG6lOZXubPTuqWiQN3Ft0l0NhXRgnknlLh2cm-lnjI41hOnUoATtTv91nMkvBlnY_3GD7AITU54ERDIyj1iBw"
       }
     },
     "reservation_event_digest": "sha256:d068e1787692637cc4ebdc091f3f371d51b278456aa8ce0feba0ff1933ae2a2b",
@@ -343,11 +341,10 @@
             ],
             "proofs": [
               {
-                "kind": "detached_jws",
                 "verification_method": "did:web:issuer.example#signing",
                 "payload_digest": "sha256:9aee08244f94c23efae72c66f4e724a533f1a192577de9254ae5c7f225f66c5f",
                 "created_at": "2026-08-25T17:33:02.920Z",
-                "jws": "eyJhbGciOiJFZDI1NTE5In0..D6qfDHPrnfPWQhkTgf3MyNTdkCrz-n99zoWOKqmM-YJ8Jn9bUnn7NrRXf8-w17pg0QC88PLELqhmmZkK-l1nBw"
+                "signature": "D6qfDHPrnfPWQhkTgf3MyNTdkCrz-n99zoWOKqmM-YJ8Jn9bUnn7NrRXf8-w17pg0QC88PLELqhmmZkK-l1nBw"
               }
             ]
           }
@@ -355,10 +352,9 @@
       },
       "event_id": "ak:event:Aeueoy5nXcFJIMuocktCChLmZ_dFr7-f05bb4lBdBWxD",
       "producer_proof": {
-        "kind": "detached_jws",
         "created_at": "2026-08-25T17:33:02.920Z",
         "verification_method": "did:webvh:z6mkkatordinary:target.example#ak:device:01904100-0000-7000-8000-00000000aa11",
-        "jws": "eyJhbGciOiJFZDI1NTE5In0..GsQj6ahS7VlW0u7CbFNc5h8sB3ca1S3ctA3bfnQ4oFWuL8s75XWX-6sDiGFc2RGB-ueMsTxUAuU37ajdjQGrDQ"
+        "signature": "GsQj6ahS7VlW0u7CbFNc5h8sB3ca1S3ctA3bfnQ4oFWuL8s75XWX-6sDiGFc2RGB-ueMsTxUAuU37ajdjQGrDQ"
       }
     },
     "membership_cases": [

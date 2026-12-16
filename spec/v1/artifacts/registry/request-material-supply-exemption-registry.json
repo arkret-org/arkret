@@ -73,9 +73,14 @@
       "review_anchor": null
     },
     {
+      "exemption_id": "ak.exemption.request_material_supply.self_signer_keys_committed_event_ref.v1",
+      "status": "active",
+      "kind": "request_input",
       "operation_id": "ak.self.signer_keys.read.resolve.v1",
-      "field_path": "queries[].committed_event_ref",
-      "reason": "Caller supplies the historical committed_event_ref coordinates observed from stream scan/subscribe or bound self-submission to resolve the historical signing key."
+      "json_path_prefix": "queries[].committed_event_ref",
+      "disposition": "external_form",
+      "rationale": "Caller supplies historical committed_event_ref coordinates observed from committed-event scan, account subscribe, or bound self-submission to resolve the historical signing key.",
+      "review_anchor": null
     }
   ]
 }

@@ -53,11 +53,10 @@ def event(actor, action, position, *, realm=REALM, key="👍", created_at_overri
     binding = {"context": "ak.event_proof.v1", "event_digest": digest, "actor_id": actor,
                "verification_method": VM, "created_at": created_at}
     signing_input = refresh_jws_input({"protected_header": {"alg": "Ed25519"}}, jcs(binding))
-    jws = signing_input.decode().split(".")[0] + ".." + b64u(
-        Ed25519PrivateKey.from_private_bytes(KEY_B_SEED).sign(signing_input))
+    sig = b64u(Ed25519PrivateKey.from_private_bytes(KEY_B_SEED).sign(signing_input))
     return {"event_id": typed_id("event", body), **body, "producer_proof": {
-        "kind": "detached_jws", "verification_method": VM,
-        "created_at": created_at, "jws": jws}}
+        "verification_method": VM,
+        "created_at": created_at, "signature": sig}}
 
 
 def source(row):

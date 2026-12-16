@@ -193,10 +193,7 @@
         "keypackage_claim_ref": "ak:keypackage_claim:0199cccc-cccc-7ccc-8ccc-cccccccccccc",
         "ciphertext_base64url": "AQIDBA",
         "producer_proof": {
-          "context": "ak.mls_welcome_delivery_signature.v1",
-          "signature_algorithm": "Ed25519",
           "verification_method": "did:webvh:z6mkfixturealice:alice.example#device-fixture",
-          "signed_digest": "sha256:f51a607977aa5ba077764b06209d77c0231822b23a59be07cdb44f11f6582a29",
           "created_at": "2026-09-20T00:00:00.000Z",
           "signature": "R_RF4nAmz0yEIvqPt7BLemCd4npd36B5p5wyhSB8gXy2AL2AHTZHypwUsIsbqL5mZ3uesmfoOdcO8vbShWzNDw"
         }
@@ -226,10 +223,7 @@
           "keypackage_claim_ref": "ak:keypackage_claim:0199cccc-cccc-7ccc-8ccc-cccccccccccc",
           "ciphertext_base64url": "AQIDBA",
           "producer_proof": {
-            "context": "ak.mls_welcome_delivery_signature.v1",
-            "signature_algorithm": "Ed25519",
             "verification_method": "did:webvh:z6mkfixturealice:alice.example#device-fixture",
-            "signed_digest": "sha256:f51a607977aa5ba077764b06209d77c0231822b23a59be07cdb44f11f6582a29",
             "created_at": "2026-09-20T00:00:00.000Z",
             "signature": "R_RF4nAmz0yEIvqPt7BLemCd4npd36B5p5wyhSB8gXy2AL2AHTZHypwUsIsbqL5mZ3uesmfoOdcO8vbShWzNDw"
           }
@@ -1240,10 +1234,7 @@
         "keypackage_claim_ref": "ak:keypackage_claim:0199cccc-cccc-7ccc-8ccc-cccccccccccc",
         "ciphertext_base64url": "AQIDBA",
         "producer_proof": {
-          "context": "ak.mls_welcome_delivery_signature.v1",
-          "signature_algorithm": "Ed25519",
           "verification_method": "did:webvh:z6mkfixturealice:alice.example#device-fixture",
-          "signed_digest": "sha256:f51a607977aa5ba077764b06209d77c0231822b23a59be07cdb44f11f6582a29",
           "created_at": "2026-09-20T00:00:00.000Z",
           "signature": "R_RF4nAmz0yEIvqPt7BLemCd4npd36B5p5wyhSB8gXy2AL2AHTZHypwUsIsbqL5mZ3uesmfoOdcO8vbShWzNDw"
         }

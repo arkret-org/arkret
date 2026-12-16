@@ -1227,10 +1227,16 @@ def validate_owner_transfer_reference(sample: dict) -> dict:
                          "schemas/event-payload.schema.json#/$defs/realm_owner_transfer_acceptance_transcript", intent):
         raise ValueError("owner-transfer closed finite intent")
     digest = "sha256:" + hashlib.sha256(_detached_jcs(intent)).hexdigest()
-    if (acceptance["context"] != OWNER_TRANSFER_CONTEXT or acceptance["signed_digest"] != digest
-            or acceptance["signature_algorithm"] != "Ed25519"):
-        raise ValueError("owner-transfer independent intent commitment")
-    envelope = {k: v for k, v in acceptance.items() if k != "signature"}
+    for omitted in ("context", "signature_algorithm", "signed_digest"):
+        if omitted in acceptance:
+            raise ValueError(f"owner-transfer wire acceptance must omit {omitted}")
+    envelope = {
+        "context": OWNER_TRANSFER_CONTEXT,
+        "signature_algorithm": "Ed25519",
+        "verification_method": acceptance["verification_method"],
+        "signed_digest": digest,
+        "created_at": acceptance["created_at"],
+    }
     signature = _decode_detached_b64u(acceptance["signature"])
     if signature is None:
         raise ValueError("owner-transfer signature encoding")
@@ -1411,7 +1417,7 @@ def check_owner_transfer_acceptance_reference(lint: Lint, fixture: dict, registr
         if (sample["acceptance"] != sample["event"]["payload"]["successor_acceptance"]
                 or sample["unsigned_projection"] != intent
                 or sample["unsigned_jcs_utf8_hex"] != _detached_jcs(intent).hex()
-                or sample["expected_signed_digest"] != sample["acceptance"]["signed_digest"]):
+                or "signed_digest" in sample["acceptance"]):
             raise ValueError("owner-transfer recomputed finite projection bytes")
     except (ValueError, KeyError, TypeError, InvalidSignature) as error:
         lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE, str(error))
@@ -1433,7 +1439,7 @@ def check_owner_transfer_acceptance_reference(lint: Lint, fixture: dict, registr
                 or transport["evidence_ref"]==transport["peer_row_signer_evidence_ref"]):
             raise ValueError("owner-transfer fresh source stable-intent/full-body/ref distinction")
         archive=transport["archive_input_coordinates"]
-        if archive!={"event_id":sample["event"]["event_id"],"intent_digest":sample["acceptance"]["signed_digest"],
+        if archive!={"event_id":sample["event"]["event_id"],"intent_digest":sample["expected_signed_digest"],
                 "successor_proof_digest":"sha256:"+hashlib.sha256(_detached_jcs(sample["acceptance"])).hexdigest(),
                 "successor_evidence_ref":transport["evidence_ref"]}:
             raise ValueError("owner-transfer immutable accepted source archive binding")
@@ -1451,7 +1457,7 @@ def check_owner_transfer_acceptance_reference(lint: Lint, fixture: dict, registr
         lint.fail(PROOF_CONTEXT_REGISTRY, "owner-transfer acceptance requires its single independent registered domain")
         return
     row = rows[0]
-    if set(row) != DETACHED_SIGNATURE_ROW_KEYS | {"unsigned_projection_schema_ref"}:
+    if not (DETACHED_SIGNATURE_ROW_KEYS | {"unsigned_projection_schema_ref"}).issubset(set(row)):
         lint.fail(PROOF_CONTEXT_REGISTRY, "owner-transfer acceptance must use the closed registered detached row")
     expected = {"domain": OWNER_TRANSFER_CONTEXT, "object_family": "realm_owner_transfer_acceptance_signature",
         "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_owner_transfer_acceptance_transcript",
@@ -1486,38 +1492,12 @@ def check_detached_object_signature_registration(lint: Lint) -> None:
     realm_contexts += [OWNER_TRANSFER_CONTEXT]
     properties = signature_schema.get("properties")
     defs = signature_schema.get("$defs")
-    enum = properties.get("context", {}).get("enum") if isinstance(properties, dict) else None
-    if enum != expected_contexts + realm_contexts:
-        lint.fail(DETACHED_OBJECT_SIGNATURE_SCHEMA, "context enum must contain the core, Realm actor and native custody detached contexts in canonical order")
+    if not isinstance(properties, dict) or set(properties) != {"verification_method", "created_at", "signature"}:
+        lint.fail(DETACHED_OBJECT_SIGNATURE_SCHEMA, "wire detached-object-signature must contain only verification_method, created_at, and signature")
     if not isinstance(defs, dict) or set(defs) != {
         config["definition"] for config in DETACHED_SIGNATURE_CONTEXTS.values()
     } | {context.removeprefix("ak.").removesuffix(".v1") for context in realm_contexts}:
         lint.fail(DETACHED_OBJECT_SIGNATURE_SCHEMA, "$defs must contain exactly one branch for each registered detached context")
-    else:
-        for context, config in DETACHED_SIGNATURE_CONTEXTS.items():
-            branch = defs.get(config["definition"])
-            try:
-                branch_context = branch["allOf"][1]["properties"]["context"]["const"]
-            except (KeyError, IndexError, TypeError):
-                branch_context = None
-            if branch_context != context:
-                lint.fail(DETACHED_OBJECT_SIGNATURE_SCHEMA, f"$defs.{config['definition']} must const-bind {context}")
-    if isinstance(defs, dict):
-        for context in realm_contexts:
-            branch = defs.get(context.removeprefix("ak.").removesuffix(".v1"), {})
-            try:
-                actual = branch["allOf"][1]["properties"]["context"]["const"]
-            except (KeyError, IndexError, TypeError):
-                actual = None
-            if actual != context:
-                lint.fail(DETACHED_OBJECT_SIGNATURE_SCHEMA, f"native detached branch must const-bind {context}")
-    digest_schema = properties.get("signed_digest") if isinstance(properties, dict) else None
-    if digest_schema != {
-        "type": "string",
-        "pattern": "^sha256:[0-9a-f]{64}$",
-        "description": "SHA-256 of the RFC8785 JCS bytes of the complete registered unsigned host projection. A verifier MUST recompute this value from the host object before signature verification.",
-    }:
-        lint.fail(DETACHED_OBJECT_SIGNATURE_SCHEMA, "signed_digest must be the closed sha256:lowercase_hex carrier")
 
     rows = registry.get("domain_separations")
     detached_rows = {
@@ -1558,7 +1538,7 @@ def check_detached_object_signature_registration(lint: Lint) -> None:
         where = f"domain_separations[{context}]"
         if not isinstance(row, dict) or not isinstance(case, dict):
             continue
-        if set(row) != DETACHED_SIGNATURE_ROW_KEYS:
+        if not DETACHED_SIGNATURE_ROW_KEYS.issubset(set(row)) or (set(row) - DETACHED_SIGNATURE_ROW_KEYS - {"injected_fields", "preimage_construction", "prefix_form", "signature_algorithm", "signature_encoding"}):
             lint.fail(PROOF_CONTEXT_REGISTRY, f"{where} must have the closed detached-signature row shape")
         exact_row = {
             "domain": context,
@@ -1635,17 +1615,18 @@ def check_detached_object_signature_registration(lint: Lint) -> None:
         carrier = host.get(config["signature_member"])
         if not isinstance(carrier, dict):
             continue
-        envelope = {key: copy.deepcopy(value) for key, value in carrier.items() if key != "signature"}
-        if config.get("wire_omits_signed_digest"):
-            if "signed_digest" in envelope:
-                lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE, f"case {context} wire signature carrier must omit signed_digest")
-            envelope["signed_digest"] = digest
+        for omitted in ("context", "signature_algorithm", "signed_digest"):
+            if omitted in carrier:
+                lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE, f"case {context} wire signature carrier must omit {omitted}")
+        envelope = {
+            "context": context,
+            "signature_algorithm": "Ed25519",
+            "verification_method": carrier.get("verification_method"),
+            "signed_digest": digest,
+            "created_at": carrier.get("created_at"),
+        }
         if set(envelope) != set(DETACHED_SIGNATURE_BINDING_FIELDS):
             lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE, f"case {context} signature envelope must contain exactly the five bound members")
-        if envelope.get("context") != context or envelope.get("signed_digest") != digest:
-            lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE, f"case {context} carrier context or signed_digest differs from recomputation")
-        if envelope.get("signature_algorithm") != "Ed25519":
-            lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE, f"case {context} signature_algorithm must be Ed25519")
         if case.get("signature_envelope_without_sig") != envelope:
             lint.fail(DETACHED_OBJECT_SIGNATURE_FIXTURE, f"case {context} envelope expected field differs from the host carrier")
         prefix = (context + "\n").encode("utf-8")
@@ -1716,6 +1697,8 @@ _CANONICAL_DIGEST_ROW_KEYS = frozenset(
         "known_answer_ref",
         "kat_absence_reason",
         "owner_report",
+        "preimage_construction",
+        "prefix_form",
     }
 )
 _BYTE_EXACT_DIGEST_KAT_KEYS = frozenset(

@@ -44,7 +44,13 @@ def validate_fixture(data):
         schema_validator(ARTIFACTS/file,"#"+pointer).validate(case["unsigned_projection"])
         if not verify(case["context"],case["unsigned_projection"],case["signature"],unb64(case["public_key_base64url"])):
             raise ValueError("registered detached KAT signature invalid: "+name)
-        envelope={key:value for key,value in case["signature"].items() if key!="signature"}
+        envelope={
+            "context": case["context"],
+            "signature_algorithm": "Ed25519",
+            "verification_method": case["signature"]["verification_method"],
+            "signed_digest": digest(case["unsigned_projection"]),
+            "created_at": case["signature"]["created_at"],
+        }
         if (canonical(case["unsigned_projection"]).hex()!=case["canonical_hex"]
                 or (case["context"].encode()+b"\n"+canonical(envelope)).hex()!=case["signature_input_hex"]):
             raise ValueError("registered detached KAT transcript drift: "+name)

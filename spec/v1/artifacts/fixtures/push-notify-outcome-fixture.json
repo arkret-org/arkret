@@ -432,12 +432,11 @@
           "destination_gateway_id": "ak:did_core:webvh:z6mkfixturepushgateway",
           "stored_at": "2026-09-14T00:00:00.000Z",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixturepushgateway:push.example#key-1",
             "payload_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
             "created_at": "2026-09-14T00:00:00.000Z",
             "audience": "ak:did_core:webvh:z6mkfixturestationa",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
           }
         }
       }

@@ -103,8 +103,11 @@ def make_signature(
     prefix = (context + "\n").encode("utf-8")
     signature_input = prefix + jcs(envelope)
     signature = b64u(Ed25519PrivateKey.from_private_bytes(seed).sign(signature_input))
-    carrier = {k: v for k, v in envelope.items() if not (wire_omits_signed_digest and k == "signed_digest")}
-    carrier["signature"] = signature
+    carrier = {
+        "verification_method": verification_method,
+        "created_at": envelope["created_at"],
+        "signature": signature,
+    }
     derived = {
         "unsigned_projection": copy.deepcopy(unsigned_projection),
         "unsigned_jcs_utf8_hex": unsigned_bytes.hex(),
@@ -173,7 +176,7 @@ def sign_owner_transfer_event(event: dict) -> dict:
     binding = {"context": "ak.event_proof.v1", "event_digest": digest, "actor_id": body["actor_id"],
                "verification_method": OWNER_TRANSFER_AUTHOR_VM, "created_at": body["created_at"]}
     signing_input = refresh_jws_input({"protected_header": {"alg": "Ed25519"}}, jcs(binding))
-    proof = {"kind": "detached_jws", "verification_method": OWNER_TRANSFER_AUTHOR_VM,
+    proof = {"verification_method": OWNER_TRANSFER_AUTHOR_VM,
              "created_at": body["created_at"],
              "jws": signing_input.decode().split(".")[0] + ".." + b64u(
                  Ed25519PrivateKey.from_private_bytes(KEY_A_SEED).sign(signing_input))}

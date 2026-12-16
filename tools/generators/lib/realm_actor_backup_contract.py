@@ -392,7 +392,7 @@ def fixture():
         "public_key_base64url":b64(offer_public),"test_seed_hex":(bytes([152])*32).hex(),
         "canonical_hex":canonical({name:value for name,value in offer.items() if name!="signature"}).hex(),"signature_input_hex":offer_bytes.hex()}
     confirmation_input={name:value for name,value in confirmation.items() if name!="signature"}
-    confirmation_bytes=b"ak.realm_actor_content_backup_confirmation_signature.v1\n"+canonical({name:value for name,value in confirmation["signature"].items() if name!="signature"})
+    confirmation_bytes=b"ak.realm_actor_content_backup_confirmation_signature.v1\n"+canonical({"context":"ak.realm_actor_content_backup_confirmation_signature.v1","signature_algorithm":"Ed25519","verification_method":confirmation["signature"]["verification_method"],"signed_digest":digest(confirmation_input),"created_at":confirmation["signature"]["created_at"]})
     confirmation_case={"context":"ak.realm_actor_content_backup_confirmation_signature.v1",
         "unsigned_schema_ref":"schemas/keys-operations.schema.json#/$defs/realm_actor_content_backup_handover_confirmation_signature_input",
         "unsigned_projection":confirmation_input,"signature":confirmation["signature"],"public_key_base64url":b64(offer_public),
@@ -596,7 +596,7 @@ def signed_reference_event(kind, actor, payload, scope, seed, method, at, applet
         "verification_method": method, "created_at": at}
     header = b64(canonical({"alg": "Ed25519"}))
     signing = (header + "." + b64(canonical(binding))).encode()
-    event["producer_proof"] = {"kind": "detached_jws", "verification_method": method,
+    event["producer_proof"] = {"verification_method": method,
         "created_at": at,
         "jws": header + ".." + b64(Ed25519PrivateKey.from_private_bytes(seed).sign(signing))}
     return event, binding, signing

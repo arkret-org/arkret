@@ -446,9 +446,13 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
         if not condition:
             errors.append(branch)
     def verify_jws(proof, binding, public):
-        protected, payload, signature = proof['jws'].split('.')
-        check(payload == '', 'detached_jws_payload')
-        check(json.loads(raw(protected)) == {'alg':'Ed25519'}, 'jose_algorithm')
+        if 'signature' in proof:
+            protected = 'eyJhbGciOiJFZDI1NTE5In0'
+            signature = proof['signature']
+        else:
+            protected, payload, signature = proof['jws'].split('.')
+            check(payload == '', 'detached_jws_payload')
+            check(json.loads(raw(protected)) == {'alg':'Ed25519'}, 'jose_algorithm')
         Ed25519PublicKey.from_public_bytes(raw(public)).verify(raw(signature), protected.encode()+b'.'+base64.urlsafe_b64encode(jcs(binding)).rstrip(b'='))
     def verify_origin(wrapper, public):
         core=wrapper['attestation'];proof=wrapper['proof']
@@ -460,21 +464,15 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
         verify_jws(proof,binding,public)
         return core,binding
     def verify_detached(signature, host, public, context):
-        check(signature['context']==context, 'detached_context')
-        check(signature['signature_algorithm']=='Ed25519', 'detached_algorithm')
-        four_omitted = {
-            'ak.stream_commit_signature.v1',
-            'ak.realm_authority_handoff_old_signature.v1',
-            'ak.realm_authority_handoff_new_acceptance_signature.v1',
-            'ak.realm_snapshot_signature.v1',
+        for omitted in ('context', 'signature_algorithm', 'signed_digest'):
+            check(omitted not in signature, 'wire_' + omitted + '_omitted')
+        envelope = {
+            'context': context,
+            'signature_algorithm': 'Ed25519',
+            'verification_method': signature['verification_method'],
+            'signed_digest': sha(host),
+            'created_at': signature['created_at'],
         }
-        if context in four_omitted:
-            check('signed_digest' not in signature, 'wire_signed_digest_omitted')
-            envelope={key:signature[key] for key in ['context','signature_algorithm','verification_method','created_at']}
-            envelope['signed_digest']=sha(host)
-        else:
-            check(signature['signed_digest']==sha(host), 'complete_unsigned_digest')
-            envelope={key:signature[key] for key in ['context','signature_algorithm','verification_method','signed_digest','created_at']}
         Ed25519PublicKey.from_public_bytes(raw(public)).verify(raw(signature['signature']),(context+'\n').encode()+jcs(envelope))
     import json
     try:

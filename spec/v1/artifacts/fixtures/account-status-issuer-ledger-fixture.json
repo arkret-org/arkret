@@ -31,7 +31,6 @@
           "issued_at": "2026-08-06T00:00:00.000Z",
           "account_status_record_id": "ak:account_status_record:AevKMpxGBwjiUixBioEIiY9xwVKApdKvgZ6q9VaNtw6-",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:ebca329c460708e2522c418a8108898f71c15280a5d2af819eaaf5568db70ebe",
             "created_at": "2026-08-06T00:00:00.000Z",
@@ -59,7 +58,6 @@
           "reason_code": "operator_lock",
           "account_status_record_id": "ak:account_status_record:AS-jnDjgZVdhitNAK4LwsLIIBAqWTUyS8X-czDoJOaAd",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:2fa39c38e06557618ad3402b82f0b0b208040a964d4c92f17f9ccc3a0939a01d",
             "created_at": "2026-08-07T00:00:00.000Z",
@@ -86,7 +84,6 @@
           "previous_account_status_record_id": "ak:account_status_record:AS-jnDjgZVdhitNAK4LwsLIIBAqWTUyS8X-czDoJOaAd",
           "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:28840dc35e3e155101ae5845ad7ff40b2e01a7045cfa7b90d1446879e634e8bb",
             "created_at": "2026-08-08T00:00:00.000Z",
@@ -117,7 +114,6 @@
           "reason_code": "policy_suspend",
           "account_status_record_id": "ak:account_status_record:AYuhg-vRxra2cTetkarRwepaQ7Kfhd3LVU7iDdqZiHpo",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:8ba183ebd1c6b6b67137ad91aad1c1ea5a43b29f85ddcb554ee20dda99887a68",
             "created_at": "2026-08-07T01:00:00.000Z",
@@ -145,7 +141,6 @@
           "previous_account_status_record_id": "ak:account_status_record:AevKMpxGBwjiUixBioEIiY9xwVKApdKvgZ6q9VaNtw6-",
           "account_status_record_id": "ak:account_status_record:AaBwDRHUO1mdiczXpRXFzy2x09Duwb5J1byyEUNXIakr",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:a0700d11d43b599d89ccd7a515c5cf2db1d3d0eec1be49d5bcb211435721a92b",
             "created_at": "2026-08-08T02:00:00.000Z",
@@ -173,7 +168,6 @@
           "previous_account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
           "account_status_record_id": "ak:account_status_record:AasVRbvHsbqnbC3GkHHoRjP1ygsd_a6PbVwa6zIg_GZG",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:ab1545bbc7b1baa76c2dc69071e84633f5ca0b1dfdae8f6d5c1aeb3220fc6646",
             "created_at": "2026-08-09T00:00:00.000Z",
@@ -201,7 +195,6 @@
           "previous_account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
           "account_status_record_id": "ak:account_status_record:Ad_Nl67h6PpImVsLZfzi1AdgMlw9MrWZ1Fd8o7OkB40z",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:dfcd97aee1e8fa48995b0b65fce2d40760325c3d32b599d4577ca3b3a4078d33",
             "created_at": "2026-08-09T01:00:00.000Z",
@@ -527,7 +520,6 @@
           "issued_at": "2026-08-06T00:00:00.000Z",
           "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
             "created_at": "2026-08-06T00:00:00.000Z",
@@ -551,8 +543,7 @@
           "issued_at": "2026-09-20T00:00:00.000Z",
           "expires_at": "2026-09-20T00:05:00.000Z",
           "proof": {
-            "kind": "detached_jws",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..Earq2GunGGEBau-Co1zjBgR_FtfG4cvNwzFMQjx4MlnLPIB0dD31o25kGMbV6swjgF5Q3ISduYwyOIDvttk9Cw"
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..wjv_c46p2EGPENEKqqw3f59OOfVkFy3ZvjFF2LTm6yh8WFDTM43B15L9vwsE5CmjsJTD3XHr3vovjih26WOlBQ"
           }
         }
       },
@@ -582,7 +573,6 @@
           "previous_account_status_record_id": "ak:account_status_record:AfzbOplIikXqBS2ZXislPkimP4S8wma-PhReGuBdEaL0",
           "account_status_record_id": "ak:account_status_record:AYmnVwPHDvNzB4mhNgaY6HQk5uAAWt4qVgPy-mFr33WY",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:89a75703c70ef3730789a1360698e87424e6e0005ade2a5603f2fa616bdf7598",
             "created_at": "2026-08-08T00:00:00.000Z",
@@ -604,7 +594,6 @@
           "previous_account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
           "account_status_record_id": "ak:account_status_record:AfzbOplIikXqBS2ZXislPkimP4S8wma-PhReGuBdEaL0",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:fcdb3a99488a45ea052d995e2b253e48a63f84bcc266be3e145e1ae05d11a2f4",
             "created_at": "2026-08-07T00:00:00.000Z",
@@ -619,16 +608,15 @@
           "basis": {
             "kind": "account_status_record",
             "account_status_record_id": "ak:account_status_record:AYmnVwPHDvNzB4mhNgaY6HQk5uAAWt4qVgPy-mFr33WY",
-            "status_record_digest": "sha256:be6fdfbd067c106dca6f1fbfdd257254ecc3fb3a45fdaad311c7db0fbc1d4f73"
+            "status_record_digest": "sha256:d8e85454a2c2e84e8380ba049e106642ac21cd7cd415e0a38f299947bed97166"
           },
-          "basis_digest": "sha256:a7e9d7a12efcfe8a03e9e1cf9b86d45792614a908766de900aac9330da931fba",
+          "basis_digest": "sha256:97e823fc56c771fd9661bddde69549ecefdcad0be53262ab1e24826a9ca63218",
           "authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
           "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
           "issued_at": "2026-09-20T00:00:00.000Z",
           "expires_at": "2026-09-20T00:05:00.000Z",
           "proof": {
-            "kind": "detached_jws",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..A_xUgtbB0s4CVdw3A5zOV1h3nKgc5xFRaFPjDT6X2e2pPQRZ8LTxvuaZXPFbXd4bwyqE3LUM3UWm2VNhV4ooAw"
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..hOKQK_aoXl4AvVdwY9WmPTRklN5egmVDhAsYXv0ynjM3YvU17gVeYR0vvlokq3Ta7kyL2Db2MwSQYRdmfryOCw"
           }
         }
       },
@@ -658,7 +646,6 @@
           "previous_account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
           "account_status_record_id": "ak:account_status_record:AVmlzXvEs3i6Fd8emmndY2kKsR-bMZcZPHAq6OrZWlgc",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:59a5cd7bc4b378ba15df1e9a69dd63690ab11f9b3197193c702ae8ead95a581c",
             "created_at": "2026-08-07T00:00:00.000Z",
@@ -679,7 +666,6 @@
           "issued_at": "2026-08-06T00:00:00.000Z",
           "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
             "created_at": "2026-08-06T00:00:00.000Z",
@@ -694,16 +680,15 @@
           "basis": {
             "kind": "account_status_record",
             "account_status_record_id": "ak:account_status_record:AVmlzXvEs3i6Fd8emmndY2kKsR-bMZcZPHAq6OrZWlgc",
-            "status_record_digest": "sha256:c260bcbf2296e93b4f623771a1751f9ffce1248af01569965868a5d500c61721"
+            "status_record_digest": "sha256:9666013e0c5bb83f4038dbed4fc389f3a52150022827cc8e18e0b350c545efd7"
           },
-          "basis_digest": "sha256:3b4dee1b06116687d359a4f48a527d6833e56290231c53555d8cce9d53728ef9",
+          "basis_digest": "sha256:6f2a21589cf81c5c0720bd00da553b7d9dd77e70d7ec8b5c9f1278e5475830bf",
           "authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
           "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
           "issued_at": "2026-09-20T00:00:00.000Z",
           "expires_at": "2026-09-20T00:05:00.000Z",
           "proof": {
-            "kind": "detached_jws",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..7-dDvs30yrNlSVZpIReg0_H-sn25_Dw_riO3655On08DEDGXCkhcwk8hl4REnTra3jEIEmeT-n2RHFw_jlrDBA"
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..dhvfBKTbD_-096RIysyMhyPbk-7ycOlhT6-07O2Pgu7auun6P-WPgqYADJ9Tity_Sml5SCeSK3jSzteQBaJUCw"
           }
         }
       },
@@ -733,7 +718,6 @@
           "previous_account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
           "account_status_record_id": "ak:account_status_record:AfzbOplIikXqBS2ZXislPkimP4S8wma-PhReGuBdEaL0",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:fcdb3a99488a45ea052d995e2b253e48a63f84bcc266be3e145e1ae05d11a2f4",
             "created_at": "2026-08-07T00:00:00.000Z",
@@ -754,7 +738,6 @@
           "issued_at": "2026-08-06T00:00:00.000Z",
           "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
             "created_at": "2026-08-06T00:00:00.000Z",
@@ -769,16 +752,15 @@
           "basis": {
             "kind": "account_status_record",
             "account_status_record_id": "ak:account_status_record:AfzbOplIikXqBS2ZXislPkimP4S8wma-PhReGuBdEaL0",
-            "status_record_digest": "sha256:a69582ff03e95237a17dc4fb6e23966cb34a6f9e32c39f2172ff98710510979e"
+            "status_record_digest": "sha256:a2467f3b7228761c1da45bc0ceb43083c60780bbae1d619830c92bfc8404b87a"
           },
-          "basis_digest": "sha256:9a4b96a505c0d496a43eb26d883761963b5e82440b158053341d0ada8aa20aa5",
+          "basis_digest": "sha256:d5c2d289a7746ddf3bb55ff1d6827f1dbedfa6ddd23e859e2ba1395611dae696",
           "authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
           "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
           "issued_at": "2026-09-20T00:00:00.000Z",
           "expires_at": "2026-09-20T00:05:00.000Z",
           "proof": {
-            "kind": "detached_jws",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..FzohduX9Oj9miUG4tCl1Kme7JD7eFDDGsXDNuWm6m3mwAhw4qsgVadGo_nbNJpw4yC_hS0RDAwwransOZqZ9Dg"
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..uYgpgnB6w4WDPJIHZ_owPTnv-HK6KkOSkrhNfe0Fu6lHBIQsqCYi4RjR5nXsZtzbHc7AnighkN0bc9oHu_GrAA"
           }
         }
       },
@@ -808,7 +790,6 @@
           "previous_account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
           "account_status_record_id": "ak:account_status_record:AZd1x9IvzbKAaqTJ14_ynhl5uP-tP44d772yVRIh6O1M",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:9775c7d22fcdb2806aa4c9d78ff29e1979b8ffad3f8e1defbdb2551221e8ed4c",
             "created_at": "2026-08-07T00:00:00.000Z",
@@ -829,7 +810,6 @@
           "issued_at": "2026-08-06T00:00:00.000Z",
           "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
             "created_at": "2026-08-06T00:00:00.000Z",
@@ -844,16 +824,15 @@
           "basis": {
             "kind": "account_status_record",
             "account_status_record_id": "ak:account_status_record:AZd1x9IvzbKAaqTJ14_ynhl5uP-tP44d772yVRIh6O1M",
-            "status_record_digest": "sha256:f72101b06f80531d0aeba8691555bb1b8ae47a6b15f38fbb7180edec0c6e725d"
+            "status_record_digest": "sha256:d68ff8a1038e72c43499969a53e64720edea719935c5adaa3d1aa00c0079dbd3"
           },
-          "basis_digest": "sha256:847ea2d8fd4a5a9948e1bc3884560d649de6c782701476155f0ef6ca1c8856ea",
+          "basis_digest": "sha256:ff42b9bd7397610f11424f5fc4fdfa1c00e9b21fc39ed1b31a8ae977b9802eb7",
           "authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
           "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
           "issued_at": "2026-09-20T00:00:00.000Z",
           "expires_at": "2026-09-20T00:05:00.000Z",
           "proof": {
-            "kind": "detached_jws",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..2V1EybZninUoGp5VH9vKhqI8lfettEh59KyYXvFE0u7XOYX1EL18dgaRGvUSZyk2tmKDWgc9RYY2MQzmF3bgAw"
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..ZHoTknQdkR0QY4LFwjBHSE3jkBBAXhcFeDjDOlfzD6yyPp4okjKtelnrFQcsgi_fM4GyHL7aDK5s43JVfmXJAg"
           }
         }
       },
@@ -883,7 +862,6 @@
           "previous_account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
           "account_status_record_id": "ak:account_status_record:AWQEJUpv2RpGWsnqcRjbdUmg_KujLcrVMfDswmkykbQl",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:6404254a6fd91a465ac9ea7118db7549a0fcaba32dcad531f0ecc2693291b425",
             "created_at": "2026-08-07T00:00:00.000Z",
@@ -904,7 +882,6 @@
           "issued_at": "2026-08-06T00:00:00.000Z",
           "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
             "created_at": "2026-08-06T00:00:00.000Z",
@@ -919,16 +896,15 @@
           "basis": {
             "kind": "account_status_record",
             "account_status_record_id": "ak:account_status_record:AWQEJUpv2RpGWsnqcRjbdUmg_KujLcrVMfDswmkykbQl",
-            "status_record_digest": "sha256:30d3976be1ba3a9f0073b6fe2b0ab64fbea018ebee2cf40090b2f029a5cd37fd"
+            "status_record_digest": "sha256:7730761e06c8f61c3bb91fd590c7903d3d2c989a5c20dfd30d79956dcf0d2958"
           },
-          "basis_digest": "sha256:aed550637a33f8318428759b5e44c5dfbf7ca68e2a7033cafb60ebab17cb9164",
+          "basis_digest": "sha256:740cbb305ace022123daa2c83766aae4bcc7b3176a9bc9bf5308f26cdd33be31",
           "authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
           "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
           "issued_at": "2026-09-20T00:00:00.000Z",
           "expires_at": "2026-09-20T00:05:00.000Z",
           "proof": {
-            "kind": "detached_jws",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..34PqvGhpEYa8eq92t1IK7WmG0es6he4sY9ShN7zpmrX-0074F6LdPvxmb00x6hpZyBxAL2ldABg088qSTCkKBg"
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..Q0im6W__4kYoX9WbZdbV5AmlC5sAaJ2JgxhloCYO5TDgroLgvNZCfRnSRjJMCIidLCopfq4PVpGpIToL4GeZDg"
           }
         }
       },
@@ -958,7 +934,6 @@
           "previous_account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
           "account_status_record_id": "ak:account_status_record:Aa_rdyZjERiVFxnuOsTCAr-arSsXxFkC_vQRihz7tMJf",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:afeb7726631118951719ee3ac4c202bf9aad2b17c45902fef4118a1cfbb4c25f",
             "created_at": "2026-08-07T00:00:00.000Z",
@@ -979,7 +954,6 @@
           "issued_at": "2026-08-06T00:00:00.000Z",
           "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
             "created_at": "2026-08-06T00:00:00.000Z",
@@ -994,16 +968,15 @@
           "basis": {
             "kind": "account_status_record",
             "account_status_record_id": "ak:account_status_record:Aa_rdyZjERiVFxnuOsTCAr-arSsXxFkC_vQRihz7tMJf",
-            "status_record_digest": "sha256:c27ecdf24d7675959a1474e322c7d22edc8a6fa4edc3f0af4e5005ab8d3825de"
+            "status_record_digest": "sha256:cc6d35e6f2625ab848c29e5d8e34bd40cd5ae0aafd44d98406e1d960bd638776"
           },
-          "basis_digest": "sha256:56804d27d0bc5793df2394ab3b320db26dc9f57e85608defeb6bf7b16a54d55d",
+          "basis_digest": "sha256:bae5a6a3924959dcce6796b2320d24afc937c596c93c9d82070ce091bac46fad",
           "authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
           "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
           "issued_at": "2026-09-20T00:00:00.000Z",
           "expires_at": "2026-09-20T00:05:00.000Z",
           "proof": {
-            "kind": "detached_jws",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..Hd98ULISWTC0cLg8aIJlVhJuPsAhJZbpNj_obfmPdNo133BsrLXwqT8IioRLBQJ5_aprj7Wyt8KXUJzwB4ChDg"
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..Ft0eytUdJNRsXNazmmLqb8xmGA5PoAmgDIb6oN4XhuuzsMpaZO9m-KExbGB9W5scB4hA4q7JOoqUqDVrujRMBA"
           }
         }
       }
@@ -1064,7 +1037,6 @@
           "issued_at": "2026-08-06T00:00:00.000Z",
           "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
             "created_at": "2026-08-06T00:00:00.000Z",
@@ -1100,7 +1072,6 @@
           "previous_account_status_record_id": "ak:account_status_record:AfzbOplIikXqBS2ZXislPkimP4S8wma-PhReGuBdEaL0",
           "account_status_record_id": "ak:account_status_record:AYmnVwPHDvNzB4mhNgaY6HQk5uAAWt4qVgPy-mFr33WY",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:89a75703c70ef3730789a1360698e87424e6e0005ade2a5603f2fa616bdf7598",
             "created_at": "2026-08-08T00:00:00.000Z",
@@ -1135,7 +1106,6 @@
           "issued_at": "2026-08-06T00:00:00.000Z",
           "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
             "created_at": "2026-08-06T00:00:00.000Z",
@@ -1170,7 +1140,6 @@
           "issued_at": "2026-08-06T00:00:00.000Z",
           "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
             "created_at": "2026-08-06T00:00:00.000Z",
@@ -1205,7 +1174,6 @@
           "issued_at": "2026-08-06T00:00:00.000Z",
           "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
             "created_at": "2026-08-06T00:00:00.000Z",
@@ -1240,7 +1208,6 @@
           "issued_at": "2026-08-06T00:00:00.000Z",
           "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
             "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
             "created_at": "2026-08-06T00:00:00.000Z",

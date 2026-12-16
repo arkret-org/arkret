@@ -99,7 +99,7 @@ class ReactionReference:
             raise ValueError("checkpoint rollback")
         if head["stream_position"] == self.checkpoint and head["commit_id"] != self.head:
             raise ValueError("checkpoint equivocation")
-        if current["source_stream_ref"] != STREAM or current["revision"]["stream_position"] > head["stream_position"]:
+        if current["revision"]["stream_position"] > head["stream_position"]:
             raise ValueError("row source bounds")
         entries = current["value"]["entries"]
         if set(current["value"]) != {"entries"}:

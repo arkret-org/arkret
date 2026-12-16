@@ -22,7 +22,8 @@
         "status": "resolved",
         "key": {
           "public_key_base64url": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-        }
+        },
+        "principal_kind": "current_device"
       }
     },
     {
@@ -42,9 +43,11 @@
             },
             "stream_position": 7
           }
-        }
+        },
+        "principal_kind": "current_device"
       },
-      "first_expected_error": "$: {'selector': {'verification_mode': 'current_admission', 'sender_kind': 'account_device', 'actor': {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:web:alice.example', 'station_id': 'ak:did_core:web:station.example'}}, 'verification_method': 'did:web:alice.example#ak:device:01964137-0000-7000-8000-000000000001', 'device_id': 'ak:device:01964137-0000-7000-8000-000000000001'}, 'status': 'resolved', 'key': {'public_key_base64url': 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'authorization_ref': {'event_id': 'ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g', 'commit_id': 'ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4', 'stream_ref': {'kind': 'realm', 'realm_id': 'ak:realm:AZocxLUuB-7lfxVbVJzNCcxSEn-aDa07Di6MnigFwGfd'}, 'stream_position': 7}}} is not valid under any of the given schemas"
+      "first_expected_error": "$.key: Additional properties are not allowed ('authorization_ref' was unexpected)",
+      "expected_first_error": "$.key: Additional properties are not allowed ('authorization_ref' was unexpected)"
     },
     {
       "name": "human_current_forbids_revision",
@@ -58,9 +61,11 @@
             "commit_id": "ak:stream_commit:AQPhm6Di_JMyu-JM932ww_EvyQU0dIIEO2ykFmYb9nD5",
             "stream_position": 15
           }
-        }
+        },
+        "principal_kind": "current_device"
       },
-      "first_expected_error": "$: {'selector': {'verification_mode': 'current_admission', 'sender_kind': 'account_device', 'actor': {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:web:alice.example', 'station_id': 'ak:did_core:web:station.example'}}, 'verification_method': 'did:web:alice.example#ak:device:01964137-0000-7000-8000-000000000001', 'device_id': 'ak:device:01964137-0000-7000-8000-000000000001'}, 'status': 'resolved', 'key': {'public_key_base64url': 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'revision': {'commit_id': 'ak:stream_commit:AQPhm6Di_JMyu-JM932ww_EvyQU0dIIEO2ykFmYb9nD5', 'stream_position': 15}}} is not valid under any of the given schemas"
+      "first_expected_error": "$.key: Additional properties are not allowed ('revision' was unexpected)",
+      "expected_first_error": "$.key: Additional properties are not allowed ('revision' was unexpected)"
     },
     {
       "name": "human_current_forbids_governance_generation",
@@ -71,21 +76,11 @@
         "key": {
           "public_key_base64url": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
           "governance_generation": "4"
-        }
+        },
+        "principal_kind": "current_device"
       },
-      "first_expected_error": "$: {'selector': {'verification_mode': 'current_admission', 'sender_kind': 'account_device', 'actor': {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:web:alice.example', 'station_id': 'ak:did_core:web:station.example'}}, 'verification_method': 'did:web:alice.example#ak:device:01964137-0000-7000-8000-000000000001', 'device_id': 'ak:device:01964137-0000-7000-8000-000000000001'}, 'status': 'resolved', 'key': {'public_key_base64url': 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA', 'governance_generation': '4'}} is not valid under any of the given schemas"
-    },
-    {
-      "name": "key_only_forbids_current_admission_agent",
-      "schema_ref": "schemas/signer-key-operations.schema.json#/$defs/current_signer_key_resolution",
-      "expect_valid": false,
-      "instance": {
-        "status": "resolved",
-        "key": {
-          "public_key_base64url": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
-        }
-      },
-      "first_expected_error": "$: {'selector': {'verification_mode': 'current_admission', 'sender_kind': 'agent', 'actor': {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:web:alice.example', 'station_id': 'ak:did_core:web:station.example'}}, 'verification_method': 'did:web:alice.example#runtime'}, 'status': 'resolved', 'key': {'public_key_base64url': 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'}} is not valid under any of the given schemas"
+      "first_expected_error": "$.key: Additional properties are not allowed ('governance_generation' was unexpected)",
+      "expected_first_error": "$.key: Additional properties are not allowed ('governance_generation' was unexpected)"
     },
     {
       "name": "key_only_forbids_historical_event_agent",
@@ -96,7 +91,8 @@
         "key": {
           "public_key_base64url": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
         },
-        "accepted_at": "2026-09-10T00:00:00.000Z"
+        "accepted_at": "2026-09-10T00:00:00.000Z",
+        "principal_kind": "agent"
       },
       "first_expected_error": "$.key: 'authorization_ref' is a required property"
     },
@@ -109,7 +105,8 @@
         "key": {
           "public_key_base64url": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
         },
-        "accepted_at": "2026-09-10T00:00:00.000Z"
+        "accepted_at": "2026-09-10T00:00:00.000Z",
+        "principal_kind": "account"
       },
       "first_expected_error": "$.key: 'authorization_ref' is a required property"
     },

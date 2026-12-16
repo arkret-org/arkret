@@ -42,10 +42,9 @@
         "key": "👍"
       },
       "producer_proof": {
-        "kind": "detached_jws",
         "verification_method": "did:web:alice.example#ak:device:01964137-0000-7000-8000-000000000001",
         "created_at": "2026-11-14T00:00:00.001Z",
-        "jws": "eyJhbGciOiJFZDI1NTE5In0..YzFpjoa0_8BcW_cChcqk0ZB1emb9Yn6czUbmTxCurNZJ3WtRJumt_QPI6GEr14gOtTvuJsxRrKr4MiiuL9pcAw"
+        "signature": "YzFpjoa0_8BcW_cChcqk0ZB1emb9Yn6czUbmTxCurNZJ3WtRJumt_QPI6GEr14gOtTvuJsxRrKr4MiiuL9pcAw"
       }
     },
     "commit": {
@@ -61,8 +60,6 @@
       "authority_ref": "ak:event:AeWtbBhjiZgkXQJ0PCVq0MKSfP5NYgqlbNxHvAI2IhyB",
       "committed_at": "2026-11-14T00:00:00.001Z",
       "signature": {
-        "context": "ak.stream_commit_signature.v1",
-        "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
         "signature": "U00CH7Se9wrzEEwg-KDKcDb44NihncXKsGfl3qT21wQZ5vnwp60nr6tptp16pCMbfhvqj450XpjAT0ZihHrlDg"
@@ -91,10 +88,9 @@
           "key": "👍"
         },
         "producer_proof": {
-          "kind": "detached_jws",
           "verification_method": "did:web:alice.example#ak:device:01964137-0000-7000-8000-000000000001",
           "created_at": "2026-11-14T00:00:00.001Z",
-          "jws": "eyJhbGciOiJFZDI1NTE5In0..kSYdqrNLou9-_Muwu7V5hZ4KVds-QRTSeiYWQgJfab370q6hJiEk9FeHD9NXmKGefYRHUL4kcUQRYBGWxyqrDA"
+          "signature": "kSYdqrNLou9-_Muwu7V5hZ4KVds-QRTSeiYWQgJfab370q6hJiEk9FeHD9NXmKGefYRHUL4kcUQRYBGWxyqrDA"
         }
       },
       "commit": {
@@ -110,8 +106,6 @@
         "authority_ref": "ak:event:AeWtbBhjiZgkXQJ0PCVq0MKSfP5NYgqlbNxHvAI2IhyB",
         "committed_at": "2026-11-14T00:00:00.001Z",
         "signature": {
-          "context": "ak.stream_commit_signature.v1",
-          "signature_algorithm": "Ed25519",
           "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
           "created_at": "2026-09-20T00:00:00.000Z",
           "signature": "jwNWAWyr4_qRwbZdAQLv6oSZCJjLR0Vu0dsCl1d82f7kM9rTnPGqzsk4NHSMvE5CDv_ty4UBccqwiadmgFuaCA"
@@ -139,10 +133,9 @@
           "key": "👍"
         },
         "producer_proof": {
-          "kind": "detached_jws",
           "verification_method": "did:web:alice.example#ak:device:01964137-0000-7000-8000-000000000001",
           "created_at": "2026-11-14T00:00:00.002Z",
-          "jws": "eyJhbGciOiJFZDI1NTE5In0..J-C_tHigAA0-UhpyYTggFd38_CvwtlU2gYhlksXSyI4orTBVIFsvCBCB0UcS5Rah44sv6wFkAadp-vEfnV6DBQ"
+          "signature": "J-C_tHigAA0-UhpyYTggFd38_CvwtlU2gYhlksXSyI4orTBVIFsvCBCB0UcS5Rah44sv6wFkAadp-vEfnV6DBQ"
         }
       },
       "commit": {
@@ -158,8 +151,6 @@
         "authority_ref": "ak:event:AeWtbBhjiZgkXQJ0PCVq0MKSfP5NYgqlbNxHvAI2IhyB",
         "committed_at": "2026-11-14T00:00:00.002Z",
         "signature": {
-          "context": "ak.stream_commit_signature.v1",
-          "signature_algorithm": "Ed25519",
           "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
           "created_at": "2026-09-20T00:00:00.000Z",
           "signature": "QydsWArYqCXWUvyTN6Fe5oqZjD0y67kWQqRuNmezvOwjNJ362-E-LrNATyZln48kAtS0Rj5Cnh0T9Cv0AjlvBA"
@@ -187,10 +178,9 @@
           "key": "👍"
         },
         "producer_proof": {
-          "kind": "detached_jws",
           "verification_method": "did:web:alice.example#ak:device:01964137-0000-7000-8000-000000000001",
           "created_at": "2026-11-14T00:00:00.003Z",
-          "jws": "eyJhbGciOiJFZDI1NTE5In0..7XcReS961BB3ZQ57QoKNoptirdHt2shcbnvgsADuzYc_SgFXFTocMKLCplnrUAntDtTJRj_HiKD-0tplRh7CBg"
+          "signature": "7XcReS961BB3ZQ57QoKNoptirdHt2shcbnvgsADuzYc_SgFXFTocMKLCplnrUAntDtTJRj_HiKD-0tplRh7CBg"
         }
       },
       "commit": {
@@ -206,8 +196,6 @@
         "authority_ref": "ak:event:AeWtbBhjiZgkXQJ0PCVq0MKSfP5NYgqlbNxHvAI2IhyB",
         "committed_at": "2026-11-14T00:00:00.003Z",
         "signature": {
-          "context": "ak.stream_commit_signature.v1",
-          "signature_algorithm": "Ed25519",
           "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
           "created_at": "2026-09-20T00:00:00.000Z",
           "signature": "qLklKsoBAhi0_pC3KAB5lTLcjvq4lSn3Dpg1uvrMotwjExU5-sXyalRNaR5pB_xcS06-f1v8eJ6tCu9TWjb7Dw"
@@ -235,10 +223,9 @@
           "key": "👍"
         },
         "producer_proof": {
-          "kind": "detached_jws",
           "verification_method": "did:web:alice.example#ak:device:01964137-0000-7000-8000-000000000001",
           "created_at": "2026-11-14T00:00:00.004Z",
-          "jws": "eyJhbGciOiJFZDI1NTE5In0..HOYEC9izEt6g0xvJpYnD2uk3D7qHELWBSDI3wnBMSgC7koU_da8agv8NJwaZP8UmDtmKymAZ6B8rW5GE7k24AA"
+          "signature": "HOYEC9izEt6g0xvJpYnD2uk3D7qHELWBSDI3wnBMSgC7koU_da8agv8NJwaZP8UmDtmKymAZ6B8rW5GE7k24AA"
         }
       },
       "commit": {
@@ -254,8 +241,6 @@
         "authority_ref": "ak:event:AeWtbBhjiZgkXQJ0PCVq0MKSfP5NYgqlbNxHvAI2IhyB",
         "committed_at": "2026-11-14T00:00:00.004Z",
         "signature": {
-          "context": "ak.stream_commit_signature.v1",
-          "signature_algorithm": "Ed25519",
           "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
           "created_at": "2026-09-20T00:00:00.000Z",
           "signature": "SDKeQgfVmWWd_M4K9791BTgtKomr-Pc2-8p8XEeUANT-hJq-mKAz6q-ZESAbQsxpb9RfEuFma1TLXdbr-YfiDQ"
@@ -283,10 +268,9 @@
           "key": "👍"
         },
         "producer_proof": {
-          "kind": "detached_jws",
           "verification_method": "did:web:alice.example#ak:device:01964137-0000-7000-8000-000000000001",
           "created_at": "2026-11-14T00:00:00.005Z",
-          "jws": "eyJhbGciOiJFZDI1NTE5In0..62Kr7WzHRYR7WiY_TTbUnLNgbcuxfG0p-TxMaHCxfcn5Cdxd6zmXOyi_L9ArfVy7QSAn233HHP0fpLxF9-EYBQ"
+          "signature": "62Kr7WzHRYR7WiY_TTbUnLNgbcuxfG0p-TxMaHCxfcn5Cdxd6zmXOyi_L9ArfVy7QSAn233HHP0fpLxF9-EYBQ"
         }
       },
       "commit": {
@@ -302,8 +286,6 @@
         "authority_ref": "ak:event:AeWtbBhjiZgkXQJ0PCVq0MKSfP5NYgqlbNxHvAI2IhyB",
         "committed_at": "2026-11-14T00:00:00.005Z",
         "signature": {
-          "context": "ak.stream_commit_signature.v1",
-          "signature_algorithm": "Ed25519",
           "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
           "created_at": "2026-09-20T00:00:00.000Z",
           "signature": "3B9pWX_gyEj1NAtuy0hP_vF1S8tKK9XnDVlojnyIpQ7DzjZuc2fhzUZwKtyy_X39Eg_vqqdAOAvmmbWilOrICw"
@@ -331,10 +313,9 @@
           "key": "👍"
         },
         "producer_proof": {
-          "kind": "detached_jws",
           "verification_method": "did:web:alice.example#ak:device:01964137-0000-7000-8000-000000000001",
           "created_at": "2026-11-14T00:00:00.006Z",
-          "jws": "eyJhbGciOiJFZDI1NTE5In0..0e7NE-HJWgWkBdc14ai4BgKCktxxxYGf3Jessm3hiQLpiyKtvCOXBgUpM_Rs4TKsU2qqgPrHHKO1Czc29peuDA"
+          "signature": "0e7NE-HJWgWkBdc14ai4BgKCktxxxYGf3Jessm3hiQLpiyKtvCOXBgUpM_Rs4TKsU2qqgPrHHKO1Czc29peuDA"
         }
       },
       "commit": {
@@ -350,8 +331,6 @@
         "authority_ref": "ak:event:AeWtbBhjiZgkXQJ0PCVq0MKSfP5NYgqlbNxHvAI2IhyB",
         "committed_at": "2026-11-14T00:00:00.006Z",
         "signature": {
-          "context": "ak.stream_commit_signature.v1",
-          "signature_algorithm": "Ed25519",
           "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
           "created_at": "2026-09-20T00:00:00.000Z",
           "signature": "PGNz4Tv_hWQ87qYA7_M9F90DoZ843pRAtLAmR05PzFTq5_CWfs7fgZP7Nrprm2LMcYeQRYsMqlDPmwZ_KRJxDw"
@@ -424,8 +403,6 @@
       },
       "created_at": "2026-11-14T00:00:00.001Z",
       "signature": {
-        "context": "ak.realm_snapshot_signature.v1",
-        "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
         "signature": "yOXmTfyx5MLAnzFiCCM9PPE6er5Aqd3J01JkTIu6n9Y9n4SwHpjUe_UISP9dnmUbxlfj1GdiqcaCRNf6tSDBAQ"
@@ -475,8 +452,6 @@
       },
       "created_at": "2026-11-14T00:00:00.002Z",
       "signature": {
-        "context": "ak.realm_snapshot_signature.v1",
-        "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
         "signature": "hXZFLtv5REQ3IHmuKvYVfbRGZwmPkkNnuyx78mXNIARHFfUj77UI0sa5e715wnGRw15r8GUi_WQ_XwCqlINaAw"
@@ -546,8 +521,6 @@
       },
       "created_at": "2026-11-14T00:00:00.003Z",
       "signature": {
-        "context": "ak.realm_snapshot_signature.v1",
-        "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
         "signature": "is9L9NySNIkk4fOdgOHKKWkuPn3TRp_ytNcdCoKbeyeRV9VdZiMD80vzuaEe-tO_4ft1bao3Q5_8vGQW0XYmDw"
@@ -636,8 +609,6 @@
       },
       "created_at": "2026-11-14T00:00:00.004Z",
       "signature": {
-        "context": "ak.realm_snapshot_signature.v1",
-        "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
         "signature": "RK9riDE5xwTB4Aj77IPf6zV-PfQzep01DcGRu1TxhsBNj4U1DS9upk0qVb-ME1d0OOa9ZMb-Xal1fQXbN-aOCg"
@@ -707,8 +678,6 @@
       },
       "created_at": "2026-11-14T00:00:00.005Z",
       "signature": {
-        "context": "ak.realm_snapshot_signature.v1",
-        "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
         "signature": "TTJ-1jjiSFQjPm5vU_5bRPovP1igMFNJVFXH9_CszL4aQpgXfK7ou4PZHAuxW7cckuCeKG6AmFK4tzjQVxaxAw"
@@ -758,8 +727,6 @@
       },
       "created_at": "2026-11-14T00:00:00.006Z",
       "signature": {
-        "context": "ak.realm_snapshot_signature.v1",
-        "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
         "signature": "yVxiGl3gdBnkl6Ya2gh8e_IdozSGpCZFYRJ9HU3Fk39mX9WQTPFdVHttVSqshifmFk8B_dqL5C2d91VePy4UDA"
@@ -788,10 +755,9 @@
           "key": "QJbXmyFHddvO2pz8J0Rsbp1KpExIaMxA2lEW7C5TvGQ"
         },
         "producer_proof": {
-          "kind": "detached_jws",
           "verification_method": "did:web:alice.example#ak:device:01964137-0000-7000-8000-000000000001",
           "created_at": "2026-11-14T00:10:00.000Z",
-          "jws": "eyJhbGciOiJFZDI1NTE5In0..yFs0ROkDBgSm1nWNhlFPAPijEiWhINQ7jOlkBPDTd6jVf6Dznzxj2Zt8wrYpzEu2TELOpFZUmvVA_mdmNm-wCw"
+          "signature": "yFs0ROkDBgSm1nWNhlFPAPijEiWhINQ7jOlkBPDTd6jVf6Dznzxj2Zt8wrYpzEu2TELOpFZUmvVA_mdmNm-wCw"
         }
       },
       "commit": {
@@ -807,8 +773,6 @@
         "authority_ref": "ak:event:AeWtbBhjiZgkXQJ0PCVq0MKSfP5NYgqlbNxHvAI2IhyB",
         "committed_at": "2026-11-14T00:10:00.000Z",
         "signature": {
-          "context": "ak.stream_commit_signature.v1",
-          "signature_algorithm": "Ed25519",
           "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
           "created_at": "2026-09-20T00:00:00.000Z",
           "signature": "IOgouJcu1Y7HfVNAYd0_JOmJsxyYishf2PBKzDlEulOs5FP3lnJwbcUTc15A3gIfh9P9pRrHS2cninci1Op_AA"
@@ -836,10 +800,9 @@
           "key": "Ov3F9TxbDox4_YRwKUuZKzei9MTbwH5JnPr1QpKcFCA"
         },
         "producer_proof": {
-          "kind": "detached_jws",
           "verification_method": "did:web:alice.example#ak:device:01964137-0000-7000-8000-000000000001",
           "created_at": "2026-11-14T01:10:00.000Z",
-          "jws": "eyJhbGciOiJFZDI1NTE5In0..sQS5VSh5QNWfjuhsAY8hFza6ZtoxuPSPbo9D2izRzhtN7iPmiRzXvPvz55heHdZgmJ1KkjuwlPOtj0BrOKHJDA"
+          "signature": "sQS5VSh5QNWfjuhsAY8hFza6ZtoxuPSPbo9D2izRzhtN7iPmiRzXvPvz55heHdZgmJ1KkjuwlPOtj0BrOKHJDA"
         }
       },
       "commit": {
@@ -855,8 +818,6 @@
         "authority_ref": "ak:event:AeWtbBhjiZgkXQJ0PCVq0MKSfP5NYgqlbNxHvAI2IhyB",
         "committed_at": "2026-11-14T01:10:00.000Z",
         "signature": {
-          "context": "ak.stream_commit_signature.v1",
-          "signature_algorithm": "Ed25519",
           "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
           "created_at": "2026-09-20T00:00:00.000Z",
           "signature": "TpsCgN58h0hvgrTva1FAABLiB1nR3C5lcG0ND5WgQnAFCM-27oQ0vsVn9HEidbjsEvjG2uuHfLF2A5istDzJCg"
@@ -884,10 +845,9 @@
           "key": "QJbXmyFHddvO2pz8J0Rsbp1KpExIaMxA2lEW7C5TvGQ"
         },
         "producer_proof": {
-          "kind": "detached_jws",
           "verification_method": "did:web:alice.example#ak:device:01964137-0000-7000-8000-000000000001",
           "created_at": "2026-11-14T01:10:00.001Z",
-          "jws": "eyJhbGciOiJFZDI1NTE5In0..BDy9rKEd3OGcKGDraALRTWB0f96lqEM1bdFocfMMLl8Uy4YTmELK8P6yAp6ofRPM3O_tAUnTuhPJLP3WYwBkAg"
+          "signature": "BDy9rKEd3OGcKGDraALRTWB0f96lqEM1bdFocfMMLl8Uy4YTmELK8P6yAp6ofRPM3O_tAUnTuhPJLP3WYwBkAg"
         }
       },
       "commit": {
@@ -903,8 +863,6 @@
         "authority_ref": "ak:event:AeWtbBhjiZgkXQJ0PCVq0MKSfP5NYgqlbNxHvAI2IhyB",
         "committed_at": "2026-11-14T01:10:00.001Z",
         "signature": {
-          "context": "ak.stream_commit_signature.v1",
-          "signature_algorithm": "Ed25519",
           "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
           "created_at": "2026-09-20T00:00:00.000Z",
           "signature": "dN6A9gGlsCmhLlgEp0bd5r7qn3f1xpfT-94iug32k5W5F_DC5wyGbVj0uOaEFJF-W5HOXhGTFlvTZeu4VkayCA"
@@ -933,10 +891,9 @@
           "expected_reaction_event_id": "ak:event:AUZ2J1tsddfEBcrdGiU1AdRbFpQ-zlLlk_QeQaostLDj"
         },
         "producer_proof": {
-          "kind": "detached_jws",
           "verification_method": "did:web:alice.example#ak:device:01964137-0000-7000-8000-000000000001",
           "created_at": "2026-11-14T02:15:00.000Z",
-          "jws": "eyJhbGciOiJFZDI1NTE5In0..5WNBYt4Bc_R9e9okPJ77rH7xXNDgOW3yMEj2AEbfMz_QGQHI22FGHk_CEGb8BZA7vDeruGanYEImErPQYCwKBQ"
+          "signature": "5WNBYt4Bc_R9e9okPJ77rH7xXNDgOW3yMEj2AEbfMz_QGQHI22FGHk_CEGb8BZA7vDeruGanYEImErPQYCwKBQ"
         }
       },
       "commit": {
@@ -952,8 +909,6 @@
         "authority_ref": "ak:event:AeWtbBhjiZgkXQJ0PCVq0MKSfP5NYgqlbNxHvAI2IhyB",
         "committed_at": "2026-11-14T02:15:00.000Z",
         "signature": {
-          "context": "ak.stream_commit_signature.v1",
-          "signature_algorithm": "Ed25519",
           "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
           "created_at": "2026-09-20T00:00:00.000Z",
           "signature": "fmKuc19GfnIyePe3ujrfOtOc5vvf9_GkhIk1CHZv9EBAtnIJvcwNfEL4tAaVaiR0TWfOAoyXpZwY5J_GS-ytAQ"
@@ -989,10 +944,9 @@
           "expected_reaction_event_id": "ak:event:AWPTWYDGxqVHTKqdCzI9JWSpeH2rFd3gbDNyvB3axwNH"
         },
         "producer_proof": {
-          "kind": "detached_jws",
           "verification_method": "did:web:alice.example#ak:device:01964137-0000-7000-8000-000000000001",
           "created_at": "2026-11-14T02:15:00.001Z",
-          "jws": "eyJhbGciOiJFZDI1NTE5In0..qhrxdL4kLZO5auGMNKRSTLeGtUPvQoAvht26ImxYM91GrZeCYBHBhalK0KKQgrq1rb1d78SkbVAaUf4_wXk1AA"
+          "signature": "qhrxdL4kLZO5auGMNKRSTLeGtUPvQoAvht26ImxYM91GrZeCYBHBhalK0KKQgrq1rb1d78SkbVAaUf4_wXk1AA"
         }
       },
       "commit": {
@@ -1008,8 +962,6 @@
         "authority_ref": "ak:event:AeWtbBhjiZgkXQJ0PCVq0MKSfP5NYgqlbNxHvAI2IhyB",
         "committed_at": "2026-11-14T02:15:00.001Z",
         "signature": {
-          "context": "ak.stream_commit_signature.v1",
-          "signature_algorithm": "Ed25519",
           "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
           "created_at": "2026-09-20T00:00:00.000Z",
           "signature": "NTmep4n_e3sqcMXynzfxLHyfHQ7DLgxTCIR_E_7KkgGbKnVxiZq9h8-3ffH1x-VahZLfOVrvaBsI4NhPbPf_Bg"
@@ -1082,8 +1034,6 @@
       },
       "created_at": "2026-11-14T00:10:00.000Z",
       "signature": {
-        "context": "ak.realm_snapshot_signature.v1",
-        "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
         "signature": "7l0iDyVXGGXezYmggLEWPGa9jusVNdkPjToyowpQztLU9Jo_Tk-lVGwWc2ZkeXZYfdxGfmnpKZNVWauDRWymDg"
@@ -1172,8 +1122,6 @@
       },
       "created_at": "2026-11-14T01:10:00.000Z",
       "signature": {
-        "context": "ak.realm_snapshot_signature.v1",
-        "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
         "signature": "Wa_u0eIRYWPEXoZCmOhXvFSAi6MAeoCmsdjX__HooxE3yWVDLxQzCsbnax6SqEej7ksoe1z19JgziZOh4oNHBw"
@@ -1281,8 +1229,6 @@
       },
       "created_at": "2026-11-14T01:10:00.001Z",
       "signature": {
-        "context": "ak.realm_snapshot_signature.v1",
-        "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
         "signature": "PeEYT0pXYWKZR99leK3RbaRQpr0YHNXEnE-lpRUk5MLTyG-nG8D2ZooRdguOniqv-CMfmxj_1oYrLzferBJ0Bg"
@@ -1371,8 +1317,6 @@
       },
       "created_at": "2026-11-14T02:15:00.000Z",
       "signature": {
-        "context": "ak.realm_snapshot_signature.v1",
-        "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
         "signature": "BAQkn7U3FQPRGv-5WhgNe3Vkuytx9ULOB6SkxFPonosSPu6gpNFdfO_Khl02CytmM62ioNXTrQ1zgMJUNrvoCw"
@@ -1442,8 +1386,6 @@
       },
       "created_at": "2026-11-14T02:15:00.001Z",
       "signature": {
-        "context": "ak.realm_snapshot_signature.v1",
-        "signature_algorithm": "Ed25519",
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
         "signature": "90UvhyRUX7B1JXGXxthk43MOmov51AVZTGKqwkSFaFq0VmEFZwpRQeftbXwIZ5LQKwmLQbBxjst7SQBAbtiJCg"

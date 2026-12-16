@@ -68,7 +68,11 @@
         "created_at"
       ],
       "defined_in": "zh/identity/account-lifecycle.md",
-      "schema_ref": "schemas/account-operations.schema.json#/$defs/account_binding_receipt"
+      "schema_ref": "schemas/account-operations.schema.json#/$defs/account_binding_receipt",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.account_status_record_proof.v1",
@@ -79,7 +83,11 @@
         "created_at"
       ],
       "defined_in": "zh/identity/account-lifecycle.md",
-      "schema_ref": "schemas/account-operations.schema.json#/$defs/account_status_record"
+      "schema_ref": "schemas/account-operations.schema.json#/$defs/account_status_record",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.account_status_replication_receipt_proof.v1",
@@ -90,7 +98,11 @@
         "created_at"
       ],
       "defined_in": "zh/identity/account-lifecycle.md",
-      "schema_ref": "schemas/account-operations.schema.json#/$defs/account_status_receipt"
+      "schema_ref": "schemas/account-operations.schema.json#/$defs/account_status_receipt",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.account_handoff_authentication_proof.v1",
@@ -109,7 +121,11 @@
         "code_verifier"
       ],
       "defined_in": "zh/identity/account-lifecycle.md",
-      "schema_ref": "schemas/account-operations.schema.json#/$defs/account_handoff_authentication_proof"
+      "schema_ref": "schemas/account-operations.schema.json#/$defs/account_handoff_authentication_proof",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.accountability_grant_proof.v1",
@@ -124,7 +140,11 @@
         "audience?"
       ],
       "defined_in": "zh/identity/key-management.md",
-      "schema_ref": "schemas/accountability-grant.schema.json"
+      "schema_ref": "schemas/accountability-grant.schema.json",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.agent_requested_scope_disclosure_proof.v1",
@@ -139,7 +159,11 @@
         "audience?"
       ],
       "defined_in": "zh/identity/key-management.md",
-      "schema_ref": "schemas/agent-requested-scope-disclosure.schema.json"
+      "schema_ref": "schemas/agent-requested-scope-disclosure.schema.json",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.agent_session_refresh_proof.v1",
@@ -152,7 +176,11 @@
         "verification_method"
       ],
       "defined_in": "zh/identity/account-lifecycle.md#4-soft-logout",
-      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/AgentSessionRefreshProof"
+      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/AgentSessionRefreshProof",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.applet_package_proof.v1",
@@ -167,7 +195,11 @@
         "audience?"
       ],
       "defined_in": "zh/extensions/applet-schema.md",
-      "schema_ref": "schemas/applet-package.schema.json"
+      "schema_ref": "schemas/applet-package.schema.json",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.event_proof.v1",
@@ -191,7 +223,11 @@
           "field": "event_digest",
           "source": "reconstructed from verified event_id and canonical Event body excluding event_id and producer_proof"
         }
-      ]
+      ],
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.extension_manifest_proof.v1",
@@ -206,7 +242,11 @@
         "audience?"
       ],
       "defined_in": "zh/extensions/extension-manifest.md",
-      "schema_ref": "schemas/extension-manifest.schema.json"
+      "schema_ref": "schemas/extension-manifest.schema.json",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.handle_claim_proof.v1",
@@ -221,7 +261,17 @@
         "proof_purpose"
       ],
       "defined_in": "zh/identity/identity-handles.md",
-      "schema_ref": "schemas/handle-claim.schema.json#/$defs/handle_claim_core"
+      "schema_ref": "schemas/handle-claim.schema.json#/$defs/handle_claim_core",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes",
+      "injected_fields": [
+        {
+          "field": "kind",
+          "source": "constant detached_jws (omitted on wire)"
+        }
+      ]
     },
     {
       "context": "ak.handle_claim_status.v1",
@@ -236,7 +286,17 @@
         "proof_purpose"
       ],
       "defined_in": "zh/identity/identity-handles.md",
-      "schema_ref": "schemas/handle-claim.schema.json#/$defs/handle_claim_status_view"
+      "schema_ref": "schemas/handle-claim.schema.json#/$defs/handle_claim_status_view",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes",
+      "injected_fields": [
+        {
+          "field": "kind",
+          "source": "constant detached_jws (omitted on wire)"
+        }
+      ]
     },
     {
       "context": "ak.handle_claim_revocation.v1",
@@ -251,7 +311,17 @@
         "proof_purpose"
       ],
       "defined_in": "zh/identity/identity-handles.md",
-      "schema_ref": "schemas/handle-claim.schema.json#/$defs/handle_claim_revocation"
+      "schema_ref": "schemas/handle-claim.schema.json#/$defs/handle_claim_revocation",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes",
+      "injected_fields": [
+        {
+          "field": "kind",
+          "source": "constant detached_jws (omitted on wire)"
+        }
+      ]
     },
     {
       "context": "ak.identity_receipt_proof.v1",
@@ -266,7 +336,11 @@
         "audience?"
       ],
       "defined_in": "zh/identity/identity-did.md",
-      "schema_ref": "schemas/identity-receipt.schema.json"
+      "schema_ref": "schemas/identity-receipt.schema.json",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.key_backup_delete_proof.v1",
@@ -302,7 +376,11 @@
       "transcript_schema_refs": [
         "schemas/keys-operations.schema.json#/$defs/keys_backups_delete_request_body",
         "schemas/keys-operations.schema.json#/$defs/keys_backups_delete_challenge"
-      ]
+      ],
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.mimi_content_mapping_receipt_proof.v1",
@@ -318,7 +396,11 @@
         "arkret_event_id"
       ],
       "defined_in": "zh/extensions/mimi-interop.md#81-content-mapping-receipt",
-      "schema_ref": "schemas/mimi-interop.schema.json#/$defs/content_mapping_receipt"
+      "schema_ref": "schemas/mimi-interop.schema.json#/$defs/content_mapping_receipt",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.mimi_identifier_query_outcome_proof.v1",
@@ -338,7 +420,11 @@
           "field": "operation_id",
           "source": "constant ak.open.mimi.read.identifiers.v1"
         }
-      ]
+      ],
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.mimi_identifier_query_request_proof.v1",
@@ -363,7 +449,11 @@
           "field": "operation_id",
           "source": "constant ak.open.mimi.read.identifiers.v1"
         }
-      ]
+      ],
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.mimi_provider_directory_proof.v1",
@@ -379,7 +469,11 @@
         "created_at"
       ],
       "defined_in": "zh/extensions/mimi-interop.md",
-      "schema_ref": "schemas/mimi-interop.schema.json#/$defs/provider_directory"
+      "schema_ref": "schemas/mimi-interop.schema.json#/$defs/provider_directory",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.mimi_request_consent_request_proof.v1",
@@ -406,7 +500,11 @@
           "field": "operation_id",
           "source": "constant ak.open.mimi.command.request_consent.v1"
         }
-      ]
+      ],
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.mimi_update_consent_request_proof.v1",
@@ -433,7 +531,11 @@
           "field": "operation_id",
           "source": "constant ak.open.mimi.command.update_consent.v1"
         }
-      ]
+      ],
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.organization_registration_control_proof.v1",
@@ -452,7 +554,11 @@
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationControlProof",
       "transcript_schema_refs": [
         "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationEnsureRequestBody"
-      ]
+      ],
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.organization_registration_receipt_proof.v1",
@@ -469,7 +575,11 @@
         "audience?"
       ],
       "defined_in": "zh/identity/identity-did.md",
-      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationReceipt"
+      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationReceipt",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.device_projection_attestation_proof.v1",
@@ -500,7 +610,11 @@
       "transcript_schema_refs": [
         "schemas/keys-operations.schema.json#/$defs/device_projection_attestation",
         "schemas/keys-operations.schema.json#/$defs/forward_device_projection_attestation"
-      ]
+      ],
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.principal_locator_proof.v1",
@@ -514,7 +628,11 @@
         "audience?"
       ],
       "defined_in": "zh/identity/identity-handles.md",
-      "schema_ref": "schemas/principal-locator.schema.json"
+      "schema_ref": "schemas/principal-locator.schema.json",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.principal_resolution_projection_attestation_proof.v1",
@@ -536,7 +654,11 @@
           "field": "payload_digest",
           "source": "sha256(RFC8785_JCS(principal_resolution_projection_attestation with proof omitted))"
         }
-      ]
+      ],
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.join_gate_proof.v1",
@@ -551,7 +673,11 @@
         "created_at"
       ],
       "defined_in": "zh/governance/join-policy.md",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/join_gate_proof"
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/join_gate_proof",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.registration_did_evidence_control_proof.v1",
@@ -574,7 +700,11 @@
           "field": "method_evidence_digest",
           "source": "sha256(RFC8785_JCS(method_evidence))"
         }
-      ]
+      ],
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.service_registration_receipt_proof.v1",
@@ -589,7 +719,11 @@
         "audience?"
       ],
       "defined_in": "zh/identity/identity-did.md",
-      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ServiceRegistrationReceipt"
+      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ServiceRegistrationReceipt",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.session_grant_accepted_device_possession_proof.v1",
@@ -610,7 +744,11 @@
         "verification_method"
       ],
       "defined_in": "zh/identity/account-lifecycle.md#212-account-handoffpcr-genesis-与首次-standard-grantnormative",
-      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/AcceptedDevicePossessionProof"
+      "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/AcceptedDevicePossessionProof",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.signal_proof.v1",
@@ -634,7 +772,11 @@
           "field": "created_at",
           "source": "signal_envelope.sent_at"
         }
-      ]
+      ],
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.push_registration_installation_receipt_proof.v1",
@@ -653,7 +795,11 @@
         "audience"
       ],
       "defined_in": "zh/discovery/push-notifications.md#34-受信公共-gateway-注册交接normative",
-      "schema_ref": "schemas/push-operations.schema.json#/$defs/push_registration_installation_receipt"
+      "schema_ref": "schemas/push-operations.schema.json#/$defs/push_registration_installation_receipt",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.realm_invite_link.accept_proof.v1",
@@ -691,7 +837,11 @@
           "source": "constant arkret.realm_invite_link.accept"
         }
       ],
-      "known_answer_ref": "fixtures/realm-invite-link-proof-kat-fixture.json#/accepted_proof_cases/0"
+      "known_answer_ref": "fixtures/realm-invite-link-proof-kat-fixture.json#/accepted_proof_cases/0",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.realm_invite_link.preview_proof.v1",
@@ -729,7 +879,11 @@
           "source": "constant arkret.realm_invite_link.preview"
         }
       ],
-      "known_answer_ref": "fixtures/realm-invite-link-proof-kat-fixture.json#/accepted_proof_cases/1"
+      "known_answer_ref": "fixtures/realm-invite-link-proof-kat-fixture.json#/accepted_proof_cases/1",
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "context": "ak.agent_runtime_key_claim_proof.v1",
@@ -755,7 +909,11 @@
           "field": "attestation_digest",
           "source": "SHA-256 of JCS(runtime_attestation), omitted when the optional attestation is absent"
         }
-      ]
+      ],
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     }
   ],
   "domain_separations": [
@@ -771,7 +929,9 @@
       "prefix_form": "UTF8(domain + LF)",
       "prefix_bytes_hex": "616b2e7265636f766572795f706f6c6963795f617070726f76616c2e7369676e61747572652e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS(core)",
-      "signature_algorithm": "Ed25519"
+      "signature_algorithm": "Ed25519",
+      "preimage_construction": "domain_prefixed_jcs",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.accountability_scope_set.v1",
@@ -783,7 +943,9 @@
       "known_answer_ref": "fixtures/canonical-json-digest-kat-fixture.json#/cases/0",
       "binding_fields": [
         "scopes"
-      ]
+      ],
+      "preimage_construction": "canonical_json_sha256",
+      "prefix_form": "UTF8(domain + LF)"
     },
     {
       "domain": "ak.agent.birth_anchor_binding.v1",
@@ -820,7 +982,11 @@
           "field": "requested_scope_digest",
           "source": "controller ak.agent.provision.payload.requested_scope_digest"
         }
-      ]
+      ],
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.agent_authority_state_evidence.v1",
@@ -834,7 +1000,11 @@
         "expires_at"
       ],
       "defined_in": "zh/identity/key-management.md",
-      "schema_ref": "schemas/agent-authority-evidence.schema.json#/$defs/agent_authority_state_attestation"
+      "schema_ref": "schemas/agent-authority-evidence.schema.json#/$defs/agent_authority_state_attestation",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.approval.signature.v1",
@@ -853,7 +1023,11 @@
         "nonce"
       ],
       "defined_in": "zh/authz/constraint-schema.md",
-      "schema_ref": "schemas/approval-signature.schema.json#/$defs/approval_signature_input"
+      "schema_ref": "schemas/approval-signature.schema.json#/$defs/approval_signature_input",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.contact.glare_unconsumed_slot.v1",
@@ -873,7 +1047,9 @@
         "request_receipt_digests",
         "observed_at",
         "slot_state"
-      ]
+      ],
+      "preimage_construction": "canonical_json_sha256",
+      "prefix_form": "UTF8(domain + LF)"
     },
     {
       "domain": "ak.contact.no_outgoing_slot.v1",
@@ -893,7 +1069,9 @@
         "predecessor_event_ref?",
         "observed_at",
         "outgoing_request_state"
-      ]
+      ],
+      "preimage_construction": "canonical_json_sha256",
+      "prefix_form": "UTF8(domain + LF)"
     },
     {
       "domain": "ak.contact.request_acceptance_core.v1",
@@ -915,7 +1093,9 @@
         "source_checkpoint",
         "accepted_at",
         "issuer_id"
-      ]
+      ],
+      "preimage_construction": "canonical_json_sha256",
+      "prefix_form": "UTF8(domain + LF)"
     },
     {
       "domain": "ak.contact.request_source_checkpoint.v1",
@@ -928,7 +1108,9 @@
       "binding_fields": [
         "event_ref",
         "event_digest"
-      ]
+      ],
+      "preimage_construction": "canonical_json_sha256",
+      "prefix_form": "UTF8(domain + LF)"
     },
     {
       "domain": "ak.controller_account_gate.v1",
@@ -947,7 +1129,11 @@
         "expires_at"
       ],
       "defined_in": "zh/identity/key-management.md",
-      "schema_ref": "schemas/agent-authority-evidence.schema.json#/$defs/controller_account_gate_attestation"
+      "schema_ref": "schemas/agent-authority-evidence.schema.json#/$defs/controller_account_gate_attestation",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.device_authorize_accepted_device_possession_proof.v1",
@@ -967,7 +1153,11 @@
       "schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_target_proof",
       "transcript_schema_refs": [
         "schemas/device-pairing.schema.json#/$defs/device_pairing_target_proof"
-      ]
+      ],
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.device_authorize_possession_proof.v1",
@@ -992,7 +1182,11 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/device_authorize_possession_transcript",
       "transcript_schema_refs": [
         "schemas/event-payload.schema.json#/$defs/device_authorize_possession_transcript"
-      ]
+      ],
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.device_authorize_recovery_possession_proof.v1",
@@ -1017,7 +1211,11 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/device_authorize_recovery_possession_transcript",
       "transcript_schema_refs": [
         "schemas/event-payload.schema.json#/$defs/device_authorize_recovery_possession_transcript"
-      ]
+      ],
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.http_message_signature.v1",
@@ -1031,7 +1229,9 @@
         "content_digest",
         "source_id",
         "destination_id"
-      ]
+      ],
+      "preimage_construction": "http_message_signature",
+      "prefix_form": "UTF8(domain + LF)"
     },
     {
       "domain": "ak.identity_link.v1",
@@ -1061,7 +1261,11 @@
         "disclosure_policy_id",
         "proof"
       ],
-      "defined_in": "zh/conformance/conformance-vectors.md#35-consent-与-identity-link"
+      "defined_in": "zh/conformance/conformance-vectors.md#35-consent-与-identity-link",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.identity.recovery_device_possession.v1",
@@ -1079,7 +1283,11 @@
         "expected_recovery_policy_ref?"
       ],
       "defined_in": "zh/crypto-media/device-lifecycle.md",
-      "schema_ref": "schemas/recovery-session.schema.json#/$defs/recovery_device_possession_transcript"
+      "schema_ref": "schemas/recovery-session.schema.json#/$defs/recovery_device_possession_transcript",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.identity.recovery_policy.signature.v1",
@@ -1095,7 +1303,11 @@
           "field": "policy_without_auth_data",
           "source": "pure function: the RFC 8785 JCS bytes of this policy object with signature_proof removed"
         }
-      ]
+      ],
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.identity.recovery_proof.v1",
@@ -1126,7 +1338,11 @@
       "transcript_schema_refs": [
         "schemas/recovery-session.schema.json#/$defs/did_root_transcript",
         "schemas/recovery-session.schema.json#/$defs/generic_recovery_transcript"
-      ]
+      ],
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.identity.recovery_receipt.signature.v1",
@@ -1142,7 +1358,11 @@
           "field": "receipt_without_auth_data",
           "source": "pure function: the RFC 8785 JCS bytes of this receipt object with signature_proof removed"
         }
-      ]
+      ],
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.identity_creation_control_proof.v1",
@@ -1172,7 +1392,11 @@
         "signature_algorithm"
       ],
       "defined_in": "zh/identity/account-lifecycle.md#212-account-handoffpcr-genesis-与首次-standard-grantnormative",
-      "schema_ref": "schemas/account-operations.schema.json#/$defs/identity_creation_control_proof"
+      "schema_ref": "schemas/account-operations.schema.json#/$defs/identity_creation_control_proof",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.keypackage.claim_terminal_receipt.v1",
@@ -1189,7 +1413,11 @@
         "terminal_at"
       ],
       "defined_in": "zh/crypto-media/device-lifecycle.md",
-      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackage_claim_terminal_receipt"
+      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackage_claim_terminal_receipt",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.keypackage.consume_receipt.v1",
@@ -1202,7 +1430,11 @@
         "consumed_at"
       ],
       "defined_in": "zh/crypto-media/device-lifecycle.md",
-      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackage_consume_receipt"
+      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackage_consume_receipt",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.mls.recipient_durable_receipt.v1",
@@ -1229,7 +1461,11 @@
         "recipient_actor_id"
       ],
       "defined_in": "zh/crypto-media/device-lifecycle.md",
-      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/recipient_mls_durable_receipt"
+      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/recipient_mls_durable_receipt",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.mls_welcome_delivery_signature.v1",
@@ -1262,7 +1498,22 @@
       "domain_is_a_transcript_member": true,
       "signer_authority": "commit_event_ref exact winning ak.mls.commit Event producer signing authority and its already verified verification_method",
       "defined_in": "zh/crypto-media/encryption-and-audit.md#261-welcome-producer-proof",
-      "known_answer_ref": "fixtures/detached-object-signature-kat-fixture.json#/cases/5"
+      "known_answer_ref": "fixtures/detached-object-signature-kat-fixture.json#/cases/5",
+      "injected_fields": [
+        {
+          "field": "context",
+          "source": "constant ak.mls_welcome_delivery_signature.v1"
+        },
+        {
+          "field": "signature_algorithm",
+          "source": "constant Ed25519"
+        },
+        {
+          "field": "signed_digest",
+          "source": "recomputed SHA-256(RFC8785_JCS(unsigned host projection))"
+        }
+      ],
+      "preimage_construction": "domain_prefixed_jcs"
     },
     {
       "domain": "ak.peer_contact.control_receipt.v1",
@@ -1279,7 +1530,11 @@
         "issuer_id"
       ],
       "defined_in": "zh/sync/service-http-binding.md",
-      "schema_ref": "schemas/contact-operations.schema.json#/$defs/peer_contact_control_receipt"
+      "schema_ref": "schemas/contact-operations.schema.json#/$defs/peer_contact_control_receipt",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.peer_contact.mirror_receipt.v1",
@@ -1295,7 +1550,11 @@
         "issuer_id"
       ],
       "defined_in": "zh/sync/service-http-binding.md",
-      "schema_ref": "schemas/contact-operations.schema.json#/$defs/peer_contact_mirror_receipt"
+      "schema_ref": "schemas/contact-operations.schema.json#/$defs/peer_contact_mirror_receipt",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.realm.organization.statement.v1",
@@ -1319,7 +1578,11 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_organization_payload/properties/authorization",
       "transcript_schema_refs": [
         "schemas/event-payload.schema.json#/$defs/realm_organization_payload"
-      ]
+      ],
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.realm_authority_current_assertion_signature.v1",
@@ -1352,7 +1615,22 @@
       "domain_is_a_transcript_member": true,
       "signer_authority": "current_generation and current_service_id exact current governance Station service signing key derived from the verified genesis-to-handoff chain",
       "defined_in": "zh/sync/service-surface.md#26-service-did-权威入口与路由解析normative",
-      "known_answer_ref": "fixtures/detached-object-signature-kat-fixture.json#/cases/3"
+      "known_answer_ref": "fixtures/detached-object-signature-kat-fixture.json#/cases/3",
+      "injected_fields": [
+        {
+          "field": "context",
+          "source": "constant ak.realm_authority_current_assertion_signature.v1"
+        },
+        {
+          "field": "signature_algorithm",
+          "source": "constant Ed25519"
+        },
+        {
+          "field": "signed_digest",
+          "source": "recomputed SHA-256(RFC8785_JCS(unsigned host projection))"
+        }
+      ],
+      "preimage_construction": "domain_prefixed_jcs"
     },
     {
       "domain": "ak.realm_authority_handoff_new_acceptance_signature.v1",
@@ -1386,7 +1664,22 @@
       "domain_is_a_transcript_member": true,
       "signer_authority": "to_generation and to_service_id exact new governance Station service signing key after complete validation and import of the frozen handoff",
       "defined_in": "zh/sync/authority-commit-log.md#8-治理-station-更换",
-      "known_answer_ref": "fixtures/detached-object-signature-kat-fixture.json#/cases/2"
+      "known_answer_ref": "fixtures/detached-object-signature-kat-fixture.json#/cases/2",
+      "injected_fields": [
+        {
+          "field": "context",
+          "source": "constant ak.realm_authority_handoff_new_acceptance_signature.v1"
+        },
+        {
+          "field": "signature_algorithm",
+          "source": "constant Ed25519"
+        },
+        {
+          "field": "signed_digest",
+          "source": "recomputed SHA-256(RFC8785_JCS(unsigned host projection))"
+        }
+      ],
+      "preimage_construction": "domain_prefixed_jcs"
     },
     {
       "domain": "ak.realm_authority_handoff_old_signature.v1",
@@ -1420,7 +1713,22 @@
       "domain_is_a_transcript_member": true,
       "signer_authority": "from_generation and from_service_id exact old governance Station service signing key that remains current at the frozen handoff cut",
       "defined_in": "zh/sync/authority-commit-log.md#8-治理-station-更换",
-      "known_answer_ref": "fixtures/detached-object-signature-kat-fixture.json#/cases/1"
+      "known_answer_ref": "fixtures/detached-object-signature-kat-fixture.json#/cases/1",
+      "injected_fields": [
+        {
+          "field": "context",
+          "source": "constant ak.realm_authority_handoff_old_signature.v1"
+        },
+        {
+          "field": "signature_algorithm",
+          "source": "constant Ed25519"
+        },
+        {
+          "field": "signed_digest",
+          "source": "recomputed SHA-256(RFC8785_JCS(unsigned host projection))"
+        }
+      ],
+      "preimage_construction": "domain_prefixed_jcs"
     },
     {
       "domain": "ak.stream_commit_signature.v1",
@@ -1453,7 +1761,22 @@
       "domain_is_a_transcript_member": true,
       "signer_authority": "governance_generation exact governance Station service signing key authorized by the verified authority chain; verification_method belongs to that exact service identity",
       "defined_in": "zh/sync/authority-commit-log.md#3-streamcommit-与逐-stream-单链",
-      "known_answer_ref": "fixtures/detached-object-signature-kat-fixture.json#/cases/0"
+      "known_answer_ref": "fixtures/detached-object-signature-kat-fixture.json#/cases/0",
+      "injected_fields": [
+        {
+          "field": "context",
+          "source": "constant ak.stream_commit_signature.v1"
+        },
+        {
+          "field": "signature_algorithm",
+          "source": "constant Ed25519"
+        },
+        {
+          "field": "signed_digest",
+          "source": "recomputed SHA-256(RFC8785_JCS(unsigned host projection))"
+        }
+      ],
+      "preimage_construction": "domain_prefixed_jcs"
     },
     {
       "domain": "ak.realm_snapshot_signature.v1",
@@ -1486,7 +1809,22 @@
       "domain_is_a_transcript_member": true,
       "signer_authority": "governance_generation exact current governance Station service signing key verified through the current authority bundle",
       "defined_in": "zh/conformance/realm-state-snapshot-schema.md#4-创建与验证",
-      "known_answer_ref": "fixtures/detached-object-signature-kat-fixture.json#/cases/4"
+      "known_answer_ref": "fixtures/detached-object-signature-kat-fixture.json#/cases/4",
+      "injected_fields": [
+        {
+          "field": "context",
+          "source": "constant ak.realm_snapshot_signature.v1"
+        },
+        {
+          "field": "signature_algorithm",
+          "source": "constant Ed25519"
+        },
+        {
+          "field": "signed_digest",
+          "source": "recomputed SHA-256(RFC8785_JCS(unsigned host projection))"
+        }
+      ],
+      "preimage_construction": "domain_prefixed_jcs"
     },
     {
       "domain": "ak.call.invitation.v1",
@@ -1513,7 +1851,8 @@
       "signature_algorithm": "Ed25519",
       "signature_encoding": "compact_detached_jws",
       "domain_is_a_transcript_member": false,
-      "known_answer_ref": "fixtures/crypto-signature-fixture.json#/domain_separation_kats/0"
+      "known_answer_ref": "fixtures/crypto-signature-fixture.json#/domain_separation_kats/0",
+      "preimage_construction": "domain_prefixed_jcs"
     },
     {
       "domain": "ak.call.invitation.admission.v1",
@@ -1536,7 +1875,8 @@
       "signature_algorithm": "Ed25519",
       "signature_encoding": "compact_detached_jws",
       "domain_is_a_transcript_member": false,
-      "known_answer_ref": "fixtures/crypto-signature-fixture.json#/domain_separation_kats/1"
+      "known_answer_ref": "fixtures/crypto-signature-fixture.json#/domain_separation_kats/1",
+      "preimage_construction": "domain_prefixed_jcs"
     },
     {
       "domain": "ak.call.voluntary_join.v1",
@@ -1565,7 +1905,8 @@
       "signature_algorithm": "Ed25519",
       "signature_encoding": "compact_detached_jws",
       "domain_is_a_transcript_member": false,
-      "known_answer_ref": "fixtures/crypto-signature-fixture.json#/domain_separation_kats/2"
+      "known_answer_ref": "fixtures/crypto-signature-fixture.json#/domain_separation_kats/2",
+      "preimage_construction": "domain_prefixed_jcs"
     },
     {
       "domain": "ak.consent.current_read.v1",
@@ -1589,7 +1930,8 @@
       "signature_algorithm": "Ed25519",
       "signature_encoding": "compact_detached_jws",
       "domain_is_a_transcript_member": false,
-      "known_answer_ref": "fixtures/crypto-signature-fixture.json#/domain_separation_kats/3"
+      "known_answer_ref": "fixtures/crypto-signature-fixture.json#/domain_separation_kats/3",
+      "preimage_construction": "domain_prefixed_jcs"
     },
     {
       "domain": "ak.applet.configuration_outcome.v1",
@@ -1614,7 +1956,8 @@
       "signature_algorithm": "Ed25519",
       "signature_encoding": "compact_detached_jws",
       "domain_is_a_transcript_member": false,
-      "known_answer_ref": "fixtures/crypto-signature-fixture.json#/domain_separation_kats/5"
+      "known_answer_ref": "fixtures/crypto-signature-fixture.json#/domain_separation_kats/5",
+      "preimage_construction": "domain_prefixed_jcs"
     },
     {
       "domain": "ak.device_authorize_realm_actor_possession_proof.v1",
@@ -1641,7 +1984,11 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/device_authorize_realm_actor_possession_transcript",
       "transcript_schema_refs": [
         "schemas/event-payload.schema.json#/$defs/device_authorize_realm_actor_possession_transcript"
-      ]
+      ],
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.realm_actor_creation_signature.v1",
@@ -1675,7 +2022,22 @@
       "signer_authority": "Candidate independent DID controller after method-native verification",
       "defined_in": "zh/extensions/realm-actors.md",
       "known_answer_ref": "fixtures/realm-actor-signature-kat-fixture.json#/cases/0",
-      "unsigned_projection_schema_ref": "schemas/realm-actor.schema.json#/$defs/creation_transcript"
+      "unsigned_projection_schema_ref": "schemas/realm-actor.schema.json#/$defs/creation_transcript",
+      "injected_fields": [
+        {
+          "field": "context",
+          "source": "constant ak.realm_actor_creation_signature.v1"
+        },
+        {
+          "field": "signature_algorithm",
+          "source": "constant Ed25519"
+        },
+        {
+          "field": "signed_digest",
+          "source": "recomputed SHA-256(RFC8785_JCS(unsigned host projection))"
+        }
+      ],
+      "preimage_construction": "domain_prefixed_jcs"
     },
     {
       "domain": "ak.realm_actor_control_acceptance_signature.v1",
@@ -1707,7 +2069,22 @@
       "signer_authority": "New control method of the same DID core, plus separate old controller Event signature",
       "defined_in": "zh/extensions/realm-actors.md",
       "known_answer_ref": "fixtures/realm-actor-signature-kat-fixture.json#/cases/1",
-      "unsigned_projection_schema_ref": "schemas/realm-actor.schema.json#/$defs/control_acceptance_transcript"
+      "unsigned_projection_schema_ref": "schemas/realm-actor.schema.json#/$defs/control_acceptance_transcript",
+      "injected_fields": [
+        {
+          "field": "context",
+          "source": "constant ak.realm_actor_control_acceptance_signature.v1"
+        },
+        {
+          "field": "signature_algorithm",
+          "source": "constant Ed25519"
+        },
+        {
+          "field": "signed_digest",
+          "source": "recomputed SHA-256(RFC8785_JCS(unsigned host projection))"
+        }
+      ],
+      "preimage_construction": "domain_prefixed_jcs"
     },
     {
       "domain": "ak.realm_actor_manager_acceptance_signature.v1",
@@ -1739,7 +2116,22 @@
       "signer_authority": "New Service at exact current registration; separate Realm controller Event signature",
       "defined_in": "zh/extensions/realm-actors.md",
       "known_answer_ref": "fixtures/realm-actor-signature-kat-fixture.json#/cases/2",
-      "unsigned_projection_schema_ref": "schemas/realm-actor.schema.json#/$defs/manager_acceptance_transcript"
+      "unsigned_projection_schema_ref": "schemas/realm-actor.schema.json#/$defs/manager_acceptance_transcript",
+      "injected_fields": [
+        {
+          "field": "context",
+          "source": "constant ak.realm_actor_manager_acceptance_signature.v1"
+        },
+        {
+          "field": "signature_algorithm",
+          "source": "constant Ed25519"
+        },
+        {
+          "field": "signed_digest",
+          "source": "recomputed SHA-256(RFC8785_JCS(unsigned host projection))"
+        }
+      ],
+      "preimage_construction": "domain_prefixed_jcs"
     },
     {
       "domain": "ak.realm_actor_material_signature.v1",
@@ -1773,7 +2165,22 @@
       "signer_authority": "Owning Realm current governance Station verified through authority chain",
       "defined_in": "zh/extensions/realm-actors.md",
       "known_answer_ref": "fixtures/realm-actor-signature-kat-fixture.json#/cases/3",
-      "unsigned_projection_schema_ref": "schemas/realm-actor-material.schema.json#/$defs/realm_actor_material_signature_input"
+      "unsigned_projection_schema_ref": "schemas/realm-actor-material.schema.json#/$defs/realm_actor_material_signature_input",
+      "injected_fields": [
+        {
+          "field": "context",
+          "source": "constant ak.realm_actor_material_signature.v1"
+        },
+        {
+          "field": "signature_algorithm",
+          "source": "constant Ed25519"
+        },
+        {
+          "field": "signed_digest",
+          "source": "recomputed SHA-256(RFC8785_JCS(unsigned host projection))"
+        }
+      ],
+      "preimage_construction": "domain_prefixed_jcs"
     },
     {
       "domain": "ak.realm_actor_recovery_acceptance_signature.v1",
@@ -1805,7 +2212,22 @@
       "signer_authority": "New separate control key in the native recovery target, plus actual current manager Service Event and accepted recovery policy; frozen at begin acceptance.",
       "defined_in": "zh/extensions/realm-actors.md",
       "known_answer_ref": "fixtures/realm-actor-signature-kat-fixture.json#/cases/4",
-      "unsigned_projection_schema_ref": "schemas/realm-actor.schema.json#/$defs/recovery_acceptance_transcript"
+      "unsigned_projection_schema_ref": "schemas/realm-actor.schema.json#/$defs/recovery_acceptance_transcript",
+      "injected_fields": [
+        {
+          "field": "context",
+          "source": "constant ak.realm_actor_recovery_acceptance_signature.v1"
+        },
+        {
+          "field": "signature_algorithm",
+          "source": "constant Ed25519"
+        },
+        {
+          "field": "signed_digest",
+          "source": "recomputed SHA-256(RFC8785_JCS(unsigned host projection))"
+        }
+      ],
+      "preimage_construction": "domain_prefixed_jcs"
     },
     {
       "object_family": "account_registration_control_proof",
@@ -1836,7 +2258,11 @@
       "defined_in": "zh/identity/account-lifecycle.md",
       "schema_ref": "schemas/account-operations.schema.json#/$defs/account_registration_control_proof",
       "domain": "ak.account_registration_control_proof.v1",
-      "primitive": "detached_signature"
+      "primitive": "detached_signature",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.realm_actor_content_backup_admission_signature.v1",
@@ -1870,7 +2296,22 @@
       "signer_authority": "Actual governing Station at original native first-PUT acceptance, with independently verified historical tenure and Service method at accepted_at; never a current Device key or local boolean.",
       "defined_in": "zh/extensions/realm-actors.md",
       "known_answer_ref": "fixtures/realm-actor-content-backup-fixture.json#/admission_case",
-      "unsigned_projection_schema_ref": "schemas/keys-operations.schema.json#/$defs/realm_actor_content_backup_admission_signature_input"
+      "unsigned_projection_schema_ref": "schemas/keys-operations.schema.json#/$defs/realm_actor_content_backup_admission_signature_input",
+      "injected_fields": [
+        {
+          "field": "context",
+          "source": "constant ak.realm_actor_content_backup_admission_signature.v1"
+        },
+        {
+          "field": "signature_algorithm",
+          "source": "constant Ed25519"
+        },
+        {
+          "field": "signed_digest",
+          "source": "recomputed SHA-256(RFC8785_JCS(unsigned host projection))"
+        }
+      ],
+      "preimage_construction": "domain_prefixed_jcs"
     },
     {
       "domain": "ak.realm_actor_content_backup_offer_signature.v1",
@@ -1904,7 +2345,22 @@
       "signer_authority": "Independently authenticated intended new manager Service; never a daily Device or a bearer/session identity. Verify actual historical method and full exact private offer/confirmation before manager change.",
       "defined_in": "zh/extensions/realm-actors.md",
       "known_answer_ref": "fixtures/realm-actor-content-backup-fixture.json#/handover_offer_case",
-      "unsigned_projection_schema_ref": "schemas/keys-operations.schema.json#/$defs/realm_actor_content_backup_handover_offer_signature_input"
+      "unsigned_projection_schema_ref": "schemas/keys-operations.schema.json#/$defs/realm_actor_content_backup_handover_offer_signature_input",
+      "injected_fields": [
+        {
+          "field": "context",
+          "source": "constant ak.realm_actor_content_backup_offer_signature.v1"
+        },
+        {
+          "field": "signature_algorithm",
+          "source": "constant Ed25519"
+        },
+        {
+          "field": "signed_digest",
+          "source": "recomputed SHA-256(RFC8785_JCS(unsigned host projection))"
+        }
+      ],
+      "preimage_construction": "domain_prefixed_jcs"
     },
     {
       "domain": "ak.realm_actor_content_backup_confirmation_signature.v1",
@@ -1938,7 +2394,22 @@
       "signer_authority": "Independently authenticated intended new manager Service; never a daily Device or a bearer/session identity. Verify actual historical method and full exact private offer/confirmation before manager change.",
       "defined_in": "zh/extensions/realm-actors.md",
       "known_answer_ref": "fixtures/realm-actor-content-backup-fixture.json#/handover_confirmation_case",
-      "unsigned_projection_schema_ref": "schemas/keys-operations.schema.json#/$defs/realm_actor_content_backup_handover_confirmation_signature_input"
+      "unsigned_projection_schema_ref": "schemas/keys-operations.schema.json#/$defs/realm_actor_content_backup_handover_confirmation_signature_input",
+      "injected_fields": [
+        {
+          "field": "context",
+          "source": "constant ak.realm_actor_content_backup_confirmation_signature.v1"
+        },
+        {
+          "field": "signature_algorithm",
+          "source": "constant Ed25519"
+        },
+        {
+          "field": "signed_digest",
+          "source": "recomputed SHA-256(RFC8785_JCS(unsigned host projection))"
+        }
+      ],
+      "preimage_construction": "domain_prefixed_jcs"
     },
     {
       "domain": "ak.realm_owner_transfer_acceptance_signature.v1",
@@ -1970,7 +2441,22 @@
       "signer_authority": "Patch-selected full Human Account current accepted Device identity key, exact original authorization Event and live generation, revocation, lifecycle and limited Device scope ceiling; independent of the current controller outer Event signature",
       "defined_in": "zh/authz/capabilities.md",
       "known_answer_ref": "fixtures/detached-object-signature-kat-fixture.json#/owner_transfer/acceptance",
-      "unsigned_projection_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_owner_transfer_acceptance_transcript"
+      "unsigned_projection_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_owner_transfer_acceptance_transcript",
+      "injected_fields": [
+        {
+          "field": "context",
+          "source": "constant ak.realm_owner_transfer_acceptance_signature.v1"
+        },
+        {
+          "field": "signature_algorithm",
+          "source": "constant Ed25519"
+        },
+        {
+          "field": "signed_digest",
+          "source": "recomputed SHA-256(RFC8785_JCS(unsigned host projection))"
+        }
+      ],
+      "preimage_construction": "domain_prefixed_jcs"
     },
     {
       "domain": "ak.mls_leaf_allocation.v1",
@@ -1994,7 +2480,9 @@
       "prefix_bytes_hex": "616b2e6d6c735f6c6561665f616c6c6f636174696f6e2e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
       "signature_algorithm": "Ed25519",
-      "known_answer_ref": "fixtures/mls-roster-authority-fixture.json#/existing_member_leaf_allocation/first_claim/leaf_allocation"
+      "known_answer_ref": "fixtures/mls-roster-authority-fixture.json#/existing_member_leaf_allocation/first_claim/leaf_allocation",
+      "preimage_construction": "domain_prefixed_jcs",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.mls_join_reservation.v1",
@@ -2025,7 +2513,9 @@
       "prefix_form": "UTF8(domain + LF)",
       "prefix_bytes_hex": "616b2e6d6c735f6a6f696e5f7265736572766174696f6e2e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
-      "signature_algorithm": "Ed25519"
+      "signature_algorithm": "Ed25519",
+      "preimage_construction": "domain_prefixed_jcs",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.mls_join_commitment.v1",
@@ -2040,7 +2530,9 @@
       "prefix_form": "UTF8(domain + LF)",
       "prefix_bytes_hex": "616b2e6d6c735f6a6f696e5f636f6d6d69746d656e742e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
-      "signature_algorithm": "Ed25519"
+      "signature_algorithm": "Ed25519",
+      "preimage_construction": "domain_prefixed_jcs",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.mls_join_admission_receipt.v1",
@@ -2055,7 +2547,9 @@
       "prefix_form": "UTF8(domain + LF)",
       "prefix_bytes_hex": "616b2e6d6c735f6a6f696e5f61646d697373696f6e5f726563656970742e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
-      "signature_algorithm": "Ed25519"
+      "signature_algorithm": "Ed25519",
+      "preimage_construction": "domain_prefixed_jcs",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.mls_claim_finality.v1",
@@ -2073,7 +2567,9 @@
       "prefix_form": "UTF8(domain + LF)",
       "prefix_bytes_hex": "616b2e6d6c735f636c61696d5f66696e616c6974792e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
-      "signature_algorithm": "Ed25519"
+      "signature_algorithm": "Ed25519",
+      "preimage_construction": "domain_prefixed_jcs",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.keypackage_claim_attestation.v1",
@@ -2104,7 +2600,9 @@
       "prefix_form": "UTF8(domain + LF)",
       "prefix_bytes_hex": "616b2e6b65797061636b6167655f636c61696d5f6174746573746174696f6e2e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
-      "signature_algorithm": "Ed25519"
+      "signature_algorithm": "Ed25519",
+      "preimage_construction": "domain_prefixed_jcs",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.mls_roster_authority_manifest.v1",
@@ -2131,7 +2629,9 @@
       "prefix_form": "UTF8(domain + LF)",
       "prefix_bytes_hex": "616b2e6d6c735f726f737465725f617574686f726974795f6d616e69666573742e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
-      "signature_algorithm": "Ed25519"
+      "signature_algorithm": "Ed25519",
+      "preimage_construction": "domain_prefixed_jcs",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.mls_join_device_check.v1",
@@ -2148,7 +2648,9 @@
       "prefix_form": "UTF8(domain + LF)",
       "prefix_bytes_hex": "616b2e6d6c735f6a6f696e5f6465766963655f636865636b2e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
-      "signature_algorithm": "Ed25519"
+      "signature_algorithm": "Ed25519",
+      "preimage_construction": "domain_prefixed_jcs",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.key_transparency_leaf.v1",
@@ -2158,7 +2660,9 @@
         "subject",
         "key_material_digest"
       ],
-      "defined_in": "zh/identity/identity-did.md"
+      "defined_in": "zh/identity/identity-did.md",
+      "preimage_construction": "merkle_leaf_sha256",
+      "prefix_form": "UTF8(domain + LF)"
     },
     {
       "domain": "ak.key_transparency_log_head.v1",
@@ -2169,7 +2673,11 @@
         "log_head"
       ],
       "defined_in": "zh/identity/identity-did.md",
-      "schema_ref": "schemas/key-transparency.schema.json"
+      "schema_ref": "schemas/key-transparency.schema.json",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.contact.comparison.reader.v1",
@@ -2183,7 +2691,9 @@
       "prefix_form": "UTF8(domain + LF)",
       "prefix_bytes_hex": "616b2e636f6e746163742e636f6d70617269736f6e2e7265616465722e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS(core)",
-      "signature_algorithm": "Ed25519"
+      "signature_algorithm": "Ed25519",
+      "preimage_construction": "domain_prefixed_jcs",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.contact.comparison.peer.v1",
@@ -2197,7 +2707,9 @@
       "prefix_form": "UTF8(domain + LF)",
       "prefix_bytes_hex": "616b2e636f6e746163742e636f6d70617269736f6e2e706565722e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS(core)",
-      "signature_algorithm": "Ed25519"
+      "signature_algorithm": "Ed25519",
+      "preimage_construction": "domain_prefixed_jcs",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.contact.introduction.approver.v1",
@@ -2211,7 +2723,9 @@
       "prefix_form": "UTF8(domain + LF)",
       "prefix_bytes_hex": "616b2e636f6e746163742e696e74726f64756374696f6e2e617070726f7665722e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS(core)",
-      "signature_algorithm": "Ed25519"
+      "signature_algorithm": "Ed25519",
+      "preimage_construction": "domain_prefixed_jcs",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.contact.introduction.candidate.v1",
@@ -2225,7 +2739,9 @@
       "prefix_form": "UTF8(domain + LF)",
       "prefix_bytes_hex": "616b2e636f6e746163742e696e74726f64756374696f6e2e63616e6469646174652e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS(core)",
-      "signature_algorithm": "Ed25519"
+      "signature_algorithm": "Ed25519",
+      "preimage_construction": "domain_prefixed_jcs",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.mls_roster_installation_manifest.v1",
@@ -2245,7 +2761,9 @@
       "prefix_form": "UTF8(domain + LF)",
       "prefix_bytes_hex": "616b2e6d6c735f726f737465725f696e7374616c6c6174696f6e5f6d616e69666573742e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
-      "signature_algorithm": "Ed25519"
+      "signature_algorithm": "Ed25519",
+      "preimage_construction": "domain_prefixed_jcs",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.project_head_freshness_signature.v1",
@@ -2278,7 +2796,22 @@
       "domain_is_a_transcript_member": true,
       "signer_authority": "Current governance Station service signing key for each disclosed project at its exact verified generation. Bind the authenticated requesting Station and the complete ordered batch.",
       "defined_in": "zh/sync/federation.md#454-项目头新鲜度",
-      "known_answer_ref": "fixtures/detached-object-signature-kat-fixture.json#/cases/6"
+      "known_answer_ref": "fixtures/detached-object-signature-kat-fixture.json#/cases/6",
+      "injected_fields": [
+        {
+          "field": "context",
+          "source": "constant ak.project_head_freshness_signature.v1"
+        },
+        {
+          "field": "signature_algorithm",
+          "source": "constant Ed25519"
+        },
+        {
+          "field": "signed_digest",
+          "source": "recomputed SHA-256(RFC8785_JCS(unsigned host projection))"
+        }
+      ],
+      "preimage_construction": "domain_prefixed_jcs"
     },
     {
       "domain": "ak.keypackage.peer_claim_authorization.v1",
@@ -2304,7 +2837,9 @@
       "prefix_bytes_hex": "616b2e6b65797061636b6167652e706565725f636c61696d5f617574686f72697a6174696f6e2e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS({authorization, request, service_binding})",
       "signature_algorithm": "Ed25519",
-      "defined_in": "zh/crypto-media/device-lifecycle.md#921-双重授权与签名-transcript"
+      "defined_in": "zh/crypto-media/device-lifecycle.md#921-双重授权与签名-transcript",
+      "preimage_construction": "domain_prefixed_jcs",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.keypackage.peer_claim_receipt.v1",
@@ -2325,7 +2860,9 @@
       "prefix_bytes_hex": "616b2e6b65797061636b6167652e706565725f636c61696d5f726563656970742e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS(receipt excluding signature)",
       "signature_algorithm": "Ed25519",
-      "defined_in": "zh/crypto-media/device-lifecycle.md#921-双重授权与签名-transcript"
+      "defined_in": "zh/crypto-media/device-lifecycle.md#921-双重授权与签名-transcript",
+      "preimage_construction": "domain_prefixed_jcs",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.security_rotation_aa_approval.v1",
@@ -2346,7 +2883,11 @@
         "verification_method"
       ],
       "defined_in": "zh/identity/security-transactions.md#3-securityrotationtransaction",
-      "schema_ref": "schemas/security-transaction.schema.json#/$defs/security_rotation_aa_approval"
+      "schema_ref": "schemas/security-transaction.schema.json#/$defs/security_rotation_aa_approval",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
       "domain": "ak.applet_managed_actor_authoring_request_proof.v1",
@@ -2369,7 +2910,11 @@
       ],
       "transcript_schema_refs": [
         "schemas/applet-install-authoring.schema.json#/$defs/managed_actor_proof"
-      ]
+      ],
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
     }
   ]
 }

@@ -19,21 +19,9 @@
       "type": "object",
       "description": "Local detached signature leaf of this file. The signing bytes are the registered domain separation label, a newline, then the JCS bytes of the enclosing object with this member jws removed; kind stays covered like every other closed member.",
       "required": [
-        "kind",
         "jws"
       ],
       "properties": {
-        "kind": {
-          "const": "detached_jws",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "agent-authority-evidence.schema.json#/$defs/detached_jws/properties/kind",
-            "owner": "agent-authority-evidence.schema.json#/$defs/detached_jws/properties/kind",
-            "values": [
-              "detached_jws"
-            ]
-          }
-        },
         "jws": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$",

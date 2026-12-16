@@ -1099,6 +1099,13 @@
       "occurrences": 1,
       "disposition": "qualifier",
       "reason": "Selects material families from a heterogeneous evidence response."
+    },
+    {
+      "file": "agent-authority-evidence.schema.json",
+      "key": "signer_resolution_evidence_ref",
+      "occurrences": 4,
+      "disposition": "qualifier",
+      "reason": "Agent producer closure uses only actual signer dependencies; authority evidence never grants participation current. References address exact canonical roots and do not themselves carry material."
     }
   ]
 }

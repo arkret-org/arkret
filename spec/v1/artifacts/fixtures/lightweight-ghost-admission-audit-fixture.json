@@ -517,10 +517,7 @@
       ]
     },
     "signature": {
-      "context": "ak.realm_actor_material_signature.v1",
-      "signature_algorithm": "Ed25519",
       "verification_method": "did:webvh:z6mkfixturegovernor:governor.example#fixture",
-      "signed_digest": "sha256:750fc629faa0424a7408f5cfd8c2f211a2129cb0dc6a25df206e08d64f1f159b",
       "created_at": "2026-11-08T00:00:00.000Z",
       "signature": "dnDQIbPPRHsAfDovIFMN0NlOqp9M1229CDho5Tv6n3eOplH-0Z1yuAu3URmaAfaQxCiJehL4w1dYtlF9YjrWDw"
     }
@@ -563,10 +560,9 @@
           "display_name": "Ada"
         },
         "producer_proof": {
-          "kind": "detached_jws",
           "verification_method": "did:webvh:z6mkfixtureapplet:applet.example#service-current",
           "created_at": "2026-11-08T00:00:00.000Z",
-          "jws": "eyJhbGciOiJFZDI1NTE5In0..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
         }
       }
     }

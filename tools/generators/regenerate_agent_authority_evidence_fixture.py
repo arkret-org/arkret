@@ -89,10 +89,9 @@ def sign_event(unsigned_without_id: dict, seed: bytes, verification_method: str,
         "created_at": created_at,
     }
     proof = {
-        "kind": "detached_jws",
         "verification_method": verification_method,
         "created_at": created_at,
-        "jws": sign_detached_jws(seed, jcs(binding)),
+        "signature": sign_detached_jws(seed, jcs(binding)).split("..", 1)[1],
     }
     event = copy.deepcopy(unsigned_without_id)
     event["event_id"] = event_id
@@ -128,8 +127,11 @@ def sign_commit(
         "created_at": committed_at,
     }
     sig_input = b"ak.stream_commit_signature.v1\n" + jcs(sig_envelope)
-    sig_obj = {k: v for k, v in sig_envelope.items() if k != "signed_digest"}
-    sig_obj["signature"] = b64u(Ed25519PrivateKey.from_private_bytes(station_seed).sign(sig_input))
+    sig_obj = {
+        "verification_method": STATION_METHOD,
+        "created_at": committed_at,
+        "signature": b64u(Ed25519PrivateKey.from_private_bytes(station_seed).sign(sig_input)),
+    }
     return dict(core, commit_id=commit_id, signature=sig_obj)
 
 
@@ -141,7 +143,7 @@ def sign_state_attestation(state: dict, station_seed: bytes, issued_at: str, exp
         "state_digest": state_digest,
         "issued_at": issued_at,
         "expires_at": expires_at,
-        "proof": {"kind": "detached_jws", "jws": ""},
+        "proof": {"jws": ""},
     }
     unsigned = copy.deepcopy(att)
     del unsigned["proof"]["jws"]
@@ -194,7 +196,7 @@ def signed_producer(evidence: dict) -> dict:
                   "binding_receipt_digest": sha256_jcs({"controller": CONTROLLER_CORE, "station": STATION_CORE})},
         "authority_id": STATION_CORE, "verification_method": STATION_METHOD,
         "issued_at": issued, "expires_at": evidence["attestation"]["expires_at"],
-        "proof": {"kind": "detached_jws"},
+        "proof": {},
     }
     gate["basis_digest"] = sha256_jcs({"principal_id": CONTROLLER_CORE, "accepted_id": STATION_CORE,
                                        "status": gate["status"], "basis": gate["basis"]})
@@ -506,7 +508,7 @@ def build_fixture() -> dict:
     default_fragment = build_states(AGENT_DID.removeprefix("did:key:"))["genesis"]
     bad_event = copy.deepcopy(genesis_evidence)
     proof = bad_event["state"]["key_authorization_event"]["producer_proof"]
-    proof["jws"] = genesis_event["producer_proof"]["jws"]
+    proof["signature"] = genesis_event["producer_proof"]["signature"]
 
     historical_case = {
         "name": "historical_materialization_accept",

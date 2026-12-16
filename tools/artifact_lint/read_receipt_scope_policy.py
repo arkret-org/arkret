@@ -26,7 +26,7 @@ def decide(value: dict) -> dict:
         policy = {}
     elif value["current_status"] == "present" and len(rows) == 1:
         row = rows[0]
-        if row["source_stream_ref"] != scope:
+        if "source_stream_ref" in row:
             return denied
         validator = schema_validator(
             ARTIFACTS / "schemas/current-state.schema.json",
@@ -96,7 +96,7 @@ def check_read_receipt_scope_policy(lint: Lint) -> None:
             "disabled_policy_is_local_to_its_realm", "third_realm_policy_is_isolated",
             "foreign_policy_does_not_fill_verified_absence", "unverified_absence", "incomplete_absence",
             "wrong_signal_scope", "wrong_target_scope", "unauthorized_reader",
-            "private_same_principal_other_station", "wrong_source_stream", "missing_current",
+            "private_same_principal_other_station",  "missing_current",
         }
         names = [row["name"] for row in fixture["decision_cases"]]
         if len(names) != len(set(names)) or not required.issubset(names):

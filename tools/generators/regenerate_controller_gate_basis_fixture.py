@@ -41,7 +41,7 @@ def record(core, sequence, status, previous=None):
     if previous:
         value["previous_account_status_record_id"] = previous["account_status_record_id"]
     rid = "ak:account_status_record:" + b64u(b"\x01" + hashlib.sha256(jcs(value)).digest())
-    proof = {"kind": "detached_jws", "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026", "payload_digest": digest(value), "created_at": value["issued_at"]}
+    proof = {"verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026", "payload_digest": digest(value), "created_at": value["issued_at"]}
     binding = {"context": "ak.account_status_record_proof.v1", "payload_digest": proof["payload_digest"], "verification_method": proof["verification_method"], "created_at": proof["created_at"]}
     proof["jws"] = jws(jcs(binding))
     return dict(value, account_status_record_id=rid, proof=proof)
@@ -67,7 +67,7 @@ def build(data):
     for status in ("initial",) + STATUSES:
         head = initial if status == "initial" else record(initial, 3, status, locked) if status == "active" else record(initial, 2, status, initial)
         basis = {"kind": "account_binding_default", "binding_version": head["binding_version"], "binding_receipt_digest": "sha256:" + "b" * 64} if status == "initial" else {"kind": "account_status_record", "account_status_record_id": head["account_status_record_id"], "status_record_digest": digest(head)}
-        gate = {"schema": "ak.schema.controller_account_gate_attestation.v1", "principal_id": head["account_id"]["principal_id"], "eligibility": "active" if head["status"] == "active" else "inactive", "status": head["status"], "basis": basis, "basis_digest": digest(basis), "authority_id": head["account_authority_id"], "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026", "issued_at": "2026-09-20T00:00:00.000Z", "expires_at": "2026-09-20T00:05:00.000Z", "proof": {"kind": "detached_jws", "jws": ""}}
+        gate = {"schema": "ak.schema.controller_account_gate_attestation.v1", "principal_id": head["account_id"]["principal_id"], "eligibility": "active" if head["status"] == "active" else "inactive", "status": head["status"], "basis": basis, "basis_digest": digest(basis), "authority_id": head["account_authority_id"], "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026", "issued_at": "2026-09-20T00:00:00.000Z", "expires_at": "2026-09-20T00:05:00.000Z", "proof": {"jws": ""}}
         gate["basis_digest"] = basis_digest_for_gate(gate)
         gate["proof"]["jws"] = jws(gate_bytes(gate))
         expected_binding = {k: copy.deepcopy(initial[k]) for k in ("account_id", "account_authority_id", "binding_version", "principal_control_realm_id")}
@@ -147,7 +147,7 @@ def refresh_ledger(data):
         if previous in sources:
             core["previous_account_status_record_id"] = rebuild(previous)["account_status_record_id"]
         rid = "ak:account_status_record:" + b64u(b"\x01" + hashlib.sha256(jcs(core)).digest())
-        proof = {"kind": "detached_jws", "verification_method": old_proof["verification_method"], "payload_digest": digest(core), "created_at": core["issued_at"]}
+        proof = {"verification_method": old_proof["verification_method"], "payload_digest": digest(core), "created_at": core["issued_at"]}
         binding = {"context": "ak.account_status_record_proof.v1", "payload_digest": proof["payload_digest"], "verification_method": proof["verification_method"], "created_at": proof["created_at"]}
         proof["jws"] = jws(jcs(binding))
         rebuilt[old_id] = dict(core, account_status_record_id=rid, proof=proof)

@@ -38,10 +38,9 @@
           "ciphertext": "AAAAAAAAAAAAAAAAAAAAAA"
         },
         "proof": {
-          "kind": "detached_jws",
           "verification_method": "did:webvh:z6mkfixture:alice.example#device-1",
           "envelope_digest": "sha256:f643ec2cef657ffd51461b3ee63ff6f325307f866a73601da0bdc6def554c2e6",
-          "jws": "eyJhbGciOiJFZDI1NTE5In0..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
         }
       },
       {
@@ -73,10 +72,9 @@
           "ciphertext": "AAAAAAAAAAAAAAAAAAAAAA"
         },
         "proof": {
-          "kind": "detached_jws",
           "verification_method": "did:webvh:z6mkfixture:alice.example#device-1",
           "envelope_digest": "sha256:b4952a6fc2809083d75b7f9775131655d257a3fe481ede4d795e7272f9d3bf61",
-          "jws": "eyJhbGciOiJFZDI1NTE5In0..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
         }
       },
       {
@@ -108,10 +106,9 @@
           "ciphertext": "AAAAAAAAAAAAAAAAAAAAAA"
         },
         "proof": {
-          "kind": "detached_jws",
           "verification_method": "did:webvh:z6mkfixture:alice.example#device-1",
           "envelope_digest": "sha256:1354671375ae8c8258d3b2a24fff6c8a2589296ddaf7240715a184df6a770a2a",
-          "jws": "eyJhbGciOiJFZDI1NTE5In0..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
         }
       }
     ]

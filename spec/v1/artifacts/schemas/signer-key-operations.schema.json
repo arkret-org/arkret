@@ -381,90 +381,48 @@
       "x-arkret-max-canonical-bytes": 65536
     },
     "current_signer_key_resolution": {
-      "oneOf": [
-        {
-          "type": "object",
-          "required": [
-            "status",
-            "key"
-          ],
-          "properties": {
-            "status": {
-              "const": "resolved",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "signer-key-operations.schema.json#/$defs/current_signer_key_resolution/oneOf/0/properties/status",
-                "owner": "signer-key-operations.schema.json#/$defs/current_signer_key_resolution/oneOf/0/properties/status",
-                "values": [
-                  "resolved"
-                ]
-              }
-            },
-            "key": {
-              "$ref": "#/$defs/query_signing_key"
-            }
-          },
-          "additionalProperties": false,
-          "x-arkret-max-canonical-bytes": 16384
-        },
-        {
-          "type": "object",
-          "required": [
-            "status",
-            "key"
-          ],
-          "properties": {
-            "status": {
-              "const": "resolved",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "signer-key-operations.schema.json#/$defs/current_signer_key_resolution/oneOf/1/properties/status",
-                "owner": "signer-key-operations.schema.json#/$defs/current_signer_key_resolution/oneOf/1/properties/status",
-                "values": [
-                  "resolved"
-                ]
-              }
-            },
-            "key": {
-              "$ref": "#/$defs/current_device_signing_key"
-            }
-          },
-          "additionalProperties": false,
-          "x-arkret-max-canonical-bytes": 16384
-        },
-        {
-          "type": "object",
-          "required": [
-            "status",
-            "key"
-          ],
-          "properties": {
-            "status": {
-              "const": "resolved",
-              "x-arkret-value-ownership": {
-                "class": "owned_symbol",
-                "authority": "signer-key-operations.schema.json#/$defs/current_signer_key_resolution/oneOf/2/properties/status",
-                "owner": "signer-key-operations.schema.json#/$defs/current_signer_key_resolution/oneOf/2/properties/status",
-                "values": [
-                  "resolved"
-                ]
-              }
-            },
-            "key": {
-              "$ref": "#/$defs/current_device_signing_key"
-            }
-          },
-          "additionalProperties": false
-        }
+      "type": "object",
+      "required": [
+        "status",
+        "key",
+        "principal_kind"
       ],
-      "x-arkret-name-role": "key_resolution"
+      "properties": {
+        "status": {
+          "const": "resolved",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "signer-key-operations.schema.json#/$defs/current_signer_key_resolution/properties/status",
+            "owner": "signer-key-operations.schema.json#/$defs/current_signer_key_resolution/properties/status",
+            "values": [
+              "resolved"
+            ]
+          }
+        },
+        "key": {
+          "$ref": "#/$defs/current_device_signing_key"
+        },
+        "principal_kind": {
+          "const": "current_device",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "signer-key-operations.schema.json#/$defs/current_signer_key_resolution/properties/principal_kind",
+            "owner": "signer-key-operations.schema.json#/$defs/current_signer_key_resolution/properties/principal_kind",
+            "values": [
+              "current_device"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
     },
     "historical_account_device_signer_key_resolution": {
       "type": "object",
       "required": [
         "status",
         "key",
-        "accepted_at"
+        "accepted_at",
+        "principal_kind"
       ],
       "properties": {
         "status": {
@@ -484,6 +442,17 @@
         "accepted_at": {
           "$ref": "./time.schema.json#/$defs/timestamp",
           "description": "Effective time of the referenced historical authorization fact; not an Event arrival or permanent-history acceptance timestamp."
+        },
+        "principal_kind": {
+          "const": "account",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "signer-key-operations.schema.json#/$defs/historical_account_device_signer_key_resolution/properties/principal_kind",
+            "owner": "signer-key-operations.schema.json#/$defs/historical_account_device_signer_key_resolution/properties/principal_kind",
+            "values": [
+              "account"
+            ]
+          }
         }
       },
       "additionalProperties": false,
@@ -495,7 +464,8 @@
       "required": [
         "status",
         "key",
-        "accepted_at"
+        "accepted_at",
+        "principal_kind"
       ],
       "properties": {
         "status": {
@@ -515,6 +485,17 @@
         "accepted_at": {
           "$ref": "./time.schema.json#/$defs/timestamp",
           "description": "Effective time of the referenced historical authorization fact; not an Event arrival or permanent-history acceptance timestamp."
+        },
+        "principal_kind": {
+          "const": "agent",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "signer-key-operations.schema.json#/$defs/historical_agent_signer_key_resolution/properties/principal_kind",
+            "owner": "signer-key-operations.schema.json#/$defs/historical_agent_signer_key_resolution/properties/principal_kind",
+            "values": [
+              "agent"
+            ]
+          }
         }
       },
       "additionalProperties": false,
@@ -747,7 +728,8 @@
       "required": [
         "status",
         "key",
-        "accepted_at"
+        "accepted_at",
+        "principal_kind"
       ],
       "properties": {
         "status": {
@@ -766,6 +748,17 @@
         },
         "accepted_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "principal_kind": {
+          "const": "historical_call_service",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "signer-key-operations.schema.json#/$defs/historical_call_service_signer_key_resolution/properties/principal_kind",
+            "owner": "signer-key-operations.schema.json#/$defs/historical_call_service_signer_key_resolution/properties/principal_kind",
+            "values": [
+              "historical_call_service"
+            ]
+          }
         }
       },
       "additionalProperties": false
@@ -775,7 +768,8 @@
       "required": [
         "status",
         "key",
-        "accepted_at"
+        "accepted_at",
+        "principal_kind"
       ],
       "properties": {
         "status": {
@@ -795,6 +789,17 @@
         "accepted_at": {
           "$ref": "./time.schema.json#/$defs/timestamp",
           "description": "Original target governance Commit committed_at; frozen before signing its fact digest."
+        },
+        "principal_kind": {
+          "const": "historical_service",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "signer-key-operations.schema.json#/$defs/historical_service_signer_key_resolution/properties/principal_kind",
+            "owner": "signer-key-operations.schema.json#/$defs/historical_service_signer_key_resolution/properties/principal_kind",
+            "values": [
+              "historical_service"
+            ]
+          }
         }
       },
       "additionalProperties": false,
@@ -899,7 +904,8 @@
       "required": [
         "status",
         "key",
-        "accepted_at"
+        "accepted_at",
+        "principal_kind"
       ],
       "properties": {
         "status": {
@@ -918,6 +924,17 @@
         },
         "accepted_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "principal_kind": {
+          "const": "historical_realm_device",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "signer-key-operations.schema.json#/$defs/historical_realm_device_signer_key_resolution/properties/principal_kind",
+            "owner": "signer-key-operations.schema.json#/$defs/historical_realm_device_signer_key_resolution/properties/principal_kind",
+            "values": [
+              "historical_realm_device"
+            ]
+          }
         }
       },
       "additionalProperties": false,
@@ -930,7 +947,8 @@
         "status",
         "key",
         "accepted_at",
-        "compensation_basis_digest"
+        "compensation_basis_digest",
+        "principal_kind"
       ],
       "properties": {
         "status": {
@@ -945,6 +963,17 @@
         },
         "compensation_basis_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "principal_kind": {
+          "const": "compensation_account_device",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "signer-key-operations.schema.json#/$defs/compensation_account_device_signer_key_resolution/properties/principal_kind",
+            "owner": "signer-key-operations.schema.json#/$defs/compensation_account_device_signer_key_resolution/properties/principal_kind",
+            "values": [
+              "compensation_account_device"
+            ]
+          }
         }
       },
       "additionalProperties": false,
@@ -958,7 +987,8 @@
         "status",
         "key",
         "accepted_at",
-        "compensation_basis_digest"
+        "compensation_basis_digest",
+        "principal_kind"
       ],
       "properties": {
         "status": {
@@ -982,6 +1012,17 @@
         },
         "compensation_basis_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "principal_kind": {
+          "const": "compensation_service",
+          "x-arkret-value-ownership": {
+            "class": "owned_symbol",
+            "authority": "signer-key-operations.schema.json#/$defs/compensation_service_signer_key_resolution/properties/principal_kind",
+            "owner": "signer-key-operations.schema.json#/$defs/compensation_service_signer_key_resolution/properties/principal_kind",
+            "values": [
+              "compensation_service"
+            ]
+          }
         }
       },
       "additionalProperties": false,

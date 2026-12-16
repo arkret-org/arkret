@@ -100,6 +100,10 @@ def check_stable_promotion_evidence() -> str | None:
 def main(argv: list[str]) -> int:
     _pin_stdio_to_utf8()
     strict = "--strict" in argv
+    tier = "all"
+    for arg in argv:
+        if arg.startswith("--tier="):
+            tier = arg.split("=", 1)[1].strip().lower()
     command_builders = {
         "artifact_pipeline": lambda: [sys.executable, "tools/artifact_pipeline.py", "check", *(["--strict"] if strict else [])],
         "crossref": lambda: ["node", "site/scripts/crossref-check.mjs"],
@@ -110,6 +114,10 @@ def main(argv: list[str]) -> int:
             "release_strict" if strict else "release_default",
             command_builders,
         )
+        if tier == "l1":
+            registered = [(label, b) for label, b in registered if label != "crossref"]
+        elif tier == "l2":
+            registered = [(label, b) for label, b in registered if label == "crossref"]
         checks = [(label, builder()) for label, builder in registered]
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"BLOCKED: release tool manifest is invalid: {exc}")

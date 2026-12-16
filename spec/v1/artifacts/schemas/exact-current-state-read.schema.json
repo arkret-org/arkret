@@ -768,16 +768,12 @@
       "type": "object",
       "required": [
         "selector",
-        "source_stream_ref",
         "revision",
         "value"
       ],
       "properties": {
         "selector": {
           "$ref": "#/$defs/member_join_origin_selector"
-        },
-        "source_stream_ref": {
-          "$ref": "./stream-commit.schema.json#/$defs/stream_ref"
         },
         "revision": {
           "$ref": "./current-state.schema.json#/$defs/revision"

@@ -6247,28 +6247,10 @@
       "type": "object",
       "description": "Generic detached-JWS proof shape reused by non-Event schemas (snapshot signature, snapshot witness attestations, identity receipts, handle claims, etc.). MUST NOT be used as the shape of Event Envelope `producer_proof` — Event proofs reference $defs/event_proof and bind canonical Event bytes via `event_digest`. Non-Event signed objects MUST define an object-family signing-context constant and include it in the canonical proof binding object with payload_digest; the context constant is not a wire field in this generic shape. drift detection: `payload_digest#event_proof` in forbidden-wire-fields.json is the hard-reject mirror of this rule. New non-Event signed objects MAY $ref this shape; new signed Event-shaped objects MUST instead $ref event_proof.",
       "required": [
-        "kind",
         "verification_method",
-        "payload_digest",
-        "created_at",
-        "jws"
+        "created_at"
       ],
       "properties": {
-        "kind": {
-          "type": "string",
-          "enum": [
-            "detached_jws"
-          ],
-          "description": "Generic detached JWS proof over a canonical non-Event payload binding object that includes an object-family context constant.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "event-envelope.schema.json#/$defs/proof/properties/kind",
-            "owner": "event-envelope.schema.json#/$defs/proof/properties/kind",
-            "values": [
-              "detached_jws"
-            ]
-          }
-        },
         "verification_method": {
           "type": "string",
           "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$",
@@ -6322,35 +6304,46 @@
         },
         "jws": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$"
+          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$",
+          "description": "Optional detached JWS retained only for non-Ed25519 profiles (e.g., ES256)."
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$",
+          "description": "Default Ed25519 raw unpadded Base64URL signature; verifier reconstructs fixed protected header {\"alg\":\"Ed25519\"}."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "signature"
+          ],
+          "not": {
+            "required": [
+              "jws"
+            ]
+          }
+        },
+        {
+          "required": [
+            "jws"
+          ],
+          "not": {
+            "required": [
+              "signature"
+            ]
+          }
+        }
+      ]
     },
     "producer_event_proof": {
       "type": "object",
       "required": [
-        "kind",
         "verification_method",
-        "created_at",
-        "jws"
+        "created_at"
       ],
       "properties": {
-        "kind": {
-          "type": "string",
-          "enum": [
-            "detached_jws"
-          ],
-          "description": "Detached producer JWS over canonical Event bytes. No Station admission signature is part of the Event proof model.",
-          "x-arkret-value-ownership": {
-            "class": "owned_symbol",
-            "authority": "event-envelope.schema.json#/$defs/producer_event_proof/properties/kind",
-            "owner": "event-envelope.schema.json#/$defs/producer_event_proof/properties/kind",
-            "values": [
-              "detached_jws"
-            ]
-          }
-        },
         "verification_method": {
           "type": "string",
           "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$",
@@ -6394,11 +6387,39 @@
         },
         "jws": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$"
+          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$",
+          "description": "Optional detached JWS retained only for non-Ed25519 profiles (e.g., ES256)."
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$",
+          "description": "Default Ed25519 raw unpadded Base64URL signature; verifier reconstructs fixed protected header {\"alg\":\"Ed25519\"}."
         }
       },
       "additionalProperties": false,
-      "description": "Detached producer JWS over canonical Event bytes. Wire producer_proof MUST omit event_digest; the verifier validates event_id (33-byte suite 0x01 content address), recomputes the Event body digest excluding event_id and producer_proof, checks equality, and reconstructs event_digest into the JWS binding object before verifying jws."
+      "description": "Detached producer JWS over canonical Event bytes. Wire producer_proof MUST omit event_digest; the verifier validates event_id (33-byte suite 0x01 content address), recomputes the Event body digest excluding event_id and producer_proof, checks equality, and reconstructs event_digest into the JWS binding object before verifying jws.",
+      "oneOf": [
+        {
+          "required": [
+            "signature"
+          ],
+          "not": {
+            "required": [
+              "jws"
+            ]
+          }
+        },
+        {
+          "required": [
+            "jws"
+          ],
+          "not": {
+            "required": [
+              "signature"
+            ]
+          }
+        }
+      ]
     },
     "event_proof": {
       "$ref": "#/$defs/producer_event_proof"

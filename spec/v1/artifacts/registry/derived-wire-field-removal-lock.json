@@ -606,32 +606,6 @@
       },
       "derivation": "Authenticated source, registered device routes and declared deployment profile deterministically select timing; never trust a per-notify override.",
       "spec_anchor": "spec/v1/zh/discovery/push-notifications.md"
-    },
-    {
-      "lock_id": "ak.lock.derived_wire_field_removal.query_signing_key_actor.v1",
-      "ruling": "2026-09-12-1853 R2",
-      "schema": "schemas/signer-key-operations.schema.json",
-      "path": "/$defs/query_signing_key",
-      "removed": "actor",
-      "source": {
-        "path": "/$defs/current_signer_key_resolution",
-        "field": "selector"
-      },
-      "derivation": "Read actor from the enclosing complete selector; never correlate by result array position.",
-      "spec_anchor": "spec/v1/zh/sync/server-trusted-results.md"
-    },
-    {
-      "lock_id": "ak.lock.derived_wire_field_removal.query_signing_key_verification_method.v1",
-      "ruling": "2026-09-12-1853 R2",
-      "schema": "schemas/signer-key-operations.schema.json",
-      "path": "/$defs/query_signing_key",
-      "removed": "verification_method",
-      "source": {
-        "path": "/$defs/current_signer_key_resolution",
-        "field": "selector"
-      },
-      "derivation": "Read verification_method from the enclosing complete selector; never correlate by result array position.",
-      "spec_anchor": "spec/v1/zh/sync/server-trusted-results.md"
     }
   ]
 }

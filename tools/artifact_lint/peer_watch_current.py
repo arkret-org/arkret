@@ -35,7 +35,7 @@ REQUIRED_CASES = {
     "wrong_response_realm_rejected",
     "wrong_response_selector_rejected",
     "wrong_response_generation_rejected",
-    "wrong_response_stream_rejected",
+    
     "wrong_response_revision_rejected",
 }
 
@@ -85,7 +85,7 @@ def evaluate_read(value: dict) -> str:
         head = value["confirmed_head"]
         if (
             result != row
-            or result.get("source_stream_ref") != head["stream_ref"]
+            or "source_stream_ref" in result
             or revision.get("stream_position", -1) > head["stream_position"]
             or (revision.get("stream_position") == head["stream_position"] and revision.get("commit_id") != head["commit_id"])
         ):

@@ -67,7 +67,6 @@
           "proof_kind": "resolved_verification_method",
           "proofs": [
             {
-              "kind": "detached_jws",
               "verification_method": "did:webvh:z6mkfixtureacmeexample:acme.example#org-control-key-1",
               "payload_digest": "sha256:ed55c2fcf3d9068aa145952f2486cdcff74a4bd1b2fade5e4a54973b2b380553",
               "created_at": "2026-05-01T00:01:00.000Z",
@@ -98,14 +97,12 @@
           "min_signature_count": 2,
           "proofs": [
             {
-              "kind": "detached_jws",
               "verification_method": "did:webvh:z6mkfixtureacmeexample:acme.example#org-governance-key-1",
               "payload_digest": "sha256:dc9bb06ace776f17b7734e9d5ed77f3ad7237bd59fb19957449666c672fd7763",
               "created_at": "2026-05-01T00:01:00.000Z",
               "jws": "eyJhbGciOiJFZDI1NTE5In0..c2lnbmF0dXJlLXBsYWNlaG9sZGVy"
             },
             {
-              "kind": "detached_jws",
               "verification_method": "did:webvh:z6mkfixtureacmeexample:acme.example#org-governance-key-2",
               "payload_digest": "sha256:2eb81b9fb5dc1a9939b4be3e7373c703d4341e8b16576cec848e9373dc8a3f10",
               "created_at": "2026-05-01T00:01:00.000Z",
@@ -143,7 +140,6 @@
         "expires_at": "2026-08-01T00:00:00.000Z",
         "issuer_id": "ak:did_core:webvh:z6mkfixtureregistryexample",
         "proof": {
-          "kind": "detached_jws",
           "verification_method": "did:webvh:z6mkfixtureregistryexample:registry.example#registry-signing-key-1",
           "payload_digest": "sha256:b6f74847c35730da7e9e503fbc5f496f4c4dbdca3183728538fb5741af9ead53",
           "created_at": "2026-05-01T00:01:00.000Z",
@@ -164,7 +160,6 @@
         "min_signature_count": 2,
         "proofs": [
           {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureacmeexample:acme.example#org-control-key-1",
             "payload_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
             "created_at": "2026-05-01T00:01:00.000Z",
@@ -185,7 +180,6 @@
         "proof_kind": "governance_quorum",
         "proofs": [
           {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureacmeexample:acme.example#org-governance-key-1",
             "payload_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
             "created_at": "2026-05-01T00:01:00.000Z",
@@ -219,7 +213,6 @@
         "issued_at": "2026-05-01T00:01:00.000Z",
         "issuer_id": "ak:did_core:webvh:z6mkfixtureregistryexample",
         "proof": {
-          "kind": "detached_jws",
           "verification_method": "did:webvh:z6mkfixtureregistryexample:registry.example#registry-signing-key-1",
           "payload_digest": "sha256:49bb5d047a014b657fb31d4a7ef45301fdc6e7a5444630cbbb0f63563188ad75",
           "created_at": "2026-05-01T00:01:00.000Z",
@@ -262,7 +255,6 @@
           "proof_kind": "resolved_verification_method",
           "proofs": [
             {
-              "kind": "detached_jws",
               "verification_method": "did:webvh:z6mkfixtureacmeexample:acme.example#org-control-key-1",
               "payload_digest": "sha256:ed55c2fcf3d9068aa145952f2486cdcff74a4bd1b2fade5e4a54973b2b380553",
               "created_at": "2026-05-01T00:01:00.000Z",
@@ -321,7 +313,6 @@
         "min_signature_count": 3,
         "proofs": [
           {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureacmeexample:acme.example#org-governance-key-1",
             "payload_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
             "created_at": "2026-05-01T00:01:00.000Z",
@@ -353,7 +344,6 @@
           "proof_kind": "resolved_verification_method",
           "proofs": [
             {
-              "kind": "detached_jws",
               "verification_method": "did:webvh:z6mkfixtureacmeexample:acme.example#org-control-key-1",
               "payload_digest": "sha256:ed55c2fcf3d9068aa145952f2486cdcff74a4bd1b2fade5e4a54973b2b380553",
               "created_at": "2026-05-01T00:01:00.000Z",
@@ -386,7 +376,6 @@
           "proof_kind": "resolved_verification_method",
           "proofs": [
             {
-              "kind": "detached_jws",
               "verification_method": "did:webvh:z6mkfixtureacmeexample:acme.example#org-control-key-2",
               "payload_digest": "sha256:bc11da070f69039eda8de957e3b477937f339085ecdad6323c4c71779d13587b",
               "created_at": "2026-05-02T00:01:00.000Z",
@@ -422,7 +411,6 @@
         "expires_at": "2026-08-01T00:00:00.000Z",
         "issuer_id": "ak:did_core:webvh:z6mkfixtureregistryexample",
         "proof": {
-          "kind": "detached_jws",
           "verification_method": "did:webvh:z6mkfixtureregistryexample:registry.example#registry-signing-key-1",
           "payload_digest": "sha256:22753b9f664e031c86eef072e75fd2c7662baac4922d29bfff1aa2a3da29d252",
           "created_at": "2026-05-01T00:01:00.000Z",
@@ -448,7 +436,6 @@
           "proof_kind": "resolved_verification_method",
           "proofs": [
             {
-              "kind": "detached_jws",
               "verification_method": "did:webvh:z6mkfixtureacmeexample:acme.example#org-control-key-1",
               "payload_digest": "sha256:ed55c2fcf3d9068aa145952f2486cdcff74a4bd1b2fade5e4a54973b2b380553",
               "created_at": "2026-05-01T00:01:00.000Z",
@@ -492,7 +479,6 @@
           "expires_at": "2026-08-01T00:00:00.000Z",
           "issuer_id": "ak:did_core:webvh:z6mkfixtureregistryexample",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureregistryexample:registry.example#registry-signing-key-1",
             "payload_digest": "sha256:b6f74847c35730da7e9e503fbc5f496f4c4dbdca3183728538fb5741af9ead53",
             "created_at": "2026-05-01T00:01:00.000Z",
@@ -527,7 +513,6 @@
           "expires_at": "2026-08-01T00:00:00.000Z",
           "issuer_id": "ak:did_core:webvh:z6mkfixtureregistryexample",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureregistryexample:registry.example#registry-signing-key-1",
             "payload_digest": "sha256:2851ecba4ac00d433baed98530daa8a998980c2a81bb4391ca70b62fa3a0b79b",
             "created_at": "2026-05-01T00:01:00.000Z",
@@ -563,7 +548,6 @@
           "expires_at": "2026-08-01T00:00:00.000Z",
           "issuer_id": "ak:did_core:webvh:z6mkfixtureregistryexample",
           "proof": {
-            "kind": "detached_jws",
             "verification_method": "did:webvh:z6mkfixtureregistryexample:registry.example#registry-signing-key-1",
             "payload_digest": "sha256:cc07e168aef3311ef04eb72e4734525120822e5dc8ef1a088f8ecdabb06ce418",
             "created_at": "2026-05-01T00:01:00.000Z",
@@ -603,7 +587,6 @@
         "expires_at": "2026-08-01T00:00:00.000Z",
         "issuer_id": "ak:did_core:webvh:z6mkfixtureregistryexample",
         "proof": {
-          "kind": "detached_jws",
           "verification_method": "did:webvh:z6mkfixtureregistryexample:registry.example#registry-signing-key-1",
           "payload_digest": "sha256:78769e9d3e4711291c133bfc2ca3d5c2e1cdeaf6620c657a2e8fd2834199e7e5",
           "created_at": "2026-05-01T00:01:00.000Z",

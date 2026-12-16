@@ -46,8 +46,9 @@ def unb64(value):
 def verify_detached(value, member, key, domain):
     signature = value[member]
     core = {k: v for k, v in value.items() if k != member}
-    if signature['context'] != domain or signature['signature_algorithm'] != 'Ed25519':
-        raise ValueError('signature purpose')
+    for omitted in ('context', 'signature_algorithm', 'signed_digest'):
+        if omitted in signature:
+            raise ValueError(f'wire {omitted} forbidden')
     four_omitted = {
         'ak.stream_commit_signature.v1': 'commit_id',
         'ak.realm_authority_handoff_old_signature.v1': 'handoff_id',
@@ -57,13 +58,13 @@ def verify_detached(value, member, key, domain):
     if domain in four_omitted:
         core = {k: v for k, v in core.items() if k != four_omitted[domain]}
     computed = 'sha256:' + hashlib.sha256(jcs(core)).hexdigest()
-    envelope = {k: v for k, v in signature.items() if k != 'signature'}
-    if domain in four_omitted:
-        if 'signed_digest' in envelope:
-            raise ValueError('wire signed_digest forbidden')
-        envelope['signed_digest'] = computed
-    elif signature['signed_digest'] != computed:
-        raise ValueError('signed bytes')
+    envelope = {
+        'context': domain,
+        'signature_algorithm': 'Ed25519',
+        'verification_method': signature['verification_method'],
+        'signed_digest': computed,
+        'created_at': signature['created_at'],
+    }
     Ed25519PublicKey.from_public_bytes(unb64(key)).verify(
         unb64(signature['signature']), domain.encode() + b'\n' + jcs(envelope))
 
@@ -74,14 +75,18 @@ def verify_producer(event, key):
         raise ValueError('Event ID')
     proof = event['producer_proof']
     digest = 'sha256:' + hashlib.sha256(jcs(body)).hexdigest()
-    if 'event_digest' in proof:
-        raise ValueError('wire event_digest forbidden')
+    if 'event_digest' in proof or 'kind' in proof:
+        raise ValueError('wire event_digest/kind forbidden')
     binding = {'context': 'ak.event_proof.v1', 'event_digest': digest,
                'actor_id': event['actor_id'], 'verification_method': proof['verification_method'],
                'created_at': proof['created_at']}
-    header, empty, signature = proof['jws'].split('.')
-    if empty or json.loads(unb64(header)) != {'alg': 'Ed25519'}:
-        raise ValueError('producer JWS')
+    if 'signature' in proof:
+        header = 'eyJhbGciOiJFZDI1NTE5In0'
+        signature = proof['signature']
+    else:
+        header, empty, signature = proof['jws'].split('.')
+        if empty or json.loads(unb64(header)) != {'alg': 'Ed25519'}:
+            raise ValueError('producer JWS')
     message = header.encode() + b'.' + base64.urlsafe_b64encode(jcs(binding)).rstrip(b'=')
     Ed25519PublicKey.from_public_bytes(unb64(key)).verify(unb64(signature), message)
 
@@ -147,7 +152,7 @@ def validate_snapshot(snapshot, request, response, keys, *, known_rows=(), histo
         if selector_key in seen or selector['call_id'] != request['call_id']:
             raise ValueError('duplicate selector or Call')
         seen.add(selector_key)
-        if row['source_stream_ref'] != head['stream_ref'] or row['revision']['stream_position'] > head['stream_position']:
+        if row['revision']['stream_position'] > head['stream_position']:
             raise ValueError('row source/cut')
         for old in known_rows:
             if old['selector'] == selector and historical_ref is None:
@@ -183,7 +188,7 @@ def validate_snapshot(snapshot, request, response, keys, *, known_rows=(), histo
             index = indices[axis]
             if entry['tag_id'] != commit['event_ref'] + ':' + str(index):
                 raise ValueError('source dot Event/index')
-            if commit['stream_ref'] != row['source_stream_ref'] or commit['stream_ref']['realm_id'] != request['realm_id']:
+            if commit['stream_ref']['realm_id'] != request['realm_id']:
                 raise ValueError('source scope')
             if int(commit['governance_generation']) > generation or commit['stream_position'] > row['revision']['stream_position']:
                 raise ValueError('source beyond accepted axis')
@@ -437,7 +442,7 @@ def validate_capture_transcripts(fixture):
             kind, segment = key
             for suffix, (value, source_commit) in (('state', states[key]), ('artifact', results[key])):
                 expected.append({'selector': {'kind': 'call_' + kind + '_' + suffix,
-                    'call_id': payload['call_id'], 'recording_id': segment}, 'source_stream_ref': commit['stream_ref'],
+                    'call_id': payload['call_id'], 'recording_id': segment},
                     'revision': revision(source_commit), 'value': value})
         actual = transcript['checkpoints'][index]['current_state_entries']
         if sorted(actual, key=lambda row: jcs(row['selector'])) != sorted(expected, key=lambda row: jcs(row['selector'])):
