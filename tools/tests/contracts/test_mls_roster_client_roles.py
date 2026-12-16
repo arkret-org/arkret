@@ -34,6 +34,14 @@ class RosterClientRoleTests(unittest.TestCase):
         self.assertEqual(len(page["records"]), len(excerpt["sources"]))
         self.assertEqual(excerpt["manifest"]["target_ratchet_tree_ref"], page["manifest"]["ratchet_tree_ref"])
 
+    def test_admission_time_is_covered_by_both_signed_manifests(self):
+        def mutate(name, data):
+            if name == "mls-roster-client-roles-fixture.json":
+                page = next(row["instance"]["roster"] for row in data["schema_validation_cases"]
+                            if row["name"] == "signed_installation_genesis")
+                page["records"][0]["committed_at"] = page["manifest"]["issued_at"]
+        self.assertTrue(any("committed_at" in message for message in self.run_gate(mutate)))
+
     def test_committed_contract_and_signature_kat(self):
         self.assertEqual(self.run_gate(), [])
 

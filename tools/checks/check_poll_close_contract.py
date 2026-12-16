@@ -8,7 +8,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
-from tools.generators.lib.content_history import aad, content_key, content_root, jcs, key_commitment, unb64
+from tools.generators.lib.content_history import aad, content_key, content_root, jcs, key_commitment, root_ref, unb64
 from tools.generators.regenerate_human_pcr_registration_anchor import canonical, detached_jws, event_identity
 from tools.checks.check_mls_join_finality_contract import ART, fixture
 
@@ -58,6 +58,10 @@ class PollCloseContractTests(unittest.TestCase):
                          vector['producer_jws'])
         context = vector['content_context']
         root = content_root(bytes.fromhex(source['exporter_secret_hex']), vector['root_context'])
+        expected_root = root_ref(root, vector['root_context'])
+        self.assertEqual(context['root_ref'], expected_root)
+        self.assertEqual(envelope['encryption_context']['root_ref'], expected_root)
+        self.assertEqual(envelope['encryption_context']['protection']['root_refs'], [expected_root])
         key = content_key(root, context)
         self.assertEqual(key.hex(), vector['key_hex'])
         self.assertEqual(key_commitment(key, context), envelope['encryption_context']['key_commitment'])

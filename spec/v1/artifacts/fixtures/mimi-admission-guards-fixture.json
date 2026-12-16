@@ -62,24 +62,49 @@
     {
       "id": "without_encrypted_slots",
       "additional_projected_members": {},
-      "forward_body_digest": "sha256:18ec805d7ca230d4d1e2704e9e2425cd22d32a41f52543e8a41b1eb2095f7c55",
-      "origin_jws": "eyJhbGciOiJFZDI1NTE5In0..OrIKTJHCtWZGBd3Hi6plRI2ADTEi2d5K6wyfmnrkZ7WPwX1zyLK1E2UOnJwxQFc1I-F6PCbQyQ9zulrxfx4ZCw"
+      "forward_body_digest": "sha256:e7dabc5a45f5c0281fd1943b049705725d12d799ef5929de2a7c593d2d103940",
+      "origin_jws": "eyJhbGciOiJFZDI1NTE5In0..GnrBD-F9tI0FavGtFts49qyXQ_VEDYQWh64v0Gg2_MV270QkTbYPLla_ZqYrtGZowY9Jsu-1XeWnbt_eltSHAg",
+      "versions": [
+        "evidence"
+      ],
+      "device_index": 0
     },
     {
       "id": "with_encrypted_slots",
       "additional_projected_members": {
         "mls_group_id": "Y3Jvc3Mtc3RhdGlvbi1taW1p",
-        "epoch": 4,
-        "ciphertext": {
-          "content_type": "application/mimi-content",
-          "payload": "Y2lwaGVydGV4dA"
-        },
         "content_backup_source": {
-          "protections_digest": "sha256:a0be1ac6e82a61ce6f7d582881955461e55affe2d12b775f2c90e715c2d7e281"
+          "attestation": {
+            "protections_digest": "sha256:a0be1ac6e82a61ce6f7d582881955461e55affe2d12b775f2c90e715c2d7e281"
+          },
+          "service_resolution_index": 0
         }
       },
-      "forward_body_digest": "sha256:a60a9be8ea79a873d1892830b63570f91564631543a10ca71376220e4c521422",
-      "origin_jws": "eyJhbGciOiJFZDI1NTE5In0..4pmPDWgN9mlxPqZ_CTiARQaY5pN_pAObdJsWY144z1y4ukjxJJNHxd4vZdNgs6Lfoj5gxN3ww4McT2LUDjjXAw"
+      "forward_body_digest": "sha256:a962b4a324e72cd0a2e39be38b9e8dcb23604cd394833b3a9b18d79843dccab9",
+      "origin_jws": "eyJhbGciOiJFZDI1NTE5In0..sjxsRZ81Q7AJIVDKw2Ewfn6GwMA0zbuZ8m4KrGXDKm7myLAfhfHgwLT0OYnz_-n4unYAZVhgQihuFKnfTwVgDw",
+      "versions": [
+        "evidence"
+      ],
+      "device_index": 0
+    },
+    {
+      "id": "with_distinct_versions",
+      "additional_projected_members": {
+        "mls_group_id": "Y3Jvc3Mtc3RhdGlvbi1taW1p",
+        "content_backup_source": {
+          "attestation": {
+            "protections_digest": "sha256:a0be1ac6e82a61ce6f7d582881955461e55affe2d12b775f2c90e715c2d7e281"
+          },
+          "service_resolution_index": 0
+        }
+      },
+      "forward_body_digest": "sha256:5a4d2e73fd13618c4f0a0923cdfcec99262131233ad240980f5c3a9672594a76",
+      "origin_jws": "eyJhbGciOiJFZDI1NTE5In0..F4_ezakysBsXI5x4-Xd1ni8gpDnR51S4Ke2907aE-5RN3h_h9yQB1OOFOO5e1lwbkZNIeTbUczAw3b5PfPuMCQ",
+      "versions": [
+        "origin_wrapper",
+        "evidence"
+      ],
+      "device_index": 1
     }
   ]
 }

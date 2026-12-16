@@ -150,6 +150,7 @@
       "required": [
         "kind",
         "genesis_event_id",
+        "committed_at",
         "actor_id",
         "leaf_signature_key_base64url",
         "endpoint",
@@ -161,6 +162,9 @@
         },
         "genesis_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "committed_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -176,14 +180,16 @@
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Freeze committed_at from the original accepted covering StreamCommit, covered by records_digest. Verify endpoint authority at this admission cut, never at read time."
     },
     "roster_add_record": {
       "type": "object",
-      "description": "Historical MLS Add frozen atomically with the winning Commit at admission time. Governance commits commit_event_id, commit_stream_position, epoch, consumed_proposal_ordinal, sender_actor_id and proposal_wire_base64url via roster_manifest; the recipient claim issuer Station independently signs claim_attestation at claimed_at, backed by the frozen method-native claim_issuer_resolution. No post-commit recipient round trip is required.",
+      "description": "Historical MLS Add frozen atomically with the winning Commit at admission time. Governance commits commit_event_id, commit_stream_position, epoch, consumed_proposal_ordinal, sender_actor_id and proposal_wire_base64url via roster_manifest; the recipient claim issuer Station independently signs claim_attestation at claimed_at, backed by the frozen method-native claim_issuer_resolution. No post-commit recipient round trip is required. Freeze committed_at from the original accepted covering StreamCommit, covered by records_digest. Verify endpoint authority at this admission cut, never at read time.",
       "required": [
         "kind",
         "commit_event_id",
+        "committed_at",
         "commit_stream_position",
         "epoch",
         "consumed_proposal_ordinal",
@@ -198,6 +204,9 @@
         },
         "commit_event_id": {
           "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "committed_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "commit_stream_position": {
           "type": "integer",

@@ -418,10 +418,14 @@ reason，避免把 Contact 状态经 reason 暴露给非参与者；§5.6 的 de
 
 Realm 尚不存在时无法取得普通 member federation authority，因此 Direct Conversation founding 严格区分两条跨站路径：
 
-1. **创世提交转发（`authority_forward.direct_conversation_founding_forward`）**：当 `human↔human` 或 `Agent↔第三方` 分支的执笔参与者位于外站 `H_other != G_0` 时，`H_other` 将四条有序创世原件与 `founding_authority_evidence` 及精确二选一（`oneOf`）的 `producer_device_evidence`（`forward_account_device_signer_evidence`，禁止目录根投影）或 `producer_agent_evidence` 转发至 `G_0`。该四条单元的前向签名投影采用无环嵌套剥离：绑定四条有序实际 Event（含各自 `event_id`、方法、时点与原授权）、目的治理站 `G_0`，以及按精确嵌套路径去除外层动态证明后的完整单元，保留私有审计证据与每条已接受来源。
+1. **创世提交转发（`authority_forward.direct_conversation_founding_forward`）**。当 `human↔human` 或 `Agent↔第三方` 的执笔参与者位于 `H_other != G_0` 时，`H_other` 在该分支内交付 `unit`、`founding_authority_evidence` 及下列两类证据之一。不得同时携带两类证据或在顶层重复交付生产者证明。
+   - 设备分支必带有序四项 `producer_device_evidences`。第 i 项必须逐一绑定 `unit.events[i].event` 的实际 Event ID、验证方法、`authorization_ref` 和 `accepted_at`。使用 `forward_account_device_signer_evidence`，禁止目录根投影。按首次使用顺序为精确的 `(service_id, version_id)` 建立请求级 `service_resolutions`，1 至 4 项，同站同版本四项索引均为 0。按 [服务 HTTP 绑定](../sync/service-http-binding.md) 展开索引并核实服务、版本、时点与用途。冻结两张字典及原件后，仅移除完整请求中的 `/direct_conversation_founding_forward/producer_device_evidences`，对其余请求的 JCS 计算 SHA-256。四份原签须分别覆盖同一个 `forward_body_digest` 和目的站 `G_0`。不得交换、漏验、重复使用证明或只签其中一个 Event。
+   - Agent 分支必带单份 `producer_agent_evidence`，不得携带 `service_resolutions`。四条 Event 均须匹配同一 Agent、同一 `verification_method` 和已核验的 `endpoint_auth_bundle_id`。治理站必须按每条原件的实际时点、授权窗口独立核验四个 `producer_proof`。
+   - 两分支按实际引用在外层 `endpoint_auth_bundles` 交付尚未缓存的端点证书包，按 ID 升序唯一，禁止夹带无关账号。缺少所需原件、引用错位或任一原签不符均整组拒绝，零写入。
+   - 本分支强制 `Idempotency-Key`，绑定认证的 `H_other`、目的站 `G_0`、操作、分支及完整请求的 canonical hash。同键同输入重试返回原四条字节一致的 `StreamCommit`，保留第四条 `committed_at`。同键异输入须在重放前拒绝（`duplicate_conflict`），零写入。仅本分支使用 `peer_authority_forward_response_body.response_body` 的 `direct_conversation_founding_acceptance_outcome`，必须核实四条提交的顺序和对应关系。禁止以单条成功、部分结果或承诺后复制响应替代。
 2. **承诺后创世复制（`registered_atomic_unit`）**：唯一治理站 `G_0` 原子接纳 4 条 Event 与 4 笔连续 `StreamCommit` 后，仅由 `G_0` 向对端参与者自己的 Station 投递该 source-committed atomic unit 与 bounded founding-authority dependencies。接收方必须验证 transport source 为 `G_0`、四条 Event 实际执笔方属于 `{p0, p1}`（或 `controller`）且路由正确、producer proof、四条连续 source StreamCommit、原子 bootstrap 授权和 exact participant pair 一致，并要求目标 pair 命中本地 Contact round；不得要求或比较 PCR id/genesis receipt。
 
-该例外的 carrier **MUST** 是 `ak.peer.events.command.submit.v1` 的
+上述承诺后复制的 carrier **MUST** 是 `ak.peer.events.command.submit.v1` 的
 `submission_kind="registered_atomic_unit"`，其 `unit` 命中
 `direct_conversation_founding_federation_submission`（`unit_kind="direct_conversation_founding"`）。它承载恰好
 四条按 §6.1 顺序排列的 `committed_event_submission`；每项都是完整 `EventAdmissionSubmission` 与 source-signed

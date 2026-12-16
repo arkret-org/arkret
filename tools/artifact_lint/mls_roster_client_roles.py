@@ -5,6 +5,7 @@ from __future__ import annotations
 import base64
 import copy
 import json
+import hashlib
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
@@ -96,7 +97,8 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
             lint.fail(schema_path, f"{name}.{field} must use the common Cursor wire contract")
     for name, fields in (
         ("mls_member_roster_authority_read_request_body", ["effective_scope", "target_commit_event_id", "target_epoch", "caller_actor_id", "cursor", "installation_nonce", "full_manifest_digest"]),
-        ("roster_add_record", ["kind", "commit_event_id", "commit_stream_position", "epoch", "consumed_proposal_ordinal", "sender_actor_id", "proposal_wire_base64url", "claim_attestation", "claim_issuer_resolution"]),
+        ("roster_genesis_record", ["kind", "genesis_event_id", "committed_at", "actor_id", "leaf_signature_key_base64url", "endpoint", "authorization_event_id"]),
+        ("roster_add_record", ["kind", "commit_event_id", "committed_at", "commit_stream_position", "epoch", "consumed_proposal_ordinal", "sender_actor_id", "proposal_wire_base64url", "claim_attestation", "claim_issuer_resolution"]),
         ("self_roster_read_response_body", ["roster", "manifest_signing_key", "add_signing_keys", "recovery_signing_keys"]),
         ("roster_add_signing_keys", ["record_digest", "claim_attestation_signing_key"]),
         ("roster_signing_key", ["verification_method", "public_key_base64url"]),
@@ -122,6 +124,37 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
         lint.fail(schema_path, "recovery roster branch cannot disappear")
     fixture_path = ARTIFACTS / "fixtures/mls-roster-client-roles-fixture.json"
     fixture = load_json(lint, fixture_path)
+    for name in ("roster_genesis_record", "roster_add_record"):
+        if definitions[name]["properties"].get("committed_at", {}).get("$ref") != "./time.schema.json#/$defs/timestamp":
+            lint.fail(schema_path, f"{name} must bind the original admission timestamp")
+
+    def digest(value):
+        data = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+        return "sha256:" + hashlib.sha256(data).hexdigest()
+
+    signed = next(row["instance"] for row in fixture["schema_validation_cases"] if row["name"] == "signed_installation_genesis")
+    page = signed["roster"]
+    projection = page["installation"]
+    sources = [[page["page_index"], src["record_index"], src["purpose"], record]
+               for src, record in zip(projection["sources"], page["records"], strict=True)]
+    if (digest(page["records"]) != page["manifest"]["records_digest"]
+            or digest(page["manifest"]) != projection["manifest"]["full_manifest_digest"]
+            or digest(sources) != projection["manifest"]["records_digest"]
+            or not verify_signature(page["manifest"], signed["manifest_signing_key"], "ak.mls_roster_authority_manifest.v1\n")
+            or not verify_signature(projection["manifest"], signed["manifest_signing_key"], "ak.mls_roster_installation_manifest.v1\n")):
+        lint.fail(fixture_path, "signed installation must cover the original committed_at")
+    cuts = fixture.get("historical_cut_vectors", [])
+    if {row["name"] for row in cuts} != {"admission_valid_genesis", "historical_admission_expired_at_read",
+            "admission_before_validity", "admission_at_expiry", "admission_after_expiry", "claim_after_admission", "substituted_admission"}:
+        lint.fail(fixture_path, "missing historical admission cases")
+    for row in cuts:
+        record = row["record_projection"]
+        at = record["committed_at"]
+        valid = (row["not_before"] <= at < row["expires_at"]
+                 and (record["kind"] == "genesis" or record["claim_attestation"]["claimed_at"] <= at)
+                 and digest([record]) == row["expected_projection_digest"])
+        if valid != row["expect_valid"]:
+            lint.fail(fixture_path, f"historical admission cut failed for {row['name']}")
     required_cases = {
         "legal_cross_station_no_client_history", "original_times_key_rotation", "wrong_station_core",
         "wrong_service_role", "truncated_or_tampered_native_history", "unknown_method_version",

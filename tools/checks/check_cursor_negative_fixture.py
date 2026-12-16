@@ -91,6 +91,32 @@ def validation_errors(document: Any) -> list[str]:
                             f"subscribe_frame_schema_refs entry {frame_ref!r} must $ref {expected_local_ref!r}"
                         )
     cases = vector.get("cases")
+    for row in cases or []:
+        if not isinstance(row, dict) or row.get("name") in {
+            CASE_ID, "invalid_base64url", "malformed_json",
+        }:
+            continue
+        token = row.get("input_cursor", "")
+        if not isinstance(token, str) or not token.startswith(PREFIX):
+            errors.append(f"{row.get('name')}: invalid cursor prefix")
+            continue
+        encoded = token[len(PREFIX):]
+        try:
+            raw = base64.b64decode(encoded + "=" * (-len(encoded) % 4), altchars=b"-_", validate=True).decode("utf-8")
+            pairs = json.loads(raw, object_pairs_hook=list)
+        except ValueError as error:
+            errors.append(f"{row.get('name')}: invalid cursor body: {error}")
+            continue
+        if row.get("decoded_body_utf8") is not None and row["decoded_body_utf8"] != raw:
+            errors.append(f"{row.get('name')}: decoded_body_utf8 disagrees with input_cursor")
+        if not isinstance(pairs, list) or not all(isinstance(item, tuple) for item in pairs):
+            errors.append(f"{row.get('name')}: cursor must be an object")
+            continue
+        keys = [k for k, _ in pairs]
+        if "cursor_kind" not in keys or "purpose" in keys:
+            errors.append(f"{row.get('name')}: cursor must carry cursor_kind")
+        if (len(keys) != len(set(keys))) != (row.get("name") == "duplicate_json_key"):
+            errors.append(f"{row.get('name')}: incorrect duplicate-key coverage")
     case = next(
         (
             row

@@ -1054,6 +1054,867 @@
         "admission": "path_satisfied",
         "current": "path_satisfied"
       }
+    },
+    {
+      "name": "guardian_timeout_inclusive",
+      "operation": "approval_cut",
+      "input": {
+        "committed_at": 100,
+        "layers": [
+          {
+            "required": true,
+            "relation": "guardian",
+            "carrier_registered": true,
+            "relation_verified": true,
+            "roster": [
+              "A",
+              "B",
+              "C"
+            ],
+            "qualified": [
+              "A",
+              "B",
+              "C"
+            ],
+            "votes": [
+              {
+                "principal": "A",
+                "verified": true,
+                "approved_at": 90
+              },
+              {
+                "principal": "B",
+                "verified": true,
+                "approved_at": 90
+              }
+            ],
+            "timeout_ms": 10,
+            "threshold": "majority"
+          }
+        ]
+      },
+      "expected": {
+        "allowed": true
+      }
+    },
+    {
+      "name": "guardian_timeout_elapsed",
+      "operation": "approval_cut",
+      "input": {
+        "committed_at": 100,
+        "layers": [
+          {
+            "required": true,
+            "relation": "guardian",
+            "carrier_registered": true,
+            "relation_verified": true,
+            "roster": [
+              "A",
+              "B",
+              "C"
+            ],
+            "qualified": [
+              "A",
+              "B",
+              "C"
+            ],
+            "votes": [
+              {
+                "principal": "A",
+                "verified": true,
+                "approved_at": 89
+              },
+              {
+                "principal": "B",
+                "verified": true,
+                "approved_at": 90
+              }
+            ],
+            "timeout_ms": 10,
+            "threshold": "majority"
+          }
+        ]
+      },
+      "expected": {
+        "allowed": false
+      }
+    },
+    {
+      "name": "duplicate_principal_vote",
+      "operation": "approval_cut",
+      "input": {
+        "committed_at": 100,
+        "layers": [
+          {
+            "required": true,
+            "relation": "guardian",
+            "carrier_registered": true,
+            "relation_verified": true,
+            "roster": [
+              "A",
+              "B",
+              "C"
+            ],
+            "qualified": [
+              "A",
+              "B",
+              "C"
+            ],
+            "votes": [
+              {
+                "principal": "A",
+                "verified": true,
+                "approved_at": 90
+              },
+              {
+                "principal": "A",
+                "verified": true,
+                "approved_at": 90
+              }
+            ],
+            "timeout_ms": 10,
+            "threshold": "majority"
+          }
+        ]
+      },
+      "expected": {
+        "allowed": false
+      }
+    },
+    {
+      "name": "independent_relation_wrong",
+      "operation": "approval_cut",
+      "input": {
+        "committed_at": 100,
+        "layers": [
+          {
+            "required": true,
+            "relation": "guardian",
+            "carrier_registered": true,
+            "relation_verified": false,
+            "roster": [
+              "A",
+              "B",
+              "C"
+            ],
+            "qualified": [
+              "A",
+              "B",
+              "C"
+            ],
+            "votes": [
+              {
+                "principal": "A",
+                "verified": true,
+                "approved_at": 90
+              },
+              {
+                "principal": "B",
+                "verified": true,
+                "approved_at": 90
+              }
+            ],
+            "timeout_ms": 10,
+            "threshold": "majority"
+          }
+        ]
+      },
+      "expected": {
+        "allowed": false
+      }
+    },
+    {
+      "name": "approval_target_mismatch",
+      "operation": "approval_cut",
+      "input": {
+        "committed_at": 100,
+        "layers": [
+          {
+            "required": true,
+            "relation": "guardian",
+            "carrier_registered": true,
+            "relation_verified": true,
+            "roster": [
+              "A",
+              "B",
+              "C"
+            ],
+            "qualified": [
+              "A",
+              "B",
+              "C"
+            ],
+            "votes": [
+              {
+                "principal": "A",
+                "verified": true,
+                "approved_at": 90
+              },
+              {
+                "principal": "B",
+                "verified": false,
+                "approved_at": 90
+              }
+            ],
+            "timeout_ms": 10,
+            "threshold": "majority"
+          }
+        ]
+      },
+      "expected": {
+        "allowed": false
+      }
+    },
+    {
+      "name": "controller_empty_roster",
+      "operation": "approval_cut",
+      "input": {
+        "committed_at": 100,
+        "layers": [
+          {
+            "required": true,
+            "relation": "controller",
+            "carrier_registered": true,
+            "relation_verified": true,
+            "roster": [],
+            "qualified": [
+              "A",
+              "B",
+              "C"
+            ],
+            "votes": [
+              {
+                "principal": "A",
+                "verified": true,
+                "approved_at": 90
+              },
+              {
+                "principal": "B",
+                "verified": true,
+                "approved_at": 90
+              }
+            ],
+            "timeout_ms": 10,
+            "threshold": "unanimous"
+          }
+        ]
+      },
+      "expected": {
+        "allowed": false
+      }
+    },
+    {
+      "name": "controller_unproved_eligibility",
+      "operation": "approval_cut",
+      "input": {
+        "committed_at": 100,
+        "layers": [
+          {
+            "required": true,
+            "relation": "controller",
+            "carrier_registered": true,
+            "relation_verified": true,
+            "roster": [
+              "A",
+              "B",
+              "C"
+            ],
+            "qualified": null,
+            "votes": [
+              {
+                "principal": "A",
+                "verified": true,
+                "approved_at": 90
+              },
+              {
+                "principal": "B",
+                "verified": true,
+                "approved_at": 90
+              }
+            ],
+            "timeout_ms": 10,
+            "threshold": "unanimous"
+          }
+        ]
+      },
+      "expected": {
+        "allowed": false
+      }
+    },
+    {
+      "name": "controller_threshold_exceeds_eligible",
+      "operation": "approval_cut",
+      "input": {
+        "committed_at": 100,
+        "layers": [
+          {
+            "required": true,
+            "relation": "controller",
+            "carrier_registered": true,
+            "relation_verified": true,
+            "roster": [
+              "A",
+              "B",
+              "C"
+            ],
+            "qualified": [
+              "A"
+            ],
+            "votes": [
+              {
+                "principal": "A",
+                "verified": true,
+                "approved_at": 90
+              },
+              {
+                "principal": "B",
+                "verified": true,
+                "approved_at": 90
+              }
+            ],
+            "timeout_ms": 10,
+            "threshold": 2
+          }
+        ]
+      },
+      "expected": {
+        "allowed": false
+      }
+    },
+    {
+      "name": "controller_default_unanimity",
+      "operation": "approval_cut",
+      "input": {
+        "committed_at": 100,
+        "layers": [
+          {
+            "required": true,
+            "relation": "controller",
+            "carrier_registered": true,
+            "relation_verified": true,
+            "roster": [
+              "A",
+              "B",
+              "C"
+            ],
+            "qualified": [
+              "A",
+              "B",
+              "C"
+            ],
+            "votes": [
+              {
+                "principal": "A",
+                "verified": true,
+                "approved_at": 90
+              },
+              {
+                "principal": "B",
+                "verified": true,
+                "approved_at": 90
+              }
+            ],
+            "timeout_ms": 10
+          }
+        ]
+      },
+      "expected": {
+        "allowed": false
+      }
+    },
+    {
+      "name": "controller_positive_integer_threshold",
+      "operation": "approval_cut",
+      "input": {
+        "committed_at": 100,
+        "layers": [
+          {
+            "required": true,
+            "relation": "controller",
+            "carrier_registered": true,
+            "relation_verified": true,
+            "roster": [
+              "A",
+              "B",
+              "C"
+            ],
+            "qualified": [
+              "A",
+              "B",
+              "C"
+            ],
+            "votes": [
+              {
+                "principal": "A",
+                "verified": true,
+                "approved_at": 90
+              },
+              {
+                "principal": "B",
+                "verified": true,
+                "approved_at": 90
+              }
+            ],
+            "timeout_ms": 10,
+            "threshold": 2
+          }
+        ]
+      },
+      "expected": {
+        "allowed": true
+      }
+    },
+    {
+      "name": "unregistered_approval_carrier",
+      "operation": "approval_cut",
+      "input": {
+        "committed_at": 100,
+        "layers": [
+          {
+            "required": true,
+            "relation": "guardian",
+            "carrier_registered": false,
+            "relation_verified": true,
+            "roster": [
+              "A",
+              "B",
+              "C"
+            ],
+            "qualified": [
+              "A",
+              "B",
+              "C"
+            ],
+            "votes": [
+              {
+                "principal": "A",
+                "verified": true,
+                "approved_at": 90
+              },
+              {
+                "principal": "B",
+                "verified": true,
+                "approved_at": 90
+              }
+            ],
+            "timeout_ms": 10,
+            "threshold": "majority"
+          }
+        ]
+      },
+      "expected": {
+        "allowed": false
+      }
+    },
+    {
+      "name": "independent_governance_threshold",
+      "operation": "approval_cut",
+      "input": {
+        "committed_at": 100,
+        "layers": [
+          {
+            "required": true,
+            "relation": "guardian",
+            "carrier_registered": true,
+            "relation_verified": true,
+            "roster": [
+              "A",
+              "B",
+              "C"
+            ],
+            "qualified": [
+              "A",
+              "B",
+              "C"
+            ],
+            "votes": [
+              {
+                "principal": "A",
+                "verified": true,
+                "approved_at": 90
+              },
+              {
+                "principal": "B",
+                "verified": true,
+                "approved_at": 90
+              }
+            ],
+            "timeout_ms": 10,
+            "threshold": "majority"
+          },
+          {
+            "required": true,
+            "relation": "governance",
+            "carrier_registered": true,
+            "relation_verified": true,
+            "roster": [
+              "A",
+              "B",
+              "C"
+            ],
+            "qualified": [
+              "A",
+              "B",
+              "C"
+            ],
+            "votes": [
+              {
+                "principal": "A",
+                "verified": true,
+                "approved_at": 90
+              },
+              {
+                "principal": "B",
+                "verified": true,
+                "approved_at": 90
+              }
+            ],
+            "timeout_ms": 10,
+            "threshold": "unanimous"
+          }
+        ]
+      },
+      "expected": {
+        "allowed": false
+      }
+    },
+    {
+      "name": "local_waiver_preserves_governance",
+      "operation": "approval_cut",
+      "input": {
+        "committed_at": 100,
+        "layers": [
+          {
+            "required": false,
+            "relation": "guardian",
+            "carrier_registered": true,
+            "relation_verified": true,
+            "roster": [
+              "A",
+              "B",
+              "C"
+            ],
+            "qualified": [
+              "A",
+              "B",
+              "C"
+            ],
+            "votes": [
+              {
+                "principal": "A",
+                "verified": true,
+                "approved_at": 90
+              },
+              {
+                "principal": "B",
+                "verified": true,
+                "approved_at": 90
+              }
+            ],
+            "timeout_ms": 10,
+            "threshold": "majority"
+          },
+          {
+            "required": true,
+            "relation": "governance",
+            "carrier_registered": true,
+            "relation_verified": true,
+            "roster": [
+              "A",
+              "B",
+              "C"
+            ],
+            "qualified": [
+              "A",
+              "B",
+              "C"
+            ],
+            "votes": [
+              {
+                "principal": "A",
+                "verified": true,
+                "approved_at": 90
+              },
+              {
+                "principal": "B",
+                "verified": true,
+                "approved_at": 90
+              }
+            ],
+            "timeout_ms": 10,
+            "threshold": "unanimous"
+          }
+        ]
+      },
+      "expected": {
+        "allowed": false
+      }
+    },
+    {
+      "name": "terminal_child",
+      "operation": "delegation_cut",
+      "input": {
+        "ancestors": [
+          {
+            "depth": 1,
+            "current": true,
+            "current_contract": true,
+            "actor_bound": true,
+            "scope_covered": true,
+            "constraints_met": true,
+            "ordinary_control": {
+              "max_authority_depth": 1
+            }
+          }
+        ],
+        "child_depth": 2,
+        "child_control": {
+          "max_authority_depth": 0,
+          "authority_regrant_allowed": false
+        }
+      },
+      "expected": {
+        "allowed": true
+      }
+    },
+    {
+      "name": "implicit_terminal_child",
+      "operation": "delegation_cut",
+      "input": {
+        "ancestors": [
+          {
+            "depth": 1,
+            "current": true,
+            "current_contract": true,
+            "actor_bound": true,
+            "scope_covered": true,
+            "constraints_met": true,
+            "ordinary_control": {
+              "max_authority_depth": 1
+            }
+          }
+        ],
+        "child_depth": 2,
+        "child_control": null
+      },
+      "expected": {
+        "allowed": false
+      }
+    },
+    {
+      "name": "terminal_child_regrants",
+      "operation": "delegation_cut",
+      "input": {
+        "ancestors": [
+          {
+            "depth": 1,
+            "current": true,
+            "current_contract": true,
+            "actor_bound": true,
+            "scope_covered": true,
+            "constraints_met": true,
+            "ordinary_control": {
+              "max_authority_depth": 1
+            }
+          }
+        ],
+        "child_depth": 2,
+        "child_control": {
+          "max_authority_depth": 0,
+          "authority_regrant_allowed": true
+        }
+      },
+      "expected": {
+        "allowed": false
+      }
+    },
+    {
+      "name": "uncontrolled_parent",
+      "operation": "delegation_cut",
+      "input": {
+        "ancestors": [
+          {
+            "depth": 1,
+            "current": true,
+            "current_contract": true,
+            "actor_bound": true,
+            "scope_covered": true,
+            "constraints_met": true,
+            "ordinary_control": null
+          }
+        ],
+        "child_depth": 2,
+        "child_control": {
+          "max_authority_depth": 0,
+          "authority_regrant_allowed": false
+        }
+      },
+      "expected": {
+        "allowed": false
+      }
+    },
+    {
+      "name": "exhausted_ancestor",
+      "operation": "delegation_cut",
+      "input": {
+        "ancestors": [
+          {
+            "depth": 1,
+            "current": true,
+            "current_contract": true,
+            "actor_bound": true,
+            "scope_covered": true,
+            "constraints_met": true,
+            "ordinary_control": {
+              "max_authority_depth": 0,
+              "authority_regrant_allowed": false
+            }
+          }
+        ],
+        "child_depth": 2,
+        "child_control": {
+          "max_authority_depth": 0,
+          "authority_regrant_allowed": false
+        }
+      },
+      "expected": {
+        "allowed": false
+      }
+    },
+    {
+      "name": "same_did_different_actor",
+      "operation": "delegation_cut",
+      "input": {
+        "ancestors": [
+          {
+            "depth": 1,
+            "current": true,
+            "current_contract": true,
+            "actor_bound": false,
+            "scope_covered": true,
+            "constraints_met": true,
+            "ordinary_control": {
+              "max_authority_depth": 1
+            }
+          }
+        ],
+        "child_depth": 2,
+        "child_control": {
+          "max_authority_depth": 0,
+          "authority_regrant_allowed": false
+        }
+      },
+      "expected": {
+        "allowed": false
+      }
+    },
+    {
+      "name": "old_contract_ancestor",
+      "operation": "delegation_cut",
+      "input": {
+        "ancestors": [
+          {
+            "depth": 1,
+            "current": true,
+            "current_contract": false,
+            "actor_bound": true,
+            "scope_covered": true,
+            "constraints_met": true,
+            "ordinary_control": {
+              "max_authority_depth": 1
+            }
+          }
+        ],
+        "child_depth": 2,
+        "child_control": {
+          "max_authority_depth": 0,
+          "authority_regrant_allowed": false
+        }
+      },
+      "expected": {
+        "allowed": false
+      }
+    },
+    {
+      "name": "revoked_ancestor_invalidates_cached_allow",
+      "operation": "delegation_cut",
+      "input": {
+        "ancestors": [
+          {
+            "depth": 1,
+            "current": false,
+            "current_contract": true,
+            "actor_bound": true,
+            "scope_covered": true,
+            "constraints_met": true,
+            "ordinary_control": {
+              "max_authority_depth": 1
+            }
+          }
+        ],
+        "child_depth": 2,
+        "child_control": {
+          "max_authority_depth": 0,
+          "authority_regrant_allowed": false
+        }
+      },
+      "expected": {
+        "allowed": false
+      }
+    },
+    {
+      "name": "failed_ancestor_constraint",
+      "operation": "delegation_cut",
+      "input": {
+        "ancestors": [
+          {
+            "depth": 1,
+            "current": true,
+            "current_contract": true,
+            "actor_bound": true,
+            "scope_covered": true,
+            "constraints_met": false,
+            "ordinary_control": {
+              "max_authority_depth": 1
+            }
+          }
+        ],
+        "child_depth": 2,
+        "child_control": {
+          "max_authority_depth": 0,
+          "authority_regrant_allowed": false
+        }
+      },
+      "expected": {
+        "allowed": false
+      }
+    },
+    {
+      "name": "expanded_resource_scope",
+      "operation": "delegation_cut",
+      "input": {
+        "ancestors": [
+          {
+            "depth": 1,
+            "current": true,
+            "current_contract": true,
+            "actor_bound": true,
+            "scope_covered": false,
+            "constraints_met": true,
+            "ordinary_control": {
+              "max_authority_depth": 1
+            }
+          }
+        ],
+        "child_depth": 2,
+        "child_control": {
+          "max_authority_depth": 0,
+          "authority_regrant_allowed": false
+        }
+      },
+      "expected": {
+        "allowed": false
+      }
     }
   ],
   "path_basis": {

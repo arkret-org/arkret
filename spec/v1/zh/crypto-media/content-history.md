@@ -38,8 +38,8 @@ H 向获权端提供验证策略所需的最小创世证明。所有 Realm 的 r
 ## 2. 精确KDF与原件绑定
 
 `C_root`为`content-encryption.schema.json#/$defs/root_context`的RFC8785 JCS字节。
-effective_scope、immutable genesis、epoch、group_state_ref和cipher_suite必须从同一已接纳MLS
-结果核对；strategy及backup_strategy_ref必须来自§1指定的同流原签声明。裸epoch、当前投影或同名其它群都不能替代。
+effective_scope、immutable genesis、epoch、group_state_event_id和cipher_suite必须从同一已接纳MLS
+结果核对；strategy及backup_strategy_event_id必须来自§1指定的同流原签声明。裸epoch、当前投影或同名其它群都不能替代。
 
 ```text
 R = MLS-Exporter("ak.epoch-content-root-v1", JCS(C_root), 32)
@@ -505,9 +505,9 @@ recipient先提交原签durable `ak.mls.history_request`，payload为closed hist
 因此全设备丢失时不会因尚未恢复MLS leaf而阻塞24词归档恢复。
 
 唯一共享历史key载体是原签durable Event `ak.mls.history_grant`，复用现有Events提交／scan／get，
-其payload由`history_grant`定义。recipient_key_event_ref必须指向上述accepted request原件；
+其payload由`history_grant`定义。recipient_key_event_id必须指向上述accepted request原件；
 核原request producer原签与原生端点绑定；grant的完整recipient、HPKE公钥、history_cut及expires_at
-必须与该request逐字段相等，不能换key、换授权实例或扩大cut。recipient_key_event_ref绑定原request Event。
+必须与该request逐字段相等，不能换key、换授权实例或扩大cut。recipient_key_event_id绑定原request Event。
 请求TTL最多900秒、expires_at大于created_at，过期请求不能签发或领取新的grant；
 issuer与recipient在交付时均重查current资格，不能以请求原来有效绕过撤销。
 issuer须有当前披露资格和对应材料；recipient须有当前读取资格，
@@ -518,7 +518,7 @@ issuer须有当前披露资格和对应材料；recipient须有当前读取资�
 sealed_key_base64url的解码字节唯一为enc[32] || ciphertext || tag[16]，无TLS／JSON／length包装。
 16-byte DEK的总长恰为64bytes，32-byte DEK／R恰为80bytes；必须canonical unpadded base64url，
 Open前拒绝错长、截断、非canonical、X25519低阶／全零shared secret；每entry使用fresh CSPRNG ephemeral，seq=0，
-不携wire nonce，不复用enc。HPKE header另包含recipient_key_event_ref，info与AAD逐字相同。
+不携wire nonce，不复用enc。HPKE header另包含recipient_key_event_id，info与AAD逐字相同。
 plaintext仅为选定16／32-byte DEK或32-byte R。除完整且封闭epoch的全部内容均获授权外，只能发DEK，
 不得用“当前页全部允许”代替完整epoch证明。epoch_root须核closed_epoch_cut，开放epoch禁止整根交付。
 接收者核原作者、source Event／Commit、key承诺／root_ref及AEAD；共享者重签明文不是原历史。
@@ -602,7 +602,7 @@ Agent PCR 不启用 MLS 组加密，也不依赖 `history_custody` 或 PCR 私�
 `tools/checks/check_content_history_contract.py`。这些验证协议字节和负例，不替代独立Station、真实PCR全原件、
 存储故障、generation／跨scope屏障和客户端重启恢复E2E。实现未完成不得宣称产品支持。
 
-消息context的protection以原签认证root_refs、blob_refs、backup_ids；接纳前核对所有依赖耐久，负有备份义务时 root索引须在KeyBackup公开contents中与解密条目一致。缺依赖零提交。附件按media-and-blob §3.0从同一R派生；grant以source_event_ref＋content_path精确选择正文或附件。
+消息context的protection以原签认证root_refs、blob_refs、backup_ids；接纳前核对所有依赖耐久，负有备份义务时 root索引须在KeyBackup公开contents中与解密条目一致。缺依赖零提交。附件按media-and-blob §3.0从同一R派生；grant以source_event_id＋content_path精确选择正文或附件。
 
 向量：`ak.vector.crypto.content_history.v1`。
 
@@ -631,7 +631,7 @@ Agent恢复记录使用authority-commit-operations的agent_runtime_historical_si
 新增内容根envelope写入、active-series更新仍严格检查current writer／generation／policy。
 历史读取有一个窄例外：在现有逐object unlock中，新的current_device proof可携content_history，
 其 source 是该 Account 有权恢复的加密业务 scope 中已接纳的原 CommittedEventRef，root_refs是该原件原签protection的非空子集。
-服务按原cut核Event／StreamCommit、scope及backup_refs，核所选envelope公开root索引确实覆盖这些root，
+服务按原cut核Event／StreamCommit、scope及backup_ids，核所选envelope公开root索引确实覆盖这些root，
 并确认原件及所选根属于该 Account 在该 scope 的获准历史范围，且符合 §3 的保管关系。PCR 控制原件不得用于领取内容根。原始backup ref可以定位原包，
 受保管的同root_ref／root_context经当前series原签登记的充分recipient替代包也可领取，
 不得为重封装改写原Event；原包删除前替代映射和包必须已耐久且经客户端核原root_ref。不得把调用者自报ref或任意旧series当成依据。
@@ -718,8 +718,8 @@ recovery_source，包含exact recovery_source_attestation及在attested_at冻结
 
 attestation按UTF8("ak.mls.recovery_source.v1\n") || JCS(attestation删除signature)签署，复用标准Ed25519 service签名形状。
 必须逐字绑定Event ref、完整replacement、scope、base、previous_epoch、inventory_digest与该origin来源的verification_method；
-origin签署时原Event ID、endpoint、授权实例和公钥均已冻结，不预签尚未由governor确定的committed_at或最终fact摘要。binding.authorization_event_ref必须等于replacement.authorization_event_id，
-binding.base_group_state_ref及expected_epoch必须逐项等于原payload的base_group_state_ref及previous_epoch；scope/current membership仍由governor独立核验。原接纳时TTL<=300秒，attested_at <= committed_at < expires_at且expires_at-attested_at在(0,300秒]内，
+origin签署时原Event ID、endpoint、授权实例和公钥均已冻结，不预签尚未由governor确定的committed_at或最终fact摘要。binding.authorization_event_id必须等于replacement.authorization_event_id，
+binding.base_group_state_event_id及expected_epoch必须逐项等于原payload的base_group_state_event_id及previous_epoch；scope/current membership仍由governor独立核验。原接纳时TTL<=300秒，attested_at <= committed_at < expires_at且expires_at-attested_at在(0,300秒]内，
 签名method在attested_at须属于该Actor owning Station且获assertionMethod／Station服务角色授权。
 source.verification_method仅标识该owning Station对source的服务签名方法；它不是原Event的Device／Agent producer方法，二者不得强制相等。
 重试保留完全相同source；终局未知先对账，不能重绑到新Event或新base。
@@ -799,7 +799,7 @@ scope_cleanup保持rekeyed／removed／terminated三态；仍有参与资格的�
 本站和联邦恢复收尾入口均为正式能力。服务 MUST 只在实际挂载对应 handler 并能完成原授权与耐久收尾时广告该操作；跨站收尾 MUST 验证请求来源，重复提交按本节的原终局对账。
 
 **当前reader与正式入口**：self命令`ak.self.mls.recovery_scope.command.reconcile.v1`
-（`POST /_arkret/self/mls/recovery-scopes/reconcile`）的closed body字段顺序为authorization_event_ref、inventory_digest、
+（`POST /_arkret/self/mls/recovery-scopes/reconcile`）的closed body字段顺序为authorization_event_id、inventory_digest、
 effective_scope、genesis_event_id、nonce_base64url。前四项只选择原生episode及其exact entry；
 不能上传inventory或选择另一replacement。只允许该subject当前native holder，或§8.2 当前获准的 Agent 控制者设备。
 每次调用重核当前endpoint／generation或Agent授权、episode、subject 及具体控制权限；候选、旧端、旧episode、异主与未知目标统一not_found。
@@ -808,12 +808,12 @@ effective_scope、genesis_event_id、nonce_base64url。前四项只选择原生e
 
 **两层幂等与稳定I**：两个self／peer命令均登记canonical_hash／full_body／retry_safe=true，完整请求SHA256、
 principal／operation作用域、24小时下限及同identity异body冲突严格遵守api-conventions §6，不以nonce标签代替内容哈希。
-内层另按完整subject、replacement.authorization_event_ref和nonce_base64url唯一结算原生意图；这是恢复安全账本，
+内层另按完整subject、replacement.authorization_event_id和nonce_base64url唯一结算原生意图；这是恢复安全账本，
 独立于外层请求缓存，须随episode／原证明与fence持续保管，不能在24小时后丢掉终局或重新执行已完成收尾。
 I唯一为closed对象`{replacement,inventory_digest,inventory_entry,nonce_base64url}`，
 request_digest=`sha256(UTF8("ak.mls.recovery_scope_cleanup_request.v1\n") || JCS(I))`。
 同内层身份对应不同I须duplicate_conflict、零新效果；不同scope、entry、replacement或inventory不能借重试换绑。
-每个exact完整subject／replacement.authorization_event_id／effective_scope／genesis_event_ref的首次合法最小预留，
+每个exact完整subject／replacement.authorization_event_id／effective_scope／genesis_event_id的首次合法最小预留，
 MUST 在own Station与governor各自原生账本固定唯一nonce及完整I；包括首次确定性failed_precondition，
 同一episode-entry改用其它nonce一律duplicate_conflict、零新效果，不得为已有终局生成nonce别名或重签原proof。
 最小意图预留与scope业务效果分开：own Station在当前reader、prepared exact inventory与请求结构均合法后，
@@ -834,7 +834,7 @@ own Station在首次peer发送前，须将派生的完整peer body及其self请�
 attestation字段顺序为replacement、inventory_digest、inventory_entry、destination_service_id、predecessor_authorization_event_ids、superseded_endpoints、nonce_base64url、
 delivery_challenge_base64url、verification_method、attested_at、expires_at、signature。
 来源由replacement.actor_id.account_id.station_id的原生保管Station签发；§6.1绑定实际Human replacement，不按资源Agent猜Actor。
-predecessor_authorization_event_refs为本Actor在该exact scope／genesis关联的未完成前序恢复授权Event ref集合，按canonical字符串UTF8升序唯一；
+predecessor_authorization_event_ids为本Actor在该exact scope／genesis关联的未完成前序恢复授权Event ref集合，按canonical字符串UTF8升序唯一；
 完整原生census没有关联时必带空数组，不能省略或截断。own Station在最小I预留时同时冻结该关联；它不进入四字段I摘要，
 但由完整source签名及外层body绑定，同I的fresh来源也不得改此集合，换绑为duplicate_conflict。原生义务后来已满足不重写该冻结集合。
 签发该source即由原生授权唯一保管origin明确证明：逐项前序授权已被本replacement的合法完整generation／supersedes链替代；
@@ -926,9 +926,9 @@ own Station可缓存原证明及已验证历史来源以避免重取原件，但
 原证明持续依靠不可逆fence；ready前仍核当前episode和全部scope各自结果。不能要求任意多scope的所有交付都在同一300秒窗口内。
 本窄native结果不是新的共享Event finality、membership或历史权限，消费分工与隐私例外见server-trusted-results §2。
 
-**屏障及最终完成**：个人恢复义务以完整subject／effective_scope／genesis／replacement.authorization_event_ref逐episode登记，
+**屏障及最终完成**：个人恢复义务以完整subject／effective_scope／genesis／replacement.authorization_event_id逐episode登记，
 它与永久endpoint fence、普通membership／policy／key-access门和terminal生命周期分别维护。个人 pending 独立于本群业务发送判断，群发只依 encryption-and-audit §2.5.2 的本地安全条件及普通门。
-同effective_scope／genesis／replacement.authorization_event_ref的原生收尾终局在rekeyed／removed／terminated之间互斥，
+同effective_scope／genesis／replacement.authorization_event_id的原生收尾终局在rekeyed／removed／terminated之间互斥，
 由同一scope／episode锁序与耐久结果账本协调。失权scope收尾命令pending后若Actor重新获参与资格，必须沿§5正常rekeyed路径，
 G 核真实 accepted RFC、零旧 leaf、原授权禁入并耐久保留本群获胜结果；H 核本群已签结果与§3要求的真实新根引用及适用的充分新根备份，才在个人清单登记 rekeyed。两站分别保存职责内的结果。G 在获胜切面原子登记本群已换钥的事实，与本群 removed／terminated 的首次签发互斥，H 是否在线不影响此互斥。完整 scope_cleanup.rekeyed 及其 root_refs、backup_ids 仅用于个人恢复验收；G 不索取这些引用或要求 H 签署备份确认；
 保留原I／来源及旧body／challenge观察，不改写旧pending，也不伪造retirement proof或经窄命令返回Root。
@@ -1010,7 +1010,7 @@ Human取原device authorize的device_public_key_did，Agent取原key authorize�
 | 字段 | 合同 |
 | --- | --- |
 | `state` | `pending`或`prepared`，只表示库存物料的准备阶段 |
-| `replacement` | 上述固定的原生endpoint；其authorization_event_ref逐字等于路径引用 |
+| `replacement` | 上述固定的原生endpoint；其authorization_event_id逐字等于路径引用 |
 | `pcr_cut` | episode固定的原PCR cut，不能在重试／后台进度时换head |
 | `inventory_blob_ref` | 仅prepared必带；pending禁止该字段，不能发布部分库存 |
 

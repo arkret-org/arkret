@@ -248,6 +248,7 @@
         "ak.self.device_messages.command.send.v1",
         "ak.self.device_messages.read.list.v1",
         "ak.self.device_messages.command.ack.v1",
+        "ak.self.endpoint_reconfirmation.command.register.v1",
         "ak.self.keys.read.lookup.v1",
         "ak.self.signer_keys.read.resolve.v1",
         "ak.self.keys.keypackages.command.upload.v1",
@@ -263,7 +264,8 @@
         "ak.self.keys.backups.command.erase.v1",
         "ak.self.mls.content_recovery.resource.get.v1",
         "ak.self.keys.keypackage_disposal.read.resolve.v1",
-        "ak.self.mls.join_receipt.command.issue.v1"
+        "ak.self.mls.join_receipt.command.issue.v1",
+        "ak.self.endpoint_reconfirmation.command.exchange.v1"
       ],
       "surface_class": "extension"
     },
@@ -364,6 +366,7 @@
         "ak.gate.account.device_pairing.command.create.v1",
         "ak.gate.account.device_pairing.command.approve.v1",
         "ak.gate.account.device_pairing.command.claim_code.v1",
+        "ak.gate.account.device_pairing.command.propose.v1",
         "ak.gate.account.session_grant.command.issue.v1",
         "ak.gate.account.recovery_policy_approval.command.issue.v1",
         "ak.gate.account.security_rotation_approval.command.issue.v1",
@@ -371,7 +374,8 @@
         "ak.gate.account.recovery_completion_grant.command.issue.v1",
         "ak.gate.account.command.logout.v1",
         "ak.gate.account.erasure_request.command.create.v1",
-        "ak.gate.account.session_grant.command.revoke.v1"
+        "ak.gate.account.session_grant.command.revoke.v1",
+        "ak.gate.account.device_pairing.command.confirm.v1"
       ],
       "surface_class": "deployment_local"
     },
@@ -1131,8 +1135,8 @@
       "request_schema_ref": "schemas/push-operations.schema.json#/$defs/push_register_device_request_body",
       "response_schema_ref": "schemas/push-operations.schema.json#/$defs/push_register_device_response_body",
       "durable_effect": {
-        "kind": "none",
-        "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
+        "kind": "actor_private_event",
+        "event_kind": "ak.device.push_route"
       },
       "notes": "Provided only by the authenticated AccountId.station_id Station role. The optional station.push bundle contains both registration operations; a push_gateway role does not acquire Account registration authority. Exact replay under the same Account and device only. Bind request_id to one immutable installation.",
       "http_binding": {
@@ -1177,8 +1181,8 @@
       },
       "request_schema_ref": "schemas/push-operations.schema.json#/$defs/push_unregister_device_request_body",
       "durable_effect": {
-        "kind": "none",
-        "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
+        "kind": "actor_private_event",
+        "event_kind": "ak.device.push_route"
       },
       "notes": "Provided only by the authenticated AccountId.station_id Station role. The optional station.push bundle contains both registration operations; a push_gateway role does not acquire Account registration authority. Exact replay under the same Account and device only. Address only the original registration_id.",
       "http_binding": {
@@ -2696,6 +2700,74 @@
       }
     },
     {
+      "operation_id": "ak.gate.account.device_pairing.command.propose.v1",
+      "http": "POST /_arkret/gate/account/device-pairings/propose",
+      "notes": "Freeze one candidate after verifying the target proof. Require the current eligible human issuer and bind its device, owner, target keys and generation.",
+      "body_class": "non_streaming_json",
+      "success_shape_kind": "typed_response",
+      "request_schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_propose_request_body",
+      "response_schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_status_response_body",
+      "http_binding": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Stable key bound to the authenticated caller, operation and exact canonical request."
+          }
+        ],
+        "security": [
+          {
+            "SessionGrantAuth": [],
+            "DpopProof": []
+          }
+        ],
+        "x-arkret-auth": {
+          "public_metadata": false,
+          "proof_in_body": false,
+          "notes": "Freeze one candidate after verifying the target proof. Require the current eligible human issuer and bind its device, owner, target keys and generation."
+        },
+        "summary": "Freeze one candidate after verifying the target proof.",
+        "description": "Freeze one candidate after verifying the target proof. Require the current eligible human issuer and bind its device, owner, target keys and generation.",
+        "responses": {
+          "200": {
+            "description": "Current state of the exact candidate exchange.",
+            "content": {
+              "application/json": {
+                "operation_schema": "response"
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "operation_schema": "request"
+            }
+          }
+        }
+      },
+      "idempotency_mechanism": "idempotency_key",
+      "retry_safe": true,
+      "uncertain_outcome": {
+        "strategy": "replay_same_operation",
+        "operation_id": "ak.gate.account.device_pairing.command.propose.v1",
+        "requires_same_request_identity_and_canonical_intent": true
+      },
+      "durable_effect": {
+        "kind": "none",
+        "rationale": "service_local_pairing_candidate_exchange_only"
+      },
+      "idempotency_carrier": {
+        "kind": "header",
+        "header_name": "Idempotency-Key"
+      }
+    },
+    {
       "operation_id": "ak.gate.account.read.onboarding.v1",
       "http_only_variant": true,
       "http": "GET /_arkret/gate/account/onboarding",
@@ -2874,6 +2946,69 @@
             }
           }
         }
+      }
+    },
+    {
+      "operation_id": "ak.gate.account.device_pairing.command.confirm.v1",
+      "http": "POST /_arkret/gate/account/device-pairings/confirm",
+      "notes": "Confirm possession of the frozen target key. Require the original pairing credential, exact digest and candidate signature. This grants no business access.",
+      "body_class": "non_streaming_json",
+      "success_shape_kind": "typed_response",
+      "request_schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_confirm_request_body",
+      "response_schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_status_response_body",
+      "http_binding": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Stable key bound to the authenticated caller, operation and exact canonical request."
+          }
+        ],
+        "security": [],
+        "x-arkret-auth": {
+          "public_metadata": false,
+          "proof_in_body": true,
+          "notes": "Confirm possession of the frozen target key. Require the original pairing credential, exact digest and candidate signature. This grants no business access."
+        },
+        "summary": "Confirm possession of the frozen target key.",
+        "description": "Confirm possession of the frozen target key. Require the original pairing credential, exact digest and candidate signature. This grants no business access.",
+        "responses": {
+          "200": {
+            "description": "Current state of the exact candidate exchange.",
+            "content": {
+              "application/json": {
+                "operation_schema": "response"
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "operation_schema": "request"
+            }
+          }
+        }
+      },
+      "idempotency_mechanism": "idempotency_key",
+      "retry_safe": true,
+      "uncertain_outcome": {
+        "strategy": "replay_same_operation",
+        "operation_id": "ak.gate.account.device_pairing.command.confirm.v1",
+        "requires_same_request_identity_and_canonical_intent": true
+      },
+      "durable_effect": {
+        "kind": "none",
+        "rationale": "service_local_pairing_candidate_exchange_only"
+      },
+      "idempotency_carrier": {
+        "kind": "header",
+        "header_name": "Idempotency-Key"
       }
     },
     {
@@ -12225,6 +12360,137 @@
           }
         }
       }
+    },
+    {
+      "operation_id": "ak.self.endpoint_reconfirmation.command.register.v1",
+      "http": "POST /_arkret/self/endpoint-reconfirmations/register",
+      "notes": "Register a previously approved survivor under a current human issuer. An identical candidate with a fresh request identity reads its latest signature.",
+      "body_class": "non_streaming_json",
+      "success_shape_kind": "schema_resource",
+      "request_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_register_request_body",
+      "response_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_response_body",
+      "http_binding": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Stable key bound to the authenticated caller, operation and exact canonical request."
+          }
+        ],
+        "security": [
+          {
+            "SessionGrantAuth": [],
+            "DpopProof": []
+          }
+        ],
+        "x-arkret-auth": {
+          "public_metadata": false,
+          "proof_in_body": false,
+          "notes": "Register a previously approved survivor under a current human issuer. An identical candidate with a fresh request identity reads its latest signature."
+        },
+        "summary": "Register a previously approved survivor under a current human issuer.",
+        "description": "Register a previously approved survivor under a current human issuer. An identical candidate with a fresh request identity reads its latest signature.",
+        "responses": {
+          "200": {
+            "description": "Current state of the exact candidate exchange.",
+            "content": {
+              "application/json": {
+                "operation_schema": "response"
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "operation_schema": "request"
+            }
+          }
+        }
+      },
+      "idempotency_mechanism": "idempotency_key",
+      "retry_safe": true,
+      "uncertain_outcome": {
+        "strategy": "replay_same_operation",
+        "operation_id": "ak.self.endpoint_reconfirmation.command.register.v1",
+        "requires_same_request_identity_and_canonical_intent": true
+      },
+      "durable_effect": {
+        "kind": "none",
+        "rationale": "service_local_pending_reconfirmation_only"
+      },
+      "idempotency_carrier": {
+        "kind": "header",
+        "header_name": "Idempotency-Key"
+      }
+    },
+    {
+      "operation_id": "ak.self.endpoint_reconfirmation.command.exchange.v1",
+      "http": "POST /_arkret/self/endpoint-reconfirmations/exchange",
+      "notes": "Read only the matching survivor record or return a signature. Require fresh original-key holder proof and a live, unrevoked approval. No session or business privileges are issued.",
+      "body_class": "non_streaming_json",
+      "success_shape_kind": "schema_resource",
+      "request_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_exchange_request_body",
+      "response_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_response_body",
+      "http_binding": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Stable key bound to the authenticated caller, operation and exact canonical request."
+          }
+        ],
+        "security": [],
+        "x-arkret-auth": {
+          "public_metadata": false,
+          "proof_in_body": true,
+          "notes": "Read only the matching survivor record or return a signature. Require fresh original-key holder proof and a live, unrevoked approval. No session or business privileges are issued."
+        },
+        "summary": "Read only the matching survivor record or return a signature.",
+        "description": "Read only the matching survivor record or return a signature. Require fresh original-key holder proof and a live, unrevoked approval. No session or business privileges are issued.",
+        "responses": {
+          "200": {
+            "description": "Current state of the exact candidate exchange.",
+            "content": {
+              "application/json": {
+                "operation_schema": "response"
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "operation_schema": "request"
+            }
+          }
+        }
+      },
+      "idempotency_mechanism": "idempotency_key",
+      "retry_safe": true,
+      "uncertain_outcome": {
+        "strategy": "replay_same_operation",
+        "operation_id": "ak.self.endpoint_reconfirmation.command.exchange.v1",
+        "requires_same_request_identity_and_canonical_intent": true
+      },
+      "durable_effect": {
+        "kind": "none",
+        "rationale": "service_local_pending_reconfirmation_only"
+      },
+      "idempotency_carrier": {
+        "kind": "header",
+        "header_name": "Idempotency-Key"
+      }
     }
   ],
   "direct_conversation_admission_mappings": {
@@ -13120,6 +13386,14 @@
           "binding_kind": "http_json"
         },
         {
+          "operation_id": "ak.self.endpoint_reconfirmation.command.exchange.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.endpoint_reconfirmation.command.register.v1",
+          "binding_kind": "http_json"
+        },
+        {
           "operation_id": "ak.self.events.command.submit.v1",
           "binding_kind": "http_json"
         },
@@ -13457,7 +13731,15 @@
           "binding_kind": "http_json"
         },
         {
+          "operation_id": "ak.gate.account.device_pairing.command.confirm.v1",
+          "binding_kind": "http_json"
+        },
+        {
           "operation_id": "ak.gate.account.device_pairing.command.create.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.gate.account.device_pairing.command.propose.v1",
           "binding_kind": "http_json"
         }
       ]

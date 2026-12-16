@@ -214,7 +214,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             {"submission_kind", "service_resolutions", "atomic_submission", "content_backup_sources", "producer_device_evidence"},
             {"submission_kind", "replications"},
             {"submission_kind", "unit"},
-            {"submission_kind", "direct_conversation_founding_forward"},
+            {"submission_kind", "direct_conversation_founding_forward", "service_resolutions"},
         )
         all_branch_fields = {"service_resolutions", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "successor_device_evidence", "direct_conversation_founding_forward"}
         for index, (item, allowed) in enumerate(zip(branches, allowed_fields, strict=True)):
@@ -385,6 +385,54 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
     founding_outcome = defs.get("direct_conversation_founding_acceptance_outcome", {})
     if _required(founding_outcome) != {"unit_kind", "status", "commits"} or set(founding_outcome.get("properties", {})) != _required(founding_outcome):
         _fail(lint, SCHEMA, "founding outcome must return only the four source commits")
+
+    direct_key = "direct_conversation_founding_forward"
+    direct = defs.get(direct_key, {})
+    device_key = "producer_device_evidences"
+    agent_key = "producer_agent_evidence"
+    proofs = direct.get("properties", {}).get(device_key, {})
+    if (
+        direct.get("additionalProperties") is not False
+        or _required(direct) != {"unit", "founding_authority_evidence"}
+        or set(direct.get("properties", {})) != {"unit", "founding_authority_evidence", device_key, agent_key}
+        or direct.get("oneOf") != [
+            {"required": [device_key], "not": {"required": [agent_key]}},
+            {"required": [agent_key], "not": {"required": [device_key]}},
+        ]
+        or proofs.get("type") != "array"
+        or proofs.get("minItems") != 4 or proofs.get("maxItems") != 4
+        or proofs.get("uniqueItems") is not True
+        or _ref_name(proofs.get("items")) != "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence"
+        or _ref_name(direct.get("properties", {}).get(agent_key)) != "./agent-authority-evidence.schema.json#/$defs/agent_producer_evidence"
+    ):
+        _fail(lint, SCHEMA, "Direct forwarding requires four ordered Device proofs or one Agent proof")
+
+    condition = {"required": [direct_key], "properties": {direct_key: {"required": [device_key]}}}
+    resolutions = peer_properties.get("service_resolutions", {})
+    if (
+        resolutions.get("maxItems") != 4 or resolutions.get("minItems") != 1
+        or resolutions.get("uniqueItems") is not True
+        or not any(
+            condition in rule.get("if", {}).get("anyOf", [])
+            and rule.get("then") == {"required": ["service_resolutions"]}
+            and rule.get("else") == {"not": {"required": ["service_resolutions"]}}
+            for rule in peer.get("allOf", [])
+        )
+        or {"if": {"not": {"required": [direct_key]}},
+            "then": {"properties": {"service_resolutions": {"maxItems": 3}}}} not in peer.get("allOf", [])
+    ):
+        _fail(lint, SCHEMA, "Direct Device dictionary required only for Device forwarding, bounded to four resolutions")
+    outcomes = defs.get("peer_authority_forward_response_body", {}).get("properties", {}).get("response_body", {})
+    commits = founding_outcome.get("properties", {}).get("commits", {})
+    if (
+        [_ref_name(row) for row in outcomes.get("oneOf", [])] != [
+            "#/$defs/submit_response_body", "#/$defs/membership_compensation_acceptance_outcome",
+            "#/$defs/direct_conversation_founding_acceptance_outcome",
+        ]
+        or commits.get("minItems") != 4 or commits.get("maxItems") != 4
+        or _ref_name(commits.get("items")) != "./stream-commit.schema.json"
+    ):
+        _fail(lint, SCHEMA, "Direct forward acceptance must return exactly four source Commits")
 
     atomic = defs.get("peer_registered_atomic_unit", {}).get("oneOf", [])
     atomic_refs = [_ref_name(item) for item in atomic if isinstance(item, dict)]
@@ -612,6 +660,26 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
     actual_cases = {row.get("name") for row in fixture.get("cases", []) if isinstance(row, dict)}
     if actual_cases != required_cases:
         _fail(lint, FIXTURE, f"fixture cases drift: expected {sorted(required_cases)}, got {sorted(actual_cases)}")
+    direct_case = _find(fixture.get("cases"), "name", "direct_conversation_founding") or {}
+    required_direct = {
+        "direct_forward_device_four_ordered_proofs": "four_consecutive_commits_without_second_finality",
+        "direct_forward_agent_same_method_four_originals": "four_consecutive_commits_without_second_finality",
+        "direct_forward_exact_retry": "same_four_commits_and_fourth_timestamp",
+        "direct_forward_key_reuse_changed_body": "duplicate_conflict_zero_writes",
+        "direct_forward_device_missing_dictionary": "schema_rejected_zero_writes",
+        "direct_forward_device_resolution_index_mismatch": "rejected_zero_writes",
+        "direct_forward_device_third_proof_tampered": "rejected_zero_writes",
+        "direct_forward_device_first_replayed_for_third": "rejected_zero_writes",
+        "direct_forward_device_proofs_swapped": "rejected_zero_writes",
+        "direct_forward_device_missing_fourth": "schema_rejected_zero_writes",
+        "direct_forward_agent_mixed_methods": "rejected_zero_writes",
+        "direct_forward_single_commit_success": "response_rejected",
+        "direct_forward_agent_resolution_dictionary": "schema_rejected_zero_writes",
+        "direct_forward_device_foreign_bundle": "rejected_zero_writes",
+    }
+    for name, outcome in required_direct.items():
+        if direct_case.get("variants", []).count(name) != 1 or direct_case.get("expected", {}).get(name) != outcome:
+            _fail(lint, FIXTURE, f"Direct forwarding variant missing or misclassified: {name}")
     fixture_text = read_text(FIXTURE) if FIXTURE.is_file() else ""
     for marker in (
         "missing_source_commit",

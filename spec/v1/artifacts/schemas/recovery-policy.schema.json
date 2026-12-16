@@ -487,7 +487,7 @@
               },
               "minItems": 1,
               "maxItems": 32,
-              "description": "Recovery authorization issuers accepted by this policy. Entries are independent OR alternatives: exactly one entry MUST match the submitted authorization verbatim on service_id, authorization_verification_method and audience. There is no threshold across entries and no deployment-level issuer."
+              "description": "Recovery authorization issuers accepted by this policy. Entries are independent OR alternatives: exactly one entry MUST match the submitted authorization verbatim on service_id, authorization_verification_method and audience. There is no threshold across entries and no deployment-level issuer. Each authorization_verification_method MUST be unique across all entries, even for distinct audiences. The bare DID of each method MUST project to its service_id under the registered DID adapter."
             }
           },
           "additionalProperties": false

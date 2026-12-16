@@ -193,7 +193,7 @@ def check_agent_runtime_contract(lint: Lint) -> None:
     if defs['agent_signer_dependency'].get('oneOf') is None or len(defs['agent_signer_dependency']['oneOf']) != 3:
         lint.fail(path, 'signer dependencies must retain the three closed sibling branches')
     carrier = defs['agent_producer_evidence']
-    if set(carrier['required']) != {'authenticated_signer_evidence', 'agent_authority_state_evidence', 'controller_account_gate_attestation', 'authority_resolution'}:
+    if set(carrier['required']) != {'endpoint_auth_bundle_id', 'authenticated_signer_evidence', 'agent_authority_state_evidence', 'controller_account_gate_attestation', 'authority_resolution'}:
         lint.fail(path, 'producer carrier must preserve ASRE/state/gate/history siblings')
     peer_path = ARTIFACTS / 'schemas/authority-commit-operations.schema.json'
     peer = load_json(lint, peer_path)['$defs']['peer_submit_request_body']
@@ -234,11 +234,12 @@ def check_agent_authority_evidence_fixture(lint: Lint) -> None:
     """Verify the known-answer transcripts independently of the SDK receiver."""
     import base64
     import copy
+    import re
     import hashlib
     from cryptography.exceptions import InvalidSignature
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
     from .core import canonical_json, check_json_instance_against_schema
-    from .fixtures import base58btc_encode
+    from .fixtures import base58btc_decode, base58btc_encode
     from tools.generators.regenerate_agent_authority_evidence_fixture import build_fixture
 
     path = ARTIFACTS / 'fixtures/agent-authority-evidence-fixture.json'
@@ -296,6 +297,83 @@ def check_agent_authority_evidence_fixture(lint: Lint) -> None:
         except InvalidSignature as error:
             raise ValueError("producer_signature_invalid") from error
 
+    def verify_birth(genesis):
+        # Only the original event (never the current grant or private PCR) supplies the six inputs.
+        account = genesis["actor_id"]["account_id"]
+        controller = genesis["executed_by"]["account_id"]
+        origin = genesis["payload"]["object"]
+        proof = genesis["payload"]["birth_anchor_assertion"]
+        require(set(proof) == {"signature_algorithm", "requested_scope_digest", "signature"}, "closed_birth")
+        require(proof["signature_algorithm"] == "Ed25519" and
+                re.fullmatch(r"sha256:[0-9a-f]{64}", proof["requested_scope_digest"]), "birth_digest")
+        did = origin["initial_resolution"]["did"]
+        require(did.startswith("did:key:z") and account["principal_id"] == "ak:did_core:" + did[4:]
+                and origin["governance_station_id"] == account["station_id"] == controller["station_id"], "birth_subject")
+        key = base58btc_decode(did[len("did:key:z"):])
+        require(len(key) == 34 and key[:2] == bytes([237, 1]), "birth_ed25519")
+        signature = decode(proof["signature"])
+        require(len(signature) == 64 and encode(signature) == proof["signature"], "birth_signature")
+        context = dict(agent_id=account["principal_id"], controller_account_id=controller,
+                       station_id=account["station_id"], signature_algorithm=proof["signature_algorithm"],
+                       requested_scope_digest=proof["requested_scope_digest"], genesis_salt=origin["genesis_salt"])
+        Ed25519PublicKey.from_public_bytes(key[2:]).verify(signature, b"ak.agent.birth_anchor_binding.v1\n" + jcs(context))
+
+    def check_birth_matrix():
+        state = fixture["cases"][0]["evidence"]["state"]
+        original = state["pcr_genesis_event"]
+        grant = state["key_authorization_event"]["payload"]["agent_key_scope"]
+        account = original["actor_id"]["account_id"]
+        owner = original["executed_by"]["account_id"]
+        current = digest(dict(agent_id=account["principal_id"], controller_principal_id=owner["principal_id"],
+                              kind="ak.agent.requested_scope_commitment.v1", requested_scope=grant))
+        require("ak.message.create" in grant["actions"] and "ak.event.read" in grant["actions"] and
+                current != original["payload"]["birth_anchor_assertion"]["requested_scope_digest"], "scope_expansion")
+        for case in fixture["birth_anchor_cases"]:
+            genesis = copy.deepcopy(original)
+            proof = genesis["payload"]["birth_anchor_assertion"]
+            mutation = case["mutation"]
+            if mutation == "expanded_scope":
+                verify_birth(genesis)
+                require(case["expected"] == "accept", "valid_birth")
+                continue
+            if mutation == "missing_digest":
+                del proof["requested_scope_digest"]
+            elif mutation == "altered_digest":
+                proof["requested_scope_digest"] = "sha256:" + "00" * 32
+            elif mutation == "wrong_agent":
+                multikey = "z" + base58btc_encode(bytes([237, 1]) + decode(fixture["runtime_test_key"]["public_key"]))
+                genesis["actor_id"]["account_id"]["principal_id"] = "ak:did_core:key:" + multikey
+                genesis["payload"]["object"]["initial_resolution"]["did"] = "did:key:" + multikey
+            elif mutation == "wrong_owner":
+                genesis["executed_by"]["account_id"]["principal_id"] = "ak:did_core:web:other.example"
+            elif mutation == "wrong_station":
+                station = "ak:did_core:web:other.example"
+                for field in ("actor_id", "executed_by"):
+                    genesis[field]["account_id"]["station_id"] = station
+                genesis["payload"]["object"]["governance_station_id"] = station
+            elif mutation == "wrong_salt":
+                genesis["payload"]["object"]["genesis_salt"] = encode(bytes([1]) * 32)
+            elif mutation == "current_scope_substitution":
+                proof["requested_scope_digest"] = current
+            elif mutation == "altered_signature":
+                proof["signature"] = encode(bytes(64))
+            else:
+                raise ValueError("unknown_birth_mutation")
+            require(case["expected"] == "reject", "negative_birth")
+            try:
+                verify_birth(genesis)
+            except InvalidSignature:
+                require(mutation != "missing_digest", "missing_digest")
+            except ValueError as error:
+                require(mutation == "missing_digest" and str(error) == "closed_birth", "birth_failure_boundary")
+            else:
+                raise ValueError("accepted_birth_mutation:" + mutation)
+
+    try:
+        check_birth_matrix()
+    except (InvalidSignature, ValueError, KeyError, TypeError, IndexError) as error:
+        lint.fail(path, f"Agent birth matrix: {type(error).__name__}: {error}")
+
     def check_portable(case):
         ev = case["evidence"]
         state = ev["state"]
@@ -307,6 +385,7 @@ def check_agent_authority_evidence_fixture(lint: Lint) -> None:
         auth = state["authorization"]
         method = auth["verification_method"]
         genesis = state["pcr_genesis_event"]
+        verify_birth(genesis)
         origin = genesis["payload"]["object"]
         did = origin["initial_resolution"]["did"]
         require(origin["purpose"] == "agent_control" and origin["security_class"] == "high_assurance",

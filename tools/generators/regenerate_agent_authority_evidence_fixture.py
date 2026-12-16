@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from tools.artifact_lint.fixtures import base58btc_encode  # noqa: E402
 from tools.generators.regenerate_crypto_signature_fixture import b64u, refresh_jws_input  # noqa: E402
 from tools.generators.regenerate_detached_object_signature_kat import KEY_A_SEED, KEY_B_SEED, jcs  # noqa: E402
 
@@ -41,8 +42,13 @@ CONTROLLER_CORE = "ak:did_core:webvh:z6mkfixture"
 CONTROLLER_DID = "did:webvh:z6mkfixture:alice.example"
 CONTROLLER_DEVICE_ID = "ak:device:019a0000-0000-7000-8000-0000000000aa"
 CONTROLLER_METHOD = f"{CONTROLLER_DID}#{CONTROLLER_DEVICE_ID}"
-AGENT_CORE = "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
-AGENT_DID = "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+# Independent, published conformance keys for birth, runtime, controller and Station.
+BIRTH_KEY = Ed25519PrivateKey.from_private_bytes(hashlib.sha256(b"arkret 0215 birth fixture").digest())
+BIRTH_PUBLIC = BIRTH_KEY.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+BIRTH_MULTIBASE = "z" + base58btc_encode(bytes((0xed, 1)) + BIRTH_PUBLIC)
+AGENT_CORE = "ak:did_core:key:" + BIRTH_MULTIBASE
+AGENT_DID = "did:key:" + BIRTH_MULTIBASE
+BIRTH_DOMAIN = "ak.agent.birth_anchor_binding.v1"
 AGENT_KEY_ID = "runtime-key"
 AGENT_METHOD = f"{AGENT_DID}#{AGENT_KEY_ID}"
 AGENT_RUNTIME_SEED = KEY_A_SEED
@@ -219,6 +225,32 @@ def signed_producer(evidence: dict) -> dict:
             "target_event_id": event["event_id"]}
 
 
+def birth_context(genesis: dict) -> dict:
+    actor = genesis["actor_id"]["account_id"]
+    return {"agent_id": actor["principal_id"], "controller_account_id": genesis["executed_by"]["account_id"],
+            "station_id": actor["station_id"], "genesis_salt": genesis["payload"]["object"]["genesis_salt"]}
+
+
+def birth_bytes(context: dict, digest: str) -> bytes:
+    return (BIRTH_DOMAIN + "\n").encode() + jcs(dict(context, signature_algorithm="Ed25519", requested_scope_digest=digest))
+
+
+def sign_birth(genesis: dict, digest: str) -> dict:
+    signature = BIRTH_KEY.sign(birth_bytes(birth_context(genesis), digest))
+    return {"signature_algorithm": "Ed25519", "requested_scope_digest": digest, "signature": b64u(signature)}
+
+
+def birth_kat(fixture: dict) -> dict:
+    genesis = fixture["cases"][0]["evidence"]["state"]["pcr_genesis_event"]
+    context = birth_context(genesis)
+    proof = genesis["payload"]["birth_anchor_assertion"]
+    message = birth_bytes(context, proof["requested_scope_digest"])
+    return {"context": context, "input_sha256": hashlib.sha256(message).hexdigest(),
+            "public_key_hex": BIRTH_PUBLIC.hex(), "signature_hex": BIRTH_KEY.sign(message).hex(),
+            "reject": ["bit_flip", "domain_swap", "wrong_key"] + ["missing:" + k for k in context],
+            "source_carrier": "fixtures/agent-authority-evidence-fixture.json#/cases/0/evidence/state/pcr_genesis_event/payload/birth_anchor_assertion"}
+
+
 def build_states(key_id: str) -> dict:
     method = f"{AGENT_DID}#{key_id}"
     station_seed = STATION_SEED
@@ -266,6 +298,13 @@ def build_states(key_id: str) -> dict:
         "created_at": t0,
         "payload": genesis_payload,
     }
+    # The private request is deliberately absent from the portable evidence.
+    # The later authorization adds message creation and has a different scope.
+    initial_scope = {"actions": ["ak.event.read"], "resources": [
+        {"kind": "operation", "operation": "ak.self.committed_event.stream.subscribe.v1"}]}
+    initial = sha256_jcs({"agent_id": AGENT_CORE, "controller_principal_id": CONTROLLER_CORE,
+                          "kind": "ak.agent.requested_scope_commitment.v1", "requested_scope": initial_scope})
+    genesis_payload["birth_anchor_assertion"] = sign_birth(genesis_unsigned, initial)
     genesis_event = sign_event(genesis_unsigned, controller_seed, CONTROLLER_METHOD, t0)
     genesis_event_id = genesis_event["event_id"]
     pcr_realm_id = "ak:realm:" + genesis_event_id.split("ak:event:")[1]
@@ -286,7 +325,7 @@ def build_states(key_id: str) -> dict:
         },
         "accountable_principal_id": CONTROLLER_CORE,
         "agent_key_scope": {
-            "actions": ["ak.message.create"],
+            "actions": ["ak.event.read", "ak.message.create"],
             "resources": [{"kind": "realm", "realm_id": pcr_realm_id}],
             "constraints": [],
         },
@@ -578,6 +617,11 @@ def build_fixture() -> dict:
             "public_key": pub_b64u(controller_seed),
             "algorithm": "Ed25519",
         },
+        "birth_anchor_cases": [
+            {"mutation": mutation, "expected": "accept" if mutation == "expanded_scope" else "reject"}
+            for mutation in ("expanded_scope", "missing_digest", "altered_digest", "wrong_agent", "wrong_owner",
+                             "wrong_station", "wrong_salt", "current_scope_substitution", "altered_signature")
+        ],
         "cases": [
             {
                 "name": "genesis_lifecycle_accept",
@@ -653,7 +697,29 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    expected = json.dumps(build_fixture(), ensure_ascii=False, indent=2) + "\n"
+    fixture = build_fixture()
+    signatures = FIXTURE.with_name("crypto-signature-fixture.json")
+    crypto = json.loads(signatures.read_text(encoding="utf-8"))
+    crypto["transcript_kats"][BIRTH_DOMAIN] = birth_kat(fixture)
+    # Both registered KATs use content-addressed projections of this same evidence.
+    from tools.generators.lib.transcript import pointer, preimage
+    registry = json.loads((FIXTURE.parent.parent / "registry/proof-context-registry.json").read_text(encoding="utf-8"))
+    for row in registry["domain_separations"]:
+        if row["domain"] not in {"ak.agent_authority_state_evidence.v1", "ak.stream_commit_signature.v1"}:
+            continue
+        kat = crypto["transcript_kats"][row["domain"]]
+        carrier = pointer(fixture, kat["source_carrier"].split("#")[1])
+        message = preimage(row["transcript_descriptor"], carrier, kat["context"])
+        station_key = Ed25519PrivateKey.from_private_bytes(STATION_SEED)
+        kat.update(input_sha256=hashlib.sha256(message).hexdigest(),
+                   public_key_hex=station_key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw).hex(),
+                   signature_hex=station_key.sign(message).hex())
+    rendered = json.dumps(crypto, ensure_ascii=False, indent=2) + "\n"
+    if signatures.read_text(encoding="utf-8") != rendered:
+        if args.check:
+            raise SystemExit("crypto-signature-fixture.json Agent birth KAT is stale")
+        signatures.write_text(rendered, encoding="utf-8", newline="\n")
+    expected = json.dumps(fixture, ensure_ascii=False, indent=2) + "\n"
     if args.check:
         if not FIXTURE.exists() or FIXTURE.read_text(encoding="utf-8") != expected:
             raise SystemExit("agent-authority-evidence-fixture.json is stale")

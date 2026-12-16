@@ -339,7 +339,9 @@
         }
       },
       "additionalProperties": false,
-      "description": "Resolve the committed endpoint bundle independently. Reject missing authorization or key mismatch before using the projection."
+      "description": "Resolve the committed endpoint bundle independently. Reject missing authorization or key mismatch before using the projection.",
+      "x-arkret-max-canonical-bytes": 16384,
+      "x-arkret-name-role": "key_resolution"
     },
     "historical_account_device_signer_key_resolution": {
       "type": "object",
@@ -444,6 +446,12 @@
                 "$ref": "#/$defs/current_signer_key_resolution"
               },
               {
+                "$ref": "#/$defs/current_agent_signer_key_resolution"
+              },
+              {
+                "$ref": "#/$defs/current_realm_device_signer_key_resolution"
+              },
+              {
                 "$ref": "#/$defs/historical_account_device_signer_key_resolution"
               },
               {
@@ -472,12 +480,29 @@
           "description": "Exactly one result per frozen query, in request order. Equal values, including multiple unavailable entries, must be retained. Reject count mismatch and never reorder, deduplicate or reuse a result across invocations."
         },
         "endpoint_auth_bundles": {
-          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary"
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary",
+          "description": "Exactly referenced user bundles absent from the frozen known set. Omit for Realm-only, Service-only or unavailable results."
         }
       },
       "additionalProperties": false,
       "x-arkret-max-canonical-bytes": 1048576,
-      "x-arkret-name-role": "response_body"
+      "x-arkret-name-role": "response_body",
+      "if": {
+        "required": [
+          "endpoint_auth_bundles"
+        ]
+      },
+      "then": {
+        "properties": {
+          "resolutions": {
+            "contains": {
+              "required": [
+                "endpoint_auth_bundle_id"
+              ]
+            }
+          }
+        }
+      }
     },
     "current_device_signing_key": {
       "type": "object",
@@ -493,7 +518,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Own-Station verified ordinary human current key, valid only for the frozen invocation and exact enclosing selector. No PCR coordinates or portable evidence are disclosed."
+      "description": "Minimal Ed25519 public material shared by current_signer_key_resolution, current_realm_device_signer_key_resolution and historical_realm_device_signer_key_resolution. The enclosing resolution selects authority and time."
     },
     "signing_service_actor_id": {
       "type": "object",
@@ -812,6 +837,56 @@
       "x-arkret-max-canonical-bytes": 16384,
       "x-arkret-name-role": "key_resolution",
       "description": "Only for the exact readable Full compensated reduction. Rebuild the original wrapped executor fact and verify the original producer signature."
+    },
+    "current_agent_signer_key_resolution": {
+      "type": "object",
+      "required": [
+        "status",
+        "key",
+        "principal_kind",
+        "endpoint_auth_bundle_id"
+      ],
+      "properties": {
+        "status": {
+          "const": "resolved"
+        },
+        "key": {
+          "$ref": "#/$defs/query_signing_key"
+        },
+        "principal_kind": {
+          "const": "current_agent"
+        },
+        "endpoint_auth_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Only for the matching current Agent selector in this frozen invocation. Verify the owned Agent endpoint chain and runtime key independently. Never a historical result or reusable admission lease.",
+      "x-arkret-max-canonical-bytes": 16384,
+      "x-arkret-name-role": "key_resolution"
+    },
+    "current_realm_device_signer_key_resolution": {
+      "type": "object",
+      "required": [
+        "status",
+        "key",
+        "principal_kind"
+      ],
+      "properties": {
+        "status": {
+          "const": "resolved"
+        },
+        "key": {
+          "$ref": "#/$defs/current_device_signing_key"
+        },
+        "principal_kind": {
+          "const": "current_realm_device"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-max-canonical-bytes": 16384,
+      "x-arkret-name-role": "key_resolution",
+      "description": "For this frozen call only. Require the governing Realm and exact current Realm device authorization. Never use an Account endpoint bundle."
     }
   }
 }

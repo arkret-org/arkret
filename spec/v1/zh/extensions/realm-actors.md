@@ -264,10 +264,10 @@ Realm 接受更新、最后移除旧方法；未知结果先恢复原结果再�
 
 五个 Realm actor detached context 为 creation、control_acceptance、manager_acceptance、material、recovery_acceptance，完整名见
 [proof registry](../../artifacts/registry/proof-context-registry.json)。它们复用 closed Ed25519 signature：
-context、signature_algorithm、verification_method、signed_digest、created_at、sig。
+线路仅携带 `verification_method`、`created_at`、`signature`。按所在操作确定 `context`，`signature_algorithm` 固定为 `Ed25519`。
 signed_digest=`sha256:lowercase_hex(SHA256(JCS(unsigned_projection)))`；实际签
 `UTF8(context + LF) || JCS({context,signature_algorithm,verification_method,signed_digest,created_at})`。
-sig 是 64-byte Ed25519 的 canonical base64url_no_pad。只删本族指定签名，保留嵌套签名；注入 transcript
+`signature` 是 64-byte Ed25519 的 canonical base64url_no_pad。只删本族指定签名，保留嵌套签名；注入 transcript
 逐成员重建，拒绝未知 context、附加字段或非 canonical 编码。Event producer_proof 与 StreamCommit 算法不改。
 
 ## 7. 管理 Service 转交

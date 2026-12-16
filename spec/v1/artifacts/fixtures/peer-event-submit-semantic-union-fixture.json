@@ -95,7 +95,21 @@
         "peer_missing_authority_evidence",
         "dependency_missing_closed_details",
         "materialization_conflict",
-        "exact_replay"
+        "exact_replay",
+        "direct_forward_device_four_ordered_proofs",
+        "direct_forward_agent_same_method_four_originals",
+        "direct_forward_exact_retry",
+        "direct_forward_key_reuse_changed_body",
+        "direct_forward_device_missing_dictionary",
+        "direct_forward_device_resolution_index_mismatch",
+        "direct_forward_device_third_proof_tampered",
+        "direct_forward_device_first_replayed_for_third",
+        "direct_forward_device_proofs_swapped",
+        "direct_forward_device_missing_fourth",
+        "direct_forward_agent_mixed_methods",
+        "direct_forward_single_commit_success",
+        "direct_forward_agent_resolution_dictionary",
+        "direct_forward_device_foreign_bundle"
       ],
       "expected": {
         "self_four_ordered_events_atomic_commit": "four_consecutive_commits_without_second_finality",
@@ -108,7 +122,21 @@
         "peer_missing_authority_evidence": "schema_rejected_zero_writes",
         "dependency_missing_closed_details": "one_atomic_rejection_with_bounded_typed_missing_set",
         "materialization_conflict": "direct_conversation_pair_materialization_conflict_zero_writes",
-        "exact_replay": "same_four_byte_identical_source_commits_no_second_materialization"
+        "exact_replay": "same_four_byte_identical_source_commits_no_second_materialization",
+        "direct_forward_device_four_ordered_proofs": "four_consecutive_commits_without_second_finality",
+        "direct_forward_agent_same_method_four_originals": "four_consecutive_commits_without_second_finality",
+        "direct_forward_exact_retry": "same_four_commits_and_fourth_timestamp",
+        "direct_forward_key_reuse_changed_body": "duplicate_conflict_zero_writes",
+        "direct_forward_device_missing_dictionary": "schema_rejected_zero_writes",
+        "direct_forward_device_resolution_index_mismatch": "rejected_zero_writes",
+        "direct_forward_device_third_proof_tampered": "rejected_zero_writes",
+        "direct_forward_device_first_replayed_for_third": "rejected_zero_writes",
+        "direct_forward_device_proofs_swapped": "rejected_zero_writes",
+        "direct_forward_device_missing_fourth": "schema_rejected_zero_writes",
+        "direct_forward_agent_mixed_methods": "rejected_zero_writes",
+        "direct_forward_single_commit_success": "response_rejected",
+        "direct_forward_agent_resolution_dictionary": "schema_rejected_zero_writes",
+        "direct_forward_device_foreign_bundle": "rejected_zero_writes"
       }
     },
     {

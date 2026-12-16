@@ -46,7 +46,13 @@ registry 中 `storage="encrypted_account_data"` 的 value MUST 使用 `ak.schema
 
 account secret 属于 `secret_storage`，MUST 进入 key-backup / recovery lifecycle；不同 principal 与不同 `account_data_key` 的派生 key MUST 域隔离。
 
-AEAD AAD 是 envelope `aad` 的 canonical JSON，且 MUST 精确包含 `actor_id`、`account_data_key`、`schema`、`version`。该对象即本 domain 在 [`../conformance/encoding.md` §10.2](../conformance/encoding.md) 意义上的 **pre-encryption immutable header**：四个字段全部在 AEAD authority commit 前确定。Envelope 不携 `aad_digest`（[`../conformance/encoding.md` §10](../conformance/encoding.md) 的同 carrier AEAD 镜像禁令），也不携 `ciphertext_digest`：后者只是对同一 envelope 内密文的无密钥本地重算值，不能增加 AEAD 或签名认证能力，这一项是本 domain 的裁决而非 §10 通则。Consumer MUST 在解密前验证闭合 schema、AAD 的四个字段绑定（`actor_id` 归属、`account_data_key` 命名空间、`schema` 与 `version`）、canonical Base64URL、24-byte nonce 与至少包含 16-byte tag 的 ciphertext，再以 `RFC8785_JCS(aad)` 执行 AEAD open；tag 失败必须 fail closed，且不得以失败结果覆盖本地已验证状态。Server MAY 验证这些 envelope metadata，但 MUST NOT 获得 account secret、派生 key、AEAD 结果或明文。
+AEAD AAD 由终端重建。线上信封仅含 §3 所用 [闭合 schema](../../artifacts/schemas/account-data-encrypted-value.schema.json) 规定的六项，MUST NOT 携带 `aad`、`aad_digest` 或 `ciphertext_digest`。双方 MUST 仅使用 `RFC8785_JCS({actor_id, account_data_key, schema, version})` 的 UTF-8 字节作为 AAD。这四项构成 [encoding.md §10.2](../conformance/encoding.md) 的 **pre-encryption immutable header**，在加密前全部固定。
+
+- `actor_id` 取已认证读写上下文中数据归属者的完整结构化 [ActorId](../../artifacts/schemas/common-ids.schema.json#/$defs/actor_id)，不得使用裸 DID 或 `account_id` 字符串。
+- `account_data_key` 取同一上下文的完整存储键。写入前按所属键规则规范化参数、执行所需派生并组键，所得字符串即 `ak.account_data.set` 的 `key`。读取时须核对请求与响应的归属及完整键。双方 MUST 先按 [键登记表](../../artifacts/registry/account-data-key-registry.json) 验证唯一匹配模式及全部参数，再将同一个完整键原样用于 HKDF 与 AAD，不得二次规范化或用模式串替代。HKDF `info` 和 AAD 的成员名均固定为 `account_data_key`，不得写成 `key`。
+- `schema` 和 `version` 在加密前分别固定为字符串 `ak.schema.account_data_encrypted_value.v1` 与 `1.0`，解密时从通过闭合校验的信封取得。
+
+Consumer MUST 在 AEAD open 前验证闭合 schema、上下文绑定、`aead_profile`、`key_ref` 命中预期派生密钥、规范 Base64URL、24-byte `nonce` 和至少含 16-byte 认证标签的 `ciphertext`。归属或键错绑、版本不符或存在额外字段均须在 open 前拒绝。认证标签校验失败必须立即终止，不得替换输入重试或覆盖本地已验证状态。Server MAY 验证信封元数据，但 MUST NOT 获得 account secret、派生 key、AEAD 结果或明文。互操作正反例见 [Account Data CAS 夹具](../../artifacts/fixtures/account-data-cas-convergence-fixture.json) 的 `encrypted_value_kat`，其中固定密钥和 nonce 仅用于测试。
 
 ## 4. 文档放置规则
 

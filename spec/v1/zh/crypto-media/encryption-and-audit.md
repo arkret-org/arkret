@@ -10,6 +10,11 @@ sidebar:
 
 **MLS 端点授权（规范性）。** [用户锚定端点授权](../crypto-media/device-lifecycle.md)适用于 Genesis、KeyPackage 上传与领取、Add 及发送 Welcome 前、Update、成员 Commit 的 UpdatePath 和恢复 External Commit。所有用户叶的 LeafNode 扩展 0xF1C2 恰好一次，数据为 endpoint_auth_bundle_id 的完整 ASCII 字节，无额外内部长度，必须列入叶 capabilities。签名钥逐字节等于已验终端钥，BasicCredential 对应完整主体及端点。更新保持原 Actor、端点类别、设备或 Agent 身份，禁止跨账号或用临时会话替换。G 接纳及每个客户端安装名册、GroupInfo 或推进状态前均须核验，历史叶按原切面核验，发新秘密另验当前活性。续签换 ID 须通过已验换叶绑定，拒绝替换缓存映射。
 
+**名册历史接纳时点（规范性）。** 治理站必须将 Genesis 和每条 Add 的原始已接纳 covering StreamCommit.committed_at 逐字写入对应 roster_genesis_record.committed_at 或 roster_add_record.committed_at，并由 roster_manifest.records_digest 和签名完整覆盖。摘录也必须覆盖这些原值。Recovery 直接使用 covering_commit.committed_at。此投影不授权 later joiner 读取 since_join 之前的 Genesis Event。
+
+客户端安装前按对应 committed_at 核对每条用户叶的 endpoint_auth_bundle、世代连续性、端点身份和证书窗口（not_before ≤ committed_at < expires_at），逐字匹配 RFC 9420 GroupInfo 所认证的 RatchetTree 叶签名钥与 0xF1C2。Add 还须核对 proposal_wire_base64url 中的原叶，在 claim_attestation.claimed_at 核对领取时 KeyPackage 有效性和历史签名（按角色由持有 claim_issuer_resolution 的站验证原生历史，普通客户端使用经核实的历史公钥），并要求 claimed_at ≤ committed_at。缺少接纳时点、时间倒置、替换摘要或任一项核验失败均保持 pending，禁止安装。历史有效但读取时已过期的叶按原时点核验，严禁替换为 manifest.issued_at 或墙钟。发放新秘密须另验当前活性。
+
+
 同层强制携带 `effective_scope` 的名册读取、组材料读取、名册清单、入群预约、叶分配与接收端耐久回执，必须从该精确作用域按登记算法导出组标识，不得再传 `mls_group_id`。接收方始终校验 MLS 原始字节内的组标识与导出结果相同，且与创世锚、纪元、服务授权一致。签名覆盖实际紧凑对象，不注入多余的组标识。仅含预期范围的独立领取证明保留原始组标识。
 
 ## 0. 规范语言
@@ -145,7 +150,7 @@ G MUST 在接纳事务内以原生已生效排除事实和最新树重算非空�
 
 治理站在同一原生切面核精确作用域、创世、获胜基线、树、epoch 与两项持钥修订，原样绑定请求各项。按本分支全部已生效排除事实与当前非空叶的授权来源求交，`removal_leaf_indices` 为 uint32 升序无重复的完整集合，多次失权须合并。仅领取未入树者单独封禁。已证无目标才返回空数组，空数组不解除发送屏障。无权或未知返回 `not_found`，合法端基线过期、缺证或矛盾返回 `revision_unavailable`，不得返回部分集合。
 
-治理站以在 `issued_at` 有效的服务 assertionMethod 作 Ed25519 原签，字节为 `UTF8("ak.mls.removal_targets.v1\n") || JCS(response 删除 signature)`。须满足 `issued_at <= now < expires_at` 且窗口不超过 60 秒。提交端验签、当前治理任期、完整请求绑定、修订与本地获胜树后构造 Remove。投影不得进入共享 current、快照、名册或共享缓存。换端、换权、任期、修订或基线变化均重取。G 接纳时仍独立重算目标并执行权限、签名和 CAS 核验，失败不回显目标，获胜后按新树重新派生。
+归属站在认证的 `self` 通道内向原请求端点交付投影。跨站 `peer` 仍须核验 RFC 9421 请求签名并认证响应来源。投影不带 `signature`、`issued_at` 或 `expires_at`。提交端须核当前治理任期、完整请求绑定、修订与本地获胜树，逐个核实目标叶在该树上非空，再构造 Remove。投影不得进入共享 current、快照、名册或共享缓存。换端、换权、任期、修订或基线变化均重取。G 接纳时仍独立重算目标并执行权限、签名和 CAS 核验，失败不回显目标，获胜后按新树重新派生。
 
 MLS leaf 的归属与 Proposal 的 target MUST 使用完整 ActorId。两者 MUST NOT collapse 到签名 principal：同一
 principal 在不同 Station 上的 Account 是不同 Actor，remove/update 的目标因此 MUST 按完整 ActorId 匹配。

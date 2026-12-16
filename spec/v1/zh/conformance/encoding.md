@@ -102,7 +102,7 @@ Event、StreamCommit、handoff 与 snapshot 的 ID 都从各自 canonical body
 
 对 `EventEnvelope` 的 `producer_proof`，线路形式省略可由 `event_id` 唯一还原的重复 `event_digest`：验证方先核对封闭 Event、规范编码、33 字节 suite-tagged token 与固定 `0x01` 前缀，重算不含 `event_id` 与 `producer_proof` 的正文摘要并比对后，再将带 suite 的摘要注入原 JWS binding 验签（不得从未核 ID 直接信任正文；完整已签 Event 的 JCS 随之变化，入群预约、回执、审批、转发、证据与幂等摘要须基于新完整原件重算，禁止恢复旧线路成员后再算摘要）。
 
-仅 `StreamCommit`、`RealmStateSnapshot` 及合法 `RealmAuthorityHandoff` 的新旧两签这四个域统一使用重算并验证的无自身 ID、无本对象签名的核心摘要（由完整类型化 ID 唯一确定算法与摘要），签名信封继续承诺域、算法、方法、时间与该摘要，并仅在这四个域省略线路 `signed_digest`；其它 detached 签名域不随之删字段，禁止双算法猜测。
+仅 `StreamCommit`、`RealmStateSnapshot` 及合法 `RealmAuthorityHandoff` 的新旧两签这四个域统一使用重算并验证的无自身 ID、无本对象签名的核心摘要（由完整类型化 ID 唯一确定算法与摘要），签名信封继续承诺域、算法、方法、时间与该摘要，禁止双算法猜测。所有 [detached object 签名](../../artifacts/schemas/detached-object-signature.schema.json) 的线路对象均只携带 `verification_method`、`created_at`、`signature`。验证方按宿主确定 `context`，以 `Ed25519` 为 `signature_algorithm`，按各域规定的唯一投影或接受转录重建 `signed_digest`。其它域不得据此删除自身的 ID。
 
 跨 stream 的协调只经由已提交引用与显式补偿 Event：不存在共享 root、共享 position，也不存在隐含的跨 stream
 原子提交。Realm 与每个 Sidecar 各自独立，两条 stream 的位置之间没有可比较关系。
@@ -274,8 +274,8 @@ Arkret 自有时刻使用 UTC 毫秒 spelling；时间只用于展示、过期�
 ## 8. Cursor
 
 Cursor 是签发服务端可验证的不透明 continuation token。v1 core 只使用 stateful opaque handle 形态：wire body
-是 `{v, purpose, issued_at, expires_at, h}`，`h` 由签发服务端解析成它绑定的
-`(account_id, device_id, filter_digest, purpose, positions, target?, expiry)`——**句柄查表本身就是完整性检查**，
+是 `{v, cursor_kind, issued_at, expires_at, h}`，`h` 由签发服务端解析成它绑定的
+`(account_id, device_id, filter_digest, cursor_kind, positions, target?, expiry)`——**句柄查表本身就是完整性检查**，
 没有内联 MAC 或签名可验。字段 schema 与 TTL 硬上限的唯一 canonical 数值定义点是
 [`cursor.schema.json`](../../artifacts/schemas/cursor.schema.json)，本节不重复数值。客户端不得解析 cursor 来
 推导 position。Cursor 不是 authority、Commit 或 snapshot 的替代品。

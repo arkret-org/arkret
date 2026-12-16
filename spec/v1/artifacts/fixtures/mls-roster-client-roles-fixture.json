@@ -64,7 +64,8 @@
                 "kind": "device",
                 "device_id": "ak:device:019a0000-0000-7000-8000-000000000001"
               },
-              "authorization_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape"
+              "authorization_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+              "committed_at": "2026-09-28T12:00:00.000Z"
             }
           ]
         },
@@ -141,7 +142,8 @@
                 "kind": "device",
                 "device_id": "ak:device:019a0000-0000-7000-8000-000000000001"
               },
-              "authorization_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape"
+              "authorization_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+              "committed_at": "2026-09-28T12:00:00.000Z"
             }
           ]
         },
@@ -201,7 +203,8 @@
                 "kind": "device",
                 "device_id": "ak:device:019a0000-0000-7000-8000-000000000001"
               },
-              "authorization_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape"
+              "authorization_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+              "committed_at": "2026-09-28T12:00:00.000Z"
             }
           ]
         },
@@ -264,7 +267,8 @@
                 "kind": "device",
                 "device_id": "ak:device:019a0000-0000-7000-8000-000000000001"
               },
-              "authorization_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape"
+              "authorization_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+              "committed_at": "2026-09-28T12:00:00.000Z"
             }
           ]
         },
@@ -329,7 +333,8 @@
                 "kind": "device",
                 "device_id": "ak:device:019a0000-0000-7000-8000-000000000001"
               },
-              "authorization_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape"
+              "authorization_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+              "committed_at": "2026-09-28T12:00:00.000Z"
             }
           ]
         },
@@ -511,11 +516,11 @@
             },
             "total_record_count": 1,
             "page_count": 1,
-            "records_digest": "sha256:701c56281d5aa2dbf802dee94d7546b524a9135528f4af944f7b6c096a65fbc1",
+            "records_digest": "sha256:48fd83ff763c704b55db9f4c708d622b31ba0b42e934fc3aece4dd70ea466653",
             "issued_at": "2026-09-29T00:00:00.000Z",
             "signature": {
               "verification_method": "did:web:governance.example#key1",
-              "signature": "BQMX_Y81sQWhEEK0hvgxB5mKq-H3cLWmUPo4SGtO3FqX5Tl2PCly4eRI5WxWufp5Rfh6LRh_fWupexNcnaTmDA"
+              "signature": "Y1fgSZtxu3LPG7Kyk0QfU0WjAJanVNychG3UmCdY8zsZ0JmJF7fb2BmSreVhyFXSYa10jizCd1q1FZ6Y5z8fAQ"
             }
           },
           "page_index": 0,
@@ -536,21 +541,22 @@
                 "kind": "device",
                 "device_id": "ak:device:019a0000-0000-7000-8000-000000000001"
               },
-              "authorization_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape"
+              "authorization_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+              "committed_at": "2026-09-28T12:00:00.000Z"
             }
           ],
           "installation": {
             "manifest": {
               "installation_nonce": "V1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1c",
-              "full_manifest_digest": "sha256:78322f6b172f64401fa5f3a440e66e1acabf8ee739b59dcda99e31506e5e23e0",
+              "full_manifest_digest": "sha256:7b953f23c7d42dea43ec6469efffc4f0ec2c0c245c4696d6e800217aff91a665",
               "governance_generation": "0",
               "target_ratchet_tree_ref": "ak:blob:sha256:2222222222222222222222222222222222222222222222222222222222222222",
               "total_record_count": 1,
               "page_count": 1,
-              "records_digest": "sha256:3f329a7955a993b4cbdeccc5f612814ff5f3029f449f130b64a39d4dc8b0951f",
+              "records_digest": "sha256:ac23ff92fc1cf0c31a9d545028d9a89e45e10e5cde4f0de9965ca8e81136b51f",
               "signature": {
                 "verification_method": "did:web:governance.example#key1",
-                "signature": "qfF2UlSiI2f8g8GRLNxfKXUUbFSz303tvToiAWWqazqKHWrW2TmfLuavYPGli8ie5TOr1CwKUAW6Kw0SrHdBBQ"
+                "signature": "KODaF921wXXmZ10Lh3VGacA4usKv_unuOEEATI-RrXBPbgQCXUAIzk5Fmh77r-XS_IjJ50heJSXHHKRVVGB5Bg"
               }
             },
             "sources": [
@@ -659,6 +665,93 @@
       },
       "expect_valid": true,
       "semantic_outcome": "One exact caller, view and frozen target."
+    },
+    {
+      "name": "missing_genesis_committed_at",
+      "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/self_roster_read_response_body",
+      "instance": {
+        "roster": {
+          "manifest": {
+            "governance_station_id": "ak:did_core:web:governance.example",
+            "effective_scope": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+            },
+            "genesis_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+            "group_info_ref": "ak:blob:sha256:1111111111111111111111111111111111111111111111111111111111111111",
+            "ratchet_tree_ref": "ak:blob:sha256:2222222222222222222222222222222222222222222222222222222222222222",
+            "target_commit_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+            "target_epoch": "0",
+            "authority_head_commit_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+            "caller_actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:web:bob.example",
+                "station_id": "ak:did_core:web:bob-station.example"
+              }
+            },
+            "total_record_count": 1,
+            "page_count": 1,
+            "records_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+            "issued_at": "2026-09-29T00:00:00.000Z",
+            "signature": {
+              "verification_method": "did:web:governance.example#key1",
+              "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            }
+          },
+          "page_index": 0,
+          "has_more": false,
+          "records": [
+            {
+              "kind": "genesis",
+              "genesis_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+              "actor_id": {
+                "kind": "account",
+                "account_id": {
+                  "principal_id": "ak:did_core:web:bob.example",
+                  "station_id": "ak:did_core:web:bob-station.example"
+                }
+              },
+              "leaf_signature_key_base64url": "7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E",
+              "endpoint": {
+                "kind": "device",
+                "device_id": "ak:device:019a0000-0000-7000-8000-000000000001"
+              },
+              "authorization_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape"
+            }
+          ]
+        },
+        "manifest_signing_key": {
+          "verification_method": "did:web:governance.example#key1",
+          "public_key_base64url": "7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E"
+        },
+        "add_signing_keys": []
+      },
+      "expect_valid": false,
+      "first_expected_error": "$.roster.records[0]: {'kind': 'genesis', 'genesis_event_id': 'ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape', 'actor_id': {'kind': 'account', 'account_id': {'principal_id': 'ak:did_core:web:bob.example', 'station_id': 'ak:did_core:web:bob-station.example'}}, 'leaf_signature_key_base64url': '7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E', 'endpoint': {'kind': 'device', 'device_id': 'ak:device:019a0000-0000-7000-8000-000000000001'}, 'authorization_event_id': 'ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape'} is not valid under any of the given schemas"
+    },
+    {
+      "name": "genesis_record_requires_committed_at",
+      "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/roster_genesis_record",
+      "instance": {
+        "kind": "genesis",
+        "genesis_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
+        "actor_id": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:web:bob.example",
+            "station_id": "ak:did_core:web:bob-station.example"
+          }
+        },
+        "leaf_signature_key_base64url": "7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E",
+        "endpoint": {
+          "kind": "device",
+          "device_id": "ak:device:019a0000-0000-7000-8000-000000000001"
+        },
+        "authorization_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape"
+      },
+      "expect_valid": false,
+      "first_expected_error": "$: 'committed_at' is a required property"
     }
   ],
   "signature_binding_kat": {
@@ -969,6 +1062,104 @@
       "expected": {
         "effect": "Stop all dependent operations and further disclosure."
       }
+    }
+  ],
+  "historical_cut_vectors": [
+    {
+      "name": "admission_valid_genesis",
+      "not_before": "2026-09-28T12:00:02.000Z",
+      "expires_at": "2026-09-28T12:00:05.000Z",
+      "issued_at": "2026-09-28T12:00:04.000Z",
+      "record_projection": {
+        "kind": "genesis",
+        "committed_at": "2026-09-28T12:00:03.000Z"
+      },
+      "expected_projection_digest": "sha256:d196fe282a9f3a99e798955eaefcaece23c9b2b1410c8ecb11011ed004c316c5",
+      "expect_valid": true
+    },
+    {
+      "name": "historical_admission_expired_at_read",
+      "not_before": "2026-09-28T12:00:02.000Z",
+      "expires_at": "2026-09-28T12:00:05.000Z",
+      "issued_at": "2026-09-28T12:00:08.000Z",
+      "record_projection": {
+        "kind": "add",
+        "committed_at": "2026-09-28T12:00:03.000Z",
+        "claim_attestation": {
+          "claimed_at": "2026-09-28T12:00:02.000Z"
+        }
+      },
+      "expected_projection_digest": "sha256:1cd595bf3981f5455dbcafc69f7509a57c955bb2a52fa3f288bed627d9123679",
+      "expect_valid": true
+    },
+    {
+      "name": "admission_before_validity",
+      "not_before": "2026-09-28T12:00:02.000Z",
+      "expires_at": "2026-09-28T12:00:05.000Z",
+      "issued_at": "2026-09-28T12:00:04.000Z",
+      "record_projection": {
+        "kind": "genesis",
+        "committed_at": "2026-09-28T12:00:01.000Z"
+      },
+      "expected_projection_digest": "sha256:8782ca75316c51962d7b674bbac900178a2441300d178be9cc7b7ebc976e90c2",
+      "expect_valid": false
+    },
+    {
+      "name": "admission_at_expiry",
+      "not_before": "2026-09-28T12:00:02.000Z",
+      "expires_at": "2026-09-28T12:00:05.000Z",
+      "issued_at": "2026-09-28T12:00:08.000Z",
+      "record_projection": {
+        "kind": "add",
+        "committed_at": "2026-09-28T12:00:05.000Z",
+        "claim_attestation": {
+          "claimed_at": "2026-09-28T12:00:02.000Z"
+        }
+      },
+      "expected_projection_digest": "sha256:22cf5b56089fe1e4faf0c2557bc4fa5be01df5297dd6f3bc758ae88a0ef9c056",
+      "expect_valid": false
+    },
+    {
+      "name": "admission_after_expiry",
+      "not_before": "2026-09-28T12:00:02.000Z",
+      "expires_at": "2026-09-28T12:00:05.000Z",
+      "issued_at": "2026-09-28T12:00:08.000Z",
+      "record_projection": {
+        "kind": "add",
+        "committed_at": "2026-09-28T12:00:06.000Z",
+        "claim_attestation": {
+          "claimed_at": "2026-09-28T12:00:03.000Z"
+        }
+      },
+      "expected_projection_digest": "sha256:d14ddc639f73007151726fbb09bd6294897e336181cd0481fa48163c9c6fc903",
+      "expect_valid": false
+    },
+    {
+      "name": "claim_after_admission",
+      "not_before": "2026-09-28T12:00:02.000Z",
+      "expires_at": "2026-09-28T12:00:05.000Z",
+      "issued_at": "2026-09-28T12:00:08.000Z",
+      "record_projection": {
+        "kind": "add",
+        "committed_at": "2026-09-28T12:00:03.000Z",
+        "claim_attestation": {
+          "claimed_at": "2026-09-28T12:00:04.000Z"
+        }
+      },
+      "expected_projection_digest": "sha256:e2ebc6aaf36356d40ba48b6ded1ee52b7d786d4f49eb31dc84efbfea5703d536",
+      "expect_valid": false
+    },
+    {
+      "name": "substituted_admission",
+      "not_before": "2026-09-28T12:00:02.000Z",
+      "expires_at": "2026-09-28T12:00:05.000Z",
+      "issued_at": "2026-09-28T12:00:08.000Z",
+      "record_projection": {
+        "kind": "genesis",
+        "committed_at": "2026-09-28T12:00:04.000Z"
+      },
+      "expected_projection_digest": "sha256:d196fe282a9f3a99e798955eaefcaece23c9b2b1410c8ecb11011ed004c316c5",
+      "expect_valid": false
     }
   ]
 }

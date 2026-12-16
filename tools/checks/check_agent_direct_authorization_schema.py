@@ -31,6 +31,24 @@ class AgentDirectAuthorizationSchemaTest(unittest.TestCase):
             self.assertIn("projection_kind", branch["required"])
             self.assertFalse(branch["additionalProperties"])
 
+    def test_runtime_requires_one_uncached_owner_chain_and_full_source(self):
+        defs = read("schemas/agent-operations.schema.json")["$defs"]
+        runtime = defs["agent_runtime_self_view"]
+        fields = runtime["properties"]
+        self.assertEqual(set(runtime["required"]), set(fields))
+        self.assertEqual(fields["current_key_authorization"]["$ref"],
+                         defs["agent_issuer_view"]["properties"]["current_key_authorization"]["$ref"])
+        self.assertEqual(fields["endpoint_auth_bundle_id"]["$ref"],
+                         "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id")
+        bundles = fields["endpoint_auth_bundles"]
+        self.assertEqual(bundles["$ref"], "./endpoint-auth-bundle.schema.json#/$defs/dictionary")
+        self.assertEqual(bundles["maxItems"], 1)
+        self.assertEqual(read("schemas/endpoint-auth-bundle.schema.json")["$defs"]["dictionary"]["minItems"], 1)
+        delivery = defs["agent_runtime_connection_config"]
+        self.assertEqual(len(delivery["required"]), 8)
+        self.assertEqual(set(delivery["properties"]), set(delivery["required"]))
+        self.assertFalse(delivery["additionalProperties"])
+
     def test_no_agent_pairing_operations_remain(self):
         registry = read("registry/contract-registry.json")["operation_registry"]
         for row in registry["operations"]:

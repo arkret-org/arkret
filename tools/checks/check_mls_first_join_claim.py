@@ -15,6 +15,12 @@ from tools.generators.regenerate_human_pcr_registration_anchor import detached_j
 from tools.checks.check_mls_join_finality_contract import fixture, verifier_key
 
 
+def producer_jws_input(transcript):
+    def b64(value):
+        return base64.urlsafe_b64encode(jcs(value)).rstrip(b'=')
+    return b64({'alg': 'Ed25519'}) + b'.' + b64(transcript)
+
+
 class PostJoinAllocationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -326,7 +332,7 @@ class PostJoinAllocationTests(unittest.TestCase):
         transcript = dict(context='ak.event_proof.v1', event_digest=digest(content),
                           actor_id=event['actor_id'], verification_method=proof['verification_method'],
                           created_at=proof['created_at'])
-        self.assertEqual(base64.urlsafe_b64decode(proof['signature']+'=='), Ed25519PrivateKey.from_private_bytes(bytes([3])*32).sign(jcs(transcript)))
+        self.assertEqual(base64.urlsafe_b64decode(proof['signature']+'=='), Ed25519PrivateKey.from_private_bytes(bytes([3])*32).sign(producer_jws_input(transcript)))
         self.assertEqual(event['authorization_ref'], bind['delegation_id'])
         self.assertEqual(event['executed_by'], core['executor_actor_id'])
         self.assertEqual(event['producer_proof']['verification_method'], core['verification_method'])
@@ -406,7 +412,7 @@ class PostJoinAllocationTests(unittest.TestCase):
         binding = dict(context='ak.event_proof.v1', event_digest=digest(content), actor_id=event['actor_id'],
                        verification_method=proof['verification_method'], created_at=proof['created_at'])
         signature = proof['signature']
-        signed = jcs(binding)
+        signed = producer_jws_input(binding)
 
         executor = Ed25519PublicKey.from_public_bytes(decode(signer['public_key_base64url']))
         executor.verify(decode(signature), signed)
@@ -424,6 +430,39 @@ class PostJoinAllocationTests(unittest.TestCase):
                                  case['state'] == 'verified_zero' and elapsed >= delay
                                  and (remaining is None or elapsed < remaining))
 
+    def test_current_agent_and_mixed_signer_wire(self):
+        # Schema vectors only. Runtime consumers independently verify the certificate chain.
+        pair = fixture('mls-roster-authority')['compensation_replica']['client_results']['account_device']
+        historical, = pair['request']['queries']
+        answer, = pair['response']['resolutions']
+        device = {k: v for k, v in historical.items() if k != 'committed_event_ref'}
+        device['verification_mode'] = 'current_admission'
+        agent = dict(verification_mode='current_admission', sender_kind='agent',
+                     actor=device['actor'], verification_method='did:web:agent.example#runtime')
+        current = dict(status='resolved', principal_kind='current_agent', key=answer['key'],
+                       endpoint_auth_bundle_id=answer['endpoint_auth_bundle_id'])
+        missing = {'status': 'unavailable'}
+        realm = dict(verification_mode='current', sender_kind='realm_device',
+                     device_id=device['device_id'], verification_method=device['verification_method'],
+                     actor_id=dict(kind='realm', realm_actor_id=dict(
+                         realm_id=pair['request']['stream_ref']['realm_id'],
+                         principal_id='ak:did_core:webvh:z6mkfixturebot')))
+        native = dict(status='resolved', principal_kind='current_realm_device',
+                      key=dict(public_key_base64url=answer['key']['public_key_base64url']))
+        for extra in [dict(accepted_at=answer['accepted_at']), dict(endpoint_auth_bundle_id=current['endpoint_auth_bundle_id']),
+                      dict(principal_kind='current_device'), dict(principal_kind='current_agent')]:
+            self.assertFalse(self.accepts('signer-key-operations', 'current_realm_device_signer_key_resolution', native | extra))
+        queries = [device, agent, realm, historical, dict(agent, verification_method='did:web:agent.example#other')]
+        request = dict(pair['request'], queries=queries)
+        response = dict(pair['response'], resolutions=[missing, current, native, answer, missing])
+        self.assertTrue(self.accepts('signer-key-operations', 'query_request_body', request))
+        self.assertTrue(self.accepts('signer-key-operations', 'query_response_body', response))
+        for wrong in [dict(current, accepted_at=answer['accepted_at']), dict(current, selector=agent),
+                      dict(current, principal_kind='current_device'), dict(current, principal_kind='agent'),
+                      {k:v for k,v in current.items() if k != 'endpoint_auth_bundle_id'}]:
+            self.assertFalse(self.accepts('signer-key-operations', 'query_response_body',
+                                          dict(response, resolutions=[missing, wrong, native, answer, missing])))
+
     def test_compensation_client_resolutions(self):
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
         from tools.generators.lib.recovery_commit_kat import typed
@@ -433,17 +472,24 @@ class PostJoinAllocationTests(unittest.TestCase):
         for kind, item in [('account_device', cases['device_committed_event']),
                            ('service', case['replica']['committed_event'])]:
             with self.subTest(kind=kind):
-                answer = cases[kind]
+                request, response = cases[kind]['request'], cases[kind]['response']
+                self.assertTrue(self.accepts('signer-key-operations', 'query_request_body', request))
+                self.assertTrue(self.accepts('signer-key-operations', 'query_response_body', response))
+                for field in ('request_id', 'stream_ref'):
+                    self.assertEqual(request[field], response[field])
+                self.assertEqual(request['stream_ref'], item['source_commit']['stream_ref'])
+                sel, = request['queries']
+                answer, = response['resolutions']
+                self.assertNotIn('selector', answer)
                 defn = 'compensation_' + kind + '_signer_key_resolution'
-                projection = {k:v for k,v in answer.items() if k != 'selector'}
+                projection = answer
                 self.assertTrue(self.accepts('signer-key-operations', defn, projection))
                 other = 'service' if kind == 'account_device' else 'account_device'
-                self.assertFalse(self.accepts('signer-key-operations', defn, {k:v for k,v in cases[other].items() if k != 'selector'}))
+                self.assertFalse(self.accepts('signer-key-operations', defn, cases[other]['response']['resolutions'][0]))
                 for field in ('nonce', 'join_commit_id', 'delegation', 'terminal_certificate'):
                     self.assertFalse(self.accepts('signer-key-operations', defn, dict(projection, **{field: 'private'})))
                 c = item['source_commit']
                 event = item['event_submission']['event']
-                sel = answer['selector']
                 self.assertEqual(sel['committed_event_ref'], dict(event_id=event['event_id'], **{
                     k: c[k] for k in ('commit_id','stream_position')}))
                 self.assertEqual(event['executed_by'], sel['actor'])
@@ -468,7 +514,7 @@ class PostJoinAllocationTests(unittest.TestCase):
                 self.assertNotIn('event_digest', proof)
                 transcript = dict(context='ak.event_proof.v1',event_digest=digest(content),actor_id=event['actor_id'],
                                   verification_method=sel['verification_method'],created_at=proof['created_at'])
-                public.verify(decode(proof['signature']), jcs(transcript))
+                public.verify(decode(proof['signature']), producer_jws_input(transcript))
 
                 gov = Ed25519PublicKey.from_public_bytes(decode(case['source_governor_public_key']))
                 signed = c['signature']

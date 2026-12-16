@@ -154,9 +154,10 @@
           "enum": [
             "genesis",
             "pairing_code",
+            "reconfirmation",
             "recovery"
           ],
-          "description": "Closed provenance of the verification checkpoint behind verification_state, per device-lifecycle.md section 10.1. genesis is the PCR genesis first device, pairing_code an accepted-device pairing or re-verification ceremony, and recovery an accepted recovery unit replacement device. Login factors, SSO sessions, ordinary session grants and bare server projections MUST NOT mint a checkpoint. Required when verification_state is verified, retained when a previously verified checkpoint went stale, and absent when verification_state is unresolved."
+          "description": "Closed provenance of the verification checkpoint behind verification_state, per device-lifecycle.md section 10.1. genesis is the PCR genesis first device, pairing_code an accepted-device pairing or re-verification ceremony, reconfirmation an accepted dual-signed survivor authorization after generation change, and recovery an accepted recovery unit replacement device. Login factors, SSO sessions, ordinary session grants and bare server projections MUST NOT mint a checkpoint. Required when verification_state is verified, retained when a previously verified checkpoint went stale, and absent when verification_state is unresolved."
         },
         "authorized_event_id": {
           "$ref": "#/$defs/event_id"
@@ -186,7 +187,10 @@
           "if": {
             "properties": {
               "verification_state": {
-                "const": "verified"
+                "enum": [
+                  "verified",
+                  "stale"
+                ]
               }
             },
             "required": [
@@ -213,8 +217,17 @@
           },
           "then": {
             "not": {
-              "required": [
-                "verification_source"
+              "anyOf": [
+                {
+                  "required": [
+                    "verification_source"
+                  ]
+                },
+                {
+                  "required": [
+                    "authorized_event_id"
+                  ]
+                }
               ]
             }
           }

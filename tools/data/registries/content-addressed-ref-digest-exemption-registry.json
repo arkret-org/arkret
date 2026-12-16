@@ -47,6 +47,21 @@
       "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md"
     },
     {
+      "exemption_id": "ak.exemption.sibling_digest.applet_install_authoring_install_intent_expected_registration_epoch.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/applet-install-authoring.schema.json",
+        "json_path": "$.$defs.install_intent.properties",
+        "digest_field": "expected_registration_epoch",
+        "content_addressed_refs": [
+          "expected_commit_id"
+        ]
+      },
+      "preimage": "SHA-256 of the proposed registration security transcript, independently recomputed at commit from the package and registration evidence. The nullable expected_commit_id addresses the previous StreamCommit and is null for initial installation.",
+      "spec_anchor": "spec/v1/zh/extensions/applet-schema.md"
+    },
+    {
       "exemption_id": "ak.exemption.sibling_digest.applet_install_operations_applet_capability_revoke_intent_registration_epoch.v1",
       "status": "active",
       "kind": "distinct_preimage",

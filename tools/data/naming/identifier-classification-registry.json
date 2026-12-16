@@ -197,7 +197,7 @@
       "name": "device_pairing_request_id",
       "terminal_signature": "[[\"pattern\", \"^device_pairing_request:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\"]]",
       "category": "opaque_correlation",
-      "occurrences": 4,
+      "occurrences": 6,
       "example_path": "agent-operations.schema.json#/$defs/account_device_pair_request_body/properties/device_pairing_request_id",
       "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },

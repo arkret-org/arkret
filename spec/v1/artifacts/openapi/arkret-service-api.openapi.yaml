@@ -2548,6 +2548,185 @@ paths:
       x-arkret-idempotency-carrier:
         kind: header
         header_name: Idempotency-Key
+  /_arkret/gate/account/device-pairings/confirm:
+    post:
+      operationId: ak.gate.account.device_pairing.command.confirm.v1
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+        description: Stable key bound to the authenticated caller, operation and exact canonical request.
+      security: []
+      x-arkret-auth:
+        public_metadata: false
+        proof_in_body: true
+        notes: Confirm possession of the frozen target key. Require the original pairing credential, exact digest
+          and candidate signature. This grants no business access.
+      summary: Confirm possession of the frozen target key.
+      description: Confirm possession of the frozen target key. Require the original pairing credential, exact digest
+        and candidate signature. This grants no business access.
+      responses:
+        '200':
+          description: Current state of the exact candidate exchange.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DevicePairingStatusResponseBody'
+        '400':
+          description: Possible registered errors include json_invalid.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Possible registered errors include not_found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Possible registered errors include payload_too_large.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Possible registered errors include unsupported_content_encoding.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Possible registered errors include schema_violation.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Possible registered errors include internal_error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Possible registered errors include service_unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/device-pairing.schema.json#/$defs/device_pairing_confirm_request_body
+      x-arkret-idempotency-carrier:
+        kind: header
+        header_name: Idempotency-Key
+  /_arkret/gate/account/device-pairings/propose:
+    post:
+      operationId: ak.gate.account.device_pairing.command.propose.v1
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+        description: Stable key bound to the authenticated caller, operation and exact canonical request.
+      security:
+      - SessionGrantAuth: []
+        DpopProof: []
+      x-arkret-auth:
+        public_metadata: false
+        proof_in_body: false
+        notes: Freeze one candidate after verifying the target proof. Require the current eligible human issuer
+          and bind its device, owner, target keys and generation.
+      summary: Freeze one candidate after verifying the target proof.
+      description: Freeze one candidate after verifying the target proof. Require the current eligible human issuer
+        and bind its device, owner, target keys and generation.
+      responses:
+        '200':
+          description: Current state of the exact candidate exchange.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DevicePairingStatusResponseBody'
+        '400':
+          description: Possible registered errors include json_invalid.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
+            signature_invalid, soft_logged_out, unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Possible registered errors include account_suspended, capability_denied.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Possible registered errors include not_found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Possible registered errors include payload_too_large.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Possible registered errors include unsupported_content_encoding.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Possible registered errors include schema_violation.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Possible registered errors include rate_limited.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              schema:
+                type: string
+        '500':
+          description: Possible registered errors include internal_error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Possible registered errors include service_unavailable, temporarily_unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/device-pairing.schema.json#/$defs/device_pairing_propose_request_body
+      x-arkret-idempotency-carrier:
+        kind: header
+        header_name: Idempotency-Key
   /_arkret/gate/account/erasure-requests:
     post:
       operationId: ak.gate.account.erasure_request.command.create.v1
@@ -12846,6 +13025,185 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /_arkret/self/endpoint-reconfirmations/exchange:
+    post:
+      operationId: ak.self.endpoint_reconfirmation.command.exchange.v1
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+        description: Stable key bound to the authenticated caller, operation and exact canonical request.
+      security: []
+      x-arkret-auth:
+        public_metadata: false
+        proof_in_body: true
+        notes: Read only the matching survivor record or return a signature. Require fresh original-key holder proof
+          and a live, unrevoked approval. No session or business privileges are issued.
+      summary: Read only the matching survivor record or return a signature.
+      description: Read only the matching survivor record or return a signature. Require fresh original-key holder
+        proof and a live, unrevoked approval. No session or business privileges are issued.
+      responses:
+        '200':
+          description: Current state of the exact candidate exchange.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_response_body
+        '400':
+          description: Possible registered errors include json_invalid.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Possible registered errors include not_found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Possible registered errors include payload_too_large.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Possible registered errors include unsupported_content_encoding.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Possible registered errors include schema_violation.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Possible registered errors include internal_error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Possible registered errors include service_unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_exchange_request_body
+      x-arkret-idempotency-carrier:
+        kind: header
+        header_name: Idempotency-Key
+  /_arkret/self/endpoint-reconfirmations/register:
+    post:
+      operationId: ak.self.endpoint_reconfirmation.command.register.v1
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+        description: Stable key bound to the authenticated caller, operation and exact canonical request.
+      security:
+      - SessionGrantAuth: []
+        DpopProof: []
+      x-arkret-auth:
+        public_metadata: false
+        proof_in_body: false
+        notes: Register a previously approved survivor under a current human issuer. An identical candidate with
+          a fresh request identity reads its latest signature.
+      summary: Register a previously approved survivor under a current human issuer.
+      description: Register a previously approved survivor under a current human issuer. An identical candidate
+        with a fresh request identity reads its latest signature.
+      responses:
+        '200':
+          description: Current state of the exact candidate exchange.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_response_body
+        '400':
+          description: Possible registered errors include json_invalid.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
+            signature_invalid, soft_logged_out, unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Possible registered errors include account_suspended, capability_denied.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Possible registered errors include not_found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Possible registered errors include payload_too_large.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Possible registered errors include unsupported_content_encoding.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Possible registered errors include schema_violation.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Possible registered errors include rate_limited.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              schema:
+                type: string
+        '500':
+          description: Possible registered errors include internal_error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Possible registered errors include service_unavailable, temporarily_unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_register_request_body
+      x-arkret-idempotency-carrier:
+        kind: header
+        header_name: Idempotency-Key
   /_arkret/self/events:
     post:
       operationId: ak.self.events.command.submit.v1

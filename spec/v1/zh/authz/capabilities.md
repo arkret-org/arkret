@@ -455,7 +455,7 @@ Arkret v1 支持的完整 shorthand inventory、typed family/subkind 与承载�
 字段不是扩展私货，它们与对应 allow 字段同源，命中即按 §15 “任一 deny 命中即生效”裁决。
 完整约束结构和求值规则以 [`constraint-schema.md`](./constraint-schema.md) 为准；机读权威源是
 [`grant-constraint.schema.json`](../../artifacts/schemas/grant-constraint.schema.json)。普通再授权控制的
-`authority_regrant_allowed` / `max_authority_depth` / `authority_scope` 组合规则见该文 §7.4，Applet grant
+`authority_regrant_allowed` / `max_authority_depth` 组合规则见该文 §7.4，Applet grant
 绑定见 §7.3。
 
 ### 6.1 Effective Validity Window
@@ -509,19 +509,13 @@ effective_expires_at = min(global_allow_temporal.expires_at[]?)
 | `message_redact_window_ms` | `temporal` | `redact_window` | `message_redact_window_ms` |
 | `redact_after_window_allowed` | `temporal` | `edit_window` / `redact_window` | `redact_after_window_allowed`（窗口修饰符，见 [`constraint-schema.md` §14.2](./constraint-schema.md)） |
 | `max_authority_depth` | `authority_control` | — | `max_authority_depth` |
-| `authority_path_ids` | `authority_control` | — | `authority_path_ids`（授权链 DID core id 路径约束，见 [`constraint-schema.md` §7](./constraint-schema.md)） |
 | `authority_regrant_allowed` | `authority_control` | — | `authority_regrant_allowed` |
-| `authority_scope` | `authority_control` | — | `authority_scope`（`narrowing_only` / `same_scope` / `custom`） |
 | `rate_limit` | `quota` | `rate` | `max_operation_count`, `period_ms`, `constraint_scope`, `burst_operation_count` |
 | `resource_limit` | `quota` | `resource` | `max_resource_count`, `resource_kind`, `constraint_scope`（scope 内累计资源数量上限） |
 | `max_total_blob_bytes` | `quota` | `resource` | `max_total_blob_bytes`, `constraint_scope`（scope 内累计字节上限） |
 | `approval_required` | `claim_based` | `approval` | `approval_required`（grant 层开关；与 Realm 治理面 `policy_action.value.approval_required` 是两个独立开关，取严相交的裁决见 [`../models/governance-objects.md` §3.5](../models/governance-objects.md)） |
-| `approval_mode` | `claim_based` | `approval` | `approval_mode` |
 | `approval_principal_ids` | `claim_based` | `approval` | `approval_principal_ids` |
 | `approval_relation` | `claim_based` | `approval` | `approval_relation` |
-| `accountability_required` | `claim_based` | `accountability` | `accountability_required` |
-| `guardian_approval_required` | `claim_based` | `accountability` | `guardian_approval_required` |
-| `controller_approval_required` | `claim_based` | `accountability` | `controller_approval_required` |
 | `required_claims` | `claim_based` | `claim` | `required_claims` |
 | `trusted_claim_issuer_ids` | `claim_based` | `claim` | `trusted_claim_issuer_ids` |
 | `claim_refresh_required` | `claim_based` | `claim` | `claim_refresh_required` |
@@ -584,7 +578,7 @@ v1 只有 `before_commit` 一种审批模式，顺序固定为三步，MUST NOT 
 ```
 
 两层审批要求（grant 上的 approval constraint 与 Realm 治理面的 `policy_action` 配置）MUST 各自被满足，且 MUST 能分别拒绝；证据形态、被签字节与 nonce 合同见[`constraint-schema.md` §9.2](./constraint-schema.md)，两层关系见该文件 §9.3 与[`../models/governance-objects.md` §3.5](../models/governance-objects.md)。
-`approval_mode` 的值集恰为 `{"before_commit"}`：v1 没有「先立提案对象、再批准该对象」的第二条路径。
+所有审批须在目标提交前完成。各授权与治理层的显式名单、资格和阈值分别验证，禁止合并阈值或从责任关系推断名单。
 
 ## 9. Agent 安全授权
 
@@ -685,7 +679,7 @@ wire 上不存在"这是不是一次转授"的语义位——ref 的类型就是
 
 普通 author MUST 从已认证 own Station 的既有 exact `realm_authority_root` current value 取得 required `authority_event_id` 与 `authority_generation`，绑定请求完整账号／会话、Realm、selector 和 current cut。genesis 引用 accepted create Event；reset 同事务换代并更新引用；owner transfer／Station handoff MUST 保留委派 anchor。current revision 可能来自较后 transfer，MUST NOT 作为该 anchor。current 引用披露不扩大历史 floor，也不要求普通客户端取得隐藏 reset 原件；缺准确材料 MUST fail closed。`realm_authority_event_ref` 是 reset writer 的具名派生，值恰为该 accepted reset 的 envelope.event_id，作者无可选值。
 
-普通父授权的非空 `authority_path_ids` 按每条实际贡献路线检查，从历史根直授的签发者到被检查边的子签发者逐项匹配。接纳与持续求值均按原边比较，须保留分支及次序；已物化的根、深度或去重后的祖先集合均不足以证明路径。身份投影与缺证据处理见 [constraint-schema §7.4](./constraint-schema.md#74-再授权控制字段的-reducer-求值规则normative)。
+普通转授在接纳与行使两个阶段都须逐边核验父 `subject` 和子 `issuer_actor_id` 的完整 ActorId。动作和资源只能保持或收窄。各贡献祖先的剩余深度与总深度上限 4 同时生效。缺普通控制或深度已耗尽不得派生。剩余深度允许但父控制未显式准许继续转授时，只可签发携带显式普通控制、剩余深度为 0 且禁止继续转授的终端子授权。历史原签中存在已退役约束的授权及依赖该祖先的后代不得再用于行使或转授。
 
 **接受后物化字段（normative）**：reducer MUST 物化下列两个字段；它们都不属于 producer 的 closed authoring body，因此不可由作者谎报：
 
@@ -926,12 +920,12 @@ Capability fast path cache MUST 绑定确定性授权状态，而不是只绑定
 - 任何影响该 scope 的 accepted grant、revoke、membership、policy、claim status、device/session revoke 或 Realm lifecycle 变化，MUST 立即把对应 cache entry 标记 stale。"立即"指节点接受 Event 或确认控制面 StreamCommit 并更新相关 current state 的同一事务边界内；分布式 fanout 的传播延迟由 §18.2 freshness 检查兜底，**MUST NOT** 作为延迟标记 stale 的理由。
 - **Moderation 依赖由 reducer 派生**：cache 构造 MUST 从已验证 grant 的已登记语义计算依赖 `D(g)`，而不是接受 producer 的 cache hint。以下任一条件成立即为 true：(1) subject／condition selector 的语义引用 moderation current；(2) actions 含 `ak.moderation.decision` 、`ak.moderation.decision.lift` 或 `ak.moderation.review.resolve`；(3) typed constraint 的语义引用 moderation state/tag。条件 2 保持保守覆盖，不借本次精简收窄。
   - `D(g)=true` 时 moderation current 变化 MUST 在同一提交事务令相应 cache stale。未知 critical 语义 MUST fail closed，不能当成无依赖。依赖字段不进入 grant wire、constraint 或 materialized grant；closed schema MUST 拒绝未登记 hint。
-  - 本地实现 MAY 额外保守失效 cache，但不能据此改变授权。其它 grant/revoke/membership/policy/claim/session 失效、evaluation_class 限制与 current 检查全部保留。
+  - 本地实现 MAY 额外保守失效 cache，但不能据此改变授权。其它 grant/revoke/membership/policy/claim/session 失效、评估类别限制与 current 检查全部保留。
 - Cache entry 的 `auth_state_digest` 与当前 accepted auth state hash 不一致时，MUST 回退到完整授权判定；MUST NOT 继续用旧 grant 允许新写入。
 - 对 subject 为 condition selector 或约束引用外部 claim / attestation 状态的 grant，cache key / cache value MUST 额外绑定 `claim_status_root` 与 `claim_freshness_deadline`。Issuer revoke、claim status root rotation、attestation expiry 或 freshness deadline 过期 MUST 使 cache entry stale；实现 MUST NOT 只因 grant/revoke/membership 未变化就继续使用 fast-path allow。
 - 已被 GC 的 grant 仍 MUST 保留足以验证 revoke 的 tombstone、revocation index、snapshot witness 或 state root 证据。实现 MUST NOT 因为 grant payload 已压缩或归档而让旧 cache 重新生效。
 - `partial_auth_state`、授权依赖未能完整验证、或无法确认当前撤销状态时 MUST NOT 生成 allow cache；只能生成 deny / unknown / pending 诊断。这三者都是**本地评估状态**，不是共享 Event 的接纳结果：pending 只描述本站还没判完，MUST NOT 被 fanout、写入 current state，或被当作「先接纳、稍后验证」的依据。
-- fast path（capability 快照缓存）**MUST** 只适用于"该 grant 的全部 constraint 的 `evaluation_class` 均为 `stateless` 或 `grant_local`"的 grant；只要 grant 含任一 `external` 或 `realm_state` 类 constraint（见 [`constraint-schema.md` §2.3](./constraint-schema.md) evaluation_class 分类，典型如 `claim_based` / `quota.rate` / `confidentiality` / `field_access` 带 `condition` 等），该 grant 的判定 **MUST** 走完整授权判定，**MUST NOT** 仅凭 fast-path cache 命中放行。该绑定与 §18.1 fast-path cache 的 `auth_state_digest` 失效机制叠加生效，不互相替代。
+- fast path（capability 快照缓存）**MUST** 只适用于"该 grant 的全部约束推导出的评估类别 均为 `stateless` 或 `grant_local`"的 grant；只要 grant 含任一 `external` 或 `realm_state` 类 constraint（见 [`constraint-schema.md` §2.3](./constraint-schema.md) 评估类别，典型如 `claim_based` / `quota.rate` / `confidentiality` / `field_access` 带 `condition` 等），该 grant 的判定 **MUST** 走完整授权判定，**MUST NOT** 仅凭 fast-path cache 命中放行。该绑定与 §18.1 fast-path cache 的 `auth_state_digest` 失效机制叠加生效，不互相替代。
 - 多 Station 部署中，cache TTL 只是额外保险，MUST NOT 替代 revoke fanout、checkpoint 对账和 `auth_state_digest` 失效。
 
 ### 18.2 撤销传播与当前检查

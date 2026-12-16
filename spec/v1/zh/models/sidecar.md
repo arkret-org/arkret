@@ -95,11 +95,11 @@ H 使用已合法取得的普通位置引用；首次需要项目投影时独立
 
 H 对每次准入变化保存本地原签依据，绑定创世、上游位置、前后摘要、单调序号、本流 `key_access_revision`、保护下限和生效位置。失权先原子阻断会话、队列、快照、附件、供钥、媒体与 ICE／SFU 续租。成员失去聊天持钥资格时推进本流访问修订。同一 Agent 只换运行密钥时立即阻断旧端。已 Add 未消费及离线持钥端都计入潜在读者，真实 Remove 和换钥前封锁新业务密文。失权后即使仅因暂停再恢复也递增准入世代，重设下界和权限，加密流须新 Add 与新 epoch。重启先恢复失权、下界、保护及确认记录，补拉按中间每次失权处理。
 
-**明文业务原签（normative）。** 明文 Sidecar 的 `ak.message.create`、`ak.message.revise` 、额外 `ak.strand.create`、`ak.strand.update` 和 `ak.sidecar.exchange.control` 的 plaintext_control 表示必须在原签 payload 内同时携带 `participant_authority_digest` 与 `audience_revision`。禁止只放入 metadata 或交互绑定。密文、创世主讨论、其他作用域、准入、权限及减损事件禁带这对业务字段。整组确认仍按 §6 签署其自身的目标摘要。
+**明文业务原签（normative）。** 明文 Sidecar 的 `ak.message.create`、`ak.message.revise` 、额外 `ak.strand.create`、`ak.strand.update` 和 `ak.sidecar.exchange.control` 的 plaintext_control 表示必须在原签 payload 内同时携带 `participant_authority_digest` 与 `audience_revision`。禁止只放入 metadata 或交互绑定。密文、创世主讨论、其他作用域、准入、权限及减损事件禁带这对业务字段。整组确认按 §6 原签完整 participant_authority，接收方据此重算摘要，禁止同载体再带摘要。
 
 摘要按 §6 计算，取本次确认覆盖且连续有效的当前名单和准入世代，纯减员立即剔除。audience_revision 是 H 本 Realm 准入变化单调序号的 uint64 十进制表示。创世为 0，扩员、减员、失权再入、加入原件或准入世代更替、保护或协作模式变化均同事务逐次推进，补拉不得合并，重启不得回退，溢出拒绝。单纯重签、重放、刷新或调整动作许可不推进，动作仍核最新许可。
 
-H 通过 SidecarView 及获权端点的 `sidecar_windows[]` 提供 `audience_state`。初始、重连和每次切面变化均须交付当前值，包括无新业务事件的变化。仅供主人设备及已生效运行端，禁止额外附带读者名单。`encryption_mode` 表示当前保护要求，`confirmation_pending` 覆盖尚未确认的扩员或保护升级。H 以 `issued_at` 的服务 assertionMethod 对 `UTF8("ak.sidecar.audience_state.v1\n") || JCS(audience_state 删除 signature)` 作 Ed25519 原签。验签、归属站、流或连续性不明时重新取材，禁止降级或回退序号。
+H 通过 SidecarView 及获权端点的 `sidecar_windows[]` 提供 `audience_state`。初始、重连和每次切面变化均须交付当前值，包括无新业务事件的变化。仅供主人设备及已生效运行端，禁止额外附带读者名单。`encryption_mode` 表示当前保护要求，`confirmation_pending` 覆盖尚未确认的扩员或保护升级。该状态仅携带 realm_id、participant_authority_digest、audience_revision、encryption_mode 和 confirmation_pending。接收方必须通过已认证的原归属站 TLS/DPoP 通道取得状态并绑定目标流，不使用单条自签。归属站、流或连续性不明时重新取材，禁止降级或回退序号。
 
 初次订阅、HTTP 断线续接（保留 after 并使用 catchup_requested=true）和 WebSocket 重新 open 时，H 逐个所选且获权的私人流重新投递当前受众。普通长轮询续接比较受众修订、摘要、保护模式和待确认状态，任一变化均须重新取材，即使流头不变也可用空事件窗口交付。仅签发时间或签名变化不构成新切面。普通整组确认可在同修订、同摘要和同保护模式下解除待确认状态。无法证明当前披露资格时不得投递旧受众，缺失依据不得沿用旧发送资格。
 
@@ -159,7 +159,7 @@ H 为各获准主体签发私有历史依据。主人的历史可在同 H 的已
 3. 主人以 `ak.sidecar.audience.confirm` 的 solo 分支签入该原像、摘要、mls_required、genesis_event_id 与已接纳 epoch。H 核当前 begin、S、组、最新 epoch 和只剩合法本人设备后才解除冻结。仅本人设备可用私人讨论、写消息及管理结构，禁止 Agent、项目读写和自动带入资料。失败仅可编辑草稿或读合法历史。
 4. 仅主人显式申请 project 整组确认才可恢复协作。先核同 R 当前加入与新鲜度，冻结并推进修订，按 project 原像重建治理绑定和当前准入。完成确认、换钥、按需 Add、Welcome 和耐久 consume 后才开放。项目终止永不恢复。新端只有必要的创世和目标结构证明，不能从 current、引用、标题、搜索、快照、密钥或模型取回下界前的独用内容。
 
-**恢复候选。** 仅已生效独用、无未结切换、本人设备及本地私有资格有效且 R 仍允许协作时，H 在主人 SidecarView 返回 project_resume_candidate。须证明主人在同一 R 当前加入、项目头在 60 秒内、任期与连续链有效，冻结、归档、封写、终止、失鲜或缺证时省略。候选的 expected_audience_revision、solo_intent_event_id、genesis_event_id 分别等于该视图当前修订、独用原件和 MLS Genesis。encryption_mode 固定 mls_required。participant_authority 与 participant_authority_digest 仅按 §6 project 分支计算，含当前主人加入和各合格 Agent 的当前加入与下一准入世代，允许空名单。读取不消耗世代、不改当前原像、修订、组或队列，不向 Agent 披露候选。
+**恢复候选。** 仅已生效独用、无未结切换、本人设备及本地私有资格有效且 R 仍允许协作时，H 在主人 SidecarView 返回 project_resume_candidate。须证明主人在同一 R 当前加入、项目头在 60 秒内、任期与连续链有效，冻结、归档、封写、终止、失鲜或缺证时省略。候选的 expected_audience_revision、solo_intent_event_id、genesis_event_id 分别等于该视图当前修订、独用原件和 MLS Genesis。encryption_mode 固定 mls_required。participant_authority 仅按 §6 project 分支计算，摘要由接收方重算且不随候选传输，含当前主人加入和各合格 Agent 的当前加入与下一准入世代，允许空名单。读取不消耗世代、不改当前原像、修订、组或队列，不向 Agent 披露候选。
 
 主人核对上述绑定、展示完整名单和保护方式后原签 project 确认，不携带独用引用或 epoch。H 在修订比较后同锁重核上述全部条件、原像、摘要、保护和 Genesis。失配返回 failed_precondition，不冻结、不写入，重新读取并请主人确认。成功同事务持久化确认原件与世代、冻结业务并推进一次修订。重启沿原件续办，禁止自动回退、重签或降级。主人提交刷新 0xF1C0 的 GroupContextExtensions 和 UpdatePath，有目标才 Add 并逐端投递 Welcome，空名单仍推进 epoch。开放前重核资格并完成全部耐久消费。新世代动作权限全关，历史下界不得早于本次恢复完成点。
 

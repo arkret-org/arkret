@@ -93,6 +93,8 @@ POST /_arkret/edge/push/device-registrations/register
 
 Push registration 的作用域是认证 session 的完整 `AccountId`。客户端以同一 principal 在两个 Station 登录时，MUST 分别注册互不相关的 push route / `push_target_id`；服务端不得把一个账号的 push token 或伪名复制到另一个账号。self-service 注册请求不重复携带 `account_id`、`principal_id` 或 `recipient_id`，服务端必须从 session grant 取得 exact `AccountId`，并要求当前服务 DID 等于 `account_id.station_id`。
 
+注册和注销的操作登记均为 `actor_private_event`，事件类型为 `ak.device.push_route`。首次接纳时各写入一份私有原件；精确重试和未命中不改变登记类别。行为证据须核对同一账号和设备的私有原件、状态和版本差值，证明共享日志未新增路由事件，并覆盖本站已提交而网关超时后续办成功的情形。证据与日志不得携带令牌明文。
+
 **签署与提交顺序（注册和注销共用）**
 
 1. 先构造除 `event` 外的完整闭合请求 `B`，不补可选缺省值。设备将 `registration_intent_digest = "sha256:" + lowercase_hex(SHA256(JCS({operation_id, body: B})))` 写入路由 payload，再以本次设备身份钥签署完整事件。`operation_id` 是实际调用的规范操作标识。服务端从请求重算摘要，核对原签、账号、设备、通道、目标网关服务及准许运营的 URL；注销必须指向同一安装。令牌明文不得写入事件、日志或网关回执。单独的私有事件入口只可核对已接受的精确重试，缺少外层意图不得首次写入或触发交接。
@@ -131,7 +133,7 @@ POST /_arkret/edge/push/device-registrations/unregister
 | `registration_id` | opaque string | required | 原注册响应中的确切安装号，账号与设备由当前会话确定 |
 | `event` | EventEnvelope | required | 当前设备签署的 `ak.device.push_route` 撤销事件，绑定本次原安装号。 |
 
-成功响应固定为 HTTP 204 且没有 entity body；注册不存在也必须按同一幂等成功处理。不得返回 JSON 占位对象。共享权威状态部署必须先原子提交本地终局注销；使用 §3.4 公共 Gateway 交接的部署还必须取得该 Gateway 对 exact `registration_id` 的 durable revoked receipt 后才可返回 204。Gateway 不可达时 Station 保留 durable revoke intent 并返回失败/可重试响应，不得以 204 伪装远端已经删除。 按原安装号精确重试，异主体统一无内容成功且零写入。已知未决不可当作缺失。签名替代收据及其原请求摘要能证明前驱已终结时无需重复撤销。不得清理后继。
+成功响应固定为 HTTP 204 且没有 entity body；注册不存在或属于其他主体时也必须按同一幂等成功处理，零写入，不泄露安装归属。已知未决意图不得按缺失处理。不得返回 JSON 占位对象。共享权威状态部署必须先原子提交本地终局注销；使用 §3.4 公共 Gateway 交接的部署还必须取得该 Gateway 对 exact `registration_id` 的 durable revoked receipt 后才可返回 204。Gateway 不可达时 Station 保留 durable revoke intent 并返回失败/可重试响应，不得以 204 伪装远端已经删除。 按原安装号精确重试，异主体统一无内容成功且零写入。已知未决不可当作缺失。签名替代收据及其原请求摘要能证明前驱已终结时无需重复撤销。不得清理后继。
 
 ### 3.3 Station 与 Push Gateway 的职责边界（normative）
 

@@ -84,6 +84,11 @@
     {
       "field": "media_service_kind",
       "reason": "media_service is a registered composite protocol role"
+    },
+    {
+      "field": "recovery_service_audience",
+      "role_stem": "recovery_service_audience",
+      "reason": "The trusted recovery service is the complete protocol role. Its signed audience selects a policy entry and is not a service identifier."
     }
   ],
   "registered_service_qualified_fields": [
@@ -267,6 +272,15 @@
         "actor_id"
       ],
       "reason": "complete update byline role"
+    },
+    {
+      "field": "authorized_by",
+      "terminal_categories": [
+        "mixed[did_core_id,typed_object_id]",
+        "did_core_id",
+        "typed_object_id"
+      ],
+      "reason": "Device authorization byline is signed verbatim in the payload, possession transcript and current-state projection. The discriminator selects the principal for anchor issuance or the authorizing device for reconfirmation."
     }
   ],
   "registered_network_locator_fields": [
@@ -674,22 +688,6 @@
     },
     {
       "file": "event-payload.schema.json",
-      "pointer": "/$defs/device_authorize_payload/properties/authorized_by",
-      "terminal_categories": [
-        "mixed[did_core_id,typed_object_id]"
-      ],
-      "reason": "closed device-or-principal ID union selected by authorization_binding_kind; the complete authorized_by role retains its bare byline spelling"
-    },
-    {
-      "file": "event-payload.schema.json",
-      "pointer": "/$defs/device_authorize_possession_core/properties/authorized_by",
-      "terminal_categories": [
-        "mixed[did_core_id,typed_object_id]"
-      ],
-      "reason": "byte-equal projection of device_authorize_payload.authorized_by into the signed possession transcript core (device-lifecycle.md 5.2.1); the union and its discriminator authorization_binding_kind travel with it, so renaming the copy would split one role across two spellings"
-    },
-    {
-      "file": "event-payload.schema.json",
       "pointer": "/$defs/device_revoke_payload/properties/revoked_by",
       "terminal_categories": [
         "mixed[did_core_id,typed_object_id]"
@@ -791,30 +789,6 @@
         "uri"
       ],
       "reason": "closed endpoint selector union: absolute service path or absolute HTTP(S) URL"
-    },
-    {
-      "file": "current-state.schema.json",
-      "pointer": "/$defs/device_authorization_value/properties/authorized_by",
-      "terminal_categories": [
-        "mixed[did_core_id,typed_object_id]"
-      ],
-      "reason": "verbatim projection of device_authorize_payload.authorized_by into the device_authorization current state (device-lifecycle.md 5.5.1); the union and its discriminator authorization_binding_kind are projected beside it, so renaming the copy would split one role across two spellings"
-    },
-    {
-      "file": "event-payload.schema.json",
-      "pointer": "/$defs/device_authorize_realm_actor_possession_transcript/properties/authorized_by",
-      "terminal_categories": [
-        "did_core_id"
-      ],
-      "reason": "Exact projection of the common device authorization byline; the realm_managed_delegation discriminator narrows it to the controller principal."
-    },
-    {
-      "file": "current-state.schema.json",
-      "pointer": "/$defs/realm_actor_device_authorization_value/properties/authorized_by",
-      "terminal_categories": [
-        "did_core_id"
-      ],
-      "reason": "Exact accepted realm delegation byline projected without renaming the signed payload field."
     }
   ]
 }

@@ -932,6 +932,8 @@ def check_openapi_auth_semantics(lint: Lint) -> None:
         "ak.open.invite_locator.read.resolve.v1",
         "ak.open.device_pairing.read.resolve.v1",
         "ak.open.device_pairing.read.status.v1",
+        "ak.gate.account.device_pairing.command.confirm.v1",
+        "ak.self.endpoint_reconfirmation.command.exchange.v1",
     }
     recovery_session_grant_operations = {
         "ak.gate.account.recovery_policy_approval.command.issue.v1",

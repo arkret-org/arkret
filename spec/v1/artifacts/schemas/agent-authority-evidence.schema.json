@@ -576,14 +576,18 @@
     },
     "agent_producer_evidence": {
       "type": "object",
-      "description": "authority_forward Agent sibling. The retained producer signer_resolution_evidence_id addresses the six-member authenticated_signer_evidence alone; authority state and controller gate are independent signed siblings. authority_resolution supplies method-native history for the state attestation and controller gate at their respective observation times. It carries no participation selection. Canonical persistence restores compact state first.",
+      "description": "authority_forward Agent sibling. The retained producer signer_resolution_evidence_id addresses the six-member authenticated_signer_evidence alone; authority state and controller gate are independent signed siblings. authority_resolution supplies method-native history for the state attestation and controller gate at their respective observation times. It carries no participation selection. Canonical persistence restores compact state first. The bundle ID addresses the exact controller-bound runtime chain whose last certificate is the endpoint_capability_cert of the accepted key_authorization_event.",
       "required": [
+        "endpoint_auth_bundle_id",
         "authenticated_signer_evidence",
         "agent_authority_state_evidence",
         "controller_account_gate_attestation",
         "authority_resolution"
       ],
       "properties": {
+        "endpoint_auth_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
+        },
         "authenticated_signer_evidence": {
           "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/agent_signer_evidence"
         },

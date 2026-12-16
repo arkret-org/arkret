@@ -3030,7 +3030,7 @@
         },
         "authorized_by": {
           "$ref": "#/$defs/device_or_principal_ref",
-          "description": "For registration_anchor/pcr_recovery, the ordinary Account principal; for accepted_device, the approving DeviceId. For realm_managed_delegation, exactly actor_id.realm_actor_id.principal_id, verified through the accepted Realm control method."
+          "description": "For registration_anchor/pcr_recovery, the ordinary Account principal; for accepted_device or reconfirmation, the approving DeviceId. For realm_managed_delegation, exactly actor_id.realm_actor_id.principal_id, verified through the accepted Realm control method."
         },
         "authorization_binding_kind": {
           "type": "string",
@@ -3038,6 +3038,7 @@
             "registration_anchor",
             "pcr_recovery",
             "accepted_device",
+            "reconfirmation",
             "realm_managed_delegation"
           ],
           "description": "Ordinary Account branches retain PCR genesis, recovery and paired-device rules. realm_managed_delegation is exclusive to a Realm actor in its owning private realm_control stream, with current controller authority and exact active installation at every authorized business scope."
@@ -3065,7 +3066,7 @@
         },
         "device_signature": {
           "$ref": "#/$defs/signature_material",
-          "description": "Ed25519 possession proof: registration_anchor uses device_authorize_possession_transcript; pcr_recovery uses device_authorize_recovery_possession_transcript; realm_managed_delegation uses the complete device_authorize_realm_actor_possession_transcript and its separate domain; accepted_device retains device_pairing_target_proof. No signature is included in its own transcript."
+          "description": "Ed25519 possession proof: registration_anchor uses device_authorize_possession_transcript; pcr_recovery uses device_authorize_recovery_possession_transcript; realm_managed_delegation uses the complete device_authorize_realm_actor_possession_transcript and its separate domain; accepted_device retains device_pairing_target_proof. No signature is included in its own transcript. For reconfirmation this must equal the verified candidate_pop_signature over the exact frozen candidate."
         },
         "recovery_session_id": {
           "$ref": "#/$defs/device_authorize_recovery_session_id",
@@ -3204,6 +3205,53 @@
               "scopes": {
                 "$ref": "./applet-package.schema.json#/$defs/non_empty_string_array"
               }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "authorization_binding_kind": {
+                "const": "reconfirmation"
+              }
+            },
+            "required": [
+              "authorization_binding_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "expires_at",
+              "endpoint_capability_cert"
+            ],
+            "properties": {
+              "expires_at": {
+                "$ref": "./time.schema.json#/$defs/timestamp"
+              },
+              "authorized_device_generation": {
+                "minimum": 2
+              },
+              "authorized_by": {
+                "$ref": "./common-ids.schema.json#/$defs/device_id"
+              },
+              "device_signature": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{86}$"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "account_generation_cert"
+                  ]
+                },
+                {
+                  "required": [
+                    "recovery_session_id"
+                  ]
+                }
+              ]
             }
           }
         }
@@ -6238,10 +6286,11 @@
     },
     "birth_anchor_assertion": {
       "type": "object",
-      "description": "Detached Ed25519 signature in domain ak.agent.birth_anchor_binding.v1 signed by the did:key birth private key over {agent_id, controller_account_id, station_id, genesis_salt, requested_scope_digest}. Required on ak.realm.create(purpose=agent_control).",
+      "description": "The birth key signs ak.agent.birth_anchor_binding.v1 over signature_algorithm, agent_id, controller_account_id, station_id, genesis_salt and the immutable initial requested_scope_digest. The digest must equal the co-admitted provision commitment and is never derived from a later runtime authorization.",
       "x-arkret-signature-domain": "ak.agent.birth_anchor_binding.v1",
       "required": [
         "signature_algorithm",
+        "requested_scope_digest",
         "signature"
       ],
       "properties": {
@@ -6251,6 +6300,9 @@
             "class": "external_literal",
             "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
+        },
+        "requested_scope_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "signature": {
           "type": "string",
@@ -6273,7 +6325,33 @@
           "$ref": "#/$defs/birth_anchor_assertion"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "object": {
+            "required": [
+              "purpose"
+            ],
+            "properties": {
+              "purpose": {
+                "const": "agent_control"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "birth_anchor_assertion"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "birth_anchor_assertion"
+          ]
+        }
+      }
     },
     "realm_profile_payload": {
       "$ref": "./realm-profile.schema.json"

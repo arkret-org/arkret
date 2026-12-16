@@ -3335,7 +3335,8 @@
           "enum": [
             "registration_anchor",
             "pcr_recovery",
-            "accepted_device"
+            "accepted_device",
+            "reconfirmation"
           ]
         },
         "authorized_device_generation": {
@@ -3404,6 +3405,43 @@
                     "pairing_proof_context"
                   ]
                 }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "authorization_binding_kind": {
+                "const": "reconfirmation"
+              }
+            },
+            "required": [
+              "authorization_binding_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "expires_at"
+            ],
+            "properties": {
+              "expires_at": {
+                "$ref": "./time.schema.json#/$defs/timestamp"
+              },
+              "authorized_device_generation": {
+                "minimum": 2
+              },
+              "authorized_by": {
+                "$ref": "./common-ids.schema.json#/$defs/device_id"
+              },
+              "device_signature": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{86}$"
+              }
+            },
+            "not": {
+              "required": [
+                "recovery_session_id"
               ]
             }
           }

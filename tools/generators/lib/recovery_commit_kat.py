@@ -14,6 +14,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from tools.generators.regenerate_crypto_signature_fixture import refresh_jws_input
@@ -74,14 +75,51 @@ def typed(kind, value):
     return 'ak:' + kind + ':' + b64u(b'\x01' + hashlib.sha256(jcs(value)).digest())
 
 
-def key_did():
+def multibase(raw):
     alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
-    raw = b'\xed\x01' + Ed25519PrivateKey.from_private_bytes(SEED).public_key().public_bytes_raw()
     number, text = int.from_bytes(raw, 'big'), ''
     while number:
         number, rem = divmod(number, 58)
         text = alphabet[rem] + text
-    return 'did:key:z' + text
+    return 'z' + text
+
+
+def key_did():
+    return 'did:key:' + multibase(b'\xed\x01' + Ed25519PrivateKey.from_private_bytes(SEED).public_key().public_bytes_raw())
+
+
+def generation_inputs():
+    # The predecessor is an explicit qualified input. This KAT verifies the
+    # recovery transition, not the original registration or DID admission.
+    unlock = Ed25519PrivateKey.from_private_bytes(bytes(range(65, 97)))
+    public = multibase(b'\xed\x01' + unlock.public_key().public_bytes_raw())
+    agreement = multibase(b'\xec\x01' + X25519PrivateKey.from_private_bytes(bytes(range(97, 129))).public_key().public_bytes_raw())
+    validity = dict(not_before=later(T, -86400), expires_at=later(T, 86400))
+    backup = dict(key_agreement_ref=f'did:key:{agreement}#{agreement}', key_agreement_algorithm='X25519',
+                  public_key_multibase=agreement, hpke_suites=['ak.hpke_x25519_aead_chacha20poly1305.v1'],
+                  use='backup_hpke', **validity)
+    signer = dict(verification_method=f'did:key:{public}#{public}', public_key_multibase=public,
+                  signature_algorithm='Ed25519', backup_hpke=backup, **validity)
+    methods = [dict(kind='recovery_unlock', keys=[signer])]
+    old = dict(policy_revision=1, policy_digest=digest(dict(account_id=ACCOUNT, policy_id=POLICY,
+               policy_revision=1, methods=methods)), custody_mode='self_custodial', methods=methods,
+               cooldown_ms=0, not_before=validity['not_before'], expires_at=None)
+    return old, digest(dict(account_id=ACCOUNT, qualified_predecessor_generation=1)), unlock
+
+
+def generation_certificate(hpke, algorithms):
+    old, predecessor, unlock = generation_inputs()
+    anchor = Ed25519PrivateKey.from_private_bytes(SEED)
+    cert = dict(account_id=ACCOUNT, device_generation=2, anchor_device_id=DEVICE,
+                anchor_signing_key=b64u(anchor.public_key().public_bytes_raw()), anchor_hpke_key=b64u(hpke),
+                anchor_algorithms=algorithms, initial_recovery_policy=old,
+                previous_generation_cert_digest=predecessor, previous_policy_digest=digest(old), issued_at=T)
+    cert['anchor_device_pop_signature'] = b64u(anchor.sign(b'ak.endpoint_auth.generation_anchor_pop.v1\n' + jcs(cert)))
+    cert['authority_proof'] = dict(method='recovery_unlock', device_witnesses=[],
+                                   signer_kids=[old['methods'][0]['keys'][0]['verification_method']])
+    cert['authority_proof']['signatures'] = [b64u(unlock.sign(b'ak.endpoint_auth.account_generation_cert.v1\n' + jcs(cert)))]
+    return cert
+
 
 
 REALM = typed('realm', {'fixture': 'single_submit_recovery'})
@@ -106,10 +144,12 @@ def resign_receipt(receipt):
 
 
 def specimen():
-    authorize = {'device_id': DEVICE, 'device_public_key_did': key_did(), 'hpke_key': b64u(bytes(range(32))), 'algorithms': ['Ed25519'], 'device_key_algorithm': 'Ed25519', 'authorized_by': ACCOUNT['principal_id'], 'authorization_binding_kind': 'pcr_recovery', 'authorized_device_generation': 2, 'not_before': T, 'recovery_session_id': SESSION}
+    hpke = X25519PrivateKey.from_private_bytes(bytes(range(129, 161))).public_key().public_bytes_raw()
+    authorize = {'device_id': DEVICE, 'device_public_key_did': key_did(), 'hpke_key': multibase(b'\xec\x01' + hpke), 'algorithms': ['Ed25519', 'HPKE-X25519-HKDF-SHA256-AES128GCM'], 'device_key_algorithm': 'Ed25519', 'authorized_by': ACCOUNT['principal_id'], 'authorization_binding_kind': 'pcr_recovery', 'authorized_device_generation': 2, 'not_before': T, 'recovery_session_id': SESSION}
     possession = {'account_id': ACCOUNT, **authorize, 'expires_at': None, 'scopes': None}
     authorize['device_signature'] = b64u(Ed25519PrivateKey.from_private_bytes(SEED).sign(b'ak.device_authorize_recovery_possession_proof.v1\n' + jcs(possession)))
-    reanchor = {'recovery_authority_kind': 'pcr_policy', 'recovery_policy_id': POLICY, 'recovery_policy_revision': 1, 'recovery_session_id': SESSION, 'previous_device_generation': 1, 'new_device_generation': 2, 'replacement_authorize_payload_digest': digest(authorize)}
+    authorize['account_generation_cert'] = generation_certificate(hpke, authorize['algorithms'])
+    reanchor = {'account_generation_cert': copy.deepcopy(authorize['account_generation_cert']), 'recovery_authority_kind': 'pcr_policy', 'recovery_policy_id': POLICY, 'recovery_policy_revision': 1, 'recovery_session_id': SESSION, 'previous_device_generation': 1, 'new_device_generation': 2, 'replacement_authorize_payload_digest': digest(authorize)}
     receipt = {'schema': 'ak.schema.recovery_receipt.v1', 'receipt_id': 'ak:receipt:019ba000-0000-7000-8000-000000000004', 'transaction_id': 'ak:transaction:019ba000-0000-7000-8000-000000000005', 'account_id': copy.deepcopy(ACCOUNT), 'expires_at': END, 'recovery_session_id': SESSION, 'session_grant_ref': {'issuer_id': ACCOUNT['station_id'], 'id': 'ak:session_grant:019ba000-0000-7000-8000-000000000006'}, 'session_grant_cnf_jkt': 'A' * 43, 'policy_id': POLICY, 'policy_revision': 1, 'trust_domain': 'ak:trust_domain:single-submit-recovery', 'new_device_id': DEVICE, 'identity_model': 'pcr_policy', 'recovery_authority_kind': 'pcr_policy', 'previous_device_generation': 1, 'new_device_generation': 2, 'proof_summary': {'kind': 'recovery_unlock', 'proof_digest': 'sha256:' + '11' * 32}, 'recovery_unit': {'predecessor_commit_id': PREDECESSOR, 'events': [{'event': signed_event('ak.device.reanchor', reanchor)}, {'event': signed_event('ak.device.authorize', authorize)}]}, 'unlocked_backups': [], 'welcome_count': 0, 'outcome': 'completed', 'started_at': T, 'completed_at': T}
     resign_receipt(receipt)
     qualified = {name: copy.deepcopy(receipt[name]) for name in ['account_id', 'recovery_session_id', 'session_grant_ref', 'session_grant_cnf_jkt', 'policy_id', 'policy_revision', 'trust_domain', 'new_device_id', 'proof_summary', 'previous_device_generation']}
@@ -174,7 +214,22 @@ def admit(receipt, qualified, ledger):
         raise ValueError('replacement_binding')
     if reanchor['replacement_authorize_payload_digest'] != digest(authorize) or reanchor['new_device_generation'] != previous + 1 or reanchor['previous_device_generation'] != previous or events[0]['actor_id'] != {'kind': 'account', 'account_id': receipt['account_id']} or reanchor['recovery_policy_id'] != receipt['policy_id'] or reanchor['recovery_policy_revision'] != receipt['policy_revision'] or reanchor['recovery_session_id'] != receipt['recovery_session_id'] or reanchor['recovery_authority_kind'] != receipt['recovery_authority_kind']:
         raise ValueError('reanchor_binding')
-    possession = {name: item for name, item in authorize.items() if name != 'device_signature'}
+    cert = copy.deepcopy(authorize['account_generation_cert'])
+    old, predecessor, unlock = generation_inputs()
+    if (cert != reanchor['account_generation_cert'] or cert['account_id'] != receipt['account_id']
+            or cert['anchor_device_id'] != authorize['device_id'] or cert['anchor_signing_key'] != qualified['candidate_public_key']
+            or multibase(b'\xec\x01' + unb64(cert['anchor_hpke_key'])) != authorize['hpke_key']
+            or cert['anchor_algorithms'] != authorize['algorithms'] or cert['device_generation'] != previous + 1
+            or cert['previous_generation_cert_digest'] != predecessor or cert['previous_policy_digest'] != digest(old)
+            or cert['initial_recovery_policy'] != old or cert['authority_proof']['method'] != 'recovery_unlock'
+            or cert['authority_proof']['signer_kids'] != [old['methods'][0]['keys'][0]['verification_method']]):
+        raise ValueError('recovery_generation_authority')
+    signature, = cert['authority_proof'].pop('signatures')
+    unlock.public_key().verify(unb64(signature), b'ak.endpoint_auth.account_generation_cert.v1\n' + jcs(cert))
+    del cert['authority_proof']
+    pop = cert.pop('anchor_device_pop_signature')
+    public.verify(unb64(pop), b'ak.endpoint_auth.generation_anchor_pop.v1\n' + jcs(cert))
+    possession = {name: item for name, item in authorize.items() if name not in ('device_signature', 'account_generation_cert')}
     possession.update(account_id=receipt['account_id'], expires_at=authorize.get('expires_at'), scopes=authorize.get('scopes'))
     public.verify(unb64(authorize['device_signature']), b'ak.device_authorize_recovery_possession_proof.v1\n' + jcs(possession))
     commits = []

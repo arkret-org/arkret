@@ -139,9 +139,71 @@ def authority_path_case(basis, child, declarations, right):
     return {"admission": "path_satisfied", "current": "path_satisfied"}
 
 
+def approval_cut(layers, committed_at):
+    """Evaluate independently authenticated vote and qualification facts at one cut."""
+    for layer in layers:
+        if layer["required"] is False:
+            continue
+        if not layer["carrier_registered"] or not layer["relation_verified"]:
+            return False
+        roster = set(layer["roster"])
+        if not roster or layer["qualified"] is None:
+            return False
+        eligible = roster.intersection(layer["qualified"])
+        n = len(eligible)
+        threshold = layer.get("threshold", "unanimous")
+        if threshold == "unanimous":
+            threshold = n
+        elif threshold == "majority":
+            threshold = n // 2 + 1
+        if type(threshold) is not int or not 1 <= threshold <= n:
+            return False
+        timeout = layer.get("timeout_ms")
+        counted = {
+            vote["principal"] for vote in layer["votes"]
+            if vote["principal"] in eligible and vote["verified"]
+            and (timeout is None or committed_at <= vote["approved_at"] + timeout)
+        }
+        if len(counted) < threshold:
+            return False
+    return True
+
+
+def delegation_cut(ancestors, child_depth, child_control):
+    """A cached allow never supplies missing current evidence on a contributing branch."""
+    if not 2 <= child_depth <= 4 or not ancestors:
+        return False
+    for ancestor in ancestors:
+        if not all(ancestor[field] for field in (
+            "current", "current_contract", "actor_bound", "scope_covered", "constraints_met"
+        )):
+            return False
+        control = ancestor["ordinary_control"]
+        if control is None:
+            return False
+        distance = child_depth - ancestor["depth"]
+        budget = control.get("max_authority_depth")
+        if distance < 1 or (budget is not None and distance > budget):
+            return False
+        if not control.get("authority_regrant_allowed", False):
+            if distance != 1 or child_control is None or child_control.get("max_authority_depth") != 0:
+                return False
+            if child_control.get("authority_regrant_allowed", False):
+                return False
+        if budget is not None and (
+            child_control is None or child_control.get("max_authority_depth", 5) > budget - distance
+        ):
+            return False
+    return max(row["depth"] for row in ancestors) + 1 == child_depth
+
+
 def run_case(case, path_basis=None):
     operation, value = case["operation"], copy.deepcopy(case["input"])
     try:
+        if operation == "approval_cut":
+            return {"allowed": approval_cut(**value)}
+        if operation == "delegation_cut":
+            return {"allowed": delegation_cut(**value)}
         if operation == "authority_path":
             return authority_path_case(path_basis, **value)
         if operation == "window":

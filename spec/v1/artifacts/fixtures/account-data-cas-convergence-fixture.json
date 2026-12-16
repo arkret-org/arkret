@@ -370,5 +370,207 @@
       "first_expected_error": "$: 'expected_server_revision' is a required property"
     }
   ],
-  "minimum_independent_runners": 2
+  "minimum_independent_runners": 2,
+  "encrypted_value_kat": {
+    "account_secret": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+    "context": {
+      "actor_id": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:web:alice.example",
+          "station_id": "ak:did_core:web:station.example"
+        }
+      },
+      "account_data_key": "ak.push_rules"
+    },
+    "plaintext": {
+      "rules": []
+    },
+    "aad_utf8": "{\"account_data_key\":\"ak.push_rules\",\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:web:alice.example\",\"station_id\":\"ak:did_core:web:station.example\"},\"kind\":\"account\"},\"schema\":\"ak.schema.account_data_encrypted_value.v1\",\"version\":\"1.0\"}",
+    "envelope": {
+      "schema": "ak.schema.account_data_encrypted_value.v1",
+      "version": "1.0",
+      "aead_profile": "ak.aead.xchacha20_poly1305.v1",
+      "key_ref": "sha256:953275f35425a4ed5f5d97b648c1d8f8be28542bbbbcbdf3ed189fc2d62f1af9",
+      "nonce": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3",
+      "ciphertext": "6wQTRCu5zq9Cu7AsM7QqwGC5iizjyw1UmHAl2A"
+    },
+    "negative_cases": [
+      {
+        "name": "other_account",
+        "context": {
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:other.example"
+            }
+          },
+          "account_data_key": "ak.push_rules"
+        },
+        "envelope": {
+          "schema": "ak.schema.account_data_encrypted_value.v1",
+          "version": "1.0",
+          "aead_profile": "ak.aead.xchacha20_poly1305.v1",
+          "key_ref": "sha256:953275f35425a4ed5f5d97b648c1d8f8be28542bbbbcbdf3ed189fc2d62f1af9",
+          "nonce": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3",
+          "ciphertext": "6wQTRCu5zq9Cu7AsM7QqwGC5iizjyw1UmHAl2A"
+        },
+        "reject_at": "before_open",
+        "preserve_verified_state": true
+      },
+      {
+        "name": "other_key",
+        "context": {
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          },
+          "account_data_key": "ak.dnd_schedule"
+        },
+        "envelope": {
+          "schema": "ak.schema.account_data_encrypted_value.v1",
+          "version": "1.0",
+          "aead_profile": "ak.aead.xchacha20_poly1305.v1",
+          "key_ref": "sha256:953275f35425a4ed5f5d97b648c1d8f8be28542bbbbcbdf3ed189fc2d62f1af9",
+          "nonce": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3",
+          "ciphertext": "6wQTRCu5zq9Cu7AsM7QqwGC5iizjyw1UmHAl2A"
+        },
+        "reject_at": "before_open",
+        "preserve_verified_state": true
+      },
+      {
+        "name": "wrong_version",
+        "context": {
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          },
+          "account_data_key": "ak.push_rules"
+        },
+        "envelope": {
+          "schema": "ak.schema.account_data_encrypted_value.v1",
+          "version": "1.1",
+          "aead_profile": "ak.aead.xchacha20_poly1305.v1",
+          "key_ref": "sha256:953275f35425a4ed5f5d97b648c1d8f8be28542bbbbcbdf3ed189fc2d62f1af9",
+          "nonce": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3",
+          "ciphertext": "6wQTRCu5zq9Cu7AsM7QqwGC5iizjyw1UmHAl2A"
+        },
+        "reject_at": "before_open",
+        "preserve_verified_state": true
+      },
+      {
+        "name": "inline_aad",
+        "context": {
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          },
+          "account_data_key": "ak.push_rules"
+        },
+        "envelope": {
+          "schema": "ak.schema.account_data_encrypted_value.v1",
+          "version": "1.0",
+          "aead_profile": "ak.aead.xchacha20_poly1305.v1",
+          "key_ref": "sha256:953275f35425a4ed5f5d97b648c1d8f8be28542bbbbcbdf3ed189fc2d62f1af9",
+          "nonce": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3",
+          "ciphertext": "6wQTRCu5zq9Cu7AsM7QqwGC5iizjyw1UmHAl2A",
+          "aad": {
+            "actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:web:alice.example",
+                "station_id": "ak:did_core:web:station.example"
+              }
+            },
+            "account_data_key": "ak.push_rules",
+            "schema": "ak.schema.account_data_encrypted_value.v1",
+            "version": "1.0"
+          }
+        },
+        "reject_at": "before_open",
+        "preserve_verified_state": true
+      },
+      {
+        "name": "inline_aad_digest",
+        "context": {
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          },
+          "account_data_key": "ak.push_rules"
+        },
+        "envelope": {
+          "schema": "ak.schema.account_data_encrypted_value.v1",
+          "version": "1.0",
+          "aead_profile": "ak.aead.xchacha20_poly1305.v1",
+          "key_ref": "sha256:953275f35425a4ed5f5d97b648c1d8f8be28542bbbbcbdf3ed189fc2d62f1af9",
+          "nonce": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3",
+          "ciphertext": "6wQTRCu5zq9Cu7AsM7QqwGC5iizjyw1UmHAl2A",
+          "aad_digest": "sha256:4e05adab1032d6967881dae05585ad5f18ff605bd0b3413ab4c770f90dc3e887"
+        },
+        "reject_at": "before_open",
+        "preserve_verified_state": true
+      },
+      {
+        "name": "inline_ciphertext_digest",
+        "context": {
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          },
+          "account_data_key": "ak.push_rules"
+        },
+        "envelope": {
+          "schema": "ak.schema.account_data_encrypted_value.v1",
+          "version": "1.0",
+          "aead_profile": "ak.aead.xchacha20_poly1305.v1",
+          "key_ref": "sha256:953275f35425a4ed5f5d97b648c1d8f8be28542bbbbcbdf3ed189fc2d62f1af9",
+          "nonce": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3",
+          "ciphertext": "6wQTRCu5zq9Cu7AsM7QqwGC5iizjyw1UmHAl2A",
+          "ciphertext_digest": "sha256:cb41c072e1fa1270aced60dcc7f52977cb33487d0b566076801c04244896a2b2"
+        },
+        "reject_at": "before_open",
+        "preserve_verified_state": true
+      },
+      {
+        "name": "substituted_ciphertext",
+        "context": {
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          },
+          "account_data_key": "ak.push_rules"
+        },
+        "envelope": {
+          "schema": "ak.schema.account_data_encrypted_value.v1",
+          "version": "1.0",
+          "aead_profile": "ak.aead.xchacha20_poly1305.v1",
+          "key_ref": "sha256:953275f35425a4ed5f5d97b648c1d8f8be28542bbbbcbdf3ed189fc2d62f1af9",
+          "nonce": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3",
+          "ciphertext": "6gQTRCu5zq9Cu7AsM7QqwGC5iizjyw1UmHAl2A"
+        },
+        "reject_at": "authentication",
+        "preserve_verified_state": true
+      }
+    ]
+  }
 }

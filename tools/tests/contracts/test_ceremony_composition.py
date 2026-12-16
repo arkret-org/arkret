@@ -65,6 +65,101 @@ class CeremonyComposition(unittest.TestCase):
         with self.assertRaises(ValueError):
             expand_forward_sources(body, verify, lambda row, field, entry: field == "origin_resolution")
 
+    def test_agent_genesis_requires_the_signed_initial_commitment(self):
+        validator = schema_validator(ARTIFACTS/"schemas/event-payload.schema.json", "#/$defs/realm_create_payload")
+        fixture = json.loads((ARTIFACTS/"fixtures/agent-authority-evidence-fixture.json").read_text(encoding="utf-8"))
+        genesis = fixture["cases"][0]["evidence"]["state"]["pcr_genesis_event"]["payload"]
+        proof = genesis["birth_anchor_assertion"]
+        self.assertTrue(validator.is_valid(genesis))
+        self.assertFalse(validator.is_valid({"object": genesis["object"]}))
+        for field in ("signature", "requested_scope_digest", "signature_algorithm"):
+            incomplete = dict(proof)
+            del incomplete[field]
+            self.assertFalse(validator.is_valid(dict(genesis, birth_anchor_assertion=incomplete)))
+        for extra in ({"requested_scope": {}}, {"requested_scope_digest": None}, {"requested_scope_digest": "00"}):
+            self.assertFalse(validator.is_valid(dict(genesis, birth_anchor_assertion={**proof, **extra})))
+
+    def test_direct_forward_digest_preserves_dictionary_and_all_four_events(self):
+        from copy import deepcopy
+        from tools.generators.lib.content_backup_source import direct_device_forward_digest, verify_direct_forward
+
+        # Exercise the projection independently of schema and native-history tests.
+        forward = "direct_conversation_founding_forward"
+        devices = "producer_device_evidences"
+        rows = [{"event": {"event_id": f"event-{n}", "actor_id": {"account_id": {"principal_id": "agent"}},
+                           "producer_proof": {"verification_method": "owner#device"}}} for n in range(4)]
+        attached = {"unit": {"events": rows}, "founding_authority_evidence": {"round": 3}}
+        request = {"submission_kind": "authority_forward", forward: attached,
+                   "endpoint_auth_bundles": [{"endpoint_auth_bundle_id": "owner-bundle"}]}
+        station_key = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+        seen = []
+
+        def check_original(event, proof):
+            seen.append(event["event_id"])
+            if "device_projection_attestation" not in proof:
+                return proof["endpoint_auth_bundle_id"] == "agent-bundle"
+            signed = proof["device_projection_attestation"]
+            try:
+                station_key.public_key().verify(bytes.fromhex(signed["proof"]), canonical(signed["attestation"]))
+            except InvalidSignature:
+                return False
+            return True
+
+        def verify(body):
+            verify_direct_forward(body, "G0", lambda row: (row["service_id"], row["version_id"]),
+                                  lambda row, field, entry: entry["service_id"] == "H" and field == "service_resolution",
+                                  check_original)
+
+        for refs in ([0, 0, 0, 0], [0, 1, 2, 3]):
+            body = deepcopy(request)
+            body["service_resolutions"] = [{"service_id": "H", "version_id": n + 1} for n in sorted(set(refs))]
+            expected = "sha256:" + hashlib.sha256(canonical(body)).hexdigest()
+            proofs = body[forward][devices] = []
+            for i, ref in enumerate(refs):
+                auth = {"event_id": f"event-{i}", "verification_method": "owner#device",
+                        "authorization_ref": f"auth-{i}", "accepted_at": i,
+                        "forward_body_digest": expected, "destination_service_id": "G0"}
+                attested = {"event_authorization": auth}
+                proofs.append({"service_resolution_index": ref, "device_projection_attestation": {
+                    "attestation": attested, "proof": station_key.sign(canonical(attested)).hex()}})
+            self.assertEqual(direct_device_forward_digest(body), expected)
+            seen.clear()
+            verify(body)
+            self.assertEqual(seen, [f"event-{n}" for n in range(4)])
+
+            def swap(x):
+                array = x[forward][devices]
+                array[1], array[2] = array[2], array[1]
+
+            for mutate in (
+                lambda x: x.pop("service_resolutions"),
+                lambda x: x["service_resolutions"][0].update(version_id=99),
+                lambda x: x[forward][devices][2].update(service_resolution_index=4),
+                lambda x: x[forward][devices][2]["device_projection_attestation"]["attestation"]["event_authorization"].update(accepted_at=27),
+                lambda x: x[forward][devices].__setitem__(2, proofs[0]),
+                swap,
+                lambda x: x[forward][devices].pop(),
+                lambda x: x["endpoint_auth_bundles"][0].update(endpoint_auth_bundle_id="other"),
+                lambda x: x[forward]["founding_authority_evidence"].update(round=4),
+            ):
+                changed = deepcopy(body)
+                mutate(changed)
+                with self.assertRaises(ValueError):
+                    verify(changed)
+
+        request["endpoint_auth_bundles"][0]["endpoint_auth_bundle_id"] = "agent-bundle"
+        attached["producer_agent_evidence"] = {
+            "endpoint_auth_bundle_id": "agent-bundle",
+            "authenticated_signer_evidence": {"verification_method": "owner#device", "subject_id": "agent"}}
+        seen.clear()
+        verify(request)
+        self.assertEqual(seen, [f"event-{n}" for n in range(4)])
+        with self.assertRaises(ValueError):
+            verify(dict(request, service_resolutions=[{"service_id": "H", "version_id": 1}]))
+        rows[2]["event"]["producer_proof"]["verification_method"] = "other"
+        with self.assertRaises(ValueError):
+            verify(request)
+
     def test_generation_counters_are_not_reference_handles(self):
         from tools.artifact_lint.object_target_naming import integer_reference_errors
         docs = {"number.schema.json": {"$defs": {"count": {"type": "integer"}}},

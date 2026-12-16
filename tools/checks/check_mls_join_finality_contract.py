@@ -362,7 +362,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         attestation = source['claim_attestation']
         # Size calculation is subsequent to historical-method and MLS validation.
         record = dict(kind='add', commit_event_id=page['roster']['manifest']['target_commit_event_id'],
-                      commit_stream_position=2,epoch='1',consumed_proposal_ordinal=0,
+                      committed_at=attestation["claimed_at"],commit_stream_position=2,epoch='1',consumed_proposal_ordinal=0,
                       sender_actor_id=attestation['requester_actor_id'],proposal_wire_base64url='AA',
                       **source)
         page['roster'].update(records=[record],next_cursor='界'*1024)

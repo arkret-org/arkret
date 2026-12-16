@@ -28,7 +28,7 @@ updated: 2026-11-15
 
 ### 2.1 基础 Schema
 
-所有约束使用同一个 typed flat object 结构。`constraint_kind`、`effect`、`evaluation_class` 是通用字段；类型专属字段直接放在同一对象上。Grant、policy、proposal 和 conformance schema 都 MUST 使用这一种结构。
+所有约束使用同一个 typed flat object 结构。`constraint_kind`、`effect` 是通用字段；类型专属字段直接放在同一对象上。Grant、policy、proposal 和 conformance schema 都 MUST 使用这一种结构。
 
 ```json schema=schemas/grant-constraint.schema.json
 {
@@ -41,13 +41,13 @@ updated: 2026-11-15
 
 - `constraint_id`：可选稳定标识，用于审计、UI diff 和局部更新；未提供时，评估器可用 constraint 在 grant 内的数组位置和 canonical hash 作为诊断标识。
 - `effect`：封闭枚举，取值 ∈ `{allow, deny, quarantine, require_review}`。`allow` 声明约束满足时的允许条件；`deny` / `quarantine` / `require_review` 声明命中即生效的拒绝 / 隔离 / 待审条件。未注册的 `effect` 值 MUST fail closed。完整求值规则（任一 deny / quarantine / require_review 命中即生效，所有 allow 命中才 ALLOWED）见 §15。
-- `evaluation_class`：可缓存性/依赖范围 hint，决定授权评估器能否走 fast path。每个 `constraint_kind` 在 §2.3 有 canonical evaluation_class；实现 MAY 在不破坏正确性的前提下收紧（如把声明的 `grant_local` 实际当 `stateless` 缓存），但 MUST NOT 放宽（不得把 `external` 当 `stateless` 缓存）。
+- 评估类别由验证方按 §2.3 推导。发送方不得指定求值依赖或缓存策略。
 
 授权评估按 §15 "任一 deny / quarantine / require_review 命中即生效" 裁决；多条 allow 同时通过时，审计 UI 基于 constraint id / 数组位置归因。
 
 ### 2.2 约束类型
 
-v1 提供 **8 个 constraint family**。某些 family 内通过 `constraint_subkind` 区分子语义；当 family + constraint_subkind 共同决定 evaluation_class 或 wire shape 时，constraint_subkind 必须显式声明。
+v1 提供 **8 个 constraint family**。某些 family 内通过 `constraint_subkind` 区分子语义；当 family + constraint_subkind 共同决定 评估类别 或 wire shape 时，constraint_subkind 必须显式声明。
 
 约束类型分为 **core** 与 **extension** 两组：
 
@@ -65,23 +65,22 @@ v1 提供 **8 个 constraint family**。某些 family 内通过 `constraint_subk
 | `kind_restriction` | — | core | 对象类型 / Realm kind / facet 限制。 | core |
 | `scope_limitation` | （省略 = 普通 scope） | core | Realm / Strand / track 范围。 | core |
 | `scope_limitation` 带 `allowed_relation_kinds` / `allowed_*_container_refs` | — | extension | 看板 / 容器移动范围。 | `ak.profile.kanban_mvp.v1` |
-| `authority_control` | — | core | 再授权深度、路径、`authority_scope` 等。 | core |
+| `authority_control` | — | core | 再授权剩余深度与终端签发限制。 | core |
 | `authority_control` | `applet_authority` | extension | Applet grant-local 绑定：`applet_id` + `executed_by` + `registration_epoch`；effective scope 由 grant `resources[]` selector 表达。 | `ak.profile.applet_service.v1` |
 | `quota` | `rate` | core | 操作频率（`max_operation_count` + `period_ms` + `constraint_scope` + `burst_operation_count`）。 | core |
 | `quota` | `resource` | extension | 资源大小 / 数量（`blob_max_bytes` / `max_resource_count` / `max_total_blob_bytes`）。 | `ak.profile.constraint.resource_limit.v1` |
 | `claim_based` | `claim` | extension | `required_claims[]` 凭证 / 证明要求；responsible / guardian / controller 通过 claim 表达，device binding 通过 claim issuer = accepted PCR device 表达。 | `ak.profile.constraint.claim_based.v1` |
-| `claim_based` | `approval` | extension | 预审批 approval workflow（v1 只有 `approval_mode=before_commit`）；审批证据是 §9.2 的 approval signature。 | `ak.profile.constraint.approval_workflow.v1` |
-| `claim_based` | `accountability` | extension | grant-local 责任主体、guardian / controller 审批关系；使用 `accountability_required`、`approval_relation`、`approval_principal_ids` 等已注册字段。 | `ak.profile.constraint.claim_based.v1` |
+| `claim_based` | `approval` | extension | 提交前审批，按 §9.2 逐票验证 ApprovalSignature。 | `ak.profile.constraint.approval_workflow.v1` |
 | `confidentiality` | `encryption` | extension | 强制加密、key 轮换、key issuer。 | `ak.profile.constraint.encryption_requirement.v1` |
 | `confidentiality` | `visibility` | extension | 对象 / 消息可见性裁剪、`redacted_history_allowed`。 | `ak.profile.constraint.visibility_control.v1` |
 
-> v1 共 8 个 typed family，core 与 extension 的必选归属以本表为准，narrow-scoped 子类作为可选 `constraint_subkind` 表达：`edit_window` / `redact_window` / `window` / `session` 走 `temporal` (constraint_subkind 标记)；`container_move` 走 `scope_limitation`；Applet registration grant 绑定走 `authority_control` (`constraint_subkind=applet_authority`)；`rate_limiting` / `resource_limit` 走 `quota` (`constraint_subkind=rate` / `resource`)；`approval_workflow` / `accountability` 走 `claim_based` (`constraint_subkind=approval` / `accountability`)；其中通过 claim 表达 responsible / guardian / controller 的凭证条件仍走 `constraint_subkind=claim`，不会取代独立的 grant-local `constraint_subkind=accountability`。device/session binding **不是 claim_based 的独立 constraint_subkind**，并入 `constraint_subkind=claim`，通过 claim issuer = accepted PCR device 表达；`encryption_requirement` / `visibility_control` 走 `confidentiality` (`constraint_subkind=encryption` / `visibility`)。底层字段或 constraint_subkind 值——`recurrence` / `max_session_duration_ms` / `condition.kind` / `required_claims[]` 等都是合法字段（见 §3 / §4 / §10）。canonical 8 family：`temporal` / `field_access` / `kind_restriction` / `scope_limitation` / `authority_control` / `quota` / `claim_based` / `confidentiality`。
+> v1 共 8 个 typed family，core 与 extension 的必选归属以本表为准，narrow-scoped 子类作为可选 `constraint_subkind` 表达：`edit_window` / `redact_window` / `window` / `session` 走 `temporal` (constraint_subkind 标记)；`container_move` 走 `scope_limitation`；Applet registration grant 绑定走 `authority_control` (`constraint_subkind=applet_authority`)；`rate_limiting` / `resource_limit` 走 `quota` (`constraint_subkind=rate` / `resource`)；审批统一使用 `claim_based` 的 `approval` 子类。用于证明关系的独立凭证仍使用 `claim`，不能替代审批票。device/session binding **不是 claim_based 的独立 constraint_subkind**，并入 `constraint_subkind=claim`，通过 claim issuer = accepted PCR device 表达；`encryption_requirement` / `visibility_control` 走 `confidentiality` (`constraint_subkind=encryption` / `visibility`)。底层字段或 constraint_subkind 值——`recurrence` / `max_session_duration_ms` / `condition.kind` / `required_claims[]` 等都是合法字段（见 §3 / §4 / §10）。canonical 8 family：`temporal` / `field_access` / `kind_restriction` / `scope_limitation` / `authority_control` / `quota` / `claim_based` / `confidentiality`。
 
 未注册的 `constraint_kind` 或未注册的 `(constraint_kind, constraint_subkind)` 组合 MUST fail closed。新增 family / constraint_subkind 必须先在本表登记，并在 grant-constraint schema 的 `constraint_kind` 与 `constraint_subkind` enum 中注册。
 
 ### 2.3 evaluation_class 分类
 
-每个 `constraint_kind` 的 canonical `evaluation_class`。授权评估器 MUST 按此分类决定缓存键；实现声明的 `evaluation_class` 与 canonical 不一致时 MUST 视作不一致 conformance 错误。
+验证方 MUST 根据 `constraint_kind`、适用的 `constraint_subkind` 与本表列出的实际依赖推导评估类别。无法证明依赖时不得通过缓存返回允许。实现 MAY 对可缓存项重新求值，MUST NOT 减少应检查的依赖。
 
 | (constraint_kind, constraint_subkind) | canonical evaluation_class | 缓存键建议 | 备注 |
 | --- | --- | --- | --- |
@@ -102,8 +101,7 @@ v1 提供 **8 个 constraint family**。某些 family 内通过 `constraint_subk
 | `quota` (`constraint_subkind=resource`，`blob_max_bytes` 单次) | `stateless` | 单次操作的字节计数无需历史 | |
 | `quota` (`constraint_subkind=resource`，`max_resource_count` / `max_total_blob_bytes` 累计) | `external` | 不可缓存 | 必须查 scope 内累计 |
 | `claim_based` (`constraint_subkind=claim`) | `external` | 不可缓存 | 必须查 claim issuer revocation 状态 |
-| `claim_based` (`constraint_subkind=approval`) | `external` | 不可缓存 | 等待 approval event |
-| `claim_based` (`constraint_subkind=accountability`) | `grant_local` | (grant_id) | guardian / responsible 在 grant 中声明 |
+| `claim_based` (`constraint_subkind=approval`) | `external` | 不可缓存 | 逐票核对当前资格、原签、目标、时窗及 nonce，含监护人和控制者审批 |
 | `claim_based` (`constraint_subkind=claim`，device/session binding 子情形：claim issuer = accepted PCR device) | `realm_state` | (realm_id, source_commit_ref, actor_device_id) | device/session binding 不是独立 constraint_subkind（见 §2.2），它是 `constraint_subkind=claim` 的子情形；当需校验设备 / session 状态（来自 principal control stream）时该子判定为 `realm_state` |
 | `confidentiality` (`constraint_subkind=encryption`，纯静态声明：`encryption_required` / `min_encryption_level` / `plaintext_fallback_allowed` / `audit_trail_required` / `approved_key_issuer_ids` 列表成员比较) | `stateless` | (constraint_digest, op_target) | 仅做布尔标志与 issuer 列表集合比较，不读取 Realm state |
 | `confidentiality` (`constraint_subkind=encryption`，依赖 scope 加密态：需对照 scope 的 MLS 激活状态或当前 MLS key schedule 的判定) | `realm_state` | (realm_id, source_commit_ref) | 仅这些依赖项走 slow path |
@@ -112,11 +110,11 @@ v1 提供 **8 个 constraint family**。某些 family 内通过 `constraint_subk
 落地要点：
 
 - 8 family（按 constraint_subkind 展开后约 14 行）中接近一半是 `external` / `realm_state`——这是大型授权图不可整体缓存的根因。fast path（仅 `stateless` + `grant_local`）SHOULD 用于读取 marker、reaction 等低风险动作；写入与高风险动作 MUST 跑完整集合。
-- `evaluation_class` 同时承担 lint 锚点：实现声明的依赖与 canonical 不一致时，conformance lint MUST 报错。
+- 每次授权都必须核实贡献祖先的当前有效性。任何一条依赖发生撤销、失效或缺证，旧缓存结果 MUST NOT 继续为该链提供权限。
 
 ### 2.4 字段扁平化与未来嵌套化（normative for new fields）
 
-v1 constraint object 上 approval / accountability / claim 相关字段是扁平结构（`approval_required` / `approval_mode` / `approval_principal_ids` / `approval_relation` / `accountability_required` / `guardian_approval_required` / `controller_approval_required` 等），简化 schema 验证。
+审批约束在同一对象上使用 `approval_required`、`approval_principal_ids`、`approval_relation`、`approval_threshold` 与可选的 `timeout_ms`。责任关系只分类显式名单，不能产生新的候选人。
 
 **新字段命名规则（normative，对扩展 profile 适用）**：扩展 profile 引入新的 approval / claim / accountability 子字段时，应避免展开成新顶层 flat field。新字段若在概念上属于现有 family，MUST 通过以下两种路径之一表达：
 
@@ -364,7 +362,7 @@ grant 内的预算失败只关闭该授权路径。issuer 自身会话策略的�
   "authority_regrant_allowed": false
 }
 ```
-普通 `authority_control` 的 `allow` 规则可以用 `authority_path_ids` 限定下一次签发的完整路线。例如 A 直授给 B，B 再签给 C，B 使用的父规则应声明 `[A, B]` 才能精确匹配；仅声明 `[B]` 不匹配。此处字母代表各签发者的 DID core id。字段省略或空数组表示该规则没有附加路径限制。
+普通控制只在剩余深度允许时产生签发权。接纳与持续行使都必须验证完整主体和实际贡献的祖先，见 §7.4。
 
 ### 7.2 再授权范围
 
@@ -395,7 +393,7 @@ Applet install 签发的每个 `ak.capability.grant` MUST 携带以下规范约�
 
 轻量 Ghost 创建 Grant 的 `authority_control.applet_authority` 还必须携闭合 `ghost_external_namespace`，逐字绑定 `protocol` 和 `instance_id`；子授权不得放宽该绑定。创建 Event 自身以 Service `actor_id` 执行，Grant 的 `executed_by` 约束与该 Service 比较。
 
-该约束只表达 grant-local 绑定，所以 canonical `evaluation_class=grant_local`。授权 verifier 仍 MUST 解析 `applet_id` 指向的 accepted registration，展开 `registration_epoch` evidence，并验证 grant resource selector、Event `scope_ref`、Event `executed_by` 与 registration 的当前有效 key/material 一致；这一步不得因 grant-local 分类而跳过或缓存为永远有效。未登记的 `constraint_kind` MUST fail closed。
+该约束只表达 grant-local 绑定，所以 推导出的评估类别为 `grant_local`。授权 verifier 仍 MUST 解析 `applet_id` 指向的 accepted registration，展开 `registration_epoch` evidence，并验证 grant resource selector、Event `scope_ref`、Event `executed_by` 与 registration 的当前有效 key/material 一致；这一步不得因 grant-local 分类而跳过或缓存为永远有效。未登记的 `constraint_kind` MUST fail closed。
 
 Service parent 下放到其 accepted Bot 或受管网关 terminal child 时，唯一允许的 executor 重绑定按 [managed-governance §4](./managed-governance.md) 执行：parent 绑定 Service，child 绑定自己的完整 realm ActorId subject，Applet／epoch 保持相同，逐条证明管理归属／role／所属 Realm／scope。不能复制 Service executor 给 Realm actor child，也不能把两条 binding 叠加当作继承；除此特定转换，所有约束继续普通收窄。业务授权引用的 grant subject 与 binding executor **MUST** 都等于实际 producer（有 `Event.executed_by` 时取它，否则取 `Event.actor_id`）。
 
@@ -406,15 +404,12 @@ Service parent 下放到其 accepted Bot 或受管网关 terminal child 时，�
 fail closed。这些规则与 [`capabilities.md` §10.1](./capabilities.md) 的收窄约束表叠加生效
 （先过 §10.1 的 actions/resources/window 收窄，再过本节字段规则）。
 
-**完整签发路径（`authority_path_ids`）**
+**逐边验证签发依据**
 
-对普通 grant parent 上适用于本次动作的正向路径规则，接纳与持续求值 MUST 使用相同的比较：
+验证方在同一授权时点按具体动作和资源确定每条贡献分支。GrantId 仅用于定位。每条边都必须验证父授权的完整 `subject` 与子授权的 `issuer_actor_id` 相等，并核验根及代次、历史接纳顺序、有效期、撤销、剩余深度和动作资源覆盖。不得按裸 DID、去重后的主体集合或缓存的深度推定资格。
 
-1. 在同一授权 cut，按具体 `(action, resource)` 找出实际贡献的每条父路线。每条边先验证父记录、合法根及代次、父 `subject` 与子 `issuer_actor_id` 的完整 ActorId 相等，以及既有状态、顺序和深度要求。GrantId 只定位记录。缺失来源且无法确定它是否贡献时，该依据为 unknown。
-2. 每条路线从已接纳的根直授 grant 的实际 `issuer_actor_id` 开始，沿该支顺序列出签发者，直到本次子 grant 的 `issuer_actor_id`（含）。子 grant 的收件人不计入。根控制人转移后仍取原直授记录的签发者。每项取已验证 ActorId 的签发主体 DID：account 取 `account_id.principal_id`，service 取 `service_id`，realm 取 `realm_actor_id.principal_id`。账号的 Station 和 Realm actor 所属 Realm 仍参与完整 ActorId 校验。
-3. 非空声明 MUST 与这条路线等长且逐项相等，保留重复 DID。不得按包含、前后缀、排序或去重比较。每个贡献父来源的适用声明须在经过它的每条贡献路线上分别满足；不可拼接分支或只取其中一支。已证明仅覆盖其它动作或资源的来源不参与本项判断。
-4. 规则约束携带它的父 grant 被用来签发子 grant 的那条边。接纳更深的后代或消费已接纳 grant 时，沿当前有效来源在各自原边复核，比较到该边子 grant 的签发者为止。末端 grant 自身携带的路径声明留待它作为父来源时检查。子 grant 新声明的路径不能覆盖或解除祖先原边上的检查。
-5. 已证实不匹配时，接纳 MUST 拒绝且零写入；证据缺失时 MUST 保留 unknown，按既有依赖处理且不得接纳。持续求值时，不匹配或 unknown 均不能提供该条正向授权；其它独立完整授权和全局拒绝规则仍按 §15 求值。路径匹配只满足这一项，仍须通过其它授权检查。
+签发子授权时，与父授权相比，动作和资源只能保持或收窄，业务约束不得放宽。各贡献祖先的有效限制必须同时满足，整条链总深度不超过 4。无法证明依赖时不得接纳或写入。持续行使时，缺证、已撤销、过期或约束不满足的分支不得提供正向权限，独立授权与全局拒绝仍按 §15 求值。
+入口收到退役字段或已移除子类时 MUST 按 `schema_violation` 拒绝。保留历史原签字节与既有提交，不得删字段后重解、重签或推定等价。自身或任何必要祖先不满足当前闭合合同时，整条链不得用于行使或转授。恢复权限需要按现行合同重新签发。
 
 **`authority_regrant_allowed`**：
 
@@ -439,15 +434,9 @@ fail closed。这些规则与 [`capabilities.md` §10.1](./capabilities.md) 的�
 
 签发 Ghost 读取时，每个管理员来源都必须有普通控制。任一控制剩余深度有限或未显式允许再授权时，子授权必须有上述显式终端控制。仅当所有控制都显式允许再授权且均未指定剩余深度时才可省略，仍须遵守总深度上限、作用域、路径及有效期。深度耗尽的来源本身始终拒绝。
 
-**`authority_scope`（三值）**：取值 ∈ `{narrowing_only, same_scope, custom}`，reducer 校验规则：
+**范围收窄**
 
-| 值 | 校验规则 |
-| --- | --- |
-| `narrowing_only`（缺省） | child 的 `actions[]` MUST ⊊ 或 ⊆ parent，`resources[]` MUST 是 parent 的 selector-narrowing 子集，且 child `constraints[]` MUST 至少与 parent 等严（含 parent 全部 deny/quarantine/require_review，MAY 增更严 allow）。等同 §10.1 的默认收窄语义。 |
-| `same_scope` | child 的 `actions[]` MUST = parent（逐元素相等集合），`resources[]` MUST 与 parent selector 等价（既不放宽也不收窄），`constraints[]` MUST ⊇ parent 约束集。用于“原样再授权但不扩权”的场景（如授予 standby principal）。任一维度不等价 MUST 返回 `schema_violation`（`reason="已退役范围不匹配码"`）。 |
-| `custom` | 必须由声明该值的 extension profile 定义完整收窄判据；未声明对应 profile 的 reducer **MUST fail closed**（`schema_violation`，`reason="已退役自定义范围码"`），MUST NOT 把 `custom` 当作 `narrowing_only` 的别名放行。 |
-
-未注册的 `authority_scope` 值 MUST fail closed。v1 **没有** `scope_expansion_allowed` 开关：[`capabilities.md` §10.1](./capabilities.md) 的收窄不变量是无条件的，一个只允许取 `false` 的 wire boolean 不表达任何可行使语义，只会给 producer 一个可写错的字段。需要 scope 扩展语义的 profile MUST 注册 `authority_scope="custom"` 并自行定义上界来源。
+[再授权收窄不变量](./capabilities.md) 对所有普通转授无条件生效。验证方必须证明每个子动作和资源均由其实际贡献来源覆盖。不得通过调用方自选的比较方式放宽范围。
 
 所有 `ak.capability.grant` 都必须携带非空、类型化的 `issuer_authority_refs[]`；因此不存在可选的
 “要求 parent ref”开关。grant ref 本身就是显式的上游 authority 边，供 §10.2 前态／深度与 §10.3
@@ -528,7 +517,7 @@ quota-only、未知条件或 authority/identity 不可证的准备 MUST 在任�
 
 批准人资格 MUST 按目标动作登记的管理或业务 capability 校验，包括 §9.2.2 规定的例外资格。
 
-v1 的 approval constraint 只有一种模式：`approval_mode="before_commit"`——目标写入在被批准之前 MUST NOT 生效（§9.2.7）。
+所有审批必须在目标提交前完成。目标写入在满足全部独立审批要求前 MUST NOT 生效（§9.2.7）。
 
 ```json schema=schemas/grant-constraint.schema.json
 {
@@ -757,7 +746,7 @@ Device PCR／H 资格原件或其它私审计。后续 change 由已信 oldG 的
    Event 与 operation target 相同；不得用 Event.created_at、第一次接收时间或当前墙钟起算。
    过期票不能计 quorum、消费 nonce或生成成功审计；以 `claim_required` reason=`approval_required`
    零写入拒绝，approver 必须新 nonce 重签。溢出或无法解释 duration 同样不能放行。
-6. v1 的 `approval_mode` 只有 `before_commit` 一种。
+6. 所有适用审批须在目标提交前满足。存在 `timeout_ms` 时，目标提交时刻不得晚于本票 `approved_at` 加该时长，等于上界仍有效。
 
 > **理由**: 没有 nonce 与完整 canonical input 绑定时,attacker 可以收集 approver 一次合法批准的签名，把它附加到任意 body hash 相同但语义不同的请求中(canonical hash 碰撞 / 上下文混淆),或把它跨 Realm / 跨 grant 重放。固定 input 集合 + nonce 是 Authority forgery 防线的必要条件。把被签字节写成逐字节公式，是因为两份实现按同一张字段表各自拼字节会得到互不验证的签名，而两边都能声称合规——那不是功能缺失，是安全原语不可互操作。
 
@@ -802,10 +791,10 @@ MUST NOT 互用 nonce，也 MUST NOT 把一方的满足自动换算成另一方�
 - `agent_key_approval_evidence.approval_event` MUST 解析到一条**已登记且已接纳**的 Agent
   confirmation Event。只有存在真实 producer 与正文来源的 provenance 支才保留。
 
-#### 9.2.7 审批模式是封闭单值（normative）
+#### 9.2.7 提交前审批（normative）
 
-`approval_mode` 的值集恰为 `{"before_commit"}`。v1 没有第二种审批模式，也没有任何「先立提案对象、
-再批准该对象」的路径：审批绑定的目标只能是 §9.2.3 的两支之一。已被移除的提案模式字段与
+v1 的所有审批均须在提交前完成，不存在先创建提案对象、
+再批准该对象的路径。审批目标只能是 §9.2.3 的两支之一。已移除的提案模式字段与
 绑定名由 [`forbidden-wire-fields.json`](../../artifacts/registry/forbidden-wire-fields.json)
 `hard_reject`，MUST NOT 以任何 `constraint_subkind=approval` 字段 或 evidence 成员
 重新出现。`approval_threshold` / `timeout_ms` 保留；没有独立 proposal 状态的 v1 不定义
@@ -900,7 +889,9 @@ v1 还有第二个、独立的审批要求来源：Realm 治理面登记的 `pol
   "effect": "allow"
 }
 ```
-## 11. 责任约束（claim_based, constraint_subkind=accountability）
+## 11. 责任关系与审批（claim_based, constraint_subkind=approval）
+
+监护人和控制者审批均使用 `approval_required=true`，对应 `approval_relation` 为 `guardian` 或 `controller`。唯一候选人来源为本授权的 `approval_principal_ids`。名单缺失、无法证明资格、无合格主体、阈值超过合格人数或有效票不足均不得放行。需要实际关系或独立确认的领域还须独立验证，缺失或绑定不符即拒绝。`approval_required=false` 仅免当前层要求，不影响治理审批或另一条适用授权。每层分别按 §9.2 计票。
 
 ### 11.1 责任方
 
@@ -908,7 +899,8 @@ v1 还有第二个、独立的审批要求来源：Realm 治理面登记的 `pol
 {
   "constraint_kind": "claim_based",
   "constraint_subkind": "approval",
-  "effect": "allow",
+  "effect": "require_review",
+  "approval_required": true,
   "approval_relation": "guardian",
   "approval_principal_ids": [
     "ak:did_core:webvh:z2vHtethmmzFY86zLhnqXP4rr"
@@ -922,6 +914,7 @@ v1 还有第二个、独立的审批要求来源：Realm 治理面登记的 `pol
   "constraint_kind": "claim_based",
   "constraint_subkind": "approval",
   "effect": "require_review",
+  "approval_required": true,
   "approval_relation": "guardian",
   "approval_principal_ids": [
     "ak:did_core:webvh:z82PFJkUuQZejFmNvW4u3ZU59",
@@ -1169,8 +1162,6 @@ function matches_temporal(operation, constraint):
         result = and3(result, predicate_recurrence(now, skew, constraint.recurrence))
     if constraint.max_duration_ms is not None or constraint.max_session_duration_ms is not None:
         result = and3(result, predicate_verified_session_budget(operation, constraint, now))
-    if constraint.expires_after_ms is not None:
-        result = and3(result, unknown)  # approval expiry is not a temporal session anchor
 
     window = null
     if operation.action == "ak.message.revise.own":
@@ -1223,7 +1214,7 @@ function budget_interval(anchor, duration_ms, now):
     return unknown
 ```
 
-预算 helper 的名字表示§3.2逻辑事实，不是新增 wire 成员；精确 verification time 是 earliest=latest 的退化范围。完整输入形状／来源先验证，伪造或不一致的事实不得靠短路跳过。`only_session_budget_predicates` 表示存在 max_session_duration_ms，且无 max_duration_ms、not_before、expires_at、recurrence、expires_after_ms 或当前 action 适用的 object window；其它 temporal predicate 存在时继续独立求值，sessionless 分支中的初始 match 只是 AND 单位元。session 已被撤销／终结、账号／设备／Agent 不再有效时，独立认证与当前授权 gate 直接拒绝，不依赖本 predicate 的 effect，也不由 unrestricted grant 复活。
+预算 helper 的名字表示§3.2逻辑事实，不是新增 wire 成员；精确 verification time 是 earliest=latest 的退化范围。完整输入形状／来源先验证，伪造或不一致的事实不得靠短路跳过。`only_session_budget_predicates` 表示存在 max_session_duration_ms，且无 max_duration_ms、not_before、expires_at、recurrence 或当前 action 适用的 object window；其它 temporal predicate 存在时继续独立求值，sessionless 分支中的初始 match 只是 AND 单位元。session 已被撤销／终结、账号／设备／Agent 不再有效时，独立认证与当前授权 gate 直接拒绝，不依赖本 predicate 的 effect，也不由 unrestricted grant 复活。
 
 `operation.target.created_at` MUST 来自 reducer 已验证的 canonical target object / Event，不得信任调用方另传的同名字段。目标不存在、`created_at` 不可验证、duration 无法解析或 UTC 加法溢出时 MUST fail closed。window 是从 target `created_at` 起算的闭区间上界；在 `deadline + skew` 之后不匹配。普通 `not_before` / `expires_at` / `recurrence` 与 object window 同时存在时全部按 AND 求交，伪码不得因 recurrence 命中而提前 `return true` 跳过 edit / redact window。
 
@@ -1343,7 +1334,7 @@ cache 依赖不是一个 producer constraint。reducer MUST 按 [capabilities §
 
 core 的必选归属维持§2.2：六个 core family 包含 temporal 普通窗口、window、session 及 quota.rate；机读下限由 `conformance-profiles.json` 的对应 required kinds／subkinds 表达。family 存在、字段可反序列化、全部拒绝或只有负例测试均不等于完整支持。支持声明及 verified conformance 证据 MUST 同时覆盖该实现角色负责的合法正向行为、拒绝／unknown 边界和真实 consumer；普通客户端不因此继承 Station 接纳／外部事实 authority 的全部义务。
 
-session duration、condition、authority scope／path 等需要已验证事实或领域判据时，实现 MUST 将事实绑定本次实际主体、目标和验证上下文；缺事实按§15.0处理，不从 grant 存在推定条件满足，不信任 caller 自报起点或会话状态。`expires_after_ms` 的 approval 期限仍属审批合同，不能未经登记当作普通 temporal session 的替代锚点。未完成正向消费的实现必须如实保留 conformance 缺口，MUST NOT 用 unknown 拒绝结果领取完整支持信用。
+session duration、condition、转授覆盖与祖先依赖 等需要已验证事实或领域判据时，实现 MUST 将事实绑定本次实际主体、目标和验证上下文；缺事实按§15.0处理，不从 grant 存在推定条件满足，不信任 caller 自报起点或会话状态。`timeout_ms` 的 approval 期限仍属审批合同，不能未经登记当作普通 temporal session 的替代锚点。未完成正向消费的实现必须如实保留 conformance 缺口，MUST NOT 用 unknown 拒绝结果领取完整支持信用。
 
 field_access 的 admit／deny 与§16.2.1的敏感读输出是两项独立义务。输出方必须在交付明文前完成规定的处理；无法执行指定 hash／redact 时按原规则 omit，无法确定输出责任或安全投影时拒绝相关读取。E2EE 场景的明文成员侧承担输出处理，不要求无明文的 Station 伪造敏感值转换。不得把共享 matcher 的 Allowed 直接当作“敏感投影已完成”。
 
@@ -1406,7 +1397,8 @@ field_access 的 admit／deny 与§16.2.1的敏感读输出是两项独立义务
     {
       "constraint_kind": "claim_based",
       "constraint_subkind": "approval",
-      "effect": "allow",
+      "effect": "require_review",
+      "approval_required": true,
       "approval_relation": "controller",
       "approval_principal_ids": [
         "ak:did_core:webvh:zG3K9Kaj8YcWDiopkdAiWoCxY"
@@ -1547,7 +1539,7 @@ Grant envelope 字段、签名规则与必填性以
 }
 ```
 Child grant MUST 等于或窄于其 issuer-authority grants。`max_authority_depth`、
-`authority_path_ids`、`authority_regrant_allowed` 见 §7.1。
+`authority_regrant_allowed` 与 `max_authority_depth` 见 §7.1 和 §7.4。
 
 #### 20.3.5 Container Event Scope Constraint
 

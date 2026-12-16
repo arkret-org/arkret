@@ -1308,6 +1308,41 @@
       }
     },
     {
+      "operation_id": "ak.gate.account.device_pairing.command.propose.v1",
+      "success_shape_kind": "typed_response",
+      "request": {
+        "schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_propose_request_body",
+        "schema_kind": "object",
+        "required": [
+          "device_pairing_request_id",
+          "pairing_code",
+          "candidate"
+        ],
+        "properties": [
+          "device_pairing_request_id",
+          "pairing_code",
+          "candidate"
+        ],
+        "closed": true
+      },
+      "response": {
+        "schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_status_response_body",
+        "schema_kind": "object",
+        "required": [
+          "state"
+        ],
+        "properties": [
+          "state",
+          "device_id",
+          "authorized_event_id",
+          "candidate",
+          "candidate_digest",
+          "candidate_pop_signature"
+        ],
+        "closed": true
+      }
+    },
+    {
       "operation_id": "ak.gate.account.read.onboarding.v1",
       "success_shape_kind": "typed_response",
       "response": {
@@ -1445,7 +1480,47 @@
         "properties": [
           "state",
           "device_id",
-          "authorized_event_id"
+          "authorized_event_id",
+          "candidate",
+          "candidate_digest",
+          "candidate_pop_signature"
+        ],
+        "closed": true
+      }
+    },
+    {
+      "operation_id": "ak.gate.account.device_pairing.command.confirm.v1",
+      "success_shape_kind": "typed_response",
+      "request": {
+        "schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_confirm_request_body",
+        "schema_kind": "object",
+        "required": [
+          "device_pairing_request_id",
+          "pairing_code",
+          "candidate_digest",
+          "candidate_pop_signature"
+        ],
+        "properties": [
+          "device_pairing_request_id",
+          "pairing_code",
+          "candidate_digest",
+          "candidate_pop_signature"
+        ],
+        "closed": true
+      },
+      "response": {
+        "schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_status_response_body",
+        "schema_kind": "object",
+        "required": [
+          "state"
+        ],
+        "properties": [
+          "state",
+          "device_id",
+          "authorized_event_id",
+          "candidate",
+          "candidate_digest",
+          "candidate_pop_signature"
         ],
         "closed": true
       }
@@ -1622,7 +1697,9 @@
           "mls_group_id",
           "content_backup_source",
           "producer_device_evidence",
-          "producer_agent_evidence"
+          "producer_agent_evidence",
+          "endpoint_auth_bundles",
+          "service_resolutions"
         ],
         "closed": true
       },
@@ -4003,7 +4080,8 @@
           "state",
           "expires_at",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "current_endpoint_auth_bundle"
         ],
         "properties": [
           "schema",
@@ -4029,7 +4107,8 @@
           "rejection_reason_code",
           "expires_at",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "current_endpoint_auth_bundle"
         ],
         "closed": true
       }
@@ -4089,7 +4168,8 @@
           "state",
           "expires_at",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "current_endpoint_auth_bundle"
         ],
         "properties": [
           "schema",
@@ -4115,7 +4195,8 @@
           "rejection_reason_code",
           "expires_at",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "current_endpoint_auth_bundle"
         ],
         "closed": true
       }
@@ -4665,7 +4746,9 @@
           "current_signer_evidence",
           "verified_birth",
           "verification_method",
-          "authorized_event_id"
+          "authorized_event_id",
+          "endpoint_auth_bundle_id",
+          "endpoint_auth_bundles"
         ],
         "closed": true,
         "variants": [
@@ -4721,7 +4804,10 @@
               "principal_control_realm_id",
               "verification_method",
               "authorized_event_id",
-              "current_signer_evidence"
+              "current_signer_evidence",
+              "current_key_authorization",
+              "endpoint_auth_bundle_id",
+              "endpoint_auth_bundles"
             ],
             "properties": [
               "projection_kind",
@@ -4729,7 +4815,10 @@
               "principal_control_realm_id",
               "verification_method",
               "authorized_event_id",
-              "current_signer_evidence"
+              "current_signer_evidence",
+              "current_key_authorization",
+              "endpoint_auth_bundle_id",
+              "endpoint_auth_bundles"
             ],
             "closed": true
           }
@@ -8805,6 +8894,78 @@
             "closed": true
           }
         ]
+      }
+    },
+    {
+      "operation_id": "ak.self.endpoint_reconfirmation.command.register.v1",
+      "success_shape_kind": "schema_resource",
+      "request": {
+        "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_register_request_body",
+        "schema_kind": "object",
+        "required": [
+          "candidate"
+        ],
+        "properties": [
+          "candidate"
+        ],
+        "closed": true
+      },
+      "response": {
+        "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_response_body",
+        "schema_kind": "object",
+        "required": [
+          "candidate",
+          "current_endpoint_auth_bundle",
+          "candidate_digest"
+        ],
+        "properties": [
+          "candidate",
+          "current_endpoint_auth_bundle",
+          "candidate_digest",
+          "candidate_pop_signature"
+        ],
+        "closed": true
+      }
+    },
+    {
+      "operation_id": "ak.self.endpoint_reconfirmation.command.exchange.v1",
+      "success_shape_kind": "schema_resource",
+      "request": {
+        "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_exchange_request_body",
+        "schema_kind": "object",
+        "required": [
+          "account_id",
+          "endpoint_subject",
+          "issued_at",
+          "nonce",
+          "holder_signature"
+        ],
+        "properties": [
+          "account_id",
+          "endpoint_subject",
+          "issued_at",
+          "nonce",
+          "holder_signature",
+          "candidate_digest",
+          "candidate_pop_signature"
+        ],
+        "closed": true
+      },
+      "response": {
+        "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_response_body",
+        "schema_kind": "object",
+        "required": [
+          "candidate",
+          "current_endpoint_auth_bundle",
+          "candidate_digest"
+        ],
+        "properties": [
+          "candidate",
+          "current_endpoint_auth_bundle",
+          "candidate_digest",
+          "candidate_pop_signature"
+        ],
+        "closed": true
       }
     }
   ]

@@ -16,6 +16,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from tools.generators.regenerate_agent_authority_evidence_fixture import BIRTH_MULTIBASE, sign_birth
+
 ARTIFACTS = ROOT / "spec/v1/artifacts"
 FIXTURES = ARTIFACTS / "fixtures"
 REGISTRY = ROOT / "tools/data/registries/resolution-commitment-pointer-registry.json"
@@ -196,7 +198,7 @@ def recalc_event_case(case: dict[str, Any]) -> None:
 
 def agent_vector() -> dict[str, Any]:
     # Identity DID §6: did:key has a synthetic position and no version log.
-    multikey = "z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
+    multikey = BIRTH_MULTIBASE
     did = "did:key:" + multikey
     digest = hashlib.sha256(did.encode("utf-8")).hexdigest()
     return {
@@ -261,6 +263,19 @@ def main() -> None:
     old_requested_digest = requested["expected_digest"]
     new_requested_digest = "sha256:" + hashlib.sha256(canonical(requested_preimage).encode("utf-8")).hexdigest()
     agent = replace(agent, old_requested_digest, new_requested_digest)
+    # Runtime PoP is signed over the complete target including the Agent DID.
+    # This fixed conformance seed is separate from the immutable birth key.
+    claim = next(case for case in agent["cases"] if "claim" in case)
+    key = Ed25519PrivateKey.from_private_bytes(bytes(range(1, 33)))
+    if key.public_key().public_bytes_raw() != base64.urlsafe_b64decode(claim["claim"]["public_key"]["key"] + "="):
+        raise ValueError("runtime PoP conformance key changed")
+    signed = key.sign(claim["canonical_transcript_json"].encode("utf-8"))
+    agent = replace(agent, claim["claim"]["proof_of_possession"]["signature"],
+                    base64.urlsafe_b64encode(signed).decode("ascii").rstrip("="))
+    for case in agent["schema_validation_cases"]:
+        if case["name"] == "runtime_claim_rejects_key_id":
+            case["instance"]["public_key"]["verification_method"] = (
+                vectors["agent_inception"]["commitment"]["did"] + "#" + BIRTH_MULTIBASE)
     documents["agent-vectors-fixture.json"] = agent
 
     content = documents["content-bound-event-id-fixture.json"]
@@ -271,6 +286,7 @@ def main() -> None:
     ).replace(old_agent_core, vectors["agent_inception"]["projected_core_id"])
     genesis = json.loads(first["digest_preimage_canonical_bytes_utf8"])
     genesis["authorization_ref"] = "ak.authority.owned_agent_birth_anchor.v1"
+    genesis["payload"]["birth_anchor_assertion"] = sign_birth(genesis, new_requested_digest)
     first["digest_preimage_canonical_bytes_utf8"] = canonical(genesis)
     recalc_event_case(first)
     second = by_name["agent_provision_declares_the_frozen_genesis_realm_id"]

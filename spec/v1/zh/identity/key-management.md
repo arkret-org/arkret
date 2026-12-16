@@ -184,7 +184,15 @@ agent key 行使的 capability grant 无论 action 风险级别都与其它主�
 
 Agent runtime 使用 `ak.gate.account.session_grant.command.issue.v1` 的 `agent_key_proof` 分支。它必须提供精确 `agent_key_authorization_event_id` 和 DPoP holder proof。owning Account Authority 使用已登记的 service 身份，向原账号站的 `ak.self.agent.resource.get.v1` 取得经认证的 `issuer` 投影。投影同一截点交付完整 Agent／主人 Account、PCR、已验证的出生对象 `verified_birth`（accepted provision 和 genesis ref 及出生承诺摘要）、lifecycle、控制修订、当前授权 Event 与 covering Commit，以及 `current_signer_evidence`（其内含 `signer_resolution_evidence_id` 与六成员 `authenticated_signer_evidence`，不在同级重复 `signer_resolution_evidence_id`）。Station 只有验证出生来源和当前有效授权后才交付。发行方 MUST 核对调用角色和目标、身份、授权引用、scope、audience、expiry、method、raw key、当前账号状态及本次 Runtime proof 和 DPoP。出生 scope 原文不向发行方或 Runtime 交付。首签请求不携 `requested_scope_disclosure`。会话 ceiling 取本次请求、当前原签 key scope、已登记的实际资源授权路径和各独立当前门的交集。无法证明当前有效来源则拒绝。原发行账本处理 exact replay，资源侧每次使用重验 exact authorization；签发响应与撤销交错时，旧授权的凭据不得通过资源门。正常会话续签不要求主人在线。
 
-`ak.self.agent.resource.get.v1` 根据认证角色返回必填 `projection_kind` 的三个封闭响应。主人 `controller` 取得管理视图与同截点控制前态；已登记发行方取得 `issuer` 视图；有效的 holder-bound Agent 会话取得 `runtime_self` 的最小证据视图。三个视图（`key_state`、`agent_issuer_view`、`agent_runtime_self_view`）均只在 `current_signer_evidence` 内部携带唯一 `signer_resolution_evidence_id`，不再携带同级重复字段。该自读权绑定 session 的完整 Agent Account、原账号站、method 与 exact 当前授权 Event，属于自身 Account Station 最小自读合同，不要求 Runtime 拉取或回放便携历史闭包 `agent_authority_state_evidence`。它不依赖业务 grant、MLS 或已有 signer evidence。响应仅含 Agent Account、PCR、method、当前授权引用及 `current_signer_evidence`。其他角色的私有字段不得混入。错误主体按不可枚举边界拒绝；旧凭据不得取得新授权证据。Runtime MUST 校验 `agent_account_id`（含原账号站）、`principal_control_realm_id`、`verification_method`、`authorized_event_id`，以及 `current_signer_evidence.authenticated_signer_evidence` 的 `signer_kind`、`subject_id`、`verification_method`、解码后的 32 字节本地 raw key 与 `authority_commit_id`（即 `ak.agent.key.authorize` 的 covering StreamCommit，而非后续 `control_commit_id`），并重算 `signer_resolution_evidence_id` 逐字比对，然后原子持久化再签普通 Event 或发布 MLS KeyPackage。通用 Agent 视图分离 lifecycle、readiness 与 presence。主体级 readiness 仅使用 `runtime_key_missing` 表达缺少有效 key。
+`ak.self.agent.resource.get.v1` 根据认证角色返回必填 `projection_kind` 的三个封闭响应。主人 `controller` 取得管理视图与同截点控制前态；已登记发行方取得 `issuer` 视图；有效的 holder-bound Agent 会话取得 `runtime_self` 的最小证据视图。三个视图（`key_state`、`agent_issuer_view`、`agent_runtime_self_view`）均只在 `current_signer_evidence` 内部携带唯一 `signer_resolution_evidence_id`，不再携带同级重复字段。该自读权绑定 session 的完整 Agent Account、原账号站、method 与 exact 当前授权 Event，属于自身 Account Station 最小自读合同，不要求 Runtime 拉取或回放便携历史闭包 `agent_authority_state_evidence`。它不依赖业务 grant、MLS 或已有 signer evidence。响应必须含 Agent Account、PCR、method、当前授权引用、`current_signer_evidence`、`current_key_authorization` 原件、`endpoint_auth_bundle_id` 与精确一项的 `endpoint_auth_bundles`。其他角色的私有字段不得混入。错误主体按不可枚举边界拒绝；旧凭据不得取得新授权证据。Runtime MUST 校验 `agent_account_id`（含原账号站）、`principal_control_realm_id`、`verification_method`、`authorized_event_id`，以及 `current_signer_evidence.authenticated_signer_evidence` 的 `signer_kind`、`subject_id`、`verification_method`、解码后的 32 字节本地 raw key 与 `authority_commit_id`（即 `ak.agent.key.authorize` 的 covering StreamCommit，而非后续 `control_commit_id`），并重算 `signer_resolution_evidence_id` 逐字比对，然后原子持久化再签普通 Event 或发布 MLS KeyPackage。通用 Agent 视图分离 lifecycle、readiness 与 presence。主体级 readiness 仅使用 `runtime_key_missing` 表达缺少有效 key。
+
+**Runtime 自检与换代（normative）。** 启动、续权、换代及受限操作前以本次 holder-bound 会话取得的 `runtime_self` 自检。禁止用自身 PCR 上的 `current_agent` 查询代替，后者仅供普通协作 Realm 内验证方。八项连接配置仅是初次接入坐标，不是授权来源。验证失败不得发言、发布 KeyPackage、读取受限资源或更新本地授权。
+
+- 从独立冻结的完整控制者 Account 出发，按设备生命周期 §8.2.0 重算唯一证明包摘要并核对 ID，验证 SCID、控制历史、连续世代及策略、签发链、候选和签发者双签、当下有效窗口与本地按完整控制者 Account 持久化的高水位。不得接受旧代或同版本异文。
+- `current_key_authorization` 必须为 Full，原件必须是同一 Agent PCR 的 `ak.agent.key.authorize` 及覆盖它的 StreamCommit。以已验证链中签发人类设备的签名钥独立验证控制者原签，以已认证的 Station 服务钥验证 Commit。Event ID 与视图、会话授权引用一致，Commit ID 与 signer evidence 的 authority_commit_id 一致，初次还必须与连接配置两项引用一致。
+- 逐项核对控制者 principal、Agent 主体、key_id、方法、解码后本地 32 字节运行公钥与授权原件、证书及签名证据的对应值。授权中的 endpoint_capability_cert 必须与末张 owned_agent_runtime 证书规范字节一致。以原签 agent_key_scope 的 JCS SHA-256 核对证书摘要，不得用会话或出生范围代替。授权必须尚未到期并覆盖目标站受众。会话可比密钥范围窄，所有动作必须在两者交集内，同时检查资源与约束。
+- 主人换代即围栏旧授权。幸存 Agent 与合格人类设备完成新代双签，由主人提交 supersedes 原授权的新授权。以新的授权 Event ID 换取新会话并重新自读，完整验签且世代严格前进后原子切换高水位和活动授权，不要求重新扫码或导入连接配置。旧证书或旧会话不得再次生效。
+
 
 - **Agent runtime capability 选择与最小服务面（normative）**：唯一机读规则见 `../../artifacts/registry/agent-runtime-scope-registry.json`。初始 provision 按自身 intent 校验完整 floor；新 key authorization 按该次主人原签 `agent_key_scope.actions[]` 的 exact activation_operations 选择 capability，session 继承该 exact accepted key 的选择集。interactive_chat 的 submit、scan、subscribe 任一出现均须完整覆盖该组 mandatory_operations；e2ee 按 registry 要求 KeyPackage upload、read.claim、consume 与 read.disposal，查销钥不得阻塞正常交付。realtime_call 仅由 ICE 配置、定向邀请或媒体令牌兑换激活。激活后，授权和会话必须完整覆盖 ICE 配置、定向邀请、信令发送与订阅。只用通用信令的在线状态、打字提示或流式文本不激活通话能力。使用 SFU 还必须显式具有令牌兑换操作。参与通话必须在当前密钥及会话均具有 `ak.call.join`、`ak.call.signal.send`。发布屏幕共享、端侧录制和端侧转写分别另核 `ak.call.screen_share`、`ak.call.record` 和 `ak.call.transcribe`。不能由少报 session scope、内容 action、runtime attestation、Realm grant 或 participation 取消已选 floor。现行单包 revoke 仍是 device-only；Agent 不构造假 Device。内容读写还必须满足资源的独立合法来源与当前 gate。
 初始 provision 的不完整范围必须在预留／提交前拒绝；key 缺项返回 `failed_precondition` / `agent_key_scope_reauthorization_required`，session 缺项返回 `failed_precondition` / `agent_session_scope_refresh_required`。同一 Agent 的新增范围由主人签新 key authorization 明示，不以出生范围否决。fresh issue 可在该 accepted key 上界内请求新增会话范围；refresh 只继承或收窄 predecessor 的既有范围，不接收新 scope intent。重试返回原结果，不静默扩大旧 key／session。
@@ -336,6 +344,14 @@ gate 的正有效期 MUST 不超过 300 秒；相同 request id 与 canonical in
 
 #### 可复用当前授权
 
+当前 Realm 设备查询使用 `current_realm_device_selector`，仅接受同一冻结请求位置上的 `current_realm_device_signer_key_resolution` 或 `unavailable`。成功时仅返回 `status="resolved"`、`principal_kind="current_realm_device"` 和最小 Ed25519 公钥 `key`。禁止带接纳时间、用户证明包引用、治理流或 PCR 坐标、私有恢复材料。人类、Agent 和历史结果不得替代。响应字典 MUST 恰好覆盖本批用户端点成功结果实际引用且未被请求已知集合覆盖的证明包，无此类引用时 MUST 省略。不得借用管理人、创建人或管理服务的用户授权。
+
+仅所属 Realm 治理站可解析。逐项核对主体所属 Realm 与 `stream_ref`、请求方与目标的当前成员资格及可见性、owner 和 governance 双 active 状态、适用的管理及安装绑定、授权世代与当前世代相等、有效期左闭右开、无撤销待办、永久撤销或围栏。主体、设备及 `<native_did>#<device_id>` 验证方法须逐字匹配。任何条件不满足只返回 `unavailable` 并拒绝当前准入。结果仅本次调用有效，不替代业务权限、MLS 名册或能力授权检查。
+
+当前 Agent 查询使用 `current_agent_selector`。每个批次 MUST 按冻结的 `queries` 顺序逐项、等长匹配 `resolutions`，包括重复的 `unavailable`。调用方须核对同一 `request_id` 与 `stream_ref`，拒绝错位、合并或漏项。当前 Agent 只接受 `current_agent_signer_key_resolution` 或仅有 `status="unavailable"` 的拒绝结果。成功项仅有 `status="resolved"`、`principal_kind="current_agent"`、`key`（`query_signing_key`）与 `endpoint_auth_bundle_id`，MUST NOT 携带 `accepted_at` 或用历史 Agent、当前人类设备的结果替代。此结果仅用于本次调用，不得跨调用复用授权。
+
+双方按[设备生命周期 §8.2.0](../crypto-media/device-lifecycle.md)核验同响应字典或已声明已知的证明包，独立复算 JCS 的 SHA-256 摘要并核对包 ID。`endpoint_subject.kind` 必须为 `owned_agent_runtime`，逐项核对 Agent 主体与选择器账号的 principal、验证方法、签名公钥及授权提交、修订与治理世代。验证 controller 链、候选持钥签名、签发者签名和 `not_before <= now < expires_at`。Agent 暂停、停用、密钥撤销、过期、controller gate 关闭或证明缺失、失效时，本站 MUST 返回 `unavailable`，调用方 MUST 拒绝准入。当前结果不得替代跨站 Agent 证明、成员或名册权威、有效授权及 MLS 群状态核验，未经验证不得进入 MLS 或转授。
+
 `current_admission` 是 [`signer-key-operations.schema.json`](../../artifacts/schemas/signer-key-operations.schema.json) 里 signer-key 查询 selector 上的 `verification_mode`（对偶取值是 `historical_event`），表示该材料在签发时来自 current basis；它**不是**签名证据对象的变体，该名称也不赋予普通 Event 周期租约语义。**证据对象的形态是封闭的两层（normative）**：`AuthenticatedSignerResolutionEvidence`（下称 ASRE）是**紧凑对象**，成员恰好六项——`signer_kind`、`subject_id`、`verification_method`、`public_key_jwk`、`authority_commit_id`、`resolved_at`——且 `additionalProperties: false`，三个 `oneOf` 分支之间只差 `signer_kind` 的 const。它只把一个已解析 key 绑定到一条 authority commit，MUST NOT 承载闭包、变体标签、attester ref 或 transparency 材料。可携带的冻结 Agent 授权闭包只有一个登记形态：[`agent-authority-evidence.schema.json`](../../artifacts/schemas/agent-authority-evidence.schema.json) 的 `agent_authority_state_evidence`（`{schema, state?, state_digest, attestation}`），它与 ASRE 是**兄弟**而不是嵌套关系；ASRE 与其 content ref 合成的封闭对象是 `agent_current_signer_evidence`。任何要求 ASRE 多带一个成员的表述都与该 closed schema 冲突，MUST 按本段收敛，MUST NOT 反过来放开 ASRE。 普通 human 设备的 [`account_device_signer_evidence`](../../artifacts/schemas/account-device-signer-evidence.schema.json) 是独立 closed sibling，包含已签设备投影与完整 Service method-native 历史，不是 ASRE 第四支；它的 `signer_evidence_id` 同样对自己的完整对象作 RFC 8785 JCS SHA-256。human 设备签署的任何 Event 都按 [`device-lifecycle.md` §8.2.2](../crypto-media/device-lifecycle.md) 的单一 producer 规则解析：同站读本地 PCR，跨站只使用 `authority_forward` 携带的这一类型对象（`producer_device_evidence`）；不存在 Control 专用的 human signer root。Agent Authority 的唯一状态签名为
 `agent_authority_state_evidence.attestation`，它绑定 exact authority、method、state digest 和观察时窗；独立的 controller
 proof、Account Authority gate 和 StreamCommit 签名各自保留。不再定义 current observation、Agent outer 或 query response
@@ -434,7 +450,22 @@ Agent PCR 的 `realm_id` 按 [Realm §2.5.0](../models/realm-and-space.md#250-re
    方向严格单向，每个对象都可构造。
 5. **一次提交** 主人用 `Idempotency-Key` 和同一请求内的 `provision_event`、`genesis_event` 交付两个完整原签单元。仅限该专用入口。禁止普通单 Event、普通 Realm 引导或任意批次获得同等权限。Station 在同一串行化事务中验证两条原签、身份、初始解析、权限和所有唯一性约束。先暂存主人声明的四项投影，再由 genesis 在事务内反查本次 `ak.agent.provision`，其
    `payload.principal_control_realm_id` 逐字等于 `retype(本 create 的 event_id)`。无匹配 MUST 零写入拒绝。
+   Station MUST 在同一事务核对 `genesis_event.payload.birth_anchor_assertion.requested_scope_digest`、
+   `provision_event.payload.requested_scope_digest` 与初始范围承诺的 JCS SHA-256 摘要三者相等。
+   范围承诺的闭合对象为 `{agent_id, controller_principal_id, kind, requested_scope}`，
+   其中 `kind` 固定为 `ak.agent.requested_scope_commitment.v1`，`controller_principal_id` 来自主人完整 Account，
+   `requested_scope` 使用本次请求的初始值。Station MUST 核实该承诺，
+   并用出生锚公钥独立验签。任一缺失、错配或验签失败，两个 Event 均不得写入。
 6. Station 接纳匹配的 genesis 后直接返回 `complete` 并发布已接受的 Agent 投影。无需另一条 DID publication。
+
+**出生锚离线验证**。创世事件的闭合 `payload.birth_anchor_assertion` 只含 `signature_algorithm`、
+`requested_scope_digest`、`signature`，三者必填。验证方从 `agent_authority_state_evidence.state.pcr_genesis_event`
+读取该断言的算法与初始摘要，从同一 Event 的 `actor_id.account_id` 取得 `agent_id` 和 `station_id`，
+从 `executed_by.account_id` 取得 `controller_account_id`，从 `payload.object.genesis_salt` 取得 `genesis_salt`。
+按 `ak.agent.birth_anchor_binding.v1` 登记，以域名与 LF 的 UTF-8 字节为前缀，拼接这六项的 JCS，
+使用与该 Agent 对应的 `did:key` 出生公钥验证 Ed25519 原签。必须独立核对主体、控制关系与原站，
+不向外站交付私有初始范围原文或主人 PCR 历史。后续授权变更不改变初始摘要，禁止使用当前
+`agent_key_scope` 的摘要代替。旧断言缺字段、签名错误或上下文不符一律拒绝。
 
 该 create **不再携带** `refs[] role=agent_provision`：provision 先于 create 成型，create 若引用它会在 create
 被组装之前就要求知道一个不在冻结范围内的值，且反查已经提供同等且更强的绑定（ref 只声明"我指向某条

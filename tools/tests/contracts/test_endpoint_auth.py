@@ -94,6 +94,45 @@ class EndpointAuthTest(unittest.TestCase):
         cls.now = datetime.fromisoformat(cls.cap["not_before"])
         cls.subject = cls.cap["endpoint_subject"]
 
+    def test_recovery_service_selector_and_historical_rotation(self):
+        # Synthetic native-method history with independently pinned service roots.
+        old, current, host = [Ed25519PrivateKey.from_private_bytes(bytes([k])*32) for k in (1, 2, 3)]
+        kid = "did:webvh:Scid:recovery.example#authorize"
+        sid = "ak:did_core:webvh:Scid"
+        audience = "recovery:account"
+        policy = [(sid, audience, kid)]
+        history = [(1, 8, old.public_key()), (8, 30, current.public_key())]
+        proof = dict(method="trusted_recovery_service", signer_kids=[kid],
+                     recovery_service_audience=audience, device_witnesses=[])
+        cert = dict(issued_at=7, authority_proof=proof)
+        transcript = message("account_generation_cert", cert)
+        sig = old.sign(transcript)
+
+        def verify(entries, candidate, signature, resolutions):
+            signer, = candidate["authority_proof"]["signer_kids"]
+            projected = "ak:did_core:webvh:" + signer.split(":")[2]
+            check(len(set(row[2] for row in entries)) == len(entries))
+            check((projected, candidate["authority_proof"]["recovery_service_audience"], signer) in entries)
+            check(list(resolutions) == [projected])
+            cut = candidate["issued_at"]
+            key, = [key for start, end, key in resolutions[projected] if start <= cut < end]
+            key.verify(signature, message("account_generation_cert", candidate))
+
+        verify(policy, cert, sig, {sid: history})
+        for bad in [policy + [(sid, "other", kid)], [("ak:did_core:webvh:Other", audience, kid)],
+                    [(sid, "other", kid)]]:
+            with self.assertRaises(ValueError):
+                verify(bad, cert, sig, {sid: history})
+        for bad in [{}, {sid: history[1:]}, {sid: history, "unused": history}]:
+            with self.assertRaises(ValueError):
+                verify(policy, cert, sig, bad)
+        for forged in [current.sign(transcript), host.sign(transcript)]:
+            with self.assertRaises(InvalidSignature):
+                verify(policy, cert, forged, {sid: history})
+        altered = dict(cert, authority_proof=dict(proof, recovery_service_audience="other"))
+        with self.assertRaises(InvalidSignature):
+            verify([(sid, "other", kid)], altered, sig, {sid: history})
+
     def test_full_signature_binding(self):
         for domain, case in self.cases.items():
             cert = deepcopy(case["carrier"])
@@ -103,6 +142,8 @@ class EndpointAuthTest(unittest.TestCase):
             elif domain == "capability_candidate_pop":
                 del cert["issuer_signature"]
                 signature = cert.pop("candidate_pop_signature")
+            elif domain == "reconfirmation_holder":
+                signature = cert.pop("holder_signature")
             elif domain == "endpoint_capability_cert":
                 signature = cert.pop("issuer_signature")
             else:
@@ -112,6 +153,45 @@ class EndpointAuthTest(unittest.TestCase):
             key.verify(raw, message(domain, cert))
             with self.assertRaises(InvalidSignature):
                 key.verify(raw, message(domain, dict(cert, device_generation=9)))
+
+    def test_frozen_candidate_and_exchange_boundaries(self):
+        candidate = {k: v for k, v in self.cap.items() if k not in ("issuer_signature", "candidate_pop_signature")}
+        schemas = [document(path) for path in (ART / "schemas").glob("*.schema.json")]
+        registry = Registry().with_resources((d["$id"], Resource.from_contents(d)) for d in schemas)
+        base = "https://arkret.org/v1/schemas/endpoint-auth-bundle.schema.json#/$defs/"
+        validator = Draft202012Validator({"$ref": base + "endpoint_capability_proposal"}, registry=registry)
+        validator.validate(candidate)
+        self.assertEqual(len(candidate), 7)
+        self.assertFalse(validator.is_valid(self.cap))
+        for k in candidate:
+            self.assertFalse(validator.is_valid({f: v for f, v in candidate.items() if f != k}))
+        public_key = public(self.subject["signing_key"])
+        signature = urlsafe_b64decode(self.cap["candidate_pop_signature"] + "==")
+
+        def accept(item, received, accepted):
+            start = datetime.fromisoformat(item["not_before"])
+            check(start <= received + timedelta(seconds=60))
+            check(start <= accepted < datetime.fromisoformat(item["expires_at"]))
+            check(accepted - start <= timedelta(seconds=900))
+            public_key.verify(signature, message("capability_candidate_pop", item))
+
+        accept(candidate, self.now - timedelta(seconds=60), self.now + timedelta(seconds=900))
+        for received, accepted in ((-61, 1), (0, 901), (-10, -1)):
+            with self.assertRaises(ValueError):
+                accept(candidate, self.now + timedelta(seconds=received), self.now + timedelta(seconds=accepted))
+        for field in ("issuer_device_id", "account_id"):
+            with self.assertRaises(InvalidSignature):
+                accept({**candidate, field: "replaced"}, self.now, self.now)
+        holder = self.cases["reconfirmation_holder"]["carrier"]
+        validator = Draft202012Validator({"$ref": base + "endpoint_reconfirmation_exchange_request_body"}, registry=registry)
+        validator.validate(holder)
+        returned = dict(holder, candidate_digest=digest(candidate), candidate_pop_signature=self.cap["candidate_pop_signature"])
+        validator.validate(returned)
+        for field in ("candidate_digest", "candidate_pop_signature"):
+            self.assertFalse(validator.is_valid({k: v for k, v in returned.items() if k != field}))
+        with self.assertRaises(InvalidSignature):
+            public_key.verify(urlsafe_b64decode(returned.pop("holder_signature") + "=="),
+                              message("reconfirmation_holder", returned))
 
     def test_delegation_and_expiry(self):
         key = verify_path(self.anchor, [self.cap], self.now)

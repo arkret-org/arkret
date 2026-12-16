@@ -355,7 +355,12 @@
         },
         "producer_device_evidence": {
           "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence",
-          "description": "authority_forward only. Complete account_device evidence for a cross-Station real Account Device producer (Human or accepted Applet-managed), freshly signed by the forwarding Station (the producer's account Station) from the same durable cut as its live gate before every first-admission forwarding attempt and persisted with its ref before sending; never a cached or keys/query-returned object. The governance Station verifies Source-Service-ID equals attestation.account_id.station_id, the attestation signature under the carried Service history at attested_at, now earlier than attestation expires_at, the original authorization_window covering both Event created_at and now, device_status active, and exact producer AccountId/device fragment/key binding, and persists the complete object and ref inside the acceptance transaction for audit only. An exact duplicate Event returns its original outcome before evidence freshness is checked. event_authorization is required, covers the exact original Event and destination/canonical body, and freezes independent original authorization coordinates, revision, PCR tenure and source accepted_at. The complete evidence remains private audit; only the separately committed minimal fact is replicated. Ordinary complete MLS original-result probes omit both producer evidence objects; they cannot perform first admission, even when an earlier frozen attestation remains unexpired."
+          "description": "authority_forward only. Complete account_device evidence for a cross-Station real Account Device producer (Human or accepted Applet-managed), freshly signed by the forwarding Station (the producer's account Station) from the same durable cut as its live gate before every first-admission forwarding attempt and persisted with its ref before sending; never a cached or keys/query-returned object. The governance Station verifies Source-Service-ID equals attestation.account_id.station_id, the attestation signature under the carried Service history at attested_at, now earlier than attestation expires_at, the original authorization_window covering both Event created_at and now, device_status active, and exact producer AccountId/device fragment/key binding, and persists the complete object and ref inside the acceptance transaction for audit only. An exact duplicate Event returns its original outcome before evidence freshness is checked. event_authorization is required, covers the exact original Event and destination/canonical body, and freezes independent original authorization coordinates, revision, PCR tenure and source accepted_at. The complete evidence remains private audit; only the separately committed minimal fact is replicated. Ordinary complete MLS original-result probes omit both producer evidence objects; they cannot perform first admission, even when an earlier frozen attestation remains unexpired.",
+          "properties": {
+            "service_resolution_index": {
+              "maximum": 2
+            }
+          }
         },
         "producer_agent_evidence": {
           "$ref": "./agent-authority-evidence.schema.json#/$defs/agent_producer_evidence",
@@ -407,12 +412,12 @@
         "service_resolutions": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 3,
+          "maxItems": 4,
           "uniqueItems": true,
           "items": {
             "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
           },
-          "description": "Forward only. One authenticated resolution per exact service and verified version, in first-use order across backup sources then producer device. Expand before computing forward_body_digest."
+          "description": "First-use ordered unique (service_id, version_id) entries. For Direct founding, index by the four ordered Device proofs and verify against the frozen request dictionary. Other forwards expand backup then producer references before digesting."
         },
         "endpoint_auth_bundles": {
           "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary"
@@ -862,11 +867,6 @@
                 "required": [
                   "successor_device_evidence"
                 ]
-              },
-              {
-                "required": [
-                  "service_resolutions"
-                ]
               }
             ]
           }
@@ -1075,6 +1075,18 @@
                     "minItems": 1
                   }
                 }
+              },
+              {
+                "required": [
+                  "direct_conversation_founding_forward"
+                ],
+                "properties": {
+                  "direct_conversation_founding_forward": {
+                    "required": [
+                      "producer_device_evidences"
+                    ]
+                  }
+                }
               }
             ]
           },
@@ -1088,6 +1100,22 @@
               "required": [
                 "service_resolutions"
               ]
+            }
+          }
+        },
+        {
+          "if": {
+            "not": {
+              "required": [
+                "direct_conversation_founding_forward"
+              ]
+            }
+          },
+          "then": {
+            "properties": {
+              "service_resolutions": {
+                "maxItems": 3
+              }
             }
           }
         }
@@ -1151,8 +1179,12 @@
             },
             {
               "$ref": "#/$defs/membership_compensation_acceptance_outcome"
+            },
+            {
+              "$ref": "#/$defs/direct_conversation_founding_acceptance_outcome"
             }
-          ]
+          ],
+          "description": "Match the original authority forward request. Only Direct founding requires direct_conversation_founding_acceptance_outcome with all four ordered Commits. Other branches must not use it."
         }
       },
       "additionalProperties": false,
@@ -1859,7 +1891,7 @@
     },
     "direct_conversation_founding_forward": {
       "type": "object",
-      "description": "Cross-station authority_forward branch for a participant on H_other != G_0 submitting a 4-Event direct_conversation_founding unit to the unique immutable founding station G_0. Requires exactly one of producer_device_evidence (forward_account_device_signer_evidence, never a directory root projection) or producer_agent_evidence, matching the actual producer of the four ordered Events; the forward signing projection binds all four ordered Event IDs, methods, timestamps, original authorizations, destination G_0, and the unit with dynamic proof fields stripped at exact nested paths.",
+      "description": "A single ordered four-Event first admission at G_0. For Device producers, remove only /direct_conversation_founding_forward/producer_device_evidences from the complete request when computing forward_body_digest. For Agent producers, verify all four original signatures under the same Agent and method.",
       "required": [
         "unit",
         "founding_authority_evidence"
@@ -1871,8 +1903,15 @@
         "founding_authority_evidence": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/DirectConversationFoundingAuthorityEvidence"
         },
-        "producer_device_evidence": {
-          "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence"
+        "producer_device_evidences": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence"
+          },
+          "description": "Proof i binds unit.events[i].event, its actual method, authorization and time, the same forward_body_digest and destination G_0."
         },
         "producer_agent_evidence": {
           "$ref": "./agent-authority-evidence.schema.json#/$defs/agent_producer_evidence"
@@ -1881,7 +1920,7 @@
       "oneOf": [
         {
           "required": [
-            "producer_device_evidence"
+            "producer_device_evidences"
           ],
           "not": {
             "required": [
@@ -1895,7 +1934,7 @@
           ],
           "not": {
             "required": [
-              "producer_device_evidence"
+              "producer_device_evidences"
             ]
           }
         }

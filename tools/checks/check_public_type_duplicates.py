@@ -37,10 +37,6 @@ DISTINCT_PURPOSES = {
         'event-payload.schema.json#/$defs/capability_revoke_payload',
     }): 'Subject relinquishment and issuer revocation require different authority.',
     frozenset({
-        'event-payload.schema.json#/$defs/birth_anchor_assertion',
-        'realm-invite-link.schema.json#/$defs/proof',
-    }): 'Agent birth anchor assertion and Realm invite link proof bind distinct cryptographic domains.',
-    frozenset({
         'event-payload.schema.json#/$defs/realm_archive_payload',
         'event-payload.schema.json#/$defs/realm_freeze_payload',
     }): 'Archive visibility and freeze write admission have independent lifecycle semantics.',

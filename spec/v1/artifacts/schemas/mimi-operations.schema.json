@@ -343,14 +343,59 @@
         },
         "producer_device_evidence": {
           "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence",
-          "description": "Required for a cross-Station Account Device. The event_authorization.forward_body_digest is SHA-256 of RFC 8785 JCS of the complete MIMI request with only the top-level producer_device_evidence omitted, independent of whether the original Event has encrypted slots."
+          "description": "Required for a cross-Station Account Device. The event_authorization.forward_body_digest is SHA-256 of RFC 8785 JCS of the complete MIMI request with only the top-level producer_device_evidence omitted, independent of whether the original Event has encrypted slots.",
+          "properties": {
+            "service_resolution_index": {
+              "maximum": 1
+            }
+          }
         },
         "producer_agent_evidence": {
           "$ref": "./agent-authority-evidence.schema.json#/$defs/agent_producer_evidence",
-          "description": "Cross-Station (Provider-ID != G) portable four-member Personal Agent signer evidence for sender_endpoint.kind == 'agent_runtime'. Contains no MIMI request-digest field; full-request integrity and anti-substitution binding are enforced by the verified origin Account Station RFC 9421 HTTP signature (Provider-ID == Source-Service-ID == sender_actor_id.account_id.station_id, covering Content-Digest, MIMI-Room-URI, Source-Service-ID and Destination-Service-ID), the four-member producer_agent_evidence, and event.producer_proof. Forbidden for same-Station submissions, Account Devices, and Realm Actors."
+          "description": "Cross-Station (Provider-ID != G) portable five-member Personal Agent signer evidence for sender_endpoint.kind == 'agent_runtime'. Contains no MIMI request-digest field; full-request integrity and anti-substitution binding are enforced by the verified origin Account Station RFC 9421 HTTP signature (Provider-ID == Source-Service-ID == sender_actor_id.account_id.station_id, covering Content-Digest, MIMI-Room-URI, Source-Service-ID and Destination-Service-ID), the five-member producer_agent_evidence, and event.producer_proof. Forbidden for same-Station submissions, Account Devices, and Realm Actors."
+        },
+        "endpoint_auth_bundles": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary",
+          "description": "Exactly the uncached signed endpoint reference for a cross-Station Human or Personal Agent producer. Forbidden for local, Realm Device and Service producers. The full dictionary is covered by the request signature and the Human forward_body_digest."
+        },
+        "service_resolutions": {
+          "description": "Exactly for a cross-Station Account Device, in first-use order: content_backup_source when required, then producer_device_evidence. Reuse only the exact same authenticated (service_id, version_id). The table is covered by the MIMI forward_body_digest.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
+          }
         }
       },
       "allOf": [
+        {
+          "if": {
+            "required": [
+              "endpoint_auth_bundles"
+            ]
+          },
+          "then": {
+            "oneOf": [
+              {
+                "required": [
+                  "producer_device_evidence"
+                ]
+              },
+              {
+                "required": [
+                  "producer_agent_evidence"
+                ]
+              }
+            ],
+            "properties": {
+              "endpoint_auth_bundles": {
+                "maxItems": 1
+              }
+            }
+          }
+        },
         {
           "not": {
             "required": [
@@ -419,6 +464,93 @@
               "required": [
                 "content_backup_source"
               ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "producer_device_evidence"
+            ]
+          },
+          "then": {
+            "required": [
+              "service_resolutions"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "service_resolutions"
+                  ]
+                },
+                {
+                  "required": [
+                    "content_backup_source"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "content_backup_source"
+            ]
+          },
+          "then": {
+            "properties": {
+              "content_backup_source": {
+                "properties": {
+                  "service_resolution_index": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "service_resolutions": {
+                "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "service_resolutions"
+            ],
+            "properties": {
+              "service_resolutions": {
+                "minItems": 2
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "producer_device_evidence": {
+                "properties": {
+                  "service_resolution_index": {
+                    "const": 1
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "producer_device_evidence": {
+                "properties": {
+                  "service_resolution_index": {
+                    "const": 0
+                  }
+                }
+              }
             }
           }
         }

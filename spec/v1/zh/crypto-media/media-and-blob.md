@@ -194,8 +194,8 @@ content_key = ExpandWithLabel(R, "ak.blob-content-key-v1", Hash(Context), 32)
 primitive是ExpandWithLabel，R是content-history.md中同一accepted状态的专用内容根；不得保留底层exporter_secret。使用MLS
 cipher suite 的 Hash／KDF；不是 Realm ID 的 digest suite，也不是对 secret 直接 HKDF。label 的唯一真源是
 exporter-label-registry。Context 的逻辑字段顺序如上，实际 UTF-8 字节严格由 RFC 8785 JCS 排序，
-不加换行、BOM、null、未知成员或字符串化的数字；`epoch`为canonical uint64 decimal string。whole-file descriptor 省略
-`encryption_profile` 时唯一补为 `ak.blob.whole_file_aead.v1`；algorithm 保持 descriptor 的 exact registered string。
+不加换行、BOM、null、未知成员或字符串化的数字；`epoch`为canonical uint64 decimal string。whole-file descriptor MUST 显式携带
+`encryption_profile="ak.blob.whole_file_aead.v1"`；algorithm 保持 descriptor 的 exact registered string。
 `genesis_event_id` 是已验证 group 的 immutable genesis EventId，不是当前 Commit ref；Event ref 与等价
 proof-hash `key_ref` 解析到同一 group state 时 MUST 得到同一 Context 与 key，wire `key_ref` 不直接进入 KDF。
 32 bytes对应已登记AES-256-GCM／XChaCha20-Poly1305。producer使用content-history.md的原作者端点事实；descriptor新增required producer和key_commitment，后者为SHA256(UTF8("ak.content.key_commitment.v1\n") || Context || content_key)。两者进入原件认证和immutable AAD。指定DEK的历史grant必须有source_event_ref及content_path，不能用一个Event ID混淆正文与多个附件。
@@ -246,7 +246,7 @@ E2EE 附件 metadata MUST 使用 [`blob.schema.json#/$defs/encrypted_attachment`
 | `ak.blob.whole_file_aead.v1` | 整文件单次 AEAD：固定全零 nonce；整体密文 digest 由 content-addressed `blob_ref` 内嵌承诺，校验通过后才释放明文。 | 默认形态；小文件、缩略图。 |
 | `ak.blob.stream_aead.v1` | 分块流式 AEAD（STREAM / OAE2）：明文切成固定大小 segment，每段独立 AEAD 加密，可边下边验、内存有界。 | 大文件、流式播放、跨设备传输。见 §3.3。 |
 
-- envelope **MUST** 携带 `encryption_profile` 字段。未携带 `encryption_profile` 字段时的 missing-field default 为 `ak.blob.whole_file_aead.v1`（整文件形态）。
+- envelope **MUST** 携带 `encryption_profile` 字段。缺失时 MUST 拒绝，不得补默认值。
 - 发送方 **MAY** 对任意附件选用 `ak.blob.stream_aead.v1`；大文件 **SHOULD** 选用分块形态（见 [`models/file-transfer.md`](../models/file-transfer.md)）。
 - 接收方 **MUST** 按 envelope 的 `encryption_profile` 字段分派解密路径；遇到未知 `encryption_profile` MUST fail closed（`unsupported_attachment_scheme`），不得回退到任何其它形态尝试解密。
 - **`ak.content.long_text` 例外（normative）**：[`../models/content-types.md` §4.1.1](../models/content-types.md) 的 E2EE 长文本正文 **MUST** 使用 `ak.blob.stream_aead.v1` 与对应的 `_stream` 算法，MUST NOT 使用整文件形态；其 `blob_ref` MUST 是 content-addressed（`ak:blob:(sha256|blake3):<64 hex>`），且内嵌 digest MUST 等于完整 stored ciphertext bytes 的 digest。attachment 不再携 sibling `ciphertext_digest`；独立 Blob metadata 的 `content_digest` 必须与 ref 内嵌值一致。plaintext 长文本的 `blob_ref` 同样承诺完整规范化正文字节；`blob_id` 不得用于该 Content Block。强制 streaming 是为了让超过 256 KiB 的正文能边下边验且内存有界，不是同一语义的第二种可选形态。

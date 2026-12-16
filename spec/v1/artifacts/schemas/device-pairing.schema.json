@@ -90,6 +90,8 @@
       "description": "A request starts ready_for_claim. Expiry and successful authorization are terminal. A claimed pending record is reserved to its claimant and cannot be replaced by a later creation.",
       "enum": [
         "ready_for_claim",
+        "candidate_pending",
+        "candidate_signed",
         "authorized",
         "expired"
       ]
@@ -191,7 +193,7 @@
     },
     "device_pairing_status_request_body": {
       "type": "object",
-      "description": "Body-only poll for the authorization status of a .",
+      "description": "Poll only the exact request with its original private credential.",
       "required": [
         "device_pairing_request_id",
         "pairing_code"
@@ -222,6 +224,16 @@
         "authorized_event_id": {
           "$ref": "#/$defs/event_id",
           "description": "Accepted ak.device.authorize Event id. It is the entry point for the mandatory pre-assembly check in crypto-media/device-lifecycle.md section 5.4.1: before the target device assembles the identity locally it MUST fetch this Event and confirm byte-identical device_signature, byte-identical device_public_key_did, hpke_key and algorithms, and an expected complete AccountId, or fail closed."
+        },
+        "candidate": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_proposal"
+        },
+        "candidate_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "candidate_pop_signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
         }
       },
       "allOf": [
@@ -253,6 +265,73 @@
                 {
                   "required": [
                     "authorized_event_id"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "candidate_pending",
+                  "candidate_signed"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "required": [
+              "candidate",
+              "candidate_digest"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "candidate"
+                  ]
+                },
+                {
+                  "required": [
+                    "candidate_digest"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "enum": [
+                  "candidate_signed"
+                ]
+              }
+            },
+            "required": [
+              "state"
+            ]
+          },
+          "then": {
+            "required": [
+              "candidate_pop_signature"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "candidate_pop_signature"
                   ]
                 }
               ]
@@ -406,6 +485,53 @@
       },
       "additionalProperties": false,
       "x-arkret-name-role": "response_body"
+    },
+    "device_pairing_propose_request_body": {
+      "type": "object",
+      "required": [
+        "device_pairing_request_id",
+        "pairing_code",
+        "candidate"
+      ],
+      "properties": {
+        "device_pairing_request_id": {
+          "$ref": "#/$defs/device_pairing_request_id"
+        },
+        "pairing_code": {
+          "$ref": "#/$defs/device_pairing_code"
+        },
+        "candidate": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_proposal"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "request_body"
+    },
+    "device_pairing_confirm_request_body": {
+      "type": "object",
+      "required": [
+        "device_pairing_request_id",
+        "pairing_code",
+        "candidate_digest",
+        "candidate_pop_signature"
+      ],
+      "properties": {
+        "device_pairing_request_id": {
+          "$ref": "#/$defs/device_pairing_request_id"
+        },
+        "pairing_code": {
+          "$ref": "#/$defs/device_pairing_code"
+        },
+        "candidate_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "candidate_pop_signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "request_body"
     }
   }
 }

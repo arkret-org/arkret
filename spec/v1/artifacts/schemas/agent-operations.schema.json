@@ -1228,7 +1228,10 @@
         "principal_control_realm_id",
         "verification_method",
         "authorized_event_id",
-        "current_signer_evidence"
+        "current_signer_evidence",
+        "current_key_authorization",
+        "endpoint_auth_bundle_id",
+        "endpoint_auth_bundles"
       ],
       "properties": {
         "projection_kind": {
@@ -1248,6 +1251,18 @@
         },
         "current_signer_evidence": {
           "$ref": "#/$defs/agent_current_signer_evidence"
+        },
+        "current_key_authorization": {
+          "$ref": "./service-operation-dtos.schema.json#/$defs/PeerCommittedEventView",
+          "description": "Full accepted ak.agent.key.authorize and its covering StreamCommit only. Verify the controller signature with the authenticated human issuer and the commit with the accepted Station key. Never withheld."
+        },
+        "endpoint_auth_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
+        },
+        "endpoint_auth_bundles": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary",
+          "maxItems": 1,
+          "description": "Exactly the referenced owner bundle ending with the authorized owned Agent runtime certificate. No cache omission."
         }
       },
       "additionalProperties": false

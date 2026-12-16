@@ -273,6 +273,11 @@
             "maxItems": 2
           }
         },
+        "recovery_service_audience": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact audience of the unique trusted service in the previous policy. Covered by the authority signature."
+        },
         "signatures": {
           "type": "array",
           "minItems": 1,
@@ -284,7 +289,44 @@
         }
       },
       "additionalProperties": false,
-      "description": "Parallel signer_kids and signatures in UTF-8 key order. Quorum witnesses in the same order. The selected method MUST be enabled in the previous effective policy."
+      "description": "Parallel signer_kids and signatures in UTF-8 key order. Quorum witnesses in the same order. The selected method MUST be enabled in the previous effective policy.",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "trusted_recovery_service"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          },
+          "then": {
+            "required": [
+              "recovery_service_audience"
+            ],
+            "properties": {
+              "signer_kids": {
+                "maxItems": 1
+              },
+              "device_witnesses": {
+                "maxItems": 0
+              },
+              "signatures": {
+                "maxItems": 1
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "recovery_service_audience"
+              ]
+            }
+          }
+        }
+      ]
     },
     "recovery_policy_cert": {
       "type": "object",
@@ -454,9 +496,94 @@
             "$ref": "#/$defs/endpoint_capability_cert"
           },
           "maxItems": 2
+        },
+        "service_resolutions": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
+          },
+          "description": "Exactly one independently verifiable method history per referenced recovery service, sorted by service_id. Covered by the bundle ID. Select the key at certificate.issued_at or policy.not_before."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "generation_entries": {
+                "contains": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "certificate"
+                      ],
+                      "properties": {
+                        "certificate": {
+                          "required": [
+                            "authority_proof"
+                          ],
+                          "properties": {
+                            "authority_proof": {
+                              "properties": {
+                                "method": {
+                                  "const": "trusted_recovery_service"
+                                }
+                              },
+                              "required": [
+                                "method"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "required": [
+                        "policy_updates"
+                      ],
+                      "properties": {
+                        "policy_updates": {
+                          "contains": {
+                            "required": [
+                              "authority_proof"
+                            ],
+                            "properties": {
+                              "authority_proof": {
+                                "properties": {
+                                  "method": {
+                                    "const": "trusted_recovery_service"
+                                  }
+                                },
+                                "required": [
+                                  "method"
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "service_resolutions"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "service_resolutions"
+              ]
+            }
+          }
+        }
+      ]
     },
     "bundle_entry": {
       "type": "object",
@@ -481,6 +608,139 @@
         "$ref": "#/$defs/bundle_entry"
       },
       "uniqueItems": true
+    },
+    "endpoint_capability_proposal": {
+      "type": "object",
+      "required": [
+        "account_id",
+        "device_generation",
+        "delegation_depth",
+        "issuer_device_id",
+        "endpoint_subject",
+        "not_before",
+        "expires_at"
+      ],
+      "properties": {
+        "account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "delegation_depth": {
+          "type": "integer",
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "issuer_device_id": {
+          "$ref": "./common-ids.schema.json#/$defs/device_id"
+        },
+        "endpoint_subject": {
+          "$ref": "#/$defs/endpoint_subject"
+        },
+        "not_before": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Frozen at not_before. First acceptance must fall inside the validity window and within 900 seconds after freezing."
+    },
+    "endpoint_reconfirmation_register_request_body": {
+      "type": "object",
+      "required": [
+        "candidate"
+      ],
+      "properties": {
+        "candidate": {
+          "$ref": "#/$defs/endpoint_capability_proposal"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "request_body"
+    },
+    "endpoint_reconfirmation_exchange_request_body": {
+      "type": "object",
+      "required": [
+        "account_id",
+        "endpoint_subject",
+        "issued_at",
+        "nonce",
+        "holder_signature"
+      ],
+      "properties": {
+        "account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "endpoint_subject": {
+          "$ref": "#/$defs/endpoint_subject"
+        },
+        "issued_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "nonce": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43}$"
+        },
+        "holder_signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        },
+        "candidate_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "candidate_pop_signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "request_body",
+      "dependentRequired": {
+        "candidate_digest": [
+          "candidate_pop_signature"
+        ],
+        "candidate_pop_signature": [
+          "candidate_digest"
+        ]
+      },
+      "x-arkret-signature-domain": "ak.endpoint_auth.reconfirmation_holder.v1"
+    },
+    "endpoint_reconfirmation_response_body": {
+      "type": "object",
+      "required": [
+        "candidate",
+        "current_endpoint_auth_bundle",
+        "candidate_digest"
+      ],
+      "properties": {
+        "candidate": {
+          "$ref": "#/$defs/endpoint_capability_proposal"
+        },
+        "current_endpoint_auth_bundle": {
+          "$ref": "#/$defs/endpoint_auth_bundle",
+          "properties": {
+            "capability_certificates": {
+              "maxItems": 0
+            }
+          }
+        },
+        "candidate_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "candidate_pop_signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "response_body"
     }
   }
 }

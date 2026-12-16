@@ -95,7 +95,8 @@ def expand_forward_sources(request, authenticate_version, authorize_use):
     table = result.pop('service_resolutions', [])
     backups = request.get('content_backup_sources', [])
     producer = request.get('producer_device_evidence')
-    if (len(table) > 3 or len(backups) > 2
+    direct = request.get('direct_conversation_founding_forward')
+    if (len(table) > (4 if direct is not None else 3) or len(backups) > 2
             or ('service_resolutions' in request and not table)
             or (table and request['submission_kind'] != 'authority_forward')):
         raise ValueError('invalid resolution table')
@@ -118,6 +119,18 @@ def expand_forward_sources(request, authenticate_version, authorize_use):
         expanded[field] = entry
         return expanded
 
+    if direct is not None:
+        if request['submission_kind'] != 'authority_forward' or backups or producer is not None:
+            raise ValueError('mixed Direct and ordinary forward')
+        devices = direct.get('producer_device_evidences')
+        agent = direct.get('producer_agent_evidence')
+        if (devices is None) == (agent is None):
+            raise ValueError('Direct forwarding requires exactly one producer class')
+        if devices is not None:
+            if len(devices) != 4:
+                raise ValueError('Direct Device proof count must equal four')
+            result['direct_conversation_founding_forward'] = dict(
+                direct, producer_device_evidences=[expand(row, 'service_resolution') for row in devices])
     if backups:
         result['content_backup_sources'] = [expand(row, 'origin_resolution') for row in backups]
     if producer is not None:
@@ -125,3 +138,40 @@ def expand_forward_sources(request, authenticate_version, authorize_use):
     if len(used) != len(table):
         raise ValueError('unused resolution')
     return result
+
+
+def direct_device_forward_digest(request):
+    """Hash the original compact request, never the expanded verification view."""
+    name = 'direct_conversation_founding_forward'
+    direct = dict(request[name])
+    proofs = direct.pop('producer_device_evidences')
+    if len(proofs) != 4 or 'producer_agent_evidence' in direct:
+        raise ValueError('invalid Direct Device producer')
+    return 'sha256:' + hashlib.sha256(jcs({**request, name: direct})).hexdigest()
+
+
+def verify_direct_forward(request, destination, authenticate_version, authorize_use, verify_original):
+    """Check ordered bindings after schema validation. Callers verify each original and historical authority."""
+    key = 'direct_conversation_founding_forward'
+    view = expand_forward_sources(request, authenticate_version, authorize_use)[key]
+    events = [row['event'] for row in view['unit']['events']]
+    if len(events) != 4 or len({row['event_id'] for row in events}) != 4:
+        raise ValueError('expected four distinct original Events')
+    if 'producer_device_evidences' in view:
+        digest = direct_device_forward_digest(request)
+        for event, proof in zip(events, view['producer_device_evidences'], strict=True):
+            auth = proof['device_projection_attestation']['attestation']['event_authorization']
+            if (auth['event_id'] != event['event_id']
+                    or auth['verification_method'] != event['producer_proof']['verification_method']
+                    or auth['destination_service_id'] != destination or auth['forward_body_digest'] != digest
+                    or not verify_original(event, proof)):
+                raise ValueError('Direct Device authorization mismatch')
+    else:
+        proof = view['producer_agent_evidence']
+        signer = proof['authenticated_signer_evidence']
+        for event in events:
+            actual = event.get('executed_by', event['actor_id'])
+            if (actual['account_id']['principal_id'] != signer['subject_id']
+                    or event['producer_proof']['verification_method'] != signer['verification_method']
+                    or not verify_original(event, proof)):
+                raise ValueError('Direct Agent authorization mismatch')

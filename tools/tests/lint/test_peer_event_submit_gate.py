@@ -75,6 +75,27 @@ class PeerEventSubmitGateTest(unittest.TestCase):
             gate.load_json = original_json
             gate.read_text = original_text
 
+    def test_direct_forward_producer_and_result_are_bound_to_all_four_events(self):
+        def proofs(documents):
+            return self.defs(documents)["direct_conversation_founding_forward"]["properties"]["producer_device_evidences"]
+
+        for field, value in (("minItems", 3), ("maxItems", 5), ("uniqueItems", False)):
+            with self.subTest(field=field):
+                self.assert_red(lambda docs: proofs(docs).update({field: value}), "four ordered Device proofs")
+
+        self.assert_red(
+            lambda docs: self.defs(docs)["peer_submit_request_body"]["properties"]["service_resolutions"].update(maxItems=3),
+            "Direct Device dictionary",
+        )
+        self.assert_red(
+            lambda docs: self.defs(docs)["peer_authority_forward_response_body"]["properties"]["response_body"]["oneOf"].pop(),
+            "exactly four source Commits",
+        )
+        self.assert_red(
+            lambda docs: self.defs(docs)["direct_conversation_founding_acceptance_outcome"]["properties"]["commits"].update(minItems=1),
+            "exactly four source Commits",
+        )
+
     def assert_red(self, mutate=None, marker="", text_mutate=None, closure=False) -> None:
         errors = self.run_gate(mutate, text_mutate, closure)
         self.assertTrue(any(marker in error for error in errors), errors)
