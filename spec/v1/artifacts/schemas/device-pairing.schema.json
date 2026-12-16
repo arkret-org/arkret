@@ -287,8 +287,7 @@
           "description": "MUST equal new_device_public_key.verification_method."
         },
         "device_public_key_did": {
-          "type": "string",
-          "pattern": "^did:key:z[1-9A-HJ-NP-Za-km-z]+$",
+          "$ref": "./common-ids.schema.json#/$defs/device_key_did",
           "description": "Must decode to exactly the new Ed25519 public key."
         },
         "hpke_key": {

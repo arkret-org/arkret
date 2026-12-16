@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from .metadata import check_artifact_metadata
 
+from .cross_domain_naming import check_cross_domain_naming
 from .semantic_naming import check_semantic_naming
 from .primitive_fixtures import check_named_primitive_fixtures
 from .signal_endpoint import check_signal_endpoint_contract
@@ -876,6 +877,7 @@ def main(argv: list[str] | None = None) -> int:
             ("slug_field_closure", lambda: check_slug_field_closure(lint)),
             ("current_state_naming", lambda: check_current_state_naming(lint)),
             ("policy_field_contracts", lambda: check_policy_field_contracts(lint)),
+            ("cross_domain_naming", lambda: check_cross_domain_naming(lint)),
             ("wire_field_roles", lambda: check_wire_field_roles(lint)),
             ("audit_field_contracts", lambda: check_audit_field_contracts(lint)),
             ("facet_set_event_evidence", lambda: check_facet_set_event_evidence(lint)),

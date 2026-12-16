@@ -7,6 +7,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
+from tools.checks.event_authority import authorize, snapshots
+from tools.tests.contracts.authority_mutations import mutations
 from tools.checks.check_event_kind_vector_gaps import collect_event_evidence
 from tools.generators.lib.content_history import b64, unb64
 from tools.generators.lib.transcript import pointer, canonical
@@ -30,10 +32,13 @@ def verify_event(event, public):
     return identity
 
 
-def apply(event, public, position, accepted):
+def apply(event, public, position, accepted, cut=None):
     identity = verify_event(event, public)
     if identity in accepted:
         return position
+    branch = {"ak.device.push_route": "actor_private_event", "ak.device.authorize": "self_authored_proof",
+              "ak.device.reanchor": "pcr_recovery", "ak.mls.commit": "capability_gated"}[event["kind"]]
+    authorize(event, public.public_bytes_raw().hex(), branch, snapshots()[event["kind"]] if cut is None else cut)
     payload = event["payload"]
     if event["kind"] == "ak.mls.commit":
         before, after = int(payload["previous_epoch"]), int(payload["next_epoch"])
@@ -87,6 +92,10 @@ class SecurityEventVectors(unittest.TestCase):
                 before, after = row["prestate"], row["expected_state"]
                 self.assertEqual(row["expected_effects"], [
                     "advance", "exact_retry", "reject_stale", "reject_bad_proof"])
+                for mutation, altered in mutations(event, snapshots()[kind]):
+                    with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                        apply(event, public, before, accepted, altered)
+                    self.assertFalse(accepted)
                 with self.assertRaisesRegex(ValueError, "stale predecessor"):
                     apply(event, public, after, accepted)
                 head, sig = proof["jws"].split("..")

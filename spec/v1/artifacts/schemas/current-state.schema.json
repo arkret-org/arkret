@@ -3310,7 +3310,7 @@
       ],
       "properties": {
         "device_public_key_did": {
-          "$ref": "./event-payload.schema.json#/$defs/non_empty_string",
+          "$ref": "./common-ids.schema.json#/$defs/device_key_did",
           "description": "The device signing key. Section 8.2 names this same value device_signing_key_did on the keys/query surface; that is one value under two surface names, never two facts."
         },
         "hpke_key": {
@@ -4651,7 +4651,7 @@
       ],
       "properties": {
         "device_public_key_did": {
-          "$ref": "./event-payload.schema.json#/$defs/non_empty_string",
+          "$ref": "./common-ids.schema.json#/$defs/device_key_did",
           "description": "The device signing key. Section 8.2 names this same value device_signing_key_did on the keys/query surface; that is one value under two surface names, never two facts."
         },
         "hpke_key": {

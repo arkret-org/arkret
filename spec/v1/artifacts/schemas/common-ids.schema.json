@@ -410,6 +410,12 @@
     "endpoint_auth_bundle_id": {
       "type": "string",
       "pattern": "^ak:endpoint_bundle:sha256:[0-9a-f]{64}$"
+    },
+    "device_key_did": {
+      "type": "string",
+      "pattern": "^did:key:z[1-9A-HJ-NP-Za-km-z]+$",
+      "maxLength": 2048,
+      "description": "Bare device signing key DID. Decode and verify the Ed25519 multicodec and key length at admission."
     }
   }
 }

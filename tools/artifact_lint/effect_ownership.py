@@ -559,7 +559,7 @@ def check_event_admission_paths(lint: Lint) -> None:
         modes = {row.get("admission", "capability_gated")}
         if "conditional" in modes:
             modes = {variant.get("admission") for variant in row.get("admission_variants", [])}
-        if "service_attested" in modes or kind == "ak.audit.erasure_receipt":
+        if "service_attested" in modes:
             producer = "service"
         native = (modes & authority_classes) - {"capability_gated"}
         authorized = bool(native or ("capability_gated" in modes and kind in actions))
@@ -575,7 +575,7 @@ def check_event_admission_paths(lint: Lint) -> None:
             carrier = (kind in private_kinds and kind in replies
                        and private.get("$ref") == "./event-envelope.schema.json")
         elif kind == "ak.audit.erasure_receipt":
-            authorized = row.get("effect_ownership", {}).get("kind") == "durable_fact_no_current_projection"
+            authorized = modes == {"service_attested"} and row.get("effect_ownership", {}).get("kind") == "durable_fact_no_current_projection"
         elif kind == "ak.mls.commit":
             carrier = any(b.get("$ref") == "#/$defs/client_mls_commit_submission" for b in submitted)
         elif kind in {"ak.realm.create", "ak.direct_conversation.bound"}:

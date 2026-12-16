@@ -513,7 +513,7 @@ MLS KeyPackage 携带 MLS leaf/init 等群组加入材料，但 Arkret 不为它
   "id": "ak:device:01964137-0000-7000-8000-000000000000",
   "actor_id": "ak:did_core:webvh:z2dmjZ7p8K3pV4cXbKqL2nMsR9tWfH",
   "display_name": "Alice MacBook Pro",
-  "device_public_key_did": "z6Mks...",
+  "device_public_key_did": "did:key:z6Mks...",
   "device_key_format": "Multikey",
   "created_at": "2026-04-26T00:00:00Z",
   "authorized_by": "ak:device:01964136-8000-7000-8000-000000000000",

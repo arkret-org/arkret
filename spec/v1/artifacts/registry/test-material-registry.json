@@ -368,7 +368,8 @@
       "value": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net#ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbc",
       "role": "deployment_like_example",
       "sources": [
-        "spec/v1/artifacts/fixtures/detached-object-signature-kat-fixture.json"
+        "spec/v1/artifacts/fixtures/detached-object-signature-kat-fixture.json",
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
       ]
     },
     {
@@ -851,8 +852,7 @@
       "value": "did:webvh:z6mkfixtureapplet:applet.example",
       "role": "test_material",
       "sources": [
-        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json",
-        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
+        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json"
       ]
     },
     {
@@ -866,16 +866,14 @@
       "value": "did:webvh:z6mkfixtureapplet:applet.example#server-key-1",
       "role": "deployment_like_example",
       "sources": [
-        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json",
-        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
+        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json"
       ]
     },
     {
       "value": "did:webvh:z6mkfixtureapplet:applet.example#server-key-2",
       "role": "deployment_like_example",
       "sources": [
-        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json",
-        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
+        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json"
       ]
     },
     {
@@ -897,7 +895,8 @@
       "value": "did:webvh:z6mkfixtureappletexample:applet.example",
       "role": "test_material",
       "sources": [
-        "spec/v1/artifacts/fixtures/applet-registration-epoch-fixture.json"
+        "spec/v1/artifacts/fixtures/applet-registration-epoch-fixture.json",
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
       ]
     },
     {
@@ -912,7 +911,8 @@
       "value": "did:webvh:z6mkfixtureappletexample:applet.example#server-key-2",
       "role": "deployment_like_example",
       "sources": [
-        "spec/v1/artifacts/fixtures/applet-registration-epoch-fixture.json"
+        "spec/v1/artifacts/fixtures/applet-registration-epoch-fixture.json",
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
       ]
     },
     {
@@ -1273,6 +1273,20 @@
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/crypto-signature-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:z6mkfixture:controller.example#controller-fixture",
+      "role": "test_material",
+      "sources": [
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:z6mkfixture:human.example#ak:device:019a0000-0000-7000-8000-000000000002",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
       ]
     }
   ]

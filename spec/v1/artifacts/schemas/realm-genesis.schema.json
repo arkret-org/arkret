@@ -246,8 +246,7 @@
           "$ref": "./common-ids.schema.json#/$defs/device_id"
         },
         "device_public_key_did": {
-          "type": "string",
-          "pattern": "^did:key:z[1-9A-HJ-NP-Za-km-z]+$",
+          "$ref": "./common-ids.schema.json#/$defs/device_key_did",
           "description": "did:key form of the founding device Ed25519 signing key. The descriptor carries the raw key inside the root-signed genesis payload, so it carries no key digest; the receipt pcr_genesis_scope.device_key_digest is SHA-256(UTF-8(canonical multikey)) over this value with the did:key: prefix removed."
         },
         "device_key_algorithm": {

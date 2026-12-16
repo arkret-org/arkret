@@ -6,6 +6,7 @@ It does not infer authority from a producer key, or emulate every domain reducer
 from functools import cache
 import copy
 import hashlib
+import json
 import unittest
 
 from cryptography.exceptions import InvalidSignature
@@ -13,6 +14,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
+from tools.checks.event_authority import authorize, snapshots
+from tools.tests.contracts.authority_mutations import mutations
 from tools.checks.check_event_kind_vector_gaps import collect_event_evidence
 from tools.generators.lib.content_history import b64, unb64
 from tools.generators.lib.transcript import canonical
@@ -26,10 +29,10 @@ def digest(value):
 
 
 @cache
-def validator():
+def validator(name="event-envelope"):
     schemas = [document(p) for p in (ART / "schemas").glob("*.json")]
     registry = Registry().with_resources((s["$id"], Resource.from_contents(s)) for s in schemas)
-    return Draft202012Validator(document("schemas/event-envelope.schema.json"), registry=registry)
+    return Draft202012Validator(document("schemas/" + name + ".schema.json"), registry=registry)
 
 
 def admission(row, event):
@@ -219,7 +222,31 @@ def authorized_method(grant):
     return grant["verification_method"]
 
 
-def submit(event, row, private, pre, journal):
+def verify_account_endpoint(event, cut):
+    """Resolve the account-data case through the actual signed two-certificate path."""
+    from datetime import datetime
+    from tools.tests.contracts.test_endpoint_auth import message, public, verify_path
+
+    kats = document("fixtures/crypto-signature-fixture.json")["transcript_kats"]
+    anchor = copy.deepcopy(kats["ak.endpoint_auth.account_generation_cert.v1"]["carrier"])
+    cap = kats["ak.endpoint_auth.endpoint_capability_cert.v1"]["carrier"]
+    root = Ed25519PublicKey.from_public_bytes(bytes.fromhex(cut["root_key"]))
+    signature, = anchor["authority_proof"].pop("signatures")
+    root.verify(unb64(signature), message("account_generation_cert", anchor))
+    method, = anchor["authority_proof"]["signer_kids"]
+    del anchor["authority_proof"]
+    pop = anchor.pop("anchor_device_pop_signature")
+    public(anchor["anchor_signing_key"]).verify(unb64(pop), message("generation_anchor_pop", anchor))
+    key = verify_path(anchor, [cap], datetime.fromisoformat(cut["committed_at"]), cut["revoked_devices"])
+    endpoint = cap["endpoint_subject"]
+    if (anchor["account_id"] != event["actor_id"]["account_id"]
+            or anchor["device_generation"] != cut["current_generation"]
+            or endpoint["kind"] != "human_device" or unb64(key).hex() != cut["key"]["key_hex"]
+            or method.split("#")[0] + "#" + endpoint["device_id"] != event["producer_proof"]["verification_method"]):
+        raise ValueError("endpoint binding")
+
+
+def submit(event, row, private, pre, journal, cut):
     grant = pre["verified_authority"]
     if (event["producer_proof"]["verification_method"] != authorized_method(grant)
             or event["actor_id"] != grant["actor"]):
@@ -231,6 +258,9 @@ def submit(event, row, private, pre, journal):
     if (grant["kind"] != event["kind"] or row["event_kind"] != event["kind"]
             or grant["scope"] != event["scope_ref"] or grant["branch"] != admission(row, event)):
         raise ValueError("authority")
+    authorize(event, grant["public_key_hex"], admission(row, event), cut)
+    if event["kind"] == "ak.account_data.set":
+        verify_account_endpoint(event, cut)
     if pre["confirmed_event_id"] != identity:
         raise ValueError("confirmation")
     for field, value in pre["commits"].items():
@@ -250,10 +280,95 @@ class EventAcceptance(unittest.TestCase):
         cls.rows = {r["event_kind"]: r for r in registry["event_kinds"] if r["status"] == "active"}
         cls.cases = document("fixtures/event-acceptance-fixture.json")["event_cases"]
 
+    def test_signed_domain_transitions(self):
+        from tools.checks import check_release_blocking_event_behavior as domain
+
+        events = {case["input"]["kind"]: case["input"] for case in self.cases}
+        fixtures = document("fixtures/release-blocking-event-behavior-fixture.json")["cases"]
+        reducers = {
+            "ak.realm.plaintext_visible_services": domain.plaintext_services,
+            "ak.audit.erasure_receipt": domain.erasure_receipt,
+            "ak.realm.preview_policy": lambda _, p, c: domain.preview_policy(p, c),
+            "ak.realm.set_default_strand": domain.realm_set_default_strand,
+            "ak.strand.stage.set": domain.strand_stage_set,
+            "ak.strand.watch.set": domain.strand_watch_set,
+        }
+        for kind, vectors in fixtures.items():
+            with self.subTest(kind=kind):
+                event = events[kind]
+                payload = event["payload"]
+                case = next(v for v in vectors if v["expected"]["decision"] == "accept" and v["payload"] == payload)
+                pre, checks = case["pre_state"], case["input"].copy()
+                self.assertEqual(event["scope_ref"], dict(kind="realm", realm_id=pre["realm_id"]))
+                self.assertEqual(event["actor_id"], pre.get("actor_id") or dict(kind="service", service_id=pre["signer_id"]))
+                expected = case["expected"]
+                if "event_id" in checks:
+                    expected = json.loads(json.dumps(expected).replace(checks["event_id"], event["event_id"]))
+                    checks["event_id"] = event["event_id"]
+                if "event_created_at" in checks:
+                    self.assertEqual(event["created_at"], checks["event_created_at"])
+                if kind.startswith("ak.moderation."):
+                    result = domain.moderation(kind, pre, payload, checks)
+                else:
+                    result = reducers[kind](pre, payload, checks)
+                self.assertEqual(result, expected)
+
+        from tools.artifact_lint.proof_context_schemas import validate_owner_transfer_reference
+
+        transfer = document("fixtures/detached-object-signature-kat-fixture.json")["owner_transfer"]
+        self.assertEqual(events["ak.realm.owner.transfer"], transfer["event"])
+        validate_owner_transfer_reference(transfer)
+        payload = events["ak.schema.define"]["payload"]
+        schema_id = payload["value"]["$id"]
+        checks = dict(requested_schema_id=schema_id, instance={})
+        self.assertEqual(domain.schema_definition({}, payload, checks),
+                         domain.accepted(selected_schema_id=schema_id, instance_valid=True))
+        prior = dict(accepted_definitions={schema_id: payload["value"]})
+        self.assertEqual(domain.schema_definition(prior, payload, checks)["decision"], "reject")
+
+    def test_authority_boundaries(self):
+        events = {case["input"]["kind"]: case for case in self.cases}
+
+        def check(kind, **changes):
+            case = events[kind]
+            authorize(case["input"], case["public_key_hex"], case["prestate"]["verified_authority"]["branch"],
+                      dict(snapshots()[kind], **changes))
+
+        kind = "ak.realm.actor.create"
+        grant, = snapshots()[kind]["grants"]
+        parts = [dict(grant, constraints={k: v for k, v in grant["constraints"].items() if k != field})
+                 for field in grant["constraints"]]
+        self.assertGreater(len(parts), 1)
+        with self.assertRaisesRegex(ValueError, "no applicable grant"):
+            check(kind, grants=parts)
+        check(kind, grants=parts + [grant])
+        kind = "ak.realm_invite_link.accept"
+        with self.assertRaises(InvalidSignature):
+            check(kind, link=dict(snapshots()[kind]["link"], public_key=b64(bytes(32))))
+        kind = "ak.account_data.set"
+        event, cut = events[kind]["input"], snapshots()[kind]
+        with self.assertRaises(InvalidSignature):
+            verify_account_endpoint(event, dict(cut, root_key="00" * 32))
+        kind = "ak.realm.organization"
+        with self.assertRaises(InvalidSignature):
+            check(kind, organization=dict(snapshots()[kind]["organization"], public_key=b64(bytes(32))))
+        kind = "ak.applet.registration"
+        with self.assertRaises(InvalidSignature):
+            check(kind, controller_key=b64(bytes(32)))
+        from tools.checks.event_authority import registration_transcript
+
+        cut = snapshots()[kind]
+        transcript = registration_transcript(events[kind]["input"], cut)
+        for name, value in (("applet-package", cut["package"]), ("applet-registration-epoch-transcript", transcript)):
+            validator(name).validate(value)
+        kind = "ak.agent.action_approve"
+        check(kind, committed_at=events[kind]["input"]["payload"]["expires_at"])
+
     def test_exact_partition(self):
         roots = document("fixtures/crypto-signature-fixture.json")["event_cases"]
         kinds = [r["input"]["kind"] for r in self.cases] + [r["event_kind"] for r in roots]
         self.assertCountEqual(kinds, list(self.rows))
+        self.assertEqual(set(snapshots()), set(kinds))
         self.assertEqual(len({r["name"] for r in self.cases}), len(self.cases))
         for kind, info in collect_event_evidence(ART).items():
             self.assertEqual(info["tiers"], {"shape_only", "cryptographic_proof",
@@ -300,12 +415,21 @@ class EventAcceptance(unittest.TestCase):
                 row = self.rows[body["kind"]]
                 journal = {}
 
-                def run(context, candidate=event):
-                    return submit(candidate, row, self.private, context, journal)
+                cut = snapshots()[event["kind"]]
+
+                def run(context, candidate=event, current=cut):
+                    return submit(candidate, row, self.private, context, journal, current)
+
+                for mutation, altered in mutations(event, cut):
+                    with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                        run(pre, current=altered)
+                    self.assertFalse(journal)
 
                 observed = []
                 for attempt in range(2):
-                    decision, state = run(pre)
+                    # A previously accepted exact retry never reuses the
+                    # expired authority to make a second write.
+                    decision, state = run(pre, current=cut if not attempt else dict(cut, current_generation=0))
                     observed.append(decision)
                     self.assertEqual(state, case["expected_state"])
                     self.assertEqual(journal, {event["event_id"]: case["expected_state"]})

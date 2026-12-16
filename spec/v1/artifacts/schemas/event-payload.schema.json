@@ -3011,7 +3011,7 @@
           "$ref": "#/$defs/device_id"
         },
         "device_public_key_did": {
-          "$ref": "#/$defs/non_empty_string"
+          "$ref": "./common-ids.schema.json#/$defs/device_key_did"
         },
         "hpke_key": {
           "$ref": "#/$defs/non_empty_string",
@@ -8556,7 +8556,7 @@
           "description": "Candidate device identity, byte-equal to device_authorize_payload.device_id."
         },
         "device_public_key_did": {
-          "$ref": "#/$defs/non_empty_string",
+          "$ref": "./common-ids.schema.json#/$defs/device_key_did",
           "description": "Candidate device Ed25519 signing key in did:key form, byte-equal to device_authorize_payload.device_public_key_did. It is the key that verifies this transcript's own signature."
         },
         "hpke_key": {
@@ -8747,7 +8747,7 @@
           "$ref": "#/$defs/device_id"
         },
         "device_public_key_did": {
-          "$ref": "#/$defs/non_empty_string"
+          "$ref": "./common-ids.schema.json#/$defs/device_key_did"
         },
         "hpke_key": {
           "$ref": "#/$defs/non_empty_string",
