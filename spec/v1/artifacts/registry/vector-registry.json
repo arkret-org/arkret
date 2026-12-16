@@ -2589,6 +2589,24 @@
       ]
     },
     {
+      "vector_id": "ak.vector.event_kind.atomic_acceptance.v1",
+      "status": "active",
+      "domain": "event_kind",
+      "applies_to_fixtures": [
+        "event-acceptance-fixture.json"
+      ],
+      "description": "Verify producer signature and Event ID, apply the selected admission branch under independently supplied authority and confirmation, observe atomic write targets and lifecycle transitions, reject stale evidence and replay exactly once. Domain-specific upstream authorization and nested proofs are assumed, not established by these isolated vectors.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
+      ],
+      "execution": {
+        "scope": "protocol",
+        "entrypoint": "fixtures/event-acceptance-fixture.json#/runner",
+        "assertions": "event_cases",
+        "verifier": "event_acceptance"
+      }
+    },
+    {
       "vector_id": "ak.vector.event_kind.realm_alias_single_carrier.v1",
       "status": "reserved",
       "domain": "event_kind",

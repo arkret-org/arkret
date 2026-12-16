@@ -2685,6 +2685,17 @@ def check_vector_registry(lint: Lint) -> None:
         if vector.get("status") != "active" or vid in selected:
             continue
         execution = vector.get("execution")
+        if execution and vid == "ak.vector.event_kind.atomic_acceptance.v1":
+            fixture = "event-acceptance-fixture.json"
+            evidence = load_json(lint, ARTIFACTS / "fixtures" / fixture)
+            if (execution == {"scope": "protocol", "entrypoint": f"fixtures/{fixture}#/runner",
+                              "assertions": "event_cases", "verifier": "event_acceptance"}
+                    and vector.get("applies_to_fixtures") == [fixture]
+                    and isinstance(evidence, dict) and evidence.get("event_cases")
+                    and evidence.get("runner") == {"kind": "named_suite",
+                                                   "entrypoint": "ak.suite.event.atomic_acceptance.v1"}
+                    and vid in evidence.get("covers_vectors", [])):
+                continue
         if execution and vid == "ak.vector.sdk_conformance.claim_validation.v1":
             fixture = "sdk-conformance-claim-fixture.json"
             evidence = load_json(lint, ARTIFACTS / "fixtures" / fixture)

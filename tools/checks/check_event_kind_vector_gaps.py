@@ -266,7 +266,12 @@ def collect_event_evidence(artifacts_root: Path) -> dict[str, dict[str, Any]]:
                         entry["negative_cases"].append(locator)
                     else:
                         entry["positive_cases"].append(locator)
-                        entry["tiers"].update(tiers)
+                        # A nested reference, supporting Event or expected output cannot
+                        # inherit the proof and effects of the subject being admitted.
+                        subject = case.get("event_kind") or case.get("produced_event_kind")
+                        if isinstance(case.get("input"), dict):
+                            subject = case["input"].get("kind", subject)
+                        entry["tiers"].update(tiers if subject == kind else {"shape_only"})
                     entry["active_vectors"].update(vecs)
 
     return coverage
@@ -277,7 +282,7 @@ def compute_uncovered_event_kinds(artifacts_root: Path) -> set[str]:
     return {
         kind
         for kind, info in coverage.items()
-        if not info["positive_cases"]
+        if "admission_and_state" not in info["tiers"]
     }
 
 

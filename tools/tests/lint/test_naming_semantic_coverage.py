@@ -27,7 +27,7 @@ class NamingSemanticCoverageTests(unittest.TestCase):
         self.assertEqual(contract["uncovered_count"], 0)
         self.assertEqual(
             contract["prose_only"],
-            ["NC-AUDIENCE-001", "NC-TEXTFIELD-001"],
+            [],
         )
 
     def test_policy_field_conflict_across_ref_and_allof_fails(self) -> None:
@@ -168,8 +168,42 @@ class NamingSemanticCoverageTests(unittest.TestCase):
                 lint.errors,
             )
 
+    def test_wire_roles_reject_swaps_type_drift_and_unreviewed_owners(self):
+        roles = {"delivery_target": ["receipt"], "identity_label": ["profile"],
+                 "preview": ["strand/$defs/metadata"], "single_subject": ["proof"]}
+        did = {"$ref": "./common-ids.schema.json#/$defs/did_core_id"}
+        text = {"type": "string"}
+        docs = {
+            "common-ids.schema.json": {"$defs": {"did_core_id": text}},
+            "receipt.schema.json": {"properties": {"recipient_id": did}},
+            "profile.schema.json": {"properties": {"display_name": text}},
+            "proof.schema.json": {"properties": {"audience_id": did}},
+            "strand.schema.json": {"$defs": {"metadata": {"properties": {"summary": text}}}},
+        }
+
+        def check(schemas):
+            lint = Lint()
+            naming_contracts._check_wire_roles(lint, schemas, roles, {})
+            return lint.errors
+
+        self.assertEqual(check(docs), [])
+        for owner, prop, shape in (
+            ("receipt", "audience_id", did), ("proof", "recipient_id", did),
+            ("receipt", "recipient_id", text), ("proof", "audience_id", {"type": "array", "items": did}),
+            ("profile", "title", text), ("profile", "name", text),
+            ("strand", "summary", text), ("strand", "title", text),
+            ("unknown", "description", text), ("profile", "display_name", {"type": "integer"}),
+        ):
+            with self.subTest(owner=owner, field=prop):
+                mutated = dict(docs)
+                mutated[owner + ".schema.json"] = {"properties": {prop: shape}}
+                rule = "NC-AUDIENCE-001" if owner in {"receipt", "proof"} else "NC-TEXTFIELD-001"
+                self.assertTrue(any(rule in msg for msg in check(mutated)))
+        self.assertTrue(any("stale" in m for m in check({})))
+
     def test_live_checks_pass_on_current_spec(self) -> None:
         lint = Lint()
+        naming_contracts.check_wire_field_roles(lint)
         naming_contracts.check_policy_field_contracts(lint)
         naming_contracts.check_audit_field_contracts(lint)
         naming_contracts.check_facet_set_event_evidence(lint)

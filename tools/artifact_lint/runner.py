@@ -166,6 +166,7 @@ from .naming_contracts import (
     check_slug_field_closure,
     check_current_state_naming,
     check_policy_field_contracts,
+    check_wire_field_roles,
     check_audit_field_contracts,
     check_facet_set_event_evidence,
 )
@@ -875,6 +876,7 @@ def main(argv: list[str] | None = None) -> int:
             ("slug_field_closure", lambda: check_slug_field_closure(lint)),
             ("current_state_naming", lambda: check_current_state_naming(lint)),
             ("policy_field_contracts", lambda: check_policy_field_contracts(lint)),
+            ("wire_field_roles", lambda: check_wire_field_roles(lint)),
             ("audit_field_contracts", lambda: check_audit_field_contracts(lint)),
             ("facet_set_event_evidence", lambda: check_facet_set_event_evidence(lint)),
             ("profile_graph", lambda: check_profile_dependency_graph(lint)),

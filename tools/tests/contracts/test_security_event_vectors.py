@@ -13,7 +13,7 @@ from tools.generators.lib.transcript import pointer, canonical
 from tools.tests.contracts.test_transcript_descriptors import ART, document
 
 
-def apply(event, public, position, accepted):
+def verify_event(event, public):
     body = {k: v for k, v in event.items() if k not in ("event_id", "producer_proof", "unsigned")}
     digest = hashlib.sha256(canonical(body)).digest()
     identity = "ak:event:" + b64(b"\x01" + digest)
@@ -27,6 +27,11 @@ def apply(event, public, position, accepted):
                "event_digest": "sha256:" + digest.hex(), "created_at": proof["created_at"],
                "verification_method": proof["verification_method"]}
     public.verify(unb64(signature), (header + "." + b64(canonical(binding))).encode())
+    return identity
+
+
+def apply(event, public, position, accepted):
+    identity = verify_event(event, public)
     if identity in accepted:
         return position
     payload = event["payload"]

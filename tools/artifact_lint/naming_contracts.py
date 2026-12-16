@@ -2875,6 +2875,110 @@ def check_policy_field_contracts(lint: Lint) -> None:
         walk(doc, "#", {})
 
 
+
+# Owners are reviewed independently of the spelling. A new object cannot silently
+# inherit another object's permission to use the same terminal type.
+ROLE_PATH = TOOLS_ROOT / "data/naming/wire-field-roles.json"
+FIELD_ROLES = {
+    "delivery_target": ("recipient_id", {"did"}),
+    "single_subject": ("audience_id", {"did"}),
+    "audience_binding": ("audience", {"string"}),
+    "audience_selector": ("audience", {"string"}),
+    "audience_list": ("audience", {"string[]"}),
+    "proof_audience": ("audience", {"string", "string[]"}),
+    "absent_audience": ("audience", {"null"}),
+    "identity_label": ("display_name", {"string"}),
+    "object_title": ("title", {"string"}),
+    "problem_title": ("title", {"string"}),
+    "preview": ("summary", {"string"}),
+    "aggregate": ("summary", {"object"}),
+    "explanation": ("description", {"string"}),
+    "algorithm_label": ("name", {"string"}),
+    "external_label": ("name", {"string"}),
+}
+
+
+def _role_types(docs, fname, node, seen=frozenset()):
+    """Keep array rank, alternatives and the canonical DidCoreId boundary."""
+    if not isinstance(node, dict):
+        return {"unknown"}
+    forms = set()
+    if "$ref" in node:
+        ref = _registered_schema_reference(docs, fname, node["$ref"])
+        if not ref or ref in seen:
+            return {"unknown"}
+        target, fragment = ref
+        if ref == ("common-ids.schema.json", "#/$defs/did_core_id"):
+            forms.add("did")
+        else:
+            try:
+                resolved = resolve_json_pointer(docs[target], fragment)
+            except (KeyError, TypeError, ValueError):
+                return {"unknown"}
+            forms.update(_role_types(docs, target, resolved, seen | {ref}))
+    for keyword in ("oneOf", "anyOf", "allOf"):
+        for branch in node.get(keyword, []):
+            forms.update(_role_types(docs, fname, branch, seen))
+    kind = node.get("type")
+    for value in kind if isinstance(kind, list) else [kind]:
+        if value == "array":
+            forms.update(t + "[]" for t in _role_types(docs, fname, node.get("items"), seen))
+        elif value:
+            forms.add(value)
+    if not forms and isinstance(node.get("const"), str):
+        forms.add("string")
+    return forms or {"unknown"}
+
+
+def _check_wire_roles(lint, docs, roles, api):
+    expected = {}
+    for role, owners in roles.items():
+        if role not in FIELD_ROLES or not isinstance(owners, list):
+            lint.fail(ROLE_PATH, f"unknown or malformed role {role}")
+            continue
+        key, types = FIELD_ROLES[role]
+        for owner in owners:
+            if not isinstance(owner, str) or (owner, key) in expected:
+                lint.fail(ROLE_PATH, f"invalid or duplicate {role} owner {owner}")
+                continue
+            expected[owner, key] = types
+
+    controlled = {field for field, _ in FIELD_ROLES.values()}
+
+    def check(owner, properties, fname, problem=False):
+        for field in controlled.intersection(properties):
+            rule = ("NC-AUDIENCE-001" if field in {"recipient_id", "audience_id", "audience"}
+                    else "NC-TEXTFIELD-001")
+            types = expected.pop((owner, field), None)
+            if problem and field == "title":
+                types = {"string"}
+            actual = _role_types(docs, fname, properties[field])
+            if types != {"null"}:
+                actual.discard("null")
+            if not types or actual != types:
+                lint.fail(ROLE_PATH, f"{rule} {owner}/properties/{field} has {sorted(actual)}, "
+                          f"expected {sorted(types) if types else 'a registered semantic owner'}")
+
+    for fname, doc in docs.items():
+        for owner in enumerate_property_owners(fname, doc):
+            check(fname.removesuffix(".schema.json") + owner.pointer, owner.node["properties"], fname)
+    for pointer, node in openapi_schema_positions(api):
+        if isinstance(node.get("properties"), dict):
+            check("openapi" + pointer, node["properties"], "openapi",
+                  "/content/application~1problem+json/schema" in pointer)
+    for owner, key in sorted(expected):
+        lint.fail(ROLE_PATH, f"stale wire role {owner}/properties/{key}")
+
+
+def check_wire_field_roles(lint: Lint) -> None:
+    roles = load_json(lint, ROLE_PATH)
+    api = load_yaml(lint, ARTIFACTS / "openapi/arkret-service-api.openapi.yaml")
+    if not isinstance(roles, dict) or not isinstance(api, dict):
+        lint.fail(ROLE_PATH, "wire roles and API must be objects")
+        return
+    _check_wire_roles(lint, _schema_documents(lint), roles, api)
+
+
 def check_audit_field_contracts(lint: Lint) -> None:
     """NC-AUDIT-001: restrict creator_* definitions to the two registered owners."""
     for path in sorted((ARTIFACTS / "schemas").glob("*.json")):

@@ -89,6 +89,14 @@ class EventKindVectorGapTest(unittest.TestCase):
             ],
         }
         rc, out = self.run_check(fixture, declared_rows=[])
+        self.assertEqual(rc, 1, out)  # shape alone cannot establish acceptance
+        fixture["cases"] = [{
+            "name": "moderation_transition",
+            "input": {"kind": KIND, "payload": {"decision": "approve"}},
+            "prestate": {"pending": True}, "expected_state": {"pending": False},
+            "expected_effects": ["accept"],
+        }]
+        rc, out = self.run_check(fixture, declared_rows=[])
         self.assertEqual(rc, 0, out)
         # Declaring a gap for an already-covered kind fails as stale.
         rc_stale, out_stale = self.run_check(fixture)
@@ -155,12 +163,30 @@ class EventKindVectorGapTest(unittest.TestCase):
                     "name": "dyn_moderation",
                     "input": {"target": "ev1"},
                     "produced_event_kind": KIND,
+                    "prestate": {"pending": True},
+                    "expected_state": {"pending": False},
+                    "expected_effects": ["resolve"],
                     "expected_outcome": "accept",
                 }
             ],
         }
         rc, out = self.run_check(fixture, declared_rows=[])
         self.assertEqual(rc, 0, out)
+
+    def test_nested_event_cannot_inherit_parent_proof_or_state(self):
+        fixture = {
+            "runner": {"kind": "named_suite"}, "covers_vectors": [ACTIVE_VECTOR],
+            "cases": [{
+                "name": "embedded_reference",
+                "input": {"kind": OTHER_KIND, "payload": {"nested": {"kind": KIND, "payload": {}}}},
+                "prestate": {"pending": True}, "expected_state": {"pending": False},
+                "expected_effects": ["accept"], "expected_signature": "sig",
+                "public_key_hex": "01", "expected_event_id": "id",
+            }],
+        }
+        rc, out = self.run_check(fixture, declared_rows=[])
+        self.assertEqual(rc, 1, out)
+        self.assertIn("missing=['ak.moderation.decision']", out)
 
     def test_candidate_vs_stable_release_gate_enforcement(self):
         empty_fixture = {"runner": {"kind": "named_suite"}, "covers_vectors": [ACTIVE_VECTOR], "cases": []}

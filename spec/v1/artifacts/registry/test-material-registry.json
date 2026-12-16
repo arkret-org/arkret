@@ -256,6 +256,7 @@
       "value": "did:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC:applet.example:actors:bot",
       "role": "derived_positive",
       "sources": [
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json",
         "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json",
         "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json",
         "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json"
@@ -274,6 +275,7 @@
       "value": "did:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC:applet.example:actors:bot#content-backup",
       "role": "derived_positive",
       "sources": [
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json",
         "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json",
         "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json",
         "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json"
@@ -284,6 +286,7 @@
       "value": "did:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC:applet.example:actors:bot#control-0",
       "role": "derived_positive",
       "sources": [
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json",
         "spec/v1/artifacts/fixtures/realm-actor-content-backup-fixture.json",
         "spec/v1/artifacts/fixtures/realm-actor-signature-kat-fixture.json",
         "spec/v1/artifacts/fixtures/resolution-commitment-fixture.json"
@@ -357,7 +360,8 @@
       "value": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net#ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbb",
       "role": "deployment_like_example",
       "sources": [
-        "spec/v1/artifacts/fixtures/detached-object-signature-kat-fixture.json"
+        "spec/v1/artifacts/fixtures/detached-object-signature-kat-fixture.json",
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
       ]
     },
     {
@@ -636,6 +640,7 @@
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/content-backup-source-fixture.json",
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json",
         "spec/v1/artifacts/fixtures/message-poll-reducer-fixture.json",
         "spec/v1/artifacts/fixtures/pcr-genesis-fixture.json"
       ]
@@ -768,7 +773,8 @@
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/account-status-issuer-ledger-fixture.json",
-        "spec/v1/artifacts/fixtures/crypto-signature-fixture.json"
+        "spec/v1/artifacts/fixtures/crypto-signature-fixture.json",
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
       ]
     },
     {
@@ -811,6 +817,7 @@
       "value": "did:webvh:z6mkfixtureacmeexample:acme.example#org-signing-key-1",
       "role": "deployment_like_example",
       "sources": [
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json",
         "spec/v1/artifacts/fixtures/realm-organization-fixture.json"
       ]
     },
@@ -834,6 +841,7 @@
       "sources": [
         "spec/v1/artifacts/fixtures/contact-round-kat.json",
         "spec/v1/artifacts/fixtures/detached-object-signature-kat-fixture.json",
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json",
         "spec/v1/artifacts/fixtures/expected-state-digest-kat-fixture.json",
         "spec/v1/artifacts/fixtures/keypackage-lifecycle-fixture.json",
         "spec/v1/artifacts/fixtures/mls-cross-station-welcome-replication-fixture.json"
@@ -843,7 +851,8 @@
       "value": "did:webvh:z6mkfixtureapplet:applet.example",
       "role": "test_material",
       "sources": [
-        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json"
+        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json",
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
       ]
     },
     {
@@ -857,14 +866,16 @@
       "value": "did:webvh:z6mkfixtureapplet:applet.example#server-key-1",
       "role": "deployment_like_example",
       "sources": [
-        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json"
+        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json",
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
       ]
     },
     {
       "value": "did:webvh:z6mkfixtureapplet:applet.example#server-key-2",
       "role": "deployment_like_example",
       "sources": [
-        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json"
+        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json",
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
       ]
     },
     {
@@ -893,7 +904,8 @@
       "value": "did:webvh:z6mkfixtureappletexample:applet.example#server-key-1",
       "role": "deployment_like_example",
       "sources": [
-        "spec/v1/artifacts/fixtures/applet-registration-epoch-fixture.json"
+        "spec/v1/artifacts/fixtures/applet-registration-epoch-fixture.json",
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
       ]
     },
     {
@@ -914,7 +926,8 @@
       "value": "did:webvh:z6mkfixturebob:bob.example#device-fixture",
       "role": "test_material",
       "sources": [
-        "spec/v1/artifacts/fixtures/contact-round-kat.json"
+        "spec/v1/artifacts/fixtures/contact-round-kat.json",
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
       ]
     },
     {
@@ -935,6 +948,7 @@
       "value": "did:webvh:z6mkfixturecolandexample:coland.example#federation-fanout-key",
       "role": "deployment_like_example",
       "sources": [
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json",
         "spec/v1/artifacts/fixtures/redaction-fixture.json",
         "spec/v1/artifacts/fixtures/release-blocking-event-behavior-fixture.json"
       ]

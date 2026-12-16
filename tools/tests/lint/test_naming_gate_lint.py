@@ -485,9 +485,17 @@ class CoverageMatrixTest(MutationHarness):
             errors,
         )
 
+    def synthetic_prose_row(self, document):
+        # Exercise the fallback contract without requiring live review debt.
+        row = self.first_row_of_kind(document, "registry_closure")
+        row.update(enforcement_kind="prose_only", coverage_level="partial",
+                   entry_points=[], enforced_by={"functions": [], "registries": [], "predicates": []},
+                   manual_review_reason="Synthetic semantic clause reviewed by the domain owner.")
+        return row
+
     def test_prose_only_row_may_not_claim_executable_enforcement(self) -> None:
         def mutate(document):
-            row = self.first_row_of_kind(document, "prose_only")
+            row = self.synthetic_prose_row(document)
             row["enforced_by"]["functions"] = ["prose.py:check_naming_predicates"]
 
         errors = self.lint_matrix(mutate)
@@ -497,7 +505,7 @@ class CoverageMatrixTest(MutationHarness):
 
     def test_prose_only_row_needs_an_accepted_review_reason(self) -> None:
         def mutate(document):
-            row = self.first_row_of_kind(document, "prose_only")
+            row = self.synthetic_prose_row(document)
             row["manual_review_reason"] = "n/a"
 
         errors = self.lint_matrix(mutate)
@@ -505,7 +513,7 @@ class CoverageMatrixTest(MutationHarness):
 
     def test_prose_only_row_may_not_claim_full_coverage(self) -> None:
         def mutate(document):
-            row = self.first_row_of_kind(document, "prose_only")
+            row = self.synthetic_prose_row(document)
             row["coverage_level"] = "full"
 
         errors = self.lint_matrix(mutate)

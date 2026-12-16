@@ -1,0 +1,140 @@
+{
+  "absent_audience": [
+    "handle-claim/$defs/handle_claim_core/allOf/0/then"
+  ],
+  "aggregate": [
+    "account-subscribe-frame/$defs/realm_sync_entry"
+  ],
+  "algorithm_label": [
+    "key-backup/allOf/0/then/properties/encryption/properties/kdf",
+    "key-backup/allOf/4/then/properties/encryption/properties/aead",
+    "key-backup/properties/encryption/allOf/0/then/properties/aead",
+    "key-backup/properties/encryption/allOf/3/then/properties/aead",
+    "key-backup/properties/encryption/properties/aead",
+    "key-backup/properties/encryption/properties/kdf",
+    "key-backup/properties/encryption/properties/kdf/allOf/0/if",
+    "key-backup/properties/encryption/properties/kdf/allOf/1/if"
+  ],
+  "audience_binding": [
+    "agent-requested-scope-disclosure",
+    "handle-claim/$defs/handle_claim_core",
+    "handle-claim/$defs/handle_claim_core/allOf/0/else",
+    "identity-receipt",
+    "identity-receipt/properties/signature",
+    "key-backup-unlock-proof",
+    "keys-operations/$defs/keys_backups_delete_challenge",
+    "keys-operations/$defs/keys_backups_unlock_challenge",
+    "keys-operations/$defs/realm_actor_backup_unlock_challenge",
+    "recovery-policy/$defs/recovery_method/oneOf/3/properties/services/items",
+    "recovery-session/$defs/trusted_recovery_service_proof",
+    "recovery-session/$defs/trusted_recovery_service_proof_body",
+    "service-operation-dtos/$defs/OrganizationRegistrationEnsureRequestBody/properties/handle_attestation"
+  ],
+  "audience_list": [
+    "event-payload/$defs/agent_key_authorize_payload"
+  ],
+  "audience_selector": [
+    "current-state/$defs/agent_selector_claim_value",
+    "event-payload/$defs/audience_mention_node"
+  ],
+  "delivery_target": [
+    "contact-operations/$defs/peer_contact_control_receipt",
+    "contact-operations/$defs/peer_contact_mirror_receipt",
+    "keypackage-operations/$defs/recipient_mls_durable_receipt"
+  ],
+  "explanation": [
+    "applet-edge-operations/$defs/field_definition",
+    "applet-package/$defs/endpoint_entry"
+  ],
+  "external_label": [
+    "did-binding-contracts/$defs/normalized_did_document/properties/extensions/items/allOf/1/if",
+    "did-binding-contracts/$defs/normalized_did_document_extension",
+    "service-describe/properties/interop_surfaces/items"
+  ],
+  "identity_label": [
+    "account-operations/$defs/account_register_request_body",
+    "account-operations/$defs/device_summary",
+    "account-subscribe-frame/$defs/state_at_window_start/properties/actor_profiles/items",
+    "actor-profile",
+    "actor-profile/$defs/actor_profile_definition",
+    "agent-operations/$defs/account_device_pair_request_body",
+    "agent-operations/$defs/agent_projection",
+    "agent-operations/$defs/device_metadata",
+    "applet-configuration-operations/$defs/selection/oneOf/0",
+    "applet-edge-operations/$defs/applet_actor_view",
+    "applet-edge-operations/$defs/applet_protocol_metadata",
+    "applet-edge-operations/$defs/external_ref",
+    "applet-edge-operations/$defs/protocol_instance",
+    "applet-install-authoring/$defs/bot_authoring_request_basis",
+    "contact-operations/$defs/contact_agent_projection",
+    "current-state/$defs/actor_profile_state_value",
+    "current-state/$defs/realm_ghost_status_state_value",
+    "device-pairing/$defs/device_pairing_bootstrap",
+    "device-pairing/$defs/device_pairing_create_request_body",
+    "member-identity/properties/display_profile",
+    "push-operations/$defs/push_register_device_request_body",
+    "realm-ghost/$defs/realm_ghost_create_payload",
+    "realm-ghost/$defs/realm_ghost_profile_update_payload",
+    "realm-ghost/$defs/realm_ghost_status_value",
+    "realm-join-intake/$defs/public_preview",
+    "service-operation-dtos/$defs/PublicRealmMetadata"
+  ],
+  "object_title": [
+    "account-subscribe-frame/$defs/account_realm_view",
+    "account-subscribe-frame/$defs/state_at_window_start/properties/realm_metadata",
+    "applet-edge-operations/$defs/applet_realm_view",
+    "calendar-event/$defs/calendar_location",
+    "content-encryption/$defs/current_list_title",
+    "current-state/$defs/realm_profile_state_value",
+    "current-state/$defs/space_state_value",
+    "realm",
+    "realm-profile",
+    "service-operation-dtos/$defs/SpaceView",
+    "service-operation-dtos/$defs/StrandView",
+    "space",
+    "space/$defs/space_metadata",
+    "strand/$defs/strand_metadata"
+  ],
+  "preview": [
+    "account-subscribe-frame/$defs/state_at_window_start/properties/realm_metadata",
+    "current-state/$defs/realm_profile_state_value",
+    "current-state/$defs/space_state_value",
+    "event-payload/$defs/join_policy_component/properties/directory_hint",
+    "realm",
+    "realm-profile",
+    "service-operation-dtos/$defs/PublicRealmMetadata",
+    "service-operation-dtos/$defs/StrandView",
+    "space",
+    "space/$defs/space_metadata",
+    "strand/$defs/strand_metadata"
+  ],
+  "problem_title": [
+    "authority-commit-operations/$defs/direct_conversation_founding_dependency_missing_problem",
+    "http-problem-details"
+  ],
+  "proof_audience": [
+    "applet-package/$defs/detached_proof",
+    "event-envelope/$defs/producer_event_proof",
+    "event-envelope/$defs/proof",
+    "mimi-operations/$defs/signature",
+    "signal-envelope/$defs/signal_proof"
+  ],
+  "single_subject": [
+    "account-operations/$defs/account_handoff_authentication_proof",
+    "account-operations/$defs/account_registration_control_proof",
+    "account-operations/$defs/identity_creation_control_proof",
+    "applet-install-authoring/$defs/managed_actor_proof",
+    "recovery-session/$defs/inline_recovery_proof",
+    "recovery-session/$defs/inline_recovery_transcript",
+    "service-operation-dtos/$defs/AcceptedDevicePossessionProof",
+    "service-operation-dtos/$defs/AgentSessionGrantRefreshRequestBody",
+    "service-operation-dtos/$defs/AgentSessionGrantRequestBody/properties/proof",
+    "service-operation-dtos/$defs/AgentSessionRefreshProof",
+    "service-operation-dtos/$defs/HumanSessionGrantRefreshRequestBody",
+    "service-operation-dtos/$defs/InitialSessionGrantIntent",
+    "service-operation-dtos/$defs/OrganizationRegistrationChallenge",
+    "service-operation-dtos/$defs/RecoverySessionGrantRequestBody",
+    "service-operation-dtos/$defs/SessionGrantMetadata",
+    "service-operation-dtos/$defs/SessionGrantResponseBody"
+  ]
+}

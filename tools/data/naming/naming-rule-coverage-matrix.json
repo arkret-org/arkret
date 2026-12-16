@@ -943,17 +943,24 @@
       "applies_to": [
         "wire_property"
       ],
-      "enforcement_kind": "prose_only",
+      "enforcement_kind": "registry_closure",
       "enforced_by": {
         "predicates": [],
-        "functions": [],
-        "registries": []
+        "functions": [
+          "naming_contracts.py:check_wire_field_roles"
+        ],
+        "registries": [
+          "tools/data/naming/wire-field-roles.json"
+        ]
       },
-      "entry_points": [],
-      "tests": [],
+      "entry_points": [
+        "wire_field_roles"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_semantic_coverage.py"
+      ],
       "coverage_level": "partial",
-      "manual_review_reason": "Whether a string field is a short preview, a long explanation, a human-readable name or an external protocol label is a content judgement, and OpenAPI itself uses `summary` and `description` as keywords, so a name-level sweep would fire on the specification format rather than on Arkret fields. Review accepts this because a wrong choice affects presentation only and cannot change what a receiver validates.",
-      "manual_review_owner": "spec review of every new text field"
+      "residual_gap": "Names and value types are closed against reviewed semantic owners. Assigning a new role and checking actual runtime use still require domain review."
     },
     {
       "rule_id": "NC-AUDIT-001",
@@ -995,17 +1002,24 @@
         "wire_property",
         "signed_transcript_field"
       ],
-      "enforcement_kind": "prose_only",
+      "enforcement_kind": "registry_closure",
       "enforced_by": {
         "predicates": [],
-        "functions": [],
-        "registries": []
+        "functions": [
+          "naming_contracts.py:check_wire_field_roles"
+        ],
+        "registries": [
+          "tools/data/naming/wire-field-roles.json"
+        ]
       },
-      "entry_points": [],
-      "tests": [],
+      "entry_points": [
+        "wire_field_roles"
+      ],
+      "tests": [
+        "tools/tests/lint/test_naming_semantic_coverage.py"
+      ],
       "coverage_level": "partial",
-      "manual_review_reason": "A delivery or receipt target and a cryptographic audience may share the same stable Service identity carrier. Their surrounding delivery/proof contracts decide the role, historical binding and current route; names and terminal types alone cannot. Independent review verifies each owner, and domain KATs verify its binding, without treating an immutable historical recipient as a current HTTP route.",
-      "manual_review_owner": "spec review of proof and delivery fields"
+      "residual_gap": "Names and value types are closed against reviewed semantic owners. Assigning a new role and checking actual runtime use still require domain review."
     },
     {
       "rule_id": "NC-POLICYFIELD-001",
