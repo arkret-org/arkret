@@ -2967,7 +2967,7 @@
     },
     "current_consent": {
       "type": "object",
-      "description": "One exact-peer permission set inside the holder PCR, with accepted source stream and exact current revision. No independent ID or lifecycle axis.",
+      "description": "One exact-peer permission set inside the holder inception PCR. The accepted ak.consent.replace source is in the PCR's Realm main stream, bound by the exact-current response effective_stream_head.stream_ref, not a row field. The revision position is positive and no later than that head; equal positions require identical Commit IDs. No independent ID or lifecycle axis.",
       "required": [
         "selector",
         "revision",

@@ -320,6 +320,11 @@ class RealmActorContractTests(unittest.TestCase):
         account = {"principal_id": "ak:did_core:webvh:zPerson", "station_id": "ak:did_core:webvh:zAccountStation"}
         peer = {"requester_account_id": account, "request": request}
         schema.validate(peer)
+        old_request = copy.deepcopy(request)
+        old_request["purpose"] = old_request.pop("material_kind")
+        self.assertFalse(schema.is_valid({**peer, "request": old_request}))
+        for old_field in ("purpose", "outcome", "result"):
+            self.assertFalse(schema.is_valid({**peer, "request": {**request, old_field: "current"}}))
         for field in ["bearer", "session_grant", "dpop", "allowed"]:
             self.assertFalse(schema.is_valid({**peer, field: "untrusted"}))
         self.assertFalse(schema.is_valid({"request": request}))

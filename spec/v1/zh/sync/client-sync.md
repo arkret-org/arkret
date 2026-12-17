@@ -152,8 +152,7 @@ current，也不能先推进 cursor 再安装投影。有界恢复与等待不�
 
 ### 5.1 服务器当前结果
 
-typed current state至少绑定 selector、value/status、领域二元 revision，以及必填的 `source_stream_ref`；来源坐标为
-`{revision.commit_id, source_stream_ref, revision.stream_position}`，三者必须指向最后改变该结果的同一 accepted
+typed current state 绑定 selector、value/status 与领域二元 revision；来源流由具名读取合同的认证外层坐标或 family 的固定来源规则确定，不在行内携带 `source_stream_ref`。来源流、`revision.commit_id` 与 `revision.stream_position` 必须指向最后改变该结果的同一 accepted
 StreamCommit。客户端核对 request/account/Realm/selector 与来源范围后安装结果，不执行 authority-commit projection/current state reducer。
 
 该 source coordinate 只绑定写出 current entry 的 source Event，不绑定 entry value 中任意嵌套 Event。历史

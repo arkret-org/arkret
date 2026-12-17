@@ -304,9 +304,9 @@ Realm 治理交接沿 §9 完整移交所有 Service 登记、scope grants、管
 ## 8. Exact 控制材料与历史验签
 
 `ak.self.realm_actor.material.read.resolve.v1` 对应 `POST /_arkret/self/realm-actors/material/resolve`。
-写入复用原 self Event submit。请求公共字段为 actor_id、purpose、request_nonce；nonce 为至少 128-bit
-CSPRNG base64url，22–128 字符。current 加 1–16 个同 actor 唯一 selectors；event 加完整 target CommittedEventRef；
-outcome 加原登记操作请求的 target_request_digest。禁止 wildcard、跨主体查找、无界设备列表。
+写入复用原 self Event submit。闭合请求公共字段为 `actor_id`、`material_kind`、`request_nonce`；nonce 为至少 128-bit
+CSPRNG base64url，22–128 字符。`material_kind=current` 加 1–16 个同 actor 唯一 selectors；`material_kind=event` 加完整 target CommittedEventRef；
+`material_kind=request_status` 加原登记操作请求的 `target_request_digest`。禁止 wildcard、跨主体查找、无界设备列表。
 
 控制方法可读自身材料；当前管理 Service 可读其主体必要材料，安装失效不使身份读取死锁；原 Service 可按私有
 ledger 恢复自己创建／恢复意图的 exact 结果；真实 Account 必须有具名 audit 许可。普通成员／Device 不可读 current
@@ -314,22 +314,22 @@ ledger 恢复自己创建／恢复意图的 exact 结果；真实 Account 必须
 有权的业务 effective_scope，不能把 realm_control 填进 Device scope。
 无主体与无权限同 not_found 外观；无 ledger 或迁入不完整返回 unavailable，不能宣称未执行。
 
-响应是 [RealmActorMaterial](../../artifacts/schemas/realm-actor-material.schema.json)：realm_id、actor_id、purpose、
+响应是 [RealmActorMaterial](../../artifacts/schemas/realm-actor-material.schema.json)：realm_id、actor_id、material_kind、
 request_digest、request_nonce、requester_actor_id、governance_generation、authority_ref、control_stream_head、issued_at、
-expires_at、result、signature。request_digest 是完整本次读取请求 SHA256(JCS)，不同于原操作 target_request_digest；
+expires_at、material、signature。旧线字段 `purpose`、`outcome`、`result` MUST 拒绝，不接受别名。request_digest 是完整本次读取请求 SHA256(JCS)，不同于原操作 target_request_digest；
 requester_actor_id 来自真实认证 caller，不接受自报。authority_ref 沿已验证治理链，gen0 为 Realm genesis，后继为生效 handoff。
 current、head、披露权限和 nonce 在同一 cut 获取，不拼接多次读取。最多 60 秒有效，且不得超过相关授权／方法窗口；
 signature.created_at 等于 issued_at，issued_at < expires_at。签整个 host 仅删 signature，context 为
 `ak.realm_actor_material_signature.v1`。它不是写入 allow 租约，所有写仍重核 current。
 
-current/event 的 head 必非 null。outcome 可在主体创建前恢复完整 ledger 已记录的 intent／拒绝／取消；
+`current`／`event` 的 head 必非 null。`request_status` 可在主体创建前恢复完整 ledger 已记录的 intent／拒绝／取消；
 仅当同 cut 证明此 Realm 控制流从未初始化时 head=null，不能据此推断该请求没执行。
 旧任期 Event 保留原签 Event／Commit，外层由当前治理方签，不能改写历史任期。
 
-current.entries 与请求 selector 一一同序、无遗漏无额外；每项为
+`material.entries`（`material_kind=current`）与请求 selector 一一同序、无遗漏无额外；每项为
 `{status:"present",current_state:CurrentState,source_ref:CommittedEventRef}` 或
 `{status:"never_written",selector}`。source_ref MUST 是同一读取事务中产生该 selector 当前值的真实
-原 accepted Event／Commit：stream_ref 逐字等于 row.source_stream_ref，且为目标 Realm 的 realm_control；
+原 accepted Event／Commit：`source_ref.stream_ref` 必须为目标 Realm 的 realm_control，并与外层 `control_stream_head.stream_ref` 及原 Commit 的 `stream_ref` 逐字一致；current row 不重复来源流。
 commit_id／stream_position 逐字等于 row.revision，位置不得超过 control_stream_head。
 原件必须存在且确为该主体 selector 的来源；原件缺失、来源不一致或交接材料不完整 MUST unavailable，
 不得猜 EventId、用控制流 head 替代或返回 never_written。多个初始化 selector 可以引用同一个 create，
@@ -338,8 +338,8 @@ commit_id／stream_position 逐字等于 row.revision，位置不得超过 contr
 不扩展通用 CurrentState、公共读取、Device 披露或恢复资格，不新增接口、权限或审批。
 只有尚未授权 Device、从未有 revoke proposal、尚未创建 Profile 可 never_written；已撤销／fenced 行保留。
 identity／control／manager／双 status／generation／recovery 创建后必有，缺项 fail closed。
-event 返回原 event、commit、producer_signer_fact，逐项校原 target 与签名；不声称提供全流证明。
-outcome 返回原 target_request_digest 与登记的真实结果；accepted 必有原 Commit，pending／unknown 不等于完成。
+`material_kind=event` 的 `material` 返回原 event、commit、producer_signer_fact，逐项校原 target 与签名；不声称提供全流证明。
+`material_kind=request_status` 的 `material` 为闭合 `request_status_view {target_request_digest, request_status}`，返回原摘要与登记的真实状态；accepted 必有原 Commit，pending／unknown 不等于完成。
 Realm Device revoke 以原 self 请求摘要定位 closed `device_revoke` 结果，字段依次为
 `status="device_revoke"`、`proposal_ref`、`device_id`、`authorization_ref`、`authorized_device_generation`、
 `state`、`decided_at`。两个 ref 都是同一 Realm 私有控制流的 CommittedEventRef；authorization 必须对应
@@ -361,7 +361,7 @@ public_key_base64url、accepted_at。realm_device 另有 device_id、authorizati
 Account 管理员与 Service 仍使用各自既有 fact 分支。
 
 Applet authority material 只保留 Service 安装／grant 材料；被替代的 Account managed_source 和跨 PCR Device
-scope confirmation 不再作为主体入口。Realm actor 材料使用本节唯一的 current／Event／outcome 合同；Account 跨站承运见下节。
+scope confirmation 不再作为主体入口。Realm actor 材料使用本节唯一的 `current`／`event`／`request_status` 合同；Account 跨站承运见下节。
 
 ### 8.1 Account 跨站私有审计材料读取（normative）
 
@@ -544,8 +544,8 @@ finish 必须匹配仍有效的唯一 pending，manager binding 不变、enabled
 
 #### 10.3.3 撤销、重试与崩溃
 
-- Service 用原 HTTP 认证和原 self Event submit，不使用已丢失 control key 的 HTTP 场景；exact current／event／outcome 继续用 realm-actors/material。当前 manager 可恢复自己的恢复意图结果，原 manager 的已登记请求只保留受限 exact 结果披露，不授予 current 或继续写权限。
-- 恢复／替换请求和结果先耐久再响应；断线后查 exact outcome，unknown 不是未执行，不自动换 request_id 再做一次。首次请求过期与已接受意图的结果恢复是不同规则。nonce／HTTP 认证各按既有规则，不放宽过期凭据。
+- Service 用原 HTTP 认证和原 self Event submit，不使用已丢失 control key 的 HTTP 场景；exact `current`／`event`／`request_status` 继续用 realm-actors/material。当前 manager 可恢复自己的恢复意图结果，原 manager 的已登记请求只保留受限 exact 结果披露，不授予 current 或继续写权限。
+- 恢复／替换请求和结果先耐久再响应；断线后以 `material_kind=request_status` 查 exact 状态，unknown 不是未执行，不自动换 request_id 再做一次。首次请求过期与已接受意图的结果恢复是不同规则。nonce／HTTP 认证各按既有规则，不放宽过期凭据。
 - 治理禁用／退役与 finish 共用主体锁并重核 current。禁用先胜则 finish 零写入；finish 先胜则保留接受事实，随后禁用不倒改历史。已发布 DID 不回滚，pending 取消后仍 paused／旧设备无效；重新启用后须新 begin，证据延伸实际合法链。
 - 任一 status.set 接受 retired 时，同事务清除 pending 并写 cancelled outcome；owner retired 仍不因恢复被改写。governance paused 可以保留 pending，finish 只换锁而不解除暂停。这个 status Event 的 recovery row writer 已在 canonical registry 登记，不能作为未登记的隐式副作用。
 - Applet 在 begin 前已发布的合法后继也不能直接生效；可以提交指向它的 begin，再 finish。目标前缀冲突拒绝。若 pending 新 key 又丢失，用最新合法原生材料准备新的 begin 并显式 supersede；无可用原生材料则保持不可用。
@@ -590,9 +590,9 @@ manager.change 原子更新 manager、control 的最终 resolution、generation�
 
 recovery.set 将 enabled 设为相同值的新 Event 以 failed_precondition 拒绝且不写 Commit；同 Event exact replay 返回原结果。retired 的 status.set 原子清 pending，原 enabled 值保留但 retired 始终优先阻断。
 
-原 begin Event 的 submit outcome 永远保留 accepted；流程状态另用 exact material 的 `outcome={status:"recovery",begin_ref,state,terminal_ref}`。state 为 pending 时 terminal_ref 必须 null；completed／cancelled／superseded 必须指向真实接受的 finish／set或retired／替代begin。请求 target_request_digest 绑定原 begin 请求。不能把取消流程写成原 Event 从未接受。已接受请求的精确重试仍核认证和披露权，不重新执行，也不能跳过当前凭据失效。
+原 begin Event 的 submit outcome 永远保留 accepted；流程状态另用 `material_kind=request_status` 的 `material.request_status={status:"recovery",begin_ref,state,terminal_ref}`。state 为 pending 时 terminal_ref 必须 null；completed／cancelled／superseded 必须指向真实接受的 finish／set或retired／替代begin。请求 target_request_digest 绑定原 begin 请求。不能把取消流程写成原 Event 从未接受。已接受请求的精确重试仍核认证和披露权，不重新执行，也不能跳过当前凭据失效。
 
-错误沿既有 Problem envelope，映射如下；具体流程终态通过上述 exact lifecycle outcome 查询，不把通用失败猜成已取消。缺依赖保持不可用，不把未知当未执行；所有失败不得写半个 current／Commit。
+错误沿既有 Problem envelope，映射如下；具体流程终态通过上述 exact `request_status` 查询，不把通用失败猜成已取消。缺依赖保持不可用，不把未知当未执行；所有失败不得写半个 current／Commit。
 
 | 情况 | code／reason_code |
 | --- | --- |

@@ -143,7 +143,7 @@ class GhostAdmissionAndAuditVectors(unittest.TestCase):
         self.assertFalse(resource.is_valid({**baseline["grant_resource"], "match_kind": "realm_wide"}))
         for case in self.fixture["audit_cases"]:
             with self.subTest(case=case["name"]):
-                inner = self.fixture["audit_requests"][case["purpose"]]
+                inner = self.fixture["audit_requests"][case["material_kind"]]
                 request.validate(inner)
                 context = with_replacements(baseline, case["changes"])
                 if case["transport"] == "peer":

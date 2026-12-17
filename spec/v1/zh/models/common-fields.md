@@ -187,7 +187,7 @@ R4 的词汇分属不同分类轴，MUST NOT 当作一组可互换、互斥的�
   | 角色 | 唯一职责与命名 |
   | --- | --- |
   | RequestBody / ResponseBody | 确需独立合同的 binding 消息体；HTTP path、query、header、status 或 trailer 的本次传输元数据在独立 envelope 建模。业务字段或嵌入材料不因与 HTTP 术语同名而改变角色。完整 HTTP 消息 envelope 独立建模。独立领域对象、Receipt、Page、View、Snapshot 可以直接作为 body，不增加同形 alias 或单字段包装。 |
-  | CurrentState / Current&lt;Family&gt; | 给定读取 cut 上带 selector、source_stream_ref、revision、value 的权威现状。具体名字完整保留 current-state registry 的 family；不是某个流程的终态，也不承诺缓存永久新鲜。 |
+  | CurrentState / Current&lt;Family&gt; | 给定读取 cut 上带 selector、revision、value 的权威现状；来源流由具名读取合同的认证外层坐标或 family 的固定来源规则确定。具体名字完整保留 current-state registry 的 family；不是某个流程的终态，也不承诺缓存永久新鲜。 |
   | Outcome | 一个明确步骤或流程已定的结局；pending / prepared / unknown 的同一步骤状态不是 Outcome。受理尝试的结局不等于最终送达，必须明确 Attempt 等对象。 |
   | Decision / Verdict / Resolution | 分别为有权主体的裁决、验证检查的判定、名称或引用解析材料；不得互换。 |
   | View | caller／用途限定的读取投影或组合。列表与单项读取使用同一 canonical 类型；不得把展示投影称为保留记录或完整快照。 |

@@ -213,7 +213,7 @@ selector 的身份字段来自已接纳 Event 的 typed payload，不得由调�
 必须先扩展 registry 与 schema；未知 selector 必须拒绝，不能退化为任意 JSON。
 
 `revision` 是只读 closed `{commit_id, stream_position}`，指向最后改变该结果的 StreamCommit；
-每份结果还携带与该 Commit 逐字相等的 `source_stream_ref`。消费方 MUST 继续校验原 stream、
+行内不重复 `source_stream_ref`。来源流 MUST 由具名读取合同的认证外层坐标（如 exact-current 的 `effective_stream_head.stream_ref` 或私有 entry 的 `source_ref.stream_ref`）或该 family 的固定来源规则确定。消费方 MUST 继续校验原 stream、
 position、head/floor、治理任期和 Commit identity；不能从 selector 或相同数字位置推测来源。
 
 领域写入的 exact-current CAS 只携 `expected_commit_id`；具名多目标 guard 使用
@@ -327,7 +327,7 @@ selector——响应可见范围仍由 [§3](#3-当前结果响应) 决定。
 
 ### 2.3 本次加入来源（normative）
 
-认证向量 `ak.vector.realm.member_join_origin.v1` 覆盖本节。仅普通协作 Realm 允许在成员详情按需精确读取 `member_join_origin {actor_id}`。G 在加入生效的同一事务以 Realm、完整目标 Actor（账号含 principal 及 station）及获胜成员提交 J 固定唯一来源。重试复用 J，拒绝、回滚、预览、未接受邀请均无结果。无法分类或无法保管必要依据时整笔拒绝。成员状态只写 membership。派生行的 source_stream_ref、revision.commit_id 与 stream_position 复用 J，joined_at 取 J.committed_at。不得另立版本、写者、CAS、同步进度或准入依据。不得进入名册、快照、订阅、搜索或发现，列表不得逐人预取。
+认证向量 `ak.vector.realm.member_join_origin.v1` 覆盖本节。仅普通协作 Realm 允许在成员详情按需精确读取 `member_join_origin {actor_id}`。G 在加入生效的同一事务以 Realm、完整目标 Actor（账号含 principal 及 station）及获胜成员提交 J 固定唯一来源。重试复用 J，拒绝、回滚、预览、未接受邀请均无结果。无法分类或无法保管必要依据时整笔拒绝。成员状态只写 membership。派生行按固定来源规则使用 J 所在的 Realm 流，revision.commit_id 与 stream_position 复用 J，joined_at 取 J.committed_at。不得另立版本、写者、CAS、同步进度或准入依据。不得进入名册、快照、订阅、搜索或发现，列表不得逐人预取。
 
 value 闭合为 `{method, joined_at, preceded_by_knock}`。只取该目标在 J 之前最后有效的成员前态。仅本人已接纳且未撤回的 knock 为真，其它人的相邻事件不影响。邀请仅由下表两项接受事件确定，须核同群创建原件、目标及确切接受。其余按创建槽位、代加、授权准入、自主加入的顺序核定，不得从缺少邀请、可选引用、当前政策、链接转发、MLS 或父群资格推断。
 

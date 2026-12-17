@@ -102,7 +102,7 @@ request 为 exact `holder_account_id,peer,audience_actor_id,nonce`，没有 cons
 
 current authority 在与替换／私有接受相同的 PCR 串行化边界内以一次一致性 cut 读取，返回实际 PCR、generation、effective stream head 和闭合 current 分支：
 
-- `present`：完整 `current_consent`，包括唯一 selector、source_stream_ref、exact revision 与全部 value。empty 也是此分支。
+- `present`：完整 `current_consent`，仅包含唯一 `selector`、exact `revision` 与全部 `value`。empty 也是此分支。不得携带行内 `source_stream_ref`。
 - `never_written`：同 exact subject、同 cut 的明确从未写入声明；由 request_digest 绑定 holder／peer，以实际 PCR／generation／head 认证。不得伪造 Event、Commit 或 position 0 revision。
 
 present 必须返回所有尚未被显式移除的条目，包括过期、未来、不可求值约束和各项完整窗口／附属字段。不能筛出“当前有效”再交编辑，不能拼不同 cut 的逐 scope 结果。缺某 scope、空列表、超时、not_found、拒绝披露都不是 never_written。读取失败不能签替换；显式删除无效项须展示真实差异。
@@ -112,7 +112,7 @@ request_digest 为完整请求 RFC8785 JCS 的 SHA-256。响应按请求前已�
 - **Human 本人固定原站 `self` 读取（`human_self_consent_current_read_response_body`）**：仅当客户端在请求前已据此核实认证原站、本人完整账号、原始注册 PCR、已接纳的 Human PCR 创世（固定 owning Station、代次 `0`）及未变化的本次会话与设备时，适用封闭的无 `proof` 最小结果（`governance_generation="0"`，不要求普通客户端执行 DID 历史解析）。此分支接受已认证原站通道提供当次读取的完整性，明确放弃在可信验签钥独立可得时发现响应单独被修改的能力；不得作为可转交凭证，**MUST NOT** 根据响应自报的 `generation=0`、缺签、解析失败或请求用途（如响铃）选择此分支。
 - **Organization PCR `self` 读取与全部 `peer` 代理读取（`consent_current_read_response_body`）**：Organization 即使仍处代次 `0`、尚未交接也不适用 Human 例外；所有 Organization `self` 与全部 `ak.peer.consent.read.current.v1` 读取均 MUST 携带封闭 `proof: {verification_method, signature}`，直接签署原像，Ed25519 签名以无填充 Base64URL 表示。签名输入为 `UTF8("ak.consent.current_read.v1") || 0x0A || RFC8785_JCS(outcome仅去除proof)`，authority key／generation 从独立可信来源与权威链锚定。
 
-两个分支均 MUST 满足：`expires_at` 不超过 `evaluated_at` 后 30 秒；验证 outstanding 请求、`request_digest`、`nonce`、`audience`、`holder`、完整 `peer`、实际 PCR／`governance_generation`／`effective_stream_head`、已知高水位与本地阻止规则后才可交付。`present` 的 selector、source stream、revision 与 accepted source 必须一致；旧读不得覆盖更新的 head 或 `empty`；撤销、重置、换会话、任期变化或窗口过期使本次结果失效，不得补本地空值。**响铃前仍 MUST 按 exact peer 发起实时读取**以拦截投递后另一设备撤销而通知帧尚未到达的竞态，不得仅凭旧投递、summary 或缓存响铃；原有 `ak.call.invitation.admission.v1`、媒体令牌判定、许可替换 Event 原签与写入 CAS 均不变。
+两个分支均 MUST 满足：`evaluated_at <= now < expires_at <= evaluated_at + 30s`；验证 outstanding 请求、`request_digest`、`nonce`、`audience`、`holder`、完整 `peer`、实际 PCR／`governance_generation`／`effective_stream_head`、已知高水位与本地阻止规则后才可交付。`ak.consent.replace` 的唯一来源流是 holder inception PCR 的 Realm 主流；消费者 MUST 核实 `realm_id` 等于独立锚定的 holder inception PCR，并核实外层 `effective_stream_head.stream_ref` 逐字等于 `{"kind":"realm","realm_id":<realm_id>}`。`present` 的 selector 和 revision MUST 与该流的 accepted source 一致，且 `1 <= current_state.revision.stream_position <= effective_stream_head.stream_position`；位置相等时，`current_state.revision.commit_id` MUST 逐字等于 `effective_stream_head.commit_id`。旧读不得覆盖更新的 head 或 `empty`；撤销、重置、换会话、任期变化或窗口过期使本次结果失效，不得补本地空值。**响铃前仍 MUST 按 exact peer 发起实时读取**以拦截投递后另一设备撤销而通知帧尚未到达的竞态，不得仅凭旧投递、summary 或缓存响铃；原有 `ak.call.invitation.admission.v1`、媒体令牌判定、许可替换 Event 原签与写入 CAS 均不变。
 
 读取不是预约：后续替换在新的接受事务检查 exact current；never_written 同样须仍未写入。所有真实 gate 仍在获准边界内部对所需 concrete scope 求值，对外只返回既有最小短期 audience-bound outcome，不能转发完整编辑结果。
 

@@ -326,21 +326,21 @@
   "audit_cases": [
     {
       "name": "local_current",
-      "purpose": "current",
+      "material_kind": "current",
       "transport": "self",
       "changes": {},
       "decision": "accept"
     },
     {
       "name": "remote_creation_original",
-      "purpose": "event",
+      "material_kind": "event",
       "transport": "peer",
       "changes": {},
       "decision": "accept"
     },
     {
       "name": "observed_revocation_before_delivery",
-      "purpose": "current",
+      "material_kind": "current",
       "transport": "peer",
       "changes": {
         "observed_revoke": true
@@ -349,7 +349,7 @@
     },
     {
       "name": "closed_account_session_before_delivery",
-      "purpose": "current",
+      "material_kind": "current",
       "transport": "peer",
       "changes": {
         "session_current": false
@@ -358,7 +358,7 @@
     },
     {
       "name": "known_new_governor",
-      "purpose": "current",
+      "material_kind": "current",
       "transport": "peer",
       "changes": {
         "governor_current": false
@@ -367,7 +367,7 @@
     },
     {
       "name": "spoofed_account_station",
-      "purpose": "current",
+      "material_kind": "current",
       "transport": "peer",
       "changes": {
         "authenticated_source": "ak:did_core:webvh:zWrongStation"
@@ -376,7 +376,7 @@
     },
     {
       "name": "bot_audit_does_not_cover_ghost",
-      "purpose": "current",
+      "material_kind": "current",
       "transport": "self",
       "changes": {
         "grant_action": "ak.realm.actor.audit"
@@ -385,7 +385,7 @@
     },
     {
       "name": "status_management_does_not_cover_audit",
-      "purpose": "current",
+      "material_kind": "current",
       "transport": "self",
       "changes": {
         "grant_action": "ak.realm.ghost.status.set"
@@ -394,7 +394,7 @@
     },
     {
       "name": "wildcard_not_exact",
-      "purpose": "current",
+      "material_kind": "current",
       "transport": "self",
       "changes": {
         "grant_resource": {
@@ -405,7 +405,7 @@
     },
     {
       "name": "same_ghost_id_wrong_realm",
-      "purpose": "current",
+      "material_kind": "current",
       "transport": "peer",
       "changes": {
         "grant_resource.realm_ghost_id.realm_id": "ak:realm:AQICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIC"
@@ -414,7 +414,7 @@
     },
     {
       "name": "other_ghost_event",
-      "purpose": "event",
+      "material_kind": "event",
       "transport": "peer",
       "changes": {
         "event_ghost_id.ghost_id": "ak:ghost:AQQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE"
@@ -423,7 +423,7 @@
     },
     {
       "name": "missing_current_source",
-      "purpose": "current",
+      "material_kind": "current",
       "transport": "peer",
       "changes": {
         "source_complete": false
@@ -432,7 +432,7 @@
     },
     {
       "name": "missing_event_original",
-      "purpose": "event",
+      "material_kind": "event",
       "transport": "peer",
       "changes": {
         "source_complete": false

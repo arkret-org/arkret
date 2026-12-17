@@ -269,7 +269,7 @@
         "mode": "device_control",
         "actions": [],
         "control_rule": "own_exact_device_authorization_or_native_backup_current_material_read",
-        "binding": "Only this current authenticated full RealmActor/Device/original authorization instance/generation and exact signed metadata scope. purpose=event preserves only own exact DeviceAuthorize original. Native backup purpose=current selects exactly public realm_actor_recovery plus that exact-scope realm_actor_key_backup_active_series at one cut, pending=null, with optional qualified bound next_prepare_input for byte-exact echo. Station independently validates all recipient/DID/reset-begin/series originals; Device cannot read them, expand Event payload/previous IDs/innerproof, synthesize source coordinates or discover signer/governance network. Existing nonce/audience/request digest/governance tenure/current reader lifetime/freshness and missing-dependency refusal remain; no other current/Event/history/control disclosure or business authority."
+        "binding": "Only this current authenticated full RealmActor/Device/original authorization instance/generation and exact signed metadata scope. material_kind=event preserves only own exact DeviceAuthorize original. Native backup material_kind=current selects exactly public realm_actor_recovery plus that exact-scope realm_actor_key_backup_active_series at one cut, pending=null, with optional qualified bound next_prepare_input for byte-exact echo. Station independently validates all recipient/DID/reset-begin/series originals; Device cannot read them, expand Event payload/previous IDs/innerproof, synthesize source coordinates or discover signer/governance network. Existing nonce/audience/request digest/governance tenure/current reader lifetime/freshness and missing-dependency refusal remain; no other current/Event/history/control disclosure or business authority."
       },
       {
         "operation_id": "ak.self.keys.backups.resource.replace.v1",
@@ -386,7 +386,7 @@
       "resource_kind": "realm_ghost",
       "target": "realm_ghost_id",
       "requester_kind": "account",
-      "purposes": [
+      "material_kinds": [
         "current",
         "event"
       ],
