@@ -129,25 +129,6 @@
       "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
-      "context": "ak.agent_requested_scope_disclosure_proof.v1",
-      "object_family": "agent_requested_scope_disclosure",
-      "binding_fields": [
-        "payload_digest",
-        "controller_principal_id",
-        "agent_id",
-        "verification_method",
-        "created_at",
-        "domain?",
-        "audience?"
-      ],
-      "defined_in": "zh/identity/key-management.md",
-      "schema_ref": "schemas/agent-requested-scope-disclosure.schema.json",
-      "preimage_construction": "jcs_binding_object",
-      "prefix_form": "detached_jws_or_ed25519_bare_signature",
-      "signature_algorithm": "Ed25519",
-      "signature_encoding": "unpadded_base64url_64bytes"
-    },
-    {
       "context": "ak.agent_session_refresh_proof.v1",
       "object_family": "agent_session_refresh_proof",
       "binding_fields": [
@@ -1004,6 +985,62 @@
         ],
         "positive_negative_vector_refs": [
           "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.agent_authority_state_evidence.v1"
+        ]
+      }
+    },
+    {
+      "domain": "ak.agent_requested_scope_disclosure_proof.v1",
+      "object_family": "agent_requested_scope_disclosure",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "payload_digest",
+        "agent_id",
+        "controller_principal_id",
+        "verifier_id",
+        "audience",
+        "challenge",
+        "verification_method",
+        "created_at"
+      ],
+      "defined_in": "zh/identity/identity-handles.md",
+      "schema_ref": "schemas/agent-requested-scope-disclosure.schema.json",
+      "injected_fields": [
+        {
+          "field": "payload_digest",
+          "source": "sha256:<lowercase hex> over the canonical disclosure without proofs"
+        }
+      ],
+      "preimage_construction": "jcs_binding_object",
+      "prefix_form": "detached_jws",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "detached_jws",
+      "transcript_schema_refs": [
+        "schemas/agent-requested-scope-disclosure.schema.json#/$defs/disclosure_proof"
+      ],
+      "transcript_descriptor": {
+        "domain": "ak.agent_requested_scope_disclosure_proof.v1",
+        "carrier_schema_ref": "schemas/agent-requested-scope-disclosure.schema.json",
+        "proof_field_path": "/proofs/0/jws",
+        "stripped_fields": [
+          "/proofs"
+        ],
+        "injected_context_bindings": {
+          "context": "$domain",
+          "payload_digest": "$digest",
+          "agent_id": "/agent_id",
+          "controller_principal_id": "/controller_principal_id",
+          "verifier_id": "/verifier_id",
+          "audience": "/audience",
+          "challenge": "/challenge",
+          "verification_method": "/proofs/0/verification_method",
+          "created_at": "/proofs/0/created_at"
+        },
+        "preimage_encoding": "detached_jws_jcs",
+        "allowed_algorithms": [
+          "Ed25519"
+        ],
+        "positive_negative_vector_refs": [
+          "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.agent_requested_scope_disclosure_proof.v1"
         ]
       }
     },

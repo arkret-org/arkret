@@ -740,7 +740,7 @@
     {
       "file": "invite-delivery-request.schema.json",
       "key": "introduction_evidence",
-      "occurrences": 3,
+      "occurrences": 4,
       "disposition": "polymorphic_container",
       "material_families": [
         "proof",
@@ -754,6 +754,20 @@
       "occurrences": 1,
       "disposition": "qualifier",
       "reason": "Names the closed locator-reference alternative within the heterogeneous introduction evidence schema; it is not itself a wire field."
+    },
+    {
+      "file": "invite-delivery-request.schema.json",
+      "key": "self_introduction_evidence",
+      "occurrences": 1,
+      "disposition": "qualifier",
+      "reason": "Names the self-only schema union whose locator branch requires the signed original. It is a definition, not an additional wire field."
+    },
+    {
+      "file": "invite-delivery-request.schema.json",
+      "key": "self_locator_ref_evidence",
+      "occurrences": 1,
+      "disposition": "qualifier",
+      "reason": "Names the closed original-bearing locator alternative in the self dispatch schema. It is distinct from the peer digest projection."
     },
     {
       "file": "invite-delivery-request.schema.json",

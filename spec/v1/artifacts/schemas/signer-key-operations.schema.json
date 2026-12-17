@@ -502,7 +502,8 @@
             }
           }
         }
-      }
+      },
+      "description": "Authenticated self invocation only. Bind the live session, account and actor, request_id, stream_ref, ordered queries and known bundle set before any installation. Selectors are reconstructed in memory only. Reject distinguishable swaps and cross-invocation reuse. A known bundle never substitutes for slot authorization."
     },
     "current_device_signing_key": {
       "type": "object",

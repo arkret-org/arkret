@@ -936,5 +936,216 @@
       "blocked"
     ]
   },
-  "minimum_independent_runners": 2
+  "minimum_independent_runners": 2,
+  "locator_delivery": {
+    "station_public_key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
+    "same_account": [
+      {
+        "original": {
+          "schema": "ak.schema.principal_locator.v1",
+          "account_id": {
+            "principal_id": "ak:did_core:key:z6MksUjeM2FVUnipsFW6Q4p9TZe6eXooex5LBzAWe988QSPG",
+            "station_id": "ak:did_core:web:station.example"
+          },
+          "service_resolution": {
+            "resolution_url": "https://station.example/_arkret/open/services/resolution"
+          },
+          "issued_at": "2026-12-17T00:00:00.000Z",
+          "expires_at": "2026-12-17T00:05:00.000Z",
+          "locator_ref_digest": "sha256:72cd6e8422c407fb6d098690f1130b7ded7ec2f7f5e1d30bd9d521f015363793",
+          "proofs": [
+            {
+              "proof_purpose": "recipient_service_acceptance",
+              "proof": {
+                "verification_method": "did:web:station.example#station-signing",
+                "created_at": "2026-12-17T00:00:00.000Z",
+                "payload_digest": "sha256:3cba6f395bca43abb2529b15eb6384ad0fede862fffb0fd8d2b6c5f1b45e56d5",
+                "signature": "ODANEVs2lj2dYmHGZmVEeLLrmnO4CZMc9Wpy3dd0Jx5TTSdcxmE9kmSms32BFU-cICaxsZV1c8VhG6tSgEhxDA"
+              }
+            }
+          ]
+        },
+        "transcript": {
+          "context": "ak.principal_locator_proof.v1",
+          "account_id": {
+            "principal_id": "ak:did_core:key:z6MksUjeM2FVUnipsFW6Q4p9TZe6eXooex5LBzAWe988QSPG",
+            "station_id": "ak:did_core:web:station.example"
+          },
+          "verification_method": "did:web:station.example#station-signing",
+          "created_at": "2026-12-17T00:00:00.000Z",
+          "payload_digest": "sha256:3cba6f395bca43abb2529b15eb6384ad0fede862fffb0fd8d2b6c5f1b45e56d5"
+        },
+        "delivery": {
+          "kind": "locator_ref",
+          "principal_locator_digest": "sha256:66bd46c3d974cbef957aab2f8aab1237719c078d516ed258093895caf6664e5a"
+        },
+        "introduction_evidence_digest": "sha256:0907becfc6d8d39d8134e63f4325f9b7b8292a6ea69cd9ac2467b87115fd747e"
+      },
+      {
+        "original": {
+          "schema": "ak.schema.principal_locator.v1",
+          "account_id": {
+            "principal_id": "ak:did_core:key:z6MksUjeM2FVUnipsFW6Q4p9TZe6eXooex5LBzAWe988QSPG",
+            "station_id": "ak:did_core:web:station.example"
+          },
+          "service_resolution": {
+            "resolution_url": "https://station.example/_arkret/open/services/resolution"
+          },
+          "issued_at": "2026-12-17T00:00:00.000Z",
+          "expires_at": "2026-12-17T00:05:00.000Z",
+          "locator_ref_digest": "sha256:75877bb41d393b5fb8455ce60ecd8dda001d06316496b14dfa7f895656eeca4a",
+          "proofs": [
+            {
+              "proof_purpose": "recipient_service_acceptance",
+              "proof": {
+                "verification_method": "did:web:station.example#station-signing",
+                "created_at": "2026-12-17T00:00:00.000Z",
+                "payload_digest": "sha256:1c0041130e6221dc2ca1ed257f22c4795e86a9ef24d63b4e7c25969bc4151030",
+                "signature": "_U9KTUVbEODHyfvZITfPGe9qwwMzXClpBsJgS2SxSGxj6l5UUC3ec8wgxoaIv_vOn5rEDDPj2cTIeYAmBdqeDQ"
+              }
+            }
+          ]
+        },
+        "transcript": {
+          "context": "ak.principal_locator_proof.v1",
+          "account_id": {
+            "principal_id": "ak:did_core:key:z6MksUjeM2FVUnipsFW6Q4p9TZe6eXooex5LBzAWe988QSPG",
+            "station_id": "ak:did_core:web:station.example"
+          },
+          "verification_method": "did:web:station.example#station-signing",
+          "created_at": "2026-12-17T00:00:00.000Z",
+          "payload_digest": "sha256:1c0041130e6221dc2ca1ed257f22c4795e86a9ef24d63b4e7c25969bc4151030"
+        },
+        "delivery": {
+          "kind": "locator_ref",
+          "principal_locator_digest": "sha256:d971727d502b8a3144a08706d9d6901089b8447c6e3c877ea34a6aa45a8541c4"
+        },
+        "introduction_evidence_digest": "sha256:840bbb4b7a6517894af3d6eba7b08a4753d44b2857cd3732fc524af16f0eb69b"
+      }
+    ],
+    "single_use_traces": [
+      {
+        "steps": [
+          "sign_failure",
+          "resolve",
+          "bind_A",
+          "commit_A"
+        ],
+        "writes": 1,
+        "quota": 1
+      },
+      {
+        "steps": [
+          "resolve",
+          "resolve_loser",
+          "token_digest_as_D"
+        ],
+        "writes": 0,
+        "quota": 0
+      },
+      {
+        "steps": [
+          "resolve",
+          "wrong_station",
+          "no_route"
+        ],
+        "writes": 0,
+        "quota": 0
+      },
+      {
+        "steps": [
+          "resolve",
+          "cold_verified_route",
+          "bind_A",
+          "crash",
+          "retry_A",
+          "commit_A"
+        ],
+        "writes": 1,
+        "quota": 1
+      },
+      {
+        "steps": [
+          "resolve",
+          "revoke",
+          "bind_A"
+        ],
+        "writes": 0,
+        "quota": 0
+      },
+      {
+        "steps": [
+          "resolve",
+          "bind_A",
+          "revoke",
+          "bind_B",
+          "commit_A"
+        ],
+        "writes": 1,
+        "quota": 1
+      },
+      {
+        "steps": [
+          "resolve",
+          "bind_A",
+          "bind_B",
+          "commit_B",
+          "commit_A"
+        ],
+        "writes": 1,
+        "quota": 1
+      },
+      {
+        "steps": [
+          "resolve",
+          "bind_A",
+          "policy_deny",
+          "bind_B",
+          "commit_B"
+        ],
+        "writes": 0,
+        "quota": 0
+      },
+      {
+        "steps": [
+          "resolve",
+          "bind_A",
+          "stale_proxy",
+          "expired_proxy"
+        ],
+        "writes": 0,
+        "quota": 0
+      },
+      {
+        "steps": [
+          "resolve",
+          "bind_A",
+          "commit_A",
+          "lost_receipt",
+          "reconcile_A",
+          "new_nonce_A",
+          "commit_A"
+        ],
+        "writes": 1,
+        "quota": 1
+      },
+      {
+        "steps": [
+          "resolve",
+          "bind_A",
+          "commit_A",
+          "new_key_A",
+          "commit_A"
+        ],
+        "writes": 1,
+        "quota": 1
+      }
+    ],
+    "forbidden_public_fields": [
+      "locator_token",
+      "locator_ref_digest",
+      "principal_locator_digest",
+      "principal_locator"
+    ]
+  }
 }

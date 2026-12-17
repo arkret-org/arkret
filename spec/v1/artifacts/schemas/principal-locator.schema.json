@@ -72,7 +72,7 @@
         }
       },
       "minContains": 1,
-      "description": "At minimum contains recipient_service_acceptance. High-assurance deployments SHOULD also require subject_locator_authorization."
+      "description": "Signed by the recipient Station. Only recipient_service_acceptance is defined. The complete signed locator is the private input to the delivery digest."
     }
   },
   "additionalProperties": false,
@@ -95,7 +95,15 @@
         },
         "proof": {
           "$ref": "./event-envelope.schema.json#/$defs/proof",
-          "description": "Detached proof over canonical_json(principal_locator_without_proofs). proof.payload_digest MUST equal that canonical payload digest."
+          "description": "Sign the registered ak.principal_locator_proof.v1 binding transcript. payload_digest is the SHA-256 digest of the canonical locator without proofs.",
+          "required": [
+            "payload_digest"
+          ],
+          "not": {
+            "required": [
+              "proof_purpose"
+            ]
+          }
         }
       },
       "additionalProperties": false
@@ -108,8 +116,8 @@
       "properties": {
         "locator_token": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{22,512}$",
-          "description": "Opaque base64url locator token with at least 128 bits of entropy. It SHOULD be a server-side handle and MUST NOT plaintext-encode account_id, expiry, policy state, or other invitee-identifying material. It MUST be sent in the JSON body, never in URL path or query string."
+          "pattern": "^[A-Za-z0-9_-]{32,512}$",
+          "description": "Opaque base64url locator token with at least 192 bits of entropy. It SHOULD be a server-side handle and MUST NOT plaintext-encode account_id, expiry, policy state, or other invitee-identifying material. It MUST be sent in the JSON body, never in URL path or query string."
         }
       },
       "additionalProperties": false
@@ -121,22 +129,44 @@
           "type": "integer",
           "minimum": 60000,
           "maximum": 3600000,
-          "default": 900000,
-          "description": "Requested locator lifetime in milliseconds. The Station MAY shorten it but MUST NOT exceed the v1 one-hour ceiling."
+          "description": "Requested locator lifetime in milliseconds. The Station MAY shorten it but MUST NOT exceed the v1 one-hour ceiling. Initial issue defaults to 900000. Replacement inherits the prior setting when omitted."
         },
         "single_use": {
           "type": "boolean",
-          "default": false,
-          "description": "When true, the first successful resolve atomically consumes the locator."
+          "description": "When true, the first successful resolve atomically consumes the locator. Initial issue defaults to false. Replacement inherits the prior setting when omitted."
         },
         "display_hint": {
-          "$ref": "#/$defs/display_hint"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/display_hint"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "x-arkret-presence-semantics": "distinct",
+          "description": "On replacement, omission retains the prior display hint, null clears it and an object replaces it. Initial issue forbids null."
         },
         "replaces_locator_id": {
           "$ref": "#/$defs/locator_id"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {
+        "required": [
+          "display_hint"
+        ],
+        "properties": {
+          "display_hint": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "replaces_locator_id"
+        ]
+      }
     },
     "invite_locator_revoke_request_body": {
       "type": "object",
@@ -165,7 +195,7 @@
         "locator_token": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]{32,512}$",
-          "description": "Fresh opaque bearer secret generated from at least 192 bits of CSPRNG entropy and returned exactly once. Clients MUST keep it out of logs, analytics, caches, and ordinary durable local state; an explicit user-directed out-of-band handoff is permitted and inherits the token's TTL and revocation risks."
+          "description": "Fresh opaque bearer secret generated from at least 192 bits of CSPRNG entropy and issued once per intent. Clients MUST keep it out of logs, analytics, caches, and ordinary durable local state; an explicit user-directed out-of-band handoff is permitted and inherits the token's TTL and revocation risks."
         },
         "expires_at": {
           "$ref": "#/$defs/timestamp"

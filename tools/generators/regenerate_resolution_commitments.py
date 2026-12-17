@@ -279,14 +279,38 @@ def main() -> None:
     disclosure = next(case["disclosure"] for case in agent["cases"] if case["name"] == "agent_requested_scope_privacy")
     unsigned = {k: v for k, v in disclosure.items() if k != "proofs"}
     proof, = disclosure["proofs"]
-    proof["payload_digest"] = "sha256:" + hashlib.sha256(canonical(unsigned).encode()).hexdigest()
+    payload_digest = "sha256:" + hashlib.sha256(canonical(unsigned).encode()).hexdigest()
     binding = {
         "context": "ak.agent_requested_scope_disclosure_proof.v1",
         **{k: disclosure[k] for k in ("agent_id", "controller_principal_id", "verifier_id", "audience", "challenge")},
-        **{k: proof[k] for k in ("payload_digest", "verification_method", "created_at")},
+        "payload_digest": payload_digest,
+        **{k: proof[k] for k in ("verification_method", "created_at")},
     }
-    proof["jws"] = sign_detached_jws(KEY_B_SEED, canonical(binding).encode())
+    disclosure["proofs"] = [{
+        "verification_method": proof["verification_method"],
+        "created_at": proof["created_at"],
+        "jws": sign_detached_jws(KEY_B_SEED, canonical(binding).encode()),
+    }]
     documents["agent-vectors-fixture.json"] = agent
+    # Rebuild independently of the descriptor interpreter. This KAT refers to the
+    # actual disclosure and locks its original JWS, not an unrelated raw signature.
+    protected, _, signature = disclosure["proofs"][0]["jws"].split(".")
+    message = protected.encode("ascii") + b"." + base64.urlsafe_b64encode(canonical(binding).encode()).rstrip(b"=")
+    public = Ed25519PrivateKey.from_private_bytes(KEY_B_SEED).public_key()
+    raw = base64.urlsafe_b64decode(signature + "==")
+    public.verify(raw, message)
+    filename = "crypto-signature-fixture.json"
+    crypto = json.loads((FIXTURES / filename).read_text(encoding="utf-8"))
+    index = next(i for i, case in enumerate(agent["cases"]) if case.get("disclosure") is disclosure)
+    crypto["transcript_kats"][binding["context"]] = {
+        "source_carrier": f"fixtures/agent-vectors-fixture.json#/cases/{index}/disclosure",
+        "context": {},
+        "input_sha256": hashlib.sha256(message).hexdigest(),
+        "public_key_hex": public.public_bytes_raw().hex(),
+        "signature_hex": raw.hex(),
+        "reject": ["bit_flip", "domain_swap", "wrong_key"],
+    }
+    documents[filename] = crypto
 
     content = documents["content-bound-event-id-fixture.json"]
     by_name = {case.get("name"): case for case in content["cases"] if isinstance(case, dict)}

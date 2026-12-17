@@ -6926,8 +6926,10 @@ def check_agent_scope_disclosure(lint: Lint, path: Path, disclosure: dict) -> No
         proof, = disclosure["proofs"]
         body = {key: value for key, value in disclosure.items() if key != "proofs"}
         digest = "sha256:" + hashlib.sha256(canonical_json(body).encode("utf-8")).hexdigest()
-        if proof["payload_digest"] != digest or proof["audience"] != body["audience"]:
-            raise ValueError("disclosure digest or audience mismatch")
+        if not isinstance(disclosure["proofs"], list) or set(proof) != {"verification_method", "created_at", "jws"}:
+            raise ValueError("disclosure requires exactly one closed controller proof")
+        if not body["issued_at"] <= proof["created_at"] < body["expires_at"]:
+            raise ValueError("disclosure signature outside its presentation window")
         if proof["verification_method"] != "did:webvh:z6mkcontroller:controller.example#device-1":
             raise ValueError("unexpected disclosure KAT controller method")
         binding = {

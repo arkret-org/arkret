@@ -1,4 +1,5 @@
 """Cross-check typed projections and independent protocol signature vectors."""
+import base64
 import copy
 import hashlib
 import json
@@ -119,6 +120,22 @@ class TranscriptTests(unittest.TestCase):
                     del missing[field]
                     with self.assertRaises(ValueError):
                         preimage(desc, obj, missing)
+
+    def test_compact_disclosure_original_jws(self):
+        domain = "ak.agent_requested_scope_disclosure_proof.v1"
+        desc = self.rows[domain]
+        case = self.fixture["transcript_kats"][domain]
+        file, path = case["source_carrier"].split("#")
+        carrier = pointer(document(file), path)
+        proof, = carrier["proofs"]
+        header, empty, signature = proof["jws"].split(".")
+        self.assertEqual((header, empty), ("eyJhbGciOiJFZDI1NTE5In0", ""))
+        self.assertEqual(signature, base64.urlsafe_b64encode(bytes.fromhex(case["signature_hex"])).decode().rstrip("="))
+        self.assertEqual(preimage(desc, carrier, {}).split(b".")[0], header.encode())
+        for bad in ([proof, proof], [dict(proof, audience=carrier["audience"])],
+                    [dict(proof, jws=header + ".AA." + signature)]):
+            with self.assertRaises(ValueError):
+                preimage(desc, dict(carrier, proofs=bad), {})
 
     def test_independently_generated_transcripts(self):
         for row in self.fixture["domain_separation_kats"]:

@@ -45,6 +45,7 @@ class AgentRuntimeKeyClaimTest(unittest.TestCase):
         self.case["claim"]["public_key"]["key"] = "A" * 43
         self.assertTrue(any("invalid target-bound signature" in error for error in self.errors()))
 
+
 class AgentScopeDisclosureTest(unittest.TestCase):
     def setUp(self):
         cases = json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]
@@ -58,15 +59,37 @@ class AgentScopeDisclosureTest(unittest.TestCase):
     def test_controller_signature(self):
         self.assertEqual(self.errors(), [])
 
+    def test_frozen_preimage_and_original_signature(self):
+        # The migration only removes mirrored proof members. Keep the old independent KAT.
+        import hashlib
+        proof, = self.disclosure["proofs"]
+        body = {k: v for k, v in self.disclosure.items() if k != "proofs"}
+        jcs = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        self.assertEqual(hashlib.sha256(jcs.encode()).hexdigest(),
+                         "b5a52d809a2c38c4c10f64f99c9ec78ca5855f078abe626a2042140bf3654a1b")
+        self.assertEqual(proof["jws"], "eyJhbGciOiJFZDI1NTE5In0..UOTrdTi5vvgpJYa3FjH5OFL4Q1hW0tp2LWyCfMPchPXNpMzqgiGfCYPPyBkSIO9H1-ouR0aj6ooNYQzmu5eqAw")
+        self.assertEqual(self.errors(), [])
+
     def test_scope_disclosure_tampering(self):
-        for field in ("controller_principal_id", "challenge", "agent_id", "verifier_id"):
+        for field in ("controller_principal_id", "challenge", "agent_id", "verifier_id", "audience", "request_id"):
             with self.subTest(field=field):
                 self.setUp()
                 self.disclosure[field] += "x"
                 self.assertTrue(self.errors())
-        for field in ("created_at", "jws", "payload_digest", "audience", "verification_method"):
+        for field in ("created_at", "jws", "verification_method"):
             with self.subTest(field=field):
                 self.setUp()
                 proof = self.disclosure["proofs"][0]
-                proof[field] = proof[field].replace("..", "..x") if field == "jws" else proof[field] + "x"
+                proof[field] = proof[field].replace("..U", "..A") if field == "jws" else proof[field] + "x"
+                self.assertTrue(self.errors())
+        self.setUp()
+        proof, = self.disclosure["proofs"]
+        invalid = dict(proof, jws=proof["jws"].split("..")[1])
+        for proofs in ([], [invalid], [proof, invalid], [invalid, proof], [proof, proof]):
+            with self.subTest(count=len(proofs)):
+                self.disclosure["proofs"] = proofs
+                self.assertTrue(self.errors())
+        for field in ("payload_digest", "audience", "signature", "purpose", "domain", "unexpected"):
+            with self.subTest(field=field):
+                self.disclosure["proofs"] = [{**proof, field: self.disclosure.get(field, "unexpected")}]
                 self.assertTrue(self.errors())

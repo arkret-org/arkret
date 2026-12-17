@@ -1,4 +1,5 @@
 """Typed transcript projections for registered object-signature domains."""
+import base64
 import copy
 import hashlib
 import json
@@ -73,6 +74,17 @@ def project(descriptor, carrier, context):
 
 
 def preimage(descriptor, carrier, context):
+    if descriptor["preimage_encoding"] == "detached_jws_jcs":
+        # RFC 7515 signing input. The domain belongs in the JCS binding, not
+        # before the protected header. Only the payload segment is detached.
+        proof, = carrier["proofs"]
+        if set(proof) != {"verification_method", "created_at", "jws"}:
+            raise ValueError("unexpected disclosure proof shape")
+        protected, empty, signature = pointer(carrier, descriptor["proof_field_path"]).split(".")
+        if protected != "eyJhbGciOiJFZDI1NTE5In0" or empty or not signature:
+            raise ValueError("expected a detached Ed25519 JWS")
+        binding = canonical(project(descriptor, carrier, context))
+        return protected.encode("ascii") + b"." + base64.urlsafe_b64encode(binding).rstrip(b"=")
     if descriptor["preimage_encoding"] != "domain_prefixed_jcs":
         raise ValueError("unsupported encoding")
     return (descriptor["domain"] + "\n").encode() + canonical(project(descriptor, carrier, context))

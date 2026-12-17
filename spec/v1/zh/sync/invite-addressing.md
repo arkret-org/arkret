@@ -35,20 +35,18 @@ invite_delivery = invite_address + introduction_evidence
   "account_id": {
     "principal_id": "ak:did_core:webvh:z2dmjBobExample",
     "station_id": "ak:did_core:webvh:zGiUQcWG9yy3Z9pMs15w7JHgc"
-  },
-  "service_resolution": {
-    "resolution_url": "https://ps.bob.example/_arkret/open/services/ak%3Adid_core%3Awebvh%3AzGiUQcWG9yy3Z9pMs15w7JHgc/resolution"
   }
 }
 ```
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `account_id` | `AccountId` | MUST | 被邀请 holder 的完整账号身份；`principal_id` 与 `station_id` 均不可省略或由上下文推断。 |
-| `service_resolution` | `service_resolution_carrier` | MUST | `account_id.station_id` 的首跳路由材料；形态必须是完整 method evidence 的 `inline`，或 `resolution_url` 发现线索。 |
 
 `account_id.station_id` 在 v1 中只表示托管该账号的 Station。它 **MUST NOT** 指向 Realm governance Station、push gateway、Directory 或任意第三方服务，除非该服务恰好也是该账号的托管 Station。客户端 MUST 从显式 AccountId 取得目标 Station，MUST NOT 从当前 session、URL 或 DID Document 补齐账号身份。
 
-invite/locator 必须携带 `service_resolution` 作为发现载体。可选 transport-only `route_assistance.mirror_hints[]` 最多四项，每项包含 mirror service 的 `did_core_id` 和独立 `service_resolution_carrier`。镜像只能转交目标 DID 方法证据，不能自行授权目标入口。该对象不改变 invite 的业务授权或 exact invitee AccountId，接收方 MAY 忽略。
+self 和 peer 的 `invite_address` 均只含完整 `account_id`。客户端 MUST 从已验联系人、扫码结果或已验证的显式发现材料确认目标。签名 `principal_locator` 必含 `service_resolution`，其可选 `route_assistance.mirror_hints[]` 最多四项，各含镜像服务的 `did_core_id` 和独立 `service_resolution_carrier`。镜像只能转交目标 DID 方法证据，不能授权目标入口。
+
+邀请方 Station MUST 使用受信当前路由、已验 locator 或无 locator 冷启动时 self 请求体独立的可选 `service_resolution`（`service_resolution_carrier`）发现首跳。locator 分支禁止另带该提示。按 [Service Surface §2.6](./service-surface.md) 独立核对当前方法、完整服务 ID、Station 角色、新鲜度、信任域、网络安全及实际 HTTPS 端点。无受信首跳不得发送。同站仍须本地核验。提示不进入引介承诺或 peer，URL 不能推断收件账号。
 
 使用 `route_assistance` 时仍必须执行 [`service-surface.md` §2.6](./service-surface.md) 的独立方法验证、新鲜度及网络安全规则。提示不授予权限，不得扩展为部署级镜像列表或披露完整成员列表；locator/token 到期不延长路由缓存，缓存也不延长 token。
 
@@ -63,7 +61,7 @@ invite/locator 必须携带 `service_resolution` 作为发现载体。可选 tra
 | `shared_realm` | 高 | 邀请者与被邀请者已经同在某个 Realm；接收方按本地 policy 判断该 Realm 是否可信。 |
 | `handle_claim` | 发现信任 | 邀请者通过 verified handle claim 找到 exact `account_id`。它证明 holder 或受信 issuer 将某 handle 披露为可解析入口，但**不**证明 holder 已同意该邀请者联系自己。默认 SHOULD quarantine 或 drop；只有 subject policy 与部署约束都允许时才可 notify。 |
 | `same_station` | 中 / 部署相关 | receiver-only 分类：已验 invite Event 的 `actor_id` 必须是 account Actor，且其 `account_id.station_id` 与 `invite_address.account_id.station_id` 逐字相等。sender 不携带此 evidence。 |
-| `explicit_address` | 弱 | 邀请者只提供 `account_id + service_resolution`；等价于“我知道或猜测这个地址及其可验证首跳材料”。默认 SHOULD quarantine 或 drop。 |
+| `explicit_address` | 弱 | 只有完整账号，发现材料仅用于核验路由。默认 SHOULD quarantine 或 drop。 |
 
 `explicit_address` 是合法但最低信任 evidence。接收方 **MUST NOT** 因为请求格式正确就通知用户；必须先应用 subject 私有 `invite_receive_policy`。
 
@@ -84,13 +82,13 @@ locator 只能由 subject 当前 Station 的认证 self surface 管理；客户�
 | operation | HTTP binding | 语义 |
 | --- | --- | --- |
 | `ak.self.invite_locator.command.issue.v1` | `POST /_arkret/self/invite-locators` | 为 session actor 发行新 locator。要求 `Idempotency-Key`。body 可含 `replaces_locator_id`、 `ttl_ms`（默认 900000，范围 60000..3600000）、`single_use`（默认 false）与可选 `display_hint`。`account_id` 与当前 `service_resolution` 均由服务端从认证 session、本机 service identity 和已验证 route record 推导，MUST NOT 由客户端提交。 |
-| `ak.self.invite_locator.command.revoke.v1` | `POST /_arkret/self/invite-locators/revoke` | 撤销属于 session actor 的 locator；对同一已撤销 locator 的重复请求是 idempotent success。不存在、不属于 actor 或已消费的 locator 返回 `not_found`。 |
+| `ak.self.invite_locator.command.revoke.v1` | `POST /_arkret/self/invite-locators/revoke` | 撤销属于 session actor 的 locator；对同一已撤销 locator 的重复请求是 idempotent success。已解析但尚未绑定投递意图的一次码仍可撤销，撤销与首次绑定必须串行。不存在、不属于 actor 或已绑定投递意图的一次码返回 `not_found`。 |
 
 issue 的成功响应是 `principal-locator.schema.json#/$defs/invite_locator_issue_response_body`，其中 `locator_token` 是以 CSPRNG 生成、至少含 192 bit 熵且每个意图只签发一次的 bearer secret；响应 MUST 携带 `Cache-Control: private, no-store`，服务端 MUST NOT 持久化 raw token，任何中间层也不得缓存响应体。revoke 成功响应是 `#/$defs/invite_locator_revoke_response_body`；同一 AccountId 对已撤销 locator 的重试 MUST 返回首次撤销记录的原始 `revoked_at`，不得用重试时刻改写它。这些 self operation 使用普通 session + PoP 写认证；locator 归属绑定 principal account，而不是某个 device/session，因此同一 AccountId 的其它有效 session MAY 轮换或撤销它。
 
 服务端 durable locator record MUST 至少保存：`locator_id`、`token_digest`（唯一索引）、`account_id`、`service_resolution`、`issued_at`、`expires_at`、`single_use`、`display_hint?`、`revoked_at?`、`consumed_at?`。`token_digest` MUST 使用 `sha256:<lowercase_hex>`，raw token MUST NOT 出现在数据库、audit log、analytics、crash report 或 durable event。resolve 成功时，返回的签名 `principal_locator.locator_ref_digest` MUST 精确等于该 record 的 `token_digest`，且 `account_id`、`service_resolution`、有效期与 `display_hint?` 必须从同一 record 派生，不得信任 resolve 调用方输入这些字段。每个 exact AccountId 同时 active locator 的 v1 上限为 16；达到上限时 issue MUST fail closed（`rate_limited` 或 `failed_precondition`），不得隐式撤销调用方未指定的 locator。
 
-提供 `replaces_locator_id` 时，服务端必须在同一事务中验证归属、未消费、未过期及未撤销，撤销旧码并签发新码。任一前提不成立统一返回 `not_found`。轮换省略 `ttl_ms` 时 MUST 保留旧 record 的已授予 lifetime（`expires_at - issued_at`），省略 `single_use` 时 MUST 保留旧值，省略 `display_hint` 时 MUST 保留旧 hint；仅显式 `display_hint:null` 清除 hint，避免普通刷新静默扩大可用性或丢失展示信息。每次先验证会话与当前权限，再以完整账号、操作与幂等键查重，最后检查旧码状态。相同意图重试从限时加密重放记录返回原结果，不重复签发或延长有效期。不同意图拒绝为 `duplicate_conflict`。重放记录与状态转换共同提交，禁止明文落盘。新码撤销、消费或过期后停止披露并保留去重墓碑至重试窗口结束。`single_use=true` 时，resolve 在读取 record、检查 TTL/撤销/策略并准备成功响应的同一原子操作中写入 `consumed_at`；并发 resolve 最多一个成功。消费是 resolve 的内部状态迁移，不定义独立公开 consume operation。
+提供 `replaces_locator_id` 时，服务端必须在同一事务中验证归属、未消费、未过期及未撤销，撤销旧码并签发新码。任一前提不成立统一返回 `not_found`。轮换省略 `ttl_ms` 时 MUST 保留旧 record 的已授予 lifetime（`expires_at - issued_at`），省略 `single_use` 时 MUST 保留旧值，省略 `display_hint` 时 MUST 保留旧 hint；仅显式 `display_hint:null` 清除 hint，避免普通刷新静默扩大可用性或丢失展示信息。每次先验证会话与当前权限，再以完整账号、操作与幂等键查重，最后检查旧码状态。相同意图重试从限时加密重放记录返回原结果，不重复签发或延长有效期。不同意图拒绝为 `duplicate_conflict`。重放记录与状态转换共同提交，禁止明文落盘。新码撤销、消费或过期后停止披露并保留去重墓碑至重试窗口结束。成功 resolve 的原子操作必须核对记录、预算、有效期、撤销与策略，签发完整 PrincipalLocator，登记 D 到原记录、完整账号、原截止时刻的有期索引。一次码同时写入 `consumed_at`，并发解析最多一次成功。签名或登记失败不消费。多次码可复用同一有效原件，受原期限、撤销及解析预算约束。只登记实际签发的 D，展示或路由变更不得重建旧 D。消费只结束一次码解析资格，投递资格由 §7 单独控制。
 
 ### 3.2 OOB handoff 与 resolve
 
@@ -110,7 +108,7 @@ body：
 
 ```json fragment
 {
-  "locator_token": "base64url-token-with-at-least-128-bit-entropy"
+  "locator_token": "base64url-token-with-at-least-192-bit-entropy"
 }
 ```
 `locator_token` **MUST** 只通过 JSON body 或等价 signed proof 提交，**MUST NOT** 出现在 URL path、query string、Referer、普通 access log、analytics、crash report、local storage 或浏览器历史中。客户端读取 fragment 后 **MUST** 清理地址栏与本地临时状态。
@@ -147,11 +145,10 @@ token 要求：
     {
       "proof_purpose": "recipient_service_acceptance",
       "proof": {
-        "kind": "detached_jws",
         "verification_method": "did:webvh:zGiUQcWG9yy3Z9pMs15w7JHgc:ps.bob.example#server-key-1",
         "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
         "created_at": "2026-06-07T10:00:00Z",
-        "jws": "..."
+        "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       }
     }
   ]
@@ -160,10 +157,10 @@ token 要求：
 验证规则：
 
 1. `account_id` MUST 是完整 closed AccountId；`service_resolution` MUST 对应 `account_id.station_id`。
-2. recipient-service proof 的已验证 signer service DID MUST 等于 `account_id.station_id`；holder proof 若出现，其已验证 principal core MUST 等于 `account_id.principal_id`，且签名覆盖完整 AccountId。
-3. `locator_ref_digest` 绑定私有 locator ref material；raw token 不得写入 Realm durable event。
+2. `recipient_service_acceptance` 的已验证 signer service DID 投影 MUST 等于 `account_id.station_id`。
+3. 扫码端 MUST 核对 `locator_ref_digest` 等于原 token 字节的 SHA-256，验证账号、有效期和路由。原 token 不进入 Realm。
 4. `proof.payload_digest` MUST 覆盖 `canonical_json(principal_locator_without_proofs)`。
-5. `proofs[]` MUST 至少包含 `recipient_service_acceptance`；高安全 / audited / enterprise 部署 SHOULD 同时要求 `subject_locator_authorization`。
+5. `proofs[]` 至少一项，当前仅定义 `recipient_service_acceptance`。签名用途由外层 proof_purpose 唯一给出。内部通用证明按编码规范保留一种原始签名表示，禁止重复用途或附加 kind。核对原件和签名时刻。
 6. verifier MUST 验证 `service_resolution` 得到当前方法验证后的 `AuthenticatedServiceResolution`，确认 `service_id == account_id.station_id`、`project(normalized_did_document.did) == account_id.station_id`、freshness 与 endpoint binding。Station MUST 仅为经认证 self operation 选定的同一 AccountId 签发 locator；holder proof 的附加要求仍按第 5 步执行，不得用独立 delivery-binding 对象补齐 AccountId。
 
 `principal_locator` 不是 membership grant，也不是 invite accept proof。它只证明该 exact AccountId 与 Station service resolution 的寻址关系。
@@ -327,6 +324,10 @@ operation_id = ak.self.invites.command.dispatch.v1
 
 请求 body 使用 `ak.schema.invite_delivery_request.v1#/$defs/self_invite_dispatch_request_body`，必含 `schema`、`invite_address`、`introduction_evidence`，且以下二者恰有其一。
 
+self 首发与补派的 locator 分支均为 `{"kind":"locator_ref","principal_locator":完整签名原件}`。发送站必须独立验证签名原件并核对完整目标，随后按下述规则投影。客户端和发送站分别计算 D = SHA-256(JCS(完整 PrincipalLocator，含 proofs))，编码为 `sha256:` 加 64 位小写十六进制。D 不得替换为 `locator_ref_digest`。E = `{"kind":"locator_ref","principal_locator_digest":D}`。其它引介分支的 E 为原引介对象。原签 Event 的 `introduction_evidence_digest` 必须等于 SHA-256(JCS(E))，首发、补派、peer 与 H→G 逐次核对。peer 与组织代理的 locator 分支只传 E。
+
+原 token、D、私有原件不得写入日志、分析、Realm 流或 holder 展示值。D 是敏感持有凭据，不能用作公开索引或身份认证。私有重试材料须限权加密、限期清理。Contact 保留独立原件与摘要域，禁止使用 D 作为 Contact 凭据。
+
 - 首发携带 `signed_invite_event` 原件。先核验会话主体、邀请目标与证据绑定，仅将已签名的 `ak.invite.create` 送正常 Realm 准入，严格复用签名、权限、去重与 Commit 规则。不得将引介证据写入治理流。
 - 补派携带 `invite_id`。在当前发起人范围内必须唯一命中已接受、仍有效、目标一致的原邀请，不得新建 Event 或延长有效期。
 
@@ -351,15 +352,19 @@ request body 为 `ak.schema.invite_delivery_request.v1`。接收方 Station MUST
 
 该 peer request 在 `invite_commit` 后携可选 `producer_signer_fact`，其出现当且仅当原 Commit 携 `producer_signer_fact_digest`；新普通 Human Account Device 或 Realm Device Invite 接纳必须已有该 digest。发送方 MUST 从 Event／Commit 同事务冻结的 admission archive 读取原 fact，禁止以 current key 或重新签名补材。接收方 MUST 独立核原治理签名／内容 ID、fact digest 与原 Event Ed 后再处理下列步骤；缺材以既有 Unavailable 拒绝且零 holder 写入。最小元数据只向既有 exact invitee AccountId 的 Station 定向披露，不扩大成员扫描或 PCR history 权限，也不写入 holder delivery typed current value。self dispatch 请求不变，本地已接受分支复用原事实，不能合成 peer 身份。
 
-1. 验证 service-to-service authentication，绑定 Source/Destination service `did_core_id`、trust domain、Content-Digest 与 idempotency key；接收方从已验证的 exact canonical body bytes 内部计算 request digest。
+1. 验证 service-to-service authentication，绑定 Source/Destination service `did_core_id`、trust domain、Content-Digest 与 idempotency key；接收方从已验证的 exact canonical body bytes 内部计算 request digest。 已认证来源必须是原邀请者账号的托管 Station，Realm 治理站不因执笔而取得私有投递材料。
 2. 验证 `Destination-Service-ID == invite_address.account_id.station_id`。
-3. 验证 `invite_address.service_resolution`，要求完整证据的 `service_id` 等于 `invite_address.account_id.station_id`、adapter 投影 `project(did)` 等于该 `did_core_id`，并校验 freshness、service kind 与实际 target URL；carrier 不能单独授权投递。
+3. 验证已认证目的服务、本机 Station 与被邀请账号的 Station 三者一致。不得从 URL 补齐账号或依赖对方提交的路由证据。
 4. 验证 invite_event.kind 为 ak.invite.create、内容绑定的 Event / Invite ID 与 Realm ID，并按 [`federation.md` §3](./federation.md) 的“非治理接收方以治理签名为准”验证：producer proof 自身一致（`event_digest`、`verification_method` 投影与 Account Device fragment）；`invite_commit` 的治理签名有效，且其签发方在已验证的 authority chain 中是当时的 current governance Station；`invite_commit.event_id` 与 invite Event 逐字对应。接收方不为此查询外站 current Account Device key 或 PCR；新普通 Human Account Device 或 Realm Device Invite MUST 用随附原 fact 核 digest 与 Event Ed，inviter 恰为本站托管账号也使用原不可变事实，不能以 current key 改写历史来源。不得相信发送者自报公钥、仅使用 Source-Service-ID，或要求账号原站在线。保留目标、有效期及重放约束。
    投递仅证明已认证发送者发出邀请，**不验证或宣称**其 Realm 管理权限、成员资格或邀请 durable acceptance。接收方 MUST NOT 为投递求值成员级 Realm 授权闭包、要求本地 accepted StreamCommit 或获取 Realm peer dependencies。请求不承载邀请专用 authority-commit bundles；普通 authority-commit、StreamCommit 签名和 signer authority 准入规则保持不变。正常加入 / 同步负责 Realm 授权及 durable acceptance，投递不得物化 Realm、membership、accepted StreamCommit、projection 或 checkpoint。
    本步在 holder 查询、policy、consent、quota 与任何写入之前执行。结构错误返回 schema_violation，无效签名或 proof 绑定返回已注册的 signature_invalid；请求体仍受现有 8 MiB 上限约束。未能验证的 authority ref 不得作为任何可信状态或授权依据。
 5. 验证 `invite_event.payload.invitee_account_id == invite_address.account_id`，必须比较完整 AccountId。
-6. 验证 durable invite Event 未携带独立 route material；可选 `route_assistance` 只存在于 delivery transport，MUST NOT 要求它写入或匹配 durable Event，也 MUST NOT 把它当作授权证据。
-7. 验证 `introduction_evidence`，并核对 `introduction_evidence_digest`。`consent_grant` 必须是 exact invitee AccountId 给 inviter 的 原 accepted replacement 引用，且该 exact peer 唯一 current 仍有窗口／约束通过的 invite 条目；`handle_claim` 必须逐字绑定 `invite_address.account_id`、issuer / Directory trust、domain allowlist、expiry 与 audience。分类顺序固定为：有效高信任 evidence，其次有效 `handle_claim`，其次接收端派生 `same_station`，最后 `explicit_address`。派生 `same_station` 只比较已验 invite Event account Actor 的 `account_id.station_id` 与 `invite_address.account_id.station_id`，不得使用 `Source-Service-ID` 或实际 ingress service。证据无效且不满足同 Station 时降级为低信任 `explicit_address`，不得直接通知或物化 membership。
+6. 验证 durable invite Event 未携带独立路由材料或私有引介原件。
+7. 验证 `introduction_evidence`，并核对 `introduction_evidence_digest`。`consent_grant` 必须是 exact invitee AccountId 给 inviter 的 原 accepted replacement 引用，且该 exact peer 唯一 current 仍有窗口／约束通过的 invite 条目；`handle_claim` 必须逐字绑定 `invite_address.account_id`、issuer / Directory trust、domain allowlist、expiry 与 audience。分类顺序固定为：有效高信任 evidence，其次有效 `handle_claim`，其次接收端派生 `same_station`，最后 `explicit_address`。派生 `same_station` 只比较已验 invite Event account Actor 的 `account_id.station_id` 与 `invite_address.account_id.station_id`，不得使用 `Source-Service-ID` 或实际 ingress service。除 locator 分支外，证据无效且不满足同 Station 时降级为低信任 `explicit_address`，不得直接通知或物化 membership。
+
+   locator 分支在完成来源、原 Event、Commit、所需 signer fact、目标和引介摘要核验后，H MUST 核对 D 的签发索引、原账号、期限与撤销。未命中、过期、撤销或异意图均静默拒绝，禁止降级为显式地址。业务意图由已认证原来源、完整邀请者、完整目标、Event ID 与 E 唯一确定。一次码首次通过时以原记录为唯一键，原子绑定该意图和可恢复处理记录，与撤销串行。已消费的一次码可凭有效 D 首投。绑定后只允许原意图续办，策略拒绝或超时不得释放。多次码按意图去重，新意图均重验原记录。相同幂等键变体冲突，换键不得产生第二次配额或写入。重读结果必须通过当前披露门。
+
+   同一权威负责策略、配额、去重与最终私有写入。仅分离治理 Organization 可由 H 在绑定后按 [Consent §6.3.2](../identity/consent-model.md) 代理到 G。不得由 H 超时改作本地接受。
 8. 计算 effective receive policy:先取 subject 私有 `invite_receive_policy`，再与 §5.2 `receive_policy_constraints` 及适用组织 / Realm 约束求交集。随后查 `denied_actor_ids`（与已验 invite Event 的完整 inviter ActorId 精确匹配；命中即 `drop` 且强制 opaque）与 `denied_source_ids`；再按 effective `holder_allowed_introduction_kinds`、`handle_claim_behavior`、`explicit_address_behavior`、`unknown_invites` 决定 drop / quarantine / notify。若 subject `invite_receive_policy.consent_profile = require_explicit_consent` 且第 7 步分类结果不是已验证 `consent_grant`，MUST 在此静默 `drop` 并强制 opaque——不 quarantine、不执行 quota 判定、不写任何 holder-private current state（[`../identity/consent-model.md` §6.1](../identity/consent-model.md) step 2）。判定为 quarantine 时，MUST 在写 quarantine current state 之前于 admission chokepoint 执行 [`../identity/consent-model.md` §6.1.1](../identity/consent-model.md) 的 per-holder 新来源 quota 判定（effective 值来自本节 subject `new_source_quota` 与 §5.2 部署 `new_source_quota` 的交集）；超限即静默丢弃，不写 ledger、不写 current state，且与本节其它不可区分情形返回同一 opaque outcome。
 9. 返回 receive outcome:按 §5.1 分级披露。发现信任档、低信任档或 `denied_actor_ids` 命中时默认返回 generic `status`(opaque),MUST NOT 通过响应泄露 subject 是否存在或策略如何处理；高信任档且 `disclosure.high_trust=outcome` 时 MAY 在 `disclosed_outcome` 回送真实结果(`delivered | blocked` 两值)。仅当 subject 与部署约束都允许 `disclosure.discovery_trust=outcome` 时，`handle_claim` MAY 回送真实结果。**invite 进入 holder quarantine inbox 时，无论信任档与 `disclosure` 取值，一律返回 `status="deferred"` 且 MUST NOT 携带 `disclosed_outcome`**，并与“限速静默丢弃 / 超时丢弃 / holder 不存在 / holder policy deny”落在同一响应与 timing 等价类（[`../identity/consent-model.md` §6.1.1](../identity/consent-model.md)）；`require_explicit_consent` profile 下的静默 drop 是该等价类的「holder policy deny」成员，同样只返回 `status="deferred"` 且无 `disclosed_outcome`。
 

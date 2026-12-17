@@ -966,5 +966,161 @@
     "client_governance_discovery_allowed": false,
     "public_bundle_only_source_allowed": false
   },
-  "member_genesis_evidence_boundary": "Contract and refusal plans only; these named cases do not claim cryptographic or live HTTP execution."
+  "member_genesis_evidence_boundary": "Contract and refusal plans only; these named cases do not claim cryptographic or live HTTP execution.",
+  "self_query_correlation": {
+    "scope": "Authenticated own-Station query correlation only. Known bundle IDs are opaque inputs to this layer. Installation still requires verified certificates, original signatures and current rights.",
+    "request": {
+      "request_id": "ak:request:d8764019-0000-7000-8000-000000000000",
+      "stream_ref": {
+        "kind": "realm",
+        "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+      },
+      "queries": [
+        {
+          "verification_mode": "current_admission",
+          "sender_kind": "account_device",
+          "actor": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:webvh:z6mkfixture",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          },
+          "device_id": "ak:device:01964137-0000-7000-8000-000000000001",
+          "verification_method": "did:webvh:z6mkfixture:human.example#ak:device:01964137-0000-7000-8000-000000000001"
+        },
+        {
+          "verification_mode": "current_admission",
+          "sender_kind": "account_device",
+          "actor": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:webvh:z6mkfixture",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          },
+          "device_id": "ak:device:01964137-0000-7000-8000-000000000002",
+          "verification_method": "did:webvh:z6mkfixture:human.example#ak:device:01964137-0000-7000-8000-000000000002"
+        },
+        {
+          "verification_mode": "current_admission",
+          "sender_kind": "account_device",
+          "actor": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:webvh:z6mkfixture",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          },
+          "device_id": "ak:device:01964137-0000-7000-8000-000000000003",
+          "verification_method": "did:webvh:z6mkfixture:human.example#ak:device:01964137-0000-7000-8000-000000000003"
+        },
+        {
+          "verification_mode": "current_admission",
+          "sender_kind": "account_device",
+          "actor": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:webvh:z6mkfixture",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          },
+          "device_id": "ak:device:01964137-0000-7000-8000-000000000004",
+          "verification_method": "did:webvh:z6mkfixture:human.example#ak:device:01964137-0000-7000-8000-000000000004"
+        }
+      ],
+      "known_endpoint_bundle_ids": [
+        "ak:endpoint_bundle:sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "ak:endpoint_bundle:sha256:3333333333333333333333333333333333333333333333333333333333333333"
+      ]
+    },
+    "response": {
+      "request_id": "ak:request:d8764019-0000-7000-8000-000000000000",
+      "stream_ref": {
+        "kind": "realm",
+        "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
+      },
+      "resolutions": [
+        {
+          "status": "resolved",
+          "key": {
+            "public_key_base64url": "iojj3XQJ8ZX9UtstPLpdcspnCb8dlBIb83SIAbQPb1w"
+          },
+          "principal_kind": "current_device",
+          "endpoint_auth_bundle_id": "ak:endpoint_bundle:sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "status": "unavailable"
+        },
+        {
+          "status": "resolved",
+          "key": {
+            "public_key_base64url": "7UkoxijRwsbq6QM4kFmVYSlZJzpcY_k2NsFGFKyHN9E"
+          },
+          "principal_kind": "current_device",
+          "endpoint_auth_bundle_id": "ak:endpoint_bundle:sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        },
+        {
+          "status": "unavailable"
+        }
+      ]
+    },
+    "permutations": [
+      {
+        "order": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "accept": true
+      },
+      {
+        "order": [
+          0,
+          3,
+          2,
+          1
+        ],
+        "accept": true
+      },
+      {
+        "order": [
+          2,
+          1,
+          0,
+          3
+        ],
+        "accept": false
+      },
+      {
+        "order": [
+          0,
+          1,
+          2
+        ],
+        "accept": false
+      },
+      {
+        "order": [
+          0,
+          1,
+          2,
+          3,
+          1
+        ],
+        "accept": false
+      }
+    ],
+    "reject_before_install": [
+      "selector_echo",
+      "session_change",
+      "same_request_id_other_invocation",
+      "changed_known_set",
+      "rights_lost",
+      "wrong_historical_instance",
+      "wrong_bundle_endpoint",
+      "wrong_usage_signature"
+    ]
+  }
 }

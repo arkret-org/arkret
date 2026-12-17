@@ -897,7 +897,16 @@ Authorizing verifier MUST 经认证机密通道发出一次性私有 challenge �
 
 ### 16.2 响应面
 
-Controller wallet 的响应 MUST 是 `ak.schema.agent_requested_scope_disclosure.v1` 闭合对象，并携带 controller 当前 proof。Verifier MUST 先验证当前主人证明、精确 `verifier_id`／`audience`、单次 `(verifier_id, request_id, challenge)` 与不超过 300 秒窗口，再按原域分离算法重算摘要并与已核准的原账号站出生绑定 `requested_scope_digest` 比对（见 [`key-management.md` §3.6.1](./key-management.md#361-agent-runtime-授权与-sessionnormative) 与 [`../authz/capabilities.md` §9.1](../authz/capabilities.md)）。
+Controller wallet 的响应 MUST 是 `ak.schema.agent_requested_scope_disclosure.v1` 闭合对象。`proofs` MUST 是恰含一项的数组，该项只含必填的 `verification_method`、`created_at` 和 `jws`。空数组、多项、镜像字段（即使相同）、`domain`、`purpose`、裸签或其它编码 MUST 拒绝。通用 Proof、Event 和 SessionGrant 不使用此专用形态。
+
+去掉整个 `proofs` 后对其余完整响应做 RFC 8785 JCS，再取 SHA-256，写作 `sha256:<小写十六进制>`，得到 `payload_digest`。`jws` MUST 是 Ed25519 detached JWS，签署下列闭合对象的 JCS 字节。`context` 固定为 `ak.agent_requested_scope_disclosure_proof.v1`，`verification_method`、`created_at` 来自唯一证明，其余除重算的摘要外均从响应主体逐字取得。不得另加域前缀。
+
+```text
+context, payload_digest, agent_id, controller_principal_id, verifier_id,
+audience, challenge, verification_method, created_at
+```
+
+Verifier MUST 确认挑战由自己发出且尚未消费，逐字匹配 `verifier_id`、`audience`、`request_id`、`challenge`、Agent 及其当前主人，并核实签署方法属于该主人或其当前获准设备，未撤销且有权签署。必须满足 `issued_at ≤ created_at ≤ 当前时刻 < expires_at` 且 `0 < expires_at - issued_at ≤ 300 秒`。验签并比对已核准的原账号站出生绑定 `requested_scope_digest` 后，原子消费 `(verifier_id, request_id, challenge)` 并冻结成功依据。验证失败不占用挑战，并发重放至多一次成功。配对完成时只读同一已验记录，核对原命令、证明及当前控制状态；状态变化时重新验证，失权拒绝。加密私有留存不得作为可重放证明。披露不授予业务权限（见 [`key-management.md` §3.6.1](./key-management.md#361-agent-runtime-授权与-sessionnormative) 与 [`../authz/capabilities.md` §9.1](../authz/capabilities.md)）。
 
 只有本节的已认证私有披露响应使用该 schema selector。Agent SessionGrant 签发使用 [`key-management.md` §3.6.1](./key-management.md#361-agent-runtime-授权与-sessionnormative) 的原账号站验证结果，签发请求不携带此 wallet 响应。
 

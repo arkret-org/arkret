@@ -142,6 +142,8 @@ Human 的 完整替换、current、quarantine、quota／去重、policy、delive
 | `invite_delivery` | `station` | 保留原完整 `InviteDeliveryRequest` 及原认证 notification source；重验 Event／Commit／原 producer 证据和 recipient／introduction 关系，沿同一个 receive-policy、quota、去重、Consent current 与最终 private CAS 接受路径执行。对原 requester 仍只给原 opaque 结果。 |
 | `request` | `station` | 保留 hosting Station 已认证的完整 requester ActorId 与原 closed Consent request；requester 必须为该 hosting Station 的真实 Account，目标必须为 exact holder。原 quota／live-entry 去重和 holder-private queue 在同一接受事务执行，结果仍恒为 accepted_for_processing。 |
 
+分离治理 Organization 的 `invite_delivery_command` 在 H 完成 [邀请 §7](../sync/invite-addressing.md) 的签发、撤销核验和投递绑定后才可发送。H 以认证 station 上下文保留原通知来源与完整 peer delivery，locator 只携 E，代理时窗不得超过 locator 或邀请有效期。G 必须验证 exact H、任期、nonce、时窗，重算 E 承诺，独立核对原 Event、Commit、所需 fact、目标及当前策略。仅 G 执行最终私有 CAS，按原业务意图去重，换代理 nonce 不改变意图。写后丢回执先对账，过期后不得新接纳。有效代理上下文内无法确认原结果时保留未知状态，禁止推定成功、重新发起或释放绑定。
+
 `holder_session` 的完整 actor 必须等于 exact holder Account；device 必须来自 hosting 侧真实认证会话，并由 PCR authority 在同一接受锁下验证仍为当前 active endpoint。`station` 的 actor 必须是认证 Source 的完整 Service actor，且只准使用表中两项服务命令；不得借它读取、写 policy 或声称 holder root 控制权。两个分支都不能把 caller 的声明当作授权。当前方还须验证 holder 的 inception PCR 绑定与实际本地治理权，冻结中、旧任期或导入未完成均不可用、零写入。
 
 proxy outcome 绑定完整 request digest、PCR、generation、实际 effective Realm stream head、evaluated_at、expires_at 及同名 outcome 分支，窗口不得超出原请求或 evaluated_at 后30秒。hosting Station 必须在认证的当前 authority transport 上核全部绑定、会话／device fence 与已知 head／private-cell revision 高水位，再经原 self surface 交付。缓存的 list、effects 或旧 proxy outcome 永不授权新的 delivery CAS。旧任期、已知新撤权、旧 head／cell revision、过期或不完整材料都刷新／拒绝本次；不能回退或换本地 writer。

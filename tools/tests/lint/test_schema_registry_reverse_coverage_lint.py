@@ -14,6 +14,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
@@ -49,15 +50,26 @@ class SchemaRegistryReverseCoverageTest(unittest.TestCase):
             self.assertIn(name, registered)
 
     def test_unregistered_schema_file_fails_the_gate(self) -> None:
-        stray = SCHEMAS / "zz-reverse-coverage-probe.schema.json"
-        self.assertFalse(stray.exists())
-        stray.write_text('{"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object"}\n', encoding="utf-8")
-        try:
+        # Preserve the entire live inventory. Only this test process sees the
+        # additional file, so concurrent registry readers never see a partial tree.
+        with tempfile.TemporaryDirectory() as directory:
+            probe_dir = Path(directory)
+            stray = probe_dir / "zz-reverse-coverage-probe.schema.json"
+            stray.write_text(
+                '{"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object"}\n',
+                encoding="utf-8",
+            )
+            glob = Path.glob
+
+            def with_probe(path, pattern, **kwargs):
+                yield from glob(path, pattern, **kwargs)
+                if path == SCHEMAS:
+                    yield from glob(probe_dir, pattern, **kwargs)
+
             lint = Lint()
-            foundation.check_registries(lint)
+            with patch.object(Path, "glob", with_probe):
+                foundation.check_registries(lint)
             errors = [str(error) for error in lint.errors]
-        finally:
-            stray.unlink()
         self.assertTrue(
             any("zz-reverse-coverage-probe.schema.json" in error and "no schema-registry row" in error for error in errors),
             errors,

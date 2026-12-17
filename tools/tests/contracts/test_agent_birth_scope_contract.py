@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import base64
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
 from copy import deepcopy
 from datetime import datetime, timezone
 import hashlib
@@ -30,8 +32,12 @@ REQUESTED_SCOPE_DOMAIN = "ak.agent.requested_scope_commitment.v1"
 CONTACT_CARRIERS = ("request", "response", "reject", "lineage_advance", "tombstone")
 
 
-def requested_scope_digest(scope: dict) -> str:
-    payload = (REQUESTED_SCOPE_DOMAIN + "\n" + canonical_json(scope)).encode("utf-8")
+_consumption = Lock()
+
+
+def requested_scope_digest(agent_id: str, controller_id: str, scope: dict) -> str:
+    payload = canonical_json({"kind": REQUESTED_SCOPE_DOMAIN, "agent_id": agent_id,
+                              "controller_principal_id": controller_id, "requested_scope": scope}).encode("utf-8")
     return "sha256:" + hashlib.sha256(payload).hexdigest()
 
 
@@ -52,6 +58,8 @@ def verify_private_birth_scope_disclosure(
     expected_request_id: str,
     expected_challenge: str,
     consumed_tuples: set[tuple[str, str, str]],
+    now: datetime,
+    current_methods: set[str],
 ) -> tuple[str, str]:
     """Verify §16 private birth scope disclosure without any public Agent DID Document."""
     if not transport_confidential:
@@ -98,8 +106,10 @@ def verify_private_birth_scope_disclosure(
     unsigned = {k: v for k, v in disclosure.items() if k != "proofs"}
     payload_digest = "sha256:" + hashlib.sha256(canonical_json(unsigned).encode("utf-8")).hexdigest()
     proof = disclosure["proofs"][0]
-    if proof["payload_digest"] != payload_digest or proof.get("audience") != expected_audience:
-        return ("reject", "proof_invalid")
+    if not issued_at <= parse_ts(proof["created_at"]) <= now < expires_at:
+        return ("reject", "proof_outside_window")
+    if proof["verification_method"] not in current_methods:
+        return ("reject", "controller_unavailable")
     proof_transcript = canonical_json(
         {
             "context": "ak.agent_requested_scope_disclosure_proof.v1",
@@ -119,14 +129,15 @@ def verify_private_birth_scope_disclosure(
         return ("reject", "proof_invalid")
 
     replay_key = (disclosure["verifier_id"], disclosure["request_id"], disclosure["challenge"])
-    if replay_key in consumed_tuples:
-        return ("reject", "consumed_challenge_replay")
-
-    recomputed = requested_scope_digest(disclosure["requested_scope"])
+    recomputed = requested_scope_digest(disclosure["agent_id"], disclosure["controller_principal_id"],
+                                        disclosure["requested_scope"])
     if recomputed != verified_birth_source["requested_scope_digest"]:
         return ("reject", "requested_scope_digest_mismatch")
 
-    consumed_tuples.add(replay_key)
+    with _consumption:
+        if replay_key in consumed_tuples:
+            return ("reject", "consumed_challenge_replay")
+        consumed_tuples.add(replay_key)
     return ("accept", recomputed)
 
 
@@ -261,11 +272,11 @@ class AgentBirthScopeAndContactHistoryTest(unittest.TestCase):
             "actions": ["ak.event.read", "ak.self.committed_event.stream.subscribe.v1"],
             "resources": [{"kind": "operation", "operation": "ak.self.committed_event.stream.subscribe.v1"}],
         }
-        digest_a = requested_scope_digest(scope_a)
         agent_id = "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH"
         station_id = "ak:did_core:webvh:z6mkstationa"
         controller_id = "ak:did_core:webvh:z6mkcontroller"
 
+        digest_a = requested_scope_digest(agent_id, controller_id, scope_a)
         verified_birth = {
             "owning_station_id": station_id,
             "agent_account_id": {"principal_id": agent_id, "station_id": station_id},
@@ -308,13 +319,47 @@ class AgentBirthScopeAndContactHistoryTest(unittest.TestCase):
             "proofs": [
                 {
                     "verification_method": method,
-                    "payload_digest": payload_digest,
                     "created_at": unsigned["issued_at"],
-                    "audience": unsigned["audience"],
                     "jws": detached_jws(controller_sk, proof_transcript),
                 }
             ],
         }
+
+        def attempt(**changes):
+            inputs = dict(
+                validator=validator, disclosure=disclosure, controller_public_key=controller_pk,
+                verified_birth_source=verified_birth, source_channel="registered_verifier_birth_binding",
+                transport_confidential=True, expected_verifier_id=unsigned["verifier_id"],
+                expected_audience=unsigned["audience"], expected_request_id=unsigned["request_id"],
+                expected_challenge=unsigned["challenge"], now=parse_ts(unsigned["issued_at"]),
+                current_methods={method}, consumed_tuples=set(),
+            )
+            return verify_private_birth_scope_disclosure(**{**inputs, **changes})
+
+        proof, = disclosure["proofs"]
+        wrong = dict(proof, verification_method=method + "-old")
+        for proofs in ([], [proof, proof], [proof, wrong], [wrong, proof],
+                       [dict(proof, audience=unsigned["audience"])],
+                       [dict(proof, payload_digest=payload_digest)], [dict(proof, unknown=True)],
+                       [dict(proof, jws=proof["jws"].split("..")[1])]):
+            self.assertEqual(attempt(disclosure=dict(disclosure, proofs=proofs)), ("reject", "schema_violation"))
+        for change in (
+            dict(current_methods=set()), dict(current_methods={method + "-old"}),
+            dict(expected_audience="https://wrong.example"), dict(expected_verifier_id=agent_id),
+            dict(expected_challenge="another challenge"), dict(expected_request_id="different"),
+            dict(now=parse_ts(unsigned["expires_at"])), dict(now=parse_ts("2026-04-25T23:59:59.999Z")),
+            dict(disclosure=dict(disclosure, expires_at="2026-04-26T00:05:00.001Z")),
+            dict(verified_birth_source=dict(verified_birth, requested_scope_digest="sha256:" + "0" * 64)),
+        ):
+            failed = set()
+            self.assertEqual(attempt(consumed_tuples=failed, **change)[0], "reject")
+            self.assertFalse(failed)
+        self.assertEqual(attempt(now=parse_ts("2026-04-26T00:03:59.999Z")), ("accept", digest_a))
+        concurrent = set()
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results = list(pool.map(lambda _: attempt(consumed_tuples=concurrent), range(8)))
+        self.assertEqual(results.count(("accept", digest_a)), 1)
+        self.assertEqual(results.count(("reject", "consumed_challenge_replay")), 7)
 
         consumed: set[tuple[str, str, str]] = set()
         self.assertEqual(
@@ -329,6 +374,7 @@ class AgentBirthScopeAndContactHistoryTest(unittest.TestCase):
                 expected_audience=unsigned["audience"],
                 expected_request_id=unsigned["request_id"],
                 expected_challenge=unsigned["challenge"],
+                now=parse_ts(unsigned["issued_at"]), current_methods={method},
                 consumed_tuples=consumed,
             ),
             ("accept", digest_a),
@@ -347,6 +393,7 @@ class AgentBirthScopeAndContactHistoryTest(unittest.TestCase):
                 expected_audience=unsigned["audience"],
                 expected_request_id=unsigned["request_id"],
                 expected_challenge=unsigned["challenge"],
+                now=parse_ts(unsigned["issued_at"]), current_methods={method},
                 consumed_tuples=consumed,
             ),
             ("reject", "consumed_challenge_replay"),
@@ -379,6 +426,7 @@ class AgentBirthScopeAndContactHistoryTest(unittest.TestCase):
                         expected_audience=unsigned["audience"],
                         expected_request_id=unsigned["request_id"],
                         expected_challenge=unsigned["challenge"],
+                        now=parse_ts(unsigned["issued_at"]), current_methods={method},
                         consumed_tuples=set(),
                     ),
                     ("reject", expected_reason),

@@ -1761,6 +1761,18 @@
         "nonce": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
         "holder_signature": "x8tOix-z8H5MM98EjtCHs1nqBZe4b55UWi4-HuJZI8a4Hg5IiFgBEKjR0ab-Bcc00x8rxxIB-TMaTkG6hIH4CA"
       }
+    },
+    "ak.agent_requested_scope_disclosure_proof.v1": {
+      "source_carrier": "fixtures/agent-vectors-fixture.json#/cases/5/disclosure",
+      "context": {},
+      "input_sha256": "1d9d277fe3ce92a4f38d496564e64a0b6f064d29a4dd53ecea3cd8a2ad7b3118",
+      "public_key_hex": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
+      "signature_hex": "50e4eb7538b9bef8292586b71631f93852f8435856d2da762d6c827cc3dc84f5cda4ccea82219f0983cfc8191220ef47d7ea2e4746a3ea8a0d610ce6bb97aa03",
+      "reject": [
+        "bit_flip",
+        "domain_swap",
+        "wrong_key"
+      ]
     }
   },
   "event_cases": [
