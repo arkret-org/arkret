@@ -40,6 +40,24 @@ class OwnedFieldNamingContractTest(unittest.TestCase):
                         {**base, "member_events_allowed": "true"}):
             self.assertFalse(validator.is_valid(invalid), invalid)
 
+    def test_preview_policy_uses_only_closed_preview_kind(self):
+        validator = self.validator("event-payload.schema.json", "/$defs/preview_policy_payload")
+        base = {"audiences": ["anonymous"], "fields": ["title"]}
+        history = {"range": "event_stubs", "content": "redacted"}
+        for kind in ("none", "directory_card", "stripped_state", "history_stub", "history_snippet"):
+            with self.subTest(kind=kind):
+                value = {**base, "preview_kind": kind}
+                requires_history = kind in ("history_stub", "history_snippet")
+                self.assertEqual(validator.is_valid({"value": value}), not requires_history)
+                if requires_history:
+                    value["history"] = history
+                validator.validate({"value": value})
+                old = {**value}
+                old["mode"] = old.pop("preview_kind")
+                self.assertFalse(validator.is_valid({"value": old}))
+                self.assertFalse(validator.is_valid({"value": {**value, "mode": kind}}))
+        self.assertFalse(validator.is_valid({"value": base}))
+
     def test_account_profile_update_constructs_with_canonical_target_only(self):
         from tools.generators.generate_call_current_fixture import event
 
