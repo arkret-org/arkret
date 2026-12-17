@@ -459,6 +459,23 @@ class HttpSignatureContractClosureTest(unittest.TestCase):
         del data["http_signature_contract_registry"]
         self.assertRedWith(self.run_gate(data=data), "is missing")
 
+    def test_managed_transport_nonce_is_only_a_signature_parameter(self) -> None:
+        artifacts = ROOT / "spec/v1/artifacts"
+        registry = json.loads((artifacts / "registry/contract-registry.json").read_bytes())
+        parameters = registry["http_signature_contract_registry"]["common_contract"]["signature_parameters"]
+        self.assertEqual(parameters.count("nonce"), 1)
+        schemas = artifacts / "schemas"
+        device = json.loads((schemas / "applet-device-authentication.schema.json").read_bytes())
+        actor = json.loads((schemas / "realm-actor.schema.json").read_bytes())
+        for metadata, fields in (
+            (device, {"actor_id", "device_id", "authorization_event_id", "applet_id", "effective_scope"}),
+            (actor["$defs"]["control_http_metadata"], {"actor_id", "control_ref"}),
+        ):
+            with self.subTest(fields=fields):
+                self.assertEqual(set(metadata["required"]), fields)
+                self.assertEqual(set(metadata["properties"]), fields)
+                self.assertIs(metadata["additionalProperties"], False)
+
     def test_every_registered_signature_branch_is_checked(self) -> None:
         data = json.loads((ROOT / "spec/v1/artifacts/registry/contract-registry.json").read_text(
             encoding="utf-8"

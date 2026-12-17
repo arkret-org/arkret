@@ -13924,7 +13924,7 @@
         "component": "arkret-realm-actor-control",
         "kind": "header",
         "header": "Arkret-Realm-Actor-Control",
-        "binds": "Exact Realm actor, accepted control ref and nonce; encoded by realm-actor control_http_metadata."
+        "binds": "Exact Realm actor and accepted control ref encoded by realm-actor control_http_metadata. The RFC 9421 nonce is a signature parameter."
       }
     ],
     "common_contract": {

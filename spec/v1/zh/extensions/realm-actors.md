@@ -211,14 +211,15 @@ rejected MUST 与明确终止该命令的记录原子提交，不得产生该命
 reset 仅 fence 旧 generation。控制 key 更新默认不撤 Device，需要时显式 reset。
 runtime 使用设备前必须核对原 Event／Commit、完整 actor、key、PoP、授权实例及自身持有的私钥。
 
-`Arkret-Managed-Device` 是 base64url_no_pad(JCS) 的六字段：actor_id、device_id、authorization_event_id、
-applet_id、effective_scope、nonce；actor_id 仅 realm 分支。请求直达所属 Realm 当前治理方，以 accepted
+`Arkret-Managed-Device` 是 base64url_no_pad(JCS) 的五字段：actor_id、device_id、authorization_event_id、
+applet_id、effective_scope；actor_id 仅 realm 分支。请求直达所属 Realm 当前治理方，以 accepted
 Device key 按 ak.http_signature.scenario.applet_managed_device.v1 做 RFC9421 签名。签名有效不等于业务有权，不发 SessionGrant。
 
 控制 HTTP 场景 `ak.http_signature.scenario.realm_actor_direct.v1` 使用
-`Arkret-Realm-Actor-Control=base64url_no_pad(JCS({actor_id,control_ref,nonce}))`；control_ref 是 current
+`Arkret-Realm-Actor-Control=base64url_no_pad(JCS({actor_id,control_ref}))`；control_ref 是 current
 control 来源的完整 CommittedEventRef，不能从两字段 revision 猜 EventId。
 当前已接受控制方法按本场景登记的组件签 RFC9421。
+两个元数据头均为闭合对象。HTTP 防重放统一按[服务 HTTP §8.3](../sync/service-http-binding.md)校验并原子占用 RFC 9421 的 `Signature-Input` 参数 `nonce`。§8 材料读取正文中的 `request_nonce` 独立绑定请求与结果。
 只允许 §3 本人控制命令、§8 材料及 exact 结果恢复；不得发消息、MLS 或 capability grant。
 首次创建由 Service 认证；管理绑定可信时可帮助 runtime 读取 exact current，但不能代签控制 Event。
 控制轮换未知结果时保留旧方法直到恢复原结果。当前方法无法认证时，由原登记 Service 的受限 ledger 权限恢复创建结果，或使用新 current 方法恢复本人结果；失效 key 不具有 HTTP 认证资格。
