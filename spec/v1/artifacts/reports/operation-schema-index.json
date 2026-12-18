@@ -293,6 +293,39 @@
       }
     },
     {
+      "operation_id": "ak.edge.capture_blob.command.upload.v1",
+      "success_shape_kind": "typed_response",
+      "request": {
+        "schema_ref": "schemas/blob-operations.schema.json#/$defs/capture_blob_upload_request_body",
+        "schema_kind": "object",
+        "required": [
+          "artifact",
+          "stopped_state_commit_id",
+          "content"
+        ],
+        "properties": [
+          "artifact",
+          "stopped_state_commit_id",
+          "content"
+        ],
+        "closed": true
+      },
+      "response": {
+        "schema_ref": "schemas/blob-operations.schema.json#/$defs/blob_upload_response_body",
+        "schema_kind": "object",
+        "required": [
+          "blob_ref",
+          "size_bytes"
+        ],
+        "properties": [
+          "blob_ref",
+          "size_bytes",
+          "media_type"
+        ],
+        "closed": true
+      }
+    },
+    {
       "operation_id": "ak.edge.push.registration.command.apply.v1",
       "success_shape_kind": "typed_response",
       "request": {

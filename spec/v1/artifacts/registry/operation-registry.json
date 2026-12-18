@@ -219,7 +219,8 @@
         "ak.self.blob.command.upload.v1",
         "ak.self.blob.resource.head.v1",
         "ak.self.blob.resource.get.v1",
-        "ak.self.blob.command.presign.v1"
+        "ak.self.blob.command.presign.v1",
+        "ak.edge.capture_blob.command.upload.v1"
       ],
       "surface_class": "extension"
     },
@@ -984,6 +985,108 @@
             }
           }
         }
+      }
+    },
+    {
+      "operation_id": "ak.edge.capture_blob.command.upload.v1",
+      "http": "POST /_arkret/edge/capture-blobs/upload",
+      "body_class": "binary_stream",
+      "success_shape_kind": "typed_response",
+      "idempotency_mechanism": "idempotency_key",
+      "retry_safe": true,
+      "request_schema_ref": "schemas/blob-operations.schema.json#/$defs/capture_blob_upload_request_body",
+      "response_schema_ref": "schemas/blob-operations.schema.json#/$defs/blob_upload_response_body",
+      "durable_effect": {
+        "kind": "none",
+        "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
+      },
+      "notes": "Original media Service only. Frozen ciphertext and artifact after normal Stop at the current governing Station. See media-and-blob section 2. No read or publication authority.",
+      "auth_requirements": {
+        "service_signature": {
+          "standard": "RFC 9421 HTTP Message Signature",
+          "bearer_only_allowed": false,
+          "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
+        }
+      },
+      "http_binding": {
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "description": "Required on creation, covered by the request signature. Exact retries use the original key and intent.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "security": [
+          {
+            "HttpMessageSignature": [],
+            "SourceServiceId": [],
+            "DestinationServiceId": [],
+            "ContentDigest": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Blob accepted",
+            "headers": {
+              "X-Arkret-Request-Id": {
+                "openapi_reference": "#/components/headers/ArkretRequestId"
+              }
+            },
+            "content": {
+              "application/json": {
+                "operation_schema": "response"
+              }
+            }
+          },
+          "409": {
+            "description": "duplicate_conflict: key reused for a different intent.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "openapi_reference": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "blob_digest_mismatch: declared digest differs from received content.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "openapi_reference": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "encoding": {
+                "artifact": {
+                  "contentType": "application/json"
+                },
+                "stopped_state_commit_id": {
+                  "contentType": "text/plain"
+                },
+                "content": {
+                  "contentType": "application/octet-stream"
+                }
+              },
+              "operation_schema": "request"
+            }
+          }
+        }
+      },
+      "idempotency_carrier": {
+        "kind": "header",
+        "header_name": "Idempotency-Key"
       }
     },
     {
@@ -12749,7 +12852,8 @@
         "mimi_interop",
         "push",
         "tus_upload",
-        "websocket"
+        "websocket",
+        "capture_blob"
       ]
     },
     {
@@ -13783,6 +13887,19 @@
         },
         {
           "operation_id": "ak.self.keys.keypackage_disposal.read.resolve.v1",
+          "binding_kind": "http_json"
+        }
+      ]
+    },
+    {
+      "operation_bundle_id": "ak.operation_bundle.station.capture_blob.v1",
+      "service_kind": "station",
+      "deployment_evidence": [
+        "ak.deployment_prototype.coland_station.v1#capture_blob"
+      ],
+      "members": [
+        {
+          "operation_id": "ak.edge.capture_blob.command.upload.v1",
           "binding_kind": "http_json"
         }
       ]

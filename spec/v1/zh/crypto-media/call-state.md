@@ -355,7 +355,7 @@ refresh；只可在同一实际 stream 比较，无法确认来源则失败关�
 - 同一通话允许多段录制。`ready` / `failed` / `stopped` 之后再次进入 `recording` 时，MUST 先接受新的 `ak.call.recording.start`，且新的 `recording_id` MUST 不同于该 call 任何既有 recording start 的 `recording_id`。物化投影 MAY 只展示最新捕获态，但历史段以各自 `ak.call.recording.start` 与后续 `ak.call.state` event 保持可审计。
 - 录制 artifact MUST 作为 encrypted Blob 或受控 media object 存储。
 - **Backend-generated recording 必经 Arkret blob pipeline**（参见 [`media-service-binding.md` §8.1](./media-service-binding.md)）：backend 可能自带录制能力（LiveKit Egress、Janus recording plugin 等），但生成的 artifact MUST：
-  1. 作为加密 blob 上传到 Arkret media service（通过 [`media-and-blob.md`](./media-and-blob.md) 的 authenticated upload 端点），不得 backend 自行托管。
+  1. 作为加密 blob 上传到 Arkret media service（独立服务录制与转写只走 [封存上传](./media-and-blob.md) 的 `ak.edge.capture_blob.command.upload.v1`），不得 backend 自行托管。
   2. 普通 Blob 上传继续执行既有身份、ACL 与 quota 门，不引入录制专用上传字段，也不在上传时声称已验证录制许可。发布 ready 的签名 artifact MUST 携带 `recording_initiator_capability_grant_id`；治理 Station 在发布准入时独立核对真实原 start、发起 actor、该 grant 的原接受来源和持续 live 资格。原 Start 行动的审批、quota 与字段限制在真实 Start Event/Commit 的接受事务履行一次；ready 不重做原计费或要求为旧 Event 新造审批。发布时 MUST 以原 capture 事实与当前动态源重核该 grant 的 status、root/lineage、时窗、资源及 claim/device/Applet/session/policy 等持续限制；未知动态源 MUST 拒绝。ready 作者自己的当前 Event 则独立执行其完整授权、审批及 quota 门。未发布的 Blob 不因此授予录制、读取或解密权限。
   3. 加密 key MUST 由 Arkret 协议层提供（与 [`media-service-binding.md` §8.1](./media-service-binding.md) 同源，从 MLS exporter 派生），backend 不持久化明文。Recording artifact key label 固定为 `"ak.rtc-recording-key/v1"`，`Context=canonical_json({scope_ref, call_id, focus_id, recording_id, media_service_id, recording_start_event_id})`，输出 32 bytes；不得复用 SFrame label `"ak.rtc-frame-key/v1"` 或空 Context。
   4. 入库后通过 `ak.call.state` 的 `recording_transition` 发布 lifecycle；ready 的 `capture_metadata` 仅携唯一完整 artifact，其他字段从该 artifact 派生。
@@ -364,6 +364,7 @@ refresh；只可在同一实际 stream 比较，无法确认来源则失败关�
 - 原生产者被移除、会中离开、换钥、授权撤销、暂停或失去相应捕获许可时，治理站对仍在捕获的段先签署 stopped，再对仍 pending 的段原签 `failed(policy_revoked)`。同钥同权续期和正常结束后的连接拆除不算失权。恢复资格或重新加入不恢复原段交付权。
 - 正常停段允许原生产者从原 Stop 的 `StreamCommit.committed_at` 起、严格早于 `capture_finalize_timeout_ms = 120000` 的截止点完成原段封存。按治理站首次接纳时间判定，重复停止、换代、治理交接和接收钥轮换均不得延后截止。终态后不要求重入或续租。只核原端点当前身份、原准入世代与捕获许可，产物必须仍为 pending。原生产者此时可签署 ready 或确定失败，Agent 的 ready 还须符合[段包覆盖](./content-history.md#33-个人-sidecar-的-agent-首次业务根)。
 - 到期即拒绝首次 ready。治理站以真实 Service 身份原签 `failed(media_source_unavailable)`。两类 transition 的超时分支独占 `timeout_basis={stopped_state_commit_id,governance_generation}`。先比对同段许可轴的原 Stop 提交和当前治理任期，再比对产物轴 pending 的 `expected_commit_id`，同一事务成功才允许写入。失权优先于超时。交接后新治理方沿用原 Stop 时间，以当前任期重新核验。所有自动收尾均遵循[原签来源保留](../sync/authority-commit-log.md)且不能签发 ready。
+- 独立服务自行原签 Ready，由经核验的当前授权寄宿 Station 另签 `ak.peer.events.command.submit.v1` 的 `authority_forward/event_submission` 转发。G 必须独立核实寄宿关系和两层签名，转发签名不能替代原签。首次到达 G 必须严格早于原 Stop 提交后 120000 ms，上传完成时间不替代到达时间。按 [封存上传](./media-and-blob.md) 复核私有授权关联与实际对象，已接纳 Ready 的精确恢复沿用 Event 幂等规则，独立于上传重试。
 - 成功产物仅以对应 transition 的 `capture_metadata={artifact}` 发布。核原 Start、原生产者、完整父作用域、同段 Stop、Blob 引用和加密上下文。失败元数据引用该段原始 Start、Stop 和原因。存储失败且不可恢复时用 `storage_failed`。禁止把存储成功当成发布成功。
 录制与转写的 `failure_reason_code` 共用封闭 core 集：`media_negotiation_timeout` / `permission_denied` / `backend_unavailable` / `media_source_unavailable` / `storage_failed` / `policy_revoked` / `consent_withdrawn` / `integrity_failed`。扩展值 MUST 使用 `x_` 前缀并匹配 `^x_[a-z0-9_]{1,62}$`；其它值 MUST `schema_violation`。
 
@@ -405,6 +406,16 @@ pending 复制 Start 的 key_ref 和 retention，附完整 Start EventId。产�
 产物顶层用 `scope_ref` 区分 Realm 和 Sidecar。端侧 `encryption.context` 只含 `scope_ref, call_id, epoch_id, recording_id, producer_actor_id, producer_endpoint` 及对应的 `recording_start_event_id` 或 `transcript_start_event_id`。周期按 uint64 规范十进制字符串编码。服务分支只含 `scope_ref, call_id, focus_id, recording_id, media_service_id` 及对应 Start ID，核原指派服务。各字段与原段完全一致。以该 Context 的 JCS 字节和本用途的标签执行 MLS-Exporter，输出 32 字节。录音标签为 `ak.rtc-recording-key/v1`，转写为 `ak.rtc-transcript-key/v1`。已获准恢复该段 DEK 的主人可按相同 Context、AAD 与 STREAM 规则解密，毋须恢复通话 MLS 私态。
 
 此单文件绑定固定原 Start epoch。producer 观察到经验证的 epoch／捕获资格变化时 MUST 停止向原段采集；不得合成未授权 Stop Event。 已认证的新 epoch frame-key 安装／新 epoch 媒体帧交付，MUST 先在同一真实本地 writer fence 停写旧 Start key_ref／K_e 段，再允许新 epoch 明文进入捕获管线；异步通知 recording job 稍后暂停不足以满足此要求。codec 本身不证明 adapter 已执行该 fence。通过既有授权 Stop 及新 recording_id／新 Start／新 key_ref 才能续段，原二次确认不得被跳过。旧段可以在后继 epoch 才发布 ready，但不得改用新 key_ref。即使最终才加密单文件，旧 epoch key 持有者仍可解原 K 加密的全部内容；不能声称一个 K 跨成员变更保护后续新 epoch 内容。缺原合法 key／checkpoint 时保持不可解密，不借 Welcome、Recovery 或当前 metadata 授予历史密钥。
+
+#### 5.3.1.1 指派媒体服务的单段密钥交付（normative）
+
+仅普通 Collaboration Realm 的 `media_service` 捕获生产者分支适用。发端 MUST 是仍获准持有原 Start 所绑定、已接纳的通话专属 MLS 获胜组状态的端点，持有状态不得仅由自报证明；接收端 MUST 是原 Start 指派且在交付时仍获准的精确 Service。发收两端 MUST 认证对方，使用部署绑定内部的保密、完整性保护通道；逐次核对原 Start Event／Commit、完整捕获作用域与通话、段号、`capture_kind`、focus、Service、原样 `key_ref` 与对应 epoch。交付前必须取得仍有效的权威依据，确认本段仍为原 pending 段且当前生产资格、策略、父域撤权及通话 MLS 轴符合[媒体绑定 §8.2](./media-service-binding.md#82-治理绑定normative)。Direct、Sidecar、无精确指派或未获准解密均不得使用该交付。
+
+发端仅按 §5.3.1 中本用途的 label 与服务分支完整 canonical Context 导出恰好 32 bytes 的单段 DEK。受保护的交付 MUST 将双方身份、上述精确段绑定及其有效期限与 DEK 整体绑定；期限不得超出相关授权窗口。收端在接受和使用前重核上述绑定、当前资格及期限；不能确认则拒绝，不交付或使用替代密钥。不得交付 frame key、MLS 私态、可重用 exporter 或任意 label/context 请求能力。密钥不得进入日志、遥测、公开 Event／Blob 元数据或转给非指派服务；仅在本段获准使用期间秘密保管，结束后销毁。
+
+首次交付必须发生在原段仍获准采集时。重试仅在同一有效窗口和相同的原始绑定下幂等重交原 DEK，不重新派生为另一段、不延长窗口，也不复活旧资格。任一项失配、过期、撤权或授权截点变化后不得首次交付或重交；已合法取得的原密钥仅可在 §5 的独立终结条件允许时用于封存已经合法采集的原段，不得继续捕获或用于新段。交付本身不授予 Blob 上传、读取、采集或 Ready 发布权限，不替代原 Start、原生产者签名、原授权持续有效和现行发布准入。该 DEK 不能用于解密 SFrame；播放、解码或向 Egress 提供明文仍需独立满足现行媒体授权。不得把入会令牌、已有 frame key 交付授权、生产者签名密钥或仅有 TLS 当作本段 DEK 交付授权。
+
+本节不定义新的公开 wire、路由、签名域或 grant；部署无法证明上述内部交付成立时不得启用由服务生成的捕获；其他既有捕获路径不受影响。
 
 #### 5.3.2 唯一形状与字节
 

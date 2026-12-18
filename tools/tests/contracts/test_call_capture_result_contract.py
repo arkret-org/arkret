@@ -26,6 +26,21 @@ class CallCaptureResultContract(unittest.TestCase):
             validator = schema_validator(SCHEMAS / 'event-payload.schema.json', fragment)
             self.assertTrue(validator.is_valid(row['event']['payload']), list(validator.iter_errors(row['event']['payload'])))
 
+    def test_capture_upload_requires_closed_service_artifact_and_stop(self):
+        validator = schema_validator(SCHEMAS / 'blob-operations.schema.json', '#/$defs/capture_blob_upload_request_body')
+        rows = self.transcript['original_rows']
+        for index, kind in ((2, 'recording'), (5, 'transcript')):
+            transition = rows[index]['event']['payload'][kind + '_transition']
+            artifact = transition['capture_metadata']['artifact']
+            request = dict(artifact=artifact, stopped_state_commit_id=rows[index - 1]['commit']['commit_id'], content='binary')
+            self.assertTrue(validator.is_valid(request), list(validator.iter_errors(request)))
+            for field in request:
+                self.assertFalse(validator.is_valid({k: v for k, v in request.items() if k != field}))
+            self.assertFalse(validator.is_valid(dict(request, dek='forbidden')))
+            for changed in (dict(artifact, produced_by={'kind': 'device'}),
+                            dict(artifact, schema='ak.schema.call_' + ('transcript' if kind == 'recording' else 'recording') + '_artifact.v1')):
+                self.assertFalse(validator.is_valid(dict(request, artifact=changed)))
+
     def test_results_require_one_scalar_artifact_revision(self):
         ready = copy.deepcopy(self.transcript['original_rows'][2]['event']['payload'])
         validator = self.event_validator()

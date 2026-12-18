@@ -9,6 +9,9 @@
     },
     {
       "$ref": "#/$defs/blob_upload_response_body"
+    },
+    {
+      "$ref": "#/$defs/capture_blob_upload_request_body"
     }
   ],
   "$defs": {
@@ -101,6 +104,42 @@
       },
       "additionalProperties": false,
       "x-arkret-name-role": "response_body"
+    },
+    "capture_blob_upload_request_body": {
+      "type": "object",
+      "required": [
+        "artifact",
+        "stopped_state_commit_id",
+        "content"
+      ],
+      "properties": {
+        "artifact": {
+          "oneOf": [
+            {
+              "$ref": "./call-recording-artifact.schema.json"
+            },
+            {
+              "$ref": "./call-transcript-artifact.schema.json"
+            }
+          ],
+          "properties": {
+            "produced_by": {
+              "$ref": "./call-recording-artifact.schema.json#/$defs/capture_producer/oneOf/0"
+            }
+          },
+          "type": "object"
+        },
+        "stopped_state_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+        },
+        "content": {
+          "type": "string",
+          "format": "binary",
+          "description": "Complete frozen STREAM ciphertext."
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "request_body"
     }
   }
 }

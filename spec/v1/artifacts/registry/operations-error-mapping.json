@@ -111,6 +111,18 @@
       "codes": []
     },
     {
+      "operation_id": "ak.edge.capture_blob.command.upload.v1",
+      "http_alias": "POST /_arkret/edge/capture-blobs/upload",
+      "operation_specific": [
+        "media_permission_denied",
+        "failed_precondition",
+        "blob_quota_exceeded",
+        "blob_digest_mismatch",
+        "duplicate_conflict"
+      ],
+      "codes": []
+    },
+    {
       "operation_id": "ak.edge.push.registration.command.apply.v1",
       "http_alias": "POST /_arkret/edge/push/registrations/apply",
       "operation_specific": [

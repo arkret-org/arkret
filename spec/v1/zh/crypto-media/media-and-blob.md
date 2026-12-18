@@ -71,6 +71,24 @@ Blob service 提供内容寻址存储。Media profile 在 Blob 之上定义 MIME
 - 上传成功只返回 `blob_ref`、`size_bytes` 与可选 `media_type`。客户端必须据完整原件复核大小与引用。上传结果不得作为第三方可转交的存储或持久性证明。
 - 大文件 / 弱网场景 MAY 通过 §2.1 的可续传上传 binding 完成同一次上传；该 binding 是可选扩展，是否支持以及如何发现见 §2.1 与 [`sync/service-surface.md` §3](../sync/service-surface.md)。
 
+**独立媒体服务的封存上传（规范性）**
+
+仅在当前父作用域治理站 G 的已验证服务描述声明 `ak.operation_bundle.station.capture_blob.v1` 时，原指派 Media Service 才能调用 `ak.edge.capture_blob.command.upload.v1`（`POST /_arkret/edge/capture-blobs/upload`）。逐次从完整父作用域及当前治理关系核定 G、任期和实际 HTTPS 入口，禁止重定向、异站存储、采集中暂存、续传或通用服务上传。能力发现不授予权限，缺能力或无法确认权威即关闭。普通 `/self` 与 tus 的身份不变。
+
+请求按 `capture_blob_upload_request_body` 使用 multipart/form-data，依次且各一次传递 UTF-8 JSON `artifact`、纯文本原 Stop 的 `stopped_state_commit_id`、application/octet-stream `content`。拒绝额外或重复部分、重复 JSON 键、替代编码和任何密钥材料。仅接受冻结的完整 STREAM 密文。由 artifact 的 schema 唯一确定 recording 或 transcript，分别验证授权，禁止互换。以 `ak.http_signature.scenario.service_to_service.v1` 验证原服务自身现行密钥、时效及防重放，按下列场景覆盖整包及目标。本操作不涉及 MIMI。G 必须重算整包摘要，并独立流式重算 content 的完整 BlobRef 与长度，对照 artifact，按 `ak.blob.stream_aead.v1` 存储。校验完成前不得发布对象或建立可引用关系。
+
+<!-- BEGIN ak-http-signature-covered-set ak.http_signature.scenario.service_to_service.v1 -->
+- 必签 `@method`、`@target-uri`、`@authority`、`source-service-id`、`destination-service-id`。
+- 带请求体必签 `content-digest`；要求或携带业务幂等头时必签 `idempotency-key`。跨信任域须同时携带并签署 `source-trust-domain`、`destination-trust-domain`，同域省略。
+- MIMI Provider 认证另须签署 `provider-id`，定址房间时还须签署 `mimi-room-uri`。各字段必须与已授权调用主体和请求目标一致。
+<!-- END ak-http-signature-covered-set -->
+
+G 在接收内容前和原子提交时均须核对同一治理任期、完整 scope_ref、call_id、用途、recording_id、真实原 Start 与正常 Stop、原指派服务等于签名源及 produced_by、原密钥上下文、当前生产资格与 pending 产物。适用 [通话封存规则](./call-state.md) 的失权优先顺序，正常停段后断连本身不算失权。两次均须早于原 Stop 的 committed_at 加 120000 ms，换任期、重试和上传均不重置。身份或资格不符返回 `media_permission_denied`，状态、期限或权威不成立返回 `failed_precondition`。
+
+按原 Start、用途及段全局串行选定唯一提交。按原 Start 的父作用域计费，预留与提交均检查该域剩余存储配额和 effective_max_blob_bytes。在途只允许一个尝试，字节上限为预留的 artifact.size_bytes，超预算返回 `blob_quota_exceeded`。按源服务与操作固定幂等键到 G、Stop、完整 JCS artifact 和密文承诺。同键改变意图、换键争用或重复提交返回 `duplicate_conflict`。失败或超时先原子废止旧尝试、释放预留并清理暂存，旧写者不得再提交。摘要或长度不符返回 `blob_digest_mismatch`。新加密须换新前缀和键。丢响应后用新签名及同键、原冻结字节和相同意图重验全部门，仅恢复原成功结果，不重复扣费。
+
+G 原子提交可用对象、配额结果、幂等结果及私有授权关联（上述完整绑定、完整 artifact、BlobRef 与实测长度）。物理去重仍须独立授权、建关联和计费。返回 `blob_upload_response_body` 仅供生产者核对，不授予读权、解密权或发布权。未发布对象受既有保留与回收约束。首次 Ready 必须另验当前资格、生产者原签与完全相同的 artifact、该私有记录和对象可用性，缺任一项即拒绝。不得凭回执、裸 HEAD 或额外读权补证。
+
 ### 2.1 可续传上传（Resumable Upload binding，optional extension）
 
 可续传上传是 `ak.self.blob.command.upload.v1` 操作的**可选替代传输 binding**，面向大文件与弱网下的断点续传。它不是新的 operation_id，也不改变 Blob 的内容寻址与 receipt 语义；§2 的上传规则（声明 metadata 不可信、文件名清理、receipt 签名）对该 binding 同样适用。普通实现 MAY 暴露该 binding；当服务端未在 `/_arkret/describe` 声明该能力时，客户端 MUST 回退到 §2 的 canonical `multipart/form-data` 上传，不得对猜测的 endpoint 直接发起续传。

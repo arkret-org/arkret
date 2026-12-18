@@ -1559,6 +1559,95 @@ paths:
           application/json:
             schema:
               $ref: ../schemas/applet-authority-material.schema.json#/$defs/applet_authority_material_request_body
+  /_arkret/edge/capture-blobs/upload:
+    post:
+      operationId: ak.edge.capture_blob.command.upload.v1
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        description: Required on creation, covered by the request signature. Exact retries use the original key
+          and intent.
+        schema:
+          type: string
+          minLength: 1
+      security:
+      - HttpMessageSignature: []
+        SourceServiceId: []
+        DestinationServiceId: []
+        ContentDigest: []
+      responses:
+        '200':
+          description: Blob accepted
+          headers:
+            X-Arkret-Request-Id:
+              $ref: '#/components/headers/ArkretRequestId'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlobUploadResponseBody'
+        '409':
+          description: 'duplicate_conflict: key reused for a different intent.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: 'blob_digest_mismatch: declared digest differs from received content.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include signature_invalid, unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Possible registered errors include blob_quota_exceeded, capability_denied.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Possible registered errors include rate_limited.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              schema:
+                type: string
+        '500':
+          description: Possible registered errors include internal_error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Possible registered errors include service_unavailable, temporarily_unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            encoding:
+              artifact:
+                contentType: application/json
+              stopped_state_commit_id:
+                contentType: text/plain
+              content:
+                contentType: application/octet-stream
+            schema:
+              $ref: ../schemas/blob-operations.schema.json#/$defs/capture_blob_upload_request_body
+      x-arkret-idempotency-carrier:
+        kind: header
+        header_name: Idempotency-Key
   /_arkret/edge/push/device-registrations/register:
     post:
       operationId: ak.edge.push.device_registration.command.register.v1
