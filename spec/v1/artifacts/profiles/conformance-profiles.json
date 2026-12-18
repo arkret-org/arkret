@@ -1001,7 +1001,7 @@
             },
             {
               "id": "a_long_hint_is_never_clamped_into_an_earlier_retry",
-              "requirement": "A hint longer than the local ceiling is honoured rather than clamped down to that ceiling.",
+              "requirement": "A hint longer than the local ceiling is not clamped. An effective delay beyond the remaining retry budget immediately returns the original error and hint without sleeping or retrying.",
               "vectors": [
                 "ak.vector.sdk.retry_after.v1"
               ]
