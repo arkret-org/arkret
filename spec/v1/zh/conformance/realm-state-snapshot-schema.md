@@ -113,7 +113,7 @@ signer selector、MLS 与附件验证。历史 exact by-ref 的任期 MUST 与�
 ### 4.1 Exact 历史原件与当前披露权限
 
 v1 在窗口引用发布前签发独立 `snapshot_kind="stream_history"` 原件；签名与 content ID 覆盖用途和整个
-`history_basis={account_id,stream_ref,anchor_position,anchor_commit_id,accepted_dependency_refs}`。
+`history_basis={account_id,stream_ref,accepted_dependency_refs}`。锚点的 position 与 CommitId 由 `visible_stream_heads` 中唯一匹配 `history_basis.stream_ref` 的 head 推导；不得在 `history_basis` 中重复携带。
 完整 AccountId 同时绑定认证主体和 Station；Realm、generation、exact ref 与窗口逐字一致。by-ref 请求仍使用既有
 认证账号、Realm 与 snapshot_id 路由，不新增操作；结果的 signed coverage 必须匹配该窗口，`/head` 仅提供完整恢复。
 跨站 Account Station 可经既有 `ak.peer.realm_join.read.bootstrap.v1` 的可选 `history_stream_ref` 请求源站当前 cut 的窄原件；省略时仍为完整恢复。请求必须绑定真实当前 membership Commit 与 member Account，响应的 signed Account／目标／任期须逐字匹配。接收站只归档原件及所需已接受依赖，不将此结果送入完整 bootstrap 安装；旧 cut 使用已保留原件，不能用此 fresh 请求替换已发窗口。
