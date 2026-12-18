@@ -789,6 +789,70 @@
         "uri"
       ],
       "reason": "closed endpoint selector union: absolute service path or absolute HTTP(S) URL"
+    },
+    {
+      "file": "agent-authority-evidence.schema.json",
+      "pointer": "/$defs/agent_key_authorization/properties/agent_key_id",
+      "terminal_categories": [
+        "did_url"
+      ],
+      "reason": "Existing opaque Agent signing-key selector role; the closed DID URL or local token union does not make this selector a verification-method DID URL carrier."
+    },
+    {
+      "file": "agent-operations.schema.json",
+      "pointer": "/$defs/agent_key_authorization_state/properties/key_id",
+      "terminal_categories": [
+        "did_url"
+      ],
+      "reason": "Existing opaque Agent signing-key selector role; the closed DID URL or local token union does not make this selector a verification-method DID URL carrier."
+    },
+    {
+      "file": "current-state.schema.json",
+      "pointer": "/$defs/current_agent_key/properties/selector/properties/agent_key_id",
+      "terminal_categories": [
+        "did_url"
+      ],
+      "reason": "Existing opaque Agent signing-key selector role; the closed DID URL or local token union does not make this selector a verification-method DID URL carrier."
+    },
+    {
+      "file": "endpoint-auth-bundle.schema.json",
+      "pointer": "/$defs/owned_agent_runtime/properties/key_id",
+      "terminal_categories": [
+        "did_url"
+      ],
+      "reason": "Existing opaque Agent signing-key selector role; the closed DID URL or local token union does not make this selector a verification-method DID URL carrier."
+    },
+    {
+      "file": "event-payload.schema.json",
+      "pointer": "/$defs/agent_key_revoke_payload/properties/key_id",
+      "terminal_categories": [
+        "did_url"
+      ],
+      "reason": "Existing opaque Agent signing-key selector role; the closed DID URL or local token union does not make this selector a verification-method DID URL carrier."
+    },
+    {
+      "file": "event-payload.schema.json",
+      "pointer": "/$defs/agent_key_authorize_payload/properties/key_id",
+      "terminal_categories": [
+        "did_url"
+      ],
+      "reason": "Existing opaque Agent signing-key selector role; the closed DID URL or local token union does not make this selector a verification-method DID URL carrier."
+    },
+    {
+      "file": "event-payload.schema.json",
+      "pointer": "/$defs/agent_key_authorize_payload/properties/supersedes/items/properties/key_id",
+      "terminal_categories": [
+        "did_url"
+      ],
+      "reason": "Existing opaque Agent signing-key selector role; the closed DID URL or local token union does not make this selector a verification-method DID URL carrier."
+    },
+    {
+      "file": "query.schema.json",
+      "pointer": "/$defs/query_request_body/properties/context_ref",
+      "terminal_categories": [
+        "did"
+      ],
+      "reason": "Closed timeline context union of registered Arkret object references and a bare DID; the complete reference is not a DID-only field."
     }
   ]
 }

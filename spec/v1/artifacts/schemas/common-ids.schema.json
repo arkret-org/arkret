@@ -230,10 +230,8 @@
       "description": "Canonical bare did:webvh identifier used at method-native registration, document and evidence boundaries. Role admission is enforced separately."
     },
     "human_principal_did": {
-      "type": "string",
-      "pattern": "^did:webvh:[^\\s#?]+$",
-      "maxLength": 2048,
-      "description": "Canonical bare DID for a v1 human principal anchor. The method set is derived from role_requirements.human_principal_anchor and contains exactly did:webvh. Every other method, including did:key and did:web, MUST fail closed with unsupported_did_method here rather than inside a method parser or history replay. Capability checks for relocation, DID-root recovery and ongoing governance are separate."
+      "description": "Canonical bare DID for a v1 human principal anchor. The method set is derived from role_requirements.human_principal_anchor and contains exactly did:webvh. Every other method, including did:key and did:web, MUST fail closed with unsupported_did_method here rather than inside a method parser or history replay. Capability checks for relocation, DID-root recovery and ongoing governance are separate.",
+      "$ref": "#/$defs/webvh_did"
     },
     "agent_did": {
       "type": "string",

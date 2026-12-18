@@ -379,18 +379,39 @@
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         }
       },
-      "dependentRequired": {
-        "current_signer_evidence": [
-          "current_key_authorization"
+      "additionalProperties": false,
+      "if": {
+        "required": [
+          "active_authorizations"
         ],
-        "current_key_authorization": [
-          "authorized_event_id",
-          "authorized_verification_method",
-          "authorized_public_key_digest",
+        "properties": {
+          "active_authorizations": {
+            "minItems": 1
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "current_key_authorization",
           "current_signer_evidence"
         ]
       },
-      "additionalProperties": false
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "current_key_authorization"
+              ]
+            },
+            {
+              "required": [
+                "current_signer_evidence"
+              ]
+            }
+          ]
+        }
+      }
     },
     "agent_current_signer_evidence": {
       "type": "object",

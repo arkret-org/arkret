@@ -405,9 +405,13 @@ def _check_foreign_human_delivery_shape(lint: Lint) -> None:
     properties = list(invite.get("properties", {}))
     if properties[:4] != ["schema", "invite_event", "invite_commit", "producer_signer_fact"] or invite.get("properties", {}).get("producer_signer_fact", {}).get("$ref") != "./authority-commit-operations.schema.json#/$defs/account_device_historical_signer_fact" or invite.get("additionalProperties") is not False:
         lint.fail(INVITE_SCHEMA, "Invite notification must carry closed original fact after its original Commit")
-    condition = {"if": {"properties": {"invite_commit": {"required": ["producer_signer_fact_digest"]}}, "required": ["invite_commit"]}, "then": {"required": ["producer_signer_fact"]}, "else": {"not": {"required": ["producer_signer_fact"]}}}
-    if condition not in invite.get("allOf", []):
-        lint.fail(INVITE_SCHEMA, "Invite fact must appear exactly when original Commit carries its digest")
+    invite_commit = invite.get("properties", {}).get("invite_commit", {})
+    if not {"invite_commit", "producer_signer_fact"}.issubset(invite.get("required", [])):
+        lint.fail(INVITE_SCHEMA, "Invite request must require the original Commit and Human signer fact")
+    if invite_commit.get("$ref") != "./stream-commit.schema.json" or invite_commit.get("required") != ["producer_signer_fact_digest"]:
+        lint.fail(INVITE_SCHEMA, "Invite Commit must require the original signer-fact digest")
+    if any(key in branch for branch in (invite, invite_commit) for key in ("allOf", "anyOf", "oneOf", "if", "then", "else", "not")):
+        lint.fail(INVITE_SCHEMA, "Invite request must not carry a compatibility branch")
     if "producer_signer_fact" in invite.get("$defs", {}).get("self_invite_dispatch_request_body", {}).get("properties", {}):
         lint.fail(INVITE_SCHEMA, "Self dispatch cannot echo or reconstruct an original signer fact")
     delivery_rule = rule.get("invite_delivery", {})

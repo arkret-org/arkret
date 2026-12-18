@@ -20,7 +20,8 @@ class HttpContractProjectionTests(unittest.TestCase):
         cls.shared = decode_openapi(catalog['http_openapi']['path_items'])
         registry = json.loads((ART / 'registry/operation-registry.json').read_text(encoding='utf-8'))
         cls.registry = {row['operation_id']: row for row in registry['operations']}
-        cls.paths = yaml.safe_load((ART / 'openapi/arkret-service-api.openapi.yaml').read_text(encoding='utf-8'))['paths']
+        cls.openapi = yaml.safe_load((ART / 'openapi/arkret-service-api.openapi.yaml').read_text(encoding='utf-8'))
+        cls.paths = cls.openapi['paths']
 
     def operation(self, operation_id):
         method, path = self.canonical[operation_id]['http'].split()
@@ -55,6 +56,19 @@ class HttpContractProjectionTests(unittest.TestCase):
                     for header in case['expected_metadata_headers']:
                         self.assertTrue(responses['200']['headers'][header]['required'])
                     self.assertFalse(responses['404'].get('headers'))
+
+    def test_http_429_always_requires_retry_after(self):
+        for operation_id in self.canonical:
+            with self.subTest(operation=operation_id):
+                responses = self.operation(operation_id)['responses']
+                if '429' not in responses:
+                    continue
+                response = responses['429']
+                if ref := response.get('$ref'):
+                    prefix = '#/components/responses/'
+                    self.assertTrue(ref.startswith(prefix))
+                    response = self.openapi['components']['responses'][ref.removeprefix(prefix)]
+                self.assertTrue(response['headers']['Retry-After']['required'])
 
     def test_carriers_cover_exact_active_set_and_reject_invalid_catalogs(self):
         documents = schema_documents(ART / 'schemas')

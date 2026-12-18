@@ -1141,7 +1141,57 @@
     "ak:strand:Aa_yypFNAdL0fMTRCl3Tb739_jiYeVw86xHIG2TdjNh7"
   ],
   "applies_to_vectors": [],
+  "hlc_node_id_cases": [
+    {
+      "scope": "realm",
+      "id": "ak:realm:AVxu7KCm9qmiOqakDKBXUia9rbZ3NBurP875XbqG1rbs",
+      "secret_hex": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+      "expected": "8a543898"
+    },
+    {
+      "scope": "deployment",
+      "id": "ak:did_core:web:station.example",
+      "secret_hex": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
+      "expected": "2d474eb3"
+    }
+  ],
   "rank_between_cases": [
+    {
+      "left": "01",
+      "right": "100",
+      "has_interior": true,
+      "expected": "0V"
+    },
+    {
+      "left": "",
+      "right": "00",
+      "has_interior": true,
+      "expected": "0"
+    },
+    {
+      "left": "A",
+      "right": "A000",
+      "has_interior": true,
+      "expected": "A00"
+    },
+    {
+      "left": "",
+      "right": "01",
+      "has_interior": true,
+      "expected": "00U"
+    },
+    {
+      "left": "0",
+      "right": "01",
+      "has_interior": true,
+      "expected": "00U"
+    },
+    {
+      "left": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0",
+      "right": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2",
+      "has_interior": true,
+      "expected": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1"
+    },
     {
       "left": "Azzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
       "right": "B0",

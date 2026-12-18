@@ -425,6 +425,24 @@
             "effective_delay_ms": 120000,
             "server_hint_clamped_to_local_cap": false
           }
+        },
+        {
+          "name": "retry_after_over_remaining_budget_returns_original_error",
+          "covers_decision_points": [
+            "AK-SDK-020/a_long_hint_is_never_clamped_into_an_earlier_retry"
+          ],
+          "input": {
+            "server_hint_delay_ms": 120000,
+            "local_backoff_delay_ms": 60000,
+            "jitter_percent": 0,
+            "remaining_retry_budget_ms": 119999
+          },
+          "expected": {
+            "effective_delay_ms": 120000,
+            "returns_original_error": true,
+            "sleeps": false,
+            "retries": false
+          }
         }
       ]
     },

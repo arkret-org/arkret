@@ -253,6 +253,14 @@
   ],
   "identity_examples": [
     {
+      "value": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example",
+      "role": "derived_positive",
+      "sources": [
+        "spec/v1/artifacts/fixtures/did-webvh-v1-fixture.json"
+      ],
+      "derivation_ref": "spec/v1/artifacts/fixtures/did-webvh-v1-fixture.json#/deactivation_kats/0/did"
+    },
+    {
       "value": "did:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC:applet.example:actors:bot",
       "role": "derived_positive",
       "sources": [

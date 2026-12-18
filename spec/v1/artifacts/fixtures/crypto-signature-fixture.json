@@ -852,9 +852,9 @@
       "context": {
         "realm_id": "ak:realm:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g"
       },
-      "input_sha256": "21dd0be46742c15f3a4b6ed2ee10a51a3c7a371191100cbc54ddeb822f9c8896",
+      "input_sha256": "c9de3f0c65baa60111b5a7aa324ee2ca6b412f4bbbeb0984b15ce48278cdf5c9",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "6285a98289f95846bbf16bbd3504448867d0c243db5b997490373e693c0ae130fca231cbd8d7bcbaae3d19e00f5bdc240ba0a83d318dbc653b8a5d4294a2c902",
+      "signature_hex": "c00df4b370156977509610fcf1da1e275d52046423efcdfb975e3e1a8497397d9169e031b6728bc3ee4fbe9cab38e121e37ae19ccf0fd8078b039ebca830500a",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1664,6 +1664,53 @@
           "signatures": [
             "_-xsLlcFj4S8j8V8NxBBzpiX6tR0jXk3rueJnkGWkYfI_HRo-5ft99Um9AyuvN1VFvzZ0Wlams9F4ETLF8MhAg"
           ]
+        }
+      }
+    },
+    "ak.endpoint_auth.recovery_policy_republication_device_approval.v1": {
+      "context": {},
+      "input_sha256": "3585bd90cea9e4585900d1112ed846bf948e34b047c14e1ae07ff2bff4500d0a",
+      "public_key_hex": "ca93ac1705187071d67b83c7ff0efe8108e8ec4530575d7726879333dbdabe7c",
+      "signature_hex": "4912fe0fa44bf9aca2b539424c02ec3c7387692cd5959bd2d5ffef0b3569b6d50305924dfb3f823b9086d890f3f3a1a91c0a1d96cdd7739f58f165c28b1ac003",
+      "reject": [
+        "bit_flip",
+        "domain_swap",
+        "wrong_key"
+      ],
+      "carrier": {
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:web:home.example"
+        },
+        "device_generation": 1,
+        "previous_policy_digest": "sha256:0e1ce99b6184f2f70437749830b56e0a9705a76065bad614c0db2fb83d6bb9ce",
+        "policy": {
+          "policy_revision": 2,
+          "policy_digest": "sha256:0582d0686f85ef1618b9c4ff0ed050bf4f00d2d6bb14bd2f0233a84544485d55",
+          "custody_mode": "self_custodial",
+          "methods": [
+            {
+              "kind": "did_root"
+            }
+          ],
+          "cooldown_ms": 0,
+          "not_before": "2026-12-16T00:00:00.000Z",
+          "expires_at": null
+        },
+        "authority_proof": {
+          "method": "did_root",
+          "signer_kids": [
+            "did:webvh:z6mkfixture:human.example#root"
+          ],
+          "device_witnesses": [],
+          "signatures": [
+            "tNkYlo6g4qmED2Kkc80LYhgM3zbUxwkcBJWgTFW8tryCLxjD7CmVs8ST13gJ6XjhjWFzjHeudb0zWI3NouQpBw"
+          ]
+        },
+        "republication_device_approval": {
+          "approver_device_id": "ak:device:019a0000-0000-7000-8000-000000000001",
+          "capability_path": [],
+          "signature": "SRL-D6RL-ayitTlCTALsPHOHaSzVlZvS1f_vCzVpttUDBZJN-z-CO5CG2JDz86GpHAodls3Xc59Y8WXCixrAAw"
         }
       }
     },

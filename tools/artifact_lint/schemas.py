@@ -4089,6 +4089,8 @@ def check_did_and_device_constraints(lint: Lint) -> None:
     principal_methods = methods_eligible_for("human_principal_anchor")
     service_methods = methods_eligible_for("service")
 
+    if isinstance(human_principal, dict) and human_principal.get("$ref") == "#/$defs/webvh_did":
+        human_principal = common_defs.get("webvh_did", {})
     human_principal_pattern = str(human_principal.get("pattern", "")) if isinstance(human_principal, dict) else ""
     principal_schema_matches_registry = bool(principal_methods) and (
         human_principal_pattern.startswith(f"^{principal_methods[0]}:")

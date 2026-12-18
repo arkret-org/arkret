@@ -94,6 +94,21 @@ class EndpointAuthTest(unittest.TestCase):
         cls.now = datetime.fromisoformat(cls.cap["not_before"])
         cls.subject = cls.cap["endpoint_subject"]
 
+    def test_republication_approval_has_independent_closed_transcript(self):
+        kat = self.cases["recovery_policy_republication_device_approval"]
+        carrier = deepcopy(kat["carrier"])
+        witness = carrier["republication_device_approval"]
+        self.assertEqual(set(witness), {"approver_device_id", "capability_path", "signature"})
+        self.assertEqual(urlsafe_b64decode(witness.pop("signature") + "==").hex(), kat["signature_hex"])
+        carrier["authority_proof"].pop("signatures")
+        transcript = message("recovery_policy_republication_device_approval", carrier)
+        self.assertEqual(sha256(transcript).hexdigest(), kat["input_sha256"])
+        key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(kat["public_key_hex"]))
+        signature = bytes.fromhex(kat["signature_hex"])
+        key.verify(signature, transcript)
+        with self.assertRaises(InvalidSignature):
+            key.verify(signature, message("recovery_policy_cert", carrier))
+
     def test_recovery_service_selector_and_historical_rotation(self):
         # Synthetic native-method history with independently pinned service roots.
         old, current, host = [Ed25519PrivateKey.from_private_bytes(bytes([k])*32) for k in (1, 2, 3)]

@@ -43,7 +43,7 @@
     },
     {
       "name": "agent_key_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)(?:did:[a-z0-9]+:[^\\\\s#]+#[^\\\\s#]+|[a-zA-Z0-9._:-]{1,256})(?![\\\\s\\\\S])\"]]",
+      "terminal_signature": "[[\"pattern\", \"^(?!ak:)[a-zA-Z0-9._:-]{1,256}(?![\\\\s\\\\S])\"], [\"pattern\", \"^did:[a-z0-9]+:[^\\\\s#?]+#[A-Za-z0-9._:-]+$\"]]",
       "category": "opaque_correlation",
       "occurrences": 2,
       "example_path": "agent-authority-evidence.schema.json#/$defs/agent_key_authorization/properties/agent_key_id",
@@ -363,7 +363,7 @@
     },
     {
       "name": "key_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)(?:did:[a-z0-9]+:[^\\\\s#]+#[^\\\\s#]+|[a-zA-Z0-9._:-]{1,256})(?![\\\\s\\\\S])\"]]",
+      "terminal_signature": "[[\"pattern\", \"^(?!ak:)[a-zA-Z0-9._:-]{1,256}(?![\\\\s\\\\S])\"], [\"pattern\", \"^did:[a-z0-9]+:[^\\\\s#?]+#[A-Za-z0-9._:-]+$\"]]",
       "category": "opaque_correlation",
       "occurrences": 5,
       "example_path": "agent-operations.schema.json#/$defs/agent_key_authorization_state/properties/key_id",

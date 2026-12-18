@@ -31364,9 +31364,15 @@
           "nextKeyHashes",
           "witness",
           "watchers",
-          "portable"
+          "portable",
+          "deactivated"
         ],
         "parameter_consumption": {
+          "deactivated": {
+            "wire_type": "boolean",
+            "default_when_absent": false,
+            "rule": "True marks the authenticated terminal successor, with explicit empty updateKeys and nextKeyHashes. Current and at or after its versionTime reject; verified history before versionTime remains available."
+          },
           "portable": {
             "wire_type": "boolean",
             "default_when_absent": false,
@@ -34894,7 +34900,11 @@
             "description": "Rate limited.",
             "headers": {
               "Retry-After": {
-                "openapi_reference": "#/components/headers/RetryAfter"
+                "description": "Required standard retry hint; a delay in integer seconds is rounded up from milliseconds.",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
               }
             },
             "content": {

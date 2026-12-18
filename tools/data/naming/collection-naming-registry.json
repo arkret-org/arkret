@@ -20,6 +20,11 @@
   ],
   "exact_exceptions": [
     {
+      "file": "endpoint-auth-bundle.schema.json",
+      "pointer": "/$defs/republication_device_approval/properties/capability_path",
+      "reason": "Approved exact operand: one ordered capability path of zero to two EndpointCapabilityCert hops. The array represents the single path, not an unordered collection of paths."
+    },
+    {
       "file": "did-binding-contracts.schema.json",
       "pointer": "/$defs/normalized_did_document/properties/authentication",
       "reason": "authentication is the W3C DID Core verification-relationship collective name retained by the normalized projection; its closed array entries each carry one verification_method reference"

@@ -328,6 +328,31 @@
         }
       ]
     },
+    "republication_device_approval": {
+      "type": "object",
+      "required": [
+        "approver_device_id",
+        "capability_path",
+        "signature"
+      ],
+      "properties": {
+        "approver_device_id": {
+          "$ref": "./common-ids.schema.json#/$defs/device_id"
+        },
+        "capability_path": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/endpoint_capability_cert"
+          },
+          "maxItems": 2
+        },
+        "signature": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{86}$"
+        }
+      },
+      "additionalProperties": false
+    },
     "recovery_policy_cert": {
       "type": "object",
       "required": [
@@ -354,11 +379,15 @@
         },
         "authority_proof": {
           "$ref": "#/$defs/authority_proof"
+        },
+        "republication_device_approval": {
+          "$ref": "#/$defs/republication_device_approval"
         }
       },
       "additionalProperties": false,
       "x-arkret-signature-domains": [
-        "ak.endpoint_auth.recovery_policy_cert.v1"
+        "ak.endpoint_auth.recovery_policy_cert.v1",
+        "ak.endpoint_auth.recovery_policy_republication_device_approval.v1"
       ]
     },
     "account_generation_cert": {

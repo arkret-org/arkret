@@ -19,7 +19,8 @@ class AgentDirectAuthorizationSchemaTest(unittest.TestCase):
         self.assertIn("expected_control_commit_id", authorize["required"])
         self.assertNotIn("agent_runtime_key_claim", authorize["properties"])
         self.assertNotIn("approval_evidence", authorize["properties"])
-        self.assertIn({"not": {"required": ["expected_commit_id"]}}, [branch.get("then") for branch in dto["allOf"]])
+        self.assertFalse(dto["additionalProperties"])
+        self.assertNotIn("expected_commit_id", dto["properties"])
 
     def test_read_projections_have_exact_discriminators(self):
         defs = read("schemas/agent-operations.schema.json")["$defs"]

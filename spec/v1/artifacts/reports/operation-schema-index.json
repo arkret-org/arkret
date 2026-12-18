@@ -3119,6 +3119,7 @@
           "schema",
           "invite_event",
           "invite_commit",
+          "producer_signer_fact",
           "authority_locator_hints",
           "invite_address",
           "introduction_evidence"
@@ -4014,7 +4015,9 @@
       "response": {
         "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/IdentityResolveResponseBody",
         "schema_kind": "object",
-        "required": [],
+        "required": [
+          "did_document"
+        ],
         "properties": [
           "did_document",
           "key_log_head",

@@ -4289,7 +4289,8 @@
         "device_generation",
         "previous_policy_digest",
         "policy",
-        "authority_proof"
+        "authority_proof",
+        "republication_device_approval"
       ],
       "defined_in": "zh/crypto-media/device-lifecycle.md",
       "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/recovery_policy_cert",
@@ -4311,6 +4312,42 @@
         ],
         "positive_negative_vector_refs": [
           "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.endpoint_auth.recovery_policy_cert.v1"
+        ]
+      }
+    },
+    {
+      "domain": "ak.endpoint_auth.recovery_policy_republication_device_approval.v1",
+      "object_family": "recovery_policy_republication_device_approval",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "account_id",
+        "device_generation",
+        "previous_policy_digest",
+        "policy",
+        "authority_proof",
+        "republication_device_approval"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/recovery_policy_cert",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(domain + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes",
+      "transcript_descriptor": {
+        "domain": "ak.endpoint_auth.recovery_policy_republication_device_approval.v1",
+        "carrier_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/recovery_policy_cert",
+        "proof_field_path": "/republication_device_approval/signature",
+        "stripped_fields": [
+          "/authority_proof/signatures",
+          "/republication_device_approval/signature"
+        ],
+        "injected_context_bindings": {},
+        "preimage_encoding": "domain_prefixed_jcs",
+        "allowed_algorithms": [
+          "Ed25519"
+        ],
+        "positive_negative_vector_refs": [
+          "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.endpoint_auth.recovery_policy_republication_device_approval.v1"
         ]
       }
     },

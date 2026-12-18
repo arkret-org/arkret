@@ -474,10 +474,17 @@
     },
     "agent_key_id": {
       "type": "string",
-      "pattern": "^(?!ak:)(?:did:[a-z0-9]+:[^\\s#]+#[^\\s#]+|[a-zA-Z0-9._:-]{1,256})(?![\\s\\S])",
       "description": "Stable non-typed signing-key selector within the exact Agent. The same terminal governs authorize, revoke, supersedes, current authorization, authority evidence and current selector. Preserve the literal DID URL or local token vocabulary; require 1 to 256 Unicode code points and exclude the ak: typed-ID namespace. Prefer the DID URL verification method id when it fits this bound; verification_method remains its independent DID URL carrier. The selector alone grants no authority.",
       "minLength": 1,
-      "maxLength": 256
+      "maxLength": 256,
+      "anyOf": [
+        {
+          "$ref": "./common-ids.schema.json#/$defs/did_url"
+        },
+        {
+          "pattern": "^(?!ak:)[a-zA-Z0-9._:-]{1,256}(?![\\s\\S])"
+        }
+      ]
     },
     "agent_key_revoke_payload": {
       "type": "object",
@@ -5492,7 +5499,7 @@
           "$ref": "#/$defs/timestamp"
         },
         "expires_at": {
-          "$ref": "#/$defs/nullable_timestamp"
+          "$ref": "#/$defs/timestamp"
         }
       },
       "additionalProperties": false
@@ -5532,9 +5539,8 @@
           "$ref": "#/$defs/timestamp"
         },
         "issuer_kid": {
-          "type": "string",
           "description": "DID URL (with fragment) of the token issuer service signing key. MUST resolve to a service DID present in the current-epoch ak.realm.media_service.service_id.",
-          "pattern": "^did:[a-z0-9]+:[^\\s?]+#[^\\s#?]+$"
+          "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "signature": {
           "type": "string",
@@ -6492,7 +6498,7 @@
           "$ref": "#/$defs/timestamp"
         },
         "expires_at": {
-          "$ref": "#/$defs/nullable_timestamp",
+          "$ref": "#/$defs/timestamp",
           "description": "Administrative review/renewal hint only. It does not auto-transition account status; a later AccountStatusRecord is required and remains subject to sequence and terminal rules."
         },
         "supersedes_statement_id": {

@@ -648,7 +648,7 @@ X-Arkret-Wait-For: <cursor>
 - 重试提示：`retry_after_ms`、`backoff_hint` 或 `next_retry_at` 的语义。
 - `effective_at` / `expires_at` 或缓存 TTL。若这些时间界限未知，客户端 MUST 把该策略视为最多缓存 60 秒，并按默认退避重试：首次重试间隔 ≥ 1,000 ms，随后指数倍增（factor=2）到 ≥ 60,000 ms 上限，加入 0-20% jitter，且同一 `(endpoint, scope)` 在 5 分钟内最多重试 5 次。
 
-公开 describe MAY 只返回 coarse policy，避免暴露内部防滥用细节；认证后的 describe SHOULD 返回调用方当前可见的精确有效策略。ServiceDescribe MUST 携带必填的闭合内联 `rate_limit_policy`（含非空 `policy_tag` 与 `entries` 数组）；若服务除了通用滥用防护外没有可预期的端点级限流，也必须返回显式空数组（`entries: []`），不得以空对象、缺省或 `null` 代替。一旦可能返回 `rate_limited`，describe 中的策略信息至少 MUST 暴露：受影响的 `endpoint` 或 `operation_id`、`rate_limit_scope` 类别、窗口字段（`window_ms` 与 `max_request_count` / `max_bytes` / `max_event_count_per_batch` / `max_body_bytes` 之一）或明确的重试提示字段（`retry_after_ms` / `backoff_hint` / `next_retry_at` 之一）。仅 `burst_request_count` 不能充当基本额度。若安全原因只能返回 coarse policy，服务端仍 MUST 在每次 `rate_limited` 响应中返回可执行的 `retry_after_ms` 或 HTTP `Retry-After`。
+公开 describe MAY 只返回 coarse policy，避免暴露内部防滥用细节；认证后的 describe SHOULD 返回调用方当前可见的精确有效策略。ServiceDescribe MUST 携带必填的闭合内联 `rate_limit_policy`（含非空 `policy_tag` 与 `entries` 数组）；若服务除了通用滥用防护外没有可预期的端点级限流，也必须返回显式空数组（`entries: []`），不得以空对象、缺省或 `null` 代替。一旦可能返回 `rate_limited`，describe 中的策略信息至少 MUST 暴露：受影响的 `endpoint` 或 `operation_id`、`rate_limit_scope` 类别、窗口字段（`window_ms` 与 `max_request_count` / `max_bytes` / `max_event_count_per_batch` / `max_body_bytes` 之一）或明确的重试提示字段（`retry_after_ms` / `backoff_hint` / `next_retry_at` 之一）。仅 `burst_request_count` 不能充当基本额度。公开 coarse policy 不免除以下 HTTP 或非 HTTP 的限流响应义务。
 
 触发限流时 MUST 返回 `rate_limited`，并 SHOULD 附带：
 
@@ -657,14 +657,13 @@ X-Arkret-Wait-For: <cursor>
   "retry_after_ms": 2000
 }
 ```
-HTTP response MUST 同时设置 `Retry-After` header。`Retry-After` 的值按 HTTP 标准使用秒数或 HTTP date；若同时存在 `Retry-After` 与 `retry_after_ms`，客户端 MUST 优先使用 `Retry-After`。
+HTTP 429 MUST 设置 `Retry-After` header，毫秒换算整数秒 MUST 向上取整；响应体 SHOULD 附带 `retry_after_ms` 并与提示语义一致。非 HTTP binding MUST 携带 `retry_after_ms`。`Retry-After` 的值按 HTTP 标准使用秒数或 HTTP date；若同时存在 `Retry-After` 与 `retry_after_ms`，客户端 MUST 优先使用 `Retry-After`。
 
 **服务端提示与本地退避的唯一组合（normative）**：服务端提示和客户端本地指数退避都是“不得早于”的独立
 下界。客户端选择继续重试时 MUST 使用
 `effective_delay = max(server_hint_delay, jitter(local_backoff_delay))`。0 秒提示或已经过去的 HTTP date 按
 `server_hint_delay=0` 处理，不能把本地首次至少 1,000 ms 或已经增长的退避梯子缩短为立即重试。0–20% jitter
-只施加于本地退避，先于 `max`；不得向服务端提示增加随机量。服务端提示超出本地重试预算 / 退避上限时，
-客户端 MAY 放弃并向上层报告失败；但只要继续，就不得按本地上限截短后提前重试。收到提示仍 MUST 推进本地
+只施加于本地退避，先于 `max`；不得向服务端提示增加随机量。自动重试器 MUST 维护本次调用有限的剩余预算。effective_delay 超出当前剩余预算，或显式 Retry-After 超出解析数值或预算上界时，MUST 立即交回原错误及服务端提示，不得睡眠或截短后提前重试。收到提示仍 MUST 推进本地
 退避 attempt，单个长提示不得永久抬高后续梯子的基数。
 
 规则：
@@ -720,7 +719,6 @@ Access-Control-Expose-Headers: Retry-After, Content-Digest, Digest, Content-Disp
 - `max_body_bytes`
 - `limits`
 - `rate_limit_policy`
-- `rate_limit_policy`
 
 客户端 MUST 根据 feature discovery 决定是否启用可选能力，不得假设所有节点都支持完整协议。
 
@@ -738,7 +736,8 @@ Access-Control-Expose-Headers: Retry-After, Content-Digest, Digest, Content-Disp
 
 - IPv4 loopback、unspecified、private、link-local、carrier-grade NAT、benchmark、protocol-assignment、TEST-NET、multicast、reserved 与 broadcast 地址段，包括 `0.0.0.0/8`、`10.0.0.0/8`、`100.64.0.0/10`、`127.0.0.0/8`、`169.254.0.0/16`、`172.16.0.0/12`、`192.0.0.0/24`（IETF Protocol Assignments）、`192.0.2.0/24`（TEST-NET-1）、`192.168.0.0/16`、`198.18.0.0/15`（benchmark）、`198.51.100.0/24`（TEST-NET-2）、`203.0.113.0/24`（TEST-NET-3）、`224.0.0.0/4`、`240.0.0.0/4` 和 `255.255.255.255/32`。
 - IPv6 unspecified、loopback、IPv4-mapped private/loopback、unique-local、link-local、multicast 与 reserved 地址段，包括 `::/128`、`::1/128`、`::ffff:0:0/96` 中映射到上述禁止 IPv4 段的地址、`fc00::/7`、`fe80::/10` 和 `ff00::/8`。
-- 用于承载 IPv4 的 IPv6 转换 / 隧道地址段，包括 `64:ff9b::/96`（NAT64 well-known prefix）、`2002::/16`（6to4）和 `2001::/32`（Teredo）。这些地址段内嵌 IPv4 目标，MUST 先解封内嵌的 IPv4 地址再按上述 IPv4 分类重新判定：NAT64 取低 32 bit、6to4 取 `2002:` 之后的 32 bit、Teredo 取末 32 bit（按位取反）作为映射的 IPv4 server/client 地址；解封后若命中任一禁止 IPv4 段（含 metadata endpoint）MUST fail closed 拒绝，不得仅因外层 IPv6 前缀未在简单 denylist 中而放行。部署 policy 登记的其它 NAT64 prefix（非 well-known）MUST 同等解封并重新分类。
+- 用于承载 IPv4 的 IPv6 转换 / 隧道地址段，包括 `64:ff9b::/96`（NAT64 well-known prefix）、`2002::/16`（6to4）和 `2001::/32`（Teredo）。这些地址段内嵌 IPv4 目标，MUST 先解封内嵌的 IPv4 地址再按上述 IPv4 分类重新判定：NAT64 取低 32 bit、6to4 取 `2002:` 之后的 32 bit、Teredo 分别提取 bits 32..63 的未取反 server IPv4 与 bits 96..127 的按位取反 client IPv4；两个内嵌地址 MUST 独立通过目标策略，单个通过不可放行；解封后若命中任一禁止 IPv4 段（含 metadata endpoint）MUST fail closed 拒绝，不得仅因外层 IPv6 前缀未在简单 denylist 中而放行。部署 policy 登记的其它 NAT64 prefix（非 well-known）MUST 同等解封并重新分类。
+- IPv6 特殊用途按 IANA 最长前缀分类（Teredo /32 优先于 2001::/23），未识别特殊保留段 MUST 拒绝。禁止 ::/96（废弃兼容地址）、100::/64、100:0:0:1::/64、2001:db8::/32、2001:2::/48、2001:10::/28、2001:20::/28 与 5f00::/16；64:ff9b:1::/48 默认拒绝，仅显式登记的 NAT64 前缀按 RFC 6052 解封后复检。
 - 云厂商或容器环境 metadata endpoint，包括 `169.254.169.254`、`169.254.170.2` 以及部署 policy 登记的等价 IPv6 / DNS metadata 名称。
 
 执行规则：
@@ -748,7 +747,7 @@ Access-Control-Expose-Headers: Retry-After, Content-Digest, Digest, Content-Disp
 - 对返回多个地址的域名，只要某次连接候选命中禁止地址类别，该候选 MUST 被拒绝；实现不得在策略命中后静默切换到另一个地址并把失败隐藏为普通网络波动。
 - HTTP redirect 默认不得跨 trust domain 放宽策略。redirect 目标 MUST 重新校验 scheme、host、port、DID/service binding 和出站网络策略。
 - 明文 HTTP 到公网目标默认 SHOULD 拒绝；仅本地开发、测试网络或 Realm / deployment policy 明确授权的受控内网例外可放行。
-- 允许访问私网或 link-local 的例外 MUST 是显式 policy：绑定用途、service DID、trust domain、CIDR、端口、过期时间和审计要求。`development_only=true` 的 loopback 例外不得出现在生产 ServiceDescribe 或 verified profile claim 中。
+- link-local（169.254.0.0/16、fe80::/10）及云元数据地址 MUST NOT 配置放行例外。其他可例外的私网地址 MUST 通过显式 policy：绑定用途、service DID、trust domain、CIDR、端口、过期时间和审计要求。`development_only=true` 的 loopback 例外不得出现在生产 ServiceDescribe 或 verified profile claim 中。
 - 拒绝时 SHOULD 返回 `policy_denied`，并在仅对 operator 可见的审计细节中记录被拦截的地址类别、规范化 URL digest、解析 IP、调用用途和 policy version。已登记 operation（例如 `ak.peer.mimi.media.command.proxy_download.v1`）在 wire 上承载该拒绝时 reason code 为 `egress_policy_denied`。公开错误不得泄露内网拓扑。
 - **出站联邦 / 媒体 / snapshot fetch 的两层校验为合取（normative）**：出站联邦 push / pull / checkpoint probe、媒体抓取、以及 current authority 的 Realm Snapshot 获取，MUST **同时**满足 (a) 本节 §11.2 的地址分类 fail-closed 检查，与 (b) [`federation.md` §3.4`](./federation.md) 的 federation peer policy（`deny` 先于 `allow` 评估，且 peer policy 只能收紧不能放宽地址分类）。两层是**合取**：任一层拒绝即 fail closed，不存在"地址分类通过即放行而跳过 peer policy"或"peer policy allow 即跳过地址分类"的旁路。`realm_state_snapshot_bootstrap` 的 endpoint 和任何其它已登记的出站 Blob/Media 目标 host MUST 同样纳入这两层校验；任一层拒绝即拒绝该 fetch。v1 Realm Snapshot 是单个 closed inline 对象，没有 `chunks[].chunk_ref` 或另一个 snapshot chunk fetch URL；不得凭未登记的 chunk 字段创造出站例外。
 

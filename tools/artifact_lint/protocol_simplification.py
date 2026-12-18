@@ -168,7 +168,7 @@ def direct_governance_errors(bundle, handoff, profiles):
                 "type": "object", "required": ["purpose"], "properties": {
                     "purpose": {"const": "direct_conversation"}}}}}}}}}
     rules = [rule for rule in bundle.get("allOf", []) if rule.get("if") == condition]
-    expected = {"authority_transitions": {"maxItems": 0}, "current_generation": {"const": "0"},
+    expected = {"authority_transitions": {"maxItems": 0},
                 "genesis_commit": {"properties": {"governance_generation": {"const": "0"}}},
                 "current_assertion": {"properties": {"current_generation": {"const": "0"},
                                                      "last_handoff_id": {"type": "null"}}}}

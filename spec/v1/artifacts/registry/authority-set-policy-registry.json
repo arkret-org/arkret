@@ -1,30 +1,14 @@
 {
-  "description": "Canonical registry of authority-set policy symbols and deterministic projections from accepted authority-commit control state. Registry rows are templates, not authority: each lease carries the concrete AuthoritySetPolicy and its digest, and verifiers rederive it from basis_ref plus authority-commit closure.",
+  "description": "Canonical registry of authority-set policy symbols and deterministic projections from accepted authority-commit control state. Registry rows are templates, not authority: verifiers rederive concrete policy from basis_ref and authority-commit closure.",
   "registry_rules": [
     "authority_set_id values MUST be unique and MUST match the concrete AuthoritySetPolicy.authority_set_id",
     "A concrete policy MUST use the registered policy_kind and source_kind, then project authorization_rules exactly from fixed_rules or rules_source",
     "authorization_rules MUST be ordered lexicographically by rule_id; each rule's issuers MUST be ordered lexicographically by verification_method and allowed_actions MUST be ordered lexicographically",
-    "A lease is authorized only by the unique registered rule whose rule_id equals authorization_rule_id and whose allowed_actions covers action; different rules MAY cover the same action, rules are alternatives, and proofs MUST NOT be combined across rules",
     "authority_set_digest is SHA-256(JCS(the complete concrete AuthoritySetPolicy object))",
     "A verifier MUST rederive source_ref, source_digest, generation_ref and issuer verification methods from the accepted basis; inline policy bytes are portable evidence, not an authority source",
-    "A candidate or post-basis control object MUST NOT create authority for a lease evaluated at an earlier basis"
+    "A candidate or post-basis control object MUST NOT create authority at an earlier basis"
   ],
   "policies": [
-    {
-      "authority_set_id": "ak.authority_set.recovery_account_authority.v1",
-      "policy_kind": "account_authority",
-      "source_kind": "recovery_policy",
-      "rules_source": "accepted recovery policy and current Account Authority recovery admission state",
-      "projection": {
-        "scope_ref": "account_subject",
-        "source_ref": "accepted_recovery_policy.policy_id",
-        "source_digest": "accepted_recovery_policy_canonical_digest",
-        "generation_ref": "policy_revision(decimal)",
-        "basis_ref": "accepted_recovery_policy.acceptance_basis_commit_id",
-        "authorization_rules": "only recovery factors admitted by the Account Authority for the named account subject"
-      },
-      "defined_in": "zh/identity/account-lifecycle.md"
-    },
     {
       "authority_set_id": "ak.authority_set.recovery_identity_reanchor.v1",
       "policy_kind": "principal_control",
@@ -44,15 +28,15 @@
       "authority_set_id": "ak.authority_set.realm_admission.v1",
       "policy_kind": "realm_admission",
       "source_kind": "realm_control",
-      "rules_source": "accepted_realm_policy.offline_publication_authorization_rules",
+      "rules_source": "accepted realm authority control state",
       "projection": {
-        "scope_ref": "lease.scope_ref",
+        "scope_ref": "target Realm scope",
         "source_ref": "accepted_realm_authority_control_event.event_id",
         "source_digest": "accepted_realm_authority_control_event.event_digest",
         "generation_ref": "accepted_realm_authority_generation",
         "issuer_verification_methods": "accepted_realm_authority_set.verification_methods"
       },
-      "defined_in": "zh/authz/offline-publication.md"
+      "defined_in": "zh/sync/authority-commit-log.md"
     }
   ]
 }

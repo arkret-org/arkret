@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import sys
 import unittest
@@ -78,6 +79,74 @@ class DidKeyArtifactValuesTest(unittest.TestCase):
             if case["name"] != "cryptosuite_incompatible_witness_key_fails_closed"
         ]
         self.assertTrue(any("cryptosuite-incompatible" in error or "malformed" in error for error in self.witness_errors()))
+
+    def test_webvh_deactivation_vectors_have_valid_native_proofs_and_exact_case_shapes(self) -> None:
+        vectors_path = ROOT / "spec/v1/artifacts/fixtures/did-webvh-v1-fixture.json"
+        vectors = json.loads(vectors_path.read_text(encoding="utf-8"))["deactivation_kats"]
+        self.assertEqual(
+            [(case["name"], case["expected"]) for case in vectors],
+            [
+                ("deactivated_with_committed_nonempty_keys", "deactivated"),
+                ("empty_update_keys_is_not_deactivation", "invalid_under_arkret_active_key_profile"),
+                ("deactivated_after_prerotation_exit", "deactivated"),
+                ("reject_validly_signed_successor_after_terminal", "terminal_not_final"),
+            ],
+        )
+        if fixture_gate.Ed25519PublicKey is None:
+            self.skipTest("cryptography required for native proof verification")
+        canonical = lambda value: fixture_gate.canonical_json(value).encode("utf-8")
+        digest = lambda value: hashlib.sha256(canonical(value)).digest()
+        commitment = lambda key: fixture_gate.multihash_sha256_base58btc(key.encode("utf-8"))
+        for case in vectors:
+            with self.subTest(case=case["name"]):
+                scid = case["did"].split(":")[2]
+                previous_id = scid
+                previous_parameters = None
+                times = []
+                for sequence, entry in enumerate(case["entries"], 1):
+                    times.append(entry["versionTime"])
+                    self.assertEqual(entry["state"]["id"], case["did"])
+                    proof = entry["proof"][0]
+                    unsigned = {key: value for key, value in entry.items() if key != "proof"}
+                    hash_input = dict(unsigned, versionId=previous_id)
+                    if sequence == 1:
+                        encoded = canonical(hash_input).decode("utf-8").replace(scid, "{SCID}")
+                        self.assertEqual(fixture_gate.multihash_sha256_base58btc(encoded.encode()), scid)
+                    self.assertEqual(
+                        unsigned["versionId"],
+                        f"{sequence}-{fixture_gate.multihash_sha256_base58btc(canonical(hash_input))}",
+                    )
+                    current = entry["parameters"]
+                    updated = current["updateKeys"]
+                    if previous_parameters is None:
+                        signers = updated
+                    elif previous_parameters["nextKeyHashes"]:
+                        self.assertTrue(updated)
+                        self.assertTrue(all(commitment(key) in previous_parameters["nextKeyHashes"] for key in updated))
+                        signers = updated
+                    else:
+                        signers = previous_parameters["updateKeys"]
+                    method = proof["verificationMethod"]
+                    self.assertIn(method, [f"did:key:{key}#{key}" for key in signers])
+                    key = fixture_gate.base58btc_decode(method.split("#", 1)[1].removeprefix("z"))
+                    self.assertEqual(key[:2], bytes.fromhex("ed01"))
+                    configuration = {field: value for field, value in proof.items() if field != "proofValue"}
+                    fixture_gate.Ed25519PublicKey.from_public_bytes(key[2:]).verify(
+                        fixture_gate.base58btc_decode(proof["proofValue"].removeprefix("z")),
+                        digest(configuration) + digest(unsigned),
+                    )
+                    previous_id, previous_parameters = unsigned["versionId"], current
+                self.assertEqual(times, sorted(set(times)))
+        nonempty, no_flag, two_step, appended = [case["entries"] for case in vectors]
+        self.assertTrue(nonempty[-1]["parameters"]["deactivated"])
+        self.assertTrue(nonempty[-1]["parameters"]["updateKeys"])
+        self.assertNotIn("deactivated", no_flag[-1]["parameters"])
+        self.assertEqual(no_flag[-1]["parameters"]["updateKeys"], [])
+        self.assertEqual(two_step[-2]["parameters"]["nextKeyHashes"], [])
+        self.assertTrue(two_step[-2]["parameters"]["updateKeys"])
+        self.assertTrue(two_step[-1]["parameters"]["deactivated"])
+        self.assertEqual(two_step[-1]["parameters"]["updateKeys"], [])
+        self.assertEqual(appended[:-1], nonempty)
 
     def test_controller_signature_mutation_fails(self) -> None:
         proof = self.body["cryptographic_vectors"][0]["did_log_entries"][0]["proof"][0]

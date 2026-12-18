@@ -7,6 +7,305 @@
   "covers_vectors": [
     "ak.vector.identity.did_webvh_v1_adapter.v1"
   ],
+  "deactivation_kats": [
+    {
+      "name": "deactivated_with_committed_nonempty_keys",
+      "expected": "deactivated",
+      "did": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example",
+      "entries": [
+        {
+          "versionId": "1-QmdABBog7C1rgGdmxWKMxFUoseUon37odF44tepezujmB1",
+          "versionTime": "2026-12-17T00:00:00.000Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X",
+            "updateKeys": [
+              "z6MkguBiNNpD66mo2w2SF5B7XcxYint6YrEpHnEFHMSTNfFV"
+            ],
+            "nextKeyHashes": [
+              "QmbnnYLh6WsNzXFPVi7FMVVNZGtigHZjP8o9u65PsqeF1W"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example"
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkguBiNNpD66mo2w2SF5B7XcxYint6YrEpHnEFHMSTNfFV#z6MkguBiNNpD66mo2w2SF5B7XcxYint6YrEpHnEFHMSTNfFV",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "zpqRJt4CG3zCz8gGXaTPMG1wXR3Y7qWmpfHjGjHqLvC1ykM6tLhJFFLp3mKtWHDVx4tp8P2Sq88ochhPW6WApJNV"
+            }
+          ]
+        },
+        {
+          "versionId": "2-QmWyn1RNH5FbJ5KoeB8moWE63V3HttXxQsQMgaakmEhr5i",
+          "versionTime": "2026-12-17T00:00:10.000Z",
+          "parameters": {
+            "deactivated": true,
+            "updateKeys": [
+              "z6MkeVMEnbFRQjBqYrgfrS4U1YG5jpJcgRusMFpZcx8eTg6J"
+            ],
+            "nextKeyHashes": [
+              "Qmd65i7WnHacZ1oEy2bC9dtcgh3JKU2Hfy4QLvSkWBaYbF"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example"
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkeVMEnbFRQjBqYrgfrS4U1YG5jpJcgRusMFpZcx8eTg6J#z6MkeVMEnbFRQjBqYrgfrS4U1YG5jpJcgRusMFpZcx8eTg6J",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z41uBfJSPumk1HDz9dGmccUBdxtcJYnHayV887zWje94Yct8f694PgHJFeZBqnpbQpZz19KGnGQ8A9entiyenC9jv"
+            }
+          ]
+        }
+      ],
+      "historical_before": "2026-12-17T00:00:09.999Z",
+      "terminal_at": "2026-12-17T00:00:10.000Z",
+      "historical_after": "2026-12-17T00:00:10.001Z"
+    },
+    {
+      "name": "empty_update_keys_is_not_deactivation",
+      "expected": "invalid_under_arkret_active_key_profile",
+      "did": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example",
+      "entries": [
+        {
+          "versionId": "1-QmdABBog7C1rgGdmxWKMxFUoseUon37odF44tepezujmB1",
+          "versionTime": "2026-12-17T00:00:00.000Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X",
+            "updateKeys": [
+              "z6MkguBiNNpD66mo2w2SF5B7XcxYint6YrEpHnEFHMSTNfFV"
+            ],
+            "nextKeyHashes": [
+              "QmbnnYLh6WsNzXFPVi7FMVVNZGtigHZjP8o9u65PsqeF1W"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example"
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkguBiNNpD66mo2w2SF5B7XcxYint6YrEpHnEFHMSTNfFV#z6MkguBiNNpD66mo2w2SF5B7XcxYint6YrEpHnEFHMSTNfFV",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "zpqRJt4CG3zCz8gGXaTPMG1wXR3Y7qWmpfHjGjHqLvC1ykM6tLhJFFLp3mKtWHDVx4tp8P2Sq88ochhPW6WApJNV"
+            }
+          ]
+        },
+        {
+          "versionId": "2-QmbySjiFCXfz8c1crj9ZkVrLibvehQ2vbCjfAUCFJV6Qg6",
+          "versionTime": "2026-12-17T00:00:10.000Z",
+          "parameters": {
+            "updateKeys": [
+              "z6MkeVMEnbFRQjBqYrgfrS4U1YG5jpJcgRusMFpZcx8eTg6J"
+            ],
+            "nextKeyHashes": []
+          },
+          "state": {
+            "id": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example"
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkeVMEnbFRQjBqYrgfrS4U1YG5jpJcgRusMFpZcx8eTg6J#z6MkeVMEnbFRQjBqYrgfrS4U1YG5jpJcgRusMFpZcx8eTg6J",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z5urk8XzD3VJyDn98g14qftYA4Hy2RG2WsNy7ViCudRcGLoG5dyMsvWjhXjWzFt3UPwSvDo8QnhQEz6aueziHvLSH"
+            }
+          ]
+        },
+        {
+          "versionId": "3-QmVUKDAeCnyibzegjgmiTMG1wuEzW7FxMq7o288VrD5oo6",
+          "versionTime": "2026-12-17T00:00:20.000Z",
+          "parameters": {
+            "updateKeys": [],
+            "nextKeyHashes": []
+          },
+          "state": {
+            "id": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example"
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkeVMEnbFRQjBqYrgfrS4U1YG5jpJcgRusMFpZcx8eTg6J#z6MkeVMEnbFRQjBqYrgfrS4U1YG5jpJcgRusMFpZcx8eTg6J",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z4HgNhwLfwujP6zBuTaV7CC3aau2T13fW8vSwsUpk3XKSgX2rhqd9i5jRaWwpTyxgL5Jg5JbGZLCpKN1ycNFBtg2t"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "deactivated_after_prerotation_exit",
+      "expected": "deactivated",
+      "did": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example",
+      "entries": [
+        {
+          "versionId": "1-QmdABBog7C1rgGdmxWKMxFUoseUon37odF44tepezujmB1",
+          "versionTime": "2026-12-17T00:00:00.000Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X",
+            "updateKeys": [
+              "z6MkguBiNNpD66mo2w2SF5B7XcxYint6YrEpHnEFHMSTNfFV"
+            ],
+            "nextKeyHashes": [
+              "QmbnnYLh6WsNzXFPVi7FMVVNZGtigHZjP8o9u65PsqeF1W"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example"
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkguBiNNpD66mo2w2SF5B7XcxYint6YrEpHnEFHMSTNfFV#z6MkguBiNNpD66mo2w2SF5B7XcxYint6YrEpHnEFHMSTNfFV",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "zpqRJt4CG3zCz8gGXaTPMG1wXR3Y7qWmpfHjGjHqLvC1ykM6tLhJFFLp3mKtWHDVx4tp8P2Sq88ochhPW6WApJNV"
+            }
+          ]
+        },
+        {
+          "versionId": "2-QmbySjiFCXfz8c1crj9ZkVrLibvehQ2vbCjfAUCFJV6Qg6",
+          "versionTime": "2026-12-17T00:00:10.000Z",
+          "parameters": {
+            "updateKeys": [
+              "z6MkeVMEnbFRQjBqYrgfrS4U1YG5jpJcgRusMFpZcx8eTg6J"
+            ],
+            "nextKeyHashes": []
+          },
+          "state": {
+            "id": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example"
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkeVMEnbFRQjBqYrgfrS4U1YG5jpJcgRusMFpZcx8eTg6J#z6MkeVMEnbFRQjBqYrgfrS4U1YG5jpJcgRusMFpZcx8eTg6J",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z5urk8XzD3VJyDn98g14qftYA4Hy2RG2WsNy7ViCudRcGLoG5dyMsvWjhXjWzFt3UPwSvDo8QnhQEz6aueziHvLSH"
+            }
+          ]
+        },
+        {
+          "versionId": "3-QmSD57VgjJ4CJQWJ4cVuAt6gBh3p5WXCRjP9MM3QKhFtGM",
+          "versionTime": "2026-12-17T00:00:20.000Z",
+          "parameters": {
+            "deactivated": true,
+            "updateKeys": [],
+            "nextKeyHashes": []
+          },
+          "state": {
+            "id": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example"
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkeVMEnbFRQjBqYrgfrS4U1YG5jpJcgRusMFpZcx8eTg6J#z6MkeVMEnbFRQjBqYrgfrS4U1YG5jpJcgRusMFpZcx8eTg6J",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "zoghVdH721ANkCjFbdHtBpHqNzWWCUtAwBdKzgsEHaW3nxhYRUCDGVMEubzBxQcbWGEoofcx6diWr2Y3W7TafqcL"
+            }
+          ]
+        }
+      ],
+      "historical_before": "2026-12-17T00:00:19.999Z",
+      "terminal_at": "2026-12-17T00:00:20.000Z",
+      "historical_after": "2026-12-17T00:00:20.001Z"
+    },
+    {
+      "name": "reject_validly_signed_successor_after_terminal",
+      "expected": "terminal_not_final",
+      "did": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example",
+      "entries": [
+        {
+          "versionId": "1-QmdABBog7C1rgGdmxWKMxFUoseUon37odF44tepezujmB1",
+          "versionTime": "2026-12-17T00:00:00.000Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X",
+            "updateKeys": [
+              "z6MkguBiNNpD66mo2w2SF5B7XcxYint6YrEpHnEFHMSTNfFV"
+            ],
+            "nextKeyHashes": [
+              "QmbnnYLh6WsNzXFPVi7FMVVNZGtigHZjP8o9u65PsqeF1W"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example"
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkguBiNNpD66mo2w2SF5B7XcxYint6YrEpHnEFHMSTNfFV#z6MkguBiNNpD66mo2w2SF5B7XcxYint6YrEpHnEFHMSTNfFV",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "zpqRJt4CG3zCz8gGXaTPMG1wXR3Y7qWmpfHjGjHqLvC1ykM6tLhJFFLp3mKtWHDVx4tp8P2Sq88ochhPW6WApJNV"
+            }
+          ]
+        },
+        {
+          "versionId": "2-QmWyn1RNH5FbJ5KoeB8moWE63V3HttXxQsQMgaakmEhr5i",
+          "versionTime": "2026-12-17T00:00:10.000Z",
+          "parameters": {
+            "deactivated": true,
+            "updateKeys": [
+              "z6MkeVMEnbFRQjBqYrgfrS4U1YG5jpJcgRusMFpZcx8eTg6J"
+            ],
+            "nextKeyHashes": [
+              "Qmd65i7WnHacZ1oEy2bC9dtcgh3JKU2Hfy4QLvSkWBaYbF"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example"
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkeVMEnbFRQjBqYrgfrS4U1YG5jpJcgRusMFpZcx8eTg6J#z6MkeVMEnbFRQjBqYrgfrS4U1YG5jpJcgRusMFpZcx8eTg6J",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z41uBfJSPumk1HDz9dGmccUBdxtcJYnHayV887zWje94Yct8f694PgHJFeZBqnpbQpZz19KGnGQ8A9entiyenC9jv"
+            }
+          ]
+        },
+        {
+          "versionId": "3-QmQvAfahd8nLu35kVATBCTayoxrHHM7N1WJNaoAdkip5G1",
+          "versionTime": "2026-12-17T00:00:20.000Z",
+          "parameters": {
+            "updateKeys": [
+              "z6MkwXkc7bvJK7aq1wh6AuAmcXqwZgJY4C4tJGvpTU29ARgL"
+            ],
+            "nextKeyHashes": [
+              "QmVXyv6s2Ta9k1NVk18VnBUuDjSFAMQQGcLqcB1eC6oHiY"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example"
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkwXkc7bvJK7aq1wh6AuAmcXqwZgJY4C4tJGvpTU29ARgL#z6MkwXkc7bvJK7aq1wh6AuAmcXqwZgJY4C4tJGvpTU29ARgL",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z2NvSwzR4AFa5bZjtge4TyDoK3x9LrCszr2VTeGd3Ak3q3mPx3Te3nkLkrz78xRBWttxX5xY9qNgD5ALVm17LXQKT"
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "cases": [
     {
       "name": "accept_exact_v1_method",

@@ -178,9 +178,16 @@
           "uniqueItems": true
         },
         "context_ref": {
-          "type": "string",
-          "pattern": "^(ak:(realm|space|strand|message|relation):[A-Za-z0-9_-]{44}|did:.+)$",
-          "description": "Optional timeline / renderer context object reference. This is not a StreamCommit."
+          "description": "Optional timeline / renderer context object reference. This is not a StreamCommit.",
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^(ak:(realm|space|strand|message|relation):[A-Za-z0-9_-]{44})$"
+            },
+            {
+              "$ref": "./common-ids.schema.json#/$defs/did"
+            }
+          ]
         },
         "projection": {
           "type": "string",

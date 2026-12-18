@@ -101,8 +101,8 @@ def error_responses(row, binding, default_security, projection, mapping, codes):
             response = {"description": "Possible registered errors include " + ", ".join(names) + "."}
             if not head:
                 response["content"] = {"application/problem+json": {"schema": {"$ref": "#/components/schemas/Problem"}}}
-            if "rate_limited" in names:
-                response["headers"] = {"Retry-After": {"schema": {"type": "string"}}}
+            if status == "429":
+                response["headers"] = {"Retry-After": {"required": True, "schema": {"type": "string"}}}
             result[status] = response
     if head and any("content" in response or "$ref" in response for response in result.values()):
         raise ValueError(f"HEAD must declare bodyless responses: {row['operation_id']}")

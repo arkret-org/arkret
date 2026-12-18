@@ -102,6 +102,13 @@ TUS 创建的 `POST` 及上传资源的 `PATCH`、`HEAD`、`DELETE` 通过其登
 - 该 binding MUST 采用 tus resumable upload 协议，当前 baseline 为 `tus 1.0.0`。服务端 MUST 支持 `creation` 扩展；SHOULD 支持 `creation-with-upload`、`checksum`、`expiration` 与 `termination`。
 - 创建续传资源（tus `POST`、`ak.self.blob.command.upload.v1`，强制携带精确 `Upload-Length`，不接受 `Upload-Defer-Length`）时，服务端 MUST 在创建续传会话的第一跳（客户端开始流式分块加密与 `PATCH` 传输包体之前）同时校验 `Upload-Length <= effective_max_blob_bytes` 及调用方账户／目标作用域当前剩余存储配额；配额不足时立即在 `tus POST` 返回 `blob_quota_exceeded`，并在最终完成落库事务中再次原子复核配额以防并发超支。后续 `PATCH`（写入 segment）、`HEAD`（查询 `Upload-Offset` 续传点）、`DELETE`（终止）作用于服务端返回的 upload URL，是 tus 原生 verb，不注册为独立 arkret operation。
 
+**完成载体与恢复（normative）**
+
+- 创建请求（含 creation-with-upload，HTTP 201）或最后 PATCH（HTTP 204）达到 Upload-Length 时，MUST 原子完成长度、完整摘要、最终配额和持久化结果后才报告完成偏移及结果，不得出现已完成偏移但未落库的成功响应，并发不得重复计费。零长度创建适用同一规则。
+- 完成响应 MUST 携带单值 Arkret-Blob-Result；值为 blob_upload_response_body 的 RFC 8785 JCS UTF-8 字节经无填充 base64url 编码，不超过 4096 ASCII 字节。PATCH 204 不带响应体。浏览器可用时 MUST 在 Access-Control-Expose-Headers 暴露该头。
+- 对完成资源使用旧偏移重发 PATCH MUST 返回 409 Conflict 且不修改资源。断连、超时或 409 后通过已授权 HEAD 恢复；保留期内已完成资源的 HEAD MUST 返回同一个 Arkret-Blob-Result。仅见完成偏移但无合法结果头 MUST NOT 判定成功。保留期 MUST 至少覆盖原会话向客户端声明的有效期；过期后不得重新执行该次完成。
+- 不存在额外 finalize 路径。
+
 **内容寻址不变式（normative）**
 
 - 续传只是字节传输方式。所有 segment 组装完成后，服务端 MUST 对完整字节计算 Realm-selected digest 并编码为最终 `blob_ref`；同一字节序列走 §2 canonical multipart 上传必须得到 byte-identical `blob_ref`，并按 §2 返回相同的上传结果。独立 Blob metadata 资源仍以 `blob_id` + `content_digest` 表达其身份与内容承诺。
@@ -118,7 +125,7 @@ TUS 创建的 `POST` 及上传资源的 `PATCH`、`HEAD`、`DELETE` 通过其登
 
 **隐私（normative）**
 
-- tus `Upload-Metadata` header MUST NOT 携带私有或 E2EE Blob 的明文文件名、MIME 或任何可枚举本地路径；此类 Blob 的 `Upload-Metadata` 只允许必要的 scope_ref、声明摘要和必填 encryption，scope_ref 用 Base64 编码的 UTF-8 JCS 对象。创建时 `encryption` metadata 是 Base64 编码的 UTF-8 RFC 8785 JCS（`null` 或上述 closed `{encryption_profile}`），服务端冻结至 finalize，后续 PATCH 不得变更；不得携带完整附件 descriptor、解密材料或明文 MIME / group refs。原始文件名 / MIME 的归属与 [`models/file-transfer.md` §2](../models/file-transfer.md) 的 file-transfer 规则一致。
+- tus `Upload-Metadata` header MUST NOT 携带私有或 E2EE Blob 的明文文件名、MIME 或任何可枚举本地路径；此类 Blob 的 `Upload-Metadata` 只允许必要的 scope_ref、声明摘要和必填 encryption，scope_ref 用 Base64 编码的 UTF-8 JCS 对象。创建时 `encryption` metadata 是 Base64 编码的 UTF-8 RFC 8785 JCS（`null` 或上述 closed `{encryption_profile}`），服务端冻结至完成事务，后续 PATCH 不得变更；不得携带完整附件 descriptor、解密材料或明文 MIME / group refs。原始文件名 / MIME 的归属与 [`models/file-transfer.md` §2](../models/file-transfer.md) 的 file-transfer 规则一致。
 - upload URL MUST 按 authenticated 资源处理：每个 tus 请求（`POST`/`PATCH`/`HEAD`/`DELETE`）MUST 独立认证；upload URL MUST NOT 作为可转发 bearer 凭证对待——这与 §5.4 presign 的只读 bearer URL 边界相反：presign 仅授权只读 `get`/`head`，续传是写路径。
 
 **过期与 GC**

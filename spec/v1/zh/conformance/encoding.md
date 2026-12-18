@@ -245,6 +245,8 @@ Hybrid Logical Clock 的 wire 形态固定为 `<unix_ms_hex>-<logical_hex>-<node
 - `node_id_hash` MUST 是 8 位小写十六进制稳定节点哈希，只用于同一 `(unix_ms, logical)` 下的确定性
   tie-break。它 MUST 从 Realm-scoped 或 deployment-scoped 的本地 node secret 派生，MUST NOT 直接使用
   principal DID、公开 handle、长期 device id 或任何跨 Realm 稳定标识作为 hash 输入。
+每个独立节点实例 MUST 从 CSPRNG 生成至少 32 字节并持久化自有 `local_node_secret`。生成、导入和加载均 MUST 拒绝不足 32 字节或全零秘密；重启 MUST 复用同一实例秘密，不同实例 MUST NOT 共享秘密。取 `HMAC-SHA256(key = local_node_secret, msg = UTF8("ak.hlc.node_id.v1\n") || UTF8(scoped_domain))` 的前 4 字节，编码为 8 位小写十六进制。Realm 作用域的 `scoped_domain` 为 `"realm:" || realm_id`，独立部署作用域为 `"deployment:" || service_id`（完整规范标识）。不得混入长期设备 ID、principal ID 或 handle。该 32 位值允许碰撞，不是身份或唯一性证明。
+
 
 排序按 `(unix_ms, logical, node_id_hash)` 字典序。任一字段宽度、大小写或分隔符不符的输入 MUST 以
 `schema_violation` 拒绝，验证方不得先宽松解析再正规化。
@@ -335,20 +337,27 @@ rank_between(left, right):
   assert right == "" or all chars in alphabet
   assert right == "" or left == "" or left < right
   prefix = ""
-  i = 0
+  right_bounded = (right != "")
   while len(prefix) < 128:
+    i = len(prefix)
     l = value(left[i]) if i < len(left) else min
-    r = value(right[i]) if right != "" and i < len(right) else max
+    r = value(right[i]) if right_bounded else max
     if r - l > 1:
-      return prefix + alphabet[floor((l + r) / 2)]
-    if i < len(left):
+      mid = floor((l + r) / 2)
+      prefix += alphabet[mid]
+      if mid != 0:
+        return prefix
+      right_bounded = false
+    else if i < len(left):
       prefix += left[i]
-    else:
+      if right_bounded and l < r:
+        right_bounded = false
+    else if right_bounded and i + 1 < len(right):
       prefix += alphabet[0]
-      if right != "" and prefix == right:
-        return rank_exhausted
-      return prefix
-    i += 1
+    else:
+      break
+  if prefix != "" and left < prefix and (right == "" or prefix < right):
+    return prefix
   # The lower prefix reached the length limit. Try its least legal successor.
   for j from len(left) - 1 down to 0:
     if left[j] != alphabet[base - 1]:
@@ -360,7 +369,7 @@ rank_between(left, right):
 ```
 
 `rank_between("", "0")` MUST 返回 `rank_exhausted`：start sentinel 与最小 rank `"0"` 之间不存在合法 rank。
-遇到 `rank_exhausted` 时 MUST NOT 生成非法 rank；只有区间内没有合法键时才返回耗尽。左界为 A 后接 127 个 z、右界为 B0 时，B 是合法中间键。分配函数不修改相邻项；写入方按容器合同处理失败。共享 Board／List 遇 `rank_exhausted`（或同秩碰撞无法插入）时拒绝本次 `ak.strand.move` / `ak.strand.reorder`，客户端应先提交容器级确定性保序重排事件 `ak.space.rebalance_ranks`（见 [`../models/realm-and-space.md` §3.6](../models/realm-and-space.md#36-strand-位置)）再重试移动；非 Board/List 容器仍按容器合同另核写权限。
+当区间内存在不以 `0` 结尾的合法键，MUST 返回此类键；只有合法键全部以 `0` 结尾时，才可返回区间内的尾零键。遇到 `rank_exhausted` 时 MUST NOT 生成非法 rank；只有区间内没有合法键时才返回耗尽。左界为 A 后接 127 个 z、右界为 B0 时，B 是合法中间键。分配函数不修改相邻项；写入方按容器合同处理失败。共享 Board／List 遇 `rank_exhausted`（或同秩碰撞无法插入）时拒绝本次 `ak.strand.move` / `ak.strand.reorder`，客户端应先提交容器级确定性保序重排事件 `ak.space.rebalance_ranks`（见 [`../models/realm-and-space.md` §3.6](../models/realm-and-space.md#36-strand-位置)）再重试移动；非 Board/List 容器仍按容器合同另核写权限。
 
 - **同 rank 的展示 tie-break（normative）**：同一容器内 rank 完全相同的条目 MUST 按**该条目所标识对象的
   typed id** 的 canonical bytewise 升序继续排序。每个承载 rank 的 payload 由其自身合同指明这个 typed id，

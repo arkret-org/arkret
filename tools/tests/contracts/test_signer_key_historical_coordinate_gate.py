@@ -435,11 +435,17 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
         self.assert_red(mutate, "closed original fact")
 
     def test_invite_cannot_allow_missing_or_unbound_fact(self) -> None:
-        for branch in ("then", "else"):
-            with self.subTest(branch=branch):
-                def mutate(docs):
-                    docs[gate.INVITE_SCHEMA.resolve()]["allOf"][0][branch] = {}
-                self.assert_red(mutate, "exactly when")
+        def remove_fact(docs):
+            docs[gate.INVITE_SCHEMA.resolve()]["required"].remove("producer_signer_fact")
+        self.assert_red(remove_fact, "must require the original Commit and Human signer fact")
+
+        def remove_digest(docs):
+            del docs[gate.INVITE_SCHEMA.resolve()]["properties"]["invite_commit"]["required"]
+        self.assert_red(remove_digest, "must require the original signer-fact digest")
+
+        def restore_compatibility(docs):
+            docs[gate.INVITE_SCHEMA.resolve()]["allOf"] = [{"if": {}, "then": {}}]
+        self.assert_red(restore_compatibility, "must not carry a compatibility branch")
 
     def test_invite_cannot_expand_membership_or_pcr_read(self) -> None:
         def mutate(docs):

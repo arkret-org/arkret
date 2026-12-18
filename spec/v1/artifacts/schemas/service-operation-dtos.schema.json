@@ -1096,32 +1096,6 @@
               ]
             }
           }
-        },
-        {
-          "if": {
-            "properties": {
-              "event": {
-                "properties": {
-                  "kind": {
-                    "const": "ak.agent.key.authorize"
-                  }
-                },
-                "required": [
-                  "kind"
-                ]
-              }
-            },
-            "required": [
-              "event"
-            ]
-          },
-          "then": {
-            "not": {
-              "required": [
-                "expected_commit_id"
-              ]
-            }
-          }
         }
       ]
     },
@@ -1324,6 +1298,9 @@
     },
     "IdentityResolveResponseBody": {
       "type": "object",
+      "required": [
+        "did_document"
+      ],
       "properties": {
         "did_document": {
           "type": "object"
@@ -1418,6 +1395,7 @@
           "type": "string",
           "format": "canonical-public-jwk-jcs",
           "minLength": 1,
+          "maxLength": 4096,
           "description": "Exact RFC 8785 JCS public JWK for the existing handoff DPoP holder key. Private members are forbidden."
         },
         "audience_id": {
@@ -2788,6 +2766,8 @@
         "session_public_key": {
           "type": "string",
           "format": "canonical-public-jwk-jcs",
+          "minLength": 1,
+          "maxLength": 4096,
           "description": "JWK of the holder/session key the grant is bound to (the device holder key). The client needs this to perform RFC 9421 PoP and to derive the DPoP cnf.jkt for /_arkret/self/* requests (api-conventions.md §3.2 / §3.3); returning it avoids a mandatory introspect round-trip before the first self-path request."
         },
         "audience_id": {
@@ -3744,6 +3724,7 @@
           "type": "string",
           "format": "canonical-public-jwk-jcs",
           "minLength": 1,
+          "maxLength": 4096,
           "description": "Supported public JWK encoded as its exact RFC 8785 JCS string. Private members are forbidden; its RFC 7638 thumbprint must equal cnf_jkt."
         },
         "cnf_jkt": {

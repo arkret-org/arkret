@@ -169,6 +169,10 @@
     {
       "pointer": "service-operation-dtos.schema.json#/$defs/ServiceRegistrationReceipt/properties/did/$ref",
       "category": "registration_or_binding"
+    },
+    {
+      "pointer": "query.schema.json#/$defs/query_request_body/properties/context_ref/anyOf/1/$ref",
+      "category": "resolution_or_did_document"
     }
   ]
 }
