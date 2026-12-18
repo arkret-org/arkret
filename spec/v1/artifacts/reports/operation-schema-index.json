@@ -8090,11 +8090,11 @@
         "schema_kind": "object",
         "required": [
           "request_id",
-          "authority_context"
+          "authority_bundle"
         ],
         "properties": [
           "request_id",
-          "authority_context"
+          "authority_bundle"
         ],
         "closed": true
       }
@@ -8121,10 +8121,12 @@
         "schema_kind": "object",
         "required": [
           "request_id",
+          "authority_bundle",
           "preview"
         ],
         "properties": [
           "request_id",
+          "authority_bundle",
           "preview"
         ],
         "closed": true

@@ -174,11 +174,15 @@
       "type": "object",
       "required": [
         "request_id",
+        "authority_bundle",
         "preview"
       ],
       "properties": {
         "request_id": {
           "$ref": "#/$defs/request_id"
+        },
+        "authority_bundle": {
+          "$ref": "./realm-authority-bundle.schema.json"
         },
         "preview": {
           "$ref": "#/$defs/public_preview"
@@ -265,14 +269,14 @@
       "type": "object",
       "required": [
         "request_id",
-        "authority_context"
+        "authority_bundle"
       ],
       "properties": {
         "request_id": {
           "$ref": "#/$defs/request_id"
         },
-        "authority_context": {
-          "$ref": "#/$defs/authority_context"
+        "authority_bundle": {
+          "$ref": "./realm-authority-bundle.schema.json"
         }
       },
       "additionalProperties": false,
@@ -488,45 +492,6 @@
         },
         "strand_id": {
           "$ref": "./agent-operations.schema.json#/$defs/strand_id"
-        }
-      },
-      "additionalProperties": false
-    },
-    "authority_context": {
-      "type": "object",
-      "description": "Minimal verified Realm authority context projected by the hosting Station for self join prepare.",
-      "required": [
-        "realm_id",
-        "current_generation",
-        "current_service_id",
-        "realm_stream_head",
-        "expires_at"
-      ],
-      "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
-        "current_generation": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-        },
-        "current_service_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "realm_stream_head": {
-          "$ref": "./stream-commit.schema.json#/$defs/stream_head"
-        },
-        "expires_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "purpose": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64
-        },
-        "encryption_mode": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64
         }
       },
       "additionalProperties": false
