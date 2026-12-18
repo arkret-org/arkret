@@ -477,6 +477,9 @@
       "description": "Stable non-typed signing-key selector within the exact Agent. The same terminal governs authorize, revoke, supersedes, current authorization, authority evidence and current selector. Preserve the literal DID URL or local token vocabulary; require 1 to 256 Unicode code points and exclude the ak: typed-ID namespace. Prefer the DID URL verification method id when it fits this bound; verification_method remains its independent DID URL carrier. The selector alone grants no authority.",
       "minLength": 1,
       "maxLength": 256,
+      "not": {
+        "pattern": "\\s"
+      },
       "anyOf": [
         {
           "$ref": "./common-ids.schema.json#/$defs/did_url"

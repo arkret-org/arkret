@@ -39,9 +39,12 @@ class AgentKeyIdentifierProjectionTests(unittest.TestCase):
 
     def test_all_carriers_share_bounded_namespace_and_existing_vocabulary(self):
         prefix = "did:web:example.org#"
+        unicode_did = "did:web:" + "\U0001f980" * 246 + "#k"
+        self.assertEqual(len(unicode_did), 256)
         cases = [("runtime-key_1:main", True), ("a" * 256, True),
                  (prefix + "k" * (256 - len(prefix)), True),
-                 (prefix + "🦀" * (256 - len(prefix)), True),
+                 (unicode_did, True), (unicode_did.replace("#k", "a#k"), False),
+                 (prefix + "\U0001f980", False),
                  ("", False), ("ak:key:example", False), ("a" * 257, False),
                  (prefix + "k" * (257 - len(prefix)), False),
                  (" ", False), ("local key", False), ("local#fragment", False),

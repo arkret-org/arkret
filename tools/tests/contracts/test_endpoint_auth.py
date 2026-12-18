@@ -161,6 +161,9 @@ class EndpointAuthTest(unittest.TestCase):
                 signature = cert.pop("holder_signature")
             elif domain == "endpoint_capability_cert":
                 signature = cert.pop("issuer_signature")
+            elif domain == "recovery_policy_republication_device_approval":
+                signature = cert["republication_device_approval"].pop("signature")
+                cert["authority_proof"].pop("signatures")
             else:
                 signature, = cert["authority_proof"].pop("signatures")
             key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(case["public_key_hex"]))
