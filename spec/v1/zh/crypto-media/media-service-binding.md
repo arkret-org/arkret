@@ -199,7 +199,7 @@ Content-Type: application/json
 - `ak.realm.media_service` 与 token request 使用同一 current accepted policy projection；stale endpoint 返回 `media_service_binding_uncovered`。
 - 如果 backend 将解密媒体（`media_service_decryption_allowed=true`），在最终释放令牌的同一稳定权威切面 MUST 完整执行 §8.2 的授权、警示、父域撤权屏障与通话专属 MLS 组检查（两者分轴独立，任何一方已覆盖都不能证明另一方已覆盖）：
   - **父域检查（`scope_ref`）**：已启用聊天 MLS 的父域 MUST 已覆盖当前 `key_access_revision`（不处于换钥屏障），落后返回 `mls_governance_binding_stale`；仅当权威确认父域从未启用聊天 MLS 且允许明文时方可跳过父域 MLS 检查；缺行、未同步或前态未决按适用的不可用合同拒绝，不得视作明文或首次。
-  - **通话组检查（`{kind:"call", parent_scope, call_id}`）与首腿引导**：主动意图的独立证明要求遵循 [WebRTC 信令](./webrtc-signaling.md) 的 `voluntary` 规则，在 M 核准时按最新名册复核，豁免不改变 nonce、端点认证或建组限制。仅当目标为已接纳的 `ringing` 通话、名册从未入册、通话专属 MLS 组从未创世、完整认证 `ActorId` 等于通话创建者且认证端点与创建发起端一致、且携带有效的 `join_context.kind="voluntary"` 主动意图证明时，构成**首腿引导**，此时且仅在此时豁免签发绑定的通话组存在性（邀请、刷新、同账号另一端或名册清空重入均不适用；引导响应本身不授予发布、订阅、取帧密钥、解密或采集权限）。其余一切非引导请求均要求该 Call 的通话专属 MLS 组已存在且已覆盖当前 `call_key_access_revision`，组未创世或覆盖落后统一返回 `mls_governance_binding_stale`；新腿入册后经 Add、Welcome 与当前周期完成入组，通话组已创世且已覆盖当前修订时不得把新腿自身入组完成作为首次领取入册绑定的前提。
+  - **通话组检查（`{kind:"call", parent_scope, call_id}`）与首腿引导**：主动意图的独立证明要求遵循 [WebRTC 信令](./webrtc-signaling.md) 的 `voluntary` 规则，在 M 核准时按最新名册复核，豁免不改变 nonce、端点认证或建组限制。仅当目标为已接纳的 `ringing` 通话、名册从未入册、通话专属 MLS 组从未创世、完整认证 `ActorId` 等于通话创建者且认证端点与创建发起端一致、且 `join_context.kind="voluntary"` 的主动意图经核验有效（按前述规则应携带独立 `proof` 时必须验签，应省略时必须依可信认证与主动意图上下文核验）时，构成**首腿引导**，此时且仅在此时豁免签发绑定的通话组存在性（邀请、刷新、同账号另一端或名册清空重入均不适用；引导响应本身不授予发布、订阅、取帧密钥、解密或采集权限）。其余一切非引导请求均要求该 Call 的通话专属 MLS 组已存在且已覆盖当前 `call_key_access_revision`，组未创世或覆盖落后统一返回 `mls_governance_binding_stale`；新腿入册后经 Add、Welcome 与当前周期完成入组，通话组已创世且已覆盖当前修订时不得把新腿自身入组完成作为首次领取入册绑定的前提。
 
 ### 3.1 签名 domain label 分离（normative）
 

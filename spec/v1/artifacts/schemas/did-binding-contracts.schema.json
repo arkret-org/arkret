@@ -508,8 +508,9 @@
         "freshness_risk_tier": {
           "type": "string",
           "enum": [
-            "high",
-            "critical"
+            "low",
+            "medium",
+            "high"
           ]
         },
         "did_method_selector": {

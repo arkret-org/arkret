@@ -164,7 +164,9 @@ class DurationContract1414Test(unittest.TestCase):
             "fresh_for_ms": 300000,
             "hard_expiry_ms": 3600000,
         }
-        self.assertTrue(validator.is_valid(base))
+        for tier in ("low", "medium", "high"):
+            self.assertTrue(validator.is_valid({**base, "freshness_risk_tier": tier}))
+        self.assertFalse(validator.is_valid({**base, "freshness_risk_tier": "critical"}))
         self.assertTrue(validator.is_valid({**base, "fresh_for_ms": None, "hard_expiry_ms": None}))
         self.assertFalse(validator.is_valid({**base, "fresh_for_ms": 999}))
         self.assertFalse(validator.is_valid({**base, "fresh_for_ms": 0}))

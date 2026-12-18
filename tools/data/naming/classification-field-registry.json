@@ -524,12 +524,14 @@
     {
       "field": "freshness_risk_tier",
       "allowed_values": [
-        "high",
-        "critical"
+        "low",
+        "medium",
+        "high"
       ],
       "strict_order": [
-        "high",
-        "critical"
+        "low",
+        "medium",
+        "high"
       ],
       "comparison_semantics": "A higher freshness risk requires at least as strict freshness and authorization handling."
     },
