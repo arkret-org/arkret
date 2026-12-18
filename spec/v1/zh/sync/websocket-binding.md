@@ -290,6 +290,9 @@ Account/events channel 保持 canonical cursor 语义：
   才能把 cursor 用于下一连接；
 - 连接断开后客户端用最后 durable cursor 重新 `open`；
 - `dropped`、`resync_required`、catch-up 与 filter digest 规则与 HTTP binding 相同。
+- HTTP binding 的 `param_invalid`／`invalid_cursor` 组合在封闭 WebSocket
+  channel error 载体中映射为已登记的 `cursor_invalid`，以保留机器可判定的游标
+  重置语义。其它 `param_invalid` 保持原分类；接收端 MUST NOT 根据自由文本判断。
 
 共享物理连接不得让一个 channel 的 cursor、error、close 或 filter 影响其它 channel。
 
