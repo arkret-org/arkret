@@ -499,6 +499,29 @@
         "preserve_verified_state": true
       },
       {
+        "name": "unregistered_key",
+        "context": {
+          "actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:station.example"
+            }
+          },
+          "account_data_key": "ak.unregistered.account_data"
+        },
+        "envelope": {
+          "schema": "ak.schema.account_data_encrypted_value.v1",
+          "version": "1.0",
+          "aead_profile": "ak.aead.xchacha20_poly1305.v1",
+          "key_ref": "sha256:c059fc04add881b76d02238abd0352fe0b88fe50ceac2f34b198dfd299357ba2",
+          "nonce": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3",
+          "ciphertext": "6wQTRCu5zq9Cu7AsM7QqwGC5iizjyw1UmHAl2A"
+        },
+        "reject_at": "before_open",
+        "preserve_verified_state": true
+      },
+      {
         "name": "wrong_version",
         "context": {
           "actor_id": {
@@ -545,7 +568,7 @@
         "preserve_verified_state": true
       },
       {
-        "name": "bare_key_ref",
+        "name": "bare_hex_key_ref",
         "context": {
           "actor_id": {
             "kind": "account",

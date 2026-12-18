@@ -47,9 +47,10 @@ def vector() -> dict:
     cases = [
         ("other_account", {"actor_id": {"kind": "account", "account_id": other}}, {}),
         ("other_key", {"account_data_key": "ak.dnd_schedule"}, {}),
+        ("unregistered_key", {"account_data_key": "ak.unregistered.account_data"}, {}),
         ("wrong_version", {}, {"version": "1.1"}),
         ("wrong_key_ref", {}, {"key_ref": "sha256:" + "0" * 64}),
-        ("bare_key_ref", {}, {"key_ref": envelope["key_ref"].split(":", 1)[1]}),
+        ("bare_hex_key_ref", {}, {"key_ref": envelope["key_ref"].split(":", 1)[1]}),
         ("blake3_key_ref", {}, {"key_ref": "blake3:" + "0" * 64}),
         ("inline_aad", {}, {"aad": aad}),
         ("inline_aad_digest", {}, {"aad_digest": digest}),
