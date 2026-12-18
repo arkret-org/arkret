@@ -46,7 +46,10 @@
             "$ref": "./content-encryption.schema.json#/$defs/call_capture_segment_key"
           }
         ]
-      }
+      },
+      "maxItems": 64,
+      "description": "Full keybag entries; (item_kind, secret_id) is unique, and mls_account_secret entries also have distinct secret_generation. Decode and verify each raw 32-byte mls_account_secret and its signed public index.",
+      "uniqueItems": true
     }
   },
   "$defs": {
@@ -106,7 +109,10 @@
                 "pattern": "^[A-Za-z0-9_-]{43}$",
                 "x-arkret-member-role": "binary_encoding"
               }
-            }
+            },
+            "required": [
+              "secret_generation"
+            ]
           },
           "else": {
             "properties": {

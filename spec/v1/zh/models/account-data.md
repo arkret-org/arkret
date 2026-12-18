@@ -52,7 +52,9 @@ AEAD AAD 由终端重建。线上信封仅含 §3 所用 [闭合 schema](../../a
 - `account_data_key` 取同一上下文的完整存储键。写入前按所属键规则规范化参数、执行所需派生并组键，所得字符串即 `ak.account_data.set` 的 `key`。读取时须核对请求与响应的归属及完整键。双方 MUST 先按 [键登记表](../../artifacts/registry/account-data-key-registry.json) 验证唯一匹配模式及全部参数，再将同一个完整键原样用于 HKDF 与 AAD，不得二次规范化或用模式串替代。HKDF `info` 和 AAD 的成员名均固定为 `account_data_key`，不得写成 `key`。
 - `schema` 和 `version` 在加密前分别固定为字符串 `ak.schema.account_data_encrypted_value.v1` 与 `1.0`，解密时从通过闭合校验的信封取得。
 
-Consumer MUST 在 AEAD open 前验证闭合 schema、上下文绑定、`aead_profile`、`key_ref` 命中预期派生密钥、规范 Base64URL、24-byte `nonce` 和至少含 16-byte 认证标签的 `ciphertext`。归属或键错绑、版本不符或存在额外字段均须在 open 前拒绝。认证标签校验失败必须立即终止，不得替换输入重试或覆盖本地已验证状态。Server MAY 验证信封元数据，但 MUST NOT 获得 account secret、派生 key、AEAD 结果或明文。互操作正反例见 [Account Data CAS 夹具](../../artifacts/fixtures/account-data-cas-convergence-fixture.json) 的 `encrypted_value_kat`，其中固定密钥和 nonce 仅用于测试。
+`key_ref` MUST 是底层 32 字节 CSPRNG `mls_account_secret` 的稳定核心秘密承诺，编码为 `sha256:` 加 64 位小写 hex。令 `S` 为该秘密，`K_commit = HKDF-SHA256(salt="arkret-core-secret-commitment-v1", ikm=S, info="ak.key_ref.secret_storage.mls_account_secret.v1", L=32)`，`key_ref = "sha256:" || lowerhex(SHA-256(K_commit))`。该引用与逐字段 AEAD 密钥派生独立，同一 S 的所有存储键使用相同引用。
+
+Consumer MUST 在调用解密原语前核对已经认证的外层完整 ActorId、完整存储键与请求、注册键及存储类别。在 AEAD open 前验证闭合六字段 schema、版本、`aead_profile`、`key_ref` 命中并重算本地已验证的核心秘密代次、规范 Base64URL、24-byte `nonce` 和至少含 16-byte 认证标签的 `ciphertext`。同一 S 下错绑实际密文的上下文由逐键 HKDF 和 AAD 在 AEAD 认证阶段拒绝。认证标签校验失败 MUST 立即终止，不得改变上下文、换钥试解、输出明文或覆盖本地已验证状态。Server MAY 验证信封元数据，但 MUST NOT 获得 account secret、派生 key、AEAD 结果或明文。互操作正反例见 [Account Data CAS 夹具](../../artifacts/fixtures/account-data-cas-convergence-fixture.json) 的 `encrypted_value_kat`，其中固定密钥和 nonce 仅用于测试。
 
 ## 4. 文档放置规则
 

@@ -172,8 +172,9 @@ def check_account_data_revision_name(lint: Lint) -> None:
         "account_data_set_dual_revision_fields_rejected": instance | alias,
         "account_data_set_missing_revision_rejected": base,
     }
-    if len(cases) != len(expected):
-        _fail(lint, FIXTURE, f"schema cases must be exactly {sorted(expected)}")
+    revision_cases = [case for case in cases if case.get("name", "").startswith("account_data_set_")]
+    if len(revision_cases) != len(expected):
+        _fail(lint, FIXTURE, f"revision schema cases must be exactly {sorted(expected)}")
     for name, sample in expected.items():
         case = _find(cases, "name", name)
         if (

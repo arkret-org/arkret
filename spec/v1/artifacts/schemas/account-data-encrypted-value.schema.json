@@ -23,8 +23,8 @@
       "const": "ak.aead.xchacha20_poly1305.v1"
     },
     "key_ref": {
-      "type": "string",
-      "pattern": "^sha256:[0-9a-f]{64}$"
+      "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
+      "description": "Stable domain-separated commitment to the original 32-byte mls_account_secret generation, scoped to the complete AccountId. Never the derived AEAD key digest."
     },
     "nonce": {
       "type": "string",

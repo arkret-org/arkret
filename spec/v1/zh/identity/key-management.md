@@ -798,7 +798,7 @@ KeyBackup 的 `backup_kind` 固定为 `secret_storage`，子域固定为 `key_ba
 
 **Sidecar 捕获段。** 沿用现有单层 KeyBackup HPKE 和前驱序列。每包仅一个 `call_capture_segment_key`，`secret_storage_mixed` 不得为 true。外层签名的 `contents[0]` 精确为 `{item_kind,realm_id,call_id,recording_id,capture_kind,start_event_id,call_group_state_ref}`。按原 Start 逐字保留组状态引用，段定位由这些成员完成，不附 secret_id、root_context、root_ref 或 key_ref。密文内 `secret_entries[0]` 在相同索引上仅增加 `sealed_dek_base64url`，取本段录音或转写的 32 字节 DEK 的规范无填充 base64url。该值只存在于 HPKE 保护的明文中，禁止将它复制到公开索引。禁止混装、跨用途重用或包含 MLS 私态。仅用 `recovery_public_key` 和实际选定的 X25519 接收公钥。原签覆盖整个包和接收公钥引用，明密索引必须一一相等。准备、原签公钥冻结、替代、解锁与作用域见[内容历史 §3.3](../crypto-media/content-history.md)。
 
-envelope `contents` 是必填、非空、闭合的明文 item 索引：普通核心条目携带 `item_kind` 与 `secret_id`（其中 `item_kind == "mls_account_secret"` 时 MUST 额外携带 64 位小写 hex `key_ref`，其余 5 种核心条目及 `content_epoch_root` 均禁止携带 `key_ref`）；`content_epoch_root` 必带 `root_context` 与 `root_ref`。严禁在同一个 `KeyBackup`（含 `contents[]` 及明文 `secret_entries[]`）中混装 `content_epoch_root` 与核心条目；核心秘钥信封严禁携带 `expires_at`（即使为 `null` 也拒绝），且单包核心条目数量限制为 `1..=64`（稳态上限 `steady_state_max_core_items=32`），`mls_account_secret` 明文固定为 32 字节（43 字符 base64url），其余 5 种核心条目解码后不超过 4096 字节。写操作须满足 Gate A（`account_data_key_not_backed_up`）、Gate B（`backup_omits_in_use_secret`、`secret_id_reused_for_different_key`、`backup_superseded_by_replacement`）与 Gate C（`backup_delete_breaks_live_key_coverage`）。解密后必须逐项核对对应完整索引投影；任何缺项、额外字段或不一致均拒绝。`secret_generation` 只属于 plaintext，不是公开索引或 AAD 的输入。既有缺少 `contents` 的 envelope 不能作为 v1 正例迁移或静默补默认值，须由持有明文及授权签名 key 的客户端重新加密、重签并按 series 规则发布后继 envelope。
+envelope `contents` 是必填、非空、闭合的明文 item 索引：普通核心条目携带 `item_kind` 与 `secret_id`（其中 `item_kind == "mls_account_secret"` 时 MUST 额外携带 `sha256:` 加 64 位小写 hex `key_ref`，其余 5 种核心条目及 `content_epoch_root` 均禁止携带 `key_ref`）；`content_epoch_root` 必带 `root_context` 与 `root_ref`。严禁在同一个 `KeyBackup`（含 `contents[]` 及明文 `secret_entries[]`）中混装 `content_epoch_root` 与核心条目；核心秘钥信封严禁携带 `expires_at`（即使为 `null` 也拒绝），且单包核心条目数量限制为 `1..=64`（稳态上限 `steady_state_max_core_items=32`），`mls_account_secret` 明文固定为 32 字节（43 字符 base64url），其余 5 种核心条目解码后不超过 4096 字节。写操作须满足 Gate A（`account_data_key_not_backed_up`）、Gate B（`backup_omits_in_use_secret`、`secret_id_reused_for_different_key`、`backup_superseded_by_replacement`）与 Gate C（`backup_delete_breaks_live_key_coverage`）。解密后必须逐项核对对应完整索引投影；任何缺项、额外字段或不一致均拒绝。`secret_generation` 只属于 plaintext，不是公开索引或 AAD 的输入。既有缺少 `contents` 的 envelope 不能作为 v1 正例迁移或静默补默认值，须由持有明文及授权签名 key 的客户端重新加密、重签并按 series 规则发布后继 envelope。
 
 1. 从 `contents[].item_kind` 取 UTF-8 字节串，按 unsigned UTF-8 bytewise lexicographic order 排序，并按逐字 byte equality 去重，得到唯一的 `item_kinds` 数组；content 原始顺序和重复 item 不得改变 AAD。
 2. 构造固定 base object：`{schema:"ak.schema.key_backup.v1",actor_id,device_id,backup_kind,backup_version,created_at,item_kinds,recipient_kind}`。`device_id` 缺失时 base 中该 key 的值固定为 JSON `null`；`recipient_kind` 从 `encryption.recipient_kind` 派生。仅当 `encryption.recipient_key_ref` 实际存在时，向 base 加入 `recipient_key_ref`。
@@ -806,6 +806,16 @@ envelope `contents` 是必填、非空、闭合的明文 item 索引：普通核
 4. `aead_aad_bytes = RFC8785_JCS(base)`。该字节串同时用于对称 AEAD AAD 与 §7.5.2 HPKE `aad`，不得合并自选扩展。
 
 Envelope 的签名输入固定为 `RFC8785_JCS(envelope 删除 signature_proof.signature)`。因此顶层所有实际存在的 required、optional 与 `x_*` 成员，以及 `signature_proof` 中除 `signature` 外的成员，都自动进入同一转录；缺席的 optional 成员不进入对象，producer 不得改写为 `null`。wire 上不携字段名清单，receiver 也不得按调用方提供的清单选择投影。
+
+核心密钥袋 `mls_account_secret` MUST 以原始 32 字节 CSPRNG 秘密的规范无填充 Base64URL 编码（43 字符）存储，携带递增 `secret_generation`；新代次使用新 `secret_id`。组包和解封后均 MUST 重算 [Account Data §3](../models/account-data.md#3-value-encryptionnormative) 的稳定承诺并与已验签 `contents[].key_ref` 逐项核对。整包条目数为 1..64，稳态活跃条目不超过 32；`(item_kind, secret_id)`、各 `mls_account_secret` 的 `key_ref` 及其 `secret_generation` 分别在单包内唯一。核心整包禁止 `expires_at`。
+
+**恢复覆盖三向接纳门禁。** 按完整 AccountId 使用共同 `account_core_keys:{account_id}` 事务锁。`LiveReferencedCoreKeys` 为该账号全部当前非墓碑 encrypted account-data 值的核心 `key_ref` 集合，排除 plaintext、可选口令包、历史同步缓存和专用历史根。`InitializedMandatoryRecoverySlots` 为当前已接纳恢复策略中有效未撤销且在 active series 有有效未删除核心整包的恢复公钥槽。通过当前调用者认证及原对象归属核验后，已接受的精确重试优先重放首次持久结果。
+
+- 门禁 A：启用 `recovery_unlock` 后，非墓碑加密资料写入的核心 ref MUST 在全部已初始化必选槽最新有效核心整包内；没有任何已初始化必选槽时暂停此类写入。未启用恢复策略和合法物理删除豁免此门禁。违反以 `409 failed_precondition / account_data_key_not_backed_up` 零写入拒绝。
+- 门禁 B：新核心整包 MUST 覆盖事务切点全部在用核心引用；同一账号、同一 `secret_id` 跨包改变 `key_ref` 禁止。分别以 `409 failed_precondition / backup_omits_in_use_secret` 与 `secret_id_reused_for_different_key` 拒绝。换钥先提交新旧钥整包，再 CAS 迁移数据，旧引用从在用集合消失后方可裁剪。
+- 门禁 C：删除当前必选槽的最新有效核心整包时，若在用核心引用非空，删除后该槽最新有效前驱须仍完整覆盖它们，否则以 `409 failed_precondition / backup_delete_breaks_live_key_coverage` 零删除拒绝。可选口令包和已撤销或移出当前策略的槽不作为必选覆盖。在途 RecoverySession 仍按原清单实际可读性及合法尾删后的 404 重试合同执行。
+
+服务端校验原签公开覆盖声明；持有者仍需实际解包、重算引用和成功认证解密，才能确认资料可恢复。
 
 server 只存 ciphertext、索引和 signed metadata，不能解密、重签或选择 primary recovery series。closed plaintext keybag 的 item kind 由 schema allowlist 决定，不包含 identity-root 或 device private key。
 

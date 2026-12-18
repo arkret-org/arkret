@@ -511,7 +511,7 @@
     "contents": {
       "type": "array",
       "minItems": 1,
-      "description": "Signed, nonempty public index of every encrypted plaintext item. Match the complete capture segment selector for a segment deposit, otherwise match item_kind and secret_id after decryption; item_kinds for the §7.2 AEAD AAD are derived only from this closed index.",
+      "description": "Signed, nonempty public index of every encrypted plaintext item. Match the complete capture segment selector for a segment deposit, otherwise match item_kind and secret_id after decryption; item_kinds for the §7.2 AEAD AAD are derived only from this closed index. Each (item_kind, secret_id) and each mls_account_secret key_ref must be unique within a package; validators enforce projected uniqueness.",
       "items": {
         "type": "object",
         "required": [
@@ -534,9 +534,8 @@
             "pattern": "^sha256:[0-9a-f]{64}$"
           },
           "key_ref": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{64}$",
-            "description": "64-hex key identifier required only when item_kind is mls_account_secret; forbidden on all other item kinds."
+            "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
+            "description": "Stable core secret commitment, required only for mls_account_secret; forbidden for all other entries."
           },
           "realm_id": {
             "$ref": "./content-encryption.schema.json#/$defs/call_capture_segment_key/properties/realm_id"
@@ -739,7 +738,9 @@
             }
           }
         ]
-      }
+      },
+      "maxItems": 64,
+      "uniqueItems": true
     },
     "ciphertext": {
       "type": "string",
@@ -1448,6 +1449,41 @@
           "secret_storage_mixed": {
             "$ref": "#/allOf/4/then/properties/secret_storage_mixed"
           }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "contents": {
+            "contains": {
+              "properties": {
+                "item_kind": {
+                  "enum": [
+                    "recovery_key_share",
+                    "account_data_namespace_key",
+                    "mls_account_secret",
+                    "mls_private_plaintext",
+                    "mls_group_secrets_backup_key",
+                    "private_account_state"
+                  ]
+                }
+              },
+              "required": [
+                "item_kind"
+              ]
+            }
+          }
+        },
+        "required": [
+          "contents"
+        ]
+      },
+      "then": {
+        "not": {
+          "required": [
+            "expires_at"
+          ]
         }
       }
     }

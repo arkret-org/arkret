@@ -9126,7 +9126,8 @@
             "conditions": [
               "owner or registered key binding fails",
               "payload value branch or schema fails",
-              "revision precondition fails"
+              "revision precondition fails",
+              "non-tombstone encrypted account-data key_ref lacks coverage by every initialized mandatory recovery slot of the enabled account recovery policy (account_data_key_not_backed_up); physical deletion is exempt"
             ],
             "side_effects": "zero"
           },

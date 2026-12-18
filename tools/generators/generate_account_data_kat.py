@@ -32,11 +32,13 @@ def vector() -> dict:
     key = hmac.digest(prk, jcs(info) + bytes([1]), "sha256")
     plaintext = {"rules": []}
     ciphertext = crypto_aead_xchacha20poly1305_ietf_encrypt(jcs(plaintext), jcs(aad), nonce, key)
+    commit_prk = hmac.digest(b"arkret-core-secret-commitment-v1", secret, "sha256")
+    commit_key = hmac.digest(commit_prk, b"ak.key_ref.secret_storage.mls_account_secret.v1" + bytes([1]), "sha256")
     envelope = {
         "schema": info["schema"],
         "version": aad["version"],
         "aead_profile": "ak.aead.xchacha20_poly1305.v1",
-        "key_ref": "sha256:" + hashlib.sha256(key).hexdigest(),
+        "key_ref": "sha256:" + hashlib.sha256(commit_key).hexdigest(),
         "nonce": b64u(nonce),
         "ciphertext": b64u(ciphertext),
     }
@@ -46,6 +48,9 @@ def vector() -> dict:
         ("other_account", {"actor_id": {"kind": "account", "account_id": other}}, {}),
         ("other_key", {"account_data_key": "ak.dnd_schedule"}, {}),
         ("wrong_version", {}, {"version": "1.1"}),
+        ("wrong_key_ref", {}, {"key_ref": "sha256:" + "0" * 64}),
+        ("bare_key_ref", {}, {"key_ref": envelope["key_ref"].split(":", 1)[1]}),
+        ("blake3_key_ref", {}, {"key_ref": "blake3:" + "0" * 64}),
         ("inline_aad", {}, {"aad": aad}),
         ("inline_aad_digest", {}, {"aad_digest": digest}),
         ("inline_ciphertext_digest", {}, {"ciphertext_digest": "sha256:" + hashlib.sha256(ciphertext).hexdigest()}),
@@ -62,7 +67,7 @@ def vector() -> dict:
                 "name": name,
                 "context": {**context, **ctx},
                 "envelope": {**envelope, **patch},
-                "reject_at": "authentication" if name == "substituted_ciphertext" else "before_open",
+                "reject_at": "authentication" if name in {"substituted_ciphertext", "other_account", "other_key"} else "before_open",
                 "preserve_verified_state": True,
             }
             for name, ctx, patch in cases

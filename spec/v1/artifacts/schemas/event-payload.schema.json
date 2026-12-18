@@ -43,8 +43,7 @@
           "description": "Caller-supplied opaque account-data value. Any JSON value."
         },
         "encrypted_payload": {
-          "type": "object",
-          "additionalProperties": true
+          "$ref": "./account-data-encrypted-value.schema.json"
         },
         "tombstone": {
           "const": true
@@ -56,7 +55,92 @@
           "description": "Compare-and-set precondition against the accepted per-key revision. A mismatch MUST be rejected with cas_conflict and MUST NOT be stored; the revision counter is a high-water mark that never goes backwards, so a stale offline retry cannot resurrect a superseded value. This is the Station-maintained monotone per-key counter of the server_revision_cas merge on the account-private face. It is a different mechanism from the shared face’s scalar expected_commit_id (StreamCommitId) and carries a different name so the two can never be compared against each other."
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "key": {
+                "anyOf": [
+                  {
+                    "pattern": "^ak\\.tags\\.realm\\..+$"
+                  },
+                  {
+                    "pattern": "^ak\\.push_rules$"
+                  },
+                  {
+                    "pattern": "^ak\\.notifications\\.inbox\\..+$"
+                  },
+                  {
+                    "pattern": "^ak\\.dnd_schedule$"
+                  },
+                  {
+                    "pattern": "^ak\\.collections\\.stickers$"
+                  },
+                  {
+                    "pattern": "^ak\\.client\\.ui_state$"
+                  },
+                  {
+                    "pattern": "^ak\\.account\\.blocklist$"
+                  },
+                  {
+                    "pattern": "^ak\\.contacts\\.actor\\..+$"
+                  },
+                  {
+                    "pattern": "^ak\\.contacts\\.realm\\..+$"
+                  },
+                  {
+                    "pattern": "^ak\\.presence\\.visibility$"
+                  },
+                  {
+                    "pattern": "^ak\\.presence\\.preference$"
+                  },
+                  {
+                    "pattern": "^ak\\.read_receipt\\.preferences$"
+                  },
+                  {
+                    "pattern": "^ak\\.reminders\\.v1:.+$"
+                  },
+                  {
+                    "pattern": "^ak\\.scheduled_send\\.v1:.+$"
+                  },
+                  {
+                    "pattern": "^ak\\.snooze\\.v1:.+$"
+                  },
+                  {
+                    "pattern": "^ak\\.saved\\.v1:.+:.+$"
+                  },
+                  {
+                    "pattern": "^ak\\.draft\\.v1:.+:.+:.+$"
+                  },
+                  {
+                    "pattern": "^ak\\.file_transfer\\.v1:.+$"
+                  },
+                  {
+                    "pattern": "^ak\\.search\\.index_manifest\\.v1:.+$"
+                  },
+                  {
+                    "pattern": "^ak\\.sidecar\\.view_state\\.v1:.+:.+:.+$"
+                  },
+                  {
+                    "pattern": "^ak\\.profile\\.private_fields$"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "key"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "body"
+              ]
+            }
+          }
+        }
+      ]
     },
     "actor_profile_create_payload": {
       "type": "object",
