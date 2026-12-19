@@ -50,15 +50,14 @@ authority bundle 或普通 join snapshot 获得隐藏 stream 列表。
 其 selector、revision 和 value 由各 family 的 schema 决定，不额外包一层通用 row/chunk。当前治理 Station
 必须从同一 durable cut 读取本用途覆盖范围内全部可向该请求者披露的 rows、`visible_stream_heads[]` 和 stream floors，
 不得把无权 Sidecar 的 row、head 或 floor 混入；同一完整 typed subject 不得出现两个 current row。
-接收方须以每条 row 必填的 `source_stream_ref` 定位可见 head 与 floor，验证其 Realm/stream 属于本次可见范围、
-revision 的位置不晚于**该 stream** 的可见 head；不得从 selector 或同值 position 猜来源。可读取到
+接收方须按 current-state 的认证外层坐标和该 family 固定的来源规则定位可见 head 与 floor。普通 Realm 业务行绑定该 Realm 的业务流，独立 Sidecar 历史行绑定 `history_basis.stream_ref`，其它具名来源由已接纳的对象创建原件确定。compact row 仅含 selector、revision、value；验证原 Realm/stream 属于本次可见范围，revision 的位置不晚于**该 stream** 的可见 head；不得以未验证 selector 或同值 position 猜来源。可读取到
 revision 所指 Commit 时还须逐字核对其 stream、commit id 与 position。落在获授权 history floor 之前的
 row 由当前治理 Station 的这份签名 snapshot 承诺，不能要求受限接收者下载不可见前史来补证；
 范围或坐标不一致时整份丢弃。
 
 Relation 使用已登记的 `relation` result：selector 是完整 `primary_conflict_domain`，
 value 是该 domain 唯一的完整当前 Relation（含 active 或 tombstoned 状态），不另造按 RelationId
-选取的 current 身份或冲突集合。它的 `source_stream_ref` MUST 等于当前 value 的源作用域；
+选取的 current 身份或冲突集合。其已验源流 MUST 等于当前 value 的源作用域；
 除源 Realm 成员可见性外，完整 row 还 MUST
 满足 [`../models/relation.md` §4](../models/relation.md#4-跨-realm-引用) 对两个 endpoint 的
 reference-disclosure 要求。无权、未知或不可证明可披露的 endpoint 不得通过 Snapshot 泄露；
@@ -68,7 +67,7 @@ reference-disclosure 要求。无权、未知或不可证明可披露的 endpoin
 **内容型与状态型 family 的披露（normative）**：「可向该请求者披露」按 family 性质分两类。
 `message_revision` 是 v1 唯一的内容型 family：它的 value 就是承载 Event 的 create／revise payload，即历史内容。
 它的 row 只在同时满足下列两条时进入 snapshot：(1) row 的 covering Commit（`revision` 所指）位于请求者在
-`source_stream_ref` 上的可读区间内，即不早于该 stream 的 caller readable floor（`since_join` 成员为其当前有效
+已确定来源流的可读区间内，即不早于该 stream 的 caller readable floor（`since_join` 成员为其当前有效
 join Commit，见 [`../governance/history-visibility.md` §3.1](../governance/history-visibility.md)）——不满足时
 请求者本来也不能经 scan 读到承载该 value 的 Event；(2) 该 Message 没有 `ak:message:` 拼写的 `object_redaction`
 row——已撤回 Message 只下发其 `object_redaction` row，原 payload 不得经 snapshot 恢复
