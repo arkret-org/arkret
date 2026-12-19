@@ -938,7 +938,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
             lint.fail(schema_path, f"{schema_id} file does not exist: {file_ref}")
         elif target.suffix == ".json":
             document = load_json(lint, target)
-            if fragment is not None:
+            if "fragment" in row:
                 if not isinstance(fragment, str) or not fragment.startswith("#/"):
                     lint.fail(schema_path, f"{schema_id} fragment must start with '#/': {fragment!r}")
                 elif document is not None:

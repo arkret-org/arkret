@@ -30,6 +30,14 @@ class EncryptedAccountDataTest(unittest.TestCase):
         record = json.loads(read("fixtures/file-transfer-stream-aead-fixture.json")["kat"]["record_json"])
         deleted = dict(kind="file_transfer", transfer_id=record["transfer_id"], updated_hlc=HLC, status="deleted")
         schema.validate(deleted)
+        for value in (deleted, record):
+            self.assertFalse(schema.is_valid(dict(value, updated_hlc="x")))
+        self.assertFalse(schema.is_valid(dict(record, filename=None)))
+        for ids in ([], [record["origin_device_id"]]):
+            self.assertFalse(schema.is_valid(dict(record, access=dict(record["access"], recipient_device_ids=ids))))
+        for bad in ("AA", "A" * 42 + "B", "A" * 44):
+            delivery = dict(record["encryption"]["key_delivery"], content_key=bad)
+            self.assertFalse(schema.is_valid(dict(record, encryption=dict(record["encryption"], key_delivery=delivery))))
         for field in deleted:
             self.assertFalse(schema.is_valid({k: v for k, v in deleted.items() if k != field}))
         self.assertFalse(schema.is_valid(dict(deleted, placeholder=None)))

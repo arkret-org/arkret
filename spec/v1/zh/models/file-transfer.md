@@ -91,7 +91,7 @@ AAD MUST NOT 绑定 content-addressed `blob_ref`，因为这会让 `blob_ref = d
 
 ### 4.1 `account_data_wrapped_key`
 
-`access.visibility="actor_private"` 时，`encryption.key_delivery.method` MUST 是 `account_data_wrapped_key`。此时 `content_key` 存在于 encrypted account-data plaintext 中，所有能解开 holder encrypted account-data 的授权设备都可以解密该文件。
+`access.visibility="actor_private"` 时，`access.recipient_device_ids` MUST 省略，`content_key` MUST 是 32 字节密钥的无填充规范 base64url 编码，`encryption.key_delivery.method` MUST 是 `account_data_wrapped_key`。此时 `content_key` 存在于 encrypted account-data plaintext 中，所有能解开 holder encrypted account-data 的授权设备都可以解密该文件。
 
 `content_key` MUST NOT 出现在 Blob metadata、shared Event、push payload、URL、日志、未加密 device message 或任何服务端明文可见字段中。
 
@@ -123,7 +123,7 @@ envelope 成员取承载该 message 的 `DeviceMessageEnvelope` 原始 canonical
 
 状态更新（例如 `downloaded`、`dismissed`、`deleted`）写回同一个 `ak.file_transfer.v1:<transfer_key>`。v1 对该 key 固定采用 `current-value projection` 合并语义，registry row 只登记 `deletion_mode=value_tombstone`，不再复制 merge-strategy 常量：所有写入 MUST 走 [`account-data.md` §5](./account-data.md) 的 compare-and-set 循环，服务端只做 `expected_server_revision` 比较，下述状态规则 MUST 由客户端在解密明文上执行。
 
-三个非 terminal 状态 `available`、`downloaded`、`dismissed` 之间允许双向迁移：重新下载可写 `downloaded`，从 UI 收起可写 `dismissed`，重新发送到同一授权设备集合前可写回 `available`；它们之间的冲突按 `(actor, transfer_key)` 做 last-writer-wins，比较源为 `updated_hlc`。`deleted` 是该 `transfer_key` 的不可逆 terminal tombstone，且 MUST 作为 value 永久保留在同一 key（使用 `ak.account_data.set` 的值分支），使任何长期离线设备重连后仍能观察删除事实：任一副本一旦观察到 `status="deleted"`，同一 `transfer_key` 后续或并发的非 deleted 状态 MUST NOT 复活该 transfer；需要重新发送时必须生成新的 `transfer_id` 与新的 `transfer_key`。删除压过任何活动状态，即使后者 HLC 更大。两个删除态取较大的 `updated_hlc`，相等时等价。
+三个非 terminal 状态 `available`、`downloaded`、`dismissed` 之间允许双向迁移：重新下载可写 `downloaded`，从 UI 收起可写 `dismissed`，重新发送到同一授权设备集合前可写回 `available`；它们之间的冲突按 `(actor, transfer_key)` 做 last-writer-wins，比较源为 `updated_hlc`。两个活动值的 `updated_hlc` 相等时，MUST 保留已认证的当前服务端 revision 对应的解密值，不用本地候选覆盖。合并前 MUST 先检查两侧的 `retention_expires_at`，任一侧已到期时按 §7 转为删除态后再比较。`deleted` 是该 `transfer_key` 的不可逆 terminal tombstone，且 MUST 作为 value 永久保留在同一 key（使用 `ak.account_data.set` 的值分支），使任何长期离线设备重连后仍能观察删除事实：任一副本一旦观察到 `status="deleted"`，同一 `transfer_key` 后续或并发的非 deleted 状态 MUST NOT 复活该 transfer；需要重新发送时必须生成新的 `transfer_id` 与新的 `transfer_key`。删除压过任何活动状态，即使后者 HLC 更大。两个删除态取较大的 `updated_hlc`，相等时等价。
 
 CAS 冲突（`cas_conflict`）时客户端 MUST 重新解密 `current_entry`、按上述规则合并后以新的 `expected_server_revision` 重写一次；仅携带过期 revision 的不同 Event 触发此冲突。已接纳的同一 Event 精确重试只回放原结果，不推进 revision、不覆盖当前值、不重复投递；客户端不得凭旧成功回执恢复活动状态。如果设备本地时钟或 HLC 来源不可信，客户端 SHOULD 保留本地冲突副本供用户恢复，但 shared reducer 不参与 file-transfer 合并。
 

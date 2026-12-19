@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
 from tools.artifact_lint import foundation
-from tools.artifact_lint.core import Lint
+from tools.artifact_lint.core import Lint, resolve_json_pointer
 
 SCHEMAS = ROOT / "spec" / "v1" / "artifacts" / "schemas"
 SCHEMA_REGISTRY = ROOT / "spec" / "v1" / "artifacts" / "registry" / "schema-registry.json"
@@ -92,6 +92,7 @@ class SchemaRegistryReverseCoverageTest(unittest.TestCase):
         root = next(row for row in registry["schemas"] if "fragment" not in row)
         registry["schemas"].extend([
             dict(root, schema_id="ak.schema.duplicate_root.v1"),
+            dict(root, schema_id="ak.schema.null_fragment.v1", fragment=None),
             dict(root, schema_id="ak.schema.missing_fragment.v1", fragment="#/$defs/missing_fragment_probe"),
         ])
         original = foundation.load_json
@@ -105,7 +106,17 @@ class SchemaRegistryReverseCoverageTest(unittest.TestCase):
         with patch.object(foundation, "load_json", load):
             foundation.check_registries(lint)
         self.assertTrue(any("duplicate_root.v1 duplicates effective schema reference" in str(e) for e in lint.errors))
+        self.assertTrue(any("null_fragment.v1 fragment must start" in str(e) for e in lint.errors))
         self.assertTrue(any("missing_fragment.v1 fragment does not resolve" in str(e) for e in lint.errors))
+
+    def test_pointer_array_indices_are_canonical_and_in_range(self) -> None:
+        document = {"a/b~": [False, True], "bad~2": True}
+        self.assertIs(resolve_json_pointer(document, "#/a~1b~0/0"), False)
+        for index in ("-1", "+1", "01", " 1", "2", "9999999999999999999999"):
+            with self.subTest(index=index), self.assertRaises((KeyError, ValueError)):
+                resolve_json_pointer(document, f"#/a~1b~0/{index}")
+        with self.assertRaises(ValueError):
+            resolve_json_pointer(document, "#/bad~2")
 
     def test_shipped_registry_passes_the_gate(self) -> None:
         lint = Lint()

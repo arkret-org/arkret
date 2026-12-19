@@ -1573,11 +1573,18 @@ def resolve_json_pointer(document: Any, fragment: str) -> Any:
         raise ValueError(f"unsupported schema fragment {fragment!r}")
     current = document
     for raw_part in fragment[2:].split("/"):
+        if re.search(r"~(?![01])", raw_part):
+            raise ValueError(f"invalid JSON Pointer escape in {fragment!r}")
         part = raw_part.replace("~1", "/").replace("~0", "~")
         if isinstance(current, dict):
             current = current[part]
         elif isinstance(current, list):
-            current = current[int(part)]
+            if not re.fullmatch(r"0|[1-9][0-9]*", part):
+                raise ValueError(f"invalid JSON Pointer array index in {fragment!r}")
+            index = int(part)
+            if index >= len(current):
+                raise KeyError(part)
+            current = current[index]
         else:
             raise KeyError(part)
     return current
