@@ -73,6 +73,13 @@ class AuthzInvariants0607Test(unittest.TestCase):
             self.assertFalse(self.constraint_v.is_valid({**base, **forbidden}), f"must reject {forbidden}")
         self.assertFalse(self.constraint_v.is_valid({"constraint_kind": "claim_based", "constraint_subkind": "accountability", "effect": "require_review"}))
 
+    def test_managed_actor_role_is_only_the_independently_authorized_bot(self) -> None:
+        control = {"constraint_kind": "authority_control", "effect": "allow",
+                   "max_authority_depth": 1, "authority_regrant_allowed": True}
+        self.assertTrue(self.constraint_v.is_valid({**control, "allowed_managed_actor_roles": ["bot"]}))
+        for roles in (["ghost"], ["bot", "ghost"], [], ["service"]):
+            self.assertFalse(self.constraint_v.is_valid({**control, "allowed_managed_actor_roles": roles}))
+
     def test_allof15_grantee_join_commit_id_preserved(self) -> None:
         commit = "ak:stream_commit:" + "C" * 44
         self.assertTrue(self.constraint_v.is_valid({

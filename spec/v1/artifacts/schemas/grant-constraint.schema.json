@@ -684,11 +684,10 @@
       "uniqueItems": true,
       "items": {
         "enum": [
-          "bot",
-          "ghost"
+          "bot"
         ]
       },
-      "description": "Ordinary authority_control permits only these accepted roles of the Applet bound by the parent applet_authority constraint; no arbitrary third-party regrant."
+      "description": "Ordinary authority_control permits an accepted managed bot of the Applet bound by the parent applet_authority constraint. An independently provisioned bot may act as a verified Bridge gateway; Ghost authors do not hold a managed role or credentials. No arbitrary third-party regrant."
     },
     "grantee_join_commit_id": {
       "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",

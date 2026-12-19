@@ -94,6 +94,7 @@ namespace、requested_scopes 与 `applet_authority` 绑定均不是业务转授�
 
 业务 parent **MUST** 有明确普通 `authority_control`，批准本 Applet 可接收下放的 `allowed_managed_actor_roles`，
 实际业务 actions/resources、期限、quota和审批要求；其 `applet_authority` 绑定 exact Applet／Service／registration epoch。
+`allowed_managed_actor_roles` 为闭合集合，当前只允许 `bot`。受管网关必须是独立 accepted provision 的 Bot，具有自身完整 `ActorId.realm` 及真实 Device。不得把 `ActorId.ghost` 作为 terminal child subject 或 managed role，也不得将 Ghost 映射成 Bot 取得授权。单次安装、网关、Device、目标有效作用域和外部频道的代发关系按 [Realm actors §1.1](../extensions/realm-actors.md) 独立核验。
 Service 通过 `ak.edge.applet.transaction.command.submit.v1` 的既有 Event admission 原签 terminal child；Event.actor_id 与 grant issuer 都为该 Service，不携 executed_by。
 child subject **MUST** 是 accepted provision 属于本 Applet 的具体 Bot 或受管网关的完整 realm ActorId，并在批准 role与实际 scope内。
 `issuer_authority_refs.kind=grant` 指向真实有效parent；depth、roots、逐动作／资源贡献、全部约束收窄沿普通 lineage合同计算。

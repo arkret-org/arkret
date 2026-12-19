@@ -53,7 +53,7 @@ mention 不授予实际执行权；未知外部执行结果不得重做，详细
 
 **唯一映射。** 治理站在创建事务中以 `(realm_id, protocol, instance_id, external_user_id)` 唯一绑定 Ghost，键不含 Applet 或 Service。换桥必须沿用原映射、状态和历史归因，不继承旧网关凭据或授权。创建及当前状态的 `external_ref` 只用 `external_user_id`，第三方用户精确查询及命中响应的 `external_ref` 只用 `external_id`。同一 `protocol`、`instance_id` 下两者逐字对应，禁止别名、双写、类型转换、裁剪或大小写折叠。上述载体中的实例和用户标识以及创建 Grant 命名空间中的实例均须为长度 1 至 256 的字符串，禁止 `ak:` 前缀。精确查询仍须独立验证披露资格；本规则不改变 location 查询。
 
-**持钥与入群。** 不得为单个 Ghost 签发 DID／SCID、控制或恢复密钥、Device、会话、KeyPackage、Welcome、设备队列或 MLS 叶。每个获准 Bridge 安装在每个目标加密作用域仅使用一个明确授权的受管网关主体、一台设备和一个活跃叶。须验证该安装与网关的确切绑定，不能凭 Bot 身份、Service 签名或相同 AppletId 推断。独立 E2EE 加入授权、入群证明、Device 持钥证明、MLS Add、Welcome 与消费、队列和恢复均针对该网关，沿用受管主体分支。不得要求 Ghost 本人签署加入或将其显示为独立持钥成员。
+**持钥与入群。** 不得为单个 Ghost 签发 DID／SCID、控制或恢复密钥、Device、会话、KeyPackage、Welcome、设备队列或 MLS 叶。每个获准 Bridge 安装在每个目标加密作用域仅使用一个明确授权的受管网关主体、一台设备和一个活跃叶。须验证该安装与网关的确切绑定，不能凭 Bot 身份、Service 签名或相同 AppletId 推断。网关是独立 provision 的受管 `bot` 角色，Ghost 的外部作者身份不进入受管角色集合。同一安装和作用域存在多个候选网关、已撤权或缺少确切换绑证据时，必须拒绝接纳；仅能使用经当前安装及独立授权验证得出的唯一网关、Device 和活跃叶。独立 E2EE 加入授权、入群证明、Device 持钥证明、MLS Add、Welcome 与消费、队列和恢复均针对该网关，沿用受管主体分支。不得要求 Ghost 本人签署加入或将其显示为独立持钥成员。
 
 **代发与验签。** 业务 Event 的 `actor_id` 为完整 Ghost，`executed_by` 为实际网关的完整 Realm ActorId，另绑定 `applet_id` 和 `authorization_ref`。治理站在接纳时核验当前安装、Ghost 活跃状态、真实网关端点及精确绑定 `(realm_id, effective_scope, protocol, instance_id, location_id, strand_id)` 的代发授权。加密持久消息按 `ak.encryption.epoch_content_aead.v1` 逐条抽取 32 字节随机 `content_key_salt`。接收端从获胜的 `mls_roster_authority` 网关叶重建 `C_item.producer`，验证覆盖完整 `outer_event` 的 AAD 和 `producer_proof` 原签。按 §8 用 `producer_signer_fact_digest` 核对实际网关 Device 的历史签名事实，按原签 Event 的 `actor_id`、`executed_by`、`applet_id`、`authorization_ref` 核对代表关系。授权、来源或代表关系不能确定时必须拒绝。
 
