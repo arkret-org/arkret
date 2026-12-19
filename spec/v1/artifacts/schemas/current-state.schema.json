@@ -1327,7 +1327,7 @@
     },
     "current_capability_grant": {
       "type": "object",
-      "description": "Registered projection of one Capability Grant. The subject GrantId is derived by retyping the accepted ak.capability.grant Event id; the value is the complete projected grant, including reducer-inserted id and the registered derived members authority_depth / authority_root_ref (zh/authz/capabilities.md section 10).",
+      "description": "Registered projection of one Capability Grant. The subject GrantId is derived by retyping the accepted ak.capability.grant Event id; the compact value omits id and schema, and retains the derived members authority_depth and authority_root_ref. Restore id from selector.grant_id and schema from the registered constant before validating the materialized grant (zh/sync/current-state.md and zh/authz/capabilities.md section 10).",
       "required": [
         "selector",
         "revision",
