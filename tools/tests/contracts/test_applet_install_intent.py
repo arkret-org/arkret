@@ -16,10 +16,43 @@ class AppletInstallIntent(unittest.TestCase):
         docs = [json.loads(p.read_text(encoding="utf-8"))
                 for p in (ART / "schemas").glob("*.schema.json")]
         registry = Registry().with_resources((d["$id"], Resource.from_contents(d)) for d in docs)
+        cls.registry = registry
         cls.schema = Draft202012Validator(
             {"$ref": "https://arkret.org/v1/schemas/applet-install-authoring.schema.json#/$defs/install_intent"},
             registry=registry,
         )
+
+    def test_protocol_domain_across_registration_and_edge(self):
+        base = "https://arkret.org/v1/schemas/"
+        paths = [
+            "applet-package.schema.json#/properties/protocols",
+            "applet-install-plan.schema.json#/$defs/planned_registration_projection/properties/protocols",
+            "applet-registration-epoch-transcript.schema.json#/$defs/derived_registration/properties/protocols",
+            "event-payload.schema.json#/$defs/applet_registration_payload/properties/protocols",
+        ]
+        edge = Draft202012Validator(
+            {"$ref": base + "applet-edge-operations.schema.json#/$defs/protocol"}, registry=self.registry)
+        for path in paths:
+            schema = Draft202012Validator({"$ref": base + path}, registry=self.registry)
+            for token in ("slack", "a", "b._-2", "z" * 64):
+                edge.validate(token)
+                schema.validate([token])
+            for token in ("Slack", "a/b", "slack\n", " a", "a" * 65, "", "0slack"):
+                self.assertFalse(edge.is_valid(token))
+                self.assertFalse(schema.is_valid([token]), path)
+            self.assertFalse(schema.is_valid([]))
+            self.assertFalse(schema.is_valid(["a", "a"]))
+
+    def test_actor_lookup_requires_realm_identity(self):
+        schema = Draft202012Validator(
+            {"$ref": "https://arkret.org/v1/schemas/applet-edge-operations.schema.json"
+                     "#/$defs/applet_actor_resolve_request_body"}, registry=self.registry)
+        account = self.intent["install_actor_id"]
+        principal = account["account_id"]["principal_id"]
+        actor = dict(kind="realm", realm_actor_id=dict(realm_id="ak:realm:" + TOKEN, principal_id=principal))
+        schema.validate({"actor_id": actor})
+        for value in (account, principal, actor["realm_actor_id"], dict(kind="ghost")):
+            self.assertFalse(schema.is_valid({"actor_id": value}))
 
     def setUp(self):
         fixture = json.loads((ART / "fixtures/applet-registration-epoch-fixture.json").read_text(encoding="utf-8"))["positive"]

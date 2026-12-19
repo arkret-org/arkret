@@ -83,7 +83,7 @@ Consumer MUST 在调用解密原语前核对已经认证的外层完整 ActorId�
 ### 5.2 冲突响应与客户端重试
 
 `cas_conflict` 与 `resource.get` 的 `not_found` MUST 使用闭合的 Problem 扩展片段
-[`account-data-operations.schema.json#/$defs/account_data_revision_problem_extensions`](../../artifacts/schemas/account-data-operations.schema.json)：字段平铺于 RFC 9457 Problem 的顶层扩展成员，不增加 details 包装。至少包含 `account_data_key` 与 `current_revision`；当前持有 live value 时 MUST 附带 `current_entry`，使客户端无需第二次往返即可解密、合并并发出**恰好一次**新的 CAS 写。key 未设置或处于 tombstone 时 MUST 省略 `current_entry`，`current_revision` 仍然权威。
+[`account-data-operations.schema.json#/$defs/account_data_revision_problem_extensions`](../../artifacts/schemas/account-data-operations.schema.json)：字段平铺于 RFC 9457 Problem 的顶层扩展成员，不增加 details 包装。至少包含 `account_data_key` 与 `current_revision`；当前持有存储值（包括加密的 `value_tombstone`）时 MUST 附带 `current_entry`，使客户端无需第二次往返即可解密、合并并发出**恰好一次**新的 CAS 写。仅 key 未设置或处于物理删除的存储墓碑时 MUST 省略 `current_entry`，`current_revision` 仍然权威。
 
 客户端重试循环 MUST 是：读取当前 `(revision, content)` → 解密 → 按该 data type 的领域规则（例如 HLC last-writer-wins、delete-wins、集合并）在明文上合并 → 用 `expected_server_revision = current_revision` 重新加密写回。领域规则因此运行在客户端，而不是被伪装成服务端能力。
 

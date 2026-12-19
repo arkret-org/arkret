@@ -121,7 +121,7 @@
         },
         "current_entry": {
           "$ref": "#/$defs/account_data_entry",
-          "description": "Present only when the key currently holds a live value. Omitted when the key is unset or holds a tombstone; current_revision is still authoritative in that case."
+          "description": "Required for any stored value, including encrypted value_tombstone. Omitted only for unset keys and physical deletion markers. current_revision remains authoritative."
         }
       },
       "additionalProperties": false,

@@ -262,7 +262,7 @@ class ContentHistoryContractTest(unittest.TestCase):
         _, descriptor = locate_key_target(f["original"], selector, open_parent)
         key = keys[selector["content_path"]]
         obj = f["objects"][0]
-        sibling = f["parent_plaintext"]["attachments"][1]
+        sibling = f["parent_plaintext"]["parts"][1]["attachment"]
         with self.assertRaises(ValueError): attachment_dek(key, sibling, f["objects"][1]["context"])
         for material in (key[:16], bytes(32), key + b"x"):
             with self.assertRaises(ValueError): attachment_dek(material, descriptor, obj["context"])
@@ -275,7 +275,7 @@ class ContentHistoryContractTest(unittest.TestCase):
     def test_attachment_selector_and_parent_ciphertext_cannot_be_substituted(self):
         f, keys, open_parent = self._received_attachment_material()
         entry = f["grant"]["entries"][1]
-        for field, value in (("content_path", "/payload/encrypted_content/attachments/1"),
+        for field, value in (("content_path", "/payload/encrypted_content/parts/1/attachment"),
                              ("source_event_id", f["grant"]["recipient_key_event_id"])):
             selector = {**entry["selector"], field: value}
             with self.assertRaises(InvalidTag):
@@ -284,7 +284,7 @@ class ContentHistoryContractTest(unittest.TestCase):
         changed = copy.deepcopy(f["original"])
         changed["payload"]["encrypted_content"]["ciphertext"] = b64(bytes(32))
         with self.assertRaises(InvalidTag): locate_key_target(changed, entry["selector"], open_parent)
-        for suffix in ("/attachments/01", "/attachments/-", "/attachments/2", "/attachments", "/body", "/missing"):
+        for suffix in ("/parts/01/attachment", "/parts/-/attachment", "/parts/2/attachment", "/parts", "/attachments/0", "/body", "/missing"):
             selector = {**entry["selector"], "content_path": "/payload/encrypted_content" + suffix}
             with self.assertRaises(Exception): locate_key_target(f["original"], selector, open_parent)
 

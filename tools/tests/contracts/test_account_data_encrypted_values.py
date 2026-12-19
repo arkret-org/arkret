@@ -25,6 +25,26 @@ def validator(pattern):
 
 
 class EncryptedAccountDataTest(unittest.TestCase):
+    def test_file_transfer_delete_is_minimal_for_both_delivery_modes(self):
+        schema = validator("ak.file_transfer.v1:<transfer_key>")
+        record = json.loads(read("fixtures/file-transfer-stream-aead-fixture.json")["kat"]["record_json"])
+        deleted = dict(kind="file_transfer", transfer_id=record["transfer_id"], updated_hlc=HLC, status="deleted")
+        schema.validate(deleted)
+        for field in deleted:
+            self.assertFalse(schema.is_valid({k: v for k, v in deleted.items() if k != field}))
+        self.assertFalse(schema.is_valid(dict(deleted, placeholder=None)))
+        for bound in (False, True):
+            if bound:
+                record["access"] = dict(visibility="device_bound", recipient_device_ids=[record["origin_device_id"]])
+                record["encryption"]["key_delivery"] = dict(
+                    method="to_device_wrapped_key", key_message_kind="ak.file_transfer.key.v1")
+            for status in ("available", "downloaded", "dismissed"):
+                schema.validate(dict(record, status=status))
+                self.assertFalse(schema.is_valid(dict(deleted, status=status)))
+            self.assertFalse(schema.is_valid(dict(record, status="deleted")))
+            for key in record.keys() - deleted.keys():
+                self.assertFalse(schema.is_valid({**deleted, key: record[key]}), key)
+
     def test_inbox_is_a_bound_disposition(self):
         original = read("fixtures/notification-inbox-account-data-fixture.json")["cases"][1]
         opaque = original["requests"][0]["content"]

@@ -87,7 +87,7 @@ Realm 状态。只有 exact retry 命中已经存在的相同 outcome 时可以�
 | `ak.agent.action_reject` | `envelope.actor_id.account_id` | `(controller AccountId, agent_id, rejection_id)` | rejection-id create-once + target-state CAS |
 | `ak.agent.participation.set` | `envelope.actor_id.account_id` | `(controller AccountId, agent_id, target_scope)` | `expected_server_revision` CAS |
 | `ak.device.push_route` | `payload.account_id` | `(AccountId, device_id, push_route)` | `expected_server_revision` CAS |
-| `ak.read_cursor.advance` | `envelope.actor_id.account_id` | `(AccountId, realm_id, canonical read_scope)` | causal → concurrent HLC → equal-HLC device id |
+| `ak.read_cursor.advance` | `envelope.actor_id.account_id` | `(AccountId, realm_id, canonical read_scope)` | stream_position → HLC → device_id → advance Event ID |
 
 ### 3.1 Account Data（含个人 blocklist）
 
@@ -119,13 +119,7 @@ encryption key、capabilities 与 expiry。任何 route queue / gateway 可见�
 
 ### 3.4 Read cursor
 
-`ak.read_cursor.advance` 只接受本人账号设备原签。账号取信封 actor，Realm 取 `scope_ref.realm_id`，设备取已验证的 `producer_proof.verification_method` 片段。任一缺失、非设备签名或跨账号、跨 Realm 均拒绝。本人 marker 省略可由当前会话唯一恢复的 actor，必须保留胜出设备。该事件不使用 revision CAS。服务先比较 position 的支配关系：两个 position Event 提交在
-同一 `CommitStreamRef` 上时 `stream_position` 大者支配；不同 stream 或同一 Event 互不支配，才比较 HLC，HLC
-相等才以 `device_id` 字典序决胜（[`../discovery/read-receipts.md` §6.5](../discovery/read-receipts.md)）。
-Station 不持有 position 的已提交坐标时以 universal `temporarily_unavailable` 零写入拒绝，不能改变 durable
-winner。winner 保存原 payload、winning Event identity 与其
-envelope `created_at`；后者只投影为 read-marker / device-message 的 `updated_at`，不得写回
-`ak.schema.read_cursor.v1` payload。
+`ak.read_cursor.advance` 只接受本人账号设备原签。账号取信封 actor，Realm 取 `scope_ref.realm_id`，设备取已验证的 `producer_proof.verification_method` 片段。任一缺失、非设备签名或跨账号、跨 Realm 均拒绝。本人 marker 省略可由当前会话唯一恢复的 actor，必须保留胜出设备。该事件不使用 revision CAS。服务只在所属业务 Realm 流已持有前缀查位置。未命中统一 temporarily_unavailable，严禁跨流探测。命中但超出可读区间按 param_invalid 拒绝，均零写入。按[已读规则 §6.5](../discovery/read-receipts.md) 的唯一顺序归并。保存已验目标坐标、原 payload、胜出 advance 标识及信封 created_at，与逐身份的 winner_sequence、首次回执和待投递记录原子落盘。updated_at 只从胜出信封 created_at 派生，序号与派生时间不写入原签 payload。
 
 ## 4. 门禁要求
 

@@ -330,6 +330,51 @@
       "round_trip_requirement": "Preserve the registered media type token without Arkret taxonomy remapping.",
       "dispatch_authority": "external_standard",
       "arkret_extensions_allowed": false
+    },
+    {
+      "schema_ref": "schemas/message.schema.json",
+      "json_pointer": "/$defs/content_block_image/properties/media_type",
+      "external_standard": "IANA Media Types and HTTP Content-Type",
+      "external_field_path": "Content-Type media type",
+      "round_trip_requirement": "Preserve the registered media type token without Arkret taxonomy remapping.",
+      "dispatch_authority": "external_standard",
+      "arkret_extensions_allowed": false
+    },
+    {
+      "schema_ref": "schemas/message.schema.json",
+      "json_pointer": "/$defs/content_block_video/properties/media_type",
+      "external_standard": "IANA Media Types and HTTP Content-Type",
+      "external_field_path": "Content-Type media type",
+      "round_trip_requirement": "Preserve the registered media type token without Arkret taxonomy remapping.",
+      "dispatch_authority": "external_standard",
+      "arkret_extensions_allowed": false
+    },
+    {
+      "schema_ref": "schemas/message.schema.json",
+      "json_pointer": "/$defs/content_block_audio/properties/media_type",
+      "external_standard": "IANA Media Types and HTTP Content-Type",
+      "external_field_path": "Content-Type media type",
+      "round_trip_requirement": "Preserve the registered media type token without Arkret taxonomy remapping.",
+      "dispatch_authority": "external_standard",
+      "arkret_extensions_allowed": false
+    },
+    {
+      "schema_ref": "schemas/message.schema.json",
+      "json_pointer": "/$defs/content_block_file/properties/media_type",
+      "external_standard": "IANA Media Types and HTTP Content-Type",
+      "external_field_path": "Content-Type media type",
+      "round_trip_requirement": "Preserve the registered media type token without Arkret taxonomy remapping.",
+      "dispatch_authority": "external_standard",
+      "arkret_extensions_allowed": false
+    },
+    {
+      "schema_ref": "schemas/event-payload.schema.json",
+      "json_pointer": "/$defs/pin_add_payload/properties/encrypted_note/properties/content_type",
+      "external_standard": "HTTP Semantics",
+      "external_field_path": "Content-Type field value",
+      "round_trip_requirement": "Preserve the HTTP media type value used to label the encrypted content.",
+      "dispatch_authority": "external_standard",
+      "arkret_extensions_allowed": false
     }
   ],
   "closed_class_fields": [

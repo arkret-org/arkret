@@ -7,16 +7,7 @@
   "required": [
     "kind",
     "transfer_id",
-    "blob_ref",
-    "blob_size_bytes",
-    "media_type",
-    "plaintext_size_bytes",
-    "access",
-    "encryption",
-    "origin_device_id",
-    "created_at",
     "updated_hlc",
-    "retention_expires_at",
     "status"
   ],
   "properties": {
@@ -79,6 +70,34 @@
     }
   },
   "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "deleted"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "maxProperties": 4
+      },
+      "else": {
+        "required": [
+          "blob_ref",
+          "blob_size_bytes",
+          "media_type",
+          "plaintext_size_bytes",
+          "access",
+          "encryption",
+          "origin_device_id",
+          "created_at",
+          "retention_expires_at"
+        ]
+      }
+    },
     {
       "if": {
         "properties": {

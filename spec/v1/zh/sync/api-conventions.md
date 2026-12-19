@@ -575,7 +575,7 @@ HTTP/JSON binding 的 cursor cursor_kind 位置一致性如下：`cursor_kind=st
 
 服务端 MAY 对 `limit` 设置上限。超过上限时 SHOULD 使用最大允许值或返回 `param_invalid`。
 
-四个本人列表统一使用条数与字节双界：sidecars 默认 50／最大 100；account-data、read-cursors、consent/results 默认 100／最大 200。**显式分页例外**：仅上述四类专有本人列表收窄为“有且仅有下一页才带 `next_cursor`”（末页省略 `next_cursor`，`has_more` 等价于 `next_cursor` 存在）；其余一般分页列表仍遵循上文规则（末页允许携带 resume cursor，客户端按 `has_more` 判定）。排序分别为 realm_id、key、完整 scope 加 track、完整 peer ActorId 的 canonical JSON，均按无符号 UTF-8 字节升序。首次读取固定一致 cut；cursor 绑定完整账号／设备授权实例、operation、含 limit 的完整查询与该 cut。每页仍复核当前披露授权，不能拼接新 cut 的条目或值；cut 过期／丢失返回 cursor_expired，由客户端明确从首页重读。完整 canonical 页含 cursor 不超过 8 MiB。首版无 key_prefix。AccountSubscribe 基线完整性继续按其独立同步合同核验，分页不替代基线屏障。逐通知归档键和离散状态保持原语义，不能用数量门槛或时间水位顺带归档未处理项。
+四个本人列表统一使用条数与字节双界：sidecars 默认 50／最大 100；account-data、read-cursors、consent/results 默认 100／最大 200。**显式分页例外**：仅上述四类专有本人列表收窄为“有且仅有下一页才带 `next_cursor`”（末页省略 `next_cursor`，`has_more` 等价于 `next_cursor` 存在）；其余一般分页列表仍遵循上文规则（末页允许携带 resume cursor，客户端按 `has_more` 判定）。排序分别为 realm_id、key、二元组（realm_id 原始 UTF-8，完整 read_scope 的 RFC 8785 JCS UTF-8，按分量依次比较，track_name 缺省不补值且不重复比较，同键唯一，续页从最后完整键之后开始）、完整 peer ActorId 的 canonical JSON，均按无符号 UTF-8 字节升序。首次读取固定一致 cut；cursor 绑定完整账号／设备授权实例、operation、含 limit 的完整查询与该 cut。每页仍复核当前披露授权，不能拼接新 cut 的条目或值；cut 过期／丢失返回 cursor_expired，由客户端明确从首页重读。完整 canonical 页含 cursor 不超过 8 MiB。首版无 key_prefix。AccountSubscribe 基线完整性继续按其独立同步合同核验，分页不替代基线屏障。逐通知归档键和离散状态保持原语义，不能用数量门槛或时间水位顺带归档未处理项。
 
 **有唯一重建来源的受限线路投影（normative）**：除上述四类列表分页收窄外，v1 仅在存在唯一确定重建来源时精简以下线路投影（不得扩至独立签名、账户落后错误关联、Sidecar 受众原件或独立 current 来源坐标）：
 1. Space/Strand 与本人已读页：仅在页面父键固定时省略子项 `realm_id` 或本人 `actor_id`，保留胜出设备、独立 marker、关系与可见性（未披露关系不表示无人负责）；

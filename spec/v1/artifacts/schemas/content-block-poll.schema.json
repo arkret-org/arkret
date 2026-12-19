@@ -42,7 +42,12 @@
         "required": [
           "kind"
         ]
-      }
+      },
+      "allOf": [
+        {
+          "$ref": "./message.schema.json#/$defs/non_forwarded_content"
+        }
+      ]
     },
     "format": {
       "type": "string",

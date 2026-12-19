@@ -1128,7 +1128,7 @@
           "description": "Canonical Applet implementation profiles copied from the accepted package. These durable claims are the authority source for profile-bound grant rules."
         },
         "protocols": {
-          "$ref": "./applet-package.schema.json#/$defs/non_empty_string_array"
+          "$ref": "./applet-package.schema.json#/$defs/external_protocol_set"
         },
         "namespaces": {
           "$ref": "applet-package.schema.json#/$defs/applet_namespaces",
@@ -5662,7 +5662,19 @@
           "maxLength": 2048
         },
         "encrypted_note": {
-          "$ref": "#/$defs/encrypted_envelope"
+          "$ref": "#/$defs/encrypted_envelope",
+          "properties": {
+            "content_type": {
+              "const": "text/plain"
+            },
+            "encryption_context": {
+              "not": {
+                "required": [
+                  "routing_context"
+                ]
+              }
+            }
+          }
         }
       },
       "additionalProperties": false,

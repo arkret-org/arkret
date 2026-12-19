@@ -1051,8 +1051,7 @@ paths:
         name: protocol
         required: true
         schema:
-          type: string
-          pattern: ^[a-z][a-z0-9_.-]{0,63}$
+          $ref: ../schemas/applet-package.schema.json#/$defs/external_protocol
       - in: query
         name: external_id
         required: true
@@ -1176,8 +1175,7 @@ paths:
         name: protocol
         required: true
         schema:
-          type: string
-          pattern: ^[a-z][a-z0-9_.-]{0,63}$
+          $ref: ../schemas/applet-package.schema.json#/$defs/external_protocol
       responses:
         '200':
           description: Applet external protocol metadata
@@ -1265,8 +1263,7 @@ paths:
         name: protocol
         required: true
         schema:
-          type: string
-          pattern: ^[a-z][a-z0-9_.-]{0,63}$
+          $ref: ../schemas/applet-package.schema.json#/$defs/external_protocol
       - in: query
         name: external_id
         required: true

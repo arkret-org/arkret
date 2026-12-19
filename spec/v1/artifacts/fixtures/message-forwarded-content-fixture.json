@@ -44,6 +44,190 @@
       "expected": {
         "cross_realm_read_granted": false
       }
+    },
+    {
+      "case": "composite_snapshot",
+      "content": {
+        "kind": "ak.content.forwarded",
+        "body": "x",
+        "forwarded": {
+          "forwarded_messages": [
+            {
+              "snapshot_content": {
+                "kind": "ak.content.composite",
+                "body": "x",
+                "parts": [
+                  {
+                    "kind": "ak.content.text",
+                    "body": "x"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "schema_valid": true
+      }
+    },
+    {
+      "case": "nested_via_parts",
+      "content": {
+        "kind": "ak.content.forwarded",
+        "body": "x",
+        "forwarded": {
+          "forwarded_messages": [
+            {
+              "snapshot_content": {
+                "kind": "ak.content.composite",
+                "body": "x",
+                "parts": [
+                  {
+                    "kind": "ak.content.forwarded",
+                    "body": "x",
+                    "forwarded": {
+                      "forwarded_messages": [
+                        {
+                          "snapshot_content": {
+                            "kind": "ak.content.text",
+                            "body": "x"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "schema_valid": false,
+        "error_code": "schema_violation"
+      }
+    },
+    {
+      "case": "nested_twice_via_parts",
+      "content": {
+        "kind": "ak.content.forwarded",
+        "body": "x",
+        "forwarded": {
+          "forwarded_messages": [
+            {
+              "snapshot_content": {
+                "kind": "ak.content.composite",
+                "body": "x",
+                "parts": [
+                  {
+                    "kind": "ak.content.composite",
+                    "body": "x",
+                    "parts": [
+                      {
+                        "kind": "ak.content.forwarded",
+                        "body": "x",
+                        "forwarded": {
+                          "forwarded_messages": [
+                            {
+                              "snapshot_content": {
+                                "kind": "ak.content.text",
+                                "body": "x"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "schema_valid": false,
+        "error_code": "schema_violation"
+      }
+    },
+    {
+      "case": "nested_via_comment",
+      "content": {
+        "kind": "ak.content.forwarded",
+        "body": "x",
+        "forwarded": {
+          "forwarded_messages": [
+            {
+              "snapshot_content": {
+                "kind": "ak.content.text",
+                "body": "x"
+              }
+            }
+          ]
+        },
+        "comment": {
+          "kind": "ak.content.composite",
+          "body": "x",
+          "parts": [
+            {
+              "kind": "ak.content.forwarded",
+              "body": "x",
+              "forwarded": {
+                "forwarded_messages": [
+                  {
+                    "snapshot_content": {
+                      "kind": "ak.content.text",
+                      "body": "x"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "schema_valid": false,
+        "error_code": "schema_violation"
+      }
+    },
+    {
+      "case": "non_composite_parts",
+      "content": {
+        "kind": "ak.content.forwarded",
+        "body": "x",
+        "forwarded": {
+          "forwarded_messages": [
+            {
+              "snapshot_content": {
+                "kind": "ak.content.text",
+                "body": "x",
+                "parts": [
+                  {
+                    "kind": "ak.content.forwarded",
+                    "body": "x",
+                    "forwarded": {
+                      "forwarded_messages": [
+                        {
+                          "snapshot_content": {
+                            "kind": "ak.content.text",
+                            "body": "x"
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "schema_valid": false,
+        "error_code": "schema_violation"
+      }
     }
   ]
 }

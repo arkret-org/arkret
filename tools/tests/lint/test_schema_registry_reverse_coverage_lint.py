@@ -75,6 +75,38 @@ class SchemaRegistryReverseCoverageTest(unittest.TestCase):
             errors,
         )
 
+    def test_generated_bindings_match_the_canonical_table(self) -> None:
+        source = json.loads((SCHEMA_REGISTRY.parent / "contract-registry.json").read_text(encoding="utf-8"))
+        rows = json.loads(SCHEMA_REGISTRY.read_text(encoding="utf-8"))["schemas"]
+        self.assertEqual(source["schema_registry"]["schemas"], rows)
+        by_id = {row["schema_id"]: row for row in rows}
+        self.assertEqual(len(by_id), len(rows))
+        for name, stem in (("device_pairing_operations", "device-pairing"),
+                           ("realm_actor_create", "realm-actor")):
+            binding = by_id[f"ak.schema.{name}.v1"]
+            self.assertEqual(binding["file"], f"schemas/{stem}.schema.json")
+            self.assertNotIn("fragment", binding)
+
+    def test_duplicate_roots_and_missing_fragments_are_rejected(self) -> None:
+        registry = json.loads(SCHEMA_REGISTRY.read_text(encoding="utf-8"))
+        root = next(row for row in registry["schemas"] if "fragment" not in row)
+        registry["schemas"].extend([
+            dict(root, schema_id="ak.schema.duplicate_root.v1"),
+            dict(root, schema_id="ak.schema.missing_fragment.v1", fragment="#/$defs/missing_fragment_probe"),
+        ])
+        original = foundation.load_json
+
+        def load(lint, path, *args, **kwargs):
+            if path == SCHEMA_REGISTRY:
+                return registry
+            return original(lint, path, *args, **kwargs)
+
+        lint = Lint()
+        with patch.object(foundation, "load_json", load):
+            foundation.check_registries(lint)
+        self.assertTrue(any("duplicate_root.v1 duplicates effective schema reference" in str(e) for e in lint.errors))
+        self.assertTrue(any("missing_fragment.v1 fragment does not resolve" in str(e) for e in lint.errors))
+
     def test_shipped_registry_passes_the_gate(self) -> None:
         lint = Lint()
         foundation.check_registries(lint)

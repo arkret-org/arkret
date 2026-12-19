@@ -736,13 +736,6 @@
               "event_kind": "ak.read_cursor.advance",
               "marker": {
                 "realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-                "actor_id": {
-                  "kind": "account",
-                  "account_id": {
-                    "principal_id": "ak:did_core:web:owner.example",
-                    "station_id": "ak:did_core:web:station.example"
-                  }
-                },
                 "device_id": "ak:device:01964137-0000-7000-8000-00000000000a",
                 "read_scope": {
                   "kind": "realm"
@@ -751,7 +744,8 @@
                   "event_id": "ak:event:AXrw54_r8iPVFSBGJhTZduzx5vRg62wu8bdDrUhCm9hR",
                   "hlc": "019641370000-0000-0000000a"
                 },
-                "updated_at": "2026-09-26T00:59:00.000Z"
+                "updated_at": "2026-09-26T00:59:00.000Z",
+                "winner_sequence": "1"
               }
             },
             "private_writes": 1,
@@ -870,13 +864,6 @@
               "event_kind": "ak.read_cursor.advance",
               "marker": {
                 "realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-                "actor_id": {
-                  "kind": "account",
-                  "account_id": {
-                    "principal_id": "ak:did_core:web:owner.example",
-                    "station_id": "ak:did_core:web:station.example"
-                  }
-                },
                 "device_id": "ak:device:01964137-0000-7000-8000-00000000000a",
                 "read_scope": {
                   "kind": "realm"
@@ -885,7 +872,8 @@
                   "event_id": "ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
                   "hlc": "019641370000-0000-0000000a"
                 },
-                "updated_at": "2026-09-26T00:59:00.000Z"
+                "updated_at": "2026-09-26T00:59:00.000Z",
+                "winner_sequence": "1"
               }
             },
             "private_writes": 1,
@@ -904,13 +892,6 @@
               "event_kind": "ak.read_cursor.advance",
               "marker": {
                 "realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-                "actor_id": {
-                  "kind": "account",
-                  "account_id": {
-                    "principal_id": "ak:did_core:web:owner.example",
-                    "station_id": "ak:did_core:web:station.example"
-                  }
-                },
                 "device_id": "ak:device:01964137-0000-7000-8000-00000000000a",
                 "read_scope": {
                   "kind": "realm"
@@ -919,7 +900,8 @@
                   "event_id": "ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
                   "hlc": "019641370000-0000-0000000a"
                 },
-                "updated_at": "2026-09-26T00:59:00.000Z"
+                "updated_at": "2026-09-26T00:59:00.000Z",
+                "winner_sequence": "1"
               }
             },
             "private_writes": 1,
@@ -950,13 +932,6 @@
               "event_kind": "ak.read_cursor.advance",
               "marker": {
                 "realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-                "actor_id": {
-                  "kind": "account",
-                  "account_id": {
-                    "principal_id": "ak:did_core:web:owner.example",
-                    "station_id": "ak:did_core:web:station.example"
-                  }
-                },
                 "device_id": "ak:device:01964137-0000-7000-8000-00000000000a",
                 "read_scope": {
                   "kind": "realm"
@@ -965,7 +940,8 @@
                   "event_id": "ak:event:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
                   "hlc": "019641370001-0000-0000000a"
                 },
-                "updated_at": "2026-09-26T00:59:00.000Z"
+                "updated_at": "2026-09-26T00:59:00.000Z",
+                "winner_sequence": "2"
               }
             },
             "private_writes": 1,

@@ -44,11 +44,7 @@ Schema id: `ak.schema.read_cursor.v1`
 - 本对象**没有 typed ID**。身份是 `(actor_id, realm_id, read_scope)` 三元组；`ak.read_cursor.advance` 在 event-kind-registry 中登记为 `id_source=not_an_object_id`，id-kind-registry 中不存在 `read_cursor` typed ID kind，也不存在任何按 id 寻址的读面（[`../authz/resource-selector-grammar.md` §3.1](../authz/resource-selector-grammar.md) 的 selector 只接受 `read_cursor:<realm>:*`）。携带 `id` 的 payload MUST 以 `schema_violation` 拒绝。
 - 跨设备下发的 `ak.read_cursor.update` device message 的 content 是 `ak.schema.read_cursor_update.v1`（[`device-message.schema.json#/$defs/read_cursor_update_content`](../../artifacts/schemas/device-message.schema.json)）：它是当前胜出 advance 的**派生投影**，携带派生的 `updated_at`，MUST NOT 声明自己是 `ak.schema.read_cursor.v1`。
 - Read marker MUST NOT 作为持久化共享对象写入 Event 链；它属于 ephemeral / actor-private 范畴（详见 [strand-and-message.md §9.6](./strand-and-message.md)）。
-- 多设备更新同一 `(actor_id, realm_id, read_scope)` 时，接收方 MUST 按
-  [`../discovery/read-receipts.md` §6.5](../discovery/read-receipts.md) 的支配优先规则
-  收敛：同一 commit stream 上 `stream_position` 更大者胜出；仅当两者互不支配时才取 HLC 较大者，HLC 全等
-  才按 `device_id` 作 actor 域内确定性 tiebreaker；不持有 position 已提交坐标时零写入拒绝，
-  不得持久化猜测的 winner。
+- 归属站按[已读规则 §6.5](../discovery/read-receipts.md) 在唯一业务流上依次比较已提交位置、HLC、设备与原签 advance ID。设备按 §6.6 的 winner_sequence 合并派生投影。
 - 普通 Strand 的已读回执遵循所属 Realm 的披露策略，并独立检查个人投递资格。
 
 ## 3. Notification

@@ -785,8 +785,7 @@
             "name": "protocol",
             "required": true,
             "schema": {
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+              "openapi_reference": "../schemas/applet-package.schema.json#/$defs/external_protocol"
             }
           }
         ],
@@ -868,8 +867,7 @@
             "name": "protocol",
             "required": true,
             "schema": {
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+              "openapi_reference": "../schemas/applet-package.schema.json#/$defs/external_protocol"
             }
           },
           {
@@ -954,8 +952,7 @@
             "name": "protocol",
             "required": true,
             "schema": {
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+              "openapi_reference": "../schemas/applet-package.schema.json#/$defs/external_protocol"
             }
           },
           {
@@ -11364,7 +11361,7 @@
     {
       "operation_id": "ak.self.read_cursor.read.list.v1",
       "http": "GET /_arkret/self/read-cursors",
-      "notes": "Lists the authenticated actor's read markers, optionally filtered by the realm_id query param. Stable ascending UTF-8 byte order by scope then track. Default limit 100, maximum 200; the complete canonical page including cursor is at most 8 MiB. Cursor binds original account/device authorization, operation, complete query including limit, and one frozen consistent read cut. Every continuation rechecks current disclosure; it cannot add rows or values from a newer cut. Expired/unavailable cuts require cursor_expired and an explicit restart from the first page; no silent mixed-cut continuation. has_more is true exactly when next_cursor is present. No key_prefix filter. AccountSubscribe baseline completeness remains its separate synchronization contract.",
+      "notes": "Lists the authenticated actor's read markers, optionally filtered by the realm_id query param. Order by the pair of raw realm_id UTF-8 and RFC 8785 JCS bytes of the full read_scope, comparing components as unsigned bytes ascending. No track_name padding or separate track comparison. Unique keys only, resume strictly after the last complete pair. Default limit 100, maximum 200; the complete canonical page including cursor is at most 8 MiB. Cursor binds original account/device authorization, operation, complete query including limit, and one frozen consistent read cut. Every continuation rechecks current disclosure; it cannot add rows or values from a newer cut. Expired/unavailable cuts require cursor_expired and an explicit restart from the first page; no silent mixed-cut continuation. has_more is true exactly when next_cursor is present. No key_prefix filter. AccountSubscribe baseline completeness remains its separate synchronization contract.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "response_schema_ref": "schemas/read-cursor-operations.schema.json#/$defs/read_cursor_page",

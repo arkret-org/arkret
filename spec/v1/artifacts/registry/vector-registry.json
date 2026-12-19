@@ -4036,15 +4036,21 @@
     },
     {
       "vector_id": "ak.vector.read_cursor.multi_device_merge.v1",
-      "status": "reserved",
+      "status": "active",
       "domain": "read_cursor",
-      "applies_to_profiles": [
-        "ak.profile.full_client.v1"
+      "applies_to_fixtures": [
+        "event-acceptance-fixture.json"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: a position with the larger stream_position on the same CommitStreamRef dominates even when its HLC is lower; positions on different streams or on the same Event do not dominate each other and HLC max decides; device_id breaks equal HLCs; a position whose committed coordinate the Station does not hold is refused with temporarily_unavailable and zero writes. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Resolve only held Realm business stream positions and select the maximum by position, HLC, device and advance ID. Check projection sequencing and uniform rejection without a write.",
       "source_refs": [
-        "spec/v1/zh/discovery/read-receipts.md"
-      ]
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
+      ],
+      "execution": {
+        "scope": "protocol",
+        "entrypoint": "fixtures/event-acceptance-fixture.json#/runner",
+        "assertions": "read_cursor_merge",
+        "verifier": "event_acceptance"
+      }
     },
     {
       "vector_id": "ak.vector.read_receipt.scope_policy.independent.v1",

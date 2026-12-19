@@ -77,6 +77,7 @@ updated: 2026-11-15
 - registration 的 `expected_commit_id` 是安装管理员签入 Event 的 Service 级 CAS 前态，不属于 package，也不进入 epoch transcript 或安全绑定等价比较；null 仅允许该 Service 从未登记。相同 Applet 的其它 Service 不提供此 revision。
 - `derived_registration` MUST 固定包含 schema 所列的 registration 安全字段；`proof`、`registration_epoch` 与派生 `manifest` 不进入该对象。manifest 的安全含义必须展开到 `endpoint_policy`、`webhook_signature_policy` 与 `security_policy`，不得通过嵌套 opaque manifest 间接参与 hash。
 - `service_did_document` MUST 包含 `service_id`、canonical DID Document 的 `document_digest` 与 closed `method_version`。`method_version.method` 只允许 `did:webvh|did:key`，`unversioned_refetch_performed` 固定为 `false`，并至少给出 `version_id` 或 `version_time`；`did:key` 使用其合成稳定 version id。没有稳定版本证据、必须依赖 current refetch 的 method 不能形成 Applet producer 的历史 signer root，MUST fail closed。
+- 外部协议标识 `protocol` MUST 是 1 至 64 个 ASCII 字符，首位为小写字母，其余只允许小写字母、数字、下划线、点、短横线。逐字匹配整个值，拒绝尾换行、空白与斜杠。禁止裁剪、折叠大小写、重复解码或归一化。包、安装计划、登记、current、epoch transcript、外部引用、频道授权、路径与查询参数及响应共用此值域。生产者先排序再签名。接收方在每个独立输入边界 MUST 校验原始 protocols 非空、无重复且严格升序，不得重排后接纳。
 - 以下数组是数学集合，producer MUST 先按 UTF-8 字节序升序排列并拒绝重复项：`protocols`、`requested_scopes`、`claimed_profiles`、`webhook_signature_policy.accepted_signature_algorithms`、`accepted_signing_keys`（按 `key_ref`）、两个 namespace bucket（按 `pattern`，相同 pattern 再按 `exclusive=false` 在前）、`endpoint_policy.endpoints`（按 `method`、`path`、`authentication_kind` 的 tuple）。同一排序键重复 MUST fail closed，不能靠“保留第一项”消歧。
 - 任意 optional 字段缺失时 MUST 直接省略；不得以 JSON `null` 代替。对象成员顺序最终由 JCS 处理；上述数组排序在 JCS 之前完成。
 - transcript 通过 schema 与集合规范化校验后，令 `canonical_bytes = JCS(transcript)`；令域分离字节为 UTF-8 `arkret-applet-registration-epoch-v1\n`（末尾单个 LF，字节 `0a`）；最终值为 `registration_epoch = "sha256:" + lowercase_hex(SHA-256(domain_separator || canonical_bytes))`。
@@ -108,7 +109,7 @@ required 集合与顺序均直接从 schema 读取，本节不复述派生清单
 | `controller_principal_id` | yes | 对 package 负责的 controller `did_core_id`；package proof VM 的 bare `did` 必须经 adapter 投影到该值。 |
 | `base_url` | yes | Applet API base URL。 |
 | `claimed_profiles` | yes | v1 Applet profile id 数组；MUST 至少包含 `ak.profile.applet_service.v1`。 |
-| `protocols` | yes | 外部协议标识数组。 |
+| `protocols` | yes | 外部协议标识的非空集合，按 UTF-8 字节严格升序。 |
 | `namespaces` | yes | `realms` / `handles` 对象形态 namespace。 |
 | `requested_scopes` | yes | capability action 请求列表；只用于审批 UI。 |
 | `endpoint_policy` | yes | 实际支持的 Applet API endpoint 与 auth requirement。 |
@@ -272,7 +273,21 @@ Idempotency-Key: <opaque-string>
 POST /_arkret/edge/applets/actors/resolve
 ```
 
-路径中的 `actor_id` 是完整 `ActorId.realm` 的 RFC 8785 JCS JSON 经 percent-encoding 后的单个路径段，不能只传 DID Core。该查询由当前管理主体的 Applet Service 回答，调用与授权边界遵循 [Applet 集成 §7.4](applet-integration.md#74-query-actor)。
+请求正文是仅含 `actor_id` 的闭合对象，必须携带完整 `ActorId.realm`。禁止把身份放入路径或查询参数。普通账号、轻量 Ghost、裸 DID 或其他不符合请求 Schema 的主体以 HTTP 422 `schema_violation` 拒绝。
+
+```json fragment
+{
+  "actor_id": {
+    "kind": "realm",
+    "realm_actor_id": {
+      "realm_id": "ak:realm:Adoyg50aOV537gzxNy87EOdUlHiIujznqwZcMLSGFmzg",
+      "principal_id": "ak:did_core:webvh:z5BridgeGatewayScid"
+    }
+  }
+}
+```
+
+该查询由当前管理主体的 Applet Service 回答，调用与授权边界遵循 [Applet 集成 §7.4](applet-integration.md#74-query-actor)。
 
 响应字段：`exists: boolean` required；`actor_id: ActorId.realm` optional；`display_name: string` optional；`external_ref: object` optional。
 

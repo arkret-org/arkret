@@ -9030,10 +9030,10 @@
           "accepted_result": "atomically store the rejection and transition only that target to rejected",
           "conflict_result": "failed_precondition or duplicate_conflict with zero durable or externally visible side effects"
         },
-        "causal_then_hlc_then_device": {
-          "comparison": "causal dominance wins; only causally incomparable positions compare HLC, and only equal HLC values compare device_id lexicographically",
-          "accepted_result": "store the deterministic winner and retain the winner Event identity and envelope created_at",
-          "conflict_result": "when causal closure is insufficient the candidate remains provisional and no durable winner changes"
+        "position_then_hlc_then_device_then_event": {
+          "comparison": "On the one authorized Realm business stream compare stream_position, HLC, device_id and advance Event ID in order, taking the maximum. Compare identifiers as unsigned UTF-8 bytes.",
+          "accepted_result": "Store verified position, winner Event ID, created_at and winner_sequence atomically with the original response and pending deliveries.",
+          "conflict_result": "No provisional writes. Reject unresolved coordinates, conflicting targets at one position and sequence exhaustion without changing the winner."
         }
       },
       "state_families": {
@@ -9058,7 +9058,7 @@
           "tombstone": "versioned_tombstone"
         },
         "ak.private.read_cursor.v1": {
-          "merge": "causal_then_hlc_then_device",
+          "merge": "position_then_hlc_then_device_then_event",
           "tombstone": "none"
         }
       },
@@ -9421,6 +9421,10 @@
               {
                 "target": "derived_updated_at",
                 "source": "Event.created_at"
+              },
+              {
+                "target": "winner_sequence",
+                "source": "first winner starts at one, increment only on a change of winning advance"
               }
             ]
           },
@@ -9428,7 +9432,12 @@
             {
               "target": "cursor",
               "source": "payload position and HLC, with device_id from the verified producer method fragment",
-              "rule": "stream-position dominance on the same CommitStreamRef first, HLC only when neither position dominates, device_id only for equal HLC"
+              "rule": "Only search the held realm business stream prefix. Maximize stream_position, then HLC, then device_id, then advance Event ID."
+            },
+            {
+              "target": "winner_sequence",
+              "source": "durable per-key winner counter",
+              "rule": "Positive uint64 decimal on markers and device updates only, never reset or wrap. No change on losing candidates or exact retries."
             },
             {
               "target": "derived_updated_at",
@@ -9437,7 +9446,7 @@
             }
           ],
           "concurrency": {
-            "kind": "causal_then_hlc_then_device",
+            "kind": "position_then_hlc_then_device_then_event",
             "precondition": "the owner's Station holds the exact committed coordinate (CommitStreamRef, stream_position) of both position Events",
             "accepted_write": "store the deterministic winner; a losing candidate is an accepted no-op",
             "conflict": "a position Event whose committed coordinate the Station does not hold is refused with the universal temporarily_unavailable and MUST NOT change the durable winner"
@@ -9450,8 +9459,8 @@
           "rejection": {
             "conditions": [
               "missing account actor, Realm scope, or verified device method for the authenticated caller",
-              "the position Event is committed outside envelope.scope_ref.realm_id or outside the owner's readable interval, or realm or scope validation fails (param_invalid)",
-              "the owner's Station does not hold the committed coordinate of the position Event (temporarily_unavailable)"
+              "a hit in the Realm business stream falls outside the owner's readable interval, or realm or scope validation fails (param_invalid)",
+              "the Realm business stream prefix does not contain the position (temporarily_unavailable uniformly, never probe other streams), conflicting evidence, unavailable durable winner or exhausted counter prevents advancement (temporarily_unavailable)"
             ],
             "side_effects": "zero"
           },
@@ -15282,8 +15291,7 @@
               "name": "protocol",
               "required": true,
               "schema": {
-                "type": "string",
-                "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+                "openapi_reference": "../schemas/applet-package.schema.json#/$defs/external_protocol"
               }
             }
           ],
@@ -15365,8 +15373,7 @@
               "name": "protocol",
               "required": true,
               "schema": {
-                "type": "string",
-                "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+                "openapi_reference": "../schemas/applet-package.schema.json#/$defs/external_protocol"
               }
             },
             {
@@ -15451,8 +15458,7 @@
               "name": "protocol",
               "required": true,
               "schema": {
-                "type": "string",
-                "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+                "openapi_reference": "../schemas/applet-package.schema.json#/$defs/external_protocol"
               }
             },
             {
@@ -25741,7 +25747,7 @@
       {
         "operation_id": "ak.self.read_cursor.read.list.v1",
         "http": "GET /_arkret/self/read-cursors",
-        "notes": "Lists the authenticated actor's read markers, optionally filtered by the realm_id query param. Stable ascending UTF-8 byte order by scope then track. Default limit 100, maximum 200; the complete canonical page including cursor is at most 8 MiB. Cursor binds original account/device authorization, operation, complete query including limit, and one frozen consistent read cut. Every continuation rechecks current disclosure; it cannot add rows or values from a newer cut. Expired/unavailable cuts require cursor_expired and an explicit restart from the first page; no silent mixed-cut continuation. has_more is true exactly when next_cursor is present. No key_prefix filter. AccountSubscribe baseline completeness remains its separate synchronization contract.",
+        "notes": "Lists the authenticated actor's read markers, optionally filtered by the realm_id query param. Order by the pair of raw realm_id UTF-8 and RFC 8785 JCS bytes of the full read_scope, comparing components as unsigned bytes ascending. No track_name padding or separate track comparison. Unique keys only, resume strictly after the last complete pair. Default limit 100, maximum 200; the complete canonical page including cursor is at most 8 MiB. Cursor binds original account/device authorization, operation, complete query including limit, and one frozen consistent read cut. Every continuation rechecks current disclosure; it cannot add rows or values from a newer cut. Expired/unavailable cuts require cursor_expired and an explicit restart from the first page; no silent mixed-cut continuation. has_more is true exactly when next_cursor is present. No key_prefix filter. AccountSubscribe baseline completeness remains its separate synchronization contract.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "response_schema_ref": "schemas/read-cursor-operations.schema.json#/$defs/read_cursor_page",

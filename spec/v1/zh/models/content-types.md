@@ -276,6 +276,15 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
 9. E2EE long text 任意选择 whole-file 或 streaming AEAD；
 10. 只用 JSON Schema `maxLength` 声称执行了 UTF-8 byte limit。
 
+### 普通媒体的结构与附件定位
+
+以下 image、video、audio、file 四类是闭合分支。创作端、明文接收端和成功解密的接收端 MUST 逐块验证。每项必有 kind、body，可有 mentions、audience_mentions、reply_context。下列表格和示例的根级 Blob 与类型字段适用于明文。禁止别名、未知字段、提示数组代替附件或混用两种形状。
+
+- 明文 MUST 带 blob_ref 和 media_type，可带非负 size_bytes。加密域 MUST 改用唯一的 attachment，值为完整 encrypted_attachment，禁止在块根重复这三个字段。size_bytes 表示原始字节数。图片、音频、视频分别要求 image/、audio/、video/ 类型，文件按实际类型。不得根据传输类型推导。
+- 图片和视频可带 width、height 和非空、无重复的 thumbnails 数组。图片可带 alt_text，视频和音频可带 duration_ms，音频可带 waveform，文件 MUST 带非空 filename。尺寸和时长为非负安全整数。
+- 每一预览按[媒体 §5.3](../crypto-media/media-and-blob.md#53-缩略图与预览)核对主件、可见性与生成信息。明文项为 media-metadata 的完整缩略图，密文项为 message Schema 的 encrypted_thumbnail。预览类型必须为图片。主件与预览分别授权，任何一项不能代替另一项。
+- Schema 校验形状、必填、取值与互斥。业务验证器再核对实际加密域、媒体种类、来源相等和读取权。结构非法按 schema_violation 拒绝，服务仅校验可见层。通用 attachments 是 profile 提示，未独立登记不得解释为密钥槽。
+
 ### 4.2 图片消息 `ak.content.image`
 
 ```json fragment
@@ -283,28 +292,21 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
   "kind": "ak.content.image",
   "body": "screenshot.png",
   "blob_ref": "ak:blob:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  "mime_type": "image/png",
+  "media_type": "image/png",
   "width": 1920,
   "height": 1080,
   "size_bytes": 204800,
-  "thumbnail": {
-    "blob_ref": "ak:blob:sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-    "mime_type": "image/webp",
-    "width": 320,
-    "height": 180,
-    "size_bytes": 12400
-  },
   "alt_text": "Release dashboard showing 3 critical issues"
 }
 ```
 | 字段 | 类型 | 必需 | 说明 |
 |------|------|------|------|
 | `blob_ref` | string | MUST | Blob 内容地址 |
-| `mime_type` | string | MUST | MIME 类型 |
+| `media_type` | string | MUST | MIME 类型 |
 | `width` | integer | SHOULD | 像素宽度 |
 | `height` | integer | SHOULD | 像素高度 |
 | `size_bytes` | integer | SHOULD | 字节数 |
-| `thumbnail` | object | SHOULD | 缩略图信息 |
+| `thumbnails` | object[] | MAY | 已绑定源对象的预览，非空。 |
 | `alt_text` | string | SHOULD | 无障碍访问文本描述 |
 
 ### 4.3 视频消息 `ak.content.video`
@@ -314,17 +316,11 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
   "kind": "ak.content.video",
   "body": "demo-recording.mp4",
   "blob_ref": "ak:blob:sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-  "mime_type": "video/mp4",
+  "media_type": "video/mp4",
   "width": 1280,
   "height": 720,
   "duration_ms": 45000,
-  "size_bytes": 10485760,
-  "thumbnail": {
-    "blob_ref": "ak:blob:sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
-    "mime_type": "image/jpeg",
-    "width": 320,
-    "height": 180
-  }
+  "size_bytes": 10485760
 }
 ```
 | 字段 | 类型 | 必需 | 说明 |
@@ -338,7 +334,7 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
   "kind": "ak.content.audio",
   "body": "voice-memo.ogg",
   "blob_ref": "ak:blob:sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
-  "mime_type": "audio/ogg",
+  "media_type": "audio/ogg",
   "duration_ms": 12000,
   "size_bytes": 96000,
   "waveform": [10, 25, 48, 62, 55, 30, 15, 8]
@@ -355,7 +351,7 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
   "kind": "ak.content.file",
   "body": "Q2-financial-report.pdf",
   "blob_ref": "ak:blob:sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
-  "mime_type": "application/pdf",
+  "media_type": "application/pdf",
   "size_bytes": 2097152,
   "filename": "Q2-financial-report.pdf"
 }
@@ -515,7 +511,7 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
       "kind": "ak.content.image",
       "body": "design-v3.png",
       "blob_ref": "ak:blob:sha256:1111111111111111111111111111111111111111111111111111111111111111",
-      "mime_type": "image/png",
+      "media_type": "image/png",
       "width": 1920,
       "height": 1080
     },
@@ -523,7 +519,7 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
       "kind": "ak.content.file",
       "body": "spec-v3.pdf",
       "blob_ref": "ak:blob:sha256:2222222222222222222222222222222222222222222222222222222222222222",
-      "mime_type": "application/pdf",
+      "media_type": "application/pdf",
       "size_bytes": 1048576,
       "filename": "spec-v3.pdf"
     }
@@ -568,9 +564,11 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
 
 将单条或多条消息合并转发到另一个讨论串、私聊或 Realm 时，使用闭合单层扁平内容块 `ak.content.forwarded`（canonical schema 见 `artifacts/schemas/content-block-forwarded.schema.json`，一致性向量为 `ak.vector.message.forwarded_content_block.v1`）：
 
-- **单层扁平无递归结构（无 `mode` 字段）**：包含必填 `kind = "ak.content.forwarded"`、必填 `body`（fallback 文本）、可选 `comment`（附加文本说明，非转发块）以及必填 `forwarded` 对象（可选 `origin_label`、必填 `forwarded_messages` 数组 `minItems: 1, maxItems: 100`，`additionalProperties: false`）。`forwarded_messages.length == 1` 为单条转发，`forwarded_messages.length >= 2` 为合并转发，不设冗余 `mode` 字段。每项 `forwarded_messages[i]` 包含：`claimed_sender_label`（可选）、`claimed_sender_actor_id`（可选 `ActorId`）、`claimed_sent_at`（可选 UTC 毫秒时间戳）、必填 `snapshot_content`（闭合叶子 Content Block，**MUST NOT** 为 `"ak.content.forwarded"`，出现嵌套立即 `schema_violation` 拒绝）以及可选 `source_hint: {realm_id, strand_id, message_id, event_id}`。二次转发已有转发卡片时，客户端 MUST 将所选条目展平为单层 `forwarded_messages`（超出 100 条由发送端截断或分条发送）。
+- **单层扁平无递归结构（无 `mode` 字段）**：包含必填 `kind = "ak.content.forwarded"`、必填 `body`（fallback 文本）、可选 `comment`（只允许含 kind、body 和可选 plain 或 markdown 格式的 ak.content.text，不得有附件或子块）以及必填 `forwarded` 对象（可选 `origin_label`、必填 `forwarded_messages` 数组 `minItems: 1, maxItems: 100`，`additionalProperties: false`）。`forwarded_messages.length == 1` 为单条转发，`forwarded_messages.length >= 2` 为合并转发，不设冗余 `mode` 字段。每项 `forwarded_messages[i]` 包含：`claimed_sender_label`（可选）、`claimed_sender_actor_id`（可选 `ActorId`）、`claimed_sent_at`（可选 UTC 毫秒时间戳）、必填 `snapshot_content`（转发关系的叶子 Content Block，**MUST NOT** 为 `"ak.content.forwarded"`，出现嵌套立即 `schema_violation` 拒绝）以及可选 `source_hint: {realm_id, strand_id, message_id, event_id}`。二次转发已有转发卡片时，客户端 MUST 将所选条目展平为单层 `forwarded_messages`（超出 100 条由发送端截断或分条发送）。
 - **零附加读取授权与跨 Scope 附件重发布**：服务端 Reducer、Blob 读取面与事件扫描面 MUST NOT 因已接受消息的 `ak.content.forwarded` 包含 `source_hint` 而授予接收者对源 Realm、源 Strand、源 Event 或源 Blob 的任何读取、探测或同步权限；跨私密群转发时客户端默认 SHOULD 省略 `source_hint` 与 `claimed_sender_actor_id`。`snapshot_content` 内若含携带 `blob_ref` 的媒体块，该 `blob_ref` MUST 是已按当前目标消息所属 Realm/MLS scope 重新加密上传并受目标 scope 授权保护的对象，严禁跨私密群直接复用源群密文 `blob_ref`。
 - **客户端强制渲染区分与同域五要件全量验真**：默认情况下客户端 UI MUST 将转发卡片标示为“由 `<Event.actor_id>` 转发的快照（标注来源：`claimed_sender_label`）”，不得展示“原作者已验证”徽标。仅当接收方本地已有权读取并获取到 `source_hint` 原件，且同时核对通过以下全部五项条件时，UI 才 MAY 显示“源消息已验证”并支持跳转原消息：① `source_hint` 的 `(realm_id, strand_id, message_id, event_id)` 与本地已验证原件及所属容器精确相等；② 原 Event 签名与治理站 `StreamCommit` 验证通过；③ `claimed_sender_actor_id` 存在且与原 `Event.actor_id` 精确相等；④ `claimed_sent_at` 存在且与原消息权威发送/提交时间一致；⑤ 原消息在对应版本的有效内容块与 `snapshot_content` 逐字段一致。进入“已验证”展示态时，UI MUST 从已核实的原 `Event.actor_id`（及其本地已验证 Profile 投影 / Handle）渲染作者身份，MUST NOT 在已验证徽标旁直接渲染转发者自填的 `claimed_sender_label`（若与原 Actor 当前显示名不同，只能显式标为“转发者备注”）。
+
+**内容树边界。** 只有 composite 可含 parts。一条复合原消息可整体作为一份快照，保留排版和单一来源。snapshot_content、投票问题和答案文本沿 parts 及全部已登记内容子边递归禁止转发、投票、投票回应及联系人核验。普通顶层组合可含合法转发卡片。创作端和可读端 MUST 验证整棵树，违规以 schema_violation 拒绝。接收端不得展平已签对象。不得将未知扩展中的任意 JSON 解释为子块、来源或附件。每个主件和预览均受上述目标域重发布规则约束，重发导致逐字段不相等时不得标记为源消息已验证。
 
 ## 7. 自定义与扩展类型
 

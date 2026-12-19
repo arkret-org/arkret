@@ -4,8 +4,26 @@
     "entrypoint": "ak.suite.event.atomic_acceptance.v1"
   },
   "covers_vectors": [
-    "ak.vector.event_kind.atomic_acceptance.v1"
+    "ak.vector.event_kind.atomic_acceptance.v1",
+    "ak.vector.read_cursor.multi_device_merge.v1"
   ],
+  "read_cursor_merge": {
+    "candidates": [
+      [10, "old", "03", "b", "c"],
+      [11, "new", "01", "a", "a"],
+      [11, "new", "02", "a", "a"],
+      [11, "new", "02", "b", "a"],
+      [11, "new", "02", "b", "b"]
+    ],
+    "winner": [11, "new", "02", "b", "b"],
+    "refusals": {
+      "missing": "temporarily_unavailable",
+      "realm_control": "temporarily_unavailable",
+      "unreplicated": "temporarily_unavailable",
+      "below_floor": "param_invalid",
+      "position_conflict": "temporarily_unavailable"
+    }
+  },
   "event_cases": [
     {
       "name": "account_data_set",
@@ -5218,7 +5236,8 @@
                 "kind": "realm"
               }
             ],
-            "operation": "causal_then_hlc_then_device",
+            "operation": "position_then_hlc_then_device_then_event",
+            "winner_sequence": "1",
             "winner": {
               "event_id": "ak:event:AXrw54_r8iPVFSBGJhTZduzx5vRg62wu8bdDrUhCm9hR",
               "hlc": "019641370000-0000-0000000a"

@@ -4345,8 +4345,7 @@
             ],
             "properties": {
               "protocol": {
-                "type": "string",
-                "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+                "$ref": "./applet-package.schema.json#/$defs/external_protocol"
               },
               "instance_id": {
                 "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
@@ -4379,8 +4378,7 @@
           "pattern": "^(ak\\.schema\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*\\.v[0-9]+|[a-z0-9][a-z0-9_.-]*\\.[a-z0-9][a-z0-9_.-]*(?:\\.[a-z0-9_.-]+)*\\.v[0-9]+)$"
         },
         "protocol": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+          "$ref": "./applet-package.schema.json#/$defs/external_protocol"
         },
         "network_id": {
           "type": "string",

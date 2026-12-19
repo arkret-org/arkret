@@ -36,7 +36,7 @@ Pin payload 使用 `pin_scope`，MUST NOT 使用裸 `scope` 或 scope-reference 
 
 Pin MUST 按原始目标已接纳的 Realm 和调用者的读取权核验，拒绝跨 Realm 的目标且不得泄露其存在性。
 
-`note` 为最多 2,048 字符的明文说明；`encrypted_note` 为原 EncryptedPayload，二者互斥。未激活 MLS 且允许明文的 scope 可用 note；要求加密的 scope 必须省略 note 并使用 encrypted_note。服务按目标 scope 当前策略验证，持钥读者沿原来源 Event 与加密上下文解密；任何备注均不扩大目标披露权。
+`note` 为最多 2,048 字符的明文说明；`encrypted_note` 为原 EncryptedPayload，二者互斥。未激活 MLS 且允许明文的 scope 可用 note；所有域均允许无备注 add。要求加密时若有备注，必须只用 encrypted_note。双字段、显式 null 或策略不符均拒绝。空串表示存在备注。两种形态最多 2,048 个 Unicode 码点。密文 content_type 固定为 text/plain，禁止 routing_context。明文为严格 UTF-8 纯文本，不带 JSON 包装。创作与持钥端核长度、编码和文本展示安全，禁止执行控制内容。解密或内容校验失败时备注不可用，不改变权威来源或回退旧备注。服务按目标 scope 当前策略验证，持钥读者沿原来源 Event 与加密上下文解密；任何备注均不扩大目标披露权。
 
 ## 4. Events
 
@@ -50,7 +50,7 @@ Pin MUST 按原始目标已接纳的 Realm 和调用者的读取权核验，拒�
 
 | 已授权的操作 | 对当前名单的作用 |
 | --- | --- |
-| add | 插入或完整替换目标条目。带 note 时将 `note_source` 设为本次已接纳 add 的完整 `CommittedEventRef`，省略 note 时清除原备注来源。 |
+| add | 插入或完整替换目标条目。合法 note 或 encrypted_note 存在时将 `note_source` 设为本次已接纳 add 的完整 `CommittedEventRef`，二者均省略时清除原备注来源。 |
 | remove | 删除目标。合法的新 remove 即使没有匹配条目仍可接纳，保留这次写入的真实 revision。 |
 | reorder | 仅改已有条目的 rank，保留原 `note_source`。目标尚未置顶或已经取消时，以 `failed_precondition` 和 `pin_target_not_pinned` 拒绝。 |
 

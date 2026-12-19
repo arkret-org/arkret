@@ -49,8 +49,7 @@
       "$ref": "./account-operations.schema.json#/$defs/non_empty_string"
     },
     "protocol": {
-      "type": "string",
-      "pattern": "^[a-z][a-z0-9_.-]{0,63}$"
+      "$ref": "./applet-package.schema.json#/$defs/external_protocol"
     },
     "external_ref": {
       "type": "object",
@@ -598,7 +597,7 @@
       ],
       "properties": {
         "actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/actor_id"
+          "$ref": "./common-ids.schema.json#/$defs/realm_actor"
         }
       },
       "additionalProperties": false,

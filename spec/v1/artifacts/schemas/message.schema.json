@@ -351,6 +351,13 @@
             "required": [
               "parts"
             ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "parts"
+              ]
+            }
           }
         },
         {
@@ -446,6 +453,66 @@
           },
           "then": {
             "$ref": "./message.schema.json#/$defs/contact_verification_block"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "$ref": "#/$defs/content_block_image/properties/kind"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/content_block_image"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "$ref": "#/$defs/content_block_video/properties/kind"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/content_block_video"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "$ref": "#/$defs/content_block_audio/properties/kind"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/content_block_audio"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "$ref": "#/$defs/content_block_file/properties/kind"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "$ref": "#/$defs/content_block_file"
           }
         }
       ]
@@ -826,6 +893,455 @@
         }
       },
       "additionalProperties": false
+    },
+    "non_forwarded_content": {
+      "allOf": [
+        {
+          "not": {
+            "properties": {
+              "kind": {
+                "const": "ak.content.forwarded",
+                "x-arkret-value-source": "content-block-forwarded.schema.json#/properties/kind"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        },
+        {
+          "properties": {
+            "parts": {
+              "items": {
+                "$ref": "#/$defs/non_forwarded_content"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "encrypted_thumbnail": {
+      "type": "object",
+      "required": [
+        "source_blob_ref",
+        "attachment",
+        "width",
+        "height",
+        "visibility",
+        "derivation_profile"
+      ],
+      "properties": {
+        "source_blob_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+        },
+        "attachment": {
+          "$ref": "./blob.schema.json#/$defs/encrypted_attachment"
+        },
+        "width": {
+          "$ref": "./media-metadata.schema.json#/properties/thumbnails/items/properties/width"
+        },
+        "height": {
+          "$ref": "./media-metadata.schema.json#/properties/thumbnails/items/properties/height"
+        },
+        "generated_by": {
+          "$ref": "./media-metadata.schema.json#/properties/thumbnails/items/properties/generated_by"
+        },
+        "visibility": {
+          "$ref": "./media-metadata.schema.json#/properties/thumbnails/items/properties/visibility"
+        },
+        "derivation_profile": {
+          "$ref": "./media-metadata.schema.json#/properties/thumbnails/items/properties/derivation_profile"
+        }
+      },
+      "additionalProperties": false
+    },
+    "content_block_image": {
+      "type": "object",
+      "required": [
+        "kind",
+        "body"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ak.content.image"
+        },
+        "body": {
+          "type": "string"
+        },
+        "mentions": {
+          "$ref": "#/$defs/content_block/properties/mentions"
+        },
+        "audience_mentions": {
+          "$ref": "#/$defs/content_block/properties/audience_mentions"
+        },
+        "reply_context": {
+          "$ref": "#/$defs/content_block/properties/reply_context"
+        },
+        "blob_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+        },
+        "media_type": {
+          "$ref": "./media-metadata.schema.json#/properties/media_type"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "attachment": {
+          "$ref": "./blob.schema.json#/$defs/encrypted_attachment"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "thumbnails": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "alt_text": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "blob_ref",
+            "media_type"
+          ],
+          "not": {
+            "required": [
+              "attachment"
+            ]
+          },
+          "properties": {
+            "thumbnails": {
+              "items": {
+                "$ref": "./media-metadata.schema.json#/properties/thumbnails/items"
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "attachment"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "blob_ref"
+                ]
+              },
+              {
+                "required": [
+                  "media_type"
+                ]
+              },
+              {
+                "required": [
+                  "size_bytes"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "thumbnails": {
+              "items": {
+                "$ref": "#/$defs/encrypted_thumbnail"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "content_block_video": {
+      "type": "object",
+      "required": [
+        "kind",
+        "body"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ak.content.video"
+        },
+        "body": {
+          "type": "string"
+        },
+        "mentions": {
+          "$ref": "#/$defs/content_block/properties/mentions"
+        },
+        "audience_mentions": {
+          "$ref": "#/$defs/content_block/properties/audience_mentions"
+        },
+        "reply_context": {
+          "$ref": "#/$defs/content_block/properties/reply_context"
+        },
+        "blob_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+        },
+        "media_type": {
+          "$ref": "./media-metadata.schema.json#/properties/media_type"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "attachment": {
+          "$ref": "./blob.schema.json#/$defs/encrypted_attachment"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "thumbnails": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "blob_ref",
+            "media_type"
+          ],
+          "not": {
+            "required": [
+              "attachment"
+            ]
+          },
+          "properties": {
+            "thumbnails": {
+              "items": {
+                "$ref": "./media-metadata.schema.json#/properties/thumbnails/items"
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "attachment"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "blob_ref"
+                ]
+              },
+              {
+                "required": [
+                  "media_type"
+                ]
+              },
+              {
+                "required": [
+                  "size_bytes"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "thumbnails": {
+              "items": {
+                "$ref": "#/$defs/encrypted_thumbnail"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "content_block_audio": {
+      "type": "object",
+      "required": [
+        "kind",
+        "body"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ak.content.audio"
+        },
+        "body": {
+          "type": "string"
+        },
+        "mentions": {
+          "$ref": "#/$defs/content_block/properties/mentions"
+        },
+        "audience_mentions": {
+          "$ref": "#/$defs/content_block/properties/audience_mentions"
+        },
+        "reply_context": {
+          "$ref": "#/$defs/content_block/properties/reply_context"
+        },
+        "blob_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+        },
+        "media_type": {
+          "$ref": "./media-metadata.schema.json#/properties/media_type"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "attachment": {
+          "$ref": "./blob.schema.json#/$defs/encrypted_attachment"
+        },
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "waveform": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          }
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "blob_ref",
+            "media_type"
+          ],
+          "not": {
+            "required": [
+              "attachment"
+            ]
+          }
+        },
+        {
+          "required": [
+            "attachment"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "blob_ref"
+                ]
+              },
+              {
+                "required": [
+                  "media_type"
+                ]
+              },
+              {
+                "required": [
+                  "size_bytes"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "content_block_file": {
+      "type": "object",
+      "required": [
+        "kind",
+        "body",
+        "filename"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ak.content.file"
+        },
+        "body": {
+          "type": "string"
+        },
+        "mentions": {
+          "$ref": "#/$defs/content_block/properties/mentions"
+        },
+        "audience_mentions": {
+          "$ref": "#/$defs/content_block/properties/audience_mentions"
+        },
+        "reply_context": {
+          "$ref": "#/$defs/content_block/properties/reply_context"
+        },
+        "blob_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+        },
+        "media_type": {
+          "$ref": "./media-metadata.schema.json#/properties/media_type"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "attachment": {
+          "$ref": "./blob.schema.json#/$defs/encrypted_attachment"
+        },
+        "filename": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "blob_ref",
+            "media_type"
+          ],
+          "not": {
+            "required": [
+              "attachment"
+            ]
+          }
+        },
+        {
+          "required": [
+            "attachment"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "blob_ref"
+                ]
+              },
+              {
+                "required": [
+                  "media_type"
+                ]
+              },
+              {
+                "required": [
+                  "size_bytes"
+                ]
+              }
+            ]
+          }
+        }
+      ]
     }
   },
   "patternProperties": {

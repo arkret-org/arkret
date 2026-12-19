@@ -604,7 +604,7 @@ POST /_arkret/edge/applets/actors/resolve
   "display_name": "Slack Bridge"
 }
 ```
-请求正文携带 `actor_id`，必须是完整闭合的 `ActorId.realm`。解码或类型校验失败时返回 `param_invalid`。若完整 ActorId 不存在，返回 `404 not_found`。同 principal
+请求正文携带 `actor_id`，必须是完整闭合的 `ActorId.realm`。请求体不符合 Schema 时返回 `422 schema_violation`。若完整 ActorId 不存在或不可见，返回 `404 not_found`。同 principal
 但 Realm 不同即为不同主体。轻量 Ghost 的精确外部用户映射查询见 §7 和 §9。
 
 ### 7.5 Query Realm

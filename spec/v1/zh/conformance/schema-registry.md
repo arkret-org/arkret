@@ -40,7 +40,7 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 
 ### 1.1 schema id ↔ 文件名映射例外（normative）
 
-下游 SDK / IDE 插件不得用 "schema id 去掉前缀 + 换分隔符" 这种机械推导拿文件名；MUST 从 `schema-registry.json` 读取每条 `{schema_id, file, 可选 fragment}` 三元组。**effective schema reference = `file` + 可选 `fragment` 的逐字拼接**：`fragment` 自身已带前导 `#`，消费者不得再插入分隔符。例如 `file="schemas/agent-operations.schema.json"` 与 `fragment="#/$defs/agent_runtime_key_claim"` 的结果精确为 `schemas/agent-operations.schema.json#/$defs/agent_runtime_key_claim`。`fragment` 是 RFC 6901 JSON Pointer 的 URI-fragment 表示；消费者 MUST 解析其指向的子 schema，MUST NOT 把该 `schema_id` 绑定到 `file` 的顶层文档。`fragment` 省略时 effective reference 即 `file` 顶层文档。两个 `schema_id` 映射同一 `file` 时 MUST 靠 `fragment` 区分（或其一省略 `fragment` 表示整包）；忽略 `fragment`、对带 fragment 的行加载顶层文档的实现**不合规**。`fragment` 不可解析、或共用同一 `file` 的多行都省略 `fragment`（整包映射歧义）时，消费者 MUST fail closed，不得静默择一。该规则的机读声明见 `schema-registry.json` 的 `registry_rules`。当前 v1 已知的不能机械推导的对应关系：
+下游 SDK / IDE 插件不得用 "schema id 去掉前缀 + 换分隔符" 这种机械推导拿文件名；MUST 从 `schema-registry.json` 读取每条 `{schema_id, file, 可选 fragment}` 三元组。**effective schema reference = `file` + 可选 `fragment` 的逐字拼接**：`fragment` 自身已带前导 `#`，消费者不得再插入分隔符。例如 `file="schemas/agent-operations.schema.json"` 与 `fragment="#/$defs/agent_runtime_key_claim"` 的结果精确为 `schemas/agent-operations.schema.json#/$defs/agent_runtime_key_claim`。`fragment` 是 RFC 6901 JSON Pointer 的 URI-fragment 表示；消费者 MUST 解析其指向的子 schema，MUST NOT 把该 `schema_id` 绑定到 `file` 的顶层文档。`fragment` 省略时 effective reference 即 `file` 顶层文档。两个 `schema_id` 映射同一 `file` 时 MUST 靠 `fragment` 区分（或其一省略 `fragment` 表示整包）；忽略 `fragment`、对带 fragment 的行加载顶层文档的实现**不合规**。`fragment` 不可解析、或共用同一 `file` 的多行都省略 `fragment`（整包映射歧义）时，消费者 MUST fail closed，不得静默择一。该规则的机读声明见 `schema-registry.json` 的 `registry_rules`。下表仅举例说明文件异名及叠加层，不穷举映射。
 
 | schema id | canonical effective reference | 说明 |
 | --- | --- | --- |
@@ -48,7 +48,7 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 | `ak.schema.event_admission_overlay.v1` | `schemas/event-admission-overlay.schema.json` | Event 准入分支约束由 Event kind 注册表生成。完整 Event 校验必须解析 `event-envelope.schema.json` 到该叠加层的 `$ref`。 |
 | `ak.schema.capability.v1` | `schemas/capability-grant.schema.json` | id 简化为 `capability`，文件保留 `capability-grant` 以区别于其他 capability 相关 schema（grant-constraint、resource-selector 等）。 |
 
-新增 schema 时如果出现不能机械推导的命名，必须把对应关系登记到 `contract-registry.json` 的 `schemas[]` 条目，并在此表格补充一行；不得只改文件名。
+唯一维护入口为 `contract-registry.json#/schema_registry/schemas`，`schema-registry.json#/schemas` 为生成视图。二者逐行一致，schema_id 唯一。新增或修改映射只维护规范源，禁止从名称推导文件或手工维护第二份完整清单。
 
 **登记范围（normative）**：`schemas[]` 只登记 **wire schema**——被签名、被传输、或被 `payload.schema` / DTO `$ref` 按 id 引用的对象。current state 的 **value 形状**不在范围内：它是 reducer 的输出，唯一的登记读取路径是该 family 写入行的 `value_schema_ref` JSON Pointer，**MUST NOT** 为它单独发 `ak.schema.*` id（见 [`../sync/current-state.md` §1](../sync/current-state.md)）。文件整体仍可有 id——例如 `ak.schema.current_state.v1` 覆盖 `current-state.schema.json` 顶层文档——但 `fragment` 指向某一个 value `$defs` 成员的行不予登记。
 

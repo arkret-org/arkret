@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/content-block-forwarded.schema.json",
   "title": "Arkret Forwarded Content Block",
-  "description": "Canonical closed single-layer flat snapshot content-block schema for ak.content.forwarded. Recursive nesting (items[].snapshot_content.kind == ak.content.forwarded) and redundant mode fields are forbidden. See zh/models/content-types.md section 6.3.",
+  "description": "Single-layer forwarded snapshots. Composite parts cannot contain further forwarded cards.",
   "type": "object",
   "required": [
     "kind",
@@ -19,45 +19,27 @@
     },
     "comment": {
       "type": "object",
-      "description": "Optional forwarding comment block (MUST NOT be ak.content.forwarded).",
-      "allOf": [
-        {
-          "$ref": "./message.schema.json#/$defs/content_block",
-          "not": {
-            "properties": {
-              "kind": {
-                "anyOf": [
-                  {
-                    "$ref": "./content-block-poll.schema.json#/$defs/poll_block/properties/kind"
-                  },
-                  {
-                    "$ref": "./content-block-poll.schema.json#/$defs/poll_response_block/properties/kind"
-                  },
-                  {
-                    "$ref": "./message.schema.json#/$defs/contact_verification_block/properties/kind"
-                  }
-                ]
-              }
-            },
-            "required": [
-              "kind"
-            ]
-          }
+      "required": [
+        "kind",
+        "body"
+      ],
+      "properties": {
+        "kind": {
+          "const": "ak.content.text"
         },
-        {
-          "not": {
-            "properties": {
-              "kind": {
-                "const": "ak.content.forwarded",
-                "x-arkret-value-source": "content-block-forwarded.schema.json#/properties/kind"
-              }
-            },
-            "required": [
-              "kind"
-            ]
-          }
+        "body": {
+          "type": "string",
+          "maxLength": 262144
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "plain",
+            "markdown"
+          ]
         }
-      ]
+      },
+      "additionalProperties": false
     },
     "forwarded": {
       "$ref": "#/$defs/forwarded_bundle"
@@ -130,17 +112,7 @@
               }
             },
             {
-              "not": {
-                "properties": {
-                  "kind": {
-                    "const": "ak.content.forwarded",
-                    "x-arkret-value-source": "content-block-forwarded.schema.json#/properties/kind"
-                  }
-                },
-                "required": [
-                  "kind"
-                ]
-              }
+              "$ref": "./message.schema.json#/$defs/non_forwarded_content"
             }
           ]
         },

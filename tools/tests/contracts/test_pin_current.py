@@ -23,6 +23,20 @@ class PinCurrentTests(unittest.TestCase):
     def setUpClass(cls):
         cls.current = schema_validator(ART / "schemas/current-state.schema.json", "#/$defs/current_pin")
 
+    def test_pin_add_note_presence_and_envelope(self):
+        validator = schema_validator(ART / "schemas/event-payload.schema.json", "#/$defs/pin_add_payload")
+        add = dict(pin_scope=dict(kind="realm", id=identifier("realm", "home")),
+                   target_ref=identifier("message", "target"), rank="a")
+        note = json.loads((ART / "fixtures/content-history-fixture.json").read_text(encoding="utf-8"))["kat"]["envelope"]
+        note["content_type"] = "text/plain"
+        for fields in ({}, {"note": ""}, {"note": "x" * 2048}, {"encrypted_note": note}):
+            validator.validate({**add, **fields})
+        for fields in ({"note": None}, {"note": "x" * 2049}, {"note": "", "encrypted_note": note},
+                       {"encrypted_note": dict(note, content_type="text/html")},
+                       {"encrypted_note": dict(note, encryption_context=dict(
+                           note["encryption_context"], routing_context={"routing_tag": "A" * 43}))}):
+            self.assertFalse(validator.is_valid({**add, **fields}))
+
     def test_three_writers_produce_one_commit_ordered_roster(self):
         catalog = json.loads((ART / "registry/contract-registry.json").read_text(encoding="utf-8"))
         writers = {

@@ -50,7 +50,7 @@ transfer_key = derive_account_data_key(transfer_id)
 
 ## 3. Transfer Record
 
-`ak.file_transfer.v1:<transfer_key>` 的加密前及解密后完整值均按 Account Data 键登记校验，plaintext value 字段顺序与 `ak.schema.file_transfer.v1` 对齐：
+`ak.file_transfer.v1:<transfer_key>` 的加密前及解密后完整值均按 Account Data 键登记校验，两种 visibility 的删除终态为闭合对象，仅含四个必填字段 `kind="file_transfer"`、`transfer_id`、`updated_hlc` 和 `status="deleted"`。不得携带任何其他字段，包括 Blob 引用、文件描述、设备、加密和密钥材料或占位值。读写两种分支时均 MUST 以同一账号的 namespace key 按 §2 重算并核对 transfer_key，不符即拒绝。下表仅适用于三个活动状态，字段顺序与 `ak.schema.file_transfer.v1` 对齐：
 
 | 字段 | 必填 | 说明 |
 | --- | --- | --- |
@@ -67,7 +67,7 @@ transfer_key = derive_account_data_key(transfer_id)
 | `created_at` | yes | 传输创建时间，RFC3339 UTC。 |
 | `updated_hlc` | yes | LWW 状态合并用 HLC。 |
 | `retention_expires_at` | yes | transfer record 最晚保留时间。 |
-| `status` | yes | `available` / `downloaded` / `dismissed` / `deleted`。 |
+| `status` | yes | `available` / `downloaded` / `dismissed`。 |
 
 Producer MUST NOT 写入任何明文文件 digest / hash 字段（例如 `plaintext_digest`、`plaintext_sha256`、`cleartext_sha256` 或任何同义明文字段）、裸 `sha256`、裸 `size` 或任何可枚举本地路径字段。Receiver 遇到这些字段 MUST fail closed；schema 的 `additionalProperties:false` 同样会拒绝未列入 `ak.schema.file_transfer.v1` 的同义字段，且 [`forbidden-wire-fields.json`](../../artifacts/registry/forbidden-wire-fields.json) 对这些字段名提供机器可检索的 hard reject 约束。
 
@@ -123,9 +123,9 @@ envelope 成员取承载该 message 的 `DeviceMessageEnvelope` 原始 canonical
 
 状态更新（例如 `downloaded`、`dismissed`、`deleted`）写回同一个 `ak.file_transfer.v1:<transfer_key>`。v1 对该 key 固定采用 `current-value projection` 合并语义，registry row 只登记 `deletion_mode=value_tombstone`，不再复制 merge-strategy 常量：所有写入 MUST 走 [`account-data.md` §5](./account-data.md) 的 compare-and-set 循环，服务端只做 `expected_server_revision` 比较，下述状态规则 MUST 由客户端在解密明文上执行。
 
-三个非 terminal 状态 `available`、`downloaded`、`dismissed` 之间允许双向迁移：重新下载可写 `downloaded`，从 UI 收起可写 `dismissed`，重新发送到同一授权设备集合前可写回 `available`；它们之间的冲突按 `(actor, transfer_key)` 做 last-writer-wins，比较源为 `updated_hlc`。`deleted` 是该 `transfer_key` 的不可逆 terminal tombstone，且 MUST 作为 value 永久保留在同一 key（使用 `ak.account_data.set` 的值分支），使任何长期离线设备重连后仍能观察删除事实：任一副本一旦观察到 `status="deleted"`，同一 `transfer_key` 后续或并发的非 deleted 状态 MUST NOT 复活该 transfer；需要重新发送时必须生成新的 `transfer_id` 与新的 `transfer_key`。多个 deleted tombstone 之间 MAY 用较新的 `updated_hlc` 更新保留元数据。
+三个非 terminal 状态 `available`、`downloaded`、`dismissed` 之间允许双向迁移：重新下载可写 `downloaded`，从 UI 收起可写 `dismissed`，重新发送到同一授权设备集合前可写回 `available`；它们之间的冲突按 `(actor, transfer_key)` 做 last-writer-wins，比较源为 `updated_hlc`。`deleted` 是该 `transfer_key` 的不可逆 terminal tombstone，且 MUST 作为 value 永久保留在同一 key（使用 `ak.account_data.set` 的值分支），使任何长期离线设备重连后仍能观察删除事实：任一副本一旦观察到 `status="deleted"`，同一 `transfer_key` 后续或并发的非 deleted 状态 MUST NOT 复活该 transfer；需要重新发送时必须生成新的 `transfer_id` 与新的 `transfer_key`。删除压过任何活动状态，即使后者 HLC 更大。两个删除态取较大的 `updated_hlc`，相等时等价。
 
-CAS 冲突（`cas_conflict`）时客户端 MUST 重新解密 `current_entry`、按上述规则合并后以新的 `expected_server_revision` 重写一次；离线设备的旧字节级 retry 因此必然失败，不会把已被覆盖的状态整体写回。如果设备本地时钟或 HLC 来源不可信，客户端 SHOULD 保留本地冲突副本供用户恢复，但 shared reducer 不参与 file-transfer 合并。
+CAS 冲突（`cas_conflict`）时客户端 MUST 重新解密 `current_entry`、按上述规则合并后以新的 `expected_server_revision` 重写一次；仅携带过期 revision 的不同 Event 触发此冲突。已接纳的同一 Event 精确重试只回放原结果，不推进 revision、不覆盖当前值、不重复投递；客户端不得凭旧成功回执恢复活动状态。如果设备本地时钟或 HLC 来源不可信，客户端 SHOULD 保留本地冲突副本供用户恢复，但 shared reducer 不参与 file-transfer 合并。
 
 客户端断线恢复 MUST 使用 `ak.self.account.stream.subscribe.v1?after=<cursor>&catchup_requested=true` 重放账号聚合 delta；不得用 `ak.self.committed_event.read.scan.v1` 代替，因为 file-transfer account-data 和 to-device key messages 不属于裸 Realm Event 查询面。
 
@@ -137,7 +137,7 @@ Blob 服务对不可见或已删除 Blob SHOULD 返回与不存在一致的 `not
 
 ## 7. Retention 与 GC
 
-`retention_expires_at` 是 live transfer record 的最晚保留时间。到期后客户端 SHOULD 写回同一 key 的 terminal tombstone（`status="deleted"`，更新 `updated_hlc`），而不是写入未定义的独立 tombstone 结构；仅本地 UI 投影可以物理删除。服务端只见不透明 account-data 密文，既不得推断某 value 是否为 tombstone，也不得物理清理该 key；terminal value 的永久保留是防止长期离线设备复活旧 transfer 的协议条件。
+`retention_expires_at` 是 live transfer record 的最晚保留时间。到期或观察到删除后，客户端 MUST 立即停用该记录，禁止发钥、消费迟到的 key_envelope、启动下载或从缓存恢复活动值，并清除受控缓存内可用的密钥和描述。独立合法保管义务不变。在线且有写权限、能取得当前值的客户端 MUST 尽快按 §3、§5 写回同一 key 的最小删除态，离线设备恢复后先核对当前值。不能保证无人在线时密文定时清除。服务端只见不透明 account-data 密文，既不得推断某 value 是否为 tombstone，也不得物理清理该 key；terminal value 的永久保留是防止长期离线设备复活旧 transfer 的协议条件。
 
 Blob GC 仍按 [media-and-blob.md](../crypto-media/media-and-blob.md) §8 执行：只有没有 live reference、grace period 已过、未处于 legal hold 且 policy 允许时，Blob MAY 被清理。删除 file-transfer account-data record 不自动证明 Blob 可硬删除；实现需要保留最小 receipt 或执行部署 policy 要求的引用扫描。
 

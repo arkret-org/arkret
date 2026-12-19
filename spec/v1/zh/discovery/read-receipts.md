@@ -153,11 +153,8 @@ Read Cursor 作为一种持久化的个人状态，MUST 作为加密 account dat
 }
 ```
 - 该状态被加密存储在用户的 account data 中或单独 actor-private stream 中。
-- 用户的其他设备通过同步 account data 的变更，获取最新的游标位置，从而清除本地未读红点。
-- 多设备 read cursor MUST 按 §6.5 的三段式收敛：同一 commit stream 上 position 更大者胜出；
-  仅当两者互不支配时才取 HLC 较大者，HLC 全等才按 `device_id`
-  字典序作 actor-internal tiebreaker。Station 不持有 position 的已提交坐标时不得直接用 HLC 决出
-  持久 winner。
+- 用户的其他设备按 §6.6 从本人列表与设备更新取得游标位置。
+- 归属站按 §6.5 归并已验证的推进，设备按 §6.6 应用已认证的胜者。
 
 ### 3.3 写入合并
 
@@ -169,7 +166,7 @@ Read Cursor 是 actor-private 持久状态，但仍然是高频更新。客户�
 
 未读计数是客户端本地或受托 notification service 维护的派生数据。
 
-1. 客户端同步用户的 account data 拿到最新的 `ak.read_cursor.advance`。
+1. 客户端按 §6.6 取得当前已读位置。
 2. 客户端计算 `ak.read_cursor.advance` 指向的 `event_id` 之后，该 Strand discussion track 内产生了多少条新的、应该触发提醒的 Message 或对象事件。
 3. 若部署使用受托 notification service，该服务必须按调用者权限和 `plaintext_visible_services` 规则生成最小化结果。
 
@@ -304,15 +301,14 @@ state=unread, cursor=<cursor>, limit=<int>
 
 只合并同一完整账号、同一 Realm 与同一 read_scope 的合法游标。客户端 MUST 核对原写入账号与设备，不能由 principal 补猜 Station。Sidecar 同步位置独立，不能借挂载的 Strand 或 Relation 构造读游标或回执。查看私人消息不得推进项目已读位置或向项目发送回执，流同步确认也不表示已读。
 
-多设备 read cursor 合并规则（按下列优先级,normative）：
+归属站 MUST 先核对完整账号、设备授权、Realm 和 read_scope。唯一合法目标流为该业务 Realm 的 `{kind:"realm",realm_id}`。控制流单条取材、控制扫描和私人流可读性均不授予业务已读权。只在这条流的已持有提交前缀内查找 position.event_id，不得查其它流来分类未命中。未复制、随机不存在、实际属于其它流或控制流等未命中必须以相同的 `temporarily_unavailable` 和相同非识别性细节零写入拒绝，客户端以相同 Event 字节重试。外层 Realm 或范围参数非法、命中但不在本人[可读区间](../governance/history-visibility.md#31-floor-必须可验证normative)内用 `param_invalid` 零写入拒绝。准入不另要求目标属于 read_scope.container_ref，未读派生仍按容器与线程隔离。
 
-1. **支配优先**：position Event 在单权威模型下的唯一顺序是其已提交坐标 `(CommitStreamRef, stream_position)`（[`../sync/authority-commit-log.md` §3](../sync/authority-commit-log.md)）。cursor A 支配 cursor B，当且仅当两者的 position Event 提交在**同一** `CommitStreamRef` 上且 A 的 `stream_position` 更大；此时取 A，**与 HLC / device_id 无关**。合并结果 MUST NOT 回退到任何被它支配的更早 cursor 之前（即不得造成未读计数反弹，与 §6.6 流程第 5 条一致）。
-2. **互不支配才比 HLC**：两个 position 提交在不同 stream（仅限同一合法游标身份内），或指向同一 Event 时，二者互不支配，取 HLC 最大者。
-3. **HLC 相等才用 device_id**：仅当互不支配且 HLC 全等时，才按 device id 字典序作确定性 tie-break；MUST NOT 用它选中一个被另一方支配的更早 position。
+归属站持久保存已验目标坐标。对同一身份按下列顺序逐项取最大值。
 
-该三段式规则是唯一算法：schema description、operation notes 与 transport binding 表 MUST NOT 把它压缩成无条件 "HLC max"。可执行覆盖见 [`../conformance/conformance-vectors.md` §5.9](../conformance/conformance-vectors.md) 的 `ak.vector.read_cursor.multi_device_merge.v1`。
+1. 先比较同一流的 stream_position。同位置异目标属于证据冲突，停止归并并核对权威链，不得改写胜者。
+2. 同目标才比较 position.hlc。HLC 相等时比较设备 device_id，仍相等时比较原签 advance 的 Event ID。两个标识均以原始 UTF-8 无符号字节比较。updated_at 不参与排序。
 
-position 的准入只看已提交坐标，不看 `read_scope` 容器：position Event MUST 是提交在 `realm_id` 内、且位于 owner 在该 stream 可读区间（[`../governance/history-visibility.md` §3.1](../governance/history-visibility.md)）内的 Event，否则以 `param_invalid` 零写入拒绝；协议不要求 position 属于 `read_scope.container_ref` 所指容器，容器归属只影响 owner 自己的未读派生。owner 的 Station 尚未持有该 Event 的已提交坐标时无法判定支配关系，MUST 以 universal `temporarily_unavailable` 零写入拒绝，MUST NOT 用 HLC 选出 winner 或写入 provisional 值；客户端以相同 Event bytes 重试。
+本人列表和提交回执的 marker、设备更新 content MUST 携带同一 `winner_sequence`。它是每个游标身份独立的正 uint64 规范十进制串，按数值比较。首次为 1，只有胜出 advance 身份变化才加一，落后候选不加。归属站原子持久化胜者、序号、首次回执及待投递记录。精确重试只回放首次快照。序号不得因会话、设备、分页、重启变化而重置。触顶后不得回绕，无法保证持久连续性或不能推进时以 `temporarily_unavailable` 零写入拒绝推进，先恢复权威记录。该序号仅排序已物化结果，不进入原签、不用于 CAS、跨身份比较或证明历史读权。不同接纳次序可有不同换手次数，最终胜者必须一致。参见[一致性向量 §3.13](../conformance/conformance-vectors.md)。
 
 通知状态 SHOULD 由 read cursor 与 notification rule 共同推导而来。
 
@@ -320,7 +316,7 @@ position 的准入只看已提交坐标，不看 `read_scope` 容器：position 
 
 ### 6.6 跨设备同步语义
 
-`ak.read_cursor.advance` 是 actor-private event，默认进入 principal 的 encrypted account data / actor-private stream，不进入共享 Realm timeline，也不推进 Realm reducer checkpoint。其 payload MUST 使用 `ak.schema.read_cursor.v1` 的 Read Cursor 对象形态；该对象仍然必须由当前 actor 或授权 device/session 签名，并绑定 `actor_id`、`realm_id`、read_scope、position、HLC 和 device id；该对象不含 `updated_at`（§6.1）。
+`ak.read_cursor.advance` 是 actor-private event，由本人归属站保存在账号私有存储，不进入共享 Realm timeline，也不推进 Realm reducer checkpoint。其 payload MUST 使用 `ak.schema.read_cursor.v1` 的 Read Cursor 对象形态；该对象仍然必须由当前 actor 或授权 device/session 签名，并绑定 `actor_id`、`realm_id`、read_scope、position、HLC 和 device id；该对象不含 `updated_at`（§6.1）。
 
 其 storage owner、唯一键、winner projection、exact retry 与拒绝事务由
 [`../models/actor-private-effects.md` §3.4](../models/actor-private-effects.md#34-read-cursor) 统一闭合；§6.5 只定义 merge 比较顺序。
@@ -328,8 +324,8 @@ position 的准入只看已提交坐标，不看 `read_scope` 容器：position 
 跨设备已读同步流程：
 
 1. 设备本地读到某个 read_scope 的位置后，author 并签名完整 actor-private `ak.read_cursor.advance`，以 `{"event": EventEnvelope}` 原样提交到 `POST /_arkret/self/actor-private-events`。响应的 `marker` 是首次接纳时的胜出游标，包括接纳为 no-op 的候选，精确重试重放该快照。设备读到该位置的时间由信封 `created_at` 承载（§6.1），payload 内不存在第二份时间字段。
-2. Station / Station sync surface 只向同一 principal 的授权设备返回该 read cursor，可通过 `account_data` 或 `receipts` stream 增量同步。下发形态是 `ak.read_cursor.update` device message，其 content MUST 是 `ak.schema.read_cursor_update.v1`（`device-message.schema.json#/$defs/read_cursor_update_content`）：按 §6.5 胜出的 advance 的派生投影，`updated_at` 取该 advance 的信封 `created_at`；它不是 `ak.schema.read_cursor.v1` 对象，MUST NOT 以该 schema id 自述。
-3. 每个设备按 §6.5 规则合并同一 read_scope 的 marker，重新派生本地 notification state、unread count 和 push suppression state。
+2. 归属站以 `ak.read_cursor.update` 发送 `ak.schema.read_cursor_update.v1`。仅在已认证本人面接受归属 Station 内部物化的消息，核对当前会话、归属站、完整收件账号、设备、内容 actor 与有效期。内容中的 device_id 属于胜出作者。updated_at 只投影胜出信封的 created_at。
+3. 对同一身份按 winner_sequence 数值取高者，忽略低者。同序比较公共投影（排除载体包装），相同去重，不同则隔离并强制用本人列表新切面核对，仍冲突须停止应用并报告。不得按到达时间、HLC 或 updated_at 猜测。新端或基线丢失时先接续认证投递，再从 `GET /_arkret/self/read-cursors` 首页取完整冻结切面，逐身份合并期间更新。缺行不删除已有更新，旧回执不是基线。掉线、投递过期或连续性不明重读列表，分页过期丢弃残页重开，账号或会话切换丢弃旧分页。列表不替代账号订阅检查点。保留胜者但不能确定未读范围时保持待核，不清零、不回退、不跨越历史下限。
 4. 派生 notification 的 `state=read/unread` 不得作为共享 Realm 事实写回；需要公开已读回执时，必须使用 Realm policy 允许的 `ak.receipt.read` ephemeral / receipt stream，并与 private read cursor 分开授权。
 5. 当 read cursor 指向的 target event 对某设备不可见、缺失或被 redacted，客户端 MUST 保留 read cursor 但把对应 projection 标记为 `target_missing` / `redacted`，不得回退到更早 read cursor 造成未读计数反弹。
 

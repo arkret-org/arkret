@@ -110,7 +110,9 @@ def attachment_receive_vector(coordinate, root, body_context, outer, signer, gra
         descriptors.append(descriptor)
         objects.append({"context": context, "key_hex": key.hex(), "plaintext_hex": plain.hex(),
                         "aad_hex": associated.hex(), "ciphertext_base64url": b64(ciphertext)})
-    block = {"kind": "ak.content.text", "body": "authorized parent body", "format": "plain", "attachments": descriptors}
+    block = {"kind": "ak.content.composite", "body": "authorized parent body",
+             "parts": [{"kind": "ak.content.file", "body": "attachment", "filename": f"part-{i}.txt",
+                        "attachment": descriptor} for i, descriptor in enumerate(descriptors)]}
     context = {**body_context, "content_key_salt": b64(bytes([174]) * 32)}
     body_key = content_key(root, context)
     envelope = {"version": "1.0", "content_type": "application/vnd.arkret.message+json", "encryption_profile": SCHEME,
@@ -130,7 +132,7 @@ def attachment_receive_vector(coordinate, root, body_context, outer, signer, gra
     selected["entries"] = []
     for index, (path, key) in enumerate([
             ("/payload/encrypted_content", body_key),
-            ("/payload/encrypted_content/attachments/0", bytes.fromhex(objects[0]["key_hex"]))]):
+            ("/payload/encrypted_content/parts/0/attachment", bytes.fromhex(objects[0]["key_hex"]))]):
         selector = {"kind": "content_key", "source_event_id": original["event_id"], "content_path": path}
         selected["entries"].append({"selector": selector, "sealed_key_base64url": b64(hpke_seal(
             bytes([180 + index]) * 32, recipient_public, grant_header(selected, selector), key))})
@@ -138,7 +140,7 @@ def attachment_receive_vector(coordinate, root, body_context, outer, signer, gra
             "original": original, "primitive_transcript_hex": transcript.hex(),
             "primitive_signature_base64url": b64(signer.sign(transcript)),
             "parent_context": context, "parent_plaintext": block, "grant": selected, "objects": objects,
-            "expected_selected_path": "/payload/encrypted_content/attachments/0"}
+            "expected_selected_path": "/payload/encrypted_content/parts/0/attachment"}
 
 
 def backup_source_encoding(outer, producer, signer, method, body, metadata, plaintexts, service_method):
