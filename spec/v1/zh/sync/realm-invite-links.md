@@ -3,7 +3,7 @@ title: Realm Invite Links
 status: candidate
 normative: true
 stability: v1
-updated: 2026-11-12
+updated: 2026-12-19
 ---
 
 链接接受在同一接纳事务保留本次加入与原链接定义及使用记录的关联。按 [当前状态 §2.3](./current-state.md) 独立核验创建者身份披露，转发者不成为创建者。
@@ -40,17 +40,17 @@ tok MUST 只在HTTPS fragment内；客户端读取后 MUST 清理地址栏。lan
 
 `ak.realm_invite_link.create` 是正常producer-signed Realm Event。创建权是独立登记的管理权限；普通定向邀请权不自动产生多次可转发链接创建权。payload中的public_key、expires_at、max_use_count均必填、接纳后不可修改；expires_at使用canonical UTC timestamp，max_use_count为正整数，不允许null／0／缺省表示无限。
 
-产品默认选择7天、1次，并在签名前明确显示。Realm policy bundle中的 `invite_link_limits` 是生成限制：max_lifetime_seconds默认2592000且不得小于60，max_use_count_per_link默认1000且必须为正整数；创建寿命不得短于60秒，也不得超过该cut上的最大寿命。客户端使用既有Event可信时间窗口；治理方必须在接纳时确认尚未过期，且expires_at相对创建Event.created_at的寿命满足限制。超限拒绝，不修改已签payload。限制只约束新创建，不悄悄延长、缩短或增减已接纳链接；当前加入策略仍逐次生效。
+产品默认选择7天、1次，并在签名前明确显示。Realm policy bundle中的 `invite_link_limits` 是生成限制：`max_lifetime_ms` 默认 2592000000，取值范围为 60000 至 4294967295000 毫秒，max_use_count_per_link默认1000且必须为正整数；创建寿命不得短于60秒，也不得超过该cut上的最大寿命。客户端使用既有Event可信时间窗口；治理方必须在接纳时确认尚未过期，且expires_at相对创建Event.created_at的寿命满足限制。超限拒绝，不修改已签payload。限制只约束新创建，不悄悄延长、缩短或增减已接纳链接；当前加入策略仍逐次生效。
 
 创建Event、冻结定义与active生命周期 MUST 在同一个StreamCommit事务中持久化。得到真实accepted Commit前客户端 MUST NOT 将链接显示为可用。精确重试保留原Event与seed，不重新发钥。服务端只能读取公钥及授权定义，不能恢复链接秘密；丢失秘密后由有权管理者撤销旧链接、创建新链接。替换不另定义rotate alias，旧撤销必须先获得终局确认。
 
 ## 4. 持有证明与账号确认
 
-public_key是原创建Event冻结的32-byte Ed25519公钥；不是DID verification method，也不得代替账号producer key。链接持有证明使用既有Ed25519／SHA256／RFC8785密码原语；closed proof携signature_algorithm、transcript_digest、signature，不虚构verification_method。
+public_key是原创建Event冻结的32-byte Ed25519公钥；不是DID verification method，也不得代替账号producer key。链接持有证明使用既有Ed25519／SHA256／RFC8785密码原语；[持有证明](../../artifacts/schemas/realm-invite-link.schema.json#/$defs/proof) 只携带 `signature_algorithm` 和 `signature`，验证方根据用途和完整账号重建签名输入。
 
-接受transcript是 `utf8("ak.realm_invite_link.accept_proof.v1\n") || canonical_json({realm_id,realm_invite_link_id,subject_account_id,request_id,audience:"arkret.realm_invite_link.accept"})`。preview／prepare使用独立 `ak.realm_invite_link.preview_proof.v1` context及 `arkret.realm_invite_link.preview` audience，绑定相同完整目标与请求身份；它不能成为接受证明。只有对应current链接定义的公钥可以验证证明。
+接受transcript是 `utf8("ak.realm_invite_link.accept_proof.v1\n") || canonical_json({realm_id,realm_invite_link_id,subject_account_id,request_id,audience:"arkret.realm_invite_link.accept"})`。preview 使用独立 `ak.realm_invite_link.preview_proof.v1` context及 `arkret.realm_invite_link.preview` audience，绑定相同完整目标与请求身份；它不能成为接受证明。只有对应current链接定义的公钥可以验证证明。prepare 仅获取权威材料，MUST NOT 在 intent 中携带 link_proof。
 
-`ak.realm_invite_link.accept` payload必须携realm_invite_link_id、subject_account_id、request_id、link_proof。subject_account_id MUST 逐字等于envelope.actor_id的完整account分量，普通账号producer proof覆盖包含link_proof的完整Event。持有证明不能转移至另一账号、另一Station、另一链接、另一Realm或另一用途。仅持有账号签名或仅持有链接证明都不足。
+`ak.realm_invite_link.accept` 的 [payload](../../artifacts/schemas/realm-invite-link.schema.json#/$defs/accept_payload) 必须携带 `realm_invite_link_id`、`request_id` 和 `link_proof`。签名输入及使用记录中的 `subject_account_id` MUST 取自 `envelope.actor_id` 的完整账号分量，MUST NOT 在接受载荷中重复携带。普通账号 producer proof 覆盖包含 link_proof 的完整 Event。持有证明不能转移至另一账号、另一Station、另一链接、另一Realm或另一用途。仅持有账号签名或仅持有链接证明都不足。
 
 策略要求申请人出示入群证明时，申请人 MUST 在签署接受 Event 前把 `gate_proofs[]` 放在
 `link_proof` 同级。它复用普通成员 join 的数组、上限与逐 gate 校验规则，申请人签名覆盖完整 payload。
