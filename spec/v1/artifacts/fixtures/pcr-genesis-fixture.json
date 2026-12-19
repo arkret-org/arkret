@@ -148,19 +148,6 @@
       "expected": "identity_creation_lease_fenced_zero_writes"
     },
     {
-      "name": "single_use_challenge_distinguishes_terminal_states",
-      "attempts": [
-        "expired_unconsumed",
-        "consumed_different_canonical_digest",
-        "consumed_exact_successful_replay"
-      ],
-      "expected": [
-        "identity_creation_challenge_expired",
-        "identity_creation_challenge_already_consumed",
-        "return_recorded_outcome"
-      ]
-    },
-    {
       "name": "client_rejects_echo_or_post_read_mismatch",
       "mutations": [
         "account_subject",
@@ -173,38 +160,58 @@
       "expected": "fail_closed_before_sign_or_adopt"
     },
     {
-      "name": "challenge_issuance_independent_from_renewal",
+      "name": "lease_lost_before_freeze",
+      "initial_state": "active",
       "attempts": [
-        "acquisition_then_immediate_challenge",
-        "renewal_then_immediate_first_challenge",
-        "renewal_budget_exhausted_but_issuance_budget_available",
-        "concurrent_new_issuances",
-        "same_holder_new_fence_within_issuance_window"
+        "expired_while_waiting_for_lock",
+        "stale_fence",
+        "holder_displaced",
+        "wrong_lease_id"
       ],
-      "expected": [
-        "issued_without_lease_extension",
-        "issued_without_lease_extension",
-        "issued_without_lease_extension",
-        "one_issued_one_rate_limited_zero_partial_writes",
-        "rate_limited"
-      ]
+      "expected": {
+        "http_status": 409,
+        "code": "failed_precondition",
+        "extensions": {
+          "reason_code": "identity_creation_lease_fenced"
+        },
+        "writes": 0,
+        "registry_requests": 0
+      }
     },
     {
-      "name": "challenge_ttl_and_current_execution_authority_are_independent",
-      "attempts": [
-        "challenge_expires_after_issuing_handoff_and_lease",
-        "same_binding_fresh_handoff_reuses_live_proof",
-        "old_proof_without_current_live_lease",
-        "lock_wait_crosses_lease_or_handoff_expiry",
-        "canonical_zero_length_ttl"
+      "name": "replace_bearer_without_resigning",
+      "initial_state": "active",
+      "mutation": "valid_fresh_handoff_and_dpop",
+      "unchanged": [
+        "account_subject",
+        "holder_jkt",
+        "audience_id",
+        "identity_creation_lease_id",
+        "lease_fence",
+        "canonical_request_bytes"
       ],
-      "expected": [
-        "valid_independent_ttl_at_most_300_seconds",
-        "same_transcript_no_new_issuance",
-        "reject_before_registry_io",
-        "reject_without_issuance",
-        "reject_without_issuance"
-      ]
+      "expected": "freeze_without_new_root_signature"
+    },
+    {
+      "name": "different_bytes_after_freeze",
+      "initial_state": "reserved",
+      "mutation": "different_canonical_bytes_same_reservation",
+      "expected": {
+        "http_status": 409,
+        "code": "duplicate_conflict",
+        "writes": 0
+      }
+    },
+    {
+      "name": "completed_exact_replay",
+      "initial_state": "completed",
+      "retry": "original_consumed_unexpired_unrevoked_handoff_same_holder_fresh_dpop_same_canonical_bytes",
+      "expected": {
+        "response": "original_account_register_response_body",
+        "external_requests": 0,
+        "new_grants": 0,
+        "registration_writes": 0
+      }
     }
   ],
   "frozen_reservation_barrier_cases": [
@@ -641,7 +648,7 @@
     "device_key_digest": {
       "expected": "sha256:7826c7b7b276671e4e5c5c3bc07f7baf97b4f3bd6c46f89a389c9abb391aef96",
       "preimage_utf8": "z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd",
-      "rejected_reason": "digesting the whole did:key URI is noncanonical; the receipt binds the bare multikey",
+      "rejected_reason": "digesting the whole did:key URI is noncanonical; hash the bare multikey",
       "noncanonical_expected": "sha256:ef9b53055830b478d663ad000e5df0ac756d3a128b50d61cfe44d93e0e61a379",
       "noncanonical_preimage_utf8": "did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd",
       "source_pointer": "/founding_device_descriptor/device_public_key_did",
@@ -653,24 +660,7 @@
       "source_pointer": "/founding_device_descriptor/hpke_key",
       "transform": "none; the canonical multikey exactly as carried"
     },
-    "carrier_rule": "the descriptor carries the keys and MUST NOT carry either digest; the receipt carries the digests because it carries no raw key"
-  },
-  "challenge_issuance_contract": {
-    "budget_key": [
-      "account_id",
-      "audience",
-      "holder_jkt"
-    ],
-    "window_seconds": 60,
-    "window_max_successes": 1,
-    "hour_max_successes": 12,
-    "maximum_ttl_seconds": 300,
-    "renews_lease": false,
-    "consumes_renewal_quota": false,
-    "clips_expiry_to_execution_authority": false,
-    "exact_replay_counts": false,
-    "same_binding_reauthentication_reuses_proof": true,
-    "lease_fence_changes_reset_budget": false
+    "carrier_rule": "the descriptor carries the keys and MUST NOT carry either digest; both digests are derived locally from the original keys"
   },
   "principal_registration_anchor_evidence": {
     "vector_id": "ak.vector.identity.pcr_genesis.v1",

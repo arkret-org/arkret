@@ -3071,7 +3071,7 @@
       "applies_to_fixtures": [
         "pcr-genesis-fixture.json"
       ],
-      "description": "Identity-creation saga crash/resume, lease fencing, independent holder-scoped challenge issuance budget and TTL, same-binding reauthentication proof reuse, lock-wait expiry, single-use terminal-state separation, exact replay, client echo validation, signed account binding and post-registration did:webvh history verification.",
+      "description": "Single-submit registration saga crash recovery, pre-freeze lease fencing and lock-wait expiry, same-holder handoff replacement without re-signing, conflicting canonical bytes, completed exact replay with fresh DPoP, client echo validation and post-registration did:webvh history verification.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/pcr-genesis-fixture.json"
       ]

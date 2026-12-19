@@ -3214,29 +3214,11 @@
       "status": "active"
     },
     {
-      "code": "identity_creation_challenge_already_consumed",
-      "applies_to": [
-        "identity_creation",
-        "service_call"
-      ],
-      "description": "The identity-binding challenge was already consumed and the request is not a byte-identical replay whose canonical request digest matches the stored successful outcome. The Account Authority MUST reject it before any state transition; an exact replay returns the recorded outcome instead of this code.",
-      "status": "active"
-    },
-    {
-      "code": "identity_creation_challenge_expired",
-      "applies_to": [
-        "identity_creation",
-        "service_call"
-      ],
-      "description": "The persisted identity-binding challenge expired before first successful consumption. The Account Authority MUST reject before publishing the DID operation or relaying PCR genesis, and the client must obtain a fresh challenge for the same frozen draft.",
-      "status": "active"
-    },
-    {
       "code": "identity_creation_lease_fenced",
       "applies_to": [
         "identity_creation"
       ],
-      "description": "The identity-creation lease fence is no longer current. A stale holder cannot publish or complete the frozen account/principal registration.",
+      "description": "Registration failed_precondition (409): missing or expired execution lease before freeze, lease identity mismatch, stale fence or displaced holder. Expiry alone does not invalidate a frozen reservation.",
       "status": "active"
     },
     {
@@ -4004,7 +3986,7 @@
         "auth_decision",
         "service_call"
       ],
-      "description": "A runtime key-pairing or session-grant proof (DID `assertionMethod` signature, agent_key_proof transcript, etc.) failed signature verification, transcript binding, or `proof_kind` check. Distinct from `signature_invalid` in that the wire shape was syntactically valid but the proof semantics did not bind to the expected principal / nonce / audience. See zh/identity/key-management.md §3.6.2. For issue_recovery_completion_grant only, paired with HTTP 401 reauthentication_required, it exclusively means the issuer has serialized against all first acceptances, found no accepted or unresolved operation and confirmed the exact frozen PoP expired; no old-body first acceptance may follow. It permits same-holder client CAS replacement of only the PoP and request digest, with fresh authentication still mandatory. Other proof or current-eligibility errors must not emit this combination. See zh/identity/security-transactions.md section 2.3.",
+      "description": "A runtime key-pairing or session-grant proof (DID `assertionMethod` signature, agent_key_proof transcript, etc.) failed signature verification, transcript binding, or `proof_kind` check. Distinct from `signature_invalid` in that the wire shape was syntactically valid but the proof semantics did not bind to the expected principal / nonce / audience. See zh/identity/key-management.md §3.6.2. For issue_recovery_completion_grant only, paired with HTTP 401 reauthentication_required, it exclusively means the issuer has serialized against all first acceptances, found no accepted or unresolved operation and confirmed the exact frozen PoP expired; no old-body first acceptance may follow. It permits same-holder client CAS replacement of only the PoP and request digest, with fresh authentication still mandatory. Other proof or current-eligibility errors must not emit this combination. See zh/identity/security-transactions.md section 2.3. For registration, signature_invalid (401) with this reason identifies an invalid control proof or anchor binding.",
       "status": "active"
     },
     {

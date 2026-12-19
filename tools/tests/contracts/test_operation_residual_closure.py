@@ -126,6 +126,32 @@ class OperationResidualClosureTest(unittest.TestCase):
         self.assertIn("GET ak.self.committed_event.delivery_status.resource.get.v1", text)
         self.assertNotIn("pending_delivery_count", text)
 
+    def test_single_submit_registration_closes_replay_contract(self) -> None:
+        fixture = load("fixtures/pcr-genesis-fixture.json")
+        mappings = load("registry/operations-error-mapping.json")
+        errors = load("registry/error-code-registry.json")
+        for artifact in (fixture, mappings, errors):
+            self.assertNotIn("identity_creation_challenge_", json.dumps(artifact))
+        saga_vector = next(row for row in load("registry/vector-registry.json")["vectors"]
+                           if row["vector_id"] == "ak.vector.identity.registration_saga.v1")
+        self.assertNotIn("challenge", saga_vector["description"].lower())
+        self.assertNotIn("challenge_issuance_contract", fixture)
+        cases = {row["name"]: row for row in fixture["registration_saga_cases"]}
+        self.assertNotIn("challenge", json.dumps(cases))
+        self.assertEqual(cases["lease_lost_before_freeze"]["expected"], {
+            "http_status": 409, "code": "failed_precondition",
+            "extensions": {"reason_code": "identity_creation_lease_fenced"},
+            "writes": 0, "registry_requests": 0,
+        })
+        self.assertEqual(cases["replace_bearer_without_resigning"]["expected"],
+                         "freeze_without_new_root_signature")
+        self.assertEqual(cases["different_bytes_after_freeze"]["expected"],
+                         {"http_status": 409, "code": "duplicate_conflict", "writes": 0})
+        self.assertEqual(cases["completed_exact_replay"]["expected"], {
+            "response": "original_account_register_response_body",
+            "external_requests": 0, "new_grants": 0, "registration_writes": 0,
+        })
+
     def test_abandonment_has_no_preceding_challenge_contract(self) -> None:
         forbidden = "issue_identity_abandonment_challenge"
         self.assertNotIn(forbidden, json.dumps(self.contract))
