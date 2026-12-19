@@ -7,7 +7,7 @@
 
 # Arkret
 
-Arkret 是面向个人、组织和 AI Agent 的自托管联邦协作协议。不同站点的用户可以一起聊天、管理任务和共同编辑文档。协议站和 v1 候选规范由本仓库维护。
+Arkret 是面向个人、组织和 AI Agent 的自托管联邦协作协议。不同站点的用户可以一起聊天和管理任务。协议站和 v1 候选规范由本仓库维护。
 
 [协议站](https://arkret.org) · [中文规范](./spec/v1/zh/index.md) · [机器可读规范](./spec/v1/artifacts/)
 
@@ -21,6 +21,7 @@ Arkret 是面向个人、组织和 AI Agent 的自托管联邦协作协议。不
 | [codmin](https://github.com/arkret-org/codmin) | 管理员使用的 Web 控制台，用于管理站点和账号服务。 |
 | [flagon](https://github.com/arkret-org/flagon) | 目录服务，供用户搜索公开的协作域。 |
 | [floria](https://github.com/arkret-org/floria) | 推送网关，向设备投递通知。 |
+| [cadra](https://github.com/arkret-org/cadra) | 可独立部署的可选媒体服务，用于在明确授权的范围内录制通话音频。 |
 | [chime](https://github.com/arkret-org/chime) | 客户端通知库，用于注册推送设备和设置通知偏好。 |
 | [arkret-rust-sdk](https://github.com/arkret-org/arkret-rust-sdk) | Rust SDK，提供协议类型、校验和 HTTP 客户端。 |
 | [garth](https://github.com/arkret-org/garth) | 共享客户端引擎，处理会话、事件发送和同步。 |
