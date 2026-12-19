@@ -2167,7 +2167,7 @@
       "code": "unsupported_feature",
       "http_status": 501,
       "scope": "both",
-      "description": "A required protocol feature is not supported. It also carries the per-item rejection for a structurally valid Event whose producer class or wire feature has no admissible v1 form, such as an rfc9420.proposal decoded to an unsupported RFC 9420 sender class or Proposal type (mls-proposal-admission-registry.json); that case MUST NOT be reported as schema_violation. Dual-registered as a reason_code for the event_envelope scope (see reason_codes[]).",
+      "description": "A required protocol feature is not supported. It also carries the per-item rejection for a structurally valid Event whose producer class or wire feature has no admissible v1 form, such as a referenced rather than inline Proposal in an MLS Commit; that case MUST NOT be reported as schema_violation. Dual-registered as a reason_code for the event_envelope scope (see reason_codes[]).",
       "type_uri": "https://arkret.org/problems/unsupported_feature",
       "title": "Unsupported feature",
       "status": "active"
@@ -5123,7 +5123,7 @@
         "feature_discovery",
         "event_envelope"
       ],
-      "description": "Implementation does not advertise the feature requested; caller SHOULD downgrade or pick another peer. At event_envelope scope it is the per-item reason_code for a structurally valid Event whose wire feature or producer class has no admissible v1 form, including an rfc9420.proposal whose decoded RFC 9420 sender class or Proposal type is a status=unsupported row of mls-proposal-admission-registry.json. Dual-registered with the top-level service code.",
+      "description": "Implementation does not advertise the feature requested; caller SHOULD downgrade or pick another peer. At event_envelope scope it is the per-item reason_code for a structurally valid Event whose wire feature or producer class has no admissible v1 form, including an MLS Commit carrying ProposalOrRef::Reference. Dual-registered with the top-level service code.",
       "status": "active"
     },
     {

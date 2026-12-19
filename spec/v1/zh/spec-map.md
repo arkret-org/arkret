@@ -3,7 +3,7 @@ title: Spec Map
 status: candidate
 normative: false
 stability: v1
-updated: 2026-07-13
+updated: 2026-12-19
 see_also:
   - index.md
   - conformance/normative-language.md
@@ -119,6 +119,7 @@ see_also:
 | --- | --- |
 | `index.md` | 项目定位、设计目标、规范入口。 |
 | `spec-map.md` | 本文，按协议平面组织阅读路径。 |
+| [`overview/quickstart.md`](./overview/quickstart.md) | 用报文示例核对签名、接纳与当前状态。 |
 | `overview/architecture.md` | 顶层架构、Station 部署形态、部署拓扑、信任边界。 |
 | `overview/protocol-layers.md` | Kernel、Collaboration Base 与 Extension 的协议边界、依赖方向和演进规则。 |
 | `overview/current-model.md` | Strand、track、Board、List 与内置页面的统一模型说明。 |
@@ -173,6 +174,7 @@ see_also:
 
 | 文档 | 内容 |
 | --- | --- |
+| [`authz/managed-governance.md`](./authz/managed-governance.md) | Realm 用户、个人 Agent 与 Applet 的精细治理、管理审批及 Service 来源链。 |
 | `authz/capabilities.md` | Capability、delegation、revocation、claim 条件。 |
 | `authz/owned-agent-authority.md` | 自有 Agent 显式受限来源、主人当前权限上界、共享 quota、主人撤回及管理员禁令。 |
 | `sync/authority-commit-log.md` | Authority commit、独立 stream、治理 Station 轮换与 handoff。 |
@@ -281,9 +283,3 @@ see_also:
 - principal/actor-private data type 的基础存储、寻址、加密与 merge primitive 放入 `models/account-data.md`；具体字段语义留在功能域消费方文档，并统一登记 `account-data-key-registry.json`。
 - 新业务能力优先做 profile，例如 Agent、Applet、WebRTC。
 - 不要把服务部署角色写成身份主体；不要把 UI 投影写成真相源。
-
-- [Realm用户、Agent与Applet精细治理](./authz/managed-governance.md)
-
-`authz/managed-governance.md`：Realm 用户、个人 Agent 与 Applet 的精细治理、管理审批及 Service 来源链。
-
-Realm 邀请链接的唯一正式定义：[sync/realm-invite-links.md](./sync/realm-invite-links.md)，包含创建、持有证明、账号接受、撤销和计次。

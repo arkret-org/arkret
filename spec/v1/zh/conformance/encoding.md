@@ -74,7 +74,7 @@ Event、StreamCommit、handoff 与 snapshot 的 ID 都从各自 canonical body
 先验证 closed schema，再移除对象自身 ID 和签名字段，最后对 canonical JSON 求摘要。
 
 预映射内**不得承诺 Event 标识**：自身标识与同一原子单元内的兄弟标识都会让摘要的原像包含该摘要自身的函数，按构造不可满足。唯一允许的两类例外是 envelope omission 与 forward declaration，且必须逐条登记在
-[`preimage-identity-exemption-registry.json`](../../../../tools/data/registries/preimage-identity-exemption-registry.json)。**封闭例外清单**：下表是该 registry 的封闭列表投影，两侧 MUST 同批更新：
+[`tools/data/registries/preimage-identity-exemption-registry.json`](../../../../tools/data/registries/preimage-identity-exemption-registry.json)。**封闭例外清单**：下表是该 registry 的封闭列表投影，两侧 MUST 同批更新：
 
 本规则的机器管辖面是 `event-envelope.schema.json#` 根与
 `event-kind-registry.json` 全部 `payload_schema_ref` 的 JSON Pointer 级 `$ref` 传递闭包；

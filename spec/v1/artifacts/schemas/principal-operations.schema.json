@@ -408,27 +408,6 @@
         }
       ]
     },
-    "sidecar_stream_head": {
-      "type": "object",
-      "required": [
-        "create_event_id",
-        "authority_event_ids"
-      ],
-      "properties": {
-        "create_event_id": {
-          "$ref": "#/$defs/event_id"
-        },
-        "authority_event_ids": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/event_id"
-          },
-          "uniqueItems": true,
-          "description": "Sorted ownership, Agent lifecycle, authorization, Realm participation and key-readiness refs. Sidecar selection refs are forbidden."
-        }
-      },
-      "additionalProperties": false
-    },
     "sidecar_create_event": {
       "allOf": [
         {

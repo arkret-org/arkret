@@ -34,7 +34,7 @@ updated: 2026-05-25
 
 ### 1.2 生成视图（Generated）
 
-所有生成视图的完整清单、归属角色与派生来源以 `artifacts/registry/registry-manifest.json`（`source_role="generated"`、`generated_from`、`generated_by`）和 `contract-registry.json#derived_registry_views` 为唯一机器真源，**不得直接手工编辑**（含由 `contract-registry.json` 直接派生的注册表视图、由 `profiles/conformance-profiles.json#/profile_requirements` 派生的 `profiles-dependency-graph.json`，以及由 `artifact_pipeline.py` 派生的报告视图）。任何 drift 会在 `python tools/artifact_pipeline.py check` 中阻塞发布门禁。
+所有生成视图的完整清单、归属角色与派生来源以 `artifacts/registry/registry-manifest.json`（`source_role="generated"`、`generated_from`、`generated_by`）和 `contract-registry.json#derived_registry_views` 为唯一机器真源，**不得直接手工编辑**（含由 `contract-registry.json` 直接派生的注册表视图，以及由 `artifact_pipeline.py` 派生的报告视图）。任何 drift 会在 `python tools/artifact_pipeline.py check` 中阻塞发布门禁。
 
 ### 1.3 同源生成 / 手工同步矩阵（normative）
 
@@ -65,7 +65,7 @@ python -m tools.artifact_lint                # 单独运行跨构件 lint
 python tools/artifact_pipeline.py check      # 对照 catalog 检查派生视图 + 调用 artifact_lint
 ```
 
-`generate` 重写 `registry-manifest.json` 登记的派生注册表视图（含 `profiles-dependency-graph.json`）及报告视图。`check` 对每个派生文件做精确字符串对比，
+`generate` 重写 `registry-manifest.json` 登记的派生注册表视图及报告视图。`check` 对每个派生文件做精确字符串对比，
 然后调用 `python -m tools.artifact_lint`。lint 的覆盖范围：
 
 - 注册表内部交叉引用一致性（event_kind ↔ schema、operation ↔ surface group ↔ profile 等）
@@ -87,7 +87,7 @@ JSON Schema 只验证 wire object 的结构层。一个标准 Event 只有在同
 
 ## 3. CI 与发布运行器分工
 
-发布门禁运行器（`python tools/release_gate.py` / `tools/data/registries/release-tool-manifest.json`）负责执行 `artifact_pipeline.py check`、`node site/scripts/crossref-check.mjs` 与协议工具自测；外围 CI 步骤（如依赖安装、站点打包与公共目录快照构建、产物归档）负责运行环境与部署产物检查，二者职责各自登记、不以重复执行或省略既有门禁掩盖差异。任何修改 `contract-registry.json`、schemas、fixtures、OpenAPI、profile 或 conformance vector 的变更，都 MUST 先通过 `python tools/artifact_pipeline.py check`、`node site/scripts/crossref-check.mjs` 与 `python -m tools.checks.check_artifact_determinism`；不得以手工更新 generated registry 替代 pipeline。
+发布门禁运行器（`python tools/release_gate.py` / `tools/data/release-tool-manifest.json`）负责执行 `artifact_pipeline.py check`、`node site/scripts/crossref-check.mjs` 与协议工具自测；外围 CI 步骤（如依赖安装、站点打包与公共目录快照构建、产物归档）负责运行环境与部署产物检查，二者职责各自登记、不以重复执行或省略既有门禁掩盖差异。任何修改 `contract-registry.json`、schemas、fixtures、OpenAPI、profile 或 conformance vector 的变更，都 MUST 先通过 `python tools/artifact_pipeline.py check`、`node site/scripts/crossref-check.mjs` 与 `python -m tools.checks.check_artifact_determinism`；不得以手工更新 generated registry 替代 pipeline。
 
 ### 3.1 下游同步约定（normative）
 

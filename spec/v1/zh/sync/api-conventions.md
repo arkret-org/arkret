@@ -437,7 +437,7 @@ Problem `type` URI 的 `{code}` 尾段与批处理/联邦响应中的逐项 `rea
 - 错误语义必须使用单一标准 code。若请求体过大使用 `payload_too_large` / 413；若配额策略拒绝使用 `quota_exceeded` / 403。
 - `revision_stale` / 409 表示服务可用但本地因果前沿落后，客户端可等待或 backfill；服务故障、维护或无法追赶 checkpoint 时使用 `temporarily_unavailable` / 503 并 SHOULD 返回 `Retry-After`。
 - 格式错误的 cursor 使用 `param_invalid` / 400；格式正确但已过期的 cursor 使用 `cursor_expired` / 410。
-- `unsupported_feature` 用于 active 标准 kind 的 Event 结构合法、但其已登记 wire 特性或 producer 类在 v1 支持矩阵中为 unsupported（例如 `rfc9420.proposal` 解码出的 RFC 9420 sender class 或 Proposal 类型，见 [`artifacts/registry/mls-proposal-admission-registry.json`](../sync/authority-commit-log.md)）。current-v1 Event 没有通用 `requirements` / `critical_extensions` carrier；顶层出现它们属于 `schema_violation`，不得伪装成 feature negotiation。`unsupported_event_kind` 用于该实现声明 profile 不接收的 active 标准 `ak.*` Event kind。三种情形不得互相替代。
+- `unsupported_feature` 用于 active 标准 kind 的 Event 结构合法、但其已登记 wire 特性或 producer 类在 v1 支持矩阵中为 unsupported（例如 MLS Commit 使用 Proposal 引用而非内联内容，见[加密与审计](../crypto-media/encryption-and-audit.md)）。current-v1 Event 没有通用 `requirements` / `critical_extensions` carrier；顶层出现它们属于 `schema_violation`，不得伪装成 feature negotiation。`unsupported_event_kind` 用于该实现声明 profile 不接收的 active 标准 `ak.*` Event kind。三种情形不得互相替代。
 - `conflict` / 409 是抽象 base code；实现 SHOULD 返回 [`error-code-registry.json`](../../artifacts/registry/error-code-registry.json) 中 `http_status=409` 的更精确 code。本文不维护并行穷尽清单；示例包括 `cas_conflict`、`dependency_missing`、`duplicate_conflict`、`revision_stale`、`state_mismatch`。
 - 加密 envelope 的本地完整性拒绝原因（`aad_digest_mismatch` / `payload_digest_mismatch`）的 canonical 定义在 [`error-code-registry.json`](../../artifacts/registry/error-code-registry.json)；它们判定的 AAD 与 payload 绑定见 [`../crypto-media/encryption-and-audit.md` §2.3](../crypto-media/encryption-and-audit.md) 与 §2.8。
 
@@ -503,6 +503,10 @@ Applet transaction push 的幂等记录（[`applet-integration.md` §7.3](../ext
 - **committed replication 的未完成位置（normative）**：本例外仅细化 [`federation.md` §4.1.1](./federation.md#411-realm-fanout-目标集合与持久-intentnormative) 已登记的缺口恢复。逐项 `rejected`／`dependency_missing` 表示该复制位置尚未完成，不是首次耐久终局；接收方 MUST 在已验证缺口补齐后允许按原完整 body／canonical-hash identity 重试该未完成位置，MUST NOT 将临时缺依赖永久缓存成阻止恢复的终局。每次仍先验 Federation §3.2 的当前 transport、origin binding、schema 与授权；没有复制权时不能借缺口恢复查询后继历史或绕过撤销。原 `stored|duplicate` 位置不重新写业务状态，在 exact signature/key/basis 不变时仍返回原逐项结果（首次 Stored 保持 Stored）；已有幂等记录与首次耐久成功结果继续遵守§6.1。sender MUST 保留原全量 body、数组顺序和 source Event/Commit，不得删除已成功项构造 partial retry。该例外不扩张到其它拒绝、authority_forward、registered_atomic_unit 或 self submit。
 
 ## 7. Cursor（统一不透明 token）
+
+[query.schema.json](../../artifacts/schemas/query.schema.json) 的 `search_request_body.time_range` 按结果的
+`created_at` 过滤。省略整个范围表示不限制时间。给出时至少指定一个 UTC 毫秒时间戳，
+`not_before` 含边界，`expires_at` 不含边界，缺少的一端无界。双端必须严格递增，否则拒绝请求。
 
 > **Scope（normative）**：本节只定义 cursor 在 HTTP/JSON binding 上的**使用契约**——出现位置、`cursor_kind` 语义、分页方向（`before` / `after` / `prev_cursor` / `next_cursor`）与不透明性约束;cursor 的内部 canonical 结构、字段 schema、编码与 TTL 硬上限数值见 [`encoding.md` §8](../conformance/encoding.md) 与 [`cursor.schema.json`](../../artifacts/schemas/cursor.schema.json)。
 >

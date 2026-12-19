@@ -145,6 +145,13 @@ class ArtifactProseSectionRefGateTest(unittest.TestCase):
         self.assertIn("contract-registry.json", errors[0])
 
 
+class ProseFilenameTest(unittest.TestCase):
+    def test_filename_label_must_match_link(self):
+        from tools.artifact_lint.prose_lint import lint_file
+        with MutateFile(PROFILES, "](", "](#anchor) [`retired.json`]("):
+            self.assertTrue(any(item.code == "LK002" for item in lint_file(PROFILES)))
+
+
 class ProsePlainTextSectionRefGateTest(unittest.TestCase):
     """`<page> §N` written as plain prose was checked by nothing.
 

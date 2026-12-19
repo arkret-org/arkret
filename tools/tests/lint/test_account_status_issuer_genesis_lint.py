@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
 
 from tools.artifact_lint import account_status_issuer as gate
+from tools.artifact_lint.core import schema_validator
 
 
 def _fixture() -> dict:
@@ -55,10 +56,7 @@ class AccountStatusIssuerGenesisLintTest(unittest.TestCase):
         self.assertTrue(any("transcript drift" in error for error in self.run_gate(body)))
 
     def test_wire_schema_rejects_retired_time_in_signed_record(self) -> None:
-        import jsonschema
-        schema = json.loads(gate.SCHEMA_PATH.read_text(encoding="utf-8"))
-        resolver = jsonschema.RefResolver(base_uri=gate.SCHEMA_PATH.resolve().as_uri(), referrer=schema)
-        validator = jsonschema.Draft202012Validator({"$ref": "#/$defs/account_status_record"}, resolver=resolver)
+        validator = schema_validator(gate.SCHEMA_PATH, "#/$defs/account_status_record")
         record = self.body["ledger"]["records"][0]["record"]
         self.assertEqual(list(validator.iter_errors(record)), [])
         for timestamp in ("2026-08-05T00:00:00.000Z", "2026-08-06T00:00:00.000Z", "2026-08-07T00:00:00.000Z"):
@@ -125,12 +123,7 @@ class AccountStatusIssuerGenesisLintTest(unittest.TestCase):
                     verify_case(case)
 
     def test_gate_schema_accepts_original_six_statuses_and_rejects_old_or_private_fields(self):
-        import jsonschema
-        root = ROOT / "spec/v1/artifacts/schemas"
-        schema = json.loads((root / "agent-authority-evidence.schema.json").read_text())
-        store = {(root/name).resolve().as_uri(): json.loads((root/name).read_text()) for name in ["agent-authority-evidence.schema.json", "common-ids.schema.json", "account-operations.schema.json", "string-profiles.schema.json"]}
-        resolver = jsonschema.RefResolver(base_uri=(root/"agent-authority-evidence.schema.json").resolve().as_uri(), referrer=schema, store=store)
-        v = jsonschema.Draft202012Validator(schema["$defs"]["controller_account_gate_attestation"], resolver=resolver)
+        v = schema_validator(ROOT / "spec/v1/artifacts/schemas/agent-authority-evidence.schema.json", "#/$defs/controller_account_gate_attestation")
         cases = self.body["controller_gate_basis_contract"]["cases"]
         for case in cases:
             v.validate(case["gate"])
@@ -150,11 +143,7 @@ class AccountStatusIssuerGenesisLintTest(unittest.TestCase):
             self.assertTrue(list(v.iter_errors(body)))
 
     def test_binding_default_inactive_schema_is_rejected(self):
-        import jsonschema
-        root=ROOT / "spec/v1/artifacts/schemas"
-        schema=json.loads((root/"agent-authority-evidence.schema.json").read_text())
-        resolver=jsonschema.RefResolver(base_uri=(root/"agent-authority-evidence.schema.json").resolve().as_uri(),referrer=schema)
-        validator=jsonschema.Draft202012Validator(schema["$defs"]["controller_account_gate_attestation"],resolver=resolver)
+        validator = schema_validator(ROOT / "spec/v1/artifacts/schemas/agent-authority-evidence.schema.json", "#/$defs/controller_account_gate_attestation")
         gate=copy.deepcopy(self.body["controller_gate_basis_contract"]["cases"][0]["gate"])
         gate["status"]="locked"; gate["eligibility"]="inactive"
         self.assertTrue(list(validator.iter_errors(gate)))

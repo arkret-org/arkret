@@ -2728,7 +2728,8 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "x-arkret-presence-semantics": "distinct"
         },
         "before_position": {
           "description": "Scan toward older commits (history backfill): return commits whose stream_position is strictly smaller than this value, descending. null starts at the newest position this caller may read, which is not necessarily the physical stream head. The scan stops at the caller's readable floor; positions below that floor are unreadable rather than missing and are not a gap (zh/sync/client-sync.md section 12.3.3).",
@@ -2741,7 +2742,8 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "x-arkret-presence-semantics": "distinct"
         },
         "limit": {
           "type": "integer",

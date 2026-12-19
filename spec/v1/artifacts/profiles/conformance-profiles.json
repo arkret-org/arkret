@@ -4844,8 +4844,7 @@
       ],
       "wire_contract_refs": [
         "schemas/principal-operations.schema.json#/$defs/sidecar_ensure_request_body",
-        "schemas/principal-operations.schema.json#/$defs/sidecar_ensure_response_body",
-        "schemas/principal-operations.schema.json#/$defs/sidecar_stream_head"
+        "schemas/principal-operations.schema.json#/$defs/sidecar_ensure_response_body"
       ],
       "required_fixtures": [
         "privacy-security-fixture.json",

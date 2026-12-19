@@ -3185,7 +3185,8 @@
             {
               "type": "null"
             }
-          ]
+          ],
+          "x-arkret-presence-semantics": "distinct"
         },
         "pairing_proof_context": {
           "$ref": "./device-pairing.schema.json#/$defs/pairing_proof_context"
@@ -5956,6 +5957,9 @@
               "$ref": "./recovery-policy.schema.json"
             }
           ]
+        },
+        "recovery_policy_cert": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/recovery_policy_cert"
         }
       },
       "additionalProperties": false,
@@ -5994,7 +5998,28 @@
             "expected_commit_id"
           ]
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "value": {
+                "$ref": "./recovery-policy.schema.json"
+              }
+            }
+          },
+          "then": {
+            "$ref": "./recovery-policy.schema.json#/$defs/recovery_policy_set_payload"
+          },
+          "else": {
+            "not": {
+              "required": [
+                "recovery_policy_cert"
+              ]
+            }
+          }
+        }
+      ]
     },
     "preview_policy_payload": {
       "type": "object",
@@ -7655,7 +7680,7 @@
             "arkret_native",
             "moq_relay"
           ],
-          "description": "Backend binding id. It sits on the kind axis rather than being spelled `type`, because the value set is an Arkret-owned closed registry and classification-field-registry.json reserves the type axis for fields inherited verbatim from an external standard. Only livekit and arkret_native have a normative binding in v1; a client meeting an unknown or unsupported focus_kind MUST fail closed with unknown_focus_type rather than hand the token to an arbitrary SDK."
+          "description": "Backend binding id. It sits on the kind axis rather than being spelled `type`, because the value set is an Arkret-owned closed registry and tools/data/naming/classification-field-registry.json reserves the type axis for fields inherited verbatim from an external standard. Only livekit and arkret_native have a normative binding in v1; a client meeting an unknown or unsupported focus_kind MUST fail closed with unknown_focus_type rather than hand the token to an arbitrary SDK."
         },
         "region": {
           "$ref": "#/$defs/non_empty_string"

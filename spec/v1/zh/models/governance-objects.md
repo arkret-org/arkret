@@ -120,14 +120,18 @@ Schema id: `ak.schema.policy.v1`
 
 `PolicyRule` 的完整 closed schema（`rule_id` / `kind` / `effect` 必填，`kind` enum、各 kind 的条件字段、`kind=extension` 的 `schema_ref` / `profile_ref` / `params`）由 [`policy.schema.json`](../../artifacts/schemas/policy.schema.json) 的 `policy_rule` `$def` 权威定义；本节字段表不重复展开 rule 内部结构。
 
-`ak.policy.set` 的 payload 通常只允许 required `{policy_id,value}`；唯一例外是 generic
-`policy_kind=agent`，其 payload 必须为 `{policy_id,expected_commit_id,value}`，required nullable
+`ak.policy.set` 的 payload 必含 `{policy_id,value}`。对于 generic
+`policy_kind=agent` 或 `applet`，其 payload 必须为 `{policy_id,expected_commit_id,value}`，required nullable
 `expected_commit_id` 的精确 CAS 与首次写证据按 [自有 Agent 授权 §3](../authz/owned-agent-authority.md)。
 其它 kind/family 禁止该字段，Event 顶层仍禁止 revision。`value.schema` 直接由
 [`policy_set_state_payload`](../../artifacts/schemas/event-payload.schema.json) 的 `oneOf` 选择：
 `ak.schema.policy.v1` 使用 [`policy.schema.json`](../../artifacts/schemas/policy.schema.json) root，
 `ak.schema.recovery_policy.v1` 使用 [`recovery-policy.schema.json`](../../artifacts/schemas/recovery-policy.schema.json)
-root；v1 没有第三个 policy family，也不通过随机 `policy_id` 查询外部分派。unknown `value.schema`、body
+root。恢复分支的整个 payload 还必须满足 `recovery_policy_set_payload`。接纳端以已接受链判定首版和后继，
+首版必须省略 `payload.recovery_policy_cert`，同代后继必须携带与紧邻前驱及本次策略匹配的证书，
+按[设备生命周期 §8.2.0](../crypto-media/device-lifecycle.md)验链。证书随完整 payload 进入 Event ID 与签名，
+不进入 `value`，也不能代替 self 提交的 `recovery_policy_approval`。显式 null 和治理策略携证均禁止。
+v1 没有第三个 policy family，也不通过随机 `policy_id` 查询外部分派。unknown `value.schema`、body
 与所选 family 不匹配或 value 未知字段均 `schema_violation`。semantic admission 还 MUST 要求外层
 `policy_id` 与 generic Policy 的 `value.id`、或 RecoveryPolicy 的 `value.policy_id` 逐字相等。`state` /
 `reason` 不是该 Event 的 wire 字段。

@@ -2,11 +2,15 @@
 title: Arkret Protocol (English entry)
 status: candidate
 stability: v1
-updated: 2026-10-05
+updated: 2026-12-19
 normative: false
 ---
 
 > Informative entry page. This is **not** a normative English translation.
+
+[Device lifecycle](../zh/crypto-media/device-lifecycle.md) explains how user-anchored
+endpoint capability certificates bind signing keys to an account generation.
+A login session alone cannot authorize an endpoint to sign.
 
 Arkret is a self-hostable, federated collaboration protocol for people,
 organizations, and AI agents. Participants connect independently operated

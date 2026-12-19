@@ -81,7 +81,7 @@ Station-to-Station binding。
    输入按定义来自 HTTP 合同之外；由 DID log 读取面按方法自有形态派生的引用
    （`did_generation_ref` 等）视为已供给；
 5. **具名例外**——登记于
-   [`request-material-supply-exemption-registry.json`](../../../../tools/data/registries/request-material-supply-exemption-registry.json)，
+   [`tools/data/registries/request-material-supply-exemption-registry.json`](../../../../tools/data/registries/request-material-supply-exemption-registry.json)，
    disposition 封闭为 `external_form` / `open_finding` / `deferred_supply` 三值；
    `open_finding` / `deferred_supply` 行 MUST 引用 `arkret-work` 中仍存在的评审条目锚点，
    对应缺口闭合时 MUST 同变更删行；结构性类别 MUST NOT 以例外行承载——例外表只收

@@ -132,7 +132,7 @@ MUST 由 `spec/v1/artifacts/fixtures/` 下的 fixture 以 `vector_id`／`negativ
 可追溯地承载，`tools/checks/check_vector_registry_traceability.py` 与 Cotest strict vector registry gate 执行同一判定；
 尚无 fixture 的现行义务登记为 `reserved`，registry 行写明原因与激活条件，其判定点仍按本节定义，但在激活前
 不构成认证证据，任何实现不得声称已通过。
-`normative-clause-registry.json` 的 `coverage_scope.executable_fixture_categories` 列出的条款类别中，
+`tools/data/registries/normative-clause-registry.json` 的 `coverage_scope.executable_fixture_categories` 列出的条款类别中，
 每个向量 MUST 有一份 fixture 用 `security_evidence` 把本节的判定点逐条映射到该 fixture 内可解析的 case；
 尚未闭合的 (条款, 向量) 对必须逐条登记在同一 registry 的 `executable_evidence_exemptions` 里，该清单只减不增。
 fixture 存在、suite id 已登记或向量 active 都不等于参考实现已执行：认证器 MUST 拒绝未映射的 suite，

@@ -32,7 +32,7 @@ Schema 依赖由注册 Event kind 与 closed payload schema 决定；Realm 与 S
 
 仅限 SDK 的向量以 execution 明示非部署范围、入口、断言集合及证据责任人，其 fixture selector 只指定该专项输入。发布时须能从每个 active 向量反查合法声明或独立执行入口，并从每项 required_vectors 反查本声明可选的证据。可达不等于已经执行。fixture selector 只是适用性索引，`source_refs[]` 仍必须包含同一 fixture，二者由 lint 逐字校验。
 
-**规范条款反向覆盖（normative）**：上面的适用性闭包只证明"每个 active vector 都有消费者"，不能证明"每条可测试 MUST 都有测试"。反方向由 [`normative-clause-registry.json`](../../../../tools/data/registries/normative-clause-registry.json) 承载：每条登记条款绑定稳定 `clause_id`、精确 `source_anchor`（文件 + 章节 slug）、该章节当前正文的 `section_digest`、`testability_grade`（`vector` / `api_shape` / `audit`）以及 `evidence_event_ids[]` 或显式 `test_plan`。release gate MUST 校验四件事：anchor 指向的章节存在；`section_digest` 与当前正文一致；`vector` 级条款的 `evidence_event_ids[]` 全部是 active vector；非 `vector` 级条款声明了非空 `test_plan`。因此在已登记章节内新增或修改 normative 文本会直接使门禁失败，直到条款与其证据被重新复核。
+**规范条款反向覆盖（normative）**：上面的适用性闭包只证明"每个 active vector 都有消费者"，不能证明"每条可测试 MUST 都有测试"。反方向由 [`tools/data/registries/normative-clause-registry.json`](../../../../tools/data/registries/normative-clause-registry.json) 承载：每条登记条款绑定稳定 `clause_id`、精确 `source_anchor`（文件 + 章节 slug）、该章节当前正文的 `section_digest`、`testability_grade`（`vector` / `api_shape` / `audit`）以及 `evidence_event_ids[]` 或显式 `test_plan`。release gate MUST 校验四件事：anchor 指向的章节存在；`section_digest` 与当前正文一致；`vector` 级条款的 `evidence_event_ids[]` 全部是 active vector；非 `vector` 级条款声明了非空 `test_plan`。因此在已登记章节内新增或修改 normative 文本会直接使门禁失败，直到条款与其证据被重新复核。
 
 该 registry 的覆盖面由其 `coverage_scope` 显式声明，当前限于 wire、安全、隐私、授权、reducer、状态机与分布式写入七类高风险可观察义务。它**不是**对 `spec/v1/zh` 全部规范语句的机械编号——那只会制造无意义的 MUST。门禁全绿只证明"每条已登记条款有活证据、且已登记章节未静默漂移"，MUST NOT 被解读为"规范中每条 MUST 都已被测试覆盖"。在上述类别内新增协议义务时 MUST 在同一次变更中新增或更新条款。
 
@@ -98,9 +98,9 @@ Profile 分两类（分类口径以 [`conformance-profiles.json`](../../artifact
 - `conformance-vectors.md` 与 `crypto-signature-fixture.json`：canonical JSON、digest、签名绑定、真实 Ed25519 detached JWS、HLC、cursor、encrypted envelope。
 - `conformance-vectors.md` 与 `authority-commit-fixture.json`：独立 Realm/Sidecar authority stream、Event acceptance、state-changing Event StreamCommit finality、安全状态的唯一确认顺序与治理 Station handoff 向量。
 - `conformance-vectors.md`：redaction 保留与审计可见性向量。
-- `conformance-vectors.md` 与 `capability-fixture.json`：委派、撤销回滚、Strand discussion track 不继承 Strand synthesis 权限与审批约束向量。
+- [授权向量登记](../../artifacts/registry/vector-registry.json)（`ak.vector.capability.*`）：委派、撤销回滚、Strand discussion track 不继承 Strand synthesis 权限与审批约束向量。
 - `privacy-security-fixture.json`：公开 Realm 查询的不可枚举性、plaintext-visible service、private blob 与 blind push 的隐私回归向量。
-- `mimi-interop-fixture.json`：MIMI provider directory、room binding、content mapping、identifier query、consent、proxy download 与 unsupported draft 的 fixture cases，已注册为 `ak.vector.mimi.*`。
+- [MIMI 向量登记](../../artifacts/registry/vector-registry.json)：MIMI provider directory、room binding、content mapping、identifier query、consent、proxy download 与 unsupported draft 的测试要求见 `ak.vector.mimi.*`，仅 active 条目计入已激活向量。
 
 ### 4.2 State resolution 向量
 
@@ -192,7 +192,7 @@ Profile 分两类（分类口径以 [`conformance-profiles.json`](../../artifact
 | Moderation | committed decision / lift schema、严格 fold、ban / redaction capability、operator ACL | audit trail |
 | Agent Runtime | capability grant 解释、knowledge source 声明、owner presence policy、join policy、capability revoke | approval UX、tool call audit |
 
-**向量与 operation clause 覆盖（normative）**：领域行为的 active 向量以 [`vector-registry.json`](../../artifacts/registry/vector-registry.json) 为真相源；HTTP/API 行为以 [`operation-clause-registry.json`](../../../../tools/data/registries/operation-clause-registry.json) 的 selector-based clause closure 为认证入口。runner MUST 先计算 profile 继承后的 `operation_requirements`，再对每个 operation 执行全部匹配的 active `AK-OP-NNN` clause；OpenAPI shape、认证、错误、限额、幂等/uncertain outcome、stream recovery、partial outcome 与 privacy evidence 任一缺失，均不得声明该 profile 为 `v1-conformance-certified`。prose 或 OpenAPI 形状检查不能替代 registry 声明的行为证据。
+**向量与 operation clause 覆盖（normative）**：领域行为的 active 向量以 [`vector-registry.json`](../../artifacts/registry/vector-registry.json) 为真相源；HTTP/API 行为以 [`tools/data/registries/operation-clause-registry.json`](../../../../tools/data/registries/operation-clause-registry.json) 的 selector-based clause closure 为认证入口。runner MUST 先计算 profile 继承后的 `operation_requirements`，再对每个 operation 执行全部匹配的 active `AK-OP-NNN` clause；OpenAPI shape、认证、错误、限额、幂等/uncertain outcome、stream recovery、partial outcome 与 privacy evidence 任一缺失，均不得声明该 profile 为 `v1-conformance-certified`。prose 或 OpenAPI 形状检查不能替代 registry 声明的行为证据。
 
 不变量（normative）：实现 **MUST NOT 仅凭通过现有向量集合就宣称尚未被 registry active vectors 覆盖的行"已认证覆盖"**；某行的 gate 是否生效 MUST 以 vector-registry 的 active 状态、fixture 证据与 runner 断言为准（见 §6.1），不得以本表"MUST 覆盖"承诺或任何 prose 列举替代该查询。
 

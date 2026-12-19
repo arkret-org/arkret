@@ -802,7 +802,7 @@ capability 授权状态投影到 current state family `capability_grant`。该 f
 effective 集合，不是历史 current-state snapshot，也不是可直接签名的 authoring basis；发起 relinquish 前客户端 MUST
 刷新不带 `at` 的当前 row，并让用户基于新 revision 重新确认。
 
-conformance：[`capability-fixture.json`](../sync/authority-commit-log.md) **MUST** 覆盖 (a) grant → use → revoke → deny 序列、(b) 同一 grant 重复 / 并发 revoke 的幂等去重收敛、(c) revoke 后以同 `grant_id` re-add 仍保持已撤销（终态不复活）。freshness `unknown` 下高风险 action fail-closed 由 §18.2 风险表规范并据其验证。
+conformance：[授权一致性测试](../conformance/conformance-suite.md) **MUST** 覆盖 (a) grant → use → revoke → deny 序列、(b) 同一 grant 重复 / 并发 revoke 的幂等去重收敛、(c) revoke 后以同 `grant_id` re-add 仍保持已撤销（终态不复活）。freshness `unknown` 下高风险 action fail-closed 由 §18.2 风险表规范并据其验证。
 
 ## 13. Invite、通知与已读状态
 

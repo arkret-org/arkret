@@ -39,7 +39,7 @@ see_also:
 | --- | --- | --- |
 | Arkret | 协议名称 | 可自托管的联邦协作对象协议族，定义 identity、写入、同步、授权、显示与审计规则；每个 Realm 在同一任期由一个治理 Station 接纳共享写入，见 [`../sync/authority-commit-log.md`](../sync/authority-commit-log.md)。 |
 | kind 轴 | 协议自有分类轴 | Arkret 自有 discriminator、routing、registry family 与 reducer/projection 分派字段；使用 `kind` / `*_kind(s)`。与外部 `type`、闭集 `class`、有序 `tier` 正交；权威判据见 [`common-fields.md` §2](../models/common-fields.md#2-类型记法)。 |
-| type 轴 | 外部标准分类轴 | 只允许直接继承外部标准字段和值集并要求原样往返的分类；每个路径必须登记在 `classification-field-registry.json`，不得作为 Arkret 自有分派。与 `kind` / `class` / `tier` 交叉参照同上。 |
+| type 轴 | 外部标准分类轴 | 只允许直接继承外部标准字段和值集并要求原样往返的分类；每个路径必须登记在 `tools/data/naming/classification-field-registry.json`，不得作为 Arkret 自有分派。与 `kind` / `class` / `tier` 交叉参照同上。 |
 | class 轴 | 无序闭集分类轴 | 有限、无序、闭合且不选择互斥对象 shape 的分类；使用 `*_class(es)` 并必须解析到 finite value set。自由标签和开放 taxonomy 不属于 class。 |
 | tier 轴 | 严格有序等级轴 | 有限且具有严格全序及比较语义的等级；使用 `*_tier`。动作风险 `action_risk_tier` 按 `low < medium < high`，证据新鲜度 `freshness_risk_tier` 按 `high < critical`，信任等级 `trust_tier` 按 `low < discovery < high` 分别排序。禁止跨轴比较或从一个轴推导另一个轴。 |
 | protocol_version | 协议大版本字段 | wire-level 协议代际标识，canonical 字段值固定为字符串 `"1.0"`；它是 describe / 协商响应承载的 wire 版本。MUST NOT 写成 `1.0.0` 或 `v1.0.0`，也 MUST NOT 与发布 release tag（`v1.0.0`）互换填入对方位置。引用其格式与互换约束以本条为单一锚点，见 [`index.md` §5](../index.md)。 |
@@ -231,11 +231,11 @@ see_also:
 
 - 同一个缩写在本规范中 MUST 只有一种展开形式；出现同形异义时 MUST 在 §4.3 显式登记消歧条件，不得依赖读者按上下文猜测。
 - 新增缩写进入 normative 正文时 MUST 同步登记进本节，并按 §3 的通用规则在 prose 中全大写、在 wire 形态中保持 snake_case 小写。
-- 本节不是 wire 契约：某个缩写能否出现在 schema property、type、enum 或 registry symbol 上，由 [`canonical-lexeme-registry.json`](../../../../tools/data/naming/canonical-lexeme-registry.json) 的 `abbreviation_authorities` 裁决。
+- 本节不是 wire 契约：某个缩写能否出现在 schema property、type、enum 或 registry symbol 上，由 [`tools/data/naming/canonical-lexeme-registry.json`](../../../../tools/data/naming/canonical-lexeme-registry.json) 的 `abbreviation_authorities` 裁决。
 
 ### 4.1 Arkret 自有缩写（normative）
 
-本表是 [`canonical-lexeme-registry.json`](../../../../tools/data/naming/canonical-lexeme-registry.json) `abbreviation_authorities` 中 `arkret_glossary_initialism` authority class 所指的封闭清单：只有本表登记的缩写符合该 class，未登记的 Arkret 域名词 MUST 保持完整拼写。全称与缩写的对应关系由本表规定；各术语的完整语义定义在“权威出处”列。
+本表是 [`tools/data/naming/canonical-lexeme-registry.json`](../../../../tools/data/naming/canonical-lexeme-registry.json) `abbreviation_authorities` 中 `arkret_glossary_initialism` authority class 所指的封闭清单：只有本表登记的缩写符合该 class，未登记的 Arkret 域名词 MUST 保持完整拼写。全称与缩写的对应关系由本表规定；各术语的完整语义定义在“权威出处”列。
 
 | 缩写 | 全称 | 中文 | 权威出处 |
 | --- | --- | --- | --- |

@@ -619,6 +619,13 @@ def lint_file(path: Path) -> list[Finding]:
                     )
 
         for label, target in MARKDOWN_LINK_RE.findall(raw):
+            filename = label.strip("`")
+            destination = target.split("#", 1)[0].split("?", 1)[0]
+            if (destination and "://" not in target
+                    and re.fullmatch(r"[\w./-]+\.(?:json|ya?ml|mdx?)", filename)
+                    and Path(filename).name != Path(destination).name):
+                findings.append(Finding(path, idx, "LK002",
+                                        f"file label {filename} points to {destination}", "error"))
             referenced_sections = SECTION_REF_RE.findall(label)
             if not referenced_sections:
                 continue

@@ -51,6 +51,9 @@ class OwnedAgentAuthorityTest(unittest.TestCase):
         validator = gate.schema_validator(gate.ARTIFACTS / 'schemas/event-payload.schema.json',
                                           '#/$defs/policy_set_state_payload')
         self.assertEqual(list(validator.iter_errors(body)), [])
+        from tools.tests.contracts.test_policy_publication import publication
+        cert = publication(publication()["event"]["payload"]["value"])["event"]["payload"]["recovery_policy_cert"]
+        self.assertFalse(validator.is_valid(dict(body, recovery_policy_cert=cert)))
         body['expected_commit_id'] = 'ak:stream_commit:ARNRmzDi2r78zveOLmoHOb6AephFMwVuGE1fwXmCoeo4'
         self.assertEqual(list(validator.iter_errors(body)), [])
         body['expected_commit_id'] = {'commit_id': body['expected_commit_id'], 'stream_position': 7}

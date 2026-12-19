@@ -296,7 +296,18 @@
           }
         },
         "time_range": {
-          "type": "object"
+          "type": "object",
+          "description": "Filter by created_at in [not_before, expires_at). Omitted bounds are unbounded. Reject an empty or inverted interval.",
+          "minProperties": 1,
+          "properties": {
+            "not_before": {
+              "$ref": "./time.schema.json#/$defs/timestamp"
+            },
+            "expires_at": {
+              "$ref": "./time.schema.json#/$defs/timestamp"
+            }
+          },
+          "additionalProperties": false
         },
         "cursor": {
           "$ref": "./common-ids.schema.json#/$defs/cursor"

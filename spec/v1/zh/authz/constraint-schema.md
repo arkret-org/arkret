@@ -28,6 +28,10 @@ updated: 2026-11-15
 
 ### 2.1 基础 Schema
 
+`recurrence`、`condition` 和 `required_claims` 的每个条目只允许
+[grant-constraint.schema.json](../../artifacts/schemas/grant-constraint.schema.json) 列出的成员。
+未知成员必须以 `schema_violation` 拒绝。声明值条件 `value_constraints` 仍按声明字段名索引。
+
 所有约束使用同一个 typed flat object 结构。`constraint_kind`、`effect` 是通用字段；类型专属字段直接放在同一对象上。Grant、policy、proposal 和 conformance schema 都 MUST 使用这一种结构。
 
 ```json schema=schemas/grant-constraint.schema.json

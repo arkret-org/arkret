@@ -490,6 +490,12 @@ Service Identity Provider 的标准操作是：
 
 注册键由 registry 限定的 `service_kind` 与 canonical `public_base_url` 组成。同一个注册键 MUST 永远映射到同一个 DID；普通 ensure、重启、数据库重连和 key rotation 都不得改变它。Provider MUST 验证 client-signed `did:webvh` inception 内声明的 service type / endpoint 与注册键完全相等，MUST 以 `UNIQUE(service_kind, public_base_url)` 和单事务先查后建保证并发幂等，并且在 mapping 行缺失时扫描现存托管 DID Document：任何 document 已声明同一注册键都必须返回 `service_identity_conflict`，不得创建第二 DID。`client_audit_correlation` 只用于审计关联，不是并发正确性的来源。
 
+离线恢复使用 [service-identity-bundle.schema.json](../../artifacts/schemas/service-identity-bundle.schema.json)。
+`identity.identity` 只保存服务标识、注册信息、密钥引用与版本信息，禁止私钥。活动签名引用必须属于签名引用列表。
+可选的 `provider` 保存外部提供方名称 `name` 与规范化的 `public_base_url`，两者均不能替代回执签发方的身份验证。
+恢复方必须按时间正序逐条验证 did:webvh 原生日志和对应的注册回执，核对注册键、服务身份、
+版本与日志头。末条回执必须等于当前回执，最终文档必须与包内 DID 文档一致。任一不符即停止恢复。
+
 `ServiceRegistrationReceipt` 采用 Arkret 统一 detached JWS，不引入 Data Integrity cryptosuite 例外。transcript 只能按下列步骤构造：
 
 1. 令 `receipt_claims` 为不含 `registration_receipt_id` 与 `proof` 的对象 `{registration_key, service_id, did, version_id, log_head_digest, control_key_digest, issued_at, provider_id}`；`registration_receipt_id = "ak:service_registration_receipt:" || hex(SHA-256(canonical_json(receipt_claims)))`。

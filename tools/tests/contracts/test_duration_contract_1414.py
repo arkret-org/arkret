@@ -207,9 +207,15 @@ class DurationContract1414Test(unittest.TestCase):
             gc_validator.is_valid({
                 "constraint_kind": "temporal",
                 "effect": "allow",
-                "recurrence": {"frequency": "weekly", "days_of_week": ["mon"], "window_start": "09:00", "window_end": "17:00", "timezone": "UTC"},
+                "recurrence": {"frequency": "weekly", "days": ["mon"], "window_start": "09:00", "window_end": "17:00", "timezone": "UTC"},
             })
         )
+
+        self.assertFalse(gc_validator.is_valid({
+            "constraint_kind": "temporal",
+            "effect": "allow",
+            "recurrence": {"frequency": "weekly", "days_of_week": ["mon"]},
+        }))
 
         # RFC 9421 and DPoP external protocol freshness metadata intact in contract-registry.json
         registry = json.loads((ARTIFACTS / "registry/contract-registry.json").read_text(encoding="utf-8"))
