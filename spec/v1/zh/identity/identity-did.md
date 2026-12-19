@@ -293,8 +293,8 @@ Invite 使用覆盖 claim 的 Commit 时点，approval 使用已签 `approved_at
 
 §3.4 把 witness 验证定为 v1 core MUST。该 MUST 的输入合同是封闭的，实现之间不得各自解释：
 
-**唯一 policy 来源**：witness policy 只来自 DID log 的 `parameters.witness`，形状为
-`{threshold, witnesses: [{id}]}`。`witnesses[].id` MUST 是 `did:key` 且在数组内唯一；
+**唯一 policy 来源**：witness policy 只来自 DID log 的 `parameters.witness`，非空声明的闭合形状为
+`{threshold, witnesses: [{id}]}`。`witnesses[].id` MUST 是无片段 `did:key` 且在数组内唯一；
 `threshold` MUST 落在 `1..witnesses.length`。
 
 **`did:key` MUST 可解码为合规公钥。** 形状检查不够：verifier MUST 在**参数校验阶段**把每个
@@ -319,22 +319,28 @@ runner 的验证上下文，不是 `parameters` 的 method-native 成员。正�
 使用同一标识符空间（`did:key`），否则该白名单无法与 log 中声明的 witness 逐字比对而形同虚设；
 部署配置里出现 `did:webvh` 或其它形态的 witness 标识符 MUST 视为配置错误并 fail closed。**
 
-**缺失与 malformed 是两件事**：`parameters.witness` 缺席表示该 DID 未声明 method witness；
-而对象存在但形状不合法、threshold 越界、witness id 重复或非 `did:key`、proof 缺失或不足 threshold，
-一律 MUST fail closed 并返回下表错误码，**MUST NOT 归零为「未配置 witness」**。
-`parameters` 中出现上述 alias 键时同样 MUST fail closed：该形状本身即证明该 log 是按非标准方言产出的，
-真实 policy 未知。把解析失败向「无需 witness」方向取整，会让一个**声明了** witness 的 DID
-静默变成一个**不要求** witness 的 DID，与 §4.2.1（degraded 信号缺失一律向 degraded 方向取整）
-所确立的保守纪律相反。
+**生效名单。** MUST 先验证从创世开始连续、无分叉的完整日志，包括 SCID、每条哈希链接、控制者签名、预轮换承诺及停用约束。对第 i 条记录其生效策略 P_i，含名单 W_i 与阈值 T_i。创世的非空声明立即生效，省略或空对象 `{}` 表示无策略。后续每条（含末条停用）使用进入该条前的策略。该条省略参数则继承，显式 `{}` 则从下一条停用，非空声明从下一条生效。非法声明即使位于末条也必须拒绝。只有整个验证区间从未生效过策略时，在线解析才可免取证明文件，冻结载体此时 MUST 携空数组。
 
-| 情形 | 错误码 |
-|---|---|
+**阶段一，验证原签。** 截止位置 M 由下文决定。`did-witness.json` MUST 是数组，每项仅含 `versionId` 与非空 `proof` 数组，禁止重复版本。结构检查后，在线忽略未命中已发布前缀的候选或废弃版本，冻结载体拒绝这些版本。冻结载体与恢复计划的 `witness_records` 必须是按日志顺序排列的稀疏子序列，乱序按 `webvh_witness_proof_invalid` 拒绝。记录版本必须是非空字符串。对匹配版本 j 的每条记录，MUST 有生效策略，证明数不得超过名单人数；每项 `verificationMethod` 必须是 `did:key:<mk>#<mk>`，对应见证人在 W_j 内且同记录不重复。逐项按 `eddsa-jcs-2022` 的 `assertionMethod` 对去掉 `proof` 的原始 `{"versionId": v_j}` 验签。禁止改写版本或跳过无效签名。记直接签署集合为 S_j，无记录时为空集。本阶段不得按单条记录考核阈值。
+
+**阶段二，累积覆盖。** 每个生效的 i 都必须独立闭合。若 i 到 M（含两端）没有任何已匹配记录，按证明缺失拒绝。否则批准集合为 W_i 与 S_i 至 S_M 并集的交集。同一见证人每条仅计一票，后来加入者不得回填；已移除者的原签在历史门限仍需时必须保留。按调用点适用的信任名单与非自见证条件筛选，人数至少为方法阈值与适用部署最低阈值的较大者，另按 §3.4.2 核验控制组织。例：前两条要求 A、B 两票，第二条改为下一条要求 A、C 两票；第二条只留 B、第三条留 A 和 C 即可，删除 B 则前两条缺票。
+
+**回执。** `method_proofs` 中 WebVH 的 `witnesses` 只列末条实际批准者，按 `witness_did` 的 UTF-8 字节序升序排列，拒绝重复或以声明名单代替。`witness_proofs_digest` 为全部匹配原始记录按日志顺序组成数组的 JCS SHA-256，保留各记录的原签版本与证明顺序，排除未发布候选。
+
+**截止与观察。**
+
+- 在线当前和历史 `at` 解析都以完整已发布链末尾 N 为 M，通过两阶段后再投影 `versionTime <= at` 的最后状态。停用条目也须验证，停用时刻起拒绝当前权限；此前状态仍可重验，后来的密钥或权限不得倒授。已发布 DID 注册锚在线比对前，过滤未发布候选并按日志序排列匹配记录，核对锚与末条的受信非自见证要求。
+- `PrincipalRegistrationAnchor`、`WebvhMethodHistoryEvidence` 的 M 是载体末条，禁止联网补票。恢复计划 `WebvhRecoveryPlan` 在 begin 时必须以已接纳前缀末条为 M 独立闭合。计划后继可缺证明，已附证明仍须逐一验签且不得向前计票；control.reset 时必须以完整已发布证据闭合至目标。
+- 同次取得并验证通过的日志、匹配记录、末条版本及本地 `observed_at` MUST 成对原子缓存与失效。禁止跨代拼接或在转发重打包时刷新时间。在线末尾缺票允许在预算内整对重取一次。仅调用点要求当前权威时按 `now - observed_at > max_age` 判过期。接纳时已验并冻结的注册、设备、端点及历史服务证据离线重放仍须验证原链与对应截止门限，不受当前墙钟淘汰。
+
+| 失败条件 | 原因码 |
+| --- | --- |
 | `parameters.witness` 形状不合法、threshold 越界、witness id 重复或非 `did:key`、`did:key` 无法解码为与 cryptosuite 兼容的合规公钥、出现 alias 键 | `webvh_witness_parameter_malformed` |
-| 已声明 policy 但 `did-witness.json` 不可达 / 不可解析 / 无该 `versionId` 条目 | `webvh_witness_proofs_unavailable` |
-| 单条 witness proof 验签失败、签名者不在 witness 列表、或未绑定所声称的 `versionId` | `webvh_witness_proof_invalid` |
-| 有效且互不相同的 witness proof 少于生效 threshold | `webvh_witness_threshold_not_met` |
+| 已声明 policy 但 `did-witness.json` 不可达 / 不可解析 / 对应截止区间无匹配记录 | `webvh_witness_proofs_unavailable` |
+| 外层非数组、记录结构或版本重复错误、冻结载体多余记录、同记录签署者重复、单条 witness proof 验签失败、签名者不在 witness 列表、或未绑定所声称的 `versionId` | `webvh_witness_proof_invalid` |
+| 有匹配记录但累积批准人数少于生效 threshold | `webvh_witness_threshold_not_met` |
 | evidence 超过生效 max age | `webvh_witness_evidence_stale` |
-| distinct controlling organization 要求下，某 witness 的控制组织不可验证或两者同源 | `webvh_witness_controlling_organization_unverified` |
+| distinct controlling organization 要求下，可验证的独立控制组织数量不足 | `webvh_witness_controlling_organization_unverified` |
 
 #### 3.4.2 Arkret overlay policy 与 method-native policy 的分层（normative）
 
@@ -374,7 +380,7 @@ authority 的调用**；device / capability / membership / recovery 等由 human
   **MUST NOT 降低** deployment policy 的任一项。
 - **controlling organization 的判定与去重**：distinct-organization 要求按 witness 的控制组织计数，
   而不是按 witness key 计数。verifier MUST 能独立验证某 witness 到其控制组织的绑定；
-  不可验证或两个 witness 同源时 MUST 按 `webvh_witness_controlling_organization_unverified` fail closed。
+  独立可验证组织数不足时 MUST 按 `webvh_witness_controlling_organization_unverified` fail closed。
   否则一个运营方持有多把 witness key 即可独自满足「两个不同组织」要求，该要求形同虚设。
 - **freshness 以观测时刻计**：evidence age 从 witness proof 被**观测**的时刻起算，
   而不是从任何 Arkret 层记录被签发的时刻起算；重新签发一份旧观测不构成刷新。

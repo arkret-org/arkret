@@ -20,7 +20,7 @@ CONTROLLER_SEED = bytes.fromhex(
     "4449c5697b326919703bac031cae7f60"
 )
 WITNESS_SEEDS = (bytes(range(32, 64)), bytes(range(64, 96)), bytes(range(96, 128)))
-WITNESS_INPUT_PREFIX = b"did:webvh witness proof v1\n"
+
 
 
 def canonical(value: Any) -> str:
@@ -58,6 +58,81 @@ def replace_scid(value: Any, scid: str) -> Any:
     return value
 
 
+def proof(key, document):
+    mk = public_multikey(key)
+    config = {"type": "DataIntegrityProof", "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": f"did:key:{mk}#{mk}", "proofPurpose": "assertionMethod"}
+    message = b"".join(hashlib.sha256(canonical(x).encode()).digest() for x in (config, document))
+    return {**config, "proofValue": "z" + b58(key.sign(message))}
+
+
+def controller_key(n):
+    return Ed25519PrivateKey.from_private_bytes(hashlib.sha256(f"webvh-fixture-{n}".encode()).digest())
+
+
+def coverage_cases(keys):
+    did = "did:webvh:{SCID}:coverage.example"
+    state = {"id": did, "service": [{"id": did + "#coland", "type": "ArkretService",
+                                    "service_kind": "station", "serviceEndpoint": "https://coverage.example/"}]}
+
+    def policy(ids):
+        return {"threshold": 2, "witnesses": [{"id": "did:key:" + public_multikey(keys[i])} for i in ids]}
+
+    def history(change=None, terminal=False):
+        entries = []
+        scid = "{SCID}"
+        for n in range(1, 5):
+            key = controller_key(n)
+            nxt = public_multikey(controller_key(n + 1))
+            params = {"method": "did:webvh:1.0", "scid": scid, "updateKeys": [public_multikey(key)],
+                      "nextKeyHashes": [multihash(nxt.encode())]}
+            if n == 1:
+                params["witness"] = policy([0, 1])
+            if n == 2 and change is not None:
+                params["witness"] = change
+            if terminal and n == 3:
+                params["deactivated"] = True
+            entry = {"versionId": entries[-1]["versionId"] if entries else scid,
+                     "versionTime": f"2026-09-19T10:0{n}:00Z", "parameters": params, "state": state}
+            if n == 1:
+                scid = multihash(canonical(entry).encode())
+            entry = replace_scid(entry, scid)
+            entry["versionId"] = f"{n}-" + multihash(canonical(entry).encode())
+            entry["proof"] = [proof(key, entry)]
+            entries.append(entry)
+            if terminal and n == 3:
+                break
+        return entries
+
+    cases = []
+
+    def case(name, entries, votes, reason=None, mode="frozen", cutoff=3, **extra):
+        records = []
+        for n, ids in votes:
+            record = {"versionId": entries[n - 1]["versionId"]}
+            record["proof"] = [proof(keys[i], record) for i in ids]
+            records.append(record)
+        cases.append(dict(name=name, did_log_entries=entries[:3], did_witness_json=records,
+                          expected_reason_code="webvh_witness_" + reason if reason else None,
+                          mode=mode, cutoff=cutoff, **extra))
+
+    same = history()
+    rotated = history(policy([0, 2]))
+    disabled = history({})
+    case("pruned_inception", same, [(3, [0, 1])])
+    case("partial_rotation", rotated, [(2, [1]), (3, [0, 2])])
+    case("removed_vote_missing", rotated, [(3, [0, 2])], "threshold_not_met")
+    case("candidate_ignored", same, [(4, [0, 1])], "proofs_unavailable", "online")
+    case("candidate_surplus", same, [(4, [0, 1])], "proof_invalid")
+    case("disable_next", disabled, [(2, [0, 1])])
+    case("disable_entry_uncovered", disabled, [(1, [0, 1])], "proofs_unavailable")
+    case("duplicate_across_versions", same, [(2, [0]), (3, [0])], "threshold_not_met")
+    case("before_deactivation", history(terminal=True), [(3, [0, 1])], mode="online",
+         at=same[0]["versionTime"], expected_version_id=same[0]["versionId"])
+    case("planned_votes_excluded", same, [(3, [0, 1])], "proofs_unavailable", "recovery", 2)
+    return cases
+
+
 def build_vector(witness_keys: list[Ed25519PrivateKey]) -> dict[str, Any]:
     controller = Ed25519PrivateKey.from_private_bytes(CONTROLLER_SEED)
     controller_multikey = public_multikey(controller)
@@ -69,7 +144,7 @@ def build_vector(witness_keys: list[Ed25519PrivateKey]) -> dict[str, Any]:
             "method": "did:webvh:1.0",
             "scid": "{SCID}",
             "updateKeys": [controller_multikey],
-            "nextKeyHashes": [multihash(controller_multikey.encode("utf-8"))],
+            "nextKeyHashes": [multihash(public_multikey(controller_key(2)).encode())],
             "witness": {
                 "threshold": 2,
                 "witnesses": [{"id": f"did:key:{value}"} for value in witness_multikeys],
@@ -92,27 +167,8 @@ def build_vector(witness_keys: list[Ed25519PrivateKey]) -> dict[str, Any]:
     entry_hash_input = {**published, "versionId": scid}
     version_id = "1-" + multihash(canonical(entry_hash_input).encode("utf-8"))
     published["versionId"] = version_id
-    proof_value = "z" + b58(controller.sign(canonical(entry_hash_input).encode("utf-8")))
-    published["proof"] = [
-        {
-            "type": "DataIntegrityProof",
-            "cryptosuite": "eddsa-jcs-2022",
-            "verificationMethod": f"did:key:{controller_multikey}#{controller_multikey}",
-            "proofPurpose": "authentication",
-            "proofValue": proof_value,
-        }
-    ]
-    witness_input = WITNESS_INPUT_PREFIX + version_id.encode("utf-8")
-    witness_proofs = [
-        {
-            "type": "DataIntegrityProof",
-            "cryptosuite": "eddsa-jcs-2022",
-            "verificationMethod": f"did:key:{multikey}#{multikey}",
-            "proofPurpose": "assertionMethod",
-            "proofValue": "z" + b58(key.sign(witness_input)),
-        }
-        for key, multikey in zip(witness_keys, witness_multikeys, strict=True)
-    ]
+    published["proof"] = [proof(controller, published)]
+    witness_proofs = [proof(key, {"versionId": version_id}) for key in witness_keys]
     key_rows = []
     for name, key, multikey in zip(("witness_a", "witness_b", "witness_c"), witness_keys, witness_multikeys, strict=True):
         raw = key.public_key().public_bytes(
@@ -198,6 +254,7 @@ def main() -> None:
                 "validation_context": {"cryptosuite": "eddsa-jcs-2022"},
             },
         )
+    data["coverage_cases"] = coverage_cases(witness_keys)
     data["cryptographic_vectors"] = [build_vector(witness_keys)]
     data["description"] = (
         "Conformance vectors for the did:webvh witness rail. cryptographic_vectors[] contains "
@@ -205,7 +262,7 @@ def main() -> None:
         "proofs and method-history head are independently recomputable. method_policy_cases[] "
         "carry an explicit validation_context.cryptosuite so public-key compatibility is a "
         "testable input rather than prose. Structural policy cases never substitute for the "
-        "cryptographic vector."
+        "cryptographic vector. coverage_cases[] exercises signed cumulative coverage and cutoffs."
     )
     FIXTURE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 

@@ -153,6 +153,42 @@ class DidKeyArtifactValuesTest(unittest.TestCase):
         proof["proofValue"] = proof["proofValue"][:-1] + ("1" if proof["proofValue"][-1] != "1" else "2")
         self.assertTrue(any("controller proof" in error for error in self.witness_errors()))
 
+    def test_pruned_witness_coverage_is_bound_to_the_signed_version_and_roster(self) -> None:
+        case = next(c for c in self.body["coverage_cases"] if c["name"] == "partial_rotation")
+        entries = case["did_log_entries"]
+        records = case["did_witness_json"]
+        check = fixture_gate._webvh_coverage
+        self.assertIsNone(check(entries, records, "frozen", 3))
+        self.assertEqual(check(entries, records[1:], "frozen", 3), "webvh_witness_threshold_not_met")
+        self.assertEqual(check(entries, records[1:], "recovery", 2), "webvh_witness_proofs_unavailable")
+        records[0]["versionId"] = entries[0]["versionId"]
+        self.assertEqual(check(entries, records, "frozen", 3), "webvh_witness_proof_invalid")
+        self.assertTrue(self.witness_errors())
+
+    def test_only_online_may_reorder_records_and_filter_candidates(self) -> None:
+        case = next(c for c in self.body["coverage_cases"] if c["name"] == "partial_rotation")
+        entries = case["did_log_entries"]
+        records = case["did_witness_json"][::-1]
+        check = fixture_gate._webvh_coverage
+        self.assertIsNone(check(entries, records, "online", 3))
+        for mode in ("frozen", "recovery"):
+            self.assertEqual(check(entries, records, mode, 3), "webvh_witness_proof_invalid")
+        records.append({"versionId": "", "proof": [{}]})
+        self.assertEqual(check(entries, records, "online", 3), "webvh_witness_proof_invalid")
+        entries[1]["parameters"]["trusted_witnesses"] = []
+        self.assertEqual(check(entries, [], "online", 3), "webvh_witness_parameter_malformed")
+
+    def test_disable_does_not_erase_witness_obligations(self) -> None:
+        case = next(c for c in self.body["coverage_cases"] if c["name"] == "disable_next")
+        entries = case["did_log_entries"]
+        self.assertEqual(fixture_gate._webvh_coverage(entries, [], "frozen", 3),
+                         "webvh_witness_proofs_unavailable")
+        entries[0]["parameters"]["witness"] = {}
+        self.assertIsNone(fixture_gate._webvh_coverage(entries, [], "frozen", 3))
+        entries[1]["parameters"]["witness"] = None
+        self.assertEqual(fixture_gate._webvh_coverage(entries, [], "frozen", 3),
+                         "webvh_witness_parameter_malformed")
+
     def test_witness_signature_mutation_fails(self) -> None:
         proof = self.body["cryptographic_vectors"][0]["did_witness_json"]["proof"][0]
         proof["proofValue"] = proof["proofValue"][:-1] + ("1" if proof["proofValue"][-1] != "1" else "2")

@@ -42,7 +42,7 @@
           "items": {
             "type": "object"
           },
-          "description": "Exact native did-witness.json record objects required by log_entries. Each record is the closed {versionId, proof} pair, at most one record per versionId, and its proof array MUST satisfy that version's effective witness policy threshold with distinct listed witnesses. Every record MUST name a versionId present in log_entries: unlike a fetched did-witness.json, this anchor's log ends at the registration entry, so a record for any other version is surplus and fails closed. The array is empty exactly when the verified log activates no witness policy."
+          "description": "Native records unique by versionId, in log order as a sparse subsequence of log_entries. Reject surplus versions and records on entries without an active policy. Verify each distinct authorized signer against its original versionId. The inception declaration applies immediately. Later declarations take effect on the next entry, omission inherits and {} disables. For each required entry count distinct signers from its effective roster across that entry and all later entries through the cutoff. A record need not meet the threshold alone. The cutoff is the last entry carried. No external repair is permitted. Empty exactly when no policy applied."
         },
         "normalized_did_document": {
           "$ref": "./did-binding-contracts.schema.json#/$defs/normalized_did_document",

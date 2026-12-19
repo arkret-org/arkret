@@ -121,7 +121,7 @@
           "items": {
             "type": "object"
           },
-          "description": "Exact native did-witness.json record objects needed by log_entries. Records are keyed uniquely by versionId; missing, duplicate, invalid or surplus records fail closed. The array is empty exactly when the verified log activates no witness policy."
+          "description": "Native records unique by versionId, in log order as a sparse subsequence of log_entries. Reject surplus versions and records on entries without an active policy. Verify each distinct authorized signer against its original versionId. The inception declaration applies immediately. Later declarations take effect on the next entry, omission inherits and {} disables. For each required entry count distinct signers from its effective roster across that entry and all later entries through the cutoff. A record need not meet the threshold alone. The cutoff is the last entry carried. No external repair is permitted. Empty exactly when no policy applied."
         }
       },
       "additionalProperties": false

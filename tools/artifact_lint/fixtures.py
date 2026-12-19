@@ -485,6 +485,128 @@ def webvh_next_version_number(predecessor: str) -> int:
     return int(head) + 1 if head.isdigit() else 1
 
 
+def _webvh_message(document, proof):
+    parts = ({k: v for k, v in proof.items() if k != "proofValue"},
+             {k: v for k, v in document.items() if k != "proof"})
+    return b"".join(hashlib.sha256(canonical_json(part).encode()).digest() for part in parts)
+
+
+def _webvh_coverage(entries, records, mode, cutoff):
+    forbidden = {
+        "witness_threshold", "witnessThreshold", "witnesses", "trusted_witnesses",
+        "profileMinThreshold", "structuredWitnesses", "watcherEvidence", "maxAgeSeconds",
+        "trustedWitnesses", "require_witness", "requireWitness", "max_age_seconds",
+        "distinct_controlling_organization", "distinctControllingOrganization",
+        "profile_min_threshold", "structured_witnesses", "watcher_evidence",
+    }
+    policies = {}
+    policy = None
+    for i, entry in enumerate(entries):
+        params = entry["parameters"]
+        if not isinstance(params, dict) or not forbidden.isdisjoint(params):
+            return "webvh_witness_parameter_malformed"
+        incoming = policy
+        if "witness" in params:
+            policy = None
+            declaration = params["witness"]
+            if declaration != {}:
+                if not isinstance(declaration, dict) or set(declaration) != {"threshold", "witnesses"}:
+                    return "webvh_witness_parameter_malformed"
+                rows = declaration["witnesses"]
+                threshold = declaration["threshold"]
+                if not isinstance(rows, list) or type(threshold) is not int or not 1 <= threshold <= len(rows):
+                    return "webvh_witness_parameter_malformed"
+                roster = set()
+                for row in rows:
+                    if not isinstance(row, dict) or set(row) != {"id"}:
+                        return "webvh_witness_parameter_malformed"
+                    did = row["id"]
+                    if (not isinstance(did, str) or not did.startswith("did:key:") or "#" in did
+                            or did in roster or _ed25519_public_key_octets(did)[1]):
+                        return "webvh_witness_parameter_malformed"
+                    roster.add(did)
+                policy = threshold, roster
+        policies[entry["versionId"]] = incoming if i else policy
+
+    invalid = "webvh_witness_proof_invalid"
+    seen = set()
+    positions = {v: i for i, v in enumerate(policies)}
+    previous = -1
+    signatures = {}
+    for record in records:
+        if not isinstance(record, dict) or set(record) != {"versionId", "proof"}:
+            return invalid
+        version, proofs = record["versionId"], record["proof"]
+        if not isinstance(version, str) or not version or version in seen or not isinstance(proofs, list) or not proofs:
+            return invalid
+        seen.add(version)
+        if version not in policies and mode == "online":
+            continue
+        active = policies.get(version)
+        if not active or (mode != "online" and positions[version] <= previous):
+            return invalid
+        previous = positions[version]
+        signed = set()
+        for proof in proofs:
+            try:
+                method = proof["verificationMethod"]
+                did, fragment = method.split("#")
+                if (fragment != did.removeprefix("did:key:") or did not in active[1] or did in signed
+                        or proof["type"] != "DataIntegrityProof" or proof["cryptosuite"] != "eddsa-jcs-2022"
+                        or proof["proofPurpose"] != "assertionMethod" or not proof["proofValue"].startswith("z")):
+                    return invalid
+                key, _ = _ed25519_public_key_octets(did)
+                Ed25519PublicKey.from_public_bytes(key).verify(
+                    base58btc_decode(proof["proofValue"][1:]), _webvh_message(record, proof))
+                signed.add(did)
+            except Exception:
+                return invalid
+        signatures[version] = signed
+
+    votes = set()
+    for version in reversed(list(policies)[:cutoff]):
+        votes.update(signatures.get(version, ()))
+        if policies[version]:
+            threshold, roster = policies[version]
+            if not votes:
+                return "webvh_witness_proofs_unavailable"
+            if len(votes & roster) < threshold:
+                return "webvh_witness_threshold_not_met"
+    return None
+
+
+def _check_webvh_coverage_cases(lint, path, cases):
+    from tools.generators.regenerate_did_webvh_witness_fixture import WITNESS_SEEDS, coverage_cases
+
+    if not Ed25519PrivateKey or cases != coverage_cases([Ed25519PrivateKey.from_private_bytes(seed) for seed in WITNESS_SEEDS]):
+        lint.fail(path, "signed coverage_cases differ from the deterministic WebVH histories")
+        return
+    for case in cases:
+        entries = case["did_log_entries"]
+        previous = entries[0]["parameters"]["scid"]
+        for index, entry in enumerate(entries, 1):
+            unsigned = {k: v for k, v in entry.items() if k != "proof"}
+            unsigned["versionId"] = previous
+            expected = multihash_sha256_base58btc(canonical_json(unsigned).encode())
+            if entry["versionId"] != f"{index}-{expected}":
+                lint.fail(path, f"{case['name']}: invalid log hash chain")
+            previous = entry["versionId"]
+            proof = entry["proof"][0]
+            key, _ = _ed25519_public_key_octets(proof["verificationMethod"])
+            try:
+                Ed25519PublicKey.from_public_bytes(key).verify(
+                    base58btc_decode(proof["proofValue"][1:]), _webvh_message(entry, proof))
+            except Exception:
+                lint.fail(path, f"{case['name']}: invalid controller proof")
+        reason = _webvh_coverage(entries, case["did_witness_json"], case["mode"], case["cutoff"])
+        if reason != case["expected_reason_code"]:
+            lint.fail(path, f"{case['name']}: unexpected coverage result {reason}")
+        if "at" in case:
+            selected = [e for e in entries if e["versionTime"] <= case["at"]][-1]
+            if selected["versionId"] != case["expected_version_id"]:
+                lint.fail(path, "historical selection differs from the expected version")
+
+
 def check_did_webvh_witness_fixture(lint: Lint) -> None:
     """Recompute the constructive witness vector and policy key compatibility."""
     path = ARTIFACTS / "fixtures/did-webvh-witness-fixture.json"
@@ -533,6 +655,7 @@ def check_did_webvh_witness_fixture(lint: Lint) -> None:
     if not isinstance(vectors, list) or len(vectors) != 1 or not isinstance(vectors[0], dict):
         lint.fail(path, "cryptographic_vectors must contain exactly one constructive vector")
         return
+    _check_webvh_coverage_cases(lint, path, data.get("coverage_cases"))
     vector = vectors[0]
     material_registry = load_json(lint, ARTIFACTS / "registry/test-material-registry.json")
     public_rows = material_registry.get("public_fixture_keys") if isinstance(material_registry, dict) else None
@@ -581,9 +704,9 @@ def check_did_webvh_witness_fixture(lint: Lint) -> None:
         signature = base58btc_decode(proof["proofValue"][1:]) if isinstance(proof, dict) and str(proof.get("proofValue", "")).startswith("z") else b""
         if detail is not None or key_bytes is None or Ed25519PublicKey is None:
             raise ValueError(detail or "cryptography unavailable")
-        Ed25519PublicKey.from_public_bytes(key_bytes).verify(signature, canonical_json(entry_hash_input).encode("utf-8"))
+        Ed25519PublicKey.from_public_bytes(key_bytes).verify(signature, _webvh_message(published, proof))
     except Exception:
-        lint.fail(path, "constructive vector controller proof does not verify over the registered entry-hash input")
+        lint.fail(path, "constructive vector controller proof does not verify over the signed entry")
     expected = vector.get("expected")
     head = "sha256:" + hashlib.sha256(canonical_json(published).encode("utf-8")).hexdigest()
     if not isinstance(expected, dict) or expected.get("scid") != scid or expected.get("version_id") != version_id or expected.get("method_history_head") != head or expected.get("did") != (published.get("state") or {}).get("id"):
@@ -593,7 +716,6 @@ def check_did_webvh_witness_fixture(lint: Lint) -> None:
     if not isinstance(witness_json, dict) or witness_json.get("versionId") != version_id or not isinstance(witness_proofs, list):
         lint.fail(path, "did-witness.json must bind the constructive entry versionId")
         return
-    witness_input = b"did:webvh witness proof v1\n" + version_id.encode("utf-8")
     valid_methods: set[str] = set()
     for index, row in enumerate(witness_proofs):
         key_bytes, detail = _ed25519_public_key_octets(row.get("verificationMethod") if isinstance(row, dict) else None)
@@ -601,7 +723,7 @@ def check_did_webvh_witness_fixture(lint: Lint) -> None:
             signature = base58btc_decode(row["proofValue"][1:]) if isinstance(row, dict) and str(row.get("proofValue", "")).startswith("z") else b""
             if detail is not None or key_bytes is None or Ed25519PublicKey is None:
                 raise ValueError(detail or "cryptography unavailable")
-            Ed25519PublicKey.from_public_bytes(key_bytes).verify(signature, witness_input)
+            Ed25519PublicKey.from_public_bytes(key_bytes).verify(signature, _webvh_message(witness_json, row))
             valid_methods.add(row["verificationMethod"].split("#", 1)[0])
         except Exception:
             lint.fail(path, f"did-witness.json proof[{index}] does not verify")
@@ -5324,18 +5446,12 @@ def check_human_pcr_registration_anchor_binding(lint: Lint) -> None:
     if not isinstance(witness_records, list):
         lint.fail(pcr_path, "witness_records MUST be an array, empty when no witness policy is set")
         return
-    declares_witnesses = bool(parameters.get("witness"))
-    if declares_witnesses and not witness_records:
-        lint.fail(
-            pcr_path,
-            "the terminal entry declares a witness policy, so witness_records MUST NOT be empty",
-        )
-    if witness_records and not declares_witnesses:
-        lint.fail(
-            pcr_path,
-            "witness_records are present while the terminal entry declares no witness policy, so "
-            "the anchor carries receipts nothing required",
-        )
+    try:
+        reason = _webvh_coverage(entries, witness_records, "frozen", len(entries))
+    except (KeyError, TypeError, ValueError):
+        reason = "malformed WebVH log"
+    if reason:
+        lint.fail(pcr_path, f"witness_records do not close the registration prefix: {reason}")
 
     # --- 2. the normalized document is a projection, not a second source ------
     normalized = anchor.get("normalized_did_document")

@@ -5194,7 +5194,7 @@
         "identity_resolution",
         "auth_decision"
       ],
-      "description": "A deployment profile requires witnesses from distinct controlling organizations, but the controlling organization of at least one witness cannot be verified, or two witnesses resolve to the same organization. Counting unverifiable or colliding organizations would let one operator running several witness keys satisfy a distinct-organization requirement alone; the verifier MUST fail closed on high-risk paths. See zh/identity/identity-did.md §3.4.2.",
+      "description": "The applicable overlay requires more distinct independently verified controlling organizations than the cumulative eligible approvers establish. See zh/identity/identity-did.md §3.4.1.",
       "status": "active"
     },
     {
@@ -5203,7 +5203,7 @@
         "identity_resolution",
         "auth_decision"
       ],
-      "description": "Witness evidence is older than the effective max age set by deployment / Realm policy, measured from when the proof was observed rather than from when any Arkret receipt was signed. Re-signing an old observation does not refresh it. See zh/identity/identity-did.md §3.4.2.",
+      "description": "A current-authority call exceeds maximum age from the verified log and witness pair observation. Frozen accepted historical evidence does not expire on offline replay. See zh/identity/identity-did.md §3.4.1.",
       "status": "active"
     },
     {
@@ -5212,7 +5212,7 @@
         "identity_resolution",
         "auth_decision"
       ],
-      "description": "parameters.witness is present but is not the did:webvh 1.0 shape {threshold, witnesses:[{id}]}: threshold outside 1..witnesses.length, a duplicated witness id, a witness id that is not a did:key, a did:key whose multibase/multicodec payload does not decode to a well-formed public key compatible with the log's Data Integrity cryptosuite, or an unregistered extension key. Key decoding happens during parameter validation, not at signature time; accepting a witness id on string shape alone would let an unverifiable key occupy a threshold slot and hollow out the threshold. Also raised when parameters carries a look-alike key such as witnesses, witness_threshold or witnessThreshold, because that shape is evidence the log was produced against a non-standard dialect and the true policy is therefore unknown. A verifier MUST fail closed and MUST NOT fall back to treating the DID as unwitnessed: silently reading a malformed or aliased declaration as threshold 0 turns a DID that declares witnesses into one that requires none. See zh/identity/identity-did.md §3.4.1.",
+      "description": "Invalid native witness declaration, alias, overlay parameter, threshold or incompatible or duplicate did:key. Empty object disables witnessing from the next entry, or immediately at inception. See zh/identity/identity-did.md §3.4.1.",
       "status": "active"
     },
     {
@@ -5221,7 +5221,7 @@
         "identity_resolution",
         "auth_decision"
       ],
-      "description": "A witness proof in did-witness.json fails signature verification, is signed by a key outside the witness listed in parameters.witness, or does not bind the versionId it is offered for. The proof does not count toward threshold and the entry MUST be treated as under-witnessed. See zh/identity/identity-did.md §3.4.1.",
+      "description": "Invalid record structure, duplicate version, invalid or duplicate signer at its signed version, bad signature or surplus frozen record. See zh/identity/identity-did.md §3.4.1.",
       "status": "active"
     },
     {
@@ -5230,7 +5230,7 @@
         "identity_resolution",
         "auth_decision"
       ],
-      "description": "parameters.witness declares a witness policy but the did-witness.json proofs file is unreachable, unparseable, or contains no entry for the versionId under evaluation. Unavailable evidence is not absent policy; the verifier MUST fail closed on high-risk paths rather than proceed as if no witnessing were required. See zh/identity/identity-did.md §3.4.1.",
+      "description": "Witnesses are required but the separate file is unavailable or invalid JSON, or no matching record exists from a required entry through the evidence cutoff. See zh/identity/identity-did.md §3.4.1.",
       "status": "active"
     },
     {
@@ -5239,7 +5239,7 @@
         "identity_resolution",
         "auth_decision"
       ],
-      "description": "Valid distinct witness proofs for the versionId are fewer than the effective threshold, which is the strictest intersection of the method-native parameters.witness.threshold and the deployment / Realm policy minimum. A holder-declared policy can raise this bar but MUST NOT lower it. See zh/identity/identity-did.md §3.4.1 and §3.4.2.",
+      "description": "Matching records exist but distinct cumulative approvers in the historical roster do not meet the effective threshold. See zh/identity/identity-did.md §3.4.1.",
       "status": "active"
     },
     {

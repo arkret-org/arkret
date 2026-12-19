@@ -447,14 +447,28 @@
       ]
     },
     {
-      "value": "did:webvh:QmaN34LdvfEc2DqRBjKNGAW7jbNJhjB5gSKpcsa8E1TbMg:witness-vector.example",
+      "value": "did:webvh:QmR1ZsMYLgMiqB1sYkCHkK2PiaA26Px3oMx9zsJx49r18R:witness-vector.example",
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/did-webvh-witness-fixture.json"
       ]
     },
     {
-      "value": "did:webvh:QmaN34LdvfEc2DqRBjKNGAW7jbNJhjB5gSKpcsa8E1TbMg:witness-vector.example#update-key-1",
+      "value": "did:webvh:QmR1ZsMYLgMiqB1sYkCHkK2PiaA26Px3oMx9zsJx49r18R:witness-vector.example#update-key-1",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/did-webvh-witness-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/did-webvh-witness-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/did-webvh-witness-fixture.json"

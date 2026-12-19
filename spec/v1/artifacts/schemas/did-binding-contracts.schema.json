@@ -333,9 +333,10 @@
             },
             "additionalProperties": false
           },
-          "description": "Sorted by witness_did, UTF-8 byte order; duplicates rejected. These rows double as the evidence dependency coordinates for selective invalidation."
+          "description": "Actual verified approvers of the terminal entry, not the declared roster. Sorted by witness_did in UTF-8 byte order with duplicates rejected. These rows double as the evidence dependency coordinates for selective invalidation."
         },
         "witness_proofs_digest": {
+          "description": "SHA-256 of the JCS array of all matched original witness records in log order, preserving signed versionId and proof order. Exclude unpublished candidates.",
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         }
       },

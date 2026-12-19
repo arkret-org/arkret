@@ -12,7 +12,7 @@
     "spec/v1/artifacts/registry/error-code-registry.json",
     "spec/v1/artifacts/registry/proof-context-registry.json"
   ],
-  "description": "Conformance vectors for the did:webvh witness rail. cryptographic_vectors[] contains a deterministic, field-exact inception whose SCID, versionId, controller proof, witness proofs and method-history head are independently recomputable. method_policy_cases[] carry an explicit validation_context.cryptosuite so public-key compatibility is a testable input rather than prose. Structural policy cases never substitute for the cryptographic vector.",
+  "description": "Conformance vectors for the did:webvh witness rail. cryptographic_vectors[] contains a deterministic, field-exact inception whose SCID, versionId, controller proof, witness proofs and method-history head are independently recomputable. method_policy_cases[] carry an explicit validation_context.cryptosuite so public-key compatibility is a testable input rather than prose. Structural policy cases never substitute for the cryptographic vector. coverage_cases[] exercises signed cumulative coverage and cutoffs.",
   "runner": {
     "kind": "json_schema_and_semantic_cases",
     "schema_dialect": "https://json-schema.org/draft/2020-12/schema",
@@ -71,7 +71,7 @@
             "z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw"
           ],
           "nextKeyHashes": [
-            "QmSEpeEJ5xqhtg18zvfH7CwWWytCcFDuj2zeFsfvsmMaYX"
+            "QmchpZdC5xBYpi2nNoYm6Yq4PzwFSsFjLP3v8G9JvbjbZz"
           ],
           "witness": {
             "threshold": 2,
@@ -102,16 +102,16 @@
       },
       "did_log_entries": [
         {
-          "versionId": "1-QmeyTmCEFhzB3T2RzqNKtDt7d1PPt3GNguoAKLTdzFNysV",
+          "versionId": "1-QmW2QYUjsnkHx2FpEbGTh7TV7BnsQwKoVutnSfRv9SWMST",
           "versionTime": "2026-09-19T10:00:00Z",
           "parameters": {
             "method": "did:webvh:1.0",
-            "scid": "QmaN34LdvfEc2DqRBjKNGAW7jbNJhjB5gSKpcsa8E1TbMg",
+            "scid": "QmR1ZsMYLgMiqB1sYkCHkK2PiaA26Px3oMx9zsJx49r18R",
             "updateKeys": [
               "z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw"
             ],
             "nextKeyHashes": [
-              "QmSEpeEJ5xqhtg18zvfH7CwWWytCcFDuj2zeFsfvsmMaYX"
+              "QmchpZdC5xBYpi2nNoYm6Yq4PzwFSsFjLP3v8G9JvbjbZz"
             ],
             "witness": {
               "threshold": 2,
@@ -129,11 +129,11 @@
             }
           },
           "state": {
-            "id": "did:webvh:QmaN34LdvfEc2DqRBjKNGAW7jbNJhjB5gSKpcsa8E1TbMg:witness-vector.example",
+            "id": "did:webvh:QmR1ZsMYLgMiqB1sYkCHkK2PiaA26Px3oMx9zsJx49r18R:witness-vector.example",
             "verificationMethod": [
               {
-                "id": "did:webvh:QmaN34LdvfEc2DqRBjKNGAW7jbNJhjB5gSKpcsa8E1TbMg:witness-vector.example#update-key-1",
-                "controller": "did:webvh:QmaN34LdvfEc2DqRBjKNGAW7jbNJhjB5gSKpcsa8E1TbMg:witness-vector.example",
+                "id": "did:webvh:QmR1ZsMYLgMiqB1sYkCHkK2PiaA26Px3oMx9zsJx49r18R:witness-vector.example#update-key-1",
+                "controller": "did:webvh:QmR1ZsMYLgMiqB1sYkCHkK2PiaA26Px3oMx9zsJx49r18R:witness-vector.example",
                 "type": "Multikey",
                 "publicKeyMultibase": "z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw"
               }
@@ -144,37 +144,37 @@
               "type": "DataIntegrityProof",
               "cryptosuite": "eddsa-jcs-2022",
               "verificationMethod": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-              "proofPurpose": "authentication",
-              "proofValue": "z2P43dD6bznXTUywSpWQHWwX5DhbBHGgfgJ9E4qjTirqBACxa1pYrgj3PyX8ZZQ1h4dfWixkjA72peqvaxWFH7y8T"
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z5tJcCwFqnBjk51wcRBwcoA5KUJq7tPBdsoFsvTQgC1UWhhFWHo5LqC5j1JLg9uEMqL6J9f8eQmqWSb3Dx8KA2Dvb"
             }
           ]
         }
       ],
       "did_witness_json": {
-        "versionId": "1-QmeyTmCEFhzB3T2RzqNKtDt7d1PPt3GNguoAKLTdzFNysV",
+        "versionId": "1-QmW2QYUjsnkHx2FpEbGTh7TV7BnsQwKoVutnSfRv9SWMST",
         "proof": [
           {
             "type": "DataIntegrityProof",
             "cryptosuite": "eddsa-jcs-2022",
             "verificationMethod": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2#z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2",
             "proofPurpose": "assertionMethod",
-            "proofValue": "zbgwGCr993nafYn4SmgGR6xrKSqNW9iT2uKmw3gsRiHTSv8yhuyxdHu2Zqx7uLfpwD5yHq3SawS1MT3CPcAKxtSZ"
+            "proofValue": "z3c6d3H2kKF3JLbHB1Y1UNTiXpSveCJxYQnjG8MGx5sxbUvCdrkqjhkZKcHSy25QvppdRFBjtx3mCo2Dkn3vP1jop"
           },
           {
             "type": "DataIntegrityProof",
             "cryptosuite": "eddsa-jcs-2022",
             "verificationMethod": "did:key:z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG#z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG",
             "proofPurpose": "assertionMethod",
-            "proofValue": "z4xWW6R5KomSHeGw3WFEdEnbvgWh9a3b4DW3omy8gyJMf5XfFwdMGNQmJv8UHj5GCkVMTojqsDDHP7bRRzbUvQGYQ"
+            "proofValue": "z4dn5hWuQ3X1TuFXPhY4eyBPz8xBmQjPWkvwmR6vxzsmrvjyfXRJc336teo4kZaa1cQKkKawUakLSZM7g4aD4L23G"
           }
         ]
       },
       "expected": {
         "decision": "accept",
-        "did": "did:webvh:QmaN34LdvfEc2DqRBjKNGAW7jbNJhjB5gSKpcsa8E1TbMg:witness-vector.example",
-        "scid": "QmaN34LdvfEc2DqRBjKNGAW7jbNJhjB5gSKpcsa8E1TbMg",
-        "version_id": "1-QmeyTmCEFhzB3T2RzqNKtDt7d1PPt3GNguoAKLTdzFNysV",
-        "method_history_head": "sha256:28737de381774121910abc6f76d1838d048201a79c6111ac7e825546208af530",
+        "did": "did:webvh:QmR1ZsMYLgMiqB1sYkCHkK2PiaA26Px3oMx9zsJx49r18R:witness-vector.example",
+        "scid": "QmR1ZsMYLgMiqB1sYkCHkK2PiaA26Px3oMx9zsJx49r18R",
+        "version_id": "1-QmW2QYUjsnkHx2FpEbGTh7TV7BnsQwKoVutnSfRv9SWMST",
+        "method_history_head": "sha256:537d379196801d25af9fbe6736d237cf4871345eb73c45c2c096df20c982897e",
         "valid_witness_proof_count": 2
       },
       "mutation_cases": [
@@ -390,7 +390,7 @@
       "name": "missing_witness_proofs_file_fails_closed",
       "semantic_outcome": "reject",
       "expected_reason_code": "webvh_witness_proofs_unavailable",
-      "notes": "Policy is declared but did-witness.json is unreachable or has no entry for this versionId. Unavailable evidence is not absent policy.",
+      "notes": "Policy is declared but did-witness.json is unreachable or has no matching record from the required entry through the cutoff. Unavailable evidence is not absent policy.",
       "parameters": {
         "method": "did:webvh:1.0",
         "witness": {
@@ -596,6 +596,1472 @@
         "subject_did": "did:webvh:z6mkfixturesubjectexample:subject.example",
         "sequence": 2
       }
+    }
+  ],
+  "coverage_cases": [
+    {
+      "name": "pruned_inception",
+      "did_log_entries": [
+        {
+          "versionId": "1-QmTKeQJJUrr5obU3aR2mnPJ7aU2NsffjnDeaW2CUUgKPHo",
+          "versionTime": "2026-09-19T10:01:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc"
+            ],
+            "nextKeyHashes": [
+              "QmchpZdC5xBYpi2nNoYm6Yq4PzwFSsFjLP3v8G9JvbjbZz"
+            ],
+            "witness": {
+              "threshold": 2,
+              "witnesses": [
+                {
+                  "id": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2"
+                },
+                {
+                  "id": "did:key:z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG"
+                }
+              ]
+            }
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc#z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "zkhn5VD8fzwZyyPvJcDvjFmNHRMUED2rqiKLZpmxzrUmqv4Tk85dHFcsuWKPShoCNdMQJbFkPQfnC3xhCYjio98H"
+            }
+          ]
+        },
+        {
+          "versionId": "2-QmNfZqSziVpYA1CDp8pd6xUk6kL69qFLZT8Z8pVsoCpNZ8",
+          "versionTime": "2026-09-19T10:02:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM"
+            ],
+            "nextKeyHashes": [
+              "QmSM5ykEdN8r1sGi4YtpzXNmFYPLE6BXJDFGyqoZbidSya"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM#z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z2i2QDEp4njA5rm8zgj73Pv7yW5VfEobboZZxCQFFoaxKYGUNgcYVoX5ncH8hL9oy4PvYC824jm8PxLm2hWWiBfAZ"
+            }
+          ]
+        },
+        {
+          "versionId": "3-QmeRN1Hd3AWU68sxzwRfJcN7yHUafVd2zEq3vzYVpxnBVG",
+          "versionTime": "2026-09-19T10:03:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr"
+            ],
+            "nextKeyHashes": [
+              "QmXVZp2amKYCauDzoet1pxp3ZkmBXKfPND7iQshcBzCjjr"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr#z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z4YrPZYwagYK9o3ENRPQCsTQxCqEBUhwGBbnhRzjDjJrxkfzVpn2Vrham75hNerjeggc8T821ED9wGwPcpYBGauU9"
+            }
+          ]
+        }
+      ],
+      "did_witness_json": [
+        {
+          "versionId": "3-QmeRN1Hd3AWU68sxzwRfJcN7yHUafVd2zEq3vzYVpxnBVG",
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2#z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z2sC8zuPwwH2oao8gnhLHGVs3Cb3eK1tnFbJxnep4Z5G6ULF7V3PQJJY1VjE1jh1zgv8CsP3YwKijy3f2M2czUzAB"
+            },
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG#z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z2VDTacwLwGfp7VVZYdHtaZbf5ahzgi73cnaAQgG4Ek8UT7ZaYUmhuDaKfXUWRGHpxLAu5s23AfcnB36LuTZfnwVn"
+            }
+          ]
+        }
+      ],
+      "expected_reason_code": null,
+      "mode": "frozen",
+      "cutoff": 3
+    },
+    {
+      "name": "partial_rotation",
+      "did_log_entries": [
+        {
+          "versionId": "1-QmTKeQJJUrr5obU3aR2mnPJ7aU2NsffjnDeaW2CUUgKPHo",
+          "versionTime": "2026-09-19T10:01:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc"
+            ],
+            "nextKeyHashes": [
+              "QmchpZdC5xBYpi2nNoYm6Yq4PzwFSsFjLP3v8G9JvbjbZz"
+            ],
+            "witness": {
+              "threshold": 2,
+              "witnesses": [
+                {
+                  "id": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2"
+                },
+                {
+                  "id": "did:key:z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG"
+                }
+              ]
+            }
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc#z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "zkhn5VD8fzwZyyPvJcDvjFmNHRMUED2rqiKLZpmxzrUmqv4Tk85dHFcsuWKPShoCNdMQJbFkPQfnC3xhCYjio98H"
+            }
+          ]
+        },
+        {
+          "versionId": "2-Qmbe749q4Gef1UwTTisexc2RAwEn5nAhc4xrNm3ENGJtm3",
+          "versionTime": "2026-09-19T10:02:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM"
+            ],
+            "nextKeyHashes": [
+              "QmSM5ykEdN8r1sGi4YtpzXNmFYPLE6BXJDFGyqoZbidSya"
+            ],
+            "witness": {
+              "threshold": 2,
+              "witnesses": [
+                {
+                  "id": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2"
+                },
+                {
+                  "id": "did:key:z6Mkg26jczDiqsPK4momfvhZTTyFefWEyxYiSisFJ2wWJFkg"
+                }
+              ]
+            }
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM#z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "zrQoJN52zT32SQ8uFy8tuFUeJPLfQGP8dCLA5hLGrvuTPXLoNYbeJ48j6HJjRyKS5Nckfv2zZdYMXb9X7x8JiJqn"
+            }
+          ]
+        },
+        {
+          "versionId": "3-QmSkbURffLwELq1iv9Vav4gGjnMoAzfuruQnvkfjXi8oUV",
+          "versionTime": "2026-09-19T10:03:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr"
+            ],
+            "nextKeyHashes": [
+              "QmXVZp2amKYCauDzoet1pxp3ZkmBXKfPND7iQshcBzCjjr"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr#z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z4695xje3NfEwU7DP2D7sT6XnYJkXRAks2ah6YeN7iSKc6D9tcVGSRWxDDSDZiXLDpaN16V7t9DYZL7jagMfxC5Jy"
+            }
+          ]
+        }
+      ],
+      "did_witness_json": [
+        {
+          "versionId": "2-Qmbe749q4Gef1UwTTisexc2RAwEn5nAhc4xrNm3ENGJtm3",
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG#z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z4DudJViSsQ4nf4egDVQNSyJbQ4HAwqB2bVC2eCLHtLtDsdhV2iW95bB2wFiHz4bmtXwWgXM7RqoyFsWzJuDmG2uC"
+            }
+          ]
+        },
+        {
+          "versionId": "3-QmSkbURffLwELq1iv9Vav4gGjnMoAzfuruQnvkfjXi8oUV",
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2#z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z3fd8Df7qqZequdTumdyc4PY8DpiUSLmdjrmYGKBpqitijzwHwyMFKZUssAZhEvu2iDUDgzyNQDJJHsFR2CW2mcbS"
+            },
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6Mkg26jczDiqsPK4momfvhZTTyFefWEyxYiSisFJ2wWJFkg#z6Mkg26jczDiqsPK4momfvhZTTyFefWEyxYiSisFJ2wWJFkg",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z4WiymYsPXC1bFN1xtsbZp2hVz91fQ1AP8X1JXAszn3vR1t8yBedyptn4oguxsZetj7NiYo2AztDfpGLGBi5xnyJJ"
+            }
+          ]
+        }
+      ],
+      "expected_reason_code": null,
+      "mode": "frozen",
+      "cutoff": 3
+    },
+    {
+      "name": "removed_vote_missing",
+      "did_log_entries": [
+        {
+          "versionId": "1-QmTKeQJJUrr5obU3aR2mnPJ7aU2NsffjnDeaW2CUUgKPHo",
+          "versionTime": "2026-09-19T10:01:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc"
+            ],
+            "nextKeyHashes": [
+              "QmchpZdC5xBYpi2nNoYm6Yq4PzwFSsFjLP3v8G9JvbjbZz"
+            ],
+            "witness": {
+              "threshold": 2,
+              "witnesses": [
+                {
+                  "id": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2"
+                },
+                {
+                  "id": "did:key:z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG"
+                }
+              ]
+            }
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc#z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "zkhn5VD8fzwZyyPvJcDvjFmNHRMUED2rqiKLZpmxzrUmqv4Tk85dHFcsuWKPShoCNdMQJbFkPQfnC3xhCYjio98H"
+            }
+          ]
+        },
+        {
+          "versionId": "2-Qmbe749q4Gef1UwTTisexc2RAwEn5nAhc4xrNm3ENGJtm3",
+          "versionTime": "2026-09-19T10:02:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM"
+            ],
+            "nextKeyHashes": [
+              "QmSM5ykEdN8r1sGi4YtpzXNmFYPLE6BXJDFGyqoZbidSya"
+            ],
+            "witness": {
+              "threshold": 2,
+              "witnesses": [
+                {
+                  "id": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2"
+                },
+                {
+                  "id": "did:key:z6Mkg26jczDiqsPK4momfvhZTTyFefWEyxYiSisFJ2wWJFkg"
+                }
+              ]
+            }
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM#z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "zrQoJN52zT32SQ8uFy8tuFUeJPLfQGP8dCLA5hLGrvuTPXLoNYbeJ48j6HJjRyKS5Nckfv2zZdYMXb9X7x8JiJqn"
+            }
+          ]
+        },
+        {
+          "versionId": "3-QmSkbURffLwELq1iv9Vav4gGjnMoAzfuruQnvkfjXi8oUV",
+          "versionTime": "2026-09-19T10:03:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr"
+            ],
+            "nextKeyHashes": [
+              "QmXVZp2amKYCauDzoet1pxp3ZkmBXKfPND7iQshcBzCjjr"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr#z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z4695xje3NfEwU7DP2D7sT6XnYJkXRAks2ah6YeN7iSKc6D9tcVGSRWxDDSDZiXLDpaN16V7t9DYZL7jagMfxC5Jy"
+            }
+          ]
+        }
+      ],
+      "did_witness_json": [
+        {
+          "versionId": "3-QmSkbURffLwELq1iv9Vav4gGjnMoAzfuruQnvkfjXi8oUV",
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2#z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z3fd8Df7qqZequdTumdyc4PY8DpiUSLmdjrmYGKBpqitijzwHwyMFKZUssAZhEvu2iDUDgzyNQDJJHsFR2CW2mcbS"
+            },
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6Mkg26jczDiqsPK4momfvhZTTyFefWEyxYiSisFJ2wWJFkg#z6Mkg26jczDiqsPK4momfvhZTTyFefWEyxYiSisFJ2wWJFkg",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z4WiymYsPXC1bFN1xtsbZp2hVz91fQ1AP8X1JXAszn3vR1t8yBedyptn4oguxsZetj7NiYo2AztDfpGLGBi5xnyJJ"
+            }
+          ]
+        }
+      ],
+      "expected_reason_code": "webvh_witness_threshold_not_met",
+      "mode": "frozen",
+      "cutoff": 3
+    },
+    {
+      "name": "candidate_ignored",
+      "did_log_entries": [
+        {
+          "versionId": "1-QmTKeQJJUrr5obU3aR2mnPJ7aU2NsffjnDeaW2CUUgKPHo",
+          "versionTime": "2026-09-19T10:01:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc"
+            ],
+            "nextKeyHashes": [
+              "QmchpZdC5xBYpi2nNoYm6Yq4PzwFSsFjLP3v8G9JvbjbZz"
+            ],
+            "witness": {
+              "threshold": 2,
+              "witnesses": [
+                {
+                  "id": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2"
+                },
+                {
+                  "id": "did:key:z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG"
+                }
+              ]
+            }
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc#z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "zkhn5VD8fzwZyyPvJcDvjFmNHRMUED2rqiKLZpmxzrUmqv4Tk85dHFcsuWKPShoCNdMQJbFkPQfnC3xhCYjio98H"
+            }
+          ]
+        },
+        {
+          "versionId": "2-QmNfZqSziVpYA1CDp8pd6xUk6kL69qFLZT8Z8pVsoCpNZ8",
+          "versionTime": "2026-09-19T10:02:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM"
+            ],
+            "nextKeyHashes": [
+              "QmSM5ykEdN8r1sGi4YtpzXNmFYPLE6BXJDFGyqoZbidSya"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM#z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z2i2QDEp4njA5rm8zgj73Pv7yW5VfEobboZZxCQFFoaxKYGUNgcYVoX5ncH8hL9oy4PvYC824jm8PxLm2hWWiBfAZ"
+            }
+          ]
+        },
+        {
+          "versionId": "3-QmeRN1Hd3AWU68sxzwRfJcN7yHUafVd2zEq3vzYVpxnBVG",
+          "versionTime": "2026-09-19T10:03:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr"
+            ],
+            "nextKeyHashes": [
+              "QmXVZp2amKYCauDzoet1pxp3ZkmBXKfPND7iQshcBzCjjr"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr#z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z4YrPZYwagYK9o3ENRPQCsTQxCqEBUhwGBbnhRzjDjJrxkfzVpn2Vrham75hNerjeggc8T821ED9wGwPcpYBGauU9"
+            }
+          ]
+        }
+      ],
+      "did_witness_json": [
+        {
+          "versionId": "4-QmYjq4agUjznV15VhDwf3nCN4eBUmq3w69eJNqZswE1o9q",
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2#z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z387ZZ2jJZeNPhRnFWuDQtUaUvuarSXLCvMWUkbxcPocLQ7ABriLQsVGAoadU65YV8Z47HrnUVCz2Hr7rvjG1wKay"
+            },
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG#z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "zzL7SnM6TEzB2hGLnMj13G3gjoWGXeADem9bvG6VQQu2HKFcpEJYQ4TD6ErGYYf19wvyBqdKmCNekgLSFHt9cEQX"
+            }
+          ]
+        }
+      ],
+      "expected_reason_code": "webvh_witness_proofs_unavailable",
+      "mode": "online",
+      "cutoff": 3
+    },
+    {
+      "name": "candidate_surplus",
+      "did_log_entries": [
+        {
+          "versionId": "1-QmTKeQJJUrr5obU3aR2mnPJ7aU2NsffjnDeaW2CUUgKPHo",
+          "versionTime": "2026-09-19T10:01:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc"
+            ],
+            "nextKeyHashes": [
+              "QmchpZdC5xBYpi2nNoYm6Yq4PzwFSsFjLP3v8G9JvbjbZz"
+            ],
+            "witness": {
+              "threshold": 2,
+              "witnesses": [
+                {
+                  "id": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2"
+                },
+                {
+                  "id": "did:key:z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG"
+                }
+              ]
+            }
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc#z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "zkhn5VD8fzwZyyPvJcDvjFmNHRMUED2rqiKLZpmxzrUmqv4Tk85dHFcsuWKPShoCNdMQJbFkPQfnC3xhCYjio98H"
+            }
+          ]
+        },
+        {
+          "versionId": "2-QmNfZqSziVpYA1CDp8pd6xUk6kL69qFLZT8Z8pVsoCpNZ8",
+          "versionTime": "2026-09-19T10:02:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM"
+            ],
+            "nextKeyHashes": [
+              "QmSM5ykEdN8r1sGi4YtpzXNmFYPLE6BXJDFGyqoZbidSya"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM#z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z2i2QDEp4njA5rm8zgj73Pv7yW5VfEobboZZxCQFFoaxKYGUNgcYVoX5ncH8hL9oy4PvYC824jm8PxLm2hWWiBfAZ"
+            }
+          ]
+        },
+        {
+          "versionId": "3-QmeRN1Hd3AWU68sxzwRfJcN7yHUafVd2zEq3vzYVpxnBVG",
+          "versionTime": "2026-09-19T10:03:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr"
+            ],
+            "nextKeyHashes": [
+              "QmXVZp2amKYCauDzoet1pxp3ZkmBXKfPND7iQshcBzCjjr"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr#z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z4YrPZYwagYK9o3ENRPQCsTQxCqEBUhwGBbnhRzjDjJrxkfzVpn2Vrham75hNerjeggc8T821ED9wGwPcpYBGauU9"
+            }
+          ]
+        }
+      ],
+      "did_witness_json": [
+        {
+          "versionId": "4-QmYjq4agUjznV15VhDwf3nCN4eBUmq3w69eJNqZswE1o9q",
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2#z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z387ZZ2jJZeNPhRnFWuDQtUaUvuarSXLCvMWUkbxcPocLQ7ABriLQsVGAoadU65YV8Z47HrnUVCz2Hr7rvjG1wKay"
+            },
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG#z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "zzL7SnM6TEzB2hGLnMj13G3gjoWGXeADem9bvG6VQQu2HKFcpEJYQ4TD6ErGYYf19wvyBqdKmCNekgLSFHt9cEQX"
+            }
+          ]
+        }
+      ],
+      "expected_reason_code": "webvh_witness_proof_invalid",
+      "mode": "frozen",
+      "cutoff": 3
+    },
+    {
+      "name": "disable_next",
+      "did_log_entries": [
+        {
+          "versionId": "1-QmTKeQJJUrr5obU3aR2mnPJ7aU2NsffjnDeaW2CUUgKPHo",
+          "versionTime": "2026-09-19T10:01:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc"
+            ],
+            "nextKeyHashes": [
+              "QmchpZdC5xBYpi2nNoYm6Yq4PzwFSsFjLP3v8G9JvbjbZz"
+            ],
+            "witness": {
+              "threshold": 2,
+              "witnesses": [
+                {
+                  "id": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2"
+                },
+                {
+                  "id": "did:key:z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG"
+                }
+              ]
+            }
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc#z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "zkhn5VD8fzwZyyPvJcDvjFmNHRMUED2rqiKLZpmxzrUmqv4Tk85dHFcsuWKPShoCNdMQJbFkPQfnC3xhCYjio98H"
+            }
+          ]
+        },
+        {
+          "versionId": "2-Qmc38GZ8vrAmnfviSRpWDqYxyxD2M2gwdD2pbKbP26qFz6",
+          "versionTime": "2026-09-19T10:02:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM"
+            ],
+            "nextKeyHashes": [
+              "QmSM5ykEdN8r1sGi4YtpzXNmFYPLE6BXJDFGyqoZbidSya"
+            ],
+            "witness": {}
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM#z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z4kPzWHpo9Y9jwDPTdESY8xFm8Qup2SLbDrYaWtFHq7erbpnLxQh9VfSsULKZWE2j9Au68u5WMsXWp8duq2coRKyC"
+            }
+          ]
+        },
+        {
+          "versionId": "3-QmdvCtUZgX9cXdMCNosFDtGi8oXhmrFsZzxc72GacJt1FK",
+          "versionTime": "2026-09-19T10:03:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr"
+            ],
+            "nextKeyHashes": [
+              "QmXVZp2amKYCauDzoet1pxp3ZkmBXKfPND7iQshcBzCjjr"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr#z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z5VRfiSsyYxdiVkvmN4gXAModPKCBwTvHDPQAvs3KhZ3Aw2GMC1WCSQDsxDdUaAY3YUvp1FY4ME78EdMqmhL7o4AZ"
+            }
+          ]
+        }
+      ],
+      "did_witness_json": [
+        {
+          "versionId": "2-Qmc38GZ8vrAmnfviSRpWDqYxyxD2M2gwdD2pbKbP26qFz6",
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2#z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z3ztEjbQQFRUeXXGewA4qS915JPpgmRwmX3sNAb96cYR79Yc1HsTg3M8VNYv8qb8a2iWhLrM7n48PwuivxqMwj5oQ"
+            },
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG#z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z2T2jcYbvmyYkzdHZ6Pej8XZRsMemPX4cGTHvPtap97SPAuVcZ5EPiudSKGZDHYFgcZx6LiYQiznMxTztYq6Me7aD"
+            }
+          ]
+        }
+      ],
+      "expected_reason_code": null,
+      "mode": "frozen",
+      "cutoff": 3
+    },
+    {
+      "name": "disable_entry_uncovered",
+      "did_log_entries": [
+        {
+          "versionId": "1-QmTKeQJJUrr5obU3aR2mnPJ7aU2NsffjnDeaW2CUUgKPHo",
+          "versionTime": "2026-09-19T10:01:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc"
+            ],
+            "nextKeyHashes": [
+              "QmchpZdC5xBYpi2nNoYm6Yq4PzwFSsFjLP3v8G9JvbjbZz"
+            ],
+            "witness": {
+              "threshold": 2,
+              "witnesses": [
+                {
+                  "id": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2"
+                },
+                {
+                  "id": "did:key:z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG"
+                }
+              ]
+            }
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc#z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "zkhn5VD8fzwZyyPvJcDvjFmNHRMUED2rqiKLZpmxzrUmqv4Tk85dHFcsuWKPShoCNdMQJbFkPQfnC3xhCYjio98H"
+            }
+          ]
+        },
+        {
+          "versionId": "2-Qmc38GZ8vrAmnfviSRpWDqYxyxD2M2gwdD2pbKbP26qFz6",
+          "versionTime": "2026-09-19T10:02:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM"
+            ],
+            "nextKeyHashes": [
+              "QmSM5ykEdN8r1sGi4YtpzXNmFYPLE6BXJDFGyqoZbidSya"
+            ],
+            "witness": {}
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM#z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z4kPzWHpo9Y9jwDPTdESY8xFm8Qup2SLbDrYaWtFHq7erbpnLxQh9VfSsULKZWE2j9Au68u5WMsXWp8duq2coRKyC"
+            }
+          ]
+        },
+        {
+          "versionId": "3-QmdvCtUZgX9cXdMCNosFDtGi8oXhmrFsZzxc72GacJt1FK",
+          "versionTime": "2026-09-19T10:03:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr"
+            ],
+            "nextKeyHashes": [
+              "QmXVZp2amKYCauDzoet1pxp3ZkmBXKfPND7iQshcBzCjjr"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr#z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z5VRfiSsyYxdiVkvmN4gXAModPKCBwTvHDPQAvs3KhZ3Aw2GMC1WCSQDsxDdUaAY3YUvp1FY4ME78EdMqmhL7o4AZ"
+            }
+          ]
+        }
+      ],
+      "did_witness_json": [
+        {
+          "versionId": "1-QmTKeQJJUrr5obU3aR2mnPJ7aU2NsffjnDeaW2CUUgKPHo",
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2#z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z5FzKbVzFtWLh7sH96GZ3GhbuKC9p3YCTSbQvvdZYyjfU1GKPyhE9sRJ2XuRyMyL1gpsojMkejSbqY7PwVn3P5GiU"
+            },
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG#z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z2kC69Yf92CMx1WVXzZZJUXtoHbRhLLSKUJ8GgRyeWtFfeawdcoC4GroDzeYLENGj8e2YrbHioy8LpqWhdKZkZHoe"
+            }
+          ]
+        }
+      ],
+      "expected_reason_code": "webvh_witness_proofs_unavailable",
+      "mode": "frozen",
+      "cutoff": 3
+    },
+    {
+      "name": "duplicate_across_versions",
+      "did_log_entries": [
+        {
+          "versionId": "1-QmTKeQJJUrr5obU3aR2mnPJ7aU2NsffjnDeaW2CUUgKPHo",
+          "versionTime": "2026-09-19T10:01:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc"
+            ],
+            "nextKeyHashes": [
+              "QmchpZdC5xBYpi2nNoYm6Yq4PzwFSsFjLP3v8G9JvbjbZz"
+            ],
+            "witness": {
+              "threshold": 2,
+              "witnesses": [
+                {
+                  "id": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2"
+                },
+                {
+                  "id": "did:key:z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG"
+                }
+              ]
+            }
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc#z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "zkhn5VD8fzwZyyPvJcDvjFmNHRMUED2rqiKLZpmxzrUmqv4Tk85dHFcsuWKPShoCNdMQJbFkPQfnC3xhCYjio98H"
+            }
+          ]
+        },
+        {
+          "versionId": "2-QmNfZqSziVpYA1CDp8pd6xUk6kL69qFLZT8Z8pVsoCpNZ8",
+          "versionTime": "2026-09-19T10:02:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM"
+            ],
+            "nextKeyHashes": [
+              "QmSM5ykEdN8r1sGi4YtpzXNmFYPLE6BXJDFGyqoZbidSya"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM#z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z2i2QDEp4njA5rm8zgj73Pv7yW5VfEobboZZxCQFFoaxKYGUNgcYVoX5ncH8hL9oy4PvYC824jm8PxLm2hWWiBfAZ"
+            }
+          ]
+        },
+        {
+          "versionId": "3-QmeRN1Hd3AWU68sxzwRfJcN7yHUafVd2zEq3vzYVpxnBVG",
+          "versionTime": "2026-09-19T10:03:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr"
+            ],
+            "nextKeyHashes": [
+              "QmXVZp2amKYCauDzoet1pxp3ZkmBXKfPND7iQshcBzCjjr"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr#z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z4YrPZYwagYK9o3ENRPQCsTQxCqEBUhwGBbnhRzjDjJrxkfzVpn2Vrham75hNerjeggc8T821ED9wGwPcpYBGauU9"
+            }
+          ]
+        }
+      ],
+      "did_witness_json": [
+        {
+          "versionId": "2-QmNfZqSziVpYA1CDp8pd6xUk6kL69qFLZT8Z8pVsoCpNZ8",
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2#z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z34pzSqjm8J8FiCiuhFx6csmvK1fM7Y2M4NFBqcbu9SJNSd9LmeK4J5MkmvSnCwrWvfcqv4snUejbaXCZF27cJa3S"
+            }
+          ]
+        },
+        {
+          "versionId": "3-QmeRN1Hd3AWU68sxzwRfJcN7yHUafVd2zEq3vzYVpxnBVG",
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2#z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z2sC8zuPwwH2oao8gnhLHGVs3Cb3eK1tnFbJxnep4Z5G6ULF7V3PQJJY1VjE1jh1zgv8CsP3YwKijy3f2M2czUzAB"
+            }
+          ]
+        }
+      ],
+      "expected_reason_code": "webvh_witness_threshold_not_met",
+      "mode": "frozen",
+      "cutoff": 3
+    },
+    {
+      "name": "before_deactivation",
+      "did_log_entries": [
+        {
+          "versionId": "1-QmTKeQJJUrr5obU3aR2mnPJ7aU2NsffjnDeaW2CUUgKPHo",
+          "versionTime": "2026-09-19T10:01:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc"
+            ],
+            "nextKeyHashes": [
+              "QmchpZdC5xBYpi2nNoYm6Yq4PzwFSsFjLP3v8G9JvbjbZz"
+            ],
+            "witness": {
+              "threshold": 2,
+              "witnesses": [
+                {
+                  "id": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2"
+                },
+                {
+                  "id": "did:key:z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG"
+                }
+              ]
+            }
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc#z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "zkhn5VD8fzwZyyPvJcDvjFmNHRMUED2rqiKLZpmxzrUmqv4Tk85dHFcsuWKPShoCNdMQJbFkPQfnC3xhCYjio98H"
+            }
+          ]
+        },
+        {
+          "versionId": "2-QmNfZqSziVpYA1CDp8pd6xUk6kL69qFLZT8Z8pVsoCpNZ8",
+          "versionTime": "2026-09-19T10:02:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM"
+            ],
+            "nextKeyHashes": [
+              "QmSM5ykEdN8r1sGi4YtpzXNmFYPLE6BXJDFGyqoZbidSya"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM#z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z2i2QDEp4njA5rm8zgj73Pv7yW5VfEobboZZxCQFFoaxKYGUNgcYVoX5ncH8hL9oy4PvYC824jm8PxLm2hWWiBfAZ"
+            }
+          ]
+        },
+        {
+          "versionId": "3-QmTsz28imxknMHXoWPB2iUQyoRTEruyVjyHv9QF6upuP81",
+          "versionTime": "2026-09-19T10:03:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr"
+            ],
+            "nextKeyHashes": [
+              "QmXVZp2amKYCauDzoet1pxp3ZkmBXKfPND7iQshcBzCjjr"
+            ],
+            "deactivated": true
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr#z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z65G8hjFp38AexPgmGXGt7gLEdL3AG6L44R7kjGmtQJRiHvKGQxRQX4qRBhMvXCMrGkCMHvRdeeLybSD3o95UccGH"
+            }
+          ]
+        }
+      ],
+      "did_witness_json": [
+        {
+          "versionId": "3-QmTsz28imxknMHXoWPB2iUQyoRTEruyVjyHv9QF6upuP81",
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2#z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z5CiuWKxT7vDqTvqk98oj4MPRTbZk3vRadBn9RMPAkuwdLzTb2NM8uBcqRkAvQBNfpbFWPZpUWa4fxLnEG8XzXimA"
+            },
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG#z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z2CSy1GMrnMd6t9vkLRn61EJQMQTPjMhBGNsecBDM9zxLbje8fzaoAhW6H68GyjywPfWwaSfvAxxq7s19ga8AnL88"
+            }
+          ]
+        }
+      ],
+      "expected_reason_code": null,
+      "mode": "online",
+      "cutoff": 3,
+      "at": "2026-09-19T10:01:00Z",
+      "expected_version_id": "1-QmTKeQJJUrr5obU3aR2mnPJ7aU2NsffjnDeaW2CUUgKPHo"
+    },
+    {
+      "name": "planned_votes_excluded",
+      "did_log_entries": [
+        {
+          "versionId": "1-QmTKeQJJUrr5obU3aR2mnPJ7aU2NsffjnDeaW2CUUgKPHo",
+          "versionTime": "2026-09-19T10:01:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc"
+            ],
+            "nextKeyHashes": [
+              "QmchpZdC5xBYpi2nNoYm6Yq4PzwFSsFjLP3v8G9JvbjbZz"
+            ],
+            "witness": {
+              "threshold": 2,
+              "witnesses": [
+                {
+                  "id": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2"
+                },
+                {
+                  "id": "did:key:z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG"
+                }
+              ]
+            }
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc#z6MkvkFff1x58pb97CDccGKVbVNA1vABbxDKHhPKJiuSzWYc",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "zkhn5VD8fzwZyyPvJcDvjFmNHRMUED2rqiKLZpmxzrUmqv4Tk85dHFcsuWKPShoCNdMQJbFkPQfnC3xhCYjio98H"
+            }
+          ]
+        },
+        {
+          "versionId": "2-QmNfZqSziVpYA1CDp8pd6xUk6kL69qFLZT8Z8pVsoCpNZ8",
+          "versionTime": "2026-09-19T10:02:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM"
+            ],
+            "nextKeyHashes": [
+              "QmSM5ykEdN8r1sGi4YtpzXNmFYPLE6BXJDFGyqoZbidSya"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM#z6MkuRFXpRQzpsUvCrTtTsPB5sD1mHjYgSNsVcyTwE8xGZPM",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z2i2QDEp4njA5rm8zgj73Pv7yW5VfEobboZZxCQFFoaxKYGUNgcYVoX5ncH8hL9oy4PvYC824jm8PxLm2hWWiBfAZ"
+            }
+          ]
+        },
+        {
+          "versionId": "3-QmeRN1Hd3AWU68sxzwRfJcN7yHUafVd2zEq3vzYVpxnBVG",
+          "versionTime": "2026-09-19T10:03:00Z",
+          "parameters": {
+            "method": "did:webvh:1.0",
+            "scid": "QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj",
+            "updateKeys": [
+              "z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr"
+            ],
+            "nextKeyHashes": [
+              "QmXVZp2amKYCauDzoet1pxp3ZkmBXKfPND7iQshcBzCjjr"
+            ]
+          },
+          "state": {
+            "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example",
+            "service": [
+              {
+                "id": "did:webvh:QmWDJ2epTbmwHmgnecV1XJ21EjBxfozTc3LwDq3wDabusj:coverage.example#coland",
+                "type": "ArkretService",
+                "service_kind": "station",
+                "serviceEndpoint": "https://coverage.example/"
+              }
+            ]
+          },
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr#z6Mkh5DfLaBkeEgf6TPRV4Bd6uPQpHJmaVDKRpWTLsNo4Qnr",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z4YrPZYwagYK9o3ENRPQCsTQxCqEBUhwGBbnhRzjDjJrxkfzVpn2Vrham75hNerjeggc8T821ED9wGwPcpYBGauU9"
+            }
+          ]
+        }
+      ],
+      "did_witness_json": [
+        {
+          "versionId": "3-QmeRN1Hd3AWU68sxzwRfJcN7yHUafVd2zEq3vzYVpxnBVG",
+          "proof": [
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2#z6MkhFwXNFWosLeugvSf4wcL9t3uuRXueGSFTRgSvHhWj5G2",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z2sC8zuPwwH2oao8gnhLHGVs3Cb3eK1tnFbJxnep4Z5G6ULF7V3PQJJY1VjE1jh1zgv8CsP3YwKijy3f2M2czUzAB"
+            },
+            {
+              "type": "DataIntegrityProof",
+              "cryptosuite": "eddsa-jcs-2022",
+              "verificationMethod": "did:key:z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG#z6Mkgxj2R3HLtQRpPnvfvpuKEceSqf3tZHBjdmZ3fFz3JHGG",
+              "proofPurpose": "assertionMethod",
+              "proofValue": "z2VDTacwLwGfp7VVZYdHtaZbf5ahzgi73cnaAQgG4Ek8UT7ZaYUmhuDaKfXUWRGHpxLAu5s23AfcnB36LuTZfnwVn"
+            }
+          ]
+        }
+      ],
+      "expected_reason_code": "webvh_witness_proofs_unavailable",
+      "mode": "recovery",
+      "cutoff": 2
     }
   ]
 }

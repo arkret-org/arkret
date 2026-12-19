@@ -745,7 +745,7 @@
           "items": {
             "type": "object"
           },
-          "description": "Available native witness records, unique by versionId. Accepted prefix must satisfy its witness policy; successor records may be absent until finish. Any supplied record must verify; no surplus or invalid records."
+          "description": "Native records unique by versionId, in log order as a sparse subsequence of log_entries. Reject surplus versions and records on entries without an active policy. Verify each distinct authorized signer against its original versionId. The inception declaration applies immediately. Later declarations take effect on the next entry, omission inherits and {} disables. For each required entry count distinct signers from its effective roster across that entry and all later entries through the cutoff. A record need not meet the threshold alone. At begin, verify all supplied records but close the accepted prefix at its own head, without counting planned successor signatures. At finish require complete published evidence through the target."
         }
       },
       "additionalProperties": false,
