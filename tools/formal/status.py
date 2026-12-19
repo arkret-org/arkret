@@ -1,6 +1,6 @@
 """FSM-3. Interpret the ordered comparisons in the canonical replica table."""
 from itertools import permutations
-from operator import eq, gt, lt, ne
+from operator import eq, ge, gt, lt, ne
 import re
 from typing import NamedTuple
 
@@ -15,12 +15,12 @@ class Record(NamedTuple):
 
 
 TABLE = artifact("registry/account-status-replica-decision-table.json")["classifications"]
-COMPARE = {"==": eq, "!=": ne, ">": gt, "<": lt}
+COMPARE = {"==": eq, "!=": ne, ">=": ge, ">": gt, "<": lt}
 
 
 def matches(term, submitted, head):
     field, op, value, plus = re.fullmatch(
-        r"submitted\.(\w+) (==|!=|>|<) (1|head\.\w+)( \+ 1)?", term
+        r"submitted\.(\w+) (==|!=|>=|>|<) (1|head\.\w+)( \+ 1)?", term
     ).groups()
     right = 1 if value == "1" else getattr(head, value[5:])
     return COMPARE[op](getattr(submitted, field), right + 1 if plus else right)
@@ -56,7 +56,10 @@ def safety(table=TABLE):
     def check(head, action, after):
         record, name, outcome, retryable, writes = action
         gap = record.status_sequence - (head.status_sequence if head else 0)
-        if head and record.binding_version < head.binding_version:
+        if gap < 0:
+            expected = "rejected"
+            assert name == "stale"
+        elif head and record.binding_version < head.binding_version:
             expected = "rejected"
             assert name == "binding_version_rollback"
         elif gap > 1:

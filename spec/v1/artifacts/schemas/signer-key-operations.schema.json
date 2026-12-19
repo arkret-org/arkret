@@ -742,7 +742,9 @@
         "status",
         "key",
         "accepted_at",
-        "principal_kind"
+        "principal_kind",
+        "authorization_event_id",
+        "authorized_device_generation"
       ],
       "properties": {
         "status": {
@@ -756,11 +758,46 @@
         },
         "principal_kind": {
           "const": "historical_realm_device"
+        },
+        "applet_admission": {
+          "$ref": "./authority-commit-operations.schema.json#/$defs/realm_device_historical_signer_fact/properties/applet_admission"
+        },
+        "ghost_binding": {
+          "$ref": "./authority-commit-operations.schema.json#/$defs/realm_device_historical_signer_fact/properties/ghost_binding"
+        },
+        "authorization_event_id": {
+          "$ref": "./authority-commit-operations.schema.json#/$defs/realm_device_historical_signer_fact/properties/authorization_event_id"
+        },
+        "authorized_device_generation": {
+          "$ref": "./authority-commit-operations.schema.json#/$defs/realm_device_historical_signer_fact/properties/authorized_device_generation"
         }
       },
       "additionalProperties": false,
       "x-arkret-max-canonical-bytes": 16384,
-      "x-arkret-name-role": "key_resolution"
+      "x-arkret-name-role": "key_resolution",
+      "description": "Return exactly the applet_admission and ghost_binding present on the original Realm Device fact. Reconstruct and verify the full committed fact digest before use.",
+      "if": {
+        "required": [
+          "ghost_binding"
+        ]
+      },
+      "then": {
+        "required": [
+          "applet_admission"
+        ],
+        "properties": {
+          "applet_admission": {
+            "required": [
+              "child_grant_commit_ref"
+            ],
+            "properties": {
+              "unique_scope_gateway": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
     },
     "compensation_account_device_signer_key_resolution": {
       "type": "object",

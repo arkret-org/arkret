@@ -1218,5 +1218,215 @@
         "allowed": false
       }
     ]
+  },
+  "receipt_kat": {
+    "rotation_at": "2026-08-08T12:00:00.000Z",
+    "before_public_key": "G6QHW3fJ4_s-zeFc2vUiHzwQNz5iP3sOHvdjZrCvcTc",
+    "after_public_key": "SAdaWX5yGhVuLgeZ3lzAxTJNxufq8c3UYlCGjsUyFd0",
+    "binding": {
+      "payload_digest": "sha256:22d50fe7040a963964eec44b5f2e16aaceffb8b06a2cfc3c59ce017ead5d84e2",
+      "verification_method": "did:web:receiver.example#station",
+      "created_at": "2026-08-09T00:00:00.000Z",
+      "context": "ak.account_status_replication_receipt_proof.v1"
+    },
+    "accepted": {
+      "account_id": {
+        "principal_id": "ak:did_core:webvh:z6mkfixture",
+        "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+      },
+      "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+      "status_sequence": 3,
+      "propagation_state": "not_required",
+      "status": "accepted",
+      "current_account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+      "current_status_sequence": 3,
+      "receipt": {
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        },
+        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+        "status_sequence": 3,
+        "receipt_id": "ak:receipt:01904100-0000-7000-8000-000000000035",
+        "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
+        "receiver_id": "ak:did_core:web:receiver.example",
+        "accepted_at": "2026-08-09T00:00:00.000Z",
+        "record_digest": "sha256:fd3e9396e3fae04f8cd853e14608a8de6ac946cdcff41b2d5fdbf413053372c2",
+        "proof": {
+          "payload_digest": "sha256:22d50fe7040a963964eec44b5f2e16aaceffb8b06a2cfc3c59ce017ead5d84e2",
+          "verification_method": "did:web:receiver.example#station",
+          "created_at": "2026-08-09T00:00:00.000Z",
+          "jws": "eyJhbGciOiJFZDI1NTE5In0..leo_6cELbD02pzDnGRlfQthQKTqx47A38Bia8pbCs6oJsaSruYeS3D80szE0EX3SyV1Syg2GUKKsC6wC6LrIDQ"
+        }
+      }
+    },
+    "duplicate": {
+      "account_id": {
+        "principal_id": "ak:did_core:webvh:z6mkfixture",
+        "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+      },
+      "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+      "status_sequence": 3,
+      "propagation_state": "not_required",
+      "status": "duplicate",
+      "current_account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+      "current_status_sequence": 3,
+      "receipt": {
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        },
+        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+        "status_sequence": 3,
+        "receipt_id": "ak:receipt:01904100-0000-7000-8000-000000000035",
+        "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
+        "receiver_id": "ak:did_core:web:receiver.example",
+        "accepted_at": "2026-08-09T00:00:00.000Z",
+        "record_digest": "sha256:fd3e9396e3fae04f8cd853e14608a8de6ac946cdcff41b2d5fdbf413053372c2",
+        "proof": {
+          "payload_digest": "sha256:22d50fe7040a963964eec44b5f2e16aaceffb8b06a2cfc3c59ce017ead5d84e2",
+          "verification_method": "did:web:receiver.example#station",
+          "created_at": "2026-08-09T00:00:00.000Z",
+          "jws": "eyJhbGciOiJFZDI1NTE5In0..leo_6cELbD02pzDnGRlfQthQKTqx47A38Bia8pbCs6oJsaSruYeS3D80szE0EX3SyV1Syg2GUKKsC6wC6LrIDQ"
+        }
+      }
+    },
+    "genesis_gap": {
+      "account_id": {
+        "principal_id": "ak:did_core:webvh:z6mkfixture",
+        "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+      },
+      "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+      "status_sequence": 3,
+      "propagation_state": "not_required",
+      "status": "dependency_missing",
+      "required_status_sequence": 1
+    },
+    "intermediate_gap": {
+      "account_id": {
+        "principal_id": "ak:did_core:webvh:z6mkfixture",
+        "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+      },
+      "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+      "status_sequence": 3,
+      "propagation_state": "not_required",
+      "status": "dependency_missing",
+      "required_status_sequence": 2,
+      "current_status_sequence": 1,
+      "current_account_status_record_id": "ak:account_status_record:AevKMpxGBwjiUixBioEIiY9xwVKApdKvgZ6q9VaNtw6-"
+    },
+    "invalid_cases": [
+      {
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        },
+        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+        "status_sequence": 3,
+        "propagation_state": "not_required",
+        "status": "accepted"
+      },
+      {
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        },
+        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+        "status_sequence": 3,
+        "propagation_state": "not_required",
+        "status": "duplicate"
+      },
+      {
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        },
+        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+        "status_sequence": 3,
+        "propagation_state": "not_required",
+        "status": "dependency_missing",
+        "required_status_sequence": 1,
+        "receipt": {
+          "account_id": {
+            "principal_id": "ak:did_core:webvh:z6mkfixture",
+            "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+          },
+          "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+          "status_sequence": 3,
+          "receipt_id": "ak:receipt:01904100-0000-7000-8000-000000000035",
+          "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
+          "receiver_id": "ak:did_core:web:receiver.example",
+          "accepted_at": "2026-08-09T00:00:00.000Z",
+          "record_digest": "sha256:fd3e9396e3fae04f8cd853e14608a8de6ac946cdcff41b2d5fdbf413053372c2",
+          "proof": {
+            "payload_digest": "sha256:22d50fe7040a963964eec44b5f2e16aaceffb8b06a2cfc3c59ce017ead5d84e2",
+            "verification_method": "did:web:receiver.example#station",
+            "created_at": "2026-08-09T00:00:00.000Z",
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..leo_6cELbD02pzDnGRlfQthQKTqx47A38Bia8pbCs6oJsaSruYeS3D80szE0EX3SyV1Syg2GUKKsC6wC6LrIDQ"
+          }
+        }
+      },
+      {
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        },
+        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+        "status_sequence": 3,
+        "propagation_state": "not_required",
+        "status": "dependency_missing",
+        "required_status_sequence": 1,
+        "current_status_sequence": 1
+      },
+      {
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        },
+        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+        "status_sequence": 3,
+        "propagation_state": "not_required",
+        "status": "dependency_missing",
+        "required_status_sequence": 2
+      },
+      {
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        },
+        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+        "status_sequence": 3,
+        "propagation_state": "not_required",
+        "status": "dependency_missing",
+        "required_status_sequence": 2,
+        "current_status_sequence": 1,
+        "current_account_status_record_id": "ak:account_status_record:AevKMpxGBwjiUixBioEIiY9xwVKApdKvgZ6q9VaNtw6-",
+        "pending_destination_count": 0
+      },
+      {
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        },
+        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+        "status_sequence": 3,
+        "propagation_state": "scheduled",
+        "status": "dependency_missing",
+        "required_status_sequence": 2,
+        "current_status_sequence": 1,
+        "current_account_status_record_id": "ak:account_status_record:AevKMpxGBwjiUixBioEIiY9xwVKApdKvgZ6q9VaNtw6-"
+      },
+      {
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        },
+        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+        "status_sequence": 1,
+        "propagation_state": "not_required",
+        "status": "dependency_missing",
+        "required_status_sequence": 1
+      }
+    ]
   }
 }

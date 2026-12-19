@@ -258,20 +258,13 @@
     },
     {
       "operation_id": "ak.edge.applet.third_party_location.read.resolve.v1",
-      "success_shape_kind": "typed_response",
+      "success_shape_kind": "schema_resource",
       "response": {
-        "schema_ref": "schemas/applet-edge-operations.schema.json#/$defs/applet_realm_view",
-        "schema_kind": "object",
-        "required": [
-          "exists"
-        ],
-        "properties": [
-          "exists",
-          "realm_id",
-          "title",
-          "external_ref"
-        ],
-        "closed": true
+        "schema_ref": "schemas/applet-edge-operations.schema.json#/$defs/applet_location_view",
+        "schema_kind": null,
+        "required": [],
+        "properties": [],
+        "closed": false
       }
     },
     {

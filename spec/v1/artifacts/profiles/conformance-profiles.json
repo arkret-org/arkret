@@ -2907,6 +2907,7 @@
         "ak.schema.read_cursor.v1"
       ],
       "required_fixtures": [
+        "push-rules-evaluation-fixture.json",
         "privacy-security-fixture.json",
         "capability-relinquish-authoring-fixture.json",
         "mls-roster-client-roles-fixture.json",

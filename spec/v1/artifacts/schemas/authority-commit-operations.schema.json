@@ -3283,9 +3283,115 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
+        },
+        "applet_admission": {
+          "type": "object",
+          "required": [
+            "applet_id",
+            "service_id",
+            "registration_instance_event_ref",
+            "registration_commit_ref",
+            "parent_grant_commit_ref",
+            "actor_role",
+            "actor_create_commit_ref",
+            "manager_commit_ref",
+            "actor_status_commit_ref",
+            "device_authorize_commit_ref",
+            "unique_scope_gateway"
+          ],
+          "properties": {
+            "applet_id": {
+              "$ref": "./common-ids.schema.json#/$defs/applet_id"
+            },
+            "service_id": {
+              "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+            },
+            "registration_instance_event_ref": {
+              "$ref": "./common-ids.schema.json#/$defs/event_id"
+            },
+            "registration_commit_ref": {
+              "$ref": "#/$defs/committed_event_ref"
+            },
+            "parent_grant_commit_ref": {
+              "$ref": "#/$defs/committed_event_ref"
+            },
+            "child_grant_commit_ref": {
+              "$ref": "#/$defs/committed_event_ref"
+            },
+            "actor_role": {
+              "const": "bot"
+            },
+            "actor_create_commit_ref": {
+              "$ref": "#/$defs/committed_event_ref"
+            },
+            "manager_commit_ref": {
+              "$ref": "#/$defs/committed_event_ref"
+            },
+            "actor_status_commit_ref": {
+              "$ref": "#/$defs/committed_event_ref"
+            },
+            "device_authorize_commit_ref": {
+              "$ref": "#/$defs/committed_event_ref"
+            },
+            "unique_scope_gateway": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "ghost_binding": {
+          "type": "object",
+          "required": [
+            "realm_ghost_id",
+            "ghost_create_commit_ref",
+            "ghost_status_commit_ref",
+            "protocol",
+            "instance_id"
+          ],
+          "properties": {
+            "realm_ghost_id": {
+              "$ref": "./common-ids.schema.json#/$defs/realm_ghost_id"
+            },
+            "ghost_create_commit_ref": {
+              "$ref": "#/$defs/committed_event_ref"
+            },
+            "ghost_status_commit_ref": {
+              "$ref": "#/$defs/committed_event_ref"
+            },
+            "protocol": {
+              "$ref": "./applet-package.schema.json#/$defs/external_protocol"
+            },
+            "instance_id": {
+              "$ref": "./string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
+            }
+          },
+          "additionalProperties": false
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Exactly when the signed Event carries applet_id include applet_admission. Include ghost_binding exactly for a Ghost author. Bind both to the original acceptance cut, never to current permission.",
+      "if": {
+        "required": [
+          "ghost_binding"
+        ]
+      },
+      "then": {
+        "required": [
+          "applet_admission"
+        ],
+        "properties": {
+          "applet_admission": {
+            "required": [
+              "child_grant_commit_ref"
+            ],
+            "properties": {
+              "unique_scope_gateway": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
     },
     "realm_control_historical_signer_fact": {
       "type": "object",

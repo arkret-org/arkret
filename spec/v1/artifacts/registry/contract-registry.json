@@ -15356,8 +15356,8 @@
         "operation_id": "ak.edge.applet.third_party_location.read.resolve.v1",
         "http": "GET /_arkret/edge/applets/third-party-locations/resolve",
         "body_class": "non_streaming_json",
-        "success_shape_kind": "typed_response",
-        "response_schema_ref": "schemas/applet-edge-operations.schema.json#/$defs/applet_realm_view",
+        "success_shape_kind": "schema_resource",
+        "response_schema_ref": "schemas/applet-edge-operations.schema.json#/$defs/applet_location_view",
         "notes": "",
         "http_binding": {
           "security": [
@@ -15381,8 +15381,7 @@
               "name": "external_id",
               "required": true,
               "schema": {
-                "type": "string",
-                "minLength": 1
+                "openapi_reference": "../schemas/string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
               }
             },
             {
@@ -15390,8 +15389,7 @@
               "name": "instance_id",
               "required": false,
               "schema": {
-                "type": "string",
-                "minLength": 1
+                "openapi_reference": "../schemas/string-profiles.schema.json#/$defs/bounded_non_typed_identifier"
               }
             }
           ],

@@ -471,6 +471,28 @@ class EventAcceptance(unittest.TestCase):
                 self.assertFalse(journal)
 
 
+    def test_discussion_writes(self):
+        cases = document("fixtures/event-acceptance-fixture.json")["discussion_writes"]
+        track = validator("event-payload")
+        schema = track.evolve(schema=track.schema["$defs"]["track_name"])
+        self.assertTrue(schema.is_valid("discussion"))
+        for name in cases["forbidden_track_names"]:
+            self.assertFalse(schema.is_valid(name))
+        self.assertEqual(set(cases["kinds"]), {"ak.message.create", "ak.message.revise",
+            "ak.message.redact", "ak.reaction.add", "ak.reaction.remove"})
+        implicit = {"state": "active", "tracks": {"discussion": {}}, "expected": "accepted"}
+        for row in [*cases["cases"], implicit]:
+            if not row.get("visible", True):
+                result = "not_found"
+            elif row["state"] != "active":
+                result = "strand_not_active"
+            elif ("discussion" not in row["tracks"]
+                  or not row["tracks"]["discussion"].get("enabled", True)):
+                result = "discussion_track_disabled"
+            else:
+                result = "accepted"
+            self.assertEqual(result, row["expected"])
+
     def test_read_cursor_merge(self):
         from itertools import permutations
 

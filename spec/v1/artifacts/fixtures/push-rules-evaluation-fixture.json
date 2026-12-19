@@ -1,0 +1,616 @@
+{
+  "covers_vectors": [
+    "ak.vector.push.rules_evaluation.v1"
+  ],
+  "spec_anchor": "spec/v1/zh/discovery/push-notifications.md#41-规则结构",
+  "source_refs": [
+    "spec/v1/zh/discovery/push-notifications.md",
+    "spec/v1/artifacts/schemas/push-rules.schema.json"
+  ],
+  "description": "Evaluate only authenticated message bodies. Rejected updates preserve a previously verified mute rule.",
+  "runner": {
+    "kind": "json_schema_and_semantic_cases",
+    "schema_dialect": "https://json-schema.org/draft/2020-12/schema",
+    "schema_assertion_fields": [
+      "schema_ref",
+      "expect_valid",
+      "instance"
+    ],
+    "semantic_assertion_fields": [
+      "semantic_outcome",
+      "expected_reason_code"
+    ]
+  },
+  "schema_validation_cases": [
+    {
+      "name": "multi",
+      "schema_ref": "schemas/push-rules.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "rules": [
+          {
+            "rule_id": "content.one",
+            "kind": "content",
+            "enabled": true,
+            "evaluation_locus": "client",
+            "conditions": [
+              {
+                "kind": "contains_keyword",
+                "keywords": [
+                  "urgent",
+                  "紧急",
+                  "P0"
+                ]
+              }
+            ],
+            "actions": [
+              "notify"
+            ]
+          }
+        ]
+      },
+      "semantic_outcome": "accept",
+      "body": "紧急",
+      "matched_rule_id": "content.one"
+    },
+    {
+      "name": "literal",
+      "schema_ref": "schemas/push-rules.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "rules": [
+          {
+            "rule_id": "content.one",
+            "kind": "content",
+            "enabled": true,
+            "evaluation_locus": "client",
+            "conditions": [
+              {
+                "kind": "contains_keyword",
+                "keywords": [
+                  "a|b",
+                  "a\\b"
+                ]
+              }
+            ],
+            "actions": [
+              "notify"
+            ]
+          }
+        ]
+      },
+      "semantic_outcome": "accept",
+      "body": "a",
+      "matched_rule_id": null
+    },
+    {
+      "name": "pipe",
+      "schema_ref": "schemas/push-rules.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "rules": [
+          {
+            "rule_id": "content.one",
+            "kind": "content",
+            "enabled": true,
+            "evaluation_locus": "client",
+            "conditions": [
+              {
+                "kind": "contains_keyword",
+                "keywords": [
+                  "a|b"
+                ]
+              }
+            ],
+            "actions": [
+              "notify"
+            ]
+          }
+        ]
+      },
+      "semantic_outcome": "accept",
+      "body": "xA|B",
+      "matched_rule_id": "content.one"
+    },
+    {
+      "name": "slash",
+      "schema_ref": "schemas/push-rules.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "rules": [
+          {
+            "rule_id": "content.one",
+            "kind": "content",
+            "enabled": true,
+            "evaluation_locus": "client",
+            "conditions": [
+              {
+                "kind": "contains_keyword",
+                "keywords": [
+                  "a\\b"
+                ]
+              }
+            ],
+            "actions": [
+              "notify"
+            ]
+          }
+        ]
+      },
+      "semantic_outcome": "accept",
+      "body": "A\\B",
+      "matched_rule_id": "content.one"
+    },
+    {
+      "name": "accent",
+      "schema_ref": "schemas/push-rules.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "rules": [
+          {
+            "rule_id": "content.one",
+            "kind": "content",
+            "enabled": true,
+            "evaluation_locus": "client",
+            "conditions": [
+              {
+                "kind": "contains_keyword",
+                "keywords": [
+                  "é"
+                ]
+              }
+            ],
+            "actions": [
+              "notify"
+            ]
+          }
+        ]
+      },
+      "semantic_outcome": "accept",
+      "body": "é",
+      "matched_rule_id": "content.one"
+    },
+    {
+      "name": "sharp_s",
+      "schema_ref": "schemas/push-rules.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "rules": [
+          {
+            "rule_id": "content.one",
+            "kind": "content",
+            "enabled": true,
+            "evaluation_locus": "client",
+            "conditions": [
+              {
+                "kind": "contains_keyword",
+                "keywords": [
+                  "Straße"
+                ]
+              }
+            ],
+            "actions": [
+              "notify"
+            ]
+          }
+        ]
+      },
+      "semantic_outcome": "accept",
+      "body": "STRASSE",
+      "matched_rule_id": "content.one"
+    },
+    {
+      "name": "sigma",
+      "schema_ref": "schemas/push-rules.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "rules": [
+          {
+            "rule_id": "content.one",
+            "kind": "content",
+            "enabled": true,
+            "evaluation_locus": "client",
+            "conditions": [
+              {
+                "kind": "contains_keyword",
+                "keywords": [
+                  "ΣΣ"
+                ]
+              }
+            ],
+            "actions": [
+              "notify"
+            ]
+          }
+        ]
+      },
+      "semantic_outcome": "accept",
+      "body": "ςσ",
+      "matched_rule_id": "content.one"
+    },
+    {
+      "name": "dotted_i",
+      "schema_ref": "schemas/push-rules.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "rules": [
+          {
+            "rule_id": "content.one",
+            "kind": "content",
+            "enabled": true,
+            "evaluation_locus": "client",
+            "conditions": [
+              {
+                "kind": "contains_keyword",
+                "keywords": [
+                  "İ"
+                ]
+              }
+            ],
+            "actions": [
+              "notify"
+            ]
+          }
+        ]
+      },
+      "semantic_outcome": "accept",
+      "body": "i",
+      "matched_rule_id": null
+    },
+    {
+      "name": "space",
+      "schema_ref": "schemas/push-rules.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "rules": [
+          {
+            "rule_id": "content.one",
+            "kind": "content",
+            "enabled": true,
+            "evaluation_locus": "client",
+            "conditions": [
+              {
+                "kind": "contains_keyword",
+                "keywords": [
+                  "　"
+                ]
+              }
+            ],
+            "actions": [
+              "notify"
+            ]
+          }
+        ]
+      },
+      "semantic_outcome": "reject",
+      "body": "",
+      "matched_rule_id": null,
+      "expected_reason_code": "schema_violation"
+    },
+    {
+      "name": "control",
+      "schema_ref": "schemas/push-rules.schema.json",
+      "expect_valid": false,
+      "instance": {
+        "rules": [
+          {
+            "rule_id": "content.one",
+            "kind": "content",
+            "enabled": true,
+            "evaluation_locus": "client",
+            "conditions": [
+              {
+                "kind": "contains_keyword",
+                "keywords": [
+                  "x\ty"
+                ]
+              }
+            ],
+            "actions": [
+              "notify"
+            ]
+          }
+        ]
+      },
+      "semantic_outcome": "reject",
+      "body": "",
+      "matched_rule_id": null,
+      "expected_reason_code": "schema_violation",
+      "first_expected_error": "contains:is not valid under any of the given schemas"
+    },
+    {
+      "name": "duplicate",
+      "schema_ref": "schemas/push-rules.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "rules": [
+          {
+            "rule_id": "content.one",
+            "kind": "content",
+            "enabled": true,
+            "evaluation_locus": "client",
+            "conditions": [
+              {
+                "kind": "contains_keyword",
+                "keywords": [
+                  "SS",
+                  "ß"
+                ]
+              }
+            ],
+            "actions": [
+              "notify"
+            ]
+          }
+        ]
+      },
+      "semantic_outcome": "reject",
+      "body": "",
+      "matched_rule_id": null,
+      "expected_reason_code": "schema_violation"
+    },
+    {
+      "name": "stable",
+      "schema_ref": "schemas/push-rules.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "rules": [
+          {
+            "rule_id": "content.one",
+            "kind": "content",
+            "enabled": true,
+            "evaluation_locus": "client",
+            "conditions": [
+              {
+                "kind": "contains_keyword",
+                "keywords": [
+                  "urgent",
+                  "紧急",
+                  "P0"
+                ]
+              }
+            ],
+            "actions": [
+              "notify"
+            ]
+          },
+          {
+            "rule_id": "content.two",
+            "kind": "content",
+            "enabled": true,
+            "evaluation_locus": "client",
+            "conditions": [
+              {
+                "kind": "contains_keyword",
+                "keywords": [
+                  "urgent",
+                  "紧急",
+                  "P0"
+                ]
+              }
+            ],
+            "actions": [
+              "dont_notify"
+            ]
+          }
+        ]
+      },
+      "semantic_outcome": "accept",
+      "body": "紧急",
+      "matched_rule_id": "content.one"
+    },
+    {
+      "name": "inverted",
+      "schema_ref": "schemas/push-rules.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "rules": [
+          {
+            "rule_id": "content.one",
+            "kind": "content",
+            "enabled": true,
+            "evaluation_locus": "client",
+            "conditions": [
+              {
+                "kind": "contains_keyword",
+                "keywords": [
+                  "urgent",
+                  "紧急",
+                  "P0"
+                ]
+              }
+            ],
+            "actions": [
+              "notify"
+            ]
+          },
+          {
+            "rule_id": "content.two",
+            "kind": "override",
+            "enabled": true,
+            "evaluation_locus": "client",
+            "conditions": [
+              {
+                "kind": "contains_keyword",
+                "keywords": [
+                  "urgent",
+                  "紧急",
+                  "P0"
+                ]
+              }
+            ],
+            "actions": [
+              "dont_notify"
+            ]
+          }
+        ]
+      },
+      "semantic_outcome": "reject",
+      "body": "紧急",
+      "matched_rule_id": null,
+      "expected_reason_code": "schema_violation",
+      "retain_last_valid": true
+    },
+    {
+      "name": "inverted_server",
+      "schema_ref": "schemas/push-rules.schema.json",
+      "expect_valid": false,
+      "instance": {
+        "rules": [
+          {
+            "rule_id": "content.one",
+            "kind": "content",
+            "enabled": true,
+            "evaluation_locus": "client",
+            "conditions": [
+              {
+                "kind": "contains_keyword",
+                "keywords": [
+                  "urgent",
+                  "紧急",
+                  "P0"
+                ]
+              }
+            ],
+            "actions": [
+              "notify"
+            ]
+          },
+          {
+            "rule_id": "content.two",
+            "kind": "override",
+            "enabled": true,
+            "evaluation_locus": "server",
+            "conditions": [
+              {
+                "kind": "contains_keyword",
+                "keywords": [
+                  "urgent",
+                  "紧急",
+                  "P0"
+                ]
+              }
+            ],
+            "actions": [
+              "dont_notify"
+            ]
+          }
+        ]
+      },
+      "semantic_outcome": "reject",
+      "body": "紧急",
+      "matched_rule_id": null,
+      "expected_reason_code": "schema_violation",
+      "retain_last_valid": true,
+      "first_expected_error": "contains:'client' was expected"
+    },
+    {
+      "name": "dnd_exact",
+      "schema_ref": "schemas/push-rules.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "rules": [
+          {
+            "rule_id": "content.one",
+            "kind": "content",
+            "enabled": true,
+            "evaluation_locus": "client",
+            "conditions": [
+              {
+                "kind": "contains_keyword",
+                "keywords": [
+                  "urgent",
+                  "紧急",
+                  "P0"
+                ]
+              }
+            ],
+            "actions": [
+              "notify"
+            ]
+          },
+          {
+            "rule_id": "content.two",
+            "kind": "content",
+            "enabled": true,
+            "evaluation_locus": "client",
+            "conditions": [
+              {
+                "kind": "contains_keyword",
+                "keywords": [
+                  "urgent",
+                  "紧急",
+                  "P0"
+                ]
+              }
+            ],
+            "actions": [
+              "dont_notify"
+            ]
+          }
+        ]
+      },
+      "semantic_outcome": "accept",
+      "body": "紧急",
+      "matched_rule_id": "content.one",
+      "dnd_exceptions": [
+        "content.one"
+      ],
+      "notify": true
+    },
+    {
+      "name": "dnd_prefix",
+      "schema_ref": "schemas/push-rules.schema.json",
+      "expect_valid": true,
+      "instance": {
+        "rules": [
+          {
+            "rule_id": "content.one",
+            "kind": "content",
+            "enabled": true,
+            "evaluation_locus": "client",
+            "conditions": [
+              {
+                "kind": "contains_keyword",
+                "keywords": [
+                  "urgent",
+                  "紧急",
+                  "P0"
+                ]
+              }
+            ],
+            "actions": [
+              "notify"
+            ]
+          },
+          {
+            "rule_id": "content.two",
+            "kind": "content",
+            "enabled": true,
+            "evaluation_locus": "client",
+            "conditions": [
+              {
+                "kind": "contains_keyword",
+                "keywords": [
+                  "urgent",
+                  "紧急",
+                  "P0"
+                ]
+              }
+            ],
+            "actions": [
+              "dont_notify"
+            ]
+          }
+        ]
+      },
+      "semantic_outcome": "accept",
+      "body": "紧急",
+      "matched_rule_id": "content.one",
+      "dnd_exceptions": [
+        "content"
+      ],
+      "notify": false
+    }
+  ]
+}

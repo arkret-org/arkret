@@ -357,7 +357,7 @@
       "name": "instance_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "external_system_identifier",
-      "occurrences": 7,
+      "occurrences": 9,
       "example_path": "event-envelope.schema.json#/$defs/external_ref/properties/instance_id",
       "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
     },
@@ -373,7 +373,7 @@
       "name": "location_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "external_system_identifier",
-      "occurrences": 3,
+      "occurrences": 4,
       "example_path": "event-envelope.schema.json#/$defs/external_ref/properties/location_id",
       "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
     },
@@ -400,14 +400,6 @@
       "occurrences": 11,
       "example_path": "agent-operations.schema.json#/$defs/sidecar_mls_context/properties/mls_group_id",
       "reason": "RFC 9420 MLS group_id, derived from the effective scope by the fixed v1 digest and never an Arkret typed ID. Every occurrence now refs the one terminal in common-ids.schema.json, so the three earlier signatures collapsed into this one."
-    },
-    {
-      "name": "network_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "external_system_identifier",
-      "occurrences": 1,
-      "example_path": "event-envelope.schema.json#/$defs/external_ref/properties/network_id",
-      "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
     },
     {
       "name": "operation_id",
@@ -608,14 +600,6 @@
       "occurrences": 3,
       "example_path": "sidecar-exchange-projection.schema.json#/allOf/0/then/properties/user_facing_response_event_ids",
       "reason": "Constraint refinement branch of a property whose base declaration is typed elsewhere; it adds cardinality, not a value category."
-    },
-    {
-      "name": "user_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
-      "category": "external_system_identifier",
-      "occurrences": 1,
-      "example_path": "event-envelope.schema.json#/$defs/external_ref/properties/user_id",
-      "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
     },
     {
       "name": "variant_id",

@@ -184,6 +184,8 @@ Gateway 的 role-scoped Describe 只有实际提供并通过上述持久化、�
 
 ### 4.1 规则结构
 
+完整客户端按 `ak.vector.push.rules_evaluation.v1` 验证本地规则与免打扰例外。
+
 推送规则按优先级从高到低排列，由客户端在解密后对**完整有序规则链**求值，第一条匹配的规则决定推送行为。服务端内置 dispatch gate 不属于这条用户规则链，不能截断或代替客户端 first-match 求值：
 
 ```json schema=schemas/push-rules.schema.json
@@ -205,7 +207,7 @@ Gateway 的 role-scoped Describe 只有实际提供并通过上述持久化、�
       "enabled": true,
       "evaluation_locus": "client",
       "conditions": [
-        { "kind": "contains_keyword", "pattern": "urgent|紧急|P0" }
+        { "kind": "contains_keyword", "keywords": ["urgent", "紧急", "P0"] }
       ],
       "actions": ["notify", "sound_critical"]
     },
@@ -233,7 +235,13 @@ Gateway 的 role-scoped Describe 只有实际提供并通过上述持久化、�
   ]
 }
 ```
-完整加密值按 [`push-rules.schema.json`](../../artifacts/schemas/push-rules.schema.json) 在签名前（含 CAS 合并）及解密后校验；`rules` 允许空，按优先级有序且 `rule_id` 唯一。每项闭合为 `{rule_id,kind,enabled,evaluation_locus,conditions,actions}`。`field_match` 必带非空 field 与字符串 pattern；`contains_keyword` 必带非空 pattern；`mentions_actor`、`is_direct_message` 无附加字段；`member_count.pattern` 为 `{op,value}`，op 仅 `eq | ne | lt | lte | gt | gte`，value 为非负整数；`strand_track.pattern` 为字符串；`watch_state.pattern` 为单个级别或非空唯一级别数组。actions 非空唯一，禁止 notify 与 dont_notify 同时出现，dont_notify 也不能附带声音或高亮。显式 server 求值为 unsupported_feature，缺席或未知位置为 schema_violation；分桶部分相交为 param_invalid。
+每份文档至多 256 条规则，每条至多 16 个条件，field_match 和 strand_track 的 pattern 至多 256 个 Unicode 标量。contains_keyword 仅含 kind 与 keywords。数组含 1–64 个词，每词 1–128 个标量，不得全为 Unicode White_Space，不得含 C0、U+007F 或 Bidi_Control。保留首尾合法空格，竖线和反斜杠按普通 JSON 字符串处理，无分词或二次转义。
+
+定义 `fold(s) = NFC(toCasefold(NFC(s)))`，采用 Unicode Default Case Folding 的 C、F 全映射，无区域和上下文差异。禁止 NFKC 或只转小写，不改写原始正文。词项折叠后不得为空或重复。仅对验签及必要解密后的有效 ak.message.create、ak.message.revise 明文 body 作连续标量子串匹配。long_text 已取得有效全文时取全文，否则取内联 body。撤回或无 body 不命中。
+
+签名前（含 CAS 合并）与解密后 MUST 先验证闭合结构、唯一 rule_id、词项及 override → content → underride 单调顺序，违反即 schema_violation，禁止重排。同级按原序首次命中。此步只将显式 server 识别为已知但尚不支持的位置，结构正确后才返回 unsupported_feature，最后检查 member_count 分桶部分相交并返回 param_invalid。无法解密或校验失败 MUST 保留该账号最近有效规则，无历史值才按默认规则处理。仅最终命中且通知的规则，其精确 rule_id 位于严格升序去重的 DND exceptions 时才可豁免。
+
+完整加密值按 [`push-rules.schema.json`](../../artifacts/schemas/push-rules.schema.json) 在签名前（含 CAS 合并）及解密后校验；`rules` 允许空，按优先级有序且 `rule_id` 唯一。每项闭合为 `{rule_id,kind,enabled,evaluation_locus,conditions,actions}`。`field_match` 必带非空 field 与字符串 pattern；`contains_keyword` 必带非空 keywords 数组；`mentions_actor`、`is_direct_message` 无附加字段；`member_count.pattern` 为 `{op,value}`，op 仅 `eq | ne | lt | lte | gt | gte`，value 为非负整数；`strand_track.pattern` 为字符串；`watch_state.pattern` 为单个级别或非空唯一级别数组。actions 非空唯一，禁止 notify 与 dont_notify 同时出现，dont_notify 也不能附带声音或高亮。显式 server 求值为 unsupported_feature，缺席或未知位置为 schema_violation；分桶部分相交为 param_invalid。
 
 信封字段按已验证的 scope_ref 分派。私人流只在获权端本地匹配 scope_ref.realm_id，挂载项目的 strand_track 和 watch_state 对私人事件不命中。项目与私人消息即使同屏展示也分开求值，不向项目或外部网关披露私密正文、路由或匹配结果。
 
@@ -250,7 +258,7 @@ Gateway 的 role-scoped Describe 只有实际提供并通过上述持久化、�
 | Condition Kind | 用户规则评估位置 | 说明 |
 |---------------|---------|------|
 | `field_match` | client | 客户端对已授权可见的 Event metadata / payload 字段匹配给定 pattern（支持 glob）。 |
-| `contains_keyword` | client | 解密后的消息 `body` 包含指定关键词。 |
+| `contains_keyword` | client | 已验证消息正文包含 keywords 中任一词项。 |
 | `mentions_actor` | client | 解密后的 direct mention 或 audience 展开结果包含当前 Actor。 |
 | `is_direct_message` | client | 当前 Realm 是已验证的 1 对 1 Direct Conversation Realm。 |
 | `member_count` | client | 客户端在当前授权 roster projection 上评估成员数条件。 |

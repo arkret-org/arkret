@@ -133,16 +133,32 @@ def check_presence_contract(lint, path, pointer, node):
     if node.get("type") != "object":
         return
 
-    def nullable(value):
+    from .core import load_json as load_document
+
+    def nullable(value, owner=path, seen=frozenset()):
         if not isinstance(value, dict):
             return False
+        ref = value.get("$ref")
+        if isinstance(ref, str):
+            file, _, fragment = ref.partition("#")
+            if "/" not in file.removeprefix("./") and ":" not in file:
+                target = owner.with_name(file.removeprefix("./")) if file else owner
+                key = (target, fragment)
+                if key not in seen:
+                    try:
+                        resolved = resolve_json_pointer(load_document(lint, target), "#" + fragment)
+                    except (KeyError, ValueError, IndexError, TypeError):
+                        lint.fail(owner, f"{pointer}: unresolved presence reference {ref}")
+                    else:
+                        if nullable(resolved, target, seen | {key}):
+                            return True
         kind = value.get("type")
         return (
             kind == "null"
             or isinstance(kind, list) and "null" in kind
             or None in value.get("enum", [])
             or value.get("const", False) is None
-            or any(nullable(branch) for key in ("oneOf", "anyOf") for branch in value.get(key, []))
+            or any(nullable(branch, owner, seen) for key in ("oneOf", "anyOf", "allOf") for branch in value.get(key, []))
         )
 
     for key, value in node.get("properties", {}).items():

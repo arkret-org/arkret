@@ -1522,7 +1522,8 @@
           "$ref": "./common-ids.schema.json#/$defs/account_status_record_id"
         },
         "record_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
+          "description": "SHA-256 of the RFC 8785 JCS bytes of the complete signed AccountStatusRecord, including its id and proof."
         },
         "account_authority_id": {
           "$ref": "#/$defs/did_core_id"
@@ -1542,7 +1543,37 @@
           "$ref": "#/$defs/timestamp"
         },
         "proof": {
-          "$ref": "./event-envelope.schema.json#/$defs/proof"
+          "$ref": "./event-envelope.schema.json#/$defs/proof",
+          "required": [
+            "payload_digest",
+            "verification_method",
+            "created_at",
+            "jws"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "domain"
+                ]
+              },
+              {
+                "required": [
+                  "audience"
+                ]
+              },
+              {
+                "required": [
+                  "proof_purpose"
+                ]
+              },
+              {
+                "required": [
+                  "signature"
+                ]
+              }
+            ]
+          }
         }
       },
       "additionalProperties": false
@@ -1657,7 +1688,8 @@
           "maximum": 9007199254740991
         },
         "barrier_cursor": {
-          "$ref": "./cursor.schema.json"
+          "$ref": "./common-ids.schema.json#/$defs/cursor",
+          "description": "Opaque cursor token. Issuers MUST bind cursor_kind=barrier. Clients MUST forward the token unchanged."
         },
         "propagation_state": {
           "type": "string",
@@ -1679,7 +1711,110 @@
         }
       },
       "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
+      "x-arkret-name-role": "response_body",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "dependency_missing"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "required_status_sequence"
+            ],
+            "properties": {
+              "status_sequence": {
+                "minimum": 2
+              },
+              "propagation_state": {
+                "const": "not_required"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "receipt"
+                  ]
+                },
+                {
+                  "required": [
+                    "barrier_cursor"
+                  ]
+                },
+                {
+                  "required": [
+                    "pending_destination_count"
+                  ]
+                }
+              ]
+            },
+            "if": {
+              "properties": {
+                "required_status_sequence": {
+                  "const": 1
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "current_account_status_record_id"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "current_status_sequence"
+                    ]
+                  }
+                ]
+              }
+            },
+            "else": {
+              "required": [
+                "current_account_status_record_id",
+                "current_status_sequence"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "receipt",
+              "current_account_status_record_id",
+              "current_status_sequence"
+            ],
+            "not": {
+              "required": [
+                "required_status_sequence"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "propagation_state": {
+                "enum": [
+                  "complete",
+                  "not_required"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "pending_destination_count": {
+                "const": 0
+              }
+            }
+          }
+        }
+      ]
     },
     "session_revoke_request_body": {
       "type": "object",

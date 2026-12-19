@@ -79,7 +79,7 @@ HTTP 路径的第一段是 trust-surface classifier（信任面分类器），�
 | 设备加密 | `ak.self.device_messages.*`、`ak.self.keys.*` | `/_arkret/self/device-messages/*`、`/_arkret/self/keys/*` |
 | 授权 | `ak.self.authz.*` | `/_arkret/self/authz/*` |
 | 媒体服务 | `ak.self.media.*`、`ak.self.call.media.exchange.issue_token.v1` | `/_arkret/self/rtc/ice-config`、`/_arkret/self/rtc/token` |
-| Applet | `ak.edge.applet.*` | `/_arkret/edge/applet/*` |
+| Applet | `ak.edge.applet.*` | `/_arkret/edge/applets/*` |
 | MIMI 外部协议互操作 | `ak.open.mimi.*` | `/_arkret/open/mimi/*` |
 | 账户注册、登录与设备配对 | `ak.gate.account.*` | `/_arkret/gate/account/*` |
 
@@ -265,30 +265,36 @@ paths:
     post:
       operationId: ak.self.call.media.exchange.issue_token
 
-  /_arkret/edge/applet/ping:
-    get:
-      operationId: ak.edge.applet.read.ping
-  /_arkret/edge/applet/describe:
-    get:
-      operationId: ak.edge.applet.read.describe
-  /_arkret/edge/applet/transactions:
-    post:
-      operationId: ak.edge.applet.command.transaction
   /_arkret/edge/applets/actors/resolve:
     post:
-      operationId: ak.edge.applet.actor.read.resolve
-  /_arkret/edge/applet/realms/{realm_id_or_alias}:
+      operationId: ak.edge.applet.actor.read.resolve.v1
+  /_arkret/edge/applets/configurations/execute:
+    post:
+      operationId: ak.edge.applet.configuration.command.execute.v1
+  /_arkret/edge/applets/describe:
     get:
-      operationId: ak.edge.applet.realm.read.resolve
-  /_arkret/edge/applet/protocols/{protocol}:
+      operationId: ak.edge.applet.read.describe.v1
+  /_arkret/edge/applets/ghosts/resolve:
     get:
-      operationId: ak.edge.applet.read.protocol_metadata
-  /_arkret/edge/applet/ghosts/resolve:
+      operationId: ak.edge.applet.ghost.read.resolve.v1
+  /_arkret/edge/applets/ping:
     get:
-      operationId: ak.edge.applet.ghost.read.resolve
-  /_arkret/edge/applet/third-party/locations:
+      operationId: ak.edge.applet.read.ping.v1
+  /_arkret/edge/applets/protocols/{protocol}:
     get:
-      operationId: ak.edge.applet.third_party_locations.read.list
+      operationId: ak.edge.applet.protocol.resource.get.v1
+  /_arkret/edge/applets/realms/{realm_id_or_alias}:
+    get:
+      operationId: ak.edge.applet.realm.read.resolve.v1
+  /_arkret/edge/applets/third-party-locations/resolve:
+    get:
+      operationId: ak.edge.applet.third_party_location.read.resolve.v1
+  /_arkret/edge/applets/transactions:
+    post:
+      operationId: ak.edge.applet.transaction.command.submit.v1
+  /_arkret/edge/applets/{applet_id}/authority-material/resolve:
+    post:
+      operationId: ak.edge.applet.authority_material.read.resolve.v1
 ```
 
 ## 4. Canonical 操作与 transport 映射
@@ -323,7 +329,8 @@ paths:
 | `ak.self.media.read.ice_config.v1` | `POST /_arkret/self/rtc/ice-config` | Realtime Media Services / TURN credential adapter |
 | `ak.self.call.media.exchange.issue_token.v1` | `POST /_arkret/self/rtc/token` | Realtime Media Services token 兑换 |
 | `ak.self.applet.install.command.prepare.v1` / `ak.self.applet.command.install.v1` / `ak.self.applet.revoke.command.preview.v1` / `ak.self.applet.command.revoke.v1` | `POST /_arkret/self/applets/install/preview`, `POST /_arkret/self/applets/install`, `POST /_arkret/self/applets/{applet_id}/revoke/preview`, `POST /_arkret/self/applets/{applet_id}/revoke` | Applet self/admin aggregate operation；install fan-out registration/grant facts；revoke 以 caller-signed Event saga 撤销 grant/membership，并持久化 external/local step ledger |
-| `ak.edge.applet.command.transaction.v1` / `ak.edge.applet.actor.read.resolve.v1` / `ak.edge.applet.realm.read.resolve.v1` | `POST /_arkret/edge/applet/transactions`, `POST /_arkret/edge/applets/actors/resolve`, `GET /_arkret/edge/applet/realms/{realm_id_or_alias}` | Applet webhook / bridge adapter |
+| `ak.edge.applet.transaction.command.submit.v1` / `ak.edge.applet.actor.read.resolve.v1` / `ak.edge.applet.realm.read.resolve.v1` | `POST /_arkret/edge/applets/transactions`, `POST /_arkret/edge/applets/actors/resolve`, `GET /_arkret/edge/applets/realms/{realm_id_or_alias}` | Applet webhook / bridge adapter |
+| `ak.edge.applet.third_party_location.read.resolve.v1` | `GET /_arkret/edge/applets/third-party-locations/resolve` | 以 `protocol`、`external_id` 和可选 `instance_id` 精确解析位置，跨实例歧义返回 `400 param_invalid`。 |
 
 ### 4.1 Generated Full Inventory
 

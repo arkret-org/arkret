@@ -74,7 +74,7 @@ Schema id: `ak.schema.strand.v1`
 | `state` | no | `enum(active, archived, redacted)` | lifecycle 转换与 reason_code 见本文件 Strand lifecycle 合同入口。**Strand 不引入独立 `tombstoned` 终态**；deletion 语义通过指向该 Strand 的 `ak.redaction` 表达。 | 物化状态（物理生命周期）。 |
 | `state_changed_at` | conditional | `timestamp` | `state != active` 时必填。 | 最近一次 state 转换时间。 |
 | `stage` | no | `enum(draft, proposed, planned, in_progress, blocked, done, cancelled, superseded)` | 枚举、唯一写入路径、reserved-name guard 与 reducer 硬约束以 [common-fields.md §5.3](./common-fields.md) 为唯一权威。create payload MUST NOT 携带本字段；需要进度轴时，首条 `ak.strand.stage.set` 初始化为合法值。Strand 的人类解释写入 discussion Message 并 `references` stage event。 | 可选业务进度阶段（与 `state` 正交）。 |
-| `stage_changed_at` | conditional | `timestamp` | **Reducer-derived**：仅当 `stage` 存在且实际变更时由 reducer 用触发 event 的 `created_at` 覆盖写入；MUST NOT 在缺少 `stage` 时单独出现；same-value self-transition 不更新本字段。 | 最近一次 stage 转换时间。 |
+| `stage_changed_at` | conditional | `timestamp` | **Reducer-derived**：仅当 `stage` 存在且实际变更时由 reducer 用触发 event 的 `created_at` 覆盖写入；与 `stage` 必须同时存在或同时省略，两者均禁止 null，StrandView 与当前状态同样适用；same-value self-transition 不更新本字段。 | 最近一次 stage 转换时间。 |
 | `created_by` | yes | `ActorId` |  | 创建者。 |
 | `created_at` | yes | `timestamp` |  | 创建时间。 |
 | `updated_by` | no | `ActorId` |  | 最近更新者。 |
@@ -117,6 +117,7 @@ Schema id: `ak.schema.strand.v1`
   },
   "state": "active",
   "stage": "in_progress",
+  "stage_changed_at": "2026-04-26T00:00:01.000Z",
   "created_by": {"kind":"account","account_id":{"principal_id":"ak:did_core:webvh:z2gNJAM6eKtNKMnbxHuqHCnaw","station_id":"ak:did_core:webvh:z6mkfixturestationexample"}},
   "created_at": "2026-04-26T00:00:00.000Z"
 }
@@ -193,7 +194,7 @@ track 名是 `tracks` map 的 key，不重复在 value 中。
 
 | 字段 | 必填 | 类型 | 约束 | 说明 |
 | --- | --- | --- | --- | --- |
-| `enabled` | no | `boolean` | 省略时默认 `true`；patch 写为 `false` 后 reducer MUST 用 `track_disabled` 拒绝该 track 上的新写入。 | track 是否接受新写入；置 `false` 仅冻结新写入，不删除历史；UI MAY 隐藏或只读化已禁用 track；重新置 `true` 恢复写入。 |
+| `enabled` | no | `boolean` | 省略时默认 `true`。设为 `false` 后，活动 Strand 上的消息与表态写入按 §4.3 返回 `discussion_track_disabled`，纪要写入返回 `failed_precondition`（`reason_code="track_disabled"`）。 | track 是否接受新写入；置 `false` 仅冻结新写入，不删除历史；UI MAY 隐藏或只读化已禁用 track；重新置 `true` 恢复写入。 |
 | `primary` | no | `boolean` | 同一 Strand 至多一个 track 为 true；省略或 false 均表示无显式 primary。 | 是否为显式默认入口。 |
 | `profile` | no | `string` | 客户端可提供展示提示，常规讨论使用 `discussion`。 | track 交互 profile（pure UI hint）。 |
 | `template` | no | `string` | track profile 可声明结构模板。 | 模板引用。 |
@@ -230,7 +231,7 @@ track 名是 `tracks` map 的 key，不重复在 value 中。
 发言权限由 capability 和 policy 决定。系统与 Agent 产生的消息遵循同一时间线规则。
 
 - Discussion 的读取以 Realm 成员资格、历史策略和 capability 为准。`assigned_to` 与 Watch 都不授予读权。
-- 当 `discussion` track 不存在或不处于 active 状态时，`ak.message.create`、`ak.message.revise`、`ak.message.redact` MUST 被拒绝。receiver 必须先完成 [`event-and-patch.md` §2.8](./event-and-patch.md) 的目标可见性与授权门；仅对已可见且已授权的目标，错误语义 SHOULD 为 `discussion_track_disabled` 或等价 fail-closed 结果。不可见、不存在、跨 scope 与 tombstone 目标必须保持相同的 `not_found` / opaque denial，不能用该错误泄露 Strand 或 Track 状态。
+- 对 `ak.message.create`、`ak.message.revise`、`ak.message.redact` 及目标为该 Strand 消息的 `ak.reaction.add`、`ak.reaction.remove`，必须先完成 [目标可见性与授权门](./event-and-patch.md)。不可见、不存在、跨 scope 与 tombstone 目标保持相同的 `not_found` / opaque denial。可见且已授权时先核所属 Strand，非 active 必须返回 `409 failed_precondition`、`reason_code="strand_not_active"`。活动 Strand 无 discussion 或其 enabled 为 false 时必须返回 `409 discussion_track_disabled`。不得以 synthesis、展示布局或外部话题作为替代轨道，消息显式指定其他轨道一律 `422 schema_violation`。
 
 ### 4.4 Track 是协作面，不是独立 access 域
 
@@ -631,7 +632,6 @@ Schema id: `ak.schema.message.v1`
     "kind": "ak.strand.create",
     "payload": {
       "object": {
-        "id": "ak:strand:AVK8GYTWvWfnkNjO2MMRJaNYukVBNiB0s6v8tdxK1nmu",
         "schema": "ak.schema.strand.v1",
         "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
         "metadata": {
@@ -640,9 +640,8 @@ Schema id: `ak.schema.message.v1`
         "tracks": {
           "discussion": { "primary": true }
         },
-        "stage": "in_progress",
         "created_by": {"kind":"account","account_id":{"principal_id":"ak:did_core:webvh:z2gNJAM6eKtNKMnbxHuqHCnaw","station_id":"ak:did_core:webvh:z6mkfixturestationexample"}},
-        "created_at": "2026-04-26T00:00:00Z"
+        "created_at": "2026-04-26T00:00:00.000Z"
       }
     }
   },
@@ -926,6 +925,8 @@ canonical event log 不因此改变：全部历史 revision 仍保留在 revisio
 - `message --references--> strand / blob`
 
 ### 9.8 表情回复（Reaction）
+
+附着消息的表态增删均须由目标消息原件解析所属 Strand，并按 §4.3 在接纳时核对同一可写状态。冻结不撤销已接纳消息、编辑、撤回、表态及 Portal 映射对有权读者的读取和同步可见性。
 
 Reaction 是附着在 discussion timeline 对象上的轻量表态。它**不是** Message：不进入 revision chain、不单独承载 Content Block、不产生独立顶层对象，也没有 `state=redacted` 终态。它通过 `ak.reaction.add` / `ak.reaction.remove` 两个 durable event 维护一个 per-target 的 active-only current。本节是 Reaction 的权威模型定义；E2EE 可见性见 [`../crypto-media/encryption-and-audit.md` §2.8](../crypto-media/encryption-and-audit.md)，reducer 向量见 [`reaction-authority-order-fixture.json`](../../artifacts/fixtures/reaction-authority-order-fixture.json)。
 

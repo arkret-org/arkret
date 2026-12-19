@@ -61,6 +61,11 @@ class HttpContractProjectionTests(unittest.TestCase):
         for operation_id in self.canonical:
             with self.subTest(operation=operation_id):
                 responses = self.operation(operation_id)['responses']
+                if '503' in responses:
+                    unavailable = responses['503']
+                    if '$ref' in unavailable:
+                        unavailable = self.openapi['components']['responses'][unavailable['$ref'].split('/')[-1]]
+                    self.assertEqual(unavailable['headers']['Retry-After'], {'$ref': '#/components/headers/RetryAfter'})
                 if '429' not in responses:
                     continue
                 response = responses['429']

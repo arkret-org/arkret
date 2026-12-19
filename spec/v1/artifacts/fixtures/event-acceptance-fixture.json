@@ -5,8 +5,20 @@
   },
   "covers_vectors": [
     "ak.vector.event_kind.atomic_acceptance.v1",
+    "ak.vector.strand.discussion_writes.v1",
     "ak.vector.read_cursor.multi_device_merge.v1"
   ],
+  "discussion_writes": {
+    "kinds": ["ak.message.create", "ak.message.revise", "ak.message.redact", "ak.reaction.add", "ak.reaction.remove"],
+    "cases": [
+      {"state": "active", "tracks": {"synthesis": {"enabled": true}}, "expected": "discussion_track_disabled"},
+      {"state": "active", "tracks": {"discussion": {"enabled": false}}, "expected": "discussion_track_disabled"},
+      {"state": "archived", "tracks": {"discussion": {"enabled": false}}, "expected": "strand_not_active"},
+      {"state": "archived", "tracks": {}, "visible": false, "expected": "not_found"},
+      {"state": "active", "tracks": {"discussion": {"enabled": true}}, "expected": "accepted"}
+    ],
+    "forbidden_track_names": ["synthesis", "primary", "profile", "external_topic"]
+  },
   "read_cursor_merge": {
     "candidates": [
       [10, "old", "03", "b", "c"],

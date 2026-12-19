@@ -3972,6 +3972,19 @@
       ]
     },
     {
+      "vector_id": "ak.vector.push.rules_evaluation.v1",
+      "status": "active",
+      "domain": "push",
+      "applies_to_fixtures": [
+        "push-rules-evaluation-fixture.json"
+      ],
+      "description": "Validate encrypted local rules, case folding, priority, retained mute settings and exact DND exceptions.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/push-rules-evaluation-fixture.json",
+        "spec/v1/zh/discovery/push-notifications.md"
+      ]
+    },
+    {
       "vector_id": "ak.vector.push.notify_outcome_conservation.v1",
       "status": "active",
       "domain": "push",
@@ -4033,6 +4046,24 @@
       "source_refs": [
         "spec/v1/artifacts/fixtures/arkret-private-kdf-fixture.json"
       ]
+    },
+    {
+      "vector_id": "ak.vector.strand.discussion_writes.v1",
+      "status": "active",
+      "domain": "strand",
+      "applies_to_fixtures": [
+        "event-acceptance-fixture.json"
+      ],
+      "description": "Reject message writes and attached reactions to inactive Strands or absent or disabled discussion tracks without changing history.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/event-acceptance-fixture.json"
+      ],
+      "execution": {
+        "scope": "protocol",
+        "entrypoint": "fixtures/event-acceptance-fixture.json#/runner",
+        "assertions": "discussion_writes",
+        "verifier": "event_acceptance"
+      }
     },
     {
       "vector_id": "ak.vector.read_cursor.multi_device_merge.v1",

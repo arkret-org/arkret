@@ -18,9 +18,6 @@
     "timestamp": {
       "$ref": "./time.schema.json#/$defs/timestamp"
     },
-    "nullable_timestamp": {
-      "$ref": "./time.schema.json#/$defs/nullable_timestamp"
-    },
     "relationship": {
       "type": "string",
       "enum": [
@@ -106,7 +103,7 @@
           "$ref": "#/$defs/timestamp"
         },
         "expires_at": {
-          "$ref": "#/$defs/nullable_timestamp"
+          "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "supersedes_statement_id": {
           "$ref": "./string-profiles.schema.json#/$defs/organization_statement_handle"

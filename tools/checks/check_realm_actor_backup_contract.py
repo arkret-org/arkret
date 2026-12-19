@@ -189,6 +189,9 @@ class RealmActorBackupContractTest(unittest.TestCase):
                 packet["expires_at"]=expiry
                 packet=seal(packet,golden["root_backup"]["plaintext"],recipient_public,bytes([177])*32,signer)
                 with self.subTest(author=author,expiry=expiry):
+                    if expiry is None:
+                        self.assertFalse(validator.is_valid(packet))
+                        continue
                     validator.validate(packet)
                     self.assertEqual(packet["expires_at"],expiry)
                     public.verify(unb64(packet["signature_proof"]["signature"]),envelope_bytes(packet))

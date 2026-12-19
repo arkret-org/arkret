@@ -104,5 +104,7 @@ def error_responses(row, binding, default_security, projection, mapping, codes):
             if status == "429":
                 response["headers"] = {"Retry-After": {"required": True, "schema": {"type": "string"}}}
             result[status] = response
+    if "503" in result and "$ref" not in result["503"]:
+        result["503"].setdefault("headers", {})["Retry-After"] = {"$ref": "#/components/headers/RetryAfter"}
     if head and any("content" in response or "$ref" in response for response in result.values()):
         raise ValueError(f"HEAD must declare bodyless responses: {row['operation_id']}")

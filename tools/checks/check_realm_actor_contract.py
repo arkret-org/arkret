@@ -463,7 +463,22 @@ class RealmActorContractTests(unittest.TestCase):
     def test_ra_privacy_minimal_fact_and_exact_current_selector(self):
         defs = json.loads((ART / "schemas/authority-commit-operations.schema.json").read_text(encoding="utf-8"))["$defs"]
         public = defs["realm_device_historical_signer_fact"]["properties"]
-        self.assertEqual(set(public), {"kind", "event_id", "actor_id", "verification_method", "public_key_base64url", "accepted_at", "device_id", "authorization_event_id", "authorized_device_generation"})
+        fact = defs["realm_device_historical_signer_fact"]
+        base = {"kind", "event_id", "actor_id", "verification_method", "public_key_base64url", "accepted_at", "device_id", "authorization_event_id", "authorized_device_generation"}
+        self.assertEqual(set(fact["required"]), base)
+        self.assertEqual(set(public), base | {"applet_admission", "ghost_binding"})
+        ghost = public["ghost_binding"]
+        self.assertFalse(ghost["additionalProperties"])
+        self.assertEqual(set(ghost["properties"]), {"realm_ghost_id", "ghost_create_commit_ref", "ghost_status_commit_ref", "protocol", "instance_id"})
+        self.assertEqual(set(ghost["required"]), set(ghost["properties"]))
+        admission = public["applet_admission"]
+        self.assertFalse(admission["additionalProperties"])
+        self.assertEqual(set(admission["required"]), set(admission["properties"]) - {"child_grant_commit_ref"})
+        self.assertNotIn("external_user_id", json.dumps(public))
+        resolution = json.loads((ART / "schemas/signer-key-operations.schema.json").read_text(encoding="utf-8"))["$defs"]["historical_realm_device_signer_key_resolution"]
+        self.assertTrue({"authorization_event_id", "authorized_device_generation"}.issubset(resolution["required"]))
+        for key in ("applet_admission", "ghost_binding", "authorization_event_id", "authorized_device_generation"):
+            self.assertEqual(resolution["properties"][key]["$ref"], "./authority-commit-operations.schema.json#/$defs/realm_device_historical_signer_fact/properties/" + key)
         for field in ["control_event_ref", "stream_position", "method_history_evidence", "commit_id"]: self.assertNotIn(field, public)
         request = {"actor_id": actor(), "material_kind": "current", "request_nonce": "N" * 22, "selectors": [{"kind": "realm_actor_identity", "actor_id": actor()}]}
         v = self.validator("realm-actor-material", "#/$defs/realm_actor_material_request_body"); v.validate(request)

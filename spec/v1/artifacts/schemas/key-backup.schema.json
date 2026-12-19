@@ -95,7 +95,7 @@
       "additionalProperties": false
     },
     "expires_at": {
-      "$ref": "./time.schema.json#/$defs/nullable_timestamp"
+      "$ref": "./time.schema.json#/$defs/timestamp"
     },
     "created_at": {
       "$ref": "#/$defs/timestamp"
@@ -836,7 +836,7 @@
       "type": "object",
       "properties": {
         "deletion_eligible_at": {
-          "$ref": "./time.schema.json#/$defs/nullable_timestamp",
+          "$ref": "./time.schema.json#/$defs/timestamp",
           "x-arkret-member-role": "instant"
         },
         "legal_hold_active": {

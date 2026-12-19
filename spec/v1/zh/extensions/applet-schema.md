@@ -281,7 +281,7 @@ POST /_arkret/edge/applets/actors/resolve
     "kind": "realm",
     "realm_actor_id": {
       "realm_id": "ak:realm:Adoyg50aOV537gzxNy87EOdUlHiIujznqwZcMLSGFmzg",
-      "principal_id": "ak:did_core:webvh:z5BridgeGatewayScid"
+      "principal_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey"
     }
   }
 }
@@ -289,7 +289,7 @@ POST /_arkret/edge/applets/actors/resolve
 
 该查询由当前管理主体的 Applet Service 回答，调用与授权边界遵循 [Applet 集成 §7.4](applet-integration.md#74-query-actor)。
 
-响应字段：`exists: boolean` required；`actor_id: ActorId.realm` optional；`display_name: string` optional；`external_ref: object` optional。
+`exists: true` 必须携带完整 `actor_id: ActorId.realm`，可附 `display_name`、`external_ref`。否定分支只能是 `{"exists":false}`。
 
 响应示例（非完整 schema）：
 
@@ -300,7 +300,7 @@ POST /_arkret/edge/applets/actors/resolve
     "kind": "realm",
     "realm_actor_id": {
       "realm_id": "ak:realm:Adoyg50aOV537gzxNy87EOdUlHiIujznqwZcMLSGFmzg",
-      "principal_id": "ak:did_core:webvh:z5BridgeGatewayScid"
+      "principal_id": "ak:did_core:webvh:QmTnpRaadxso9gmuqCaoT54ib4kWKNt1F5UuqXN6i5hwey"
     }
   },
   "display_name": "Slack Bridge"
@@ -312,7 +312,7 @@ POST /_arkret/edge/applets/actors/resolve
 GET /_arkret/edge/applets/realms/{realm_id_or_alias}
 ```
 
-响应字段：`exists: boolean` required；`realm_id: id` optional；`title: string` optional；`external_ref: object` optional。
+`exists: true` 必须携带 `realm_id`，可附 `title`。唯一位置必须返回含 `protocol`、`instance_id`、`external_id` 的 `external_ref`，未唯一确定时必须省略。精确位置查询与歧义拒绝见 [Applet 集成 §7.5](applet-integration.md#75-query-realm)。否定分支只能是 `{"exists":false}`。
 
 响应示例（非完整 schema）：
 
@@ -321,7 +321,7 @@ GET /_arkret/edge/applets/realms/{realm_id_or_alias}
   "exists": true,
   "realm_id": "ak:realm:Adoyg50aOV537gzxNy87EOdUlHiIujznqwZcMLSGFmzg",
   "title": "#general",
-  "external_ref": {}
+  "external_ref": {"protocol":"slack","instance_id":"T123","external_id":"C456"}
 }
 ```
 ## 6. Protocol Metadata
@@ -354,7 +354,7 @@ GET /_arkret/edge/applets/protocols/{protocol}
   "error_code": "external_rate_limited",
   "retriable": true,
   "visibility_scope": "realm_admins",
-  "external_ref": {},
+  "external_ref": {"protocol":"slack","instance_id":"T123","external_id":"C456"},
   "message": "external network rejected the message",
   "retry_after_ms": 1000
 }

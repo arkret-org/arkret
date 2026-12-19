@@ -530,6 +530,8 @@ patch path 中的 TrackName 必须先与 active registry 集合比较，未登�
 
 `ak.vector.reaction.authority_order_current.v1` MUST 证明：治理 Station 在同一 authority stream 的连续 Commit 顺序内对 exact actor、target、key、scope 归约 active entries；add 插入或替换其 source，remove 真正删除该 entry，最后一项删除后仍保留空值行与最后 revision。完整 Snapshot cut 原子安装 checkpoint，旧前缀不得回灌，tail 必须连续、重复幂等、gap 缓冲，partial current 不得证明空集。普通客户端只安装可信完整 typed current，不扫描历史重建；redaction 后不复活，跨 MLS epoch 不越 history floor 或要求补旧 epoch key，opaque tag 计数不冒充已验证 emoji。当前 capability 撤销后新 reaction 仍必须拒绝。
 
+`ak.vector.strand.discussion_writes.v1` MUST 覆盖五类消息与表态写入、非活动状态优先、讨论缺失或禁用、非法消息轨道和不可见目标，拒绝时不得改变历史状态。
+
 `ak.vector.read_cursor.multi_device_merge.v1` MUST 验证同一业务流按 stream_position、HLC、device_id、advance Event ID 依次取最大值，胜者变化才推进 winner_sequence。同位置异目标停止归并。业务流未命中一律 temporarily_unavailable，命中但越出可读区间用 param_invalid，拒绝均零写入，禁止探测控制流。
 
 ### 3.14 SDK 与 to-device

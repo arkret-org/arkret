@@ -465,7 +465,7 @@
       "code": "discussion_track_disabled",
       "http_status": 409,
       "scope": "both",
-      "description": "The target Strand discussion track is disabled.",
+      "description": "The active Strand discussion track is absent or disabled. Reject message creation, revision, redaction and attached reaction addition or removal after visibility and authorization checks.",
       "type_uri": "https://arkret.org/problems/discussion_track_disabled",
       "title": "Discussion track disabled",
       "status": "active",
@@ -4942,7 +4942,7 @@
         "event_envelope",
         "auth_decision"
       ],
-      "description": "`ak.strand.archive` / `ak.strand.update` rejected because the target Strand is not in `active` state (per zh/models/common-fields.md §5.1).",
+      "description": "The target Strand is not active. Reject archive or update, message writes and attached reaction changes. For visible authorized message and reaction writes this precondition precedes the discussion-track gate.",
       "status": "active"
     },
     {

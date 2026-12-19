@@ -176,8 +176,7 @@ blocklist 没有独立 Event kind：它是 account-data key `ak.account.blocklis
         "directory"
       ],
       "reason_code": "harassment",
-      "created_at": "2026-04-26T10:00:00.000Z",
-      "expires_at": null
+      "created_at": "2026-04-26T10:00:00.000Z"
     }
   ]
 }
@@ -208,7 +207,7 @@ blocklist 没有独立 Event kind：它是 account-data key `ak.account.blocklis
 - 客户端和受托服务不得返回 `blocked_by_user`，服务端不得因为个人 blocklist 命中改变公开错误码、响应形状、排队、延迟模式或 directory 结果。持钥客户端过滤后可不发送本来会为可见消息发送的自动 read receipt，也可不产生 typing / presence；这些信号的有无可能使对方推测过滤状态。v1 不保证从客户端行为推断不出拉黑。需要本地诊断时只能在 holder 自己的加密 account data 或本地日志中记录。
 - `ak.account.blocklist` 是 account-private durable account-data 值：它可以在 holder 的设备间同步，但不进入共享 Realm StreamCommit coverage、membership state、Directory ingest 或 federation payload。
 - v1 没有 holder-private blocklist 明文授权或密钥交付操作。Station、通知服务、Directory 与 federation peer MUST NOT 解密、接收明文或代 holder 根据个人 blocklist 作准入、投递或查询判定；`plaintext_visible_services` 是 Realm 治理对象，不能授予该 account-private key 的读取权。它们按其它已有权限正常转发；持钥 holder 客户端在本地过滤。服务端的提交结果不披露 block 命中；客户端后续信号不受此保证。
-- `handle` target 只与发送者已验证 handle claim 中的 canonical `handle`逐字比较；`domain` target 只与该已验证 handle claim 的 domain 分量，或按 [`../identity/did-usage-and-verification.md`](../identity/did-usage-and-verification.md) 已验证的 DID 域名绑定比较。display name、未验证 handle / DID 字符串或裸字符串后缀均不得命中这两类 target；`keyword` 才是纯内容字符串过滤。三者命中都只在 holder-private projection 生效，不证明也不得推断任何 actor、service、Organization 或 Realm 的控制关系。
+- `handle` target 只与发送者已验证 handle claim 中的 canonical `handle`逐字比较；`domain` target 只与该已验证 handle claim 的 domain 分量，或按 [`../identity/did-usage-and-verification.md`](../identity/did-usage-and-verification.md) 已验证的 DID 域名绑定比较。display name、未验证 handle / DID 字符串或裸字符串后缀均不得命中这两类 target；`keyword` 按[推送关键词](./push-notifications.md#41-规则结构)同一 fold 函数比较连续标量子串。三者命中都只在 holder-private projection 生效，不证明也不得推断任何 actor、service、Organization 或 Realm 的控制关系。
 
 #### 3.5.1 收取与过滤边界（normative）
 

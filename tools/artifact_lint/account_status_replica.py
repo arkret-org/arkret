@@ -191,6 +191,8 @@ def check_account_status_replica_decision_table(lint: Lint) -> None:
             lint.fail(TABLE_PATH, f"{label}.description must be a non-empty string")
 
         if reason_code == "account_status_binding_rollback":
+            if condition != "submitted.status_sequence >= head.status_sequence && submitted.binding_version < head.binding_version":
+                lint.fail(TABLE_PATH, "binding rollback must not override a stale sequence")
             rollback_index = index if rollback_index is None else rollback_index
         elif isinstance(condition, str) and "status_sequence" in condition and first_sequence_index is None:
             first_sequence_index = index
@@ -264,6 +266,15 @@ def _publication_outcome_values(lint: Lint) -> set[str]:
     status = (outcome.get("properties") or {}).get("status")
     if not isinstance(status, dict):
         return set()
+    from .core import schema_validator
+    fixture = load_json(lint, ARTIFACTS / "fixtures" / "account-status-issuer-ledger-fixture.json")
+    kat = fixture.get("receipt_kat", {}) if isinstance(fixture, dict) else {}
+    validator = schema_validator(OPERATIONS_SCHEMA_PATH, "#/$defs/account_status_publication_response_body")
+    for name in ("accepted", "duplicate", "genesis_gap", "intermediate_gap"):
+        if not validator.is_valid(kat.get(name)):
+            lint.fail(OPERATIONS_SCHEMA_PATH, f"account status receipt positive case rejected: {name}")
+    if not kat.get("invalid_cases") or any(validator.is_valid(x) for x in kat["invalid_cases"]):
+        lint.fail(OPERATIONS_SCHEMA_PATH, "account status receipt branch exclusions are incomplete")
     values = status.get("enum")
     return set(values) if isinstance(values, list) else set()
 

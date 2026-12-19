@@ -3156,7 +3156,7 @@
           "$ref": "#/$defs/timestamp"
         },
         "expires_at": {
-          "$ref": "#/$defs/nullable_timestamp"
+          "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "device_signature": {
           "$ref": "#/$defs/signature_material",
@@ -3409,7 +3409,7 @@
           "$ref": "./applet-package.schema.json#/$defs/non_empty_string_array"
         },
         "expires_at": {
-          "$ref": "#/$defs/nullable_timestamp"
+          "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "updated_at": {
           "$ref": "#/$defs/timestamp"

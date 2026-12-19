@@ -662,7 +662,14 @@ X-Arkret-Wait-For: <cursor>
   "retry_after_ms": 2000
 }
 ```
-HTTP 429 MUST 设置 `Retry-After` header，毫秒换算整数秒 MUST 向上取整；响应体 SHOULD 附带 `retry_after_ms` 并与提示语义一致。非 HTTP binding MUST 携带 `retry_after_ms`。`Retry-After` 的值按 HTTP 标准使用秒数或 HTTP date；若同时存在 `Retry-After` 与 `retry_after_ms`，客户端 MUST 优先使用 `Retry-After`。
+所有 HTTP 429 MUST 发送单条 `Retry-After`，非 HEAD 响应同时 MUST 在正式 Problem 附带语义一致的正整数 `retry_after_ms`，换算整数秒向上取整且至少 1 秒。所有 HTTP 503 在可预估恢复等待时 SHOULD 发送此头或附正式 Problem 提示，二者同时存在须一致。HEAD 不带正文。非 HTTP 限流 MUST 携带 `retry_after_ms`。
+
+客户端对 429、503 及其外层自动重试器 MUST 透传以下三态，不能用空值混淆非法和缺席。
+
+1. 恰好一条头时只去掉两端 SP 和 HTAB，接受 ASCII `1*DIGIT` 秒或严格 IMF-fixdate（GMT），拒绝符号、分数、obs-date 及数值时区。换算为秒数乘 1000 或 `max(0, ceil((target_ns-now_ns)/1000000))`，不超过 9007199254740991，得 `FloorMs(ms)`，包括 0。此头无条件优先于正文。
+2. 重复、非法或溢出为 `MalformedOrOverflow`，各层 MUST 立即交回原错误，不睡眠、不回退正文、不自动重试。日期自身含逗号，禁止按列表拆分。
+3. 头完全缺席时，只有非 HEAD 且完整通过 §5 校验、已登记 type、title、status、detail 齐备且 status 等于 HTTP 状态的 Problem 才可提供 `1..9007199254740991` 的正文下界。否则 503 视为 `Absent`，429 无正式 Problem 时停止自动重试。正式 Problem 缺提示按 `Absent` 处理。429 缺头仍属生产者违约。
+4. `Absent` 的服务端下界为零。抖动默认开启，`jitter(local_ms)=round(local_ms*(1+u))`，`u` 均匀取自 [0,0.20]。提示不授予重试权，仍受幂等和预算限制。
 
 **服务端提示与本地退避的唯一组合（normative）**：服务端提示和客户端本地指数退避都是“不得早于”的独立
 下界。客户端选择继续重试时 MUST 使用
@@ -673,9 +680,6 @@ HTTP 429 MUST 设置 `Retry-After` header，毫秒换算整数秒 MUST 向上取
 
 规则：
 
-- `429 rate_limited` MUST 设置 `Retry-After`。
-- `503 temporarily_unavailable` SHOULD 在可预估恢复时间时设置 `Retry-After`。
-- body 中的 `retry_after_ms` 用于非 HTTP binding 和精细诊断；其值 SHOULD 与 header 表达的时间一致。
 - 客户端和对端服务 MUST 对同一 actor / service DID / endpoint 组合执行指数退避，避免重试放大。
 
 本地退避无论服务端提示是否存在都按以下默认梯子推进：首次等待至少 1,000 ms，factor=2，单次上限至少

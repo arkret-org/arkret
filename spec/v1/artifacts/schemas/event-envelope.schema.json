@@ -4362,6 +4362,51 @@
           }
         }
       }
+    },
+    {
+      "$comment": "Signed Portal Strand coordinates are exact and closed.",
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "ak.strand.create"
+          }
+        },
+        "required": [
+          "kind",
+          "applet_id",
+          "external_ref"
+        ]
+      },
+      "then": {
+        "properties": {
+          "external_ref": {
+            "type": "object",
+            "required": [
+              "protocol",
+              "instance_id",
+              "location_id"
+            ],
+            "properties": {
+              "protocol": {
+                "$ref": "./applet-package.schema.json#/$defs/external_protocol"
+              },
+              "instance_id": {
+                "type": "string",
+                "pattern": "^(?!ak:)",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "location_id": {
+                "type": "string",
+                "pattern": "^(?!ak:)",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
     }
   ],
   "$defs": {
@@ -4370,7 +4415,7 @@
     },
     "external_ref": {
       "type": "object",
-      "description": "Signed external provenance. Extension profiles define exact field vocabulary; common fields include protocol, network_id, instance_id, user_id, location_id, event_id, external_id, and url. Implementations MUST preserve all fields in canonical bytes.",
+      "description": "Signed external provenance. Portal Strand creation uses exactly protocol, instance_id and location_id. Other profiles define their exact fields; preserve every signed field in canonical bytes.",
       "minProperties": 1,
       "properties": {
         "schema": {
@@ -4380,17 +4425,7 @@
         "protocol": {
           "$ref": "./applet-package.schema.json#/$defs/external_protocol"
         },
-        "network_id": {
-          "type": "string",
-          "pattern": "^(?!ak:)",
-          "minLength": 1
-        },
         "instance_id": {
-          "type": "string",
-          "pattern": "^(?!ak:)",
-          "minLength": 1
-        },
-        "user_id": {
           "type": "string",
           "pattern": "^(?!ak:)",
           "minLength": 1
@@ -4401,6 +4436,7 @@
           "minLength": 1
         },
         "event_id": {
+          "description": "Stable platform-native message ID on creation or native action ID on change. Omit for unnumbered changes. Never a Station deduplication key.",
           "type": "string",
           "pattern": "^(?!ak:)",
           "minLength": 1,

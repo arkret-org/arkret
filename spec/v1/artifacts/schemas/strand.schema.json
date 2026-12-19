@@ -181,7 +181,7 @@
         "cancelled",
         "superseded"
       ],
-      "description": "Optional Strand business-progression stage. Orthogonal to top-level 'state' (physical lifecycle): archive does NOT change stage; stage=done does NOT auto-archive. ak.strand.create MAY omit stage; when present it must be one of the protocol-level enum values and has no protocol-level default. The only wire path that mutates stage after creation is the dedicated ak.strand.stage.set event; ak.strand.update patches on stage / stage_changed_at MUST be rejected (schema_violation, single-source). Stage transitions intentionally do NOT carry a reason / note field — the ak.strand.stage.set event log is the audit source, and human-readable explanations belong in a Message on the discussion track that references the event. v1 has no per-Realm workflow profile carrier: the core reducer hard invariants (terminal state freeze, non-active reject) defined in models/common-fields.md §5.3.3 are the complete transition rule, and receivers MUST NOT narrow admission from Realm-private configuration (§5.3.4). See models/strand-and-message.md §3.2 for full semantics and models/common-fields.md §5.3 for the protocol-level enum / bucket mapping."
+      "description": "Optional Strand business-progression stage. Orthogonal to top-level 'state' (physical lifecycle): archive does NOT change stage; stage=done does NOT auto-archive. ak.strand.create MUST omit stage. The first ak.strand.stage.set initializes both stage and stage_changed_at. The only wire path that mutates stage after creation is the dedicated ak.strand.stage.set event; ak.strand.update patches on stage / stage_changed_at MUST be rejected (schema_violation, single-source). Stage transitions intentionally do NOT carry a reason / note field — the ak.strand.stage.set event log is the audit source, and human-readable explanations belong in a Message on the discussion track that references the event. v1 has no per-Realm workflow profile carrier: the core reducer hard invariants (terminal state freeze, non-active reject) defined in models/common-fields.md §5.3.3 are the complete transition rule, and receivers MUST NOT narrow admission from Realm-private configuration (§5.3.4). See models/strand-and-message.md §3.2 for full semantics and models/common-fields.md §5.3 for the protocol-level enum / bucket mapping."
     },
     "stage_changed_at": {
       "$ref": "#/$defs/timestamp",
@@ -205,19 +205,6 @@
     }
   },
   "allOf": [
-    {
-      "$comment": "common-fields.md 5.3.1: stage_changed_at MUST NOT appear without stage.",
-      "if": {
-        "required": [
-          "stage_changed_at"
-        ]
-      },
-      "then": {
-        "required": [
-          "stage"
-        ]
-      }
-    },
     {
       "$comment": "The container self-schema is not a business schema and MUST NOT appear in schema_refs.",
       "if": {
@@ -378,18 +365,6 @@
             }
           ]
         }
-      }
-    },
-    {
-      "if": {
-        "required": [
-          "stage_changed_at"
-        ]
-      },
-      "then": {
-        "required": [
-          "stage"
-        ]
       }
     }
   ],
@@ -779,7 +754,7 @@
         "enabled": {
           "type": "boolean",
           "default": true,
-          "description": "Whether this track currently accepts new writes (synthesis edits / discussion messages). Default true when omitted. Setting enabled=false MUST cause the reducer to reject subsequent writes to this track with 'track_disabled' until enabled is set back to true. Disabling a track does NOT delete prior history; it freezes new writes only. UI MAY hide a disabled track or render it read-only."
+          "description": "Whether this track currently accepts new writes (synthesis edits / discussion messages). Default true when omitted. On active Strands, a disabled or absent discussion track MUST reject message creation, revision, redaction, and reaction addition or removal with 'discussion_track_disabled'. Disabled synthesis edits use 'track_disabled'. Disabling a track does NOT delete prior history; it freezes new writes only. UI MAY hide a disabled track or render it read-only."
         },
         "primary": {
           "type": "boolean"
@@ -877,5 +852,13 @@
       "$ref": "./event-payload.schema.json#/$defs/content_block_long_text"
     }
   },
-  "unevaluatedProperties": false
+  "unevaluatedProperties": false,
+  "dependentRequired": {
+    "stage": [
+      "stage_changed_at"
+    ],
+    "stage_changed_at": [
+      "stage"
+    ]
+  }
 }

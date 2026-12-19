@@ -2687,6 +2687,7 @@ def check_vector_registry(lint: Lint) -> None:
         execution = vector.get("execution")
         event_assertion = {
             "ak.vector.event_kind.atomic_acceptance.v1": "event_cases",
+            "ak.vector.strand.discussion_writes.v1": "discussion_writes",
             "ak.vector.read_cursor.multi_device_merge.v1": "read_cursor_merge",
         }.get(vid)
         if execution and event_assertion:
@@ -2930,7 +2931,7 @@ def check_account_data_key_registry(lint: Lint, known: dict[str, set[str]]) -> N
 
         encrypted_value_schema = row.get("encrypted_value_schema")
         encrypted = row.get("storage") in {"encrypted_account_data", "encrypted_account_data_or_local"}
-        pending = {"ak.push_rules", "ak.contacts.realm.<realm_id>", "ak.client.ui_state"}
+        pending = {"ak.contacts.realm.<realm_id>", "ak.client.ui_state"}
         if encrypted and key_pattern not in pending and "encrypted_value_schema" not in row:
             lint.fail(path, f"{label} missing encrypted_value_schema for {key_pattern}")
         if "encrypted_value_schema" in row:

@@ -3347,7 +3347,7 @@
           "$ref": "./event-payload.schema.json#/$defs/timestamp"
         },
         "expires_at": {
-          "$ref": "./event-payload.schema.json#/$defs/nullable_timestamp"
+          "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "scopes": {
           "$ref": "./applet-package.schema.json#/$defs/non_empty_string_array"
@@ -5470,7 +5470,15 @@
           "$ref": "./strand.schema.json#/properties/synthesis_revision"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "dependentRequired": {
+        "stage": [
+          "stage_changed_at"
+        ],
+        "stage_changed_at": [
+          "stage"
+        ]
+      }
     },
     "realm_genesis_state_value": {
       "type": "object",

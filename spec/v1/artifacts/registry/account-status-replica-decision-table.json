@@ -3,7 +3,7 @@
   "comparison_baseline": "durable_replica_head",
   "registry_rules": [
     "The durable replica head is the only comparison baseline. A receiver MUST NOT classify a submission against a stored history row for the submitted status_sequence, because how much history a receiver happens to retain is a local retention decision and MUST NOT change the typed outcome of a byte-identical request.",
-    "Rows are evaluated top to bottom and the first match wins. binding_version_rollback is evaluated before every sequence row so that a rolled-back binding can never be durably written by a submission that would otherwise advance the chain.",
+    "Rows are evaluated top to bottom. A submission below the head is always stale. For equal or higher sequences a binding rollback precedes every other decision and cannot advance the chain.",
     "Within one head_state the sequence conditions are mutually exclusive and exhaustive over the four relations submitted.status_sequence < head.status_sequence, == head.status_sequence, == head.status_sequence + 1 and > head.status_sequence + 1, so declaration order is documentation rather than a tie-break.",
     "accepted and duplicate are the only terminal acks. duplicate means the durable head already is the submitted record, which is the only situation in which the replication objective for that record is genuinely met; it MUST NOT be returned for a lower status_sequence, because that would let a bounded outbox mark a destination complete while the successor record is still unreplicated.",
     "Every rejected row performs zero replica, receipt and outbox writes and is non-retryable for the exact submitted record. dependency_missing is the only outcome that keeps the exact record retryable, and it carries required_status_sequence so the caller resolves the gap before resubmitting."
@@ -12,13 +12,13 @@
     {
       "name": "binding_version_rollback",
       "head_state": "present",
-      "condition": "submitted.binding_version < head.binding_version",
+      "condition": "submitted.status_sequence >= head.status_sequence && submitted.binding_version < head.binding_version",
       "outcome": "rejected",
       "error_code": "failed_precondition",
       "reason_code": "account_status_binding_rollback",
       "replica_writes": "none",
       "retryable_for_exact_record": false,
-      "description": "The submission carries a binding version below the receiver's durable floor. Evaluated before the sequence rows so a rollback binding is never accepted by the advance branch."
+      "description": "The submission at or above the head carries a binding version below the durable floor. A lower sequence is always stale."
     },
     {
       "name": "genesis_admission",

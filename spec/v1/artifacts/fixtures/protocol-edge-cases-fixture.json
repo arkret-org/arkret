@@ -443,6 +443,167 @@
             "sleeps": false,
             "retries": false
           }
+        },
+        {
+          "name": "retry_after_header_wins",
+          "covers_decision_points": [
+            "AK-SDK-020/the_delay_is_the_max_of_the_hint_and_jittered_local_backoff"
+          ],
+          "input": {
+            "http_status": 503,
+            "retry_after_headers": [
+              "4"
+            ],
+            "problem_form": "valid",
+            "retry_after_ms": 1200,
+            "local_backoff_delay_ms": 1000,
+            "jitter_percent": 10
+          },
+          "expected": {
+            "sleeps": true,
+            "effective_delay_ms": 4000,
+            "retry_hint": "4000"
+          }
+        },
+        {
+          "name": "retry_after_absent_problem",
+          "covers_decision_points": [
+            "AK-SDK-020/the_delay_is_the_max_of_the_hint_and_jittered_local_backoff"
+          ],
+          "input": {
+            "http_status": 503,
+            "retry_after_headers": [],
+            "problem_form": "valid",
+            "retry_after_ms": 1200,
+            "local_backoff_delay_ms": 1000,
+            "jitter_percent": 10
+          },
+          "expected": {
+            "sleeps": true,
+            "effective_delay_ms": 1200,
+            "retry_hint": "1200"
+          }
+        },
+        {
+          "name": "retry_after_duplicate",
+          "covers_decision_points": [
+            "AK-SDK-020/the_delay_is_the_max_of_the_hint_and_jittered_local_backoff"
+          ],
+          "input": {
+            "http_status": 503,
+            "retry_after_headers": [
+              "1",
+              "2"
+            ],
+            "problem_form": "valid",
+            "retry_after_ms": 1200,
+            "local_backoff_delay_ms": 1000,
+            "jitter_percent": 10
+          },
+          "expected": {
+            "sleeps": false,
+            "effective_delay_ms": null,
+            "retry_hint": "stop"
+          }
+        },
+        {
+          "name": "retry_after_invalid",
+          "covers_decision_points": [
+            "AK-SDK-020/the_delay_is_the_max_of_the_hint_and_jittered_local_backoff"
+          ],
+          "input": {
+            "http_status": 503,
+            "retry_after_headers": [
+              "+1"
+            ],
+            "problem_form": "valid",
+            "retry_after_ms": 1200,
+            "local_backoff_delay_ms": 1000,
+            "jitter_percent": 10
+          },
+          "expected": {
+            "sleeps": false,
+            "effective_delay_ms": null,
+            "retry_hint": "stop"
+          }
+        },
+        {
+          "name": "retry_after_overflow",
+          "covers_decision_points": [
+            "AK-SDK-020/the_delay_is_the_max_of_the_hint_and_jittered_local_backoff"
+          ],
+          "input": {
+            "http_status": 503,
+            "retry_after_headers": [
+              "9007199254741"
+            ],
+            "problem_form": "valid",
+            "retry_after_ms": 1200,
+            "local_backoff_delay_ms": 1000,
+            "jitter_percent": 10
+          },
+          "expected": {
+            "sleeps": false,
+            "effective_delay_ms": null,
+            "retry_hint": "stop"
+          }
+        },
+        {
+          "name": "retry_after_invalid_problem",
+          "covers_decision_points": [
+            "AK-SDK-020/the_delay_is_the_max_of_the_hint_and_jittered_local_backoff"
+          ],
+          "input": {
+            "http_status": 503,
+            "retry_after_headers": [],
+            "problem_form": "simplified",
+            "retry_after_ms": 1200,
+            "local_backoff_delay_ms": 1000,
+            "jitter_percent": 10
+          },
+          "expected": {
+            "sleeps": true,
+            "effective_delay_ms": 1100,
+            "retry_hint": "absent"
+          }
+        },
+        {
+          "name": "retry_after_mismatch",
+          "covers_decision_points": [
+            "AK-SDK-020/the_delay_is_the_max_of_the_hint_and_jittered_local_backoff"
+          ],
+          "input": {
+            "http_status": 429,
+            "retry_after_headers": [],
+            "problem_form": "status_mismatch",
+            "retry_after_ms": 1200,
+            "local_backoff_delay_ms": 1000,
+            "jitter_percent": 10
+          },
+          "expected": {
+            "sleeps": false,
+            "effective_delay_ms": null,
+            "retry_hint": "stop"
+          }
+        },
+        {
+          "name": "retry_after_absent_429",
+          "covers_decision_points": [
+            "AK-SDK-020/the_delay_is_the_max_of_the_hint_and_jittered_local_backoff"
+          ],
+          "input": {
+            "http_status": 429,
+            "retry_after_headers": [],
+            "problem_form": "valid",
+            "retry_after_ms": 1200,
+            "local_backoff_delay_ms": 1000,
+            "jitter_percent": 10
+          },
+          "expected": {
+            "sleeps": true,
+            "effective_delay_ms": 1200,
+            "retry_hint": "1200"
+          }
         }
       ]
     },

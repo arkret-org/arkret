@@ -47,6 +47,8 @@ mention 不授予实际执行权；未知外部执行结果不得重做，详细
 
 ### 1.1 Ghost Actor 与共享安装级单 MLS 叶子
 
+Ghost 业务代发同时适用 Applet §4b、§9.1、§16 及本章 §8。每次接纳须冻结唯一安装、唯一网关及 Ghost 状态来源，不能以外部用户映射或当前网关代替。
+
 **身份与资料。** 外部用户即使是机器人，也只用 `{kind:"ghost",realm_ghost_id:{realm_id,ghost_id}}` 表示。治理站按 §3.1 接纳 Bridge Service 原签的 `ak.realm.ghost.create`，由创建 EventId 换前缀派生 `ghost_id = retype("ak:ghost:", event.event_id)`。创建原件及已接纳的 `ak.realm.ghost.profile.update` 决定资料，`ak.realm.ghost.status.set` 更新按完整 `realm_ghost_id` 选择的 `realm_ghost_status`。初始状态为 `active`，可单独暂停（`paused`），退役（`retired`）不可逆。展示、提及和 §8.2 具名审计均使用完整身份，不得用网关 Profile、Realm principal 或命名空间命中推断归属。
 
 **显示名。** Bot 预览的可选 display_name 和签名请求、Ghost 创建、资料更新和当前状态统一按 display_text_256 验证。省略保持省略。非 NFC、U+FEFF、空串、全空白、换行、控制符、禁止的双向控制符及超过 256 码点均非法。Bot 构造端本地拒绝且不发送。Bot 签名预览的非规范字节按 [服务 HTTP §8.2](../sync/service-http-binding.md) 返回 401 http_signature_invalid，只有通过前置认证和安装门的显示名违规才在签发或占用请求槽前返回 422 schema_violation。其它入口按各自传输门和业务 Schema 拒绝，不裁剪、不自动规范化。
@@ -302,6 +304,10 @@ DID 地址优先独立稳定。确需改变 host/path 时，按 identity-did 的
 Realm 治理交接沿 §9 完整移交所有 Service 登记、scope grants、管理 current、历史证据、pending/outcome、去重与聚合 quota；不搬 Applet 私钥、MLS 私态或 DID 原始托管，不要求各主体迁址或全部 Applet 在线签名。manager.change 与 handoff 以冻结 cut 和前态 CAS 排序，只有当前治理方接纳。普通 Account／个人 Agent 与 PCR 规则不变；丢失密钥恢复仍走独立恢复合同，本节不提供接管、退役复活或映射替换。
 
 ## 8. Exact 控制材料与历史验签
+
+realm_device 历史事实保留九个基础成员。原签 Event 有 applet_id 当且仅当事实含 applet_admission，原签作者为 Ghost 当且仅当含 ghost_binding。历史密钥读取的 historical_realm_device 分支须返回 authorization_event_id、authorized_device_generation 及这两项原有的可选成员，缺省不发 null，重建事实后核 StreamCommit.producer_signer_fact_digest。
+
+applet_admission 在原业务 Commit 切面冻结 applet_id、service_id、登记创世 EventId、当前登记与 parent 的公开 CommittedEventRef，终端子授权路径还须 child 引用。actor_role 固定 bot，创建、manager、状态、Device 授权四个引用绑定同 Realm 的 realm_control 原件，授权引用的 event_id 须等于 authorization_event_id。unique_scope_gateway 表示同安装与有效作用域无竞争 Bot 或第二台活跃网关设备，Ghost 或单叶网关必须为 true。ghost_binding 仅含 realm_ghost_id、创建与状态控制引用、protocol 和 instance_id，禁止披露外部用户标识或映射摘要。
 
 `ak.self.realm_actor.material.read.resolve.v1` 对应 `POST /_arkret/self/realm-actors/material/resolve`。
 写入复用原 self Event submit。闭合请求公共字段为 `actor_id`、`material_kind`、`request_nonce`；nonce 为至少 128-bit

@@ -211,7 +211,7 @@
             "$ref": "./event-payload.schema.json#/$defs/non_empty_string"
           },
           "expires_at": {
-            "$ref": "./event-payload.schema.json#/$defs/nullable_timestamp"
+            "$ref": "./time.schema.json#/$defs/timestamp"
           },
           "created_at": {
             "$ref": "./event-payload.schema.json#/$defs/timestamp"

@@ -62,6 +62,7 @@
           "$ref": "#/$defs/protocol"
         },
         "external_id": {
+          "maxLength": 256,
           "allOf": [
             {
               "$ref": "#/$defs/non_empty_string"
@@ -72,6 +73,7 @@
           ]
         },
         "instance_id": {
+          "maxLength": 256,
           "allOf": [
             {
               "$ref": "#/$defs/non_empty_string"
@@ -300,7 +302,43 @@
           "$ref": "#/$defs/external_ref"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "exists": {
+            "const": true
+          }
+        },
+        "required": [
+          "exists"
+        ]
+      },
+      "then": {
+        "required": [
+          "actor_id"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "actor_id"
+              ]
+            },
+            {
+              "required": [
+                "display_name"
+              ]
+            },
+            {
+              "required": [
+                "external_ref"
+              ]
+            }
+          ]
+        }
+      }
     },
     "applet_realm_view": {
       "type": "object",
@@ -318,10 +356,77 @@
           "$ref": "string-profiles.schema.json#/$defs/display_text_256"
         },
         "external_ref": {
-          "$ref": "#/$defs/external_ref"
+          "allOf": [
+            {
+              "$ref": "#/$defs/external_ref"
+            },
+            {
+              "type": "object",
+              "required": [
+                "instance_id"
+              ]
+            }
+          ]
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "exists": {
+            "const": true
+          }
+        },
+        "required": [
+          "exists"
+        ]
+      },
+      "then": {
+        "required": [
+          "realm_id"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "realm_id"
+              ]
+            },
+            {
+              "required": [
+                "title"
+              ]
+            },
+            {
+              "required": [
+                "external_ref"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "applet_location_view": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/applet_realm_view"
+        },
+        {
+          "if": {
+            "properties": {
+              "exists": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "external_ref"
+            ]
+          }
+        }
+      ]
     },
     "applet_protocol_metadata": {
       "type": "object",
@@ -367,6 +472,7 @@
           "$ref": "#/$defs/protocol"
         },
         "external_id": {
+          "maxLength": 256,
           "allOf": [
             {
               "$ref": "#/$defs/non_empty_string"
@@ -377,6 +483,7 @@
           ]
         },
         "instance_id": {
+          "maxLength": 256,
           "allOf": [
             {
               "$ref": "#/$defs/non_empty_string"
