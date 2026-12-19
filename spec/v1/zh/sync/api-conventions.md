@@ -602,6 +602,7 @@ HTTP/JSON binding 的 cursor cursor_kind 位置一致性如下：`cursor_kind=st
   `readable_floor` 给出允许区间下端的 `oldest_position` 与该位置的 `floor_commit_id`。
   语义与逐页示例见 [`service-http-binding.md` §3.1](./service-http-binding.md)。
 - 服务端 MUST NOT 在这两个 operation 上接受 `ak:cursor:` 值，也 MUST NOT 为它们签发 cursor。
+- Self scan 对目标不存在、不可见或不可读统一返回 404 `not_found`，包括异主、目标约束失败和撤权。会话与操作面授权独立于目标解析，详见 [`service-http-binding.md` §3.1](./service-http-binding.md)。
 
 决定性理由：[`service-http-binding.md` §3.2](./service-http-binding.md) 的 snapshot + tail 是规范定义的
 bootstrap 路径，它交给客户端的是**每条获准 stream 的 head position**——此时客户端手上没有任何 cursor。

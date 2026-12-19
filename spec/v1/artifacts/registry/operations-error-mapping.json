@@ -1290,7 +1290,10 @@
     {
       "operation_id": "ak.self.committed_event.read.scan.v1",
       "http_alias": "POST /_arkret/self/streams/scan",
-      "operation_specific": [],
+      "operation_specific": [
+        "not_found"
+      ],
+      "description": "An authenticated caller receives the same not_found response for a nonexistent, hidden, or unreadable target stream, including a private control stream or revoked target access. Operation-level session authorization is decided independently before resolving the target.",
       "codes": []
     },
     {

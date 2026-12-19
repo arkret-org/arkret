@@ -336,6 +336,8 @@ request 指定 `stream_ref`、`limit` 与**恰好一个**位置参数——`afte
 从该 caller 获准读取的最旧位置、从该 caller 获准读取的最新位置起，而不是物理流首与物理流头。
 response 返回连续 StreamCommit 及其可见 Event。
 
+**目标反枚举（normative）**：Self scan 先核认证会话及操作面资格。对具备调用资格的 caller，目标流不存在、不可见、异主、目标约束不符或已失去读取权，MUST 统一返回 HTTP 404 `not_found`。各目标拒绝使用相同错误类型、标题和非识别性 detail，不暴露流是否存在、类型或撤权原因。该规则覆盖普通、Sidecar 和私有控制流的首次扫描及每次续读。会话本身无调用资格时按既有会话级错误拒绝；授权区间存在且已扫完仍按正常空页合同返回。Peer scan 沿用其已登记的独立错误合同。
+
 **边界是 caller 的允许区间，不是物理整流（normative）**：`truncated` 只表示所选方向上还有该 caller
 获准读取的 Commit。扫到允许区间上端（`after_position`）或下端（`before_position`）时它必须为 false，
 即使 Station 还持有该 caller 不获准读取的 Commit。不获准读取的历史 MUST NOT 置 `truncated`，
