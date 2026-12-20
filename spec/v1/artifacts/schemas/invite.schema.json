@@ -35,13 +35,6 @@
       "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
       "description": "Digest of private invite delivery introduction_evidence. Raw locator tokens and receive-policy state MUST NOT appear in durable Realm events."
     },
-    "capability_grant_ids": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "pattern": "^ak:grant:[A-Za-z0-9_-]{44}$"
-      }
-    },
     "state": {
       "type": "string",
       "enum": [

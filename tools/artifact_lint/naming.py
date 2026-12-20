@@ -1076,3 +1076,8 @@ def unregistered_snake_wrapper_word(name: str, rejected_words: tuple[str, ...]) 
         if name == tail or name.endswith(f"_{tail}"):
             return tail
     return None
+
+
+def signer_key_alias(name: str) -> bool:
+    """Arkret signing proofs carry the verification method, never a key alias."""
+    return name in {"kid", "signing_key_id", "signature_key_id", "signer_kid"}

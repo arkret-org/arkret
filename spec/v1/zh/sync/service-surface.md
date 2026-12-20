@@ -79,22 +79,21 @@ closed `current_assertion` 删除 `signature` 后的全部实际存在成员，�
 
 ### 2.7 Device-pairing 分离部署边界（normative）
 
-device-pairing 的 open 两项及 bootstrap 共用已接纳的 Station HTTP JSON base，保留路径。已接纳描述给出的 `gate_account_base_url` 已含完整的账号 gate 路径，去除可选尾斜杠后 create、claim、propose、confirm、pair 分别只追加一次 `/device-pairings`、`/device-pairings/claim-code`、`/device-pairings/propose`、`/device-pairings/confirm`、`/device-pairings/approve`。DPoP 的 htu 绑定实际目的 URI。分离主机或同源不同路径同样适用，不另开 open 面。Account Authority 是 Station 内部职责，不取得独立
+device-pairing 的 open 两项及 bootstrap 共用已接纳的 Station HTTP JSON base，保留路径。已接纳描述给出的 `gate_account_base_url` 已含完整的账号 gate 路径，去除可选尾斜杠后 create、claim、approve 分别只追加一次 `/device-pairings`、`/device-pairings/claim-code`、`/device-pairings/approve`（旧 `propose`／`confirm` 往返已退役）。DPoP 的 htu 绑定实际目的 URI。分离主机或同源不同路径同样适用，不另开 open 面。Account Authority 是 Station 内部职责，不取得独立
 `service_kind` 或 Service DID；分离部署时，Station 按 [`service-http-binding.md` §2.2.3](./service-http-binding.md#223-deployment-internal-channel)
-的部署内私有通道，把 `ak.open.device_pairing.read.resolve.v1`、
+的部署内私有通道，把 `ak.open.device_pairing.read.resolve.v1`（匿名返回 `device_pairing_bootstrap`，已认证同账号活跃设备只读预览返回 `{bootstrap, target_proof, candidate_pop}`）、
 `ak.open.device_pairing.read.status.v1` 两项 open operation 以及 `ak.gate.account.device_pairing.command.create.v1`、
-`ak.gate.account.device_pairing.command.claim_code.v1`、`ak.gate.account.device_pairing.command.propose.v1`、`ak.gate.account.device_pairing.command.confirm.v1` 四项 gate operation 的已登记 canonical DTO 原样代理给 Account
-Authority。该通道不登记任何 operation，代理范围只限这六项 operation 的请求与响应转交，不扩大 Station 的写入职责。
-创建、短码认领、冻结候选和持钥回签由 Account Authority 作唯一业务裁决和耐久写入；承载这四个
-gate 路由的 Station 角色 endpoint 只能在实际挂载并代理到该 Authority 时广告
-`ak.operation_bundle.station.account_gate_pairing_current.v1`。其它 Station endpoint 不得仅凭共同 Station 身份广告此 bundle。
+`ak.gate.account.device_pairing.command.claim_code.v1` 两项 gate operation 的已登记 canonical DTO 原样代理给 Account
+Authority。该通道不登记任何 operation，代理范围只限这四项 operation 的请求与响应转交，不扩大 Station 的写入职责。
+创建双证明冻结与短码认领（含保留至批准设备 `device_authorize_event_id` 失效／撤销的最小认领去重键）由 Account Authority 作唯一业务裁决和耐久写入；承载相应
+gate 路由的 Station 角色 endpoint 只能在实际挂载并代理到该 Authority 时广告对应配对 operation bundle。其它 Station endpoint 不得仅凭共同 Station 身份广告此 bundle。
 Account Authority 是 pending、abuse、admission fence 与 terminal outcome 的唯一 durable owner；Station 不拥有 pairing
 业务状态，不得维护第二份可写 ledger、从 proxy response 推导另一份状态，或让客户端改打 internal origin。
 
-`pair_device` 的 `ak.device.authorize` 仍由 producer 签署，由 owning Station 在自己的 Event／StreamCommit 事务中接纳。
-该事务与 Account Authority terminal 之间的连接与恢复属于实现私有机制，规范不得以共享数据库或跨库单事务作为隐含前提；
+`approve.v1`（`pair_device`）的 `ak.device.authorize` 仍由批准设备签署，以 owning Station 的 PCR 授权提交账本为唯一终局提交点。
+跨进程三断点（PCR 提交前、提交后回填前、回包前）通过部署内持久独占意图与回执恢复，规范不以共享数据库或跨库单事务作为隐含前提，亦零新增公开两阶段协调协议；
 对外只要求公开 operation 边界上的结果：成功的 Event、唯一 StreamCommit 与 terminal outcome 可 exact replay，
-内部状态未知或不确定时 fail closed，不扩大公开信息。
+未决期或内部状态不确定时返回 `temporarily_unavailable`，恢复后补齐原结果且至多产生一次授权提交。
 
 ## 3. 通用服务描述接口
 
@@ -351,3 +350,17 @@ v1 选择单治理 Station、逐 Realm/Sidecar 独立 authority stream，以实�
 ## 17. 线级互操作要求
 
 实现 MUST 验证 Event/Commit/authority chain；逐 stream 检查 position/predecessor；拒绝跨 stream predecessor；不暴露隐藏 stream gap；只广告 operation registry 的 active operation；并在 snapshot、scan、resolve、handoff 与 MLS transaction 上保持同一 committed 坐标。
+
+<a id="deployment-bundles"></a>
+
+### 按实际部署声明操作包
+
+Station 的 core_base 只覆盖基础入口。账号引导、擦除、会话注销与吊销、设备配对批准分别由承担相应职责的受理端声明 account_gate_onboarding、account_gate_erasure、account_gate_session_revocation、account_gate_pairing_approval。包的完整标识和操作绑定以 operation-registry.json 的 operation_bundles 为准。不得从基础包推导出账号权威资格。
+
+Station 的 media_relay 提供通话邀请与凭据转交，call_ice 提供 ICE 解析。实际受理 peer 凭据签发的 Station 声明 media_issuer，独立媒体服务声明 token_issuer。仅转交的一方不因此获得签发权。录制与转写须另验服务指派和捕获资格。Station 或 Blob Node 按角色分别声明 blob_storage 与可选的 blob_presign。上传、读取、元数据查询不推导出预签或 tus 续传。声明方须按实际挂载逐项核对成员与传输，缺任一成员不得声明该包。
+
+### 部署职责与最小声明
+
+`profiles/conformance-profiles.json` 中 `operation_requirements` 与继承项构成基础职责。仅在部署承担对应职责时展开 `conditional_operation_requirements`，其中 `provide` 列出本角色提供的包，`consume` 列出本角色调用的包，`operations` 列出仅使用包中个别操作时的有向要求。按原列表核查同角色同方向的重复成员，再分别核对声明与实际实现的双向差集。任何未解析包、空证据、缺项或额外授权均不得通过该角色验收。不同角色共址仍分别验收。
+
+普通 Station 公开指定的账号权威入口。只有承担 `account_authority` 的一侧提供 Gate 操作。私有请求归属站提供 self 列表和封口，消费治理站 peer 封口。治理站提供 peer 封口。Agent Runtime 的 11 项 self 操作均为出站调用。MIMI 角色按其完整九项包验收。媒体转发、ICE、令牌签发、Blob 存储和预签分别声明。媒体服务启用 `capture` 时还须能向 Station 上传捕获原件并提交事件，未启用时不要求这两条出站链。

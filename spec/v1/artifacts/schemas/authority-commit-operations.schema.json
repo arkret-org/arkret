@@ -382,7 +382,7 @@
                       ],
                       "properties": {
                         "authorization_ref": {
-                          "$ref": "./event-envelope.schema.json#/$defs/membership_compensation_delegation_ref"
+                          "$ref": "./event-envelope.schema.json#/$defs/mls_join_timeout_compensation_authority_ref"
                         }
                       }
                     }
@@ -630,22 +630,7 @@
               },
               "properties": {
                 "atomic_submission": {
-                  "$ref": "#/$defs/membership_compensation_unit_submission",
-                  "properties": {
-                    "membership_compensation_evidence": {
-                      "properties": {
-                        "delegation": {
-                          "properties": {
-                            "core": {
-                              "required": [
-                                "reservation_digest"
-                              ]
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
+                  "$ref": "#/$defs/membership_compensation_unit_submission"
                 }
               }
             }
@@ -1138,12 +1123,12 @@
         "ak.identity.resolution.update",
         "ak.key_backup.active_series",
         "ak.policy.set",
-        "ak.profile.create",
-        "ak.profile.update",
+        "ak.actor_profile.create",
+        "ak.actor_profile.update",
         "ak.realm.governance_station.change",
-        "ak.self.agent.deactivate",
-        "ak.self.agent.pause",
-        "ak.self.agent.resume"
+        "ak.agent.deactivate",
+        "ak.agent.pause",
+        "ak.agent.resume"
       ],
       "x-arkret-name-role": "request_body"
     },
@@ -1200,10 +1185,19 @@
       "properties": {
         "event_submission": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
-          "description": "Only the exact source Event; approval_signatures is forbidden in committed replication and remains in the governance Station's private accepted-at audit.",
+          "description": "Only the exact source Event; approval_signatures, mls_join_admission_receipt and mls_join_timeout_compensation are forbidden in committed replication and remain in the governance Station's private accepted-at audit/escrow.",
           "not": {
-            "required": [
-              "mls_join_admission_receipt"
+            "anyOf": [
+              {
+                "required": [
+                  "mls_join_admission_receipt"
+                ]
+              },
+              {
+                "required": [
+                  "mls_join_timeout_compensation"
+                ]
+              }
             ]
           }
         },
@@ -1349,7 +1343,7 @@
                     ],
                     "properties": {
                       "authorization_ref": {
-                        "$ref": "./event-envelope.schema.json#/$defs/membership_compensation_delegation_ref"
+                        "$ref": "./event-envelope.schema.json#/$defs/mls_join_timeout_compensation_authority_ref"
                       }
                     }
                   }
@@ -2242,7 +2236,7 @@
           "type": "string",
           "pattern": "^[a-z][a-z0-9_]{0,63}$"
         },
-        "details": {
+        "missing_dependencies": {
           "$ref": "#/$defs/direct_conversation_founding_missing_dependency_list"
         }
       },
@@ -2250,7 +2244,7 @@
     },
     "membership_compensation_unit_submission": {
       "type": "object",
-      "description": "Self or authenticated executor authority-forward first-admission membership compensation aggregate. The enclosed Event is an ak.member.state leave/remove whose authorization_ref equals evidence.delegation.delegation_id. Evidence is transport-only and excluded from Event canonical bytes. The destination authority claims (admission_id, delegation_id) once in the same transaction as Event acceptance; mismatch, already absent, prior use or a superseding J2/new join is membership_compensation_conflict with zero writes.",
+      "description": "G-escrowed MLS join timeout compensation aggregate. The enclosed Event is an ak.member.state leave/remove or timeout reduction whose authorization_ref equals ak.authority.mls_join_timeout_compensation.v1, backed by G-escrowed mls_join_timeout_compensation (ak.mls_join_timeout_compensation.v1). Winning Add and timeout compensation are mutually exclusive under join_commit_id (J) and migrate across G0 -> G1 handoff; mismatch, already absent, prior winning Add or a superseding J2/new join is membership_compensation_conflict with zero writes.",
       "required": [
         "unit_kind",
         "event_submission",
@@ -2313,7 +2307,7 @@
                       ],
                       "properties": {
                         "authorization_ref": {
-                          "$ref": "./event-envelope.schema.json#/$defs/membership_compensation_delegation_ref"
+                          "$ref": "./event-envelope.schema.json#/$defs/mls_join_timeout_compensation_authority_ref"
                         }
                       }
                     }
@@ -2328,193 +2322,64 @@
     },
     "membership_compensation_evidence": {
       "type": "object",
-      "description": "Private first-admission material. The governor verifies both original signatures and exact join/admission/commit/executor bindings and consumes the single use in the accepting transaction. Members receive only the signed result and public executor fact.",
+      "description": "Private G-escrowed timeout compensation carrier wrapping mls_join_timeout_compensation (ak.mls_join_timeout_compensation.v1). Replaces legacy C/E pre-delivered delegation and C-issued terminal_certificate.",
       "required": [
-        "delegation",
-        "terminal_certificate",
-        "single_use_binding"
+        "mls_join_timeout_compensation"
       ],
       "properties": {
-        "delegation": {
-          "$ref": "#/$defs/membership_compensation_delegation"
-        },
-        "terminal_certificate": {
-          "$ref": "#/$defs/membership_compensation_terminal_certificate"
-        },
-        "single_use_binding": {
-          "$ref": "#/$defs/membership_compensation_single_use_binding"
+        "mls_join_timeout_compensation": {
+          "$ref": "#/$defs/mls_join_timeout_compensation"
         }
       },
-      "additionalProperties": false,
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "delegation": {
-                "properties": {
-                  "core": {
-                    "required": [
-                      "reservation_digest"
-                    ]
-                  }
-                }
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "terminal_certificate": {
-                "required": [
-                  "join_commit_id"
-                ]
-              }
-            }
-          }
-        }
-      ]
+      "additionalProperties": false
     },
-    "membership_compensation_delegation": {
+    "mls_join_timeout_compensation": {
       "type": "object",
+      "description": "G-escrowed pre-signed MLS join timeout compensation (ak.mls_join_timeout_compensation.v1) signed by the joiner/committer device over UTF8('ak.mls_join_timeout_compensation.v1\\n') || RFC8785_JCS({realm_id, join_commit_id, allocated_leaf_index, keypackage_ref, claim_id, remove_proposal_or_commit_digest, expires_at}). Escrowed at the current governance Station G under join_commit_id (J), mutually exclusive with a winning Add Commit, and migrated across G0 -> G1 RealmAuthorityHandoff.",
       "required": [
-        "delegation_id",
-        "core",
-        "proof"
-      ],
-      "properties": {
-        "delegation_id": {
-          "$ref": "./event-envelope.schema.json#/$defs/membership_compensation_delegation_ref"
-        },
-        "core": {
-          "$ref": "#/$defs/membership_compensation_delegation_core"
-        },
-        "proof": {
-          "$ref": "./principal-operations.schema.json#/$defs/signature"
-        }
-      },
-      "additionalProperties": false,
-      "description": " Before the first conditional membership submission the author durably stages the identical signed original with C and the designated executor over the private reservation channel. This does not activate the delegation."
-    },
-    "membership_compensation_delegation_core": {
-      "type": "object",
-      "required": [
-        "admission_id",
-        "join_event_id",
-        "subject_actor_id",
-        "executor_actor_id",
-        "executor_service_id",
-        "verification_method",
-        "resource_realm_id",
+        "realm_id",
+        "join_commit_id",
+        "allocated_leaf_index",
+        "keypackage_ref",
+        "claim_id",
+        "remove_proposal_or_commit_digest",
         "expires_at",
-        "action"
+        "verification_method",
+        "signature"
       ],
       "properties": {
-        "admission_id": {
-          "$ref": "./string-profiles.schema.json#/$defs/membership_admission_handle",
-          "format": "uuid"
-        },
-        "join_event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id"
-        },
-        "reservation_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-          "description": "SHA-256 of the target-signed reservation, including the complete signed member Event commitment."
-        },
-        "join_commit_id": {
-          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
-        },
-        "subject_actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/actor_id"
-        },
-        "executor_actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/actor_id"
-        },
-        "executor_service_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "verification_method": {
-          "type": "string",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
-        },
-        "resource_realm_id": {
+        "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
-        "expires_at": {
-          "$ref": "./principal-operations.schema.json#/$defs/timestamp",
-          "x-arkret-member-role": "instant"
-        },
-        "action": {
-          "enum": [
-            "ak.member.compensate.leave",
-            "ak.member.compensate.remove"
-          ]
-        }
-      },
-      "additionalProperties": false,
-      "oneOf": [
-        {
-          "required": [
-            "reservation_digest"
-          ]
-        },
-        {
-          "required": [
-            "join_commit_id"
-          ]
-        }
-      ]
-    },
-    "membership_compensation_terminal_certificate": {
-      "type": "object",
-      "required": [
-        "admission_id",
-        "delegation_id",
-        "status",
-        "certified_at",
-        "issuer_id",
-        "proof"
-      ],
-      "properties": {
-        "admission_id": {
-          "$ref": "./string-profiles.schema.json#/$defs/membership_admission_handle",
-          "format": "uuid"
-        },
-        "delegation_id": {
-          "$ref": "./event-envelope.schema.json#/$defs/membership_compensation_delegation_ref"
-        },
         "join_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
-        "status": {
-          "const": "join_terminal_failed"
+        "allocated_leaf_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
-        "certified_at": {
-          "$ref": "./principal-operations.schema.json#/$defs/timestamp"
+        "keypackage_ref": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
-        "issuer_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        "claim_id": {
+          "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_id"
         },
-        "proof": {
-          "$ref": "./principal-operations.schema.json#/$defs/signature"
+        "remove_proposal_or_commit_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "expires_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "verification_method": {
+          "$ref": "./string-profiles.schema.json#/$defs/verification_method"
+        },
+        "signature": {
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
-      "additionalProperties": false
-    },
-    "membership_compensation_single_use_binding": {
-      "type": "object",
-      "required": [
-        "admission_id",
-        "delegation_id"
-      ],
-      "properties": {
-        "admission_id": {
-          "$ref": "./string-profiles.schema.json#/$defs/membership_admission_handle",
-          "format": "uuid"
-        },
-        "delegation_id": {
-          "$ref": "./event-envelope.schema.json#/$defs/membership_compensation_delegation_ref"
-        }
-      },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-signature-domain": "ak.mls_join_timeout_compensation.v1"
     },
     "membership_compensation_acceptance_outcome": {
       "type": "object",
@@ -2543,22 +2408,13 @@
       "x-arkret-outcome-scope": "membership_compensation_acceptance"
     },
     "direct_conversation_founding_missing_dependency_list": {
-      "type": "object",
-      "required": [
-        "missing_dependencies"
-      ],
-      "properties": {
-        "missing_dependencies": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 16,
-          "uniqueItems": true,
-          "items": {
-            "$ref": "#/$defs/direct_conversation_founding_missing_dependency"
-          }
-        }
-      },
-      "additionalProperties": false
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/direct_conversation_founding_missing_dependency"
+      }
     },
     "direct_conversation_founding_dependency_missing_problem": {
       "type": "object",
@@ -2580,7 +2436,7 @@
         "title",
         "status",
         "detail",
-        "details"
+        "missing_dependencies"
       ],
       "properties": {
         "type": {
@@ -2606,7 +2462,7 @@
           "minLength": 1,
           "maxLength": 512
         },
-        "details": {
+        "missing_dependencies": {
           "$ref": "#/$defs/direct_conversation_founding_missing_dependency_list"
         }
       },
@@ -2821,12 +2677,12 @@
         "ak.identity.resolution.update",
         "ak.mls.history_recovery",
         "ak.policy.set",
-        "ak.profile.create",
-        "ak.profile.update",
+        "ak.actor_profile.create",
+        "ak.actor_profile.update",
         "ak.realm.create",
-        "ak.self.agent.deactivate",
-        "ak.self.agent.pause",
-        "ak.self.agent.resume"
+        "ak.agent.deactivate",
+        "ak.agent.pause",
+        "ak.agent.resume"
       ]
     },
     "committed_event_ref": {
@@ -2966,12 +2822,12 @@
         "ak.identity.resolution.update",
         "ak.key_backup.active_series",
         "ak.policy.set",
-        "ak.profile.create",
-        "ak.profile.update",
+        "ak.actor_profile.create",
+        "ak.actor_profile.update",
         "ak.realm.create",
-        "ak.self.agent.deactivate",
-        "ak.self.agent.pause",
-        "ak.self.agent.resume"
+        "ak.agent.deactivate",
+        "ak.agent.pause",
+        "ak.agent.resume"
       ],
       "description": "Eligible Organization PCR only when this is a PCR: verified accepted genesis provenance must satisfy the PCR profile pcr_governance_policy before any freeze/export/import/acceptance/activation. Human, user-managed Agent and unresolved provenance reject without effects; no subject flag in this DTO grants eligibility.  Direct Conversation accepted genesis is permanently ineligible, even with valid signatures and complete imports; rejection has no effects. Preflight with synthetic data only. Atomically commit the final change and permanently fence all old-generation writes including private state. Resume only the same frozen transfer through private operations. Verify durable imports domain by domain before recording the unique acceptance. This dual-signed install admits writes only at the successor after durable activation. Exact retries return the original result. Never transfer personal Sidecar state or reactivate on timeout.",
       "x-arkret-name-role": "request_body"
@@ -2986,7 +2842,7 @@
         "verification_method",
         "key",
         "accepted_at",
-        "endpoint_auth_bundle_id"
+        "endpoint_bundle_id"
       ],
       "properties": {
         "event_id": {
@@ -3009,8 +2865,8 @@
         "accepted_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
-        "endpoint_auth_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
+        "endpoint_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
         }
       },
       "additionalProperties": false
@@ -3515,7 +3371,7 @@
         "public_key_base64url",
         "authorization_event_id",
         "accepted_at",
-        "endpoint_auth_bundle_id"
+        "endpoint_bundle_id"
       ],
       "properties": {
         "kind": {
@@ -3544,8 +3400,8 @@
           "$ref": "./time.schema.json#/$defs/timestamp",
           "description": "Actual original covering StreamCommit.committed_at, set by the governor when freezing the final fact and Commit. It is not predicted or signed in the earlier origin recovery_source attestation."
         },
-        "endpoint_auth_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
+        "endpoint_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
         }
       },
       "additionalProperties": false,

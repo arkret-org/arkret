@@ -49,12 +49,12 @@
     "realtime_call": {
       "selection_rule": "any_activation_operation_present_in_authorizing_key_actions",
       "activation_operations": [
-        "ak.self.rtc.ice_configuration.read.resolve.v1",
+        "ak.self.call.ice_configuration.read.resolve.v1",
         "ak.self.call.invitation.command.send.v1",
         "ak.self.call.media_token.exchange.issue.v1"
       ],
       "mandatory_operations": [
-        "ak.self.rtc.ice_configuration.read.resolve.v1",
+        "ak.self.call.ice_configuration.read.resolve.v1",
         "ak.self.call.invitation.command.send.v1",
         "ak.self.signal.command.send.v1",
         "ak.self.signal.stream.subscribe.v1"

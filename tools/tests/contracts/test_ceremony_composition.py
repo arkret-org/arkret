@@ -90,14 +90,14 @@ class CeremonyComposition(unittest.TestCase):
                            "producer_proof": {"verification_method": "owner#device"}}} for n in range(4)]
         attached = {"unit": {"events": rows}, "founding_authority_evidence": {"round": 3}}
         request = {"submission_kind": "authority_forward", forward: attached,
-                   "endpoint_auth_bundles": [{"endpoint_auth_bundle_id": "owner-bundle"}]}
+                   "endpoint_auth_bundles": [{"endpoint_bundle_id": "owner-bundle"}]}
         station_key = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
         seen = []
 
         def check_original(event, proof):
             seen.append(event["event_id"])
             if "device_projection_attestation" not in proof:
-                return proof["endpoint_auth_bundle_id"] == "agent-bundle"
+                return proof["endpoint_bundle_id"] == "agent-bundle"
             signed = proof["device_projection_attestation"]
             try:
                 station_key.public_key().verify(bytes.fromhex(signed["proof"]), canonical(signed["attestation"]))
@@ -139,7 +139,7 @@ class CeremonyComposition(unittest.TestCase):
                 lambda x: x[forward][devices].__setitem__(2, proofs[0]),
                 swap,
                 lambda x: x[forward][devices].pop(),
-                lambda x: x["endpoint_auth_bundles"][0].update(endpoint_auth_bundle_id="other"),
+                lambda x: x["endpoint_auth_bundles"][0].update(endpoint_bundle_id="other"),
                 lambda x: x[forward]["founding_authority_evidence"].update(round=4),
             ):
                 changed = deepcopy(body)
@@ -147,9 +147,9 @@ class CeremonyComposition(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     verify(changed)
 
-        request["endpoint_auth_bundles"][0]["endpoint_auth_bundle_id"] = "agent-bundle"
+        request["endpoint_auth_bundles"][0]["endpoint_bundle_id"] = "agent-bundle"
         attached["producer_agent_evidence"] = {
-            "endpoint_auth_bundle_id": "agent-bundle",
+            "endpoint_bundle_id": "agent-bundle",
             "authenticated_signer_evidence": {"verification_method": "owner#device", "subject_id": "agent"}}
         seen.clear()
         verify(request)

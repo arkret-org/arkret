@@ -39,6 +39,15 @@
     },
     {
       "$ref": "#/$defs/agent_runtime_key_claim"
+    },
+    {
+      "$ref": "#/$defs/agent_action_request_settle_request_body"
+    },
+    {
+      "$ref": "#/$defs/agent_action_request_decision"
+    },
+    {
+      "$ref": "#/$defs/agent_action_request_page"
     }
   ],
   "$defs": {
@@ -484,6 +493,10 @@
         "device_pairing_request_id": {
           "$ref": "#/$defs/device_pairing_request_id",
           "description": "Required pairing identity bound by the single target device_signature over the full final-account challenge descriptor, including metadata digest with explicit nulls. The verifier reconstructs and compares the transcript digest. Exact replay returns the durable terminal outcome without re-reading pending state."
+        },
+        "claim_request_id": {
+          "$ref": "./common-ids.schema.json#/$defs/request_id",
+          "description": "Optional short-code claim correlation key. Required on the short-code path (binding the winning ak.gate.account.device_pairing.command.claim_code.v1 Idempotency-Key whose minimal dedup tuple (account_id, approving_device_id, claim_request_id) is retained until the approving device's device_authorize_event_id expires or is revoked); omitted on the QR / link direct-approve path."
         }
       },
       "additionalProperties": false
@@ -1251,7 +1264,7 @@
         "authorized_event_id",
         "current_signer_evidence",
         "current_key_authorization",
-        "endpoint_auth_bundle_id",
+        "endpoint_bundle_id",
         "endpoint_auth_bundles"
       ],
       "properties": {
@@ -1277,8 +1290,8 @@
           "$ref": "./service-operation-dtos.schema.json#/$defs/PeerCommittedEventView",
           "description": "Full accepted ak.agent.key.authorize and its covering StreamCommit only. Verify the controller signature with the authenticated human issuer and the commit with the accepted Station key. Never withheld."
         },
-        "endpoint_auth_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
+        "endpoint_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
         },
         "endpoint_auth_bundles": {
           "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary",
@@ -1461,6 +1474,206 @@
         }
       },
       "additionalProperties": false
+    },
+    "home_request_descriptor_attestation": {
+      "type": "object",
+      "required": [
+        "home_station_id",
+        "controller_account_id",
+        "agent_id",
+        "target_realm_id",
+        "request_id",
+        "request_event_id",
+        "request_canonical_digest",
+        "proposed_action",
+        "target_descriptor",
+        "request_expires_at",
+        "verification_method",
+        "signature"
+      ],
+      "properties": {
+        "home_station_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "controller_account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "agent_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "target_realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "request_id": {
+          "allOf": [
+            {
+              "$ref": "./event-payload.schema.json#/$defs/non_empty_string"
+            },
+            {
+              "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
+            }
+          ],
+          "maxLength": 256
+        },
+        "request_event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "request_canonical_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
+        },
+        "proposed_action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target_descriptor": {
+          "$ref": "./event-payload.schema.json#/$defs/agent_action_target"
+        },
+        "request_expires_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "verification_method": {
+          "$ref": "./string-profiles.schema.json#/$defs/verification_method"
+        },
+        "signature": {
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
+        }
+      },
+      "additionalProperties": false
+    },
+    "agent_action_request_settle_request_body": {
+      "type": "object",
+      "required": [
+        "attestation"
+      ],
+      "properties": {
+        "attestation": {
+          "$ref": "#/$defs/home_request_descriptor_attestation"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "request_body"
+    },
+    "agent_action_request_decision": {
+      "type": "object",
+      "required": [
+        "request_event_id",
+        "decision",
+        "commit_id",
+        "committed_at"
+      ],
+      "properties": {
+        "request_event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approved",
+            "closed_expired"
+          ]
+        },
+        "approve_event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+        },
+        "committed_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "approved"
+              }
+            },
+            "required": [
+              "decision"
+            ]
+          },
+          "then": {
+            "required": [
+              "approve_event_id"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "approve_event_id"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "agent_action_request_page": {
+      "type": "object",
+      "required": [
+        "requests",
+        "subscribe_after_cursor",
+        "has_more"
+      ],
+      "properties": {
+        "requests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "attestation"
+            ],
+            "properties": {
+              "attestation": {
+                "$ref": "#/$defs/home_request_descriptor_attestation"
+              },
+              "terminal_decision": {
+                "$ref": "#/$defs/agent_action_request_decision"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "subscribe_after_cursor": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
+        },
+        "next_cursor": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
+        },
+        "has_more": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "page",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "has_more": {
+                "const": true
+              }
+            },
+            "required": [
+              "has_more"
+            ]
+          },
+          "then": {
+            "required": [
+              "next_cursor"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      ]
     }
   }
 }

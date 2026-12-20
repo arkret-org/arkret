@@ -110,8 +110,17 @@
     "strand/$defs/strand_metadata"
   ],
   "problem_title": [
+    "account-data-operations/$defs/actor_private_submit_conflict_response_body/oneOf/0",
+    "account-data-operations/$defs/actor_private_submit_conflict_response_body/oneOf/1",
+    "account-data-operations/$defs/actor_private_submit_conflict_response_body/oneOf/2",
+    "account-data-operations/$defs/actor_private_submit_conflict_response_body/oneOf/3",
+    "account-data-operations/$defs/actor_private_submit_conflict_response_body/oneOf/4",
     "authority-commit-operations/$defs/direct_conversation_founding_dependency_missing_problem",
-    "http-problem-details"
+    "http-problem-details",
+    "openapi/components/schemas/SessionGrantReplayConflictProblem",
+    "openapi/components/schemas/SessionGrantReplayExpiredProblem",
+    "openapi/components/schemas/SessionGrantReplayTerminalProblem",
+    "openapi/components/schemas/SessionRevokeReplayConflictProblem"
   ],
   "proof_audience": [
     "applet-package/$defs/detached_proof",

@@ -196,6 +196,11 @@
       "field": "service_resolution_index",
       "role_stem": "service_resolution",
       "reason": "Zero-based reference into the request service resolution table"
+    },
+    {
+      "field": "recovery_service_proof",
+      "role_stem": "recovery_service_proof",
+      "reason": "Trusted recovery service branch of high-risk-authority-proof.schema.json, where recovery_service names the distinct third-party recovery service role rather than an entity-class qualifier."
     }
   ],
   "registered_provenance_byline_fields": [
@@ -373,6 +378,20 @@
         "https"
       ],
       "reason": "Verified owning Account Authority base URL for Agent runtime bootstrap."
+    },
+    {
+      "field": "health_url",
+      "schemes": [
+        "https"
+      ],
+      "reason": "Client pre-flight media focus health probe endpoint."
+    },
+    {
+      "field": "ice_configuration_url",
+      "schemes": [
+        "https"
+      ],
+      "reason": "ICE and TURN credential resolution endpoint bound to media service configuration."
     }
   ],
   "registered_uri_reference_fields": [

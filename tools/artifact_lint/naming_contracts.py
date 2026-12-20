@@ -198,6 +198,62 @@ def _heading_present(text: str, section: str) -> bool:
     return bool(re.search(pattern, text, re.M))
 
 
+def definition_markers(text):
+    """Read only definition comments at a block or list-item boundary."""
+    from markdown_it import MarkdownIt
+
+    quote_depth = 0
+    lines = text.splitlines()
+    example = None
+    for token in MarkdownIt("commonmark").parse(text):
+        if token.type == "blockquote_open":
+            quote_depth += 1
+        elif token.type == "blockquote_close":
+            quote_depth -= 1
+        if quote_depth or not token.map:
+            continue
+        if token.type == "heading_open":
+            depth = int(token.tag[1:])
+            if example is not None and depth <= example:
+                example = None
+            if re.search(r"示例|举例|\bexamples?\b", lines[token.map[0]], re.I):
+                example = depth
+        if example is not None or token.type not in ("inline", "html_block"):
+            continue
+        if token.type == "inline" and (not token.children or token.children[0].type != "html_inline"):
+            continue
+        match = re.match(r"<!-- rule_id: (NC-[A-Z0-9]+-[0-9]{3}) -->(?:\s|$)", token.content)
+        if match:
+            yield match[1]
+
+
+def check_definition_lock(lint, rows):
+    lock = ROOT / "tools/data/naming/definition-lock.json"
+    baseline = load_json(lint, lock)
+    if not isinstance(baseline, list):
+        lint.fail(lock, "missing naming definition lock")
+        return
+    expected = {r.get("rule_id"): r.get("normative_anchor", {}).get("file")
+                for r in rows if isinstance(r, dict) and isinstance(r.get("rule_id"), str)
+                and isinstance(r.get("normative_anchor"), dict)}
+    if sorted(expected) != baseline:
+        lint.fail(lock, "definition lock differs from naming matrix")
+    found = {}
+    for path in (SPEC_ROOT / "zh").rglob("*.md*"):
+        if path.suffix not in (".md", ".mdx"):
+            continue
+        text = read_text(path)
+        if "rule_id:" not in text:
+            continue
+        for name in definition_markers(text):
+            if name in found:
+                lint.fail(path, f"duplicate naming definition {name}")
+            found[name] = path.relative_to(ROOT).as_posix()
+    for name in sorted(set(expected) | set(found)):
+        if name not in found or found[name] != expected.get(name):
+            lint.fail(lock, f"{name}: missing, misplaced or unregistered naming definition")
+
+
 def check_naming_rule_coverage_matrix(lint: Lint) -> None:
     """Prove that every registered naming contract has the enforcement it claims."""
 
@@ -208,6 +264,7 @@ def check_naming_rule_coverage_matrix(lint: Lint) -> None:
     if not isinstance(rows, list) or not rows:
         lint.fail(NAMING_COVERAGE_MATRIX_PATH, "rules must be a non-empty array")
         return
+    check_definition_lock(lint, rows)
 
     entry_points = _runner_entry_points()
     definitions = _definition_index()
@@ -302,6 +359,11 @@ def check_naming_rule_coverage_matrix(lint: Lint) -> None:
                 lint.fail(
                     NAMING_COVERAGE_MATRIX_PATH,
                     f"{where} names predicate `{predicate}`, which the executed table does not have",
+                )
+            elif predicate != rule_id:
+                lint.fail(
+                    NAMING_COVERAGE_MATRIX_PATH,
+                    f"{where} misbinds foreign predicate `{predicate}`; a row may only bind `[]` or `[{rule_id!r}]`",
                 )
         predicate_rows.update(name for name in predicates if isinstance(name, str))
 
@@ -1624,6 +1686,13 @@ def check_identifier_role_suffix_contracts(lint: Lint) -> None:
                     )
                 reached_uri_references.add(name)
                 continue
+            if name.endswith(("_url", "_urls", "_uri", "_uris")) or name in {"url", "urls", "uri", "uris"}:
+                lint.fail(
+                    SCHEMA_DIR / file_name,
+                    f"NC-IDROLE-001 {occurrence.pointer}: unregistered URL/URI field `{name}` "
+                    "must declare a URI terminal and be closed in identifier-role-suffix-registry.json",
+                )
+                continue
             origin_key = (file_name, occurrence.pointer)
             origin_role = registered_origins.get(origin_key)
             if origin_role is not None:
@@ -2035,6 +2104,26 @@ def check_collection_field_contracts(lint: Lint) -> None:
                 f"NC-COLLECTION-001 {row['pointer']}: pagination object requires array "
                 f"`{collection_field}` and companion fields {companions}; missing={missing}; "
                 f"unregistered_companions={unexpected_companions}",
+            )
+        if len(companions) == 2 and companions[0] == "has_more":
+            lint.fail(
+                COLLECTION_NAMING_REGISTRY_PATH,
+                f"NC-COLLECTION-001 {where}: companion_fields {companions} reverses canonical [next_*cursor, has_more] order",
+            )
+        cc = row.get("collection_contract")
+        required_cc_keys = {
+            "pagination_mode",
+            "handle_purpose",
+            "frozen_scope",
+            "ack_mechanism",
+            "failure_recovery_action",
+        }
+        if not isinstance(cc, dict) or set(cc) != required_cc_keys or not all(
+            isinstance(cc.get(k), str) and cc[k].strip() for k in required_cc_keys
+        ):
+            lint.fail(
+                COLLECTION_NAMING_REGISTRY_PATH,
+                f"NC-COLLECTION-001 {where}: pagination object must declare closed 5-attribute collection_contract {sorted(required_cc_keys)}",
             )
 
     unregistered_pages = sorted(set(observed_pages) - seen_pages)

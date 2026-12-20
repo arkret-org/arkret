@@ -7,90 +7,102 @@ import re
 from .core import ARTIFACTS, Lint, load_json, resolve_json_pointer
 from .naming_contracts import _registered_schema_reference, resolve_terminal_constraints
 
-
-# common-fields.md 2.1.1 distinguishes these materialized objects from artifacts.
-MATERIALIZED_KINDS = frozenset({
-    'realm', 'space', 'strand', 'message', 'relation',
-    'view', 'policy', 'actor_profile',
-})
+NON_ORDINARY_TARGET_KINDS = frozenset({"event", "stream_commit"})
 
 
-def object_target_name_errors(documents, file_name, name, shape, expected_kind):
-    """Check a registry-declared operation target, including shared polymorphism.
+def load_materialized_kinds(catalog: dict | None = None) -> frozenset[str]:
+    if catalog is None:
+        catalog = load_json(Lint(), ARTIFACTS / "registry/contract-registry.json") or {}
+    id_registry = catalog.get("id_kind_registry") or {}
+    dynamic = {
+        row["kind"]
+        for section in ("id_kinds", "special_forms")
+        for row in id_registry.get(section, [])
+        if isinstance(row, dict) and isinstance(row.get("kind"), str)
+    }
+    return frozenset(dynamic - NON_ORDINARY_TARGET_KINDS)
 
-    The canonical payload definition is inspected before event-specific branch
-    refinements. Event/Commit/proof references are outside this ordinary-object
-    role. The shared event payload object reference contract is an explicit polymorphic source;
-    unknown terminals are never accepted as an implicit naming exception.
-    """
-    if expected_kind not in MATERIALIZED_KINDS:
+
+def object_target_name_errors(documents, file_name, name, shape, expected_kind, materialized_kinds=None):
+    """Check a registry-declared operation target, including shared polymorphism."""
+    active_kinds = load_materialized_kinds() if materialized_kinds is None else materialized_kinds
+    if expected_kind not in active_kinds:
         return []
     terminals = resolve_terminal_constraints(documents, file_name, shape)
-    shared = resolve_terminal_constraints(documents, 'common-ids.schema.json',
-        documents['common-ids.schema.json']['$defs']['event_payload_object_ref'])
+    shared = resolve_terminal_constraints(
+        documents,
+        "common-ids.schema.json",
+        documents["common-ids.schema.json"]["$defs"]["event_payload_object_ref"],
+    )
     shared_kinds = set()
     for category, value in shared:
-        if category == 'pattern':
-            for alternatives, literal in re.findall(r'ak:(?:\(([^)]+)\)|([a-z][a-z0-9_]*)):', value):
-                shared_kinds.update(alternatives.split('|') if alternatives else [literal])
+        if category == "pattern":
+            for alternatives, literal in re.findall(r"ak:(?:\(([^)]+)\)|([a-z][a-z0-9_]*)):", value):
+                shared_kinds.update(alternatives.split("|") if alternatives else [literal])
     if terminals == shared and len(shared_kinds) > 1:
-        return [] if name.endswith('_ref') else ['shared polymorphic target must use _ref']
+        return [] if name.endswith("_ref") else ["shared polymorphic target must use _ref"]
     kinds = set()
     for category, value in terminals:
-        match = re.match(r'^\^ak:([a-z][a-z0-9_]*):', value) if category == 'pattern' else None
-        if match is None or not value.endswith('$') or '|' in value:
-            return ['operation target has an unclassified terminal; an explicit reference contract is required']
+        match = re.match(r"^\^ak:([a-z][a-z0-9_]*):", value) if category == "pattern" else None
+        if match is None or not value.endswith("$") or "|" in value:
+            return ["operation target has an unclassified terminal; an explicit reference contract is required"]
         kinds.add(match[1])
     if not kinds:
-        return ['operation target has no resolved identifier terminal']
+        return ["operation target has no resolved identifier terminal"]
     if expected_kind not in kinds:
-        return [f'operation target terminal does not admit selector kind {expected_kind}']
+        return [f"operation target terminal does not admit selector kind {expected_kind}"]
     if len(kinds) > 1:
-        return [] if name.endswith('_ref') else ['polymorphic target must use _ref']
-    suffix = expected_kind + '_id'
-    if name != suffix and not name.endswith('_' + suffix):
-        return [f'single-kind operation target must use {suffix} or <role>_{suffix}']
+        return [] if name.endswith("_ref") else ["polymorphic target must use _ref"]
+    suffix = expected_kind + "_id"
+    if name != suffix and not name.endswith("_" + suffix):
+        return [f"single-kind operation target must use {suffix} or <role>_{suffix}"]
     return []
 
 
 def object_target_contract_errors(documents, catalog):
-    """Derive target roles from typed state selectors, without a field blacklist."""
+    """Derive target roles from typed state selectors across all registered ID kinds."""
     errors = []
-    for row in catalog['event_kind_registry']['event_kinds']:
-        for write in row.get('state_writes', []):
-            selector = write.get('state_selector') or {}
-            kind = selector.get('kind', '')
-            field = selector.get('field', '')
-            if not kind.startswith('id:') or kind[3:] not in MATERIALIZED_KINDS:
+    materialized_kinds = load_materialized_kinds(catalog)
+    for row in catalog["event_kind_registry"]["event_kinds"]:
+        for write in row.get("state_writes", []):
+            selector = write.get("state_selector") or {}
+            kind = selector.get("kind", "")
+            field = selector.get("field", "")
+            if not kind.startswith("id:") or kind[3:] not in materialized_kinds:
                 continue
-            if not field.startswith('payload.'):
+            if not field.startswith("payload."):
                 continue
-            reference = row['payload_schema_ref']
-            target, _, fragment = reference.partition('#')
-            file_name = target.rsplit('/', 1)[-1]
+            reference = row["payload_schema_ref"]
+            target, _, fragment = reference.partition("#")
+            file_name = target.rsplit("/", 1)[-1]
             try:
-                shape = resolve_json_pointer(documents[file_name], '#' + fragment)
+                shape = resolve_json_pointer(documents[file_name], "#" + fragment)
                 seen = set()
-                for member in field.split('.')[1:]:
-                    while '$ref' in shape:
-                        edge = (file_name, shape['$ref'])
+                for member in field.split(".")[1:]:
+                    while "$ref" in shape:
+                        edge = (file_name, shape["$ref"])
                         if edge in seen:
-                            raise ValueError('cyclic payload reference')
+                            raise ValueError("cyclic payload reference")
                         seen.add(edge)
-                        target, _, fragment = shape['$ref'].partition('#')
-                        file_name = target.rsplit('/', 1)[-1] if target else file_name
-                        shape = resolve_json_pointer(documents[file_name], '#' + fragment)
-                    shape = shape['properties'][member]
+                        target, _, fragment = shape["$ref"].partition("#")
+                        file_name = target.rsplit("/", 1)[-1] if target else file_name
+                        shape = resolve_json_pointer(documents[file_name], "#" + fragment)
+                    shape = shape["properties"][member]
             except (KeyError, TypeError, ValueError):
-                errors.append(f"{row['event_kind']} {field}: operation target does not resolve in its canonical payload")
+                errors.append(
+                    f"{row['event_kind']} {field}: operation target does not resolve in its canonical payload"
+                )
                 continue
-            for error in object_target_name_errors(documents, file_name, member, shape, kind[3:]):
+            for error in object_target_name_errors(
+                documents, file_name, member, shape, kind[3:], materialized_kinds
+            ):
                 errors.append(f"{row['event_kind']} {field}: {error}")
     return sorted(set(errors))
 
 
 def integer_reference_errors(documents):
     """Generation counters remain integers even behind nullable rows or shared definitions."""
+
     def numeric(file_name, node, seen):
         if not isinstance(node, dict) or id(node) in seen:
             return False
@@ -98,8 +110,11 @@ def integer_reference_errors(documents):
         kinds = node.get("type", [])
         if isinstance(kinds, str):
             kinds = [kinds]
-        if ("integer" in kinds or type(node.get("const")) is int
-                or any(type(value) is int for value in node.get("enum", []))):
+        if (
+            "integer" in kinds
+            or type(node.get("const")) is int
+            or any(type(value) is int for value in node.get("enum", []))
+        ):
             return True
         if "$ref" in node:
             target = _registered_schema_reference(documents, file_name, node["$ref"])
@@ -107,13 +122,15 @@ def integer_reference_errors(documents):
                 try:
                     linked = resolve_json_pointer(documents[target[0]], target[1])
                 except (KeyError, TypeError, ValueError):
-                    pass  # Diagnosed by reference closure.
+                    pass
                 else:
                     if numeric(target[0], linked, seen):
                         return True
         return numeric(file_name, node.get("items"), seen) or any(
             numeric(file_name, branch, seen)
-            for key in ("allOf", "oneOf", "anyOf") for branch in node.get(key, []))
+            for key in ("allOf", "oneOf", "anyOf")
+            for branch in node.get(key, [])
+        )
 
     def walk(file_name, node, path):
         if isinstance(node, dict):
@@ -131,9 +148,10 @@ def integer_reference_errors(documents):
 
 
 def check_object_target_naming(lint: Lint) -> None:
-    documents = {path.name: load_json(lint, path)
-                 for path in sorted((ARTIFACTS / 'schemas').glob('*.schema.json'))}
-    catalog_path = ARTIFACTS / 'registry/contract-registry.json'
+    documents = {
+        path.name: load_json(lint, path) for path in sorted((ARTIFACTS / "schemas").glob("*.schema.json"))
+    }
+    catalog_path = ARTIFACTS / "registry/contract-registry.json"
     catalog = load_json(lint, catalog_path)
     if not isinstance(catalog, dict) or any(not isinstance(value, dict) for value in documents.values()):
         return

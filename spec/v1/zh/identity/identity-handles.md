@@ -82,7 +82,7 @@ Handle MAY 变更、冻结、迁移或重新绑定。
 - Agent selector 绑定（`agent_selector_claim` typed current）只为已经通过授权 roster/picker 获得完整 `subject_account_id` 的 Agent 提供 controller-scoped label 与绑定校验；`visibility` / `audience` 继续限制 label 披露。它不得作为自由文本寻址、`actor_id`、grant subject、membership key、delivery key、公开 Directory 搜索 / 列表索引键或 audit attribution。v1 没有跨 Station 完整候选集与 absence proof，客户端 MUST NOT 从 controller handle 加 slug 推断唯一 Agent AccountId。
 - Administrative Identifier 是组织本地概念。协议层只规定它不得作为协议主体、不得作为 grant subject、不得作为 Event actor、不得在跨组织 federation 输出中泄露；其内部分配、回收和绑定规则由组织 governance 决定，超出本规范范围。
 - Display name 是可变 metadata，不得被用于 ACL、grant、audit attribution 或 sender verification。
-- OIDC `name` 是部署本地 Display Name 兼容属性，不是 Administrative Identifier，也不是 PCR `actor_profile.display_name` 的协议真相源。Auth / Station MUST NOT 把它无 holder 签名地投影进 profile，也不得用它创建或更新 Contact `petname` / `confirmed_display_name`。注册引导 MAY 把它作为客户端首次 author `ak.profile.create` 的输入建议，但最终 Event 必须由 holder-authorized signer 签名并通过普通 PCR admission。
+- OIDC `name` 是部署本地 Display Name 兼容属性，不是 Administrative Identifier，也不是 PCR `actor_profile.display_name` 的协议真相源。Auth / Station MUST NOT 把它无 holder 签名地投影进 profile，也不得用它创建或更新 Contact `petname` / `confirmed_display_name`。注册引导 MAY 把它作为客户端首次 author `ak.actor_profile.create` 的输入建议，但最终 Event 必须由 holder-authorized signer 签名并通过普通 PCR admission。
 
 ## 3. Handle 格式
 
@@ -333,7 +333,7 @@ primary handle 是显示语义；它**不**影响 actor_id 归因、grant subjec
 
 ### 3.2.2 Handle Claim Lifecycle and Acquisition（normative）
 
-Handle 的权威生命周期属于 issuer，不属于用户 profile 或 Realm MemberIdentity event。`ak.profile.update`、`ak.profile.realm_override`、`ak.member.identity.update` 中不得通过任意字段声明、覆盖、撤销或重分配 handle；这些事件最多影响 display name、avatar、subject disclosure 等 UI projection。验证器遇到这些事件中出现的非标准 handle 字段时 MUST 忽略或 schema-reject，不得把它们提升为 verified handle。
+Handle 的权威生命周期属于 issuer，不属于用户 profile 或 Realm MemberIdentity event。`ak.actor_profile.update`、`ak.actor_profile.realm_override`、`ak.member.identity.update` 中不得通过任意字段声明、覆盖、撤销或重分配 handle；这些事件最多影响 display name、avatar、subject disclosure 等 UI projection。验证器遇到这些事件中出现的非标准 handle 字段时 MUST 忽略或 schema-reject，不得把它们提升为 verified handle。
 
 Arkret v1 core **不定义**用户注册、handle 申请、邀请审批、管理员通知、管理员审批队列、重签 / 续期、namespace 保留策略、抢注仲裁、多 handle 策略或组织内部身份治理 API。这些流程属于 issuer / Auth Server / 部署本地治理面；不同 Station、Organization 或自托管 issuer 可以按自己的合规、人事、IDP、邀请和审计要求实现。
 
@@ -897,9 +897,9 @@ Authorizing verifier MUST 经认证机密通道发出一次性私有 challenge �
 
 ### 16.2 响应面
 
-Controller wallet 的响应 MUST 是 `ak.schema.agent_requested_scope_disclosure.v1` 闭合对象。`proofs` MUST 是恰含一项的数组，该项只含必填的 `verification_method`、`created_at` 和 `jws`。空数组、多项、镜像字段（即使相同）、`domain`、`purpose`、裸签或其它编码 MUST 拒绝。通用 Proof、Event 和 SessionGrant 不使用此专用形态。
+Controller wallet 的响应 MUST 是 `ak.schema.agent_requested_scope_disclosure.v1` 闭合对象。`proofs` MUST 是恰含一项的数组，该项只含必填的 `verification_method`、`created_at` 和裸 64 字节 Ed25519 `signature`。空数组、多项、镜像字段（即使相同）、`domain`、`purpose`、`jws` 或其它编码 MUST 拒绝。通用 Proof、Event 和 SessionGrant 不使用此专用形态。
 
-去掉整个 `proofs` 后对其余完整响应做 RFC 8785 JCS，再取 SHA-256，写作 `sha256:<小写十六进制>`，得到 `payload_digest`。`jws` MUST 是 Ed25519 detached JWS，签署下列闭合对象的 JCS 字节。`context` 固定为 `ak.agent_requested_scope_disclosure_proof.v1`，`verification_method`、`created_at` 来自唯一证明，其余除重算的摘要外均从响应主体逐字取得。不得另加域前缀。
+去掉整个 `proofs` 后对其余完整响应做 RFC 8785 JCS，再取 SHA-256，写作 `sha256:<小写十六进制>`，得到 `payload_digest`。`signature` MUST 是无填充 Base64URL 编码的 64 字节 Ed25519 裸签名，直接签署下列闭合对象的 RFC 8785 JCS 字节。`context` 固定为 `ak.agent_requested_scope_disclosure_proof.v1`，`verification_method`、`created_at` 来自唯一证明，其余除重算的摘要外均从响应主体逐字取得。不得另加 JOSE 头或域前缀。
 
 ```text
 context, payload_digest, agent_id, controller_principal_id, verifier_id,

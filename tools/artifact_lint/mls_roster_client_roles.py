@@ -111,7 +111,7 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
     native_path = ARTIFACTS / "schemas/authority-commit-operations.schema.json"
     native = load_json(lint, native_path)["$defs"]
     agent = native.get("agent_runtime_historical_signer_fact", {})
-    agent_fields = ["kind", "event_id", "actor_id", "verification_method", "public_key_base64url", "authorization_event_id", "accepted_at", "endpoint_auth_bundle_id"]
+    agent_fields = ["kind", "event_id", "actor_id", "verification_method", "public_key_base64url", "authorization_event_id", "accepted_at", "endpoint_bundle_id"]
     if agent.get("required") != agent_fields or list(agent.get("properties", {})) != agent_fields or agent.get("additionalProperties") is not False:
         lint.fail(native_path, "Agent recovery fact must retain its single native canonical owner and exact source")
     if {"$ref": "#/$defs/agent_runtime_historical_signer_fact"} not in native.get("historical_producer_signer_fact", {}).get("oneOf", []):

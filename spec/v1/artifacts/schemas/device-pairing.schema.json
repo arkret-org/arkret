@@ -14,7 +14,13 @@
       "$ref": "#/$defs/device_pairing_resolve_request_body"
     },
     {
+      "$ref": "#/$defs/device_pairing_resolve_response_body"
+    },
+    {
       "$ref": "#/$defs/device_pairing_bootstrap"
+    },
+    {
+      "$ref": "#/$defs/device_pairing_candidate_pop"
     },
     {
       "$ref": "#/$defs/device_pairing_code_claim_request_body"
@@ -90,8 +96,6 @@
       "description": "A request starts ready_for_claim. Expiry and successful authorization are terminal. A claimed pending record is reserved to its claimant and cannot be replaced by a later creation.",
       "enum": [
         "ready_for_claim",
-        "candidate_pending",
-        "candidate_signed",
         "authorized",
         "expired"
       ]
@@ -159,6 +163,35 @@
       },
       "additionalProperties": false
     },
+    "device_pairing_resolve_response_body": {
+      "description": "Closed read-only resolve outcome for ak.open.device_pairing.read.resolve.v1. Anonymous callers receive only the public device_pairing_bootstrap with zero AccountId or proof disclosure; an authenticated current active device of the exact same AccountId receives the closed {bootstrap, target_proof, candidate_pop} preview triple without claiming or mutating the request.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/device_pairing_bootstrap"
+        },
+        {
+          "type": "object",
+          "required": [
+            "bootstrap",
+            "target_proof",
+            "candidate_pop"
+          ],
+          "properties": {
+            "bootstrap": {
+              "$ref": "#/$defs/device_pairing_bootstrap"
+            },
+            "target_proof": {
+              "$ref": "#/$defs/device_pairing_target_proof"
+            },
+            "candidate_pop": {
+              "$ref": "#/$defs/device_pairing_candidate_pop"
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "x-arkret-name-role": "response_body"
+    },
     "device_pairing_code_claim_request_body": {
       "type": "object",
       "description": "Authenticated claim of one pending pairing request by its normalized eight-character code. The caller is a current accepted, non-pending-revocation device of an exact AccountId and presents nothing else: the code is the whole input and MUST be sent in the JSON body, never in URL path or query string.",
@@ -174,10 +207,11 @@
     },
     "device_pairing_code_claim_response_body": {
       "type": "object",
-      "description": "Everything the approving device needs to verify the claimed request locally: the same bootstrap the short-link resolve returns (which carries device_pairing_request_id) and the byte-equivalent signed target proof. It carries no private key, no session credential, no recovery material and nothing about any other device of the account. Claiming retrieves a request and grants nothing; an accepted device still has to sign ak.device.authorize.",
+      "description": "Everything the approving device needs to verify the claimed request locally: the same bootstrap the short-link resolve returns (which carries device_pairing_request_id), the byte-equivalent signed target proof (without device_generation), and the byte-equivalent signed candidate_pop (with device_generation). It carries no private key, no session credential, no recovery material and nothing about any other device of the account. Claiming retrieves a request and grants nothing; an accepted device still has to sign ak.device.authorize.",
       "required": [
         "bootstrap",
-        "target_proof"
+        "target_proof",
+        "candidate_pop"
       ],
       "properties": {
         "bootstrap": {
@@ -185,7 +219,11 @@
         },
         "target_proof": {
           "$ref": "#/$defs/device_pairing_target_proof",
-          "description": "The exact proof verified at creation. It MUST be byte-equivalent to the proof a QR or link carries for the same request; the code entry point MUST NOT produce a weaker code-only authorization branch."
+          "description": "The exact target proof verified at creation (omits device_generation). It MUST be byte-equivalent to the proof a QR or link carries for the same request; the code entry point MUST NOT produce a weaker code-only authorization branch."
+        },
+        "candidate_pop": {
+          "$ref": "#/$defs/device_pairing_candidate_pop",
+          "description": "The exact 4-field UAA capability candidate PoP verified and frozen at creation (includes device_generation). Verifiers check the received bytes directly without re-sorting algorithms."
         }
       },
       "additionalProperties": false,
@@ -224,16 +262,6 @@
         "authorized_event_id": {
           "$ref": "#/$defs/event_id",
           "description": "Accepted ak.device.authorize Event id. It is the entry point for the mandatory pre-assembly check in crypto-media/device-lifecycle.md section 5.4.1: before the target device assembles the identity locally it MUST fetch this Event and confirm byte-identical device_signature, byte-identical device_public_key_did, hpke_key and algorithms, and an expected complete AccountId, or fail closed."
-        },
-        "candidate": {
-          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_proposal"
-        },
-        "candidate_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "candidate_pop_signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$"
         }
       },
       "allOf": [
@@ -265,73 +293,6 @@
                 {
                   "required": [
                     "authorized_event_id"
-                  ]
-                }
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "state": {
-                "enum": [
-                  "candidate_pending",
-                  "candidate_signed"
-                ]
-              }
-            },
-            "required": [
-              "state"
-            ]
-          },
-          "then": {
-            "required": [
-              "candidate",
-              "candidate_digest"
-            ]
-          },
-          "else": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "candidate"
-                  ]
-                },
-                {
-                  "required": [
-                    "candidate_digest"
-                  ]
-                }
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "state": {
-                "enum": [
-                  "candidate_signed"
-                ]
-              }
-            },
-            "required": [
-              "state"
-            ]
-          },
-          "then": {
-            "required": [
-              "candidate_pop_signature"
-            ]
-          },
-          "else": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "candidate_pop_signature"
                   ]
                 }
               ]
@@ -413,16 +374,49 @@
       },
       "additionalProperties": false
     },
+    "device_pairing_candidate_pop": {
+      "type": "object",
+      "description": "Closed UAA capability candidate PoP signed by endpoint_subject.signing_key over UTF8('ak.endpoint_auth.capability_candidate_pop.v1\\n') || RFC8785_JCS({account_id, device_generation, endpoint_subject, candidate_issued_at}). Unlike device_pairing_target_proof (which omits device_generation), candidate_pop binds device_generation obtained from AccountOnboardingState.current_endpoint_auth_bundle. endpoint_subject.algorithms MUST be sorted in UTF-8 bytewise order and deduplicated BEFORE signing; verifiers MUST verify received bytes directly and MUST NEVER re-sort or rewrite algorithms before signature verification.",
+      "required": [
+        "account_id",
+        "device_generation",
+        "endpoint_subject",
+        "candidate_issued_at",
+        "candidate_pop_signature"
+      ],
+      "properties": {
+        "account_id": {
+          "$ref": "#/$defs/account_id"
+        },
+        "device_generation": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "endpoint_subject": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/human_device"
+        },
+        "candidate_issued_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "candidate_pop_signature": {
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-signature-domain": "ak.endpoint_auth.capability_candidate_pop.v1"
+    },
     "device_pairing_create_request_body": {
       "type": "object",
-      "description": "All repeated target fields must match the verified target proof exactly. Freeze metadata and display name in the same operation.",
+      "description": "All shared target fields (account_id, device_id, decoded Ed25519 signing key, hpke_key, pre-sorted algorithms) must match across the request body, target_proof (no device_generation) and candidate_pop (carries device_generation checked against the account's current generation). Verifiers MUST NOT re-sort algorithms before signature verification. Freeze metadata, display name and both proofs in the same atomic creation.",
       "required": [
         "new_device_public_key",
         "client_nonce",
         "device_id",
         "hpke_key",
         "algorithms",
-        "target_proof"
+        "target_proof",
+        "candidate_pop"
       ],
       "properties": {
         "new_device_public_key": {
@@ -448,6 +442,9 @@
         },
         "target_proof": {
           "$ref": "#/$defs/device_pairing_target_proof"
+        },
+        "candidate_pop": {
+          "$ref": "#/$defs/device_pairing_candidate_pop"
         }
       },
       "additionalProperties": false
@@ -485,53 +482,6 @@
       },
       "additionalProperties": false,
       "x-arkret-name-role": "response_body"
-    },
-    "device_pairing_propose_request_body": {
-      "type": "object",
-      "required": [
-        "device_pairing_request_id",
-        "pairing_code",
-        "candidate"
-      ],
-      "properties": {
-        "device_pairing_request_id": {
-          "$ref": "#/$defs/device_pairing_request_id"
-        },
-        "pairing_code": {
-          "$ref": "#/$defs/device_pairing_code"
-        },
-        "candidate": {
-          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_proposal"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "request_body"
-    },
-    "device_pairing_confirm_request_body": {
-      "type": "object",
-      "required": [
-        "device_pairing_request_id",
-        "pairing_code",
-        "candidate_digest",
-        "candidate_pop_signature"
-      ],
-      "properties": {
-        "device_pairing_request_id": {
-          "$ref": "#/$defs/device_pairing_request_id"
-        },
-        "pairing_code": {
-          "$ref": "#/$defs/device_pairing_code"
-        },
-        "candidate_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "candidate_pop_signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-name-role": "request_body"
     }
   }
 }

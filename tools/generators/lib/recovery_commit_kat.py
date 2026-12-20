@@ -133,7 +133,7 @@ def signed_event(kind, payload):
     event_digest = digest(body)
     binding = {'context': 'ak.event_proof.v1', 'event_digest': event_digest, 'actor_id': ACTOR, 'verification_method': VM, 'created_at': T}
     signing = refresh_jws_input({'protected_header': {'alg': 'Ed25519'}}, jcs(binding))
-    proof = {'verification_method': VM, 'created_at': T, 'jws': signing.decode().split('.')[0] + '..' + b64u(Ed25519PrivateKey.from_private_bytes(SEED).sign(signing))}
+    proof = {'verification_method': VM, 'created_at': T, 'signature': b64u(Ed25519PrivateKey.from_private_bytes(SEED).sign(signing))}
     return {**body, 'event_id': typed('event', body), 'producer_proof': proof}
 
 
@@ -148,8 +148,8 @@ def specimen():
     authorize = {'device_id': DEVICE, 'device_public_key_did': key_did(), 'hpke_key': multibase(b'\xec\x01' + hpke), 'algorithms': ['Ed25519', 'HPKE-X25519-HKDF-SHA256-AES128GCM'], 'device_key_algorithm': 'Ed25519', 'authorized_by': ACCOUNT['principal_id'], 'authorization_binding_kind': 'pcr_recovery', 'authorized_device_generation': 2, 'not_before': T, 'recovery_session_id': SESSION}
     possession = {'account_id': ACCOUNT, **authorize, 'expires_at': None, 'scopes': None}
     authorize['device_signature'] = b64u(Ed25519PrivateKey.from_private_bytes(SEED).sign(b'ak.device_authorize_recovery_possession_proof.v1\n' + jcs(possession)))
-    authorize['account_generation_cert'] = generation_certificate(hpke, authorize['algorithms'])
-    reanchor = {'account_generation_cert': copy.deepcopy(authorize['account_generation_cert']), 'recovery_authority_kind': 'pcr_policy', 'recovery_policy_id': POLICY, 'recovery_policy_revision': 1, 'recovery_session_id': SESSION, 'previous_device_generation': 1, 'new_device_generation': 2, 'replacement_authorize_payload_digest': digest(authorize)}
+    authorize['account_generation_certificate'] = generation_certificate(hpke, authorize['algorithms'])
+    reanchor = {'account_generation_certificate': copy.deepcopy(authorize['account_generation_certificate']), 'recovery_authority_kind': 'pcr_policy', 'recovery_policy_id': POLICY, 'recovery_policy_revision': 1, 'recovery_session_id': SESSION, 'previous_device_generation': 1, 'new_device_generation': 2, 'replacement_authorize_payload_digest': digest(authorize)}
     receipt = {'schema': 'ak.schema.recovery_receipt.v1', 'receipt_id': 'ak:receipt:019ba000-0000-7000-8000-000000000004', 'transaction_id': 'ak:transaction:019ba000-0000-7000-8000-000000000005', 'account_id': copy.deepcopy(ACCOUNT), 'expires_at': END, 'recovery_session_id': SESSION, 'session_grant_ref': {'issuer_id': ACCOUNT['station_id'], 'id': 'ak:session_grant:019ba000-0000-7000-8000-000000000006'}, 'session_grant_cnf_jkt': 'A' * 43, 'policy_id': POLICY, 'policy_revision': 1, 'trust_domain': 'ak:trust_domain:single-submit-recovery', 'new_device_id': DEVICE, 'identity_model': 'pcr_policy', 'recovery_authority_kind': 'pcr_policy', 'previous_device_generation': 1, 'new_device_generation': 2, 'proof_summary': {'kind': 'recovery_unlock', 'proof_digest': 'sha256:' + '11' * 32}, 'recovery_unit': {'predecessor_commit_id': PREDECESSOR, 'events': [{'event': signed_event('ak.device.reanchor', reanchor)}, {'event': signed_event('ak.device.authorize', authorize)}]}, 'unlocked_backups': [], 'welcome_count': 0, 'outcome': 'completed', 'started_at': T, 'completed_at': T}
     resign_receipt(receipt)
     qualified = {name: copy.deepcopy(receipt[name]) for name in ['account_id', 'recovery_session_id', 'session_grant_ref', 'session_grant_cnf_jkt', 'policy_id', 'policy_revision', 'trust_domain', 'new_device_id', 'proof_summary', 'previous_device_generation']}
@@ -163,9 +163,9 @@ def verify_event(event, public):
     if event['event_id'] != typed('event', body) or 'event_digest' in proof:
         raise ValueError('event_content_mismatch')
     binding = {'context': 'ak.event_proof.v1', 'event_digest': digest(body), 'actor_id': event['actor_id'], 'verification_method': proof['verification_method'], 'created_at': event['created_at']}
-    protected, empty, signature = proof['jws'].split('.')
-    header = json.loads(unb64(protected))
-    if empty or proof['verification_method'] != VM or proof['created_at'] != event['created_at'] or header.get('alg') != 'Ed25519':
+    protected = b64u(jcs({'alg': 'Ed25519'}))
+    signature = proof['signature']
+    if 'jws' in proof or proof['verification_method'] != VM or proof['created_at'] != event['created_at']:
         raise ValueError('event_method_mismatch')
     public.verify(unb64(signature), (protected + '.' + b64u(jcs(binding))).encode())
 
@@ -214,9 +214,9 @@ def admit(receipt, qualified, ledger):
         raise ValueError('replacement_binding')
     if reanchor['replacement_authorize_payload_digest'] != digest(authorize) or reanchor['new_device_generation'] != previous + 1 or reanchor['previous_device_generation'] != previous or events[0]['actor_id'] != {'kind': 'account', 'account_id': receipt['account_id']} or reanchor['recovery_policy_id'] != receipt['policy_id'] or reanchor['recovery_policy_revision'] != receipt['policy_revision'] or reanchor['recovery_session_id'] != receipt['recovery_session_id'] or reanchor['recovery_authority_kind'] != receipt['recovery_authority_kind']:
         raise ValueError('reanchor_binding')
-    cert = copy.deepcopy(authorize['account_generation_cert'])
+    cert = copy.deepcopy(authorize['account_generation_certificate'])
     old, predecessor, unlock = generation_inputs()
-    if (cert != reanchor['account_generation_cert'] or cert['account_id'] != receipt['account_id']
+    if (cert != reanchor['account_generation_certificate'] or cert['account_id'] != receipt['account_id']
             or cert['anchor_device_id'] != authorize['device_id'] or cert['anchor_signing_key'] != qualified['candidate_public_key']
             or multibase(b'\xec\x01' + unb64(cert['anchor_hpke_key'])) != authorize['hpke_key']
             or cert['anchor_algorithms'] != authorize['algorithms'] or cert['device_generation'] != previous + 1
@@ -229,7 +229,7 @@ def admit(receipt, qualified, ledger):
     del cert['authority_proof']
     pop = cert.pop('anchor_device_pop_signature')
     public.verify(unb64(pop), b'ak.endpoint_auth.generation_anchor_pop.v1\n' + jcs(cert))
-    possession = {name: item for name, item in authorize.items() if name not in ('device_signature', 'account_generation_cert')}
+    possession = {name: item for name, item in authorize.items() if name not in ('device_signature', 'account_generation_certificate')}
     possession.update(account_id=receipt['account_id'], expires_at=authorize.get('expires_at'), scopes=authorize.get('scopes'))
     public.verify(unb64(authorize['device_signature']), b'ak.device_authorize_recovery_possession_proof.v1\n' + jcs(possession))
     commits = []
@@ -257,13 +257,14 @@ def make_completion_request(receipt, now=T):
     proof = {'context': 'ak.session_grant_accepted_device_possession_proof.v1', 'purpose': 'recovery_completion_grant_issue', 'request_id': 'ak:request:019ba000-0000-7000-8000-000000000008', 'account_subject': 'sha256:' + '22' * 32, 'account_handoff_grant_digest': 'sha256:' + '33' * 32, 'account_id': ACCOUNT, 'device_id': DEVICE, 'audience_id': ACCOUNT['station_id'], 'holder_jkt': jkt, 'session_intent_digest': digest({'transaction_id': receipt['transaction_id'], 'receipt_digest': digest(receipt), 'initial_session': initial}), 'issued_at': now, 'expires_at': later(now, 300), 'verification_method': VM}
     proof['signature'] = b64u(Ed25519PrivateKey.from_private_bytes(SEED).sign(b'ak.session_grant_accepted_device_possession_proof.v1\n' + jcs(proof)))
     request = {'transaction_id': receipt['transaction_id'], 'receipt_digest': digest(receipt), 'initial_session': initial, 'accepted_device_possession_proof': proof}
-    request['canonical_request_digest'] = digest(request)
     qualified = {'account_id': copy.deepcopy(ACCOUNT), 'issuer_id': ACCOUNT['station_id'], 'audience_id': ACCOUNT['station_id'], 'holder_jkt': jkt, 'account_subject': proof['account_subject'], 'handoff_digest': proof['account_handoff_grant_digest'], 'authenticated_handoff': True, 'dpop_verified': True, 'device_id': DEVICE, 'current_generation': 2, 'current_device_active': True, 'account_state': 'deactivated', 'allow_reactivation': True, 'now': now, 'candidate_method': VM, 'candidate_public_key': b64u(Ed25519PrivateKey.from_private_bytes(SEED).public_key().public_bytes_raw()), 'secret_entropy': b64u(bytes(range(97, 129))), 'fetched_receipt': copy.deepcopy(receipt)}
     return request, qualified
 
 
 def issue_completion(request, completion, qualified, ledger):
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    if set(request) != {'transaction_id', 'receipt_digest', 'initial_session', 'accepted_device_possession_proof'}:
+        raise ValueError('completion_request_shape')
     receipt = qualified['fetched_receipt']
     proof = request['accepted_device_possession_proof']
     initial = request['initial_session']
@@ -288,9 +289,6 @@ def issue_completion(request, completion, qualified, ledger):
         return copy.deepcopy(stored['outcome'])
     if qualified['account_state'] not in ['active', 'deactivated'] or qualified['account_state'] == 'deactivated' and not qualified['allow_reactivation']:
         raise ValueError('account_reactivation_denied')
-    unsigned_request = {name: item for name, item in request.items() if name != 'canonical_request_digest'}
-    if request['canonical_request_digest'] != digest(unsigned_request):
-        raise ValueError('completion_request_digest')
     if proof['context'] != 'ak.session_grant_accepted_device_possession_proof.v1' or proof['purpose'] != 'recovery_completion_grant_issue' or proof['session_intent_digest'] != digest({'transaction_id': tx_id, 'receipt_digest': request['receipt_digest'], 'initial_session': initial}) or proof['account_id'] != qualified['account_id'] or proof['account_subject'] != qualified['account_subject'] or proof['account_handoff_grant_digest'] != qualified['handoff_digest'] or proof['verification_method'] != qualified['candidate_method'] or proof['device_id'] != qualified['device_id'] or proof['audience_id'] != qualified['audience_id']:
         raise ValueError('completion_possession_binding')
     if not proof['issued_at'] <= qualified['now'] < proof['expires_at'] or not 0 < (timestamp(proof['expires_at']) - timestamp(proof['issued_at'])).total_seconds() <= 300:

@@ -74,17 +74,15 @@ def project(descriptor, carrier, context):
 
 
 def preimage(descriptor, carrier, context):
-    if descriptor["preimage_encoding"] == "detached_jws_jcs":
-        # RFC 7515 signing input. The domain belongs in the JCS binding, not
-        # before the protected header. Only the payload segment is detached.
+    if descriptor["preimage_encoding"] == "jcs_binding_object":
         proof, = carrier["proofs"]
-        if set(proof) != {"verification_method", "created_at", "jws"}:
+        if set(proof) != {"verification_method", "created_at", "signature"}:
             raise ValueError("unexpected disclosure proof shape")
-        protected, empty, signature = pointer(carrier, descriptor["proof_field_path"]).split(".")
-        if protected != "eyJhbGciOiJFZDI1NTE5In0" or empty or not signature:
-            raise ValueError("expected a detached Ed25519 JWS")
-        binding = canonical(project(descriptor, carrier, context))
-        return protected.encode("ascii") + b"." + base64.urlsafe_b64encode(binding).rstrip(b"=")
+        encoded = pointer(carrier, descriptor["proof_field_path"])
+        raw_sig = base64.urlsafe_b64decode(encoded + "==")
+        if len(raw_sig) != 64 or base64.urlsafe_b64encode(raw_sig).decode("ascii").rstrip("=") != encoded:
+            raise ValueError("expected a canonical 64-byte Ed25519 signature")
+        return canonical(project(descriptor, carrier, context))
     if descriptor["preimage_encoding"] != "domain_prefixed_jcs":
         raise ValueError("unsupported encoding")
     return (descriptor["domain"] + "\n").encode() + canonical(project(descriptor, carrier, context))
@@ -103,6 +101,14 @@ def context_preimage(row, carrier, index=0):
             or row["signature_algorithm"] != "Ed25519"):
         raise ValueError("wrong object proof profile")
     domain = row["context"]
+    if domain in {"ak.account_erasure_recover_proof.v1", "ak.agent_action_request_attestation.v1"}:
+        fields = row["binding_fields"]
+        excluded = {"signature"}
+        if domain == "ak.account_erasure_recover_proof.v1":
+            excluded.add("holder_public_key")
+        if index != 0 or set(carrier) != set(fields) | excluded:
+            raise ValueError("invalid single-signer carrier")
+        return (domain + "\n").encode() + canonical({k: carrier[k] for k in fields})
     field = {"ak.applet_package_proof.v1": "proof",
              "ak.mimi_request_consent_request_proof.v1": "proofs",
              "ak.mimi_update_consent_request_proof.v1": "signature"}[domain]

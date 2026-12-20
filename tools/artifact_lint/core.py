@@ -358,7 +358,6 @@ EVIDENCE_MATERIAL_AUDIT_PATH = ROOT / "tools/data/registries/evidence-material-a
 
 COMMON_OBJECT_FIELD_MATRIX_PATH = ROOT / "tools/data/naming/common-object-field-matrix.json"
 
-NAMING_RULE_MARKER_RE = re.compile(r"rule_id:\s*([A-Z0-9-]+)")
 
 UNFOLDED_PASCAL_ACRONYM_RE = re.compile(
     r"(?:^[A-Z]{2,}(?=[A-Z][a-z])|[a-z0-9][A-Z]{2,}(?:$|[A-Z][a-z]))"
@@ -427,6 +426,9 @@ VALUE_PROJECTION_DERIVATIONS = {
     "event_digest_from_event_id",
     "mls_commit_transition_digest",
     "mls_genesis_transition_digest",
+    "home_attested_request_event_id",
+    "accepting_stream_commit_id",
+    "accepting_stream_committed_at",
     # zh/models/sidecar.md section 3.1: the native Sidecar identity and its
     # controller AccountId are pure functions of the accepted create Event.
     # Neither coordinate exists in the deliberately empty payload, so naming

@@ -343,6 +343,44 @@ def main() -> int:
     genesis = json.loads(PCR_GENESIS.read_text(encoding="utf-8"))
     material = json.loads(TEST_MATERIAL.read_text(encoding="utf-8"))
 
+    founding = genesis["founding_authorize"]
+    payload = founding["payload"]
+    hpke = 0
+    for char in payload["hpke_key"][1:]:
+        hpke = hpke * 58 + B58_ALPHABET.index(char)
+    raw = hpke.to_bytes(34, "big")
+    assert raw[:2] == b"\xec\x01"
+    policy = dict(policy_revision=1, custody_mode="self_custodial",
+                  methods=[{"kind": "did_root"}], cooldown_ms=0,
+                  not_before=payload["not_before"], expires_at=None)
+    policy["policy_digest"] = sha256_token(canonical(policy).encode())
+    certificate = dict(
+        account_id=genesis["device_possession"]["canonical_object"]["account_id"],
+        device_generation=1, anchor_device_id=payload["device_id"],
+        anchor_signing_key=b64u(public_bytes(CONFORMANCE_ED25519_SEED)),
+        anchor_hpke_key=b64u(raw[2:]), anchor_algorithms=payload["algorithms"],
+        initial_recovery_policy=policy, previous_generation_cert_digest=None,
+        previous_policy_digest=None, issued_at=payload["not_before"],
+    )
+    certificate["anchor_device_pop_signature"] = b64u(sign_raw(
+        CONFORMANCE_ED25519_SEED,
+        b"ak.endpoint_auth.generation_anchor_pop.v1\n" + canonical(certificate).encode(),
+    ))
+    authority = dict(method="did_root", signer_kids=[derived["root_verification_method"]],
+                     device_witnesses=[])
+    certificate["authority_proof"] = authority
+    authority["signatures"] = [b64u(sign_raw(
+        RFC8032_TEST_1_SEED,
+        b"ak.endpoint_auth.account_generation_cert.v1\n" + canonical(certificate).encode(),
+    ))]
+    payload["account_generation_certificate"] = certificate
+    founding["canonical_payload_json"] = canonical(payload)
+    previous = founding["payload_digest"]
+    founding["payload_digest"] = sha256_token(canonical(payload).encode())
+    for obj in (content, genesis):
+        updated = json.loads(json.dumps(obj).replace(previous, founding["payload_digest"]))
+        obj.update(updated)
+
     initial_resolution = {
         "did": DID,
         "method_history_head": derived["method_history_head"],
@@ -421,6 +459,7 @@ def main() -> int:
     authorize["realm_id"] = realm_id
     authorize["scope_ref"] = {"kind": "realm", "realm_id": realm_id}
     preimage_object = json.loads(authorize["digest_preimage_canonical_bytes_utf8"])
+    preimage_object["payload"] = payload
     preimage_object["scope_ref"] = {"kind": "realm", "realm_id": realm_id}
     authorize["digest_preimage_canonical_bytes_utf8"] = canonical(preimage_object)
     recompute_case(authorize)

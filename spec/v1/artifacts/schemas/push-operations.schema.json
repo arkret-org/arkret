@@ -105,11 +105,11 @@
     "device_route": {
       "type": "object",
       "required": [
-        "device_id"
+        "registration_id"
       ],
       "properties": {
-        "device_id": {
-          "$ref": "#/$defs/device_id"
+        "registration_id": {
+          "$ref": "#/$defs/registration_id"
         }
       },
       "additionalProperties": false,
@@ -186,7 +186,7 @@
           "items": {
             "$ref": "#/$defs/device_route"
           },
-          "description": "Nonempty unique device_id set. Routes, platform, application and visible-notification opt-in are resolved exclusively from authenticated current device registrations."
+          "description": "Nonempty unique registration_id set. Routes, platform, application and visible-notification opt-in are resolved exclusively from authenticated current device registrations."
         }
       },
       "not": {
@@ -284,7 +284,7 @@
           "items": {
             "$ref": "#/$defs/device_route"
           },
-          "description": "Nonempty unique device_id set. Routes, platform, application and visible-notification opt-in are resolved exclusively from authenticated current device registrations."
+          "description": "Nonempty unique registration_id set. Routes, platform, application and visible-notification opt-in are resolved exclusively from authenticated current device registrations."
         },
         "realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -408,9 +408,10 @@
           "$ref": "#/$defs/timestamp"
         },
         "revision": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
+          "$ref": "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal",
+          "not": {
+            "const": "0"
+          }
         },
         "accepted_event_id": {
           "$ref": "#/$defs/event_id"
@@ -449,7 +450,6 @@
       "required": [
         "registration_id",
         "push_target_id",
-        "device_id",
         "state",
         "push_key",
         "visible_notification_opted_in"
@@ -460,9 +460,6 @@
         },
         "push_target_id": {
           "$ref": "./common-ids.schema.json#/$defs/push_target_id"
-        },
-        "device_id": {
-          "$ref": "#/$defs/device_id"
         },
         "state": {
           "const": "active"
@@ -504,7 +501,6 @@
       "required": [
         "registration_id",
         "push_target_id",
-        "device_id",
         "state"
       ],
       "properties": {
@@ -513,9 +509,6 @@
         },
         "push_target_id": {
           "$ref": "./common-ids.schema.json#/$defs/push_target_id"
-        },
-        "device_id": {
-          "$ref": "#/$defs/device_id"
         },
         "state": {
           "const": "revoked"
@@ -541,7 +534,6 @@
       "required": [
         "registration_id",
         "push_target_id",
-        "device_id",
         "state",
         "request_digest",
         "source_station_id",
@@ -555,9 +547,6 @@
         },
         "push_target_id": {
           "$ref": "./common-ids.schema.json#/$defs/push_target_id"
-        },
-        "device_id": {
-          "$ref": "#/$defs/device_id"
         },
         "state": {
           "type": "string",
@@ -582,7 +571,7 @@
         },
         "proof": {
           "$ref": "./event-envelope.schema.json#/$defs/proof",
-          "description": "Gateway detached-JWS proof. payload_digest hashes this complete receipt with proof omitted. The signed binding is canonical_json({context:'ak.push_registration_installation_receipt_proof.v1',payload_digest,registration_id,push_target_id,device_id,state,request_digest,source_station_id,destination_gateway_id,verification_method,created_at,audience}); created_at equals stored_at and audience equals source_station_id."
+          "description": "Gateway detached-JWS proof. payload_digest hashes this complete receipt with proof omitted. The signed binding is canonical_json({context:'ak.push_registration_installation_receipt_proof.v1',payload_digest,registration_id,push_target_id,state,request_digest,source_station_id,destination_gateway_id,verification_method,created_at,audience}); created_at equals stored_at and audience equals source_station_id."
         }
       },
       "additionalProperties": false,
@@ -614,14 +603,14 @@
     },
     "push_gateway_submission_outcome": {
       "type": "object",
-      "description": "Gateway acceptance result for exactly one input device route. Identity is the (push_target_id, device_id) pair already carried by the request; no third route identifier exists. Provider delivery state, provider message ids, raw push tokens and token hashes MUST NOT appear here.",
+      "description": "Gateway acceptance result for exactly one input device route. Identity is the (push_target_id, registration_id) pair already carried by the request; no third route identifier exists. Provider delivery state, provider message ids, raw push tokens and token hashes MUST NOT appear here.",
       "required": [
-        "device_id",
+        "registration_id",
         "gateway_status"
       ],
       "properties": {
-        "device_id": {
-          "$ref": "#/$defs/device_id"
+        "registration_id": {
+          "$ref": "#/$defs/registration_id"
         },
         "gateway_status": {
           "type": "string",
@@ -713,7 +702,7 @@
     },
     "push_notify_response_body": {
       "type": "object",
-      "description": "Closed notify response. outcomes[] is conserved against devices[]: every input device_id appears exactly once, no device_id appears twice, and no device_id appears that was not requested. A target-level failure is expanded into one same-reason rejected outcome per input device rather than collapsing into a second response shape, so the conservation invariant holds unconditionally. Counts, if a deployment surfaces them, are derived from outcomes[] and are never an independent truth source.",
+      "description": "Closed notify response. outcomes[] is conserved against devices[]: every input registration_id appears exactly once, no registration_id appears twice, and no registration_id appears that was not requested. A target-level failure is expanded into one same-reason rejected outcome per input device rather than collapsing into a second response shape, so the conservation invariant holds unconditionally. Counts, if a deployment surfaces them, are derived from outcomes[] and are never an independent truth source.",
       "required": [
         "push_target_id",
         "outcomes"
@@ -729,10 +718,30 @@
           "items": {
             "$ref": "#/$defs/push_gateway_submission_outcome"
           },
-          "description": "One entry per unique device_id in devices[]. device_id MUST be unique across the array."
+          "description": "One entry per unique registration_id in devices[]. registration_id MUST be unique across the array."
         }
       },
       "additionalProperties": false,
+      "x-arkret-name-role": "response_body"
+    },
+    "push_device_registration_conflict_response_body": {
+      "allOf": [
+        {
+          "$ref": "./http-problem-details.schema.json"
+        },
+        {
+          "type": "object",
+          "required": [
+            "current_revision"
+          ],
+          "properties": {
+            "current_revision": {
+              "$ref": "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal",
+              "description": "Authoritative current push route revision for the exact authenticated target or installation when HTTP 409 cas_conflict is returned."
+            }
+          }
+        }
+      ],
       "x-arkret-name-role": "response_body"
     }
   }

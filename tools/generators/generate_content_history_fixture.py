@@ -323,7 +323,7 @@ def build(include_sources=False):
                                                "empty_inventory": empty_inventory, "inventory_jcs_hex": jcs(empty_inventory).hex(),
                                                "qualification": "Serialization-only coordinates; no native unit, empty-census completeness, Blob durability or current-holder authority is claimed."},
             "recovery_checkpoint": {"state": "ready", "pcr_cut": grant["history_cut"],
-                                    "restored_event_count": "1", "replacement": grant["recipient"],
+                                    "restored_event_count": 1, "replacement": grant["recipient"],
                                     "inventory_blob_ref": "ak:blob:sha256:" + "2" * 64, "cleanup_blob_ref": "ak:blob:sha256:" + "3" * 64},
             "hpke_grant": {"mnemonic": mnemonic, "recipient_private_hex": recipient_secret.hex(), "grant": grant, "entries": hpke_cases},
             "public_recovery_wire": json.loads((ROOT / "tools/data/registries/content-history-public-wire.json").read_text(encoding="utf-8")),

@@ -308,7 +308,7 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
+            "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
           },
           "uniqueItems": true
         }
@@ -322,7 +322,7 @@
         "status",
         "key",
         "principal_kind",
-        "endpoint_auth_bundle_id"
+        "endpoint_bundle_id"
       ],
       "properties": {
         "status": {
@@ -334,8 +334,8 @@
         "principal_kind": {
           "const": "current_device"
         },
-        "endpoint_auth_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
+        "endpoint_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
         }
       },
       "additionalProperties": false,
@@ -350,7 +350,7 @@
         "key",
         "accepted_at",
         "principal_kind",
-        "endpoint_auth_bundle_id"
+        "endpoint_bundle_id"
       ],
       "properties": {
         "status": {
@@ -366,8 +366,8 @@
         "principal_kind": {
           "const": "account"
         },
-        "endpoint_auth_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
+        "endpoint_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
         }
       },
       "additionalProperties": false,
@@ -382,7 +382,7 @@
         "key",
         "accepted_at",
         "principal_kind",
-        "endpoint_auth_bundle_id"
+        "endpoint_bundle_id"
       ],
       "properties": {
         "status": {
@@ -398,8 +398,8 @@
         "principal_kind": {
           "const": "agent"
         },
-        "endpoint_auth_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
+        "endpoint_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
         }
       },
       "additionalProperties": false,
@@ -497,7 +497,7 @@
           "resolutions": {
             "contains": {
               "required": [
-                "endpoint_auth_bundle_id"
+                "endpoint_bundle_id"
               ]
             }
           }
@@ -807,7 +807,7 @@
         "accepted_at",
         "compensation_basis_digest",
         "principal_kind",
-        "endpoint_auth_bundle_id"
+        "endpoint_bundle_id"
       ],
       "properties": {
         "status": {
@@ -826,8 +826,8 @@
         "principal_kind": {
           "const": "compensation_account_device"
         },
-        "endpoint_auth_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
+        "endpoint_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
         }
       },
       "additionalProperties": false,
@@ -882,7 +882,7 @@
         "status",
         "key",
         "principal_kind",
-        "endpoint_auth_bundle_id"
+        "endpoint_bundle_id"
       ],
       "properties": {
         "status": {
@@ -894,8 +894,8 @@
         "principal_kind": {
           "const": "current_agent"
         },
-        "endpoint_auth_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
+        "endpoint_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
         }
       },
       "additionalProperties": false,

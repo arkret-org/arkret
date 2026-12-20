@@ -64,7 +64,7 @@
       "items": {
         "$ref": "#/$defs/disclosure_proof"
       },
-      "description": "Exactly one current controller proof. Compute payload_digest as sha256:<lowercase hex> over the JCS body excluding proofs. Ed25519 detached JWS signs the JCS object containing context, payload_digest, agent_id, controller_principal_id, verifier_id, audience, challenge, verification_method and created_at. Reconstruct all body bindings from this disclosure. Never accept mirror fields or a bare signature."
+      "description": "Exactly one current controller proof. Compute payload_digest as sha256:<lowercase hex> over the JCS body excluding proofs. Bare 64-byte Ed25519 signature signs UTF8('ak.agent_requested_scope_disclosure_proof.v1\\n') || RFC8785_JCS(binding) (or the registered canonical binding object containing context, payload_digest, agent_id, controller_principal_id, verifier_id, audience, challenge, verification_method and created_at). Reconstruct all body bindings from this disclosure. Never accept mirror fields or detached JWS."
     }
   },
   "additionalProperties": false,
@@ -77,26 +77,19 @@
       "required": [
         "verification_method",
         "created_at",
-        "jws"
+        "signature"
       ],
       "properties": {
         "verification_method": {
-          "type": "string",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+          "$ref": "./string-profiles.schema.json#/$defs/verification_method"
         },
         "created_at": {
           "$ref": "#/$defs/timestamp",
           "description": "issued_at <= created_at <= verification time < expires_at."
         },
-        "jws": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$",
-          "description": "Compact detached Ed25519 JWS with a canonical unpadded base64url 64-byte signature.",
-          "allOf": [
-            {
-              "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]{85}[AQgw]$"
-            }
-          ]
+        "signature": {
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature",
+          "description": "Canonical unpadded Base64URL bare 64-byte Ed25519 signature."
         }
       },
       "additionalProperties": false

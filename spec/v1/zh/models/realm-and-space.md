@@ -156,7 +156,7 @@ genesis `purpose` 确定性投影到物化 `Realm` 的顶层只读 `purpose`（�
 v1 不定义 monolithic `ak.realm.update` 或 `realm_metadata`。实现 MUST 拒绝这些形态，
 所有实现只读写上述唯一 carrier，不得把完整 Realm create object 缓存为第二真相源。
 
-`owning_organization_ids`、`fields`、`policy_id`、`preview_policy_id`、`default_strand_id` 与 `retention_policy_id` 不构成遗漏的自由写入面：它们分别由已接受的 `ak.realm.organization` 关系、registered extension projection、`ak.policy.set`、`ak.realm.preview_policy`、`ak.realm.set_default_strand` 与 retention Policy 投影。`fields` 禁止包含 `purpose` 或 `collaboration_role`；Realm 用途唯一由签名 genesis `purpose` 投影至物化 `Realm` 顶层只读 `purpose`。producer MUST NOT 在 profile 或 policy bundle 中重复声明这些 query 字段。
+`owning_organization_ids`、`fields`、`policy_id`、`preview_policy_id`、`default_strand_id` 与 `retention_policy_id` 不构成遗漏的自由写入面：它们分别由已接受的 `ak.realm.organization` 关系、registered extension projection、`ak.policy.set`、`ak.realm.preview_policy`、`ak.realm.default_strand.set` 与 retention Policy 投影。`fields` 禁止包含 `purpose` 或 `collaboration_role`；Realm 用途唯一由签名 genesis `purpose` 投影至物化 `Realm` 顶层只读 `purpose`。producer MUST NOT 在 profile 或 policy bundle 中重复声明这些 query 字段。
 
 跨字段约束（normative）：`history_access` 只有 `since_join` 与 `all_history_for_current_members`。治理Station可在两种history_access值下接纳首个MLS Genesis，必须执行content-history.md的材料耐久及交付规则；激活后任何放宽历史范围的更新均以 `failed_precondition` 拒绝。
 

@@ -38,7 +38,8 @@ Schema id: `ak.schema.relation.v1`
 | `from_ref` | yes | `RelationEndpoint` | MUST 是合法 typed object-reference string 或完整 ActorId object。 | 起点对象/Actor/Realm 引用。 |
 | `to_ref` | yes | `RelationEndpoint` | MUST 是合法 typed object-reference string 或完整 ActorId object。 | 终点对象/Actor/Realm 引用。 |
 | `rank` | no | `string` | 见 [`../conformance/encoding.md` §9.1](../conformance/encoding.md) 的 `ak.rank.lexofractional.v1` 语法。**与 Space.rank 顶层字段对齐**——v1 把 rank 提升到顶层，`fields.rank` 在 wire 上 MUST 被拒绝（`schema_violation`），不接受双源并存。 | 有序关系（如 `contains list -> strand`）的稳定 rank。 |
-| `fields` | no | `object` | 可放 role、edge metadata；MUST NOT 包含 `rank`（已提升到顶层）。 | 关系属性。 |
+| `fields` | no | `object` | 与 `encrypted_fields` 互斥；可放 role、edge metadata，MUST NOT 包含 `rank`（已提升到顶层）；目标 Realm 生效 `ak.mls.genesis` 后禁止新写入明文 `fields`（含空对象 `{}` 或 `null`）。 | 明文关系属性（仅限未启用 MLS 的明文期）。 |
+| `encrypted_fields` | no | `EncryptedEnvelope` | 与 `fields` 互斥；引用 [`encrypted-envelope.schema.json`](../../artifacts/schemas/encrypted-envelope.schema.json)（内层 `content_type="application/vnd.arkret.relation-fields+json"`，解密后满足与 `fields` 相同的闭合对象约束且禁含 `rank`）。 | 端到端加密的关系属性信封。 |
 | `state` | no | `enum(active, tombstoned)` | `tombstoned` 同时覆盖删除与 redaction；若操作提供原因，原因保存在对应 `ak.relation.tombstone` / `ak.redaction` event 上，物化对象只保留当前状态。 | 关系状态。 |
 | `state_changed_at` | conditional | `timestamp` | `state != active` 时必填。 | 最近一次 state 转换时间。 |
 | `created_by` | yes | `ActorId` |  | 创建者。 |
@@ -50,13 +51,14 @@ Schema id: `ak.schema.relation.v1`
 
 **Relation 写入 payload（normative）**：`ak.relation.create`、`ak.relation.update`、`ak.relation.tombstone` 与同域单边改派 `ak.relation.replace` 均以 `primary_conflict_domain`（`replace` 分别携 `old_primary_conflict_domain` 与 `new_primary_conflict_domain`）作为 `relation` current state 的唯一 subject（Realm 取自 Event envelope）。Reducer MUST 按 `relation-kind-registry.json` 复算并验证该 domain：`tuple` 精确绑定 `(relation_kind, from_ref, to_ref)`，`from` 精确绑定 `(relation_kind, from_ref)`；派生 `truth_source` shape 不能直接写 Relation。调用方自报的 domain 与 payload／当前 Relation 不一致时 MUST `schema_violation` 且零写入。
 
-`create.relation` MUST 是 closed `relation_definition`，且只可包含 `relation_kind`、`from_ref`、`to_ref`、`rank`、`fields`；其中后三个 identity 字段必填，`rank`、`fields` 可选。create-time rank 的唯一签名路径和唯一投影 consumer 是 `payload.relation.rank`；`payload.rank` 不存在并 MUST 以 `schema_violation` 拒绝。完整物化 Relation 的 `schema`、`realm_id`、`id`、`effective_scope`、`state`、`state_changed_at`、`created_by`、`created_at`、`updated_by`、`updated_at` 均由 Reducer 派生或维护，不得作为 authoring input 回流。
+`create.relation`（及 `replace.relation`）MUST 是 closed `relation_definition`，只可包含 `relation_kind`、`from_ref`、`to_ref`、`rank` 及互斥二选一的可选 `fields`／`encrypted_fields`（不得同时携带 `fields` 与 `encrypted_fields`）；其中三个 identity 字段必填。create-time rank 的唯一签名路径和唯一投影 consumer 是 `payload.relation.rank`；`payload.rank` 不存在并 MUST 以 `schema_violation` 拒绝。完整物化 Relation（及 `current_relation` current state）的 `schema`、`realm_id`、`id`、`effective_scope`、`state`、`state_changed_at`、`created_by`、`created_at`、`updated_by`、`updated_at` 均由 Reducer 派生或维护，不得作为 authoring input 回流。
 
 `create.expected_commit_id` 是 `StreamCommitId | null`：domain 从未写入时必须为 `null`；当前值为 `tombstoned` 时可携其 exact revision 创建一个新的 event-derived RelationId；当前值仍为 `active` 时即使 revision 匹配也 MUST `failed_precondition`。`update` 与 `tombstone` 同时携 `relation_id` 和 exact `expected_commit_id`，Reducer MUST 验证 domain 当前值的 `id` 与 `relation_id` 相同且为 `active`。stale revision、错误 id、目标不存在／跨 Realm／已 tombstone 都 MUST `failed_precondition` 且零写入；exact replay 返回原 StreamCommit。
 
-`relation_kind`、`from_ref`、`to_ref` 共同决定主冲突域，create 后 MUST 锁定；`ak.relation.update` 只可 patch `rank`、`fields`，触及身份三字段或 `effective_scope` MUST `schema_violation`。同 Realm、同起点 `from_ref`、同 `relation_kind` 且旧新端点均属当前 Realm 本地对象或完整 `ActorId` 的直接可写边改派（如改派 `assigned_to` 负责人或重挂 `belongs_to` 父节点），使用单持久事件 `ak.relation.replace`（单 Event、单 `StreamCommit`、零读侧双槽缓冲，在 Reducer 单事务内同时校验 `old_expected_commit_id` 与 `new_expected_commit_id` 并将旧边置为 `tombstoned`、以 `retype("ak:relation:", event.event_id)` 派生新活跃 RelationId）。跨 `relation_kind`、跨 `from_ref` 或涉及跨 Realm 对象引用的改动仍须拆为先 `ak.relation.tombstone`、再 `ak.relation.create` 两次独立提交。
+`relation_kind`、`from_ref`、`to_ref` 共同决定主冲突域，create 后 MUST 锁定；`ak.relation.update` 只可 patch `rank`、明文期的 `fields`（或 `fields.<subkey>`），或对 `encrypted_fields` 执行整包密文信封替换（直接赋完整 `EncryptedEnvelope`、`{$op: "set", value: EncryptedEnvelope}` 或 `{$op: "unset"}` 清空，禁止对 `encrypted_fields.*` 子路径做明文式局部 patch），触及身份三字段或 `effective_scope` MUST `schema_violation`。同 Realm、同起点 `from_ref`、同 `relation_kind` 且旧新端点均属当前 Realm 本地对象或完整 `ActorId` 的直接可写边改派（如改派 `assigned_to` 负责人或重挂 `belongs_to` 父节点），使用单持久事件 `ak.relation.replace`（单 Event、单 `StreamCommit`、零读侧双槽缓冲，在 Reducer 单事务内同时校验 `old_expected_commit_id` 与 `new_expected_commit_id` 并将旧边置为 `tombstoned`、以 `retype("ak:relation:", event.event_id)` 派生新活跃 RelationId）。跨 `relation_kind`、跨 `from_ref` 或涉及跨 Realm 对象引用的改动仍须拆为先 `ak.relation.tombstone`、再 `ak.relation.create` 两次独立提交。
 
-`ak.relation.tombstone` 的可选 `reason` 只保留在 Event 上；接受后执行 `active → tombstoned`。
+`ak.relation.tombstone` 与 `ak.relation.replace` 的可选原因槽支持互斥的明文 `reason` 或端到端加密 `encrypted_reason`（`EncryptedEnvelope`，内层 `content_type="text/plain"`），两者不得同现，且均只保留在 Event 上、绝不复制到物化 Relation 对象；`tombstone` 接受后执行 `active → tombstoned`。
+**`ak.mls.genesis` 生效后的 E2EE 强制切流（normative）**：一旦目标 Realm 作用域上 `ak.mls.genesis` 已生效，任何新准入的 `ak.relation.create`、`ak.relation.update`、`ak.relation.replace` 与 `ak.relation.tombstone` **MUST NOT** 携带明文 `fields`（含空对象 `{}`、`fields.*` patch 或 `null`）或明文 `reason`（含空串 `""` 或 `null`）——需要携带边属性或删除／改派理由时 MUST 分别使用 `encrypted_fields` 或 `encrypted_reason`，违者由治理站在准入前零写入拒绝。消费端解密 `encrypted_fields` 或 `encrypted_reason` 后若发现内层明文违反内层 schema（如夹带 `rank` 或非法 `content_type`），按 E2EE 消费侧隔离规则抑制该内层载荷展示，不回写或否定外层已提交的 `StreamCommit`。
 物化 `state_changed_at` 与 `updated_at` 必须在同一原子写入内分别由
 [`common-fields.md` §3.3](./common-fields.md)
 的 `object_state_transition_time` 与 `object_update_time` 产出，二者均为
@@ -210,7 +212,7 @@ Realm 来自已验证 Event envelope。不同 Actor 的 `assigned_to` 因完整 
 三种写入都在治理 Station 的同一 authority-commit transaction 内先比较 payload 的 `expected_commit_id`，再原子写入 domain 当前值：
 
 - **create**：domain 从未写入时要求 `expected_commit_id = null`；若当前值已 tombstoned，要求携其 exact revision，成功后以本 create Event 派生新的 RelationId。当前值为 active 时不得用 create 覆盖；
-- **update**：要求 non-null exact revision，且 `relation_id` 等于当前 value 的 id、state 为 active；只允许修改 `rank`、`fields`；
+- **update**：要求 non-null exact revision，且 `relation_id` 等于当前 value 的 id、state 为 active；只允许修改 `rank`、明文期的 `fields` 或整包替换／清空 `encrypted_fields`（`ak.mls.genesis` 后严禁任何明文 `fields` patch）；
 - **tombstone**：要求 non-null exact revision，且 `relation_id` 等于当前 value 的 id、state 为 active；成功后保留同一 RelationId 与历史，把 state 单向置为 tombstoned。
 
 revision 不匹配、current id 不匹配、非法 lifecycle 或 active domain 上再次 create 都 MUST 以 `failed_precondition` 零写入拒绝。只有成功写入才取得 StreamCommit；字节完全相同的 Event exact replay 返回原 Commit，不再次推进 revision。失败 intent 可由客户端或部署本地拒绝审计保留，但不得伪装成 committed Relation、共享候选或 StreamCommit。

@@ -150,9 +150,9 @@ class RealmActorContractTests(unittest.TestCase):
             'ak.self.device_messages.read.list.v1',
             'ak.self.events.command.submit.v1',
             'ak.self.keys.backup.unlock_challenge.command.issue.v1',
-            'ak.self.keys.backups.command.unlock.v1',
-            'ak.self.keys.backups.read.list.v1',
-            'ak.self.keys.backups.resource.replace.v1',
+            'ak.self.keys.backup.command.unlock.v1',
+            'ak.self.keys.backup.read.list.v1',
+            'ak.self.keys.backup.resource.replace.v1',
             'ak.self.keys.keypackages.command.claim.v1',
             'ak.self.keys.keypackages.command.consume.v1',
             'ak.self.keys.keypackages.command.revoke.v1',
@@ -225,7 +225,7 @@ class RealmActorContractTests(unittest.TestCase):
         operation = "ak.peer.applet.configuration.command.submit.v1"
         registered = next(row for row in catalog["operation_registry"]["operations"]
                           if row["operation_id"] == operation)
-        self.assertEqual("schemas/applet-configuration-operations.schema.json#/$defs/response_body",
+        self.assertEqual("schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_response_body",
                          registered["response_schema_ref"])
         self.assertFalse(registered["auth_requirements"]["service_signature"]["bearer_only_allowed"])
         bundle = next(row for row in catalog["operation_registry"]["operation_bundles"]

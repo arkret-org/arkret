@@ -80,10 +80,10 @@ def check_account_data_revision_name(lint: Lint) -> None:
         _fail(lint, EVENT_SCHEMA, "signed payload must require expected_server_revision exactly once")
     if "expected_commit_id" in required or "expected_commit_id" in properties:
         _fail(lint, EVENT_SCHEMA, "legacy expected_commit_id alias is forbidden")
-    if properties.get("expected_server_revision", {}).get("type") != "integer" or properties.get(
-        "expected_server_revision", {}
-    ).get("minimum") != 0:
-        _fail(lint, EVENT_SCHEMA, "expected_server_revision must remain a non-negative integer")
+    revision_field = properties.get("expected_server_revision", {})
+    if (revision_field.get("$ref") != "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal"
+            or revision_field.get("not") != {"const": "9223372036854775807"}):
+        _fail(lint, EVENT_SCHEMA, "expected_server_revision must use the non-negative integer decimal profile with increment headroom")
     if payload.get("additionalProperties") is not False:
         _fail(lint, EVENT_SCHEMA, "signed payload must remain closed so dual fields fail before verification")
     if "source_pending_event_id" in properties:

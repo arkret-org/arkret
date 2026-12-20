@@ -448,7 +448,9 @@
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
         },
         "restored_event_count": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
         },
         "inventory_blob_ref": {
           "$ref": "./common-ids.schema.json#/$defs/blob_ref"
@@ -1068,9 +1070,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "governance_generation": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "scope_cut": {
           "$ref": "#/$defs/recovery_chat_commit_ref"
@@ -1271,9 +1271,7 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "governance_generation": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "nonce_base64url": {
           "type": "string",

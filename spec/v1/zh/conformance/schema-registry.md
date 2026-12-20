@@ -63,7 +63,7 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 - **`codes`**:可作为**顶层 service error** 返回的码，携带 `http_status` 与 `scope`（`both` / `service_call` / `delivery` / `endpoint`）。
 - **`reason_codes`**:per-item / per-decision 的**子原因**（batch item 诊断、reducer reason、auth/policy decision reason），不携带 `http_status`，由 `applies_to` 声明适用上下文。
 
-一个 token 同时扮演两种角色时（既能作顶层服务错误返回、又能作某条目的子原因），**MUST 在两个数组中各登记一次（双注册）**，两处描述 SHOULD 一致并互相点明"dual-registered"。双注册是有意设计、不是漂移；新增码若兼具两种角色，MUST 保持两侧同步。算法-agility fail-closed 四项 `unsupported_digest_algorithm` / `unsupported_signature_alg` / `unsupported_hpke_suite` / `unsupported_ciphersuite` 即按此模型对称双注册（`codes` 均 `http_status=422` / `scope=both`，且各自在 `reason_codes` 有对应 per-item 条目），确保 digest / signature / HPKE / MLS ciphersuite 四类未识别 selector 的处置在 registry 中口径一致。
+一个 token 同时扮演两种角色时（既能作顶层服务错误返回、又能作某条目的子原因），**MUST 在两个数组中各登记一次（双注册）**，两处描述 SHOULD 一致并互相点明"dual-registered"。双注册是有意设计、不是漂移；新增码若兼具两种角色，MUST 保持两侧同步。算法-agility fail-closed 四项 `unsupported_digest_algorithm` / `unsupported_signature_algorithm` / `unsupported_hpke_suite` / `unsupported_ciphersuite` 即按此模型对称双注册（`codes` 均 `http_status=422` / `scope=both`，且各自在 `reason_codes` 有对应 per-item 条目），确保 digest / signature / HPKE / MLS ciphersuite 四类未识别 selector 的处置在 registry 中口径一致。
 
 两组公开 code 还共享同一条生产者纪律。每一行 MUST 显式声明 `status=active|reserved`：
 
@@ -123,8 +123,7 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 | `ak.schema.event.v1` | Event Envelope |
 | `ak.schema.event_payload.v1` | Standard Event Payload Classes |
 | `ak.schema.cursor.v1` | Cursor |
-| `ak.schema.realm_state_snapshot.v1` | Snapshot Manifest |
-| `ak.schema.realm_state_snapshot.v1` | Authority-signed 内联 `current_state_entries[]`、per-stream visible heads 与 history floors；无独立 chunk digest |
+| `ak.schema.realm_state_snapshot.v1` | Snapshot Manifest（Authority-signed 内联 `current_state_entries[]`、per-stream visible heads 与 history floors；无独立 chunk digest） |
 | `ak.schema.grant_constraint.v1` | Grant Constraint |
 | `ak.schema.resource_selector.v1` | Resource Selector |
 | `ak.schema.identity_resolution.v1` | did_core_id/did resolution、PCR evidence 与 AuthenticatedServiceResolution |
@@ -223,11 +222,10 @@ Signal plaintext payload kind（`ak.presence` / `ak.typing` / `ak.receipt.read` 
 | --- | --- |
 | `ak.capability.grant` | Grant |
 | `ak.capability.revoke` | Revocation |
-| `ak.profile.create` | Actor profile create |
-| `ak.profile.update` | Actor profile patch |
-| `ak.profile.realm_override` | Realm-scoped profile override |
+| `ak.actor_profile.create` | Actor profile create |
+| `ak.actor_profile.update` | Actor profile patch |
+| `ak.actor_profile.realm_override` | Realm-scoped profile override |
 | `ak.audit.accessed` | Auditable access |
-| `ak.session.grant` | Session grant |
 | `ak.device.authorize` | Device authorization |
 | `ak.device.revoke` | Device revocation |
 
@@ -283,7 +281,7 @@ OpenAPI DTO MAY 使用 `additionalProperties: false`。若 DTO 内嵌 canonical 
 
 - reserved 算法行翻为 active 前，MUST 先发布包含该值的新 schema 版本、更新 profile `required_schemas` / capability negotiation，并满足 registry 的全部 activation requirements；旧 schema 的 enum 与签名字节保持不变。
 - producer 只有在对端声明新 schema 版本与相应算法 profile 后才可发送新 selector。旧 schema receiver 拒绝该新值是合规的版本协商结果。
-- 已选定 schema 版本后，selector 不在该版本 enum 内时，receiver MUST fail closed。对已知算法 selector 字段，错误映射优先使用对应稳定码 `unsupported_digest_algorithm` / `unsupported_signature_alg` / `unsupported_hpke_suite` / `unsupported_ciphersuite`；对象其它闭集 enum 违例仍使用 `schema_violation`。预解析器 MAY 保留原始字符串用于形成该错误，但不得把 Unknown 变体交给 reducer 或密码学库执行。
+- 已选定 schema 版本后，selector 不在该版本 enum 内时，receiver MUST fail closed。对已知算法 selector 字段，错误映射优先使用对应稳定码 `unsupported_digest_algorithm` / `unsupported_signature_algorithm` / `unsupported_hpke_suite` / `unsupported_ciphersuite`；对象其它闭集 enum 违例仍使用 `schema_violation`。预解析器 MAY 保留原始字符串用于形成该错误，但不得把 Unknown 变体交给 reducer 或密码学库执行。
 - SDK/codegen 对这些 selector MUST 生成 per-schema-version 的封闭类型；可在 transport diagnostic 层提供 `Unknown(String)` 以承载稳定错误，但该值不得构造为已通过 schema 验证的 canonical object。registry consumer 不得把"registry 中 active"误解为"所有旧 schema 自动接受"。
 
 **c. `status` 字段纪律**——`schema-registry.json` 的 schema 条目只允许 `active`；未知或非 active 状态一律 fail closed，不存在为了旧数据解析而保留的 schema 行。省略 `status` 的 source row按 `active` 解释；新增或修改 schema 行 MUST 显式写出 `status`。其它 registry 若定义 `profile_extension` 等状态，只在其自身 closed contract 内有效，不得套用到 schema registry。

@@ -21,14 +21,8 @@
       "initial_resolution",
       "validated_at"
     ],
-    "ak.gate.account.erasure_request.command.create.v1": [
-      "reason_code"
-    ],
     "ak.gate.account.device_pairing.command.claim_code.v1": [
       "device_binding"
-    ],
-    "ak.open.device_pairing.read.resolve.v1": [
-      "hpke_key"
     ],
     "ak.open.principal.resolution.resource.get.v1": [
       "principal_control_realm_id"
@@ -81,7 +75,7 @@
     "ak.self.invite_locator.command.issue.v1": [
       "account_id"
     ],
-    "ak.self.keys.backups.resource.replace.v1": [
+    "ak.self.keys.backup.resource.replace.v1": [
       "archive_revision",
       "native_source"
     ],

@@ -693,6 +693,76 @@
       ]
     }
   },
+  "authority_signature_rules": {
+    "ak.agent.action_approve": {
+      "match": "always"
+    },
+    "ak.agent.interaction.set": {
+      "match": "always",
+      "fields": [
+        "interaction_mode"
+      ]
+    },
+    "ak.call.recording.start": {
+      "match": "always",
+      "fields": [
+        "capture_kind"
+      ]
+    },
+    "ak.call.state": {
+      "match": "any_present",
+      "fields": [
+        "recording_transition",
+        "transcript_transition",
+        "moderation_delta"
+      ]
+    },
+    "ak.capability.grant": {
+      "match": "always"
+    },
+    "ak.capability.relinquish": {
+      "match": "always"
+    },
+    "ak.capability.revoke": {
+      "match": "always"
+    },
+    "ak.member.state": {
+      "match": "always"
+    },
+    "ak.mls.commit": {
+      "match": "revision_advanced",
+      "fields": [
+        "covers_key_access_revision"
+      ]
+    },
+    "ak.mls.genesis": {
+      "match": "always"
+    },
+    "ak.policy.action": {
+      "match": "always"
+    },
+    "ak.policy.set": {
+      "match": "always"
+    },
+    "ak.realm.authority.reset": {
+      "match": "always"
+    },
+    "ak.realm.governance_station.change": {
+      "match": "always"
+    },
+    "ak.realm.media_service": {
+      "match": "always"
+    },
+    "ak.realm.owner.transfer": {
+      "match": "always"
+    },
+    "ak.realm.plaintext_visible_services": {
+      "match": "always"
+    },
+    "ak.realm.policy_bundle": {
+      "match": "always"
+    }
+  },
   "event_kinds": [
     {
       "event_kind": "ak.account_data.set",
@@ -701,7 +771,7 @@
       "verb_form": "base",
       "wire_scope": "actor_private_event",
       "reducer_input": false,
-      "payload": "Actor-private account data update. The closed signed payload carries the integer expected_server_revision for server_revision_cas; expected_commit_id is the distinct shared-result source Commit ID and is not an alias.",
+      "payload": "Actor-private account data update. The closed signed payload carries expected_server_revision as a canonical nonnegative_int64_decimal string for server_revision_cas; expected_commit_id is the distinct shared-result source Commit ID and is not an alias.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/account_data_set_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -738,6 +808,54 @@
           },
           "value_schema_ref": "schemas/event-payload.schema.json#/$defs/agent_action_approve_payload",
           "notes": "authz/constraint-schema.md section 9.2.6. approval_id selects the immutable confirmation record. Before this write the reducer verifies controller authority, exact Agent, accepted action-request and approved_event_id binding, covering StreamCommit committed_at <= payload.expires_at (inclusive, zero tolerance; envelope created_at and Station-local time are never compared; a late confirmation fails with generic failed_precondition without a dedicated reason and allocates no nonce), and uniqueness of (envelope.actor_id, payload.approval_nonce). The approved Event's own publication gate applies the same inclusive comparison to its covering committed_at; a late Event is treated as lacking a valid confirmation and fails with claim_required reason approval_required and zero writes. Exact replay returns the original Commit and outcome without re-judging expiry; nonce reuse for different bytes fails with approval_nonce_reused and writes nothing."
+        },
+        {
+          "state_family": "agent_action_request_decision",
+          "condition": {
+            "kind": "field_present",
+            "field": "payload.request_id"
+          },
+          "state_selector": {
+            "kind": "composite",
+            "components": [
+              {
+                "kind": "canonical_json",
+                "field": "envelope.actor_id"
+              },
+              "envelope.scope_ref.realm_id",
+              "payload.request_id"
+            ]
+          },
+          "state_projection": {
+            "kind": "set",
+            "value_projection": {
+              "kind": "object",
+              "members": [
+                {
+                  "name": "request_event_id",
+                  "derivation": "home_attested_request_event_id"
+                },
+                {
+                  "name": "decision",
+                  "literal": "approved"
+                },
+                {
+                  "name": "approve_event_id",
+                  "envelope_field": "event_id"
+                },
+                {
+                  "name": "commit_id",
+                  "derivation": "accepting_stream_commit_id"
+                },
+                {
+                  "name": "committed_at",
+                  "derivation": "accepting_stream_committed_at"
+                }
+              ]
+            }
+          },
+          "value_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_action_request_decision",
+          "notes": "authz/constraint-schema.md section 9.2.6. Present iff payload.request_id is present (accompanied by a verified HomeRequestDescriptorAttestation supplying request_event_id); direct pre-authored Event confirmations without payload.request_id write only agent_action_approval. Expired unsettled requests may also be closed into closed_expired via ak.{self,peer}.agent.action_request.command.settle.v1."
         }
       ]
     },
@@ -1994,8 +2112,12 @@
                   "field": "payload.scopes"
                 },
                 {
-                  "name": "applet_id",
-                  "field": "payload.applet_id"
+                  "name": "account_generation_certificate",
+                  "field": "payload.account_generation_certificate"
+                },
+                {
+                  "name": "endpoint_capability_certificate",
+                  "field": "payload.endpoint_capability_certificate"
                 },
                 {
                   "name": "recovery_session_id",
@@ -2021,7 +2143,7 @@
             }
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/device_authorization_value",
-          "notes": "Unconditional whole-value replacement of one device's current authorization inside its principal control Realm. crypto-media/device-lifecycle.md 5.5.1 fixes this member list and says what is deliberately NOT in it. device_status is absent because 5.5.3 makes the lifecycle axis a read-side fold: two of its edges (revocation_pending to revoked, and the clearing of pending) are decided by the committed command result of the covering StreamCommit, so a stored axis would have to register a state machine with only inbound edges. attested_at and the attestation's own expires_at are absent because the section 8.2 device_projection_attestation is a DOWNSTREAM signed projection of this result plus the device_generation result, and 5.5.1 forbids letting its freshness coordinates define the stored value. authorization_window is not a member either: it is the paired presentation of not_before and expires_at. authorized_device_generation is a plain payload copy and NOT a derivation, which is the whole point of 5.5.2 -- the two derivation vocabularies admit only pure functions of this Event plus the two authority-root successor counters an expected_state_digest freezes, and this Event has no such CAS, so a pre-state read here could not be guaranteed to agree across implementations. device_authorize_event_id is the one non-payload member and the envelope is its only legal source. The selector is the device_id alone: the PCR already fixes the account.",
+          "notes": "Unconditional whole-value replacement of one device's current authorization inside its principal control Realm. crypto-media/device-lifecycle.md 5.5.1 fixes this member list and says what is deliberately NOT in it. device_status is absent because 5.5.3 makes the lifecycle axis a read-side fold: two of its edges (revocation_pending to revoked, and the clearing of pending) are decided by the committed command result of the covering StreamCommit, so a stored axis would have to register a state machine with only inbound edges. attested_at and the attestation's own expires_at are absent because the section 8.2 endpoint_liveness_attestation is a DOWNSTREAM signed projection of this result plus the device_generation result, and 5.5.1 forbids letting its freshness coordinates define the stored value. authorization_window is not a member either: it is the paired presentation of not_before and expires_at. authorized_device_generation is a plain payload copy and NOT a derivation, which is the whole point of 5.5.2 -- the two derivation vocabularies admit only pure functions of this Event plus the two authority-root successor counters an expected_state_digest freezes, and this Event has no such CAS, so a pre-state read here could not be guaranteed to agree across implementations. device_authorize_event_id is the one non-payload member and the envelope is its only legal source. The selector is the device_id alone: the PCR already fixes the account.",
           "condition": {
             "kind": "field_equals",
             "field": "envelope.actor_id.kind",
@@ -2717,6 +2839,10 @@
                 {
                   "name": "create_event_id",
                   "envelope_field": "event_id"
+                },
+                {
+                  "name": "expires_at",
+                  "field": "payload.expires_at"
                 }
               ]
             }
@@ -2868,8 +2994,8 @@
                   "field": "payload.active_series_id"
                 },
                 {
-                  "name": "series_pointer_version",
-                  "field": "payload.series_pointer_version"
+                  "name": "series_pointer_revision",
+                  "field": "payload.series_pointer_revision"
                 },
                 {
                   "name": "manager_ref",
@@ -2934,7 +3060,7 @@
       "wire_scope": "durable_event",
       "reducer_input": true,
       "admission": "self_authored_proof",
-      "payload": "Realm-scoped MemberIdentity segment replacement event. Append-only log entry that may supersede prior ak.member.identity.update events via payload.replaces[] without overloading ak.profile.update patch semantics. The event always enters the append-only log: proof and replacement validation are consumption/verification-surface semantics, not reducer rejection. When the MemberIdentity proof fails validation (payload_digest mismatch, signature failure, or verification_method not controlled by subject_id), receivers surface reason=member_identity_proof_invalid and MUST NOT promote the event to a verified display identity. When a replaces[] entry payload_digest or (realm_id, member_actor_id, segment) does not match, only that replacement edge is invalid (surface member_identity_replacement_digest_mismatch); receivers MUST NOT remove the referenced event from the effective set on that basis. Only the optional expected_state_digest guard retains reducer semantics: when expected_state_digest does not equal the current effective-set digest, the server/reducer MUST reject or quarantine the event with reason=member_identity_state_mismatch. See zh/sync/client-sync.md §8.1.",
+      "payload": "Realm-scoped MemberIdentity segment replacement event. Append-only log entry that may supersede prior ak.member.identity.update events via payload.replaces[] without overloading ak.actor_profile.update patch semantics. The event always enters the append-only log: proof and replacement validation are consumption/verification-surface semantics, not reducer rejection. When the MemberIdentity proof fails validation (payload_digest mismatch, signature failure, or verification_method not controlled by subject_id), receivers surface reason=member_identity_proof_invalid and MUST NOT promote the event to a verified display identity. When a replaces[] entry payload_digest or (realm_id, member_actor_id, segment) does not match, only that replacement edge is invalid (surface member_identity_replacement_digest_mismatch); receivers MUST NOT remove the referenced event from the effective set on that basis. Only the optional expected_state_digest guard retains reducer semantics: when expected_state_digest does not equal the current effective-set digest, the server/reducer MUST reject or quarantine the event with reason=member_identity_state_mismatch. See zh/sync/client-sync.md §8.1.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/member_identity_update_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -3653,7 +3779,7 @@
       }
     },
     {
-      "event_kind": "ak.profile.create",
+      "event_kind": "ak.actor_profile.create",
       "category": "profile",
       "status": "active",
       "verb_form": "base",
@@ -3803,7 +3929,7 @@
       ]
     },
     {
-      "event_kind": "ak.profile.realm_override",
+      "event_kind": "ak.actor_profile.realm_override",
       "category": "profile",
       "status": "active",
       "verb_form": "not_applicable",
@@ -3838,7 +3964,7 @@
       ]
     },
     {
-      "event_kind": "ak.profile.update",
+      "event_kind": "ak.actor_profile.update",
       "category": "profile",
       "status": "active",
       "verb_form": "base",
@@ -5264,7 +5390,7 @@
               "const": "active"
             }
           },
-          "notes": "The subject is derived from the complete Agent account ActorId and MUST be reused by ak.self.agent.pause / ak.self.agent.resume / ak.self.agent.deactivate; the lifecycle payload carries no agent_id mirror."
+          "notes": "The subject is derived from the complete Agent account ActorId and MUST be reused by ak.agent.pause / ak.agent.resume / ak.agent.deactivate; the lifecycle payload carries no agent_id mirror."
         },
         {
           "state_family": "realm_history_access",
@@ -6028,13 +6154,13 @@
       }
     },
     {
-      "event_kind": "ak.realm.set_default_strand",
+      "event_kind": "ak.realm.default_strand.set",
       "category": "realm",
       "status": "active",
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Sets, changes, or actively clears the Realm's authoritative default discussion Strand pointer. payload = {realm_id, strand_id, expected_default_strand_id?, reason?}; strand_id is required and takes either a projected active StrandId in this Realm or explicit JSON null to clear the default pointer (omitting strand_id is schema_violation). Reducer evaluates expected_default_strand_id and strand_id separately under the same transaction lock: indeterminate prior state fails with revision_unavailable; omitting expected_default_strand_id matches only confirmed never-written; explicit null matches never-written or cleared; a non-null StrandId must equal the current pointer. For non-null strand_id, the target MUST be an already projected active Strand in this Realm (unprojected, archived, or redacted targets reject with failed_precondition); archiving an already-selected default Strand retains the pointer and allows clearing to null without allowing archived re-selection. Every accepted new event produces a StreamCommit and advances pointer revision, including same-value and null-to-null writes; exact Event replay returns the original outcome with zero new Commits. Strand-side default_strand is a derived marker (strand_id == realm.default_strand_id), never independent storage. Authorization is the standard Realm-admin gate (hold ak.realm.admin, or the same-name action ak.realm.set_default_strand).",
+      "payload": "Sets, changes, or actively clears the Realm's authoritative default discussion Strand pointer. payload = {realm_id, strand_id, expected_default_strand_id?, reason?}; strand_id is required and takes either a projected active StrandId in this Realm or explicit JSON null to clear the default pointer (omitting strand_id is schema_violation). Reducer evaluates expected_default_strand_id and strand_id separately under the same transaction lock: indeterminate prior state fails with revision_unavailable; omitting expected_default_strand_id matches only confirmed never-written; explicit null matches never-written or cleared; a non-null StrandId must equal the current pointer. For non-null strand_id, the target MUST be an already projected active Strand in this Realm (unprojected, archived, or redacted targets reject with failed_precondition); archiving an already-selected default Strand retains the pointer and allows clearing to null without allowing archived re-selection. Every accepted new event produces a StreamCommit and advances pointer revision, including same-value and null-to-null writes; exact Event replay returns the original outcome with zero new Commits. Strand-side default_strand is a derived marker (strand_id == realm.default_strand_id), never independent storage. Authorization is the standard Realm-admin gate (hold ak.realm.admin, or the same-name action ak.realm.default_strand.set).",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_set_default_strand_payload",
       "state_writes": [
         {
@@ -6657,7 +6783,8 @@
             },
             "allowed_paths": [
               "rank",
-              "fields"
+              "fields",
+              "encrypted_fields"
             ]
           },
           "derived_members": [
@@ -6791,7 +6918,7 @@
       ]
     },
     {
-      "event_kind": "ak.self.agent.deactivate",
+      "event_kind": "ak.agent.deactivate",
       "category": "agent",
       "status": "active",
       "verb_form": "base",
@@ -6847,7 +6974,7 @@
       }
     },
     {
-      "event_kind": "ak.self.agent.pause",
+      "event_kind": "ak.agent.pause",
       "category": "agent",
       "status": "active",
       "verb_form": "base",
@@ -6903,7 +7030,7 @@
       }
     },
     {
-      "event_kind": "ak.self.agent.resume",
+      "event_kind": "ak.agent.resume",
       "category": "agent",
       "status": "active",
       "verb_form": "base",
@@ -6950,7 +7077,7 @@
               "const": "active"
             }
           },
-          "notes": "identity/account-lifecycle.md section 9.1 fixes the edge as paused to active, and requires the reducer to re-check controller, agent, key, capability, Realm policy and accountability grant before it is taken. from is read from payload.expected_status (const paused). The subject is the same canonical composite over the complete Agent account ActorId that the ak.realm.create genesis write uses (identity/key-management.md section 3.6.3)."
+          "notes": "identity/account-lifecycle.md section 9.1 fixes the edge as paused to active, requiring the Agent PCR, current controller write authority, nonterminal Agent and valid controller/accountability parent gate. Child authority and Realm readiness are checked at action time only. from is read from payload.expected_status (const paused). The subject is the same canonical composite over the complete Agent account ActorId that the ak.realm.create genesis write uses (identity/key-management.md section 3.6.3)."
         }
       ],
       "id_source": "not_an_object_id",
@@ -10056,7 +10183,7 @@
         ]
       },
       {
-        "event_kind": "ak.profile.create",
+        "event_kind": "ak.actor_profile.create",
         "exposures": [
           {
             "carrier": "exact_event",
@@ -10121,7 +10248,7 @@
         ]
       },
       {
-        "event_kind": "ak.profile.update",
+        "event_kind": "ak.actor_profile.update",
         "exposures": [
           {
             "carrier": "exact_event",
@@ -10335,7 +10462,7 @@
         ]
       },
       {
-        "event_kind": "ak.self.agent.deactivate",
+        "event_kind": "ak.agent.deactivate",
         "exposures": [
           {
             "carrier": "exact_event",
@@ -10388,7 +10515,7 @@
         ]
       },
       {
-        "event_kind": "ak.self.agent.pause",
+        "event_kind": "ak.agent.pause",
         "exposures": [
           {
             "carrier": "exact_event",
@@ -10441,7 +10568,7 @@
         ]
       },
       {
-        "event_kind": "ak.self.agent.resume",
+        "event_kind": "ak.agent.resume",
         "exposures": [
           {
             "carrier": "exact_event",
@@ -10573,14 +10700,20 @@
       ],
       "extension": [
         "ak.account_data.set",
+        "ak.actor_profile.create",
+        "ak.actor_profile.realm_override",
+        "ak.actor_profile.update",
         "ak.agent.action_approve",
         "ak.agent.action_reject",
         "ak.agent.action_request",
+        "ak.agent.deactivate",
         "ak.agent.interaction.set",
         "ak.agent.key.authorize",
         "ak.agent.key.revoke",
         "ak.agent.participation.set",
+        "ak.agent.pause",
         "ak.agent.provision",
+        "ak.agent.resume",
         "ak.applet.bridge_error",
         "ak.applet.registration",
         "ak.call.create",
@@ -10600,9 +10733,6 @@
         "ak.moderation.decision.lift",
         "ak.moderation.review.resolve",
         "ak.poll.close",
-        "ak.profile.create",
-        "ak.profile.realm_override",
-        "ak.profile.update",
         "ak.read_cursor.advance",
         "ak.realm.actor.control.reset",
         "ak.realm.actor.control.update",
@@ -10614,6 +10744,7 @@
         "ak.realm.actor.status.set",
         "ak.realm.alias",
         "ak.realm.asset_privacy_policy",
+        "ak.realm.default_strand.set",
         "ak.realm.discovery",
         "ak.realm.ghost.create",
         "ak.realm.ghost.profile.update",
@@ -10623,12 +10754,8 @@
         "ak.realm.preview_policy",
         "ak.realm.schema",
         "ak.realm.search_policy",
-        "ak.realm.set_default_strand",
         "ak.rsvp.set",
         "ak.scope.read_receipt_policy",
-        "ak.self.agent.deactivate",
-        "ak.self.agent.pause",
-        "ak.self.agent.resume",
         "ak.sidecar.audience.confirm",
         "ak.sidecar.context.attach",
         "ak.sidecar.endpoint.confirm",

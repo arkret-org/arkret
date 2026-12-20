@@ -94,7 +94,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         receipt = self.cases['rejoin_join_signed_receipt']['instance']
         self.assertEqual(receipt['reservation']['join_event_id'],ref)
         submission = dict(event=event, mls_join_admission_receipt=receipt,
-                          membership_compensation_delegation=fixture('mls-roster-authority')['reserved_member_delegation'])
+                          mls_join_timeout_compensation=fixture('mls-roster-authority')['reserved_timeout_compensation'])
         def validator(doc, fragment):
             return Draft202012Validator({'$ref': 'https://arkret.org/v1/schemas/'
                                         +doc+'.schema.json#/$defs/'+fragment},registry=self.registry)
@@ -221,7 +221,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
                                     dict(event=event, reservation=reservation, commitment=commitment,
                                          claim_request_id=self.claims['request']['claim_request_id'])))
             submission = dict(event=event, mls_join_admission_receipt=receipt,
-                              membership_compensation_delegation=case['delegation'])
+                              mls_join_timeout_compensation=case['timeout_compensation'])
             for branch in ('self_submit_request_body', 'peer_submit_request_body/properties/event_submission'):
                 self.assertTrue(accepts('authority-commit-operations', branch, submission))
                 mixed = deepcopy(submission)
@@ -263,19 +263,32 @@ class AdmissionAndFinalityTests(unittest.TestCase):
     def test_correctly_signed_wrong_target_rejected(self):
         record = self.claims['outcome']['claim_outcome']['claims'][0]
         projection = self.claims['world']['target_device_projection']
-        native = projection['attestation']
-        proof = projection['proof']
-        binding = {k:v for k,v in native.items() if k not in ('authorization_window', 'endpoint_auth_bundle_id')}
-        binding.update(context='ak.device_projection_attestation_proof.v1',
-                       payload_digest='sha256:'+hashlib.sha256(jcs({'attestation':native})).hexdigest(),
-                       verification_method=proof['verification_method'],created_at=native['attested_at'])
-        self.assertEqual(proof['jws'], detached_jws(bytes(range(32,64)),binding)['jws'])
-        self.assertEqual(native['account_id'],record['actor_id']['account_id'])
-        self.assertEqual(native['device_id'],record['device_id'])
-        leaf_key = base64.urlsafe_b64decode(record['claim_attestation']['leaf_signature_key_base64url']+'=')
-        self.assertEqual(native['device_signing_key_did'],'did:key:'+ed25519_multikey(leaf_key))
-        self.assertEqual(native['endpoint_auth_bundle_id'], record['claim_attestation']['endpoint_auth_bundle_id'])
-        native_auth = native['device_authorize_event_id']
+        if 'attestation' in projection:
+            native = projection['attestation']
+            proof = projection['proof']
+            binding = {k:v for k,v in native.items() if k not in ('authorization_window', 'endpoint_bundle_id')}
+            binding.update(context='ak.device_projection_attestation_proof.v1',
+                           payload_digest='sha256:'+hashlib.sha256(jcs({'attestation':native})).hexdigest(),
+                           verification_method=proof['verification_method'],created_at=native['attested_at'])
+            if 'signature' in proof:
+                sig_bytes = Ed25519PrivateKey.from_private_bytes(bytes(range(32,64))).sign(jcs(binding))
+                self.assertEqual(proof['signature'], b64(sig_bytes))
+            else:
+                self.assertEqual(proof['jws'], detached_jws(bytes(range(32,64)),binding)['jws'])
+            self.assertEqual(native['account_id'],record['actor_id']['account_id'])
+            self.assertEqual(native['device_id'],record['device_id'])
+            leaf_key = base64.urlsafe_b64decode(record['claim_attestation']['leaf_signature_key_base64url']+'=')
+            self.assertEqual(native['device_signing_key_did'],'did:key:'+ed25519_multikey(leaf_key))
+            self.assertEqual(native['endpoint_bundle_id'], record['claim_attestation']['endpoint_bundle_id'])
+            native_auth = native['device_authorize_event_id']
+        else:
+            unsigned_liveness = {k: v for k, v in projection.items() if k != 'signature'}
+            sig_bytes = Ed25519PrivateKey.from_private_bytes(bytes(range(32, 64))).sign(
+                b'ak.endpoint_liveness_attestation.v1\n' + jcs(unsigned_liveness)
+            )
+            self.assertEqual(projection['signature'], b64(sig_bytes))
+            self.assertEqual(projection['endpoint_bundle_id'], record['claim_attestation']['endpoint_bundle_id'])
+            native_auth = projection['device_authorize_event_id']
         self.assertNotEqual(native_auth, self.claims['request']['requester_authorization']['device_authorize_event_id'])
         for value, matches in [(record['claim_attestation'], True),
                                (self.claims['wrong_target_signed_attestation'], False)]:

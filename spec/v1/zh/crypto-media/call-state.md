@@ -413,7 +413,13 @@ pending 复制 Start 的 key_ref 和 retention，附完整 Start EventId。产�
 
 发端仅按 §5.3.1 中本用途的 label 与服务分支完整 canonical Context 导出恰好 32 bytes 的单段 DEK。受保护的交付 MUST 将双方身份、上述精确段绑定及其有效期限与 DEK 整体绑定；期限不得超出相关授权窗口。收端在接受和使用前重核上述绑定、当前资格及期限；不能确认则拒绝，不交付或使用替代密钥。不得交付 frame key、MLS 私态、可重用 exporter 或任意 label/context 请求能力。密钥不得进入日志、遥测、公开 Event／Blob 元数据或转给非指派服务；仅在本段获准使用期间秘密保管，结束后销毁。
 
+开段、换 Epoch 和每次交付前，发端 MUST 在现有活跃同步连接的连续已验水位上核对 G 原签策略与 `ak.call.recording.start` 的提交、捕获服务、段和 Epoch。旧原签不能覆盖更晚提交。有效期内以既有同步连接处理停段、失权和换代，不增加周期性续签请求。
+
+断连、同步缺口或无法确认该水位时，发端 MUST 同时关闭录制专用媒体发送与密钥交付，清除该分支的待发、重传和编码缓冲。发送线程实际写出前须排除暂停前已出队的旧任务。暂停期间不得积压或补送录制数据，不影响独立获准的会议媒体。重连后先追平并重验，仍是有效的原段、服务和 Epoch 才能从新采样恢复，否则按已接纳的新状态停段或重新开段。正常封存期限只允许处理停段前已合法取得的数据；已知撤权优先，转移不得重置期限。
+
 首次交付必须发生在原段仍获准采集时。重试仅在同一有效窗口和相同的原始绑定下幂等重交原 DEK，不重新派生为另一段、不延长窗口，也不复活旧资格。任一项失配、过期、撤权或授权截点变化后不得首次交付或重交；已合法取得的原密钥仅可在 §5 的独立终结条件允许时用于封存已经合法采集的原段，不得继续捕获或用于新段。交付本身不授予 Blob 上传、读取、采集或 Ready 发布权限，不替代原 Start、原生产者签名、原授权持续有效和现行发布准入。该 DEK 不能用于解密 SFrame；播放、解码或向 Egress 提供明文仍需独立满足现行媒体授权。不得把入会令牌、已有 frame key 交付授权、生产者签名密钥或仅有 TLS 当作本段 DEK 交付授权。
+
+持钥端必须使用 RFC 9180 Base 模式，以 X25519、HKDF-SHA256 和 ChaCha20-Poly1305 封装单段密钥，收件公钥仅取当前指派服务已验证的 `keyAgreement` 方法。`info` 为 `ak.rtc_capture_dek_handoff.v1` 的 UTF-8 字节。AAD 仅取 `{service_id, recipient_key_id, capture_kind, scope_ref, call_id, focus_id, recording_id, start_event_id, start_commit_id, policy_revision, mls_epoch}` 的 JCS 字节。`recipient_key_id` 为方法 DID URL，`mls_epoch` 为 uint64 规范十进制字符串，策略修订沿用原正整数。封装结果为 32 字节 `enc` 与 48 字节 AEAD 密文顺序拼接的无填充 base64url。交付签名必须覆盖上述绑定、封装结果、发端身份与原有效期限。双方从已验证的原件独立复算，禁止依赖未认证的 AAD。Cadra 按 `(call_id, capture_kind, recording_id, mls_epoch)` 幂等接收，异绑定或异钥拒绝。仅在验签、时效、当前同步水位、原 Start 与服务资格全部通过后才能启用采集。
 
 本节不定义新的公开 wire、路由、签名域或 grant；部署无法证明上述内部交付成立时不得启用由服务生成的捕获；其他既有捕获路径不受影响。
 

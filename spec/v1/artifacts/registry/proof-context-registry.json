@@ -314,17 +314,23 @@
     {
       "context": "ak.key_backup_delete_proof.v1",
       "object_family": "key_backup_delete_authority",
-      "consumer_operation": "ak.self.keys.backups.command.erase.v1",
+      "consumer_operation": "ak.self.keys.backup.command.erase.v1",
       "binding_fields": [
         "payload_digest",
         "operation",
         "authority_branch",
-        "recovery_session_id?",
         "min_device_count?",
+        "recovery_service_id?",
         "request_id",
         "account_id",
         "backup_id",
-        "reason",
+        "tail_backup_id",
+        "policy_authority_commit_ref",
+        "root_authority_commit_ref",
+        "active_series_id",
+        "series_pointer_revision",
+        "series_tail_mutation_revision",
+        "reason?",
         "challenge_id",
         "challenge",
         "audience",
@@ -337,7 +343,7 @@
       "injected_fields": [
         {
           "field": "authority_branch",
-          "source": "closed proof.kind discriminator (recovery_unlock, device_quorum, or trusted_recovery_service)"
+          "source": "closed proof.kind discriminator (recovery_unlock, device_quorum, did_root, or trusted_recovery_service)"
         }
       ],
       "defined_in": "zh/identity/key-management.md",
@@ -500,41 +506,6 @@
       ],
       "defined_in": "zh/identity/identity-did.md",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationReceipt",
-      "preimage_construction": "jcs_binding_object",
-      "prefix_form": "detached_jws_or_ed25519_bare_signature",
-      "signature_algorithm": "Ed25519",
-      "signature_encoding": "unpadded_base64url_64bytes"
-    },
-    {
-      "context": "ak.device_projection_attestation_proof.v1",
-      "object_family": "device_projection_attestation",
-      "binding_fields": [
-        "payload_digest",
-        "account_id",
-        "device_id",
-        "device_signing_key_did",
-        "hpke_key",
-        "device_authorize_event_id",
-        "authorized_device_generation",
-        "device_status",
-        "attested_at",
-        "expires_at",
-        "owner_transfer_acceptance_intent_digest",
-        "verification_method",
-        "created_at"
-      ],
-      "defined_in": "zh/crypto-media/device-lifecycle.md",
-      "schema_ref": "schemas/keys-operations.schema.json#/$defs/device_projection_attestation",
-      "injected_fields": [
-        {
-          "field": "payload_digest",
-          "source": "sha256(RFC8785_JCS(device_projection_attestation with proof omitted))"
-        }
-      ],
-      "transcript_schema_refs": [
-        "schemas/keys-operations.schema.json#/$defs/device_projection_attestation",
-        "schemas/keys-operations.schema.json#/$defs/forward_device_projection_attestation"
-      ],
       "preimage_construction": "jcs_binding_object",
       "prefix_form": "detached_jws_or_ed25519_bare_signature",
       "signature_algorithm": "Ed25519",
@@ -714,7 +685,6 @@
         "payload_digest",
         "registration_id",
         "push_target_id",
-        "device_id",
         "state",
         "request_digest",
         "source_station_id",
@@ -841,6 +811,46 @@
       ],
       "preimage_construction": "jcs_binding_object",
       "prefix_form": "detached_jws_or_ed25519_bare_signature",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
+    },
+    {
+      "context": "ak.account_erasure_recover_proof.v1",
+      "object_family": "account_erasure_recover",
+      "binding_fields": [
+        "purpose",
+        "target_service_id",
+        "account_id",
+        "request_id",
+        "issued_at"
+      ],
+      "defined_in": "zh/identity/account-lifecycle.md",
+      "schema_ref": "schemas/account-operations.schema.json#/$defs/account_erasure_recover_request_body",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(context + LF)",
+      "signature_algorithm": "Ed25519",
+      "signature_encoding": "unpadded_base64url_64bytes"
+    },
+    {
+      "context": "ak.agent_action_request_attestation.v1",
+      "object_family": "home_request_descriptor_attestation",
+      "binding_fields": [
+        "home_station_id",
+        "controller_account_id",
+        "agent_id",
+        "target_realm_id",
+        "request_id",
+        "request_event_id",
+        "request_canonical_digest",
+        "proposed_action",
+        "target_descriptor",
+        "request_expires_at",
+        "verification_method"
+      ],
+      "defined_in": "zh/authz/constraint-schema.md",
+      "schema_ref": "schemas/agent-operations.schema.json#/$defs/home_request_descriptor_attestation",
+      "preimage_construction": "domain_prefixed_jcs",
+      "prefix_form": "UTF8(context + LF)",
       "signature_algorithm": "Ed25519",
       "signature_encoding": "unpadded_base64url_64bytes"
     }
@@ -1011,16 +1021,16 @@
         }
       ],
       "preimage_construction": "jcs_binding_object",
-      "prefix_form": "detached_jws",
+      "prefix_form": "ed25519_bare_signature",
       "signature_algorithm": "Ed25519",
-      "signature_encoding": "detached_jws",
+      "signature_encoding": "unpadded_base64url_64bytes",
       "transcript_schema_refs": [
         "schemas/agent-requested-scope-disclosure.schema.json#/$defs/disclosure_proof"
       ],
       "transcript_descriptor": {
         "domain": "ak.agent_requested_scope_disclosure_proof.v1",
         "carrier_schema_ref": "schemas/agent-requested-scope-disclosure.schema.json",
-        "proof_field_path": "/proofs/0/jws",
+        "proof_field_path": "/proofs/0/signature",
         "stripped_fields": [
           "/proofs"
         ],
@@ -1035,7 +1045,7 @@
           "verification_method": "/proofs/0/verification_method",
           "created_at": "/proofs/0/created_at"
         },
-        "preimage_encoding": "detached_jws_jcs",
+        "preimage_encoding": "jcs_binding_object",
         "allowed_algorithms": [
           "Ed25519"
         ],
@@ -2366,7 +2376,7 @@
       "domain": "ak.applet.configuration_outcome.v1",
       "object_family": "applet_execution_outcome",
       "primitive": "detached_signature",
-      "schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/execution_response_body",
+      "schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_execution_response_body",
       "binding_fields": [
         "request_id",
         "intent_digest",
@@ -2389,7 +2399,7 @@
       "preimage_construction": "domain_prefixed_jcs",
       "transcript_descriptor": {
         "domain": "ak.applet.configuration_outcome.v1",
-        "carrier_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/execution_response_body",
+        "carrier_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_execution_response_body",
         "proof_field_path": "/proof",
         "stripped_fields": [
           "/proof"
@@ -4216,14 +4226,14 @@
         "issued_at"
       ],
       "defined_in": "zh/crypto-media/device-lifecycle.md",
-      "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/account_generation_cert",
+      "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/account_generation_certificate",
       "preimage_construction": "domain_prefixed_jcs",
       "prefix_form": "UTF8(domain + LF)",
       "signature_algorithm": "Ed25519",
       "signature_encoding": "unpadded_base64url_64bytes",
       "transcript_descriptor": {
         "domain": "ak.endpoint_auth.generation_anchor_pop.v1",
-        "carrier_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/account_generation_cert",
+        "carrier_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/account_generation_certificate",
         "proof_field_path": "/anchor_device_pop_signature",
         "stripped_fields": [
           "/anchor_device_pop_signature",
@@ -4241,7 +4251,7 @@
     },
     {
       "domain": "ak.endpoint_auth.account_generation_cert.v1",
-      "object_family": "account_generation_cert",
+      "object_family": "account_generation_certificate",
       "primitive": "detached_signature",
       "binding_fields": [
         "account_id",
@@ -4258,14 +4268,14 @@
         "authority_proof"
       ],
       "defined_in": "zh/crypto-media/device-lifecycle.md",
-      "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/account_generation_cert",
+      "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/account_generation_certificate",
       "preimage_construction": "domain_prefixed_jcs",
       "prefix_form": "UTF8(domain + LF)",
       "signature_algorithm": "Ed25519",
       "signature_encoding": "unpadded_base64url_64bytes",
       "transcript_descriptor": {
         "domain": "ak.endpoint_auth.account_generation_cert.v1",
-        "carrier_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/account_generation_cert",
+        "carrier_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/account_generation_certificate",
         "proof_field_path": "/authority_proof/signatures",
         "stripped_fields": [
           "/authority_proof/signatures"
@@ -4282,7 +4292,7 @@
     },
     {
       "domain": "ak.endpoint_auth.recovery_policy_cert.v1",
-      "object_family": "recovery_policy_cert",
+      "object_family": "recovery_policy_certificate",
       "primitive": "detached_signature",
       "binding_fields": [
         "account_id",
@@ -4293,14 +4303,14 @@
         "republication_device_approval"
       ],
       "defined_in": "zh/crypto-media/device-lifecycle.md",
-      "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/recovery_policy_cert",
+      "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/recovery_policy_certificate",
       "preimage_construction": "domain_prefixed_jcs",
       "prefix_form": "UTF8(domain + LF)",
       "signature_algorithm": "Ed25519",
       "signature_encoding": "unpadded_base64url_64bytes",
       "transcript_descriptor": {
         "domain": "ak.endpoint_auth.recovery_policy_cert.v1",
-        "carrier_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/recovery_policy_cert",
+        "carrier_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/recovery_policy_certificate",
         "proof_field_path": "/authority_proof/signatures",
         "stripped_fields": [
           "/authority_proof/signatures"
@@ -4328,14 +4338,14 @@
         "republication_device_approval"
       ],
       "defined_in": "zh/crypto-media/device-lifecycle.md",
-      "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/recovery_policy_cert",
+      "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/recovery_policy_certificate",
       "preimage_construction": "domain_prefixed_jcs",
       "prefix_form": "UTF8(domain + LF)",
       "signature_algorithm": "Ed25519",
       "signature_encoding": "unpadded_base64url_64bytes",
       "transcript_descriptor": {
         "domain": "ak.endpoint_auth.recovery_policy_republication_device_approval.v1",
-        "carrier_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/recovery_policy_cert",
+        "carrier_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/recovery_policy_certificate",
         "proof_field_path": "/republication_device_approval/signature",
         "stripped_fields": [
           "/authority_proof/signatures",
@@ -4358,23 +4368,24 @@
       "binding_fields": [
         "account_id",
         "device_generation",
-        "delegation_depth",
-        "issuer_device_id",
         "endpoint_subject",
-        "not_before",
-        "expires_at"
+        "candidate_issued_at"
       ],
       "defined_in": "zh/crypto-media/device-lifecycle.md",
-      "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_cert",
+      "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_certificate",
       "preimage_construction": "domain_prefixed_jcs",
       "prefix_form": "UTF8(domain + LF)",
       "signature_algorithm": "Ed25519",
       "signature_encoding": "unpadded_base64url_64bytes",
       "transcript_descriptor": {
         "domain": "ak.endpoint_auth.capability_candidate_pop.v1",
-        "carrier_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_cert",
+        "carrier_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_certificate",
         "proof_field_path": "/candidate_pop_signature",
         "stripped_fields": [
+          "/delegation_depth",
+          "/issuer_device_id",
+          "/not_before",
+          "/expires_at",
           "/candidate_pop_signature",
           "/issuer_signature"
         ],
@@ -4390,7 +4401,7 @@
     },
     {
       "domain": "ak.endpoint_auth.endpoint_capability_cert.v1",
-      "object_family": "endpoint_capability_cert",
+      "object_family": "endpoint_capability_certificate",
       "primitive": "detached_signature",
       "binding_fields": [
         "account_id",
@@ -4398,19 +4409,20 @@
         "delegation_depth",
         "issuer_device_id",
         "endpoint_subject",
+        "candidate_issued_at",
         "not_before",
         "expires_at",
         "candidate_pop_signature"
       ],
       "defined_in": "zh/crypto-media/device-lifecycle.md",
-      "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_cert",
+      "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_certificate",
       "preimage_construction": "domain_prefixed_jcs",
       "prefix_form": "UTF8(domain + LF)",
       "signature_algorithm": "Ed25519",
       "signature_encoding": "unpadded_base64url_64bytes",
       "transcript_descriptor": {
         "domain": "ak.endpoint_auth.endpoint_capability_cert.v1",
-        "carrier_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_cert",
+        "carrier_schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_certificate",
         "proof_field_path": "/issuer_signature",
         "stripped_fields": [
           "/issuer_signature"
@@ -4457,6 +4469,122 @@
         ],
         "positive_negative_vector_refs": [
           "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.endpoint_auth.reconfirmation_holder.v1"
+        ]
+      }
+    },
+    {
+      "domain": "ak.endpoint_liveness_attestation.v1",
+      "object_family": "endpoint_liveness_attestation",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "endpoint_bundle_id",
+        "device_authorize_event_id",
+        "attested_at",
+        "expires_at",
+        "owner_transfer_acceptance_intent_digest",
+        "verification_method"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/keys-operations.schema.json#/$defs/endpoint_liveness_attestation",
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e656e64706f696e745f6c6976656e6573735f6174746573746174696f6e2e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
+      "signature_algorithm": "Ed25519",
+      "preimage_construction": "domain_prefixed_jcs",
+      "signature_encoding": "unpadded_base64url_64bytes",
+      "transcript_descriptor": {
+        "domain": "ak.endpoint_liveness_attestation.v1",
+        "carrier_schema_ref": "schemas/keys-operations.schema.json#/$defs/endpoint_liveness_attestation",
+        "proof_field_path": "/signature",
+        "stripped_fields": [
+          "/signature"
+        ],
+        "injected_context_bindings": {},
+        "preimage_encoding": "domain_prefixed_jcs",
+        "allowed_algorithms": [
+          "Ed25519"
+        ],
+        "positive_negative_vector_refs": [
+          "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.endpoint_liveness_attestation.v1"
+        ]
+      }
+    },
+    {
+      "domain": "ak.mls_join_timeout_compensation.v1",
+      "object_family": "mls_join_timeout_compensation",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "realm_id",
+        "join_commit_id",
+        "allocated_leaf_index",
+        "keypackage_ref",
+        "claim_id",
+        "remove_proposal_or_commit_digest",
+        "expires_at",
+        "verification_method"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/mls_join_timeout_compensation",
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e6d6c735f6a6f696e5f74696d656f75745f636f6d70656e736174696f6e2e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature)",
+      "signature_algorithm": "Ed25519",
+      "preimage_construction": "domain_prefixed_jcs",
+      "signature_encoding": "unpadded_base64url_64bytes",
+      "transcript_descriptor": {
+        "domain": "ak.mls_join_timeout_compensation.v1",
+        "carrier_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/mls_join_timeout_compensation",
+        "proof_field_path": "/signature",
+        "stripped_fields": [
+          "/signature"
+        ],
+        "injected_context_bindings": {},
+        "preimage_encoding": "domain_prefixed_jcs",
+        "allowed_algorithms": [
+          "Ed25519"
+        ],
+        "positive_negative_vector_refs": [
+          "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.mls_join_timeout_compensation.v1"
+        ]
+      }
+    },
+    {
+      "domain": "ak.mls_join_claim_terminal_receipt.v1",
+      "object_family": "mls_join_claim_terminal_receipt",
+      "primitive": "detached_signature",
+      "binding_fields": [
+        "realm_id",
+        "join_commit_id",
+        "keypackage_ref",
+        "claim_id",
+        "terminal_outcome",
+        "winning_terminal_commit_id",
+        "governor_service_id",
+        "verification_method",
+        "created_at"
+      ],
+      "defined_in": "zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_claim_terminal_receipt",
+      "prefix_form": "UTF8(domain + LF)",
+      "prefix_bytes_hex": "616b2e6d6c735f6a6f696e5f636c61696d5f7465726d696e616c5f726563656970742e76310a",
+      "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature)",
+      "signature_algorithm": "Ed25519",
+      "preimage_construction": "domain_prefixed_jcs",
+      "signature_encoding": "unpadded_base64url_64bytes",
+      "transcript_descriptor": {
+        "domain": "ak.mls_join_claim_terminal_receipt.v1",
+        "carrier_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_claim_terminal_receipt",
+        "proof_field_path": "/signature",
+        "stripped_fields": [
+          "/signature"
+        ],
+        "injected_context_bindings": {},
+        "preimage_encoding": "domain_prefixed_jcs",
+        "allowed_algorithms": [
+          "Ed25519"
+        ],
+        "positive_negative_vector_refs": [
+          "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.mls_join_claim_terminal_receipt.v1"
         ]
       }
     }

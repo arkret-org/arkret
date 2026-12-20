@@ -78,8 +78,12 @@ def error_responses(row, binding, default_security, projection, mapping, codes):
         errors.update(projection["session_grant_bindings"])
     if row.get("body_class") == "non_streaming_json" and binding.get("requestBody"):
         errors.update(projection["json_request_body"])
+    if binding.get("parameters") or binding.get("requestBody"):
+        errors.update(projection.get("parameterized_bindings", []))
     if any(p.get("in") == "query" for p in binding.get("parameters", [])):
-        errors.add("query_invalid")
+        errors.update(projection.get("query_parameters", ["query_invalid"]))
+    if not row["http"].startswith(("GET ", "HEAD ")):
+        errors.update(projection.get("mutating_bindings", []))
 
     issuance = row["operation_id"] in projection["issuance_operations"]
     if issuance:

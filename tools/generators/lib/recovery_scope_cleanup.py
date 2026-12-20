@@ -375,7 +375,7 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
                   'origin_verification_method': origin_method, 'governor_public_key': public(governor),
                   'governor_verification_method': governor_method, 'eligible_at_completion': False,
                   'native_source_complete': True, 'episode_fenced': True, 'pending_admission_count': 0,
-                  'old_endpoint_count': 0, 'governance_station_id': governor_id, 'governance_generation': 0,
+                  'old_endpoint_count': 0, 'governance_station_id': governor_id, 'governance_generation': '0',
                   'scope_authority': scope_authority, 'handoff_native_qualified': False,
                   'scope_cut': scope_cut, 'group_state_event_id': entry['genesis_event_id'], 'epoch': '12',
                   'terminal_irreversible': True, 'terminal_all_writes_blocked': True,
@@ -384,7 +384,7 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
     removed = {'state': 'removed', 'replacement': replacement, 'inventory_digest': inventory_digest(inventory),
                'inventory_entry_digest': digest(entry), 'request_digest': request_digest(authorization),
                'effective_scope': entry['effective_scope'], 'genesis_event_id': entry['genesis_event_id'],
-               'governance_station_id': governor_id, 'governance_generation': 0, 'scope_cut': scope_cut,
+               'governance_station_id': governor_id, 'governance_generation': '0', 'scope_cut': scope_cut,
                'group_state_event_id': entry['genesis_event_id'], 'epoch': '12',
                'nonce_base64url': authorization['nonce_base64url'], 'attested_at': '2026-11-09T00:00:01.000Z',
                'verification_method': governor_method, 'remaining_old_leaf_count': 0}
@@ -401,7 +401,7 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
              'predecessor_authorization_event_ids': [], 'superseded_endpoints': [],
              'origin_native_qualified': True, 'governance_active': True, 'governance_station_id': governor_id,
              'scope_authority': scope_authority, 'handoff_native_qualified': False,
-             'governance_generation': 0, 'governor_verification_method': governor_method, 'governor_public_key': public(governor),
+             'governance_generation': '0', 'governor_verification_method': governor_method, 'governor_public_key': public(governor),
              'proof_and_fence_retained': True, 'retained_proof_digests': [digest(row['retirement_proof']) for row in results.values()]}
 
     def deliveries(source, current, signer, at, expiry):
@@ -424,7 +424,7 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
         return peers, selves
 
     peers, selves = deliveries(authorization, route, governor, '2026-11-09T00:00:02.000Z', '2026-11-09T00:05:00.000Z')
-    after = {**route, 'handoff_native_qualified': True, 'governance_station_id': 'ak:did_core:web:successor.example', 'governance_generation': 1,
+    after = {**route, 'handoff_native_qualified': True, 'governance_station_id': 'ak:did_core:web:successor.example', 'governance_generation': '1',
              'governor_verification_method': 'did:web:successor.example#retirement', 'governor_public_key': public(successor)}
     renewed = sign({**authorization, 'destination_service_id': after['governance_station_id'],
                     'delivery_challenge_base64url': b64(bytes([95]) * 32), 'attested_at': '2026-11-09T00:06:00.000Z',
@@ -466,7 +466,13 @@ def qualify_scope_governance(inventory, entry, facts):
           or kind not in {'ordinary_realm', 'direct'}):
         raise ValueError('unknown native scope origin')
     fixed_station = inventory['replacement']['actor_id']['account_id']['station_id']
-    governor, generation = facts['governance_station_id'], facts['governance_generation']
+    governor, raw_generation = facts['governance_station_id'], facts['governance_generation']
+    if (not isinstance(raw_generation, str)
+            or not (raw_generation == '0' or (raw_generation[0] in '123456789' and raw_generation.isdigit()))):
+        raise ValueError('governance_generation must be canonical uint64_decimal')
+    generation = int(raw_generation)
+    if generation > 18446744073709551615:
+        raise ValueError('governance_generation exceeds uint64')
     if kind == 'ordinary_realm':
         if (generation < 0 or (generation == 0 and governor != origin['inception_governor'])
                 or (generation > 0 and not facts['handoff_native_qualified'])):

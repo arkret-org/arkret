@@ -22,9 +22,10 @@ def verify_event(event, public):
     if identity != event["event_id"]:
         raise ValueError("identity")
     proof = event["producer_proof"]
-    header, detached, signature = proof["jws"].split(".")
-    if detached or unb64(header) != b'{"alg":"Ed25519"}':
-        raise ValueError("protected header")
+    if "jws" in proof or "signature" not in proof:
+        raise ValueError("Ed25519 carrier bijection")
+    header = "eyJhbGciOiJFZDI1NTE5In0"
+    signature = proof["signature"]
     binding = {"context": "ak.event_proof.v1", "actor_id": event["actor_id"],
                "event_digest": "sha256:" + digest.hex(), "created_at": proof["created_at"],
                "verification_method": proof["verification_method"]}
@@ -52,7 +53,7 @@ def apply(event, public, position, accepted, cut=None):
     elif event["kind"] == "ak.device.reanchor":
         before, after = payload["previous_device_generation"], payload["new_device_generation"]
     elif event["kind"] == "ak.device.push_route":
-        before = payload["expected_server_revision"]
+        before = int(payload["expected_server_revision"])
         after = before + 1
         if payload["account_id"] != event["actor_id"]["account_id"] or not payload["revoked"]:
             raise ValueError("wrong owner or missing tombstone")
@@ -82,7 +83,7 @@ class SecurityEventVectors(unittest.TestCase):
                 obj = pointer(document(source), path)
                 actor = obj.get("actor_id") or {"kind": "account", "account_id": obj["account_id"]}
                 proof = {"verification_method": row["verification_method"],
-                         "created_at": row["created_at"], "jws": row["expected_signature"]}
+                         "created_at": row["created_at"], "signature": row["expected_signature"]}
                 event = dict(actor_id=actor, kind=kind, scope_ref=row["scope_ref"],
                              created_at=row["created_at"], payload=obj.get("payload", obj),
                              event_id=row["expected_event_id"], producer_proof=proof)
@@ -98,9 +99,8 @@ class SecurityEventVectors(unittest.TestCase):
                     self.assertFalse(accepted)
                 with self.assertRaisesRegex(ValueError, "stale predecessor"):
                     apply(event, public, after, accepted)
-                head, sig = proof["jws"].split("..")
-                raw = unb64(sig)
-                bad = dict(proof, jws=head + ".." + b64(bytes([raw[0] ^ 1]) + raw[1:]))
+                raw = unb64(proof["signature"])
+                bad = dict(proof, signature=b64(bytes([raw[0] ^ 1]) + raw[1:]))
                 with self.assertRaises(InvalidSignature):
                     apply(dict(event, producer_proof=bad), public, before, accepted)
                 self.assertFalse(accepted)

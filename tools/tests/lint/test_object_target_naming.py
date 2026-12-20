@@ -20,8 +20,8 @@ ART = ROOT / 'spec/v1/artifacts'
 TARGETS = (
     ('ak.strand.update', 'strand_patch_payload', 'strand_id', {'metadata.title': 'Title'}),
     ('ak.strand.tracks.update', 'strand_tracks_update_payload', 'strand_id', {'tracks.discussion.enabled': True}),
-    ('ak.profile.update', 'actor_profile_update_payload', 'actor_profile_id', {'display_name': 'Name'}),
-    ('ak.profile.realm_override', 'profile_realm_override_payload', 'actor_profile_id', {'display_name': 'Name'}),
+    ('ak.actor_profile.update', 'actor_profile_update_payload', 'actor_profile_id', {'display_name': 'Name'}),
+    ('ak.actor_profile.realm_override', 'profile_realm_override_payload', 'actor_profile_id', {'display_name': 'Name'}),
 )
 
 
@@ -96,7 +96,7 @@ class ObjectTargetNamingTest(unittest.TestCase):
                 'created_at': '2026-11-11T00:00:00.000Z',
                 'producer_proof': {'verification_method': 'did:web:alice.example#key-1',
                     'created_at': '2026-11-11T00:00:00.000Z',
-                    'jws': 'eyJhbGciOiJFZDI1NTE5In0..' + 'A' * 86}}
+                    'signature': 'A' * 86}}
         # These are schema-only values, not valid cryptographic transcripts.
         for event, definition, name, patch in TARGETS:
             with self.subTest(event=event):

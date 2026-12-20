@@ -290,7 +290,7 @@ class EventAcceptance(unittest.TestCase):
             "ak.realm.plaintext_visible_services": domain.plaintext_services,
             "ak.audit.erasure_receipt": domain.erasure_receipt,
             "ak.realm.preview_policy": lambda _, p, c: domain.preview_policy(p, c),
-            "ak.realm.set_default_strand": domain.realm_set_default_strand,
+            "ak.realm.default_strand.set": domain.realm_set_default_strand,
             "ak.strand.stage.set": domain.strand_stage_set,
             "ak.strand.watch.set": domain.strand_watch_set,
         }
@@ -408,7 +408,7 @@ class EventAcceptance(unittest.TestCase):
                 grant = pre["verified_authority"]
                 self.assertEqual(case["public_key_hex"], grant["public_key_hex"])
                 proof = dict(verification_method=authorized_method(grant), created_at=body["created_at"],
-                             jws=case["expected_signature"])
+                             signature=case["expected_signature"])
                 event = body
                 self.assertEqual(event["producer_proof"], proof)
                 self.assertEqual(event["event_id"], case["expected_event_id"])
@@ -434,9 +434,8 @@ class EventAcceptance(unittest.TestCase):
                     observed.append(decision)
                     self.assertEqual(state, case["expected_state"])
                     self.assertEqual(journal, {event["event_id"]: case["expected_state"]})
-                header, sig = proof["jws"].split("..")
-                raw = unb64(sig)
-                bad = dict(proof, jws=header + ".." + b64(bytes([raw[0] ^ 1]) + raw[1:]))
+                raw = unb64(proof["signature"])
+                bad = dict(proof, signature=b64(bytes([raw[0] ^ 1]) + raw[1:]))
                 with self.assertRaises(InvalidSignature):
                     run(pre, dict(event, producer_proof=bad))
                 observed.append("reject_signature")

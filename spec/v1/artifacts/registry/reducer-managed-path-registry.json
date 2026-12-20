@@ -115,7 +115,7 @@
           "basis": "create_locked",
           "reason_code": "patch_path_reducer_managed",
           "owner_kind": "event_kind",
-          "owner": "ak.profile.create",
+          "owner": "ak.actor_profile.create",
           "schema_enforced": true,
           "description": "The stable principal the profile is for. zh/discovery/profiles-presence.md section 2.3 pins it at create to the submitting actor or an explicitly authorized target and no clause ever allowed an update to move it, so the generic patch surface could rebind a profile to another principal while every later write retained the new value verbatim."
         },
@@ -124,7 +124,7 @@
           "basis": "create_locked",
           "reason_code": "patch_path_reducer_managed",
           "owner_kind": "event_kind",
-          "owner": "ak.profile.create",
+          "owner": "ak.actor_profile.create",
           "schema_enforced": true,
           "description": "The closed Actor classification. It is decided at create with principal_id; the agent_slug cross-field guard only requires actor_kind=agent when agent_slug is present and does nothing to stop a user being retyped as an agent in place. Changing the subject or the kind is a new object."
         },
@@ -133,7 +133,7 @@
           "basis": "create_locked",
           "reason_code": "patch_path_reducer_managed",
           "owner_kind": "event_kind",
-          "owner": "ak.profile.create",
+          "owner": "ak.actor_profile.create",
           "schema_enforced": true,
           "description": "Realm actor profile subject is the complete immutable actor; ordinary principal_id profiles retain their own branch."
         }
@@ -157,7 +157,7 @@
             "path": "schema",
             "derivation": "object_schema_identifier",
             "producer_kinds": [
-              "ak.profile.create"
+              "ak.actor_profile.create"
             ],
             "justification": "The schema identifier is a constant of the object kind, fixed by the schema-registry row for ak.schema.actor_profile.v1."
           },
@@ -165,7 +165,7 @@
             "path": "realm_id",
             "derivation": "object_realm_binding",
             "producer_kinds": [
-              "ak.profile.create"
+              "ak.actor_profile.create"
             ],
             "justification": "The Realm binding comes from the stream that accepted the Event, which section 2.3 requires to be the owner's Principal Control Realm. A payload-supplied realm_id is a claim by the author about where the profile lives."
           },
@@ -173,7 +173,7 @@
             "path": "created_at",
             "derivation": "object_create_time",
             "producer_kinds": [
-              "ak.profile.create"
+              "ak.actor_profile.create"
             ],
             "justification": "Creation time is the canonical lifecycle timestamp of the create Event, not a client wall clock the author sends."
           }

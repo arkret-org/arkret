@@ -44,6 +44,7 @@ if str(Path(__file__).resolve().parents[1]) not in sys.path:
 from tools.pipeline.event_admission_contract import synchronize as synchronize_event_admission
 from tools.pipeline.openapi_projection import project as project_openapi
 from tools.pipeline.operation_http_contract import idempotency_carrier, schema_documents
+from tools.pipeline.device_authorization import synchronize as synchronize_device_authorization
 from tools.pipeline.sync_service_http_operation_table import synchronize as synchronize_http_operation_table
 from tools.pipeline.release_metadata import current_release_tag as read_current_release_tag
 from tools.pipeline.release_tool_manifest import registered_runners
@@ -1238,6 +1239,7 @@ def cmd_generate(_: argparse.Namespace) -> int:
     write_openapi_projection()
     closure_status = run_operation_closure_locks("generate")
     write_derived_registry_views()
+    synchronize_device_authorization(ROOT, check=False)
     synchronize_http_operation_table(ROOT, check=False)
     synchronize_release_readiness_counts(ROOT)
     write_operation_schema_index()
@@ -1276,6 +1278,7 @@ def cmd_check(args: argparse.Namespace) -> int:
     except ValueError as exc:
         errors.append(str(exc))
     try:
+        synchronize_device_authorization(ROOT, check=True)
         synchronize_http_operation_table(ROOT, check=True)
     except ValueError as exc:
         errors.append(str(exc))

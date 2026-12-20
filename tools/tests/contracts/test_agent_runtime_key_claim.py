@@ -67,7 +67,10 @@ class AgentScopeDisclosureTest(unittest.TestCase):
         jcs = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
         self.assertEqual(hashlib.sha256(jcs.encode()).hexdigest(),
                          "b5a52d809a2c38c4c10f64f99c9ec78ca5855f078abe626a2042140bf3654a1b")
-        self.assertEqual(proof["jws"], "eyJhbGciOiJFZDI1NTE5In0..UOTrdTi5vvgpJYa3FjH5OFL4Q1hW0tp2LWyCfMPchPXNpMzqgiGfCYPPyBkSIO9H1-ouR0aj6ooNYQzmu5eqAw")
+        self.assertEqual(
+            proof["signature"],
+            "K3Coab9YH-g8-2uIy5MReQ1GgeO7DYxmpOVVmreIK5gC3pWCxAiWS6LF8sGm3THio8NNmNCpdbKK1DmF5tTgDA",
+        )
         self.assertEqual(self.errors(), [])
 
     def test_scope_disclosure_tampering(self):
@@ -76,20 +79,23 @@ class AgentScopeDisclosureTest(unittest.TestCase):
                 self.setUp()
                 self.disclosure[field] += "x"
                 self.assertTrue(self.errors())
-        for field in ("created_at", "jws", "verification_method"):
+        for field in ("created_at", "signature", "verification_method"):
             with self.subTest(field=field):
                 self.setUp()
                 proof = self.disclosure["proofs"][0]
-                proof[field] = proof[field].replace("..U", "..A") if field == "jws" else proof[field] + "x"
+                if field == "signature":
+                    proof[field] = ("A" if proof[field][0] != "A" else "B") + proof[field][1:]
+                else:
+                    proof[field] += "x"
                 self.assertTrue(self.errors())
         self.setUp()
         proof, = self.disclosure["proofs"]
-        invalid = dict(proof, jws=proof["jws"].split("..")[1])
+        invalid = dict(proof, signature="bad")
         for proofs in ([], [invalid], [proof, invalid], [invalid, proof], [proof, proof]):
             with self.subTest(count=len(proofs)):
                 self.disclosure["proofs"] = proofs
                 self.assertTrue(self.errors())
-        for field in ("payload_digest", "audience", "signature", "purpose", "domain", "unexpected"):
+        for field in ("payload_digest", "audience", "jws", "purpose", "domain", "unexpected"):
             with self.subTest(field=field):
                 self.disclosure["proofs"] = [{**proof, field: self.disclosure.get(field, "unexpected")}]
                 self.assertTrue(self.errors())

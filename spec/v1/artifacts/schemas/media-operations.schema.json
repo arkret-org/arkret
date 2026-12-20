@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/media-operations.schema.json",
   "title": "Arkret Realtime Media Operation DTOs",
-  "description": "Closed request DTOs for realtime media service operations. ak.self.rtc.ice_configuration.read.resolve.v1 responses use media-ice-configuration-response-body.schema.json.",
+  "description": "Closed request DTOs for realtime media service operations. ak.self.call.ice_configuration.read.resolve.v1 responses use media-ice-configuration-response-body.schema.json.",
   "anyOf": [
     {
       "$ref": "#/$defs/media_ice_configuration_request_body"

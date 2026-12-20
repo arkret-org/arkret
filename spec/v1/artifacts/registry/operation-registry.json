@@ -227,7 +227,7 @@
     {
       "surface": "realtime_media",
       "operations": [
-        "ak.self.rtc.ice_configuration.read.resolve.v1",
+        "ak.self.call.ice_configuration.read.resolve.v1",
         "ak.self.signal.command.send.v1",
         "ak.self.signal.stream.subscribe.v1",
         "ak.self.call.media_token.exchange.issue.v1",
@@ -257,12 +257,12 @@
         "ak.self.keys.keypackages.command.consume.v1",
         "ak.self.keys.keypackages.command.revoke.v1",
         "ak.self.keys.keypackage_claim.read.resolve.v1",
-        "ak.self.keys.backups.resource.replace.v1",
-        "ak.self.keys.backups.read.list.v1",
-        "ak.self.keys.backups.command.unlock.v1",
+        "ak.self.keys.backup.resource.replace.v1",
+        "ak.self.keys.backup.read.list.v1",
+        "ak.self.keys.backup.command.unlock.v1",
         "ak.self.keys.backup.delete_challenge.command.issue.v1",
         "ak.self.keys.backup.unlock_challenge.command.issue.v1",
-        "ak.self.keys.backups.command.erase.v1",
+        "ak.self.keys.backup.command.erase.v1",
         "ak.self.mls.content_recovery.resource.get.v1",
         "ak.self.keys.keypackage_disposal.read.resolve.v1",
         "ak.self.mls.join_receipt.command.issue.v1",
@@ -367,7 +367,6 @@
         "ak.gate.account.device_pairing.command.create.v1",
         "ak.gate.account.device_pairing.command.approve.v1",
         "ak.gate.account.device_pairing.command.claim_code.v1",
-        "ak.gate.account.device_pairing.command.propose.v1",
         "ak.gate.account.session_grant.command.issue.v1",
         "ak.gate.account.recovery_policy_approval.command.issue.v1",
         "ak.gate.account.security_rotation_approval.command.issue.v1",
@@ -376,7 +375,8 @@
         "ak.gate.account.command.logout.v1",
         "ak.gate.account.erasure_request.command.create.v1",
         "ak.gate.account.session_grant.command.revoke.v1",
-        "ak.gate.account.device_pairing.command.confirm.v1"
+        "ak.gate.account.erasure_request.command.recover.v1",
+        "ak.gate.account.erasure_request.resource.get.v1"
       ],
       "surface_class": "deployment_local"
     },
@@ -389,7 +389,10 @@
         "ak.self.sidecar.command.ensure.v1",
         "ak.self.sidecar.resource.get.v1",
         "ak.self.sidecar.read.list.v1",
-        "ak.self.agent.participation.resource.get.v1"
+        "ak.self.agent.participation.resource.get.v1",
+        "ak.self.agent.action_request.read.list.v1",
+        "ak.self.agent.action_request.command.settle.v1",
+        "ak.peer.agent.action_request.command.settle.v1"
       ],
       "surface_class": "extension"
     },
@@ -666,12 +669,12 @@
       "operation_id": "ak.edge.applet.configuration.command.execute.v1",
       "http": "POST /_arkret/edge/applets/configurations/execute",
       "body_class": "non_streaming_json",
-      "success_shape_kind": "schema_resource",
+      "success_shape_kind": "typed_response",
       "idempotency_mechanism": "canonical_hash",
       "canonical_hash_input": "full_body",
       "retry_safe": true,
       "request_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_execution_request_body",
-      "response_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/execution_response_body",
+      "response_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_execution_response_body",
       "durable_effect": {
         "kind": "none",
         "rationale": "Private bounded configuration intent, result and delivery state only; no Event, account, membership or business grant is implicitly accepted."
@@ -1155,7 +1158,7 @@
         "kind": "none",
         "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
       },
-      "notes": "Provided by the push_gateway role. The source service must be authorized by the exact durable registration. For a trusted public-Gateway installation created by ak.edge.push.registration.command.apply.v1, only the exact source Station that installed it may call notify. Notification devices carry only device_id; registration routes and tokens are not supplied by this request. Authenticate source, destination, operation and signed Idempotency-Key before takeover. Bind the complete canonical body. Exact retry returns the original per-device outcomes unchanged. A different body conflicts before any new takeover.",
+      "notes": "Provided by the push_gateway role. The source service must be authorized by the exact durable registration. For a trusted public-Gateway installation created by ak.edge.push.registration.command.apply.v1, only the exact source Station that installed it may call notify. Notification devices carry only registration_id; registration routes and tokens are not supplied by this request. Authenticate source, destination, operation and signed Idempotency-Key before takeover. Bind the complete canonical body. Exact retry returns the original per-device outcomes unchanged. A different body conflicts before any new takeover.",
       "http_binding": {
         "security": [
           {
@@ -1416,6 +1419,13 @@
           "bearer_only_allowed": false,
           "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
         }
+      },
+      "collection_contract": {
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
       }
     },
     {
@@ -1583,136 +1593,10 @@
                 "schema": {
                   "oneOf": [
                     {
-                      "description": "Canonical RFC 9457 application/problem+json error response. The type URI is the stable machine discriminator and must resolve through error-code-registry.json. Unknown extension members are tolerated by consumers as required by RFC 9457; producers may emit only extensions registered for the selected type.",
-                      "x-arkret-external-literal-object": {
-                        "specification": "RFC 9457 Problem Details for HTTP APIs",
-                        "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
-                        "external_properties": [
-                          "type",
-                          "title",
-                          "status",
-                          "detail",
-                          "instance"
-                        ],
-                        "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership."
-                      },
-                      "type": "object",
-                      "required": [
-                        "type",
-                        "title",
-                        "status",
-                        "detail"
-                      ],
-                      "properties": {
-                        "type": {
-                          "enum": [
-                            "https://arkret.org/problems/duplicate_conflict",
-                            "https://arkret.org/problems/session_grant_replay_indeterminate",
-                            "https://arkret.org/problems/device_revocation_pending",
-                            "https://arkret.org/problems/device_revoked",
-                            "https://arkret.org/problems/device_generation_fenced"
-                          ]
-                        },
-                        "title": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 160
-                        },
-                        "status": {
-                          "const": 409
-                        },
-                        "detail": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 4096
-                        },
-                        "instance": {
-                          "type": "string",
-                          "format": "uri-reference",
-                          "minLength": 1,
-                          "maxLength": 512
-                        },
-                        "retry_after_ms": {
-                          "type": "integer",
-                          "minimum": 1,
-                          "maximum": 9007199254740991
-                        },
-                        "reason_code": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 128
-                        }
-                      },
-                      "additionalProperties": true
+                      "openapi_reference": "#/components/schemas/SessionGrantReplayConflictProblem"
                     },
                     {
-                      "description": "Canonical RFC 9457 application/problem+json error response. The type URI is the stable machine discriminator and must resolve through error-code-registry.json. Unknown extension members are tolerated by consumers as required by RFC 9457; producers may emit only extensions registered for the selected type.",
-                      "x-arkret-external-literal-object": {
-                        "specification": "RFC 9457 Problem Details for HTTP APIs",
-                        "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
-                        "external_properties": [
-                          "type",
-                          "title",
-                          "status",
-                          "detail",
-                          "instance"
-                        ],
-                        "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership."
-                      },
-                      "type": "object",
-                      "required": [
-                        "type",
-                        "title",
-                        "status",
-                        "detail",
-                        "session_grant_id",
-                        "state"
-                      ],
-                      "properties": {
-                        "type": {
-                          "const": "https://arkret.org/problems/session_grant_replay_terminal"
-                        },
-                        "title": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 160
-                        },
-                        "status": {
-                          "const": 409
-                        },
-                        "detail": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 4096
-                        },
-                        "instance": {
-                          "type": "string",
-                          "format": "uri-reference",
-                          "minLength": 1,
-                          "maxLength": 512
-                        },
-                        "retry_after_ms": {
-                          "type": "integer",
-                          "minimum": 1,
-                          "maximum": 9007199254740991
-                        },
-                        "reason_code": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 128
-                        },
-                        "session_grant_id": {
-                          "openapi_reference": "../schemas/common-ids.schema.json#/$defs/session_grant_id"
-                        },
-                        "state": {
-                          "type": "string",
-                          "enum": [
-                            "revoked",
-                            "superseded"
-                          ]
-                        }
-                      },
-                      "additionalProperties": true
+                      "openapi_reference": "#/components/schemas/SessionGrantReplayTerminalProblem"
                     }
                   ]
                 }
@@ -1724,71 +1608,7 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "description": "Canonical RFC 9457 application/problem+json error response. The type URI is the stable machine discriminator and must resolve through error-code-registry.json. Unknown extension members are tolerated by consumers as required by RFC 9457; producers may emit only extensions registered for the selected type.",
-                  "x-arkret-external-literal-object": {
-                    "specification": "RFC 9457 Problem Details for HTTP APIs",
-                    "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
-                    "external_properties": [
-                      "type",
-                      "title",
-                      "status",
-                      "detail",
-                      "instance"
-                    ],
-                    "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership."
-                  },
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "session_grant_id",
-                    "state"
-                  ],
-                  "properties": {
-                    "type": {
-                      "const": "https://arkret.org/problems/session_grant_replay_expired"
-                    },
-                    "title": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 160
-                    },
-                    "status": {
-                      "const": 410
-                    },
-                    "detail": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 4096
-                    },
-                    "instance": {
-                      "type": "string",
-                      "format": "uri-reference",
-                      "minLength": 1,
-                      "maxLength": 512
-                    },
-                    "retry_after_ms": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 9007199254740991
-                    },
-                    "reason_code": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 128
-                    },
-                    "session_grant_id": {
-                      "openapi_reference": "../schemas/common-ids.schema.json#/$defs/session_grant_id"
-                    },
-                    "state": {
-                      "type": "string",
-                      "const": "expired",
-                      "description": "Retained on purpose: this is an RFC 9457 Problem Details extension member on the failure path and names the issuer-ledger state that caused the rejection, so the problem document stays self-describing next to SessionGrantReplayTerminalProblemExtensions. It is not a success-only outcome constant."
-                    }
-                  },
-                  "additionalProperties": true
+                  "openapi_reference": "#/components/schemas/SessionGrantReplayExpiredProblem"
                 }
               }
             }
@@ -2071,136 +1891,10 @@
                 "schema": {
                   "oneOf": [
                     {
-                      "description": "Canonical RFC 9457 application/problem+json error response. The type URI is the stable machine discriminator and must resolve through error-code-registry.json. Unknown extension members are tolerated by consumers as required by RFC 9457; producers may emit only extensions registered for the selected type.",
-                      "x-arkret-external-literal-object": {
-                        "specification": "RFC 9457 Problem Details for HTTP APIs",
-                        "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
-                        "external_properties": [
-                          "type",
-                          "title",
-                          "status",
-                          "detail",
-                          "instance"
-                        ],
-                        "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership."
-                      },
-                      "type": "object",
-                      "required": [
-                        "type",
-                        "title",
-                        "status",
-                        "detail"
-                      ],
-                      "properties": {
-                        "type": {
-                          "enum": [
-                            "https://arkret.org/problems/duplicate_conflict",
-                            "https://arkret.org/problems/session_grant_replay_indeterminate",
-                            "https://arkret.org/problems/device_revocation_pending",
-                            "https://arkret.org/problems/device_revoked",
-                            "https://arkret.org/problems/device_generation_fenced"
-                          ]
-                        },
-                        "title": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 160
-                        },
-                        "status": {
-                          "const": 409
-                        },
-                        "detail": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 4096
-                        },
-                        "instance": {
-                          "type": "string",
-                          "format": "uri-reference",
-                          "minLength": 1,
-                          "maxLength": 512
-                        },
-                        "retry_after_ms": {
-                          "type": "integer",
-                          "minimum": 1,
-                          "maximum": 9007199254740991
-                        },
-                        "reason_code": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 128
-                        }
-                      },
-                      "additionalProperties": true
+                      "openapi_reference": "#/components/schemas/SessionGrantReplayConflictProblem"
                     },
                     {
-                      "description": "Canonical RFC 9457 application/problem+json error response. The type URI is the stable machine discriminator and must resolve through error-code-registry.json. Unknown extension members are tolerated by consumers as required by RFC 9457; producers may emit only extensions registered for the selected type.",
-                      "x-arkret-external-literal-object": {
-                        "specification": "RFC 9457 Problem Details for HTTP APIs",
-                        "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
-                        "external_properties": [
-                          "type",
-                          "title",
-                          "status",
-                          "detail",
-                          "instance"
-                        ],
-                        "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership."
-                      },
-                      "type": "object",
-                      "required": [
-                        "type",
-                        "title",
-                        "status",
-                        "detail",
-                        "session_grant_id",
-                        "state"
-                      ],
-                      "properties": {
-                        "type": {
-                          "const": "https://arkret.org/problems/session_grant_replay_terminal"
-                        },
-                        "title": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 160
-                        },
-                        "status": {
-                          "const": 409
-                        },
-                        "detail": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 4096
-                        },
-                        "instance": {
-                          "type": "string",
-                          "format": "uri-reference",
-                          "minLength": 1,
-                          "maxLength": 512
-                        },
-                        "retry_after_ms": {
-                          "type": "integer",
-                          "minimum": 1,
-                          "maximum": 9007199254740991
-                        },
-                        "reason_code": {
-                          "type": "string",
-                          "minLength": 1,
-                          "maxLength": 128
-                        },
-                        "session_grant_id": {
-                          "openapi_reference": "../schemas/common-ids.schema.json#/$defs/session_grant_id"
-                        },
-                        "state": {
-                          "type": "string",
-                          "enum": [
-                            "revoked",
-                            "superseded"
-                          ]
-                        }
-                      },
-                      "additionalProperties": true
+                      "openapi_reference": "#/components/schemas/SessionGrantReplayTerminalProblem"
                     }
                   ]
                 }
@@ -2212,71 +1906,7 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "description": "Canonical RFC 9457 application/problem+json error response. The type URI is the stable machine discriminator and must resolve through error-code-registry.json. Unknown extension members are tolerated by consumers as required by RFC 9457; producers may emit only extensions registered for the selected type.",
-                  "x-arkret-external-literal-object": {
-                    "specification": "RFC 9457 Problem Details for HTTP APIs",
-                    "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
-                    "external_properties": [
-                      "type",
-                      "title",
-                      "status",
-                      "detail",
-                      "instance"
-                    ],
-                    "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership."
-                  },
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail",
-                    "session_grant_id",
-                    "state"
-                  ],
-                  "properties": {
-                    "type": {
-                      "const": "https://arkret.org/problems/session_grant_replay_expired"
-                    },
-                    "title": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 160
-                    },
-                    "status": {
-                      "const": 410
-                    },
-                    "detail": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 4096
-                    },
-                    "instance": {
-                      "type": "string",
-                      "format": "uri-reference",
-                      "minLength": 1,
-                      "maxLength": 512
-                    },
-                    "retry_after_ms": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 9007199254740991
-                    },
-                    "reason_code": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 128
-                    },
-                    "session_grant_id": {
-                      "openapi_reference": "../schemas/common-ids.schema.json#/$defs/session_grant_id"
-                    },
-                    "state": {
-                      "type": "string",
-                      "const": "expired",
-                      "description": "Retained on purpose: this is an RFC 9457 Problem Details extension member on the failure path and names the issuer-ledger state that caused the rejection, so the problem document stays self-describing next to SessionGrantReplayTerminalProblemExtensions. It is not a success-only outcome constant."
-                    }
-                  },
-                  "additionalProperties": true
+                  "openapi_reference": "#/components/schemas/SessionGrantReplayExpiredProblem"
                 }
               }
             }
@@ -2364,7 +1994,7 @@
     {
       "operation_id": "ak.gate.account.erasure_request.command.create.v1",
       "http": "POST /_arkret/gate/account/erasure-requests",
-      "notes": "The only client entry point for self-initiated account erasure (zh/identity/account-lifecycle.md section 8.1). The Account Authority accepts it directly on the gate surface: it authenticates the holder as a high-risk action, durably records the erasure intent and continues its existing erasure_pending AccountStatusRecord issuance flow within the same service — there is no cross-service handoff, because the record issuer, the status-transition legality oracle and the section-8 fanout orchestrator are all the Account Authority, so no 'accepted but issuance pending on another service' intermediate state exists. Authentication freshness is judged locally by the Account Authority, the only party holding recent login / WebAuthn / recovery key facts; a Station MUST NOT determine or approximate it from session-grant introspection or local session state (introspection deliberately projects neither auth_time nor proof kind). The success response is an acceptance confirmation only: the current status is observed through the existing account-status read surface and physical completion only through the erasure receipt rail. The Account Authority MAY insert a deployment-governed withdrawal window (possibly zero) between acceptance and record signing, echoing withdrawal_window_ends_at when one exists; once the erasure_pending record is signed the request is irreversible and any withdrawal MUST fail closed. Replaying the same request_id returns the recorded acceptance outcome; the same request_id with different canonical bytes is duplicate_conflict with zero writes; a different request_id while a live unsigned-record intent exists is failed_precondition with reason_code erasure_request_already_pending. A session that does not satisfy the deployment's fresh high-risk action authentication policy is rejected with reauthentication_required.",
+      "notes": "Fresh holder authorization is required. Atomically freeze one application per account and return the original application with a holder-bound status grant. See zh/identity/account-lifecycle.md section 8.1.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
       "idempotency_mechanism": "request_id",
@@ -2381,10 +2011,14 @@
           {
             "SessionGrantAuth": [],
             "DpopProof": []
+          },
+          {
+            "AccountHandoffAuth": [],
+            "DpopProof": []
           }
         ],
         "summary": "Record the authenticated holder's explicit account erasure request.",
-        "description": "The only client entry point for self-initiated account erasure\n(zh/identity/account-lifecycle.md section 8.1), accepted directly by\nthe Account Authority on the gate surface. The Account Authority\ntreats this as a high-risk action and requires fresh high-risk action\nauthentication (recent login, WebAuthn, recovery key or a deployment\nequivalent), judged locally by the Account Authority — the only party\nholding the relevant facts; a session that does not satisfy the\ndeployment policy is rejected with reauthentication_required.\n\nSuccess is an acceptance confirmation only: the erasure intent is\ndurably recorded and the Account Authority continues its existing\nerasure_pending AccountStatusRecord issuance flow within the same\nservice; there is no cross-service handoff. The response proves\nneither record issuance nor physical completion; the current status is\nobserved through the existing account-status read surface and physical\ncompletion only through the erasure receipt rail. When the deployment\ngrants a withdrawal window the outcome echoes withdrawal_window_ends_at\nand the record is not signed before that time; once the record is\nsigned the request is irreversible and no withdrawal is possible.\n\nReplaying the same request_id returns the recorded acceptance outcome;\nthe same request_id with different canonical bytes is\nduplicate_conflict with zero writes; a different request_id while a\nlive unsigned-record intent exists is failed_precondition with\nreason_code erasure_request_already_pending.\n",
+        "description": "Fresh holder authorization is required. Atomically freeze one application per account and return the original application with a holder-bound status grant. See zh/identity/account-lifecycle.md section 8.1.",
         "requestBody": {
           "required": true,
           "content": {
@@ -2394,7 +2028,7 @@
           }
         },
         "responses": {
-          "200": {
+          "202": {
             "description": "Erasure request accepted and the intent durably recorded.",
             "content": {
               "application/json": {
@@ -2451,64 +2085,7 @@
             "content": {
               "application/problem+json": {
                 "schema": {
-                  "description": "Canonical RFC 9457 application/problem+json error response. The type URI is the stable machine discriminator and must resolve through error-code-registry.json. Unknown extension members are tolerated by consumers as required by RFC 9457; producers may emit only extensions registered for the selected type.",
-                  "x-arkret-external-literal-object": {
-                    "specification": "RFC 9457 Problem Details for HTTP APIs",
-                    "anchor": "https://www.rfc-editor.org/rfc/rfc9457.html#section-3.1",
-                    "external_properties": [
-                      "type",
-                      "title",
-                      "status",
-                      "detail",
-                      "instance"
-                    ],
-                    "reason": "Only RFC 9457 type/title/status/detail/instance are external; Arkret extension members retain local ownership."
-                  },
-                  "type": "object",
-                  "required": [
-                    "type",
-                    "title",
-                    "status",
-                    "detail"
-                  ],
-                  "properties": {
-                    "type": {
-                      "enum": [
-                        "https://arkret.org/problems/duplicate_conflict",
-                        "https://arkret.org/problems/session_grant_replay_indeterminate"
-                      ]
-                    },
-                    "title": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 160
-                    },
-                    "status": {
-                      "const": 409
-                    },
-                    "detail": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 4096
-                    },
-                    "instance": {
-                      "type": "string",
-                      "format": "uri-reference",
-                      "minLength": 1,
-                      "maxLength": 512
-                    },
-                    "retry_after_ms": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 9007199254740991
-                    },
-                    "reason_code": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 128
-                    }
-                  },
-                  "additionalProperties": true
+                  "openapi_reference": "#/components/schemas/SessionRevokeReplayConflictProblem"
                 }
               }
             }
@@ -2577,7 +2154,7 @@
     {
       "operation_id": "ak.gate.account.device_pairing.command.claim_code.v1",
       "http": "POST /_arkret/gate/account/device-pairings/claim-code",
-      "notes": "Authenticated retrieval of one pending pairing request by its normalized eight-character code, so a desktop browser with no camera can join a device by typing the code shown on the new device (device-lifecycle.md 2.1.1). The caller is a current accepted, non-pending-revocation device of an exact AccountId and the code is the whole input; it MUST be sent in the JSON body, never in URL path or query string. Before locating any code, the Account Authority MUST verify an active Standard human SessionGrant plus exact HTTP DPoP/JTI, apply the caller-device/AccountId/service transport buckets, and obtain a fresh matching private current-device decision using both expected selectors from the signed device_binding. SessionGrant is only a selector source, never the current-state authority. Any non-allow, unavailable, mismatched or expired gate result fails closed before pairing lookup and consumes no per-request failure budget, with behavior independent of whether the submitted code exists. The service returns the resolved bootstrap and the byte-equivalent target proof only when the code then hits a unique unexpired ready_for_claim unconsumed request in the Account Authority's single gate-side pending ledger whose signed account_id and gate audience equal the caller's own account, and when proof, staged key, request id, code and transcript digest all agree. Unknown, wrong, expired, superseded, cross-account, not yet finalized and already consumed codes MUST all return the same not_found, so an error shape never says whether a code exists or which account it belongs to. The response carries no private key, no session credential, no recovery material and nothing about any other device of the account. Claiming retrieves a request and grants nothing: the accepted device still has to review it and sign ak.device.authorize. A code that cannot locate an exact retained request creates no per-request counter row; once it does locate one, an AccountId/gate/proof/staged-material or usable-state failure counts against the Account Authority's service-private ledger keyed by device_pairing_request_id. Attempts one through nine keep pending state unchanged; the tenth atomically expires and consumes it without changing the uniform not_found response. Retain the accepted Station HTTP JSON base including its mount for open and bootstrap. Append only the relative operation suffix to the advertised Account Authority gate base for gate operations. Freeze the authenticated device, account and exact code on the first claim. A retry must reference the same pending request even after code reuse. Recheck authorization and expiry before disclosure.",
+      "notes": "Authenticated retrieval of one pending pairing request by its normalized eight-character code, so a desktop browser with no camera can join a device by typing the code shown on the new device (device-lifecycle.md 2.1.1). The caller is a current accepted, non-pending-revocation device of an exact AccountId and the code is the whole input; it MUST be sent in the JSON body, never in URL path or query string. Before locating any code, the Account Authority MUST verify an active Standard human SessionGrant plus exact HTTP DPoP/JTI, apply the caller-device/AccountId/service transport buckets, and obtain a fresh matching private current-device decision using both expected selectors from the signed device_binding. SessionGrant is only a selector source, never the current-state authority. Any non-allow, unavailable, mismatched or expired gate result fails closed before pairing lookup and consumes no per-request failure budget, with behavior independent of whether the submitted code exists. The service returns the resolved bootstrap and the byte-equivalent target proof only when the code then hits a unique unexpired ready_for_claim unconsumed request in the Account Authority's single gate-side pending ledger whose signed account_id and gate audience equal the caller's own account, and when proof, staged key, request id, code and transcript digest all agree. Unknown, wrong, expired, superseded, cross-account, not yet finalized and already consumed codes MUST all return the same not_found, so an error shape never says whether a code exists or which account it belongs to. The response carries no private key, no session credential, no recovery material and nothing about any other device of the account. Claiming retrieves a request and grants nothing: the accepted device still has to review it and sign ak.device.authorize. A code that cannot locate an exact retained request creates no per-request counter row; once it does locate one, an AccountId/gate/proof/staged-material or usable-state failure counts against the Account Authority's service-private ledger keyed by device_pairing_request_id. Attempts one through nine keep pending state unchanged; the tenth atomically expires and consumes it without changing the uniform not_found response. Retain the accepted Station HTTP JSON base including its mount for open and bootstrap. Append only the relative operation suffix to the advertised Account Authority gate base for gate operations. Freeze the authenticated device, account and exact code on the first claim. A retry must reference the same pending request even after code reuse. Recheck authorization and expiry before disclosure. Persist the claim request identifier as Idempotency-Key before send. After current authorization and before code lookup, serialize by account, approving device and key. A successful key remains bound to its authorization event, request digest and original request ID independently of code collection until authorization ends. Reject another body with duplicate_conflict. Replay only the live claim by its original ID without extending its lifetime or charging failures. If absent, spent, expired or replaced, return not_found without looking up the recycled code.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "request_schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_code_claim_request_body",
@@ -2606,7 +2183,7 @@
           "notes": "The caller MUST be a current accepted, non-pending-revocation device of an exact AccountId. The pairing code is the whole input and MUST stay in the JSON body, never in URL path or query string, so it never reaches an access log or an analytics event."
         },
         "summary": "Claim one pending pairing request by its eight-character code.",
-        "description": "Lets an already authorized device find the exact pending pairing\nrequest behind the code shown on a new device, so a desktop browser with\nno camera can complete a join by typing eight characters.\n\nA result is returned only when the code hits a unique unexpired\nready_for_claim unconsumed request whose signed account_id and gate\naudience equal the caller account, and when proof, staged key, request id,\ncode and transcript digest all agree. Unknown, wrong, expired,\ncross-account, not yet finalized and already consumed codes all return the\nsame not_found, so no error shape says whether a code exists or which\naccount it belongs to.\n\nThe response carries the bootstrap and the byte-equivalent target proof\nneeded for local verification, and no private key, session credential,\nrecovery material, or information about any other device of the account.\nClaiming retrieves a request and grants nothing: an accepted device still\nreviews it and signs ak.device.authorize. Calls are rate limited per\ncaller device, per AccountId and per service, and a request locks out\nafter its cumulative failure budget.\n",
+        "description": "Lets an already authorized device find the exact pending pairing\nrequest behind the code shown on a new device, so a desktop browser with\nno camera can complete a join by typing eight characters.\n\nA result is returned only when the code hits a unique unexpired\nready_for_claim unconsumed request whose signed account_id and gate\naudience equal the caller account, and when proof, staged key, request id,\ncode and transcript digest all agree. Unknown, wrong, expired,\ncross-account, not yet finalized and already consumed codes all return the\nsame not_found, so no error shape says whether a code exists or which\naccount it belongs to.\n\nThe response carries the bootstrap and the byte-equivalent target proof\nneeded for local verification, and no private key, session credential,\nrecovery material, or information about any other device of the account.\nClaiming retrieves a request and grants nothing: an accepted device still\nreviews it and signs ak.device.authorize. Calls are rate limited per\ncaller device, per AccountId and per service, and a request locks out\nafter its cumulative failure budget.\n Persist the claim request identifier as Idempotency-Key before send. After current authorization and before code lookup, serialize by account, approving device and key. A successful key remains bound to its authorization event, request digest and original request ID independently of code collection until authorization ends. Reject another body with duplicate_conflict. Replay only the live claim by its original ID without extending its lifetime or charging failures. If absent, spent, expired or replaced, return not_found without looking up the recycled code.",
         "responses": {
           "200": {
             "description": "Resolved pending pairing request for the caller account.",
@@ -2636,74 +2213,6 @@
       "durable_effect": {
         "kind": "none",
         "rationale": "service_local_pairing_claim_reservation_only"
-      },
-      "idempotency_carrier": {
-        "kind": "header",
-        "header_name": "Idempotency-Key"
-      }
-    },
-    {
-      "operation_id": "ak.gate.account.device_pairing.command.propose.v1",
-      "http": "POST /_arkret/gate/account/device-pairings/propose",
-      "notes": "Freeze one candidate after verifying the target proof. Require the current eligible human issuer and bind its device, owner, target keys and generation.",
-      "body_class": "non_streaming_json",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_propose_request_body",
-      "response_schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_status_response_body",
-      "http_binding": {
-        "parameters": [
-          {
-            "in": "header",
-            "name": "Idempotency-Key",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Stable key bound to the authenticated caller, operation and exact canonical request."
-          }
-        ],
-        "security": [
-          {
-            "SessionGrantAuth": [],
-            "DpopProof": []
-          }
-        ],
-        "x-arkret-auth": {
-          "public_metadata": false,
-          "proof_in_body": false,
-          "notes": "Freeze one candidate after verifying the target proof. Require the current eligible human issuer and bind its device, owner, target keys and generation."
-        },
-        "summary": "Freeze one candidate after verifying the target proof.",
-        "description": "Freeze one candidate after verifying the target proof. Require the current eligible human issuer and bind its device, owner, target keys and generation.",
-        "responses": {
-          "200": {
-            "description": "Current state of the exact candidate exchange.",
-            "content": {
-              "application/json": {
-                "operation_schema": "response"
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "operation_schema": "request"
-            }
-          }
-        }
-      },
-      "idempotency_mechanism": "idempotency_key",
-      "retry_safe": true,
-      "uncertain_outcome": {
-        "strategy": "replay_same_operation",
-        "operation_id": "ak.gate.account.device_pairing.command.propose.v1",
-        "requires_same_request_identity_and_canonical_intent": true
-      },
-      "durable_effect": {
-        "kind": "none",
-        "rationale": "service_local_pairing_candidate_exchange_only"
       },
       "idempotency_carrier": {
         "kind": "header",
@@ -2824,10 +2333,16 @@
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "request_schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_resolve_request_body",
-      "response_schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_bootstrap",
+      "response_schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_resolve_response_body",
       "http_binding": {
         "parameters": [],
-        "security": [],
+        "security": [
+          {},
+          {
+            "DpopProof": [],
+            "SessionGrantAuth": []
+          }
+        ],
         "x-arkret-auth": {
           "public_metadata": false,
           "proof_in_body": true
@@ -2889,69 +2404,6 @@
             }
           }
         }
-      }
-    },
-    {
-      "operation_id": "ak.gate.account.device_pairing.command.confirm.v1",
-      "http": "POST /_arkret/gate/account/device-pairings/confirm",
-      "notes": "Confirm possession of the frozen target key. Require the original pairing credential, exact digest and candidate signature. This grants no business access.",
-      "body_class": "non_streaming_json",
-      "success_shape_kind": "typed_response",
-      "request_schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_confirm_request_body",
-      "response_schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_status_response_body",
-      "http_binding": {
-        "parameters": [
-          {
-            "in": "header",
-            "name": "Idempotency-Key",
-            "required": true,
-            "schema": {
-              "type": "string"
-            },
-            "description": "Stable key bound to the authenticated caller, operation and exact canonical request."
-          }
-        ],
-        "security": [],
-        "x-arkret-auth": {
-          "public_metadata": false,
-          "proof_in_body": true,
-          "notes": "Confirm possession of the frozen target key. Require the original pairing credential, exact digest and candidate signature. This grants no business access."
-        },
-        "summary": "Confirm possession of the frozen target key.",
-        "description": "Confirm possession of the frozen target key. Require the original pairing credential, exact digest and candidate signature. This grants no business access.",
-        "responses": {
-          "200": {
-            "description": "Current state of the exact candidate exchange.",
-            "content": {
-              "application/json": {
-                "operation_schema": "response"
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "operation_schema": "request"
-            }
-          }
-        }
-      },
-      "idempotency_mechanism": "idempotency_key",
-      "retry_safe": true,
-      "uncertain_outcome": {
-        "strategy": "replay_same_operation",
-        "operation_id": "ak.gate.account.device_pairing.command.confirm.v1",
-        "requires_same_request_identity_and_canonical_intent": true
-      },
-      "durable_effect": {
-        "kind": "none",
-        "rationale": "service_local_pairing_candidate_exchange_only"
-      },
-      "idempotency_carrier": {
-        "kind": "header",
-        "header_name": "Idempotency-Key"
       }
     },
     {
@@ -3894,14 +3346,14 @@
     },
     {
       "operation_id": "ak.peer.applet.configuration.command.submit.v1",
-      "http": "POST /_arkret/peer/applets/{applet_id}/configuration",
+      "http": "POST /_arkret/peer/applets/{applet_id}/configurations",
       "body_class": "non_streaming_json",
-      "success_shape_kind": "schema_resource",
+      "success_shape_kind": "typed_response",
       "idempotency_mechanism": "canonical_hash",
       "canonical_hash_input": "full_body",
       "retry_safe": true,
       "request_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/peer_applet_configuration_request_body",
-      "response_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/response_body",
+      "response_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_response_body",
       "durable_effect": {
         "kind": "none",
         "rationale": "Private bounded configuration intent, result and delivery state only; no Event, account, membership or business grant is implicitly accepted."
@@ -3956,7 +3408,7 @@
     },
     {
       "operation_id": "ak.peer.call.invitation.command.relay.v1",
-      "http": "POST /_arkret/peer/rtc/invitations/relay",
+      "http": "POST /_arkret/peer/calls/invitations/relay",
       "notes": "See zh/crypto-media/webrtc-signaling.md section 3b. Producer-signed exact invitation; sender responses are always deferred. Admission is an authorized consumer-only current holder PCR verdict, never public Consent lookup or a reusable capability.",
       "body_class": "non_streaming_json",
       "max_canonical_body_bytes": 131072,
@@ -4015,7 +3467,7 @@
     },
     {
       "operation_id": "ak.peer.call.invitation_admission.read.resolve.v1",
-      "http": "POST /_arkret/peer/rtc/invitations/admission/resolve",
+      "http": "POST /_arkret/peer/calls/invitations/admission/resolve",
       "notes": "See zh/crypto-media/webrtc-signaling.md section 3b. Producer-signed exact invitation; sender responses are always deferred. Admission is an authorized consumer-only current holder PCR verdict, never public Consent lookup or a reusable capability.",
       "body_class": "non_streaming_json",
       "max_canonical_body_bytes": 131072,
@@ -4072,7 +3524,7 @@
     },
     {
       "operation_id": "ak.peer.call.media_token.exchange.issue.v1",
-      "http": "POST /_arkret/peer/rtc/media-tokens/issue",
+      "http": "POST /_arkret/peer/calls/media-tokens/issue",
       "notes": "Only the subject Account home Station may request this exchange from the current assigned issuer. The signed request binds the exact destination and operation, complete device request and fresh nonce. The issuer applies all local release checks.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
@@ -4175,6 +3627,13 @@
           "bearer_only_allowed": false,
           "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
         }
+      },
+      "collection_contract": {
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
       }
     },
     {
@@ -5846,6 +5305,13 @@
           "bearer_only_allowed": false,
           "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
         }
+      },
+      "collection_contract": {
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
       }
     },
     {
@@ -6262,6 +5728,13 @@
           "bearer_only_allowed": false,
           "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
         }
+      },
+      "collection_contract": {
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
       }
     },
     {
@@ -6743,6 +6216,13 @@
             }
           }
         }
+      },
+      "collection_contract": {
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
       }
     },
     {
@@ -6888,7 +6368,7 @@
     {
       "operation_id": "ak.self.actor_profile.read.resolve.v1",
       "http": "POST /_arkret/self/actor-profiles/resolve",
-      "notes": "Only outward carrier for the PCR-resident ak.profile.create / ak.profile.update facts. A global profile Event lives in its owner's Principal Control Realm, so a co-member cannot reach it through a Realm-scoped read and MUST NOT reach it through a cross-principal actor selector on ak.self.committed_event.read.scan.v1. Authorization is current effective joined membership of body realm_id for both the caller and each returned actor; realm_id MUST NOT be a Principal Control Realm. Each row returns the display projection, one exact signed profile Event and the exact StreamCommit that accepted it; the service and caller verify event_id, PCR stream, authority generation and signature. The authenticated own-Station projection is not independently proven complete by that pair; a patch Event alone cannot reconstruct the full profile. It grants no authority and exposes no other PCR Event. Unknown actor, actor without an accepted profile, missing committed provenance, non-member actor and unauthorized caller all report profile_unavailable so the operation cannot probe membership or account existence.",
+      "notes": "Only outward carrier for the PCR-resident ak.actor_profile.create / ak.actor_profile.update facts. A global profile Event lives in its owner's Principal Control Realm, so a co-member cannot reach it through a Realm-scoped read and MUST NOT reach it through a cross-principal actor selector on ak.self.committed_event.read.scan.v1. Authorization is current effective joined membership of body realm_id for both the caller and each returned actor; realm_id MUST NOT be a Principal Control Realm. Each row returns the display projection, one exact signed profile Event and the exact StreamCommit that accepted it; the service and caller verify event_id, PCR stream, authority generation and signature. The authenticated own-Station projection is not independently proven complete by that pair; a patch Event alone cannot reconstruct the full profile. It grants no authority and exposes no other PCR Event. Unknown actor, actor without an accepted profile, missing committed provenance, non-member actor and unauthorized caller all report profile_unavailable so the operation cannot probe membership or account existence.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
       "request_schema_ref": "schemas/actor-profile-operations.schema.json#/$defs/resolve_request_body",
@@ -6902,7 +6382,7 @@
           }
         ],
         "summary": "Resolve shared-Realm actor profiles with their signed evidence.",
-        "description": "Only outward carrier for the Principal-Control-Realm-resident\nak.profile.create and ak.profile.update facts. Authorization is current\neffective joined membership of the request realm_id for both the caller\nand each returned actor; realm_id MUST NOT be a Principal Control Realm.\nEach row returns the exact signed profile Event and the accepted StreamCommit\ncovering that one event_digest, never another Event of that Realm.\nUnknown actor, actor without an accepted profile, non-member actor and\nunauthorized caller all report profile_unavailable, so the operation\ncannot probe membership or account existence.\n",
+        "description": "Only outward carrier for the Principal-Control-Realm-resident\nak.actor_profile.create and ak.actor_profile.update facts. Authorization is current\neffective joined membership of the request realm_id for both the caller\nand each returned actor; realm_id MUST NOT be a Principal Control Realm.\nEach row returns the exact signed profile Event and the accepted StreamCommit\ncovering that one event_digest, never another Event of that Realm.\nUnknown actor, actor without an accepted profile, non-member actor and\nunauthorized caller all report profile_unavailable, so the operation\ncannot probe membership or account existence.\n",
         "responses": {
           "200": {
             "description": "Resolved actor profiles and per-actor failures.",
@@ -7078,6 +6558,13 @@
             }
           }
         }
+      },
+      "collection_contract": {
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
       }
     },
     {
@@ -7233,6 +6720,13 @@
             }
           }
         }
+      },
+      "collection_contract": {
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
       }
     },
     {
@@ -7276,9 +6770,9 @@
       "operation_id": "ak.edge.applet.authority_material.read.resolve.v1",
       "http": "POST /_arkret/edge/applets/{applet_id}/authority-material/resolve",
       "body_class": "non_streaming_json",
-      "success_shape_kind": "schema_resource",
+      "success_shape_kind": "typed_response",
       "request_schema_ref": "schemas/applet-authority-material.schema.json#/$defs/applet_authority_material_request_body",
-      "response_schema_ref": "schemas/applet-authority-material.schema.json#/$defs/response_body",
+      "response_schema_ref": "schemas/applet-authority-material.schema.json#/$defs/applet_authority_material_response_body",
       "durable_effect": {
         "kind": "none",
         "rationale": "Read-only authorized exact material."
@@ -7476,14 +6970,14 @@
     },
     {
       "operation_id": "ak.self.applet.configuration.command.submit.v1",
-      "http": "POST /_arkret/self/applets/{applet_id}/configuration",
+      "http": "POST /_arkret/self/applets/{applet_id}/configurations",
       "body_class": "non_streaming_json",
-      "success_shape_kind": "schema_resource",
+      "success_shape_kind": "typed_response",
       "idempotency_mechanism": "canonical_hash",
       "canonical_hash_input": "full_body",
       "retry_safe": true,
       "request_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_request_body",
-      "response_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/response_body",
+      "response_schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_response_body",
       "durable_effect": {
         "kind": "none",
         "rationale": "Private bounded configuration intent, result and delivery state only; no Event, account, membership or business grant is implicitly accepted."
@@ -8097,7 +7591,7 @@
     },
     {
       "operation_id": "ak.self.call.invitation.command.send.v1",
-      "http": "POST /_arkret/self/rtc/invitations",
+      "http": "POST /_arkret/self/calls/invitations",
       "notes": "See zh/crypto-media/webrtc-signaling.md section 3b. Producer-signed exact invitation; sender responses are always deferred. Admission is an authorized consumer-only current holder PCR verdict, never public Consent lookup or a reusable capability.",
       "body_class": "non_streaming_json",
       "max_canonical_body_bytes": 131072,
@@ -8144,7 +7638,7 @@
     },
     {
       "operation_id": "ak.self.call.media_token.exchange.issue.v1",
-      "http": "POST /_arkret/self/rtc/media-tokens/issue",
+      "http": "POST /_arkret/self/calls/media-tokens/issue",
       "notes": "Media service token exchange operation. Issues a short-lived (TTL <= 600s) backend_token + participant_binding for joining a focus declared in ak.realm.media_service.foci[]. Same wire across all backend kinds (livekit / mediasoup / janus / arkret_native); only backend_token shape is backend-specific. Token issuer DID MUST be one of the Realm-authorized media service DIDs; clients reject otherwise (token_issuer_unauthorised). See zh/crypto-media/media-service-binding.md §3. The authenticated Account home Station relays remote issuance to the assigned service.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
@@ -8279,6 +7773,13 @@
             "DestinationServiceId": []
           }
         ]
+      },
+      "collection_contract": {
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
       }
     },
     {
@@ -8581,6 +8082,13 @@
             }
           }
         }
+      },
+      "collection_contract": {
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
       }
     },
     {
@@ -8969,6 +8477,13 @@
             }
           }
         }
+      },
+      "collection_contract": {
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
       }
     },
     {
@@ -9241,7 +8756,7 @@
         ],
         "parameters": [
           {
-            "name": "after",
+            "name": "cursor",
             "in": "query",
             "required": false,
             "description": "Return queued device messages strictly after this read-only continuation cursor. Pair with response `next_cursor`; advancing it never acknowledges or deletes messages.",
@@ -9271,6 +8786,13 @@
             }
           }
         }
+      },
+      "collection_contract": {
+        "pagination_mode": "cursor_queue_window",
+        "handle_purpose": "Advance visible read progress over retained to-device deliveries without implicitly acknowledging unconfirmed items.",
+        "frozen_scope": "Authenticated recipient device queue scoped to the caller session and ordered delivery sequence.",
+        "ack_mechanism": "Explicit ak.self.device_messages.command.ack.v1 acknowledgement_token only; page advancement never deletes unacknowledged items.",
+        "failure_recovery_action": "reset_cursor_to_earliest_unacknowledged_delivery"
       }
     },
     {
@@ -9314,7 +8836,7 @@
     {
       "operation_id": "ak.self.events.command.submit.v1",
       "http": "POST /_arkret/self/events",
-      "notes": "Submit an exact producer-signed Event, MLS Commit, ordinary Realm bootstrap unit, Direct Conversation founding unit, or membership compensation unit to the current governance Station. Ordinary bootstrap uses the registered ordered slots in one Realm stream and one all-or-nothing storage transaction; success and exact replay return the same consecutive source StreamCommits without a batch-level receipt. Direct Conversation founding is its own ordered four-Event all-or-nothing unit with a separate founding-slot fence; success and exact replay return the same four consecutive source StreamCommits, whose fourth committed_at is the sole acceptance time. No founding receipt exists. Compensation carries closed transport-only evidence and a single-use CAS. canonical_hash/full_body remains the operation replay identity for every branch; no arbitrary atomic Event batch is admitted. An Event whose kind has wire_scope actor_private_event is refused with unsupported_event_kind and zero writes; it is submitted only through its dedicated actor-private operation. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Service authentication admits its exact permitted Applet Service Event, including realm.actor.create. Realm controller authentication admits only registered private control Events from the current accepted method, with native predicates and actual payload authorization where required. It never substitutes for a Device business signature or permits private stream enumeration. Realm actor recovery uses current manager Service authentication and accepted standing recovery authority; begin/finish never require the lost control key or a business grant. Exact lifecycle outcomes remain separate from immutable Event acceptance. See extensions/realm-actors.md section 10. The native RealmActor ak.key_backup.active_series manager-maintenance branch is excluded from this self operation even though its actual producer is a Service; its only ingress is ak.edge.applet.transaction.command.submit.v1 events[]. No new Service SessionGrant/Bearer permission follows from the native branch. All first ak.mls.commit transitions use the complete client MLS branch with an empty Welcome array when no Add needs a delivery; the single Event branch excludes that kind for every Actor. Client recovery_source is forbidden, while the separate peer native recovery source contract is preserved. Origin transport acknowledgement recovery is not proof of a readable/installed replica. The exact local Human Account PCR accepts account-owned ak.profile.create and ak.profile.update with an empty Event precondition list and no executed_by, authorization_ref, applet_id or external_ref. The signed Profile payload controls current-state CAS. Its writable members and public image gate follow discovery/profiles-presence.md section 2.3.1. Consent replacement is a complete root_control_only caller-signed Event with an exact prior-state CAS and returns the original StreamCommit on replay. Only the exact local Human PCR recovery-policy branch requires a fresh Account Authority approval. It binds the owning Station, complete Account, exact active standard Human Device SessionGrant reference and DPoP key, producer Device, PCR, Event id and SHA256 of the complete canonical signed Event. The Station atomically consumes the approval in the same locked transaction as the policy Event and returns the original signed StreamCommit on exact replay.",
+      "notes": "Submit an exact producer-signed Event, MLS Commit, ordinary Realm bootstrap unit, Direct Conversation founding unit, or membership compensation unit to the current governance Station. Ordinary bootstrap uses the registered ordered slots in one Realm stream and one all-or-nothing storage transaction; success and exact replay return the same consecutive source StreamCommits without a batch-level receipt. Direct Conversation founding is its own ordered four-Event all-or-nothing unit with a separate founding-slot fence; success and exact replay return the same four consecutive source StreamCommits, whose fourth committed_at is the sole acceptance time. No founding receipt exists. Compensation carries closed transport-only evidence and a single-use CAS. canonical_hash/full_body remains the operation replay identity for every branch; no arbitrary atomic Event batch is admitted. An Event whose kind has wire_scope actor_private_event is refused with unsupported_event_kind and zero writes; it is submitted only through its dedicated actor-private operation. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Service authentication admits its exact permitted Applet Service Event, including realm.actor.create. Realm controller authentication admits only registered private control Events from the current accepted method, with native predicates and actual payload authorization where required. It never substitutes for a Device business signature or permits private stream enumeration. Realm actor recovery uses current manager Service authentication and accepted standing recovery authority; begin/finish never require the lost control key or a business grant. Exact lifecycle outcomes remain separate from immutable Event acceptance. See extensions/realm-actors.md section 10. The native RealmActor ak.key_backup.active_series manager-maintenance branch is excluded from this self operation even though its actual producer is a Service; its only ingress is ak.edge.applet.transaction.command.submit.v1 events[]. No new Service SessionGrant/Bearer permission follows from the native branch. All first ak.mls.commit transitions use the complete client MLS branch with an empty Welcome array when no Add needs a delivery; the single Event branch excludes that kind for every Actor. Client recovery_source is forbidden, while the separate peer native recovery source contract is preserved. Origin transport acknowledgement recovery is not proof of a readable/installed replica. The exact local Human Account PCR accepts account-owned ak.actor_profile.create and ak.actor_profile.update with an empty Event precondition list and no executed_by, authorization_ref, applet_id or external_ref. The signed Profile payload controls current-state CAS. Its writable members and public image gate follow discovery/profiles-presence.md section 2.3.1. Consent replacement is a complete root_control_only caller-signed Event with an exact prior-state CAS and returns the original StreamCommit on replay. Only the exact local Human PCR recovery-policy branch requires a fresh Account Authority approval. It binds the owning Station, complete Account, exact active standard Human Device SessionGrant reference and DPoP key, producer Device, PCR, Event id and SHA256 of the complete canonical signed Event. The Station atomically consumes the approval in the same locked transaction as the policy Event and returns the original signed StreamCommit on exact replay.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
       "request_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/self_submit_request_body",
@@ -9518,6 +9040,13 @@
             }
           }
         }
+      },
+      "collection_contract": {
+        "pagination_mode": "immutable_lineage_backward",
+        "handle_purpose": "Walk immutable accepted PCR predecessor resolution Events backward from the verified head.",
+        "frozen_scope": "Single Account Principal Control Realm immutable commit lineage.",
+        "ack_mechanism": "none_read_only_immutable_log",
+        "failure_recovery_action": "restart_from_current_verified_resolution_head"
       }
     },
     {
@@ -9902,7 +9431,7 @@
       }
     },
     {
-      "operation_id": "ak.self.keys.backups.command.unlock.v1",
+      "operation_id": "ak.self.keys.backup.command.unlock.v1",
       "http": "POST /_arkret/self/keys/backups/{backup_id}/unlock",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
@@ -9985,7 +9514,7 @@
       }
     },
     {
-      "operation_id": "ak.self.keys.backups.read.list.v1",
+      "operation_id": "ak.self.keys.backup.read.list.v1",
       "http": "GET /_arkret/self/keys/backups",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
@@ -10117,10 +9646,17 @@
             }
           }
         }
+      },
+      "collection_contract": {
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
       }
     },
     {
-      "operation_id": "ak.self.keys.backups.command.erase.v1",
+      "operation_id": "ak.self.keys.backup.command.erase.v1",
       "http": "POST /_arkret/self/keys/backups/{backup_id}/erase",
       "notes": "High-risk delete guarded by a server-issued single-use challenge and the shared high-risk authority proof family (key-management.md section 7.8/7.8.1). The challenge is consumed atomically with the first successful delete; a byte-identical retry returns the same empty success response, and the same request_id with a different canonical digest is a duplicate conflict.",
       "body_class": "non_streaming_json",
@@ -10165,14 +9701,14 @@
           }
         },
         "responses": {
-          "200": {
+          "204": {
             "description": "Encrypted key backup deleted; successful responses have no body."
           }
         }
       }
     },
     {
-      "operation_id": "ak.self.keys.backups.resource.replace.v1",
+      "operation_id": "ak.self.keys.backup.resource.replace.v1",
       "http": "PUT /_arkret/self/keys/backups/{backup_id}",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
@@ -10687,8 +10223,8 @@
       }
     },
     {
-      "operation_id": "ak.self.rtc.ice_configuration.read.resolve.v1",
-      "http": "POST /_arkret/self/rtc/ice-configurations/resolve",
+      "operation_id": "ak.self.call.ice_configuration.read.resolve.v1",
+      "http": "POST /_arkret/self/calls/ice-configurations/resolve",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "request_schema_ref": "schemas/media-operations.schema.json#/$defs/media_ice_configuration_request_body",
@@ -11210,6 +10746,13 @@
             }
           }
         }
+      },
+      "collection_contract": {
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
       }
     },
     {
@@ -11266,6 +10809,13 @@
             }
           }
         }
+      },
+      "collection_contract": {
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
       }
     },
     {
@@ -11313,7 +10863,7 @@
       },
       "max_canonical_body_bytes": 4194304,
       "http_binding": {
-        "description": "Preserve existing exact native material roles. For native backup preparation a managed Device may read only its own public recovery/recipient and one exact-scope active-series current selection. That native series current value has only active_series_id, series_pointer_version, manager_ref, recovery_ref and recipient_ref; its selector binds full actor/exact scope/class and original source/revision remain intact. Full record/previous_series_ids/inner proof are not disclosed to Device. Require pending=null and the same live Device authorization/generation. Only a complete same-cut result may return the optional non-null closed next_prepare_input containing authorization_binding, content_backup_recipient and active_series_id for byte-exact echo. Device Event reads retain only its own exact DeviceAuthorize; this adds no recipient/series/create/reset/manager-change/begin control original reads. The Station independently verifies complete declaration/DID/series/current-reset-to-exact-begin closure at the same current cut; it does not disclose creation_scope or other out-of-scope control information. Public metadata/typed next input is an authenticated bound supply, not nested Event historical evidence or permission for client Actor-DID/governance/receipt-signer network discovery. Manager archive/source retains its complete immutable originals. No archive private key, inferred Event coordinates or raw root is supplied.",
+        "description": "Preserve existing exact native material roles. For native backup preparation a managed Device may read only its own public recovery/recipient and one exact-scope active-series current selection. That native series current value has only active_series_id, series_pointer_revision, manager_ref, recovery_ref and recipient_ref; its selector binds full actor/exact scope/class and original source/revision remain intact. Full record/previous_series_ids/inner proof are not disclosed to Device. Require pending=null and the same live Device authorization/generation. Only a complete same-cut result may return the optional non-null closed next_prepare_input containing authorization_binding, content_backup_recipient and active_series_id for byte-exact echo. Device Event reads retain only its own exact DeviceAuthorize; this adds no recipient/series/create/reset/manager-change/begin control original reads. The Station independently verifies complete declaration/DID/series/current-reset-to-exact-begin closure at the same current cut; it does not disclose creation_scope or other out-of-scope control information. Public metadata/typed next input is an authenticated bound supply, not nested Event historical evidence or permission for client Actor-DID/governance/receipt-signer network discovery. Manager archive/source retains its complete immutable originals. No archive private key, inferred Event coordinates or raw root is supplied.",
         "parameters": [],
         "security": [
           {
@@ -11518,6 +11068,13 @@
           }
         },
         "description": "Lists authorized links by target Realm ID, link kind and source Realm ID."
+      },
+      "collection_contract": {
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
       }
     },
     {
@@ -11575,6 +11132,13 @@
           }
         },
         "description": "Lists accepted Organization relationships and declared hints by Organization ID and relationship or hint."
+      },
+      "collection_contract": {
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
       }
     },
     {
@@ -12074,6 +11638,13 @@
             }
           }
         }
+      },
+      "collection_contract": {
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
       }
     },
     {
@@ -12141,6 +11712,13 @@
             }
           }
         }
+      },
+      "collection_contract": {
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Advance the next deterministic page over the same authorized query filter and frozen read cut.",
+        "frozen_scope": "Caller identity, session chain, operation_id, canonical filter digest, and frozen snapshot cut.",
+        "ack_mechanism": "none_read_only_snapshot_cursor",
+        "failure_recovery_action": "discard_cursor_and_refetch_first_page"
       }
     },
     {
@@ -12379,6 +11957,253 @@
         "kind": "header",
         "header_name": "Idempotency-Key"
       }
+    },
+    {
+      "operation_id": "ak.gate.account.erasure_request.command.recover.v1",
+      "http": "POST /_arkret/gate/account/erasure-requests/recover",
+      "notes": "Verify the signed recovery body before looking up the original holder. Only reissue a bounded read grant. See zh/identity/account-lifecycle.md section 8.1.",
+      "body_class": "non_streaming_json",
+      "success_shape_kind": "schema_resource",
+      "idempotency_mechanism": "none",
+      "retry_safe": true,
+      "request_schema_ref": "schemas/account-operations.schema.json#/$defs/account_erasure_recover_request_body",
+      "response_schema_ref": "schemas/account-operations.schema.json#/$defs/account_request_erasure_response_body",
+      "durable_effect": {
+        "kind": "none",
+        "rationale": "reads_only_the_existing_account_erasure_application_and_its_receipts"
+      },
+      "http_binding": {
+        "parameters": [],
+        "security": [],
+        "summary": "Verify the signed recovery body before looking up the original holder. Only reissue a bounded read grant. See zh/identity/account-lifecycle.md section 8.1.",
+        "description": "Verify the signed recovery body before looking up the original holder. Only reissue a bounded read grant. See zh/identity/account-lifecycle.md section 8.1.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "operation_schema": "request"
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verify the signed recovery body before looking up the original holder. Only reissue a bounded read grant. See zh/identity/account-lifecycle.md section 8.1.",
+            "content": {
+              "application/json": {
+                "operation_schema": "response"
+              }
+            }
+          }
+        },
+        "x-arkret-auth": {
+          "public_metadata": false,
+          "proof_in_body": true
+        }
+      }
+    },
+    {
+      "operation_id": "ak.gate.account.erasure_request.resource.get.v1",
+      "http": "GET /_arkret/gate/account/erasure-requests/{request_id}",
+      "notes": "Read the original erasure application and its signed receipts with its holder-bound token. See zh/identity/account-lifecycle.md section 8.1.",
+      "body_class": "non_streaming_json",
+      "success_shape_kind": "schema_resource",
+      "response_schema_ref": "schemas/account-operations.schema.json#/$defs/account_erasure_status_response_body",
+      "durable_effect": {
+        "kind": "none",
+        "rationale": "reads_only_the_existing_account_erasure_application_and_its_receipts"
+      },
+      "http_binding": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "openapi_reference": "../schemas/account-operations.schema.json#/$defs/request_id"
+            }
+          }
+        ],
+        "security": [
+          {
+            "ErasureStatusAuth": [],
+            "DpopProof": []
+          }
+        ],
+        "summary": "Read the original erasure application and its signed receipts with its holder-bound token. See zh/identity/account-lifecycle.md section 8.1.",
+        "description": "Read the original erasure application and its signed receipts with its holder-bound token. See zh/identity/account-lifecycle.md section 8.1.",
+        "responses": {
+          "200": {
+            "description": "Read the original erasure application and its signed receipts with its holder-bound token. See zh/identity/account-lifecycle.md section 8.1.",
+            "content": {
+              "application/json": {
+                "operation_schema": "response"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "operation_id": "ak.self.agent.action_request.read.list.v1",
+      "http": "GET /_arkret/self/agent-action-requests",
+      "notes": "List controller requests at a frozen account watermark.",
+      "body_class": "non_streaming_json",
+      "success_shape_kind": "schema_resource",
+      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_action_request_page",
+      "http_binding": {
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Opaque cursor from the previous page of the same query.",
+            "schema": {
+              "openapi_reference": "../schemas/common-ids.schema.json#/$defs/cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 100
+            }
+          }
+        ],
+        "security": [
+          {
+            "SessionGrantAuth": [],
+            "DpopProof": []
+          }
+        ],
+        "summary": "List controller requests at a frozen account watermark.",
+        "description": "List controller requests at a frozen account watermark.",
+        "responses": {
+          "200": {
+            "description": "List controller requests at a frozen account watermark.",
+            "content": {
+              "application/json": {
+                "operation_schema": "response"
+              }
+            }
+          }
+        }
+      },
+      "collection_contract": {
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "agent_action_request_page",
+        "frozen_scope": [
+          "controller_account_id",
+          "query",
+          "account_watermark"
+        ],
+        "ack_mechanism": "none",
+        "failure_recovery_action": "restart_snapshot_and_subscription"
+      }
+    },
+    {
+      "operation_id": "ak.self.agent.action_request.command.settle.v1",
+      "http": "POST /_arkret/self/agent-action-requests/settle",
+      "notes": "Return the existing terminal decision or close an expired action request.",
+      "body_class": "non_streaming_json",
+      "success_shape_kind": "schema_resource",
+      "idempotency_mechanism": "object_id",
+      "retry_safe": true,
+      "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_action_request_settle_request_body",
+      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_action_request_decision",
+      "durable_effect": {
+        "kind": "none",
+        "rationale": "service_local_terminal_decision_under_the_original_request_event_lock_no_client_event"
+      },
+      "http_binding": {
+        "parameters": [],
+        "security": [
+          {
+            "SessionGrantAuth": [],
+            "DpopProof": []
+          }
+        ],
+        "summary": "Return the existing terminal decision or close an expired action request.",
+        "description": "Return the existing terminal decision or close an expired action request.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "operation_schema": "request"
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return the existing terminal decision or close an expired action request.",
+            "content": {
+              "application/json": {
+                "operation_schema": "response"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "operation_id": "ak.peer.agent.action_request.command.settle.v1",
+      "http": "POST /_arkret/peer/agent-action-requests/settle",
+      "notes": "Return the existing terminal decision or close an expired action request.",
+      "body_class": "non_streaming_json",
+      "success_shape_kind": "schema_resource",
+      "idempotency_mechanism": "object_id",
+      "retry_safe": true,
+      "request_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_action_request_settle_request_body",
+      "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_action_request_decision",
+      "durable_effect": {
+        "kind": "none",
+        "rationale": "service_local_terminal_decision_under_the_original_request_event_lock_no_client_event"
+      },
+      "http_binding": {
+        "parameters": [],
+        "security": [
+          {
+            "HttpMessageSignature": [],
+            "SourceServiceId": [],
+            "DestinationServiceId": [],
+            "SourceTrustDomain": [],
+            "DestinationTrustDomain": [],
+            "ContentDigest": []
+          }
+        ],
+        "summary": "Return the existing terminal decision or close an expired action request.",
+        "description": "Return the existing terminal decision or close an expired action request.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "operation_schema": "request"
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return the existing terminal decision or close an expired action request.",
+            "content": {
+              "application/json": {
+                "operation_schema": "response"
+              }
+            }
+          }
+        }
+      },
+      "auth_requirements": {
+        "service_signature": {
+          "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1",
+          "standard": "RFC 9421 HTTP Message Signature",
+          "bearer_only_allowed": false,
+          "contract": "Covered components, signature parameters and the freshness window come from http_signature_contract_registry. This operation MUST NOT restate them."
+        }
+      },
+      "max_canonical_body_bytes": 131072
     }
   ],
   "direct_conversation_admission_mappings": {
@@ -12728,27 +12553,6 @@
       ]
     },
     {
-      "operation_bundle_id": "ak.operation_bundle.station.account_authority_current.v1",
-      "service_kind": "station",
-      "deployment_evidence": [
-        "normative:zh/sync/service-surface.md#251-account-authority-与认证方法发现"
-      ],
-      "members": [
-        {
-          "operation_id": "ak.gate.account.erasure_request.command.create.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.gate.account.identity_creation.command.abandon.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.gate.account.read.onboarding.v1",
-          "binding_kind": "http_json"
-        }
-      ]
-    },
-    {
       "operation_bundle_id": "ak.operation_bundle.station.account_authority_support_current.v1",
       "service_kind": "station",
       "deployment_evidence": [
@@ -13000,451 +12804,6 @@
       ]
     },
     {
-      "operation_bundle_id": "ak.operation_bundle.station.http_core_active.v1",
-      "service_kind": "station",
-      "deployment_evidence": [
-        "ak.deployment_prototype.coland_station.v1"
-      ],
-      "members": [
-        {
-          "operation_id": "ak.gate.account.command.logout.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.gate.account.device_pairing.command.approve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.gate.account.session_grant.command.revoke.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.open.invite_locator.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.open.principal.resolution.resource.get.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.open.realm_authority_bundle.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.open.service.resolution.resource.get.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.account_status.command.submit.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.account_status.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.call.invitation.command.relay.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.call.invitation_admission.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.call.media_token.exchange.issue.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.committed_event.read.scan.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.consent.command.proxy.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.consent.command.request.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.consent.effect.command.publish.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.consent.read.current.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.contact.command.submit.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.current_state.read.exact.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.erasure_receipt.command.submit.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.erasure_receipt.resource.get.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.events.command.submit.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.invites.command.submit.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.keys.keypackage_claim.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.keys.keypackages.command.claim.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.keys.read.lookup.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.mls.claim_finality.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.mls.group_state_material.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.mls.recovery_scope.command.reconcile.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.mls.removal_target.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.mls.roster_authority.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.realm_join.read.bootstrap.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.realm_join.read.preview.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.peer.signal.command.relay.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.account.current_principal.resource.get.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.account.read.viewer.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.account.stream.subscribe.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.account_data.read.list.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.account_data.resource.get.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.actor_private_events.command.submit.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.actor_profile.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.authz.effective_grant.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.blob.command.presign.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.blob.command.upload.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.blob.resource.get.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.blob.resource.head.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.call.invitation.command.send.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.call.media_token.exchange.issue.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.committed_event.delivery_status.resource.get.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.committed_event.read.scan.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.committed_event.resource.get.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.committed_event.stream.subscribe.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.consent.command.request.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.consent.read.current.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.consent.read.list.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.contact.command.reject.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.contact.command.request.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.contact.command.respond.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.contact.command.tombstone.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.contact.prestate.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.contact.read.list.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.contact.scope.command.update.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.current_state.read.exact.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.device_messages.command.ack.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.device_messages.command.send.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.device_messages.read.list.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.direct_conversation.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.endpoint_reconfirmation.command.exchange.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.endpoint_reconfirmation.command.register.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.events.command.submit.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.identity.resolution_audit.read.list.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.invite_locator.command.issue.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.invite_locator.command.revoke.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.invite_receive_policy.resource.get.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.invite_receive_policy.resource.replace.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.keys.backup.delete_challenge.command.issue.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.keys.backup.unlock_challenge.command.issue.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.keys.backups.command.erase.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.keys.backups.command.unlock.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.keys.backups.read.list.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.keys.backups.resource.replace.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.keys.keypackages.command.claim.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.keys.keypackages.command.consume.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.keys.keypackages.command.revoke.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.keys.keypackages.command.upload.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.keys.read.lookup.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.media_service_binding.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.mls.content_recovery.resource.get.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.mls.group_state_material.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.mls.join_receipt.command.issue.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.mls.recovery_scope.command.reconcile.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.mls.removal_target.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.mls.roster_authority.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.read_cursor.read.list.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.realm_join.command.prepare.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.realm_join.read.preview.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.realm_link.read.list.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.realm_organization.read.list.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.realm_state_snapshot.head.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.realm_stream.read.list.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.rtc.ice_configuration.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.security_transaction.command.continue.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.security_transaction.command.create.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.security_transaction.resource.get.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.signal.command.send.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.signal.stream.subscribe.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.signer_keys.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.space.read.list.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.self.strand.read.list.v1",
-          "binding_kind": "http_json"
-        }
-      ]
-    },
-    {
       "operation_bundle_id": "ak.operation_bundle.station.recovery.v1",
       "service_kind": "station",
       "deployment_evidence": [
@@ -13609,7 +12968,7 @@
       ]
     },
     {
-      "operation_bundle_id": "ak.operation_bundle.station.account_gate_pairing_current.v1",
+      "operation_bundle_id": "ak.operation_bundle.station.account_gate_pairing.v1",
       "service_kind": "station",
       "deployment_evidence": [
         "normative:zh/sync/service-surface.md#3-通用服务描述接口"
@@ -13620,15 +12979,7 @@
           "binding_kind": "http_json"
         },
         {
-          "operation_id": "ak.gate.account.device_pairing.command.confirm.v1",
-          "binding_kind": "http_json"
-        },
-        {
           "operation_id": "ak.gate.account.device_pairing.command.create.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "operation_id": "ak.gate.account.device_pairing.command.propose.v1",
           "binding_kind": "http_json"
         }
       ]
@@ -13688,6 +13039,629 @@
           "binding_kind": "http_json"
         }
       ]
+    },
+    {
+      "operation_bundle_id": "ak.operation_bundle.station.account_gate_erasure.v1",
+      "service_kind": "station",
+      "deployment_evidence": [
+        "normative:zh/sync/service-surface.md#deployment-bundles"
+      ],
+      "members": [
+        {
+          "operation_id": "ak.gate.account.erasure_request.command.create.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.gate.account.erasure_request.command.recover.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.gate.account.erasure_request.resource.get.v1",
+          "binding_kind": "http_json"
+        }
+      ]
+    },
+    {
+      "operation_bundle_id": "ak.operation_bundle.station.account_gate_onboarding.v1",
+      "service_kind": "station",
+      "deployment_evidence": [
+        "normative:zh/sync/service-surface.md#deployment-bundles"
+      ],
+      "members": [
+        {
+          "operation_id": "ak.gate.account.identity_creation.command.abandon.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.gate.account.read.onboarding.v1",
+          "binding_kind": "http_json"
+        }
+      ]
+    },
+    {
+      "operation_bundle_id": "ak.operation_bundle.station.account_gate_session_revocation.v1",
+      "service_kind": "station",
+      "deployment_evidence": [
+        "normative:zh/sync/service-surface.md#deployment-bundles"
+      ],
+      "members": [
+        {
+          "operation_id": "ak.gate.account.command.logout.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.gate.account.session_grant.command.revoke.v1",
+          "binding_kind": "http_json"
+        }
+      ]
+    },
+    {
+      "operation_bundle_id": "ak.operation_bundle.station.account_gate_pairing_approval.v1",
+      "service_kind": "station",
+      "deployment_evidence": [
+        "normative:zh/sync/service-surface.md#deployment-bundles"
+      ],
+      "members": [
+        {
+          "operation_id": "ak.gate.account.device_pairing.command.approve.v1",
+          "binding_kind": "http_json"
+        }
+      ]
+    },
+    {
+      "operation_bundle_id": "ak.operation_bundle.station.core_base.v1",
+      "service_kind": "station",
+      "deployment_evidence": [
+        "normative:zh/sync/service-surface.md#deployment-bundles"
+      ],
+      "members": [
+        {
+          "operation_id": "ak.open.invite_locator.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.open.principal.resolution.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.open.realm_authority_bundle.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.open.service.resolution.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.account_status.command.submit.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.account_status.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.committed_event.read.scan.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.consent.command.proxy.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.consent.command.request.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.consent.effect.command.publish.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.consent.read.current.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.contact.command.submit.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.current_state.read.exact.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.erasure_receipt.command.submit.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.erasure_receipt.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.events.command.submit.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.invites.command.submit.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.keys.keypackage_claim.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.keys.keypackages.command.claim.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.keys.read.lookup.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.mls.claim_finality.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.mls.group_state_material.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.mls.recovery_scope.command.reconcile.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.mls.removal_target.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.mls.roster_authority.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.realm_join.read.bootstrap.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.realm_join.read.preview.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.signal.command.relay.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.account.current_principal.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.account.read.viewer.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.account.stream.subscribe.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.account_data.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.account_data.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.actor_private_events.command.submit.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.actor_profile.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.authz.effective_grant.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.committed_event.delivery_status.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.committed_event.read.scan.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.committed_event.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.committed_event.stream.subscribe.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.consent.command.request.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.consent.read.current.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.consent.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.contact.command.reject.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.contact.command.request.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.contact.command.respond.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.contact.command.tombstone.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.contact.prestate.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.contact.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.contact.scope.command.update.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.current_state.read.exact.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.device_messages.command.ack.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.device_messages.command.send.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.device_messages.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.direct_conversation.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.endpoint_reconfirmation.command.exchange.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.endpoint_reconfirmation.command.register.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.events.command.submit.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.identity.resolution_audit.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.invite_locator.command.issue.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.invite_locator.command.revoke.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.invite_receive_policy.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.invite_receive_policy.resource.replace.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.keys.backup.command.erase.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.keys.backup.command.unlock.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.keys.backup.delete_challenge.command.issue.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.keys.backup.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.keys.backup.resource.replace.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.keys.backup.unlock_challenge.command.issue.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.keys.keypackages.command.claim.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.keys.keypackages.command.consume.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.keys.keypackages.command.revoke.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.keys.keypackages.command.upload.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.keys.read.lookup.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.mls.content_recovery.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.mls.group_state_material.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.mls.join_receipt.command.issue.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.mls.recovery_scope.command.reconcile.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.mls.removal_target.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.mls.roster_authority.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.read_cursor.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.realm_join.command.prepare.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.realm_join.read.preview.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.realm_link.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.realm_organization.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.realm_state_snapshot.head.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.realm_stream.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.security_transaction.command.continue.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.security_transaction.command.create.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.security_transaction.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.signal.command.send.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.signal.stream.subscribe.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.signer_keys.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.space.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.strand.read.list.v1",
+          "binding_kind": "http_json"
+        }
+      ]
+    },
+    {
+      "operation_bundle_id": "ak.operation_bundle.station.media_relay.v1",
+      "service_kind": "station",
+      "deployment_evidence": [
+        "normative:zh/sync/service-surface.md#deployment-bundles"
+      ],
+      "members": [
+        {
+          "operation_id": "ak.peer.call.invitation.command.relay.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.peer.call.invitation_admission.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.call.invitation.command.send.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.call.media_token.exchange.issue.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.media_service_binding.read.resolve.v1",
+          "binding_kind": "http_json"
+        }
+      ]
+    },
+    {
+      "operation_bundle_id": "ak.operation_bundle.media_service.token_issuer.v1",
+      "service_kind": "media_service",
+      "deployment_evidence": [
+        "normative:zh/sync/service-surface.md#deployment-bundles"
+      ],
+      "members": [
+        {
+          "operation_id": "ak.peer.call.media_token.exchange.issue.v1",
+          "binding_kind": "http_json"
+        }
+      ]
+    },
+    {
+      "operation_bundle_id": "ak.operation_bundle.station.media_issuer.v1",
+      "service_kind": "station",
+      "deployment_evidence": [
+        "normative:zh/sync/service-surface.md#deployment-bundles"
+      ],
+      "members": [
+        {
+          "operation_id": "ak.peer.call.media_token.exchange.issue.v1",
+          "binding_kind": "http_json"
+        }
+      ]
+    },
+    {
+      "operation_bundle_id": "ak.operation_bundle.blob_node.blob_presign.v1",
+      "service_kind": "blob_node",
+      "deployment_evidence": [
+        "normative:zh/sync/service-surface.md#deployment-bundles"
+      ],
+      "members": [
+        {
+          "operation_id": "ak.self.blob.command.presign.v1",
+          "binding_kind": "http_json"
+        }
+      ]
+    },
+    {
+      "operation_bundle_id": "ak.operation_bundle.station.blob_presign.v1",
+      "service_kind": "station",
+      "deployment_evidence": [
+        "normative:zh/sync/service-surface.md#deployment-bundles"
+      ],
+      "members": [
+        {
+          "operation_id": "ak.self.blob.command.presign.v1",
+          "binding_kind": "http_json"
+        }
+      ]
+    },
+    {
+      "operation_bundle_id": "ak.operation_bundle.blob_node.blob_storage.v1",
+      "service_kind": "blob_node",
+      "deployment_evidence": [
+        "normative:zh/sync/service-surface.md#deployment-bundles"
+      ],
+      "members": [
+        {
+          "operation_id": "ak.self.blob.command.upload.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.blob.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.blob.resource.head.v1",
+          "binding_kind": "http_json"
+        }
+      ]
+    },
+    {
+      "operation_bundle_id": "ak.operation_bundle.station.blob_storage.v1",
+      "service_kind": "station",
+      "deployment_evidence": [
+        "normative:zh/sync/service-surface.md#deployment-bundles"
+      ],
+      "members": [
+        {
+          "operation_id": "ak.self.blob.command.upload.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.blob.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.blob.resource.head.v1",
+          "binding_kind": "http_json"
+        }
+      ]
+    },
+    {
+      "operation_bundle_id": "ak.operation_bundle.station.call_ice.v1",
+      "service_kind": "station",
+      "deployment_evidence": [
+        "normative:zh/sync/service-surface.md#deployment-bundles"
+      ],
+      "members": [
+        {
+          "operation_id": "ak.self.call.ice_configuration.read.resolve.v1",
+          "binding_kind": "http_json"
+        }
+      ]
+    },
+    {
+      "operation_bundle_id": "ak.operation_bundle.station.agent_action_home.v1",
+      "service_kind": "station",
+      "deployment_evidence": [
+        "normative:zh/sync/service-surface.md#deployment-bundles"
+      ],
+      "members": [
+        {
+          "operation_id": "ak.self.agent.action_request.command.settle.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.agent.action_request.read.list.v1",
+          "binding_kind": "http_json"
+        }
+      ]
+    },
+    {
+      "operation_bundle_id": "ak.operation_bundle.station.agent_action_governance.v1",
+      "service_kind": "station",
+      "deployment_evidence": [
+        "normative:zh/sync/service-surface.md#deployment-bundles"
+      ],
+      "members": [
+        {
+          "operation_id": "ak.peer.agent.action_request.command.settle.v1",
+          "binding_kind": "http_json"
+        }
+      ]
     }
   ],
   "wait_for_bindings": [
@@ -13722,8 +13696,8 @@
   },
   "recovery_session_operations": [
     "ak.self.committed_event.read.scan.v1",
-    "ak.self.keys.backups.command.unlock.v1",
-    "ak.self.keys.backups.read.list.v1",
+    "ak.self.keys.backup.command.unlock.v1",
+    "ak.self.keys.backup.read.list.v1",
     "ak.self.keys.read.lookup.v1",
     "ak.self.recovery_policy.resource.get.v1",
     "ak.self.recovery_session.command.create.v1",

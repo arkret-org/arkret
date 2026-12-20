@@ -2,14 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/key-backup-active-series.schema.json",
   "title": "Arkret Key Backup Active Series Record",
-  "description": "Signed principal-control record selecting the backup series for one actor and backup kind. Servers verify the accepted record; ordinary clients consume BackupActiveSeriesState from their Account Station instead of replaying PCR history. Native records are signed by the real current manager Service, while record.actor_id is the target Realm actor. Source refs name strictly earlier accepted native writers; no self Event/Commit ID enters this preimage. The outer native manager Event is independently signed. Native version/predecessor comparison is scoped by full actor, exact effective_scope and backup_kind; Device publishers cannot select series. Recovery enabled=false is not a backup/series gate.",
+  "description": "Signed principal-control record selecting the backup series for one actor and backup kind. Servers verify the accepted record; ordinary clients consume BackupActiveSeriesState from their Account Station instead of replaying PCR history. Human account records are signed by a current accepted human device, whereas native Realm Actor records are signed by the real current manager Service while record.actor_id is the target Realm actor. Source refs name strictly earlier accepted native writers; no self Event/Commit ID enters this preimage. The outer native manager Event is independently signed. Native revision/predecessor comparison is scoped by full actor, exact effective_scope and backup_kind; Device publishers cannot select series, and appending or tail-erasing packets within a series advances series_tail_mutation_revision without rewriting this signed selection record. Recovery enabled=false is not a backup/series gate.",
   "type": "object",
   "required": [
     "schema",
     "actor_id",
     "backup_kind",
     "active_series_id",
-    "series_pointer_version",
+    "series_pointer_revision",
     "previous_series_ids",
     "issued_at",
     "signature_proof"
@@ -21,17 +21,35 @@
     "actor_id": {
       "$ref": "./common-ids.schema.json#/$defs/actor_id"
     },
+    "effective_scope": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "realm_id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "realm"
+            },
+            "realm_id": {
+              "$ref": "./common-ids.schema.json#/$defs/realm_id"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
     "backup_kind": {
       "$ref": "#/$defs/backup_kind"
     },
     "active_series_id": {
       "$ref": "#/$defs/backup_series_id"
     },
-    "series_pointer_version": {
-      "type": "integer",
-      "minimum": 1,
-      "maximum": 9007199254740991,
-      "description": "Strictly monotonic per (actor_id, backup_kind). The first record is 1 and every successor is previous+1; receivers reject rollback, gaps and same-version forks."
+    "series_pointer_revision": {
+      "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal",
+      "description": "Strictly monotonic positive uint64 decimal revision per (actor_id, backup_kind) (or per full actor, effective_scope, and backup_kind for Realm Actors). The first record is \"1\" and every successor is checked_add(previous, 1); receivers reject rollback, gaps and same-revision forks. Appending or tail-erasing backups inside the selected series advances series_tail_mutation_revision and never rewrites this signed record."
     },
     "previous_series_ids": {
       "type": "array",
@@ -44,6 +62,16 @@
     "source_commit_ref": {
       "$ref": "./key-backup.schema.json#/properties/source_commit_ref",
       "description": "Principal Control Realm source StreamCommit and current identity-root device generation under which active_series_id was selected."
+    },
+    "manager_ref": {
+      "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
+    },
+    "recovery_ref": {
+      "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref",
+      "description": "Native selection-time accepted Recovery source. Must match current Recovery at selection admission; immutable thereafter. A later Recovery source advance without manager or recipient change does not invalidate this selected series or require a fresh series. Station independently verifies original selection authority and current manager/recipient validity."
+    },
+    "recipient_ref": {
+      "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
     },
     "issued_at": {
       "$ref": "#/$defs/timestamp"
@@ -73,7 +101,7 @@
           "type": "string",
           "pattern": "^ak:event:[A-Za-z0-9_-]{44}$",
           "x-arkret-preimage-commitment": "fixed_event",
-          "description": "Accepted current-generation ak.device.authorize Event anchoring the device that signed this active-series selection."
+          "description": "Accepted current-generation ak.device.authorize Event anchoring the human device that signed this active-series selection."
         },
         "signature": {
           "type": "string",
@@ -82,36 +110,6 @@
         }
       },
       "additionalProperties": false
-    },
-    "effective_scope": {
-      "oneOf": [
-        {
-          "type": "object",
-          "required": [
-            "kind",
-            "realm_id"
-          ],
-          "properties": {
-            "kind": {
-              "const": "realm"
-            },
-            "realm_id": {
-              "$ref": "./common-ids.schema.json#/$defs/realm_id"
-            }
-          },
-          "additionalProperties": false
-        }
-      ]
-    },
-    "manager_ref": {
-      "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-    },
-    "recovery_ref": {
-      "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref",
-      "description": "Native selection-time accepted Recovery source. Must match current Recovery at selection admission; immutable thereafter. A later Recovery source advance without manager or recipient change does not invalidate this selected series or require a fresh series. Station independently verifies original selection authority and current manager/recipient validity."
-    },
-    "recipient_ref": {
-      "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
     }
   },
   "patternProperties": {

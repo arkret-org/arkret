@@ -306,7 +306,7 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 
 偏离类别（上表）与 **action 字符串本身的槽位语法**是两套正交规则：前者管 action↔event 映射，后者管 token 怎么拼。本节定义后者。
 
-**A. 普通动作**：不带版本的动作使用 `ak.<domain>.<segment>…`，按动作表的完整值识别。末段词义、后缀和 facet 可读性不决定权限；`ak.self.agent.pause` 等同名事件动作不继承 HTTP 调用面的规则。
+**A. 普通动作**：不带版本的动作使用 `ak.<domain>.<segment>…`，按动作表的完整值识别。末段词义、后缀和 facet 可读性不决定权限；`ak.agent.pause` 等同名事件动作不继承 HTTP 调用面的规则。
 
 **B. 同名 Operation 动作**：带版本的 Action MUST 在动作表登记为 `non_event_surface`，并精确引用同名 Operation。语法及 HTTP 方法按 [API 约定](../sync/api-conventions.md) 的操作合同（包括 `resource.replace.v1` 对应 PUT），例如 `ak.self.committed_event.read.scan.v1`。仅在操作表中的值不是动作，只有先确认为 Operation 才适用 `ak.self.*` 调用面保护规则。
 
@@ -414,9 +414,9 @@ Strand 权限只覆盖 Strand 自身字段、track entry 和 position / relation
 - `ak.agent.key.authorize`（high risk；授权 agent key，target=`ak.agent.key.authorize`。key 替换不设独立 rotate action：runtime replacement 的 controller-signed authorize Event 必须用精确 `supersedes[]` 列出全部既有 active authorization；reducer 接受该单一 Event 时原子 observe-remove，见 [`../identity/key-management.md` §3.6.1](../identity/key-management.md)）
 - `ak.agent.key.revoke`（high risk；撤销 agent key，target=`ak.agent.key.revoke`）
 - `ak.agent.provision_identity`（aggregate admin action，target=`ak.agent.provision`，经 `ak.self.agent.command.provision.v1` 发起）。主人设备按 [key-management §3.6.3](../identity/key-management.md#363-agent-pcr-genesis-的构造顺序normative) 提供 did:key 出生锚。已接受的 provision 声明后续独立接纳的 genesis；完成以 genesis 接纳为准。Provisioning 不创建 Realm grants 或 runtime key 授权。
-- `ak.self.agent.pause`(controller-only;target=`ak.self.agent.pause`，经原账号站 `ak.self.events.command.submit.v1` 提交至 Agent PCR，按 `agent_status` 当前状态前置执行 `active -> paused`)
-- `ak.self.agent.resume`(controller-only;target=`ak.self.agent.resume`，经原账号站 `ak.self.events.command.submit.v1` 提交至 Agent PCR，按 `agent_status` 当前状态前置执行 `paused -> active`)
-- `ak.self.agent.deactivate`(controller-only,terminal;target=`ak.self.agent.deactivate`；经原账号站 `ak.self.events.command.submit.v1` 单 Event 分支提交恰好一个 lifecycle Event，accepted parent lifecycle AND gate 使全部 child authority ineffective，cleanup 非成功前置；见 [`../identity/account-lifecycle.md` §9.1](../identity/account-lifecycle.md))
+- `ak.agent.pause`(controller-only;target=`ak.agent.pause`，经原账号站 `ak.self.events.command.submit.v1` 提交至 Agent PCR，按 `agent_status` 当前状态前置执行 `active -> paused`)
+- `ak.agent.resume`(controller-only;target=`ak.agent.resume`，经原账号站 `ak.self.events.command.submit.v1` 提交至 Agent PCR，按 `agent_status` 当前状态前置执行 `paused -> active`)
+- `ak.agent.deactivate`(controller-only,terminal;target=`ak.agent.deactivate`；经原账号站 `ak.self.events.command.submit.v1` 单 Event 分支提交恰好一个 lifecycle Event，accepted parent lifecycle AND gate 使全部 child authority ineffective，cleanup 非成功前置；见 [`../identity/account-lifecycle.md` §9.1](../identity/account-lifecycle.md))
 - `ak.agent.action_request`(agent-initiated action request;target=`ak.agent.action_request`)
 - `ak.agent.action_approve`(controller-only;target=`ak.agent.action_approve`)
 - `ak.agent.action_reject`(controller-only;target=`ak.agent.action_reject`)

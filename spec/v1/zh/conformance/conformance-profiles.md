@@ -682,7 +682,7 @@ MUST 支持:
 - Draft approval 状态机:`proposed → approved → published`；`ak.agent.action_approve` 在目标 Realm 安全确认中将 nonce 一次分配给完整 approved_event_id，私有 draft 从该确切结果派生状态。该 confirmation 只满足 Agent draft 的发布 gate：它 MUST NOT 免除目标 Event 的 grant／governance approval 要求，MUST NOT 与 `ak.schema.approval_signature.v1` 互作 alias 或互用 nonce，其 `approval_event` 引用也 MUST NOT 被当成一份 detached 签名（三者边界见 [`../authz/constraint-schema.md` §9.2.6](../authz/constraint-schema.md)）
 - Event Envelope `actor_id` / `executed_by` / `authorization_ref` attribution，以及从历史 provisioning / registration / accountability evidence 分别验证 accountable actor 与 executor
 - Pause/Resume/Deactivate 语义(见 [`../identity/account-lifecycle.md` §9.1](../identity/account-lifecycle.md))
-- `display_name`与`avatar_blob_ref`不得进入 provision Event或三个 projection；provision完成后只可用既有 `ak.profile.update` 独立 Event，固定 `actor_id=agent_id`、`executed_by=controller_account_id`与 accepted controller delegation。该独立 operation失败不得回滚 provision complete
+- `display_name`与`avatar_blob_ref`不得进入 provision Event或三个 projection；provision完成后只可用既有 `ak.actor_profile.update` 独立 Event，固定 `actor_id=agent_id`、`executed_by=controller_account_id`与 accepted controller delegation。该独立 operation失败不得回滚 provision complete
 - Controller deactivate / suspend 时,accountable Agents 的 active sessions revocation 链失效
 - Sidecar exposure 披露：激活新 Agent 前 UI MUST 显式披露其在完成 access/MLS reconciliation 后将获得现有 Sidecar 未来内容访问权（联动 `ak.profile.sidecar.v1`）
 

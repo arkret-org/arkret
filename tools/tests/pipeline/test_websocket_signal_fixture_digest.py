@@ -46,7 +46,7 @@ class WebSocketSignalFixtureDigestTest(unittest.TestCase):
         registry = json.loads(OPERATION_REGISTRY.read_text(encoding="utf-8"))
         http = next(
             bundle for bundle in registry["operation_bundles"]
-            if bundle["operation_bundle_id"] == "ak.operation_bundle.station.http_core_active.v1"
+            if bundle["operation_bundle_id"] == "ak.operation_bundle.station.core_base.v1"
         )
         http["members"].append({
             "operation_id": "ak.self.signal.command.send.v1",

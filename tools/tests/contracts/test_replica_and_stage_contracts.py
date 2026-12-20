@@ -37,8 +37,8 @@ class ReplicaAndStageContracts(unittest.TestCase):
         self.assertEqual(proof["created_at"], receipt["accepted_at"])
         self.assertLess(record["issued_at"], vector["rotation_at"])
         self.assertLess(vector["rotation_at"], receipt["accepted_at"])
-        header, empty, signature = proof.pop("jws").split(".")
-        self.assertEqual(empty, "")
+        header = "eyJhbGciOiJFZDI1NTE5In0"
+        signature = proof.pop("signature")
         binding = dict(proof, context="ak.account_status_replication_receipt_proof.v1")
         self.assertEqual(binding, vector["binding"])
         signed = header.encode() + b"." + base64.urlsafe_b64encode(canonical(binding)).rstrip(b"=")
@@ -76,7 +76,7 @@ class ReplicaAndStageContracts(unittest.TestCase):
         strand = example("### 3.1")
         payload = example("### 9.4")[0]["payload"]
         validator("event-payload", "strand_create_payload").validate(payload)
-        view = dict(realm_id=strand["realm_id"], strand_id=strand["id"], state="active", default_strand=False)
+        view = dict(realm_id=strand["realm_id"], strand_id=strand["id"], state="active", is_default_strand=False)
         current = {k: strand[k] for k in ("created_at", "created_by", "tracks")}
         for check, obj in ((validator("strand"), strand), (validator("current-state", "strand_state_value"), current),
                            (validator("service-operation-dtos", "StrandView"), view)):

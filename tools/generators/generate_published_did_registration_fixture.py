@@ -63,7 +63,7 @@ def build():
     evidence_transcript.update(context='ak.registration_did_evidence_control_proof.v1', method_evidence_digest=digest(evidence['method_evidence']), **evidence['control_proof'])
     header = b64(jcs({'alg': 'Ed25519'}))
     signing_input = (header + '.' + b64(jcs(evidence_transcript))).encode()
-    evidence['control_proof']['jws'] = header + '..' + b64(Ed25519PrivateKey.from_private_bytes(SEED).sign(signing_input))
+    evidence['control_proof']['signature'] = b64(Ed25519PrivateKey.from_private_bytes(SEED).sign(signing_input))
     published = {
         'identity_creation_lease_id': root['identity_creation_lease_id'], 'lease_fence': root['lease_fence'],
         'did': root['did'], 'principal_registration_anchor': anchor,

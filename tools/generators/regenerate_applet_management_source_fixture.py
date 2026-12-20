@@ -69,7 +69,7 @@ def governance_delivery_kats():
     authorization=qualified_ref('original_Human_Device_authorization',{'kind':'realm','realm_id':token('realm',{'qualified_source':'Human_PCR'})})
     parent_fact={'event_id':parent_event['event_id'],'actor':ids['alice'],'device_id':'ak:device:01904100-0000-7000-8000-000000000012','verification_method':parent_event['producer_proof']['verification_method'],
                  'key':{'public_key_base64url':public,'authorization_ref':authorization,'revision':{'commit_id':authorization['commit_id'],'stream_position':0},'governance_generation':'0'},'accepted_at':at}
-    parent_fact["endpoint_auth_bundle_id"]="ak:endpoint_bundle:"+digest({"fixture_endpoint":parent_fact["device_id"]})
+    parent_fact["endpoint_bundle_id"]="ak:endpoint_bundle:"+digest({"fixture_endpoint":parent_fact["device_id"]})
     parent_commit=commit(parent_event,1,token('stream_commit',{'source':'qualified_predecessor'}),parent_fact)
     parent_ref={'event_id':parent_event['event_id'],'commit_id':parent_commit['commit_id'],'stream_ref':stream,'stream_position':1}
     child_fact={'event_id':child_event['event_id'],'actor':service,'verification_method':old_vm,'accepted_at':at,
@@ -129,7 +129,7 @@ def build():
                             **{k:v for k,v in binding.items() if k not in ('context','payload_digest')})
     command['authoring_request'] = request
     kats=[sign('ak.applet.configuration_outcome.v1',outcome)]
-    for k,schema in zip(kats,['applet-configuration-operations.schema.json#/$defs/execution_response_body']):k['schema_ref']='schemas/'+schema
+    for k,schema in zip(kats,['applet-configuration-operations.schema.json#/$defs/applet_configuration_execution_response_body']):k['schema_ref']='schemas/'+schema
     for k in kats:
         k['verification_method']='did:webvh:z6mkfixtureapplet:applet.example#fixture'
     cases=[('MR-1','foreign_review'),('MR-2','local_and_split'),('MR-3','wrong_binding'),('MR-4','refresh_same_intent'),('MR-5','binding_change'),('MR-6','visibility_and_self_review'),('MR-7','atomic_recovery'),('MR-8','handoff'),('MR-9','private_audit'),('CR-1','automatic_ghost'),('CR-2','admin_configuration'),('CR-3','source_permission'),('CR-4','configuration_retry'),('CR-5','created_not_admitted'),('CR-6','actual_candidate'),('CR-7','bootstrap'),('CR-8','external_tuple'),('CR-9','cancel_race'),('CR-10','originating_actor'),('CR-11','ghost_quota'),('CR-12','readiness')]

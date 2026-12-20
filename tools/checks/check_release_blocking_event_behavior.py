@@ -264,7 +264,7 @@ def strand_watch_set(pre, payload, checks):
 
 
 def schema_rejected(kind, pre):
-    if kind == 'ak.realm.set_default_strand':
+    if kind == 'ak.realm.default_strand.set':
         return rejected('payload_schema', 'schema_violation', **default_strand_snapshot(pre, ..., ...))
     if kind == 'ak.strand.stage.set':
         return rejected('payload_schema', 'schema_violation', **strand_stage_snapshot(pre))
@@ -297,7 +297,7 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
                 pointer_commit = seq['initial']['pointer_covering_commit_id']
                 projected = copy.deepcopy(seq['initial']['projected_strands'])
                 for step in seq['steps']:
-                    if step['kind'] == 'ak.realm.set_default_strand':
+                    if step['kind'] == 'ak.realm.default_strand.set':
                         pre = dict(
                             authority_id='ak:did_core:webvh:z6mkfixturecolandexample',
                             signer_id='ak:did_core:webvh:z6mkfixturecolandexample',
@@ -447,7 +447,7 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
                         result = moderation(kind, pre, payload, checks)
                     elif kind == 'ak.realm.preview_policy':
                         result = preview_policy(payload, checks)
-                    elif kind == 'ak.realm.set_default_strand':
+                    elif kind == 'ak.realm.default_strand.set':
                         result = realm_set_default_strand(pre, payload, checks)
                         self.assertTrue(default_strand_value_validator.is_valid(result['current']))
                         self.assertEqual(pre['projected_strands'], pre_before['projected_strands'])
@@ -464,7 +464,7 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
                         if 'covering_commit_id' in pre_before:
                             self.assertEqual(result.get('covering_commit_id'), pre_before['covering_commit_id'])
 
-        default_cases = vectors['ak.realm.set_default_strand']
+        default_cases = vectors['ak.realm.default_strand.set']
         self.assertIsNone(default_cases[0]['pre_state']['default_strand_id'])
         self.assertIsNone(default_cases[0]['pre_state']['covering_commit_id'])
         self.assertEqual(default_cases[1]['pre_state']['default_strand_id'],

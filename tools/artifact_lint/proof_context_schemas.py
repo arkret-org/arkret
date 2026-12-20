@@ -1293,8 +1293,8 @@ def run_owner_transfer_case(original: dict, name: str) -> str:
     elif name == "returned_controller_new_epoch": root["controller_epoch"] += 2
     elif name == "counter_overflow": root["controller_epoch"] = 9007199254740991
     elif name == "modified_outer_signature":
-        text = event["producer_proof"]["jws"]
-        event["producer_proof"]["jws"] = text[:-4] + ("A" if text[-4] != "A" else "B") + text[-3:]
+        text = event["producer_proof"]["signature"]
+        event["producer_proof"]["signature"] = ("B" if text[0] == "A" else "A") + text[1:]
     else: raise ValueError("unregistered owner-transfer reference case")
     # A malicious current controller can re-sign every changed payload; it still
     # cannot fabricate the independently selected successor's acceptance.
@@ -1325,30 +1325,25 @@ def validate_owner_transfer_transport_reference(sample: dict, evidence=None, evi
     sha=lambda value:"sha256:"+hashlib.sha256(_detached_jcs(value)).hexdigest()
     if evidence_ref!="ak:signer_evidence:"+sha(evidence):
         raise ValueError("owner-transfer full wrapper reference")
-    wrapper,resolution=evidence["device_projection_attestation"],evidence["service_resolution"]
-    core,proof=wrapper["attestation"],wrapper["proof"]
-    if (core["account_id"]!=source["actor_id"]["account_id"] or core["device_id"]!=source["device_id"]
-            or core["device_authorize_event_id"]!=source["authorization_event_id"]
-            or core["authorized_device_generation"]!=source["current_generation_ref"]
-            or core["owner_transfer_acceptance_intent_digest"]!=sha(intent)
-            or core["authorization_window"]!={"not_before":source["not_before"],"expires_at":source["expires_at"]}):
+    core,resolution=evidence["endpoint_liveness_attestation"],evidence["service_resolution"]
+    expected_bundle_id="ak:endpoint_bundle:sha256:"+hashlib.sha256(source["device_id"].encode()).hexdigest()
+    if (core.get("endpoint_bundle_id")!=expected_bundle_id
+            or core.get("device_authorize_event_id")!=source["authorization_event_id"]
+            or core.get("owner_transfer_acceptance_intent_digest")!=sha(intent)):
         raise ValueError("owner-transfer C exact source/intent binding")
-    raw_key=base58btc_decode(core["device_signing_key_did"].removeprefix("did:key:z"))
-    if raw_key[:2]!=b"\xed\x01" or base64.urlsafe_b64encode(raw_key[2:]).rstrip(b"=").decode()!=source["public_key_base64url"]:
-        raise ValueError("owner-transfer C exact successor public key")
     instant=lambda value:datetime.fromisoformat(value.replace("Z","+00:00"))
     observed,deadline=instant(core["attested_at"]),instant(core["expires_at"])
     now=instant(at or sample["evaluation_at"])
     committed=instant(at_commit or at or sample["evaluation_at"])
     if (not 0<(deadline-observed).total_seconds()<=30 or not observed<=now<deadline
             or not observed<=committed<deadline
-            or deadline>instant(source["expires_at"]) or proof["created_at"]!=core["attested_at"]
+            or deadline>instant(source["expires_at"])
             or not instant(source["not_before"])<=now<instant(source["expires_at"])
             or not instant(source["not_before"])<=committed<instant(source["expires_at"])):
         raise ValueError("owner-transfer final current observation deadline")
     doc=resolution["normalized_did_document"]
     history=resolution["method_history_evidence"]
-    if (resolution["service_id"]!=core["account_id"]["station_id"]
+    if (resolution["service_id"]!=source["actor_id"]["account_id"]["station_id"]
             or "ak:did_core:"+doc["did"].removeprefix("did:")!=resolution["service_id"]
             or resolution["service_kind"]!="station" or history["evidence_kind"]!="did_web_document"
             or history["evidence"]!={"kind":"ak.did.binding_evidence.v1","method":"web","document_digest":sha(doc),"method_proofs":[]}):
@@ -1357,22 +1352,16 @@ def validate_owner_transfer_transport_reference(sample: dict, evidence=None, evi
     if history["boundary"]!={"from_method_history_head":digest,"to_method_history_head":digest,
             "from_version_id":"synthetic-jcs-sha256:"+digest[7:],"to_version_id":"synthetic-jcs-sha256:"+digest[7:]}:
         raise ValueError("owner-transfer C document-bound history coordinates")
-    methods=[m for m in doc["verification_methods"] if m["verification_method"]==proof["verification_method"]]
+    methods=[m for m in doc["verification_methods"] if m["verification_method"]==core["verification_method"]]
     if (len(methods)!=1 or methods[0]["controller_did"]!=doc["did"]
-            or {"verification_method":proof["verification_method"]} not in doc["assertion_methods"]):
+            or {"verification_method":core["verification_method"]} not in doc["assertion_methods"]):
         raise ValueError("owner-transfer C assertion method")
     key=methods[0]["public_key_material"]["publicKeyJwk"]
     if key.get("kty")!="OKP" or key.get("crv")!="Ed25519": raise ValueError("owner-transfer C Ed25519 key")
-    binding={"context":"ak.device_projection_attestation_proof.v1","payload_digest":sha({"attestation":core})}
-    for field in ("account_id","device_id","device_signing_key_did","hpke_key","device_authorize_event_id",
-                  "authorized_device_generation","device_status","attested_at","expires_at","owner_transfer_acceptance_intent_digest"):
-        binding[field]=core[field]
-    binding.update(verification_method=proof["verification_method"],created_at=proof["created_at"])
-    protected,empty,signature=proof["jws"].split(".")
+    unsigned={k:v for k,v in core.items() if k!="signature"}
     decode=lambda text:base64.urlsafe_b64decode(text+"="*(-len(text)%4))
-    if empty or json.loads(decode(protected))!={"alg":"Ed25519"}: raise ValueError("owner-transfer C JWS header")
-    signing_input=protected.encode()+b"."+base64.urlsafe_b64encode(_detached_jcs(binding)).rstrip(b"=")
-    Ed25519PublicKey.from_public_bytes(decode(key["x"])).verify(decode(signature),signing_input)
+    signing_input=b"ak.endpoint_liveness_attestation.v1\n"+_detached_jcs(unsigned)
+    Ed25519PublicKey.from_public_bytes(decode(key["x"])).verify(decode(core["signature"]),signing_input)
 
 
 def run_owner_transfer_transport_case(original: dict, name: str) -> str:
@@ -1389,10 +1378,10 @@ def run_owner_transfer_transport_case(original: dict, name: str) -> str:
     elif name=='fresh_source_expired': evidence,ref,at=transport['fresh_evidence'],transport['fresh_evidence_ref'],'2026-09-20T00:00:31.000Z'
     elif name=='c_row_ref_on_a_wrapper': ref=transport['peer_row_signer_evidence_ref']
     elif name=='c_signature_changed':
-        proof=evidence['device_projection_attestation']['proof']
-        text=proof['jws'];proof['jws']=text[:-4]+('A' if text[-4]!='A' else 'B')+text[-3:]
-    elif name=='c_intent_digest_changed': evidence['device_projection_attestation']['attestation']['owner_transfer_acceptance_intent_digest']='sha256:'+'0'*64
-    elif name=='ordinary_c_row_for_owner': del evidence['device_projection_attestation']['attestation']['owner_transfer_acceptance_intent_digest']
+        att=evidence['endpoint_liveness_attestation']
+        text=att['signature'];att['signature']=('B' if text[0]=='A' else 'A')+text[1:]
+    elif name=='c_intent_digest_changed': evidence['endpoint_liveness_attestation']['owner_transfer_acceptance_intent_digest']='sha256:'+'0'*64
+    elif name=='ordinary_c_row_for_owner': del evidence['endpoint_liveness_attestation']['owner_transfer_acceptance_intent_digest']
     elif name=='contact_query': transport['query']['relationship_basis']={'kind':'contact'}
     elif name=='batch_query': transport['query']['device_keys'].append(copy.deepcopy(transport['query']['device_keys'][0]))
     else: raise ValueError('unregistered owner-transfer source mutation')

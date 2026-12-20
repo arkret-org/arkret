@@ -16,7 +16,9 @@ see_also:
 
 本文关键字按 [normative-language.md](../conformance/normative-language.md) 解释。Wire shape 以 schema、OpenAPI 和 canonical operation registry 为准。
 
-在 `self` 的 committed-event 单取、扫描、事件与账号订阅、快照读取中，`include_authority_signatures` 缺省为 `false`，普通读取投影省略 Commit 和快照的权威 `signature`。内容 ID 原像、生产者原签、连续性和同位冲突检查保持不变。`peer`、独立审计与权威证据一律要求完整原签，不得使用读取投影。
+在 `self` 的 committed-event 单取、扫描、事件与账号订阅、快照读取中，`include_authority_signatures` 缺省为 `false`，除高敏提交外，普通读取投影省略 Commit 和快照的权威 `signature`。内容 ID 原像、生产者原签、连续性和同位冲突检查保持不变。`peer`、独立审计与权威证据一律要求完整原签，不得使用读取投影。
+
+高敏提交按 `event-kind-registry.json` 的 `authority_signature_rules` 判定，优先于省签选项。`always` 覆盖该事件的全部合法分支，包括全部捕获类型与公开模式双向转换。`any_present` 在任一列明字段出现时命中。`revision_advanced` 将 `covers_key_access_revision` 按无符号整数与前一已验覆盖值比较，缺前值时保留原签。单取、扫描、订阅与断线续传均 MUST 随命中提交交付 G 原签，接收方验明对应任期和原提交后才可据此放行；缺签或验签失败不得降级或推进依赖该提交的授权水位。快照不替代所需提交原签。
 
 需要离线举证的读取方 MUST 从首次观察开始选择 `include_authority_signatures=true`，同时保存对象原件和原签。交付方无法提供原签时必须拒绝该交付，禁止降级为无签名成功。无签名投影可发现本地冲突，不能证明权威站双签；事后重取不保证恢复另一分支。该选项不改变普通客户端的信任职责或当前披露权限。
 
@@ -346,7 +348,7 @@ cursor 必须绑定 issuer、account/device、cursor_kind、query-scope digest�
 
 服务 MUST 按以下顺序校验，所有接受注册 v1 Cursor 类型的 surface 共用本合同，不按错误文本分派；其它业务自行登记的 continuation 结构仍受其 closed schema 与专属合同约束，不能冒充本类型：
 
-1. canonical wire syntax/schema、固定 v1、时间顺序／TTL／时钟偏移与 context cursor_kind；失败为 `param_invalid`／`invalid_cursor`。请求对象自身违规仍按 operation schema 分类。
+1. canonical wire syntax/schema、固定 v1、时间顺序／TTL／时钟偏移与 context cursor_kind；失败为 `param_invalid`／`cursor_invalid`。请求对象自身违规仍按 operation schema 分类。
 2. 语法合法后核对 wire `expires_at`；`now >= expires_at` 为 `cursor_expired`，即使句柄未知或跨会话。
 3. 在本签发服务查找 `h`，核对服务、完整主体／device、适用面的私有签发会话身份（见 §12.2.1）、具体 operation、规范 query scope、cursor_kind 及与 wire 逐毫秒一致的不可变 `issued_at`／`expires_at`；未知、存储逻辑到期或任一失配为 `cursor_integrity_invalid`。共享数据库不得接受其它 issuer 的记录。正式 `filter_replaced=true` 只豁免旧详情 filter 与新 filter 的相等比较，不豁免其余校验，不修改旧句柄。
 4. 核对当前权限与历史覆盖后读取内部 progress。失败不得签发新 cut、删除句柄、写业务进度、推进 ACK 或执行任何业务副作用。

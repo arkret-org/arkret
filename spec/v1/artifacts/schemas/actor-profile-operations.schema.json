@@ -42,8 +42,8 @@
           "properties": {
             "kind": {
               "enum": [
-                "ak.profile.create",
-                "ak.profile.update"
+                "ak.actor_profile.create",
+                "ak.actor_profile.update"
               ]
             }
           }
@@ -102,8 +102,8 @@
     "resolve_response_body": {
       "type": "object",
       "x-arkret-pcr-outward-event-kinds": [
-        "ak.profile.create",
-        "ak.profile.update"
+        "ak.actor_profile.create",
+        "ak.actor_profile.update"
       ],
       "description": "Closed outcome. Every requested actor_id appears exactly once across profiles and failures, so a caller cannot distinguish an omitted actor from a withheld one.",
       "required": [

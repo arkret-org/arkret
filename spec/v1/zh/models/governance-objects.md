@@ -128,7 +128,7 @@ Schema id: `ak.schema.policy.v1`
 `ak.schema.policy.v1` 使用 [`policy.schema.json`](../../artifacts/schemas/policy.schema.json) root，
 `ak.schema.recovery_policy.v1` 使用 [`recovery-policy.schema.json`](../../artifacts/schemas/recovery-policy.schema.json)
 root。恢复分支的整个 payload 还必须满足 `recovery_policy_set_payload`。接纳端以已接受链判定首版和后继，
-首版必须省略 `payload.recovery_policy_cert`，同代后继必须携带与紧邻前驱及本次策略匹配的证书，
+首版必须省略 `payload.recovery_policy_certificate`，同代后继必须携带与紧邻前驱及本次策略匹配的证书，
 按[设备生命周期 §8.2.0](../crypto-media/device-lifecycle.md)验链。证书随完整 payload 进入 Event ID 与签名，
 不进入 `value`，也不能代替 self 提交的 `recovery_policy_approval`。显式 null 和治理策略携证均禁止。
 v1 没有第三个 policy family，也不通过随机 `policy_id` 查询外部分派。unknown `value.schema`、body
@@ -363,7 +363,6 @@ Invite 是针对一个完整 AccountId 的定向邀请。它不携带可转发�
 | `inviter_account_id` | yes | AccountId | 创建者的完整账号。 |
 | `invitee_account_id` | yes | AccountId | 不可变的唯一被邀请账号，含 principal_id 与 station_id。 |
 | `introduction_evidence_digest` | yes | hash | 私有引介材料的摘要；raw locator token 不进入共享历史。 |
-| `capability_grant_ids` | no | GrantId[] | 另行已授权的 grant 引用；邀请本身不授予管理能力。 |
 | `state` | yes | enum | pending、accepted、rejected、revoked、expired。 |
 | `expires_at` | yes | timestamp | 硬有效期，canonical UTC。 |
 | `created_at` | yes | timestamp | 创建原件时间。 |
@@ -393,7 +392,7 @@ Invite 是针对一个完整 AccountId 的定向邀请。它不携带可转发�
 
 1. `invite_lifecycle` 以 InviteId 为键；创建写 pending，终态事件只推进上述合法边。
 2. `invite_directed_invitee` 以 InviteId 为键；只由创建 Event 写一次不可变目标。所有后续变更都必须将 signed target 与该记录逐字比较；缺失或不匹配不得释放任何 slot。
-3. `invite_live_target` 以 canonical_json(完整 invitee_account_id) 为键，只保存占位的 `{create_event_id}` 或 JSON null。同一 Realm 的一个完整账号最多持有一个 pending Invite；同 principal 异 Station 是不同 slot。
+3. `invite_live_target` 以 canonical_json(完整 invitee_account_id) 为键，占位时保存 `{create_event_id, expires_at}`，空槽为 JSON null。期限取自已接纳创建事件的原签载荷。CurrentState 与快照必须保留该期限，副本从快照恢复后无需回查加入前历史。同一 Realm 的一个完整账号最多持有一个 pending Invite；同 principal 异 Station 是不同 slot。
 
 创建必须在同一治理站接纳事务中锁定目标槽。空槽可占用；若原 signed expires_at <= 新 StreamCommit.committed_at 且原 create／target／lifecycle 已核实，可原子替换到期旧占位。未到期占位拒绝 failed_precondition / invite_live_target_occupied。两人并发重邀串行化，至多一份成功；副本按同一 Commit 时间重放，不依赖本地时钟或过期定时器，不补造终态 Event。旧邀请后续收尾不得清掉新占位。
 

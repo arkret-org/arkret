@@ -1906,6 +1906,66 @@ def operation_bundle_inclusion_errors(bundles: list) -> list[str]:
     return errors
 
 
+def deployment_errors(registry, profiles):
+    """Preserve multiplicity through expansion, including the optional role boundaries."""
+    bundles = {b["operation_bundle_id"]: b["members"] for b in registry["operation_bundles"]}
+    requirements = profiles["profile_requirements"]
+    station_prefix = "ak.operation_bundle.station."
+
+    def role(name):
+        return requirements["ak.profile." + name + ".v1"]
+
+    def key(row):
+        return row["direction"], row["operation_id"], row["binding_kind"]
+
+    def provided(bundle):
+        return Counter(("provide", m["operation_id"], m["binding_kind"]) for m in bundles[bundle])
+
+    for name, bundle in [("mimi_interop", "station.mimi_interop"),
+                         ("media_service_binding", "media_service.token_issuer"),
+                         ("blob_node", "blob_node.blob_storage")]:
+        current = Counter(map(key, role(name)["operation_requirements"]))
+        expected = provided("ak.operation_bundle." + bundle + ".v1")
+        if current != expected:
+            yield f"{name}: missing {expected-current}, unexpected {current-expected}"
+
+    runtime = [key(row) for row in role("agent_runtime")["operation_requirements"]
+               if row["operation_id"].startswith("ak.self.")]
+    if len(runtime) != 11 or any(row[0] != "consume" for row in runtime):
+        yield "agent_runtime must consume the eleven self operations"
+
+    station = role("station")
+    core = Counter(key(r) for name in ("station", "core_event_store")
+                   for r in role(name)["operation_requirements"] if r["direction"] == "provide")
+    expected = provided(station_prefix + "core_base.v1")
+    expected["provide", "ak.server.read.describe.v1", "http_json"] += 1
+    if expected != core:
+        yield f"station: missing {expected-core}, unexpected {core-expected}"
+    groups = station["conditional_operation_requirements"]
+    owners = Counter(b for group in groups.values() for b in group["provide"])
+    all_optional = Counter(b for b in bundles if b.startswith(station_prefix) and b != station_prefix+"core_base.v1")
+    if owners != all_optional:
+        yield f"station conditions: missing {all_optional-owners}, unexpected {owners-all_optional}"
+    for name in ("station", "media_service_binding"):
+        seen = {key(r): "base" for r in role(name)["operation_requirements"]}
+        for condition, group in role(name)["conditional_operation_requirements"].items():
+            entries = [(None, key(r)) for r in group["operations"]]
+            for direction in ("provide", "consume"):
+                for bundle in group[direction]:
+                    entries.extend((bundle, (direction, m["operation_id"], m["binding_kind"]))
+                                   for m in bundles[bundle])
+            for bundle, triple in entries:
+                if triple in seen:
+                    yield f"duplicate {(name, condition, bundle, *triple)} also in {seen[triple]}"
+                seen[triple] = condition
+    if groups["agent_action_home"]["consume"] != [station_prefix + "agent_action_governance.v1"]:
+        yield "Home must consume the peer settlement"
+    capture = role("media_service_binding")["conditional_operation_requirements"]["capture"]
+    if (capture["provide"] or capture["consume"] != [station_prefix + "capture_blob.v1"]
+            or list(map(key, capture["operations"])) != [("consume", "ak.peer.events.command.submit.v1", "http_json")]):
+        yield "capture needs outbound upload and peer submit"
+
+
 def check_operation_bundles_and_features(lint: Lint) -> None:
     """Validate the clean-break ServiceDescribe deployment catalogs."""
     operation_path = ARTIFACTS / "registry" / "operation-registry.json"
@@ -1918,6 +1978,12 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
     service_registry = load_json(lint, service_path) or {}
     feature_registry = (load_json(lint, feature_path) or {}).get("feature_registry", {}) or {}
     profile_registry = load_json(lint, profile_path) or {}
+    try:
+        for issue in deployment_errors(operation_registry, profile_registry):
+            lint.fail(profile_path, issue)
+    except (KeyError, TypeError, AttributeError) as exc:
+        lint.fail(profile_path, f"invalid deployment conditions: {exc}")
+
 
     operations = {
         row.get("operation_id")
@@ -2073,11 +2139,13 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
     if directory_public_read != directory_surface:
         lint.fail(operation_path, "directory_service.public_read must be the exact full read-only Directory discovery surface")
     auth_account_authority = exact_http_members(
-        "ak.operation_bundle.station.account_authority_current.v1"
-    )
+        "ak.operation_bundle.station.account_gate_onboarding.v1"
+    ) | exact_http_members("ak.operation_bundle.station.account_gate_erasure.v1")
     expected_auth_account_authority = {
         "ak.gate.account.identity_creation.command.abandon.v1",
         "ak.gate.account.erasure_request.command.create.v1",
+        "ak.gate.account.erasure_request.command.recover.v1",
+        "ak.gate.account.erasure_request.resource.get.v1",
         "ak.gate.account.read.onboarding.v1",
     }
     if auth_account_authority != expected_auth_account_authority:
@@ -2086,7 +2154,53 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
             "station.account_authority must exactly project Coauth's deployment-private Account Authority routes",
         )
 
-    principal_core = exact_http_members("ak.operation_bundle.station.http_core_active.v1")
+    # Check the multiset before any helper turns it into a set. Mirrors in
+    # other provider roles do not participate in the Station partition.
+    station_partition = (
+        "account_gate_onboarding", "account_gate_erasure", "account_gate_session_revocation",
+        "account_gate_pairing_approval", "core_base", "media_relay", "media_issuer",
+        "blob_presign", "blob_storage", "call_ice",
+    )
+    owners = {}
+    for name in station_partition:
+        bundle_id = f"ak.operation_bundle.station.{name}.v1"
+        bundle = bundles_by_id.get(bundle_id, {})
+        members = bundle.get("members")
+        if not isinstance(members, list) or not members:
+            lint.fail(operation_path, f"missing or empty Station bundle: {bundle_id}")
+            continue
+        for member in members:
+            if not isinstance(member, dict) or not isinstance(member.get("operation_id"), str):
+                lint.fail(operation_path, f"invalid member in {bundle_id}")
+                continue
+            op = member["operation_id"]
+            if op in owners:
+                lint.fail(operation_path, f"duplicate Station member {op}: {owners[op]}, {name}")
+            owners[op] = name
+    # Compare the original 109 + 3 members before accepting the new roles.
+    ledger_path = TOOLS_ROOT / "data/registries/station-bundle-migration.json"
+    ledger = (load_json(lint, ledger_path) or {}).get("members", [])
+    counts = Counter(item["source_bundle"] for item in ledger)
+    if counts != {"ak.operation_bundle.station.http_core_active.v1": 109,
+                  "ak.operation_bundle.station.account_authority_current.v1": 3}:
+        lint.fail(ledger_path, "incomplete Station role migration")
+    current_http = {item["operation_id"]: item.get("http") for item in operation_registry["operations"]}
+    target = Counter((entry["target_bundle"], entry["operation_id"], entry["binding_kind"])
+                     for entry in ledger)
+    for entry in ledger:
+        if current_http.get(entry["operation_id"]) != entry["http"]:
+            lint.fail(ledger_path, f"migrated route drift: {entry['operation_id']}")
+    for action in ("command.recover", "resource.get"):
+        target[("ak.operation_bundle.station.account_gate_erasure.v1",
+                f"ak.gate.account.erasure_request.{action}.v1", "http_json")] += 1
+    actual = Counter((bundle_id, m["operation_id"], m["binding_kind"])
+                     for name in station_partition
+                     for bundle_id in [f"ak.operation_bundle.station.{name}.v1"]
+                     for m in bundles_by_id.get(bundle_id, {}).get("members", [])
+                     if isinstance(m, dict) and "operation_id" in m and "binding_kind" in m)
+    if actual != target or len({m["source_operation"] for m in ledger}) != 112:
+        lint.fail(ledger_path, f"Station role partition differs: missing {target-actual}, extra {actual-target}")
+    principal_core = exact_http_members("ak.operation_bundle.station.core_base.v1")
     leaked_role_operations = sorted(principal_core & (identity_surface | directory_surface))
     if leaked_role_operations:
         lint.fail(
@@ -4274,6 +4388,9 @@ def check_proof_context_registry(lint: Lint) -> None:
 
     documents = _proof_schema_documents(lint)
     operation_registry = load_json(lint, ARTIFACTS / "registry" / "operation-registry.json")
+    from . import authentication_branches
+    authentication_branches.check(lint, (operation_registry or {}).get("operations", []),
+                                  data.get("domain_separations", []))
     known_operations = {
         row.get("operation_id")
         for row in (operation_registry or {}).get("operations", [])
@@ -4816,6 +4933,12 @@ def check_pcr_exposure_registry(lint: Lint) -> None:
     if missing_keypackage_policy:
         lint.fail(disclosure_path, f"KeyPackage operations without outward disclosure policy: {missing_keypackage_policy}")
     mappings = load_json(lint, ARTIFACTS / "registry" / "operations-error-mapping.json") or {}
+    from .error_outcomes import compile_outcomes
+
+    try:
+        compile_outcomes(mappings, load_json(lint, ARTIFACTS / "registry/error-code-registry.json"))
+    except (KeyError, ValueError, TypeError) as exc:
+        lint.fail(ARTIFACTS / "registry/operations-error-mapping.json", f"error_outcomes: {exc}")
     mapped_codes = {
         row.get("operation_id"): set(row.get("operation_specific", []))
         for row in mappings.get("operations", [])

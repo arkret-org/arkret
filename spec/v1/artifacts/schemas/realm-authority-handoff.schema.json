@@ -34,12 +34,7 @@
       "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
     },
     "to_generation": {
-      "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
-      "not": {
-        "enum": [
-          "0"
-        ]
-      }
+      "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal"
     },
     "from_service_id": {
       "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -67,7 +62,7 @@
     },
     "private_state_digest": {
       "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-      "description": "128-bit CSPRNG salted SHA-256 commitment over JCS(private_handoff_manifest) binding frozen StreamCommit chain, full original Events, all Commit-bound historical signer facts, active consumed request/approval nonce/idempotency dedup records, and applicable Org PCR private state."
+      "description": "128-bit CSPRNG salted SHA-256 commitment over JCS(private_handoff_manifest) binding frozen StreamCommit chain, full original Events, all Commit-bound historical signer facts, active consumed request/approval nonce/idempotency dedup records, the unified (controller_actor_id, realm_id, request_event_id) Agent action request terminal decision ledger (both approved and closed_expired outcomes), and applicable Org PCR private state."
     },
     "old_authority_signature": {
       "$ref": "./detached-object-signature.schema.json#/$defs/realm_authority_handoff_old_signature"

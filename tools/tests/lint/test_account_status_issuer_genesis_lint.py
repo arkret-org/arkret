@@ -106,14 +106,14 @@ class AccountStatusIssuerGenesisLintTest(unittest.TestCase):
     def test_actual_signed_record_or_gate_leaf_mutations_are_rejected(self):
         from tools.generators.regenerate_controller_gate_basis_fixture import verify_case
         mutations = [
-            lambda c: c["private_current_record"].__setitem__("binding_version", 2),
+            lambda c: c["private_current_record"].__setitem__("binding_revision", 2),
             lambda c: c["private_current_record"]["account_id"].__setitem__("station_id", "ak:did_core:webvh:zOtherStation"),
             lambda c: c["private_current_record"].__setitem__("principal_control_realm_id", "ak:realm:" + "A"*44),
-            lambda c: c["private_current_record"]["proof"].__setitem__("jws", c["private_predecessor"]["proof"]["jws"]),
+            lambda c: c["private_current_record"]["proof"].__setitem__("signature", c["private_predecessor"]["proof"]["signature"]),
             lambda c: c["gate"].__setitem__("eligibility", "active"),
             lambda c: c["gate"]["basis"].__setitem__("status_record_digest", "sha256:" + "0"*64),
             lambda c: c["gate"]["basis"].__setitem__("account_status_record_id", c["private_predecessor"]["account_status_record_id"]),
-            lambda c: c["gate"]["proof"].__setitem__("jws", c["private_current_record"]["proof"]["jws"]),
+            lambda c: c["gate"]["proof"].__setitem__("jws", "eyJhbGciOiJFZDI1NTE5In0.." + c["private_current_record"]["proof"]["signature"]),
         ]
         for mutation in mutations:
             with self.subTest(mutation=mutations.index(mutation)):
@@ -151,7 +151,7 @@ class AccountStatusIssuerGenesisLintTest(unittest.TestCase):
     def test_true_resigned_other_binding_record_is_not_the_current_binding(self):
         from tools.generators.regenerate_controller_gate_basis_fixture import record, verify_case, digest, jws, gate_bytes, basis_digest_for_gate
         case=copy.deepcopy(self.body["controller_gate_basis_contract"]["cases"][2])
-        changed=copy.deepcopy(case["private_current_record"]); changed["binding_version"]+=1
+        changed=copy.deepcopy(case["private_current_record"]); changed["binding_revision"]+=1
         changed=record(changed,2,"soft_logged_out",case["private_predecessor"])
         case["private_current_record"]=changed
         case["gate"]["basis"]={"kind":"account_status_record","account_status_record_id":changed["account_status_record_id"],"status_record_digest":digest(changed)}

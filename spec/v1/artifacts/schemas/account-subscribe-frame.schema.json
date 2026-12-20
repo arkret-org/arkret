@@ -185,7 +185,7 @@
     },
     "station_cas_account_data_removal": {
       "type": "object",
-      "description": "Explicit physical-delete delta. The revision is the per-key tombstone high-water revision; updated_at is diagnostic only and never selects a winner.",
+      "description": "Explicit physical-delete or single-entry dismiss delta on a station_cas register. The revision is the per-key tombstone or post-dismissal high-water revision; optional (entry_id, expected_entry_revision) pairs record the exact dismissed entry and the prior register revision guarded by optimistic CAS when a single entry is dismissed rather than whole-register deletion; updated_at is diagnostic only and never selects a winner.",
       "required": [
         "account_data_key",
         "revision",
@@ -195,12 +195,26 @@
         "account_data_key": {
           "$ref": "./account-data-operations.schema.json#/$defs/account_data_key"
         },
+        "entry_id": {
+          "$ref": "./account-data-operations.schema.json#/$defs/station_cas_entry_dismiss_request_body/properties/entry_id"
+        },
+        "expected_entry_revision": {
+          "$ref": "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal"
+        },
         "revision": {
           "$ref": "./account-data-operations.schema.json#/$defs/revision"
         },
         "updated_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
         }
+      },
+      "dependentRequired": {
+        "entry_id": [
+          "expected_entry_revision"
+        ],
+        "expected_entry_revision": [
+          "entry_id"
+        ]
       },
       "additionalProperties": false
     },

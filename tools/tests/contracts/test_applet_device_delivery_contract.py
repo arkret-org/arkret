@@ -20,7 +20,7 @@ class AppletDeviceDeliveryContractTest(unittest.TestCase):
         self.assertEqual(evidence['$ref'], './account-device-signer-evidence.schema.json')
         root = json.loads((SCHEMAS / 'account-device-signer-evidence.schema.json').read_text(encoding='utf-8'))
         self.assertFalse(root['additionalProperties'])
-        self.assertEqual(set(root['required']), {'device_projection_attestation', 'service_resolution'})
+        self.assertEqual(set(root['required']), {'endpoint_liveness_attestation', 'service_resolution'})
         self.assertEqual(set(root['properties']), set(root['required']))
 
     def test_historical_cut_and_device_determined_presence_are_explicit(self):

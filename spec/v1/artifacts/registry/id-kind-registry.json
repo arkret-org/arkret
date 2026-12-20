@@ -172,15 +172,6 @@
       "description": "Stable DID-derived principal, actor or service identity core. It is not a DID, is not directly resolvable, and MUST be projected only by a registered DID method adapter from a canonical bare did. Registered as a special form rather than an id_form because its identity authority is the external DID method, not an Arkret producer or Event digest."
     },
     {
-      "kind": "membership_compensation_delegation",
-      "wire_form": "ak:membership_compensation_delegation:sha256:<lowercase_hex>",
-      "payload_pattern": "sha256:[0-9a-f]{64}",
-      "status": "active",
-      "content_addressed": true,
-      "storage_recommendation": "Store the 32-byte delegation digest or the complete typed content-addressed reference; the reference is the only wire carrier of that digest.",
-      "description": "Content-addressed membership-compensation delegation reference. The lowercase hexadecimal suffix MUST equal SHA-256(canonical_json(core)) over the profile-defined closed core that carries neither delegation_id nor signature. The delegation object, terminal certificate and single-use CAS token carry only this typed reference; no sibling delegation_digest exists (encoding.md 4.0.1)."
-    },
-    {
       "kind": "mls",
       "wire_form": "ak:mls:<profile>:<profile_id>",
       "payload_pattern": "[a-z0-9_]+:[A-Za-z0-9._:-]+",
@@ -331,7 +322,7 @@
       "id_form": "event_derived",
       "identity_authority": "event",
       "genesis_event_kinds": [
-        "ak.profile.create"
+        "ak.actor_profile.create"
       ]
     },
     {

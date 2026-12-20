@@ -173,6 +173,9 @@
       "$ref": "#/$defs/current_agent_action_approval"
     },
     {
+      "$ref": "#/$defs/current_agent_action_request_decision"
+    },
+    {
       "$ref": "#/$defs/current_sidecar_exchange_controls"
     },
     {
@@ -299,6 +302,49 @@
         },
         "value": {
           "$ref": "#/$defs/agent_action_approval_state_value"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "current_state"
+    },
+    "current_agent_action_request_decision": {
+      "type": "object",
+      "description": "Write-once authoritative terminal decision ledger row on the target Realm governor G for one Home-attested Agent action request, keyed by (controller_actor_id, realm_id, request_event_id).",
+      "required": [
+        "selector",
+        "revision",
+        "value"
+      ],
+      "properties": {
+        "selector": {
+          "type": "object",
+          "required": [
+            "kind",
+            "controller_actor_id",
+            "realm_id",
+            "request_event_id"
+          ],
+          "properties": {
+            "kind": {
+              "const": "agent_action_request_decision"
+            },
+            "controller_actor_id": {
+              "$ref": "./common-ids.schema.json#/$defs/actor_id"
+            },
+            "realm_id": {
+              "$ref": "./common-ids.schema.json#/$defs/realm_id"
+            },
+            "request_event_id": {
+              "$ref": "./common-ids.schema.json#/$defs/event_id"
+            }
+          },
+          "additionalProperties": false
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "value": {
+          "$ref": "./agent-operations.schema.json#/$defs/agent_action_request_decision"
         }
       },
       "additionalProperties": false,
@@ -2560,12 +2606,17 @@
         {
           "type": "object",
           "required": [
-            "create_event_id"
+            "create_event_id",
+            "expires_at"
           ],
           "properties": {
             "create_event_id": {
               "$ref": "./common-ids.schema.json#/$defs/event_id",
               "description": "envelope.event_id of the ak.invite.create that occupies this slot, in the verbatim ak:event: spelling. It is the same 33-octet token as that Invite's InviteId under a different typed prefix, and the two spellings are never interchangeable on the wire."
+            },
+            "expires_at": {
+              "$ref": "./time.schema.json#/$defs/timestamp",
+              "description": "Signed creation expiry. Compare against the incoming StreamCommit time, never snapshot import time."
             }
           },
           "additionalProperties": false
@@ -3352,9 +3403,6 @@
         "scopes": {
           "$ref": "./applet-package.schema.json#/$defs/non_empty_string_array"
         },
-        "applet_id": {
-          "$ref": "./common-ids.schema.json#/$defs/applet_id"
-        },
         "recovery_session_id": {
           "type": "string",
           "pattern": "^ak:recovery_session:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
@@ -3371,10 +3419,110 @@
         },
         "pairing_proof_context": {
           "$ref": "./device-pairing.schema.json#/$defs/pairing_proof_context"
+        },
+        "account_generation_certificate": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/account_generation_certificate"
+        },
+        "endpoint_capability_certificate": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_certificate"
         }
       },
       "additionalProperties": false,
       "allOf": [
+        {
+          "if": {
+            "properties": {
+              "authorization_binding_kind": {
+                "const": "registration_anchor"
+              }
+            },
+            "required": [
+              "authorization_binding_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "account_generation_certificate"
+            ],
+            "properties": {
+              "authorized_by": {
+                "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+              },
+              "authorized_device_generation": {
+                "const": 1
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "endpoint_capability_certificate"
+                  ]
+                },
+                {
+                  "required": [
+                    "pairing_challenge_transcript_digest"
+                  ]
+                },
+                {
+                  "required": [
+                    "pairing_proof_context"
+                  ]
+                },
+                {
+                  "required": [
+                    "recovery_session_id"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "authorization_binding_kind": {
+                "const": "pcr_recovery"
+              }
+            },
+            "required": [
+              "authorization_binding_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "account_generation_certificate",
+              "recovery_session_id"
+            ],
+            "properties": {
+              "authorized_by": {
+                "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+              },
+              "authorized_device_generation": {
+                "minimum": 2
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "endpoint_capability_certificate"
+                  ]
+                },
+                {
+                  "required": [
+                    "pairing_challenge_transcript_digest"
+                  ]
+                },
+                {
+                  "required": [
+                    "pairing_proof_context"
+                  ]
+                }
+              ]
+            }
+          }
+        },
         {
           "if": {
             "properties": {
@@ -3388,21 +3536,32 @@
           },
           "then": {
             "required": [
+              "endpoint_capability_certificate",
               "pairing_challenge_transcript_digest",
-              "pairing_proof_context"
-            ]
-          },
-          "else": {
+              "pairing_proof_context",
+              "expires_at"
+            ],
+            "properties": {
+              "authorized_by": {
+                "$ref": "./common-ids.schema.json#/$defs/device_id"
+              },
+              "authorized_device_generation": {
+                "minimum": 1
+              },
+              "expires_at": {
+                "$ref": "./time.schema.json#/$defs/timestamp"
+              }
+            },
             "not": {
               "anyOf": [
                 {
                   "required": [
-                    "pairing_challenge_transcript_digest"
+                    "account_generation_certificate"
                   ]
                 },
                 {
                   "required": [
-                    "pairing_proof_context"
+                    "recovery_session_id"
                   ]
                 }
               ]
@@ -3422,26 +3581,45 @@
           },
           "then": {
             "required": [
+              "endpoint_capability_certificate",
               "expires_at"
             ],
             "properties": {
-              "expires_at": {
-                "$ref": "./time.schema.json#/$defs/timestamp"
+              "authorized_by": {
+                "$ref": "./common-ids.schema.json#/$defs/device_id"
               },
               "authorized_device_generation": {
                 "minimum": 2
               },
-              "authorized_by": {
-                "$ref": "./common-ids.schema.json#/$defs/device_id"
+              "expires_at": {
+                "$ref": "./time.schema.json#/$defs/timestamp"
               },
               "device_signature": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9_-]{86}$"
+                "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
               }
             },
             "not": {
-              "required": [
-                "recovery_session_id"
+              "anyOf": [
+                {
+                  "required": [
+                    "account_generation_certificate"
+                  ]
+                },
+                {
+                  "required": [
+                    "pairing_challenge_transcript_digest"
+                  ]
+                },
+                {
+                  "required": [
+                    "pairing_proof_context"
+                  ]
+                },
+                {
+                  "required": [
+                    "recovery_session_id"
+                  ]
+                }
               ]
             }
           }
@@ -3746,7 +3924,7 @@
     },
     "current_actor_profile": {
       "type": "object",
-      "description": "Registered projection of one global Actor Profile (zh/discovery/profiles-presence.md section 2.3). ak.profile.create and ak.profile.update write ONE family: section 2.3 is normative that the two kinds share a current state, and it used to name it profile_create:<target_actor_profile_id> -- a create-only spelling for a value the update kind also writes, and a third spelling beside the registry's and the owning report's. The one registered name is actor_profile. create derives the subject from its own event_id; update names it in payload.target_ref.",
+      "description": "Registered projection of one global Actor Profile (zh/discovery/profiles-presence.md section 2.3). ak.actor_profile.create and ak.actor_profile.update write ONE family: section 2.3 is normative that the two kinds share a current state, and it used to name it profile_create:<target_actor_profile_id> -- a create-only spelling for a value the update kind also writes, and a third spelling beside the registry's and the owning report's. The one registered name is actor_profile. create derives the subject from its own event_id; update names it in payload.target_ref.",
       "required": [
         "selector",
         "revision",
@@ -4735,7 +4913,39 @@
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "authorization_binding_kind": {
+                "const": "realm_managed_delegation"
+              }
+            },
+            "required": [
+              "authorization_binding_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "applet_id",
+              "expires_at",
+              "scopes"
+            ],
+            "properties": {
+              "authorized_by": {
+                "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+              },
+              "authorized_device_generation": {
+                "minimum": 1
+              },
+              "expires_at": {
+                "$ref": "./time.schema.json#/$defs/timestamp"
+              }
+            }
+          }
+        }
+      ]
     },
     "current_realm_actor_device_authorization": {
       "type": "object",
@@ -5103,7 +5313,7 @@
       "type": "object",
       "required": [
         "active_series_id",
-        "series_pointer_version",
+        "series_pointer_revision",
         "manager_ref",
         "recovery_ref",
         "recipient_ref"
@@ -5112,10 +5322,8 @@
         "active_series_id": {
           "$ref": "./keys-operations.schema.json#/$defs/backup_series_id"
         },
-        "series_pointer_version": {
-          "type": "integer",
-          "minimum": 1,
-          "maximum": 9007199254740991
+        "series_pointer_revision": {
+          "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal"
         },
         "manager_ref": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
@@ -5301,32 +5509,26 @@
       "type": "object",
       "required": [
         "active_series_id",
-        "series_pointer_version",
+        "series_pointer_revision",
         "previous_series_ids",
         "issued_at",
         "signature_proof"
       ],
       "properties": {
+        "effective_scope": {
+          "$ref": "./key-backup-active-series.schema.json#/properties/effective_scope"
+        },
         "active_series_id": {
           "$ref": "./key-backup-active-series.schema.json#/properties/active_series_id"
         },
-        "series_pointer_version": {
-          "$ref": "./key-backup-active-series.schema.json#/properties/series_pointer_version"
+        "series_pointer_revision": {
+          "$ref": "./key-backup-active-series.schema.json#/properties/series_pointer_revision"
         },
         "previous_series_ids": {
           "$ref": "./key-backup-active-series.schema.json#/properties/previous_series_ids"
         },
         "source_commit_ref": {
           "$ref": "./key-backup-active-series.schema.json#/properties/source_commit_ref"
-        },
-        "issued_at": {
-          "$ref": "./key-backup-active-series.schema.json#/properties/issued_at"
-        },
-        "signature_proof": {
-          "$ref": "./key-backup-active-series.schema.json#/properties/signature_proof"
-        },
-        "effective_scope": {
-          "$ref": "./key-backup-active-series.schema.json#/properties/effective_scope"
         },
         "manager_ref": {
           "$ref": "./key-backup-active-series.schema.json#/properties/manager_ref"
@@ -5336,6 +5538,12 @@
         },
         "recipient_ref": {
           "$ref": "./key-backup-active-series.schema.json#/properties/recipient_ref"
+        },
+        "issued_at": {
+          "$ref": "./key-backup-active-series.schema.json#/properties/issued_at"
+        },
+        "signature_proof": {
+          "$ref": "./key-backup-active-series.schema.json#/properties/signature_proof"
         }
       },
       "additionalProperties": false,
@@ -5725,6 +5933,9 @@
         "fields": {
           "$ref": "./relation.schema.json#/properties/fields"
         },
+        "encrypted_fields": {
+          "$ref": "./relation.schema.json#/properties/encrypted_fields"
+        },
         "state": {
           "$ref": "./relation.schema.json#/properties/state"
         },
@@ -5743,6 +5954,12 @@
         "updated_at": {
           "$ref": "./relation.schema.json#/properties/updated_at"
         }
+      },
+      "not": {
+        "required": [
+          "fields",
+          "encrypted_fields"
+        ]
       },
       "additionalProperties": false
     },

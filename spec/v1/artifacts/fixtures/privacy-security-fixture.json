@@ -539,7 +539,7 @@
       "cases": [
         {
           "name": "create_missing_grant_rejects_whole_event",
-          "event_kind": "ak.profile.create",
+          "event_kind": "ak.actor_profile.create",
           "accountable_principal_ids": [
             "ak:did_core:webvh:z6mkfixtureorganizationexample"
           ],
@@ -552,7 +552,7 @@
         },
         {
           "name": "update_missing_one_of_multiple_grants_rejects_whole_event",
-          "event_kind": "ak.profile.update",
+          "event_kind": "ak.actor_profile.update",
           "accountable_principal_ids": [
             "ak:did_core:webvh:z6mkfixtureorganizationexample",
             "ak:did_core:webvh:z6mkfixturecontrollerexample"
@@ -569,7 +569,7 @@
         },
         {
           "name": "all_grants_active_accepts_exact_signed_value",
-          "event_kind": "ak.profile.update",
+          "event_kind": "ak.actor_profile.update",
           "accountable_principal_ids": [
             "ak:did_core:webvh:z6mkfixtureorganizationexample"
           ],

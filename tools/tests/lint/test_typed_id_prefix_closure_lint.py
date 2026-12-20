@@ -147,7 +147,7 @@ class TypedIdPrefixClosureLintTest(unittest.TestCase):
             self._run(
                 self.registry,
                 pattern_carriers(
-                    "^ak:membership_compensation_delegation:sha256:[0-9a-f]{64}$"
+                    "^ak:endpoint_bundle:sha256:[0-9a-f]{64}$"
                 ),
             ),
             [],

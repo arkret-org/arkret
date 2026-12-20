@@ -280,15 +280,490 @@
       "vector_id": "ak.vector.key_backup.delete_authority.v1",
       "kind": "active_series_tail_delete_authority",
       "proof_context": "ak.key_backup_delete_proof.v1",
-      "consumer_operation": "ak.self.keys.backups.command.erase.v1",
+      "consumer_operation": "ak.self.keys.backup.command.erase.v1",
       "assertions": [
-        "recovery_unlock bound to its exact session and frozen policy, deduplicated device_quorum at policy k, and a live trusted_recovery_service session established by recovery_unlock or device_quorum are the only accepted authority branches",
-        "every branch signs one canonical delete-intent transcript whose context is the registered ak.key_backup_delete_proof.v1",
-        "a transcript carrying another consumer's context yields a different digest and fails closed",
-        "ordinary current-device proof, non-tail single deletion, insufficient quorum, and expired or consumed recovery sessions fail closed",
-        "backup_id, reason, audience, and nonce are bound into the canonical delete-intent transcript",
-        "a byte-identical retry returns the stored terminal outcome without re-admitting the consumed challenge"
-      ]
+        "online recovery_unlock, device_quorum over active policy member_ids at policy min_device_count, opt-in did_root anchored by root_authority_commit_ref, and dual-signed online trusted_recovery_service (initiating_device_proof + recovery_service_proof) are the exact four closed authority branches with zero recovery_session_id dependency",
+        "every branch signs one canonical 21-slot delete-intent transcript under context ak.key_backup_delete_proof.v1 binding policy_authority_commit_ref, root_authority_commit_ref, active_series_id, series_pointer_revision, series_tail_mutation_revision, and tail_backup_id",
+        "a transcript carrying another consumer context yields a different digest and fails closed, and any legacy recovery_session_id or single-signature trusted_recovery_service carrier fails schema validation",
+        "active non-member device signatures in device_quorum, duplicate device_ids below min_device_count, ordinary single-device proofs, non-tail deletion, and explicitly revoked methods: [] policies fail closed",
+        "same-series append and tail erase advance only series_tail_mutation_revision while keeping series_pointer_revision and the signed active-series record untouched, and did_root tail erase triggers zero device reanchor, generation increment, or account erasure",
+        "idempotency on (account_id, backup_id, request_id) runs before dual-revision verification so an exact lost-response retry after appending a newer tail C replays 204 without deleting C or advancing series_tail_mutation_revision"
+      ],
+      "initiating_caller": {
+        "authenticated_device_id": "ak:device:0196419b-0000-7000-8000-000000000001",
+        "device_generation": 1,
+        "online_session_required": true,
+        "recovery_session_dependency": "none"
+      },
+      "role_public_keys": {
+        "recovery_unlock": {
+          "derivation": "SHA-256(conformance_ed25519_fixture_key_seed || \":key_backup_delete_kat:recovery_unlock\")",
+          "public_key_b64u": "i3yiybx8osG9NkYQ8vAEne17mNeZFHJmxWRU1es-ob8",
+          "verification_method": "did:key:z6Mkoqkwi9N8rccoQrWSFbw4N1DBbKSPZtfVHLLRVevpnrRL#z6Mkoqkwi9N8rccoQrWSFbw4N1DBbKSPZtfVHLLRVevpnrRL"
+        },
+        "device_1": {
+          "derivation": "SHA-256(conformance_ed25519_fixture_key_seed || \":key_backup_delete_kat:device_1\")",
+          "public_key_b64u": "-ooLnPmWRJvn32V4MnII7ztRqdyGgosj1BIUMXEnXrg",
+          "verification_method": "did:key:z6MkwKG4KAMPGZANAkpA36kXgDW9jzujS7ypYxsNRzGS2wWw#z6MkwKG4KAMPGZANAkpA36kXgDW9jzujS7ypYxsNRzGS2wWw"
+        },
+        "device_2": {
+          "derivation": "SHA-256(conformance_ed25519_fixture_key_seed || \":key_backup_delete_kat:device_2\")",
+          "public_key_b64u": "hs2yc0XwfaMbtalUPgVO12IJvAbbOyDEayqjEBqvdfU",
+          "verification_method": "did:key:z6MkoXUbYvMC3dTSnA8DzsZNgp3VsWr56aSF9eRb3BU3EJY4#z6MkoXUbYvMC3dTSnA8DzsZNgp3VsWr56aSF9eRb3BU3EJY4"
+        },
+        "device_3_non_member": {
+          "derivation": "SHA-256(conformance_ed25519_fixture_key_seed || \":key_backup_delete_kat:device_3_non_member\")",
+          "public_key_b64u": "AtnNJvvzwVpKPUmM5Kez8jXNymdnoMuuIUzSQzIVSO0",
+          "verification_method": "did:key:z6MkeePV7XgbJWP1EzKcMHgRkBdCRENbvP73xoPjbXUGwFn4#z6MkeePV7XgbJWP1EzKcMHgRkBdCRENbvP73xoPjbXUGwFn4"
+        },
+        "did_root": {
+          "derivation": "SHA-256(conformance_ed25519_fixture_key_seed || \":key_backup_delete_kat:did_root\")",
+          "public_key_b64u": "imb-hEJnet15wIRHmn7lwqswPZBzuguMGg0cargxS8A",
+          "verification_method": "did:key:z6MkomXPwdq5PDHwiheVbE49wvjpFff1MPAy1dhjJkLrf3s5#z6MkomXPwdq5PDHwiheVbE49wvjpFff1MPAy1dhjJkLrf3s5"
+        },
+        "recovery_service": {
+          "derivation": "SHA-256(conformance_ed25519_fixture_key_seed || \":key_backup_delete_kat:recovery_service\")",
+          "public_key_b64u": "0Ah0TtoRtot-zeifC-Xwh9GQYrthzVhxsXkHA6TFmp0",
+          "verification_method": "did:key:z6MktTLKj4VNGXH8Fw3g9z9m95dUUKKD4BQ6aVGAV8NJsC6p#z6MktTLKj4VNGXH8Fw3g9z9m95dUUKKD4BQ6aVGAV8NJsC6p"
+        }
+      },
+      "frozen_authority_context": {
+        "active_recovery_policy": {
+          "policy_authority_commit_ref": "ak:stream_commit:AaqYRIvfU1dlhNUwPI738fd8hrfVhnXOuhoGWViFf258",
+          "methods": [
+            "recovery_unlock",
+            "device_quorum",
+            "did_root",
+            "trusted_recovery_service"
+          ],
+          "recovery_unlock_verification_methods": [
+            "did:key:z6Mkoqkwi9N8rccoQrWSFbw4N1DBbKSPZtfVHLLRVevpnrRL#z6Mkoqkwi9N8rccoQrWSFbw4N1DBbKSPZtfVHLLRVevpnrRL"
+          ],
+          "device_quorum": {
+            "min_device_count": 2,
+            "member_ids": [
+              "ak:device:0196419b-0000-7000-8000-000000000001",
+              "ak:device:0196419b-0000-7000-8000-000000000002"
+            ]
+          },
+          "did_root_enabled": true,
+          "trusted_recovery_services": [
+            {
+              "recovery_service_id": "ak:did_core:web:recovery-service.example",
+              "authorization_verification_method": "did:key:z6MktTLKj4VNGXH8Fw3g9z9m95dUUKKD4BQ6aVGAV8NJsC6p#z6MktTLKj4VNGXH8Fw3g9z9m95dUUKKD4BQ6aVGAV8NJsC6p"
+            }
+          ]
+        },
+        "active_account_devices": [
+          {
+            "device_id": "ak:device:0196419b-0000-7000-8000-000000000001",
+            "verification_method": "did:key:z6MkwKG4KAMPGZANAkpA36kXgDW9jzujS7ypYxsNRzGS2wWw#z6MkwKG4KAMPGZANAkpA36kXgDW9jzujS7ypYxsNRzGS2wWw",
+            "in_quorum_member_ids": true
+          },
+          {
+            "device_id": "ak:device:0196419b-0000-7000-8000-000000000002",
+            "verification_method": "did:key:z6MkoXUbYvMC3dTSnA8DzsZNgp3VsWr56aSF9eRb3BU3EJY4#z6MkoXUbYvMC3dTSnA8DzsZNgp3VsWr56aSF9eRb3BU3EJY4",
+            "in_quorum_member_ids": true
+          },
+          {
+            "device_id": "ak:device:0196419b-0000-7000-8000-000000000003",
+            "verification_method": "did:key:z6MkeePV7XgbJWP1EzKcMHgRkBdCRENbvP73xoPjbXUGwFn4#z6MkeePV7XgbJWP1EzKcMHgRkBdCRENbvP73xoPjbXUGwFn4",
+            "in_quorum_member_ids": false
+          }
+        ],
+        "did_root_control_authority": {
+          "root_authority_commit_ref": "ak:stream_commit:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
+          "verification_method": "did:key:z6MkomXPwdq5PDHwiheVbE49wvjpFff1MPAy1dhjJkLrf3s5#z6MkomXPwdq5PDHwiheVbE49wvjpFff1MPAy1dhjJkLrf3s5"
+        }
+      },
+      "challenge_record": {
+        "challenge_id": "delchal_0196419b000070008000000000000400",
+        "challenge": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+        "operation": "ak.self.keys.backup.command.erase.v1",
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixtureStation"
+        },
+        "backup_id": "ak:backup:0196419b-0000-7000-8000-000000000202",
+        "tail_backup_id": "ak:backup:0196419b-0000-7000-8000-000000000202",
+        "policy_authority_commit_ref": "ak:stream_commit:AaqYRIvfU1dlhNUwPI738fd8hrfVhnXOuhoGWViFf258",
+        "root_authority_commit_ref": "ak:stream_commit:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
+        "active_series_id": "ak:backup_series:0196419b-0000-7000-8000-000000000300",
+        "series_pointer_revision": "1",
+        "series_tail_mutation_revision": "2",
+        "audience": "https://station.example",
+        "service_id": "ak:did_core:webvh:z6mkfixtureStation",
+        "request_id": "ak:request:0196419b-0000-7000-8000-000000000500",
+        "issued_at": "2026-06-19T00:00:00.000Z",
+        "expires_at": "2026-06-19T00:05:00.000Z"
+      },
+      "positive_branches": [
+        {
+          "branch": "recovery_unlock",
+          "transcript": {
+            "context": "ak.key_backup_delete_proof.v1",
+            "operation": "ak.self.keys.backup.command.erase.v1",
+            "authority_branch": "recovery_unlock",
+            "request_id": "ak:request:0196419b-0000-7000-8000-000000000500",
+            "account_id": {
+              "principal_id": "ak:did_core:webvh:z6mkfixture",
+              "station_id": "ak:did_core:webvh:z6mkfixtureStation"
+            },
+            "backup_id": "ak:backup:0196419b-0000-7000-8000-000000000202",
+            "tail_backup_id": "ak:backup:0196419b-0000-7000-8000-000000000202",
+            "policy_authority_commit_ref": "ak:stream_commit:AaqYRIvfU1dlhNUwPI738fd8hrfVhnXOuhoGWViFf258",
+            "root_authority_commit_ref": "ak:stream_commit:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
+            "active_series_id": "ak:backup_series:0196419b-0000-7000-8000-000000000300",
+            "series_pointer_revision": "1",
+            "series_tail_mutation_revision": "2",
+            "reason": "superseded_tail_cleanup",
+            "challenge_id": "delchal_0196419b000070008000000000000400",
+            "challenge": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+            "audience": "https://station.example",
+            "service_id": "ak:did_core:webvh:z6mkfixtureStation",
+            "issued_at": "2026-06-19T00:00:00.000Z",
+            "expires_at": "2026-06-19T00:05:00.000Z"
+          },
+          "transcript_jcs": "{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixtureStation\"},\"active_series_id\":\"ak:backup_series:0196419b-0000-7000-8000-000000000300\",\"audience\":\"https://station.example\",\"authority_branch\":\"recovery_unlock\",\"backup_id\":\"ak:backup:0196419b-0000-7000-8000-000000000202\",\"challenge\":\"BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU\",\"challenge_id\":\"delchal_0196419b000070008000000000000400\",\"context\":\"ak.key_backup_delete_proof.v1\",\"expires_at\":\"2026-06-19T00:05:00.000Z\",\"issued_at\":\"2026-06-19T00:00:00.000Z\",\"operation\":\"ak.self.keys.backup.command.erase.v1\",\"policy_authority_commit_ref\":\"ak:stream_commit:AaqYRIvfU1dlhNUwPI738fd8hrfVhnXOuhoGWViFf258\",\"reason\":\"superseded_tail_cleanup\",\"request_id\":\"ak:request:0196419b-0000-7000-8000-000000000500\",\"root_authority_commit_ref\":\"ak:stream_commit:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"series_pointer_revision\":\"1\",\"series_tail_mutation_revision\":\"2\",\"service_id\":\"ak:did_core:webvh:z6mkfixtureStation\",\"tail_backup_id\":\"ak:backup:0196419b-0000-7000-8000-000000000202\"}",
+          "payload_digest": "sha256:6a980f0234864e236fb19f89559926d7059f9eb75106d7ed9afe7bf7b45db5b0",
+          "binding_jcs": "{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixtureStation\"},\"active_series_id\":\"ak:backup_series:0196419b-0000-7000-8000-000000000300\",\"audience\":\"https://station.example\",\"authority_branch\":\"recovery_unlock\",\"backup_id\":\"ak:backup:0196419b-0000-7000-8000-000000000202\",\"challenge\":\"BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU\",\"challenge_id\":\"delchal_0196419b000070008000000000000400\",\"context\":\"ak.key_backup_delete_proof.v1\",\"created_at\":\"2026-06-19T00:01:00.000Z\",\"expires_at\":\"2026-06-19T00:05:00.000Z\",\"issued_at\":\"2026-06-19T00:00:00.000Z\",\"operation\":\"ak.self.keys.backup.command.erase.v1\",\"payload_digest\":\"sha256:6a980f0234864e236fb19f89559926d7059f9eb75106d7ed9afe7bf7b45db5b0\",\"policy_authority_commit_ref\":\"ak:stream_commit:AaqYRIvfU1dlhNUwPI738fd8hrfVhnXOuhoGWViFf258\",\"reason\":\"superseded_tail_cleanup\",\"request_id\":\"ak:request:0196419b-0000-7000-8000-000000000500\",\"root_authority_commit_ref\":\"ak:stream_commit:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"series_pointer_revision\":\"1\",\"series_tail_mutation_revision\":\"2\",\"service_id\":\"ak:did_core:webvh:z6mkfixtureStation\",\"tail_backup_id\":\"ak:backup:0196419b-0000-7000-8000-000000000202\",\"verification_method\":\"did:key:z6Mkoqkwi9N8rccoQrWSFbw4N1DBbKSPZtfVHLLRVevpnrRL#z6Mkoqkwi9N8rccoQrWSFbw4N1DBbKSPZtfVHLLRVevpnrRL\"}",
+          "request_body": {
+            "request_id": "ak:request:0196419b-0000-7000-8000-000000000500",
+            "challenge_id": "delchal_0196419b000070008000000000000400",
+            "reason": "superseded_tail_cleanup",
+            "proof": {
+              "kind": "recovery_unlock",
+              "proof": {
+                "verification_method": "did:key:z6Mkoqkwi9N8rccoQrWSFbw4N1DBbKSPZtfVHLLRVevpnrRL#z6Mkoqkwi9N8rccoQrWSFbw4N1DBbKSPZtfVHLLRVevpnrRL",
+                "payload_digest": "sha256:6a980f0234864e236fb19f89559926d7059f9eb75106d7ed9afe7bf7b45db5b0",
+                "created_at": "2026-06-19T00:01:00.000Z",
+                "signature": "ewi6lP2ttmXjNuQF2jJvhGburQXq8ClTdNdLfn9RYLxr6lHZ8aOmv8kGuHwmNuryQzOXg0GYTu_qrvDoSjHOBg"
+              }
+            }
+          },
+          "expected_status": 204
+        },
+        {
+          "branch": "device_quorum",
+          "transcript": {
+            "context": "ak.key_backup_delete_proof.v1",
+            "operation": "ak.self.keys.backup.command.erase.v1",
+            "authority_branch": "device_quorum",
+            "min_device_count": 2,
+            "request_id": "ak:request:0196419b-0000-7000-8000-000000000500",
+            "account_id": {
+              "principal_id": "ak:did_core:webvh:z6mkfixture",
+              "station_id": "ak:did_core:webvh:z6mkfixtureStation"
+            },
+            "backup_id": "ak:backup:0196419b-0000-7000-8000-000000000202",
+            "tail_backup_id": "ak:backup:0196419b-0000-7000-8000-000000000202",
+            "policy_authority_commit_ref": "ak:stream_commit:AaqYRIvfU1dlhNUwPI738fd8hrfVhnXOuhoGWViFf258",
+            "root_authority_commit_ref": "ak:stream_commit:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
+            "active_series_id": "ak:backup_series:0196419b-0000-7000-8000-000000000300",
+            "series_pointer_revision": "1",
+            "series_tail_mutation_revision": "2",
+            "reason": "superseded_tail_cleanup",
+            "challenge_id": "delchal_0196419b000070008000000000000400",
+            "challenge": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+            "audience": "https://station.example",
+            "service_id": "ak:did_core:webvh:z6mkfixtureStation",
+            "issued_at": "2026-06-19T00:00:00.000Z",
+            "expires_at": "2026-06-19T00:05:00.000Z"
+          },
+          "transcript_jcs": "{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixtureStation\"},\"active_series_id\":\"ak:backup_series:0196419b-0000-7000-8000-000000000300\",\"audience\":\"https://station.example\",\"authority_branch\":\"device_quorum\",\"backup_id\":\"ak:backup:0196419b-0000-7000-8000-000000000202\",\"challenge\":\"BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU\",\"challenge_id\":\"delchal_0196419b000070008000000000000400\",\"context\":\"ak.key_backup_delete_proof.v1\",\"expires_at\":\"2026-06-19T00:05:00.000Z\",\"issued_at\":\"2026-06-19T00:00:00.000Z\",\"min_device_count\":2,\"operation\":\"ak.self.keys.backup.command.erase.v1\",\"policy_authority_commit_ref\":\"ak:stream_commit:AaqYRIvfU1dlhNUwPI738fd8hrfVhnXOuhoGWViFf258\",\"reason\":\"superseded_tail_cleanup\",\"request_id\":\"ak:request:0196419b-0000-7000-8000-000000000500\",\"root_authority_commit_ref\":\"ak:stream_commit:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"series_pointer_revision\":\"1\",\"series_tail_mutation_revision\":\"2\",\"service_id\":\"ak:did_core:webvh:z6mkfixtureStation\",\"tail_backup_id\":\"ak:backup:0196419b-0000-7000-8000-000000000202\"}",
+          "payload_digest": "sha256:ef4ebf1d17ab2abb93d5954b67689656a12c402bede53488d8054f269d2468f4",
+          "member_binding_jcs": [
+            "{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixtureStation\"},\"active_series_id\":\"ak:backup_series:0196419b-0000-7000-8000-000000000300\",\"audience\":\"https://station.example\",\"authority_branch\":\"device_quorum\",\"backup_id\":\"ak:backup:0196419b-0000-7000-8000-000000000202\",\"challenge\":\"BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU\",\"challenge_id\":\"delchal_0196419b000070008000000000000400\",\"context\":\"ak.key_backup_delete_proof.v1\",\"created_at\":\"2026-06-19T00:01:00.000Z\",\"expires_at\":\"2026-06-19T00:05:00.000Z\",\"issued_at\":\"2026-06-19T00:00:00.000Z\",\"min_device_count\":2,\"operation\":\"ak.self.keys.backup.command.erase.v1\",\"payload_digest\":\"sha256:ef4ebf1d17ab2abb93d5954b67689656a12c402bede53488d8054f269d2468f4\",\"policy_authority_commit_ref\":\"ak:stream_commit:AaqYRIvfU1dlhNUwPI738fd8hrfVhnXOuhoGWViFf258\",\"reason\":\"superseded_tail_cleanup\",\"request_id\":\"ak:request:0196419b-0000-7000-8000-000000000500\",\"root_authority_commit_ref\":\"ak:stream_commit:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"series_pointer_revision\":\"1\",\"series_tail_mutation_revision\":\"2\",\"service_id\":\"ak:did_core:webvh:z6mkfixtureStation\",\"tail_backup_id\":\"ak:backup:0196419b-0000-7000-8000-000000000202\",\"verification_method\":\"did:key:z6MkwKG4KAMPGZANAkpA36kXgDW9jzujS7ypYxsNRzGS2wWw#z6MkwKG4KAMPGZANAkpA36kXgDW9jzujS7ypYxsNRzGS2wWw\"}",
+            "{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixtureStation\"},\"active_series_id\":\"ak:backup_series:0196419b-0000-7000-8000-000000000300\",\"audience\":\"https://station.example\",\"authority_branch\":\"device_quorum\",\"backup_id\":\"ak:backup:0196419b-0000-7000-8000-000000000202\",\"challenge\":\"BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU\",\"challenge_id\":\"delchal_0196419b000070008000000000000400\",\"context\":\"ak.key_backup_delete_proof.v1\",\"created_at\":\"2026-06-19T00:01:00.000Z\",\"expires_at\":\"2026-06-19T00:05:00.000Z\",\"issued_at\":\"2026-06-19T00:00:00.000Z\",\"min_device_count\":2,\"operation\":\"ak.self.keys.backup.command.erase.v1\",\"payload_digest\":\"sha256:ef4ebf1d17ab2abb93d5954b67689656a12c402bede53488d8054f269d2468f4\",\"policy_authority_commit_ref\":\"ak:stream_commit:AaqYRIvfU1dlhNUwPI738fd8hrfVhnXOuhoGWViFf258\",\"reason\":\"superseded_tail_cleanup\",\"request_id\":\"ak:request:0196419b-0000-7000-8000-000000000500\",\"root_authority_commit_ref\":\"ak:stream_commit:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"series_pointer_revision\":\"1\",\"series_tail_mutation_revision\":\"2\",\"service_id\":\"ak:did_core:webvh:z6mkfixtureStation\",\"tail_backup_id\":\"ak:backup:0196419b-0000-7000-8000-000000000202\",\"verification_method\":\"did:key:z6MkoXUbYvMC3dTSnA8DzsZNgp3VsWr56aSF9eRb3BU3EJY4#z6MkoXUbYvMC3dTSnA8DzsZNgp3VsWr56aSF9eRb3BU3EJY4\"}"
+          ],
+          "request_body": {
+            "request_id": "ak:request:0196419b-0000-7000-8000-000000000500",
+            "challenge_id": "delchal_0196419b000070008000000000000400",
+            "reason": "superseded_tail_cleanup",
+            "proof": {
+              "kind": "device_quorum",
+              "min_device_count": 2,
+              "signatures": [
+                {
+                  "device_id": "ak:device:0196419b-0000-7000-8000-000000000001",
+                  "proof": {
+                    "verification_method": "did:key:z6MkwKG4KAMPGZANAkpA36kXgDW9jzujS7ypYxsNRzGS2wWw#z6MkwKG4KAMPGZANAkpA36kXgDW9jzujS7ypYxsNRzGS2wWw",
+                    "payload_digest": "sha256:ef4ebf1d17ab2abb93d5954b67689656a12c402bede53488d8054f269d2468f4",
+                    "created_at": "2026-06-19T00:01:00.000Z",
+                    "signature": "vUJ82Cjwga3PUw0ZlEmKrCIvPw4hxmt5zQbYelMsf1TU-8TOLOL2oq4PdO0zuJ9yC0Jgls5iWWKpO3FLsh3UCg"
+                  }
+                },
+                {
+                  "device_id": "ak:device:0196419b-0000-7000-8000-000000000002",
+                  "proof": {
+                    "verification_method": "did:key:z6MkoXUbYvMC3dTSnA8DzsZNgp3VsWr56aSF9eRb3BU3EJY4#z6MkoXUbYvMC3dTSnA8DzsZNgp3VsWr56aSF9eRb3BU3EJY4",
+                    "payload_digest": "sha256:ef4ebf1d17ab2abb93d5954b67689656a12c402bede53488d8054f269d2468f4",
+                    "created_at": "2026-06-19T00:01:00.000Z",
+                    "signature": "21Hn3ashofwHSnBmxGYoIp1U463l3UQAssEplQfD5e5QnBBkIumBSZJp9vfcVDXUf80GmHj41RoR-uyWWdbfBA"
+                  }
+                }
+              ]
+            }
+          },
+          "expected_status": 204
+        },
+        {
+          "branch": "did_root",
+          "transcript": {
+            "context": "ak.key_backup_delete_proof.v1",
+            "operation": "ak.self.keys.backup.command.erase.v1",
+            "authority_branch": "did_root",
+            "request_id": "ak:request:0196419b-0000-7000-8000-000000000500",
+            "account_id": {
+              "principal_id": "ak:did_core:webvh:z6mkfixture",
+              "station_id": "ak:did_core:webvh:z6mkfixtureStation"
+            },
+            "backup_id": "ak:backup:0196419b-0000-7000-8000-000000000202",
+            "tail_backup_id": "ak:backup:0196419b-0000-7000-8000-000000000202",
+            "policy_authority_commit_ref": "ak:stream_commit:AaqYRIvfU1dlhNUwPI738fd8hrfVhnXOuhoGWViFf258",
+            "root_authority_commit_ref": "ak:stream_commit:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
+            "active_series_id": "ak:backup_series:0196419b-0000-7000-8000-000000000300",
+            "series_pointer_revision": "1",
+            "series_tail_mutation_revision": "2",
+            "reason": "superseded_tail_cleanup",
+            "challenge_id": "delchal_0196419b000070008000000000000400",
+            "challenge": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+            "audience": "https://station.example",
+            "service_id": "ak:did_core:webvh:z6mkfixtureStation",
+            "issued_at": "2026-06-19T00:00:00.000Z",
+            "expires_at": "2026-06-19T00:05:00.000Z"
+          },
+          "transcript_jcs": "{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixtureStation\"},\"active_series_id\":\"ak:backup_series:0196419b-0000-7000-8000-000000000300\",\"audience\":\"https://station.example\",\"authority_branch\":\"did_root\",\"backup_id\":\"ak:backup:0196419b-0000-7000-8000-000000000202\",\"challenge\":\"BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU\",\"challenge_id\":\"delchal_0196419b000070008000000000000400\",\"context\":\"ak.key_backup_delete_proof.v1\",\"expires_at\":\"2026-06-19T00:05:00.000Z\",\"issued_at\":\"2026-06-19T00:00:00.000Z\",\"operation\":\"ak.self.keys.backup.command.erase.v1\",\"policy_authority_commit_ref\":\"ak:stream_commit:AaqYRIvfU1dlhNUwPI738fd8hrfVhnXOuhoGWViFf258\",\"reason\":\"superseded_tail_cleanup\",\"request_id\":\"ak:request:0196419b-0000-7000-8000-000000000500\",\"root_authority_commit_ref\":\"ak:stream_commit:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"series_pointer_revision\":\"1\",\"series_tail_mutation_revision\":\"2\",\"service_id\":\"ak:did_core:webvh:z6mkfixtureStation\",\"tail_backup_id\":\"ak:backup:0196419b-0000-7000-8000-000000000202\"}",
+          "payload_digest": "sha256:8c3bb726a7ef0385199152c8d8749066b76789011b355d10e171b2abbd6062c8",
+          "binding_jcs": "{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixtureStation\"},\"active_series_id\":\"ak:backup_series:0196419b-0000-7000-8000-000000000300\",\"audience\":\"https://station.example\",\"authority_branch\":\"did_root\",\"backup_id\":\"ak:backup:0196419b-0000-7000-8000-000000000202\",\"challenge\":\"BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU\",\"challenge_id\":\"delchal_0196419b000070008000000000000400\",\"context\":\"ak.key_backup_delete_proof.v1\",\"created_at\":\"2026-06-19T00:01:00.000Z\",\"expires_at\":\"2026-06-19T00:05:00.000Z\",\"issued_at\":\"2026-06-19T00:00:00.000Z\",\"operation\":\"ak.self.keys.backup.command.erase.v1\",\"payload_digest\":\"sha256:8c3bb726a7ef0385199152c8d8749066b76789011b355d10e171b2abbd6062c8\",\"policy_authority_commit_ref\":\"ak:stream_commit:AaqYRIvfU1dlhNUwPI738fd8hrfVhnXOuhoGWViFf258\",\"reason\":\"superseded_tail_cleanup\",\"request_id\":\"ak:request:0196419b-0000-7000-8000-000000000500\",\"root_authority_commit_ref\":\"ak:stream_commit:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"series_pointer_revision\":\"1\",\"series_tail_mutation_revision\":\"2\",\"service_id\":\"ak:did_core:webvh:z6mkfixtureStation\",\"tail_backup_id\":\"ak:backup:0196419b-0000-7000-8000-000000000202\",\"verification_method\":\"did:key:z6MkomXPwdq5PDHwiheVbE49wvjpFff1MPAy1dhjJkLrf3s5#z6MkomXPwdq5PDHwiheVbE49wvjpFff1MPAy1dhjJkLrf3s5\"}",
+          "request_body": {
+            "request_id": "ak:request:0196419b-0000-7000-8000-000000000500",
+            "challenge_id": "delchal_0196419b000070008000000000000400",
+            "reason": "superseded_tail_cleanup",
+            "proof": {
+              "kind": "did_root",
+              "proof": {
+                "verification_method": "did:key:z6MkomXPwdq5PDHwiheVbE49wvjpFff1MPAy1dhjJkLrf3s5#z6MkomXPwdq5PDHwiheVbE49wvjpFff1MPAy1dhjJkLrf3s5",
+                "payload_digest": "sha256:8c3bb726a7ef0385199152c8d8749066b76789011b355d10e171b2abbd6062c8",
+                "created_at": "2026-06-19T00:01:00.000Z",
+                "signature": "a3LkiOP49rbYw7f8GVLUminHdhaj8yYqF3Q-32_uqCFLoOaKXaxAvma4N66pz4Wq8R2N_6HcNNzgB-Db_zGgDQ"
+              }
+            }
+          },
+          "expected_status": 204,
+          "expected_side_effects": {
+            "reanchor_triggered": false,
+            "device_generation_before": 1,
+            "device_generation_after": 1,
+            "account_erasure_triggered": false
+          }
+        },
+        {
+          "branch": "trusted_recovery_service",
+          "transcript": {
+            "context": "ak.key_backup_delete_proof.v1",
+            "operation": "ak.self.keys.backup.command.erase.v1",
+            "authority_branch": "trusted_recovery_service",
+            "recovery_service_id": "ak:did_core:web:recovery-service.example",
+            "request_id": "ak:request:0196419b-0000-7000-8000-000000000500",
+            "account_id": {
+              "principal_id": "ak:did_core:webvh:z6mkfixture",
+              "station_id": "ak:did_core:webvh:z6mkfixtureStation"
+            },
+            "backup_id": "ak:backup:0196419b-0000-7000-8000-000000000202",
+            "tail_backup_id": "ak:backup:0196419b-0000-7000-8000-000000000202",
+            "policy_authority_commit_ref": "ak:stream_commit:AaqYRIvfU1dlhNUwPI738fd8hrfVhnXOuhoGWViFf258",
+            "root_authority_commit_ref": "ak:stream_commit:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
+            "active_series_id": "ak:backup_series:0196419b-0000-7000-8000-000000000300",
+            "series_pointer_revision": "1",
+            "series_tail_mutation_revision": "2",
+            "reason": "superseded_tail_cleanup",
+            "challenge_id": "delchal_0196419b000070008000000000000400",
+            "challenge": "BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU",
+            "audience": "https://station.example",
+            "service_id": "ak:did_core:webvh:z6mkfixtureStation",
+            "issued_at": "2026-06-19T00:00:00.000Z",
+            "expires_at": "2026-06-19T00:05:00.000Z"
+          },
+          "transcript_jcs": "{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixtureStation\"},\"active_series_id\":\"ak:backup_series:0196419b-0000-7000-8000-000000000300\",\"audience\":\"https://station.example\",\"authority_branch\":\"trusted_recovery_service\",\"backup_id\":\"ak:backup:0196419b-0000-7000-8000-000000000202\",\"challenge\":\"BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU\",\"challenge_id\":\"delchal_0196419b000070008000000000000400\",\"context\":\"ak.key_backup_delete_proof.v1\",\"expires_at\":\"2026-06-19T00:05:00.000Z\",\"issued_at\":\"2026-06-19T00:00:00.000Z\",\"operation\":\"ak.self.keys.backup.command.erase.v1\",\"policy_authority_commit_ref\":\"ak:stream_commit:AaqYRIvfU1dlhNUwPI738fd8hrfVhnXOuhoGWViFf258\",\"reason\":\"superseded_tail_cleanup\",\"recovery_service_id\":\"ak:did_core:web:recovery-service.example\",\"request_id\":\"ak:request:0196419b-0000-7000-8000-000000000500\",\"root_authority_commit_ref\":\"ak:stream_commit:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"series_pointer_revision\":\"1\",\"series_tail_mutation_revision\":\"2\",\"service_id\":\"ak:did_core:webvh:z6mkfixtureStation\",\"tail_backup_id\":\"ak:backup:0196419b-0000-7000-8000-000000000202\"}",
+          "payload_digest": "sha256:2c2e1115c3fded284755c0333fc89b4afc7ed041ec56b6e63cfdc94de27bb534",
+          "initiating_device_binding_jcs": "{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixtureStation\"},\"active_series_id\":\"ak:backup_series:0196419b-0000-7000-8000-000000000300\",\"audience\":\"https://station.example\",\"authority_branch\":\"trusted_recovery_service\",\"backup_id\":\"ak:backup:0196419b-0000-7000-8000-000000000202\",\"challenge\":\"BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU\",\"challenge_id\":\"delchal_0196419b000070008000000000000400\",\"context\":\"ak.key_backup_delete_proof.v1\",\"created_at\":\"2026-06-19T00:01:00.000Z\",\"expires_at\":\"2026-06-19T00:05:00.000Z\",\"issued_at\":\"2026-06-19T00:00:00.000Z\",\"operation\":\"ak.self.keys.backup.command.erase.v1\",\"payload_digest\":\"sha256:2c2e1115c3fded284755c0333fc89b4afc7ed041ec56b6e63cfdc94de27bb534\",\"policy_authority_commit_ref\":\"ak:stream_commit:AaqYRIvfU1dlhNUwPI738fd8hrfVhnXOuhoGWViFf258\",\"reason\":\"superseded_tail_cleanup\",\"recovery_service_id\":\"ak:did_core:web:recovery-service.example\",\"request_id\":\"ak:request:0196419b-0000-7000-8000-000000000500\",\"root_authority_commit_ref\":\"ak:stream_commit:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"series_pointer_revision\":\"1\",\"series_tail_mutation_revision\":\"2\",\"service_id\":\"ak:did_core:webvh:z6mkfixtureStation\",\"tail_backup_id\":\"ak:backup:0196419b-0000-7000-8000-000000000202\",\"verification_method\":\"did:key:z6MkwKG4KAMPGZANAkpA36kXgDW9jzujS7ypYxsNRzGS2wWw#z6MkwKG4KAMPGZANAkpA36kXgDW9jzujS7ypYxsNRzGS2wWw\"}",
+          "recovery_service_binding_jcs": "{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixtureStation\"},\"active_series_id\":\"ak:backup_series:0196419b-0000-7000-8000-000000000300\",\"audience\":\"https://station.example\",\"authority_branch\":\"trusted_recovery_service\",\"backup_id\":\"ak:backup:0196419b-0000-7000-8000-000000000202\",\"challenge\":\"BQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQU\",\"challenge_id\":\"delchal_0196419b000070008000000000000400\",\"context\":\"ak.key_backup_delete_proof.v1\",\"created_at\":\"2026-06-19T00:01:00.000Z\",\"expires_at\":\"2026-06-19T00:05:00.000Z\",\"issued_at\":\"2026-06-19T00:00:00.000Z\",\"operation\":\"ak.self.keys.backup.command.erase.v1\",\"payload_digest\":\"sha256:2c2e1115c3fded284755c0333fc89b4afc7ed041ec56b6e63cfdc94de27bb534\",\"policy_authority_commit_ref\":\"ak:stream_commit:AaqYRIvfU1dlhNUwPI738fd8hrfVhnXOuhoGWViFf258\",\"reason\":\"superseded_tail_cleanup\",\"recovery_service_id\":\"ak:did_core:web:recovery-service.example\",\"request_id\":\"ak:request:0196419b-0000-7000-8000-000000000500\",\"root_authority_commit_ref\":\"ak:stream_commit:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"series_pointer_revision\":\"1\",\"series_tail_mutation_revision\":\"2\",\"service_id\":\"ak:did_core:webvh:z6mkfixtureStation\",\"tail_backup_id\":\"ak:backup:0196419b-0000-7000-8000-000000000202\",\"verification_method\":\"did:key:z6MktTLKj4VNGXH8Fw3g9z9m95dUUKKD4BQ6aVGAV8NJsC6p#z6MktTLKj4VNGXH8Fw3g9z9m95dUUKKD4BQ6aVGAV8NJsC6p\"}",
+          "request_body": {
+            "request_id": "ak:request:0196419b-0000-7000-8000-000000000500",
+            "challenge_id": "delchal_0196419b000070008000000000000400",
+            "reason": "superseded_tail_cleanup",
+            "proof": {
+              "kind": "trusted_recovery_service",
+              "recovery_service_id": "ak:did_core:web:recovery-service.example",
+              "initiating_device_proof": {
+                "verification_method": "did:key:z6MkwKG4KAMPGZANAkpA36kXgDW9jzujS7ypYxsNRzGS2wWw#z6MkwKG4KAMPGZANAkpA36kXgDW9jzujS7ypYxsNRzGS2wWw",
+                "payload_digest": "sha256:2c2e1115c3fded284755c0333fc89b4afc7ed041ec56b6e63cfdc94de27bb534",
+                "created_at": "2026-06-19T00:01:00.000Z",
+                "signature": "7OU7TWmKjRD7HqqcUqylSG3Pxqef6f6pakAdgZSUL5zReuMX5MaxQSx-g0_KHaDSL9onJxjdeiMJTM51BFKsAw"
+              },
+              "recovery_service_proof": {
+                "verification_method": "did:key:z6MktTLKj4VNGXH8Fw3g9z9m95dUUKKD4BQ6aVGAV8NJsC6p#z6MktTLKj4VNGXH8Fw3g9z9m95dUUKKD4BQ6aVGAV8NJsC6p",
+                "payload_digest": "sha256:2c2e1115c3fded284755c0333fc89b4afc7ed041ec56b6e63cfdc94de27bb534",
+                "created_at": "2026-06-19T00:01:00.000Z",
+                "signature": "WSKUU7e2GV145ReYGDBLkDi6cHlupFbmJgfB3n6e6W-iSQW4xRkxTPGpbIORSC2CJ74aL_Pj7HJEdqoYCHERAw"
+              }
+            }
+          },
+          "expected_status": 204
+        }
+      ],
+      "negative_cases": [
+        {
+          "name": "device_quorum_non_policy_member_rejected",
+          "proof": {
+            "kind": "device_quorum",
+            "min_device_count": 2,
+            "signatures": [
+              {
+                "device_id": "ak:device:0196419b-0000-7000-8000-000000000001",
+                "proof": {
+                  "verification_method": "did:key:z6MkwKG4KAMPGZANAkpA36kXgDW9jzujS7ypYxsNRzGS2wWw#z6MkwKG4KAMPGZANAkpA36kXgDW9jzujS7ypYxsNRzGS2wWw",
+                  "payload_digest": "sha256:ef4ebf1d17ab2abb93d5954b67689656a12c402bede53488d8054f269d2468f4",
+                  "created_at": "2026-06-19T00:01:00.000Z",
+                  "signature": "vUJ82Cjwga3PUw0ZlEmKrCIvPw4hxmt5zQbYelMsf1TU-8TOLOL2oq4PdO0zuJ9yC0Jgls5iWWKpO3FLsh3UCg"
+                }
+              },
+              {
+                "device_id": "ak:device:0196419b-0000-7000-8000-000000000003",
+                "proof": {
+                  "verification_method": "did:key:z6MkeePV7XgbJWP1EzKcMHgRkBdCRENbvP73xoPjbXUGwFn4#z6MkeePV7XgbJWP1EzKcMHgRkBdCRENbvP73xoPjbXUGwFn4",
+                  "payload_digest": "sha256:ef4ebf1d17ab2abb93d5954b67689656a12c402bede53488d8054f269d2468f4",
+                  "created_at": "2026-06-19T00:01:00.000Z",
+                  "signature": "ojcwoG-69mU6IIKyT4tPsOVb1jqZN0ZtvlnDKew2F6x1Cs1AOPbsf8Ux6KtWlVIxGT_HmXeDJx6PCnWdtwVYDw"
+                }
+              }
+            ]
+          },
+          "cryptographic_signatures_valid": true,
+          "expected_error": "failed_precondition"
+        },
+        {
+          "name": "device_quorum_duplicate_member_below_threshold_rejected",
+          "proof": {
+            "kind": "device_quorum",
+            "min_device_count": 2,
+            "signatures": [
+              {
+                "device_id": "ak:device:0196419b-0000-7000-8000-000000000001",
+                "proof": {
+                  "verification_method": "did:key:z6MkwKG4KAMPGZANAkpA36kXgDW9jzujS7ypYxsNRzGS2wWw#z6MkwKG4KAMPGZANAkpA36kXgDW9jzujS7ypYxsNRzGS2wWw",
+                  "payload_digest": "sha256:ef4ebf1d17ab2abb93d5954b67689656a12c402bede53488d8054f269d2468f4",
+                  "created_at": "2026-06-19T00:01:00.000Z",
+                  "signature": "vUJ82Cjwga3PUw0ZlEmKrCIvPw4hxmt5zQbYelMsf1TU-8TOLOL2oq4PdO0zuJ9yC0Jgls5iWWKpO3FLsh3UCg"
+                }
+              },
+              {
+                "device_id": "ak:device:0196419b-0000-7000-8000-000000000001",
+                "proof": {
+                  "verification_method": "did:key:z6MkwKG4KAMPGZANAkpA36kXgDW9jzujS7ypYxsNRzGS2wWw#z6MkwKG4KAMPGZANAkpA36kXgDW9jzujS7ypYxsNRzGS2wWw",
+                  "payload_digest": "sha256:ef4ebf1d17ab2abb93d5954b67689656a12c402bede53488d8054f269d2468f4",
+                  "created_at": "2026-06-19T00:01:00.000Z",
+                  "signature": "vUJ82Cjwga3PUw0ZlEmKrCIvPw4hxmt5zQbYelMsf1TU-8TOLOL2oq4PdO0zuJ9yC0Jgls5iWWKpO3FLsh3UCg"
+                }
+              }
+            ]
+          },
+          "expected_error": "failed_precondition"
+        },
+        {
+          "name": "trusted_recovery_service_single_signature_rejected",
+          "proof": {
+            "kind": "trusted_recovery_service",
+            "recovery_service_id": "ak:did_core:web:recovery-service.example",
+            "recovery_service_proof": {
+              "verification_method": "did:key:z6MktTLKj4VNGXH8Fw3g9z9m95dUUKKD4BQ6aVGAV8NJsC6p#z6MktTLKj4VNGXH8Fw3g9z9m95dUUKKD4BQ6aVGAV8NJsC6p",
+              "payload_digest": "sha256:2c2e1115c3fded284755c0333fc89b4afc7ed041ec56b6e63cfdc94de27bb534",
+              "created_at": "2026-06-19T00:01:00.000Z",
+              "signature": "WSKUU7e2GV145ReYGDBLkDi6cHlupFbmJgfB3n6e6W-iSQW4xRkxTPGpbIORSC2CJ74aL_Pj7HJEdqoYCHERAw"
+            }
+          },
+          "expected_error": "schema_violation"
+        },
+        {
+          "name": "legacy_recovery_session_id_field_rejected",
+          "proof": {
+            "kind": "recovery_unlock",
+            "recovery_session_id": "ak:recovery_session:0196419b-0000-7000-8000-000000000100",
+            "proof": {
+              "verification_method": "did:key:z6Mkoqkwi9N8rccoQrWSFbw4N1DBbKSPZtfVHLLRVevpnrRL#z6Mkoqkwi9N8rccoQrWSFbw4N1DBbKSPZtfVHLLRVevpnrRL",
+              "payload_digest": "sha256:6a980f0234864e236fb19f89559926d7059f9eb75106d7ed9afe7bf7b45db5b0",
+              "created_at": "2026-06-19T00:01:00.000Z",
+              "signature": "ewi6lP2ttmXjNuQF2jJvhGburQXq8ClTdNdLfn9RYLxr6lHZ8aOmv8kGuHwmNuryQzOXg0GYTu_qrvDoSjHOBg"
+            }
+          },
+          "expected_error": "schema_violation"
+        },
+        {
+          "name": "revoked_empty_policy_methods_did_root_rejected",
+          "policy_methods_override": [],
+          "proof": {
+            "kind": "did_root",
+            "proof": {
+              "verification_method": "did:key:z6MkomXPwdq5PDHwiheVbE49wvjpFff1MPAy1dhjJkLrf3s5#z6MkomXPwdq5PDHwiheVbE49wvjpFff1MPAy1dhjJkLrf3s5",
+              "payload_digest": "sha256:8c3bb726a7ef0385199152c8d8749066b76789011b355d10e171b2abbd6062c8",
+              "created_at": "2026-06-19T00:01:00.000Z",
+              "signature": "a3LkiOP49rbYw7f8GVLUminHdhaj8yYqF3Q-32_uqCFLoOaKXaxAvma4N66pz4Wq8R2N_6HcNNzgB-Db_zGgDQ"
+            }
+          },
+          "expected_error": "failed_precondition"
+        },
+        {
+          "name": "wrong_consumer_context_transcript_rejected",
+          "proof": {
+            "kind": "recovery_unlock",
+            "proof": {
+              "verification_method": "did:key:z6Mkoqkwi9N8rccoQrWSFbw4N1DBbKSPZtfVHLLRVevpnrRL#z6Mkoqkwi9N8rccoQrWSFbw4N1DBbKSPZtfVHLLRVevpnrRL",
+              "payload_digest": "sha256:e860736d2a37d0f203f254ddc29b4e4d6cc6cfa2732d44c489cb185795e6fa56",
+              "created_at": "2026-06-19T00:01:00.000Z",
+              "signature": "H0MyV2ZVHfnUIkj89fxbUkwMu11aZ0UKl7hGxKPXJ-MY8pOcWjAUYy4hEDnv4y3sqVH0zbnUOVTQ7YPZQzBWBw"
+            }
+          },
+          "expected_error": "signature_invalid"
+        }
+      ],
+      "dual_revision_and_idempotency_trace": {
+        "active_series_id": "ak:backup_series:0196419b-0000-7000-8000-000000000300",
+        "steps": [
+          {
+            "step": "append_A_then_B",
+            "series_pointer_revision": "1",
+            "series_tail_mutation_revision_before_B": "1",
+            "series_tail_mutation_revision_after_B": "2",
+            "tail_backup_id_after_B": "ak:backup:0196419b-0000-7000-8000-000000000202",
+            "signed_active_series_record_rewritten": false
+          },
+          {
+            "step": "erase_tail_B_first_execution",
+            "request_id": "ak:request:0196419b-0000-7000-8000-000000000500",
+            "target_backup_id": "ak:backup:0196419b-0000-7000-8000-000000000202",
+            "series_pointer_revision": "1",
+            "series_tail_mutation_revision_before": "2",
+            "series_tail_mutation_revision_after": "3",
+            "tail_backup_id_after": "ak:backup:0196419b-0000-7000-8000-000000000201",
+            "expected_status": 204
+          },
+          {
+            "step": "append_C_then_exact_retry_lost_erase_B",
+            "appended_backup_id": "ak:backup:0196419b-0000-7000-8000-000000000203",
+            "series_pointer_revision": "1",
+            "series_tail_mutation_revision_after_C": "4",
+            "tail_backup_id_after_C": "ak:backup:0196419b-0000-7000-8000-000000000203",
+            "retry_request_id": "ak:request:0196419b-0000-7000-8000-000000000500",
+            "retry_target_backup_id": "ak:backup:0196419b-0000-7000-8000-000000000202",
+            "idempotency_checked_before_dual_revision": true,
+            "expected_retry_status": 204,
+            "c_preserved": true,
+            "series_tail_mutation_revision_after_retry": "4",
+            "mutated_digest_same_request_id_error": "duplicate_conflict"
+          }
+        ]
+      }
     },
     {
       "name": "passphrase_kdf_kat",

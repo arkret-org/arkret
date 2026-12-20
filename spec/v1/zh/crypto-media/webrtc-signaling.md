@@ -121,9 +121,9 @@ v1 的参与管理动作包括 kick／ban／end-for-all：通过 `ak.call.signal
 
 | operation | HTTP | request / outcome |
 | --- | --- | --- |
-| `ak.self.call.invitation.command.send.v1` | `POST /_arkret/self/rtc/invitations` | `send_request_body` / `send_response_body` |
-| `ak.peer.call.invitation.command.relay.v1` | `POST /_arkret/peer/rtc/invitations/relay` | 同上 |
-| `ak.peer.call.invitation_admission.read.resolve.v1` | `POST /_arkret/peer/rtc/invitations/admission/resolve` | `admission_request_body` / `admission_decision` |
+| `ak.self.call.invitation.command.send.v1` | `POST /_arkret/self/calls/invitations` | `send_request_body` / `send_response_body` |
+| `ak.peer.call.invitation.command.relay.v1` | `POST /_arkret/peer/calls/invitations/relay` | 同上 |
+| `ak.peer.call.invitation_admission.read.resolve.v1` | `POST /_arkret/peer/calls/invitations/admission/resolve` | `admission_request_body` / `admission_decision` |
 
 sender 向自身 Station 提交 exact `{invitation,envelope}`；认证主体 **MUST** 等于 inviter。Station 在校验 producer 与现有 call signaling 权限后，只向 holder hosting Station 作单跳 relay。peer relay 的来源 **MUST** 是已验证实际 inviter hosting Station；Agent 来源按现有受权托管关系解析。peer operations 的 RFC 9421 覆盖集、窗口、参数与 shared-ingress 条件只引用 `ak.http_signature.scenario.service_to_service.v1`。relay 不允许提交者指定另一来源、另一消费者或任意 audience。
 
@@ -176,7 +176,7 @@ holder hosting Station 只能向 **holder PCR 的当前 authority** 发起 `admi
 默认 HTTP binding：
 
 ```http
-POST /_arkret/self/rtc/ice-configurations/resolve
+POST /_arkret/self/calls/ice-configurations/resolve
 Authorization: DPoP <session_grant>
 DPoP: <dpop_proof_jws>
 Content-Type: application/json
@@ -190,7 +190,7 @@ Content-Type: application/json
 
 设备 MUST 向本账号归属 Station 的已认证 `self/rtc/ice-config` 取得用于本设备的 ICE 配置，包括 P2P、强制 TURN、SFU 接入及其续期（媒体服务描述符中的其它 URL 不得覆盖所选本人归属站）。归属站验证当前会话、完整账号、设备、Realm 成员及适用的中继策略；要求纯中继时只能返回 TURN，设备 MUST 设置 relay-only。本响应不携带 detached `signature` 或同包裸公钥，亦不要求普通客户端执行 DID 历史解析或独立对象验签；按 [`server-trusted-results.md`](../sync/server-trusted-results.md) 与 [`server-threat-model.md`](../security/server-threat-model.md) 的普通端信任边界，当次网络接入配置的完整性依赖已持久接纳的本人归属站身份、受认证 TLS 通道与当次请求绑定，明确放弃仅响应通道被改写时由独立对象签名提供的额外检测（且本响应不得作为可转交凭证）。客户端 MUST 为每次调用在本地冻结会话、scope、call、actor、endpoint 与 `ice_transport_kind`，逐字段核对回显四坐标与当前有效调用、拒绝策略/模式变更后迟到的旧响应、校验 `issued_at`/`ttl_ms`/`refresh_lead_ms` 范围与加法不溢出；请求为 `turn` 或有效策略要求中继时，只接受携带有效凭证的 TURN 并强制 relay-only。房间媒体服务指派决定 SFU 签发方。归属站的中继凭据只授权网络接入，不得从中推导成员权或延长媒体租约。
 
-**凭证缓存与日志脱敏（normative）**：ICE config 响应体携带短期 TURN `credential` / `username`（bearer 性质）。`POST /_arkret/self/rtc/ice-configurations/resolve` 响应 MUST 携带 `Cache-Control: private, no-store`；服务端 MUST NOT 在 access log / metrics / tracing 中记录响应体中的 `credential` 与 `username` 原文，客户端 MUST NOT 把 TURN credential 持久化到普通日志 / 浏览器历史 / analytics。这与 blob presign bearer URL（[`media-and-blob.md` §5.4.3](./media-and-blob.md)）同级:虽然媒体帧另有 SFrame E2EE 且 credential 短时效 per-call，被缓存 / 落日志的 credential 在 TTL 窗口内仍可被取用以滥用 TURN 中继资源。
+**凭证缓存与日志脱敏（normative）**：ICE config 响应体携带短期 TURN `credential` / `username`（bearer 性质）。`POST /_arkret/self/calls/ice-configurations/resolve` 响应 MUST 携带 `Cache-Control: private, no-store`；服务端 MUST NOT 在 access log / metrics / tracing 中记录响应体中的 `credential` 与 `username` 原文，客户端 MUST NOT 把 TURN credential 持久化到普通日志 / 浏览器历史 / analytics。这与 blob presign bearer URL（[`media-and-blob.md` §5.4.3](./media-and-blob.md)）同级:虽然媒体帧另有 SFrame E2EE 且 credential 短时效 per-call，被缓存 / 落日志的 credential 在 TTL 窗口内仍可被取用以滥用 TURN 中继资源。
 
 | 字段 | 位置 | 类型 | 必填 | 说明与约束 |
 | --- | --- | --- | --- | --- |
@@ -296,7 +296,7 @@ Content-Type: application/json
   ```
 
   `nonce` MUST 对每次签发 fresh，不得由主体元组、bucket 或私有密钥确定性重算；输出随机 tag 至少 128 bit。不得把 nonce 或可关联的内部输入复制到响应的其它字段、TURN 请求或 telemetry。客户端只把归属站响应中的完整 username／credential 交给 ICE agent，不生成、选择、镜像或认领 pseudonym。无需建立用于跨签发复用的 pseudonym→leg 身份映射、持久化 nonce 回执或客户端匿名主体。完整主体仍对 issuer 可见；该最小披露不承诺抵抗 IP、时序或流量关联。
-- **信任边界与响应校验（normative）**：`POST /_arkret/self/rtc/ice-configurations/resolve` 响应不携带 detached `signature` 字段，也不携带内联公钥；封闭响应 schema MUST 拒绝混带旧 `signature` 或未声明公钥的输入。当次接入配置依赖已持久接纳的本人归属站身份、受认证 TLS 与当前请求上下文（明确放弃仅响应通道被篡改时的独立对象签名检测；不以无独立锚的方式宣称防任意合法形状改写）。客户端 MUST 在本地冻结当次请求的 `(session, scope_ref, call_id, actor_id, endpoint, ice_transport_kind)`，逐字段验证响应回显四坐标与当前有效调用一致、拒绝策略或 `ice_transport_kind` 更新后迟到的旧响应、校验 `issued_at` / `ttl_ms` / `refresh_lead_ms` 与加法不溢出；当请求 `ice_transport_kind=turn` 或有效策略要求中继时，MUST 只接受携带有效 `username`/`credential` 的 TURN 项并强制 `relay-only`，拒绝含直连 `stun:`/`stuns:` 项的配置。TURN 凭证认证、`participant_binding`、媒体令牌与 SFU 独立证明均保持不变。
+- **信任边界与响应校验（normative）**：`POST /_arkret/self/calls/ice-configurations/resolve` 响应不携带 detached `signature` 字段，也不携带内联公钥；封闭响应 schema MUST 拒绝混带旧 `signature` 或未声明公钥的输入。当次接入配置依赖已持久接纳的本人归属站身份、受认证 TLS 与当前请求上下文（明确放弃仅响应通道被篡改时的独立对象签名检测；不以无独立锚的方式宣称防任意合法形状改写）。客户端 MUST 在本地冻结当次请求的 `(session, scope_ref, call_id, actor_id, endpoint, ice_transport_kind)`，逐字段验证响应回显四坐标与当前有效调用一致、拒绝策略或 `ice_transport_kind` 更新后迟到的旧响应、校验 `issued_at` / `ttl_ms` / `refresh_lead_ms` 与加法不溢出；当请求 `ice_transport_kind=turn` 或有效策略要求中继时，MUST 只接受携带有效 `username`/`credential` 的 TURN 项并强制 `relay-only`，拒绝含直连 `stun:`/`stuns:` 项的配置。TURN 凭证认证、`participant_binding`、媒体令牌与 SFU 独立证明均保持不变。
 - 客户端 MUST 尊重 `ttl_ms`，过期后重新获取。
 - 高隐私 Realm MAY 设置 `turn_required=true`，禁止 host/srflx candidate 泄露本地或公网 IP。
 

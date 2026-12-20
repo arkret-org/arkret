@@ -30,4 +30,6 @@ jobs:
       - name: Install lint dependencies
         run: python -m pip install -r tools/requirements.txt
       - name: Run unified release gate
-        run: python tools/release_gate.py --strict
+        env:
+          ACCEPTED_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python tools/release_gate.py --strict --base-ref "$ACCEPTED_BASE"

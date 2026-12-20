@@ -26,7 +26,7 @@
     },
     {
       "id": "layering_is_explicit",
-      "rule": "A reason-only identifier MUST NOT be emitted as a top-level error_code unless it is explicitly dual-registered."
+      "rule": "codes[] and reason_codes[] MUST be disjoint (codes ∩ reason_codes == ∅); a reason_code MUST NEVER be emitted as a top-level error_code."
     }
   ]
 }

@@ -41,12 +41,12 @@ class AppletDeviceScopeContractTest(unittest.TestCase):
         self.assertEqual(repair['actions'], ['ak.event.read'])
         self.assertEqual(repair['mode'], 'all_actions')
         native_backups = {
-            'ak.self.keys.backups.resource.replace.v1',
-            'ak.self.keys.backups.read.list.v1',
+            'ak.self.keys.backup.resource.replace.v1',
+            'ak.self.keys.backup.read.list.v1',
             'ak.self.keys.backup.unlock_challenge.command.issue.v1',
-            'ak.self.keys.backups.command.unlock.v1',
+            'ak.self.keys.backup.command.unlock.v1',
         }
-        self.assertEqual({r['operation_id'] for r in rules if r['operation_id'].startswith(('ak.self.keys.backups.', 'ak.self.keys.backup.'))}, native_backups)
+        self.assertEqual({r['operation_id'] for r in rules if r['operation_id'].startswith('ak.self.keys.backup.')}, native_backups)
         actions = {r['action'] for r in json.loads((ART / 'registry/capability-action-registry.json').read_text(encoding='utf-8'))['actions']}
         for r in rules:
             self.assertTrue(set(r['actions']) <= actions)
@@ -67,7 +67,9 @@ class AppletDeviceScopeContractTest(unittest.TestCase):
     def test_payload_and_possession_use_the_same_pairs(self):
         defs = json.loads((ART / 'schemas/event-payload.schema.json').read_text(encoding='utf-8'))['$defs']
         scopes = {'$ref': '#/$defs/applet_managed_device_scopes'}
-        self.assertEqual(defs['device_authorize_payload']['allOf'][1]['then']['properties']['scopes'], scopes)
+        managed, = (branch["then"] for branch in defs["device_authorize_payload"]["allOf"]
+                    if branch["if"]["properties"]["authorization_binding_kind"]["const"] == "realm_managed_delegation")
+        self.assertEqual(managed["properties"]["scopes"], scopes)
         self.assertEqual(defs['device_authorize_realm_actor_possession_transcript']['properties']['scopes'], scopes)
         self.assertNotIn('device_signature', defs['device_authorize_possession_core']['properties'])
 

@@ -59,7 +59,7 @@
         "interop_surfaces": [],
         "development_only": false,
         "supported_operation_bundles": [
-          "ak.operation_bundle.station.http_core_active.v1"
+          "ak.operation_bundle.station.core_base.v1"
         ],
         "transport_bindings": [
           {
@@ -199,7 +199,7 @@
       "instance": {
         "event_kind": "ak.device.push_route",
         "accepted_event_id": "ak:event:AXrw54_r8iPVFSBGJhTZduzx5vRg62wu8bdDrUhCm9hR",
-        "revision": 3
+        "revision": "3"
       }
     },
     {
@@ -524,7 +524,7 @@
       "instance": {
         "event_kind": "ak.account_data.set",
         "accepted_event_id": "ak:event:AXrw54_r8iPVFSBGJhTZduzx5vRg62wu8bdDrUhCm9hR",
-        "revision": 1,
+        "revision": "1",
         "updated_at": "2026-09-26T00:59:00.000Z"
       }
     },

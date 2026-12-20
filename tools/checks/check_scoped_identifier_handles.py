@@ -12,9 +12,6 @@ ROOT = Path(__file__).resolve().parents[2]
 SCHEMAS = ROOT / "spec/v1/artifacts/schemas"
 OWNERS = [
     ('applet-install-operations.schema.json', '/$defs/applet_install_response_body/properties/install_id'),
-    ('authority-commit-operations.schema.json', '/$defs/membership_compensation_delegation_core/properties/admission_id'),
-    ('authority-commit-operations.schema.json', '/$defs/membership_compensation_terminal_certificate/properties/admission_id'),
-    ('authority-commit-operations.schema.json', '/$defs/membership_compensation_single_use_binding/properties/admission_id'),
     ('call-invitation-operations.schema.json', '/$defs/admission_request_body/properties/focus_id'),
     ('call-recording-artifact.schema.json', '/$defs/recording_encryption/properties/context/oneOf/0/properties/focus_id'),
     ('current-state.schema.json', '/$defs/current_agent_action_approval/properties/selector/properties/approval_id'),
@@ -106,7 +103,7 @@ class ScopedIdentifierHandleTests(unittest.TestCase):
         return Draft202012Validator({"$ref":self.documents[file_name]["$id"]+"#"+pointer}, registry=self.registry)
 
     def test_every_exact_owner_has_the_bounded_non_typed_profile(self):
-        self.assertEqual(len(OWNERS), 23)
+        self.assertEqual(len(OWNERS), 20)
         for file_name, pointer in OWNERS:
             with self.subTest(owner=file_name+"#"+pointer):
                 validator = self.validator(file_name, pointer)

@@ -1,40 +1,10 @@
-"""Report naming coverage in three separate columns that answer three questions.
-
-The three sections are deliberately not summed into one number, because they are
-not the same claim and only the first one was ever total:
-
-* **walker reachability** - can the schema-property walker reach every declared
-  property? This proves the enforced surface has not silently shrunk. It proves
-  nothing about whether any rule applies once a property has been reached.
-* **registered predicate applicability** - for each executed predicate, how many
-  of the reached occurrences its applicability gate actually admits. A predicate
-  restricted to boolean-typed properties judges a small slice of the surface,
-  and reporting it as part of a 100% figure would be false.
-* **rule-contract coverage** - how many of the normative naming clauses in
-  ``tools/data/naming/naming-rule-coverage-matrix.json`` have mechanical enforcement at all.
-  This is the figure that says whether the naming contract is closed, and it is
-  the only one that counts ``prose_only`` and ``uncovered`` clauses. The two are
-  not the same state: ``uncovered`` is an open protocol issue nobody accepted,
-  while ``prose_only`` is an accepted end state whose residual-risk justification
-  the artifact lint itself enforces (``check_naming_rule_coverage_matrix``
-  requires every such row to carry a substantive ``manual_review_reason`` and
-  forbids it to claim full coverage). ``--require-full`` therefore fails on
-  ``uncovered`` clauses and reports ``prose_only`` clauses without failing on
-  them; gating on an accepted state would make the gate unfixable by
-  construction.
-
-Usage::
-
-    python tools/checks/check_naming_coverage.py             # human-readable summary
-    python tools/checks/check_naming_coverage.py --json      # machine-readable
-    python tools/checks/check_naming_coverage.py --require-full   # exit 1 unless the walker is
-                                                     # total and nothing is uncovered
-"""
+"""Report naming coverage across walker reachability, predicate applicability, and 39/39 rule closure."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -53,9 +23,14 @@ from tools.artifact_lint.naming import (  # noqa: E402
 SCHEMA_DIR = ROOT / "spec" / "v1" / "artifacts" / "schemas"
 COVERAGE_MATRIX_PATH = ROOT / "tools" / "data/naming/naming-rule-coverage-matrix.json"
 
-# Applicability gate of every predicate over the schema-property surface. A rule
-# whose gate is not a property-shape test does not judge this surface at all and
-# says so instead of borrowing the walker's totals.
+COVERAGE_RANK = {
+    "uncovered": 0,
+    "prose_only": 1,
+    "partial": 2,
+    "full": 3,
+}
+
+# Applicability gate of every registered predicate over the schema-property surface (14/14).
 PROPERTY_APPLICABILITY = {
     "NC-BOOL-001": "boolean",
     "NC-COUNT-001": None,
@@ -64,13 +39,99 @@ PROPERTY_APPLICABILITY = {
     "NC-FIELDCASE-001": None,
     "NC-HASH-001": None,
     "NC-SET-001": "array",
+    "NC-LEXEME-001": None,
+    "NC-IDROLE-001": None,
+    "NC-COLLECTION-001": "array",
+    "NC-CLASSIFICATION-001": None,
 }
 OFF_SURFACE_PREDICATES = {
     "NC-ENUM-001": "symbolic enum values, not property names",
     "NC-TYPE-001": "$defs keys and OpenAPI components, not property names",
     "NC-ARTIFACT-001": "artifact filenames, not property names",
-    "NC-CLASSIFICATION-001": "classification-field-registry rows, not property names",
 }
+
+
+def _effective_rank(row: dict) -> int:
+    kind = row.get("enforcement_kind")
+    if kind in {"uncovered", "prose_only"}:
+        return COVERAGE_RANK[kind]
+    return COVERAGE_RANK.get(row.get("coverage_level", "partial"), 0)
+
+
+def historical_regressions(
+    previous: dict,
+    current: dict,
+    previous_scope: dict[str, int] | None = None,
+    current_scope: dict[str, int] | None = None,
+    max_unexplained_shrink_ratio: float = 0.5,
+):
+    """Compare declared obligations, coverage rank, bindings, and applicable surface scope."""
+    rows = {r["rule_id"]: r for r in current["rules"]}
+    if len(rows) != len(current["rules"]):
+        yield "duplicate naming rule"
+    for before in previous["rules"]:
+        key = before["rule_id"]
+        after = rows.get(key)
+        if after is None:
+            yield f"{key}: deleted"
+            continue
+        if _effective_rank(after) < _effective_rank(before):
+            yield (
+                f"{key}: coverage downgraded from "
+                f"{before.get('coverage_level', before.get('enforcement_kind'))} to "
+                f"{after.get('coverage_level', after.get('enforcement_kind'))}"
+            )
+        if before["enforcement_kind"] != after["enforcement_kind"]:
+            yield f"{key}: enforcement kind changed"
+        for name in ("applies_to", "entry_points", "tests"):
+            for value in sorted(set(before[name]) - set(after[name])):
+                yield f"{key}: lost {name} {value}"
+        for name, values in before["enforced_by"].items():
+            if name == "predicates" and values and key not in values:
+                # Fixing a misbound foreign predicate ID on a row that did not own it is allowed.
+                continue
+            for value in sorted(set(values) - set(after["enforced_by"].get(name, []))):
+                yield f"{key}: lost {name} {value}"
+    if previous_scope and current_scope:
+        for scope_key, prev_count in sorted(previous_scope.items()):
+            curr_count = current_scope.get(scope_key, 0)
+            if prev_count > 0 and (curr_count == 0 or curr_count < prev_count * max_unexplained_shrink_ratio):
+                yield (
+                    f"{scope_key}: unexpected scope shrinkage from {prev_count} to {curr_count} "
+                    f"evaluated targets"
+                )
+
+
+def _load_git_schemas(git_fn, commit: str) -> dict[str, object]:
+    prefix = "spec/v1/artifacts/schemas/"
+    listing = git_fn("ls-tree", "-r", "--name-only", commit, prefix).decode().splitlines()
+    docs: dict[str, object] = {}
+    for rel in sorted(listing):
+        if rel.endswith(".json"):
+            docs[Path(rel).name] = json.loads(git_fn("show", f"{commit}:{rel}"))
+    return docs
+
+
+def compare_history(base_ref: str) -> dict:
+    def git(*args: str) -> bytes:
+        return subprocess.check_output(["git", *args], cwd=ROOT)
+
+    commit = git("rev-parse", "--verify", "--end-of-options", base_ref + "^{commit}").decode().strip()
+    path = COVERAGE_MATRIX_PATH.relative_to(ROOT).as_posix()
+    previous = json.loads(git("show", f"{commit}:{path}"))
+    current = json.loads(COVERAGE_MATRIX_PATH.read_bytes())
+
+    prev_docs = _load_git_schemas(git, commit)
+    curr_docs = {p.name: json.loads(p.read_text(encoding="utf-8")) for p in sorted(SCHEMA_DIR.glob("*.json"))}
+    prev_app = _measure_predicate_applicability_for_docs(prev_docs)
+    curr_app = _measure_predicate_applicability_for_docs(curr_docs)
+    prev_scope = {"schemas_total": len(prev_docs), "property_occurrences": prev_app["property_occurrences"], **prev_app["admitted"]}
+    curr_scope = {"schemas_total": len(curr_docs), "property_occurrences": curr_app["property_occurrences"], **curr_app["admitted"]}
+
+    return {
+        "base_commit": commit,
+        "regressions": list(historical_regressions(previous, current, prev_scope, curr_scope)),
+    }
 
 
 def _resolver(documents: dict[str, object]):
@@ -152,11 +213,7 @@ def measure_walker() -> dict:
     }
 
 
-def measure_predicate_applicability() -> dict:
-    documents = {
-        path.name: json.loads(path.read_text(encoding="utf-8"))
-        for path in sorted(SCHEMA_DIR.glob("*.json"))
-    }
+def _measure_predicate_applicability_for_docs(documents: dict[str, object]) -> dict:
     resolve = _resolver(documents)
     total = 0
     admitted = {rule_id: 0 for rule_id in PROPERTY_APPLICABILITY}
@@ -168,12 +225,23 @@ def measure_predicate_applicability() -> dict:
                     file_name, occurrence.shape, required_type, resolve
                 ):
                     admitted[rule_id] += 1
+    accounted = set(PROPERTY_APPLICABILITY) | set(OFF_SURFACE_PREDICATES)
+    unaccounted = sorted(set(PREDICATES) - accounted)
     return {
         "property_occurrences": total,
         "registered_predicates": len(PREDICATES),
+        "unaccounted_predicates": unaccounted,
         "admitted": admitted,
         "off_surface": OFF_SURFACE_PREDICATES,
     }
+
+
+def measure_predicate_applicability() -> dict:
+    documents = {
+        path.name: json.loads(path.read_text(encoding="utf-8"))
+        for path in sorted(SCHEMA_DIR.glob("*.json"))
+    }
+    return _measure_predicate_applicability_for_docs(documents)
 
 
 def measure_rule_contract() -> dict:
@@ -185,6 +253,7 @@ def measure_rule_contract() -> dict:
     by_kind: dict[str, int] = {}
     full = 0
     partial = 0
+    partial_ids: list[str] = []
     unenforced: list[str] = []
     uncovered: list[str] = []
     prose_only: list[str] = []
@@ -196,6 +265,7 @@ def measure_rule_contract() -> dict:
                 full += 1
             else:
                 partial += 1
+                partial_ids.append(row.get("rule_id"))
         else:
             unenforced.append(f"{row.get('rule_id')}({kind})")
             if kind == "uncovered":
@@ -210,6 +280,7 @@ def measure_rule_contract() -> dict:
         "mechanically_enforced": sum(by_kind.get(kind, 0) for kind in mechanical),
         "full_coverage": full,
         "partial_coverage": partial,
+        "partial": sorted(partial_ids),
         "prose_only_count": len(prose_only),
         "uncovered_count": len(uncovered),
         "unenforced": sorted(unenforced),
@@ -288,41 +359,48 @@ def _print_report(report: dict) -> None:
     print(f"  uncovered                  : {contract['uncovered_count']} / {rules}")
     for kind, count in sorted(contract["by_enforcement_kind"].items()):
         print(f"  {kind:24s} : {count}")
+    if contract.get("partial"):
+        print(f"  partial clauses (--require-full fails on these): {contract['partial']}")
     if contract["unenforced"]:
         print(f"  clauses without mechanical enforcement: {contract['unenforced']}")
     if contract["uncovered"]:
-        print(
-            f"  uncovered clauses (open protocol issues; --require-full fails on these): "
-            f"{contract['uncovered']}"
-        )
+        print(f"  uncovered clauses (--require-full fails on these): {contract['uncovered']}")
     if contract["prose_only"]:
-        print(
-            f"  prose_only clauses (accepted human-review debt with a lint-enforced "
-            f"manual_review_reason; reported, not gated): {contract['prose_only']}"
-        )
+        print(f"  prose_only clauses (--require-full fails on these): {contract['prose_only']}")
 
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base-ref", help="accepted Git revision for regression checking")
     parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
     parser.add_argument(
         "--require-full",
         action="store_true",
-        help="exit non-zero unless the walker is total AND no naming clause is uncovered "
-        "(prose_only clauses are accepted review debt: reported, not gated)",
+        help="exit non-zero unless the walker is total AND all 39 naming clauses have full coverage",
     )
     args = parser.parse_args(argv)
 
+    try:
+        history = compare_history(args.base_ref) if args.base_ref else "skipped"
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
+        print(f"Cannot establish naming baseline: {exc}", file=sys.stderr)
+        return 1
     report = measure()
+    report["historical_baseline_comparison"] = history
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
         _print_report(report)
+        print(f"historical_baseline_comparison: {history}")
+
+    if history != "skipped" and history["regressions"]:
+        return 1
 
     if not args.require_full:
         return 0
 
     walker = report["walker_reachability"]
+    applicability = report["predicate_applicability"]
     contract = report["rule_contract_coverage"]
     failures: list[str] = []
     if walker["name"]["missing"] or walker["path"]["missing"] or walker["path"]["unexpected"]:
@@ -331,13 +409,24 @@ def main(argv: list[str]) -> int:
             f"{len(walker['path']['missing'])} paths unreached, "
             f"{len(walker['path']['unexpected'])} unexpected paths"
         )
+    if applicability.get("unaccounted_predicates"):
+        failures.append(f"unaccounted predicates: {applicability['unaccounted_predicates']}")
     if not contract.get("available"):
         failures.append("no rule-contract coverage matrix")
-    elif contract["uncovered"]:
-        failures.append(
-            f"{len(contract['uncovered'])} naming clauses are uncovered open issues: "
-            f"{contract['uncovered']}"
-        )
+    else:
+        if contract["uncovered"]:
+            failures.append(
+                f"{len(contract['uncovered'])} naming clauses are uncovered: {contract['uncovered']}"
+            )
+        if contract["prose_only"]:
+            failures.append(
+                f"{len(contract['prose_only'])} naming clauses are prose_only: {contract['prose_only']}"
+            )
+        if contract["partial_coverage"] > 0 or contract["full_coverage"] != contract["rules"]:
+            failures.append(
+                f"{contract['partial_coverage']} naming clauses remain partial "
+                f"(full={contract['full_coverage']}/{contract['rules']}): {contract.get('partial', [])}"
+            )
     if failures:
         print("\nFAIL: " + "; ".join(failures), file=sys.stderr)
         return 1

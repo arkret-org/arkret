@@ -193,7 +193,7 @@ def check_agent_runtime_contract(lint: Lint) -> None:
     if defs['agent_signer_dependency'].get('oneOf') is None or len(defs['agent_signer_dependency']['oneOf']) != 3:
         lint.fail(path, 'signer dependencies must retain the three closed sibling branches')
     carrier = defs['agent_producer_evidence']
-    if set(carrier['required']) != {'endpoint_auth_bundle_id', 'authenticated_signer_evidence', 'agent_authority_state_evidence', 'controller_account_gate_attestation', 'authority_resolution'}:
+    if set(carrier['required']) != {'endpoint_bundle_id', 'authenticated_signer_evidence', 'agent_authority_state_evidence', 'controller_account_gate_attestation', 'authority_resolution'}:
         lint.fail(path, 'producer carrier must preserve ASRE/state/gate/history siblings')
     peer_path = ARTIFACTS / 'schemas/authority-commit-operations.schema.json'
     peer = load_json(lint, peer_path)['$defs']['peer_submit_request_body']
@@ -438,28 +438,30 @@ def check_agent_authority_evidence_fixture(lint: Lint) -> None:
         ref = "ak:signer_evidence:" + digest(device)
         require(dependency["signer_resolution_evidence_id"] == ref and
                 device["service_resolution"] == history, "dependency_digest")
-        projection = device["device_projection_attestation"]
-        controller = projection["attestation"]
-        multibase = "z" + base58btc_encode(b"\xed\x01" + decode(fixture["controller_test_key"]["public_key"]))
-        require(controller["device_signing_key_did"] == "did:key:" + multibase, "controller_key")
-        binding = {k: v for k, v in controller.items() if k not in ("authorization_window", "endpoint_auth_bundle_id")}
-        binding.update(context="ak.device_projection_attestation_proof.v1",
-                       payload_digest=digest({"attestation": controller}),
-                       verification_method=station["kid"], created_at=controller["attested_at"])
-        verify_jws("station_test_key", projection["proof"]["jws"], jcs(binding))
+        liveness = device["endpoint_liveness_attestation"]
+        require(liveness["verification_method"] == station["kid"], "station_method")
+        liveness_unsigned = {k: v for k, v in liveness.items() if k != "signature"}
+        Ed25519PublicKey.from_public_bytes(decode(station["public_key"])).verify(
+            decode(liveness["signature"]),
+            b"ak.endpoint_liveness_attestation.v1\n" + jcs(liveness_unsigned),
+        )
+        expected_controller_account = {
+            "principal_id": state["authorization"]["controller_principal_id"],
+            "station_id": state["authority_id"],
+        }
         for row in state["producer_bindings"]:
             require(row["signer_resolution_evidence_id"] == ref, "unbound_dependency")
             event = events[row["event_id"]]
             commit, = [c for c in commits if c["commit_id"] == row["accepted_commit_id"]]
-            require(event["executed_by"]["account_id"] == controller["account_id"]
+            require(event["executed_by"]["account_id"] == expected_controller_account
                     and event["event_id"] == commit["event_id"]
-                    and controller["attested_at"] <= commit["committed_at"] < controller["expires_at"],
+                    and liveness["attested_at"] <= commit["committed_at"] < liveness["expires_at"],
                     "controller_at_acceptance")
             event_proof(event, "controller_test_key")
         gate = case["controller_account_gate_attestation"]
         verify_attestation(gate, "ak.controller_account_gate.v1")
         require(gate["issued_at"] <= accepted < gate["expires_at"]
-                and gate["principal_id"] == controller["account_id"]["principal_id"], "controller_gate")
+                and gate["principal_id"] == expected_controller_account["principal_id"], "controller_gate")
         asre = case["authenticated_signer_evidence"]
         require(asre["authority_commit_id"] == previous and asre["verification_method"] == method
                 and asre["subject_id"] == state["agent_id"] and asre["signer_kind"] == "agent",

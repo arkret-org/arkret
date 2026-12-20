@@ -1,4 +1,4 @@
-"""Check J-bound admission receipts, one-use claims, and conditional delegation."""
+"""Check J-bound admission receipts, one-use claims, G-escrowed timeout compensation, and G->C disposal."""
 import base64
 from copy import deepcopy
 import hashlib
@@ -11,14 +11,7 @@ from referencing import Registry, Resource
 
 from tools.artifact_lint.mls_roster_client_roles import verify_signature
 from tools.generators.generate_mimi_key_material_fixture import ART, digest, jcs
-from tools.generators.regenerate_human_pcr_registration_anchor import detached_jws
 from tools.checks.check_mls_join_finality_contract import fixture, verifier_key
-
-
-def producer_jws_input(transcript):
-    def b64(value):
-        return base64.urlsafe_b64encode(jcs(value)).rstrip(b'=')
-    return b64({'alg': 'Ed25519'}) + b'.' + b64(transcript)
 
 
 class PostJoinAllocationTests(unittest.TestCase):
@@ -264,32 +257,60 @@ class PostJoinAllocationTests(unittest.TestCase):
         del separate['post_join_claim_max_count']
         self.assertTrue(self.accepts('keypackage-operations', 'mls_join_reservation', separate))
 
-    def test_conditional_delegation_and_member_carrier(self):
+    def test_timeout_compensation_escrow_and_g_to_c_terminal_disposal(self):
+        from cryptography.exceptions import InvalidSignature
         v = self.vector
-        delegation = v['delegation']
-        delivery = v['private_delegation_delivery']
-        self.assertEqual(delivery['signed_original_digest'], digest(delegation))
-        self.assertEqual(delivery['admission_id'], delegation['core']['admission_id'])
-        for case in delivery['cases']:
-            self.assertEqual(case['may_submit'], case['issuer_durable'] and case['executor_durable'])
-        core, proof = delegation['core'], delegation['proof']
-        self.assertTrue(self.accepts('authority-commit-operations', 'membership_compensation_delegation', delegation))
-        self.assertNotIn('join_commit_id', core)
-        self.assertEqual(core['reservation_digest'], digest(v['claim']['mls_join_admission_receipt']['reservation']))
-        self.assertEqual(delegation['delegation_id'], 'ak:membership_compensation_delegation:'+digest(core))
-        transcript = dict(delegation_id=delegation['delegation_id'], core=core,
-                          verification_method=proof['verification_method'], created_at=proof['created_at'])
-        self.assertEqual(proof['jws'], detached_jws(bytes(range(32)),transcript)['jws'])
-        changed = deepcopy(transcript)
-        changed['core']['action'] = 'ak.member.compensate.remove'
-        self.assertNotEqual(proof['jws'], detached_jws(bytes(range(32)),changed)['jws'])
-        msg = dict(event=fixture('mls-roster-authority')['reserved_member_event'],
-                   membership_compensation_delegation=delegation,
-                   mls_join_admission_receipt=v['claim']['mls_join_admission_receipt'])
+        timeout_comp = v['timeout_compensation']
+        self.assertTrue(self.accepts('authority-commit-operations', 'mls_join_timeout_compensation', timeout_comp))
+        self.assertEqual(timeout_comp['join_commit_id'], v['accepted_join_ref'])
+        record, = v['claim_outcome']['claims']
+        self.assertEqual(timeout_comp['claim_id'], record['claim_id'])
+        self.assertEqual(timeout_comp['keypackage_ref'], record['keypackage_ref'])
+        unsigned_comp = {k: val for k, val in timeout_comp.items() if k != 'signature'}
+        target_pub = Ed25519PrivateKey.from_private_bytes(bytes(range(32))).public_key()
+        target_pub.verify(
+            base64.urlsafe_b64decode(timeout_comp['signature'] + '=='),
+            b'ak.mls_join_timeout_compensation.v1\n' + jcs(unsigned_comp),
+        )
+        with self.assertRaises(InvalidSignature):
+            target_pub.verify(
+                base64.urlsafe_b64decode(timeout_comp['signature'] + '=='),
+                b'ak.mls_join_timeout_compensation.v1\n' + jcs(dict(unsigned_comp, allocated_leaf_index=99)),
+            )
+        msg = dict(
+            event=fixture('mls-roster-authority')['reserved_member_event'],
+            mls_join_admission_receipt=v['claim']['mls_join_admission_receipt'],
+            mls_join_timeout_compensation=timeout_comp,
+        )
         self.assertTrue(self.accepts('service-operation-dtos', 'EventAdmissionSubmission', msg))
-        for key in ('mls_join_admission_receipt','membership_compensation_delegation'):
-            self.assertFalse(self.accepts('service-operation-dtos', 'EventAdmissionSubmission',
-                                          {k: val for k, val in msg.items() if k != key}))
+        self.assertTrue(
+            self.accepts(
+                'service-operation-dtos',
+                'EventAdmissionSubmission',
+                {k: val for k, val in msg.items() if k != 'mls_join_timeout_compensation'},
+            )
+        )
+        gov_pub = Ed25519PrivateKey.from_private_bytes(bytes([4]) * 32).public_key()
+        for outcome_kind, receipt in v['join_claim_terminal_receipts'].items():
+            self.assertEqual(receipt['terminal_outcome'], outcome_kind)
+            self.assertEqual(receipt['join_commit_id'], v['accepted_join_ref'])
+            self.assertEqual(receipt['claim_id'], record['claim_id'])
+            self.assertEqual(receipt['keypackage_ref'], record['keypackage_ref'])
+            self.assertTrue(self.accepts('keypackage-operations', 'mls_join_claim_terminal_receipt', receipt))
+            self.assertTrue(
+                self.accepts('keypackage-operations', 'mls_claim_finality_response_body', {'terminal_receipt': receipt})
+            )
+            unsigned_receipt = {k: val for k, val in receipt.items() if k != 'signature'}
+            gov_pub.verify(
+                base64.urlsafe_b64decode(receipt['signature'] + '=='),
+                b'ak.mls_join_claim_terminal_receipt.v1\n' + jcs(unsigned_receipt),
+            )
+            with self.assertRaises(InvalidSignature):
+                gov_pub.verify(
+                    base64.urlsafe_b64decode(receipt['signature'] + '=='),
+                    b'ak.mls_join_claim_terminal_receipt.v1\n'
+                    + jcs(dict(unsigned_receipt, terminal_outcome='admitted_add' if outcome_kind != 'admitted_add' else 'compensated_timeout_remove')),
+                )
 
     def test_allocation_decisions(self):
         for case in self.vector['decisions']:
@@ -314,17 +335,9 @@ class PostJoinAllocationTests(unittest.TestCase):
                                      dict(submission_kind='registered_atomic_unit', unit=unit)))
         self.assertFalse(self.accepts(catalog, 'peer_submit_request_body',
                                      dict(forward, atomic_producer_evidence=[])))
-        self.assertEqual(evidence['delegation'], v['delegation'])
-        ct = evidence['terminal_certificate']
-        bind = evidence['single_use_binding']
-        self.assertEqual(ct['join_commit_id'], v['accepted_join_ref'])
-        self.assertEqual(bind, {k: ct[k] for k in ('admission_id', 'delegation_id')})
-        core = evidence['delegation']['core']
-        self.assertEqual(ct['issuer_id'], v['claim']['mls_join_admission_receipt']['reservation']['issuer_station_id'])
-        proof = ct['proof']
-        signed = dict(certificate={k: val for k, val in ct.items() if k != 'proof'},
-                      verification_method=proof['verification_method'], created_at=proof['created_at'])
-        self.assertEqual(proof['jws'], detached_jws(bytes([3])*32, signed)['jws'])
+        self.assertEqual(evidence['mls_join_timeout_compensation'], v['timeout_compensation'])
+        self.assertNotIn('delegation', evidence)
+        self.assertNotIn('terminal_certificate', evidence)
         event = unit['event_submission']['event']
         proof = event['producer_proof']
         content = {k: val for k, val in event.items() if k not in ('event_id', 'producer_proof')}
@@ -332,12 +345,10 @@ class PostJoinAllocationTests(unittest.TestCase):
         transcript = dict(context='ak.event_proof.v1', event_digest=digest(content),
                           actor_id=event['actor_id'], verification_method=proof['verification_method'],
                           created_at=proof['created_at'])
-        self.assertEqual(base64.urlsafe_b64decode(proof['signature']+'=='), Ed25519PrivateKey.from_private_bytes(bytes([3])*32).sign(producer_jws_input(transcript)))
-        self.assertEqual(event['authorization_ref'], bind['delegation_id'])
-        self.assertEqual(event['executed_by'], core['executor_actor_id'])
-        self.assertEqual(event['producer_proof']['verification_method'], core['verification_method'])
-        self.assertEqual(event['payload']['member_actor_id'], core['subject_actor_id'])
+        self.assertEqual(base64.urlsafe_b64decode(proof['signature']+'=='), Ed25519PrivateKey.from_private_bytes(bytes([3])*32).sign(jcs(transcript)))
+        self.assertEqual(event['authorization_ref'], 'ak.authority.mls_join_timeout_compensation.v1')
         self.assertEqual(event['payload']['membership'], 'leave')
+        self.assertEqual(v['timeout_compensation']['remove_proposal_or_commit_digest'], digest(event))
 
     def test_selected_recipient_replication(self):
         pair = deepcopy(fixture('mls-cross-station-welcome-replication')['schema_validation_cases'][1]['instance'])
@@ -365,11 +376,11 @@ class PostJoinAllocationTests(unittest.TestCase):
                        compensation_submission=unit)
         member = private['member_event']
         reservation = private['mls_join_admission_receipt']['reservation']
-        delegation = unit['membership_compensation_evidence']['delegation']['core']
+        timeout_comp = unit['membership_compensation_evidence']['mls_join_timeout_compensation']
         self.assertEqual(reservation['join_event_id'], member['event_id'])
         self.assertEqual(reservation['join_event_envelope_digest'], digest(member))
-        self.assertEqual(delegation['join_event_id'], member['event_id'])
-        self.assertEqual(delegation['reservation_digest'], digest(reservation))
+        self.assertEqual(timeout_comp['join_commit_id'], self.vector['accepted_join_ref'])
+        self.assertEqual(timeout_comp['remove_proposal_or_commit_digest'], digest(event))
         other = data['invite_admissions'][0]['event']
         self.assertNotEqual(reservation['join_event_id'], other['event_id'])
         self.assertNotEqual(reservation['join_event_envelope_digest'], digest(other))
@@ -412,7 +423,7 @@ class PostJoinAllocationTests(unittest.TestCase):
         binding = dict(context='ak.event_proof.v1', event_digest=digest(content), actor_id=event['actor_id'],
                        verification_method=proof['verification_method'], created_at=proof['created_at'])
         signature = proof['signature']
-        signed = producer_jws_input(binding)
+        signed = jcs(binding)
 
         executor = Ed25519PublicKey.from_public_bytes(decode(signer['public_key_base64url']))
         executor.verify(decode(signature), signed)
@@ -440,7 +451,7 @@ class PostJoinAllocationTests(unittest.TestCase):
         agent = dict(verification_mode='current_admission', sender_kind='agent',
                      actor=device['actor'], verification_method='did:web:agent.example#runtime')
         current = dict(status='resolved', principal_kind='current_agent', key=answer['key'],
-                       endpoint_auth_bundle_id=answer['endpoint_auth_bundle_id'])
+                       endpoint_bundle_id=answer['endpoint_bundle_id'])
         missing = {'status': 'unavailable'}
         realm = dict(verification_mode='current', sender_kind='realm_device',
                      device_id=device['device_id'], verification_method=device['verification_method'],
@@ -449,7 +460,7 @@ class PostJoinAllocationTests(unittest.TestCase):
                          principal_id='ak:did_core:webvh:z6mkfixturebot')))
         native = dict(status='resolved', principal_kind='current_realm_device',
                       key=dict(public_key_base64url=answer['key']['public_key_base64url']))
-        for extra in [dict(accepted_at=answer['accepted_at']), dict(endpoint_auth_bundle_id=current['endpoint_auth_bundle_id']),
+        for extra in [dict(accepted_at=answer['accepted_at']), dict(endpoint_bundle_id=current['endpoint_bundle_id']),
                       dict(principal_kind='current_device'), dict(principal_kind='current_agent')]:
             self.assertFalse(self.accepts('signer-key-operations', 'current_realm_device_signer_key_resolution', native | extra))
         queries = [device, agent, realm, historical, dict(agent, verification_method='did:web:agent.example#other')]
@@ -459,7 +470,7 @@ class PostJoinAllocationTests(unittest.TestCase):
         self.assertTrue(self.accepts('signer-key-operations', 'query_response_body', response))
         for wrong in [dict(current, accepted_at=answer['accepted_at']), dict(current, selector=agent),
                       dict(current, principal_kind='current_device'), dict(current, principal_kind='agent'),
-                      {k:v for k,v in current.items() if k != 'endpoint_auth_bundle_id'}]:
+                      {k:v for k,v in current.items() if k != 'endpoint_bundle_id'}]:
             self.assertFalse(self.accepts('signer-key-operations', 'query_response_body',
                                           dict(response, resolutions=[missing, wrong, native, answer, missing])))
 
@@ -496,7 +507,7 @@ class PostJoinAllocationTests(unittest.TestCase):
                 ex = dict(event_id=event['event_id'], actor=sel['actor'],
                           verification_method=sel['verification_method'], accepted_at=answer['accepted_at'])
                 if kind == 'account_device':
-                    ex.update(device_id=sel['device_id'], key=answer['key'], endpoint_auth_bundle_id=answer['endpoint_auth_bundle_id'])
+                    ex.update(device_id=sel['device_id'], key=answer['key'], endpoint_bundle_id=answer['endpoint_bundle_id'])
                     self.assertLess(ex['accepted_at'], c['committed_at'])
                 else:
                     ex.update(answer['key'])
@@ -514,7 +525,7 @@ class PostJoinAllocationTests(unittest.TestCase):
                 self.assertNotIn('event_digest', proof)
                 transcript = dict(context='ak.event_proof.v1',event_digest=digest(content),actor_id=event['actor_id'],
                                   verification_method=sel['verification_method'],created_at=proof['created_at'])
-                public.verify(decode(proof['signature']), producer_jws_input(transcript))
+                public.verify(decode(proof['signature']), jcs(transcript))
 
                 gov = Ed25519PublicKey.from_public_bytes(decode(case['source_governor_public_key']))
                 signed = c['signature']

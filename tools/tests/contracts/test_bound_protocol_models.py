@@ -12,6 +12,34 @@ def realm(n):
 
 
 class BoundModels(unittest.TestCase):
+    def test_invite_snapshot_retains_deadline(self):
+        validator = schema_validator(ARTIFACTS / "schemas/current-state.schema.json",
+                                     "#/$defs/invite_live_target_value")
+        occupied = dict(create_event_id=realm(1).replace(":realm:", ":event:"),
+                        expires_at="2026-12-16T00:00:00.000Z")
+        validator.validate(occupied)
+        validator.validate(None)
+        self.assertFalse(validator.is_valid({"create_event_id": occupied["create_event_id"]}))
+
+    def test_disabled_sidecar_call_has_no_active_media(self):
+        validator = schema_validator(ARTIFACTS / "schemas/event-payload.schema.json",
+                                     "#/$defs/sidecar_permission_set_payload")
+        media = dict(audio_enabled=False, video_enabled=False, screen_share_enabled=False)
+        permission = dict(
+            agent_account_id=dict(principal_id="ak:did_core:web:agent.example",
+                                  station_id="ak:did_core:web:home.example"),
+            controller_join_event_id=realm(1).replace(":realm:", ":event:"),
+            agent_join_event_id=realm(2).replace(":realm:", ":event:"),
+            admission_generation="1", expected_commit_id=None, reply_allowed=False,
+            call_initiate_allowed=False, allowed_call_media=media, recording_allowed=False,
+            transcription_allowed=False,
+        )
+        validator.validate(permission)
+        for field in media:
+            changed = dict(permission, allowed_call_media={**media, field: True})
+            self.assertFalse(validator.is_valid(changed))
+            validator.validate(dict(changed, call_initiate_allowed=True))
+
     def test_recovery_quorum_and_inline(self):
         for quorum in (1, 2):
             states = authority.recovery(quorum)

@@ -103,7 +103,7 @@
     },
     {
       "operation_id": "ak.edge.applet.configuration.command.execute.v1",
-      "success_shape_kind": "schema_resource",
+      "success_shape_kind": "typed_response",
       "request": {
         "schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_execution_request_body",
         "schema_kind": "object",
@@ -123,7 +123,7 @@
         "closed": true
       },
       "response": {
-        "schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/execution_response_body",
+        "schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_execution_response_body",
         "schema_kind": "object",
         "required": [
           "request_id",
@@ -327,13 +327,11 @@
         "required": [
           "registration_id",
           "push_target_id",
-          "device_id",
           "state"
         ],
         "properties": [
           "registration_id",
           "push_target_id",
-          "device_id",
           "state",
           "push_key",
           "platform",
@@ -350,7 +348,6 @@
             "required": [
               "registration_id",
               "push_target_id",
-              "device_id",
               "state",
               "push_key",
               "visible_notification_opted_in"
@@ -358,7 +355,6 @@
             "properties": [
               "registration_id",
               "push_target_id",
-              "device_id",
               "state",
               "push_key",
               "platform",
@@ -375,13 +371,11 @@
             "required": [
               "registration_id",
               "push_target_id",
-              "device_id",
               "state"
             ],
             "properties": [
               "registration_id",
               "push_target_id",
-              "device_id",
               "state"
             ],
             "closed": true
@@ -732,15 +726,13 @@
           "transaction_id",
           "receipt_digest",
           "initial_session",
-          "accepted_device_possession_proof",
-          "canonical_request_digest"
+          "accepted_device_possession_proof"
         ],
         "properties": [
           "transaction_id",
           "receipt_digest",
           "initial_session",
-          "accepted_device_possession_proof",
-          "canonical_request_digest"
+          "accepted_device_possession_proof"
         ],
         "closed": true
       },
@@ -902,7 +894,8 @@
           "authorize_event",
           "display_name",
           "device_metadata",
-          "device_pairing_request_id"
+          "device_pairing_request_id",
+          "claim_request_id"
         ],
         "closed": true
       },
@@ -1221,15 +1214,12 @@
         "schema_ref": "schemas/account-operations.schema.json#/$defs/account_request_erasure_response_body",
         "schema_kind": "object",
         "required": [
-          "request_id",
-          "principal_id",
-          "recorded_at"
+          "application",
+          "read_grant"
         ],
         "properties": [
-          "request_id",
-          "principal_id",
-          "recorded_at",
-          "withdrawal_window_ends_at"
+          "application",
+          "read_grant"
         ],
         "closed": true
       }
@@ -1324,46 +1314,13 @@
         "schema_kind": "object",
         "required": [
           "bootstrap",
-          "target_proof"
+          "target_proof",
+          "candidate_pop"
         ],
         "properties": [
           "bootstrap",
-          "target_proof"
-        ],
-        "closed": true
-      }
-    },
-    {
-      "operation_id": "ak.gate.account.device_pairing.command.propose.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_propose_request_body",
-        "schema_kind": "object",
-        "required": [
-          "device_pairing_request_id",
-          "pairing_code",
-          "candidate"
-        ],
-        "properties": [
-          "device_pairing_request_id",
-          "pairing_code",
-          "candidate"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_status_response_body",
-        "schema_kind": "object",
-        "required": [
-          "state"
-        ],
-        "properties": [
-          "state",
-          "device_id",
-          "authorized_event_id",
-          "candidate",
-          "candidate_digest",
-          "candidate_pop_signature"
+          "target_proof",
+          "candidate_pop"
         ],
         "closed": true
       }
@@ -1386,7 +1343,8 @@
           "account_subject",
           "observed_at",
           "binding",
-          "goal"
+          "goal",
+          "current_endpoint_auth_bundle"
         ],
         "closed": true
       }
@@ -1403,7 +1361,8 @@
           "device_id",
           "hpke_key",
           "algorithms",
-          "target_proof"
+          "target_proof",
+          "candidate_pop"
         ],
         "properties": [
           "new_device_public_key",
@@ -1413,7 +1372,8 @@
           "device_id",
           "hpke_key",
           "algorithms",
-          "target_proof"
+          "target_proof",
+          "candidate_pop"
         ],
         "closed": true
       },
@@ -1454,18 +1414,9 @@
         "closed": true
       },
       "response": {
-        "schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_bootstrap",
-        "schema_kind": "object",
-        "required": [
-          "station_base_url",
-          "device_pairing_request_id",
-          "pairing_code",
-          "new_device_public_key",
-          "client_nonce",
-          "gate_audience_uri",
-          "server_nonce",
-          "expires_at"
-        ],
+        "schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_resolve_response_body",
+        "schema_kind": "oneOf",
+        "required": [],
         "properties": [
           "station_base_url",
           "device_pairing_request_id",
@@ -1476,9 +1427,56 @@
           "server_nonce",
           "display_name",
           "device_metadata",
-          "expires_at"
+          "expires_at",
+          "bootstrap",
+          "target_proof",
+          "candidate_pop"
         ],
-        "closed": true
+        "closed": true,
+        "variants": [
+          {
+            "schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_bootstrap",
+            "schema_kind": "object",
+            "required": [
+              "station_base_url",
+              "device_pairing_request_id",
+              "pairing_code",
+              "new_device_public_key",
+              "client_nonce",
+              "gate_audience_uri",
+              "server_nonce",
+              "expires_at"
+            ],
+            "properties": [
+              "station_base_url",
+              "device_pairing_request_id",
+              "pairing_code",
+              "new_device_public_key",
+              "client_nonce",
+              "gate_audience_uri",
+              "server_nonce",
+              "display_name",
+              "device_metadata",
+              "expires_at"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_resolve_response_body",
+            "schema_kind": "object",
+            "required": [
+              "bootstrap",
+              "target_proof",
+              "candidate_pop"
+            ],
+            "properties": [
+              "bootstrap",
+              "target_proof",
+              "candidate_pop"
+            ],
+            "closed": true
+          }
+        ]
       }
     },
     {
@@ -1506,47 +1504,7 @@
         "properties": [
           "state",
           "device_id",
-          "authorized_event_id",
-          "candidate",
-          "candidate_digest",
-          "candidate_pop_signature"
-        ],
-        "closed": true
-      }
-    },
-    {
-      "operation_id": "ak.gate.account.device_pairing.command.confirm.v1",
-      "success_shape_kind": "typed_response",
-      "request": {
-        "schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_confirm_request_body",
-        "schema_kind": "object",
-        "required": [
-          "device_pairing_request_id",
-          "pairing_code",
-          "candidate_digest",
-          "candidate_pop_signature"
-        ],
-        "properties": [
-          "device_pairing_request_id",
-          "pairing_code",
-          "candidate_digest",
-          "candidate_pop_signature"
-        ],
-        "closed": true
-      },
-      "response": {
-        "schema_ref": "schemas/device-pairing.schema.json#/$defs/device_pairing_status_response_body",
-        "schema_kind": "object",
-        "required": [
-          "state"
-        ],
-        "properties": [
-          "state",
-          "device_id",
-          "authorized_event_id",
-          "candidate",
-          "candidate_digest",
-          "candidate_pop_signature"
+          "authorized_event_id"
         ],
         "closed": true
       }
@@ -2044,15 +2002,15 @@
           "account_authority_id",
           "account_id",
           "records",
-          "has_more",
-          "next_status_sequence"
+          "next_status_sequence",
+          "has_more"
         ],
         "closed": true
       }
     },
     {
       "operation_id": "ak.peer.applet.configuration.command.submit.v1",
-      "success_shape_kind": "schema_resource",
+      "success_shape_kind": "typed_response",
       "request": {
         "schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/peer_applet_configuration_request_body",
         "schema_kind": "object",
@@ -2067,7 +2025,7 @@
         "closed": true
       },
       "response": {
-        "schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/response_body",
+        "schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_response_body",
         "schema_kind": "object",
         "required": [
           "request_id",
@@ -3362,6 +3320,7 @@
         "required": [],
         "properties": [
           "proof",
+          "terminal_receipt",
           "pending"
         ],
         "closed": true,
@@ -3374,6 +3333,17 @@
             ],
             "properties": [
               "proof"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body",
+            "schema_kind": "object",
+            "required": [
+              "terminal_receipt"
+            ],
+            "properties": [
+              "terminal_receipt"
             ],
             "closed": true
           },
@@ -4776,7 +4746,7 @@
           "verified_birth",
           "verification_method",
           "authorized_event_id",
-          "endpoint_auth_bundle_id",
+          "endpoint_bundle_id",
           "endpoint_auth_bundles"
         ],
         "closed": true,
@@ -4835,7 +4805,7 @@
               "authorized_event_id",
               "current_signer_evidence",
               "current_key_authorization",
-              "endpoint_auth_bundle_id",
+              "endpoint_bundle_id",
               "endpoint_auth_bundles"
             ],
             "properties": [
@@ -4846,7 +4816,7 @@
               "authorized_event_id",
               "current_signer_evidence",
               "current_key_authorization",
-              "endpoint_auth_bundle_id",
+              "endpoint_bundle_id",
               "endpoint_auth_bundles"
             ],
             "closed": true
@@ -4959,7 +4929,7 @@
     },
     {
       "operation_id": "ak.edge.applet.authority_material.read.resolve.v1",
-      "success_shape_kind": "schema_resource",
+      "success_shape_kind": "typed_response",
       "request": {
         "schema_ref": "schemas/applet-authority-material.schema.json#/$defs/applet_authority_material_request_body",
         "schema_kind": "object",
@@ -4974,7 +4944,7 @@
         "closed": true
       },
       "response": {
-        "schema_ref": "schemas/applet-authority-material.schema.json#/$defs/response_body",
+        "schema_ref": "schemas/applet-authority-material.schema.json#/$defs/applet_authority_material_response_body",
         "schema_kind": "object",
         "required": [
           "applet_id",
@@ -5093,7 +5063,7 @@
     },
     {
       "operation_id": "ak.self.applet.configuration.command.submit.v1",
-      "success_shape_kind": "schema_resource",
+      "success_shape_kind": "typed_response",
       "request": {
         "schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_request_body",
         "schema_kind": "object",
@@ -5109,7 +5079,7 @@
         "closed": true
       },
       "response": {
-        "schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/response_body",
+        "schema_ref": "schemas/applet-configuration-operations.schema.json#/$defs/applet_configuration_response_body",
         "schema_kind": "object",
         "required": [
           "request_id",
@@ -6458,8 +6428,8 @@
           "predecessor_resolution_events",
           "predecessor_resolution_commits",
           "accepted_commit",
-          "has_more",
           "next_audit_cursor",
+          "has_more",
           "method_history_evidence"
         ],
         "closed": true
@@ -6677,6 +6647,12 @@
           "operation",
           "account_id",
           "backup_id",
+          "tail_backup_id",
+          "policy_authority_commit_ref",
+          "root_authority_commit_ref",
+          "active_series_id",
+          "series_pointer_revision",
+          "series_tail_mutation_revision",
           "audience",
           "service_id",
           "request_id",
@@ -6689,6 +6665,12 @@
           "operation",
           "account_id",
           "backup_id",
+          "tail_backup_id",
+          "policy_authority_commit_ref",
+          "root_authority_commit_ref",
+          "active_series_id",
+          "series_pointer_revision",
+          "series_tail_mutation_revision",
           "audience",
           "service_id",
           "request_id",
@@ -6887,7 +6869,7 @@
       }
     },
     {
-      "operation_id": "ak.self.keys.backups.command.unlock.v1",
+      "operation_id": "ak.self.keys.backup.command.unlock.v1",
       "success_shape_kind": "typed_response",
       "request": {
         "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_unlock_request_body",
@@ -6962,7 +6944,7 @@
       }
     },
     {
-      "operation_id": "ak.self.keys.backups.read.list.v1",
+      "operation_id": "ak.self.keys.backup.read.list.v1",
       "success_shape_kind": "typed_response",
       "response": {
         "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_list_response_body",
@@ -7104,7 +7086,7 @@
       }
     },
     {
-      "operation_id": "ak.self.keys.backups.command.erase.v1",
+      "operation_id": "ak.self.keys.backup.command.erase.v1",
       "success_shape_kind": "empty_response",
       "request": {
         "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_delete_request_body",
@@ -7124,7 +7106,7 @@
       }
     },
     {
-      "operation_id": "ak.self.keys.backups.resource.replace.v1",
+      "operation_id": "ak.self.keys.backup.resource.replace.v1",
       "success_shape_kind": "typed_response",
       "request": {
         "schema_ref": "schemas/key-backup.schema.json#/$defs/upload",
@@ -7356,10 +7338,10 @@
         "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_revoke_response_body",
         "schema_kind": "object",
         "required": [
-          "revoked"
+          "revoked_keypackage_ids"
         ],
         "properties": [
-          "revoked",
+          "revoked_keypackage_ids",
           "failures"
         ],
         "closed": true
@@ -7527,7 +7509,7 @@
       }
     },
     {
-      "operation_id": "ak.self.rtc.ice_configuration.read.resolve.v1",
+      "operation_id": "ak.self.call.ice_configuration.read.resolve.v1",
       "success_shape_kind": "typed_response",
       "request": {
         "schema_ref": "schemas/media-operations.schema.json#/$defs/media_ice_configuration_request_body",
@@ -8995,6 +8977,151 @@
           "current_endpoint_auth_bundle",
           "candidate_digest",
           "candidate_pop_signature"
+        ],
+        "closed": true
+      }
+    },
+    {
+      "operation_id": "ak.gate.account.erasure_request.command.recover.v1",
+      "success_shape_kind": "schema_resource",
+      "request": {
+        "schema_ref": "schemas/account-operations.schema.json#/$defs/account_erasure_recover_request_body",
+        "schema_kind": "object",
+        "required": [
+          "purpose",
+          "target_service_id",
+          "account_id",
+          "request_id",
+          "issued_at",
+          "holder_public_key",
+          "signature"
+        ],
+        "properties": [
+          "purpose",
+          "target_service_id",
+          "account_id",
+          "request_id",
+          "issued_at",
+          "holder_public_key",
+          "signature"
+        ],
+        "closed": true
+      },
+      "response": {
+        "schema_ref": "schemas/account-operations.schema.json#/$defs/account_request_erasure_response_body",
+        "schema_kind": "object",
+        "required": [
+          "application",
+          "read_grant"
+        ],
+        "properties": [
+          "application",
+          "read_grant"
+        ],
+        "closed": true
+      }
+    },
+    {
+      "operation_id": "ak.gate.account.erasure_request.resource.get.v1",
+      "success_shape_kind": "schema_resource",
+      "response": {
+        "schema_ref": "schemas/account-operations.schema.json#/$defs/account_erasure_status_response_body",
+        "schema_kind": "object",
+        "required": [
+          "application",
+          "erasure_state",
+          "receipts"
+        ],
+        "properties": [
+          "application",
+          "erasure_state",
+          "receipts"
+        ],
+        "closed": true
+      }
+    },
+    {
+      "operation_id": "ak.self.agent.action_request.read.list.v1",
+      "success_shape_kind": "schema_resource",
+      "response": {
+        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_action_request_page",
+        "schema_kind": "object",
+        "required": [
+          "requests",
+          "subscribe_after_cursor",
+          "has_more"
+        ],
+        "properties": [
+          "requests",
+          "subscribe_after_cursor",
+          "next_cursor",
+          "has_more"
+        ],
+        "closed": true
+      }
+    },
+    {
+      "operation_id": "ak.self.agent.action_request.command.settle.v1",
+      "success_shape_kind": "schema_resource",
+      "request": {
+        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_action_request_settle_request_body",
+        "schema_kind": "object",
+        "required": [
+          "attestation"
+        ],
+        "properties": [
+          "attestation"
+        ],
+        "closed": true
+      },
+      "response": {
+        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_action_request_decision",
+        "schema_kind": "object",
+        "required": [
+          "request_event_id",
+          "decision",
+          "commit_id",
+          "committed_at"
+        ],
+        "properties": [
+          "request_event_id",
+          "decision",
+          "approve_event_id",
+          "commit_id",
+          "committed_at"
+        ],
+        "closed": true
+      }
+    },
+    {
+      "operation_id": "ak.peer.agent.action_request.command.settle.v1",
+      "success_shape_kind": "schema_resource",
+      "request": {
+        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_action_request_settle_request_body",
+        "schema_kind": "object",
+        "required": [
+          "attestation"
+        ],
+        "properties": [
+          "attestation"
+        ],
+        "closed": true
+      },
+      "response": {
+        "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_action_request_decision",
+        "schema_kind": "object",
+        "required": [
+          "request_event_id",
+          "decision",
+          "commit_id",
+          "committed_at"
+        ],
+        "properties": [
+          "request_event_id",
+          "decision",
+          "approve_event_id",
+          "commit_id",
+          "committed_at"
         ],
         "closed": true
       }

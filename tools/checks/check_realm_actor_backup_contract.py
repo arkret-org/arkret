@@ -333,7 +333,7 @@ class RealmActorBackupContractTest(unittest.TestCase):
 
     def test_manager_series_signature_and_counter_cas_are_real(self):
         _,current,pointer=self.inputs();public=unb64(self.f["test_material"]["manager_public_base64url"])
-        for field,value in [("series_pointer_version",2),("manager_ref",committed(91,11)),("recipient_ref",committed(92,12))]:
+        for field,value in [("series_pointer_revision","2"),("manager_ref",committed(91,11)),("recipient_ref",committed(92,12))]:
             changed=copy.deepcopy(pointer);changed[field]=value
             with self.assertRaises(InvalidSignature):select_series(changed,None,current,public)
             self.sign_pointer(changed)
@@ -659,7 +659,7 @@ class RealmActorBackupContractTest(unittest.TestCase):
         validator=schema_validator(ART/"schemas/current-state.schema.json","#/$defs/current_realm_actor_key_backup_active_series")
         validator.validate(current)
         schema_validator(ART/"schemas/realm-actor-material.schema.json","#/$defs/current_entry").validate(self.f["native_current_entry"])
-        self.assertEqual(set(current["value"]),{"active_series_id","series_pointer_version","manager_ref","recovery_ref","recipient_ref"})
+        self.assertEqual(set(current["value"]),{"active_series_id","series_pointer_revision","manager_ref","recovery_ref","recipient_ref"})
         expanded=copy.deepcopy(current);expanded["value"]=self.f["active_series"]
         self.assertFalse(validator.is_valid(expanded))
         for field in ["previous_series_ids","signature_proof","schema","actor_id","effective_scope"]:

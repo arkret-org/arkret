@@ -163,12 +163,7 @@
               "pattern": "^ak:message_stream:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
             },
             "sequence": {
-              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
-              "not": {
-                "enum": [
-                  "0"
-                ]
-              }
+              "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal"
             },
             "frame_kind": {
               "const": "delta"
@@ -224,12 +219,7 @@
               "pattern": "^ak:message_stream:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
             },
             "sequence": {
-              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
-              "not": {
-                "enum": [
-                  "0"
-                ]
-              }
+              "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal"
             },
             "frame_kind": {
               "const": "abort"

@@ -105,6 +105,7 @@ class RelationPrimaryDomainCasTest(unittest.TestCase):
         self.assertEqual(
             sorted(definition["properties"]),
             [
+                "encrypted_fields",
                 "fields",
                 "from_ref",
                 "rank",
@@ -143,7 +144,7 @@ class RelationPrimaryDomainCasTest(unittest.TestCase):
         write = self.rows["ak.relation.update"]["state_writes"][0]
         self.assertEqual(
             write["state_projection"]["allowed_paths"],
-            ["rank", "fields"],
+            ["rank", "fields", "encrypted_fields"],
         )
         self.assertTrue(
             {"relation_kind", "from_ref", "to_ref"}
@@ -155,6 +156,7 @@ class RelationPrimaryDomainCasTest(unittest.TestCase):
         patterns = {
             branch["propertyNames"]["not"]["pattern"]
             for branch in patch_schema["allOf"][1:]
+            if "not" in branch.get("propertyNames", {})
         }
         self.assertEqual(
             patterns,

@@ -146,6 +146,14 @@
       "type": "string",
       "pattern": "^sha256:[0-9a-f]{64}$",
       "description": "Content-addressed SHA-256 digest of the decoded raw RFC 9420 MLS KeyPackage TLS bytes (sha256:<64 lowercase hex>)."
+    },
+    "ed25519_signature": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
+      "description": "Canonical unpadded base64url of the 64 byte Ed25519 signature."
+    },
+    "verification_method": {
+      "$ref": "./common-ids.schema.json#/$defs/did_url"
     }
   }
 }

@@ -289,12 +289,7 @@
                   ],
                   "properties": {
                     "revision": {
-                      "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
-                      "not": {
-                        "enum": [
-                          "0"
-                        ]
-                      }
+                      "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal"
                     },
                     "content": {
                       "$ref": "./holder-quarantine.schema.json"
@@ -317,12 +312,7 @@
                   ],
                   "properties": {
                     "revision": {
-                      "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
-                      "not": {
-                        "enum": [
-                          "0"
-                        ]
-                      }
+                      "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal"
                     },
                     "content": {
                       "$ref": "./invite-delivery.schema.json"
@@ -345,12 +335,7 @@
                   ],
                   "properties": {
                     "revision": {
-                      "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
-                      "not": {
-                        "enum": [
-                          "0"
-                        ]
-                      }
+                      "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal"
                     },
                     "content": {
                       "$ref": "./invite-receive-policy.schema.json"
@@ -388,12 +373,7 @@
           ],
           "properties": {
             "revision": {
-              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
-              "not": {
-                "enum": [
-                  "0"
-                ]
-              }
+              "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal"
             },
             "content": {
               "$ref": "./invite-receive-policy.schema.json"
@@ -628,12 +608,7 @@
                   ],
                   "properties": {
                     "revision": {
-                      "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
-                      "not": {
-                        "enum": [
-                          "0"
-                        ]
-                      }
+                      "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal"
                     },
                     "content": {
                       "$ref": "./holder-quarantine.schema.json"
@@ -656,12 +631,7 @@
                   ],
                   "properties": {
                     "revision": {
-                      "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
-                      "not": {
-                        "enum": [
-                          "0"
-                        ]
-                      }
+                      "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal"
                     },
                     "content": {
                       "$ref": "./invite-delivery.schema.json"
@@ -684,12 +654,7 @@
                   ],
                   "properties": {
                     "revision": {
-                      "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
-                      "not": {
-                        "enum": [
-                          "0"
-                        ]
-                      }
+                      "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal"
                     },
                     "content": {
                       "$ref": "./invite-receive-policy.schema.json"

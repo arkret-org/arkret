@@ -178,8 +178,7 @@ def sign_owner_transfer_event(event: dict) -> dict:
     signing_input = refresh_jws_input({"protected_header": {"alg": "Ed25519"}}, jcs(binding))
     proof = {"verification_method": OWNER_TRANSFER_AUTHOR_VM,
              "created_at": body["created_at"],
-             "jws": signing_input.decode().split(".")[0] + ".." + b64u(
-                 Ed25519PrivateKey.from_private_bytes(KEY_A_SEED).sign(signing_input))}
+             "signature": b64u(Ed25519PrivateKey.from_private_bytes(KEY_A_SEED).sign(signing_input))}
     return {**body, "event_id": "ak:event:" + b64u(b"\x01" + hashlib.sha256(jcs(body)).digest()),
             "producer_proof": proof}
 
@@ -207,29 +206,20 @@ def owner_transfer_source_resolution(alternate=False):
 
 
 def owner_transfer_source_attestation(source, intent, attested_at="2026-09-20T00:00:00.000Z", expires_at="2026-09-20T00:00:30.000Z"):
-    from tools.generators.regenerate_crypto_signature_fixture import refresh_jws_input
-    alphabet = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
-    number, encoded = int.from_bytes(b"\xed\x01" + Ed25519PrivateKey.from_private_bytes(KEY_B_SEED).public_key().public_bytes_raw(), 'big'), ''
-    while number:
-        number, remainder = divmod(number, 58)
-        encoded = alphabet[remainder] + encoded
-    core = {"account_id": copy.deepcopy(source["actor_id"]["account_id"]), "device_id": source["device_id"],
-        "device_signing_key_did": "did:key:z"+encoded, "hpke_key": b64u(bytes(range(32))),
-        "device_authorize_event_id": source["authorization_event_id"],
-        "authorized_device_generation": source["authorized_device_generation"], "device_status": "active",
-        "attested_at": attested_at, "expires_at": expires_at,
-        "authorization_window": {"not_before": source["not_before"], "expires_at": source["expires_at"]},
-        "owner_transfer_acceptance_intent_digest": "sha256:" + hashlib.sha256(jcs(intent)).hexdigest()}
-    core["endpoint_auth_bundle_id"] = "ak:endpoint_bundle:sha256:" + hashlib.sha256(source["device_id"].encode()).hexdigest()
     vm = "did:web:successor-station.example#assertion-1"
-    binding = {"context": "ak.device_projection_attestation_proof.v1", "payload_digest": "sha256:" + hashlib.sha256(jcs({"attestation":core})).hexdigest()}
-    for field in ("account_id", "device_id", "device_signing_key_did", "hpke_key", "device_authorize_event_id",
-                  "authorized_device_generation", "device_status", "attested_at", "expires_at", "owner_transfer_acceptance_intent_digest"):
-        binding[field] = core[field]
-    binding.update(verification_method=vm,created_at=attested_at)
-    signing_input=refresh_jws_input({"protected_header":{"alg":"Ed25519"}},jcs(binding))
-    proof={"verification_method":vm,"created_at":attested_at,"jws":signing_input.decode().split('.')[0]+'..'+b64u(Ed25519PrivateKey.from_private_bytes(KEY_A_SEED).sign(signing_input))}
-    return {"attestation":core,"proof":proof}
+    unsigned = {
+        "endpoint_bundle_id": "ak:endpoint_bundle:sha256:" + hashlib.sha256(source["device_id"].encode()).hexdigest(),
+        "device_authorize_event_id": source["authorization_event_id"],
+        "attested_at": attested_at,
+        "expires_at": expires_at,
+        "owner_transfer_acceptance_intent_digest": "sha256:" + hashlib.sha256(jcs(intent)).hexdigest(),
+        "verification_method": vm,
+    }
+    signing_input = b"ak.endpoint_liveness_attestation.v1\n" + jcs(unsigned)
+    return dict(
+        unsigned,
+        signature=b64u(Ed25519PrivateKey.from_private_bytes(KEY_A_SEED).sign(signing_input)),
+    )
 
 
 OWNER_TRANSFER_TRANSPORT_CASES = [("original_source", "accept"), ("fresh_source_same_intent", "accept")] + [
@@ -240,9 +230,9 @@ OWNER_TRANSFER_TRANSPORT_CASES = [("original_source", "accept"), ("fresh_source_
 def owner_transfer_transport(event, source):
     intent=owner_transfer_intent(event)
     attestation=owner_transfer_source_attestation(source,intent)
-    origin_wrapper={"device_projection_attestation":copy.deepcopy(attestation),"service_resolution":owner_transfer_source_resolution()}
-    wrapper={"device_projection_attestation":attestation,"service_resolution":owner_transfer_source_resolution(True)}
-    fresh={"device_projection_attestation":owner_transfer_source_attestation(source,intent,"2026-09-20T00:00:01.000Z","2026-09-20T00:00:31.000Z"),"service_resolution":owner_transfer_source_resolution(True)}
+    origin_wrapper={"endpoint_liveness_attestation":copy.deepcopy(attestation),"service_resolution":owner_transfer_source_resolution()}
+    wrapper={"endpoint_liveness_attestation":attestation,"service_resolution":owner_transfer_source_resolution(True)}
+    fresh={"endpoint_liveness_attestation":owner_transfer_source_attestation(source,intent,"2026-09-20T00:00:01.000Z","2026-09-20T00:00:31.000Z"),"service_resolution":owner_transfer_source_resolution(True)}
     ref=lambda value:'ak:signer_evidence:sha256:'+hashlib.sha256(jcs(value)).hexdigest()
     query={"request_id":"ak:request:0199cccc-cccc-7ccc-8ccc-cccccccccccc","requester_account_id":copy.deepcopy(event['actor_id']['account_id']),
         "purpose":"realm_owner_transfer_acceptance","relationship_basis":{"kind":"realm_membership","realm_id":event['scope_ref']['realm_id']},

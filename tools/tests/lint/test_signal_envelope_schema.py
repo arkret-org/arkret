@@ -118,7 +118,7 @@ class SignalEnvelopeSchemaTest(unittest.TestCase):
     def test_schema_acceptance_does_not_assert_signature_authenticity(self):
         envelope = self.envelope()
         self.validator.validate(envelope)
-        envelope["proof"]["signature"] = "B" * 86
+        envelope["proof"]["signature"] = "B" * 85 + "A"
         self.validator.validate(envelope)
 
     def test_realm_signal_forbids_parent_authority_cut(self):

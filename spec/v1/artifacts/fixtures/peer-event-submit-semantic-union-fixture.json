@@ -17,6 +17,7 @@
     "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
     "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_response_body",
     "schemas/authority-commit-operations.schema.json#/$defs/membership_compensation_evidence",
+    "schemas/authority-commit-operations.schema.json#/$defs/mls_join_timeout_compensation",
     "schemas/account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence"
   ],
   "cases": [
@@ -159,8 +160,10 @@
       "variants": [
         "self_terminal_failure_compensation",
         "peer_source_committed_compensation",
-        "missing_terminal_certificate",
-        "wrong_delegation_digest_or_signature",
+        "missing_timeout_compensation",
+        "wrong_timeout_compensation_digest_or_signature",
+        "winning_add_and_timeout_remove_mutually_exclusive",
+        "handoff_migrates_escrow_and_rejects_stale_g0",
         "cross_admission_binding",
         "already_absent",
         "superseded_by_j2_or_new_join",
@@ -170,8 +173,10 @@
       "expected": {
         "self_terminal_failure_compensation": "one_authority_commit_and_single_use_claim_atomically",
         "peer_source_committed_compensation": "source_fact_materialized_once_without_resigning_or_fanout",
-        "missing_terminal_certificate": "schema_rejected_zero_writes",
-        "wrong_delegation_digest_or_signature": "membership_compensation_conflict_zero_writes",
+        "missing_timeout_compensation": "schema_rejected_zero_writes",
+        "wrong_timeout_compensation_digest_or_signature": "membership_compensation_conflict_zero_writes",
+        "winning_add_and_timeout_remove_mutually_exclusive": "membership_compensation_conflict_zero_writes",
+        "handoff_migrates_escrow_and_rejects_stale_g0": "current_governor_only_disposes_claimed_keypackage_once",
         "cross_admission_binding": "membership_compensation_conflict_zero_writes",
         "already_absent": "membership_compensation_conflict_zero_writes",
         "superseded_by_j2_or_new_join": "membership_compensation_conflict_zero_writes",
@@ -192,8 +197,8 @@
         "governance_station": "station_b",
         "now": "2026-09-25T10:00:00.000Z",
         "event_created_at": "2026-09-25T09:59:00.000Z",
-        "attested_at": "2026-09-25T09:59:30.000Z",
-        "attestation_expires_at": "2026-09-25T10:04:30.000Z",
+        "attested_at": "2026-09-25T09:59:45.000Z",
+        "attestation_expires_at": "2026-09-25T10:00:15.000Z",
         "authorization_window": {
           "not_before": "2026-09-01T00:00:00.000Z",
           "expires_at": null

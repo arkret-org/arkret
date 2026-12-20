@@ -504,18 +504,17 @@
       "required": [
         "verification_method",
         "created_at",
-        "jws"
+        "signature"
       ],
       "properties": {
         "verification_method": {
-          "$ref": "./common-ids.schema.json#/$defs/did_url"
+          "$ref": "./string-profiles.schema.json#/$defs/verification_method"
         },
         "created_at": {
           "$ref": "#/$defs/timestamp"
         },
-        "jws": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$"
+        "signature": {
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
       "additionalProperties": false

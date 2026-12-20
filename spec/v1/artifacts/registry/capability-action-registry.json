@@ -136,7 +136,8 @@
         "ak.agent.action_approve"
       ],
       "profile": "ak.profile.agent_provisioning.v1",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.agent.action_reject",
@@ -147,7 +148,8 @@
         "ak.agent.action_reject"
       ],
       "profile": "ak.profile.agent_provisioning.v1",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.agent.action_request",
@@ -158,7 +160,8 @@
         "ak.agent.action_request"
       ],
       "profile": "ak.profile.agent_provisioning.v1",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.agent.join",
@@ -170,7 +173,8 @@
       ],
       "profile": null,
       "event_mapping_kind": "operation_verb",
-      "notes": "Self Agent join still requires verified current controller intent and all original join gates; this label only selects management review and never creates membership by grant."
+      "notes": "Self Agent join still requires verified current controller intent and all original join gates; this label only selects management review and never creates membership by grant.",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.agent.key.authorize",
@@ -181,7 +185,8 @@
         "ak.agent.key.authorize"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.agent.key.revoke",
@@ -192,7 +197,8 @@
         "ak.agent.key.revoke"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.agent.publish",
@@ -204,7 +210,8 @@
       ],
       "profile": null,
       "event_mapping_kind": "operation_verb",
-      "notes": "Controller-only public intent. Independent grants cannot override controller signature or public service governance."
+      "notes": "Controller-only public intent. Independent grants cannot override controller signature or public service governance.",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.sidecar.exchange.control",
@@ -215,7 +222,8 @@
         "ak.sidecar.exchange.control"
       ],
       "profile": "ak.profile.sidecar.v1",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.sidecar.endpoint.confirm",
@@ -226,7 +234,8 @@
         "ak.sidecar.endpoint.confirm"
       ],
       "profile": "ak.profile.sidecar.v1",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.sidecar.write",
@@ -237,7 +246,8 @@
         "ak.message.create"
       ],
       "profile": "ak.profile.sidecar.v1",
-      "event_mapping_kind": "scope_suffix_variant"
+      "event_mapping_kind": "scope_suffix_variant",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.applet.bot.provision",
@@ -313,12 +323,13 @@
       "action_risk_tier": "medium",
       "required_constraints": [],
       "target_event_kinds": [
-        "ak.profile.create",
-        "ak.profile.update"
+        "ak.actor_profile.create",
+        "ak.actor_profile.update"
       ],
       "profile": null,
       "event_mapping_kind": "operation_verb",
-      "notes": "Management gate for public intent of an accepted Applet-managed Bot or managed bridge gateway, using reserved closed applet_interaction in the subject-signed profile. It does not authorize arbitrary profile edits or override native self-authored control."
+      "notes": "Management gate for public intent of an accepted Applet-managed Bot or managed bridge gateway, using reserved closed applet_interaction in the subject-signed profile. It does not authorize arbitrary profile edits or override native self-authored control.",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.audit.accessed",
@@ -329,7 +340,8 @@
         "ak.audit.accessed"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.call.join",
@@ -341,7 +353,8 @@
         "ak.call.state"
       ],
       "profile": null,
-      "event_mapping_kind": "scope_suffix_variant"
+      "event_mapping_kind": "scope_suffix_variant",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.call.moderate",
@@ -352,7 +365,8 @@
         "ak.call.state"
       ],
       "profile": null,
-      "event_mapping_kind": "scope_suffix_variant"
+      "event_mapping_kind": "scope_suffix_variant",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.call.record",
@@ -364,7 +378,8 @@
         "ak.call.state"
       ],
       "profile": null,
-      "event_mapping_kind": "aggregate_admin"
+      "event_mapping_kind": "aggregate_admin",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.call.screen_share",
@@ -375,7 +390,8 @@
         "ak.call.state"
       ],
       "profile": null,
-      "event_mapping_kind": "scope_suffix_variant"
+      "event_mapping_kind": "scope_suffix_variant",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.call.signal.send",
@@ -384,7 +400,8 @@
       "required_constraints": [],
       "target_event_kinds": [],
       "profile": null,
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.call.transcribe",
@@ -396,7 +413,8 @@
         "ak.call.state"
       ],
       "profile": null,
-      "event_mapping_kind": "aggregate_admin"
+      "event_mapping_kind": "aggregate_admin",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.capability.grant",
@@ -407,7 +425,8 @@
         "ak.capability.grant"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.capability.relinquish",
@@ -420,7 +439,8 @@
       "profile": null,
       "subject_only": true,
       "notes": "Subject-only self-service release of the actor own grant. Authority comes from the target grant subject signature and the reducer target guard, never from a capability, so it is excluded from every derived authority set.",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.capability.revoke",
@@ -431,7 +451,8 @@
         "ak.capability.revoke"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.consent.replace",
@@ -444,7 +465,8 @@
       "profile": "ak.profile.principal_control_realm.v1",
       "root_control_only": true,
       "notes": "Holder-private consent is authored only by the current controller of the holder Principal Control Realm; it is never grantable to a Realm co-owner or another principal.",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.contact.scope.update",
@@ -469,7 +491,8 @@
       "required_constraints": [],
       "target_event_kinds": [],
       "profile": null,
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.invite.accept",
@@ -482,7 +505,8 @@
       "profile": null,
       "subject_only": true,
       "notes": "Subject-only directed acceptance; actor account equals stored invitee_account_id. No capability grant is required before membership.",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.invite.cancel",
@@ -494,7 +518,8 @@
       ],
       "profile": null,
       "notes": "Grants only the third-party cancellation branch of ak.invite.cancel (target_state=revoked by an actor that is not the inviter). The invitee declining (target_state=rejected) and the still-joined inviter cancelling its own Invite are authorized by the Invite's accepted binding alone and never evaluate this grant (zh/models/governance-objects.md section 5.3).",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.invite.create",
@@ -505,7 +530,8 @@
         "ak.invite.create"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.invite.revoke",
@@ -516,7 +542,8 @@
         "ak.invite.revoke"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.key_backup.active_series",
@@ -529,7 +556,8 @@
       "profile": "ak.profile.principal_control_realm.v1",
       "root_control_only": true,
       "notes": "No delegated or Agent selection. The current Account Device selects its own series by self-authored proof. Native realm_control maintenance is non-grantable and requires the exact current manager Service; recovery.enabled is not its gate.",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.member.compensate.leave",
@@ -537,7 +565,7 @@
       "action_risk_tier": "high",
       "required_constraints": [],
       "required_evaluator_checks": [
-        "membership_compensation_delegation_exact",
+        "mls_join_timeout_compensation_exact",
         "accepted_join_event_is_current_membership_head",
         "destination_single_use_cas"
       ],
@@ -554,7 +582,7 @@
       "action_risk_tier": "high",
       "required_constraints": [],
       "required_evaluator_checks": [
-        "membership_compensation_delegation_exact",
+        "mls_join_timeout_compensation_exact",
         "accepted_join_event_is_current_membership_head",
         "destination_single_use_cas"
       ],
@@ -606,7 +634,8 @@
         "ak.message.create"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.message.mention.broadcast",
@@ -641,7 +670,8 @@
         "ak.redaction"
       ],
       "profile": null,
-      "event_mapping_kind": "operation_verb"
+      "event_mapping_kind": "operation_verb",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.message.redact.own",
@@ -669,7 +699,8 @@
         "ak.message.revise"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.message.revise.own",
@@ -711,7 +742,8 @@
       ],
       "profile": null,
       "event_mapping_kind": "same_name",
-      "notes": "Pure exclusion only: an eligible joined active leaf in Collaboration or an eligible Direct participant with current MLS state may execute the exact nonempty authority-determined Remove set and necessary UpdatePath without administrator approval. Verify signatures and compare the latest tree and revision atomically. Reversible archive/freeze allows this repair only, never a sealed handoff, fork hold or terminal state. Ordinary commits remain high risk."
+      "notes": "Pure exclusion only: an eligible joined active leaf in Collaboration or an eligible Direct participant with current MLS state may execute the exact nonempty authority-determined Remove set and necessary UpdatePath without administrator approval. Verify signatures and compare the latest tree and revision atomically. Reversible archive/freeze allows this repair only, never a sealed handoff, fork hold or terminal state. Ordinary commits remain high risk.",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.mls.genesis",
@@ -722,7 +754,8 @@
         "ak.mls.genesis"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.mls.history_grant",
@@ -733,7 +766,8 @@
         "ak.mls.history_grant"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.mls.history_recovery",
@@ -746,7 +780,8 @@
       "profile": "ak.profile.principal_control_realm.v1",
       "event_mapping_kind": "same_name",
       "notes": "Non-grantable. Only the exact current replacement endpoint records its own progress. Controller read permission never permits signing for the replacement.",
-      "root_control_only": true
+      "root_control_only": true,
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.mls.history_request",
@@ -759,7 +794,8 @@
       "profile": null,
       "event_mapping_kind": "same_name",
       "subject_only": true,
-      "notes": "Current effective read authority and exact recipient native endpoint proof; no administrator grant required, no membership creation. Request event key is the grant recipient source."
+      "notes": "Current effective read authority and exact recipient native endpoint proof; no administrator grant required, no membership creation. Request event key is the grant recipient source.",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.moderation.decision",
@@ -770,7 +806,8 @@
         "ak.moderation.decision"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.moderation.decision.lift",
@@ -781,7 +818,8 @@
         "ak.moderation.decision.lift"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.moderation.review.resolve",
@@ -792,7 +830,8 @@
         "ak.moderation.review.resolve"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.object.archive",
@@ -803,7 +842,8 @@
         "ak.strand.archive"
       ],
       "profile": null,
-      "event_mapping_kind": "polymorphic_object"
+      "event_mapping_kind": "polymorphic_object",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.object.read",
@@ -812,7 +852,8 @@
       "required_constraints": [],
       "target_event_kinds": [],
       "profile": null,
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.object.read_content",
@@ -821,7 +862,8 @@
       "required_constraints": [],
       "target_event_kinds": [],
       "profile": null,
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.object.read_history",
@@ -831,7 +873,8 @@
       "target_event_kinds": [],
       "profile": null,
       "event_mapping_kind": "non_event_surface",
-      "notes": "Authorizes reading an object's discussion / history events (message timeline, redacted-message metainfo, prior revisions). Read / projection surface only; emits no durable reducer event."
+      "notes": "Authorizes reading an object's discussion / history events (message timeline, redacted-message metainfo, prior revisions). Read / projection surface only; emits no durable reducer event.",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.object.read_metadata",
@@ -840,7 +883,8 @@
       "required_constraints": [],
       "target_event_kinds": [],
       "profile": null,
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.object.restore",
@@ -852,7 +896,8 @@
         "ak.space.restore"
       ],
       "profile": null,
-      "event_mapping_kind": "polymorphic_object"
+      "event_mapping_kind": "polymorphic_object",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.object.stage.set",
@@ -863,7 +908,8 @@
         "ak.strand.stage.set"
       ],
       "profile": null,
-      "event_mapping_kind": "polymorphic_object"
+      "event_mapping_kind": "polymorphic_object",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.pin.add",
@@ -874,7 +920,8 @@
         "ak.pin.add"
       ],
       "profile": "ak.profile.pinned_items.v1",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.pin.remove",
@@ -885,7 +932,8 @@
         "ak.pin.remove"
       ],
       "profile": "ak.profile.pinned_items.v1",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.pin.reorder",
@@ -896,7 +944,8 @@
         "ak.pin.reorder"
       ],
       "profile": "ak.profile.pinned_items.v1",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.poll.close",
@@ -907,7 +956,8 @@
         "ak.poll.close"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.policy.action",
@@ -918,7 +968,8 @@
         "ak.policy.action"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.policy.manage",
@@ -937,7 +988,8 @@
       ],
       "profile": null,
       "event_mapping_kind": "aggregate_admin",
-      "notes": "Read-receipt policy management is authorized against the exact signed Realm scope, never inherited from a parent policy value."
+      "notes": "Read-receipt policy management is authorized against the exact signed Realm scope, never inherited from a parent policy value.",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.policy.set",
@@ -948,7 +1000,8 @@
         "ak.policy.set"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.reaction.add",
@@ -959,7 +1012,8 @@
         "ak.reaction.add"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.reaction.remove",
@@ -970,7 +1024,8 @@
         "ak.reaction.remove"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.read_cursor.advance",
@@ -981,7 +1036,8 @@
         "ak.read_cursor.advance"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm.actor.audit",
@@ -1049,14 +1105,15 @@
         "ak.realm.media_service",
         "ak.realm.schema",
         "ak.realm.search_policy",
-        "ak.realm.set_default_strand",
+        "ak.realm.default_strand.set",
         "ak.applet.registration",
         "ak.member.state",
         "ak.mimi.room_binding"
       ],
       "profile": null,
       "event_mapping_kind": "aggregate_admin",
-      "notes": "Read-receipt policy management is authorized against the exact signed Realm scope, never inherited from a parent policy value."
+      "notes": "Read-receipt policy management is authorized against the exact signed Realm scope, never inherited from a parent policy value.",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm.alias",
@@ -1068,7 +1125,8 @@
       ],
       "profile": null,
       "notes": "Claims, renames or tombstones the Realm's human-readable alias (ak.realm.alias event; projects realm_alias). high risk because an alias is the address users type and share: capturing or re-pointing one is a phishing / impersonation primitive. Holding ak.realm.admin (aggregate admin coverage) satisfies admission, or grant this specific action directly. See zh/discovery/object-addressing.md §3.3.",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm.archive",
@@ -1080,7 +1138,8 @@
         "ak.realm.restore"
       ],
       "profile": null,
-      "event_mapping_kind": "operation_verb"
+      "event_mapping_kind": "operation_verb",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm.authority.reset",
@@ -1093,7 +1152,8 @@
       "profile": null,
       "root_control_only": true,
       "notes": "Advances the Realm authority-root delegation generation, which invalidates every grant descending from a realm_root ref of the previous generation. Authored only by the current controller against the frozen pre-state digest; it MUST NOT be granted, so it is excluded from every derived owner authority set. profiles/conformance-profiles.json lists it in the root-owner mask's allowed_root_control_actions alongside ak.realm.owner.transfer.",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm.create",
@@ -1104,7 +1164,8 @@
         "ak.realm.create"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm.discover",
@@ -1113,7 +1174,8 @@
       "required_constraints": [],
       "target_event_kinds": [],
       "profile": null,
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm.freeze",
@@ -1125,7 +1187,8 @@
         "ak.realm.unfreeze"
       ],
       "profile": null,
-      "event_mapping_kind": "operation_verb"
+      "event_mapping_kind": "operation_verb",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm.governance_station.change",
@@ -1137,7 +1200,8 @@
       ],
       "profile": null,
       "event_mapping_kind": "same_name",
-      "root_control_only": true
+      "root_control_only": true,
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm.link",
@@ -1148,7 +1212,8 @@
         "ak.realm.link"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm.media_service",
@@ -1159,7 +1224,8 @@
         "ak.realm.media_service"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm.member_origin.read",
@@ -1171,7 +1237,8 @@
       "target_event_kinds": [],
       "profile": null,
       "event_mapping_kind": "non_event_surface",
-      "notes": "Read one other visible member origin only. Single-action non-regrantable Realm grant to a Human account bound to its current join commit. No implicit owner read or attribution disclosure."
+      "notes": "Read one other visible member origin only. Single-action non-regrantable Realm grant to a Human account bound to its current join commit. No implicit owner read or attribution disclosure.",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm.notification.audit",
@@ -1180,7 +1247,8 @@
       "required_constraints": [],
       "target_event_kinds": [],
       "profile": null,
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm.owner",
@@ -1188,6 +1256,8 @@
       "action_risk_tier": "high",
       "required_constraints": [],
       "target_event_kinds": [
+        "ak.actor_profile.create",
+        "ak.actor_profile.update",
         "ak.agent.interaction.set",
         "ak.agent.key.authorize",
         "ak.agent.key.revoke",
@@ -1215,8 +1285,6 @@
         "ak.policy.action",
         "ak.policy.set",
         "ak.poll.close",
-        "ak.profile.create",
-        "ak.profile.update",
         "ak.reaction.add",
         "ak.reaction.remove",
         "ak.realm.actor.manager.change",
@@ -1225,6 +1293,7 @@
         "ak.realm.alias",
         "ak.realm.archive",
         "ak.realm.asset_privacy_policy",
+        "ak.realm.default_strand.set",
         "ak.realm.discovery",
         "ak.realm.freeze",
         "ak.realm.ghost.profile.update",
@@ -1241,7 +1310,6 @@
         "ak.realm.restore",
         "ak.realm.schema",
         "ak.realm.search_policy",
-        "ak.realm.set_default_strand",
         "ak.realm.unfreeze",
         "ak.realm_invite_link.create",
         "ak.realm_invite_link.revoke",
@@ -1327,6 +1395,7 @@
         "ak.realm.admin",
         "ak.realm.alias",
         "ak.realm.archive",
+        "ak.realm.default_strand.set",
         "ak.realm.discover",
         "ak.realm.freeze",
         "ak.realm.ghost.audit",
@@ -1340,7 +1409,6 @@
         "ak.realm.plaintext_visible_services",
         "ak.realm.preview_policy",
         "ak.realm.profile",
-        "ak.realm.set_default_strand",
         "ak.realm_invite_link.create",
         "ak.realm_invite_link.revoke",
         "ak.receipt.broadcast",
@@ -1417,7 +1485,8 @@
           "ak.realm.create"
         ]
       },
-      "event_mapping_kind": "aggregate_admin"
+      "event_mapping_kind": "aggregate_admin",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm.owner.transfer",
@@ -1430,7 +1499,8 @@
       "profile": null,
       "root_control_only": true,
       "notes": "Rotates the controller binding of the Realm authority-root current state. Authored only by the current controller with successor acceptance; it MUST NOT be granted, so it is excluded from every derived owner authority set.",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm.plaintext_visible_services",
@@ -1441,7 +1511,8 @@
         "ak.realm.plaintext_visible_services"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm.preview_policy",
@@ -1452,7 +1523,8 @@
         "ak.realm.preview_policy"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm.profile",
@@ -1465,7 +1537,8 @@
         "ak.realm.profile"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm.search_policy",
@@ -1476,19 +1549,21 @@
         "ak.realm.search_policy"
       ],
       "profile": "ak.profile.search.blind_index.v1",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
-      "action": "ak.realm.set_default_strand",
+      "action": "ak.realm.default_strand.set",
       "category": "management",
       "action_risk_tier": "medium",
       "required_constraints": [],
       "target_event_kinds": [
-        "ak.realm.set_default_strand"
+        "ak.realm.default_strand.set"
       ],
       "profile": null,
-      "notes": "Sets / changes the Realm's authoritative default discussion Strand pointer (ak.realm.set_default_strand event; projects Realm default_strand_id). Same-name discipline. The Realm authz gate is realm-admin: holding ak.realm.admin (aggregate admin coverage) satisfies admission, or grant this specific action directly. Reducer MUST verify the referenced Strand already exists (failed_precondition otherwise). See zh/models/strand-and-message.md default-Strand discovery section.",
-      "event_mapping_kind": "same_name"
+      "notes": "Sets / changes the Realm's authoritative default discussion Strand pointer (ak.realm.default_strand.set event; projects Realm default_strand_id). Same-name discipline. The Realm authz gate is realm-admin: holding ak.realm.admin (aggregate admin coverage) satisfies admission, or grant this specific action directly. Reducer MUST verify the referenced Strand already exists (failed_precondition otherwise). See zh/models/strand-and-message.md default-Strand discovery section.",
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm.tombstone",
@@ -1501,7 +1576,8 @@
       "profile": null,
       "root_control_only": true,
       "notes": "Terminal migration to a different successor Realm, authored only by the current authority-root controller and never grantable.",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm.ghost.create",
@@ -1571,7 +1647,8 @@
         "ak.realm.ghost.profile.update"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm.ghost.status.set",
@@ -1582,7 +1659,8 @@
         "ak.realm.ghost.status.set"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm_invite_link.accept",
@@ -1595,7 +1673,8 @@
       "profile": null,
       "event_mapping_kind": "same_name",
       "subject_only": true,
-      "notes": "Purpose-scoped link acceptance requires complete account producer proof and link possession; no pre-membership grant."
+      "notes": "Purpose-scoped link acceptance requires complete account producer proof and link possession; no pre-membership grant.",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm_invite_link.create",
@@ -1607,7 +1686,8 @@
       ],
       "profile": null,
       "event_mapping_kind": "same_name",
-      "notes": "Independent Realm link management authority, not implicitly granted by directed invite creation."
+      "notes": "Independent Realm link management authority, not implicitly granted by directed invite creation.",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.realm_invite_link.revoke",
@@ -1619,7 +1699,8 @@
       ],
       "profile": null,
       "event_mapping_kind": "same_name",
-      "notes": "Independent Realm link management authority, not implicitly granted by directed invite creation."
+      "notes": "Independent Realm link management authority, not implicitly granted by directed invite creation.",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.receipt.broadcast",
@@ -1628,7 +1709,8 @@
       "required_constraints": [],
       "target_event_kinds": [],
       "profile": null,
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.relation.create",
@@ -1639,7 +1721,8 @@
         "ak.relation.create"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.relation.replace",
@@ -1650,7 +1733,8 @@
         "ak.relation.replace"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.relation.tombstone",
@@ -1661,7 +1745,8 @@
         "ak.relation.tombstone"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.relation.update",
@@ -1672,7 +1757,8 @@
         "ak.relation.update"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.rsvp.set",
@@ -1683,7 +1769,8 @@
         "ak.rsvp.set"
       ],
       "profile": "ak.profile.calendar_event.v1",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.schema.define",
@@ -1694,7 +1781,8 @@
         "ak.schema.define"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.self.account.stream.subscribe.v1",
@@ -1703,7 +1791,8 @@
       "required_constraints": [],
       "target_event_kinds": [],
       "profile": null,
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.agent.provision_identity",
@@ -1715,18 +1804,20 @@
       ],
       "profile": "ak.profile.agent_provisioning.v1",
       "migration_group": "ak.migration.agent_provisioning",
-      "event_mapping_kind": "aggregate_admin"
+      "event_mapping_kind": "aggregate_admin",
+      "required_evaluator_checks": []
     },
     {
-      "action": "ak.self.agent.deactivate",
+      "action": "ak.agent.deactivate",
       "category": "management",
       "action_risk_tier": "high",
       "required_constraints": [],
       "target_event_kinds": [
-        "ak.self.agent.deactivate"
+        "ak.agent.deactivate"
       ],
       "profile": "ak.profile.agent_provisioning.v1",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.agent.replace_participation",
@@ -1739,29 +1830,32 @@
       ],
       "profile": "ak.profile.agent_participation_policy.v1",
       "migration_group": "ak.migration.agent_participation",
-      "event_mapping_kind": "aggregate_admin"
+      "event_mapping_kind": "aggregate_admin",
+      "required_evaluator_checks": []
     },
     {
-      "action": "ak.self.agent.pause",
+      "action": "ak.agent.pause",
       "category": "management",
       "action_risk_tier": "medium",
       "required_constraints": [],
       "target_event_kinds": [
-        "ak.self.agent.pause"
+        "ak.agent.pause"
       ],
       "profile": "ak.profile.agent_provisioning.v1",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
-      "action": "ak.self.agent.resume",
+      "action": "ak.agent.resume",
       "category": "management",
       "action_risk_tier": "medium",
       "required_constraints": [],
       "target_event_kinds": [
-        "ak.self.agent.resume"
+        "ak.agent.resume"
       ],
       "profile": "ak.profile.agent_provisioning.v1",
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.sidecar.ensure",
@@ -1774,7 +1868,8 @@
       ],
       "profile": "ak.profile.sidecar.v1",
       "migration_group": "ak.migration.sidecar_ensure",
-      "event_mapping_kind": "aggregate_admin"
+      "event_mapping_kind": "aggregate_admin",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.self.blob.command.presign.v1",
@@ -1786,7 +1881,8 @@
       ],
       "target_event_kinds": [],
       "profile": null,
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.self.blob.resource.get.v1",
@@ -1795,7 +1891,8 @@
       "required_constraints": [],
       "target_event_kinds": [],
       "profile": null,
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.self.blob.resource.head.v1",
@@ -1804,7 +1901,8 @@
       "required_constraints": [],
       "target_event_kinds": [],
       "profile": null,
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.self.blob.command.upload.v1",
@@ -1815,7 +1913,8 @@
       ],
       "target_event_kinds": [],
       "profile": null,
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.self.committed_event.read.scan.v1",
@@ -1824,7 +1923,8 @@
       "required_constraints": [],
       "target_event_kinds": [],
       "profile": null,
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.self.committed_event.stream.subscribe.v1",
@@ -1833,7 +1933,8 @@
       "required_constraints": [],
       "target_event_kinds": [],
       "profile": null,
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.self.keys.backup.unlock_challenge.command.issue.v1",
@@ -1844,10 +1945,11 @@
       "profile": null,
       "subject_only": true,
       "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Account access and Sidecar deposit follow their independent subject and scope gates.",
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
-      "action": "ak.self.keys.backups.command.unlock.v1",
+      "action": "ak.self.keys.backup.command.unlock.v1",
       "category": "service",
       "action_risk_tier": "medium",
       "required_constraints": [],
@@ -1855,10 +1957,11 @@
       "profile": null,
       "subject_only": true,
       "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Account access and Sidecar deposit follow their independent subject and scope gates.",
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
-      "action": "ak.self.keys.backups.read.list.v1",
+      "action": "ak.self.keys.backup.read.list.v1",
       "category": "service",
       "action_risk_tier": "low",
       "required_constraints": [],
@@ -1866,10 +1969,11 @@
       "profile": null,
       "subject_only": true,
       "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Account access and Sidecar deposit follow their independent subject and scope gates.",
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
-      "action": "ak.self.keys.backups.resource.replace.v1",
+      "action": "ak.self.keys.backup.resource.replace.v1",
       "category": "service",
       "action_risk_tier": "medium",
       "required_constraints": [],
@@ -1877,7 +1981,8 @@
       "profile": null,
       "subject_only": true,
       "notes": "Closed native RealmActor self operation for an accepted Device. Principal current control may include this registered action in exact DeviceAuthorize.scopes.actions as a finite delegation ceiling; the original Device possession proof authenticates the complete scope/action list. It is not grantable, never minted into a Service parent/terminal child or derived owner/member mask, and does not delegate ordinary business authority. Every actual native call still requires matching original Device authorization/action/scope, current Device/generation, manager/registration/install/E2EE consent/status/membership/MLS/policy/storage quota and exact branch gates. Existing ordinary business operations keep their own independent capability grants, approvals and quotas. Manager archive alternatives are separately authenticated standing-manager roles, not this Device action. Account access and Sidecar deposit follow their independent subject and scope gates.",
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.self.realm_state_snapshot.resource.get.v1",
@@ -1886,7 +1991,8 @@
       "required_constraints": [],
       "target_event_kinds": [],
       "profile": null,
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.self.realm_state_snapshot.head.read.resolve.v1",
@@ -1895,7 +2001,8 @@
       "required_constraints": [],
       "target_event_kinds": [],
       "profile": null,
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.space.archive",
@@ -1906,7 +2013,8 @@
         "ak.space.archive"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.space.create",
@@ -1919,7 +2027,8 @@
         "ak.space.create"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.space.parent",
@@ -1930,7 +2039,8 @@
         "ak.space.parent"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.space.restore",
@@ -1941,7 +2051,8 @@
         "ak.space.restore"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.space.tombstone",
@@ -1952,7 +2063,8 @@
         "ak.space.tombstone"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.space.rebalance_ranks",
@@ -1963,7 +2075,8 @@
         "ak.space.rebalance_ranks"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.space.update",
@@ -1976,7 +2089,8 @@
         "ak.space.update"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.strand.archive",
@@ -1987,7 +2101,8 @@
         "ak.strand.archive"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.strand.create",
@@ -1998,7 +2113,8 @@
         "ak.strand.create"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.strand.move",
@@ -2010,7 +2126,8 @@
         "ak.space.rebalance_ranks"
       ],
       "profile": null,
-      "event_mapping_kind": "operation_verb"
+      "event_mapping_kind": "operation_verb",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.strand.read",
@@ -2019,7 +2136,8 @@
       "required_constraints": [],
       "target_event_kinds": [],
       "profile": null,
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.strand.reorder",
@@ -2031,7 +2149,8 @@
         "ak.space.rebalance_ranks"
       ],
       "profile": null,
-      "event_mapping_kind": "operation_verb"
+      "event_mapping_kind": "operation_verb",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.strand.restore",
@@ -2042,7 +2161,8 @@
         "ak.strand.restore"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.strand.stage.set",
@@ -2053,7 +2173,8 @@
         "ak.strand.stage.set"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.strand.tracks.update",
@@ -2064,7 +2185,8 @@
         "ak.strand.tracks.update"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.strand.update",
@@ -2077,7 +2199,8 @@
         "ak.strand.update"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.strand.watch.set",
@@ -2088,7 +2211,8 @@
         "ak.strand.watch.set"
       ],
       "profile": null,
-      "event_mapping_kind": "same_name"
+      "event_mapping_kind": "same_name",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.typing.broadcast",
@@ -2097,7 +2221,8 @@
       "required_constraints": [],
       "target_event_kinds": [],
       "profile": null,
-      "event_mapping_kind": "non_event_surface"
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
     },
     {
       "action": "ak.reaction.remove.others",

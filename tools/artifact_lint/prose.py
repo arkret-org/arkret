@@ -26,7 +26,6 @@ from .core import (
     Lint,
     MARKDOWN_LINK_RE,
     NAMING_RULES_PATH,
-    NAMING_RULE_MARKER_RE,
     NON_NORMATIVE_KEYWORD_WAIVERS,
     OPERATION_COUNT_RE,
     PROFILE_ID_TOKEN_RE,
@@ -76,6 +75,8 @@ from .naming import (
     SNAKE_CASE_RE,
     enumerate_schema_enums,
     enumerate_schema_properties,
+    signer_key_alias,
+    external_literal_property_names,
     enumerate_schema_type_names,
     naive_property_occurrences,
     naive_property_population,
@@ -128,16 +129,6 @@ def check_naming_predicates(lint: Lint) -> None:
     rule_ids = [row.get("rule_id") for row in rules if isinstance(row, dict)]
     if len(rule_ids) != len(set(rule_ids)) or any(not isinstance(item, str) for item in rule_ids):
         lint.fail(NAMING_RULES_PATH, "rule_id values must be unique non-empty strings")
-    prose_path = SPEC_ROOT / "zh" / "models" / "common-fields.md"
-    prose_ids = NAMING_RULE_MARKER_RE.findall(prose_path.read_text(encoding="utf-8"))
-    if len(prose_ids) != len(set(prose_ids)):
-        lint.fail(prose_path, "naming rule markers must be unique")
-    if set(prose_ids) != set(rule_ids):
-        lint.fail(
-            NAMING_RULES_PATH,
-            f"narrative/predicate rule_id drift: prose-only={sorted(set(prose_ids) - set(rule_ids))}, "
-            f"json-only={sorted(set(rule_ids) - set(prose_ids))}",
-        )
     for row in rules:
         if not isinstance(row, dict):
             lint.fail(NAMING_RULES_PATH, "every naming rule must be an object")
@@ -543,6 +534,11 @@ def check_naming_predicates(lint: Lint) -> None:
             reached_names.add(name)
             reached_paths.add((file_name, pointer, name))
 
+            if signer_key_alias(name):
+                from .schema_members import walk_pointer
+                owner = walk_pointer(schema_data, pointer.rsplit("/properties/", 1)[0])
+                if isinstance(owner, dict) and name not in external_literal_property_names(owner):
+                    lint.fail(schema_path, f"NC-SIGNER-001 {pointer}: use verification_method for the signing key")
             shape_is = shape if isinstance(shape, dict) else {}
             if schema_shape_has_type(file_name, shape, "boolean", resolve_shape_ref) and nc_bool_001(
                 name

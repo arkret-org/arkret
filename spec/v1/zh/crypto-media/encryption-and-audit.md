@@ -8,7 +8,7 @@ sidebar:
   label: Encryption & MLS
 ---
 
-**MLS 端点授权（规范性）。** [用户锚定端点授权](../crypto-media/device-lifecycle.md)适用于 Genesis、KeyPackage 上传与领取、Add 及发送 Welcome 前、Update、成员 Commit 的 UpdatePath 和恢复 External Commit。所有用户叶的 LeafNode 扩展 0xF1C2 恰好一次，数据为 endpoint_auth_bundle_id 的完整 ASCII 字节，无额外内部长度，必须列入叶 capabilities。签名钥逐字节等于已验终端钥，BasicCredential 对应完整主体及端点。更新保持原 Actor、端点类别、设备或 Agent 身份，禁止跨账号或用临时会话替换。G 接纳及每个客户端安装名册、GroupInfo 或推进状态前均须核验，历史叶按原切面核验，发新秘密另验当前活性。续签换 ID 须通过已验换叶绑定，拒绝替换缓存映射。
+**MLS 端点授权（规范性）。** [用户锚定端点授权](../crypto-media/device-lifecycle.md)适用于 Genesis、KeyPackage 上传与领取、Add 及发送 Welcome 前、Update、成员 Commit 的 UpdatePath 和恢复 External Commit。所有用户叶的 LeafNode 扩展 0xF1C2 恰好一次，数据为 endpoint_bundle_id 的完整 ASCII 字节，无额外内部长度，必须列入叶 capabilities。签名钥逐字节等于已验终端钥，BasicCredential 对应完整主体及端点。更新保持原 Actor、端点类别、设备或 Agent 身份，禁止跨账号或用临时会话替换。G 接纳及每个客户端安装名册、GroupInfo 或推进状态前均须核验，历史叶按原切面核验，发新秘密另验当前活性。续签换 ID 须通过已验换叶绑定，拒绝替换缓存映射。
 
 **名册历史接纳时点（规范性）。** 治理站必须将 Genesis 和每条 Add 的原始已接纳 covering StreamCommit.committed_at 逐字写入对应 roster_genesis_record.committed_at 或 roster_add_record.committed_at，并由 roster_manifest.records_digest 和签名完整覆盖。摘录也必须覆盖这些原值。Recovery 直接使用 covering_commit.committed_at。此投影不授权 later joiner 读取 since_join 之前的 Genesis Event。
 

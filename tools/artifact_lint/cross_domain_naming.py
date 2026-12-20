@@ -3,7 +3,7 @@ from collections import Counter
 import re
 
 from .core import ARTIFACTS, TOOLS_ROOT, load_json, load_yaml
-from .naming import enumerate_property_owners, external_literal_property_names
+from .naming import enumerate_property_owners, external_literal_property_names, signer_key_alias
 from .naming_contracts import (
     _role_types, _schema_documents, openapi_schema_positions, resolve_terminal_constraints,
 )
@@ -36,8 +36,7 @@ def semantic_field_errors(docs, file, pointer, properties, vocabulary, used):
                 yield f"NC-COUNT-001 {path}: numeric role needs a unit or reviewed non-quantity meaning"
             used["other_integers"].add(name)
         if name.endswith(("_bytes", "_chars", "_code_points", "_count")) and types:
-            if types != {"integer"} and not (name == "restored_event_count" and types == {"string"}
-                                            and owner == "content-encryption/$defs/history_recovery"):
+            if types != {"integer"}:
                 rule = "NC-SIZE-001" if name.endswith("_bytes") else "NC-COUNT-001"
                 yield f"{rule} {path}: quantity requires an integer carrier"
         if name.endswith("_code") and not (name == "error_code" or name == "reason_code"
@@ -51,9 +50,16 @@ def semantic_field_errors(docs, file, pointer, properties, vocabulary, used):
             if name.endswith("_digest"):
                 if types and (types != {"string"} or not any("sha" in s.lower() for _, s in terminals)):
                     yield f"NC-HASH-001 {path}: digest lacks registered digest grammar"
-            elif types and not re.search(r"/(if|then|else)(/|$)", pointer):
-                if types != {"string"} or not any(
-                    token in s for _, s in terminals for token in ("date-time", "timestamp", "[0-9]{4}", r"\d{4}")
+            elif types:
+                is_cond = bool(re.search(r"/(if|then|else)(/|$)", pointer))
+                has_interval = any("/" in s for kind, s in terminals if kind == "pattern")
+                if has_interval:
+                    yield f"NC-TIMEBOUND-001 {path}: _at field cannot encode an interval range"
+                elif not is_cond and (
+                    types != {"string"}
+                    or not any(
+                        token in s for _, s in terminals for token in ("date-time", "timestamp", "[0-9]{4}", r"\d{4}")
+                    )
                 ):
                     yield f"NC-TIMEBOUND-001 {path}: missing timestamp constraint"
         if name.startswith(("allowed_", "denied_", "supported_", "accepted_", "advertised_", "declared_")):
@@ -61,7 +67,7 @@ def semantic_field_errors(docs, file, pointer, properties, vocabulary, used):
                 if name not in vocabulary["set_roles"]:
                     yield f"NC-SET-001 {path}: unreviewed collection role"
                 used["set_roles"].add(name)
-        if name in {"kid", "signing_key_id", "signature_key_id", "signer_kid"}:
+        if signer_key_alias(name):
             yield f"NC-SIGNER-001 {path}: use verification_method for the signing key"
         if name == "verification_method" and types and types != {"string"}:
             yield f"NC-SIGNER-001 {path}: key method must be a scalar"
@@ -96,8 +102,12 @@ def event_role_errors(events, actions, vocabulary):
     active = {row["event_kind"]: row for row in events if row["status"] == "active"}
     verbs = vocabulary["event_terminals"]
     seen = Counter()
+    http_surfaces = {"self", "peer", "gate", "edge", "root", "open", "find", "server"}
     for kind, row in active.items():
-        terminal = kind.split(".")[-1]
+        parts = kind.split(".")
+        if len(parts) >= 2 and parts[1] in http_surfaces:
+            yield f"NC-NAMESPACE-001 {kind}: event_kind must not embed HTTP trust surface '{parts[1]}'"
+        terminal = parts[-1]
         seen[terminal] += 1
         if verbs.get(terminal) != row["verb_form"]:
             yield f"NC-EVENTVERB-001 {kind}: terminal role differs from reviewed vocabulary"
@@ -184,8 +194,11 @@ def owner_errors(docs, file, pointer, props, kinds):
             yield f"NC-ALIAS-001 {path}: ambiguous names in a single projection"
         if name.endswith("_evidence") and forms and forms != {"object"}:
             yield f"NC-EVIDENCE-001 {path}: evidence requires a structured carrier"
-        if name.endswith(("_kind", "_class", "_tier")) and forms and forms != {"string"}:
-            yield f"NC-CLASSIFICATION-001 {path}: classification must use a scalar symbol"
+        if name.endswith(("_kind", "_class", "_tier", "_mode", "_role")) or name in {"mode", "role"}:
+            if forms and forms != {"string"}:
+                yield f"NC-CLASSIFICATION-001 {path}: classification must use a scalar symbol"
+        if name.endswith(("_modes", "_roles")) and forms and forms != {"string[]"}:
+            yield f"NC-CLASSIFICATION-001 {path}: plural classification must use a string array"
         if name == "stage" and forms and forms != {"string"}:
             yield f"NC-LIFECYCLE-001 {path}: stage must be a string"
         if name == "status" and forms == {"integer"} and file != "http-problem-details.schema.json":
@@ -242,6 +255,11 @@ def catalog_errors(registries, docs, aliases):
         for alias in aliases:
             if re.search(rf"(^|_){re.escape(alias)}(_|$)", name):
                 yield f"NC-IDKIND-001 NC-LEXEME-001 {name}: noncanonical abbreviation {alias}"
+    for row in contract["id_kind_registry"].get("special_forms", []):
+        name = row.get("kind", "")
+        for alias in aliases:
+            if name and re.search(rf"(^|_){re.escape(alias)}(_|$)", name):
+                yield f"NC-IDKIND-001 NC-LEXEME-001 {name}: noncanonical abbreviation {alias}"
 
 
 def check_cross_domain_naming(lint):
@@ -253,7 +271,12 @@ def check_cross_domain_naming(lint):
     aliases = {a for term in terms["canonical_terms"] for a in term["forbidden_aliases"]}
     for error in catalog_errors(registries, docs, aliases):
         lint.fail(VOCABULARY, error)
-    kinds = {row["kind"] for row in registries["id-kind-registry.json"]["id_kinds"]}
+    kinds = {
+        row["kind"]
+        for section in ("id_kinds", "special_forms")
+        for row in registries["id-kind-registry.json"].get(section, [])
+        if isinstance(row, dict) and isinstance(row.get("kind"), str)
+    }
     for file, doc in docs.items():
         for owner in enumerate_property_owners(file, doc):
             external = external_literal_property_names(owner.node)

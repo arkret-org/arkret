@@ -37,8 +37,7 @@
         "transaction_id",
         "receipt_digest",
         "initial_session",
-        "accepted_device_possession_proof",
-        "canonical_request_digest"
+        "accepted_device_possession_proof"
       ],
       "properties": {
         "transaction_id": {
@@ -64,13 +63,10 @@
               }
             }
           ]
-        },
-        "canonical_request_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         }
       },
       "additionalProperties": false,
-      "description": "Compact recovery completion grant request authenticated by fresh Bound AccountHandoff and a fresh holder proof covering canonical_request_digest (including expired-PoP probes). The original owning Station supplies original R+C through the authenticated deployment-internal channel; the caller supplies transaction_id, receipt_digest=SHA-256(JCS(full signed R)), initial_session, accepted_device_possession_proof (committing to SHA-256(JCS({transaction_id,receipt_digest,initial_session}))), and canonical_request_digest=SHA-256(JCS(this request with only canonical_request_digest omitted)). Completion issuance is unique by (issuer_id, operation, full AccountId, transaction_id).",
+      "description": "Compact recovery completion grant request authenticated by fresh Bound AccountHandoff and a fresh holder proof covering canonical_request_digest (including expired-PoP probes). The original owning Station supplies original R+C through the authenticated deployment-internal channel; the caller supplies transaction_id, receipt_digest=SHA-256(JCS(full signed R)), initial_session, accepted_device_possession_proof (committing to SHA-256(JCS({transaction_id,receipt_digest,initial_session}))). Both peers independently compute canonical_request_digest=SHA-256(JCS(the complete four-field request)) for the outer holder proof and replay ledger. No digest field is accepted in the request. Completion issuance is unique by (issuer_id, operation, full AccountId, transaction_id).",
       "x-arkret-name-role": "request_body"
     },
     "receipt_id": {

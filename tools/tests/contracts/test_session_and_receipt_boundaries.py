@@ -24,10 +24,21 @@ class SessionAndReceiptBoundaries(unittest.TestCase):
         cls.catalog = read("registry/operation-registry")
         cls.ops = {v["operation_id"]: v for v in cls.catalog["operations"]}
 
+    def test_erasure_holder_separation(self):
+        def security(name):
+            return self.ops["ak.gate.account.erasure_request." + name + ".v1"]["http_binding"]["security"]
+        self.assertEqual(security("command.create"), [
+            {"SessionGrantAuth": [], "DpopProof": []}, {"AccountHandoffAuth": [], "DpopProof": []}])
+        self.assertEqual(security("command.recover"), [])
+        self.assertEqual(security("resource.get"), [{"ErasureStatusAuth": [], "DpopProof": []}])
+        operations = read("schemas/account-operations.schema")["$defs"]["account_handoff_response_body"]
+        self.assertIn("ak.gate.account.erasure_request.command.create.v1",
+                      operations["properties"]["allowed_operations"]["const"])
+
     def test_exact_session_alternatives(self):
         for operation in (
             "gate.account.command.logout", "gate.account.session_grant.command.revoke",
-            "gate.account.device_pairing.command.approve", "gate.account.erasure_request.command.create",
+            "gate.account.device_pairing.command.approve",
             "gate.account.device_pairing.command.claim_code",
             "edge.push.device_registration.command.register", "edge.push.device_registration.command.unregister",
             "self.applet.configuration.command.submit", "self.mls.join_receipt.command.issue",
@@ -105,7 +116,7 @@ class SessionAndReceiptBoundaries(unittest.TestCase):
                 self.assertEqual(station + path, station + "/_arkret/open/device-pairings/resolve")
         schema = read("schemas/device-pairing.schema")["$defs"]
         self.assertEqual(set(schema["device_pairing_code_claim_response_body"]["properties"]),
-                         {"bootstrap", "target_proof"})
+                         {"bootstrap", "target_proof", "candidate_pop"})
 
     def test_recovery_replay_projects_one_immutable_terminal(self):
         kat = read("fixtures/security-transaction-resilience-fixture")["single_submit_recovery_kat"]

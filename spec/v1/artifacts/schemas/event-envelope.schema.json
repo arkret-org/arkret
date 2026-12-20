@@ -24,14 +24,20 @@
       "description": "Standard ak.* Event kinds MUST appear in artifacts/registry/event-kind-registry.json. State convergence is defined by the registered pure reducer over kind + payload; producers do not submit current state writes.",
       "enum": [
         "ak.account_data.set",
+        "ak.actor_profile.create",
+        "ak.actor_profile.realm_override",
+        "ak.actor_profile.update",
         "ak.agent.action_approve",
         "ak.agent.action_reject",
         "ak.agent.action_request",
+        "ak.agent.deactivate",
         "ak.agent.interaction.set",
         "ak.agent.key.authorize",
         "ak.agent.key.revoke",
         "ak.agent.participation.set",
+        "ak.agent.pause",
         "ak.agent.provision",
+        "ak.agent.resume",
         "ak.applet.bridge_error",
         "ak.applet.registration",
         "ak.audit.accessed",
@@ -80,9 +86,6 @@
         "ak.policy.action",
         "ak.policy.set",
         "ak.poll.close",
-        "ak.profile.create",
-        "ak.profile.realm_override",
-        "ak.profile.update",
         "ak.reaction.add",
         "ak.reaction.remove",
         "ak.read_cursor.advance",
@@ -99,6 +102,7 @@
         "ak.realm.asset_privacy_policy",
         "ak.realm.authority.reset",
         "ak.realm.create",
+        "ak.realm.default_strand.set",
         "ak.realm.discovery",
         "ak.realm.freeze",
         "ak.realm.ghost.create",
@@ -118,7 +122,6 @@
         "ak.realm.restore",
         "ak.realm.schema",
         "ak.realm.search_policy",
-        "ak.realm.set_default_strand",
         "ak.realm.tombstone",
         "ak.realm.unfreeze",
         "ak.realm_invite_link.accept",
@@ -132,9 +135,6 @@
         "ak.rsvp.set",
         "ak.schema.define",
         "ak.scope.read_receipt_policy",
-        "ak.self.agent.deactivate",
-        "ak.self.agent.pause",
-        "ak.self.agent.resume",
         "ak.sidecar.audience.confirm",
         "ak.sidecar.context.attach",
         "ak.sidecar.endpoint.confirm",
@@ -192,7 +192,7 @@
           "$ref": "#/$defs/direct_conversation_bootstrap_authority_ref"
         },
         {
-          "$ref": "#/$defs/membership_compensation_delegation_ref"
+          "$ref": "#/$defs/mls_join_timeout_compensation_authority_ref"
         },
         {
           "$ref": "#/$defs/owned_agent_birth_anchor_authority_ref"
@@ -270,8 +270,8 @@
                     "ak.realm.actor.manager.change",
                     "ak.device.authorize",
                     "ak.device.revoke",
-                    "ak.profile.create",
-                    "ak.profile.update"
+                    "ak.actor_profile.create",
+                    "ak.actor_profile.update"
                   ]
                 },
                 "scope_ref": {
@@ -2078,7 +2078,7 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.profile.create"
+            "const": "ak.actor_profile.create"
           }
         },
         "required": [
@@ -2097,7 +2097,7 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.profile.realm_override"
+            "const": "ak.actor_profile.realm_override"
           }
         },
         "required": [
@@ -2116,7 +2116,7 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.profile.update"
+            "const": "ak.actor_profile.update"
           }
         },
         "required": [
@@ -2613,7 +2613,7 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.realm.set_default_strand"
+            "const": "ak.realm.default_strand.set"
           }
         },
         "required": [
@@ -2784,7 +2784,7 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.self.agent.deactivate"
+            "const": "ak.agent.deactivate"
           }
         },
         "required": [
@@ -2803,7 +2803,7 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.self.agent.pause"
+            "const": "ak.agent.pause"
           }
         },
         "required": [
@@ -2822,7 +2822,7 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.self.agent.resume"
+            "const": "ak.agent.resume"
           }
         },
         "required": [
@@ -3337,8 +3337,8 @@
               "ak.realm.actor.manager.change",
               "ak.device.authorize",
               "ak.device.revoke",
-              "ak.profile.create",
-              "ak.profile.update",
+              "ak.actor_profile.create",
+              "ak.actor_profile.update",
               "ak.realm.actor.recovery.begin",
               "ak.realm.actor.control.reset",
               "ak.realm.actor.recovery.set",
@@ -3579,8 +3579,8 @@
                 "enum": [
                   "ak.device.authorize",
                   "ak.device.revoke",
-                  "ak.profile.create",
-                  "ak.profile.update"
+                  "ak.actor_profile.create",
+                  "ak.actor_profile.update"
                 ]
               }
             },
@@ -4563,10 +4563,10 @@
       "const": "ak.authority.direct_conversation_bootstrap_participant.v1",
       "description": "Pre-binding profile-scoped non-grant authority for a Direct Conversation between accepted founding unit and unique legal binding confirmation. It requires one critical founding-unit ref. provisional_history_send authorizes only founder actions in the one scope-derived group; exact_pair_founding_completion applies once that same group holds exact authorized pair leaves. Both retire after the first binding. Neither phase authorizes a second Genesis/group, policy, grant, a third participant, another Strand or ordinary membership writes."
     },
-    "membership_compensation_delegation_ref": {
+    "mls_join_timeout_compensation_authority_ref": {
       "type": "string",
-      "pattern": "^ak:membership_compensation_delegation:sha256:[0-9a-f]{64}$",
-      "description": "Content-addressed accepted-at membership compensation delegation. It is valid only for ak.member.state leave/remove submitted with the matching closed Event submission transport-only membership_compensation_evidence carrier and registered single-use evaluator. This carrier is not a private workspace and has no participant semantics. The lowercase hex suffix is the sole wire carrier of the delegation digest (encoding.md 4.0.1)."
+      "const": "ak.authority.mls_join_timeout_compensation.v1",
+      "description": "Profile-scoped non-grant authority constant for G-escrowed MLS join timeout compensation (ak.mls_join_timeout_compensation.v1). Valid only when the current governance Station G activates the pre-signed timeout compensation bound to join_commit_id after expires_at with zero winning Add Commit."
     },
     "semantic_ref": {
       "description": "Closed business-reference union. authorized_by names a stable GrantId; all other roles name an immutable Event. Commit continuity is carried only by StreamCommit.previous_commit_id.",
@@ -4677,15 +4677,21 @@
         "jws": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$",
-          "description": "Optional detached JWS retained only for non-Ed25519 profiles (e.g., ES256)."
+          "not": {
+            "pattern": "^(eyJhbGciOiJFZDI1NTE5|eyJhbGciOiJFZERTQ)"
+          },
+          "description": "RFC 7797 detached JWS retained exclusively for the optional ES256 WebCrypto P-256 branch (which MUST omit signature). Carrier bijection: Ed25519 signers MUST carry bare 64-byte signature and MUST NOT carry jws."
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$",
-          "description": "Unpadded Base64URL encoding of the raw Ed25519 signature over RFC 8785 canonical bytes of the registered binding object. No JOSE header or Base64URL wrapping of the signing input."
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature",
+          "description": "Unpadded Base64URL encoding of the raw 64-byte Ed25519 signature over RFC 8785 canonical bytes of the registered binding object (no JOSE header or Base64URL wrapping). Carrier bijection: Ed25519 MUST carry signature and omit jws; ES256 MUST carry jws and omit signature."
         }
       },
       "additionalProperties": false,
+      "x-arkret-carrier-bijection": {
+        "Ed25519": "signature",
+        "ES256": "jws"
+      },
       "oneOf": [
         {
           "required": [
@@ -4751,16 +4757,22 @@
         "jws": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$",
-          "description": "Optional detached JWS retained only for non-Ed25519 profiles (e.g., ES256)."
+          "not": {
+            "pattern": "^(eyJhbGciOiJFZDI1NTE5|eyJhbGciOiJFZERTQ)"
+          },
+          "description": "RFC 7797 detached JWS retained exclusively for the optional ES256 WebCrypto P-256 branch (which MUST omit signature). Carrier bijection: Ed25519 signers MUST carry bare 64-byte signature and MUST NOT carry jws."
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$",
-          "description": "Unpadded Base64URL encoding of the raw Ed25519 signature over RFC 8785 canonical bytes of the registered binding object. No JOSE header or Base64URL wrapping of the signing input."
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature",
+          "description": "Unpadded Base64URL encoding of the raw 64-byte Ed25519 signature over RFC 8785 canonical bytes of the registered binding object (no JOSE header or Base64URL wrapping). Carrier bijection: Ed25519 MUST carry signature and omit jws; ES256 MUST carry jws and omit signature."
         }
       },
       "additionalProperties": false,
-      "description": "Detached producer JWS over canonical Event bytes. Wire producer_proof MUST omit event_digest; the verifier validates event_id (33-byte suite 0x01 content address), recomputes the Event body digest excluding event_id and producer_proof, checks equality, and reconstructs event_digest into the JWS binding object before verifying jws.",
+      "x-arkret-carrier-bijection": {
+        "Ed25519": "signature",
+        "ES256": "jws"
+      },
+      "description": "Detached producer proof over canonical Event bytes. Wire producer_proof MUST omit event_digest; the verifier validates event_id (33-byte suite 0x01 content address), recomputes the Event body digest excluding event_id and producer_proof, checks equality, and reconstructs event_digest into the canonical binding object. Carrier bijection: Ed25519 MUST carry bare 64-byte signature and omit jws; only the optional ES256 WebCrypto P-256 branch carries RFC 7797 detached jws and omits signature.",
       "oneOf": [
         {
           "required": [
@@ -4797,11 +4809,17 @@
           "properties": {
             "kind": {
               "enum": [
+                "ak.actor_profile.create",
+                "ak.actor_profile.realm_override",
+                "ak.actor_profile.update",
                 "ak.agent.action_approve",
+                "ak.agent.deactivate",
                 "ak.agent.interaction.set",
                 "ak.agent.key.authorize",
                 "ak.agent.key.revoke",
+                "ak.agent.pause",
                 "ak.agent.provision",
+                "ak.agent.resume",
                 "ak.applet.bridge_error",
                 "ak.applet.registration",
                 "ak.audit.accessed",
@@ -4849,9 +4867,6 @@
                 "ak.policy.action",
                 "ak.policy.set",
                 "ak.poll.close",
-                "ak.profile.create",
-                "ak.profile.realm_override",
-                "ak.profile.update",
                 "ak.reaction.add",
                 "ak.reaction.remove",
                 "ak.realm.actor.control.reset",
@@ -4867,6 +4882,7 @@
                 "ak.realm.asset_privacy_policy",
                 "ak.realm.authority.reset",
                 "ak.realm.create",
+                "ak.realm.default_strand.set",
                 "ak.realm.discovery",
                 "ak.realm.freeze",
                 "ak.realm.ghost.create",
@@ -4886,7 +4902,6 @@
                 "ak.realm.restore",
                 "ak.realm.schema",
                 "ak.realm.search_policy",
-                "ak.realm.set_default_strand",
                 "ak.realm.tombstone",
                 "ak.realm.unfreeze",
                 "ak.realm_invite_link.accept",
@@ -4900,9 +4915,6 @@
                 "ak.rsvp.set",
                 "ak.schema.define",
                 "ak.scope.read_receipt_policy",
-                "ak.self.agent.deactivate",
-                "ak.self.agent.pause",
-                "ak.self.agent.resume",
                 "ak.sidecar.audience.confirm",
                 "ak.sidecar.context.attach",
                 "ak.sidecar.endpoint.confirm",
@@ -4940,14 +4952,20 @@
         "kind": {
           "enum": [
             "ak.account_data.set",
+            "ak.actor_profile.create",
+            "ak.actor_profile.realm_override",
+            "ak.actor_profile.update",
             "ak.agent.action_approve",
             "ak.agent.action_reject",
             "ak.agent.action_request",
+            "ak.agent.deactivate",
             "ak.agent.interaction.set",
             "ak.agent.key.authorize",
             "ak.agent.key.revoke",
             "ak.agent.participation.set",
+            "ak.agent.pause",
             "ak.agent.provision",
+            "ak.agent.resume",
             "ak.applet.bridge_error",
             "ak.applet.registration",
             "ak.audit.accessed",
@@ -4996,9 +5014,6 @@
             "ak.policy.action",
             "ak.policy.set",
             "ak.poll.close",
-            "ak.profile.create",
-            "ak.profile.realm_override",
-            "ak.profile.update",
             "ak.reaction.add",
             "ak.reaction.remove",
             "ak.read_cursor.advance",
@@ -5015,6 +5030,7 @@
             "ak.realm.asset_privacy_policy",
             "ak.realm.authority.reset",
             "ak.realm.create",
+            "ak.realm.default_strand.set",
             "ak.realm.discovery",
             "ak.realm.freeze",
             "ak.realm.ghost.create",
@@ -5034,7 +5050,6 @@
             "ak.realm.restore",
             "ak.realm.schema",
             "ak.realm.search_policy",
-            "ak.realm.set_default_strand",
             "ak.realm.tombstone",
             "ak.realm.unfreeze",
             "ak.realm_invite_link.accept",
@@ -5048,9 +5063,6 @@
             "ak.rsvp.set",
             "ak.schema.define",
             "ak.scope.read_receipt_policy",
-            "ak.self.agent.deactivate",
-            "ak.self.agent.pause",
-            "ak.self.agent.resume",
             "ak.sidecar.audience.confirm",
             "ak.sidecar.context.attach",
             "ak.sidecar.endpoint.confirm",

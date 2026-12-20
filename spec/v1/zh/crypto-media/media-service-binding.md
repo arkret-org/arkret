@@ -35,13 +35,13 @@ sidebar:
         "turn",
         "sfu"
       ],
-      "ice_configuration_url": "https://media.example.com/_arkret/self/rtc/ice-configurations/resolve",
+      "ice_configuration_url": "https://media.example.com/_arkret/self/calls/ice-configurations/resolve",
       "foci": [
         {
           "focus_id": "fra-1",
           "focus_kind": "livekit",
           "region": "eu-fra",
-          "token_endpoint": "https://media.example.com/_arkret/self/rtc/media-tokens/issue",
+          "token_endpoint": "https://media.example.com/_arkret/self/calls/media-tokens/issue",
           "connect_url": "wss://livekit-fra.example.com",
           "capabilities": ["audio", "video", "screen", "e2ee_sframe"],
           "health_url": "https://media.example.com/health/fra-1"
@@ -50,7 +50,7 @@ sidebar:
           "focus_id": "us-east-1",
           "focus_kind": "livekit",
           "region": "us-east",
-          "token_endpoint": "https://media.example.com/_arkret/self/rtc/media-tokens/issue",
+          "token_endpoint": "https://media.example.com/_arkret/self/calls/media-tokens/issue",
           "connect_url": "wss://livekit-use.example.com",
           "capabilities": ["audio", "video", "screen", "e2ee_sframe"],
           "cascade_group": "livekit-cloud-mesh-a"
@@ -215,7 +215,7 @@ v1 Ed25519 媒体签名点与其 label 常量（逐字节 ASCII）：
 
 约束细则：
 
-- **归属站即时 ICE 配置不设响应签名（normative）**：`POST /_arkret/self/rtc/ice-configurations/resolve` 是归属站即时网络接入配置，不携带 detached `signature`、不登记 `ak.media.ice_config.v1` 域标签，亦不提供同包裸公钥（见 [`webrtc-signaling.md` §4.1](./webrtc-signaling.md)）。
+- **归属站即时 ICE 配置不设响应签名（normative）**：`POST /_arkret/self/calls/ice-configurations/resolve` 是归属站即时网络接入配置，不携带 detached `signature`、不登记 `ak.media.ice_config.v1` 域标签，亦不提供同包裸公钥（见 [`webrtc-signaling.md` §4.1](./webrtc-signaling.md)）。
 - **不在本 label 体系内的媒体凭证**（据实说明各自的域，MUST NOT 强加 Ed25519 label）：
   - `backend_token`（LiveKit 部署）是 **LiveKit JWT**，自带 `alg` / `iss` 等 JOSE header 与 issuer 标识，其签名域由 JWT 标准与 LiveKit API Key/Secret 决定（见 [`bindings/livekit.md` §2](./bindings/livekit.md)），不进入本节 Ed25519 label 体系。
   - TURN REST 凭证不是 Ed25519 签名而是 **HMAC**：`credential = HMAC-SHA256(turn_shared_secret, username)`，其中 `username = "<expiry-unix>:<per-call-pairwise-pseudonym>"`（见 [`webrtc-signaling.md` §4.1](./webrtc-signaling.md)）；pseudonym 本身亦由 HMAC 派生。HMAC 的域由其 `turn_shared_secret` 与 username 输入构造决定，不属于 Ed25519 签名 domain label 范畴。

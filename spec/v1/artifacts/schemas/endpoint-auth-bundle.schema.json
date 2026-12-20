@@ -120,7 +120,7 @@
         }
       ]
     },
-    "endpoint_capability_cert": {
+    "endpoint_capability_certificate": {
       "type": "object",
       "required": [
         "account_id",
@@ -128,6 +128,7 @@
         "delegation_depth",
         "issuer_device_id",
         "endpoint_subject",
+        "candidate_issued_at",
         "not_before",
         "expires_at",
         "candidate_pop_signature",
@@ -155,6 +156,9 @@
         "endpoint_subject": {
           "$ref": "#/$defs/endpoint_subject"
         },
+        "candidate_issued_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
         "not_before": {
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
@@ -162,12 +166,10 @@
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "candidate_pop_signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         },
         "issuer_signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
       "additionalProperties": false,
@@ -175,7 +177,7 @@
         "ak.endpoint_auth.capability_candidate_pop.v1",
         "ak.endpoint_auth.endpoint_capability_cert.v1"
       ],
-      "description": "Verify issuer and candidate over the registered distinct projections. New generation or validity interval requires both signatures."
+      "description": "The candidate pre-sorts algorithms before signing and signs only account_id, device_generation, endpoint_subject and candidate_issued_at under ak.endpoint_auth.capability_candidate_pop.v1 (no 7/8-field proposal fallback). The issuer binds the entire unsigned certificate including candidate_pop_signature. First acceptance requires delegation_depth == parent_depth + 1 <= 2 and not_before <= accepted_at < min(candidate_issued_at + 900000ms, parent_cert.expires_at?, expires_at, flow_request_expires_at?)."
     },
     "recovery_policy_core": {
       "type": "object",
@@ -268,7 +270,7 @@
             "type": "array",
             "minItems": 0,
             "items": {
-              "$ref": "#/$defs/endpoint_capability_cert"
+              "$ref": "#/$defs/endpoint_capability_certificate"
             },
             "maxItems": 2
           }
@@ -342,7 +344,7 @@
         "capability_path": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/endpoint_capability_cert"
+            "$ref": "#/$defs/endpoint_capability_certificate"
           },
           "maxItems": 2
         },
@@ -353,7 +355,7 @@
       },
       "additionalProperties": false
     },
-    "recovery_policy_cert": {
+    "recovery_policy_certificate": {
       "type": "object",
       "required": [
         "account_id",
@@ -390,7 +392,7 @@
         "ak.endpoint_auth.recovery_policy_republication_device_approval.v1"
       ]
     },
-    "account_generation_cert": {
+    "account_generation_certificate": {
       "type": "object",
       "required": [
         "account_id",
@@ -484,13 +486,13 @@
       ],
       "properties": {
         "certificate": {
-          "$ref": "#/$defs/account_generation_cert"
+          "$ref": "#/$defs/account_generation_certificate"
         },
         "policy_updates": {
           "type": "array",
           "minItems": 0,
           "items": {
-            "$ref": "#/$defs/recovery_policy_cert"
+            "$ref": "#/$defs/recovery_policy_certificate"
           }
         }
       },
@@ -522,7 +524,7 @@
           "type": "array",
           "minItems": 0,
           "items": {
-            "$ref": "#/$defs/endpoint_capability_cert"
+            "$ref": "#/$defs/endpoint_capability_certificate"
           },
           "maxItems": 2
         },
@@ -617,12 +619,12 @@
     "bundle_entry": {
       "type": "object",
       "required": [
-        "endpoint_auth_bundle_id",
+        "endpoint_bundle_id",
         "bundle"
       ],
       "properties": {
-        "endpoint_auth_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
+        "endpoint_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
         },
         "bundle": {
           "$ref": "#/$defs/endpoint_auth_bundle"
@@ -638,16 +640,13 @@
       },
       "uniqueItems": true
     },
-    "endpoint_capability_proposal": {
+    "endpoint_capability_candidate_pop_input": {
       "type": "object",
       "required": [
         "account_id",
         "device_generation",
-        "delegation_depth",
-        "issuer_device_id",
         "endpoint_subject",
-        "not_before",
-        "expires_at"
+        "candidate_issued_at"
       ],
       "properties": {
         "account_id": {
@@ -658,28 +657,15 @@
           "minimum": 1,
           "maximum": 9007199254740991
         },
-        "delegation_depth": {
-          "type": "integer",
-          "enum": [
-            1,
-            2
-          ]
-        },
-        "issuer_device_id": {
-          "$ref": "./common-ids.schema.json#/$defs/device_id"
-        },
         "endpoint_subject": {
           "$ref": "#/$defs/endpoint_subject"
         },
-        "not_before": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "expires_at": {
+        "candidate_issued_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
         }
       },
       "additionalProperties": false,
-      "description": "Frozen at not_before. First acceptance must fall inside the validity window and within 900 seconds after freezing."
+      "description": "Closed 4-field UAA capability candidate PoP projection signed directly under ak.endpoint_auth.capability_candidate_pop.v1 with algorithms pre-sorted before signing and verified without re-sorting. Legacy 7/8-field proposal reconstruction is forbidden."
     },
     "endpoint_reconfirmation_register_request_body": {
       "type": "object",
@@ -688,7 +674,7 @@
       ],
       "properties": {
         "candidate": {
-          "$ref": "#/$defs/endpoint_capability_proposal"
+          "$ref": "#/$defs/endpoint_capability_candidate_pop_input"
         }
       },
       "additionalProperties": false,
@@ -718,15 +704,13 @@
           "pattern": "^[A-Za-z0-9_-]{43}$"
         },
         "holder_signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         },
         "candidate_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "candidate_pop_signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
       "additionalProperties": false,
@@ -750,7 +734,7 @@
       ],
       "properties": {
         "candidate": {
-          "$ref": "#/$defs/endpoint_capability_proposal"
+          "$ref": "#/$defs/endpoint_capability_candidate_pop_input"
         },
         "current_endpoint_auth_bundle": {
           "$ref": "#/$defs/endpoint_auth_bundle",
@@ -764,8 +748,7 @@
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "candidate_pop_signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
       "additionalProperties": false,

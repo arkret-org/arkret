@@ -11,20 +11,20 @@
     {
       "name": "old_retry_after_new_write",
       "initial": {
-        "revision": 7,
+        "revision": "7",
         "content": "ciphertext:base"
       },
       "requests": [
         {
           "id": "write_b",
           "operation": "replace",
-          "expected_server_revision": 7,
+          "expected_server_revision": "7",
           "content": "ciphertext:b"
         },
         {
           "id": "stale_write_a",
           "operation": "replace",
-          "expected_server_revision": 7,
+          "expected_server_revision": "7",
           "content": "ciphertext:a"
         }
       ],
@@ -49,14 +49,14 @@
     {
       "name": "conflict_details_enable_one_merge_retry",
       "initial": {
-        "revision": 8,
+        "revision": "8",
         "content": "ciphertext:b"
       },
       "requests": [
         {
           "id": "merged_retry_a",
           "operation": "replace",
-          "expected_server_revision": 8,
+          "expected_server_revision": "8",
           "content": "ciphertext:merged-a-b"
         }
       ],
@@ -76,19 +76,19 @@
     {
       "name": "concurrent_delete_update_converges_after_one_merge_retry",
       "initial": {
-        "revision": 7,
+        "revision": "7",
         "content": "ciphertext:base"
       },
       "requests": [
         {
           "id": "delete_a",
           "operation": "delete",
-          "expected_server_revision": 7
+          "expected_server_revision": "7"
         },
         {
           "id": "update_b",
           "operation": "replace",
-          "expected_server_revision": 7,
+          "expected_server_revision": "7",
           "content": "ciphertext:b"
         }
       ],
@@ -102,7 +102,7 @@
           "merged_retry": {
             "id": "merged_delete",
             "operation": "delete",
-            "expected_server_revision": 8
+            "expected_server_revision": "8"
           }
         },
         {
@@ -114,7 +114,7 @@
           "merged_retry": {
             "id": "merged_delete",
             "operation": "delete",
-            "expected_server_revision": 8
+            "expected_server_revision": "8"
           }
         }
       ],
@@ -129,20 +129,20 @@
     {
       "name": "opposite_write_arrival_orders_converge",
       "initial": {
-        "revision": 7,
+        "revision": "7",
         "content": "ciphertext:base"
       },
       "requests": [
         {
           "id": "write_a",
           "operation": "replace",
-          "expected_server_revision": 7,
+          "expected_server_revision": "7",
           "content": "ciphertext:a"
         },
         {
           "id": "write_b",
           "operation": "replace",
-          "expected_server_revision": 7,
+          "expected_server_revision": "7",
           "content": "ciphertext:b"
         }
       ],
@@ -156,7 +156,7 @@
           "merged_retry": {
             "id": "merged_write",
             "operation": "replace",
-            "expected_server_revision": 8,
+            "expected_server_revision": "8",
             "content": "ciphertext:merged-a-b"
           }
         },
@@ -169,7 +169,7 @@
           "merged_retry": {
             "id": "merged_write",
             "operation": "replace",
-            "expected_server_revision": 8,
+            "expected_server_revision": "8",
             "content": "ciphertext:merged-a-b"
           }
         }
@@ -183,7 +183,7 @@
     {
       "name": "tombstone_gc_retains_revision_high_water",
       "initial": {
-        "revision": 11,
+        "revision": "11",
         "tombstone": true,
         "tombstone_metadata_present": false
       },
@@ -191,7 +191,7 @@
         {
           "id": "offline_old_write",
           "operation": "replace",
-          "expected_server_revision": 7,
+          "expected_server_revision": "7",
           "content": "ciphertext:old"
         }
       ],
@@ -215,20 +215,20 @@
         {
           "name": "create_never_written",
           "initial": {
-            "revision": 0,
+            "revision": "0",
             "never_written": true
           },
           "requests": [
             {
               "id": "create",
               "operation": "replace",
-              "expected_server_revision": 0,
+              "expected_server_revision": "0",
               "content": "ciphertext:new"
             },
             {
               "id": "repeat_create",
               "operation": "replace",
-              "expected_server_revision": 0,
+              "expected_server_revision": "0",
               "content": "ciphertext:new"
             }
           ],
@@ -246,14 +246,14 @@
         {
           "name": "recreate_tombstone",
           "initial": {
-            "revision": 5,
+            "revision": "5",
             "tombstone": true
           },
           "requests": [
             {
               "id": "recreate",
               "operation": "replace",
-              "expected_server_revision": 5,
+              "expected_server_revision": "5",
               "content": "ciphertext:recreated"
             }
           ],
@@ -273,25 +273,25 @@
       "account_data_key": "ak.file_transfer.v1:transfer-001",
       "deletion_mode": "value_tombstone",
       "initial": {
-        "revision": 3,
+        "revision": "3",
         "content": "ciphertext:active"
       },
       "requests": [
         {
           "id": "physical_delete",
           "operation": "delete",
-          "expected_server_revision": 3
+          "expected_server_revision": "3"
         },
         {
           "id": "terminal_value",
           "operation": "replace",
-          "expected_server_revision": 3,
+          "expected_server_revision": "3",
           "content": "ciphertext:deleted"
         },
         {
           "id": "stale_live_value",
           "operation": "replace",
-          "expected_server_revision": 3,
+          "expected_server_revision": "3",
           "content": "ciphertext:active-newer"
         }
       ],
@@ -332,7 +332,7 @@
       "expect_valid": true,
       "instance": {
         "key": "ak.account.blocklist",
-        "expected_server_revision": 0,
+        "expected_server_revision": "0",
         "encrypted_payload": {
           "schema": "ak.schema.account_data_encrypted_value.v1",
           "version": "1.0",
@@ -349,7 +349,7 @@
       "expect_valid": false,
       "instance": {
         "key": "ak.account.blocklist",
-        "expected_commit_id": 0,
+        "expected_commit_id": "0",
         "encrypted_payload": {
           "schema": "ak.schema.account_data_encrypted_value.v1",
           "version": "1.0",
@@ -367,8 +367,8 @@
       "expect_valid": false,
       "instance": {
         "key": "ak.account.blocklist",
-        "expected_server_revision": 0,
-        "expected_commit_id": 0,
+        "expected_server_revision": "0",
+        "expected_commit_id": "0",
         "encrypted_payload": {
           "schema": "ak.schema.account_data_encrypted_value.v1",
           "version": "1.0",
@@ -403,7 +403,7 @@
       "expect_valid": false,
       "instance": {
         "key": "ak.profile.private_fields",
-        "expected_server_revision": 0,
+        "expected_server_revision": "0",
         "body": {}
       },
       "first_expected_error": "contains:should not be valid"
@@ -414,7 +414,7 @@
       "expect_valid": true,
       "instance": {
         "key": "ak.profile.private_fields",
-        "expected_server_revision": 0,
+        "expected_server_revision": "0",
         "encrypted_payload": {
           "schema": "ak.schema.account_data_encrypted_value.v1",
           "version": "1.0",

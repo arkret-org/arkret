@@ -2353,13 +2353,13 @@
           "ak.key_backup.active_series",
           "ak.mls.history_recovery",
           "ak.policy.set",
-          "ak.profile.create",
-          "ak.profile.update",
+          "ak.actor_profile.create",
+          "ak.actor_profile.update",
           "ak.realm.create",
           "ak.realm.governance_station.change",
-          "ak.self.agent.deactivate",
-          "ak.self.agent.pause",
-          "ak.self.agent.resume"
+          "ak.agent.deactivate",
+          "ak.agent.pause",
+          "ak.agent.resume"
         ],
         "reject_categories": [
           "strand",
@@ -2374,13 +2374,13 @@
       },
       "agent_control_event_placement": {
         "agent_pcr_event_kinds": [
-          "ak.profile.create",
-          "ak.profile.update",
+          "ak.actor_profile.create",
+          "ak.actor_profile.update",
           "ak.agent.key.authorize",
           "ak.agent.key.revoke",
-          "ak.self.agent.pause",
-          "ak.self.agent.resume",
-          "ak.self.agent.deactivate"
+          "ak.agent.pause",
+          "ak.agent.resume",
+          "ak.agent.deactivate"
         ],
         "controller_pcr_event_kinds": [
           "ak.agent.provision",
@@ -3018,22 +3018,22 @@
         },
         {
           "direction": "consume",
-          "operation_id": "ak.self.keys.backups.resource.replace.v1",
+          "operation_id": "ak.self.keys.backup.resource.replace.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "consume",
-          "operation_id": "ak.self.keys.backups.read.list.v1",
+          "operation_id": "ak.self.keys.backup.read.list.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "consume",
-          "operation_id": "ak.self.keys.backups.command.unlock.v1",
+          "operation_id": "ak.self.keys.backup.command.unlock.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "consume",
-          "operation_id": "ak.self.keys.backups.command.erase.v1",
+          "operation_id": "ak.self.keys.backup.command.erase.v1",
           "binding_kind": "http_json"
         },
         {
@@ -3326,7 +3326,7 @@
       "operation_requirements": [
         {
           "direction": "provide",
-          "operation_id": "ak.server.read.describe.v1",
+          "operation_id": "ak.open.invite_locator.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {
@@ -3336,32 +3336,12 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.account.stream.subscribe.v1",
+          "operation_id": "ak.open.realm_authority_bundle.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.committed_event.stream.subscribe.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation_id": "ak.self.committed_event.read.scan.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation_id": "ak.self.realm_state_snapshot.resource.get.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation_id": "ak.self.realm_state_snapshot.head.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation_id": "ak.self.authz.effective_grant.read.resolve.v1",
+          "operation_id": "ak.open.service.resolution.resource.get.v1",
           "binding_kind": "http_json"
         },
         {
@@ -3371,27 +3351,37 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.gate.account.session_grant.command.issue.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation_id": "ak.gate.account.session_grant.command.refresh.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation_id": "ak.gate.account.session_grant.command.revoke.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
           "operation_id": "ak.peer.account_status.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.root.identity.read.resolve.v1",
+          "operation_id": "ak.peer.committed_event.read.scan.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.consent.command.proxy.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.consent.command.request.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.consent.effect.command.publish.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.consent.read.current.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.contact.command.submit.v1",
           "binding_kind": "http_json"
         },
         {
@@ -3400,28 +3390,178 @@
           "binding_kind": "http_json"
         },
         {
-          "direction": "consume",
-          "operation_id": "ak.peer.current_state.read.exact.v1",
+          "direction": "provide",
+          "operation_id": "ak.peer.erasure_receipt.command.submit.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.recovery_policy.resource.get.v1",
+          "operation_id": "ak.peer.erasure_receipt.resource.get.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.recovery_session.command.create.v1",
+          "operation_id": "ak.peer.events.command.submit.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.recovery_session.proof.command.submit.v1",
+          "operation_id": "ak.peer.invites.command.submit.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.recovery_session.resource.get.v1",
+          "operation_id": "ak.peer.keys.keypackage_claim.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.keys.keypackages.command.claim.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.keys.read.lookup.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.mls.claim_finality.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.mls.group_state_material.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.mls.recovery_scope.command.reconcile.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.mls.removal_target.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.mls.roster_authority.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.realm_join.read.bootstrap.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.realm_join.read.preview.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.signal.command.relay.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.account.current_principal.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.account.read.viewer.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.account.stream.subscribe.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.account_data.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.account_data.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.actor_private_events.command.submit.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.actor_profile.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.authz.effective_grant.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.committed_event.delivery_status.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.committed_event.stream.subscribe.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.consent.command.request.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.consent.read.current.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.consent.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.contact.command.reject.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.contact.command.request.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.contact.command.respond.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.contact.command.tombstone.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.contact.prestate.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.contact.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.contact.scope.command.update.v1",
           "binding_kind": "http_json"
         },
         {
@@ -3431,27 +3571,222 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.peer.call.media_token.exchange.issue.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "consume",
-          "operation_id": "ak.peer.call.media_token.exchange.issue.v1",
+          "operation_id": "ak.self.device_messages.command.ack.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.media_service_binding.read.resolve.v1",
+          "operation_id": "ak.self.device_messages.command.send.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.device_messages.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.direct_conversation.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.endpoint_reconfirmation.command.exchange.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.endpoint_reconfirmation.command.register.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.identity.resolution_audit.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.invite_locator.command.issue.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.invite_locator.command.revoke.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.invite_receive_policy.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.invite_receive_policy.resource.replace.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.keys.backup.command.erase.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.keys.backup.command.unlock.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.keys.backup.delete_challenge.command.issue.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.keys.backup.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.keys.backup.resource.replace.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.keys.backup.unlock_challenge.command.issue.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.keys.keypackages.command.claim.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.keys.keypackages.command.consume.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.keys.keypackages.command.revoke.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.keys.keypackages.command.upload.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.keys.read.lookup.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.mls.content_recovery.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.mls.group_state_material.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.mls.join_receipt.command.issue.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.mls.recovery_scope.command.reconcile.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.mls.removal_target.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.mls.roster_authority.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.read_cursor.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.realm_join.command.prepare.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.realm_join.read.preview.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.realm_link.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.realm_organization.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.realm_state_snapshot.head.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.realm_stream.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.security_transaction.command.continue.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.security_transaction.command.create.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.security_transaction.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.signal.command.send.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.signal.stream.subscribe.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.signer_keys.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.space.read.list.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.strand.read.list.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "consume",
-          "operation_id": "ak.gate.account.recovery_completion_grant.command.issue.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "consume",
-          "operation_id": "ak.gate.account.recovery_policy_approval.command.issue.v1",
+          "operation_id": "ak.peer.current_state.read.exact.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -3549,7 +3884,7 @@
         "unsupported_optional": "omit optional operation or return unsupported_feature"
       },
       "additional_requirements": {
-        "account_authority_surface_must": "The Station MUST publish exactly one authentication_metadata.account_authority gate_account_base_url and expose all client-visible gate/account operations through that base. Any internal authentication process is deployment-private and MUST NOT publish a service kind, role-local Describe, service registration, federation identity, or peer-discoverable endpoint.",
+        "account_authority_surface_must": "The Station publishes the gate base of its designated Account Authority. Only a deployment providing that authority advertises the account bundles. Remote forwarding does not confer Gate authority.",
         "session_grant_issuer_ledger_must": "The Station Account Authority MUST be the sole durable authority for immutable SessionGrant issuance records and active, revoked, or superseded lifecycle. It MUST derive the suite-tagged grant ID and JWT jti from the complete closed issuance preimage, atomically persist issuance before response, provide durable exact replay for issue, refresh, and revoke, and use the same ledger for cascade and introspection.",
         "session_grant_dpop_binding_must": "Issue, refresh, replay retrieval, and protected-resource presentation MUST verify current holder/DPoP proof, exact HTTP target and method, issuer/audience, and canonical request digest. An S2S HTTP Message Signature authenticates transport only and never substitutes for holder proof or principal, device, governance-Station authority, or Event proof.",
         "account_status_publication_must": "The Station Account Authority MUST atomically commit its account row, immutable AccountStatusRecord, audit, and outbox; genesis is status_sequence=1 active and every successor is a current-head CAS. It exposes bounded ak.peer.account_status.read.resolve.v1 for authorized replica recovery and publishes exact record bytes through ak.peer.account_status.command.submit.v1 without maintaining a second status truth.",
@@ -3584,6 +3919,182 @@
           "selector_visibility_and_original_bytes"
         ],
         "output": "existing_self_results_only"
+      },
+      "conditional_operation_requirements": {
+        "account_authority": {
+          "provide": [
+            "ak.operation_bundle.station.account_authority_support_current.v1",
+            "ak.operation_bundle.station.account_gate_pairing.v1",
+            "ak.operation_bundle.station.account_gate_erasure.v1",
+            "ak.operation_bundle.station.account_gate_onboarding.v1",
+            "ak.operation_bundle.station.account_gate_session_revocation.v1",
+            "ak.operation_bundle.station.account_gate_pairing_approval.v1"
+          ],
+          "consume": [],
+          "operations": []
+        },
+        "agent_action_home": {
+          "provide": [
+            "ak.operation_bundle.station.agent_action_home.v1"
+          ],
+          "consume": [
+            "ak.operation_bundle.station.agent_action_governance.v1"
+          ],
+          "operations": []
+        },
+        "agent_action_governance": {
+          "provide": [
+            "ak.operation_bundle.station.agent_action_governance.v1"
+          ],
+          "consume": [],
+          "operations": []
+        },
+        "media_relay": {
+          "provide": [
+            "ak.operation_bundle.station.media_relay.v1"
+          ],
+          "consume": [
+            "ak.operation_bundle.media_service.token_issuer.v1"
+          ],
+          "operations": []
+        },
+        "media_issuer": {
+          "provide": [
+            "ak.operation_bundle.station.media_issuer.v1"
+          ],
+          "consume": [],
+          "operations": []
+        },
+        "ice": {
+          "provide": [
+            "ak.operation_bundle.station.call_ice.v1"
+          ],
+          "consume": [],
+          "operations": []
+        },
+        "blob_storage": {
+          "provide": [
+            "ak.operation_bundle.station.blob_storage.v1"
+          ],
+          "consume": [],
+          "operations": []
+        },
+        "blob_presign": {
+          "provide": [
+            "ak.operation_bundle.station.blob_presign.v1"
+          ],
+          "consume": [],
+          "operations": []
+        },
+        "capture_blob": {
+          "provide": [
+            "ak.operation_bundle.station.capture_blob.v1"
+          ],
+          "consume": [],
+          "operations": []
+        },
+        "snapshot_exact_read": {
+          "provide": [
+            "ak.operation_bundle.station.snapshot_exact_read.v1"
+          ],
+          "consume": [],
+          "operations": []
+        },
+        "recovery": {
+          "provide": [
+            "ak.operation_bundle.station.recovery.v1"
+          ],
+          "consume": [],
+          "operations": [
+            {
+              "direction": "consume",
+              "operation_id": "ak.gate.account.recovery_completion_grant.command.issue.v1",
+              "binding_kind": "http_json"
+            },
+            {
+              "direction": "consume",
+              "operation_id": "ak.gate.account.recovery_policy_approval.command.issue.v1",
+              "binding_kind": "http_json"
+            }
+          ]
+        },
+        "device_pairing_handoff_read": {
+          "provide": [
+            "ak.operation_bundle.station.device_pairing_handoff_read.v1"
+          ],
+          "consume": [],
+          "operations": []
+        },
+        "websocket": {
+          "provide": [
+            "ak.operation_bundle.station.websocket.v1"
+          ],
+          "consume": [],
+          "operations": []
+        },
+        "mimi_interop": {
+          "provide": [
+            "ak.operation_bundle.station.mimi_interop.v1"
+          ],
+          "consume": [],
+          "operations": []
+        },
+        "push": {
+          "provide": [
+            "ak.operation_bundle.station.push.v1"
+          ],
+          "consume": [],
+          "operations": []
+        },
+        "applet": {
+          "provide": [
+            "ak.operation_bundle.station.applet.v1"
+          ],
+          "consume": [],
+          "operations": []
+        },
+        "applet_install": {
+          "provide": [
+            "ak.operation_bundle.station.applet_install.v1"
+          ],
+          "consume": [],
+          "operations": []
+        },
+        "tus_upload": {
+          "provide": [
+            "ak.operation_bundle.station.tus_upload.v1"
+          ],
+          "consume": [],
+          "operations": []
+        },
+        "agent_runtime": {
+          "provide": [
+            "ak.operation_bundle.station.agent_runtime.v1"
+          ],
+          "consume": [],
+          "operations": []
+        },
+        "invite_delivery": {
+          "provide": [
+            "ak.operation_bundle.station.invite_delivery.v1"
+          ],
+          "consume": [],
+          "operations": []
+        },
+        "realm_authority_handoff": {
+          "provide": [
+            "ak.operation_bundle.station.realm_authority_handoff.v1"
+          ],
+          "consume": [],
+          "operations": []
+        },
+        "keypackage_claim_read": {
+          "provide": [
+            "ak.operation_bundle.station.keypackage_claim_read.v1"
+          ],
+          "consume": [],
+          "operations": []
+        }
       }
     },
     "ak.profile.federation_minimal.v1": {
@@ -4523,57 +5034,57 @@
           "binding_kind": "http_json"
         },
         {
-          "direction": "provide",
+          "direction": "consume",
           "operation_id": "ak.self.committed_event.stream.subscribe.v1",
           "binding_kind": "http_json"
         },
         {
-          "direction": "provide",
+          "direction": "consume",
           "operation_id": "ak.self.events.command.submit.v1",
           "binding_kind": "http_json"
         },
         {
-          "direction": "provide",
+          "direction": "consume",
           "operation_id": "ak.self.committed_event.read.scan.v1",
           "binding_kind": "http_json"
         },
         {
-          "direction": "provide",
+          "direction": "consume",
           "operation_id": "ak.self.keys.keypackages.command.upload.v1",
           "binding_kind": "http_json"
         },
         {
-          "direction": "provide",
+          "direction": "consume",
           "operation_id": "ak.self.keys.keypackages.command.consume.v1",
           "binding_kind": "http_json"
         },
         {
-          "direction": "provide",
+          "direction": "consume",
           "operation_id": "ak.self.keys.keypackages.command.revoke.v1",
           "binding_kind": "http_json"
         },
         {
-          "direction": "provide",
+          "direction": "consume",
           "operation_id": "ak.self.device_messages.read.list.v1",
           "binding_kind": "http_json"
         },
         {
-          "direction": "provide",
+          "direction": "consume",
           "operation_id": "ak.self.device_messages.command.ack.v1",
           "binding_kind": "http_json"
         },
         {
-          "direction": "provide",
+          "direction": "consume",
           "operation_id": "ak.self.agent.resource.get.v1",
           "binding_kind": "http_json"
         },
         {
-          "direction": "provide",
+          "direction": "consume",
           "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {
-          "direction": "provide",
+          "direction": "consume",
           "operation_id": "ak.self.keys.keypackage_disposal.read.resolve.v1",
           "binding_kind": "http_json"
         }
@@ -4625,17 +5136,17 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.keys.backups.resource.replace.v1",
+          "operation_id": "ak.self.keys.backup.resource.replace.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.keys.backups.read.list.v1",
+          "operation_id": "ak.self.keys.backup.read.list.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.keys.backups.command.unlock.v1",
+          "operation_id": "ak.self.keys.backup.command.unlock.v1",
           "binding_kind": "http_json"
         },
         {
@@ -4663,13 +5174,13 @@
         "ak.profile.agent_runtime.v1"
       ],
       "required_event_kinds": [
-        "ak.profile.create",
+        "ak.actor_profile.create",
         "ak.agent.provision",
         "ak.agent.key.authorize",
         "ak.agent.key.revoke",
-        "ak.self.agent.pause",
-        "ak.self.agent.resume",
-        "ak.self.agent.deactivate",
+        "ak.agent.pause",
+        "ak.agent.resume",
+        "ak.agent.deactivate",
         "ak.agent.action_request",
         "ak.agent.action_approve",
         "ak.agent.action_reject",
@@ -5025,7 +5536,7 @@
         "peer-event-submit-semantic-union-fixture.json"
       ],
       "optional_extensions": [],
-      "authority_source": "ak.authority.membership_compensation.v1",
+      "authority_source": "ak.authority.mls_join_timeout_compensation.v1",
       "actions": {
         "self_join": "ak.member.compensate.leave",
         "delegated_or_admin_join": "ak.member.compensate.remove"
@@ -5056,6 +5567,11 @@
       "operation_requirements": [
         {
           "direction": "provide",
+          "operation_id": "ak.open.mimi.identifier.read.lookup.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
           "operation_id": "ak.open.mimi.provider_directory.resource.get.v1",
           "binding_kind": "http_json"
         },
@@ -5071,12 +5587,27 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.peer.mimi.strand.command.update.v1",
+          "operation_id": "ak.peer.mimi.key_material.exchange.request.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.mimi.media.command.proxy_download.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
           "operation_id": "ak.peer.mimi.message.command.submit.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.mimi.strand.command.notify.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.mimi.strand.command.update.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -5303,12 +5834,32 @@
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.rtc.ice_configuration.read.resolve.v1",
+          "operation_id": "ak.self.call.ice_configuration.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
           "operation_id": "ak.self.call.invitation.command.send.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.call.invitation.command.relay.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.call.invitation_admission.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.call.media_token.exchange.issue.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.media_service_binding.read.resolve.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -5352,17 +5903,7 @@
       "operation_requirements": [
         {
           "direction": "provide",
-          "operation_id": "ak.self.call.media_token.exchange.issue.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
           "operation_id": "ak.peer.call.media_token.exchange.issue.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation_id": "ak.self.media_service_binding.read.resolve.v1",
           "binding_kind": "http_json"
         }
       ],
@@ -5414,6 +5955,21 @@
           "operation_bundle_id": "ak.operation_bundle.station.capture_blob.v1",
           "operation_id": "ak.edge.capture_blob.command.upload.v1",
           "contract": "Optional Station provider for original Media Service capture uploads only. Require separate recording and transcript authorization, atomic quota and private association, independent Ready admission before the Stop deadline."
+        }
+      },
+      "conditional_operation_requirements": {
+        "capture": {
+          "provide": [],
+          "consume": [
+            "ak.operation_bundle.station.capture_blob.v1"
+          ],
+          "operations": [
+            {
+              "direction": "consume",
+              "operation_id": "ak.peer.events.command.submit.v1",
+              "binding_kind": "http_json"
+            }
+          ]
         }
       }
     },
@@ -6086,22 +6642,22 @@
       "operation_requirements": [
         {
           "direction": "provide",
-          "operation_id": "ak.self.keys.backups.resource.replace.v1",
+          "operation_id": "ak.self.keys.backup.resource.replace.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.keys.backups.read.list.v1",
+          "operation_id": "ak.self.keys.backup.read.list.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.keys.backups.command.unlock.v1",
+          "operation_id": "ak.self.keys.backup.command.unlock.v1",
           "binding_kind": "http_json"
         },
         {
           "direction": "provide",
-          "operation_id": "ak.self.keys.backups.command.erase.v1",
+          "operation_id": "ak.self.keys.backup.command.erase.v1",
           "binding_kind": "http_json"
         },
         {
@@ -6791,7 +7347,7 @@
       "optional_extensions": [],
       "feature_discovery": {
         "required": [],
-        "unsupported_optional": "reserved: do not claim ak.profile.signature.pqc.v1; reject every ML-DSA-65 proof as unsupported_signature_alg without Ed25519 fallback"
+        "unsupported_optional": "reserved: do not claim ak.profile.signature.pqc.v1; reject every ML-DSA-65 proof as unsupported_signature_algorithm without Ed25519 fallback"
       }
     },
     "ak.profile.mls_ciphersuite.chacha20poly1305.v1": {

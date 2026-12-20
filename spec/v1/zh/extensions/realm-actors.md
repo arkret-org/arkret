@@ -97,7 +97,7 @@ Device 业务授权、Sidecar 创建或通用 capability 的 effective scope。
 | `ak.realm.actor.recovery.set` | 有权 Account 的真实 Device | 具名 manage 与适用审批，设置恢复许可；不授业务权限 |
 | `ak.key_backup.active_series`，原生分支 | 当前 manager Service | §10.9；realm_control 内维护完整 Actor／exact scope 的原生 pointer，不借 Human／Device 签名 |
 | `ak.device.authorize`／`ak.device.revoke` 的 realm 分支 | 主体当前控制方法 | §5 的有限设备授权或真实撤销安全事务 |
-| `ak.profile.create`／`ak.profile.update` 的 realm 分支 | 主体当前控制方法 | 本人私有资料维护；全主体 create-once 与后继 CAS；公开使用另核实际 scope 的 publish／review |
+| `ak.actor_profile.create`／`ak.actor_profile.update` 的 realm 分支 | 主体当前控制方法 | 本人私有资料维护；全主体 create-once 与后继 CAS；公开使用另核实际 scope 的 publish／review |
 
 上述控制分支都只写本主体所在 realm_control。Service 或 Device 签名 **MUST NOT** 冒充控制方法；恢复 Service 分支及§10.9的 scoped active-series manager-maintenance 分支分别单独验证。
 create 与业务 Event 的 `applet_id`、真实 `authorization_ref` 仍必填且精确绑定。
@@ -685,7 +685,7 @@ active-series 两种 selector，且 Device 必须仍 current、pending 为 null�
 在同一个受验 cut 完整成立、Device 原授权／device_generation 与 current scoped series 均匹配时，才可提供
 optional、非 null、closed next_prepare_input，字段精确为 authorization_binding、content_backup_recipient、active_series_id。
 Device 逐字 echo 该对象，不拼装 refs、推导嵌套 Event 坐标或补默认代次；缺依赖不得返回可 author 容器。
-scoped series 的公共 current value 仅为 active_series_id、series_pointer_version、manager_ref、recovery_ref、
+scoped series 的公共 current value 仅为 active_series_id、series_pointer_revision、manager_ref、recovery_ref、
 recipient_ref 五字段，selector 绑定完整 Actor／exact Scope／class，source／revision 保留真实原接受 ref。
 完整 record／previous_series_ids／inner proof 不进入 Device current；Manager 库存中的完整原件仍必须保留。
 material_kind=event 保持原权限，只披露本 Device 自己的 exact authorize 原件；本次不增加 current recipient 声明／

@@ -50,7 +50,7 @@ CAS revision / create-once key 的不同 Event 按 branch 的 `concurrency.confl
 ### 2.1 提交面（normative）
 
 六种 actor-private Event 统一提交到 `ak.self.actor_private_events.command.submit.v1`（`POST /_arkret/self/actor-private-events`）。
-Station 基线操作包 `ak.operation_bundle.station.http_core_active.v1` 提供此操作。请求按 closed
+Station 基线操作包 `ak.operation_bundle.station.core_base.v1` 提供此操作。请求按 closed
 `service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitRequestBody` 的请求体直接是原签 EventEnvelope，不增加 `event` 包装。该事件，其 `kind`
 是 §1 的六类之一。服务 MUST 按 §2 验证已认证 caller 是 Event 的实际签名 actor，并逐字校验原签 Event。
 按 `storage_owner.account_id_source` 选出的 AccountId 的 `station_id` MUST 等于本服务，否则返回
@@ -61,11 +61,19 @@ Station 基线操作包 `ak.operation_bundle.station.http_core_active.v1` 提供
 
 | Event | 附加响应字段 |
 | --- | --- |
-| `ak.device.push_route` | `revision`（安全正整数 `1..9007199254740991`） |
-| `ak.agent.participation.set` | `revision`（规范正有符号 64 位十进制字符串 `"1".."9223372036854775807"`，与 `agent_participation_view.revision` 同域；首次写 `expected_server_revision="0"`，后续原样回送 `next_replace_input.expected_server_revision` 直至 `"9223372036854775806"`，达 `"9223372036854775807"` 时读取视图省略 `next_replace_input` 且禁止继续递增） |
-| `ak.account_data.set` | `revision`（至少 1）和 `updated_at`，包括有版本的物理删除 tombstone |
+| `ak.device.push_route` | `revision`（`nonnegative_int64_decimal` 正十进制字符串 `"1".."9223372036854775807"`；独立提交面仅重放已接纳 exact `event_id`，见 §3.3） |
+| `ak.agent.participation.set` | `revision`（`nonnegative_int64_decimal` 正十进制字符串 `"1".."9223372036854775807"`，与 `agent_participation_view.revision` 同域；首次写 `expected_server_revision="0"`，后续原样回送 `next_replace_input.expected_server_revision` 直至 `"9223372036854775806"`，达 `"9223372036854775807"` 时读取视图省略 `next_replace_input` 且禁止继续递增） |
+| `ak.account_data.set` | `revision`（`nonnegative_int64_decimal` 正十进制字符串 `"1".."9223372036854775807"`）和 `updated_at`，包括有版本的物理删除 tombstone |
 | `ak.read_cursor.advance` | `marker`，类型为 `read_cursor_marker`，取首次接纳时的胜出游标 |
 | `ak.agent.action_request`、`ak.agent.action_reject` | 无 |
+
+**闭合四族 HTTP 409 冲突响应体（normative）**：`ak.self.actor_private_events.command.submit.v1`（及共享同一私有 CAS 契约的内联通道）返回 HTTP 409 时，Problem JSON 遵循 [`account-data-operations.schema.json#/$defs/actor_private_submit_conflict_response_body`](../../artifacts/schemas/account-data-operations.schema.json) 的闭合分派，所有修订字段统一使用 `nonnegative_int64_decimal`，使客户端无需额外 round-trip 即可对齐最新私有前态：
+
+- **Account Data CAS 冲突**（`account_data_revision_problem_extensions`）：携带 `{account_data_key, current_revision, current_entry?}`（当前为 tombstone／从未写入时省略 `current_entry`）；
+- **Agent 参与度 CAS 冲突**（`agent_participation_revision_problem_extensions`）：携带 `{current_revision, current_selection?}`；
+- **设备推送路由 CAS 冲突**（`device_push_route_revision_problem_extensions`，用于内联注册／当前活跃安装注销的 `cas_conflict`）：携带 `{device_id, push_route_id, current_revision}`；
+- **Agent 动作请求工作流冲突**（`agent_action_workflow_problem_extensions`）：携带 `{request_id, workflow_revision, current_workflow_state}`（`current_workflow_state ∈ {"pending", "approved", "rejected", "closed_expired"}`）；
+- 非 CAS／非工作流快照类 409（如异字节复用 `event_id` 的 `duplicate_conflict`，或独立提交新 `ak.device.push_route` 的 `failed_precondition`）返回闭合基础 Problem 对象。
 
 落后的游标候选仍可接纳为 no-op，响应保留当时的胜出 marker。任一分支的 exact retry MUST 重放首次保存的响应。
 Account Data 响应省略 key 和内容。只读恢复仍通过 `GET /_arkret/self/account-data`、`GET /_arkret/self/account-data/{account_data_key}`
@@ -99,10 +107,10 @@ Realm 状态。只有 exact retry 命中已经存在的相同 outcome 时可以�
 `account-data-key-registry.json`。值写入要求 `holder_self_operations` 包含 `put`。物理删除要求
 `tombstone: true`、`holder_self_operations` 包含 `delete` 且 `deletion_mode=physical_delete`。
 `value_tombstone` key 的物理删除请求返回 `failed_precondition`。Station-CAS key 和 Agent 会话对
-`controller_private` key 的写入都 MUST 零效果拒绝。首次 draft 消费仍按 §3.2 与写入同一事务完成。
+`controller_private` key 的写入都 MUST 零效果拒绝。
 
-接受后 revision 等于 `expected_server_revision + 1`。CAS 失配返回 `cas_conflict`，并在 Problem 顶层附带
-`account_data_revision_problem_extensions` 的 `account_data_key`、`current_revision` 和 live 时的 `current_entry`。`updated_at` 投影取 payload 中已签名的值，省略时取已签名 Event
+接受后 revision 等于 `checked_add(expected_server_revision, 1)`。CAS 失配返回 `cas_conflict`，并在 Problem 顶层附带
+`account_data_revision_problem_extensions` 的 `account_data_key`、`current_revision`（`nonnegative_int64_decimal`）和 live 时的 `current_entry`。`updated_at` 投影取 payload 中已签名的值，省略时取已签名 Event
 envelope 的 `created_at`。服务端不得合并 opaque encrypted bytes。tombstone GC 后仍必须保留 revision
 high-water。
 
@@ -112,14 +120,18 @@ high-water。
 
 ### 3.3 Push route
 
-`ak.device.push_route` 的 active 与 revoked 是互斥 whole-value。其唯一 CAS 字段是
-`expected_server_revision`；接受后 revision 加一。revoked tombstone 必须移除 target、gateway、
-encryption key、capabilities 与 expiry。任何 route queue / gateway 可见动作都必须发生在私有 CAS
-成功之后；CAS 或 owner binding 失败时不得先行注册或撤销 provider route。首次写入仅允许由注册或注销请求内联提交，按 [推送注册](../discovery/push-notifications.md) §3.1 核对原签意图、冻结交接并按当前步骤核销。私有 revision 记载已接受的意图，不能作为网关已安装的证明。
+`ak.device.push_route` 的 active 与 revoked 是互斥 whole-value，唯一 CAS 字段是 `expected_server_revision`（`nonnegative_int64_decimal`），接受后 revision 单调加 1。revoked tombstone 必须移除 target、gateway、encryption key、capabilities 与 expiry。任何 route queue / gateway 可见动作都必须发生在私有 CAS 成功之后；CAS 或 owner binding 失败时不得先行注册或撤销 provider route。
+
+**内联准入专属约束（normative）**：首次写入及任何新修订的 `ak.device.push_route` **仅允许**通过 `ak.edge.push.device_registration.command.register.v1` 或 `ak.edge.push.device_registration.command.unregister.v1` 内联提交，按 [推送注册](../discovery/push-notifications.md) §3.1／§3.2 核对 `registration_intent_digest`、冻结网关交接并按步骤核销。独立提交面 `ak.self.actor_private_events.command.submit.v1` **仅允许**重放已由内联注册／注销接纳的 exact `event_id`（canonical Event bytes 完全相同时幂等重放首次保存的响应；同 `event_id` 异字节返回 `409 duplicate_conflict`）；任何未在内联入口接纳过的初始或新修订 `ak.device.push_route` 经独立提交面送入时，MUST 以 HTTP `409 failed_precondition` 且 `reason_code="push_route_inline_registration_required"` 零效果拒绝。私有 revision 仅记载本站已接受的意图，不单独构成公共 Gateway 已安装证明。
 
 ### 3.4 Read cursor
 
 `ak.read_cursor.advance` 只接受本人账号设备原签。账号取信封 actor，Realm 取 `scope_ref.realm_id`，设备取已验证的 `producer_proof.verification_method` 片段。任一缺失、非设备签名或跨账号、跨 Realm 均拒绝。本人 marker 省略可由当前会话唯一恢复的 actor，必须保留胜出设备。该事件不使用 revision CAS。服务只在所属业务 Realm 流已持有前缀查位置。未命中统一 temporarily_unavailable，严禁跨流探测。命中但超出可读区间按 param_invalid 拒绝，均零写入。按[已读规则 §6.5](../discovery/read-receipts.md) 的唯一顺序归并。保存已验目标坐标、原 payload、胜出 advance 标识及信封 created_at，与逐身份的 winner_sequence、首次回执和待投递记录原子落盘。updated_at 只从胜出信封 created_at 派生，序号与派生时间不写入原签 payload。
+
+### 3.5 Agent 私有参与度与动作请求待办
+
+- **`ak.agent.participation.set`**：由 controller 设备在 `(controller AccountId, agent_id, target_scope)` 槽位上按 `expected_server_revision`（`nonnegative_int64_decimal`，首写 `"0"`）执行 CAS 整值更新；修订失配返回 `409 cas_conflict` 并携带 `agent_participation_revision_problem_extensions`（`{current_revision, current_selection?}`）。
+- **`ak.agent.action_request` 与 `ak.agent.action_reject`**：在 controller 归属站 H 的 `(controller AccountId, agent_id, request_id)` 工作流槽位上维护私有待办。`ak.agent.action_request` 按 canonical Event digest 执行 create-once 准入，落盘初始 `pending` 状态与单调 `workflow_revision`（`"1"`），并可供 H 签发跨站 `HomeRequestDescriptorAttestation`（见 [`../authz/constraint-schema.md` §9.2.6](../authz/constraint-schema.md#926-三种审批形状的边界normative)）；`ak.agent.action_reject` 按 `rejection_id` create-once 结合目标 `pending` 态 CAS 将本地待办推进为 `rejected`（若目标请求已非 `pending`，返回 `409` 并携带 `agent_action_workflow_problem_extensions` 的 `{request_id, workflow_revision, current_workflow_state}`）。非本地显式 `reject` 的待办收口（跨站／同站 `approved` 或逾期 `closed_expired`）MUST 先经 `current_state.read.exact` 回读目标治理站 G 的权威 `agent_action_request_decision` 确认后方可推进工作流终态。controller 设备冷启动或断线重连通过 `ak.self.agent.action_request.read.list.v1` 按绑定同一有界快照切面的分页游标拉取待办，并在末页（`has_more=false`）消费 `subscribe_after_cursor` 无缝衔接 `AccountSubscribe` 增量帧，零漏项、零乱序覆盖。
 
 ## 4. 门禁要求
 

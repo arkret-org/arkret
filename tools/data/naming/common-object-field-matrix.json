@@ -67,7 +67,7 @@
       "Read Cursor": "Y",
       "Notification": "O",
       "Actor Profile": "O",
-      "Sidecar": "Y"
+      "Sidecar": "— (see `source_realm_id`)"
     },
     {
       "字段": "`created_by`",
@@ -79,7 +79,7 @@
       "Relation": "Y",
       "Policy": "Y",
       "Blob meta": "Y",
-      "Capability Grant": "— (see `issuer_id`)",
+      "Capability Grant": "— (see `issuer_actor_id`)",
       "Invite": "— (see `inviter_account_id`)",
       "Read Cursor": "— (see `actor_id`)",
       "Notification": "— (see `actor_id`)",

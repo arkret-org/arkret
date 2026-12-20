@@ -119,6 +119,19 @@ def check_error_code_closure(lint: Lint) -> None:
         # Closed device-revocation result status, authenticated by its deciding
         # Seal. It is not a reason_code (device-revocation-state.schema.json).
         "revocation_rejected",
+        # 200 OK / in-event status enum tokens moved out of reason_codes[] under
+        # ruling 0806 because they are normal typed status fields rather than
+        # HTTP Problem reason_code values.
+        "device_directory_unavailable",
+        "device_result_unavailable",
+        "runtime_key_missing",
+        "session_missing",
+        "backend_unavailable",
+        "closed_expired",
+        "integrity_failed",
+        "media_source_unavailable",
+        "permission_denied",
+        "storage_failed",
     }
 
     for path in markdown_files():
@@ -127,6 +140,8 @@ def check_error_code_closure(lint: Lint) -> None:
         for pat in patterns:
             for match in pat.finditer(text):
                 code = match.group(1)
+                if code in non_error_code_tokens:
+                    continue
                 if code in known_codes:
                     continue
                 # Filter common false positives (English words used elsewhere)
@@ -230,16 +245,12 @@ def check_error_code_registry_uniqueness(lint: Lint) -> None:
 
     top_level_rows = rows_by_section.get("codes", {})
     reason_rows = rows_by_section.get("reason_codes", {})
-    for code in sorted(set(top_level_rows) | set(reason_rows)):
-        top_description = top_level_rows.get(code, {}).get("description", "")
-        reason_description = reason_rows.get(code, {}).get("description", "")
-        top_declares_dual = isinstance(top_description, str) and "dual-registered" in top_description.lower()
-        reason_declares_dual = (
-            isinstance(reason_description, str) and "dual-registered" in reason_description.lower()
+    overlap = sorted(set(top_level_rows) & set(reason_rows))
+    if overlap:
+        lint.fail(
+            path,
+            f"codes[] and reason_codes[] namespaces must be disjoint (codes & reason_codes == empty); overlap: {overlap}",
         )
-        if top_declares_dual != reason_declares_dual:
-            missing_side = "reason_codes" if top_declares_dual else "codes"
-            lint.fail(path, f"{code!r} dual-registration description missing reciprocal label in {missing_side}")
 
 
 def check_consent_current_clean_break(lint: Lint) -> None:
@@ -1496,10 +1507,10 @@ def check_device_messages_cursor_binding(lint: Lint) -> None:
         for row in parameters
         if isinstance(row, dict) and row.get("in") == "query" and isinstance(row.get("name"), str)
     }
-    for required in ("after", "limit"):
+    for required in ("cursor", "limit"):
         if required not in query_names:
             lint.fail(openapi_path, f"device_messages GET missing canonical query parameter {required!r}")
-    for forbidden in ("from", "start_at"):
+    for forbidden in ("after", "from", "start_at"):
         if forbidden in query_names:
             lint.fail(openapi_path, f"device_messages GET exposes forbidden cursor alias {forbidden!r}")
 

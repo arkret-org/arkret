@@ -22,6 +22,12 @@
       "minLength": 1,
       "maxLength": 19,
       "description": "Canonical unsigned decimal spelling, inclusive range 0..9223372036854775807; no sign, leading zero, exponent or JSON number alternative."
+    },
+    "positive_uint64_decimal": {
+      "$ref": "#/$defs/uint64_decimal",
+      "not": {
+        "const": "0"
+      }
     }
   }
 }

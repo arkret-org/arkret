@@ -19,7 +19,7 @@ from tools.pipeline.event_admission_contract import selected_branches, schema_de
 
 
 TARGETS = {
-    "ak.agent.action_approve": ("agent_action_approval",),
+    "ak.agent.action_approve": ("agent_action_approval", "agent_action_request_decision"),
     "ak.sidecar.exchange.control": ("sidecar_exchange_controls",),
     "ak.applet.registration": ("applet_registration",),
     "ak.call.create": ("call_state",),
@@ -27,7 +27,7 @@ TARGETS = {
     "ak.member.identity.update": ("member_identity_updates",),
     "ak.message.create": ("message_revision",),
     "ak.message.revise": ("message_revision",),
-    "ak.profile.realm_override": ("actor_profile_realm_override",),
+    "ak.actor_profile.realm_override": ("actor_profile_realm_override",),
     "ak.realm.organization": ("realm_organization",),
 }
 
@@ -111,12 +111,12 @@ class SharedResultClosure0650Test(unittest.TestCase):
             "schemas/current-state.schema.json#/$defs/realm_actor_key_backup_active_series_value")
         self.assertEqual(native["state_projection"]["value_projection"]["members"], [
             {"name": field, "field": "payload." + field}
-            for field in ("active_series_id", "series_pointer_version", "manager_ref", "recovery_ref", "recipient_ref")])
+            for field in ("active_series_id", "series_pointer_revision", "manager_ref", "recovery_ref", "recipient_ref")])
         schema = writes_gate.load_json(writes_gate.Lint(), ROOT / "spec/v1/artifacts/schemas/current-state.schema.json")
         value = schema["$defs"]["realm_actor_key_backup_active_series_value"]
         self.assertFalse(value["additionalProperties"])
         self.assertEqual(list(value["properties"]), [
-            "active_series_id", "series_pointer_version", "manager_ref", "recovery_ref", "recipient_ref"])
+            "active_series_id", "series_pointer_revision", "manager_ref", "recovery_ref", "recipient_ref"])
 
     def test_backup_admission_roles_do_not_cross_native_and_account_families(self) -> None:
         contract = owner_gate.load_json(owner_gate.Lint(), owner_gate.CONTRACT_REGISTRY)

@@ -230,7 +230,7 @@ class AgentParticipationRevisionRoundtripTest(unittest.TestCase):
             ("reject", "schema_violation"),
         )
 
-    def test_schema_rejects_wrong_types_leading_zeros_and_keeps_other_private_ops_unchanged(self) -> None:
+    def test_schema_rejects_wrong_types_leading_zeros_across_private_cas_receipts(self) -> None:
         base = {
             "agent_id": "ak:did_core:key:z6MkrJVnaZkeFzdQyMZu1cgjg7k1pZZ6pvBQ7XJPt4swbTQ2",
             "target_scope": {
@@ -257,16 +257,14 @@ class AgentParticipationRevisionRoundtripTest(unittest.TestCase):
                     )
                 )
 
-        # Other private operations (e.g. ak.device.push_route) retain integer revision.
-        self.assertTrue(
-            self.receipt_validator.is_valid(
-                {
-                    "event_kind": "ak.device.push_route",
-                    "accepted_event_id": "ak:event:AaUJiCU-JUNsjdd0UdUOZsTKXp2FHI0hH6JBpxHn0QEO",
-                    "revision": 1,
-                }
-            )
-        )
+        for kind in ("ak.device.push_route", "ak.account_data.set"):
+            row = {"event_kind": kind, "accepted_event_id": "ak:event:AaUJiCU-JUNsjdd0UdUOZsTKXp2FHI0hH6JBpxHn0QEO"}
+            if kind == "ak.account_data.set":
+                row["updated_at"] = "2026-09-26T00:59:00.000Z"
+            for value in ("1", "9007199254740992", "9223372036854775807"):
+                self.assertTrue(self.receipt_validator.is_valid({**row, "revision": value}))
+            for value in (0, 1, "0", "01", "-1", "9223372036854775808"):
+                self.assertFalse(self.receipt_validator.is_valid({**row, "revision": value}))
         fixture = json.loads(
             (ARTIFACTS / "fixtures" / "agent-participation-fixture.json").read_text(
                 encoding="utf-8"

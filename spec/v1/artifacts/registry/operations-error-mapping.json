@@ -61,7 +61,8 @@
         "applet_namespace_mismatch",
         "queue_full",
         "invalid_membership_transition",
-        "applet_revoked"
+        "applet_revoked",
+        "external_rate_limited"
       ],
       "description": "Transaction push is a service-to-service operation in both directions. Receivers MUST fail closed when the per-delivery RFC 9421 source signature is missing/invalid/outside the replay window, when the idempotency identity is replayed with a different body or receiver-derived delivery_authentication_record_digest, when a business delivery has no active effective install (pure historical creation confirmation uses its original accepted binding and current private recipient eligibility), or when a managed Event actor lacks accepted creation/current-manager provenance or an ordinary Account lacks actual delegation. See zh/extensions/applet-integration.md §7.3.1.",
       "codes": []
@@ -118,7 +119,12 @@
         "failed_precondition",
         "blob_quota_exceeded",
         "blob_digest_mismatch",
-        "duplicate_conflict"
+        "duplicate_conflict",
+        "recording_artifact_pipeline_bypassed",
+        "transcription_artifact_pipeline_bypassed",
+        "recording_consent_required",
+        "transcription_denied",
+        "service_not_plaintext_visible"
       ],
       "codes": []
     },
@@ -128,7 +134,8 @@
       "operation_specific": [
         "duplicate_conflict",
         "push_token_invalid",
-        "failed_precondition"
+        "failed_precondition",
+        "superseded"
       ],
       "description": "An absent, revoked or superseded predecessor fails with failed_precondition. Wrong device, changed binding or ambiguous replacement fails with duplicate_conflict. Revocation of an unseen installation creates a terminal fence and returns a signed receipt.",
       "codes": []
@@ -153,7 +160,9 @@
       "http_alias": "POST /_arkret/edge/push/device-registrations/register",
       "operation_specific": [
         "push_gateway_unreachable",
-        "push_token_invalid"
+        "push_token_invalid",
+        "cas_conflict",
+        "push_route_limit_exceeded"
       ],
       "codes": []
     },
@@ -161,9 +170,11 @@
       "operation_id": "ak.edge.push.device_registration.command.unregister.v1",
       "http_alias": "POST /_arkret/edge/push/device-registrations/unregister",
       "operation_specific": [
-        "push_token_unknown"
+        "duplicate_conflict",
+        "cas_conflict"
       ],
-      "codes": []
+      "codes": [],
+      "description": "Absent, foreign or terminal registration: empty 204. A pending revocation resumes only the frozen original installation. Only a stale revision for the current active original installation returns cas_conflict. Never reveal a successor."
     },
     {
       "operation_id": "ak.find.directory.read.describe.v1",
@@ -184,7 +195,7 @@
       "operation_id": "ak.find.directory.realm.read.search.v1",
       "http_alias": "POST /_arkret/find/directory/realms/search",
       "operation_specific": [
-        "invalid_cursor",
+        "cursor_invalid",
         "cursor_expired",
         "cursor_integrity_invalid"
       ],
@@ -213,7 +224,8 @@
         "device_generation_fenced",
         "device_reanchor_authorize_mismatch",
         "device_revocation_pending",
-        "device_revoked"
+        "device_revoked",
+        "reauthentication_required"
       ],
       "description": "Consumes the Bound AccountHandoff only after the transaction, terminal receipt and coordinator attestation match the current accepted replacement-device projection, then checks the exact authorization and generation through the owning Station private TCB before creating one DPoP-bound Standard grant. A previously accepted replacement that is no longer current is device_generation_fenced; device_revocation_pending and device_revoked also create no grant or issuer-ledger outcome. A restricted RecoverySession grant never upgrades in place.",
       "codes": []
@@ -242,7 +254,9 @@
         "device_revocation_pending",
         "device_revoked",
         "device_generation_fenced",
-        "policy_denied"
+        "policy_denied",
+        "superseded",
+        "principal_deactivated"
       ],
       "description": "Account Authority issuer-ledger session grant issuance. `principal_unknown` is returned when the required principal_id has no verified account binding; the authority must not derive or mint a DID as a fallback. Exact replay returns the byte-identical recorded live outcome after current holder/DPoP/target/digest revalidation; conflicting canonical intent is duplicate_conflict. A recorded expired outcome returns session_grant_replay_expired; revoked/superseded returns session_grant_replay_terminal; an evicted replay record returns session_grant_replay_indeterminate. None may issue a replacement under the same request identity. Proof-kind-specific validation failures remain proof_invalid or the registered Agent lifecycle/authority codes. The remediable owned-Agent content branch in owned-agent-authority section 2 returns claim_required with reason_code human_approval_required and opaque approval_request_id; accepted controller capability/delegation Events supply the retry evidence. Normal refresh does not request approval. policy_denied is an issuer refusal when a valid proof does not permit a SessionGrant for this session and intent.",
       "codes": []
@@ -260,7 +274,8 @@
       "operation_specific": [
         "failed_precondition",
         "proof_invalid",
-        "snapshot_capacity_exceeded"
+        "snapshot_capacity_exceeded",
+        "duplicate_conflict"
       ],
       "description": "A schema-valid target possession proof that fails Ed25519 material decoding, signature verification or reconstructed stage binding returns failed_precondition with reason_code proof_invalid. Missing required request members or signature_material shape violations remain schema_violation. Before the durable fence is installed, a retained request located by device_pairing_request_id counts code, approving-account/device, transcript, proof/stage or usable-state failures toward its private ten-failure budget. Once prepared, retryable/network failure or a missing/mismatched StreamCommit maps to temporarily_unavailable and preserves the fence; an authenticated terminal peer rejection proven zero-write removes only prepared and maps uniformly to failed_precondition with reason_code failed_precondition, while its peer reason remains private audit material rather than implementation-defined public translation. Same fence identity with another digest or holder is duplicate_conflict with zero writes. Exact completed replay returns the stored outcome, never counts and never submits a second Event.",
       "codes": []
@@ -332,7 +347,9 @@
       "operation_specific": [
         "reauthentication_required",
         "failed_precondition",
-        "duplicate_conflict"
+        "duplicate_conflict",
+        "erasure_request_already_pending",
+        "erasure_status_token_expired"
       ],
       "description": "Self-initiated account erasure entry (zh/identity/account-lifecycle.md section 8.1). reauthentication_required rejects a session that does not satisfy the deployment's fresh high-risk action authentication policy. failed_precondition with reason_code erasure_request_already_pending rejects a distinct request_id while a live intent whose erasure_pending AccountStatusRecord is unsigned already exists. duplicate_conflict rejects the same request_id replayed with different canonical bytes; exact replay returns the recorded acceptance outcome. Once the record is signed, session grants are already revoked and later calls fail at authentication with account_erased from the universal surface.",
       "codes": []
@@ -364,18 +381,10 @@
       "operation_id": "ak.gate.account.device_pairing.command.claim_code.v1",
       "http_alias": "POST /_arkret/gate/account/device-pairings/claim-code",
       "operation_specific": [
-        "not_found"
+        "not_found",
+        "duplicate_conflict"
       ],
-      "description": "Operation-specific errors include the non-enumerating not_found required by the canonical operation contract. An unknown code, a wrong code, an expired record, a record belonging to another AccountId, a record that is not yet finalized and an already consumed record MUST all return the same not_found; an error shape MUST NOT reveal whether a code exists, which account it belongs to or which device it describes. Exceeding the per-caller-device, per-AccountId or per-service rate budget returns rate_limited. A code that locates no exact retained request creates no per-request counter row; after an exact lookup succeeds, account/gate/proof/staged-material/state failures count privately, and the tenth atomically expires and consumes the pending request while the reply remains the same not_found.",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.gate.account.device_pairing.command.propose.v1",
-      "http_alias": "POST /_arkret/gate/account/device-pairings/propose",
-      "operation_specific": [
-        "not_found"
-      ],
-      "description": "Freeze one candidate after verifying the target proof. Require the current eligible human issuer and bind its device, owner, target keys and generation. Reject an unknown pairing or credential mismatch indistinguishably with not_found.",
+      "description": "Operation-specific errors include the non-enumerating not_found required by the canonical operation contract. An unknown code, a wrong code, an expired record, a record belonging to another AccountId, a record that is not yet finalized and an already consumed record MUST all return the same not_found; an error shape MUST NOT reveal whether a code exists, which account it belongs to or which device it describes. Exceeding the per-caller-device, per-AccountId or per-service rate budget returns rate_limited. A code that locates no exact retained request creates no per-request counter row; after an exact lookup succeeds, account/gate/proof/staged-material/state failures count privately, and the tenth atomically expires and consumes the pending request while the reply remains the same not_found. A successful claim key replayed with a different canonical request under the same active authorization returns duplicate_conflict before looking up the code.",
       "codes": []
     },
     {
@@ -411,15 +420,6 @@
         "not_found"
       ],
       "description": "Operation-specific errors include the non-enumerating not_found required by the canonical operation contract. A record miss and a pairing_code mismatch MUST be indistinguishable (both not_found).",
-      "codes": []
-    },
-    {
-      "operation_id": "ak.gate.account.device_pairing.command.confirm.v1",
-      "http_alias": "POST /_arkret/gate/account/device-pairings/confirm",
-      "operation_specific": [
-        "not_found"
-      ],
-      "description": "Confirm possession of the frozen target key. Require the original pairing credential, exact digest and candidate signature. This grants no business access. Reject an unknown pairing or credential mismatch indistinguishably with not_found.",
       "codes": []
     },
     {
@@ -482,7 +482,12 @@
         "http_signature_required",
         "http_signature_invalid",
         "signature_window_invalid",
-        "mimi_e2ee_boundary_unmarked"
+        "mimi_e2ee_boundary_unmarked",
+        "dependency_missing",
+        "mimi_governance_binding_mismatch",
+        "mimi_governance_binding_missing",
+        "mimi_observer_write_forbidden",
+        "mimi_policy_revision_mismatch"
       ],
       "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale-window signatures each return their own registered Problem type rather than a generic code plus reason. Rejects an E2EE MIMI plaintext projection without transcript_binding or an explicit e2ee_downgrade marker with HTTP 400 mimi_e2ee_boundary_unmarked.",
       "codes": []
@@ -510,7 +515,11 @@
         "mimi_draft_unsupported",
         "mimi_room_binding_event_invalid",
         "signature_window_invalid",
-        "snapshot_capacity_exceeded"
+        "snapshot_capacity_exceeded",
+        "mimi_governance_binding_mismatch",
+        "mimi_governance_binding_missing",
+        "mimi_policy_revision_mismatch",
+        "mimi_room_state_incompatible"
       ],
       "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale-window signatures each return their own registered Problem type rather than a generic code plus reason. Missing, unexpected, kind-inconsistent and binding-mismatched room_binding_event inputs share one pre-admission failure envelope; the exact reason is audit-only.",
       "codes": []
@@ -592,26 +601,34 @@
     },
     {
       "operation_id": "ak.peer.call.invitation.command.relay.v1",
-      "http_alias": "POST /_arkret/peer/rtc/invitations/relay",
+      "http_alias": "POST /_arkret/peer/calls/invitations/relay",
       "operation_specific": [],
       "codes": []
     },
     {
       "operation_id": "ak.peer.call.invitation_admission.read.resolve.v1",
-      "http_alias": "POST /_arkret/peer/rtc/invitations/admission/resolve",
+      "http_alias": "POST /_arkret/peer/calls/invitations/admission/resolve",
       "operation_specific": [],
       "codes": []
     },
     {
       "operation_id": "ak.peer.call.media_token.exchange.issue.v1",
-      "http_alias": "POST /_arkret/peer/rtc/media-tokens/issue",
+      "http_alias": "POST /_arkret/peer/calls/media-tokens/issue",
       "operation_specific": [
         "focus_mismatch",
         "unknown_focus_type",
         "token_issuer_unauthorised",
         "mls_governance_binding_stale",
         "media_plaintext_service_not_authorised",
-        "media_service_foci_required"
+        "media_service_foci_required",
+        "focus_unavailable_for_client",
+        "session_focus_no_split_brain",
+        "e2ee_key_source_unauthorised",
+        "participant_id_unrecognised",
+        "participant_binding_invalid",
+        "call_participant_removed",
+        "recording_consent_required",
+        "transcription_denied"
       ],
       "description": "Media service token exchange (zh/crypto-media/media-service-binding.md §3). Token issuer validates device proof / bearer, ak.call.join capability, focus_id against current foci[], session_focus persistence, MLS media key-access-revision freshness, and media_service_decryption_allowed pre-conditions before issuing backend_token + participant_binding. Services return media_service_foci_required when ak.realm.media_service does not declare explicit foci[].",
       "codes": []
@@ -702,7 +719,17 @@
         "realm_authority_controller_mismatch",
         "realm_authority_root_missing",
         "watch_must_be_self",
-        "poll_close_not_creator"
+        "poll_close_not_creator",
+        "agent_grant_exceeds_key_scope",
+        "agent_participation_ceiling_unresolved",
+        "calendar_tzdb_mismatch",
+        "challenge_proof_invalid",
+        "direct_conversation_participant_authority_denied",
+        "realm_alias_authority_mismatch",
+        "selector_too_complex",
+        "unsupported_signature_algorithm",
+        "agent_request_already_approved",
+        "agent_request_terminal_closed"
       ],
       "description": "Closed peer authority-forward, committed-replication and registered-atomic-unit ingress. Forward admission is evaluated by the current governance Station. Replication rejects unverifiable source Event/Commit coordinates, authority generation, chain, witness or visibility without re-signing or fanout. Direct Conversation founding and membership compensation are all-or-nothing; dependency_missing carries the registered closed details shape and no per-item partial is returned. A cross-Station real Account Device producer (Human or accepted Applet-managed) is resolved only from authority_forward producer_device_evidence: a missing, surplus or malformed member is schema_violation, signature/key/Service-history or source-Station mismatch is signature_invalid, unauthorized device, out-of-window authorization or expired evidence is device_unauthorized, and revoked, revocation-pending and fenced devices use device_revoked, device_revocation_pending and device_generation_fenced. A forwarded ak.mls.genesis or ak.mls.commit whose mls_group_state_material bytes do not hash to the original Event group_info_ref or ratchet_tree_ref is digest_mismatch with zero writes; a missing or surplus mls_group_state_material is schema_violation. A carried Welcome that fails the destination's claim-ledger re-verification is not queued and does not reject the replicated Commit. A complete ordinary Account MLS original-result-only probe whose exact complete unit has no terminal result returns not_found with zero admission writes; an Event already terminal under another key remains duplicate_conflict. Ordinary MLS admission returns claim_required with approval_required for insufficient quorum. A confirmed exact refusal permits a fresh retry key on unchanged static originals with supplemented ballots. Reuse of an already consumed nonce for a different target returns failed_precondition with approval_nonce_reused.",
       "codes": []
@@ -725,7 +752,13 @@
       "operation_specific": [
         "claim_failed",
         "duplicate_conflict",
-        "failed_precondition"
+        "failed_precondition",
+        "keypackage_claim_rate_limited",
+        "last_resort_not_supported",
+        "last_resort_realm_affinity_violation",
+        "last_resort_rotation_required",
+        "principal_deactivated",
+        "unsupported_ciphersuite"
       ],
       "description": "The destination KeyPackage authority exposes all target-, device-, inventory-, consent-, capability-, policy-, freshness-, and abuse-related business failures as claim_failed. duplicate_conflict covers claim_request_id reuse with another digest; failed_precondition is limited to a non-secret protocol-state violation that cannot reveal target inventory.",
       "codes": []
@@ -758,7 +791,8 @@
         "state_mismatch",
         "limit_exceeded",
         "revision_unavailable",
-        "not_found"
+        "not_found",
+        "epoch_update_required"
       ],
       "description": "Replication-only reads retain dependency_missing, digest_mismatch, state_mismatch and limit_exceeded. With caller_actor_id, unauthorized and unknown selectors are uniformly not_found, while authorized missing or inconsistent historical material is uniformly revision_unavailable; the operation never returns partial material.",
       "codes": []
@@ -778,7 +812,7 @@
       "http_alias": "POST /_arkret/peer/mls/roster-authority/resolve",
       "operation_specific": [
         "revision_unavailable",
-        "invalid_cursor",
+        "cursor_invalid",
         "cursor_expired",
         "cursor_integrity_invalid",
         "not_found"
@@ -836,7 +870,11 @@
       "operation_specific": [
         "unsupported_did_method",
         "did_already_exists",
-        "failed_precondition"
+        "failed_precondition",
+        "handle_holder_acceptance_missing",
+        "handle_homograph_forbidden",
+        "service_prerotation_invalid",
+        "webvh_cache_too_stale"
       ],
       "codes": []
     },
@@ -858,7 +896,7 @@
         "cursor_expired",
         "cursor_integrity_invalid",
         "did_not_found",
-        "invalid_cursor",
+        "cursor_invalid",
         "unsupported_did_method"
       ],
       "codes": []
@@ -915,7 +953,8 @@
         "did_not_found",
         "did_revoked",
         "key_transparency_proof_missing",
-        "unsupported_did_method"
+        "unsupported_did_method",
+        "webvh_cache_too_stale"
       ],
       "codes": []
     },
@@ -925,7 +964,7 @@
       "operation_specific": [
         "cursor_expired",
         "cursor_integrity_invalid",
-        "invalid_cursor"
+        "cursor_invalid"
       ],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
@@ -957,7 +996,8 @@
         "recovery_proof_kind_not_allowed",
         "recovery_proof_kind_unimplemented",
         "recovery_session_challenge_mismatch",
-        "recovery_session_not_pending"
+        "recovery_session_not_pending",
+        "superseded"
       ],
       "codes": [
         "recovery_session_not_pending"
@@ -1018,7 +1058,7 @@
         "revision_stale",
         "stream_dropped",
         "stream_resync_required",
-        "invalid_cursor"
+        "cursor_invalid"
       ],
       "codes": []
     },
@@ -1050,7 +1090,10 @@
         "failed_precondition",
         "policy_violation",
         "rate_limited",
-        "push_route_registration_rate_limited"
+        "push_route_registration_rate_limited",
+        "account_data_key_not_backed_up",
+        "push_route_limit_exceeded",
+        "push_route_inline_registration_required"
       ],
       "description": "duplicate_conflict when the same Event identity or occupied create-once key arrives with different canonical Event bytes. cas_conflict when ak.device.push_route or ak.account_data.set expected_server_revision does not equal the accepted revision. For Account Data only, include account_data_revision_problem_extensions with account_data_key, current_revision and current_entry when live, so one client merge and retry can follow without GET. failed_precondition for a missing or terminal Agent rejection target, expired proposal or request, or physical delete for a value_tombstone key. All with zero writes. For read cursor candidates, a committed coordinate unavailable at the Station is temporarily_unavailable and a position outside the Realm or readable interval is param_invalid. Wrong owner Station is param_invalid; binding, key capability and policy refusal use capability_denied (universal). For Account Data, policy_violation rejects a signed event whose actor differs from the authenticated holder.",
       "codes": []
@@ -1059,7 +1102,8 @@
       "operation_id": "ak.self.actor_profile.read.resolve.v1",
       "http_alias": "POST /_arkret/self/actor-profiles/resolve",
       "operation_specific": [
-        "not_found"
+        "not_found",
+        "profile_unavailable"
       ],
       "description": "No operation-specific error codes. Per-actor outcomes are carried in the response failures array with the single value profile_unavailable; unknown actor, missing profile, non-member actor and unauthorized caller are indistinguishable. A caller that is not an effective joined member of realm_id receives not_found for the whole request.",
       "codes": []
@@ -1072,7 +1116,10 @@
         "accountability_grant_missing",
         "agent_requested_scope_commitment_invalid",
         "agent_key_scope_reauthorization_required",
-        "snapshot_capacity_exceeded"
+        "snapshot_capacity_exceeded",
+        "agent_pcr_genesis_declaration_conflict",
+        "agent_provisioning_already_declared",
+        "agent_grant_exceeds_key_scope"
       ],
       "description": "Validate the did:key birth anchor and both controller-signed Events. Atomically accept the provision declaration and its declared Agent PCR genesis, or reject both. An authorized retry with the same Idempotency-Key and canonical request returns the original complete outcome.",
       "codes": []
@@ -1090,7 +1137,7 @@
       "operation_specific": [
         "cursor_expired",
         "cursor_integrity_invalid",
-        "invalid_cursor"
+        "cursor_invalid"
       ],
       "codes": []
     },
@@ -1122,7 +1169,7 @@
       "operation_specific": [
         "cursor_expired",
         "cursor_integrity_invalid",
-        "invalid_cursor"
+        "cursor_invalid"
       ],
       "description": "Returns only authenticated-controller-owned Sidecars; another controller's objects do not appear as locked stubs or distinguishable omissions.",
       "codes": []
@@ -1228,7 +1275,7 @@
         "not_found",
         "blob_expired",
         "blob_presign_invalid",
-        "invalid_cursor",
+        "cursor_invalid",
         "cursor_expired",
         "cursor_integrity_invalid",
         "revision_stale"
@@ -1242,7 +1289,7 @@
         "not_found",
         "blob_expired",
         "blob_presign_invalid",
-        "invalid_cursor",
+        "cursor_invalid",
         "cursor_expired",
         "cursor_integrity_invalid",
         "revision_stale"
@@ -1257,19 +1304,27 @@
         "blob_quota_exceeded",
         "unsupported_media_policy",
         "blob_digest_mismatch",
-        "duplicate_conflict"
+        "duplicate_conflict",
+        "segment_bounds_invalid",
+        "segment_replay",
+        "segment_sequence_invalid",
+        "segment_stream_truncated",
+        "unsupported_attachment_scheme"
       ],
       "codes": []
     },
     {
       "operation_id": "ak.self.call.invitation.command.send.v1",
-      "http_alias": "POST /_arkret/self/rtc/invitations",
-      "operation_specific": [],
+      "http_alias": "POST /_arkret/self/calls/invitations",
+      "operation_specific": [
+        "call_moderation_unauthorised",
+        "call_participant_removed"
+      ],
       "codes": []
     },
     {
       "operation_id": "ak.self.call.media_token.exchange.issue.v1",
-      "http_alias": "POST /_arkret/self/rtc/media-tokens/issue",
+      "http_alias": "POST /_arkret/self/calls/media-tokens/issue",
       "operation_specific": [
         "call_expired",
         "call_not_found",
@@ -1280,7 +1335,15 @@
         "mls_governance_binding_stale",
         "sfu_not_allowed",
         "token_issuer_unauthorised",
-        "unknown_focus_type"
+        "unknown_focus_type",
+        "focus_unavailable_for_client",
+        "session_focus_no_split_brain",
+        "e2ee_key_source_unauthorised",
+        "participant_id_unrecognised",
+        "participant_binding_invalid",
+        "call_participant_removed",
+        "recording_consent_required",
+        "transcription_denied"
       ],
       "description": "Media service token exchange (zh/crypto-media/media-service-binding.md §3). Token issuer validates device proof / bearer, ak.call.join capability, focus_id against current foci[], session_focus persistence, MLS media key-access-revision freshness, and media_service_decryption_allowed pre-conditions before issuing backend_token + participant_binding. Services return media_service_foci_required when ak.realm.media_service does not declare explicit foci[].",
       "codes": []
@@ -1309,7 +1372,7 @@
       "operation_specific": [
         "stream_dropped",
         "stream_resync_required",
-        "invalid_cursor",
+        "cursor_invalid",
         "cursor_expired",
         "cursor_integrity_invalid"
       ],
@@ -1437,7 +1500,9 @@
     {
       "operation_id": "ak.self.device_messages.command.ack.v1",
       "http_alias": "POST /_arkret/self/device-messages/ack",
-      "operation_specific": [],
+      "operation_specific": [
+        "invalid_ack_token"
+      ],
       "description": "No operation-specific error codes beyond the universal failure surface. Unknown / expired / cross-bound ack tokens map to param_invalid (reason invalid_ack_token) and MUST NOT delete any queued message.",
       "codes": []
     },
@@ -1448,7 +1513,8 @@
         "device_revocation_pending",
         "device_revoked",
         "duplicate_conflict",
-        "quota_exceeded"
+        "quota_exceeded",
+        "device_message_id_conflict"
       ],
       "description": "Reusing the same sender-scoped DeviceMessageEnvelope.device_message_id with different canonical target content returns duplicate_conflict (reason device_message_id_conflict) and enqueues neither variant. An exact device_message_id plus canonical intent retry returns the original enqueue result before any expiry check. Any other target whose expires_at is missing, expired, earlier than sent_at or beyond the Station TTL limit fails the whole request with universal param_invalid and enqueues nothing. Undeliverable recipient devices are reported only as indistinguishable unknown_devices rows, never as an error code.",
       "codes": []
@@ -1457,7 +1523,7 @@
       "operation_id": "ak.self.device_messages.read.list.v1",
       "http_alias": "GET /_arkret/self/device-messages",
       "operation_specific": [
-        "invalid_cursor",
+        "cursor_invalid",
         "cursor_expired",
         "cursor_integrity_invalid"
       ],
@@ -1534,7 +1600,18 @@
         "account_generation_equivocation",
         "endpoint_delegation_parent_revoked",
         "recovery_policy_equivocation",
-        "endpoint_authorization_invalid"
+        "endpoint_authorization_invalid",
+        "agent_grant_exceeds_key_scope",
+        "agent_participation_ceiling_unresolved",
+        "calendar_tzdb_mismatch",
+        "challenge_proof_invalid",
+        "direct_conversation_participant_authority_denied",
+        "realm_alias_authority_mismatch",
+        "selector_too_complex",
+        "service_not_plaintext_visible",
+        "unsupported_signature_algorithm",
+        "agent_request_already_approved",
+        "agent_request_terminal_closed"
       ],
       "description": "Endpoint-specific self authority-commit union. Ordinary and MLS branches keep single-submit semantics; Direct Conversation founding atomically commits exactly four ordered Events into four consecutive StreamCommits and returns no second receipt; membership compensation verifies transport-only evidence and claims its single-use CAS in the same Event transaction. A human device producer is resolved from the local PCR when this Station governs the target; otherwise the account Station refuses to forward an unusable device with device_unauthorized, device_revoked, device_revocation_pending or device_generation_fenced. Realm actor recovery uses standing current manager/recovery authority, exact pending CAS and native evidence; lifecycle outcome is separate from immutable Event acceptance. Ordinary MLS admission returns claim_required with approval_required for insufficient quorum. A confirmed exact refusal permits a fresh retry key on unchanged static originals with supplemented ballots. Reuse of an already consumed nonce for a different target returns failed_precondition with approval_nonce_reused. Only the exact local Human PCR recovery-policy branch requires a fresh Account Authority approval. It binds the owning Station, complete Account, exact active standard Human Device SessionGrant reference and DPoP key, producer Device, PCR, Event id and SHA256 of the complete canonical signed Event. The Station atomically consumes the approval in the same locked transaction as the policy Event and returns the original signed StreamCommit on exact replay.",
       "codes": [
@@ -1555,7 +1632,8 @@
       "http_alias": "POST /_arkret/self/identity/resolution-audits/list",
       "operation_specific": [
         "param_invalid",
-        "not_found"
+        "not_found",
+        "resolution_history_ancestor_unknown"
       ],
       "description": "param_invalid covers max_predecessor_event_count outside the closed range 0..256, after_resolution_event_id supplied with max_predecessor_event_count 0, and reason resolution_history_ancestor_unknown when the cursor is not in this account's current resolution lineage. Unknown account, wrong authority pair and unauthorized caller share not_found so the surface cannot be used to enumerate accounts.",
       "codes": []
@@ -1617,7 +1695,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.keys.backups.command.unlock.v1",
+      "operation_id": "ak.self.keys.backup.command.unlock.v1",
       "http_alias": "POST /_arkret/self/keys/backups/{backup_id}/unlock",
       "operation_specific": [
         "not_found",
@@ -1630,12 +1708,12 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.keys.backups.read.list.v1",
+      "operation_id": "ak.self.keys.backup.read.list.v1",
       "http_alias": "GET /_arkret/self/keys/backups",
       "operation_specific": [
         "revision_unavailable",
         "limit_exceeded",
-        "invalid_cursor",
+        "cursor_invalid",
         "cursor_expired",
         "cursor_integrity_invalid"
       ],
@@ -1643,7 +1721,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.keys.backups.command.erase.v1",
+      "operation_id": "ak.self.keys.backup.command.erase.v1",
       "http_alias": "POST /_arkret/self/keys/backups/{backup_id}/erase",
       "operation_specific": [
         "not_found",
@@ -1654,7 +1732,7 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.keys.backups.resource.replace.v1",
+      "operation_id": "ak.self.keys.backup.resource.replace.v1",
       "http_alias": "PUT /_arkret/self/keys/backups/{backup_id}",
       "operation_specific": [
         "key_backup_wire_schema_required",
@@ -1671,7 +1749,13 @@
       "http_alias": "POST /_arkret/self/keys/keypackages/claim",
       "operation_specific": [
         "claim_failed",
-        "duplicate_conflict"
+        "duplicate_conflict",
+        "keypackage_claim_rate_limited",
+        "last_resort_not_supported",
+        "last_resort_realm_affinity_violation",
+        "last_resort_rotation_required",
+        "principal_deactivated",
+        "unsupported_ciphersuite"
       ],
       "description": "The authenticated requester may target another principal, so target absence, visibility, inventory, policy, capability, freshness and target-scoped abuse failures use the same target_private_claim disclosure policy and collapse to claim_failed. duplicate_conflict covers reuse of the caller's own claim_request_id with another digest; it is decided from the caller's ledger reservation before any target read, exactly as on the peer claim.",
       "codes": []
@@ -1708,7 +1792,9 @@
     {
       "operation_id": "ak.self.keys.keypackages.command.upload.v1",
       "http_alias": "POST /_arkret/self/keys/keypackages/upload",
-      "operation_specific": [],
+      "operation_specific": [
+        "unsupported_ciphersuite"
+      ],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },
@@ -1722,8 +1808,8 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.rtc.ice_configuration.read.resolve.v1",
-      "http_alias": "POST /_arkret/self/rtc/ice-configurations/resolve",
+      "operation_id": "ak.self.call.ice_configuration.read.resolve.v1",
+      "http_alias": "POST /_arkret/self/calls/ice-configurations/resolve",
       "operation_specific": [
         "ice_config_denied",
         "turn_credential_expired",
@@ -1747,7 +1833,8 @@
       "http_alias": "POST /_arkret/self/mls/group-state-material/resolve",
       "operation_specific": [
         "revision_unavailable",
-        "not_found"
+        "not_found",
+        "epoch_update_required"
       ],
       "description": "The authenticated exact Actor must be current and target-cut authorized. Unknown and unauthorized selectors are not_found; authorized missing or inconsistent public material is uniformly revision_unavailable and never partial.",
       "codes": []
@@ -1767,7 +1854,7 @@
       "http_alias": "POST /_arkret/self/mls/roster-authority/resolve",
       "operation_specific": [
         "revision_unavailable",
-        "invalid_cursor",
+        "cursor_invalid",
         "cursor_expired",
         "cursor_integrity_invalid",
         "not_found"
@@ -1789,7 +1876,7 @@
       "operation_id": "ak.self.realm_stream.read.list.v1",
       "http_alias": "GET /_arkret/self/realms/{realm_id}/streams",
       "operation_specific": [
-        "invalid_cursor",
+        "cursor_invalid",
         "cursor_expired",
         "cursor_integrity_invalid",
         "not_found"
@@ -1826,7 +1913,7 @@
       "operation_specific": [
         "cursor_expired",
         "cursor_integrity_invalid",
-        "invalid_cursor"
+        "cursor_invalid"
       ],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
@@ -1837,7 +1924,7 @@
       "operation_specific": [
         "cursor_expired",
         "cursor_integrity_invalid",
-        "invalid_cursor"
+        "cursor_invalid"
       ],
       "description": "No operation-specific error codes beyond the universal failure surface. Read is gated by Realm read authorization (capability_denied, universal).",
       "codes": []
@@ -1929,7 +2016,7 @@
       "operation_specific": [
         "cursor_expired",
         "cursor_integrity_invalid",
-        "invalid_cursor"
+        "cursor_invalid"
       ],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
@@ -1940,7 +2027,7 @@
       "operation_specific": [
         "cursor_expired",
         "cursor_integrity_invalid",
-        "invalid_cursor"
+        "cursor_invalid"
       ],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
@@ -1993,7 +2080,7 @@
     },
     {
       "operation_id": "ak.self.applet.configuration.command.submit.v1",
-      "http_alias": "POST /_arkret/self/applets/{applet_id}/configuration",
+      "http_alias": "POST /_arkret/self/applets/{applet_id}/configurations",
       "operation_specific": [
         "duplicate_conflict",
         "not_found",
@@ -2043,7 +2130,7 @@
     },
     {
       "operation_id": "ak.peer.applet.configuration.command.submit.v1",
-      "http_alias": "POST /_arkret/peer/applets/{applet_id}/configuration",
+      "http_alias": "POST /_arkret/peer/applets/{applet_id}/configurations",
       "operation_specific": [
         "duplicate_conflict",
         "not_found",
@@ -2141,6 +2228,67 @@
       ],
       "description": "Read only the matching survivor record or return a signature. Require fresh original-key holder proof and a live, unrevoked approval. No session or business privileges are issued. Unknown, revoked and mismatched records return not_found.",
       "codes": []
+    },
+    {
+      "operation_id": "ak.gate.account.erasure_request.command.recover.v1",
+      "http_alias": "POST /_arkret/gate/account/erasure-requests/recover",
+      "operation_specific": [
+        "unauthenticated",
+        "not_found"
+      ],
+      "codes": []
+    },
+    {
+      "operation_id": "ak.gate.account.erasure_request.resource.get.v1",
+      "http_alias": "GET /_arkret/gate/account/erasure-requests/{request_id}",
+      "operation_specific": [
+        "auth_expired",
+        "not_found",
+        "erasure_status_token_expired"
+      ],
+      "codes": []
+    },
+    {
+      "operation_id": "ak.self.agent.action_request.read.list.v1",
+      "http_alias": "GET /_arkret/self/agent-action-requests",
+      "operation_specific": [
+        "cursor_invalid",
+        "cursor_expired",
+        "cursor_integrity_invalid",
+        "not_found"
+      ],
+      "codes": []
+    },
+    {
+      "operation_id": "ak.self.agent.action_request.command.settle.v1",
+      "http_alias": "POST /_arkret/self/agent-action-requests/settle",
+      "operation_specific": [
+        "failed_precondition",
+        "duplicate_conflict",
+        "cas_conflict",
+        "dependency_missing",
+        "not_found",
+        "agent_request_already_approved",
+        "agent_request_terminal_closed"
+      ],
+      "codes": []
+    },
+    {
+      "operation_id": "ak.peer.agent.action_request.command.settle.v1",
+      "http_alias": "POST /_arkret/peer/agent-action-requests/settle",
+      "operation_specific": [
+        "failed_precondition",
+        "duplicate_conflict",
+        "http_signature_invalid",
+        "http_signature_required",
+        "signature_window_invalid",
+        "cas_conflict",
+        "dependency_missing",
+        "not_found",
+        "agent_request_already_approved",
+        "agent_request_terminal_closed"
+      ],
+      "codes": []
     }
   ],
   "cross_links": {
@@ -2158,7 +2306,8 @@
       "signature_invalid",
       "capability_denied",
       "rate_limited",
-      "temporarily_unavailable"
+      "temporarily_unavailable",
+      "did_proof_required"
     ],
     "session_grant_bindings": [
       "auth_expired",
@@ -2182,6 +2331,486 @@
       "ak.gate.account.session_grant.command.issue.v1",
       "ak.gate.account.session_grant.command.refresh.v1",
       "ak.gate.account.recovery_completion_grant.command.issue.v1"
+    ],
+    "query_parameters": [
+      "query_invalid"
+    ],
+    "parameterized_bindings": [
+      "param_missing",
+      "param_invalid"
+    ],
+    "mutating_bindings": [
+      "conflict"
+    ],
+    "protocol_negotiation_bindings": [
+      "not_implemented",
+      "unsupported_feature",
+      "unsupported_event_kind",
+      "unsupported_protocol_version"
     ]
-  }
+  },
+  "error_outcomes": [
+    {
+      "operation_id": "ak.edge.push.device_registration.command.register.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "cas_conflict",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "request_id",
+        "event"
+      ],
+      "response_required": [
+        "current_revision"
+      ],
+      "response_schema_ref": "schemas/push-operations.schema.json#/$defs/push_device_registration_conflict_response_body",
+      "client_recovery_action": "recheck_registration_target_and_resign",
+      "max_automatic_resubmissions": 1
+    },
+    {
+      "operation_id": "ak.edge.push.device_registration.command.unregister.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "cas_conflict",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "registration_id",
+        "event"
+      ],
+      "response_required": [
+        "current_revision"
+      ],
+      "response_schema_ref": "schemas/push-operations.schema.json#/$defs/push_device_registration_conflict_response_body",
+      "client_recovery_action": "resign_original_registration_revocation",
+      "max_automatic_resubmissions": 1
+    },
+    {
+      "operation_id": "ak.peer.mimi.message.command.submit.v1",
+      "auth_branch": "service_signature",
+      "client_selected_auth_mode": "service_signature",
+      "status_context": "default",
+      "error_code": "dependency_missing",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "event_submission"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "retry_same_idempotency_key_with_signer_evidence",
+      "max_automatic_resubmissions": 1
+    },
+    {
+      "operation_id": "ak.self.actor_private_events.command.submit.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "cas_conflict",
+      "reason_code": null,
+      "visible_discriminator_fields": {
+        "response.current_entry.present": true,
+        "request.kind": "ak.account_data.set"
+      },
+      "request_inputs": [
+        "kind",
+        "payload"
+      ],
+      "response_required": [
+        "account_data_key",
+        "current_revision",
+        "current_entry"
+      ],
+      "response_schema_ref": "schemas/account-data-operations.schema.json#/$defs/actor_private_submit_conflict_response_body",
+      "client_recovery_action": "merge_account_data_with_inline_current_entry",
+      "max_automatic_resubmissions": 1
+    },
+    {
+      "operation_id": "ak.self.actor_private_events.command.submit.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "cas_conflict",
+      "reason_code": null,
+      "visible_discriminator_fields": {
+        "response.current_entry.present": false,
+        "request.kind": "ak.account_data.set"
+      },
+      "request_inputs": [
+        "kind",
+        "payload"
+      ],
+      "response_required": [
+        "account_data_key",
+        "current_revision"
+      ],
+      "response_schema_ref": "schemas/account-data-operations.schema.json#/$defs/actor_private_submit_conflict_response_body",
+      "client_recovery_action": "fetch_account_data_via_resource_get_then_recompute",
+      "max_automatic_resubmissions": 1
+    },
+    {
+      "operation_id": "ak.self.actor_private_events.command.submit.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "cas_conflict",
+      "reason_code": null,
+      "visible_discriminator_fields": {
+        "request.kind": "ak.agent.participation.set"
+      },
+      "request_inputs": [
+        "kind",
+        "payload"
+      ],
+      "response_required": [
+        "current_revision",
+        "current_selection"
+      ],
+      "response_schema_ref": "schemas/account-data-operations.schema.json#/$defs/actor_private_submit_conflict_response_body",
+      "client_recovery_action": "rebase_agent_participation_from_current_selection",
+      "max_automatic_resubmissions": 1
+    },
+    {
+      "operation_id": "ak.gate.account.erasure_request.resource.get.v1",
+      "auth_branch": "erasure_status_token",
+      "client_selected_auth_mode": "erasure_status_token",
+      "status_context": "default",
+      "error_code": "auth_expired",
+      "reason_code": "erasure_status_token_expired",
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "request_id"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "recover_erasure_read_grant_once",
+      "max_automatic_resubmissions": 1
+    },
+    {
+      "operation_id": "ak.self.actor_private_events.command.submit.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "push_route_inline_registration_required",
+      "visible_discriminator_fields": {
+        "request.kind": "ak.device.push_route"
+      },
+      "request_inputs": [
+        "kind",
+        "payload"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "require_caller_explicit_push_route_operation",
+      "max_automatic_resubmissions": 0
+    },
+    {
+      "operation_id": "ak.peer.mimi.message.command.submit.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "dependency_missing",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "event_submission"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "retry_same_idempotency_key_with_signer_evidence",
+      "max_automatic_resubmissions": 1
+    },
+    {
+      "operation_id": "ak.gate.account.erasure_request.command.create.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "erasure_request_already_pending",
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "request_id"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "wait_for_original_erasure_application",
+      "max_automatic_resubmissions": 0
+    },
+    {
+      "operation_id": "ak.gate.account.erasure_request.command.create.v1",
+      "auth_branch": "account_handoff",
+      "client_selected_auth_mode": "account_handoff",
+      "status_context": "default",
+      "error_code": "failed_precondition",
+      "reason_code": "erasure_request_already_pending",
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "request_id"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "wait_for_original_erasure_application",
+      "max_automatic_resubmissions": 0
+    },
+    {
+      "operation_id": "ak.self.agent.action_request.command.settle.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "duplicate_conflict",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "attestation"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "read_authoritative_request_decision_before_retry",
+      "max_automatic_resubmissions": 0
+    },
+    {
+      "operation_id": "ak.peer.agent.action_request.command.settle.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "duplicate_conflict",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "attestation"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "read_authoritative_request_decision_before_retry",
+      "max_automatic_resubmissions": 0
+    },
+    {
+      "operation_id": "ak.self.agent.action_request.command.settle.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "duplicate_conflict",
+      "reason_code": "agent_request_already_approved",
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "attestation"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "read_authoritative_request_decision_before_retry",
+      "max_automatic_resubmissions": 0
+    },
+    {
+      "operation_id": "ak.peer.agent.action_request.command.settle.v1",
+      "auth_branch": "http_signature",
+      "client_selected_auth_mode": "http_signature",
+      "status_context": "default",
+      "error_code": "duplicate_conflict",
+      "reason_code": "agent_request_already_approved",
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "attestation"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "read_authoritative_request_decision_before_retry",
+      "max_automatic_resubmissions": 0
+    },
+    {
+      "operation_id": "ak.gate.account.erasure_request.command.recover.v1",
+      "auth_branch": "body_recover_proof",
+      "internal_condition": "missing_application",
+      "client_selected_auth_mode": "none",
+      "status_context": "default",
+      "error_code": "not_found",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "request_id"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "stop_polling_with_outcome_unconfirmed",
+      "max_automatic_resubmissions": 0
+    },
+    {
+      "operation_id": "ak.gate.account.erasure_request.command.recover.v1",
+      "auth_branch": "body_recover_proof",
+      "internal_condition": "expired_or_foreign_holder",
+      "client_selected_auth_mode": "none",
+      "status_context": "default",
+      "error_code": "not_found",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "request_id"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "stop_polling_with_outcome_unconfirmed",
+      "max_automatic_resubmissions": 0
+    },
+    {
+      "operation_id": "ak.gate.account.erasure_request.resource.get.v1",
+      "auth_branch": "erasure_status_grant",
+      "internal_condition": "missing_or_expired_retention",
+      "client_selected_auth_mode": "erasure_status_grant",
+      "status_context": "default",
+      "error_code": "not_found",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "request_id"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "stop_polling_with_outcome_unconfirmed",
+      "max_automatic_resubmissions": 0
+    },
+    {
+      "operation_id": "ak.gate.account.device_pairing.command.claim_code.v1",
+      "auth_branch": "session_grant",
+      "internal_condition": "expired_code",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "not_found",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "pairing_code"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "abort_pairing_claim_without_resubmission",
+      "max_automatic_resubmissions": 0
+    },
+    {
+      "operation_id": "ak.gate.account.device_pairing.command.claim_code.v1",
+      "auth_branch": "session_grant",
+      "internal_condition": "foreign_or_consumed_code",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "not_found",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "pairing_code"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "abort_pairing_claim_without_resubmission",
+      "max_automatic_resubmissions": 0
+    },
+    {
+      "operation_id": "ak.gate.account.device_pairing.command.approve.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "duplicate_conflict",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "device_pairing_request_id",
+        "authorize_event"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "reconcile_existing_pairing_approval_without_resigning",
+      "max_automatic_resubmissions": 0
+    },
+    {
+      "operation_id": "ak.gate.account.recovery_completion_grant.command.issue.v1",
+      "auth_branch": "account_handoff",
+      "client_selected_auth_mode": "account_handoff",
+      "status_context": "default",
+      "error_code": "reauthentication_required",
+      "reason_code": "proof_invalid",
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "transaction_id",
+        "accepted_device_possession_proof"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "cas_replace_expired_recovery_pop_only",
+      "max_automatic_resubmissions": 1
+    },
+    {
+      "operation_id": "ak.gate.account.recovery_completion_grant.command.issue.v1",
+      "auth_branch": "account_handoff",
+      "client_selected_auth_mode": "account_handoff",
+      "status_context": "default",
+      "error_code": "reauthentication_required",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "transaction_id",
+        "accepted_device_possession_proof"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "require_fresh_interactive_reauthentication",
+      "max_automatic_resubmissions": 0
+    },
+    {
+      "operation_id": "ak.self.account.read.viewer.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "protected_resource",
+      "error_code": "account_locked",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "halt_automatic_requests_until_account_unlocked",
+      "max_automatic_resubmissions": 0
+    },
+    {
+      "operation_id": "ak.gate.account.session_grant.command.issue.v1",
+      "auth_branch": "account_handoff",
+      "client_selected_auth_mode": "account_handoff",
+      "status_context": "session_issuance_or_refresh",
+      "error_code": "account_locked",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "halt_session_issuance_until_account_unlocked",
+      "max_automatic_resubmissions": 0
+    },
+    {
+      "operation_id": "ak.self.account.read.viewer.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "protected_resource",
+      "error_code": "account_deactivated",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "prompt_explicit_account_reactivation_or_erasure",
+      "max_automatic_resubmissions": 0
+    },
+    {
+      "operation_id": "ak.gate.account.session_grant.command.issue.v1",
+      "auth_branch": "account_handoff",
+      "client_selected_auth_mode": "account_handoff",
+      "status_context": "session_issuance_or_refresh",
+      "error_code": "account_deactivated",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [],
+      "response_required": [],
+      "response_schema_ref": "schemas/http-problem-details.schema.json",
+      "client_recovery_action": "prompt_explicit_account_reactivation_or_erasure",
+      "max_automatic_resubmissions": 0
+    }
+  ]
 }

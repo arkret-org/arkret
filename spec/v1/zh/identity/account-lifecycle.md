@@ -69,7 +69,7 @@ grant、owner/admin/StreamCommit-signing/recovery authority、设备授权或 PC
 
 Account Authority 必须使用 holder-bound handoff；普通 OAuth token、OIDC `id_token`、refresh token 或 browser cookie 不能直接成为 Arkret registration authority。固定流程如下：
 
-1. 客户端只向 `POST /_arkret/gate/account/authentication-handoffs` 提交 OIDC code exchange proof 与 RFC 9449 DPoP；这是 current-v1 唯一 authorization-code consumer。Account Authority 验 issuer/client/redirect/nonce/PKCE 与账号绑定并返回最多 1 hour 的 opaque `account_handoff_grant` 与 deployment-local `account_subject`；外部 OP callback 的 `state` 由实际持有 redirect transaction 的客户端验证，只有 Account Authority 自己持有该 transaction 时才由它权威验证。handoff 本身不是 SessionGrant、没有 refresh 语义，不能直接访问 `/_arkret/self/*`；其闭合权限集固定为：`ak.gate.account.read.onboarding.v1`（仅限本账号、本 bearer、同 holder 的只读对账，注册已消费时仅保留至原始到期、撤销后不得读取，与可消费命令权分开判定）、`ak.gate.account.identity_creation.command.abandon.v1`（直接单步提交放弃）、`ak.gate.account.command.register.v1`、`ak.gate.account.device_pairing.command.create.v1`、`ak.gate.account.session_grant.command.issue.v1` 与 `ak.gate.account.recovery_completion_grant.command.issue.v1`。`stage_device_pairing` 与 `finalize_device_pairing` 在列，是因为已绑定账号的新设备尚无 accepted-device signer，只有当前可配对的 Bound 账号、合法 audience 与匹配 holder DPoP 可暂存与绑定目标证明（[`../crypto-media/device-lifecycle.md` §2.1.1](../crypto-media/device-lifecycle.md)）；不得把仅供恢复的 deactivated handoff、注册租约或只读 onboarding 例外扩权为配对或会话凭据。`abandon_identity_creation` 在列，是因为 PCR 从未 accepted 时用户没有 principal，不可能有绑定 principal 的 session grant 来承载它。对已绑定账号，`account_handoff` 只有在调用方同时证明 accepted device 私钥持有且 origin current-device gate 返回 `allow` 时才能换取 Standard SessionGrant；仅窃取账号因子、handoff 与旧 `device_id` 必须得到零 grant。deployment policy 允许 reactivation 时，fresh account auth MAY 为 `deactivated` 原账号返回 `binding.state=bound` 的 recovery candidate handoff，但该 handoff 本身不改变 account status，普通 issue/register/device_pairing.create/refresh 仍必须 `account_deactivated`；只有 §3 的 recovery-completion operation 可消费完整 PCR recovery closure 并原子恢复账号。policy deny 时 handoff 创建即返回 `account_deactivated` 且零恢复写入。
+1. 客户端只向 `POST /_arkret/gate/account/authentication-handoffs` 提交 OIDC code exchange proof 与 RFC 9449 DPoP；这是 current-v1 唯一 authorization-code consumer。Account Authority 验 issuer/client/redirect/nonce/PKCE 与账号绑定并返回最多 1 hour 的 opaque `account_handoff_grant` 与 deployment-local `account_subject`；外部 OP callback 的 `state` 由实际持有 redirect transaction 的客户端验证，只有 Account Authority 自己持有该 transaction 时才由它权威验证。handoff 本身不是 SessionGrant、没有 refresh 语义，不能直接访问 `/_arkret/self/*`；其闭合权限集固定为：`ak.gate.account.read.onboarding.v1`（仅限本账号、本 bearer、同 holder 的只读对账，注册已消费时仅保留至原始到期、撤销后不得读取，与可消费命令权分开判定）、`ak.gate.account.identity_creation.command.abandon.v1`（直接单步提交放弃）、`ak.gate.account.command.register.v1`、`ak.gate.account.device_pairing.command.create.v1`、`ak.gate.account.session_grant.command.issue.v1`、`ak.gate.account.recovery_completion_grant.command.issue.v1` 与 `ak.gate.account.erasure_request.command.create.v1`（仅限已绑定且处于 deactivated 或 soft_logged_out 的账号，须通过新鲜认证与持钥核验，不恢复账号）。`stage_device_pairing` 与 `finalize_device_pairing` 在列，是因为已绑定账号的新设备尚无 accepted-device signer，只有当前可配对的 Bound 账号、合法 audience 与匹配 holder DPoP 可暂存与绑定目标证明（[`../crypto-media/device-lifecycle.md` §2.1.1](../crypto-media/device-lifecycle.md)）；不得把仅供恢复的 deactivated handoff、注册租约或只读 onboarding 例外扩权为配对或会话凭据。`abandon_identity_creation` 在列，是因为 PCR 从未 accepted 时用户没有 principal，不可能有绑定 principal 的 session grant 来承载它。对已绑定账号，`account_handoff` 只有在调用方同时证明 accepted device 私钥持有且 origin current-device gate 返回 `allow` 时才能换取 Standard SessionGrant；仅窃取账号因子、handoff 与旧 `device_id` 必须得到零 grant。deployment policy 允许 reactivation 时，fresh account auth MAY 为 `deactivated` 原账号返回 `binding.state=bound` 的 recovery candidate handoff，但该 handoff 本身不改变 account status，普通 issue/register/device_pairing.create/refresh 仍必须 `account_deactivated`；只有 §3 的 recovery-completion operation 可消费完整 PCR recovery closure 并原子恢复账号。policy deny 时 handoff 创建即返回 `account_deactivated` 且零恢复写入。
 `binding.state="bound"` 后不得进入 identity onboarding，也不得从一个巨型 UI 状态机直接猜 continuation。客户端必须先执行不产生远程副作用的本地证据规范化：等待 account-scoped secure-store hydration 完成，验证 account/principal/device/key 一致性，仅从当前 transaction 输入删除已证明过期或 terminal 的临时 checkpoint；跨账号材料、长期 key、多个有效 candidate 与 storage error 只能隔离到 diagnostics，不得静默修剪成“无设备”。输出闭合为：
 
 - `ReturningDevice`：恰有一个与 bound exact AccountId 匹配且 private/public key 自证一致的 accepted-device candidate；
@@ -138,7 +138,7 @@ reconciliation 重算的是服务端 phase、合法目标与所需材料，不�
 
 本流程只有两个 protocol terminal outcome：(a) `binding=bound` / lease `completed` 且首个 session、device 与 recovery-material gate 均完成，此时进入 Ready；(b) 用户显式完成 `abandon_provisional_identity`，旧 reservation 进入不可继续的 tombstone，随后必须以新 handoff 开始一个新流程。handoff/lease 过期、busy、网络结果不确定、命令失败、缺少 Recovery Key 和本地/服务器矛盾都不是成功终态；它们分别进入重新认证、等待后重算、刷新 snapshot、补充原 Key/显式放弃或 fail-closed 修复分支。任何分支恢复后都从上述五类事实重新计算，不得从旧 UI step 继续。
 
-持有尚未到原始 `expires_at` 且未撤销的 handoff 的客户端 MUST 通过 `ak.gate.account.read.onboarding.v1` 取得封闭的 `AccountOnboardingState`。这里的只读 reconciliation authority 在成功的 register 已消费 handoff 后仍持续到该 handoff 的原始 expiry：服务端 MUST 只允许同一 bearer、同一 DPoP holder 读取同一 handoff/account 的 durable projection，使 response loss 能观察 `account_bound` / `completed`；除本节规定的已完成 register 精确结果重读外，该 consumed handoff 不再授权任何 command、session issuance 或另一 principal。过期、撤销或未知 handoff 必须拒绝。其 `goal` 恰为 `{goal:"complete_identity"}`。删除 abandonment challenge 后不存在服务端待确认的放弃子状态；客户端仅在用户显式选择后冻结本次放弃 intent，完成新鲜认证，再发送唯一放弃命令。自动 reconciliation 不得发起该动作。
+持有尚未到原始 `expires_at` 且未撤销的 handoff 的客户端 MUST 通过 `ak.gate.account.read.onboarding.v1` 取得封闭的 `AccountOnboardingState`。当 `binding.state == "bound"` 时，响应 MUST 携带空委托世代前缀 `current_endpoint_auth_bundle`（`capability_certificates` 固定为空数组，不含任何既有设备列表，非 `bound` 分支禁止携带），供新配对候选设备从 `principal_id`（SCID）离线验证本账号当前真实 `device_generation` 后一次性构造 `create.v1` 的 `candidate_pop`。这里的只读 reconciliation authority 在成功的 register 已消费 handoff 后仍持续到该 handoff 的原始 expiry：服务端 MUST 只允许同一 bearer、同一 DPoP holder 读取同一 handoff/account 的 durable projection，使 response loss 能观察 `account_bound` / `completed`；除本节规定的已完成 register 精确结果重读外，该 consumed handoff 不再授权任何 command、session issuance 或另一 principal。过期、撤销或未知 handoff 必须拒绝。其 `goal` 恰为 `{goal:"complete_identity"}`。删除 abandonment challenge 后不存在服务端待确认的放弃子状态；客户端仅在用户显式选择后冻结本次放弃 intent，完成新鲜认证，再发送唯一放弃命令。自动 reconciliation 不得发起该动作。
 
 **DID 首次发布的 frozen-reservation barrier（normative）**：Account Authority MUST 在首次向 DID registry 或 method-native log 提交任何 publication 请求之前，于同一原子步骤中验证当前 live `identity_creation_lease`、匹配 `identity_creation_lease_id`、`fence`、holder、reservation 与根控制证明，并冻结 `principal_id`、`did`、完整 canonical `principal_registration_anchor` bytes 及其 digest。缺少 live lease、lease 已过期、`identity_creation_lease_id`/`fence` 不匹配或 holder 不一致的 holder-originated command MUST 在任何 registry I/O 之前 fail closed 且零写入；在 registry I/O 完成之后再检查 lease 不构成该前置条件的替代，因为已发生的外部副作用不可撤销。
 
@@ -350,18 +350,17 @@ factor 时，current DID control proof 才可作为附加分支；该分支必�
     "station_id": "ak:did_core:webvh:zStation"
   },
   "principal_control_realm_id": "ak:realm:AZCGyNJicm4u8jUY2OGd52Dj8JvlbxtGx3rDYQWAMPGe",
-  "binding_version": 1,
+  "binding_revision": 1,
   "status_sequence": 7,
   "previous_account_status_record_id": "ak:account_status_record:Abbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
   "status": "suspended",
   "reason_code": "abuse_review",
   "issued_at": "2026-04-26T00:00:00.000Z",
   "proof": {
-    "kind": "detached_jws",
     "verification_method": "did:webvh:zGtABZixoZZ3m4cFx3E65LCmg:auth.example#account-status-key",
     "payload_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "created_at": "2026-04-26T00:00:00.000Z",
-    "jws": "a..b"
+    "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
   }
 }
 ```
@@ -377,12 +376,12 @@ Account Authority 的本地 issuer ledger 是该 `account_id` 的唯一 lifecycl
 2. successor MUST 对 `(account_authority_id,account_id)` current head 做 CAS，且 `status_sequence=current+1`、`previous_account_status_record_id=current.account_status_record_id`。同 request identity + 同 canonical intent exact replay 返回首次 bytes；异 intent 返回 `duplicate_conflict` 且零写入。
 3. account row、immutable record、transition audit 与传播 outbox MUST 原子提交。record identity 是 `0x01 || SHA-256(JCS(closed unsigned core))` 的 canonical Base64URL typed token；unsigned core 是除 `account_status_record_id` 与 `proof` 外的全部 record 字段。
 4. `proof` context 固定为 `ak.account_status_record_proof.v1`；proof payload digest 覆盖同一 unsigned core，`proof.verification_method` 必须受 `account_authority_id` 控制。
-5. `binding_version` 只能随已接受 account binding 单调推进；同 version 不同 principal authority/PCR tuple 是 fork，较低 version 是 rollback。Account Authority 不得在 binding 尚未权威提交时签 record。
+5. `binding_revision` 只能随已接受 account binding 单调推进；同 revision 不同 principal authority/PCR tuple 是 fork，较低 revision 是 rollback。Account Authority 不得在 binding 尚未权威提交时签 record。
 
 Account Authority 向 Station 复制状态的唯一写 operation 是 `ak.peer.account_status.command.submit.v1`（`POST /_arkret/peer/account-status`）。request 只携 exact signed record；下游 fanout 同样只携原签 `record`，MUST NOT 附带此前接收方的回执、重建、重签或改变 record bytes。发送方须为每个目标独立验证并持久化返回的回执。
 
-- receiver MUST 验证 RFC 9421 transport、record id/digest/proof、Account Authority 历史 key、exact account/principal/binding tuple，并以 `(account_authority_id,account_id)` 持久化单调 replica。**分类的唯一比较基线是该 key 的 durable replica head（normative）**：receiver MUST NOT 用「该 `status_sequence` 上已存的历史行」作基线，否则本地保留了多少历史这一纯 retention 决策会改变同一份 request bytes 的 typed 结果。按下表分类，低于 head 的序号恒为 stale，其余先判 binding version、再判 sequence，首个命中的分支即结论：
-  - `submitted.status_sequence >= head.status_sequence` 且 `submitted.binding_version < head.binding_version`：`failed_precondition` + `account_status_binding_rollback`。该判定先于同序及更高序号的其他分支，避免 rollback binding 从 advance 分支被写入。
+- receiver MUST 验证 RFC 9421 transport、record id/digest/proof、Account Authority 历史 key、exact account/principal/binding tuple，并以 `(account_authority_id,account_id)` 持久化单调 replica。**分类的唯一比较基线是该 key 的 durable replica head（normative）**：receiver MUST NOT 用「该 `status_sequence` 上已存的历史行」作基线，否则本地保留了多少历史这一纯 retention 决策会改变同一份 request bytes 的 typed 结果。按下表分类，低于 head 的序号恒为 stale，其余先判 `binding_revision`、再判 sequence，首个命中的分支即结论：
+  - `submitted.status_sequence >= head.status_sequence` 且 `submitted.binding_revision < head.binding_revision`：`failed_precondition` + `account_status_binding_rollback`。该判定先于同序及更高序号的其他分支，避免 rollback binding 从 advance 分支被写入。
   - 无 durable head 时：`status_sequence=1` 是 genesis，accepted；`status_sequence>1` 返回 `dependency_missing` 与 `required_status_sequence=1`。
   - `submitted.status_sequence == head.status_sequence + 1`：predecessor 精确等于 `head.account_status_record_id` 才 advance；不等则 `failed_precondition` + `account_status_record_fork`。
   - `submitted.status_sequence == head.status_sequence`：record id 相同是 `duplicate`（幂等 terminal ack，零写入）；record id 不同是 `failed_precondition` + `account_status_record_fork`。
@@ -393,10 +392,10 @@ Account Authority 向 Station 复制状态的唯一写 operation 是 `ak.peer.ac
 - 每份 `AccountStatusReceipt` 闭合绑定 `receipt_id`、account-status record id/digest、Account Authority、account、status_sequence、receiver 与 accepted_at；proof context 固定为 `ak.account_status_replication_receipt_proof.v1`。它只证明该 receiver 已 durable replicated exact record，不授予签发 authority。
 - HTTP 200 的三种结果均须回显请求记录的 account_id、account_status_record_id、status_sequence。accepted 与 duplicate 必须携带完整 receipt 和与请求相同的 current_account_status_record_id、current_status_sequence，禁止 required_status_sequence。可携带 barrier 类型的 barrier_cursor 和 pending_destination_count，传播为 not_required 或 complete 时待处理数只能省略或为零。erasure_pending 在两条成功路径返回前均须确保持久化擦除执行意图。每次请求必须重新按耐久 head 裁决，不得借 HTTP 缓存回放已过期的成功或遗留未完成的幂等预留。旧序号返回 409 failed_precondition，reason_code 为 account_status_record_stale。
 - dependency_missing 禁止 receipt、barrier_cursor 和 pending_destination_count，propagation_state 必须为 not_required。必填的 required_status_sequence 从 1 起且严格小于请求序号。值为 1 时禁止两个 current 字段，否则必须同时返回本地 head 的标识和序号，且 current_status_sequence 加一等于所需序号。
-- record_digest 为完整原签 AccountStatusRecord（含 account_status_record_id 和 AA proof）的 JCS 字节 SHA-256，以 sha256: 加小写十六进制表示。回执 proof 必含 verification_method、created_at、payload_digest 和 jws，禁止 domain、audience、proof_purpose 与 signature。payload_digest 覆盖移除 proof 后的八字段 JCS。proof.created_at 等于 accepted_at，verification_method 控制者为 receiver_id。发送方与中继按 accepted_at 的接收者历史 assertionMethod 验证上述 context 绑定对象的 JCS 签名，不以记录 issued_at 选钥。
+- record_digest 为完整原签 AccountStatusRecord（含 account_status_record_id 和 AA proof）的 JCS 字节 SHA-256，以 sha256: 加小写十六进制表示。回执 proof 必含 verification_method、created_at、payload_digest 和裸 64 字节 Ed25519 signature，禁止 domain、audience、proof_purpose 与 jws。payload_digest 覆盖移除 proof 后的八字段 JCS。proof.created_at 等于 accepted_at，verification_method 控制者为 receiver_id。发送方与中继按 accepted_at 的接收者历史 assertionMethod 验证上述 context 绑定对象的 JCS 签名，不以记录 issued_at 选钥。
 - `Idempotency-Key` 必填并进入 HTTP Message Signature transcript。Scope 是 `(Source-Service-ID,Destination-Service-ID,Idempotency-Key)`；同 key 不同 canonical body MUST `duplicate_conflict`。`accepted | duplicate` 是该 receiver 的 terminal ack；本协议不存在 `pending_commit`。
 - HTTP 必须使用 RFC 9421 Message Signature，覆盖 method、target URI、authority、`Content-Digest`、Source/Destination service DID、Source/Destination trust domain 与 `Idempotency-Key`。Outer signature 只认证 transport caller，不替代 Account Authority record proof。
-- receiver 遇 gap 或需要 freshness observation 时使用 `ak.peer.account_status.read.resolve.v1`（`POST /_arkret/peer/account-status/resolve`）向 Account Authority 取得最多 128 条从 `from_status_sequence` 开始的原始连续 records。响应按 `status_sequence` 升序；`has_more=true` 时给出 `next_status_sequence`。未知、无关系或无权 caller 必须在读取 ledger 前以 operation 注册的 non-enumerating outcome 拒绝。
+- receiver 遇 gap 或需要 freshness observation 时使用 `ak.peer.account_status.read.resolve.v1`（`POST /_arkret/peer/account-status/resolve`）向 Account Authority 取得最多 128 条从 `from_status_sequence` 开始的原始连续 records。响应按 `status_sequence` 升序，属性顺序将分页游标 `next_status_sequence` 置于 `has_more` 之前；当且仅当 `has_more=true` 时携带 `next_status_sequence`。未知、无关系或无权 caller 必须在读取 ledger 前以 operation 注册的 non-enumerating outcome 拒绝。
 
 首个接收 Station 从自身已持久化的 account session/device/KeyPackage/to-device/push-route、principal locator，以及引用该 exact AccountId 的 Realm membership 确定**实际受影响 Station 集合**，建立有界 durable outbox，并对每个目标复用上述 operation 的 receipted fanout 分支。集合只包含已经持有或即将持有该账号状态的服务；不得按相同 `principal_id` 扩大广播给无关 federation peer。每个目标按 `(account_authority_id,account_id,destination_id,account_status_record_id)` 去重；ack 后完成该目标义务，失败按 bounded exponential backoff 重试并让出调度槽公平轮转。全部应投目标义务必须耐久保存或从固定索引完整重建，不得按后续缩小的关系集合丢弃；第 257 个及以后健康目标不得因慢站饥饿。只有全部应投目标取得终局回执才能结束 partial。Outbox 必须有按 account/record/target 的唯一键、每 account 同时活跃调度的目标槽上限 256（不是受影响目标集合上限）、每目标同时只推进最早未确认的一条状态更新。队列满不得阻断本地撤权，重启后从耐久义务恢复调度。传播回执只证明记录接收，不证明成员处置或密码学排除完成。不得跳过 predecessor、`deactivated` 或 `erasure_pending` 屏障，目标缺 gap 时先 resolve/补齐再提交后继。
 
@@ -576,43 +575,20 @@ Account Authority 不新增第二条私有 peer erase command。它发布 `erasu
 
 ### 8.1 用户自助擦除入口（normative）
 
-用户本人发起账号擦除的唯一客户端 operation 是 `ak.gate.account.erasure_request.command.create.v1`
-（`POST /_arkret/gate/account/erasure-requests`）。该入口由 Account Authority 在 gate 面
-直接受理（gate 面服务方与客户端路由规则见
-[`../sync/service-http-binding.md` §2.1.2](../sync/service-http-binding.md)），它只做
-的三件事——鉴权、durable 记录擦除意图、触发本节既有的 `erasure_pending` 签发流程——
-全部落在 Account Authority 内部，不存在跨服务移交：`erasure_pending` record 的签发者、
-状态转换合法性判定与进入前置 fanout 的编排方本来就是 Account Authority，受理与签发同侧，
-因此不出现"受理已 durable 而签发悬于另一服务"的中间态。它不创建第二套擦除语义，受理
-本身也不直接签发 AccountStatusRecord——按 §3，holder 自助请求只能提交 authenticated
-transition command，record 的签发者 MUST 是 Account Authority。
+`POST /_arkret/gate/account/erasure-requests` 是唯一创建入口（`ak.gate.account.erasure_request.command.create.v1`）。调用前在会话之外安全保存账号、请求号与原持有者密钥引用。请求体仅含 `request_id`。活跃、软登出或暂停账号使用仍有效的 SessionGrant 与 DPoP，已停用或软登出账号也可使用用途允许的账号交接凭据与 DPoP。Account Authority 在自己的账本核验当前状态、持有者、用途和近期高风险认证，普通会话尚未过期不足以放行。缺证或超窗返回 `reauthentication_required`，零写入。
 
-**认证新鲜度的归属（normative）**：需要 fresh 高风险动作认证的操作 MUST 由 Account
-Authority 直接受理，认证新鲜度由 Account Authority 本地判定——它是唯一掌握 recent
-login、WebAuthn、recovery key 事实的一方。Station MUST NOT 依据 session grant
-introspection 或本地会话状态自行判定或近似认证新鲜度：introspection 响应刻意不投影
-`auth_time` 或认证 proof kind，这是有意的闭合设计，任何试图在 Station 侧绕过该
-闭合、重建新鲜度判定的做法都 MUST 视为协议违规。
+按账号串行处理。在具备披露资格的前提下，先以签发方、账号、请求号查原件。同持有者同规范意图恢复原申请，同号异体返回 `409 duplicate_conflict`，禁止换钥取回。异号遇到待决申请返回 `409 failed_precondition` 与原因 `erasure_request_already_pending`。已签发 `erasure_pending` 后禁止再次受理。首次受理原子冻结原持有者公钥指纹、申请、撤回窗和保留终点，返回 `202` 与 `application`、`read_grant`。申请只证明受理。每张票只用于原申请，绑定原持有者和本服务，过期时间不得晚于保留终点。无撤回窗时受理与签发在同一事务完成。
 
-- **请求与受理（normative）**：请求体是 closed object，只携带 `request_id` 幂等身份
-  （schema 见 [`account-operations.schema.json`](../../artifacts/schemas/account-operations.schema.json)
-  的 `account_request_erasure_request_body` / `account_request_erasure_response_body`）。成功响应是
-  **受理确认**：它只证明意图已 durable 记录，既不表示 `erasure_pending`
-  AccountStatusRecord 已签发，更不表示物理擦除完成。完成状态 MUST 经既有 account-status
-  查询面（`ak.self.account.read.viewer.v1` 的 account lifecycle state、
-  `ak.self.account.stream.subscribe.v1` 的 account-aggregate delta）观察；物理完成由本节既有
-  的 erasure receipt 表征。客户端与服务端 MUST NOT 把本操作的成功响应解释为 record 签发或
-  擦除完成的证据。
-- **高风险动作认证（normative）**：Account Authority MUST 把本操作作为高风险动作处理，
-  要求 fresh 高风险动作认证（recent login、WebAuthn、recovery key 或部署等价机制，与 §10
-  的认证要求同族）；认证强度、风控检查与冷却期属部署治理，本节不规定具体时长。session
-  不满足部署策略时 MUST 返回 `reauthentication_required` 且零写入，不得记录意图。
-- **幂等（normative）**：同一 `request_id` 的 exact replay MUST 返回首次记录的同一受理
-  outcome（含原 `recorded_at`），MUST NOT 产生第二条意图；同 `request_id` 不同 canonical
-  bytes MUST `duplicate_conflict` 且零写入。`request_id` 不同而本账号已存在 record 尚未签发
-  的 live 擦除意图时 MUST `failed_precondition`，`reason_code="erasure_request_already_pending"`。
-  `erasure_pending` record 一经签发，§8 的进入前置 fanout 已在同一状态事务撤销 session
-  grant，后续请求在认证层以 `account_erased` 失败。
+`POST /_arkret/gate/account/erasure-requests/recover`（`ak.gate.account.erasure_request.command.recover.v1`）不需要旧会话。按以下顺序执行，前四步失败均返回 `401 unauthenticated` 且不查询申请。
+
+1. 闭合解析 `account_erasure_recover_request_body` 并核对 `purpose = erasure_request_recover`。
+2. 比对本地配置的 `target_service_id`。
+3. 取随附的规范无填充 Base64URL Ed25519 公钥，验签 `UTF8("ak.account_erasure_recover_proof.v1" + LF) || JCS({purpose, target_service_id, account_id, request_id, issued_at})`。签名为无填充 Base64URL 裸 64 字节。不得以读票或 DPoP 替代。
+4. 要求 `issued_at - 30000ms <= now < issued_at + 60000ms`。
+5. 按 RFC 7638 从该公钥的 OKP JWK 计算 `cnf_jkt`，按本签发方、已验账号、该指纹和已验请求号查找。未命中或 `now >= retention_expires_at` 一律 `404 not_found`。成功返回 `200`、原申请和新只读票，禁止重建申请或延长任何窗口。客户端遇未命中停止自动轮询，保留原请求号并标为结果未确认。
+
+`GET /_arkret/gate/account/erasure-requests/{request_id}`（`ak.gate.account.erasure_request.resource.get.v1`）使用 `Authorization: DPoP <erasure_status_token>` 与同钥 DPoP。先核票绑定与请求证明，保留期届满不再披露。仅票过期时返回 `401 auth_expired` 和 `erasure_status_token_expired`，每次查询最多自动找回一次。返回原申请、进度和零至多张按存储边界核验的原签回执。只有所有适用边界均已完成才可报告 `completed`。
+
 - **撤回窗口（normative）**：不可逆点是 Account Authority 签发 `erasure_pending`
   AccountStatusRecord，而不是本操作的受理。Account Authority MAY 在受理与签发之间设置撤回
   窗口；窗口时长与是否存在属部署治理，可以是零。配置窗口时受理 outcome MUST 携带
@@ -621,10 +597,7 @@ introspection 或本地会话状态自行判定或近似认证新鲜度：intros
   规则 3 的 terminal 语义生效，任何撤回 MUST fail closed。v1 不为撤回定义独立的 wire
   operation；部署如提供撤回窗口，其撤回面（部署治理）的效力 MUST 终结于 record 签发，
   MUST NOT 以任何形式复活已签发的 record。
-- **进入条件**：本操作只接受 current status 为 `active` / `soft_logged_out` / `suspended`
-  的请求；current status 由 Account Authority 本地判定，它是 account status 的真相源，
-  无需向其它服务取证。`locked` / `deactivated` / `erasure_pending` 下 session grant 已按
-  §3 矩阵失效，请求在认证层以对应状态码失败。受理后 Account Authority 签发的 record、
+- 受理后 Account Authority 签发的 record、
   传播、异步执行与回执完全复用 §8 既有流程；record 的 `reason_code` SHOULD 表达触发来源
   （如 `gdpr_request`）。
 
@@ -647,9 +620,9 @@ introspection 或本地会话状态自行判定或近似认证新鲜度：intros
   必填 requested_scope 的摘要与创世四元组作为 immutable 出生身份承诺保留，不物化 Realm grant，也不构成终身授权上界。主人可在同一 Agent DID／PCR 原签新的 key authorization 明示新增范围。旧 key 与旧 session 的签署上界保持原值；新 scope 走 fresh issue，refresh 只继承或收窄。当前主人权限、Realm policy、participation 与动作门继续独立执行。
   两条流必须同站原子提交。失败不留下声明或 Agent，提交前列表、读取、key 授权和会话签发均不可用。
   complete 后通用视图分离 lifecycle、readiness、presence。readiness 仅以 `runtime_key_missing` 表示缺少有效 runtime key。
-- **Pause**(`ak.self.agent.pause`，经原账号站 `ak.self.events.command.submit.v1` 单 Event 分支提交):保留 agent identity、`accountability_grant`、`agent_key_authorize`、capability grants 的 durable state。Pause Event 是写入 Agent PCR `agent_status` 的 controller-only state-changing Event，接纳事务 MUST 核验目标流为该 Agent PCR、已验证 current controller delegation 写权限及登记的 `agent_status` current 合同（仅允许 `active -> paused`，仅凭通用 submit 调用资格不得放行）；该 lifecycle payload 不携带 `expected_commit_id`，也不得在 Event 顶层增加 checkpoint。Auth Server MUST 拒绝新 agent session grant；已签发 session token MUST 在独立于 session TTL、且 MUST ≤ 60 秒的 pause revocation freshness window（见 [`key-management.md` §3.6.1](./key-management.md)）内通过 introspection、status check、revocation list 或等价机制 fail closed。实现 MAY 选择同步 revocation 或每次资源访问强制 status 重查，但 MUST NOT 把该窗口放宽到 session 最大 TTL，也 MUST NOT 仅依赖自然过期继续接受 paused agent token。Pending action requests SHOULD 标 `awaiting_resume`。
-- **Resume**(`ak.self.agent.resume`，经原账号站 `ak.self.events.command.submit.v1` 单 Event 分支提交):只检查目标流为该 Agent PCR、current controller 写权限、Agent 非 terminal、controller/accountability parent gate 以及该 lifecycle Event 登记的 `agent_status` current 接纳合同及 `expected_status="paused"` 前置；通过即可 `paused -> active`。key、session、capability、target Realm policy/membership、KeyPackage 和 MLS 就绪是实际动作时独立 AND gate，不得因缺少 child authority 拒绝 resume。恢复不重发 grant、不复活 revoked key、leave membership 或旧 session；Sidecar desired/effective 状态从 current facts 重算。
-- **Deactivate**(`ak.self.agent.deactivate`，经原账号站 `ak.self.events.command.submit.v1` 单 Event 分支提交):terminal state。controller 在单 Event 分支只提交恰好一个 `ak.self.agent.deactivate` lifecycle Event（仅允许 `active | paused -> deactivated`，controller-only）；其 accepted StreamCommit 形成 parent lifecycle write barrier，并机械使全部 child runtime key、session、capability grant、KeyPackage、presence 与未来 submission ineffective。客户端不得提交逐 key/grant revocation bundle，服务端也不得把 cleanup 成功当作接受 lifecycle Event 的前置。runtime endpoint、pending action、Sidecar desired access、membership/MLS removal 与 recovery-backup pruning MAY 异步幂等清理，但 terminal authority 不可因此恢复；远端、introspection 与 cache MUST 在 ≤60 秒 freshness 上界内 fail closed。历史 child Event 保留审计，显式 revoke 只用于 parent 非 terminal 时的定点撤销。
+- **Pause**(`ak.agent.pause`，经原账号站 `ak.self.events.command.submit.v1` 单 Event 分支提交):保留 agent identity、`accountability_grant`、`agent_key_authorize`、capability grants 的 durable state。Pause Event 是写入 Agent PCR `agent_status` 的 controller-only state-changing Event，接纳事务 MUST 核验目标流为该 Agent PCR、已验证 current controller delegation 写权限及登记的 `agent_status` current 合同（仅允许 `active -> paused`，仅凭通用 submit 调用资格不得放行）；该 lifecycle payload 不携带 `expected_commit_id`，也不得在 Event 顶层增加 checkpoint。Auth Server MUST 拒绝新 agent session grant；已签发 session token MUST 在独立于 session TTL、且 MUST ≤ 60 秒的 pause revocation freshness window（见 [`key-management.md` §3.6.1](./key-management.md)）内通过 introspection、status check、revocation list 或等价机制 fail closed。实现 MAY 选择同步 revocation 或每次资源访问强制 status 重查，但 MUST NOT 把该窗口放宽到 session 最大 TTL，也 MUST NOT 仅依赖自然过期继续接受 paused agent token。Pending action requests SHOULD 标 `awaiting_resume`。
+- **Resume**(`ak.agent.resume`，经原账号站 `ak.self.events.command.submit.v1` 单 Event 分支提交):只检查目标流为该 Agent PCR、current controller 写权限、Agent 非 terminal、controller/accountability parent gate 以及该 lifecycle Event 登记的 `agent_status` current 接纳合同及 `expected_status="paused"` 前置；通过即可 `paused -> active`。key、session、capability、target Realm policy/membership、KeyPackage 和 MLS 就绪是实际动作时独立 AND gate，不得因缺少 child authority 拒绝 resume。恢复不重发 grant、不复活 revoked key、leave membership 或旧 session；Sidecar desired/effective 状态从 current facts 重算。
+- **Deactivate**(`ak.agent.deactivate`，经原账号站 `ak.self.events.command.submit.v1` 单 Event 分支提交):terminal state。controller 在单 Event 分支只提交恰好一个 `ak.agent.deactivate` lifecycle Event（仅允许 `active | paused -> deactivated`，controller-only）；其 accepted StreamCommit 形成 parent lifecycle write barrier，并机械使全部 child runtime key、session、capability grant、KeyPackage、presence 与未来 submission ineffective。客户端不得提交逐 key/grant revocation bundle，服务端也不得把 cleanup 成功当作接受 lifecycle Event 的前置。runtime endpoint、pending action、Sidecar desired access、membership/MLS removal 与 recovery-backup pruning MAY 异步幂等清理，但 terminal authority 不可因此恢复；远端、introspection 与 cache MUST 在 ≤60 秒 freshness 上界内 fail closed。历史 child Event 保留审计，显式 revoke 只用于 parent 非 terminal 时的定点撤销。
 - **Controller lifecycle 传播**:Controller 进入 `deactivated` / `suspended` 时，其 accountable Agents 的 active sessions MUST 通过本节 revocation 链失效，后续 agent session grant MUST fail closed。Accountability grant 失效同样使 agent 进入 ineligible 状态。
 - **Controller Realm membership 传播**：Agent 不能作为无主 effective member 留在 Collaboration Realm。controller 不再处于 Agent binding 所钉定的 exact join Event generation 时，所有对应 Agent 的 Event authoring、capability、delivery、KeyPackage 与 MLS active membership立即 fail closed；不等待 cleanup。canonical Agent member current state 只由实际 initiator签名的 Event 改写；服务端不得合成 Agent leave，controller 重新加入也不自动恢复旧 Agent binding。`agent_membership_cascade` 的 typed exact-set 模型目前没有正式 self-submit closed-union 入口，v1 不能承诺 self leave 原子 batch、第三方 durable cleanup intent 或其 outcome；任何这样的未登记提交都 MUST fail closed，直到正式协议另行裁决。
 

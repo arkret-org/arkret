@@ -697,7 +697,7 @@ def route_contract_errors(rows):
         elif method == "POST":
             collection = (kind in {"command", "exchange"} and
                           action in {"create", "issue", "provision", "send", "submit"} and
-                          (tail.endswith("s") or tail == "configuration"))
+                          tail.endswith("s"))
             if not collection and tail != action.replace("_", "-"):
                 yield f"{name}: explicit POST path must end in the registered action"
         if surface in {"self", "peer"}:

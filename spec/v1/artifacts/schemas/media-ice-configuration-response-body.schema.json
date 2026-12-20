@@ -94,6 +94,16 @@
   "$defs": {
     "ice_server": {
       "type": "object",
+      "x-arkret-external-literal-object": {
+        "specification": "W3C WebRTC 1.0 RTCIceServer",
+        "anchor": "https://www.w3.org/TR/webrtc/#rtciceserver-dictionary",
+        "external_properties": [
+          "urls",
+          "username",
+          "credential"
+        ],
+        "reason": "W3C WebRTC RTCIceServer dictionary literals urls/username/credential are external; credential_type remains snake_case Arkret-owned."
+      },
       "required": [
         "urls"
       ],

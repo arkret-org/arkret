@@ -1,9 +1,32 @@
-"""Finite protocol models. A failing transition reports a shortest trace."""
+"""Finite protocol models, bounded safety exploration, and fair-liveness search."""
 from collections import deque
 import json
 from pathlib import Path
 
+from .fairness import (
+    SEARCH_LIMIT,
+    VERIFIED_NO_COUNTEREXAMPLE,
+    Edge,
+    FairLassoTrace,
+    FiniteFailureTrace,
+    search,
+    verify_counterexample,
+)
+
 ARTIFACTS = Path(__file__).resolve().parents[2] / "spec/v1/artifacts"
+
+__all__ = [
+    "ARTIFACTS",
+    "SEARCH_LIMIT",
+    "VERIFIED_NO_COUNTEREXAMPLE",
+    "Edge",
+    "FairLassoTrace",
+    "FiniteFailureTrace",
+    "artifact",
+    "explore",
+    "search",
+    "verify_counterexample",
+]
 
 
 def artifact(path):

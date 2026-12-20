@@ -110,7 +110,7 @@ Actor 是不同 actor，生命周期与治理路径完全分离：
 | `accountable_principal_ids` | 指向 controller principal，显式 `ak.identity.accountability_grant` | Realm Profile 不得携此字段。按各自创建原件及当前管理关系核验，不使用账号 accountability grant。 |
 | Runtime credential | Runtime 本地生成 key 并出具目标绑定 PoP；主人设备通过 `ak.self.events.command.submit.v1` 原签并提交 `ak.agent.key.authorize` | 管理调用使用 Service 签名。Bot 使用独立控制方法和 Device，轻量 Ghost 由受管桥接网关代发，widget 另用 §17 的 scoped token。 |
 | Session 路径 | `POST /_arkret/gate/account/session-grants` + `proof.proof_kind="agent_key_proof"` | Realm Bot、桥接网关与 Ghost 均无 SessionGrant，不借普通 Account 或个人 Agent 登录；Service、control 与 Device 凭据互斥，各按实际操作验独立权限，业务仍核当前安装、grant、双 gate 与 Device generation |
-| 撤销 | 经 `ak.self.events.command.submit.v1` 提交 `ak.self.agent.pause` / 单一 `ak.self.agent.deactivate` lifecycle Event；terminal parent gate 使 child authority ineffective，cleanup 非前置 | 安装／业务 grant 撤销阻断对应 scope 的新业务；owner／governance gate、Device 撤销、代次重置与独立恢复许可分别执行；不因卸载抹掉身份或历史，也不隐式恢复业务 |
+| 撤销 | 经 `ak.self.events.command.submit.v1` 提交 `ak.agent.pause` / 单一 `ak.agent.deactivate` lifecycle Event；terminal parent gate 使 child authority ineffective，cleanup 非前置 | 安装／业务 grant 撤销阻断对应 scope 的新业务；owner／governance gate、Device 撤销、代次重置与独立恢复许可分别执行；不因卸载抹掉身份或历史，也不隐式恢复业务 |
 | Realm policy | Realm policy MUST 单独允许 Agent（`ak.profile.agent_provisioning.v1`） | Realm policy MUST 单独允许 Applet base Bot-only（`ak.profile.applet_service.v1`）；Ghost Actor / portal bridge 需额外声明 `ak.profile.applet_bridge.v1` |
 
 **Realm policy MUST 至少能分别控制 Agent、Bot 与 Applet/Ghost provenance**：部署可以禁止用户创建或使用 Agent，同时允许管理员安装 Applet Bot/Ghost Actor，也可以反向配置；这些类别不得被合并为一个不可区分的 "automation allowed" 开关。
@@ -452,7 +452,7 @@ Arkret Station 向 Applet 的 base_url 仅交付管理材料，包括按 §7.3.2
       },
       "proof": {
         "verification_method": "did:webvh:z2dmjZ8r7L4nP2vXkBqM9wTyHfJgRdN3sV6cKuYi5oXtAeB1Z:alice.example#device-1",
-        "jws": "eyJhbGciOiJFZDI1NTE5In0..c2lnbmF0dXJl"
+        "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       }
     }
   ]

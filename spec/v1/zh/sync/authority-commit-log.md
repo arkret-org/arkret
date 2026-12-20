@@ -221,6 +221,8 @@ Watch 交接 MUST 保留全部已写 selector 的 durable current，包括带 re
 
 content-history §10.1的scope恢复私有账本必须随合法Realm handoff完整导入：稳定I／nonce、pending及原终局、首次来源／历史methods、永久endpoint fence、各episode临时业务屏障与交付去重记录。新方须在激活前实际验证导入；历史proof保持原字节，新方只能以当前任期签独立fresh交付确认。公开handoff链不代替逐目标native import；缺项不得激活或伪报完成。本义务不改变§8.1／§8.2的交接资格，不迁Human／用户管理Agent PCR或Direct。
 
+同理，G0 持久维护的 `(controller_actor_id, realm_id, request_event_id)` 统一 Agent 动作请求终态裁决账本（同时包含 `approved` 与 `closed_expired` 两类终态，对应 `agent_action_request_decision` current state）MUST 纳入 `RealmAuthorityHandoff` 的 `private_state`（计入 `private_state_digest`）完整移交 G1，并由 G1 在签署 acceptance 与激活前逐条验真导入，确保 G1 激活后既不会遗忘 `approved`／`closed_expired` 终态，也不会将已结请求误判为 `never_written`。`G0 -> G1` 交接在途期间，H 在收口本地待办或重发过期结算（`agent.action_request.command.settle.v1`）前 MUST 等待 G1 激活完毕，并对当前 G 先执行 `current_state.read.exact` 回读确认（见 [`../authz/constraint-schema.md` §9.2.6](../authz/constraint-schema.md#926-三种审批形状的边界normative)）。
+
 新 generation 在每条已有 stream 上的第一个 Commit 必须以前一 generation 导入的该 stream final head 为 predecessor。旧方在 handoff 生效后永久拒绝新写；新方在未完整导入前不得启动。
 
 ### 8.1 PCR 治理归属与交接资格（normative）

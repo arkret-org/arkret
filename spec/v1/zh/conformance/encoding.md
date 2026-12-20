@@ -104,6 +104,8 @@ Event、StreamCommit、handoff 与 snapshot 的 ID 都从各自 canonical body
 
 仅 `StreamCommit`、`RealmStateSnapshot` 及合法 `RealmAuthorityHandoff` 的新旧两签这四个域统一使用重算并验证的无自身 ID、无本对象签名的核心摘要（由完整类型化 ID 唯一确定算法与摘要），签名信封继续承诺域、算法、方法、时间与该摘要，禁止双算法猜测。所有 [detached object 签名](../../artifacts/schemas/detached-object-signature.schema.json) 的线路对象均只携带 `verification_method`、`created_at`、`signature`。验证方按宿主确定 `context`，以 `Ed25519` 为 `signature_algorithm`，按各域规定的唯一投影或接受转录重建 `signed_digest`。其它域不得据此删除自身的 ID。
 
+**签名算法与编码载体双射及固定五步离线判定优先级（normative）**：v1 锁死 **Ed25519 $\iff$ 裸 64 字节无填充 Base64URL `signature`（`^[A-Za-z0-9_-]{85}[AQgw]$`，严禁携带 `jws`）** 与 **受限硬件/WebCrypto `ES256` $\iff$ RFC 7797 `b64:false` detached `jws`（严禁携带 `signature`）** 的双向唯一绑定。任何离线签名验证器 MUST 按固定顺序判定并报告错误：`1. schema_violation -> 2. unsupported_signature_algorithm -> 3. signature_carrier_mismatch -> 4. key_purpose_mismatch -> 5. signature_verification_failed`，不得随输入形态漂移错误分类。
+
 跨 stream 的协调只经由已提交引用与显式补偿 Event：不存在共享 root、共享 position，也不存在隐含的跨 stream
 原子提交。Realm 与每个 Sidecar 各自独立，两条 stream 的位置之间没有可比较关系。
 
@@ -276,13 +278,13 @@ Arkret 自有时刻使用 UTC 毫秒 spelling；时间只用于展示、过期�
 ## 8. Cursor
 
 Cursor 是签发服务端可验证的不透明 continuation token。v1 core 只使用 stateful opaque handle 形态：wire body
-是 `{v, cursor_kind, issued_at, expires_at, h}`，`h` 由签发服务端解析成它绑定的
+是 `{v, cursor_kind, issued_at, expires_at, h}`（`v` 与 `h` 为 [`cursor.schema.json`](../../artifacts/schemas/cursor.schema.json) 精确路径登记的高频 URL/Query 紧凑传输键，同步录入 `canonical-lexeme-registry.json` 结构词表，不构成其它普通 JSON 对象使用单字母属性名的先例），`h` 由签发服务端解析成它绑定的
 `(account_id, device_id, filter_digest, cursor_kind, positions, target?, expiry)`——**句柄查表本身就是完整性检查**，
 没有内联 MAC 或签名可验。字段 schema 与 TTL 硬上限的唯一 canonical 数值定义点是
 [`cursor.schema.json`](../../artifacts/schemas/cursor.schema.json)，本节不重复数值。客户端不得解析 cursor 来
 推导 position。Cursor 不是 authority、Commit 或 snapshot 的替代品。
 
-签发服务在 base64url 编码前按[通用 Wire 上限](scalability-constraints.md#2-通用-wire-上限)检查完整 canonical JSON 的 UTF-8 字节数。接收服务去除 `ak:cursor:` 前缀，先对无填充 base64url 后缀执行有界长度预检，再在解析 JSON 或忽略私有字段前检查实际解码字节数。超过上限按 [client-sync §12.2](../sync/client-sync.md#122-校验流程-normative) 的第一阶段返回 `param_invalid`／`invalid_cursor`。
+签发服务在 base64url 编码前按[通用 Wire 上限](scalability-constraints.md#2-通用-wire-上限)检查完整 canonical JSON 的 UTF-8 字节数。接收服务去除 `ak:cursor:` 前缀，先对无填充 base64url 后缀执行有界长度预检，再在解析 JSON 或忽略私有字段前检查实际解码字节数。超过上限按 [client-sync §12.2](../sync/client-sync.md#122-校验流程-normative) 的第一阶段返回 `param_invalid`／`cursor_invalid`。
 
 **cursor 的适用面（normative）**：v1 只有两处用 cursor——account 聚合流的续传（`cursor_kind=stream`）与列表分页，
 外加写后读屏障（`cursor_kind=barrier`）。**单条 stream 的扫描不用 cursor**：治理 Station 在每条 stream 上给出严格

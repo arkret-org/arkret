@@ -49,9 +49,10 @@
           "const": true
         },
         "expected_server_revision": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991,
+          "$ref": "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal",
+          "not": {
+            "const": "9223372036854775807"
+          },
           "description": "Compare-and-set precondition against the accepted per-key revision. A mismatch MUST be rejected with cas_conflict and MUST NOT be stored; the revision counter is a high-water mark that never goes backwards, so a stale offline retry cannot resurrect a superseded value. This is the Station-maintained monotone per-key counter of the server_revision_cas merge on the account-private face. It is a different mechanism from the shared face’s scalar expected_commit_id (StreamCommitId) and carries a different name so the two can never be compared against each other."
         }
       },
@@ -157,7 +158,7 @@
     },
     "actor_profile_update_payload": {
       "type": "object",
-      "description": "Actor Profile patch payload. resolution and every resolution.* descendant path are reducer-managed projections of the PCR resolution current state. principal_id and actor_kind are create-locked by ak.profile.create: zh/discovery/profiles-presence.md section 2.3 decides which principal a profile is for at create, and nothing said an update could not move it, so this surface could rebind a profile to another principal or retype a user as an agent. All three are forbidden here; the object-specific forbidden path set is machine-indexed in registry/reducer-managed-path-registry.json.",
+      "description": "Actor Profile patch payload. resolution and every resolution.* descendant path are reducer-managed projections of the PCR resolution current state. principal_id and actor_kind are create-locked by ak.actor_profile.create: zh/discovery/profiles-presence.md section 2.3 decides which principal a profile is for at create, and nothing said an update could not move it, so this surface could rebind a profile to another principal or retype a user as an agent. All three are forbidden here; the object-specific forbidden path set is machine-indexed in registry/reducer-managed-path-registry.json.",
       "required": [
         "actor_profile_id",
         "patch"
@@ -415,7 +416,7 @@
     },
     "agent_deactivate_payload": {
       "type": "object",
-      "description": "Payload for the single terminal ak.self.agent.deactivate Event. The lifecycle current state is addressed only by the complete account ActorId in envelope.actor_id using the registered canonical composite subject; the Agent principal is derived from envelope.actor_id and the controller from envelope.executed_by, so the payload carries no agent or controller coordinate mirror. executed_by and its paired authorization_ref are mandatory for this kind under the registered event-kind admission rule. At the accepted StreamCommit covering this Event, every verifier mechanically AND-gates all subordinate Agent runtime-key authorizations, sessions, pairing handles, capability grants, KeyPackages, presence and future submissions on lifecycle=active. Historical child Events remain auditable; explicit child revokes are not prerequisites and are reserved for targeted revocation while the Agent is non-terminal. The lifecycle state witness is sufficient transition evidence for every derived ineffective child.",
+      "description": "Payload for the single terminal ak.agent.deactivate Event. The lifecycle current state is addressed only by the complete account ActorId in envelope.actor_id using the registered canonical composite subject; the Agent principal is derived from envelope.actor_id and the controller from envelope.executed_by, so the payload carries no agent or controller coordinate mirror. executed_by and its paired authorization_ref are mandatory for this kind under the registered event-kind admission rule. At the accepted StreamCommit covering this Event, every verifier mechanically AND-gates all subordinate Agent runtime-key authorizations, sessions, pairing handles, capability grants, KeyPackages, presence and future submissions on lifecycle=active. Historical child Events remain auditable; explicit child revokes are not prerequisites and are reserved for targeted revocation while the Agent is non-terminal. The lifecycle state witness is sufficient transition evidence for every derived ineffective child.",
       "required": [
         "transition",
         "expected_status",
@@ -550,8 +551,8 @@
         "expected_control_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
-        "endpoint_capability_cert": {
-          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_cert"
+        "endpoint_capability_certificate": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_certificate"
         }
       },
       "additionalProperties": false
@@ -883,7 +884,7 @@
     },
     "agent_pause_payload": {
       "type": "object",
-      "description": "Payload for ak.self.agent.pause. The status current state is keyed by the complete account ActorId in envelope.actor_id using the registered canonical composite subject and moves from active to paused; the Agent principal is derived from envelope.actor_id and the controller from envelope.executed_by, so the payload carries no agent or controller coordinate mirror. executed_by and its paired authorization_ref are mandatory for this kind under the registered event-kind admission rule. Authorization is evaluated against the current authority-committed state; the reducer accepts the transition only under the accepted current authority-committed results.",
+      "description": "Payload for ak.agent.pause. The status current state is keyed by the complete account ActorId in envelope.actor_id using the registered canonical composite subject and moves from active to paused; the Agent principal is derived from envelope.actor_id and the controller from envelope.executed_by, so the payload carries no agent or controller coordinate mirror. executed_by and its paired authorization_ref are mandatory for this kind under the registered event-kind admission rule. Authorization is evaluated against the current authority-committed state; the reducer accepts the transition only under the accepted current authority-committed results.",
       "required": [
         "transition",
         "expected_status",
@@ -907,7 +908,7 @@
     },
     "agent_resume_payload": {
       "type": "object",
-      "description": "Payload for ak.self.agent.resume. The status current state is keyed by the complete account ActorId in envelope.actor_id using the registered canonical composite subject; the Agent principal is derived from envelope.actor_id and the controller from envelope.executed_by, so the payload carries no agent or controller coordinate mirror. executed_by and its paired authorization_ref are mandatory for this kind under the registered event-kind admission rule. Authorization is evaluated against the current authority-committed state, and reducers re-check controller, agent, key, capability, Realm policy, and accountability grant against the accepted current authority-committed results before returning the agent to active. Sidecar desired membership is derived afterward and is not carried in this payload.",
+      "description": "Payload for ak.agent.resume. The status current state is keyed by the complete account ActorId in envelope.actor_id using the registered canonical composite subject; the Agent principal is derived from envelope.actor_id and the controller from envelope.executed_by, so the payload carries no agent or controller coordinate mirror. executed_by and its paired authorization_ref are mandatory for this kind under the registered event-kind admission rule. The target must be the Agent PCR. Require current controller write authority, a nonterminal Agent and a valid controller/accountability parent gate. Resume grants no child authority. Independently check keys, sessions, capabilities, Realm policy and membership, KeyPackage and MLS readiness at action time. Sidecar desired membership is derived afterward and is not carried in this payload.",
       "required": [
         "transition",
         "expected_status",
@@ -3191,15 +3192,145 @@
         "pairing_proof_context": {
           "$ref": "./device-pairing.schema.json#/$defs/pairing_proof_context"
         },
-        "account_generation_cert": {
-          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/account_generation_cert"
+        "account_generation_certificate": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/account_generation_certificate"
         },
-        "endpoint_capability_cert": {
-          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_cert"
+        "endpoint_capability_certificate": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_certificate"
         }
       },
       "additionalProperties": false,
       "allOf": [
+        {
+          "if": {
+            "properties": {
+              "authorization_binding_kind": {
+                "const": "registration_anchor"
+              }
+            },
+            "required": [
+              "authorization_binding_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "account_generation_certificate"
+            ],
+            "properties": {
+              "authorized_by": {
+                "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+              },
+              "authorized_device_generation": {
+                "const": 1
+              },
+              "scopes": {
+                "$ref": "./applet-package.schema.json#/$defs/non_empty_string_array"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "applet_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "endpoint_capability_certificate"
+                  ]
+                },
+                {
+                  "required": [
+                    "expected_control_commit_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "expected_device_commit_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "pairing_challenge_transcript_digest"
+                  ]
+                },
+                {
+                  "required": [
+                    "pairing_proof_context"
+                  ]
+                },
+                {
+                  "required": [
+                    "recovery_session_id"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "authorization_binding_kind": {
+                "const": "pcr_recovery"
+              }
+            },
+            "required": [
+              "authorization_binding_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "account_generation_certificate",
+              "recovery_session_id"
+            ],
+            "properties": {
+              "authorized_by": {
+                "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+              },
+              "authorized_device_generation": {
+                "minimum": 2
+              },
+              "scopes": {
+                "$ref": "./applet-package.schema.json#/$defs/non_empty_string_array"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "applet_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "endpoint_capability_certificate"
+                  ]
+                },
+                {
+                  "required": [
+                    "expected_control_commit_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "expected_device_commit_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "pairing_challenge_transcript_digest"
+                  ]
+                },
+                {
+                  "required": [
+                    "pairing_proof_context"
+                  ]
+                }
+              ]
+            }
+          }
+        },
         {
           "if": {
             "properties": {
@@ -3213,13 +3344,111 @@
           },
           "then": {
             "required": [
+              "endpoint_capability_certificate",
               "pairing_challenge_transcript_digest",
-              "pairing_proof_context"
-            ]
-          },
-          "else": {
+              "pairing_proof_context",
+              "expires_at"
+            ],
+            "properties": {
+              "authorized_by": {
+                "$ref": "./common-ids.schema.json#/$defs/device_id"
+              },
+              "authorized_device_generation": {
+                "minimum": 1
+              },
+              "expires_at": {
+                "$ref": "./time.schema.json#/$defs/timestamp"
+              },
+              "scopes": {
+                "$ref": "./applet-package.schema.json#/$defs/non_empty_string_array"
+              }
+            },
             "not": {
               "anyOf": [
+                {
+                  "required": [
+                    "account_generation_certificate"
+                  ]
+                },
+                {
+                  "required": [
+                    "applet_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "expected_control_commit_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "expected_device_commit_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "recovery_session_id"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "authorization_binding_kind": {
+                "const": "reconfirmation"
+              }
+            },
+            "required": [
+              "authorization_binding_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "endpoint_capability_certificate",
+              "expires_at"
+            ],
+            "properties": {
+              "authorized_by": {
+                "$ref": "./common-ids.schema.json#/$defs/device_id"
+              },
+              "authorized_device_generation": {
+                "minimum": 2
+              },
+              "expires_at": {
+                "$ref": "./time.schema.json#/$defs/timestamp"
+              },
+              "device_signature": {
+                "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
+              },
+              "scopes": {
+                "$ref": "./applet-package.schema.json#/$defs/non_empty_string_array"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "account_generation_certificate"
+                  ]
+                },
+                {
+                  "required": [
+                    "applet_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "expected_control_commit_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "expected_device_commit_id"
+                  ]
+                },
                 {
                   "required": [
                     "pairing_challenge_transcript_digest"
@@ -3228,6 +3457,11 @@
                 {
                   "required": [
                     "pairing_proof_context"
+                  ]
+                },
+                {
+                  "required": [
+                    "recovery_session_id"
                   ]
                 }
               ]
@@ -3247,15 +3481,21 @@
           },
           "then": {
             "required": [
+              "applet_id",
               "expires_at",
               "scopes",
-              "applet_id",
               "expected_control_commit_id",
               "expected_device_commit_id"
             ],
             "properties": {
+              "authorized_by": {
+                "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+              },
+              "authorized_device_generation": {
+                "minimum": 1
+              },
               "expires_at": {
-                "type": "string"
+                "$ref": "./time.schema.json#/$defs/timestamp"
               },
               "scopes": {
                 "$ref": "#/$defs/applet_managed_device_scopes"
@@ -3265,80 +3505,22 @@
               "anyOf": [
                 {
                   "required": [
-                    "recovery_session_id"
+                    "account_generation_certificate"
+                  ]
+                },
+                {
+                  "required": [
+                    "endpoint_capability_certificate"
                   ]
                 },
                 {
                   "required": [
                     "pairing_challenge_transcript_digest"
                   ]
-                }
-              ]
-            }
-          },
-          "else": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "applet_id"
-                  ]
                 },
                 {
                   "required": [
-                    "expected_control_commit_id"
-                  ]
-                },
-                {
-                  "required": [
-                    "expected_device_commit_id"
-                  ]
-                }
-              ]
-            },
-            "properties": {
-              "scopes": {
-                "$ref": "./applet-package.schema.json#/$defs/non_empty_string_array"
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "authorization_binding_kind": {
-                "const": "reconfirmation"
-              }
-            },
-            "required": [
-              "authorization_binding_kind"
-            ]
-          },
-          "then": {
-            "required": [
-              "expires_at",
-              "endpoint_capability_cert"
-            ],
-            "properties": {
-              "expires_at": {
-                "$ref": "./time.schema.json#/$defs/timestamp"
-              },
-              "authorized_device_generation": {
-                "minimum": 2
-              },
-              "authorized_by": {
-                "$ref": "./common-ids.schema.json#/$defs/device_id"
-              },
-              "device_signature": {
-                "type": "string",
-                "pattern": "^[A-Za-z0-9_-]{86}$"
-              }
-            },
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "account_generation_cert"
+                    "pairing_proof_context"
                   ]
                 },
                 {
@@ -3415,9 +3597,10 @@
           "$ref": "#/$defs/timestamp"
         },
         "expected_server_revision": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991,
+          "$ref": "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal",
+          "not": {
+            "const": "9223372036854775807"
+          },
           "description": "This is the Station-maintained monotone per-key counter of the server_revision_cas merge on the account-private face. It is a different mechanism from the shared face’s scalar expected_commit_id (StreamCommitId) and carries a different name so the two can never be compared against each other."
         },
         "registration_intent_digest": {
@@ -3456,9 +3639,10 @@
           "$ref": "#/$defs/timestamp"
         },
         "expected_server_revision": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991,
+          "$ref": "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal",
+          "not": {
+            "const": "9223372036854775807"
+          },
           "description": "This is the Station-maintained monotone per-key counter of the server_revision_cas merge on the account-private face. It is a different mechanism from the shared face’s scalar expected_commit_id (StreamCommitId) and carries a different name so the two can never be compared against each other."
         },
         "registration_intent_digest": {
@@ -3521,8 +3705,8 @@
           "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest",
           "description": "canonical_digest of the replacement ak.device.authorize payload object, using the Realm live digest suite."
         },
-        "account_generation_cert": {
-          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/account_generation_cert"
+        "account_generation_certificate": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/account_generation_certificate"
         }
       },
       "additionalProperties": false,
@@ -5243,12 +5427,7 @@
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
         "next_epoch": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
-          "not": {
-            "enum": [
-              "0"
-            ]
-          }
+          "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal"
         },
         "covers_key_access_revision": {
           "description": "Unsigned 64-bit monotonic key-access revision covered by this Commit. It is a counter, not a digest.",
@@ -5970,8 +6149,8 @@
             }
           ]
         },
-        "recovery_policy_cert": {
-          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/recovery_policy_cert"
+        "recovery_policy_certificate": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/recovery_policy_certificate"
         }
       },
       "additionalProperties": false,
@@ -6026,7 +6205,7 @@
           "else": {
             "not": {
               "required": [
-                "recovery_policy_cert"
+                "recovery_policy_certificate"
               ]
             }
           }
@@ -6201,7 +6380,7 @@
     },
     "profile_realm_override_payload": {
       "type": "object",
-      "description": "Realm-scoped actor profile override payload for ak.profile.realm_override. actor_profile_id is the Actor Profile being overridden; the envelope scope_ref supplies the Realm where the override applies. resolution, principal_id and actor_kind are forbidden here for the same reasons they are forbidden on the generic profile write surface -- a per-Realm override is still not a place to rebind identity; the object-specific forbidden path set is machine-indexed in registry/reducer-managed-path-registry.json.",
+      "description": "Realm-scoped actor profile override payload for ak.actor_profile.realm_override. actor_profile_id is the Actor Profile being overridden; the envelope scope_ref supplies the Realm where the override applies. resolution, principal_id and actor_kind are forbidden here for the same reasons they are forbidden on the generic profile write surface -- a per-Realm override is still not a place to rebind identity; the object-specific forbidden path set is machine-indexed in registry/reducer-managed-path-registry.json.",
       "required": [
         "actor_profile_id",
         "patch"
@@ -6967,7 +7146,7 @@
     },
     "relation_create_payload": {
       "type": "object",
-      "description": "Create or replace the Relation current value at one registered primary conflict domain. primary_conflict_domain is the signed current-state subject and MUST exactly match payload.relation's registered relation_kind/from_ref/to_ref shape. payload.relation is the closed six-field relation_definition authoring region; its optional relation.rank is the only create-time rank carrier, and materialized Relation members are forbidden. expected_commit_id is null only when the domain has never been written; after a tombstone, a new event-derived RelationId MAY replace that tombstoned value only at its exact revision. An active current value cannot be replaced by create.",
+      "description": "Create or replace the Relation current value at one registered primary conflict domain. primary_conflict_domain is the signed current-state subject and MUST exactly match payload.relation's registered relation_kind/from_ref/to_ref shape. payload.relation is the closed relation_definition authoring region (carrying optional plaintext `fields` or mutually exclusive `encrypted_fields`, with plaintext `fields` including `{}` or `null` forbidden after `ak.mls.genesis`); its optional relation.rank is the only create-time rank carrier, and materialized Relation members are forbidden. expected_commit_id is null only when the domain has never been written; after a tombstone, a new event-derived RelationId MAY replace that tombstoned value only at its exact revision. An active current value cannot be replaced by create.",
       "properties": {
         "primary_conflict_domain": {
           "$ref": "./relation.schema.json#/$defs/relation_primary_conflict_domain"
@@ -7037,13 +7216,23 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 4096
+        },
+        "encrypted_reason": {
+          "$ref": "./encrypted-envelope.schema.json",
+          "description": "MLS-encrypted replacement reason (`content_type=\"text/plain\"`), mutually exclusive with plaintext `reason`. After `ak.mls.genesis` activation, plaintext `reason` (even `\"\"` or `null`) is forbidden."
         }
+      },
+      "not": {
+        "required": [
+          "reason",
+          "encrypted_reason"
+        ]
       },
       "additionalProperties": false
     },
     "relation_tombstone_payload": {
       "type": "object",
-      "description": "Payload for ak.relation.tombstone. primary_conflict_domain is the signed current-state subject; relation_id MUST equal the current value's id at that domain, and expected_commit_id MUST equal its exact revision. The transition is irreversible for that RelationId. When supplied, reason is retained on the Event and is not copied into the materialized Relation object.",
+      "description": "Payload for ak.relation.tombstone. primary_conflict_domain is the signed current-state subject; relation_id MUST equal the current value's id at that domain, and expected_commit_id MUST equal its exact revision. The transition is irreversible for that RelationId. When supplied, `reason` or mutually exclusive `encrypted_reason` is retained on the Event and is not copied into the materialized Relation object; after `ak.mls.genesis` activation, plaintext `reason` (including `\"\"` or `null`) is forbidden.",
       "required": [
         "primary_conflict_domain",
         "expected_commit_id",
@@ -7063,13 +7252,23 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 4096
+        },
+        "encrypted_reason": {
+          "$ref": "./encrypted-envelope.schema.json",
+          "description": "MLS-encrypted tombstone reason (`content_type=\"text/plain\"`), mutually exclusive with plaintext `reason`. Retained on the Event only; plaintext `reason` (even `\"\"` or `null`) is forbidden after `ak.mls.genesis`."
         }
+      },
+      "not": {
+        "required": [
+          "reason",
+          "encrypted_reason"
+        ]
       },
       "additionalProperties": false
     },
     "relation_update_payload": {
       "type": "object",
-      "description": "Relation patch payload. primary_conflict_domain is the signed current-state subject; relation_id MUST equal the current value's id at that domain, and expected_commit_id MUST equal its exact revision. relation_kind/from_ref/to_ref are create-locked because they define the subject; changing them requires an explicit tombstone followed by create. effective_scope and every effective_scope.* descendant path remain reducer-managed.",
+      "description": "Relation patch payload. primary_conflict_domain is the signed current-state subject; relation_id MUST equal the current value's id at that domain, and expected_commit_id MUST equal its exact revision. relation_kind/from_ref/to_ref are create-locked because they define the subject; changing them requires an explicit tombstone followed by create (or same-origin ak.relation.replace). `encrypted_fields` supports whole-envelope replacement or `$op=\"unset\"` only (never sub-path patching), and after `ak.mls.genesis` activation any plaintext `fields` path (even `{}` or `null`) is forbidden. effective_scope and every effective_scope.* descendant path remain reducer-managed.",
       "required": [
         "primary_conflict_domain",
         "expected_commit_id",
@@ -7115,8 +7314,93 @@
                   "pattern": "^to_ref(?:\\.|$)"
                 }
               }
+            },
+            {
+              "propertyNames": {
+                "pattern": "^(?:rank|fields(?:\\.[a-z][a-z0-9_]{0,63})*|encrypted_fields)$"
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "encrypted_fields"
+                ],
+                "not": {
+                  "properties": {
+                    "encrypted_fields": {
+                      "type": "object",
+                      "required": [
+                        "$op"
+                      ],
+                      "properties": {
+                        "$op": {
+                          "const": "unset"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "then": {
+                "propertyNames": {
+                  "not": {
+                    "pattern": "^fields\\."
+                  }
+                },
+                "properties": {
+                  "fields": {
+                    "type": "object",
+                    "required": [
+                      "$op"
+                    ],
+                    "properties": {
+                      "$op": {
+                        "const": "unset"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              }
             }
-          ]
+          ],
+          "properties": {
+            "encrypted_fields": {
+              "oneOf": [
+                {
+                  "$ref": "./encrypted-envelope.schema.json"
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "$op",
+                    "value"
+                  ],
+                  "properties": {
+                    "$op": {
+                      "const": "set"
+                    },
+                    "value": {
+                      "$ref": "./encrypted-envelope.schema.json"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "$op"
+                  ],
+                  "properties": {
+                    "$op": {
+                      "const": "unset"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
         },
         "relation_id": {
           "$ref": "#/$defs/relation_id"
@@ -7622,6 +7906,7 @@
             },
             "ice_configuration_url": {
               "type": "string",
+              "format": "uri",
               "pattern": "^https://[^\\s]+$",
               "description": "ICE / TURN credential endpoint. Part of the section 2.1 integrity binding.",
               "x-arkret-member-role": "url"
@@ -7716,6 +8001,7 @@
         },
         "health_url": {
           "type": "string",
+          "format": "uri",
           "pattern": "^https://[^\\s]+$",
           "description": "Client pre-flight endpoint, usable only for ordering foci_preferred before a session_focus is committed. Once call_focus carries a session_focus, a connect failure MUST surface as focus unavailable and MUST NOT silently switch focus.",
           "x-arkret-member-role": "url"
@@ -8579,7 +8865,7 @@
     },
     "relation_create_object": {
       "$ref": "./relation.schema.json#/$defs/relation_definition",
-      "description": "Relation create input: the closed six-field authoring region of relation.schema.json, not the materialized object. Its optional rank is the only create-time rank carrier. See that definition for why reducer-owned members are absent."
+      "description": "Relation create input: the closed authoring region of relation.schema.json (carrying optional plaintext `fields` or mutually exclusive `encrypted_fields`), not the materialized object. Its optional rank is the only create-time rank carrier. See that definition for why reducer-owned members are absent."
     },
     "realm_governance_station_change_payload": {
       "type": "object",
@@ -9485,22 +9771,63 @@
           "call_initiate_allowed": {
             "const": false
           }
-        }
+        },
+        "required": [
+          "call_initiate_allowed"
+        ]
       },
       "then": {
         "properties": {
           "allowed_call_media": {
             "properties": {
-              "audio": {
+              "audio_enabled": {
                 "const": false
               },
-              "video": {
+              "video_enabled": {
                 "const": false
               },
-              "screen": {
+              "screen_share_enabled": {
                 "const": false
               }
             }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "allowed_call_media": {
+            "anyOf": [
+              {
+                "properties": {
+                  "audio_enabled": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "audio_enabled"
+                ]
+              },
+              {
+                "properties": {
+                  "video_enabled": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "video_enabled"
+                ]
+              },
+              {
+                "properties": {
+                  "screen_share_enabled": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "screen_share_enabled"
+                ]
+              }
+            ]
           }
         }
       }

@@ -249,12 +249,12 @@ def check_sources(event, cut):
         check_relation(kind, p, cut)
     if kind.startswith("ak.contact."):
         check_contact(event, cut["contact"])
-    if kind in ("ak.profile.update", "ak.profile.realm_override", "ak.identity.resolution.update",
+    if kind in ("ak.actor_profile.update", "ak.actor_profile.realm_override", "ak.identity.resolution.update",
                 "ak.account_data.set", "ak.read_cursor.advance", "ak.consent.replace"):
         require(cut["record_owner"] == actor, "private owner")
     if kind == "ak.identity.resolution.update":
         require(p["next"]["did"].replace("did:", "ak:did_core:", 1) == account["principal_id"], "DID binding")
-    if kind == "ak.profile.create":
+    if kind == "ak.actor_profile.create":
         require(p["object"]["principal_id"] == account["principal_id"], "profile principal")
     if kind == "ak.consent.replace":
         require(p["peer"]["actor_id"] != actor, "self consent")
@@ -344,7 +344,7 @@ def check_domain(event, cut):
                 and p["expected_list_snapshot_digest"] == cut["list_snapshot_digest"], "list predecessor")
     if kind in ("ak.realm.owner.transfer", "ak.realm.authority.reset"):
         require(p["expected_state_digest"] == cut["state_digest"], "governance predecessor")
-    if kind.startswith("ak.self.agent.") or kind == "ak.agent.key.authorize":
+    if kind in {"ak.agent.pause", "ak.agent.resume", "ak.agent.deactivate", "ak.agent.key.authorize"}:
         require(cut["pcr_owner"] == actor and cut["parent_active"] and "executed_by" in event,
                 "controller parent")
         if kind == "ak.agent.key.authorize":
@@ -353,7 +353,7 @@ def check_domain(event, cut):
                     "agent key issuer")
         else:
             valid = {"pause": {"active"}, "resume": {"paused"}, "deactivate": {"active", "paused"}}
-            require(kind == "ak.self.agent." + p["transition"] and p["expected_status"] == cut["agent_status"]
+            require(kind == "ak.agent." + p["transition"] and p["expected_status"] == cut["agent_status"]
                     and cut["agent_status"] in valid[p["transition"]], "agent lifecycle")
     if kind == "ak.agent.action_approve":
         require(datetime.fromisoformat(cut["committed_at"]) <= datetime.fromisoformat(p["expires_at"])

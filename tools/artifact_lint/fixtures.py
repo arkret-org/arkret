@@ -1146,12 +1146,12 @@ REQUIRED_DERIVED_RELATIONS: tuple[tuple[str, str, str], ...] = (
     (
         "content-bound-event-id-fixture.json",
         "ed25519_detached_jws_over_canonical_binding",
-        "case:principal_control_realm_id_is_event_derived_and_nonzero_nibble_rejected#/complete_wire_event/producer_proof/jws",
+        "case:principal_control_realm_id_is_event_derived_and_nonzero_nibble_rejected#/complete_wire_event/producer_proof/signature",
     ),
     (
         "content-bound-event-id-fixture.json",
         "ed25519_detached_jws_over_canonical_binding",
-        "case:organization_governed_pcr_genesis_derives_a_distinct_realm#/complete_wire_event/producer_proof/jws",
+        "case:organization_governed_pcr_genesis_derives_a_distinct_realm#/complete_wire_event/producer_proof/signature",
     ),
     (
         "content-bound-event-id-fixture.json",
@@ -1626,16 +1626,26 @@ def _recompute_derived_relation(
         if key_octets is None:
             wrong(detail or "the signing material carries no Ed25519 key")
             return
-        if not isinstance(output, str) or output.count(".") != 2:
-            wrong("a detached JWS MUST be the three-segment compact serialization")
+        if not isinstance(output, str):
+            wrong("proof signature output MUST be a string")
             return
-        protected_segment, payload_segment, signature_segment = output.split(".")
-        if payload_segment:
-            wrong("a detached JWS MUST carry an empty payload segment")
-            return
-        if protected_segment != base64url_text(header):
-            wrong("the compact form's protected segment is not base64url of the declared header")
-            return
+        if "." in output:
+            if output.count(".") != 2:
+                wrong("a detached JWS MUST be the three-segment compact serialization")
+                return
+            protected_segment, payload_segment, signature_segment = output.split(".")
+            if payload_segment:
+                wrong("a detached JWS MUST carry an empty payload segment")
+                return
+            if protected_segment != base64url_text(header):
+                wrong("the compact form's protected segment is not base64url of the declared header")
+                return
+        else:
+            if header_object != {"alg": "Ed25519"}:
+                wrong("bare signature carrier is permitted only for Ed25519")
+                return
+            protected_segment = base64url_text(header)
+            signature_segment = output
         signing_input = protected_segment + "." + base64url_text(
             canonical_json(inputs["binding_object"])
         )
@@ -7047,7 +7057,7 @@ def check_agent_scope_disclosure(lint: Lint, path: Path, disclosure: dict) -> No
         proof, = disclosure["proofs"]
         body = {key: value for key, value in disclosure.items() if key != "proofs"}
         digest = "sha256:" + hashlib.sha256(canonical_json(body).encode("utf-8")).hexdigest()
-        if not isinstance(disclosure["proofs"], list) or set(proof) != {"verification_method", "created_at", "jws"}:
+        if not isinstance(disclosure["proofs"], list) or set(proof) != {"verification_method", "created_at", "signature"}:
             raise ValueError("disclosure requires exactly one closed controller proof")
         if not body["issued_at"] <= proof["created_at"] < body["expires_at"]:
             raise ValueError("disclosure signature outside its presentation window")
@@ -7064,15 +7074,12 @@ def check_agent_scope_disclosure(lint: Lint, path: Path, disclosure: dict) -> No
             "verification_method": proof["verification_method"],
             "created_at": proof["created_at"],
         }
-        header, detached, encoded = proof["jws"].split(".")
-        if header != "eyJhbGciOiJFZDI1NTE5In0" or detached:
-            raise ValueError("expected detached Ed25519 JWS")
+        encoded = proof["signature"]
         signature = base64.urlsafe_b64decode(encoded + "==")
         if len(signature) != 64 or base64.urlsafe_b64encode(signature).decode().rstrip("=") != encoded:
             raise ValueError("non-canonical disclosure signature")
-        payload = base64.urlsafe_b64encode(canonical_json(binding).encode("utf-8")).rstrip(b"=")
         controller = bytes.fromhex("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a")
-        Ed25519PublicKey.from_public_bytes(controller).verify(signature, header.encode("ascii") + b"." + payload)
+        Ed25519PublicKey.from_public_bytes(controller).verify(signature, canonical_json(binding).encode("utf-8"))
     except (InvalidSignature, ValueError, KeyError, TypeError, AttributeError) as exc:
         lint.fail(path, f"Agent scope disclosure proof is invalid: {exc}")
 

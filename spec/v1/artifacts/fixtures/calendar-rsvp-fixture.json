@@ -1164,7 +1164,7 @@
       "precondition": "a continuation issued against schedule revision R1",
       "action": "resume expansion after an accepted schedule revision R2",
       "semantic_outcome": "reject",
-      "expected_reason_code": "invalid_cursor"
+      "expected_reason_code": "cursor_invalid"
     },
     {
       "name": "recurrence_dst_gap_uses_pre_transition_offset",

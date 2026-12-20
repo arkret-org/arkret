@@ -48,7 +48,7 @@ updated: 2026-07-03
   "updated_at": "2026-04-26T00:01:00Z"
 }
 ```
-字段顺序与 §2.2 表 / canonical schema property ordering 一致（…`schema`、`realm_id`、`principal_id`、`actor_kind`、`display_name`、`handle`、`agent_slug`、`avatar_blob_ref`、`accountable_principal_ids`、`profile_fields`、`created_at`、`updated_by`、`updated_at`）；`realm_id`、`updated_by` / `updated_at` 为可选字段，初始 `ak.profile.create` 后尚未发生更新时 MAY 省略。
+字段顺序与 §2.2 表 / canonical schema property ordering 一致（…`schema`、`realm_id`、`principal_id`、`actor_kind`、`display_name`、`handle`、`agent_slug`、`avatar_blob_ref`、`accountable_principal_ids`、`profile_fields`、`created_at`、`updated_by`、`updated_at`）；`realm_id`、`updated_by` / `updated_at` 为可选字段，初始 `ak.actor_profile.create` 后尚未发生更新时 MAY 省略。
 
 
 ### 2.2 标准 Profile 字段
@@ -87,14 +87,14 @@ updated: 2026-07-03
 
 轻量 Ghost 的资料来自创建和已接纳的 `ak.realm.ghost.profile.update`，状态按 `ak.realm.ghost.status.set` 维护，不使用网关 Profile。本节普通主体使用 PCR；受管 Bot（含桥接网关） 只在所属 Realm 的私有 realm_control 中持有一份 Profile，使用完整 actor_id，不携 principal_id、handle、agent_slug 或 accountability。控制方法维护私有 Profile，公开 applet_interaction 意图另验指定业务 scope 的 publish／review 及当前权限；不由每个 scope 各建一份 Profile。
 
-普通主体 Profile 初始状态通过 `ak.profile.create` Event / compatible Event 提交到 actor 的 principal control Realm。物化 Profile ID 是把该 create Event 的 `event_id` 原 token 换成 `ak:actor_profile:` 前缀后的值；`payload.object.id` MUST 省略。Event 以该 Event-derived ID 为 profile current state subject。`payload.object.principal_id` MUST 等于提交者 `actor_id`，或等于由 capability / controller policy 明确授权的目标 principal。
+普通主体 Profile 初始状态通过 `ak.actor_profile.create` Event / compatible Event 提交到 actor 的 principal control Realm。物化 Profile ID 是把该 create Event 的 `event_id` 原 token 换成 `ak:actor_profile:` 前缀后的值；`payload.object.id` MUST 省略。Event 以该 Event-derived ID 为 profile current state subject。`payload.object.principal_id` MUST 等于提交者 `actor_id`，或等于由 capability / controller policy 明确授权的目标 principal。
 
-`payload.object` 是 `actor-profile.schema.json#/$defs/actor_profile_definition`——**作者区域**，不是物化对象：`schema`、`realm_id`、`created_at`、`updated_by`、`updated_at` 由 reducer 按 [`../models/common-fields.md` §3.3](../models/common-fields.md) 的 `object_schema_identifier` / `object_realm_binding` / `object_create_time` / `object_update_actor` / `object_update_time` 产出，作者 MUST NOT 携带；`id` 与 `resolution` 同样不在作者区域。`principal_id` 与 `actor_kind` 仍是作者输入（没有任何派生能产出「这份 profile 属于哪个 principal」），但二者 **create-locked**：`ak.profile.update` 与 `ak.profile.realm_override` 的 patch 面以 `propertyNames` 拒绝它们，换主体或换种类 MUST 新建对象，不得借 update 原地重绑；`agent_slug` 与 `actor_kind` 的既有跨字段约束不变：
+`payload.object` 是 `actor-profile.schema.json#/$defs/actor_profile_definition`——**作者区域**，不是物化对象：`schema`、`realm_id`、`created_at`、`updated_by`、`updated_at` 由 reducer 按 [`../models/common-fields.md` §3.3](../models/common-fields.md) 的 `object_schema_identifier` / `object_realm_binding` / `object_create_time` / `object_update_actor` / `object_update_time` 产出，作者 MUST NOT 携带；`id` 与 `resolution` 同样不在作者区域。`principal_id` 与 `actor_kind` 仍是作者输入（没有任何派生能产出「这份 profile 属于哪个 principal」），但二者 **create-locked**：`ak.actor_profile.update` 与 `ak.actor_profile.realm_override` 的 patch 面以 `propertyNames` 拒绝它们，换主体或换种类 MUST 新建对象，不得借 update 原地重绑；`agent_slug` 与 `actor_kind` 的既有跨字段约束不变：
 
 ```json fragment
 {
   "event_id": "ak:event:AQsHmGu_9sPOyJ4aG8VlWQBp8wGGhdC-BjfAaXqrIbk-",
-  "kind": "ak.profile.create",
+  "kind": "ak.actor_profile.create",
   "realm_id": "ak:realm:ARmJMvTcKFyiF-V_8oL4mIoHfnlqERCrcgNBONtY4HQD",
   "actor_id": "ak:did_core:webvh:zBfFLx7gUhQB7dPEQCj3qeHZR",
   "created_at": "2026-04-26T00:00:00Z",
@@ -121,7 +121,7 @@ updated: 2026-07-03
   ]
 }
 ```
-Profile 后续变更通过 `ak.profile.update` Event / compatible Event 提交。该 payload 使用 `actor_profile_update_payload`；Event 使用 `payload.actor_profile_id` 与 `ak.profile.create` 共用同一 profile current state。变更字段放在 `payload.patch`，不得使用顶层 `actor` / `body` 形态：
+Profile 后续变更通过 `ak.actor_profile.update` Event / compatible Event 提交。该 payload 使用 `actor_profile_update_payload`；Event 使用 `payload.actor_profile_id` 与 `ak.actor_profile.create` 共用同一 profile current state。变更字段放在 `payload.patch`，不得使用顶层 `actor` / `body` 形态：
 
 ```json schema=schemas/event-payload.schema.json#/$defs/actor_profile_update_payload
 {
@@ -132,15 +132,15 @@ Profile 后续变更通过 `ak.profile.update` Event / compatible Event 提交�
   }
 }
 ```
-- `ak.profile.create` 初始化完整对象；`ak.profile.update` 仅携带发生变化的字段（delta 更新）
+- `ak.actor_profile.create` 初始化完整对象；`ak.actor_profile.update` 仅携带发生变化的字段（delta 更新）
 - 其他参与者的客户端 MUST 通过授权面 `ak.self.actor_profile.read.resolve.v1` 获取该 actor 的最新全局 Profile：它以共享 Collaboration Realm 的 current effective joined membership 为授权基础，逐条返回 exact signed profile Event、接纳该 Event 的 exact StreamCommit 与该 Event 所支撑的当前显示投影。服务端 MUST 验证 Event／Commit／PCR stream／authority generation 的逐字绑定，缺少覆盖 Commit 时返回 `profile_unavailable`，不得把本地缓存或 account aggregate 冒充 accepted profile。全局 profile Event 落在其 owner 的 Principal Control Realm，因此 **MUST NOT** 通过对该 actor 做 actor-scoped `ak.self.committed_event.read.scan.v1` / `.stream.subscribe` 获取（见 [`../sync/service-http-binding.md` §3.3.1.1](../sync/service-http-binding.md)）；未知 actor、无 accepted profile、非成员 actor、缺失 committed provenance 与无权调用者一律 `profile_unavailable`，不可用于探测成员关系或账号存在性
 - 客户端 MAY 缓存 Profile 并在本地查询响应中内联展示，但 MUST 自行验证返回的 exact signed Event、covering StreamCommit 及其与该 actor 和其 Principal Control Realm stream 的绑定，不得把裸 `actor_profile` 当作证据；一条 patch Event 与其 Commit 不证明完整投影、无并发或全网新鲜，证明边界见 [`../sync/service-http-binding.md` §5.1](../sync/service-http-binding.md)
 
-`ak.profile.create` 与 `ak.profile.update` 是 principal-scoped profile state。顶层 `realm_id` MUST 是该 actor 的 `principal_control_realm_id`；不得把全局 profile 更新写入任意 Collaboration Realm history（Principal Control Realm 与 Collaboration Realm 的分类见 [`models/realm-and-space.md` §2.8](../models/realm-and-space.md)）。两 kind 共写入同一 current state，登记名为 **`actor_profile`**（`current-value projection`；当前值是该 stream 上最后一个被接受的写入，次序由 `stream_position` 给出），`state_selector` 由 schema registry 派生：create 把 `envelope.event_id` retype 为 `ak:actor_profile:*`，update 使用必须逐字等于该派生 ID 的 `payload.actor_profile_id`。本段曾把它写成 `profile_create:<target_actor_profile_id>`——那是一个 create-only 的拼法，而 update 写的是同一个值；登记名只有一个，不登记别名、也不另造 create-only family。`ak.profile.update` 的可选 `payload.expected_state_digest` 按 [`../sync/current-state.md` §2](../sync/current-state.md) 的统一算法对冻结的完整 `actor_profile` value 求摘要，失配以 `failed_precondition` 零写入拒绝。
+`ak.actor_profile.create` 与 `ak.actor_profile.update` 是 principal-scoped profile state。顶层 `realm_id` MUST 是该 actor 的 `principal_control_realm_id`；不得把全局 profile 更新写入任意 Collaboration Realm history（Principal Control Realm 与 Collaboration Realm 的分类见 [`models/realm-and-space.md` §2.8](../models/realm-and-space.md)）。两 kind 共写入同一 current state，登记名为 **`actor_profile`**（`current-value projection`；当前值是该 stream 上最后一个被接受的写入，次序由 `stream_position` 给出），`state_selector` 由 schema registry 派生：create 把 `envelope.event_id` retype 为 `ak:actor_profile:*`，update 使用必须逐字等于该派生 ID 的 `payload.actor_profile_id`。本段曾把它写成 `profile_create:<target_actor_profile_id>`——那是一个 create-only 的拼法，而 update 写的是同一个值；登记名只有一个，不登记别名、也不另造 create-only family。`ak.actor_profile.update` 的可选 `payload.expected_state_digest` 按 [`../sync/current-state.md` §2](../sync/current-state.md) 的统一算法对冻结的完整 `actor_profile` value 求摘要，失配以 `failed_precondition` 零写入拒绝。
 
 ### 2.3.1 私有 Profile 字段
 
-账号自身 PCR 的 `ak.profile.create` 与 `ak.profile.update` 经 `POST /_arkret/self/events` 提交，返回原签 `StreamCommit`。外层 `event.preconditions` 为空，`executed_by`、`authorization_ref`、`applet_id` 与 `external_ref` 不得出现。create 在谱系内只接纳一次，ID 由 Event 派生。update 使用签名负载的 `expected_state_digest` 和可选 `expected_commit_id`。允许字段仅限公开展示字段（`display_name`、`handle`、`agent_slug`、`avatar_blob_ref`、`accountable_principal_ids`、`profile_fields.*`）。头像继续按公开未加密图片验收，账号读模型提供完整物化结果。
+账号自身 PCR 的 `ak.actor_profile.create` 与 `ak.actor_profile.update` 经 `POST /_arkret/self/events` 提交，返回原签 `StreamCommit`。外层 `event.preconditions` 为空，`executed_by`、`authorization_ref`、`applet_id` 与 `external_ref` 不得出现。create 在谱系内只接纳一次，ID 由 Event 派生。update 使用签名负载的 `expected_state_digest` 和可选 `expected_commit_id`。允许字段仅限公开展示字段（`display_name`、`handle`、`agent_slug`、`avatar_blob_ref`、`accountable_principal_ids`、`profile_fields.*`）。头像继续按公开未加密图片验收，账号读模型提供完整物化结果。
 
 私有 Profile 数据不再作为 PCR Event 上的 `encrypted_private_fields` 写入，而是存储在账号私密 `encrypted_account_data` 注册键 **`ak.profile.private_fields`**（`writer_authorities=["holder_event"]`、`holder_self_operations=["put","delete"]`、`deletion_mode="physical_delete"`）。解密后的明文 JSON MUST 符合 `schemas/private-profile-fields.schema.json`（`ak.schema.private_profile_fields.v1`）：闭合外层仅有 `profile_fields`，内部复用既有 Profile 用户字段约束。作者 MUST NOT 把私有明文镜像写入公开展示字段；启用恢复策略时，非墓碑写入所引用的 `mls_account_secret` 稳定 `key_ref` MUST 由每个已初始化必选恢复槽的最新核心 `KeyBackup` 覆盖；首次启用尚未初始化时按密钥管理门禁 A 拒绝（`account_data_key_not_backed_up`）。物理删除豁免该门禁。
 
@@ -148,7 +148,7 @@ Profile 后续变更通过 `ak.profile.update` Event / compatible Event 提交�
 
 用户 MAY 为特定 Realm 设置不同的显示名或头像（例如在公司 Realm 用真名，在开源项目 Realm 用昵称）：
 
-`ak.profile.realm_override` 是 Realm-scoped profile override 事件 kind，目标 Realm 由 `envelope.scope_ref.realm_id` 唯一指定，不指向 `ak:space:` 容器，也不创建 Space 级访问边界。
+`ak.actor_profile.realm_override` 是 Realm-scoped profile override 事件 kind，目标 Realm 由 `envelope.scope_ref.realm_id` 唯一指定，不指向 `ak:space:` 容器，也不创建 Space 级访问边界。
 
 该 Event 写 `actor_profile_realm_override` current state：目标 Realm 是结果作用域，selector 只取
 `payload.actor_profile_id`；value 是 canonical Event dot 标记的完整 override payload assertion set。读取方按
@@ -169,8 +169,8 @@ accepted commit 顺序折叠 patch，所得当前值仅含 `display_name`、`han
 ```
 - Realm 覆写的优先级高于全局 Profile
 - `null` 值表示使用全局 Profile 的对应字段
-- `ak.profile.realm_override` MUST 同时绑定 actor DID 与目标 Realm。若作为共享 Realm history 传播，顶层 `realm_id` 是目标 Realm，事件必须通过目标 Realm 的 membership / visibility / policy 校验；若作为 actor-private 或 principal control profile state 传播，content MUST 显式包含目标 Realm id，projection 服务只可向有权读取该 Realm profile override 的请求方披露。
-  - _Informative._ `ak.profile.realm_override` 是显示层 per-Realm 覆写，绑定同一 `principal_id`,**不提供跨 Realm 不可关联性(unlinkability)**:能同时读取同一 principal 在多个 Realm override 的请求方可关联这些化名。需要跨 Realm 不可关联的化名时，应使用 Realm-scoped pairwise DID(见 [`../overview/glossary.md`](../overview/glossary.md) 的 pairwise DID 词条),而非依赖 realm_override。
+- `ak.actor_profile.realm_override` MUST 同时绑定 actor DID 与目标 Realm。若作为共享 Realm history 传播，顶层 `realm_id` 是目标 Realm，事件必须通过目标 Realm 的 membership / visibility / policy 校验；若作为 actor-private 或 principal control profile state 传播，content MUST 显式包含目标 Realm id，projection 服务只可向有权读取该 Realm profile override 的请求方披露。
+  - _Informative._ `ak.actor_profile.realm_override` 是显示层 per-Realm 覆写，绑定同一 `principal_id`,**不提供跨 Realm 不可关联性(unlinkability)**:能同时读取同一 principal 在多个 Realm override 的请求方可关联这些化名。需要跨 Realm 不可关联的化名时，应使用 Realm-scoped pairwise DID(见 [`../overview/glossary.md`](../overview/glossary.md) 的 pairwise DID 词条),而非依赖 realm_override。
 
 ## 3. 在线状态 (Presence)
 

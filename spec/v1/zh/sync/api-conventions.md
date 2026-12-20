@@ -211,7 +211,7 @@ HTTP method 选择 MUST 服从资源语义，而不是简单照搬 `operation_id
 - `DELETE`：删除一个已知 URI 表示的资源、binding 或 slot；重复删除必须有定义良好的幂等结果。
 - `PATCH`：仅在规范显式定义 patch document 语义、冲突检测和幂等边界时使用；否则 partial update 使用 `POST` command 或 `PUT` slot replacement。
 
-因此，`ak.self.device_messages.command.send.v1` 表示“把 to-device message 批次放入目标设备短期队列”，HTTP binding 必须是 `POST /_arkret/self/device-messages`，并以 `(sender, Idempotency-Key)` 去重：该操作没有单个由 URI 标识、可完整替换的消息资源；队列删除只由 `ak.self.device_messages.command.ack.v1` 触发。`ak.self.keys.backups.resource.replace.v1` 由 path 标识单一 slot，HTTP binding MUST 使用 `PUT`。`ak.account_data.set` 与 `ak.agent.participation.set` 统一使用 `POST /_arkret/self/actor-private-events`。
+因此，`ak.self.device_messages.command.send.v1` 表示“把 to-device message 批次放入目标设备短期队列”，HTTP binding 必须是 `POST /_arkret/self/device-messages`，并以 `(sender, Idempotency-Key)` 去重：该操作没有单个由 URI 标识、可完整替换的消息资源；队列删除只由 `ak.self.device_messages.command.ack.v1` 触发。`ak.self.keys.backup.resource.replace.v1` 由 path 标识单一 slot，HTTP binding MUST 使用 `PUT`。`ak.account_data.set` 与 `ak.agent.participation.set` 统一使用 `POST /_arkret/self/actor-private-events`。
 
 ## 3. 认证
 
@@ -338,6 +338,7 @@ DPoP: <DPoP proof JWT>
 - **DPoP 签名**:DPoP proof JWT MUST 用该 grant 的 grant-binding(DPoP)key 签名，其公钥 JWK thumbprint（[RFC 7638](https://www.rfc-editor.org/rfc/rfc7638)）MUST 等于 grant metadata 的 `cnf_jkt`(Station 通过 session-grant 内省取得 `cnf_jkt`,见 §3.1 与下文)。
 - **DPoP 绑定声明**:`htm` MUST 等于请求方法、`htu` MUST 等于请求 URL、`ath` MUST 等于 base64url_no_pad(SHA-256(ASCII(所出示43字符session_grant)));这些把该 proof 钉死到「本方法 + 本 URL + 本 grant」,防跨 endpoint / 跨 grant 复用。`htu` 比对遵循 [RFC 9449](https://www.rfc-editor.org/rfc/rfc9449) §4.3,先剥离 query 与 fragment，再逐字比较经规范化的 scheme + authority + path。**外部 URI 重建**:`htu` 的 authority 是客户端看到的 gate origin。直连部署 MUST 使用请求自身的 scheme 与 authority；反向代理部署 MUST 使用静态配置的 public origin，或仅接受由受信最后一跳代理写入、并在入口清洗所有客户端同名 header 后得到的 `Forwarded` / `X-Forwarded-Host` / `X-Forwarded-Proto`。实现不得信任任意首跳转发值，也不得退化为 path-only 比对；无法可靠重建完整外部 URI 时 MUST 以 `unauthenticated` 拒绝 DPoP 出示。
 - **grant class/binding**：唯一来源是 `SessionGrantMetadata` 的issuer-ledger exact内省。`standard/human_device`必须有真实accepted device_binding；`standard/agent_runtime`绑定完整Agent account、verification_method和current active agent_key_authorization_event_id，不得注入假Device；`recovery_session/recovery_candidate_device`最长15分钟、不可refresh/upgrade、无accepted device_binding且只执行闭合恢复operation。原grant不能在完成后原地变级，须独立Standard签发。资源Station MUST重验分支、当前Device/Agent/主人资格、generation、selection和管理门，不能以token外形或私有row替代权威metadata。
+- **最终放行**：授权方和资源站按既有 RFC 9421 服务签名合同双向验签。缓存命中、请求内复用与在途内省返回均须绑定相同凭据、受众和授权方上下文。失效时单调推进本地 `auth_invalidation_revision`（等价实现可用不可复用的代际标识，不在线上传输）。结果回填和最后一次异步验签后放行前均须确认代际未变，拒绝已退役结果，禁止把旧证明拼接到新查询。放行还须同时满足内省有效、会话预算及持有者当前资格。无会话语义或未设时限时预算不额外限时，设限且缺 `session_anchor_at` 时拒绝。人类设备按当前账号、PCR 活跃设备与世代核验，Agent 按自身、控制者及当前运行钥授权上界核验。
 - **audience**:grant 的 audience MUST 等于本 Station 的 service DID。
 - **scope**：grant scope MUST 含当前 endpoint 对应的 operation scope；scope 只表达服务操作授权，MUST NOT
   使用旧 `session.bind` 哨兵或 device scope 代替 typed holder binding。
@@ -537,7 +538,7 @@ HTTP/JSON binding 的 cursor cursor_kind 位置一致性如下：`cursor_kind=st
 规则：
 
 - 客户端 MUST 把 cursor 当作不透明字符串，禁止解析以推断排序、权限或服务身份。
-- Cursor 字段缺失或外层请求形状违规沿该 operation 的请求 schema 分类；已提供的 token 词法、canonical body、版本、TTL 或 context cursor_kind 无效统一使用 `param_invalid`／`invalid_cursor`。完整阶段与优先级唯一见 [`client-sync.md` §12.2](./client-sync.md)：合法 wire 过期为 `cursor_expired`，未知、时间绑定或请求绑定失配为 `cursor_integrity_invalid`，有效绑定确认后才分类明确撤销。
+- Cursor 字段缺失或外层请求形状违规沿该 operation 的请求 schema 分类；已提供的 token 词法、canonical body、版本、TTL 或 context cursor_kind 无效统一使用 `param_invalid`／`cursor_invalid`。完整阶段与优先级唯一见 [`client-sync.md` §12.2](./client-sync.md)：合法 wire 过期为 `cursor_expired`，未知、时间绑定或请求绑定失配为 `cursor_integrity_invalid`，有效绑定确认后才分类明确撤销。
 - 同一字符串 cursor 在不同 issuing 服务间不可移植；合法外站未知句柄与本地未知句柄均 MUST 返回 `cursor_integrity_invalid`，不得猜测 issuer。
 - MLS 名册的 self 和 peer 查询都使用 `cursor_kind=stream` 的通用 cursor。归属站向客户端签发绑定当前持有者与精确查询的游标；治理站在 peer 边界另行绑定已认证的来源站、查询 Actor 和查询切面。归属站负责保存及续用治理站的游标。每页重新检查准入，并保留同一已签 manifest 和已接纳记录顺序。
 - TTL 硬上限：barrier cursor 与 stream cursor 的 `expires_at - issued_at` 硬上限的**唯一 canonical 数值定义点**是 [`cursor.schema.json`](../../artifacts/schemas/cursor.schema.json) 的 `expires_at`；本节与 [`encoding.md` §8](../conformance/encoding.md) 都不重复字面毫秒数值。
@@ -570,7 +571,7 @@ HTTP/JSON binding 的 cursor cursor_kind 位置一致性如下：`cursor_kind=st
 
 **`prev_cursor`**（可选, 双向分页）：仅当接口支持向"更旧"方向翻页时返回。详见 §7.0；不支持双向翻页的接口 MUST NOT 返回 `prev_cursor`。
 
-**列表续页的请求参数**：客户端 MUST 将原 cursor 逐字回传到该 operation 在 [OpenAPI](../../artifacts/openapi/arkret-service-api.openapi.yaml) 登记的位置，保持与签发时相同的查询范围。`ak.self.space.read.list.v1` 使用 `cursor=<next_cursor>`，`ak.self.device_messages.read.list.v1` 使用 `after=<next_cursor>`。只有登记了双向分页的 binding 才适用 §7.0 的方向对；发送方 MUST NOT 用未登记的参数名代替已登记的位置。单 stream 扫描使用 `after_position` / `before_position`（§7.2）。
+**列表续页的请求参数**：客户端 MUST 将原 cursor 逐字回传到该 operation 在 [OpenAPI](../../artifacts/openapi/arkret-service-api.openapi.yaml) 登记的位置，保持与签发时相同的查询范围。`ak.self.space.read.list.v1` 使用 `cursor=<next_cursor>`，`ak.self.device_messages.read.list.v1` 使用 `cursor=<next_cursor>`。只有登记了双向分页的 binding 才适用 §7.0 的方向对；发送方 MUST NOT 用未登记的参数名代替已登记的位置。单 stream 扫描使用 `after_position` / `before_position`（§7.2）。
 
 服务端 MAY 对 `limit` 设置上限。超过上限时 SHOULD 使用最大允许值或返回 `param_invalid`。
 
@@ -712,7 +713,7 @@ Access-Control-Expose-Headers: Retry-After, Content-Digest, Digest, Content-Disp
 
 ## 11. 版本与 feature discovery
 
-**path 不含版本段。** 所有 HTTP path 都是 `/_arkret/<信任段>/...` 形态的绝对路径，URL 只编码信任拓扑，版本是元数据，绝不放进 path（不存在 `/v1/`、`/api/v1`、`/arkret/v1`）。契约版本的唯一真相源是 `contract-registry.json` 与 `protocol_version`（固定 `"1.0"`）；wire 级版本由 schema id（`ak.schema.*.v1`）和 event kind 版本后缀承载。
+**path 不含版本段。** 所有 HTTP path 都是 `/_arkret/<信任段>/...` 形态的绝对路径，URL 只编码信任拓扑，版本是元数据，绝不放进 path（不存在 `/v1/`、`/api/v1`、`/arkret/v1`）。契约版本的唯一真相源是 `contract-registry.json` 与 `protocol_version`（固定 `"1.0"`）；wire 级版本由 schema id（`ak.schema.*.v1`）和 `operation_id` 版本后缀（`ak.<surface>.<subject>.<kind>.<action>.v1`）承载（标准 `event_kind` 不带版本后缀，见 [`../conformance/schema-registry.md` §3.1](../conformance/schema-registry.md)）。
 
 版本与能力发现走 **`*.describe` 协商**：调用方 MUST 先精确比较 `describe.protocol_version`；与本地支持的 `"1.0"` 不等时 MUST 以 `unsupported_protocol_version` fail closed，不得解释或缓存其它声明。版本匹配后，调用方再用 `describe.supported_operation_bundles` 的精确 carrier/schema 交集与 `supported_profiles`（而非 path 里写死的版本）判断对端支持什么。传输层版本使用请求/响应 header（`Arkret-Protocol-Version: 1.0`）或 media-type 参数做 content negotiation，**绝不放 path**。选择支持该请求 header 或等价 media-type 参数的 binding，对不支持的形状合法版本 MUST 返回 `unsupported_protocol_version`，不得猜测或回退。
 

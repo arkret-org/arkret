@@ -23,9 +23,9 @@ from tools.generators.lib.realm_actor_contract import (canonical, digest, token,
 ROOT = Path(__file__).resolve().parents[3]
 ART = ROOT / "spec/v1/artifacts"
 SUITE = "ak.hpke_x25519_aead_chacha20poly1305.v1"
-PUT = "ak.self.keys.backups.resource.replace.v1"
-NATIVE_BACKUP_OPERATIONS = [PUT, "ak.self.keys.backups.read.list.v1",
-    "ak.self.keys.backup.unlock_challenge.command.issue.v1", "ak.self.keys.backups.command.unlock.v1"]
+PUT = "ak.self.keys.backup.resource.replace.v1"
+NATIVE_BACKUP_OPERATIONS = [PUT, "ak.self.keys.backup.read.list.v1",
+    "ak.self.keys.backup.unlock_challenge.command.issue.v1", "ak.self.keys.backup.command.unlock.v1"]
 NATIVE_AUTH = {"kind", "manager_ref", "recovery_ref", "recipient_ref", "device_generation"}
 NATIVE_FORBIDDEN = {"source_commit_ref", "recovery_policy_ref", "custodian_actor_id", "custody_authorization_ref", "kdf", "expires_at"}
 
@@ -250,10 +250,10 @@ def select_series(record, previous, current, manager_public):
         raise ValueError("series differs from current manager/recipient/scope")
     key = series_key(record["actor_id"], record["effective_scope"])
     if previous is None:
-        if record["series_pointer_version"] != 1 or record["previous_series_ids"]:
+        if record["series_pointer_revision"] != "1" or record["previous_series_ids"]:
             raise ValueError("invalid first scope pointer")
     elif (key != series_key(previous["actor_id"], previous["effective_scope"])
-            or record["series_pointer_version"] != previous["series_pointer_version"] + 1
+            or record["series_pointer_revision"] != str(int(previous["series_pointer_revision"]) + 1)
             or record["previous_series_ids"] != previous["previous_series_ids"] + [previous["active_series_id"]]
             or record["active_series_id"] in record["previous_series_ids"]):
         raise ValueError("pointer CAS or scope predecessor mismatch")
@@ -320,7 +320,7 @@ def fixture():
         "manager_public_key_base64url": b64(manager_key.public_key().public_bytes_raw())}
     pointer = {"schema": "ak.schema.key_backup_active_series.v1", "actor_id": subject,
         "effective_scope": scope, "backup_kind": "secret_storage", "active_series_id": packet["series_id"],
-        "series_pointer_version": 1, "previous_series_ids": [], **references,
+        "series_pointer_revision": "1", "previous_series_ids": [], **references,
         "issued_at": "2026-11-07T00:00:00.000Z", "signature_proof": {
             "verification_method": manager_method, "signature_algorithm": "Ed25519"}}
     pointer["signature_proof"]["signature"] = b64(manager_key.sign(series_bytes(pointer)))
@@ -404,12 +404,13 @@ def fixture():
     metadata["encryption"]={name:packet["encryption"][name] for name in ["recipient_kind","recipient_key_ref","hpke_suite"]}
     head_state={"realm_actor_id":subject["realm_actor_id"],"effective_scope":scope,**references,
         "authority_commit_id":series_source["commit"]["commit_id"],"secret_storage":{"state":"active",
-            "active_series_id":pointer["active_series_id"],"series_pointer_version":pointer["series_pointer_version"]}}
+            "active_series_id":pointer["active_series_id"],"series_pointer_revision":pointer["series_pointer_revision"],
+            "series_tail_mutation_revision":"1"}}
     head_response={"query_kind":"series_predecessor","realm_actor_id":subject["realm_actor_id"],"effective_scope":scope,
         "active_series":head_state,"backup_heads":[{"metadata":metadata,"admission":admission}]}
     native_current={"selector":{"kind":"realm_actor_key_backup_active_series","actor_id":subject,"effective_scope":scope,"backup_kind":"secret_storage"},
         "revision":{"commit_id":series_source["commit"]["commit_id"],"stream_position":series_source["commit"]["stream_position"]},
-        "value":{name:pointer[name] for name in ["active_series_id","series_pointer_version","manager_ref","recovery_ref","recipient_ref"]}}
+        "value":{name:pointer[name] for name in ["active_series_id","series_pointer_revision","manager_ref","recovery_ref","recipient_ref"]}}
     result = {"runner": {"kind": "named_suite", "entrypoint": "ak.suite.realm_actor.content_backup.v1",
             "in_tree_checker": "tools/checks/check_realm_actor_backup_contract.py"},
         "generated_by": "tools/generators/regenerate_realm_actor_backup_fixture.py",
@@ -595,11 +596,10 @@ def signed_reference_event(kind, actor, payload, scope, seed, method, at, applet
     event["event_id"] = "ak:event:" + b64(b"\x01" + bytes.fromhex(event_digest.removeprefix("sha256:")))
     binding = {"context": "ak.event_proof.v1", "event_digest": event_digest, "actor_id": actor,
         "verification_method": method, "created_at": at}
-    header = b64(canonical({"alg": "Ed25519"}))
-    signing = (header + "." + b64(canonical(binding))).encode()
+    signing = canonical(binding)
     event["producer_proof"] = {"verification_method": method,
         "created_at": at,
-        "jws": header + ".." + b64(Ed25519PrivateKey.from_private_bytes(seed).sign(signing))}
+        "signature": b64(Ed25519PrivateKey.from_private_bytes(seed).sign(signing))}
     return event, binding, signing
 
 
@@ -721,7 +721,7 @@ def governance_fixture():
     fact = {"event_id":event["event_id"],"actor":actor,"device_id":human_device,"verification_method":method,
         "accepted_at":event["created_at"],"key":{"public_key_base64url":b64(Ed25519PrivateKey.from_private_bytes(human_seed).public_key().public_bytes_raw()),
             "authorization_ref":auth,"revision":{"commit_id":auth["commit_id"],"stream_position":0},"governance_generation":"0"}}
-    fact["endpoint_auth_bundle_id"] = "ak:endpoint_bundle:sha256:" + hashlib.sha256(human_device.encode()).hexdigest()
+    fact["endpoint_bundle_id"] = "ak:endpoint_bundle:sha256:" + hashlib.sha256(human_device.encode()).hexdigest()
     original = attach_reference_commit(event,fact,bytes([100])*32,issuer_history["did"]+"#control-0",event["event_id"],0)
     return {"history":{"genesis":original,"genesis_resolution":resolution,"authority_transitions":[]},
         "issuer_history":issuer_history,"human_test_seed_hex":human_seed.hex()}
@@ -766,11 +766,11 @@ def verify_reference_original(material, issuer_resolution):
         "verification_method":proof["verification_method"],"created_at":proof["created_at"]}
     for optional in ["domain","audience"]:
         if optional in proof:binding[optional]=proof[optional]
-    header, empty, signature=proof["jws"].split(".")
-    if (empty or json.loads(unb64(header)) != {"alg":"Ed25519"}
+    if ("jws" in proof or "signature" not in proof
+            or set(proof) - {"verification_method", "created_at", "signature", "domain", "audience"}
             or "event_digest" in proof or proof["verification_method"] != fact["verification_method"]):
         raise ValueError("original producer proof binding mismatch")
-    Ed25519PublicKey.from_public_bytes(public).verify(unb64(signature),(header+"."+b64(canonical(binding))).encode())
+    Ed25519PublicKey.from_public_bytes(public).verify(unb64(proof["signature"]),canonical(binding))
     unsigned={name:value for name,value in commit.items() if name not in {"signature","commit_id"}}
     if commit["commit_id"] != "ak:stream_commit:"+b64(b"\x01"+hashlib.sha256(canonical(unsigned)).digest()):
         raise ValueError("original Commit identity mismatch")
@@ -887,7 +887,7 @@ def verify_native_receipt(packet, native_source):
 def inventory_identity(entry):
     kind=entry["kind"]
     if kind=="backup":return [kind,entry["backup"]["backup_id"]]
-    if kind=="series":return [kind,entry["effective_scope"],entry["record"]["active_series_id"],entry["record"]["series_pointer_version"]]
+    if kind=="series":return [kind,entry["effective_scope"],entry["record"]["active_series_id"],entry["record"]["series_pointer_revision"]]
     if kind=="recipient":return [kind,entry["recipient_ref"]]
     raise ValueError("unregistered archive inventory entry")
 

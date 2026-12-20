@@ -66,13 +66,13 @@
             "type": "object",
             "required": [
               "blob_ref",
-              "mime_type"
+              "media_type"
             ],
             "properties": {
               "blob_ref": {
                 "$ref": "./common-ids.schema.json#/$defs/blob_ref"
               },
-              "mime_type": {
+              "media_type": {
                 "type": "string",
                 "minLength": 1
               }
@@ -101,7 +101,7 @@
         "default": {
           "$ref": "#/$defs/receipt_override"
         },
-        "realms": {
+        "realm_policies": {
           "type": "object",
           "propertyNames": {
             "$ref": "./common-ids.schema.json#/$defs/realm_id"
@@ -110,7 +110,7 @@
             "$ref": "#/$defs/receipt_override"
           }
         },
-        "strands": {
+        "strand_policies": {
           "type": "object",
           "propertyNames": {
             "type": "string",

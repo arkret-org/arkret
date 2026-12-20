@@ -39,7 +39,7 @@ def publication(previous=None):
                                          device_witnesses=[]))
         message = b"ak.endpoint_auth.recovery_policy_cert.v1\n" + kat.jcs(cert)
         cert["authority_proof"]["signatures"] = [kat.b64u(root.sign(message))]
-        payload["recovery_policy_cert"] = cert
+        payload["recovery_policy_certificate"] = cert
     event = kat.signed_event("ak.policy.set", payload)
     authority = Ed25519PrivateKey.from_private_bytes(kat.SERVICE_SEED)
     core = dict(approval_id="019ba000-0000-7000-8000-000000000007", account_id=kat.ACCOUNT,
@@ -67,24 +67,24 @@ class PolicyPublicationTest(unittest.TestCase):
             envelope.validate(event)
             submit.validate(body)
             self.assertFalse(submit.is_valid({"event": event}))
-        cert = successor["event"]["payload"]["recovery_policy_cert"]
+        cert = successor["event"]["payload"]["recovery_policy_certificate"]
         for field in ("null", "alias", "nested", "cas", "malformed"):
             changed = copy.deepcopy(successor)
             payload = changed["event"]["payload"]
-            del payload["recovery_policy_cert"]
+            del payload["recovery_policy_certificate"]
             if field == "null":
-                payload["recovery_policy_cert"] = None
+                payload["recovery_policy_certificate"] = None
             elif field == "alias":
                 payload["policy_cert"] = cert
             elif field == "nested":
-                payload["value"]["recovery_policy_cert"] = cert
+                payload["value"]["recovery_policy_certificate"] = cert
             elif field == "cas":
                 payload["expected_commit_id"] = None
             else:
-                payload["recovery_policy_cert"] = {}
+                payload["recovery_policy_certificate"] = {}
             self.assertFalse(envelope.is_valid(changed["event"]), field)
             self.assertFalse(submit.is_valid(changed), field)
-        del successor["event"]["payload"]["recovery_policy_cert"]
+        del successor["event"]["payload"]["recovery_policy_certificate"]
         with self.assertRaisesRegex(ValueError, "identity"):
             verify_event(successor["event"], key)
 

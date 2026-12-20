@@ -124,9 +124,9 @@ class FsmTransitionContractGateTest(unittest.TestCase):
         batch three of the four edges had no registered writer at all."""
         registry = gate.load_json(gate.Lint(), CONTRACT_REGISTRY)
         edges = {
-            ("ak.self.agent.pause", "paused"),
-            ("ak.self.agent.resume", "active"),
-            ("ak.self.agent.deactivate", "deactivated"),
+            ("ak.agent.pause", "paused"),
+            ("ak.agent.resume", "active"),
+            ("ak.agent.deactivate", "deactivated"),
         }
         for kind, to_state in edges:
             write = write_of(registry, kind, "agent_status")
@@ -201,7 +201,7 @@ class FsmTransitionContractGateTest(unittest.TestCase):
 
     def test_an_allowed_edge_with_no_writer_is_reported(self) -> None:
         def mutate(registry: dict) -> None:
-            del row_of(registry, "ak.self.agent.resume")["state_writes"]
+            del row_of(registry, "ak.agent.resume")["state_writes"]
 
         reported = self._newly_reported(mutate)
         self.assertEqual(len(reported), 1, reported)
@@ -232,7 +232,7 @@ class FsmTransitionContractGateTest(unittest.TestCase):
 
     def test_a_write_to_a_state_the_machine_never_declares_is_reported(self) -> None:
         def mutate(registry: dict) -> None:
-            write = write_of(registry, "ak.self.agent.pause", "agent_status")
+            write = write_of(registry, "ak.agent.pause", "agent_status")
             write["state_projection"]["to"] = {"const": "retired"}
 
         reported = self._newly_reported(mutate)
@@ -306,9 +306,9 @@ class TransitionProjectionEndpointTest(unittest.TestCase):
 
     def _write(self, registry: dict) -> dict:
         for row in registry["event_kinds"]:
-            if row["event_kind"] == "ak.self.agent.deactivate":
+            if row["event_kind"] == "ak.agent.deactivate":
                 return row["state_writes"][0]
-        raise AssertionError("ak.self.agent.deactivate is not registered")
+        raise AssertionError("ak.agent.deactivate is not registered")
 
     def test_the_live_registry_is_clean(self) -> None:
         self.assertEqual(self._run(), [])

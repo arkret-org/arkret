@@ -279,7 +279,7 @@ recovery session 或 Agent custody 字段。unlock proof 的 manager_ref／recov
 manager-only 完整库存外，不存在 broad actor 枚举。
 
 公共 recipient／pointer 仅沿既有 material `material_kind=current` 的本 actor recovery 与 exact scope series 两种 selector
-取得；series 的公共 current value 仅含 active_series_id、series_pointer_version、manager_ref、recovery_ref、
+取得；series 的公共 current value 仅含 active_series_id、series_pointer_revision、manager_ref、recovery_ref、
 recipient_ref 五字段；完整 Actor／exact Scope／class 在 selector，source／revision 保留原 accepted ref。它不下发
 完整已签 record、previous_series_ids 或 inner proof。Device 仍须 current，且 pending 必须为 null。`material_kind=event` 保持原有权限，仅允许本 Device 自己的
 exact authorize 原件；本次不开放 recipient 声明、create／reset／manager.change、series 或 begin 的控制 Event 原件。
@@ -376,7 +376,7 @@ backup／series／recipient 原件分支。backup 携完整 signed KeyBackup 与
 已签 record、原 source_ref 和完整 source:event_material，source 坐标 MUST 与 source_ref 精确相等；recipient
 携原声明 Event＋Commit＋必要原 fact，reset 安装的
 replacement 还必须含该 reset 精确引用的 accepted begin 原件，其它声明禁止多带 recovery_begin。
-条目身份键分别为 `["backup",backup_id]`、`["series",effective_scope,record.active_series_id,record.series_pointer_version]`、
+条目身份键分别为 `["backup",backup_id]`、`["series",effective_scope,record.active_series_id,record.series_pointer_revision]`、
 `["recipient",recipient_ref]`。对这些 typed keys 作 RFC8785 JCS，按所得无符号 UTF-8 字节序排序，拒绝相同身份键
 的重复条目，即使其余内容不同。inventory_digest 精确为 SHA256(JCS(完整 manifest))，不得按页、到达顺序、
 时间或新响应包装排序／求摘要。所有该 digest 的转录均使用此唯一投影。

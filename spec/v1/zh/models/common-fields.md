@@ -49,9 +49,9 @@ Arkret 命名空间与分隔符约定（normative）：`.` 与 `:` 表达不同�
 | `ak:<kind>:<payload>` | **具体实例或引用**。第一个 `:` 把 Arkret namespace 与 ref kind 分开，第二个 `:` 开始该 kind 的实例载荷；载荷由 `id-kind-registry.json` 对应 kind 的 wire form 决定。 | `ak:message:<44-char-event-token>`、`ak:strand:<44-char-event-token>`、`ak:stream_commit:sha256:<digest>`、`ak:trust_domain:<scope>` |
 | `{kind, ...identity}` | **领域 current-state selector**。`kind` 与其身份字段由 `current-state.schema.json` 的 closed branch 定义；它是 JSON typed object，不拼接字符串 ID。 | `{ "kind": "strand", "strand_id": "ak:strand:..." }` |
 
-因此，看到 `ak:` 先按“typed ref / special-form ref”解析，对声明为 registry symbol / namespaced key 的 `ak.` 值按所属符号词法解析。领域 current-state selector 始终按其 closed JSON schema 解析，不编码成第三种字符串命名空间。完整 typed-ref special forms 以 [`id-kind-registry.json`](../../artifacts/registry/id-kind-registry.json) 和 [`encoding.md` §4](../conformance/encoding.md) 为准；缺席于当前 registry/schema 的前缀、selector kind 或拼写都不是 alias，parser MUST fail closed。
+<!-- rule_id: NC-NAMESPACE-001 --> 因此，看到 `ak:` 先按“typed ref / special-form ref”解析，对声明为 registry symbol / namespaced key 的 `ak.` 值按所属符号词法解析。领域 current-state selector 始终按其 closed JSON schema 解析，不编码成第三种字符串命名空间。完整 typed-ref special forms 以 [`id-kind-registry.json`](../../artifacts/registry/id-kind-registry.json) 和 [`encoding.md` §4](../conformance/encoding.md) 为准；缺席于当前 registry/schema 的前缀、selector kind 或拼写都不是 alias，parser MUST fail closed。
 
-需要安全域分离的固定字符串 label 使用所属 primitive registry 明确登记的精确字节；它们即使以 `ak.` 开头，也不因此成为普通 catalog symbol。既有 exporter label、account-data HMAC domain、device-pairing digest domain 与 account-authority subject domain 可有其专属的 hyphen、slash 或 framing 语法，MUST 原样使用 owning registry／规范 preimage，不能按通用 symbol 词法重命名或正规化；涉及安全域变更须按所属 profile 合同处理并重建相应KAT，而不是增加别名。`proof-context-registry.json` 的 `contexts[].context` 与 `domain_separations[].domain` 统一使用 `ak.<symbol-path>.v1`：`.` 分隔命名层级、层级内复合词使用 snake_case。两类 label 不靠分隔符编码语义，而由其所属数组及 `primitive` 唯一决定；同一 label MUST NOT 同时登记于两类中。历史 `ak.<kebab-case>-proof-v1` 拼写无效且不是 alias；调用点 MUST 逐字使用所属 registry 行。MLS GroupContext extension 的当前 wire 名是 `mls_governance_binding`（codepoint 0xF1C0，不使用品牌前缀），实现 MUST 用 `mls_governance_binding`、MUST NOT 接受其它拼写。它唯一承载一个 deterministic-CBOR map：所有 scope 共有 `effective_scope`、`base_group_state_event_id`、`previous_epoch`、`next_epoch`、`key_access_revision` 五个公共成员，仅 Sidecar scope 另外必需 `participant_authority_digest`，Realm 携带它即 `schema_violation`。Sidecar 摘要的唯一五成员原像与 H/G 职责见 `sidecar.md` §6；它绑定本人/自有 Agent 的成员世代，不是 native/current 或 effective 证明。不承载 authority 引用数组，也不保留旧形状解码。外层 key 的编码字节顺序逐字等于 schema `map_key_order`：`next_epoch`、`previous_epoch`、`effective_scope`、`key_access_revision`、`base_group_state_event_id`、`participant_authority_digest`（缺席成员直接跳过）；三个整数均为 `0..2^64-1`，其中 `key_access_revision` 是单调计数器而非摘要。精确 decoder 上限与拒绝条件见 [`encryption-and-audit.md` §2.5.1](../crypto-media/encryption-and-audit.md)。
+<!-- rule_id: NC-SYMBOLLIT-001 --> 需要安全域分离的固定字符串 label 使用所属 primitive registry 明确登记的精确字节；它们即使以 `ak.` 开头，也不因此成为普通 catalog symbol。既有 exporter label、account-data HMAC domain、device-pairing digest domain 与 account-authority subject domain 可有其专属的 hyphen、slash 或 framing 语法，MUST 原样使用 owning registry／规范 preimage，不能按通用 symbol 词法重命名或正规化；涉及安全域变更须按所属 profile 合同处理并重建相应KAT，而不是增加别名。`proof-context-registry.json` 的 `contexts[].context` 与 `domain_separations[].domain` 统一使用 `ak.<symbol-path>.v1`：`.` 分隔命名层级、层级内复合词使用 snake_case。两类 label 不靠分隔符编码语义，而由其所属数组及 `primitive` 唯一决定；同一 label MUST NOT 同时登记于两类中。历史 `ak.<kebab-case>-proof-v1` 拼写无效且不是 alias；调用点 MUST 逐字使用所属 registry 行。MLS GroupContext extension 的当前 wire 名是 `mls_governance_binding`（codepoint 0xF1C0，不使用品牌前缀），实现 MUST 用 `mls_governance_binding`、MUST NOT 接受其它拼写。它唯一承载一个 deterministic-CBOR map：所有 scope 共有 `effective_scope`、`base_group_state_event_id`、`previous_epoch`、`next_epoch`、`key_access_revision` 五个公共成员，仅 Sidecar scope 另外必需 `participant_authority_digest`，Realm 携带它即 `schema_violation`。Sidecar 摘要的唯一五成员原像与 H/G 职责见 `sidecar.md` §6；它绑定本人/自有 Agent 的成员世代，不是 native/current 或 effective 证明。不承载 authority 引用数组，也不保留旧形状解码。外层 key 的编码字节顺序逐字等于 schema `map_key_order`：`next_epoch`、`previous_epoch`、`effective_scope`、`key_access_revision`、`base_group_state_event_id`、`participant_authority_digest`（缺席成员直接跳过）；三个整数均为 `0..2^64-1`，其中 `key_access_revision` 是单调计数器而非摘要。精确 decoder 上限与拒绝条件见 [`encryption-and-audit.md` §2.5.1](../crypto-media/encryption-and-audit.md)。
 
 字段默认规则：
 
@@ -59,14 +59,14 @@ Arkret 命名空间与分隔符约定（normative）：`.` 与 `:` 表达不同�
 - `null` 只有在类型中明确写出时才允许。
 - Event Envelope 顶层未知字段 MUST 被 schema validation 拒绝；非关键扩展只能放入 `payload.x_*`，且仅当该 payload kind 的 schema 显式声明 `x_*` patternProperties 扩展槽时才可使用——未声明扩展槽的 payload kind 不接受任何未知字段（payload schema 的 `additionalProperties: false` 即权威判定）。实现 MUST 在 canonical bytes、存储、转发和 backfill 中保留 schema 允许的 `x_*` 字段，但 MUST NOT 让 `x_*` 字段绕过 capability、schema、policy 或加密约束。需要扩展槽的 payload kind SHOULD 先在对应 schema 登记 `x_*` patternProperties 槽再使用；当前已声明扩展槽的 payload kind 以 schema 为准（Invite 的六个逐 Event payload schema 各自声明该槽）。current-v1 不提供通用 critical-extension carrier；需要 critical 新语义时必须新增或升级具体 kind/schema 并同步登记生产 consumer 与向量。
 - 签名和 hash 输入 MUST 使用 canonical JSON。
-- `id:<kind>` 在 wire、canonical object、fixture、签名和跨服务引用中 MUST 使用完整 typed ID。数据库内部 MAY 只存 raw id，但在序列化、签名、hash、联邦、sync cursor 和审计回放前必须恢复 `ak:<kind>:` 前缀；不得把数据库主键或表名当作协议 ID 的替代品。
+- <!-- rule_id: NC-TYPEDID-001 --> `id:<kind>` 在 wire、canonical object、fixture、签名和跨服务引用中 MUST 使用完整 typed ID。数据库内部 MAY 只存 raw id，但在序列化、签名、hash、联邦、sync cursor 和审计回放前必须恢复 `ak:<kind>:` 前缀；不得把数据库主键或表名当作协议 ID 的替代品。
 - 前缀由字段的**语义类型**决定，不由承载介质决定。配置、环境变量、数据库、HTTP header 或签名 transcript 不会把裸字符串自动升级成协议 ID；一旦一个值被声明为 `id:<kind>`，它在进入领域模型时就 MUST 已是完整 canonical typed ID，签名与 hash 层 MUST 原样承诺该值，MUST NOT 在签名前后补前缀、去前缀、大小写折叠或接受裸 payload alias。
 - 外部标准拥有的标识符保留该标准的 canonical namespace：DID / DID URL 分别使用 `did:<method>:...` / `did:<method>:...#<fragment>`，MUST NOT 为 DID 另加 Arkret typed-ID 前缀。Arkret 从 DID 投影出的稳定身份核是另一个已登记类型 `ak:did_core:<method>:<core>`；字段要求 `did`、`did_url` 或 `did_core_id` 中的哪一种，完全由 schema 决定，不得因它进入签名或数据库而互换。
 - 配置字段若会进入 wire、canonical object、签名、hash、联邦或审计语义，MUST 接受并保存完整 canonical 值。例如 `trust_domain` 配置使用 `ak:trust_domain:<scope>`。若实现希望提供只填写 `<scope>` 的运营便利入口，必须使用语义不同且显式命名为 `trust_domain_scope`（或等价的 `*_scope`）的输入，在配置解析边界一次性构造并验证 `trust_domain`；同一个配置键 MUST NOT 同时接受裸 scope 与完整 typed ID 两种 alias。
 - 数据库压缩表示必须在 schema 与类型名上显式。名为 `realm_id`、`trust_domain`、`principal_id` 等 canonical identity 列 SHOULD 保存完整 wire value；若只保存载荷，列 / 类型 MUST 命名为 `realm_token`、`trust_domain_scope`、`did_core_payload` 等非 canonical 名称，并由唯一 storage adapter 无损恢复。恢复之前的内部值 MUST NOT越过 storage adapter，也不得参与签名、hash、日志、错误响应或跨服务比较。
 - 当 `id:<kind>` 出现在 JSON object key 中时，它仍然属于 wire value；例如 `messages.{principal_id}.{device_id}` 中的 `{device_id}` MUST 使用完整 `ak:device:<uuid>`，MUST NOT 写成局部别名如 `dev_a` 或 `a`。
-- `summary` / `description` 命名约定：canonical object 或 projection row 的短摘要、列表预览、聚合摘要使用 `summary`；Strand 的用户可读短摘要放在 `metadata.summary` 或 `encrypted_metadata`，不得作为顶层 `summary`。原因说明、补充说明、长说明或 schema / registry 元数据说明使用 `description`。OpenAPI 自身标准关键字 `summary` / `description` 按 OpenAPI 语义使用。若字段承载人类可读名称，canonical object 默认使用 `title`；Strand 使用 `metadata.title` 或 `encrypted_metadata`，Actor / user-facing identity profile 使用 `display_name`；`name` 只用于外部协议、加密算法、service surface 或 registry 内部 label，不作为 Realm / Space / Strand 等 canonical object 的显示名。
-- Projection row 若表达 canonical object 的同一概念，MUST 沿用 canonical 字段名（例如 `title`、`summary`、`avatar_blob_ref`、`owning_organization_ids`），MUST NOT 另起 `name`、`avatar`、`official_organization_ids` 等别名。若服务需要返回渲染友好的派生对象，字段名 MUST 明确带 projection 语义并有 schema；v1 默认不定义通用 `avatar` projection，头像引用使用 `avatar_blob_ref`。
+- <!-- rule_id: NC-TEXTFIELD-001 --> `summary` / `description` 命名约定：canonical object 或 projection row 的短摘要、列表预览、聚合摘要使用 `summary`；Strand 的用户可读短摘要放在 `metadata.summary` 或 `encrypted_metadata`，不得作为顶层 `summary`。原因说明、补充说明、长说明或 schema / registry 元数据说明使用 `description`。OpenAPI 自身标准关键字 `summary` / `description` 按 OpenAPI 语义使用。若字段承载人类可读名称，canonical object 默认使用 `title`；Strand 使用 `metadata.title` 或 `encrypted_metadata`，Actor / user-facing identity profile 使用 `display_name`；`name` 只用于外部协议、加密算法、service surface 或 registry 内部 label，不作为 Realm / Space / Strand 等 canonical object 的显示名。
+- <!-- rule_id: NC-ALIAS-001 --> Projection row 若表达 canonical object 的同一概念，MUST 沿用 canonical 字段名（例如 `title`、`summary`、`avatar_blob_ref`、`owning_organization_ids`），MUST NOT 另起 `name`、`avatar`、`official_organization_ids` 等别名。若服务需要返回渲染友好的派生对象，字段名 MUST 明确带 projection 语义并有 schema；v1 默认不定义通用 `avatar` projection，头像引用使用 `avatar_blob_ref`。
 - `_id` / `_ref` / `_did` 后缀约定见 §2.1。简要规则：Arkret-owned identifier 使用“语义角色 + 可验证主体类别 + carrier 后缀”；`DidCoreId` 主体按合同使用 `_principal_id` / `_service_id` / `_station_id` / `_hardware_module_id`，closed `AccountId` / `ActorId` 的 carrier-explicit 形态分别使用 `_account_id` / `_actor_id`，已登记的完整 identity role 可在 terminal 唯一闭合时保留通用 `_id` / `_ids`。W3C DID / generic URI identity / key selector 分别使用 `_did` / `_uri` / `_kid`，HTTP(S)/WS(S) 网络 locator 使用 `_url`。`holder` / `controller` 不得使用省略类别与 carrier 的裸字段。因果 / proof / schema-profile / content-addressed / polymorphic reference 使用 `_ref` / `_refs`。字段名只如实表达 schema/registry 已闭合的类别与 carrier，不能反过来充当分类证据。
 - 分类字段使用以下四条互斥命名轴；机器许可与精确上下文以 [`tools/data/naming/classification-field-registry.json`](../../../../tools/data/naming/classification-field-registry.json) 为准：
 
@@ -75,7 +75,9 @@ Arkret 命名空间与分隔符约定（normative）：`.` 与 `:` 表达不同�
   | `kind` | Arkret 自有 discriminator、routing 维度、registry family、互斥 shape 选择与 reducer/projection 分派。开放或闭合 value set 均可；是否开放由 schema/registry 另行声明。 | 裸 `kind` 或 `*_kind` / `*_kinds`。Arkret 自有分类默认使用此轴。 |
   | `type` | 仅用于直接继承 IANA/HTTP、W3C DID/VC/Data Integrity、MLS、WebRTC 等外部标准的字段名、值集和分派语义。Arkret 不得改写外部含义或将它变为 Arkret 主分派轴。只有外部规范明确开放的词汇域才可按精确owner登记profile扩展值；当前唯一此类登记是DID Core Service的 `ArkretService`，值权威是canonical DID service registry而不是W3C固定值。 | 裸 `type` 或 `*_type` / `*_types`；每个使用点必须在 classification registry 以精确 schema/doc path 登记外部锚点。 |
   | `class` | 有限、无序、闭合，且不选择互不兼容对象 shape 的分类。 | `*_class` / `*_classes`；必须可解析到 finite enum/const，不能表示自由标签或开放 registry。 |
-  | `tier` | 有限且存在严格全序，比较结果会改变协议判定的等级。 | `*_tier`；必须登记完整顺序与比较语义。动作风险 `action_risk_tier` 按 `low < medium < high`，证据新鲜度 `freshness_risk_tier` 按 `high < critical`，信任等级 `trust_tier` 按 `low < discovery < high` 分别排序。禁止跨轴比较或从一个轴推导另一个轴。 |
+  | `tier` | 有限且存在严格全序，比较结果会改变协议判定的等级。 | `*_tier`；必须登记完整顺序与比较语义。动作风险 `action_risk_tier` 按 `low < medium < high`，证据新鲜度 `freshness_risk_tier` 按 `low < medium < high`，信任等级 `trust_tier` 按 `low < discovery < high` 分别排序。禁止跨轴比较或从一个轴推导另一个轴。 |
+  | `mode` | 闭合的操作运行策略、执行模式或受控交互方式（不充当开放对象 kind 分派）。 | `*_mode` / `*_modes`；必须解析到有限闭合枚举并在分类注册表登记。 |
+  | `role` | 闭合的协议参与职责或治理角色枚举（非主体 ID 载体）。 | 裸 `role` 或 `*_role` / `*_roles`（承载主体标识时按 §2.1.3 追加主体与 carrier 后缀）；枚举型角色必须在分类注册表登记。 |
 
   四条硬判据（normative）：
 
@@ -85,26 +87,26 @@ Arkret 命名空间与分隔符约定（normative）：`.` 与 `:` 表达不同�
   4. **同轴与顺序判据**：同一概念不得并存不同后缀轴；无法从 stem 判断的正交概念必须用 `semantic_axis` / `distinct_from` 显式声明。任何 tier 字段必须有有限值、严格全序和比较语义。
 
   因而 Event Envelope 的唯一事件 discriminator 是 `kind`；`service_kind` 与 `claim_kind` 均为 Arkret 自有分派。MLS `proposal_type`、WebRTC session description `type`、W3C DID/Data Integrity raw object `type` 与 IANA/HTTP `media_type` / `content_type` 只在 registry 登记的精确路径保留，不形成全局例外。
-- 时间边界命名约定：有效期下界统一使用 `not_before`，有效期上界统一使用 `expires_at`；缓存或派生结果的失效时间使用带领域前缀的 `cache_expires_at`。新增 wire 字段不得使用 `valid_from`、`valid_until` 或 `not_after` 作为同义别名。**已登记外部标准命名例外**：[`calendar-event.md` §4.2](./calendar-event.md) 的 recurrence 终止字段名为 `until`，不是 `expires_at`。它不是绝对 instant，也不是对象级有效期上界，而是 RFC 8984 `RecurrenceRule.until` 的 snake_case 映射——按事件 `timezone` + `tzdb_version` 解释的 local 终止界，与 occurrence 的 local start 做 `<=` 比较。沿用外部标准名是有意取舍，MUST NOT 改名为 `expires_at`；反之，新增的对象级有效期上界字段仍 MUST 使用 `expires_at`，MUST NOT 借用 `until`。除 `not_before`、上述 recurrence `until` 与逐路径登记的外部 literal 外，date-time wire 字段 MUST 使用 `_at` 形态；不得自行增加 `_until` 等同义形态。v1 不保留裸 `timestamp` 字段名的 interop 例外。
-- `state` / `status` / `stage` 命名约定：`state` 表示所属对象或资源的当前状态，可以是领域 FSM 值或已登记事实的确定性投影；`stage` 表示 Strand 的业务进度，与 `state` 正交；`status` 是领域局部的状态字段，closed DTO 内无歧义时可用裸名，并列不同领域状态时使用 `account_status`、`delivery_status` 等限定名。同名不构成共享枚举或通用 FSM，不按状态由谁推进决定名称。各字段的完整边界与权威入口以 §5 及所属对象合同为准；不得从名称推导合法操作、迁移或额外的目标状态字段。
-- `created_by` / `creator_*` 命名约定：业务对象的创建／更新元数据使用 `created_by` / `updated_by`，由 reducer 从 Event `actor_id` 派生。v1 另有两个已登记用途：[MLS Genesis](../crypto-media/encryption-and-audit.md) 的 `creator_leaf_authority` 绑定创世加密树的创建者叶；[Realm 邀请链接定义投影](../../artifacts/schemas/realm-invite-link.schema.json#/$defs/definition_value) 的 `creator_actor_id` 取自对应创建 Event 的 `actor_id`。该前缀不得用于新增字段。
+- <!-- rule_id: NC-TIMEBOUND-001 --> 时间边界命名约定：有效期下界统一使用 `not_before`，有效期上界统一使用 `expires_at`；缓存或派生结果的失效时间使用带领域前缀的 `cache_expires_at`。新增 wire 字段不得使用 `valid_from`、`valid_until` 或 `not_after` 作为同义别名。**已登记外部标准命名例外**：[`calendar-event.md` §4.2](./calendar-event.md) 的 recurrence 终止字段名为 `until`，不是 `expires_at`。它不是绝对 instant，也不是对象级有效期上界，而是 RFC 8984 `RecurrenceRule.until` 的 snake_case 映射——按事件 `timezone` + `tzdb_version` 解释的 local 终止界，与 occurrence 的 local start 做 `<=` 比较。沿用外部标准名是有意取舍，MUST NOT 改名为 `expires_at`；反之，新增的对象级有效期上界字段仍 MUST 使用 `expires_at`，MUST NOT 借用 `until`。除 `not_before`、上述 recurrence `until` 与逐路径登记的外部 literal 外，date-time wire 字段 MUST 使用 `_at` 形态；不得自行增加 `_until` 等同义形态。v1 不保留裸 `timestamp` 字段名的 interop 例外。
+- <!-- rule_id: NC-LIFECYCLE-001 --> `state` / `status` / `stage` 命名约定：`state` 表示所属对象或资源的当前状态，可以是领域 FSM 值或已登记事实的确定性投影；`stage` 表示 Strand 的业务进度，与 `state` 正交；`status` 是领域局部的状态字段，closed DTO 内无歧义时可用裸名，并列不同领域状态时使用 `account_status`、`delivery_status` 等限定名。同名不构成共享枚举或通用 FSM，不按状态由谁推进决定名称。各字段的完整边界与权威入口以 §5 及所属对象合同为准；不得从名称推导合法操作、迁移或额外的目标状态字段。
+- <!-- rule_id: NC-AUDIT-001 --> `created_by` / `creator_*` 命名约定：业务对象的创建／更新元数据使用 `created_by` / `updated_by`，由 reducer 从 Event `actor_id` 派生。v1 另有两个已登记用途：[MLS Genesis](../crypto-media/encryption-and-audit.md) 的 `creator_leaf_authority` 绑定创世加密树的创建者叶；[Realm 邀请链接定义投影](../../artifacts/schemas/realm-invite-link.schema.json#/$defs/definition_value) 的 `creator_actor_id` 取自对应创建 Event 的 `actor_id`。该前缀不得用于新增字段。
 - 哈希字段命名三词词汇表：算法/函数族选择器使用 `<noun>_algorithm`（枚举字符串，例如 `digest_algorithm: "sha256"`）；任意字节的不透明哈希输出使用 `<noun>_digest`（wire 形态必须是自描述 `<alg>:<hex>`）；树状 / Merkle / 累加器的根使用 `<noun>_root`（同样是 `<alg>:<hex>`，区别在于单独验证还需配套包含证明）。**wire 字段名 MUST NOT 以"hash"结尾（不论是 `_hash` 后缀还是 `hash_profile`、`hash_algorithm` 等同义形态）**；算法选择器只能使用 `<noun>_algorithm`，字节输出只能使用 `<noun>_digest`。复合 commitment 对象使用 `<noun>_commitment`：外层名描述语义，内部以 `algorithm` + `root` 或 `digest` 表达字节材料；外层 MUST NOT 再追加 `_digest` 后缀。Event proof 绑定 canonical Event bytes 的字段名是 `event_digest`；非 Event 通用 detached proof 使用 `payload_digest`，其说明必须写明被 digest 覆盖的 canonical payload。
-- 签名 proof 中表示签名 key DID URL 的字段统一为 `verification_method`，不得使用 `signed_by`。协议级密钥标识使用 `key_id`；JOSE/JWK 逐字结构按已登记的精确外部 owner 保留标准 `kid` / `alg`。Arkret 自有签名字段使用 `signature` 或带角色的 `<role>_signature`，MUST NOT 缩写为 `sig`；v1 不定义另一套紧凑签名 tuple，不能仅凭新 schema 的自有声明授予缩写例外。若需要表达消息或通知中的发送主体，使用带角色的 `sender_actor_id`；展示名称使用 `sender_actor_display_name`，不得用裸 `sender` 承载 DID。
-- `recipient_id` 与 `audience` 不可互换：前者是所属投递或回执合同的目标稳定 Service identity（`DidCoreId`），后者是密码学 transcript / proof 的受众绑定。历史回执中的 `recipient_id` 可以固定原目标，不因此成为当前 HTTP 路由；现行路由与 handoff 按所属合同重新解析。即使受众与收件主体的值相同，也不得互换其字段。对于 schema 已闭合为单一稳定责任主体 `DidCoreId` 的受众，使用 `audience_id`（例如 SessionGrant 与其它明确登记的单一稳定主体载体）；其类别、受众唯一性与身份绑定必须由各对象合同明确，不得因通用 proof 存在 `audience` 就去掉 `_id`。通用 proof 的字符串／数组 `audience` 不构成 typed identity 字段的命名例外。
-- `scope` 命名约定：当 scope 是该对象自身的边界字段时，wire schema 使用裸 `scope`（与对象自身 `id` 的命名规则相同），例如 `ak.schema.erasure_receipt.v1.scope`。当字段引用外部对象、表达子结构中的特定作用域，或同一 payload 同时出现多个 scope 语义时，必须用领域前缀说明形态与用途，例如 `read_scope`、`consent_scope`、`effective_scope`。Registry 元数据若表示条目适用范围，可继续使用 `scope`。
+- <!-- rule_id: NC-SIGNER-001 --> 签名 proof 中表示签名 key DID URL 的字段统一为 `verification_method`，不得使用 `signed_by`。协议级密钥标识使用 `key_id`；JOSE/JWK 逐字结构按已登记的精确外部 owner 保留标准 `kid` / `alg`。Arkret 自有签名字段使用 `signature` 或带角色的 `<role>_signature`，MUST NOT 缩写为 `sig`；v1 不定义另一套紧凑签名 tuple，不能仅凭新 schema 的自有声明授予缩写例外。若需要表达消息或通知中的发送主体，使用带角色的 `sender_actor_id`；展示名称使用 `sender_actor_display_name`，不得用裸 `sender` 承载 DID。
+- <!-- rule_id: NC-AUDIENCE-001 --> `recipient_id` 与 `audience` 不可互换：前者是所属投递或回执合同的目标稳定 Service identity（`DidCoreId`），后者是密码学 transcript / proof 的受众绑定。历史回执中的 `recipient_id` 可以固定原目标，不因此成为当前 HTTP 路由；现行路由与 handoff 按所属合同重新解析。即使受众与收件主体的值相同，也不得互换其字段。对于 schema 已闭合为单一稳定责任主体 `DidCoreId` 的受众，使用 `audience_id`（例如 SessionGrant 与其它明确登记的单一稳定主体载体）；其类别、受众唯一性与身份绑定必须由各对象合同明确，不得因通用 proof 存在 `audience` 就去掉 `_id`。通用 proof 的字符串／数组 `audience` 不构成 typed identity 字段的命名例外。
+- <!-- rule_id: NC-SCOPE-001 --> `scope` 命名约定：当 scope 是该对象自身的边界字段时，wire schema 使用裸 `scope`（与对象自身 `id` 的命名规则相同），例如 `ak.schema.erasure_receipt.v1.scope`。当字段引用外部对象、表达子结构中的特定作用域，或同一 payload 同时出现多个 scope 语义时，必须用领域前缀说明形态与用途，例如 `read_scope`、`consent_scope`、`effective_scope`。Registry 元数据若表示条目适用范围，可继续使用 `scope`。
 - 诊断命名约定：机器可枚举的失败 / 恢复 / reset 原因使用 `reason_code` 或带领域前缀的 `*_reason_code`；人类可读自由文本使用 `reason` 或 `description`。受控枚举不得命名为 `reason`。
 - `version` / `revision` / `generation` 三轴与不透明 `policy_tag`（normative）：以下三轴分别表达互不相同的协议语义，MUST NOT 互换，也不得把其中一轴的比较规则套用到另一轴：
   - `version`：标识协议、格式或表示合同（例如 `protocol_version`、`tus_version`、`tzdb_version` 与 registry symbol 的 `.v1` 段），由其登记的兼容规则解释；不得当作同一对象的内容修订计数，也不得对未登记序关系的版本文本做数值或字典序新旧比较。
   - `revision`：标识同一具名对象或策略历史中的单调递增整数修订号（例如 `policy_revision`、`key_access_revision`、`list_policy_revision`）。单调性与比较严格限定在所属对象声明的作用域内（例如恢复策略以完整 `account_id` 的已接纳策略历史为范围，新 `policy_id` 接替旧策略时继续递增，MUST NOT 重置计数）；跨对象或跨作用域即使修订号数值相同也不构成相等或可比顺序。精确引用由对象标识与正整数修订号共同组成（例如 `recovery_policy_ref{policy_id, policy_revision}`）。
   - `generation`：标识授权代际、任期或世代边界（例如 `current_device_generation`、`previous_device_generation`、`new_device_generation`、`governance_generation`），按其各自治理作用域判定新旧与代际围栏（generation fence），MUST NOT 与 DID method `versionId`、对象 `revision` 或协议 `version` 互换或跨作用域比较。
   - `policy_tag`：发布者作用域内的不透明策略标记字符串（用于邀请接收策略约束 `receive_policy_constraints.policy_tag` 与 `ServiceDescribe.rate_limit_policy.policy_tag`）。只做精确字符串相等比较；日期形与数字形字符串（如 `"2026-06-21"`、`"01"` 与 `"1"`）均保持不透明，MUST NOT 按日期或数值解析、排序或推导新旧。具名策略对象的主键仍保留其既有 Typed ID `policy_id` 语义。
-- ID kind 与 wire prefix 必须使用完整 snake_case 名称，不得使用缩写前缀（例如使用 `ak:notification_projection:`、`ak:device_message:`、`ak:request:`、`ak:transaction:`）。该要求同样适用于 special form：special form 的 wire segment MUST 由其 `wire_form` 唯一解析，且 MUST 与 snake_case `kind` 逐字相同——**不存在拼写例外**。`membership_compensation_delegation` 的 wire form 固定为 `ak:membership_compensation_delegation:`。artifact lint 对 segment ≠ kind 直接失败。
+- <!-- rule_id: NC-IDKIND-001 --> ID kind 与 wire prefix 必须使用完整 snake_case 名称，不得使用缩写前缀（例如使用 `ak:notification_projection:`、`ak:device_message:`、`ak:request:`、`ak:transaction:`）。该要求同样适用于 special form：special form 的 wire segment MUST 由其 `wire_form` 唯一解析，且 MUST 与 snake_case `kind` 逐字相同——**不存在拼写例外**。`service_registration_receipt` 的 wire form 前缀固定为 `ak:service_registration_receipt:`。artifact lint 对 segment ≠ kind 直接失败。
 - **schema → registry 封闭（normative）**：任何 schema validation carrier（`pattern`，含分组 / union 分支；`const`；`enum`；以及经本地 `$ref` 复用的同一形状）实际可接受的每一个字面 `ak:<segment>:` 前缀，MUST 唯一命中 [`id-kind-registry.json`](../../artifacts/registry/id-kind-registry.json) 中某个 `id_kinds` 或 `special_forms` 行由 `wire_form` 解析出的 canonical wire prefix。artifact lint 执行该封闭；未登记前缀是合同缺陷，不是可以留待运行时容忍的写法。反过来，纯关联用途的有界 opaque 字符串（例如 `ServiceRegistrationEnsureRequestBody.idempotency_key`）MUST NOT 借用 `ak:` 命名空间：它不进入 typed-ID parser，也不得成为该 operation 的第二个幂等 authority——注册 identity 是 canonical `(service_kind, public_base_url)` 唯一约束，幂等机制以 operation registry 的 `idempotency_mechanism` 为准。
 - current state 状态模型字段统一使用 `domain reducer`，封闭取值为 `current-value projection`、`commit-ordered projection`、`keyed-set projection`、`counter`、`append-only projection`；执行域由 `execution=data|security` 明示，物理值形态由 `value_shape=register|set|counter|log` 明示。不得用 CAS、业务状态机或旧的 register 别名扩展状态模型；新增模型必须先完成合并/顺序语义、op schema、profile gate 与 conformance vector 闭包。
 
   **`keyed-set projection` 的 join（normative，本节是唯一真源）**：该模型的值是一个 **tagged 断言集**。每个元素的稳定 tag 是 [`event-and-patch.md` §2.4.2](./event-and-patch.md) 的 canonical Event dot `<event_id>:<write_index>`，MUST NOT 退化为裸 `event_id`；元素值是产生它的那条已接纳 Event 的完整 payload，投影不拼装、改名或裁剪字段。join 是 **dot 集合并**，因此可交换、可结合、幂等，且与 `StreamCommit` 的执行顺序无关——同一 dot 重复投影是 no-op。**每条参与该 family 的 Event 都只能 `keyed_set_add`**：撤销语义 MUST 表达为「再加一条断言」而不是删除既有 dot，否则并发的 (add, remove) 会丢掉一侧，审计视图无法重建，且 `keyed_set_remove_observed` 只删冻结前态里存活的 dot，会把并发对静默收敛成单侧。`keyed_set_remove_observed` 与 `keyed_set_remove_dots` 只用于由**同一 writer** 显式指名、不承载并发断言语义的集合。**断言者与极性不是元素字段**：reader MUST 从 dot 所指 Event 的签名 envelope（`actor_id` 与 `kind`）读出，因为同一 family 的两个 kind 可能产生逐字节相同的 payload。集合之上的一切——排序 roster、remove-wins 折叠、计数、冲突视图——都是**读侧折叠**，MUST NOT 成为第二份存储状态或新的 `domain reducer` 取值。使用该模型的 family MUST 在自己的正文节里给出这些读侧折叠，并 MUST NOT 重新定义此处的 join。
 - **Reaction 的专属 current 归约（normative）**：`message_reactions` 使用 `commit-ordered projection`，不适用上面的 tagged assertion join。已登记 value derivation `reaction_effective_entries` 从完整冻结前态、原签 Event 与真实 covering Commit 产生全部 active `(actor_id,key,source)` entries：add 插入／替换，remove 删除，空行保留真实 revision。历史归审计 Event/Commit；原子 Snapshot cut／逐流 checkpoint 加连续 tail 防止旧 add 复活。它不是通用第六种模型，也不允许客户端或部分历史扫描任意 union 当前结果，完整规则见 [Strand §9.8.3](./strand-and-message.md#983-reaction-的-authority-order-收敛authoritative)。
-- Event kind 动词使用动词原形表达 reducer 动作（如 `authorize`、`revoke`、`rotate`、`tombstone`）；只有纯状态通告或外部标准名有明确理由时才可使用过去分词。**每个 active event kind MUST 在 `contract-registry.json#/event_kind_registry.event_kinds[]` 登记终段形态 `verb_form`**，取值为封闭三值 `base`（动词原形）/ `past_participle`（过去分词）/ `not_applicable`（终段是名词化 facet、状态名或外部标准专名，不表达动词）；`event-kind-registry.json` 的同名字段是该登记的生成投影，不是第二个真源。`verb_form: "past_participle"` MUST 同时携带非空 `verb_form_rationale`；`base` 与 `not_applicable` MUST NOT 携带该字段，伪造例外理由与漏登记同样不可接受。判据是语义而非拼写：`bound` 与 `withheld` 都是不规则过去分词，任何 `ed` / `en` 后缀扫描都会漏项，因此英文后缀启发式只能作为 review 提示，MUST NOT 充当 correctness gate。下表是同一登记的可读投影，一 kind 一行，由 artifact lint 与 registry 双向闭合：
+- <!-- rule_id: NC-EVENTVERB-001 --> Event kind 动词使用动词原形表达 reducer 动作（如 `authorize`、`revoke`、`rotate`、`tombstone`）；只有纯状态通告或外部标准名有明确理由时才可使用过去分词。**每个 active event kind MUST 在 `contract-registry.json#/event_kind_registry.event_kinds[]` 登记终段形态 `verb_form`**，取值为封闭三值 `base`（动词原形）/ `past_participle`（过去分词）/ `not_applicable`（终段是名词化 facet、状态名或外部标准专名，不表达动词）；`event-kind-registry.json` 的同名字段是该登记的生成投影，不是第二个真源。`verb_form: "past_participle"` MUST 同时携带非空 `verb_form_rationale`；`base` 与 `not_applicable` MUST NOT 携带该字段，伪造例外理由与漏登记同样不可接受。判据是语义而非拼写：`bound` 与 `withheld` 都是不规则过去分词，任何 `ed` / `en` 后缀扫描都会漏项，因此英文后缀启发式只能作为 review 提示，MUST NOT 充当 correctness gate。下表是同一登记的可读投影，一 kind 一行，由 artifact lint 与 registry 双向闭合：
 
   | kind | 过去分词形态的语义理由 |
   | --- | --- |
@@ -114,8 +116,8 @@ Arkret 命名空间与分隔符约定（normative）：`.` 与 `:` 表达不同�
   | `ak.contact.requested` | Contact round 已进入请求状态的通告。 |
   | `ak.direct_conversation.bound` | 四 Event founding unit 已建立绑定的事实通告。 |
 
-- **Facet 值设置事件的命名形态（normative）**：写入单个 Realm 配置切面的 event kind 使用**裸名词形态** `ak.<scope>.<facet>`（如 `ak.realm.join_rule`、`ak.realm.history_access`、`ak.member.state`、`ak.call.state`），不追加 `.set`。`.set` 后缀**只保留**给两种情形：(a) 需要与同名 patch 路径区分（`ak.<kind>.stage.set` 对应 `stage` 字段，而 `ak.<kind>.update` 的 patch 路径 MUST NOT 触及 `stage`）；(b) 需要独立 capability 切分（`ak.strand.watch.set` / `ak.policy.set` / `ak.account_data.set` / `ak.rsvp.set`）。两种形态都是 canonical，选择依据 MUST 是上述判据而非作者偏好；新增 facet event 默认取裸名词形态。新增 `.set` 事件 **MUST** 在正式登记中提供可核的职责说明以举证适用 (a) 或 (b)。
-- Capability action 命名约定：
+- <!-- rule_id: NC-FACETEVENT-001 --> **Facet 值设置事件的命名形态（normative）**：写入单个 Realm 配置切面的 event kind 使用**裸名词形态** `ak.<scope>.<facet>`（如 `ak.realm.join_rule`、`ak.realm.history_access`、`ak.member.state`、`ak.call.state`），不追加 `.set`。`.set` 后缀**只保留**给两种情形：(a) 需要与同名 patch 路径区分（`ak.<kind>.stage.set` 对应 `stage` 字段，而 `ak.<kind>.update` 的 patch 路径 MUST NOT 触及 `stage`）；(b) 需要独立 capability 切分（`ak.strand.watch.set` / `ak.policy.set` / `ak.account_data.set` / `ak.rsvp.set`）。两种形态都是 canonical，选择依据 MUST 是上述判据而非作者偏好；新增 facet event 默认取裸名词形态。新增 `.set` 事件 **MUST** 在正式登记中提供可核的职责说明以举证适用 (a) 或 (b)。
+- <!-- rule_id: NC-ACTION-001 --> Capability action 命名约定：
   - **`ak.<entity>.<verb>` 是默认形态**，对应 `target_event_kinds` 中的一个或多个 reducer-input event kind。新增 action 默认 MUST 与被授权 event kind 同名；只有 [`authz/capabilities.md` §5.0](../authz/capabilities.md#50-action--event-kind-偏离类别normative-reference) 登记的偏离类别允许不同名。授权、IAM 工具、SDK 生成和 audit 解析 MUST 读取 capability-action-registry 的 `target_event_kinds`，不得从 action 字符串拆解推断 event kind。
   - **通用 `ak.object.<verb>`**（如 `ak.object.read` / `ak.object.archive` / `ak.object.restore` / `ak.object.stage.set`) 只允许在 Realm-wide admin 或跨实体审计 grant 中使用 (选择器不限定单一实体 ID); 对单一实体的常规授权 MUST 使用专属 `ak.<entity>.<verb>` (例如 `ak.strand.archive`)。这是为了让 grant author 在最小作用域内表达意图, 同时保留 admin 路径使用通用 action 的能力。
   - **后缀 `.own` / `.others`**: 不带后缀的 action 默认作用域不限定 "creator = grantee"; 加 `.own` 表示 "仅 actor 自己创建的对象" (例如 `ak.message.revise.own`, `ak.message.redact.own`); 加 `.others` 表示 "允许操作他人创建的对象", 通常 action_risk_tier=high。三种形态 MUST 在 capability-action-registry 中分别登记, 不得当作通配等价。
@@ -139,7 +141,7 @@ Welcome、KeyPackage、名册、加密内容及跨站提交逐字复用此联合
 
 artifact 的 `schema.json` 等已声明格式后缀不属于 kebab-case stem；唯一根 `spec/v1/artifacts/README.md` 是目录文档而非机器 artifact，不将此边界传播到任意同名文件。`$ref`、`$defs`、OpenAPI vocabulary 等由其外部元语法解释；Arkret patch 的 `$op` 按本章保留指令规则处理。动态 map key、patternProperties 实例键、JSON Pointer/path 表达式、typed ID 与 URL 值 MUST 按所属 value grammar 校验，不得误套固定 property 词法，也不得以“动态”作为不声明键域的理由。
 
-**固定元数据名称**：Arkret 自有 registry 与 OpenAPI 扩展对象的固定成员名 MUST 使用上述 snake_case，不能因不是业务 wire 字段而采用另一套大小写。以符号、JSON Pointer、模式、类型名等为键的动态映射继续使用其实际键域；嵌入 JSON Schema 的 `minItems` 等外部元语法按所属语法保留。OpenAPI 顶层扩展关键词 `x-arkret-*` 使用扩展点的连字符词法，其内部自有固定成员仍为 snake_case。解释性文字、测试标题和安全 primitive 的精确字节 label 不因包含缩写、下划线或大写词而成为自有符号枚举；只有实际作为名称或分派值使用时才按相应命名域判定。
+<!-- rule_id: NC-METADATA-001 --> **固定元数据名称**：Arkret 自有 registry 与 OpenAPI 扩展对象的固定成员名 MUST 使用上述 snake_case，不能因不是业务 wire 字段而采用另一套大小写。以符号、JSON Pointer、模式、类型名等为键的动态映射继续使用其实际键域；嵌入 JSON Schema 的 `minItems` 等外部元语法按所属语法保留。OpenAPI 顶层扩展关键词 `x-arkret-*` 使用扩展点的连字符词法，其内部自有固定成员仍为 snake_case。解释性文字、测试标题和安全 primitive 的精确字节 label 不因包含缩写、下划线或大写词而成为自有符号枚举；只有实际作为名称或分派值使用时才按相应命名域判定。
 
 [`forbidden-wire-fields.json`](../../artifacts/registry/forbidden-wire-fields.json) 的 `document_kinds` 是自有符号闭集，使用 snake_case；其 context 名是一个或多个以 `.` 分隔的 snake_case segment。context 映射键与条目的 `context` MUST 逐字一致，不能把人类描述中的空格或连字符混入该机器名称。
 
@@ -231,7 +233,7 @@ Realm Actor current 材料中，present 项携带 `current_state` 与匹配同�
 
 本节适用所有持有 protocol identifier、DID material 或 reference material 的 wire 字段。Arkret-owned identifier 字段名按 §2.1.3 由**语义角色、可验证主体类别与 carrier 后缀**共同确定；字段名必须如实表达已由 schema/registry/admission evidence 闭合的类别，但不能代替这些约束或证据，也不表达"硬归属 vs 软导航"、权限传播、同步传播、retention 级联或 E2EE key 级联。后者 MUST 由 role、JSON Schema `description`、subject-class 约束和对象专属章节共同定义。
 
-**Identifier value category 表（normative，有限且互斥）**：每个 identifier 字段 MUST 恰好属于下表九类之一。类别的真源是 schema 解析后的 terminal 约束（递归展开本地与跨文件 `$ref`、`oneOf` / `anyOf` 分支与 `pattern`）；字段名只负责如实表达该类别，MUST NOT 反过来决定类别，实现也 MUST NOT 仅凭字段名推断值的种类。
+<!-- rule_id: NC-IDENTIFIER-001 --> **Identifier value category 表（normative，有限且互斥）**：每个 identifier 字段 MUST 恰好属于下表九类之一。类别的真源是 schema 解析后的 terminal 约束（递归展开本地与跨文件 `$ref`、`oneOf` / `anyOf` 分支与 `pattern`）；字段名只负责如实表达该类别，MUST NOT 反过来决定类别，实现也 MUST NOT 仅凭字段名推断值的种类。
 
 | 类别 | 值形态与类型来源 | 允许的字段名形态 | 可否作为 identity / authorization key |
 | --- | --- | --- | --- |
@@ -300,14 +302,14 @@ expected_<role>_<kind>_id
 - canonical materialized object 自身 primary identity 字段 MUST 使用 `id`，不得写成 `strand_id` / `message_id` / `actor_profile_id` 等带对象名前缀的字段。Actor / user-facing identity 在 v1 中由 Actor Profile 表达：Profile 对象自身仍使用 `id`，其授权主体 DID 另用 `principal_id`。
 - Realm State Snapshot 是签名协议 artifact，自身使用 closed `snapshot_id`；其它对象如需引用它必须使用各自 schema 登记的 typed ref。v1 不登记独立 Snapshot chunk payload 或由 `realm_state_snapshot_ref` 构造的泛化引用层。
 - Event Envelope、Receipt、Attestation、Key Backup、Applet 等协议 artifact 或非通用 materialized object MAY 使用 `<artifact>_id` 作为自身标识（例如 `event_id`、`receipt_id`、`attestation_id`、`backup_id`、`applet_id`），因为这些对象经常与 `realm_id`、`actor_id`、`policy_id`、`device_id` 等并列并进入签名 transcript，需要在混合上下文中消歧。该例外不得反向用于 Realm / Space / Strand / Message / Relation /  Policy / Actor Profile 等普通 canonical object。
-- 单一具体 kind MUST 在字段名中出现 kind slug，例如 `space_id`、`parent_space_id`、`policy_id`、`retention_policy_id`。
+- <!-- rule_id: NC-IDSUFFIX-001 --> 单一具体 kind MUST 在字段名中出现 kind slug，例如 `space_id`、`parent_space_id`、`policy_id`、`retention_policy_id`。
 - protocol responsibility subject 的 carrier 与可验证主体类别必须同时反映在字段名：principal/service/Station/hardware module 的 `DidCoreId` 分别使用 `<role>_principal_id` / `<role>_service_id` / `<role>_station_id` / `<role>_hardware_module_id`；完整 account 使用 `<role>_account_id: AccountId`；account/service/realm actor 使用 `<role>_actor_id: ActorId`。`actor_id`、`principal_id`、`agent_id` 等主体词本身已闭合 carrier 的既有 canonical 字段继续保留。
 - `DidCoreId` 只提供稳定 core carrier，不证明它属于 principal、Station、其它 service 或 hardware module。主体类别必须先由 schema/registry 与 admission evidence 闭合，字段名随后如实表达；需要实际解析 DID 时另用 `<role>_did`。`holder` / `controller` 是高风险责任角色，必须使用上述显式形态，禁止裸名。
 - Event payload 若写入某个 materialized object / projection 字段的值，payload 字段名 MUST 与该物化字段同名。操作目标、CAS expected head、audit target、selector target 等事件操作角色 MAY 加 role prefix，例如 `space_id` 与 `expected_parent_space_id`。
 
 #### 2.1.2 `_ref` / `_refs`
 
-`_ref` / `_refs` 只用于 reference material，而不是单一具体 object kind 字段。允许类别：
+<!-- rule_id: NC-REF-001 --> `_ref` / `_refs` 只用于 reference material，而不是单一具体 object kind 字段。允许类别：
 
 - Event / StreamCommit / current state / Snapshot / Receipt 等 finality、state 或证明引用：`commit_ref`、`state_selector`、`realm_state_snapshot_ref`、`poll_event_id`。
 - Blob 或 content-addressed 引用：`blob_ref`、`avatar_blob_ref`、`thumbnail_blob_ref`。
@@ -315,11 +317,11 @@ expected_<role>_<kind>_id
 - Proof / evidence / transcript 引用：`evidence_ref`、`proof_ref`、`service_acceptance_ref`、`policy_event_id`。
 - Polymorphic reference：字段允许多个 protocol kind、DID、content-addressed value 或 hash 形态时使用 `_ref`，例如 `target_ref`、`object_ref`、Relation 的 `from_ref` / `to_ref`。
 
-reference material 不以 JSON string 为必要条件。已由专属合同登记的 scoped state/generation 引用 MAY 使用单调整数，但 MUST 复用该 profile 的 canonical generation schema，并将数值与精确 Account/PCR 或 Realm Actor scope、accepted history 和 CAS 语义绑定；它不是全局 typed object ID。不得借此互换 DID method version、Service epoch 或不同治理域 generation。普通计数、阈值、配额或运算量不会因 `_ref` 后缀成为引用；反之，不得只因 terminal 为 integer 就把已闭合的 state reference 改成 `_count`。
+reference material 仅限 Typed ID 字符串（`ak:<kind>:...`）、套件标记摘要或闭合复合引用对象。单调计数值、状态修订号与世代边界一律使用 `_revision`、`_generation` 或 `_sequence`（按 §2 三轴规则区分），MUST NOT 使用 `_ref` / `_refs` 后缀。普通计数、阈值、配额或运算量不会因 `_ref` 后缀成为引用，整数世代或修订计数器亦不得冠以引用后缀。
 
 新增字段若只允许一个具体 canonical materialized object kind，且不是上述因果、proof、schema/profile、content-addressed 或 profile-scoped reference，MUST 使用 `_id` 而不是 `_ref`。
 
-**操作目标的判定边界（normative）**：以 canonical payload 定义中的目标字段为判定单元，先递归展开其 terminal constraint，再判断具体 kind；事件名或某一使用分支的局部收窄不改变共享字段的命名。独立的专用单态 payload 不继承通用 patch 的 `target_ref` 名称：`ak.strand.update` 与 `ak.strand.tracks.update` 使用 `strand_id`，`ak.profile.update` 与 `ak.profile.realm_override` 使用 `actor_profile_id`，均不接受旧名或双字段形态。Actor Profile 是普通物化对象 kind `actor_profile`，不属于扩展 Profile 引用例外；Realm override 的生效边界由 Event 的 `scope_ref.realm_id` 唯一确定。
+**操作目标的判定边界（normative）**：以 canonical payload 定义中的目标字段为判定单元，先递归展开其 terminal constraint，再判断具体 kind；事件名或某一使用分支的局部收窄不改变共享字段的命名。独立的专用单态 payload 不继承通用 patch 的 `target_ref` 名称：`ak.strand.update` 与 `ak.strand.tracks.update` 使用 `strand_id`，`ak.actor_profile.update` 与 `ak.actor_profile.realm_override` 使用 `actor_profile_id`，均不接受旧名或双字段形态。Actor Profile 是普通物化对象 kind `actor_profile`，不属于扩展 Profile 引用例外；Realm override 的生效边界由 Event 的 `scope_ref.realm_id` 唯一确定。
 
 共享 `object_lifecycle_payload`、audit 的多类目标与 Watch audit 的 Strand 局部约束继续使用同一多态字段；Reaction 保留 §9.8.2 的 Profile 扩展目标合同（见 [strand-and-message.md](./strand-and-message.md)），EncryptedPayload routing context 的 Event 目标仍属于 Event reference。`object_target_naming` 门禁从 canonical registry 的 typed state selector 推导操作目标角色，检查其 canonical payload 类型与具体 kind／后缀；未由该角色覆盖的字段仍须按本节逐项语义复审，不能把这道门禁视为所有 `_ref` 的通用裁决。
 
@@ -329,7 +331,7 @@ reference material 不以 JSON string 为必要条件。已由专属合同登记
 
 唯一的词类级裸名规则是已登记的 provenance/byline 角色：`<past-participle>_by` 整体是完整角色词，而不是“角色 + 被遗漏的 identifier 后缀”。`created_by`、`updated_by`、`executed_by`、`generated_by` 等登记字段永远保持裸名，MUST NOT 改成 `*_by_id`、`*_by_did` 或 `*_by_verification_method`；其值仍须按该字段的真实职责精确登记为 `ActorId`、W3C `did`、DID URL，或其它词法互斥的闭合 identifier union。字段名绝不为了保留裸 byline 而降级为 `string`，类型也绝不为了统一而强制成裸 `did_core_id`。该规则不构成任意裸角色白名单：只有 `tools/data/naming/identifier-role-suffix-registry.json#registered_provenance_byline_fields` 中登记的精确字段名可使用此形态；新增词必须证明它表达 durable provenance/byline、声明 terminal profile，并通过 mutation gate。查询或索引函数中的 `get_by_id` / `*_by_id` 局部变量不属于 wire 字段命名合同。
 
-URI/URL 与上述 identifier profile **正交**。可通过 HTTP(S) 解引用或通过 WS(S) 连接的网络 locator 使用 `_url`；通用 URI identity/reference、`geo:` / `mimi:` 等非网络 scheme、以及 OAuth/OIDC 等外部标准拥有的精确 URI 词法使用 `_uri`。Web Origin 是完整协议角色，使用裸 `origin`。当前闭合网络 locator 集合为 `station_base_url`、`base_url`、`connect_url`、`resolution_url`、`endpoint_url`、`gate_account_base_url`、`inclusion_proof_url`、`openid_configuration_url`、`public_base_url`、`push_gateway_url`、`retrieval_url`、`source_url`、`webhook_url`、`health_url`、`ice_configuration_url`，以及 `BlobPresignResponseBody.url`；当前 URI identity/reference 集合为 `acct_uri`、`gate_audience_uri`、`geo_uri`、`issuer_uri`、`mimi_room_uri`、`mimi_uri`、`provider_uri`、`redirect_uri` 和完整 generic `uri`。DID 专名 `did_url` / `verification_method` 不进入此集合。rate-limit policy 的 `endpoint` 是闭合 selector（absolute service path 或 absolute HTTP(S) URL），不是纯 locator 字段，保持裸名。所有 `_url` schema terminal MUST 明确收紧到登记的 HTTP(S)/WS(S) scheme；`format: uri` 本身既不能证明它是网络 URL，也不能决定字段后缀。
+URI/URL 与上述 identifier profile **正交**。可通过 HTTP(S) 解引用或通过 WS(S) 连接的网络 locator 使用 `_url`；通用 URI identity/reference、`geo:` / `mimi:` 等非网络 scheme、以及 OAuth/OIDC 等外部标准拥有的精确 URI 词法使用 `_uri`。Web Origin 是完整协议角色，使用裸 `origin`。当前闭合网络 locator 集合为 `account_authority_base_url`、`station_base_url`、`base_url`、`connect_url`、`resolution_url`、`endpoint_url`、`gate_account_base_url`、`openid_configuration_url`、`public_base_url`、`push_gateway_url`、`retrieval_url`、`health_url`、`ice_configuration_url`，以及 `BlobPresignResponseBody.url`；当前 URI identity/reference 集合为 `canonical_target_uri`、`gate_audience_uri`、`geo_uri`、`issuer_uri`、`mimi_room_uri`、`mimi_uri`、`provider_uri`、`redirect_uri` 和完整 generic `uri`。DID 专名 `did_url` / `verification_method` 不进入此集合。rate-limit policy 的 `endpoint` 是闭合 selector（absolute service path 或 absolute HTTP(S) URL），不是纯 locator 字段，保持裸名。所有 `_url` schema terminal MUST 同时声明 `format: "uri"` 并明确收紧到登记的 HTTP(S)/WS(S) scheme；`format: uri` 本身既不能证明它是网络 URL，也不能决定字段后缀。
 
 Web Origin 的完整角色名不等于宽松字符串：所有真实 Web Origin occurrence MUST 解析到 `common-ids.schema.json#/$defs/web_origin`。其 wire canonical 形态只允许 lowercase HTTP(S) scheme、host 与可选有效非默认 port；userinfo、任何 path（包括尾 `/`）、query、fragment、显式默认端口和越界端口都 MUST fail closed。`sidecar-exchange-projection.origin` 是 closed provenance enum，不属于此 profile。
 
@@ -378,11 +380,11 @@ Arkret 自有 W3C DID 字段 MUST 使用对象中角色唯一且显然的 `did`�
 
 ### 3.0.1 Size 字段命名
 
-表示字节数的字段 MUST 使用 `_bytes` 后缀，例如 `size_bytes`、`max_total_blob_bytes`、`canonical_payload_bytes`。不得新增裸 `size` 表示字节数；Blob metadata、Media metadata 与 Content Block descriptor 均使用 `size_bytes`。v1 Realm Snapshot 不登记 chunk descriptor。
+<!-- rule_id: NC-SIZE-001 --> 表示字节数的字段 MUST 使用 `_bytes` 后缀，例如 `size_bytes`、`max_total_blob_bytes`、`canonical_payload_bytes`。不得新增裸 `size` 表示字节数；Blob metadata、Media metadata 与 Content Block descriptor 均使用 `size_bytes`。v1 Realm Snapshot 不登记 chunk descriptor。
 
 ### 3.0.2 Duration 字段命名
 
-Arkret 自有的固定经过时长 wire 字段 MUST 统一使用 JSON 整数毫秒，成员名 MUST 以 `_ms` 结尾（例如 `retry_after_ms`、`ttl_ms`、`refresh_lead_ms`、`max_duration_ms`、`min_interval_since_leave_ms`、`timeout_ms`、`period_ms`）。策略有效期、证明年龄、超时、冷却、编辑与撤回窗口、TTL、固定轮换周期和重试间隔均按此规则表示。字段名不得只靠 description 表达单位，不得使用 `_seconds` / `_minutes` / `_hours` / `_days` 等其它整数单位后缀，也不得在 Arkret 自有固定时长字段上使用 ISO 8601 duration 字符串（例如 `P`、`PT`、`PT24H`、`P30D`、`P1M`、`P1Y`）、自造 compact duration mini-DSL（如 `^[0-9]+(ms|s|m|h|d)$`）或无 pattern 的裸字符串。
+<!-- rule_id: NC-DURATION-001 --> Arkret 自有的固定经过时长 wire 字段 MUST 统一使用 JSON 整数毫秒，成员名 MUST 以 `_ms` 结尾（例如 `retry_after_ms`、`ttl_ms`、`refresh_lead_ms`、`max_duration_ms`、`min_interval_since_leave_ms`、`timeout_ms`、`period_ms`）。策略有效期、证明年龄、超时、冷却、编辑与撤回窗口、TTL、固定轮换周期和重试间隔均按此规则表示。字段名不得只靠 description 表达单位，不得使用 `_seconds` / `_minutes` / `_hours` / `_days` 等其它整数单位后缀，也不得在 Arkret 自有固定时长字段上使用 ISO 8601 duration 字符串（例如 `P`、`PT`、`PT24H`、`P30D`、`P1M`、`P1Y`）、自造 compact duration mini-DSL（如 `^[0-9]+(ms|s|m|h|d)$`）或无 pattern 的裸字符串。
 
 **范围、零值、缺省与溢出（normative，rule ID：`NC-DURATION-001`）**：
 
@@ -402,7 +404,7 @@ Arkret 自有的固定经过时长 wire 字段 MUST 统一使用 JSON 整数毫�
 
 ### 3.0.3 Slug 字段命名
 
-对象自身的 canonical slug 字段 MUST 使用裸名 `slug`；创建、更新或投影该对象且只存在一个 slug 语义的 DTO MUST 与物化字段同名。其它对象、claim、mention metadata、selector 参数或混合上下文引用该对象的 slug 时，MUST 使用 `<entity>_slug` 或带 role / time qualifier 的名称，例如 `agent_slug`、`agent_slug_at_time`。该规则与 §2.1 中对象自身 `id`、外部引用 `<entity>_id` 的区分一致；不得因为外部 selector claim 使用 `agent_slug`，就把 Agent 自身字段改名为 `agent_slug`。
+<!-- rule_id: NC-SLUG-001 --> 对象自身的 canonical slug 字段 MUST 使用裸名 `slug`；创建、更新或投影该对象且只存在一个 slug 语义的 DTO MUST 与物化字段同名。其它对象、claim、mention metadata、selector 参数或混合上下文引用该对象的 slug 时，MUST 使用 `<entity>_slug` 或带 role / time qualifier 的名称，例如 `agent_slug`、`agent_slug_at_time`。该规则与 §2.1 中对象自身 `id`、外部引用 `<entity>_id` 的区分一致；不得因为外部 selector claim 使用 `agent_slug`，就把 Agent 自身字段改名为 `agent_slug`。
 
 ### 3.1 字段 × 对象适用性矩阵（normative reference）
 
@@ -419,8 +421,8 @@ Arkret 自有的固定经过时长 wire 字段 MUST 统一使用 JSON 整数毫�
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `id` | Universal | Y | Y | Y | Y | Y | Y | —（见 `blob_ref`，§3.2 第 2 类） | Y | Y | Y | Y | Y | Y |
 | `schema` | Universal | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
-| `realm_id` | Universal | —（Realm 自身即边界，无 `realm_id` 字段，schema 拒绝） | Y | Y | Y | Y | O | O | O | Y | Y | O | O | Y |
-| `created_by` | Authorship | Y | Y | Y | Y (reducer-derived from Event `actor_id`) | Y | Y | Y | — (see `issuer_id`) | — (see `inviter_account_id`) | — (see `actor_id`) | — (see `actor_id`) | — (see `principal_id`) | — (see `controller_account_id`，见附注) |
+| `realm_id` | Universal | —（Realm 自身即边界，无 `realm_id` 字段，schema 拒绝） | Y | Y | Y | Y | O | O | O | Y | Y | O | O | — (see `source_realm_id`) |
+| `created_by` | Authorship | Y | Y | Y | Y (reducer-derived from Event `actor_id`) | Y | Y | Y | — (see `issuer_actor_id`) | — (see `inviter_account_id`) | — (see `actor_id`) | — (see `actor_id`) | — (see `principal_id`) | — (see `controller_account_id`，见附注) |
 | `created_at` | Authorship | Y | Y | Y | Y | Y | Y | Y | —（见 `issued_at`，§3.2） | Y | —（仅 `updated_at`，见 §3.2） | Y | Y | Y |
 | `updated_by` | Authorship | O | O | O | O | O | O | O | O | O | — | — | O | — |
 | `updated_at` | Authorship | O | O | O | O | O | O | O | O | O | Y | O | O | O |
@@ -447,7 +449,7 @@ Arkret 自有的固定经过时长 wire 字段 MUST 统一使用 JSON 整数毫�
 
 ### 3.2 字段声明 / 展示顺序约定（normative reference）
 
-本表是 §3 / §3.1 之外的**顺序**约定：它不改变任何字段的必填性，只规定 schema `properties` 的声明顺序与 SDK / 文档生成器的展示顺序，使不同对象族呈现统一字段簇。本表为各 schema 的 canonical property ordering 真源；§3.1 的概念性字段表不应被当作顺序真源。
+<!-- rule_id: NC-FIELDORDER-001 --> 本表是 §3 / §3.1 之外的**顺序**约定：它不改变任何字段的必填性，只规定 schema `properties` 的声明顺序与 SDK / 文档生成器的展示顺序，使不同对象族呈现统一字段簇。本表为各 schema 的 canonical property ordering 真源；§3.1 的概念性字段表不应被当作顺序真源。
 
 按结构角色把对象分三类，各自的顺序如下：
 
@@ -602,7 +604,7 @@ Station 永久停止服务时，其 Account 与 PCR 不提供跨 Station 延续�
 | `watcher_actor_id` / `target_actor_id` / `writer_actor_id` | Event payload、Audit payload | 带角色限定的 ActorId；字段名说明角色，值形态仍使用同一个 closed union。若专属 schema 明确只允许某一 DID-core 角色，必须使用该专属角色名而不是泛化 `actor_id`。 |
 | `principal_id` | Actor Profile | Profile 对应的密码学 principal `did_core_id`；不是完整账号身份，不产生跨 Station 权限关系。账号授权使用完整 AccountId / ActorId。 |
 | `created_by` / `updated_by` | 所有 Materialized Object | 创建 / 最近更新该对象的完整 ActorId，由 reducer 从 Event `actor_id` 原样派生；不得只保存其中的 principal DID。Realm 的 `created_by` 还承担 genesis member bootstrap 的 authorizing actor 语义。 |
-| `issuer_actor_id` | Capability Grant、Identity Receipt、Handle Claim、Agent Selector Claim、SessionGrant | 签发授权、receipt、claim 或 credential 的主体 `did_core_id`；必须持有签发权限。 |
+| `issuer_actor_id` / `issuer_id` / `registry_id` | Capability Grant（`issuer_actor_id`）、Handle Claim / Agent Selector Claim / SessionGrant（`issuer_id`）、Identity Receipt（`registry_id`） | Capability Grant 使用完整 `ActorId`（`issuer_actor_id`）；Handle Claim、Agent Selector Claim 与 SessionGrant 使用签发服务或控制主体 `did_core_id`（`issuer_id`）；Identity Receipt 使用注册表服务 `did_core_id`（`registry_id`）；均必须持有对应签发权限。 |
 | `subject` | Capability Grant | 唯一登记的 closed polymorphic subject：principal `did_core_id` 或带 discriminator 的 condition selector。裸名表示整个闭合 union，不是稳定 ID 的别名。 |
 | `subject_account_id` | Handle claim、账号寻址与普通账号 mention target | 必须是 exact AccountId；不得降级为裸 principal DID。mention 节点的权威 target 就是本字段（[`../identity/identity-handles.md` §3.8](../identity/identity-handles.md)）。Agent Selector Claim 的 selector **namespace** 是 principal 级的，使用它自己登记的 `controller_subject_id`；但它选中的**目标**是账号级的，就是本字段 `subject_account_id`（[`2026-09-05-1310` 裁决](../identity/identity-handles.md)）。namespace 与目标是两个职责，谁也不从对方派生。 |
 | `controller_subject_id` | Agent Selector Claim | 拥有 controller-scoped agent selector namespace 的 controller principal `did_core_id`；它只定 namespace，不定被选中的账号。事件 mention 的 controller audit metadata 另用账号级 `controller_subject_account_id`，两者不可互换。 |
@@ -621,14 +623,14 @@ Account／Service 换 service core 会形成不同身份；Realm 治理交接不
 
 主体字段新增策略：
 
-- 既定 crypto / governance 角色名词（如 `issuer`、`inviter`、`holder`、`controller`）登记的是语义 stem，不豁免 §2.1.3 的主体类别与 carrier 后缀；其 identifier 字段按合同使用 `issuer_id`、`inviter_account_id`、`holder_service_id` / `holder_account_id`、`controller_id` 等形态。durable provenance/byline 只有在 registry 精确登记为完整 `<past-participle>_by` 角色后才能使用裸名（例如 `approved_by`、`revoked_by`），并按职责强类型为 `DidCoreId`、`Did`、DID URL 或闭合 union；不得追加 identifier 后缀。时间点独立使用 `<verb>_at`。
+- 既定 crypto / governance 角色名词（如 `issuer`、`inviter`、`holder`、`controller`）登记的是语义 stem，不豁免 §2.1.3 的主体类别与 carrier 后缀；其 identifier 字段按合同使用 `issuer_actor_id` / `issuer_id`、`inviter_account_id`、`holder_service_id` / `holder_account_id`、`controller_principal_id` / `controller_account_id` / `controller_actor_id` 等形态（禁止裸 `controller_id`）。durable provenance/byline 只有在 registry 精确登记为完整 `<past-participle>_by` 角色后才能使用裸名（例如 `approved_by`、`revoked_by`），并按职责强类型为 `DidCoreId`、`Did`、DID URL 或闭合 union；不得追加 identifier 后缀。时间点独立使用 `<verb>_at`。
 ### 4.3 角色名词登记索引
 
 下表收敛 v1 已确立的 crypto / governance 角色名词，供读 spec / 评审命名时一次定位。本表是 **informative 索引**：每个角色的字段形态、约束与 normative 语义以「权威定义」列指向的 schema / glossary / 专属章节为单一真相源，本表不重复承载约束，也不得与权威定义冲突。新增 normative 文本引入主体 / 操作者归属字段时，先查本表确认是否已有既定角色名词，再按上文「主体字段新增策略」决定复用或使用 `<verb>_by`。
 
 | 角色名词 | 类别 | 权威定义 | 角色语义 |
 | --- | --- | --- | --- |
-| `issuer` → `issuer_actor_id` | role stem / id 字段（§4.2） | §4.1 / §4.2；[glossary `Capability Grant` / `state-changing Event`](../overview/glossary.md) | 签发 Capability Grant / Identity Receipt 或签署 Event / state-changing Event 的主体 DID；wire identifier 必须使用 `issuer_actor_id`。 |
+| `issuer` → `issuer_actor_id` / `issuer_id` | role stem / id 字段（§4.2） | §4.1 / §4.2；[glossary `Capability Grant` / `state-changing Event`](../overview/glossary.md) | 签发 Capability Grant 的完整 Actor 使用 `issuer_actor_id`；签发 Handle Claim、Agent Selector Claim 或 SessionGrant 的单一 `did_core_id` 主体使用 `issuer_id`（Identity Receipt 另用专属角色 `registry_id`）。 |
 | `subject` → `subject_id` | role stem / id 字段（§4.2） | §4.1 / §4.2；[glossary `Subject`](../overview/glossary.md) | 具体责任主体使用 `subject_id`；只有 CapabilityGrant 的 closed `did_core_id \| condition selector` union 使用裸 `subject`。 |
 | `inviter` / `invitee` → `inviter_account_id` / `invitee_account_id` | role stem / AccountId 字段（§4.2） | §4.1 / §4.2；[`governance-objects.md` §5 Invite](./governance-objects.md)；[`invite.schema.json`](../../artifacts/schemas/invite.schema.json) | 邀请方 / 被邀请方 exact AccountId；定向邀请必须携带完整 `invitee_account_id`；可转发 Realm 链接使用独立 RealmInviteLinkId。member 引用形态另用 `inviter_member_event_id` / `invitee_member_event_id`（见 [`invite-delivery-request.schema.json`](../../artifacts/schemas/invite-delivery-request.schema.json)）。 |
 | `holder` → `holder_service_id` / `holder_station_id` / `holder_hardware_module_id` / `holder_account_id` | 责任角色 + subject/carrier 字段 | [`consent-model.md` §2](../identity/consent-model.md)；[`client-preferences.md`](../discovery/client-preferences.md)；[glossary `Consent`](../overview/glossary.md) | consent / blocklist / pairwise 假名等 holder-private 状态的归属主体。exact account 使用 `holder_account_id`；archive/availability service 使用 `holder_service_id`；只有机器证明为 Station 或 hardware-backed module 时才允许对应专名。payload 可从 Event actor 派生时不得复制 holder 坐标。 |
@@ -845,6 +847,8 @@ suite-tagged 完整 digest token，此外 `ak:trust_domain:` 是 deployment-scop
 
 ### 6.1 Policy 对象 vs 内联配置的字段命名约定（normative）
 
+<!-- rule_id: NC-POLICYFIELD-001 -->
+
 实现者经常困惑：同一个对象上既有 `<axis>_profile` / `<axis>_policy` 这样的内联配置字段（如 `federation_policy`、`rate_limit_policy`），又有 `<axis>_policy_id` 这样指向独立 Policy 对象的字段（如 `policy_id`、`retention_policy_id`、`disclosure_policy_id`）。这是有意区分，规则如下：
 
 - **`<axis>_profile`**：v1 协议级**固定选项**（create-locked 或 reducer-enforced 收敛），值是封闭 enum 字符串（`"mls_rfc9420"` / `"quorum"` / ...）。schema 内联约束，无需引用独立对象。Event／StreamCommit 的 content-address suite 不是 profile 字段，而是 current-v1 全局固定合同。
@@ -862,9 +866,9 @@ suite-tagged 完整 digest token，此外 `ak:trust_domain:` 是 deployment-scop
   "schema": "ak.schema.strand.v1",
   "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
   "created_by": {"kind":"account","account_id":{"principal_id":"ak:did_core:webvh:z2dmjZ7p8K3pV4cXbKqL2nMsR9tWfH","station_id":"ak:did_core:webvh:z6mkfixturestationexample"}},
-  "created_at": "2026-04-26T00:00:00Z",
+  "created_at": "2026-04-26T00:00:00.000Z",
   "updated_by": {"kind":"account","account_id":{"principal_id":"ak:did_core:webvh:z2dmjZ7p8K3pV4cXbKqL2nMsR9tWfH","station_id":"ak:did_core:webvh:z6mkfixturestationexample"}},
-  "updated_at": "2026-04-26T00:00:00Z"
+  "updated_at": "2026-04-26T00:00:00.000Z"
 }
 ```
 ## 7. Reducer 总则

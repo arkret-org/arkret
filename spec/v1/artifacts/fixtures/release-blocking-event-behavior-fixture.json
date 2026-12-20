@@ -1250,7 +1250,7 @@
         }
       }
     ],
-    "ak.realm.set_default_strand": [
+    "ak.realm.default_strand.set": [
       {
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
@@ -3159,7 +3159,7 @@
         },
         "steps": [
           {
-            "kind": "ak.realm.set_default_strand",
+            "kind": "ak.realm.default_strand.set",
             "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrAB",
             "expected_default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
             "strand_id": null,
@@ -3221,7 +3221,7 @@
             }
           },
           {
-            "kind": "ak.realm.set_default_strand",
+            "kind": "ak.realm.default_strand.set",
             "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB6",
             "expected_default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
             "strand_id": null,
@@ -3239,7 +3239,7 @@
             }
           },
           {
-            "kind": "ak.realm.set_default_strand",
+            "kind": "ak.realm.default_strand.set",
             "event_id": "ak:event:AUEkS2aivxl-3w-vIOWKXXKtH-lQVAoxPABkePZcUrB7",
             "expected_default_strand_id": null,
             "strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS",

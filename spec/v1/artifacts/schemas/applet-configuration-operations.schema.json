@@ -7,13 +7,13 @@
       "$ref": "#/$defs/applet_configuration_request_body"
     },
     {
-      "$ref": "#/$defs/response_body"
+      "$ref": "#/$defs/applet_configuration_response_body"
     },
     {
       "$ref": "#/$defs/applet_configuration_execution_request_body"
     },
     {
-      "$ref": "#/$defs/execution_response_body"
+      "$ref": "#/$defs/applet_configuration_execution_response_body"
     },
     {
       "$ref": "#/$defs/peer_applet_configuration_request_body"
@@ -240,7 +240,7 @@
         }
       ]
     },
-    "execution_response_body": {
+    "applet_configuration_execution_response_body": {
       "type": "object",
       "required": [
         "request_id",
@@ -372,7 +372,7 @@
       "description": "Runtime may return a signed creation candidate Event; created/reused is permitted only with the original governance acceptance Commit. Candidate generation is not identity acceptance. Administrator intent is bound to the exact candidate before approval and Event submission.",
       "x-arkret-name-role": "response_body"
     },
-    "response_body": {
+    "applet_configuration_response_body": {
       "type": "object",
       "required": [
         "request_id",
@@ -387,7 +387,7 @@
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "source_response_body": {
-          "$ref": "#/$defs/execution_response_body"
+          "$ref": "#/$defs/applet_configuration_execution_response_body"
         },
         "admission_status": {
           "enum": [

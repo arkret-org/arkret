@@ -39,7 +39,7 @@
         "json_path": "$.$defs.keypackage_claim_attestation.properties",
         "digest_field": "keypackage_ref",
         "content_addressed_refs": [
-          "endpoint_auth_bundle_id",
+          "endpoint_bundle_id",
           "target_membership_commit_id"
         ]
       },
@@ -176,7 +176,7 @@
         "json_path": "$.$defs.keypackage_claim_attestation.properties",
         "digest_field": "leaf_allocation_digest",
         "content_addressed_refs": [
-          "endpoint_auth_bundle_id",
+          "endpoint_bundle_id",
           "target_membership_commit_id"
         ]
       },
@@ -192,7 +192,7 @@
         "json_path": "$.$defs.keypackage_claim_attestation.properties",
         "digest_field": "request_digest",
         "content_addressed_refs": [
-          "endpoint_auth_bundle_id",
+          "endpoint_bundle_id",
           "target_membership_commit_id"
         ]
       },
@@ -258,21 +258,6 @@
       },
       "preimage": "SHA-256 of the raw RFC 9420 KeyPackage TLS bytes. The adjacent target_membership_commit_id addresses the accepted membership StreamCommit, a distinct object.",
       "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#922-目标-authority-的独立准入"
-    },
-    {
-      "exemption_id": "ak.exemption.sibling_digest.membership_compensation_delegation_core_reservation_digest.v1",
-      "status": "active",
-      "kind": "distinct_preimage",
-      "subject": {
-        "schema_file": "schemas/authority-commit-operations.schema.json",
-        "json_path": "$.$defs.membership_compensation_delegation_core.properties",
-        "digest_field": "reservation_digest",
-        "content_addressed_refs": [
-          "join_commit_id"
-        ]
-      },
-      "preimage": "SHA-256 of the complete signed private reservation before membership acceptance. The mutually exclusive join_commit_id branch identifies an already accepted membership Commit.",
-      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#93-普通-mls-join-admission-与补偿normative"
     },
     {
       "exemption_id": "ak.exemption.sibling_digest.mls_roster_authority_manifest_records_digest.v1",
@@ -605,21 +590,6 @@
       "spec_anchor": "spec/v1/zh/sync/authority-commit-log.md"
     },
     {
-      "exemption_id": "ak.exemption.sibling_digest.device_projection_owner_transfer.v1",
-      "status": "active",
-      "kind": "distinct_preimage",
-      "subject": {
-        "schema_file": "schemas/keys-operations.schema.json",
-        "json_path": "$.$defs.device_projection_attestation_core.properties",
-        "digest_field": "owner_transfer_acceptance_intent_digest",
-        "content_addressed_refs": [
-          "endpoint_auth_bundle_id"
-        ]
-      },
-      "preimage": "SHA-256 of the owner transfer acceptance intent, independent of the portable endpoint certificate bundle.",
-      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md#82-设备验签公钥目录normative"
-    },
-    {
       "exemption_id": "ak.exemption.sibling_digest.compensation_executor_basis.v1",
       "status": "active",
       "kind": "distinct_preimage",
@@ -628,11 +598,72 @@
         "json_path": "$.$defs.compensation_account_device_signer_key_resolution.properties",
         "digest_field": "compensation_basis_digest",
         "content_addressed_refs": [
-          "endpoint_auth_bundle_id"
+          "endpoint_bundle_id"
         ]
       },
       "preimage": "SHA-256 commitment to salted membership compensation evidence, independent of the executor user authorization bundle.",
       "spec_anchor": "spec/v1/zh/sync/server-trusted-results.md#56-按次-current-与精确历史签名公钥"
+    },
+    {
+      "exemption_id": "ak.exemption.sibling_digest.mls_join_timeout_compensation_keypackage_ref.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/authority-commit-operations.schema.json",
+        "json_path": "$.$defs.mls_join_timeout_compensation.properties",
+        "digest_field": "keypackage_ref",
+        "content_addressed_refs": [
+          "join_commit_id"
+        ]
+      },
+      "preimage": "SHA-256 of the decoded raw RFC 9420 MLS KeyPackage TLS bytes escrowed under join_commit_id; join_commit_id addresses the StreamCommit that accepted the join Event, a distinct object.",
+      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md"
+    },
+    {
+      "exemption_id": "ak.exemption.sibling_digest.mls_join_timeout_compensation_remove_digest.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/authority-commit-operations.schema.json",
+        "json_path": "$.$defs.mls_join_timeout_compensation.properties",
+        "digest_field": "remove_proposal_or_commit_digest",
+        "content_addressed_refs": [
+          "join_commit_id"
+        ]
+      },
+      "preimage": "SHA-256 of the canonical MLS Remove Proposal or Commit wire bytes submitted with timeout compensation; join_commit_id addresses the earlier join StreamCommit.",
+      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md"
+    },
+    {
+      "exemption_id": "ak.exemption.sibling_digest.mls_join_claim_terminal_receipt_keypackage_ref.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/keypackage-operations.schema.json",
+        "json_path": "$.$defs.mls_join_claim_terminal_receipt.properties",
+        "digest_field": "keypackage_ref",
+        "content_addressed_refs": [
+          "join_commit_id",
+          "winning_terminal_commit_id"
+        ]
+      },
+      "preimage": "SHA-256 of the claimed raw RFC 9420 MLS KeyPackage TLS bytes being disposed on C; join_commit_id and winning_terminal_commit_id address the join and terminal StreamCommits on G.",
+      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md"
+    },
+    {
+      "exemption_id": "ak.exemption.sibling_digest.endpoint_liveness_owner_transfer_intent_digest.v1",
+      "status": "active",
+      "kind": "distinct_preimage",
+      "subject": {
+        "schema_file": "schemas/keys-operations.schema.json",
+        "json_path": "$.$defs.endpoint_liveness_attestation.properties",
+        "digest_field": "owner_transfer_acceptance_intent_digest",
+        "content_addressed_refs": [
+          "endpoint_bundle_id"
+        ]
+      },
+      "preimage": "SHA-256 of RFC 8785 JCS(realm_owner_transfer_acceptance_transcript) for successor device evidence; endpoint_bundle_id addresses the EndpointAuthBundle authorization chain.",
+      "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md"
     }
   ]
 }

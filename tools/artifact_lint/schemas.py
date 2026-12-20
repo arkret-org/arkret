@@ -129,9 +129,15 @@ def check_trust_domain_constraints(lint: Lint) -> None:
 
 
 def check_presence_contract(lint, path, pointer, node):
-    """Validate direct property declarations, not conditional refinement fragments."""
-    if node.get("type") != "object":
+    """Validate direct property declarations, including objects that omit explicit type:'object'."""
+    if node.get("type") != "object" and not isinstance(node.get("properties"), dict):
         return
+    if node.get("type") != "object":
+        if any(
+            seg in ("if", "then", "else", "not") or seg.startswith(("allOf[", "oneOf[", "anyOf["))
+            for seg in pointer.split(".")
+        ):
+            return
 
     from .core import load_json as load_document
 
@@ -161,8 +167,24 @@ def check_presence_contract(lint, path, pointer, node):
             or any(nullable(branch, owner, seen) for key in ("oneOf", "anyOf", "allOf") for branch in value.get(key, []))
         )
 
+    effective_required = set(node.get("required", []))
+    for member in node.get("allOf", []):
+        if isinstance(member, dict):
+            effective_required.update(member.get("required", []))
+            ref = member.get("$ref")
+            if isinstance(ref, str):
+                file, _, fragment = ref.partition("#")
+                if "/" not in file.removeprefix("./") and ":" not in file:
+                    target = path.with_name(file.removeprefix("./")) if file else path
+                    try:
+                        resolved_base = resolve_json_pointer(load_document(lint, target), "#" + fragment)
+                        if isinstance(resolved_base, dict):
+                            effective_required.update(resolved_base.get("required", []))
+                    except (KeyError, ValueError, IndexError, TypeError):
+                        pass
+
     for key, value in node.get("properties", {}).items():
-        if not nullable(value) or key in node.get("required", []):
+        if not nullable(value) or key in effective_required:
             continue
         if value.get("x-arkret-presence-semantics") == "distinct":
             continue
@@ -1016,7 +1038,7 @@ def check_agent_runtime_scope_registry(lint: Lint, known: dict[str, set[str]]) -
     expected_activation = {
         "interactive_chat": expected_interactive,
         "realtime_call": {
-            "ak.self.rtc.ice_configuration.read.resolve.v1",
+            "ak.self.call.ice_configuration.read.resolve.v1",
             "ak.self.call.invitation.command.send.v1",
             "ak.self.call.media_token.exchange.issue.v1",
         },
@@ -1047,7 +1069,7 @@ def check_agent_runtime_scope_registry(lint: Lint, known: dict[str, set[str]]) -
         mandatory = set(rule.get("mandatory_operations") or [])
         if capability_name == "realtime_call":
             if mandatory != {
-                "ak.self.rtc.ice_configuration.read.resolve.v1", "ak.self.call.invitation.command.send.v1",
+                "ak.self.call.ice_configuration.read.resolve.v1", "ak.self.call.invitation.command.send.v1",
                 "ak.self.signal.command.send.v1", "ak.self.signal.stream.subscribe.v1",
             }:
                 lint.fail(path, f"realtime_call mandatory operations drift: {sorted(mandatory)}")
@@ -2758,7 +2780,7 @@ def check_event_schema_coverage(lint: Lint, known: dict[str, set[str]]) -> None:
     # Mis-routed dispatch detector: each (kind, payload_class) pair must either
     # appear in KIND_PAYLOAD_RENAME_EXEMPTIONS verbatim, or embed the kind's
     # last dot-segment as a case-insensitive substring of the class name.
-    # Catches typo / copy-paste errors like `ak.self.agent.pause -> agent_resume_payload`.
+    # Catches typo / copy-paste errors like `ak.agent.pause -> agent_resume_payload`.
     seen_pairs: set[tuple[str, str]] = set()
     for kind, class_name in collect_payload_dispatch_pairs(data):
         if (kind, class_name) in seen_pairs:
@@ -3778,7 +3800,6 @@ def check_account_identity_carrier_closure(lint: Lint) -> None:
         ("agent-membership-cascade", "/$defs/agent_cleanup_record/properties/expected_agent_ids/items", "actor_id"),
         ("invite-receive-policy", "/properties/account_id", "account_id"),
         ("holder-quarantine", "/$defs/quarantine_entry/properties/account_id", "account_id"),
-        ("keys-operations", "/$defs/device_projection_attestation_core/properties/account_id", "account_id"),
     )
     for name, pointer, role in targets:
         path = ARTIFACTS / "schemas" / f"{name}.schema.json"

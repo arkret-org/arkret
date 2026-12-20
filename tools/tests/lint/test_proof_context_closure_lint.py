@@ -147,15 +147,17 @@ class ProofContextClosureLintTest(unittest.TestCase):
                 ),
             }
         )
-        for branch in (
-            "recovery_unlock_proof",
-            "device_quorum_signature",
-            "trusted_recovery_service_proof",
+        for use_point in (
+            "recovery_unlock_proof/properties/proof",
+            "device_quorum_signature/properties/proof",
+            "did_root_proof/properties/proof",
+            "trusted_recovery_service_proof/properties/initiating_device_proof",
+            "trusted_recovery_service_proof/properties/recovery_service_proof",
         ):
             self.assertAnyContains(
                 errors,
                 "shared detached-proof use point has no registered context: "
-                f"schemas/high-risk-authority-proof.schema.json#/$defs/{branch}/properties/proof",
+                f"schemas/high-risk-authority-proof.schema.json#/$defs/{use_point}",
             )
 
     def test_over_broad_file_level_schema_ref_fails(self) -> None:
@@ -235,7 +237,7 @@ class ProofContextClosureLintTest(unittest.TestCase):
             row = copy.deepcopy(self._row(document, "ak.key_backup_delete_proof.v1"))
             row["context"] = "ak.realm_history_erasure_proof.v1"
             row["object_family"] = "realm_history_erasure_authority"
-            row["consumer_operation"] = "ak.self.keys.backups.command.unlock.v1"
+            row["consumer_operation"] = "ak.self.keys.backup.command.unlock.v1"
             document["contexts"].append(row)
 
         errors = self._run_with_mutations({REGISTRY: add_consumer})
@@ -245,7 +247,7 @@ class ProofContextClosureLintTest(unittest.TestCase):
         def bogus(document) -> None:
             self._row(document, "ak.key_backup_delete_proof.v1")[
                 "consumer_operation"
-            ] = "ak.self.keys.backups.command.not_an_operation.v1"
+            ] = "ak.self.keys.backup.command.not_an_operation.v1"
 
         errors = self._run_with_mutations({REGISTRY: bogus})
         self.assertAnyContains(errors, "consumer_operation is not a registered operation")

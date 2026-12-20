@@ -30,7 +30,7 @@
           "created_at": "2026-09-01T00:00:00.000Z",
           "domain": "ak.handle_claim_proof.v1",
           "proof_purpose": "issuer_attestation",
-          "jws": "eyJhbGciOiJFZDI1NTE5In0..c2ln"
+          "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
         },
         {
           "verification_method": "did:webvh:z6mkfixture:alice.example#key-1",
@@ -38,7 +38,7 @@
           "created_at": "2026-09-01T00:00:00.000Z",
           "domain": "ak.handle_claim_proof.v1",
           "proof_purpose": "holder_acceptance",
-          "jws": "eyJhbGciOiJFZDI1NTE5In0..c2ln"
+          "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
         }
       ]
     },
@@ -63,7 +63,7 @@
         "created_at": "2026-09-01T00:02:00.000Z",
         "domain": "ak.handle_claim_revocation.v1",
         "proof_purpose": "revocation_authorization",
-        "jws": "eyJhbGciOiJFZDI1NTE5In0..c2ln"
+        "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       }
     },
     "expected_digest": "sha256:83ac5fd8160804ee56151f36a3433463767051915a751a65ae264ed29a70d02f"
@@ -96,7 +96,7 @@
             "created_at": "2026-09-01T00:00:00.000Z",
             "domain": "ak.handle_claim_proof.v1",
             "proof_purpose": "issuer_attestation",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..c2ln"
+            "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
           },
           {
             "verification_method": "did:webvh:z6mkfixture:alice.example#key-1",
@@ -104,7 +104,7 @@
             "created_at": "2026-09-01T00:00:00.000Z",
             "domain": "ak.handle_claim_proof.v1",
             "proof_purpose": "holder_acceptance",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..c2ln"
+            "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
           }
         ]
       },
@@ -114,16 +114,16 @@
       "revocation": null,
       "status_proof": {
         "verification_method": "did:webvh:z6mkfixtureverifier:verifier.example#key-1",
-        "payload_digest": "sha256:5b9deb537597161465866c58ad66f075c483069196cea7c819df663d2a702e05",
+        "payload_digest": "sha256:58a25cfb7c157c8ff5bcb6ebd945bd89bab3ae12e5393870f101d68470a7d344",
         "created_at": "2026-09-01T00:01:00.000Z",
         "domain": "ak.handle_claim_status.v1",
         "proof_purpose": "status_attestation",
-        "jws": "eyJhbGciOiJFZDI1NTE5In0..c2ln"
+        "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       },
       "cache_expires_at": "2026-09-01T00:06:00.000Z",
       "evaluated_at": "2026-09-01T00:01:00.000Z"
     },
-    "expected_digest": "sha256:5b9deb537597161465866c58ad66f075c483069196cea7c819df663d2a702e05"
+    "expected_digest": "sha256:58a25cfb7c157c8ff5bcb6ebd945bd89bab3ae12e5393870f101d68470a7d344"
   },
   "proof_signing_input": {
     "verification_method": "did:webvh:z6mkfixture:issuer.example#key-1",

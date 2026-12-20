@@ -39,7 +39,7 @@
       "pattern": "^[^\\u0000-\\u0008\\u000B-\\u001F\\u007F-\\u009F]*$",
       "description": "Optional NFC status text, at most 256 Unicode code points. U+0009 and U+000A are the only permitted control characters; all other C0/C1 controls are rejected. NFC normalization is enforced after decryption by the receiver."
     },
-    "last_active_at": {
+    "last_active_window": {
       "oneOf": [
         {
           "$ref": "./time.schema.json#/$defs/timestamp"

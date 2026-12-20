@@ -38,6 +38,13 @@ account data 默认是 holder-private 加密数据，Station sync surface 只存
 - Presence / typing 的 policy gate **固定在发送客户端**：客户端只向符合本端 membership、contact 与 visibility 判断的整个加密 scope 发送；无法安全选择 scope 时 MUST 抑制发送。Station sync surface 只按外层已签名 `scope_ref` 做成员级 fanout，不读取或推断 `ak.presence.visibility`，也不得因无法读取该 key 而把整个 opaque Signal rail 判为不可转发。
 - 个人 blocklist 只在持钥 holder 设备上解密和过滤；服务端不得从其它 plaintext data class、Realm 治理声明或服务自述推断 blocklist 明文读取权（§3.5）。
 
+### 2.2 `station_cas` 明文寄存器的条目级乐观 CAS 清理（normative）
+
+对 `account-data-key-registry.json` 登记为 `station_cas` 的服务托管明文寄存器键（`ak.account.holder_quarantine` 与 `ak.account.invite_delivery`），holder 客户端自签 `ak.account_data.set` 的整键 PUT／DELETE 始终禁止且零效果拒绝。holder 设备对单条已读／已处理条目的显式移除（dismiss）MUST 采用 [`account-data-operations.schema.json#/$defs/station_cas_entry_dismiss_request_body`](../../artifacts/schemas/account-data-operations.schema.json) 的闭合载荷 `{account_data_key, entry_id, expected_entry_revision}`（其中 `entry_id` 分别对应隔离条目的 `sha256:<64hex>` 或邀请投递的 `InviteId`，`expected_entry_revision` 为 `nonnegative_int64_decimal`）：
+
+- Station MUST 在该寄存器锁内核对 `expected_entry_revision` 精确等于调用方观察到的当前寄存器／条目修订：若并发到达的新投递或刷新已推进修订，MUST 以 HTTP `409 cas_conflict`（附带 `account_data_revision_problem_extensions` 的 `{account_data_key, current_revision, current_entry?}`）零写入拒绝，绝不静默丢弃并发刷新的条目；
+- CAS 命中并移除目标条目后，Station 原子推进寄存器 `revision`（`nonnegative_int64_decimal`），并在 `AccountSubscribe` 下发携带成对 `(entry_id, expected_entry_revision)` 与新 `revision` 的 `station_cas_account_data_removal` 增量帧（[`account-subscribe-frame.schema.json#/$defs/station_cas_account_data_removal`](../../artifacts/schemas/account-subscribe-frame.schema.json)），供该账号其余在线设备按确定性修订顺序同步收敛。
+
 ## 3. 标准账户数据类型
 
 为了保证不同客户端间的互操作性，本规范定义了以下标准 Key 命名空间：
@@ -235,7 +242,7 @@ receipt 是独立行为，不能拿不同用户行为的结果归因于 blocklis
 
 用户可以为 `ak.self.contact.read.list.v1` 中 `peer.kind="human"` 且状态为 `accepted` 的联系人保存只对自己可见的全局备注名（wire 字段 `petname`）、笔记和私有标签。逻辑记录由 `(holder principal_id, peer.principal_id)` 唯一确定；同一 holder 对同一联系人至多存在一条 live value，并在所有 Realm 共用。用户不得设置 per-Realm 联系人备注名，也不得创建 `ak.contacts.realm_actor.*`、`ak.contacts.actor.<principal_key>.<realm_id>` 或等价分叉载体。
 
-该数据是 principal-private 的渲染覆盖层，**不**修改对方公开 profile，**不**写入 Realm history、mention、sender attribution 或任何协议主体字段。`peer.principal_id` 是 human Contact 的用户 `did_core_id`；`peer_actor_id` 只是托管对端的 Station service DID，不是联系人身份键。Realm `actor_id`、Realm-scoped pairwise DID、MemberIdentity row、`realm_id`、handle、display name 与 `ak.profile.realm_override` 均不得成为联系人备注的逻辑键。
+该数据是 principal-private 的渲染覆盖层，**不**修改对方公开 profile，**不**写入 Realm history、mention、sender attribution 或任何协议主体字段。`peer.principal_id` 是 human Contact 的用户 `did_core_id`；`peer_actor_id` 只是托管对端的 Station service DID，不是联系人身份键。Realm `actor_id`、Realm-scoped pairwise DID、MemberIdentity row、`realm_id`、handle、display name 与 `ak.actor_profile.realm_override` 均不得成为联系人备注的逻辑键。
 
 `ak.contacts.*` account-data key 只表达 holder-private 备注、标签、置顶、别名和本地排序。它不通知对方，不证明对方接受，也不打开 `direct_message` / `invite` / `call` / `presence` gate。联系人关系状态与 Contact-based action gate MUST 只从 [`../identity/contact-and-direct-conversation.md`](../identity/contact-and-direct-conversation.md) 定义的 `ak.contact.*` directional fact log 投影；Consent不得参与。客户端 MAY 把本地备注与 `ak.self.contact.read.list.v1` 结果合并展示，但不得把 account-data note 当作 accepted contact。
 

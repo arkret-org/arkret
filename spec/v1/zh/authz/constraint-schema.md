@@ -762,7 +762,7 @@ MUST NOT 互用 nonce，也 MUST NOT 把一方的满足自动换算成另一方�
 | 对象 | 是什么 | 绑定 | 职责 |
 | --- | --- | --- | --- |
 | 本节 approval signature（`ak.schema.approval_signature.v1`） | detached 签名证据，非 Event | `approval_context` + `approval_target` + 原请求摘要 + 投票资格 | grant 层（§9.1）与 Realm 治理层（§9.3）的通用审批 quorum 证据 |
-| `ak.agent.action_approve` | 已登记的 **Event kind**，写 `agent_action_approval` current state | exact Agent、可选 request、完整 `approved_event_id`、私有 confirmation nonce | controller 对 exact Agent 预写 Event 的**安全确认命令**；`approval_id` 选择不可变记录，`(controller ActorId, approval_nonce)` 一次性分配 |
+| `ak.agent.action_approve` | 已登记的 **Event kind**，写 `agent_action_approval`（携 `request_id` 时同事务写 `agent_action_request_decision`） | exact Agent、可选 `request_id`（关联 H 原签 `request_attestation`）、完整 `approved_event_id`、私有 confirmation nonce | controller 对 exact Agent 预写 Event 的**安全确认命令**；`approval_id` 选择不可变记录，`(controller ActorId, approval_nonce)` 一次性分配 |
 | `agent_key_approval_evidence` | `ak.agent.key.*` payload 内的 **tagged 引用** | `evidence_ref` 指向一条已接纳 Event 或 grant | 授权 **provenance** 的可解析引用 |
 
 - 已接纳的私有 request 或 controller 对 exact 预写 Event 的确认选择对应 confirmation gate；act-on-behalf attribution
@@ -773,23 +773,21 @@ MUST NOT 互用 nonce，也 MUST NOT 把一方的满足自动换算成另一方�
 - `ak.agent.action_approve` 复用 `agent_controller_self_authored_proof` 专用准入，不要求也不由 capability 授予确认权限。
   唯一合法作者和认证主体是当前 active controller 的完整 AccountId；服务作者、Agent 自签、管理员或
   `executed_by` 代理不能替代。接纳须验证原生设备签名、当前 accepted provision/accountability、Agent
-  与 controller 的当前 Realm 成员代次，以及 Realm scope / Commit stream 一致性；还须从已接纳的不可变
-  request（携带 request_id 时）交叉绑定 exact Agent、目标 Realm、proposed action 与 target descriptor，并把签名
-  payload 的完整 `approved_event_id` 固定到该确认。不携带 request_id 时，确认直接绑定 controller 已审阅的
-  完整预写 Event；不得要求退役 Draft 来源、导入可编辑副本或替换该 Event 的任何字节。目标 Event 后续发布时
-  比对完整 EventId、Agent／controller 归属、proposed action 与 target；有私有 request 时还核其完整 canonical digest。
-  确认前不要求目标已进入共享历史。任一不匹配均零写入拒绝。此准入不扩大 controller 或 Agent 对目标 Event 的权限。
+  与 controller 的当前 Realm 成员代次，以及 Realm scope / Commit stream 一致性，并按签名 payload 是否携带 `request_id` 严格分流：
+  - **非请求直接确认（payload 未携带 `request_id`）**：确认直接绑定 controller 已审阅的完整预写 Event（`approved_event_id`），**不携带也不要求** `HomeRequestDescriptorAttestation`（`request_attestation`），不写入 `agent_action_request_decision` 账本，亦不核销 H 侧任何待办 request（不得用于绕过必须先发 request 的流程，也不得要求退役 Draft 来源、导入可编辑副本或替换该 Event 任何字节）。
+  - **请求驱动确认（payload 携带 `request_id`，含同站 `H == G` 与跨站 `H != G`）**：提交载体 MUST 同时携带由 H（`controller_account_id.station_id`）原签的 `HomeRequestDescriptorAttestation`（上下文 `ak.agent_action_request_attestation.v1`，绑定 `{home_station_id, controller_account_id, agent_id, target_realm_id, request_id, request_event_id, request_canonical_digest, proposed_action, target_descriptor, request_expires_at}`；缺失、验签失败或任一字段失配一律零写入拒绝，绝不降级为直接确认）。目标治理站 G 直接从已验真的 H 证明提取 `request_event_id`（不猜测未送达 G 的私有 request Event 字节），在同一事务内锁定 `(controller_actor_id, realm_id, request_event_id)` 唯一权威终态裁决槽（`agent_action_request_decision` current state），并交叉校验 `request_id`、`agent_id`、`proposed_action`、`target` 与完整 `approved_event_id`／`request_canonical_digest`。目标 Event 后续发布时继续比对完整 EventId、Agent／controller 归属、proposed action、target 及 `request_canonical_digest`；确认前不要求目标已进入共享历史。此准入不扩大 controller 或 Agent 对目标 Event 的权限。
 - confirmation nonce 的命名空间恰为 `(controller ActorId, approval_nonce)`，不含 Realm 分量。
   同一 exact controller ActorId 跨目标 Realm 也 MUST NOT 重用该 nonce；不同 Station 的 controller
   Account 是不同 ActorId。一次分配 MUST NOT 释放或重绑，且与 detached approval 的 nonce 空间独立。
-- `ak.agent.action_approve` 的有效期只由 payload `expires_at` 表达；payload 不含 `approved_at`，确认时间即
-  envelope `created_at`，仅作展示。唯一判定时钟是覆盖相关 Event 的 StreamCommit `committed_at`，零容差、含等号：
-  确认 Event 的 covering `committed_at` MUST `<= expires_at`，否则以顶层 `failed_precondition`（不带专用 reason）
-  零写入拒绝且不分配 nonce；被批准 Event 的 covering `committed_at` 也 MUST `<= expires_at`，否则视同缺少有效确认，
-  以 `claim_required` reason=`approval_required` 零写入拒绝，重新取得确认后重试。
-  判定 MUST NOT 比较 `created_at` 与 `expires_at`，MUST NOT 读取 Station 当前时间，不登记时间容差场景；
-  replay 只比较已签 `committed_at`，exact retry 返回原 Commit，不改判。固定向量为
-  `ak.vector.agent.action_approve_expiry.v1`。
+- **互补零重叠时间门与终态四意图分派（normative）**：`ak.agent.action_approve` 的有效期只由 payload `expires_at`（记为 `approve_expires_at`）表达；payload 不含 `approved_at`，确认时间即 envelope `created_at`，仅作展示。唯一判定时钟是覆盖相关操作或 Event 的权威 `committed_at`，零容差，MUST NOT 比较 `created_at` 与 `expires_at` 或读取未锚定的本地时钟（固定向量 `ak.vector.agent.action_approve_expiry.v1`）：
+  - **非请求直接确认**：确认 Event 的 covering `committed_at` MUST `<= approve_expires_at`（含等号），否则以顶层 `failed_precondition` 零写入拒绝且不分配 nonce。
+  - **带 `request_id` 的请求终态写入（槽位尚未写入终态时）**：批准与过期结算以 `request_expires_at` 形成严格互补分割——`ak.agent.action_approve` 要求 `approve_commit.committed_at <= min(approve_expires_at, request_expires_at)`（含等号），通过后同事务写入 `agent_action_approval` 与 `agent_action_request_decision{decision="approved"}`；过期结算 `ak.{self,peer}.agent.action_request.command.settle.v1`（同样携带 H 原签 `request_attestation`）要求治理站接纳时刻 `settle_committed_at > request_expires_at`（严格大于），通过后写入 `agent_action_request_decision{decision="closed_expired"}`。后续时刻越过 `approve_expires_at` 仅终止被批准目标 Event 的执行许可（目标 Event 逾期提交视同缺少有效确认，返回 `claim_required` + `reason="approval_required"`），绝不擦除或回滚已落盘的 `"approved"` 请求终态记录。
+  - **带 `request_id` 的请求已存在终态时的闭合四意图分派**（先完成披露资格校验，未获权统一 `not_found`）：
+    1. **只读查询或幂等过期结算**（`ak.{self,peer}.current_state.read.exact.v1` 或 `settle.v1` 重试）：直接返回已存权威终态（`"approved"` 或 `"closed_expired"`），零状态改写；
+    2. **原胜出批准的精确重试**（同一 `approve_event_id` 且 canonical Event bytes 完全一致）：幂等重放原批准成功 Commit，不重复分配 nonce；
+    3. **针对已 `"approved"` 请求的另一份竞争批准**（不同 `approval_nonce`、`approve_event_id` 或不同目标 Event）：MUST 以 HTTP `409 duplicate_conflict` 且 `reason_code="agent_request_already_approved"` 零写入拒绝，绝不向落败批准伪报成功；
+    4. **针对已 `"closed_expired"` 请求的迟到批准**：MUST 以 HTTP `409 failed_precondition` 零写入拒绝，绝不覆盖已结算的过期终态。
+  - **H 侧待办收口与 `G0 -> G1` 治理交接回读**：G 的 `(controller_actor_id, realm_id, request_event_id)` 终态账本随 `RealmAuthorityHandoff` 完整移交 G1（见 [`../sync/authority-commit-log.md` §8](../sync/authority-commit-log.md#8-治理-station-更换)）。除本地 controller 显式提交 `ak.agent.action_reject` 外，H 在收口本地 pending request 待办前，或在 `settle.v1` 响应丢失／`G0 -> G1` 交接跨越后准备重发结算前，**MUST** 先对当前激活的 G 调用 `current_state.read.exact`（`G0 -> G1` 交接在途返回 `revision_unavailable` 时必须等待交接完成并重查）：仅当确认返回 `never_written` 且已越过 `request_expires_at` 时才发起 `settle.v1`；仅当读取或结算返回已验真的权威终态（`"approved"` 或 `"closed_expired"`）后才将本地待办收口为对应终态。
 - 同一个 controller MAY 另签一份本节 evidence，并按各层资格计票；但 MUST NOT 把
   `agent_key_approval_evidence` 的 `approval_event` 引用直接当成一份 detached 签名。
 - `agent_key_approval_evidence.approval_event` MUST 解析到一条**已登记且已接纳**的 Agent
@@ -1581,3 +1579,11 @@ Applet业务下放按[managed-governance §4](../authz/managed-governance.md#4-a
 Applet限定配置的原ak.realm.admin授权约束按capability-action-registry的approval_requirement_eligibility.operation_action_overrides
 选择该exact operation的已登记载体，仍以原admin action验证审批；该行不替换其它admin Event的默认carrier。
 ak.applet.configure标签的额外动作Policy条件独立执行，不能改名绕原grant的审批或quota。详见[Applet账号来源](../extensions/applet-management-source.md)。
+
+### 请求驱动的 Agent 批准与封口
+
+H 接纳私有请求时签发 `home_request_descriptor_attestation`，按 `ak.agent_action_request_attestation.v1` 的域前缀和 JCS 绑定除 signature 外的全部字段。只对携 `request_id` 的 `ak.agent.action_approve` 在 Event 外附 `request_attestation`，转发时原样保留。G 先验 H 的归属、原签、请求摘要与事件中可核对的每项描述，再从凭据取请求事件号。缺证或错配不得回退。无请求号的直接批准仅在原业务允许时沿用原事件校验，禁止附带凭据。两种批准都只能执行一次指定目标事件。
+
+H 提供 `ak.self.agent.action_request.read.list.v1` 和 `ak.self.agent.action_request.command.settle.v1`，后者转交给 G 的 `ak.peer.agent.action_request.command.settle.v1`。按控制器 Actor、Realm 与请求事件号串行，任期只隔离写者。无终局时批准提交时间须不晚于两份到期时间的较早者，封口提交必须严格晚于请求到期。释放本地尝试不撤销在途批准。先核披露资格，读取或封口遇终局返回该决定。原批准同事件号同规范字节恢复首次成功，竞争批准返回 `409 duplicate_conflict`，过期封口后的批准返回 `409 failed_precondition`。所有失败均零写入。
+
+列表以首屏固定的账号水位、控制器与查询条件分页，每页返回同一个 `subscribe_after_cursor`。末页仅省略 `next_cursor`。随后由 AccountSubscribe 从该水位之后按请求事件号归并新增与结算，旧页不得覆盖已知终局。续点失效必须重新取得整组快照和订阅起点。读取不表示确认。

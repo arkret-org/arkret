@@ -1,23 +1,21 @@
 {
-  "description": "Closed regression lock for every adjudicated deletion of a derived wire field: a member that a ruling removed from a schema object because it is a pure function of members that stay on the wire (or of the enclosing carrier), and whose transcript or verifier role, if any, is now filled by recomputation. Each row pins one exact (schema, path, removed) triple: the removed member MUST NOT return to that object's properties or required (directly or through an allOf/oneOf/anyOf/if-then-else overlay of the same object) and the declared source member MUST remain declared. The lock never infers semantics from field names; a row exists only because a ruling named the exact path.",
+  "description": "Local projections must be recomputed from the indicated carrier. Rules apply at the indicated branch, including same-instance alternatives and referenced objects.",
   "registry_rules": {
-    "lock_id_pattern": "^ak\\.lock\\.derived_wire_field_removal\\.[a-z0-9_]+\\.v1$",
     "path_rule": "path is the JSON Pointer (without the leading #) of the schema object that owned the removed member: empty string for the file root, otherwise /$defs/<name>[/properties/<member>|/items|/oneOf/<index>...]. It MUST resolve to a schema object.",
-    "removed_rule": "removed names one member. The member MUST be absent from the resolved object's properties and required, and from the properties and required of every allOf, oneOf, anyOf, if, then and else branch that overlays the same object; nested property subschemas are not searched.",
-    "source_rule": "source names the member whose bytes the deleted value is recomputed from. source.field is required; source.schema and source.path default to the row's own schema and path and MAY point at another object (for example the Event envelope root when a payload member was a projection of envelope.actor_id). The source member MUST remain declared in that object's explicit property set. When the ruling replaced the deleted member with a new one (E5 winner_index), the replacement is the source and the lock is red until the replacement lands.",
+    "removed_rule": "forbidden must not be declared or required, including via a same-instance overlay or reference.",
+    "source_rule": "authoritative_source must declare and require field in every applicable alternative at schema/path. presence_only permits an optional field when the projection depends on its presence. The source may be on the enclosing carrier. when restricts the applicable branch by constant values; null excludes a conditional trigger. Agent executor presence is checked by event admission.",
     "derivation_rule": "derivation states the pure function or the transcript injection that replaces the wire member, in the words of the ruling; it is documentation for implementers and is not machine-evaluated.",
     "spec_anchor_rule": "spec_anchor MUST be a spec/v1/zh prose path, optionally with #<heading-slug>; the file MUST exist and the heading, when given, MUST exist. ruling is a short label of the adjudication (review report date-time id plus item) and is never a repository path.",
-    "division_of_labor": "Sibling digests deleted under zh/conformance/encoding.md 4.0.1 (a bare digest next to a complete content-addressed typed ref) are locked exclusively by tools/artifact_lint/schemas.py CONTENT_ADDRESSED_REF_MIRROR_REMOVALS, owned by the 2026-09-02-1948 ruling, and MUST NOT be duplicated here; the lint fails a row that repeats one of those triples. This lock carries every other adjudicated derived-field deletion: same-carrier projections, constant families, proof-envelope metadata mirrors, AEAD header digests and cross-carrier projections of envelope members.",
-    "machine_gate": "tools/artifact_lint:derived_wire_field_removals"
+    "rule_id_pattern": "^ak\\.naming\\.local_derivation\\.[a-z0-9_]+\\.v1$"
   },
-  "removals": [
+  "projections": [
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.agent_deactivate_payload_agent_id.v1",
+      "rule_id": "ak.naming.local_derivation.agent_deactivate_payload_agent_id.v1",
       "ruling": "2026-09-02-2004 agent lifecycle",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/agent_deactivate_payload",
-      "removed": "agent_id",
-      "source": {
+      "forbidden": "agent_id",
+      "authoritative_source": {
         "schema": "schemas/event-envelope.schema.json",
         "path": "",
         "field": "actor_id"
@@ -26,26 +24,36 @@
       "spec_anchor": "spec/v1/zh/models/realm-and-space.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.agent_deactivate_payload_controller_principal_id.v1",
+      "rule_id": "ak.naming.local_derivation.agent_deactivate_payload_controller_principal_id.v1",
       "ruling": "2026-09-02-2004 agent lifecycle",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/agent_deactivate_payload",
-      "removed": "controller_principal_id",
-      "source": {
+      "forbidden": "controller_principal_id",
+      "authoritative_source": {
         "schema": "schemas/event-envelope.schema.json",
         "path": "",
-        "field": "executed_by"
+        "field": "executed_by",
+        "presence_only": true,
+        "when": {
+          "kind": "ak.agent.deactivate",
+          "applet_id": null,
+          "authorization_ref": {
+            "exclude": [
+              "ak.authority.direct_conversation_participant.v1"
+            ]
+          }
+        }
       },
       "derivation": "controller principal := envelope.executed_by.account_id.principal_id; executed_by is mandatory for this kind by event-kind-aware admission",
       "spec_anchor": "spec/v1/zh/models/realm-and-space.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.agent_pause_payload_agent_id.v1",
+      "rule_id": "ak.naming.local_derivation.agent_pause_payload_agent_id.v1",
       "ruling": "2026-09-02-2004 agent lifecycle",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/agent_pause_payload",
-      "removed": "agent_id",
-      "source": {
+      "forbidden": "agent_id",
+      "authoritative_source": {
         "schema": "schemas/event-envelope.schema.json",
         "path": "",
         "field": "actor_id"
@@ -54,26 +62,36 @@
       "spec_anchor": "spec/v1/zh/models/realm-and-space.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.agent_pause_payload_controller_principal_id.v1",
+      "rule_id": "ak.naming.local_derivation.agent_pause_payload_controller_principal_id.v1",
       "ruling": "2026-09-02-2004 agent lifecycle",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/agent_pause_payload",
-      "removed": "controller_principal_id",
-      "source": {
+      "forbidden": "controller_principal_id",
+      "authoritative_source": {
         "schema": "schemas/event-envelope.schema.json",
         "path": "",
-        "field": "executed_by"
+        "field": "executed_by",
+        "presence_only": true,
+        "when": {
+          "kind": "ak.agent.pause",
+          "applet_id": null,
+          "authorization_ref": {
+            "exclude": [
+              "ak.authority.direct_conversation_participant.v1"
+            ]
+          }
+        }
       },
       "derivation": "controller principal := envelope.executed_by.account_id.principal_id; executed_by is mandatory for this kind by event-kind-aware admission",
       "spec_anchor": "spec/v1/zh/models/realm-and-space.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.agent_resume_payload_agent_id.v1",
+      "rule_id": "ak.naming.local_derivation.agent_resume_payload_agent_id.v1",
       "ruling": "2026-09-02-2004 agent lifecycle",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/agent_resume_payload",
-      "removed": "agent_id",
-      "source": {
+      "forbidden": "agent_id",
+      "authoritative_source": {
         "schema": "schemas/event-envelope.schema.json",
         "path": "",
         "field": "actor_id"
@@ -82,170 +100,180 @@
       "spec_anchor": "spec/v1/zh/models/realm-and-space.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.agent_resume_payload_controller_principal_id.v1",
+      "rule_id": "ak.naming.local_derivation.agent_resume_payload_controller_principal_id.v1",
       "ruling": "2026-09-02-2004 agent lifecycle",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/agent_resume_payload",
-      "removed": "controller_principal_id",
-      "source": {
+      "forbidden": "controller_principal_id",
+      "authoritative_source": {
         "schema": "schemas/event-envelope.schema.json",
         "path": "",
-        "field": "executed_by"
+        "field": "executed_by",
+        "presence_only": true,
+        "when": {
+          "kind": "ak.agent.resume",
+          "applet_id": null,
+          "authorization_ref": {
+            "exclude": [
+              "ak.authority.direct_conversation_participant.v1"
+            ]
+          }
+        }
       },
       "derivation": "controller principal := envelope.executed_by.account_id.principal_id; executed_by is mandatory for this kind by event-kind-aware admission",
       "spec_anchor": "spec/v1/zh/models/realm-and-space.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.applet_revoke_preview_outcome_revoke_plan_digest.v1",
+      "rule_id": "ak.naming.local_derivation.applet_revoke_preview_outcome_revoke_plan_digest.v1",
       "ruling": "2026-09-02-1951 A3",
       "schema": "schemas/applet-install-operations.schema.json",
       "path": "/$defs/applet_revoke_preview_response_body",
-      "removed": "revoke_plan_digest",
-      "source": {
+      "forbidden": "revoke_plan_digest",
+      "authoritative_source": {
         "field": "revoke_plan"
       },
       "derivation": "revoke_plan_digest := sha256(JCS(revoke_plan)); the caller recomputes it for the commit CAS field",
       "spec_anchor": "spec/v1/zh/extensions/applet-integration.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.did_key_method_history_evidence_adapter_version.v1",
+      "rule_id": "ak.naming.local_derivation.did_key_method_history_evidence_adapter_version.v1",
       "ruling": "2026-09-02-1951 A8",
       "schema": "schemas/identity-resolution.schema.json",
       "path": "/$defs/did_key_method_history_evidence",
-      "removed": "adapter_version",
-      "source": {
+      "forbidden": "adapter_version",
+      "authoritative_source": {
         "field": "evidence_kind"
       },
       "derivation": "adapter_version := did-method-adapter-registry row keyed by method_evidence_kind = evidence_kind",
       "spec_anchor": "spec/v1/zh/identity/identity-did.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.did_web_method_history_evidence_adapter_version.v1",
+      "rule_id": "ak.naming.local_derivation.did_web_method_history_evidence_adapter_version.v1",
       "ruling": "2026-09-02-1951 A8",
       "schema": "schemas/identity-resolution.schema.json",
       "path": "/$defs/did_web_method_history_evidence",
-      "removed": "adapter_version",
-      "source": {
+      "forbidden": "adapter_version",
+      "authoritative_source": {
         "field": "evidence_kind"
       },
       "derivation": "adapter_version := did-method-adapter-registry row keyed by method_evidence_kind = evidence_kind",
       "spec_anchor": "spec/v1/zh/identity/identity-did.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.file_transfer_key_envelope_aad_digest.v1",
+      "rule_id": "ak.naming.local_derivation.file_transfer_key_envelope_aad_digest.v1",
       "ruling": "2026-09-02-1953 §2.2",
       "schema": "schemas/file-transfer.schema.json",
       "path": "/$defs/key_envelope",
-      "removed": "aad_digest",
-      "source": {
+      "forbidden": "aad_digest",
+      "authoritative_source": {
         "field": "encryption_profile"
       },
       "derivation": "AAD := the unique projection written into zh/models/file-transfer.md in the same change (record members plus the envelope header); the digest is recomputed locally",
       "spec_anchor": "spec/v1/zh/models/file-transfer.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.founding_device_descriptor_device_key_digest.v1",
+      "rule_id": "ak.naming.local_derivation.founding_device_descriptor_device_key_digest.v1",
       "ruling": "2026-09-02-1955",
       "schema": "schemas/realm-genesis.schema.json",
       "path": "/$defs/founding_device_descriptor",
-      "removed": "device_key_digest",
-      "source": {
+      "forbidden": "device_key_digest",
+      "authoritative_source": {
         "field": "device_public_key_did"
       },
       "derivation": "device_key_digest := SHA-256(UTF-8(device_public_key_did without its did:key: prefix))",
       "spec_anchor": "spec/v1/zh/identity/account-lifecycle.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.founding_device_descriptor_hpke_key_digest.v1",
+      "rule_id": "ak.naming.local_derivation.founding_device_descriptor_hpke_key_digest.v1",
       "ruling": "2026-09-02-1955",
       "schema": "schemas/realm-genesis.schema.json",
       "path": "/$defs/founding_device_descriptor",
-      "removed": "hpke_key_digest",
-      "source": {
+      "forbidden": "hpke_key_digest",
+      "authoritative_source": {
         "field": "hpke_key"
       },
       "derivation": "hpke_key_digest := SHA-256(UTF-8(hpke_key as carried, the canonical z6LS multikey))",
       "spec_anchor": "spec/v1/zh/identity/account-lifecycle.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.handle_claim_status_view_claim_digest.v1",
+      "rule_id": "ak.naming.local_derivation.handle_claim_status_view_claim_digest.v1",
       "ruling": "2026-09-02-2003 H1",
       "schema": "schemas/handle-claim.schema.json",
       "path": "/$defs/handle_claim_status_view",
-      "removed": "claim_digest",
-      "source": {
+      "forbidden": "claim_digest",
+      "authoritative_source": {
         "field": "claim"
       },
       "derivation": "claim_digest := sha256(utf8(\"ak.handle_claim_proof.v1\\n\") || JCS(claim without proofs))",
       "spec_anchor": "spec/v1/zh/identity/identity-handles.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.handle_claim_status_view_revocation_digest.v1",
+      "rule_id": "ak.naming.local_derivation.handle_claim_status_view_revocation_digest.v1",
       "ruling": "2026-09-02-2003 H3",
       "schema": "schemas/handle-claim.schema.json",
       "path": "/$defs/handle_claim_status_view",
-      "removed": "revocation_digest",
-      "source": {
+      "forbidden": "revocation_digest",
+      "authoritative_source": {
         "field": "revocation"
       },
       "derivation": "revocation_digest := sha256(utf8(\"ak.handle_claim_revocation.v1\\n\") || JCS({schema, claim_digest, revoked_at, revoker})) recomputed from the complete revocation on the revoked branch",
       "spec_anchor": "spec/v1/zh/identity/identity-handles.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.recovery_completion_attestation_coordinator_id.v1",
+      "rule_id": "ak.naming.local_derivation.recovery_completion_attestation_coordinator_id.v1",
       "ruling": "2026-09-02-2004 S2",
       "schema": "schemas/recovery-authority.schema.json",
       "path": "/$defs/recovery_completion_attestation",
-      "removed": "coordinator_id",
-      "source": {
+      "forbidden": "coordinator_id",
+      "authoritative_source": {
         "field": "account_id"
       },
       "derivation": "coordinator_id := account_id.station_id; also removed from the signature_proof fixed signing projection",
       "spec_anchor": "spec/v1/zh/crypto-media/device-lifecycle.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.security_transaction_coordinator_id.v1",
+      "rule_id": "ak.naming.local_derivation.security_transaction_coordinator_id.v1",
       "ruling": "2026-09-02-2004 S1",
       "schema": "schemas/security-transaction.schema.json",
       "path": "",
-      "removed": "coordinator_id",
-      "source": {
+      "forbidden": "coordinator_id",
+      "authoritative_source": {
         "field": "account_id"
       },
       "derivation": "coordinator_id := account_id.station_id",
       "spec_anchor": "spec/v1/zh/identity/security-transactions.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.signal_encrypted_payload_aad_digest.v1",
+      "rule_id": "ak.naming.local_derivation.signal_encrypted_payload_aad_digest.v1",
       "ruling": "2026-09-02-1953 §2.1",
       "schema": "schemas/signal-envelope.schema.json",
       "path": "/properties/encrypted_payload",
-      "removed": "aad_digest",
-      "source": {
+      "forbidden": "aad_digest",
+      "authoritative_source": {
         "field": "nonce"
       },
       "derivation": "AAD := JCS(closed pre-encryption header projected from the envelope top level, key_ref, epoch and the counter recovered from nonce); its digest is a keyless local recomputation and never travels",
       "spec_anchor": "spec/v1/zh/sync/signal.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.signal_key_ref_algorithm.v1",
+      "rule_id": "ak.naming.local_derivation.signal_key_ref_algorithm.v1",
       "ruling": "2026-09-02-1953 §2.1",
       "schema": "schemas/signal-envelope.schema.json",
       "path": "/properties/encrypted_payload/properties/key_ref",
-      "removed": "algorithm",
-      "source": {
+      "forbidden": "algorithm",
+      "authoritative_source": {
         "field": "group_state_ref"
       },
       "derivation": "algorithm := MLS-EXPORTER-AEAD fixed by the group state at group_state_ref and aead_profile",
       "spec_anchor": "spec/v1/zh/sync/signal.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.signal_proof_created_at.v1",
+      "rule_id": "ak.naming.local_derivation.signal_proof_created_at.v1",
       "ruling": "2026-09-02-1952 §2",
       "schema": "schemas/signal-envelope.schema.json",
       "path": "/$defs/signal_proof",
-      "removed": "created_at",
-      "source": {
+      "forbidden": "created_at",
+      "authoritative_source": {
         "schema": "schemas/signal-envelope.schema.json",
         "path": "",
         "field": "sent_at"
@@ -254,132 +282,135 @@
       "spec_anchor": "spec/v1/zh/sync/signal.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.webvh_method_history_evidence_adapter_version.v1",
+      "rule_id": "ak.naming.local_derivation.webvh_method_history_evidence_adapter_version.v1",
       "ruling": "2026-09-02-1951 A8",
       "schema": "schemas/identity-resolution.schema.json",
       "path": "/$defs/webvh_method_history_evidence",
-      "removed": "adapter_version",
-      "source": {
+      "forbidden": "adapter_version",
+      "authoritative_source": {
         "field": "evidence_kind"
       },
       "derivation": "adapter_version := did-method-adapter-registry row keyed by method_evidence_kind = evidence_kind",
       "spec_anchor": "spec/v1/zh/identity/identity-did.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.realm_list_page_complete.v1",
+      "rule_id": "ak.naming.local_derivation.realm_list_page_complete.v1",
       "ruling": "2026-09-12-1825 A11",
       "schema": "schemas/account-subscribe-frame.schema.json",
       "path": "/$defs/realm_list_page",
-      "removed": "complete",
-      "source": {
-        "field": "next_cursor"
+      "forbidden": "complete",
+      "authoritative_source": {
+        "field": "next_cursor",
+        "when": {
+          "has_more": true
+        }
       },
       "derivation": "Complete iff next_cursor is absent; a nonterminal page is nonempty.",
       "spec_anchor": "spec/v1/zh/sync/client-sync.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.mls_governance_binding_realm_id.v1",
+      "rule_id": "ak.naming.local_derivation.mls_governance_binding_realm_id.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/mls_governance_binding",
-      "removed": "realm_id",
-      "source": {
+      "forbidden": "realm_id",
+      "authoritative_source": {
         "field": "effective_scope"
       },
       "derivation": "Scope IDs project from effective_scope. MLS group_id is base64url_no_pad(SHA-256(UTF8(\"ak.mls.group_id.v1\") || 0x00 || canonical_effective_scope_key_bytes(effective_scope))), 43 characters; see zh/models/realm-and-space.md section 2.2 for the scope key bytes and the single-formula rule.",
       "spec_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.mls_governance_binding_sidecar_id.v1",
+      "rule_id": "ak.naming.local_derivation.mls_governance_binding_sidecar_id.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/mls_governance_binding",
-      "removed": "sidecar_id",
-      "source": {
+      "forbidden": "sidecar_id",
+      "authoritative_source": {
         "field": "effective_scope"
       },
       "derivation": "Scope IDs project from effective_scope. MLS group_id is base64url_no_pad(SHA-256(UTF8(\"ak.mls.group_id.v1\") || 0x00 || canonical_effective_scope_key_bytes(effective_scope))), 43 characters; see zh/models/realm-and-space.md section 2.2 for the scope key bytes and the single-formula rule.",
       "spec_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.mls_governance_binding_mls_group_id.v1",
+      "rule_id": "ak.naming.local_derivation.mls_governance_binding_mls_group_id.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/mls_governance_binding",
-      "removed": "mls_group_id",
-      "source": {
+      "forbidden": "mls_group_id",
+      "authoritative_source": {
         "field": "effective_scope"
       },
       "derivation": "Scope IDs project from effective_scope. MLS group_id is base64url_no_pad(SHA-256(UTF8(\"ak.mls.group_id.v1\") || 0x00 || canonical_effective_scope_key_bytes(effective_scope))), 43 characters; see zh/models/realm-and-space.md section 2.2 for the scope key bytes and the single-formula rule.",
       "spec_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.mls_commit_payload_mls_group_id.v1",
+      "rule_id": "ak.naming.local_derivation.mls_commit_payload_mls_group_id.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/mls_commit_payload",
-      "removed": "mls_group_id",
-      "source": {
+      "forbidden": "mls_group_id",
+      "authoritative_source": {
         "field": "governance_binding"
       },
       "derivation": "The sole governance_binding supplies effective scope and previous/next epochs; group identity is derived from its canonical scope bytes. Verify actual RFC9420 GroupContext independently.",
       "spec_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.mls_commit_payload_base_epoch.v1",
+      "rule_id": "ak.naming.local_derivation.mls_commit_payload_base_epoch.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/mls_commit_payload",
-      "removed": "base_epoch",
-      "source": {
+      "forbidden": "base_epoch",
+      "authoritative_source": {
         "field": "governance_binding"
       },
       "derivation": "The sole governance_binding supplies effective scope and previous/next epochs; group identity is derived from its canonical scope bytes. Verify actual RFC9420 GroupContext independently.",
       "spec_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.mls_genesis_payload_mls_group_id.v1",
+      "rule_id": "ak.naming.local_derivation.mls_genesis_payload_mls_group_id.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/mls_genesis_payload",
-      "removed": "mls_group_id",
-      "source": {
+      "forbidden": "mls_group_id",
+      "authoritative_source": {
         "field": "governance_binding"
       },
       "derivation": "The sole governance_binding supplies effective scope and previous/next epochs; group identity is derived from its canonical scope bytes. Verify actual RFC9420 GroupContext independently.",
       "spec_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.mls_genesis_payload_effective_scope.v1",
+      "rule_id": "ak.naming.local_derivation.mls_genesis_payload_effective_scope.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/mls_genesis_payload",
-      "removed": "effective_scope",
-      "source": {
+      "forbidden": "effective_scope",
+      "authoritative_source": {
         "field": "governance_binding"
       },
       "derivation": "The sole governance_binding supplies effective scope and previous/next epochs; group identity is derived from its canonical scope bytes. Verify actual RFC9420 GroupContext independently.",
       "spec_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.mls_genesis_payload_epoch.v1",
+      "rule_id": "ak.naming.local_derivation.mls_genesis_payload_epoch.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/mls_genesis_payload",
-      "removed": "epoch",
-      "source": {
+      "forbidden": "epoch",
+      "authoritative_source": {
         "field": "governance_binding"
       },
       "derivation": "The sole governance_binding supplies effective scope and previous/next epochs; group identity is derived from its canonical scope bytes. Verify actual RFC9420 GroupContext independently.",
       "spec_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.agent_provision_outcome_requested_scope_digest.v1",
+      "rule_id": "ak.naming.local_derivation.agent_provision_outcome_requested_scope_digest.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/agent-operations.schema.json",
       "path": "/$defs/agent_provision_response_body",
-      "removed": "requested_scope_digest",
-      "source": {
+      "forbidden": "requested_scope_digest",
+      "authoritative_source": {
         "schema": "schemas/agent-operations.schema.json",
         "path": "/$defs/agent_provision_request_body",
         "field": "requested_scope"
@@ -388,12 +419,12 @@
       "spec_anchor": "spec/v1/zh/identity/key-management.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.participant_binding_scheme.v1",
+      "rule_id": "ak.naming.local_derivation.participant_binding_scheme.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/participant_binding",
-      "removed": "scheme",
-      "source": {
+      "forbidden": "scheme",
+      "authoritative_source": {
         "schema": "schemas/service-operation-dtos.schema.json",
         "path": "/$defs/CallMediaTokenExchangeRequestBody",
         "field": "call_id"
@@ -402,12 +433,12 @@
       "spec_anchor": "spec/v1/zh/crypto-media/media-service-binding.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.participant_binding_realm_id.v1",
+      "rule_id": "ak.naming.local_derivation.participant_binding_realm_id.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/participant_binding",
-      "removed": "realm_id",
-      "source": {
+      "forbidden": "realm_id",
+      "authoritative_source": {
         "schema": "schemas/service-operation-dtos.schema.json",
         "path": "/$defs/CallMediaTokenExchangeRequestBody",
         "field": "call_id"
@@ -416,12 +447,12 @@
       "spec_anchor": "spec/v1/zh/crypto-media/media-service-binding.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.participant_binding_call_id.v1",
+      "rule_id": "ak.naming.local_derivation.participant_binding_call_id.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/participant_binding",
-      "removed": "call_id",
-      "source": {
+      "forbidden": "call_id",
+      "authoritative_source": {
         "schema": "schemas/service-operation-dtos.schema.json",
         "path": "/$defs/CallMediaTokenExchangeRequestBody",
         "field": "call_id"
@@ -430,12 +461,12 @@
       "spec_anchor": "spec/v1/zh/crypto-media/media-service-binding.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.participant_binding_focus_id.v1",
+      "rule_id": "ak.naming.local_derivation.participant_binding_focus_id.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/participant_binding",
-      "removed": "focus_id",
-      "source": {
+      "forbidden": "focus_id",
+      "authoritative_source": {
         "schema": "schemas/service-operation-dtos.schema.json",
         "path": "/$defs/CallMediaTokenExchangeRequestBody",
         "field": "call_id"
@@ -444,12 +475,12 @@
       "spec_anchor": "spec/v1/zh/crypto-media/media-service-binding.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.participant_binding_actor_id.v1",
+      "rule_id": "ak.naming.local_derivation.participant_binding_actor_id.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/participant_binding",
-      "removed": "actor_id",
-      "source": {
+      "forbidden": "actor_id",
+      "authoritative_source": {
         "schema": "schemas/service-operation-dtos.schema.json",
         "path": "/$defs/CallMediaTokenExchangeRequestBody",
         "field": "call_id"
@@ -458,12 +489,12 @@
       "spec_anchor": "spec/v1/zh/crypto-media/media-service-binding.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.participant_binding_device_id.v1",
+      "rule_id": "ak.naming.local_derivation.participant_binding_device_id.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/participant_binding",
-      "removed": "device_id",
-      "source": {
+      "forbidden": "device_id",
+      "authoritative_source": {
         "schema": "schemas/service-operation-dtos.schema.json",
         "path": "/$defs/CallMediaTokenExchangeRequestBody",
         "field": "call_id"
@@ -472,12 +503,12 @@
       "spec_anchor": "spec/v1/zh/crypto-media/media-service-binding.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.participant_binding_participant_id.v1",
+      "rule_id": "ak.naming.local_derivation.participant_binding_participant_id.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/participant_binding",
-      "removed": "participant_id",
-      "source": {
+      "forbidden": "participant_id",
+      "authoritative_source": {
         "schema": "schemas/service-operation-dtos.schema.json",
         "path": "/$defs/CallMediaTokenExchangeRequestBody",
         "field": "call_id"
@@ -486,12 +517,12 @@
       "spec_anchor": "spec/v1/zh/crypto-media/media-service-binding.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.participant_binding_issued_at.v1",
+      "rule_id": "ak.naming.local_derivation.participant_binding_issued_at.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/participant_binding",
-      "removed": "issued_at",
-      "source": {
+      "forbidden": "issued_at",
+      "authoritative_source": {
         "schema": "schemas/service-operation-dtos.schema.json",
         "path": "/$defs/CallMediaTokenExchangeRequestBody",
         "field": "call_id"
@@ -500,108 +531,108 @@
       "spec_anchor": "spec/v1/zh/crypto-media/media-service-binding.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.account_registration_control_proof_log_head_digest.v1",
+      "rule_id": "ak.naming.local_derivation.account_registration_control_proof_log_head_digest.v1",
       "ruling": "2026-09-12-1825 A13",
       "schema": "schemas/account-operations.schema.json",
       "path": "/$defs/account_registration_control_proof",
-      "removed": "log_head_digest",
-      "source": {
+      "forbidden": "log_head_digest",
+      "authoritative_source": {
         "field": "did_version_id"
       },
       "derivation": "No hidden alternate digest is added to the closed account-registration or identity-creation proof transcript. When another contract requires the full method_history_head, compute it from the exact verified method entry/document. WebVH versionId entryHash excludes proof and substitutes the predecessor versionId, so decoding it cannot produce the complete signed-entry JCS digest. Synthetic did:web/did:key commitments retain their registered adapter rules.",
       "spec_anchor": "spec/v1/zh/identity/account-lifecycle.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.identity_creation_control_proof_log_head_digest.v1",
+      "rule_id": "ak.naming.local_derivation.identity_creation_control_proof_log_head_digest.v1",
       "ruling": "2026-09-12-1825 A13",
       "schema": "schemas/account-operations.schema.json",
       "path": "/$defs/identity_creation_control_proof",
-      "removed": "log_head_digest",
-      "source": {
+      "forbidden": "log_head_digest",
+      "authoritative_source": {
         "field": "did_version_id"
       },
       "derivation": "No hidden alternate digest is added to the closed account-registration or identity-creation proof transcript. When another contract requires the full method_history_head, compute it from the exact verified method entry/document. WebVH versionId entryHash excludes proof and substitutes the predecessor versionId, so decoding it cannot produce the complete signed-entry JCS digest. Synthetic did:web/did:key commitments retain their registered adapter rules.",
       "spec_anchor": "spec/v1/zh/identity/account-lifecycle.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.didwebvhidentitymethodevidence_log_head_digest.v1",
+      "rule_id": "ak.naming.local_derivation.didwebvhidentitymethodevidence_log_head_digest.v1",
       "ruling": "2026-09-12-1825 A13",
       "schema": "schemas/service-operation-dtos.schema.json",
       "path": "/$defs/DidWebvhIdentityMethodEvidence",
-      "removed": "log_head_digest",
-      "source": {
+      "forbidden": "log_head_digest",
+      "authoritative_source": {
         "field": "version_id"
       },
       "derivation": "No hidden alternate digest is added to the closed account-registration or identity-creation proof transcript. When another contract requires the full method_history_head, compute it from the exact verified method entry/document. WebVH versionId entryHash excludes proof and substitutes the predecessor versionId, so decoding it cannot produce the complete signed-entry JCS digest. Synthetic did:web/did:key commitments retain their registered adapter rules.",
       "spec_anchor": "spec/v1/zh/identity/account-lifecycle.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.device_route_push_key.v1",
+      "rule_id": "ak.naming.local_derivation.device_route_push_key.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/push-operations.schema.json",
       "path": "/$defs/device_route",
-      "removed": "push_key",
-      "source": {
-        "field": "device_id"
+      "forbidden": "push_key",
+      "authoritative_source": {
+        "field": "registration_id"
       },
-      "derivation": "Resolve only the exact authenticated Account/device current registration; notify cannot override route or opt-in.",
+      "derivation": "Resolve only the active registration matching authenticated source Station, push target and registration ID; notify cannot override route or opt-in.",
       "spec_anchor": "spec/v1/zh/discovery/push-notifications.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.device_route_app_id.v1",
+      "rule_id": "ak.naming.local_derivation.device_route_app_id.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/push-operations.schema.json",
       "path": "/$defs/device_route",
-      "removed": "app_id",
-      "source": {
-        "field": "device_id"
+      "forbidden": "app_id",
+      "authoritative_source": {
+        "field": "registration_id"
       },
-      "derivation": "Resolve only the exact authenticated Account/device current registration; notify cannot override route or opt-in.",
+      "derivation": "Resolve only the active registration matching authenticated source Station, push target and registration ID; notify cannot override route or opt-in.",
       "spec_anchor": "spec/v1/zh/discovery/push-notifications.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.device_route_platform.v1",
+      "rule_id": "ak.naming.local_derivation.device_route_platform.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/push-operations.schema.json",
       "path": "/$defs/device_route",
-      "removed": "platform",
-      "source": {
-        "field": "device_id"
+      "forbidden": "platform",
+      "authoritative_source": {
+        "field": "registration_id"
       },
-      "derivation": "Resolve only the exact authenticated Account/device current registration; notify cannot override route or opt-in.",
+      "derivation": "Resolve only the active registration matching authenticated source Station, push target and registration ID; notify cannot override route or opt-in.",
       "spec_anchor": "spec/v1/zh/discovery/push-notifications.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.device_route_visible_notification_opt_in.v1",
+      "rule_id": "ak.naming.local_derivation.device_route_visible_notification_opt_in.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/push-operations.schema.json",
       "path": "/$defs/device_route",
-      "removed": "visible_notification_opted_in",
-      "source": {
-        "field": "device_id"
+      "forbidden": "visible_notification_opted_in",
+      "authoritative_source": {
+        "field": "registration_id"
       },
-      "derivation": "Resolve only the exact authenticated Account/device current registration; notify cannot override route or opt-in.",
+      "derivation": "Resolve only the active registration matching authenticated source Station, push target and registration ID; notify cannot override route or opt-in.",
       "spec_anchor": "spec/v1/zh/discovery/push-notifications.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.blind_notification_timing_profile_hint.v1",
+      "rule_id": "ak.naming.local_derivation.blind_notification_timing_profile_hint.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/push-operations.schema.json",
       "path": "/$defs/blind_notification",
-      "removed": "timing_profile_hint",
-      "source": {
+      "forbidden": "timing_profile_hint",
+      "authoritative_source": {
         "field": "devices"
       },
       "derivation": "Authenticated source, registered device routes and declared deployment profile deterministically select timing; never trust a per-notify override.",
       "spec_anchor": "spec/v1/zh/discovery/push-notifications.md"
     },
     {
-      "lock_id": "ak.lock.derived_wire_field_removal.visible_notification_timing_profile_hint.v1",
+      "rule_id": "ak.naming.local_derivation.visible_notification_timing_profile_hint.v1",
       "ruling": "2026-09-12-1825",
       "schema": "schemas/push-operations.schema.json",
       "path": "/$defs/visible_notification",
-      "removed": "timing_profile_hint",
-      "source": {
+      "forbidden": "timing_profile_hint",
+      "authoritative_source": {
         "field": "devices"
       },
       "derivation": "Authenticated source, registered device routes and declared deployment profile deterministically select timing; never trust a per-notify override.",

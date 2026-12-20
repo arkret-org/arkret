@@ -436,17 +436,17 @@
       "type": "object",
       "description": "Coarse outbound-network policy for SSRF protection. Public describe MAY omit sensitive allowlist entries; authenticated operator describe MAY return the complete policy. Normative semantics are defined in zh/sync/api-conventions.md §11.2.",
       "required": [
-        "version",
+        "policy_revision",
         "private_network_default",
         "protected_purposes",
         "dns_rebind_protection_enabled",
         "redirect_recheck_required"
       ],
       "properties": {
-        "version": {
+        "policy_revision": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 4294967295
+          "maximum": 9007199254740991
         },
         "private_network_default": {
           "type": "string",

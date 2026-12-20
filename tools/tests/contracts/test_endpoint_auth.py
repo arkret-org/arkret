@@ -19,6 +19,8 @@ def digest(item):
 
 
 def message(domain, obj):
+    if domain == "capability_candidate_pop":
+        obj = {k: obj[k] for k in ("account_id", "device_generation", "endpoint_subject", "candidate_issued_at")}
     return ("ak.endpoint_auth." + domain + ".v1\n").encode() + canonical(obj)
 
 
@@ -173,33 +175,65 @@ class EndpointAuthTest(unittest.TestCase):
                 key.verify(raw, message(domain, dict(cert, device_generation=9)))
 
     def test_frozen_candidate_and_exchange_boundaries(self):
-        candidate = {k: v for k, v in self.cap.items() if k not in ("issuer_signature", "candidate_pop_signature")}
+        candidate = {
+            k: self.cap[k]
+            for k in ("account_id", "device_generation", "endpoint_subject", "candidate_issued_at")
+        }
         schemas = [document(path) for path in (ART / "schemas").glob("*.schema.json")]
         registry = Registry().with_resources((d["$id"], Resource.from_contents(d)) for d in schemas)
         base = "https://arkret.org/v1/schemas/endpoint-auth-bundle.schema.json#/$defs/"
-        validator = Draft202012Validator({"$ref": base + "endpoint_capability_proposal"}, registry=registry)
+        self.assertNotIn(
+            "endpoint_capability_proposal",
+            document("schemas/endpoint-auth-bundle.schema.json")["$defs"],
+        )
+        validator = Draft202012Validator({"$ref": base + "endpoint_capability_candidate_pop_input"}, registry=registry)
         validator.validate(candidate)
-        self.assertEqual(len(candidate), 7)
+        self.assertEqual(len(candidate), 4)
         self.assertFalse(validator.is_valid(self.cap))
+        legacy_proposal = {k: v for k, v in self.cap.items() if k not in ("issuer_signature", "candidate_pop_signature")}
+        self.assertFalse(validator.is_valid(legacy_proposal))
         for k in candidate:
             self.assertFalse(validator.is_valid({f: v for f, v in candidate.items() if f != k}))
         public_key = public(self.subject["signing_key"])
         signature = urlsafe_b64decode(self.cap["candidate_pop_signature"] + "==")
 
-        def accept(item, received, accepted):
+        def accept(item, received, accepted, parent_expires=None, flow_expires=None):
             start = datetime.fromisoformat(item["not_before"])
-            check(start <= received + timedelta(seconds=60))
-            check(start <= accepted < datetime.fromisoformat(item["expires_at"]))
-            check(accepted - start <= timedelta(seconds=900))
+            issued = datetime.fromisoformat(item["candidate_issued_at"])
+            check(issued <= received + timedelta(seconds=60))
+            ceilings = [issued + timedelta(seconds=900), datetime.fromisoformat(item["expires_at"])]
+            if parent_expires is not None:
+                ceilings.append(parent_expires)
+            if flow_expires is not None:
+                ceilings.append(flow_expires)
+            check(start <= accepted < min(ceilings))
             public_key.verify(signature, message("capability_candidate_pop", item))
 
-        accept(candidate, self.now - timedelta(seconds=60), self.now + timedelta(seconds=900))
-        for received, accepted in ((-61, 1), (0, 901), (-10, -1)):
+        accept(self.cap, self.now - timedelta(seconds=60), self.now + timedelta(milliseconds=899999))
+        accept(
+            self.cap,
+            self.now,
+            self.now + timedelta(seconds=10),
+            parent_expires=self.now + timedelta(seconds=20),
+            flow_expires=self.now + timedelta(seconds=15),
+        )
+        for received, accepted in ((-61, 1), (0, 900), (0, 901), (-10, -1)):
             with self.assertRaises(ValueError):
-                accept(candidate, self.now + timedelta(seconds=received), self.now + timedelta(seconds=accepted))
-        for field in ("issuer_device_id", "account_id"):
+                accept(self.cap, self.now + timedelta(seconds=received), self.now + timedelta(seconds=accepted))
+        with self.assertRaises(ValueError):
+            accept(self.cap, self.now, self.now + timedelta(seconds=20), parent_expires=self.now + timedelta(seconds=20))
+        with self.assertRaises(ValueError):
+            accept(self.cap, self.now, self.now + timedelta(seconds=15), flow_expires=self.now + timedelta(seconds=15))
+        # Only the issuer chooses the delegation path and certificate window.
+        accept(dict(self.cap, issuer_device_id="other", delegation_depth=2), self.now, self.now)
+        for field in ("account_id", "device_generation", "endpoint_subject"):
             with self.assertRaises(InvalidSignature):
-                accept({**candidate, field: "replaced"}, self.now, self.now)
+                accept({**self.cap, field: "replaced"}, self.now, self.now)
+        # Algorithms MUST be pre-sorted before signing and verified directly without re-sorting.
+        unsorted_subject = deepcopy(self.subject)
+        unsorted_subject["algorithms"] = ["x-b", "x-a"]
+        with self.assertRaises(InvalidSignature):
+            accept({**self.cap, "endpoint_subject": unsorted_subject}, self.now, self.now)
         holder = self.cases["reconfirmation_holder"]["carrier"]
         validator = Draft202012Validator({"$ref": base + "endpoint_reconfirmation_exchange_request_body"}, registry=registry)
         validator.validate(holder)
@@ -277,7 +311,7 @@ class EndpointAuthTest(unittest.TestCase):
         fact = document("fixtures/signer-key-historical-coordinate-fixture.json")[
             "foreign_human_historical_signer_delivery"]["crypto_transcript"]["fact"]
         validator.validate(fact)
-        del fact["endpoint_auth_bundle_id"]
+        del fact["endpoint_bundle_id"]
         self.assertFalse(validator.is_valid(fact))
 
     def test_three_successive_recoveries_and_missing_prefix(self):
@@ -378,3 +412,50 @@ class EndpointAuthTest(unittest.TestCase):
         states = explore_authorization()
         self.assertTrue(any(s.generation == 4 and s.revision == 3 and s.frozen for s in states))
         self.assertTrue(any(s.generation == 4 and not s.pending and not s.revoked for s in states))
+
+
+class AdmissionProjectionTests(unittest.TestCase):
+    def test_admission_and_snapshot_conditions(self):
+        from tools.pipeline.device_authorization import BRANCHES
+        payload = document("schemas/event-payload.schema.json")["$defs"]["device_authorize_payload"]
+        state = document("schemas/current-state.schema.json")["$defs"]
+        retained = state["device_authorization_value"]
+        realm = state["realm_actor_device_authorization_value"]
+        self.assertNotIn("applet_id", retained["properties"])
+        self.assertEqual(len(BRANCHES), 5)
+        for kind, (_, _, required, transient) in BRANCHES.items():
+            for model in (payload, realm if kind == "realm_managed_delegation" else retained):
+                with self.subTest(kind=kind, snapshot=model is not payload):
+                    rule, = (r["then"] for r in model["allOf"]
+                             if r["if"]["properties"]["authorization_binding_kind"]["const"] == kind)
+                    self.assertIn("device_signature", model["required"])
+                    expected = required + (transient if model is payload else ())
+                    self.assertEqual(set(rule["required"]), set(expected))
+                    self.assertTrue(set(expected) <= model["properties"].keys())
+                    validation = Draft202012Validator({k: v for k, v in rule.items() if k != "properties"})
+                    valid = dict.fromkeys(expected, True)
+                    self.assertTrue(validation.is_valid(valid))
+                    for key in expected:
+                        self.assertFalse(validation.is_valid({k: v for k, v in valid.items() if k != key}))
+                    for key in ("endpoint_capability_certificate", "account_generation_certificate",
+                                "recovery_session_id", "pairing_proof_context", "applet_id"):
+                        if key in model["properties"] and key not in expected:
+                            self.assertFalse(validation.is_valid(dict(valid, **{key: True})))
+
+    def test_registration_certificate_original_signatures_and_fields(self):
+        fixture = document("fixtures/pcr-genesis-fixture.json")
+        payload = fixture["founding_authorize"]["payload"]
+        cert = deepcopy(payload["account_generation_certificate"])
+        self.assertEqual(cert["account_id"], fixture["device_possession"]["canonical_object"]["account_id"])
+        self.assertEqual(cert["anchor_device_id"], payload["device_id"])
+        self.assertEqual(cert["anchor_algorithms"], payload["algorithms"])
+        self.assertEqual(cert["device_generation"], 1)
+        root = next(row for row in document("fixtures/crypto-signature-fixture.json")["event_cases"]
+                    if row["event_kind"] == "ak.device.authorize")
+        signature, = cert["authority_proof"].pop("signatures")
+        Ed25519PublicKey.from_public_bytes(bytes.fromhex(root["public_key_hex"])).verify(
+            urlsafe_b64decode(signature + "=="), message("account_generation_cert", cert))
+        del cert["authority_proof"]
+        pop = cert.pop("anchor_device_pop_signature")
+        public(cert["anchor_signing_key"]).verify(
+            urlsafe_b64decode(pop + "=="), message("generation_anchor_pop", cert))

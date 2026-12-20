@@ -79,10 +79,10 @@ def lineage_effective(state):
 
 
 NATIVE_BACKUP_DEVICE_OPERATIONS = frozenset({
-    "ak.self.keys.backups.resource.replace.v1",
-    "ak.self.keys.backups.read.list.v1",
+    "ak.self.keys.backup.resource.replace.v1",
+    "ak.self.keys.backup.read.list.v1",
     "ak.self.keys.backup.unlock_challenge.command.issue.v1",
-    "ak.self.keys.backups.command.unlock.v1",
+    "ak.self.keys.backup.command.unlock.v1",
 })
 
 
@@ -93,7 +93,7 @@ def native_backup_device_permission_errors(contract):
     allowed = device["operations"]
     if len(allowed) != len(set(allowed)):
         errors.append("duplicate Device operation")
-    if {op for op in allowed if op.startswith(("ak.self.keys.backups.", "ak.self.keys.backup."))} != NATIVE_BACKUP_DEVICE_OPERATIONS:
+    if {op for op in allowed if op.startswith("ak.self.keys.backup.")} != NATIVE_BACKUP_DEVICE_OPERATIONS:
         errors.append("native Device backup operation set differs from exact four")
     if any("recovery" in op or "device_pairing" in op for op in allowed):
         errors.append("Device gained an account recovery or pairing operation")
@@ -452,7 +452,7 @@ class ManagedGovernanceTests(unittest.TestCase):
             return kind in actions[action]["target_event_kinds"]
 
         self.assertTrue(admits("ak.applet.join", "ak.member.state"))
-        self.assertFalse(admits("ak.applet.join", "ak.profile.create"))
+        self.assertFalse(admits("ak.applet.join", "ak.actor_profile.create"))
         self.assertNotIn("management_review", " ".join(
             op["operation_id"] for op in self.catalog["operation_registry"]["operations"]
         ))
@@ -492,7 +492,7 @@ class ManagedGovernanceTests(unittest.TestCase):
             self.assertEqual(action["category"], "service")
             self.assertEqual(action["event_mapping_kind"], "non_event_surface")
             self.assertEqual(action["target_event_kinds"], [])
-        self.assertNotIn("ak.self.keys.backups.command.erase.v1", allowed)
+        self.assertNotIn("ak.self.keys.backup.command.erase.v1", allowed)
         self.assertNotIn("ak.self.keys.backup.delete_challenge.command.issue.v1", allowed)
         self.assertEqual(contract["personal_agent_source"], "owned_agent")
         self.assertFalse(contract["creation_scope_revoke_is_global_device_revoke"])
@@ -504,7 +504,7 @@ class ManagedGovernanceTests(unittest.TestCase):
                 changed = copy.deepcopy(contract)
                 changed["device_authentication"]["operations"].remove(operation)
                 self.assertTrue(native_backup_device_permission_errors(changed))
-        for operation in ("ak.self.keys.backups.command.erase.v1",
+        for operation in ("ak.self.keys.backup.command.erase.v1",
                           "ak.self.keys.backup.delete_challenge.command.issue.v1",
                           "ak.gate.account.device_pairing.command.approve.v1",
                           "ak.root.identity.recovery_session.command.create.v1"):

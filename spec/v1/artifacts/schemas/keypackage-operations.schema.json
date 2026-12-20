@@ -263,8 +263,8 @@
         "leaf_allocation_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
-        "endpoint_auth_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
+        "endpoint_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
         },
         "signature": {
           "$ref": "#/$defs/signature"
@@ -2100,10 +2100,10 @@
     "keypackages_revoke_response_body": {
       "type": "object",
       "required": [
-        "revoked"
+        "revoked_keypackage_ids"
       ],
       "properties": {
-        "revoked": {
+        "revoked_keypackage_ids": {
           "$ref": "#/$defs/keypackage_ref_array"
         },
         "failures": {
@@ -2434,6 +2434,61 @@
       "additionalProperties": false,
       "x-arkret-signature-domain": "ak.mls_claim_finality.v1"
     },
+    "mls_join_claim_terminal_receipt": {
+      "type": "object",
+      "description": "G-signed verifiable join-claim terminal outcome (G -> C) binding (realm_id, join_commit_id, keypackage_ref, claim_id, terminal_outcome, winning_terminal_commit_id) under ak.mls_join_claim_terminal_receipt.v1 so committer Station C idempotently disposes the claimed KeyPackage without ever re-publishing it to published inventory. Migrated across G0 -> G1 RealmAuthorityHandoff; stale G0 receipts after handoff are rejected.",
+      "required": [
+        "realm_id",
+        "join_commit_id",
+        "keypackage_ref",
+        "claim_id",
+        "terminal_outcome",
+        "winning_terminal_commit_id",
+        "governor_service_id",
+        "verification_method",
+        "created_at",
+        "signature"
+      ],
+      "properties": {
+        "realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "join_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+        },
+        "keypackage_ref": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "claim_id": {
+          "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_id"
+        },
+        "terminal_outcome": {
+          "type": "string",
+          "enum": [
+            "admitted_add",
+            "compensated_timeout_remove"
+          ],
+          "x-arkret-outcome-scope": "mls_join_claim_finality"
+        },
+        "winning_terminal_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+        },
+        "governor_service_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "verification_method": {
+          "$ref": "./string-profiles.schema.json#/$defs/verification_method"
+        },
+        "created_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "signature": {
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-signature-domain": "ak.mls_join_claim_terminal_receipt.v1"
+    },
     "mls_claim_finality_response_body": {
       "oneOf": [
         {
@@ -2444,6 +2499,18 @@
           "properties": {
             "proof": {
               "$ref": "#/$defs/mls_claim_finality_proof"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "terminal_receipt"
+          ],
+          "properties": {
+            "terminal_receipt": {
+              "$ref": "#/$defs/mls_join_claim_terminal_receipt"
             }
           },
           "additionalProperties": false

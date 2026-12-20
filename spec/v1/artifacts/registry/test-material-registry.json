@@ -672,7 +672,8 @@
       "value": "did:webvh:z6mkfixture:alice.example#ak:device:019a0000-0000-7000-8000-0000000000aa",
       "role": "derived_positive",
       "sources": [
-        "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json"
+        "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json",
+        "spec/v1/artifacts/fixtures/crypto-signature-fixture.json"
       ],
       "derivation_ref": "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json#/controller_test_key/kid"
     },

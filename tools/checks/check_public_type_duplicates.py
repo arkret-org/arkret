@@ -36,6 +36,10 @@ DISTINCT_PURPOSES = {
         'event-payload.schema.json#/$defs/realm_archive_payload',
         'event-payload.schema.json#/$defs/realm_freeze_payload',
     }): 'Archive visibility and freeze write admission have independent lifecycle semantics.',
+    frozenset({
+        'agent-requested-scope-disclosure.schema.json#/$defs/disclosure_proof',
+        'principal-operations.schema.json#/$defs/signature',
+    }): 'Agent requested-scope disclosure proofs and principal resolution detached signatures bind distinct signers and registered domain-prefixed JCS transcripts.',
 }
 
 

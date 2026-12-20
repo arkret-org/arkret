@@ -26,12 +26,12 @@
         "device_possession_transcript_pointer": "/device_possession/canonical_object",
         "note": "The genesis payload embeds this exact descriptor and the second Event carries this exact authorize payload, so the two fixtures are one construction input and not two copies that can drift apart."
       },
-      "digest_preimage_canonical_bytes_utf8": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"created_at\":\"2026-08-09T00:00:00.000Z\",\"kind\":\"ak.realm.create\",\"payload\":{\"object\":{\"founding_device_descriptor\":{\"algorithms\":[\"ak.hpke_x25519_aead_chacha20poly1305.v1\",\"ak.mls.v1\"],\"descriptor_version\":1,\"device_id\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"device_key_algorithm\":\"Ed25519\",\"device_key_purpose\":\"event_signing_and_mls_identity\",\"device_public_key_did\":\"did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd\",\"founding_authorize_payload_digest\":\"sha256:110a5566867d9f7a1be386052528f5991a11c2e5b23c084f4a6730b3a92621bb\",\"hpke_key\":\"z6LSmKNkVMSskYnq6BQyEy1Min86ZZgytCePpXMsxWamDWdc\",\"hpke_key_algorithm\":\"X25519\"},\"genesis_salt\":\"X-kS8-uBvWQ_iuRqO7Rsv0WGBjZG2S2wJ533Tk2SJJ4\",\"governance_station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\",\"initial_discoverability\":\"secret\",\"initial_encryption_backup_policy\":\"ak.encryption_backup.epoch_content_roots.v1\",\"initial_history_access\":\"since_join\",\"initial_join_rule\":\"closed\",\"initial_resolution\":{\"did\":\"did:webvh:z6mkfixture:alice.example\",\"method_history_head\":\"sha256:3d4912ba1f736732cb788f468b628534ff792fc39686d632962d201c97900809\",\"version_id\":\"1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut\"},\"purpose\":\"principal_control\",\"schema\":\"ak.schema.realm_genesis.v1\",\"security_class\":\"high_assurance\",\"trust_domain\":\"ak:trust_domain:did.webvh.alice.example\"}},\"scope_ref\":{\"kind\":\"realm_genesis\"}}",
-      "event_digest": "sha256:180c0a0210cd64ae5ab8e35ad541da68b2a555d1bf7a170a02c22cde32a5fdca",
+      "digest_preimage_canonical_bytes_utf8": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"created_at\":\"2026-08-09T00:00:00.000Z\",\"kind\":\"ak.realm.create\",\"payload\":{\"object\":{\"founding_device_descriptor\":{\"algorithms\":[\"ak.hpke_x25519_aead_chacha20poly1305.v1\",\"ak.mls.v1\"],\"descriptor_version\":1,\"device_id\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"device_key_algorithm\":\"Ed25519\",\"device_key_purpose\":\"event_signing_and_mls_identity\",\"device_public_key_did\":\"did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd\",\"founding_authorize_payload_digest\":\"sha256:39c2506e0b1a8d501788f94e9e3bdd9212f0a62775a58e442b16f3916ad74314\",\"hpke_key\":\"z6LSmKNkVMSskYnq6BQyEy1Min86ZZgytCePpXMsxWamDWdc\",\"hpke_key_algorithm\":\"X25519\"},\"genesis_salt\":\"X-kS8-uBvWQ_iuRqO7Rsv0WGBjZG2S2wJ533Tk2SJJ4\",\"governance_station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\",\"initial_discoverability\":\"secret\",\"initial_encryption_backup_policy\":\"ak.encryption_backup.epoch_content_roots.v1\",\"initial_history_access\":\"since_join\",\"initial_join_rule\":\"closed\",\"initial_resolution\":{\"did\":\"did:webvh:z6mkfixture:alice.example\",\"method_history_head\":\"sha256:3d4912ba1f736732cb788f468b628534ff792fc39686d632962d201c97900809\",\"version_id\":\"1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut\"},\"purpose\":\"principal_control\",\"schema\":\"ak.schema.realm_genesis.v1\",\"security_class\":\"high_assurance\",\"trust_domain\":\"ak:trust_domain:did.webvh.alice.example\"}},\"scope_ref\":{\"kind\":\"realm_genesis\"}}",
+      "event_digest": "sha256:489c30c336037e8a9140005fab68952ece0f5369abc8ba9c62b33a822a6183a5",
       "suite_wire_code": 1,
-      "event_id_bytes_hex": "01180c0a0210cd64ae5ab8e35ad541da68b2a555d1bf7a170a02c22cde32a5fdca",
-      "derived_event_id": "ak:event:ARgMCgIQzWSuWrjjWtVB2miypVXRv3oXCgLCLN4ypf3K",
-      "derived_realm_id": "ak:realm:ARgMCgIQzWSuWrjjWtVB2miypVXRv3oXCgLCLN4ypf3K",
+      "event_id_bytes_hex": "01489c30c336037e8a9140005fab68952ece0f5369abc8ba9c62b33a822a6183a5",
+      "derived_event_id": "ak:event:AUicMMM2A36KkUAAX6tolS7OD1Npq8i6nGKzOoIqYYOl",
+      "derived_realm_id": "ak:realm:AUicMMM2A36KkUAAX6tolS7OD1Npq8i6nGKzOoIqYYOl",
       "envelope_omits": [
         "event_id",
         "realm_id"
@@ -70,7 +70,7 @@
       "rejected_form": {
         "realm_header_hex": "11",
         "reason": "non-zero reserved high nibble",
-        "realm_id": "ak:realm:ERgMCgIQzWSuWrjjWtVB2miypVXRv3oXCgLCLN4ypf3K",
+        "realm_id": "ak:realm:EUicMMM2A36KkUAAX6tolS7OD1Npq8i6nGKzOoIqYYOl",
         "derived_from": "the accepted realm_id, changing only the reserved high nibble",
         "expected_outcome": "rejected",
         "expected_error": "realm_id_not_event_derived"
@@ -98,7 +98,7 @@
               "device_key_algorithm": "Ed25519",
               "device_key_purpose": "event_signing_and_mls_identity",
               "device_public_key_did": "did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd",
-              "founding_authorize_payload_digest": "sha256:110a5566867d9f7a1be386052528f5991a11c2e5b23c084f4a6730b3a92621bb",
+              "founding_authorize_payload_digest": "sha256:39c2506e0b1a8d501788f94e9e3bdd9212f0a62775a58e442b16f3916ad74314",
               "hpke_key": "z6LSmKNkVMSskYnq6BQyEy1Min86ZZgytCePpXMsxWamDWdc",
               "hpke_key_algorithm": "X25519"
             },
@@ -122,11 +122,11 @@
         "scope_ref": {
           "kind": "realm_genesis"
         },
-        "event_id": "ak:event:ARgMCgIQzWSuWrjjWtVB2miypVXRv3oXCgLCLN4ypf3K",
+        "event_id": "ak:event:AUicMMM2A36KkUAAX6tolS7OD1Npq8i6nGKzOoIqYYOl",
         "producer_proof": {
           "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
           "created_at": "2026-08-09T00:00:00.000Z",
-          "jws": "eyJhbGciOiJFZDI1NTE5In0..2K2zOQoOOcbsWRUkQ537VjGc2OFvdKzeSKyaxafSUNutE6OEvF4xbqgvVnRJdRUA_i_G4-khCMLhBNv51QVdDg"
+          "signature": "5-c9mIhHu7UPWIs2YpwZVGhKVeEqkAAOAvjMu5zM939KPlEmAtY7oxbjtnN04enE4qGH-HebLkJatd6FfGOdCA"
         }
       },
       "admission_evidence": {
@@ -146,12 +146,12 @@
               "kind": "account"
             },
             "created_at": "2026-08-09T00:00:00.000Z",
-            "event_digest": "sha256:180c0a0210cd64ae5ab8e35ad541da68b2a555d1bf7a170a02c22cde32a5fdca",
+            "event_digest": "sha256:489c30c336037e8a9140005fab68952ece0f5369abc8ba9c62b33a822a6183a5",
             "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw"
           },
-          "canonical_binding_payload": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"context\":\"ak.event_proof.v1\",\"created_at\":\"2026-08-09T00:00:00.000Z\",\"event_digest\":\"sha256:180c0a0210cd64ae5ab8e35ad541da68b2a555d1bf7a170a02c22cde32a5fdca\",\"verification_method\":\"did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw\"}",
+          "canonical_binding_payload": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"context\":\"ak.event_proof.v1\",\"created_at\":\"2026-08-09T00:00:00.000Z\",\"event_digest\":\"sha256:489c30c336037e8a9140005fab68952ece0f5369abc8ba9c62b33a822a6183a5\",\"verification_method\":\"did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw\"}",
           "protected_header_canonical": "{\"alg\":\"Ed25519\"}",
-          "jws_signing_input": "eyJhbGciOiJFZDI1NTE5In0.eyJhY3Rvcl9pZCI6eyJhY2NvdW50X2lkIjp7InByaW5jaXBhbF9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlIiwic3RhdGlvbl9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlc3RhdGlvbmV4YW1wbGUifSwia2luZCI6ImFjY291bnQifSwiY29udGV4dCI6ImFrLmV2ZW50X3Byb29mLnYxIiwiY3JlYXRlZF9hdCI6IjIwMjYtMDgtMDlUMDA6MDA6MDAuMDAwWiIsImV2ZW50X2RpZ2VzdCI6InNoYTI1NjoxODBjMGEwMjEwY2Q2NGFlNWFiOGUzNWFkNTQxZGE2OGIyYTU1NWQxYmY3YTE3MGEwMmMyMmNkZTMyYTVmZGNhIiwidmVyaWZpY2F0aW9uX21ldGhvZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3I3o2TWt0d3VwZG1MWFZWcVR6Q3c0aTQ2cjR1R3lvc0dYUm5SM1hqTjRacTdvTU1zdyJ9",
+          "jws_signing_input": "eyJhbGciOiJFZDI1NTE5In0.eyJhY3Rvcl9pZCI6eyJhY2NvdW50X2lkIjp7InByaW5jaXBhbF9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlIiwic3RhdGlvbl9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlc3RhdGlvbmV4YW1wbGUifSwia2luZCI6ImFjY291bnQifSwiY29udGV4dCI6ImFrLmV2ZW50X3Byb29mLnYxIiwiY3JlYXRlZF9hdCI6IjIwMjYtMDgtMDlUMDA6MDA6MDAuMDAwWiIsImV2ZW50X2RpZ2VzdCI6InNoYTI1Njo0ODljMzBjMzM2MDM3ZThhOTE0MDAwNWZhYjY4OTUyZWNlMGY1MzY5YWJjOGJhOWM2MmIzM2E4MjJhNjE4M2E1IiwidmVyaWZpY2F0aW9uX21ldGhvZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3I3o2TWt0d3VwZG1MWFZWcVR6Q3c0aTQ2cjR1R3lvc0dYUm5SM1hqTjRacTdvTU1zdyJ9",
           "omitted_optional_members": [
             "audience",
             "domain"
@@ -180,12 +180,12 @@
         "device_possession_transcript_pointer": "/device_possession/canonical_object",
         "note": "The genesis payload embeds this exact descriptor and the second Event carries this exact authorize payload, so the two fixtures are one construction input and not two copies that can drift apart."
       },
-      "digest_preimage_canonical_bytes_utf8": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"account\"},\"created_at\":\"2026-08-09T00:00:00.000Z\",\"kind\":\"ak.realm.create\",\"payload\":{\"object\":{\"founding_device_descriptor\":{\"algorithms\":[\"ak.hpke_x25519_aead_chacha20poly1305.v1\",\"ak.mls.v1\"],\"descriptor_version\":1,\"device_id\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"device_key_algorithm\":\"Ed25519\",\"device_key_purpose\":\"event_signing_and_mls_identity\",\"device_public_key_did\":\"did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd\",\"founding_authorize_payload_digest\":\"sha256:110a5566867d9f7a1be386052528f5991a11c2e5b23c084f4a6730b3a92621bb\",\"hpke_key\":\"z6LSmKNkVMSskYnq6BQyEy1Min86ZZgytCePpXMsxWamDWdc\",\"hpke_key_algorithm\":\"X25519\"},\"genesis_salt\":\"X-kS8-uBvWQ_iuRqO7Rsv0WGBjZG2S2wJ533Tk2SJJ4\",\"governance_station_id\":\"ak:did_core:webvh:z6mkfixturestationb\",\"initial_discoverability\":\"secret\",\"initial_encryption_backup_policy\":\"ak.encryption_backup.epoch_content_roots.v1\",\"initial_history_access\":\"since_join\",\"initial_join_rule\":\"closed\",\"initial_resolution\":{\"did\":\"did:webvh:z6mkfixture:alice.example\",\"method_history_head\":\"sha256:3d4912ba1f736732cb788f468b628534ff792fc39686d632962d201c97900809\",\"version_id\":\"1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut\"},\"purpose\":\"principal_control\",\"schema\":\"ak.schema.realm_genesis.v1\",\"security_class\":\"high_assurance\",\"trust_domain\":\"ak:trust_domain:did.webvh.alice.example\"}},\"scope_ref\":{\"kind\":\"realm_genesis\"}}",
-      "event_digest": "sha256:630b93df4f8a8f53f5be7bf2153b1e24033fad69073b75482d44436e1a3d39d9",
+      "digest_preimage_canonical_bytes_utf8": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"account\"},\"created_at\":\"2026-08-09T00:00:00.000Z\",\"kind\":\"ak.realm.create\",\"payload\":{\"object\":{\"founding_device_descriptor\":{\"algorithms\":[\"ak.hpke_x25519_aead_chacha20poly1305.v1\",\"ak.mls.v1\"],\"descriptor_version\":1,\"device_id\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"device_key_algorithm\":\"Ed25519\",\"device_key_purpose\":\"event_signing_and_mls_identity\",\"device_public_key_did\":\"did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd\",\"founding_authorize_payload_digest\":\"sha256:39c2506e0b1a8d501788f94e9e3bdd9212f0a62775a58e442b16f3916ad74314\",\"hpke_key\":\"z6LSmKNkVMSskYnq6BQyEy1Min86ZZgytCePpXMsxWamDWdc\",\"hpke_key_algorithm\":\"X25519\"},\"genesis_salt\":\"X-kS8-uBvWQ_iuRqO7Rsv0WGBjZG2S2wJ533Tk2SJJ4\",\"governance_station_id\":\"ak:did_core:webvh:z6mkfixturestationb\",\"initial_discoverability\":\"secret\",\"initial_encryption_backup_policy\":\"ak.encryption_backup.epoch_content_roots.v1\",\"initial_history_access\":\"since_join\",\"initial_join_rule\":\"closed\",\"initial_resolution\":{\"did\":\"did:webvh:z6mkfixture:alice.example\",\"method_history_head\":\"sha256:3d4912ba1f736732cb788f468b628534ff792fc39686d632962d201c97900809\",\"version_id\":\"1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut\"},\"purpose\":\"principal_control\",\"schema\":\"ak.schema.realm_genesis.v1\",\"security_class\":\"high_assurance\",\"trust_domain\":\"ak:trust_domain:did.webvh.alice.example\"}},\"scope_ref\":{\"kind\":\"realm_genesis\"}}",
+      "event_digest": "sha256:5a7744aef9e3c6cf255d8dfd4e3baec47e0f45a71dcb6b92b2813551bfcf430b",
       "suite_wire_code": 1,
-      "event_id_bytes_hex": "01630b93df4f8a8f53f5be7bf2153b1e24033fad69073b75482d44436e1a3d39d9",
-      "derived_event_id": "ak:event:AWMLk99Pio9T9b578hU7HiQDP61pBzt1SC1EQ24aPTnZ",
-      "derived_realm_id": "ak:realm:AWMLk99Pio9T9b578hU7HiQDP61pBzt1SC1EQ24aPTnZ",
+      "event_id_bytes_hex": "015a7744aef9e3c6cf255d8dfd4e3baec47e0f45a71dcb6b92b2813551bfcf430b",
+      "derived_event_id": "ak:event:AVp3RK7548bPJV2N_U47rsR-D0WnHctrkrKBNVG_z0ML",
+      "derived_realm_id": "ak:realm:AVp3RK7548bPJV2N_U47rsR-D0WnHctrkrKBNVG_z0ML",
       "envelope_omits": [
         "event_id",
         "realm_id"
@@ -228,15 +228,15 @@
         "device_possession_transcript_pointer": "/device_possession/canonical_object",
         "note": "The genesis payload embeds this exact descriptor and the second Event carries this exact authorize payload, so the two fixtures are one construction input and not two copies that can drift apart."
       },
-      "digest_preimage_canonical_bytes_utf8": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"created_at\":\"2026-08-09T00:00:00.000Z\",\"kind\":\"ak.device.authorize\",\"payload\":{\"algorithms\":[\"ak.hpke_x25519_aead_chacha20poly1305.v1\",\"ak.mls.v1\"],\"authorization_binding_kind\":\"registration_anchor\",\"authorized_by\":\"ak:did_core:webvh:z6mkfixture\",\"authorized_device_generation\":1,\"device_id\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"device_key_algorithm\":\"Ed25519\",\"device_public_key_did\":\"did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd\",\"device_signature\":\"205Pq4uAFl0SZsN1FEG0Do6X5f3CbUgwM-j-xatMgRMH6-y2DkTOESd7wNpXjk3P9KZLWGhoSENFQsEgQionCg\",\"hpke_key\":\"z6LSmKNkVMSskYnq6BQyEy1Min86ZZgytCePpXMsxWamDWdc\",\"not_before\":\"2026-08-09T00:00:00.000Z\"},\"scope_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:ARgMCgIQzWSuWrjjWtVB2miypVXRv3oXCgLCLN4ypf3K\"}}",
-      "event_digest": "sha256:481cb07ab012e5919d10d7ea6c6c5f11041e787f09b6a95dd71eaf5768906e0e",
+      "digest_preimage_canonical_bytes_utf8": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"created_at\":\"2026-08-09T00:00:00.000Z\",\"kind\":\"ak.device.authorize\",\"payload\":{\"account_generation_certificate\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"anchor_algorithms\":[\"ak.hpke_x25519_aead_chacha20poly1305.v1\",\"ak.mls.v1\"],\"anchor_device_id\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"anchor_device_pop_signature\":\"jedhdBO7vjJvV3SJqBcDw5dO0JlAFeI2XA3QWXbwLYw9RPq6-c0BLHHuiO9rBquTQYRLqbWqspGbYrdggpQUAg\",\"anchor_hpke_key\":\"j0DFrbaPJWJK5bIU6nZ6bslNgp09e14a0bpvPiE4KF8\",\"anchor_signing_key\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"authority_proof\":{\"device_witnesses\":[],\"method\":\"did_root\",\"signatures\":[\"s8eeXVb0eWog9ietH4Rup6hItWlxDnNxlv54pJfgPngwo_TBGfXI03E-LaUfVaPNUp-lk9ThOD3uff7L1uOBAw\"],\"signer_kids\":[\"did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw\"]},\"device_generation\":1,\"initial_recovery_policy\":{\"cooldown_ms\":0,\"custody_mode\":\"self_custodial\",\"expires_at\":null,\"methods\":[{\"kind\":\"did_root\"}],\"not_before\":\"2026-08-09T00:00:00.000Z\",\"policy_digest\":\"sha256:d67f6eb68626d8ebd80e7360160c90836e7b271fc661b49e7e18e603ca44fbe5\",\"policy_revision\":1},\"issued_at\":\"2026-08-09T00:00:00.000Z\",\"previous_generation_cert_digest\":null,\"previous_policy_digest\":null},\"algorithms\":[\"ak.hpke_x25519_aead_chacha20poly1305.v1\",\"ak.mls.v1\"],\"authorization_binding_kind\":\"registration_anchor\",\"authorized_by\":\"ak:did_core:webvh:z6mkfixture\",\"authorized_device_generation\":1,\"device_id\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"device_key_algorithm\":\"Ed25519\",\"device_public_key_did\":\"did:key:z6MkehRgf7yJbgaGfYsdoAsKdBPE3dj2CYhowQdcjqSJgvVd\",\"device_signature\":\"205Pq4uAFl0SZsN1FEG0Do6X5f3CbUgwM-j-xatMgRMH6-y2DkTOESd7wNpXjk3P9KZLWGhoSENFQsEgQionCg\",\"hpke_key\":\"z6LSmKNkVMSskYnq6BQyEy1Min86ZZgytCePpXMsxWamDWdc\",\"not_before\":\"2026-08-09T00:00:00.000Z\"},\"scope_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:AUicMMM2A36KkUAAX6tolS7OD1Npq8i6nGKzOoIqYYOl\"}}",
+      "event_digest": "sha256:73606374abf7a82c2afe3f238c5f15fec505ca9aaefc94ed9d29ed51e15a7c12",
       "suite_wire_code": 1,
-      "event_id_bytes_hex": "01481cb07ab012e5919d10d7ea6c6c5f11041e787f09b6a95dd71eaf5768906e0e",
-      "derived_event_id": "ak:event:AUgcsHqwEuWRnRDX6mxsXxEEHnh_CbapXdcer1dokG4O",
-      "realm_id": "ak:realm:ARgMCgIQzWSuWrjjWtVB2miypVXRv3oXCgLCLN4ypf3K",
+      "event_id_bytes_hex": "0173606374abf7a82c2afe3f238c5f15fec505ca9aaefc94ed9d29ed51e15a7c12",
+      "derived_event_id": "ak:event:AXNgY3Sr96gsKv4_I4xfFf7FBcqarvyU7Z0p7VHhWnwS",
+      "realm_id": "ak:realm:AUicMMM2A36KkUAAX6tolS7OD1Npq8i6nGKzOoIqYYOl",
       "scope_ref": {
         "kind": "realm",
-        "realm_id": "ak:realm:ARgMCgIQzWSuWrjjWtVB2miypVXRv3oXCgLCLN4ypf3K"
+        "realm_id": "ak:realm:AUicMMM2A36KkUAAX6tolS7OD1Npq8i6nGKzOoIqYYOl"
       },
       "unit_contract": {
         "ordered_kinds": [
@@ -596,7 +596,7 @@
         "producer_proof": {
           "verification_method": "did:webvh:z6mkfixtureorgexecutor:org.example#ak:device:019a0000-0000-7000-8000-00000000000b",
           "created_at": "2026-08-09T00:00:00.000Z",
-          "jws": "eyJhbGciOiJFZDI1NTE5In0..rALLyEKje4YGofjMrbeQ6Yzlyc6g3IhxfSDkr9sWV7ZXXHrhdKYN0OX5ehiyBh8yNOIRnc8NDHaW9lFGinURAQ"
+          "signature": "rALLyEKje4YGofjMrbeQ6Yzlyc6g3IhxfSDkr9sWV7ZXXHrhdKYN0OX5ehiyBh8yNOIRnc8NDHaW9lFGinURAQ"
         }
       },
       "admission_evidence": {
@@ -1186,7 +1186,7 @@
       },
       "output": {
         "case": "principal_control_realm_id_is_event_derived_and_nonzero_nibble_rejected",
-        "pointer": "/complete_wire_event/producer_proof/jws"
+        "pointer": "/complete_wire_event/producer_proof/signature"
       }
     },
     {
@@ -1208,7 +1208,7 @@
       },
       "output": {
         "case": "organization_governed_pcr_genesis_derives_a_distinct_realm",
-        "pointer": "/complete_wire_event/producer_proof/jws"
+        "pointer": "/complete_wire_event/producer_proof/signature"
       }
     },
     {

@@ -51,6 +51,12 @@
     },
     {
       "$ref": "#/$defs/account_request_erasure_response_body"
+    },
+    {
+      "$ref": "#/$defs/account_erasure_recover_request_body"
+    },
+    {
+      "$ref": "#/$defs/account_erasure_status_response_body"
     }
   ],
   "$defs": {
@@ -733,9 +739,10 @@
             "ak.gate.account.command.register.v1",
             "ak.gate.account.device_pairing.command.create.v1",
             "ak.gate.account.session_grant.command.issue.v1",
-            "ak.gate.account.recovery_completion_grant.command.issue.v1"
+            "ak.gate.account.recovery_completion_grant.command.issue.v1",
+            "ak.gate.account.erasure_request.command.create.v1"
           ],
-          "description": "Closed set of operations this handoff may be presented at. read.onboarding is registered exclusively for same-account, same-bearer, same-holder read-only reconciliation and remains readable until original handoff expiry after register consumption (unless revoked), separate from consumable command authority. abandon_identity_creation is a member because a never-accepted PCR leaves the holder without a principal. device pairing creation and device pairing creation are members for a pairable bound account's fresh candidate device that has no accepted-device signer yet; deactivated recovery-only handoffs, registration leases, and read-only onboarding exceptions MUST NOT be widened into pairing authority. Membership here does not widen the handoff into a session credential."
+          "description": "Closed set of operations this handoff may be presented at. read.onboarding is registered exclusively for same-account, same-bearer, same-holder read-only reconciliation and remains readable until original handoff expiry after register consumption (unless revoked), separate from consumable command authority. abandon_identity_creation is a member because a never-accepted PCR leaves the holder without a principal. Device pairing creation is a member for a pairable bound account's fresh candidate device that has no accepted-device signer yet; deactivated recovery-only handoffs, registration leases, and read-only onboarding exceptions MUST NOT be widened into pairing authority. Membership here does not widen the handoff into a session credential. Erasure requires an already bound deactivated or soft_logged_out account with fresh authentication and holder proof."
         },
         "binding": {
           "$ref": "#/$defs/account_handoff_binding"
@@ -780,8 +787,56 @@
         },
         "goal": {
           "$ref": "#/$defs/account_onboarding_goal"
+        },
+        "current_endpoint_auth_bundle": {
+          "description": "Required when binding.state == 'bound' and forbidden otherwise. Empty-delegation generation prefix (capability_certificates == []) allowing a pairing candidate device to verify the account's current device_generation offline from SCID before calling ak.gate.account.device_pairing.command.create.v1 without disclosing other devices.",
+          "allOf": [
+            {
+              "$ref": "./endpoint-auth-bundle.schema.json#/$defs/endpoint_auth_bundle"
+            },
+            {
+              "properties": {
+                "capability_certificates": {
+                  "maxItems": 0
+                }
+              }
+            }
+          ]
         }
       },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "binding": {
+                "properties": {
+                  "state": {
+                    "const": "bound"
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            },
+            "required": [
+              "binding"
+            ]
+          },
+          "then": {
+            "required": [
+              "current_endpoint_auth_bundle"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "current_endpoint_auth_bundle"
+              ]
+            }
+          }
+        }
+      ],
       "additionalProperties": false
     },
     "pcr_genesis_unit_kinds": {
@@ -1201,7 +1256,7 @@
           ]
         }
       ],
-      "description": "Materialized Actor Profile returned on the account surface. id is the actor_profile ID derived by retyping the accepted ak.profile.create Event ID; realm_id is the exact Principal Control Realm that carries the profile Event lineage."
+      "description": "Materialized Actor Profile returned on the account surface. id is the actor_profile ID derived by retyping the accepted ak.actor_profile.create Event ID; realm_id is the exact Principal Control Realm that carries the profile Event lineage."
     },
     "account_view": {
       "type": "object",
@@ -1387,7 +1442,7 @@
         "account_authority_id",
         "account_id",
         "principal_control_realm_id",
-        "binding_version",
+        "binding_revision",
         "status_sequence",
         "status",
         "issued_at",
@@ -1409,11 +1464,11 @@
         "principal_control_realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
         },
-        "binding_version": {
+        "binding_revision": {
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991,
-          "description": "Monotonic Account Authority-local account-to-principal binding generation."
+          "description": "Monotonic Account Authority-local account-to-principal binding revision."
         },
         "status_sequence": {
           "type": "integer",
@@ -1548,7 +1603,7 @@
             "payload_digest",
             "verification_method",
             "created_at",
-            "jws"
+            "signature"
           ],
           "not": {
             "anyOf": [
@@ -1569,7 +1624,7 @@
               },
               {
                 "required": [
-                  "signature"
+                  "jws"
                 ]
               }
             ]
@@ -1632,15 +1687,41 @@
           },
           "x-arkret-canonical-order": "status_seq_ascending"
         },
-        "has_more": {
-          "type": "boolean"
-        },
         "next_status_sequence": {
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
+        },
+        "has_more": {
+          "type": "boolean"
         }
       },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "has_more": {
+                "const": true
+              }
+            },
+            "required": [
+              "has_more"
+            ]
+          },
+          "then": {
+            "required": [
+              "next_status_sequence"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "next_status_sequence"
+              ]
+            }
+          }
+        }
+      ],
       "additionalProperties": false,
       "x-arkret-name-role": "response_body"
     },
@@ -1984,27 +2065,16 @@
     },
     "account_request_erasure_response_body": {
       "type": "object",
-      "description": "Acceptance confirmation of a self-initiated account erasure request. At most one live intent record exists per account while the erasure_pending AccountStatusRecord is unsigned. This outcome proves only that the intent is durably recorded; it MUST NOT be read as record issuance or physical erasure completion. Completion is observed through the existing account-status read surface, and physical completion through the erasure receipt rail (zh/identity/account-lifecycle.md section 8).",
       "required": [
-        "request_id",
-        "principal_id",
-        "recorded_at"
+        "application",
+        "read_grant"
       ],
       "properties": {
-        "request_id": {
-          "$ref": "#/$defs/request_id"
+        "application": {
+          "$ref": "#/$defs/erasure_application"
         },
-        "principal_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id",
-          "description": "The authenticated principal whose account erasure intent was recorded."
-        },
-        "recorded_at": {
-          "$ref": "#/$defs/timestamp",
-          "description": "Time the intent was durably recorded; an exact replay returns the first recording's value."
-        },
-        "withdrawal_window_ends_at": {
-          "$ref": "#/$defs/timestamp",
-          "description": "Present only when the deployment grants a withdrawal window. The Account Authority MUST NOT sign the erasure_pending AccountStatusRecord before this time; once the record is signed the request is irreversible (zh/identity/account-lifecycle.md section 3 rule 3) and no withdrawal is possible."
+        "read_grant": {
+          "$ref": "#/$defs/erasure_read_grant"
         }
       },
       "additionalProperties": false,
@@ -2100,6 +2170,119 @@
           "$ref": "./handle-claim.schema.json#/$defs/handle_claim_status_view/allOf/2"
         }
       ]
+    },
+    "erasure_application": {
+      "type": "object",
+      "required": [
+        "account_id",
+        "request_id",
+        "recorded_at",
+        "retention_expires_at"
+      ],
+      "properties": {
+        "account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "request_id": {
+          "$ref": "#/$defs/request_id"
+        },
+        "recorded_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "withdrawal_window_ends_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "retention_expires_at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    },
+    "erasure_read_grant": {
+      "type": "object",
+      "required": [
+        "erasure_status_token",
+        "expires_at"
+      ],
+      "properties": {
+        "erasure_status_token": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{43,256}$"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    },
+    "account_erasure_recover_request_body": {
+      "type": "object",
+      "required": [
+        "purpose",
+        "target_service_id",
+        "account_id",
+        "request_id",
+        "issued_at",
+        "holder_public_key",
+        "signature"
+      ],
+      "properties": {
+        "purpose": {
+          "const": "erasure_request_recover"
+        },
+        "target_service_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "account_id": {
+          "$ref": "./common-ids.schema.json#/$defs/account_id"
+        },
+        "request_id": {
+          "$ref": "#/$defs/request_id"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "holder_public_key": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+        },
+        "signature": {
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "request_body"
+    },
+    "account_erasure_status_response_body": {
+      "type": "object",
+      "required": [
+        "application",
+        "erasure_state",
+        "receipts"
+      ],
+      "properties": {
+        "application": {
+          "$ref": "#/$defs/erasure_application"
+        },
+        "erasure_state": {
+          "type": "string",
+          "enum": [
+            "accepted",
+            "withdrawn",
+            "erasure_pending",
+            "completed"
+          ]
+        },
+        "receipts": {
+          "type": "array",
+          "items": {
+            "$ref": "./erasure-receipt.schema.json"
+          },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "response_body"
     }
   }
 }

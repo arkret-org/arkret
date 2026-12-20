@@ -324,7 +324,7 @@
     },
     {
       "schema_ref": "schemas/account-preferences.schema.json",
-      "json_pointer": "/$defs/sticker_collection/properties/images/additionalProperties/properties/mime_type",
+      "json_pointer": "/$defs/sticker_collection/properties/images/additionalProperties/properties/media_type",
       "external_standard": "IANA Media Types and HTTP Content-Type",
       "external_field_path": "Content-Type media type",
       "round_trip_requirement": "Preserve the registered media type token without Arkret taxonomy remapping.",
@@ -373,6 +373,51 @@
       "external_standard": "HTTP Semantics",
       "external_field_path": "Content-Type field value",
       "round_trip_requirement": "Preserve the HTTP media type value used to label the encrypted content.",
+      "dispatch_authority": "external_standard",
+      "arkret_extensions_allowed": false
+    },
+    {
+      "schema_ref": "schemas/account-data-operations.schema.json",
+      "json_pointer": "/$defs/actor_private_submit_conflict_response_body/oneOf/0/properties/type",
+      "external_standard": "RFC 9457 Problem Details",
+      "external_field_path": "Problem Details type",
+      "round_trip_requirement": "Preserve the exact RFC 9457 Problem type URI for the closed 409 actor-private CAS/duplicate conflict family.",
+      "dispatch_authority": "external_standard",
+      "arkret_extensions_allowed": false
+    },
+    {
+      "schema_ref": "schemas/account-data-operations.schema.json",
+      "json_pointer": "/$defs/actor_private_submit_conflict_response_body/oneOf/1/properties/type",
+      "external_standard": "RFC 9457 Problem Details",
+      "external_field_path": "Problem Details type",
+      "round_trip_requirement": "Preserve the exact RFC 9457 Problem type URI for the closed 409 actor-private CAS/duplicate conflict family.",
+      "dispatch_authority": "external_standard",
+      "arkret_extensions_allowed": false
+    },
+    {
+      "schema_ref": "schemas/account-data-operations.schema.json",
+      "json_pointer": "/$defs/actor_private_submit_conflict_response_body/oneOf/2/properties/type",
+      "external_standard": "RFC 9457 Problem Details",
+      "external_field_path": "Problem Details type",
+      "round_trip_requirement": "Preserve the exact RFC 9457 Problem type URI for the closed 409 actor-private CAS/duplicate conflict family.",
+      "dispatch_authority": "external_standard",
+      "arkret_extensions_allowed": false
+    },
+    {
+      "schema_ref": "schemas/account-data-operations.schema.json",
+      "json_pointer": "/$defs/actor_private_submit_conflict_response_body/oneOf/3/properties/type",
+      "external_standard": "RFC 9457 Problem Details",
+      "external_field_path": "Problem Details type",
+      "round_trip_requirement": "Preserve the exact RFC 9457 Problem type URI for the closed 409 actor-private CAS/duplicate conflict family.",
+      "dispatch_authority": "external_standard",
+      "arkret_extensions_allowed": false
+    },
+    {
+      "schema_ref": "schemas/account-data-operations.schema.json",
+      "json_pointer": "/$defs/actor_private_submit_conflict_response_body/oneOf/4/properties/type",
+      "external_standard": "RFC 9457 Problem Details",
+      "external_field_path": "Problem Details type",
+      "round_trip_requirement": "Preserve the exact RFC 9457 Problem type URI for the closed 409 actor-private CAS/duplicate conflict family.",
       "dispatch_authority": "external_standard",
       "arkret_extensions_allowed": false
     }

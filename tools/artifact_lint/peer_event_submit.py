@@ -188,6 +188,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         "membership_compensation_unit_submission",
         "membership_compensation_federation_submission",
         "membership_compensation_evidence",
+        "mls_join_timeout_compensation",
         "direct_conversation_founding_missing_dependency_list",
     }
     missing_defs = sorted(required_defs - set(defs) if isinstance(defs, dict) else required_defs)
@@ -440,11 +441,34 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         _fail(lint, SCHEMA, "registered atomic unit registry must contain exactly founding and compensation source units")
 
     evidence = defs["membership_compensation_evidence"]
-    if _required(evidence) != {"delegation", "terminal_certificate", "single_use_binding"} or evidence.get("additionalProperties") is not False:
-        _fail(lint, SCHEMA, "membership compensation evidence must be the closed three-part carrier")
-    core_action = defs.get("membership_compensation_delegation_core", {}).get("properties", {}).get("action", {}).get("enum")
-    if core_action != ["ak.member.compensate.leave", "ak.member.compensate.remove"]:
-        _fail(lint, SCHEMA, "membership compensation action must remain the closed leave/remove XOR")
+    if (
+        _required(evidence) != {"mls_join_timeout_compensation"}
+        or evidence.get("additionalProperties") is not False
+        or _ref_name(evidence.get("properties", {}).get("mls_join_timeout_compensation")) != "#/$defs/mls_join_timeout_compensation"
+    ):
+        _fail(lint, SCHEMA, "membership compensation evidence must wrap closed G-escrowed mls_join_timeout_compensation")
+    timeout_comp = defs.get("mls_join_timeout_compensation", {})
+    expected_timeout_fields = {
+        "realm_id",
+        "join_commit_id",
+        "allocated_leaf_index",
+        "keypackage_ref",
+        "claim_id",
+        "remove_proposal_or_commit_digest",
+        "expires_at",
+        "verification_method",
+        "signature",
+    }
+    if (
+        timeout_comp.get("additionalProperties") is not False
+        or _required(timeout_comp) != expected_timeout_fields
+        or set(timeout_comp.get("properties", {})) != expected_timeout_fields
+        or timeout_comp.get("x-arkret-signature-domain") != "ak.mls_join_timeout_compensation.v1"
+    ):
+        _fail(lint, SCHEMA, "mls_join_timeout_compensation must bind the exact 9-field ak.mls_join_timeout_compensation.v1 preimage and bare Ed25519 signature")
+    for retired_def in ("membership_compensation_delegation", "membership_compensation_delegation_core", "membership_compensation_terminal_certificate"):
+        if retired_def in defs:
+            _fail(lint, SCHEMA, f"retired compensation carrier {retired_def} must be absent")
 
     operations = contract.get("operation_registry", {}).get("operations")
     self_row = _find(operations, "operation_id", "ak.self.events.command.submit.v1")
@@ -695,7 +719,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         "main_strand_from_fourth_event",
         "main_strand_from_third_event",
         "self_submission_echoes_evidence",
-        "missing_terminal_certificate",
+        "missing_timeout_compensation",
         "superseded_by_j2_or_new_join",
         "duplicate_attempts_second_fanout",
         "same_station_control_event_accepted",

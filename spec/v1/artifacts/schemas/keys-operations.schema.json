@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/keys-operations.schema.json",
   "title": "Arkret Device Key Operation DTOs",
-  "description": "Closed request and response DTOs for ak.self.keys.read.lookup.v1, the Station-to-Station device directory read ak.peer.keys.read.lookup.v1, and ak.self.keys.backups.{replace,list,delete,unlock}. Individual OpenAPI components reference the $defs entries in this bundle.",
+  "description": "Closed request and response DTOs for ak.self.keys.read.lookup.v1, the Station-to-Station device directory read ak.peer.keys.read.lookup.v1, and ak.self.keys.backup.{replace,list,delete,unlock}. Individual OpenAPI components reference the $defs entries in this bundle.",
   "oneOf": [
     {
       "$ref": "#/$defs/keys_query_request_body"
@@ -65,7 +65,7 @@
     },
     "keys_backups_delete_proof": {
       "$ref": "./high-risk-authority-proof.schema.json",
-      "description": "High-risk authority proof over the canonical delete-intent transcript of key-management.md section 7.8.1. Exactly one of recovery_unlock, device_quorum or trusted_recovery_service; an ordinary current-device session proof is not accepted for active-series tail deletion."
+      "description": "High-risk authority proof over the canonical delete-intent transcript of key-management.md section 7.8.1. Exactly one of the four authorized branches (recovery_unlock, device_quorum, did_root, or trusted_recovery_service); an ordinary single current-device session proof is not accepted for active-series tail deletion."
     },
     "did_key": {
       "type": "string",
@@ -107,105 +107,46 @@
       },
       "description": "Current device-generation fence for each exact AccountId. Entries MUST be sorted by RFC 8785 JCS AccountId bytes with no duplicate account identity."
     },
-    "device_projection_attestation_core": {
+    "endpoint_liveness_attestation": {
       "type": "object",
-      "description": "Origin Station assertion that this exact device projection is the account's current accepted one. It is the server liveness component of the Station-to-Station device directory read and of the account_device signer evidence: the attested body carries no PCR genesis receipt, no device authorization chain and no accepted StreamCommit, because that material is account-internal governance and is disclosed only through ak.self.identity.resolution_audit.read.list.v1 under exact current-holder authorization. Required device_authorize_event_id and authorized_device_generation fields describe the closed shape of a returned usable row; they do not require an unauthorized device to have a partial projection. A device with no current accepted authorization is omitted or reported through the non-enumerating failure shape. attested_at is a monotone freshness marker and, with authorized_device_generation, is the cache key of device-lifecycle.md section 8.3. The finite owner-transfer peer purpose alone may add owner_transfer_acceptance_intent_digest; this is covered by the unchanged full-wrapper payload_digest and original origin proof. It does not appear in the self verified_device_projection.",
+      "description": "Closed 6+1 field origin-Station endpoint liveness attestation (ak.endpoint_liveness_attestation.v1) signed over UTF8('ak.endpoint_liveness_attestation.v1\\n') || RFC8785_JCS(object without signature). Both origin Station H at issuance and governance/receiving Station G at first admission MUST enforce: 0 < expires_at - attested_at <= 30000ms, expires_at <= min_chain_cert_expires_at when the EndpointAuthBundle delegation chain is non-empty, attested_at <= G_now + 60000ms (skew tolerance applies only to attested_at and NEVER extends expires_at), and G_now < expires_at. Any later revocation, revocation_pending, or device-generation fence known to G unconditionally overrides an unexpired liveness window and rejects first admission. G recovers the 7 omitted endpoint projection attributes (account_id, device_id, device_signing_key_did, hpke_key, authorized_device_generation, device_status, authorization_window) deterministically from the resolved EndpointAuthBundle identified by endpoint_bundle_id and the authorization fact identified by device_authorize_event_id; missing bundle or unresolvable coordinates fail closed on first admission while exact replay of an already-accepted Event restores the original ledger outcome. owner_transfer_acceptance_intent_digest is required iff attesting ak.realm.owner.transfer successor evidence and MUST be omitted on all other paths.",
       "required": [
-        "account_id",
-        "device_id",
-        "device_signing_key_did",
-        "hpke_key",
+        "endpoint_bundle_id",
         "device_authorize_event_id",
-        "authorized_device_generation",
-        "device_status",
         "attested_at",
         "expires_at",
-        "authorization_window",
-        "endpoint_auth_bundle_id"
+        "verification_method",
+        "signature"
       ],
       "properties": {
-        "account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id",
-          "description": "Exact account owning the device projection. The proof controller MUST project exactly onto account_id.station_id; an attestation that verifies under any other Station key is not evidence about this account."
-        },
-        "device_id": {
-          "$ref": "#/$defs/device_id"
-        },
-        "device_signing_key_did": {
-          "$ref": "#/$defs/did_key"
-        },
-        "hpke_key": {
-          "$ref": "#/$defs/non_empty_string"
+        "endpoint_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
         },
         "device_authorize_event_id": {
           "$ref": "#/$defs/event_id",
           "x-arkret-preimage-commitment": "fixed_event"
         },
-        "authorized_device_generation": {
-          "$ref": "./recovery-session.schema.json#/$defs/device_generation"
-        },
-        "device_status": {
-          "const": "active",
-          "description": "This surface attests usable devices only. A revoked or fenced device is omitted from device_keys or reported through the non-enumerating failures shape, so the attested status is constant rather than a disclosure channel."
-        },
         "attested_at": {
           "$ref": "#/$defs/timestamp",
-          "description": "MUST be strictly earlier than expires_at and MUST equal proof.created_at."
+          "description": "Origin observation instant; MUST satisfy 0 < expires_at - attested_at <= 30000ms and attested_at <= G_now + 60000ms."
         },
         "expires_at": {
           "$ref": "#/$defs/timestamp",
-          "description": "Fresh current-query cache deadline only. Expiry does not revoke the signed device authorization or prohibit ordinary publication with verified cached evidence. Security operations use their stricter registered current-state gate."
-        },
-        "authorization_window": {
-          "type": "object",
-          "required": [
-            "not_before",
-            "expires_at"
-          ],
-          "properties": {
-            "not_before": {
-              "$ref": "./time.schema.json#/$defs/timestamp"
-            },
-            "expires_at": {
-              "anyOf": [
-                {
-                  "$ref": "./time.schema.json#/$defs/timestamp"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            }
-          },
-          "additionalProperties": false,
-          "description": "Exact source device authorization window. null expiry means no time limit. This is distinct from attestation cache freshness; ordinary publication uses this window and applicable revocation closures."
+          "description": "Short-window liveness deadline: 0 < expires_at - attested_at <= 30000ms and expires_at <= min_chain_cert_expires_at (when capability_certificates is non-empty), with G_now < expires_at on first admission."
         },
         "owner_transfer_acceptance_intent_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-          "description": "Present if and only if the origin is answering peer purpose realm_owner_transfer_acceptance, after checking the exact finite intent and original successor signature against current native Human Account Device sources and the raw Device key-use ceiling. Exactly SHA256(JCS(intent)). This signed field is not a generic verified flag, scope mirror or root authority. Ordinary directory/query purposes MUST omit it. The origin expiry is min(attested_at+30 seconds, actual source/Device window deadlines), and the governor checks this deadline again after every acceptance lock; it is not a lease."
+          "description": "Present iff attesting ak.realm.owner.transfer (purpose=realm_owner_transfer_acceptance) successor device evidence, equal to SHA256(JCS(intent)). MUST be omitted on all other directory and forwarding paths."
         },
-        "endpoint_auth_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
+        "verification_method": {
+          "$ref": "./string-profiles.schema.json#/$defs/verification_method"
+        },
+        "signature": {
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
-      "additionalProperties": false
-    },
-    "device_projection_attestation": {
-      "type": "object",
-      "description": "Complete origin-Station-signed device projection attestation. The detached proof signs the ak.device_projection_attestation_proof.v1 transcript; proof.created_at MUST equal attestation.attested_at.",
-      "required": [
-        "attestation",
-        "proof"
-      ],
-      "properties": {
-        "attestation": {
-          "$ref": "#/$defs/device_projection_attestation_core"
-        },
-        "proof": {
-          "$ref": "./principal-operations.schema.json#/$defs/signature"
-        }
-      },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-signature-domain": "ak.endpoint_liveness_attestation.v1"
     },
     "verified_device_projection": {
       "type": "object",
@@ -279,7 +220,7 @@
         "signer_evidence_id",
         "trust_algorithms",
         "device_projection",
-        "endpoint_auth_bundle_id"
+        "endpoint_bundle_id"
       ],
       "properties": {
         "signer_evidence_id": {
@@ -296,8 +237,8 @@
         "device_projection": {
           "$ref": "#/$defs/verified_device_projection"
         },
-        "endpoint_auth_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
+        "endpoint_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
         }
       },
       "additionalProperties": false,
@@ -339,27 +280,27 @@
       "required": [
         "signer_evidence_id",
         "trust_algorithms",
-        "device_projection_attestation",
-        "endpoint_auth_bundle_id"
+        "endpoint_liveness_attestation",
+        "endpoint_bundle_id"
       ],
       "properties": {
         "signer_evidence_id": {
           "$ref": "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_id",
-          "description": "Exact account_device signer evidence retained with its Station attester closure before this row is returned. Its embedded attestation equals this row's attestation byte for byte; the ref is not an additional device-authority claim."
+          "description": "Exact account_device signer evidence retained with its Station attester closure before this row is returned. Its embedded attestation equals this row's endpoint_liveness_attestation byte for byte; the ref is not an additional device-authority claim."
         },
         "trust_algorithms": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/non_empty_string"
           },
-          "description": "The canonical (UTF-8 bytewise sorted, deduplicated) algorithm ids echoed verbatim from ak.device.authorize.payload.algorithms; together with device_signing_key and hpke_key this is the material the Ã‚Â§5.2 ak.device-trust-bind-v1 transcript covers."
+          "description": "The canonical (UTF-8 bytewise sorted, deduplicated) algorithm ids echoed verbatim from ak.device.authorize.payload.algorithms."
         },
-        "device_projection_attestation": {
-          "$ref": "#/$defs/device_projection_attestation",
-          "description": "Origin-Station signature over the authoritative device projection. Consumers read device_signing_key_did, hpke_key, device_status, device_authorize_event_id and authorized_device_generation from the verified attestation. Its account_id and device_id MUST match the enclosing result group and device key; its signer MUST project onto account_id.station_id."
+        "endpoint_liveness_attestation": {
+          "$ref": "#/$defs/endpoint_liveness_attestation",
+          "description": "Origin-Station 6+1 field endpoint liveness attestation binding endpoint_bundle_id and device_authorize_event_id. Consumers recover the 7 endpoint projection fields from the verified EndpointAuthBundle and authorization fact; its signer MUST project onto account_id.station_id."
         },
-        "endpoint_auth_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
+        "endpoint_bundle_id": {
+          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
         }
       },
       "additionalProperties": false,
@@ -1101,13 +1042,19 @@
     },
     "keys_backups_delete_challenge": {
       "type": "object",
-      "description": "Server-issued, durable, single-use delete challenge (TTL <= 300s). Every field is materialized by the service; the client echoes challenge_id in the DELETE body and every proof signs the canonical delete-intent transcript of key-management.md section 7.8.1, which embeds these exact values. Replay, expiry, path mismatch, or audience/service mismatch MUST fail closed.",
+      "description": "Server-issued, durable, single-use delete challenge (TTL <= 300s). Every field, including the six frozen series/tail/policy/root anchors, is materialized by the service; the client echoes challenge_id in the erase body and every proof signs the canonical delete-intent transcript of key-management.md section 7.8.1, which embeds these exact values. Replay, expiry, path mismatch, tail advancement, or audience/service mismatch MUST fail closed.",
       "required": [
         "challenge_id",
         "challenge",
         "operation",
         "account_id",
         "backup_id",
+        "tail_backup_id",
+        "policy_authority_commit_ref",
+        "root_authority_commit_ref",
+        "active_series_id",
+        "series_pointer_revision",
+        "series_tail_mutation_revision",
         "audience",
         "service_id",
         "request_id",
@@ -1127,7 +1074,7 @@
           "description": "Exactly 32 CSPRNG octets encoded as canonical unpadded Base64URL. The service atomically binds and consumes this one unpredictable challenge with the complete existing operation context."
         },
         "operation": {
-          "const": "ak.self.keys.backups.command.erase.v1"
+          "const": "ak.self.keys.backup.command.erase.v1"
         },
         "account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id",
@@ -1135,6 +1082,37 @@
         },
         "backup_id": {
           "$ref": "#/$defs/backup_id"
+        },
+        "tail_backup_id": {
+          "$ref": "#/$defs/backup_id",
+          "description": "Frozen active-series tail backup_id at challenge issuance; MUST equal backup_id and the live tail at consumption."
+        },
+        "policy_authority_commit_ref": {
+          "anyOf": [
+            {
+              "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Frozen PCR StreamCommitId of the active recovery policy at challenge issuance, or null when no separate recovery-policy commit applies."
+        },
+        "root_authority_commit_ref": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
+          "description": "Frozen PCR root/generation authority StreamCommitId at challenge issuance."
+        },
+        "active_series_id": {
+          "$ref": "#/$defs/backup_series_id",
+          "description": "Frozen active backup series id owning tail_backup_id."
+        },
+        "series_pointer_revision": {
+          "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal",
+          "description": "Frozen active-series pointer revision (>= 1, decimal u64)."
+        },
+        "series_tail_mutation_revision": {
+          "$ref": "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal",
+          "description": "Frozen monotonic tail-mutation revision (>= 0, decimal i64); checked after idempotency replay lookup so lost-response retries do not clobber a newer tail."
         },
         "audience": {
           "$ref": "#/$defs/non_empty_string",
@@ -1158,7 +1136,7 @@
     },
     "keys_backups_delete_request_body": {
       "type": "object",
-      "description": "Request body for ak.self.keys.backups.command.erase.v1. The service verifies the referenced challenge against the current caller/path/service, verifies the high-risk proof over the canonical delete-intent transcript, and consumes the challenge in the same transaction as the successful delete. A byte-identical network retry returns the stored terminal outcome without re-admitting the consumed challenge; the same request_id with a different canonical digest is a duplicate conflict.",
+      "description": "Request body for ak.self.keys.backup.command.erase.v1. The service verifies the referenced challenge against the current caller/path/service, verifies the high-risk proof over the canonical delete-intent transcript, and consumes the challenge in the same transaction as the successful delete. A byte-identical network retry returns the stored terminal outcome without re-admitting the consumed challenge; the same request_id with a different canonical digest is a duplicate conflict.",
       "required": [
         "request_id",
         "challenge_id",
@@ -1236,7 +1214,8 @@
           "required": [
             "state",
             "active_series_id",
-            "series_pointer_version"
+            "series_pointer_revision",
+            "series_tail_mutation_revision"
           ],
           "properties": {
             "state": {
@@ -1245,10 +1224,11 @@
             "active_series_id": {
               "$ref": "#/$defs/backup_series_id"
             },
-            "series_pointer_version": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 9007199254740991
+            "series_pointer_revision": {
+              "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal"
+            },
+            "series_tail_mutation_revision": {
+              "$ref": "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal"
             }
           },
           "additionalProperties": false
@@ -1417,7 +1397,7 @@
           "description": "Exactly 32 CSPRNG octets encoded as canonical unpadded Base64URL. The service atomically binds and consumes this one unpredictable challenge with the complete existing operation context."
         },
         "operation": {
-          "const": "ak.self.keys.backups.command.unlock.v1"
+          "const": "ak.self.keys.backup.command.unlock.v1"
         },
         "account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id",
@@ -1454,146 +1434,6 @@
         },
         "content_history": {
           "$ref": "./content-encryption.schema.json#/$defs/history_backup_access"
-        }
-      },
-      "additionalProperties": false
-    },
-    "account_device_event_authorization": {
-      "type": "object",
-      "description": "Exact pre-admission real Account Device source (Human or accepted Applet-managed), independently proven from native authorization. accepted_at is the original authorization Commit time; no target Commit exists yet. All fields enter the original Station attestation payload digest. Never present in directory/current-query evidence.",
-      "required": [
-        "event_id",
-        "verification_method",
-        "destination_service_id",
-        "forward_body_digest",
-        "authorization_ref",
-        "revision",
-        "governance_generation",
-        "accepted_at"
-      ],
-      "properties": {
-        "event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id"
-        },
-        "verification_method": {
-          "$ref": "./common-ids.schema.json#/$defs/did_url"
-        },
-        "destination_service_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "forward_body_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "authorization_ref": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-        },
-        "revision": {
-          "$ref": "./current-state.schema.json#/$defs/revision"
-        },
-        "governance_generation": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-        },
-        "accepted_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        }
-      },
-      "additionalProperties": false
-    },
-    "forward_device_projection_attestation_core": {
-      "type": "object",
-      "description": "Forward-only closed same-cut real Account Device (Human or accepted Applet-managed) attestation. Original current projection fields plus a required exact Event-bound immutable authorization source. This is not a directory row or a grant.",
-      "required": [
-        "account_id",
-        "device_id",
-        "device_signing_key_did",
-        "hpke_key",
-        "device_authorize_event_id",
-        "authorized_device_generation",
-        "device_status",
-        "attested_at",
-        "expires_at",
-        "authorization_window",
-        "event_authorization"
-      ],
-      "properties": {
-        "account_id": {
-          "$ref": "./common-ids.schema.json#/$defs/account_id",
-          "description": "Exact account owning the device projection. The proof controller MUST project exactly onto account_id.station_id; an attestation that verifies under any other Station key is not evidence about this account."
-        },
-        "device_id": {
-          "$ref": "#/$defs/device_id"
-        },
-        "device_signing_key_did": {
-          "$ref": "#/$defs/did_key"
-        },
-        "hpke_key": {
-          "$ref": "#/$defs/non_empty_string"
-        },
-        "device_authorize_event_id": {
-          "$ref": "#/$defs/event_id",
-          "x-arkret-preimage-commitment": "fixed_event"
-        },
-        "authorized_device_generation": {
-          "$ref": "./recovery-session.schema.json#/$defs/device_generation"
-        },
-        "device_status": {
-          "const": "active",
-          "description": "This surface attests usable devices only. A revoked or fenced device is omitted from device_keys or reported through the non-enumerating failures shape, so the attested status is constant rather than a disclosure channel."
-        },
-        "attested_at": {
-          "$ref": "#/$defs/timestamp",
-          "description": "MUST be strictly earlier than expires_at and MUST equal proof.created_at."
-        },
-        "expires_at": {
-          "$ref": "#/$defs/timestamp",
-          "description": "Fresh authority_forward first-admission deadline: now MUST be earlier than expires_at; a new attempt MUST NOT reuse cached evidence. Exact already-accepted retry returns the original outcome before freshness checks. Original accepted historical verification uses original attested_at and MUST NOT reapply current TTL."
-        },
-        "authorization_window": {
-          "type": "object",
-          "required": [
-            "not_before",
-            "expires_at"
-          ],
-          "properties": {
-            "not_before": {
-              "$ref": "./time.schema.json#/$defs/timestamp"
-            },
-            "expires_at": {
-              "anyOf": [
-                {
-                  "$ref": "./time.schema.json#/$defs/timestamp"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            }
-          },
-          "additionalProperties": false,
-          "description": "Exact source device authorization window. null expiry means no time limit. This is distinct from attestation cache freshness; ordinary publication uses this window and applicable revocation closures."
-        },
-        "event_authorization": {
-          "$ref": "#/$defs/account_device_event_authorization"
-        },
-        "endpoint_auth_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_auth_bundle_id"
-        }
-      },
-      "additionalProperties": false
-    },
-    "forward_device_projection_attestation": {
-      "type": "object",
-      "description": "authority_forward real Account Device (Human or accepted Applet-managed) wrapper. Existing proof context and unique unsigned {attestation:core} projection; no new profile or proof context.",
-      "required": [
-        "attestation",
-        "proof"
-      ],
-      "properties": {
-        "attestation": {
-          "$ref": "#/$defs/forward_device_projection_attestation_core"
-        },
-        "proof": {
-          "$ref": "./principal-operations.schema.json#/$defs/signature"
         }
       },
       "additionalProperties": false
@@ -2073,7 +1913,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Exact full all-scope native root namespace at one persisted private archive_revision, never a page or local-journal subset. Entry ordering is unsigned UTF8 lexical order of RFC8785 JCS typed identity keys: backup->[backup,backup_id], series->[series,effective_scope,record.active_series_id,record.series_pointer_version], recipient->[recipient,recipient_ref]. Reject duplicate typed identities even if other bytes differ. inventory_digest is SHA256(JCS(this full manifest)); no temporary nonce, current-material response, receipt-as-Event, arrival order or timestamp ordering is introduced."
+      "description": "Exact full all-scope native root namespace at one persisted private archive_revision, never a page or local-journal subset. Entry ordering is unsigned UTF8 lexical order of RFC8785 JCS typed identity keys: backup->[backup,backup_id], series->[series,effective_scope,record.active_series_id,record.series_pointer_revision], recipient->[recipient,recipient_ref]. Reject duplicate typed identities even if other bytes differ. inventory_digest is SHA256(JCS(this full manifest)); no temporary nonce, current-material response, receipt-as-Event, arrival order or timestamp ordering is introduced."
     },
     "realm_actor_archive_inventory_page": {
       "type": "object",
@@ -2874,7 +2714,7 @@
           "description": "Exactly 32 CSPRNG octets encoded as canonical unpadded Base64URL. The service atomically binds and consumes this one unpredictable challenge with the complete existing operation context."
         },
         "operation": {
-          "const": "ak.self.keys.backups.command.unlock.v1"
+          "const": "ak.self.keys.backup.command.unlock.v1"
         },
         "backup_id": {
           "$ref": "#/$defs/backup_id"

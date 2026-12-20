@@ -214,12 +214,7 @@
           "maximum": 9007199254740991
         },
         "epoch": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
-          "not": {
-            "enum": [
-              "0"
-            ]
-          }
+          "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal"
         },
         "consumed_proposal_ordinal": {
           "type": "integer",

@@ -103,7 +103,7 @@ class OwnerTransferAcceptance(unittest.TestCase):
             self.assertEqual(body['event_submission']['event'],self.sample['event'])
             self.assertEqual(body['event_submission']['event']['payload']['successor_acceptance'],self.sample['acceptance'])
         validate_owner_transfer_transport_reference(self.sample)
-        self.assertNotIn('scopes',transport['evidence']['device_projection_attestation']['attestation'])
+        self.assertNotIn('scopes',transport['evidence']['endpoint_liveness_attestation'])
 
     def test_final_deadline_rejects_old_source_and_accepts_refetched_original_intent(self):
         transport=self.sample['transport']
@@ -126,7 +126,7 @@ class OwnerTransferAcceptance(unittest.TestCase):
 
     def test_unchanged_c_signature_does_not_make_different_resolution_wrappers_same_ref(self):
         transport=self.sample['transport']
-        self.assertEqual(transport['origin_wrapper']['device_projection_attestation'],transport['evidence']['device_projection_attestation'])
+        self.assertEqual(transport['origin_wrapper']['endpoint_liveness_attestation'],transport['evidence']['endpoint_liveness_attestation'])
         self.assertNotEqual(transport['origin_wrapper']['service_resolution'],transport['evidence']['service_resolution'])
         self.assertNotEqual(transport['peer_row_signer_evidence_ref'],transport['evidence_ref'])
         with self.assertRaisesRegex(ValueError,'full wrapper reference'):
@@ -138,15 +138,15 @@ class OwnerTransferAcceptance(unittest.TestCase):
     def test_actual_origin_signature_is_verified_and_intent_digest_is_not_a_bool(self):
         sample=copy.deepcopy(self.sample)
         evidence=sample['transport']['evidence']
-        proof=evidence['device_projection_attestation']['proof']
-        text=proof['jws']
-        proof['jws']=text[:-4]+('A' if text[-4]!='A' else 'B')+text[-3:]
+        att=evidence['endpoint_liveness_attestation']
+        text=att['signature']
+        att['signature']=text[:-4]+('A' if text[-4]!='A' else 'B')+text[-3:]
         ref='ak:signer_evidence:sha256:'+hashlib.sha256(jcs(evidence)).hexdigest()
         with self.assertRaises(InvalidSignature):
             validate_owner_transfer_transport_reference(sample,evidence,ref)
         sample=copy.deepcopy(self.sample)
         evidence=sample['transport']['evidence']
-        evidence['device_projection_attestation']['attestation']['owner_transfer_acceptance_intent_digest']='sha256:'+'0'*64
+        evidence['endpoint_liveness_attestation']['owner_transfer_acceptance_intent_digest']='sha256:'+'0'*64
         ref='ak:signer_evidence:sha256:'+hashlib.sha256(jcs(evidence)).hexdigest()
         with self.assertRaisesRegex(ValueError,'C exact source/intent binding'):
             validate_owner_transfer_transport_reference(sample,evidence,ref)

@@ -5565,7 +5565,7 @@
       "applies_to_fixtures": [
         "release-blocking-event-behavior-fixture.json"
       ],
-      "description": "Executable authority, anti-dangling, active clearing (strand_id: null), ABA, redaction clearing, revision_unavailable, and business-value precondition behavior for ak.realm.set_default_strand over projected active Strands, unprojected/archived/redacted non-null targets, cleared vs never-written guards, covering Commit advancement on same-value and null-to-null writes versus zero-commit exact replay, and unauthorized signers.",
+      "description": "Executable authority, anti-dangling, active clearing (strand_id: null), ABA, redaction clearing, revision_unavailable, and business-value precondition behavior for ak.realm.default_strand.set over projected active Strands, unprojected/archived/redacted non-null targets, cleared vs never-written guards, covering Commit advancement on same-value and null-to-null writes versus zero-commit exact replay, and unauthorized signers.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/release-blocking-event-behavior-fixture.json",
         "spec/v1/zh/conformance/conformance-vectors.md"

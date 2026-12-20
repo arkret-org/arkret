@@ -106,7 +106,7 @@ Realm 与每个 Sidecar 分别拥有独立 commit stream。当前结果响应携
 它们必须在 governing Station 的同一原子接纳事务中锁定、读取并重验；进程内 projection、replica、snapshot、历史 Event、
 Directory 或 caller proof 都不是 current state。全部 source 依赖必须可验证，随后至少一个 source 的 exact current
 membership 为 `join` 才满足 gate（[`../governance/join-policy.md` §4](../governance/join-policy.md)）。
-- `actor_profile`：以 `actor_profile_id` 选择一个全局 Actor Profile，由 `ak.profile.create` 与 `ak.profile.update` 共写
+- `actor_profile`：以 `actor_profile_id` 选择一个全局 Actor Profile，由 `ak.actor_profile.create` 与 `ak.actor_profile.update` 共写
   （[`../discovery/profiles-presence.md` §2.3](../discovery/profiles-presence.md) 对此为 normative）；create 整体置换作者区域并派生 `schema` / `realm_id` / `created_at` / `updated_by` / `updated_at`，
   update 对冻结前态 `apply_patch`，六条 `allowed_paths` 只覆盖展示成员；`principal_id` 与 `actor_kind` create-locked，
   `resolution` 由 `identity_resolution` 投影、`status` 已完全移出 durable 对象（改为读取响应的可选 `account_status`，见该节）；
@@ -116,6 +116,7 @@ membership 为 `join` 才满足 gate（[`../governance/join-policy.md` §4](../g
   `expected_state_digest` 对折叠后的当前覆写作 CAS（摘要输入见本节下文）；
 - `agent_action_approval`：以 `approval_id` 选择一条 controller 对 exact 预写 Event 的不可变确认；
   `(controller ActorId, approval_nonce)` 是一次性分配，exact replay 返回原结果，换字节复用 nonce 必须零写入拒绝；
+- `agent_action_request_decision`：以 `(controller_actor_id, realm_id, request_event_id)` 选择目标治理站 G 对一条带 `request_id` 的跨站／同站 Agent action request 的唯一权威终态裁决（`value` 引用 [`agent-operations.schema.json#/$defs/agent_action_request_decision`](../../artifacts/schemas/agent-operations.schema.json)，`decision ∈ {"approved", "closed_expired"}`），由首次胜出的带 `request_id` `ak.agent.action_approve`（写 `"approved"`）或过期结算 `ak.{self,peer}.agent.action_request.command.settle.v1`（写 `"closed_expired"`）一次性写入；`ak.{self,peer}.current_state.read.exact.v1` 仅在调用方通过披露资格校验且当前 G 具备完整治理任期覆盖（含 `RealmAuthorityHandoff` 私态完整导入完毕）时返回 `present` 或 `never_written`（`G0 -> G1` 交接在途或覆盖不完整时返回 `revision_unavailable`，越权／不可见统一 `not_found`）；
 - `sidecar_exchange_controls` 按本流及私人 Strand 定位。原签控制按原保护方式验证，认证密文先解密，再按 exchange_id、basis_event_ids 与 action 折叠。
 
 self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义、关联或交互控制。定义只传 kind，关联再传 `source_context_ref`，交互控制再传私人 `strand_id`。由该流导出 私人 RealmId。H 在同一切面核对端点、准入世代和下界。失权、不可见或未知流统一隐藏。已获准且确知从未写入时才可给 never_written。present 与 never_written 从 `effective_stream_head.stream_ref` 取得唯一流坐标。逐项核结果来源、修订及 selector，私人流任期固定 0。peer 只处理 Realm 的既有 selector，私人流不转发。
@@ -124,12 +125,12 @@ self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义�
 
 - `applet_registration`：在所属 Realm 内以 `applet_id, service_id` 选择 accepted 完整 registration snapshot；安装管理员原 exact read 可取同 selector 的 revision／never_written，仍要求 ak.realm.admin；新增 Service 不覆盖其它 Service，registration Event 与 source_stream_ref 固定为所属 Realm stream；每个新 accepted Event 更新 revision，同安全 epoch 连续段保留授权实例起点，exact 原 Event 重试不新增 revision。registry 的 typed_pair 顺序固定为 AppletId、Service DidCoreId；内部可逆表示为 `applet_registration:<applet_id>:<service_id>`，先解析固定 UUID AppletId，再将余部作为完整 did_core（不得按冒号随意截断其 core），两个成员均按各自类型校验；它不是新增 wire ID、权限或通用 selector。package proof、
   `registration_epoch`、namespace 与 installer authority 全部在置换前验证；
-- `key_backup_active_series`：仅 Account／Agent 以 `(ActorId, backup_kind)` 选择当前 active series record；首次版本只能为 1，
-  后续只能为当前 `series_pointer_version + 1`，回退、跳号或同版本分叉均零写入拒绝；
+- `key_backup_active_series`：仅 Account／Agent 以 `(ActorId, backup_kind)` 选择当前 active series record；首次 `series_pointer_revision` 只能为 `"1"`（`positive_uint64_decimal`），
+  后续只能为当前 `checked_add(series_pointer_revision, 1)`，回退、跳号或同修订分叉均零写入拒绝；同系列追加或尾删仅推进存储端 `series_tail_mutation_revision`，不改写本记录；
 - `realm_actor_key_backup_active_series`：以完整 RealmActorId、exact Realm `effective_scope` 和 `backup_kind`
   独立选择原生 current，唯一写者是 `ak.key_backup.active_series` 的 current manager Service 分支；source stream
   必须为该主体所属 Realm 的 `realm_control`，不能拿根的业务 scope 替代控制来源。value 仅含 active_series_id、
-  series_pointer_version、manager_ref、recovery_ref、recipient_ref；完整 record／previous_series_ids／inner proof
+  series_pointer_revision、manager_ref、recovery_ref、recipient_ref；完整 record／previous_series_ids／inner proof
   不进入 Device current。仅通过 Realm actor exact material 的本 Actor／exact scope 受限公共读取供给，不能以普通
   成员 current 列表枚举，见 [Realm actors §10.9](../extensions/realm-actors.md#109-原生内容根-recipient-与归档保管normative)；
 - `member_identity_updates`：在 Realm 内以 `(member_actor_id, segment)` 选择 append-only update assertion set；
@@ -155,12 +156,12 @@ self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义�
   create/update/tombstone 都写同一 domain subject并由 payload 的 exact `expected_commit_id` CAS；
   relation identity 字段 create-lock。同 Realm、同起点、同种类的 replace 在同一 Commit 下核旧新域和双前像，tuple 旧行墓碑、新行激活，from 原记录归档且同键只写一次新值。其它换域操作必须分别 tombstone 旧值后 create 新值（见
   [`../models/relation.md` §6](../models/relation.md)）。这些族与 `strand` 是同一对象 current-value 形态。
-  需要给 producer 取得该 exact revision 时，只能调用
-  `ak.self.current_state.read.exact.v1`：它以 closed `primary_conflict_domain`、moderation `target_ref` 或
-  `agent_interaction{agent_account_id}`
+  需要给 producer 或 H 取得该 exact revision／终态时，只能调用
+  `ak.{self,peer}.current_state.read.exact.v1`：它以 closed `primary_conflict_domain`、moderation `target_ref`、
+  `agent_interaction{agent_account_id}` 或 `agent_action_request_decision{controller_actor_id,realm_id,request_event_id}`
   读取一个 selector，并在同一 durable cut 返回当前治理任期、effective stream head 与 selector-identical
-  `present.current_state`／获授权 `never_written`。`never_written` 为 Relation create 的 null CAS 以及 Agent mode
-  首写／已确认私人默认开口；Relation update/tombstone 与 moderation lift、review resolve 必须消费 `present.current_state.revision`。
+  `present.current_state`／获授权且具备完整当前任期覆盖的 `never_written`。`never_written` 为 Relation create 的 null CAS、Agent mode
+  首写／已确认私人默认以及 H 在 `request_expires_at` 过后发起 `agent.action_request.command.settle.v1` 前的确认开口；Relation update/tombstone 与 moderation lift、review resolve 必须消费 `present.current_state.revision`。
   Agent mode read 必须已获授权知道 exact Agent AccountId，不能用 guessed ID 探测私人参与；返回的 mode
   不授予 selector/profile 披露或第三方唤醒权。权限不足、不可见、未知或跨 Realm 统一
   `not_found`，不得通过 absence 分支枚举状态；generation/head/selector 不匹配一律 fail closed；
@@ -199,7 +200,7 @@ self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义�
 - `invite_lifecycle`：以 `invite_id` 选择一条 Invite 的流程状态轴；它是 `transition_contracts` 登记的
   状态机 family，值只有状态名本身（见 [`../models/governance-objects.md` §5.3](../models/governance-objects.md)）；
 - `invite_live_target`：以 `canonical_json(invitee_account_id)` 选择该 invitee 在本 Realm 的唯一 live
-  direct invite 槽位，值为 `{create_event_id}` 或 `null`（空槽）；**subject 不含 `realm_id`**；
+  direct invite 槽位，值为 `{create_event_id, expires_at}` 或 `null`（空槽）；**subject 不含 `realm_id`**；
 - `invite_directed_invitee`：以 `invite_id` 选择该 Invite 的 create-locked 定向目标 `{invitee_account_id}`；
   它是 `invite_live_target` 的反向索引，每条定向 Invite 都必须写一次不可变目标；
 - `call_state` / `call_focus` / `call_moderation` / `call_roster`：以 `call_id` 选择 `ak.call.state` 对应轴的 commit-ordered 投影（见 [`call-state.md` §4.1](../crypto-media/call-state.md)）；roster／moderation 为完整有效 `{entries,last_source}`，原有效来源、历史 issuer key 与整轴修订合同见该文 §4.3，不再承载全部失效断言。普通读取复用完整内联 Snapshot，不暗增 Call exact-current operation。

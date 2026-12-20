@@ -160,15 +160,21 @@
         "jws": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$",
-          "description": "Optional detached JWS retained only for non-Ed25519 profiles (e.g., ES256)."
+          "not": {
+            "pattern": "^(eyJhbGciOiJFZDI1NTE5|eyJhbGciOiJFZERTQ)"
+          },
+          "description": "RFC 7797 detached JWS retained exclusively for the optional ES256 WebCrypto P-256 branch (which MUST omit signature). Carrier bijection: Ed25519 signers MUST carry bare 64-byte signature and MUST NOT carry jws."
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$",
-          "description": "Raw Ed25519 signature over the JCS binding object. Recompute envelope_digest from the complete envelope without proof."
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature",
+          "description": "Raw 64-byte Ed25519 signature over the JCS binding object. Recompute envelope_digest from the complete envelope without proof. Carrier bijection: Ed25519 MUST carry signature and omit jws; ES256 MUST carry jws and omit signature."
         }
       },
       "additionalProperties": false,
+      "x-arkret-carrier-bijection": {
+        "Ed25519": "signature",
+        "ES256": "jws"
+      },
       "oneOf": [
         {
           "required": [

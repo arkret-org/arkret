@@ -371,7 +371,7 @@ def _check_foreign_human_delivery_shape(lint: Lint) -> None:
     """Schema/registry closure only; this is not a signature/runtime proof."""
     authority = load_json(lint, AUTHORITY_SCHEMA)
     defs = _defs(authority)
-    expected = ["event_id", "actor", "device_id", "verification_method", "key", "accepted_at", "endpoint_auth_bundle_id"]
+    expected = ["event_id", "actor", "device_id", "verification_method", "key", "accepted_at", "endpoint_bundle_id"]
     fact = defs.get("account_device_historical_signer_fact", {})
     if fact.get("required") != expected or list(fact.get("properties", {})) != expected or fact.get("additionalProperties") is not False:
         lint.fail(AUTHORITY_SCHEMA, "Account Device fact must remain minimal, required and closed in exact field order")
@@ -420,28 +420,48 @@ def _check_foreign_human_delivery_shape(lint: Lint) -> None:
 
     keys_path = ARTIFACTS / "schemas" / "keys-operations.schema.json"
     keys = _defs(load_json(lint, keys_path))
-    directory = keys.get("device_projection_attestation_core", {})
-    forward = keys.get("forward_device_projection_attestation_core", {})
-    if "event_authorization" in directory.get("properties", {}) or directory.get("additionalProperties") is not False:
-        lint.fail(keys_path, "directory must remain closed without PCR source metadata")
-    if "event_authorization" not in forward.get("required", []) or forward.get("additionalProperties") is not False:
-        lint.fail(keys_path, "forward must require closed Event-bound original source")
-    expected_source = ["event_id", "verification_method", "destination_service_id", "forward_body_digest", "authorization_ref", "revision", "governance_generation", "accepted_at"]
-    source = keys.get("account_device_event_authorization", {})
+    liveness = keys.get("endpoint_liveness_attestation", {})
+    expected_liveness_props = [
+        "endpoint_bundle_id",
+        "device_authorize_event_id",
+        "attested_at",
+        "expires_at",
+        "owner_transfer_acceptance_intent_digest",
+        "verification_method",
+        "signature",
+    ]
+    expected_liveness_required = [
+        "endpoint_bundle_id",
+        "device_authorize_event_id",
+        "attested_at",
+        "expires_at",
+        "verification_method",
+        "signature",
+    ]
+    if (
+        list(liveness.get("properties", {})) != expected_liveness_props
+        or liveness.get("required") != expected_liveness_required
+        or liveness.get("additionalProperties") is not False
+    ):
+        lint.fail(keys_path, "endpoint_liveness_attestation must remain closed with exact 6+1 fields")
     fixed_ref = "./string-profiles.schema.json#/$defs/sha256_digest"
-    if source.get("properties", {}).get("forward_body_digest", {}).get("$ref") != fixed_ref:
-        lint.fail(keys_path, "forward body digest must be fixed SHA256")
+    if liveness.get("properties", {}).get("owner_transfer_acceptance_intent_digest", {}).get("$ref") != fixed_ref:
+        lint.fail(keys_path, "owner_transfer_acceptance_intent_digest must be fixed SHA256")
+    evidence_path = ARTIFACTS / "schemas" / "account-device-signer-evidence.schema.json"
+    forward_evidence = _defs(load_json(lint, evidence_path)).get("forward_account_device_signer_evidence", {})
+    forward_all_of = forward_evidence.get("properties", {}).get("endpoint_liveness_attestation", {}).get("allOf", [])
+    if not any(branch.get("not") == {"required": ["owner_transfer_acceptance_intent_digest"]} for branch in forward_all_of if isinstance(branch, dict)):
+        lint.fail(evidence_path, "forward_account_device_signer_evidence must forbid owner_transfer_acceptance_intent_digest")
     if commit.get("properties", {}).get("producer_signer_fact_digest", {}).get("$ref") != fixed_ref:
         lint.fail(AUTHORITY_SCHEMA, "original Account Device fact digest must be fixed SHA256")
     handoff = load_json(lint, ARTIFACTS / "schemas" / "realm-authority-handoff.schema.json")
     if handoff.get("properties", {}).get("private_state_digest", {}).get("$ref") != fixed_ref:
         lint.fail(AUTHORITY_SCHEMA, "handoff private_state_digest must be fixed SHA256")
-    if source.get("required") != expected_source or list(source.get("properties", {})) != expected_source or source.get("additionalProperties") is not False:
-        lint.fail(keys_path, "origin source must be complete, closed and contain no fabricated target Commit")
 
 def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
     """Published-key byte KAT only; no PCR/current/SQL admission is implied."""
     import base64
+    import copy
     import hashlib
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
     from .core import canonical_json
@@ -467,15 +487,10 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
             check(payload == '', 'detached_jws_payload')
             check(json.loads(raw(protected)) == {'alg':'Ed25519'}, 'jose_algorithm')
         Ed25519PublicKey.from_public_bytes(raw(public)).verify(raw(signature), protected.encode()+b'.'+base64.urlsafe_b64encode(jcs(binding)).rstrip(b'='))
-    def verify_origin(wrapper, public):
-        core=wrapper['attestation'];proof=wrapper['proof']
-        binding={'context':'ak.device_projection_attestation_proof.v1','payload_digest':sha({'attestation':core})}
-        for key in ['account_id','device_id','device_signing_key_did','hpke_key','device_authorize_event_id','authorized_device_generation','device_status','attested_at','expires_at']:
-            binding[key]=core[key]
-        binding.update(verification_method=proof['verification_method'],created_at=proof['created_at'])
-        check(proof['created_at']==core['attested_at'], 'origin_time_binding')
-        verify_jws(proof,binding,public)
-        return core,binding
+    def verify_origin(att, public):
+        unsigned={k:v for k,v in att.items() if k!='signature'}
+        Ed25519PublicKey.from_public_bytes(raw(public)).verify(raw(att['signature']),b'ak.endpoint_liveness_attestation.v1\n'+jcs(unsigned))
+        return att,unsigned
     def verify_detached(signature, host, public, context):
         for omitted in ('context', 'signature_algorithm', 'signed_digest'):
             check(omitted not in signature, 'wire_' + omitted + '_omitted')
@@ -501,37 +516,25 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
         for key in ['domain','audience']:
             if key in proof:binding[key]=proof[key]
         check('jws' not in proof, 'event_proof_single_signature')
-        Ed25519PublicKey.from_public_bytes(raw(human)).verify(raw(proof['signature']), jcs(binding))
+        verify_jws(proof, binding, human)
         check(transcript['event_binding']==binding,'event_binding_record')
         core,ob=verify_origin(transcript['origin_attestation'],station)
         check(transcript['origin_binding']==ob,'origin_binding_record')
         alt,ab=verify_origin(transcript['alternate_authentic_origin_attestation'],station)
         check(transcript['alternate_origin_binding']==ab,'alternate_origin_binding_record')
-        fact=transcript['fact'];auth=core['event_authorization']
-        check(set(fact)=={'event_id','actor','device_id','verification_method','key','accepted_at','endpoint_auth_bundle_id'},'fact_closed')
-        check(core['endpoint_auth_bundle_id']==fact['endpoint_auth_bundle_id'],'origin_bundle_binding')
+        fact=transcript['fact']
+        check(set(fact)=={'event_id','actor','device_id','verification_method','key','accepted_at','endpoint_bundle_id'},'fact_closed')
+        check(core['endpoint_bundle_id']==fact['endpoint_bundle_id'],'origin_bundle_binding')
         check(fact['event_id']==event['event_id'] and fact['actor']==event['actor_id'],'fact_actual_producer')
         check(fact['verification_method']==proof['verification_method'] and fact['device_id']==proof['verification_method'].split('#')[1],'fact_device_method')
-        check(core['account_id']==fact['actor']['account_id'] and core['device_id']==fact['device_id'],'origin_account_device')
-        check(base58btc_decode(core['device_signing_key_did'].split(':')[-1][1:])==b'\xed\x01'+raw(human),'origin_actual_key')
         check(fact['key']['public_key_base64url']==human,'fact_actual_key')
-        check(auth['authorization_ref']['event_id']==core['device_authorize_event_id'],'origin_authorizer_event')
-        check(auth['event_id']==event['event_id'] and auth['verification_method']==proof['verification_method'],'origin_exact_event_method')
-        check(auth['forward_body_digest']==sha({'submission_kind':'authority_forward','event_submission':{'event':event}}),'origin_exact_forward_body')
-        check(auth['destination_service_id']=='ak:did_core:webvh:z6mkfixturegovernor','origin_exact_destination')
-        for key in ['authorization_ref','revision','governance_generation']:
-            check(auth[key]==fact['key'][key],'origin_fact_'+key)
-        check(auth['accepted_at']==fact['accepted_at'],'origin_source_time')
-        check(auth['revision']['stream_position']>=auth['authorization_ref']['stream_position'],'source_revision_floor')
-        check(alt['event_authorization']['event_id']==auth['event_id'] and alt['device_signing_key_did']==core['device_signing_key_did'],'alternate_same_event_key')
-        check(alt['event_authorization']['revision']!=auth['revision'],'alternate_distinct_source')
-        check({k:v for k,v in alt.items() if k!='event_authorization'} == {k:v for k,v in core.items() if k!='event_authorization'}, 'alternate_same_original_device_projection')
-        check({k:v for k,v in alt['event_authorization'].items() if k!='revision'} == {k:v for k,v in auth.items() if k!='revision'}, 'alternate_same_source_except_revision')
-        alt_auth = alt['event_authorization']
-        alt_key = dict(fact['key'])
-        for field in ['authorization_ref', 'revision', 'governance_generation']:
-            alt_key[field] = alt_auth[field]
-        expected_alternate_fact = dict(fact, device_id=alt['device_id'], verification_method=alt_auth['verification_method'], key=alt_key, accepted_at=alt_auth['accepted_at'])
+        check(fact['key']['authorization_ref']['event_id']==core['device_authorize_event_id'],'origin_authorizer_event')
+        check(fact['key']['revision']['stream_position']>=fact['key']['authorization_ref']['stream_position'],'source_revision_floor')
+        check(alt['device_authorize_event_id']!=core['device_authorize_event_id'],'alternate_distinct_source')
+        alt_key = copy.deepcopy(fact['key'])
+        alt_key['revision']['stream_position'] += 1
+        alt_key['authorization_ref']['event_id'] = alt['device_authorize_event_id']
+        expected_alternate_fact = dict(fact, key=alt_key)
         check(transcript['alternate_fact'] == expected_alternate_fact, 'alternate_fact_from_authentic_origin')
         commit=transcript['commit'];unsigned={key:value for key,value in commit.items() if key!='signature'};id_body={key:value for key,value in unsigned.items() if key!='commit_id'}
         check(commit['commit_id']==token('stream_commit',id_body),'commit_content_id')

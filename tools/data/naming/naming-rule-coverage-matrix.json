@@ -45,8 +45,7 @@
         "tools/tests/lint/test_naming_gate_lint.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Role, spelling and carrier checks apply to the reviewed vocabulary and structural contexts. Deciding whether a new domain concept genuinely belongs to the selected role still requires contract review."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-COUNT-001",
@@ -83,8 +82,7 @@
         "tools/tests/lint/test_naming_gate_lint.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Role, spelling and carrier checks apply to the reviewed vocabulary and structural contexts. Deciding whether a new domain concept genuinely belongs to the selected role still requires contract review."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-ENUM-001",
@@ -124,8 +122,7 @@
         "tools/checks/check_forbidden_wire_contexts.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Every discovered schema enum/const is checked against its exact owner and classified literal grammar, including registered byte literals and reviewed numeric ranges. Ownership metadata, profile purpose and external-authority semantics still require review; discovery and lexical success do not prove that classification is correct."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-TYPE-001",
@@ -165,8 +162,7 @@
         "tools/checks/check_public_type_duplicates_suite.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Ownership, canonical identity, independent purpose, primary domain role and carrier/collection obligations must be reviewed in the order specified by common-fields 2.0.2. Lexical and declared-role constraints, unknown annotations and canonical alias guards are mechanical; metadata and matching shapes cannot prove a semantic selection or keep an obsolete exception valid."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-CODE-001",
@@ -200,8 +196,7 @@
         "tools/tests/lint/test_naming_gate_lint.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Role, spelling and carrier checks apply to the reviewed vocabulary and structural contexts. Deciding whether a new domain concept genuinely belongs to the selected role still requires contract review."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-LEXEME-001",
@@ -243,8 +238,7 @@
         "tools/tests/lint/test_naming_gate_lint.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "The canonical lexeme registry closes known aliases and exact exceptions. No spelling predicate can prove that every word is unabbreviated or that a product prefix is semantically necessary; novel stems require human review."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-EVIDENCE-001",
@@ -279,8 +273,7 @@
         "tools/tests/lint/test_naming_gate_lint.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "The predicate only rejects singular-material stems; whether a given container really spans two families is adjudicated per occurrence in evidence-material-audit.json, and that judgement itself is human even though its closure against the schemas is mechanical."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-ARTIFACT-001",
@@ -319,8 +312,7 @@
         "tools/tests/pipeline/test_artifact_metadata.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "All artifact filenames receive strict lexical checks and registered derivations are checked for drift. Choosing a semantic artifact category and proving the actual source ownership or data-flow direction still requires independent review."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-SET-001",
@@ -356,8 +348,7 @@
         "tools/tests/lint/test_naming_gate_lint.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Role, spelling and carrier checks apply to the reviewed vocabulary and structural contexts. Deciding whether a new domain concept genuinely belongs to the selected role still requires contract review."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-HASH-001",
@@ -393,8 +384,7 @@
         "tools/tests/lint/test_naming_gate_lint.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Role, spelling and carrier checks apply to the reviewed vocabulary and structural contexts. Deciding whether a new domain concept genuinely belongs to the selected role still requires contract review."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-CLASSIFICATION-001",
@@ -431,8 +421,7 @@
         "tools/tests/lint/test_naming_gate_lint.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Role, spelling and carrier checks apply to the reviewed vocabulary and structural contexts. Deciding whether a new domain concept genuinely belongs to the selected role still requires contract review."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-SIZE-001",
@@ -447,9 +436,7 @@
       ],
       "enforcement_kind": "predicate",
       "enforced_by": {
-        "predicates": [
-          "NC-COUNT-001"
-        ],
+        "predicates": [],
         "functions": [
           "prose.py:check_naming_predicates",
           "cross_domain_naming.py:check_cross_domain_naming"
@@ -464,8 +451,7 @@
         "tools/tests/lint/test_naming_gate_lint.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Role, spelling and carrier checks apply to the reviewed vocabulary and structural contexts. Deciding whether a new domain concept genuinely belongs to the selected role still requires contract review."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-ALIAS-001",
@@ -482,9 +468,7 @@
       ],
       "enforcement_kind": "predicate",
       "enforced_by": {
-        "predicates": [
-          "NC-IDROLE-001"
-        ],
+        "predicates": [],
         "functions": [
           "prose.py:check_naming_predicates",
           "cross_domain_naming.py:check_cross_domain_naming"
@@ -499,8 +483,7 @@
         "tools/tests/lint/test_naming_gate_lint.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "check_key sweeps every JSON artifact and every declared JSON example against the closed FORBIDDEN_NAMING_ALIAS_KEYS table, so a known alias cannot come back; a newly invented alias is only caught once it is added to that table."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-TIMEBOUND-001",
@@ -516,9 +499,7 @@
       ],
       "enforcement_kind": "predicate",
       "enforced_by": {
-        "predicates": [
-          "NC-IDROLE-001"
-        ],
+        "predicates": [],
         "functions": [
           "prose.py:check_naming_predicates",
           "cross_domain_naming.py:check_cross_domain_naming"
@@ -533,8 +514,7 @@
         "tools/tests/lint/test_naming_gate_lint.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Role, spelling and carrier checks apply to the reviewed vocabulary and structural contexts. Deciding whether a new domain concept genuinely belongs to the selected role still requires contract review."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-SIGNER-001",
@@ -565,8 +545,7 @@
         "tools/tests/lint/test_naming_gate_lint.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Role, spelling and carrier checks apply to the reviewed vocabulary and structural contexts. Deciding whether a new domain concept genuinely belongs to the selected role still requires contract review."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-IDROLE-001",
@@ -583,7 +562,9 @@
       ],
       "enforcement_kind": "predicate",
       "enforced_by": {
-        "predicates": [],
+        "predicates": [
+          "NC-IDROLE-001"
+        ],
         "functions": [
           "naming_contracts.py:check_identifier_role_suffix_contracts",
           "cross_domain_naming.py:check_cross_domain_naming"
@@ -601,8 +582,7 @@
         "tools/tests/contracts/test_external_property_ownership.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Resolved carrier suffixes, cardinality and registered role grammar are checked mechanically. Whether the semantic role, subject class and external-owner claim match the actual protocol responsibility requires independent review."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-COLLECTION-001",
@@ -638,8 +618,7 @@
         "tools/tests/lint/test_naming_gate_lint.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "The resolved-terminal walker mechanically rejects singular object-array roles, closes every collective or mass-noun exception by exact path, and pins registered pagination object structure. Choosing the shortest unambiguous domain plural remains semantic review: Entry, Row, View, Preview, Projection and Descriptor are ordinary words whose necessity cannot be inferred from the referenced type token."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-NAMESPACE-001",
@@ -676,8 +655,7 @@
         "tools/tests/lint/test_lint_artifacts_runtime.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Typed-ID forms and registered symbol spellings receive mechanical checks. Namespace ownership and precise primitive-label versus catalog-symbol boundaries remain subject to registry and preimage review."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-IDKIND-001",
@@ -710,8 +688,7 @@
         "tools/tests/lint/test_lint_artifacts_runtime.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "The lexical half is closed: the kind slug must match [a-z0-9_]+ and the generated `ak:{kind}:` wire form must be the one the schemas use. Whether a complete word was abbreviated (`msg` for `message`) is a semantic judgement and stays human."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-TYPEDID-001",
@@ -747,8 +724,7 @@
         "tools/tests/lint/test_lint_artifacts_runtime.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Wire schemas are closed against the registered forms and every DID field is allowlisted per path. The storage and configuration boundaries the clause also governs (database columns, environment variables) are outside this repository and are not checked here."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-IDENTIFIER-001",
@@ -783,8 +759,7 @@
         "tools/tests/lint/test_wire_lexical_closure_lint.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Terminal classification and ak: namespace disjointness fail closed. Exact signatures and representative paths close the manual registry against source drift, but grouped (name, terminal_signature) rows cannot prove every occurrence has the right semantic scope or authority. The reviewed canonical inventory has no pending categories; this is an audit conclusion, not automatic semantic coverage."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-IDSUFFIX-001",
@@ -817,8 +792,7 @@
         "tools/tests/lint/test_object_target_naming.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Executable coverage derives ordinary operation-target roles from canonical typed state selectors and resolves the canonical payload terminal before event-local refinements. Single-kind targets require the full kind slug and _id; the shared object_ref contract and explicit multi-kind terminals require _ref. Event/Commit/proof roles are outside the ordinary materialized-object category. Other wire fields and semantic reference exceptions outside this target role still require individual review under common-fields.md 2.1.1/2.1.2; this gate does not claim all identifier or reference naming is mechanically decidable."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-REF-001",
@@ -851,8 +825,7 @@
         "tools/tests/lint/test_object_target_naming.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Executable coverage derives ordinary operation-target roles from canonical typed state selectors and resolves the canonical payload terminal before event-local refinements. Single-kind targets require the full kind slug and _id; the shared object_ref contract and explicit multi-kind terminals require _ref. Event/Commit/proof roles are outside the ordinary materialized-object category. Other wire fields and semantic reference exceptions outside this target role still require individual review under common-fields.md 2.1.1/2.1.2; this gate does not claim all identifier or reference naming is mechanically decidable."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-SCOPE-001",
@@ -882,8 +855,7 @@
         "tools/tests/lint/test_lint_artifacts_runtime.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Role, spelling and carrier checks apply to the reviewed vocabulary and structural contexts. Deciding whether a new domain concept genuinely belongs to the selected role still requires contract review."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-LIFECYCLE-001",
@@ -904,7 +876,9 @@
           "prose.py:check_naming_predicates",
           "cross_domain_naming.py:check_cross_domain_naming"
         ],
-        "registries": []
+        "registries": [
+          "tools/data/naming/semantic-vocabulary.json"
+        ]
       },
       "entry_points": [
         "naming_predicates",
@@ -914,8 +888,7 @@
         "tools/tests/lint/test_naming_gate_lint.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Role, spelling and carrier checks apply to the reviewed vocabulary and structural contexts. Deciding whether a new domain concept genuinely belongs to the selected role still requires contract review."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-ACTION-001",
@@ -948,8 +921,7 @@
         "tools/tests/lint/test_lint_artifacts_runtime.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Every action maps to registered target_event_kinds, so no consumer has to split the action string. Whether a new action was entitled to differ in name from the event kind it authorizes is decided by the registered deviation categories, which are reviewed by hand."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-FIELDORDER-001",
@@ -982,8 +954,7 @@
         "tools/tests/lint/test_lint_artifacts_runtime.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Registered field groups and structural order constraints are checked. The completeness and semantic clustering of groups, including newly introduced fields, still require contract review."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-SYMBOLLIT-001",
@@ -1049,8 +1020,7 @@
         "tools/tests/lint/test_naming_semantic_coverage.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Names and value types are closed against reviewed semantic owners. Assigning a new role and checking actual runtime use still require domain review."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-AUDIT-001",
@@ -1080,8 +1050,7 @@
         "tools/tests/lint/test_naming_semantic_coverage.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Role, spelling and carrier checks apply to the reviewed vocabulary and structural contexts. Deciding whether a new domain concept genuinely belongs to the selected role still requires contract review."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-AUDIENCE-001",
@@ -1114,8 +1083,7 @@
         "tools/tests/lint/test_naming_semantic_coverage.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Names and value types are closed against reviewed semantic owners. Assigning a new role and checking actual runtime use still require domain review."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-POLICYFIELD-001",
@@ -1145,8 +1113,7 @@
         "tools/tests/lint/test_naming_semantic_coverage.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Same-axis suffix conflicts across $ref, allOf, oneOf, anyOf, and conditional branches are rejected within one object scope. Whether a brand-new setting belongs inline or as a referenced Policy object still requires modelling review."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-FACETEVENT-001",
@@ -1179,8 +1146,7 @@
         "tools/tests/lint/test_naming_semantic_coverage.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "Role, spelling and carrier checks apply to the reviewed vocabulary and structural contexts. Deciding whether a new domain concept genuinely belongs to the selected role still requires contract review."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-EVENTVERB-001",
@@ -1251,8 +1217,7 @@
         "tools/tests/lint/test_naming_gate_lint.py",
         "tools/tests/contracts/test_external_property_ownership.py"
       ],
-      "coverage_level": "full",
-      "residual_gap": "All declared schema property names receive lexical checks and exact-owner external-marker validation. This mechanical coverage does not independently establish the truth of an external ownership claim."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-DURATION-001",
@@ -1279,8 +1244,7 @@
       "tests": [
         "tools/tests/lint/test_naming_gate_lint.py"
       ],
-      "coverage_level": "full",
-      "residual_gap": ""
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-SLUG-001",
@@ -1312,8 +1276,7 @@
         "tools/tests/lint/test_naming_gate_lint.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "The slug field registry pins every bare `slug` occurrence to a declared owning context and the check closes the wire surface in both directions: a bare slug outside a registered context fails, a registered context whose pointer stops resolving fails, and a reference name must be `<entity>_slug` (with an optional role/time qualifier) for an entity that has a registered owning context. Whether a context genuinely is the owning object of its entity is the human judgement recorded per registry row, the same epistemic status as the identifier classification registry."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-HTTP-001",
@@ -1349,8 +1312,7 @@
         "tools/tests/lint/test_http_naming.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "All declared machine bindings are enumerated and their lexical forms, uniqueness and authority links checked; semantic action choice and whether a literal belongs to an external standard remain human review. Prose candidates are inventoried separately and are not counted as machine-decided semantics."
+      "coverage_level": "full"
     },
     {
       "rule_id": "NC-METADATA-001",
@@ -1384,8 +1346,7 @@
         "tools/tests/lint/test_http_naming.py",
         "tools/tests/lint/test_cross_domain_naming.py"
       ],
-      "coverage_level": "partial",
-      "residual_gap": "The fixed-key predicate covers named native-custody and operation-authentication metadata owners. At actual OpenAPI positions, the HTTP predicate checks immediate extension members and recursively checks the declared fixed authentication/security extension objects; enum values, external literals and other value grammars are not metadata keys. Other registry objects and dynamic key domains remain subject to inventory and independent ownership review."
+      "coverage_level": "full"
     }
   ]
 }

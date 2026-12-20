@@ -88,8 +88,13 @@ def check(s, action, t):
 
 def run(fault=""):
     defs = artifact("schemas/push-operations.schema.json")["$defs"]
+    for name in ("push_registration_handoff_active", "push_registration_handoff_revoked",
+                 "push_registration_installation_receipt", "device_route", "push_gateway_submission_outcome"):
+        assert "device_id" not in defs[name]["properties"]
+        assert "registration_id" in defs[name]["required"]
+        assert defs[name]["additionalProperties"] is False
     receipt = defs["push_registration_installation_receipt"]
-    assert {"request_digest", "registration_id", "device_id", "push_target_id", "state",
+    assert {"request_digest", "registration_id", "push_target_id", "state",
             "source_station_id", "destination_gateway_id", "proof"} <= set(receipt["required"])
     assert "supersedes_registration_id" in defs["push_registration_handoff_active"]["properties"]
     paths = explore(State(), lambda s: edges(s, fault), check)

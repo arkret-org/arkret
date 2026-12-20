@@ -36,8 +36,8 @@ class DeviceHistoryEvidenceSchemaTest(unittest.TestCase):
         client = self.keys["$defs"]["device_key_view"]
         station = self.keys["$defs"]["peer_device_key_view"]
         self.assertIn("device_projection", client["required"])
-        self.assertNotIn("device_projection_attestation", client["properties"])
-        self.assertIn("device_projection_attestation", station["required"])
+        self.assertNotIn("endpoint_liveness_attestation", client["properties"])
+        self.assertIn("endpoint_liveness_attestation", station["required"])
         self.assertNotIn("device_projection", station["properties"])
 
 

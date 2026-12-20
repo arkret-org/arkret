@@ -534,13 +534,13 @@
           "$ref": "./stream-commit.schema.json",
           "description": "The authority-signed StreamCommit that accepted current_resolution_event in the Principal Control Realm stream."
         },
-        "has_more": {
-          "type": "boolean",
-          "description": "True when more history remains before the requested stop (head 0 or exclusive ancestor). Omitted history is unknown."
-        },
         "next_audit_cursor": {
           "$ref": "./event-envelope.schema.json#/$defs/event_id",
           "description": "Present exactly when has_more is true. Resolve payload.expected_commit_id of the oldest disclosed resolution Event (current when no predecessors are disclosed) to its exact accepted covering StreamCommit in this Account PCR lineage, then return that Commit event_id. No envelope precondition, whole-value guard, payload echo or unrelated Commit supplies this predecessor. Omitted history is unknown."
+        },
+        "has_more": {
+          "type": "boolean",
+          "description": "True when more history remains before the requested stop (head 0 or exclusive ancestor). Omitted history is unknown."
         },
         "method_history_evidence": {
           "$ref": "#/$defs/method_history_evidence"

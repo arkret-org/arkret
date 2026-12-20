@@ -7,7 +7,7 @@
       "$ref": "#/$defs/applet_authority_material_request_body"
     },
     {
-      "$ref": "#/$defs/response_body"
+      "$ref": "#/$defs/applet_authority_material_response_body"
     }
   ],
   "$defs": {
@@ -35,7 +35,7 @@
       "x-arkret-max-canonical-bytes": 4194304,
       "x-arkret-name-role": "request_body"
     },
-    "response_body": {
+    "applet_authority_material_response_body": {
       "type": "object",
       "required": [
         "applet_id",

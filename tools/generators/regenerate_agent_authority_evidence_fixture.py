@@ -164,30 +164,20 @@ def sign_state_attestation(state: dict, station_seed: bytes, issued_at: str, exp
 
 
 def controller_evidence() -> dict:
-    from tools.artifact_lint.fixtures import base58btc_encode
-    raw = Ed25519PrivateKey.from_private_bytes(KEY_B_SEED).public_key().public_bytes_raw()
-    at = "2026-09-24T00:00:10.000Z"
-    core = {
-        "account_id": {"principal_id": CONTROLLER_CORE, "station_id": STATION_CORE},
-        "device_id": CONTROLLER_DEVICE_ID,
-        "device_signing_key_did": "did:key:z" + base58btc_encode(b"\xed\x01" + raw),
-        "hpke_key": "z" + base58btc_encode(b"\xec\x01" + hashlib.sha256(b"hpke-test").digest()),
+    at = "2026-09-24T00:00:20.000Z"
+    att_unsigned = {
+        "endpoint_bundle_id": "ak:endpoint_bundle:" + sha256_jcs({"fixture_endpoint": CONTROLLER_DEVICE_ID}),
         "device_authorize_event_id": "ak:event:AfAnsJqSlM9bHVI7P1QBMOEW3p5P1PNQu7BBMpiSnD_e",
-        "authorized_device_generation": 1,
-        "device_status": "active",
-        "authorization_window": {"not_before": "2026-09-24T00:00:00.000Z", "expires_at": None},
         "attested_at": at,
-        "expires_at": "2026-09-24T00:05:10.000Z",
+        "expires_at": "2026-09-24T00:00:50.000Z",
+        "verification_method": STATION_METHOD,
     }
-    core["endpoint_auth_bundle_id"] = "ak:endpoint_bundle:" + sha256_jcs({"fixture_endpoint": CONTROLLER_DEVICE_ID})
-    binding = {k: v for k, v in core.items() if k not in ("authorization_window", "endpoint_auth_bundle_id")}
-    binding.update(context="ak.device_projection_attestation_proof.v1",
-                   payload_digest=sha256_jcs({"attestation": core}),
-                   verification_method=STATION_METHOD, created_at=at)
-    proof = {"verification_method": STATION_METHOD, "created_at": at,
-             "jws": sign_detached_jws(STATION_SEED, jcs(binding))}
-    return {"device_projection_attestation": {"attestation": core, "proof": proof},
-            "service_resolution": STATION_RESOLUTION}
+    sig_input = b"ak.endpoint_liveness_attestation.v1\n" + jcs(att_unsigned)
+    att = dict(
+        att_unsigned,
+        signature=b64u(Ed25519PrivateKey.from_private_bytes(STATION_SEED).sign(sig_input)),
+    )
+    return {"endpoint_liveness_attestation": att, "service_resolution": STATION_RESOLUTION}
 
 
 def signed_producer(evidence: dict) -> dict:
@@ -199,7 +189,7 @@ def signed_producer(evidence: dict) -> dict:
         "schema": "ak.schema.controller_account_gate_attestation.v1",
         "principal_id": CONTROLLER_CORE,
         "eligibility": "active", "status": "active",
-        "basis": {"kind": "account_binding_default", "binding_version": 1,
+        "basis": {"kind": "account_binding_default", "binding_revision": 1,
                   "binding_receipt_digest": sha256_jcs({"controller": CONTROLLER_CORE, "station": STATION_CORE})},
         "authority_id": STATION_CORE, "verification_method": STATION_METHOD,
         "issued_at": issued, "expires_at": evidence["attestation"]["expires_at"],
@@ -349,7 +339,7 @@ def build_states(key_id: str) -> dict:
 
     t2 = "2026-09-24T00:00:40.000Z"
     pause_unsigned = {
-        "kind": "ak.self.agent.pause",
+        "kind": "ak.agent.pause",
         "scope_ref": {"kind": "realm", "realm_id": pcr_realm_id},
         "actor_id": agent_actor,
         "executed_by": controller_actor,
@@ -367,9 +357,9 @@ def build_states(key_id: str) -> dict:
         pcr_stream_ref, 2, commit_1["commit_id"], pause_event["event_id"], genesis_event_id, t2, station_seed
     )
 
-    t3 = "2026-09-24T00:00:50.000Z"
+    t3 = "2026-09-24T00:00:45.000Z"
     resume_unsigned = {
-        "kind": "ak.self.agent.resume",
+        "kind": "ak.agent.resume",
         "scope_ref": {"kind": "realm", "realm_id": pcr_realm_id},
         "actor_id": agent_actor,
         "executed_by": controller_actor,
@@ -504,7 +494,7 @@ def build_states(key_id: str) -> dict:
         accepted = commit_2
         if kind == "deactivate":
             unsigned = copy.deepcopy(pause_unsigned)
-            unsigned["kind"] = "ak.self.agent.deactivate"
+            unsigned["kind"] = "ak.agent.deactivate"
             unsigned["payload"]["transition"] = kind
             event = sign_event(unsigned, controller_seed, CONTROLLER_METHOD, t2)
             accepted = sign_commit(pcr_stream_ref, 2, commit_1["commit_id"], event["event_id"],

@@ -18,25 +18,23 @@ def typed_id(kind,v):return 'ak:'+kind+':'+b64u(b'\x01'+hashlib.sha256(jcs(v)).d
 def jws(binding,seed):
  v={'protected_header':{'alg':'Ed25519'}};msg=refresh_jws_input(v,jcs(binding))
  return msg.decode().split('.')[0]+'..'+b64u(sign_ed25519(b64u(seed),msg))
-def origin_signed(core):
- b={'context':'ak.device_projection_attestation_proof.v1','payload_digest':sha({'attestation':core})}
- for k in ['account_id','device_id','device_signing_key_did','hpke_key','device_authorize_event_id','authorized_device_generation','device_status','attested_at','expires_at']:b[k]=core[k]
- b.update(verification_method=ORIGIN_VM,created_at=core['attested_at'])
- return {'attestation':copy.deepcopy(core),'proof':{'verification_method':ORIGIN_VM,'created_at':core['attested_at'],'jws':jws(b,KEY_A_SEED)}},b
+def origin_signed(endpoint_bundle_id, device_authorize_event_id, attested_at=AT, expires_at='2026-09-20T00:00:30.000Z'):
+ unsigned={'endpoint_bundle_id':endpoint_bundle_id,'device_authorize_event_id':device_authorize_event_id,'attested_at':attested_at,'expires_at':expires_at,'verification_method':ORIGIN_VM}
+ sig=b64u(sign_ed25519(b64u(KEY_A_SEED),b'ak.endpoint_liveness_attestation.v1\n'+jcs(unsigned)))
+ return dict(unsigned,signature=sig),unsigned
 def build_transcript():
  data=json.loads((ROOT/'spec/v1/artifacts/fixtures/content-bound-event-id-fixture.json').read_text())
  source=next(c for c in data['cases'] if c.get('name')=='strand_object_id_is_retyped_event_id')
  body=json.loads(source['digest_preimage_canonical_bytes_utf8']);body['created_at']=T;body['payload']['object']['created_at']=T;digest=sha(body);_,eid=derive(1,digest.split(':')[1])
  binding={'context':'ak.event_proof.v1','event_digest':digest,'actor_id':body['actor_id'],'verification_method':HUMAN_VM,'created_at':T}
- event=dict(body,event_id=eid,producer_proof={'verification_method':HUMAN_VM,'created_at':T,'signature':b64u(sign_ed25519(b64u(KEY_B_SEED),jcs(binding)))})
+ event=dict(body,event_id=eid,producer_proof={'verification_method':HUMAN_VM,'created_at':T,'signature':jws(binding,KEY_B_SEED).split('..',1)[1]})
  old=json.loads(FIXTURE.read_text())['positive_case']['resolved_key'];key=copy.deepcopy(old);key['public_key_base64url']=public_key(KEY_B_SEED)
- fact={'event_id':eid,'actor':body['actor_id'],'device_id':DEVICE,'verification_method':HUMAN_VM,'key':key,'accepted_at':'2026-08-01T00:00:00.000Z'}
- request={'submission_kind':'authority_forward','event_submission':{'event':event}}
- auth={'event_id':eid,'verification_method':HUMAN_VM,'destination_service_id':DEST,'forward_body_digest':sha(request),'authorization_ref':key['authorization_ref'],'revision':key['revision'],'governance_generation':key['governance_generation'],'accepted_at':fact['accepted_at']}
- core={'account_id':body['actor_id']['account_id'],'device_id':DEVICE,'device_signing_key_did':'did:key:z'+base58btc_encode(b'\xed\x01'+unb64u(key['public_key_base64url'])),'hpke_key':'conformance-public-hpke-fixture','device_authorize_event_id':key['authorization_ref']['event_id'],'authorized_device_generation':2,'device_status':'active','attested_at':AT,'expires_at':'2026-09-20T00:05:00.000Z','authorization_window':{'not_before':'2026-08-01T00:00:00.000Z','expires_at':None},'event_authorization':auth}
- core['endpoint_auth_bundle_id']=fact['endpoint_auth_bundle_id']='ak:endpoint_bundle:'+sha({'fixture_endpoint':HUMAN_VM})
- origin,ob=origin_signed(core);alt=copy.deepcopy(core);alt['event_authorization']['revision']['stream_position']+=1;alternate,ab=origin_signed(alt)
- af=copy.deepcopy(fact);af['key']['revision']=copy.deepcopy(alt['event_authorization']['revision'])
+ bundle_id='ak:endpoint_bundle:'+sha({'fixture_endpoint':HUMAN_VM})
+ fact={'event_id':eid,'actor':body['actor_id'],'device_id':DEVICE,'verification_method':HUMAN_VM,'key':key,'accepted_at':'2026-08-01T00:00:00.000Z','endpoint_bundle_id':bundle_id}
+ origin,ob=origin_signed(bundle_id,key['authorization_ref']['event_id'])
+ alt_auth_event=typed_id('event',{'alternate_authorization':HUMAN_VM})
+ alternate,ab=origin_signed(bundle_id,alt_auth_event,'2026-09-20T00:00:01.000Z','2026-09-20T00:00:31.000Z')
+ af=copy.deepcopy(fact);af['key']['revision']=copy.deepcopy(fact['key']['revision']);af['key']['revision']['stream_position']+=1;af['key']['authorization_ref']['event_id']=alt_auth_event
  u={'stream_ref':body['scope_ref'],'stream_position':1,'previous_commit_id':old['revision']['commit_id'],'event_id':eid,'governance_generation':"1",'authority_ref':old['authorization_ref']['event_id'],'committed_at':'2026-09-20T00:00:00.000Z','producer_signer_fact_digest':sha(fact)}
  cid=typed_id('stream_commit',u);u=dict(commit_id=cid,**u);signature,derived=make_signature('ak.stream_commit_signature.v1',u,GOV_VM,KEY_A_SEED);commit=dict(u,signature=signature)
  target={'event_id':eid,'commit_id':cid,'stream_ref':u['stream_ref'],'stream_position':u['stream_position']};entry={'target':target,'producer_signer_fact':fact}

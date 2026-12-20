@@ -63,28 +63,18 @@ def build():
     # Synthetic accepted target-device authorization, distinct from the requester.
     target_authorization = 'ak:event:' + b64(b'\x01' + hashlib.sha256(b'MIMI target device authorization').digest())
     target_method = 'did:webvh:z6mkfixturestationa:station.example#service-1'
-    projection = {
-        'account_id': kat['endpoint']['actor_id']['account_id'],
-        'device_id': kat['endpoint']['device_id'],
-        'device_signing_key_did': 'did:key:' + ed25519_multikey(base64.urlsafe_b64decode(kat['leaf_signature_key'] + '=')),
-        'hpke_key': b64(bytes(range(32))),
+    endpoint_bundle_id = 'ak:endpoint_bundle:' + digest({'fixture_endpoint': kat['endpoint']['device_id']})
+    liveness_unsigned = {
+        'endpoint_bundle_id': endpoint_bundle_id,
         'device_authorize_event_id': target_authorization,
-        'authorized_device_generation': 1,
-        'device_status': 'active',
         'attested_at': signed_at,
         'expires_at': (datetime.fromisoformat(signed_at.replace('Z', '+00:00')) + timedelta(seconds=30)).isoformat(timespec='milliseconds').replace('+00:00', 'Z'),
-        'authorization_window': {'not_before': signed_at, 'expires_at': publication['expires_at']},
+        'verification_method': target_method,
     }
-    projection['endpoint_auth_bundle_id'] = 'ak:endpoint_bundle:' + digest({'fixture_endpoint': projection['device_id']})
-    binding = {k: v for k, v in projection.items() if k not in ('authorization_window', 'endpoint_auth_bundle_id')}
-    binding.update(context='ak.device_projection_attestation_proof.v1',
-                   payload_digest=digest({'attestation': projection}),
-                   verification_method=target_method, created_at=signed_at)
-    header = b64(jcs({'alg':'Ed25519'}))
-    signing_input = (header + '.' + b64(jcs(binding))).encode()
-    target_projection = {'attestation':projection,'proof':{
-        'verification_method':target_method,'created_at':signed_at,
-        'jws':header+'..'+b64(destination.sign(signing_input))}}
+    target_projection = dict(
+        liveness_unsigned,
+        signature=b64(destination.sign(b'ak.endpoint_liveness_attestation.v1\n' + jcs(liveness_unsigned))),
+    )
     claim_attestation = {
         'issuer_station_id': request['service_binding']['destination_id'],
         'source_station_id': request['service_binding']['source_id'],
@@ -96,13 +86,13 @@ def build():
         'requester_actor_id': {'kind': 'account', 'account_id': request['requester_account_id']},
         'actor_id': kat['endpoint']['actor_id'],
         'endpoint': {'kind': 'device', 'device_id': kat['endpoint']['device_id']},
-        'authorization_event_id': projection['device_authorize_event_id'],
+        'authorization_event_id': target_authorization,
         'keypackage_ref': kat['keypackage_ref'],
         'leaf_signature_key_base64url': kat['leaf_signature_key'],
         'claimed_at': signed_at,
         'expires_at': request['expires_at'],
     }
-    claim_attestation['endpoint_auth_bundle_id'] = projection['endpoint_auth_bundle_id']
+    claim_attestation['endpoint_bundle_id'] = endpoint_bundle_id
     claim_attestation['signature'] = {
         'verification_method': 'did:webvh:z6mkfixturestationa:station.example#service-1',
         'signature': b64(destination.sign(b'ak.keypackage_claim_attestation.v1\n' + jcs(claim_attestation))),
@@ -113,7 +103,7 @@ def build():
         'actor_id': kat['endpoint']['actor_id'],
         'principal_id': kat['endpoint']['actor_id']['account_id']['principal_id'],
         'device_id': kat['endpoint']['device_id'],
-        'device_authorize_event_id': projection['device_authorize_event_id'],
+        'device_authorize_event_id': target_authorization,
         'keypackage': kat['keypackage'],
         'capabilities': ['ak.content.v1', 'mimi.content.v1'],
         'expires_at': request['expires_at'],
@@ -168,9 +158,9 @@ def build():
         changed = deepcopy(outcome)
         changed[field] = value
         case('no_mimi_' + field + '_mirror', OUTCOME, changed, False)
-    case('target_native_device_authorization', 'schemas/keys-operations.schema.json#/$defs/device_projection_attestation', target_projection, True)
+    case('target_native_device_authorization', 'schemas/keys-operations.schema.json#/$defs/endpoint_liveness_attestation', target_projection, True)
     world = {
-        'target_device_authorize_event_id': projection['device_authorize_event_id'],
+        'target_device_authorize_event_id': target_authorization,
         'target_device_projection': target_projection,
         'provider_id': request['service_binding']['source_id'],
         'source_id': request['service_binding']['source_id'],

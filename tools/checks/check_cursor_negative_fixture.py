@@ -149,8 +149,8 @@ def validation_errors(document: Any) -> list[str]:
                 f"{CASE_ID} decodes to {len(decoded)} bytes, not more than "
                 f"{MAX_DECODED_BODY_BYTES}"
             )
-    if case.get("expected_reason_code") != "invalid_cursor":
-        errors.append(f"{CASE_ID} must retain expected_reason_code=invalid_cursor")
+    if case.get("expected_reason_code") != "cursor_invalid":
+        errors.append(f"{CASE_ID} must retain expected_reason_code=cursor_invalid")
     violation = case.get("violation")
     if not isinstance(violation, str) or "before any decode work" not in violation:
         errors.append(f"{CASE_ID} must retain the pre-decode rejection contract")

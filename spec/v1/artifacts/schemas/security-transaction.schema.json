@@ -395,7 +395,9 @@
           "$ref": "./common-ids.schema.json#/$defs/device_id"
         },
         "device_generation": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
         },
         "transaction_id": {
           "$ref": "#/$defs/transaction_id"
@@ -1175,7 +1177,9 @@
               "$ref": "./common-ids.schema.json#/$defs/device_id"
             },
             "device_generation": {
-              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
             },
             "transaction_id": {
               "$ref": "#/$defs/transaction_id"
@@ -1213,7 +1217,9 @@
               "$ref": "./common-ids.schema.json#/$defs/device_id"
             },
             "device_generation": {
-              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
             },
             "transaction_id": {
               "$ref": "#/$defs/transaction_id"

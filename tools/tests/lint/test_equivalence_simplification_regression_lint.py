@@ -104,12 +104,12 @@ class ExpandedProjectionMutationTest(unittest.TestCase):
 
 class DerivedWireRemovalMutationTest(unittest.TestCase):
     ROW: ClassVar[dict] = {
-        "lock_id": "ak.lock.derived_wire_field_removal.example.v1",
+        "rule_id": "ak.naming.local_derivation.example.v1",
         "ruling": "example",
         "schema": "schemas/example.schema.json",
         "path": "/$defs/carrier",
-        "removed": "derived_digest",
-        "source": {"field": "source_bytes"},
+        "forbidden": "derived_digest",
+        "authoritative_source": {"field": "source_bytes"},
         "derivation": "sha256(source_bytes)",
         "spec_anchor": "spec/v1/zh/conformance/encoding.md",
     }
@@ -122,6 +122,7 @@ class DerivedWireRemovalMutationTest(unittest.TestCase):
                     "carrier": {
                         "type": "object",
                         "properties": properties,
+                        "required": ["source_bytes"],
                         "additionalProperties": False,
                     }
                 }

@@ -262,7 +262,7 @@ class PeerEventSubmitGateTest(unittest.TestCase):
     def test_producer_device_evidence_reuses_account_device_evidence(self) -> None:
         def mutate(documents: dict) -> None:
             self.defs(documents)["peer_submit_request_body"]["properties"]["producer_device_evidence"] = {
-                "$ref": "./keys-operations.schema.json#/$defs/device_projection_attestation"
+                "$ref": "./keys-operations.schema.json#/$defs/endpoint_liveness_attestation"
             }
 
         self.assert_red(mutate, "directly reuse closed forward account-device-signer-evidence")
@@ -423,11 +423,11 @@ class PeerEventSubmitGateTest(unittest.TestCase):
 
         self.assert_red(mutate, "exactly founding and compensation source units")
 
-    def test_compensation_requires_terminal_certificate(self) -> None:
+    def test_compensation_requires_timeout_compensation(self) -> None:
         def mutate(documents: dict) -> None:
-            self.defs(documents)["membership_compensation_evidence"]["required"].remove("terminal_certificate")
+            self.defs(documents)["membership_compensation_evidence"]["required"].remove("mls_join_timeout_compensation")
 
-        self.assert_red(mutate, "closed three-part carrier")
+        self.assert_red(mutate, "closed G-escrowed mls_join_timeout_compensation")
 
     def test_peer_registry_uses_endpoint_schema(self) -> None:
         def mutate(documents: dict) -> None:

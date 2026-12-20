@@ -133,8 +133,8 @@ class AppletManagementSourceTests(unittest.TestCase):
         self.assertFalse(validator.is_valid({'status': 'unknown'}))
         self.assertFalse(validator.is_valid({'status': 'active'}))
         schema = json.loads((ART/'schemas/applet-authority-material.schema.json').read_text(encoding='utf-8'))
-        self.assertIn('current_binding', schema['$defs']['response_body']['required'])
-        self.assertIn('registration', schema['$defs']['response_body']['required'])
+        self.assertIn('current_binding', schema['$defs']['applet_authority_material_response_body']['required'])
+        self.assertIn('registration', schema['$defs']['applet_authority_material_response_body']['required'])
 
     def test_governance_originals_bind_actual_event_ids_proofs_and_stream_commits(self):
         case=self.f['governance_delivery_kats']; public=decode(case['deliveries'][0]['public_key_base64url'])
@@ -296,8 +296,8 @@ class AppletManagementSourceTests(unittest.TestCase):
         d=json.loads((ART/'schemas/service-operation-dtos.schema.json').read_text(encoding='utf-8'))['$defs']['EventAdmissionSubmission']
         self.assertEqual(set(d['properties']), {
             'event', 'approval_signatures', 'mls_join_admission_receipt',
-            'membership_compensation_delegation', 'mls_group_state_material',
-            'recovery_policy_approval', 'agent_runtime_key_claim',
+            'mls_join_timeout_compensation', 'mls_group_state_material',
+            'recovery_policy_approval', 'agent_runtime_key_claim', 'request_attestation',
         })
         self.assertEqual(
             d['properties']['recovery_policy_approval']['$ref'],

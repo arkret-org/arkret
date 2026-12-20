@@ -154,7 +154,6 @@ class RecoveryCompletionIssuerTests(unittest.TestCase):
         request, fresh, completion = copy.deepcopy(self.request), copy.deepcopy(self.fresh), copy.deepcopy(self.completion)
         if request_change:
             request_change(request)
-            request['canonical_request_digest'] = digest({name: item for name, item in request.items() if name != 'canonical_request_digest'})
         if input_change:
             input_change(fresh)
         if completion_change:
@@ -206,12 +205,18 @@ class RecoveryCompletionIssuerTests(unittest.TestCase):
     def test_current_device_revocation_blocks_completion(self):
         self.reject(input_change=lambda fresh: fresh.update(current_device_active=False))
 
+    def test_self_reported_request_digest_is_not_a_wire_field(self):
+        changed = dict(self.request, canonical_request_digest=digest(self.request))
+        ledger = {}
+        with self.assertRaisesRegex(ValueError, 'completion_request_shape'):
+            issue_completion(changed, self.completion, self.fresh, ledger)
+        self.assertFalse(ledger)
+
     def test_same_transaction_changed_request_id_cannot_issue_twice(self):
         ledger = {}
         issue_completion(self.request, self.completion, self.fresh, ledger)
         changed = copy.deepcopy(self.request)
         changed['accepted_device_possession_proof']['request_id'] = 'ak:request:019ba000-0000-7000-8000-000000000099'
-        changed['canonical_request_digest'] = digest({name: item for name, item in changed.items() if name != 'canonical_request_digest'})
         with self.assertRaisesRegex(ValueError, 'duplicate_conflict'):
             issue_completion(changed, self.completion, self.fresh, ledger)
         self.assertEqual(len(ledger), 1)

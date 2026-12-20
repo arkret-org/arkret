@@ -92,7 +92,8 @@ class PublishedDidRegistrationContract(unittest.TestCase):
         from tools.generators.generate_published_did_registration_fixture import digest
         transcript = {key: evidence[key] for key in ('principal_id', 'did', 'adapter_version', 'method_history_head', 'version_id', 'control_key_digest')}
         transcript.update(context='ak.registration_did_evidence_control_proof.v1', method_evidence_digest=digest(evidence['method_evidence']), verification_method=control['verification_method'], created_at=control['created_at'])
-        header, _, signature = control['jws'].split('.')
+        header = base64.urlsafe_b64encode(jcs({'alg': 'Ed25519'})).decode().rstrip('=')
+        signature = control['signature']
         message = (header + '.' + base64.urlsafe_b64encode(jcs(transcript)).decode().rstrip('=')).encode()
         key = Ed25519PublicKey.from_public_bytes(unb64(self.fixture['control_public_key']))
         key.verify(unb64(signature), message)

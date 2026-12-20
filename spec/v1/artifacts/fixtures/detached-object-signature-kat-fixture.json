@@ -612,7 +612,7 @@
       "producer_proof": {
         "verification_method": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net#ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbc",
         "created_at": "2026-09-20T00:00:00.000Z",
-        "jws": "eyJhbGciOiJFZDI1NTE5In0..NLYJQtc6mffnG68Nm_qpM6LxDLGKyc6ya4c9jtBsWZZBQEFi6cyPPNeBHZk29ywW_MzhjnvysGUfomHD_08MDQ"
+        "signature": "NLYJQtc6mffnG68Nm_qpM6LxDLGKyc6ya4c9jtBsWZZBQEFi6cyPPNeBHZk29ywW_MzhjnvysGUfomHD_08MDQ"
       }
     },
     "acceptance": {
@@ -898,32 +898,14 @@
         }
       },
       "origin_wrapper": {
-        "device_projection_attestation": {
-          "attestation": {
-            "account_id": {
-              "principal_id": "ak:did_core:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C",
-              "station_id": "ak:did_core:web:successor-station.example"
-            },
-            "device_id": "ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbb",
-            "device_signing_key_did": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-            "hpke_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
-            "device_authorize_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
-            "authorized_device_generation": 7,
-            "device_status": "active",
-            "attested_at": "2026-09-20T00:00:00.000Z",
-            "expires_at": "2026-09-20T00:00:30.000Z",
-            "authorization_window": {
-              "not_before": "2026-09-20T00:00:00.000Z",
-              "expires_at": "2026-09-20T01:00:00.000Z"
-            },
-            "owner_transfer_acceptance_intent_digest": "sha256:403bd93198b0d654cdba4eb077b101923bae15c0a9b4015b2534c779c4bc2d9e",
-            "endpoint_auth_bundle_id": "ak:endpoint_bundle:sha256:4b8279f0daf63bdc1693f3670dc1005782d92443f80401ef395727b1350d58ae"
-          },
-          "proof": {
-            "verification_method": "did:web:successor-station.example#assertion-1",
-            "created_at": "2026-09-20T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..kokwcvEnJ8U5H-A6e23zommbIPmoD6rCB6bnQZp14F9bILVB_mhALKf0QCX_1YME6sfLKY2i6jZUfTwUm-FBDA"
-          }
+        "endpoint_liveness_attestation": {
+          "endpoint_bundle_id": "ak:endpoint_bundle:sha256:4b8279f0daf63bdc1693f3670dc1005782d92443f80401ef395727b1350d58ae",
+          "device_authorize_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
+          "attested_at": "2026-09-20T00:00:00.000Z",
+          "expires_at": "2026-09-20T00:00:30.000Z",
+          "owner_transfer_acceptance_intent_digest": "sha256:403bd93198b0d654cdba4eb077b101923bae15c0a9b4015b2534c779c4bc2d9e",
+          "verification_method": "did:web:successor-station.example#assertion-1",
+          "signature": "NMhp8GRJtW5QlJR9fmfrzYUK25xv-k_AgiknWXmYD6t4EQmHZxWbSq_4OnU5uGjnWWpHiIyD0B3JbrxoPMz-Dg"
         },
         "service_resolution": {
           "service_id": "ak:did_core:web:successor-station.example",
@@ -996,34 +978,16 @@
           }
         }
       },
-      "peer_row_signer_evidence_ref": "ak:signer_evidence:sha256:c81acc27ae17e6af742f02017ef349e47ca89d026a950d60dcc9a1a726a257f5",
+      "peer_row_signer_evidence_ref": "ak:signer_evidence:sha256:75b05937893667c7f81e0aa9c6b547f075aef57830708363ce7fa5f272c1b681",
       "evidence": {
-        "device_projection_attestation": {
-          "attestation": {
-            "account_id": {
-              "principal_id": "ak:did_core:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C",
-              "station_id": "ak:did_core:web:successor-station.example"
-            },
-            "device_id": "ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbb",
-            "device_signing_key_did": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-            "hpke_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
-            "device_authorize_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
-            "authorized_device_generation": 7,
-            "device_status": "active",
-            "attested_at": "2026-09-20T00:00:00.000Z",
-            "expires_at": "2026-09-20T00:00:30.000Z",
-            "authorization_window": {
-              "not_before": "2026-09-20T00:00:00.000Z",
-              "expires_at": "2026-09-20T01:00:00.000Z"
-            },
-            "owner_transfer_acceptance_intent_digest": "sha256:403bd93198b0d654cdba4eb077b101923bae15c0a9b4015b2534c779c4bc2d9e",
-            "endpoint_auth_bundle_id": "ak:endpoint_bundle:sha256:4b8279f0daf63bdc1693f3670dc1005782d92443f80401ef395727b1350d58ae"
-          },
-          "proof": {
-            "verification_method": "did:web:successor-station.example#assertion-1",
-            "created_at": "2026-09-20T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..kokwcvEnJ8U5H-A6e23zommbIPmoD6rCB6bnQZp14F9bILVB_mhALKf0QCX_1YME6sfLKY2i6jZUfTwUm-FBDA"
-          }
+        "endpoint_liveness_attestation": {
+          "endpoint_bundle_id": "ak:endpoint_bundle:sha256:4b8279f0daf63bdc1693f3670dc1005782d92443f80401ef395727b1350d58ae",
+          "device_authorize_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
+          "attested_at": "2026-09-20T00:00:00.000Z",
+          "expires_at": "2026-09-20T00:00:30.000Z",
+          "owner_transfer_acceptance_intent_digest": "sha256:403bd93198b0d654cdba4eb077b101923bae15c0a9b4015b2534c779c4bc2d9e",
+          "verification_method": "did:web:successor-station.example#assertion-1",
+          "signature": "NMhp8GRJtW5QlJR9fmfrzYUK25xv-k_AgiknWXmYD6t4EQmHZxWbSq_4OnU5uGjnWWpHiIyD0B3JbrxoPMz-Dg"
         },
         "service_resolution": {
           "service_id": "ak:did_core:web:successor-station.example",
@@ -1101,34 +1065,16 @@
           }
         }
       },
-      "evidence_ref": "ak:signer_evidence:sha256:51fdc51b885a5a737970daae83b69cac12bc97a547e6a1ed4ff980c085cada53",
+      "evidence_ref": "ak:signer_evidence:sha256:eb223204554dd43d9016710baf119f672640ef529e094ed0889a8ab9d68129b8",
       "fresh_evidence": {
-        "device_projection_attestation": {
-          "attestation": {
-            "account_id": {
-              "principal_id": "ak:did_core:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C",
-              "station_id": "ak:did_core:web:successor-station.example"
-            },
-            "device_id": "ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbb",
-            "device_signing_key_did": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-            "hpke_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
-            "device_authorize_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
-            "authorized_device_generation": 7,
-            "device_status": "active",
-            "attested_at": "2026-09-20T00:00:01.000Z",
-            "expires_at": "2026-09-20T00:00:31.000Z",
-            "authorization_window": {
-              "not_before": "2026-09-20T00:00:00.000Z",
-              "expires_at": "2026-09-20T01:00:00.000Z"
-            },
-            "owner_transfer_acceptance_intent_digest": "sha256:403bd93198b0d654cdba4eb077b101923bae15c0a9b4015b2534c779c4bc2d9e",
-            "endpoint_auth_bundle_id": "ak:endpoint_bundle:sha256:4b8279f0daf63bdc1693f3670dc1005782d92443f80401ef395727b1350d58ae"
-          },
-          "proof": {
-            "verification_method": "did:web:successor-station.example#assertion-1",
-            "created_at": "2026-09-20T00:00:01.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..sfYbCCtBom7N7AV_uD_S13IzMERl0uY2lt5ConLaUf4WwRf8tEu5PR_6hVsQdyHEGfoq4eqxiyTa61xrNMk9AQ"
-          }
+        "endpoint_liveness_attestation": {
+          "endpoint_bundle_id": "ak:endpoint_bundle:sha256:4b8279f0daf63bdc1693f3670dc1005782d92443f80401ef395727b1350d58ae",
+          "device_authorize_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
+          "attested_at": "2026-09-20T00:00:01.000Z",
+          "expires_at": "2026-09-20T00:00:31.000Z",
+          "owner_transfer_acceptance_intent_digest": "sha256:403bd93198b0d654cdba4eb077b101923bae15c0a9b4015b2534c779c4bc2d9e",
+          "verification_method": "did:web:successor-station.example#assertion-1",
+          "signature": "IVIcQhd9tD_N0zIveiAG9epfOeZl7u3eo9a4R-fwNpS8raKwfsVXUflFwfy2wXBwLKIshElMCwoIuOY-Tgo0Dw"
         },
         "service_resolution": {
           "service_id": "ak:did_core:web:successor-station.example",
@@ -1206,7 +1152,7 @@
           }
         }
       },
-      "fresh_evidence_ref": "ak:signer_evidence:sha256:4694ed6fe5f203c988ecc5ac3c0129c664605606d8012deb278c779bda085860",
+      "fresh_evidence_ref": "ak:signer_evidence:sha256:61b0414f913fdd428e2b20e0525a07fc88e0d7b9fb3b38a2fb15588afc3f7334",
       "forward_body": {
         "submission_kind": "authority_forward",
         "event_submission": {
@@ -1245,37 +1191,19 @@
             "producer_proof": {
               "verification_method": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net#ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbc",
               "created_at": "2026-09-20T00:00:00.000Z",
-              "jws": "eyJhbGciOiJFZDI1NTE5In0..NLYJQtc6mffnG68Nm_qpM6LxDLGKyc6ya4c9jtBsWZZBQEFi6cyPPNeBHZk29ywW_MzhjnvysGUfomHD_08MDQ"
+              "signature": "NLYJQtc6mffnG68Nm_qpM6LxDLGKyc6ya4c9jtBsWZZBQEFi6cyPPNeBHZk29ywW_MzhjnvysGUfomHD_08MDQ"
             }
           }
         },
         "successor_device_evidence": {
-          "device_projection_attestation": {
-            "attestation": {
-              "account_id": {
-                "principal_id": "ak:did_core:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C",
-                "station_id": "ak:did_core:web:successor-station.example"
-              },
-              "device_id": "ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbb",
-              "device_signing_key_did": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-              "hpke_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
-              "device_authorize_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
-              "authorized_device_generation": 7,
-              "device_status": "active",
-              "attested_at": "2026-09-20T00:00:00.000Z",
-              "expires_at": "2026-09-20T00:00:30.000Z",
-              "authorization_window": {
-                "not_before": "2026-09-20T00:00:00.000Z",
-                "expires_at": "2026-09-20T01:00:00.000Z"
-              },
-              "owner_transfer_acceptance_intent_digest": "sha256:403bd93198b0d654cdba4eb077b101923bae15c0a9b4015b2534c779c4bc2d9e",
-              "endpoint_auth_bundle_id": "ak:endpoint_bundle:sha256:4b8279f0daf63bdc1693f3670dc1005782d92443f80401ef395727b1350d58ae"
-            },
-            "proof": {
-              "verification_method": "did:web:successor-station.example#assertion-1",
-              "created_at": "2026-09-20T00:00:00.000Z",
-              "jws": "eyJhbGciOiJFZDI1NTE5In0..kokwcvEnJ8U5H-A6e23zommbIPmoD6rCB6bnQZp14F9bILVB_mhALKf0QCX_1YME6sfLKY2i6jZUfTwUm-FBDA"
-            }
+          "endpoint_liveness_attestation": {
+            "endpoint_bundle_id": "ak:endpoint_bundle:sha256:4b8279f0daf63bdc1693f3670dc1005782d92443f80401ef395727b1350d58ae",
+            "device_authorize_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
+            "attested_at": "2026-09-20T00:00:00.000Z",
+            "expires_at": "2026-09-20T00:00:30.000Z",
+            "owner_transfer_acceptance_intent_digest": "sha256:403bd93198b0d654cdba4eb077b101923bae15c0a9b4015b2534c779c4bc2d9e",
+            "verification_method": "did:web:successor-station.example#assertion-1",
+            "signature": "NMhp8GRJtW5QlJR9fmfrzYUK25xv-k_AgiknWXmYD6t4EQmHZxWbSq_4OnU5uGjnWWpHiIyD0B3JbrxoPMz-Dg"
           },
           "service_resolution": {
             "service_id": "ak:did_core:web:successor-station.example",
@@ -1392,37 +1320,19 @@
             "producer_proof": {
               "verification_method": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net#ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbc",
               "created_at": "2026-09-20T00:00:00.000Z",
-              "jws": "eyJhbGciOiJFZDI1NTE5In0..NLYJQtc6mffnG68Nm_qpM6LxDLGKyc6ya4c9jtBsWZZBQEFi6cyPPNeBHZk29ywW_MzhjnvysGUfomHD_08MDQ"
+              "signature": "NLYJQtc6mffnG68Nm_qpM6LxDLGKyc6ya4c9jtBsWZZBQEFi6cyPPNeBHZk29ywW_MzhjnvysGUfomHD_08MDQ"
             }
           }
         },
         "successor_device_evidence": {
-          "device_projection_attestation": {
-            "attestation": {
-              "account_id": {
-                "principal_id": "ak:did_core:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C",
-                "station_id": "ak:did_core:web:successor-station.example"
-              },
-              "device_id": "ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbb",
-              "device_signing_key_did": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
-              "hpke_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
-              "device_authorize_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
-              "authorized_device_generation": 7,
-              "device_status": "active",
-              "attested_at": "2026-09-20T00:00:01.000Z",
-              "expires_at": "2026-09-20T00:00:31.000Z",
-              "authorization_window": {
-                "not_before": "2026-09-20T00:00:00.000Z",
-                "expires_at": "2026-09-20T01:00:00.000Z"
-              },
-              "owner_transfer_acceptance_intent_digest": "sha256:403bd93198b0d654cdba4eb077b101923bae15c0a9b4015b2534c779c4bc2d9e",
-              "endpoint_auth_bundle_id": "ak:endpoint_bundle:sha256:4b8279f0daf63bdc1693f3670dc1005782d92443f80401ef395727b1350d58ae"
-            },
-            "proof": {
-              "verification_method": "did:web:successor-station.example#assertion-1",
-              "created_at": "2026-09-20T00:00:01.000Z",
-              "jws": "eyJhbGciOiJFZDI1NTE5In0..sfYbCCtBom7N7AV_uD_S13IzMERl0uY2lt5ConLaUf4WwRf8tEu5PR_6hVsQdyHEGfoq4eqxiyTa61xrNMk9AQ"
-            }
+          "endpoint_liveness_attestation": {
+            "endpoint_bundle_id": "ak:endpoint_bundle:sha256:4b8279f0daf63bdc1693f3670dc1005782d92443f80401ef395727b1350d58ae",
+            "device_authorize_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
+            "attested_at": "2026-09-20T00:00:01.000Z",
+            "expires_at": "2026-09-20T00:00:31.000Z",
+            "owner_transfer_acceptance_intent_digest": "sha256:403bd93198b0d654cdba4eb077b101923bae15c0a9b4015b2534c779c4bc2d9e",
+            "verification_method": "did:web:successor-station.example#assertion-1",
+            "signature": "IVIcQhd9tD_N0zIveiAG9epfOeZl7u3eo9a4R-fwNpS8raKwfsVXUflFwfy2wXBwLKIshElMCwoIuOY-Tgo0Dw"
           },
           "service_resolution": {
             "service_id": "ak:did_core:web:successor-station.example",
@@ -1501,9 +1411,9 @@
           }
         }
       },
-      "stable_business_digest": "sha256:cae35a7f50767cd7ce9e40660bab3b867779b9887df52944ecc80c36ae42bdcb",
-      "full_http_body_digest": "sha256:4e666e6115fae61c6a009cb9eef68fa1871a7757435f5ddecc56243cba5f886a",
-      "fresh_full_http_body_digest": "sha256:3507751d820f0abb53445c1d70f58ed5bd21f70b8b013cbf6e00ec58adc79076",
+      "stable_business_digest": "sha256:dd328fb93c46c3793421bb493a71639e3f36d6be9168c6c2d1b81ef1e322379b",
+      "full_http_body_digest": "sha256:7bc3b022e2080f5e9694cc7ab2f02dd2d59017c497350d0bfa58edabe76163cb",
+      "fresh_full_http_body_digest": "sha256:f912ab50d93d477a78cc766673fd244b408f3f6a8a7a2031d9a76e04d3a13594",
       "cases": [
         {
           "name": "original_source",
@@ -1563,7 +1473,7 @@
         "event_id": "ak:event:AZAjXwYqnqekxmea-8cdcZ6pk3ONXCMQUPvRNTZMnv_a",
         "intent_digest": "sha256:403bd93198b0d654cdba4eb077b101923bae15c0a9b4015b2534c779c4bc2d9e",
         "successor_proof_digest": "sha256:b50172dcb45127635f5b9d35ef40017db3e81a6604f87b711ca553759158a2d5",
-        "successor_evidence_ref": "ak:signer_evidence:sha256:51fdc51b885a5a737970daae83b69cac12bc97a547e6a1ed4ff980c085cada53"
+        "successor_evidence_ref": "ak:signer_evidence:sha256:eb223204554dd43d9016710baf119f672640ef529e094ed0889a8ab9d68129b8"
       }
     }
   }

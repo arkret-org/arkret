@@ -14,6 +14,20 @@ from tools.checks import check_naming_coverage
 
 
 class NamingSemanticCoverageTests(unittest.TestCase):
+    def test_historical_regressions_are_independent_of_current_counts(self):
+        original = json.loads(check_naming_coverage.COVERAGE_MATRIX_PATH.read_bytes())
+        compare = check_naming_coverage.historical_regressions
+        self.assertEqual(list(compare(original, original)), [])
+        changed = json.loads(json.dumps(original))
+        row = next(r for r in changed["rules"] if r["rule_id"] == "NC-SIGNER-001")
+        row["enforced_by"]["functions"].remove("cross_domain_naming.py:check_cross_domain_naming")
+        self.assertTrue(any("NC-SIGNER-001" in e for e in compare(original, changed)))
+        row = next(r for r in changed["rules"] if len(r["applies_to"]) > 1)
+        row["applies_to"].pop()
+        self.assertTrue(any("lost applies_to" in e for e in compare(original, changed)))
+        changed["rules"].pop()
+        self.assertTrue(any("deleted" in e for e in compare(original, changed)))
+
     def test_coverage_report_counts_are_mutually_exclusive(self) -> None:
         contract = check_naming_coverage.measure_rule_contract()
         self.assertTrue(contract["available"])

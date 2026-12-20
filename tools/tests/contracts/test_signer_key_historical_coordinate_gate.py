@@ -33,6 +33,7 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
                 gate.VECTORS,
                 gate.FIXTURE,
                 gate.ARTIFACTS / "schemas" / "keys-operations.schema.json",
+                gate.ARTIFACTS / "schemas" / "account-device-signer-evidence.schema.json",
                 gate.ARTIFACTS / "schemas" / "stream-commit.schema.json",
             )
         }
@@ -460,14 +461,16 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
     def test_directory_cannot_disclose_forward_source(self) -> None:
         def mutate(docs):
             path = (gate.ARTIFACTS / "schemas" / "keys-operations.schema.json").resolve()
-            docs[path]["$defs"]["device_projection_attestation_core"]["properties"]["event_authorization"] = {"type": "object"}
-        self.assert_red(mutate, "directory must remain closed")
+            docs[path]["$defs"]["endpoint_liveness_attestation"]["properties"]["event_authorization"] = {"type": "object"}
+        self.assert_red(mutate, "endpoint_liveness_attestation must remain closed")
 
     def test_forward_cannot_omit_event_bound_source(self) -> None:
         def mutate(docs):
-            path = (gate.ARTIFACTS / "schemas" / "keys-operations.schema.json").resolve()
-            docs[path]["$defs"]["forward_device_projection_attestation_core"]["required"].remove("event_authorization")
-        self.assert_red(mutate, "forward must require")
+            path = (gate.ARTIFACTS / "schemas" / "account-device-signer-evidence.schema.json").resolve()
+            docs[path]["$defs"]["forward_account_device_signer_evidence"]["properties"]["endpoint_liveness_attestation"]["allOf"] = [
+                {"$ref": "./keys-operations.schema.json#/$defs/endpoint_liveness_attestation"}
+            ]
+        self.assert_red(mutate, "forward_account_device_signer_evidence must forbid owner_transfer_acceptance_intent_digest")
 
 
     def test_foreign_human_real_signatures_recompute_independently(self) -> None:
@@ -504,11 +507,10 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
         self.assertIn("original_governor_fact_digest", gate._foreign_human_transcript_errors(transcript))
 
     def test_forward_core_only_signed_preimage_is_not_wrapper_proof(self) -> None:
-        from tools.generators.regenerate_foreign_human_signer_transcript import jws, sha, KEY_A_SEED
+        from tools.generators.regenerate_foreign_human_signer_transcript import b64u, jcs, sign_ed25519, KEY_A_SEED
         transcript = copy.deepcopy(self.documents[gate.FIXTURE.resolve()]["foreign_human_historical_signer_delivery"]["crypto_transcript"])
-        binding = copy.deepcopy(transcript["origin_binding"])
-        binding["payload_digest"] = sha(transcript["origin_attestation"]["attestation"])
-        transcript["origin_attestation"]["proof"]["jws"] = jws(binding, KEY_A_SEED)
+        unsigned = copy.deepcopy(transcript["origin_binding"])
+        transcript["origin_attestation"]["signature"] = b64u(sign_ed25519(b64u(KEY_A_SEED), jcs(unsigned)))
         errors = gate._foreign_human_transcript_errors(transcript)
         self.assertTrue(any("InvalidSignature" in error for error in errors))
 

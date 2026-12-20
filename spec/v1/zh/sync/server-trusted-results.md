@@ -27,9 +27,11 @@ see_also:
 
 服务不得返回一个既无 StreamCommit 又无 typed snapshot/current signature 绑定的 `accepted=true`。
 
-在 `self` 的 committed-event 单取、扫描、事件与账号订阅、快照读取中，`include_authority_signatures` 缺省为 `false`，普通读取投影省略 Commit 和快照的权威 `signature`。内容 ID 原像、生产者原签、连续性和同位冲突检查保持不变。`peer`、独立审计与权威证据一律要求完整原签，不得使用读取投影。
+在 `self` 的 committed-event 单取、扫描、事件与账号订阅、快照读取中，`include_authority_signatures` 缺省为 `false`，除高敏提交外，普通读取投影省略 Commit 和快照的权威 `signature`。内容 ID 原像、生产者原签、连续性和同位冲突检查保持不变。`peer`、独立审计与权威证据一律要求完整原签，不得使用读取投影。
 
 Agent 的 `current_key_authorization` 是控制权证据，控制者和签发者视图均须保留 Commit 原签，不参与普通订阅省签。
+
+高敏提交按 `event-kind-registry.json` 的 `authority_signature_rules` 判定，优先于省签选项。`always` 覆盖该事件的全部合法分支，包括全部捕获类型与公开模式双向转换。`any_present` 在任一列明字段出现时命中。`revision_advanced` 将 `covers_key_access_revision` 按无符号整数与前一已验覆盖值比较，缺前值时保留原签。单取、扫描、订阅与断线续传均 MUST 随命中提交交付 G 原签，接收方验明对应任期和原提交后才可据此放行；缺签或验签失败不得降级或推进依赖该提交的授权水位。快照不替代所需提交原签。
 
 需要离线举证的读取方 MUST 从首次观察开始选择 `include_authority_signatures=true`，同时保存对象原件和原签。交付方无法提供原签时必须拒绝该交付，禁止降级为无签名成功。无签名投影可发现本地冲突，不能证明权威站双签；事后重取不保证恢复另一分支。该选项不改变普通客户端的信任职责或当前披露权限。
 
@@ -198,7 +200,7 @@ MLS public state 由 accepted Genesis/Commit Event 及其 StreamCommit 投影。
 授权结果绑定 exact selector、authority generation、current revision 与 caller audience。机读合同是
 [`signer-key-operations.schema.json`](../../artifacts/schemas/signer-key-operations.schema.json)。
 
-**结果不镜像身份（normative）**：人类、自有 Agent 和人类补偿执行者的 resolved 行必须在 key 外携带 endpoint_auth_bundle_id。key 是受该引用约束的投影，缺证禁止使用。以下约束限定内部 key 对象：ordinary human 的 `current_admission/account_device` resolved key
+**结果不镜像身份（normative）**：人类、自有 Agent 和人类补偿执行者的 resolved 行必须在 key 外携带 endpoint_bundle_id。key 是受该引用约束的投影，缺证禁止使用。以下约束限定内部 key 对象：ordinary human 的 `current_admission/account_device` resolved key
 使用封闭 `current_device_signing_key`，恰含 `public_key_base64url`。自己的 Station MUST 在本次查询中复用
 §8.2 的设备目录验证：本地从同一耐久 PCR current cut 取材，跨站只经既有
 `ak.peer.keys.read.lookup.v1` 按完整 AccountId 与 exact device selector 取材，独立验证 origin Service
@@ -219,7 +221,7 @@ MUST NOT 用于 historical、Agent、Signal 的独立 signer 或高风险 Contro
 
 **已接纳的成员补偿减员。** 客户端以 §2.1 获准的完整减员 Event 和源 Commit 构造原 historical_event 的 account_device 或 service selector。仅当本次认证收件人现在有权读取该确切 Full 原件、四坐标及实际执行者逐字匹配，且自己的 Station 已按 device-lifecycle §9.3 验过源 Commit、执行者原签和完整补偿 fact 时，返回已登记的补偿历史查询结果。按冻结位置返回 resolved、key、accepted_at 和 compensation_basis_digest。Account Device 使用原设备授权 key 与其授权 Commit 的 accepted_at；Station 执行者的 key 只含 public_key_base64url，accepted_at 等于减员源 Commit 的 committed_at。两种结果的减员时间均取外层源 Commit。用普通 Device fact 或 Applet 安装事实作补偿结果将使原治理承诺无法验证。
 
-客户端将 selector 中的原 Event ID、实际 Actor、设备（适用时）、原方法与返回的 key、accepted_at 及人类设备适用的 endpoint_auth_bundle_id 还原为 §9.3 的 executor_signer_fact。Station 的公钥逐字取自 key.public_key_base64url。再以返回的 compensation_basis_digest 重建完整 membership_compensation_signer_fact，核其 JCS SHA-256 等于所持原 Commit 的 producer_signer_fact_digest，并用原公钥独立验减权 Event 的签名、委托引用、目标及 leave 动作。缺件、错分支、异文或验签失败不得安装。当前身份、可读 floor、Full、可见性及原来源有任一项不满足，按既有查询边界返回同形 unavailable；Withheld、删节行和裸 Event ID 均不能申请该投影。原 J、私有盐、委托、终态证书和治理开封材料不进入 self。普通历史结果、未决事务及 current 查询保留原合同。
+客户端将 selector 中的原 Event ID、实际 Actor、设备（适用时）、原方法与返回的 key、accepted_at 及人类设备适用的 endpoint_bundle_id 还原为 §9.3 的 executor_signer_fact。Station 的公钥逐字取自 key.public_key_base64url。再以返回的 compensation_basis_digest 重建完整 membership_compensation_signer_fact，核其 JCS SHA-256 等于所持原 Commit 的 producer_signer_fact_digest，并用原公钥独立验减权 Event 的签名、委托引用、目标及 leave 动作。缺件、错分支、异文或验签失败不得安装。当前身份、可读 floor、Full、可见性及原来源有任一项不满足，按既有查询边界返回同形 unavailable；Withheld、删节行和裸 Event ID 均不能申请该投影。原 J、私有盐、委托、终态证书和治理开封材料不进入 self。普通历史结果、未决事务及 current 查询保留原合同。
 
 **认证 self 查询的位置关联（normative）。** 仅适用于已认证的 own-Station self 批查询。发送前必须冻结实际会话、完整账号与 Actor 上下文、`request_id`、`stream_ref`、有序 `queries` 和已知包集合。接收及安装前必须独立确认仍属原认证会话及同一调用，校验请求 ID 与完整流。不得以从请求复制回的收件身份作为响应来源证明。拒绝跨调用拼接或复用。
 结果与查询严格等长，按冻结位置一一对应。仅在内存恢复完整 selector，线上不得增加 selector 或收件身份回显。每个 `unavailable` 只含 `status`，包括重复项都必须保留且仅影响本槽。不得重排、按值去重或尝试乱序兼容。相同字节的交换不可观察。
@@ -336,7 +338,7 @@ Agent runtime key、Service key 与注册／恢复专用分支保持独立。
 
 本节固定服务 origin→governor→member 的原历史供材；普通客户端 §2.1/§5.6 登记的 exact target 来源、独立 Account Device Ed 验证、Account／当前本地认证 fence 与可读 floor 不变：Human 继续使用实际 Session epoch，Realm Device 使用其 realm_device fact、实际原授权实例与当前 Device epoch，不虚构 Session。self submission target 仍必须来自同一认证请求的原签 Event 与对应 accepted outcome。客户端 MUST NOT 由裸fact/event_id造target，也不得执行foreign PCR NativeAudit。
 
-现 authority-commit-operations 的 closed `account_device_historical_signer_fact` 顺序 MUST 为 event_id、actor、device_id、verification_method、key、accepted_at、endpoint_auth_bundle_id；actor 是实际 Account Device signer 的完整 Account ActorId（executed_by优先，否则actor_id），key复用既有 query_signing_key 的 public_key_base64url/authorization_ref/revision/governance_generation。授权四坐标独立于业务target四坐标；revision/PCR治理generation是原授权cut，accepted_at是原授权Commit.committed_at。actor/device_id/verification_method/event_id仅为原Event的逐字对应检查，MUST NOT 成为第二身份权威。事实 MUST 在原接纳事务准备，原producer proof、完整Account/device/method/key和授权实例都吻合。不得用业务Commit时间或current key/revision补齐。
+现 authority-commit-operations 的 closed `account_device_historical_signer_fact` 顺序 MUST 为 event_id、actor、device_id、verification_method、key、accepted_at、endpoint_bundle_id；actor 是实际 Account Device signer 的完整 Account ActorId（executed_by优先，否则actor_id），key复用既有 query_signing_key 的 public_key_base64url/authorization_ref/revision/governance_generation。授权四坐标独立于业务target四坐标；revision/PCR治理generation是原授权cut，accepted_at是原授权Commit.committed_at。actor/device_id/verification_method/event_id仅为原Event的逐字对应检查，MUST NOT 成为第二身份权威。事实 MUST 在原接纳事务准备，原producer proof、完整Account/device/method/key和授权实例都吻合。不得用业务Commit时间或current key/revision补齐。
 
 governor对所有新普通Realm Human Device business Event MUST 同事务冻此fact并让原StreamCommit承诺其摘要，包含local-governor Human给foreign-member的Direct四项、ordinary/registered aggregate 与实际 Human Account Device MLS Commit，不以当前foreign member/outbox非空才条件生成。Agent runtime key、Service signing key、PCR 注册／恢复等专用 native branch MUST NOT 借用本 Account Device 来源。Human 本人 PCR 的两笔 MLS 恢复握手按 content-history §9.1 从原生授权和 prepared 清单冻结同形事实，accepted_at 仍取设备授权原 Commit 时间，私有披露门保持有效。缺source时新接纳零效果failclosed；accepted exact retry先返回原durable outcome，不重取current、重签Commit或换fact。
 

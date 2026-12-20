@@ -1547,7 +1547,7 @@
       "recovery_session_id": "ak:recovery_session:019ba000-0000-7000-8000-000000000002",
       "recovery_policy_id": "ak:policy:019ba000-0000-7000-8000-000000000003",
       "recovery_policy_revision": 1,
-      "replacement_authorize_payload_digest": "sha256:d72b7da9a741a129c37488e20dd32a6ad6e8aaac6da4ca7ae0d3f765ee3b43aa"
+      "replacement_authorize_payload_digest": "sha256:800329c77ab25bc7ed06210bfdd7cfade17c0804356b95cc714d784b4855a35e"
     }
   },
   "ak.device.revoke": {
@@ -3188,7 +3188,7 @@
     "encryption_epoch": "12",
     "encryption_group": "ak:event:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
   },
-  "ak.profile.create": {
+  "ak.actor_profile.create": {
     "stream": {
       "kind": "realm",
       "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
@@ -3225,11 +3225,11 @@
       },
       "state": "active",
       "operations": [
-        "ak.profile.create"
+        "ak.actor_profile.create"
       ]
     }
   },
-  "ak.profile.realm_override": {
+  "ak.actor_profile.realm_override": {
     "stream": {
       "kind": "realm",
       "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
@@ -3266,7 +3266,7 @@
       },
       "state": "active",
       "operations": [
-        "ak.profile.realm_override"
+        "ak.actor_profile.realm_override"
       ]
     },
     "resources": {
@@ -3286,7 +3286,7 @@
       }
     }
   },
-  "ak.profile.update": {
+  "ak.actor_profile.update": {
     "stream": {
       "kind": "realm",
       "realm_id": "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB"
@@ -3323,7 +3323,7 @@
       },
       "state": "active",
       "operations": [
-        "ak.profile.update"
+        "ak.actor_profile.update"
       ]
     },
     "resources": {
@@ -5232,7 +5232,7 @@
       }
     ]
   },
-  "ak.realm.set_default_strand": {
+  "ak.realm.default_strand.set": {
     "stream": {
       "kind": "realm",
       "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P"
@@ -5267,7 +5267,7 @@
           "realm_id": "ak:realm:AU9PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09P"
         },
         "actions": [
-          "ak.realm.set_default_strand"
+          "ak.realm.default_strand.set"
         ],
         "issuer": "governance-1",
         "issuer_generation": 2,
@@ -6068,7 +6068,7 @@
       }
     ]
   },
-  "ak.self.agent.deactivate": {
+  "ak.agent.deactivate": {
     "stream": {
       "kind": "realm",
       "realm_id": "ak:realm:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR"
@@ -6107,7 +6107,7 @@
       },
       "ref": "ak:event:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR",
       "operations": [
-        "ak.self.agent.deactivate"
+        "ak.agent.deactivate"
       ],
       "state": "active"
     },
@@ -6130,7 +6130,7 @@
           "realm_id": "ak:realm:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR"
         },
         "actions": [
-          "ak.self.agent.deactivate"
+          "ak.agent.deactivate"
         ],
         "issuer": "governance-1",
         "issuer_generation": 2,
@@ -6149,7 +6149,7 @@
     "parent_active": true,
     "agent_status": "active"
   },
-  "ak.self.agent.pause": {
+  "ak.agent.pause": {
     "stream": {
       "kind": "realm",
       "realm_id": "ak:realm:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR"
@@ -6188,7 +6188,7 @@
       },
       "ref": "ak:event:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR",
       "operations": [
-        "ak.self.agent.pause"
+        "ak.agent.pause"
       ],
       "state": "active"
     },
@@ -6211,7 +6211,7 @@
           "realm_id": "ak:realm:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR"
         },
         "actions": [
-          "ak.self.agent.pause"
+          "ak.agent.pause"
         ],
         "issuer": "governance-1",
         "issuer_generation": 2,
@@ -6230,7 +6230,7 @@
     "parent_active": true,
     "agent_status": "active"
   },
-  "ak.self.agent.resume": {
+  "ak.agent.resume": {
     "stream": {
       "kind": "realm",
       "realm_id": "ak:realm:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR"
@@ -6269,7 +6269,7 @@
       },
       "ref": "ak:event:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR",
       "operations": [
-        "ak.self.agent.resume"
+        "ak.agent.resume"
       ],
       "state": "active"
     },
@@ -6292,7 +6292,7 @@
           "realm_id": "ak:realm:AREQmiXbYBd1Pjy5iqau0AhhnYEeVhY_PRaHM-F9l6uR"
         },
         "actions": [
-          "ak.self.agent.resume"
+          "ak.agent.resume"
         ],
         "issuer": "governance-1",
         "issuer_generation": 2,

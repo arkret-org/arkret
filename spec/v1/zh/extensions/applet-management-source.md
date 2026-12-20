@@ -58,7 +58,7 @@ created／reused 结果必须带原真实创建 Commit；pending／unknown 没�
 `ak.self.applet.configuration.command.submit.v1` 的登录入口始终是操作者自己的账号 Station。
 当目标 Realm 由另一 Station 治理时，账号站 MUST 使用
 `ak.peer.applet.configuration.command.submit.v1`
-（`POST /_arkret/peer/applets/{applet_id}/configuration`）转交封闭的
+（`POST /_arkret/peer/applets/{applet_id}/configurations`）转交封闭的
 `{requester_account_id, request}`：前者从已认证会话取得完整 AccountId，后者为原 self 请求，
 保留 command、intent 和可选 approval_signatures，不改写操作者、Service、scope、选择或审批。
 同站场景直接调用同一个治理处理器，不复制出第二套授权规则。

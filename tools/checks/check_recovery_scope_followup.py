@@ -558,7 +558,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
             proof = cleanup['retirement_proof']
             delivery = m.sign({'request_digest': m.request_digest(source), 'authorization_digest': m.digest(source),
                 'proof_digest': m.digest(proof), 'recipient_service_id': f['route']['origin_service_id'],
-                'governance_station_id': f['route']['governance_station_id'], 'governance_generation': 0,
+                'governance_station_id': f['route']['governance_station_id'], 'governance_generation': '0',
                 'nonce_base64url': source['nonce_base64url'],
                 'delivery_challenge_base64url': source['delivery_challenge_base64url'],
                 'attested_at': '2026-11-09T00:10:03.000Z', 'expires_at': source['expires_at'],

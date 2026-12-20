@@ -507,7 +507,7 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.profile.create"
+            "const": "ak.actor_profile.create"
           }
         },
         "required": [
@@ -571,7 +571,7 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.profile.update"
+            "const": "ak.actor_profile.update"
           }
         },
         "required": [
@@ -3822,7 +3822,7 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.self.agent.deactivate"
+            "const": "ak.agent.deactivate"
           }
         },
         "required": [
@@ -3848,7 +3848,7 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.self.agent.pause"
+            "const": "ak.agent.pause"
           }
         },
         "required": [
@@ -3874,7 +3874,7 @@
       "if": {
         "properties": {
           "kind": {
-            "const": "ak.self.agent.resume"
+            "const": "ak.agent.resume"
           }
         },
         "required": [

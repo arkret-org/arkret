@@ -41,7 +41,7 @@ class HttpReadContractsTest(unittest.TestCase):
         examples = dict(re.findall(r"`(ak\.[\w.]+\.v1)`[^`\n]*`(\w+)=<next_cursor>`", self.conventions))
         for operation_id, parameter in (
             ("ak.self.space.read.list.v1", "cursor"),
-            ("ak.self.device_messages.read.list.v1", "after"),
+            ("ak.self.device_messages.read.list.v1", "cursor"),
         ):
             with self.subTest(operation_id=operation_id):
                 self.assertEqual(examples[operation_id], parameter)

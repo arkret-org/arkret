@@ -124,7 +124,7 @@ def verify_private_birth_scope_disclosure(
         }
     ).encode("utf-8")
     try:
-        verify_detached_jws(controller_public_key, proof["jws"], proof_transcript)
+        controller_public_key.verify(unb64u(proof["signature"]), proof_transcript)
     except InvalidSignature:
         return ("reject", "proof_invalid")
 
@@ -320,7 +320,7 @@ class AgentBirthScopeAndContactHistoryTest(unittest.TestCase):
                 {
                     "verification_method": method,
                     "created_at": unsigned["issued_at"],
-                    "jws": detached_jws(controller_sk, proof_transcript),
+                    "signature": b64u(controller_sk.sign(proof_transcript)),
                 }
             ],
         }
@@ -341,7 +341,8 @@ class AgentBirthScopeAndContactHistoryTest(unittest.TestCase):
         for proofs in ([], [proof, proof], [proof, wrong], [wrong, proof],
                        [dict(proof, audience=unsigned["audience"])],
                        [dict(proof, payload_digest=payload_digest)], [dict(proof, unknown=True)],
-                       [dict(proof, jws=proof["jws"].split("..")[1])]):
+                       [dict(proof, jws="eyJhbGciOiJFZDI1NTE5In0.." + proof["signature"])],
+                       [dict(proof, signature="bad")]):
             self.assertEqual(attempt(disclosure=dict(disclosure, proofs=proofs)), ("reject", "schema_violation"))
         for change in (
             dict(current_methods=set()), dict(current_methods={method + "-old"}),

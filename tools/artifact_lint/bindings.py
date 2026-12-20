@@ -928,11 +928,11 @@ def check_openapi_auth_semantics(lint: Lint) -> None:
         "ak.edge.applet.protocol.resource.get.v1",
     }
     proof_in_body_operations = {
+        "ak.gate.account.erasure_request.command.recover.v1",
         "ak.gate.account.session_grant.command.issue.v1",
         "ak.open.invite_locator.read.resolve.v1",
         "ak.open.device_pairing.read.resolve.v1",
         "ak.open.device_pairing.read.status.v1",
-        "ak.gate.account.device_pairing.command.confirm.v1",
         "ak.self.endpoint_reconfirmation.command.exchange.v1",
     }
     recovery_session_grant_operations = {
@@ -1277,7 +1277,7 @@ def collect_openapi_operation_facts(lint: Lint, openapi_path: Path) -> dict[str,
             request_schema = openapi_request_schema(operation)
             response_content = (
                 operation.get("responses", {})
-                .get("200", {})
+                .get("200", operation.get("responses", {}).get("202", {}))
                 .get("content", {})
             )
             response_schema = None
@@ -1558,9 +1558,9 @@ def check_capability_action_event_mapping(lint: Lint) -> None:
 # envelope.actor_id and the controller from envelope.executed_by, so the pair is the
 # only controller binding and MUST be enforced by event-kind-aware admission.
 DELEGATED_WRITE_ADMISSION_KINDS = (
-    "ak.self.agent.pause",
-    "ak.self.agent.resume",
-    "ak.self.agent.deactivate",
+    "ak.agent.pause",
+    "ak.agent.resume",
+    "ak.agent.deactivate",
 )
 DELEGATED_WRITE_ENVELOPE_FIELDS = frozenset({"executed_by", "authorization_ref"})
 

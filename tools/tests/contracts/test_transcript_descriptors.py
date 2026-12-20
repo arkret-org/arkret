@@ -37,7 +37,24 @@ class TranscriptTests(unittest.TestCase):
 
         rows = {r["context"]: r for r in document("registry/proof-context-registry.json")["contexts"]
                 if r["preimage_construction"] == "domain_prefixed_jcs"}
-        self.assertEqual(len(rows), 3)
+        self.assertEqual(len(rows), 5)
+        for domain, keys in [
+            ("ak.account_erasure_recover_proof.v1",
+             "purpose target_service_id account_id request_id issued_at"),
+            ("ak.agent_action_request_attestation.v1",
+             "home_station_id controller_account_id agent_id target_realm_id request_id request_event_id "
+             "request_canonical_digest proposed_action target_descriptor request_expires_at verification_method"),
+        ]:
+            fields = {k: k for k in keys.split()}
+            carrier = dict(fields, signature="detached")
+            if "purpose" in fields:
+                carrier["holder_public_key"] = "external"
+            expected = domain.encode() + b"\n" + canonical(fields)
+            self.assertEqual(context_preimage(rows[domain], carrier), expected)
+            for key in fields:
+                self.assertNotEqual(context_preimage(rows[domain], dict(carrier, **{key: "changed"})), expected)
+            with self.assertRaises(ValueError):
+                context_preimage(rows[domain], dict(carrier, extra=True))
         # Independent projection inputs. Carrier validation belongs to the schema suite.
         signer = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
         proof = dict(verification_method="did:web:site.example#key", created_at="2026-01-01T00:00:00.000Z",
@@ -121,19 +138,24 @@ class TranscriptTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         preimage(desc, obj, missing)
 
-    def test_compact_disclosure_original_jws(self):
+    def test_compact_disclosure_bare_ed25519_signature(self):
         domain = "ak.agent_requested_scope_disclosure_proof.v1"
         desc = self.rows[domain]
         case = self.fixture["transcript_kats"][domain]
         file, path = case["source_carrier"].split("#")
         carrier = pointer(document(file), path)
         proof, = carrier["proofs"]
-        header, empty, signature = proof["jws"].split(".")
-        self.assertEqual((header, empty), ("eyJhbGciOiJFZDI1NTE5In0", ""))
-        self.assertEqual(signature, base64.urlsafe_b64encode(bytes.fromhex(case["signature_hex"])).decode().rstrip("="))
-        self.assertEqual(preimage(desc, carrier, {}).split(b".")[0], header.encode())
-        for bad in ([proof, proof], [dict(proof, audience=carrier["audience"])],
-                    [dict(proof, jws=header + ".AA." + signature)]):
+        self.assertNotIn("jws", proof)
+        self.assertEqual(
+            proof["signature"],
+            base64.urlsafe_b64encode(bytes.fromhex(case["signature_hex"])).decode().rstrip("="),
+        )
+        for bad in (
+            [proof, proof],
+            [dict(proof, audience=carrier["audience"])],
+            [dict(proof, jws="eyJhbGciOiJFZDI1NTE5In0.." + proof["signature"])],
+            [{"verification_method": proof["verification_method"], "created_at": proof["created_at"], "signature": "bad"}],
+        ):
             with self.assertRaises(ValueError):
                 preimage(desc, dict(carrier, proofs=bad), {})
 

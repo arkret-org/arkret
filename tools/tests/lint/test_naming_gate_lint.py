@@ -108,6 +108,34 @@ class MutationHarness(unittest.TestCase):
 
 
 
+class DirectNamingBranchTest(MutationHarness):
+    def test_signing_key_alias(self):
+        def mutate(document):
+            props = document["$defs"]["proof"]["properties"]
+            props["signer_kid"] = props.pop("verification_method")
+
+        errors = self.lint_with_file(SCHEMA_DIR / "event-envelope.schema.json", mutate)
+        self.assertTrue(any("NC-SIGNER-001" in e and "signer_kid" in e for e in errors), errors)
+
+    def test_fixed_metadata_not_camel_case(self):
+        def mutate(document):
+            source = document["realm_actor_contract"]["content_backup_contract"]["source_disclosure"]
+            source["deviceOwner"] = []
+
+        errors = self.lint_with_file(ARTIFACTS / "registry/contract-registry.json", mutate)
+        self.assertTrue(any("NC-METADATA-001" in e and "deviceOwner" in e for e in errors), errors)
+
+    def test_http_resource_method(self):
+        from tools.artifact_lint.http_naming import check_http_naming
+
+        def mutate(document):
+            row = next(row for row in document["operations"] if ".resource.get." in row["operation_id"])
+            row["http"] = "POST " + row["http"].split(" ", 1)[1]
+
+        errors = self.lint_with_file(ARTIFACTS / "registry/operation-registry.json", mutate, check_http_naming)
+        self.assertTrue(any("NC-HTTP-001" in e and "conflicts with method" in e for e in errors), errors)
+
+
 class NamingGateBaselineTest(unittest.TestCase):
     def test_artifact_full_stem_lexicon_has_no_basename_exemptions(self):
         from tools.artifact_lint.naming import nc_artifact_001
@@ -804,7 +832,7 @@ class IdentifierRoleSuffixTest(MutationHarness):
 
     def test_pattern_does_not_hide_uri_format_from_the_terminal_resolver(self) -> None:
         def mutate(document):
-            document["$defs"]["device_summary"]["properties"]["callback_url"] = {
+            document["$defs"]["device_summary"]["properties"]["callback_target"] = {
                 "type": "string",
                 "format": "uri",
                 "pattern": "^https://",
@@ -815,7 +843,7 @@ class IdentifierRoleSuffixTest(MutationHarness):
             mutate,
             check=check_identifier_role_suffix_contracts,
         )
-        self.assertTrue(any("role_stem=callback_url" in error for error in errors), errors)
+        self.assertTrue(any("role_stem=callback_target" in error for error in errors), errors)
         self.assertTrue(any("terminal_category=uri" in error for error in errors), errors)
         self.assertTrue(any("format: uri` does not determine" in error for error in errors), errors)
 
@@ -856,7 +884,7 @@ class IdentifierRoleSuffixTest(MutationHarness):
             mutate,
             check=check_identifier_role_suffix_contracts,
         )
-        self.assertTrue(any("role_stem=signer" in error for error in errors), errors)
+        self.assertTrue(any("NC-IDROLE-001" in error and "role_stem=signer" in error for error in errors), errors)
         self.assertTrue(any("expected_suffix=_id" in error for error in errors), errors)
 
     def test_external_literal_ownership_does_not_propagate_through_ref(self) -> None:
@@ -1328,3 +1356,15 @@ class SlugFieldClosureTest(MutationHarness):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DefinitionMarkerTests(unittest.TestCase):
+    def test_only_formal_definitions_count(self):
+        from tools.artifact_lint.naming_contracts import definition_markers
+        marker = "<!-- rule_id: NC-BOOL-001 -->"
+        for sample in [f"```md\n{marker}\n```", f"`{marker}`", f"> {marker}",
+                       f"[{marker}](ref)", f"## 示例\n\n{marker}",
+                       f"    {marker}", f"See {marker}"]:
+            with self.subTest(sample=sample):
+                self.assertEqual(list(definition_markers(sample)), [])
+        self.assertEqual(list(definition_markers(f"- {marker} **Rule**")), ["NC-BOOL-001"])

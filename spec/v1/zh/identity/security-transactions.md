@@ -63,11 +63,11 @@ RecoverySession和该终局只有owning Station一个durable owner；Account Aut
 
 CompletionAttestation保留原service Ed25519证明，签名输入为`JCS(complete attestation excluding signature_proof)`。它绑定完整已签receipt的terminal_receipt_digest、transaction/account/session/receipt/Device/generation、真实连续CommittedEventRef和actual completed_at；删除request/plan摘要。签发方必须为原account.station_id，不能凭caller公钥或裸accepted布尔成立。
 
-`ak.gate.account.recovery_completion_grant.command.issue.v1` 接受紧凑上行请求 `{transaction_id, receipt_digest, initial_session, accepted_device_possession_proof, canonical_request_digest}`（不并行开放第二套 wire 格式），其中 `receipt_digest = SHA-256(JCS(完整已签 R))`。客户端在首发与重试时仍在本地耐久冻结完整 `R` 与首次请求字节。AA 仅依据自身本地配置与 fresh Bound `AccountHandoff` 确定 `issuer_id`、完整 `AccountId` 与唯一原 owning Station，在取材前先核主体、设备选择器、意图与当前 holder；**本操作的每次新鲜外层 holder 证明（HTTP `DPoP`）MUST 覆盖本次实际的 `canonical_request_digest`（含过期探针），在取材前拒绝仅替换正文**（该证明只证明本次 holder 选择，不把自报 `receipt_digest` 当作 `R` 原件或设备资格）。首次接纳 MUST 经同 Station 既有部署内认证通道向原 Station 一跳承运并独立核验原始 `R` 与 `C`，不要求客户端先拿到 `C`，不能借此新增公开发现/operation 或读取对方数据库。
+`ak.gate.account.recovery_completion_grant.command.issue.v1` 接受紧凑上行请求 `{transaction_id, receipt_digest, initial_session, accepted_device_possession_proof}`（不并行开放第二套 wire 格式），其中 `receipt_digest = SHA-256(JCS(完整已签 R))`。客户端在首发与重试时仍在本地耐久冻结完整 `R` 与首次请求字节。AA 仅依据自身本地配置与 fresh Bound `AccountHandoff` 确定 `issuer_id`、完整 `AccountId` 与唯一原 owning Station，在取材前先核主体、设备选择器、意图与当前 holder；**本操作的每次新鲜外层 holder 证明（HTTP `DPoP`）MUST 在签名 JWT 的 `canonical_request_digest` claim 中携带本次完整正文的 sha256: 小写十六进制摘要（含过期探针），在取材前拒绝仅替换正文**（该证明只证明本次 holder 选择，不把自报 `receipt_digest` 当作 `R` 原件或设备资格）。首次接纳 MUST 经同 Station 既有部署内认证通道向原 Station 一跳承运并独立核验原始 `R` 与 `C`，不要求客户端先拿到 `C`，不能借此新增公开发现/operation 或读取对方数据库。
 
 该承运 MUST 复用已登记的 `ak.self.security_transaction.resource.get.v1` 及其既有typed响应，不新增path、请求体或响应类型。此受限服务器读取只允许已配置并认证的Account Authority通道：从可信配置绑定的issuer MUST 等于原R的 `session_grant_ref.issuer_id`，完整Account的station MUST 为原Station，且资源 MUST 是已完成Recovery。Rotation、未完成资源或不符issuer MUST 拒绝，不能信任caller自报身份。AA收到R+C后 MUST 独立逐字核对完整Account、`transaction_id`、由原 full-signed `R` 重算的 `receipt_digest`、设备原钥、原始绑定、C原签、代次与当前资格；任何失配 MUST 零签发、零占位、不泄露他人资源且不产生可重签指示。历史读取不要求旧recovery grant仍有效，也不替代下述fresh handoff、PoP和当前资格。普通self读取继续按当前reader资格执行。
 
-首次completion需fresh Bound AccountHandoff和覆盖 `canonical_request_digest` 的新鲜 HTTP DPoP。允许新短期holder key不同于原recovery grant，但原receipt/session的历史ref/JKT不变。原replacement identity key必须在current-device判定点对本次新holder作AcceptedDevicePossessionProof，purpose=`recovery_completion_grant_issue`，保留issue分支request/account-handoff字段和≤300秒窗口。`session_intent_digest=SHA-256(JCS({transaction_id, receipt_digest, initial_session}))`；proof签完整closed对象仅省signature；最后`canonical_request_digest=SHA-256(JCS(request excluding canonical_request_digest))`，无自引用。fresh handoff/HTTP DPoP/initial_session/proof holder JKT必须一致，Device/audience/current generation/revocation必须全部成立。
+首次completion需fresh Bound AccountHandoff和覆盖 `canonical_request_digest` 的新鲜 HTTP DPoP。允许新短期holder key不同于原recovery grant，但原receipt/session的历史ref/JKT不变。原replacement identity key必须在current-device判定点对本次新holder作AcceptedDevicePossessionProof，purpose=`recovery_completion_grant_issue`，保留issue分支request/account-handoff字段和≤300秒窗口。`session_intent_digest=SHA-256(JCS({transaction_id, receipt_digest, initial_session}))`；proof签完整closed对象仅省signature；最后`canonical_request_digest=SHA-256(JCS(request))`，由双方对四字段完整正文独立计算，仅用于外层证明与去重，正文携带该派生字段 MUST 拒绝。fresh handoff/HTTP DPoP/initial_session/proof holder JKT必须一致，Device/audience/current generation/revocation必须全部成立。
 
 issuer业务主键 MUST 为`(issuer_id,operation_id,完整AccountId,receipt.transaction_id)`，原fullsigned receipt摘要、首次成功请求bytes、允许的原账号deactivated→active和独立Standard outcome在其自身事务中原子固定。request_id不能被用来重发同一completion；资格未验不能占位，临时取材失败不永久占用。PCR事务与issuer事务分别完成，不共享Coauth/Coland数据库。
 
@@ -133,7 +133,7 @@ revoke
 2. 唯一new series及其`ak.key_backup.active_series` Event已accepted且仍是authoritative；
 3. target恰等于prepared plan的old backups，任何active、未计划、缺digest或额外backup均拒绝；
 4. transaction 未过期、Account 仍 active、`authorizing_device_id` 仍是该 Account 的 current non-revoked device，且
-   请求所冻结 basis 确认的 `secret_storage` pointer（new series 与 `series_pointer_version`）仍逐字是当前 authoritative
+   请求所冻结 basis 确认的 `secret_storage` pointer（new series 与 `series_pointer_revision`）仍逐字是当前 authoritative
    pointer、current `current_device_generation` 未变。任一检查失败都必须在擦除前停线；不得用 create 时的普通
    session 快照绕过执行时 current/revocation 检查。
 

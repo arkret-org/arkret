@@ -44,12 +44,16 @@
     },
     "fields": {
       "type": "object",
-      "description": "Edge metadata. MUST NOT contain a 'rank' key — rank moved to the top level in v1 to align with Space.rank.",
+      "description": "Plaintext edge metadata. MUST NOT contain a 'rank' key — rank moved to the top level in v1 to align with Space.rank. Mutually exclusive with `encrypted_fields`, and forbidden (including `{}` or `null`) once `ak.mls.genesis` is active on the Relation scope.",
       "not": {
         "required": [
           "rank"
         ]
       }
+    },
+    "encrypted_fields": {
+      "$ref": "./encrypted-envelope.schema.json",
+      "description": "Whole MLS edge-metadata envelope (`content_type=\"application/vnd.arkret.relation-fields+json\"`; decrypted plaintext validates as `fields`). Mutually exclusive with plaintext `fields`."
     },
     "state": {
       "type": "string",
@@ -133,6 +137,14 @@
       "then": {
         "required": [
           "state_changed_at"
+        ]
+      }
+    },
+    {
+      "not": {
+        "required": [
+          "fields",
+          "encrypted_fields"
         ]
       }
     }
@@ -240,13 +252,23 @@
         },
         "fields": {
           "type": "object",
-          "description": "Edge metadata. MUST NOT contain a 'rank' key — rank moved to the top level in v1 to align with Space.rank.",
+          "description": "Plaintext edge metadata. MUST NOT contain a 'rank' key — rank moved to the top level in v1 to align with Space.rank. Mutually exclusive with `encrypted_fields`; forbidden (even `{}` or `null`) after `ak.mls.genesis` activation.",
           "not": {
             "required": [
               "rank"
             ]
           }
+        },
+        "encrypted_fields": {
+          "$ref": "./encrypted-envelope.schema.json",
+          "description": "Whole MLS edge-metadata envelope (`content_type=\"application/vnd.arkret.relation-fields+json\"`), mutually exclusive with plaintext `fields`."
         }
+      },
+      "not": {
+        "required": [
+          "fields",
+          "encrypted_fields"
+        ]
       },
       "additionalProperties": false
     }

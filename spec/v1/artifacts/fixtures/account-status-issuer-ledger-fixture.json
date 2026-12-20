@@ -25,21 +25,21 @@
             "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 1,
           "status": "active",
           "issued_at": "2026-08-06T00:00:00.000Z",
-          "account_status_record_id": "ak:account_status_record:AevKMpxGBwjiUixBioEIiY9xwVKApdKvgZ6q9VaNtw6-",
+          "account_status_record_id": "ak:account_status_record:AWpiC8aS33r2KTO3bK5B7z-ndLz8aF3J0FuSgUzPtskh",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:ebca329c460708e2522c418a8108898f71c15280a5d2af819eaaf5568db70ebe",
+            "payload_digest": "sha256:6a620bc692df7af62933b76cae41ef3fa774bcfc685dc9d05b92814ccfb6c921",
             "created_at": "2026-08-06T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..FzntaJRb-4OS5phggErJv_V688KD_MC0q0mhVBJR_D--FLKd21G7yLZYbVAEdgqV9PODvDervfuM8SgWr1PkBA"
+            "signature": "b74dFOWCNlJnXbhGHMyKs5ZqVEL2hCMdCVLhSEtNOVza0n6cE3Up7FSx687PWzysMdyZiFaDnZfd8ZvexHuaCA"
           }
         },
-        "unsigned_core_canonical_bytes_utf8": "{\"account_authority_id\":\"ak:did_core:webvh:z6mkfixtureaccountauthority\",\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"binding_version\":1,\"issued_at\":\"2026-08-06T00:00:00.000Z\",\"principal_control_realm_id\":\"ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"schema\":\"ak.schema.account_status_record.v1\",\"status\":\"active\",\"status_sequence\":1}",
-        "unsigned_core_digest": "sha256:ebca329c460708e2522c418a8108898f71c15280a5d2af819eaaf5568db70ebe",
-        "account_status_record_id": "ak:account_status_record:AevKMpxGBwjiUixBioEIiY9xwVKApdKvgZ6q9VaNtw6-"
+        "unsigned_core_canonical_bytes_utf8": "{\"account_authority_id\":\"ak:did_core:webvh:z6mkfixtureaccountauthority\",\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"binding_revision\":1,\"issued_at\":\"2026-08-06T00:00:00.000Z\",\"principal_control_realm_id\":\"ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"schema\":\"ak.schema.account_status_record.v1\",\"status\":\"active\",\"status_sequence\":1}",
+        "unsigned_core_digest": "sha256:6a620bc692df7af62933b76cae41ef3fa774bcfc685dc9d05b92814ccfb6c921",
+        "account_status_record_id": "ak:account_status_record:AWpiC8aS33r2KTO3bK5B7z-ndLz8aF3J0FuSgUzPtskh"
       },
       {
         "record": {
@@ -50,23 +50,23 @@
             "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 2,
           "status": "locked",
           "issued_at": "2026-08-07T00:00:00.000Z",
-          "previous_account_status_record_id": "ak:account_status_record:AevKMpxGBwjiUixBioEIiY9xwVKApdKvgZ6q9VaNtw6-",
+          "previous_account_status_record_id": "ak:account_status_record:AWpiC8aS33r2KTO3bK5B7z-ndLz8aF3J0FuSgUzPtskh",
           "reason_code": "operator_lock",
-          "account_status_record_id": "ak:account_status_record:AS-jnDjgZVdhitNAK4LwsLIIBAqWTUyS8X-czDoJOaAd",
+          "account_status_record_id": "ak:account_status_record:Ac9M5YXIWRnnnDJX3A0f8jKr8LRfhZ1RM_t7GQKinXo3",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:2fa39c38e06557618ad3402b82f0b0b208040a964d4c92f17f9ccc3a0939a01d",
+            "payload_digest": "sha256:cf4ce585c85919e79c3257dc0d1ff232abf0b45f859d5133fb7b1902a29d7a37",
             "created_at": "2026-08-07T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..uYhi9z2F5cFGLrIozpZaBgGP1gIQxOPDzcOT8BodrerKh_V1sA2t5j5i5ymv4SlgGt_9RVK-tSM-Xa_gUVerCA"
+            "signature": "tPiphBUZ3QHgmcAqZn8Bl-oHG1J64eQhujpLvTdKLb3gUaD9kJI5w6L3ztvACWO3AF7aX42KBqLLA2pO8wG3Dg"
           }
         },
-        "unsigned_core_canonical_bytes_utf8": "{\"account_authority_id\":\"ak:did_core:webvh:z6mkfixtureaccountauthority\",\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"binding_version\":1,\"issued_at\":\"2026-08-07T00:00:00.000Z\",\"previous_account_status_record_id\":\"ak:account_status_record:AevKMpxGBwjiUixBioEIiY9xwVKApdKvgZ6q9VaNtw6-\",\"principal_control_realm_id\":\"ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"reason_code\":\"operator_lock\",\"schema\":\"ak.schema.account_status_record.v1\",\"status\":\"locked\",\"status_sequence\":2}",
-        "unsigned_core_digest": "sha256:2fa39c38e06557618ad3402b82f0b0b208040a964d4c92f17f9ccc3a0939a01d",
-        "account_status_record_id": "ak:account_status_record:AS-jnDjgZVdhitNAK4LwsLIIBAqWTUyS8X-czDoJOaAd"
+        "unsigned_core_canonical_bytes_utf8": "{\"account_authority_id\":\"ak:did_core:webvh:z6mkfixtureaccountauthority\",\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"binding_revision\":1,\"issued_at\":\"2026-08-07T00:00:00.000Z\",\"previous_account_status_record_id\":\"ak:account_status_record:AWpiC8aS33r2KTO3bK5B7z-ndLz8aF3J0FuSgUzPtskh\",\"principal_control_realm_id\":\"ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"reason_code\":\"operator_lock\",\"schema\":\"ak.schema.account_status_record.v1\",\"status\":\"locked\",\"status_sequence\":2}",
+        "unsigned_core_digest": "sha256:cf4ce585c85919e79c3257dc0d1ff232abf0b45f859d5133fb7b1902a29d7a37",
+        "account_status_record_id": "ak:account_status_record:Ac9M5YXIWRnnnDJX3A0f8jKr8LRfhZ1RM_t7GQKinXo3"
       },
       {
         "record": {
@@ -77,22 +77,22 @@
             "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 3,
           "status": "active",
           "issued_at": "2026-08-08T00:00:00.000Z",
-          "previous_account_status_record_id": "ak:account_status_record:AS-jnDjgZVdhitNAK4LwsLIIBAqWTUyS8X-czDoJOaAd",
-          "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+          "previous_account_status_record_id": "ak:account_status_record:Ac9M5YXIWRnnnDJX3A0f8jKr8LRfhZ1RM_t7GQKinXo3",
+          "account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:28840dc35e3e155101ae5845ad7ff40b2e01a7045cfa7b90d1446879e634e8bb",
+            "payload_digest": "sha256:2c7e5465d49c7730fa5f6889f5d10979b7af379c3a7b45083741fbb4e7f7684f",
             "created_at": "2026-08-08T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..Z13odTKNRvyVHXh0cX19JWJ_EIbZr_CSbkDdBiZVfZHKqnuxM-T56mJhmRTghBhlXYac07wcYoM1vp6b_UjAAQ"
+            "signature": "R38Q0MbTh8-HxvnSH6NMlmfWKoLOAvkuaXGV96ZiL06A4KHWg3ZdROkyduuZqepwiU8O8uR9FjCPBipimQRbCQ"
           }
         },
-        "unsigned_core_canonical_bytes_utf8": "{\"account_authority_id\":\"ak:did_core:webvh:z6mkfixtureaccountauthority\",\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"binding_version\":1,\"issued_at\":\"2026-08-08T00:00:00.000Z\",\"previous_account_status_record_id\":\"ak:account_status_record:AS-jnDjgZVdhitNAK4LwsLIIBAqWTUyS8X-czDoJOaAd\",\"principal_control_realm_id\":\"ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"schema\":\"ak.schema.account_status_record.v1\",\"status\":\"active\",\"status_sequence\":3}",
-        "unsigned_core_digest": "sha256:28840dc35e3e155101ae5845ad7ff40b2e01a7045cfa7b90d1446879e634e8bb",
-        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7"
+        "unsigned_core_canonical_bytes_utf8": "{\"account_authority_id\":\"ak:did_core:webvh:z6mkfixtureaccountauthority\",\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"binding_revision\":1,\"issued_at\":\"2026-08-08T00:00:00.000Z\",\"previous_account_status_record_id\":\"ak:account_status_record:Ac9M5YXIWRnnnDJX3A0f8jKr8LRfhZ1RM_t7GQKinXo3\",\"principal_control_realm_id\":\"ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"schema\":\"ak.schema.account_status_record.v1\",\"status\":\"active\",\"status_sequence\":3}",
+        "unsigned_core_digest": "sha256:2c7e5465d49c7730fa5f6889f5d10979b7af379c3a7b45083741fbb4e7f7684f",
+        "account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP"
       }
     ],
     "conflicting_records": [
@@ -106,23 +106,23 @@
             "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 2,
           "status": "suspended",
           "issued_at": "2026-08-07T01:00:00.000Z",
-          "previous_account_status_record_id": "ak:account_status_record:AevKMpxGBwjiUixBioEIiY9xwVKApdKvgZ6q9VaNtw6-",
+          "previous_account_status_record_id": "ak:account_status_record:AWpiC8aS33r2KTO3bK5B7z-ndLz8aF3J0FuSgUzPtskh",
           "reason_code": "policy_suspend",
-          "account_status_record_id": "ak:account_status_record:AYuhg-vRxra2cTetkarRwepaQ7Kfhd3LVU7iDdqZiHpo",
+          "account_status_record_id": "ak:account_status_record:ARw6FRat9nZC8E2LTZKGnDZFAcwsd2YT_I2RJkxbJ_ky",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:8ba183ebd1c6b6b67137ad91aad1c1ea5a43b29f85ddcb554ee20dda99887a68",
+            "payload_digest": "sha256:1c3a1516adf67642f04d8b4d92869c364501cc2c776613fc8d91264c5b27f932",
             "created_at": "2026-08-07T01:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..Mc4iHvMw3FW02oiwSR7-1wD05MpHujdpgcEVxFxh-WC963X6fOO8T6Yum1oHF4QAFTmLG0ISAQH7ciY2oStqBg"
+            "signature": "mNRsjCvNb13wXbo_MAP353CkbgE_eQ6HIAY5KSkkUIZw918Zt6iAPk7w4h_ejSCYRQ0hhmabRs62d8Ip_-IqAQ"
           }
         },
-        "unsigned_core_canonical_bytes_utf8": "{\"account_authority_id\":\"ak:did_core:webvh:z6mkfixtureaccountauthority\",\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"binding_version\":1,\"issued_at\":\"2026-08-07T01:00:00.000Z\",\"previous_account_status_record_id\":\"ak:account_status_record:AevKMpxGBwjiUixBioEIiY9xwVKApdKvgZ6q9VaNtw6-\",\"principal_control_realm_id\":\"ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"reason_code\":\"policy_suspend\",\"schema\":\"ak.schema.account_status_record.v1\",\"status\":\"suspended\",\"status_sequence\":2}",
-        "unsigned_core_digest": "sha256:8ba183ebd1c6b6b67137ad91aad1c1ea5a43b29f85ddcb554ee20dda99887a68",
-        "account_status_record_id": "ak:account_status_record:AYuhg-vRxra2cTetkarRwepaQ7Kfhd3LVU7iDdqZiHpo"
+        "unsigned_core_canonical_bytes_utf8": "{\"account_authority_id\":\"ak:did_core:webvh:z6mkfixtureaccountauthority\",\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"binding_revision\":1,\"issued_at\":\"2026-08-07T01:00:00.000Z\",\"previous_account_status_record_id\":\"ak:account_status_record:AWpiC8aS33r2KTO3bK5B7z-ndLz8aF3J0FuSgUzPtskh\",\"principal_control_realm_id\":\"ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"reason_code\":\"policy_suspend\",\"schema\":\"ak.schema.account_status_record.v1\",\"status\":\"suspended\",\"status_sequence\":2}",
+        "unsigned_core_digest": "sha256:1c3a1516adf67642f04d8b4d92869c364501cc2c776613fc8d91264c5b27f932",
+        "account_status_record_id": "ak:account_status_record:ARw6FRat9nZC8E2LTZKGnDZFAcwsd2YT_I2RJkxbJ_ky"
       },
       {
         "name": "successor_with_foreign_predecessor",
@@ -134,22 +134,22 @@
             "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 3,
           "status": "active",
           "issued_at": "2026-08-08T02:00:00.000Z",
-          "previous_account_status_record_id": "ak:account_status_record:AevKMpxGBwjiUixBioEIiY9xwVKApdKvgZ6q9VaNtw6-",
-          "account_status_record_id": "ak:account_status_record:AaBwDRHUO1mdiczXpRXFzy2x09Duwb5J1byyEUNXIakr",
+          "previous_account_status_record_id": "ak:account_status_record:AWpiC8aS33r2KTO3bK5B7z-ndLz8aF3J0FuSgUzPtskh",
+          "account_status_record_id": "ak:account_status_record:AXOx_6WqwMPhDoU3ev47hPu3lJ7k_yM5B8AHSwQdfuzn",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:a0700d11d43b599d89ccd7a515c5cf2db1d3d0eec1be49d5bcb211435721a92b",
+            "payload_digest": "sha256:73b1ffa5aac0c3e10e85377afe3b84fbb7949ee4ff233907c0074b041d7eece7",
             "created_at": "2026-08-08T02:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..H_G9HZBeQkSh2o66YpxFpMhBOHxxCBPgvuBc2LfcB2Gb2gHKFFHCdz50wdN6cnrfn9sIl0Got5GfFnJu_QhiBg"
+            "signature": "9wwQCoSqPKH_bvCUgAY3KyzKWZaPMxquTzp4amZYInVf2DJ5AmmBXrEfE0tvCODiE0XozhVwHWdCEmXZ75pCBw"
           }
         },
-        "unsigned_core_canonical_bytes_utf8": "{\"account_authority_id\":\"ak:did_core:webvh:z6mkfixtureaccountauthority\",\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"binding_version\":1,\"issued_at\":\"2026-08-08T02:00:00.000Z\",\"previous_account_status_record_id\":\"ak:account_status_record:AevKMpxGBwjiUixBioEIiY9xwVKApdKvgZ6q9VaNtw6-\",\"principal_control_realm_id\":\"ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"schema\":\"ak.schema.account_status_record.v1\",\"status\":\"active\",\"status_sequence\":3}",
-        "unsigned_core_digest": "sha256:a0700d11d43b599d89ccd7a515c5cf2db1d3d0eec1be49d5bcb211435721a92b",
-        "account_status_record_id": "ak:account_status_record:AaBwDRHUO1mdiczXpRXFzy2x09Duwb5J1byyEUNXIakr"
+        "unsigned_core_canonical_bytes_utf8": "{\"account_authority_id\":\"ak:did_core:webvh:z6mkfixtureaccountauthority\",\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"binding_revision\":1,\"issued_at\":\"2026-08-08T02:00:00.000Z\",\"previous_account_status_record_id\":\"ak:account_status_record:AWpiC8aS33r2KTO3bK5B7z-ndLz8aF3J0FuSgUzPtskh\",\"principal_control_realm_id\":\"ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"schema\":\"ak.schema.account_status_record.v1\",\"status\":\"active\",\"status_sequence\":3}",
+        "unsigned_core_digest": "sha256:73b1ffa5aac0c3e10e85377afe3b84fbb7949ee4ff233907c0074b041d7eece7",
+        "account_status_record_id": "ak:account_status_record:AXOx_6WqwMPhDoU3ev47hPu3lJ7k_yM5B8AHSwQdfuzn"
       },
       {
         "name": "binding_version_rollback_candidate",
@@ -161,22 +161,22 @@
             "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 4,
           "status": "active",
           "issued_at": "2026-08-09T00:00:00.000Z",
-          "previous_account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
-          "account_status_record_id": "ak:account_status_record:AasVRbvHsbqnbC3GkHHoRjP1ygsd_a6PbVwa6zIg_GZG",
+          "previous_account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
+          "account_status_record_id": "ak:account_status_record:AXrjWX1R1e0QHyO7-jPutj27lCdlU7K8Ll_kpbbbiAO9",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:ab1545bbc7b1baa76c2dc69071e84633f5ca0b1dfdae8f6d5c1aeb3220fc6646",
+            "payload_digest": "sha256:7ae3597d51d5ed101f23bbfa33eeb63dbb94276553b2bc2e5fe4a5b6db8803bd",
             "created_at": "2026-08-09T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..T_4X5Zbp_9BnIBugOajb9Nr_eNndTWJ2cDR14_46hJFVJLqh-BbzUy6Ct5HpAvixprS92d9h3gG2atWyPTVCBQ"
+            "signature": "Ft0ku2uf-qrgtwRjcHV2FtAszIWMROaBh2y7FDPFKsO6Md2JRF7lch4ZFcsFExGgUsuMD6L59eyScfHqGdboDg"
           }
         },
-        "unsigned_core_canonical_bytes_utf8": "{\"account_authority_id\":\"ak:did_core:webvh:z6mkfixtureaccountauthority\",\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"binding_version\":1,\"issued_at\":\"2026-08-09T00:00:00.000Z\",\"previous_account_status_record_id\":\"ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7\",\"principal_control_realm_id\":\"ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"schema\":\"ak.schema.account_status_record.v1\",\"status\":\"active\",\"status_sequence\":4}",
-        "unsigned_core_digest": "sha256:ab1545bbc7b1baa76c2dc69071e84633f5ca0b1dfdae8f6d5c1aeb3220fc6646",
-        "account_status_record_id": "ak:account_status_record:AasVRbvHsbqnbC3GkHHoRjP1ygsd_a6PbVwa6zIg_GZG"
+        "unsigned_core_canonical_bytes_utf8": "{\"account_authority_id\":\"ak:did_core:webvh:z6mkfixtureaccountauthority\",\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"binding_revision\":1,\"issued_at\":\"2026-08-09T00:00:00.000Z\",\"previous_account_status_record_id\":\"ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP\",\"principal_control_realm_id\":\"ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"schema\":\"ak.schema.account_status_record.v1\",\"status\":\"active\",\"status_sequence\":4}",
+        "unsigned_core_digest": "sha256:7ae3597d51d5ed101f23bbfa33eeb63dbb94276553b2bc2e5fe4a5b6db8803bd",
+        "account_status_record_id": "ak:account_status_record:AXrjWX1R1e0QHyO7-jPutj27lCdlU7K8Ll_kpbbbiAO9"
       },
       {
         "name": "binding_version_2_head",
@@ -188,22 +188,22 @@
             "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 2,
+          "binding_revision": 2,
           "status_sequence": 4,
           "status": "active",
           "issued_at": "2026-08-09T01:00:00.000Z",
-          "previous_account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
-          "account_status_record_id": "ak:account_status_record:Ad_Nl67h6PpImVsLZfzi1AdgMlw9MrWZ1Fd8o7OkB40z",
+          "previous_account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
+          "account_status_record_id": "ak:account_status_record:AUom9zpws4wwbIui2lN4Qup9vBGi3YifgMWDZkxDVYSr",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:dfcd97aee1e8fa48995b0b65fce2d40760325c3d32b599d4577ca3b3a4078d33",
+            "payload_digest": "sha256:4a26f73a70b38c306c8ba2da537842ea7dbc11a2dd889f80c583664c435584ab",
             "created_at": "2026-08-09T01:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..bzXujZ4B57niJQ6f6VUD9BcXn-jxGJpfsIay0ojI0rpOtglVE2W1JT5BJch7Qs27SbAVxqXHiqIe_2u1l1aSBg"
+            "signature": "Vv97nGzjVJGTQU5HFnRxQkyyd4xeSOICpauLeMwJFduOMh9VGHXsG220jQL1hO8wEAaNe1E8iVDI5NYpuVv2Dw"
           }
         },
-        "unsigned_core_canonical_bytes_utf8": "{\"account_authority_id\":\"ak:did_core:webvh:z6mkfixtureaccountauthority\",\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"binding_version\":2,\"issued_at\":\"2026-08-09T01:00:00.000Z\",\"previous_account_status_record_id\":\"ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7\",\"principal_control_realm_id\":\"ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"schema\":\"ak.schema.account_status_record.v1\",\"status\":\"active\",\"status_sequence\":4}",
-        "unsigned_core_digest": "sha256:dfcd97aee1e8fa48995b0b65fce2d40760325c3d32b599d4577ca3b3a4078d33",
-        "account_status_record_id": "ak:account_status_record:Ad_Nl67h6PpImVsLZfzi1AdgMlw9MrWZ1Fd8o7OkB40z"
+        "unsigned_core_canonical_bytes_utf8": "{\"account_authority_id\":\"ak:did_core:webvh:z6mkfixtureaccountauthority\",\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"binding_revision\":2,\"issued_at\":\"2026-08-09T01:00:00.000Z\",\"previous_account_status_record_id\":\"ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP\",\"principal_control_realm_id\":\"ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV\",\"schema\":\"ak.schema.account_status_record.v1\",\"status\":\"active\",\"status_sequence\":4}",
+        "unsigned_core_digest": "sha256:4a26f73a70b38c306c8ba2da537842ea7dbc11a2dd889f80c583664c435584ab",
+        "account_status_record_id": "ak:account_status_record:AUom9zpws4wwbIui2lN4Qup9vBGi3YifgMWDZkxDVYSr"
       }
     ]
   },
@@ -252,7 +252,7 @@
       "name": "genesis_admission_accepts_status_seq_1",
       "classification": "genesis_admission",
       "durable_head": null,
-      "submitted": "ak:account_status_record:AevKMpxGBwjiUixBioEIiY9xwVKApdKvgZ6q9VaNtw6-",
+      "submitted": "ak:account_status_record:AWpiC8aS33r2KTO3bK5B7z-ndLz8aF3J0FuSgUzPtskh",
       "expected": {
         "outcome": "accepted",
         "reason_code": null,
@@ -263,7 +263,7 @@
       "name": "genesis_gap_requires_status_seq_1",
       "classification": "genesis_gap",
       "durable_head": null,
-      "submitted": "ak:account_status_record:AS-jnDjgZVdhitNAK4LwsLIIBAqWTUyS8X-czDoJOaAd",
+      "submitted": "ak:account_status_record:Ac9M5YXIWRnnnDJX3A0f8jKr8LRfhZ1RM_t7GQKinXo3",
       "expected": {
         "outcome": "dependency_missing",
         "required_status_sequence": 1,
@@ -275,10 +275,10 @@
       "classification": "advance",
       "durable_head": {
         "status_sequence": 1,
-        "account_status_record_id": "ak:account_status_record:AevKMpxGBwjiUixBioEIiY9xwVKApdKvgZ6q9VaNtw6-",
+        "account_status_record_id": "ak:account_status_record:AWpiC8aS33r2KTO3bK5B7z-ndLz8aF3J0FuSgUzPtskh",
         "binding_version": 1
       },
-      "submitted": "ak:account_status_record:AS-jnDjgZVdhitNAK4LwsLIIBAqWTUyS8X-czDoJOaAd",
+      "submitted": "ak:account_status_record:Ac9M5YXIWRnnnDJX3A0f8jKr8LRfhZ1RM_t7GQKinXo3",
       "expected": {
         "outcome": "accepted",
         "reason_code": null,
@@ -290,10 +290,10 @@
       "classification": "fork_predecessor_mismatch",
       "durable_head": {
         "status_sequence": 2,
-        "account_status_record_id": "ak:account_status_record:AS-jnDjgZVdhitNAK4LwsLIIBAqWTUyS8X-czDoJOaAd",
+        "account_status_record_id": "ak:account_status_record:Ac9M5YXIWRnnnDJX3A0f8jKr8LRfhZ1RM_t7GQKinXo3",
         "binding_version": 1
       },
-      "submitted": "ak:account_status_record:AaBwDRHUO1mdiczXpRXFzy2x09Duwb5J1byyEUNXIakr",
+      "submitted": "ak:account_status_record:AXOx_6WqwMPhDoU3ev47hPu3lJ7k_yM5B8AHSwQdfuzn",
       "expected": {
         "outcome": "rejected",
         "error_code": "failed_precondition",
@@ -307,10 +307,10 @@
       "classification": "duplicate",
       "durable_head": {
         "status_sequence": 2,
-        "account_status_record_id": "ak:account_status_record:AS-jnDjgZVdhitNAK4LwsLIIBAqWTUyS8X-czDoJOaAd",
+        "account_status_record_id": "ak:account_status_record:Ac9M5YXIWRnnnDJX3A0f8jKr8LRfhZ1RM_t7GQKinXo3",
         "binding_version": 1
       },
-      "submitted": "ak:account_status_record:AS-jnDjgZVdhitNAK4LwsLIIBAqWTUyS8X-czDoJOaAd",
+      "submitted": "ak:account_status_record:Ac9M5YXIWRnnnDJX3A0f8jKr8LRfhZ1RM_t7GQKinXo3",
       "expected": {
         "outcome": "duplicate",
         "replica_writes": "none",
@@ -322,10 +322,10 @@
       "classification": "fork_same_sequence",
       "durable_head": {
         "status_sequence": 2,
-        "account_status_record_id": "ak:account_status_record:AS-jnDjgZVdhitNAK4LwsLIIBAqWTUyS8X-czDoJOaAd",
+        "account_status_record_id": "ak:account_status_record:Ac9M5YXIWRnnnDJX3A0f8jKr8LRfhZ1RM_t7GQKinXo3",
         "binding_version": 1
       },
-      "submitted": "ak:account_status_record:AYuhg-vRxra2cTetkarRwepaQ7Kfhd3LVU7iDdqZiHpo",
+      "submitted": "ak:account_status_record:ARw6FRat9nZC8E2LTZKGnDZFAcwsd2YT_I2RJkxbJ_ky",
       "expected": {
         "outcome": "rejected",
         "error_code": "failed_precondition",
@@ -339,10 +339,10 @@
       "classification": "stale",
       "durable_head": {
         "status_sequence": 3,
-        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+        "account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
         "binding_version": 1
       },
-      "submitted": "ak:account_status_record:AS-jnDjgZVdhitNAK4LwsLIIBAqWTUyS8X-czDoJOaAd",
+      "submitted": "ak:account_status_record:Ac9M5YXIWRnnnDJX3A0f8jKr8LRfhZ1RM_t7GQKinXo3",
       "expected": {
         "outcome": "rejected",
         "error_code": "failed_precondition",
@@ -356,10 +356,10 @@
       "classification": "sequence_gap",
       "durable_head": {
         "status_sequence": 1,
-        "account_status_record_id": "ak:account_status_record:AevKMpxGBwjiUixBioEIiY9xwVKApdKvgZ6q9VaNtw6-",
+        "account_status_record_id": "ak:account_status_record:AWpiC8aS33r2KTO3bK5B7z-ndLz8aF3J0FuSgUzPtskh",
         "binding_version": 1
       },
-      "submitted": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+      "submitted": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
       "expected": {
         "outcome": "dependency_missing",
         "required_status_sequence": 2,
@@ -372,10 +372,10 @@
       "classification": "binding_version_rollback",
       "durable_head": {
         "status_sequence": 4,
-        "account_status_record_id": "ak:account_status_record:Ad_Nl67h6PpImVsLZfzi1AdgMlw9MrWZ1Fd8o7OkB40z",
+        "account_status_record_id": "ak:account_status_record:AUom9zpws4wwbIui2lN4Qup9vBGi3YifgMWDZkxDVYSr",
         "binding_version": 2
       },
-      "submitted": "ak:account_status_record:AasVRbvHsbqnbC3GkHHoRjP1ygsd_a6PbVwa6zIg_GZG",
+      "submitted": "ak:account_status_record:AXrjWX1R1e0QHyO7-jPutj27lCdlU7K8Ll_kpbbbiAO9",
       "expected": {
         "outcome": "rejected",
         "error_code": "failed_precondition",
@@ -502,7 +502,7 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
-          "binding_version": 1,
+          "binding_revision": 1,
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV"
         },
         "name": "initial_active_default",
@@ -514,16 +514,16 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 1,
           "status": "active",
           "issued_at": "2026-08-06T00:00:00.000Z",
-          "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
+          "account_status_record_id": "ak:account_status_record:AY27Ah7U7kRxav7_fPE0uj24uIm1IAMg_-AbghZmvYlP",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
+            "payload_digest": "sha256:8dbb021ed4ee44716afeff7cf134ba3db8b889b5200320ffe01b821666bd894f",
             "created_at": "2026-08-06T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..i2aTyC8b3LFSlh6G9_d_wFBM4pNnxmg5qjXeX3eWz7_jeKz1YGm3vttq0hEb7qgNMItKxnV-JsvDbCLzXftZDg"
+            "signature": "EnZkn-mwdZ1hNcetH1mF71xs28_JAfhoi4QbYt07TGxekSeK-cLlusaFA-q1GMocPpDwZpnmWqvG4RhdLVNbDQ"
           }
         },
         "private_predecessor": null,
@@ -534,16 +534,16 @@
           "status": "active",
           "basis": {
             "kind": "account_binding_default",
-            "binding_version": 1,
+            "binding_revision": 1,
             "binding_receipt_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
           },
-          "basis_digest": "sha256:244868383463c6972c0e577162fdd9ce4f94bceaaa1c00b673616f6a198aa80c",
+          "basis_digest": "sha256:3df9c2aca9c425d169fbca9b3551c02b5037a97ee9f1f8002c0d4b72fa81376f",
           "authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
           "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
           "issued_at": "2026-09-20T00:00:00.000Z",
           "expires_at": "2026-09-20T00:05:00.000Z",
           "proof": {
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..wjv_c46p2EGPENEKqqw3f59OOfVkFy3ZvjFF2LTm6yh8WFDTM43B15L9vwsE5CmjsJTD3XHr3vovjih26WOlBQ"
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..xnfKyV-3u2ftiKArp3LAVa1_KAme4E8JNa4XUFTlIahDSPqMkAZCBfRgC3SS72l01Gmt9U7pEpGQedS1MiQvBg"
           }
         }
       },
@@ -554,7 +554,7 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
-          "binding_version": 1,
+          "binding_revision": 1,
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV"
         },
         "name": "successor_active",
@@ -566,17 +566,17 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 3,
           "status": "active",
           "issued_at": "2026-08-08T00:00:00.000Z",
-          "previous_account_status_record_id": "ak:account_status_record:AfzbOplIikXqBS2ZXislPkimP4S8wma-PhReGuBdEaL0",
-          "account_status_record_id": "ak:account_status_record:AYmnVwPHDvNzB4mhNgaY6HQk5uAAWt4qVgPy-mFr33WY",
+          "previous_account_status_record_id": "ak:account_status_record:AXphh7VgD3rAgt29A-YWN5ArAT411LaYErupP-2jEl-t",
+          "account_status_record_id": "ak:account_status_record:Afpu4yvYHsXuUINGTBPXnZDa4HwDMuJDjoNUhRbouauY",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:89a75703c70ef3730789a1360698e87424e6e0005ade2a5603f2fa616bdf7598",
+            "payload_digest": "sha256:fa6ee32bd81ec5ee5083464c13d79d90dae07c0332e2438e83548516e8b9ab98",
             "created_at": "2026-08-08T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..rC1QvHKbwdfpRk-YpIot1i1De7PW1bGG9Max8I_dcuMnDa_O0Lnl5QpEOsQhSotMX9TYDFK5vZpxRjLn03LhBg"
+            "signature": "vyfKoKW0wj_M7o0WNx_9hDxOZnNSQgt5YGprnpnZJZo7bClRrJ6V3MoD3OXXeNTAG0BN8iURezRQfu_7pY5dBA"
           }
         },
         "private_predecessor": {
@@ -587,17 +587,17 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 2,
           "status": "locked",
           "issued_at": "2026-08-07T00:00:00.000Z",
-          "previous_account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
-          "account_status_record_id": "ak:account_status_record:AfzbOplIikXqBS2ZXislPkimP4S8wma-PhReGuBdEaL0",
+          "previous_account_status_record_id": "ak:account_status_record:AY27Ah7U7kRxav7_fPE0uj24uIm1IAMg_-AbghZmvYlP",
+          "account_status_record_id": "ak:account_status_record:AXphh7VgD3rAgt29A-YWN5ArAT411LaYErupP-2jEl-t",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:fcdb3a99488a45ea052d995e2b253e48a63f84bcc266be3e145e1ae05d11a2f4",
+            "payload_digest": "sha256:7a6187b5600f7ac082ddbd03e61637902b013e35d4b69812bba93feda3125fad",
             "created_at": "2026-08-07T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..SKndNwsQ2h5AC7B93iCz8hmTNzXlu6G3v7cKfEVMt4XUDGlfOYNSQRTD08WPiFsCWbUJ8cQ7JJGfeyg8wWVZDw"
+            "signature": "To2JF0yRC9bDJ9_5ckBVK31RerTvCJp7ipFjBcQM5rH9Ebshosqscmw1Gd_Tz9E5u416_boCIb1PCVf1OQiVDg"
           }
         },
         "gate": {
@@ -607,16 +607,16 @@
           "status": "active",
           "basis": {
             "kind": "account_status_record",
-            "account_status_record_id": "ak:account_status_record:AYmnVwPHDvNzB4mhNgaY6HQk5uAAWt4qVgPy-mFr33WY",
-            "status_record_digest": "sha256:d8e85454a2c2e84e8380ba049e106642ac21cd7cd415e0a38f299947bed97166"
+            "account_status_record_id": "ak:account_status_record:Afpu4yvYHsXuUINGTBPXnZDa4HwDMuJDjoNUhRbouauY",
+            "status_record_digest": "sha256:d74a269abc9e3d5696da6539175443ba67579d9766f279804349c95ca433edad"
           },
-          "basis_digest": "sha256:97e823fc56c771fd9661bddde69549ecefdcad0be53262ab1e24826a9ca63218",
+          "basis_digest": "sha256:c8c4057076b99a6d8b25b01e87a9704543b2d85b10587e4ee9f03401dd371f0a",
           "authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
           "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
           "issued_at": "2026-09-20T00:00:00.000Z",
           "expires_at": "2026-09-20T00:05:00.000Z",
           "proof": {
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..hOKQK_aoXl4AvVdwY9WmPTRklN5egmVDhAsYXv0ynjM3YvU17gVeYR0vvlokq3Ta7kyL2Db2MwSQYRdmfryOCw"
+            "jws": "eyJhbGciOiJFZDI1NTE5In0.._AfKMaHZqzv-bmaR9EbvN6RE5L8WTP9jW8McCzQAufl71dm4ibSH7oidF2RvtIoJUfTGkIShartdIFEfXHK9Bg"
           }
         }
       },
@@ -627,7 +627,7 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
-          "binding_version": 1,
+          "binding_revision": 1,
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV"
         },
         "name": "successor_soft_logged_out",
@@ -639,17 +639,17 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 2,
           "status": "soft_logged_out",
           "issued_at": "2026-08-07T00:00:00.000Z",
-          "previous_account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
-          "account_status_record_id": "ak:account_status_record:AVmlzXvEs3i6Fd8emmndY2kKsR-bMZcZPHAq6OrZWlgc",
+          "previous_account_status_record_id": "ak:account_status_record:AY27Ah7U7kRxav7_fPE0uj24uIm1IAMg_-AbghZmvYlP",
+          "account_status_record_id": "ak:account_status_record:ASl34wDia92_8bpxLGBw5steAD5trQO6BmQ5H3pVEkxM",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:59a5cd7bc4b378ba15df1e9a69dd63690ab11f9b3197193c702ae8ead95a581c",
+            "payload_digest": "sha256:2977e300e26bddbff1ba712c6070e6cb5e003e6dad03ba0664391f7a55124c4c",
             "created_at": "2026-08-07T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..INeSmaKN89uVLieapDwZmKCKEdxjt-51oS-NvAcpCdS362N6osbH45OsPMOHzmLlKIcDZyoC9j1nA7j1gacuCQ"
+            "signature": "i0MQhAP8ALm7VQhhk3cgm_F_axbs6vOsrcnp5H8C0aQmToGqSb2eMK2XnwBHpkBwb5WUz2SzxT4B2pcbreoTDw"
           }
         },
         "private_predecessor": {
@@ -660,16 +660,16 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 1,
           "status": "active",
           "issued_at": "2026-08-06T00:00:00.000Z",
-          "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
+          "account_status_record_id": "ak:account_status_record:AY27Ah7U7kRxav7_fPE0uj24uIm1IAMg_-AbghZmvYlP",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
+            "payload_digest": "sha256:8dbb021ed4ee44716afeff7cf134ba3db8b889b5200320ffe01b821666bd894f",
             "created_at": "2026-08-06T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..i2aTyC8b3LFSlh6G9_d_wFBM4pNnxmg5qjXeX3eWz7_jeKz1YGm3vttq0hEb7qgNMItKxnV-JsvDbCLzXftZDg"
+            "signature": "EnZkn-mwdZ1hNcetH1mF71xs28_JAfhoi4QbYt07TGxekSeK-cLlusaFA-q1GMocPpDwZpnmWqvG4RhdLVNbDQ"
           }
         },
         "gate": {
@@ -679,16 +679,16 @@
           "status": "soft_logged_out",
           "basis": {
             "kind": "account_status_record",
-            "account_status_record_id": "ak:account_status_record:AVmlzXvEs3i6Fd8emmndY2kKsR-bMZcZPHAq6OrZWlgc",
-            "status_record_digest": "sha256:9666013e0c5bb83f4038dbed4fc389f3a52150022827cc8e18e0b350c545efd7"
+            "account_status_record_id": "ak:account_status_record:ASl34wDia92_8bpxLGBw5steAD5trQO6BmQ5H3pVEkxM",
+            "status_record_digest": "sha256:dab7af05b15482a3e4264c9d0ee8f3822b2bbafa31b3be7d428057e3edf57f57"
           },
-          "basis_digest": "sha256:6f2a21589cf81c5c0720bd00da553b7d9dd77e70d7ec8b5c9f1278e5475830bf",
+          "basis_digest": "sha256:cb9fcc3ea543ff275b8d251af624cdf61b4a9db61a43566268345d9a5e9f3c64",
           "authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
           "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
           "issued_at": "2026-09-20T00:00:00.000Z",
           "expires_at": "2026-09-20T00:05:00.000Z",
           "proof": {
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..dhvfBKTbD_-096RIysyMhyPbk-7ycOlhT6-07O2Pgu7auun6P-WPgqYADJ9Tity_Sml5SCeSK3jSzteQBaJUCw"
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..HCq1UC_CfJLZV5TsyTWKGoZArs87e4W2y0BqMrlg6DXSIQh5q4xNrWJwREx8pk2_y2fTiUZyWCH-UNzZKw-aAA"
           }
         }
       },
@@ -699,7 +699,7 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
-          "binding_version": 1,
+          "binding_revision": 1,
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV"
         },
         "name": "successor_locked",
@@ -711,17 +711,17 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 2,
           "status": "locked",
           "issued_at": "2026-08-07T00:00:00.000Z",
-          "previous_account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
-          "account_status_record_id": "ak:account_status_record:AfzbOplIikXqBS2ZXislPkimP4S8wma-PhReGuBdEaL0",
+          "previous_account_status_record_id": "ak:account_status_record:AY27Ah7U7kRxav7_fPE0uj24uIm1IAMg_-AbghZmvYlP",
+          "account_status_record_id": "ak:account_status_record:AXphh7VgD3rAgt29A-YWN5ArAT411LaYErupP-2jEl-t",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:fcdb3a99488a45ea052d995e2b253e48a63f84bcc266be3e145e1ae05d11a2f4",
+            "payload_digest": "sha256:7a6187b5600f7ac082ddbd03e61637902b013e35d4b69812bba93feda3125fad",
             "created_at": "2026-08-07T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..SKndNwsQ2h5AC7B93iCz8hmTNzXlu6G3v7cKfEVMt4XUDGlfOYNSQRTD08WPiFsCWbUJ8cQ7JJGfeyg8wWVZDw"
+            "signature": "To2JF0yRC9bDJ9_5ckBVK31RerTvCJp7ipFjBcQM5rH9Ebshosqscmw1Gd_Tz9E5u416_boCIb1PCVf1OQiVDg"
           }
         },
         "private_predecessor": {
@@ -732,16 +732,16 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 1,
           "status": "active",
           "issued_at": "2026-08-06T00:00:00.000Z",
-          "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
+          "account_status_record_id": "ak:account_status_record:AY27Ah7U7kRxav7_fPE0uj24uIm1IAMg_-AbghZmvYlP",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
+            "payload_digest": "sha256:8dbb021ed4ee44716afeff7cf134ba3db8b889b5200320ffe01b821666bd894f",
             "created_at": "2026-08-06T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..i2aTyC8b3LFSlh6G9_d_wFBM4pNnxmg5qjXeX3eWz7_jeKz1YGm3vttq0hEb7qgNMItKxnV-JsvDbCLzXftZDg"
+            "signature": "EnZkn-mwdZ1hNcetH1mF71xs28_JAfhoi4QbYt07TGxekSeK-cLlusaFA-q1GMocPpDwZpnmWqvG4RhdLVNbDQ"
           }
         },
         "gate": {
@@ -751,16 +751,16 @@
           "status": "locked",
           "basis": {
             "kind": "account_status_record",
-            "account_status_record_id": "ak:account_status_record:AfzbOplIikXqBS2ZXislPkimP4S8wma-PhReGuBdEaL0",
-            "status_record_digest": "sha256:a2467f3b7228761c1da45bc0ceb43083c60780bbae1d619830c92bfc8404b87a"
+            "account_status_record_id": "ak:account_status_record:AXphh7VgD3rAgt29A-YWN5ArAT411LaYErupP-2jEl-t",
+            "status_record_digest": "sha256:93910bc51c5735415e2e3ac9616eb7adee26881bc9661172bb941dc6fff11ab5"
           },
-          "basis_digest": "sha256:d5c2d289a7746ddf3bb55ff1d6827f1dbedfa6ddd23e859e2ba1395611dae696",
+          "basis_digest": "sha256:28b2dac5492ed69ebc2b9cbc4eefa48597d48a0b500420ac956ffd3fbaf222c6",
           "authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
           "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
           "issued_at": "2026-09-20T00:00:00.000Z",
           "expires_at": "2026-09-20T00:05:00.000Z",
           "proof": {
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..uYgpgnB6w4WDPJIHZ_owPTnv-HK6KkOSkrhNfe0Fu6lHBIQsqCYi4RjR5nXsZtzbHc7AnighkN0bc9oHu_GrAA"
+            "jws": "eyJhbGciOiJFZDI1NTE5In0.._BuwSlcKnHIV8q2cxzJqkl2Xdg1ZwnpBc13uQvUzHyGGOpDda9it8yFcgst-ADev7Vk7vexPr4NDtT4Gm9QxDA"
           }
         }
       },
@@ -771,7 +771,7 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
-          "binding_version": 1,
+          "binding_revision": 1,
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV"
         },
         "name": "successor_suspended",
@@ -783,17 +783,17 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 2,
           "status": "suspended",
           "issued_at": "2026-08-07T00:00:00.000Z",
-          "previous_account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
-          "account_status_record_id": "ak:account_status_record:AZd1x9IvzbKAaqTJ14_ynhl5uP-tP44d772yVRIh6O1M",
+          "previous_account_status_record_id": "ak:account_status_record:AY27Ah7U7kRxav7_fPE0uj24uIm1IAMg_-AbghZmvYlP",
+          "account_status_record_id": "ak:account_status_record:Aeftgsbg-KiRuJXAvT9xqd-NaCg_Scacs3ix16SAMDvN",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:9775c7d22fcdb2806aa4c9d78ff29e1979b8ffad3f8e1defbdb2551221e8ed4c",
+            "payload_digest": "sha256:e7ed82c6e0f8a891b895c0bd3f71a9df8d68283f49c69cb378b1d7a480303bcd",
             "created_at": "2026-08-07T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..jKbzFkrsOr2MtJYKKLsStjdy3EOQGvyqG2c6w3ffUwwbzKBJ6qN3x8gjoBwMys8kzqRcXisNzVV6QPUJuGyqAQ"
+            "signature": "VFaIzhNvlG9A2TsL7QCUBwWNeU_Esyb1GzzggkQpMcUDlgbP6oXT8TP06_Hh843b5d8I05wKpcnGzpi-gN4kBQ"
           }
         },
         "private_predecessor": {
@@ -804,16 +804,16 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 1,
           "status": "active",
           "issued_at": "2026-08-06T00:00:00.000Z",
-          "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
+          "account_status_record_id": "ak:account_status_record:AY27Ah7U7kRxav7_fPE0uj24uIm1IAMg_-AbghZmvYlP",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
+            "payload_digest": "sha256:8dbb021ed4ee44716afeff7cf134ba3db8b889b5200320ffe01b821666bd894f",
             "created_at": "2026-08-06T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..i2aTyC8b3LFSlh6G9_d_wFBM4pNnxmg5qjXeX3eWz7_jeKz1YGm3vttq0hEb7qgNMItKxnV-JsvDbCLzXftZDg"
+            "signature": "EnZkn-mwdZ1hNcetH1mF71xs28_JAfhoi4QbYt07TGxekSeK-cLlusaFA-q1GMocPpDwZpnmWqvG4RhdLVNbDQ"
           }
         },
         "gate": {
@@ -823,16 +823,16 @@
           "status": "suspended",
           "basis": {
             "kind": "account_status_record",
-            "account_status_record_id": "ak:account_status_record:AZd1x9IvzbKAaqTJ14_ynhl5uP-tP44d772yVRIh6O1M",
-            "status_record_digest": "sha256:d68ff8a1038e72c43499969a53e64720edea719935c5adaa3d1aa00c0079dbd3"
+            "account_status_record_id": "ak:account_status_record:Aeftgsbg-KiRuJXAvT9xqd-NaCg_Scacs3ix16SAMDvN",
+            "status_record_digest": "sha256:fd3da7dacf60fd03e5416fd82b12673e45c8d4b412ce7dd272a3c0fc4dc90fc8"
           },
-          "basis_digest": "sha256:ff42b9bd7397610f11424f5fc4fdfa1c00e9b21fc39ed1b31a8ae977b9802eb7",
+          "basis_digest": "sha256:a0e4e90e9b4ed39ec5c3b50d9dd594c7a8388e47198588b313973abf0114337a",
           "authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
           "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
           "issued_at": "2026-09-20T00:00:00.000Z",
           "expires_at": "2026-09-20T00:05:00.000Z",
           "proof": {
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..ZHoTknQdkR0QY4LFwjBHSE3jkBBAXhcFeDjDOlfzD6yyPp4okjKtelnrFQcsgi_fM4GyHL7aDK5s43JVfmXJAg"
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..-g4BxVo5btVatmRvyH8KVe6BsZyfp6fEmvd20nGQfQse_GhESqej4qvKSFwuzC-5hlqdLp6QU_LzHiamCiZoAQ"
           }
         }
       },
@@ -843,7 +843,7 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
-          "binding_version": 1,
+          "binding_revision": 1,
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV"
         },
         "name": "successor_deactivated",
@@ -855,17 +855,17 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 2,
           "status": "deactivated",
           "issued_at": "2026-08-07T00:00:00.000Z",
-          "previous_account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
-          "account_status_record_id": "ak:account_status_record:AWQEJUpv2RpGWsnqcRjbdUmg_KujLcrVMfDswmkykbQl",
+          "previous_account_status_record_id": "ak:account_status_record:AY27Ah7U7kRxav7_fPE0uj24uIm1IAMg_-AbghZmvYlP",
+          "account_status_record_id": "ak:account_status_record:AUtQ_nIvQuX_1kShaKuPn-XgFrrYQTBOzauUHMEo2AaX",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:6404254a6fd91a465ac9ea7118db7549a0fcaba32dcad531f0ecc2693291b425",
+            "payload_digest": "sha256:4b50fe722f42e5ffd644a168ab8f9fe5e016bad841304ecdab941cc128d80697",
             "created_at": "2026-08-07T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..Xa6DzyGaEZBWuYJFlGNG4oM8S9dmM5-VwBAlkycLYejA3uyeLSp5pLehSK-jgswOy2JG3RiRiASSP6QBU3q6DA"
+            "signature": "-flpqBmzRopmQOWFG8DOw-LptVWbrQQBQVp5IINOZyvp4NAyPWspsv9nDCt_53FX6HmxrNEnoEHJ_eItqaa_Dw"
           }
         },
         "private_predecessor": {
@@ -876,16 +876,16 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 1,
           "status": "active",
           "issued_at": "2026-08-06T00:00:00.000Z",
-          "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
+          "account_status_record_id": "ak:account_status_record:AY27Ah7U7kRxav7_fPE0uj24uIm1IAMg_-AbghZmvYlP",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
+            "payload_digest": "sha256:8dbb021ed4ee44716afeff7cf134ba3db8b889b5200320ffe01b821666bd894f",
             "created_at": "2026-08-06T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..i2aTyC8b3LFSlh6G9_d_wFBM4pNnxmg5qjXeX3eWz7_jeKz1YGm3vttq0hEb7qgNMItKxnV-JsvDbCLzXftZDg"
+            "signature": "EnZkn-mwdZ1hNcetH1mF71xs28_JAfhoi4QbYt07TGxekSeK-cLlusaFA-q1GMocPpDwZpnmWqvG4RhdLVNbDQ"
           }
         },
         "gate": {
@@ -895,16 +895,16 @@
           "status": "deactivated",
           "basis": {
             "kind": "account_status_record",
-            "account_status_record_id": "ak:account_status_record:AWQEJUpv2RpGWsnqcRjbdUmg_KujLcrVMfDswmkykbQl",
-            "status_record_digest": "sha256:7730761e06c8f61c3bb91fd590c7903d3d2c989a5c20dfd30d79956dcf0d2958"
+            "account_status_record_id": "ak:account_status_record:AUtQ_nIvQuX_1kShaKuPn-XgFrrYQTBOzauUHMEo2AaX",
+            "status_record_digest": "sha256:8f52375766f44d2eaaf9d96fe1f068c46b66bc8f4e371dabb7c02e2897a8f30c"
           },
-          "basis_digest": "sha256:740cbb305ace022123daa2c83766aae4bcc7b3176a9bc9bf5308f26cdd33be31",
+          "basis_digest": "sha256:16b9d6d0ff8bfd24092b7cceb71f6fe1f46cdfe1e88ed86984ae3fbf666c5791",
           "authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
           "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
           "issued_at": "2026-09-20T00:00:00.000Z",
           "expires_at": "2026-09-20T00:05:00.000Z",
           "proof": {
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..Q0im6W__4kYoX9WbZdbV5AmlC5sAaJ2JgxhloCYO5TDgroLgvNZCfRnSRjJMCIidLCopfq4PVpGpIToL4GeZDg"
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..KeaOwPA-ieFLFbMiYAgwEqwFGTP6Xwyc66VOPWfqdc0HqrGF2k5RHlHhWN_fSvKHgtCP16pYbTu2DbDoGYWSDg"
           }
         }
       },
@@ -915,7 +915,7 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
-          "binding_version": 1,
+          "binding_revision": 1,
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV"
         },
         "name": "successor_erasure_pending",
@@ -927,17 +927,17 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 2,
           "status": "erasure_pending",
           "issued_at": "2026-08-07T00:00:00.000Z",
-          "previous_account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
-          "account_status_record_id": "ak:account_status_record:Aa_rdyZjERiVFxnuOsTCAr-arSsXxFkC_vQRihz7tMJf",
+          "previous_account_status_record_id": "ak:account_status_record:AY27Ah7U7kRxav7_fPE0uj24uIm1IAMg_-AbghZmvYlP",
+          "account_status_record_id": "ak:account_status_record:AZ1N3ovTd9y-DL6-sFuShniAM4Q7pu_x021n_WuaG9uf",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:afeb7726631118951719ee3ac4c202bf9aad2b17c45902fef4118a1cfbb4c25f",
+            "payload_digest": "sha256:9d4dde8bd377dcbe0cbebeb05b9286788033843ba6eff1d36d67fd6b9a1bdb9f",
             "created_at": "2026-08-07T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..xiGmtdO_PVPW6VQ7BsUo2dtNgQlHDItMd8MATyM2oxVxlqzLYq2UjdX5fU405ep3nKTU_HXBrHrZ56C5r_URDg"
+            "signature": "cuhOuWENIlWmSFO5TCeZkmfdDnoujKYSWFpRmGk9Bq1qekfhwKC1ieuLgBJEzjSxUG89M4e0V9fnySPQt5seBw"
           }
         },
         "private_predecessor": {
@@ -948,16 +948,16 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 1,
           "status": "active",
           "issued_at": "2026-08-06T00:00:00.000Z",
-          "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
+          "account_status_record_id": "ak:account_status_record:AY27Ah7U7kRxav7_fPE0uj24uIm1IAMg_-AbghZmvYlP",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
+            "payload_digest": "sha256:8dbb021ed4ee44716afeff7cf134ba3db8b889b5200320ffe01b821666bd894f",
             "created_at": "2026-08-06T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..i2aTyC8b3LFSlh6G9_d_wFBM4pNnxmg5qjXeX3eWz7_jeKz1YGm3vttq0hEb7qgNMItKxnV-JsvDbCLzXftZDg"
+            "signature": "EnZkn-mwdZ1hNcetH1mF71xs28_JAfhoi4QbYt07TGxekSeK-cLlusaFA-q1GMocPpDwZpnmWqvG4RhdLVNbDQ"
           }
         },
         "gate": {
@@ -967,16 +967,16 @@
           "status": "erasure_pending",
           "basis": {
             "kind": "account_status_record",
-            "account_status_record_id": "ak:account_status_record:Aa_rdyZjERiVFxnuOsTCAr-arSsXxFkC_vQRihz7tMJf",
-            "status_record_digest": "sha256:cc6d35e6f2625ab848c29e5d8e34bd40cd5ae0aafd44d98406e1d960bd638776"
+            "account_status_record_id": "ak:account_status_record:AZ1N3ovTd9y-DL6-sFuShniAM4Q7pu_x021n_WuaG9uf",
+            "status_record_digest": "sha256:45865ed9ebcc259b500716bf55f188f05064c6334bbc420a8b527b8a0bb3c862"
           },
-          "basis_digest": "sha256:bae5a6a3924959dcce6796b2320d24afc937c596c93c9d82070ce091bac46fad",
+          "basis_digest": "sha256:0a787f7a5ac0d1a6e556fe2ddc1bf2d22ab28777dd87ee96b6711549283370ac",
           "authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
           "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
           "issued_at": "2026-09-20T00:00:00.000Z",
           "expires_at": "2026-09-20T00:05:00.000Z",
           "proof": {
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..Ft0eytUdJNRsXNazmmLqb8xmGA5PoAmgDIb6oN4XhuuzsMpaZO9m-KExbGB9W5scB4hA4q7JOoqUqDVrujRMBA"
+            "jws": "eyJhbGciOiJFZDI1NTE5In0..cTYV5JumS8BpVFmXecd4fST9NCwsSpZkRoIppily9eMKgMX4zm4S6gIiWOO_T9_pXt1N8b4_WnXQpjqf_NTdBw"
           }
         }
       }
@@ -990,7 +990,7 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
-          "binding_version": 1,
+          "binding_revision": 1,
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV"
         },
         "head": null,
@@ -1005,7 +1005,7 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
-          "binding_version": 1,
+          "binding_revision": 1,
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV"
         },
         "head": null,
@@ -1020,7 +1020,7 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
-          "binding_version": 1,
+          "binding_revision": 1,
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV"
         },
         "head": {
@@ -1031,16 +1031,16 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 1,
           "status": "active",
           "issued_at": "2026-08-06T00:00:00.000Z",
-          "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
+          "account_status_record_id": "ak:account_status_record:AY27Ah7U7kRxav7_fPE0uj24uIm1IAMg_-AbghZmvYlP",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
+            "payload_digest": "sha256:8dbb021ed4ee44716afeff7cf134ba3db8b889b5200320ffe01b821666bd894f",
             "created_at": "2026-08-06T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..i2aTyC8b3LFSlh6G9_d_wFBM4pNnxmg5qjXeX3eWz7_jeKz1YGm3vttq0hEb7qgNMItKxnV-JsvDbCLzXftZDg"
+            "signature": "EnZkn-mwdZ1hNcetH1mF71xs28_JAfhoi4QbYt07TGxekSeK-cLlusaFA-q1GMocPpDwZpnmWqvG4RhdLVNbDQ"
           }
         },
         "user_active": true,
@@ -1054,7 +1054,7 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
-          "binding_version": 1,
+          "binding_revision": 1,
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV"
         },
         "head": {
@@ -1065,17 +1065,17 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 3,
           "status": "active",
           "issued_at": "2026-08-08T00:00:00.000Z",
-          "previous_account_status_record_id": "ak:account_status_record:AfzbOplIikXqBS2ZXislPkimP4S8wma-PhReGuBdEaL0",
-          "account_status_record_id": "ak:account_status_record:AYmnVwPHDvNzB4mhNgaY6HQk5uAAWt4qVgPy-mFr33WY",
+          "previous_account_status_record_id": "ak:account_status_record:AXphh7VgD3rAgt29A-YWN5ArAT411LaYErupP-2jEl-t",
+          "account_status_record_id": "ak:account_status_record:Afpu4yvYHsXuUINGTBPXnZDa4HwDMuJDjoNUhRbouauY",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:89a75703c70ef3730789a1360698e87424e6e0005ade2a5603f2fa616bdf7598",
+            "payload_digest": "sha256:fa6ee32bd81ec5ee5083464c13d79d90dae07c0332e2438e83548516e8b9ab98",
             "created_at": "2026-08-08T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..rC1QvHKbwdfpRk-YpIot1i1De7PW1bGG9Max8I_dcuMnDa_O0Lnl5QpEOsQhSotMX9TYDFK5vZpxRjLn03LhBg"
+            "signature": "vyfKoKW0wj_M7o0WNx_9hDxOZnNSQgt5YGprnpnZJZo7bClRrJ6V3MoD3OXXeNTAG0BN8iURezRQfu_7pY5dBA"
           }
         },
         "user_active": true,
@@ -1089,7 +1089,7 @@
             "station_id": "ak:did_core:webvh:zOtherStation"
           },
           "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
-          "binding_version": 1,
+          "binding_revision": 1,
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV"
         },
         "head": {
@@ -1100,16 +1100,16 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 1,
           "status": "active",
           "issued_at": "2026-08-06T00:00:00.000Z",
-          "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
+          "account_status_record_id": "ak:account_status_record:AY27Ah7U7kRxav7_fPE0uj24uIm1IAMg_-AbghZmvYlP",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
+            "payload_digest": "sha256:8dbb021ed4ee44716afeff7cf134ba3db8b889b5200320ffe01b821666bd894f",
             "created_at": "2026-08-06T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..i2aTyC8b3LFSlh6G9_d_wFBM4pNnxmg5qjXeX3eWz7_jeKz1YGm3vttq0hEb7qgNMItKxnV-JsvDbCLzXftZDg"
+            "signature": "EnZkn-mwdZ1hNcetH1mF71xs28_JAfhoi4QbYt07TGxekSeK-cLlusaFA-q1GMocPpDwZpnmWqvG4RhdLVNbDQ"
           }
         },
         "user_active": true,
@@ -1123,7 +1123,7 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "account_authority_id": "different_private_coordinate",
-          "binding_version": 1,
+          "binding_revision": 1,
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV"
         },
         "head": {
@@ -1134,30 +1134,30 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 1,
           "status": "active",
           "issued_at": "2026-08-06T00:00:00.000Z",
-          "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
+          "account_status_record_id": "ak:account_status_record:AY27Ah7U7kRxav7_fPE0uj24uIm1IAMg_-AbghZmvYlP",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
+            "payload_digest": "sha256:8dbb021ed4ee44716afeff7cf134ba3db8b889b5200320ffe01b821666bd894f",
             "created_at": "2026-08-06T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..i2aTyC8b3LFSlh6G9_d_wFBM4pNnxmg5qjXeX3eWz7_jeKz1YGm3vttq0hEb7qgNMItKxnV-JsvDbCLzXftZDg"
+            "signature": "EnZkn-mwdZ1hNcetH1mF71xs28_JAfhoi4QbYt07TGxekSeK-cLlusaFA-q1GMocPpDwZpnmWqvG4RhdLVNbDQ"
           }
         },
         "user_active": true,
         "allowed": false
       },
       {
-        "name": "wrong_binding_version",
+        "name": "wrong_binding_revision",
         "binding": {
           "account_id": {
             "principal_id": "ak:did_core:webvh:z6mkfixture",
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
-          "binding_version": 2,
+          "binding_revision": 2,
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV"
         },
         "head": {
@@ -1168,16 +1168,16 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 1,
           "status": "active",
           "issued_at": "2026-08-06T00:00:00.000Z",
-          "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
+          "account_status_record_id": "ak:account_status_record:AY27Ah7U7kRxav7_fPE0uj24uIm1IAMg_-AbghZmvYlP",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
+            "payload_digest": "sha256:8dbb021ed4ee44716afeff7cf134ba3db8b889b5200320ffe01b821666bd894f",
             "created_at": "2026-08-06T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..i2aTyC8b3LFSlh6G9_d_wFBM4pNnxmg5qjXeX3eWz7_jeKz1YGm3vttq0hEb7qgNMItKxnV-JsvDbCLzXftZDg"
+            "signature": "EnZkn-mwdZ1hNcetH1mF71xs28_JAfhoi4QbYt07TGxekSeK-cLlusaFA-q1GMocPpDwZpnmWqvG4RhdLVNbDQ"
           }
         },
         "user_active": true,
@@ -1191,7 +1191,7 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
-          "binding_version": 1,
+          "binding_revision": 1,
           "principal_control_realm_id": "different_private_coordinate"
         },
         "head": {
@@ -1202,16 +1202,16 @@
             "station_id": "ak:did_core:webvh:z6mkfixtureaccountauthority"
           },
           "principal_control_realm_id": "ak:realm:AcQajqaKFvyDoMpqpSlBvMh0d4gheZsVPhbHaTlqXtkV",
-          "binding_version": 1,
+          "binding_revision": 1,
           "status_sequence": 1,
           "status": "active",
           "issued_at": "2026-08-06T00:00:00.000Z",
-          "account_status_record_id": "ak:account_status_record:AadtiJj4cNLTneOtjuseQWMBl21IZiNuK9A2J1npsKve",
+          "account_status_record_id": "ak:account_status_record:AY27Ah7U7kRxav7_fPE0uj24uIm1IAMg_-AbghZmvYlP",
           "proof": {
             "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
-            "payload_digest": "sha256:a76d8898f870d2d39de3ad8eeb1e416301976d4866236e2bd0362759e9b0abde",
+            "payload_digest": "sha256:8dbb021ed4ee44716afeff7cf134ba3db8b889b5200320ffe01b821666bd894f",
             "created_at": "2026-08-06T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..i2aTyC8b3LFSlh6G9_d_wFBM4pNnxmg5qjXeX3eWz7_jeKz1YGm3vttq0hEb7qgNMItKxnV-JsvDbCLzXftZDg"
+            "signature": "EnZkn-mwdZ1hNcetH1mF71xs28_JAfhoi4QbYt07TGxekSeK-cLlusaFA-q1GMocPpDwZpnmWqvG4RhdLVNbDQ"
           }
         },
         "user_active": true,
@@ -1224,7 +1224,7 @@
     "before_public_key": "G6QHW3fJ4_s-zeFc2vUiHzwQNz5iP3sOHvdjZrCvcTc",
     "after_public_key": "SAdaWX5yGhVuLgeZ3lzAxTJNxufq8c3UYlCGjsUyFd0",
     "binding": {
-      "payload_digest": "sha256:22d50fe7040a963964eec44b5f2e16aaceffb8b06a2cfc3c59ce017ead5d84e2",
+      "payload_digest": "sha256:e59492a2ef8b61068cb03a7604020e98ae38f6c3b2e2b3f5eb0197435c80eeb1",
       "verification_method": "did:web:receiver.example#station",
       "created_at": "2026-08-09T00:00:00.000Z",
       "context": "ak.account_status_replication_receipt_proof.v1"
@@ -1234,29 +1234,29 @@
         "principal_id": "ak:did_core:webvh:z6mkfixture",
         "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
       },
-      "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+      "account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
       "status_sequence": 3,
       "propagation_state": "not_required",
       "status": "accepted",
-      "current_account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+      "current_account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
       "current_status_sequence": 3,
       "receipt": {
         "account_id": {
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
         },
-        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+        "account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
         "status_sequence": 3,
         "receipt_id": "ak:receipt:01904100-0000-7000-8000-000000000035",
         "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
         "receiver_id": "ak:did_core:web:receiver.example",
         "accepted_at": "2026-08-09T00:00:00.000Z",
-        "record_digest": "sha256:fd3e9396e3fae04f8cd853e14608a8de6ac946cdcff41b2d5fdbf413053372c2",
+        "record_digest": "sha256:a1e51f1e7e84192d69ef433ee46ea2820960d0032104622c337f8167d95efe51",
         "proof": {
-          "payload_digest": "sha256:22d50fe7040a963964eec44b5f2e16aaceffb8b06a2cfc3c59ce017ead5d84e2",
+          "payload_digest": "sha256:e59492a2ef8b61068cb03a7604020e98ae38f6c3b2e2b3f5eb0197435c80eeb1",
           "verification_method": "did:web:receiver.example#station",
           "created_at": "2026-08-09T00:00:00.000Z",
-          "jws": "eyJhbGciOiJFZDI1NTE5In0..leo_6cELbD02pzDnGRlfQthQKTqx47A38Bia8pbCs6oJsaSruYeS3D80szE0EX3SyV1Syg2GUKKsC6wC6LrIDQ"
+          "signature": "XUSZm6rzf5EcKX0O8LuH7kqvSngUNGIAp74HjKbEFG0ROTMBiDHjdVhcxLt7YiU57GXOdz2MJc51S4xA9gckBA"
         }
       }
     },
@@ -1265,29 +1265,29 @@
         "principal_id": "ak:did_core:webvh:z6mkfixture",
         "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
       },
-      "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+      "account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
       "status_sequence": 3,
       "propagation_state": "not_required",
       "status": "duplicate",
-      "current_account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+      "current_account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
       "current_status_sequence": 3,
       "receipt": {
         "account_id": {
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
         },
-        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+        "account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
         "status_sequence": 3,
         "receipt_id": "ak:receipt:01904100-0000-7000-8000-000000000035",
         "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
         "receiver_id": "ak:did_core:web:receiver.example",
         "accepted_at": "2026-08-09T00:00:00.000Z",
-        "record_digest": "sha256:fd3e9396e3fae04f8cd853e14608a8de6ac946cdcff41b2d5fdbf413053372c2",
+        "record_digest": "sha256:a1e51f1e7e84192d69ef433ee46ea2820960d0032104622c337f8167d95efe51",
         "proof": {
-          "payload_digest": "sha256:22d50fe7040a963964eec44b5f2e16aaceffb8b06a2cfc3c59ce017ead5d84e2",
+          "payload_digest": "sha256:e59492a2ef8b61068cb03a7604020e98ae38f6c3b2e2b3f5eb0197435c80eeb1",
           "verification_method": "did:web:receiver.example#station",
           "created_at": "2026-08-09T00:00:00.000Z",
-          "jws": "eyJhbGciOiJFZDI1NTE5In0..leo_6cELbD02pzDnGRlfQthQKTqx47A38Bia8pbCs6oJsaSruYeS3D80szE0EX3SyV1Syg2GUKKsC6wC6LrIDQ"
+          "signature": "XUSZm6rzf5EcKX0O8LuH7kqvSngUNGIAp74HjKbEFG0ROTMBiDHjdVhcxLt7YiU57GXOdz2MJc51S4xA9gckBA"
         }
       }
     },
@@ -1296,7 +1296,7 @@
         "principal_id": "ak:did_core:webvh:z6mkfixture",
         "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
       },
-      "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+      "account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
       "status_sequence": 3,
       "propagation_state": "not_required",
       "status": "dependency_missing",
@@ -1307,13 +1307,13 @@
         "principal_id": "ak:did_core:webvh:z6mkfixture",
         "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
       },
-      "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+      "account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
       "status_sequence": 3,
       "propagation_state": "not_required",
       "status": "dependency_missing",
       "required_status_sequence": 2,
       "current_status_sequence": 1,
-      "current_account_status_record_id": "ak:account_status_record:AevKMpxGBwjiUixBioEIiY9xwVKApdKvgZ6q9VaNtw6-"
+      "current_account_status_record_id": "ak:account_status_record:AWpiC8aS33r2KTO3bK5B7z-ndLz8aF3J0FuSgUzPtskh"
     },
     "invalid_cases": [
       {
@@ -1321,7 +1321,7 @@
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
         },
-        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+        "account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
         "status_sequence": 3,
         "propagation_state": "not_required",
         "status": "accepted"
@@ -1331,7 +1331,7 @@
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
         },
-        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+        "account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
         "status_sequence": 3,
         "propagation_state": "not_required",
         "status": "duplicate"
@@ -1341,7 +1341,7 @@
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
         },
-        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+        "account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
         "status_sequence": 3,
         "propagation_state": "not_required",
         "status": "dependency_missing",
@@ -1351,18 +1351,18 @@
             "principal_id": "ak:did_core:webvh:z6mkfixture",
             "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
           },
-          "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+          "account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
           "status_sequence": 3,
           "receipt_id": "ak:receipt:01904100-0000-7000-8000-000000000035",
           "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
           "receiver_id": "ak:did_core:web:receiver.example",
           "accepted_at": "2026-08-09T00:00:00.000Z",
-          "record_digest": "sha256:fd3e9396e3fae04f8cd853e14608a8de6ac946cdcff41b2d5fdbf413053372c2",
+          "record_digest": "sha256:a1e51f1e7e84192d69ef433ee46ea2820960d0032104622c337f8167d95efe51",
           "proof": {
-            "payload_digest": "sha256:22d50fe7040a963964eec44b5f2e16aaceffb8b06a2cfc3c59ce017ead5d84e2",
+            "payload_digest": "sha256:e59492a2ef8b61068cb03a7604020e98ae38f6c3b2e2b3f5eb0197435c80eeb1",
             "verification_method": "did:web:receiver.example#station",
             "created_at": "2026-08-09T00:00:00.000Z",
-            "jws": "eyJhbGciOiJFZDI1NTE5In0..leo_6cELbD02pzDnGRlfQthQKTqx47A38Bia8pbCs6oJsaSruYeS3D80szE0EX3SyV1Syg2GUKKsC6wC6LrIDQ"
+            "signature": "XUSZm6rzf5EcKX0O8LuH7kqvSngUNGIAp74HjKbEFG0ROTMBiDHjdVhcxLt7YiU57GXOdz2MJc51S4xA9gckBA"
           }
         }
       },
@@ -1371,7 +1371,7 @@
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
         },
-        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+        "account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
         "status_sequence": 3,
         "propagation_state": "not_required",
         "status": "dependency_missing",
@@ -1383,7 +1383,7 @@
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
         },
-        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+        "account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
         "status_sequence": 3,
         "propagation_state": "not_required",
         "status": "dependency_missing",
@@ -1394,13 +1394,13 @@
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
         },
-        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+        "account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
         "status_sequence": 3,
         "propagation_state": "not_required",
         "status": "dependency_missing",
         "required_status_sequence": 2,
         "current_status_sequence": 1,
-        "current_account_status_record_id": "ak:account_status_record:AevKMpxGBwjiUixBioEIiY9xwVKApdKvgZ6q9VaNtw6-",
+        "current_account_status_record_id": "ak:account_status_record:AWpiC8aS33r2KTO3bK5B7z-ndLz8aF3J0FuSgUzPtskh",
         "pending_destination_count": 0
       },
       {
@@ -1408,20 +1408,20 @@
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
         },
-        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+        "account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
         "status_sequence": 3,
         "propagation_state": "scheduled",
         "status": "dependency_missing",
         "required_status_sequence": 2,
         "current_status_sequence": 1,
-        "current_account_status_record_id": "ak:account_status_record:AevKMpxGBwjiUixBioEIiY9xwVKApdKvgZ6q9VaNtw6-"
+        "current_account_status_record_id": "ak:account_status_record:AWpiC8aS33r2KTO3bK5B7z-ndLz8aF3J0FuSgUzPtskh"
       },
       {
         "account_id": {
           "principal_id": "ak:did_core:webvh:z6mkfixture",
           "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
         },
-        "account_status_record_id": "ak:account_status_record:ASiEDcNePhVRAa5YRa1_9AsuAacEXPp7kNFEaHnmNOi7",
+        "account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
         "status_sequence": 1,
         "propagation_state": "not_required",
         "status": "dependency_missing",

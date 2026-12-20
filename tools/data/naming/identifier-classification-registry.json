@@ -37,9 +37,9 @@
       "name": "admission_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "opaque_correlation",
-      "occurrences": 5,
-      "example_path": "authority-commit-operations.schema.json#/$defs/membership_compensation_delegation_core/properties/admission_id",
-      "reason": "Exact semantic scope and actual authority are defined by string-profiles.schema.json#/$defs/membership_admission_handle. One failed-join admission lifecycle, scoped by its exact source and destination Realm, subject Account and covered join Event/StreamCommit. The handle only correlates the delegation, terminal certificate and one-use compensation binding. Authority remains the verified executor, signed delegation, terminal evidence and current membership cut; the handle alone grants no authority and never replaces Event identity or deduplication."
+      "occurrences": 2,
+      "example_path": "keypackage-operations.schema.json#/$defs/mls_join_reservation/allOf/0/then/properties/admission_id",
+      "reason": "Bounded opaque admission coordinate scoped to the enclosing call invitation or media handshake; it carries no standalone authority outside the verified invitation/admission proof."
     },
     {
       "name": "agent_key_id",
@@ -197,7 +197,7 @@
       "name": "device_pairing_request_id",
       "terminal_signature": "[[\"pattern\", \"^device_pairing_request:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$\"]]",
       "category": "opaque_correlation",
-      "occurrences": 6,
+      "occurrences": 4,
       "example_path": "agent-operations.schema.json#/$defs/account_device_pair_request_body/properties/device_pairing_request_id",
       "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },
@@ -232,6 +232,22 @@
       "occurrences": 1,
       "example_path": "mimi-interop.schema.json#/$defs/provider_directory_endpoint/properties/endpoint_id",
       "reason": "MIMI / Matrix interop identifier retained verbatim from the external provider surface."
+    },
+    {
+      "name": "entry_id",
+      "terminal_signature": "[[\"pattern\", \"^ak:invite:[A-Za-z0-9_-]{44}$\"], [\"pattern\", \"^sha256:[0-9a-f]{64}$\"]]",
+      "category": "typed_object_id",
+      "occurrences": 2,
+      "example_path": "account-data-operations.schema.json#/$defs/station_cas_entry_dismiss_request_body/properties/entry_id",
+      "reason": "Discriminated station_cas entry selector: typed ak:invite: object ID on ak.account.invite_delivery or SHA-256 quarantine entry digest on ak.account.holder_quarantine."
+    },
+    {
+      "name": "entry_id",
+      "terminal_signature": "[[\"pattern\", \"^sha256:[0-9a-f]{64}$\"]]",
+      "category": "opaque_correlation",
+      "occurrences": 1,
+      "example_path": "account-data-operations.schema.json#/$defs/station_cas_entry_dismiss_request_body/allOf/0/then/properties/entry_id",
+      "reason": "Refinement branch constraining station_cas entry_id to the SHA-256 entry_digest when account_data_key is ak.account.holder_quarantine."
     },
     {
       "name": "epoch_id",
@@ -442,6 +458,14 @@
       "reason": "MIMI / Matrix interop identifier retained verbatim from the external provider surface."
     },
     {
+      "name": "push_route_id",
+      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"], [\"type\", \"\\\"string\\\"\"]]",
+      "category": "document_local_symbol",
+      "occurrences": 2,
+      "example_path": "account-data-operations.schema.json#/$defs/actor_private_submit_conflict_response_body/oneOf/2/properties/push_route_id",
+      "reason": "Device-local push route channel identifier matching payload.push_route (disjoint from the ak: typed-ID namespace); scoped to the owning (account_id, device_id) installation."
+    },
+    {
       "name": "recording_id",
       "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9._-]{1,128}$\"]]",
       "category": "external_system_identifier",
@@ -461,7 +485,7 @@
       "name": "registration_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)[A-Za-z0-9._~-]{22,128}$\"]]",
       "category": "opaque_correlation",
-      "occurrences": 5,
+      "occurrences": 7,
       "example_path": "push-operations.schema.json#/$defs/push_register_device_response_body/properties/registration_id",
       "reason": "High-entropy pairwise handle used to address one immutable Station-to-Gateway registration; the authenticated source tenant and stored record, not the handle alone, carry authority."
     },
@@ -477,9 +501,17 @@
       "name": "request_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"], [\"type\", \"\\\"string\\\"\"]]",
       "category": "opaque_correlation",
-      "occurrences": 4,
+      "occurrences": 7,
       "example_path": "event-payload.schema.json#/$defs/agent_action_approve_payload/properties/request_id",
       "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
+    },
+    {
+      "name": "revoked_keypackage_ids",
+      "terminal_signature": "[[\"pattern\", \"^sha256:[0-9a-f]{64}$\"]]",
+      "category": "opaque_correlation",
+      "occurrences": 1,
+      "example_path": "keypackage-operations.schema.json#/$defs/keypackages_revoke_response_body/properties/revoked_keypackage_ids",
+      "reason": "Array of SHA-256 digests of raw RFC 9420 MLS KeyPackage TLS bytes being revoked or confirmed disposed on the home/claim Station."
     },
     {
       "name": "revokes_statement_id",
