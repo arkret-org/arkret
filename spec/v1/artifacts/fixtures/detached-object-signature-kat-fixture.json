@@ -612,7 +612,7 @@
       "producer_proof": {
         "verification_method": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net#ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbc",
         "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "NLYJQtc6mffnG68Nm_qpM6LxDLGKyc6ya4c9jtBsWZZBQEFi6cyPPNeBHZk29ywW_MzhjnvysGUfomHD_08MDQ"
+        "signature": "p-aZ9FAAqnf_x2QG8otkEK37BRElkUhT918rbVWMxCAHVDIUJasMJJpytzJmlj8HdqTCvyUpCAdZzDSWqF0lDA"
       }
     },
     "acceptance": {
@@ -1191,7 +1191,7 @@
             "producer_proof": {
               "verification_method": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net#ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbc",
               "created_at": "2026-09-20T00:00:00.000Z",
-              "signature": "NLYJQtc6mffnG68Nm_qpM6LxDLGKyc6ya4c9jtBsWZZBQEFi6cyPPNeBHZk29ywW_MzhjnvysGUfomHD_08MDQ"
+              "signature": "p-aZ9FAAqnf_x2QG8otkEK37BRElkUhT918rbVWMxCAHVDIUJasMJJpytzJmlj8HdqTCvyUpCAdZzDSWqF0lDA"
             }
           }
         },
@@ -1320,7 +1320,7 @@
             "producer_proof": {
               "verification_method": "did:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C:alice.example.net#ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbc",
               "created_at": "2026-09-20T00:00:00.000Z",
-              "signature": "NLYJQtc6mffnG68Nm_qpM6LxDLGKyc6ya4c9jtBsWZZBQEFi6cyPPNeBHZk29ywW_MzhjnvysGUfomHD_08MDQ"
+              "signature": "p-aZ9FAAqnf_x2QG8otkEK37BRElkUhT918rbVWMxCAHVDIUJasMJJpytzJmlj8HdqTCvyUpCAdZzDSWqF0lDA"
             }
           }
         },
@@ -1411,9 +1411,9 @@
           }
         }
       },
-      "stable_business_digest": "sha256:dd328fb93c46c3793421bb493a71639e3f36d6be9168c6c2d1b81ef1e322379b",
-      "full_http_body_digest": "sha256:7bc3b022e2080f5e9694cc7ab2f02dd2d59017c497350d0bfa58edabe76163cb",
-      "fresh_full_http_body_digest": "sha256:f912ab50d93d477a78cc766673fd244b408f3f6a8a7a2031d9a76e04d3a13594",
+      "stable_business_digest": "sha256:9af08ecc3fa2d4fb15cbb37ed10941f28f4e63fb2eb0aeafb048da3dd403f8b6",
+      "full_http_body_digest": "sha256:6484a8af4d1d3ce7ce39d55d24bf0c009a7c01c709a32f856c219b2d1453d996",
+      "fresh_full_http_body_digest": "sha256:ee12317a47cfdf88d516371835ba3a9d096858dfdb6554b9954543513634b8f6",
       "cases": [
         {
           "name": "original_source",

@@ -16,7 +16,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from tools.generators.regenerate_agent_authority_evidence_fixture import BIRTH_MULTIBASE, sign_birth, sign_detached_jws, KEY_B_SEED
+from tools.generators.regenerate_agent_authority_evidence_fixture import BIRTH_MULTIBASE, sign_birth
+from tools.generators.regenerate_detached_object_signature_kat import KEY_B_SEED
 
 ARTIFACTS = ROOT / "spec/v1/artifacts"
 FIXTURES = ARTIFACTS / "fixtures"
@@ -286,18 +287,17 @@ def main() -> None:
         "payload_digest": payload_digest,
         **{k: proof[k] for k in ("verification_method", "created_at")},
     }
+    # This disclosure uses a raw Ed25519 signature over the canonical binding.
+    message = canonical(binding).encode()
+    key = Ed25519PrivateKey.from_private_bytes(KEY_B_SEED)
+    raw = key.sign(message)
     disclosure["proofs"] = [{
         "verification_method": proof["verification_method"],
         "created_at": proof["created_at"],
-        "jws": sign_detached_jws(KEY_B_SEED, canonical(binding).encode()),
+        "signature": base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii"),
     }]
     documents["agent-vectors-fixture.json"] = agent
-    # Rebuild independently of the descriptor interpreter. This KAT refers to the
-    # actual disclosure and locks its original JWS, not an unrelated raw signature.
-    protected, _, signature = disclosure["proofs"][0]["jws"].split(".")
-    message = protected.encode("ascii") + b"." + base64.urlsafe_b64encode(canonical(binding).encode()).rstrip(b"=")
-    public = Ed25519PrivateKey.from_private_bytes(KEY_B_SEED).public_key()
-    raw = base64.urlsafe_b64decode(signature + "==")
+    public = key.public_key()
     public.verify(raw, message)
     filename = "crypto-signature-fixture.json"
     crypto = json.loads((FIXTURES / filename).read_text(encoding="utf-8"))

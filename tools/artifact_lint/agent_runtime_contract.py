@@ -292,8 +292,9 @@ def check_agent_authority_evidence_fixture(lint: Lint) -> None:
                    "event_digest": recomputed, "verification_method": proof["verification_method"],
                    "created_at": proof["created_at"]}
         try:
-            sig_token = proof["jws"] if "jws" in proof else "eyJhbGciOiJFZDI1NTE5In0.." + proof["signature"]
-            verify_jws(role, sig_token, jcs(message))
+            require("jws" not in proof and "signature" in proof, "illegal_event_proof_carrier")
+            key = Ed25519PublicKey.from_public_bytes(decode(fixture[role]["public_key"]))
+            key.verify(decode(proof["signature"]), jcs(message))
         except InvalidSignature as error:
             raise ValueError("producer_signature_invalid") from error
 

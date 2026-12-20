@@ -2335,7 +2335,7 @@
     },
     "mls_join_timeout_compensation": {
       "type": "object",
-      "description": "G-escrowed pre-signed MLS join timeout compensation (ak.mls_join_timeout_compensation.v1) signed by the joiner/committer device over UTF8('ak.mls_join_timeout_compensation.v1\\n') || RFC8785_JCS({realm_id, join_commit_id, allocated_leaf_index, keypackage_ref, claim_id, remove_proposal_or_commit_digest, expires_at}). Escrowed at the current governance Station G under join_commit_id (J), mutually exclusive with a winning Add Commit, and migrated across G0 -> G1 RealmAuthorityHandoff.",
+      "description": "G-escrowed pre-signed MLS join timeout compensation (ak.mls_join_timeout_compensation.v1) signed by the joiner/committer device over UTF8('ak.mls_join_timeout_compensation.v1\\n') || RFC8785_JCS({realm_id, join_commit_id, allocated_leaf_index, keypackage_ref, claim_id, remove_proposal_or_commit_digest, expires_at, verification_method}). Escrowed at the current governance Station G under join_commit_id (J), mutually exclusive with a winning Add Commit, and migrated across G0 -> G1 RealmAuthorityHandoff.",
       "required": [
         "realm_id",
         "join_commit_id",

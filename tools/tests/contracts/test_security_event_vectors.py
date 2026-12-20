@@ -24,12 +24,11 @@ def verify_event(event, public):
     proof = event["producer_proof"]
     if "jws" in proof or "signature" not in proof:
         raise ValueError("Ed25519 carrier bijection")
-    header = "eyJhbGciOiJFZDI1NTE5In0"
     signature = proof["signature"]
     binding = {"context": "ak.event_proof.v1", "actor_id": event["actor_id"],
                "event_digest": "sha256:" + digest.hex(), "created_at": proof["created_at"],
                "verification_method": proof["verification_method"]}
-    public.verify(unb64(signature), (header + "." + b64(canonical(binding))).encode())
+    public.verify(unb64(signature), canonical(binding))
     return identity
 
 

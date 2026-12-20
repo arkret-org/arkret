@@ -110,7 +110,39 @@ def sign_mldsa65(vector: dict[str, Any], binding: bytes) -> tuple[bytes, bytes]:
     return public_raw, signature_raw
 
 
+def refresh_event_proofs(cases: list[dict[str, Any]]) -> None:
+    """Reproduce registered Event proofs from the published test seeds only."""
+    from tools.generators.lib.transcript import pointer
+    from tools.generators.regenerate_detached_object_signature_kat import KEY_A_SEED, KEY_B_SEED
+
+    keys = [ed25519.Ed25519PrivateKey.from_private_bytes(seed)
+            for seed in (KEY_A_SEED, KEY_B_SEED, bytes([3]) * 32)]
+    by_public = {key.public_key().public_bytes_raw().hex(): key for key in keys}
+    for row in cases:
+        if "source" in row:
+            source, fragment = row["source"].split("#")
+            obj = pointer(json.loads((FIXTURE.parent.parent / source).read_text(encoding="utf-8")), fragment)
+            actor = obj.get("actor_id") or {"kind": "account", "account_id": obj["account_id"]}
+            body = dict(actor_id=actor, kind=row["event_kind"], scope_ref=row["scope_ref"],
+                        created_at=row["created_at"], payload=obj.get("payload", obj))
+            proof = row
+        else:
+            event = row["input"]
+            body = {k: v for k, v in event.items() if k not in ("event_id", "producer_proof", "unsigned")}
+            proof = event["producer_proof"]
+        digest = hashlib.sha256(canonical(body)).digest()
+        if row["expected_event_id"] != "ak:event:" + b64u(b"\x01" + digest):
+            raise ValueError(f"Event body drift in {body['kind']}")
+        binding = dict(context="ak.event_proof.v1", actor_id=body["actor_id"],
+                       event_digest="sha256:" + digest.hex(), verification_method=proof["verification_method"],
+                       created_at=proof["created_at"])
+        row["expected_signature"] = b64u(by_public[row["public_key_hex"]].sign(canonical(binding)))
+        if "input" in row:
+            proof["signature"] = row["expected_signature"]
+
+
 def regenerate(data: dict[str, Any]) -> None:
+    refresh_event_proofs(data["event_cases"])
     vectors = {vector["name"]: vector for vector in data["vectors"]}
     ed, es, ml = vectors[ED25519], vectors[ES256], vectors[MLDSA65]
 
@@ -127,11 +159,25 @@ def regenerate(data: dict[str, Any]) -> None:
     es["proof"]["jws"] = f"{es_header}..{b64u(es_signature)}"
 
     ml_public, ml_signature = sign_mldsa65(ml, refresh_binding(ml))
-    try:
-        from tools.generators.lib.domain_signature_kats import build as domain_signature_kats
-    except ImportError:
-        from tools.generators.lib.domain_signature_kats import build as domain_signature_kats
+    from tools.generators.lib.domain_signature_kats import build as domain_signature_kats
+    from tools.generators.lib.recovery_commit_kat import SEED as recovery_test_seed
+    from tools.generators.lib.transcript import pointer, preimage
+
     data["domain_separation_kats"] = domain_signature_kats()
+
+    # The receipt contains complete signed Events. Refresh its independent
+    # transcript whenever either embedded signature changes.
+    domain = "ak.identity.recovery_receipt.signature.v1"
+    kat = data["transcript_kats"][domain]
+    registry = json.loads((FIXTURE.parent.parent / "registry/proof-context-registry.json").read_text(encoding="utf-8"))
+    descriptor, = (row["transcript_descriptor"] for row in registry["domain_separations"] if row["domain"] == domain)
+    source, fragment = kat["source_carrier"].split("#")
+    carrier = pointer(json.loads((FIXTURE.parent.parent / source).read_text(encoding="utf-8")), fragment)
+    message = preimage(descriptor, carrier, kat["context"])
+    key = ed25519.Ed25519PrivateKey.from_private_bytes(recovery_test_seed)
+    if key.public_key().public_bytes_raw().hex() != kat["public_key_hex"]:
+        raise ValueError("unexpected recovery transcript test key")
+    kat.update(input_sha256=hashlib.sha256(message).hexdigest(), signature_hex=key.sign(message).hex())
 
     cases = {case["name"]: case for case in data["negative_cases"]}
     flipped = bytes([ed_signature[0] ^ 1]) + ed_signature[1:]
@@ -156,6 +202,14 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="report drift without writing")
     args = parser.parse_args(argv)
+    events_file = FIXTURE.with_name("event-acceptance-fixture.json")
+    events = json.loads(events_file.read_text(encoding="utf-8"))
+    refresh_event_proofs(events["event_cases"])
+    encoded = json.dumps(events, ensure_ascii=False, indent=2) + "\n"
+    if encoded != events_file.read_text(encoding="utf-8"):
+        if args.check:
+            raise SystemExit("Event acceptance signature drift")
+        events_file.write_text(encoded, encoding="utf-8", newline="\n")
     original = FIXTURE.read_text(encoding="utf-8")
     data = json.loads(original)
     regenerate(data)

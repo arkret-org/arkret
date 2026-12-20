@@ -528,15 +528,15 @@
       "context": {
         "agent_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
         "controller_account_id": {
-          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "principal_id": "ak:did_core:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo",
           "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
         },
         "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR",
         "genesis_salt": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
       },
-      "input_sha256": "6cb34075be1441d75dad4bc308c8f3743f0a4cfdf8a792fcb1bf392944b82da8",
+      "input_sha256": "b40088e8df1f0bdd59ed6845f21affffae09e65aaf32ed90419110c15139f163",
       "public_key_hex": "b790abd6991c230f1e4798546e678e84a0d3c5bd62bc3c41912de00ef418989b",
-      "signature_hex": "67b8e1e39d66dee171f5263ecf3e00d00560d4db419dcb3c6fcfd66da9424ec64ae8ca317843bbf59e14d98aaf4a2435155641e5a3bc1985dbdc83c8d7f37c02",
+      "signature_hex": "1994124d6737124858817c4fd6464a666c5cc958799d72f9cfe8f20bfa14aab1e28a4fbda9f4873e2346a1b65d735938171bba1f41fc5c0b377734069687c605",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -550,9 +550,9 @@
     },
     "ak.agent_authority_state_evidence.v1": {
       "context": {},
-      "input_sha256": "8dbc44792214012b0dfcbda94414eec73357ea24ef7f1a7aed517c5e0f32b621",
+      "input_sha256": "0147055bf4cf5c54ca29745e555dbcce73b811708a081be0e3eef039b0169b87",
       "public_key_hex": "e238b382993096a68e108b578accd48f15424af8922a15d4488dfefe83f7eda8",
-      "signature_hex": "45928f57799cb02c6f83d454566cc82e786a5f281196178ddc2fd9e3a3027e00bf9c971d3e5a4003de002468ef018232095b8cfb03983d17f71cc49f37c50609",
+      "signature_hex": "7cc980dac0f079c0f07f6bef202a3989871786f4349cde6a105a1552ee549d037b786250876d470ab354b7250ed7a5592e86b3c2389a16163fdab443a427ae0c",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -729,9 +729,9 @@
     },
     "ak.identity.recovery_receipt.signature.v1": {
       "context": {},
-      "input_sha256": "cb79ada944825c14277c54cddef36f107629d29dbd4800102d4cd1b37f169297",
+      "input_sha256": "6379918824c38f361fa7e1e57bbc3c98a0f14a0f540d50dc5cdd11f83eaa0ad3",
       "public_key_hex": "79b5562e8fe654f94078b112e8a98ba7901f853ae695bed7e0e3910bad049664",
-      "signature_hex": "bd708e7bf3e3f62f3ae9f0d911d08570f33ea90cf2d735a970676919df47e6c971ad028e560f7882444626e6b2753bf539cb3c578607cef845de3334dd2abe05",
+      "signature_hex": "5ea018a7c19b295b7572f6f1d859ba1baa813c7cb3750572a8d73fceb3df42495b6d1198b808dc1e252be5c94884485ce138461c2faad1e3ec8713e601596909",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -901,9 +901,9 @@
     },
     "ak.stream_commit_signature.v1": {
       "context": {},
-      "input_sha256": "aa338b2101838946838b34f937f70d581657615caef1f51d148cc2d306f82602",
+      "input_sha256": "a18fae1f03e945a830af743fdce9b782b262e43368f110d8897adb719f7aa056",
       "public_key_hex": "e238b382993096a68e108b578accd48f15424af8922a15d4488dfefe83f7eda8",
-      "signature_hex": "dd1768cd8a361bde8a5f2c55432cbafe06ef456b37f530bcd08156f9f2d3fa8aa10b486b80619dc12a8c353d3d6eb6cdfec6fd00cbe487b5b2ef601b871c4f0d",
+      "signature_hex": "6075ae842c7ffeb6ff9dbec86a2297de45c704b2b0c520e827c1c1ef1bd4997d932f8149edc29ca77480e9c0301892b2d002e52ec98a49cf91bedf643fc82c0d",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1901,7 +1901,7 @@
       "created_at": "2026-08-06T00:00:00.000Z",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
       "expected_event_id": "ak:event:ARbKzp-R0cy00xxR8Nc8VH0btYYJr6VcakyCGtgbdwXD",
-      "expected_signature": "p_CMZD8yjXTlt1611nhRhPW37-gHvquwjZLpPbcnLmmextHFlsMaiZXpx5Mhe46A7pDJ0rMm34H4QsozFfAvBQ",
+      "expected_signature": "XG44uwia0DAVEkfrGKmIGhK15H5cR0IQh3O9gWFIAFDIcEzLHkUd_BjsZV0b0wvLhvg2U0GMhQGQd7aWkStDDw",
       "prestate": 0,
       "expected_state": 1,
       "expected_effects": [
@@ -1922,7 +1922,7 @@
       "created_at": "2026-08-09T00:00:00.000Z",
       "public_key_hex": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
       "expected_event_id": "ak:event:ASV1YlKRvnJNdemk16v4PL5HSqix2VHqHEiUHl73-YWP",
-      "expected_signature": "LIAtK0bo-tj50IfZCDit2riV3XF6GgKp56F2BTyu7gjf_wdoihq0SK-CneY8z_Sn7TvamMVFyutMSRyIOBvkBQ",
+      "expected_signature": "U9ToSur7nTv1XGWq5-89C5V7YdxiHHJ_gSMUOi2FK8fbxvnZt86vyXBOj_DN5sWnO5v3YUPgpQ4fwMFan1s7AQ",
       "prestate": 0,
       "expected_state": 1,
       "expected_effects": [
@@ -1944,7 +1944,7 @@
       "created_at": "2026-11-14T12:00:00.000Z",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
       "expected_event_id": "ak:event:AbknRVLHlKg7-La6_Fq3iwnAshesRdzaZWzkLAsWcMg6",
-      "expected_signature": "JaqVCoFhoZvdrfhDKdefKBG3mavRdBNf7AWXtmUFGMqQDIjikUDLA3woak8pi3XuBpcGsTZUiyn306E_havTAw",
+      "expected_signature": "8VZ2S2F8TudpEamqzxL_TZKfBApTH3i2CYzDoajVCp379zlIkVzrVJYANPp86rs5KryAGlQvu3HX7ny8FyvhBQ",
       "prestate": 1,
       "expected_state": 2,
       "expected_effects": [
@@ -1966,7 +1966,7 @@
       "created_at": "2026-11-14T12:00:00.000Z",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
       "expected_event_id": "ak:event:Ad4mFL9eZJMSV4GHPfLEURuo1Epf_wBPX3PuhiWOuvFx",
-      "expected_signature": "gbCYCdR5F7iSwtrMRwgnFbAbDFaSNhKPVUCzjvMsnJF0Gpe_F_lfoxi27eFaw6cNnHhtpSkbeBt8jmuN8jAPBA",
+      "expected_signature": "qM1YGsI3saymiW-K7NHA2JwZhQNoXmLqdR5TnfMKqXKdrg1nD1ZU-3NuLwKDPNYXsdMWUPpVvO9HpHFNejtSCQ",
       "prestate": 1,
       "expected_state": 2,
       "expected_effects": [

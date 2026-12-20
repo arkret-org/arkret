@@ -14,7 +14,6 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from tools.generators.regenerate_crypto_signature_fixture import refresh_jws_input
 from tools.generators.regenerate_detached_object_signature_kat import (
     KEY_A_SEED, KEY_B_SEED, OLD_VM, b64u, jcs, make_signature, public_key,
 )
@@ -52,7 +51,7 @@ def event(actor, action, position, *, realm=REALM, key="👍", created_at_overri
     digest = "sha256:" + hashlib.sha256(jcs(body)).hexdigest()
     binding = {"context": "ak.event_proof.v1", "event_digest": digest, "actor_id": actor,
                "verification_method": VM, "created_at": created_at}
-    signing_input = refresh_jws_input({"protected_header": {"alg": "Ed25519"}}, jcs(binding))
+    signing_input = jcs(binding)
     sig = b64u(Ed25519PrivateKey.from_private_bytes(KEY_B_SEED).sign(signing_input))
     return {"event_id": typed_id("event", body), **body, "producer_proof": {
         "verification_method": VM,

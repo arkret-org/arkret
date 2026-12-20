@@ -28,7 +28,7 @@ if str(ROOT) not in sys.path:
 
 from tools.artifact_lint.fixtures import base58btc_encode  # noqa: E402
 from tools.generators.regenerate_crypto_signature_fixture import b64u, refresh_jws_input  # noqa: E402
-from tools.generators.regenerate_detached_object_signature_kat import KEY_A_SEED, KEY_B_SEED, jcs  # noqa: E402
+from tools.generators.regenerate_detached_object_signature_kat import KEY_A_SEED, jcs  # noqa: E402
 
 FIXTURE = ROOT / "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json"
 # Frozen public WebVH inception, reproducible with the identity SDK's
@@ -38,8 +38,12 @@ STATION_RESOLUTION = json.loads(HISTORY.read_text(encoding="utf-8"))
 STATION_CORE = STATION_RESOLUTION["service_id"]
 STATION_METHOD = STATION_RESOLUTION["normalized_did_document"]["verification_methods"][0]["verification_method"]
 STATION_SEED = base64.urlsafe_b64decode("0kQ0MebVxUospKvea9igT2z1oEcqFiQ6LOsxXWRiTmk=")
-CONTROLLER_CORE = "ak:did_core:webvh:z6mkfixture"
-CONTROLLER_DID = "did:webvh:z6mkfixture:alice.example"
+# Independent native WebVH PCR and accepted authorization, frozen by the
+# test kit. This material is not in the portable proof or inferred from it.
+CONTROLLER = json.loads(HISTORY.with_name("agent-controller-history.json").read_text(encoding="utf-8"))
+CONTROLLER_CORE = CONTROLLER["endpoint"]["bundle"]["account_id"]["principal_id"]
+CONTROLLER_DID = CONTROLLER["did"]
+CONTROLLER_SEED = hashlib.sha256(b"arkret agent fixture anchor").digest()
 CONTROLLER_DEVICE_ID = "ak:device:019a0000-0000-7000-8000-0000000000aa"
 CONTROLLER_METHOD = f"{CONTROLLER_DID}#{CONTROLLER_DEVICE_ID}"
 # Independent, published conformance keys for birth, runtime, controller and Station.
@@ -97,7 +101,7 @@ def sign_event(unsigned_without_id: dict, seed: bytes, verification_method: str,
     proof = {
         "verification_method": verification_method,
         "created_at": created_at,
-        "signature": sign_detached_jws(seed, jcs(binding)).split("..", 1)[1],
+        "signature": b64u(Ed25519PrivateKey.from_private_bytes(seed).sign(jcs(binding))),
     }
     event = copy.deepcopy(unsigned_without_id)
     event["event_id"] = event_id
@@ -166,8 +170,8 @@ def sign_state_attestation(state: dict, station_seed: bytes, issued_at: str, exp
 def controller_evidence() -> dict:
     at = "2026-09-24T00:00:20.000Z"
     att_unsigned = {
-        "endpoint_bundle_id": "ak:endpoint_bundle:" + sha256_jcs({"fixture_endpoint": CONTROLLER_DEVICE_ID}),
-        "device_authorize_event_id": "ak:event:AfAnsJqSlM9bHVI7P1QBMOEW3p5P1PNQu7BBMpiSnD_e",
+        "endpoint_bundle_id": CONTROLLER["endpoint"]["endpoint_bundle_id"],
+        "device_authorize_event_id": CONTROLLER["authorize_event"]["event_id"],
         "attested_at": at,
         "expires_at": "2026-09-24T00:00:50.000Z",
         "verification_method": STATION_METHOD,
@@ -244,7 +248,7 @@ def birth_kat(fixture: dict) -> dict:
 def build_states(key_id: str) -> dict:
     method = f"{AGENT_DID}#{key_id}"
     station_seed = STATION_SEED
-    controller_seed = KEY_B_SEED
+    controller_seed = CONTROLLER_SEED
     runtime_pub_raw = Ed25519PrivateKey.from_private_bytes(AGENT_RUNTIME_SEED).public_key().public_bytes(
         Encoding.Raw, PublicFormat.Raw
     )
@@ -519,7 +523,7 @@ def build_fixture() -> dict:
     genesis_evidence, resume_evidence = states["genesis"], states["resume"]
     genesis_event = genesis_evidence["state"]["pcr_genesis_event"]
     commit_0, commit_1 = genesis_evidence["state"]["commits"]
-    station_seed, controller_seed = STATION_SEED, KEY_B_SEED
+    station_seed, controller_seed = STATION_SEED, CONTROLLER_SEED
 
     def reseal(evidence: dict) -> dict:
         attestation = evidence["attestation"]
@@ -601,6 +605,7 @@ def build_fixture() -> dict:
             "public_key": pub_b64u(station_seed),
             "algorithm": "Ed25519",
         },
+        "controller_original": CONTROLLER,
         "controller_test_key": {
             "kid": CONTROLLER_METHOD,
             "private_key_seed": b64u(controller_seed),

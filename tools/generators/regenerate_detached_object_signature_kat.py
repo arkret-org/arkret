@@ -170,12 +170,11 @@ def owner_transfer_intent(event: dict) -> dict:
 
 def sign_owner_transfer_event(event: dict) -> dict:
     """Reference current-controller signature; all seeds are public KAT material."""
-    from tools.generators.regenerate_crypto_signature_fixture import refresh_jws_input
     body = {k: copy.deepcopy(v) for k, v in event.items() if k not in ("event_id", "producer_proof")}
     digest = "sha256:" + hashlib.sha256(jcs(body)).hexdigest()
     binding = {"context": "ak.event_proof.v1", "event_digest": digest, "actor_id": body["actor_id"],
                "verification_method": OWNER_TRANSFER_AUTHOR_VM, "created_at": body["created_at"]}
-    signing_input = refresh_jws_input({"protected_header": {"alg": "Ed25519"}}, jcs(binding))
+    signing_input = jcs(binding)
     proof = {"verification_method": OWNER_TRANSFER_AUTHOR_VM,
              "created_at": body["created_at"],
              "signature": b64u(Ed25519PrivateKey.from_private_bytes(KEY_A_SEED).sign(signing_input))}
