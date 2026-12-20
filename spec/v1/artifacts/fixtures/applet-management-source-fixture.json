@@ -811,6 +811,56 @@
       "name": "CR-12_readiness",
       "acceptance_id": "CR-12",
       "model_case": "readiness"
+    },
+    {
+      "name": "V-1609-01_last_millisecond",
+      "acceptance_id": "V-1609-01",
+      "model_case": "last_millisecond"
+    },
+    {
+      "name": "V-1609-02_expired",
+      "acceptance_id": "V-1609-02",
+      "model_case": "expired"
+    },
+    {
+      "name": "V-1609-03_long_window",
+      "acceptance_id": "V-1609-03",
+      "model_case": "long_window"
+    },
+    {
+      "name": "V-1609-04_expiry_race",
+      "acceptance_id": "V-1609-04",
+      "model_case": "expiry_race"
+    },
+    {
+      "name": "V-1609-05_cold_restart",
+      "acceptance_id": "V-1609-05",
+      "model_case": "cold_restart"
+    },
+    {
+      "name": "V-1609-06_governor_transfer",
+      "acceptance_id": "V-1609-06",
+      "model_case": "governor_transfer"
+    },
+    {
+      "name": "V-1609-07_concurrent_replay",
+      "acceptance_id": "V-1609-07",
+      "model_case": "concurrent_replay"
+    },
+    {
+      "name": "V-1609-08_changed_wrapper",
+      "acceptance_id": "V-1609-08",
+      "model_case": "changed_wrapper"
+    },
+    {
+      "name": "V-1609-09_key_conflict",
+      "acceptance_id": "V-1609-09",
+      "model_case": "key_conflict"
+    },
+    {
+      "name": "V-1609-10_disclosure",
+      "acceptance_id": "V-1609-10",
+      "model_case": "disclosure"
     }
   ]
 }

@@ -10,6 +10,13 @@ from tools.generators.lib.realm_actor_contract import ART, CONTEXTS, FAMILIES, C
 
 
 class RealmActorContractTests(unittest.TestCase):
+    def test_creation_admission_contract(self):
+        catalog = json.loads((ART / "registry/contract-registry.json").read_text(encoding="utf-8"))
+        create = next(r for r in catalog["event_kind_registry"]["event_kinds"]
+                      if r["event_kind"] == "ak.realm.actor.create")
+        for term in ("strictly before payload.expires_at", "86400000", "read-only", "duplicate_conflict"):
+            self.assertIn(term, create["payload"])
+
     def test_service_registration_keys_keep_independent_current_instances(self):
         catalog = json.loads((ART / "registry/contract-registry.json").read_text(encoding="utf-8"))
         event = next(r for r in catalog["event_kind_registry"]["event_kinds"] if r["event_kind"] == "ak.applet.registration")

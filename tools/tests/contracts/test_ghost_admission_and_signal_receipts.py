@@ -154,10 +154,10 @@ class GhostAdmissionAndAuditVectors(unittest.TestCase):
         self.assertFalse(request.is_valid({**current, "selectors": current["selectors"] * 2}))
         self.assertFalse(request.is_valid({**current, "material_kind": "request_status"}))
 
-    def test_create_wire_and_management_review_target_use_the_same_event(self):
+    def test_create_wire_and_management_approval_target_use_the_same_event(self):
         envelope = validator("event-envelope")
         review = validator("approval-signature", "approval_context")
-        request = self.fixture["management_review"]
+        request = self.fixture["management_approval"]
         event = request["target"]["event"]
         envelope.validate(event)
         context = {"context_kind": "management", "management_operation": "map_ghost",

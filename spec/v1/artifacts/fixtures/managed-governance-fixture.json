@@ -1,4 +1,11 @@
 {
+  "candidate_window": {
+    "authoring_expires_ms": 300000,
+    "issued_ms": 60000,
+    "expires_ms": 7200000,
+    "commit_ms": 1800000,
+    "max_age_ms": 14400000
+  },
   "runner": {
     "kind": "named_suite",
     "entrypoint": "ak.suite.managed_governance.v1"

@@ -4778,7 +4778,7 @@
         "wire_scope": "durable_event",
         "reducer_input": true,
         "admission": "realm_actor_creation",
-        "payload": "Realm-owned Applet Bot or managed bridge gateway create; private control stream only.",
+        "payload": "Realm-owned Applet Bot or managed bridge gateway create; private control stream only. First commit strictly before payload.expires_at, at most 86400000 ms from control signature; authoring deadline gates signing only. Authenticated, disclosure-authorized exact replay is read-only; conflicting candidate: duplicate_conflict.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_actor_create_payload",
         "id_source": "not_an_object_id",
         "state_writes": [

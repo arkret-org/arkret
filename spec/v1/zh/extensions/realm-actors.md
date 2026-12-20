@@ -254,7 +254,13 @@ Service 再签包含 candidate 的 Event；Event actor 是 candidate.service_id 
 envelope.applet_id 与 authorization_ref 逐字对应 candidate。candidate 不含最终 EventId 或 CommitId，依赖无环。
 审批签名由提交外层保存，绑定精确 Event／登记摘要，不能回填到被批准 Event 内。
 
-去重键为 RealmId＋AppletId＋request_id，固定完整 candidate bytes；身份唯一性锁完整 actor；同去重键携带不同候选字节一律返回 `duplicate_conflict` 且零写入。无待决审批的首次提交要求 `accepted_at < payload.expires_at`；若在 `payload.expires_at` 与 `authoring_request.expires_at` 有效期内已合法登记 `management_review`，后续携仍有效 `approved` 批准接纳该精确候选时按 [managed-governance §3](../authz/managed-governance.md#3-可执行审批与申请生命周期) 放行初始 `payload.expires_at` 门并重验全部当前权限与 quota。若候选已在 Applet 签名落盘但在 `payload.expires_at` 前既未被接纳也未登记审批，Applet 冷重启仍返回原冻结候选，治理站首次接纳／首次登记审批 **MUST** 返回确定性的不可重试过期拒绝（不得作暂态 503 重放）。已接受精确重试先验认证／披露权，再恢复原结果，不再扣配额或重建。
+去重键为 (realm_id, applet_id, request_id)，首次冻结或接纳即永久绑定完整 canonical candidate 和原签 Service Event。pending、accepted、denied、cancelled 各态及到期前后，同键异件（包括续期重签或替换 producer_proof）一律返回 HTTP 409 `duplicate_conflict`，零写入。不同请求不得占用已存在的完整 actor_id（包括 paused、retired）或轻量 Ghost 的同一 (realm_id, protocol, instance_id, external_user_id)，冲突同样拒绝。
+
+治理站不登记待决审批。按 [managed-governance §3](../authz/managed-governance.md#3-可执行审批与申请生命周期) 在首次接纳事务内核完整原签 Event、逐策略覆盖 Commit、批准人当前资格、Realm 开放状态、配置发起人管理权、安装与 registration_epoch、创建 Grant 及父链 quota。即使已齐票也必须满足 `committed_at < payload.expires_at`。到期或逾期不得初始化控制流、写 Event／Commit 或主体当前态、扣配额或消费审批 nonce。Applet 冷重启仍返回冻结原件。配置入口同轮定格 denied，直接 self/events 返回 HTTP 409 `failed_precondition`，edge transaction 拒绝对应项，无 Retry-After，不得转为暂态 503。关联未终结配置最迟下次读取定格 denied。
+
+重试和冲突判断前先核当前传输认证（失败 401），再核披露权。self/events 与 edge 的 Service 须为 candidate.service_id 当前合法签名身份，即使卸载或创建授权已撤销也可确认历史结果。Human 须有当前提交或具名审计可见性。无权返回 403 `capability_denied`。配置 self／peer 须核冻结 intent.originating_actor_id 完整账号、当前活性和 Realm 管理读取权，(realm_id, request_id) 永久绑定原 (applet_id, originating_actor_id, execution_intent)。
+
+锁内确认已接纳后，完整请求 canonical_sha256 相同则只读恢复原响应，原 Service 无外层票确认同一原签 Event 或跨入口确认返回 duplicate 与原 StreamCommit，原配置意图恢复 accepted 与原创建坐标。冷重启或治理交接保留原签任期。不得按当前墙钟、安装、Grant、Policy 或批准人资格重审，不重建、不重复扣配额或消费 nonce。异于原提交的外层 approval_signatures 必须另验 Schema、签名与上下文，不得借内层命中放行。
 未知结果只可恢复／重试原请求，不能换 nonce 延长意图、取消尚未证明不存在的效果或重造主体。
 
 control.update 保留旧有效方法签完整 Event；新方法用
@@ -346,6 +352,7 @@ commit_id／stream_position 逐字等于 row.revision，位置不得超过 contr
 identity／control／manager／双 status／generation／recovery 创建后必有，缺项 fail closed。
 `material_kind=event` 的 `material` 返回原 event、commit、producer_signer_fact，逐项校原 target 与签名；不声称提供全流证明。
 `material_kind=request_status` 的 `material` 为闭合 `request_status_view {target_request_digest, request_status}`，返回原摘要与登记的真实状态；accepted 必有原 Commit，pending／unknown 不等于完成。
+创建请求摘要仅在首次接纳或首次终态事务登记，重放不得追加或覆盖。已登记过期拒绝返回 denied，未登记摘要保持 unknown。仅原登记 Service、当前 realm_actor_manager Service、主体当前控制方法或持精确主体范围 ak.realm.actor.audit 的 Account 可查。无目标与无披露权均返回 404 not_found。
 Realm Device revoke 以原 self 请求摘要定位 closed `device_revoke` 结果，字段依次为
 `status="device_revoke"`、`proposal_ref`、`device_id`、`authorization_ref`、`authorized_device_generation`、
 `state`、`decided_at`。两个 ref 都是同一 Realm 私有控制流的 CommittedEventRef；authorization 必须对应

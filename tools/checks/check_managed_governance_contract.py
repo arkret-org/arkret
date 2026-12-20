@@ -131,7 +131,9 @@ class ApprovalAdmission:
         with self.lock:
             request = (candidate, votes)
             if self.result is not None:
-                return request == self.result
+                if candidate != self.result[0]:
+                    raise ValueError("duplicate_conflict")
+                return not votes or votes == self.result[1]
             digest, expected, issued, expires = candidate
             if policy != expected or not 0 < expires - issued <= min(timeout_ms, 86400000):
                 return False
@@ -298,6 +300,21 @@ class ManagedGovernanceTests(unittest.TestCase):
             outcomes.append(accepted)
         self.assertEqual(outcomes, [True, True, False])
         self.assertEqual(consumed, maximum)
+
+    def test_authoring_deadline_only_gates_generation(self):
+        w = self.fixture["candidate_window"]
+        issued = w["issued_ms"]
+        self.assertLess(issued, w["authoring_expires_ms"])
+        self.assertGreater(w["commit_ms"], w["authoring_expires_ms"])
+        candidate = ("original", "policy", issued, w["expires_ms"])
+        votes = tuple((candidate, actor, issued) for actor in ("alice", "bob"))
+        current = dict(now=w["commit_ms"], policy="policy", eligible={"alice", "bob"},
+                       timeout_ms=w["max_age_ms"])
+        admission = ApprovalAdmission()
+        self.assertTrue(admission.accept(candidate, votes, **current))
+        with self.assertRaisesRegex(ValueError, "duplicate_conflict"):
+            admission.accept(("changed", *candidate[1:]), votes, **current)
+        self.assertTrue(admission.accept(candidate, (), **dict(current, now=w["expires_ms"])))
 
     def test_offline_approval_current_binding_once_and_terminal(self):
         admission = ApprovalAdmission()

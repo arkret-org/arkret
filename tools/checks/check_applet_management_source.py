@@ -28,29 +28,43 @@ def verify(domain, host, signature, key):
 class Ledger:
     """Reference transaction and immutable intent fence, independent of storage code."""
     def __init__(self,intent,basis):
+        self.governor='G0';self.outcomes={}
         self.intent,self.basis=copy.deepcopy(intent),copy.deepcopy(basis)
         self.status='pending';self.effects=0;self.quota=0;self.ttl=1000;self.source_time=0;self.lock=Lock()
     def refresh(self,intent,source_time):
         if intent!=self.intent:return 'duplicate_conflict'
         self.source_time=source_time;return self.status
-    def decide(self,actor,forbidden,basis,fresh=True):
-        if actor in forbidden or self.status!='pending' or not fresh:return False
-        if basis!=self.basis:self.status='superseded';return False
-        self.status='approved';return True
-    def consume(self,basis,crash=False):
+    def admit(self, basis, now=999, *, actor='admin', forbidden=(), crash=False,
+              intent=None, authenticated=True, visible=True, votes=('a','b'), direct=False):
         with self.lock:
-            if self.status=='consumed':return True
-            if self.status!='approved':return False
-            if basis!=self.basis:self.status='superseded';return False
-            if crash:return False
-            self.status='consumed';self.effects+=1;self.quota+=1;return True
+            if not authenticated:return 'unauthorized'
+            if not visible:return 'capability_denied'
+            if intent is not None and intent != self.intent:return 'duplicate_conflict'
+            if self.status=='accepted':
+                if votes and votes != self.votes:return 'invalid_approval'
+                return self.commit
+            if self.status=='cancelled':return 'cancelled'
+            if now>=self.ttl or self.status=='denied':
+                self.status='denied'
+                return 'failed_precondition' if direct else 'denied'
+            if basis!=self.basis or actor in forbidden or votes!=('a','b') or crash:return False
+            self.status='accepted'
+            self.effects+=1
+            self.quota+=1
+            self.votes=votes
+            self.commit=(self.governor, now)
+            self.outcomes[votes]=self.commit
+            return self.commit
+
+    def restore(self, governor):
+        restored=Ledger(self.intent,self.basis)
+        for k,v in vars(self).items():
+            if k!='lock':setattr(restored,k,copy.deepcopy(v))
+        restored.governor=governor
+        return restored
+
     def status_for(self,actor,requester,authenticated=True):
         return self.status if authenticated and actor==requester else 'not_found'
-    def handoff(self,complete):
-        if not complete:return False
-        if self.status in {'pending','approved'}:self.status='superseded'
-        return True
-
 class Configuration:
     def __init__(self):self.lock=Lock();self.intents={};self.source_outcomes={};self.ghosts={};self.source_count=0;self.admissions=0
     def configure(self,key,intent,source_allowed=True,known=True,ghost=None):
@@ -267,7 +281,7 @@ class AppletManagementSourceTests(unittest.TestCase):
 
     def test_fixture_reconstruction_and_closed_coverage(self):
         self.assertEqual(self.f,build())
-        self.assertEqual({c['acceptance_id'] for c in self.f['cases']},{'MR-'+str(i) for i in range(1,10)}|{'CR-'+str(i) for i in range(1,13)})
+        self.assertEqual({c['acceptance_id'] for c in self.f['cases']},{'MR-'+str(i) for i in range(1,10)}|{'CR-'+str(i) for i in range(1,13)}|{f'V-1609-{i:02}' for i in range(1,11)})
     def test_actual_signature_bytes_domains_and_every_host_member_mutation(self):
         key=bytes.fromhex(self.f['test_key']['public_key_hex'])
         for kat in self.f['signature_kats']:
@@ -353,7 +367,7 @@ class AppletManagementSourceTests(unittest.TestCase):
     def run_model(self,name):
         l=Ledger({'candidate':'join-a','subject':'bot-a'},{'epoch':1,'revision':2});c=Configuration()
         if name=='foreign_review':
-            self.assertEqual(l.effects,0);self.assertTrue(l.decide('admin',{'C','device','bot'},l.basis));self.assertTrue(l.consume(l.basis));self.assertEqual(l.effects,1)
+            self.assertEqual(l.effects,0);self.assertTrue(l.admit(l.basis,forbidden={'C','device','bot'}));self.assertEqual(l.effects,1)
         elif name=='local_and_split':
             for route in ['same_governor','after_complete_handoff']:
                 self.assertEqual(gate('allow',True,True),'accepted',route)
@@ -363,16 +377,54 @@ class AppletManagementSourceTests(unittest.TestCase):
         elif name=='refresh_same_intent':
             ttl=l.ttl;self.assertEqual(l.refresh(l.intent,100),'pending');self.assertEqual(l.ttl,ttl);self.assertEqual(l.refresh({'candidate':'other'},101),'duplicate_conflict')
         elif name=='binding_change':
-            self.assertFalse(l.decide('admin',set(),{'epoch':2}));self.assertEqual(l.status,'superseded');self.assertFalse(l.consume(l.basis))
+            self.assertFalse(l.admit({'epoch':2}));self.assertEqual(l.effects,0)
         elif name=='visibility_and_self_review':
-            self.assertEqual(l.status_for('other','C'),'not_found');self.assertEqual(l.status_for('C','C',False),'not_found');self.assertFalse(l.decide('C',{'C'},l.basis))
+            self.assertEqual(l.status_for('other','C'),'not_found');self.assertEqual(l.status_for('C','C',False),'not_found');self.assertFalse(l.admit(l.basis,actor='C',forbidden={'C'}))
         elif name=='atomic_recovery':
-            l.decide('admin',set(),l.basis);self.assertFalse(l.consume(l.basis,crash=True));self.assertEqual((l.effects,l.quota),(0,0))
-            with ThreadPoolExecutor(max_workers=4) as pool:self.assertTrue(all(pool.map(lambda _:l.consume(l.basis),range(20))))
-            self.assertEqual((l.effects,l.quota),(1,1));restored=copy.deepcopy((l.intent,l.basis,l.status,l.effects));self.assertEqual(restored[-2:],('consumed',1))
-        elif name=='handoff':
-            self.assertFalse(l.handoff(False));self.assertEqual(l.status,'pending');self.assertTrue(l.handoff(True));self.assertEqual(l.status,'superseded')
-            l.status='consumed';l.effects=1;self.assertTrue(l.handoff(True));self.assertEqual((l.status,l.effects),('consumed',1))
+            self.assertFalse(l.admit(l.basis,crash=True));self.assertEqual((l.effects,l.quota),(0,0))
+            with ThreadPoolExecutor(max_workers=4) as pool:self.assertTrue(all(pool.map(lambda _:l.admit(l.basis),range(20))))
+            self.assertEqual((l.effects,l.quota),(1,1));restored=copy.deepcopy((l.intent,l.basis,l.status,l.effects));self.assertEqual(restored[-2:],('accepted',1))
+        elif name=='last_millisecond':
+            self.assertEqual(l.admit(l.basis,l.ttl-1),('G0',999))
+            self.assertEqual((l.effects,l.quota,l.votes),(1,1,('a','b')))
+        elif name in ('expired','expiry_race'):
+            for t in (1000,1001):
+                slot=Ledger(l.intent,l.basis)
+                self.assertEqual(slot.refresh(l.intent,999),'pending')
+                self.assertEqual(slot.admit(l.basis,t),'denied')
+                self.assertEqual(slot.restore('G0').admit(l.basis,999),'denied')
+                self.assertEqual(slot.admit(l.basis,t,direct=True),'failed_precondition')
+                self.assertEqual((slot.effects,slot.quota,slot.outcomes),(0,0,{}))
+        elif name=='long_window':
+            l.ttl=7200000
+            self.assertTrue(l.admit(l.basis,1800000))
+        elif name in ('handoff','cold_restart','governor_transfer'):
+            station='G0' if name=='cold_restart' else 'G1'
+            self.assertEqual(l.restore(station).admit(l.basis,1000),'denied')
+            commit=l.admit(l.basis)
+            restored=l.restore(station)
+            self.assertEqual(restored.admit({},1001,votes=()),commit)
+            self.assertEqual((restored.effects,restored.quota),(1,1))
+        elif name=='concurrent_replay':
+            commit=l.admit(l.basis)
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                self.assertEqual(list(pool.map(lambda _:l.admit({},1001),range(12))),[commit]*12)
+            self.assertEqual((l.effects,l.quota),(1,1))
+        elif name=='changed_wrapper':
+            commit=l.admit(l.basis)
+            self.assertEqual(l.admit({},1001,votes=('fake',)),'invalid_approval')
+            self.assertEqual(l.outcomes,{('a','b'):commit})
+        elif name=='key_conflict':
+            for state in ('pending','accepted','denied','cancelled'):
+                l.status=state
+                for now in (999,1001):
+                    self.assertEqual(l.admit(l.basis,now,intent={'candidate':'changed'}),'duplicate_conflict')
+                    self.assertEqual((l.status,l.effects,l.quota),(state,0,0))
+        elif name=='disclosure':
+            l.admit(l.basis)
+            self.assertEqual(l.admit({},authenticated=False),'unauthorized')
+            self.assertEqual(l.admit({},visible=False),'capability_denied')
+            self.assertEqual(l.status_for('other','C'),'not_found')
         elif name=='private_audit':
             private={'source':'private-originals','outcome':'accepted'};public={'event_id':'original','signer_fact':'minimum'};self.assertTrue(set(private).isdisjoint(public));self.assertNotIn('source',public)
         elif name=='automatic_ghost':
@@ -387,7 +439,7 @@ class AppletManagementSourceTests(unittest.TestCase):
         elif name=='created_not_admitted':
             c.configure('cmd',{});self.assertEqual(gate('deny',True,True),'denied');self.assertEqual((c.source_count,c.admissions),(1,0))
         elif name=='actual_candidate':
-            l.decide('admin',set(),l.basis);self.assertEqual(l.refresh({'candidate':'source-provision'},0),'duplicate_conflict');self.assertEqual(l.effects,0)
+            self.assertEqual(l.refresh({'candidate':'source-provision'},0),'duplicate_conflict');self.assertEqual(l.effects,0)
         elif name=='bootstrap':
             stages=[]
             for stage in ['accepted_realm_actor','minimal_child','controller_authorize_device','join','MLS']:stages.append(stage)
@@ -398,7 +450,7 @@ class AppletManagementSourceTests(unittest.TestCase):
         elif name=='cancel_race':
             self.assertEqual(c.configure('cmd',{},known=False),'pending');self.assertEqual(c.source_count,1);self.assertEqual(c.configure('cmd',{'changed':True}),'duplicate_conflict');created=c.configure('cmd',{});self.assertEqual(c.configure('cmd',{}),created);self.assertEqual(gate('deny',True,True),'denied');self.assertEqual(c.source_count,1)
         elif name=='originating_actor':
-            self.assertFalse(l.decide('original-admin',{'C','original-admin','device','bot'},l.basis));self.assertTrue(l.decide('independent-admin',{'C','original-admin','device','bot'},l.basis))
+            self.assertFalse(l.admit(l.basis,actor='original-admin',forbidden={'C','original-admin','device','bot'}));self.assertTrue(l.admit(l.basis,actor='independent-admin',forbidden={'C','original-admin','device','bot'}))
         elif name=='ghost_quota':
             key=('realm','applet','platform','tenant','user')
             with ThreadPoolExecutor(max_workers=4) as pool:out=list(pool.map(lambda n:c.configure(str(n),{},ghost=key),range(20)))

@@ -81,7 +81,7 @@ Bot 和轻量 Ghost 分别批准完整 Service 原签 `ak.realm.actor.create` �
 
 签名输入按 [constraint-schema §9.2](./constraint-schema.md) 绑定原签候选的 `request_canonical_digest`、动作、主体、批准人、签署时刻和 nonce。`management` 分支再绑定操作、实际 scope、命中 Policy 当前覆盖 Commit 的 `expected_commit_id`、候选签发与截止时刻。每个独立 Policy 单独收票，同一门的票必须绑定同一候选和同一上下文。不得用繁忙 Realm 的全局最新 Commit 代替 Policy 版本。
 
-预览和 authoring 请求仅在自身有效期内生成候选。生成时固定 `issued_at` 与 `expires_at`，候选若携带相应时间须逐项相等。时长须为正，至多 86400000 ms，并取所有命中审批规则 `max_age_ms` 与适用审批约束 `timeout_ms` 的更小上限。可以超过五分钟。每票须满足 `issued_at ≤ approved_at < expires_at`，且 `approved_at ≤ committed_at < expires_at`。原业务自身的有效期、grant 每票时限与当前资格仍须独立满足。不得在收票或重试时改写候选或顺延窗口。
+预览和 authoring 请求仅在自身有效期内生成候选。生成时固定 `issued_at` 与 `expires_at`，候选若携带相应时间须逐项相等。时长须为正，至多 86400000 ms，并取所有命中审批规则 `max_age_ms` 与适用审批约束 `timeout_ms` 的更小上限。可以超过五分钟。无命中规则时仍限 24 小时。create_bot 以 control_signature.created_at 起算，approval_context.expires_at 必须等于 payload.expires_at。authoring_request 仅限制生成，不截短首次接纳窗口。收票、重试、冷重启与交接均不得续期。已接纳精确重试先核当前认证及披露权再只读恢复原结果，外层异票须另验签和上下文，绝不得新增私有 request_status 摘要。每票须满足 `issued_at ≤ approved_at < expires_at`，且 `approved_at ≤ committed_at < expires_at`。原业务自身的有效期、grant 每票时限与当前资格仍须独立满足。不得在收票或重试时改写候选或顺延窗口。
 
 首次接纳在同一写事务内重算候选、核验原签和批准人历史钥，逐一比较各 Policy 的覆盖 Commit，并重验当前批准权、控制关系、成员资格、安装、epoch、外部元组、生命周期、grant、quota 及 Join／MLS 条件。任一失败零写入，策略改回原值也不得复用旧版本签名。成功时原子持久化业务效果、Commit、审批证据、nonce 消费及精确结果。经身份与结果可见性检查的已消费精确重试只恢复原结果，不重复写入或续期。
 

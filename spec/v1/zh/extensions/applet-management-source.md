@@ -45,7 +45,7 @@ runtime MUST 验当前治理链、请求签名、准确 Applet／Service／scope
 
 runtime 准备独立 DID／控制 key，返回控制 PoP 与 Service 原签创建 Event，不在本地宣称已被治理接纳。
 身份生成阶段是 candidate；治理方把精确候选与管理员意图绑定，执行所需 review，沿标准 self Event submit 接受。
-若候选已在 runtime 签名落盘，冷重启仍返回原候选。治理站核实在 `create_event.payload.expires_at` 前未接纳且候选已过期时，**MUST** 将该配置记录持久化定格为终态 `admission_status="denied"`。不得报暂态不可用或循环重放失效候选。管理员如需创建须使用新 `intent.request_id` 重新发起。
+若候选已在 runtime 签名落盘，冷重启仍返回原候选。治理站核实在 `create_event.payload.expires_at` 前未接纳且候选已过期时，**MUST** 将该配置记录持久化定格为终态 `admission_status="denied"`。包括同轮留存来源时尚为 pending 而接纳锁内已达到或越过截止的情形。须原子保留已验签 source_response_body 和终态，configure／recover 均以 HTTP 200 返回该 AppletConfigurationResponseBody，交接后不可逆。不得报暂态不可用或循环重放失效候选。管理员如需创建须使用新 `intent.request_id` 重新发起。
 治理前验证候选创建权限与当前状态，不能把最初管理员点击当作永久授权。
 created／reused 结果必须带原真实创建 Commit；pending／unknown 没有伪造 Commit。
 
@@ -86,7 +86,7 @@ peer 响应复用原 outcome，账号站交付前 MUST 再核本人的当前会�
 require_review 才要求客户端收集批准；deny 零写。管理员主动 Bot 配置与 Applet 自动创建 Bot 使用同一候选和接纳合同。
 
 review target 固定完整原签 Event；Ghost 创建固定 Bridge Service 原签 Event，Bot 创建固定内含独立候选的 Service Event，join／publish 是实际主体 Device
-的原签 Event。外层 approval 不回填到 Event 中。Bot 创建候选仅在 `authoring_request` 有效期内生成。客户端按 [managed-governance §3](../authz/managed-governance.md#3-可执行审批与申请生命周期) 收集原签批准，治理站不登记待决审批。每条命中策略独立绑定其当前覆盖 Commit 及候选有效期。最终接纳须在候选到期前，同事务重验全部当前权限、安装／epoch、批准人资格与 quota。新批准不能解除撤权、换掉候选或让 requester 自批。
+的原签 Event。外层 approval 不回填到 Event 中。Bot 创建须满足 `authoring_request.issued_at <= candidate.control_signature.created_at < authoring_request.expires_at` 且控制签名时间不晚于 create_event.created_at。该窗口仅约束生成，首次接纳可晚于生成请求截止。客户端按 [managed-governance §3](../authz/managed-governance.md#3-可执行审批与申请生命周期) 收集原签批准，治理站不登记待决审批。每条命中策略独立绑定其当前覆盖 Commit 及候选有效期。最终接纳须在候选到期前，同事务重验全部当前权限、安装／epoch、批准人资格与 quota。新批准不能解除撤权、换掉候选或让 requester 自批。
 current registration、scope、权限或 Policy basis 改变时，未消费批准按既有 superseded 规则处理；
 刷新传输 nonce 不能延长原意图或候选的有效期。已接受 exact 重试只恢复原结果。
 
