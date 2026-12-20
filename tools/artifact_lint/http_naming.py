@@ -708,6 +708,36 @@ def route_contract_errors(rows):
             pairs[key] = relative
 
 
+def operation_value_ownership_errors(operations: list[Any]) -> list[str]:
+    errors: list[str] = []
+
+    def walk(node: Any, op_id: str, pointer: str) -> None:
+        if isinstance(node, dict):
+            meta = node.get("x-arkret-value-ownership")
+            if isinstance(meta, dict):
+                extra = sorted(set(meta) - {"class", "authority"})
+                if extra:
+                    errors.append(
+                        f"{RULE}: {op_id}{pointer}/x-arkret-value-ownership carries unprojected member(s) {extra}"
+                    )
+                authority = meta.get("authority")
+                if isinstance(authority, str) and authority.startswith("arkret-service-api.openapi."):
+                    errors.append(
+                        f"{RULE}: {op_id}{pointer}/x-arkret-value-ownership cites derived OpenAPI output {authority!r}"
+                    )
+            for key, child in node.items():
+                escaped = str(key).replace("~", "~0").replace("/", "~1")
+                walk(child, op_id, f"{pointer}/{escaped}")
+        elif isinstance(node, list):
+            for idx, child in enumerate(node):
+                walk(child, op_id, f"{pointer}/{idx}")
+
+    for row in operations:
+        if isinstance(row, dict) and isinstance(row.get("http_binding"), dict):
+            walk(row["http_binding"], str(row.get("operation_id", "<unknown>")), "/http_binding")
+    return errors
+
+
 def check_http_naming(lint: Lint) -> None:
     api_path = ARTIFACTS / "openapi" / "arkret-service-api.openapi.yaml"
     registry_path = ARTIFACTS / "registry" / "operation-registry.json"
@@ -717,6 +747,8 @@ def check_http_naming(lint: Lint) -> None:
         return
     if isinstance(registry.get("operations"), list):
         for error in route_contract_errors(registry["operations"]):
+            lint.fail(registry_path, f"{RULE}: {error}")
+        for error in operation_value_ownership_errors(registry["operations"]):
             lint.fail(registry_path, error)
     for error in http_naming_errors(api, registry.get("operations")):
         lint.fail(api_path, error)

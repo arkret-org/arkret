@@ -2540,10 +2540,28 @@ def check_result_value_member_closure(lint: Lint) -> None:
                     "state_family and value_schema_ref",
                 )
                 continue
-            if not isinstance(maintenance.get("owner"), str) or not maintenance["owner"]:
+            unknown_maintenance_keys = sorted(
+                set(maintenance)
+                - {
+                    "normative_source",
+                    "always_maintained",
+                    "conditional_producers",
+                    "create_locked",
+                }
+            )
+            if unknown_maintenance_keys:
                 lint.fail(
                     REDUCER_MANAGED_PATH_REGISTRY,
-                    f"value_member_maintenance for family {family!r} MUST name the normative owner",
+                    f"value_member_maintenance for family {family!r} declares unknown field(s): "
+                    f"{', '.join(unknown_maintenance_keys)}",
+                )
+            if (
+                not isinstance(maintenance.get("normative_source"), str)
+                or not maintenance["normative_source"].strip()
+            ):
+                lint.fail(
+                    REDUCER_MANAGED_PATH_REGISTRY,
+                    f"value_member_maintenance for family {family!r} MUST name normative_source",
                 )
             covered[family] = {"row": row, "maintenance": maintenance, "value": value_schema_ref}
     if not covered:

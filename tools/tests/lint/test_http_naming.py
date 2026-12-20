@@ -5,7 +5,14 @@ import json
 import unittest
 
 
-from tools.artifact_lint.http_naming import http_naming_errors, operation_id_errors, path_name_errors, http_index_errors, SCALAR_PARAMETER_REFS
+from tools.artifact_lint.http_naming import (
+    SCALAR_PARAMETER_REFS,
+    http_index_errors,
+    http_naming_errors,
+    operation_id_errors,
+    operation_value_ownership_errors,
+    path_name_errors,
+)
 from tools.artifact_lint.core import ARTIFACTS, Lint, load_json, load_yaml
 
 
@@ -602,6 +609,37 @@ class HttpNamingTests(unittest.TestCase):
                 stale_target_uri = "https://service.example" + old_path
                 self.assertEqual(canonical_target_uri, "https://service.example" + by_op[op_id].split(" ", 1)[1])
                 self.assertNotEqual(stale_target_uri, canonical_target_uri)
+
+    def test_operation_http_binding_rejects_unprojected_value_ownership(self):
+        lint = Lint()
+        registry = load_json(lint, ARTIFACTS / "registry/operation-registry.json")
+        self.assertEqual(operation_value_ownership_errors(registry["operations"]), [])
+        bad_ops = [
+            {
+                "operation_id": "ak.self.probe.read.list.v1",
+                "http_binding": {
+                    "parameters": [
+                        {
+                            "name": "direction",
+                            "in": "query",
+                            "schema": {
+                                "type": "string",
+                                "enum": ["inbound", "outbound"],
+                                "x-arkret-value-ownership": {
+                                    "class": "owned_symbol",
+                                    "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1probe/get/parameters/0/schema",
+                                    "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1probe/get/parameters/0/schema",
+                                    "values": ["inbound", "outbound"],
+                                },
+                            },
+                        }
+                    ]
+                },
+            }
+        ]
+        errors = operation_value_ownership_errors(bad_ops)
+        self.assertTrue(any("carries unprojected member(s)" in err for err in errors), errors)
+        self.assertTrue(any("cites derived OpenAPI output" in err for err in errors), errors)
 
 
 if __name__ == "__main__":

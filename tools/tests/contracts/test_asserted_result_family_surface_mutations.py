@@ -175,14 +175,31 @@ class AssertedStateFamilySurfaceMutationTest(unittest.TestCase):
                 for item in rows
                 if isinstance(item.get("value_member_maintenance"), dict)
             )
-            row["value_member_maintenance"].pop("owner")
+            row["value_member_maintenance"].pop("normative_source")
 
         errors = self._structural_errors(
             gate.check_result_value_member_closure,
             gate.REDUCER_MANAGED_PATH_REGISTRY,
             mutate,
         )
-        self.assertTrue(any("MUST name the normative owner" in error for error in errors), errors)
+        self.assertTrue(any("MUST name normative_source" in error for error in errors), errors)
+
+    def test_legacy_maintenance_owner_key_is_rejected(self) -> None:
+        def mutate(document: dict) -> None:
+            rows = [*(document.get("objects") or []), *(document.get("non_object_results") or [])]
+            row = next(
+                item
+                for item in rows
+                if isinstance(item.get("value_member_maintenance"), dict)
+            )
+            row["value_member_maintenance"]["owner"] = "zh/models/common-fields.md"
+
+        errors = self._structural_errors(
+            gate.check_result_value_member_closure,
+            gate.REDUCER_MANAGED_PATH_REGISTRY,
+            mutate,
+        )
+        self.assertTrue(any("declares unknown field(s): owner" in error for error in errors), errors)
 
 
 if __name__ == "__main__":

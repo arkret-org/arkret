@@ -16109,19 +16109,7 @@
                               "https://arkret.org/problems/device_revocation_pending",
                               "https://arkret.org/problems/device_revoked",
                               "https://arkret.org/problems/device_generation_fenced"
-                            ],
-                            "x-arkret-value-ownership": {
-                              "class": "uri",
-                              "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/409/content/application~1problem+json/schema/oneOf/0/properties/type",
-                              "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/409/content/application~1problem+json/schema/oneOf/0/properties/type",
-                              "values": [
-                                "https://arkret.org/problems/duplicate_conflict",
-                                "https://arkret.org/problems/session_grant_replay_indeterminate",
-                                "https://arkret.org/problems/device_revocation_pending",
-                                "https://arkret.org/problems/device_revoked",
-                                "https://arkret.org/problems/device_generation_fenced"
-                              ]
-                            }
+                            ]
                           },
                           "title": {
                             "type": "string",
@@ -16129,15 +16117,7 @@
                             "maxLength": 160
                           },
                           "status": {
-                            "const": 409,
-                            "x-arkret-value-ownership": {
-                              "class": "numeric",
-                              "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/409/content/application~1problem+json/schema/oneOf/0/properties/status",
-                              "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/409/content/application~1problem+json/schema/oneOf/0/properties/status",
-                              "values": [
-                                409
-                              ]
-                            }
+                            "const": 409
                           },
                           "detail": {
                             "type": "string",
@@ -16188,15 +16168,7 @@
                         ],
                         "properties": {
                           "type": {
-                            "const": "https://arkret.org/problems/session_grant_replay_terminal",
-                            "x-arkret-value-ownership": {
-                              "class": "uri",
-                              "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/type",
-                              "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/type",
-                              "values": [
-                                "https://arkret.org/problems/session_grant_replay_terminal"
-                              ]
-                            }
+                            "const": "https://arkret.org/problems/session_grant_replay_terminal"
                           },
                           "title": {
                             "type": "string",
@@ -16204,15 +16176,7 @@
                             "maxLength": 160
                           },
                           "status": {
-                            "const": 409,
-                            "x-arkret-value-ownership": {
-                              "class": "numeric",
-                              "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/status",
-                              "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/status",
-                              "values": [
-                                409
-                              ]
-                            }
+                            "const": 409
                           },
                           "detail": {
                             "type": "string",
@@ -16243,16 +16207,7 @@
                             "enum": [
                               "revoked",
                               "superseded"
-                            ],
-                            "x-arkret-value-ownership": {
-                              "class": "owned_symbol",
-                              "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/state",
-                              "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/state",
-                              "values": [
-                                "revoked",
-                                "superseded"
-                              ]
-                            }
+                            ]
                           }
                         },
                         "additionalProperties": true
@@ -16291,15 +16246,7 @@
                     ],
                     "properties": {
                       "type": {
-                        "const": "https://arkret.org/problems/session_grant_replay_expired",
-                        "x-arkret-value-ownership": {
-                          "class": "uri",
-                          "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/410/content/application~1problem+json/schema/properties/type",
-                          "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/410/content/application~1problem+json/schema/properties/type",
-                          "values": [
-                            "https://arkret.org/problems/session_grant_replay_expired"
-                          ]
-                        }
+                        "const": "https://arkret.org/problems/session_grant_replay_expired"
                       },
                       "title": {
                         "type": "string",
@@ -16307,15 +16254,7 @@
                         "maxLength": 160
                       },
                       "status": {
-                        "const": 410,
-                        "x-arkret-value-ownership": {
-                          "class": "numeric",
-                          "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/410/content/application~1problem+json/schema/properties/status",
-                          "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/410/content/application~1problem+json/schema/properties/status",
-                          "values": [
-                            410
-                          ]
-                        }
+                        "const": 410
                       },
                       "detail": {
                         "type": "string",
@@ -16344,15 +16283,7 @@
                       "state": {
                         "type": "string",
                         "const": "expired",
-                        "description": "Retained on purpose: this is an RFC 9457 Problem Details extension member on the failure path and names the issuer-ledger state that caused the rejection, so the problem document stays self-describing next to SessionGrantReplayTerminalProblemExtensions. It is not a success-only outcome constant.",
-                        "x-arkret-value-ownership": {
-                          "class": "owned_symbol",
-                          "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/410/content/application~1problem+json/schema/properties/state",
-                          "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants/post/responses/410/content/application~1problem+json/schema/properties/state",
-                          "values": [
-                            "expired"
-                          ]
-                        }
+                        "description": "Retained on purpose: this is an RFC 9457 Problem Details extension member on the failure path and names the issuer-ledger state that caused the rejection, so the problem document stays self-describing next to SessionGrantReplayTerminalProblemExtensions. It is not a success-only outcome constant."
                       }
                     },
                     "additionalProperties": true
@@ -16666,19 +16597,7 @@
                               "https://arkret.org/problems/device_revocation_pending",
                               "https://arkret.org/problems/device_revoked",
                               "https://arkret.org/problems/device_generation_fenced"
-                            ],
-                            "x-arkret-value-ownership": {
-                              "class": "uri",
-                              "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/409/content/application~1problem+json/schema/oneOf/0/properties/type",
-                              "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/409/content/application~1problem+json/schema/oneOf/0/properties/type",
-                              "values": [
-                                "https://arkret.org/problems/duplicate_conflict",
-                                "https://arkret.org/problems/session_grant_replay_indeterminate",
-                                "https://arkret.org/problems/device_revocation_pending",
-                                "https://arkret.org/problems/device_revoked",
-                                "https://arkret.org/problems/device_generation_fenced"
-                              ]
-                            }
+                            ]
                           },
                           "title": {
                             "type": "string",
@@ -16686,15 +16605,7 @@
                             "maxLength": 160
                           },
                           "status": {
-                            "const": 409,
-                            "x-arkret-value-ownership": {
-                              "class": "numeric",
-                              "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/409/content/application~1problem+json/schema/oneOf/0/properties/status",
-                              "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/409/content/application~1problem+json/schema/oneOf/0/properties/status",
-                              "values": [
-                                409
-                              ]
-                            }
+                            "const": 409
                           },
                           "detail": {
                             "type": "string",
@@ -16745,15 +16656,7 @@
                         ],
                         "properties": {
                           "type": {
-                            "const": "https://arkret.org/problems/session_grant_replay_terminal",
-                            "x-arkret-value-ownership": {
-                              "class": "uri",
-                              "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/type",
-                              "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/type",
-                              "values": [
-                                "https://arkret.org/problems/session_grant_replay_terminal"
-                              ]
-                            }
+                            "const": "https://arkret.org/problems/session_grant_replay_terminal"
                           },
                           "title": {
                             "type": "string",
@@ -16761,15 +16664,7 @@
                             "maxLength": 160
                           },
                           "status": {
-                            "const": 409,
-                            "x-arkret-value-ownership": {
-                              "class": "numeric",
-                              "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/status",
-                              "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/status",
-                              "values": [
-                                409
-                              ]
-                            }
+                            "const": 409
                           },
                           "detail": {
                             "type": "string",
@@ -16800,16 +16695,7 @@
                             "enum": [
                               "revoked",
                               "superseded"
-                            ],
-                            "x-arkret-value-ownership": {
-                              "class": "owned_symbol",
-                              "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/state",
-                              "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/409/content/application~1problem+json/schema/oneOf/1/properties/state",
-                              "values": [
-                                "revoked",
-                                "superseded"
-                              ]
-                            }
+                            ]
                           }
                         },
                         "additionalProperties": true
@@ -16848,15 +16734,7 @@
                     ],
                     "properties": {
                       "type": {
-                        "const": "https://arkret.org/problems/session_grant_replay_expired",
-                        "x-arkret-value-ownership": {
-                          "class": "uri",
-                          "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/410/content/application~1problem+json/schema/properties/type",
-                          "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/410/content/application~1problem+json/schema/properties/type",
-                          "values": [
-                            "https://arkret.org/problems/session_grant_replay_expired"
-                          ]
-                        }
+                        "const": "https://arkret.org/problems/session_grant_replay_expired"
                       },
                       "title": {
                         "type": "string",
@@ -16864,15 +16742,7 @@
                         "maxLength": 160
                       },
                       "status": {
-                        "const": 410,
-                        "x-arkret-value-ownership": {
-                          "class": "numeric",
-                          "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/410/content/application~1problem+json/schema/properties/status",
-                          "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/410/content/application~1problem+json/schema/properties/status",
-                          "values": [
-                            410
-                          ]
-                        }
+                        "const": 410
                       },
                       "detail": {
                         "type": "string",
@@ -16901,15 +16771,7 @@
                       "state": {
                         "type": "string",
                         "const": "expired",
-                        "description": "Retained on purpose: this is an RFC 9457 Problem Details extension member on the failure path and names the issuer-ledger state that caused the rejection, so the problem document stays self-describing next to SessionGrantReplayTerminalProblemExtensions. It is not a success-only outcome constant.",
-                        "x-arkret-value-ownership": {
-                          "class": "owned_symbol",
-                          "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/410/content/application~1problem+json/schema/properties/state",
-                          "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1refresh/post/responses/410/content/application~1problem+json/schema/properties/state",
-                          "values": [
-                            "expired"
-                          ]
-                        }
+                        "description": "Retained on purpose: this is an RFC 9457 Problem Details extension member on the failure path and names the issuer-ledger state that caused the rejection, so the problem document stays self-describing next to SessionGrantReplayTerminalProblemExtensions. It is not a success-only outcome constant."
                       }
                     },
                     "additionalProperties": true
@@ -17112,16 +16974,7 @@
                         "enum": [
                           "https://arkret.org/problems/duplicate_conflict",
                           "https://arkret.org/problems/session_grant_replay_indeterminate"
-                        ],
-                        "x-arkret-value-ownership": {
-                          "class": "uri",
-                          "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1revoke/post/responses/409/content/application~1problem+json/schema/properties/type",
-                          "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1revoke/post/responses/409/content/application~1problem+json/schema/properties/type",
-                          "values": [
-                            "https://arkret.org/problems/duplicate_conflict",
-                            "https://arkret.org/problems/session_grant_replay_indeterminate"
-                          ]
-                        }
+                        ]
                       },
                       "title": {
                         "type": "string",
@@ -17129,15 +16982,7 @@
                         "maxLength": 160
                       },
                       "status": {
-                        "const": 409,
-                        "x-arkret-value-ownership": {
-                          "class": "numeric",
-                          "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1revoke/post/responses/409/content/application~1problem+json/schema/properties/status",
-                          "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1gate~1account~1session-grants~1revoke/post/responses/409/content/application~1problem+json/schema/properties/status",
-                          "values": [
-                            409
-                          ]
-                        }
+                        "const": 409
                       },
                       "detail": {
                         "type": "string",
@@ -17635,11 +17480,7 @@
                     "const": "no-store, no-transform",
                     "x-arkret-value-ownership": {
                       "class": "external_literal",
-                      "authority": "https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2",
-                      "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1open~1principals~1{principal_id}~1resolution/get/responses/200/headers/Cache-Control/schema",
-                      "values": [
-                        "no-store, no-transform"
-                      ]
+                      "authority": "https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2"
                     }
                   }
                 }
@@ -18358,11 +18199,7 @@
                     "const": "no-store, no-transform",
                     "x-arkret-value-ownership": {
                       "class": "external_literal",
-                      "authority": "https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2",
-                      "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1open~1services~1{service_id}~1resolution/get/responses/200/headers/Cache-Control/schema",
-                      "values": [
-                        "no-store, no-transform"
-                      ]
+                      "authority": "https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2"
                     }
                   }
                 }
@@ -23506,19 +23343,7 @@
                   "accepted",
                   "rejected",
                   "tombstoned"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1contacts/get/parameters/1/schema",
-                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1contacts/get/parameters/1/schema",
-                  "values": [
-                    "pending_outgoing",
-                    "pending_incoming",
-                    "accepted",
-                    "rejected",
-                    "tombstoned"
-                  ]
-                }
+                ]
               }
             },
             {
@@ -24059,11 +23884,7 @@
                     "const": "no-store, no-transform",
                     "x-arkret-value-ownership": {
                       "class": "external_literal",
-                      "authority": "https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2",
-                      "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1identity~1resolution-audit~1query/post/responses/200/headers/Cache-Control/schema",
-                      "values": [
-                        "no-store, no-transform"
-                      ]
+                      "authority": "https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2"
                     }
                   }
                 }
@@ -24157,11 +23978,7 @@
                     "const": "private, no-store",
                     "x-arkret-value-ownership": {
                       "class": "external_literal",
-                      "authority": "https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2",
-                      "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1invite-locators/post/responses/200/headers/Cache-Control/schema",
-                      "values": [
-                        "private, no-store"
-                      ]
+                      "authority": "https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2"
                     }
                   }
                 }
@@ -24619,15 +24436,7 @@
                 "type": "string",
                 "enum": [
                   "secret_storage"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1backups/get/parameters/1/schema",
-                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1backups/get/parameters/1/schema",
-                  "values": [
-                    "secret_storage"
-                  ]
-                }
+                ]
               }
             },
             {
@@ -24679,16 +24488,7 @@
                 "enum": [
                   "series_predecessor",
                   "archive_inventory"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1backups/get/parameters/6/schema",
-                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1keys~1backups/get/parameters/6/schema",
-                  "values": [
-                    "series_predecessor",
-                    "archive_inventory"
-                  ]
-                }
+                ]
               }
             },
             {
@@ -26062,17 +25862,7 @@
                   "outbound",
                   "inbound",
                   "both"
-                ],
-                "x-arkret-value-ownership": {
-                  "class": "owned_symbol",
-                  "authority": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1realms~1{realm_id}~1links/get/parameters/2/schema",
-                  "owner": "arkret-service-api.openapi.yaml#/paths/~1_arkret~1self~1realms~1{realm_id}~1links/get/parameters/2/schema",
-                  "values": [
-                    "outbound",
-                    "inbound",
-                    "both"
-                  ]
-                }
+                ]
               }
             },
             {

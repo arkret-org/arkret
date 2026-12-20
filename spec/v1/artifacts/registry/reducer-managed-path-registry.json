@@ -9,7 +9,8 @@
     "A registered partial-update write names its target through value_schema_ref, and this file answers for that target only. An objects[] row carries state_family and value_schema_ref so the target resolves without guessing from a family name or a field spelling, and the row's value schema MUST be built on the row's object_schema_ref, so Event payload, result value schema and object registry are checked against each other instead of assumed to agree. A partial-update write whose value is not a materialized canonical object resolves through non_object_results[] instead, which carries that value's own field-ownership contract. A write that resolves to neither, or to both, is a gate failure: there is no fallback to a flattened set and no fallback to an empty one.",
     "value_member_maintenance closes the other direction. Declaring it on a row means every registered write into that state_family is measured member by member: each required member of the value schema MUST be accounted for exactly once, as author input (a patch allowed_path, or a property of the closed author payload region a whole-value projection reads), as a derived_members[] production, or as a retained_members[] carry-over from the frozen pre-state; every name a write declares MUST be a declared member of that value schema; and the three roles are disjoint. always_maintained members MUST be produced by every write into the family, which is what stops object metadata from being supplied once at create and then silently frozen on every later write. conditional_producers names the writes that MAY produce a member whose presence is conditional, and forbids any other write from producing it. The frontier is explicit: a family without value_member_maintenance is not covered, and each uncovered row names the owner that closes it. That is a declared coverage boundary, not an exemption -- no row here excuses an assertion that is false.",
     "A row states its coverage frontier in every case. value_member_maintenance is what makes check_result_value_member_closure measure a family at all, so a row carrying value_schema_ref without it is an unmeasured family -- which is defensible while one report cannot close ten object kinds, but only while the frontier is written down. Before the 2200 landing the two fields were mutually exclusive, so naming the family value and naming the owner of what is still open were the same slot: registering the value silently deleted the frontier statement. They are now three cases. A row with value_member_maintenance carries value_schema_ref and no gap owner, because nothing is open. A row with a value schema and no maintenance MUST carry value_schema_open_gap_owner naming the report that closes the member sources. A row with neither a value schema nor a family MUST carry the gap owner for the whole family. Declaring neither field is refused in all three.",
-    "For multi-write producers, producer_selector_fields binds the declared event kind to the exact canonical_json selector field of its write. Old-domain and new-domain writes are distinct even when they come from one accepted replacement."
+    "For multi-write producers, producer_selector_fields binds the declared event kind to the exact canonical_json selector field of its write. Old-domain and new-domain writes are distinct even when they come from one accepted replacement.",
+    "Every forbidden path row classifies its write authority through owner_kind (event_kind, state_family, derived_member, or reducer) and a closed machine-checked owner identifier; prose explanations belong in description, and value_member_maintenance cites its specification authority in normative_source."
   ],
   "reason_codes": [
     "patch_path_reducer_managed",
@@ -21,72 +22,72 @@
       "basis": "create_locked",
       "reason_code": "patch_path_reducer_managed",
       "owner_kind": "reducer",
-      "owner": "The create Event's own event_id, retyped (zh/models/common-fields.md section 6.0). A payload-supplied id would be a second, forgeable truth.",
-      "description": "Object identity is derived, never authored."
+      "owner": "object_create_id",
+      "description": "Object identity is derived by retyping the create Event's own event_id (zh/models/common-fields.md section 6.0); a payload-supplied id would be a second, forgeable truth."
     },
     {
       "path": "schema",
       "basis": "create_locked",
       "reason_code": "patch_path_reducer_managed",
       "owner_kind": "reducer",
-      "owner": "Fixed by the create Event; a patch MUST NOT retype an object in place.",
-      "description": "Validation schema id of the materialized object."
+      "owner": "object_schema_identifier",
+      "description": "Validation schema id of the materialized object, fixed by the create Event; a patch MUST NOT retype an object in place."
     },
     {
       "path": "realm_id",
       "basis": "create_locked",
       "reason_code": "patch_path_reducer_managed",
       "owner_kind": "reducer",
-      "owner": "Fixed by the create Event. No canonical object rebinds to another Realm.",
-      "description": "Owning Realm boundary."
+      "owner": "object_realm_binding",
+      "description": "Owning Realm boundary fixed by the create Event; no canonical object rebinds to another Realm."
     },
     {
       "path": "created_by",
       "basis": "reducer_derived",
       "reason_code": "patch_path_reducer_managed",
       "owner_kind": "reducer",
-      "owner": "The create Event's actor_id.",
-      "description": "Authorship of the object."
+      "owner": "object_create_actor",
+      "description": "Authorship of the object, derived from the create Event's actor_id."
     },
     {
       "path": "created_at",
       "basis": "reducer_derived",
       "reason_code": "patch_path_reducer_managed",
       "owner_kind": "reducer",
-      "owner": "The create Event's created_at.",
-      "description": "Creation timestamp."
+      "owner": "object_create_time",
+      "description": "Creation timestamp, derived from the create Event's canonical lifecycle timestamp."
     },
     {
       "path": "updated_by",
       "basis": "reducer_derived",
       "reason_code": "patch_path_reducer_managed",
       "owner_kind": "reducer",
-      "owner": "The triggering Event's actor_id.",
-      "description": "Most recent update authorship. Allowing a patch to write it would let an actor attribute an update to somebody else."
+      "owner": "object_update_actor",
+      "description": "Most recent update authorship from the triggering Event's actor_id. Allowing a patch to write it would let an actor attribute an update to somebody else."
     },
     {
       "path": "updated_at",
       "basis": "reducer_derived",
       "reason_code": "patch_path_reducer_managed",
       "owner_kind": "reducer",
-      "owner": "The triggering Event's created_at.",
-      "description": "Most recent update timestamp. Allowing a patch to write it would let an actor forge update ordering, contradicting the anti-forgery intent behind state_changed_at."
+      "owner": "object_update_time",
+      "description": "Most recent update timestamp from the triggering Event's canonical lifecycle timestamp. Allowing a patch to write it would let an actor forge update ordering, contradicting the anti-forgery intent behind state_changed_at."
     },
     {
       "path": "state",
       "basis": "dedicated_event_owned",
       "reason_code": "patch_path_reducer_managed",
       "owner_kind": "reducer",
-      "owner": "The ak.<kind>.archive / ak.<kind>.restore / ak.<kind>.tombstone lifecycle events of zh/models/common-fields.md section 5.1.",
-      "description": "Physical lifecycle axis owned by its dedicated events."
+      "owner": "object_lifecycle_state",
+      "description": "Physical lifecycle axis installed by object_initial_state at create and advanced only by the dedicated ak.<kind>.archive / ak.<kind>.restore / ak.<kind>.tombstone lifecycle events of zh/models/common-fields.md section 5.1."
     },
     {
       "path": "state_changed_at",
       "basis": "reducer_derived",
       "reason_code": "patch_path_reducer_managed",
       "owner_kind": "reducer",
-      "owner": "max(Event.created_at, min(covering accepted StreamCommit.committed_at)) as defined in zh/models/common-fields.md section 3.",
-      "description": "Timestamp of the most recent state transition. Reducer-derived on every object that carries it, including View."
+      "owner": "object_state_transition_time",
+      "description": "Timestamp of the most recent state transition, derived as max(Event.created_at, min(covering accepted StreamCommit.committed_at)) per zh/models/common-fields.md section 3 on every object that carries it, including View."
     }
   ],
   "objects": [
@@ -138,7 +139,7 @@
         }
       ],
       "value_member_maintenance": {
-        "owner": "zh/discovery/profiles-presence.md section 2.3 and zh/models/common-fields.md section 3.3",
+        "normative_source": "zh/discovery/profiles-presence.md section 2.3 and zh/models/common-fields.md section 3.3",
         "always_maintained": [
           {
             "path": "updated_by",
@@ -193,9 +194,9 @@
           "basis": "reducer_derived",
           "reason_code": "effective_scope_reducer_managed",
           "owner_kind": "reducer",
-          "owner": "The receiver verifies the original signed Event scope against the target before materializing it in the read projection. See zh/models/relation.md.",
+          "owner": "verified_event_scope_projection",
           "schema_enforced": true,
-          "description": "Relation is the only patch-surface object whose schema declares effective_scope, so the generic patch surface is the only place an actor could still supply it. The materialized value is immutable across any later scope rebind."
+          "description": "The receiver verifies the original signed Event scope against the target before materializing it in the read projection (zh/models/relation.md). Relation is the only patch-surface object whose schema declares effective_scope, and the materialized value is immutable across any later scope rebind."
         },
         {
           "path": "relation_kind",
@@ -226,7 +227,7 @@
         }
       ],
       "value_member_maintenance": {
-        "owner": "zh/models/relation.md sections 6.2-6.4 and zh/models/common-fields.md sections 3.3 and 5.2",
+        "normative_source": "zh/models/relation.md sections 6.2-6.4 and zh/models/common-fields.md sections 3.3 and 5.2",
         "always_maintained": [
           {
             "path": "updated_by",
@@ -335,7 +336,7 @@
       "state_family": "space",
       "value_schema_ref": "schemas/space.schema.json",
       "value_member_maintenance": {
-        "owner": "zh/models/realm-and-space.md sections 3.2 and 3.5; zh/models/common-fields.md sections 3.3 and 5.2",
+        "normative_source": "zh/models/realm-and-space.md sections 3.2 and 3.5; zh/models/common-fields.md sections 3.3 and 5.2",
         "always_maintained": [
           {
             "path": "updated_by",
@@ -434,7 +435,7 @@
       "state_family": "strand",
       "value_schema_ref": "schemas/strand.schema.json",
       "value_member_maintenance": {
-        "owner": "zh/models/strand-and-message.md sections 3.2 and 4.8; zh/models/common-fields.md sections 3.3, 5.2 and 5.3",
+        "normative_source": "zh/models/strand-and-message.md sections 3.2 and 4.8; zh/models/common-fields.md sections 3.3, 5.2 and 5.3",
         "always_maintained": [
           {
             "path": "updated_by",
@@ -551,8 +552,8 @@
           "basis": "reducer_derived",
           "reason_code": "patch_path_reducer_managed",
           "owner_kind": "reducer",
-          "owner": "strand_synthesis_revision from the frozen prestate and accepted synthesis content intent.",
-          "description": "The author cannot choose a synthesis revision.",
+          "owner": "strand_synthesis_revision",
+          "description": "Derived by strand_synthesis_revision from the frozen prestate and accepted synthesis content intent; the author cannot choose a synthesis revision.",
           "schema_enforced": false
         }
       ]
@@ -584,7 +585,7 @@
         }
       ],
       "value_member_maintenance": {
-        "owner": "zh/authz/capabilities.md section on authority-root successor counters",
+        "normative_source": "zh/authz/capabilities.md section on authority-root successor counters",
         "always_maintained": [],
         "conditional_producers": []
       }
@@ -595,7 +596,7 @@
       "description": "Lightweight external bridge Ghost Actor single-value status and profile projection, updated via dedicated ak.realm.ghost.{create,profile.update,status.set} events.",
       "forbidden_patch_paths": [],
       "value_member_maintenance": {
-        "owner": "zh/extensions/realm-actors.md section 11",
+        "normative_source": "zh/extensions/realm-actors.md section 11",
         "always_maintained": [],
         "conditional_producers": []
       }

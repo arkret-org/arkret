@@ -109,6 +109,40 @@ class ReducerManagedOwnerGateTest(unittest.TestCase):
         self.assertEqual(len(reported), 1, reported)
         self.assertIn("unknown or inactive event kind: 'ak.space.invent'", reported[0])
 
+    def test_an_unregistered_derived_member_owner_on_non_object_result_is_reported(self) -> None:
+        def mutate(registry: dict) -> None:
+            for row in registry["non_object_results"]:
+                if row["state_family"] == "realm_authority_root":
+                    row["forbidden_patch_paths"][0]["owner"] = "invented_counter_successor"
+                    return
+            raise AssertionError("missing realm_authority_root row")
+
+        reported = self._newly_reported({REGISTRY: mutate})
+        self.assertEqual(len(reported), 1, reported)
+        self.assertIn("unregistered derived_member rule: 'invented_counter_successor'", reported[0])
+
+    def test_free_prose_reducer_owner_on_universal_path_is_reported(self) -> None:
+        def mutate(registry: dict) -> None:
+            registry["universal_forbidden_patch_paths"][0]["owner"] = (
+                "The create Event's own event_id, retyped."
+            )
+
+        reported = self._newly_reported({REGISTRY: mutate})
+        self.assertEqual(len(reported), 1, reported)
+        self.assertIn("must name a registered closed reducer rule", reported[0])
+
+    def test_undeclared_property_on_non_object_result_is_reported(self) -> None:
+        def mutate(registry: dict) -> None:
+            for row in registry["non_object_results"]:
+                if row["state_family"] == "realm_authority_root":
+                    row["forbidden_patch_paths"][0]["path"] = "invented_member"
+                    return
+            raise AssertionError("missing realm_authority_root row")
+
+        reported = self._newly_reported({REGISTRY: mutate})
+        self.assertEqual(len(reported), 1, reported)
+        self.assertIn("is not a declared property of this object schema", reported[0])
+
 
 if __name__ == "__main__":
     unittest.main()

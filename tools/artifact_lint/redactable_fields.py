@@ -34,6 +34,7 @@ import re
 
 from .core import (
     ARTIFACTS,
+    CELL_WRITE_DERIVATIONS,
     SPEC_ROOT,
     Any,
     Lint,
@@ -361,7 +362,22 @@ REDUCER_MANAGED_BASES = frozenset(
     {"create_locked", "reducer_derived", "dedicated_event_owned", "state_projection"}
 )
 
-OWNER_KINDS = frozenset({"reducer", "event_kind", "state_family"})
+OWNER_KINDS = frozenset({"reducer", "event_kind", "state_family", "derived_member"})
+
+REDUCER_OWNER_RULES = frozenset(CELL_WRITE_DERIVATIONS) | frozenset(
+    {"verified_event_scope_projection"}
+)
+
+REDUCER_MANAGED_TOP_LEVEL_FIELDS = frozenset(
+    {
+        "description",
+        "registry_rules",
+        "reason_codes",
+        "universal_forbidden_patch_paths",
+        "objects",
+        "non_object_results",
+    }
+)
 
 UNIVERSAL_ROW_FIELDS = ("path", "basis", "reason_code", "owner_kind", "owner", "description")
 
@@ -370,6 +386,18 @@ OBJECT_ROW_FIELDS = (
     "object_schema_ref",
     "update_payload_refs",
     "forbidden_patch_paths",
+)
+
+NON_OBJECT_ROW_FIELDS = (
+    "state_family",
+    "value_schema_ref",
+    "description",
+    "forbidden_patch_paths",
+)
+
+NON_OBJECT_ROW_OPTIONAL_FIELDS = (
+    "value_member_maintenance",
+    "value_schema_open_gap_owner",
 )
 
 # Optional, but not freely optional. The registry answered "which patch paths
@@ -489,6 +517,10 @@ def check_reducer_managed_path_registry(lint: Lint) -> None:
     if not isinstance(data, dict):
         return
 
+    unknown_top = sorted(set(data) - set(REDUCER_MANAGED_TOP_LEVEL_FIELDS))
+    if unknown_top:
+        lint.fail(path, f"declares unknown top-level field(s): {', '.join(unknown_top)}")
+
     if not isinstance(data.get("description"), str) or not data["description"].strip():
         lint.fail(path, "description must be a non-empty string")
     rules = data.get("registry_rules")
@@ -508,17 +540,6 @@ def check_reducer_managed_path_registry(lint: Lint) -> None:
     if REDUCER_MANAGED_REASON_CODE not in declared_reason_codes:
         lint.fail(path, f"reason_codes must include {REDUCER_MANAGED_REASON_CODE}")
 
-    universal = _check_universal_paths(lint, data, set(declared_reason_codes))
-    payload_document = load_json(lint, EVENT_PAYLOAD_PATH)
-    patch_bearing = _patch_bearing_payload_defs(payload_document)
-
-    objects = data.get("objects")
-    if not isinstance(objects, list) or not objects:
-        lint.fail(path, "objects must be a non-empty array")
-        return
-
-    seen_kinds: set[str] = set()
-    claimed_payloads: dict[str, str] = {}
     active_event_kinds = _active_event_kinds(lint)
     state_families = _registered_state_families(lint)
     if not state_families:
@@ -530,6 +551,20 @@ def check_reducer_managed_path_registry(lint: Lint) -> None:
             "state_kinds[] is empty or unreadable, so the reducer-managed owner guard has "
             "nothing to check owners against; its silence would mean nothing",
         )
+
+    universal = _check_universal_paths(
+        lint, data, set(declared_reason_codes), active_event_kinds, state_families
+    )
+    payload_document = load_json(lint, EVENT_PAYLOAD_PATH)
+    patch_bearing = _patch_bearing_payload_defs(payload_document)
+
+    objects = data.get("objects")
+    if not isinstance(objects, list) or not objects:
+        lint.fail(path, "objects must be a non-empty array")
+        return
+
+    seen_kinds: set[str] = set()
+    claimed_payloads: dict[str, str] = {}
 
     for index, row in enumerate(objects):
         label = f"objects[{index}]"
@@ -607,10 +642,80 @@ def check_reducer_managed_path_registry(lint: Lint) -> None:
             "classifies its reducer-managed path set",
         )
 
+    _check_non_object_results(
+        lint,
+        path,
+        data.get("non_object_results"),
+        set(declared_reason_codes),
+        active_event_kinds,
+        state_families,
+    )
+
     _check_reducer_managed_error_code_description(lint)
 
 
-def _check_universal_paths(lint: Lint, data: Any, reason_codes: set[str]) -> dict[str, dict[str, Any]]:
+def _check_non_object_results(
+    lint: Lint,
+    path: Path,
+    rows: Any,
+    reason_codes: set[str],
+    active_event_kinds: set[str],
+    state_families: set[str],
+) -> None:
+    if rows is None:
+        return
+    if not isinstance(rows, list):
+        lint.fail(path, "non_object_results must be an array")
+        return
+    seen_families: set[str] = set()
+    for index, row in enumerate(rows):
+        label = f"non_object_results[{index}]"
+        if not isinstance(row, dict):
+            lint.fail(path, f"{label} must be an object")
+            continue
+        missing = [field for field in NON_OBJECT_ROW_FIELDS if field not in row]
+        if missing:
+            lint.fail(path, f"{label} missing field(s): {', '.join(missing)}")
+            continue
+        unknown = sorted(
+            set(row) - set(NON_OBJECT_ROW_FIELDS) - set(NON_OBJECT_ROW_OPTIONAL_FIELDS)
+        )
+        if unknown:
+            lint.fail(path, f"{label} declares unknown field(s): {', '.join(unknown)}")
+        family = row["state_family"]
+        if not isinstance(family, str) or not PATCH_PATH_RE.fullmatch(family):
+            lint.fail(path, f"{label}.state_family must be a snake_case state family")
+            continue
+        if family in seen_families:
+            lint.fail(path, f"{label}.state_family duplicates {family}")
+        seen_families.add(family)
+        label = f"non_object_results[{family}]"
+        if not isinstance(row["description"], str) or not row["description"].strip():
+            lint.fail(path, f"{label}.description must be a non-empty string")
+        _check_row_value_coverage(lint, path, label, row, state_families)
+        declared_properties = _load_value_schema_properties(
+            lint, path, label, row.get("value_schema_ref")
+        )
+        _check_object_paths(
+            lint,
+            path,
+            label,
+            row,
+            {},
+            declared_properties,
+            reason_codes,
+            active_event_kinds,
+            state_families,
+        )
+
+
+def _check_universal_paths(
+    lint: Lint,
+    data: Any,
+    reason_codes: set[str],
+    active_event_kinds: set[str],
+    state_families: set[str],
+) -> dict[str, dict[str, Any]]:
     path = REDUCER_MANAGED_REGISTRY_PATH
     rows = data.get("universal_forbidden_patch_paths")
     universal: dict[str, dict[str, Any]] = {}
@@ -641,11 +746,9 @@ def _check_universal_paths(lint: Lint, data: Any, reason_codes: set[str]) -> dic
             lint.fail(path, f"{label}.basis must be one of {sorted(REDUCER_MANAGED_BASES)}")
         if reason_codes and row["reason_code"] not in reason_codes:
             lint.fail(path, f"{label}.reason_code must be declared in reason_codes")
-        if row["owner_kind"] not in OWNER_KINDS:
-            lint.fail(path, f"{label}.owner_kind must be one of {sorted(OWNER_KINDS)}")
-        for field in ("owner", "description"):
-            if not isinstance(row[field], str) or not row[field].strip():
-                lint.fail(path, f"{label}.{field} must be a non-empty string")
+        if not isinstance(row["description"], str) or not row["description"].strip():
+            lint.fail(path, f"{label}.description must be a non-empty string")
+        _check_owner(lint, path, label, row, active_event_kinds, state_families)
 
     prose = _universal_prose_paths(lint)
     if prose is not None:
@@ -705,6 +808,31 @@ def _load_object_schema(lint: Lint, path: Path, label: str, schema_ref: Any) -> 
         lint.fail(path, f"{label}.object_schema_ref does not exist: {schema_ref}")
         return None
     return load_json(lint, target)
+
+
+def _load_value_schema_properties(
+    lint: Lint, path: Path, label: str, schema_ref: Any
+) -> set[str]:
+    if not isinstance(schema_ref, str) or not schema_ref.startswith("schemas/"):
+        lint.fail(path, f"{label}.value_schema_ref must point inside artifacts/schemas")
+        return set()
+    file_part, _, fragment = schema_ref.partition("#")
+    target = ARTIFACTS / file_part
+    if not target.is_file():
+        lint.fail(path, f"{label}.value_schema_ref does not exist: {schema_ref}")
+        return set()
+    document = load_json(lint, target)
+    node: Any = document
+    if fragment:
+        node = _resolve_pointer(document, f"#{fragment}")
+        if node is None:
+            lint.fail(path, f"{label}.value_schema_ref fragment does not resolve: {schema_ref}")
+            return set()
+    node = _resolve_local_ref(node, document)
+    node = schema_assertions(node)
+    if isinstance(node, dict) and isinstance(node.get("properties"), dict):
+        return set(node["properties"])
+    return set()
 
 
 def _patch_bearing_payload_defs(document: Any) -> set[str]:
@@ -926,11 +1054,21 @@ def _check_owner(
         return
     if owner_kind == "event_kind" and active_event_kinds and owner not in active_event_kinds:
         lint.fail(path, f"{label}.owner references unknown or inactive event kind: {owner!r}")
-    if owner_kind == "state_family" and owner not in state_families:
+    elif owner_kind == "state_family" and owner not in state_families:
         lint.fail(
             path,
             f"{label}.owner references a current state family that "
             f"current-state-registry.json does not register: {owner!r}",
+        )
+    elif owner_kind == "derived_member" and owner not in CELL_WRITE_DERIVATIONS:
+        lint.fail(
+            path,
+            f"{label}.owner references unregistered derived_member rule: {owner!r}",
+        )
+    elif owner_kind == "reducer" and owner not in REDUCER_OWNER_RULES:
+        lint.fail(
+            path,
+            f"{label}.owner must name a registered closed reducer rule, got: {owner!r}",
         )
 
 
