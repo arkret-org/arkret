@@ -3,6 +3,7 @@ import base64
 from copy import deepcopy
 import hashlib
 import json
+import struct
 import unittest
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -257,6 +258,26 @@ class PostJoinAllocationTests(unittest.TestCase):
         del separate['post_join_claim_max_count']
         self.assertTrue(self.accepts('keypackage-operations', 'mls_join_reservation', separate))
 
+    def test_escrow_uses_the_remove_proposal_for_its_exact_leaf(self):
+        data = fixture('mls-roster-authority')
+        domain = 'ak.mls_join_timeout_compensation.v1'
+        transcript = fixture('crypto-signature')['transcript_kats'][domain]
+        escrows = [self.vector['timeout_compensation'], data['reserved_timeout_compensation'],
+                   transcript['carrier'], *(case['timeout_compensation'] for case in data['invite_admissions'])]
+        signer = Ed25519PrivateKey.from_private_bytes(bytes(range(32))).public_key()
+        for comp in escrows:
+            with self.subTest(claim=comp['claim_id']):
+                proposal = struct.pack('!HI', 3, comp['allocated_leaf_index'])
+                self.assertEqual(comp['remove_proposal_or_commit_digest'],
+                                 'sha256:' + hashlib.sha256(proposal).hexdigest())
+                unsigned = {k: v for k, v in comp.items() if k != 'signature'}
+                message = domain.encode() + b'\n' + jcs(unsigned)
+                signature = base64.urlsafe_b64decode(comp['signature'] + '==')
+                signer.verify(signature, message)
+                if comp is transcript['carrier']:
+                    self.assertEqual(transcript['input_sha256'], hashlib.sha256(message).hexdigest())
+                    self.assertEqual(transcript['signature_hex'], signature.hex())
+
     def test_timeout_compensation_escrow_and_g_to_c_terminal_disposal(self):
         from cryptography.exceptions import InvalidSignature
         v = self.vector
@@ -348,7 +369,7 @@ class PostJoinAllocationTests(unittest.TestCase):
         self.assertEqual(base64.urlsafe_b64decode(proof['signature']+'=='), Ed25519PrivateKey.from_private_bytes(bytes([3])*32).sign(jcs(transcript)))
         self.assertEqual(event['authorization_ref'], 'ak.authority.mls_join_timeout_compensation.v1')
         self.assertEqual(event['payload']['membership'], 'leave')
-        self.assertEqual(v['timeout_compensation']['remove_proposal_or_commit_digest'], digest(event))
+        self.assertNotEqual(v['timeout_compensation']['remove_proposal_or_commit_digest'], digest(event))
 
     def test_selected_recipient_replication(self):
         pair = deepcopy(fixture('mls-cross-station-welcome-replication')['schema_validation_cases'][1]['instance'])
@@ -380,7 +401,15 @@ class PostJoinAllocationTests(unittest.TestCase):
         self.assertEqual(reservation['join_event_id'], member['event_id'])
         self.assertEqual(reservation['join_event_envelope_digest'], digest(member))
         self.assertEqual(timeout_comp['join_commit_id'], self.vector['accepted_join_ref'])
-        self.assertEqual(timeout_comp['remove_proposal_or_commit_digest'], digest(event))
+        self.assertEqual(timeout_comp, self.vector['timeout_compensation'])
+        self.assertEqual(event['payload']['member_actor_id'], reservation['target']['actor_id'])
+        self.assertEqual(event['actor_id'], member['actor_id'])
+        self.assertEqual(event['scope_ref'], member['scope_ref'])
+        changed = deepcopy(private)
+        changed['compensation_submission']['event_submission']['event']['producer_proof']['signature'] = timeout_comp['signature']
+        self.assertNotEqual(fact['compensation_basis_digest'], digest(changed))
+        terminal = self.vector['join_claim_terminal_receipts']['compensated_timeout_remove']
+        self.assertEqual(terminal['winning_terminal_commit_id'], commit['commit_id'])
         other = data['invite_admissions'][0]['event']
         self.assertNotEqual(reservation['join_event_id'], other['event_id'])
         self.assertNotEqual(reservation['join_event_envelope_digest'], digest(other))
