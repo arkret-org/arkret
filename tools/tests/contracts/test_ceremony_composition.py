@@ -96,11 +96,15 @@ class CeremonyComposition(unittest.TestCase):
 
         def check_original(event, proof):
             seen.append(event["event_id"])
-            if "device_projection_attestation" not in proof:
+            if "endpoint_liveness_attestation" not in proof:
                 return proof["endpoint_bundle_id"] == "agent-bundle"
-            signed = proof["device_projection_attestation"]
+            signed = proof["endpoint_liveness_attestation"]
+            unsigned = {k: v for k, v in signed.items() if k != "signature"}
             try:
-                station_key.public_key().verify(bytes.fromhex(signed["proof"]), canonical(signed["attestation"]))
+                station_key.public_key().verify(
+                    bytes.fromhex(signed["signature"]),
+                    b"ak.endpoint_liveness_attestation.v1\n" + canonical(unsigned),
+                )
             except InvalidSignature:
                 return False
             return True
@@ -115,13 +119,35 @@ class CeremonyComposition(unittest.TestCase):
             body["service_resolutions"] = [{"service_id": "H", "version_id": n + 1} for n in sorted(set(refs))]
             expected = "sha256:" + hashlib.sha256(canonical(body)).hexdigest()
             proofs = body[forward][devices] = []
+            liveness_unsigned = {
+                "endpoint_bundle_id": "owner-bundle",
+                "device_authorize_event_id": "auth-device-0",
+                "attested_at": "2026-09-20T00:00:00.000Z",
+                "expires_at": "2026-09-20T00:00:30.000Z",
+                "verification_method": "did:web:h.example#assertion-1",
+            }
+            reusable_liveness = dict(
+                liveness_unsigned,
+                signature=station_key.sign(
+                    b"ak.endpoint_liveness_attestation.v1\n" + canonical(liveness_unsigned)
+                ).hex(),
+            )
             for i, ref in enumerate(refs):
-                auth = {"event_id": f"event-{i}", "verification_method": "owner#device",
-                        "authorization_ref": f"auth-{i}", "accepted_at": i,
-                        "forward_body_digest": expected, "destination_service_id": "G0"}
-                attested = {"event_authorization": auth}
-                proofs.append({"service_resolution_index": ref, "device_projection_attestation": {
-                    "attestation": attested, "proof": station_key.sign(canonical(attested)).hex()}})
+                auth = {
+                    "event_id": f"event-{i}",
+                    "verification_method": "owner#device",
+                    "destination_service_id": "G0",
+                    "forward_body_digest": expected,
+                    "authorization_ref": {"event_id": "auth-device-0", "commit_id": "c-0", "stream_ref": "pcr", "stream_position": 0},
+                    "revision": {"commit_id": "c-0", "stream_position": 0},
+                    "governance_generation": "0",
+                    "accepted_at": "2026-08-01T00:00:00.000Z",
+                }
+                proofs.append({
+                    "endpoint_liveness_attestation": deepcopy(reusable_liveness),
+                    "service_resolution_index": ref,
+                    "event_authorization": auth,
+                })
             self.assertEqual(direct_device_forward_digest(body), expected)
             seen.clear()
             verify(body)
@@ -135,7 +161,7 @@ class CeremonyComposition(unittest.TestCase):
                 lambda x: x.pop("service_resolutions"),
                 lambda x: x["service_resolutions"][0].update(version_id=99),
                 lambda x: x[forward][devices][2].update(service_resolution_index=4),
-                lambda x: x[forward][devices][2]["device_projection_attestation"]["attestation"]["event_authorization"].update(accepted_at=27),
+                lambda x: x[forward][devices][2]["event_authorization"]["authorization_ref"].update(event_id="wrong-auth"),
                 lambda x: x[forward][devices].__setitem__(2, proofs[0]),
                 swap,
                 lambda x: x[forward][devices].pop(),

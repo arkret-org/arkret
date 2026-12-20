@@ -18,12 +18,54 @@
   },
   "additionalProperties": false,
   "$defs": {
+    "account_device_event_authorization": {
+      "description": "Exact pre-admission Human Account Device event-and-PCR authorization coordinates forwarded by H under outer RFC 9421 service_to_service.v1 + Content-Digest so G can freeze AccountDeviceHistoricalSignerFact without re-signing endpoint_liveness_attestation per event within its <=30s window. Never present in directory/current-query evidence.",
+      "type": "object",
+      "required": [
+        "event_id",
+        "verification_method",
+        "destination_service_id",
+        "forward_body_digest",
+        "authorization_ref",
+        "revision",
+        "governance_generation",
+        "accepted_at"
+      ],
+      "properties": {
+        "event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "verification_method": {
+          "$ref": "./common-ids.schema.json#/$defs/did_url"
+        },
+        "destination_service_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "forward_body_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "authorization_ref": {
+          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
+        },
+        "revision": {
+          "$ref": "./current-state.schema.json#/$defs/revision"
+        },
+        "governance_generation": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "accepted_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    },
     "forward_account_device_signer_evidence": {
-      "description": "Shared authority_forward and MIMI origin-Station liveness closure for Human Account Devices. Pairs the closed 6-field endpoint_liveness_attestation (omitting owner_transfer_acceptance_intent_digest) with service_resolution_index into the enclosing submission's service_resolutions dictionary. Resolve the signed endpoint_bundle_id from the enclosing peer submission and recover the 7 omitted endpoint projection fields from (endpoint_bundle_id, device_authorize_event_id).",
+      "description": "Shared authority_forward and MIMI origin-Station liveness and PCR coordinate closure for Human Account Devices. Pairs the closed 6-field endpoint_liveness_attestation (omitting owner_transfer_acceptance_intent_digest, reusable across events within <=30s) with service_resolution_index into the enclosing submission's service_resolutions dictionary and event_authorization carrying the per-event and origin-PCR historical coordinates. Resolve the signed endpoint_bundle_id from the enclosing peer submission and recover the 7 omitted endpoint projection fields from (endpoint_bundle_id, device_authorize_event_id).",
       "type": "object",
       "required": [
         "endpoint_liveness_attestation",
-        "service_resolution_index"
+        "service_resolution_index",
+        "event_authorization"
       ],
       "properties": {
         "endpoint_liveness_attestation": {
@@ -45,6 +87,9 @@
           "minimum": 0,
           "maximum": 3,
           "description": "Zero-based index into the authorized request dictionary. Only ordered Direct founding Device proofs can reference index 3. Verify the exact Station version and reject unused or dangling indices."
+        },
+        "event_authorization": {
+          "$ref": "#/$defs/account_device_event_authorization"
         }
       },
       "additionalProperties": false

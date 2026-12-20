@@ -160,9 +160,11 @@ def verify_direct_forward(request, destination, authenticate_version, authorize_
     if 'producer_device_evidences' in view:
         digest = direct_device_forward_digest(request)
         for event, proof in zip(events, view['producer_device_evidences'], strict=True):
-            auth = proof['device_projection_attestation']['attestation']['event_authorization']
+            auth = proof['event_authorization']
+            liveness = proof['endpoint_liveness_attestation']
             if (auth['event_id'] != event['event_id']
                     or auth['verification_method'] != event['producer_proof']['verification_method']
+                    or auth['authorization_ref']['event_id'] != liveness['device_authorize_event_id']
                     or auth['destination_service_id'] != destination or auth['forward_body_digest'] != digest
                     or not verify_original(event, proof)):
                 raise ValueError('Direct Device authorization mismatch')
