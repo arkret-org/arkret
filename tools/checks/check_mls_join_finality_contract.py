@@ -10,7 +10,7 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 from tools.artifact_lint.mls_roster_client_roles import verify_signature
-from tools.generators.regenerate_human_pcr_registration_anchor import canonical, event_identity, detached_jws, ed25519_multikey
+from tools.generators.regenerate_human_pcr_registration_anchor import canonical, event_identity
 from tools.generators.generate_mimi_key_material_fixture import ART, b64, digest as jcs_digest, jcs
 
 
@@ -263,32 +263,15 @@ class AdmissionAndFinalityTests(unittest.TestCase):
     def test_correctly_signed_wrong_target_rejected(self):
         record = self.claims['outcome']['claim_outcome']['claims'][0]
         projection = self.claims['world']['target_device_projection']
-        if 'attestation' in projection:
-            native = projection['attestation']
-            proof = projection['proof']
-            binding = {k:v for k,v in native.items() if k not in ('authorization_window', 'endpoint_bundle_id')}
-            binding.update(context='ak.device_projection_attestation_proof.v1',
-                           payload_digest='sha256:'+hashlib.sha256(jcs({'attestation':native})).hexdigest(),
-                           verification_method=proof['verification_method'],created_at=native['attested_at'])
-            if 'signature' in proof:
-                sig_bytes = Ed25519PrivateKey.from_private_bytes(bytes(range(32,64))).sign(jcs(binding))
-                self.assertEqual(proof['signature'], b64(sig_bytes))
-            else:
-                self.assertEqual(proof['jws'], detached_jws(bytes(range(32,64)),binding)['jws'])
-            self.assertEqual(native['account_id'],record['actor_id']['account_id'])
-            self.assertEqual(native['device_id'],record['device_id'])
-            leaf_key = base64.urlsafe_b64decode(record['claim_attestation']['leaf_signature_key_base64url']+'=')
-            self.assertEqual(native['device_signing_key_did'],'did:key:'+ed25519_multikey(leaf_key))
-            self.assertEqual(native['endpoint_bundle_id'], record['claim_attestation']['endpoint_bundle_id'])
-            native_auth = native['device_authorize_event_id']
-        else:
-            unsigned_liveness = {k: v for k, v in projection.items() if k != 'signature'}
-            sig_bytes = Ed25519PrivateKey.from_private_bytes(bytes(range(32, 64))).sign(
-                b'ak.endpoint_liveness_attestation.v1\n' + jcs(unsigned_liveness)
-            )
-            self.assertEqual(projection['signature'], b64(sig_bytes))
-            self.assertEqual(projection['endpoint_bundle_id'], record['claim_attestation']['endpoint_bundle_id'])
-            native_auth = projection['device_authorize_event_id']
+        self.assertEqual(set(projection), {"endpoint_bundle_id", "device_authorize_event_id",
+                                           "attested_at", "expires_at", "verification_method", "signature"})
+        unsigned_liveness = {k: v for k, v in projection.items() if k != 'signature'}
+        sig_bytes = Ed25519PrivateKey.from_private_bytes(bytes(range(32, 64))).sign(
+            b'ak.endpoint_liveness_attestation.v1\n' + jcs(unsigned_liveness)
+        )
+        self.assertEqual(projection['signature'], b64(sig_bytes))
+        self.assertEqual(projection['endpoint_bundle_id'], record['claim_attestation']['endpoint_bundle_id'])
+        native_auth = projection['device_authorize_event_id']
         self.assertNotEqual(native_auth, self.claims['request']['requester_authorization']['device_authorize_event_id'])
         for value, matches in [(record['claim_attestation'], True),
                                (self.claims['wrong_target_signed_attestation'], False)]:

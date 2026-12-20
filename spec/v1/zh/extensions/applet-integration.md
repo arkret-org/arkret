@@ -887,7 +887,7 @@ producer（有 `executed_by` 时取它，否则取 `actor_id`）为 Account 且�
 `ak:device:` 时，MUST 携 `producer_device_evidence`；其它 producer MUST NOT 携。它直接复用
 [`account-device-signer-evidence.schema.json`](../../artifacts/schemas/account-device-signer-evidence.schema.json)
 的 closed 两成员 sibling：原 origin Station 在原 Event 接纳前冻结并耐久保存的
-`device_projection_attestation` 与完整 `service_resolution`，不携原生 PCR log 或私有解密材料。
+`endpoint_liveness_attestation` 与完整 `service_resolution`，不携原生 PCR log 或私有解密材料。
 缺失、多余、裁剪或错绑定均 `schema_violation`，原 Event／Commit bytes 与 ID 不改。
 
 receiver MUST 以原 covering `commit.committed_at` 作为接受 cut；完整 Service native history 的

@@ -71,7 +71,7 @@ Arkret 可以部署 Auth Server（企业 SSO 场景下的部署形态为 Auth Ga
 
 只有获得可配对 Bound AccountHandoff 且能出示匹配 DPoP 的候选设备才可创建请求。不存在未绑定账号的公开写入阶段。
 
-实现 `resolve` 与 `status` 两项只读 open operation 的 Station MUST 在自己的 role-scoped `ServiceDescribe.supported_operation_bundles` 宣告已登记的 `ak.operation_bundle.station.device_pairing_handoff_read.v1`；未宣告该 bundle 的 Station MUST NOT 挂载或接受这两项 canonical HTTP binding。client-visible owner 固定为承载 `station_base_url` 与 `/_arkret/open/device-pairings/*` 的 Station origin。创建 与短码认领是认证面，属于 `gate_audience_uri` 指向的 Account Authority，由实际承载 gate 路由的 Station 角色 endpoint 显式宣告 `ak.operation_bundle.station.account_gate_pairing_current.v1`，不进入上述 open 只读 bundle；未挂载 gate 路由的 Station endpoint 不得代为宣告。Account Authority 分离部署时仍负责 `gate_audience_uri` 指向的授权与原子回填边界，但它是该 Station 的后端 authority，不得在另一个 origin 重复宣告或挂载这组只读 open operation；只有 Account Authority 与 Station 合并为同一 client-visible Station origin 时才由同一 origin 同时承载 open 只读面与 gate。AA 与 Station 仅经允许的网络接口交互并维护唯一权威账本，禁止两边自建独立可写副本。客户端 MUST 从 Station describe 展开此 bundle 判断 handoff 可用性，并从 `authentication_metadata.account_authority` 定位 gate 与三项认证操作，不得把两个 origin 都当作 handoff authority。
+实现 `resolve` 与 `status` 两项只读 open operation 的 Station MUST 在自己的 role-scoped `ServiceDescribe.supported_operation_bundles` 宣告已登记的 `ak.operation_bundle.station.device_pairing_handoff_read.v1`；未宣告该 bundle 的 Station MUST NOT 挂载或接受这两项 canonical HTTP binding。client-visible owner 固定为承载 `station_base_url` 与 `/_arkret/open/device-pairings/*` 的 Station origin。创建与短码认领是认证面，属于 `gate_audience_uri` 指向的 Account Authority，由实际承载 gate 路由的 Station 角色 endpoint 显式宣告 `ak.operation_bundle.station.account_gate_pairing.v1`，不进入上述 open 只读 bundle；未挂载 gate 路由的 Station endpoint 不得代为宣告。Account Authority 分离部署时仍负责 `gate_audience_uri` 指向的授权与原子回填边界，但它是该 Station 的后端 authority，不得在另一个 origin 重复宣告或挂载这组只读 open operation；只有 Account Authority 与 Station 合并为同一 client-visible Station origin 时才由同一 origin 同时承载 open 只读面与 gate。AA 与 Station 仅经允许的网络接口交互并维护唯一权威账本，禁止两边自建独立可写副本。客户端 MUST 从 Station describe 展开此 bundle 判断 handoff 可用性，并从 `authentication_metadata.account_authority` 定位 gate 与三项认证操作，不得把两个 origin 都当作 handoff authority。
 
 Station TCB 内部 MAY 共库，也 MAY 拆进程或拆库；内部函数、RPC、journal 与 outbox 不构成 canonical operation。
 无论部署方式，public request/outcome 都必须使用登记的 closed DTO，且 pairing 业务状态只有一份权威账本。
@@ -375,7 +375,7 @@ control／Device CAS 和有限 scope 按 [Realm actors §5](../extensions/realm-
 
 Arkret v1 没有让远端 verifier 证明 source 已完整披露 PCR 历史的协议。因此，依赖远端全历史无遗漏才能建立安全结论的 first-device active-series recovery 分支是 unsupported，MUST fail closed；实现不得删除校验后无条件成功，也不得用 cursor、checkpoint、receipt、Snapshot、单源签名或私有 sidecar 替代。已有 accepted device 只可使用其它独立闭合、明确授权的恢复路径。Event payload、proof 与 principal/device/key/generation/checkpoint 任一缺失、gap、冲突或 stale 均保持 `unresolved`，不得 TOFU。
 
-上述 PCR 重放要求 **不适用于跨账号 recipient 或普通 peer transport ingress**。跨账号设备信任遵守 §8.2 / §8.3：只通过既有关系门控 `keys/query`——由自己 Station 验证 origin Station signed `device_projection_attestation` 后投影出的 `device_projection`——以及用户侧验证建立，MUST NOT 在该面披露或要求完整 PCR history。Signal source Station 验证自己托管的 exact account-device current authority；destination 只执行 [`sync/signal.md` §3/§4.3](../sync/signal.md) 的 peer transport admission，不重新认证远端设备；recipient 独立验证 current device trust、producer signature 与 MLS binding。peer HTTP 签名不替代 recipient 的设备信任，destination 缺少远端 PCR 或设备目录也不构成拒绝合法 relay 的理由。
+上述 PCR 重放要求 **不适用于跨账号 recipient 或普通 peer transport ingress**。跨账号设备信任遵守 §8.2 / §8.3：只通过既有关系门控 `keys/query`——由自己 Station 验证 origin Station 签署的 `endpoint_liveness_attestation` 与对应端点授权链 后投影出的 `device_projection`——以及用户侧验证建立，MUST NOT 在该面披露或要求完整 PCR history。Signal source Station 验证自己托管的 exact account-device current authority；destination 只执行 [`sync/signal.md` §3/§4.3](../sync/signal.md) 的 peer transport admission，不重新认证远端设备；recipient 独立验证 current device trust、producer signature 与 MLS binding。peer HTTP 签名不替代 recipient 的设备信任，destination 缺少远端 PCR 或设备目录也不构成拒绝合法 relay 的理由。
 
 #### 5.5.1 Device authorization current state 的封闭 value（normative）
 
@@ -412,7 +412,7 @@ Arkret v1 没有让远端 verifier 证明 source 已完整披露 PCR 历史的�
 - `authorization_window`——它是 `(not_before, expires_at)` 的成对呈现名；
 - 任何 `account_id` / `principal_id` 副本——subject 与 envelope 已经唯一确定它们。
 
-**attestation 是下游，不是定义。** §8.2 的 `device_projection_attestation` **MUST** 被理解为「origin Station 对本 result 与 §5.5.4 generation result 的一次折叠结果所作的签名断言」：它覆盖的 `device_signing_key_did` / `hpke_key` / `device_authorize_event_id` / `authorized_device_generation` 逐字取自本 result，`device_status` 是 §5.5.3 的折叠，`authorization_window` 是 `(not_before, expires_at)` 的成对呈现，`attested_at` 与证明 `expires_at` 由签发这次断言的动作产生。attestation 多出来的成员 **MUST NOT** 反向定义本 result 的封闭 value；attestation 不携带的成员（如 `device_signature`、`scopes`）也不因此不被存储。
+**投影来源。** origin Station 根据本 result、§5.5.3 的状态折叠与 §5.5.4 的世代状态决定能否签发 §8.2 的 `endpoint_liveness_attestation`。证明以 `endpoint_bundle_id` 和 `device_authorize_event_id` 绑定授权实例。当前状态、设备密钥、世代和原授权窗口不得重复写入证明。签发时刻与短期到期时刻也不写回本 result。
 
 #### 5.5.2 Generation 进入 wire，reducer 派生不读前态（normative）
 
@@ -699,8 +699,8 @@ origin Station MUST 在签发时从同一耐久读取 cut 的 PCR typed `device_
 
 自己 Station MUST 先对远端 origin 的已签 row 验证以下全部规则，验证通过后才可把它投影成客户端面的 `device_key_view`；**MUST NOT** 把未验证的 peer row 去掉 proof 当作已验证结果交给客户端。客户端消费该 Station 的结果时，只在 `device_projection` 上执行第 2–4 项的请求、密钥、generation 和状态绑定及有效期检查，不解析 origin DID history：
 
-1. attestation proof 的 controller 投影后**精确等于** `attestation.account_id.station_id`，且该 key 在其当前已验证 method history 下具备 assertion 能力；`proof.created_at` 逐字等于 `attestation.attested_at`，当前时刻早于 `expires_at`；
-2. 外层 entry 的 exact `account_id` 与内层 `device_id` map key 必须分别与已签 attestation 同名字段一致，自己 Station 才可投影该 row；投影出的 `device_projection` MUST 逐字保留已验签 attestation 的 `device_signing_key_did`、`hpke_key`、`device_authorize_event_id`、`authorized_device_generation`、`device_status`、`authorization_window`、`attested_at` 与 `expires_at`，MUST NOT 改写、补位或延长其中任何值。客户端只从 `device_projection` 取这些值，并 MUST 核对外层 `account_id` 与内层 `device_id` map key 逐字等于本次请求的 selector；
+1. `endpoint_liveness_attestation.verification_method` 的 controller 投影必须等于外层 `account_id.station_id`。从已验证的 Service 历史确认该 method 在 `attested_at` 有 assertion 能力，验证 §8.2 的原签名、用途与全部时限；
+2. peer row 的 `endpoint_bundle_id` 必须等于已签值。以该 ID 和 `device_authorize_event_id` 恢复并验证 §8.2.0 的用户授权链及原授权实例。账号必须精确等于外层 `account_id`，端点必须是内层 map key 指定的 Human Device。仅从该来源取得 `device_signing_key_did`、`hpke_key`、`authorized_device_generation` 与原 `authorization_window`，按已验授权状态投影 `device_status`，原样保留证明的 `device_authorize_event_id`、`attested_at` 和 `expires_at`。缺包、冲突或无法验证时不得补位。客户端 MUST 核对账号与设备均匹配本次请求的 selector；
 3. `authorized_device_generation` 等于同一响应 `device_generations` 中 exact 同一 AccountId 的 `generation_state` 内的 `current_device_generation`，且 `device_generation_status = active`；
 4. `device_status = active`。
 
@@ -796,7 +796,7 @@ peer 读取面交付。本节只负责它们都不覆盖的那段：**跨站设�
 `{request_id, requester_account_id?, requester_actor_id?, device_keys[], device_generations[]?, failures[]?}`，
 请求与响应的两个 requester 字段均必须恰选一项，显式 null、双填、漏填一律拒绝；响应逐字回显请求的
 `request_id` 与完整 requester 分支。本面的 device row 类型是 `peer_device_key_view`——origin 自签的
-`device_projection_attestation` 加 `signer_evidence_id`，**不是**客户端面的 `device_key_view`；`failures[]`
+`endpoint_liveness_attestation` 与 §8.2 所列的 `endpoint_bundle_id`、`trust_algorithms`、`signer_evidence_id`；`failures[]`
 与 `device_generations[]` 的形态与 §8.2 逐字相同。
 
 destination MUST 在读取任何目标状态**之前**完成 transport 认证与 header/body 绑定，然后独立判定授权，
@@ -847,7 +847,7 @@ first acceptance 必须在原事务把本次 C 原签／Service resolution 的�
 省略成空结果、MUST NOT 沿用过期缓存、MUST NOT 延长任何 attestation 的 `expires_at`，也 MUST NOT 用裸缓存
 公钥补位。结果只按 `(requester AccountId, 自己 Station 会话)` 缓存，账号或 Station 切换、已知撤销与 generation
 变化立即失效；迟到响应不得安装到另一个会话。常规目录查询的 destination 不对结果重新签名；调用方 Station 验签 origin 自己签的
-`device_projection_attestation` 之后，按 §8.2 第 2 条把它逐字投影成客户端面的 `device_projection`，并原样转交
+`endpoint_liveness_attestation` 并验证用户授权链之后，按 §8.2 第 2 条形成客户端面的 `device_projection`，并原样转交
 同一个 `signer_evidence_id`，不得代签、重建或补造证据闭包，也不得把 attestation 或其 proof 交给客户端。
 
 Realm requester 的材料只用于这次 exact MLS 设备核验，不进入普通账号会话缓存。来源治理方必须将
@@ -880,15 +880,15 @@ genesis、authorization chain、StreamCommit 或目标的 Realm/Contact 清单�
 
 origin MUST 在同一锁定 PCR cut 验完整 producer Event／本人 Device 签名及自己负责的 current Device 门。多资源与 MLS 逐真实资源验证，不跨 pair 拼接，不把 metadata 当资源归属。governor MUST 独立验证 current membership、真实 Service lineage／terminal child、Applet／安装、Policy／管理与动作审批、quota 及领域 revision；Realm actor 不进入本 Account forward 分支，按 §8.2.2.1 验证。origin 的设备 cut 不代表远端业务 current cut。两站的职责 MUST 求 AND。
 
-**生产（forwarding Station A）**：A 即 producer 的 account Station。A MUST 在每次转发尝试前，从自己 live gate 的同一耐久 cut 按 §8.2 的签发规则现签 attestation 并组装完整对象，先持久化完整对象及其 `signer_evidence_id`，再发送；MUST NOT 复用缓存对象或 `keys/query` 返回过的对象。设备此时已不可用时，A MUST NOT 转发，并以已有的设备码拒绝；A 暂时无法取材时返回 `temporarily_unavailable`。response 丢失时 A MAY 逐字节重放同一完整 body（含原证据）；A 发起新的转发尝试时 MUST 重新现签。
+**生产（forwarding Station A）**：A 是 producer 的 account Station。每次新转发前，A MUST 在同一耐久 cut 重查原生授权与当前状态。仅当同一设备授权实例仍有效，且满足 §8.2 全部时限和用途要求时，才可复用同一份普通 `endpoint_liveness_attestation`。A MUST 为每个原件独立组装 `event_authorization`，按本次 `service_resolutions` 指定 `service_resolution_index`，先持久化完整证据与引用，再对本次请求作 Service 签名。不得以目录 row 代替转发证据。设备已不可用时拒绝转发；暂时无法取材时返回 `temporarily_unavailable`。丢失响应时，可逐字节重放原 body。
 
 **验证（治理 Station B）**：B MUST 在任何写入前完成下列全部检查，任一步失败即零写入：
 
-1. 已认证的 `Source-Service-ID` 逐字等于 `attestation.account_id.station_id`；
-2. 用对象自带的 `service_resolution` 核对 `attested_at` 时刻的 assertion method、Station 身份与 attestation 签名；
-3. 当前时刻早于 attestation `expires_at`；
-4. 原 `authorization_window` 同时覆盖 Event `created_at` 与当前时刻，且 `device_status=active`；
-5. attestation 的 `account_id`／`device_id` 逐字等于 producer 与 proof fragment，且 `device_signing_key_did` 能验过 producer proof。
+1. 已认证的 `Source-Service-ID` 等于实际 producer 的 `account_id.station_id`，且等于按 `service_resolution_index` 解析的 Service；
+2. 用本请求的 `service_resolutions` 对应项验证 `attested_at` 的 assertion method、Station 身份与活性签名，按 §8.2.0 独立验证用户授权链；
+3. 满足 §8.2 的活性、用途和撤权优先规则。按签名中的包 ID 与授权 Event ID 还原同一授权实例，核对 `event_authorization.authorization_ref.event_id` 等于该授权 Event ID；
+4. 核对 `event_authorization` 的实际 Event、签名 method、目标 Service、转发摘要与原站 PCR 坐标。原授权窗口须覆盖 Event 创建、签名和首次接纳时刻，设备仍有效；
+5. 还原的账号、设备与实际 producer 及 proof fragment 精确匹配，使用授权链锁定的设备公钥验证完整 producer proof。
 
 **幂等**：exact 重复的 Event 先返回原 outcome，再检查证据时效。过期证据不会把已提交的 Event 改判为失败；A 为同一 Event 现签新证据的新尝试同样返回原 outcome，不产生第二个 `StreamCommit`。尚未被接纳的 Event 仍按上述五步判定。
 
