@@ -106,7 +106,7 @@ def build(name, source):
                 ciphertext = base64.urlsafe_b64decode(node['ciphertext_base64url'] + '===')
                 node['expected_digest'] = 'sha256:' + hashlib.sha256(wire.encode() + ciphertext).hexdigest()
     elif name == 'blob-content-key-fixture.json':
-        alias = next(row for row in result['cases'] if row['name'] == 'equivalent_refs')
+        alias = next(row for row in result['cases'] if row['case_id'] == 'equivalent_refs')
         replacements = {}
         for field, digest_field in [('event_preimage_canonical_bytes_utf8', 'proof_hash'), ('wrong_preimage_utf8', 'wrong_proof_hash')]:
             event = json.loads(alias[field])

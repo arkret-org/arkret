@@ -178,7 +178,7 @@ class RealmActorContractTests(unittest.TestCase):
         self.assertEqual(len(auth["operations"]), len(expected_operations))
         self.assertEqual("reject_without_processing_or_ack", queue["unexpected_delivery"])
         fixture = json.loads((ART / "fixtures/protocol-edge-cases-fixture.json").read_text(encoding="utf-8"))
-        expected = next(row["expected"] for row in fixture["cases"] if row["name"] == "explicit_delivery_ack")
+        expected = next(row["expected"] for row in fixture["cases"] if row["case_id"] == "explicit_delivery_ack")
         self.assertEqual(queue["delivery_kinds"], expected["realm_device_delivery_kinds"])
         self.assertFalse(expected["realm_device_message_processing"])
         self.assertFalse(expected["realm_device_message_ack"])

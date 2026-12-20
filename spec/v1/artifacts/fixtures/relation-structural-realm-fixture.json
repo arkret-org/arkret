@@ -12,6 +12,7 @@
   "authority": "current_governance_station_reducer",
   "cases": [
     {
+      "case_id": "same_realm_contains_accepted",
       "case": "same_realm_contains_accepted",
       "relation_kind": "contains",
       "relation_realm": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
@@ -23,6 +24,7 @@
       }
     },
     {
+      "case_id": "cross_realm_contains_rejected",
       "case": "cross_realm_contains_rejected",
       "relation_kind": "contains",
       "relation_realm": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
@@ -37,6 +39,7 @@
       }
     },
     {
+      "case_id": "cross_realm_reference_continues_to_authorization",
       "case": "cross_realm_reference_continues_to_authorization",
       "relation_kind": "references",
       "relation_realm": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
@@ -48,6 +51,7 @@
       }
     },
     {
+      "case_id": "atomic_replace_tuple_domain_single_commit",
       "case": "atomic_replace_tuple_domain_single_commit",
       "event_kind": "ak.relation.replace",
       "relation_kind": "assigned_to",
@@ -65,6 +69,7 @@
       }
     },
     {
+      "case_id": "atomic_replace_from_domain_single_commit",
       "case": "atomic_replace_from_domain_single_commit",
       "event_kind": "ak.relation.replace",
       "relation_kind": "belongs_to",
@@ -79,6 +84,7 @@
       }
     },
     {
+      "case_id": "atomic_replace_new_target_cas_conflict_zero_writes",
       "case": "atomic_replace_new_target_cas_conflict_zero_writes",
       "event_kind": "ak.relation.replace",
       "relation_kind": "assigned_to",
@@ -92,6 +98,7 @@
       }
     },
     {
+      "case_id": "atomic_replace_cross_realm_endpoint_rejected",
       "case": "atomic_replace_cross_realm_endpoint_rejected",
       "event_kind": "ak.relation.replace",
       "relation_realm": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
@@ -107,6 +114,7 @@
   "non_authoritative_precheck_rule": "Producer and SDK prechecks MAY mirror this predicate for early feedback but MUST NOT authorize admission; the current governance Station always resolves both endpoint realms and revalidates it.",
   "schema_cases": [
     {
+      "case_id": "schema_cases_relation_create_payload_carrying_effective_scope_rejected",
       "name": "relation_create_payload_carrying_effective_scope_rejected",
       "definition": "relation_create_payload",
       "valid_payload": {
@@ -145,6 +153,7 @@
       }
     },
     {
+      "case_id": "schema_cases_relation_create_top_level_rank_rejected",
       "name": "relation_create_top_level_rank_rejected",
       "definition": "relation_create_payload",
       "valid_payload": {
@@ -180,6 +189,7 @@
       }
     },
     {
+      "case_id": "schema_cases_relation_update_patch_carrying_effective_scope_rejected",
       "name": "relation_update_patch_carrying_effective_scope_rejected",
       "definition": "relation_update_payload",
       "valid_payload": {
@@ -235,6 +245,7 @@
       }
     },
     {
+      "case_id": "schema_cases_relation_update_primary_domain_identity_patch_rejected",
       "name": "relation_update_primary_domain_identity_patch_rejected",
       "definition": "relation_update_payload",
       "valid_payload": {

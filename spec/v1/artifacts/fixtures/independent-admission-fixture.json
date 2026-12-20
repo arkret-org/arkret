@@ -9,6 +9,7 @@
   "spec_anchor": "spec/v1/zh/identity/account-lifecycle.md#212b-独立接收与完整-accountidnormative",
   "semantic_cases": [
     {
+      "case_id": "semantic_cases_account_id_is_complete_external_identity",
       "name": "account_id_is_complete_external_identity",
       "given": "the same principal_id exists on two Stations",
       "action": "compare accounts, memberships, Contacts or grants",
@@ -19,6 +20,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_same_core_two_station_accounts_never_merge_state",
       "name": "same_core_two_station_accounts_never_merge_state",
       "given": "the same normalized principal_id completes onboarding independently on Station A and Station B",
       "action": "resolve, sync, federate, recover or operate either AccountId",
@@ -35,6 +37,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_deactivated_pair_rejects_local_replacement_account",
       "name": "deactivated_pair_rejects_local_replacement_account",
       "given": "an account for (principal_id, station_id) is deactivated and its lifetime uniqueness tombstone remains",
       "action": "create a replacement account for the same pair on that Station",
@@ -45,6 +48,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_deactivated_pair_policy_denies_reactivation",
       "name": "deactivated_pair_policy_denies_reactivation",
       "given": "the original account is deactivated and the deployment account-governance policy denies reactivation",
       "action": "request recovery completion for that same account and PCR",
@@ -56,6 +60,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_account_auth_cannot_reactivate_without_pcr_recovery",
       "name": "account_auth_cannot_reactivate_without_pcr_recovery",
       "given": "the original account is deactivated and fresh account authentication or admin approval succeeds but no completed PCR recovery closure exists",
       "action": "request active status or a Standard grant",
@@ -67,6 +72,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_completed_recovery_reactivates_original_account",
       "name": "completed_recovery_reactivates_original_account",
       "given": "the original account is deactivated, deployment policy allows reactivation, and the same PCR has a verified completed recovery receipt and completion attestation for a higher current device generation",
       "action": "complete recovery grant issuance",
@@ -79,6 +85,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_deactivated_principal_may_onboard_at_another_station",
       "name": "deactivated_principal_may_onboard_at_another_station",
       "given": "an account is deactivated on Station A",
       "action": "create an account for the same principal_id on Station B",
@@ -90,6 +97,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_direct_to_current_authority_with_origin_offline",
       "name": "direct_to_current_authority_with_origin_offline",
       "given": {
         "origin_online": false,
@@ -109,6 +117,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_pending_device_is_not_authorized",
       "name": "pending_device_is_not_authorized",
       "given": {
         "device_activation_confirmed": false
@@ -116,6 +125,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "semantic_cases_missing_cited_evidence",
       "name": "missing_cited_evidence",
       "given": {
         "portable_authority_complete": false
@@ -123,6 +133,7 @@
       "expected": "pending"
     },
     {
+      "case_id": "semantic_cases_known_revocation_serializes_with_live_gate",
       "name": "known_revocation_serializes_with_live_gate",
       "given": {
         "known_revocation": true
@@ -130,6 +141,7 @@
       "expected": "reject_new_live"
     },
     {
+      "case_id": "semantic_cases_historical_cut_includes_event",
       "name": "historical_cut_includes_event",
       "given": {
         "valid_original_authority": true,
@@ -138,6 +150,7 @@
       "expected": "eligible"
     },
     {
+      "case_id": "semantic_cases_historical_cut_excludes_event",
       "name": "historical_cut_excludes_event",
       "given": {
         "valid_original_authority": true,
@@ -147,6 +160,7 @@
       "expected": "quarantined"
     },
     {
+      "case_id": "semantic_cases_applet_crossed_installation_coordinates",
       "name": "applet_crossed_installation_coordinates",
       "given": {
         "installation_matches_signed_producer_context": false
@@ -154,6 +168,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "semantic_cases_exact_retry",
       "name": "exact_retry",
       "given": {
         "same_canonical_event": true
@@ -163,12 +178,14 @@
   ],
   "control_finality_cases": [
     {
+      "case_id": "control_finality_cases_unconfirmed_command",
       "name": "unconfirmed_command",
       "confirmed": false,
       "dependencies_complete": true,
       "expected": "pending"
     },
     {
+      "case_id": "control_finality_cases_confirmed_success_then_later_revoke",
       "name": "confirmed_success_then_later_revoke",
       "confirmed": true,
       "dependencies_complete": true,
@@ -176,6 +193,7 @@
       "expected": "preserve_confirmed_outcome"
     },
     {
+      "case_id": "control_finality_cases_confirmed_rejection",
       "name": "confirmed_rejection",
       "confirmed": true,
       "dependencies_complete": true,
@@ -183,6 +201,7 @@
       "expected": "no_effects"
     },
     {
+      "case_id": "control_finality_cases_missing_confirmed_prefix",
       "name": "missing_confirmed_prefix",
       "confirmed": true,
       "dependencies_complete": false,

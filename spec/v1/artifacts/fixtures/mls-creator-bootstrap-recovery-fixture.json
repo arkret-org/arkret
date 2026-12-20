@@ -20,6 +20,7 @@
   ],
   "crash_cases": [
     {
+      "case_id": "crash_cases_absent_to_genesis_intent_persisted_crash_before_commit",
       "name": "absent_to_genesis_intent_persisted__crash_before_commit",
       "transition": "absent_to_genesis_intent_persisted",
       "injection": "pre_commit",
@@ -32,6 +33,7 @@
       ]
     },
     {
+      "case_id": "crash_cases_absent_to_genesis_intent_persisted_crash_after_commit",
       "name": "absent_to_genesis_intent_persisted__crash_after_commit",
       "transition": "absent_to_genesis_intent_persisted",
       "injection": "post_commit",
@@ -44,6 +46,7 @@
       ]
     },
     {
+      "case_id": "crash_cases_genesis_intent_persisted_to_genesis_intent_persisted_crash_before_commit",
       "name": "genesis_intent_persisted_to_genesis_intent_persisted__crash_before_commit",
       "transition": "genesis_intent_persisted_to_genesis_intent_persisted",
       "injection": "pre_commit",
@@ -56,6 +59,7 @@
       ]
     },
     {
+      "case_id": "crash_cases_genesis_intent_persisted_to_genesis_intent_persisted_crash_after_commit",
       "name": "genesis_intent_persisted_to_genesis_intent_persisted__crash_after_commit",
       "transition": "genesis_intent_persisted_to_genesis_intent_persisted",
       "injection": "post_commit",
@@ -69,6 +73,7 @@
       ]
     },
     {
+      "case_id": "crash_cases_genesis_intent_persisted_to_realm_accepted_crash_before_commit",
       "name": "genesis_intent_persisted_to_realm_accepted__crash_before_commit",
       "transition": "genesis_intent_persisted_to_realm_accepted",
       "injection": "pre_commit",
@@ -81,6 +86,7 @@
       ]
     },
     {
+      "case_id": "crash_cases_genesis_intent_persisted_to_realm_accepted_crash_after_commit",
       "name": "genesis_intent_persisted_to_realm_accepted__crash_after_commit",
       "transition": "genesis_intent_persisted_to_realm_accepted",
       "injection": "post_commit",
@@ -93,6 +99,7 @@
       ]
     },
     {
+      "case_id": "crash_cases_realm_accepted_to_governance_result_pinned_crash_before_commit",
       "name": "realm_accepted_to_governance_result_pinned__crash_before_commit",
       "transition": "realm_accepted_to_governance_result_pinned",
       "injection": "pre_commit",
@@ -104,6 +111,7 @@
       ]
     },
     {
+      "case_id": "crash_cases_realm_accepted_to_governance_result_pinned_crash_after_commit",
       "name": "realm_accepted_to_governance_result_pinned__crash_after_commit",
       "transition": "realm_accepted_to_governance_result_pinned",
       "injection": "post_commit",
@@ -116,6 +124,7 @@
       ]
     },
     {
+      "case_id": "crash_cases_governance_result_pinned_to_epoch0_state_persisted_crash_before_commit",
       "name": "governance_result_pinned_to_epoch0_state_persisted__crash_before_commit",
       "transition": "governance_result_pinned_to_epoch0_state_persisted",
       "injection": "pre_commit",
@@ -127,6 +136,7 @@
       ]
     },
     {
+      "case_id": "crash_cases_governance_result_pinned_to_epoch0_state_persisted_crash_after_commit",
       "name": "governance_result_pinned_to_epoch0_state_persisted__crash_after_commit",
       "transition": "governance_result_pinned_to_epoch0_state_persisted",
       "injection": "post_commit",
@@ -138,6 +148,7 @@
       ]
     },
     {
+      "case_id": "crash_cases_epoch0_state_persisted_to_genesis_queued_crash_before_commit",
       "name": "epoch0_state_persisted_to_genesis_queued__crash_before_commit",
       "transition": "epoch0_state_persisted_to_genesis_queued",
       "injection": "pre_commit",
@@ -150,6 +161,7 @@
       ]
     },
     {
+      "case_id": "crash_cases_epoch0_state_persisted_to_genesis_queued_crash_after_commit",
       "name": "epoch0_state_persisted_to_genesis_queued__crash_after_commit",
       "transition": "epoch0_state_persisted_to_genesis_queued",
       "injection": "post_commit",
@@ -161,6 +173,7 @@
       ]
     },
     {
+      "case_id": "crash_cases_genesis_queued_to_genesis_accepted_crash_before_commit",
       "name": "genesis_queued_to_genesis_accepted__crash_before_commit",
       "transition": "genesis_queued_to_genesis_accepted",
       "injection": "pre_commit",
@@ -173,6 +186,7 @@
       ]
     },
     {
+      "case_id": "crash_cases_genesis_queued_to_genesis_accepted_crash_after_commit",
       "name": "genesis_queued_to_genesis_accepted__crash_after_commit",
       "transition": "genesis_queued_to_genesis_accepted",
       "injection": "post_commit",
@@ -184,6 +198,7 @@
       ]
     },
     {
+      "case_id": "crash_cases_genesis_accepted_to_artifacts_converged_crash_before_commit",
       "name": "genesis_accepted_to_artifacts_converged__crash_before_commit",
       "transition": "genesis_accepted_to_artifacts_converged",
       "injection": "pre_commit",
@@ -195,6 +210,7 @@
       ]
     },
     {
+      "case_id": "crash_cases_genesis_accepted_to_artifacts_converged_crash_after_commit",
       "name": "genesis_accepted_to_artifacts_converged__crash_after_commit",
       "transition": "genesis_accepted_to_artifacts_converged",
       "injection": "post_commit",
@@ -206,6 +222,7 @@
       ]
     },
     {
+      "case_id": "crash_cases_artifacts_converged_to_ready_crash_before_commit",
       "name": "artifacts_converged_to_ready__crash_before_commit",
       "transition": "artifacts_converged_to_ready",
       "injection": "pre_commit",
@@ -217,6 +234,7 @@
       ]
     },
     {
+      "case_id": "crash_cases_artifacts_converged_to_ready_crash_after_commit",
       "name": "artifacts_converged_to_ready__crash_after_commit",
       "transition": "artifacts_converged_to_ready",
       "injection": "post_commit",
@@ -228,6 +246,7 @@
       ]
     },
     {
+      "case_id": "crash_cases_genesis_intent_persisted_to_superseded_crash_before_commit",
       "name": "genesis_intent_persisted_to_superseded__crash_before_commit",
       "transition": "genesis_intent_persisted_to_superseded",
       "injection": "pre_commit",
@@ -240,6 +259,7 @@
       ]
     },
     {
+      "case_id": "crash_cases_genesis_intent_persisted_to_superseded_crash_after_commit",
       "name": "genesis_intent_persisted_to_superseded__crash_after_commit",
       "transition": "genesis_intent_persisted_to_superseded",
       "injection": "post_commit",
@@ -254,6 +274,7 @@
   ],
   "scenario_cases": [
     {
+      "case_id": "scenario_cases_selector_amendment_at_genesis_intent_persisted",
       "name": "selector_amendment_at_genesis_intent_persisted",
       "given": "the record is at genesis_intent_persisted with a committed proposed_group_genesis_binding, and the creator regenerates that binding before any governance-evidence read",
       "action": "commit the replacement intent and run the recoverer after a reload",
@@ -265,6 +286,7 @@
       ]
     },
     {
+      "case_id": "scenario_cases_realm_create_response_loss",
       "name": "realm_create_response_loss",
       "given": "the record is at genesis_intent_persisted and the ak.realm.create response is dropped",
       "action": "reload the client and run the recoverer",
@@ -276,6 +298,7 @@
       ]
     },
     {
+      "case_id": "scenario_cases_governance_evidence_response_loss",
       "name": "governance_evidence_response_loss",
       "given": "the record is at realm_accepted and an existing authority or authorized current read response is dropped",
       "action": "reload the client and run the recoverer",
@@ -286,6 +309,7 @@
       ]
     },
     {
+      "case_id": "scenario_cases_governance_evidence_unauthenticated",
       "name": "governance_evidence_unauthenticated",
       "given": "the record is at realm_accepted and the authority bundle or chain is not independently authenticated",
       "action": "reload the client and attempt to pin governance evidence",
@@ -296,6 +320,7 @@
       ]
     },
     {
+      "case_id": "scenario_cases_genesis_absence_unproved",
       "name": "genesis_absence_unproved",
       "given": "the record is at realm_accepted and an incomplete current projection omits the MLS group or a read returns not_found",
       "action": "reload the client and attempt to pin governance evidence",
@@ -306,6 +331,7 @@
       ]
     },
     {
+      "case_id": "scenario_cases_creator_endpoint_unverified",
       "name": "creator_endpoint_unverified",
       "given": "the record is at realm_accepted and creator authorization names another Station, device or signer method",
       "action": "reload the client and attempt to pin governance evidence",
@@ -316,6 +342,7 @@
       ]
     },
     {
+      "case_id": "scenario_cases_public_blob_partial_upload",
       "name": "public_blob_partial_upload",
       "given": "the epoch-0 recovery unit is durable and only one of the two public blobs was uploaded",
       "action": "reload the client and run the recoverer",
@@ -327,6 +354,7 @@
       ]
     },
     {
+      "case_id": "scenario_cases_sign_before_enqueue",
       "name": "sign_before_enqueue",
       "given": "the exact Genesis was signed and the process died before the atomic transaction-and-queue commit",
       "action": "reload the client and run the recoverer",
@@ -338,6 +366,7 @@
       ]
     },
     {
+      "case_id": "scenario_cases_enqueue_commit_then_response_loss",
       "name": "enqueue_commit_then_response_loss",
       "given": "the record is at genesis_queued and the submit response is lost",
       "action": "run the outbound worker and the recoverer",
@@ -349,6 +378,7 @@
       ]
     },
     {
+      "case_id": "scenario_cases_accepted_then_local_confirmation_loss",
       "name": "accepted_then_local_confirmation_loss",
       "given": "the Station accepted the Genesis and the client crashed before committing genesis_accepted",
       "action": "reload the client and run the recoverer",
@@ -360,6 +390,7 @@
       ]
     },
     {
+      "case_id": "scenario_cases_artifact_partial_persistence",
       "name": "artifact_partial_persistence",
       "given": "the accepted Event was installed but the private-state binding was not committed",
       "action": "reload the client and run the recoverer",
@@ -370,6 +401,7 @@
       ]
     },
     {
+      "case_id": "scenario_cases_another_genesis_wins",
       "name": "another_genesis_wins",
       "given": "the record is at genesis_queued and an exact query finds a different accepted Genesis for the scope",
       "action": "run the recoverer",
@@ -382,6 +414,7 @@
       ]
     },
     {
+      "case_id": "scenario_cases_terminal_reject",
       "name": "terminal_reject",
       "given": "the exact signed Genesis receives a definite terminal rejection",
       "action": "run the recoverer, then open a new attempt generation",
@@ -395,6 +428,7 @@
       ]
     },
     {
+      "case_id": "scenario_cases_local_corruption",
       "name": "local_corruption",
       "given": "the record, the queue item, the private state, the public refs, the signed bytes and the accepted result disagree without a single explanation",
       "action": "run the recoverer",
@@ -407,6 +441,7 @@
       ]
     },
     {
+      "case_id": "scenario_cases_selector_amendment_after_realm_accepted",
       "name": "selector_amendment_after_realm_accepted",
       "given": "the record has reached realm_accepted and the creator asks for a different proposed_group_genesis_binding",
       "action": "attempt to replace the closed creation intent",
@@ -418,6 +453,7 @@
       ]
     },
     {
+      "case_id": "scenario_cases_winner_before_realm_acceptance_checkpoint",
       "name": "winner_before_realm_acceptance_checkpoint",
       "given": "the local record is genesis_intent_persisted, scope-create was accepted before a crash, and another endpoint accepted Genesis before reload",
       "action": "independently resolve the exact original create and the accepted Genesis at one complete current cut",
@@ -432,6 +468,7 @@
   ],
   "timestamp_gate_cases": [
     {
+      "case_id": "timestamp_gate_cases_collaboration_clock_valid",
       "name": "collaboration_clock_valid",
       "event": {
         "kind": "ak.mls.genesis",
@@ -458,6 +495,7 @@
       "verified_realm_purpose": "collaboration"
     },
     {
+      "case_id": "timestamp_gate_cases_collaboration_clock_duplicate",
       "name": "collaboration_clock_duplicate",
       "event": {
         "kind": "ak.mls.genesis",
@@ -485,6 +523,7 @@
       "verified_realm_purpose": "collaboration"
     },
     {
+      "case_id": "timestamp_gate_cases_collaboration_clock_missing",
       "name": "collaboration_clock_missing",
       "event": {
         "kind": "ak.mls.genesis",
@@ -510,6 +549,7 @@
       "verified_realm_purpose": "collaboration"
     },
     {
+      "case_id": "timestamp_gate_cases_sidecar_clock_valid",
       "name": "sidecar_clock_valid",
       "event": {
         "kind": "ak.mls.genesis",
@@ -536,6 +576,7 @@
       "verified_realm_purpose": "sidecar"
     },
     {
+      "case_id": "timestamp_gate_cases_sidecar_clock_duplicate",
       "name": "sidecar_clock_duplicate",
       "event": {
         "kind": "ak.mls.genesis",
@@ -563,6 +604,7 @@
       "verified_realm_purpose": "sidecar"
     },
     {
+      "case_id": "timestamp_gate_cases_sidecar_clock_missing",
       "name": "sidecar_clock_missing",
       "event": {
         "kind": "ak.mls.genesis",
@@ -588,6 +630,7 @@
       "verified_realm_purpose": "sidecar"
     },
     {
+      "case_id": "timestamp_gate_cases_call_clock_valid",
       "name": "call_clock_valid",
       "event": {
         "kind": "ak.mls.genesis",
@@ -613,6 +656,7 @@
       }
     },
     {
+      "case_id": "timestamp_gate_cases_call_clock_duplicate",
       "name": "call_clock_duplicate",
       "event": {
         "kind": "ak.mls.genesis",
@@ -639,6 +683,7 @@
       }
     },
     {
+      "case_id": "timestamp_gate_cases_call_clock_missing",
       "name": "call_clock_missing",
       "event": {
         "kind": "ak.mls.genesis",

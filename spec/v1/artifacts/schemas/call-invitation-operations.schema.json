@@ -323,9 +323,9 @@
       "type": "object",
       "required": [
         "kind",
+        "nonce",
         "expires_at",
-        "created_at",
-        "nonce"
+        "created_at"
       ],
       "properties": {
         "kind": {
@@ -335,15 +335,15 @@
             "voluntary"
           ]
         },
+        "nonce": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{22,64}$"
+        },
         "expires_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "created_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "nonce": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{22,64}$"
         },
         "proof": {
           "$ref": "#/$defs/voluntary_join_proof"

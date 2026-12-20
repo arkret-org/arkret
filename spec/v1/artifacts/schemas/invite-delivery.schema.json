@@ -6,16 +6,12 @@
   "type": "object",
   "required": [
     "schema",
-    "updated_at",
-    "delivery_entries"
+    "delivery_entries",
+    "updated_at"
   ],
   "properties": {
     "schema": {
       "const": "ak.schema.invite_delivery.v1"
-    },
-    "updated_at": {
-      "$ref": "./time.schema.json#/$defs/timestamp",
-      "description": "Instant of the accepted CAS write that produced this value."
     },
     "delivery_entries": {
       "type": "array",
@@ -24,6 +20,10 @@
         "$ref": "#/$defs/delivery_entry"
       },
       "description": "Bounded register of delivered directed invites, oldest first. At most one entry per invite_id; a redelivery of the same invite_id replaces the previous entry. Entries whose expires_at has passed are purged on the next write; overflow beyond 200 evicts the oldest entries."
+    },
+    "updated_at": {
+      "$ref": "./time.schema.json#/$defs/timestamp",
+      "description": "Instant of the accepted CAS write that produced this value."
     }
   },
   "$defs": {

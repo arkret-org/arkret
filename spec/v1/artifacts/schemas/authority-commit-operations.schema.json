@@ -297,6 +297,9 @@
             "registered_atomic_unit"
           ]
         },
+        "session_anchor_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
         "event_submission": {
           "allOf": [
             {
@@ -408,6 +411,9 @@
         },
         "direct_conversation_founding_forward": {
           "$ref": "#/$defs/direct_conversation_founding_forward"
+        },
+        "claim_issuer_resolution": {
+          "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
         },
         "service_resolutions": {
           "type": "array",
@@ -1101,6 +1107,64 @@
               "service_resolutions": {
                 "maxItems": 3
               }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "submission_kind"
+            ],
+            "properties": {
+              "submission_kind": {
+                "const": "authority_forward"
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "session_anchor_at"
+                  ]
+                },
+                {
+                  "required": [
+                    "claim_issuer_resolution"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "event_submission"
+            ],
+            "properties": {
+              "event_submission": {
+                "required": [
+                  "post_join_claim_attestation"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "claim_issuer_resolution"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "claim_issuer_resolution"
+                  ]
+                }
+              ]
             }
           }
         }

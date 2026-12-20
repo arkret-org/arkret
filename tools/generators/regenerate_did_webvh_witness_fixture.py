@@ -133,7 +133,8 @@ def coverage_cases(keys):
     case("before_deactivation", history(terminal=True), [(3, [0, 1])], mode="online",
          at=same[0]["versionTime"], expected_version_id=same[0]["versionId"])
     case("planned_votes_excluded", same, [(3, [0, 1])], "proofs_unavailable", "recovery", 2)
-    return cases
+    from tools.generators.lib.fixture_cases import name_generated_cases
+    return name_generated_cases({"coverage_cases": cases})["coverage_cases"]
 
 
 def build_vector(witness_keys: list[Ed25519PrivateKey]) -> dict[str, Any]:
@@ -267,7 +268,8 @@ def main() -> None:
         "testable input rather than prose. Structural policy cases never substitute for the "
         "cryptographic vector. coverage_cases[] exercises signed cumulative coverage and cutoffs."
     )
-    rendered = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    from tools.generators.lib.fixture_cases import name_generated_cases
+    rendered = json.dumps(name_generated_cases(data), ensure_ascii=False, indent=2) + "\n"
     if "--check" in sys.argv:
         if rendered != FIXTURE.read_text(encoding="utf-8"):
             raise SystemExit(f"{FIXTURE.name}: witness drift")

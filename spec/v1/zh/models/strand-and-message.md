@@ -75,11 +75,11 @@ Schema id: `ak.schema.strand.v1`
 | `state_changed_at` | conditional | `timestamp` | `state != active` 时必填。 | 最近一次 state 转换时间。 |
 | `stage` | no | `enum(draft, proposed, planned, in_progress, blocked, done, cancelled, superseded)` | 枚举、唯一写入路径、reserved-name guard 与 reducer 硬约束以 [common-fields.md §5.3](./common-fields.md) 为唯一权威。create payload MUST NOT 携带本字段；需要进度轴时，首条 `ak.strand.stage.set` 初始化为合法值。Strand 的人类解释写入 discussion Message 并 `references` stage event。 | 可选业务进度阶段（与 `state` 正交）。 |
 | `stage_changed_at` | conditional | `timestamp` | **Reducer-derived**：仅当 `stage` 存在且实际变更时由 reducer 用触发 event 的 `created_at` 覆盖写入；与 `stage` 必须同时存在或同时省略，两者均禁止 null，StrandView 与当前状态同样适用；same-value self-transition 不更新本字段。 | 最近一次 stage 转换时间。 |
+| `synthesis_revision` | conditional | `CurrentRevision` | reducer 派生，不可由作者填写；仅从未写纪要时省略。 | 最后显式纪要正文写入的独立 Commit 修订，其它卡片字段变更保留。 |
 | `created_by` | yes | `ActorId` |  | 创建者。 |
 | `created_at` | yes | `timestamp` |  | 创建时间。 |
 | `updated_by` | no | `ActorId` |  | 最近更新者。 |
 | `updated_at` | no | `timestamp` |  | 更新时间。 |
-| `synthesis_revision` | conditional | `CurrentRevision` | reducer 派生，不可由作者填写；仅从未写纪要时省略。 | 最后显式纪要正文写入的独立 Commit 修订，其它卡片字段变更保留。 |
 
 ### 3.1 最小示例
 
@@ -958,13 +958,13 @@ Payload schema：add 使用 [`event-payload.schema.json#/$defs/reaction_payload`
 
 上述第 2、3 两种精确删除分支均是引用已接受 active add 的控制原件：接纳事务 MUST 在同一原子切面核验当前权限、effective scope、`target_ref`、完整目标作者（分支 2 为 `Event.actor_id`，分支 3 为 `payload.reaction_actor_id`）、原外层 `key` 与当前 active `source.event_id == expected_reaction_event_id`；权限已满足但该键缺失或 `source.event_id` 已变时 MUST 以 `revision_stale` 拒绝且零写入。已接纳请求的精确重试、原件历史读取下界及后续重新 `ak.reaction.add` 保持不变。
 
-`encrypted_payload` 解密后的 plaintext JSON MUST validate as [`event-payload.schema.json#/$defs/reaction_encrypted_payload_plaintext`](../../artifacts/schemas/event-payload.schema.json)：
+解密后的 `application/json` 明文按事件种类分别验证 [`reaction_add_encrypted_payload_plaintext` 与 `reaction_remove_encrypted_payload_plaintext`](../../artifacts/schemas/event-payload.schema.json)。下表最后一行只适用于删除。
 
 | 字段 | 必填 | 类型 | 约束 | 说明 |
 | --- | --- | --- | --- | --- |
 | `key` | yes | `string` | 单 NFC Unicode emoji cluster 或 profile 注册短 tag；MUST NOT 是外层 HMAC routing tag。 | 真实 reaction key。 |
 | `annotation` | no | `string` | 最大 2048 chars。 | 加密附注。 |
-| `remove_add_event_ids` | conditional | `array<id:event>` | 仅 `ak.reaction.remove` MAY 携带；`ak.reaction.add` MUST 省略。 | 客户端收敛加速 hint；服务端仍按外层 actor / target_ref / key 和已提交的业务依赖求值。 |
+| `remove_add_event_ids` | no | `array<id:event>` | 仅 `ak.reaction.remove` MAY 携带；`ak.reaction.add` MUST 省略。 | 客户端收敛加速 hint；服务端仍按外层 actor / target_ref / key 和已提交的业务依赖求值。 |
 
 #### 9.8.2 Target 范围（v1 决策）
 

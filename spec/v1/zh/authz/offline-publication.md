@@ -30,7 +30,7 @@ v1 也没有 Agent runtime 可自行调用的通用 authorization-lease issuance
 `ak.self.authorization.leases.command.issue.v1` 操作；`ak.self.events.command.submit.v1` 是
 Event 提交入口，不能视为 lease-issue 的别名。旧 ordered-batch／genesis-anchor 通用发行向量
 不属于 active v1 conformance。此边界不取消安全轮换中备份擦除的高风险授权要求；其独立
-lease carrier／发行合同尚未闭合，不能借通用 Agent 发行面补空。
+批准与执行窗口由[安全事务](../identity/security-transactions.md)规定，不得借用通用 Agent 发行权限。
 
 需要并发保护的领域写入在 typed payload 中携带 `expected_commit_id`。排队期间 revision 变化时，治理
 Station 返回 `failed_precondition`，客户端必须获取新 current、要求用户确认语义变化，并生成新 Event。

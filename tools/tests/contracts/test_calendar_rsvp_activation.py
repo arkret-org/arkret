@@ -213,7 +213,7 @@ class CalendarRsvpActivationTest(unittest.TestCase):
         calendar = core.parse_json_file(ARTIFACTS / "fixtures/calendar-rsvp-fixture.json")
         visibility = core.parse_json_file(ARTIFACTS / "fixtures/visibility-policy-fixture.json")
         cases = {case["name"]: case for case in calendar["semantic_cases"]}
-        failures = {case["name"]: case for case in visibility["cases"]}
+        failures = {case["case_id"]: case for case in visibility["cases"]}
         examples = {case["name"]: case for case in calendar["schema_validation_cases"]}
         self.assertNotIn("rsvp_privacy_plaintext_branch_rejected_under_e2ee_floor", cases)
 

@@ -24,6 +24,7 @@
   },
   "schema_validation_cases": [
     {
+      "case_id": "minimal_value_valid",
       "name": "minimal_value_valid",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": true,
@@ -39,6 +40,7 @@
       }
     },
     {
+      "case_id": "full_value_valid",
       "name": "full_value_valid",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": true,
@@ -63,6 +65,7 @@
       }
     },
     {
+      "case_id": "empty_note_valid",
       "name": "empty_note_valid",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": true,
@@ -79,6 +82,7 @@
       }
     },
     {
+      "case_id": "petname_128_code_points_valid",
       "name": "petname_128_code_points_valid",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": true,
@@ -95,6 +99,7 @@
       }
     },
     {
+      "case_id": "confirmed_display_name_128_code_points_valid",
       "name": "confirmed_display_name_128_code_points_valid",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": true,
@@ -111,6 +116,7 @@
       }
     },
     {
+      "case_id": "petname_129_code_points_rejected",
       "name": "petname_129_code_points_rejected",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": false,
@@ -128,6 +134,7 @@
       }
     },
     {
+      "case_id": "confirmed_display_name_129_code_points_rejected",
       "name": "confirmed_display_name_129_code_points_rejected",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": false,
@@ -146,6 +153,7 @@
       }
     },
     {
+      "case_id": "petname_control_character_rejected",
       "name": "petname_control_character_rejected",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": false,
@@ -163,6 +171,7 @@
       }
     },
     {
+      "case_id": "petname_bidi_override_rejected",
       "name": "petname_bidi_override_rejected",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": false,
@@ -181,6 +190,7 @@
       }
     },
     {
+      "case_id": "petname_empty_string_rejected",
       "name": "petname_empty_string_rejected",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": false,
@@ -199,6 +209,7 @@
       }
     },
     {
+      "case_id": "petname_null_rejected",
       "name": "petname_null_rejected",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": false,
@@ -217,6 +228,7 @@
       }
     },
     {
+      "case_id": "wrong_version_rejected",
       "name": "wrong_version_rejected",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": false,
@@ -234,6 +246,7 @@
       }
     },
     {
+      "case_id": "subject_kind_organization_rejected",
       "name": "subject_kind_organization_rejected",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": false,
@@ -250,6 +263,7 @@
       }
     },
     {
+      "case_id": "subject_extra_member_rejected",
       "name": "subject_extra_member_rejected",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": false,
@@ -268,6 +282,7 @@
       }
     },
     {
+      "case_id": "unknown_top_level_member_rejected",
       "name": "unknown_top_level_member_rejected",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": false,
@@ -285,6 +300,7 @@
       }
     },
     {
+      "case_id": "missing_saved_at_rejected",
       "name": "missing_saved_at_rejected",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": false,
@@ -300,6 +316,7 @@
       }
     },
     {
+      "case_id": "empty_object_rejected",
       "name": "empty_object_rejected",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": false,
@@ -310,6 +327,7 @@
       "instance": {}
     },
     {
+      "case_id": "note_over_4096_rejected",
       "name": "note_over_4096_rejected",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": false,
@@ -327,6 +345,7 @@
       }
     },
     {
+      "case_id": "bare_domain_handle_rejected",
       "name": "bare_domain_handle_rejected",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": false,
@@ -345,6 +364,7 @@
       }
     },
     {
+      "case_id": "typed_input_handle_rejected",
       "name": "typed_input_handle_rejected",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": false,
@@ -363,6 +383,7 @@
       }
     },
     {
+      "case_id": "invalid_saved_at_rejected",
       "name": "invalid_saved_at_rejected",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": false,
@@ -379,6 +400,7 @@
       }
     },
     {
+      "case_id": "tags_non_string_rejected",
       "name": "tags_non_string_rejected",
       "schema_ref": "schemas/contact-remark.schema.json#",
       "expect_valid": false,
@@ -402,6 +424,7 @@
   ],
   "semantic_cases": [
     {
+      "case_id": "semantic_cases_storage_key_recomputation_mismatch_rejected",
       "name": "storage_key_recomputation_mismatch_rejected",
       "semantic_rule": "contact_remark_subject_binds_storage_key",
       "semantic_outcome": "reject",
@@ -419,6 +442,7 @@
       }
     },
     {
+      "case_id": "semantic_cases_wrong_namespace_key_recomputation_rejected",
       "name": "wrong_namespace_key_recomputation_rejected",
       "semantic_rule": "contact_remark_subject_binds_storage_key",
       "semantic_outcome": "reject",
@@ -437,6 +461,7 @@
       }
     },
     {
+      "case_id": "semantic_cases_undecryptable_value_does_not_overwrite_verified_record",
       "name": "undecryptable_value_does_not_overwrite_verified_record",
       "semantic_rule": "contact_remark_failed_open_preserves_local_record",
       "semantic_outcome": "reject",
@@ -454,6 +479,7 @@
       }
     },
     {
+      "case_id": "semantic_cases_ordinary_edit_preserves_confirmed_display_name",
       "name": "ordinary_edit_preserves_confirmed_display_name",
       "semantic_rule": "contact_remark_confirmation_baseline_is_explicit_only",
       "semantic_outcome": "accept",
@@ -480,6 +506,7 @@
       }
     },
     {
+      "case_id": "semantic_cases_ordinary_edit_dropping_confirmed_display_name_rejected",
       "name": "ordinary_edit_dropping_confirmed_display_name_rejected",
       "semantic_rule": "contact_remark_confirmation_baseline_is_explicit_only",
       "semantic_outcome": "reject",
@@ -506,6 +533,7 @@
       }
     },
     {
+      "case_id": "semantic_cases_contact_accept_without_profile_evidence_sets_no_baseline",
       "name": "contact_accept_without_profile_evidence_sets_no_baseline",
       "semantic_rule": "contact_remark_confirmation_baseline_is_explicit_only",
       "semantic_outcome": "accept",
@@ -521,6 +549,7 @@
       }
     },
     {
+      "case_id": "semantic_cases_tag_outside_registered_namespace_rejected",
       "name": "tag_outside_registered_namespace_rejected",
       "semantic_rule": "contact_remark_tags_follow_section_3_1_namespace",
       "semantic_outcome": "reject",
@@ -540,6 +569,7 @@
       }
     },
     {
+      "case_id": "semantic_cases_unknown_reserved_tag_preserved",
       "name": "unknown_reserved_tag_preserved",
       "semantic_rule": "contact_remark_tags_follow_section_3_1_namespace",
       "semantic_outcome": "accept",
@@ -557,6 +587,7 @@
       }
     },
     {
+      "case_id": "semantic_cases_suspended_contact_remark_retained",
       "name": "suspended_contact_remark_retained",
       "semantic_rule": "contact_remark_survives_non_accepted_contact",
       "semantic_outcome": "accept",

@@ -63,16 +63,16 @@ Schema id: `ak.schema.actor_profile.v1`
 | --- | --- | --- | --- | --- |
 | `id` | yes | `id:actor_profile` | Actor Profile 是标准对象。 | Profile 对象 ID。 |
 | `schema` | yes | `ak.schema.actor_profile.v1` | const。 | Schema ID。 |
+| `actor_id` | Realm 主体 | `ActorId.realm` | 与 principal_id 互斥；绑定所属 Realm；不可 patch。 | Bot 或受管网关完整身份。 |
 | `realm_id` | no | `id:realm` | 全局 profile 可省略。 | 所属 Realm。 |
 | `principal_id` | 普通主体 | `did_core_id` | 权限仍以经DID 证明的稳定主体与 capability 为准。 | Principal 的稳定业务身份。 |
-| `actor_id` | Realm 主体 | `ActorId.realm` | 与 principal_id 互斥；绑定所属 Realm；不可 patch。 | Bot 或受管网关完整身份。 |
 | `actor_kind` | yes | `enum(user, organization, team, agent, bot, service, integration)` | 不含 `device`：设备非 actor 主体，见 §2 与 device-lifecycle §4。仅用于 Profile 展示、发现与 compose-time 分类；不得作为 Event 授权、签名归属或审计问责的权威来源。 | Actor Profile 分类。 |
 | `display_name` | yes | `string` | 1..128 chars。 | 展示名。 |
 | `handle` | no | `string` | 必须通过 handle 双向验证后展示为 verified。 | 可读 handle。 |
 | `agent_slug` | no | `string` | 仅 Agent 可用；pattern 以 `actor-profile.schema.json` 为准。若出现，MUST 可由当前 `agent_selector_claim` typed current 对已知完整 AccountId 校验；冲突时该 label 不得显示为 verified。 | controller-scoped picker label 投影 hint；不是 handle、权限主体或目录发现键。 |
 | `avatar_blob_ref` | no | `id:blob` |  | 头像。 |
-| `status` | no | `enum(active, soft_logged_out, locked, suspended, deactivated, erasure_pending)` | 账户生命周期 status 的 public projection，不复用 [`common-fields.md` §5](./common-fields.md) 的对象通用 state；具体语义、转移与允许的写入主体见 [`../identity/account-lifecycle.md` §3](../identity/account-lifecycle.md)。 | 状态。 |
 | `accountable_principal_ids` | no | `array<did>` | Agent、Bot 与托管 integration SHOULD 设置；每个 DID 必须由对应 `ak.identity.accountability_grant` 背书，详见 §3.3.1。 | 责任主体。 |
+| `resolution` | no | object | 只读 | 身份解析投影。 |
 | `profile_fields` | no | `object` | 不得包含未授权披露的私密 handle。 | 扩展展示字段。 |
 | `created_at` | yes | `timestamp` |  | 创建时间。 |
 | `updated_by` | no | `ActorId` |  | 最近更新主体。 |
@@ -197,8 +197,9 @@ provision 原子投影问责事实，**后续独立变更仍使用通用 account
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
-| `issuer` | did | 签发 accountability 担保的主体(`accountable_principal_ids[]` 中被声明的 DID) |
-| `subject` | did | 被担保的 actor principal(actor profile 的 `principal_id`) |
+| `schema` | string | 固定 ak.schema.accountability_grant.v1。 |
+| `issuer_id` | DidCoreId | 签发 accountability 担保的主体(`accountable_principal_ids[]` 中被声明的 DID) |
+| `subject_id` | DidCoreId | 被担保的 actor principal(actor profile 的 `principal_id`) |
 | `accountability_scope` | string \| array | 非空、无重复、无顺序语义的闭合集合（`employment` / `contracted_service` / `agent_operator`）；string 是 singleton set 的 wire 写法；仅供 UI 与 governance 展示，不参与授权 |
 | `not_before` | timestamp | 担保起始时间 |
 | `expires_at` | timestamp（可选） | 担保到期；过期后视作 unverified。缺省表示不设时间过期，由 `grant_status` 撤销与 controller lifecycle 级联治理;Agent 的 controller 自担保 SHOULD 缺省不声明 `expires_at`,避免静默失效悬崖（见 [`../identity/key-management.md` §3.6.1](../identity/key-management.md)） |

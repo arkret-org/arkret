@@ -576,7 +576,7 @@ class PeerEventSubmitGateTest(unittest.TestCase):
 class MlsMaterialBudgetTest(unittest.TestCase):
     def setUp(self):
         fixture = read(gate.FIXTURE.with_name("federation-authority-forward-mls-material-fixture.json"))
-        self.case = next(case for case in fixture["cases"] if case["name"] == "member_length_bounds_the_carrier")
+        self.case = next(case for case in fixture["cases"] if case["case_id"] == "member_length_bounds_the_carrier")
         self.variants = {variant["name"]: variant for variant in self.case["variants"]}
         self.points = {point["id"]: point for point in fixture["decision_points"]}
         self.case_index = fixture["cases"].index(self.case)

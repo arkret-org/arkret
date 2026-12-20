@@ -204,7 +204,7 @@ def main(argv: list[str] | None = None) -> int:
             "entrypoint": "ak.suite.identity.recovery_transcript.v1",
         },
         "covers_vectors": ["ak.vector.identity.recovery_transcript.v1"],
-        "cases": cases,
+        "cases": [{"case_id": case["kind"], **case} for case in cases],
     }
     rendered = json.dumps(fixture, ensure_ascii=False, indent=2) + "\n"
     if args.check:

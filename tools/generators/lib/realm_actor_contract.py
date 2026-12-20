@@ -144,7 +144,7 @@ def signature_fixture():
     for i, (context, host, schema_ref) in enumerate(zip(CONTEXTS, hosts, refs, strict=True)):
         seed = bytes([80 if i < 2 else i + 1]) * 32
         signature, message, pub = sign(context, host, seed, method if i < 2 else "did:webvh:z6mkfixturegovernor:governor.example#fixture", time)
-        cases.append({"context": context, "unsigned_schema_ref": "schemas/" + schema_ref, "test_seed_hex": seed.hex(), "public_key_base64url": b64(pub), "unsigned_projection": host, "canonical_hex": canonical(host).hex(), "signature_input_hex": message.hex(), "signature": signature})
+        cases.append({"case_id": context.replace(".", "_"), "context": context, "unsigned_schema_ref": "schemas/" + schema_ref, "test_seed_hex": seed.hex(), "public_key_base64url": b64(pub), "unsigned_projection": host, "canonical_hex": canonical(host).hex(), "signature_input_hex": message.hex(), "signature": signature})
     original = cases[0].pop("unsigned_projection")
     cases[0]["candidate"] = {**original, "control_signature": cases[0]["signature"]}
     from tools.generators.lib.realm_actor_mls_contract import handoff_fixture

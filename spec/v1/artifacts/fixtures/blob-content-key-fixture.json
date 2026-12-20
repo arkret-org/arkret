@@ -9,6 +9,7 @@
   "notes": "Fixed application-content root KATs verify registered ExpandWithLabel independently of MLS creation. Authorization/state resolution and real storage/admission remain implementation acceptance; alternate-hash primitive cases do not activate a suite.",
   "kats": [
     {
+      "case_id": "kats_sha256_aes_stream",
       "hash": "sha256",
       "context": {
         "effective_scope": {
@@ -52,6 +53,7 @@
       "content_root_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
     },
     {
+      "case_id": "kats_sha256_xchacha",
       "hash": "sha256",
       "context": {
         "effective_scope": {
@@ -95,6 +97,7 @@
       "content_root_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
     },
     {
+      "case_id": "kats_sha384_aes_stream",
       "hash": "sha384",
       "context": {
         "effective_scope": {
@@ -138,6 +141,7 @@
       "content_root_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f"
     },
     {
+      "case_id": "kats_sha384_xchacha",
       "hash": "sha384",
       "context": {
         "effective_scope": {
@@ -183,32 +187,39 @@
   ],
   "salt_cases": [
     {
+      "case_id": "salt_cases_canonical",
       "value": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
       "valid": true
     },
     {
+      "case_id": "salt_cases_empty",
       "value": "",
       "valid": false
     },
     {
+      "case_id": "salt_cases_padded",
       "value": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
       "valid": false
     },
     {
+      "case_id": "salt_cases_short",
       "value": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHg",
       "valid": false
     },
     {
+      "case_id": "salt_cases_long",
       "value": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8g",
       "valid": false
     },
     {
+      "case_id": "salt_cases_trailing_bits",
       "value": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh9",
       "valid": false
     }
   ],
   "cases": [
     {
+      "case_id": "equivalent_refs",
       "name": "equivalent_refs",
       "vector_id": "ak.vector.blob.content_key_derivation.v1",
       "assertions": [
@@ -572,6 +583,7 @@
       "resolution_notes": "Fixture-owned authenticated observations, not new wire objects: the structural resolution gate is executable here; producer proof verification, governance acceptance and private checkpoint installation remain consuming-client obligations and are never inferred from these fixture givens."
     },
     {
+      "case_id": "historical_epoch",
       "name": "historical_epoch",
       "vector_id": "ak.vector.blob.content_key_derivation.v1",
       "assertions": [
@@ -579,6 +591,7 @@
       ]
     },
     {
+      "case_id": "state_resolution_failure",
       "name": "state_resolution_failure",
       "vector_id": "ak.vector.blob.content_key_derivation.v1",
       "assertions": [
@@ -586,6 +599,7 @@
       ]
     },
     {
+      "case_id": "descriptor_binding",
       "name": "descriptor_binding",
       "vector_id": "ak.vector.blob.content_key_derivation.v1",
       "assertions": [
@@ -593,6 +607,7 @@
       ]
     },
     {
+      "case_id": "durable_retry",
       "name": "durable_retry",
       "vector_id": "ak.vector.blob.content_key_derivation.v1",
       "assertions": [
@@ -600,6 +615,7 @@
       ]
     },
     {
+      "case_id": "thumbnail",
       "name": "thumbnail",
       "vector_id": "ak.vector.blob.content_key_derivation.v1",
       "assertions": [
@@ -609,6 +625,7 @@
   ],
   "descriptor_cases": [
     {
+      "case_id": "descriptor_cases_stream_valid",
       "name": "stream_valid",
       "valid": true,
       "descriptor": {
@@ -643,6 +660,7 @@
       }
     },
     {
+      "case_id": "descriptor_cases_whole_omitted_scheme_valid",
       "name": "whole_omitted_scheme_valid",
       "valid": true,
       "descriptor": {
@@ -676,6 +694,7 @@
       }
     },
     {
+      "case_id": "descriptor_cases_missing_salt",
       "name": "missing_salt",
       "valid": false,
       "descriptor": {
@@ -693,6 +712,7 @@
       }
     },
     {
+      "case_id": "descriptor_cases_salt_padding",
       "name": "salt_padding",
       "valid": false,
       "descriptor": {
@@ -727,6 +747,7 @@
       }
     },
     {
+      "case_id": "descriptor_cases_random_key_forbidden",
       "name": "random_key_forbidden",
       "valid": false,
       "descriptor": {
@@ -762,6 +783,7 @@
       }
     },
     {
+      "case_id": "descriptor_cases_key_envelope_forbidden",
       "name": "key_envelope_forbidden",
       "valid": false,
       "descriptor": {
@@ -797,6 +819,7 @@
       }
     },
     {
+      "case_id": "descriptor_cases_wire_epoch_forbidden",
       "name": "wire_epoch_forbidden",
       "valid": false,
       "descriptor": {
@@ -832,6 +855,7 @@
       }
     },
     {
+      "case_id": "descriptor_cases_mixed_nonce_scheme",
       "name": "mixed_nonce_scheme",
       "valid": false,
       "descriptor": {
@@ -867,6 +891,7 @@
       }
     },
     {
+      "case_id": "descriptor_cases_blob_digest_suite_cannot_select_event_proof_hash_suite",
       "name": "blob_digest_suite_cannot_select_event_proof_hash_suite",
       "valid": false,
       "descriptor": {

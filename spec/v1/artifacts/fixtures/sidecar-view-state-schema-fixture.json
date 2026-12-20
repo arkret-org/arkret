@@ -8,6 +8,7 @@
   ],
   "schema_validation_cases": [
     {
+      "case_id": "sidecar_view_state_fixed_merged_has_no_display_mode",
       "name": "sidecar_view_state_fixed_merged_has_no_display_mode",
       "schema_ref": "schemas/sidecar-view-state.schema.json",
       "expect_valid": true,
@@ -29,6 +30,7 @@
       }
     },
     {
+      "case_id": "sidecar_view_state_rejects_obsolete_context_merged_field",
       "name": "sidecar_view_state_rejects_obsolete_context_merged_field",
       "schema_ref": "schemas/sidecar-view-state.schema.json",
       "expect_valid": false,
@@ -52,6 +54,7 @@
       "first_expected_error": "$: Additional properties are not allowed ('display_mode' was unexpected)"
     },
     {
+      "case_id": "sidecar_view_state_rejects_obsolete_sidecar_only_field",
       "name": "sidecar_view_state_rejects_obsolete_sidecar_only_field",
       "schema_ref": "schemas/sidecar-view-state.schema.json",
       "expect_valid": false,

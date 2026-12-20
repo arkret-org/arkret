@@ -137,7 +137,7 @@ class SelfSignerResultTests(unittest.TestCase):
     def test_contact_endpoint_is_closed_and_only_for_accepted_humans(self):
         row = {"peer": {"kind": "human", "account_id": self.request()["queries"][0]["actor"]["account_id"]},
                "state": "accepted", "granted_to_peer_scopes": [], "granted_by_peer_scopes": [], "bidirectional_scopes": [],
-               "next_prepare_input": {"contact_round_id": "sha256:" + "1" * 64, "version": 2,
+               "next_prepare_input": {"contact_round_id": "sha256:" + "1" * 64, "revision": 2,
                                       "predecessor_event_id": self.committed_ref()["event_id"]},
                "peer_endpoint": {"contact_event_id": self.committed_ref()["event_id"],
                                  "device_id": "ak:device:01964137-0000-7000-8000-000000000001"}}

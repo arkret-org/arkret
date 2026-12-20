@@ -1695,6 +1695,7 @@ _CANONICAL_DIGEST_ROW_KEYS = frozenset(
 )
 _BYTE_EXACT_DIGEST_KAT_KEYS = frozenset(
     {
+        "case_id",
         "name",
         "domain",
         "prefix_bytes_hex",

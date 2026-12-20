@@ -9,10 +9,10 @@
     "backup_version",
     "series_id",
     "series_sequence",
-    "created_at",
     "encryption",
     "contents",
     "ciphertext",
+    "created_at",
     "signature_proof"
   ],
   "properties": {
@@ -93,15 +93,6 @@
         }
       },
       "additionalProperties": false
-    },
-    "expires_at": {
-      "$ref": "./time.schema.json#/$defs/timestamp"
-    },
-    "created_at": {
-      "$ref": "#/$defs/timestamp"
-    },
-    "updated_at": {
-      "$ref": "#/$defs/timestamp"
     },
     "encryption": {
       "type": "object",
@@ -750,6 +741,31 @@
       "type": "string",
       "pattern": "^(sha256|blake3):[0-9a-f]{64}$"
     },
+    "authorization_binding": {
+      "$ref": "#/$defs/realm_actor_backup_authorization_binding"
+    },
+    "retention": {
+      "type": "object",
+      "properties": {
+        "deletion_eligible_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp",
+          "x-arkret-member-role": "instant"
+        },
+        "legal_hold_active": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    },
+    "expires_at": {
+      "$ref": "./time.schema.json#/$defs/timestamp"
+    },
+    "created_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "updated_at": {
+      "$ref": "#/$defs/timestamp"
+    },
     "signature_proof": {
       "type": "object",
       "required": [
@@ -828,22 +844,6 @@
           }
         }
       ]
-    },
-    "authorization_binding": {
-      "$ref": "#/$defs/realm_actor_backup_authorization_binding"
-    },
-    "retention": {
-      "type": "object",
-      "properties": {
-        "deletion_eligible_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp",
-          "x-arkret-member-role": "instant"
-        },
-        "legal_hold_active": {
-          "type": "boolean"
-        }
-      },
-      "additionalProperties": true
     }
   },
   "allOf": [
@@ -1536,10 +1536,10 @@
         "backup_version",
         "series_id",
         "series_sequence",
-        "created_at",
         "encryption",
         "contents",
         "ciphertext",
+        "created_at",
         "signature_proof"
       ],
       "properties": {
@@ -1573,15 +1573,6 @@
         "recovery_policy_ref": {
           "$ref": "#/properties/recovery_policy_ref"
         },
-        "expires_at": {
-          "$ref": "#/properties/expires_at"
-        },
-        "created_at": {
-          "$ref": "#/properties/created_at"
-        },
-        "updated_at": {
-          "$ref": "#/properties/updated_at"
-        },
         "encryption": {
           "$ref": "#/properties/encryption"
         },
@@ -1594,14 +1585,23 @@
         "plaintext_commitment": {
           "$ref": "#/properties/plaintext_commitment"
         },
-        "signature_proof": {
-          "$ref": "#/properties/signature_proof"
-        },
         "authorization_binding": {
           "$ref": "#/properties/authorization_binding"
         },
         "retention": {
           "$ref": "#/properties/retention"
+        },
+        "expires_at": {
+          "$ref": "#/properties/expires_at"
+        },
+        "created_at": {
+          "$ref": "#/properties/created_at"
+        },
+        "updated_at": {
+          "$ref": "#/properties/updated_at"
+        },
+        "signature_proof": {
+          "$ref": "#/properties/signature_proof"
         }
       },
       "allOf": [

@@ -38,13 +38,14 @@ Blob service 提供内容寻址存储。Media profile 在 Blob 之上定义 MIME
 | `scope_ref` | chat_scope_ref | conditional | 流附件必填真实 Realm 或 Sidecar，参与授权、隐私策略、保留和 GC。账号级无流对象及明确授权的全局对象省略。 |
 | `content_digest` | `digest` | required | 服务端计算的内容 digest，wire 形态为 `<algo>:<lowercase_hex>`。 |
 | `size_bytes` | `int` | required | 字节大小。 |
-| `media_type` | `string` | optional | 上传声明或服务端校正后的 MIME。缺省为 `application/octet-stream`。 |
+| `media_type` | `string` | required | 物化 MIME。上传未声明时填 `application/octet-stream`。 |
+| `filename` | `string` | optional | 用户提供或服务生成的文件名；不得用于路径拼接。 |
+| `encryption` | `object/null` | required | 最小存储加密分类：plaintext 为 `null`；ciphertext 为 closed `{encryption_profile}`，encryption_profile 只取 `ak.blob.whole_file_aead.v1` / `ak.blob.stream_aead.v1`。不含密钥、group refs、明文 MIME / size 或完整 Content Block descriptor。 |
+| `thumbnail_blob_ref` | BlobRef | optional | 缩略图引用。 |
 | `created_by` | `ActorId` | required | 上传 Actor 或 service 的完整 Arkret 身份。 |
 | `created_at` | `datetime` | required | 服务端接收时间。 |
 | `updated_by` | `ActorId` | optional | 最近更新 Blob metadata 的 Actor 或 service 的完整 Arkret 身份。 |
 | `updated_at` | `datetime` | optional | 最近更新时间。 |
-| `filename` | `string` | optional | 用户提供或服务生成的文件名；不得用于路径拼接。 |
-| `encryption` | `object/null` | required | 最小存储加密分类：plaintext 为 `null`；ciphertext 为 closed `{encryption_profile}`，encryption_profile 只取 `ak.blob.whole_file_aead.v1` / `ak.blob.stream_aead.v1`。不含密钥、group refs、明文 MIME / size 或完整 Content Block descriptor。 |
 
 命名说明：`blob_id=ak:blob:<uuidv7>` 只标识 Blob metadata 资源，`blob_ref=ak:blob:<suite>:<hex>` 只标识并承诺 exact content bytes；两者的 schema 形态互斥，consumer 不得按值猜测一种字段的含义。Blob metadata、Media metadata 和 Content Block descriptor 中的字节数统一使用 `size_bytes`；不得使用裸 `size` 表示字节数（见 [`models/common-fields.md` §3.0.1](../models/common-fields.md#301-size-字段命名)）。Blob metadata 以 `content_digest` 承诺其 metadata id 对应的内容；任何携带 content-addressed `blob_ref` 的 carrier 不得再携同原像 `content_digest` / `ciphertext_digest` 镜像。
 

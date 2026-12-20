@@ -139,10 +139,10 @@ def reduce_effects(event, row, private, pre):
             else:
                 raise ValueError("unknown private merge")
         elif event["kind"].startswith("ak.contact."):
-            if (pre["version"] + 1 != payload["version"]
+            if (pre["revision"] + 1 != payload["revision"]
                     or pre["previous"] != payload.get("predecessor_event_id")):
                 raise ValueError("lineage")
-            effect = dict(family="contact", operation=event["kind"], version=payload["version"],
+            effect = dict(family="contact", operation=event["kind"], revision=payload["revision"],
                           inputs=[event["actor_id"], payload["peer"], payload["trust_domain_id"]])
         else:
             raise ValueError("unknown service")
@@ -463,8 +463,8 @@ class EventAcceptance(unittest.TestCase):
                         stale[key][name] = "different"
                         with self.assertRaisesRegex(ValueError, reason):
                             run(stale)
-                for key, reason in (("positions", "snapshot"), ("revision", "revision"),
-                                    ("generation", "generation"), ("version", "lineage"),
+                for key, reason in (("positions", "snapshot"), ("revision", "lineage" if body["kind"].startswith("ak.contact.") else "revision"),
+                                    ("generation", "generation"),
                                     ("pending_request", "request"), ("existing_request", "request"),
                                     ("readable_position", "position")):
                     if key in pre:

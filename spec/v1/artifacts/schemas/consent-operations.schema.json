@@ -54,8 +54,8 @@
       "required": [
         "peer",
         "permission_scopes",
-        "updated_at",
-        "revision"
+        "revision",
+        "updated_at"
       ],
       "properties": {
         "peer": {
@@ -69,11 +69,11 @@
             "$ref": "#/$defs/consent_scope"
           }
         },
-        "updated_at": {
-          "$ref": "#/$defs/timestamp"
-        },
         "revision": {
           "$ref": "./current-state.schema.json#/$defs/revision"
+        },
+        "updated_at": {
+          "$ref": "#/$defs/timestamp"
         }
       },
       "additionalProperties": false

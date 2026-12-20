@@ -18,7 +18,7 @@ def evaluate(row):
     x=row['input'];rule=row['rule']
     if rule=='bounded_slot':return {'current_request_count':len(x['current_request_refs']),'history_scan_required':False}
     if rule=='scope_instances':return {scope:x['before'].get(scope,x['event_id']) for scope in x['scopes']}
-    if rule=='same_version':return 'conflict' if x['old_version']==x['new_version'] and x['old_event']!=x['new_event'] else 'same_operation'
+    if rule=='same_revision':return 'conflict' if x['old_revision']==x['new_revision'] and x['old_event']!=x['new_event'] else 'same_operation'
     if rule=='round_live':return x['round'] not in x['closed']
     if rule=='freshness':
         if x['operation'] in ['request','revoke','narrow','reject']:return True
@@ -87,12 +87,12 @@ class ContactCurrentContract(unittest.TestCase):
     def test_current_refresh_has_no_prior_mirror_dependency(self):
         branch=next(x for x in self.schema['$defs']['peer_contact_submit_request_body']['oneOf'] if x.get('properties',{}).get('kind',{}).get('const')=='current_refresh')
         self.assertNotIn('prior_mirror_receipt',branch['properties'])
-        for field in ['requester','trust_domain_id','known_version','grant_event_ids']:self.assertIn(field,branch['required'])
+        for field in ['requester','trust_domain_id','known_revision','grant_event_ids']:self.assertIn(field,branch['required'])
     def test_five_holder_payloads_carry_lifetime_version_and_domain(self):
         payloads=json.loads((ARTIFACTS/'schemas/event-payload.schema.json').read_text(encoding='utf-8'))['$defs']
         for name in ['contact_requested_payload','contact_accepted_payload','contact_rejected_payload','contact_tombstoned_payload']:
             with self.subTest(name):
-                self.assertIn('version',payloads[name]['required']);self.assertIn('trust_domain_id',payloads[name]['required'])
+                self.assertIn('revision',payloads[name]['required']);self.assertIn('trust_domain_id',payloads[name]['required'])
         for name in ['contact_requested_payload','contact_rejected_payload']:
             self.assertNotIn('contact_round_id',payloads[name]['properties'])
     def test_recovery_and_intervals_preserve_all_round_originals(self):

@@ -29,6 +29,7 @@
   },
   "schema_validation_cases": [
     {
+      "case_id": "challenge_valid",
       "name": "challenge_valid",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationChallenge",
       "expect_valid": true,
@@ -52,6 +53,7 @@
       }
     },
     {
+      "case_id": "ensure_with_resolved_verification_method_valid",
       "name": "ensure_with_resolved_verification_method_valid",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationEnsureRequestBody",
       "expect_valid": true,
@@ -81,6 +83,7 @@
       }
     },
     {
+      "case_id": "ensure_with_governance_quorum_valid",
       "name": "ensure_with_governance_quorum_valid",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationEnsureRequestBody",
       "expect_valid": true,
@@ -117,6 +120,7 @@
       }
     },
     {
+      "case_id": "receipt_valid",
       "name": "receipt_valid",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationReceipt",
       "expect_valid": true,
@@ -148,6 +152,7 @@
       }
     },
     {
+      "case_id": "min_signature_count_on_single_signature_branch_is_invalid",
       "name": "min_signature_count_on_single_signature_branch_is_invalid",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationControlProof",
       "expect_valid": false,
@@ -169,6 +174,7 @@
       }
     },
     {
+      "case_id": "governance_quorum_without_threshold_is_invalid",
       "name": "governance_quorum_without_threshold_is_invalid",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationControlProof",
       "expect_valid": false,
@@ -189,6 +195,7 @@
       }
     },
     {
+      "case_id": "receipt_without_expiry_is_invalid",
       "name": "receipt_without_expiry_is_invalid",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationReceipt",
       "expect_valid": false,
@@ -221,6 +228,7 @@
       }
     },
     {
+      "case_id": "unregistered_scope_is_invalid",
       "name": "unregistered_scope_is_invalid",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationChallengeRequestBody",
       "expect_valid": false,
@@ -238,6 +246,7 @@
       }
     },
     {
+      "case_id": "handle_attestation_without_subject_is_invalid",
       "name": "handle_attestation_without_subject_is_invalid",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationEnsureRequestBody",
       "expect_valid": false,
@@ -276,6 +285,7 @@
       }
     },
     {
+      "case_id": "challenge_window_over_300_seconds_is_rejected",
       "name": "challenge_window_over_300_seconds_is_rejected",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationChallenge",
       "expect_valid": true,
@@ -301,6 +311,7 @@
       }
     },
     {
+      "case_id": "quorum_proofs_below_declared_threshold_is_rejected",
       "name": "quorum_proofs_below_declared_threshold_is_rejected",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationControlProof",
       "expect_valid": true,
@@ -322,6 +333,7 @@
       }
     },
     {
+      "case_id": "ensure_scopes_disagreeing_with_challenge_is_rejected",
       "name": "ensure_scopes_disagreeing_with_challenge_is_rejected",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationEnsureRequestBody",
       "expect_valid": true,
@@ -359,6 +371,7 @@
       }
     },
     {
+      "case_id": "refresh_of_revoked_binding_is_rejected",
       "name": "refresh_of_revoked_binding_is_rejected",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationEnsureRequestBody",
       "expect_valid": true,
@@ -390,6 +403,7 @@
       }
     },
     {
+      "case_id": "stale_binding_blocks_high_risk_path",
       "name": "stale_binding_blocks_high_risk_path",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationReceipt",
       "expect_valid": true,
@@ -423,6 +437,7 @@
       }
     },
     {
+      "case_id": "control_proof_redirected_to_another_admin_is_rejected",
       "name": "control_proof_redirected_to_another_admin_is_rejected",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationEnsureRequestBody",
       "expect_valid": true,
@@ -454,6 +469,7 @@
       }
     },
     {
+      "case_id": "replay_of_current_generation_is_idempotent",
       "name": "replay_of_current_generation_is_idempotent",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationResponseBody",
       "expect_valid": true,
@@ -493,6 +509,7 @@
       }
     },
     {
+      "case_id": "re_registration_after_revoke_opens_new_generation",
       "name": "re_registration_after_revoke_opens_new_generation",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationResponseBody",
       "expect_valid": true,
@@ -527,6 +544,7 @@
       }
     },
     {
+      "case_id": "scope_change_atomically_opens_new_generation",
       "name": "scope_change_atomically_opens_new_generation",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationResponseBody",
       "expect_valid": true,
@@ -562,6 +580,7 @@
       }
     },
     {
+      "case_id": "superseded_active_receipt_cannot_authorize",
       "name": "superseded_active_receipt_cannot_authorize",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/OrganizationRegistrationReceipt",
       "expect_valid": true,

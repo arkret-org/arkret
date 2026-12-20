@@ -224,7 +224,7 @@ def build_fixture():
             "wrong_target_realm": {"event": foreign_event, "commit": foreign_commit},
             "original_rows": rows, "checkpoints": checkpoints,
             "exact_removal_rows": exact_rows, "exact_removal_checkpoints": exact_checkpoints,
-            "cases": [{"name": name, "expected": expected} for name, expected in cases]}
+            "cases": [{"case_id": name, "name": name, "expected": expected} for name, expected in cases]}
 
 
 def main():

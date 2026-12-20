@@ -22,6 +22,7 @@
   ],
   "cases": [
     {
+      "case_id": "authority_forward",
       "name": "authority_forward",
       "variants": [
         "ordinary_event_current_governance_commits",
@@ -39,6 +40,7 @@
       }
     },
     {
+      "case_id": "committed_replication",
       "name": "committed_replication",
       "variants": [
         "bounded_source_event_and_commit_stored",
@@ -84,6 +86,7 @@
       }
     },
     {
+      "case_id": "direct_conversation_founding",
       "name": "direct_conversation_founding",
       "variants": [
         "self_four_ordered_events_atomic_commit",
@@ -141,6 +144,7 @@
       }
     },
     {
+      "case_id": "founding_authoring_material_non_echo",
       "name": "founding_authoring_material_non_echo",
       "variants": [
         "resolver_returns_one_closed_evidence_branch",
@@ -156,6 +160,7 @@
       }
     },
     {
+      "case_id": "membership_compensation",
       "name": "membership_compensation",
       "variants": [
         "self_terminal_failure_compensation",
@@ -185,6 +190,7 @@
       }
     },
     {
+      "case_id": "authority_forward_producer_device_evidence",
       "name": "authority_forward_producer_device_evidence",
       "vector_id": "ak.vector.federation.authority_forward_producer_device_evidence.v1",
       "producer_resolution": "single_rule_for_every_event_kind",
@@ -206,6 +212,7 @@
       },
       "variants": [
         {
+          "variant_id": "same_station_control_event_accepted",
           "name": "same_station_control_event_accepted",
           "topology": "same_station",
           "event_kind": "ak.member.state",
@@ -217,6 +224,7 @@
           }
         },
         {
+          "variant_id": "same_station_data_event_uses_same_rule",
           "name": "same_station_data_event_uses_same_rule",
           "topology": "same_station",
           "event_kind": "ak.message.create",
@@ -228,6 +236,7 @@
           }
         },
         {
+          "variant_id": "cross_station_forward_with_fresh_evidence_accepted",
           "name": "cross_station_forward_with_fresh_evidence_accepted",
           "topology": "cross_station",
           "event_kind": "ak.capability.grant",
@@ -241,6 +250,7 @@
           }
         },
         {
+          "variant_id": "cross_station_mls_commit_forward_uses_commit_event_producer",
           "name": "cross_station_mls_commit_forward_uses_commit_event_producer",
           "topology": "cross_station",
           "submission": "mls_submission",
@@ -251,6 +261,7 @@
           }
         },
         {
+          "variant_id": "exact_replay_after_evidence_expiry_returns_original_outcome",
           "name": "exact_replay_after_evidence_expiry_returns_original_outcome",
           "topology": "cross_station",
           "replay": "byte_identical_full_body",
@@ -262,6 +273,7 @@
           }
         },
         {
+          "variant_id": "new_attempt_with_fresh_evidence_for_committed_event_returns_original_outcome",
           "name": "new_attempt_with_fresh_evidence_for_committed_event_returns_original_outcome",
           "topology": "cross_station",
           "replay": "same_event_new_evidence",
@@ -271,6 +283,7 @@
           }
         },
         {
+          "variant_id": "same_station_device_revoked",
           "name": "same_station_device_revoked",
           "topology": "same_station",
           "device_state": "revoked",
@@ -282,6 +295,7 @@
           }
         },
         {
+          "variant_id": "same_station_device_revocation_pending",
           "name": "same_station_device_revocation_pending",
           "topology": "same_station",
           "device_state": "revocation_pending",
@@ -293,6 +307,7 @@
           }
         },
         {
+          "variant_id": "same_station_generation_fenced",
           "name": "same_station_generation_fenced",
           "topology": "same_station",
           "device_state": "generation_fenced",
@@ -304,6 +319,7 @@
           }
         },
         {
+          "variant_id": "forwarder_device_revoked_not_forwarded",
           "name": "forwarder_device_revoked_not_forwarded",
           "topology": "cross_station",
           "device_state": "revoked",
@@ -316,6 +332,7 @@
           }
         },
         {
+          "variant_id": "forwarder_device_revocation_pending_not_forwarded",
           "name": "forwarder_device_revocation_pending_not_forwarded",
           "topology": "cross_station",
           "device_state": "revocation_pending",
@@ -328,6 +345,7 @@
           }
         },
         {
+          "variant_id": "forwarder_generation_fenced_not_forwarded",
           "name": "forwarder_generation_fenced_not_forwarded",
           "topology": "cross_station",
           "device_state": "generation_fenced",
@@ -340,6 +358,7 @@
           }
         },
         {
+          "variant_id": "forwarder_cannot_obtain_material",
           "name": "forwarder_cannot_obtain_material",
           "topology": "cross_station",
           "expected": {
@@ -351,6 +370,7 @@
           }
         },
         {
+          "variant_id": "authorization_window_not_yet_valid",
           "name": "authorization_window_not_yet_valid",
           "topology": "cross_station",
           "mutation": "authorization_window.not_before later than event created_at",
@@ -362,6 +382,7 @@
           }
         },
         {
+          "variant_id": "authorization_window_expired_before_now",
           "name": "authorization_window_expired_before_now",
           "topology": "cross_station",
           "mutation": "authorization_window.expires_at earlier than now",
@@ -373,6 +394,7 @@
           }
         },
         {
+          "variant_id": "evidence_expired",
           "name": "evidence_expired",
           "topology": "cross_station",
           "mutation": "now not earlier than attestation expires_at for an Event not yet accepted",
@@ -384,6 +406,7 @@
           }
         },
         {
+          "variant_id": "proof_fragment_differs_from_attested_device",
           "name": "proof_fragment_differs_from_attested_device",
           "topology": "cross_station",
           "mutation": "producer proof fragment differs from attestation.device_id",
@@ -395,6 +418,7 @@
           }
         },
         {
+          "variant_id": "attested_key_does_not_verify_producer_proof",
           "name": "attested_key_does_not_verify_producer_proof",
           "topology": "cross_station",
           "mutation": "device_signing_key_did does not verify the producer proof",
@@ -406,6 +430,7 @@
           }
         },
         {
+          "variant_id": "source_station_differs_from_attested_account_station",
           "name": "source_station_differs_from_attested_account_station",
           "topology": "cross_station",
           "mutation": "authenticated Source-Service-ID differs from attestation.account_id.station_id",
@@ -417,6 +442,7 @@
           }
         },
         {
+          "variant_id": "attestation_signed_by_non_account_station_key",
           "name": "attestation_signed_by_non_account_station_key",
           "topology": "cross_station",
           "mutation": "attestation proof verifies only under a key that does not belong to attestation.account_id.station_id",
@@ -428,6 +454,7 @@
           }
         },
         {
+          "variant_id": "service_history_lacks_method_at_attested_at",
           "name": "service_history_lacks_method_at_attested_at",
           "topology": "cross_station",
           "mutation": "carried service_resolution does not contain the asserting method at attested_at",
@@ -439,6 +466,7 @@
           }
         },
         {
+          "variant_id": "agent_producer_carries_evidence",
           "name": "agent_producer_carries_evidence",
           "topology": "cross_station",
           "producer": "agent",
@@ -451,6 +479,7 @@
           }
         },
         {
+          "variant_id": "service_producer_carries_evidence",
           "name": "service_producer_carries_evidence",
           "topology": "cross_station",
           "producer": "service",
@@ -463,6 +492,7 @@
           }
         },
         {
+          "variant_id": "human_producer_without_evidence",
           "name": "human_producer_without_evidence",
           "topology": "cross_station",
           "producer": "human_device",
@@ -475,6 +505,7 @@
           }
         },
         {
+          "variant_id": "evidence_on_committed_replication_branch",
           "name": "evidence_on_committed_replication_branch",
           "submission_kind": "committed_replication",
           "carries_producer_device_evidence": true,
@@ -486,6 +517,7 @@
           }
         },
         {
+          "variant_id": "evidence_on_registered_atomic_unit_branch",
           "name": "evidence_on_registered_atomic_unit_branch",
           "submission_kind": "registered_atomic_unit",
           "carries_producer_device_evidence": true,
@@ -604,6 +636,7 @@
       ]
     },
     {
+      "case_id": "non_governance_receiver_trusts_governance_commit",
       "name": "non_governance_receiver_trusts_governance_commit",
       "vector_id": "ak.vector.federation.non_governance_receiver_trusts_governance_commit.v1",
       "receivers": [
@@ -619,6 +652,7 @@
       "foreign_human_device_key_resolution": "Derive from the original user-signed bundle, never from a current directory lookup or producer_device_evidence.",
       "variants": [
         {
+          "variant_id": "foreign_human_producer_replica_stored",
           "name": "foreign_human_producer_replica_stored",
           "producer": "foreign_station_human_device",
           "expected": {
@@ -628,6 +662,7 @@
           }
         },
         {
+          "variant_id": "foreign_human_invite_delivery_verified",
           "name": "foreign_human_invite_delivery_verified",
           "receiver": "invite_delivery_receiver",
           "producer": "foreign_station_human_device",
@@ -638,6 +673,7 @@
           }
         },
         {
+          "variant_id": "proof_event_digest_mismatch",
           "name": "proof_event_digest_mismatch",
           "mutation": "producer_proof.event_digest differs from the digest of the exact canonical Event bytes",
           "expected": {
@@ -647,6 +683,7 @@
           }
         },
         {
+          "variant_id": "fragment_differs_from_device_id",
           "name": "fragment_differs_from_device_id",
           "mutation": "verification_method fragment is not the full ak:device: id of the signing device",
           "expected": {
@@ -656,6 +693,7 @@
           }
         },
         {
+          "variant_id": "verification_method_projection_differs_from_signer",
           "name": "verification_method_projection_differs_from_signer",
           "mutation": "verification_method bare DID projects to a principal other than executed_by or actor_id",
           "expected": {
@@ -665,6 +703,7 @@
           }
         },
         {
+          "variant_id": "governance_commit_signature_invalid",
           "name": "governance_commit_signature_invalid",
           "mutation": "StreamCommit signature does not verify",
           "expected": {
@@ -674,6 +713,7 @@
           }
         },
         {
+          "variant_id": "commit_signed_by_non_current_governance_station",
           "name": "commit_signed_by_non_current_governance_station",
           "mutation": "StreamCommit verifies under a Station that the verified genesis/handoff chain does not name as current governance for that generation",
           "expected": {
@@ -683,6 +723,7 @@
           }
         },
         {
+          "variant_id": "local_account_producer_verified_against_local_pcr",
           "name": "local_account_producer_verified_against_local_pcr",
           "producer": "receiver_hosted_account_device",
           "expected": {
@@ -692,6 +733,7 @@
           }
         },
         {
+          "variant_id": "local_account_producer_key_mismatch",
           "name": "local_account_producer_key_mismatch",
           "producer": "receiver_hosted_account_device",
           "mutation": "producer proof does not verify under the local PCR key of that device",
@@ -702,6 +744,7 @@
           }
         },
         {
+          "variant_id": "governor_replaces_endpoint_key",
           "name": "governor_replaces_endpoint_key",
           "mutation": "valid governance signature but unbound original endpoint key",
           "expected": {

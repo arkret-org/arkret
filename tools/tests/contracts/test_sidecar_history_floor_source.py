@@ -122,7 +122,7 @@ class ProjectHistoryFloorSourceTest(unittest.TestCase):
     def test_floor_is_not_pending_payload_authority_or_a_handshake_prerequisite(self):
         fixture = json.loads((ARTIFACTS / "fixtures/agent-vectors-fixture.json").read_text())["session_content_authority_contract"]
         for name, expected in (("bootstrap_desired_not_yet_effective", "allow"), ("desired_cannot_read_payload", "deny")):
-            case = next(row for row in fixture["cases"] if row["name"] == name)
+            case = next(row for row in fixture["cases"] if row["case_id"] == name)
             inputs = copy.deepcopy(fixture["defaults"] | case["input"])
             self.assertNotIn("history_floor", inputs)
             self.assertEqual(agent_session_content.decide(inputs), expected)

@@ -18,6 +18,7 @@
   },
   "cases": [
     {
+      "case_id": "full_width_counter_nonce_aes128gcm",
       "name": "full_width_counter_nonce_aes128gcm",
       "vector_id": "ak.vector.aead.full_width_counter_nonce.v1",
       "input": {
@@ -38,6 +39,7 @@
       }
     },
     {
+      "case_id": "signal_exporter_key_sha256_aes128gcm",
       "name": "signal_exporter_key_sha256_aes128gcm",
       "vector_id": "ak.vector.signal.exporter_key_kat.v1",
       "input": {
@@ -100,6 +102,7 @@
       "note": "Direct RFC8785 JCS bytes of the closed verified endpoint instance, not Actor-only identity, bare DeviceId, a context hash or a JSON-wrapped string. Native authority remains an independent prerequisite."
     },
     {
+      "case_id": "reaction_routing_hmac_nfc",
       "name": "reaction_routing_hmac_nfc",
       "vector_id": "ak.vector.reaction.routing_hmac_kat.v1",
       "input": {

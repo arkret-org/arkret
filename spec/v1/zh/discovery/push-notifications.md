@@ -638,3 +638,5 @@ POST /_arkret/edge/push/notify
 - Push Gateway 高可用不得通过共享长期 device token 实现。多网关部署 MUST 使用 service DID、短期授权、token 分片或 per-gateway registration，并支持撤销。
 
 网关 MUST 从已认证 source、当前 device registration 与部署 route policy 决定时序策略。适用 `ak.profile.traffic_metadata_hardened.v1` 时 provider 出向 push 使用 300s 或更粗 bucket；notify 不携带 timing hint，不能覆盖该政策。visible 通知仍同时需要 Realm policy、来源服务 profile 与注册设备 opt-in 许可。
+
+同一应用实例内的多个账号共用外部推送网关时，客户端 SHOULD 告知用户 APNs 或 FCM 设备令牌可关联这些账号，并允许按账号选择网关或停用外部唤醒。

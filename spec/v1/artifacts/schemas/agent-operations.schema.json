@@ -829,6 +829,13 @@
         },
         "project_resume_candidate": {
           "$ref": "#/$defs/sidecar_project_resume_view"
+        },
+        "current_permissions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sidecar_current_permission"
+          },
+          "description": "Verified complete controller view only. Absence means unavailable; empty means no saved permissions in current generations."
         }
       },
       "additionalProperties": false,
@@ -967,7 +974,8 @@
       "type": "object",
       "required": [
         "agent_id",
-        "participation_entries"
+        "participation_entries",
+        "has_more"
       ],
       "properties": {
         "agent_id": {
@@ -977,11 +985,53 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/agent_participation_view"
-          }
+          },
+          "maxItems": 256
+        },
+        "next_cursor": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
+        },
+        "has_more": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false,
-      "x-arkret-name-role": "response_body"
+      "x-arkret-name-role": "response_body",
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "has_more"
+            ],
+            "properties": {
+              "has_more": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "next_cursor"
+            ],
+            "properties": {
+              "participation_entries": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "next_cursor"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     "sidecar_participant_authority_preimage": {
       "type": "object",
@@ -1674,6 +1724,54 @@
           }
         }
       ]
+    },
+    "sidecar_current_permission": {
+      "type": "object",
+      "properties": {
+        "agent_account_id": {
+          "$ref": "./event-payload.schema.json#/$defs/sidecar_permission_set_payload/properties/agent_account_id"
+        },
+        "controller_join_event_id": {
+          "$ref": "./event-payload.schema.json#/$defs/sidecar_permission_set_payload/properties/controller_join_event_id"
+        },
+        "agent_join_event_id": {
+          "$ref": "./event-payload.schema.json#/$defs/sidecar_permission_set_payload/properties/agent_join_event_id"
+        },
+        "admission_generation": {
+          "$ref": "./event-payload.schema.json#/$defs/sidecar_permission_set_payload/properties/admission_generation"
+        },
+        "permission_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+        },
+        "reply_allowed": {
+          "$ref": "./event-payload.schema.json#/$defs/sidecar_permission_set_payload/properties/reply_allowed"
+        },
+        "call_initiate_allowed": {
+          "$ref": "./event-payload.schema.json#/$defs/sidecar_permission_set_payload/properties/call_initiate_allowed"
+        },
+        "allowed_call_media": {
+          "$ref": "./event-payload.schema.json#/$defs/sidecar_permission_set_payload/properties/allowed_call_media"
+        },
+        "recording_allowed": {
+          "$ref": "./event-payload.schema.json#/$defs/sidecar_permission_set_payload/properties/recording_allowed"
+        },
+        "transcription_allowed": {
+          "$ref": "./event-payload.schema.json#/$defs/sidecar_permission_set_payload/properties/transcription_allowed"
+        }
+      },
+      "required": [
+        "agent_account_id",
+        "controller_join_event_id",
+        "agent_join_event_id",
+        "admission_generation",
+        "permission_commit_id",
+        "reply_allowed",
+        "call_initiate_allowed",
+        "allowed_call_media",
+        "recording_allowed",
+        "transcription_allowed"
+      ],
+      "additionalProperties": false
     }
   }
 }

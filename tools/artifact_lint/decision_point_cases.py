@@ -295,15 +295,15 @@ def check_sdk_decision_point_cases(lint: Lint) -> None:
         seen_names: set[str] = set()
         for node in nodes:
             refs = node.get("covers_decision_points")
-            name = node.get("name")
+            name = node.get("case_id")
             label = name if isinstance(name, str) and name else "<unnamed>"
             if not isinstance(name, str) or not name.strip():
                 lint.fail(
                     fixture_path,
-                    "a decision point case must carry a name so a reviewer can point at it",
+                    "a decision point case must carry a case_id so a reviewer can point at it",
                 )
             elif name in seen_names:
-                lint.fail(fixture_path, f"decision point case name duplicates {name}")
+                lint.fail(fixture_path, f"decision point case_id duplicates {name}")
             else:
                 seen_names.add(name)
                 case_index[(fixture_ref, name)] = node

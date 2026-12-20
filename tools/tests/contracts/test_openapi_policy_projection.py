@@ -91,7 +91,7 @@ class OpenApiPolicyProjectionTests(unittest.TestCase):
         self.assertEqual(operation["operationId"], "ak.self.example.read.list.v1")
         self.assertEqual([p["name"] for p in operation["parameters"]], ["limit"])
         self.assertEqual(operation["responses"]["200"]["$ref"], "#/components/responses/Result")
-        self.assertEqual(set(operation["responses"]), {"200", "400", "404"})
+        self.assertEqual(set(operation["responses"]), {"200", "400", "404", "502"})
         self.assertIn("application/problem+json", operation["responses"]["404"]["content"])
 
 

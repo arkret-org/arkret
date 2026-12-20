@@ -2811,6 +2811,10 @@ def check_vector_registry(lint: Lint) -> None:
             lint.fail(profiles_path, f"{name} cannot select its required vector {missing}")
 
     for profile, block in requirements.items():
+        for required in block.get("required_vectors", []):
+            vector = registered.get(required, {})
+            if vector.get("status") != "active" or profile not in vector.get("applies_to_profiles", []):
+                lint.fail(profiles_path, f"{profile} requires active direct applicability for {required}")
         collect(profile, block)
     for group in known_vector_groups:
         collect(group, groups.get(group, {}), group=True)
@@ -4364,7 +4368,7 @@ def check_fixture_schema_validation_cases(lint: Lint, path: Path, data: Any) -> 
     by_name = {}
     dependencies = TopologicalSorter()
     for row in cases:
-        name = row.get("name") if isinstance(row, dict) else None
+        name = row.get("case_id") if isinstance(row, dict) else None
         if not isinstance(name, str) or not name or name in by_name:
             lint.fail(path, f"schema_validation_cases: missing or duplicate identity {name!r}")
             return

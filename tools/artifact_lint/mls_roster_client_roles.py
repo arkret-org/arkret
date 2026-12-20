@@ -166,7 +166,7 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
         "missing_registered_governance_locator",
         "historical_add_after_leaf_expiry", "new_add_at_leaf_expiry", "historical_add_bad_package_signature",
     }
-    names = {row["name"] for row in fixture["cases"]}
+    names = {row["case_id"] for row in fixture["cases"]}
     if not required_cases <= names:
         lint.fail(fixture_path, "required native/role/network/MLS named-suite cases missing")
     kat = fixture["signature_binding_kat"]

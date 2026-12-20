@@ -8,6 +8,7 @@
   ],
   "cases": [
     {
+      "case_id": "current_agent_authorization_is_accepted",
       "name": "current_agent_authorization_is_accepted",
       "covers_decision_points": [
         "AK-SDK-009/keypackage_did_authorization_precedes_encryption"
@@ -26,6 +27,7 @@
       "authorization_status": "active"
     },
     {
+      "case_id": "delegated_device_binding_is_rejected",
       "name": "delegated_device_binding_is_rejected",
       "covers_decision_points": [
         "AK-SDK-009/keypackage_did_authorization_precedes_encryption"
@@ -45,6 +47,7 @@
       "authorization_status": "active"
     },
     {
+      "case_id": "stale_authorize_event_is_rejected",
       "name": "stale_authorize_event_is_rejected",
       "covers_decision_points": [
         "AK-SDK-009/keypackage_did_authorization_precedes_encryption"
@@ -63,6 +66,7 @@
       "authorization_status": "superseded"
     },
     {
+      "case_id": "cross_principal_binding_is_rejected",
       "name": "cross_principal_binding_is_rejected",
       "covers_decision_points": [
         "AK-SDK-009/keypackage_did_authorization_precedes_encryption"
@@ -81,6 +85,7 @@
       "authorization_status": "active"
     },
     {
+      "case_id": "revoked_authorization_is_rejected",
       "name": "revoked_authorization_is_rejected",
       "covers_decision_points": [
         "AK-SDK-009/keypackage_did_authorization_precedes_encryption"
@@ -99,6 +104,7 @@
       "authorization_status": "revoked"
     },
     {
+      "case_id": "expired_authorization_is_rejected",
       "name": "expired_authorization_is_rejected",
       "covers_decision_points": [
         "AK-SDK-009/keypackage_did_authorization_precedes_encryption"
@@ -117,6 +123,7 @@
       "authorization_status": "expired"
     },
     {
+      "case_id": "leaf_signature_key_mismatch_is_rejected",
       "name": "leaf_signature_key_mismatch_is_rejected",
       "covers_decision_points": [
         "AK-SDK-009/keypackage_did_authorization_precedes_encryption"
@@ -135,6 +142,7 @@
       "authorization_status": "active"
     },
     {
+      "case_id": "invalid_leaf_signature_is_rejected",
       "name": "invalid_leaf_signature_is_rejected",
       "covers_decision_points": [
         "AK-SDK-009/keypackage_did_authorization_precedes_encryption"
@@ -153,6 +161,7 @@
       "authorization_status": "active"
     },
     {
+      "case_id": "birth_key_fragment_as_runtime_key_is_rejected",
       "name": "birth_key_fragment_as_runtime_key_is_rejected",
       "covers_decision_points": [
         "AK-SDK-009/keypackage_did_authorization_precedes_encryption"
@@ -171,6 +180,7 @@
       "authorization_status": "active"
     },
     {
+      "case_id": "retired_webvh_agent_identity_is_rejected",
       "name": "retired_webvh_agent_identity_is_rejected",
       "covers_decision_points": [
         "AK-SDK-009/keypackage_did_authorization_precedes_encryption"

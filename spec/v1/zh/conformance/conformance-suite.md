@@ -230,3 +230,5 @@ Profile 分两类（分类口径以 [`conformance-profiles.json`](../../artifact
 `ServiceDescribe.verified_profiles` 的每个条目（`claim_kind="conformance_verified"`）引用一个这样的 verification artifact；字段约束与客户端校验义务见 [`service-surface.md`](../sync/service-surface.md) §3.0 与 `ak.schema.service_describe.v1`。协议只绑定本节定义的角色与 artifact 形态，不绑定任何具体验证工具或机构名。
 
 > informative：`cotest` 是该角色的一个参考实现。
+
+直接要求的向量 MUST 已激活、声明该 Profile 适用且具有可执行夹具及预期。适用声明本身不构成发布要求；继承和向量组按各自的必要路径展开。Station 的共享事件入口拒绝 actor_private_event，私有事件经专用入口接纳。Agent runtime 是操作消费方，不以该角色提供服务发现。

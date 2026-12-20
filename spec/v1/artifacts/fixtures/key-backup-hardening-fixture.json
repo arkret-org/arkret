@@ -11,6 +11,7 @@
   ],
   "cases": [
     {
+      "case_id": "kdf_floor_rejected",
       "name": "kdf_floor_rejected",
       "vector_id": "ak.vector.key_backup.kdf_floor_rejected.v1",
       "kind": "passphrase_kdf_floor",
@@ -140,6 +141,7 @@
       ]
     },
     {
+      "case_id": "unlock_proof",
       "name": "unlock_proof",
       "vector_id": "ak.vector.key_backup.unlock_proof.v1",
       "kind": "unlock_proof_binding",
@@ -276,6 +278,7 @@
       }
     },
     {
+      "case_id": "delete_authority",
       "name": "delete_authority",
       "vector_id": "ak.vector.key_backup.delete_authority.v1",
       "kind": "active_series_tail_delete_authority",
@@ -766,6 +769,7 @@
       }
     },
     {
+      "case_id": "passphrase_kdf_kat",
       "name": "passphrase_kdf_kat",
       "vector_id": "ak.vector.key_backup.passphrase_kdf_kat.v1",
       "kind": "passphrase_kdf_crypto",

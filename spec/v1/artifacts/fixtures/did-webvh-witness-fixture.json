@@ -203,6 +203,7 @@
   ],
   "method_policy_cases": [
     {
+      "case_id": "method_policy_cases_standard_witness_parameter_is_the_only_policy_source",
       "name": "standard_witness_parameter_is_the_only_policy_source",
       "semantic_outcome": "accept",
       "notes": "The did:webvh 1.0 shape. threshold is within 1..witnesses.length and every witness id is a unique did:key. This is the only structure an Arkret verifier reads as witness policy.",
@@ -225,6 +226,7 @@
       }
     },
     {
+      "case_id": "method_policy_cases_absent_witness_parameter_means_no_method_witness",
       "name": "absent_witness_parameter_means_no_method_witness",
       "semantic_outcome": "accept",
       "notes": "Absence is not malformation. A DID that never declared method witnesses is legitimately unwitnessed at the method layer; deployment policy may still refuse to use it on high-risk paths, but that is an overlay decision and not a parse failure.",
@@ -236,6 +238,7 @@
       }
     },
     {
+      "case_id": "method_policy_cases_aliased_witness_keys_fail_closed",
       "name": "aliased_witness_keys_fail_closed",
       "semantic_outcome": "reject",
       "expected_reason_code": "webvh_witness_parameter_malformed",
@@ -253,6 +256,7 @@
       }
     },
     {
+      "case_id": "method_policy_cases_arkret_overlay_fields_inside_method_parameter_fail_closed",
       "name": "arkret_overlay_fields_inside_method_parameter_fail_closed",
       "semantic_outcome": "reject",
       "expected_reason_code": "webvh_witness_parameter_malformed",
@@ -281,6 +285,7 @@
       }
     },
     {
+      "case_id": "method_policy_cases_non_did_key_witness_id_fails_closed",
       "name": "non_did_key_witness_id_fails_closed",
       "semantic_outcome": "reject",
       "expected_reason_code": "webvh_witness_parameter_malformed",
@@ -301,6 +306,7 @@
       }
     },
     {
+      "case_id": "method_policy_cases_undecodable_did_key_witness_fails_closed",
       "name": "undecodable_did_key_witness_fails_closed",
       "semantic_outcome": "reject",
       "expected_reason_code": "webvh_witness_parameter_malformed",
@@ -321,6 +327,7 @@
       }
     },
     {
+      "case_id": "method_policy_cases_cryptosuite_incompatible_witness_key_fails_closed",
       "name": "cryptosuite_incompatible_witness_key_fails_closed",
       "semantic_outcome": "reject",
       "expected_reason_code": "webvh_witness_parameter_malformed",
@@ -341,6 +348,7 @@
       }
     },
     {
+      "case_id": "method_policy_cases_threshold_above_witness_count_fails_closed",
       "name": "threshold_above_witness_count_fails_closed",
       "semantic_outcome": "reject",
       "expected_reason_code": "webvh_witness_parameter_malformed",
@@ -364,6 +372,7 @@
       }
     },
     {
+      "case_id": "method_policy_cases_duplicate_witness_id_fails_closed",
       "name": "duplicate_witness_id_fails_closed",
       "semantic_outcome": "reject",
       "expected_reason_code": "webvh_witness_parameter_malformed",
@@ -387,6 +396,7 @@
       }
     },
     {
+      "case_id": "method_policy_cases_missing_witness_proofs_file_fails_closed",
       "name": "missing_witness_proofs_file_fails_closed",
       "semantic_outcome": "reject",
       "expected_reason_code": "webvh_witness_proofs_unavailable",
@@ -411,6 +421,7 @@
       }
     },
     {
+      "case_id": "method_policy_cases_proof_from_unlisted_signer_does_not_count",
       "name": "proof_from_unlisted_signer_does_not_count",
       "semantic_outcome": "reject",
       "expected_reason_code": "webvh_witness_proof_invalid",
@@ -438,6 +449,7 @@
       }
     },
     {
+      "case_id": "method_policy_cases_fewer_valid_proofs_than_threshold_fails_closed",
       "name": "fewer_valid_proofs_than_threshold_fails_closed",
       "semantic_outcome": "reject",
       "expected_reason_code": "webvh_witness_threshold_not_met",
@@ -468,6 +480,7 @@
       }
     },
     {
+      "case_id": "method_policy_cases_holder_declared_threshold_cannot_lower_deployment_minimum",
       "name": "holder_declared_threshold_cannot_lower_deployment_minimum",
       "semantic_outcome": "reject",
       "expected_reason_code": "webvh_witness_threshold_not_met",
@@ -502,6 +515,7 @@
       }
     },
     {
+      "case_id": "method_policy_cases_same_controlling_organization_does_not_satisfy_distinct_requirement",
       "name": "same_controlling_organization_does_not_satisfy_distinct_requirement",
       "semantic_outcome": "reject",
       "expected_reason_code": "webvh_witness_controlling_organization_unverified",
@@ -541,6 +555,7 @@
       }
     },
     {
+      "case_id": "method_policy_cases_evidence_older_than_max_age_fails_closed",
       "name": "evidence_older_than_max_age_fails_closed",
       "semantic_outcome": "reject",
       "expected_reason_code": "webvh_witness_evidence_stale",
@@ -575,6 +590,7 @@
   ],
   "schema_validation_cases": [
     {
+      "case_id": "registry_consensus_receipt_stays_a_separate_family",
       "name": "registry_consensus_receipt_stays_a_separate_family",
       "schema_ref": "schemas/identity-receipt.schema.json",
       "expect_valid": true,
@@ -600,6 +616,7 @@
   ],
   "coverage_cases": [
     {
+      "case_id": "coverage_cases_pruned_inception",
       "name": "pruned_inception",
       "did_log_entries": [
         {
@@ -742,6 +759,7 @@
       "cutoff": 3
     },
     {
+      "case_id": "coverage_cases_partial_rotation",
       "name": "partial_rotation",
       "did_log_entries": [
         {
@@ -907,6 +925,7 @@
       "cutoff": 3
     },
     {
+      "case_id": "coverage_cases_removed_vote_missing",
       "name": "removed_vote_missing",
       "did_log_entries": [
         {
@@ -1060,6 +1079,7 @@
       "cutoff": 3
     },
     {
+      "case_id": "coverage_cases_candidate_ignored",
       "name": "candidate_ignored",
       "did_log_entries": [
         {
@@ -1202,6 +1222,7 @@
       "cutoff": 3
     },
     {
+      "case_id": "coverage_cases_candidate_surplus",
       "name": "candidate_surplus",
       "did_log_entries": [
         {
@@ -1344,6 +1365,7 @@
       "cutoff": 3
     },
     {
+      "case_id": "coverage_cases_disable_next",
       "name": "disable_next",
       "did_log_entries": [
         {
@@ -1487,6 +1509,7 @@
       "cutoff": 3
     },
     {
+      "case_id": "coverage_cases_disable_entry_uncovered",
       "name": "disable_entry_uncovered",
       "did_log_entries": [
         {
@@ -1630,6 +1653,7 @@
       "cutoff": 3
     },
     {
+      "case_id": "coverage_cases_duplicate_across_versions",
       "name": "duplicate_across_versions",
       "did_log_entries": [
         {
@@ -1777,6 +1801,7 @@
       "cutoff": 3
     },
     {
+      "case_id": "coverage_cases_before_deactivation",
       "name": "before_deactivation",
       "did_log_entries": [
         {
@@ -1922,6 +1947,7 @@
       "expected_version_id": "1-QmTKeQJJUrr5obU3aR2mnPJ7aU2NsffjnDeaW2CUUgKPHo"
     },
     {
+      "case_id": "coverage_cases_planned_votes_excluded",
       "name": "planned_votes_excluded",
       "did_log_entries": [
         {

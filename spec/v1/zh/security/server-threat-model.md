@@ -81,7 +81,7 @@ sidebar:
 
 19. **加密状态回退与伪造（MLS Epoch Abuse）**
     通过 epoch 回退、非法 commit 顺序、已移除成员持有先前密钥继续参与解密相关流程。
-    **Last-resort KeyPackage 残余暴露**：复用 init/encryption key 会削弱 Welcome 阶段前向保密；私钥在轮换前泄露可解开此前由该包封装的 Welcome。边界与缓解以 [`crypto-media/encryption-and-audit.md` §2.6.2](../crypto-media/encryption-and-audit.md) 为权威：强制轮换、上线后对相关 group self-update、`expires_at` ≤ 30d，且 high-security / sovereign profile 禁用。
+    **Last-resort KeyPackage 残余暴露**：复用 init/encryption key 会削弱 Welcome 阶段前向保密；私钥在轮换前泄露可解开此前由该包封装的 Welcome。边界与缓解以 [`crypto-media/encryption-and-audit.md` §2.6.2](../crypto-media/encryption-and-audit.md) 为权威：强制轮换、上线后对相关 group self-update、[设备生命周期 §9](../crypto-media/device-lifecycle.md) 限制原始寿命 ≤ 2,592,000 秒，且 high-security / sovereign profile 禁用。
 
 20. **推送网关与通知元数据滥用（Push/Gateway Abuse）**
     攻击者利用未鉴权的 gateway 注册、metadata 推送接口、超频或伪造事件触发隐私侧信道或 DoS。

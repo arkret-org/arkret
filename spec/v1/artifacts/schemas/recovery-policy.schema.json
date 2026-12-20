@@ -11,9 +11,9 @@
     "policy_revision",
     "supersedes_id",
     "trust_domain",
+    "methods",
     "issued_at",
-    "signature_proof",
-    "methods"
+    "signature_proof"
   ],
   "properties": {
     "schema": {
@@ -54,6 +54,15 @@
       "maximum": 899999,
       "description": "Minimum wall-clock delay, in milliseconds, between recovery session creation and acceptance of a recovery proof for that session. Receivers MUST reject a proof submitted earlier. Absence is no delay; the value is a signed policy constraint and MUST NOT be ignored."
     },
+    "methods": {
+      "type": "array",
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/recovery_method"
+      },
+      "description": "Single signed source of recovery acceptance and derived publication authority. Each kind occurs at most once (semantic MUST). Entries are independent OR alternatives; device_quorum.min_device_count counts distinct eligible member devices within that entry and MUST NOT exceed its member count. Empty methods is explicit policy revocation. did_root is an opt-in to validated DID history/pre-rotation authority, never an accepted device key. Every published entry MUST be executable by the receiving deployment; no constraint may be silently discarded."
+    },
     "issued_at": {
       "$ref": "#/$defs/timestamp"
     },
@@ -92,15 +101,6 @@
         }
       },
       "additionalProperties": false
-    },
-    "methods": {
-      "type": "array",
-      "maxItems": 4,
-      "uniqueItems": true,
-      "items": {
-        "$ref": "#/$defs/recovery_method"
-      },
-      "description": "Single signed source of recovery acceptance and derived publication authority. Each kind occurs at most once (semantic MUST). Entries are independent OR alternatives; device_quorum.min_device_count counts distinct eligible member devices within that entry and MUST NOT exceed its member count. Empty methods is explicit policy revocation. did_root is an opt-in to validated DID history/pre-rotation authority, never an accepted device key. Every published entry MUST be executable by the receiving deployment; no constraint may be silently discarded."
     }
   },
   "patternProperties": {
@@ -142,9 +142,9 @@
         "verification_method",
         "public_key_multibase",
         "signature_algorithm",
+        "backup_hpke",
         "not_before",
-        "expires_at",
-        "backup_hpke"
+        "expires_at"
       ],
       "properties": {
         "verification_method": {
@@ -167,6 +167,9 @@
             "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
           }
         },
+        "backup_hpke": {
+          "$ref": "#/$defs/recovery_key_agreement_entry"
+        },
         "not_before": {
           "$ref": "#/$defs/timestamp",
           "description": "Earliest instant this recovery key may authorize a recovery_unlock proof."
@@ -178,9 +181,6 @@
         "revoked_at": {
           "description": "When set, the entry is revoked from this instant onward and MUST NOT satisfy any recovery_unlock proof whose binding time is at or after it.",
           "$ref": "#/$defs/timestamp"
-        },
-        "backup_hpke": {
-          "$ref": "#/$defs/recovery_key_agreement_entry"
         }
       },
       "additionalProperties": false

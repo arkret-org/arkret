@@ -175,6 +175,7 @@
   },
   "registration_saga_cases": [
     {
+      "case_id": "registration_saga_cases_crash_after_did_published_then_exact_resume",
       "name": "crash_after_did_published_then_exact_resume",
       "initial_state": "reserved",
       "fault_after": "did_published",
@@ -182,6 +183,7 @@
       "expected": "resume_to_completed_without_second_did_or_pcr_or_grant"
     },
     {
+      "case_id": "registration_saga_cases_stale_holder_after_fence",
       "name": "stale_holder_after_fence",
       "initial_state": "did_published",
       "mutation": "increment_lease_fence_and_change_holder_jkt",
@@ -189,6 +191,7 @@
       "expected": "identity_creation_lease_fenced_zero_writes"
     },
     {
+      "case_id": "registration_saga_cases_client_rejects_echo_or_post_read_mismatch",
       "name": "client_rejects_echo_or_post_read_mismatch",
       "mutations": [
         "account_subject",
@@ -201,6 +204,7 @@
       "expected": "fail_closed_before_sign_or_adopt"
     },
     {
+      "case_id": "registration_saga_cases_lease_lost_before_freeze",
       "name": "lease_lost_before_freeze",
       "initial_state": "active",
       "attempts": [
@@ -220,6 +224,7 @@
       }
     },
     {
+      "case_id": "registration_saga_cases_replace_bearer_without_resigning",
       "name": "replace_bearer_without_resigning",
       "initial_state": "active",
       "mutation": "valid_fresh_handoff_and_dpop",
@@ -234,6 +239,7 @@
       "expected": "freeze_without_new_root_signature"
     },
     {
+      "case_id": "registration_saga_cases_different_bytes_after_freeze",
       "name": "different_bytes_after_freeze",
       "initial_state": "reserved",
       "mutation": "different_canonical_bytes_same_reservation",
@@ -244,6 +250,7 @@
       }
     },
     {
+      "case_id": "registration_saga_cases_completed_exact_replay",
       "name": "completed_exact_replay",
       "initial_state": "completed",
       "retry": "original_consumed_unexpired_unrevoked_handoff_same_holder_fresh_dpop_same_canonical_bytes",
@@ -257,6 +264,7 @@
   ],
   "frozen_reservation_barrier_cases": [
     {
+      "case_id": "frozen_reservation_barrier_cases_missing_expired_mismatched_stale_holder_zero_registry_io",
       "name": "missing_expired_mismatched_stale_holder_zero_registry_io",
       "attempts": [
         "no_lease",
@@ -267,6 +275,7 @@
       "expected": "fail_closed_before_registry_io_zero_requests_on_registry_spy"
     },
     {
+      "case_id": "frozen_reservation_barrier_cases_concurrent_holders_single_frozen_operation",
       "name": "concurrent_holders_single_frozen_operation",
       "holders": 2,
       "distinct": [
@@ -276,6 +285,7 @@
       "expected": "one_frozen_operation_reaches_registry_other_fails_before_registry_io"
     },
     {
+      "case_id": "frozen_reservation_barrier_cases_crash_after_registry_accept_before_did_published_checkpoint",
       "name": "crash_after_registry_accept_before_did_published_checkpoint",
       "fault": "crash_after_registry_accept_before_did_published",
       "then": [
@@ -287,6 +297,7 @@
       "expected": "recovery_only_queries_or_exact_replays_frozen_bytes_quorum_f0_stable_accepted_at_stale_holder_rejected"
     },
     {
+      "case_id": "frozen_reservation_barrier_cases_takeover_fresh_device_transcript_vs_frozen_operation_replacement",
       "name": "takeover_fresh_device_transcript_vs_frozen_operation_replacement",
       "allowed": "resign_fresh_device_transcript_within_permitted_fields",
       "rejected": [
@@ -300,165 +311,199 @@
   ],
   "mutation_cases": [
     {
+      "case_id": "mutation_cases_founding_device_descriptor_device_id",
       "field": "founding_device_descriptor.device_id",
       "expected": "reject"
     },
     {
+      "case_id": "mutation_cases_founding_device_descriptor_device_public_key_did",
       "field": "founding_device_descriptor.device_public_key_did",
       "expected": "reject"
     },
     {
+      "case_id": "mutation_cases_founding_device_descriptor_hpke_key",
       "field": "founding_device_descriptor.hpke_key",
       "expected": "reject"
     },
     {
+      "case_id": "mutation_cases_founding_device_descriptor_algorithms",
       "field": "founding_device_descriptor.algorithms",
       "expected": "reject"
     },
     {
+      "case_id": "mutation_cases_founding_device_descriptor_founding_authorize_payload_digest",
       "field": "founding_device_descriptor.founding_authorize_payload_digest",
       "expected": "reject"
     },
     {
+      "case_id": "mutation_cases_identity_creation_control_proof_lease_fence",
       "field": "identity_creation_control_proof.lease_fence",
       "expected": "reject"
     },
     {
+      "case_id": "mutation_cases_identity_creation_control_proof_dpop_jkt",
       "field": "identity_creation_control_proof.dpop_jkt",
       "expected": "reject"
     },
     {
+      "case_id": "mutation_cases_genesis_unit_events_order",
       "field": "genesis_unit.events.order",
       "expected": "reject"
     },
     {
+      "case_id": "mutation_cases_genesis_unit_events_1_domain_refs",
       "field": "genesis_unit.events[1].domain_refs",
       "expected": "reject"
     },
     {
+      "case_id": "mutation_cases_genesis_unit_partial_submission",
       "field": "genesis_unit.partial_submission",
       "expected": "reject_zero_writes"
     },
     {
+      "case_id": "mutation_cases_identity_creation_control_proof_initial_session_request_digest",
       "field": "identity_creation_control_proof.initial_session_request_digest",
       "expected": "reject"
     },
     {
+      "case_id": "mutation_cases_initial_session_session_public_key",
       "field": "initial_session.session_public_key",
       "expected": "reject"
     },
     {
+      "case_id": "mutation_cases_initial_session_requested_scope",
       "field": "initial_session.requested_scope",
       "expected": "reject"
     },
     {
+      "case_id": "mutation_cases_genesis_unit_events_1_proof_verification_method_did_key",
       "field": "genesis_unit.events[1].proof.verification_method",
       "mutation": "did:key",
       "expected": "reject"
     },
     {
+      "case_id": "mutation_cases_genesis_unit_events_0_created_at_one_millisecond_after_frozen_checkpoint",
       "field": "genesis_unit.events[0].created_at",
       "mutation": "one_millisecond_after_frozen_checkpoint",
       "expected": "reject_zero_writes"
     },
     {
+      "case_id": "mutation_cases_genesis_unit_events_0_producer_proof_created_at_one_millisecond_after_frozen_checkpoint",
       "field": "genesis_unit.events[0].producer_proof.created_at",
       "mutation": "one_millisecond_after_frozen_checkpoint",
       "expected": "reject_zero_writes"
     },
     {
+      "case_id": "mutation_cases_genesis_unit_events_1_created_at_one_millisecond_after_frozen_checkpoint",
       "field": "genesis_unit.events[1].created_at",
       "mutation": "one_millisecond_after_frozen_checkpoint",
       "expected": "reject_zero_writes"
     },
     {
+      "case_id": "mutation_cases_genesis_unit_events_1_producer_proof_created_at_one_millisecond_after_frozen_checkpoint",
       "field": "genesis_unit.events[1].producer_proof.created_at",
       "mutation": "one_millisecond_after_frozen_checkpoint",
       "expected": "reject_zero_writes"
     },
     {
+      "case_id": "mutation_cases_genesis_unit_authoring_checkpoint_same_instant_non_canonical_wire_form",
       "field": "genesis_unit.authoring_checkpoint",
       "mutation": "same_instant_non_canonical_wire_form",
       "expected": "reject_zero_writes"
     },
     {
+      "case_id": "mutation_cases_genesis_unit_authoring_checkpoint_sub_millisecond_input_not_floored_before_signing",
       "field": "genesis_unit.authoring_checkpoint",
       "mutation": "sub_millisecond_input_not_floored_before_signing",
       "expected": "reject_zero_writes"
     },
     {
+      "case_id": "mutation_cases_identity_creation_control_proof_realm_create_event_id_add",
       "field": "identity_creation_control_proof.realm_create_event_id",
       "mutation": "add",
       "expected": "reject"
     },
     {
+      "case_id": "mutation_cases_identity_creation_control_proof_founding_authorize_envelope_digest_add",
       "field": "identity_creation_control_proof.founding_authorize_envelope_digest",
       "mutation": "add",
       "expected": "reject"
     },
     {
+      "case_id": "mutation_cases_founding_authorize_payload_principal_id_add",
       "field": "founding_authorize.payload.principal_id",
       "mutation": "add",
       "expected": "schema_violation",
       "notes": "device_authorize_payload is closed and the exact AccountId subject comes from the Event envelope actor_id, so a mirrored principal_id is not a cross-check failure but an invalid payload."
     },
     {
+      "case_id": "mutation_cases_founding_authorize_payload_authorized_device_generation_remove",
       "field": "founding_authorize.payload.authorized_device_generation",
       "mutation": "remove",
       "expected": "schema_violation"
     },
     {
+      "case_id": "mutation_cases_founding_authorize_payload_authorized_device_generation_set_to_2",
       "field": "founding_authorize.payload.authorized_device_generation",
       "mutation": "set_to_2",
       "expected": "reject",
       "notes": "registration_anchor MUST carry 1, the value the same pcr_genesis_unit initializes (device-lifecycle.md section 5.5.2)."
     },
     {
+      "case_id": "mutation_cases_founding_authorize_payload_authorized_by_replace_with_a_did",
       "field": "founding_authorize.payload.authorized_by",
       "mutation": "replace_with_a_did",
       "expected": "schema_violation",
       "notes": "authorized_by is a device_id or a did_core_id; under registration_anchor it MUST equal account_id.principal_id and is never a DID."
     },
     {
+      "case_id": "mutation_cases_founding_authorize_payload_device_signature_flip_one_bit",
       "field": "founding_authorize.payload.device_signature",
       "mutation": "flip_one_bit",
       "expected": "proof_invalid"
     },
     {
+      "case_id": "mutation_cases_device_possession_canonical_object_account_id_remove",
       "field": "device_possession.canonical_object.account_id",
       "mutation": "remove",
       "expected": "schema_violation",
       "notes": "the transcript without the injected AccountId binds no account."
     },
     {
+      "case_id": "mutation_cases_device_possession_canonical_object_account_id_replace_with_principal_id",
       "field": "device_possession.canonical_object.account_id",
       "mutation": "replace_with_principal_id",
       "expected": "schema_violation",
       "notes": "a bare principal core is not an AccountId; accounts with the same principal at different Stations are permanently distinct."
     },
     {
+      "case_id": "mutation_cases_device_possession_canonical_object_device_signature_add",
       "field": "device_possession.canonical_object.device_signature",
       "mutation": "add",
       "expected": "schema_violation",
       "notes": "the signature is the output of this transcript, never one of its members."
     },
     {
+      "case_id": "mutation_cases_device_possession_canonical_object_expires_at_remove_instead_of_normalizing_to_null",
       "field": "device_possession.canonical_object.expires_at",
       "mutation": "remove_instead_of_normalizing_to_null",
       "expected": "schema_violation",
       "notes": "section 5.2.1 normalizes a missing optional member to null; an omitted member would be a second canonical byte string for one authorization."
     },
     {
+      "case_id": "mutation_cases_device_possession_canonical_object_scopes_remove_instead_of_normalizing_to_null",
       "field": "device_possession.canonical_object.scopes",
       "mutation": "remove_instead_of_normalizing_to_null",
       "expected": "schema_violation"
     },
     {
+      "case_id": "mutation_cases_device_possession_canonical_object_recovery_session_id_remove_instead_of_normalizing_to_null",
       "field": "device_possession.canonical_object.recovery_session_id",
       "mutation": "remove_instead_of_normalizing_to_null",
       "expected": "schema_violation"
     },
     {
+      "case_id": "mutation_cases_device_possession_canonical_object_authorization_binding_kind_accepted_device",
       "field": "device_possession.canonical_object.authorization_binding_kind",
       "mutation": "accepted_device",
       "expected": "schema_violation",
@@ -1209,6 +1254,7 @@
   ],
   "station_binding_cases": [
     {
+      "case_id": "station_binding_cases_human_matching_account_station_genesis",
       "name": "human_matching_account_station_genesis",
       "input": {
         "stage": "genesis"
@@ -1217,6 +1263,7 @@
       "writes_nothing": false
     },
     {
+      "case_id": "station_binding_cases_human_wrong_genesis_governor",
       "name": "human_wrong_genesis_governor",
       "input": {
         "genesis_governor": "station_b",
@@ -1226,6 +1273,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_human_governance_change_zero_effects",
       "name": "human_governance_change_zero_effects",
       "input": {
         "stage": "governance_change"
@@ -1234,6 +1282,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_human_freeze_zero_effects",
       "name": "human_freeze_zero_effects",
       "input": {
         "stage": "freeze"
@@ -1242,6 +1291,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_human_handoff_export_zero_effects",
       "name": "human_handoff_export_zero_effects",
       "input": {
         "stage": "handoff_export"
@@ -1250,6 +1300,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_human_handoff_import_zero_effects",
       "name": "human_handoff_import_zero_effects",
       "input": {
         "stage": "handoff_import"
@@ -1258,6 +1309,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_human_acceptance_zero_effects",
       "name": "human_acceptance_zero_effects",
       "input": {
         "stage": "acceptance"
@@ -1266,6 +1318,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_human_activation_zero_effects",
       "name": "human_activation_zero_effects",
       "input": {
         "stage": "activation"
@@ -1274,6 +1327,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_human_remote_proxy_zero_effects",
       "name": "human_remote_proxy_zero_effects",
       "input": {
         "stage": "remote_proxy"
@@ -1282,6 +1336,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_human_remote_publication_zero_effects",
       "name": "human_remote_publication_zero_effects",
       "input": {
         "stage": "remote_publication"
@@ -1290,6 +1345,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_human_foreign_current_authority_zero_effects",
       "name": "human_foreign_current_authority_zero_effects",
       "input": {
         "stage": "foreign_current_authority"
@@ -1298,6 +1354,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_human_same_station_endpoint_update",
       "name": "human_same_station_endpoint_update",
       "input": {
         "stage": "endpoint_update",
@@ -1308,6 +1365,7 @@
       "writes_nothing": false
     },
     {
+      "case_id": "station_binding_cases_human_endpoint_update_cannot_change_tenure",
       "name": "human_endpoint_update_cannot_change_tenure",
       "input": {
         "stage": "endpoint_update",
@@ -1318,6 +1376,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_human_same_station_key_update",
       "name": "human_same_station_key_update",
       "input": {
         "stage": "key_update",
@@ -1328,6 +1387,7 @@
       "writes_nothing": false
     },
     {
+      "case_id": "station_binding_cases_human_key_update_cannot_change_tenure",
       "name": "human_key_update_cannot_change_tenure",
       "input": {
         "stage": "key_update",
@@ -1338,6 +1398,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_human_same_station_deployment_update",
       "name": "human_same_station_deployment_update",
       "input": {
         "stage": "deployment_update",
@@ -1348,6 +1409,7 @@
       "writes_nothing": false
     },
     {
+      "case_id": "station_binding_cases_human_deployment_update_cannot_change_tenure",
       "name": "human_deployment_update_cannot_change_tenure",
       "input": {
         "stage": "deployment_update",
@@ -1358,6 +1420,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_human_foreign_governor_current_rejected",
       "name": "human_foreign_governor_current_rejected",
       "input": {
         "current_governor": "station_b",
@@ -1367,6 +1430,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_unknown_source_cannot_fall_back",
       "name": "unknown_source_cannot_fall_back",
       "input": {
         "provenance_verified": false,
@@ -1376,6 +1440,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_human_caller_claimed_org_cannot_reclassify",
       "name": "human_caller_claimed_org_cannot_reclassify",
       "input": {
         "stage": "governance_change",
@@ -1385,6 +1450,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_organization_governance_change_preserved",
       "name": "organization_governance_change_preserved",
       "input": {
         "genesis_admission": "delegated_pcr_genesis",
@@ -1395,6 +1461,7 @@
       "writes_nothing": false
     },
     {
+      "case_id": "station_binding_cases_organization_handoff_import_preserved",
       "name": "organization_handoff_import_preserved",
       "input": {
         "genesis_admission": "delegated_pcr_genesis",
@@ -1405,6 +1472,7 @@
       "writes_nothing": false
     },
     {
+      "case_id": "station_binding_cases_organization_activation_preserved",
       "name": "organization_activation_preserved",
       "input": {
         "genesis_admission": "delegated_pcr_genesis",
@@ -1415,6 +1483,7 @@
       "writes_nothing": false
     },
     {
+      "case_id": "station_binding_cases_organization_missing_independent_evidence",
       "name": "organization_missing_independent_evidence",
       "input": {
         "genesis_admission": "delegated_pcr_genesis",
@@ -1425,6 +1494,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_organization_missing_current_controller_authorization",
       "name": "organization_missing_current_controller_authorization",
       "input": {
         "genesis_admission": "delegated_pcr_genesis",
@@ -1436,6 +1506,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_organization_missing_generation_and_head_cas",
       "name": "organization_missing_generation_and_head_cas",
       "input": {
         "genesis_admission": "delegated_pcr_genesis",
@@ -1447,6 +1518,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_organization_missing_old_authority_online",
       "name": "organization_missing_old_authority_online",
       "input": {
         "genesis_admission": "delegated_pcr_genesis",
@@ -1458,6 +1530,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_organization_missing_complete_frozen_import",
       "name": "organization_missing_complete_frozen_import",
       "input": {
         "genesis_admission": "delegated_pcr_genesis",
@@ -1469,6 +1542,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_organization_missing_both_service_signatures",
       "name": "organization_missing_both_service_signatures",
       "input": {
         "genesis_admission": "delegated_pcr_genesis",
@@ -1480,6 +1554,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_agent_governance_change_zero_effects",
       "name": "agent_governance_change_zero_effects",
       "input": {
         "purpose": "agent_control",
@@ -1495,6 +1570,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_agent_freeze_zero_effects",
       "name": "agent_freeze_zero_effects",
       "input": {
         "purpose": "agent_control",
@@ -1510,6 +1586,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_agent_handoff_export_zero_effects",
       "name": "agent_handoff_export_zero_effects",
       "input": {
         "purpose": "agent_control",
@@ -1525,6 +1602,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_agent_handoff_import_zero_effects",
       "name": "agent_handoff_import_zero_effects",
       "input": {
         "purpose": "agent_control",
@@ -1540,6 +1618,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_agent_acceptance_zero_effects",
       "name": "agent_acceptance_zero_effects",
       "input": {
         "purpose": "agent_control",
@@ -1555,6 +1634,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_agent_activation_zero_effects",
       "name": "agent_activation_zero_effects",
       "input": {
         "purpose": "agent_control",
@@ -1570,6 +1650,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_agent_remote_proxy_zero_effects",
       "name": "agent_remote_proxy_zero_effects",
       "input": {
         "purpose": "agent_control",
@@ -1585,6 +1666,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_agent_remote_publication_zero_effects",
       "name": "agent_remote_publication_zero_effects",
       "input": {
         "purpose": "agent_control",
@@ -1600,6 +1682,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_agent_foreign_current_authority_zero_effects",
       "name": "agent_foreign_current_authority_zero_effects",
       "input": {
         "purpose": "agent_control",
@@ -1615,6 +1698,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_agent_fixed_station_genesis",
       "name": "agent_fixed_station_genesis",
       "input": {
         "purpose": "agent_control",
@@ -1630,6 +1714,7 @@
       "writes_nothing": false
     },
     {
+      "case_id": "station_binding_cases_agent_fixed_station_native_current",
       "name": "agent_fixed_station_native_current",
       "input": {
         "purpose": "agent_control",
@@ -1645,6 +1730,7 @@
       "writes_nothing": false
     },
     {
+      "case_id": "station_binding_cases_agent_fixed_station_public_authority_bundle",
       "name": "agent_fixed_station_public_authority_bundle",
       "input": {
         "purpose": "agent_control",
@@ -1660,6 +1746,7 @@
       "writes_nothing": false
     },
     {
+      "case_id": "station_binding_cases_agent_fixed_station_endpoint_update",
       "name": "agent_fixed_station_endpoint_update",
       "input": {
         "purpose": "agent_control",
@@ -1675,6 +1762,7 @@
       "writes_nothing": false
     },
     {
+      "case_id": "station_binding_cases_agent_fixed_station_key_update",
       "name": "agent_fixed_station_key_update",
       "input": {
         "purpose": "agent_control",
@@ -1690,6 +1778,7 @@
       "writes_nothing": false
     },
     {
+      "case_id": "station_binding_cases_agent_fixed_station_deployment_update",
       "name": "agent_fixed_station_deployment_update",
       "input": {
         "purpose": "agent_control",
@@ -1705,6 +1794,7 @@
       "writes_nothing": false
     },
     {
+      "case_id": "station_binding_cases_agent_foreign_genesis_zero_effects",
       "name": "agent_foreign_genesis_zero_effects",
       "input": {
         "purpose": "agent_control",
@@ -1721,6 +1811,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_agent_foreign_controller_zero_effects",
       "name": "agent_foreign_controller_zero_effects",
       "input": {
         "purpose": "agent_control",
@@ -1736,6 +1827,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_agent_foreign_current_zero_effects",
       "name": "agent_foreign_current_zero_effects",
       "input": {
         "purpose": "agent_control",
@@ -1752,6 +1844,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_agent_nonzero_generation_zero_effects",
       "name": "agent_nonzero_generation_zero_effects",
       "input": {
         "purpose": "agent_control",
@@ -1767,6 +1860,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_agent_self_controller_zero_effects",
       "name": "agent_self_controller_zero_effects",
       "input": {
         "purpose": "agent_control",
@@ -1782,6 +1876,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_agent_caller_label_zero_effects",
       "name": "agent_caller_label_zero_effects",
       "input": {
         "purpose": "agent_control",
@@ -1797,6 +1892,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_agent_unverified_provenance_zero_effects",
       "name": "agent_unverified_provenance_zero_effects",
       "input": {
         "purpose": "agent_control",
@@ -1813,6 +1909,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_ordinary_realm_shared_handoff_preserved",
       "name": "ordinary_realm_shared_handoff_preserved",
       "input": {
         "purpose": "collaboration",
@@ -1824,6 +1921,7 @@
       "writes_nothing": false
     },
     {
+      "case_id": "station_binding_cases_ordinary_realm_unknown_source_rejected",
       "name": "ordinary_realm_unknown_source_rejected",
       "input": {
         "purpose": "collaboration",
@@ -1835,6 +1933,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "station_binding_cases_human_public_authority_bundle_not_disclosed",
       "name": "human_public_authority_bundle_not_disclosed",
       "input": {
         "stage": "public_authority_bundle"

@@ -302,15 +302,44 @@ class PostJoinAllocationTests(unittest.TestCase):
             event=fixture('mls-roster-authority')['reserved_member_event'],
             mls_join_admission_receipt=v['claim']['mls_join_admission_receipt'],
             mls_join_timeout_compensation=timeout_comp,
+            post_join_claim_attestation=record["claim_attestation"],
         )
         self.assertTrue(self.accepts('service-operation-dtos', 'EventAdmissionSubmission', msg))
         self.assertTrue(
             self.accepts(
                 'service-operation-dtos',
                 'EventAdmissionSubmission',
-                {k: val for k, val in msg.items() if k != 'mls_join_timeout_compensation'},
+                {k: val for k, val in msg.items() if k not in ('mls_join_timeout_compensation', 'post_join_claim_attestation')},
             )
         )
+        for missing in ("mls_join_timeout_compensation", "post_join_claim_attestation"):
+            partial = {k: v for k, v in msg.items() if k != missing}
+            self.assertFalse(self.accepts("service-operation-dtos", "EventAdmissionSubmission", partial))
+        att = record["claim_attestation"]
+        issuer = att["issuer_station_id"]
+        key = verifier_key(att["signature"]["verification_method"], bytes(range(32, 64)))
+
+        def escrow(proof, home, governor, historical_issuer, phase="escrow"):
+            if phase != "escrow":
+                return False
+            if home != governor and historical_issuer != issuer:
+                return False
+            return (proof["issuer_station_id"] == issuer
+                    and proof["target_membership_commit_id"] == timeout_comp["join_commit_id"]
+                    and proof["claim_id"] == timeout_comp["claim_id"]
+                    and proof["keypackage_ref"] == timeout_comp["keypackage_ref"]
+                    and verify_signature(proof, key, "ak.keypackage_claim_attestation.v1\n"))
+
+        self.assertTrue(escrow(att, "G", "G", None))
+        self.assertTrue(escrow(att, "H", "G", issuer))
+        for wrong in (None, "H"):
+            self.assertFalse(escrow(att, "H", "G", wrong))
+        for field in ("issuer_station_id", "target_membership_commit_id", "claim_id"):
+            self.assertFalse(escrow(dict(att, **{field: "other"}), "H", "G", issuer))
+        for phase in ("first", "committed_replication"):
+            self.assertFalse(escrow(att, "H", "G", issuer, phase))
+        forward = dict(submission_kind="authority_forward", event_submission=msg)
+        self.assertFalse(self.accepts("authority-commit-operations", "peer_submit_request_body", forward))
         gov_pub = Ed25519PrivateKey.from_private_bytes(bytes([4]) * 32).public_key()
         for outcome_kind, receipt in v['join_claim_terminal_receipts'].items():
             self.assertEqual(receipt['terminal_outcome'], outcome_kind)

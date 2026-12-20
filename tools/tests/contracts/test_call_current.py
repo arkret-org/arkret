@@ -95,7 +95,7 @@ class CallCurrentTest(unittest.TestCase):
 
     def test_ordinary_omission_retains_the_observable_last_join(self):
         for name in ('omission_unsigned', 'omission_resigned_ordinary_trust_boundary', 'omission_resigned_complete_replica'):
-            case = next(case for case in self.fixture['cases'] if case['name'] == name)
+            case = next(case for case in self.fixture['cases'] if case['case_id'] == name)
             self.assertEqual(case['checkpoint'], 7)
             value = gate.axis_row(self.fixture['checkpoints'][case['checkpoint']], 'roster')['value']
             self.assertEqual(len(value['entries']), 2)

@@ -365,7 +365,7 @@
         "peer",
         "issuer_id",
         "head_event_id",
-        "version",
+        "revision",
         "scope_instances",
         "issued_at",
         "cache_expires_at",
@@ -393,7 +393,7 @@
         "head_event_id": {
           "$ref": "#/$defs/event_id"
         },
-        "version": {
+        "revision": {
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
@@ -422,7 +422,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Complete source-authenticated directional current at one durable cut. Only a new committed holder operation advances version; establishment, peer closure and proof refresh do not. Same-version conflicts compare immutable operation bytes, not proof bytes. Refresh never replaces known closures. The expected Station is independently derived from holder; no shared tombstone head or per-round completeness chain.",
+      "description": "Complete source-authenticated directional current at one durable cut. Only a new committed holder operation advances revision; establishment, peer closure and proof refresh do not. Same-revision conflicts compare immutable operation bytes, not proof bytes. Refresh never replaces known closures. The expected Station is independently derived from holder; no shared tombstone head or per-round completeness chain.",
       "x-arkret-signature-domain": "ak.contact.contact_current_proof.v1"
     },
     "contact_introduction_evidence": {
@@ -525,7 +525,7 @@
         "trust_domain_id",
         "issuer",
         "peer",
-        "version",
+        "revision",
         "event_id",
         "producer_signer",
         "granted_to_peer_scopes",
@@ -548,7 +548,7 @@
         "peer": {
           "$ref": "#/$defs/contact_peer"
         },
-        "version": {
+        "revision": {
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
@@ -574,17 +574,17 @@
         }
       },
       "additionalProperties": false,
-      "description": "Source-confirmed exact holder operation projection. issuer is the complete holder ContactPeer, not the signing Station. version is monotonic for holder/peer/trust-domain across all Contact operations and rounds. contact_round_id exists only for post-establishment operations. Original accepted_at and producer descriptor remain immutable.",
+      "description": "Source-confirmed exact holder operation projection. issuer is the complete holder ContactPeer, not the signing Station. revision is monotonic for holder/peer/trust-domain across all Contact operations and rounds. contact_round_id exists only for post-establishment operations. Original accepted_at and producer descriptor remain immutable.",
       "allOf": [
         {
           "if": {
             "properties": {
-              "version": {
+              "revision": {
                 "const": 1
               }
             },
             "required": [
-              "version"
+              "revision"
             ]
           },
           "then": {
@@ -785,14 +785,14 @@
       "type": "object",
       "required": [
         "contact_round_id",
-        "version",
+        "revision",
         "predecessor_event_id"
       ],
       "properties": {
         "contact_round_id": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
-        "version": {
+        "revision": {
           "type": "integer",
           "minimum": 2,
           "maximum": 9007199254740991
@@ -802,7 +802,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Server-provided exact next operation cursor: same contact_round_id, version=current lifetime holder direction version+1 and predecessor_event_id=own exact current operation head. Copy verbatim; do not derive from list summary refs. Accepted rows carry it; pending/terminal rows do not. Normal requester and glare heads are their original requests, without synthetic accepted Events."
+      "description": "Server-provided exact next operation cursor: same contact_round_id, revision=current lifetime holder direction revision+1 and predecessor_event_id=own exact current operation head. Copy verbatim; do not derive from list summary refs. Accepted rows carry it; pending/terminal rows do not. Normal requester and glare heads are their original requests, without synthetic accepted Events."
     },
     "contact_operation_response_body": {
       "oneOf": [
@@ -833,7 +833,7 @@
             "operation_kind",
             "acceptance_receipt_digest",
             "head_event_id",
-            "version"
+            "revision"
           ],
           "properties": {
             "status": {
@@ -848,8 +848,8 @@
             "head_event_id": {
               "$ref": "#/$defs/contact_current_proof/properties/head_event_id"
             },
-            "version": {
-              "$ref": "#/$defs/contact_current_proof/properties/version"
+            "revision": {
+              "$ref": "#/$defs/contact_current_proof/properties/revision"
             }
           },
           "additionalProperties": false
@@ -880,7 +880,7 @@
             "status",
             "operation_kind",
             "head_event_id",
-            "version"
+            "revision"
           ],
           "properties": {
             "status": {
@@ -892,8 +892,8 @@
             "head_event_id": {
               "$ref": "#/$defs/contact_current_proof/properties/head_event_id"
             },
-            "version": {
-              "$ref": "#/$defs/contact_current_proof/properties/version"
+            "revision": {
+              "$ref": "#/$defs/contact_current_proof/properties/revision"
             }
           },
           "additionalProperties": false
@@ -904,7 +904,7 @@
             "status",
             "operation_kind",
             "head_event_id",
-            "version"
+            "revision"
           ],
           "properties": {
             "status": {
@@ -916,8 +916,8 @@
             "head_event_id": {
               "$ref": "#/$defs/contact_current_proof/properties/head_event_id"
             },
-            "version": {
-              "$ref": "#/$defs/contact_current_proof/properties/version"
+            "revision": {
+              "$ref": "#/$defs/contact_current_proof/properties/revision"
             }
           },
           "additionalProperties": false
@@ -1152,7 +1152,7 @@
         "schema",
         "peer",
         "contact_round_id",
-        "version",
+        "revision",
         "predecessor_event_id",
         "granted_to_peer_scopes"
       ],
@@ -1172,7 +1172,7 @@
         "contact_round_id": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
-        "version": {
+        "revision": {
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
@@ -1186,7 +1186,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Holder full-set replacement in a nonterminal established round. version advances the holder lifetime direction, retained scope instances retain their grant Event. Empty scopes remain accepted; pure narrowing does not wait for remote freshness."
+      "description": "Holder full-set replacement in a nonterminal established round. revision advances the holder lifetime direction, retained scope instances retain their grant Event. Empty scopes remain accepted; pure narrowing does not wait for remote freshness."
     },
     "contact_scope_update_request_body": {
       "type": "object",
@@ -1324,7 +1324,7 @@
       "required": [
         "trust_domain_id",
         "contact_round_id",
-        "version",
+        "revision",
         "request_event_id",
         "subject_actor_id",
         "issuer_id",
@@ -1344,7 +1344,7 @@
         "contact_round_id": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
-        "version": {
+        "revision": {
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
@@ -1384,7 +1384,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "The source durably chooses glare for these exact requests in the same transaction as this attestation. version is the subject request operation version; finalizing glare does not increment it. No cumulative observed Event list, no later normal/reject choice, no unilateral authorizing success.",
+      "description": "The source durably chooses glare for these exact requests in the same transaction as this attestation. revision is the subject request operation revision; finalizing glare does not increment it. No cumulative observed Event list, no later normal/reject choice, no unilateral authorizing success.",
       "x-arkret-signature-domain": "ak.contact.glare_concurrency_attestation.v1"
     },
     "normal_response_acceptance_receipt": {
@@ -1392,7 +1392,7 @@
       "description": "Source Station attestation issued only after the exact response Event's command unit is committed and its Contact effect atomically installed. Pending admission or proposal acknowledgement is not this receipt.",
       "required": [
         "trust_domain_id",
-        "version",
+        "revision",
         "contact_round_id",
         "request_receipt",
         "response_event_id",
@@ -1409,7 +1409,7 @@
         "initial_contact_round_id": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
-        "version": {
+        "revision": {
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
@@ -1449,12 +1449,12 @@
         {
           "if": {
             "properties": {
-              "version": {
+              "revision": {
                 "const": 1
               }
             },
             "required": [
-              "version"
+              "revision"
             ]
           },
           "then": {
@@ -2694,7 +2694,7 @@
             "kind",
             "requester",
             "trust_domain_id",
-            "known_version",
+            "known_revision",
             "grant_event_ids",
             "contact_address"
           ],
@@ -2711,7 +2711,7 @@
             "initial_contact_round_id": {
               "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             },
-            "known_version": {
+            "known_revision": {
               "type": "integer",
               "minimum": 0,
               "maximum": 9007199254740991
@@ -2730,7 +2730,7 @@
             }
           },
           "additionalProperties": false,
-          "description": "Exact-pair source-current read with no prior mirror receipt prerequisite. The Message-Signature Station must host requester and may read only the opposite exact participant. Zero known_version is local unknown, not never-written proof. Optional initial identity is an assertion to match, not a caller-selected root. Hidden admission and quota outcomes remain opaque."
+          "description": "Exact-pair source-current read with no prior mirror receipt prerequisite. The Message-Signature Station must host requester and may read only the opposite exact participant. Zero known_revision is local unknown, not never-written proof. Optional initial identity is an assertion to match, not a caller-selected root. Hidden admission and quota outcomes remain opaque."
         },
         {
           "type": "object",
@@ -2796,7 +2796,7 @@
       "description": "Source Station attestation of the committed Contact rejection Event, which is a successful terminal domain command. A StreamCommit-rejected command or pending Event cannot produce this receipt.",
       "required": [
         "trust_domain_id",
-        "version",
+        "revision",
         "request_receipt",
         "reject_event_id",
         "producer_signer",
@@ -2811,7 +2811,7 @@
         "initial_contact_round_id": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
-        "version": {
+        "revision": {
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
@@ -2844,12 +2844,12 @@
         {
           "if": {
             "properties": {
-              "version": {
+              "revision": {
                 "const": 1
               }
             },
             "required": [
-              "version"
+              "revision"
             ]
           },
           "then": {
@@ -2892,7 +2892,7 @@
         "trust_domain_id",
         "holder",
         "peer",
-        "version",
+        "revision",
         "request_event_id",
         "producer_signer",
         "accepted_at",
@@ -2911,7 +2911,7 @@
         "initial_contact_round_id": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
-        "version": {
+        "revision": {
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
@@ -2937,12 +2937,12 @@
         {
           "if": {
             "properties": {
-              "version": {
+              "revision": {
                 "const": 1
               }
             },
             "required": [
-              "version"
+              "revision"
             ]
           },
           "then": {
@@ -2960,7 +2960,7 @@
         }
       ],
       "additionalProperties": false,
-      "description": "Frozen original request confirmation, signed before the future round exists. initial_contact_round_id is present exactly after a first established identity; version is the holder lifetime Contact operation version. Recontact does not reset it."
+      "description": "Frozen original request confirmation, signed before the future round exists. initial_contact_round_id is present exactly after a first established identity; revision is the holder lifetime Contact operation revision. Recontact does not reset it."
     },
     "strand_id": {
       "$ref": "./agent-operations.schema.json#/$defs/strand_id"
@@ -3402,7 +3402,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Original source tombstone closing this exact round. The receiving holder does not replace its own operation head or increment its own version. Validate the inner source and producer independently."
+      "description": "Original source tombstone closing this exact round. The receiving holder does not replace its own operation head or increment its own revision. Validate the inner source and producer independently."
     },
     "contact_scope_interval": {
       "type": "object",
@@ -3537,7 +3537,7 @@
     },
     "contact_prestate_response_body": {
       "type": "object",
-      "description": "Exact same-cut prestate for signing one Contact command. Only state=never_written starts at version 1 with no predecessor; rejections also advance own direction version. inbound_pending_request supplies both the real inbound request Event ref and the exact digest of the full original signed acceptance receipt required by respond and reject.",
+      "description": "Exact same-cut prestate for signing one Contact command. Only state=never_written starts at revision 1 with no predecessor; rejections also advance own direction revision. inbound_pending_request supplies both the real inbound request Event ref and the exact digest of the full original signed acceptance receipt required by respond and reject.",
       "required": [
         "state",
         "trust_domain",
@@ -3562,11 +3562,11 @@
         "own_direction_head": {
           "type": "object",
           "required": [
-            "version",
+            "revision",
             "head_event_id"
           ],
           "properties": {
-            "version": {
+            "revision": {
               "type": "integer",
               "minimum": 1,
               "maximum": 9007199254740991
@@ -3629,11 +3629,11 @@
         "closed_fact": {
           "type": "object",
           "required": [
-            "closed_at_version",
+            "closed_at_revision",
             "closed_event_id"
           ],
           "properties": {
-            "closed_at_version": {
+            "closed_at_revision": {
               "type": "integer",
               "minimum": 1,
               "maximum": 9007199254740991

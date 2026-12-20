@@ -19,8 +19,8 @@
         "device_id",
         "read_scope",
         "position",
-        "updated_at",
-        "winner_sequence"
+        "winner_sequence",
+        "updated_at"
       ],
       "properties": {
         "realm_id": {
@@ -35,16 +35,16 @@
         "position": {
           "$ref": "./read-cursor.schema.json#/$defs/position"
         },
-        "updated_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp",
-          "description": "Derived, not caller-supplied: the envelope created_at of the ak.read_cursor.advance Event that currently wins the causal-first merge for this (actor_id, realm_id, read_scope). The cursor object itself carries no updated_at."
-        },
         "winner_sequence": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
           "not": {
             "const": "0"
           },
           "description": "Per-account, realm and read scope winner sequence. Starts at one and increments only when the winning advance changes."
+        },
+        "updated_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp",
+          "description": "Derived, not caller-supplied: the envelope created_at of the ak.read_cursor.advance Event that currently wins the causal-first merge for this (actor_id, realm_id, read_scope). The cursor object itself carries no updated_at."
         }
       },
       "additionalProperties": false

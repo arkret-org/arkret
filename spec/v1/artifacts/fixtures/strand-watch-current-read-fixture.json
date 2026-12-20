@@ -8,6 +8,7 @@
   ],
   "cases": [
     {
+      "case_id": "never_written_is_explicit_at_confirmed_head",
       "name": "never_written_is_explicit_at_confirmed_head",
       "same_effective_actor": true,
       "current_scope_readable": true,
@@ -20,6 +21,7 @@
       }
     },
     {
+      "case_id": "written_clear_is_current_null_not_never_written",
       "name": "written_clear_is_current_null_not_never_written",
       "accepted_watch_writes": 2,
       "last_write_level": null,
@@ -31,6 +33,7 @@
       }
     },
     {
+      "case_id": "whole_value_public_flag_must_match",
       "name": "whole_value_public_flag_must_match",
       "current_value": {
         "level": "all",
@@ -45,6 +48,7 @@
       }
     },
     {
+      "case_id": "reverse_arrival_and_missing_tail_do_not_change_current",
       "name": "reverse_arrival_and_missing_tail_do_not_change_current",
       "local_raw_event_order": [
         "newer",
@@ -60,6 +64,7 @@
       }
     },
     {
+      "case_id": "foreign_or_invisible_selector_is_non_enumerating",
       "name": "foreign_or_invisible_selector_is_non_enumerating",
       "variants": [
         "foreign_watcher",
@@ -72,6 +77,7 @@
       }
     },
     {
+      "case_id": "administrator_cannot_read_private_watch",
       "name": "administrator_cannot_read_private_watch",
       "has_notification_audit": false,
       "expected": {
@@ -81,6 +87,7 @@
       "has_realm_admin": true
     },
     {
+      "case_id": "handoff_and_cas_conflict_require_re_read",
       "name": "handoff_and_cas_conflict_require_re_read",
       "old_governance_generation": true,
       "concurrent_watch_write": true,
@@ -96,6 +103,7 @@
   "evidence_boundary": "Executable schema and abstract admission/delivery/CAS vectors; no cryptographic, production PG/HTTP, SDK or independent runner completion claim.",
   "schema_validation_cases": [
     {
+      "case_id": "shared_peer_request_complete_account",
       "name": "shared_peer_request_complete_account",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body",
       "instance": {
@@ -119,6 +127,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "peer_handoff_generation_four_never_written",
       "name": "peer_handoff_generation_four_never_written",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "instance": {
@@ -147,6 +156,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "peer_written_clear_current_with_revision",
       "name": "peer_written_clear_current_with_revision",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "instance": {
@@ -182,6 +192,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "peer_whole_value_includes_public_flag",
       "name": "peer_whole_value_includes_public_flag",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "instance": {
@@ -220,6 +231,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "caller_cannot_supply_governor",
       "name": "caller_cannot_supply_governor",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body",
       "instance": {
@@ -245,6 +257,7 @@
       "first_expected_error": "$: Additional properties are not allowed ('governing_service_id' was unexpected)"
     },
     {
+      "case_id": "caller_cannot_supply_cas",
       "name": "caller_cannot_supply_cas",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body",
       "instance": {
@@ -270,6 +283,7 @@
       "first_expected_error": "$: Additional properties are not allowed ('expected_value' was unexpected)"
     },
     {
+      "case_id": "caller_cannot_supply_scope",
       "name": "caller_cannot_supply_scope",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body",
       "instance": {
@@ -298,6 +312,7 @@
       "first_expected_error": "$: Additional properties are not allowed ('effective_scope' was unexpected)"
     },
     {
+      "case_id": "principal_only_selector_rejected",
       "name": "principal_only_selector_rejected",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body",
       "instance": {
@@ -320,6 +335,7 @@
       "first_expected_error": "contains:'station_id' is a required property"
     },
     {
+      "case_id": "never_written_cannot_carry_value",
       "name": "never_written_cannot_carry_value",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "instance": {
@@ -350,6 +366,7 @@
       "first_expected_error": "contains:is not valid under any of the given schemas"
     },
     {
+      "case_id": "never_written_cannot_carry_revision",
       "name": "never_written_cannot_carry_revision",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "instance": {
@@ -383,6 +400,7 @@
       "first_expected_error": "contains:is not valid under any of the given schemas"
     },
     {
+      "case_id": "no_omission_proof_wire_extension",
       "name": "no_omission_proof_wire_extension",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "instance": {
@@ -413,6 +431,7 @@
       "first_expected_error": "contains:is not valid under any of the given schemas"
     },
     {
+      "case_id": "written_null_requires_revision",
       "name": "written_null_requires_revision",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "instance": {
@@ -445,6 +464,7 @@
       "first_expected_error": "contains:is not valid under any of the given schemas"
     },
     {
+      "case_id": "mutually_exclusive_presence_branches",
       "name": "mutually_exclusive_presence_branches",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "instance": {
@@ -474,6 +494,7 @@
       "first_expected_error": "contains:is not valid under any of the given schemas"
     },
     {
+      "case_id": "peer_second_realm_never_written",
       "name": "peer_second_realm_never_written",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "instance": {
@@ -502,6 +523,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "peer_second_realm_clear_current",
       "name": "peer_second_realm_clear_current",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "instance": {
@@ -539,11 +561,13 @@
   ],
   "cross_station_cases": [
     {
+      "case_id": "cross_station_cases_cross_station_never_written_without_local_tenure",
       "name": "cross_station_never_written_without_local_tenure",
       "input": {},
       "expected": "never_written"
     },
     {
+      "case_id": "cross_station_cases_cross_station_current_clear_without_local_row",
       "name": "cross_station_current_clear_without_local_row",
       "input": {
         "accepted_writes": [
@@ -619,6 +643,7 @@
       "expected": "current"
     },
     {
+      "case_id": "cross_station_cases_handoff_nonzero_generation_proven_never_written",
       "name": "handoff_nonzero_generation_proven_never_written",
       "input": {
         "generation": 9,
@@ -650,6 +675,7 @@
       "expected": "never_written"
     },
     {
+      "case_id": "cross_station_cases_generation_zero_alone_does_not_prove_absence",
       "name": "generation_zero_alone_does_not_prove_absence",
       "input": {
         "namespace_complete": false,
@@ -682,6 +708,7 @@
       "expected": "revision_unavailable"
     },
     {
+      "case_id": "cross_station_cases_snapshot_omission_does_not_prove_never_written",
       "name": "snapshot_omission_does_not_prove_never_written",
       "input": {
         "namespace_complete": false
@@ -689,6 +716,7 @@
       "expected": "revision_unavailable"
     },
     {
+      "case_id": "cross_station_cases_missing_handoff_import_fails_closed",
       "name": "missing_handoff_import_fails_closed",
       "input": {
         "handoff_import_complete": false
@@ -696,6 +724,7 @@
       "expected": "revision_unavailable"
     },
     {
+      "case_id": "cross_station_cases_missing_materialization_fails_closed",
       "name": "missing_materialization_fails_closed",
       "input": {
         "materialization_complete": false
@@ -703,6 +732,7 @@
       "expected": "revision_unavailable"
     },
     {
+      "case_id": "cross_station_cases_others_author_write_prevents_never_written",
       "name": "others_author_write_prevents_never_written",
       "input": {
         "accepted_writes": [
@@ -729,6 +759,7 @@
       "expected": "revision_unavailable"
     },
     {
+      "case_id": "cross_station_cases_handoff_omitted_clear_row_fails_closed",
       "name": "handoff_omitted_clear_row_fails_closed",
       "input": {
         "accepted_writes": [
@@ -755,6 +786,7 @@
       "expected": "revision_unavailable"
     },
     {
+      "case_id": "cross_station_cases_wrong_source_station_cannot_read_cell",
       "name": "wrong_source_station_cannot_read_cell",
       "input": {
         "source_service_id": "ak:did_core:web:other.example"
@@ -762,6 +794,7 @@
       "expected": "not_found"
     },
     {
+      "case_id": "cross_station_cases_same_principal_other_station_is_private_cell",
       "name": "same_principal_other_station_is_private_cell",
       "input": {
         "request": {
@@ -803,6 +836,7 @@
       "expected": "not_found"
     },
     {
+      "case_id": "cross_station_cases_service_actor_has_no_self_watch_read",
       "name": "service_actor_has_no_self_watch_read",
       "input": {
         "request": {
@@ -838,6 +872,7 @@
       "expected": "not_found"
     },
     {
+      "case_id": "cross_station_cases_wrong_destination_is_not_governor",
       "name": "wrong_destination_is_not_governor",
       "input": {
         "destination_service_id": "ak:did_core:web:station.example"
@@ -845,6 +880,7 @@
       "expected": "revision_unavailable"
     },
     {
+      "case_id": "cross_station_cases_authorized_second_realm_self_read",
       "name": "authorized_second_realm_self_read",
       "input": {
         "confirmed_head": {
@@ -898,6 +934,7 @@
       "expected": "never_written"
     },
     {
+      "case_id": "cross_station_cases_source_realm_membership_cannot_read_other_realm_watch",
       "name": "source_realm_membership_cannot_read_other_realm_watch",
       "input": {
         "readable_scope": false,
@@ -953,6 +990,7 @@
       "expected": "not_found"
     },
     {
+      "case_id": "cross_station_cases_unknown_or_unreadable_strand_is_non_enumerating",
       "name": "unknown_or_unreadable_strand_is_non_enumerating",
       "input": {
         "readable_scope": false
@@ -960,6 +998,7 @@
       "expected": "not_found"
     },
     {
+      "case_id": "cross_station_cases_revoked_realm_membership_rejects",
       "name": "revoked_realm_membership_rejects",
       "input": {
         "readable_realm": false
@@ -967,6 +1006,7 @@
       "expected": "not_found"
     },
     {
+      "case_id": "cross_station_cases_unsigned_peer_request_rejected",
       "name": "unsigned_peer_request_rejected",
       "input": {
         "authenticated_peer": false
@@ -974,6 +1014,7 @@
       "expected": "authentication_rejected"
     },
     {
+      "case_id": "cross_station_cases_unconfirmed_current_governor_fails_closed",
       "name": "unconfirmed_current_governor_fails_closed",
       "input": {
         "current_authority_verified": false
@@ -981,6 +1022,7 @@
       "expected": "revision_unavailable"
     },
     {
+      "case_id": "cross_station_cases_missing_exact_head_fails_closed",
       "name": "missing_exact_head_fails_closed",
       "input": {
         "head_confirmed": false
@@ -988,6 +1030,7 @@
       "expected": "revision_unavailable"
     },
     {
+      "case_id": "cross_station_cases_session_revoked_before_delivery_withholds",
       "name": "session_revoked_before_delivery_withholds",
       "input": {
         "session_current": false
@@ -995,6 +1038,7 @@
       "expected": "delivery_rejected"
     },
     {
+      "case_id": "cross_station_cases_device_replaced_before_delivery_withholds",
       "name": "device_replaced_before_delivery_withholds",
       "input": {
         "device_current": false
@@ -1002,6 +1046,7 @@
       "expected": "delivery_rejected"
     },
     {
+      "case_id": "cross_station_cases_agent_content_gate_cannot_be_bypassed",
       "name": "agent_content_gate_cannot_be_bypassed",
       "input": {
         "account_delivery_authorized": false
@@ -1009,6 +1054,7 @@
       "expected": "delivery_rejected"
     },
     {
+      "case_id": "cross_station_cases_known_membership_loss_before_delivery_withholds",
       "name": "known_membership_loss_before_delivery_withholds",
       "input": {
         "known_authority_loss": true
@@ -1016,6 +1062,7 @@
       "expected": "delivery_rejected"
     },
     {
+      "case_id": "cross_station_cases_handoff_late_response_is_discarded",
       "name": "handoff_late_response_is_discarded",
       "input": {
         "higher_generation_observed": true
@@ -1023,6 +1070,7 @@
       "expected": "revision_unavailable"
     },
     {
+      "case_id": "cross_station_cases_wrong_response_realm_rejected",
       "name": "wrong_response_realm_rejected",
       "input": {
         "accepted_writes": [
@@ -1129,6 +1177,7 @@
       "expected": "revision_unavailable"
     },
     {
+      "case_id": "cross_station_cases_wrong_response_selector_rejected",
       "name": "wrong_response_selector_rejected",
       "input": {
         "accepted_writes": [
@@ -1235,6 +1284,7 @@
       "expected": "revision_unavailable"
     },
     {
+      "case_id": "cross_station_cases_wrong_response_generation_rejected",
       "name": "wrong_response_generation_rejected",
       "input": {
         "accepted_writes": [
@@ -1341,6 +1391,7 @@
       "expected": "revision_unavailable"
     },
     {
+      "case_id": "cross_station_cases_wrong_response_revision_rejected",
       "name": "wrong_response_revision_rejected",
       "input": {
         "accepted_writes": [
@@ -1449,12 +1500,14 @@
   ],
   "submit_cas_cases": [
     {
+      "case_id": "submit_cas_cases_first_write_only_after_never_written",
       "name": "first_write_only_after_never_written",
       "has_current": false,
       "expected_present": false,
       "expected": "accepted"
     },
     {
+      "case_id": "submit_cas_cases_written_clear_requires_explicit_null",
       "name": "written_clear_requires_explicit_null",
       "has_current": true,
       "current_value": null,
@@ -1463,6 +1516,7 @@
       "expected": "accepted"
     },
     {
+      "case_id": "submit_cas_cases_written_clear_omission_rejected",
       "name": "written_clear_omission_rejected",
       "has_current": true,
       "current_value": null,
@@ -1470,6 +1524,7 @@
       "expected": "failed_precondition"
     },
     {
+      "case_id": "submit_cas_cases_whole_public_flag_mismatch_rejected",
       "name": "whole_public_flag_mismatch_rejected",
       "has_current": true,
       "current_value": {
@@ -1483,6 +1538,7 @@
       "expected": "failed_precondition"
     },
     {
+      "case_id": "submit_cas_cases_read_then_concurrent_write_rejected_at_submit",
       "name": "read_then_concurrent_write_rejected_at_submit",
       "has_current": true,
       "current_value": {
@@ -1495,6 +1551,7 @@
       "expected": "failed_precondition"
     },
     {
+      "case_id": "submit_cas_cases_never_written_explicit_null_rejected",
       "name": "never_written_explicit_null_rejected",
       "has_current": false,
       "expected_present": true,
@@ -1502,6 +1559,7 @@
       "expected": "failed_precondition"
     },
     {
+      "case_id": "submit_cas_cases_clear_set_clear_second_clear_matches_concrete_value",
       "name": "clear_set_clear_second_clear_matches_concrete_value",
       "has_current": true,
       "current_value": {
@@ -1515,6 +1573,7 @@
       "expected": "accepted"
     },
     {
+      "case_id": "submit_cas_cases_aba_business_value_round_trip_accepted",
       "name": "aba_business_value_round_trip_accepted",
       "has_current": true,
       "current_value": {
@@ -1531,6 +1590,7 @@
       "expected": "accepted"
     },
     {
+      "case_id": "submit_cas_cases_indeterminate_pre_state_returns_revision_unavailable",
       "name": "indeterminate_pre_state_returns_revision_unavailable",
       "pre_state_confirmed": false,
       "has_current": true,
@@ -1544,6 +1604,7 @@
       "expected": "revision_unavailable"
     },
     {
+      "case_id": "submit_cas_cases_same_value_new_event_advances_commit_unlike_exact_replay",
       "name": "same_value_new_event_advances_commit_unlike_exact_replay",
       "has_current": true,
       "current_value": {
@@ -1563,6 +1624,7 @@
       "expected": "accepted"
     },
     {
+      "case_id": "submit_cas_cases_exact_event_id_replay_returns_duplicate_zero_commits",
       "name": "exact_event_id_replay_returns_duplicate_zero_commits",
       "has_current": true,
       "current_value": {

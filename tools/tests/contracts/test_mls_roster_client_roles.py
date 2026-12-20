@@ -141,7 +141,7 @@ class RosterClientRoleTests(unittest.TestCase):
     def test_native_and_role_cases_cannot_disappear(self):
         def mutate(name, data):
             if name == "mls-roster-client-roles-fixture.json":
-                data["cases"] = [row for row in data["cases"] if row["name"] != "wrong_station_core"]
+                data["cases"] = [row for row in data["cases"] if row["case_id"] != "wrong_station_core"]
         self.assertTrue(self.run_gate(mutate))
 
     def test_recovery_cannot_drop_original_event_or_authorization_binding(self):

@@ -15,6 +15,7 @@
   },
   "schema_validation_cases": [
     {
+      "case_id": "human_current_key_only",
       "name": "human_current_key_only",
       "schema_ref": "schemas/signer-key-operations.schema.json#/$defs/current_signer_key_resolution",
       "expect_valid": true,
@@ -28,6 +29,7 @@
       }
     },
     {
+      "case_id": "human_current_forbids_authorization_ref",
       "name": "human_current_forbids_authorization_ref",
       "schema_ref": "schemas/signer-key-operations.schema.json#/$defs/current_signer_key_resolution",
       "expect_valid": false,
@@ -52,6 +54,7 @@
       "expected_first_error": "$.key: Additional properties are not allowed ('authorization_ref' was unexpected)"
     },
     {
+      "case_id": "human_current_forbids_revision",
       "name": "human_current_forbids_revision",
       "schema_ref": "schemas/signer-key-operations.schema.json#/$defs/current_signer_key_resolution",
       "expect_valid": false,
@@ -71,6 +74,7 @@
       "expected_first_error": "$.key: Additional properties are not allowed ('revision' was unexpected)"
     },
     {
+      "case_id": "human_current_forbids_governance_generation",
       "name": "human_current_forbids_governance_generation",
       "schema_ref": "schemas/signer-key-operations.schema.json#/$defs/current_signer_key_resolution",
       "expect_valid": false,
@@ -87,6 +91,7 @@
       "expected_first_error": "$.key: Additional properties are not allowed ('governance_generation' was unexpected)"
     },
     {
+      "case_id": "key_only_forbids_historical_event_agent",
       "name": "key_only_forbids_historical_event_agent",
       "schema_ref": "schemas/signer-key-operations.schema.json#/$defs/historical_agent_signer_key_resolution",
       "expect_valid": false,
@@ -102,6 +107,7 @@
       "first_expected_error": "$.key: 'authorization_ref' is a required property"
     },
     {
+      "case_id": "key_only_forbids_historical_event_account_device",
       "name": "key_only_forbids_historical_event_account_device",
       "schema_ref": "schemas/signer-key-operations.schema.json#/$defs/historical_account_device_signer_key_resolution",
       "expect_valid": false,
@@ -117,6 +123,7 @@
       "first_expected_error": "$.key: 'authorization_ref' is a required property"
     },
     {
+      "case_id": "accepted_human_endpoint",
       "name": "accepted_human_endpoint",
       "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_view",
       "expect_valid": true,
@@ -131,7 +138,7 @@
         "state": "accepted",
         "next_prepare_input": {
           "contact_round_id": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-          "version": 2,
+          "revision": 2,
           "predecessor_event_id": "ak:event:ARf0hBMoVkQqflOWgdkxNzM3DDLeIZcTJgfcuk16MrSh"
         },
         "granted_to_peer_scopes": [],
@@ -144,6 +151,7 @@
       }
     },
     {
+      "case_id": "endpoint_requires_contact_event_ref",
       "name": "endpoint_requires_contact_event_ref",
       "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_view",
       "expect_valid": false,
@@ -158,7 +166,7 @@
         "state": "accepted",
         "next_prepare_input": {
           "contact_round_id": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-          "version": 2,
+          "revision": 2,
           "predecessor_event_id": "ak:event:ARf0hBMoVkQqflOWgdkxNzM3DDLeIZcTJgfcuk16MrSh"
         },
         "granted_to_peer_scopes": [],
@@ -171,6 +179,7 @@
       "first_expected_error": "$.peer_endpoint: 'contact_event_id' is a required property"
     },
     {
+      "case_id": "endpoint_requires_device_id",
       "name": "endpoint_requires_device_id",
       "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_view",
       "expect_valid": false,
@@ -185,7 +194,7 @@
         "state": "accepted",
         "next_prepare_input": {
           "contact_round_id": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-          "version": 2,
+          "revision": 2,
           "predecessor_event_id": "ak:event:ARf0hBMoVkQqflOWgdkxNzM3DDLeIZcTJgfcuk16MrSh"
         },
         "granted_to_peer_scopes": [],
@@ -198,6 +207,7 @@
       "first_expected_error": "$.peer_endpoint: 'device_id' is a required property"
     },
     {
+      "case_id": "endpoint_forbids_pending_outgoing",
       "name": "endpoint_forbids_pending_outgoing",
       "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_view",
       "expect_valid": false,
@@ -222,6 +232,7 @@
       "first_expected_error": "$.state: 'accepted' was expected"
     },
     {
+      "case_id": "endpoint_forbids_pending_incoming",
       "name": "endpoint_forbids_pending_incoming",
       "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_view",
       "expect_valid": false,
@@ -246,6 +257,7 @@
       "first_expected_error": "$.state: 'accepted' was expected"
     },
     {
+      "case_id": "endpoint_forbids_rejected",
       "name": "endpoint_forbids_rejected",
       "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_view",
       "expect_valid": false,
@@ -270,6 +282,7 @@
       "first_expected_error": "$.state: 'accepted' was expected"
     },
     {
+      "case_id": "endpoint_forbids_expired",
       "name": "endpoint_forbids_expired",
       "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_view",
       "expect_valid": false,
@@ -294,6 +307,7 @@
       "first_expected_error": "$.state: 'accepted' was expected"
     },
     {
+      "case_id": "endpoint_forbids_tombstoned",
       "name": "endpoint_forbids_tombstoned",
       "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_view",
       "expect_valid": false,
@@ -318,6 +332,7 @@
       "first_expected_error": "$.state: 'accepted' was expected"
     },
     {
+      "case_id": "endpoint_forbids_agent",
       "name": "endpoint_forbids_agent",
       "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_view",
       "expect_valid": false,
@@ -339,7 +354,7 @@
         "state": "accepted",
         "next_prepare_input": {
           "contact_round_id": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-          "version": 2,
+          "revision": 2,
           "predecessor_event_id": "ak:event:ARf0hBMoVkQqflOWgdkxNzM3DDLeIZcTJgfcuk16MrSh"
         },
         "granted_to_peer_scopes": [],
@@ -353,6 +368,7 @@
       "first_expected_error": "$.peer.kind: 'human' was expected"
     },
     {
+      "case_id": "endpoint_forbids_extra_evidence",
       "name": "endpoint_forbids_extra_evidence",
       "schema_ref": "schemas/contact-operations.schema.json#/$defs/contact_view",
       "expect_valid": false,
@@ -367,7 +383,7 @@
         "state": "accepted",
         "next_prepare_input": {
           "contact_round_id": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-          "version": 2,
+          "revision": 2,
           "predecessor_event_id": "ak:event:ARf0hBMoVkQqflOWgdkxNzM3DDLeIZcTJgfcuk16MrSh"
         },
         "granted_to_peer_scopes": [],

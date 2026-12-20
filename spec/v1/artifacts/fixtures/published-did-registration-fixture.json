@@ -356,6 +356,7 @@
   ],
   "schema_validation_cases": [
     {
+      "case_id": "complete_published_registration",
       "name": "complete_published_registration",
       "schema_ref": "schemas/account-operations.schema.json#/$defs/account_register_request_body",
       "instance": {
@@ -702,6 +703,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "existing_new_did_request_shape_preserved",
       "name": "existing_new_did_request_shape_preserved",
       "schema_ref": "schemas/account-operations.schema.json#/$defs/account_register_request_body",
       "instance": {
@@ -1047,6 +1049,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "missing_published_identity",
       "name": "missing_published_identity",
       "schema_ref": "schemas/account-operations.schema.json#/$defs/account_register_request_body",
       "instance": {
@@ -1085,6 +1088,7 @@
       "first_expected_error": "contains:is not valid under any of the given schemas"
     },
     {
+      "case_id": "missing_proof",
       "name": "missing_proof",
       "schema_ref": "schemas/account-operations.schema.json#/$defs/account_register_request_body",
       "instance": {
@@ -1404,6 +1408,7 @@
       "first_expected_error": "contains:is not valid under any of the given schemas"
     },
     {
+      "case_id": "published_missing_identity_creation_lease_id",
       "name": "published_missing_identity_creation_lease_id",
       "schema_ref": "schemas/account-operations.schema.json#/$defs/account_register_request_body",
       "instance": {
@@ -1750,6 +1755,7 @@
       "first_expected_error": "contains:'identity_creation_lease_id' is a required property"
     },
     {
+      "case_id": "published_missing_lease_fence",
       "name": "published_missing_lease_fence",
       "schema_ref": "schemas/account-operations.schema.json#/$defs/account_register_request_body",
       "instance": {
@@ -2096,6 +2102,7 @@
       "first_expected_error": "contains:'lease_fence' is a required property"
     },
     {
+      "case_id": "published_missing_did",
       "name": "published_missing_did",
       "schema_ref": "schemas/account-operations.schema.json#/$defs/account_register_request_body",
       "instance": {
@@ -2442,6 +2449,7 @@
       "first_expected_error": "contains:'did' is a required property"
     },
     {
+      "case_id": "published_missing_principal_registration_anchor",
       "name": "published_missing_principal_registration_anchor",
       "schema_ref": "schemas/account-operations.schema.json#/$defs/account_register_request_body",
       "instance": {
@@ -2642,6 +2650,7 @@
       "first_expected_error": "contains:'principal_registration_anchor' is a required property"
     },
     {
+      "case_id": "published_missing_registration_did_evidence_draft",
       "name": "published_missing_registration_did_evidence_draft",
       "schema_ref": "schemas/account-operations.schema.json#/$defs/account_register_request_body",
       "instance": {
@@ -2970,6 +2979,7 @@
       "first_expected_error": "contains:'registration_did_evidence_draft' is a required property"
     },
     {
+      "case_id": "published_missing_pcr_genesis_unit",
       "name": "published_missing_pcr_genesis_unit",
       "schema_ref": "schemas/account-operations.schema.json#/$defs/account_register_request_body",
       "instance": {
@@ -3184,6 +3194,7 @@
       "first_expected_error": "contains:'pcr_genesis_unit' is a required property"
     },
     {
+      "case_id": "published_missing_initial_session",
       "name": "published_missing_initial_session",
       "schema_ref": "schemas/account-operations.schema.json#/$defs/account_register_request_body",
       "instance": {
@@ -3526,6 +3537,7 @@
       "first_expected_error": "contains:'initial_session' is a required property"
     },
     {
+      "case_id": "forbidden_outer_identity_creation",
       "name": "forbidden_outer_identity_creation",
       "schema_ref": "schemas/account-operations.schema.json#/$defs/account_register_request_body",
       "instance": {
@@ -4209,6 +4221,7 @@
       "first_expected_error": "contains:is not valid under any of the given schemas"
     },
     {
+      "case_id": "forbidden_outer_device_id",
       "name": "forbidden_outer_device_id",
       "schema_ref": "schemas/account-operations.schema.json#/$defs/account_register_request_body",
       "instance": {
@@ -4557,6 +4570,7 @@
       "first_expected_error": "contains:Additional properties are not allowed"
     },
     {
+      "case_id": "partial_genesis",
       "name": "partial_genesis",
       "schema_ref": "schemas/account-operations.schema.json#/$defs/account_register_request_body",
       "instance": {
@@ -4828,6 +4842,7 @@
       "first_expected_error": "contains:is too short"
     },
     {
+      "case_id": "reversed_genesis",
       "name": "reversed_genesis",
       "schema_ref": "schemas/account-operations.schema.json#/$defs/account_register_request_body",
       "instance": {
@@ -5175,6 +5190,7 @@
       "first_expected_error": "contains:'ak.realm.create' was expected"
     },
     {
+      "case_id": "forbidden_legacy_proof_challenge_id",
       "name": "forbidden_legacy_proof_challenge_id",
       "schema_ref": "schemas/account-operations.schema.json#/$defs/account_register_request_body",
       "instance": {
@@ -5523,6 +5539,7 @@
       "first_expected_error": "contains:Additional properties are not allowed"
     },
     {
+      "case_id": "external_validation",
       "name": "external_validation",
       "schema_ref": "schemas/registration-did-evidence.schema.json",
       "instance": {
@@ -5548,6 +5565,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "new_registry_acceptance",
       "name": "new_registry_acceptance",
       "schema_ref": "schemas/registration-did-evidence.schema.json",
       "instance": {
@@ -5573,6 +5591,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "mixed_time_roles",
       "name": "mixed_time_roles",
       "schema_ref": "schemas/registration-did-evidence.schema.json",
       "instance": {

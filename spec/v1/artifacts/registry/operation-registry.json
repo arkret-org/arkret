@@ -195,7 +195,8 @@
       "surface": "account_data",
       "operations": [
         "ak.self.account_data.read.list.v1",
-        "ak.self.account_data.resource.get.v1"
+        "ak.self.account_data.resource.get.v1",
+        "ak.self.account_data.entry.command.dismiss.v1"
       ],
       "surface_class": "extension"
     },
@@ -6263,6 +6264,56 @@
       }
     },
     {
+      "operation_id": "ak.self.account_data.entry.command.dismiss.v1",
+      "http": "POST /_arkret/self/account-data/entries/dismiss",
+      "notes": "Human holder only. Compare the observed register revision before removing an existing entry. Missing entry or exact replay returns empty success without another revision or delta.",
+      "body_class": "non_streaming_json",
+      "success_shape_kind": "empty_response",
+      "idempotency_mechanism": "idempotency_key",
+      "retry_safe": true,
+      "request_schema_ref": "schemas/account-data-operations.schema.json#/$defs/station_cas_entry_dismiss_request_body",
+      "durable_effect": {
+        "kind": "none",
+        "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
+      },
+      "http_binding": {
+        "security": [
+          {
+            "SessionGrantAuth": [],
+            "DpopProof": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "operation_schema": "request"
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Entry dismissed or already absent."
+          }
+        }
+      },
+      "idempotency_carrier": {
+        "kind": "header",
+        "header_name": "Idempotency-Key"
+      }
+    },
+    {
       "operation_id": "ak.self.actor_private_events.command.submit.v1",
       "http": "POST /_arkret/self/actor-private-events",
       "notes": "Accepts exactly one caller-signed actor-private Event of any registered actor-private kind. The authenticated caller MUST be the actual signing actor, and the AccountId selected by storage_owner.account_id_source MUST belong to this Station, otherwise param_invalid with zero writes. The service validates the exact Event bytes and never rebuilds or co-signs. The private transaction evaluates the registered concurrency, persists the value projection and records the exact-retry outcome (zh/models/actor-private-effects.md section 2). No StreamCommit or shared stream write is produced. An exact retry of the same canonical Event bytes returns the first stored outcome; the same event_id with different bytes is duplicate_conflict. For ak.account_data.set the signed payload key determines holder_self_operations and deletion_mode, expected_server_revision is the single CAS precondition, and expected_commit_id is not accepted as an alias. A revision mismatch returns cas_conflict with account_data_revision_problem_extensions, without storing the value or tombstone. A push_route revision mismatch also returns cas_conflict. Account Data success returns revision and updated_at without echoing the key or value; read cursor success returns the winning marker as of first acceptance, including a losing no-op. A missing, terminal, expired or otherwise unwritable target returns failed_precondition with zero writes.",
@@ -6480,7 +6531,7 @@
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_participation_response_body",
-      "notes": " Controller-only bearer+DPoP; Agent runtime is forbidden. Runtime consumes authenticated session participation overlay only, never as action-time current.",
+      "notes": "Controller session only. Bind continuation to the exact Agent and the authenticated holder.",
       "http_binding": {
         "description": "Get the Account Authority's current versioned per-scope participation selections (controller-self only).",
         "security": [
@@ -6496,6 +6547,25 @@
             "required": true,
             "schema": {
               "openapi_reference": "../schemas/common-ids.schema.json#/$defs/did_core_id"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "openapi_reference": "../schemas/common-ids.schema.json#/$defs/cursor"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 256,
+              "default": 256
             }
           }
         ],
@@ -12470,7 +12540,7 @@
       "prototype_id": "ak.deployment_prototype.coland_directory_service.v1",
       "service_kind": "directory_service",
       "evidence_kind": "reference_implementation",
-      "evidence_ref": "coland:crates/http/src/routing/spaces/directory.rs#protocol_router",
+      "evidence_ref": "flagon:crates/server/src/query/describe.rs#SUPPORTED_OPERATION_BUNDLES",
       "independent_gates": []
     },
     {
@@ -13237,6 +13307,10 @@
         },
         {
           "operation_id": "ak.self.account.stream.subscribe.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "operation_id": "ak.self.account_data.entry.command.dismiss.v1",
           "binding_kind": "http_json"
         },
         {

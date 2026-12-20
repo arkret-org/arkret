@@ -6,6 +6,7 @@
   "description": "Shared v1 push rule vectors for conforming SDK implementations.",
   "cases": [
     {
+      "case_id": "muted_direct_mention_short_circuits",
       "name": "muted_direct_mention_short_circuits",
       "watch_level": "muted",
       "event": {
@@ -25,6 +26,7 @@
       }
     },
     {
+      "case_id": "mentions_only_plain_non_directed_is_filtered",
       "name": "mentions_only_plain_non_directed_is_filtered",
       "watch_level": "mentions_only",
       "event": {},
@@ -42,6 +44,7 @@
       }
     },
     {
+      "case_id": "mentions_only_assigned_to_actor_delivers",
       "name": "mentions_only_assigned_to_actor_delivers",
       "watch_level": "mentions_only",
       "event": {
@@ -61,6 +64,7 @@
       }
     },
     {
+      "case_id": "broadcast_mention_controls_authorized_audience_delivers",
       "name": "broadcast_mention_controls_authorized_audience_delivers",
       "vector_id": "ak.vector.push.broadcast_mention_controls.v1",
       "watch_level": "mentions_only",
@@ -86,6 +90,7 @@
       ]
     },
     {
+      "case_id": "strand_engaged_here_maps_to_receiver_side_mention",
       "name": "strand_engaged_here_maps_to_receiver_side_mention",
       "vector_id": "ak.vector.push.strand_engaged_mention.v1",
       "watch_level": "mentions_only",
@@ -111,6 +116,7 @@
       ]
     },
     {
+      "case_id": "participating_plain_non_participant_is_filtered",
       "name": "participating_plain_non_participant_is_filtered",
       "watch_level": "participating",
       "event": {},
@@ -128,6 +134,7 @@
       }
     },
     {
+      "case_id": "participating_thread_update_delivers",
       "name": "participating_thread_update_delivers",
       "watch_level": "participating",
       "event": {
@@ -147,6 +154,7 @@
       }
     },
     {
+      "case_id": "all_plain_non_directed_delivers",
       "name": "all_plain_non_directed_delivers",
       "watch_level": "all",
       "event": {},
@@ -164,6 +172,7 @@
       }
     },
     {
+      "case_id": "e2ee_all_requires_blind_wakeup_until_decrypted",
       "name": "e2ee_all_requires_blind_wakeup_until_decrypted",
       "watch_level": "all",
       "event": {
@@ -188,6 +197,7 @@
       }
     },
     {
+      "case_id": "e2ee_mentions_only_unknown_requires_blind_wakeup",
       "name": "e2ee_mentions_only_unknown_requires_blind_wakeup",
       "watch_level": "mentions_only",
       "event": {
@@ -211,6 +221,7 @@
       }
     },
     {
+      "case_id": "e2ee_participating_unknown_requires_blind_wakeup",
       "name": "e2ee_participating_unknown_requires_blind_wakeup",
       "watch_level": "participating",
       "event": {
@@ -234,6 +245,7 @@
       }
     },
     {
+      "case_id": "e2ee_muted_still_short_circuits",
       "name": "e2ee_muted_still_short_circuits",
       "watch_level": "muted",
       "event": {
@@ -255,6 +267,7 @@
       }
     },
     {
+      "case_id": "e2ee_decrypted_mentions_only_filters_non_mentions",
       "name": "e2ee_decrypted_mentions_only_filters_non_mentions",
       "watch_level": "mentions_only",
       "event": {

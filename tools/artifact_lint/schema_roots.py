@@ -18,7 +18,7 @@ def _resolve_pointer(document: Any, fragment: str) -> Any:
     if fragment.startswith("/"):
         for token in fragment[1:].split("/"):
             token = token.replace("~1", "/").replace("~0", "~")
-            current = current[token]
+            current = current[int(token)] if isinstance(current, list) else current[token]
     elif fragment:
         raise KeyError(fragment)
     return current
@@ -106,6 +106,7 @@ def check_schema_root_reachability(lint: Lint) -> None:
         for path in sorted(SCHEMAS.glob("*.json"))
     }
     documents = {name: value for name, value in documents.items() if isinstance(value, dict)}
+    check_ciphertext_dispatch(lint, documents)
     all_defs = {
         (file_name, f"/$defs/{def_name}")
         for file_name, document in documents.items()
@@ -159,3 +160,42 @@ def check_schema_root_reachability(lint: Lint) -> None:
             SCHEMAS / file_name,
             f"orphan schema definition {fragment} is unreachable from every protocol owner; connect it to an operation, Event kind, owned schema or registered formal root",
         )
+
+
+def ciphertext_sites(documents):
+    """Enumerate concrete envelope slots including patch and union alternatives."""
+    def visit(value, path):
+        if isinstance(value, dict):
+            if value.get("$ref") in ("./encrypted-envelope.schema.json", "#/$defs/encrypted_envelope",
+                                      "./account-data-encrypted-value.schema.json") and path != "/$defs/encrypted_envelope":
+                yield path
+            for name, child in value.items():
+                yield from visit(child, path + "/" + name.replace("~", "~0").replace("/", "~1"))
+        elif isinstance(value, list):
+            for i, child in enumerate(value):
+                yield from visit(child, path + "/" + str(i))
+    return {name + "#" + path for name, schema in documents.items() for path in visit(schema, "")}
+
+def check_ciphertext_dispatch(lint, documents):
+    path = ARTIFACTS / "registry/schema-registry.json"
+    rows = load_json(lint, path)["ciphertext_dispatch"]
+    expected = {"schemas/" + name for name in ciphertext_sites(documents)}
+    actual = {row["host_pointer"] for row in rows}
+    if actual != expected or len(rows) != len(actual):
+        lint.fail(path, f"ciphertext dispatch mismatch: {sorted(actual ^ expected)} or duplicate")
+    for row in rows:
+        if row["kind"] == "account_data_encrypted_envelope":
+            if (row.get("selector") != "encrypted_value_schema"
+                    or row.get("key_registry") != "registry/account-data-key-registry.json#/account_data_key_patterns"):
+                lint.fail(path, "invalid account ciphertext dispatch")
+            continue
+        try:
+            name, pointer = _schema_ref_key(row["inner_plaintext_schema_ref"])
+            target = _resolve_pointer(documents[name], pointer)
+            if not isinstance(target, dict):
+                raise ValueError
+        except (ValueError, KeyError, TypeError, IndexError):
+            lint.fail(path, f"invalid plaintext schema for {row['host_pointer']}")
+        text = row.get("outer_content_type") == "text/plain"
+        if not row.get("outer_content_type") or text != (row["kind"] == "mls_encrypted_text_payload"):
+            lint.fail(path, f"invalid media type for {row['host_pointer']}")

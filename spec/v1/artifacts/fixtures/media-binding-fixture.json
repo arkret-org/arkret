@@ -17,6 +17,7 @@
   ],
   "cases": [
     {
+      "case_id": "focus_selection_oldest_membership",
       "name": "focus_selection_oldest_membership",
       "vector_id": "ak.vector.media_binding.focus_selection_oldest_membership.v1",
       "runner": "cotest::conformance::media_binding::run_focus_selection_oldest_membership_vector",
@@ -26,6 +27,7 @@
       ]
     },
     {
+      "case_id": "session_focus_no_split_brain",
       "name": "session_focus_no_split_brain",
       "vector_id": "ak.vector.media_binding.session_focus_no_split_brain.v1",
       "runner": "cotest::conformance::media_binding::run_session_focus_no_split_brain_vector",
@@ -36,6 +38,7 @@
       ]
     },
     {
+      "case_id": "token_exchange_minimal",
       "name": "token_exchange_minimal",
       "vector_id": "ak.vector.media_binding.token_exchange_minimal.v1",
       "runner": "cotest::conformance::media_binding::run_token_exchange_minimal_vector",
@@ -46,6 +49,7 @@
       ]
     },
     {
+      "case_id": "token_issuer_unauthorised",
       "name": "token_issuer_unauthorised",
       "vector_id": "ak.vector.media_binding.token_issuer_unauthorised.v1",
       "runner": "cotest::conformance::media_binding::run_token_issuer_unauthorised_vector",
@@ -55,6 +59,7 @@
       ]
     },
     {
+      "case_id": "participant_binding_required",
       "name": "participant_binding_required",
       "vector_id": "ak.vector.media_binding.participant_binding_required.v1",
       "runner": "cotest::conformance::media_binding::run_participant_binding_required_vector",
@@ -117,6 +122,7 @@
       ]
     },
     {
+      "case_id": "unknown_type_fail_closed",
       "name": "unknown_type_fail_closed",
       "vector_id": "ak.vector.media_binding.unknown_type_fail_closed.v1",
       "runner": "cotest::conformance::media_binding::run_unknown_type_fail_closed_vector",
@@ -126,6 +132,7 @@
       ]
     },
     {
+      "case_id": "e2ee_key_source",
       "name": "e2ee_key_source",
       "vector_id": "ak.vector.media_binding.e2ee_key_source.v1",
       "covers_decision_points": [
@@ -340,6 +347,7 @@
       ]
     },
     {
+      "case_id": "participant_id_unrecognised",
       "name": "participant_id_unrecognised",
       "vector_id": "ak.vector.media_binding.participant_id_unrecognised.v1",
       "runner": "cotest::conformance::media_binding::run_participant_id_unrecognised_vector",
@@ -349,6 +357,7 @@
       ]
     },
     {
+      "case_id": "recording_artifact_via_arkret_blob",
       "name": "recording_artifact_via_arkret_blob",
       "vector_id": "ak.vector.media_binding.recording_artifact_via_arkret_blob.v1",
       "runner": "cotest::conformance::media_binding::run_recording_artifact_via_arkret_blob_vector",
@@ -358,6 +367,7 @@
       ]
     },
     {
+      "case_id": "recording_exporter_label",
       "name": "recording_exporter_label",
       "vector_id": "ak.vector.media_binding.recording_exporter_label.v1",
       "runner": "cotest::conformance::media_binding::run_recording_exporter_label_vector",

@@ -621,7 +621,7 @@ class ContentHistoryContractTest(unittest.TestCase):
 
     def test_agent_custody_is_retired_from_provision_and_key_authorize(self):
         data = json.loads((ART / "fixtures/content-bound-event-id-fixture.json").read_text(encoding="utf-8"))
-        case = next(x for x in data["cases"] if x["name"] == "agent_provision_declares_the_frozen_genesis_realm_id")
+        case = next(x for x in data["cases"] if x["case_id"] == "agent_provision_declares_the_frozen_genesis_realm_id")
         value = json.loads(case["digest_preimage_canonical_bytes_utf8"])["payload"]
         self.validate("agent-provision.schema.json", value)
         schema = json.loads((ART / "schemas/event-payload.schema.json").read_text(encoding="utf-8"))

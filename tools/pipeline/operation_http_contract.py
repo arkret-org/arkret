@@ -92,7 +92,7 @@ def error_responses(row, binding, default_security, projection, mapping, codes):
     by_status = defaultdict(list)
     for name in sorted(errors):
         row_code = codes.get(name)
-        if not row_code or row_code["status"] != "active" or row_code["scope"] == "service_call":
+        if not row_code or row_code["status"] != "active" or (row_code["scope"] == "service_call" and name not in mapping["operation_specific"]):
             continue
         status = row_code.get("http_status_by_context", {}).get(context, row_code["http_status"])
         if 400 <= status <= 599:

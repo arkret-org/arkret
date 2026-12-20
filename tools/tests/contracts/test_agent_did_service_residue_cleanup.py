@@ -63,7 +63,7 @@ class AgentDidServiceResidueCleanupTest(unittest.TestCase):
         mls_auth = json.loads(
             (ARTIFACTS / "fixtures" / "agent-mls-keypackage-authorization-fixture.json").read_text(encoding="utf-8")
         )
-        cases = {row["name"]: row for row in mls_auth["cases"]}
+        cases = {row["case_id"]: row for row in mls_auth["cases"]}
         pos = cases["current_agent_authorization_is_accepted"]
         self.assertTrue(pos["agent_id"].startswith("ak:did_core:key:"))
         self.assertTrue(pos["current_verification_method"].startswith("did:key:"))

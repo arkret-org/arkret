@@ -15,7 +15,7 @@
       "request_slot_owner",
       "contact_round_id",
       "request_event_id",
-      "version",
+      "revision",
       "predecessor_event_id",
       "observed_at",
       "outgoing_request_state"
@@ -46,15 +46,15 @@
             "station_id": "ak:did_core:webvh:z6mkfixturestationb"
           }
         },
-        "contact_round_id": "sha256:453479e2f7e2d800bf315cfaeef030cd8f1790f93ab1701498c8ae3587ce47b1",
+        "contact_round_id": "sha256:44a8427badc7f5ecf3d49838fbe0dd9b5e2568b90e2cbf33f26b72339d0be8e2",
         "request_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
-        "version": 2,
+        "revision": 2,
         "predecessor_event_id": "ak:event:AUNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0ND",
         "observed_at": "2026-08-31T03:59:00.000Z",
         "outgoing_request_state": "absent"
       },
-      "canonical_transcript": "{\"contact_round_id\":\"sha256:453479e2f7e2d800bf315cfaeef030cd8f1790f93ab1701498c8ae3587ce47b1\",\"observed_at\":\"2026-08-31T03:59:00.000Z\",\"outgoing_request_state\":\"absent\",\"predecessor_event_id\":\"ak:event:AUNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0ND\",\"request_event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"request_slot_owner\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"account\"},\"sorted_pair_member_ids\":[{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"account\"}],\"trust_domain_id\":\"ak:trust_domain:fixture\",\"version\":2}",
-      "expected_digest": "sha256:f12819cfe5d9ad131e5ac9118c39e3929583ee7f8e1718b0a22f4788bb0a03d8"
+      "canonical_transcript": "{\"contact_round_id\":\"sha256:44a8427badc7f5ecf3d49838fbe0dd9b5e2568b90e2cbf33f26b72339d0be8e2\",\"observed_at\":\"2026-08-31T03:59:00.000Z\",\"outgoing_request_state\":\"absent\",\"predecessor_event_id\":\"ak:event:AUNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0ND\",\"request_event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"request_slot_owner\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"account\"},\"revision\":2,\"sorted_pair_member_ids\":[{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"account\"}],\"trust_domain_id\":\"ak:trust_domain:fixture\"}",
+      "expected_digest": "sha256:aebba1341b4741e0b33a466673299e4fca4163737e86adaccdcd6c86fe4a27ab"
     },
     "negative_cases": [
       "missing_observed_at",
@@ -62,12 +62,13 @@
       "null_outgoing_request_state",
       "swapped_pair",
       "wrong_contact_round_id",
-      "stale_operation_version",
+      "stale_operation_revision",
       "non_canonical_json"
     ]
   },
   "cases": [
     {
+      "case_id": "normal",
       "name": "normal",
       "contact_round": {
         "kind": "normal",
@@ -88,12 +89,13 @@
           }
         ],
         "request_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
-        "request_acceptance_receipt_digest": "sha256:608c5fdf3c0fa91be4b29483b742ef2068757a5550b2667219b82b148c188ff2"
+        "request_acceptance_receipt_digest": "sha256:4d7b97a56a13bb84d49aca377f04c991c70215ff458dac1282cf5117b090b5d5"
       },
-      "canonical_contact_round": "{\"kind\":\"normal\",\"request_acceptance_receipt_digest\":\"sha256:608c5fdf3c0fa91be4b29483b742ef2068757a5550b2667219b82b148c188ff2\",\"request_event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"sorted_pair_member_ids\":[{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"account\"}]}",
-      "expected_contact_round_id": "sha256:453479e2f7e2d800bf315cfaeef030cd8f1790f93ab1701498c8ae3587ce47b1"
+      "canonical_contact_round": "{\"kind\":\"normal\",\"request_acceptance_receipt_digest\":\"sha256:4d7b97a56a13bb84d49aca377f04c991c70215ff458dac1282cf5117b090b5d5\",\"request_event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"sorted_pair_member_ids\":[{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"account\"}]}",
+      "expected_contact_round_id": "sha256:44a8427badc7f5ecf3d49838fbe0dd9b5e2568b90e2cbf33f26b72339d0be8e2"
     },
     {
+      "case_id": "glare",
       "name": "glare",
       "contact_round": {
         "kind": "glare",
@@ -116,18 +118,19 @@
         "requests": [
           {
             "request_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
-            "request_acceptance_receipt_digest": "sha256:608c5fdf3c0fa91be4b29483b742ef2068757a5550b2667219b82b148c188ff2"
+            "request_acceptance_receipt_digest": "sha256:4d7b97a56a13bb84d49aca377f04c991c70215ff458dac1282cf5117b090b5d5"
           },
           {
             "request_event_id": "ak:event:AWi7O9JH8Ib3wHJrt01Tl7Gf67pixYPhAmufRLOXFoBA",
-            "request_acceptance_receipt_digest": "sha256:88f02d2d878b3ae51070a22c2e5cdcfa1501b77bf6e881bb1240c135b43962d2"
+            "request_acceptance_receipt_digest": "sha256:9f7f190f5ef90eaf8298bb4c8be4d8888e97ea7898efc27cf6b66c2a8e51fa5c"
           }
         ]
       },
-      "canonical_contact_round": "{\"kind\":\"glare\",\"requests\":[{\"request_acceptance_receipt_digest\":\"sha256:608c5fdf3c0fa91be4b29483b742ef2068757a5550b2667219b82b148c188ff2\",\"request_event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\"},{\"request_acceptance_receipt_digest\":\"sha256:88f02d2d878b3ae51070a22c2e5cdcfa1501b77bf6e881bb1240c135b43962d2\",\"request_event_id\":\"ak:event:AWi7O9JH8Ib3wHJrt01Tl7Gf67pixYPhAmufRLOXFoBA\"}],\"sorted_pair_member_ids\":[{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"account\"}]}",
-      "expected_contact_round_id": "sha256:0a179fcad867e1cd1df100d9bf5f4d54ab790d1ab981428ced3f3cab03984396"
+      "canonical_contact_round": "{\"kind\":\"glare\",\"requests\":[{\"request_acceptance_receipt_digest\":\"sha256:4d7b97a56a13bb84d49aca377f04c991c70215ff458dac1282cf5117b090b5d5\",\"request_event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\"},{\"request_acceptance_receipt_digest\":\"sha256:9f7f190f5ef90eaf8298bb4c8be4d8888e97ea7898efc27cf6b66c2a8e51fa5c\",\"request_event_id\":\"ak:event:AWi7O9JH8Ib3wHJrt01Tl7Gf67pixYPhAmufRLOXFoBA\"}],\"sorted_pair_member_ids\":[{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"account\"}]}",
+      "expected_contact_round_id": "sha256:66188e82797237232d8a3c71db6ee5c98de98f4d214c4b675091107a00d0c3db"
     },
     {
+      "case_id": "glare_wire_order_not_digest_order",
       "name": "glare_wire_order_not_digest_order",
       "contact_round": {
         "kind": "glare",
@@ -302,7 +305,7 @@
                 "station_id": "ak:did_core:webvh:z6mkfixturestationb"
               }
             },
-            "version": 1,
+            "revision": 1,
             "request_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
             "producer_signer": {
               "verification_method": "did:webvh:z6mkfixturealice:alice.example#device-fixture",
@@ -314,11 +317,11 @@
           "signature": {
             "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
             "created_at": "2026-08-31T03:59:00.000Z",
-            "signature": "6RxZO9lBH5dkRH1qEJGPK_z4Q8bMNNrMrFEhIYhwSw3nVD47JHCue5y-n84FsJ7jVksDaYTpXsCOky54UhjtCg"
+            "signature": "FJ60XtLhLrEebtaMnvmE_2VmdAZVLofLxmFzjIP0VMw-eK5st3ylQxvtORLeKT9koqNKPGgLUQOq-316xhZdBA"
           }
         },
-        "canonical_unsigned": "{\"core\":{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"holder\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"human\"},\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationa\",\"peer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"human\"},\"producer_signer\":{\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixturealice:alice.example#device-fixture\"},\"request_event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"trust_domain_id\":\"ak:trust_domain:fixture\",\"version\":1}}",
-        "expected_signed_digest": "sha256:608c5fdf3c0fa91be4b29483b742ef2068757a5550b2667219b82b148c188ff2"
+        "canonical_unsigned": "{\"core\":{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"holder\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"human\"},\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationa\",\"peer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"human\"},\"producer_signer\":{\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixturealice:alice.example#device-fixture\"},\"request_event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"revision\":1,\"trust_domain_id\":\"ak:trust_domain:fixture\"}}",
+        "expected_signed_digest": "sha256:4d7b97a56a13bb84d49aca377f04c991c70215ff458dac1282cf5117b090b5d5"
       },
       {
         "name": "request_1",
@@ -340,7 +343,7 @@
                 "station_id": "ak:did_core:webvh:z6mkfixturestationa"
               }
             },
-            "version": 1,
+            "revision": 1,
             "request_event_id": "ak:event:AWi7O9JH8Ib3wHJrt01Tl7Gf67pixYPhAmufRLOXFoBA",
             "producer_signer": {
               "verification_method": "did:webvh:z6mkfixturebob:bob.example#device-fixture",
@@ -352,20 +355,20 @@
           "signature": {
             "verification_method": "did:webvh:z6mkfixturestationb:station-b.example#assertion-fixture",
             "created_at": "2026-08-31T03:59:00.000Z",
-            "signature": "5lpNYa-gAVbWatteRIlkrw2ZRLhYrEtO1LidKNFujJN8EZg5ipW55pZJTcZIFJKk86JP4dSa1kmTc3gnFmsGBA"
+            "signature": "MDzYzEG5ZecYVx63TisgoOe-tZ6jMopvKJkkc-qxfHs3JToz-2cFAoUYG0B5iqJbUley2xMLl5t-lFj1XgI8DQ"
           }
         },
-        "canonical_unsigned": "{\"core\":{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"holder\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"human\"},\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationb\",\"peer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"human\"},\"producer_signer\":{\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixturebob:bob.example#device-fixture\"},\"request_event_id\":\"ak:event:AWi7O9JH8Ib3wHJrt01Tl7Gf67pixYPhAmufRLOXFoBA\",\"trust_domain_id\":\"ak:trust_domain:fixture\",\"version\":1}}",
-        "expected_signed_digest": "sha256:88f02d2d878b3ae51070a22c2e5cdcfa1501b77bf6e881bb1240c135b43962d2"
+        "canonical_unsigned": "{\"core\":{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"holder\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"human\"},\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationb\",\"peer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"human\"},\"producer_signer\":{\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixturebob:bob.example#device-fixture\"},\"request_event_id\":\"ak:event:AWi7O9JH8Ib3wHJrt01Tl7Gf67pixYPhAmufRLOXFoBA\",\"revision\":1,\"trust_domain_id\":\"ak:trust_domain:fixture\"}}",
+        "expected_signed_digest": "sha256:9f7f190f5ef90eaf8298bb4c8be4d8888e97ea7898efc27cf6b66c2a8e51fa5c"
       },
       {
         "name": "normal_response_acceptance_receipt",
         "schema_def": "normal_response_acceptance_receipt",
         "signed_object": {
           "trust_domain_id": "ak:trust_domain:fixture",
-          "version": 2,
+          "revision": 2,
           "predecessor_event_id": "ak:event:AUNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0ND",
-          "contact_round_id": "sha256:453479e2f7e2d800bf315cfaeef030cd8f1790f93ab1701498c8ae3587ce47b1",
+          "contact_round_id": "sha256:44a8427badc7f5ecf3d49838fbe0dd9b5e2568b90e2cbf33f26b72339d0be8e2",
           "request_receipt": {
             "core": {
               "trust_domain_id": "ak:trust_domain:fixture",
@@ -383,7 +386,7 @@
                   "station_id": "ak:did_core:webvh:z6mkfixturestationb"
                 }
               },
-              "version": 1,
+              "revision": 1,
               "request_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
               "producer_signer": {
                 "verification_method": "did:webvh:z6mkfixturealice:alice.example#device-fixture",
@@ -395,7 +398,7 @@
             "signature": {
               "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
               "created_at": "2026-08-31T03:59:00.000Z",
-              "signature": "6RxZO9lBH5dkRH1qEJGPK_z4Q8bMNNrMrFEhIYhwSw3nVD47JHCue5y-n84FsJ7jVksDaYTpXsCOky54UhjtCg"
+              "signature": "FJ60XtLhLrEebtaMnvmE_2VmdAZVLofLxmFzjIP0VMw-eK5st3ylQxvtORLeKT9koqNKPGgLUQOq-316xhZdBA"
             }
           },
           "response_event_id": "ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
@@ -403,24 +406,24 @@
             "verification_method": "did:webvh:z6mkfixturebob:bob.example#device-fixture",
             "public_key_base64url": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg"
           },
-          "outgoing_slot_absence_digest": "sha256:f12819cfe5d9ad131e5ac9118c39e3929583ee7f8e1718b0a22f4788bb0a03d8",
+          "outgoing_slot_absence_digest": "sha256:aebba1341b4741e0b33a466673299e4fca4163737e86adaccdcd6c86fe4a27ab",
           "accepted_at": "2026-08-31T03:59:00.000Z",
           "issuer_id": "ak:did_core:webvh:z6mkfixturestationb",
           "signature": {
             "verification_method": "did:webvh:z6mkfixturestationb:station-b.example#assertion-fixture",
             "created_at": "2026-08-31T03:59:00.000Z",
-            "signature": "ltqI_rE4jB_094WI_g5KasQk0PfuybPyd2NYdR7_9YlQTOKY9LXB2gTSzI_30-SfBkMYsvD4qmtwjq7nEtjEAA"
+            "signature": "LGwD6e6uPgbT8Am_jULoRJT1YAjtkGdKAp892vRYAVBZSq2i_DWGNwpmaxQCEmK8TpRFppZSGytyTlz4HkHGAQ"
           }
         },
-        "canonical_unsigned": "{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"contact_round_id\":\"sha256:453479e2f7e2d800bf315cfaeef030cd8f1790f93ab1701498c8ae3587ce47b1\",\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationb\",\"outgoing_slot_absence_digest\":\"sha256:f12819cfe5d9ad131e5ac9118c39e3929583ee7f8e1718b0a22f4788bb0a03d8\",\"predecessor_event_id\":\"ak:event:AUNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0ND\",\"producer_signer\":{\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixturebob:bob.example#device-fixture\"},\"request_receipt\":{\"core\":{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"holder\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"human\"},\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationa\",\"peer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"human\"},\"producer_signer\":{\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixturealice:alice.example#device-fixture\"},\"request_event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"trust_domain_id\":\"ak:trust_domain:fixture\",\"version\":1},\"signature\":{\"created_at\":\"2026-08-31T03:59:00.000Z\",\"signature\":\"6RxZO9lBH5dkRH1qEJGPK_z4Q8bMNNrMrFEhIYhwSw3nVD47JHCue5y-n84FsJ7jVksDaYTpXsCOky54UhjtCg\",\"verification_method\":\"did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture\"}},\"response_event_id\":\"ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC\",\"trust_domain_id\":\"ak:trust_domain:fixture\",\"version\":2}",
-        "expected_signed_digest": "sha256:66a6c9d8e39dc011dbdcdc4fd0553e3347e75ebaa5ee18edf456eaa117798a44"
+        "canonical_unsigned": "{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"contact_round_id\":\"sha256:44a8427badc7f5ecf3d49838fbe0dd9b5e2568b90e2cbf33f26b72339d0be8e2\",\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationb\",\"outgoing_slot_absence_digest\":\"sha256:aebba1341b4741e0b33a466673299e4fca4163737e86adaccdcd6c86fe4a27ab\",\"predecessor_event_id\":\"ak:event:AUNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0ND\",\"producer_signer\":{\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixturebob:bob.example#device-fixture\"},\"request_receipt\":{\"core\":{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"holder\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"human\"},\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationa\",\"peer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"human\"},\"producer_signer\":{\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixturealice:alice.example#device-fixture\"},\"request_event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"revision\":1,\"trust_domain_id\":\"ak:trust_domain:fixture\"},\"signature\":{\"created_at\":\"2026-08-31T03:59:00.000Z\",\"signature\":\"FJ60XtLhLrEebtaMnvmE_2VmdAZVLofLxmFzjIP0VMw-eK5st3ylQxvtORLeKT9koqNKPGgLUQOq-316xhZdBA\",\"verification_method\":\"did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture\"}},\"response_event_id\":\"ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC\",\"revision\":2,\"trust_domain_id\":\"ak:trust_domain:fixture\"}",
+        "expected_signed_digest": "sha256:73e8be9932669ef7b76295da6d3fe901e5c2ca90292d934df07c0c689bc41a28"
       },
       {
         "name": "reject_acceptance_receipt",
         "schema_def": "reject_acceptance_receipt",
         "signed_object": {
           "trust_domain_id": "ak:trust_domain:fixture",
-          "version": 1,
+          "revision": 1,
           "request_receipt": {
             "core": {
               "trust_domain_id": "ak:trust_domain:fixture",
@@ -438,7 +441,7 @@
                   "station_id": "ak:did_core:webvh:z6mkfixturestationb"
                 }
               },
-              "version": 1,
+              "revision": 1,
               "request_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
               "producer_signer": {
                 "verification_method": "did:webvh:z6mkfixturealice:alice.example#device-fixture",
@@ -450,7 +453,7 @@
             "signature": {
               "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
               "created_at": "2026-08-31T03:59:00.000Z",
-              "signature": "6RxZO9lBH5dkRH1qEJGPK_z4Q8bMNNrMrFEhIYhwSw3nVD47JHCue5y-n84FsJ7jVksDaYTpXsCOky54UhjtCg"
+              "signature": "FJ60XtLhLrEebtaMnvmE_2VmdAZVLofLxmFzjIP0VMw-eK5st3ylQxvtORLeKT9koqNKPGgLUQOq-316xhZdBA"
             }
           },
           "reject_event_id": "ak:event:AUNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0ND",
@@ -463,11 +466,11 @@
           "signature": {
             "verification_method": "did:webvh:z6mkfixturestationb:station-b.example#assertion-fixture",
             "created_at": "2026-08-31T03:59:00.000Z",
-            "signature": "CfsBjrtVh1udJj_y5va_wy5ntNwCfLhsIW6sH-UjaD6F2NO2cCwhSCYiswh_0eROq1y5oMkHQEJ_GK-Qo6DDDw"
+            "signature": "HzJ0YpkwPZxSlVomVcMI1_K7MMDTD7QWvBTbtKJP4-N7rRHGBovRRG49OHyyqRKC-gV-jruFLH1G15l_ebN7DQ"
           }
         },
-        "canonical_unsigned": "{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationb\",\"producer_signer\":{\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixturebob:bob.example#device-fixture\"},\"reject_event_id\":\"ak:event:AUNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0ND\",\"request_receipt\":{\"core\":{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"holder\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"human\"},\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationa\",\"peer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"human\"},\"producer_signer\":{\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixturealice:alice.example#device-fixture\"},\"request_event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"trust_domain_id\":\"ak:trust_domain:fixture\",\"version\":1},\"signature\":{\"created_at\":\"2026-08-31T03:59:00.000Z\",\"signature\":\"6RxZO9lBH5dkRH1qEJGPK_z4Q8bMNNrMrFEhIYhwSw3nVD47JHCue5y-n84FsJ7jVksDaYTpXsCOky54UhjtCg\",\"verification_method\":\"did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture\"}},\"trust_domain_id\":\"ak:trust_domain:fixture\",\"version\":1}",
-        "expected_signed_digest": "sha256:3c74522125721ebe01fea3b451a07907bbfc87e90b74c782afb3be36dfc83db0"
+        "canonical_unsigned": "{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationb\",\"producer_signer\":{\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixturebob:bob.example#device-fixture\"},\"reject_event_id\":\"ak:event:AUNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0ND\",\"request_receipt\":{\"core\":{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"holder\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"human\"},\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationa\",\"peer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"human\"},\"producer_signer\":{\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixturealice:alice.example#device-fixture\"},\"request_event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"revision\":1,\"trust_domain_id\":\"ak:trust_domain:fixture\"},\"signature\":{\"created_at\":\"2026-08-31T03:59:00.000Z\",\"signature\":\"FJ60XtLhLrEebtaMnvmE_2VmdAZVLofLxmFzjIP0VMw-eK5st3ylQxvtORLeKT9koqNKPGgLUQOq-316xhZdBA\",\"verification_method\":\"did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture\"}},\"revision\":1,\"trust_domain_id\":\"ak:trust_domain:fixture\"}",
+        "expected_signed_digest": "sha256:cd7ae42f8658cae3fdcdfaa636ee1060ec15b1a99d8b42433a7bf7a78071df2d"
       },
       {
         "name": "contact_lineage",
@@ -475,7 +478,7 @@
         "signed_object": {
           "trust_domain_id": "ak:trust_domain:fixture",
           "accepted_at": "2026-08-31T03:59:00.000Z",
-          "contact_round_id": "sha256:453479e2f7e2d800bf315cfaeef030cd8f1790f93ab1701498c8ae3587ce47b1",
+          "contact_round_id": "sha256:44a8427badc7f5ecf3d49838fbe0dd9b5e2568b90e2cbf33f26b72339d0be8e2",
           "issuer": {
             "kind": "human",
             "account_id": {
@@ -490,7 +493,7 @@
               "station_id": "ak:did_core:webvh:z6mkfixturestationa"
             }
           },
-          "version": 2,
+          "revision": 2,
           "predecessor_event_id": "ak:event:AUNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0ND",
           "event_id": "ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC",
           "producer_signer": {
@@ -503,11 +506,11 @@
           "signature": {
             "verification_method": "did:webvh:z6mkfixturestationb:station-b.example#assertion-fixture",
             "created_at": "2026-08-31T03:59:00.000Z",
-            "signature": "Q6bga5lzqyKvNV2ihkXJO06Q89U_nfH8L4L1c8PCixMPntshyFVXYpGGD18Px9HIjgbIRKuMg6uRAp53OGEGCA"
+            "signature": "1tlSo6TbyUkct5OCzG5fQpnWTGJf3r5EZVHlbB5xM-wwGlNe9603Vu-7RFZORJkhIOwrr9ITA9Z_ggI3t_BbCg"
           }
         },
-        "canonical_unsigned": "{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"contact_round_id\":\"sha256:453479e2f7e2d800bf315cfaeef030cd8f1790f93ab1701498c8ae3587ce47b1\",\"event_id\":\"ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC\",\"granted_to_peer_scopes\":[\"direct_message\"],\"issuer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"human\"},\"peer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"human\"},\"predecessor_event_id\":\"ak:event:AUNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0ND\",\"producer_signer\":{\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixturebob:bob.example#device-fixture\"},\"trust_domain_id\":\"ak:trust_domain:fixture\",\"version\":2}",
-        "expected_signed_digest": "sha256:5cbd8a5ca9ad345a533b1bda9f377adf9f4283c0f0813be017001c071baca6a4"
+        "canonical_unsigned": "{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"contact_round_id\":\"sha256:44a8427badc7f5ecf3d49838fbe0dd9b5e2568b90e2cbf33f26b72339d0be8e2\",\"event_id\":\"ak:event:AUJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJC\",\"granted_to_peer_scopes\":[\"direct_message\"],\"issuer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"human\"},\"peer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"human\"},\"predecessor_event_id\":\"ak:event:AUNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0ND\",\"producer_signer\":{\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixturebob:bob.example#device-fixture\"},\"revision\":2,\"trust_domain_id\":\"ak:trust_domain:fixture\"}",
+        "expected_signed_digest": "sha256:e2cc2276cf490ed1b0a1f1f247b2aecf0ca1ace97b18b429b6765ca0bf8e3d7a"
       }
     ],
     "negative_cases": [
@@ -553,7 +556,7 @@
                 "station_id": "ak:did_core:webvh:z6mkfixturestationb"
               }
             },
-            "version": 1,
+            "revision": 1,
             "request_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
             "producer_signer": {
               "verification_method": "did:webvh:z6mkfixturealice:alice.example#device-fixture",
@@ -565,10 +568,10 @@
           "signature": {
             "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
             "created_at": "2026-08-31T03:59:00.000Z",
-            "signature": "6RxZO9lBH5dkRH1qEJGPK_z4Q8bMNNrMrFEhIYhwSw3nVD47JHCue5y-n84FsJ7jVksDaYTpXsCOky54UhjtCg"
+            "signature": "FJ60XtLhLrEebtaMnvmE_2VmdAZVLofLxmFzjIP0VMw-eK5st3ylQxvtORLeKT9koqNKPGgLUQOq-316xhZdBA"
           }
         },
-        "canonical_unsigned": "{\"core\":{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"holder\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"human\"},\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationa\",\"peer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"human\"},\"producer_signer\":{\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixturealice:alice.example#device-fixture\"},\"request_event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"trust_domain_id\":\"ak:trust_domain:fixture\",\"version\":1}}"
+        "canonical_unsigned": "{\"core\":{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"holder\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"human\"},\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationa\",\"peer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"human\"},\"producer_signer\":{\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixturealice:alice.example#device-fixture\"},\"request_event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"revision\":1,\"trust_domain_id\":\"ak:trust_domain:fixture\"}}"
       },
       {
         "name": "agent_runtime",
@@ -605,7 +608,7 @@
                 "station_id": "ak:did_core:webvh:z6mkfixturestationb"
               }
             },
-            "version": 1,
+            "revision": 1,
             "request_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
             "producer_signer": {
               "verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-key",
@@ -617,10 +620,10 @@
           "signature": {
             "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
             "created_at": "2026-08-31T03:59:00.000Z",
-            "signature": "FaHqEEEFFcBuOwELIfsoL81kRj2hcVY6RVAXdp92VLtDXZPwxz83y1wq9JMJz0xmgt7ID41-iguPoGPwLXgkAg"
+            "signature": "pp4JhPyIHRRHMahChaUvwwFO8957yug1kY4d0trDjxmZNcFVBSE5MafbUT-qdVgcMCfQuwMnqzRpMdqhN9fhAg"
           }
         },
-        "canonical_unsigned": "{\"core\":{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"holder\":{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},\"controller_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"agent\"},\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationa\",\"peer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"human\"},\"producer_signer\":{\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-key\"},\"request_event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"trust_domain_id\":\"ak:trust_domain:fixture\",\"version\":1}}"
+        "canonical_unsigned": "{\"core\":{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"holder\":{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},\"controller_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"agent\"},\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationa\",\"peer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"human\"},\"producer_signer\":{\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-key\"},\"request_event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"revision\":1,\"trust_domain_id\":\"ak:trust_domain:fixture\"}}"
       },
       {
         "name": "agent_controller_device",
@@ -664,7 +667,7 @@
                 "station_id": "ak:did_core:webvh:z6mkfixturestationb"
               }
             },
-            "version": 1,
+            "revision": 1,
             "request_event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
             "producer_signer": {
               "verification_method": "did:webvh:z6mkfixturealice:alice.example#device-fixture",
@@ -677,10 +680,10 @@
           "signature": {
             "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
             "created_at": "2026-08-31T03:59:00.000Z",
-            "signature": "uqm-G06tnOWPGNbjShYTRbfxGYTvpW9zKoK-Z44tqi0D7Q_iLKbZnN51AnMxBIDIj4QzQyNBj5DHz-hSxfNeBg"
+            "signature": "CgKjHc3P39RKpliup89FEYZsysZwKf6iAFaoVlJJLd1J2Zr3E-bfl3P1KqyW1WniqSYUmtvDqo8zm0pt5CWRAw"
           }
         },
-        "canonical_unsigned": "{\"core\":{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"holder\":{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},\"controller_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"agent\"},\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationa\",\"peer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"human\"},\"producer_signer\":{\"delegated_actor_did\":\"did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixturealice:alice.example#device-fixture\"},\"request_event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"trust_domain_id\":\"ak:trust_domain:fixture\",\"version\":1}}"
+        "canonical_unsigned": "{\"core\":{\"accepted_at\":\"2026-08-31T03:59:00.000Z\",\"holder\":{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},\"controller_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"agent\"},\"issuer_id\":\"ak:did_core:webvh:z6mkfixturestationa\",\"peer\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebob\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationb\"},\"kind\":\"human\"},\"producer_signer\":{\"delegated_actor_did\":\"did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"public_key_base64url\":\"A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg\",\"verification_method\":\"did:webvh:z6mkfixturealice:alice.example#device-fixture\"},\"request_event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"revision\":1,\"trust_domain_id\":\"ak:trust_domain:fixture\"}}"
       }
     ],
     "negative_cases": [

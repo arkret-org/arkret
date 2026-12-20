@@ -226,7 +226,7 @@ def refresh_allowed(roster, moderation, actor, device):
 def run_case(fixture, name):
     if name.startswith('recording_codec_'):
         return run_codec_case(fixture['capture_transcripts']['recording_codec_kat'], name)
-    case = next((case for case in fixture['cases'] if case['name'] == name), {})
+    case = next((case for case in fixture['cases'] if case['case_id'] == name), {})
     snapshot = copy.deepcopy(fixture['checkpoints'][case.get('checkpoint', -1)])
     request, response = copy.deepcopy(fixture['request_context']), copy.deepcopy(fixture['response_context'])
     keys = fixture['test_keys']

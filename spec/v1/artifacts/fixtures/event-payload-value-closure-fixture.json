@@ -22,6 +22,7 @@
   },
   "schema_validation_cases": [
     {
+      "case_id": "policy_set_generic_policy_valid",
       "name": "policy_set_generic_policy_valid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/policy_set_state_payload",
       "expect_valid": true,
@@ -55,6 +56,7 @@
       }
     },
     {
+      "case_id": "policy_set_missing_value_rejected",
       "name": "policy_set_missing_value_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/policy_set_state_payload",
       "expect_valid": false,
@@ -66,6 +68,7 @@
       }
     },
     {
+      "case_id": "policy_set_unknown_family_rejected",
       "name": "policy_set_unknown_family_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/policy_set_state_payload",
       "expect_valid": false,
@@ -80,6 +83,7 @@
       }
     },
     {
+      "case_id": "policy_set_body_mismatch_rejected",
       "name": "policy_set_body_mismatch_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/policy_set_state_payload",
       "expect_valid": false,
@@ -95,6 +99,7 @@
       }
     },
     {
+      "case_id": "policy_set_unknown_generic_policy_field_rejected",
       "name": "policy_set_unknown_generic_policy_field_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/policy_set_state_payload",
       "expect_valid": false,
@@ -131,6 +136,7 @@
       }
     },
     {
+      "case_id": "policy_set_unknown_wrapper_field_rejected",
       "name": "policy_set_unknown_wrapper_field_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/policy_set_state_payload",
       "expect_valid": false,
@@ -167,6 +173,7 @@
       }
     },
     {
+      "case_id": "policy_action_valid",
       "name": "policy_action_valid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/policy_action_state_payload",
       "expect_valid": true,
@@ -182,6 +189,7 @@
       }
     },
     {
+      "case_id": "policy_action_missing_value_rejected",
       "name": "policy_action_missing_value_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/policy_action_state_payload",
       "expect_valid": false,
@@ -193,6 +201,7 @@
       }
     },
     {
+      "case_id": "policy_action_unknown_family_rejected",
       "name": "policy_action_unknown_family_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/policy_action_state_payload",
       "expect_valid": false,
@@ -211,6 +220,7 @@
       }
     },
     {
+      "case_id": "policy_action_body_mismatch_rejected",
       "name": "policy_action_body_mismatch_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/policy_action_state_payload",
       "expect_valid": false,
@@ -227,6 +237,7 @@
       }
     },
     {
+      "case_id": "policy_action_unknown_wrapper_field_rejected",
       "name": "policy_action_unknown_wrapper_field_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/policy_action_state_payload",
       "expect_valid": false,
@@ -247,6 +258,7 @@
   ],
   "semantic_cases": [
     {
+      "case_id": "semantic_cases_policy_set_generic_policy_id_mismatch_rejected",
       "name": "policy_set_generic_policy_id_mismatch_rejected",
       "semantic_rule": "policy_set_subject_matches_value_identity",
       "semantic_outcome": "reject",

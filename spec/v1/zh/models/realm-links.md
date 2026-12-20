@@ -53,6 +53,11 @@ Payload 字段：
 | `status` | yes | `enum(active,rejected,tombstoned)` | 本侧声明的 link 状态。这是 Realm Link 自己的 closed 状态字段；语义由本节定义，不需要 common 命名例外。 |
 | `label` | no | `string` | 本地显示标签；不参与授权或确认语义。 |
 | `commitment` | no | `digest` | profile-specific 承诺值；需要双方确认、mirror、migration、confidential extension 或 attestation 的 profile MAY 要求它并定义 transcript。core `ak.realm.link` 不给该字段赋予通用授权语义。 |
+| `counterpart_event_id` | no | EventId | 对端对应事件。 |
+| `edge_nonce` | no | string | 链接随机值。 |
+| `edge_digest_commitment` | no | string | 链接摘要承诺。 |
+| `evidence_event_ids` | no | EventId[] | 证据事件。 |
+| `reason` | no | string | 链接变更原因。 |
 
 `status` MUST 出现在已签名的 `ak.realm.link` Event payload 中。操作 DTO 或 builder 若向调用方暴露 `status="active"` 默认值，MUST 在 Event canonicalization / signing 之前把该默认值 materialize 到 payload；reducer / receiver MUST 拒绝缺少 `status` 的持久 `ak.realm.link` Event。
 

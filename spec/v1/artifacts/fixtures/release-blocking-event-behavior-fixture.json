@@ -16,6 +16,7 @@
   "cases": {
     "ak.realm.plaintext_visible_services": [
       {
+        "case_id": "cases_ak_realm_plaintext_visible_services_search_and_media",
         "payload": {
           "services": [
             {
@@ -108,6 +109,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_plaintext_visible_services_search_only",
         "payload": {
           "services": [
             {
@@ -179,6 +181,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_plaintext_visible_services_clear",
         "payload": {
           "services": [
             {
@@ -271,6 +274,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_plaintext_visible_services_forbidden",
         "payload": {
           "services": [
             {
@@ -356,6 +360,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_plaintext_visible_services_stale",
         "payload": {
           "services": [
             {
@@ -443,6 +448,7 @@
     ],
     "ak.audit.erasure_receipt": [
       {
+        "case_id": "cases_ak_audit_erasure_receipt_verified",
         "payload": {
           "schema": "ak.schema.erasure_receipt.v1",
           "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
@@ -510,6 +516,7 @@
         }
       },
       {
+        "case_id": "cases_ak_audit_erasure_receipt_invalid_signature",
         "payload": {
           "schema": "ak.schema.erasure_receipt.v1",
           "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
@@ -575,6 +582,7 @@
         }
       },
       {
+        "case_id": "cases_ak_audit_erasure_receipt_wrong_binding",
         "payload": {
           "schema": "ak.schema.erasure_receipt.v1",
           "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
@@ -639,6 +647,7 @@
         }
       },
       {
+        "case_id": "cases_ak_audit_erasure_receipt_invalid_proof",
         "payload": {
           "schema": "ak.schema.erasure_receipt.v1",
           "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
@@ -704,6 +713,7 @@
         }
       },
       {
+        "case_id": "cases_ak_audit_erasure_receipt_wrong_stream",
         "payload": {
           "schema": "ak.schema.erasure_receipt.v1",
           "receipt_id": "ak:receipt:01970e58-0004-7000-8000-0000000004b3",
@@ -770,6 +780,7 @@
     ],
     "ak.moderation.decision": [
       {
+        "case_id": "cases_ak_moderation_decision_quarantine",
         "payload": {
           "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
           "decision": "quarantine",
@@ -804,6 +815,7 @@
         }
       },
       {
+        "case_id": "cases_ak_moderation_decision_denied",
         "payload": {
           "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
           "decision": "quarantine",
@@ -841,6 +853,7 @@
     ],
     "ak.moderation.decision.lift": [
       {
+        "case_id": "cases_ak_moderation_decision_lift_accepted",
         "payload": {
           "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
           "decision_event_id": "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N",
@@ -872,6 +885,7 @@
         }
       },
       {
+        "case_id": "cases_ak_moderation_decision_lift_wrong_decision",
         "payload": {
           "target_ref": "ak:event:AUxMTExMTExMTExMTExMTExMTExMTExMTExMTExMTExM",
           "decision_event_id": "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N",
@@ -905,6 +919,7 @@
         }
       },
       {
+        "case_id": "cases_ak_moderation_decision_lift_stale",
         "payload": {
           "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
           "decision_event_id": "ak:event:AU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1N",
@@ -941,6 +956,7 @@
     ],
     "ak.realm.preview_policy": [
       {
+        "case_id": "cases_ak_realm_preview_policy_invited",
         "payload": {
           "value": {
             "preview_kind": "directory_card",
@@ -994,6 +1010,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_preview_policy_authenticated",
         "payload": {
           "value": {
             "preview_kind": "directory_card",
@@ -1044,6 +1061,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_preview_policy_malformed",
         "payload": {
           "value": {
             "preview_kind": "directory_card",
@@ -1091,6 +1109,7 @@
     ],
     "ak.moderation.review.resolve": [
       {
+        "case_id": "cases_ak_moderation_review_resolve_approved",
         "payload": {
           "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
           "expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
@@ -1144,6 +1163,7 @@
         }
       },
       {
+        "case_id": "cases_ak_moderation_review_resolve_rejected",
         "payload": {
           "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
           "expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
@@ -1196,6 +1216,7 @@
         }
       },
       {
+        "case_id": "cases_ak_moderation_review_resolve_wrong_decision",
         "payload": {
           "target_ref": "ak:event:AUtLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tL",
           "expected_commit_id": "ak:stream_commit:ASUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUl",
@@ -1252,6 +1273,7 @@
     ],
     "ak.realm.default_strand.set": [
       {
+        "case_id": "cases_ak_realm_default_strand_set_initial_set",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
         },
@@ -1290,6 +1312,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_default_strand_set_replace",
         "payload": {
           "strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS",
           "expected_default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
@@ -1329,6 +1352,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_default_strand_set_stale_value",
         "payload": {
           "strand_id": "ak:strand:AVNTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NTU1NT",
           "expected_default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS"
@@ -1370,6 +1394,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_default_strand_set_wrong_target",
         "payload": {
           "strand_id": "ak:strand:AVRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRU",
           "expected_default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS"
@@ -1411,6 +1436,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_default_strand_set_missing_expected",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
         },
@@ -1451,6 +1477,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_default_strand_set_denied",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "expected_default_strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS"
@@ -1492,6 +1519,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_default_strand_set_unavailable_target",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
         },
@@ -1532,6 +1560,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_default_strand_set_cleared_stale",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
         },
@@ -1573,6 +1602,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_default_strand_set_cleared_current",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "expected_default_strand_id": null
@@ -1613,6 +1643,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_default_strand_set_initial_projection",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "expected_default_strand_id": null
@@ -1652,6 +1683,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_default_strand_set_clear",
         "payload": {
           "strand_id": null,
           "expected_default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
@@ -1691,6 +1723,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_default_strand_set_clear_missing_target",
         "payload": {
           "strand_id": null,
           "expected_default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
@@ -1730,6 +1763,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_default_strand_set_clear_again",
         "payload": {
           "strand_id": null,
           "expected_default_strand_id": null
@@ -1770,6 +1804,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_default_strand_set_malformed",
         "payload": {
           "expected_default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
         },
@@ -1810,6 +1845,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_default_strand_set_unavailable_revision",
         "payload": {
           "strand_id": "ak:strand:AVJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJSUlJS",
           "expected_default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
@@ -1852,6 +1888,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_default_strand_set_history_update",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "expected_default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
@@ -1899,6 +1936,7 @@
         }
       },
       {
+        "case_id": "cases_ak_realm_default_strand_set_duplicate",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "expected_default_strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR"
@@ -1943,6 +1981,7 @@
     ],
     "ak.strand.stage.set": [
       {
+        "case_id": "cases_ak_strand_stage_set_reopen",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "stage": "in_progress",
@@ -1982,6 +2021,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_stage_set_unchanged",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "stage": "in_progress",
@@ -2021,6 +2061,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_stage_set_finish",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "stage": "done",
@@ -2060,6 +2101,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_stage_set_archived",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "stage": "done",
@@ -2102,6 +2144,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_stage_set_redacted",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "stage": "done",
@@ -2144,6 +2187,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_stage_set_stale",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "stage": "done",
@@ -2185,6 +2229,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_stage_set_malformed_reason",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "stage": "done",
@@ -2227,6 +2272,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_stage_set_invalid_expected",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "stage": "done",
@@ -2264,6 +2310,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_stage_set_missing_expected",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "stage": "done"
@@ -2304,6 +2351,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_stage_set_missing_expected_same",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "stage": "in_progress"
@@ -2344,6 +2392,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_stage_set_unavailable_revision",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "stage": "done",
@@ -2386,6 +2435,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_stage_set_duplicate",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "stage": "in_progress",
@@ -2428,6 +2478,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_stage_set_first_stage",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "stage": "done"
@@ -2466,6 +2517,7 @@
     ],
     "ak.strand.watch.set": [
       {
+        "case_id": "cases_ak_strand_watch_set_initial",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "level": "all",
@@ -2512,6 +2564,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_watch_set_stale",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "level": "all",
@@ -2557,6 +2610,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_watch_set_clear",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "level": null,
@@ -2606,6 +2660,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_watch_set_missing_expected",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "level": "muted"
@@ -2650,6 +2705,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_watch_set_muted",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "level": "muted",
@@ -2695,6 +2751,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_watch_set_replace",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "level": "all",
@@ -2746,6 +2803,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_watch_set_reset",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "level": null,
@@ -2795,6 +2853,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_watch_set_stale_value",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "level": "muted",
@@ -2848,6 +2907,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_watch_set_malformed",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "level": null,
@@ -2903,6 +2963,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_watch_set_forbidden",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "level": "muted",
@@ -2957,6 +3018,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_watch_set_unavailable_revision",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "level": "muted",
@@ -3012,6 +3074,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_watch_set_changed",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "level": "all",
@@ -3068,6 +3131,7 @@
         }
       },
       {
+        "case_id": "cases_ak_strand_watch_set_duplicate",
         "payload": {
           "strand_id": "ak:strand:AVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFRUVFR",
           "level": "all",

@@ -118,24 +118,24 @@ def check_owned_agent_authority(lint: Lint) -> None:
         'accepted_retry_after_revoke', 'unaccepted_retry_after_revoke',
         'owner_transfer_parent_zero', 'unknown_remote_delivery',
     }
-    names = [c.get('name') for c in cases]
+    names = [c.get('case_id') for c in cases]
     if len(names) != len(set(names)) or set(names) != required_names or not mandatory <= required_names or len(names) < 50:
         lint.fail(fixture_path, 'owned Agent authority matrix omits a required source, revocation, read or management boundary')
     for case in cases:
         if case.get('expected') != decide(case, contract):
-            lint.fail(fixture_path, f"owned Agent case {case['name']} decision drift")
+            lint.fail(fixture_path, f"owned Agent case {case['case_id']} decision drift")
     cas_cases = {
         'agent_policy_first_write_null', 'agent_policy_update_exact_revision',
         'agent_policy_missing_revision', 'agent_policy_malformed_revision',
         'non_agent_policy_revision_forbidden', 'non_agent_policy_revision_omitted',
     }
-    if not cas_cases <= {item['name'] for item in fixture['schema_cases']}:
+    if not cas_cases <= {item['case_id'] for item in fixture['schema_cases']}:
         lint.fail(fixture_path, 'Agent Policy CAS schema coverage is incomplete')
     for item in fixture['schema_cases']:
         validator = schema_validator(ARTIFACTS / item['schema_file'], item['fragment'])
         valid = not list(validator.iter_errors(json.loads(item['canonical_json'])))
         if valid is not item['valid']:
-            lint.fail(fixture_path, f"owned Agent schema case {item['name']} expected {item['valid']}, got {valid}")
+            lint.fail(fixture_path, f"owned Agent schema case {item['case_id']} expected {item['valid']}, got {valid}")
     quota = fixture['quota_sequence']
     counts, identities, verdicts = {}, set(), []
     for request in quota['requests']:

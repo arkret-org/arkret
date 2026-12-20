@@ -1394,98 +1394,122 @@
   ],
   "cases": [
     {
+      "case_id": "resigned_reaction_wrong_target_realm",
       "name": "resigned_reaction_wrong_target_realm",
       "expected": "scope_ref_mismatch"
     },
     {
+      "case_id": "complete_ordered_tail",
       "name": "complete_ordered_tail",
       "expected": "accept"
     },
     {
+      "case_id": "remove_keeps_empty_row",
       "name": "remove_keeps_empty_row",
       "expected": "accept"
     },
     {
+      "case_id": "snapshot_then_tail",
       "name": "snapshot_then_tail",
       "expected": "accept"
     },
     {
+      "case_id": "old_add_after_empty_cut",
       "name": "old_add_after_empty_cut",
       "expected": "ignore"
     },
     {
+      "case_id": "gap_before_remove",
       "name": "gap_before_remove",
       "expected": "buffer"
     },
     {
+      "case_id": "same_position_equivocation",
       "name": "same_position_equivocation",
       "expected": "reject"
     },
     {
+      "case_id": "producer_signature_tampered",
       "name": "producer_signature_tampered",
       "expected": "reject"
     },
     {
+      "case_id": "commit_signature_tampered",
       "name": "commit_signature_tampered",
       "expected": "reject"
     },
     {
+      "case_id": "snapshot_value_tampered",
       "name": "snapshot_value_tampered",
       "expected": "reject"
     },
     {
+      "case_id": "duplicate_actor_key",
       "name": "duplicate_actor_key",
       "expected": "reject"
     },
     {
+      "case_id": "source_from_other_stream",
       "name": "source_from_other_stream",
       "expected": "reject"
     },
     {
+      "case_id": "source_after_row_revision",
       "name": "source_after_row_revision",
       "expected": "reject"
     },
     {
+      "case_id": "partial_snapshot_not_installed",
       "name": "partial_snapshot_not_installed",
       "expected": "reject"
     },
     {
+      "case_id": "history_scan_read_only",
       "name": "history_scan_read_only",
       "expected": "accept"
     },
     {
+      "case_id": "same_principal_other_station",
       "name": "same_principal_other_station",
       "expected": "accept"
     },
     {
+      "case_id": "no_tombstone_or_payload_in_current",
       "name": "no_tombstone_or_payload_in_current",
       "expected": "accept"
     },
     {
+      "case_id": "floor_does_not_require_old_event",
       "name": "floor_does_not_require_old_event",
       "expected": "accept"
     },
     {
+      "case_id": "nested_source_is_not_read_permission",
       "name": "nested_source_is_not_read_permission",
       "expected": "accept"
     },
     {
+      "case_id": "exact_self_remove_across_window_and_epoch_keeps_other_entries",
       "name": "exact_self_remove_across_window_and_epoch_keeps_other_entries",
       "expected": "accept"
     },
     {
+      "case_id": "exact_self_remove_wrong_station_or_other_author_source_stale",
       "name": "exact_self_remove_wrong_station_or_other_author_source_stale",
       "expected": "revision_stale"
     },
     {
+      "case_id": "exact_self_remove_concurrent_readd_stale",
       "name": "exact_self_remove_concurrent_readd_stale",
       "expected": "revision_stale"
     },
     {
+      "case_id": "explicit_reaction_actor_id_even_self_requires_remove_others",
       "name": "explicit_reaction_actor_id_even_self_requires_remove_others",
       "expected": "capability_denied"
     },
     {
+      "case_id": "exact_moderation_remove_deletes_only_targeted_entry",
       "name": "exact_moderation_remove_deletes_only_targeted_entry",
       "expected": "accept"
     }

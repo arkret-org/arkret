@@ -107,7 +107,7 @@ class GrantLineageTest(unittest.TestCase):
         path = ROOT / "spec/v1/artifacts/fixtures/grant-lineage-lifetime-fixture.json"
         fixture = json.loads(path.read_text(encoding="utf-8"))
         self.assertGreaterEqual(len(fixture["cases"]), 12)
-        path_names = {case["name"] for case in fixture["cases"] if case["operation"] == "authority_path"}
+        path_names = {case["case_id"] for case in fixture["cases"] if case["operation"] == "authority_path"}
         self.assertTrue({"path_exact", "path_swapped", "path_omitted_hop", "path_joint_all_match",
                          "path_joint_one_mismatch", "path_missing_contribution"} <= path_names)
         for case in fixture["cases"]:

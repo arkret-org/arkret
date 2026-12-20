@@ -2190,6 +2190,8 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
     for entry in ledger:
         if current_http.get(entry["operation_id"]) != entry["http"]:
             lint.fail(ledger_path, f"migrated route drift: {entry['operation_id']}")
+    target[("ak.operation_bundle.station.core_base.v1",
+            "ak.self.account_data.entry.command.dismiss.v1", "http_json")] += 1
     for action in ("command.recover", "resource.get"):
         target[("ak.operation_bundle.station.account_gate_erasure.v1",
                 f"ak.gate.account.erasure_request.{action}.v1", "http_json")] += 1

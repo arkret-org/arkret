@@ -406,10 +406,10 @@
         "backup_version",
         "series_id",
         "series_sequence",
-        "created_at",
         "ciphertext_digest",
         "encryption",
-        "contents"
+        "contents",
+        "created_at"
       ],
       "properties": {
         "backup_id": {
@@ -440,15 +440,6 @@
         },
         "supersedes_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
-        },
-        "expires_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "created_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "updated_at": {
-          "$ref": "#/$defs/timestamp"
         },
         "ciphertext_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
@@ -483,6 +474,15 @@
         },
         "replaced_by_backup_id": {
           "$ref": "#/$defs/backup_id"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "created_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "updated_at": {
+          "$ref": "#/$defs/timestamp"
         }
       },
       "additionalProperties": false
@@ -2260,10 +2260,10 @@
         "backup_version",
         "series_id",
         "series_sequence",
-        "created_at",
         "ciphertext_digest",
         "encryption",
-        "authorization_binding"
+        "authorization_binding",
+        "created_at"
       ],
       "properties": {
         "backup_id": {
@@ -2295,12 +2295,6 @@
         "supersedes_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
-        "created_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "updated_at": {
-          "$ref": "#/$defs/timestamp"
-        },
         "ciphertext_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
@@ -2326,6 +2320,12 @@
         },
         "authorization_binding": {
           "$ref": "./key-backup.schema.json#/$defs/realm_actor_backup_authorization_binding"
+        },
+        "created_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "updated_at": {
+          "$ref": "#/$defs/timestamp"
         }
       },
       "additionalProperties": false,

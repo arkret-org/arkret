@@ -420,6 +420,24 @@
       "round_trip_requirement": "Preserve the exact RFC 9457 Problem type URI for the closed 409 actor-private CAS/duplicate conflict family.",
       "dispatch_authority": "external_standard",
       "arkret_extensions_allowed": false
+    },
+    {
+      "schema_ref": "schemas/event-payload.schema.json",
+      "json_pointer": "/$defs/reaction_payload/properties/encrypted_payload/properties/content_type",
+      "external_standard": "HTTP Semantics",
+      "external_field_path": "Content-Type field value",
+      "round_trip_requirement": "Preserve the HTTP media type application/json for the decrypted reaction payload.",
+      "dispatch_authority": "external_standard",
+      "arkret_extensions_allowed": false
+    },
+    {
+      "schema_ref": "schemas/event-payload.schema.json",
+      "json_pointer": "/$defs/reaction_remove_payload/properties/encrypted_payload/properties/content_type",
+      "external_standard": "HTTP Semantics",
+      "external_field_path": "Content-Type field value",
+      "round_trip_requirement": "Preserve the HTTP media type application/json for the decrypted reaction payload.",
+      "dispatch_authority": "external_standard",
+      "arkret_extensions_allowed": false
     }
   ],
   "closed_class_fields": [

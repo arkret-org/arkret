@@ -78,6 +78,8 @@ private-contact discovery 与 PSI 不属于 current-v1。
 
 locator 只能位于闭合 `public_metadata`，且不证明 current authority。
 
+目录搜索 `query` 必填，最多 128 个字符。NFC 归一化并裁剪首尾 Unicode White_Space 后至少含一个非空白标量，允许单字查询。空查询返回 `422 schema_violation`。服务端仍须限制分页和查询频率。`public_locator` 仅为非权威提示，须用 URI 解析器验证绝对 HTTPS 地址、合法非空主机、无用户信息和片段、无控制字符，显式端口为 1 至 65535。非法值返回 422。实际出站访问还须执行 API 约定 §11.2。
+
 ### 8.10 防枚举
 
 隐藏、过期、未确认与不存在必须保持同形。

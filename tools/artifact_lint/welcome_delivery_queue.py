@@ -203,12 +203,12 @@ def check_welcome_delivery_queue(lint: Lint):
         lint.fail(FIXTURE, "queue fixture must be an object")
         return
     cases = data.get("cases", [])
-    names = [c["name"] for c in cases]
+    names = [c["case_id"] for c in cases]
     if data.get("covers_vectors") != [VECTOR] or sorted(names) != sorted(SCENARIOS):
         lint.fail(FIXTURE, "missing or duplicate recipient queue scenario or vector binding")
     for case in cases:
         if not case.get("steps"):
-            lint.fail(FIXTURE, f"{case['name']}: missing transition transcript")
+            lint.fail(FIXTURE, f"{case['case_id']}: missing transition transcript")
             continue
         queue = Queue(case, data["objects"])
         for index, step in enumerate(case["steps"], 1):
@@ -217,5 +217,5 @@ def check_welcome_delivery_queue(lint: Lint):
                 if actual != step["expect"]:
                     raise ValueError(f"expected {step['expect']!r}, got {actual!r}")
             except (KeyError, IndexError, ValueError, TypeError) as exc:
-                lint.fail(FIXTURE, f"{case['name']} step {index} ({step['action']}): {exc}")
+                lint.fail(FIXTURE, f"{case['case_id']} step {index} ({step['action']}): {exc}")
                 break

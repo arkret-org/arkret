@@ -14,6 +14,7 @@
   ],
   "semantic_cases": [
     {
+      "case_id": "semantic_cases_missing_route_accepts_and_freezes_complete_target_set",
       "name": "missing_route_accepts_and_freezes_complete_target_set",
       "given": "one locally authored Realm Event passes admission and one distinct authorized recipient service has no verified route",
       "action": "commit the Event",
@@ -27,6 +28,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_any_target_or_intent_write_failure_rolls_back_everything",
       "name": "any_target_or_intent_write_failure_rolls_back_everything",
       "given": "a local Event has two distinct authorized target services",
       "action": "fault-inject failure while writing the second target or intent",
@@ -38,6 +40,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_restart_preserves_pending_route_without_attempt_budget_expiry",
       "name": "restart_preserves_pending_route_without_attempt_budget_expiry",
       "given": "one pending_route intent whose frozen authority remains current",
       "action": "exceed the operational alert threshold, evict caches and restart repeatedly",
@@ -49,6 +52,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_route_recovery_delivers_idempotently",
       "name": "route_recovery_delivers_idempotently",
       "given": "a durable pending_route intent and unchanged exact frozen joined-member ActorId routing authority",
       "action": "install a valid current service route and run the dispatcher",
@@ -61,6 +65,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_authority_loss_cancels_before_send_and_rejoin_does_not_revive",
       "name": "authority_loss_cancels_before_send_and_rejoin_does_not_revive",
       "given": "all frozen exact joined-member ActorId witnesses for a pending target have left, been banned or been replaced by a different ActorId",
       "action": "make a route available, run the dispatcher, then join the same member or service again at a later committed stream position",
@@ -73,6 +78,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_one_shared_service_remains_authorized_while_any_frozen_witness_is_current",
       "name": "one_shared_service_remains_authorized_while_any_frozen_witness_is_current",
       "given": "two frozen joined members map to one distinct recipient service",
       "action": "one member leaves while the other exact witness remains current",
@@ -84,6 +90,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_unchanged_route_projection_cannot_preserve_lost_membership_authority",
       "name": "unchanged_route_projection_cannot_preserve_lost_membership_authority",
       "given": "every frozen member tuple is no longer effective joined, but each immutable ActorId still projects to the frozen service and that service has a reachable verified endpoint",
       "action": "run the dispatcher after route recovery",
@@ -95,6 +102,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_partial_conditions_from_different_member_witnesses_cannot_be_combined",
       "name": "partial_conditions_from_different_member_witnesses_cannot_be_combined",
       "given": "two frozen member tuples share a service; one ActorId is joined only under a new membership Event and the other frozen membership Event belongs to an ActorId that is no longer joined",
       "action": "run the dispatcher in that accepted view",
@@ -106,6 +114,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_same_service_endpoint_update_preserves_frozen_authority_and_idempotency",
       "name": "same_service_endpoint_update_preserves_frozen_authority_and_idempotency",
       "given": "a complete frozen member tuple remains current and the same target service DID publishes a verified successor route with a different endpoint",
       "action": "refresh the route and run the dispatcher",
@@ -117,6 +126,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_authorized_status_read_is_complete_and_topology_redacted",
       "name": "authorized_status_read_is_complete_and_topology_redacted",
       "given": "a caller can read the Event but can read only one of two contributing joined-member ActorIds",
       "action": "GET ak.self.committed_event.delivery_status.resource.get.v1",
@@ -129,6 +139,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_offline_target_does_not_block_later_realm_authorship",
       "name": "offline_target_does_not_block_later_realm_authorship",
       "given": "one target remains pending_route for a long period while its authority remains current",
       "action": "members author and admit additional Realm Events",

@@ -234,12 +234,12 @@ def check_agent_session_content(lint: Lint) -> None:
     if fixture.get('vector_id') != VECTOR or fixture.get('registry_ref') != 'registry/owned-agent-authority-registry.json#/session_content_authority_contract':
         lint.fail(fixture_path, 'Agent session fixture must bind the canonical authority contract and vector')
     cases = fixture.get('cases', [])
-    names = [case.get('name') for case in cases]
+    names = [case.get('case_id') for case in cases]
     if len(names) != len(set(names)) or set(names) != REQUIRED_CASES or set(fixture.get('required_case_names', [])) != REQUIRED_CASES:
         lint.fail(fixture_path, 'Agent session fixture must retain every distinct source, scope, replay and bootstrap boundary')
     defaults = fixture.get('defaults', {})
     for case in cases:
-        if case.get('name') == 'participation_current_denied':
+        if case.get('case_id') == 'participation_current_denied':
             expected = {
                 'phase': 'payload', 'action': 'ak.message.create',
                 'participation_allows': False,
@@ -248,7 +248,7 @@ def check_agent_session_content(lint: Lint) -> None:
             }
             if case.get('input') != expected:
                 lint.fail(fixture_path, 'Participation refusal must bind a granted reply action, not membership reading')
-        if case.get('name') == 'approval_missing':
+        if case.get('case_id') == 'approval_missing':
             expected = {
                 'phase': 'payload', 'action': 'ak.message.create',
                 'approval_allows': False,
@@ -257,8 +257,8 @@ def check_agent_session_content(lint: Lint) -> None:
             }
             if case.get('input') != expected:
                 lint.fail(fixture_path, 'Payload approval refusal must bind a granted action with a registered confirmation carrier')
-        if case.get('name') in ('condition_not_satisfied', 'quota_exhausted'):
-            gate = 'conditions_allow' if case['name'] == 'condition_not_satisfied' else 'quota_available'
+        if case.get('case_id') in ('condition_not_satisfied', 'quota_exhausted'):
+            gate = 'conditions_allow' if case['case_id'] == 'condition_not_satisfied' else 'quota_available'
             expected = {
                 'phase': 'payload', 'action': 'ak.message.create', gate: False,
                 'paths': [{'kind': 'capability_grant', 'actions': ['ak.message.create'],
@@ -271,7 +271,7 @@ def check_agent_session_content(lint: Lint) -> None:
         except (KeyError, TypeError):
             actual = 'invalid_case'
         if case.get('expected') != actual:
-            lint.fail(fixture_path, f"Agent session content decision drift: {case.get('name')}: {actual}")
+            lint.fail(fixture_path, f"Agent session content decision drift: {case.get('case_id')}: {actual}")
     schemas = load_json(lint, ARTIFACTS / 'schemas/service-operation-dtos.schema.json')['$defs']
     refresh = schemas['AgentSessionGrantRefreshRequestBody']
     if refresh.get('additionalProperties') is not False or {'requested_scope', 'agent_scope_request'} & set(refresh.get('properties', {})):

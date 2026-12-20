@@ -6,16 +6,12 @@
   "type": "object",
   "required": [
     "schema",
-    "updated_at",
-    "quarantine_entries"
+    "quarantine_entries",
+    "updated_at"
   ],
   "properties": {
     "schema": {
       "const": "ak.schema.holder_quarantine.v1"
-    },
-    "updated_at": {
-      "$ref": "./time.schema.json#/$defs/timestamp",
-      "description": "Instant of the accepted Station CAS write that produced this value."
     },
     "quarantine_entries": {
       "type": "array",
@@ -28,6 +24,10 @@
     "last_invalidation": {
       "$ref": "#/$defs/consent_revoke_invalidation",
       "description": "Optional diagnostic for the latest accepted consent-revoke invalidation. It is holder-private and never disclosed to the requester."
+    },
+    "updated_at": {
+      "$ref": "./time.schema.json#/$defs/timestamp",
+      "description": "Instant of the accepted Station CAS write that produced this value."
     }
   },
   "$defs": {
@@ -213,8 +213,8 @@
         "reason_code",
         "peer_actor_id",
         "consent_scope",
-        "revoked_at",
-        "removed_entry_count"
+        "removed_entry_count",
+        "revoked_at"
       ],
       "properties": {
         "reason_code": {
@@ -226,14 +226,14 @@
         "consent_scope": {
           "const": "invite"
         },
-        "revoked_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        },
         "removed_entry_count": {
           "type": "integer",
           "minimum": 1,
           "maximum": 200,
           "x-arkret-member-role": "count"
+        },
+        "revoked_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
         }
       },
       "additionalProperties": false,

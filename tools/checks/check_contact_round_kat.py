@@ -78,7 +78,7 @@ def signed_fact(body: dict, method: str, created_at: str, family: str) -> dict:
 
 def rebuild_producer_vectors(fixture: dict) -> None:
     """Derive every dependent byte from fixed public conformance inputs."""
-    cases = {case["name"]: case for case in fixture["cases"]}
+    cases = {case["case_id"]: case for case in fixture["cases"]}
     pair = cases["normal"]["contact_round"]["sorted_pair_member_ids"]
     peers = [{"kind": "human", "account_id": member["account_id"]} for member in pair]
     request_refs = [row["request_event_id"] for row in cases["glare"]["contact_round"]["requests"]]
@@ -91,7 +91,7 @@ def rebuild_producer_vectors(fixture: dict) -> None:
         station = TEST_DIDS[pair[index]["account_id"]["station_id"]]
         principal = TEST_DIDS[pair[index]["account_id"]["principal_id"]]
         core = {
-            "trust_domain_id": "ak:trust_domain:fixture", "holder": peers[index], "peer": peers[1-index], "version": 1,
+            "trust_domain_id": "ak:trust_domain:fixture", "holder": peers[index], "peer": peers[1-index], "revision": 1,
             "request_event_id": event_id,
             "producer_signer": {"verification_method": principal + "#device-fixture", "public_key_base64url": TEST_PUBLIC_KEY},
             "accepted_at": at, "issuer_id": pair[index]["account_id"]["station_id"],
@@ -118,19 +118,19 @@ def rebuild_producer_vectors(fixture: dict) -> None:
     method = receipts[1]["signature"]["verification_method"]
     bodies = [
         ("normal_response_acceptance_receipt", {
-            "trust_domain_id": "ak:trust_domain:fixture", "version": 2, "predecessor_event_id": reject_ref,
+            "trust_domain_id": "ak:trust_domain:fixture", "revision": 2, "predecessor_event_id": reject_ref,
             "contact_round_id": round_id, "request_receipt": receipts[0], "response_event_id": response_ref,
             "producer_signer": producer, "outgoing_slot_absence_digest": absence["expected_digest"],
             "accepted_at": at, "issuer_id": receipts[1]["core"]["issuer_id"],
         }),
         ("reject_acceptance_receipt", {
-            "trust_domain_id": "ak:trust_domain:fixture", "version": 1,
+            "trust_domain_id": "ak:trust_domain:fixture", "revision": 1,
             "request_receipt": receipts[0], "reject_event_id": reject_ref, "producer_signer": producer,
             "accepted_at": at, "issuer_id": receipts[1]["core"]["issuer_id"],
         }),
         ("contact_lineage", {
             "trust_domain_id": "ak:trust_domain:fixture", "accepted_at": at,
-            "contact_round_id": round_id, "issuer": peers[1], "peer": peers[0], "version": 2, "predecessor_event_id": reject_ref,
+            "contact_round_id": round_id, "issuer": peers[1], "peer": peers[0], "revision": 2, "predecessor_event_id": reject_ref,
             "event_id": response_ref, "producer_signer": producer, "granted_to_peer_scopes": ["direct_message"],
         }),
     ]
@@ -488,7 +488,7 @@ def main() -> int:
         raise SystemExit("outgoing-slot-absence round id is not the normal-round KAT result")
     if members != round_members.get("normal"):
         raise SystemExit("outgoing-slot-absence pair is not the normal-round KAT pair")
-    if transcript["version"] < 1 or transcript["outgoing_request_state"] != "absent":
+    if transcript["revision"] < 1 or transcript["outgoing_request_state"] != "absent":
         raise SystemExit("outgoing-slot-absence state is invalid")
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z", transcript["observed_at"]):
         raise SystemExit("outgoing-slot-absence observed_at is not canonical milliseconds")
@@ -507,7 +507,7 @@ def main() -> int:
         "null_outgoing_request_state",
         "swapped_pair",
         "wrong_contact_round_id",
-        "stale_operation_version",
+        "stale_operation_revision",
         "non_canonical_json",
     }
     if set(absence.get("negative_cases", [])) != expected_negatives:
@@ -525,8 +525,8 @@ def main() -> int:
             value["sorted_pair_member_ids"].reverse()
         elif name == "wrong_contact_round_id":
             value["contact_round_id"] = "sha256:" + "0" * 64
-        elif name == "stale_operation_version":
-            value["version"] = value["version"] - 1
+        elif name == "stale_operation_revision":
+            value["revision"] = value["revision"] - 1
         mutations[name] = value
     for name, value in mutations.items():
         if isinstance(value, dict) and set(value) == set(required):

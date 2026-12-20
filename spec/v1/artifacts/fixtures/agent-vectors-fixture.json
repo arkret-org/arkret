@@ -18,6 +18,7 @@
   ],
   "schema_validation_cases": [
     {
+      "case_id": "agent_provision_rejects_intermediate_allocation",
       "name": "agent_provision_rejects_intermediate_allocation",
       "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_provision_response_body",
       "expect_valid": false,
@@ -36,6 +37,7 @@
       "first_expected_error": "contains:'principal_control_realm_id' is a required property"
     },
     {
+      "case_id": "agent_provision_rejects_intermediate_pcr",
       "name": "agent_provision_rejects_intermediate_pcr",
       "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_provision_response_body",
       "expect_valid": false,
@@ -55,6 +57,7 @@
       "first_expected_error": "contains:'agent_account_id' is a required property"
     },
     {
+      "case_id": "agent_provision_rejects_partial_commit",
       "name": "agent_provision_rejects_partial_commit",
       "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_provision_response_body",
       "expect_valid": false,
@@ -73,6 +76,7 @@
       "first_expected_error": "contains:'agent_account_id' is a required property"
     },
     {
+      "case_id": "agent_provision_accepted_genesis_completes_without_pairing",
       "name": "agent_provision_accepted_genesis_completes_without_pairing",
       "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_provision_response_body",
       "expect_valid": true,
@@ -99,6 +103,7 @@
       }
     },
     {
+      "case_id": "agent_provision_payload_single_event_valid",
       "name": "agent_provision_payload_single_event_valid",
       "schema_ref": "schemas/agent-provision.schema.json",
       "expect_valid": true,
@@ -115,6 +120,7 @@
       }
     },
     {
+      "case_id": "agent_provision_payload_rejects_nested_proof",
       "name": "agent_provision_payload_rejects_nested_proof",
       "schema_ref": "schemas/agent-provision.schema.json",
       "expect_valid": false,
@@ -133,6 +139,7 @@
       }
     },
     {
+      "case_id": "agent_readiness_closed_blockers_valid",
       "name": "agent_readiness_closed_blockers_valid",
       "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_readiness",
       "expect_valid": true,
@@ -144,6 +151,7 @@
       }
     },
     {
+      "case_id": "agent_presence_requires_expiry_and_refresh",
       "name": "agent_presence_requires_expiry_and_refresh",
       "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_presence",
       "expect_valid": false,
@@ -153,6 +161,7 @@
       }
     },
     {
+      "case_id": "generic_agent_projection_rejects_runtime_state_fourth_axis",
       "name": "generic_agent_projection_rejects_runtime_state_fourth_axis",
       "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_projection",
       "expect_valid": false,
@@ -176,6 +185,7 @@
       }
     },
     {
+      "case_id": "generic_key_state_rejects_status_and_runtime_state",
       "name": "generic_key_state_rejects_status_and_runtime_state",
       "schema_ref": "schemas/agent-operations.schema.json#/$defs/key_state",
       "expect_valid": false,
@@ -204,6 +214,7 @@
       }
     },
     {
+      "case_id": "target_bound_runtime_key_claim",
       "name": "target_bound_runtime_key_claim",
       "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_key_claim",
       "expect_valid": true,
@@ -231,6 +242,7 @@
       }
     },
     {
+      "case_id": "runtime_claim_rejects_key_id",
       "name": "runtime_claim_rejects_key_id",
       "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_key_claim",
       "expect_valid": false,
@@ -260,6 +272,7 @@
       }
     },
     {
+      "case_id": "runtime_claim_requires_target_account",
       "name": "runtime_claim_requires_target_account",
       "schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_key_claim",
       "expect_valid": false,
@@ -286,6 +299,7 @@
   ],
   "cases": [
     {
+      "case_id": "agent_provision",
       "name": "agent_provision",
       "vector_id": "ak.vector.agent.provision.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_provision_vector",
@@ -334,6 +348,7 @@
       }
     },
     {
+      "case_id": "agent_pcr_genesis_forward_declaration",
       "name": "agent_pcr_genesis_forward_declaration",
       "vector_id": "ak.vector.agent.pcr_genesis_declaration.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_pcr_genesis_declaration_vector",
@@ -361,6 +376,7 @@
       ]
     },
     {
+      "case_id": "agent_pcr_genesis_same_batch_rejected",
       "name": "agent_pcr_genesis_same_batch_rejected",
       "vector_id": "ak.vector.agent.pcr_genesis_declaration.v1",
       "submission": "a raw JSON object with an events array containing controller-signed ak.agent.provision and its frozen agent_control create, sent as the body of ak.self.events.command.submit.v1",
@@ -377,6 +393,7 @@
       ]
     },
     {
+      "case_id": "agent_pcr_genesis_without_declaration_rejected",
       "name": "agent_pcr_genesis_without_declaration_rejected",
       "vector_id": "ak.vector.agent.pcr_genesis_declaration.v1",
       "submission": "agent_control ak.realm.create whose retyped event_id no accepted ak.agent.provision declares",
@@ -388,6 +405,7 @@
       }
     },
     {
+      "case_id": "two_provisions_declaring_one_realm_id_rejected",
       "name": "two_provisions_declaring_one_realm_id_rejected",
       "vector_id": "ak.vector.agent.pcr_genesis_declaration.v1",
       "submission": "second ak.agent.provision declaring an already claimed principal_control_realm_id",
@@ -403,6 +421,7 @@
       }
     },
     {
+      "case_id": "agent_requested_scope_privacy",
       "name": "agent_requested_scope_privacy",
       "vector_id": "ak.vector.agent.requested_scope_privacy.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_requested_scope_privacy_vector",
@@ -456,6 +475,7 @@
       ]
     },
     {
+      "case_id": "agent_pcr_separation",
       "name": "agent_pcr_separation",
       "vector_id": "ak.vector.agent.pcr_separation.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_pcr_separation_vector",
@@ -471,6 +491,7 @@
       ]
     },
     {
+      "case_id": "agent_longevity_no_expiry",
       "name": "agent_longevity_no_expiry",
       "vector_id": "ak.vector.agent.longevity_no_expiry.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_longevity_no_expiry_vector",
@@ -486,6 +507,7 @@
       ]
     },
     {
+      "case_id": "agent_controller_lifecycle",
       "name": "agent_controller_lifecycle",
       "vector_id": "ak.vector.agent.controller_lifecycle.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_controller_lifecycle_vector",
@@ -501,6 +523,7 @@
       ]
     },
     {
+      "case_id": "agent_act_on_behalf",
       "name": "agent_act_on_behalf",
       "vector_id": "ak.vector.agent.acting_on_behalf_allowed.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_act_on_behalf_vector",
@@ -512,6 +535,7 @@
       ]
     },
     {
+      "case_id": "agent_session_grant_replay",
       "name": "agent_session_grant_replay",
       "vector_id": "ak.vector.agent.session_grant.replay.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_session_grant_replay_vector",
@@ -523,6 +547,7 @@
       ]
     },
     {
+      "case_id": "agent_human_approval_required",
       "name": "agent_human_approval_required",
       "vector_id": "ak.vector.agent_auth.human_approval_required.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_human_approval_required_vector",
@@ -557,6 +582,7 @@
       ]
     },
     {
+      "case_id": "agent_runtime_key_authorization",
       "name": "agent_runtime_key_authorization",
       "vector_id": "ak.vector.agent.runtime_key_authorization.v1",
       "runner": "cotest::conformance::agent_vectors::run_agent_runtime_key_authorization_vector",
@@ -892,11 +918,13 @@
     ],
     "cases": [
       {
+        "case_id": "membership_read_without_literal_grant",
         "name": "membership_read_without_literal_grant",
         "input": {},
         "expected": "allow"
       },
       {
+        "case_id": "membership_does_not_grant_write",
         "name": "membership_does_not_grant_write",
         "input": {
           "action": "ak.message.create"
@@ -904,6 +932,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "literal_write_grant",
         "name": "literal_write_grant",
         "input": {
           "action": "ak.message.create",
@@ -924,6 +953,7 @@
         "expected": "allow"
       },
       {
+        "case_id": "direct_read_without_realm_grant",
         "name": "direct_read_without_realm_grant",
         "input": {
           "paths": [
@@ -946,6 +976,7 @@
         "expected": "allow"
       },
       {
+        "case_id": "direct_registered_write_authority",
         "name": "direct_registered_write_authority",
         "input": {
           "action": "ak.message.create",
@@ -967,6 +998,7 @@
         "expected": "allow"
       },
       {
+        "case_id": "direct_wrong_participant_binding",
         "name": "direct_wrong_participant_binding",
         "input": {
           "same_account_scope": false,
@@ -988,6 +1020,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "sidecar_read_without_literal_grant",
         "name": "sidecar_read_without_literal_grant",
         "input": {
           "paths": [
@@ -1008,6 +1041,7 @@
         "expected": "allow"
       },
       {
+        "case_id": "sidecar_read_does_not_grant_write",
         "name": "sidecar_read_does_not_grant_write",
         "input": {
           "action": "ak.message.create",
@@ -1029,6 +1063,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "provision_only_is_not_authority",
         "name": "provision_only_is_not_authority",
         "input": {
           "paths": []
@@ -1036,6 +1071,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "participation_only_is_not_authority",
         "name": "participation_only_is_not_authority",
         "input": {
           "paths": [
@@ -1055,6 +1091,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "accountability_only_is_not_authority",
         "name": "accountability_only_is_not_authority",
         "input": {
           "paths": [
@@ -1074,6 +1111,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "service_only_session",
         "name": "service_only_session",
         "input": {
           "action": "service_operation",
@@ -1085,6 +1123,7 @@
         "expected": "allow"
       },
       {
+        "case_id": "fresh_issue_after_service_session",
         "name": "fresh_issue_after_service_session",
         "input": {
           "session_allows": false,
@@ -1093,6 +1132,7 @@
         "expected": "allow"
       },
       {
+        "case_id": "issue_pending_mls_is_only_ceiling",
         "name": "issue_pending_mls_is_only_ceiling",
         "input": {
           "mls_ready": false,
@@ -1115,6 +1155,7 @@
         "expected": "allow"
       },
       {
+        "case_id": "refresh_preserves_existing_ceiling",
         "name": "refresh_preserves_existing_ceiling",
         "input": {
           "phase": "refresh"
@@ -1122,6 +1163,7 @@
         "expected": "allow"
       },
       {
+        "case_id": "refresh_rejects_scope_expansion",
         "name": "refresh_rejects_scope_expansion",
         "input": {
           "phase": "refresh",
@@ -1130,6 +1172,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "refresh_rejects_scope_request_field",
         "name": "refresh_rejects_scope_request_field",
         "input": {
           "phase": "refresh",
@@ -1138,6 +1181,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "refresh_current_authority_lost",
         "name": "refresh_current_authority_lost",
         "input": {
           "phase": "refresh",
@@ -1146,6 +1190,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "exact_issue_replay_unchanged",
         "name": "exact_issue_replay_unchanged",
         "input": {
           "replay_state": "active_exact",
@@ -1154,6 +1199,7 @@
         "expected": "reuse_original"
       },
       {
+        "case_id": "terminal_issue_replay",
         "name": "terminal_issue_replay",
         "input": {
           "replay_state": "terminal_exact"
@@ -1161,6 +1207,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "conflicting_issue_replay",
         "name": "conflicting_issue_replay",
         "input": {
           "replay_state": "conflict"
@@ -1168,6 +1215,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "bootstrap_desired_not_yet_effective",
         "name": "bootstrap_desired_not_yet_effective",
         "input": {
           "phase": "bootstrap",
@@ -1191,6 +1239,7 @@
         "expected": "allow"
       },
       {
+        "case_id": "bootstrap_wrong_endpoint",
         "name": "bootstrap_wrong_endpoint",
         "input": {
           "phase": "bootstrap",
@@ -1214,6 +1263,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "bootstrap_missing_add_welcome_claim_lineage",
         "name": "bootstrap_missing_add_welcome_claim_lineage",
         "input": {
           "phase": "bootstrap",
@@ -1236,6 +1286,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "desired_cannot_read_payload",
         "name": "desired_cannot_read_payload",
         "input": {
           "phase": "payload",
@@ -1258,6 +1309,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "effective_sidecar_payload",
         "name": "effective_sidecar_payload",
         "input": {
           "phase": "payload",
@@ -1279,6 +1331,7 @@
         "expected": "allow"
       },
       {
+        "case_id": "wrong_sidecar_binding",
         "name": "wrong_sidecar_binding",
         "input": {
           "phase": "payload",
@@ -1301,6 +1354,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "queued_welcome_after_desired_revoke",
         "name": "queued_welcome_after_desired_revoke",
         "input": {
           "phase": "bootstrap",
@@ -1323,6 +1377,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "future_epoch_material_after_desired_revoke",
         "name": "future_epoch_material_after_desired_revoke",
         "input": {
           "phase": "future_material",
@@ -1345,6 +1400,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "valid_future_epoch_material",
         "name": "valid_future_epoch_material",
         "input": {
           "phase": "future_material",
@@ -1366,6 +1422,7 @@
         "expected": "allow"
       },
       {
+        "case_id": "cross_authority_source_unregistered",
         "name": "cross_authority_source_unregistered",
         "input": {
           "source_supply_verified": false
@@ -1373,11 +1430,13 @@
         "expected": "deny"
       },
       {
+        "case_id": "no_policy_with_complete_current_evidence",
         "name": "no_policy_with_complete_current_evidence",
         "input": {},
         "expected": "allow"
       },
       {
+        "case_id": "policy_unknown_is_not_absent",
         "name": "policy_unknown_is_not_absent",
         "input": {
           "policy_state": "unknown"
@@ -1385,6 +1444,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "explicit_policy_allow",
         "name": "explicit_policy_allow",
         "input": {
           "policy_state": "allow"
@@ -1392,6 +1452,7 @@
         "expected": "allow"
       },
       {
+        "case_id": "policy_deny",
         "name": "policy_deny",
         "input": {
           "policy_state": "deny"
@@ -1399,6 +1460,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "action_resource_cannot_be_spliced",
         "name": "action_resource_cannot_be_spliced",
         "input": {
           "action": "ak.message.create",
@@ -1430,6 +1492,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "unsafe_flat_cross_product",
         "name": "unsafe_flat_cross_product",
         "input": {
           "flat_encoding_safe": false
@@ -1437,6 +1500,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "one_complete_path_among_alternatives",
         "name": "one_complete_path_among_alternatives",
         "input": {
           "paths": [
@@ -1467,6 +1531,7 @@
         "expected": "allow"
       },
       {
+        "case_id": "revoked_grant_path_cannot_restore",
         "name": "revoked_grant_path_cannot_restore",
         "input": {
           "paths": [
@@ -1486,6 +1551,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "revoked_literal_read_does_not_erase_membership",
         "name": "revoked_literal_read_does_not_erase_membership",
         "input": {
           "paths": [
@@ -1516,6 +1582,7 @@
         "expected": "allow"
       },
       {
+        "case_id": "birth_scope_omits_content_but_new_key_explicitly_allows",
         "name": "birth_scope_omits_content_but_new_key_explicitly_allows",
         "input": {
           "birth_scope_contains_action": false,
@@ -1524,6 +1591,7 @@
         "expected": "allow"
       },
       {
+        "case_id": "key_omits_content",
         "name": "key_omits_content",
         "input": {
           "key_allows": false
@@ -1531,6 +1599,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "request_omits_content",
         "name": "request_omits_content",
         "input": {
           "request_allows": false
@@ -1538,6 +1607,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "content_selector_missing",
         "name": "content_selector_missing",
         "input": {
           "content_selector_present": false
@@ -1545,6 +1615,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "runtime_mandatory_floor_missing",
         "name": "runtime_mandatory_floor_missing",
         "input": {
           "runtime_floor_complete": false
@@ -1552,6 +1623,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "issuer_proof_invalid",
         "name": "issuer_proof_invalid",
         "input": {
           "proof_valid": false
@@ -1559,6 +1631,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "holder_authorization_replaced",
         "name": "holder_authorization_replaced",
         "input": {
           "holder_current": false
@@ -1566,6 +1639,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "source_stale_or_unknown",
         "name": "source_stale_or_unknown",
         "input": {
           "source_current": false
@@ -1573,6 +1647,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "ordinary_controller_read_revoked",
         "name": "ordinary_controller_read_revoked",
         "input": {
           "controller_allows": false
@@ -1580,6 +1655,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "management_read_denied",
         "name": "management_read_denied",
         "input": {
           "management_allows": false
@@ -1587,6 +1663,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "global_deny_overrides_complete_allow",
         "name": "global_deny_overrides_complete_allow",
         "input": {
           "global_deny": true
@@ -1594,6 +1671,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "session_service_only_cannot_read",
         "name": "session_service_only_cannot_read",
         "input": {
           "phase": "payload",
@@ -1602,6 +1680,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "history_not_visible",
         "name": "history_not_visible",
         "input": {
           "phase": "payload",
@@ -1610,6 +1689,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "participation_current_denied",
         "name": "participation_current_denied",
         "input": {
           "phase": "payload",
@@ -1632,6 +1712,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "condition_not_satisfied",
         "name": "condition_not_satisfied",
         "input": {
           "phase": "payload",
@@ -1654,6 +1735,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "quota_exhausted",
         "name": "quota_exhausted",
         "input": {
           "phase": "payload",
@@ -1676,6 +1758,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "approval_missing",
         "name": "approval_missing",
         "input": {
           "phase": "payload",
@@ -1698,6 +1781,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "mls_not_ready_for_payload",
         "name": "mls_not_ready_for_payload",
         "input": {
           "phase": "payload",
@@ -1706,6 +1790,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "direct_authority_cannot_read_ordinary_realm",
         "name": "direct_authority_cannot_read_ordinary_realm",
         "input": {
           "paths": [
@@ -1725,6 +1810,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "realm_grant_cannot_replace_sidecar_authority",
         "name": "realm_grant_cannot_replace_sidecar_authority",
         "input": {
           "resource_profile": "sidecar",
@@ -1745,6 +1831,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "realm_membership_cannot_replace_direct_participant",
         "name": "realm_membership_cannot_replace_direct_participant",
         "input": {
           "resource_profile": "direct"
@@ -1752,6 +1839,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "direct_verified_interval_without_origin_poll",
         "name": "direct_verified_interval_without_origin_poll",
         "input": {
           "resource_profile": "direct",
@@ -1773,6 +1861,7 @@
         "expected": "allow"
       },
       {
+        "case_id": "sidecar_explicit_write_grant",
         "name": "sidecar_explicit_write_grant",
         "input": {
           "resource_profile": "sidecar",
@@ -1795,6 +1884,7 @@
         "expected": "allow"
       },
       {
+        "case_id": "sidecar_write_grant_without_effective",
         "name": "sidecar_write_grant_without_effective",
         "input": {
           "resource_profile": "sidecar",
@@ -1818,6 +1908,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "sidecar_write_grant_after_desired_loss",
         "name": "sidecar_write_grant_after_desired_loss",
         "input": {
           "resource_profile": "sidecar",
@@ -1841,6 +1932,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "sidecar_material_not_a_write_grant_operation",
         "name": "sidecar_material_not_a_write_grant_operation",
         "input": {
           "resource_profile": "sidecar",
@@ -1863,6 +1955,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "project_grant_cannot_authorize_private_reply",
         "name": "project_grant_cannot_authorize_private_reply",
         "input": {
           "resource_profile": "sidecar",
@@ -1885,6 +1978,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "plaintext_confirm_readonly",
         "name": "plaintext_confirm_readonly",
         "input": {
           "resource_profile": "sidecar",
@@ -1912,6 +2006,7 @@
         "expected": "allow"
       },
       {
+        "case_id": "plaintext_confirm_old_reference",
         "name": "plaintext_confirm_old_reference",
         "input": {
           "resource_profile": "sidecar",
@@ -1940,6 +2035,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "plaintext_confirm_key_missing",
         "name": "plaintext_confirm_key_missing",
         "input": {
           "resource_profile": "sidecar",
@@ -1968,6 +2064,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "plaintext_confirm_after_upgrade",
         "name": "plaintext_confirm_after_upgrade",
         "input": {
           "resource_profile": "sidecar",
@@ -1995,6 +2092,7 @@
         "expected": "deny"
       },
       {
+        "case_id": "plaintext_first_read",
         "name": "plaintext_first_read",
         "input": {
           "resource_profile": "sidecar",
@@ -2018,6 +2116,7 @@
         "expected": "allow"
       },
       {
+        "case_id": "plaintext_read_before_confirmation",
         "name": "plaintext_read_before_confirmation",
         "input": {
           "resource_profile": "sidecar",

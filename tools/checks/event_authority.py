@@ -128,7 +128,7 @@ def check_relation(kind, p, cut):
 def check_contact(event, row):
     p, actor = event["payload"], event["actor_id"]
     require(row["peer"] == p["peer"] and p["peer"]["account_id"] != actor["account_id"]
-            and row["version"] + 1 == p["version"] and row["trust_domain"] == p["trust_domain_id"], "contact")
+            and row["revision"] + 1 == p["revision"] and row["trust_domain"] == p["trust_domain_id"], "contact")
     if "predecessor_event_id" in p:
         require(row["head"] == p["predecessor_event_id"]
                 and row["round_id"] == p["initial_contact_round_id"] == p["contact_round_id"], "contact head")
@@ -220,7 +220,7 @@ def check_context(event, cut):
         require(cut["audience_revision"] == p["expected_audience_revision"] and cut["controller_actor"] == actor,
                 "sidecar revision")
     if kind == "ak.sidecar.context.attach":
-        require(p["source_context_ref"] == cut["context"] and p["version"] == cut["context_version"] + 1, "context")
+        require(p["source_context_ref"] == cut["context"] and p["revision"] == cut["context_revision"] + 1, "context")
     if kind == "ak.sidecar.exchange.control":
         require(cut["audience_revision"] == p["audience_revision"]
                 and cut["participant_digest"] == p["participant_authority_digest"], "sidecar audience")

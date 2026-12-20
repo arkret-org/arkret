@@ -471,8 +471,8 @@ effective_expires_at = min(global_allow_temporal.expires_at[]?)
 
 | 扁平名称 | Typed `constraint_kind` | `constraint_subkind` | 对应字段 |
 |----------|------------------------|----------|----------|
-| `expires_at` | `temporal` | — | `expires_at` |
 | `not_before` | `temporal` | — | `not_before` |
+| `expires_at` | `temporal` | — | `expires_at` |
 | `allowed_write_fields` | `field_access` | — | `allowed_write_fields` |
 | `denied_write_fields` | `field_access` | — | `denied_write_fields` |
 | `allowed_read_fields` | `field_access` | — | `allowed_read_fields`（读取面字段允许列表，见 [`constraint-schema.md` §4.3](./constraint-schema.md)） |

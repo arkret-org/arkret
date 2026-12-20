@@ -8,6 +8,7 @@
   "description": "Effect-aware three-state constraint evaluation over an exact actor/action/resource, with and without a separate unrestricted matching grant. Positive support is separate from unknown refusal.",
   "schema_validation_cases": [
     {
+      "case_id": "unknown_timezone_allow",
       "name": "unknown_timezone_allow",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -28,6 +29,7 @@
       "expected_with_unrestricted_grant": "Allowed"
     },
     {
+      "case_id": "unknown_timezone_deny",
       "name": "unknown_timezone_deny",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -48,6 +50,7 @@
       "expected_with_unrestricted_grant": "Denied"
     },
     {
+      "case_id": "unknown_timezone_quarantine",
       "name": "unknown_timezone_quarantine",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -68,6 +71,7 @@
       "expected_with_unrestricted_grant": "Quarantined"
     },
     {
+      "case_id": "unknown_timezone_require_review",
       "name": "unknown_timezone_require_review",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -88,6 +92,7 @@
       "expected_with_unrestricted_grant": "RequiresReview"
     },
     {
+      "case_id": "unsupported_frequency_allow",
       "name": "unsupported_frequency_allow",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -108,6 +113,7 @@
       "expected_with_unrestricted_grant": "Allowed"
     },
     {
+      "case_id": "unsupported_frequency_deny",
       "name": "unsupported_frequency_deny",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -128,6 +134,7 @@
       "expected_with_unrestricted_grant": "Denied"
     },
     {
+      "case_id": "unsupported_frequency_quarantine",
       "name": "unsupported_frequency_quarantine",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -148,6 +155,7 @@
       "expected_with_unrestricted_grant": "Quarantined"
     },
     {
+      "case_id": "unsupported_frequency_require_review",
       "name": "unsupported_frequency_require_review",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -168,6 +176,7 @@
       "expected_with_unrestricted_grant": "RequiresReview"
     },
     {
+      "case_id": "dst_gap_allow",
       "name": "dst_gap_allow",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -190,6 +199,7 @@
       "expected_with_unrestricted_grant": "Allowed"
     },
     {
+      "case_id": "dst_gap_deny",
       "name": "dst_gap_deny",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -212,6 +222,7 @@
       "expected_with_unrestricted_grant": "Denied"
     },
     {
+      "case_id": "dst_gap_quarantine",
       "name": "dst_gap_quarantine",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -234,6 +245,7 @@
       "expected_with_unrestricted_grant": "Quarantined"
     },
     {
+      "case_id": "dst_gap_require_review",
       "name": "dst_gap_require_review",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -256,6 +268,7 @@
       "expected_with_unrestricted_grant": "RequiresReview"
     },
     {
+      "case_id": "dst_ambiguity_allow",
       "name": "dst_ambiguity_allow",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -278,6 +291,7 @@
       "expected_with_unrestricted_grant": "Allowed"
     },
     {
+      "case_id": "dst_ambiguity_deny",
       "name": "dst_ambiguity_deny",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -300,6 +314,7 @@
       "expected_with_unrestricted_grant": "Denied"
     },
     {
+      "case_id": "dst_ambiguity_quarantine",
       "name": "dst_ambiguity_quarantine",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -322,6 +337,7 @@
       "expected_with_unrestricted_grant": "Quarantined"
     },
     {
+      "case_id": "dst_ambiguity_require_review",
       "name": "dst_ambiguity_require_review",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -344,6 +360,7 @@
       "expected_with_unrestricted_grant": "RequiresReview"
     },
     {
+      "case_id": "inside_window_allow",
       "name": "inside_window_allow",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -366,6 +383,7 @@
       "expected_with_unrestricted_grant": "Allowed"
     },
     {
+      "case_id": "inside_window_deny",
       "name": "inside_window_deny",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -388,6 +406,7 @@
       "expected_with_unrestricted_grant": "Denied"
     },
     {
+      "case_id": "inside_window_quarantine",
       "name": "inside_window_quarantine",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -410,6 +429,7 @@
       "expected_with_unrestricted_grant": "Quarantined"
     },
     {
+      "case_id": "inside_window_require_review",
       "name": "inside_window_require_review",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -432,6 +452,7 @@
       "expected_with_unrestricted_grant": "RequiresReview"
     },
     {
+      "case_id": "outside_window_allow",
       "name": "outside_window_allow",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -454,6 +475,7 @@
       "expected_with_unrestricted_grant": "Allowed"
     },
     {
+      "case_id": "outside_window_deny",
       "name": "outside_window_deny",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -476,6 +498,7 @@
       "expected_with_unrestricted_grant": "Allowed"
     },
     {
+      "case_id": "outside_window_quarantine",
       "name": "outside_window_quarantine",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -498,6 +521,7 @@
       "expected_with_unrestricted_grant": "Allowed"
     },
     {
+      "case_id": "outside_window_require_review",
       "name": "outside_window_require_review",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -520,6 +544,7 @@
       "expected_with_unrestricted_grant": "Allowed"
     },
     {
+      "case_id": "other_action_allow",
       "name": "other_action_allow",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -543,6 +568,7 @@
       "expected_with_unrestricted_grant": "Allowed"
     },
     {
+      "case_id": "other_action_deny",
       "name": "other_action_deny",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -566,6 +592,7 @@
       "expected_with_unrestricted_grant": "Allowed"
     },
     {
+      "case_id": "other_action_quarantine",
       "name": "other_action_quarantine",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -589,6 +616,7 @@
       "expected_with_unrestricted_grant": "Allowed"
     },
     {
+      "case_id": "other_action_require_review",
       "name": "other_action_require_review",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -612,6 +640,7 @@
       "expected_with_unrestricted_grant": "Allowed"
     },
     {
+      "case_id": "missing_target_allow",
       "name": "missing_target_allow",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -632,6 +661,7 @@
       "expected_with_unrestricted_grant": "Allowed"
     },
     {
+      "case_id": "missing_target_deny",
       "name": "missing_target_deny",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -652,6 +682,7 @@
       "expected_with_unrestricted_grant": "Denied"
     },
     {
+      "case_id": "missing_target_quarantine",
       "name": "missing_target_quarantine",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -672,6 +703,7 @@
       "expected_with_unrestricted_grant": "Quarantined"
     },
     {
+      "case_id": "missing_target_require_review",
       "name": "missing_target_require_review",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -692,6 +724,7 @@
       "expected_with_unrestricted_grant": "RequiresReview"
     },
     {
+      "case_id": "missing_condition_facts_allow",
       "name": "missing_condition_facts_allow",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -713,6 +746,7 @@
       "expected_with_unrestricted_grant": "Allowed"
     },
     {
+      "case_id": "missing_condition_facts_deny",
       "name": "missing_condition_facts_deny",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -734,6 +768,7 @@
       "expected_with_unrestricted_grant": "Denied"
     },
     {
+      "case_id": "missing_condition_facts_quarantine",
       "name": "missing_condition_facts_quarantine",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -755,6 +790,7 @@
       "expected_with_unrestricted_grant": "Quarantined"
     },
     {
+      "case_id": "missing_condition_facts_require_review",
       "name": "missing_condition_facts_require_review",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -776,6 +812,7 @@
       "expected_with_unrestricted_grant": "RequiresReview"
     },
     {
+      "case_id": "unsupported_extension_allow",
       "name": "unsupported_extension_allow",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -795,6 +832,7 @@
       "expected_with_unrestricted_grant": "Allowed"
     },
     {
+      "case_id": "unsupported_extension_deny",
       "name": "unsupported_extension_deny",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -814,6 +852,7 @@
       "expected_with_unrestricted_grant": "Denied"
     },
     {
+      "case_id": "unsupported_extension_quarantine",
       "name": "unsupported_extension_quarantine",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -833,6 +872,7 @@
       "expected_with_unrestricted_grant": "Quarantined"
     },
     {
+      "case_id": "unsupported_extension_require_review",
       "name": "unsupported_extension_require_review",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -852,6 +892,7 @@
       "expected_with_unrestricted_grant": "RequiresReview"
     },
     {
+      "case_id": "missing_session_facts_allow",
       "name": "missing_session_facts_allow",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -869,6 +910,7 @@
       "expected_with_unrestricted_grant": "Allowed"
     },
     {
+      "case_id": "missing_session_facts_deny",
       "name": "missing_session_facts_deny",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -886,6 +928,7 @@
       "expected_with_unrestricted_grant": "Denied"
     },
     {
+      "case_id": "missing_session_facts_quarantine",
       "name": "missing_session_facts_quarantine",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,
@@ -903,6 +946,7 @@
       "expected_with_unrestricted_grant": "Quarantined"
     },
     {
+      "case_id": "missing_session_facts_require_review",
       "name": "missing_session_facts_require_review",
       "schema_ref": "schemas/grant-constraint.schema.json",
       "expect_valid": true,

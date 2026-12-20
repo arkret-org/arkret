@@ -17,6 +17,7 @@
   ],
   "schema_validation_cases": [
     {
+      "case_id": "log_backed_witness_evidence_valid",
       "name": "log_backed_witness_evidence_valid",
       "schema_ref": "schemas/key-transparency.schema.json",
       "expect_valid": true,
@@ -66,6 +67,7 @@
       }
     },
     {
+      "case_id": "missing_consistency_proof_rejected",
       "name": "missing_consistency_proof_rejected",
       "schema_ref": "schemas/key-transparency.schema.json",
       "expect_valid": false,
@@ -110,6 +112,7 @@
       }
     },
     {
+      "case_id": "did_method_history_has_its_own_subject",
       "name": "did_method_history_has_its_own_subject",
       "schema_ref": "schemas/key-transparency.schema.json",
       "expect_valid": true,
@@ -156,6 +159,7 @@
       }
     },
     {
+      "case_id": "same_principal_wrong_station_fails_inclusion",
       "name": "same_principal_wrong_station_fails_inclusion",
       "schema_ref": "schemas/key-transparency.schema.json",
       "expect_valid": true,
@@ -206,6 +210,7 @@
       "expected_reason_code": "signature_invalid"
     },
     {
+      "case_id": "account_subject_without_station_is_closed",
       "name": "account_subject_without_station_is_closed",
       "schema_ref": "schemas/key-transparency.schema.json",
       "expect_valid": false,

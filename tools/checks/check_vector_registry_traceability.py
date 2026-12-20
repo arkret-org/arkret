@@ -33,6 +33,11 @@ from typing import Any
 from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[2]
+if __package__ in (None, ""):
+    sys.path.insert(0, str(ROOT))
+
+from tools.generators.lib.fixture_cases import case_groups
+
 ARTIFACTS = ROOT / "spec" / "v1" / "artifacts"
 VECTOR_REGISTRY = ARTIFACTS / "registry" / "vector-registry.json"
 FIXTURE_DIGESTS = ARTIFACTS / "reports" / "fixture-digests.json"
@@ -168,10 +173,16 @@ def runner_errors(fixtures: Path) -> list[str]:
         if not isinstance(kind, str) or kind not in branches:
             errors.append(f"{path.name}: missing or unknown runner.kind")
             continue
-        for case in doc.get("cases", []) if isinstance(doc.get("cases"), list) else []:
-            if not isinstance(case, dict) or "case_id" not in case:
+        for case in (row for _, rows in case_groups(doc) for row in rows):
+            if not isinstance(case, dict):
                 continue
-            case_id = case["case_id"]
+            case_id = case.get("case_id")
+            variants = case.get("variants", [])
+            if isinstance(variants, list):
+                variant_ids = [v.get("variant_id") for v in variants if isinstance(v, dict)]
+                if (any(not isinstance(key, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", key)
+                        for key in variant_ids) or len(set(variant_ids)) != len(variant_ids)):
+                    errors.append(f"{path.name}: invalid or duplicate variant_id in {case_id}")
             if not isinstance(case_id, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", case_id):
                 errors.append(f"{path.name}: invalid case_id {case_id!r}")
                 continue

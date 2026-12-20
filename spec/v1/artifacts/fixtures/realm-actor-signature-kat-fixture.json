@@ -10,6 +10,7 @@
   "description": "Real deterministic Ed25519 transcript KATs and schema-shaped hosts. Signature hosts do not claim native admission. Separate native_recovery vectors verify constructed SCID, predecessor hashes, pre-rotation, W3C eddsa-jcs-2022 proofs and witness signatures; no live resolver, governance trust or production SUT claim. Seeds are public test-only material. MLS claim handoff hosts verify distinct real signers with synthetic ledger digests, not an actual authority import.",
   "cases": [
     {
+      "case_id": "ak_realm_actor_creation_signature_v1",
       "context": "ak.realm_actor_creation_signature.v1",
       "unsigned_schema_ref": "schemas/realm-actor.schema.json#/$defs/creation_transcript",
       "test_seed_hex": "5050505050505050505050505050505050505050505050505050505050505050",
@@ -155,6 +156,7 @@
       }
     },
     {
+      "case_id": "ak_realm_actor_control_acceptance_signature_v1",
       "context": "ak.realm_actor_control_acceptance_signature.v1",
       "unsigned_schema_ref": "schemas/realm-actor.schema.json#/$defs/control_acceptance_transcript",
       "test_seed_hex": "5050505050505050505050505050505050505050505050505050505050505050",
@@ -275,6 +277,7 @@
       }
     },
     {
+      "case_id": "ak_realm_actor_manager_acceptance_signature_v1",
       "context": "ak.realm_actor_manager_acceptance_signature.v1",
       "unsigned_schema_ref": "schemas/realm-actor.schema.json#/$defs/manager_acceptance_transcript",
       "test_seed_hex": "0303030303030303030303030303030303030303030303030303030303030303",
@@ -531,6 +534,7 @@
       }
     },
     {
+      "case_id": "ak_realm_actor_material_signature_v1",
       "context": "ak.realm_actor_material_signature.v1",
       "unsigned_schema_ref": "schemas/realm-actor-material.schema.json#/$defs/realm_actor_material_signature_input",
       "test_seed_hex": "0404040404040404040404040404040404040404040404040404040404040404",
@@ -624,6 +628,7 @@
       }
     },
     {
+      "case_id": "ak_realm_actor_recovery_acceptance_signature_v1",
       "context": "ak.realm_actor_recovery_acceptance_signature.v1",
       "unsigned_schema_ref": "schemas/realm-actor.schema.json#/$defs/recovery_acceptance_transcript",
       "test_seed_hex": "0505050505050505050505050505050505050505050505050505050505050505",

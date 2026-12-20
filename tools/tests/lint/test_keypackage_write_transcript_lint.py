@@ -42,7 +42,7 @@ class KeyPackageWriteTranscriptLintTest(unittest.TestCase):
 
     @staticmethod
     def _case(fixture, name):
-        return next(case for case in fixture["cases"] if case["name"] == name)
+        return next(case for case in fixture["cases"] if case["case_id"] == name)
 
     @staticmethod
     def _resign(fixture, case) -> None:

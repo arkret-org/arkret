@@ -284,3 +284,5 @@ v1 明确不包含下列能力；它们是 non-goal / unsupported extension，�
 - 外部邮件邀请与 iTIP / iMIP。
 
 若产品目标需要其中任一项，MUST 新增独立 profile / schema / vector，MUST NOT 扩大当前字段的隐含语义。
+
+加密日程的 `ak.rsvp.set` 仍向服务端披露外层 `occurrence` 以定位单实例并归约当前态。该定位信息不得被当作解密回复的授权。

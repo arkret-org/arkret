@@ -20,6 +20,7 @@
   },
   "vectors": [
     {
+      "case_id": "vectors_ak_vector_authz_approval_signature_bytes_v1",
       "name": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "Grant-context approval over an already authored Event: the canonical branch of zh/authz/constraint-schema.md section 9.2. request_canonical_digest covers the complete Event including its producer proof.",
       "did_document_fragment": {
@@ -87,6 +88,7 @@
       }
     },
     {
+      "case_id": "vectors_ak_vector_authz_approval_signature_governance_context_v1",
       "name": "ak.vector.authz.approval_signature_governance_context.v1",
       "description": "Realm-governance-context approval over the same Event. The branch carries no grant_id and no governance configuration identifier: realm_id, action and approval_target already determine the requirement (zh/models/governance-objects.md section 3.5).",
       "did_document_fragment": {
@@ -154,6 +156,7 @@
       }
     },
     {
+      "case_id": "vectors_ak_vector_authz_approval_signature_operation_target_v1",
       "name": "ak.vector.authz.approval_signature_operation_target.v1",
       "description": "Grant-context approval over the registered operation target ak.self.events.command.submit.v1 for action ak.strand.create. request_canonical_digest covers the original typed RequestBody with approval_signatures omitted. capability-action-registry.json registers EventAdmissionSubmission.approval_signatures as a carrier reachable from this operation; v1 permits no operation target without such a carrier (zh/authz/constraint-schema.md section 9.2.5).",
       "did_document_fragment": {
@@ -348,6 +351,7 @@
   "negative_cases_vector_id": "ak.vector.authz.approval_signature_negative.v1",
   "negative_cases": [
     {
+      "case_id": "negative_cases_reject_substituted_request_canonical_digest",
       "name": "reject_substituted_request_canonical_digest",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "The approved Event body is replaced by another one: request_canonical_digest no longer names the bytes that were approved, so the retained signature does not verify.",
@@ -390,6 +394,7 @@
       "signature": "KMZjY7I1ReP6WNi3A054e91yKtD6etVJU9ionGXtvFrhykU2MdLNtYYLuwW3UkfoVzBM48HIr77yhttxlHqLDQ"
     },
     {
+      "case_id": "negative_cases_reject_substituted_event_id",
       "name": "reject_substituted_event_id",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "approval_target.event_id is repointed at a different Event. An approval is bound to one exact target, so it MUST NOT travel to another Event.",
@@ -432,6 +437,7 @@
       "signature": "KMZjY7I1ReP6WNi3A054e91yKtD6etVJU9ionGXtvFrhykU2MdLNtYYLuwW3UkfoVzBM48HIr77yhttxlHqLDQ"
     },
     {
+      "case_id": "negative_cases_reject_substituted_realm_id",
       "name": "reject_substituted_realm_id",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "realm_id is replaced: cross-Realm replay of one approval MUST fail.",
@@ -474,6 +480,7 @@
       "signature": "KMZjY7I1ReP6WNi3A054e91yKtD6etVJU9ionGXtvFrhykU2MdLNtYYLuwW3UkfoVzBM48HIr77yhttxlHqLDQ"
     },
     {
+      "case_id": "negative_cases_reject_substituted_action",
       "name": "reject_substituted_action",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "action is replaced by another registered capability action: one approval does not authorize a different action.",
@@ -516,6 +523,7 @@
       "signature": "KMZjY7I1ReP6WNi3A054e91yKtD6etVJU9ionGXtvFrhykU2MdLNtYYLuwW3UkfoVzBM48HIr77yhttxlHqLDQ"
     },
     {
+      "case_id": "negative_cases_reject_substituted_operation",
       "name": "reject_substituted_operation",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "operation is replaced by another registered entry point: the same action replayed through another operation MUST fail (zh/authz/constraint-schema.md section 9.2.4).",
@@ -558,6 +566,7 @@
       "signature": "KMZjY7I1ReP6WNi3A054e91yKtD6etVJU9ionGXtvFrhykU2MdLNtYYLuwW3UkfoVzBM48HIr77yhttxlHqLDQ"
     },
     {
+      "case_id": "negative_cases_reject_substituted_initiating_actor_station",
       "name": "reject_substituted_initiating_actor_station",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "initiating_actor_id keeps principal_id and changes station_id only. Accounts with the same principal at different Stations are permanently distinct, so the approval MUST NOT carry over.",
@@ -600,6 +609,7 @@
       "signature": "KMZjY7I1ReP6WNi3A054e91yKtD6etVJU9ionGXtvFrhykU2MdLNtYYLuwW3UkfoVzBM48HIr77yhttxlHqLDQ"
     },
     {
+      "case_id": "negative_cases_reject_substituted_grant_id",
       "name": "reject_substituted_grant_id",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "approval_context.grant_id is repointed at another grant: a grant-context approval is evidence for one specific grant's requirement.",
@@ -642,6 +652,7 @@
       "signature": "KMZjY7I1ReP6WNi3A054e91yKtD6etVJU9ionGXtvFrhykU2MdLNtYYLuwW3UkfoVzBM48HIr77yhttxlHqLDQ"
     },
     {
+      "case_id": "negative_cases_reject_substituted_approval_context_branch",
       "name": "reject_substituted_approval_context_branch",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "The grant branch is rewritten as the realm_governance branch to reuse one signature across both approval layers. The context is inside the signed input, so the swap MUST fail; a governance-context vote requires its own signature.",
@@ -683,6 +694,7 @@
       "signature": "KMZjY7I1ReP6WNi3A054e91yKtD6etVJU9ionGXtvFrhykU2MdLNtYYLuwW3UkfoVzBM48HIr77yhttxlHqLDQ"
     },
     {
+      "case_id": "negative_cases_reject_substituted_nonce",
       "name": "reject_substituted_nonce",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "nonce is replaced while the signature is kept, the shape a collector would try after learning that the original nonce was consumed.",
@@ -725,6 +737,7 @@
       "signature": "KMZjY7I1ReP6WNi3A054e91yKtD6etVJU9ionGXtvFrhykU2MdLNtYYLuwW3UkfoVzBM48HIr77yhttxlHqLDQ"
     },
     {
+      "case_id": "negative_cases_reject_substituted_approved_at",
       "name": "reject_substituted_approved_at",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "approved_at is moved to bring an out-of-window approval back inside the window. The instant is signed, so it cannot be adjusted after the fact.",
@@ -767,6 +780,7 @@
       "signature": "KMZjY7I1ReP6WNi3A054e91yKtD6etVJU9ionGXtvFrhykU2MdLNtYYLuwW3UkfoVzBM48HIr77yhttxlHqLDQ"
     },
     {
+      "case_id": "negative_cases_reject_substituted_approver_did",
       "name": "reject_substituted_approver_did",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "approver_did is replaced to credit the vote to another approver while keeping the signature.",
@@ -809,6 +823,7 @@
       "signature": "KMZjY7I1ReP6WNi3A054e91yKtD6etVJU9ionGXtvFrhykU2MdLNtYYLuwW3UkfoVzBM48HIr77yhttxlHqLDQ"
     },
     {
+      "case_id": "negative_cases_reject_operation_target_digest_substituted",
       "name": "reject_operation_target_digest_substituted",
       "base_vector": "ak.vector.authz.approval_signature_operation_target.v1",
       "description": "The operation branch's original typed RequestBody is replaced, so request_canonical_digest no longer covers the approved body.",
@@ -850,6 +865,7 @@
       "signature": "ZZvSLjfzjzK41EEWghxB1J2ylcL3f56Da3TlAh9Sd0HWqBkedO30LvtRz1JQvHQsqi2lXrSXPUkVfwsz69i-AQ"
     },
     {
+      "case_id": "negative_cases_reject_signature_over_input_without_domain_prefix",
       "name": "reject_signature_over_input_without_domain_prefix",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "A real signature over JCS(input) with the domain prefix omitted. The prefix is what separates this domain from every other signature the same key makes, so an implementation that drops it MUST NOT be accepted even though its signature verifies over its own bytes.",
@@ -867,6 +883,7 @@
       "wrong_signing_bytes_hex": "7b22616374696f6e223a22616b2e737472616e642e637265617465222c22617070726f76616c5f636f6e74657874223a7b22636f6e746578745f6b696e64223a226772616e74222c226772616e745f6964223a22616b3a6772616e743a41523971566e484b3461303931347a506d483543525a4c546a5353565f3867684a4b75474769764461457866227d2c22617070726f76616c5f746172676574223a7b226576656e745f6964223a22616b3a6576656e743a4166345345656a534538693262343245474b447171555741494a325533613343554b2d64536165466f484f4e222c227461726765745f6b696e64223a226576656e74227d2c22617070726f7665645f6174223a22323032362d30382d30365430303a31303a30302e3030305a222c22617070726f7665725f646964223a226469643a77656276683a7a366d6b666978747572656d616e616765723a6d616e616765722e6578616d706c65222c22696e6974696174696e675f6163746f725f6964223a7b226163636f756e745f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265222c2273746174696f6e5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b6669787475726573746174696f6e6578616d706c65227d2c226b696e64223a226163636f756e74227d2c226e6f6e6365223a224b465350477a694a47614b77766d386858672d6b724338695a71756e6637456d4a3747496f5f6a2d334738222c226f7065726174696f6e223a22616b2e73656c662e6576656e74732e636f6d6d616e642e7375626d69742e7631222c227265616c6d5f6964223a22616b3a7265616c6d3a415468374f574c4c705564545659734b647036726b436c536355706a594a6c4631593362796a65794853384a222c22726571756573745f63616e6f6e6963616c5f646967657374223a227368613235363a34323336366535643937313137346666386135333133353335643336303431633838643731346337313630613731666233383032636332303462363833623930227d"
     },
     {
+      "case_id": "negative_cases_reject_signature_over_a_digest_of_the_input",
       "name": "reject_signature_over_a_digest_of_the_input",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "A real signature over SHA-256(JCS(input)) instead of over signing_bytes. zh/authz/constraint-schema.md section 9.2.1 registers the signing input itself as the primitive and forbids the digest-then-sign shape, so this MUST fail closed rather than be accepted as an equivalent construction.",
@@ -884,6 +901,7 @@
       "wrong_signing_bytes_hex": "3354fbdcd0162f2c1b7a8ed7a45c844f75b5a17d7d3712ec5d9a7632d2ea534c"
     },
     {
+      "case_id": "negative_cases_reject_producer_proof_jws_presented_as_approval_proof",
       "name": "reject_producer_proof_jws_presented_as_approval_proof",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "The Event's own producer proof, made with the same key, is presented as the approval proof. Both signatures are genuine and the key resolves, yet the domains differ, so the producer proof MUST NOT count as an approval. This is the cross-domain case one published key makes testable.",
@@ -902,6 +920,7 @@
       "producer_protected_header": "eyJhbGciOiJFZDI1NTE5In0"
     },
     {
+      "case_id": "negative_cases_reject_flipped_signature_bit",
       "name": "reject_flipped_signature_bit",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "One bit of the Ed25519 signature is flipped; every other byte of the vector is unchanged.",
@@ -918,6 +937,7 @@
       "signature": "KcZjY7I1ReP6WNi3A054e91yKtD6etVJU9ionGXtvFrhykU2MdLNtYYLuwW3UkfoVzBM48HIr77yhttxlHqLDQ"
     },
     {
+      "case_id": "negative_cases_reject_non_empty_jws_payload_segment",
       "name": "reject_non_empty_jws_payload_segment",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "The attached compact form carries signing_bytes in the payload segment. The detached profile requires an empty middle segment even when the attached form would verify.",
@@ -934,6 +954,7 @@
       }
     },
     {
+      "case_id": "negative_cases_reject_substituted_verification_method",
       "name": "reject_substituted_verification_method",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "verification_method is repointed at another key of the same approver DID. The member is not signed and carries no authority: it only selects a key, so substituting it yields an invalid signature rather than a second valid reading.",
@@ -951,6 +972,7 @@
       "signature": "KMZjY7I1ReP6WNi3A054e91yKtD6etVJU9ionGXtvFrhykU2MdLNtYYLuwW3UkfoVzBM48HIr77yhttxlHqLDQ"
     },
     {
+      "case_id": "negative_cases_reject_missing_input_member",
       "name": "reject_missing_input_member",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "nonce is absent. input is a closed object whose ten members are all required, so a missing member is schema_violation and MUST NOT be reported as signature_invalid (zh/authz/constraint-schema.md section 9.2.5 reducer rule 1).",
@@ -986,6 +1008,7 @@
       }
     },
     {
+      "case_id": "negative_cases_reject_null_filled_absent_member",
       "name": "reject_null_filled_absent_member",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "nonce is present as null. An absent member MUST NOT be reconstructed as null or as a local default; the object is still schema-invalid.",
@@ -1022,6 +1045,7 @@
       }
     },
     {
+      "case_id": "negative_cases_reject_extra_input_member",
       "name": "reject_extra_input_member",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "An unregistered member is added to input. The object is closed, so an extra member is schema_violation rather than an ignorable extension.",
@@ -1059,6 +1083,7 @@
       }
     },
     {
+      "case_id": "negative_cases_reject_proof_inside_input",
       "name": "reject_proof_inside_input",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "The proof object is nested inside input. proof MUST NOT be a member of input: nothing outside input is covered by the signature, and a self-covering input has no fixed point.",
@@ -1099,6 +1124,7 @@
       }
     },
     {
+      "case_id": "negative_cases_reject_governance_context_carrying_grant_id",
       "name": "reject_governance_context_carrying_grant_id",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "The realm_governance branch carries a grant_id. The branch is closed and an implementation MUST NOT fabricate a grant_id to satisfy the schema.",
@@ -1135,6 +1161,7 @@
       }
     },
     {
+      "case_id": "negative_cases_reject_governance_context_carrying_governance_configuration_reference",
       "name": "reject_governance_context_carrying_governance_configuration_reference",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "The realm_governance branch carries a digest of the Realm's governance configuration. A private governance reference MUST NOT ride along in evidence that may leave the Station: realm_id, action and approval_target already determine the requirement, and the branch is closed so there is nowhere to put one.",
@@ -1171,6 +1198,7 @@
       }
     },
     {
+      "case_id": "negative_cases_reject_event_target_without_event_id",
       "name": "reject_event_target_without_event_id",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "The event branch omits event_id, leaving request_canonical_digest as the only binding. The branch is closed and requires the exact target id.",
@@ -1206,6 +1234,7 @@
       }
     },
     {
+      "case_id": "negative_cases_reject_operation_target_carrying_event_id",
       "name": "reject_operation_target_carrying_event_id",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "The operation branch carries an event_id. The two target branches are a closed XOR and MUST remain decidable from the schema alone.",
@@ -1242,6 +1271,7 @@
       }
     },
     {
+      "case_id": "negative_cases_reject_unregistered_operation_token",
       "name": "reject_unregistered_operation_token",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "operation names a token that operation-registry.json does not list. It satisfies the member's syntactic pattern, so the closed schema alone cannot refute it: the registry does, and the outcome is still schema_violation rather than an unknown-entry-point runtime error.",
@@ -1278,6 +1308,7 @@
       }
     },
     {
+      "case_id": "negative_cases_reject_short_nonce",
       "name": "reject_short_nonce",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "nonce is shorter than the registered minimum, so it cannot carry 128 bits of entropy.",
@@ -1314,6 +1345,7 @@
       }
     },
     {
+      "case_id": "negative_cases_reject_present_and_empty_approval_signatures",
       "name": "reject_present_and_empty_approval_signatures",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "EventAdmissionSubmission.approval_signatures is present and empty. The array is omitted when no approval layer demands evidence; present-and-empty is a distinct, forbidden third state (minItems 1).",
@@ -1370,6 +1402,7 @@
       }
     },
     {
+      "case_id": "negative_cases_reject_event_id_not_equal_to_submitted_event",
       "name": "reject_event_id_not_equal_to_submitted_event",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "A signature that verifies over its own bytes, whose approval_target.event_id names an Event other than the one in this submission. Reducer rule 3 requires the two to be equal, so the requirement stays unmet.",
@@ -1384,6 +1417,7 @@
       }
     },
     {
+      "case_id": "negative_cases_reject_nonce_reused_on_another_target",
       "name": "reject_nonce_reused_on_another_target",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "The (approval_context, approver_did, nonce) triple of an already accepted target is presented for a different target. An exact replay of the accepted target returns the original outcome; a different target MUST NOT.",
@@ -1404,6 +1438,7 @@
       }
     },
     {
+      "case_id": "negative_cases_reject_approved_at_beyond_hard_future_skew",
       "name": "reject_approved_at_beyond_hard_future_skew",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "approved_at is later than the future-only limit registered by ak.time_tolerance.approval_approved_at.v1. The signature verifies; the vote is still inadmissible, and an implementation MUST NOT widen the tolerance to accept it.",
@@ -1419,6 +1454,7 @@
       }
     },
     {
+      "case_id": "negative_cases_reject_approved_at_before_grant_issued_at",
       "name": "reject_approved_at_before_grant_issued_at",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "A grant-context approval signed before the grant it cites existed. The lower bound is max(grant.issued_at, not_before values of temporal allow constraints applicable to the signed action); a capability grant has no top-level not_before of its own.",
@@ -1440,6 +1476,7 @@
       }
     },
     {
+      "case_id": "negative_cases_reject_repeated_approver_counted_twice",
       "name": "reject_repeated_approver_counted_twice",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "Two distinct, individually valid signatures from the same approver_did, each with its own nonce, presented against a threshold of two. Both verify; they are one approver, so the quorum is not reached and neither nonce is consumed.",
@@ -1459,6 +1496,7 @@
       }
     },
     {
+      "case_id": "negative_cases_reject_reused_votes_after_timeout",
       "name": "reject_reused_votes_after_timeout",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "After the constraint's timeout expires, signatures collected under the old window are presented again. Every approval that had not reached the threshold is void: the approver MUST re-sign with a fresh nonce (reducer rule 5).",
@@ -1474,6 +1512,7 @@
       }
     },
     {
+      "case_id": "negative_cases_reject_agent_confirmation_counted_as_approval",
       "name": "reject_agent_confirmation_counted_as_approval",
       "base_vector": "ak.vector.authz.approval_signature_bytes.v1",
       "description": "An accepted ak.agent.action_approve Event is offered in place of an approval signature. It is a different object with a different nonce namespace and satisfies only the Agent draft publication gate; it MUST NOT be converted into a vote (zh/authz/constraint-schema.md section 9.2.6).",

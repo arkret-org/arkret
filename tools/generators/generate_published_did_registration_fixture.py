@@ -36,16 +36,21 @@ def request_digest(request):
 
 
 def build():
+    from tools.generators.lib.fixture_cases import name_generated_cases
+    return name_generated_cases(_build_inputs())
+
+
+def _build_inputs():
     genesis = json.loads((ART / 'fixtures/pcr-genesis-fixture.json').read_text(encoding='utf-8'))
     content = json.loads((ART / 'fixtures/content-bound-event-id-fixture.json').read_text(encoding='utf-8'))
     root = genesis['identity_creation_control_transcript']['signed_object']
     anchor = deepcopy(genesis['principal_registration_anchor_evidence']['anchor'])
-    create_case = next(x for x in content['cases'] if x['name'].startswith('principal_control_realm_id_is_event_derived'))
+    create_case = next(x for x in content['cases'] if x['case_id'].startswith('principal_control_realm_id_is_event_derived'))
     create = deepcopy(create_case['complete_wire_event'])
     authorize = deepcopy(create)
     authorize['kind'] = 'ak.device.authorize'
     authorize['payload'] = deepcopy(genesis['founding_authorize']['payload'])
-    authorize['event_id'] = next(x for x in content['cases'] if x['name'] == 'human_founding_device_authorize_binds_the_derived_realm')['derived_event_id']
+    authorize['event_id'] = next(x for x in content['cases'] if x['case_id'] == 'human_founding_device_authorize_binds_the_derived_realm')['derived_event_id']
     session = {
         'device_id': genesis['founding_device_descriptor']['device_id'],
         'session_public_key': genesis['initial_session_request']['value']['session_public_key'],

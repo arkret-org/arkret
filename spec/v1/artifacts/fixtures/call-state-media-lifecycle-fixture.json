@@ -12,6 +12,7 @@
   ],
   "cases": [
     {
+      "case_id": "recording_retention_lock",
       "name": "recording_retention_lock",
       "vector_id": "ak.vector.call_state.recording_retention_lock.v1",
       "runner": "cotest::conformance::call_state_media_lifecycle::run_recording_retention_lock_vector",
@@ -22,6 +23,7 @@
       ]
     },
     {
+      "case_id": "recording_result_artifact_shape",
       "name": "recording_result_artifact_shape",
       "vector_id": "ak.vector.call_state.recording_result_artifact_shape.v1",
       "runner": "cotest::conformance::call_state_media_lifecycle::run_recording_result_artifact_shape_vector",
@@ -32,6 +34,7 @@
       ]
     },
     {
+      "case_id": "transcribe_lifecycle",
       "name": "transcribe_lifecycle",
       "vector_id": "ak.vector.call_state.transcribe_lifecycle.v1",
       "runner": "cotest::conformance::call_state_media_lifecycle::run_transcribe_lifecycle_vector",
@@ -42,6 +45,7 @@
       ]
     },
     {
+      "case_id": "moderator_kick_ban",
       "name": "moderator_kick_ban",
       "vector_id": "ak.vector.call_state.moderator_kick_ban.v1",
       "runner": "cotest::conformance::call_state_media_lifecycle::run_moderator_kick_ban_vector",
@@ -52,6 +56,7 @@
       ]
     },
     {
+      "case_id": "p2p_to_sfu_upgrade",
       "name": "p2p_to_sfu_upgrade",
       "vector_id": "ak.vector.call_state.p2p_to_sfu_upgrade.v1",
       "runner": "cotest::conformance::call_state_media_lifecycle::run_p2p_to_sfu_upgrade_vector",

@@ -13,7 +13,12 @@ except ImportError:
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'spec/v1/artifacts/fixtures/contact-current-state-fixture.json'
 
-def build() -> dict:
+def build():
+    from tools.generators.lib.fixture_cases import name_generated_cases
+    return name_generated_cases(_build_inputs())
+
+
+def _build_inputs() -> dict:
     round_fixture = json.loads((OUT.parent / 'contact-round-kat.json').read_text())
     source = round_fixture['producer_signer_kat']['cases'][0]['signed_object']
     at = source['core']['accepted_at']
@@ -22,11 +27,11 @@ def build() -> dict:
     ref = source['core']['request_event_id']
     proof=signed_fact({'trust_domain_id':'ak:trust_domain:fixture','holder':holder,'peer':peer,
         'initial_contact_round_id':round_id,'contact_round_id':round_id,
-        'issuer_id':source['core']['issuer_id'],'head_event_id':ref,'version':12,
+        'issuer_id':source['core']['issuer_id'],'head_event_id':ref,'revision':12,
         'scope_instances':[{'contact_scope':'direct_message','grant_event_id':ref}],
         'issued_at':at,'cache_expires_at':'2026-10-21T23:59:59.000Z'},source['signature']['verification_method'],at,'contact_current_proof')
     request={'kind':'current_refresh','requester':peer,
-        'trust_domain_id':'ak:trust_domain:fixture','known_version':0,'grant_event_ids':[],
+        'trust_domain_id':'ak:trust_domain:fixture','known_revision':0,'grant_event_ids':[],
         'contact_address':{'recipient':holder,'service_resolution':{
             'resolution_url':'https://station-a.example/.well-known/did.json',
         }}}
@@ -34,13 +39,13 @@ def build() -> dict:
     for name,field,value in [('wrong_unknown_field','verified',True),('old_shared_head_flag','terminal',True),('old_complete_through','complete_through',12),('old_prefix','accepted_commit_event_ids',[ref])]:
         x=deepcopy(proof);x[field]=value
         cases.append({'name':name,'schema_ref':cases[0]['schema_ref'],'expect_valid':False,'first_expected_error':"$: Additional properties are not allowed ('"+field+"' was unexpected)",'instance':x})
-    for field in ['holder','trust_domain_id','version','scope_instances','issued_at','signature']:
+    for field in ['holder','trust_domain_id','revision','scope_instances','issued_at','signature']:
         x=deepcopy(proof);del x[field]
         cases.append({'name':'missing_'+field,'schema_ref':cases[0]['schema_ref'],'expect_valid':False,'first_expected_error':'$: '+repr(field)+' is a required property','instance':x})
     cases.append({'name':'refresh_without_old_mirror_valid','schema_ref':'schemas/contact-operations.schema.json#/$defs/peer_contact_submit_request_body','expect_valid':True,'instance':request})
     rows=[]
     for n in [1,2,65,1000]:
-        rows.append({'name':f'bounded_slot_after_{n}_rounds','rule':'bounded_slot','input':{'round_count':n,'current_request_refs':[ref],'operation_version':n*3},'expected':{'current_request_count':1,'history_scan_required':False}})
+        rows.append({'name':f'bounded_slot_after_{n}_rounds','rule':'bounded_slot','input':{'round_count':n,'current_request_refs':[ref],'operation_revision':n*3},'expected':{'current_request_count':1,'history_scan_required':False}})
     for name,before,after,expected in [
         ('scope_aba_readd',{},['direct_message'],{'direct_message':'E12'}),
         ('scope_retained',{'direct_message':'E10'},['direct_message','presence'],{'direct_message':'E10','presence':'E12'}),
@@ -48,7 +53,7 @@ def build() -> dict:
     ]:
         rows.append({'name':name,'rule':'scope_instances','input':{'before':before,'scopes':after,'event_id':'E12'},'expected':expected})
     for name,old,new,expected in [('refresh_same_operation','E8','E8','same_operation'),('same_version_other_operation','E8','X8','conflict')]:
-        rows.append({'name':name,'rule':'same_version','input':{'old_event':old,'new_event':new,'old_version':8,'new_version':8},'expected':expected})
+        rows.append({'name':name,'rule':'same_revision','input':{'old_event':old,'new_event':new,'old_revision':8,'new_revision':8},'expected':expected})
     for name,closed,round_,expected in [('known_close_blocks_old_accept',['R1'],'R1',False),('old_close_does_not_close_new',['R1'],'R2',True)]:
         rows.append({'name':name,'rule':'round_live','input':{'closed':closed,'round':round_},'expected':expected})
     for name,operation,remote_fresh,expected in [('revoke_offline','revoke',False,True),('narrow_offline','narrow',False,True),('request_offline','request',False,True),('founding_stale','founding',False,False),('widen_stale','widen',False,False),('widen_fresh','widen',True,True),('ordinary_send_lease_expired','ordinary_send',False,True)]:

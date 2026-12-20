@@ -127,6 +127,7 @@ def main() -> int:
             },
         })
     case = {
+        "case_id": "passphrase_kdf_kat",
         "name": "passphrase_kdf_kat",
         "vector_id": VECTOR_ID,
         "kind": "passphrase_kdf_crypto",

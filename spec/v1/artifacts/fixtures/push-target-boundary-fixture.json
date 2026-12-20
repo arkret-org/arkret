@@ -6,6 +6,7 @@
   },
   "derivations": [
     {
+      "case_id": "derivations_base",
       "name": "base",
       "test_secret_hex": "1111111111111111111111111111111111111111111111111111111111111111",
       "context": {
@@ -21,6 +22,7 @@
       "expected_push_target_id": "ak:pseudonym:push:u-sSj7Z3qoZfBE3SP68G317YXwpkHIV4JjDcEmTBU5k"
     },
     {
+      "case_id": "derivations_same_context_replay",
       "name": "same_context_replay",
       "test_secret_hex": "1111111111111111111111111111111111111111111111111111111111111111",
       "context": {
@@ -36,6 +38,7 @@
       "expected_push_target_id": "ak:pseudonym:push:u-sSj7Z3qoZfBE3SP68G317YXwpkHIV4JjDcEmTBU5k"
     },
     {
+      "case_id": "derivations_other_principal",
       "name": "other_principal",
       "test_secret_hex": "1111111111111111111111111111111111111111111111111111111111111111",
       "context": {
@@ -51,6 +54,7 @@
       "expected_push_target_id": "ak:pseudonym:push:AwH4DmDQhgDSQK6a-Ux9qNRg0d0RzkDF42SCAl26y74"
     },
     {
+      "case_id": "derivations_other_station",
       "name": "other_station",
       "test_secret_hex": "1111111111111111111111111111111111111111111111111111111111111111",
       "context": {
@@ -66,6 +70,7 @@
       "expected_push_target_id": "ak:pseudonym:push:p0eJ2KhrQwdA-vu5syIXrYOjQqLylp_c1yPGY5TcuFk"
     },
     {
+      "case_id": "derivations_other_device",
       "name": "other_device",
       "test_secret_hex": "1111111111111111111111111111111111111111111111111111111111111111",
       "context": {
@@ -81,6 +86,7 @@
       "expected_push_target_id": "ak:pseudonym:push:-iPd89kiumtd_UVMuoD3ago5lW2D2BC1wB8zWLjqdHY"
     },
     {
+      "case_id": "derivations_other_gateway",
       "name": "other_gateway",
       "test_secret_hex": "1111111111111111111111111111111111111111111111111111111111111111",
       "context": {
@@ -96,6 +102,7 @@
       "expected_push_target_id": "ak:pseudonym:push:OVjSsrJjh7p6Db8SF0rNebwTZZptHIdpm3Nbn2L-a6I"
     },
     {
+      "case_id": "derivations_other_channel",
       "name": "other_channel",
       "test_secret_hex": "1111111111111111111111111111111111111111111111111111111111111111",
       "context": {
@@ -111,6 +118,7 @@
       "expected_push_target_id": "ak:pseudonym:push:bBTeFMhV03FnIUUZFK1jA_l7zAt0dswq1-0utCw_9yg"
     },
     {
+      "case_id": "derivations_other_epoch",
       "name": "other_epoch",
       "test_secret_hex": "1111111111111111111111111111111111111111111111111111111111111111",
       "context": {
@@ -126,6 +134,7 @@
       "expected_push_target_id": "ak:pseudonym:push:c8wY2c0mbhVNn2CX0x9mb4gzmScAV0Wt30wiXxKlhgQ"
     },
     {
+      "case_id": "derivations_other_secret",
       "name": "other_secret",
       "test_secret_hex": "2222222222222222222222222222222222222222222222222222222222222222",
       "context": {
@@ -143,6 +152,7 @@
   ],
   "schema_validation_cases": [
     {
+      "case_id": "station_without_derivation",
       "name": "station_without_derivation",
       "schema_ref": "schemas/service-describe.schema.json",
       "expect_valid": true,
@@ -203,6 +213,7 @@
       }
     },
     {
+      "case_id": "station_derivation_claim_rejected",
       "name": "station_derivation_claim_rejected",
       "schema_ref": "schemas/service-describe.schema.json",
       "expect_valid": false,
@@ -277,6 +288,7 @@
       "first_expected_error": "$: 'privacy_derivation' does not match any of the regexes: '^x_[a-z][a-z0-9_]{0,63}$'"
     },
     {
+      "case_id": "push_gateway_without_derivation",
       "name": "push_gateway_without_derivation",
       "schema_ref": "schemas/service-describe.schema.json",
       "expect_valid": true,
@@ -334,6 +346,7 @@
       }
     },
     {
+      "case_id": "push_gateway_derivation_claim_rejected",
       "name": "push_gateway_derivation_claim_rejected",
       "schema_ref": "schemas/service-describe.schema.json",
       "expect_valid": false,

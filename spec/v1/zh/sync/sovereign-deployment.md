@@ -437,3 +437,5 @@ ServiceDescribe 只有在同一实现已用上述标准 operation/Event 完成 l
 sovereign / regulated 部署 MUST 对 authority bundle、StreamCommit 签名、authority generation continuity 与同 stream `previous_commit_id` 连续性执行完整验证。缺失 commit 前缀或当前 authority 资料时 fail closed，并通过 exact committed-ref 拉取补齐；协议不定义基于多头集合比较的 governance Station reconciliation。
 
 `federation_policy=closed` 只限制网络可达性与 peer allowlist，不把任何 service、receipt 或 witness 升级成历史完整性权威。checkpoint/root、duplicate outcome、StreamCommit、Snapshot 与 witness receipt 都只能验证各自已观察、已列出的视图。实现 MUST NOT 宣称它们能证明“对方没藏分支”；已知缺口恢复依赖 durable outbox、known-ID/dependency resolve 与 admission，未知 withholding 在 v1 中没有 completeness 证明。
+
+同一终端实例 MUST NOT 同时持有主权飞地和外部非主权域的活跃访问凭据。

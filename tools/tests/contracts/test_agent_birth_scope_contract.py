@@ -263,7 +263,7 @@ class AgentBirthScopeAndContactHistoryTest(unittest.TestCase):
             ARTIFACTS / "schemas/agent-requested-scope-disclosure.schema.json", "#"
         )
         fixture = core.parse_json_file(ARTIFACTS / "fixtures/agent-vectors-fixture.json")
-        case = next(row for row in fixture["cases"] if row["name"] == "agent_requested_scope_privacy")
+        case = next(row for row in fixture["cases"] if row["case_id"] == "agent_requested_scope_privacy")
         self.assertTrue(all("did:webvh history" not in item for item in case["assertions"]))
 
         controller_sk = Ed25519PrivateKey.from_private_bytes(bytes(range(1, 33)))

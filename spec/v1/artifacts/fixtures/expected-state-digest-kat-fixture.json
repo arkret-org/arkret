@@ -14,6 +14,7 @@
   },
   "cases": [
     {
+      "case_id": "single_value_family_complete_value",
       "name": "single_value_family_complete_value",
       "state_family": "realm_authority_root",
       "inputs": {
@@ -47,6 +48,7 @@
       "why": "A single-value family digests its complete frozen typed current value."
     },
     {
+      "case_id": "realm_override_without_assertions",
       "name": "realm_override_without_assertions",
       "state_family": "actor_profile_realm_override",
       "inputs": {
@@ -58,6 +60,7 @@
       "why": "No accepted assertion folds to the empty display object {}."
     },
     {
+      "case_id": "realm_override_folded_patches",
       "name": "realm_override_folded_patches",
       "state_family": "actor_profile_realm_override",
       "inputs": {
@@ -89,6 +92,7 @@
       "why": "Patches apply to {} in accepted commit order; $op=unset removes a path and a dotted path builds a nested object, so only set paths remain."
     },
     {
+      "case_id": "member_identity_empty_effective_set",
       "name": "member_identity_empty_effective_set",
       "state_family": "member_identity_updates",
       "inputs": {
@@ -100,6 +104,7 @@
       "why": "An empty effective set digests the empty array []."
     },
     {
+      "case_id": "member_identity_effective_set_after_replacement",
       "name": "member_identity_effective_set_after_replacement",
       "state_family": "member_identity_updates",
       "inputs": {

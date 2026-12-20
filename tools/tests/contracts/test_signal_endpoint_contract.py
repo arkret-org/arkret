@@ -27,7 +27,7 @@ class SignalEndpointContractTest(unittest.TestCase):
     def setUpClass(cls):
         cls.fixture = json.loads((ART / "fixtures/arkret-private-kdf-fixture.json").read_text(encoding="utf-8"))
         cls.registry = json.loads((ART / "registry/exporter-label-registry.json").read_text(encoding="utf-8"))
-        cls.kat = next(row for row in cls.fixture["cases"] if row["name"] == "signal_exporter_key_sha256_aes128gcm")
+        cls.kat = next(row for row in cls.fixture["cases"] if row["case_id"] == "signal_exporter_key_sha256_aes128gcm")
         cls.rows = {row["name"]: row for row in cls.fixture["signal_endpoint_contract"]["domains"]}
 
     def endpoint(self, name="human_phone"):

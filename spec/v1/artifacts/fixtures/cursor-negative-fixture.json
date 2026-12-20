@@ -6,6 +6,7 @@
   "description": "Machine-readable negative cursor vectors for ak.vector.encoding.reject_invalid_cursor.core.v1, whose only registered source_refs are this fixture (registry/vector-registry.json). Complements the positive opaqueness vector ak.vector.encoding.cursor_opaque.core.v1: every case below is a schema-valid-looking ak:cursor: token that a conformant receiver MUST reject before advancing any server-side state. reason_code values are stable codes from error-code-registry.json (cursor_invalid is surfaced under top-level param_invalid).",
   "vectors": [
     {
+      "case_id": "vectors_ak_vector_encoding_reject_invalid_cursor_core_v1",
       "vector_id": "ak.vector.encoding.reject_invalid_cursor.core.v1",
       "kind": "cursor_negative",
       "cases": [

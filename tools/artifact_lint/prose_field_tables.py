@@ -307,6 +307,22 @@ def check_prose_field_tables(lint: Lint) -> None:
     for _binding, document_name, schema_ref, declared in resolved:
         by_document.setdefault(document_name, []).append((schema_ref, declared))
 
+    claimed = set()
+    requirements = {}
+    for binding, document_name, schema_ref, _ in resolved:
+        filename, fragment = schema_ref.split("#")
+        node = _resolve_pointer(documents[filename], fragment)
+        required = set(node.get("required", []))
+        if binding.get("materialized_id"):
+            required.add("id")
+        if "required_branch" in binding:
+            branch = _resolve_pointer(node, binding["required_branch"])
+            if not isinstance(branch, dict) or not branch.get("required"):
+                lint.fail(REGISTRY_PATH, f"missing required branch for {schema_ref}")
+            else:
+                required.update(branch["required"])
+        requirements[document_name, schema_ref] = required
+
     for document_name, entries in sorted(by_document.items()):
         markdown_path = SPEC_ROOT.parent.parent / document_name
         if not markdown_path.is_file():
@@ -325,7 +341,18 @@ def check_prose_field_tables(lint: Lint) -> None:
                 )
                 continue
             line_no, names = table
+            claimed.add((document_name, line_no))
             if names == declared:
+                lines = text.splitlines()
+                for column, title in enumerate(lines[line_no - 1].split("|")):
+                    if title.strip() not in ("\u5fc5\u586b", "\u5fc5\u9700", "required"):
+                        continue
+                    for offset, name in enumerate(names):
+                        cells = lines[line_no + 1 + offset].split("|")
+                        label = cells[column].strip(" *") if column < len(cells) else ""
+                        mandatory = label in ("yes", "required", "MUST", "materialized", "\u662f")
+                        if not label or mandatory != (name in requirements[document_name, schema_ref]):
+                            lint.fail(markdown_path, f"{schema_ref}: requiredness mismatch for {name}")
                 continue
             for name in sorted(set(names) - set(declared)):
                 lint.fail(
@@ -343,3 +370,22 @@ def check_prose_field_tables(lint: Lint) -> None:
                     f"line {line_no}: field table order {names} does not match the "
                     f"{schema_ref} property order {declared}",
                 )
+
+    concepts = list(registry.get("concept_tables", []))
+    for path in sorted((SPEC_ROOT / "zh").rglob("*.md")):
+        document = path.relative_to(SPEC_ROOT.parent.parent).as_posix()
+        text = path.read_text(encoding="utf-8")
+        lines = text.splitlines()
+        for number, terms in field_tables(text, minimum=1):
+            if (document, number) in claimed:
+                continue
+            heading = next((s for s in reversed(lines[:number]) if s.startswith("#")), "")
+            match = next((item for item in concepts if item.get("document") == document
+                          and item.get("heading") == heading and item.get("terms") == terms
+                          and item.get("purpose")), None)
+            if match is None:
+                lint.fail(path, f"line {number}: unregistered field table {terms}")
+            else:
+                concepts.remove(match)
+    for stale in concepts:
+        lint.fail(REGISTRY_PATH, f"stale conceptual table: {stale}")

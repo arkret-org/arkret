@@ -568,16 +568,11 @@
     "applet_revoke_response_body": {
       "type": "object",
       "required": [
-        "operation_id",
         "revoke_plan_digest",
         "status",
         "steps"
       ],
       "properties": {
-        "operation_id": {
-          "type": "string",
-          "pattern": "^ak:operation:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
-        },
         "revoke_plan_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },

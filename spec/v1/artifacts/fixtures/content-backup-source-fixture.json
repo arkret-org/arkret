@@ -26,6 +26,7 @@
   "root_hex": "9c0722df97235527d37840192681580ff567f656755af0eef58c8cca87030d00",
   "cases": [
     {
+      "case_id": "human",
       "name": "human",
       "event": {
         "kind": "ak.message.create",
@@ -174,7 +175,7 @@
           "id": "explicit_origin_backup_source_binding",
           "requirement": "Real original producer and service Ed25519 bytes bind exact original Event, actual endpoint, scope, destination, every registered protection slot and bounded observation window; native role and storage remain external.",
           "evidence": [
-            "/cases/@name=human"
+            "/cases/@case_id=human"
           ]
         }
       ]

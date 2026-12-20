@@ -94,6 +94,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         receipt = self.cases['rejoin_join_signed_receipt']['instance']
         self.assertEqual(receipt['reservation']['join_event_id'],ref)
         submission = dict(event=event, mls_join_admission_receipt=receipt,
+                          post_join_claim_attestation=fixture('mls-roster-authority')['post_join_allocation']['claim_outcome']['claims'][0]['claim_attestation'],
                           mls_join_timeout_compensation=fixture('mls-roster-authority')['reserved_timeout_compensation'])
         def validator(doc, fragment):
             return Draft202012Validator({'$ref': 'https://arkret.org/v1/schemas/'
@@ -221,7 +222,8 @@ class AdmissionAndFinalityTests(unittest.TestCase):
                                     dict(event=event, reservation=reservation, commitment=commitment,
                                          claim_request_id=self.claims['request']['claim_request_id'])))
             submission = dict(event=event, mls_join_admission_receipt=receipt,
-                              mls_join_timeout_compensation=case['timeout_compensation'])
+                              post_join_claim_attestation=fixture('mls-roster-authority')['post_join_allocation']['claim_outcome']['claims'][0]['claim_attestation'],
+                          mls_join_timeout_compensation=case['timeout_compensation'])
             for branch in ('self_submit_request_body', 'peer_submit_request_body/properties/event_submission'):
                 self.assertTrue(accepts('authority-commit-operations', branch, submission))
                 mixed = deepcopy(submission)

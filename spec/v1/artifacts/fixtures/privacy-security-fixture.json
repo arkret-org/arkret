@@ -27,7 +27,7 @@
           "id": "directory_surface_is_read_only_and_non_authoritative",
           "requirement": "Only the three registered read operations are discoverable; unregistered write attempts change no index; only confirmed, unexpired closed public metadata is returned; all non-public, hidden, expired, unconfirmed and absent results stay indistinguishable; entries never auto-renew and locator metadata never authorizes access.",
           "evidence": [
-            "/cases/@name=directory_read_only_vector_closure"
+            "/cases/@case_id=directory_read_only_vector_closure"
           ]
         }
       ]
@@ -35,6 +35,7 @@
   ],
   "cases": [
     {
+      "case_id": "directory_read_only_vector_closure",
       "name": "directory_read_only_vector_closure",
       "operation_ids": [
         "ak.find.directory.realm.read.search.v1",
@@ -72,6 +73,7 @@
       ]
     },
     {
+      "case_id": "plaintext_visible_service_required_for_private_body_processing",
       "name": "plaintext_visible_service_required_for_private_body_processing",
       "operation_id": "ak.self.events.command.submit.v1",
       "input": {
@@ -103,6 +105,7 @@
       }
     },
     {
+      "case_id": "private_blob_head_range_anti_enumeration",
       "name": "private_blob_head_range_anti_enumeration",
       "operation_id": "ak.self.blob.resource.head.v1",
       "inputs": [
@@ -129,6 +132,7 @@
       }
     },
     {
+      "case_id": "blob_presign_revocation_at_delivery",
       "name": "blob_presign_revocation_at_delivery",
       "covers_vectors": [
         "ak.vector.blob.presign_revocation_at_delivery.v1"
@@ -228,6 +232,7 @@
       ]
     },
     {
+      "case_id": "blob_direct_download",
       "name": "blob_direct_download",
       "covers_vectors": [
         "ak.vector.blob.direct_download.v1"
@@ -279,6 +284,7 @@
       ]
     },
     {
+      "case_id": "push_blind_wakeup_payload",
       "name": "push_blind_wakeup_payload",
       "operation_id": "ak.edge.push.command.notify.v1",
       "input": {
@@ -312,6 +318,7 @@
       }
     },
     {
+      "case_id": "blind_index_stale_posting_fail_closed",
       "vector_id": "ak.vector.search.blind_index_stale_posting_fail_closed.v1",
       "name": "blind_index_stale_posting_fail_closed",
       "profile": "ak.profile.search.blind_index.v1",
@@ -345,6 +352,7 @@
       }
     },
     {
+      "case_id": "search_result_not_authorization_proof",
       "vector_id": "ak.vector.search.result_not_authz_proof.v1",
       "name": "search_result_not_authorization_proof",
       "profile": "ak.profile.search.blind_index.v1",
@@ -374,6 +382,7 @@
       }
     },
     {
+      "case_id": "search_surface_separation_no_plaintext_leakage",
       "vector_id": "ak.vector.search.surface_separation_no_plaintext_leakage.v1",
       "name": "search_surface_separation_no_plaintext_leakage",
       "covers_decision_points": [
@@ -448,6 +457,7 @@
       }
     },
     {
+      "case_id": "prepare_and_validate_internationalized_identifiers",
       "vector_id": "ak.vector.identity.internationalized_identifier_profiles.v1",
       "name": "prepare_and_validate_internationalized_identifiers",
       "input": {
@@ -516,6 +526,7 @@
       }
     },
     {
+      "case_id": "uts39_skeleton_is_authority_local_derived_state",
       "vector_id": "ak.vector.identity.authority_local_skeleton_collision.v1",
       "name": "uts39_skeleton_is_authority_local_derived_state",
       "input": {
@@ -533,6 +544,7 @@
       }
     },
     {
+      "case_id": "actor_profile_accountability_grant_is_deterministic",
       "vector_id": "ak.vector.actor.accountability_grant_required.v1",
       "name": "actor_profile_accountability_grant_is_deterministic",
       "runner": "cotest::conformance::privacy_security::run_actor_accountability_grant_required_vector",
@@ -600,6 +612,7 @@
       ]
     },
     {
+      "case_id": "peer_device_directory_failure_blinding",
       "vector_id": "ak.vector.device.peer_directory_lookup_blinding.v1",
       "name": "peer_device_directory_failure_blinding",
       "operation_id": "ak.peer.keys.read.lookup.v1",
@@ -712,6 +725,7 @@
       }
     },
     {
+      "case_id": "account_device_evidence_exact_closure",
       "vector_id": "ak.vector.device.account_device_signer_evidence.v1",
       "name": "account_device_evidence_exact_closure",
       "evidence_schema": "account-device-signer-evidence.schema.json",
@@ -737,6 +751,7 @@
       "expected": "no usable row and no accepted producer_device_evidence for any negative case; no synthetic evidence ref"
     },
     {
+      "case_id": "remote_directory_unavailable_is_not_an_empty_device_list",
       "vector_id": "ak.vector.device.directory_unavailable_not_empty.v1",
       "name": "remote_directory_unavailable_is_not_an_empty_device_list",
       "operation_id": "ak.self.keys.read.lookup.v1",

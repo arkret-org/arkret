@@ -35,7 +35,7 @@ def endpoint(seed, device=None, method=None, authorization=1, principal="signal.
 
 def build(source):
     result = copy.deepcopy(source)
-    kat = next(row for row in result["cases"] if row["name"] == "signal_exporter_key_sha256_aes128gcm")
+    kat = next(row for row in result["cases"] if row["case_id"] == "signal_exporter_key_sha256_aes128gcm")
     given, expected = kat["input"], kat["expected"]
     phone = endpoint(1, "ak:device:01904100-0000-7000-8000-000000000006")
     laptop = endpoint(2, "ak:device:01904100-0000-7000-8000-00000000000e", authorization=2)

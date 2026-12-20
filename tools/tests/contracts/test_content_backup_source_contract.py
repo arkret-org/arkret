@@ -77,7 +77,7 @@ class ContentBackupSourceContractTest(unittest.TestCase):
         cls.validator = Draft202012Validator({'$ref': 'https://arkret.org/v1/schemas/content-encryption.schema.json#/$defs/backup_source_attestation'}, registry=resources)
         cls.event_validator = Draft202012Validator({'$ref': 'https://arkret.org/v1/schemas/event-envelope.schema.json'}, registry=resources)
         cls.fixture = json.loads((ART / 'fixtures/content-history-fixture.json').read_text(encoding='utf-8'))
-        cls.cases = {row['name']: row for row in json.loads((ART / 'fixtures/content-backup-source-fixture.json').read_text(encoding='utf-8'))['cases']}
+        cls.cases = {row['case_id']: row for row in json.loads((ART / 'fixtures/content-backup-source-fixture.json').read_text(encoding='utf-8'))['cases']}
 
     def test_explicit_source_has_closed_required_binding(self):
         _, attestation, _, _, _, _ = signed_original_and_attestation()

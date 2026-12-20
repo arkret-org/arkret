@@ -23,7 +23,6 @@
       "keypackage_claim",
       "message_stream",
       "mls_welcome_delivery",
-      "operation",
       "policy",
       "receipt",
       "recovery_session",
@@ -43,6 +42,7 @@
   },
   "cases": [
     {
+      "case_id": "authorized_first_reservation_accepted",
       "name": "authorized_first_reservation_accepted",
       "mint_authority": "$authority_a",
       "typed_id": "$typed_id_template",
@@ -51,6 +51,7 @@
       "expected": "accepted"
     },
     {
+      "case_id": "same_authority_exact_replay_idempotent",
       "name": "same_authority_exact_replay_idempotent",
       "mint_authority": "$authority_a",
       "typed_id": "$typed_id_template",
@@ -59,6 +60,7 @@
       "expected": "idempotent"
     },
     {
+      "case_id": "same_authority_conflicting_binding_quarantined",
       "name": "same_authority_conflicting_binding_quarantined",
       "mint_authority": "$authority_a",
       "typed_id": "$typed_id_template",
@@ -70,6 +72,7 @@
       "last_writer_wins": false
     },
     {
+      "case_id": "cross_authority_same_uuid_distinct",
       "name": "cross_authority_same_uuid_distinct",
       "mint_authority": "$authority_b",
       "typed_id": "$typed_id_template",
@@ -82,6 +85,7 @@
       ]
     },
     {
+      "case_id": "bare_lookup_or_unauthorized_allocator_rejected",
       "name": "bare_lookup_or_unauthorized_allocator_rejected",
       "typed_id": "$typed_id_template",
       "canonical_binding": "$binding_a",

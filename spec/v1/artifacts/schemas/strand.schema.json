@@ -187,6 +187,10 @@
       "$ref": "#/$defs/timestamp",
       "description": "Reducer-derived timestamp of the most recent stage transition. MUST NOT appear without stage. MUST be ignored when present on wire; reducer overwrites with the triggering ak.strand.stage.set event's created_at. Same-value self-transitions (stage value unchanged) MUST NOT update this field."
     },
+    "synthesis_revision": {
+      "$ref": "./current-state.schema.json#/$defs/revision",
+      "description": "Reducer-owned revision of the last explicit synthesis content write, including an explicit clear. Absent only if no synthesis content write has ever been accepted. Title, priority, Description, stage and track enable changes preserve it."
+    },
     "created_by": {
       "$ref": "./common-ids.schema.json#/$defs/actor_id"
     },
@@ -198,10 +202,6 @@
     },
     "updated_at": {
       "$ref": "#/$defs/timestamp"
-    },
-    "synthesis_revision": {
-      "$ref": "./current-state.schema.json#/$defs/revision",
-      "description": "Reducer-owned revision of the last explicit synthesis content write, including an explicit clear. Absent only if no synthesis content write has ever been accepted. Title, priority, Description, stage and track enable changes preserve it."
     }
   },
   "allOf": [

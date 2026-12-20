@@ -184,6 +184,7 @@
   ],
   "schema_validation_cases": [
     {
+      "case_id": "moderation_never_written_is_not_a_schema_outcome",
       "name": "moderation_never_written_is_not_a_schema_outcome",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "expect_valid": false,
@@ -206,6 +207,7 @@
       }
     },
     {
+      "case_id": "agent_mode_exact_request",
       "name": "agent_mode_exact_request",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_request_body",
       "expect_valid": true,
@@ -224,6 +226,7 @@
       }
     },
     {
+      "case_id": "agent_mode_present",
       "name": "agent_mode_present",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "expect_valid": true,
@@ -261,6 +264,7 @@
       }
     },
     {
+      "case_id": "agent_mode_never_written",
       "name": "agent_mode_never_written",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "expect_valid": true,
@@ -285,6 +289,7 @@
       }
     },
     {
+      "case_id": "agent_mode_partial_account_rejected",
       "name": "agent_mode_partial_account_rejected",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_request_body",
       "expect_valid": false,
@@ -303,6 +308,7 @@
       "first_expected_error": "contains:selector"
     },
     {
+      "case_id": "agent_mode_null_current_rejected",
       "name": "agent_mode_null_current_rejected",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "expect_valid": false,
@@ -341,6 +347,7 @@
       "first_expected_error": "contains:not valid under any of the given schemas"
     },
     {
+      "case_id": "agent_mode_private_selection_rejected",
       "name": "agent_mode_private_selection_rejected",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "expect_valid": false,
@@ -380,6 +387,7 @@
       "first_expected_error": "contains:not valid under any of the given schemas"
     },
     {
+      "case_id": "origin_creator",
       "name": "origin_creator",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "expect_valid": true,
@@ -418,6 +426,7 @@
       }
     },
     {
+      "case_id": "origin_direct_invite_after_knock",
       "name": "origin_direct_invite_after_knock",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "expect_valid": true,
@@ -462,6 +471,7 @@
       }
     },
     {
+      "case_id": "origin_direct_invite",
       "name": "origin_direct_invite",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "expect_valid": true,
@@ -506,6 +516,7 @@
       }
     },
     {
+      "case_id": "origin_invite_link_after_knock",
       "name": "origin_invite_link_after_knock",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "expect_valid": true,
@@ -550,6 +561,7 @@
       }
     },
     {
+      "case_id": "origin_invite_link",
       "name": "origin_invite_link",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "expect_valid": true,
@@ -594,6 +606,7 @@
       }
     },
     {
+      "case_id": "origin_knock_admitted_after_knock",
       "name": "origin_knock_admitted_after_knock",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "expect_valid": true,
@@ -641,6 +654,7 @@
       }
     },
     {
+      "case_id": "origin_controller_added",
       "name": "origin_controller_added",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "expect_valid": true,
@@ -688,6 +702,7 @@
       }
     },
     {
+      "case_id": "origin_self_join",
       "name": "origin_self_join",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "expect_valid": true,
@@ -726,6 +741,7 @@
       }
     },
     {
+      "case_id": "origin_invite_link_after_knock__identity_hidden",
       "name": "origin_invite_link_after_knock__identity_hidden",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
       "expect_valid": true,
@@ -764,6 +780,7 @@
       }
     },
     {
+      "case_id": "origin_exact_current_state_read_request_body",
       "name": "origin_exact_current_state_read_request_body",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_request_body",
       "expect_valid": true,
@@ -785,6 +802,7 @@
       }
     },
     {
+      "case_id": "origin_peer_exact_current_state_read_request_body",
       "name": "origin_peer_exact_current_state_read_request_body",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body",
       "expect_valid": true,
@@ -807,6 +825,7 @@
       }
     },
     {
+      "case_id": "cleanup_exact_current_state_read_request_body",
       "name": "cleanup_exact_current_state_read_request_body",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_request_body",
       "expect_valid": true,
@@ -828,6 +847,7 @@
       }
     },
     {
+      "case_id": "cleanup_peer_exact_current_state_read_request_body",
       "name": "cleanup_peer_exact_current_state_read_request_body",
       "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body",
       "expect_valid": true,

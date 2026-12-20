@@ -106,12 +106,12 @@ def carrier() -> dict:
         "covers_vectors": [VECTOR],
         "cases": [
             {
-                "name": "a_refused_request_never_reaches_the_writer",
+                "case_id": "a_refused_request_never_reaches_the_writer",
                 "covers_decision_points": [f"{CLAUSE}/{FIRST}"],
                 "expected": {"outcome": "rejected", "writes": 0},
             },
             {
-                "name": "a_refusal_leaves_the_prior_state_untouched",
+                "case_id": "a_refusal_leaves_the_prior_state_untouched",
                 "covers_decision_points": [f"{CLAUSE}/{SECOND}"],
                 "expected": {"state_after": "unchanged"},
             },
@@ -123,7 +123,7 @@ def unrelated() -> dict:
     return {
 
         "runner": {"kind": "inline_cases"},
-        "cases": [{"name": "something_else", "expected": {"ok": True}}],
+        "cases": [{"case_id": "something_else", "expected": {"ok": True}}],
     }
 
 
@@ -147,7 +147,7 @@ def carrier_with_required_cases() -> dict:
     document = carrier()
     document["cases"].append(
         {
-            "name": "the_same_refusal_is_visible_to_the_cache",
+            "case_id": "the_same_refusal_is_visible_to_the_cache",
             "covers_decision_points": [f"{CLAUSE}/{FIRST}"],
             "expected": {"cache_writes": 0},
         }
@@ -281,13 +281,13 @@ class DecisionPointCaseGateTest(unittest.TestCase):
 
     def test_an_unnamed_case_turns_the_gate_red(self) -> None:
         body = carrier()
-        del body["cases"][1]["name"]
+        del body["cases"][1]["case_id"]
         errors = self.run_gate(fixtures={CARRIER: body})
-        self.assertRedWith(errors, "must carry a name")
+        self.assertRedWith(errors, "must carry a case_id")
 
     def test_a_duplicate_case_name_turns_the_gate_red(self) -> None:
         body = carrier()
-        body["cases"][1]["name"] = body["cases"][0]["name"]
+        body["cases"][1]["case_id"] = body["cases"][0]["case_id"]
         errors = self.run_gate(fixtures={CARRIER: body})
         self.assertRedWith(errors, "duplicates")
 
@@ -449,7 +449,7 @@ class DecisionPointCaseGateTest(unittest.TestCase):
         for deleted_name in required_names:
             with self.subTest(deleted_name=deleted_name):
                 body = carrier_with_required_cases()
-                body["cases"] = [case for case in body["cases"] if case["name"] != deleted_name]
+                body["cases"] = [case for case in body["cases"] if case["case_id"] != deleted_name]
                 errors = self.run_gate(
                     contract_document=contract_with_required_cases(), fixtures={CARRIER: body}
                 )
@@ -465,7 +465,7 @@ class DecisionPointCaseGateTest(unittest.TestCase):
         for mutated_name in required_names:
             with self.subTest(mutated_name=mutated_name):
                 body = carrier_with_required_cases()
-                target = next(case for case in body["cases"] if case["name"] == mutated_name)
+                target = next(case for case in body["cases"] if case["case_id"] == mutated_name)
                 del target["covers_decision_points"]
                 errors = self.run_gate(
                     contract_document=contract_with_required_cases(), fixtures={CARRIER: body}
@@ -527,7 +527,7 @@ class DecisionPointCaseGateTest(unittest.TestCase):
         body = carrier()
         body["cases"] = [
             {
-                "name": "a_single_transcript_observing_both",
+                "case_id": "a_single_transcript_observing_both",
                 "covers_decision_points": [f"{CLAUSE}/{FIRST}", f"{CLAUSE}/{SECOND}"],
                 "expected": {"outcome": "rejected", "state_after": "unchanged"},
             }

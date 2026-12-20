@@ -202,6 +202,7 @@ def agent_vector() -> dict[str, Any]:
     did = "did:key:" + multikey
     digest = hashlib.sha256(did.encode("utf-8")).hexdigest()
     return {
+        "case_id": "vectors_agent_inception",
         "evidence_id": "agent_inception", "adapter_version": "did:key:1",
         "commitment": {"did": did, "method_history_head": "sha256:" + digest,
                        "version_id": "synthetic-did-sha256:" + digest},
@@ -276,7 +277,7 @@ def main() -> None:
         if case["name"] == "runtime_claim_rejects_key_id":
             case["instance"]["public_key"]["verification_method"] = (
                 vectors["agent_inception"]["commitment"]["did"] + "#" + BIRTH_MULTIBASE)
-    disclosure = next(case["disclosure"] for case in agent["cases"] if case["name"] == "agent_requested_scope_privacy")
+    disclosure = next(case["disclosure"] for case in agent["cases"] if case["case_id"] == "agent_requested_scope_privacy")
     unsigned = {k: v for k, v in disclosure.items() if k != "proofs"}
     proof, = disclosure["proofs"]
     payload_digest = "sha256:" + hashlib.sha256(canonical(unsigned).encode()).hexdigest()
@@ -340,7 +341,7 @@ def main() -> None:
         instance = case["instance"]
         if "agent_provision" in case["name"] and "principal_control_realm_id" in instance:
             instance["principal_control_realm_id"] = first["derived_realm_id"]
-    by_case = {case["name"]: case for case in agent["cases"]}
+    by_case = {case["case_id"]: case for case in agent["cases"]}
     by_case["agent_provision"]["verified_birth_commitment"]["principal_control_realm_id"] = first["derived_realm_id"]
     link = by_case["agent_pcr_genesis_forward_declaration"]
     link["frozen_genesis"].update(derived_event_id=first["derived_event_id"], derived_realm_id=first["derived_realm_id"])
@@ -359,7 +360,8 @@ def main() -> None:
             instance["service_id"] = vectors["schema_service"]["projected_core_id"]
 
     def publish(path: Path, document: Any) -> None:
-        expected = json.dumps(document, ensure_ascii=False, indent=2) + "\n"
+        from tools.generators.lib.fixture_cases import name_generated_cases
+        expected = json.dumps(name_generated_cases(document), ensure_ascii=False, indent=2) + "\n"
         if args.check:
             if path.read_text(encoding="utf-8") != expected:
                 raise ValueError(f"resolution commitment artifact drift: {path.relative_to(ROOT)}")

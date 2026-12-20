@@ -11,6 +11,7 @@
   "description": "Executable semantic inputs after independent source/authorization validation. Millisecond intervals and exact action/resource pairs test admission algebra, not production signatures or native DID authority.",
   "cases": [
     {
+      "case_id": "root_first_approval",
       "name": "root_first_approval",
       "operation": "window",
       "input": {
@@ -45,6 +46,7 @@
       }
     },
     {
+      "case_id": "root_new_approval_after_first_day",
       "name": "root_new_approval_after_first_day",
       "operation": "window",
       "input": {
@@ -79,6 +81,7 @@
       }
     },
     {
+      "case_id": "root_new_approval_too_long",
       "name": "root_new_approval_too_long",
       "operation": "window",
       "input": {
@@ -113,6 +116,7 @@
       }
     },
     {
+      "case_id": "finite_parent_equal_bound",
       "name": "finite_parent_equal_bound",
       "operation": "window",
       "input": {
@@ -147,6 +151,7 @@
       }
     },
     {
+      "case_id": "finite_parent_not_extended",
       "name": "finite_parent_not_extended",
       "operation": "window",
       "input": {
@@ -181,6 +186,7 @@
       }
     },
     {
+      "case_id": "disjoint_windows_not_convex_hull",
       "name": "disjoint_windows_not_convex_hull",
       "operation": "window",
       "input": {
@@ -219,6 +225,7 @@
       }
     },
     {
+      "case_id": "adjacent_windows_cover",
       "name": "adjacent_windows_cover",
       "operation": "window",
       "input": {
@@ -257,6 +264,7 @@
       }
     },
     {
+      "case_id": "resource_does_not_borrow",
       "name": "resource_does_not_borrow",
       "operation": "window",
       "input": {
@@ -291,6 +299,7 @@
       }
     },
     {
+      "case_id": "unrestricted_chat_not_forced_to_renew",
       "name": "unrestricted_chat_not_forced_to_renew",
       "operation": "window",
       "input": {
@@ -325,6 +334,7 @@
       }
     },
     {
+      "case_id": "required_finite_expiry_missing",
       "name": "required_finite_expiry_missing",
       "operation": "window",
       "input": {
@@ -359,6 +369,7 @@
       }
     },
     {
+      "case_id": "checked_deadline_overflow",
       "name": "checked_deadline_overflow",
       "operation": "window",
       "input": {
@@ -393,6 +404,7 @@
       }
     },
     {
+      "case_id": "parent_precedes_child",
       "name": "parent_precedes_child",
       "operation": "lineage",
       "input": {
@@ -444,6 +456,7 @@
       }
     },
     {
+      "case_id": "forward_reference",
       "name": "forward_reference",
       "operation": "lineage",
       "input": {
@@ -489,6 +502,7 @@
       }
     },
     {
+      "case_id": "depth_five",
       "name": "depth_five",
       "operation": "lineage",
       "input": {
@@ -534,6 +548,7 @@
       }
     },
     {
+      "case_id": "revoked_parent",
       "name": "revoked_parent",
       "operation": "lineage",
       "input": {
@@ -579,6 +594,7 @@
       }
     },
     {
+      "case_id": "terminal_parent",
       "name": "terminal_parent",
       "operation": "lineage",
       "input": {
@@ -625,6 +641,7 @@
       }
     },
     {
+      "case_id": "moderation_action_no_hint",
       "name": "moderation_action_no_hint",
       "operation": "dependency",
       "input": {
@@ -637,6 +654,7 @@
       }
     },
     {
+      "case_id": "subject_registered_dependency",
       "name": "subject_registered_dependency",
       "operation": "dependency",
       "input": {
@@ -650,6 +668,7 @@
       }
     },
     {
+      "case_id": "constraint_registered_dependency",
       "name": "constraint_registered_dependency",
       "operation": "dependency",
       "input": {
@@ -663,6 +682,7 @@
       }
     },
     {
+      "case_id": "ordinary_grant_no_dependency",
       "name": "ordinary_grant_no_dependency",
       "operation": "dependency",
       "input": {
@@ -675,6 +695,7 @@
       }
     },
     {
+      "case_id": "unknown_critical_semantics",
       "name": "unknown_critical_semantics",
       "operation": "dependency",
       "input": {
@@ -686,6 +707,7 @@
       }
     },
     {
+      "case_id": "path_exact",
       "name": "path_exact",
       "operation": "authority_path",
       "input": {
@@ -707,6 +729,7 @@
       }
     },
     {
+      "case_id": "path_swapped",
       "name": "path_swapped",
       "operation": "authority_path",
       "input": {
@@ -728,6 +751,7 @@
       }
     },
     {
+      "case_id": "path_omitted_hop",
       "name": "path_omitted_hop",
       "operation": "authority_path",
       "input": {
@@ -749,6 +773,7 @@
       }
     },
     {
+      "case_id": "path_suffix_only",
       "name": "path_suffix_only",
       "operation": "authority_path",
       "input": {
@@ -769,6 +794,7 @@
       }
     },
     {
+      "case_id": "path_recipient_excluded",
       "name": "path_recipient_excluded",
       "operation": "authority_path",
       "input": {
@@ -791,6 +817,7 @@
       }
     },
     {
+      "case_id": "path_joint_all_match",
       "name": "path_joint_all_match",
       "operation": "authority_path",
       "input": {
@@ -817,6 +844,7 @@
       }
     },
     {
+      "case_id": "path_joint_one_mismatch",
       "name": "path_joint_one_mismatch",
       "operation": "authority_path",
       "input": {
@@ -842,6 +870,7 @@
       }
     },
     {
+      "case_id": "path_shared_parent_distinct_routes",
       "name": "path_shared_parent_distinct_routes",
       "operation": "authority_path",
       "input": {
@@ -864,6 +893,7 @@
       }
     },
     {
+      "case_id": "path_ancestor_original_edge",
       "name": "path_ancestor_original_edge",
       "operation": "authority_path",
       "input": {
@@ -890,6 +920,7 @@
       }
     },
     {
+      "case_id": "path_missing_contribution",
       "name": "path_missing_contribution",
       "operation": "authority_path",
       "input": {
@@ -911,6 +942,7 @@
       }
     },
     {
+      "case_id": "path_other_action_resource",
       "name": "path_other_action_resource",
       "operation": "authority_path",
       "input": {
@@ -936,6 +968,7 @@
       }
     },
     {
+      "case_id": "path_repeat_preserved",
       "name": "path_repeat_preserved",
       "operation": "authority_path",
       "input": {
@@ -958,6 +991,7 @@
       }
     },
     {
+      "case_id": "path_deduplication_rejected",
       "name": "path_deduplication_rejected",
       "operation": "authority_path",
       "input": {
@@ -979,6 +1013,7 @@
       }
     },
     {
+      "case_id": "path_full_actor_first",
       "name": "path_full_actor_first",
       "operation": "authority_path",
       "input": {
@@ -1000,6 +1035,7 @@
       }
     },
     {
+      "case_id": "path_absent",
       "name": "path_absent",
       "operation": "authority_path",
       "input": {
@@ -1016,6 +1052,7 @@
       }
     },
     {
+      "case_id": "path_empty",
       "name": "path_empty",
       "operation": "authority_path",
       "input": {
@@ -1034,6 +1071,7 @@
       }
     },
     {
+      "case_id": "path_terminal_rule_deferred",
       "name": "path_terminal_rule_deferred",
       "operation": "authority_path",
       "input": {
@@ -1056,6 +1094,7 @@
       }
     },
     {
+      "case_id": "guardian_timeout_inclusive",
       "name": "guardian_timeout_inclusive",
       "operation": "approval_cut",
       "input": {
@@ -1098,6 +1137,7 @@
       }
     },
     {
+      "case_id": "guardian_timeout_elapsed",
       "name": "guardian_timeout_elapsed",
       "operation": "approval_cut",
       "input": {
@@ -1140,6 +1180,7 @@
       }
     },
     {
+      "case_id": "duplicate_principal_vote",
       "name": "duplicate_principal_vote",
       "operation": "approval_cut",
       "input": {
@@ -1182,6 +1223,7 @@
       }
     },
     {
+      "case_id": "independent_relation_wrong",
       "name": "independent_relation_wrong",
       "operation": "approval_cut",
       "input": {
@@ -1224,6 +1266,7 @@
       }
     },
     {
+      "case_id": "approval_target_mismatch",
       "name": "approval_target_mismatch",
       "operation": "approval_cut",
       "input": {
@@ -1266,6 +1309,7 @@
       }
     },
     {
+      "case_id": "controller_empty_roster",
       "name": "controller_empty_roster",
       "operation": "approval_cut",
       "input": {
@@ -1304,6 +1348,7 @@
       }
     },
     {
+      "case_id": "controller_unproved_eligibility",
       "name": "controller_unproved_eligibility",
       "operation": "approval_cut",
       "input": {
@@ -1342,6 +1387,7 @@
       }
     },
     {
+      "case_id": "controller_threshold_exceeds_eligible",
       "name": "controller_threshold_exceeds_eligible",
       "operation": "approval_cut",
       "input": {
@@ -1382,6 +1428,7 @@
       }
     },
     {
+      "case_id": "controller_default_unanimity",
       "name": "controller_default_unanimity",
       "operation": "approval_cut",
       "input": {
@@ -1423,6 +1470,7 @@
       }
     },
     {
+      "case_id": "controller_positive_integer_threshold",
       "name": "controller_positive_integer_threshold",
       "operation": "approval_cut",
       "input": {
@@ -1465,6 +1513,7 @@
       }
     },
     {
+      "case_id": "unregistered_approval_carrier",
       "name": "unregistered_approval_carrier",
       "operation": "approval_cut",
       "input": {
@@ -1507,6 +1556,7 @@
       }
     },
     {
+      "case_id": "independent_governance_threshold",
       "name": "independent_governance_threshold",
       "operation": "approval_cut",
       "input": {
@@ -1579,6 +1629,7 @@
       }
     },
     {
+      "case_id": "local_waiver_preserves_governance",
       "name": "local_waiver_preserves_governance",
       "operation": "approval_cut",
       "input": {
@@ -1651,6 +1702,7 @@
       }
     },
     {
+      "case_id": "terminal_child",
       "name": "terminal_child",
       "operation": "delegation_cut",
       "input": {
@@ -1678,6 +1730,7 @@
       }
     },
     {
+      "case_id": "implicit_terminal_child",
       "name": "implicit_terminal_child",
       "operation": "delegation_cut",
       "input": {
@@ -1702,6 +1755,7 @@
       }
     },
     {
+      "case_id": "terminal_child_regrants",
       "name": "terminal_child_regrants",
       "operation": "delegation_cut",
       "input": {
@@ -1729,6 +1783,7 @@
       }
     },
     {
+      "case_id": "uncontrolled_parent",
       "name": "uncontrolled_parent",
       "operation": "delegation_cut",
       "input": {
@@ -1754,6 +1809,7 @@
       }
     },
     {
+      "case_id": "exhausted_ancestor",
       "name": "exhausted_ancestor",
       "operation": "delegation_cut",
       "input": {
@@ -1782,6 +1838,7 @@
       }
     },
     {
+      "case_id": "same_did_different_actor",
       "name": "same_did_different_actor",
       "operation": "delegation_cut",
       "input": {
@@ -1809,6 +1866,7 @@
       }
     },
     {
+      "case_id": "old_contract_ancestor",
       "name": "old_contract_ancestor",
       "operation": "delegation_cut",
       "input": {
@@ -1836,6 +1894,7 @@
       }
     },
     {
+      "case_id": "revoked_ancestor_invalidates_cached_allow",
       "name": "revoked_ancestor_invalidates_cached_allow",
       "operation": "delegation_cut",
       "input": {
@@ -1863,6 +1922,7 @@
       }
     },
     {
+      "case_id": "failed_ancestor_constraint",
       "name": "failed_ancestor_constraint",
       "operation": "delegation_cut",
       "input": {
@@ -1890,6 +1950,7 @@
       }
     },
     {
+      "case_id": "expanded_resource_scope",
       "name": "expanded_resource_scope",
       "operation": "delegation_cut",
       "input": {

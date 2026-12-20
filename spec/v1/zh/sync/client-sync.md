@@ -70,6 +70,8 @@ Realm 进度、MLS 私态及 to-device ACK。Realm Snapshot 仍是完整内联�
 服务端才能把它列入
 `completed_channels`；中间页缺少某 item 不是 removal，客户端不得据此清除本地行。
 
+启动账号全局基线时，服务端 MUST 在同一 `snapshot_cursor` 下累计且各一次完结四个频道。无数据或无权披露的频道用 `channels` 和 `completed_channels` 标明空完成，不携带私有条目。完结前不得开启下一代。客户端自该代第一帧起按当前披露范围为四频道保存实时更新和删除的修订或流位置，频道完结时合并后再替换基线，旧页不得覆盖新值或复活已删除项。范围不同的订阅不得互相清空投影。
+
 每个 NDJSON canonical frame 至多 8 MiB，每轮至多 16 MiB／16 帧；达到任一 count 或 bytes 上限必须按原 channel 完成分页，不截断业务值或借其它 channel 规避预算。
 
 **Agent 自身成员列表。** 主人授权运行时发现其已加入的 Realm 时，当前主人原签的 key authorization 和会话 MUST 均覆盖 `ak.self.account.stream.subscribe.v1`。own Station MUST 接受满足上述条件的 Agent holder，并从凭据确定完整 Agent AccountId（含 Station）和当前运行时密钥；客户端不指定查询主体。仅申请自身成员列表时无需先知道 Realm ID 或持有 `ak.event.read`。该 operation 为可选能力，缺项按[自有 Agent 授权 §2](../authz/owned-agent-authority.md)的原层级恢复。

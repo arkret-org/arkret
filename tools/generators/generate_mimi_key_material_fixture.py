@@ -42,6 +42,11 @@ def digest(value):
 
 
 def build():
+    from tools.generators.lib.fixture_cases import name_generated_cases
+    return name_generated_cases(_build_inputs())
+
+
+def _build_inputs():
     native = json.loads((ART / 'fixtures/keypackage-lifecycle-fixture.json').read_text(encoding='utf-8'))
     request = deepcopy(native['schema_validation_cases'][0]['instance'])
     request['required_capabilities'] = ['ak.content.v1', 'mimi.content.v1']

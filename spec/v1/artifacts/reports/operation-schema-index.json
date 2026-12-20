@@ -649,7 +649,9 @@
       "request": {
         "schema_ref": "schemas/directory-operations.schema.json#/$defs/directory_search_realms_request_body",
         "schema_kind": "object",
-        "required": [],
+        "required": [
+          "query"
+        ],
         "properties": [
           "query",
           "cursor",
@@ -1732,14 +1734,14 @@
         "required": [
           "consent_id",
           "decision",
-          "updated_at",
-          "event_id"
+          "event_id",
+          "updated_at"
         ],
         "properties": [
           "consent_id",
           "decision",
-          "updated_at",
-          "event_id"
+          "event_id",
+          "updated_at"
         ],
         "closed": true
       }
@@ -2511,7 +2513,7 @@
           "requester",
           "trust_domain_id",
           "initial_contact_round_id",
-          "known_version",
+          "known_revision",
           "grant_event_ids",
           "contact_round_id",
           "contact_round",
@@ -2621,7 +2623,7 @@
               "kind",
               "requester",
               "trust_domain_id",
-              "known_version",
+              "known_revision",
               "grant_event_ids",
               "contact_address"
             ],
@@ -2630,7 +2632,7 @@
               "requester",
               "trust_domain_id",
               "initial_contact_round_id",
-              "known_version",
+              "known_revision",
               "grant_event_ids",
               "contact_address"
             ],
@@ -4077,10 +4079,10 @@
           "publication_authority_context_digest",
           "challenge",
           "state",
+          "current_endpoint_auth_bundle",
           "expires_at",
           "created_at",
-          "updated_at",
-          "current_endpoint_auth_bundle"
+          "updated_at"
         ],
         "properties": [
           "schema",
@@ -4104,10 +4106,10 @@
           "proof_summary",
           "transaction_id",
           "rejection_reason_code",
+          "current_endpoint_auth_bundle",
           "expires_at",
           "created_at",
-          "updated_at",
-          "current_endpoint_auth_bundle"
+          "updated_at"
         ],
         "closed": true
       }
@@ -4165,10 +4167,10 @@
           "publication_authority_context_digest",
           "challenge",
           "state",
+          "current_endpoint_auth_bundle",
           "expires_at",
           "created_at",
-          "updated_at",
-          "current_endpoint_auth_bundle"
+          "updated_at"
         ],
         "properties": [
           "schema",
@@ -4192,10 +4194,10 @@
           "proof_summary",
           "transaction_id",
           "rejection_reason_code",
+          "current_endpoint_auth_bundle",
           "expires_at",
           "created_at",
-          "updated_at",
-          "current_endpoint_auth_bundle"
+          "updated_at"
         ],
         "closed": true
       }
@@ -4497,6 +4499,25 @@
       }
     },
     {
+      "operation_id": "ak.self.account_data.entry.command.dismiss.v1",
+      "success_shape_kind": "empty_response",
+      "request": {
+        "schema_ref": "schemas/account-data-operations.schema.json#/$defs/station_cas_entry_dismiss_request_body",
+        "schema_kind": "object",
+        "required": [
+          "account_data_key",
+          "entry_id",
+          "expected_entry_revision"
+        ],
+        "properties": [
+          "account_data_key",
+          "entry_id",
+          "expected_entry_revision"
+        ],
+        "closed": true
+      }
+    },
+    {
       "operation_id": "ak.self.actor_private_events.command.submit.v1",
       "success_shape_kind": "typed_response",
       "request": {
@@ -4695,11 +4716,14 @@
         "schema_kind": "object",
         "required": [
           "agent_id",
-          "participation_entries"
+          "participation_entries",
+          "has_more"
         ],
         "properties": [
           "agent_id",
-          "participation_entries"
+          "participation_entries",
+          "next_cursor",
+          "has_more"
         ],
         "closed": true
       }
@@ -4922,7 +4946,8 @@
           "effective_endpoints",
           "audience_state",
           "main_strand_id",
-          "project_resume_candidate"
+          "project_resume_candidate",
+          "current_permissions"
         ],
         "closed": true
       }
@@ -5045,13 +5070,11 @@
         "schema_ref": "schemas/applet-install-operations.schema.json#/$defs/applet_revoke_response_body",
         "schema_kind": "object",
         "required": [
-          "operation_id",
           "revoke_plan_digest",
           "status",
           "steps"
         ],
         "properties": [
-          "operation_id",
           "revoke_plan_digest",
           "status",
           "steps",
@@ -7116,10 +7139,10 @@
           "backup_version",
           "series_id",
           "series_sequence",
-          "created_at",
           "encryption",
           "contents",
           "ciphertext",
+          "created_at",
           "signature_proof"
         ],
         "properties": [
@@ -7133,16 +7156,16 @@
           "supersedes_digest",
           "source_commit_ref",
           "recovery_policy_ref",
-          "expires_at",
-          "created_at",
-          "updated_at",
           "encryption",
           "contents",
           "ciphertext",
           "plaintext_commitment",
-          "signature_proof",
           "authorization_binding",
-          "retention"
+          "retention",
+          "expires_at",
+          "created_at",
+          "updated_at",
+          "signature_proof"
         ],
         "closed": true
       },
@@ -8250,7 +8273,6 @@
           "recovery_receipt",
           "completion_attestation",
           "authorizing_device_id",
-          "expires_at",
           "request_digest",
           "prepared_plan",
           "prepared_plan_digest",
@@ -8258,7 +8280,8 @@
           "revoke_proposal",
           "revoke_command_outcome",
           "terminal_outcome",
-          "continuation_basis"
+          "continuation_basis",
+          "expires_at"
         ],
         "closed": true,
         "variants": [
@@ -8291,20 +8314,18 @@
               "kind",
               "account_id",
               "authorizing_device_id",
-              "expires_at",
-              "created_at",
               "request_digest",
               "prepared_plan",
               "prepared_plan_digest",
-              "accepted_steps"
+              "accepted_steps",
+              "expires_at",
+              "created_at"
             ],
             "properties": [
               "transaction_id",
               "kind",
               "account_id",
               "authorizing_device_id",
-              "expires_at",
-              "created_at",
               "request_digest",
               "prepared_plan",
               "prepared_plan_digest",
@@ -8312,7 +8333,9 @@
               "revoke_proposal",
               "revoke_command_outcome",
               "terminal_outcome",
-              "continuation_basis"
+              "continuation_basis",
+              "expires_at",
+              "created_at"
             ],
             "closed": true
           }
@@ -8394,14 +8417,14 @@
           "created_at",
           "completion_attestation",
           "authorizing_device_id",
-          "expires_at",
           "request_digest",
           "prepared_plan_digest",
           "accepted_steps",
           "revoke_proposal",
           "revoke_command_outcome",
           "terminal_outcome",
-          "continuation_basis"
+          "continuation_basis",
+          "expires_at"
         ],
         "closed": true,
         "variants": [
@@ -8432,26 +8455,26 @@
               "kind",
               "account_id",
               "authorizing_device_id",
-              "expires_at",
-              "created_at",
               "request_digest",
               "prepared_plan_digest",
-              "accepted_steps"
+              "accepted_steps",
+              "expires_at",
+              "created_at"
             ],
             "properties": [
               "transaction_id",
               "kind",
               "account_id",
               "authorizing_device_id",
-              "expires_at",
-              "created_at",
               "request_digest",
               "prepared_plan_digest",
               "accepted_steps",
               "revoke_proposal",
               "revoke_command_outcome",
               "terminal_outcome",
-              "continuation_basis"
+              "continuation_basis",
+              "expires_at",
+              "created_at"
             ],
             "closed": true
           }
@@ -8478,7 +8501,6 @@
           "recovery_receipt",
           "completion_attestation",
           "authorizing_device_id",
-          "expires_at",
           "request_digest",
           "prepared_plan",
           "prepared_plan_digest",
@@ -8486,7 +8508,8 @@
           "revoke_proposal",
           "revoke_command_outcome",
           "terminal_outcome",
-          "continuation_basis"
+          "continuation_basis",
+          "expires_at"
         ],
         "closed": true,
         "variants": [
@@ -8519,20 +8542,18 @@
               "kind",
               "account_id",
               "authorizing_device_id",
-              "expires_at",
-              "created_at",
               "request_digest",
               "prepared_plan",
               "prepared_plan_digest",
-              "accepted_steps"
+              "accepted_steps",
+              "expires_at",
+              "created_at"
             ],
             "properties": [
               "transaction_id",
               "kind",
               "account_id",
               "authorizing_device_id",
-              "expires_at",
-              "created_at",
               "request_digest",
               "prepared_plan",
               "prepared_plan_digest",
@@ -8540,7 +8561,9 @@
               "revoke_proposal",
               "revoke_command_outcome",
               "terminal_outcome",
-              "continuation_basis"
+              "continuation_basis",
+              "expires_at",
+              "created_at"
             ],
             "closed": true
           }

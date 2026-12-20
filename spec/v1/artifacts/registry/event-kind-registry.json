@@ -1973,7 +1973,7 @@
       "wire_scope": "durable_event",
       "reducer_input": false,
       "admission": "self_authored_proof",
-      "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime version and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
+      "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime revision and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/contact_accepted_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -1990,7 +1990,7 @@
       "wire_scope": "durable_event",
       "reducer_input": false,
       "admission": "self_authored_proof",
-      "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime version and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
+      "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime revision and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/contact_rejected_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -2007,7 +2007,7 @@
       "wire_scope": "durable_event",
       "reducer_input": false,
       "admission": "self_authored_proof",
-      "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime version and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
+      "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime revision and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/contact_requested_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -2023,7 +2023,7 @@
       "wire_scope": "durable_event",
       "reducer_input": false,
       "admission": "self_authored_proof",
-      "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime version and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
+      "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime revision and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/contact_scope_update_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -2039,7 +2039,7 @@
       "wire_scope": "durable_event",
       "reducer_input": false,
       "admission": "self_authored_proof",
-      "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime version and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
+      "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime revision and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/contact_tombstoned_payload",
       "id_source": "not_an_object_id",
       "effect_ownership": {
@@ -3754,7 +3754,7 @@
       "verb_form": "base",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Policy object set Applet governance policy has the same exact-CAS mandatory expected_commit_id rule as Agent governance policy; kind cannot be rebound to bypass it.",
+      "payload": "Policy value keyed by policy_id with expected_commit_id for management policies and recovery_policy_certificate when required by recovery policy admission.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/policy_set_state_payload",
       "id_source": "reference",
       "state_writes": [
@@ -7116,7 +7116,7 @@
             }
           },
           "value_schema_ref": "schemas/event-payload.schema.json#/$defs/sidecar_context_attach_payload",
-          "notes": "zh/models/sidecar.md section 4. The exact Sidecar and tagged Strand/Relation context form the subject. version=1 requires no predecessor; every successor increments by one and names the exact current predecessor Event. Stale, skipped, cross-Sidecar or mismatched predecessors reject with zero writes. This family is private UI placement metadata and creates no Strand, Relation, membership or access grant."
+          "notes": "zh/models/sidecar.md section 4. The exact Sidecar and tagged Strand/Relation context form the subject. revision=1 requires no predecessor; every successor increments by one and names the exact current predecessor Event. Stale, skipped, cross-Sidecar or mismatched predecessors reject with zero writes. This family is private UI placement metadata and creates no Strand, Relation, membership or access grant."
         }
       ],
       "effect_ownership": {

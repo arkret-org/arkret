@@ -61,6 +61,8 @@
         "scheduled_send_id",
         "send_at",
         "message_payload",
+        "executor_device_id",
+        "dispatch_state",
         "updated_hlc"
       ],
       "properties": {
@@ -78,11 +80,63 @@
           "$ref": "./event-payload.schema.json#/$defs/message_create_payload",
           "description": "Canonical future ak.message.create payload. It MUST omit message_id and event_id. Dispatch first completes the Event canonical preimage, derives its content-bound EventId, and then retypes that same 33-byte token into MessageId."
         },
+        "executor_device_id": {
+          "$ref": "./common-ids.schema.json#/$defs/device_id"
+        },
+        "dispatch_state": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "dispatching"
+          ]
+        },
+        "candidate_event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
+        },
+        "candidate_message_id": {
+          "$ref": "./common-ids.schema.json#/$defs/message_id"
+        },
         "updated_hlc": {
           "$ref": "#/$defs/hlc"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "dispatch_state"
+            ],
+            "properties": {
+              "dispatch_state": {
+                "const": "dispatching"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "candidate_event_id",
+              "candidate_message_id"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "candidate_event_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "candidate_message_id"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     "snooze": {
       "type": "object",

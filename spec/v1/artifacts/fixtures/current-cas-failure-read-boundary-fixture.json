@@ -14,6 +14,7 @@
   "description": "A stale typed CAS has zero writes and a registered failed_precondition Problem, while any authorized current read is a distinct operation and never an unregistered error extension.",
   "cases": [
     {
+      "case_id": "stale_cas_has_no_inline_current",
       "name": "stale_cas_has_no_inline_current",
       "given": "an authorized Event claims an expected_commit_id older than the frozen selector revision",
       "action": "submit the Event to the current governing Station",
@@ -26,6 +27,7 @@
       ]
     },
     {
+      "case_id": "authorized_reauthoring_uses_an_independent_read",
       "name": "authorized_reauthoring_uses_an_independent_read",
       "given": "the failed selector has a registered current read path authorized for this caller",
       "action": "perform that separate read, verify Realm, complete selector, generation, head and revision, then obtain fresh user confirmation",
@@ -37,6 +39,7 @@
       ]
     },
     {
+      "case_id": "unreadable_selector_cannot_be_guessed",
       "name": "unreadable_selector_cannot_be_guessed",
       "given": "the current selector is invisible or no registered read path exists",
       "action": "handle a failed_precondition response",

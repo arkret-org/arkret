@@ -19,6 +19,7 @@
   ],
   "cases": [
     {
+      "case_id": "inline_and_long_text_utf8_byte_boundaries",
       "name": "inline_and_long_text_utf8_byte_boundaries",
       "vector_id": "ak.vector.content.long_text_boundaries.v1",
       "input": {
@@ -47,6 +48,7 @@
       }
     },
     {
+      "case_id": "long_text_small_body_requires_event_overflow_proof",
       "name": "long_text_small_body_requires_event_overflow_proof",
       "vector_id": "ak.vector.content.long_text_boundaries.v1",
       "input": {
@@ -62,6 +64,7 @@
       }
     },
     {
+      "case_id": "reject_small_long_text_without_event_overflow",
       "name": "reject_small_long_text_without_event_overflow",
       "vector_id": "ak.vector.content.long_text_boundaries.v1",
       "input": {
@@ -77,6 +80,7 @@
       }
     },
     {
+      "case_id": "normalization_line_count_and_fallback_matrix",
       "name": "normalization_line_count_and_fallback_matrix",
       "vector_id": "ak.vector.content.long_text_normalization.v1",
       "input": {
@@ -106,6 +110,7 @@
       }
     },
     {
+      "case_id": "prefix_and_summary_semantics",
       "name": "prefix_and_summary_semantics",
       "vector_id": "ak.vector.content.long_text_normalization.v1",
       "input": {
@@ -131,6 +136,7 @@
       }
     },
     {
+      "case_id": "plaintext_hash_and_media_binding",
       "name": "plaintext_hash_and_media_binding",
       "vector_id": "ak.vector.content.long_text_boundaries.v1",
       "input": {
@@ -158,6 +164,7 @@
       }
     },
     {
+      "case_id": "e2ee_stream_descriptor_and_segment_matrix",
       "name": "e2ee_stream_descriptor_and_segment_matrix",
       "vector_id": "ak.vector.content.long_text_e2ee.v1",
       "input": {
@@ -192,6 +199,7 @@
       }
     },
     {
+      "case_id": "redaction_expiry_and_partial_index_cleanup",
       "name": "redaction_expiry_and_partial_index_cleanup",
       "vector_id": "ak.vector.content.long_text_lifecycle.v1",
       "input": {

@@ -1,0 +1,710 @@
+{
+  "runner": {
+    "kind": "named_suite",
+    "entrypoint": "ak.suite.account.private_state.v1"
+  },
+  "covers_vectors": [
+    "ak.vector.account.private_dispatch.v1",
+    "ak.vector.account.draft_conflict.v1",
+    "ak.vector.account.private_state_boundaries.v1"
+  ],
+  "cases": [
+    {
+      "case_id": "only_executor_dispatches",
+      "action": "dispatch",
+      "input": [
+        "other_due",
+        "prepare",
+        "lock",
+        "send"
+      ],
+      "expected": [
+        1,
+        1,
+        "sent"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "edit_wins_before_lock",
+      "action": "dispatch",
+      "input": [
+        "prepare",
+        "edit",
+        "lock",
+        "send"
+      ],
+      "expected": [
+        1,
+        0,
+        "obsolete"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "cancel_wins_before_lock",
+      "action": "dispatch",
+      "input": [
+        "prepare",
+        "cancel",
+        "lock",
+        "send"
+      ],
+      "expected": [
+        1,
+        0,
+        "obsolete"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "lost_lock_reply",
+      "action": "dispatch",
+      "input": [
+        "prepare",
+        "lose_lock_reply",
+        "restart",
+        "recover",
+        "send"
+      ],
+      "expected": [
+        1,
+        1,
+        "sent"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "lost_lock_before_edit",
+      "action": "dispatch",
+      "input": [
+        "prepare",
+        "restart",
+        "edit",
+        "recover",
+        "send"
+      ],
+      "expected": [
+        1,
+        0,
+        "obsolete"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "pending_takeover",
+      "action": "dispatch",
+      "input": [
+        "revoke",
+        "takeover",
+        "prepare",
+        "lock",
+        "send"
+      ],
+      "expected": [
+        1,
+        1,
+        "sent"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "lost_acceptance_revoked",
+      "action": "dispatch",
+      "input": [
+        "prepare",
+        "lock",
+        "lose_send_reply",
+        "revoke",
+        "takeover"
+      ],
+      "expected": [
+        1,
+        1,
+        "unknown"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "confirmed_by_history",
+      "action": "dispatch",
+      "input": [
+        "prepare",
+        "lock",
+        "lose_send_reply",
+        "revoke",
+        "history"
+      ],
+      "expected": [
+        1,
+        1,
+        "cleared"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "lost_acceptance_retry",
+      "action": "dispatch",
+      "input": [
+        "prepare",
+        "lock",
+        "lose_send_reply",
+        "restart",
+        "recover",
+        "send"
+      ],
+      "expected": [
+        1,
+        1,
+        "sent"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "draft_merge_on_conflict",
+      "action": "draft",
+      "input": [
+        [
+          1,
+          8,
+          "older"
+        ],
+        [
+          2,
+          9,
+          "newer"
+        ]
+      ],
+      "expected": [
+        3,
+        "newer"
+      ],
+      "vector_id": "ak.vector.account.draft_conflict.v1"
+    },
+    {
+      "case_id": "draft_preserves_local_newer",
+      "action": "draft",
+      "input": [
+        [
+          1,
+          10,
+          "local"
+        ],
+        [
+          2,
+          9,
+          "remote"
+        ]
+      ],
+      "expected": [
+        3,
+        "local"
+      ],
+      "vector_id": "ak.vector.account.draft_conflict.v1"
+    },
+    {
+      "case_id": "reminder",
+      "action": "value",
+      "input": {
+        "kind": "reminder",
+        "updated_hlc": "01970e589d21-0001-a13f9c2e",
+        "target_ref": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+        "due_at": "2026-11-01T10:00:00.000Z"
+      },
+      "expected": true,
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "snooze",
+      "action": "value",
+      "input": {
+        "kind": "snooze",
+        "updated_hlc": "01970e589d21-0001-a13f9c2e",
+        "target_ref": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+        "snooze_expires_at": "2026-11-01T10:00:00.000Z"
+      },
+      "expected": true,
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "saved_item",
+      "action": "value",
+      "input": {
+        "kind": "saved_item",
+        "updated_hlc": "01970e589d21-0001-a13f9c2e",
+        "collection_title": "work",
+        "target_ref": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS"
+      },
+      "expected": true,
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    },
+    {
+      "case_id": "delete_once",
+      "action": "dismiss",
+      "input": [
+        4,
+        true,
+        4,
+        4
+      ],
+      "expected": [
+        204,
+        204,
+        5,
+        1
+      ],
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "stale_register",
+      "action": "dismiss",
+      "input": [
+        5,
+        true,
+        4
+      ],
+      "expected": [
+        409,
+        5,
+        0
+      ],
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "future_register",
+      "action": "dismiss",
+      "input": [
+        4,
+        true,
+        9
+      ],
+      "expected": [
+        409,
+        4,
+        0
+      ],
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "remove_delegation",
+      "action": "revoke",
+      "input": [
+        2,
+        1,
+        true,
+        true
+      ],
+      "expected": 403,
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "root_guard",
+      "action": "revoke",
+      "input": [
+        0,
+        0,
+        true,
+        true
+      ],
+      "expected": 403,
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "allow_peer",
+      "action": "revoke",
+      "input": [
+        1,
+        1,
+        true,
+        true
+      ],
+      "expected": 200,
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "bare_submission",
+      "action": "revoke",
+      "input": [
+        0,
+        1,
+        true,
+        false
+      ],
+      "expected": 409,
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "mutual_revoke_loser",
+      "action": "revoke",
+      "input": [
+        1,
+        1,
+        false,
+        true
+      ],
+      "expected": 409,
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "package_boundary",
+      "action": "package",
+      "input": [
+        1,
+        2592001,
+        2592001000,
+        2592000
+      ],
+      "expected": true,
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "package_over_limit",
+      "action": "package",
+      "input": [
+        1,
+        2592002,
+        2592002000,
+        2
+      ],
+      "expected": false,
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "package_expired",
+      "action": "package",
+      "input": [
+        1,
+        2592001,
+        2592001000,
+        2592001
+      ],
+      "expected": false,
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "refresh_does_not_extend",
+      "action": "budget",
+      "input": [
+        1000,
+        9000,
+        10000,
+        9000
+      ],
+      "expected": false,
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "unknown_origin",
+      "action": "budget",
+      "input": [
+        null,
+        9000,
+        9999,
+        9000
+      ],
+      "expected": false,
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "independent_domain",
+      "action": "budget",
+      "input": [
+        1000,
+        9000,
+        10000,
+        null
+      ],
+      "expected": true,
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "baseline_update",
+      "action": "baseline",
+      "input": [
+        [
+          9,
+          "live"
+        ],
+        [
+          4,
+          "old"
+        ]
+      ],
+      "expected": "live",
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "baseline_delete",
+      "action": "baseline",
+      "input": [
+        [
+          9,
+          null
+        ],
+        [
+          4,
+          "old"
+        ]
+      ],
+      "expected": null,
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "permission_missing",
+      "action": "permissions",
+      "input": [
+        null,
+        "existing"
+      ],
+      "expected": "blocked",
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "permission_first",
+      "action": "permissions",
+      "input": [
+        [],
+        "new"
+      ],
+      "expected": null,
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "permission_exact",
+      "action": "permissions",
+      "input": [
+        [
+          [
+            "new",
+            "c1"
+          ],
+          [
+            "other",
+            "c2"
+          ]
+        ],
+        "other"
+      ],
+      "expected": "c2",
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "participation_next_page",
+      "action": "page",
+      "input": [
+        257,
+        256
+      ],
+      "expected": 1,
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "draft_untrusted_clock",
+      "action": "draft",
+      "input": [
+        [
+          1,
+          50,
+          "mine"
+        ],
+        [
+          2,
+          5,
+          "other"
+        ],
+        false
+      ],
+      "expected": [
+        2,
+        "other",
+        "mine"
+      ],
+      "vector_id": "ak.vector.account.draft_conflict.v1"
+    },
+    {
+      "case_id": "certificate_cutoff",
+      "action": "package",
+      "input": [
+        0,
+        60,
+        59000,
+        5
+      ],
+      "expected": false,
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "disabled_deployment",
+      "action": "package",
+      "input": [
+        0,
+        60,
+        60000,
+        5,
+        false
+      ],
+      "expected": false,
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "allow_child",
+      "action": "revoke",
+      "input": [
+        1,
+        2,
+        true,
+        true
+      ],
+      "expected": 200,
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "restricted_baseline",
+      "action": "segments",
+      "input": [
+        [
+          "account_data_events",
+          "station_cas"
+        ],
+        [
+          "device_lists",
+          "notifications"
+        ]
+      ],
+      "expected": [
+        true,
+        0
+      ],
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "other_agent_cursor",
+      "action": "cursor",
+      "input": [
+        "A",
+        "B"
+      ],
+      "expected": false,
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "agent_generation",
+      "action": "generation",
+      "input": [
+        [
+          [
+            "A",
+            1,
+            false
+          ],
+          [
+            "B",
+            2,
+            true
+          ]
+        ],
+        {
+          "A": 2,
+          "B": 2
+        }
+      ],
+      "expected": [
+        [
+          "B",
+          true
+        ]
+      ],
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "all_off_visible",
+      "action": "generation",
+      "input": [
+        [
+          [
+            "A",
+            1,
+            false
+          ]
+        ],
+        {
+          "A": 1
+        }
+      ],
+      "expected": [
+        [
+          "A",
+          false
+        ]
+      ],
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "dismiss_concurrent_insert",
+      "action": "register",
+      "input": [
+        4,
+        [
+          "A"
+        ],
+        "B",
+        "A",
+        [
+          4,
+          5,
+          5
+        ]
+      ],
+      "expected": [
+        [
+          409,
+          204,
+          204
+        ],
+        6,
+        [
+          "B"
+        ],
+        1
+      ],
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "dismiss_agent",
+      "action": "admission",
+      "input": [
+        true,
+        true
+      ],
+      "expected": 403,
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "dismiss_bad_key",
+      "action": "admission",
+      "input": [
+        false,
+        false
+      ],
+      "expected": 422,
+      "vector_id": "ak.vector.account.private_state_boundaries.v1"
+    },
+    {
+      "case_id": "lock_wins_edit_cancel",
+      "action": "dispatch",
+      "input": [
+        "prepare",
+        "lock",
+        "edit",
+        "cancel",
+        "send"
+      ],
+      "expected": [
+        1,
+        1,
+        "sent"
+      ],
+      "vector_id": "ak.vector.account.private_dispatch.v1"
+    }
+  ]
+}

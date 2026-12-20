@@ -54,6 +54,13 @@ plaintext value，并在写入 account-data 前加密。`message_payload` MUST �
 合并后重试；服务端不得解密 payload，也不得为该 key 另造
 `duplicate_conflict`。
 
+**执行权与恢复。** 计划是私密加密值，服务端仅比较整键修订。创建时 `dispatch_state=pending`，`executor_device_id` 为创建者的活跃设备，不含候选 ID。编辑、转交和取消只能对观察到的待发修订执行 CAS。暂时离线不转移执行权；确认原设备已撤销或换代后，活跃设备可竞争接管待发修订。
+
+到期仅执行设备可生成候选，先持久化原签字节、计划与修订、两个候选 ID 和可精确重试的计划更新请求。原件此时不得自动投递。通过 `ak.self.actor_private_events.command.submit.v1` 将待发修订 CAS 为 `dispatching`，写入 `candidate_event_id` 和 `candidate_message_id`。仅确认该转换成功且仍有资格时才提交消息。
+
+- 预锁响应未知时保留原件、暂停投递。重启后读取权威当前值；仍为原待发修订可精确重试。确认同一计划为发送中且执行者与两个候选 ID 均匹配后才能恢复原件投递。确认编辑、取消或转交抢先成功才废弃未发送候选。单凭冲突或超时不能判定失败。
+- 消息可能已提交时只允许原执行者重试原件。接纳或确定终局拒绝后仅按匹配的发送中修订清理，失败时提示用户。清理失败只重试清理。原设备失权后其他设备可按候选 EventId 核对已验证历史，确认接纳则清理，无法确认则显示“发送结果未知”，由用户核对决定是否另发或丢弃，禁止自动另签。
+
 到期 dispatch MUST 先完成 `ak.message.create` 除 `event_id`、`producer_proof` 外的全部 producer-authored envelope 字段，
 再按 Event digest 规则派生完整 `EventId`，并由同一 33-byte token 派生 `MessageId`。只有此时最终
 Event / Message 身份才存在。
@@ -90,3 +97,7 @@ Saved item 与 shared pin 不同：saved item 是 holder-private collection；sh
 草稿写入 MUST 走 [`account-data.md` §5](./account-data.md) 的 compare-and-set 循环：服务端只比较 `expected_server_revision`，草稿冲突规则由客户端在解密明文上执行。冲突按 `(actor, target_key, draft_slot)` 做 last-writer-wins，`updated_hlc` 是比较源；收到 `cas_conflict` 时客户端 MUST 重新解密 `current_entry`、合并后以新的 `expected_server_revision` 重写一次。设备本地时钟不可信时，客户端 SHOULD 保留本地冲突副本供用户恢复，但 shared reducer 不参与草稿合并。
 
 草稿发布后必须产生新的共享 Event，且共享 Event 只引用必要目标，不得把草稿 account-data key、草稿密文或草稿历史泄露进 shared payload。
+
+## 一致性验证
+
+`ak.vector.account.private_dispatch.v1` 验证预锁与两种丢回包恢复，`ak.vector.account.draft_conflict.v1` 验证草稿并发合并及不可信时钟下保留冲突副本。`ak.vector.account.private_state_boundaries.v1` 覆盖账号基线、权限和会话截止边界。三者共用 [private-client-state-fixture](../../artifacts/fixtures/private-client-state-fixture.json)，以 `case_id` 定位并比较独立计算结果与 `expected`。

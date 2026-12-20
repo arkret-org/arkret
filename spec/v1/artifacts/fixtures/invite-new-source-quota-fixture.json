@@ -52,6 +52,7 @@
   },
   "effective_bounds_cases": [
     {
+      "case_id": "effective_bounds_cases_omitted_constraints_object_takes_specification_defaults",
       "name": "omitted_constraints_object_takes_specification_defaults",
       "deployment_constraints": null,
       "holder_override": null,
@@ -70,6 +71,7 @@
       ]
     },
     {
+      "case_id": "effective_bounds_cases_omitted_members_take_specification_defaults",
       "name": "omitted_members_take_specification_defaults",
       "deployment_constraints": {
         "window_ms": 600000,
@@ -91,6 +93,7 @@
       ]
     },
     {
+      "case_id": "effective_bounds_cases_holder_override_above_deployment_max_is_clamped",
       "name": "holder_override_above_deployment_max_is_clamped",
       "deployment_constraints": {
         "window_ms": 3600000,
@@ -119,6 +122,7 @@
       ]
     },
     {
+      "case_id": "effective_bounds_cases_holder_zero_override_is_legal_and_narrows_to_zero",
       "name": "holder_zero_override_is_legal_and_narrows_to_zero",
       "deployment_constraints": {
         "window_ms": 3600000,
@@ -147,6 +151,7 @@
       ]
     },
     {
+      "case_id": "effective_bounds_cases_holder_override_below_default_narrows",
       "name": "holder_override_below_default_narrows",
       "deployment_constraints": {
         "window_ms": 3600000,
@@ -174,6 +179,7 @@
       ]
     },
     {
+      "case_id": "effective_bounds_cases_partial_holder_override_takes_the_deployment_default_for_the_omitted_member",
       "name": "partial_holder_override_takes_the_deployment_default_for_the_omitted_member",
       "deployment_constraints": {
         "window_ms": 3600000,
@@ -200,6 +206,7 @@
       ]
     },
     {
+      "case_id": "effective_bounds_cases_max_below_default_rejects_the_whole_constraints_object",
       "name": "max_below_default_rejects_the_whole_constraints_object",
       "deployment_constraints": {
         "default_source_count_per_window": 4,
@@ -217,6 +224,7 @@
       ]
     },
     {
+      "case_id": "effective_bounds_cases_max_retention_below_default_retention_rejects_the_whole_constraints_object",
       "name": "max_retention_below_default_retention_rejects_the_whole_constraints_object",
       "deployment_constraints": {
         "default_source_count_per_retention": 40,
@@ -233,6 +241,7 @@
       ]
     },
     {
+      "case_id": "effective_bounds_cases_retention_shorter_than_window_rejects_the_whole_constraints_object",
       "name": "retention_shorter_than_window_rejects_the_whole_constraints_object",
       "deployment_constraints": {
         "window_ms": 7200000,
@@ -249,6 +258,7 @@
       ]
     },
     {
+      "case_id": "effective_bounds_cases_zero_deployment_member_rejects_the_whole_constraints_object",
       "name": "zero_deployment_member_rejects_the_whole_constraints_object",
       "deployment_constraints": {
         "default_source_count_per_window": 0
@@ -266,6 +276,7 @@
   ],
   "identity_key_cases": [
     {
+      "case_id": "identity_key_cases_holder_dimension_is_the_complete_account_id",
       "name": "holder_dimension_is_the_complete_account_id",
       "left": {
         "holder": "holder",
@@ -285,6 +296,7 @@
       ]
     },
     {
+      "case_id": "identity_key_cases_source_dimension_is_the_peer_principal_not_the_transport_source",
       "name": "source_dimension_is_the_peer_principal_not_the_transport_source",
       "left": {
         "holder": "holder",
@@ -305,6 +317,7 @@
       ]
     },
     {
+      "case_id": "identity_key_cases_two_peers_behind_one_transport_source_stay_distinct",
       "name": "two_peers_behind_one_transport_source_stay_distinct",
       "left": {
         "holder": "holder",
@@ -326,6 +339,7 @@
   ],
   "admission_cases": [
     {
+      "case_id": "admission_cases_short_window_ceiling_admits_then_drops_while_a_charged_source_still_enters",
       "name": "short_window_ceiling_admits_then_drops_while_a_charged_source_still_enters",
       "deployment_constraints_profile": "narrow",
       "holder_override": null,
@@ -380,6 +394,7 @@
       ]
     },
     {
+      "case_id": "admission_cases_sliding_short_window_readmits_after_the_window_passes",
       "name": "sliding_short_window_readmits_after_the_window_passes",
       "deployment_constraints_profile": "narrow",
       "holder_override": null,
@@ -432,6 +447,7 @@
       ]
     },
     {
+      "case_id": "admission_cases_seen_source_is_enqueued_without_recharge_or_refresh",
       "name": "seen_source_is_enqueued_without_recharge_or_refresh",
       "deployment_constraints_profile": "narrow",
       "holder_override": null,
@@ -481,6 +497,7 @@
       ]
     },
     {
+      "case_id": "admission_cases_retention_ceiling_denies_even_with_short_window_room",
       "name": "retention_ceiling_denies_even_with_short_window_room",
       "deployment_constraints_profile": "narrow",
       "holder_override": null,
@@ -538,6 +555,7 @@
       ]
     },
     {
+      "case_id": "admission_cases_retention_prune_frees_the_long_window",
       "name": "retention_prune_frees_the_long_window",
       "deployment_constraints_profile": "narrow",
       "holder_override": null,
@@ -597,6 +615,7 @@
       ]
     },
     {
+      "case_id": "admission_cases_window_and_retention_boundaries_are_exact",
       "name": "window_and_retention_boundaries_are_exact",
       "deployment_constraints_profile": "narrow",
       "holder_override": null,
@@ -645,6 +664,7 @@
       ]
     },
     {
+      "case_id": "admission_cases_denied_source_is_not_ledgered_and_stays_new_next_window",
       "name": "denied_source_is_not_ledgered_and_stays_new_next_window",
       "deployment_constraints_profile": "narrow",
       "holder_override": null,
@@ -702,6 +722,7 @@
       ]
     },
     {
+      "case_id": "admission_cases_zero_holder_override_locks_the_inbox",
       "name": "zero_holder_override_locks_the_inbox",
       "deployment_constraints_profile": "narrow",
       "holder_override": {
@@ -728,6 +749,7 @@
       ]
     },
     {
+      "case_id": "admission_cases_require_explicit_consent_profile_has_no_quarantine_face",
       "name": "require_explicit_consent_profile_has_no_quarantine_face",
       "deployment_constraints_profile": "narrow",
       "holder_override": null,
@@ -764,6 +786,7 @@
       ]
     },
     {
+      "case_id": "admission_cases_deduplicated_replay_is_not_evaluated",
       "name": "deduplicated_replay_is_not_evaluated",
       "deployment_constraints_profile": "narrow",
       "holder_override": null,
@@ -804,6 +827,7 @@
   ],
   "concurrency_cases": [
     {
+      "case_id": "concurrency_cases_concurrent_distinct_first_contacts_cannot_overshoot",
       "name": "concurrent_distinct_first_contacts_cannot_overshoot",
       "deployment_constraints_profile": "narrow",
       "holder_override": null,
@@ -838,6 +862,7 @@
       ]
     },
     {
+      "case_id": "concurrency_cases_concurrent_first_contacts_from_one_source_charge_exactly_once",
       "name": "concurrent_first_contacts_from_one_source_charge_exactly_once",
       "deployment_constraints_profile": "narrow",
       "holder_override": null,

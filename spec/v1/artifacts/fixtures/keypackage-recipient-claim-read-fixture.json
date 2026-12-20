@@ -350,6 +350,7 @@
   ],
   "finality_cases": [
     {
+      "case_id": "finality_cases_silent_group_after_restart_and_clock_rollback",
       "name": "silent_group_after_restart_and_clock_rollback",
       "floor": 0,
       "now": 600,
@@ -361,6 +362,7 @@
       "expected": "unaccepted_expired"
     },
     {
+      "case_id": "finality_cases_in_flight_add_at_last_millisecond",
       "name": "in_flight_add_at_last_millisecond",
       "floor": 299,
       "now": 900,
@@ -372,6 +374,7 @@
       "expected": "accepted"
     },
     {
+      "case_id": "finality_cases_signed_minimum_not_yet_at_expiry",
       "name": "signed_minimum_not_yet_at_expiry",
       "floor": 250,
       "now": 249,
@@ -383,6 +386,7 @@
       "expected": "pending"
     },
     {
+      "case_id": "finality_cases_successor_has_floor_but_only_partial_winners",
       "name": "successor_has_floor_but_only_partial_winners",
       "floor": 300,
       "now": 301,
@@ -394,6 +398,7 @@
       "expected": "pending"
     },
     {
+      "case_id": "finality_cases_hidden_winning_scope",
       "name": "hidden_winning_scope",
       "floor": 300,
       "now": 301,
@@ -405,6 +410,7 @@
       "expected": "pending"
     },
     {
+      "case_id": "finality_cases_foreign_claim_authenticated_station",
       "name": "foreign_claim_authenticated_station",
       "floor": 300,
       "now": 301,
@@ -416,6 +422,7 @@
       "expected": "pending"
     },
     {
+      "case_id": "finality_cases_successor_imported_floor_and_winning_index",
       "name": "successor_imported_floor_and_winning_index",
       "floor": 300,
       "now": 299,
@@ -429,6 +436,7 @@
   ],
   "disposal_cases": [
     {
+      "case_id": "disposal_cases_expired_unclaimed_original_upload",
       "name": "expired_unclaimed_original_upload",
       "publication_closed": true,
       "claims": [],
@@ -437,6 +445,7 @@
       "expected": true
     },
     {
+      "case_id": "disposal_cases_lost_claim_id_pending_replication",
       "name": "lost_claim_id_pending_replication",
       "publication_closed": true,
       "claims": [
@@ -447,6 +456,7 @@
       "expected": false
     },
     {
+      "case_id": "disposal_cases_bound_and_acked_waiting_first_consume",
       "name": "bound_and_acked_waiting_first_consume",
       "publication_closed": true,
       "claims": [
@@ -457,6 +467,7 @@
       "expected": false
     },
     {
+      "case_id": "disposal_cases_one_last_resort_claim_still_waiting",
       "name": "one_last_resort_claim_still_waiting",
       "publication_closed": true,
       "claims": [
@@ -468,6 +479,7 @@
       "expected": false
     },
     {
+      "case_id": "disposal_cases_all_claim_obligations_closed",
       "name": "all_claim_obligations_closed",
       "publication_closed": true,
       "claims": [
@@ -480,6 +492,7 @@
       "expected": true
     },
     {
+      "case_id": "disposal_cases_same_actor_new_authorization",
       "name": "same_actor_new_authorization",
       "publication_closed": true,
       "claims": [],
@@ -488,6 +501,7 @@
       "expected": false
     },
     {
+      "case_id": "disposal_cases_missing_original_upload",
       "name": "missing_original_upload",
       "publication_closed": true,
       "claims": [],

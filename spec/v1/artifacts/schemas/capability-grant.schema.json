@@ -128,11 +128,11 @@
     "subject",
     "actions",
     "resources",
-    "issued_at",
     "status",
     "issuer_authority_refs",
     "authority_depth",
-    "authority_root_ref"
+    "authority_root_ref",
+    "issued_at"
   ],
   "properties": {
     "id": {
@@ -196,10 +196,6 @@
       "maxItems": 64,
       "description": "Constraints applied to this grant. Re-grant control MUST be expressed via constraint_kind='authority_control' and max_authority_depth (see capabilities.md §10). A top-level 'delegable' field is forbidden and MUST be rejected as schema_violation. With no authority_control constraint the grant cannot be re-granted (equivalent to max_authority_depth=0)."
     },
-    "issued_at": {
-      "$ref": "./time.schema.json#/$defs/timestamp",
-      "description": "Grant issuance time — carries the 'creation time' semantics for a Capability Grant in place of the generic created_at (models/common-fields.md §3.2). Retention / audit / ordering queries MUST use issued_at, revoked_at and the expires_at of a temporal grant-constraint rather than falling back to created_at; this object carries no top-level not_before or expires_at, because validity windows are expressed by grant-constraint.schema.json with constraint_kind temporal."
-    },
     "status": {
       "type": "string",
       "enum": [
@@ -208,20 +204,6 @@
         "relinquished"
       ],
       "description": "Reducer-derived lifecycle status of this Grant (zh/authz/capabilities.md section 12.1). It is absent from the closed authoring body of ak.capability.grant and is materialised by the registered capability_status derivation, so an author-supplied value MUST be rejected rather than trusted. The two terminal values stay distinct because section 10.4 gives them different authorities: revoke is issuer or root-controller authority, relinquish is the target subject's own signature and MUST NOT require ak.capability.revoke. Collapsing them into revoked_at alone would erase which authority closed the Grant. A terminal value is final -- section 12.1 forbids resurrecting a closed grant_id -- and compaction MUST preserve it."
-    },
-    "updated_by": {
-      "$ref": "./common-ids.schema.json#/$defs/actor_id",
-      "description": "Reducer-derived actor that produced the most recent grant lifecycle update. Ordinary grant body fields remain immutable; revocation still uses revoked_by/revoked_at."
-    },
-    "updated_at": {
-      "$ref": "./time.schema.json#/$defs/timestamp",
-      "description": "Reducer-derived timestamp for the most recent grant lifecycle update. Ordinary grant body fields remain immutable; revocation still uses revoked_by/revoked_at."
-    },
-    "revoked_by": {
-      "$ref": "./common-ids.schema.json#/$defs/actor_id"
-    },
-    "revoked_at": {
-      "$ref": "#/$defs/timestamp"
     },
     "issuer_authority_refs": {
       "type": "array",
@@ -321,6 +303,24 @@
           "$ref": "#/$defs/owned_agent_authority_ref"
         }
       ]
+    },
+    "issued_at": {
+      "$ref": "./time.schema.json#/$defs/timestamp",
+      "description": "Grant issuance time — carries the 'creation time' semantics for a Capability Grant in place of the generic created_at (models/common-fields.md §3.2). Retention / audit / ordering queries MUST use issued_at, revoked_at and the expires_at of a temporal grant-constraint rather than falling back to created_at; this object carries no top-level not_before or expires_at, because validity windows are expressed by grant-constraint.schema.json with constraint_kind temporal."
+    },
+    "updated_by": {
+      "$ref": "./common-ids.schema.json#/$defs/actor_id",
+      "description": "Reducer-derived actor that produced the most recent grant lifecycle update. Ordinary grant body fields remain immutable; revocation still uses revoked_by/revoked_at."
+    },
+    "updated_at": {
+      "$ref": "./time.schema.json#/$defs/timestamp",
+      "description": "Reducer-derived timestamp for the most recent grant lifecycle update. Ordinary grant body fields remain immutable; revocation still uses revoked_by/revoked_at."
+    },
+    "revoked_by": {
+      "$ref": "./common-ids.schema.json#/$defs/actor_id"
+    },
+    "revoked_at": {
+      "$ref": "#/$defs/timestamp"
     }
   },
   "not": {

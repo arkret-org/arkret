@@ -28,35 +28,35 @@
           "id": "excluded_discovery_unavailable",
           "requirement": "Excluded private-contact discovery and PSI cannot be called or advertised and cannot change any index; MIMI identifier commitments cannot produce matches.",
           "evidence": [
-            "/cases/@name=excluded_private_discovery_and_psi_remain_unavailable"
+            "/cases/@case_id=excluded_private_discovery_and_psi_remain_unavailable"
           ]
         },
         {
           "id": "invite_gate_reevaluation",
           "requirement": "The next holder invite delivery re-evaluates current Consent before its durable CAS and never trusts a pre-revoke decision; a refusal remains opaque to the requester.",
           "evidence": [
-            "/cases/@name=cached_invite_gate_is_reevaluated_before_the_next_submission"
+            "/cases/@case_id=cached_invite_gate_is_reevaluated_before_the_next_submission"
           ]
         },
         {
           "id": "empty_replacement_clears_all_scopes",
           "requirement": "A signed empty replacement invalidates all derived scope decisions while retaining its exact current revision.",
           "evidence": [
-            "/cases/@name=empty_replacement_clears_every_scope_cache"
+            "/cases/@case_id=empty_replacement_clears_every_scope_cache"
           ]
         },
         {
           "id": "current_revision_never_rolls_back",
           "requirement": "Older reads and exact Event retries never roll back the current Consent revision or reactivate a revoked grant.",
           "evidence": [
-            "/cases/@name=older_reads_and_exact_retries_never_rollback_current_revision"
+            "/cases/@case_id=older_reads_and_exact_retries_never_rollback_current_revision"
           ]
         },
         {
           "id": "revocation_indistinguishable",
           "requirement": "Invite requester responses cannot distinguish a revoked Consent from one never granted, including in-flight revocation races.",
           "evidence": [
-            "/cases/@name=revocation_is_not_distinguishable_from_never_matching"
+            "/cases/@case_id=revocation_is_not_distinguishable_from_never_matching"
           ]
         }
       ]
@@ -69,63 +69,63 @@
           "id": "call_invitation_three_cuts_allow_a_legal_voice_and_video_call",
           "requirement": "Valid signed per-holder relation, complete current, exact decrypted Invite and independent membership/capability/focus/device checks succeed at all three current cuts; real token and product are released.",
           "evidence": [
-            "/cases/@name=call_invitation_three_cuts_allow_a_legal_voice_and_video_call"
+            "/cases/@case_id=call_invitation_three_cuts_allow_a_legal_voice_and_video_call"
           ]
         },
         {
           "id": "call_invitation_plain_rail_cannot_enter_product",
           "requirement": "Invite received through ordinary encrypted rail without holder product delivery material cannot ring, push or use invitation token admission.",
           "evidence": [
-            "/cases/@name=call_invitation_plain_rail_cannot_enter_product"
+            "/cases/@case_id=call_invitation_plain_rail_cannot_enter_product"
           ]
         },
         {
           "id": "call_invitation_exact_relation_and_plaintext_mismatch",
           "requirement": "Changing any holder, full inviter, Call, scope, envelope byte, media, producer signer, audience, subject device or decrypted kind/call/media rejects; digest is not plaintext type evidence.",
           "evidence": [
-            "/cases/@name=call_invitation_exact_relation_and_plaintext_mismatch"
+            "/cases/@case_id=call_invitation_exact_relation_and_plaintext_mismatch"
           ]
         },
         {
           "id": "call_invitation_each_holder_is_independent",
           "requirement": "A granted holder succeeds while a second denied holder never rings or receives a token; neither holder outcome authorizes the other.",
           "evidence": [
-            "/cases/@name=call_invitation_each_holder_is_independent"
+            "/cases/@case_id=call_invitation_each_holder_is_independent"
           ]
         },
         {
           "id": "call_invitation_window_constraints_and_single_scope",
           "requirement": "Future/expired/unknown-constrained scope entries never authorize; there is no independent record or any fallback. Removing voice preserves other explicitly unchanged entries but invalidates stale voice decisions.",
           "evidence": [
-            "/cases/@name=call_invitation_window_constraints_and_single_scope"
+            "/cases/@case_id=call_invitation_window_constraints_and_single_scope"
           ]
         },
         {
           "id": "call_invitation_cross_station_inflight_revoke_and_queue",
           "requirement": "Real holder authority revoke accepted before each product/ring/token cut denies that stage; queued or in-flight old outcomes are never reused; after-cut revoke does not retroactively hang up established participants.",
           "evidence": [
-            "/cases/@name=call_invitation_cross_station_inflight_revoke_and_queue"
+            "/cases/@case_id=call_invitation_cross_station_inflight_revoke_and_queue"
           ]
         },
         {
           "id": "call_invitation_older_read_retry_and_human_station_binding",
           "requirement": "Human fixed-Station rejection and stale/read/retry/window fences. Transferable non-Human PCR handoff is independently specified by authority-commit-fixture handoff_private_manifest.transferable_pcr_runtime and cannot be claimed by this Human case.",
           "evidence": [
-            "/cases/@name=call_invitation_older_read_retry_and_human_station_binding"
+            "/cases/@case_id=call_invitation_older_read_retry_and_human_station_binding"
           ]
         },
         {
           "id": "call_invitation_first_join_voluntary_refresh_and_expansion",
           "requirement": "Invited first join uses exact relation and fresh token cut; affirmative signed voluntary join is legal; only accepted same actor/device active participant may refresh within accepted media. Unestablished refresh, automatic voluntary fallback and narrower-media expansion reject.",
           "evidence": [
-            "/cases/@name=call_invitation_first_join_voluntary_refresh_and_expansion"
+            "/cases/@case_id=call_invitation_first_join_voluntary_refresh_and_expansion"
           ]
         },
         {
           "id": "call_invitation_opaque_response_and_recovery",
           "requirement": "Sender sees identical deferred for absent, revoked, denied, queued or delivered holders; authority/material recovery permits fresh legal retry and all three cuts succeed without durable Consent duplication.",
           "evidence": [
-            "/cases/@name=call_invitation_opaque_response_and_recovery"
+            "/cases/@case_id=call_invitation_opaque_response_and_recovery"
           ]
         }
       ]
@@ -133,6 +133,7 @@
   ],
   "cases": [
     {
+      "case_id": "excluded_private_discovery_and_psi_remain_unavailable",
       "name": "excluded_private_discovery_and_psi_remain_unavailable",
       "given": "current-v1 offers only public Realm metadata discovery, and a peer has active or revoked Consent",
       "action": "inspect advertised operations, attempt excluded discovery and PSI paths, and query the registered MIMI identifier facade",
@@ -145,6 +146,7 @@
       ]
     },
     {
+      "case_id": "cached_invite_gate_is_reevaluated_before_the_next_submission",
       "name": "cached_invite_gate_is_reevaluated_before_the_next_submission",
       "given": "an active Consent permitted a holder invite delivery preflight",
       "action": "commit a matching revoke before the private delivery CAS, then retry the delivery",
@@ -158,6 +160,7 @@
       ]
     },
     {
+      "case_id": "empty_replacement_clears_every_scope_cache",
       "name": "empty_replacement_clears_every_scope_cache",
       "given": "All four concrete entries exist in one exact-peer current and caches bind its revision.",
       "action": "Accept a holder-signed empty complete replacement using that exact current revision.",
@@ -171,6 +174,7 @@
       ]
     },
     {
+      "case_id": "older_reads_and_exact_retries_never_rollback_current_revision",
       "name": "older_reads_and_exact_retries_never_rollback_current_revision",
       "given": "a grant was accepted and then revoked at a later holder PCR Commit",
       "action": "replay the exact replacement Events and deliver an older cached current read",
@@ -183,6 +187,7 @@
       ]
     },
     {
+      "case_id": "revocation_is_not_distinguishable_from_never_matching",
       "name": "revocation_is_not_distinguishable_from_never_matching",
       "given": "one peer had Consent revoked and another never received Consent",
       "action": "attempt equivalent invite deliveries, including one preflight that races the revoke",
@@ -195,6 +200,7 @@
       ]
     },
     {
+      "case_id": "call_invitation_three_cuts_allow_a_legal_voice_and_video_call",
       "name": "call_invitation_three_cuts_allow_a_legal_voice_and_video_call",
       "given": "The signed exact relation and real accepted holder PCR/Call source facts required by webrtc-signaling section 3b",
       "action": "Valid signed per-holder relation, complete current, exact decrypted Invite and independent membership/capability/focus/device checks succeed at all three current cuts; real token and product are released.",
@@ -205,6 +211,7 @@
       ]
     },
     {
+      "case_id": "call_invitation_plain_rail_cannot_enter_product",
       "name": "call_invitation_plain_rail_cannot_enter_product",
       "given": "The signed exact relation and real accepted holder PCR/Call source facts required by webrtc-signaling section 3b",
       "action": "Invite received through ordinary encrypted rail without holder product delivery material cannot ring, push or use invitation token admission.",
@@ -215,6 +222,7 @@
       ]
     },
     {
+      "case_id": "call_invitation_exact_relation_and_plaintext_mismatch",
       "name": "call_invitation_exact_relation_and_plaintext_mismatch",
       "given": "The signed exact relation and real accepted holder PCR/Call source facts required by webrtc-signaling section 3b",
       "action": "Changing any holder, full inviter, Call, scope, envelope byte, media, producer signer, audience, subject device or decrypted kind/call/media rejects; digest is not plaintext type evidence.",
@@ -225,6 +233,7 @@
       ]
     },
     {
+      "case_id": "call_invitation_each_holder_is_independent",
       "name": "call_invitation_each_holder_is_independent",
       "given": "The signed exact relation and real accepted holder PCR/Call source facts required by webrtc-signaling section 3b",
       "action": "A granted holder succeeds while a second denied holder never rings or receives a token; neither holder outcome authorizes the other.",
@@ -235,6 +244,7 @@
       ]
     },
     {
+      "case_id": "call_invitation_window_constraints_and_single_scope",
       "name": "call_invitation_window_constraints_and_single_scope",
       "given": "The signed exact relation and real accepted holder PCR/Call source facts required by webrtc-signaling section 3b",
       "action": "Future/expired/unknown-constrained scope entries never authorize; there is no independent record or any fallback. Removing voice preserves other explicitly unchanged entries but invalidates stale voice decisions.",
@@ -245,6 +255,7 @@
       ]
     },
     {
+      "case_id": "call_invitation_cross_station_inflight_revoke_and_queue",
       "name": "call_invitation_cross_station_inflight_revoke_and_queue",
       "given": "The signed exact relation and real accepted holder PCR/Call source facts required by webrtc-signaling section 3b",
       "action": "Real holder authority revoke accepted before each product/ring/token cut denies that stage; queued or in-flight old outcomes are never reused; after-cut revoke does not retroactively hang up established participants.",
@@ -255,6 +266,7 @@
       ]
     },
     {
+      "case_id": "call_invitation_older_read_retry_and_human_station_binding",
       "name": "call_invitation_older_read_retry_and_human_station_binding",
       "given": "Valid signed invitation, accepted Human registration genesis/unit/receipt and full holder Account at its owning Station; accepted revoke and known current high-water.",
       "action": "Deliver older reads and accepted retries, attempt a controller-authorized cross-Station Human governance change/import/activation, then retry with fresh current at the original Station.",
@@ -268,6 +280,7 @@
       ]
     },
     {
+      "case_id": "call_invitation_first_join_voluntary_refresh_and_expansion",
       "name": "call_invitation_first_join_voluntary_refresh_and_expansion",
       "given": "The signed exact relation and real accepted holder PCR/Call source facts required by webrtc-signaling section 3b",
       "action": "Invited first join uses exact relation and fresh token cut; affirmative signed voluntary join is legal; only accepted same actor/device active participant may refresh within accepted media. Unestablished refresh, automatic voluntary fallback and narrower-media expansion reject.",
@@ -280,6 +293,7 @@
       ]
     },
     {
+      "case_id": "call_invitation_opaque_response_and_recovery",
       "name": "call_invitation_opaque_response_and_recovery",
       "given": "The signed exact relation and real accepted holder PCR/Call source facts required by webrtc-signaling section 3b",
       "action": "Sender sees identical deferred for absent, revoked, denied, queued or delivered holders; authority/material recovery permits fresh legal retry and all three cuts succeed without durable Consent duplication.",

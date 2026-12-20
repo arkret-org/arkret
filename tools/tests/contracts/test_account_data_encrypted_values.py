@@ -84,7 +84,8 @@ class EncryptedAccountDataTest(unittest.TestCase):
             "ak.reminders.v1:<id>": dict(kind="reminder", target_ref=strand, due_at=TIME),
             "ak.scheduled_send.v1:<scheduled_send_id>": dict(
                 kind="scheduled_send", scheduled_send_id="ak:scheduled_send:0196419b-0000-7000-8000-000000000002",
-                send_at=TIME, message_payload=message),
+                send_at=TIME, message_payload=message, dispatch_state="pending",
+                executor_device_id="ak:device:0196419b-0000-7000-8000-000000000003"),
             "ak.snooze.v1:<target_key>": dict(kind="snooze", target_ref=strand, snooze_expires_at=TIME),
             "ak.saved.v1:<collection_key>:<target_key>": dict(kind="saved_item", collection_title="work", target_ref=strand),
         }
@@ -95,6 +96,15 @@ class EncryptedAccountDataTest(unittest.TestCase):
                     candidate = dict(value, updated_hlc=HLC)
                     if key == pattern:
                         leaf.validate(candidate)
+                        if candidate["kind"] == "scheduled_send":
+                            token = strand.split(":")[-1]
+                            pair = dict(candidate_event_id="ak:event:" + token,
+                                        candidate_message_id="ak:message:" + token)
+                            self.assertFalse(leaf.is_valid(dict(candidate, **pair)))
+                            locked = dict(candidate, dispatch_state="dispatching", **pair)
+                            leaf.validate(locked)
+                            for field in pair:
+                                self.assertFalse(leaf.is_valid({k: v for k, v in locked.items() if k != field}))
                     else:
                         self.assertFalse(leaf.is_valid(candidate))
 

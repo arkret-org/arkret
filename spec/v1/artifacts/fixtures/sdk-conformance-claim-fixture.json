@@ -28,6 +28,7 @@
   ],
   "schema_validation_cases": [
     {
+      "case_id": "valid_signed_artifact_bound_claim",
       "name": "valid_signed_artifact_bound_claim",
       "schema_ref": "schemas/sdk-conformance-claim.schema.json",
       "expect_valid": true,
@@ -69,6 +70,7 @@
       }
     },
     {
+      "case_id": "zero_revision_and_digest_rejected",
       "name": "zero_revision_and_digest_rejected",
       "schema_ref": "schemas/sdk-conformance-claim.schema.json",
       "expect_valid": false,
@@ -115,6 +117,7 @@
       }
     },
     {
+      "case_id": "missing_evidence_digest_rejected",
       "name": "missing_evidence_digest_rejected",
       "schema_ref": "schemas/sdk-conformance-claim.schema.json",
       "expect_valid": false,
@@ -154,6 +157,7 @@
       }
     },
     {
+      "case_id": "bad_signature_semantic_rejected",
       "name": "bad_signature_semantic_rejected",
       "schema_ref": "schemas/sdk-conformance-claim.schema.json",
       "expect_valid": true,
@@ -200,6 +204,7 @@
       }
     },
     {
+      "case_id": "vector_result_evidence_without_covers_vectors_rejected",
       "name": "vector_result_evidence_without_covers_vectors_rejected",
       "schema_ref": "schemas/sdk-conformance-claim.schema.json",
       "expect_valid": false,
@@ -240,6 +245,7 @@
       "first_expected_error": "$.clause_claims[0].evidence[0]: 'covers_vectors' is a required property"
     },
     {
+      "case_id": "non_vector_evidence_carrying_covers_vectors_rejected",
       "name": "non_vector_evidence_carrying_covers_vectors_rejected",
       "schema_ref": "schemas/sdk-conformance-claim.schema.json",
       "expect_valid": false,
@@ -283,6 +289,7 @@
       "first_expected_error": "$.clause_claims[0].evidence[0]: {'kind': 'code_audit', 'evidence_ref': 'ci://arkret-rust-sdk/run/1', 'digest': 'sha256:4444444444444444444444444444444444444444444444444444444444444444', 'covers_vectors': ['ak.vector.sdk.envelope_precheck_rejects_before_consumption.v1']} should not be valid under {'required': ['covers_vectors']}"
     },
     {
+      "case_id": "wrong_contract_binding_semantic_rejected",
       "name": "wrong_contract_binding_semantic_rejected",
       "schema_ref": "schemas/sdk-conformance-claim.schema.json",
       "expect_valid": true,
@@ -326,6 +333,7 @@
       "expected_reason_code": "governance_binding_mismatch"
     },
     {
+      "case_id": "signed_other_revision_with_current_contract_digest_rejected",
       "name": "signed_other_revision_with_current_contract_digest_rejected",
       "schema_ref": "schemas/sdk-conformance-claim.schema.json",
       "expect_valid": true,
@@ -371,6 +379,7 @@
       }
     },
     {
+      "case_id": "result_instead_of_verdict_rejected",
       "name": "result_instead_of_verdict_rejected",
       "schema_ref": "schemas/sdk-conformance-claim.schema.json",
       "expect_valid": false,
@@ -414,6 +423,7 @@
       "first_expected_error": "$.clause_claims[0]: Additional properties are not allowed ('result' was unexpected)"
     },
     {
+      "case_id": "both_result_and_verdict_rejected",
       "name": "both_result_and_verdict_rejected",
       "schema_ref": "schemas/sdk-conformance-claim.schema.json",
       "expect_valid": false,

@@ -9,9 +9,9 @@
     "schema",
     "source_realm_id",
     "controller_account_id",
+    "encryption_mode",
     "state",
-    "created_at",
-    "encryption_mode"
+    "created_at"
   ],
   "properties": {
     "id": {
@@ -25,6 +25,9 @@
     },
     "controller_account_id": {
       "$ref": "./common-ids.schema.json#/$defs/account_id"
+    },
+    "encryption_mode": {
+      "$ref": "./realm-genesis.schema.json#/properties/encryption_mode"
     },
     "state": {
       "type": "string",
@@ -42,9 +45,6 @@
     },
     "updated_at": {
       "$ref": "#/$defs/timestamp"
-    },
-    "encryption_mode": {
-      "$ref": "./realm-genesis.schema.json#/properties/encryption_mode"
     }
   },
   "allOf": [

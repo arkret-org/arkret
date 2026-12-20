@@ -54,8 +54,8 @@ class GovernanceTests(unittest.TestCase):
                 lint = Lint()
                 check_fixture_schema_validation_cases(lint, path, data)
                 self.assertFalse(lint.errors, lint.errors[:2])
-        a = {"name": "a", "instance_from": "b"}
-        b = {"name": "b", "instance_from": "a"}
+        a = {"case_id": "a", "instance_from": "b"}
+        b = {"case_id": "b", "instance_from": "a"}
         for rows, reason in (([a], "unresolved"), ([a, b], "cyclic"), ([a, a], "duplicate")):
             lint = Lint()
             check_fixture_schema_validation_cases(lint, path, {"schema_validation_cases": rows})

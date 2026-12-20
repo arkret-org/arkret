@@ -14,6 +14,7 @@
   },
   "schema_validation_cases": [
     {
+      "case_id": "realm_discovery_accepts_closed_anti_enumeration_policy",
       "name": "realm_discovery_accepts_closed_anti_enumeration_policy",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_discovery_payload",
       "expect_valid": true,
@@ -34,6 +35,7 @@
       }
     },
     {
+      "case_id": "realm_discovery_rejects_duplicate_preview_policy",
       "name": "realm_discovery_rejects_duplicate_preview_policy",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_discovery_payload",
       "expect_valid": false,
@@ -51,6 +53,7 @@
       }
     },
     {
+      "case_id": "realm_asset_privacy_accepts_explicit_direct_download_gate",
       "name": "realm_asset_privacy_accepts_explicit_direct_download_gate",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload",
       "expect_valid": true,
@@ -63,6 +66,7 @@
       }
     },
     {
+      "case_id": "realm_asset_privacy_rejects_unknown_policy_field",
       "name": "realm_asset_privacy_rejects_unknown_policy_field",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload",
       "expect_valid": false,
@@ -75,6 +79,7 @@
       }
     },
     {
+      "case_id": "realm_schema_rejects_set_without_core_realm_schema",
       "name": "realm_schema_rejects_set_without_core_realm_schema",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_schema_payload",
       "expect_valid": false,
@@ -86,6 +91,7 @@
       }
     },
     {
+      "case_id": "realm_policy_bundle_accepts_domain_scoped_handle_issuer_policies",
       "name": "realm_policy_bundle_accepts_domain_scoped_handle_issuer_policies",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_policy_bundle_payload",
       "expect_valid": true,
@@ -104,6 +110,7 @@
       }
     },
     {
+      "case_id": "realm_policy_bundle_accepts_empty_enabled_component_set",
       "name": "realm_policy_bundle_accepts_empty_enabled_component_set",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_policy_bundle_payload",
       "expect_valid": true,
@@ -116,6 +123,7 @@
       ]
     },
     {
+      "case_id": "realm_policy_bundle_rejects_bare_handle_issuer_strings",
       "name": "realm_policy_bundle_rejects_bare_handle_issuer_strings",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_policy_bundle_payload",
       "expect_valid": false,
@@ -128,6 +136,7 @@
       }
     },
     {
+      "case_id": "invite_receive_constraints_accept_disclosure_max",
       "name": "invite_receive_constraints_accept_disclosure_max",
       "schema_ref": "schemas/invite-receive-policy.schema.json#/$defs/receive_policy_constraints",
       "expect_valid": true,
@@ -141,6 +150,7 @@
       }
     },
     {
+      "case_id": "invite_receive_constraints_accept_opaque_leading_zero_and_date_policy_tag",
       "name": "invite_receive_constraints_accept_opaque_leading_zero_and_date_policy_tag",
       "schema_ref": "schemas/invite-receive-policy.schema.json#/$defs/receive_policy_constraints",
       "expect_valid": true,
@@ -149,6 +159,7 @@
       }
     },
     {
+      "case_id": "invite_receive_constraints_reject_legacy_policy_version",
       "name": "invite_receive_constraints_reject_legacy_policy_version",
       "schema_ref": "schemas/invite-receive-policy.schema.json#/$defs/receive_policy_constraints",
       "expect_valid": false,
@@ -158,6 +169,7 @@
       }
     },
     {
+      "case_id": "invite_receive_constraints_reject_integer_policy_tag",
       "name": "invite_receive_constraints_reject_integer_policy_tag",
       "schema_ref": "schemas/invite-receive-policy.schema.json#/$defs/receive_policy_constraints",
       "expect_valid": false,
@@ -167,6 +179,7 @@
       }
     },
     {
+      "case_id": "rate_limit_policy_accept_opaque_policy_tag",
       "name": "rate_limit_policy_accept_opaque_policy_tag",
       "schema_ref": "schemas/service-describe.schema.json#/properties/rate_limit_policy",
       "expect_valid": true,
@@ -176,6 +189,7 @@
       }
     },
     {
+      "case_id": "rate_limit_policy_reject_integer_policy_tag",
       "name": "rate_limit_policy_reject_integer_policy_tag",
       "schema_ref": "schemas/service-describe.schema.json#/properties/rate_limit_policy",
       "expect_valid": false,
@@ -186,6 +200,7 @@
       }
     },
     {
+      "case_id": "invite_receive_constraints_reject_unknown_disclosure_tier",
       "name": "invite_receive_constraints_reject_unknown_disclosure_tier",
       "schema_ref": "schemas/invite-receive-policy.schema.json#/$defs/receive_policy_constraints",
       "expect_valid": false,
@@ -197,6 +212,7 @@
       }
     },
     {
+      "case_id": "relation_tombstone_payload_accepts_canonical_target",
       "name": "relation_tombstone_payload_accepts_canonical_target",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/relation_tombstone_payload",
       "expect_valid": true,
@@ -213,6 +229,7 @@
       }
     },
     {
+      "case_id": "relation_tombstone_rejects_update_payload_shape",
       "name": "relation_tombstone_rejects_update_payload_shape",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/relation_tombstone_payload",
       "expect_valid": false,
@@ -223,6 +240,7 @@
       }
     },
     {
+      "case_id": "relation_assignment_station_a_actor_endpoint_valid",
       "name": "relation_assignment_station_a_actor_endpoint_valid",
       "schema_ref": "schemas/relation.schema.json",
       "expect_valid": true,
@@ -249,6 +267,7 @@
       }
     },
     {
+      "case_id": "relation_assignment_same_principal_station_b_endpoint_valid",
       "name": "relation_assignment_same_principal_station_b_endpoint_valid",
       "schema_ref": "schemas/relation.schema.json",
       "expect_valid": true,
@@ -275,6 +294,7 @@
       }
     },
     {
+      "case_id": "relation_assignment_bare_did_endpoint_rejected",
       "name": "relation_assignment_bare_did_endpoint_rejected",
       "schema_ref": "schemas/relation.schema.json",
       "expect_valid": false,
@@ -296,6 +316,7 @@
       "first_expected_error": "contains:to_ref"
     },
     {
+      "case_id": "relation_assignment_stringified_actor_endpoint_rejected",
       "name": "relation_assignment_stringified_actor_endpoint_rejected",
       "schema_ref": "schemas/relation.schema.json",
       "expect_valid": false,
@@ -317,6 +338,7 @@
       "first_expected_error": "contains:to_ref"
     },
     {
+      "case_id": "relation_assignment_profile_object_is_not_actor_rejected",
       "name": "relation_assignment_profile_object_is_not_actor_rejected",
       "schema_ref": "schemas/relation.schema.json",
       "expect_valid": false,
@@ -338,6 +360,7 @@
       "first_expected_error": "contains:to_ref"
     },
     {
+      "case_id": "relation_assignment_missing_station_rejected",
       "name": "relation_assignment_missing_station_rejected",
       "schema_ref": "schemas/relation.schema.json",
       "expect_valid": false,
@@ -364,6 +387,7 @@
       "first_expected_error": "contains:to_ref"
     },
     {
+      "case_id": "relation_query_accepts_structured_actor_endpoint",
       "name": "relation_query_accepts_structured_actor_endpoint",
       "schema_ref": "schemas/query.schema.json#/$defs/relation_query",
       "expect_valid": true,
@@ -380,6 +404,7 @@
       }
     },
     {
+      "case_id": "agent_interaction_private_first_set",
       "name": "agent_interaction_private_first_set",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_interaction_set_payload",
       "expect_valid": true,
@@ -392,6 +417,7 @@
       }
     },
     {
+      "case_id": "agent_interaction_public_first_set",
       "name": "agent_interaction_public_first_set",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_interaction_set_payload",
       "expect_valid": true,
@@ -404,6 +430,7 @@
       }
     },
     {
+      "case_id": "agent_interaction_missing_mode",
       "name": "agent_interaction_missing_mode",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_interaction_set_payload",
       "expect_valid": false,
@@ -416,6 +443,7 @@
       "first_expected_error": "contains:interaction_mode"
     },
     {
+      "case_id": "agent_interaction_null_mode",
       "name": "agent_interaction_null_mode",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_interaction_set_payload",
       "expect_valid": false,
@@ -429,6 +457,7 @@
       "first_expected_error": "contains:interaction_mode"
     },
     {
+      "case_id": "agent_interaction_unknown_wire_mode",
       "name": "agent_interaction_unknown_wire_mode",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_interaction_set_payload",
       "expect_valid": false,
@@ -442,6 +471,7 @@
       "first_expected_error": "contains:interaction_mode"
     },
     {
+      "case_id": "agent_interaction_reject_participation_selection",
       "name": "agent_interaction_reject_participation_selection",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_interaction_set_payload",
       "expect_valid": false,
@@ -456,6 +486,7 @@
       "first_expected_error": "contains:selection"
     },
     {
+      "case_id": "agent_interaction_reject_sidecar_member_selection",
       "name": "agent_interaction_reject_sidecar_member_selection",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_interaction_set_payload",
       "expect_valid": false,

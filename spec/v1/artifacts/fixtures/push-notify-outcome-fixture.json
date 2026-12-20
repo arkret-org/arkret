@@ -46,6 +46,7 @@
   },
   "schema_validation_cases": [
     {
+      "case_id": "all_input_devices_accepted",
       "name": "all_input_devices_accepted",
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_notify_response_body",
       "expect_valid": true,
@@ -66,6 +67,7 @@
       }
     },
     {
+      "case_id": "partial_rejection_drives_registration_cleanup",
       "name": "partial_rejection_drives_registration_cleanup",
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_notify_response_body",
       "expect_valid": true,
@@ -87,6 +89,7 @@
       }
     },
     {
+      "case_id": "target_level_failure_is_expanded_per_device",
       "name": "target_level_failure_is_expanded_per_device",
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_notify_response_body",
       "expect_valid": true,
@@ -109,6 +112,7 @@
       }
     },
     {
+      "case_id": "caller_retryable_rejection_carries_backoff",
       "name": "caller_retryable_rejection_carries_backoff",
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_notify_response_body",
       "expect_valid": true,
@@ -131,6 +135,7 @@
       }
     },
     {
+      "case_id": "exact_replay_reports_duplicate",
       "name": "exact_replay_reports_duplicate",
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_notify_response_body",
       "expect_valid": true,
@@ -164,6 +169,7 @@
       }
     },
     {
+      "case_id": "rejected_without_reason_code_is_invalid",
       "name": "rejected_without_reason_code_is_invalid",
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_gateway_submission_outcome",
       "expect_valid": false,
@@ -177,6 +183,7 @@
       }
     },
     {
+      "case_id": "reason_code_on_accepted_is_invalid",
       "name": "reason_code_on_accepted_is_invalid",
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_gateway_submission_outcome",
       "expect_valid": false,
@@ -191,6 +198,7 @@
       }
     },
     {
+      "case_id": "retry_after_ms_on_accepted_is_invalid",
       "name": "retry_after_ms_on_accepted_is_invalid",
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_gateway_submission_outcome",
       "expect_valid": false,
@@ -205,6 +213,7 @@
       }
     },
     {
+      "case_id": "retry_after_ms_with_terminal_reason_is_invalid",
       "name": "retry_after_ms_with_terminal_reason_is_invalid",
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_gateway_submission_outcome",
       "expect_valid": false,
@@ -220,6 +229,7 @@
       }
     },
     {
+      "case_id": "unregistered_reason_code_is_invalid",
       "name": "unregistered_reason_code_is_invalid",
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_gateway_submission_outcome",
       "expect_valid": false,
@@ -234,6 +244,7 @@
       }
     },
     {
+      "case_id": "raw_push_key_in_outcome_is_invalid",
       "name": "raw_push_key_in_outcome_is_invalid",
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_gateway_submission_outcome",
       "expect_valid": false,
@@ -249,6 +260,7 @@
       }
     },
     {
+      "case_id": "rejected_bucket_response_is_invalid",
       "name": "rejected_bucket_response_is_invalid",
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_notify_response_body",
       "expect_valid": false,
@@ -261,6 +273,7 @@
       }
     },
     {
+      "case_id": "missing_input_device_violates_conservation",
       "name": "missing_input_device_violates_conservation",
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_notify_response_body",
       "expect_valid": true,
@@ -279,6 +292,7 @@
       }
     },
     {
+      "case_id": "duplicate_registration_id_violates_conservation",
       "name": "duplicate_registration_id_violates_conservation",
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_notify_response_body",
       "expect_valid": true,
@@ -306,6 +320,7 @@
       }
     },
     {
+      "case_id": "unrequested_device_violates_conservation",
       "name": "unrequested_device_violates_conservation",
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_notify_response_body",
       "expect_valid": true,
@@ -332,6 +347,7 @@
       }
     },
     {
+      "case_id": "echoed_push_target_id_must_match_request",
       "name": "echoed_push_target_id_must_match_request",
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_notify_response_body",
       "expect_valid": true,
@@ -354,6 +370,7 @@
       }
     },
     {
+      "case_id": "request_with_repeated_registration_id_is_rejected",
       "name": "request_with_repeated_registration_id_is_rejected",
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_notify_request_body",
       "expect_valid": false,
@@ -376,12 +393,14 @@
       "first_expected_error": "contains:is not valid under any of the given schemas"
     },
     {
+      "case_id": "canonical_full_hmac_push_target_id_is_valid",
       "name": "canonical_full_hmac_push_target_id_is_valid",
       "schema_ref": "schemas/common-ids.schema.json#/$defs/push_target_id",
       "expect_valid": true,
       "instance": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm8"
     },
     {
+      "case_id": "short_push_target_id_is_invalid",
       "name": "short_push_target_id_is_invalid",
       "schema_ref": "schemas/common-ids.schema.json#/$defs/push_target_id",
       "expect_valid": false,
@@ -389,6 +408,7 @@
       "instance": "ak:pseudonym:push:ABCDEFGHIJKLMNOPQRSTUV"
     },
     {
+      "case_id": "non_canonical_last_base64url_character_is_invalid",
       "name": "non_canonical_last_base64url_character_is_invalid",
       "schema_ref": "schemas/common-ids.schema.json#/$defs/push_target_id",
       "expect_valid": false,
@@ -396,6 +416,7 @@
       "instance": "ak:pseudonym:push:kosc9iQ4gVct1OB-b6X364WIFIsJFVbVzn7BMBs1sm9"
     },
     {
+      "case_id": "trusted_public_gateway_active_handoff_is_valid",
       "name": "trusted_public_gateway_active_handoff_is_valid",
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_registration_handoff_request_body",
       "expect_valid": true,
@@ -412,6 +433,7 @@
       }
     },
     {
+      "case_id": "trusted_public_gateway_durable_receipt_is_valid",
       "name": "trusted_public_gateway_durable_receipt_is_valid",
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_registration_handoff_response_body",
       "expect_valid": true,
@@ -436,6 +458,7 @@
       }
     },
     {
+      "case_id": "revoked_handoff_cannot_retain_provider_route",
       "name": "revoked_handoff_cannot_retain_provider_route",
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_registration_handoff_request_body",
       "expect_valid": false,
@@ -450,6 +473,7 @@
       }
     },
     {
+      "case_id": "handoff_cannot_disclose_account_identity",
       "name": "handoff_cannot_disclose_account_identity",
       "schema_ref": "schemas/push-operations.schema.json#/$defs/push_registration_handoff_request_body",
       "expect_valid": false,
@@ -469,6 +493,7 @@
       }
     },
     {
+      "case_id": "device_push_route_active_revision_zero_is_valid",
       "name": "device_push_route_active_revision_zero_is_valid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/device_push_route_payload",
       "expect_valid": true,
@@ -489,6 +514,7 @@
       }
     },
     {
+      "case_id": "device_push_route_revoked_revision_two_is_valid",
       "name": "device_push_route_revoked_revision_two_is_valid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/device_push_route_payload",
       "expect_valid": true,
@@ -505,6 +531,7 @@
       }
     },
     {
+      "case_id": "device_push_route_missing_revision_is_invalid",
       "name": "device_push_route_missing_revision_is_invalid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/device_push_route_payload",
       "expect_valid": false,
@@ -525,6 +552,7 @@
       }
     },
     {
+      "case_id": "device_push_route_revoked_cannot_retain_active_secrets",
       "name": "device_push_route_revoked_cannot_retain_active_secrets",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/device_push_route_payload",
       "expect_valid": false,
@@ -543,6 +571,7 @@
       }
     },
     {
+      "case_id": "device_push_route_active_revision_zero_without_intent_is_invalid",
       "name": "device_push_route_active_revision_zero_without_intent_is_invalid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/device_push_route_payload",
       "expect_valid": false,
@@ -563,6 +592,7 @@
       "first_expected_error": "contains:not valid under any"
     },
     {
+      "case_id": "device_push_route_active_client_target_is_invalid",
       "name": "device_push_route_active_client_target_is_invalid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/device_push_route_payload",
       "expect_valid": false,
@@ -585,6 +615,7 @@
       "first_expected_error": "contains:not valid under any"
     },
     {
+      "case_id": "device_push_route_revoked_revision_two_without_intent_is_invalid",
       "name": "device_push_route_revoked_revision_two_without_intent_is_invalid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/device_push_route_payload",
       "expect_valid": false,
@@ -603,6 +634,7 @@
   ],
   "registration_handoff_lifecycle_cases": [
     {
+      "case_id": "registration_handoff_lifecycle_cases_exact_replay_after_lost_response",
       "name": "exact_replay_after_lost_response",
       "steps": [
         "gateway_durable_commit_active",
@@ -612,6 +644,7 @@
       "expected": "byte_identical_signed_receipt_and_one_active_installation"
     },
     {
+      "case_id": "registration_handoff_lifecycle_cases_same_registration_id_different_body_conflicts",
       "name": "same_registration_id_different_body_conflicts",
       "steps": [
         "install_active",
@@ -620,6 +653,7 @@
       "expected": "duplicate_conflict_and_zero_mutation"
     },
     {
+      "case_id": "registration_handoff_lifecycle_cases_successor_tombstones_predecessor_atomically",
       "name": "successor_tombstones_predecessor_atomically",
       "steps": [
         "install_registration_0001",
@@ -629,6 +663,7 @@
       "expected": "registration_0002_active_and_0001_terminal_without_old_route_revival"
     },
     {
+      "case_id": "registration_handoff_lifecycle_cases_revoke_wins_over_delayed_install",
       "name": "revoke_wins_over_delayed_install",
       "steps": [
         "install_registration_0001",
@@ -638,6 +673,7 @@
       "expected": "terminal_revoked_and_provider_route_absent"
     },
     {
+      "case_id": "registration_handoff_lifecycle_cases_source_destination_and_device_are_exact",
       "name": "source_destination_and_device_are_exact",
       "variants": [
         "wrong_source_station",
@@ -649,6 +685,7 @@
       "expected": "reject_before_route_mutation_or_disclosure"
     },
     {
+      "case_id": "registration_handoff_lifecycle_cases_tenant_isolation",
       "name": "tenant_isolation",
       "variants": [
         "same_registration_id_from_two_source_stations",
@@ -660,6 +697,7 @@
   ],
   "device_push_route_revision_cases": [
     {
+      "case_id": "device_push_route_revision_cases_create_rotate_revoke",
       "name": "create_rotate_revoke",
       "writes": [
         {
@@ -684,6 +722,7 @@
       }
     },
     {
+      "case_id": "device_push_route_revision_cases_stale_sibling_and_replay_fail_closed",
       "name": "stale_sibling_and_replay_fail_closed",
       "initial_revision": 1,
       "writes": [
@@ -709,6 +748,7 @@
       }
     },
     {
+      "case_id": "device_push_route_revision_cases_privacy_gc_keeps_revision_high_water",
       "name": "privacy_gc_keeps_revision_high_water",
       "initial": {
         "revision": "3",
@@ -726,6 +766,7 @@
   ],
   "device_route_cases": [
     {
+      "case_id": "device_route_cases_first_target_bound",
       "derivation": "push-target-boundary-fixture.json#/derivations/0",
       "active_registration": {
         "registration_id": "lsb79u4oAgm5-x8SvQx5KtbwlHhDDZUVOE4OZys1R8o",
@@ -762,6 +803,7 @@
       "additional_takeovers": 0
     },
     {
+      "case_id": "device_route_cases_alternate_target_bound",
       "derivation": "push-target-boundary-fixture.json#/derivations/4",
       "active_registration": {
         "registration_id": "gZ6kFub29s2CE2cDyI02n_mhW2GAyhPESqM9__Ei-dg",

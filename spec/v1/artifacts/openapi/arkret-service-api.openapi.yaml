@@ -1901,7 +1901,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include blob_quota_exceeded, capability_denied.
+          description: Possible registered errors include blob_quota_exceeded, capability_denied, media_permission_denied.
           content:
             application/problem+json:
               schema:
@@ -6186,7 +6186,7 @@ paths:
               schema:
                 $ref: ../schemas/contact-operations.schema.json#/$defs/peer_contact_submit_response_body
         '400':
-          description: Possible registered errors include json_invalid, param_invalid, param_missing.
+          description: Possible registered errors include json_invalid, param_invalid, param_missing, source_refs_unverifiable.
           content:
             application/problem+json:
               schema:
@@ -6602,7 +6602,7 @@ paths:
               schema:
                 $ref: ../schemas/authority-commit-operations.schema.json#/$defs/direct_conversation_founding_dependency_missing_problem
         '400':
-          description: Possible registered errors include json_invalid, param_invalid, param_missing.
+          description: Possible registered errors include json_invalid, param_invalid, param_missing, source_refs_unverifiable.
           content:
             application/problem+json:
               schema:
@@ -6727,7 +6727,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/InviteDeliveryResponseBody'
         '400':
-          description: Possible registered errors include json_invalid, param_invalid, param_missing.
+          description: Possible registered errors include json_invalid, param_invalid, param_missing, source_refs_unverifiable.
           content:
             application/problem+json:
               schema:
@@ -10066,6 +10066,100 @@ paths:
           headers:
             Retry-After:
               $ref: '#/components/headers/RetryAfter'
+  /_arkret/self/account-data/entries/dismiss:
+    post:
+      operationId: ak.self.account_data.entry.command.dismiss.v1
+      security:
+      - SessionGrantAuth: []
+        DpopProof: []
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/account-data-operations.schema.json#/$defs/station_cas_entry_dismiss_request_body
+      responses:
+        '204':
+          description: Entry dismissed or already absent.
+        '400':
+          description: Possible registered errors include json_invalid, param_invalid, param_missing.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
+            did_proof_required, signature_invalid, soft_logged_out, unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Possible registered errors include account_suspended, capability_denied.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include cas_conflict, conflict.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Possible registered errors include payload_too_large.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Possible registered errors include unsupported_content_encoding.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Possible registered errors include schema_violation.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Possible registered errors include rate_limited.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              required: true
+              schema:
+                type: string
+        '500':
+          description: Possible registered errors include internal_error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Possible registered errors include service_unavailable, temporarily_unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+      x-arkret-idempotency-carrier:
+        kind: header
+        header_name: Idempotency-Key
   /_arkret/self/account-data/{account_data_key}:
     get:
       operationId: ak.self.account_data.resource.get.v1
@@ -10350,6 +10444,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AccountView'
+        '400':
+          description: Possible registered errors include source_refs_unverifiable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '401':
           description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
             did_proof_required, signature_invalid, soft_logged_out, unauthenticated.
@@ -11039,6 +11139,19 @@ paths:
         required: true
         schema:
           $ref: ../schemas/common-ids.schema.json#/$defs/did_core_id
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: ../schemas/common-ids.schema.json#/$defs/cursor
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 256
+          default: 256
       responses:
         '200':
           description: Current participation selections
@@ -11047,7 +11160,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/AgentParticipationResponseBody'
         '400':
-          description: Possible registered errors include param_invalid, param_missing.
+          description: Possible registered errors include cursor_integrity_invalid, param_invalid, param_missing,
+            query_invalid.
           content:
             application/problem+json:
               schema:
@@ -11061,6 +11175,12 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '403':
           description: Possible registered errors include account_suspended, capability_denied.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '410':
+          description: Possible registered errors include cursor_expired.
           content:
             application/problem+json:
               schema:
@@ -12224,7 +12344,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '403':
-          description: Possible registered errors include account_suspended, capability_denied.
+          description: Possible registered errors include account_suspended, capability_denied, ice_config_denied.
           content:
             application/problem+json:
               schema:
@@ -12488,6 +12608,18 @@ paths:
         '401':
           description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
             did_proof_required, signature_invalid, soft_logged_out, unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Possible registered errors include call_not_found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '410':
+          description: Possible registered errors include call_expired.
           content:
             application/problem+json:
               schema:
@@ -13312,7 +13444,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ContactRejectResponseBody'
         '400':
-          description: Possible registered errors include json_invalid, param_invalid, param_missing.
+          description: Possible registered errors include json_invalid, param_invalid, param_missing, source_refs_unverifiable.
           content:
             application/problem+json:
               schema:
@@ -13422,7 +13554,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ContactRequestResponseBody'
         '400':
-          description: Possible registered errors include json_invalid, param_invalid, param_missing.
+          description: Possible registered errors include json_invalid, param_invalid, param_missing, source_refs_unverifiable.
           content:
             application/problem+json:
               schema:
@@ -13531,7 +13663,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ContactRespondResponseBody'
         '400':
-          description: Possible registered errors include json_invalid, param_invalid, param_missing.
+          description: Possible registered errors include json_invalid, param_invalid, param_missing, source_refs_unverifiable.
           content:
             application/problem+json:
               schema:
@@ -13749,7 +13881,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ContactTombstone'
         '400':
-          description: Possible registered errors include json_invalid, param_invalid, param_missing.
+          description: Possible registered errors include json_invalid, param_invalid, param_missing, source_refs_unverifiable.
           content:
             application/problem+json:
               schema:
@@ -14607,10 +14739,11 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include account_generation_equivocation, conflict, dependency_missing,
-            device_generation_fenced, device_revocation_pending, device_revoked, did_method_successor_invalid, discussion_track_disabled,
-            duplicate_conflict, endpoint_authorization_invalid, endpoint_delegation_parent_revoked, epoch_mismatch,
-            failed_precondition, membership_compensation_conflict, quarantine, recovery_policy_equivocation, track_disabled.
+          description: Possible registered errors include account_generation_equivocation, call_already_answered,
+            conflict, dependency_missing, device_generation_fenced, device_revocation_pending, device_revoked, did_method_successor_invalid,
+            discussion_track_disabled, duplicate_conflict, endpoint_authorization_invalid, endpoint_delegation_parent_revoked,
+            epoch_mismatch, failed_precondition, membership_compensation_conflict, policy_revision_rollback, quarantine,
+            recovery_policy_equivocation, track_disabled.
           content:
             application/problem+json:
               schema:
@@ -19460,7 +19593,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Possible registered errors include service_unavailable, temporarily_unavailable.
+          description: Possible registered errors include service_unavailable, signal_rail_unavailable, temporarily_unavailable.
           content:
             application/problem+json:
               schema:
@@ -19529,7 +19662,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '503':
-          description: Possible registered errors include service_unavailable, temporarily_unavailable.
+          description: Possible registered errors include service_unavailable, signal_rail_unavailable, temporarily_unavailable.
           content:
             application/problem+json:
               schema:

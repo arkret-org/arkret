@@ -260,8 +260,8 @@
         "realm_id",
         "read_scope",
         "position",
-        "updated_at",
-        "winner_sequence"
+        "winner_sequence",
+        "updated_at"
       ],
       "properties": {
         "schema": {
@@ -284,12 +284,12 @@
         "position": {
           "$ref": "./read-cursor.schema.json#/$defs/position"
         },
+        "winner_sequence": {
+          "$ref": "./read-cursor-operations.schema.json#/$defs/read_cursor_marker/properties/winner_sequence"
+        },
         "updated_at": {
           "$ref": "#/$defs/timestamp",
           "description": "Envelope created_at of the winning ak.read_cursor.advance Event; derived, never a payload field."
-        },
-        "winner_sequence": {
-          "$ref": "./read-cursor-operations.schema.json#/$defs/read_cursor_marker/properties/winner_sequence"
         }
       },
       "additionalProperties": false

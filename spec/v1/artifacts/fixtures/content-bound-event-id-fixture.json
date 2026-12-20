@@ -12,6 +12,7 @@
   ],
   "cases": [
     {
+      "case_id": "principal_control_realm_id_is_event_derived_and_nonzero_nibble_rejected",
       "name": "principal_control_realm_id_is_event_derived_and_nonzero_nibble_rejected",
       "vector_id": "ak.vector.object_identity.event_derived_realm.v1",
       "also_covers_vector_id": "ak.vector.identity.human_pcr_genesis_constructive.v1",
@@ -167,6 +168,7 @@
       }
     },
     {
+      "case_id": "human_pcr_genesis_on_a_second_station_derives_a_distinct_realm_id",
       "name": "human_pcr_genesis_on_a_second_station_derives_a_distinct_realm_id",
       "vector_id": "ak.vector.identity.human_pcr_genesis_constructive.v1",
       "principal_id": "ak:did_core:webvh:z6mkfixture",
@@ -216,6 +218,7 @@
       }
     },
     {
+      "case_id": "human_founding_device_authorize_binds_the_derived_realm",
       "name": "human_founding_device_authorize_binds_the_derived_realm",
       "vector_id": "ak.vector.identity.human_pcr_genesis_constructive.v1",
       "principal_id": "ak:did_core:webvh:z6mkfixture",
@@ -259,6 +262,7 @@
       }
     },
     {
+      "case_id": "same_account_second_genesis_rejected_by_station_account_uniqueness",
       "name": "same_account_second_genesis_rejected_by_station_account_uniqueness",
       "vector_id": "ak.vector.identity.human_pcr_genesis_constructive.v1",
       "note": "Account-dimension uniqueness is a state judgement, not a byte judgement. Under event-derived ids a second genesis produces a different realm_id, so no id-collision rejection can fire and nothing about this case follows from the digests or the retype equality above.",
@@ -282,6 +286,7 @@
       }
     },
     {
+      "case_id": "realm_genesis_id_is_derived_and_self_certifying",
       "name": "realm_genesis_id_is_derived_and_self_certifying",
       "vector_id": "ak.vector.object_identity.event_derived.v1",
       "digest_preimage_canonical_bytes_utf8": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"created_at\":\"2026-08-06T00:00:00.000Z\",\"kind\":\"ak.realm.create\",\"payload\":{\"object\":{\"genesis_salt\":\"X-kS8-uBvWQ_iuRqO7Rsv0WGBjZG2S2wJ533Tk2SJJ4\",\"governance_station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\",\"initial_discoverability\":\"invite_only\",\"initial_encryption_backup_policy\":\"ak.encryption_backup.epoch_content_roots.v1\",\"initial_history_access\":\"since_join\",\"initial_join_rule\":\"invite\",\"purpose\":\"collaboration\",\"schema\":\"ak.schema.realm_genesis.v1\",\"security_class\":\"standard\",\"trust_domain\":\"ak:trust_domain:did.webvh.alice.example\"}},\"scope_ref\":{\"kind\":\"realm_genesis\"}}",
@@ -303,6 +308,7 @@
       }
     },
     {
+      "case_id": "agent_provision_forward_declaration_is_constructible",
       "name": "agent_provision_forward_declaration_is_constructible",
       "vector_id": "ak.vector.event_id.content_bound.v1",
       "exemption_id": "ak.exemption.preimage_identity.agent_provision_principal_control_realm_id.v1",
@@ -330,6 +336,7 @@
       }
     },
     {
+      "case_id": "agent_provision_declares_the_frozen_genesis_realm_id",
       "name": "agent_provision_declares_the_frozen_genesis_realm_id",
       "vector_id": "ak.vector.event_id.content_bound.v1",
       "exemption_id": "ak.exemption.preimage_identity.agent_provision_principal_control_realm_id.v1",
@@ -348,6 +355,7 @@
       }
     },
     {
+      "case_id": "agent_provision_and_genesis_in_one_batch_rejected",
       "name": "agent_provision_and_genesis_in_one_batch_rejected",
       "vector_id": "ak.vector.event_id.content_bound.v1",
       "exemption_id": "ak.exemption.preimage_identity.agent_provision_principal_control_realm_id.v1",
@@ -360,6 +368,7 @@
       }
     },
     {
+      "case_id": "genesis_without_accepted_provision_declaration_rejected",
       "name": "genesis_without_accepted_provision_declaration_rejected",
       "vector_id": "ak.vector.event_id.content_bound.v1",
       "mutation": "submit the agent_control ak.realm.create while no accepted ak.agent.provision in the controller PCR declares retype(its event_id)",
@@ -371,6 +380,7 @@
       }
     },
     {
+      "case_id": "two_provisions_declaring_one_realm_id_rejected",
       "name": "two_provisions_declaring_one_realm_id_rejected",
       "vector_id": "ak.vector.event_id.content_bound.v1",
       "mutation": "submit a second ak.agent.provision whose payload.principal_control_realm_id equals an already claimed value",
@@ -383,6 +393,7 @@
       }
     },
     {
+      "case_id": "strand_object_id_is_retyped_event_id",
       "name": "strand_object_id_is_retyped_event_id",
       "vector_id": "ak.vector.object_identity.event_derived.v1",
       "digest_preimage_canonical_bytes_utf8": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"created_at\":\"2026-08-06T00:00:00.000Z\",\"kind\":\"ak.strand.create\",\"payload\":{\"object\":{\"created_at\":\"2026-08-06T00:00:00.000Z\",\"created_by\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"realm_id\":\"ak:realm:ATh7OWLLpUdTVYsKdp6rkClScUpjYJlF1Y3byjeyHS8J\",\"schema\":\"ak.schema.strand.v1\",\"tracks\":{\"discussion\":{\"enabled\":true}}}},\"scope_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:ATh7OWLLpUdTVYsKdp6rkClScUpjYJlF1Y3byjeyHS8J\"}}",
@@ -397,6 +408,7 @@
       }
     },
     {
+      "case_id": "closed_single_genesis_kinds_retype_the_event_id",
       "name": "closed_single_genesis_kinds_retype_the_event_id",
       "vector_id": "ak.vector.object_identity.event_derived.v1",
       "derived_event_id": "ak:event:Aa2Nr64418oSiMpEfwPph1BEAJvBD8rTgUfGC_U64p0v",
@@ -410,6 +422,7 @@
       }
     },
     {
+      "case_id": "create_payload_carrying_object_id_rejected",
       "name": "create_payload_carrying_object_id_rejected",
       "vector_id": "ak.vector.object_identity.event_derived.v1",
       "mutation": "add payload.object.id",
@@ -420,6 +433,7 @@
       }
     },
     {
+      "case_id": "realm_genesis_carrying_realm_id_rejected",
       "name": "realm_genesis_carrying_realm_id_rejected",
       "vector_id": "ak.vector.object_identity.event_derived.v1",
       "mutation": "add envelope.realm_id to ak.realm.create",
@@ -430,6 +444,7 @@
       }
     },
     {
+      "case_id": "carried_event_id_not_matching_recomputation_rejected",
       "name": "carried_event_id_not_matching_recomputation_rejected",
       "vector_id": "ak.vector.event_id.content_bound.v1",
       "mutation": "flip one digest bit",
@@ -446,6 +461,7 @@
       }
     },
     {
+      "case_id": "full_digest_single_bit_difference_changes_event_id",
       "name": "full_digest_single_bit_difference_changes_event_id",
       "vector_id": "ak.vector.event_id.content_bound.v1",
       "first_event_id": "ak:event:AUkO_nXXo-Wk_xfqrNVTjCRCKLK_dvLWxAu4HvQLQFnV",
@@ -457,6 +473,7 @@
       }
     },
     {
+      "case_id": "suite_code_mismatch_rejected",
       "name": "suite_code_mismatch_rejected",
       "vector_id": "ak.vector.event_id.content_bound.v1",
       "mutation": "replace fixed current-v1 suite code 0x01 with registered Blob-only code 0x02 while retaining the digest bytes",
@@ -466,6 +483,7 @@
       }
     },
     {
+      "case_id": "invalid_zero_suite_code_rejected",
       "name": "invalid_zero_suite_code_rejected",
       "vector_id": "ak.vector.event_id.content_bound.v1",
       "mutation": "replace suite code with 0x00",
@@ -475,6 +493,7 @@
       }
     },
     {
+      "case_id": "nonzero_event_reserved_nibble_rejected",
       "name": "nonzero_event_reserved_nibble_rejected",
       "vector_id": "ak.vector.event_id.content_bound.v1",
       "mutation": "replace header 0x01 with 0x11 while retaining the same SHA-256 digest",
@@ -484,6 +503,7 @@
       }
     },
     {
+      "case_id": "reserved_suite_code_rejected",
       "name": "reserved_suite_code_rejected",
       "vector_id": "ak.vector.event_id.content_bound.v1",
       "mutation": "replace suite code with reserved 0x03",
@@ -493,6 +513,7 @@
       }
     },
     {
+      "case_id": "unknown_suite_code_rejected",
       "name": "unknown_suite_code_rejected",
       "vector_id": "ak.vector.event_id.content_bound.v1",
       "mutation": "replace suite code with unassigned 0x04",
@@ -502,6 +523,7 @@
       }
     },
     {
+      "case_id": "padding_rejected",
       "name": "padding_rejected",
       "vector_id": "ak.vector.event_id.content_bound.v1",
       "mutation": "append Base64URL padding",
@@ -511,6 +533,7 @@
       }
     },
     {
+      "case_id": "wrong_decoded_length_rejected",
       "name": "wrong_decoded_length_rejected",
       "vector_id": "ak.vector.event_id.content_bound.v1",
       "mutation": "encode 32 octets",
@@ -520,6 +543,7 @@
       }
     },
     {
+      "case_id": "same_event_id_different_canonical_bytes_is_hash_collision",
       "name": "same_event_id_different_canonical_bytes_is_hash_collision",
       "vector_id": "ak.vector.event_id.content_bound.v1",
       "event_id": "ak:event:AUkO_nXXo-Wk_xfqrNVTjCRCKLK_dvLWxAu4HvQLQFnV",
@@ -532,6 +556,7 @@
       }
     },
     {
+      "case_id": "organization_governed_pcr_genesis_derives_a_distinct_realm",
       "name": "organization_governed_pcr_genesis_derives_a_distinct_realm",
       "vector_id": "ak.vector.identity.human_pcr_genesis_constructive.v1",
       "principal_id": "ak:did_core:webvh:z6mkfixture",
@@ -660,6 +685,7 @@
       }
     },
     {
+      "case_id": "human_pcr_admission_selection_is_exclusive_over_the_executor_pair",
       "name": "human_pcr_admission_selection_is_exclusive_over_the_executor_pair",
       "vector_id": "ak.vector.identity.human_pcr_genesis_constructive.v1",
       "note": "The two human PCR branches are split on the presence of the executor pair, so the split is only fail-closed if every pair combination selects exactly one variant. Absence is evaluated member by member, which is why a member that is present with a null value still counts as present.",

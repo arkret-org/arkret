@@ -7,6 +7,7 @@
   },
   "vectors": [
     {
+      "case_id": "vectors_human_pcr",
       "evidence_id": "human_pcr",
       "adapter_version": "did:webvh:1.0",
       "verified_entry": {
@@ -66,6 +67,7 @@
       "external_scid_derivation_ref": "pcr-genesis-fixture.json#/principal_registration_anchor_evidence/scid_derivation"
     },
     {
+      "case_id": "vectors_agent_inception",
       "evidence_id": "agent_inception",
       "adapter_version": "did:key:1",
       "commitment": {
@@ -76,6 +78,7 @@
       "projected_core_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN"
     },
     {
+      "case_id": "vectors_calendar_service",
       "evidence_id": "calendar_service",
       "adapter_version": "did:webvh:1.0",
       "preliminary_entry": {
@@ -145,6 +148,7 @@
       "projected_core_id": "ak:did_core:webvh:QmR2En5YThTN8iHHkHs17TQk1Gh6YgCM3LCUqHe1sdTmH5"
     },
     {
+      "case_id": "vectors_schema_service",
       "evidence_id": "schema_service",
       "adapter_version": "did:webvh:1.0",
       "preliminary_entry": {
@@ -214,6 +218,7 @@
       "projected_core_id": "ak:did_core:webvh:QmQ81C1WeNYQWqVTrUNTudhQPshmvk3hBPXTZNL2kpYo6C"
     },
     {
+      "case_id": "vectors_websocket_service",
       "evidence_id": "websocket_service",
       "adapter_version": "did:webvh:1.0",
       "preliminary_entry": {
@@ -283,6 +288,7 @@
       "projected_core_id": "ak:did_core:webvh:QmbvVNKEr2dz7rC6Tc4EaVeAWFSNBrfn1eDw8cQUmALVXJ"
     },
     {
+      "case_id": "vectors_native_realm_actor_inception",
       "evidence_id": "native_realm_actor_inception",
       "adapter_version": "did:webvh:1.0",
       "native_history_ref": "realm-actor-content-backup-fixture.json#/native_history",
@@ -354,6 +360,7 @@
       "projected_core_id": "ak:did_core:webvh:QmNeYrZsfRc7rMmasMWDoLP2hSbzSK2pf867qHFc8mmcNC"
     },
     {
+      "case_id": "vectors_native_realm_actor_manager_transition",
       "evidence_id": "native_realm_actor_manager_transition",
       "adapter_version": "did:webvh:1.0",
       "native_history_ref": "realm-actor-content-backup-fixture.json#/native_history",

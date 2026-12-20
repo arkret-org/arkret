@@ -32,9 +32,9 @@ principal kind 分支分别携带该分支的完整 stable subject/binding 字�
 long-term signer；v1 Contact command 只接受与 authenticated holder 相同的 active human device 或 active Agent runtime。
 controller 代 owned Agent 签 Contact Event 的 delegated producer 形态虽有结构定义，但五个 prepare command 无 exact Agent holder 选择载体，v1 MUST fail closed 且零写入；不得从 controller 拥有的 Agent 集合猜测 holder，也不得绕过 reservation 直接提交 Event。session DPoP key、Station key 与 relay key 不得签 Contact Event。
 
-每个完整 holder 对完整 peer 在同一 trust domain 内独立维护跨轮单调的本方操作 `version`，五种 holder 操作均推进它。源 Station **MUST** 在真实确认事务中检查本方前态并严格 +1；接收方 **MAY** 承接本节定义的来源认证完整 current 而跳过中间版本。`issuer_id` 是签证明的 Station，不是 holder，也不是双向去重键。不存在双方共享 CAS、第二签发 authority 或服务器代签 holder Event。
+每个完整 holder 对完整 peer 在同一 trust domain 内独立维护跨轮单调的本方操作 `revision`，五种 holder 操作均推进它。源 Station **MUST** 在真实确认事务中检查本方前态并严格 +1；接收方 **MAY** 承接本节定义的来源认证完整 current 而跳过中间版本。`issuer_id` 是签证明的 Station，不是 holder，也不是双向去重键。不存在双方共享 CAS、第二签发 authority 或服务器代签 holder Event。
 
-成立依据、对端关闭和 proof 刷新 **MUST NOT** 推进本方操作 version。固定首次身份决定 founder，本轮成立决定本次同意，当前逐 scope 实例决定权限；三者互不替代。缺失安全材料不是从未建立，已关闭请求／round 不复活。
+成立依据、对端关闭和 proof 刷新 **MUST NOT** 推进本方操作 revision。固定首次身份决定 founder，本轮成立决定本次同意，当前逐 scope 实例决定权限；三者互不替代。缺失安全材料不是从未建立，已关闭请求／round 不复活。
 
 ### 1.1 陌生人首次接触的 new-source quota（normative）
 
@@ -72,19 +72,19 @@ Contact 路径**仍然不读写 Consent**（本节开头条与
 
 | 命令 | 首次无记录（须有可判定的 `never_written` 精确缺席依据，分页未见不可冒充） | 已有有效关系 / 已终止 / 入站待处理所需取材 |
 | --- | --- | --- |
-| `request` | `trust_domain_id`、完整 `peer`、精确 `never_written`（`version=1`、省略 `predecessor_event_id` 与 `initial_contact_round_id`） | 本方向 `version`/`head`（`predecessor_event_id`）、`initial_contact_round_id`、已知关闭事实与适用 PCR 前态 |
-| `respond` | 不适用（必须存在入站待处理请求） | 完整 `peer`、`trust_domain_id`、本方向 `version`/`head`（或首次精确 `never_written`）、`initial_contact_round_id?`、入站 `request_event_id` 及原签回执精确 `request_acceptance_receipt_digest` |
+| `request` | `trust_domain_id`、完整 `peer`、精确 `never_written`（`revision=1`、省略 `predecessor_event_id` 与 `initial_contact_round_id`） | 本方向 `revision`/`head`（`predecessor_event_id`）、`initial_contact_round_id`、已知关闭事实与适用 PCR 前态 |
+| `respond` | 不适用（必须存在入站待处理请求） | 完整 `peer`、`trust_domain_id`、本方向 `revision`/`head`（或首次精确 `never_written`）、`initial_contact_round_id?`、入站 `request_event_id` 及原签回执精确 `request_acceptance_receipt_digest` |
 | `reject` | 不适用（必须存在入站待处理请求） | 同 `respond`（含精确 `request_acceptance_receipt_digest`），且 MUST NOT 携 future `contact_round_id` |
-| `scope_update` | 不适用（必须存在当前有效关系） | 本方向 `version`/`head`、固定 `initial_contact_round_id` 与当前 `contact_round_id`、当前 scope 前态 |
-| `tombstone` | 不适用（必须存在已建立关系） | 本方向 `version`/`head`、固定 `initial_contact_round_id` 与当前 `contact_round_id`、已知关闭事实 |
+| `scope_update` | 不适用（必须存在当前有效关系） | 本方向 `revision`/`head`、固定 `initial_contact_round_id` 与当前 `contact_round_id`、当前 scope 前态 |
+| `tombstone` | 不适用（必须存在已建立关系） | 本方向 `revision`/`head`、固定 `initial_contact_round_id` 与当前 `contact_round_id`、已知关闭事实 |
 
 单次原签提交以单一耐久幂等身份（认证主体 + 操作 + `Idempotency-Key` + 冻结原签字节）替代两阶段服务端草稿：接纳端先检查已接纳或未决（`503 temporarily_unavailable`）的同一意图（含适用私有材料），再对首次提交在锁定 slot 内判定实际 slot、当前授权、配额、轮次与关闭条件，不自动换前态重签；原件、收据、派送意图与计费在同一事务内原子提交。同键异文拒绝冲突，丢响应重启与 `503` 未决重试均不得重计费或二次投递。未确认 Event、HTTP 已接收或内存预折叠均不产生 authorizing receipt；`rejected` command unit 不产生 Contact 授权效果。旧两阶段 `phase`、`reservation_handle`、服务端草稿与 `prepared` 响应已正式退役。
 
-签名前客户端经认证精确查询 `ak.self.contact.prestate.read.resolve.v1`（`POST /_arkret/self/contacts/prestate/resolve`）按 `trust_domain` 与完整 `peer` 取同一切面的最小前态，精确区分 `never_written`、`written_pending`、`active`、`closed`；只有精确 `never_written` 才从 version 1 且无前驱起步。拒绝也会推进本方版本；对向关闭、分页未见与独立 PCR `expected_commit_id` 均不能代替本方 head，亦不得索取对方私有历史。需要引介时将精确私有原件 `introduction_evidence` 随单次 `request` 提交，服务端校验其与原签 Event 内域分离摘要一致并纳入重试一致性，保留获准联邦取证路径，不得塞入公开 Event。
+签名前客户端经认证精确查询 `ak.self.contact.prestate.read.resolve.v1`（`POST /_arkret/self/contacts/prestate/resolve`）按 `trust_domain` 与完整 `peer` 取同一切面的最小前态，精确区分 `never_written`、`written_pending`、`active`、`closed`；只有精确 `never_written` 才从 revision 1 且无前驱起步。拒绝也会推进本方版本；对向关闭、分页未见与独立 PCR `expected_commit_id` 均不能代替本方 head，亦不得索取对方私有历史。需要引介时将精确私有原件 `introduction_evidence` 随单次 `request` 提交，服务端校验其与原签 Event 内域分离摘要一致并纳入重试一致性，保留获准联邦取证路径，不得塞入公开 Event。
 
 HTTP 请求 MUST 仅通过 `Idempotency-Key` 请求头标识此次提交。请求体只含 `signed_event` 和适用的私有引介材料。网络重试继续发送相同字节与原键。更换键不能跳过 Event 去重，也不得再次计费。
 
-新操作 `version` 从 1 开始，覆盖 requested／accepted／rejected／scope.update／tombstone；新本方 Event 严格 current+1，非首次操作的 `predecessor_event_id` 精确引用本方上一操作。首次操作省略 predecessor；后续必有。request／reject **MUST NOT** 携 future `contact_round_id`。首次尚未成立时省略 `initial_contact_round_id`；已固定后每个新操作及 source 证明 **MUST** 绑定真实固定值。首次 normal accepted 可以由本次请求确定 round，但不接受 caller 自选另一首次身份。PCR typed `expected_commit_id` 与 Commit position 保留独立职责，不能当方向 version。
+新操作 `revision` 从 1 开始，覆盖 requested／accepted／rejected／scope.update／tombstone；新本方 Event 严格 current+1，非首次操作的 `predecessor_event_id` 精确引用本方上一操作。首次操作省略 predecessor；后续必有。request／reject **MUST NOT** 携 future `contact_round_id`。首次尚未成立时省略 `initial_contact_round_id`；已固定后每个新操作及 source 证明 **MUST** 绑定真实固定值。首次 normal accepted 可以由本次请求确定 round，但不接受 caller 自选另一首次身份。PCR typed `expected_commit_id` 与 Commit position 保留独立职责，不能当方向 revision。
 
 只有 exact Event 的真实 command unit committed 且全部 effects 原子安装后，source 才能固定 receipt／lineage、接受时刻、producer descriptor 和耐久投递。已保存 Event 但终局未明返回既有 `503 temporarily_unavailable`，不是永久 failed 或 accepted。客户端保持 认证主体、操作、`Idempotency-Key`、原 signed bytes 及适用私有材料查询／重试。human 既有 pending Control／确切 StreamCommit 续跑不得等待 Contact accepted，否则形成循环等待。这个安全流程不进入普通聊天前置。
 
@@ -92,7 +92,7 @@ HTTP 请求 MUST 仅通过 `Idempotency-Key` 请求头标识此次提交。请�
 
 ### 2.1 有界 admission slot 与成立
 
-source **MUST** 在 holder／peer／trust-domain 的锁定 slot 内串行选择 normal、glare 或 reject，exact request 只消费一次。当前 slot 保存本方操作 head/version、当前 exact 请求及消费选择；**MUST NOT** 构造或读取历轮 Contact Event 前缀。旧 exact 请求终局与审计独立索引，重试可查原结果，不逐轮扫描。slot 消费状态不另建双方共享序号。
+source **MUST** 在 holder／peer／trust-domain 的锁定 slot 内串行选择 normal、glare 或 reject，exact request 只消费一次。当前 slot 保存本方操作 head/revision、当前 exact 请求及消费选择；**MUST NOT** 构造或读取历轮 Contact Event 前缀。旧 exact 请求终局与审计独立索引，重试可查原结果，不逐轮扫描。slot 消费状态不另建双方共享序号。
 
 normal 接受的线性化点必须证明 responder 无 outgoing request，并消费 exact incoming request／source receipt。glare 仍需两个确认请求及双方各自的确切并发观察，不能只凭两个 receipt、到达先后或墙钟。每张 glare attestation 签发时，source **MUST** 在同一事务耐久固定对同一对请求选择 glare；以后不得改 normal/reject。单方 attestation 不授权，双向齐备且匹配才成立。原 `glare_finalize` 是唯一相应 carrier，无新跨站两阶段提交／超时 winner。
 
@@ -105,13 +105,13 @@ normal 已消费后的迟到 reverse request 不改判 glare。glare 未齐时�
 ```text
 request_acceptance_receipt_core = {
   trust_domain_id, holder, peer,
-  initial_contact_round_id?, version, predecessor_event_id?,
+  initial_contact_round_id?, revision, predecessor_event_id?,
   request_event_id, producer_signer, accepted_at, issuer_id
 }
 request_acceptance_receipt_digest = SHA256(JCS(exact_signed_receipt))
 ```
 
-`version` 对应本方 request 的生命周期版本，Event／receipt 字段逐字一致。`event_digest` 只从同一 typed EventId 解码并与 exact Event preimage 重算交叉核对。请求 EventId 已绑定完整原像。受理回执不再自带核心摘要或同一事件的二次摘要。引用回执时，对已验签的完整回执 JCS 字节计算 SHA-256。
+`revision` 对应本方 request 的生命周期版本，Event／receipt 字段逐字一致。`event_digest` 只从同一 typed EventId 解码并与 exact Event preimage 重算交叉核对。请求 EventId 已绑定完整原像。受理回执不再自带核心摘要或同一事件的二次摘要。引用回执时，对已验签的完整回执 JCS 字节计算 SHA-256。
 
 ```text
 normal = {kind:"normal", sorted_pair_member_ids,
@@ -126,19 +126,19 @@ contact_round_id = H("ak.contact.round.v1", contact_round)
 ```text
 outgoing_slot_absence_transcript = {
   trust_domain_id, sorted_pair_member_ids, request_slot_owner,
-  contact_round_id, request_event_id, version,
+  contact_round_id, request_event_id, revision,
   predecessor_event_id?, observed_at, outgoing_request_state:"absent"
 }
 outgoing_slot_absence_digest = H("ak.contact.no_outgoing_slot.v1", transcript)
 glare_unconsumed_slot_transcript = {
   trust_domain_id, subject_actor_id, peer_actor_id, contact_round_id,
-  request_event_id, version, request_receipt_digests,
+  request_event_id, revision, request_receipt_digests,
   observed_at, slot_state:"glare_selected"
 }
 unconsumed_slot_checkpoint = H("ak.contact.glare_unconsumed_slot.v1", transcript)
 ```
 
-normal version/predecessor 指 responder 本次已确认接受操作，观察与 receipt accepted_at 相同；source 在该事务保存 exact core。glare version/request_event_id 指 subject 已确认的原 request，证明选取时不增加本方操作版本。两张 glare 分别 subject→peer，issuer 是该 subject 合法 Station，request_receipt_digests 顺序与 round 的 requests 一致；同站两账号也不能按 issuer 集合去重。两种观察均无累计 Event 数组；known-answer vectors 见 [Contact KAT](../../artifacts/fixtures/contact-round-kat.json)。
+normal revision/predecessor 指 responder 本次已确认接受操作，观察与 receipt accepted_at 相同；source 在该事务保存 exact core。glare revision/request_event_id 指 subject 已确认的原 request，证明选取时不增加本方操作版本。两张 glare 分别 subject→peer，issuer 是该 subject 合法 Station，request_receipt_digests 顺序与 round 的 requests 一致；同站两账号也不能按 issuer 集合去重。两种观察均无累计 Event 数组；known-answer vectors 见 [Contact KAT](../../artifacts/fixtures/contact-round-kat.json)。
 
 ### 2.3 原 producer、历史来源和窄确认
 
@@ -185,7 +185,7 @@ commitment 与 receipt 的 `accepted_at` 一致。延后签名按该历史时点
 
 ### 2.4 peer carrier 与只读 current_refresh
 
-本人写入的成功应答只含 `status`、`operation_kind` 及分支投影。request、response、reject 均返回 `acceptance_receipt_digest`，即含原签的对应受理回执 JCS 的 SHA-256（小写十六进制带 `sha256:` 前缀）。response、scope_update、tombstone 同时或单独返回受理时同一事务冻结的 `head_event_id` 与 `version`。重试返回首次投影。本站在首次成功前须持久化原签材料，申诉、跨站同步和授权验证仍须取得完整原件。此应答禁止嵌入完整回执、lineage 或 current_proof，不能充当跨站授权证据。
+本人写入的成功应答只含 `status`、`operation_kind` 及分支投影。request、response、reject 均返回 `acceptance_receipt_digest`，即含原签的对应受理回执 JCS 的 SHA-256（小写十六进制带 `sha256:` 前缀）。response、scope_update、tombstone 同时或单独返回受理时同一事务冻结的 `head_event_id` 与 `revision`。重试返回首次投影。本站在首次成功前须持久化原签材料，申诉、跨站同步和授权验证仍须取得完整原件。此应答禁止嵌入完整回执、lineage 或 current_proof，不能充当跨站授权证据。
 
 `ak.peer.contact.command.submit.v1` 是唯一闭合 carrier：五类原 signed Event＋对应 receipt／lineage、glare_finalize，以及 current_refresh。它 **MUST NOT** 承载 Realm Event 或 DM binding。原件保持原 bytes，peer Message Signature 只认证传输。成功事件结果使用 Event mirror receipt；glare/current_refresh 使用 request-kind 绑定的 control receipt，不能伪造另一 Event mirror receipt。其 control_material_digest 为 `H("ak.peer-contact.control-result.v1",{request_digest,state_kind,glare_concurrency_attestation?,current_proof?,material?})`，覆盖实际返回的全部相应成员，省略的成员整体缺席。
 
@@ -195,17 +195,17 @@ contact_address 唯一 recipient 为完整 ContactPeer；human 用完整 Account
 
 ## 3. Directional scope、current head 与终态
 
-`contact_lineage` 是确切本方操作的 source 认证，保留原 Event／producer／accepted_at 与本方 version。`contact_current_proof` 另认证同一 durable cut 的完整 holder／peer／domain、本方 head/version、固定首次身份、适用的 round、逐 scope 原实例、原源关闭及 issued_at/cache_expires_at。**MUST** 独立验证合法 source、原签、真实确认和所有引用，不能只比较序号或 accepted 布尔。
+`contact_lineage` 是确切本方操作的 source 认证，保留原 Event／producer／accepted_at 与本方 revision。`contact_current_proof` 另认证同一 durable cut 的完整 holder／peer／domain、本方 head/revision、固定首次身份、适用的 round、逐 scope 原实例、原源关闭及 issued_at/cache_expires_at。**MUST** 独立验证合法 source、原签、真实确认和所有引用，不能只比较序号或 accepted 布尔。
 
 scope 是 `granted_to_peer_scopes[]` 的完整替换；首次 request／normal acceptance 中的 scope 只有在确切 round 成立后才授权。每个连续 scope 以原 grant Event 作为实例，source proof 的 `scope_instances` **MUST** 与当前 full-set 和真实确认事实一致。连续保留不换实例；移除关闭原实例；重加以该次 scope.update 开新实例。不增加独立 generation 计数器。空集合仍为非 terminal accepted，tombstone 则关闭整轮，原轮不得 widen 复活。
 
 接收端 **MAY** 安装完整 current 跳过同轮或跨轮中间操作，明确依赖 source 对实例连续性的窄认证，不宣称独立重放全部略过历史。新 live 可验证当前实例；旧消息资格必须取 exact 实例的授予／成立／必要关闭区间。缺旧材料仅使该历史资格未知，不延长旧实例、不追溯撤销原已合法消息，也不要求新 live 补齐无关全史。到达时间、自填 created_at、first_verified_at 和今天同值 scope 均不能代替区间证据；原 StreamCommit 的接受事实不改写为 rejected。
 
-同 version 的冲突只比较同方向 immutable 已确认操作；时间／签名刷新、取得成立或对端关闭依据不是另一操作。收到 B tombstone 时 A **MUST** 保留自己的操作 head/version，另保存 B 的原确认关闭，不共享 B tombstone 作为 A head，不合成 A tombstone。旧操作不覆盖新 head，但其合法关闭仍按 exact round／实例安装。新包省略已知 fence 不清除它；旧轮关闭不关闭合法新轮。有效矛盾拒绝并留原件，不按到达顺序或 digest 选 winner。
+同 revision 的冲突只比较同方向 immutable 已确认操作；时间／签名刷新、取得成立或对端关闭依据不是另一操作。收到 B tombstone 时 A **MUST** 保留自己的操作 head/revision，另保存 B 的原确认关闭，不共享 B tombstone 作为 A head，不合成 A tombstone。旧操作不覆盖新 head，但其合法关闭仍按 exact round／实例安装。新包省略已知 fence 不清除它；旧轮关闭不关闭合法新轮。有效矛盾拒绝并留原件，不按到达顺序或 digest 选 winner。
 
 source 本人拒绝／撤回／纯收窄从真实本地 current 确认，不等待对端 fresh 或同意；扩大或接受及新 DM founding 仍核当次所需 fresh current，混合收窄和扩大按扩大要求。已有 binding 的 ordinary send 可用已验证实例与已知关闭，不因查询 lease 过期强制 source 在线或伪造 revoke。初次缺必要证据仍不能授权；membership／device／MLS／实际 action gates 保持。离线未知方沿耐久投递与恢复收敛，不保证全球瞬时撤回。
 
-self list 的 accepted row **MUST** 带 next_prepare_input `{contact_round_id,version,predecessor_event_id}`：version 为下一次本方生命周期操作版本，predecessor 为本方真实 head，客户端原样回传。pending／rejected／expired／tombstoned 不带该 cursor。normal requester 与 glare 的首个后继从其原 request head 接续，不合成 version 1 accepted。pending_incoming 只对 exact holder 提供原 request_event_id 和 exact message；respond/reject 逐字绑定该 incoming proposal。陈旧输入拒绝且零新增效果，客户端重读，不猜版本／前驱。
+self list 的 accepted row **MUST** 带 next_prepare_input `{contact_round_id,revision,predecessor_event_id}`：revision 为下一次本方生命周期操作版本，predecessor 为本方真实 head，客户端原样回传。pending／rejected／expired／tombstoned 不带该 cursor。normal requester 与 glare 的首个后继从其原 request head 接续，不合成 revision 1 accepted。pending_incoming 只对 exact holder 提供原 request_event_id 和 exact message；respond/reject 逐字绑定该 incoming proposal。陈旧输入拒绝且零新增效果，客户端重读，不猜版本／前驱。
 
 profile 沿既有共享 Realm 授权查询，不因 Contact accepted 获得 PCR 或任意 profile 读取权。客户端核本人 draft 意图，Station 核 mirror 原签／源确认并 CAS 耐久保存；镜像不进入 receiver canonical Realm Event store。移出 pending_incoming 后不再在列表展示申请附言，无权主体保持 opaque failure。
 
@@ -235,7 +235,7 @@ Contact 的 admission slot、contact round、每条完整 holder／peer／domain
 
 ### 3.2 完整 current 取材和安全恢复（normative）
 
-current_refresh 是只读分支，required 输入为 kind、新 `Idempotency-Key` 请求头、完整 requester、trust_domain_id、known_version（0表示未知）、grant_event_ids（至多5个 exact grant EventRef）与 contact_address；initial_contact_round_id 仅在已知时携带以核对，不是允许 caller 改 root。不得要求旧 mirror receipt。请求 Message Signature 的 Station **MUST** 实际托管 requester；目标是 exact peer，不能查询第三方 pair。
+current_refresh 是只读分支，required 输入为 kind、新 `Idempotency-Key` 请求头、完整 requester、trust_domain_id、known_revision（0表示未知）、grant_event_ids（至多5个 exact grant EventRef）与 contact_address；initial_contact_round_id 仅在已知时携带以核对，不是允许 caller 改 root。不得要求旧 mirror receipt。请求 Message Signature 的 Station **MUST** 实际托管 requester；目标是 exact peer，不能查询第三方 pair。
 
 来源从同一真实 durable cut 返回 `contact_current_material`：本方 exact head_operation、current_proof、最多5项当前 scope_grants、至多5项请求的 exact historical_intervals，以及已存在的 initial_identity／round_evidence；round_evidence 存在时必须同时携本轮全部确切原签 round_events（1～3项）。每项历史 interval 也携其 round_events，不能只给 source receipt 而缺失另一参与者的原签意图。current proof refs、原 producer、source receipt 和实例逐项匹配；历史 interval 由本次 source result 认证其在 cut 的完整关闭边界。未首次成立时不得伪造 root，pending/reject 不携未来 round；新 pending 附旧轮成立／关闭时仍只属于旧轮。可授权结果须有完整本轮，关闭或明确非授权事实可以独立安装，不得把缺字段解释为 accepted。
 
@@ -245,7 +245,7 @@ current_refresh 是只读分支，required 输入为 kind、新 `Idempotency-Key
 
 返回的 control receipt **MUST** 签本次 request_digest 和完整 material 的 control_material_digest。相同 key／请求返回第一次冻结结果，不能因此续期；需 fresh 查询用新 key。接收者验证身份／原件／所有绑定后，锁本地状态重核固定身份、方向进度和已知关闭，再原子安装；有效关闭可独立先保存，不能用等待中的旧响应覆盖本地撤回。
 
-只披露已允许给 exact peer 的原事实／必要历史，不披露 quota、seen-source、policy 或私有 pending_incoming。无合法可披露事实时，目标不存在、policy deny、quota drop、隐藏待审均使用既有相同 opaque deferred bucket，不能探测接纳结果。曾成立关系的合法关闭／历史恢复不以今天仍 accepted 为前提。缺失记录不证明 never-written；不能从不完整备份重置 root、version、消费事实或 founding slot。
+只披露已允许给 exact peer 的原事实／必要历史，不披露 quota、seen-source、policy 或私有 pending_incoming。无合法可披露事实时，目标不存在、policy deny、quota drop、隐藏待审均使用既有相同 opaque deferred bucket，不能探测接纳结果。曾成立关系的合法关闭／历史恢复不以今天仍 accepted 为前提。缺失记录不证明 never-written；不能从不完整备份重置 root、revision、消费事实或 founding slot。
 
 ## 4. Contact operation surface
 
@@ -316,7 +316,7 @@ glare 分支不存在 responder；`requests[0]` 是 §2 按完整 `request_event
 
 同 trust domain 与 exact pair 的 founder **MUST** 从 `contact_initial_identity` 保存的首次真实成立 round 派生。该 unsigned identity 包含 trust_domain_id、immutable contact_round_basis 和1～3个原 signed Event；request／receipt／normal response 或双方 glare attestation 与原 producer／source 确认逐字匹配。首次由真实本地成立事务安装，对端核原件后安装同一值；不签第二张 root 证书。
 
-后续新请求／接受／current 绑定首次 `contact_round_id` 为 initial_contact_round_id，不沿前轮求根。当前 evidence bundle 含固定 initial_identity、本轮原件、exact 两方向 current 与各自 current_operations 原签／确认，以及当前 scope grants；固定凭据只决定身份，新 founding 另验当前双方 direct_message。terminal 后用新请求／新同意建立新 round，不复活旧请求，不重置方向 version、不换 founder、不释放 founding slot。
+后续新请求／接受／current 绑定首次 `contact_round_id` 为 initial_contact_round_id，不沿前轮求根。当前 evidence bundle 含固定 initial_identity、本轮原件、exact 两方向 current 与各自 current_operations 原签／确认，以及当前 scope grants；固定凭据只决定身份，新 founding 另验当前双方 direct_message。terminal 后用新请求／新同意建立新 round，不复活旧请求，不重置方向 revision、不换 founder、不释放 founding slot。
 
 缺固定原件先从保存原件或合法对端窄 current 取材恢复并核本地确认事实；省略不能变初次。冲突／缺件拒绝相关新建授权，已有坐标保留。全部受信保存点共同回滚／隐瞒不在此模型可独立检测的保证内；已见矛盾仍拒绝并留证。
 

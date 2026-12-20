@@ -25,19 +25,19 @@
           "requirement": "An unrelated governance change such as message metadata or a capability grant leaves the key-access revision untouched; only a membership event excluding a potential current key holder advances it and pauses encrypted sends until a covering safe Commit exists; a device or Agent key revocation leaves it untouched while the governance Station send gate refuses the revoked endpoint's own send at the same cut and other members keep sending where no scope-specific key exposure remains.",
           "evidence": [
             "/cases/@case_id=mls_key_access_revision_key_access_only",
-            "/cases/@case_id=mls_key_access_revision_key_access_only/cases/@name=unrelated_governance_and_new_commit_ref/expected",
-            "/cases/@case_id=mls_key_access_revision_key_access_only/cases/@name=membership_change_pauses_sending/expected",
-            "/cases/@case_id=mls_key_access_revision_key_access_only/cases/@name=device_revoke_refuses_only_the_revoked_sender/expected",
-            "/cases/@case_id=mls_key_access_revision_key_access_only/cases/@name=agent_key_revoke_refuses_only_the_revoked_sender/expected"
+            "/cases/@case_id=mls_key_access_revision_key_access_only/cases/@case_id=unrelated_governance_and_new_commit_ref/expected",
+            "/cases/@case_id=mls_key_access_revision_key_access_only/cases/@case_id=membership_change_pauses_sending/expected",
+            "/cases/@case_id=mls_key_access_revision_key_access_only/cases/@case_id=device_revoke_refuses_only_the_revoked_sender/expected",
+            "/cases/@case_id=mls_key_access_revision_key_access_only/cases/@case_id=agent_key_revoke_refuses_only_the_revoked_sender/expected"
           ]
         },
         {
           "id": "key_access_revision_decides_no_authorization_or_membership",
           "requirement": "The revision carries no authorization or membership decision of its own: a membership change with no key-access effect does not move it, a current revision does not authorize a producer who is not a member, and advancing it admits nobody.",
           "evidence": [
-            "/cases/@name=key_access_revision_decides_no_authorization_or_membership",
-            "/cases/@name=key_access_revision_decides_no_authorization_or_membership/samples/@name=current_revision_does_not_authorize_a_non_member_producer",
-            "/cases/@name=key_access_revision_decides_no_authorization_or_membership/samples/@name=advanced_revision_admits_nobody_by_itself"
+            "/cases/@case_id=key_access_revision_decides_no_authorization_or_membership",
+            "/cases/@case_id=key_access_revision_decides_no_authorization_or_membership/samples/@name=current_revision_does_not_authorize_a_non_member_producer",
+            "/cases/@case_id=key_access_revision_decides_no_authorization_or_membership/samples/@name=advanced_revision_admits_nobody_by_itself"
           ]
         }
       ]
@@ -426,6 +426,7 @@
       ],
       "cases": [
         {
+          "case_id": "valid_key_access_revision_commit",
           "name": "valid_key_access_revision_commit",
           "key_access_revision_matches_accepted_key_access_state": true,
           "expected": {
@@ -435,6 +436,7 @@
           }
         },
         {
+          "case_id": "unrelated_governance_and_new_commit_ref",
           "name": "unrelated_governance_and_new_commit_ref",
           "changed_results": [
             "message_metadata",
@@ -446,6 +448,7 @@
           }
         },
         {
+          "case_id": "membership_change_pauses_sending",
           "name": "membership_change_pauses_sending",
           "changed_results": [
             "membership_ends_current_key_holder_access"
@@ -458,6 +461,7 @@
           }
         },
         {
+          "case_id": "device_revoke_refuses_only_the_revoked_sender",
           "name": "device_revoke_refuses_only_the_revoked_sender",
           "scope_exclusion_outstanding": false,
           "changed_results": [
@@ -472,6 +476,7 @@
           }
         },
         {
+          "case_id": "agent_key_revoke_refuses_only_the_revoked_sender",
           "name": "agent_key_revoke_refuses_only_the_revoked_sender",
           "scope_exclusion_outstanding": false,
           "changed_results": [
@@ -486,6 +491,7 @@
           }
         },
         {
+          "case_id": "pure_join_before_welcome_preserves_existing_member_send",
           "name": "pure_join_before_welcome_preserves_existing_member_send",
           "changed_results": [
             "joined_no_current_epoch_key"
@@ -497,6 +503,7 @@
           }
         },
         {
+          "case_id": "leave_before_receiving_or_being_offered_a_key",
           "name": "leave_before_receiving_or_being_offered_a_key",
           "changed_results": [
             "never_current_leaf_and_old_admissions_fenced"
@@ -508,6 +515,7 @@
           }
         },
         {
+          "case_id": "accepted_welcome_unacknowledged_still_exposes_current_epoch",
           "name": "accepted_welcome_unacknowledged_still_exposes_current_epoch",
           "changed_results": [
             "membership_ends_after_accepted_add_before_ack"
@@ -519,6 +527,7 @@
           }
         },
         {
+          "case_id": "scope_fenced_after_safe_remove_personal_backup_still_pending",
           "name": "scope_fenced_after_safe_remove_personal_backup_still_pending",
           "changed_results": [
             "winning_remove_verified_and_old_admissions_fenced"
@@ -530,6 +539,7 @@
           }
         },
         {
+          "case_id": "accepted_scope_device_exclusion_with_old_leaf",
           "name": "accepted_scope_device_exclusion_with_old_leaf",
           "changed_results": [
             "old_device_leaf_present_after_scope_exclusion"
@@ -557,6 +567,7 @@
       "base_epoch": 41,
       "cases": [
         {
+          "case_id": "member_remove_bound_to_verified_producer",
           "name": "member_remove_bound_to_verified_producer",
           "sender_class": "member",
           "proposal_type": "remove",
@@ -568,6 +579,7 @@
           }
         },
         {
+          "case_id": "member_standard_types_remain_admissible",
           "name": "member_standard_types_remain_admissible",
           "sender_class": "member",
           "proposal_types": [
@@ -585,6 +597,7 @@
           }
         },
         {
+          "case_id": "external_sender_configured_and_authorized",
           "name": "external_sender_configured_and_authorized",
           "sender_class": "external",
           "proposal_type": "remove",
@@ -598,6 +611,7 @@
           }
         },
         {
+          "case_id": "new_member_proposal_self_add",
           "name": "new_member_proposal_self_add",
           "sender_class": "new_member_proposal",
           "proposal_type": "add",
@@ -608,6 +622,7 @@
           }
         },
         {
+          "case_id": "external_init_decoded_before_declared_token_mismatch",
           "name": "external_init_decoded_before_declared_token_mismatch",
           "sender_class": "new_member_commit",
           "declared_proposal_type": "add",
@@ -619,6 +634,7 @@
           }
         },
         {
+          "case_id": "app_custom_codepoint_not_registered",
           "name": "app_custom_codepoint_not_registered",
           "sender_class": "member",
           "proposal_type": "app_custom",
@@ -631,6 +647,7 @@
           }
         },
         {
+          "case_id": "member_leaf_absent_from_exact_base",
           "name": "member_leaf_absent_from_exact_base",
           "sender_class": "member",
           "proposal_type": "remove",
@@ -642,6 +659,7 @@
           }
         },
         {
+          "case_id": "member_leaf_credential_not_verified_producer",
           "name": "member_leaf_credential_not_verified_producer",
           "sender_class": "member",
           "proposal_type": "remove",
@@ -654,6 +672,7 @@
           }
         },
         {
+          "case_id": "transition_installs_external_senders_extension",
           "name": "transition_installs_external_senders_extension",
           "transition_kind": "ak.mls.commit",
           "staged_group_context_extension": "0x0004",
@@ -677,6 +696,7 @@
       ],
       "cases": [
         {
+          "case_id": "two_review_adds_are_joinable",
           "name": "two_review_adds_are_joinable",
           "active_decisions": [
             "require_review",
@@ -689,6 +709,7 @@
           }
         },
         {
+          "case_id": "quarantine_is_stricter_than_review",
           "name": "quarantine_is_stricter_than_review",
           "active_decisions": [
             "require_review",
@@ -700,6 +721,7 @@
           }
         },
         {
+          "case_id": "allow_lifts_all_review_adds",
           "name": "allow_lifts_all_review_adds",
           "active_decisions": [
             "require_review",
@@ -713,6 +735,7 @@
           }
         },
         {
+          "case_id": "partial_review_lift_rejected",
           "name": "partial_review_lift_rejected",
           "active_decisions": [
             "require_review",
@@ -726,6 +749,7 @@
           }
         },
         {
+          "case_id": "deny_replacement_is_atomic",
           "name": "deny_replacement_is_atomic",
           "active_decisions": [
             "require_review"
@@ -740,6 +764,7 @@
           }
         },
         {
+          "case_id": "same_add_identity_different_bytes_is_split",
           "name": "same_add_identity_different_bytes_is_split",
           "same_add_identity_conflicting_canonical_bytes": true,
           "expected": {
@@ -810,6 +835,7 @@
       }
     },
     {
+      "case_id": "key_access_revision_decides_no_authorization_or_membership",
       "name": "key_access_revision_decides_no_authorization_or_membership",
       "vector_id": "ak.vector.mls.key_access_revision_key_access_only.v1",
       "assertions": [
@@ -850,6 +876,7 @@
       ]
     },
     {
+      "case_id": "permanently_invalidated_join_cleanup",
       "name": "permanently_invalidated_join_cleanup",
       "vector_id": "ak.vector.realm.member_cleanup_basis.v1",
       "assertions": [
@@ -997,6 +1024,7 @@
       ]
     },
     {
+      "case_id": "direct_revision_device_recognition",
       "name": "direct_revision_device_recognition",
       "vector_id": "ak.vector.message.direct_revision_device.v1",
       "assertions": [
@@ -1122,6 +1150,7 @@
       ]
     },
     {
+      "case_id": "independent_comparison_and_one_introduction",
       "name": "independent_comparison_and_one_introduction",
       "vector_id": "ak.vector.contact.device_verification.v1",
       "assertions": [

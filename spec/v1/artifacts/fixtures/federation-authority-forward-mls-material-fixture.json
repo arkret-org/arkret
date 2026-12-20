@@ -131,10 +131,12 @@
   ],
   "cases": [
     {
+      "case_id": "forwarded_genesis_is_admitted_stored_and_served",
       "name": "forwarded_genesis_is_admitted_stored_and_served",
       "given": "the creator submits ak.mls.genesis with inline mls_group_state_material to its Account Station through ak.self.events.command.submit.v1",
       "variants": [
         {
+          "variant_id": "forward_with_inline_material",
           "name": "forward_with_inline_material",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
@@ -151,6 +153,7 @@
           }
         },
         {
+          "variant_id": "group_state_material_serves_the_carried_bytes",
           "name": "group_state_material_serves_the_carried_bytes",
           "operation_id": "ak.peer.mls.group_state_material.read.resolve.v1",
           "requester": "forwarding_station",
@@ -162,6 +165,7 @@
           }
         },
         {
+          "variant_id": "exact_replay_returns_the_original_commit",
           "name": "exact_replay_returns_the_original_commit",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
@@ -177,10 +181,12 @@
       ]
     },
     {
+      "case_id": "the_forwarding_station_verifies_inline_material",
       "name": "the_forwarding_station_verifies_inline_material",
       "given": "the creator authored the same Genesis; the inline mls_group_state_material on ak.self.events.command.submit.v1 varies per variant",
       "variants": [
         {
+          "variant_id": "inline_material_omitted",
           "name": "inline_material_omitted",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
@@ -196,6 +202,7 @@
           }
         },
         {
+          "variant_id": "refused_genesis_resubmitted_unchanged",
           "name": "refused_genesis_resubmitted_unchanged",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
@@ -212,6 +219,7 @@
           }
         },
         {
+          "variant_id": "ratchet_tree_member_omitted",
           "name": "ratchet_tree_member_omitted",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
@@ -229,6 +237,7 @@
           }
         },
         {
+          "variant_id": "inline_bytes_do_not_address_the_ref",
           "name": "inline_bytes_do_not_address_the_ref",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
@@ -248,6 +257,7 @@
           }
         },
         {
+          "variant_id": "both_inline_members_valid",
           "name": "both_inline_members_valid",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
@@ -266,10 +276,12 @@
       ]
     },
     {
+      "case_id": "material_presence_follows_the_event_kind",
       "name": "material_presence_follows_the_event_kind",
       "given": "the governance Station receives an authority_forward whose Event and mls_group_state_material vary per variant; every forward carries fresh producer_device_evidence",
       "variants": [
         {
+          "variant_id": "genesis_without_material",
           "name": "genesis_without_material",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
@@ -285,6 +297,7 @@
           }
         },
         {
+          "variant_id": "non_genesis_with_material",
           "name": "non_genesis_with_material",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.message.create",
@@ -300,6 +313,7 @@
           }
         },
         {
+          "variant_id": "genesis_with_its_material",
           "name": "genesis_with_its_material",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
@@ -315,10 +329,12 @@
       ]
     },
     {
+      "case_id": "carried_bytes_address_the_genesis_refs",
       "name": "carried_bytes_address_the_genesis_refs",
       "given": "the governance Station receives a Genesis forward whose carried bytes vary per variant",
       "variants": [
         {
+          "variant_id": "members_swapped",
           "name": "members_swapped",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
@@ -334,6 +350,7 @@
           }
         },
         {
+          "variant_id": "ratchet_tree_byte_flipped",
           "name": "ratchet_tree_byte_flipped",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
@@ -349,6 +366,7 @@
           }
         },
         {
+          "variant_id": "refs_under_the_blake3_suite",
           "name": "refs_under_the_blake3_suite",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
@@ -364,10 +382,12 @@
       ]
     },
     {
+      "case_id": "member_length_bounds_the_carrier",
       "name": "member_length_bounds_the_carrier",
       "given": "For HTTP variants start with a valid one-leaf Genesis authority_forward, including its signed Event, evidence and both original materials. Use compact canonical JSON as the HTTP content. The complete unmodified forward must fit in 65536 bytes (fixture setup). Change only the named carried material lengths, retaining every unlisted member's exact exported bytes. Measure the complete Event, canonical operation body and wire content after substitution. The material_shape variant checks only the local carrier.",
       "variants": [
         {
+          "variant_id": "both_members_at_the_bound",
           "name": "both_members_at_the_bound",
           "operation": "material_shape",
           "decoded_bytes": {
@@ -384,6 +404,7 @@
           }
         },
         {
+          "variant_id": "group_info_one_byte_over",
           "name": "group_info_one_byte_over",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
@@ -401,6 +422,7 @@
           }
         },
         {
+          "variant_id": "ratchet_tree_one_byte_over",
           "name": "ratchet_tree_one_byte_over",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
@@ -418,6 +440,7 @@
           }
         },
         {
+          "variant_id": "padded_member",
           "name": "padded_member",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
@@ -433,6 +456,7 @@
           }
         },
         {
+          "variant_id": "both_members_at_bound_exceed_operation_budget",
           "name": "both_members_at_bound_exceed_operation_budget",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
@@ -455,10 +479,12 @@
       "baseline_max_canonical_body_bytes": 65536
     },
     {
+      "case_id": "addressed_bytes_must_be_the_epoch_zero_public_state",
       "name": "addressed_bytes_must_be_the_epoch_zero_public_state",
       "given": "the refs address the carried bytes exactly",
       "variants": [
         {
+          "variant_id": "addressed_bytes_are_not_a_group_info",
           "name": "addressed_bytes_are_not_a_group_info",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
@@ -474,6 +500,7 @@
           }
         },
         {
+          "variant_id": "addressed_epoch_zero_state",
           "name": "addressed_epoch_zero_state",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.mls.genesis",
@@ -489,10 +516,12 @@
       ]
     },
     {
+      "case_id": "every_commit_publishes_exact_post_state",
       "name": "every_commit_publishes_exact_post_state",
       "given": "Each variant independently starts with an accepted base; a refused candidate leaves that base and all Blob visibility unchanged.",
       "variants": [
         {
+          "variant_id": "member_exact_post_state",
           "name": "member_exact_post_state",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "authority_forward",
@@ -509,6 +538,7 @@
           }
         },
         {
+          "variant_id": "member_none",
           "name": "member_none",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "authority_forward",
@@ -526,6 +556,7 @@
           }
         },
         {
+          "variant_id": "new_member_commit_exact_post_state",
           "name": "new_member_commit_exact_post_state",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "authority_forward",
@@ -542,6 +573,7 @@
           }
         },
         {
+          "variant_id": "new_member_commit_none",
           "name": "new_member_commit_none",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "authority_forward",
@@ -559,6 +591,7 @@
           }
         },
         {
+          "variant_id": "base_epoch",
           "name": "base_epoch",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "authority_forward",
@@ -574,6 +607,7 @@
           }
         },
         {
+          "variant_id": "wrong_post_transcript",
           "name": "wrong_post_transcript",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "authority_forward",
@@ -589,6 +623,7 @@
           }
         },
         {
+          "variant_id": "wrong_post_tree",
           "name": "wrong_post_tree",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "authority_forward",
@@ -604,6 +639,7 @@
           }
         },
         {
+          "variant_id": "no_external_pub",
           "name": "no_external_pub",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "authority_forward",
@@ -619,6 +655,7 @@
           }
         },
         {
+          "variant_id": "bad_group_info_signature",
           "name": "bad_group_info_signature",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "authority_forward",
@@ -634,6 +671,7 @@
           }
         },
         {
+          "variant_id": "different_content_address",
           "name": "different_content_address",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "authority_forward",

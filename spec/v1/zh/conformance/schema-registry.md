@@ -331,3 +331,5 @@ Applet Realm 主体的私有材料使用 `ak.schema.realm_actor_material.v1`（s
 `ak.schema.content_encryption.v1`定义于`schemas/content-encryption.schema.json`，由encrypted envelope、KeyBackup、history grant及recovery receipt引用；格式／策略及用途label真源见content-encryption-registry.json与exporter-label-registry.json。
 
 `ak.schema.content_encryption_context.v1`引用content-encryption.schema.json的封闭content_context，供重建KDF和密钥承诺使用。
+
+`ciphertext_dispatch` 逐项绑定外层密文位点与解密后验证规则。服务端检查外层类型和加密策略，持钥端按指定媒体类型和内层 Schema 验证明文。`text/plain` 严格解码 UTF-8，不拆 JSON 引号。账户私密值按账户键登记选择解密后 Schema。

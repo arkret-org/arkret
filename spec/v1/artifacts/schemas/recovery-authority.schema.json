@@ -84,10 +84,10 @@
         "terminal_receipt_digest",
         "replacement_device_id",
         "new_device_generation",
-        "completed_at",
-        "signature_proof",
         "reanchor_event_ref",
-        "device_authorization_event_ref"
+        "device_authorization_event_ref",
+        "completed_at",
+        "signature_proof"
       ],
       "properties": {
         "schema": {
@@ -114,6 +114,22 @@
         },
         "new_device_generation": {
           "$ref": "#/$defs/device_generation"
+        },
+        "reanchor_event_ref": {
+          "allOf": [
+            {
+              "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
+            }
+          ],
+          "description": "CommittedEventRef of the recovery re-anchor Event in the account PCR stream. It sits at position n, immediately before device_authorization_event_ref, in its own StreamCommit."
+        },
+        "device_authorization_event_ref": {
+          "allOf": [
+            {
+              "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
+            }
+          ],
+          "description": "CommittedEventRef of the replacement-device authorization Event. It sits at position n+1 of the same PCR Realm stream as reanchor_event_ref, in its own StreamCommit accepted by the same atomic recovery transaction."
         },
         "completed_at": {
           "$ref": "./time.schema.json#/$defs/timestamp",
@@ -145,22 +161,6 @@
             }
           },
           "additionalProperties": false
-        },
-        "reanchor_event_ref": {
-          "allOf": [
-            {
-              "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-            }
-          ],
-          "description": "CommittedEventRef of the recovery re-anchor Event in the account PCR stream. It sits at position n, immediately before device_authorization_event_ref, in its own StreamCommit."
-        },
-        "device_authorization_event_ref": {
-          "allOf": [
-            {
-              "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-            }
-          ],
-          "description": "CommittedEventRef of the replacement-device authorization Event. It sits at position n+1 of the same PCR Realm stream as reanchor_event_ref, in its own StreamCommit accepted by the same atomic recovery transaction."
         }
       },
       "additionalProperties": false

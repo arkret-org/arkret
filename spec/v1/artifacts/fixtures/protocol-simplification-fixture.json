@@ -19,6 +19,7 @@
   ],
   "cases": [
     {
+      "case_id": "close_voice_preserves_presence",
       "name": "close_voice_preserves_presence",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Remove voice only, preserve the complete presence entry and optional-member presence.",
@@ -28,6 +29,7 @@
       ]
     },
     {
+      "case_id": "concurrent_replace_requires_reconfirmation",
       "name": "concurrent_replace_requires_reconfirmation",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Only one exact prior revision succeeds; stale write has zero effects and requires a fresh read and user confirmation.",
@@ -37,6 +39,7 @@
       ]
     },
     {
+      "case_id": "empty_then_old_replay",
       "name": "empty_then_old_replay",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Accepted empty remains current when an older accepted Event is replayed; return the original finality only.",
@@ -46,6 +49,7 @@
       ]
     },
     {
+      "case_id": "station_is_part_of_peer",
       "name": "station_is_part_of_peer",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Same principal at a different Station selects another peer and inherits no permission.",
@@ -55,6 +59,7 @@
       ]
     },
     {
+      "case_id": "single_scope_not_multi_record_or",
       "name": "single_scope_not_multi_record_or",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Only one rule per scope; a second same-scope rule cannot authorize or create another current.",
@@ -64,6 +69,7 @@
       ]
     },
     {
+      "case_id": "new_scope_default_denied",
       "name": "new_scope_default_denied",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Explicit all-select contains only the registered four scopes; future scope is absent and denied.",
@@ -73,6 +79,7 @@
       ]
     },
     {
+      "case_id": "historical_intro_rechecks_current",
       "name": "historical_intro_rechecks_current",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "At delivery, verify the original invite introduction against the current holder and peer authorization. A removed invite entry stays removed.",
@@ -82,6 +89,7 @@
       ]
     },
     {
+      "case_id": "opaque_request_not_permission",
       "name": "opaque_request_not_permission",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "A private correlation or accepted_for_processing does not prove a current exists or grant permission.",
@@ -91,6 +99,7 @@
       ]
     },
     {
+      "case_id": "no_server_merge",
       "name": "no_server_merge",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Caller signs the complete target; facade cannot complete, alter or co-sign the set.",
@@ -100,6 +109,7 @@
       ]
     },
     {
+      "case_id": "consent_not_contact_or_membership",
       "name": "consent_not_contact_or_membership",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Independent Contact, Realm, device and membership gates are still required.",
@@ -109,6 +119,7 @@
       ]
     },
     {
+      "case_id": "complete_edit_keeps_ineligible_entries",
       "name": "complete_edit_keeps_ineligible_entries",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Expired, future and unknown-constrained entries remain in the same-cut editing value.",
@@ -118,6 +129,7 @@
       ]
     },
     {
+      "case_id": "three_empty_states",
       "name": "three_empty_states",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Present without requested scope, present empty and never_written are distinct; only the last allows first-write predicate.",
@@ -127,6 +139,7 @@
       ]
     },
     {
+      "case_id": "first_write_races_empty",
       "name": "first_write_races_empty",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "A never_written attempt loses to another accepted empty and cannot overwrite it.",
@@ -136,6 +149,7 @@
       ]
     },
     {
+      "case_id": "two_correlations_one_current",
       "name": "two_correlations_one_current",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Two purposes with distinct IDs serialize the same exact peer; second must refresh its stale prestate.",
@@ -145,6 +159,7 @@
       ]
     },
     {
+      "case_id": "mimi_narrow_scope_diff",
       "name": "mimi_narrow_scope_diff",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "MIMI voice revoke that also changes presence is not_found with zero writes.",
@@ -154,6 +169,7 @@
       ]
     },
     {
+      "case_id": "mimi_exact_retry_after_native_change",
       "name": "mimi_exact_retry_after_native_change",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Exact accepted correlation/decision/Event retry returns original result after later native changes; never rolls them back.",
@@ -163,6 +179,7 @@
       ]
     },
     {
+      "case_id": "correlation_no_edit_disclosure",
       "name": "correlation_no_edit_disclosure",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Requester/provider cannot read complete current, revision or never_written using an opaque ID.",
@@ -172,6 +189,7 @@
       ]
     },
     {
+      "case_id": "any_request_no_expansion",
       "name": "any_request_no_expansion",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Native/MIMI any requests reject and do not expand; native invite remains excluded.",
@@ -181,6 +199,7 @@
       ]
     },
     {
+      "case_id": "founding_slot_still_unique",
       "name": "founding_slot_still_unique",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "A confirmation does not replace founding uniqueness or create a second Realm.",
@@ -190,6 +209,7 @@
       ]
     },
     {
+      "case_id": "roster_not_durable_welcome",
       "name": "roster_not_durable_welcome",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Two roster members without durable Welcome/provenance cannot confirm.",
@@ -199,6 +219,7 @@
       ]
     },
     {
+      "case_id": "leaf_replacement_requires_fresh_add",
       "name": "leaf_replacement_requires_fresh_add",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Removed leaf consumed claims do not authorize replacement; original binding/initial ref remains.",
@@ -208,6 +229,7 @@
       ]
     },
     {
+      "case_id": "two_devices_one_confirmation",
       "name": "two_devices_one_confirmation",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "At most one different Event wins; loser has zero writes and resolves the original Event ref.",
@@ -217,6 +239,7 @@
       ]
     },
     {
+      "case_id": "exact_event_not_semantic_retry",
       "name": "exact_event_not_semantic_retry",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Only byte-identical Event obtains its original Commit; another Event never gets a forged accepted outcome.",
@@ -226,6 +249,7 @@
       ]
     },
     {
+      "case_id": "no_ready_certificate",
       "name": "no_ready_certificate",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Only the producer-signed accepted bound and covering Commit establish first completion.",
@@ -235,6 +259,7 @@
       ]
     },
     {
+      "case_id": "withdrawal_does_not_reset",
       "name": "withdrawal_does_not_reset",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Contact/lifecycle withdrawal suspends current use, never resets bootstrap or immutable binding.",
@@ -244,6 +269,7 @@
       ]
     },
     {
+      "case_id": "historical_handoff_and_late_ref",
       "name": "historical_handoff_and_late_ref",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Restart and late replication preserve original Event/Commit and historical signer; cross-Station governance handoff is forbidden with zero effects and current gates remain independent.",
@@ -253,6 +279,7 @@
       ]
     },
     {
+      "case_id": "all_consumers_same_ref",
       "name": "all_consumers_same_ref",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Message, Signal, repair, watch and owned Agent consume the same unique ref; offline founder provisional sends remain legal.",
@@ -262,6 +289,7 @@
       ]
     },
     {
+      "case_id": "local_submit_without_prepare",
       "name": "local_submit_without_prepare",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Legal canonical locally signed Message uses ordinary submit with no prepare operation.",
@@ -271,6 +299,7 @@
       ]
     },
     {
+      "case_id": "all_inputs_have_real_sources",
       "name": "all_inputs_have_real_sources",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Exact session/scope/config/authorizing refs are supplied by registered reads; missing inputs cannot be guessed.",
@@ -280,6 +309,7 @@
       ]
     },
     {
+      "case_id": "old_context_not_authority",
       "name": "old_context_not_authority",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Submit rechecks all current gates even after local construction.",
@@ -289,6 +319,7 @@
       ]
     },
     {
+      "case_id": "intent_ciphertext_binding",
       "name": "intent_ciphertext_binding",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Local canonical Event must match the frozen actor/scope/content/AAD; no server rewrite or encryption.",
@@ -298,6 +329,7 @@
       ]
     },
     {
+      "case_id": "unknown_keeps_bytes_generation",
       "name": "unknown_keeps_bytes_generation",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Durably frozen exact signed Event and MLS state survive unknown/restart; no re-encryption or second sender generation.",
@@ -307,6 +339,7 @@
       ]
     },
     {
+      "case_id": "cursor_producer_assertions_survive",
       "name": "cursor_producer_assertions_survive",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Removed prepare test coverage must preserve independent account cursor and producer validation.",
@@ -316,6 +349,7 @@
       ]
     },
     {
+      "case_id": "no_context_alias",
       "name": "no_context_alias",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "No per-message context operation recreates the removed draft protocol.",
@@ -325,6 +359,7 @@
       ]
     },
     {
+      "case_id": "shared_types_survive",
       "name": "shared_types_survive",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
       "action": "Shared MessageAuthoringIntent/Submit/draft/encryption context and ordinary queue remain; epoch errors and original finality remain.",
@@ -336,6 +371,7 @@
   ],
   "schema_validation_cases": [
     {
+      "case_id": "full_set_retains_expired_future_unknown_constraints",
       "name": "full_set_retains_expired_future_unknown_constraints",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/consent_replace_payload",
       "instance": {
@@ -370,6 +406,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "empty_is_signed_replacement",
       "name": "empty_is_signed_replacement",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/consent_replace_payload",
       "instance": {
@@ -389,6 +426,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "exact_present_revision",
       "name": "exact_present_revision",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/consent_replace_payload",
       "instance": {
@@ -423,6 +461,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "no_native_consent_id",
       "name": "no_native_consent_id",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/consent_replace_payload",
       "instance": {
@@ -459,6 +498,7 @@
       "first_expected_error": "$: Additional properties are not allowed ('consent_id' was unexpected)"
     },
     {
+      "case_id": "any_permission_rejected",
       "name": "any_permission_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/consent_replace_payload",
       "instance": {
@@ -483,6 +523,7 @@
       "first_expected_error": "$.permissions[0].consent_scope: 'any' is not one of ['invite', 'voice_call', 'video_call', 'presence']"
     },
     {
+      "case_id": "no_inferred_empty_prestate",
       "name": "no_inferred_empty_prestate",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/consent_replace_payload",
       "instance": {
@@ -517,6 +558,7 @@
       "first_expected_error": "$: 'expected_commit_id' is a required property"
     },
     {
+      "case_id": "never_written_no_fake_revision",
       "name": "never_written_no_fake_revision",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/consent_replace_payload",
       "instance": {
@@ -558,6 +600,7 @@
       "first_expected_error": "$.expected_commit_id: {'state': 'never_written', 'revision': {'commit_id': 'ak:stream_commit:Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', 'stream_position': 12}} is not valid under any of the given schemas"
     },
     {
+      "case_id": "present_requires_revision",
       "name": "present_requires_revision",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/consent_replace_payload",
       "instance": {
@@ -595,6 +638,7 @@
       "first_expected_error": "$.expected_commit_id: {'state': 'present'} is not valid under any of the given schemas"
     },
     {
+      "case_id": "no_status_axis",
       "name": "no_status_axis",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/consent_replace_payload",
       "instance": {
@@ -631,6 +675,7 @@
       "first_expected_error": "$: Additional properties are not allowed ('status' was unexpected)"
     },
     {
+      "case_id": "duplicate_scope_rejected",
       "name": "duplicate_scope_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/consent_replace_payload",
       "instance": {
@@ -659,6 +704,7 @@
       "first_expected_error": "$.permissions: Too many items match the given schema (expected at most 1)"
     },
     {
+      "case_id": "current_exact_peer",
       "name": "current_exact_peer",
       "schema_ref": "schemas/current-state.schema.json#/$defs/current_consent",
       "instance": {
@@ -698,6 +744,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "empty_current_keeps_revision",
       "name": "empty_current_keeps_revision",
       "schema_ref": "schemas/current-state.schema.json#/$defs/current_consent",
       "instance": {
@@ -722,6 +769,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "no_id_current_selector",
       "name": "no_id_current_selector",
       "schema_ref": "schemas/current-state.schema.json#/$defs/current_consent",
       "instance": {
@@ -756,6 +804,7 @@
       "first_expected_error": "$.selector: 'peer_actor_id' is a required property"
     },
     {
+      "case_id": "full_read_has_no_scope_filter",
       "name": "full_read_has_no_scope_filter",
       "schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_current_read_request_body",
       "instance": {
@@ -782,6 +831,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "scope_filtered_edit_read_rejected",
       "name": "scope_filtered_edit_read_rejected",
       "schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_current_read_request_body",
       "instance": {
@@ -810,6 +860,7 @@
       "first_expected_error": "$: Additional properties are not allowed ('consent_scope' was unexpected)"
     },
     {
+      "case_id": "native_any_request_rejected",
       "name": "native_any_request_rejected",
       "schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_request_request_body",
       "instance": {
@@ -823,6 +874,7 @@
       "first_expected_error": "$.consent_scope: 'any' is not one of ['invite', 'voice_call', 'video_call', 'presence']"
     },
     {
+      "case_id": "native_invite_request_still_rejected",
       "name": "native_invite_request_still_rejected",
       "schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_request_request_body",
       "instance": {
@@ -836,6 +888,7 @@
       "first_expected_error": "$.consent_scope: 'invite' should not be valid under {'const': 'invite'}"
     },
     {
+      "case_id": "native_voice_request_legal",
       "name": "native_voice_request_legal",
       "schema_ref": "schemas/consent-operations.schema.json#/$defs/consent_request_request_body",
       "instance": {
@@ -848,6 +901,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "single_binding_value",
       "name": "single_binding_value",
       "schema_ref": "schemas/current-state.schema.json#/$defs/direct_conversation_binding_value",
       "instance": {
@@ -885,6 +939,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "endorsement_array_removed",
       "name": "endorsement_array_removed",
       "schema_ref": "schemas/current-state.schema.json#/$defs/direct_conversation_binding_value",
       "instance": {
@@ -927,6 +982,7 @@
       "first_expected_error": "$: 'binding_event_id' is a required property"
     },
     {
+      "case_id": "bound_has_no_semantic_digest",
       "name": "bound_has_no_semantic_digest",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/direct_conversation_bound_payload",
       "instance": {
@@ -963,6 +1019,7 @@
       "first_expected_error": "$: Additional properties are not allowed ('binding_digest' was unexpected)"
     },
     {
+      "case_id": "local_shared_intent_remains_constructible",
       "name": "local_shared_intent_remains_constructible",
       "schema_ref": "schemas/message-authoring.schema.json#/$defs/message_authoring_intent",
       "instance": {
@@ -979,6 +1036,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "quarantine_supplies_exact_actor_for_peer_authoring",
       "name": "quarantine_supplies_exact_actor_for_peer_authoring",
       "schema_ref": "schemas/holder-quarantine.schema.json#/$defs/quarantine_entry",
       "instance": {
@@ -1004,6 +1062,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "quarantine_principal_alone_cannot_supply_peer",
       "name": "quarantine_principal_alone_cannot_supply_peer",
       "schema_ref": "schemas/holder-quarantine.schema.json#/$defs/quarantine_entry",
       "instance": {
@@ -1023,6 +1082,7 @@
       "first_expected_error": "$: 'source_peer_actor_id' is a required property"
     },
     {
+      "case_id": "quarantine_close_matches_exact_peer",
       "name": "quarantine_close_matches_exact_peer",
       "schema_ref": "schemas/holder-quarantine.schema.json#/$defs/consent_revoke_invalidation",
       "instance": {
@@ -1041,6 +1101,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "quarantine_any_invalidation_rejected",
       "name": "quarantine_any_invalidation_rejected",
       "schema_ref": "schemas/holder-quarantine.schema.json#/$defs/consent_revoke_invalidation",
       "instance": {
@@ -1060,6 +1121,7 @@
       "first_expected_error": "$.consent_scope: 'invite' was expected"
     },
     {
+      "case_id": "quarantine_invalidation_rejects_collection_count_name",
       "name": "quarantine_invalidation_rejects_collection_count_name",
       "schema_ref": "schemas/holder-quarantine.schema.json#/$defs/consent_revoke_invalidation",
       "instance": {
@@ -1081,6 +1143,7 @@
   ],
   "direct_governance_cases": [
     {
+      "case_id": "direct_governance_cases_generation_zero_original_station",
       "name": "generation_zero_original_station",
       "genesis_purpose": "direct_conversation",
       "genesis_station": "A",
@@ -1091,6 +1154,7 @@
       "expected": true
     },
     {
+      "case_id": "direct_governance_cases_same_station_endpoint_key_deployment_update",
       "name": "same_station_endpoint_key_deployment_update",
       "genesis_purpose": "direct_conversation",
       "genesis_station": "A",
@@ -1101,6 +1165,7 @@
       "expected": true
     },
     {
+      "case_id": "direct_governance_cases_pre_bound_root_change",
       "name": "pre_bound_root_change",
       "genesis_purpose": "direct_conversation",
       "genesis_station": "A",
@@ -1111,6 +1176,7 @@
       "expected": false
     },
     {
+      "case_id": "direct_governance_cases_bound_root_change",
       "name": "bound_root_change",
       "genesis_purpose": "direct_conversation",
       "genesis_station": "A",
@@ -1121,6 +1187,7 @@
       "expected": false
     },
     {
+      "case_id": "direct_governance_cases_foreign_governor_at_zero",
       "name": "foreign_governor_at_zero",
       "genesis_purpose": "direct_conversation",
       "genesis_station": "A",
@@ -1131,6 +1198,7 @@
       "expected": false
     },
     {
+      "case_id": "direct_governance_cases_same_governor_nonzero",
       "name": "same_governor_nonzero",
       "genesis_purpose": "direct_conversation",
       "genesis_station": "A",
@@ -1141,6 +1209,7 @@
       "expected": false
     },
     {
+      "case_id": "direct_governance_cases_valid_service_signed_transition_still_forbidden",
       "name": "valid_service_signed_transition_still_forbidden",
       "genesis_purpose": "direct_conversation",
       "genesis_station": "A",
@@ -1151,6 +1220,7 @@
       "expected": false
     },
     {
+      "case_id": "direct_governance_cases_mutable_profile_cannot_reclassify_genesis",
       "name": "mutable_profile_cannot_reclassify_genesis",
       "genesis_purpose": "direct_conversation",
       "genesis_station": "A",
@@ -1162,6 +1232,7 @@
       "claimed_profile": "collaboration"
     },
     {
+      "case_id": "direct_governance_cases_cold_restart_original",
       "name": "cold_restart_original",
       "genesis_purpose": "direct_conversation",
       "genesis_station": "A",
@@ -1172,6 +1243,7 @@
       "expected": true
     },
     {
+      "case_id": "direct_governance_cases_ordinary_collaboration_still_transferable",
       "name": "ordinary_collaboration_still_transferable",
       "genesis_purpose": "collaboration",
       "genesis_station": "A",

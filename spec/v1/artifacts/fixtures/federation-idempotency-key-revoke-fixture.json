@@ -19,36 +19,36 @@
           "id": "revoked_key_fails_current_transport",
           "requirement": "A replay signed by a revoked service key returns signature_invalid before idempotency cache access and cannot create a new write.",
           "evidence": [
-            "/cases/@name=replay_after_key_revoke_fails_current_auth"
+            "/cases/@case_id=replay_after_key_revoke_fails_current_auth"
           ]
         },
         {
           "id": "removed_binding_denies",
           "requirement": "With a currently valid service key, removal of the Realm origin binding denies replay with capability_denied.",
           "evidence": [
-            "/cases/@name=removed_origin_binding_denies_the_replay"
+            "/cases/@case_id=removed_origin_binding_denies_the_replay"
           ]
         },
         {
           "id": "basis_change_forces_reauthorization",
           "requirement": "After current transport authentication succeeds, a changed authorization basis forces the receiver to re-run the full authorization decision; a revoked key fails at transport first.",
           "evidence": [
-            "/cases/@name=a_changed_authorization_basis_forces_full_reauthorization",
-            "/cases/@name=an_idempotency_key_alone_never_admits_a_write"
+            "/cases/@case_id=a_changed_authorization_basis_forces_full_reauthorization",
+            "/cases/@case_id=an_idempotency_key_alone_never_admits_a_write"
           ]
         },
         {
           "id": "idempotency_key_is_not_authorization",
           "requirement": "Matching the Idempotency-Key alone never admits a write.",
           "evidence": [
-            "/cases/@name=an_idempotency_key_alone_never_admits_a_write"
+            "/cases/@case_id=an_idempotency_key_alone_never_admits_a_write"
           ]
         },
         {
           "id": "unchanged_basis_stays_idempotent",
           "requirement": "With the key active and the basis unchanged the original accepted outcome replays exactly once more.",
           "evidence": [
-            "/cases/@name=an_unchanged_basis_replays_the_original_outcome"
+            "/cases/@case_id=an_unchanged_basis_replays_the_original_outcome"
           ]
         }
       ]
@@ -56,6 +56,7 @@
   ],
   "cases": [
     {
+      "case_id": "replay_after_key_revoke_fails_current_auth",
       "name": "replay_after_key_revoke_fails_current_auth",
       "given": "a closed peer submit request was accepted under an active origin service key and the destination cached the idempotent outcome",
       "action": "the origin key is revoked, the destination's accepted authorization prefix advances, and an attacker replays the byte-identical body, signature and Idempotency-Key",
@@ -69,6 +70,7 @@
       ]
     },
     {
+      "case_id": "removed_origin_binding_denies_the_replay",
       "name": "removed_origin_binding_denies_the_replay",
       "given": "the origin key remains current but Realm policy has removed the origin service binding since the closed request was accepted",
       "action": "replay the same request",
@@ -82,6 +84,7 @@
       ]
     },
     {
+      "case_id": "a_changed_authorization_basis_forces_full_reauthorization",
       "name": "a_changed_authorization_basis_forces_full_reauthorization",
       "given": "the cached entry recorded one origin key-state and authorization basis, and the replay uses a currently valid service key",
       "action": "replay after the authorization basis changes",
@@ -95,6 +98,7 @@
       ]
     },
     {
+      "case_id": "an_idempotency_key_alone_never_admits_a_write",
       "name": "an_idempotency_key_alone_never_admits_a_write",
       "given": "a valid Idempotency-Key matching a cached accepted entry",
       "action": "replay with that key after the origin key was revoked",
@@ -108,6 +112,7 @@
       ]
     },
     {
+      "case_id": "an_unchanged_basis_replays_the_original_outcome",
       "name": "an_unchanged_basis_replays_the_original_outcome",
       "given": "the origin key is still active and neither the binding nor the authorization basis changed",
       "action": "replay the byte-identical request",

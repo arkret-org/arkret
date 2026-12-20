@@ -1082,6 +1082,15 @@
       "codes": []
     },
     {
+      "operation_id": "ak.self.account_data.entry.command.dismiss.v1",
+      "http_alias": "POST /_arkret/self/account-data/entries/dismiss",
+      "operation_specific": [
+        "cas_conflict"
+      ],
+      "description": "Revision conflicts include account_data_revision_problem_extensions.",
+      "codes": []
+    },
+    {
       "operation_id": "ak.self.actor_private_events.command.submit.v1",
       "http_alias": "POST /_arkret/self/actor-private-events",
       "operation_specific": [
@@ -1127,7 +1136,10 @@
     {
       "operation_id": "ak.self.agent.participation.resource.get.v1",
       "http_alias": "GET /_arkret/self/agents/{agent_id}/participation",
-      "operation_specific": [],
+      "operation_specific": [
+        "cursor_expired",
+        "cursor_integrity_invalid"
+      ],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },

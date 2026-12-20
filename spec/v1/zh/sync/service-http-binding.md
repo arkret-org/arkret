@@ -52,6 +52,10 @@ Station-to-Station 请求必须绑定 exact source/destination service identity�
 
 #### 2.2.3 Deployment-internal channel
 
+公开 `/_arkret/*` 仅接受每项操作已登记的认证分支，部署内部凭据不得作为备用 Bearer 访问公开路由。独立部署的 Account Authority 与 Station 通过内部认证通道双向验证服务签名，不共享私钥或直接读取对方账本。
+
+`peer_submit_request_body` 的 `authority_forward` 由 H 以 RFC 9421 服务签名覆盖完整正文。H 经人类设备或 Agent 会话受理时 MUST 在顶层附该请求已核验的 `session_anchor_at`，禁止添加到可复用活性证明、MIMI 设备证据或已提交复制。G 验签后按本地接纳时钟求值；仅实际认证分支与主体均证明无会话时才豁免。设限且来源不明或缺起点时返回 `403 capability_denied`。普通入群托管的 `claim_issuer_resolution` 与领取证明按[设备生命周期 §9.3](../crypto-media/device-lifecycle.md#93-普通-mls-join-admission-与补偿normative)验证。
+
 同一 Station TCB 内部的函数、RPC、标准认证 provider API、journal 与 outbox 都是实现细节，不登记 canonical
 operation，也不得借用 peer operation 假装成跨服务互操作。实现 MAY 为拆进程或拆库选择私有认证与恢复机制，
 但其内部请求、receipt 和中间态不得进入 operation registry、HTTP binding、schema、fixture 或 conformance surface。
@@ -722,6 +726,7 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.self.account.current_principal.resource.get.v1` | `GET /_arkret/self/account/current-principal` | - | - | response_schema_ref=schemas/identity-resolution.schema.json#/$defs/current_principal_response_body |
 | `ak.self.account.read.viewer.v1` | `GET /_arkret/self/account/viewer` | - | - | response_schema_ref=schemas/account-operations.schema.json#/$defs/account_view |
 | `ak.self.account.stream.subscribe.v1` | `POST /_arkret/self/account/subscribe` | - | `X-Arkret-Wait-For` (header) | request_schema_ref=schemas/account-subscribe-frame.schema.json#/$defs/account_subscribe_parameters; response_schema_ref=schemas/account-subscribe-frame.schema.json |
+| `ak.self.account_data.entry.command.dismiss.v1` | `POST /_arkret/self/account-data/entries/dismiss` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/account-data-operations.schema.json#/$defs/station_cas_entry_dismiss_request_body |
 | `ak.self.account_data.read.list.v1` | `GET /_arkret/self/account-data` | - | `cursor` (query), `limit` (query) | response_schema_ref=schemas/account-data-operations.schema.json#/$defs/account_data_page |
 | `ak.self.account_data.resource.get.v1` | `GET /_arkret/self/account-data/{account_data_key}` | `account_data_key` (path) | - | response_schema_ref=schemas/account-data-operations.schema.json#/$defs/account_data_entry |
 | `ak.self.actor_private_events.command.submit.v1` | `POST /_arkret/self/actor-private-events` | - | - | request_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitRequestBody; response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody |
@@ -729,7 +734,7 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.self.agent.action_request.command.settle.v1` | `POST /_arkret/self/agent-action-requests/settle` | - | - | request_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_action_request_settle_request_body; response_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_action_request_decision |
 | `ak.self.agent.action_request.read.list.v1` | `GET /_arkret/self/agent-action-requests` | - | `cursor` (query), `limit` (query) | response_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_action_request_page |
 | `ak.self.agent.command.provision.v1` | `POST /_arkret/self/agents` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_provision_request_body; response_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_provision_response_body |
-| `ak.self.agent.participation.resource.get.v1` | `GET /_arkret/self/agents/{agent_id}/participation` | `agent_id` (path) | - | response_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_participation_response_body |
+| `ak.self.agent.participation.resource.get.v1` | `GET /_arkret/self/agents/{agent_id}/participation` | `agent_id` (path) | `cursor` (query), `limit` (query) | response_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_participation_response_body |
 | `ak.self.agent.read.list.v1` | `GET /_arkret/self/agents` | - | `cursor` (query), `limit` (query) | response_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_page |
 | `ak.self.agent.resource.get.v1` | `GET /_arkret/self/agents/{agent_id}` | `agent_id` (path) | - | response_schema_ref=schemas/agent-operations.schema.json#/$defs/agent_get_response_body |
 | `ak.self.applet.command.install.v1` | `POST /_arkret/self/applets/install` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_install_request_body; response_schema_ref=schemas/applet-install-operations.schema.json#/$defs/applet_install_response_body |

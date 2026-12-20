@@ -12,6 +12,7 @@
   "description": "Backend-independent expected runtime effects. Fixture keys describe scenarios and observations, not wire members. Backend controls and ciphertext delivery require implementation evidence.",
   "cases": [
     {
+      "case_id": "exact_track_stop",
       "name": "exact_track_stop",
       "vector_id": "ak.vector.media_binding.exact_track_stop.v1",
       "input": {
@@ -67,6 +68,7 @@
       ]
     },
     {
+      "case_id": "revocation_disconnect_rejoin",
       "name": "revocation_disconnect_rejoin",
       "vector_id": "ak.vector.media_binding.revocation_disconnect_rejoin.v1",
       "input": {
@@ -108,6 +110,7 @@
       ]
     },
     {
+      "case_id": "revocation_epoch_rotation",
       "name": "revocation_epoch_rotation",
       "vector_id": "ak.vector.media_binding.revocation_epoch_rotation.v1",
       "input": {
@@ -139,6 +142,7 @@
       ]
     },
     {
+      "case_id": "deadline_recovery",
       "name": "deadline_recovery",
       "vector_id": "ak.vector.call_state.deadline_recovery.v1",
       "input": {

@@ -492,6 +492,23 @@
         "ack_mechanism": "none_read_only_projection_merged_with_account_subscribe_from_subscribe_after_cursor",
         "failure_recovery_action": "restart_snapshot_and_subscription"
       }
+    },
+    {
+      "file": "agent-operations.schema.json",
+      "pointer": "/$defs/agent_participation_response_body",
+      "collection_field": "participation_entries",
+      "companion_fields": [
+        "next_cursor",
+        "has_more"
+      ],
+      "reason": "The selected Agent and controller scope bind each page.",
+      "collection_contract": {
+        "pagination_mode": "bounded_snapshot",
+        "handle_purpose": "Read the next ordered participation scopes.",
+        "frozen_scope": "Controller and selected Agent at first read.",
+        "ack_mechanism": "none_read_only_projection",
+        "failure_recovery_action": "restart_snapshot"
+      }
     }
   ]
 }

@@ -413,7 +413,7 @@ class ReleaseBlockingEventBehaviorTests(unittest.TestCase):
             registry=registry,
         )
         schema_kat = json.loads((ART / 'fixtures/schema-definition-validator-kat.json').read_text(encoding='utf-8'))
-        definitions = {case['name']: case['payload'] for case in schema_kat['cases']}
+        definitions = {case['case_id']: case['payload'] for case in schema_kat['cases']}
         vectors['ak.schema.define'] = schema_kat['admission_cases']
 
         def read_source(name, case_name):

@@ -18,6 +18,7 @@
   ],
   "cases": [
     {
+      "case_id": "did_root",
       "kind": "did_root",
       "transcript_schema_ref": "schemas/recovery-session.schema.json#/$defs/did_root_transcript",
       "source_proof": {
@@ -92,6 +93,7 @@
       }
     },
     {
+      "case_id": "recovery_unlock",
       "kind": "recovery_unlock",
       "transcript_schema_ref": "schemas/recovery-session.schema.json#/$defs/generic_recovery_transcript",
       "source_proof": {
@@ -178,6 +180,7 @@
       }
     },
     {
+      "case_id": "device_quorum",
       "kind": "device_quorum",
       "transcript_schema_ref": "schemas/recovery-session.schema.json#/$defs/generic_recovery_transcript",
       "source_proof": {
@@ -298,6 +301,7 @@
       }
     },
     {
+      "case_id": "trusted_recovery_service",
       "kind": "trusted_recovery_service",
       "transcript_schema_ref": "schemas/recovery-session.schema.json#/$defs/generic_recovery_transcript",
       "source_proof": {

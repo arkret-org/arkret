@@ -3297,9 +3297,7 @@
         "ak.realm.create",
         "ak.member.state"
       ],
-      "rejected_event_kinds": [
-        "wire_scope:actor_private_event"
-      ],
+      "rejected_event_kinds": [],
       "required_schemas": [
         "ak.schema.event.v1",
         "ak.schema.event_payload.v1",
@@ -3316,7 +3314,10 @@
           "limits"
         ],
         "unsupported_optional": "return unsupported_feature"
-      }
+      },
+      "shared_event_ingress_rejected_kinds": [
+        "wire_scope:actor_private_event"
+      ]
     },
     "ak.profile.station.v1": {
       "enforcement_phases": [
@@ -3487,6 +3488,11 @@
         {
           "direction": "provide",
           "operation_id": "ak.self.account_data.resource.get.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.self.account_data.entry.command.dismiss.v1",
           "binding_kind": "http_json"
         },
         {
@@ -3791,9 +3797,7 @@
         }
       ],
       "inherits": [
-        "ak.profile.station_events_api.v1",
-        "ak.profile.chat_mvp.v1",
-        "ak.profile.kanban_mvp.v1"
+        "ak.profile.station_events_api.v1"
       ],
       "required_event_kinds": [
         "ak.realm.create",
@@ -3806,7 +3810,23 @@
         "ak.invite.revoke",
         "ak.device.revoke",
         "ak.capability.grant",
-        "ak.capability.revoke"
+        "ak.capability.revoke",
+        "ak.message.redact",
+        "ak.message.revise",
+        "ak.reaction.add",
+        "ak.reaction.remove",
+        "ak.redaction",
+        "ak.relation.create",
+        "ak.space.archive",
+        "ak.space.create",
+        "ak.space.parent",
+        "ak.space.rebalance_ranks",
+        "ak.space.restore",
+        "ak.space.tombstone",
+        "ak.space.update",
+        "ak.strand.move",
+        "ak.strand.reorder",
+        "ak.strand.update"
       ],
       "rejected_event_kinds": [],
       "required_schemas": [
@@ -3818,7 +3838,12 @@
         "ak.schema.grant_constraint.v1",
         "ak.schema.device_revocation_state.v1",
         "ak.schema.account_status_record.v1",
-        "ak.schema.handle_claim.v1"
+        "ak.schema.handle_claim.v1",
+        "ak.schema.message.v1",
+        "ak.schema.realm.v1",
+        "ak.schema.relation.v1",
+        "ak.schema.space.v1",
+        "ak.schema.strand.v1"
       ],
       "required_fixtures": [
         "privacy-security-fixture.json",
@@ -3861,12 +3886,17 @@
         "read-receipt-scope-policy-fixture.json",
         "signal-sequence-high-water-fixture.json",
         "signal-batch-results-fixture.json",
-        "realm-actor-content-backup-fixture.json"
+        "realm-actor-content-backup-fixture.json",
+        "long-text-content-fixture.json",
+        "redaction-fixture.json",
+        "space-rank-rebalance-fixture.json",
+        "private-client-state-fixture.json"
       ],
       "required_vectors": [
         "ak.vector.authority_commit_projection.result_consumption_roles.v1",
         "ak.vector.mls.roster_client_roles.v1",
-        "ak.vector.state.strand_watch_current_read.v1"
+        "ak.vector.state.strand_watch_current_read.v1",
+        "ak.vector.account.private_state_boundaries.v1"
       ],
       "optional_extensions": [
         "ak.profile.federation_minimal.v1",
@@ -5028,11 +5058,6 @@
         "startup_claim_guard"
       ],
       "operation_requirements": [
-        {
-          "direction": "provide",
-          "operation_id": "ak.server.read.describe.v1",
-          "binding_kind": "http_json"
-        },
         {
           "direction": "consume",
           "operation_id": "ak.self.committed_event.stream.subscribe.v1",
@@ -6770,7 +6795,9 @@
         "ak.schema.event_payload.v1",
         "ak.schema.message.v1"
       ],
-      "required_fixtures": [],
+      "required_fixtures": [
+        "private-client-state-fixture.json"
+      ],
       "optional_extensions": [
         "ak.profile.draft_sync.v1"
       ],
@@ -6780,7 +6807,10 @@
           "scheduled_send_content_bound_dispatch"
         ],
         "unsupported_optional": "return unsupported_feature for productivity account-data keys without writing shared Realm history"
-      }
+      },
+      "required_vectors": [
+        "ak.vector.account.private_dispatch.v1"
+      ]
     },
     "ak.profile.draft_sync.v1": {
       "description": "Client profile for encrypted cross-device draft account data. Writes go through the account-data compare-and-set contract (zh/models/account-data.md section 5); the per-draft-slot LWW rule runs client-side on decrypted plaintext inside that retry loop.",
@@ -6807,7 +6837,9 @@
       "required_schemas": [
         "ak.schema.draft_sync.v1"
       ],
-      "required_fixtures": [],
+      "required_fixtures": [
+        "private-client-state-fixture.json"
+      ],
       "optional_extensions": [],
       "feature_discovery": {
         "required": [
@@ -6815,7 +6847,10 @@
           "draft_slot_lww"
         ],
         "unsupported_optional": "omit remote draft sync rather than writing drafts into shared Realm history"
-      }
+      },
+      "required_vectors": [
+        "ak.vector.account.draft_conflict.v1"
+      ]
     },
     "ak.profile.file_transfer.v1": {
       "description": "Client profile for principal-private cross-device file transfer backed by encrypted account data, authenticated Blob storage, and to-device key delivery for device-bound transfers.",

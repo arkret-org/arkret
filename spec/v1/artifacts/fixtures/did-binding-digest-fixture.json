@@ -11,6 +11,7 @@
   "description": "Known-answer tests for the identity/did-usage-and-verification.md section 5 binding digests: document_digest over the normalized DID Document projection, evidence_digest over the canonical evidence receipt (did-binding-contracts.schema.json#/$defs/evidence_receipt), and policy_digest over the canonical resolver policy snapshot (#/$defs/resolver_policy_snapshot). All digests are sha256:lowercase_hex(SHA-256(RFC8785_JCS(object))). Every case is trust-domain-local: recomputability and change-sensitivity are asserted, cross-deployment equality is not.",
   "cases": [
     {
+      "case_id": "document_digest_normalized_projection",
       "name": "document_digest_normalized_projection",
       "vector_id": "ak.vector.did_binding.document_digest_kat.v1",
       "input": {
@@ -81,6 +82,7 @@
       ]
     },
     {
+      "case_id": "evidence_receipt_proofless_method",
       "name": "evidence_receipt_proofless_method",
       "vector_id": "ak.vector.did_binding.evidence_receipt_kat.v1",
       "input": {
@@ -100,6 +102,7 @@
       ]
     },
     {
+      "case_id": "evidence_receipt_webvh_log",
       "name": "evidence_receipt_webvh_log",
       "vector_id": "ak.vector.did_binding.evidence_receipt_kat.v1",
       "input": {
@@ -136,6 +139,7 @@
       ]
     },
     {
+      "case_id": "policy_snapshot_base_profile",
       "name": "policy_snapshot_base_profile",
       "vector_id": "ak.vector.did_binding.policy_snapshot_kat.v1",
       "input": {

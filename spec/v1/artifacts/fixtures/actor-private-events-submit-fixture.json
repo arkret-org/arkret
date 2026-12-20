@@ -167,10 +167,12 @@
   ],
   "cases": [
     {
+      "case_id": "push_route_inline_registration_gate_and_exact_retry",
       "name": "push_route_inline_registration_gate_and_exact_retry",
       "given": "an empty Station-private push route register for (owner AccountId, device_id, apns_main); initial and new-revision ak.device.push_route Events are admitted only inline via ak.edge.push.device_registration.command.{register,unregister}.v1, while standalone ak.self.actor_private_events.command.submit.v1 only replays an already-accepted exact event_id",
       "variants": [
         {
+          "variant_id": "push_route_register_inline",
           "name": "push_route_register_inline",
           "operation_id": "ak.edge.push.device_registration.command.register.v1",
           "event_kind": "ak.device.push_route",
@@ -187,6 +189,7 @@
           }
         },
         {
+          "variant_id": "push_route_create_exact_retry",
           "name": "push_route_create_exact_retry",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "retry_of": "push_route_register_inline",
@@ -199,6 +202,7 @@
           }
         },
         {
+          "variant_id": "push_route_create_same_event_id_different_bytes",
           "name": "push_route_create_same_event_id_different_bytes",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "retry_of": "push_route_register_inline",
@@ -211,6 +215,7 @@
           }
         },
         {
+          "variant_id": "push_route_standalone_initial_rejected",
           "name": "push_route_standalone_initial_rejected",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.device.push_route",
@@ -232,6 +237,7 @@
           }
         },
         {
+          "variant_id": "push_route_standalone_new_revision_rejected",
           "name": "push_route_standalone_new_revision_rejected",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.device.push_route",
@@ -246,6 +252,7 @@
           }
         },
         {
+          "variant_id": "push_route_unregister_inline_at_current_revision",
           "name": "push_route_unregister_inline_at_current_revision",
           "operation_id": "ak.edge.push.device_registration.command.unregister.v1",
           "event_kind": "ak.device.push_route",
@@ -262,6 +269,7 @@
           }
         },
         {
+          "variant_id": "push_route_create_exact_retry_after_successor",
           "name": "push_route_create_exact_retry_after_successor",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "retry_of": "push_route_register_inline",
@@ -276,10 +284,12 @@
       ]
     },
     {
+      "case_id": "agent_action_request_and_rejection",
       "name": "agent_action_request_and_rejection",
       "given": "the Agent is active and its current accepted controller is the controller AccountId on this Station",
       "variants": [
         {
+          "variant_id": "action_request_create",
           "name": "action_request_create",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.agent.action_request",
@@ -295,6 +305,7 @@
           }
         },
         {
+          "variant_id": "action_request_exact_retry",
           "name": "action_request_exact_retry",
           "retry_of": "action_request_create",
           "retry_bytes": "identical",
@@ -306,6 +317,7 @@
           }
         },
         {
+          "variant_id": "action_request_same_event_id_different_bytes",
           "name": "action_request_same_event_id_different_bytes",
           "retry_of": "action_request_create",
           "retry_bytes": "same_event_id_new_producer_proof",
@@ -317,6 +329,7 @@
           }
         },
         {
+          "variant_id": "action_request_key_occupied_by_other_bytes",
           "name": "action_request_key_occupied_by_other_bytes",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.agent.action_request",
@@ -337,6 +350,7 @@
           }
         },
         {
+          "variant_id": "action_request_expired_at_admission",
           "name": "action_request_expired_at_admission",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.agent.action_request",
@@ -367,6 +381,7 @@
           }
         },
         {
+          "variant_id": "action_reject_missing_target",
           "name": "action_reject_missing_target",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.agent.action_reject",
@@ -387,6 +402,7 @@
           }
         },
         {
+          "variant_id": "action_reject_requested_target",
           "name": "action_reject_requested_target",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.agent.action_reject",
@@ -402,6 +418,7 @@
           }
         },
         {
+          "variant_id": "action_reject_exact_retry",
           "name": "action_reject_exact_retry",
           "retry_of": "action_reject_requested_target",
           "retry_bytes": "identical",
@@ -413,6 +430,7 @@
           }
         },
         {
+          "variant_id": "action_reject_terminal_target",
           "name": "action_reject_terminal_target",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.agent.action_reject",
@@ -433,6 +451,7 @@
           }
         },
         {
+          "variant_id": "action_reject_rejection_id_reused_by_other_bytes",
           "name": "action_reject_rejection_id_reused_by_other_bytes",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.agent.action_reject",
@@ -455,10 +474,12 @@
       ]
     },
     {
+      "case_id": "agent_action_request",
       "name": "agent_action_request",
       "given": "the Agent is active, its controller is on this Station and the handoff recipient is a current accepted controller device",
       "variants": [
         {
+          "variant_id": "action_request_exact_retry",
           "name": "action_request_exact_retry",
           "retry_of": "action_request_create",
           "retry_bytes": "identical",
@@ -470,6 +491,7 @@
           }
         },
         {
+          "variant_id": "action_request_same_event_id_different_bytes",
           "name": "action_request_same_event_id_different_bytes",
           "retry_of": "action_request_create",
           "retry_bytes": "same_event_id_new_producer_proof",
@@ -483,10 +505,12 @@
       ]
     },
     {
+      "case_id": "owner_account_station_binding",
       "name": "owner_account_station_binding",
       "given": "the owner AccountId is selected by each kind's storage_owner.account_id_source and must belong to this Station",
       "variants": [
         {
+          "variant_id": "push_route_owner_on_other_station",
           "name": "push_route_owner_on_other_station",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.device.push_route",
@@ -507,6 +531,7 @@
           }
         },
         {
+          "variant_id": "action_request_controller_on_other_station",
           "name": "action_request_controller_on_other_station",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.agent.action_request",
@@ -527,6 +552,7 @@
           }
         },
         {
+          "variant_id": "action_reject_signer_on_other_station",
           "name": "action_reject_signer_on_other_station",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.agent.action_reject",
@@ -541,6 +567,7 @@
           }
         },
         {
+          "variant_id": "push_route_standalone_owner_on_this_station_requires_inline_registration",
           "name": "push_route_standalone_owner_on_this_station_requires_inline_registration",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.device.push_route",
@@ -555,6 +582,7 @@
           }
         },
         {
+          "variant_id": "account_data_owner_on_this_station",
           "name": "account_data_owner_on_this_station",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.account_data.set",
@@ -574,10 +602,12 @@
       ]
     },
     {
+      "case_id": "shared_submit_refuses_actor_private_kinds",
       "name": "shared_submit_refuses_actor_private_kinds",
       "given": "the shared self Event submit admits only shared durable Events and every Event below is otherwise admissible",
       "variants": [
         {
+          "variant_id": "push_route_on_shared_submit",
           "name": "push_route_on_shared_submit",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.device.push_route",
@@ -591,6 +621,7 @@
           }
         },
         {
+          "variant_id": "action_request_on_shared_submit",
           "name": "action_request_on_shared_submit",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.agent.action_request",
@@ -604,6 +635,7 @@
           }
         },
         {
+          "variant_id": "action_reject_on_shared_submit",
           "name": "action_reject_on_shared_submit",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.agent.action_reject",
@@ -617,6 +649,7 @@
           }
         },
         {
+          "variant_id": "push_route_standalone_after_shared_refusal_rejected",
           "name": "push_route_standalone_after_shared_refusal_rejected",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.device.push_route",
@@ -631,6 +664,7 @@
           }
         },
         {
+          "variant_id": "account_data_after_shared_refusal",
           "name": "account_data_after_shared_refusal",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.account_data.set",
@@ -648,6 +682,7 @@
           }
         },
         {
+          "variant_id": "account_data_set_on_shared_submit",
           "name": "account_data_set_on_shared_submit",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.account_data.set",
@@ -661,6 +696,7 @@
           }
         },
         {
+          "variant_id": "read_cursor_advance_on_shared_submit",
           "name": "read_cursor_advance_on_shared_submit",
           "operation_id": "ak.self.events.command.submit.v1",
           "event_kind": "ak.read_cursor.advance",
@@ -676,10 +712,12 @@
       ]
     },
     {
+      "case_id": "closed_request_and_payload_shapes",
       "name": "closed_request_and_payload_shapes",
       "given": "Each of the six kinds uses its closed payload shape.",
       "variants": [
         {
+          "variant_id": "account_data_set_on_actor_private_submit",
           "name": "account_data_set_on_actor_private_submit",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.account_data.set",
@@ -697,6 +735,7 @@
           }
         },
         {
+          "variant_id": "action_reject_without_request_id",
           "name": "action_reject_without_request_id",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.agent.action_reject",
@@ -716,6 +755,7 @@
           }
         },
         {
+          "variant_id": "action_reject_naming_a_draft",
           "name": "action_reject_naming_a_draft",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.agent.action_reject",
@@ -740,6 +780,7 @@
           }
         },
         {
+          "variant_id": "action_request_without_draft_link",
           "name": "action_request_without_draft_link",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.agent.action_request",
@@ -755,6 +796,7 @@
           }
         },
         {
+          "variant_id": "read_cursor_advance_on_actor_private_submit",
           "name": "read_cursor_advance_on_actor_private_submit",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.read_cursor.advance",
@@ -785,10 +827,12 @@
       ]
     },
     {
+      "case_id": "account_data_cas_and_exact_retry",
       "name": "account_data_cas_and_exact_retry",
       "given": "An accepted value and its later tombstone preserve separate response snapshots.",
       "variants": [
         {
+          "variant_id": "account_data_create",
           "name": "account_data_create",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.account_data.set",
@@ -806,6 +850,7 @@
           }
         },
         {
+          "variant_id": "account_data_stale_new_event",
           "name": "account_data_stale_new_event",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.account_data.set",
@@ -826,6 +871,7 @@
           }
         },
         {
+          "variant_id": "account_data_physical_delete",
           "name": "account_data_physical_delete",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.account_data.set",
@@ -859,6 +905,7 @@
           }
         },
         {
+          "variant_id": "account_data_create_after_delete",
           "name": "account_data_create_after_delete",
           "retry_of": "account_data_create",
           "retry_bytes": "identical",
@@ -872,10 +919,12 @@
       ]
     },
     {
+      "case_id": "read_cursor_noop_and_exact_retry",
       "name": "read_cursor_noop_and_exact_retry",
       "given": "read_cursor_positions lists committed positions on one stream in increasing order.",
       "variants": [
         {
+          "variant_id": "read_cursor_first_winner",
           "name": "read_cursor_first_winner",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.read_cursor.advance",
@@ -911,6 +960,7 @@
           }
         },
         {
+          "variant_id": "read_cursor_accepted_noop",
           "name": "read_cursor_accepted_noop",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.read_cursor.advance",
@@ -939,6 +989,7 @@
           }
         },
         {
+          "variant_id": "read_cursor_same_position_higher_hlc",
           "name": "read_cursor_same_position_higher_hlc",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.read_cursor.advance",
@@ -979,6 +1030,7 @@
           }
         },
         {
+          "variant_id": "read_cursor_noop_retry_after_later_winner",
           "name": "read_cursor_noop_retry_after_later_winner",
           "retry_of": "read_cursor_accepted_noop",
           "retry_bytes": "identical",
@@ -990,6 +1042,7 @@
           }
         },
         {
+          "variant_id": "read_cursor_unknown_committed_position",
           "name": "read_cursor_unknown_committed_position",
           "operation_id": "ak.self.actor_private_events.command.submit.v1",
           "event_kind": "ak.read_cursor.advance",
@@ -1014,6 +1067,7 @@
   ],
   "schema_validation_cases": [
     {
+      "case_id": "push_route_active_payload_valid",
       "name": "push_route_active_payload_valid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/device_push_route_payload",
       "expect_valid": true,
@@ -1034,6 +1088,7 @@
       }
     },
     {
+      "case_id": "push_route_revoked_payload_valid",
       "name": "push_route_revoked_payload_valid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/device_push_route_payload",
       "expect_valid": true,
@@ -1050,6 +1105,7 @@
       }
     },
     {
+      "case_id": "action_request_payload_valid",
       "name": "action_request_payload_valid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_action_request_payload",
       "expect_valid": true,
@@ -1070,6 +1126,7 @@
       }
     },
     {
+      "case_id": "action_reject_payload_valid",
       "name": "action_reject_payload_valid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_action_reject_payload",
       "expect_valid": true,
@@ -1081,6 +1138,7 @@
       }
     },
     {
+      "case_id": "action_reject_without_request_id_rejected",
       "name": "action_reject_without_request_id_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_action_reject_payload",
       "expect_valid": false,
@@ -1094,6 +1152,7 @@
       "first_expected_error": "contains:'request_id' is a required property"
     },
     {
+      "case_id": "action_reject_draft_target_rejected",
       "name": "action_reject_draft_target_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_action_reject_payload",
       "expect_valid": false,
@@ -1108,6 +1167,7 @@
       "first_expected_error": "contains:'draft_id' was unexpected"
     },
     {
+      "case_id": "account_data_set_payload_valid",
       "name": "account_data_set_payload_valid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/account_data_set_payload",
       "expect_valid": true,
@@ -1125,6 +1185,7 @@
       }
     },
     {
+      "case_id": "push_route_outcome_valid",
       "name": "push_route_outcome_valid",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody",
       "expect_valid": true,
@@ -1135,6 +1196,7 @@
       }
     },
     {
+      "case_id": "agent_outcome_carrying_stream_commit_rejected",
       "name": "agent_outcome_carrying_stream_commit_rejected",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody",
       "expect_valid": false,
@@ -1146,6 +1208,7 @@
       "first_expected_error": "contains:is not valid under any of the given schemas"
     },
     {
+      "case_id": "read_cursor_advance_payload_valid",
       "name": "read_cursor_advance_payload_valid",
       "schema_ref": "schemas/read-cursor.schema.json",
       "expect_valid": true,

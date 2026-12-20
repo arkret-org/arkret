@@ -27,7 +27,7 @@ def derive(secret, label, context, length):
 
 
 def verify_fixture(fixture):
-    kat = next(row for row in fixture["cases"] if row["name"] == "signal_exporter_key_sha256_aes128gcm")
+    kat = next(row for row in fixture["cases"] if row["case_id"] == "signal_exporter_key_sha256_aes128gcm")
     given, expected = kat["input"], kat["expected"]
     assert given["signal_root_label"] == "ak.signal-root-v1" and given["signal_label"] == "ak.signal-v1"
     assert given["aead_nk"] == 16

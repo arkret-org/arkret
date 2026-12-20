@@ -674,14 +674,17 @@
       "vector_id": "ak.vector.authority_commit_projection.result_consumption_roles.v1",
       "status": "active",
       "domain": "authority_commit_projection",
-      "applies_to_fixtures": [
-        "governance-result-consumption-roles-fixture.json"
-      ],
       "description": "Executable role/input policy: ordinary clients consume their persistently bound authenticated own Station original results, retaining exact cuts, continuity and producer/MLS checks; Station/auditor native verification is mandatory. Policy execution does not claim production cryptographic or live cross-station acceptance. Snapshot policy covers current head versus exact historical by-ref after handoff, native Station/auditor verification, ordinary own-Station consumption, whole-original disclosure revocation and unavailable basis without head substitution or current rollback.",
       "source_refs": [
         "spec/v1/zh/sync/server-trusted-results.md",
         "spec/v1/zh/conformance/conformance-vectors.md",
         "spec/v1/artifacts/fixtures/governance-result-consumption-roles-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1",
+        "ak.profile.full_client.v1",
+        "ak.profile.e2ee_client.v1",
+        "ak.profile.station.v1"
       ]
     },
     {
@@ -1352,15 +1355,14 @@
       "vector_id": "ak.vector.capability.global_decision_merge.v1",
       "status": "active",
       "domain": "capability",
-      "applies_to_fixtures": [
-        "protocol-edge-cases-fixture.json",
-        "constraint-evaluation-fixture.json"
-      ],
       "description": "Global cross-grant merge prevents allow from bypassing deny, quarantine or review, including unknown semantics or missing verified facts; proven nonmatches and action mismatch remain neutral.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/protocol-edge-cases-fixture.json",
         "spec/v1/zh/conformance/conformance-suite.md",
         "spec/v1/artifacts/fixtures/constraint-evaluation-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.core_event_store.v1"
       ]
     },
     {
@@ -1491,7 +1493,7 @@
       "applies_to_profiles": [
         "ak.profile.direct_conversation_realm.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The ak.self.contact.read.list.v1 projection carries the closed next_prepare_input successor cursor: an accepted row MUST carry it and the five non-authorable contact_state values MUST NOT, its contact_round_id, version and predecessor_event_id are copied verbatim into the scope_update and tombstone prepare phases, version is the next Event's version and predecessor_event_id is the current lineage head rather than that head's predecessor, and a stale cursor is refused with contact_lineage_conflict or contact_scope_stale and MUST be re-read rather than guessed or retried unchanged. It also covers the direction-independent founding edge: the normal responder's accepted Event is its own direction's version 1, while the normal requester and both glare sides take their own request Event ID as the bootstrap predecessor and MUST author their first successor at version 2, so a normal requester narrowing scope or tombstoning right after acceptance is accepted rather than refused as a glare-only shape; complete_through agrees with that version 1 in all three directions, and a first successor naming the wrong issuer, the wrong contact round, a head that is not the current lineage head, or a version other than 2 is refused with zero writes. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The ak.self.contact.read.list.v1 projection carries the closed next_prepare_input successor cursor: an accepted row MUST carry it and the five non-authorable contact_state values MUST NOT, its contact_round_id, revision and predecessor_event_id are copied verbatim into the scope_update and tombstone prepare phases, revision is the next Event's revision and predecessor_event_id is the current lineage head rather than that head's predecessor, and a stale cursor is refused with contact_lineage_conflict or contact_scope_stale and MUST be re-read rather than guessed or retried unchanged. It also covers the direction-independent founding edge: the normal responder's accepted Event is its own direction's revision 1, while the normal requester and both glare sides take their own request Event ID as the bootstrap predecessor and MUST author their first successor at revision 2, so a normal requester narrowing scope or tombstoning right after acceptance is accepted rather than refused as a glare-only shape; complete_through agrees with that revision 1 in all three directions, and a first successor naming the wrong issuer, the wrong contact round, a head that is not the current lineage head, or a revision other than 2 is refused with zero writes. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
         "spec/v1/zh/identity/contact-and-direct-conversation.md"
       ]
@@ -1864,13 +1866,13 @@
       "vector_id": "ak.vector.direct_conversation.chat_topic_structure.v1",
       "status": "active",
       "domain": "direct_conversation",
-      "applies_to_fixtures": [
-        "direct-conversation-structure-fixture.json"
-      ],
       "description": "Executed flat Topic whole-field set/unset CAS and encrypted metadata vectors; participant scope and lifecycle boundaries are pinned by the structural contract gate. Live implementation acceptance remains separately required.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/direct-conversation-structure-fixture.json",
         "spec/v1/zh/conformance/conformance-vectors.md"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.direct_conversation_realm.v1"
       ]
     },
     {
@@ -3765,13 +3767,15 @@
       "vector_id": "ak.vector.mls.roster_client_roles.v1",
       "status": "active",
       "domain": "mls",
-      "applies_to_fixtures": [
-        "mls-roster-client-roles-fixture.json"
-      ],
       "description": "Own Station validates inline historical authority; ordinary full/e2ee clients consume exact purpose-bound keys and independently verify original double signatures without method history or live discovery. Key rotation, wrong core/role, tampered evidence, unregistered discovery, remote results and boolean-only results fail closed. Signature/key binding KAT and closed self carrier are executable; complete native history/RFC MLS acceptance remains the named suite obligation.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/mls-roster-client-roles-fixture.json",
         "spec/v1/zh/crypto-media/encryption-and-audit.md"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.full_client.v1",
+        "ak.profile.e2ee_client.v1",
+        "ak.profile.station.v1"
       ]
     },
     {
@@ -5132,12 +5136,13 @@
       "vector_id": "ak.vector.state.strand_watch_current_read.v1",
       "status": "active",
       "domain": "state",
-      "applies_to_fixtures": [
-        "strand-watch-current-read-fixture.json"
-      ],
       "description": "Exact own watch current read distinguishes never-written from a written null with revision, binds one confirmed governing generation and effective stream head, preserves whole-value CAS including level_public, and rejects foreign/invisible selectors, stale handoff results and raw Event arrival-order guesses. Cross-Station cases cover authenticated own-Account-Station binding, remote delivery without local tenure, authorized and unauthorized Realm reads, full Account isolation, handoff provenance including cleared rows and other-author writes, revocation/session/device fences and submit-time CAS.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/strand-watch-current-read-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.station.v1",
+        "ak.profile.federation_minimal.v1"
       ]
     },
     {
@@ -5367,12 +5372,12 @@
       "vector_id": "ak.vector.capability.applet_bridge_ghost_creation_authority.v1",
       "status": "active",
       "domain": "capability",
-      "applies_to_fixtures": [
-        "lightweight-ghost-admission-audit-fixture.json"
-      ],
       "description": "Exact Bridge Ghost Grant issuance and creation admission, including standing and reviewed paths, replay, quota and real control-stream receipt. Check resolve-only grants, independent revocation, complete tuple matching, query authentication, hidden denial and unavailable evidence.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/lightweight-ghost-admission-audit-fixture.json"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.applet_bridge.v1"
       ]
     },
     {
@@ -5634,6 +5639,45 @@
       "source_refs": [
         "spec/v1/artifacts/fixtures/crypto-signature-fixture.json",
         "spec/v1/zh/crypto-media/device-lifecycle.md"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.account.private_dispatch.v1",
+      "status": "active",
+      "domain": "account",
+      "applies_to_profiles": [
+        "ak.profile.personal_productivity.v1"
+      ],
+      "description": "Executable private state transitions for personal_productivity.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/private-client-state-fixture.json",
+        "spec/v1/zh/models/personal-productivity.md"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.account.draft_conflict.v1",
+      "status": "active",
+      "domain": "account",
+      "applies_to_profiles": [
+        "ak.profile.draft_sync.v1"
+      ],
+      "description": "Executable private state transitions for draft_sync.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/private-client-state-fixture.json",
+        "spec/v1/zh/models/personal-productivity.md"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.account.private_state_boundaries.v1",
+      "status": "active",
+      "domain": "account",
+      "applies_to_profiles": [
+        "ak.profile.station.v1"
+      ],
+      "description": "Executable private state transitions for station.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/private-client-state-fixture.json",
+        "spec/v1/zh/models/personal-productivity.md"
       ]
     }
   ],

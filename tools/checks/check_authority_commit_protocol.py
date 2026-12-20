@@ -193,14 +193,14 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
 
     def test_call_case_preserves_freshness_without_a_human_handoff(self):
         fixture = read("fixtures/consent-cache-invalidation-fixture.json")
-        case = next(row for row in fixture["cases"] if row["name"] == "call_invitation_older_read_retry_and_human_station_binding")
+        case = next(row for row in fixture["cases"] if row["case_id"] == "call_invitation_older_read_retry_and_human_station_binding")
         self.assertEqual(case["name"], "call_invitation_older_read_retry_and_human_station_binding")
         assertions = " ".join(case["assertions"])
         for obligation in ("zero Event", "Older reads", "exact", "expired", "same-Station"):
             self.assertIn(obligation, assertions)
         evidence = next(point for row in fixture["security_evidence"]
                         for point in row["decision_points"] if point["id"] == case["name"])
-        self.assertEqual(evidence["evidence"], ["/cases/@name=" + case["name"]])
+        self.assertEqual(evidence["evidence"], ["/cases/@case_id=" + case["case_id"]])
         self.assertNotIn("non-Human", assertions)
         shared = read("fixtures/authority-commit-fixture.json")["handoff_private_manifest"]["transferable_pcr_runtime"]
         self.assertTrue(shared["independent_runtime_evidence_required"])

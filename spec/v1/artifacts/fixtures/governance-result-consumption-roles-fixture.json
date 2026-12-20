@@ -14,6 +14,7 @@
   "description": "Executable role policy only. Original governance crypto, producer/MLS crypto, durable host context and live integration require separate actual assertions. Snapshot cases execute role/generation/exact-original/disclosure policy only; native signatures and durable HTTP installation require production tests.",
   "cases": [
     {
+      "case_id": "legal_cross_station_original_self_result",
       "name": "legal_cross_station_original_self_result",
       "role": "ordinary_client",
       "source": "authenticated_persistently_bound_own_station_original_results",
@@ -32,6 +33,7 @@
       "expected": "accept"
     },
     {
+      "case_id": "missing_full_account_and_station_binding",
       "name": "missing_full_account_and_station_binding",
       "role": "ordinary_client",
       "source": "authenticated_persistently_bound_own_station_original_results",
@@ -49,6 +51,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "missing_original_closed_shapes_and_content_ids",
       "name": "missing_original_closed_shapes_and_content_ids",
       "role": "ordinary_client",
       "source": "authenticated_persistently_bound_own_station_original_results",
@@ -66,6 +69,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "missing_exact_realm_scope_selectors_and_coordinates",
       "name": "missing_exact_realm_scope_selectors_and_coordinates",
       "role": "ordinary_client",
       "source": "authenticated_persistently_bound_own_station_original_results",
@@ -83,6 +87,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "missing_independent_stream_continuity_and_no_rollback",
       "name": "missing_independent_stream_continuity_and_no_rollback",
       "role": "ordinary_client",
       "source": "authenticated_persistently_bound_own_station_original_results",
@@ -100,6 +105,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "missing_exact_snapshot_floor_and_same_cut",
       "name": "missing_exact_snapshot_floor_and_same_cut",
       "role": "ordinary_client",
       "source": "authenticated_persistently_bound_own_station_original_results",
@@ -117,6 +123,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "missing_producer_proof_self_consistency",
       "name": "missing_producer_proof_self_consistency",
       "role": "ordinary_client",
       "source": "authenticated_persistently_bound_own_station_original_results",
@@ -134,6 +141,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "missing_independent_mls_and_attachment_authentication",
       "name": "missing_independent_mls_and_attachment_authentication",
       "role": "ordinary_client",
       "source": "authenticated_persistently_bound_own_station_original_results",
@@ -151,6 +159,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "wrong_station",
       "name": "wrong_station",
       "role": "ordinary_client",
       "source": "remote_self_shaped_result",
@@ -169,6 +178,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "boolean_only",
       "name": "boolean_only",
       "role": "ordinary_client",
       "source": "boolean_only_result",
@@ -187,6 +197,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "ordinary_forced_history",
       "name": "ordinary_forced_history",
       "role": "ordinary_client",
       "source": "authenticated_persistently_bound_own_station_original_results",
@@ -205,6 +216,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "retained_signer_discovery",
       "name": "retained_signer_discovery",
       "role": "ordinary_client",
       "source": "authenticated_persistently_bound_own_station_original_results",
@@ -223,6 +235,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "self_result_portability",
       "name": "self_result_portability",
       "role": "ordinary_client",
       "source": "authenticated_persistently_bound_own_station_original_results",
@@ -241,6 +254,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "account_station_complete_verification",
       "name": "account_station_complete_verification",
       "role": "account_station",
       "source": "registered_governance_evidence_sources",
@@ -257,6 +271,7 @@
       "expected": "accept"
     },
     {
+      "case_id": "account_station_missing_native_verifier",
       "name": "account_station_missing_native_verifier",
       "role": "account_station",
       "source": "registered_governance_evidence_sources",
@@ -273,6 +288,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "account_station_missing_genesis_and_continuous_handoff_chain",
       "name": "account_station_missing_genesis_and_continuous_handoff_chain",
       "role": "account_station",
       "source": "registered_governance_evidence_sources",
@@ -288,6 +304,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "account_station_missing_historical_governance_signature_and_content_id",
       "name": "account_station_missing_historical_governance_signature_and_content_id",
       "role": "account_station",
       "source": "registered_governance_evidence_sources",
@@ -303,6 +320,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "account_station_missing_nonce_audience_generation_and_freshness",
       "name": "account_station_missing_nonce_audience_generation_and_freshness",
       "role": "account_station",
       "source": "registered_governance_evidence_sources",
@@ -318,6 +336,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "account_station_missing_independent_stream_continuity",
       "name": "account_station_missing_independent_stream_continuity",
       "role": "account_station",
       "source": "registered_governance_evidence_sources",
@@ -333,6 +352,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "account_station_missing_selector_visibility_and_original_bytes",
       "name": "account_station_missing_selector_visibility_and_original_bytes",
       "role": "account_station",
       "source": "registered_governance_evidence_sources",
@@ -348,6 +368,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "independent_auditor_complete_verification",
       "name": "independent_auditor_complete_verification",
       "role": "independent_auditor",
       "source": "independently_registered_evidence_sources",
@@ -364,6 +385,7 @@
       "expected": "accept"
     },
     {
+      "case_id": "independent_auditor_missing_native_verifier",
       "name": "independent_auditor_missing_native_verifier",
       "role": "independent_auditor",
       "source": "independently_registered_evidence_sources",
@@ -380,6 +402,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "independent_auditor_missing_genesis_and_continuous_handoff_chain",
       "name": "independent_auditor_missing_genesis_and_continuous_handoff_chain",
       "role": "independent_auditor",
       "source": "independently_registered_evidence_sources",
@@ -395,6 +418,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "independent_auditor_missing_historical_governance_signature_and_content_id",
       "name": "independent_auditor_missing_historical_governance_signature_and_content_id",
       "role": "independent_auditor",
       "source": "independently_registered_evidence_sources",
@@ -410,6 +434,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "independent_auditor_missing_nonce_audience_generation_and_freshness",
       "name": "independent_auditor_missing_nonce_audience_generation_and_freshness",
       "role": "independent_auditor",
       "source": "independently_registered_evidence_sources",
@@ -425,6 +450,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "independent_auditor_missing_independent_stream_continuity",
       "name": "independent_auditor_missing_independent_stream_continuity",
       "role": "independent_auditor",
       "source": "independently_registered_evidence_sources",
@@ -440,6 +466,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "independent_auditor_missing_selector_visibility_and_original_bytes",
       "name": "independent_auditor_missing_selector_visibility_and_original_bytes",
       "role": "independent_auditor",
       "source": "independently_registered_evidence_sources",
@@ -457,6 +484,7 @@
   ],
   "snapshot_cases": [
     {
+      "case_id": "snapshot_cases_historical_after_handoff",
       "name": "historical_after_handoff",
       "input": {
         "role": "ordinary_client",
@@ -479,6 +507,7 @@
       "expected": "accept_historical"
     },
     {
+      "case_id": "snapshot_cases_current_head",
       "name": "current_head",
       "input": {
         "role": "ordinary_client",
@@ -501,6 +530,7 @@
       "expected": "accept_current"
     },
     {
+      "case_id": "snapshot_cases_old_tenure_as_head",
       "name": "old_tenure_as_head",
       "input": {
         "role": "ordinary_client",
@@ -523,6 +553,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "snapshot_cases_future_tenure",
       "name": "future_tenure",
       "input": {
         "role": "ordinary_client",
@@ -545,6 +576,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "snapshot_cases_unknown_historical_tenure",
       "name": "unknown_historical_tenure",
       "input": {
         "role": "ordinary_client",
@@ -567,6 +599,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "snapshot_cases_wrong_signer_or_signing_time_key",
       "name": "wrong_signer_or_signing_time_key",
       "input": {
         "role": "account_station",
@@ -589,6 +622,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "snapshot_cases_auditor_historical_after_handoff",
       "name": "auditor_historical_after_handoff",
       "input": {
         "role": "independent_auditor",
@@ -611,6 +645,7 @@
       "expected": "accept_historical"
     },
     {
+      "case_id": "snapshot_cases_auditor_missing_native_verification",
       "name": "auditor_missing_native_verification",
       "input": {
         "role": "independent_auditor",
@@ -633,6 +668,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "snapshot_cases_ordinary_client_forced_method_history",
       "name": "ordinary_client_forced_method_history",
       "input": {
         "role": "ordinary_client",
@@ -655,6 +691,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "snapshot_cases_exact_ref_mismatch",
       "name": "exact_ref_mismatch",
       "input": {
         "role": "ordinary_client",
@@ -677,6 +714,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "snapshot_cases_basis_generation_mismatch",
       "name": "basis_generation_mismatch",
       "input": {
         "role": "ordinary_client",
@@ -699,6 +737,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "snapshot_cases_wrong_account_session_or_mixed_cut",
       "name": "wrong_account_session_or_mixed_cut",
       "input": {
         "role": "ordinary_client",
@@ -721,6 +760,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "snapshot_cases_unrelated_scope_revoked_target_still_readable",
       "name": "unrelated_scope_revoked_target_still_readable",
       "input": {
         "role": "ordinary_client",
@@ -744,6 +784,7 @@
       "expected": "accept_historical"
     },
     {
+      "case_id": "snapshot_cases_target_scope_revoked",
       "name": "target_scope_revoked",
       "input": {
         "role": "ordinary_client",
@@ -766,6 +807,7 @@
       "expected": "unavailable"
     },
     {
+      "case_id": "snapshot_cases_original_missing_or_expired",
       "name": "original_missing_or_expired",
       "input": {
         "role": "ordinary_client",
@@ -788,6 +830,7 @@
       "expected": "unavailable"
     },
     {
+      "case_id": "snapshot_cases_head_substituted_for_exact_basis",
       "name": "head_substituted_for_exact_basis",
       "input": {
         "role": "ordinary_client",
@@ -810,6 +853,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "snapshot_cases_unauthorized_components_trimmed",
       "name": "unauthorized_components_trimmed",
       "input": {
         "role": "ordinary_client",
@@ -832,6 +876,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "snapshot_cases_historical_replaces_newer_current",
       "name": "historical_replaces_newer_current",
       "input": {
         "role": "ordinary_client",
@@ -854,6 +899,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "snapshot_cases_current_rows_advanced_original_still_disclosable",
       "name": "current_rows_advanced_original_still_disclosable",
       "input": {
         "role": "ordinary_client",
@@ -876,6 +922,7 @@
       "expected": "accept_historical"
     },
     {
+      "case_id": "snapshot_cases_new_visible_stream_does_not_change_exact_original",
       "name": "new_visible_stream_does_not_change_exact_original",
       "input": {
         "role": "ordinary_client",
@@ -898,6 +945,7 @@
       "expected": "accept_historical"
     },
     {
+      "case_id": "snapshot_cases_required_dependency_revoked",
       "name": "required_dependency_revoked",
       "input": {
         "role": "ordinary_client",
@@ -920,6 +968,7 @@
       "expected": "unavailable"
     },
     {
+      "case_id": "snapshot_cases_narrow_basis_as_current",
       "name": "narrow_basis_as_current",
       "input": {
         "role": "ordinary_client",
@@ -943,6 +992,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "snapshot_cases_history_coverage_account_or_anchor_mismatch",
       "name": "history_coverage_account_or_anchor_mismatch",
       "input": {
         "role": "ordinary_client",
@@ -966,6 +1016,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "snapshot_cases_missing_selector_dependency",
       "name": "missing_selector_dependency",
       "input": {
         "role": "ordinary_client",
@@ -991,6 +1042,7 @@
   ],
   "own_membership_cases": [
     {
+      "case_id": "own_membership_cases_knock_no_replica",
       "name": "knock_no_replica",
       "action": "knock",
       "local_interval": "none",
@@ -1000,6 +1052,7 @@
       "expected": "confirm"
     },
     {
+      "case_id": "own_membership_cases_knock_other_member",
       "name": "knock_other_member",
       "action": "knock",
       "local_interval": "other",
@@ -1009,6 +1062,7 @@
       "expected": "confirm"
     },
     {
+      "case_id": "own_membership_cases_withdraw_no_replica",
       "name": "withdraw_no_replica",
       "action": "leave",
       "local_interval": "none",
@@ -1018,6 +1072,7 @@
       "expected": "confirm"
     },
     {
+      "case_id": "own_membership_cases_anchored_own_leave",
       "name": "anchored_own_leave",
       "action": "leave",
       "local_interval": "own_join",
@@ -1027,6 +1082,7 @@
       "expected": "install"
     },
     {
+      "case_id": "own_membership_cases_terminal_already_installed",
       "name": "terminal_already_installed",
       "action": "leave",
       "local_interval": "own_terminal",
@@ -1036,6 +1092,7 @@
       "expected": "verify_installed"
     },
     {
+      "case_id": "own_membership_cases_pending_own_join",
       "name": "pending_own_join",
       "action": "leave",
       "local_interval": "own_pending",
@@ -1045,6 +1102,7 @@
       "expected": "close_pending"
     },
     {
+      "case_id": "own_membership_cases_unknown_basis",
       "name": "unknown_basis",
       "action": "leave",
       "local_interval": "unknown",
@@ -1054,6 +1112,7 @@
       "expected": "unavailable"
     },
     {
+      "case_id": "own_membership_cases_other_target",
       "name": "other_target",
       "action": "knock",
       "local_interval": "none",
@@ -1063,6 +1122,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "own_membership_cases_wrong_device",
       "name": "wrong_device",
       "action": "leave",
       "local_interval": "none",
@@ -1072,6 +1132,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "own_membership_cases_position_conflict",
       "name": "position_conflict",
       "action": "knock",
       "local_interval": "none",
@@ -1081,6 +1142,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "own_membership_cases_historical_key_absent",
       "name": "historical_key_absent",
       "action": "leave",
       "local_interval": "none",
@@ -1090,6 +1152,7 @@
       "expected": "unavailable"
     },
     {
+      "case_id": "own_membership_cases_expired_new_attempt",
       "name": "expired_new_attempt",
       "action": "knock",
       "local_interval": "none",
@@ -1099,6 +1162,7 @@
       "expected": "refresh_evidence"
     },
     {
+      "case_id": "own_membership_cases_lost_reply_after_handoff",
       "name": "lost_reply_after_handoff",
       "action": "knock",
       "local_interval": "none",
@@ -1108,6 +1172,7 @@
       "expected": "confirm"
     },
     {
+      "case_id": "own_membership_cases_no_governing_result",
       "name": "no_governing_result",
       "action": "knock",
       "local_interval": "none",
@@ -1117,6 +1182,7 @@
       "expected": "unavailable"
     },
     {
+      "case_id": "own_membership_cases_admin_leave",
       "name": "admin_leave",
       "action": "leave",
       "local_interval": "none",
@@ -1126,6 +1192,7 @@
       "expected": "ordinary"
     },
     {
+      "case_id": "own_membership_cases_join_requires_bootstrap",
       "name": "join_requires_bootstrap",
       "action": "join",
       "local_interval": "none",
@@ -1137,6 +1204,7 @@
   ],
   "terminal_custody_cases": [
     {
+      "case_id": "terminal_custody_cases_before_opening",
       "name": "before_opening",
       "input": "authenticated_full",
       "interval": "none",
@@ -1145,6 +1213,7 @@
       "expected": "store_private"
     },
     {
+      "case_id": "terminal_custody_cases_pending_opening",
       "name": "pending_opening",
       "input": "authenticated_full",
       "interval": "pending",
@@ -1153,6 +1222,7 @@
       "expected": "store_private"
     },
     {
+      "case_id": "terminal_custody_cases_first_response_lost",
       "name": "first_response_lost",
       "input": "authenticated_full",
       "interval": "none",
@@ -1161,6 +1231,7 @@
       "expected": "duplicate_private"
     },
     {
+      "case_id": "terminal_custody_cases_other_member_interval",
       "name": "other_member_interval",
       "input": "authenticated_full",
       "interval": "normal",
@@ -1169,6 +1240,7 @@
       "expected": "install_continuously"
     },
     {
+      "case_id": "terminal_custody_cases_anchored_own_interval",
       "name": "anchored_own_interval",
       "input": "authenticated_full",
       "interval": "normal",
@@ -1177,6 +1249,7 @@
       "expected": "install_continuously"
     },
     {
+      "case_id": "terminal_custody_cases_only_self_ack",
       "name": "only_self_ack",
       "input": "self",
       "interval": "none",
@@ -1185,6 +1258,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "terminal_custody_cases_wrong_original",
       "name": "wrong_original",
       "input": "authenticated_full",
       "interval": "none",
@@ -1193,6 +1267,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "terminal_custody_cases_fork",
       "name": "fork",
       "input": "authenticated_full",
       "interval": "none",
@@ -1201,6 +1276,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "terminal_custody_cases_missing_fact",
       "name": "missing_fact",
       "input": "authenticated_full",
       "interval": "none",
@@ -1209,6 +1285,7 @@
       "expected": "reject"
     },
     {
+      "case_id": "terminal_custody_cases_late_opening",
       "name": "late_opening",
       "input": "opening",
       "interval": "none",
@@ -1219,6 +1296,7 @@
       "expected": "reject_old_opening"
     },
     {
+      "case_id": "terminal_custody_cases_new_opening",
       "name": "new_opening",
       "input": "opening",
       "interval": "none",
@@ -1229,6 +1307,7 @@
       "expected": "normal_opening"
     },
     {
+      "case_id": "terminal_custody_cases_covered_by_other_after_custody",
       "name": "covered_by_other_after_custody",
       "input": "authenticated_full",
       "interval": "normal",

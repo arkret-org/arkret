@@ -15,6 +15,7 @@
   ],
   "vectors": [
     {
+      "case_id": "vectors_ak_vector_file_transfer_stream_aead_byte_exact_v1",
       "vector_id": "ak.vector.file_transfer.stream_aead_byte_exact.v1",
       "assertions": [
         "the file-transfer AAD is the exact JCS transcript from the authenticated record and is not an MLS attachment transcript",
@@ -23,6 +24,7 @@
       ]
     },
     {
+      "case_id": "vectors_ak_vector_file_transfer_range_binding_rejected_v1",
       "vector_id": "ak.vector.file_transfer.range_binding_rejected.v1",
       "assertions": [
         "each authenticated record segment maps to one exact inclusive Range and Content-Range",
@@ -30,6 +32,7 @@
       ]
     },
     {
+      "case_id": "vectors_ak_vector_file_transfer_overall_digest_rejected_v1",
       "vector_id": "ak.vector.file_transfer.overall_digest_rejected.v1",
       "assertions": [
         "the SHA-256 digest covers the complete concatenated ciphertext in segment order",

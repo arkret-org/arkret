@@ -126,7 +126,7 @@ class MediaFrameKeyContractTest(unittest.TestCase):
         self.assertEqual(entry["empty_context_error"], "e2ee_key_source_unauthorised")
 
     def test_participant_binding_three_field_wire_and_nine_field_signing_kat(self) -> None:
-        case = next(row for row in self.fixture["cases"] if row["name"] == "participant_binding_required")
+        case = next(row for row in self.fixture["cases"] if row["case_id"] == "participant_binding_required")
         self.assertEqual(case["wire_schema_ref"], PARTICIPANT_BINDING_SCHEMA_REF)
         kat = case["kat"]
         wire = kat["wire_participant_binding"]
@@ -179,7 +179,7 @@ class MediaFrameKeyContractTest(unittest.TestCase):
                     public_key.verify(signature, bad_input)
 
     def test_dual_branch_rtc_frame_key_kats_and_schema_semantic_negatives(self) -> None:
-        case = next(row for row in self.fixture["cases"] if row["name"] == "e2ee_key_source")
+        case = next(row for row in self.fixture["cases"] if row["case_id"] == "e2ee_key_source")
         self.assertEqual(case["context_schema_ref"], CONTEXT_SCHEMA_REF)
         kat = case["exporter_kat"]
         secret = bytes.fromhex(kat["exporter_secret_hex"])

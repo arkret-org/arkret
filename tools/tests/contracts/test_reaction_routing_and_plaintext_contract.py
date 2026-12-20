@@ -126,7 +126,7 @@ class ReactionRoutingAndPlaintextContractTest(unittest.TestCase):
         cls.plaintext_validator = Draft202012Validator(
             {
                 "$ref": cls.payload_schema["$id"]
-                + "#/$defs/reaction_encrypted_payload_plaintext"
+                + "#/$defs/reaction_remove_encrypted_payload_plaintext"
             },
             registry=cls.registry,
         )
@@ -160,7 +160,7 @@ class ReactionRoutingAndPlaintextContractTest(unittest.TestCase):
 
     def test_kdf_kat_uses_message_id_and_preserves_cross_sender_equality(self) -> None:
         case = next(
-            c for c in self.kdf_fixture["cases"] if c["name"] == "reaction_routing_hmac_nfc"
+            c for c in self.kdf_fixture["cases"] if c["case_id"] == "reaction_routing_hmac_nfc"
         )
         inp = case["input"]
         exp = case["expected"]

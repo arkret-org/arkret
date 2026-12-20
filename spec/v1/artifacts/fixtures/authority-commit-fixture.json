@@ -307,6 +307,7 @@
   "projection_admission_contract": "Ordered transcript cases for the authority_commit_projection vectors. Every case fixes the initial committed state, the exact Events and their order, whether a covering StreamCommit exists and what it binds, the applicable domain CAS, the retry input, and the result observed through the SDK API. The absence of a shared effect is asserted explicitly (no accepted result, no shared current update, no fanout, no authorization basis) rather than encoded as a single pending flag. Each case names the SDK clause decision points it carries as \"<clause_id>/<decision_point_id>\".",
   "projection_admission_cases": [
     {
+      "case_id": "ordinary_event_without_a_covering_commit_has_no_shared_effect",
       "name": "ordinary_event_without_a_covering_commit_has_no_shared_effect",
       "vector_id": "ak.vector.authority_commit_projection.ordinary_event_requires_commit_before_shared_effect.v1",
       "covers_decision_points": [
@@ -346,6 +347,7 @@
       "note": "authorization_ref resolving in committed typed state is necessary, not sufficient; without a covering StreamCommit there is no accepted result and no shared effect"
     },
     {
+      "case_id": "ordinary_event_becomes_committed_under_its_own_commit",
       "name": "ordinary_event_becomes_committed_under_its_own_commit",
       "vector_id": "ak.vector.authority_commit_projection.ordinary_event_requires_commit_before_shared_effect.v1",
       "covers_decision_points": [
@@ -393,6 +395,7 @@
       "note": "the positive contrast: the same Event is consumable once, and only once, its Commit arrives"
     },
     {
+      "case_id": "state_changing_event_waits_without_a_covering_commit",
       "name": "state_changing_event_waits_without_a_covering_commit",
       "vector_id": "ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1",
       "covers_decision_points": [
@@ -437,6 +440,7 @@
       "note": "waiting is observable only as the local queued/forwarding result; the protocol offers no shared pending value and the client MUST NOT substitute its own projection"
     },
     {
+      "case_id": "state_changing_event_commits_under_a_valid_commit",
       "name": "state_changing_event_commits_under_a_valid_commit",
       "vector_id": "ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1",
       "covers_decision_points": [
@@ -490,6 +494,7 @@
       "note": "the decision rests on the Commit itself: the verifier recomputes commit_id and checks the previous_commit_id/stream_position link"
     },
     {
+      "case_id": "a_commit_for_another_event_does_not_admit_this_one",
       "name": "a_commit_for_another_event_does_not_admit_this_one",
       "vector_id": "ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1",
       "covers_decision_points": [
@@ -543,6 +548,7 @@
       "note": "one StreamCommit accepts exactly one Event; a neighbouring Commit on the same stream is not a covering Commit for this Event"
     },
     {
+      "case_id": "a_commit_on_another_stream_does_not_admit_this_one",
       "name": "a_commit_on_another_stream_does_not_admit_this_one",
       "vector_id": "ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1",
       "covers_decision_points": [
@@ -596,6 +602,7 @@
       "note": "stream_ref is derived from the Event's effective scope and registered kind; a Commit on a different stream never covers it"
     },
     {
+      "case_id": "expected_revision_is_required_only_where_the_kind_defines_cas",
       "name": "expected_revision_is_required_only_where_the_kind_defines_cas",
       "vector_id": "ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1",
       "covers_decision_points": [
@@ -644,6 +651,7 @@
       "note": "a kind whose domain payload defines no CAS is not required to carry a generic one; demanding a universal expected_commit_id fails this case"
     },
     {
+      "case_id": "a_top_level_expected_revision_is_still_a_schema_violation",
       "name": "a_top_level_expected_revision_is_still_a_schema_violation",
       "vector_id": "ak.vector.authority_commit_projection.state_change_requires_expected_revision_and_commit.v1",
       "covers_decision_points": [
@@ -679,6 +687,7 @@
       "note": "scoping expected_commit_id to the domain payload does not readmit it at the envelope root"
     },
     {
+      "case_id": "same_batch_uncommitted_projection_is_not_an_authorization_basis",
       "name": "same_batch_uncommitted_projection_is_not_an_authorization_basis",
       "vector_id": "ak.vector.authority_commit_projection.same_batch_does_not_advance_authorization_basis.v1",
       "covers_decision_points": [
@@ -729,6 +738,7 @@
       "note": "the obligation is that in-batch projection cannot create authority, not that a batch may carry no authority source at all"
     },
     {
+      "case_id": "the_same_dependent_request_is_admitted_after_the_predecessor_commits",
       "name": "the_same_dependent_request_is_admitted_after_the_predecessor_commits",
       "vector_id": "ak.vector.authority_commit_projection.same_batch_does_not_advance_authorization_basis.v1",
       "covers_decision_points": [
@@ -784,6 +794,7 @@
       "note": "the positive contrast that keeps the negative case from being satisfied by refusing everything"
     },
     {
+      "case_id": "a_registered_staged_founding_unit_is_admitted_atomically",
       "name": "a_registered_staged_founding_unit_is_admitted_atomically",
       "vector_id": "ak.vector.authority_commit_projection.same_batch_does_not_advance_authorization_basis.v1",
       "covers_decision_points": [
@@ -845,6 +856,7 @@
       "note": "each Event still gets its own consecutive StreamCommit inside one admission transaction; an implementation that rejects this unit as in-batch privilege escalation fails here"
     },
     {
+      "case_id": "a_founding_unit_with_slot_or_actor_drift_is_rejected_atomically",
       "name": "a_founding_unit_with_slot_or_actor_drift_is_rejected_atomically",
       "vector_id": "ak.vector.authority_commit_projection.same_batch_does_not_advance_authorization_basis.v1",
       "covers_decision_points": [
@@ -892,6 +904,7 @@
       "note": "the staged exception is closed: slot, actor and follow-up whitelist are all constrained and the unit fails as a whole"
     },
     {
+      "case_id": "an_unresolvable_causal_predecessor_fails_closed",
       "name": "an_unresolvable_causal_predecessor_fails_closed",
       "vector_id": "ak.vector.authority_commit_projection.causal_predecessor_unavailable_fails_closed.v1",
       "covers_decision_points": [
@@ -937,6 +950,7 @@
       "note": "fail closed or wait; neither silent acceptance nor a locally synthesized predecessor is admissible"
     },
     {
+      "case_id": "the_dependant_is_admitted_once_its_causal_predecessor_commits",
       "name": "the_dependant_is_admitted_once_its_causal_predecessor_commits",
       "vector_id": "ak.vector.authority_commit_projection.causal_predecessor_unavailable_fails_closed.v1",
       "covers_decision_points": [
@@ -992,6 +1006,7 @@
       "note": "positive contrast for the causal branch"
     },
     {
+      "case_id": "authorization_revoked_during_the_wait_still_rejects",
       "name": "authorization_revoked_during_the_wait_still_rejects",
       "vector_id": "ak.vector.authority_commit_projection.revoked_authorization_fails_closed.v1",
       "covers_decision_points": [
@@ -1044,6 +1059,7 @@
       "note": "a revoked grant_id is terminal; queueing, local projection and request-key reuse are not revival paths"
     },
     {
+      "case_id": "an_invalid_commit_signature_leaves_dependent_state_unchanged",
       "name": "an_invalid_commit_signature_leaves_dependent_state_unchanged",
       "vector_id": "ak.vector.authority_commit_projection.invalid_proof_fails_closed.v1",
       "covers_decision_points": [
@@ -1098,6 +1114,7 @@
       "note": "the observation is the absence of the state change, not the signature verdict alone"
     },
     {
+      "case_id": "a_commit_bound_to_the_wrong_governance_generation_is_rejected",
       "name": "a_commit_bound_to_the_wrong_governance_generation_is_rejected",
       "vector_id": "ak.vector.authority_commit_projection.invalid_proof_fails_closed.v1",
       "covers_decision_points": [
@@ -1151,6 +1168,7 @@
       "note": "the signature MUST come from the service key of the generation the Commit names"
     },
     {
+      "case_id": "an_exact_retry_preserves_the_authorization_ref_and_the_cas",
       "name": "an_exact_retry_preserves_the_authorization_ref_and_the_cas",
       "vector_id": "ak.vector.authority_commit_projection.exact_retry_preserves_authorization_and_cas.v1",
       "covers_decision_points": [
@@ -1205,6 +1223,7 @@
       "note": "waiting relaxes neither constraint, and 'already tried once' is not a reason to skip the current authorization check"
     },
     {
+      "case_id": "a_stale_cas_retry_still_rejects_and_writes_nothing",
       "name": "a_stale_cas_retry_still_rejects_and_writes_nothing",
       "vector_id": "ak.vector.authority_commit_projection.exact_retry_preserves_authorization_and_cas.v1",
       "covers_decision_points": [

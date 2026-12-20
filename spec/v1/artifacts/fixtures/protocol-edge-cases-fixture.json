@@ -39,6 +39,7 @@
   ],
   "cases": [
     {
+      "case_id": "issuer_authority_bound",
       "name": "issuer_authority_bound",
       "vector_id": "ak.vector.capability.issuer_authority_bound.v1",
       "variants": [
@@ -56,6 +57,7 @@
       ]
     },
     {
+      "case_id": "effective_validity_window",
       "name": "effective_validity_window",
       "vector_id": "ak.vector.capability.validity_window.v1",
       "variants": [
@@ -69,6 +71,7 @@
       }
     },
     {
+      "case_id": "authority_lifetime",
       "name": "authority_lifetime",
       "vector_id": "ak.vector.capability.authority_lifetime.v1",
       "variants": [
@@ -83,6 +86,7 @@
       }
     },
     {
+      "case_id": "authority_order_depth",
       "name": "authority_order_depth",
       "vector_id": "ak.vector.capability.authority_order_depth.v1",
       "variants": [
@@ -97,6 +101,7 @@
       }
     },
     {
+      "case_id": "moderation_dependency_derived",
       "name": "moderation_dependency_derived",
       "vector_id": "ak.vector.capability.moderation_dependency.v1",
       "variants": [
@@ -111,6 +116,7 @@
       }
     },
     {
+      "case_id": "freshness_risk_matrix",
       "name": "freshness_risk_matrix",
       "vector_id": "ak.vector.capability.freshness_risk_matrix.v1",
       "matrix": [
@@ -141,6 +147,7 @@
       ]
     },
     {
+      "case_id": "global_decision_merge",
       "name": "global_decision_merge",
       "vector_id": "ak.vector.capability.global_decision_merge.v1",
       "matched_grant_decisions": [
@@ -159,6 +166,7 @@
       ]
     },
     {
+      "case_id": "explicit_delivery_ack",
       "name": "explicit_delivery_ack",
       "vector_id": "ak.vector.sync.delivery_ack.v1",
       "variants": [
@@ -183,6 +191,7 @@
       }
     },
     {
+      "case_id": "cursor_binding",
       "name": "cursor_binding",
       "vector_id": "ak.vector.sync.cursor_binding.v1",
       "variants": [
@@ -197,6 +206,7 @@
       }
     },
     {
+      "case_id": "limited_timeline_state_at_window_start",
       "name": "limited_timeline_state_at_window_start",
       "vector_id": "ak.vector.sync.state_at_window_start.v1",
       "basis": "confirmed StreamCommit prefix of the same stream up to the position preceding the window start",
@@ -215,6 +225,7 @@
       ]
     },
     {
+      "case_id": "protocol_window_and_wire_limits",
       "name": "protocol_window_and_wire_limits",
       "vector_id": "ak.vector.scalability.protocol_window_limits.v1",
       "limit_cases": [
@@ -320,6 +331,7 @@
       ]
     },
     {
+      "case_id": "request_idempotency",
       "name": "request_idempotency",
       "vector_id": "ak.vector.api.request_idempotency.v1",
       "variants": [
@@ -342,12 +354,14 @@
       ]
     },
     {
+      "case_id": "retry_after",
       "name": "retry_after",
       "vector_id": "ak.vector.sdk.retry_after.v1",
       "clock": "2026-09-19T08:00:00.000Z",
       "jitter_rule": "add the injected 0..20 percent sample to local_backoff_delay only",
       "cases": [
         {
+          "case_id": "retry_after_local_backoff_branch_wins",
           "name": "retry_after_local_backoff_branch_wins",
           "covers_decision_points": [
             "AK-SDK-020/the_delay_is_the_max_of_the_hint_and_jittered_local_backoff",
@@ -364,6 +378,7 @@
           }
         },
         {
+          "case_id": "retry_after_server_hint_branch_wins",
           "name": "retry_after_server_hint_branch_wins",
           "covers_decision_points": [
             "AK-SDK-020/the_delay_is_the_max_of_the_hint_and_jittered_local_backoff"
@@ -380,6 +395,7 @@
           }
         },
         {
+          "case_id": "retry_after_zero_hint_does_not_accelerate",
           "name": "retry_after_zero_hint_does_not_accelerate",
           "covers_decision_points": [
             "AK-SDK-020/a_zero_or_elapsed_hint_never_accelerates_the_local_ladder"
@@ -395,6 +411,7 @@
           }
         },
         {
+          "case_id": "retry_after_elapsed_date_does_not_accelerate",
           "name": "retry_after_elapsed_date_does_not_accelerate",
           "covers_decision_points": [
             "AK-SDK-020/a_zero_or_elapsed_hint_never_accelerates_the_local_ladder"
@@ -410,6 +427,7 @@
           }
         },
         {
+          "case_id": "retry_after_long_hint_is_not_clamped_to_the_local_cap",
           "name": "retry_after_long_hint_is_not_clamped_to_the_local_cap",
           "covers_decision_points": [
             "AK-SDK-020/a_long_hint_is_never_clamped_into_an_earlier_retry"
@@ -427,6 +445,7 @@
           }
         },
         {
+          "case_id": "retry_after_over_remaining_budget_returns_original_error",
           "name": "retry_after_over_remaining_budget_returns_original_error",
           "covers_decision_points": [
             "AK-SDK-020/a_long_hint_is_never_clamped_into_an_earlier_retry"
@@ -445,6 +464,7 @@
           }
         },
         {
+          "case_id": "retry_after_header_wins",
           "name": "retry_after_header_wins",
           "covers_decision_points": [
             "AK-SDK-020/the_delay_is_the_max_of_the_hint_and_jittered_local_backoff"
@@ -466,6 +486,7 @@
           }
         },
         {
+          "case_id": "retry_after_absent_problem",
           "name": "retry_after_absent_problem",
           "covers_decision_points": [
             "AK-SDK-020/the_delay_is_the_max_of_the_hint_and_jittered_local_backoff"
@@ -485,6 +506,7 @@
           }
         },
         {
+          "case_id": "retry_after_duplicate",
           "name": "retry_after_duplicate",
           "covers_decision_points": [
             "AK-SDK-020/the_delay_is_the_max_of_the_hint_and_jittered_local_backoff"
@@ -507,6 +529,7 @@
           }
         },
         {
+          "case_id": "retry_after_invalid",
           "name": "retry_after_invalid",
           "covers_decision_points": [
             "AK-SDK-020/the_delay_is_the_max_of_the_hint_and_jittered_local_backoff"
@@ -528,6 +551,7 @@
           }
         },
         {
+          "case_id": "retry_after_overflow",
           "name": "retry_after_overflow",
           "covers_decision_points": [
             "AK-SDK-020/the_delay_is_the_max_of_the_hint_and_jittered_local_backoff"
@@ -549,6 +573,7 @@
           }
         },
         {
+          "case_id": "retry_after_invalid_problem",
           "name": "retry_after_invalid_problem",
           "covers_decision_points": [
             "AK-SDK-020/the_delay_is_the_max_of_the_hint_and_jittered_local_backoff"
@@ -568,6 +593,7 @@
           }
         },
         {
+          "case_id": "retry_after_mismatch",
           "name": "retry_after_mismatch",
           "covers_decision_points": [
             "AK-SDK-020/the_delay_is_the_max_of_the_hint_and_jittered_local_backoff"
@@ -587,6 +613,7 @@
           }
         },
         {
+          "case_id": "retry_after_absent_429",
           "name": "retry_after_absent_429",
           "covers_decision_points": [
             "AK-SDK-020/the_delay_is_the_max_of_the_hint_and_jittered_local_backoff"
@@ -608,6 +635,7 @@
       ]
     },
     {
+      "case_id": "dnd_schedule_boundary_validation",
       "name": "dnd_schedule_boundary_validation",
       "vector_id": "ak.vector.dnd.schedule_boundary_validation.v1",
       "value_schema_id": "ak.schema.dnd_schedule.v1",
@@ -637,6 +665,7 @@
       }
     },
     {
+      "case_id": "pagination_has_more",
       "name": "pagination_has_more",
       "vector_id": "ak.vector.sdk.pagination_has_more.v1",
       "covers_decision_points": [
@@ -652,6 +681,7 @@
       }
     },
     {
+      "case_id": "confusable_check",
       "name": "confusable_check",
       "vector_id": "ak.vector.encoding.confusable_check.v1",
       "covers_decision_points": [
@@ -728,6 +758,7 @@
       ]
     },
     {
+      "case_id": "contact_petname_binding",
       "name": "contact_petname_binding",
       "vector_id": "ak.vector.account_data.contact_petname_binding.v1",
       "account_data_namespace_key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
@@ -780,6 +811,7 @@
       ]
     },
     {
+      "case_id": "invite_membership_transition_atomicity",
       "name": "invite_membership_transition_atomicity",
       "vector_id": "ak.vector.invite.membership_transition_atomicity.v1",
       "variants": [
@@ -827,6 +859,7 @@
       ]
     },
     {
+      "case_id": "invite_live_target_uniqueness",
       "name": "invite_live_target_uniqueness",
       "vector_id": "ak.vector.invite.live_target_uniqueness.v1",
       "variants": [
@@ -866,6 +899,7 @@
       ]
     },
     {
+      "case_id": "join_policy_gate_axis_orthogonality",
       "name": "join_policy_gate_axis_orthogonality",
       "vector_id": "ak.vector.join_policy.gate_axis_orthogonality.v1",
       "variants": [
@@ -889,6 +923,7 @@
       ]
     },
     {
+      "case_id": "holder_quarantine_disclosure_indistinguishable",
       "name": "holder_quarantine_disclosure_indistinguishable",
       "vector_id": "ak.vector.invite.quarantine_disclosure_indistinguishable.v1",
       "variants": [
@@ -931,6 +966,7 @@
       ]
     },
     {
+      "case_id": "device_pairing_challenge_transcript",
       "name": "device_pairing_challenge_transcript",
       "vector_id": "ak.vector.device_pairing.challenge_transcript.v1",
       "variants": [
@@ -967,6 +1003,7 @@
       ]
     },
     {
+      "case_id": "device_pairing_accepted_device_attestation",
       "name": "device_pairing_accepted_device_attestation",
       "vector_id": "ak.vector.device_pairing.accepted_device_attestation.v1",
       "variants": [
@@ -1008,6 +1045,7 @@
       ]
     },
     {
+      "case_id": "device_pairing_code_claim",
       "name": "device_pairing_code_claim",
       "vector_id": "ak.vector.device_pairing.code_claim.v1",
       "variants": [
@@ -1100,6 +1138,7 @@
       ]
     },
     {
+      "case_id": "per_stream_window_start_basis",
       "name": "per_stream_window_start_basis",
       "vector_id": "ak.vector.sync.window_start_basis.v1",
       "basis": "realm_sync_entry.streams[].window_start_basis, evaluated once per stream_ref and never inherited from a sibling stream of the same Realm bucket",
@@ -1139,6 +1178,7 @@
       ]
     },
     {
+      "case_id": "stream_scan_permitted_range_paging",
       "name": "stream_scan_permitted_range_paging",
       "vector_id": "ak.vector.sync.stream_scan_permitted_range.v1",
       "basis": "physical stream positions 0..12 with a caller permitted 4..9 through membership_join, limit 3",
@@ -1201,6 +1241,7 @@
       ]
     },
     {
+      "case_id": "stream_enumeration_has_no_starvation",
       "name": "stream_enumeration_has_no_starvation",
       "vector_id": "ak.vector.sync.stream_enumeration_no_starvation.v1",
       "basis": "one Realm with 70 streams visible to the caller, a 64-entry subscribe window and ak.self.realm_stream.read.list.v1 paging",
@@ -1232,6 +1273,7 @@
       ]
     },
     {
+      "case_id": "committed_event_view_integrity_and_disclosure",
       "name": "committed_event_view_integrity_and_disclosure",
       "vector_id": "ak.vector.sync.committed_event_view_integrity.v1",
       "basis": "CommittedEventView is exactly a StreamCommit paired with either its full Event or the closed withheld disclosure marker",
@@ -1257,6 +1299,7 @@
       ]
     },
     {
+      "case_id": "zero_window_and_empty_stream",
       "name": "zero_window_and_empty_stream",
       "vector_id": "ak.vector.sync.zero_window_and_empty_stream.v1",
       "basis": "realm_stream_window scalars read against the caller's permitted range",
@@ -1282,6 +1325,7 @@
       ]
     },
     {
+      "case_id": "agent_action_approve_expiry_committed_at",
       "name": "agent_action_approve_expiry_committed_at",
       "vector_id": "ak.vector.agent.action_approve_expiry.v1",
       "clock": "covering_stream_commit_committed_at",
@@ -1289,6 +1333,7 @@
       "payload_expires_at": "2026-09-24T10:00:00.000Z",
       "variants": [
         {
+          "variant_id": "confirmation_committed_at_equal_to_expiry_accepted",
           "name": "confirmation_committed_at_equal_to_expiry_accepted",
           "subject": "confirmation_event",
           "covering_committed_at": "2026-09-24T10:00:00.000Z",
@@ -1298,6 +1343,7 @@
           }
         },
         {
+          "variant_id": "confirmation_committed_one_ms_after_expiry_rejected",
           "name": "confirmation_committed_one_ms_after_expiry_rejected",
           "subject": "confirmation_event",
           "covering_committed_at": "2026-09-24T10:00:00.001Z",
@@ -1310,6 +1356,7 @@
           }
         },
         {
+          "variant_id": "confirmation_created_at_is_not_compared",
           "name": "confirmation_created_at_is_not_compared",
           "subject": "confirmation_event",
           "envelope_created_at": "2026-09-24T10:05:00.000Z",
@@ -1320,6 +1367,7 @@
           }
         },
         {
+          "variant_id": "approved_event_committed_at_equal_to_expiry_published",
           "name": "approved_event_committed_at_equal_to_expiry_published",
           "subject": "approved_event",
           "confirmation_committed_at": "2026-09-24T09:59:00.000Z",
@@ -1329,6 +1377,7 @@
           }
         },
         {
+          "variant_id": "approved_event_published_after_expiry_rejected",
           "name": "approved_event_published_after_expiry_rejected",
           "subject": "approved_event",
           "confirmation_committed_at": "2026-09-24T09:59:00.000Z",
@@ -1342,6 +1391,7 @@
           }
         },
         {
+          "variant_id": "confirmation_exact_retry_after_expiry_keeps_original_commit",
           "name": "confirmation_exact_retry_after_expiry_keeps_original_commit",
           "subject": "confirmation_event",
           "original_covering_committed_at": "2026-09-24T09:59:59.999Z",
@@ -1361,12 +1411,14 @@
       ]
     },
     {
+      "case_id": "device_message_send_admission",
       "name": "device_message_send_admission",
       "vector_id": "ak.vector.sync.device_message_send_admission.v1",
       "station_max_ttl_ms": 86400000,
       "request_sent_at": "2026-09-24T02:00:00.000Z",
       "variants": [
         {
+          "variant_id": "mixed_batch_with_one_invalid_expires_at_rejected_whole",
           "name": "mixed_batch_with_one_invalid_expires_at_rejected_whole",
           "targets": [
             {
@@ -1395,6 +1447,7 @@
           }
         },
         {
+          "variant_id": "exact_retry_after_expiry_returns_original_result",
           "name": "exact_retry_after_expiry_returns_original_result",
           "original_result": {
             "delivered": [
@@ -1417,6 +1470,7 @@
           }
         },
         {
+          "variant_id": "unknown_and_revoked_recipients_are_indistinguishable",
           "name": "unknown_and_revoked_recipients_are_indistinguishable",
           "targets": [
             {

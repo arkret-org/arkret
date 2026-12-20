@@ -396,14 +396,14 @@ def source_fixture(document):
             'description': 'Independent original Event, producer/service Ed25519, root AEAD and backup-source binding primitives. No native root PUT, physical retention, method-native Service qualification or allowed atomic-unit assertion.',
             'covers_vectors': [SOURCE_VECTOR], 'event_kinds_covered': ['ak.message.create'],
             'root_context': document['kat']['root_context'], 'root_hex': document['kat']['root_hex'],
-            'cases': [{'name': name, **case, 'assertions': ['original Event content ID and real producer signature verify',
+            'cases': [{'case_id': name, 'name': name, **case, 'assertions': ['original Event content ID and real producer signature verify',
                 'separate origin service signature and full original digest verify',
                 'registered body and metadata decrypt with distinct keys',
                 'validly re-signed wrong bindings, metadata omission, foreign Station and expiry reject']} for name, case in cases.items()],
             'security_evidence': [{'clause_id': 'AK-NC-131', 'vector_id': SOURCE_VECTOR,
                 'decision_points': [{'id': 'explicit_origin_backup_source_binding',
                     'requirement': 'Real original producer and service Ed25519 bytes bind exact original Event, actual endpoint, scope, destination, every registered protection slot and bounded observation window; native role and storage remain external.',
-                    'evidence': ['/cases/@name=human']}]}]}
+                    'evidence': ['/cases/@case_id=human']}]}]}
 
 
 def main():

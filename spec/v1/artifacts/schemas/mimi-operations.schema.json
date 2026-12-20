@@ -773,8 +773,8 @@
       "required": [
         "consent_id",
         "decision",
-        "updated_at",
-        "event_id"
+        "event_id",
+        "updated_at"
       ],
       "properties": {
         "consent_id": {
@@ -788,11 +788,11 @@
             "revoke"
           ]
         },
-        "updated_at": {
-          "$ref": "#/$defs/timestamp"
-        },
         "event_id": {
           "$ref": "#/$defs/event_id"
+        },
+        "updated_at": {
+          "$ref": "#/$defs/timestamp"
         }
       },
       "additionalProperties": false,

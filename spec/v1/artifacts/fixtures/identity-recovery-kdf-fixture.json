@@ -19,6 +19,7 @@
   },
   "cases": [
     {
+      "case_id": "bip39_24_words_with_passphrase",
       "name": "bip39_24_words_with_passphrase",
       "input": {
         "kind": "bip39",
@@ -47,6 +48,7 @@
       }
     },
     {
+      "case_id": "raw_uniform_secret",
       "name": "raw_uniform_secret",
       "input": {
         "kind": "raw",

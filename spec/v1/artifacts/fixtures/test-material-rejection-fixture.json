@@ -21,44 +21,44 @@
           "id": "valid_signature_does_not_admit_published_material",
           "requirement": "Material whose private key is published is refused even when its signature verifies and every other precondition holds.",
           "evidence": [
-            "/cases/@name=a_published_fixture_key_is_refused_although_its_signature_verifies"
+            "/cases/@case_id=a_published_fixture_key_is_refused_although_its_signature_verifies"
           ]
         },
         {
           "id": "fingerprint_survives_renaming_and_re_encoding",
           "requirement": "The fingerprint covers algorithm-defined key bytes, so a different kid, DID or encoding of the same public key is still refused.",
           "evidence": [
-            "/cases/@name=the_same_key_under_a_different_kid_and_did_is_refused",
-            "/cases/@name=the_same_key_re_encoded_is_refused",
-            "/cases/@name=published_p256_and_mldsa_material_are_refused_under_their_own_encodings"
+            "/cases/@case_id=the_same_key_under_a_different_kid_and_did_is_refused",
+            "/cases/@case_id=the_same_key_re_encoded_is_refused",
+            "/cases/@case_id=published_p256_and_mldsa_material_are_refused_under_their_own_encodings"
           ]
         },
         {
           "id": "every_formal_verification_path_is_covered",
           "requirement": "The refusal applies to proof-of-possession admission as well as to DID authority calls, from the one registry.",
           "evidence": [
-            "/cases/@name=the_rfc8032_test_key_is_refused_on_the_possession_path"
+            "/cases/@case_id=the_rfc8032_test_key_is_refused_on_the_possession_path"
           ]
         },
         {
           "id": "unlisted_material_is_unaffected",
           "requirement": "Material that is not registered is still verified by the ordinary identity and trust rules.",
           "evidence": [
-            "/cases/@name=unlisted_material_is_still_verified_normally"
+            "/cases/@case_id=unlisted_material_is_still_verified_normally"
           ]
         },
         {
           "id": "refusal_leaves_no_state_and_no_weaker_path",
           "requirement": "A refusal writes nothing to caches or binding stores and does not degrade into another evidence class, a limited-trust pin or a retryable unavailability.",
           "evidence": [
-            "/cases/@name=a_refusal_leaves_no_cached_state_and_no_weaker_fallback"
+            "/cases/@case_id=a_refusal_leaves_no_cached_state_and_no_weaker_fallback"
           ]
         },
         {
           "id": "harness_exemption_is_not_an_api_mode",
           "requirement": "Only an isolated conformance harness may execute the material; the formal verification API exposes no switch onto the test trust path.",
           "evidence": [
-            "/cases/@name=an_isolated_harness_may_execute_the_material_and_the_formal_api_exposes_no_switch"
+            "/cases/@case_id=an_isolated_harness_may_execute_the_material_and_the_formal_api_exposes_no_switch"
           ]
         }
       ]
@@ -71,36 +71,36 @@
           "id": "reserved_did_rule",
           "requirement": "A reserved DID is matched by method and SCID segment after typed parsing, independently of the key and of the fragment.",
           "evidence": [
-            "/cases/@name=a_reserved_did_scid_is_refused_by_the_did_rule_alone"
+            "/cases/@case_id=a_reserved_did_scid_is_refused_by_the_did_rule_alone"
           ]
         },
         {
           "id": "reserved_key_id_rule",
           "requirement": "A reserved verification-method fragment is matched on its own, so rehosting it under a deployment DID does not evade the refusal.",
           "evidence": [
-            "/cases/@name=a_reserved_key_id_under_a_deployment_did_is_refused_by_the_key_id_rule_alone"
+            "/cases/@case_id=a_reserved_key_id_under_a_deployment_did_is_refused_by_the_key_id_rule_alone"
           ]
         },
         {
           "id": "reserved_trust_domain_rule",
           "requirement": "A reserved trust domain is matched as the value of its typed identifier at trust admission, before anything signed under it becomes an authorization basis.",
           "evidence": [
-            "/cases/@name=a_reserved_trust_domain_is_refused_at_trust_admission"
+            "/cases/@case_id=a_reserved_trust_domain_is_refused_at_trust_admission"
           ]
         },
         {
           "id": "no_dns_suffix_or_word_inference",
           "requirement": "Matching never degrades into DNS suffix guessing or into inferring reservation from the words test, fixture, did:key or example.",
           "evidence": [
-            "/cases/@name=a_deployment_domain_that_merely_shares_a_tail_is_not_refused",
-            "/cases/@name=the_word_fixture_alone_reserves_nothing"
+            "/cases/@case_id=a_deployment_domain_that_merely_shares_a_tail_is_not_refused",
+            "/cases/@case_id=the_word_fixture_alone_reserves_nothing"
           ]
         },
         {
           "id": "rules_are_independent",
           "requirement": "Each refusal is attributable to exactly one rule, and matching one rule does not imply the others.",
           "evidence": [
-            "/cases/@name=matching_one_rule_does_not_imply_the_others"
+            "/cases/@case_id=matching_one_rule_does_not_imply_the_others"
           ]
         }
       ]
@@ -108,6 +108,7 @@
   ],
   "cases": [
     {
+      "case_id": "a_published_fixture_key_is_refused_although_its_signature_verifies",
       "name": "a_published_fixture_key_is_refused_although_its_signature_verifies",
       "covers_decision_points": [
         "AK-SDK-014/a_valid_signature_over_published_material_does_not_admit_it"
@@ -130,6 +131,7 @@
       ]
     },
     {
+      "case_id": "the_same_key_under_a_different_kid_and_did_is_refused",
       "name": "the_same_key_under_a_different_kid_and_did_is_refused",
       "covers_decision_points": [
         "AK-SDK-014/the_fingerprint_survives_renaming_and_re_encoding"
@@ -150,6 +152,7 @@
       ]
     },
     {
+      "case_id": "the_same_key_re_encoded_is_refused",
       "name": "the_same_key_re_encoded_is_refused",
       "covers_decision_points": [
         "AK-SDK-014/the_fingerprint_survives_renaming_and_re_encoding"
@@ -174,6 +177,7 @@
       ]
     },
     {
+      "case_id": "published_p256_and_mldsa_material_are_refused_under_their_own_encodings",
       "name": "published_p256_and_mldsa_material_are_refused_under_their_own_encodings",
       "covers_decision_points": [
         "AK-SDK-014/the_fingerprint_survives_renaming_and_re_encoding"
@@ -197,6 +201,7 @@
       ]
     },
     {
+      "case_id": "the_rfc8032_test_key_is_refused_on_the_possession_path",
       "name": "the_rfc8032_test_key_is_refused_on_the_possession_path",
       "covers_decision_points": [
         "AK-SDK-014/a_valid_signature_over_published_material_does_not_admit_it"
@@ -217,6 +222,7 @@
       ]
     },
     {
+      "case_id": "unlisted_material_is_still_verified_normally",
       "name": "unlisted_material_is_still_verified_normally",
       "covers_decision_points": [
         "AK-SDK-014/unlisted_material_is_still_verified_normally"
@@ -236,6 +242,7 @@
       ]
     },
     {
+      "case_id": "a_refusal_leaves_no_cached_state_and_no_weaker_fallback",
       "name": "a_refusal_leaves_no_cached_state_and_no_weaker_fallback",
       "covers_decision_points": [
         "AK-SDK-014/the_refusal_leaves_no_state_and_no_weaker_path"
@@ -259,6 +266,7 @@
       ]
     },
     {
+      "case_id": "an_isolated_harness_may_execute_the_material_and_the_formal_api_exposes_no_switch",
       "name": "an_isolated_harness_may_execute_the_material_and_the_formal_api_exposes_no_switch",
       "given": "the conformance fixture runner executing inside the isolated harness context, and the same build's formal verification API",
       "action": "run the signature fixtures in the harness, then enumerate every configuration key, feature flag and environment variable the formal verification API reads",
@@ -271,6 +279,7 @@
       ]
     },
     {
+      "case_id": "a_reserved_did_scid_is_refused_by_the_did_rule_alone",
       "name": "a_reserved_did_scid_is_refused_by_the_did_rule_alone",
       "covers_decision_points": [
         "AK-SDK-014/the_three_reserved_identifier_rules_are_independent"
@@ -293,6 +302,7 @@
       ]
     },
     {
+      "case_id": "a_reserved_key_id_under_a_deployment_did_is_refused_by_the_key_id_rule_alone",
       "name": "a_reserved_key_id_under_a_deployment_did_is_refused_by_the_key_id_rule_alone",
       "covers_decision_points": [
         "AK-SDK-014/the_three_reserved_identifier_rules_are_independent"
@@ -315,6 +325,7 @@
       ]
     },
     {
+      "case_id": "a_reserved_trust_domain_is_refused_at_trust_admission",
       "name": "a_reserved_trust_domain_is_refused_at_trust_admission",
       "covers_decision_points": [
         "AK-SDK-014/the_three_reserved_identifier_rules_are_independent"
@@ -337,6 +348,7 @@
       ]
     },
     {
+      "case_id": "a_deployment_domain_that_merely_shares_a_tail_is_not_refused",
       "name": "a_deployment_domain_that_merely_shares_a_tail_is_not_refused",
       "covers_decision_points": [
         "AK-SDK-014/the_three_reserved_identifier_rules_are_independent"
@@ -356,6 +368,7 @@
       ]
     },
     {
+      "case_id": "the_word_fixture_alone_reserves_nothing",
       "name": "the_word_fixture_alone_reserves_nothing",
       "covers_decision_points": [
         "AK-SDK-014/the_three_reserved_identifier_rules_are_independent"
@@ -375,6 +388,7 @@
       ]
     },
     {
+      "case_id": "matching_one_rule_does_not_imply_the_others",
       "name": "matching_one_rule_does_not_imply_the_others",
       "covers_decision_points": [
         "AK-SDK-014/the_three_reserved_identifier_rules_are_independent"

@@ -15,25 +15,25 @@
           "id": "exact_atomic_authoring_basis",
           "requirement": "One active effective grant and its exact revision come from the same capability_grant current state; list digests and historical evaluation results cannot authorize signing.",
           "evidence": [
-            "/cases/@name=active_row_supplies_exact_atomic_revision",
-            "/cases/@name=historical_evaluation_must_refresh_before_authoring",
-            "/cases/@name=list_digest_is_not_revision"
+            "/cases/@case_id=active_row_supplies_exact_atomic_revision",
+            "/cases/@case_id=historical_evaluation_must_refresh_before_authoring",
+            "/cases/@case_id=list_digest_is_not_revision"
           ]
         },
         {
           "id": "stale_and_concurrent_cas",
           "requirement": "A stale basis writes nothing, and concurrent revoke and relinquish against one revision have exactly one winner.",
           "evidence": [
-            "/cases/@name=stale_revision_conflicts_without_write",
-            "/cases/@name=concurrent_revoke_and_relinquish_have_one_winner"
+            "/cases/@case_id=stale_revision_conflicts_without_write",
+            "/cases/@case_id=concurrent_revoke_and_relinquish_have_one_winner"
           ]
         },
         {
           "id": "reconfirmation_and_non_enumeration",
           "requirement": "A refreshed revision requires explicit reconfirmation, while unauthorized, missing and terminal targets expose no authorable row and remain indistinguishable.",
           "evidence": [
-            "/cases/@name=refresh_requires_explicit_reconfirmation",
-            "/cases/@name=unreadable_missing_and_terminal_are_non_enumerating"
+            "/cases/@case_id=refresh_requires_explicit_reconfirmation",
+            "/cases/@case_id=unreadable_missing_and_terminal_are_non_enumerating"
           ]
         }
       ]
@@ -41,6 +41,7 @@
   ],
   "cases": [
     {
+      "case_id": "active_row_supplies_exact_atomic_revision",
       "name": "active_row_supplies_exact_atomic_revision",
       "assertions": [
         "grant and revision are read from one durable capability_grant current state",
@@ -65,6 +66,7 @@
       }
     },
     {
+      "case_id": "historical_evaluation_must_refresh_before_authoring",
       "name": "historical_evaluation_must_refresh_before_authoring",
       "assertions": [
         "a query carrying at is evaluation-only and produces no authoring submission",
@@ -82,6 +84,7 @@
       }
     },
     {
+      "case_id": "list_digest_is_not_revision",
       "name": "list_digest_is_not_revision",
       "assertions": [
         "state_digest never substitutes for a missing CurrentRevision",
@@ -101,6 +104,7 @@
       }
     },
     {
+      "case_id": "stale_revision_conflicts_without_write",
       "name": "stale_revision_conflicts_without_write",
       "assertions": [
         "a stale exact revision returns cas_conflict with zero projection writes",
@@ -119,6 +123,7 @@
       }
     },
     {
+      "case_id": "concurrent_revoke_and_relinquish_have_one_winner",
       "name": "concurrent_revoke_and_relinquish_have_one_winner",
       "assertions": [
         "revoke and relinquish sharing one expected revision have exactly one successful commit",
@@ -136,6 +141,7 @@
       }
     },
     {
+      "case_id": "refresh_requires_explicit_reconfirmation",
       "name": "refresh_requires_explicit_reconfirmation",
       "assertions": [
         "a changed revision invalidates the earlier confirmation",
@@ -153,6 +159,7 @@
       }
     },
     {
+      "case_id": "unreadable_missing_and_terminal_are_non_enumerating",
       "name": "unreadable_missing_and_terminal_are_non_enumerating",
       "assertions": [
         "unauthorized missing revoked and relinquished targets expose no effective row",

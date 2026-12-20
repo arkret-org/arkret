@@ -13,6 +13,7 @@
   "description": "Moderator signals cannot authorize forced mute. Participants can mute themselves and authorized moderators can manage participation.",
   "cases": [
     {
+      "case_id": "moderator_mute_signal_does_not_control_media",
       "name": "moderator_mute_signal_does_not_control_media",
       "given": "an encrypted ak.call.signal mute_state frame decrypts to by=moderator and names a target leg",
       "action": "deliver it to an authorized receiving endpoint and request media permission",
@@ -24,6 +25,7 @@
       ]
     },
     {
+      "case_id": "self_mute_and_other_moderation_remain_open",
       "name": "self_mute_and_other_moderation_remain_open",
       "given": "an otherwise valid by=self mute_state and separately authorized kick, ban and end-for-all operations",
       "action": "apply their existing independent admission rules",

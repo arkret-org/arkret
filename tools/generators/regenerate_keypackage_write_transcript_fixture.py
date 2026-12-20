@@ -98,7 +98,7 @@ def batch_negatives(case: dict) -> list[dict]:
 
 def rebuild(document: dict) -> tuple[dict, list[str]]:
     changed: list[str] = []
-    human = next(c for c in document["cases"] if c["name"] == "upload_batch_required_fields")
+    human = next(c for c in document["cases"] if c["case_id"] == "upload_batch_required_fields")
     entries = human["unsigned_request"]["keypackages"]
     key = key_for_role(document, "human_device")[1]
     second = second_human_package(entries[0], key)

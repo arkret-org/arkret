@@ -183,6 +183,7 @@
   ],
   "schema_validation_cases": [
     {
+      "case_id": "mls_commit_item_with_welcomes_valid",
       "name": "mls_commit_item_with_welcomes_valid",
       "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/committed_event_submission",
       "expect_valid": true,
@@ -277,6 +278,7 @@
       }
     },
     {
+      "case_id": "item_without_welcomes_valid",
       "name": "item_without_welcomes_valid",
       "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/committed_event_submission",
       "expect_valid": true,
@@ -345,6 +347,7 @@
       }
     },
     {
+      "case_id": "replica_item_with_private_approval_rejected",
       "name": "replica_item_with_private_approval_rejected",
       "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/committed_event_submission",
       "expect_valid": false,
@@ -390,6 +393,7 @@
       "first_expected_error": "contains:should not be valid under"
     },
     {
+      "case_id": "non_commit_item_with_welcomes_rejected",
       "name": "non_commit_item_with_welcomes_rejected",
       "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/committed_event_submission",
       "expect_valid": false,
@@ -428,6 +432,7 @@
       "first_expected_error": "contains:'ak.mls.commit' was expected"
     },
     {
+      "case_id": "mls_commit_item_missing_genesis_ref_rejected",
       "name": "mls_commit_item_missing_genesis_ref_rejected",
       "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/committed_event_submission",
       "expect_valid": false,
@@ -441,6 +446,7 @@
       "first_expected_error": "contains:genesis_event_id"
     },
     {
+      "case_id": "non_commit_item_with_genesis_ref_rejected",
       "name": "non_commit_item_with_genesis_ref_rejected",
       "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/committed_event_submission",
       "expect_valid": false,
@@ -455,6 +461,7 @@
       "first_expected_error": "contains:genesis_event_id"
     },
     {
+      "case_id": "later_epoch_commit_with_immutable_genesis_ref_valid",
       "name": "later_epoch_commit_with_immutable_genesis_ref_valid",
       "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/committed_event_submission",
       "expect_valid": true,
@@ -493,6 +500,7 @@
       ]
     },
     {
+      "case_id": "mls_commit_item_with_empty_welcomes_rejected",
       "name": "mls_commit_item_with_empty_welcomes_rejected",
       "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/committed_event_submission",
       "expect_valid": false,

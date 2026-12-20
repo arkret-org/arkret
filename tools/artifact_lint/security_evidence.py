@@ -35,14 +35,19 @@ def _resolve_pointer(document: Any, pointer: str) -> Any:
     if not pointer.startswith("/"):
         return None
     current = document
+    parent = None
     for raw_token in pointer[1:].split("/"):
         token = raw_token.replace("~1", "/").replace("~0", "~")
         if isinstance(current, dict):
             if token not in current:
                 return None
+            parent = token
             current = current[token]
         elif isinstance(current, list):
             field, _, value = token.partition("=")
+            identity = {"cases": "@case_id", "variants": "@variant_id"}.get(parent)
+            if identity and field != identity:
+                return None
             if field not in {"@case_id", "@variant_id", "@name", "@vector_id", "@action", "@case"} or not value:
                 return None
             matches = [item for item in current if isinstance(item, dict) and item.get(field[1:]) == value]

@@ -108,7 +108,8 @@ sidebar:
 
 ```http
 POST {token_endpoint}
-Authorization: <device proof | bearer>
+Authorization: DPoP <session_grant>
+DPoP: <proof JWT>
 Content-Type: application/json
 ```
 
@@ -191,7 +192,7 @@ Content-Type: application/json
 
     固定 ASCII 域分隔 label 后接单字节 `0x00`，再接上述九字段的 RFC8785 JCS。`issuer_kid` 与完整 ActorId 均为签名承诺字段。media 为已签发的完整 `{audio,video,screen}` bool 对象；SFU／MCU roster entry MUST 显式携带相同三字段，不得省略、为 null 或扩大范围。接收方从完整身份 roster entry、compact binding 与 enclosing Call 重建全部九字段，任何字段替换均拒绝。
 
-- 调用者 device proof / bearer 有效，未 revoked。
+- 按已登记会话分支核验发送方证明及当前资格，高安全部署使用 Arkret-Session 与 client_session_pop。
 - Actor 在 `scope_ref` 拥有 `ak.call.join` capability；`desired_media` 不超过授权（`ak.call.screen_share` 等子 capability 检查）。
 - Realm policy 允许该 `focus_id`（即 focus 出现在当前 `ak.realm.media_service.foci[]` 中）。
 - 如果 `call_focus` 已存在 `session_focus`，请求的 `focus_id` 必须与其完全一致；不一致 MUST 返回 `focus_mismatch`。

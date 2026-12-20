@@ -16,6 +16,7 @@
   ],
   "cases": [
     {
+      "case_id": "keyframe_delta_and_direct_final_bind",
       "name": "keyframe_delta_and_direct_final_bind",
       "input": {
         "generator": {
@@ -35,6 +36,7 @@
       }
     },
     {
+      "case_id": "lost_delta_waits_for_self_healing_keyframe",
       "name": "lost_delta_waits_for_self_healing_keyframe",
       "input": {
         "generator": {
@@ -52,6 +54,7 @@
       }
     },
     {
+      "case_id": "attempt_activation_and_fork_freeze",
       "name": "attempt_activation_and_fork_freeze",
       "input": {
         "generator": {
@@ -68,6 +71,7 @@
       }
     },
     {
+      "case_id": "keyframe_schedule_and_truncation_limits",
       "name": "keyframe_schedule_and_truncation_limits",
       "input": {
         "generator": {
@@ -102,6 +106,7 @@
       }
     },
     {
+      "case_id": "reject_identity_scope_and_final_mismatch",
       "name": "reject_identity_scope_and_final_mismatch",
       "input": {
         "generator": {
@@ -126,6 +131,7 @@
       }
     },
     {
+      "case_id": "recipient_dual_action_authority_matrix",
       "name": "recipient_dual_action_authority_matrix",
       "vector_id": "ak.vector.signal.message_stream.v1",
       "input": {

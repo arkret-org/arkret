@@ -5,6 +5,7 @@
   },
   "schema_validation_cases": [
     {
+      "case_id": "local_and_remote_claim_share_closed_authorization_carrier",
       "name": "local_and_remote_claim_share_closed_authorization_carrier",
       "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_request_body",
       "expect_valid": true,
@@ -49,6 +50,7 @@
       }
     },
     {
+      "case_id": "claim_rejects_missing_service_binding",
       "name": "claim_rejects_missing_service_binding",
       "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_request_body",
       "expect_valid": false,
@@ -90,6 +92,7 @@
       }
     },
     {
+      "case_id": "claim_record_rejects_unreconstructible_upload_signature_echo",
       "name": "claim_record_rejects_unreconstructible_upload_signature_echo",
       "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackage_claim_record",
       "expect_valid": false,
@@ -158,12 +161,14 @@
       }
     },
     {
+      "case_id": "well_formed_unknown_keypackage_capability_is_structurally_preserved",
       "name": "well_formed_unknown_keypackage_capability_is_structurally_preserved",
       "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackage_capability_id",
       "expect_valid": true,
       "instance": "example.content.v1"
     },
     {
+      "case_id": "unowned_bare_keypackage_capability_is_rejected",
       "name": "unowned_bare_keypackage_capability_is_rejected",
       "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackage_capability_id",
       "expect_valid": false,
@@ -171,6 +176,7 @@
       "instance": "mls"
     },
     {
+      "case_id": "mls_welcome_delivery_valid",
       "name": "mls_welcome_delivery_valid",
       "schema_ref": "schemas/mls-welcome-delivery.schema.json",
       "expect_valid": true,
@@ -199,6 +205,7 @@
       }
     },
     {
+      "case_id": "mls_welcome_queue_branch_valid",
       "name": "mls_welcome_queue_branch_valid",
       "schema_ref": "schemas/account-subscribe-frame.schema.json#/$defs/recipient_delivery",
       "expect_valid": true,
@@ -230,6 +237,7 @@
       }
     },
     {
+      "case_id": "realm_peer_lookup_valid",
       "name": "realm_peer_lookup_valid",
       "schema_ref": "schemas/keys-operations.schema.json#/$defs/peer_keys_query_request_body",
       "expect_valid": true,
@@ -261,6 +269,7 @@
       }
     },
     {
+      "case_id": "realm_peer_lookup_requester_actor_id_null",
       "name": "realm_peer_lookup_requester_actor_id_null",
       "schema_ref": "schemas/keys-operations.schema.json#/$defs/peer_keys_query_request_body",
       "expect_valid": false,
@@ -287,6 +296,7 @@
       "first_expected_error": "contains:None is not valid under any of the given schemas"
     },
     {
+      "case_id": "realm_peer_lookup_requester_account_id_null",
       "name": "realm_peer_lookup_requester_account_id_null",
       "schema_ref": "schemas/keys-operations.schema.json#/$defs/peer_keys_query_request_body",
       "expect_valid": false,
@@ -320,6 +330,7 @@
       "first_expected_error": "contains:{'request_id': 'ak:request:01970000-0000-7000-8000-000000000061', 'requester_actor_id': {'kind': 'realm', 'realm_actor_id': {'realm_id': 'ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5', 'principal_id': 'ak:did_core:webvh:z6mkfixture'}}, 'purpose': 'mls_group_admission', 'relationship_basis': {'kind': 'realm_membership', 'realm_id': 'ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5'}, 'device_keys': [{'account_id': {'principal_id': 'ak:did_core:webvh:z6mkfixturebobexample', 'station_id': 'ak:did_core:webvh:z6mkfixturepsexample'}, 'device_ids': ['ak:device:0196419b-0000-7000-8000-000000000002']}], 'requester_account_id': None} is not valid under any of the given schemas"
     },
     {
+      "case_id": "realm_peer_lookup_missing",
       "name": "realm_peer_lookup_missing",
       "schema_ref": "schemas/keys-operations.schema.json#/$defs/peer_keys_query_request_body",
       "expect_valid": false,
@@ -345,6 +356,7 @@
       "first_expected_error": "contains:{'request_id': 'ak:request:01970000-0000-7000-8000-000000000061', 'purpose': 'mls_group_admission', 'relationship_basis': {'kind': 'realm_membership', 'realm_id': 'ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5'}, 'device_keys': [{'account_id': {'principal_id': 'ak:did_core:webvh:z6mkfixturebobexample', 'station_id': 'ak:did_core:webvh:z6mkfixturepsexample'}, 'device_ids': ['ak:device:0196419b-0000-7000-8000-000000000002']}]} is not valid under any of the given schemas"
     },
     {
+      "case_id": "realm_peer_lookup_mixed",
       "name": "realm_peer_lookup_mixed",
       "schema_ref": "schemas/keys-operations.schema.json#/$defs/peer_keys_query_request_body",
       "expect_valid": false,
@@ -381,6 +393,7 @@
       "first_expected_error": "contains:{'request_id': 'ak:request:01970000-0000-7000-8000-000000000061', 'requester_actor_id': {'kind': 'realm', 'realm_actor_id': {'realm_id': 'ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5', 'principal_id': 'ak:did_core:webvh:z6mkfixture'}}, 'purpose': 'mls_group_admission', 'relationship_basis': {'kind': 'realm_membership', 'realm_id': 'ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5'}, 'device_keys': [{'account_id': {'principal_id': 'ak:did_core:webvh:z6mkfixturebobexample', 'station_id': 'ak:did_core:webvh:z6mkfixturepsexample'}, 'device_ids': ['ak:device:0196419b-0000-7000-8000-000000000002']}], 'requester_account_id': {'principal_id': 'ak:did_core:webvh:z6mkfixture', 'station_id': 'ak:did_core:webvh:z6mkfixturepsexample'}} is not valid under any of the given schemas"
     },
     {
+      "case_id": "realm_peer_lookup_call_media",
       "name": "realm_peer_lookup_call_media",
       "schema_ref": "schemas/keys-operations.schema.json#/$defs/peer_keys_query_request_body",
       "expect_valid": false,
@@ -413,6 +426,7 @@
       "first_expected_error": "contains:'mls_group_admission' was expected"
     },
     {
+      "case_id": "realm_peer_lookup_e2ee_message_encryption",
       "name": "realm_peer_lookup_e2ee_message_encryption",
       "schema_ref": "schemas/keys-operations.schema.json#/$defs/peer_keys_query_request_body",
       "expect_valid": false,
@@ -445,6 +459,7 @@
       "first_expected_error": "contains:'mls_group_admission' was expected"
     },
     {
+      "case_id": "realm_peer_lookup_contact",
       "name": "realm_peer_lookup_contact",
       "schema_ref": "schemas/keys-operations.schema.json#/$defs/peer_keys_query_request_body",
       "expect_valid": false,
@@ -476,6 +491,7 @@
       "first_expected_error": "contains:'realm_membership' was expected"
     },
     {
+      "case_id": "realm_peer_lookup_account_impersonation",
       "name": "realm_peer_lookup_account_impersonation",
       "schema_ref": "schemas/keys-operations.schema.json#/$defs/peer_keys_query_request_body",
       "expect_valid": false,
@@ -508,6 +524,7 @@
       "first_expected_error": "contains:'realm' was expected"
     },
     {
+      "case_id": "realm_peer_lookup_service_impersonation",
       "name": "realm_peer_lookup_service_impersonation",
       "schema_ref": "schemas/keys-operations.schema.json#/$defs/peer_keys_query_request_body",
       "expect_valid": false,
@@ -537,6 +554,7 @@
       "first_expected_error": "contains:'realm' was expected"
     },
     {
+      "case_id": "realm_peer_lookup_outcome",
       "name": "realm_peer_lookup_outcome",
       "schema_ref": "schemas/keys-operations.schema.json#/$defs/peer_keys_query_response_body",
       "expect_valid": true,
@@ -553,6 +571,7 @@
       }
     },
     {
+      "case_id": "realm_peer_lookup_outcome_mixed",
       "name": "realm_peer_lookup_outcome_mixed",
       "schema_ref": "schemas/keys-operations.schema.json#/$defs/peer_keys_query_response_body",
       "expect_valid": false,
@@ -651,56 +670,56 @@
           "id": "both_authorization_layers_are_mandatory",
           "requirement": "A peer KeyPackage claim requires both the participant authorization and the outer service authorization; either one missing or invalid fails closed, and the device and Agent signer-evidence branches are an exact XOR that cannot fall back to one another.",
           "evidence": [
-            "/cases/@name=peer_claim_double_authorization_privacy"
+            "/cases/@case_id=peer_claim_double_authorization_privacy"
           ]
         },
         {
           "id": "participant_signature_binds_the_request_and_the_destination",
           "requirement": "The participant signature binds the exact unsigned request together with the source and destination service identity, so a valid authorization cannot be forwarded to another destination or deployment.",
           "evidence": [
-            "/cases/@name=peer_claim_double_authorization_privacy"
+            "/cases/@case_id=peer_claim_double_authorization_privacy"
           ]
         },
         {
           "id": "destination_enforces_its_own_gates_and_leaks_no_inventory",
           "requirement": "The destination independently enforces both directional Contact heads and scopes, the capability gate and the requester authority without consulting Consent, and business failures expose neither target inventory nor per-device reasons while leaving KeyPackage state unchanged.",
           "evidence": [
-            "/cases/@name=peer_claim_double_authorization_privacy"
+            "/cases/@case_id=peer_claim_double_authorization_privacy"
           ]
         },
         {
           "id": "claim_binds_the_authorization_event_id_of_its_closed_branch",
           "requirement": "Every claim record carries the accepted authorization Event id of its own closed branch as an exact XOR of the device and Agent forms; a record with neither, with both, or naming another accepted Event is rejected.",
           "evidence": [
-            "/cases/@name=peer_claim_response_verification_before_install"
+            "/cases/@case_id=peer_claim_response_verification_before_install"
           ]
         },
         {
           "id": "producer_proof_is_independently_verifiable_and_portable",
           "requirement": "The unique producer proof is verifiable from the authorization Event envelope and its portable signer evidence alone; a proof that can only be checked by replaying the producer's control history, or whose signer evidence resolves to a superseded key, does not satisfy the requirement.",
           "evidence": [
-            "/cases/@name=peer_claim_response_verification_before_install"
+            "/cases/@case_id=peer_claim_response_verification_before_install"
           ]
         },
         {
           "id": "destination_receipt_covers_the_exact_claim_bytes",
           "requirement": "The destination-signed claim_receipt is verified over the claim bytes the requester recomputes rather than over any reserialization carried in the response, and its claim_request_id is the request's own value.",
           "evidence": [
-            "/cases/@name=peer_claim_response_verification_before_install"
+            "/cases/@case_id=peer_claim_response_verification_before_install"
           ]
         },
         {
           "id": "requester_verifies_before_installing_or_authoring_a_welcome",
           "requirement": "The requester checks the device-branch signer through the peer directory attestation (or the Agent-branch signer through its Agent signer evidence), the claim receipt, the KeyPackage signature and every selector before installing a KeyPackage or authoring a Welcome, and any single mismatch blocks both.",
           "evidence": [
-            "/cases/@name=peer_claim_response_verification_before_install"
+            "/cases/@case_id=peer_claim_response_verification_before_install"
           ]
         },
         {
           "id": "wire_carries_no_signer_evidence_sidecar",
           "requirement": "The wire carries no PCR, control-history, device or Agent signer-evidence sidecar, and an external verifier never replays PCR genesis, StreamCommits or complete control history.",
           "evidence": [
-            "/cases/@name=peer_claim_response_verification_before_install"
+            "/cases/@case_id=peer_claim_response_verification_before_install"
           ]
         }
       ]
@@ -713,35 +732,35 @@
           "id": "keypackage_digest_is_recomputed_before_decrypt",
           "requirement": "The signed MlsWelcomeDelivery keypackage_claim_id resolves the exact durable claim record; the recipient recomputes the KeyPackage digest from those claimed bytes before decrypting. The delivery has no duplicated digest or Event payload.",
           "evidence": [
-            "/cases/@name=welcome_keypackage_hash"
+            "/cases/@case_id=welcome_keypackage_hash"
           ]
         },
         {
           "id": "capabilities_digest_mismatch_rejects_before_decrypt",
           "requirement": "The recipient checks the signed LeafNode capability set in the exact claimed KeyPackage against group requirements before decrypting; a mismatch is rejected without relying on a duplicated Welcome capability digest.",
           "evidence": [
-            "/cases/@name=welcome_capabilities_digest_mismatch"
+            "/cases/@case_id=welcome_capabilities_digest_mismatch"
           ]
         },
         {
           "id": "welcome_matches_the_accepted_winning_add_commit",
           "requirement": "The recipient runtime checks the accepted winning Add Commit for that Welcome on the same accepted Genesis lineage; a Welcome with no accepted Add Commit, one matching a losing Commit of the same epoch, or one whose Commit was accepted on another lineage is rejected.",
           "evidence": [
-            "/cases/@name=welcome_add_commit_and_claim_record_binding"
+            "/cases/@case_id=welcome_add_commit_and_claim_record_binding"
           ]
         },
         {
           "id": "five_way_binding_resolves_against_one_claim_record",
           "requirement": "The signed delivery, durable claim ledger and accepted winning Add Commit agree on requester, recipient endpoint, KeyPackage claim, group and epoch; a mismatch or unverified local cache entry rejects before decrypting.",
           "evidence": [
-            "/cases/@name=welcome_add_commit_and_claim_record_binding"
+            "/cases/@case_id=welcome_add_commit_and_claim_record_binding"
           ]
         },
         {
           "id": "claim_is_consumed_only_after_durable_group_state",
           "requirement": "The original claim is consumed only after the Welcome is processed and the group state is durably stored; a failed durable store produces no recipient receipt, the peer surface offers no consume proxy, and an indeterminate result is recovered by replaying the same signed request rather than by rotating the claim identity or claiming a replacement in parallel.",
           "evidence": [
-            "/cases/@name=welcome_consume_only_after_durable_group_state"
+            "/cases/@case_id=welcome_consume_only_after_durable_group_state"
           ]
         }
       ]
@@ -754,28 +773,28 @@
           "id": "only_registered_active_ciphersuites_reach_wire",
           "requirement": "Only an active mls-ciphersuite-registry row reaches KeyPackage or Commit wire; unknown and reserved rows are rejected without a state change.",
           "evidence": [
-            "/cases/@name=mls_keypackage_actor_and_ciphersuite_closure"
+            "/cases/@case_id=mls_keypackage_actor_and_ciphersuite_closure"
           ]
         },
         {
           "id": "publish_claim_and_commit_each_reject_unsupported_suites",
           "requirement": "Publish, claim and Commit submission independently reject an unregistered or inactive ciphersuite with no partial write.",
           "evidence": [
-            "/cases/@name=mls_keypackage_actor_and_ciphersuite_closure"
+            "/cases/@case_id=mls_keypackage_actor_and_ciphersuite_closure"
           ]
         },
         {
           "id": "no_try_many_or_local_suite_rewrite",
           "requirement": "A receiver neither tries a sequence until one suite succeeds nor rewrites a foreign suite identifier into the active identifier.",
           "evidence": [
-            "/cases/@name=mls_keypackage_actor_and_ciphersuite_closure"
+            "/cases/@case_id=mls_keypackage_actor_and_ciphersuite_closure"
           ]
         },
         {
           "id": "complete_actor_id_is_preserved_in_every_identity_carrier",
           "requirement": "The claim, Welcome delivery and RFC 9420 BasicCredential preserve the same complete ActorId rather than a principal, DID, device id or handle projection.",
           "evidence": [
-            "/cases/@name=mls_keypackage_actor_and_ciphersuite_closure"
+            "/cases/@case_id=mls_keypackage_actor_and_ciphersuite_closure"
           ]
         }
       ]
@@ -783,6 +802,7 @@
   ],
   "cases": [
     {
+      "case_id": "group_capability_floor",
       "name": "group_capability_floor",
       "vector_id": "ak.vector.keypackage.group_capability_floor.v1",
       "kind": "mls_leaf_and_group_context_capability_floor",
@@ -884,6 +904,7 @@
       ]
     },
     {
+      "case_id": "exhaustion_claim_limits",
       "name": "exhaustion_claim_limits",
       "vector_id": "ak.vector.keypackage.exhaustion_claim_limits.v1",
       "kind": "claim_pool_limits",
@@ -945,6 +966,7 @@
       }
     },
     {
+      "case_id": "last_resort_claim_and_reuse",
       "name": "last_resort_claim_and_reuse",
       "vector_id": "ak.vector.keypackage.last_resort_claim_and_reuse.v1",
       "kind": "last_resort_claim_reuse",
@@ -981,6 +1003,7 @@
       }
     },
     {
+      "case_id": "last_resort_forced_rotation",
       "name": "last_resort_forced_rotation",
       "vector_id": "ak.vector.keypackage.last_resort_forced_rotation.v1",
       "kind": "last_resort_rotation",
@@ -1008,6 +1031,7 @@
       ]
     },
     {
+      "case_id": "last_resort_affinity_and_optionality",
       "name": "last_resort_affinity_and_optionality",
       "vector_id": "ak.vector.keypackage.last_resort_affinity_and_optionality.v1",
       "kind": "last_resort_affinity_optionality",
@@ -1036,6 +1060,7 @@
       ]
     },
     {
+      "case_id": "peer_claim_atomic_idempotency",
       "name": "peer_claim_atomic_idempotency",
       "vector_id": "ak.vector.keypackage.peer_claim_atomic_idempotency.v1",
       "kind": "peer_claim_linearization_and_recovery",
@@ -1072,6 +1097,7 @@
       ]
     },
     {
+      "case_id": "self_claim_authorization_idempotency",
       "name": "self_claim_authorization_idempotency",
       "vector_id": "ak.vector.keypackage.self_claim_authorization_idempotency.v1",
       "kind": "unified_local_claim_authorization_and_linearization",
@@ -1146,6 +1172,7 @@
       ]
     },
     {
+      "case_id": "peer_claim_double_authorization_privacy",
       "name": "peer_claim_double_authorization_privacy",
       "vector_id": "ak.vector.keypackage.peer_claim_double_authorization_privacy.v1",
       "kind": "peer_claim_authorization_and_anti_enumeration",
@@ -1206,6 +1233,7 @@
       }
     },
     {
+      "case_id": "welcome_keypackage_hash",
       "name": "welcome_keypackage_hash",
       "vector_id": "ak.vector.mls.welcome_keypackage_hash.v1",
       "kind": "welcome_delivery_claim_ledger_binding",
@@ -1249,6 +1277,7 @@
       ]
     },
     {
+      "case_id": "welcome_capabilities_digest_mismatch",
       "name": "welcome_capabilities_digest_mismatch",
       "vector_id": "ak.vector.mls.welcome_keypackage_hash.v1",
       "kind": "welcome_claimed_leaf_capability_binding",
@@ -1270,6 +1299,7 @@
       ]
     },
     {
+      "case_id": "last_resort_expiry_blocks_new_claim_not_old_decryption",
       "name": "last_resort_expiry_blocks_new_claim_not_old_decryption",
       "vector_id": "ak.vector.keypackage.last_resort_forced_rotation.v1",
       "kind": "last_resort_expiry_security",
@@ -1291,6 +1321,7 @@
       ]
     },
     {
+      "case_id": "peer_claim_response_verification_before_install",
       "name": "peer_claim_response_verification_before_install",
       "vector_id": "ak.vector.keypackage.peer_claim_double_authorization_privacy.v1",
       "kind": "peer_claim_requester_side_response_verification",
@@ -1369,6 +1400,7 @@
       }
     },
     {
+      "case_id": "welcome_add_commit_and_claim_record_binding",
       "name": "welcome_add_commit_and_claim_record_binding",
       "vector_id": "ak.vector.mls.welcome_keypackage_hash.v1",
       "kind": "welcome_accepted_lineage_and_claim_record_binding",
@@ -1442,6 +1474,7 @@
       }
     },
     {
+      "case_id": "welcome_consume_only_after_durable_group_state",
       "name": "welcome_consume_only_after_durable_group_state",
       "vector_id": "ak.vector.mls.welcome_keypackage_hash.v1",
       "kind": "welcome_consume_ordering",
@@ -1476,6 +1509,7 @@
       ]
     },
     {
+      "case_id": "mls_keypackage_actor_and_ciphersuite_closure",
       "name": "mls_keypackage_actor_and_ciphersuite_closure",
       "vector_id": "ak.vector.mls.keypackage_actor_and_ciphersuite_closure.v1",
       "kind": "keypackage_actor_and_ciphersuite_policy",

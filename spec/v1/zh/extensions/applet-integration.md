@@ -108,7 +108,7 @@ Actor 是不同 actor，生命周期与治理路径完全分离：
 | 创建路径 | 主人设备生成 did:key 出生锚，先提交主人 PCR 的 `ak.agent.provision`，再提交绑定同一出生承诺的 Agent PCR genesis。genesis 接纳后才可见。首次 key 授权、Profile 与其他业务子状态分别提交。 | 安装后，Service 原签 `ak.realm.actor.create` 建立 Bot，候选主体独立证明持钥。轻量 Ghost 由 `ak.realm.ghost.create` 建立，仅绑定外部 tuple，不建立个人 Device 或 PCR。 |
 | Actor Profile `actor_kind` | `agent` | Bot 为 `bot`。轻量 Ghost 使用创建资料及后续资料更新，不建立独立 Realm Actor Profile。 |
 | `accountable_principal_ids` | 指向 controller principal，显式 `ak.identity.accountability_grant` | Realm Profile 不得携此字段。按各自创建原件及当前管理关系核验，不使用账号 accountability grant。 |
-| Runtime credential | Runtime 本地生成 key 并出具目标绑定 PoP；主人设备通过 `ak.self.events.command.submit.v1` 原签并提交 `ak.agent.key.authorize` | 管理调用使用 Service 签名。Bot 使用独立控制方法和 Device，轻量 Ghost 由受管桥接网关代发，widget 另用 §17 的 scoped token。 |
+| Runtime credential | Runtime 本地生成 key 并出具目标绑定 PoP；主人设备通过 `ak.self.events.command.submit.v1` 原签并提交 `ak.agent.key.authorize` | 管理调用使用 Service 签名。Bot 使用独立控制方法和 Device，轻量 Ghost 由受管桥接网关代发，widget 另用 §17 的 宿主代理授权。 |
 | Session 路径 | `POST /_arkret/gate/account/session-grants` + `proof.proof_kind="agent_key_proof"` | Realm Bot、桥接网关与 Ghost 均无 SessionGrant，不借普通 Account 或个人 Agent 登录；Service、control 与 Device 凭据互斥，各按实际操作验独立权限，业务仍核当前安装、grant、双 gate 与 Device generation |
 | 撤销 | 经 `ak.self.events.command.submit.v1` 提交 `ak.agent.pause` / 单一 `ak.agent.deactivate` lifecycle Event；terminal parent gate 使 child authority ineffective，cleanup 非前置 | 安装／业务 grant 撤销阻断对应 scope 的新业务；owner／governance gate、Device 撤销、代次重置与独立恢复许可分别执行；不因卸载抹掉身份或历史，也不隐式恢复业务 |
 | Realm policy | Realm policy MUST 单独允许 Agent（`ak.profile.agent_provisioning.v1`） | Realm policy MUST 单独允许 Applet base Bot-only（`ak.profile.applet_service.v1`）；Ghost Actor / portal bridge 需额外声明 `ak.profile.applet_bridge.v1` |
@@ -1002,7 +1002,7 @@ Applet v1 conformance 按 profile 继承拆分。实现声明某 profile 时 MUS
 
 `ak.profile.applet_e2ee_join.v1` 继承 `ak.profile.applet_service.v1`，并且 MUST 额外测试独立 E2EE join authorization、MLS roster applet-managed 标记以及 `applet_e2ee_join_unauthorized`。
 
-`ak.profile.applet_widget.v1` 继承 `ak.profile.applet_service.v1`，并且 MUST 额外测试 widget origin isolation、CSP、scoped token、consent 以及 host session / device-key 不披露。
+`ak.profile.applet_widget.v1` 继承 `ak.profile.applet_service.v1`，并且 MUST 额外测试 widget origin isolation、CSP、宿主代理授权、consent 以及 host session / device-key 不披露。
 
 ## 16. v1 互操作要求
 
@@ -1024,17 +1024,18 @@ Applet v1 conformance 按 profile 继承拆分。实现声明某 profile 时 MUS
 
 | 字段 | 类型 | 必填 | 说明与约束 |
 | --- | --- | --- | --- |
+| `schema` | string | required | 固定 ak.schema.applet_widget_declaration.v1。 |
 | `widget_origin` | `string`（origin） | required | Widget 内容来源 origin（scheme + host + port）。host 客户端 MUST 在隔离 origin（iframe sandbox 或等价机制）内加载 widget，MUST NOT 在 host 客户端自身 origin 下执行 widget 代码。**出站目标校验（normative）**：`widget_origin` 的 scheme MUST 为 `https`（本地开发例外须 deployment policy 显式声明），且 host 客户端在加载前 MUST 对其 host 执行 [`../sync/api-conventions.md` §11.2](../sync/api-conventions.md) 的出站网络目标策略——命中 loopback / private / link-local / cloud-metadata（如 `169.254.169.254`）等禁止地址类别时 MUST NOT 加载该 widget。否则恶意 applet 可把 `widget_origin` 指向内网 / metadata 端点，借用户浏览器发起 client-side SSRF（内网存活探测、计时侧信道）。 |
 | `csp` | `string` | required | 适用于 widget 文档的 Content-Security-Policy。host 客户端 MUST 强制该 CSP，并 MUST NOT 放宽到允许 widget 访问 host 客户端的 DOM、storage 或 session。 |
-| `token_scope` | `object` | required | Widget 可用 token 的 capability scope（action / resource selector / realm_ids / expiry）。该 token MUST 是为 widget 单独签发的 scoped token，scope MUST NOT 超出本字段声明的范围。 |
+| `token_scope` | `object` | required | 宿主本地代理上限，约束动作、资源选择器、Realm 和最长期限。 |
 | `consent_required` | `boolean` | required | 是否需要在加载前向用户展示 consent / capability 摘要。 |
 
 约束（normative）：
 
 - **Origin 隔离**：widget MUST 在与 host 客户端隔离的 origin 中运行；host 客户端 MUST NOT 把自身 origin 的 cookie、localStorage、IndexedDB 或 in-memory session 暴露给 widget。
-- **Token scoping**：host 客户端 MUST NOT 把 Arkret 用户的 session token 或 device key 传给 widget；widget 只能拿到为其单独签发、scope 收敛到 `token_scope` 的短期 capability token，且该 token MUST NOT 超出 widget 声明的 scope。
+- Widget 仅可通过隔离的宿主消息通道请求动作。不得交付用户会话、设备钥或独立 Widget HTTP 凭据。服务端不签发 Widget Token。
 - **History 读取不可越权**：widget MUST NOT 通过任何接口读取超出其 capability scope 的 Event history；host 客户端 MUST 以 widget 的 scoped capability 为准做 history 访问授权，未授权范围 MUST 拒绝。
-- **写入同样不可越权（防 confused-deputy）**：所有经 widget scoped token 发起的调用——无论 read 还是 write——node / host MUST 以该 scoped capability 授权，MUST NOT 回退到 host 用户的 full session 权限。任何经 widget scoped token 的 Event submit / 副作用写入，其授权范围 MUST 受 `token_scope` 约束并 MUST NOT 超出；若写入路径回退到 host 用户 full session，widget 即可借宿主越权写入，构成 confused-deputy，MUST 拒绝。
+- 宿主每次代发读写前均 MUST 核对来源、`token_scope` 与当前用户同意的交集。超范围、超时、撤回、停用或卸载均在本地拒绝，不发网络请求。通过检查后宿主使用常规会话，服务端继续校验正常权限。
 - **Consent**：`consent_required=true` 时，host 客户端 MUST 在加载 widget 前向用户展示其 origin 与请求 scope，未获 consent MUST NOT 加载。
 
 普通成员对已获准读取的 Applet 代发 Event，MUST 使用原 StreamCommit 绑定的最小 Service 历史验签投影，合同见 sync/authority-commit-log.md。该只读投影只服务 exact Event 验签，不授予 runtime completion、私有创建／问责记录或整段历史读取权；current 安装状态变化不替代原 accepted fact。

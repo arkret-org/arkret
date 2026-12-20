@@ -3216,7 +3216,7 @@
         "revision",
         "value"
       ],
-      "description": "Registered projection of one Policy document. models/governance-objects.md section 3.2: ak.policy.set is the only writer, its payload is {policy_id, value} for ordinary Policy/RecoveryPolicy, and {policy_id, expected_commit_id, value} for Agent/Applet management Policy with exact nullable CAS; value.schema selects the Policy or RecoveryPolicy family and semantic admission requires the outer policy_id to equal the document's own id verbatim. rules[] is a required non-empty member OF this value and the whole priority / default_effect evaluation of that section runs over it, so a rule is never a subject of its own. The separate ak.policy.rule Event kind that used to assert one rule at a time is deleted: it carried no policy_id, so its rule_id named nothing resolvable, and rule editing submits the whole authorized Policy document through ak.policy.set.",
+      "description": "Registered projection of one Policy document. models/governance-objects.md section 3.2: ak.policy.set is the only writer, its payload includes policy_id, value and recovery_policy_certificate when required for RecoveryPolicy, and {policy_id, expected_commit_id, value} for Agent/Applet management Policy with exact nullable CAS; value.schema selects the Policy or RecoveryPolicy family and semantic admission requires the outer policy_id to equal the document's own id verbatim. rules[] is a required non-empty member OF this value and the whole priority / default_effect evaluation of that section runs over it, so a rule is never a subject of its own. The separate ak.policy.rule Event kind that used to assert one rule at a time is deleted: it carried no policy_id, so its rule_id named nothing resolvable, and rule editing submits the whole authorized Policy document through ak.policy.set.",
       "properties": {
         "selector": {
           "type": "object",
@@ -5662,6 +5662,9 @@
         "stage_changed_at": {
           "$ref": "./strand.schema.json#/properties/stage_changed_at"
         },
+        "synthesis_revision": {
+          "$ref": "./strand.schema.json#/properties/synthesis_revision"
+        },
         "created_by": {
           "$ref": "./strand.schema.json#/properties/created_by"
         },
@@ -5673,9 +5676,6 @@
         },
         "updated_at": {
           "$ref": "./strand.schema.json#/properties/updated_at"
-        },
-        "synthesis_revision": {
-          "$ref": "./strand.schema.json#/properties/synthesis_revision"
         }
       },
       "additionalProperties": false,
@@ -5770,11 +5770,11 @@
         "subject",
         "actions",
         "resources",
-        "issued_at",
         "status",
         "issuer_authority_refs",
         "authority_depth",
-        "authority_root_ref"
+        "authority_root_ref",
+        "issued_at"
       ],
       "properties": {
         "realm_id": {
@@ -5795,11 +5795,20 @@
         "constraints": {
           "$ref": "./capability-grant.schema.json#/properties/constraints"
         },
-        "issued_at": {
-          "$ref": "./capability-grant.schema.json#/properties/issued_at"
-        },
         "status": {
           "$ref": "./capability-grant.schema.json#/properties/status"
+        },
+        "issuer_authority_refs": {
+          "$ref": "./capability-grant.schema.json#/properties/issuer_authority_refs"
+        },
+        "authority_depth": {
+          "$ref": "./capability-grant.schema.json#/properties/authority_depth"
+        },
+        "authority_root_ref": {
+          "$ref": "./capability-grant.schema.json#/properties/authority_root_ref"
+        },
+        "issued_at": {
+          "$ref": "./capability-grant.schema.json#/properties/issued_at"
         },
         "updated_by": {
           "$ref": "./capability-grant.schema.json#/properties/updated_by"
@@ -5812,15 +5821,6 @@
         },
         "revoked_at": {
           "$ref": "./capability-grant.schema.json#/properties/revoked_at"
-        },
-        "issuer_authority_refs": {
-          "$ref": "./capability-grant.schema.json#/properties/issuer_authority_refs"
-        },
-        "authority_depth": {
-          "$ref": "./capability-grant.schema.json#/properties/authority_depth"
-        },
-        "authority_root_ref": {
-          "$ref": "./capability-grant.schema.json#/properties/authority_root_ref"
         }
       },
       "additionalProperties": false,
@@ -6033,6 +6033,9 @@
         "realm_id": {
           "$ref": "./actor-profile.schema.json#/properties/realm_id"
         },
+        "actor_id": {
+          "$ref": "./actor-profile.schema.json#/properties/actor_id"
+        },
         "principal_id": {
           "$ref": "./actor-profile.schema.json#/properties/principal_id"
         },
@@ -6068,9 +6071,6 @@
         },
         "updated_at": {
           "$ref": "./actor-profile.schema.json#/properties/updated_at"
-        },
-        "actor_id": {
-          "$ref": "./actor-profile.schema.json#/properties/actor_id"
         }
       },
       "additionalProperties": false
@@ -6078,11 +6078,11 @@
     "sidecar_context_state_value": {
       "type": "object",
       "required": [
-        "version"
+        "revision"
       ],
       "properties": {
-        "version": {
-          "$ref": "./event-payload.schema.json#/$defs/sidecar_context_attach_payload/properties/version"
+        "revision": {
+          "$ref": "./event-payload.schema.json#/$defs/sidecar_context_attach_payload/properties/revision"
         },
         "predecessor_event_id": {
           "$ref": "./event-payload.schema.json#/$defs/sidecar_context_attach_payload/properties/predecessor_event_id"
@@ -6095,9 +6095,9 @@
       "required": [
         "source_realm_id",
         "controller_account_id",
+        "encryption_mode",
         "state",
-        "created_at",
-        "encryption_mode"
+        "created_at"
       ],
       "properties": {
         "source_realm_id": {
@@ -6105,6 +6105,9 @@
         },
         "controller_account_id": {
           "$ref": "./sidecar.schema.json#/properties/controller_account_id"
+        },
+        "encryption_mode": {
+          "$ref": "./sidecar.schema.json#/properties/encryption_mode"
         },
         "state": {
           "$ref": "./sidecar.schema.json#/properties/state"
@@ -6117,9 +6120,6 @@
         },
         "updated_at": {
           "$ref": "./sidecar.schema.json#/properties/updated_at"
-        },
-        "encryption_mode": {
-          "$ref": "./sidecar.schema.json#/properties/encryption_mode"
         }
       },
       "additionalProperties": false
@@ -6261,9 +6261,9 @@
         "policy_revision",
         "supersedes_id",
         "trust_domain",
+        "methods",
         "issued_at",
-        "signature_proof",
-        "methods"
+        "signature_proof"
       ],
       "properties": {
         "account_id": {
@@ -6281,6 +6281,9 @@
         "cooldown_ms": {
           "$ref": "./recovery-policy.schema.json#/properties/cooldown_ms"
         },
+        "methods": {
+          "$ref": "./recovery-policy.schema.json#/properties/methods"
+        },
         "issued_at": {
           "$ref": "./recovery-policy.schema.json#/properties/issued_at"
         },
@@ -6292,9 +6295,6 @@
         },
         "signature_proof": {
           "$ref": "./recovery-policy.schema.json#/properties/signature_proof"
-        },
-        "methods": {
-          "$ref": "./recovery-policy.schema.json#/properties/methods"
         }
       },
       "additionalProperties": false,

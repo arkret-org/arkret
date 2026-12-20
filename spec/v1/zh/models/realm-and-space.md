@@ -108,15 +108,19 @@ Schema id: `ak.schema.realm.v1`
 | `trust_domain` | yes | `id:trust_domain` | create-locked；必须匹配部署 `ServiceDescribe.trust_domain` 与 Realm receive context。 | 跨 deployment replay boundary。 |
 | `owning_organization_ids` | no | `array<did_core_id>` | 每项是 Organization Principal 的稳定身份；仅是 create/update 中的声明或投影，已验证归属必须有 active `ak.realm.organization`。 | 官方或治理组织。 |
 | `schema_refs` | yes | `array<string>` | reducer 初始化；MUST 始终包含核心 schema `ak.schema.realm.v1`，其余成员只允许已注册 `ak.schema.*.vN`。 | 当前激活 schema 集合；唯一作者入口是 `ak.realm.schema` 的完整替换。**不承载结构角色**，也不是通用 conformance / policy profile 激活面。 |
+| `fields` | no | object | 遵循 schema_refs | 扩展业务字段。 |
 | `policy_id` | no | `id:policy` | reducer 派生。 | 当前 Realm access policy 引用。 |
+| `preview_policy_id` | no | `id:policy` | reducer 派生或投影字段；canonical 写入路径为 `ak.realm.preview_policy`。 | 加入前 / token-scoped preview 的 policy 引用或摘要。 |
+| `default_strand_id` | no | StrandId | 派生 | 默认 Strand。 |
 | `default_discoverability` | yes | `enum(public, listed, restricted, unlisted, invite_only, secret)` | reducer 派生。 | 默认可发现性。 |
 | `default_join_rule` | yes | `enum(public, invite, knock, restricted, knock_restricted, closed)` | reducer 派生。 | 默认加入规则。 |
 | `history_access` | yes | `enum(since_join, all_history_for_current_members)` | reducer 派生且在任一时点恰有一个 current 值；accepted MLS Genesis支持两种值，历史按原Actor floor及授权材料读取。 | scope-local 历史访问策略。 |
 | `encryption_backup_policy` | yes | registered strategy id | create-locked；从genesis `initial_encryption_backup_policy`投影。 | 内容备份／恢复策略，独立于消息encryption_scheme。 |
-| `preview_policy_id` | no | `id:policy` | reducer 派生或投影字段；canonical 写入路径为 `ak.realm.preview_policy`。 | 加入前 / token-scoped preview 的 policy 引用或摘要。 |
-| `federation_policy` | no | `enum(open, restricted, closed, quarantine)` | reducer 派生。 | 联邦策略。 |
 | `governance_station_id` | yes | `did_core_id` | genesis 固定 generation 0；仅具备交接资格的 materialized Realm 由连续 handoff chain 派生当前值；Direct Conversation 永久保持 genesis Station 与 generation 0。 | 当前治理 Station；该 Station 为本 Realm 签发 StreamCommit，Sidecar 固定为主人 H。 |
+| `agent_participation` | no | object | 只能收紧上限 | Agent 参与权限。 |
+| `federation_policy` | no | `enum(open, restricted, closed, quarantine)` | reducer 派生。 | 联邦策略。 |
 | `max_authority_lifetime_ms` | no | `integer` | 默认 24h；用于 [`capabilities.md` §10.1](../authz/capabilities.md) 无有限上界来源本次签发 required-finite child 时的最大 TTL；finite parent 的原上界保持不变。effective 值取 Realm 字段与任何 grant / policy / deployment / profile 更短窗口的最小值。 | 委托防滚动续期窗口。 |
+| `retention_policy_id` | no | PolicyId | 同域引用 | 保留策略。 |
 | `avatar_blob_ref` | no | `id:blob` | 必须满足 media auth。 | 图标 Blob。 |
 | `created_by` | yes | `ActorId` | 必须是 create event 授权主体。 | 创建 Actor。 |
 | `created_at` | yes | `timestamp` |  | 创建时间。 |
@@ -774,3 +778,5 @@ Group 不是资源容器，也不是安全边界。Group 是 principal / actor �
 Applet业务下放按[managed-governance §4](../authz/managed-governance.md#4-applet-授权来源与持续上界)执行。
 
 Realm genesis的必填initial_encryption_backup_policy参与原Event ID preimage；当前策略及未来登记／未知拒绝规则见[可恢复内容 §1](../crypto-media/content-history.md#1-两个独立选择器)。profile／policy bundle／generic patch不得写该create-locked字段。
+
+MLS 激活后，Space 创建或替换用户元数据须使用 `encrypted_metadata`，禁止同时提交明文 `title`、`summary`、`labels` 或用户自定义 `fields`。列表公开 WIP 策略仍只允许 Schema 登记的结构字段，不能作为空对象或自定义元数据的替代通道。仅更新排序或结构时保留原密文，无须重加密。

@@ -8,6 +8,7 @@
   ],
   "cases": [
     {
+      "case_id": "describe_supported",
       "name": "describe_supported",
       "covers_decision_points": [
         "AK-SDK-024/the_bootstrap_discriminator_is_consumed_before_any_typed_claim"
@@ -22,6 +23,7 @@
       }
     },
     {
+      "case_id": "applet_ping_supported",
       "name": "applet_ping_supported",
       "covers_decision_points": [
         "AK-SDK-024/the_bootstrap_discriminator_is_consumed_before_any_typed_claim"
@@ -36,6 +38,7 @@
       }
     },
     {
+      "case_id": "describe_unsupported",
       "name": "describe_unsupported",
       "covers_decision_points": [
         "AK-SDK-024/the_bootstrap_discriminator_is_consumed_before_any_typed_claim",
@@ -57,6 +60,7 @@
       }
     },
     {
+      "case_id": "applet_ping_unsupported",
       "name": "applet_ping_unsupported",
       "covers_decision_points": [
         "AK-SDK-024/the_bootstrap_discriminator_is_consumed_before_any_typed_claim",
@@ -72,6 +76,7 @@
       }
     },
     {
+      "case_id": "describe_missing",
       "name": "describe_missing",
       "covers_decision_points": [
         "AK-SDK-024/the_bootstrap_discriminator_is_consumed_before_any_typed_claim",
@@ -86,6 +91,7 @@
       }
     },
     {
+      "case_id": "applet_ping_non_string",
       "name": "applet_ping_non_string",
       "covers_decision_points": [
         "AK-SDK-024/the_bootstrap_discriminator_is_consumed_before_any_typed_claim",
@@ -101,6 +107,7 @@
       }
     },
     {
+      "case_id": "describe_non_canonical",
       "name": "describe_non_canonical",
       "covers_decision_points": [
         "AK-SDK-024/the_bootstrap_discriminator_is_consumed_before_any_typed_claim",
@@ -116,6 +123,7 @@
       }
     },
     {
+      "case_id": "applet_ping_non_canonical",
       "name": "applet_ping_non_canonical",
       "covers_decision_points": [
         "AK-SDK-024/the_bootstrap_discriminator_is_consumed_before_any_typed_claim",
@@ -131,6 +139,7 @@
       }
     },
     {
+      "case_id": "identity_service_describe_supported",
       "name": "identity_service_describe_supported",
       "covers_decision_points": [
         "AK-SDK-024/the_bootstrap_discriminator_is_consumed_before_any_typed_claim"
@@ -145,6 +154,7 @@
       }
     },
     {
+      "case_id": "identity_service_describe_unsupported",
       "name": "identity_service_describe_unsupported",
       "covers_decision_points": [
         "AK-SDK-024/the_bootstrap_discriminator_is_consumed_before_any_typed_claim",
@@ -160,6 +170,7 @@
       }
     },
     {
+      "case_id": "identity_service_describe_missing",
       "name": "identity_service_describe_missing",
       "covers_decision_points": [
         "AK-SDK-024/the_bootstrap_discriminator_is_consumed_before_any_typed_claim",
@@ -174,6 +185,7 @@
       }
     },
     {
+      "case_id": "identity_service_describe_non_canonical",
       "name": "identity_service_describe_non_canonical",
       "covers_decision_points": [
         "AK-SDK-024/the_bootstrap_discriminator_is_consumed_before_any_typed_claim",

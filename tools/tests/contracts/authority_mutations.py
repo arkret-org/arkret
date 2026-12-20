@@ -40,7 +40,7 @@ def mutations(event, cut):
     for field, value in {
         "controller_method": "other", "service_document": {}, "registration_ref": "other", "live_invite": True,
         "encryption_group": "other", "encryption_epoch": "-1", "schedule": [], "author": {}, "redacted": True,
-        "audience_revision": "-1", "context": {}, "context_version": -1, "participant_digest": "stale",
+        "audience_revision": "-1", "context": {}, "context_revision": -1, "participant_digest": "stale",
         "pcr_cut": {}, "policy_revision": -1, "allocated_pcr": "other", "foci": [], "call_ended": True,
         "open_call": True, "tombstoned": True, "board_lists": [], "registration_epoch": "different",
         "destination_state": "active", "policy_scope": "foreign", "transaction": {}, "pending_recovery": {},
@@ -83,4 +83,4 @@ def mutations(event, cut):
         yield "expired", dict(cut, committed_at=event["payload"]["expires_at"])
     for container in ("recovery", "proposal", "joins", "edge", "contact"):
         for key in cut.get(container, {}):
-            yield key, dict(cut, **{container: dict(cut[container], **{key: -1 if key == "version" else "different"})})
+            yield key, dict(cut, **{container: dict(cut[container], **{key: -1 if key == "revision" else "different"})})

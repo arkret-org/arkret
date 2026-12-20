@@ -270,7 +270,7 @@ class AgentParticipationRevisionRoundtripTest(unittest.TestCase):
                 encoding="utf-8"
             )
         )
-        case = next(c for c in fixture["cases"] if c["name"] == "participation_set_private_event")
+        case = next(c for c in fixture["cases"] if c["case_id"] == "participation_set_private_event")
         self.assertEqual(case["payload"]["expected_server_revision"], "0")
         self.assertEqual(case["expected"]["revision"], "1")
 

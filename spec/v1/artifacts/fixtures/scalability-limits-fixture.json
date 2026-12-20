@@ -21,6 +21,7 @@
   ],
   "cases": [
     {
+      "case_id": "accept_relation_expansion_at_depth_limit",
       "name": "accept_relation_expansion_at_depth_limit",
       "vector_id": "ak.vector.scalability.relation_expansion_depth.v1",
       "input": {
@@ -38,6 +39,7 @@
       }
     },
     {
+      "case_id": "truncate_relation_expansion_over_depth_limit",
       "name": "truncate_relation_expansion_over_depth_limit",
       "vector_id": "ak.vector.scalability.relation_expansion_depth.v1",
       "input": {
@@ -57,6 +59,7 @@
       }
     },
     {
+      "case_id": "accept_refs_at_limit",
       "name": "accept_refs_at_limit",
       "vector_id": "ak.vector.scalability.refs_limit.v1",
       "given_state": {
@@ -80,6 +83,7 @@
       }
     },
     {
+      "case_id": "reject_refs_over_limit",
       "name": "reject_refs_over_limit",
       "vector_id": "ak.vector.scalability.refs_limit.v1",
       "given_state": {
@@ -106,6 +110,7 @@
       }
     },
     {
+      "case_id": "accept_patch_path_at_16_segments_and_1024_bytes",
       "name": "accept_patch_path_at_16_segments_and_1024_bytes",
       "vector_id": "ak.vector.patch.path_grammar_bounds.v1",
       "schema_ref": "schemas/patch.schema.json#/propertyNames",
@@ -140,6 +145,7 @@
       }
     },
     {
+      "case_id": "reject_patch_path_over_1024_bytes",
       "name": "reject_patch_path_over_1024_bytes",
       "vector_id": "ak.vector.patch.path_grammar_bounds.v1",
       "schema_ref": "schemas/patch.schema.json#/propertyNames",
@@ -176,6 +182,7 @@
       }
     },
     {
+      "case_id": "reject_patch_path_over_16_segments",
       "name": "reject_patch_path_over_16_segments",
       "vector_id": "ak.vector.patch.path_grammar_bounds.v1",
       "schema_ref": "schemas/patch.schema.json#/propertyNames",
@@ -195,6 +202,7 @@
       }
     },
     {
+      "case_id": "reject_non_v1_patch_path_forms",
       "name": "reject_non_v1_patch_path_forms",
       "vector_id": "ak.vector.patch.path_grammar_bounds.v1",
       "schema_ref": "schemas/patch.schema.json#/propertyNames",
@@ -219,6 +227,7 @@
       }
     },
     {
+      "case_id": "accept_envelope_at_one_mib",
       "name": "accept_envelope_at_one_mib",
       "vector_id": "ak.vector.scalability.envelope_size_limit.v1",
       "input": {
@@ -234,6 +243,7 @@
       }
     },
     {
+      "case_id": "reject_envelope_over_one_mib",
       "name": "reject_envelope_over_one_mib",
       "vector_id": "ak.vector.scalability.envelope_size_limit.v1",
       "input": {
@@ -251,6 +261,7 @@
       }
     },
     {
+      "case_id": "reject_submit_event_with_unsigned",
       "name": "reject_submit_event_with_unsigned",
       "vector_id": "ak.vector.scalability.envelope_size_limit.v1",
       "input": {
@@ -267,6 +278,7 @@
       }
     },
     {
+      "case_id": "operation_canonical_body_limit_matrix",
       "name": "operation_canonical_body_limit_matrix",
       "vector_id": "ak.vector.scalability.operation_body_size_limit.v1",
       "input": {
@@ -287,6 +299,7 @@
       }
     },
     {
+      "case_id": "http_message_content_preparse_limit_matrix",
       "name": "http_message_content_preparse_limit_matrix",
       "vector_id": "ak.vector.scalability.http_body_preparse_limit.v1",
       "input": {
@@ -315,6 +328,7 @@
       }
     },
     {
+      "case_id": "reject_whitespace_amplification_before_parse",
       "name": "reject_whitespace_amplification_before_parse",
       "vector_id": "ak.vector.scalability.http_body_preparse_limit.v1",
       "input": {
@@ -333,6 +347,7 @@
       }
     },
     {
+      "case_id": "reject_content_encoding_before_body_read",
       "name": "reject_content_encoding_before_body_read",
       "vector_id": "ak.vector.scalability.content_encoding_forbidden.v1",
       "input": {
@@ -355,6 +370,7 @@
       }
     },
     {
+      "case_id": "accept_http_header_aggregate_at_32_kib",
       "name": "accept_http_header_aggregate_at_32_kib",
       "vector_id": "ak.vector.scalability.http_header_limits.v1",
       "input": {
@@ -368,6 +384,7 @@
       }
     },
     {
+      "case_id": "reject_http_header_aggregate_over_32_kib",
       "name": "reject_http_header_aggregate_over_32_kib",
       "vector_id": "ak.vector.scalability.http_header_limits.v1",
       "input": {
@@ -383,6 +400,7 @@
       }
     },
     {
+      "case_id": "accept_authorized_by_refs_at_limit",
       "name": "accept_authorized_by_refs_at_limit",
       "vector_id": "ak.vector.scalability.event_ref_role_limits.v1",
       "input": {
@@ -398,6 +416,7 @@
       }
     },
     {
+      "case_id": "reject_authorized_by_refs_over_limit",
       "name": "reject_authorized_by_refs_over_limit",
       "vector_id": "ak.vector.scalability.event_ref_role_limits.v1",
       "input": {
@@ -414,6 +433,7 @@
       }
     },
     {
+      "case_id": "accept_single_header_value_at_8_kib",
       "name": "accept_single_header_value_at_8_kib",
       "vector_id": "ak.vector.scalability.http_header_limits.v1",
       "input": {
@@ -428,6 +448,7 @@
       }
     },
     {
+      "case_id": "reject_single_header_value_over_8_kib",
       "name": "reject_single_header_value_over_8_kib",
       "vector_id": "ak.vector.scalability.http_header_limits.v1",
       "input": {
@@ -444,6 +465,7 @@
       }
     },
     {
+      "case_id": "reject_path_query_over_8_kib",
       "name": "reject_path_query_over_8_kib",
       "vector_id": "ak.vector.scalability.http_header_limits.v1",
       "input": {
@@ -459,6 +481,7 @@
       }
     },
     {
+      "case_id": "accept_rank_at_limit",
       "name": "accept_rank_at_limit",
       "vector_id": "ak.vector.scalability.object_control_limits.v1",
       "input": {
@@ -472,6 +495,7 @@
       }
     },
     {
+      "case_id": "reject_rank_length_129",
       "name": "reject_rank_length_129",
       "vector_id": "ak.vector.scalability.object_control_limits.v1",
       "input": {
@@ -486,6 +510,7 @@
       }
     },
     {
+      "case_id": "accept_grant_constraints_at_limit",
       "name": "accept_grant_constraints_at_limit",
       "vector_id": "ak.vector.scalability.capability_limits.v1",
       "input": {
@@ -499,6 +524,7 @@
       }
     },
     {
+      "case_id": "reject_grant_constraints_65",
       "name": "reject_grant_constraints_65",
       "vector_id": "ak.vector.scalability.capability_limits.v1",
       "input": {
@@ -513,6 +539,7 @@
       }
     },
     {
+      "case_id": "accept_registered_constraint_kind",
       "name": "accept_registered_constraint_kind",
       "vector_id": "ak.vector.scalability.capability_limits.v1",
       "input": {
@@ -526,6 +553,7 @@
       }
     },
     {
+      "case_id": "reject_unknown_constraint_kind",
       "name": "reject_unknown_constraint_kind",
       "vector_id": "ak.vector.scalability.capability_limits.v1",
       "input": {
@@ -539,6 +567,7 @@
       }
     },
     {
+      "case_id": "accept_space_nesting_eight",
       "name": "accept_space_nesting_eight",
       "vector_id": "ak.vector.scalability.object_control_limits.v1",
       "input": {
@@ -552,6 +581,7 @@
       }
     },
     {
+      "case_id": "reject_space_nesting_nine",
       "name": "reject_space_nesting_nine",
       "vector_id": "ak.vector.scalability.object_control_limits.v1",
       "input": {
@@ -565,6 +595,7 @@
       }
     },
     {
+      "case_id": "selector_decoded_bounds_matrix",
       "name": "selector_decoded_bounds_matrix",
       "vector_id": "ak.vector.scalability.selector_limits.v1",
       "input": {
@@ -622,6 +653,7 @@
       }
     },
     {
+      "case_id": "snapshot_capacity_accepts_exact_eight_mib_maximal_projection",
       "name": "snapshot_capacity_accepts_exact_eight_mib_maximal_projection",
       "vector_id": "ak.vector.scalability.snapshot_inline_capacity.v1",
       "given_state": {
@@ -637,6 +669,7 @@
       }
     },
     {
+      "case_id": "snapshot_capacity_rejects_candidate_commit_over_eight_mib",
       "name": "snapshot_capacity_rejects_candidate_commit_over_eight_mib",
       "vector_id": "ak.vector.scalability.snapshot_inline_capacity.v1",
       "given_state": {
@@ -654,6 +687,7 @@
       }
     },
     {
+      "case_id": "snapshot_capacity_concurrent_candidates_share_one_admission_boundary",
       "name": "snapshot_capacity_concurrent_candidates_share_one_admission_boundary",
       "vector_id": "ak.vector.scalability.snapshot_inline_capacity.v1",
       "given_state": {

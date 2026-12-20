@@ -26,6 +26,7 @@
   },
   "cases": [
     {
+      "case_id": "the_outer_types_are_not_interchangeable",
       "name": "the_outer_types_are_not_interchangeable",
       "covers_decision_points": [
         "AK-SDK-023/the_outer_and_payload_types_are_distinct_closed_types"
@@ -38,6 +39,7 @@
       }
     },
     {
+      "case_id": "the_payload_protection_types_are_not_interchangeable",
       "name": "the_payload_protection_types_are_not_interchangeable",
       "covers_decision_points": [
         "AK-SDK-023/the_outer_and_payload_types_are_distinct_closed_types"
@@ -50,6 +52,7 @@
       }
     },
     {
+      "case_id": "an_invalid_outer_by_payload_combination_fails_before_the_network",
       "name": "an_invalid_outer_by_payload_combination_fails_before_the_network",
       "covers_decision_points": [
         "AK-SDK-023/an_invalid_axis_combination_fails_at_compile_time"
@@ -63,6 +66,7 @@
       }
     },
     {
+      "case_id": "an_mls_protocol_payload_cannot_be_submitted_as_a_plaintext_kind",
       "name": "an_mls_protocol_payload_cannot_be_submitted_as_a_plaintext_kind",
       "covers_decision_points": [
         "AK-SDK-023/an_invalid_axis_combination_fails_at_compile_time"
@@ -76,6 +80,7 @@
       }
     },
     {
+      "case_id": "unverified_wire_bytes_cannot_reach_the_submission_entry_point",
       "name": "unverified_wire_bytes_cannot_reach_the_submission_entry_point",
       "covers_decision_points": [
         "AK-SDK-023/a_verified_submission_cannot_be_mutated_in_place"
@@ -88,6 +93,7 @@
       }
     },
     {
+      "case_id": "a_verified_submission_cannot_be_mutated_in_place",
       "name": "a_verified_submission_cannot_be_mutated_in_place",
       "covers_decision_points": [
         "AK-SDK-023/a_verified_submission_cannot_be_mutated_in_place"
@@ -101,6 +107,7 @@
       }
     },
     {
+      "case_id": "a_legal_combination_compiles_and_serializes_through_the_canonical_contract",
       "name": "a_legal_combination_compiles_and_serializes_through_the_canonical_contract",
       "covers_decision_points": [
         "AK-SDK-023/a_verified_value_serializes_through_the_canonical_contract",
@@ -116,6 +123,7 @@
       "note": "This positive case exists to exclude the false pass in which every fragment fails to compile because the adapter is misconfigured. A run whose compile-fail cases are red while this case does not compile is not a pass."
     },
     {
+      "case_id": "a_legal_mls_protected_combination_compiles_and_serializes",
       "name": "a_legal_mls_protected_combination_compiles_and_serializes",
       "covers_decision_points": [
         "AK-SDK-023/a_verified_value_serializes_through_the_canonical_contract"
@@ -128,6 +136,7 @@
       }
     },
     {
+      "case_id": "a_stream_commit_value_serializes_through_its_own_canonical_contract",
       "name": "a_stream_commit_value_serializes_through_its_own_canonical_contract",
       "covers_decision_points": [
         "AK-SDK-023/a_verified_value_serializes_through_the_canonical_contract"

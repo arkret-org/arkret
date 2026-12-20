@@ -176,9 +176,9 @@ accepted 后才能按原计划永久清理；治理交接不得生成另一撤�
 > [`../identity/security-transactions.md` §3](../identity/security-transactions.md)。
 > 在没有该 transaction 的情况下重试轮换会重新生成 secret 与 series id，而不是续跑首次计划。
 
-当设备丢失时，用户可从任何其他已授权设备、DID 控制密钥或 recovery policy 允许的恢复服务发起吊销操作：发布 `ak.device.revoke`，停止接受该设备的新签名写入，并对受影响的 MLS 群组触发 `Remove` 与 Epoch 更新。若该设备曾被写入 DID Document，撤销流程还必须按 DID method 规则移除或失效对应 verification method。
+人类账号设备丢失时，普通单设备吊销只能由同账号现世代另一台有效人类设备发起。目标委托深度须为 1 或 2，发起深度不得大于目标深度。普通自撤、撤销根设备或越级撤销在正式轮换创建时返回 `403 capability_denied`。替换深度 0 根设备以及使用 DID 控制钥或恢复服务须经恢复策略授权的 `RecoveryTransaction` 换代。
 
-`ak.device.revoke` 是 principal control stream 的 producer-signed Event。当前治理 Station 在目标 stream head 处验证 caller、device generation、recovery/session policy 与领域 revision；成功时签发该 Event 的 StreamCommit，并在同一事务内更新 device lifecycle 与后续 MLS removal intent。失败或 retryable unavailable 不写共享状态。
+`ak.device.revoke` 是生产者原签的 PCR Event。人类 PCR 的公开 `/_arkret/self/events`、批量裸提或 `authority_forward` 即使已有准备计划，也须以 `409 failed_precondition` 拒绝，不写入。仅归属站轮换 worker 可接纳冻结原件，写入 StreamCommit、设备状态与 MLS 移除意图。此限制不适用于已接纳事实的复制或 Realm 受管设备。若目标写入 DID Document，还须按 DID method 移除或失效对应验证方法。
 
 `SecurityRotationTransaction` 固定绑定 revoke Event、replacement secret/backup material 与清理步骤。完成结果携带该 revoke Event 的 `CommittedEventRef`；exact replay 返回同一结果，异内容使用同一 transaction id 时返回 conflict。
 
@@ -397,13 +397,13 @@ Arkret v1 没有让远端 verifier 证明 source 已完整披露 PCR 历史的�
 | `not_before` | payload 逐字 | |
 | `expires_at` | payload 逐字（可空、可缺） | 与 `not_before` 合称 `authorization_window`，那是同一对值在服务面的呈现名，不是第三个成员 |
 | `scopes` | payload 逐字（可缺） | PCR 仅接受非空字符串列表。受管分支的配对作用域和 `applet_id` 仅属于 Realm 设备投影 |
-| `account_generation_certificate` | payload 逐字 | 仅注册锚点和 PCR 恢复必填 |
-| `endpoint_capability_certificate` | payload 逐字 | 仅配对和重确认必填，到期时间与授权窗口一致 |
 | `recovery_session_id` | payload 逐字 | 仅 PCR 恢复必填 |
-| `pairing_proof_context` | payload 逐字 | 仅配对必填，保留复算目标证明所需原件 |
 | `pairing_challenge_transcript_digest` | payload 逐字（可缺） | §5.2.2 要求 accepted payload 持久保存它 |
 | `device_signature` | payload 逐字 | 同上：创建 清理后重验 target signature 的材料 |
 | `device_authorize_event_id` | 本 Event envelope 的 `event_id` | 唯一来源；payload **MUST NOT** 携带它 |
+| `pairing_proof_context` | payload 逐字 | 仅配对必填，保留复算目标证明所需原件 |
+| `account_generation_certificate` | payload 逐字 | 仅注册锚点和 PCR 恢复必填 |
+| `endpoint_capability_certificate` | payload 逐字 | 仅配对和重确认必填，到期时间与授权窗口一致 |
 
 下列值 **MUST NOT** 成为该 result 的成员：
 
@@ -571,7 +571,7 @@ Content-Type: application/json
 | 字段 | 位置 | 类型 | 必填 | 说明与约束 |
 | --- | --- | --- | --- | --- |
 | `Idempotency-Key` | header | `string` | required | 发送方生成的幂等键，长度 1..128；服务端 MUST 以 `(sender, Idempotency-Key)` 去重，重复键但 body canonical hash 不同 MUST 拒绝。 |
-| `Authorization` | header | `bearer token` 或 `device proof` | required | 必须绑定当前 principal 与发送设备。 |
+| `Authorization` | header | 按 §3.3 的 DPoP 或 Arkret-Session 会话认证 | required | 必须绑定当前 principal 与发送设备。 |
 | `messages` | body | `object` | required | 收件人 principal 到 device 消息的映射。 |
 | `messages.{principal_id}` | body | `object` | required | map key MUST 是 `did_core_id`（`ak:did_core:<method>:<core>`），不是 bare DID、AccountId 或 ActorId JSON。 |
 | `messages.{principal_id}.{device_id}` | body | `object` | required | 目标设备消息；`{device_id}` MUST 是完整 `id:device` wire key。 |
@@ -618,7 +618,7 @@ DPoP: <dpop_proof_jws>
 
 | 字段 | 位置 | 类型 | 必填 | 说明与约束 |
 | --- | --- | --- | --- | --- |
-| `Authorization` | header | `bearer token` 或 `device proof` | required | 必须绑定当前接收 human device 或 Agent runtime endpoint；Agent 不得借用 controller device。 |
+| `Authorization` | header | 按 §3.3 的 DPoP 或 Arkret-Session 会话认证 | required | 必须绑定当前接收 human device 或 Agent runtime endpoint；Agent 不得借用 controller device。 |
 | `cursor` | query | `cursor` | optional | 上次读取的同一 recipient queue 位置；它不是 account/Realm stream cursor。 |
 | `limit` | query | `int` | optional | 返回数量上限；服务端 MUST enforce 最大值。 |
 
@@ -649,7 +649,7 @@ Content-Type: application/json
 
 | 字段 | 位置 | 类型 | 必填 | 说明与约束 |
 | --- | --- | --- | --- | --- |
-| `Authorization` | header | `bearer token` 或 `device proof` | required | 必须绑定当前接收设备。 |
+| `Authorization` | header | 按 §3.3 的 DPoP 或 Arkret-Session 会话认证 | required | 必须绑定当前接收设备。 |
 | `acknowledgement_token` | body | `string` | required | 服务端签发给同一真实接收端及原授权实例的确认令牌，绑定见 client-sync §10.1。 |
 
 响应字段：
@@ -791,6 +791,7 @@ peer 读取面交付。本节只负责它们都不覆盖的那段：**跨站设�
 | `purpose` | `enum(e2ee_message_encryption, mls_group_admission, call_media, realm_owner_transfer_acceptance)` | required | 本次取材的用途；destination 按用途独立判定授权，不得按最宽用途一次性放行。 |
 | `relationship_basis` | closed XOR | required | `{kind:"realm_membership", realm_id}`、`{kind:"contact"}` 或本节单次验权的 `{kind:"mls_join_reservation", reservation}`。 |
 | `device_keys` | `array` | required | closed `{account_id: AccountId, device_ids: device_id[]}` entries，1..16 项、每项 1..32 个 device；每个 `account_id.station_id` MUST 逐字等于已认证 `Destination-Service-ID`。 |
+| `owner_transfer_acceptance` | object | optional | 所有者转移的 intent 与 acceptance 配对提交。 |
 
 完整 canonical 请求上限 64 KiB，完整响应上限 512 KiB；超界整体失败，不得截断或分页。常规目录响应为 closed
 `{request_id, requester_account_id?, requester_actor_id?, device_keys[], device_generations[]?, failures[]?}`，
@@ -958,6 +959,8 @@ POST /_arkret/peer/keys/keypackage-claims/resolve
 
 ### 9.0 KeyPackage 写路径签名 transcript（normative）
 
+**Last-Resort 寿命。** 高安全组织和隔离主权网络 MUST 禁用兜底包。标准部署协商启用后，上传与领取均须检查 `last_resort_only=true` 的 RFC 9420 LeafNode Lifetime（Unix 秒）满足 `0 < not_after - not_before <= 2592000`，并换算为同一时间单位核对 `not_after` 不晚于端点能力证书截止。任一包违规，整批上传返回 `422 schema_violation` 且不写入。仅在 `[not_before, not_after)` 发放，证书失效即停发。在线客户端剩余不足七天时用新 HPKE 密钥替换，到期后上线立即更换。
+
 上传和撤销均依赖操作登记的已认证传输与当前端点授权，不接受额外的批次签名。上传站 MUST 在同一原子提交前逐包解析完整 RFC 9420 TLS 编码，分别校验 LeafNode 与 KeyPackage 原签、完整 Credential、有效期、唯一性、初始化公钥、套件和扩展。必须由登记的当前设备钥或精确 Agent runtime 授权钥签署，设备请求的 `device_id` 必须等于当前已认证设备，禁止以会话持钥证明替代 MLS 原签。逐包验证 `keypackage_ref` 等于完整原始字节的 SHA-256。声明的能力、期限与可复用属性不得扩大签名原件的语义，只有原件证明可复用时才允许 `last_resort_only`。拒绝旧包重入、引用改绑与重复条目。任一条目无效时整批拒绝，库存和投影均不改变。
 
 撤销只允许当前已认证设备操作自己尚未领取的包。会话失陷可能影响这些包的可用性，不赋予伪造包、撤销他人包、回滚既有领取或代签核销的资格。Agent 无设备的单包撤销不开放。
@@ -967,9 +970,9 @@ POST /_arkret/peer/keys/keypackage-claims/resolve
 ### 9.0.1 统一 claim requester authorization 与重放闭包（normative）
 
 `ak.self.keys.keypackages.command.claim.v1` 与 `ak.peer.keys.keypackages.command.claim.v1` MUST 消费同一个
-`keypackages_claim_request_body`。requester 必须携带 §9.2.1 定义的 closed
+`keypackages_claim_request_body`。requester 必须携带 本章领取授权定义的 closed
 `device | agent` `requester_authorization`，并签名 exact unsigned request 与
-`service_binding`；§9.2.2 的普通 Human 入群领取在完整请求中附原签入群回执，其摘要和 J 进入同一 participant transcript。其它领取继续使用原封闭字段。
+`service_binding`；本章的普通 Human 入群领取在完整请求中附原签入群回执，其摘要和 J 进入同一 participant transcript。其它领取继续使用原封闭字段。
 
 **通话领包（normative）**。`claim_kind=call_participation` 与 `{kind:"call",parent_scope,call_id}` 双向绑定。`target_membership_commit_id` 指向当前活跃腿获胜的 roster join 提交。请求只指定该腿的一台设备或一项 Agent 授权，禁止复用聊天组的直接会话、入会预约、叶分配和兜底包。治理站与领包站在实际放行时均须核对父流、通话名册、请求者和目标端点当前资格及持钥修订。已离开后重入必须以新加入提交领取。通话 Welcome、持久回执、名册和组材料的读取与验证均绑定同一完整通话作用域，失权后不能凭历史领取资格继续读取。通话组不进入聊天备份与历史恢复。
 
@@ -1009,7 +1012,7 @@ lookup 前拒绝。不确定结果按 §9.2.3 使用相同请求号与完整原�
 | `mls_group_id` / `claim_kind` | typed | required | exact MLS group 与 closed purpose。 |
 | `target_membership_commit_id` | `id:stream_commit` | optional | 收件人在目标 Realm 当前有效 join 的已接纳 `StreamCommitId`；进入 `requester_authorization` 签名、`request_digest` 与每条 `keypackage_claim_attestation`。凡成员在目标 scope 存在前序离群记录后的重新入群 Add 必带，出现时 G 在接纳事务核当前有效 join Commit，H 按 §9.2.2 的副本条件核验。 |
 | `expires_at` | `datetime` | required | claim 有效期。 |
-| `requester_authorization` | closed XOR | required | §9.2.1 的 device 或 agent participant signature。 |
+| `requester_authorization` | closed XOR | required | 本章的 device 或 agent participant signature。 |
 | `service_binding` | object | required | exact source/destination service DID；participant 不签部署态 trust domain。 |
 
 `claim` 响应字段：
@@ -1019,7 +1022,7 @@ lookup 前拒绝。不确定结果按 §9.2.3 使用相同请求号与完整原�
 | `claim_request_id` | `base64url` | required | 与 request/receipt 一致。 |
 | `claims` | `object[]` | required | 每个 claimed KeyPackage 的 `claim_id`、`keypackage_ref`、完整 `keypackage` bytes、closed endpoint binding、expiry、capabilities 与单条可移植 `claim_attestation`（`keypackage_claim_attestation`，由目标服务在 `claimed_at` 按 `UTF8("ak.keypackage_claim_attestation.v1\n") + JCS(去掉 signature)` 签署，独立绑定该条 KeyPackage 的 `leaf_signature_key_base64url`、端点授权、`requester_actor_id`、`target_membership_commit_id`（若有）及目标群坐标，不泄露同批次其它 KeyPackage）。`claim_id` 是 claim 服务在首次原子接纳时分配的 `KeypackageClaimId`（`ak:keypackage_claim:<uuidv7>`），与 Welcome 的 `keypackage_claim_id` 逐字节相同；同一原始 claim 幂等重放返回同一个 ID，不能重新分配。upload endpoint signature 只在发布准入时验证；claim record 不复制无法从该 record 重建前像的签名。 |
 | `claim_receipt` | `peer_keypackage_claim_receipt` | required | destination authority 签名；local source/destination 相等。 |
-| `endpoint_auth_bundles` | array | 用户端点引用未缓存时必须提供的证明字典。 |
+| `endpoint_auth_bundles` | array | conditional | 用户端点引用未缓存时必须提供的证明字典。 |
 
 `consume` request MUST validate `schemas/keypackage-operations.schema.json#/$defs/recipient_mls_durable_receipt`。请求体就是接收端签署的 recipient_mls_durable_receipt，域固定为 ak.mls.recipient_durable_receipt.v1，唯一含义为已持久安装并请求核销指定领取。安装事务原子保存可重放意图，提交后才可发送。授权传输方仅可按已登记路径原样转交，不得代签。回执内 claim_request_id 标识批次，逐包 `claim_id` MUST 与 accepted Welcome 的 `keypackage_claim_id`、claim outcome、durable ledger 记录和 consume receipt 完全相同，不能用自由字符串或私有映射代替。owner principal、KeyPackage、Welcome、完整 effective scope、MLS group、epoch、recipient service 与 closed device/Agent signer branch 全部从签名覆盖的 durable receipt 读取，有 Strand 时从已接受的 Welcome 与所属流治理事实派生，不得在 command 另设 selector 或坐标镜像。`user_session` 只承担 endpoint 访问控制与限流：human device 与 Agent branch 的 session actor 必须匹配 recipient principal。consume admission MUST 逐字绑定 consume signer、durable receipt、Welcome recipient、exact claim record、KeyPackage signer 与 endpoint authority。`recipient_durable_receipt.welcome_digest` 是接收方从自己 recipient queue 取得的完整 closed `MlsWelcomeDelivery`（含 `producer_proof` 在内的全部实际存在成员）的 RFC 8785 JCS bytes 的 SHA-256，以带 `sha256:` 前缀的小写十六进制表示，v1 没有其它 digest suite。Station 复核 consume 时只与 §9.2.3 写在该 claim ledger 记录上的 Welcome 绑定和 claim record 逐字比较：`welcome_delivery_id`、`welcome_digest` 等于绑定的 `welcome_id` 与 delivery digest，`mls_epoch` 等于绑定的 `commit_event_id` 所指 accepted `ak.mls.commit` 的 `next_epoch`；`claim_request_id`、`keypackage_ref`、signer 分支的 recipient endpoint 与 `mls_group_id` 等于 claim record 及其原 request。签名回执的 `effective_scope` MUST 与 Welcome 的 `effective_scope` 及原 claim 的 `intended_scope` 逐字段一致。Sidecar 只取自身 `realm_id`，不引入来源项目或 PCR 坐标；Account／Agent 的 `recipient_id` 等于本 Station；Realm actor 的该字段等于原 claim receipt.destination_id，
 由当前治理站按§11的完整移交证据验证。Station 不读取 recipient queue 行，因此 consume 与该 Welcome 的 ACK 之间没有先后约束。claim 尚无 Welcome 绑定或任一值不等时以 `conflict` 拒绝，零写入。`keypackage_consume_receipt`（用于 durable ledger、peer `consumed` 结果与 handoff 私有状态）顶层只携 service 新生成的 `request_digest + consumed_at`、完整 `recipient_durable_receipt` 与 service signature；普通包只有在single-use claim转入consumed后签发，last-resort包则只终结该exact claim audit并保持KeyPackage published。仅对 `ak.self.keys.keypackages.command.consume.v1` 成功响应，`keypackages_consume_response_body` 返回闭合两成员 `{consume_receipt, consume_signing_key}`：其中 `consume_receipt` 为省略 `recipient_durable_receipt` 的 4 字段投影（`{domain, request_digest, consumed_at, signature}`，仍对完整 5 字段 `keypackage_consume_receipt` 验签，不是新签名域），`consume_signing_key` 复用 `{verification_method, public_key_base64url}`（仅对该认证响应内本回执有效，普通端点不在 consume 路径调用 `open_service_resolution`）。客户端 MUST 以本地已冻结的完整 `recipient_durable_receipt` 补回完整 5 字段回执，校验 `request_digest == sha256(JCS(D))`、`signature.verification_method == consume_signing_key.verification_method`、签发站身份匹配（Account/Agent 匹配自身 Station/`D.recipient_id`；Realm Device 匹配接纳本次核销的治理站任期）并以 `consume_signing_key.public_key_base64url` 验签完整 5 字段回执通过后，才可删除本地 pending consume 记录。若持久化失败，runtime MUST NOT 调用 consume；若 consume 响应丢失，必须以同一 signed typed request 幂等重试。服务端 MUST 从 durable terminal ledger 返回首次签发的同一 receipt，不得重新签名；request_digest 取完整含原签请求的 JCS SHA-256，按回执内 claim_id 唯一核销，异摘要冲突。对于 Direct Conversation，服务端还必须从 accepted Welcome 与 immutable binding 重新派生 Realm、Strand、MLS group 与 epoch；任何不一致均 fail closed。`revoke` request MUST validate `#/$defs/keypackages_revoke_request_body`；当前仅定义带真实 `device_id` 的当前设备会话准入。controller／policy 授权服务代发与 Agent 无设备分支均没有已登记的闭合签名载体，MUST fail closed。 revoke 以完整请求 canonical_hash 幂等，按原持有者与授权实例原子保存变更和首次结果。两者精确重试用新传输证明，重验当前认证和披露权。禁止由 disposal 或 read.claim 推断成功，丢失证据不得重做不可逆效果。运行钥替换、撤销或终止立即阻断原授权新领取，暂停阻断新使用；不得等清库存或提前推断销钥。
@@ -1290,7 +1293,7 @@ committer 将原回执私下交给草案作者，经 `ak.self.events.command.sub
 
 1. 首次提交成员 Event 时 MUST 携带 `mls_join_admission_receipt`，MUST NOT 携带 `mls_join_timeout_compensation`。接纳后按实际成员 Commit `J` 固化获胜回执。
 2. 提交设备 MUST 在接纳后以该 `J` 领取真实 KeyPackage。补偿签署方 MUST 核验获胜回执及签名领取证明，绑定同一 `J`、目标、端点、授权事件、作用域、实际 `claim_id`、`keypackage_ref` 和拟分配的 RFC 9420 叶索引。MUST NOT 从预约号推算提交或领取结果。
-3. `EventAdmissionSubmission.mls_join_timeout_compensation` 仅用于向当前 `G` 私下托管，随附已接纳的原成员 Event 和原回执，不再次接纳成员。治理站 MUST 核验签名、当前成员头、领取证明、有效期和上述绑定后持久化。精确重试幂等，冲突原件零写入。
+3. 私下托管时 `EventAdmissionSubmission` MUST 同时携带 `mls_join_timeout_compensation`、`post_join_claim_attestation`（C 签发的单条领取证明）、已接纳的原成员 Event 和原预约回执。首次成员提交与已提交复制均禁带托管材料，形状错误返回 `422 schema_violation`。H 对照本地领取记录，H=G 时直接读取已存历史解析，否则在 `authority_forward` 顶层随 `event_submission` 提交独立的 `claim_issuer_resolution`，仅本分支必填，禁止在其他分支携带或塞入 `service_resolutions`。G 按 §9.2 验证 C 在 `claimed_at` 的身份、服务资格和领取原签，核对证明期限、`target_membership_commit_id == J`、当前成员头、`intended_scope`、`mls_group_id`、`actor_id`、`endpoint`、`authorization_event_id` 和 `requester_actor_id`。补偿原签、有效期、J、`claim_id`、`keypackage_ref` 与未占用的 `allocated_leaf_index` 均须匹配，才原子保存证明及补偿。不得重复接纳成员。精确重试恢复原结果，冲突零写入。
 4. 托管完成前 MUST NOT 提交或接纳该 `Add`。接纳时 `G` MUST 在同一事务中核验托管原件与已验证领取证明和实际分配的叶索引一致并锁定获胜结果。缺失、过期或不匹配时拒绝且零写入。
 
 `G` 在与 `Add` 互斥的同一原子锁内按 `J` 锁定该托管项：**获胜 `Add` 与超时补偿严格互斥**。超时激活前，`G` 必须校验持久化单调时间下界已达 `expires_at`、当前成员头仍为原 `J`、无任何已接受获胜 `Add` 且处于当前合法治理任期；若成员已离群、`J2` 已替代 `J1`、已有获胜 `Add` 或绑定不符，一律以 `membership_compensation_conflict` 且零写入拒绝；已成功重试精确恢复原结果。发生 `G0 -> G1` `RealmAuthorityHandoff` 时，未决托管项与已决终局随交接完整迁移至 `G1`，交接后迟到的旧任期 `G0` 终局签名一律拒绝。
@@ -1306,6 +1309,8 @@ committer 将原回执私下交给草案作者，经 `ak.self.events.command.sub
 - 同一 principal 的新设备仍 MUST 通过 `ak.device.authorize`、符合 DID method 的 key-log operation 或 recovery policy 才进入有效设备集合，并按 §5.4.1 在本地装配前完成强制校验。
 - `ak.session.grant` 只授予短期会话能力；取得 verification checkpoint 不得被升级为长期设备授权。
 - v1 不定义 device-level 的跨 principal 人工验证协议；跨 principal 联系人验真不在 v1 范围（见 §10.1 末尾）。
+
+已核验联系人更换设备世代、DID 根锚点或在自主与托管恢复模式间切换时，客户端 MUST 撤下旧核验徽章并显著提示重新核验。关闭提示只表示已读，成功重核后才恢复徽章。
 
 ### 10.1 Verification checkpoint（normative）
 

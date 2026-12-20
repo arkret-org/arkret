@@ -15,6 +15,7 @@
   },
   "cases": [
     {
+      "case_id": "upload_batch_required_fields",
       "name": "upload_batch_required_fields",
       "signer_role": "human_device",
       "operation_id": "ak.self.keys.keypackages.command.upload.v1",
@@ -60,6 +61,7 @@
       }
     },
     {
+      "case_id": "upload_batch_agent_runtime",
       "name": "upload_batch_agent_runtime",
       "signer_role": "agent_runtime",
       "operation_id": "ak.self.keys.keypackages.command.upload.v1",
@@ -92,6 +94,7 @@
       }
     },
     {
+      "case_id": "consume_single_claim",
       "name": "consume_single_claim",
       "signer_role": "endpoint",
       "operation_id": "ak.self.keys.keypackages.command.consume.v1",
@@ -119,6 +122,7 @@
       "signature": "bPZw8Qo2mG2le13TYpolf6rGjwrGa4HN09iXgDKBtYsbrjBXhEuXC_BR5WDa-22f8LT0rbKW6oROWGop6uaxBQ"
     },
     {
+      "case_id": "consume_receipt_single_source_coordinates",
       "name": "consume_receipt_single_source_coordinates",
       "signer_role": "station",
       "domain": "ak.keypackage.consume_receipt.v1\n",
@@ -173,6 +177,7 @@
       }
     },
     {
+      "case_id": "revoke_with_reason",
       "name": "revoke_with_reason",
       "signer_role": "endpoint",
       "operation_id": "ak.self.keys.keypackages.command.revoke.v1",
@@ -187,31 +192,37 @@
   ],
   "negative_cases": [
     {
+      "case_id": "negative_cases_upload_principal_id_mirror_rejected",
       "name": "upload_principal_id_mirror_rejected",
       "mutation": "insert principal_id beside actor_id",
       "expected": "schema_violation"
     },
     {
+      "case_id": "negative_cases_upload_invalid_mls_payload_rejected",
       "name": "upload_invalid_mls_payload_rejected",
       "mutation": "set keypackage to dummy non-TLS bytes 'AA' with sha256(decoded('AA'))",
       "expected": "param_invalid"
     },
     {
+      "case_id": "negative_cases_upload_mismatched_keypackage_ref_rejected",
       "name": "upload_mismatched_keypackage_ref_rejected",
       "mutation": "supply valid RFC 9420 MLS KeyPackage bytes whose sha256 digest differs from keypackage_ref",
       "expected": "param_invalid"
     },
     {
+      "case_id": "negative_cases_consume_receipt_top_level_coordinate_is_forbidden",
       "name": "consume_receipt_top_level_coordinate_is_forbidden",
       "mutation": "insert claim_request_id, keypackage_ref, welcome_delivery_id, effective_scope, mls_group_id, mls_epoch, or source_id beside consume receipt recipient_durable_receipt",
       "expected": "schema_violation"
     },
     {
+      "case_id": "negative_cases_consume_outcome_keypackage_ref_mirror_is_forbidden",
       "name": "consume_outcome_keypackage_ref_mirror_is_forbidden",
       "mutation": "insert consumed_keypackage_ref beside consume_receipt",
       "expected": "schema_violation"
     },
     {
+      "case_id": "negative_cases_consume_receipt_station_mismatch_rejected",
       "name": "consume_receipt_station_mismatch_rejected",
       "mutation": "verify consume_receipt whose signature.kid station core does not match recipient_durable_receipt.recipient_id",
       "expected": "station_mismatch"

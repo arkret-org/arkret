@@ -450,7 +450,8 @@ def fixture():
             "signature_input_hex": transfer_bytes.hex(), "new_manager_public_base64url": b64(transfer_public)},
     }
     result["decision_cases"] = execute_decision_cases(result)
-    return result
+    from tools.generators.lib.fixture_cases import name_generated_cases
+    return name_generated_cases(result)
 
 
 class ArchiveReference:
@@ -518,11 +519,11 @@ def execute_decision_cases(data):
     refs=store.dependencies(root["root_context"],root["root_ref"])
     point="AK-SDK-010/native_archive_recipient_is_manager_only_and_publication_is_not_faked_by_local_freeze"
     return [
-        {"name":"native_archive_recipient_requires_original_independent_private_key",
+        {"case_id":"native_archive_recipient_requires_original_independent_private_key","name":"native_archive_recipient_requires_original_independent_private_key",
             "covers_decision_points":[point],
             "expected":{"original_archive_key_opens_root_ref":root["root_ref"],"unrelated_private_key_refused":unrelated_key_refused,
                 "boundary":"Crypto key separation only; manager vault/process isolation requires runtime audit."}},
-        {"name":"native_local_freeze_needs_verified_reference_admission_before_publication",
+        {"case_id":"native_local_freeze_needs_verified_reference_admission_before_publication","name":"native_local_freeze_needs_verified_reference_admission_before_publication",
             "covers_decision_points":[point],
             "expected":{"local_freeze_without_ack_refused":frozen_only_refused,"verified_reference_admission_backup_refs":refs,
                 "boundary":"Signed reference admission and in-memory effects only; not a production PUT or physical durability claim."}},

@@ -11,6 +11,7 @@
   },
   "schema_validation_cases": [
     {
+      "case_id": "recovery_policy_trusted_recovery_service_valid",
       "name": "recovery_policy_trusted_recovery_service_valid",
       "schema_ref": "schemas/recovery-policy.schema.json",
       "expect_valid": true,
@@ -46,6 +47,7 @@
       }
     },
     {
+      "case_id": "recovery_policy_successor_missing_supersedes_id_rejected",
       "name": "recovery_policy_successor_missing_supersedes_id_rejected",
       "schema_ref": "schemas/recovery-policy.schema.json",
       "expect_valid": false,
@@ -78,6 +80,7 @@
       "first_expected_error": "$: 'supersedes_id' is a required property"
     },
     {
+      "case_id": "recovery_policy_recovery_unlock_distinct_signing_and_hpke_keys_valid",
       "name": "recovery_policy_recovery_unlock_distinct_signing_and_hpke_keys_valid",
       "schema_ref": "schemas/recovery-policy.schema.json",
       "expect_valid": true,
@@ -126,6 +129,7 @@
       }
     },
     {
+      "case_id": "recovery_policy_recovery_unlock_missing_hpke_key_rejected",
       "name": "recovery_policy_recovery_unlock_missing_hpke_key_rejected",
       "schema_ref": "schemas/recovery-policy.schema.json",
       "expect_valid": false,
@@ -163,6 +167,7 @@
       "first_expected_error": "$.methods[0]: {'kind': 'recovery_unlock', 'keys': [{'verification_method': 'did:webvh:QmZ7p8K3pV4cXbKqL2nMsR9tWfH:alice.example#recovery-proof-1', 'public_key_multibase': 'z6MkogKw38hXxUkpMWitoBubBGHZzeGrQJ4oHF36iegUbmpA', 'signature_algorithm': 'Ed25519', 'not_before': '2026-04-26T00:00:00.000Z', 'expires_at': '2036-04-26T00:00:00.000Z'}]} is not valid under any of the given schemas"
     },
     {
+      "case_id": "recovery_policy_revocation_empty_proofs_valid",
       "name": "recovery_policy_revocation_empty_proofs_valid",
       "schema_ref": "schemas/recovery-policy.schema.json",
       "expect_valid": true,
@@ -187,6 +192,7 @@
       }
     },
     {
+      "case_id": "recovery_policy_legacy_version_field_rejected",
       "name": "recovery_policy_legacy_version_field_rejected",
       "schema_ref": "schemas/recovery-policy.schema.json",
       "expect_valid": false,
@@ -211,6 +217,7 @@
       }
     },
     {
+      "case_id": "recovery_policy_string_revision_rejected",
       "name": "recovery_policy_string_revision_rejected",
       "schema_ref": "schemas/recovery-policy.schema.json",
       "expect_valid": false,
@@ -235,6 +242,7 @@
       }
     },
     {
+      "case_id": "recovery_policy_ref_legacy_policy_version_rejected",
       "name": "recovery_policy_ref_legacy_policy_version_rejected",
       "schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_ref",
       "expect_valid": false,
@@ -245,6 +253,7 @@
       }
     },
     {
+      "case_id": "recovery_policy_ref_zero_revision_rejected",
       "name": "recovery_policy_ref_zero_revision_rejected",
       "schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_ref",
       "expect_valid": false,
@@ -255,6 +264,7 @@
       }
     },
     {
+      "case_id": "key_backup_unlock_proof_valid",
       "name": "key_backup_unlock_proof_valid",
       "schema_ref": "schemas/key-backup-unlock-proof.schema.json",
       "expect_valid": true,
@@ -284,6 +294,7 @@
       }
     },
     {
+      "case_id": "key_backup_checkpoint_integer_generation_valid",
       "name": "key_backup_checkpoint_integer_generation_valid",
       "schema_ref": "schemas/key-backup.schema.json#/properties/source_commit_ref",
       "expect_valid": true,
@@ -293,6 +304,7 @@
       }
     },
     {
+      "case_id": "key_backup_checkpoint_compound_string_generation_rejected",
       "name": "key_backup_checkpoint_compound_string_generation_rejected",
       "schema_ref": "schemas/key-backup.schema.json#/properties/source_commit_ref",
       "expect_valid": false,
@@ -303,6 +315,7 @@
       }
     },
     {
+      "case_id": "key_backup_active_series_canonical_source_commit_ref_valid",
       "name": "key_backup_active_series_canonical_source_commit_ref_valid",
       "schema_ref": "schemas/key-backup-active-series.schema.json",
       "expect_valid": true,
@@ -333,6 +346,7 @@
       }
     },
     {
+      "case_id": "key_backup_active_series_source_ref_alias_rejected",
       "name": "key_backup_active_series_source_ref_alias_rejected",
       "schema_ref": "schemas/key-backup-active-series.schema.json",
       "expect_valid": false,
@@ -362,6 +376,7 @@
       "first_expected_error": "$: 'source_ref' does not match any of the regexes: '^x_[a-z][a-z0-9_]{0,63}$'"
     },
     {
+      "case_id": "key_backup_active_series_full_committed_event_ref_rejected",
       "name": "key_backup_active_series_full_committed_event_ref_rejected",
       "schema_ref": "schemas/key-backup-active-series.schema.json",
       "expect_valid": false,
@@ -394,6 +409,7 @@
       "first_expected_error": "$.source_commit_ref: Additional properties are not allowed ('commit_id', 'event_id', 'stream_position', 'stream_ref' were unexpected)"
     },
     {
+      "case_id": "key_backup_active_series_missing_stream_commit_id_rejected",
       "name": "key_backup_active_series_missing_stream_commit_id_rejected",
       "schema_ref": "schemas/key-backup-active-series.schema.json",
       "expect_valid": false,
@@ -407,6 +423,7 @@
       "first_expected_error": "$.source_commit_ref: 'stream_commit_id' is a required property"
     },
     {
+      "case_id": "key_backup_active_series_missing_device_generation_rejected",
       "name": "key_backup_active_series_missing_device_generation_rejected",
       "schema_ref": "schemas/key-backup-active-series.schema.json",
       "expect_valid": false,
@@ -420,6 +437,7 @@
       "first_expected_error": "$.source_commit_ref: 'device_generation' is a required property"
     },
     {
+      "case_id": "key_backup_envelope_canonical_source_commit_ref_successor_valid",
       "name": "key_backup_envelope_canonical_source_commit_ref_successor_valid",
       "schema_ref": "schemas/key-backup.schema.json",
       "expect_valid": true,
@@ -468,6 +486,7 @@
       }
     },
     {
+      "case_id": "key_backup_contents_missing_rejected",
       "name": "key_backup_contents_missing_rejected",
       "schema_ref": "schemas/key-backup.schema.json",
       "expect_valid": false,
@@ -481,6 +500,7 @@
       "first_expected_error": "$: 'contents' is a required property"
     },
     {
+      "case_id": "key_backup_contents_empty_rejected",
       "name": "key_backup_contents_empty_rejected",
       "schema_ref": "schemas/key-backup.schema.json",
       "expect_valid": false,
@@ -495,6 +515,7 @@
       "first_expected_error": "$.contents: [] should be non-empty"
     },
     {
+      "case_id": "key_backup_contents_unknown_kind_rejected",
       "name": "key_backup_contents_unknown_kind_rejected",
       "schema_ref": "schemas/key-backup.schema.json",
       "expect_valid": false,
@@ -514,6 +535,7 @@
       "first_expected_error": "contains:'identity_root_private_key' is not one of"
     },
     {
+      "case_id": "key_backup_contents_unclosed_member_rejected",
       "name": "key_backup_contents_unclosed_member_rejected",
       "schema_ref": "schemas/key-backup.schema.json",
       "expect_valid": false,
@@ -534,6 +556,7 @@
       "first_expected_error": "contains:Additional properties are not allowed ('effective_scope' was unexpected)"
     },
     {
+      "case_id": "key_backup_contents_secret_id_missing_rejected",
       "name": "key_backup_contents_secret_id_missing_rejected",
       "schema_ref": "schemas/key-backup.schema.json",
       "expect_valid": false,
@@ -552,6 +575,7 @@
       "first_expected_error": "$.contents[0]: 'secret_id' is a required property"
     },
     {
+      "case_id": "key_backup_contents_secret_version_unregistered_rejected",
       "name": "key_backup_contents_secret_version_unregistered_rejected",
       "schema_ref": "schemas/key-backup.schema.json",
       "expect_valid": false,
@@ -572,6 +596,7 @@
       "first_expected_error": "contains:Additional properties are not allowed ('secret_version' was unexpected)"
     },
     {
+      "case_id": "key_backup_envelope_source_commit_ref_omitted_valid",
       "name": "key_backup_envelope_source_commit_ref_omitted_valid",
       "schema_ref": "schemas/key-backup.schema.json",
       "expect_valid": true,
@@ -584,6 +609,7 @@
       ]
     },
     {
+      "case_id": "key_backup_envelope_source_ref_alias_rejected",
       "name": "key_backup_envelope_source_ref_alias_rejected",
       "schema_ref": "schemas/key-backup.schema.json",
       "expect_valid": false,
@@ -609,6 +635,7 @@
       "first_expected_error": "contains:'source_ref' does not match any of the regexes"
     },
     {
+      "case_id": "key_backup_envelope_full_committed_event_ref_rejected",
       "name": "key_backup_envelope_full_committed_event_ref_rejected",
       "schema_ref": "schemas/key-backup.schema.json",
       "expect_valid": false,
@@ -627,6 +654,7 @@
       "first_expected_error": "contains:Additional properties are not allowed ('committed_event_ref' was unexpected)"
     },
     {
+      "case_id": "key_backup_envelope_string_generation_rejected",
       "name": "key_backup_envelope_string_generation_rejected",
       "schema_ref": "schemas/key-backup.schema.json",
       "expect_valid": false,
@@ -641,6 +669,7 @@
       "first_expected_error": "$.source_commit_ref.device_generation: '7' is not of type 'integer'"
     },
     {
+      "case_id": "key_backup_envelope_missing_stream_commit_id_rejected",
       "name": "key_backup_envelope_missing_stream_commit_id_rejected",
       "schema_ref": "schemas/key-backup.schema.json",
       "expect_valid": false,
@@ -654,6 +683,7 @@
       "first_expected_error": "$.source_commit_ref: 'stream_commit_id' is a required property"
     },
     {
+      "case_id": "key_backup_envelope_missing_device_generation_rejected",
       "name": "key_backup_envelope_missing_device_generation_rejected",
       "schema_ref": "schemas/key-backup.schema.json",
       "expect_valid": false,
@@ -667,6 +697,7 @@
       "first_expected_error": "$.source_commit_ref: 'device_generation' is a required property"
     },
     {
+      "case_id": "key_backup_envelope_source_anchor_cannot_replace_predecessor_rejected",
       "name": "key_backup_envelope_source_anchor_cannot_replace_predecessor_rejected",
       "schema_ref": "schemas/key-backup.schema.json",
       "expect_valid": false,
@@ -684,6 +715,7 @@
       "first_expected_error": "$: 'supersedes_id' is a required property"
     },
     {
+      "case_id": "recovery_backup_x25519_default_valid",
       "name": "recovery_backup_x25519_default_valid",
       "schema_ref": "schemas/key-backup.schema.json#/properties/encryption",
       "expect_valid": true,
@@ -697,6 +729,7 @@
       }
     },
     {
+      "case_id": "recovery_backup_x25519_aes_valid",
       "name": "recovery_backup_x25519_aes_valid",
       "schema_ref": "schemas/key-backup.schema.json#/properties/encryption",
       "expect_valid": true,
@@ -715,6 +748,7 @@
       ]
     },
     {
+      "case_id": "recovery_backup_p256_rejected",
       "name": "recovery_backup_p256_rejected",
       "schema_ref": "schemas/key-backup.schema.json#/properties/encryption",
       "expect_valid": false,
@@ -729,6 +763,7 @@
       "first_expected_error": "$.hpke_suite: 'ak.hpke_p256_aead_aes256gcm.v1' is not one of ['ak.hpke_x25519_aead_chacha20poly1305.v1', 'ak.hpke_x25519_aead_aes256gcm.v1']"
     },
     {
+      "case_id": "core_ref_matches_account_data_vector",
       "name": "core_ref_matches_account_data_vector",
       "schema_ref": "schemas/key-backup.schema.json#/properties/contents",
       "expect_valid": true,
@@ -741,6 +776,7 @@
       ]
     },
     {
+      "case_id": "core_ref_bare_hex_rejected",
       "name": "core_ref_bare_hex_rejected",
       "schema_ref": "schemas/key-backup.schema.json#/properties/contents",
       "expect_valid": false,
@@ -754,6 +790,7 @@
       "first_expected_error": "contains:does not match"
     },
     {
+      "case_id": "core_ref_blake3_rejected",
       "name": "core_ref_blake3_rejected",
       "schema_ref": "schemas/key-backup.schema.json#/properties/contents",
       "expect_valid": false,
@@ -767,6 +804,7 @@
       "first_expected_error": "contains:does not match"
     },
     {
+      "case_id": "non_core_ref_rejected",
       "name": "non_core_ref_rejected",
       "schema_ref": "schemas/key-backup.schema.json#/properties/contents",
       "expect_valid": false,
@@ -780,6 +818,7 @@
       "first_expected_error": "contains:should not be valid"
     },
     {
+      "case_id": "core_index_duplicate_entry_rejected",
       "name": "core_index_duplicate_entry_rejected",
       "schema_ref": "schemas/key-backup.schema.json#/properties/contents",
       "expect_valid": false,

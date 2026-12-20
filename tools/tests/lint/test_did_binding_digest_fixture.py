@@ -22,7 +22,7 @@ PREFIXES = (
 
 
 def document_case(fixture):
-    return next(case for case in fixture['cases'] if case['name'] == 'document_digest_normalized_projection')
+    return next(case for case in fixture['cases'] if case['case_id'] == 'document_digest_normalized_projection')
 
 
 def deletion_digests(document):

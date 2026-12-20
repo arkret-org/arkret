@@ -35,10 +35,10 @@ Realm 与每个 Sidecar 分别拥有独立 commit stream。当前结果响应携
 通用合并算法或客户端求值规则。
 
 **value 形状的唯一命名方式（normative）**：current state 的 value 形状由该 family 的
-`state_writes[].value_schema_ref` 以 JSON Pointer 指向 `current-state.schema.json`
-的一个 `$defs` 成员，**MUST NOT** 另外获得自己的 `ak.schema.*` id。
-`schema-registry.json` 登记被签名、被传输或通过 ID 引用的 wire schema。`ak.schema.current_state.v1`
-标识整份 current-state schema。实现 MUST 通过各 family 写入合同的 `value_schema_ref` 取得其 value 定义。
+写入的 `value_schema_ref` 定义完整物化对象。紧凑值按 `snapshot_projections` 的 `restore` 规则恢复。
+策略族使用同一 `policy` 选择器，紧凑值按 `rules` 与 `methods` 互斥识别普通策略和恢复策略。
+两项同时存在或均缺失时不得恢复。
+`ak.schema.current_state.v1` 标识整份 current-state schema。
 
 ## 2. 领域 selector 与 revision
 

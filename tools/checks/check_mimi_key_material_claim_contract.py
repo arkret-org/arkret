@@ -127,7 +127,7 @@ class MimiKeyMaterialClaimContract(unittest.TestCase):
     def test_native_lifecycle_obligations_keep_their_original_cases(self):
         for reference in self.fixture['native_lifecycle_cases']:
             fixture = json.loads((ART / 'fixtures' / reference['fixture']).read_text(encoding='utf-8'))
-            case = next(x for x in fixture['cases'] if x['name'] == reference['case'])
+            case = next(x for x in fixture['cases'] if x['case_id'] == reference['case'])
             self.assertTrue(case['expected'])
             self.assertTrue(case.get('negative_mutations') or case.get('negative_cases') or case.get('assertions'))
 

@@ -87,7 +87,8 @@
     {
       "document": "spec/v1/zh/models/file-transfer.md",
       "schema_ref": "file-transfer.schema.json#",
-      "external_field_mentions": []
+      "external_field_mentions": [],
+      "required_branch": "/allOf/0/else"
     },
     {
       "document": "spec/v1/zh/models/governance-objects.md",
@@ -140,7 +141,8 @@
         "event_id",
         "max_active_strand_count",
         "active_strand_count_enforcement"
-      ]
+      ],
+      "materialized_id": true
     },
     {
       "document": "spec/v1/zh/models/relation.md",
@@ -148,7 +150,8 @@
       "external_field_mentions": [
         "content_type",
         "event_id"
-      ]
+      ],
+      "materialized_id": true
     },
     {
       "document": "spec/v1/zh/models/sidecar.md",
@@ -179,7 +182,8 @@
       "schema_ref": "strand.schema.json#",
       "external_field_mentions": [
         "event_id"
-      ]
+      ],
+      "materialized_id": true
     },
     {
       "document": "spec/v1/zh/models/strand-and-message.md",
@@ -198,6 +202,1027 @@
       "document": "spec/v1/zh/sync/websocket-binding.md",
       "schema_ref": "websocket-dpop-proof.schema.json#/$defs/claims",
       "external_field_mentions": []
+    },
+    {
+      "document": "spec/v1/zh/models/strand-and-message.md",
+      "schema_ref": "event-payload.schema.json#/$defs/reaction_remove_encrypted_payload_plaintext"
+    },
+    {
+      "document": "spec/v1/zh/models/space-hierarchy.md",
+      "schema_ref": "space.schema.json#/properties/fields"
+    },
+    {
+      "document": "spec/v1/zh/models/realm-links.md",
+      "schema_ref": "event-payload.schema.json#/$defs/realm_link_payload"
+    },
+    {
+      "document": "spec/v1/zh/models/realm-and-space.md",
+      "schema_ref": "realm.schema.json#",
+      "external_field_mentions": [
+        "event_id",
+        "stream_position"
+      ],
+      "materialized_id": true
+    },
+    {
+      "document": "spec/v1/zh/models/agent-interaction.md",
+      "schema_ref": "event-payload.schema.json#/$defs/agent_interaction_set_payload"
+    },
+    {
+      "document": "spec/v1/zh/models/actor.md",
+      "schema_ref": "accountability-grant.schema.json#",
+      "external_field_mentions": [
+        "accountable_principal_ids",
+        "device_id",
+        "payload_digest"
+      ]
+    },
+    {
+      "document": "spec/v1/zh/models/actor.md",
+      "schema_ref": "actor-profile.schema.json#",
+      "external_field_mentions": [
+        "event_id"
+      ],
+      "materialized_id": true
+    },
+    {
+      "document": "spec/v1/zh/identity/identity-did.md",
+      "schema_ref": "identity-resolution.schema.json#/$defs/current_principal_response_body"
+    },
+    {
+      "document": "spec/v1/zh/extensions/applet-schema.md",
+      "schema_ref": "event-payload.schema.json#/$defs/applet_bridge_error_payload",
+      "external_field_mentions": [
+        "realm_id"
+      ]
+    },
+    {
+      "document": "spec/v1/zh/extensions/applet-schema.md",
+      "schema_ref": "applet-edge-operations.schema.json#/$defs/applet_transaction_response_body"
+    },
+    {
+      "document": "spec/v1/zh/extensions/applet-schema.md",
+      "schema_ref": "applet-install-plan.schema.json#/$defs/planned_registration_projection",
+      "external_field_mentions": [
+        "payload_digest",
+        "registration_epoch_evidence"
+      ]
+    },
+    {
+      "document": "spec/v1/zh/extensions/applet-integration.md",
+      "schema_ref": "applet-widget-declaration.schema.json#"
+    },
+    {
+      "document": "spec/v1/zh/discovery/profiles-presence.md",
+      "schema_ref": "actor-profile.schema.json#",
+      "external_field_mentions": [
+        "event_id"
+      ],
+      "materialized_id": true
+    },
+    {
+      "document": "spec/v1/zh/crypto-media/media-and-blob.md",
+      "schema_ref": "blob.schema.json#"
+    },
+    {
+      "document": "spec/v1/zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "keys-operations.schema.json#/$defs/peer_keys_query_request_body",
+      "external_field_mentions": [
+        "realm_id",
+        "station_id"
+      ]
+    },
+    {
+      "document": "spec/v1/zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "keys-operations.schema.json#/$defs/keys_query_request_body"
+    },
+    {
+      "document": "spec/v1/zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "service-operation-dtos.schema.json#/$defs/DeviceMessagesSendResponseBody",
+      "external_field_mentions": [
+        "expires_at"
+      ]
+    },
+    {
+      "document": "spec/v1/zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "current-state.schema.json#/$defs/device_authorization_value",
+      "external_field_mentions": [
+        "account_id",
+        "attested_at",
+        "authorization_window",
+        "device_authorization",
+        "device_signing_key_did",
+        "device_status",
+        "endpoint_liveness_attestation",
+        "event_id",
+        "expected_state_digest",
+        "principal_id"
+      ]
+    },
+    {
+      "document": "spec/v1/zh/crypto-media/content-history.md",
+      "schema_ref": "content-encryption.schema.json#/$defs/recovery_preparation"
+    },
+    {
+      "document": "spec/v1/zh/authz/owned-agent-authority.md",
+      "schema_ref": "capability-grant.schema.json#/$defs/owned_agent_authority_ref"
+    },
+    {
+      "document": "spec/v1/zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "service-operation-dtos.schema.json#/$defs/DeviceMessagesAcknowledgementResponseBody"
+    },
+    {
+      "document": "spec/v1/zh/crypto-media/device-lifecycle.md",
+      "schema_ref": "keypackage-operations.schema.json#/$defs/keypackages_claim_query_request_body",
+      "external_field_mentions": [
+        "keypackage_claim_id"
+      ]
+    },
+    {
+      "document": "spec/v1/zh/sync/invite-addressing.md",
+      "schema_ref": "invite-delivery-request.schema.json#/$defs/invite_address"
+    }
+  ],
+  "concept_tables": [
+    {
+      "document": "spec/v1/zh/authz/capabilities.md",
+      "heading": "### 6.1 Effective Validity Window",
+      "terms": [
+        "not_before",
+        "expires_at",
+        "allowed_write_fields",
+        "denied_write_fields",
+        "allowed_read_fields",
+        "denied_read_fields",
+        "sensitive_fields",
+        "sensitive_handling",
+        "allowed_object_kinds",
+        "denied_object_kinds",
+        "allowed_space_kinds",
+        "denied_space_kinds",
+        "allowed_facets",
+        "denied_facets",
+        "grantee_join_commit_id",
+        "allowed_strand_ids",
+        "denied_strand_ids",
+        "allowed_space_ids",
+        "denied_space_ids",
+        "allowed_tracks",
+        "denied_tracks",
+        "allowed_relation_kinds",
+        "allowed_from_container_refs",
+        "allowed_to_container_refs",
+        "active_strand_count_override_allowed",
+        "allowed_history_access_values",
+        "redacted_history_allowed",
+        "blob_max_bytes",
+        "blob_presign_max_ttl_ms",
+        "max_artifact_bytes",
+        "blob_presign_scope",
+        "allowed_data_labels",
+        "allowed_endpoints",
+        "encryption_required",
+        "message_edit_window_ms",
+        "message_redact_window_ms",
+        "redact_after_window_allowed",
+        "max_authority_depth",
+        "authority_regrant_allowed",
+        "rate_limit",
+        "resource_limit",
+        "max_total_blob_bytes",
+        "approval_required",
+        "approval_principal_ids",
+        "approval_relation",
+        "required_claims",
+        "trusted_claim_issuer_ids",
+        "claim_refresh_required",
+        "claim_max_age_ms"
+      ],
+      "purpose": "Constraint applicability by action, including composite categories."
+    },
+    {
+      "document": "spec/v1/zh/authz/capabilities.md",
+      "heading": "### 10.1 时效与约束收窄（normative）",
+      "terms": [
+        "effective_not_before",
+        "effective_expires_at",
+        "max_authority_depth",
+        "actions",
+        "resources",
+        "constraints"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 子 grant 字段 | 与覆盖该 action 的 refs 的关系"
+    },
+    {
+      "document": "spec/v1/zh/authz/constraint-schema.md",
+      "heading": "#### 3.2.1 预算锚点与作用域（normative）",
+      "terms": [
+        "max_duration_ms",
+        "max_session_duration_ms"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 字段 | 唯一起点／截止 | 事实 owner 与重置"
+    },
+    {
+      "document": "spec/v1/zh/authz/constraint-schema.md",
+      "heading": "### 8.1 操作频率（constraint_subkind=rate）",
+      "terms": [
+        "per_actor",
+        "per_space",
+        "per_realm",
+        "global"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: `constraint_scope` | quota counter key"
+    },
+    {
+      "document": "spec/v1/zh/authz/constraint-schema.md",
+      "heading": "#### 9.2.2 `approval_context`：该审批要求来自哪一层（normative）",
+      "terms": [
+        "grant",
+        "realm_governance",
+        "list_wip",
+        "management"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 支 | 形状 | 含义"
+    },
+    {
+      "document": "spec/v1/zh/authz/constraint-schema.md",
+      "heading": "#### 9.2.3 `approval_target`：被批准的 exact 目标（normative）",
+      "terms": [
+        "event",
+        "operation"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 支 | 形状 | `request_canonical_digest` 的 original input"
+    },
+    {
+      "document": "spec/v1/zh/authz/constraint-schema.md",
+      "heading": "#### 9.2.4 `input` 其余字段（normative）",
+      "terms": [
+        "operation",
+        "action",
+        "realm_id",
+        "initiating_actor_id",
+        "approver_did",
+        "approved_at",
+        "nonce"
+      ],
+      "purpose": "Approval target selection across actions."
+    },
+    {
+      "document": "spec/v1/zh/authz/constraint-schema.md",
+      "heading": "### 15.0 可判定性与 effect 收敛（normative）",
+      "terms": [
+        "match",
+        "no_match",
+        "unknown"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: predicate 结果 | allow 是否满足 | deny／quarantine／require_review 是否收紧"
+    },
+    {
+      "document": "spec/v1/zh/conformance/conformance-vectors.md",
+      "heading": "### 3.16 Sidecar",
+      "terms": [
+        "sidecar_owner_merged_private_read",
+        "sidecar_live_reply_same_cut",
+        "sidecar_incomplete_cut_recovery",
+        "sidecar_restart_exactly_once",
+        "sidecar_responsive_bounded_history",
+        "sidecar_partial_failure_isolation",
+        "sidecar_bound_mention_draft_acceptance",
+        "sidecar_per_draft_route_after_private_history"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: Case | 场景与必须观察的结果"
+    },
+    {
+      "document": "spec/v1/zh/conformance/encoding.md",
+      "heading": "##### 9.5.2 复合键编码",
+      "terms": [
+        "member_state",
+        "agent_status",
+        "agent_key",
+        "key_backup_active_series"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: result family | family-specific typed API | 固定参数顺序"
+    },
+    {
+      "document": "spec/v1/zh/conformance/query-schema.md",
+      "heading": "## 3. Filter",
+      "terms": [
+        "eq",
+        "neq",
+        "in",
+        "not_in",
+        "lt",
+        "lte",
+        "gt",
+        "gte",
+        "contains",
+        "exists",
+        "prefix",
+        "full_text"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: `operator`（normative enum） | 语义"
+    },
+    {
+      "document": "spec/v1/zh/conformance/query-schema.md",
+      "heading": "## 5. Relation Query",
+      "terms": [
+        "out",
+        "in",
+        "both"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: `direction`（normative enum） | 语义"
+    },
+    {
+      "document": "spec/v1/zh/crypto-media/call-state.md",
+      "heading": "## 2. 通话模型",
+      "terms": [
+        "p2p",
+        "mesh",
+        "sfu",
+        "mcu"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 模式 | 适用 | 说明"
+    },
+    {
+      "document": "spec/v1/zh/crypto-media/call-state.md",
+      "heading": "### 4.2 `state` 状态机（normative）",
+      "terms": [
+        "ringing",
+        "connecting",
+        "active",
+        "ended",
+        "missed",
+        "failed",
+        "cancelled"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: `state` | 语义 | 合法后继 | 终态?"
+    },
+    {
+      "document": "spec/v1/zh/crypto-media/device-lifecycle.md",
+      "heading": "### 9.1 KeyPackage 状态机（normative）",
+      "terms": [
+        "published",
+        "claimed",
+        "consumed",
+        "revoked"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 状态 | 语义 | 合法后继 | 终态?"
+    },
+    {
+      "document": "spec/v1/zh/crypto-media/device-lifecycle.md",
+      "heading": "### 10.1 Verification checkpoint（normative）",
+      "terms": [
+        "genesis",
+        "pairing_code",
+        "reconfirmation",
+        "recovery"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: `verification_source` | 唯一来源 | 建立条件"
+    },
+    {
+      "document": "spec/v1/zh/crypto-media/media-and-blob.md",
+      "heading": "## 6. Asset Privacy Policy",
+      "terms": [
+        "direct",
+        "provider_proxy",
+        "ohttp_relay",
+        "client_mirror"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 值 | 含义"
+    },
+    {
+      "document": "spec/v1/zh/crypto-media/webrtc-signaling.md",
+      "heading": "## 11. 错误码",
+      "terms": [
+        "call_not_found",
+        "call_expired",
+        "call_already_answered",
+        "media_permission_denied",
+        "ice_config_denied",
+        "turn_credential_expired",
+        "sfu_not_allowed",
+        "e2ee_required",
+        "recording_denied",
+        "transcription_denied",
+        "recording_consent_required",
+        "call_moderation_unauthorised",
+        "call_participant_removed",
+        "session_focus_already_committed",
+        "call_state_terminal"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: code | 含义"
+    },
+    {
+      "document": "spec/v1/zh/discovery/profiles-presence.md",
+      "heading": "### 3.2 Presence 状态值",
+      "terms": [
+        "online",
+        "idle",
+        "offline",
+        "dnd"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 状态 | 含义"
+    },
+    {
+      "document": "spec/v1/zh/discovery/profiles-presence.md",
+      "heading": "### 3.4 隐私控制",
+      "terms": [
+        "public",
+        "contacts_only",
+        "consent_only",
+        "nobody"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 值 | 含义"
+    },
+    {
+      "document": "spec/v1/zh/discovery/push-notifications.md",
+      "heading": "### 4.2 规则类型 (kind)",
+      "terms": [
+        "override",
+        "content",
+        "underride"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: Kind | 优先级 | 说明"
+    },
+    {
+      "document": "spec/v1/zh/discovery/push-notifications.md",
+      "heading": "### 4.3 条件类型 (Condition Kinds)",
+      "terms": [
+        "field_match",
+        "contains_keyword",
+        "mentions_actor",
+        "is_direct_message",
+        "member_count",
+        "strand_track",
+        "watch_state"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: Condition Kind | 用户规则评估位置 | 说明"
+    },
+    {
+      "document": "spec/v1/zh/discovery/push-notifications.md",
+      "heading": "### 4.4 动作类型 (Actions)",
+      "terms": [
+        "notify",
+        "dont_notify",
+        "sound_default",
+        "sound_critical",
+        "highlight"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: Action | 说明"
+    },
+    {
+      "document": "spec/v1/zh/discovery/push-notifications.md",
+      "heading": "### 5.2 响应",
+      "terms": [
+        "push_target_unknown",
+        "push_payload_too_large",
+        "unsupported_profile",
+        "push_token_unknown",
+        "push_token_invalid",
+        "push_gateway_unreachable",
+        "rate_limited"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: `reason_code` | 层级 | 调用方动作"
+    },
+    {
+      "document": "spec/v1/zh/discovery/read-receipts.md",
+      "heading": "### 6.4 Query 形状",
+      "terms": [
+        "state",
+        "cursor",
+        "limit"
+      ],
+      "purpose": "Local notification filter, no wire operation."
+    },
+    {
+      "document": "spec/v1/zh/discovery/read-receipts.md",
+      "heading": "### 6.4 Query 形状",
+      "terms": [
+        "notifications",
+        "counts",
+        "next_cursor"
+      ],
+      "purpose": "Local notification result, no wire operation."
+    },
+    {
+      "document": "spec/v1/zh/extensions/mimi-interop.md",
+      "heading": "### 4.1 Fail-Closed Reason Taxonomy",
+      "terms": [
+        "mimi_governance_binding_missing",
+        "mimi_governance_binding_mismatch",
+        "mimi_policy_revision_mismatch",
+        "mimi_room_state_incompatible",
+        "temporarily_unavailable",
+        "mimi_draft_unsupported",
+        "mimi_room_binding_status_transition_invalid",
+        "mimi_room_binding_migration_proof_invalid",
+        "mimi_observer_write_forbidden"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: reason_code | 触发条件 | 外部行为"
+    },
+    {
+      "document": "spec/v1/zh/extensions/mimi-interop.md",
+      "heading": "### 9.1 current state Family 互译",
+      "terms": [
+        "realm_join_rule",
+        "realm_history_access",
+        "realm_discovery",
+        "realm_alias",
+        "realm_policy_bundle",
+        "realm_asset_privacy_policy",
+        "realm_plaintext_visible_services",
+        "realm_media_service",
+        "realm_schema",
+        "realm_archive",
+        "realm_freeze",
+        "realm_tombstone",
+        "member_state"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: Arkret state_family | Arkret Event kind | MIMI policy component（draft-ietf-mimi-room-policy）"
+    },
+    {
+      "document": "spec/v1/zh/governance/join-policy.md",
+      "heading": "## 2. 与入口规则的关系",
+      "terms": [
+        "public",
+        "invite",
+        "knock",
+        "restricted",
+        "knock_restricted",
+        "closed"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: `join_rule` | 入口语义 | Join Policy"
+    },
+    {
+      "document": "spec/v1/zh/governance/join-policy.md",
+      "heading": "### 3.1 Gate 类型",
+      "terms": [
+        "claim_required",
+        "challenge_response",
+        "parent_membership",
+        "principal_admission",
+        "cooldown"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: `kind` | 必要材料 | 语义"
+    },
+    {
+      "document": "spec/v1/zh/identity/account-lifecycle.md",
+      "heading": "## 3. Account Status Values",
+      "terms": [
+        "active",
+        "soft_logged_out",
+        "locked",
+        "suspended",
+        "deactivated",
+        "erasure_pending"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 状态 | 触发方 | Session grant | DPoP grant 轮换 | Device trust | E2EE secret storage | Event history | 详细规则"
+    },
+    {
+      "document": "spec/v1/zh/identity/account-lifecycle.md",
+      "heading": "## 3. Account Status Values",
+      "terms": [
+        "active",
+        "soft_logged_out",
+        "locked",
+        "suspended",
+        "deactivated",
+        "erasure_pending"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: from \\ to | `active` | `soft_logged_out` | `locked` | `suspended` | `deactivated` | `erasure_pending`"
+    },
+    {
+      "document": "spec/v1/zh/identity/account-lifecycle.md",
+      "heading": "## 9.1 Agent principal lifecycle",
+      "terms": [
+        "active",
+        "paused",
+        "deactivated"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: from \\ to | `active` | `paused` | `deactivated`"
+    },
+    {
+      "document": "spec/v1/zh/identity/consent-model.md",
+      "heading": "### 6.3.2 交接后的私有接受与 hosting 代理（normative）",
+      "terms": [
+        "list",
+        "effects",
+        "invite_policy",
+        "invite_delivery",
+        "request"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: command.kind | context | 接受语义与结果"
+    },
+    {
+      "document": "spec/v1/zh/identity/contact-and-direct-conversation.md",
+      "heading": "## 2. Contact 写链、回执与 Contact round",
+      "terms": [
+        "request",
+        "respond",
+        "reject",
+        "scope_update",
+        "tombstone"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 命令 | 首次无记录（须有可判定的 `never_written` 精确缺席依据，分页未见不可冒充） | 已有有效关系 / 已终止 / 入站待处理所需取材"
+    },
+    {
+      "document": "spec/v1/zh/identity/contact-and-direct-conversation.md",
+      "heading": "### 5.4 create 判别与授权",
+      "terms": [
+        "direct_conversation_contact_round",
+        "direct_conversation_agent_provision"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: ref role | admission variant | 适用分支"
+    },
+    {
+      "document": "spec/v1/zh/identity/contact-and-direct-conversation.md",
+      "heading": "### 9.1 resolver 状态",
+      "terms": [
+        "creation_required",
+        "creation_blocked",
+        "awaiting_founder",
+        "provisional",
+        "found",
+        "suspended",
+        "temporarily_unavailable"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: state | 条件"
+    },
+    {
+      "document": "spec/v1/zh/identity/did-usage-and-verification.md",
+      "heading": "### 2.1 三种 representation profile",
+      "terms": [
+        "did_core_id",
+        "did",
+        "did_url"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: profile | canonical terminal | 用途 | 稳定授权"
+    },
+    {
+      "document": "spec/v1/zh/identity/did-usage-and-verification.md",
+      "heading": "## 4. DID 权威验证的封闭触发条件",
+      "terms": [
+        "registration_control",
+        "accepted_at_history",
+        "pcr_authority",
+        "current_external_claim",
+        "method_successor",
+        "optional_did_root_recovery",
+        "ongoing_governance"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 证据类别 | 封闭触发场景 | 必须验证的内容 | freshness"
+    },
+    {
+      "document": "spec/v1/zh/identity/did-usage-and-verification.md",
+      "heading": "### 8.1 唯一清单与匹配口径",
+      "terms": [
+        "did",
+        "key_id",
+        "trust_domain"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 规则类别 | 匹配对象 | 匹配方式"
+    },
+    {
+      "document": "spec/v1/zh/identity/identity-handles.md",
+      "heading": "#### 3.2.1.1 数组规范化规则（normative）",
+      "terms": [
+        "handle_aliases",
+        "source_event_ids"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 数组字段 | 排序规则 | 排序粒度"
+    },
+    {
+      "document": "spec/v1/zh/identity/key-management.md",
+      "heading": "### 6.1 凭据、记录身份与 metadata（normative）",
+      "terms": [
+        "standard",
+        "standard",
+        "recovery_session"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: credential_class | holder_binding.kind | 完整资格"
+    },
+    {
+      "document": "spec/v1/zh/models/common-fields.md",
+      "heading": "### 2.1 Identifier 字段命名约定（normative）",
+      "terms": [
+        "did_core_id",
+        "did",
+        "did_url"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: profile | terminal invariant | 主要用途 | 可否直接作为稳定授权主体"
+    },
+    {
+      "document": "spec/v1/zh/models/common-fields.md",
+      "heading": "## 3. Common Object Fields",
+      "terms": [
+        "id",
+        "schema",
+        "realm_id",
+        "created_by",
+        "created_at",
+        "updated_by",
+        "updated_at",
+        "state_changed_at",
+        "stage",
+        "stage_changed_at",
+        "labels",
+        "fields"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 字段 | 必填 | 类型 | 约束 | 说明"
+    },
+    {
+      "document": "spec/v1/zh/models/common-fields.md",
+      "heading": "### 4.1 DID 适用边界",
+      "terms": [
+        "did_core_id",
+        "did"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 类型 | wire 形态 | 用途"
+    },
+    {
+      "document": "spec/v1/zh/models/common-fields.md",
+      "heading": "#### 5.3.2 协议级枚举（8 值，固定）",
+      "terms": [
+        "draft",
+        "proposed",
+        "planned",
+        "in_progress",
+        "blocked",
+        "done",
+        "cancelled",
+        "superseded"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 值 | bucket | 含义"
+    },
+    {
+      "document": "spec/v1/zh/models/content-types.md",
+      "heading": "## 3. Content Block 通用结构",
+      "terms": [
+        "kind",
+        "body",
+        "mentions",
+        "audience_mentions"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 字段 | 类型 | 必需 | 说明"
+    },
+    {
+      "document": "spec/v1/zh/models/content-types.md",
+      "heading": "### 4.1 文本消息 `ak.content.text`",
+      "terms": [
+        "format",
+        "formatted_body"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 字段 | 类型 | 必需 | 说明"
+    },
+    {
+      "document": "spec/v1/zh/models/content-types.md",
+      "heading": "### 4.2 图片消息 `ak.content.image`",
+      "terms": [
+        "blob_ref",
+        "media_type",
+        "width",
+        "height",
+        "size_bytes",
+        "thumbnails",
+        "alt_text"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 字段 | 类型 | 必需 | 说明"
+    },
+    {
+      "document": "spec/v1/zh/models/content-types.md",
+      "heading": "### 4.6 位置消息 `ak.content.location`",
+      "terms": [
+        "geo_uri",
+        "label",
+        "description"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 字段 | 类型 | 必需 | 说明"
+    },
+    {
+      "document": "spec/v1/zh/models/content-types.md",
+      "heading": "### 4.7 代码块消息 `ak.content.code`",
+      "terms": [
+        "language",
+        "code"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 字段 | 类型 | 必需 | 说明"
+    },
+    {
+      "document": "spec/v1/zh/models/governance-objects.md",
+      "heading": "### 3.1 概念",
+      "terms": [
+        "access",
+        "encryption",
+        "retention",
+        "federation",
+        "moderation",
+        "discoverability",
+        "join",
+        "history_access",
+        "plaintext_visibility",
+        "media",
+        "applet",
+        "agent"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: `policy_kind` | 约束维度"
+    },
+    {
+      "document": "spec/v1/zh/models/governance-objects.md",
+      "heading": "### 3.4 Policy Action 审批配置",
+      "terms": [
+        "policy_ref",
+        "realm_action"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 分支 | 判据 | composite key | 主体"
+    },
+    {
+      "document": "spec/v1/zh/models/realm-links.md",
+      "heading": "## 3. 标准 Link Kind",
+      "terms": [
+        "governed_by",
+        "discoverable_from",
+        "join_gate_from",
+        "confidential_extension_of",
+        "mirror_of",
+        "split_from",
+        "replaces"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: kind | 含义 | 是否允许授权派生"
+    },
+    {
+      "document": "spec/v1/zh/models/realm-links.md",
+      "heading": "## 4. Link 状态",
+      "terms": [
+        "absent",
+        "active",
+        "rejected",
+        "tombstoned"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: from | to | 说明"
+    },
+    {
+      "document": "spec/v1/zh/models/relation.md",
+      "heading": "#### 4.2.1 `ReferenceProjectionState`（normative）",
+      "terms": [
+        "accessible",
+        "lazy_link",
+        "locked"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 值 | 语义 | 可见字段"
+    },
+    {
+      "document": "spec/v1/zh/models/strand-and-message.md",
+      "heading": "### 3.2 Stage（业务进度）",
+      "terms": [
+        "draft",
+        "proposed",
+        "planned",
+        "in_progress",
+        "blocked",
+        "done",
+        "cancelled",
+        "superseded"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 值 | 典型来源（informative）"
+    },
+    {
+      "document": "spec/v1/zh/models/strand-and-message.md",
+      "heading": "### 8.2 Watch 级别枚举",
+      "terms": [
+        "mentions_only",
+        "participating",
+        "all",
+        "muted"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: `level` | 含义 | 通知行为"
+    },
+    {
+      "document": "spec/v1/zh/models/strand-and-message.md",
+      "heading": "#### 9.8.1 事件与 payload",
+      "terms": [
+        "reaction_actor_id",
+        "expected_reaction_event_id"
+      ],
+      "purpose": "Visible removal routing keys only."
+    },
+    {
+      "document": "spec/v1/zh/overview/protocol-layers.md",
+      "heading": "## 4. 字段信任层",
+      "terms": [
+        "external_standard",
+        "transport",
+        "server_visible",
+        "recipient_visible",
+        "device_attested"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 层 | 含义"
+    },
+    {
+      "document": "spec/v1/zh/overview/release-readiness.md",
+      "heading": "## 2.1 最小实现路径",
+      "terms": [
+        "core_event_store",
+        "chat_mvp",
+        "kanban_mvp",
+        "full_client",
+        "e2ee_client"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 阶段 | 必须实现 | 可暂缓"
+    },
+    {
+      "document": "spec/v1/zh/sync/api-conventions.md",
+      "heading": "### 2.4 Operation ID kind/action taxonomy",
+      "terms": [
+        "read",
+        "stream",
+        "resource",
+        "command",
+        "upload",
+        "exchange"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: kind | 语义边界 | HTTP/JSON binding 关系"
+    },
+    {
+      "document": "spec/v1/zh/sync/api-conventions.md",
+      "heading": "## 7. Cursor（统一不透明 token）",
+      "terms": [
+        "stream",
+        "barrier"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: `cursor_kind` | 用途 | 出现位置"
+    },
+    {
+      "document": "spec/v1/zh/sync/api-conventions.md",
+      "heading": "### 7.0 `prev_cursor` / `next_cursor` 含义（绝对方向）",
+      "terms": [
+        "prev_cursor",
+        "next_cursor"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 响应字段 | 含义 | 回传给下一次请求"
+    },
+    {
+      "document": "spec/v1/zh/sync/current-state.md",
+      "heading": "### 2.2 消费清单（normative）",
+      "terms": [
+        "admission_input",
+        "delivery_input",
+        "record_only"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: `class` | 含义"
+    },
+    {
+      "document": "spec/v1/zh/sync/invite-addressing.md",
+      "heading": "## 2. Introduction Evidence",
+      "terms": [
+        "locator_ref",
+        "consent_grant",
+        "shared_realm",
+        "handle_claim",
+        "same_station",
+        "explicit_address"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: `kind` | 信任强度 | 说明"
+    },
+    {
+      "document": "spec/v1/zh/sync/signal.md",
+      "heading": "### 1.1 Plaintext payload profile 通用最小集（normative）",
+      "terms": [
+        "kind",
+        "payload_sequence"
+      ],
+      "purpose": "Cross-object vocabulary or value comparison: 字段 | 约束"
+    },
+    {
+      "document": "spec/v1/zh/models/content-types.md",
+      "terms": [
+        "duration_ms"
+      ],
+      "heading": "### 4.3 视频消息 `ak.content.video`",
+      "purpose": "Type-specific addition to shared content fields."
+    },
+    {
+      "document": "spec/v1/zh/models/content-types.md",
+      "terms": [
+        "waveform"
+      ],
+      "heading": "### 4.4 音频消息 `ak.content.audio`",
+      "purpose": "Type-specific addition to shared content fields."
+    },
+    {
+      "document": "spec/v1/zh/models/content-types.md",
+      "terms": [
+        "filename"
+      ],
+      "heading": "### 4.5 文件消息 `ak.content.file`",
+      "purpose": "Type-specific addition to shared content fields."
+    },
+    {
+      "document": "spec/v1/zh/models/content-types.md",
+      "terms": [
+        "parts"
+      ],
+      "heading": "### 4.10 复合消息 `ak.content.composite`",
+      "purpose": "Type-specific addition to shared content fields."
     }
   ]
 }

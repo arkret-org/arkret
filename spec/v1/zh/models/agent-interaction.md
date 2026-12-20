@@ -21,10 +21,11 @@ ceiling 仍各自求交，只能进一步拒绝动作。公开只表示该实际
 selector 为 `{kind:"agent_interaction",agent_account_id:<完整 AccountId>}`；Realm 由 source stream 指定，
 不得再写入 subject。其 closed payload 按顺序为：
 
+控制者由已接纳的 provisioning／accountability 解析，payload 不重复携带。
+
 | 字段 | 必填 | 类型 | 约束 |
 | --- | --- | --- | --- |
 | `agent_account_id` | yes | AccountId | 当前有效 Agent 的完整账号 |
-| `controller_account_id` | yes | AccountId | 当前已接纳 provisioning／accountability 的 controller |
 | `interaction_mode` | yes | enum(private, public) | 显式整体置换，不接受 null |
 | `expected_commit_id` | no | `StreamCommitId` | 首次省略；已有记录必须逐字匹配 source revision.commit_id |
 

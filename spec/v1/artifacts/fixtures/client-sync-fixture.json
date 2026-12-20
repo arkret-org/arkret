@@ -33,6 +33,7 @@
     },
     "cases": [
       {
+        "case_id": "joined_before_reconnect",
         "name": "joined_before_reconnect",
         "member_account_id": {
           "principal_id": "ak:did_core:key:z6MkmodqjHXMQ2UZg3DTRmmgvTz22zVPVtEcF6Yugc6HyRaq",
@@ -54,6 +55,7 @@
         }
       },
       {
+        "case_id": "left_before_first_disclosure",
         "name": "left_before_first_disclosure",
         "member_account_id": {
           "principal_id": "ak:did_core:key:z6MkmodqjHXMQ2UZg3DTRmmgvTz22zVPVtEcF6Yugc6HyRaq",
@@ -68,6 +70,7 @@
         }
       },
       {
+        "case_id": "previously_visible_membership_withdrawn",
         "name": "previously_visible_membership_withdrawn",
         "member_account_id": {
           "principal_id": "ak:did_core:key:z6MkmodqjHXMQ2UZg3DTRmmgvTz22zVPVtEcF6Yugc6HyRaq",
@@ -87,6 +90,7 @@
         }
       },
       {
+        "case_id": "membership_belongs_to_another_account",
         "name": "membership_belongs_to_another_account",
         "member_account_id": {
           "principal_id": "ak:did_core:webvh:z6mkcontroller",
@@ -101,6 +105,7 @@
         }
       },
       {
+        "case_id": "same_principal_at_another_station",
         "name": "same_principal_at_another_station",
         "member_account_id": {
           "principal_id": "ak:did_core:key:z6MkmodqjHXMQ2UZg3DTRmmgvTz22zVPVtEcF6Yugc6HyRaq",

@@ -994,6 +994,12 @@
         "mls_join_admission_receipt": {
           "$ref": "./keypackage-operations.schema.json#/$defs/mls_join_evidence"
         },
+        "post_join_claim_attestation": {
+          "$ref": "./keypackage-operations.schema.json#/$defs/keypackage_claim_attestation",
+          "required": [
+            "target_membership_commit_id"
+          ]
+        },
         "mls_join_timeout_compensation": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/mls_join_timeout_compensation",
           "description": "Private import at G only after acceptance of J and an authenticated KeyPackage claim. Forbidden at initial membership submission. G must durably escrow and match the original before Add. Pre-signed MLS join timeout compensation (ak.mls_join_timeout_compensation.v1) bound to join_commit_id (J), allocated_leaf_index, keypackage_ref, claim_id, remove_proposal_or_commit_digest and expires_at. Escrowed at G and migrated across G0 -> G1 handoff."
@@ -1017,7 +1023,8 @@
       "dependentSchemas": {
         "mls_join_timeout_compensation": {
           "required": [
-            "mls_join_admission_receipt"
+            "mls_join_admission_receipt",
+            "post_join_claim_attestation"
           ],
           "properties": {
             "mls_join_admission_receipt": {
@@ -1075,6 +1082,11 @@
           },
           "required": [
             "event"
+          ]
+        },
+        "post_join_claim_attestation": {
+          "required": [
+            "mls_join_timeout_compensation"
           ]
         }
       },
@@ -3555,7 +3567,9 @@
         "public_locator": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 2048
+          "maxLength": 2048,
+          "pattern": "^https://[^/?#@\\s]+(?:[/?][^#\\s]*)?$",
+          "description": "Absolute HTTPS URI without credentials or fragment. Validate host and explicit port 1..65535 with a URI parser before use."
         },
         "avatar_blob_ref": {
           "$ref": "./common-ids.schema.json#/$defs/blob_ref"
@@ -3676,6 +3690,7 @@
         "account_id",
         "audience_id",
         "scopes",
+        "session_anchor_at",
         "not_before",
         "expires_at",
         "session_id",
@@ -3709,6 +3724,9 @@
           "uniqueItems": true,
           "x-arkret-canonical-order": "Ascending UTF-8 bytes of each scope string.",
           "description": "Effective authorized scope strings after intersection, sorted and deduplicated before the issuer freezes the record."
+        },
+        "session_anchor_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "not_before": {
           "$ref": "./time.schema.json#/$defs/timestamp"

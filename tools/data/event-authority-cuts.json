@@ -1196,10 +1196,10 @@
           "station_id": "ak:did_core:webvh:z6mkfixturestationa"
         }
       },
-      "version": 0,
+      "revision": 0,
       "trust_domain": "ak:trust_domain:fixture",
       "request": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
-      "receipt": "sha256:608c5fdf3c0fa91be4b29483b742ef2068757a5550b2667219b82b148c188ff2"
+      "receipt": "sha256:4d7b97a56a13bb84d49aca377f04c991c70215ff458dac1282cf5117b090b5d5"
     }
   },
   "ak.contact.rejected": {
@@ -1250,10 +1250,10 @@
           "station_id": "ak:did_core:webvh:z6mkfixturestationa"
         }
       },
-      "version": 0,
+      "revision": 0,
       "trust_domain": "ak:trust_domain:fixture",
       "request": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
-      "receipt": "sha256:608c5fdf3c0fa91be4b29483b742ef2068757a5550b2667219b82b148c188ff2"
+      "receipt": "sha256:4d7b97a56a13bb84d49aca377f04c991c70215ff458dac1282cf5117b090b5d5"
     }
   },
   "ak.contact.requested": {
@@ -1304,7 +1304,7 @@
           "station_id": "ak:did_core:webvh:z6mkfixturestationb"
         }
       },
-      "version": 0,
+      "revision": 0,
       "trust_domain": "ak:trust_domain:fixture"
     }
   },
@@ -1356,10 +1356,10 @@
           "station_id": "ak:did_core:webvh:z6mkfixturestationb"
         }
       },
-      "version": 1,
+      "revision": 1,
       "trust_domain": "ak:trust_domain:fixture",
       "head": "ak:event:AUNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0ND",
-      "round_id": "sha256:453479e2f7e2d800bf315cfaeef030cd8f1790f93ab1701498c8ae3587ce47b1"
+      "round_id": "sha256:44a8427badc7f5ecf3d49838fbe0dd9b5e2568b90e2cbf33f26b72339d0be8e2"
     }
   },
   "ak.contact.tombstone": {
@@ -1410,10 +1410,10 @@
           "station_id": "ak:did_core:webvh:z6mkfixturestationb"
         }
       },
-      "version": 1,
+      "revision": 1,
       "trust_domain": "ak:trust_domain:fixture",
       "head": "ak:event:AUNDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0NDQ0ND",
-      "round_id": "sha256:453479e2f7e2d800bf315cfaeef030cd8f1790f93ab1701498c8ae3587ce47b1"
+      "round_id": "sha256:44a8427badc7f5ecf3d49838fbe0dd9b5e2568b90e2cbf33f26b72339d0be8e2"
     }
   },
   "ak.device.authorize": {
@@ -6404,7 +6404,7 @@
       "kind": "strand",
       "strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS"
     },
-    "context_version": 0
+    "context_revision": 0
   },
   "ak.sidecar.endpoint.confirm": {
     "stream": {

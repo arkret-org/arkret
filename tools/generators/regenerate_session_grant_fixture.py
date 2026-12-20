@@ -44,7 +44,7 @@ def build_fixture(previous: dict) -> dict:
         "account_id": {"principal_id": PRINCIPAL, "station_id": AUDIENCE},
         "audience_id": AUDIENCE,
         "scopes": ["ak.self.account.read.viewer.v1", "ak.self.committed_event.read.scan.v1"],
-        "not_before": NOW, "expires_at": "2026-08-08T13:00:00.000Z",
+        "session_anchor_at": NOW, "not_before": NOW, "expires_at": "2026-08-08T13:00:00.000Z",
         "session_id": "session-chain-fixture-001", "session_public_key": canonical,
         "cnf_jkt": jwk_thumbprint(canonical), "credential_class": "standard",
         "holder_binding": {"kind": "human_device", "device_binding": DEVICE},
@@ -205,7 +205,8 @@ def main() -> int:
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     previous = json.loads(FIXTURE.read_text(encoding="utf-8"))
-    expected = json.dumps(build_fixture(previous), ensure_ascii=False, indent=2) + "\n"
+    from tools.generators.lib.fixture_cases import name_generated_cases
+    expected = json.dumps(name_generated_cases(build_fixture(previous)), ensure_ascii=False, indent=2) + "\n"
     if args.check:
         if FIXTURE.read_text(encoding="utf-8") != expected:
             raise SystemExit("opaque SessionGrant fixture drift")

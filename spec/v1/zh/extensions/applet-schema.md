@@ -130,14 +130,16 @@ required 集合与顺序均直接从 schema 读取，本节不复述派生清单
 
 `limits.max_transaction_count_per_minute` 是 Applet Service 对入站 `ak.edge.applet.transaction.command.submit.v1` 每分钟调用数的上限提示；一次 transaction 调用计为一项，不按批内 Event／Signal 数计数。批内 Event 数与字节仍分别受 `max_transaction_event_count`、`max_payload_bytes` 限制。该提示不是 quota grant，也不另建 HTTP 限流权威；实际窗口、执行与重试指引仍遵循该服务 `ServiceDescribe.rate_limit_policy` 的既有合同。
 
-Package -> registration 派生映射:
+Package 与安装上下文到 `planned_registration_projection` 的派生映射：
 
 | `ak.applet.registration` 字段 | Package 来源 | 规则 |
 | --- | --- | --- |
 | `applet_id` | `applet_id` | 原样复制；只接受 `ak:applet:<uuidv7>`。 |
 | `service_id` | `service_id` | 原样复制；必须可解析并绑定 Applet endpoint。 |
+| `expected_commit_id` | 安装目标当前头 | 首次为 null，更新时匹配现有注册。 |
 | `controller_principal_id` | `controller_principal_id` | 原样复制；必须验证 controller proof。 |
 | `base_url` | `base_url` | 原样复制；必须与 service DID Document binding 一致。 |
+| `claimed_profiles` | claimed_profiles | 声明支持的 profile 集合。 |
 | `protocols` | `protocols` | 原样复制；空数组非法。 |
 | `namespaces` | `namespaces` | canonicalize 后复制；只接受对象形态。 |
 | `events_subscribed` | `events_subscribed` | 原样复制；不得从 `endpoint_policy` 猜测默认值。 |
@@ -147,8 +149,8 @@ Package -> registration 派生映射:
 | `registration_epoch` | `registration_epoch` | 由 canonical derived registration + DID/key/endpoint/auth evidence 计算。 |
 | `webhook_signature_policy` | `webhook_signature_policy` | 原样复制；必须覆盖 transaction push signature 验证锚点。`key_ref` 的 bare controller `did` 经已登记 adapter 投影后 MUST 等于 `service_id`，并绑定当前 `registration_epoch`；key rotate 后必须通过新的 effective registration / install 生效，旧 key 不得继续放行 inbound push。 |
 | `manifest` | `claimed_profiles` + `limits` + policies + optional widget declaration + install evidence | 作为 snapshot 放入 manifest，但不得替代顶层 required 字段；安装 authoring 时加入唯一 `registration_epoch_evidence`，并由管理员 Event proof 覆盖；widget snapshot MUST 保持 `ak.schema.applet_widget_declaration.v1` 的闭合形态。 |
-| `proof` | `proof` | accepted package 的 controller detached proof 逐字副本；`payload_digest` 只覆盖 canonical package，formal registration Event 使用独立 `producer_proof`。 |
 | `created_at` | `created_at` | 原样复制。 |
+| `proof` | `proof` | accepted package 的 controller detached proof 逐字副本；`payload_digest` 只覆盖 canonical package，formal registration Event 使用独立 `producer_proof`。 |
 
 Widget declaration 的字段顺序与 schema 一致：`schema`、`widget_origin`、`csp`、`token_scope`、`consent_required`。`token_scope` 是对象而非字符串数组，至少包含 `actions[]`、`resources[]` 与 `expires_at`；host / node 签发给 widget 的短期 token MUST 是该 scope 的子集，不能回退到用户 full session 权限。
 
@@ -257,8 +259,9 @@ Idempotency-Key: <opaque-string>
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `status` | `enum(accepted,partial,rejected)` | required | 所有项接受、部分接受或全部拒绝。 |
-| `rejected` | `object[]` | optional | 被拒绝事件摘要。 |
+| `rejections` | `object[]` | optional | 被拒绝事件摘要。 |
 | `retry_after_ms` | `int` | optional | 建议重试延迟。 |
+| `committed_event_refs` | object[] | optional | 已提交事件的权威引用。 |
 
 响应示例：
 
@@ -359,13 +362,11 @@ GET /_arkret/edge/applets/protocols/{protocol}
   "retry_after_ms": 1000
 }
 ```
-字段：
+Event 外层承载 `kind` 与 Realm 作用域。以下为 payload 字段。
 
 | 字段 | 类型 | 必填 | 说明与约束 |
 | --- | --- | --- | --- |
-| `kind` | `string` | required | 固定为 `ak.applet.bridge_error`（wire Event kind，进 Realm history）。 |
 | `applet_id` | `id` | required | 产生该错误的 Applet id。 |
-| `realm_id` | `id` | required | 该 bridge error 所属 Realm；reducer / 客户端据此做可见范围与授权判定。 |
 | `failed_transaction_ref` | `ref` | required | 指向失败的 transaction / 源 Event（如 push 中的 `event_id` 或 transaction idempotency 记录），用于审计回溯。MUST NOT 内联未授权外部正文。 |
 | `error_class` | `string`（封闭枚举） | required | 错误类别封闭枚举，取值 **MUST** 属于 `external_network` / `authentication` / `schema` / `rate_limit` / `policy`(供聚合与告警)。`error_class` 是粗粒度类别，具体错误码由 `error_code` 承载(例如 `error_class="rate_limit"` 配 `error_code="external_rate_limited"`);二者不得混用。`rate_limit` 是该枚举的 canonical 类别名,[`applet-integration.md` §14](./applet-integration.md) 的重试语境用 `rate_limited` 指同一类错误状态。该枚举的机读 enum 权威源为 [`schemas/event-payload.schema.json`](../../artifacts/schemas/event-payload.schema.json) 的 `ak.applet.bridge_error` payload。 |
 | `error_code` | `string` | required | 具体错误码（如 `external_rate_limited`）。 |

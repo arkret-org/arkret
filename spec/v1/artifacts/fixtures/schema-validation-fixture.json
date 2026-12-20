@@ -11,6 +11,7 @@
   },
   "schema_validation_cases": [
     {
+      "case_id": "service_describe_valid",
       "name": "service_describe_valid",
       "schema_ref": "schemas/service-describe.schema.json",
       "expect_valid": true,
@@ -71,6 +72,7 @@
       }
     },
     {
+      "case_id": "service_describe_x_metadata_ignored_valid",
       "name": "service_describe_x_metadata_ignored_valid",
       "schema_ref": "schemas/service-describe.schema.json",
       "instance_from": "service_describe_valid",
@@ -86,6 +88,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "device_summary_verified_valid",
       "name": "device_summary_verified_valid",
       "schema_ref": "schemas/account-operations.schema.json#/$defs/device_summary",
       "expect_valid": true,
@@ -100,6 +103,7 @@
       }
     },
     {
+      "case_id": "device_summary_rejects_signer_resolution_evidence_ref",
       "name": "device_summary_rejects_signer_resolution_evidence_ref",
       "schema_ref": "schemas/account-operations.schema.json#/$defs/device_summary",
       "instance_from": "device_summary_verified_valid",
@@ -114,6 +118,7 @@
       "first_expected_error": "contains:'signer_resolution_evidence_id' was unexpected"
     },
     {
+      "case_id": "agent_action_approve_payload_valid",
       "name": "agent_action_approve_payload_valid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_action_approve_payload",
       "expect_valid": true,
@@ -131,6 +136,7 @@
       }
     },
     {
+      "case_id": "agent_action_approve_payload_rejects_approved_at",
       "name": "agent_action_approve_payload_rejects_approved_at",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_action_approve_payload",
       "instance_from": "agent_action_approve_payload_valid",
@@ -145,6 +151,7 @@
       "first_expected_error": "contains:'approved_at' was unexpected"
     },
     {
+      "case_id": "device_messages_send_outcome_unknown_row_valid",
       "name": "device_messages_send_outcome_unknown_row_valid",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/DeviceMessagesSendResponseBody",
       "expect_valid": true,
@@ -168,6 +175,7 @@
       }
     },
     {
+      "case_id": "device_messages_send_outcome_unknown_row_rejects_reason_code",
       "name": "device_messages_send_outcome_unknown_row_rejects_reason_code",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/DeviceMessagesSendResponseBody",
       "expect_valid": false,
@@ -193,6 +201,7 @@
       }
     },
     {
+      "case_id": "actor_private_submit_push_route_outcome_valid",
       "name": "actor_private_submit_push_route_outcome_valid",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody",
       "expect_valid": true,
@@ -203,6 +212,7 @@
       }
     },
     {
+      "case_id": "actor_private_submit_push_route_outcome_requires_revision",
       "name": "actor_private_submit_push_route_outcome_requires_revision",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody",
       "expect_valid": false,
@@ -213,6 +223,7 @@
       "first_expected_error": "contains:is not valid under any of the given schemas"
     },
     {
+      "case_id": "actor_private_submit_agent_outcome_valid",
       "name": "actor_private_submit_agent_outcome_valid",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody",
       "expect_valid": true,
@@ -222,6 +233,7 @@
       }
     },
     {
+      "case_id": "actor_private_submit_agent_outcome_rejects_revision",
       "name": "actor_private_submit_agent_outcome_rejects_revision",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody",
       "expect_valid": false,
@@ -233,6 +245,7 @@
       "first_expected_error": "contains:is not valid under any of the given schemas"
     },
     {
+      "case_id": "actor_private_submit_read_cursor_outcome_requires_marker",
       "name": "actor_private_submit_read_cursor_outcome_requires_marker",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody",
       "expect_valid": false,
@@ -243,6 +256,7 @@
       "first_expected_error": "contains:is not valid under any of the given schemas"
     },
     {
+      "case_id": "keypackages_claim_query_request_valid",
       "name": "keypackages_claim_query_request_valid",
       "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_query_request_body",
       "expect_valid": true,
@@ -251,6 +265,7 @@
       }
     },
     {
+      "case_id": "keypackages_claim_query_request_rejects_request_digest",
       "name": "keypackages_claim_query_request_rejects_request_digest",
       "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_query_request_body",
       "expect_valid": false,
@@ -261,6 +276,7 @@
       }
     },
     {
+      "case_id": "keypackages_claim_query_request_rejects_untyped_claim_id",
       "name": "keypackages_claim_query_request_rejects_untyped_claim_id",
       "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_query_request_body",
       "expect_valid": false,
@@ -270,6 +286,7 @@
       }
     },
     {
+      "case_id": "mls_group_state_material_valid",
       "name": "mls_group_state_material_valid",
       "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/mls_group_state_material",
       "expect_valid": true,
@@ -279,6 +296,7 @@
       }
     },
     {
+      "case_id": "mls_group_state_material_rejects_ref_echo",
       "name": "mls_group_state_material_rejects_ref_echo",
       "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/mls_group_state_material",
       "expect_valid": false,
@@ -290,6 +308,7 @@
       }
     },
     {
+      "case_id": "mls_group_state_material_rejects_padded_base64",
       "name": "mls_group_state_material_rejects_padded_base64",
       "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/mls_group_state_material",
       "expect_valid": false,
@@ -300,6 +319,7 @@
       }
     },
     {
+      "case_id": "agent_ceiling_actor_class_ceiling",
       "name": "agent_ceiling_actor_class_ceiling",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_scope",
       "expect_valid": true,
@@ -315,6 +335,7 @@
       }
     },
     {
+      "case_id": "agent_ceiling_exact_account_actor",
       "name": "agent_ceiling_exact_account_actor",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_scope",
       "expect_valid": true,
@@ -337,6 +358,7 @@
       }
     },
     {
+      "case_id": "agent_ceiling_exact_service_actor",
       "name": "agent_ceiling_exact_service_actor",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_scope",
       "expect_valid": true,
@@ -356,6 +378,7 @@
       }
     },
     {
+      "case_id": "agent_ceiling_exact_realm_actor",
       "name": "agent_ceiling_exact_realm_actor",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_scope",
       "expect_valid": true,
@@ -378,6 +401,7 @@
       }
     },
     {
+      "case_id": "agent_ceiling_string_ref_on_message",
       "name": "agent_ceiling_string_ref_on_message",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_scope",
       "expect_valid": true,
@@ -394,6 +418,7 @@
       }
     },
     {
+      "case_id": "agent_ceiling_bare_did_actor",
       "name": "agent_ceiling_bare_did_actor",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_scope",
       "expect_valid": false,
@@ -411,6 +436,7 @@
       }
     },
     {
+      "case_id": "agent_ceiling_serialized_actor",
       "name": "agent_ceiling_serialized_actor",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_scope",
       "expect_valid": false,
@@ -428,6 +454,7 @@
       }
     },
     {
+      "case_id": "agent_ceiling_missing_station",
       "name": "agent_ceiling_missing_station",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_scope",
       "expect_valid": false,
@@ -450,6 +477,7 @@
       }
     },
     {
+      "case_id": "agent_ceiling_actor_member_alias",
       "name": "agent_ceiling_actor_member_alias",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_scope",
       "expect_valid": false,
@@ -473,6 +501,7 @@
       }
     },
     {
+      "case_id": "agent_ceiling_actor_on_message",
       "name": "agent_ceiling_actor_on_message",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/agent_key_scope",
       "expect_valid": false,
@@ -496,6 +525,7 @@
       }
     },
     {
+      "case_id": "actor_private_submit_read_cursor_outcome_valid",
       "name": "actor_private_submit_read_cursor_outcome_valid",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody",
       "expect_valid": true,
@@ -518,6 +548,7 @@
       }
     },
     {
+      "case_id": "actor_private_submit_account_data_outcome_valid",
       "name": "actor_private_submit_account_data_outcome_valid",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody",
       "expect_valid": true,
@@ -529,6 +560,7 @@
       }
     },
     {
+      "case_id": "actor_private_submit_account_data_outcome_rejects_revision_zero",
       "name": "actor_private_submit_account_data_outcome_rejects_revision_zero",
       "schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/ActorPrivateEventSubmitResponseBody",
       "expect_valid": false,
@@ -541,6 +573,7 @@
       "first_expected_error": "contains:is not valid under any of the given schemas"
     },
     {
+      "case_id": "audit_accessed_policy_read_valid",
       "name": "audit_accessed_policy_read_valid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/audit_accessed_payload",
       "expect_valid": true,
@@ -552,6 +585,7 @@
       }
     },
     {
+      "case_id": "audit_accessed_rejects_retired_watch_audit",
       "name": "audit_accessed_rejects_retired_watch_audit",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/audit_accessed_payload",
       "expect_valid": false,
@@ -564,6 +598,7 @@
       "first_expected_error": "contains:'watch_audit_read' is not one of ['e2ee_late_recovery', 'policy_audit_read', 'other']"
     },
     {
+      "case_id": "audit_accessed_rejects_retired_paired_event",
       "name": "audit_accessed_rejects_retired_paired_event",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/audit_accessed_payload",
       "expect_valid": false,
@@ -577,6 +612,7 @@
       "first_expected_error": "contains:Additional properties are not allowed ('paired_event_id' was unexpected)"
     },
     {
+      "case_id": "audit_accessed_late_recovery_requires_original",
       "name": "audit_accessed_late_recovery_requires_original",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/audit_accessed_payload",
       "expect_valid": false,
@@ -589,6 +625,7 @@
       "first_expected_error": "contains:'late_recovery_original_event_id' is a required property"
     },
     {
+      "case_id": "signal_subscribe_is_a_websocket_open",
       "name": "signal_subscribe_is_a_websocket_open",
       "schema_ref": "schemas/websocket-frame.schema.json#/$defs/client_frame",
       "instance": {
@@ -600,6 +637,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "event_submit_is_not_a_websocket_open",
       "name": "event_submit_is_not_a_websocket_open",
       "schema_ref": "schemas/websocket-frame.schema.json#/$defs/client_frame",
       "instance": {
@@ -612,6 +650,7 @@
       "first_expected_error": "contains:is not valid under any of the given schemas"
     },
     {
+      "case_id": "signal_send_is_not_a_websocket_open",
       "name": "signal_send_is_not_a_websocket_open",
       "schema_ref": "schemas/websocket-frame.schema.json#/$defs/client_frame",
       "instance": {
@@ -624,6 +663,7 @@
       "first_expected_error": "contains:is not valid under any of the given schemas"
     },
     {
+      "case_id": "blob_get_is_not_a_websocket_open",
       "name": "blob_get_is_not_a_websocket_open",
       "schema_ref": "schemas/websocket-frame.schema.json#/$defs/client_frame",
       "instance": {

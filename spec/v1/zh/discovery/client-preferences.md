@@ -42,8 +42,8 @@ account data 默认是 holder-private 加密数据，Station sync surface 只存
 
 对 `account-data-key-registry.json` 登记为 `station_cas` 的服务托管明文寄存器键（`ak.account.holder_quarantine` 与 `ak.account.invite_delivery`），holder 客户端自签 `ak.account_data.set` 的整键 PUT／DELETE 始终禁止且零效果拒绝。holder 设备对单条已读／已处理条目的显式移除（dismiss）MUST 采用 [`account-data-operations.schema.json#/$defs/station_cas_entry_dismiss_request_body`](../../artifacts/schemas/account-data-operations.schema.json) 的闭合载荷 `{account_data_key, entry_id, expected_entry_revision}`（其中 `entry_id` 分别对应隔离条目的 `sha256:<64hex>` 或邀请投递的 `InviteId`，`expected_entry_revision` 为 `nonnegative_int64_decimal`）：
 
-- Station MUST 在该寄存器锁内核对 `expected_entry_revision` 精确等于调用方观察到的当前寄存器／条目修订：若并发到达的新投递或刷新已推进修订，MUST 以 HTTP `409 cas_conflict`（附带 `account_data_revision_problem_extensions` 的 `{account_data_key, current_revision, current_entry?}`）零写入拒绝，绝不静默丢弃并发刷新的条目；
-- CAS 命中并移除目标条目后，Station 原子推进寄存器 `revision`（`nonnegative_int64_decimal`），并在 `AccountSubscribe` 下发携带成对 `(entry_id, expected_entry_revision)` 与新 `revision` 的 `station_cas_account_data_removal` 增量帧（[`account-subscribe-frame.schema.json#/$defs/station_cas_account_data_removal`](../../artifacts/schemas/account-subscribe-frame.schema.json)），供该账号其余在线设备按确定性修订顺序同步收敛。
+- 本人人类设备通过 `ak.self.account_data.entry.command.dismiss.v1`（`POST /_arkret/self/account-data/entries/dismiss`）提交，并携带 `Idempotency-Key`。默认使用 SessionGrant 与 DPoP，高安全部署使用 Arkret-Session 与 client_session_pop。Agent 会话返回 `403 capability_denied`。键与条目标识类型不匹配返回 `422 schema_violation`。同一幂等请求恢复原结果。
+- 在整键锁内，若目标已不存在，返回 204，不推进修订或发帧。目标存在时，`expected_entry_revision` MUST 等于读取条目时观察到且当前仍有效的**整键** `revision`，即使仅同键其他条目变化也须重新读取。任何方向的不等均返回 `409 cas_conflict`，随附 `account_data_revision_problem_extensions` 的 `account_data_key`、`current_revision` 与当前整键 `current_entry`，不写入。匹配时原子删除单条、推进一次整键修订并生成一条 `station_cas_account_data_removal`（原 `entry_id`、`expected_entry_revision`、新 `revision` 与 `updated_at`），返回 204 且无响应体。
 
 ## 3. 标准账户数据类型
 
@@ -54,7 +54,7 @@ account data 默认是 holder-private 加密数据，Station sync surface 只存
 
 用户可以给加入的 Realm 打上私有标签（例如“收藏”、“低优先级”、“公司项目”）。
 
-已索引的加密偏好按 [Account Data](../models/account-data.md) 的键登记选择解密值。标签映射 `tags` 与贴图映射 `images` 各在其值中必填，贴图项须有 `blob_ref` 和 `mime_type`。回执覆盖项可缺省。
+已索引的加密偏好按 [Account Data](../models/account-data.md) 的键登记选择解密值。标签映射 `tags` 与贴图映射 `images` 各在其值中必填，贴图项须有 `blob_ref` 和 `media_type`。回执覆盖项可缺省。
 
 **Key:** `ak.tags.realm.<realm_id>`
 
@@ -117,7 +117,7 @@ Notification projection 的 `dismissed` / `archived` 跨设备状态使用
   "images": {
     "party_parrot": {
       "blob_ref": "ak:blob:sha256:abcd...",
-      "mime_type": "image/gif"
+      "media_type": "image/gif"
     }
   }
 }

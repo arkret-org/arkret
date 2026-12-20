@@ -7,6 +7,7 @@
   "profile_ref": "registry/payload-validator-profile-registry.json#/profiles/0",
   "cases": [
     {
+      "case_id": "valid_closed_object_schema",
       "name": "valid_closed_object_schema",
       "payload": {
         "value": {
@@ -27,6 +28,7 @@
       "expected_valid": true
     },
     {
+      "case_id": "previously_unknown_schema_id_is_a_definition_not_a_dispatch_error",
       "name": "previously_unknown_schema_id_is_a_definition_not_a_dispatch_error",
       "payload": {
         "value": {
@@ -38,6 +40,7 @@
       "expected_valid": true
     },
     {
+      "case_id": "missing_document_id",
       "name": "missing_document_id",
       "payload": {
         "value": {
@@ -49,12 +52,14 @@
       "expected_failure_code": "schema_violation"
     },
     {
+      "case_id": "missing_document",
       "name": "missing_document",
       "payload": {},
       "expected_valid": false,
       "expected_failure_code": "schema_violation"
     },
     {
+      "case_id": "invalid_json_schema_keyword_value",
       "name": "invalid_json_schema_keyword_value",
       "payload": {
         "value": {
@@ -67,6 +72,7 @@
       "expected_failure_code": "schema_violation"
     },
     {
+      "case_id": "unknown_payload_field",
       "name": "unknown_payload_field",
       "payload": {
         "value": {
@@ -80,6 +86,7 @@
       "expected_failure_code": "schema_violation"
     },
     {
+      "case_id": "wrong_json_schema_dialect",
       "name": "wrong_json_schema_dialect",
       "payload": {
         "value": {
@@ -94,6 +101,7 @@
   ],
   "admission_cases": [
     {
+      "case_id": "admission_cases_valid_instance",
       "payload": null,
       "pre_state": {
         "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
@@ -116,6 +124,7 @@
       }
     },
     {
+      "case_id": "admission_cases_invalid_instance",
       "payload": null,
       "pre_state": {
         "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
@@ -138,6 +147,7 @@
       }
     },
     {
+      "case_id": "admission_cases_requested_revision",
       "payload": null,
       "pre_state": {
         "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
@@ -160,6 +170,7 @@
       }
     },
     {
+      "case_id": "admission_cases_invalid_definition",
       "payload": null,
       "pre_state": {
         "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",
@@ -184,6 +195,7 @@
       }
     },
     {
+      "case_id": "admission_cases_definition_mismatch",
       "payload": null,
       "pre_state": {
         "authority_id": "ak:did_core:webvh:z6mkfixturecolandexample",

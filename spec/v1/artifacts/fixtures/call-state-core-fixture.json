@@ -14,6 +14,7 @@
   ],
   "cases": [
     {
+      "case_id": "participant_binding_invalid",
       "name": "participant_binding_invalid",
       "vector_id": "ak.vector.call_state.participant_binding_invalid.v1",
       "runner": "cotest::conformance::call_state_core::run_participant_binding_invalid_vector",
@@ -26,6 +27,7 @@
       ]
     },
     {
+      "case_id": "initial_state_accepts_allowed",
       "name": "initial_state_accepts_allowed",
       "vector_id": "ak.vector.call_state.initial_state_accepts_allowed.v1",
       "runner": "cotest::conformance::call_state_core::run_initial_state_accepts_allowed_vector",
@@ -35,6 +37,7 @@
       ]
     },
     {
+      "case_id": "transition_matrix",
       "name": "transition_matrix",
       "vector_id": "ak.vector.call_state.transition_matrix.v1",
       "runner": "cotest::conformance::call_state_core::run_transition_matrix_vector",
@@ -45,6 +48,7 @@
       ]
     },
     {
+      "case_id": "terminal_absorbing",
       "name": "terminal_absorbing",
       "vector_id": "ak.vector.call_state.terminal_absorbing.v1",
       "runner": "cotest::conformance::call_state_core::run_terminal_absorbing_vector",
@@ -55,6 +59,7 @@
       ]
     },
     {
+      "case_id": "replay_same_state_noop",
       "name": "replay_same_state_noop",
       "vector_id": "ak.vector.call_state.replay_same_state_noop.v1",
       "runner": "cotest::conformance::call_state_core::run_replay_same_state_noop_vector",
@@ -65,6 +70,7 @@
       ]
     },
     {
+      "case_id": "ordered_competing_transitions",
       "name": "ordered_competing_transitions",
       "vector_id": "ak.vector.call_state.ordered_competing_transitions.v1",
       "runner": "cotest::conformance::call_state_core::run_ordered_competing_transitions_vector",
@@ -75,6 +81,7 @@
       ]
     },
     {
+      "case_id": "axis_result_split",
       "name": "axis_result_split",
       "vector_id": "ak.vector.call_state.axis_result_split.v1",
       "runner": "cotest::conformance::call_state_core::run_axis_result_split_vector",

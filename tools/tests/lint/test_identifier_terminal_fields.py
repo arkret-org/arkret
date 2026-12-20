@@ -33,7 +33,7 @@ class IdentifierTerminalTests(unittest.TestCase):
 
     def test_agent_participation_response_uses_stable_core_identity(self):
         validator = self.validator("agent-operations.schema.json", "/$defs/agent_participation_response_body")
-        body = {"agent_id": "ak:did_core:web:agent.example", "participation_entries": []}
+        body = {"agent_id": "ak:did_core:web:agent.example", "participation_entries": [], "has_more": False}
         validator.validate(body)
         for value in ("", "agent.example", "did:web:agent.example", "ak:device:01904100-0000-7000-8000-000000000001"):
             self.assertTrue(list(validator.iter_errors({**body, "agent_id": value})), value)

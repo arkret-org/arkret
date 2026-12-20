@@ -43,7 +43,7 @@
           "requirement": "Every encrypted envelope is the closed {version, content_type, encryption_profile, encryption_context, ciphertext}: scope, mls_group_id, Event kind, AEAD algorithm and any AAD digest or reconstructed content_context copy are never duplicated on the wire, and omitting encryption_profile or adding a sixth member makes the envelope invalid rather than selecting another content scheme.",
           "evidence": [
             "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/closed_envelope",
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@name=header_copy_carried_alongside_the_envelope_is_refused"
+            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=header_copy_carried_alongside_the_envelope_is_refused"
           ]
         },
         {
@@ -51,7 +51,7 @@
           "requirement": "encryption_context requires epoch, group_state_event_id, content_key_salt, root_ref, key_commitment and protection, plus the registered routing_context for reaction Events only; omitting protection or adding a counter, inner encryption_profile/scheme copy, algorithm, scope, group id, AAD digest member or a null placeholder is rejected rather than reinterpreted.",
           "evidence": [
             "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/encryption_context_members",
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@name=extra_or_null_encryption_context_member_is_refused_not_reinterpreted"
+            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=extra_or_null_encryption_context_member_is_refused_not_reinterpreted"
           ]
         },
         {
@@ -68,45 +68,45 @@
           "requirement": "The receiver constructs AAD as RFC 8785 JCS({outer_event: E, envelope: M, content_context: C_item}), where E removes event_id, payload and producer_proof from the frozen signed outer Event, M removes ciphertext from the five-field envelope, and C_item is rebuilt from the original historical accepted MLS group result and original accepted producer facts; JSON object member permutations normalize under JCS without false tamper failure, while substituting any source or using today's state for historical decoding fails verification.",
           "evidence": [
             "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/reconstructed_header",
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@name=closed_header_is_rebuilt_locally_not_read_from_wire"
+            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=closed_header_is_rebuilt_locally_not_read_from_wire"
           ]
         },
         {
           "id": "a_copy_carried_alongside_the_envelope_is_never_trusted",
           "requirement": "Any sixth top-level member or inner copy of outer_event, content_context or encryption_profile carried alongside or inside the envelope is refused on the closed member set before any AEAD open, and is not consulted even when byte-identical to reconstructed inputs.",
           "evidence": [
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@name=header_copy_carried_alongside_the_envelope_is_refused"
+            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=header_copy_carried_alongside_the_envelope_is_refused"
           ]
         },
         {
           "id": "aad_mismatch_fails_closed",
           "requirement": "A rebuilt AAD differing from the AAD the ciphertext was sealed under fails with aad_digest_mismatch, and the transcript is not relaxed to the members both sides agree on.",
           "evidence": [
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@name=aad_transcript_mismatch_fails_closed"
+            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=aad_transcript_mismatch_fails_closed"
           ]
         },
         {
           "id": "ciphertext_digest_mismatch_fails_closed",
           "requirement": "A ciphertext whose raw bytes do not hash to the digest the signed outer Event references fails with payload_digest_mismatch rather than as a decrypt failure.",
           "evidence": [
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@name=ciphertext_digest_mismatch_fails_closed"
+            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=ciphertext_digest_mismatch_fails_closed"
           ]
         },
         {
           "id": "encryption_context_mismatch_fails_closed",
           "requirement": "An encryption_context that disagrees with the verified accepted MLS group result for the evaluation cut (current accepted group result on new write admission, original historical accepted group result on historical decoding) fails with epoch_mismatch; current wall-clock time, current UI state, today's live group/endpoint state during historical replay, or another stream head never substitute for that revision.",
           "evidence": [
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@name=encryption_context_disagrees_with_the_verified_group_result"
+            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=encryption_context_disagrees_with_the_verified_group_result"
           ]
         },
         {
           "id": "fail_closed_admits_no_partial_write_no_downgrade_no_secret_reroll",
           "requirement": "Each of the three mismatches fails closed: no typed current or outbox partial result, no plaintext downgrade, and no retry under different secrets -- an ambiguous outcome is replayed byte-identically instead of re-encrypted.",
           "evidence": [
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@name=aad_transcript_mismatch_fails_closed",
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@name=ciphertext_digest_mismatch_fails_closed",
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@name=encryption_context_disagrees_with_the_verified_group_result",
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@name=exact_retry_replays_the_same_bytes_and_never_re_encrypts"
+            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=aad_transcript_mismatch_fails_closed",
+            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=ciphertext_digest_mismatch_fails_closed",
+            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=encryption_context_disagrees_with_the_verified_group_result",
+            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=exact_retry_replays_the_same_bytes_and_never_re_encrypts"
           ]
         }
       ]
@@ -114,6 +114,7 @@
   ],
   "vectors": [
     {
+      "case_id": "vectors_ak_vector_encoding_canonical_json_basic_v1",
       "vector_id": "ak.vector.encoding.canonical_json.basic.v1",
       "kind": "canonical_json_digest",
       "input": {
@@ -124,6 +125,7 @@
       "expected_digest": "sha256:43258cff783fe7036d8a43033f830adfc60ec037382473548ac742b888292777"
     },
     {
+      "case_id": "open_registry_unknown_value_roundtrips",
       "vector_id": "ak.vector.encoding.open_registry_unknown_roundtrip.v1",
       "name": "open_registry_unknown_value_roundtrips",
       "covers_decision_points": [
@@ -150,6 +152,7 @@
       ]
     },
     {
+      "case_id": "vectors_ak_vector_encoding_canonical_json_nested_v1",
       "vector_id": "ak.vector.encoding.canonical_json.nested.v1",
       "kind": "canonical_json",
       "input": {
@@ -172,6 +175,7 @@
       ]
     },
     {
+      "case_id": "vectors_ak_vector_encoding_digest_blake3_v1",
       "vector_id": "ak.vector.encoding.digest.blake3.v1",
       "kind": "blake3_digest",
       "input_utf8": "Arkret v1 BLAKE3 conformance",
@@ -212,6 +216,7 @@
       ]
     },
     {
+      "case_id": "noncanonical_numbers_are_refused",
       "vector_id": "ak.vector.encoding.reject_noncanonical_numbers.v1",
       "name": "noncanonical_numbers_are_refused",
       "covers_decision_points": [
@@ -251,10 +256,12 @@
       ]
     },
     {
+      "case_id": "vectors_ak_vector_encoding_reject_malformed_json_v1",
       "vector_id": "ak.vector.encoding.reject_malformed_json.v1",
       "kind": "canonical_json_reject_raw",
       "cases": [
         {
+          "case_id": "reject_overlong_utf8",
           "name": "reject_overlong_utf8",
           "covers_decision_points": [
             "AK-SDK-006/malformed_json_is_refused_without_repair"
@@ -264,6 +271,7 @@
           "expected_error": "invalid_encoding"
         },
         {
+          "case_id": "reject_truncated_utf8_sequence",
           "name": "reject_truncated_utf8_sequence",
           "covers_decision_points": [
             "AK-SDK-006/malformed_json_is_refused_without_repair"
@@ -273,6 +281,7 @@
           "expected_error": "invalid_encoding"
         },
         {
+          "case_id": "reject_lone_low_surrogate_escape",
           "name": "reject_lone_low_surrogate_escape",
           "covers_decision_points": [
             "AK-SDK-006/malformed_json_is_refused_without_repair"
@@ -282,6 +291,7 @@
           "expected_error": "invalid_canonical_json"
         },
         {
+          "case_id": "reject_reversed_surrogate_pair",
           "name": "reject_reversed_surrogate_pair",
           "covers_decision_points": [
             "AK-SDK-006/malformed_json_is_refused_without_repair"
@@ -291,6 +301,7 @@
           "expected_error": "invalid_canonical_json"
         },
         {
+          "case_id": "reject_bom_codepoint_in_string",
           "name": "reject_bom_codepoint_in_string",
           "covers_decision_points": [
             "AK-SDK-006/malformed_json_is_refused_without_repair"
@@ -314,6 +325,7 @@
       ]
     },
     {
+      "case_id": "vectors_ak_vector_encoding_signature_binding_payload_v1",
       "vector_id": "ak.vector.encoding.signature_binding_payload.v1",
       "kind": "canonical_json_digest",
       "input": {
@@ -335,6 +347,7 @@
       ]
     },
     {
+      "case_id": "vectors_ak_vector_encoding_hlc_order_v1",
       "vector_id": "ak.vector.encoding.hlc_order.v1",
       "kind": "ordering",
       "input": [
@@ -355,6 +368,7 @@
       ]
     },
     {
+      "case_id": "vectors_ak_vector_encoding_hlc_logical_overflow_v1",
       "vector_id": "ak.vector.encoding.hlc_logical_overflow.v1",
       "kind": "producer_constraint",
       "input": {
@@ -373,6 +387,7 @@
       ]
     },
     {
+      "case_id": "vectors_ak_vector_encoding_cursor_opaque_core_v1",
       "vector_id": "ak.vector.encoding.cursor_opaque.core.v1",
       "kind": "cursor_opaqueness",
       "input_cursor": "ak:cursor:eyJleHBpcmVzX2F0IjoiMjA5OS0xMi0zMVQyMzo1OTo1OS4wMDBaIiwiaCI6ImFiY2RlZmdoaWprbG1ub3BxcnN0dXYiLCJpc3N1ZWRfYXQiOiIyMDk5LTEyLTMwVDIzOjU5OjU5LjAwMFoiLCJwdXJwb3NlIjoic3RyZWFtIiwidiI6IjEifQ",
@@ -393,6 +408,7 @@
       ]
     },
     {
+      "case_id": "vectors_ak_vector_encoding_encrypted_envelope_digest_v1",
       "vector_id": "ak.vector.encoding.encrypted_envelope_digest.v1",
       "kind": "canonical_minimal_encrypted_envelope_digest",
       "payload_metadata": {
@@ -492,6 +508,7 @@
       },
       "cases": [
         {
+          "case_id": "closed_header_is_rebuilt_locally_not_read_from_wire",
           "name": "closed_header_is_rebuilt_locally_not_read_from_wire",
           "given": "a well-formed envelope carrying exactly the five wire members {version, content_type, encryption_profile, encryption_context, ciphertext} with all six required encryption_context members, sealed under RFC8785_JCS({outer_event: E, envelope: M, content_context: C_item})",
           "action": "verify and decrypt the application message, including under JSON object member permutation and after later group epoch rotation",
@@ -513,6 +530,7 @@
           ]
         },
         {
+          "case_id": "header_copy_carried_alongside_the_envelope_is_refused",
           "name": "header_copy_carried_alongside_the_envelope_is_refused",
           "given": "an envelope omitting encryption_profile (four members), or the five-member envelope plus a sixth member repeating outer_event or content_context byte-identically",
           "action": "validate the envelope",
@@ -529,6 +547,7 @@
           ]
         },
         {
+          "case_id": "extra_or_null_encryption_context_member_is_refused_not_reinterpreted",
           "name": "extra_or_null_encryption_context_member_is_refused_not_reinterpreted",
           "given": "envelopes whose encryption_context omits protection, or adds counter, scheme, encryption_profile, algorithm, scope, mls_group_id or aad_digest, or carries group_state_event_id as null",
           "action": "validate the envelope",
@@ -555,6 +574,7 @@
           ]
         },
         {
+          "case_id": "aad_transcript_mismatch_fails_closed",
           "name": "aad_transcript_mismatch_fails_closed",
           "covers_decision_points": [
             "AK-SDK-009/envelope_context_mismatch_fails_closed_without_partial_write"
@@ -578,6 +598,7 @@
           ]
         },
         {
+          "case_id": "ciphertext_digest_mismatch_fails_closed",
           "name": "ciphertext_digest_mismatch_fails_closed",
           "covers_decision_points": [
             "AK-SDK-009/envelope_context_mismatch_fails_closed_without_partial_write"
@@ -602,6 +623,7 @@
           ]
         },
         {
+          "case_id": "encryption_context_disagrees_with_the_verified_group_result",
           "name": "encryption_context_disagrees_with_the_verified_group_result",
           "covers_decision_points": [
             "AK-SDK-009/envelope_context_mismatch_fails_closed_without_partial_write"
@@ -632,6 +654,7 @@
           ]
         },
         {
+          "case_id": "exact_retry_replays_the_same_bytes_and_never_re_encrypts",
           "name": "exact_retry_replays_the_same_bytes_and_never_re_encrypts",
           "covers_decision_points": [
             "AK-SDK-009/envelope_context_mismatch_fails_closed_without_partial_write"
@@ -654,6 +677,7 @@
       ]
     },
     {
+      "case_id": "vectors_ak_vector_encoding_canonical_json_utf16_supplementary_order_v1",
       "vector_id": "ak.vector.encoding.canonical_json.utf16_supplementary_order.v1",
       "kind": "canonical_json",
       "input": {
@@ -666,6 +690,7 @@
       ]
     },
     {
+      "case_id": "duplicate_key_is_refused",
       "vector_id": "ak.vector.encoding.reject_duplicate_key.v1",
       "name": "duplicate_key_is_refused",
       "covers_decision_points": [
@@ -684,6 +709,7 @@
       ]
     },
     {
+      "case_id": "non_nfc_input_is_refused",
       "vector_id": "ak.vector.encoding.reject_non_nfc_string.v1",
       "name": "non_nfc_input_is_refused",
       "covers_decision_points": [
@@ -702,6 +728,7 @@
       ]
     },
     {
+      "case_id": "feff_injection_is_refused",
       "vector_id": "ak.vector.encoding.reject_feff_injection.v1",
       "name": "feff_injection_is_refused",
       "covers_decision_points": [
@@ -720,6 +747,7 @@
       ]
     },
     {
+      "case_id": "malformed_hlc_is_refused",
       "vector_id": "ak.vector.encoding.reject_malformed_hlc.v1",
       "name": "malformed_hlc_is_refused",
       "covers_decision_points": [
@@ -738,6 +766,7 @@
       ]
     },
     {
+      "case_id": "vectors_ak_vector_encoding_reject_structure_depth_exceeded_v1",
       "vector_id": "ak.vector.encoding.reject_structure_depth_exceeded.v1",
       "kind": "canonical_json_reject_generated",
       "generator": {
@@ -757,6 +786,7 @@
       ]
     },
     {
+      "case_id": "vectors_ak_vector_encoding_reject_cbor_length_bomb_v1",
       "vector_id": "ak.vector.encoding.reject_cbor_length_bomb.v1",
       "kind": "cbor_reject_raw",
       "input_hex": "5affffffffdeadbeef",
@@ -772,6 +802,7 @@
       ]
     },
     {
+      "case_id": "vectors_ak_vector_encoding_reject_cbor_indefinite_length_v1",
       "vector_id": "ak.vector.encoding.reject_cbor_indefinite_length.v1",
       "kind": "cbor_reject_raw",
       "input_hex": "bf616101ff",
@@ -787,6 +818,7 @@
       ]
     },
     {
+      "case_id": "vectors_ak_vector_encoding_reject_cbor_array_bounds_v1",
       "vector_id": "ak.vector.encoding.reject_cbor_array_bounds.v1",
       "kind": "cbor_reject_generated",
       "generator": {
@@ -805,6 +837,7 @@
       ]
     },
     {
+      "case_id": "vectors_ak_vector_encoding_multibase_did_key_core_v1",
       "vector_id": "ak.vector.encoding.multibase_did_key.core.v1",
       "kind": "multibase_did_key",
       "description": "Golden vectors for the base58btc multibase encoding of Ed25519 public keys with the 0xed01 multicodec prefix and the resulting did:key identifier. Generated and round-trip verified (encode -> decode) by the reference implementation.",
@@ -842,6 +875,7 @@
       ]
     },
     {
+      "case_id": "vectors_ak_vector_encoding_signature_binding_payload_domain_v1",
       "vector_id": "ak.vector.encoding.signature_binding_payload_domain.v1",
       "kind": "canonical_json_digest",
       "input": {
@@ -864,6 +898,7 @@
       ]
     },
     {
+      "case_id": "vectors_ak_vector_encoding_signature_binding_payload_audience_v1",
       "vector_id": "ak.vector.encoding.signature_binding_payload_audience.v1",
       "kind": "canonical_json_digest",
       "input": {
@@ -886,6 +921,7 @@
       ]
     },
     {
+      "case_id": "vectors_ak_vector_encoding_signature_binding_payload_domain_audience_v1",
       "vector_id": "ak.vector.encoding.signature_binding_payload_domain_audience.v1",
       "kind": "canonical_json_digest",
       "input": {
@@ -912,6 +948,7 @@
       ]
     },
     {
+      "case_id": "vectors_ak_vector_direct_conversation_pair_key_v1",
       "vector_id": "ak.vector.direct_conversation.pair_key.v1",
       "kind": "domain_separated_canonical_json_digest",
       "domain_separator_utf8": "ak.direct-conversation.pair-key.v1\n",
@@ -945,6 +982,7 @@
       ]
     },
     {
+      "case_id": "vectors_ak_vector_encoding_extension_slot_roundtrip_v1",
       "vector_id": "ak.vector.encoding.extension_slot_roundtrip.v1",
       "kind": "extension_slot_roundtrip",
       "subject_schema": "spec/v1/artifacts/schemas/key-backup.schema.json",
@@ -989,6 +1027,7 @@
       ],
       "cases": [
         {
+          "case_id": "decode_encode_roundtrip_preserves_the_slot_byte_for_byte",
           "name": "decode_encode_roundtrip_preserves_the_slot_byte_for_byte",
           "covers_decision_points": [
             "AK-SDK-017/extension_slot_content_survives_the_canonical_round_trip"
@@ -1038,6 +1077,7 @@
           }
         },
         {
+          "case_id": "storage_forwarding_and_backfill_each_return_the_same_bytes",
           "name": "storage_forwarding_and_backfill_each_return_the_same_bytes",
           "covers_decision_points": [
             "AK-SDK-017/extension_slot_content_survives_storage_forwarding_and_backfill"
@@ -1066,6 +1106,7 @@
           }
         },
         {
+          "case_id": "changing_the_slot_changes_the_canonical_digest_and_the_signature_verdict",
           "name": "changing_the_slot_changes_the_canonical_digest_and_the_signature_verdict",
           "covers_decision_points": [
             "AK-SDK-017/extension_content_enters_canonical_bytes_and_binds_the_signature"
@@ -1104,6 +1145,7 @@
           }
         },
         {
+          "case_id": "a_field_the_schema_does_not_declare_is_still_rejected",
           "name": "a_field_the_schema_does_not_declare_is_still_rejected",
           "covers_decision_points": [
             "AK-SDK-017/a_schema_undeclared_field_is_still_rejected"
@@ -1143,12 +1185,14 @@
   "applies_to_vectors": [],
   "hlc_node_id_cases": [
     {
+      "case_id": "hlc_node_id_cases_realm",
       "scope": "realm",
       "id": "ak:realm:AVxu7KCm9qmiOqakDKBXUia9rbZ3NBurP875XbqG1rbs",
       "secret_hex": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
       "expected": "8a543898"
     },
     {
+      "case_id": "hlc_node_id_cases_deployment",
       "scope": "deployment",
       "id": "ak:did_core:web:station.example",
       "secret_hex": "0102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20",
@@ -1157,62 +1201,73 @@
   ],
   "rank_between_cases": [
     {
+      "case_id": "rank_between_cases_different_digits",
       "left": "01",
       "right": "100",
       "has_interior": true,
       "expected": "0V"
     },
     {
+      "case_id": "rank_between_cases_before_double_zero",
       "left": "",
       "right": "00",
       "has_interior": true,
       "expected": "0"
     },
     {
+      "case_id": "rank_between_cases_common_prefix",
       "left": "A",
       "right": "A000",
       "has_interior": true,
       "expected": "A00"
     },
     {
+      "case_id": "rank_between_cases_before_zero_one",
       "left": "",
       "right": "01",
       "has_interior": true,
       "expected": "00U"
     },
     {
+      "case_id": "rank_between_cases_child_interval",
       "left": "0",
       "right": "01",
       "has_interior": true,
       "expected": "00U"
     },
     {
+      "case_id": "rank_between_cases_full_width",
       "left": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0",
       "right": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA2",
       "has_interior": true,
       "expected": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA1"
     },
     {
+      "case_id": "rank_between_cases_carry_to_prefix",
       "left": "Azzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
       "right": "B0",
       "has_interior": true
     },
     {
+      "case_id": "rank_between_cases_saturated_adjacent",
       "left": "Azzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
       "right": "B",
       "has_interior": false
     },
     {
+      "case_id": "rank_between_cases_before_minimum",
       "left": "",
       "right": "0",
       "has_interior": false
     },
     {
+      "case_id": "rank_between_cases_alphabetical",
       "left": "A",
       "right": "C",
       "has_interior": true
     },
     {
+      "case_id": "rank_between_cases_exhausted_maximum",
       "left": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
       "right": "",
       "has_interior": false

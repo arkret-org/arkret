@@ -370,7 +370,7 @@ def build_fixture():
         'original_rows': rows, 'checkpoints': checkpoints, 'followup_rows': followup_rows,
         'capture_transcripts': capture_fixture(call_id, rows[-1]['commit']['commit_id']),
         'cases': [
-            {'name': name, 'vector_id': VECTOR, 'expected': outcome, **({'checkpoint': 7, 'omit_entry': 'non_last_source'} if name in ('omission_unsigned', 'omission_resigned_ordinary_trust_boundary', 'omission_resigned_complete_replica') else {})}
+            {'case_id': name, 'name': name, 'vector_id': VECTOR, 'expected': outcome, **({'checkpoint': 7, 'omit_entry': 'non_last_source'} if name in ('omission_unsigned', 'omission_resigned_ordinary_trust_boundary', 'omission_resigned_complete_replica') else {})}
             for name, outcome in [
                 ('complete_cold_recovery', 'accept'), ('empty_roster_latest_leave', 'accept'),
                 ('empty_moderation_latest_restore', 'accept'), ('unwritten_axis_absent', 'accept'),

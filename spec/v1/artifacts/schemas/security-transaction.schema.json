@@ -737,12 +737,12 @@
         "kind",
         "account_id",
         "authorizing_device_id",
-        "expires_at",
-        "created_at",
         "request_digest",
         "prepared_plan",
         "prepared_plan_digest",
-        "accepted_steps"
+        "accepted_steps",
+        "expires_at",
+        "created_at"
       ],
       "properties": {
         "transaction_id": {
@@ -758,12 +758,6 @@
         "authorizing_device_id": {
           "$ref": "./common-ids.schema.json#/$defs/device_id",
           "description": "SecurityRotation only. Exact device from the fresh high-risk authenticated create session. The coordinator binds it to that session and persists it before any side effect; the worker rechecks that the account and this device are still active immediately before old-material erasure."
-        },
-        "expires_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "created_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "request_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
@@ -794,6 +788,12 @@
         "continuation_basis": {
           "$ref": "#/$defs/security_rotation_continuation_basis",
           "description": "Author-scoped projection computed by the owning Station from durable state when paused at 1..3 accepted steps after window expiry."
+        },
+        "expires_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "created_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
         }
       },
       "allOf": [
@@ -1246,11 +1246,11 @@
         "kind",
         "account_id",
         "authorizing_device_id",
-        "expires_at",
-        "created_at",
         "request_digest",
         "prepared_plan_digest",
-        "accepted_steps"
+        "accepted_steps",
+        "expires_at",
+        "created_at"
       ],
       "properties": {
         "transaction_id": {
@@ -1264,12 +1264,6 @@
         },
         "authorizing_device_id": {
           "$ref": "#/$defs/security_rotation_transaction/properties/authorizing_device_id"
-        },
-        "expires_at": {
-          "$ref": "#/$defs/security_rotation_transaction/properties/expires_at"
-        },
-        "created_at": {
-          "$ref": "#/$defs/security_rotation_transaction/properties/created_at"
         },
         "request_digest": {
           "$ref": "#/$defs/security_rotation_transaction/properties/request_digest"
@@ -1291,6 +1285,12 @@
         },
         "continuation_basis": {
           "$ref": "#/$defs/security_rotation_transaction/properties/continuation_basis"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/security_rotation_transaction/properties/expires_at"
+        },
+        "created_at": {
+          "$ref": "#/$defs/security_rotation_transaction/properties/created_at"
         }
       },
       "allOf": [

@@ -275,13 +275,13 @@ v1 不登记通用 identity-link 当前查询或披露操作，因此原四层 d
 
 `ak.vector.contact.next_prepare_input.v1` MUST 证明：`ak.self.contact.read.list.v1` 投影携带封闭的
 `next_prepare_input` 后继游标——accepted 行 MUST 携带它，五个不可作者化的 `contact_state` 值 MUST NOT 携带；
-其 `contact_round_id`、`version` 与 `predecessor_event_id` 逐字复制进 scope update 与 tombstone 两个 prepare 阶段；
-`version` 是下一条 Event 的 version，`predecessor_event_id` 是当前谱系头而不是该头的前驱；
+其 `contact_round_id`、`revision` 与 `predecessor_event_id` 逐字复制进 scope update 与 tombstone 两个 prepare 阶段；
+`revision` 是下一条 Event 的 revision，`predecessor_event_id` 是当前谱系头而不是该头的前驱；
 过期游标以 `contact_lineage_conflict` 或 `contact_scope_stale` 拒绝，且 MUST 重新读取而不是猜测或原样重试。
-founding edge 与方向无关：normal responder 的 accepted Event 是自己方向的 version 1；normal requester 与 glare 双方
-以各自的 request Event ID 作 bootstrap predecessor，首个 successor 的 `version` MUST 为 2——因此 normal requester 在
+founding edge 与方向无关：normal responder 的 accepted Event 是自己方向的 revision 1；normal requester 与 glare 双方
+以各自的 request Event ID 作 bootstrap predecessor，首个 successor 的 `revision` MUST 为 2——因此 normal requester 在
 对方接受后立刻收窄 scope 或 tombstone MUST 被接受，而不是当作 glare 专属形状拒绝；三个方向的 `complete_through`
-与该 version 1 一致；首个 successor 的 issuer、contact round、head 或 version 任一不符 MUST 零写入拒绝。
+与该 revision 1 一致；首个 successor 的 issuer、contact round、head 或 revision 任一不符 MUST 零写入拒绝。
 
 `ak.vector.contact.pending_incoming_prepare.v1` MUST 证明：本 Station 已验证的 incoming request 投影包含
 exact `request_event_id` 与可选的原始 `request_message`；客户端只提交 peer 与 ref、核对准备好的意图并签名，
@@ -808,3 +808,5 @@ fixture签名／schema及显式native模型输入不冒称真实RFC、原生事�
 - 定义接纳、占用保护与精确选择使用 `ak.vector.schema.define_behavior.v1`。
 - 默认 Strand 选择 `ak.realm.default_strand.set` 由 `ak.vector.realm.set_default_strand_behavior.v1` 覆盖同 Realm 两个已投影 `active` Strand 依次设置与 `A → B → A`、显式 `strand_id: null` 主动清空（含清空已归档默认目标及 `null → null` 推进修订）、主动清空与 `ak.redaction` 条件清空衔接、未投影与已 `redacted` 或 `archived` 非空目标的 `failed_precondition` 拒写、已清空态或非空态省略 `expected_default_strand_id` 拒写、权威前态未决返回 `revision_unavailable`、同值新事件推进 covering Commit 对比精确重放零新提交，以及未授权写入拒绝。
 - 业务阶段变更 `ak.strand.stage.set` 由 `ak.vector.strand.stage.set_behavior.v1` 覆盖首次初始化省略 `expected_stage`（显式 `null` 返回 `schema_violation`）、阶段 `A → B → A`、仅标题或纪要更新推进 Strand `revision` 后匹配 `expected_stage` 仍被接纳、已有阶段时省略或失配 `expected_stage` 返回 `failed_precondition`、权威前态未决返回 `revision_unavailable`、前置条件匹配的同值新事件产生新 Commit 并更新对象修订与通用审计字段而保留 `stage_changed_at`（对比精确重放零新提交）、`archived` Strand 拒绝（`failed_precondition` / `strand_not_active`）、`redacted` 终态拒绝（`strand_already_terminal`）与禁用原因字段的 `schema_violation`。
+
+**具名证据。** 可执行用例以 `case_id` 标识，子变体以 `variant_id` 标识，均匹配 `^[a-z][a-z0-9_]*$`。同一入口内用例 ID 唯一。跨文件使用 `(fixture_ref, case_id)`，需要时再选 `variant_id`。安全判定点使用 `/cases/@case_id=…`，禁止数字位置代替身份。重排不得改变证据。

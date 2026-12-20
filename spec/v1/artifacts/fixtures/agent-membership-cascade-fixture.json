@@ -14,6 +14,7 @@
   ],
   "schema_validation_cases": [
     {
+      "case_id": "agent_cleanup_membership_payload_accepts_cause_and_exact_controller_binding",
       "name": "agent_cleanup_membership_payload_accepts_cause_and_exact_controller_binding",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/membership_payload",
       "expect_valid": true,
@@ -41,6 +42,7 @@
   ],
   "semantic_cases": [
     {
+      "case_id": "semantic_cases_effective_membership_is_exact_controller_generation_and",
       "name": "effective_membership_is_exact_controller_generation_and",
       "expected": "agent_active_only_while_all_conjuncts_hold",
       "invariants": [
@@ -51,6 +53,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_controller_rejoin_does_not_revive_old_agent_join",
       "name": "controller_rejoin_does_not_revive_old_agent_join",
       "expected": "effective_invalid",
       "invariants": [
@@ -59,6 +62,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_self_leave_requires_complete_atomic_set",
       "name": "self_leave_requires_complete_atomic_set",
       "expected": "all_or_nothing",
       "invariants": [
@@ -68,6 +72,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_third_party_terminal_is_not_blocked_by_cleanup",
       "name": "third_party_terminal_is_not_blocked_by_cleanup",
       "expected": "terminal_applied_cleanup_pending",
       "invariants": [
@@ -77,6 +82,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_emergency_cleanup_requires_original_initiator_and_exact_set",
       "name": "emergency_cleanup_requires_original_initiator_and_exact_set",
       "expected": "cleanup_completed",
       "invariants": [
@@ -86,6 +92,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_cleanup_replay_and_conflict_are_durable",
       "name": "cleanup_replay_and_conflict_are_durable",
       "expected": "exact_replay_idempotent_changed_content_rejected",
       "invariants": [
@@ -95,6 +102,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_cleanup_overdue_never_restores_authority",
       "name": "cleanup_overdue_never_restores_authority",
       "expected": "agent_cleanup_overdue",
       "invariants": [
@@ -104,6 +112,7 @@
       ]
     },
     {
+      "case_id": "semantic_cases_membership_cause_is_non_authorizing",
       "name": "membership_cause_is_non_authorizing",
       "expected": "forged_cause_rejected",
       "invariants": [

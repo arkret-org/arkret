@@ -96,7 +96,7 @@ class MutatingLintCase(unittest.TestCase):
         self.anchor = self.evidence["anchor"]
         self.entry = self.anchor["log_entries"][-1]
         self.transcript = self.pcr[TRANSCRIPT]
-        self.cases = {case["name"]: case for case in self.content["cases"]}
+        self.cases = {case["case_id"]: case for case in self.content["cases"]}
 
     @property
     def overrides(self) -> dict[str, dict]:

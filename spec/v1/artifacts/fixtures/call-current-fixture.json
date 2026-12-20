@@ -6560,226 +6560,271 @@
   },
   "cases": [
     {
+      "case_id": "complete_cold_recovery",
       "name": "complete_cold_recovery",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "accept"
     },
     {
+      "case_id": "empty_roster_latest_leave",
       "name": "empty_roster_latest_leave",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "accept"
     },
     {
+      "case_id": "empty_moderation_latest_restore",
       "name": "empty_moderation_latest_restore",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "accept"
     },
     {
+      "case_id": "unwritten_axis_absent",
       "name": "unwritten_axis_absent",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "accept"
     },
     {
+      "case_id": "two_axes_one_commit_distinct_dots",
       "name": "two_axes_one_commit_distinct_dots",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "accept"
     },
     {
+      "case_id": "same_revision_same_bytes",
       "name": "same_revision_same_bytes",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "accept"
     },
     {
+      "case_id": "below_floor_current_binding_key",
       "name": "below_floor_current_binding_key",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "accept"
     },
     {
+      "case_id": "kick_old_leg",
       "name": "kick_old_leg",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "kick_later_legal_join",
       "name": "kick_later_legal_join",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "accept"
     },
     {
+      "case_id": "restore_preserves_kick",
       "name": "restore_preserves_kick",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "accept"
     },
     {
+      "case_id": "full_actor_station_isolation",
       "name": "full_actor_station_isolation",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "accept"
     },
     {
+      "case_id": "stale_leave_revision",
       "name": "stale_leave_revision",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "stale_restore_revision",
       "name": "stale_restore_revision",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "partial_value",
       "name": "partial_value",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "accumulated_assertions",
       "name": "accumulated_assertions",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "missing_last_source",
       "name": "missing_last_source",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "missing_issuer_key",
       "name": "missing_issuer_key",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "wrong_historical_issuer_key",
       "name": "wrong_historical_issuer_key",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "wrong_binding_actor_station",
       "name": "wrong_binding_actor_station",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "wrong_binding_device",
       "name": "wrong_binding_device",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "wrong_binding_participant",
       "name": "wrong_binding_participant",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "wrong_binding_media",
       "name": "wrong_binding_media",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "wrong_scope",
       "name": "wrong_scope",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "wrong_call",
       "name": "wrong_call",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "wrong_source_position",
       "name": "wrong_source_position",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "wrong_source_event",
       "name": "wrong_source_event",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "wrong_dot_index",
       "name": "wrong_dot_index",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "duplicate_target",
       "name": "duplicate_target",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "duplicate_position",
       "name": "duplicate_position",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "source_after_axis_revision",
       "name": "source_after_axis_revision",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "revision_not_last_source",
       "name": "revision_not_last_source",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "rollback_head",
       "name": "rollback_head",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "same_revision_different_value",
       "name": "same_revision_different_value",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "old_tenure_as_current",
       "name": "old_tenure_as_current",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "historical_exact_basis",
       "name": "historical_exact_basis",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "accept_historical"
     },
     {
+      "case_id": "wrong_historical_ref",
       "name": "wrong_historical_ref",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "wrong_authenticated_account",
       "name": "wrong_authenticated_account",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "wrong_local_session",
       "name": "wrong_local_session",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "revoked_current_permission",
       "name": "revoked_current_permission",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "unavailable"
     },
     {
+      "case_id": "missing_source_material",
       "name": "missing_source_material",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "unavailable"
     },
     {
+      "case_id": "exact_history_below_floor",
       "name": "exact_history_below_floor",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "unavailable"
     },
     {
+      "case_id": "producer_signature_tampered",
       "name": "producer_signature_tampered",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "commit_signature_tampered",
       "name": "commit_signature_tampered",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "snapshot_signature_tampered",
       "name": "snapshot_signature_tampered",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "omission_unsigned",
       "name": "omission_unsigned",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject",
@@ -6787,6 +6832,7 @@
       "omit_entry": "non_last_source"
     },
     {
+      "case_id": "omission_resigned_ordinary_trust_boundary",
       "name": "omission_resigned_ordinary_trust_boundary",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "accept",
@@ -6794,6 +6840,7 @@
       "omit_entry": "non_last_source"
     },
     {
+      "case_id": "omission_resigned_complete_replica",
       "name": "omission_resigned_complete_replica",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject",
@@ -6801,126 +6848,151 @@
       "omit_entry": "non_last_source"
     },
     {
+      "case_id": "wrong_member_complete_replica",
       "name": "wrong_member_complete_replica",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "recording_codec_multi_segment",
       "name": "recording_codec_multi_segment",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "accept"
     },
     {
+      "case_id": "recording_codec_empty",
       "name": "recording_codec_empty",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "accept"
     },
     {
+      "case_id": "recording_codec_single_octet",
       "name": "recording_codec_single_octet",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "accept"
     },
     {
+      "case_id": "recording_codec_exact_segment",
       "name": "recording_codec_exact_segment",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "accept"
     },
     {
+      "case_id": "recording_codec_tag_changed_digest_updated",
       "name": "recording_codec_tag_changed_digest_updated",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "recording_codec_wrong_aad_media_type",
       "name": "recording_codec_wrong_aad_media_type",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "recording_codec_wrong_epoch_secret",
       "name": "recording_codec_wrong_epoch_secret",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "recording_codec_truncate_updated_length_and_digest",
       "name": "recording_codec_truncate_updated_length_and_digest",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "recording_codec_append_updated_length_and_digest",
       "name": "recording_codec_append_updated_length_and_digest",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "recording_codec_segment_reordered",
       "name": "recording_codec_segment_reordered",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "recording_codec_prefix_padding",
       "name": "recording_codec_prefix_padding",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "recording_codec_prefix_noncanonical_tail",
       "name": "recording_codec_prefix_noncanonical_tail",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "recording_codec_prefix_short",
       "name": "recording_codec_prefix_short",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "recording_codec_legacy_whole_algorithm",
       "name": "recording_codec_legacy_whole_algorithm",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "recording_codec_legacy_aes_stream_algorithm",
       "name": "recording_codec_legacy_aes_stream_algorithm",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "recording_codec_scheme_mirror",
       "name": "recording_codec_scheme_mirror",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "recording_codec_plaintext_size_mirror",
       "name": "recording_codec_plaintext_size_mirror",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "recording_codec_missing_start_key_ref",
       "name": "recording_codec_missing_start_key_ref",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "recording_codec_changed_key_ref_encoding",
       "name": "recording_codec_changed_key_ref_encoding",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "recording_codec_wrong_source_scope",
       "name": "recording_codec_wrong_source_scope",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "recording_codec_wrong_source_event",
       "name": "recording_codec_wrong_source_event",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "recording_codec_wrong_context_start",
       "name": "recording_codec_wrong_context_start",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "recording_codec_wrong_segment_bytes",
       "name": "recording_codec_wrong_segment_bytes",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"
     },
     {
+      "case_id": "recording_codec_invalid_ciphertext_length_gap",
       "name": "recording_codec_invalid_ciphertext_length_gap",
       "vector_id": "ak.vector.call_state.compact_current.v1",
       "expected": "reject"

@@ -12,7 +12,7 @@ FIXTURE = Path(__file__).resolve().parents[3] / "spec/v1/artifacts/fixtures/agen
 class AgentRuntimeKeyClaimTest(unittest.TestCase):
     def setUp(self):
         data = json.loads(FIXTURE.read_text(encoding="utf-8"))
-        self.case = next(case for case in data["cases"] if case["name"] == "agent_runtime_key_authorization")
+        self.case = next(case for case in data["cases"] if case["case_id"] == "agent_runtime_key_authorization")
 
     def errors(self):
         lint = fixture_lint.Lint()

@@ -134,10 +134,10 @@
         "publication_authority_context_digest",
         "challenge",
         "state",
+        "current_endpoint_auth_bundle",
         "expires_at",
         "created_at",
-        "updated_at",
-        "current_endpoint_auth_bundle"
+        "updated_at"
       ],
       "properties": {
         "schema": {
@@ -219,6 +219,15 @@
           ],
           "description": "Closed enum. proof_failed: proof verification failures reached the server policy limit; operator_rejected: explicit operator/admin rejection; risk_policy: server risk policy rejection; superseded: replaced by a newer recovery session for the same principal/device."
         },
+        "current_endpoint_auth_bundle": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/endpoint_auth_bundle",
+          "properties": {
+            "capability_certificates": {
+              "maxItems": 0
+            }
+          },
+          "description": "Complete authenticated generation and policy history for the bound account through current_device_generation. No endpoint delegation or business access."
+        },
         "expires_at": {
           "$ref": "#/$defs/timestamp",
           "description": "Session expiration. Default TTL is 900 seconds; deployments MAY shorten it and MUST NOT lengthen it unless a future recovery_policy field explicitly permits the override."
@@ -229,15 +238,6 @@
         },
         "updated_at": {
           "$ref": "#/$defs/timestamp"
-        },
-        "current_endpoint_auth_bundle": {
-          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/endpoint_auth_bundle",
-          "properties": {
-            "capability_certificates": {
-              "maxItems": 0
-            }
-          },
-          "description": "Complete authenticated generation and policy history for the bound account through current_device_generation. No endpoint delegation or business access."
         }
       },
       "allOf": [

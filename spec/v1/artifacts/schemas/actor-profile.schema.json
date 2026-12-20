@@ -18,6 +18,9 @@
     "schema": {
       "const": "ak.schema.actor_profile.v1"
     },
+    "actor_id": {
+      "$ref": "./common-ids.schema.json#/$defs/realm_actor"
+    },
     "realm_id": {
       "$ref": "./common-ids.schema.json#/$defs/realm_id"
     },
@@ -87,9 +90,6 @@
     },
     "updated_at": {
       "$ref": "#/$defs/timestamp"
-    },
-    "actor_id": {
-      "$ref": "./common-ids.schema.json#/$defs/realm_actor"
     }
   },
   "$defs": {

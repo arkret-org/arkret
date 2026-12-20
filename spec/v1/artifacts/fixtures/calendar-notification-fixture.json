@@ -26,6 +26,7 @@
   },
   "schema_validation_cases": [
     {
+      "case_id": "notification_service_declares_executable_tzdb_versions",
       "name": "notification_service_declares_executable_tzdb_versions",
       "schema_ref": "schemas/service-describe.schema.json",
       "expect_valid": false,
@@ -71,6 +72,7 @@
   ],
   "semantic_cases": [
     {
+      "case_id": "semantic_cases_notification_single_notification_per_patch",
       "name": "notification_single_notification_per_patch",
       "vector_id": "ak.vector.calendar.notification.v1",
       "precondition": "one ak.strand.update changes start, end and location together",
@@ -79,6 +81,7 @@
       "expected_projection": "exactly one notification_kind=schedule per receiver, deduplicated on (actor_id, source_event_id, notification_kind)"
     },
     {
+      "case_id": "semantic_cases_notification_receiver_set_is_pre_and_post_roster",
       "name": "notification_receiver_set_is_pre_and_post_roster",
       "vector_id": "ak.vector.calendar.notification.v1",
       "precondition": "a patch removes one attendee and adds another",
@@ -87,6 +90,7 @@
       "expected_projection": "candidates are pre_state.attendees union post_state.attendees union assigned_to union watch_all, then filtered by post-state access, mute, DND and push rules before generation"
     },
     {
+      "case_id": "semantic_cases_notification_encrypted_schedule_uses_blind_wakeup",
       "name": "notification_encrypted_schedule_uses_blind_wakeup",
       "vector_id": "ak.vector.calendar.notification.v1",
       "precondition": "schedule metadata is encrypted and the server cannot read attendees",
@@ -95,6 +99,7 @@
       "expected_projection": "the server emits only the profile-defined blind wakeup over visible assigned and watch relations, never a verified schedule notification, and never widens decryption"
     },
     {
+      "case_id": "semantic_cases_notification_rsvp_change_does_not_emit_schedule_notification",
       "name": "notification_rsvp_change_does_not_emit_schedule_notification",
       "vector_id": "ak.vector.calendar.notification.v1",
       "precondition": "an accepted ak.rsvp.set",

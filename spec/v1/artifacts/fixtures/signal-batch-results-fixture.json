@@ -111,6 +111,7 @@
   },
   "cases": [
     {
+      "case_id": "mixed_runtime_results_in_order",
       "name": "mixed_runtime_results_in_order",
       "schema_valid": true,
       "binding_valid": true,
@@ -146,6 +147,7 @@
       }
     },
     {
+      "case_id": "old_field_rejected",
       "name": "old_field_rejected",
       "schema_valid": false,
       "binding_valid": false,
@@ -181,6 +183,7 @@
       }
     },
     {
+      "case_id": "dual_fields_rejected",
       "name": "dual_fields_rejected",
       "schema_valid": false,
       "binding_valid": false,
@@ -243,6 +246,7 @@
       }
     },
     {
+      "case_id": "reorder_rejected_by_binding",
       "name": "reorder_rejected_by_binding",
       "schema_valid": true,
       "binding_valid": false,
@@ -278,6 +282,7 @@
       }
     },
     {
+      "case_id": "missing_item_rejected_by_binding",
       "name": "missing_item_rejected_by_binding",
       "schema_valid": true,
       "binding_valid": false,
@@ -304,6 +309,7 @@
       }
     },
     {
+      "case_id": "wrong_realm_rejected_by_binding",
       "name": "wrong_realm_rejected_by_binding",
       "schema_valid": true,
       "binding_valid": false,
@@ -339,6 +345,7 @@
       }
     },
     {
+      "case_id": "wrong_digest_rejected_by_binding",
       "name": "wrong_digest_rejected_by_binding",
       "schema_valid": true,
       "binding_valid": false,

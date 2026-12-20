@@ -140,6 +140,11 @@ def validate_metadata(metadata: dict[str, Any]) -> None:
         raise GrantError("invalid_account_binding")
     if timestamp(metadata.get("not_before")) >= timestamp(metadata.get("expires_at")):
         raise GrantError("empty_credential_window")
+    anchor = timestamp(metadata.get("session_anchor_at"))
+    if anchor > timestamp(metadata["not_before"]):
+        raise GrantError("invalid_session_anchor")
+    if metadata.get("credential_class") == "recovery_session" and metadata["session_anchor_at"] != metadata["not_before"]:
+        raise GrantError("invalid_recovery_anchor")
     scopes = metadata.get("scopes")
     if not isinstance(scopes, list) or not scopes or any(not isinstance(scope, str) or not scope for scope in scopes):
         raise GrantError("invalid_scopes")
@@ -369,7 +374,7 @@ class IssuerLedger:
                 return replay
             if self._record_status(predecessor, now) != "active":
                 raise GrantError("predecessor_terminal")
-            for field in ("issuer_id", "account_id", "audience_id", "session_id", "credential_class", "holder_binding", "device_binding", "scope_details"):
+            for field in ("issuer_id", "account_id", "audience_id", "session_id", "session_anchor_at", "credential_class", "holder_binding", "device_binding", "scope_details"):
                 if successor.get(field) != predecessor["metadata"].get(field):
                     raise GrantError("refresh_ceiling_changed")
             if not set(successor["scopes"]) <= set(predecessor["metadata"]["scopes"]):

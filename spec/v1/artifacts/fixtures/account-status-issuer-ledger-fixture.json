@@ -249,6 +249,7 @@
   },
   "replica_classification_cases": [
     {
+      "case_id": "replica_classification_cases_genesis_admission_accepts_status_seq_1",
       "name": "genesis_admission_accepts_status_seq_1",
       "classification": "genesis_admission",
       "durable_head": null,
@@ -260,6 +261,7 @@
       }
     },
     {
+      "case_id": "replica_classification_cases_genesis_gap_requires_status_seq_1",
       "name": "genesis_gap_requires_status_seq_1",
       "classification": "genesis_gap",
       "durable_head": null,
@@ -271,6 +273,7 @@
       }
     },
     {
+      "case_id": "replica_classification_cases_advance_follows_the_durable_head",
       "name": "advance_follows_the_durable_head",
       "classification": "advance",
       "durable_head": {
@@ -286,6 +289,7 @@
       }
     },
     {
+      "case_id": "replica_classification_cases_successor_with_a_foreign_predecessor_is_a_fork",
       "name": "successor_with_a_foreign_predecessor_is_a_fork",
       "classification": "fork_predecessor_mismatch",
       "durable_head": {
@@ -303,6 +307,7 @@
       }
     },
     {
+      "case_id": "replica_classification_cases_byte_identical_head_resubmission_is_duplicate",
       "name": "byte_identical_head_resubmission_is_duplicate",
       "classification": "duplicate",
       "durable_head": {
@@ -318,6 +323,7 @@
       }
     },
     {
+      "case_id": "replica_classification_cases_second_record_on_one_sequence_is_a_fork",
       "name": "second_record_on_one_sequence_is_a_fork",
       "classification": "fork_same_sequence",
       "durable_head": {
@@ -335,6 +341,7 @@
       }
     },
     {
+      "case_id": "replica_classification_cases_lower_sequence_is_stale_even_when_locally_retained",
       "name": "lower_sequence_is_stale_even_when_locally_retained",
       "classification": "stale",
       "durable_head": {
@@ -352,6 +359,7 @@
       }
     },
     {
+      "case_id": "replica_classification_cases_sequence_gap_resolves_before_resubmission",
       "name": "sequence_gap_resolves_before_resubmission",
       "classification": "sequence_gap",
       "durable_head": {
@@ -368,6 +376,7 @@
       }
     },
     {
+      "case_id": "replica_classification_cases_binding_rollback_is_rejected_before_every_sequence_row",
       "name": "binding_rollback_is_rejected_before_every_sequence_row",
       "classification": "binding_version_rollback",
       "durable_head": {

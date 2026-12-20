@@ -6,6 +6,7 @@
   "description": "Abstract verified authorization facts, not a wire format, internal RPC, receipt, signature verifier or evidence of a production issuer/consumer. Each predicate has explicit expected decisions for all four effects, alone and with an independent unrestricted grant. Lifecycle inputs describe mathematical state transitions only.",
   "predicate_cases": [
     {
+      "case_id": "predicate_cases_grant_valid",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -86,6 +87,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_grant_boundary",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -166,6 +168,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_grant_after_boundary",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -246,6 +249,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_grant_original_not_event_time",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -327,6 +331,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_grant_not_first_use",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -408,6 +413,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_grant_not_before_does_not_reset",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -489,6 +495,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_session_valid",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -569,6 +576,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_session_boundary",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -649,6 +657,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_refresh_keeps_start",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -731,6 +740,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_reconnect_keeps_start",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -813,6 +823,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_restart_keeps_start",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -895,6 +906,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_new_authenticated_session",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -975,6 +987,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_all_budgets_valid",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -1056,6 +1069,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_earliest_grant_deadline",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -1137,6 +1151,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_earliest_session_deadline",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -1218,6 +1233,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_missing_grant_facts",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -1293,6 +1309,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_wrong_grant_source",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -1373,6 +1390,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_missing_session_facts",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -1435,6 +1453,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_unverified_session_facts",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -1515,6 +1534,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_wrong_audience",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -1595,6 +1615,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_wrong_issuer",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -1675,6 +1696,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_wrong_lineage",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -1755,6 +1777,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_wrong_account",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -1835,6 +1858,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_wrong_station",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -1915,6 +1939,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_wrong_device",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -1995,6 +2020,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_wrong_generation",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -2075,6 +2101,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_agent_valid",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -2153,6 +2180,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_wrong_agent_key",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -2231,6 +2259,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_sessionless_session_neutral",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -2293,6 +2322,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_sessionless_grant_still_valid",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -2356,6 +2386,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_sessionless_grant_expired",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -2419,6 +2450,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_missing_branch_not_sessionless",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -2499,6 +2531,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_unknown_branch_not_sessionless",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -2579,6 +2612,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_clock_untrusted",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -2659,6 +2693,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_clock_overlap",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -2739,6 +2774,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_clock_range_inside",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -2819,6 +2855,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_clock_range_after",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -2899,6 +2936,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_future_session_start",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -2979,6 +3017,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_fixed_elapsed_30_days_not_clamped",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -3059,6 +3098,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_fixed_elapsed_365_days_boundary",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -3139,6 +3179,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_fixed_elapsed_millisecond_precision",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -3219,6 +3260,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_elapsed_across_dst",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -3299,6 +3341,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_zero_budget",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -3379,6 +3422,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_duration_overflow",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -3459,6 +3503,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_known_expired_and_missing_session",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -3522,6 +3567,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_session_revoked",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -3602,6 +3648,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_session_terminal",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -3682,6 +3729,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_grant_revoked",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -3762,6 +3810,7 @@
       }
     },
     {
+      "case_id": "predicate_cases_action_mismatch",
       "constraint": {
         "constraint_kind": "temporal",
         "constraint_subkind": "session",
@@ -3847,6 +3896,7 @@
   ],
   "lifecycle_cases": [
     {
+      "case_id": "lifecycle_cases_refresh",
       "name": "refresh",
       "initial": {
         "binding": {
@@ -3923,6 +3973,7 @@
       ]
     },
     {
+      "case_id": "lifecycle_cases_restart_preserves",
       "name": "restart_preserves",
       "initial": {
         "binding": {
@@ -4000,6 +4051,7 @@
       ]
     },
     {
+      "case_id": "lifecycle_cases_restart_missing_state",
       "name": "restart_missing_state",
       "initial": {
         "binding": {
@@ -4077,6 +4129,7 @@
       ]
     },
     {
+      "case_id": "lifecycle_cases_revoke_then_check",
       "name": "revoke_then_check",
       "initial": {
         "binding": {
@@ -4161,6 +4214,7 @@
       ]
     },
     {
+      "case_id": "lifecycle_cases_terminal_then_refresh",
       "name": "terminal_then_refresh",
       "initial": {
         "binding": {
@@ -4245,6 +4299,7 @@
       ]
     },
     {
+      "case_id": "lifecycle_cases_new_session_after_auth",
       "name": "new_session_after_auth",
       "initial": {
         "binding": {
@@ -4336,6 +4391,7 @@
       ]
     },
     {
+      "case_id": "lifecycle_cases_new_session_after_expiry",
       "name": "new_session_after_expiry",
       "initial": {
         "binding": {
@@ -4427,6 +4483,7 @@
       ]
     },
     {
+      "case_id": "lifecycle_cases_new_session_without_auth",
       "name": "new_session_without_auth",
       "initial": {
         "binding": {
@@ -4518,6 +4575,7 @@
       ]
     },
     {
+      "case_id": "lifecycle_cases_same_lineage_reissue",
       "name": "same_lineage_reissue",
       "initial": {
         "binding": {
@@ -4609,6 +4667,7 @@
       ]
     },
     {
+      "case_id": "lifecycle_cases_local_grant_failure_not_logout",
       "name": "local_grant_failure_not_logout",
       "initial": {
         "binding": {
@@ -4693,6 +4752,7 @@
       ]
     },
     {
+      "case_id": "lifecycle_cases_absolute_expiry",
       "name": "absolute_expiry",
       "initial": {
         "binding": {
@@ -4752,6 +4812,7 @@
       ]
     },
     {
+      "case_id": "lifecycle_cases_clock_rollback",
       "name": "clock_rollback",
       "initial": {
         "binding": {
@@ -4811,6 +4872,7 @@
       ]
     },
     {
+      "case_id": "lifecycle_cases_untrusted_clock",
       "name": "untrusted_clock",
       "initial": {
         "binding": {
@@ -4872,64 +4934,106 @@
   ],
   "schema_cases": [
     {
+      "case_id": "schema_cases_duration_normal_ms",
       "name": "duration_normal_ms",
       "duration": 60000,
       "valid": true
     },
     {
+      "case_id": "schema_cases_duration_zero_ms",
       "name": "duration_zero_ms",
       "duration": 0,
       "valid": true
     },
     {
+      "case_id": "schema_cases_duration_max_safe_integer_ms",
       "name": "duration_max_safe_integer_ms",
       "duration": 9007199254740991,
       "valid": true
     },
     {
+      "case_id": "schema_cases_duration_above_max_safe_integer_ms",
       "name": "duration_above_max_safe_integer_ms",
       "duration": 9007199254740992,
       "valid": false
     },
     {
+      "case_id": "schema_cases_duration_negative_ms",
       "name": "duration_negative_ms",
       "duration": -1,
       "valid": false
     },
     {
+      "case_id": "schema_cases_duration_fraction_ms",
       "name": "duration_fraction_ms",
       "duration": 1.5,
       "valid": false
     },
     {
+      "case_id": "schema_cases_duration_iso_empty_p",
       "name": "duration_iso_empty_p",
       "duration": "P",
       "valid": false
     },
     {
+      "case_id": "schema_cases_duration_iso_empty_pt",
       "name": "duration_iso_empty_pt",
       "duration": "PT",
       "valid": false
     },
     {
+      "case_id": "schema_cases_duration_iso_month",
       "name": "duration_iso_month",
       "duration": "P1M",
       "valid": false
     },
     {
+      "case_id": "schema_cases_duration_iso_year",
       "name": "duration_iso_year",
       "duration": "P1Y",
       "valid": false
     },
     {
+      "case_id": "schema_cases_duration_iso_seconds_string",
       "name": "duration_iso_seconds_string",
       "duration": "PT60S",
       "valid": false
     },
     {
+      "case_id": "schema_cases_duration_compact_string",
       "name": "duration_compact_string",
       "duration": "1h",
       "valid": false
+    }
+  ],
+  "anchor_cases": [
+    {
+      "case_id": "refresh",
+      "session_anchor_at": 100,
+      "now": 159,
+      "limit": 60,
+      "expected": true
+    },
+    {
+      "case_id": "reconnect",
+      "session_anchor_at": 100,
+      "now": 160,
+      "limit": 60,
+      "expected": false
+    },
+    {
+      "case_id": "authority_forward",
+      "session_anchor_at": 100,
+      "now": 161,
+      "limit": 60,
+      "expected": false
+    },
+    {
+      "case_id": "missing_anchor",
+      "session_anchor_at": null,
+      "now": 120,
+      "limit": 60,
+      "expected": false
     }
   ]
 }

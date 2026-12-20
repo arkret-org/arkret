@@ -20,39 +20,39 @@
           "id": "whole_value_cas",
           "requirement": "The blocklist is the encrypted value of account-data key ak.account.blocklist, replaced whole only through ak.account_data.set under expected_server_revision CAS; there is no second authoring Event kind.",
           "evidence": [
-            "/cases/@name=whole_value_cas_rejects_a_stale_expected_revision",
-            "/cases/@name=whole_value_cas_rejects_a_stale_concurrent_write",
-            "/cases/@name=unregistered_blocklist_event_kind_is_not_an_authoring_surface"
+            "/cases/@case_id=whole_value_cas_rejects_a_stale_expected_revision",
+            "/cases/@case_id=whole_value_cas_rejects_a_stale_concurrent_write",
+            "/cases/@case_id=unregistered_blocklist_event_kind_is_not_an_authoring_surface"
           ]
         },
         {
           "id": "target_closure",
           "requirement": "v1 registers no organization or realm blocklist target; official accounts and services are filtered by their exact ActorId.",
           "evidence": [
-            "/cases/@name=target_closure_rejects_realm_and_organization_targets"
+            "/cases/@case_id=target_closure_rejects_realm_and_organization_targets"
           ]
         },
         {
           "id": "receive_before_filter",
           "requirement": "Shared history and holder-private requests are received under their existing authority and filtered only by a holder device afterwards; the sender observes nothing.",
           "evidence": [
-            "/cases/@name=shared_history_is_received_then_filtered_by_the_holder",
-            "/cases/@name=holder_side_request_filtering_stays_indistinguishable"
+            "/cases/@case_id=shared_history_is_received_then_filtered_by_the_holder",
+            "/cases/@case_id=holder_side_request_filtering_stays_indistinguishable"
           ]
         },
         {
           "id": "unblock_projection_rebuild",
           "requirement": "The next revision stops the filtering immediately and the holder view is rebuilt from already retained material.",
           "evidence": [
-            "/cases/@name=unblock_rebuilds_the_projection_from_retained_material"
+            "/cases/@case_id=unblock_rebuilds_the_projection_from_retained_material"
           ]
         },
         {
           "id": "non_enumerable_outcome",
           "requirement": "With the same sender, Realm, operation and authority, the server and federation submission path has no blocklist read or block-dependent branch, sender-visible submission response is independent of holder-side filtering, and live transport timings are recorded as regression evidence rather than judged by an invented threshold. Holder-side automatic receipt behavior may differ and is reported as a privacy limitation.",
           "evidence": [
-            "/cases/@name=holder_side_request_filtering_stays_indistinguishable",
-            "/cases/@name=an_unsynced_device_treats_freshness_as_unknown"
+            "/cases/@case_id=holder_side_request_filtering_stays_indistinguishable",
+            "/cases/@case_id=an_unsynced_device_treats_freshness_as_unknown"
           ]
         }
       ]
@@ -60,6 +60,7 @@
   ],
   "cases": [
     {
+      "case_id": "whole_value_cas_rejects_a_stale_expected_revision",
       "name": "whole_value_cas_rejects_a_stale_expected_revision",
       "given": "the holder's ak.account.blocklist account-data value is at server revision 7",
       "action": "write ak.account_data.set on key ak.account.blocklist with expected_server_revision 6",
@@ -73,6 +74,7 @@
       ]
     },
     {
+      "case_id": "whole_value_cas_rejects_a_stale_concurrent_write",
       "name": "whole_value_cas_rejects_a_stale_concurrent_write",
       "given": "two holder devices both read revision 7 and both write with expected_server_revision 7",
       "action": "accept the first write, then submit the second",
@@ -86,6 +88,7 @@
       ]
     },
     {
+      "case_id": "unregistered_blocklist_event_kind_is_not_an_authoring_surface",
       "name": "unregistered_blocklist_event_kind_is_not_an_authoring_surface",
       "given": "a client authors an Event of the unregistered kind ak.account.blocklist",
       "action": "submit it on the self Event submit or the actor-private Event submit surface",
@@ -99,6 +102,7 @@
       ]
     },
     {
+      "case_id": "target_closure_rejects_realm_and_organization_targets",
       "name": "target_closure_rejects_realm_and_organization_targets",
       "given": "v1 defines no organization or realm blocklist target",
       "action": "author a blocklist entry whose target names a Realm, then one naming an Organization",
@@ -112,6 +116,7 @@
       ]
     },
     {
+      "case_id": "shared_history_is_received_then_filtered_by_the_holder",
       "name": "shared_history_is_received_then_filtered_by_the_holder",
       "given": "a blocked peer authors an Event in a Realm both accounts belong to",
       "action": "sync the Realm stream on a holder device that already holds the blocking revision",
@@ -127,6 +132,7 @@
       ]
     },
     {
+      "case_id": "unblock_rebuilds_the_projection_from_retained_material",
       "name": "unblock_rebuilds_the_projection_from_retained_material",
       "given": "the holder blocked a peer and then authored the next revision removing that entry",
       "action": "recompute the holder projection from the material already retained",
@@ -140,6 +146,7 @@
       ]
     },
     {
+      "case_id": "holder_side_request_filtering_stays_indistinguishable",
       "name": "holder_side_request_filtering_stays_indistinguishable",
       "given": "the holder has a current encrypted blocklist and services have no plaintext blocklist grant or key",
       "action": "a blocked sender submits a contact request, a first DM invite and a call invite through the registered paths",
@@ -153,6 +160,7 @@
       ]
     },
     {
+      "case_id": "an_unsynced_device_treats_freshness_as_unknown",
       "name": "an_unsynced_device_treats_freshness_as_unknown",
       "given": "one holder device has not yet synced the newest accepted blocklist revision",
       "action": "ask that device to render the holder projection and to emit presence and read receipts",

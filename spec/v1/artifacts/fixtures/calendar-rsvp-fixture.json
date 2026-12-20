@@ -40,6 +40,7 @@
   },
   "schema_validation_cases": [
     {
+      "case_id": "activation_schema_ref_with_calendar_subtree_valid",
       "name": "activation_schema_ref_with_calendar_subtree_valid",
       "schema_ref": "schemas/strand.schema.json",
       "expect_valid": true,
@@ -81,6 +82,7 @@
       }
     },
     {
+      "case_id": "activation_schema_ref_without_calendar_subtree_rejected",
       "name": "activation_schema_ref_without_calendar_subtree_rejected",
       "schema_ref": "schemas/strand.schema.json",
       "expect_valid": false,
@@ -114,6 +116,7 @@
       }
     },
     {
+      "case_id": "activation_calendar_subtree_without_schema_ref_rejected",
       "name": "activation_calendar_subtree_without_schema_ref_rejected",
       "schema_ref": "schemas/strand.schema.json",
       "expect_valid": false,
@@ -153,6 +156,7 @@
       }
     },
     {
+      "case_id": "activation_container_self_schema_in_schema_refs_rejected",
       "name": "activation_container_self_schema_in_schema_refs_rejected",
       "schema_ref": "schemas/strand.schema.json",
       "expect_valid": false,
@@ -183,6 +187,7 @@
       }
     },
     {
+      "case_id": "activation_metadata_fields_profile_impostor_rejected",
       "name": "activation_metadata_fields_profile_impostor_rejected",
       "schema_ref": "schemas/strand.schema.json",
       "expect_valid": false,
@@ -215,6 +220,7 @@
       }
     },
     {
+      "case_id": "schedule_shape_all_day_half_open_interval_valid",
       "name": "schedule_shape_all_day_half_open_interval_valid",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": true,
@@ -229,6 +235,7 @@
       }
     },
     {
+      "case_id": "schedule_shape_all_day_with_timed_end_rejected",
       "name": "schedule_shape_all_day_with_timed_end_rejected",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": false,
@@ -245,6 +252,7 @@
       }
     },
     {
+      "case_id": "schedule_shape_timed_with_utc_timestamp_rejected",
       "name": "schedule_shape_timed_with_utc_timestamp_rejected",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": false,
@@ -261,6 +269,7 @@
       }
     },
     {
+      "case_id": "schedule_shape_timed_with_utc_offset_rejected",
       "name": "schedule_shape_timed_with_utc_offset_rejected",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": false,
@@ -277,6 +286,7 @@
       }
     },
     {
+      "case_id": "schedule_shape_timed_with_fractional_seconds_rejected",
       "name": "schedule_shape_timed_with_fractional_seconds_rejected",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": false,
@@ -293,6 +303,7 @@
       }
     },
     {
+      "case_id": "schedule_shape_missing_status_rejected",
       "name": "schedule_shape_missing_status_rejected",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": false,
@@ -308,6 +319,7 @@
       }
     },
     {
+      "case_id": "tzdb_identity_missing_tzdb_version_rejected",
       "name": "tzdb_identity_missing_tzdb_version_rejected",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": false,
@@ -323,6 +335,7 @@
       }
     },
     {
+      "case_id": "tzdb_identity_malformed_release_tag_rejected",
       "name": "tzdb_identity_malformed_release_tag_rejected",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": false,
@@ -339,6 +352,7 @@
       }
     },
     {
+      "case_id": "recurrence_expansion_weekly_defaults_valid",
       "name": "recurrence_expansion_weekly_defaults_valid",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": true,
@@ -357,6 +371,7 @@
       }
     },
     {
+      "case_id": "recurrence_expansion_count_and_until_together_rejected",
       "name": "recurrence_expansion_count_and_until_together_rejected",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": false,
@@ -378,6 +393,7 @@
       }
     },
     {
+      "case_id": "recurrence_expansion_empty_by_day_rejected",
       "name": "recurrence_expansion_empty_by_day_rejected",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": false,
@@ -398,6 +414,7 @@
       }
     },
     {
+      "case_id": "recurrence_expansion_weekly_with_by_month_day_rejected",
       "name": "recurrence_expansion_weekly_with_by_month_day_rejected",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": false,
@@ -420,6 +437,7 @@
       }
     },
     {
+      "case_id": "recurrence_expansion_daily_with_nth_of_period_rejected",
       "name": "recurrence_expansion_daily_with_nth_of_period_rejected",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": false,
@@ -445,6 +463,7 @@
       }
     },
     {
+      "case_id": "recurrence_expansion_by_set_position_without_companion_rejected",
       "name": "recurrence_expansion_by_set_position_without_companion_rejected",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": false,
@@ -467,6 +486,7 @@
       }
     },
     {
+      "case_id": "recurrence_expansion_monthly_nth_of_period_with_set_position_valid",
       "name": "recurrence_expansion_monthly_nth_of_period_with_set_position_valid",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": true,
@@ -494,6 +514,7 @@
       }
     },
     {
+      "case_id": "recurrence_all_day_until_is_a_date_valid",
       "name": "recurrence_all_day_until_is_a_date_valid",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": true,
@@ -512,6 +533,7 @@
       }
     },
     {
+      "case_id": "recurrence_all_day_until_as_local_date_time_rejected",
       "name": "recurrence_all_day_until_as_local_date_time_rejected",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": false,
@@ -532,6 +554,7 @@
       }
     },
     {
+      "case_id": "recurrence_timed_until_with_fraction_rejected",
       "name": "recurrence_timed_until_with_fraction_rejected",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": false,
@@ -552,6 +575,7 @@
       }
     },
     {
+      "case_id": "recurrence_unsupported_override_member_rejected",
       "name": "recurrence_unsupported_override_member_rejected",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": false,
@@ -576,6 +600,7 @@
       }
     },
     {
+      "case_id": "recurrence_unsupported_jscalendar_type_member_rejected",
       "name": "recurrence_unsupported_jscalendar_type_member_rejected",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": false,
@@ -596,6 +621,7 @@
       }
     },
     {
+      "case_id": "attendee_roster_single_organizer_valid",
       "name": "attendee_roster_single_organizer_valid",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": true,
@@ -626,6 +652,7 @@
       }
     },
     {
+      "case_id": "attendee_roster_two_organizers_rejected",
       "name": "attendee_roster_two_organizers_rejected",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": false,
@@ -658,6 +685,7 @@
       }
     },
     {
+      "case_id": "rsvp_privacy_encrypted_response_series_valid",
       "name": "rsvp_privacy_encrypted_response_series_valid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/rsvp_set_payload",
       "expect_valid": true,
@@ -695,6 +723,7 @@
       }
     },
     {
+      "case_id": "rsvp_privacy_plaintext_response_instance_valid",
       "name": "rsvp_privacy_plaintext_response_instance_valid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/rsvp_set_payload",
       "expect_valid": true,
@@ -714,6 +743,7 @@
       }
     },
     {
+      "case_id": "rsvp_privacy_both_response_branches_rejected",
       "name": "rsvp_privacy_both_response_branches_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/rsvp_set_payload",
       "expect_valid": false,
@@ -756,6 +786,7 @@
       }
     },
     {
+      "case_id": "rsvp_payload_empty_basis_rejected",
       "name": "rsvp_payload_empty_basis_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/rsvp_set_payload",
       "expect_valid": false,
@@ -774,6 +805,7 @@
       }
     },
     {
+      "case_id": "rsvp_payload_duplicate_basis_rejected",
       "name": "rsvp_payload_duplicate_basis_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/rsvp_set_payload",
       "expect_valid": false,
@@ -795,6 +827,7 @@
       }
     },
     {
+      "case_id": "rsvp_admission_non_canonical_occurrence_rejected",
       "name": "rsvp_admission_non_canonical_occurrence_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/rsvp_set_payload",
       "expect_valid": false,
@@ -815,6 +848,7 @@
       }
     },
     {
+      "case_id": "rsvp_admission_invalid_all_day_gregorian_date_rejected",
       "name": "rsvp_admission_invalid_all_day_gregorian_date_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/rsvp_set_payload",
       "expect_valid": false,
@@ -835,6 +869,7 @@
       }
     },
     {
+      "case_id": "rsvp_admission_series_sentinel_string_rejected",
       "name": "rsvp_admission_series_sentinel_string_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/rsvp_set_payload",
       "expect_valid": false,
@@ -855,6 +890,7 @@
       }
     },
     {
+      "case_id": "rsvp_effective_projection_empty_comment_rejected",
       "name": "rsvp_effective_projection_empty_comment_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/rsvp_response",
       "expect_valid": false,
@@ -867,6 +903,7 @@
       }
     },
     {
+      "case_id": "schedule_shape_unknown_calendar_field_rejected",
       "name": "schedule_shape_unknown_calendar_field_rejected",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": false,
@@ -884,6 +921,7 @@
       }
     },
     {
+      "case_id": "schedule_shape_unknown_status_value_rejected",
       "name": "schedule_shape_unknown_status_value_rejected",
       "schema_ref": "schemas/calendar-event.schema.json",
       "expect_valid": false,
@@ -900,6 +938,7 @@
       }
     },
     {
+      "case_id": "rsvp_admission_basis_over_cap_rejected",
       "name": "rsvp_admission_basis_over_cap_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/rsvp_set_payload",
       "expect_valid": false,
@@ -1049,6 +1088,7 @@
       "instance_note": "The wire array carries the single observed schedule revision EventId (minItems=1, maxItems=1) under single-authority stream_position ordering; any extra basis ref is schema-invalid."
     },
     {
+      "case_id": "rsvp_admission_occurrence_without_zone_rejected",
       "name": "rsvp_admission_occurrence_without_zone_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/rsvp_set_payload",
       "expect_valid": false,
@@ -1069,6 +1109,7 @@
       }
     },
     {
+      "case_id": "rsvp_privacy_neither_response_branch_rejected",
       "name": "rsvp_privacy_neither_response_branch_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/rsvp_set_payload",
       "expect_valid": false,
@@ -1086,6 +1127,7 @@
       }
     },
     {
+      "case_id": "rsvp_privacy_encrypted_response_wrong_content_type_rejected",
       "name": "rsvp_privacy_encrypted_response_wrong_content_type_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/rsvp_set_payload",
       "expect_valid": false,
@@ -1127,6 +1169,7 @@
   ],
   "semantic_cases": [
     {
+      "case_id": "semantic_cases_activation_removing_schema_ref_but_keeping_subtree_rejected",
       "name": "activation_removing_schema_ref_but_keeping_subtree_rejected",
       "vector_id": "ak.vector.calendar.profile_activation.v1",
       "precondition": "Strand carries ak.schema.calendar_event.v1 and metadata.fields.calendar",
@@ -1135,6 +1178,7 @@
       "expected_reason_code": "calendar_activation_mismatch"
     },
     {
+      "case_id": "semantic_cases_schedule_shape_end_not_after_start_rejected",
       "name": "schedule_shape_end_not_after_start_rejected",
       "vector_id": "ak.vector.calendar.schedule_shape.v1",
       "precondition": "all_day=true single-day event authored as end equal to start",
@@ -1143,6 +1187,7 @@
       "expected_reason_code": "schema_violation"
     },
     {
+      "case_id": "semantic_cases_recurrence_expansion_base_start_is_first_occurrence",
       "name": "recurrence_expansion_base_start_is_first_occurrence",
       "vector_id": "ak.vector.calendar.recurrence_expansion.v1",
       "precondition": "weekly recurrence whose by_day does not contain the base weekday",
@@ -1151,6 +1196,7 @@
       "expected_projection": "base start is emitted first and consumes one count unit; the remaining occurrences follow by_day"
     },
     {
+      "case_id": "semantic_cases_recurrence_expansion_scan_budget_returns_continuation",
       "name": "recurrence_expansion_scan_budget_returns_continuation",
       "vector_id": "ak.vector.calendar.recurrence_expansion.v1",
       "precondition": "rule that matches no candidate period inside the requested range",
@@ -1159,6 +1205,7 @@
       "expected_projection": "limit_exceeded with a continuation bound to schedule revision, tzdb_version, range and sort key"
     },
     {
+      "case_id": "semantic_cases_recurrence_expansion_continuation_invalid_after_schedule_change",
       "name": "recurrence_expansion_continuation_invalid_after_schedule_change",
       "vector_id": "ak.vector.calendar.recurrence_expansion.v1",
       "precondition": "a continuation issued against schedule revision R1",
@@ -1167,6 +1214,7 @@
       "expected_reason_code": "cursor_invalid"
     },
     {
+      "case_id": "semantic_cases_recurrence_dst_gap_uses_pre_transition_offset",
       "name": "recurrence_dst_gap_uses_pre_transition_offset",
       "vector_id": "ak.vector.calendar.recurrence_dst.v1",
       "precondition": "daily 02:30 local event in America/Los_Angeles crossing the spring-forward gap",
@@ -1175,6 +1223,7 @@
       "expected_projection": "the nonexistent local time resolves with the offset in effect before the transition; the local wall-clock key stays 02:30 and does not drift"
     },
     {
+      "case_id": "semantic_cases_recurrence_dst_fold_uses_pre_transition_offset",
       "name": "recurrence_dst_fold_uses_pre_transition_offset",
       "vector_id": "ak.vector.calendar.recurrence_dst.v1",
       "precondition": "daily 01:30 local event in America/Los_Angeles crossing the fall-back overlap",
@@ -1183,6 +1232,7 @@
       "expected_projection": "the ambiguous local time resolves with the offset in effect before the transition, and exactly one occurrence is emitted"
     },
     {
+      "case_id": "semantic_cases_tzdb_identity_alias_must_be_canonicalized_before_signing",
       "name": "tzdb_identity_alias_must_be_canonicalized_before_signing",
       "vector_id": "ak.vector.calendar.tzdb_identity.v1",
       "precondition": "producer input timezone is the UTC alias",
@@ -1191,6 +1241,7 @@
       "expected_reason_code": "schema_violation"
     },
     {
+      "case_id": "semantic_cases_tzdb_identity_unknown_release_fails_closed",
       "name": "tzdb_identity_unknown_release_fails_closed",
       "vector_id": "ak.vector.calendar.tzdb_identity.v1",
       "precondition": "schedule pins a tzdb_version outside ServiceDescribe.calendar_tzdb_versions",
@@ -1199,6 +1250,7 @@
       "expected_reason_code": "calendar_tzdb_mismatch"
     },
     {
+      "case_id": "semantic_cases_tzdb_identity_version_bump_preserves_local_keys",
       "name": "tzdb_identity_version_bump_preserves_local_keys",
       "vector_id": "ak.vector.calendar.tzdb_identity.v1",
       "precondition": "schedule updated from one release to a later release",
@@ -1207,6 +1259,7 @@
       "expected_projection": "local occurrence keys and the signed timezone are unchanged; only derived instants may move, and any moved instant marks affected RSVPs needs_reconfirmation"
     },
     {
+      "case_id": "semantic_cases_recurrence_unsupported_rdate_exdate_fail_closed",
       "name": "recurrence_unsupported_rdate_exdate_fail_closed",
       "vector_id": "ak.vector.calendar.recurrence_unsupported.v1",
       "precondition": "client attempts per-instance reschedule or cancellation",
@@ -1215,6 +1268,7 @@
       "expected_reason_code": "unsupported_feature"
     },
     {
+      "case_id": "semantic_cases_schedule_revision_identity_edit_orphans_instance_rsvp",
       "name": "schedule_revision_identity_edit_orphans_instance_rsvp",
       "vector_id": "ak.vector.calendar.schedule_revision.v1",
       "precondition": "instance RSVP exists for a timed occurrence",
@@ -1223,6 +1277,7 @@
       "expected_projection": "the old instance RSVP is retained for audit and marked stale_orphaned; it is never migrated to the new key, while series RSVPs are marked needs_reconfirmation"
     },
     {
+      "case_id": "semantic_cases_schedule_revision_concurrent_writes_choose_one_winner",
       "name": "schedule_revision_concurrent_writes_choose_one_winner",
       "vector_id": "ak.vector.calendar.schedule_revision.v1",
       "precondition": "two accepted schedule updates on the same authoritative stream produce different canonical calendar bytes",
@@ -1231,6 +1286,7 @@
       "expected_projection": "the Governing Station serializes accepted writes by stream_position so the highest stream_position eligible schedule write is the unique schedule_revision_source; schedule_basis_event_ids contains only that source and no resolution Event is required"
     },
     {
+      "case_id": "semantic_cases_schedule_revision_unreadable_winner_blocks_local_authoring",
       "name": "schedule_revision_unreadable_winner_blocks_local_authoring",
       "vector_id": "ak.vector.calendar.schedule_revision.v1",
       "precondition": "the current schedule revision is encrypted and the authoring client lacks a valid scope key",
@@ -1240,6 +1296,7 @@
       "expected_projection": "the refusal happens client-side because winner readability needs schedule plaintext; a server MUST NOT use it as an admission gate"
     },
     {
+      "case_id": "semantic_cases_schedule_revision_equal_value_writes_still_choose_one_identity",
       "name": "schedule_revision_equal_value_writes_still_choose_one_identity",
       "vector_id": "ak.vector.calendar.schedule_revision.v1",
       "precondition": "two accepted schedule writes on the same authoritative stream decrypt to identical canonical calendar bytes",
@@ -1248,6 +1305,7 @@
       "expected_projection": "the later accepted write by stream_position becomes schedule_revision_source; equal plaintext does not merge Event identities"
     },
     {
+      "case_id": "semantic_cases_schedule_revision_non_calendar_update_is_not_a_revision",
       "name": "schedule_revision_non_calendar_update_is_not_a_revision",
       "vector_id": "ak.vector.calendar.schedule_revision.v1",
       "precondition": "an ak.strand.update that only changes metadata.title",
@@ -1256,6 +1314,7 @@
       "expected_projection": "the winner is unchanged and previously authored RSVP basis values stay current"
     },
     {
+      "case_id": "semantic_cases_rsvp_reducer_projection_value_must_equal_payload_entry",
       "name": "rsvp_reducer_projection_value_must_equal_payload_entry",
       "vector_id": "ak.vector.calendar.rsvp_reducer_projection.v1",
       "precondition": "registry declares state_projection set(payload.entry), and the submitted Event contains only kind plus its typed payload rather than producer-selected writes",
@@ -1264,6 +1323,7 @@
       "expected_reason_code": "reducer_projection_failed"
     },
     {
+      "case_id": "semantic_cases_rsvp_reducer_projection_missing_write_rejected",
       "name": "rsvp_reducer_projection_missing_write_rejected",
       "vector_id": "ak.vector.calendar.rsvp_reducer_projection.v1",
       "precondition": "registry declares exactly one current state write for ak.rsvp.set",
@@ -1272,6 +1332,7 @@
       "expected_reason_code": "reducer_projection_failed"
     },
     {
+      "case_id": "semantic_cases_rsvp_reducer_projection_extra_target_rejected",
       "name": "rsvp_reducer_projection_extra_target_rejected",
       "vector_id": "ak.vector.calendar.rsvp_reducer_projection.v1",
       "precondition": "registry declares exactly one RSVP current state target for ak.rsvp.set",
@@ -1280,6 +1341,7 @@
       "expected_reason_code": "reducer_projection_failed"
     },
     {
+      "case_id": "semantic_cases_rsvp_effective_projection_instance_overrides_series",
       "name": "rsvp_effective_projection_instance_overrides_series",
       "vector_id": "ak.vector.calendar.rsvp_effective_projection.v1",
       "precondition": "same responder has a series-current state winner and an instance-current state winner for the same occurrence",
@@ -1288,6 +1350,7 @@
       "expected_projection": "the instance winner is used; the series winner is only a fallback and the two typed results are never unioned"
     },
     {
+      "case_id": "semantic_cases_rsvp_effective_projection_causal_successor_dominates",
       "name": "rsvp_effective_projection_causal_successor_dominates",
       "vector_id": "ak.vector.calendar.rsvp_effective_projection.v1",
       "precondition": "the same responder rewrites an earlier RSVP on the authoritative stream",
@@ -1296,6 +1359,7 @@
       "expected_projection": "the accepted write with the higher stream_position on that stream is the unique current state value, independent of arrival order, HLC and created_at"
     },
     {
+      "case_id": "semantic_cases_rsvp_effective_projection_missing_key_is_not_a_status",
       "name": "rsvp_effective_projection_missing_key_is_not_a_status",
       "vector_id": "ak.vector.calendar.rsvp_effective_projection.v1",
       "precondition": "reader lacks the scope key for an encrypted response winner",
@@ -1304,6 +1368,7 @@
       "expected_projection": "the winner is marked encrypted_unresolved; no status is fabricated and the winner is excluded from the effective response"
     },
     {
+      "case_id": "semantic_cases_rsvp_effective_projection_ciphertext_difference_is_not_conflict",
       "name": "rsvp_effective_projection_ciphertext_difference_is_not_conflict",
       "vector_id": "ak.vector.calendar.rsvp_effective_projection.v1",
       "precondition": "two accepted RSVP writes for the same responder and target whose plaintext responses and basis are identical",
@@ -1312,6 +1377,7 @@
       "expected_projection": "the later accepted write by stream_position on the authoritative stream is the unique current state value; equal plaintext or distinct ciphertext neither merges Event identities nor creates conflict"
     },
     {
+      "case_id": "semantic_cases_rsvp_admission_non_attendee_with_capability_accepted",
       "name": "rsvp_admission_non_attendee_with_capability_accepted",
       "vector_id": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "actor is absent from attendees but holds ak.rsvp.set over the exact Strand",
@@ -1320,6 +1386,7 @@
       "expected_projection": "attendees is schedule data, not an authorization source; the capability grant decides"
     },
     {
+      "case_id": "semantic_cases_rsvp_admission_attendee_without_capability_rejected",
       "name": "rsvp_admission_attendee_without_capability_rejected",
       "vector_id": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "actor appears in attendees but holds no capability covering the Strand",
@@ -1328,6 +1395,7 @@
       "expected_reason_code": "capability_denied"
     },
     {
+      "case_id": "semantic_cases_rsvp_admission_cancelled_event_rejected",
       "name": "rsvp_admission_cancelled_event_rejected",
       "vector_id": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "calendar.status is cancelled; the authoring client can decrypt the schedule",
@@ -1337,6 +1405,7 @@
       "expected_projection": "refusal is client-side because status needs schedule plaintext; historical RSVP projection is retained and a late winner is shown as a response to a cancelled event"
     },
     {
+      "case_id": "semantic_cases_rsvp_admission_basis_not_typed_event_id_rejected",
       "name": "rsvp_admission_basis_not_typed_event_id_rejected",
       "vector_id": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "Same authorized responder, active respondable Calendar Strand, valid privacy branch, and accepted same-Realm schedule revision, except entry.schedule_basis_event_ids holds one bare sha256 digest instead of an ak:event: typed id (shape admission, decidable without resolving anything).",
@@ -1355,6 +1424,7 @@
       "expected_writes": 0
     },
     {
+      "case_id": "semantic_cases_rsvp_admission_basis_pending_dependency",
       "name": "rsvp_admission_basis_pending_dependency",
       "vector_id": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "basis passes shape admission with one well-formed ak:event: typed id, but the referenced Event has not arrived yet",
@@ -1374,6 +1444,7 @@
       "expected_writes": 0
     },
     {
+      "case_id": "semantic_cases_rsvp_admission_missing_target_is_not_an_oracle",
       "name": "rsvp_admission_missing_target_is_not_an_oracle",
       "vector_id": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "event_id is absent, invisible, cross-Realm, or not a calendar Strand",
@@ -1382,6 +1453,7 @@
       "expected_projection": "all four inputs produce the same externally visible error under the existing anti-enumeration policy; internal reason codes may differ"
     },
     {
+      "case_id": "semantic_cases_attendee_roster_duplicate_actor_rejected",
       "name": "attendee_roster_duplicate_actor_rejected",
       "vector_id": "ak.vector.calendar.attendee_roster.v1",
       "precondition": "roster lists the same actor_id twice with different roles",
@@ -1390,6 +1462,7 @@
       "expected_reason_code": "schema_violation"
     },
     {
+      "case_id": "semantic_cases_attendee_roster_does_not_widen_access",
       "name": "attendee_roster_does_not_widen_access",
       "vector_id": "ak.vector.calendar.attendee_roster.v1",
       "precondition": "an actor without Realm read access is added to attendees",
@@ -1398,6 +1471,7 @@
       "expected_projection": "no membership is created, history access is unchanged, and the actor receives no notification or push wakeup"
     },
     {
+      "case_id": "semantic_cases_rsvp_privacy_plaintext_branch_rejected_after_mls_genesis",
       "name": "rsvp_privacy_plaintext_branch_rejected_after_mls_genesis",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "The actor can respond to an active Calendar Strand. The Realm policy and ServiceDescribe both allow the rsvp_response plaintext data class, and the target Strand effective scope has a confirmed accepted ak.mls.genesis at the admission cut.",
@@ -1415,6 +1489,7 @@
       "expected_writes": 0
     },
     {
+      "case_id": "semantic_cases_rsvp_privacy_encrypted_branch_rejected_before_mls_genesis",
       "name": "rsvp_privacy_encrypted_branch_rejected_before_mls_genesis",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "The actor can respond to an active Calendar Strand with a valid target and single ak:event: basis, and the target Strand effective scope is confirmed to have no accepted ak.mls.genesis at the admission cut.",
@@ -1434,6 +1509,7 @@
       "expected_projection": "Before ak.mls.genesis no accepted epoch content root exists for the effective scope; admission rejects with failed_precondition, zero Event/Commit/projection writes, and never reuses the opposite-direction mls_activation_required reason code."
     },
     {
+      "case_id": "semantic_cases_rsvp_privacy_encrypted_branch_accepted_after_mls_genesis",
       "name": "rsvp_privacy_encrypted_branch_accepted_after_mls_genesis",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "The target Strand effective scope has a confirmed accepted ak.mls.genesis at the admission cut, and entry.encrypted_response binds an accepted epoch of that effective scope with content_type application/vnd.arkret.calendar-rsvp-response+json.",
@@ -1450,6 +1526,7 @@
       "expected_projection": "Server admission verifies scope activation, envelope epoch context binding, and pinned content_type without decrypting RSVP plaintext."
     },
     {
+      "case_id": "semantic_cases_rsvp_privacy_foreign_scope_epoch_rejected",
       "name": "rsvp_privacy_foreign_scope_epoch_rejected",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "The target Strand effective scope has a confirmed accepted ak.mls.genesis, but entry.encrypted_response borrows an MLS epoch from a different Realm or scope.",
@@ -1467,6 +1544,7 @@
       "expected_projection": "Encrypted RSVP envelopes must bind an accepted epoch of the target Strand effective scope; borrowed foreign-scope epochs fail closed with zero writes."
     },
     {
+      "case_id": "semantic_cases_rsvp_privacy_unknown_activation_state_defers",
       "name": "rsvp_privacy_unknown_activation_state_defers",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "Target Strand effective scope ak.mls.genesis activation state cannot yet be confirmed at the admission cut.",
@@ -1484,6 +1562,7 @@
       "expected_projection": "Unconfirmed scope activation follows dependency deferral and never presumes the scope is unactivated."
     },
     {
+      "case_id": "semantic_cases_rsvp_privacy_concurrent_genesis_revalidates_at_admission_cut",
       "name": "rsvp_privacy_concurrent_genesis_revalidates_at_admission_cut",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "Authoring client constructs a dual-authorized plaintext ak.rsvp.set before genesis, but a concurrent ak.mls.genesis is accepted on the target effective scope before this RSVP reaches its serialized admission cut.",
@@ -1503,6 +1582,7 @@
       "expected_projection": "New submissions revalidate against the serialized admission cut; losing the race to ak.mls.genesis rejects plaintext with zero writes."
     },
     {
+      "case_id": "semantic_cases_rsvp_privacy_historical_pre_genesis_plaintext_replays_at_original_cut",
       "name": "rsvp_privacy_historical_pre_genesis_plaintext_replays_at_original_cut",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "A dual-authorized plaintext ak.rsvp.set was durably accepted when the target effective scope had no accepted ak.mls.genesis, and the scope later accepts ak.mls.genesis.",
@@ -1520,6 +1600,7 @@
       "expected_projection": "Historical replay evaluates against the original acceptance-cut facts and never retroactively rejects pre-genesis legal plaintext."
     },
     {
+      "case_id": "semantic_cases_rsvp_privacy_no_silent_plaintext_downgrade",
       "name": "rsvp_privacy_no_silent_plaintext_downgrade",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "The effective scope has an accepted ak.mls.genesis but the authoring client has no scope encryption key.",
@@ -1534,6 +1615,7 @@
       "expected_writes": 0
     },
     {
+      "case_id": "semantic_cases_rsvp_privacy_routing_metadata_is_disclosed",
       "name": "rsvp_privacy_routing_metadata_is_disclosed",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "encrypted response branch",
@@ -1542,6 +1624,7 @@
       "expected_projection": "event_id, occurrence, schedule_basis_event_ids, responder actor and ciphertext size are routing-visible and MUST appear in the privacy disclosure; status and comment are not readable"
     },
     {
+      "case_id": "semantic_cases_rsvp_admission_basis_validity_is_projection_only",
       "name": "rsvp_admission_basis_validity_is_projection_only",
       "vector_id": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "basis passes shape and target admission with a single valid ak:event: typed id on the same Calendar Strand, while decryption later shows the referenced update did not touch the calendar subtree",
@@ -1561,6 +1644,7 @@
       "expected_projection": "Both accept. Whether the decrypted schedule validates this basis affects only the authorized projection as unresolved_basis or stale."
     },
     {
+      "case_id": "semantic_cases_rsvp_admission_basis_multiple_refs_rejected",
       "name": "rsvp_admission_basis_multiple_refs_rejected",
       "vector_id": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "Same authorized responder, active respondable Calendar Strand, valid privacy branch, and visible accepted same-Realm schedule revisions, except entry.schedule_basis_event_ids holds two distinct well-formed ak:event: typed ids in ascending lexical order.",
@@ -1582,6 +1666,7 @@
       "expected_projection": "Exactly one observed schedule revision is the whole contract, so two valid EventIds in ascending order are rejected at shape admission with zero writes and never enter pending."
     },
     {
+      "case_id": "semantic_cases_rsvp_admission_basis_multiple_refs_descending_also_rejected",
       "name": "rsvp_admission_basis_multiple_refs_descending_also_rejected",
       "vector_id": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "Same authorized responder, active respondable Calendar Strand, valid privacy branch, and the same two visible accepted same-Realm schedule revisions in descending lexical order.",
@@ -1603,6 +1688,7 @@
       "expected_projection": "Two valid EventIds fail shape admission regardless of permutation; no ascending-sort multi-head DAG rule exists."
     },
     {
+      "case_id": "semantic_cases_rsvp_admission_single_typed_basis_ref_accepted",
       "name": "rsvp_admission_single_typed_basis_ref_accepted",
       "vector_id": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "Same authorized responder, active respondable Calendar Strand, valid privacy branch, and visible accepted same-Realm schedule revision, with entry.schedule_basis_event_ids carrying exactly that single valid ak:event: typed id.",
@@ -1621,6 +1707,7 @@
       "expected_projection": "Single well-formed ak:event: typed id referencing an arrived same-Realm target Strand Event passes shape and target admission and commits set(payload.entry)."
     },
     {
+      "case_id": "semantic_cases_rsvp_admission_invalid_timed_gregorian_date_rejected",
       "name": "rsvp_admission_invalid_timed_gregorian_date_rejected",
       "vector_id": "ak.vector.calendar.rsvp_admission.v1",
       "precondition": "payload.occurrence is 2026-02-30T09:00:00[America/Los_Angeles], which matches the timed digit pattern but contains a nonexistent Gregorian date",
@@ -1630,6 +1717,7 @@
       "expected_projection": "the receiver parses and validates the signed date component during shape admission; it MUST NOT create a current state address for a nonexistent date or defer the check until schedule decryption"
     },
     {
+      "case_id": "semantic_cases_rsvp_privacy_plaintext_branch_requires_dual_authorization",
       "name": "rsvp_privacy_plaintext_branch_requires_dual_authorization",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "The effective scope is confirmed to have no accepted ak.mls.genesis at the admission cut and both the Realm policy plaintext_data_class enum and the service plaintext_visibility.data_classes declare rsvp_response.",
@@ -1646,6 +1734,7 @@
       "expected_projection": "plaintext RSVP is legal only under this combination; the Realm grant and the service declaration are two independent gates and neither alone authorizes it"
     },
     {
+      "case_id": "semantic_cases_rsvp_privacy_plaintext_branch_realm_only_rejected",
       "name": "rsvp_privacy_plaintext_branch_realm_only_rejected",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "The effective scope has no accepted ak.mls.genesis; Realm policy declares rsvp_response but the receiving service does not.",
@@ -1663,6 +1752,7 @@
       "expected_projection": "the service has no declared plaintext data class for this payload path and MUST NOT read or persist it"
     },
     {
+      "case_id": "semantic_cases_rsvp_privacy_plaintext_branch_service_only_rejected",
       "name": "rsvp_privacy_plaintext_branch_service_only_rejected",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "The effective scope has no accepted ak.mls.genesis; the service declares rsvp_response but the Realm policy enum does not grant it.",
@@ -1680,6 +1770,7 @@
       "expected_projection": "a service declaration cannot manufacture Realm authorization; rejected with zero writes"
     },
     {
+      "case_id": "semantic_cases_rsvp_privacy_plaintext_branch_undeclared_rejected",
       "name": "rsvp_privacy_plaintext_branch_undeclared_rejected",
       "vector_id": "ak.vector.calendar.rsvp_privacy.v1",
       "precondition": "The effective scope has no accepted ak.mls.genesis and neither side declares rsvp_response.",
@@ -1699,6 +1790,7 @@
   ],
   "executable_reduction_cases": [
     {
+      "case_id": "executable_reduction_cases_reverse_delivery_and_write_scope_filter_reduce_by_stream_position",
       "name": "reverse_delivery_and_write_scope_filter_reduce_by_stream_position",
       "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
       "target_write_scope": {
@@ -1878,6 +1970,7 @@
       }
     },
     {
+      "case_id": "executable_reduction_cases_same_value_schedule_write_and_title_update_preserve_or_advance_source_accurately",
       "name": "same_value_schedule_write_and_title_update_preserve_or_advance_source_accurately",
       "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
       "target_write_scope": {
@@ -2002,6 +2095,7 @@
       }
     },
     {
+      "case_id": "executable_reduction_cases_rsvp_partitions_by_full_responder_and_target_never_merge_equal_plaintext_or_distinct_ciphertext",
       "name": "rsvp_partitions_by_full_responder_and_target_never_merge_equal_plaintext_or_distinct_ciphertext",
       "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
       "target_write_scope": {
@@ -2197,6 +2291,7 @@
       }
     },
     {
+      "case_id": "executable_reduction_cases_quarantine_and_lift_recompute_exact_schedule_and_rsvp_sources",
       "name": "quarantine_and_lift_recompute_exact_schedule_and_rsvp_sources",
       "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
       "target_write_scope": {
@@ -2357,6 +2452,7 @@
       }
     },
     {
+      "case_id": "executable_reduction_cases_cross_stream_positions_cannot_be_sorted_directly",
       "name": "cross_stream_positions_cannot_be_sorted_directly",
       "target_strand_id": "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
       "target_write_scope": {

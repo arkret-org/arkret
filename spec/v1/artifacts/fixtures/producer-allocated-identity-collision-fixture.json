@@ -18,6 +18,7 @@
   },
   "cases": [
     {
+      "case_id": "first_atomic_reservation",
       "name": "first_atomic_reservation",
       "same_mint_authority": true,
       "same_typed_id": true,
@@ -25,6 +26,7 @@
       "expected": "accept_and_reserve_atomically"
     },
     {
+      "case_id": "same_authority_exact_replay",
       "name": "same_authority_exact_replay",
       "same_mint_authority": true,
       "same_typed_id": true,
@@ -32,6 +34,7 @@
       "expected": "idempotent_replay"
     },
     {
+      "case_id": "same_authority_conflicting_binding",
       "name": "same_authority_conflicting_binding",
       "same_mint_authority": true,
       "same_typed_id": true,
@@ -39,6 +42,7 @@
       "expected": "reject_and_quarantine"
     },
     {
+      "case_id": "cross_authority_same_uuid",
       "name": "cross_authority_same_uuid",
       "same_mint_authority": false,
       "same_typed_id": true,
@@ -46,11 +50,13 @@
       "expected": "distinct_identity"
     },
     {
+      "case_id": "bare_typed_id_lookup",
       "name": "bare_typed_id_lookup",
       "lookup_includes_mint_authority": false,
       "expected": "reject"
     },
     {
+      "case_id": "unauthorized_allocator",
       "name": "unauthorized_allocator",
       "accepted_proof_signer_matches_mint_authority": false,
       "expected": "reject"

@@ -102,42 +102,51 @@
   },
   "authority_assertion_cases": [
     {
+      "case_id": "authority_assertion_cases_directory_stale_false_only",
       "name": "directory_stale_false_only",
       "expected": "reject_as_authority"
     },
     {
+      "case_id": "authority_assertion_cases_invite_unexpired_only",
       "name": "invite_unexpired_only",
       "expected": "reject_as_authority"
     },
     {
+      "case_id": "authority_assertion_cases_endpoint_reachable_only",
       "name": "endpoint_reachable_only",
       "expected": "reject_as_authority"
     },
     {
+      "case_id": "authority_assertion_cases_current_assertion_missing",
       "name": "current_assertion_missing",
       "expected": "reject_join"
     },
     {
+      "case_id": "authority_assertion_cases_current_assertion_expired",
       "name": "current_assertion_expired",
       "expected": "reject_join"
     },
     {
+      "case_id": "authority_assertion_cases_current_assertion_nonce_mismatch",
       "name": "current_assertion_nonce_mismatch",
       "expected": "reject_join"
     },
     {
+      "case_id": "authority_assertion_cases_verified_chain_and_valid_nonce_bound_current_assertion",
       "name": "verified_chain_and_valid_nonce_bound_current_assertion",
       "expected": "accept_current_authority"
     }
   ],
   "authority_chain_cases": [
     {
+      "case_id": "authority_chain_cases_two_locators_converge_on_one_verified_chain",
       "name": "two_locators_converge_on_one_verified_chain",
       "candidate_count": 2,
       "verified_chain_count": 1,
       "expected": "forward_to_verified_current_governance_station"
     },
     {
+      "case_id": "authority_chain_cases_locators_return_mutually_exclusive_valid_chains",
       "name": "locators_return_mutually_exclusive_valid_chains",
       "candidate_count": 2,
       "verified_chain_count": 2,
@@ -145,6 +154,7 @@
       "expected": "fail_closed"
     },
     {
+      "case_id": "authority_chain_cases_candidate_self_asserts_current_authority",
       "name": "candidate_self_asserts_current_authority",
       "candidate_signature_valid": true,
       "verified_genesis_and_handoff_chain": false,

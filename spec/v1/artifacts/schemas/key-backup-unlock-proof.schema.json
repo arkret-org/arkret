@@ -11,12 +11,12 @@
     "series_id",
     "ciphertext_digest",
     "challenge",
-    "issued_at",
-    "signature_proof",
     "kind",
-    "expires_at",
     "audience",
-    "service_id"
+    "service_id",
+    "issued_at",
+    "expires_at",
+    "signature_proof"
   ],
   "properties": {
     "schema": {
@@ -49,41 +49,6 @@
       "pattern": "^[A-Za-z0-9_-]{43}$",
       "description": "Required exact server challenge: current-device challenge record, or recovery_session.challenge. Caller-minted values are forbidden."
     },
-    "issued_at": {
-      "$ref": "#/$defs/timestamp"
-    },
-    "signature_proof": {
-      "type": "object",
-      "required": [
-        "verification_method",
-        "signature_algorithm",
-        "signature"
-      ],
-      "properties": {
-        "verification_method": {
-          "$ref": "#/$defs/did_url",
-          "description": "current_device: exact current accepted device method; recovery_session: the exact frozen requesting_device_public_key_did from the session. A recovery factor signer or arbitrary DID resolver fallback MUST NOT authorize this intent."
-        },
-        "signature_algorithm": {
-          "type": "string",
-          "enum": [
-            "Ed25519"
-          ],
-          "x-arkret-value-ownership": {
-            "class": "external_literal",
-            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
-          }
-        },
-        "signature": {
-          "type": "string",
-          "minLength": 86,
-          "maxLength": 86,
-          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
-          "description": "Canonical unpadded Base64URL encoding of the 64-octet Ed25519 signature (zero trailing pad bits)."
-        }
-      },
-      "additionalProperties": false
-    },
     "kind": {
       "enum": [
         "current_device",
@@ -91,9 +56,6 @@
         "realm_actor_device",
         "realm_actor_manager"
       ]
-    },
-    "expires_at": {
-      "$ref": "#/$defs/timestamp"
     },
     "audience": {
       "$ref": "./keys-operations.schema.json#/$defs/non_empty_string",
@@ -156,6 +118,44 @@
     },
     "envelope_digest": {
       "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+    },
+    "issued_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "expires_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "signature_proof": {
+      "type": "object",
+      "required": [
+        "verification_method",
+        "signature_algorithm",
+        "signature"
+      ],
+      "properties": {
+        "verification_method": {
+          "$ref": "#/$defs/did_url",
+          "description": "current_device: exact current accepted device method; recovery_session: the exact frozen requesting_device_public_key_did from the session. A recovery factor signer or arbitrary DID resolver fallback MUST NOT authorize this intent."
+        },
+        "signature_algorithm": {
+          "type": "string",
+          "enum": [
+            "Ed25519"
+          ],
+          "x-arkret-value-ownership": {
+            "class": "external_literal",
+            "authority": "https://www.rfc-editor.org/rfc/rfc8032.html#section-5.1"
+          }
+        },
+        "signature": {
+          "type": "string",
+          "minLength": 86,
+          "maxLength": 86,
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$",
+          "description": "Canonical unpadded Base64URL encoding of the 64-octet Ed25519 signature (zero trailing pad bits)."
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false,

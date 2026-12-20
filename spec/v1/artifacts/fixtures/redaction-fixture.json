@@ -5,6 +5,7 @@
   },
   "schema_validation_cases": [
     {
+      "case_id": "strand_redacted_with_plaintext_content_rejected",
       "name": "strand_redacted_with_plaintext_content_rejected",
       "vector_id": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
       "schema_ref": "schemas/strand.schema.json",
@@ -36,6 +37,7 @@
       }
     },
     {
+      "case_id": "strand_redacted_with_encrypted_content_rejected",
       "name": "strand_redacted_with_encrypted_content_rejected",
       "vector_id": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
       "schema_ref": "schemas/strand.schema.json",
@@ -85,6 +87,7 @@
       }
     },
     {
+      "case_id": "strand_redacted_with_synthesis_track_plaintext_content_rejected",
       "name": "strand_redacted_with_synthesis_track_plaintext_content_rejected",
       "vector_id": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
       "schema_ref": "schemas/strand.schema.json",
@@ -116,6 +119,7 @@
       }
     },
     {
+      "case_id": "strand_redacted_with_synthesis_track_encrypted_content_rejected",
       "name": "strand_redacted_with_synthesis_track_encrypted_content_rejected",
       "vector_id": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
       "schema_ref": "schemas/strand.schema.json",
@@ -165,6 +169,7 @@
       }
     },
     {
+      "case_id": "strand_redacted_post_state_both_slots_absent_accepted",
       "name": "strand_redacted_post_state_both_slots_absent_accepted",
       "vector_id": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
       "schema_ref": "schemas/strand.schema.json",
@@ -199,6 +204,7 @@
       }
     },
     {
+      "case_id": "strand_archived_keeps_content_slot_accepted",
       "name": "strand_archived_keeps_content_slot_accepted",
       "vector_id": "ak.vector.redaction.strand_redacted_content_slot_absent.v1",
       "schema_ref": "schemas/strand.schema.json",
@@ -233,6 +239,7 @@
       }
     },
     {
+      "case_id": "cross_object_redaction_message_target_ref_rejected",
       "name": "cross_object_redaction_message_target_ref_rejected",
       "vector_id": "ak.vector.redaction.message_target_exclusive_kind.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/cross_object_redaction_payload",
@@ -243,6 +250,7 @@
       }
     },
     {
+      "case_id": "cross_object_redaction_message_id_member_rejected",
       "name": "cross_object_redaction_message_id_member_rejected",
       "vector_id": "ak.vector.redaction.message_target_exclusive_kind.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/cross_object_redaction_payload",
@@ -254,6 +262,7 @@
       }
     },
     {
+      "case_id": "cross_object_redaction_strand_target_ref_accepted",
       "name": "cross_object_redaction_strand_target_ref_accepted",
       "vector_id": "ak.vector.redaction.message_target_exclusive_kind.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/cross_object_redaction_payload",
@@ -263,6 +272,7 @@
       }
     },
     {
+      "case_id": "message_redact_message_id_accepted",
       "name": "message_redact_message_id_accepted",
       "vector_id": "ak.vector.redaction.message_target_exclusive_kind.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/message_redact_payload",
@@ -271,6 +281,7 @@
       }
     },
     {
+      "case_id": "cross_object_redaction_event_target_ref_accepted",
       "name": "cross_object_redaction_event_target_ref_accepted",
       "vector_id": "ak.vector.redaction.event_target_does_not_drive_object_state.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/cross_object_redaction_payload",
@@ -284,6 +295,7 @@
       }
     },
     {
+      "case_id": "cross_object_redaction_same_token_object_spelling_accepted",
       "name": "cross_object_redaction_same_token_object_spelling_accepted",
       "vector_id": "ak.vector.redaction.event_target_does_not_drive_object_state.v1",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/cross_object_redaction_payload",
@@ -295,6 +307,7 @@
   ],
   "cases": [
     {
+      "case_id": "preserved_fields",
       "name": "preserved_fields",
       "vector_id": "ak.vector.redaction.preserve_fields.v1",
       "preserve": [
@@ -305,21 +318,25 @@
       ]
     },
     {
+      "case_id": "dangling_redaction",
       "name": "dangling_redaction",
       "input": "redaction_before_target",
       "expected": "pending_until_target_or_expiry"
     },
     {
+      "case_id": "late_target_event",
       "name": "late_target_event",
       "input": "target_arrives_after_redaction",
       "expected": "render_redacted_on_materialization"
     },
     {
+      "case_id": "audit_visibility",
       "name": "audit_visibility",
       "input": "redacted_content",
       "expected": "audit_view_retains_tombstone_only"
     },
     {
+      "case_id": "snapshot_pruning_stub",
       "name": "snapshot_pruning_stub",
       "vector_id": "ak.vector.redaction.realm_state_snapshot_pruning_stub.v1",
       "input": "redacted_payload_pruned_after_snapshot",
@@ -405,30 +422,35 @@
       }
     },
     {
+      "case_id": "space_target_ref_schema",
       "name": "space_target_ref_schema",
       "vector_id": "ak.vector.redaction.space_target_ref_schema.v1",
       "input": "cross_object_redaction_payload_with_space_target_ref",
       "expected": "schema_accepts_ak_space_target_ref_rejects_malformed"
     },
     {
+      "case_id": "message_target_exclusive_kind",
       "name": "message_target_exclusive_kind",
       "vector_id": "ak.vector.redaction.message_target_exclusive_kind.v1",
       "input": "cross_object_redaction_payload_with_message_target",
       "expected": "schema_rejects_message_target_ref_and_message_id_member_accepts_message_redact"
     },
     {
+      "case_id": "event_target_does_not_drive_object_state",
       "name": "event_target_does_not_drive_object_state",
       "vector_id": "ak.vector.redaction.event_target_does_not_drive_object_state.v1",
       "input": "event_targeted_redaction_on_strand_create_event",
       "expected": "derived_object_state_stays_active_and_redaction_results_stay_independent"
     },
     {
+      "case_id": "policy_scope",
       "name": "policy_scope",
       "vector_id": "ak.vector.redaction.policy_scope.v1",
       "input": "message_quarantine_redaction_timeline",
       "expected": "content_stripped_timeline_position_and_quarantine_fingerprint_retained"
     },
     {
+      "case_id": "hard_erasure_receipt",
       "name": "hard_erasure_receipt",
       "vector_id": "ak.vector.redaction.hard_erasure_receipt.v1",
       "input": "hard_erasure_with_verification_stub",

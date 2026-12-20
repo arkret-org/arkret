@@ -356,7 +356,8 @@ def main(argv: list[str] | None = None) -> int:
     if not ok_pos:
         print(f"positive claim KAT failed cryptographic/semantic verification: {reason_pos}", file=sys.stderr)
         return 1
-    rendered = json.dumps(rebuilt, ensure_ascii=False, indent=2) + "\n"
+    from tools.generators.lib.fixture_cases import name_generated_cases
+    rendered = json.dumps(name_generated_cases(rebuilt), ensure_ascii=False, indent=2) + "\n"
     current = args.fixture.read_text(encoding="utf-8")
     if args.check:
         if current != rendered:

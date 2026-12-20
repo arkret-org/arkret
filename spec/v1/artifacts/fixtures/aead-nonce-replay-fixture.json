@@ -14,6 +14,7 @@
   ],
   "cases": [
     {
+      "case_id": "first_ciphertext_binds_tuple",
       "case": "first_ciphertext_binds_tuple",
       "prior_binding": null,
       "candidate_ciphertext_digest": "sha256:53a854a2840e4d0f3227b90489fa1e78e2d946c72bb02a42d9fcbe8dbcf0edb1",
@@ -24,6 +25,7 @@
       }
     },
     {
+      "case_id": "same_ciphertext_retry_folds",
       "case": "same_ciphertext_retry_folds",
       "prior_binding": "sha256:53a854a2840e4d0f3227b90489fa1e78e2d946c72bb02a42d9fcbe8dbcf0edb1",
       "candidate_ciphertext_digest": "sha256:53a854a2840e4d0f3227b90489fa1e78e2d946c72bb02a42d9fcbe8dbcf0edb1",
@@ -34,6 +36,7 @@
       }
     },
     {
+      "case_id": "different_ciphertext_reusing_tuple_rejected",
       "case": "different_ciphertext_reusing_tuple_rejected",
       "prior_binding": "sha256:53a854a2840e4d0f3227b90489fa1e78e2d946c72bb02a42d9fcbe8dbcf0edb1",
       "candidate_ciphertext_digest": "sha256:b4169f096b92e19380d6084b15aab2f19433a36cd9a102f186255158ff39ea71",

@@ -47,7 +47,7 @@ def check(lint, registry):
         assert entry["context_fields"] == FIELDS and entry["output_bytes"] == 32
         assert entry["empty_context_forbidden"] is True
         fixture = load_json(lint, path)
-        alias = next(case for case in fixture["cases"] if case["name"] == "equivalent_refs")
+        alias = next(case for case in fixture["cases"] if case["case_id"] == "equivalent_refs")
         preimage = alias["event_preimage_canonical_bytes_utf8"]
         state_event = json.loads(preimage)
         assert state_event["kind"] in ("ak.mls.genesis", "ak.mls.commit")

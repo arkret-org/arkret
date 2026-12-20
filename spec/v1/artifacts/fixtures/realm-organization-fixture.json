@@ -25,6 +25,7 @@
   },
   "schema_validation_cases": [
     {
+      "case_id": "active_organization_owner_valid",
       "name": "active_organization_owner_valid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_organization_payload",
       "expect_valid": true,
@@ -51,6 +52,7 @@
       }
     },
     {
+      "case_id": "governance_service_missing_delegation_ref_rejected",
       "name": "governance_service_missing_delegation_ref_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_organization_payload",
       "expect_valid": false,
@@ -78,6 +80,7 @@
       }
     },
     {
+      "case_id": "governance_service_with_delegation_ref_valid",
       "name": "governance_service_with_delegation_ref_valid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_organization_payload",
       "expect_valid": true,
@@ -109,6 +112,7 @@
       }
     },
     {
+      "case_id": "account_authority_missing_delegation_ref_rejected",
       "name": "account_authority_missing_delegation_ref_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_organization_payload",
       "expect_valid": false,
@@ -135,6 +139,7 @@
       }
     },
     {
+      "case_id": "account_authority_with_delegation_ref_valid",
       "name": "account_authority_with_delegation_ref_valid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_organization_payload",
       "expect_valid": true,
@@ -160,6 +165,7 @@
       }
     },
     {
+      "case_id": "revoked_missing_revokes_statement_id_rejected",
       "name": "revoked_missing_revokes_statement_id_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_organization_payload",
       "expect_valid": false,
@@ -186,6 +192,7 @@
       }
     },
     {
+      "case_id": "revoked_with_revokes_statement_id_valid",
       "name": "revoked_with_revokes_statement_id_valid",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_organization_payload",
       "expect_valid": true,
@@ -211,6 +218,7 @@
       }
     },
     {
+      "case_id": "missing_proof_rejected",
       "name": "missing_proof_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_organization_payload",
       "expect_valid": false,
@@ -236,6 +244,7 @@
       }
     },
     {
+      "case_id": "wrong_issuer_role_rejected",
       "name": "wrong_issuer_role_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_organization_payload",
       "expect_valid": false,
@@ -262,6 +271,7 @@
       }
     },
     {
+      "case_id": "unsupported_relationship_rejected",
       "name": "unsupported_relationship_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_organization_payload",
       "expect_valid": false,
@@ -288,6 +298,7 @@
       }
     },
     {
+      "case_id": "expired_statement_schema_valid_semantic_reject",
       "name": "expired_statement_schema_valid_semantic_reject",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_organization_payload",
       "expect_valid": true,
@@ -316,6 +327,7 @@
       }
     },
     {
+      "case_id": "not_yet_valid_statement_schema_valid_semantic_reject",
       "name": "not_yet_valid_statement_schema_valid_semantic_reject",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_organization_payload",
       "expect_valid": true,
@@ -343,6 +355,7 @@
       }
     },
     {
+      "case_id": "scope_not_covered_by_delegation_schema_valid_semantic_reject",
       "name": "scope_not_covered_by_delegation_schema_valid_semantic_reject",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_organization_payload",
       "expect_valid": true,
@@ -371,6 +384,7 @@
       }
     },
     {
+      "case_id": "realm_acceptance_missing_schema_valid_semantic_reject",
       "name": "realm_acceptance_missing_schema_valid_semantic_reject",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/realm_organization_payload",
       "expect_valid": true,

@@ -14,6 +14,7 @@
   },
   "cases": [
     {
+      "case_id": "ordinary_human_device",
       "name": "ordinary_human_device",
       "endpoint": {
         "kind": "human_device",
@@ -40,6 +41,7 @@
       "upload_entry_sha256": "sha256:b0972b8b9c93e65aeac5a15e3d7f1c7804c1037bddec790f47296dafaf9821c6"
     },
     {
+      "case_id": "agent_runtime",
       "name": "agent_runtime",
       "endpoint": {
         "kind": "agent_runtime",

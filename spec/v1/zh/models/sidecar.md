@@ -40,11 +40,11 @@ Schema id：`ak.schema.sidecar.v1`。
 | `schema` | yes | const | `ak.schema.sidecar.v1` |
 | `source_realm_id` | yes | `id:realm` | 主人原签 create payload 的来源项目，create-locked |
 | `controller_account_id` | yes | `AccountId` | create actor 的完整 AccountId，create-locked |
+| `encryption_mode` | yes | enum | 当前最低保护要求。激活后固定为 `mls_required` |
 | `state` | yes | enum | `active \| suspended \| tombstoned`，reducer-derived |
 | `state_changed_at` | conditional | timestamp | 非 active 时必填 |
 | `created_at` | yes | timestamp | 等于 accepted create Event `created_at` |
 | `updated_at` | no | timestamp | reducer-derived |
-| `encryption_mode` | yes | enum | 当前最低保护要求。激活后固定为 `mls_required` |
 
 成员列表、管理员、title、summary、directory visibility、join rule 与 history visibility
 均不是 Sidecar 字段。
@@ -69,9 +69,9 @@ Schema id：`ak.schema.sidecar.v1`。
 
 ## 4. Context attach：映射，不创建对象
 
-主人用 `ak.sidecar.context.attach` 签署 `source_context_ref`、`version` 和适用时的 `predecessor_event_id`。Strand 使用 `{kind:"strand",strand_id}`。身份取自原件的 `scope_ref`。
+主人用 `ak.sidecar.context.attach` 签署 `source_context_ref`、`revision` 和适用时的 `predecessor_event_id`。Strand 使用 `{kind:"strand",strand_id}`。身份取自原件的 `scope_ref`。
 Relation context 使用 `{kind:"relation",relation_id}`。同一 `(realm_id, source_context_ref)` 的首次 attach
-使用 `version=1` 且不带 predecessor；后续版本必须逐次递增并引用 current head。
+使用 `revision=1` 且不带 predecessor；后续版本必须逐次递增并引用 current head。
 
 H 使用已合法取得的普通位置引用；首次需要项目投影时独立提交 attach，纯私人操作不需要关联。首次打开、切换或恢复私聊不得触发项目查询、订阅、预取、回执或补发。引用不能证明对来源正文的读取权。context attach 只控制 private view 放置位置。它不得：
 
@@ -93,6 +93,10 @@ H 按 S、Agent、双方入群事件和 `admission_generation` 隔离已保存�
 | 已确认退出或被撤销 | 立即停止放行并废止该世代的未交付输出。历史版本仅供审计。 |
 | 补齐后仍为同一世代 | 已有权限须以原提交号作 `expected_commit_id`，仅确认本世代从未设权时接受 null。 |
 | 重入为新世代 | 不继承权限、确认或排队输出。首次设权须用新入群坐标与 null，后续按本世代提交号更新。 |
+
+`sidecar_view.current_permissions` 仅向有权读取的主人返回完整可核验切面，每项携带完整 Agent 账号、双方 join、准入世代、`permission_commit_id` 和原权限选择。按完整 AccountId 的 JCS 字节序和世代数值升序。缺证或无权披露时省略字段，禁止据此推断从未设权。完整空集返回 `[]`。全关但已设权也须返回原提交号。
+
+`ak.self.agent.participation.resource.get.v1` 按 RealmId 的 UTF-8 字节序排列，同一 Realm 整体在前，随后按 StrandId 字节序。`limit` 为 1 至 256，默认 256。仅 `has_more=true` 时必带 `next_cursor`，续页用 `cursor` 绑定原调用者、路径 Agent 和查询范围，逐页重验资格。
 
 设权成功只保存选择。实际投递前 MUST 重核目标世代、授权、对应权限与当前受众确认，明文还须端点确认，密文还须完成当前 MLS 准入与耐久 consume。重放 S 先按原事件坐标归约已接纳的写入，再与 R 的已验切面求有效权限；不得按两个流到达的先后覆盖不同世代。同一对连续水位上的在线、全量与快照续放结果 MUST 一致。
 

@@ -590,14 +590,14 @@
         "key_id": {
           "$ref": "#/$defs/agent_key_id"
         },
+        "reason": {
+          "$ref": "string-profiles.schema.json#/$defs/audit_reason_text"
+        },
         "revoked_by": {
           "$ref": "#/$defs/did_core_id"
         },
         "revoked_at": {
           "$ref": "#/$defs/timestamp"
-        },
-        "reason": {
-          "$ref": "string-profiles.schema.json#/$defs/audit_reason_text"
         }
       },
       "additionalProperties": false
@@ -2628,10 +2628,10 @@
     },
     "contact_accepted_payload": {
       "type": "object",
-      "description": "Holder-signed exact Contact operation; version is monotonic across the full holder/peer/trust-domain lifetime, including request and reject. No future round on request/reject; fixed first identity is bound after first establishment. Source confirmation and domain admission remain mandatory.",
+      "description": "Holder-signed exact Contact operation; revision is monotonic across the full holder/peer/trust-domain lifetime, including request and reject. No future round on request/reject; fixed first identity is bound after first establishment. Source confirmation and domain admission remain mandatory.",
       "required": [
         "trust_domain_id",
-        "version",
+        "revision",
         "peer",
         "contact_round_id",
         "request_event_id",
@@ -2645,7 +2645,7 @@
         "initial_contact_round_id": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
-        "version": {
+        "revision": {
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
@@ -2676,12 +2676,12 @@
         {
           "if": {
             "properties": {
-              "version": {
+              "revision": {
                 "const": 1
               }
             },
             "required": [
-              "version"
+              "revision"
             ]
           },
           "then": {
@@ -2701,10 +2701,10 @@
     },
     "contact_rejected_payload": {
       "type": "object",
-      "description": "Holder-signed exact Contact operation; version is monotonic across the full holder/peer/trust-domain lifetime, including request and reject. No future round on request/reject; fixed first identity is bound after first establishment. Source confirmation and domain admission remain mandatory.",
+      "description": "Holder-signed exact Contact operation; revision is monotonic across the full holder/peer/trust-domain lifetime, including request and reject. No future round on request/reject; fixed first identity is bound after first establishment. Source confirmation and domain admission remain mandatory.",
       "required": [
         "trust_domain_id",
-        "version",
+        "revision",
         "peer",
         "request_event_id",
         "request_acceptance_receipt_digest"
@@ -2716,7 +2716,7 @@
         "initial_contact_round_id": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
-        "version": {
+        "revision": {
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
@@ -2744,12 +2744,12 @@
         {
           "if": {
             "properties": {
-              "version": {
+              "revision": {
                 "const": 1
               }
             },
             "required": [
-              "version"
+              "revision"
             ]
           },
           "then": {
@@ -2769,10 +2769,10 @@
     },
     "contact_requested_payload": {
       "type": "object",
-      "description": "Holder-signed exact Contact operation; version is monotonic across the full holder/peer/trust-domain lifetime, including request and reject. No future round on request/reject; fixed first identity is bound after first establishment. Source confirmation and domain admission remain mandatory.",
+      "description": "Holder-signed exact Contact operation; revision is monotonic across the full holder/peer/trust-domain lifetime, including request and reject. No future round on request/reject; fixed first identity is bound after first establishment. Source confirmation and domain admission remain mandatory.",
       "required": [
         "trust_domain_id",
-        "version",
+        "revision",
         "peer",
         "granted_to_peer_scopes",
         "introduction_evidence_digest"
@@ -2784,7 +2784,7 @@
         "initial_contact_round_id": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
-        "version": {
+        "revision": {
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
@@ -2812,12 +2812,12 @@
         {
           "if": {
             "properties": {
-              "version": {
+              "revision": {
                 "const": 1
               }
             },
             "required": [
-              "version"
+              "revision"
             ]
           },
           "then": {
@@ -2840,11 +2840,11 @@
     },
     "contact_tombstoned_payload": {
       "type": "object",
-      "description": "Holder-signed exact Contact operation; version is monotonic across the full holder/peer/trust-domain lifetime, including request and reject. No future round on request/reject; fixed first identity is bound after first establishment. Source confirmation and domain admission remain mandatory.",
+      "description": "Holder-signed exact Contact operation; revision is monotonic across the full holder/peer/trust-domain lifetime, including request and reject. No future round on request/reject; fixed first identity is bound after first establishment. Source confirmation and domain admission remain mandatory.",
       "required": [
         "trust_domain_id",
         "initial_contact_round_id",
-        "version",
+        "revision",
         "predecessor_event_id",
         "peer",
         "contact_round_id"
@@ -2856,7 +2856,7 @@
         "initial_contact_round_id": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
-        "version": {
+        "revision": {
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
@@ -2880,12 +2880,12 @@
         {
           "if": {
             "properties": {
-              "version": {
+              "revision": {
                 "const": 1
               }
             },
             "required": [
-              "version"
+              "revision"
             ]
           },
           "then": {
@@ -3590,12 +3590,6 @@
         "capabilities": {
           "$ref": "./applet-package.schema.json#/$defs/non_empty_string_array"
         },
-        "expires_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "updated_at": {
-          "$ref": "#/$defs/timestamp"
-        },
         "expected_server_revision": {
           "$ref": "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal",
           "not": {
@@ -3607,6 +3601,12 @@
           "type": "string",
           "pattern": "^sha256:[0-9a-f]{64}$",
           "description": "Commitment to the operation and exact outer registration or unregistration request excluding the signed event, as defined by push-notifications.md section 3.1."
+        },
+        "expires_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "updated_at": {
+          "$ref": "#/$defs/timestamp"
         }
       },
       "additionalProperties": false
@@ -3635,9 +3635,6 @@
         "revoked": {
           "const": true
         },
-        "updated_at": {
-          "$ref": "#/$defs/timestamp"
-        },
         "expected_server_revision": {
           "$ref": "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal",
           "not": {
@@ -3649,6 +3646,9 @@
           "type": "string",
           "pattern": "^sha256:[0-9a-f]{64}$",
           "description": "Commitment to the operation and exact outer registration or unregistration request excluding the signed event, as defined by push-notifications.md section 3.1."
+        },
+        "updated_at": {
+          "$ref": "#/$defs/timestamp"
         }
       },
       "additionalProperties": false
@@ -3742,23 +3742,23 @@
       "description": "Payload for ak.device.revoke. Its exact Account or Realm actor subject is derived exclusively from the Event envelope actor_id; the payload MUST NOT mirror a principal_id. The revocation's control-plane authorization basis is the current authority-committed state (covered by the canonical Event bytes and producer_proof); its permanent cutoff is the accepted StreamCommit covering this Event. First durable canonical acceptance atomically creates ak.schema.device_revocation_state.v1 revocation_pending for the exact reducer-derived current device authorization and generation. The payload carries no checkpoint or generation field, and producers cannot self-report derived pending selectors.",
       "required": [
         "device_id",
+        "reason",
         "revoked_by",
-        "revoked_at",
-        "reason"
+        "revoked_at"
       ],
       "properties": {
         "device_id": {
           "$ref": "#/$defs/device_id"
+        },
+        "reason": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
         },
         "revoked_by": {
           "$ref": "#/$defs/device_or_principal_ref"
         },
         "revoked_at": {
           "$ref": "#/$defs/timestamp"
-        },
-        "reason": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_]{0,63}$"
         },
         "proof": {
           "$ref": "#/$defs/signature_material"
@@ -4125,9 +4125,6 @@
         "policy_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
-        "created_at": {
-          "$ref": "#/$defs/timestamp"
-        },
         "challenge_kind": {
           "type": "string",
           "enum": [
@@ -4163,6 +4160,9 @@
             "$ref": "#/$defs/non_empty_string"
           },
           "description": "claim_required only. Claim names the issuer attests for applicant_actor_id; MUST be a superset of the referenced gate's required_claims[]."
+        },
+        "created_at": {
+          "$ref": "#/$defs/timestamp"
         },
         "proofs": {
           "type": "array",
@@ -6491,34 +6491,11 @@
         },
         "encrypted_payload": {
           "$ref": "#/$defs/encrypted_envelope",
-          "description": "Encrypted canonical reaction key and optional annotation; decrypted JSON validates against the closed reaction encrypted-payload plaintext definition (with remove-add Event hints forbidden on ak.reaction.add). Requires closed routing metadata on the encrypted envelope whose target reference equals the outer ak:message: MessageId and whose keyed-HMAC tag equals the outer 43-char base64url key; annotation is omitted outside. Accepted current uses only active public actor/key/source metadata and does not imply that this ciphertext was decrypted or verified."
-        }
-      },
-      "additionalProperties": false
-    },
-    "reaction_encrypted_payload_plaintext": {
-      "type": "object",
-      "description": "Closed plaintext JSON carried inside encrypted_payload of ak.reaction.add and ciphertext-carrying ak.reaction.remove (models/strand-and-message.md section 9.8.1). key MUST be a single NFC Unicode emoji cluster or registered short tag and MUST NOT repeat the outer HMAC routing tag; remove_add_event_ids is an optional client convergence hint permitted only on ak.reaction.remove and forbidden on ak.reaction.add.",
-      "required": [
-        "key"
-      ],
-      "properties": {
-        "key": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 128
-        },
-        "annotation": {
-          "type": "string",
-          "maxLength": 2048
-        },
-        "remove_add_event_ids": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 128,
-          "uniqueItems": true,
-          "items": {
-            "$ref": "./common-ids.schema.json#/$defs/event_id"
+          "description": "Encrypted canonical reaction key and optional annotation; decrypted JSON validates against the closed reaction encrypted-payload plaintext definition (with remove-add Event hints forbidden on ak.reaction.add). Requires closed routing metadata on the encrypted envelope whose target reference equals the outer ak:message: MessageId and whose keyed-HMAC tag equals the outer 43-char base64url key; annotation is omitted outside. Accepted current uses only active public actor/key/source metadata and does not imply that this ciphertext was decrypted or verified.",
+          "properties": {
+            "content_type": {
+              "const": "application/json"
+            }
           }
         }
       },
@@ -7578,7 +7555,7 @@
       "description": "Controller-signed versioned attachment of a source Realm context to an existing native Sidecar. It creates no Strand or Relation protocol object.",
       "required": [
         "source_context_ref",
-        "version"
+        "revision"
       ],
       "properties": {
         "source_context_ref": {
@@ -7617,7 +7594,7 @@
             }
           ]
         },
-        "version": {
+        "revision": {
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
@@ -7631,12 +7608,12 @@
         {
           "if": {
             "properties": {
-              "version": {
+              "revision": {
                 "const": 1
               }
             },
             "required": [
-              "version"
+              "revision"
             ]
           },
           "then": {
@@ -9444,7 +9421,12 @@
         },
         "encrypted_payload": {
           "$ref": "#/$defs/encrypted_envelope",
-          "description": "Encrypted canonical reaction key and optional annotation. Its plaintext follows the registered encrypted payload shape. The outer key is the routing tag; annotation is omitted outside. Accepted current uses only active public actor/key/source metadata and does not imply that this ciphertext was decrypted or verified."
+          "description": "Encrypted canonical reaction key and optional annotation. Its plaintext follows the registered encrypted payload shape. The outer key is the routing tag; annotation is omitted outside. Accepted current uses only active public actor/key/source metadata and does not imply that this ciphertext was decrypted or verified.",
+          "properties": {
+            "content_type": {
+              "const": "application/json"
+            }
+          }
         },
         "reaction_actor_id": {
           "$ref": "./common-ids.schema.json#/$defs/actor_id"
@@ -9882,6 +9864,58 @@
         }
       },
       "additionalProperties": false
+    },
+    "reaction_add_encrypted_payload_plaintext": {
+      "type": "object",
+      "description": "Authenticated JSON plaintext for ak.reaction.add.",
+      "required": [
+        "key"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "annotation": {
+          "type": "string",
+          "maxLength": 2048
+        }
+      },
+      "additionalProperties": false
+    },
+    "reaction_remove_encrypted_payload_plaintext": {
+      "type": "object",
+      "description": "Authenticated JSON plaintext for ak.reaction.remove.",
+      "required": [
+        "key"
+      ],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "annotation": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "remove_add_event_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "./common-ids.schema.json#/$defs/event_id"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "pin_note_plaintext": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 2048
     }
   },
   "x-arkret-public-handshake-contract": {

@@ -181,6 +181,22 @@ def regenerate(data: dict[str, Any]) -> None:
         raise ValueError("unexpected recovery transcript test key")
     kat.update(input_sha256=hashlib.sha256(message).hexdigest(), signature_hex=key.sign(message).hex())
 
+    contact_key = ed25519.Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+    for entry in registry["domain_separations"]:
+        domain = entry["domain"]
+        if not domain.startswith("ak.contact.") or "transcript_descriptor" not in entry:
+            continue
+        kat = data["transcript_kats"][domain]
+        if "source_carrier" in kat:
+            source, fragment = kat["source_carrier"].split("#")
+            carrier = pointer(json.loads((FIXTURE.parent.parent / source).read_bytes()), fragment)
+        else:
+            carrier = kat["carrier"]
+        if contact_key.public_key().public_bytes_raw().hex() != kat["public_key_hex"]:
+            raise ValueError(f"unexpected test key for {domain}")
+        message = preimage(entry["transcript_descriptor"], carrier, kat["context"])
+        kat.update(input_sha256=hashlib.sha256(message).hexdigest(), signature_hex=contact_key.sign(message).hex())
+
     cases = {case["name"]: case for case in data["negative_cases"]}
     flipped = bytes([ed_signature[0] ^ 1]) + ed_signature[1:]
     cases["reject_flipped_signature_bit"]["proof_jws"] = f"{ed_header}..{b64u(flipped)}"

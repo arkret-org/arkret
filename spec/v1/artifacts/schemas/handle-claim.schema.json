@@ -234,8 +234,8 @@
       "required": [
         "schema",
         "claim_digest",
-        "revoked_at",
         "revoker",
+        "revoked_at",
         "proof"
       ],
       "properties": {
@@ -245,11 +245,11 @@
         "claim_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/prefixed_digest"
         },
-        "revoked_at": {
-          "$ref": "#/$defs/timestamp"
-        },
         "revoker": {
           "$ref": "#/$defs/revoker"
+        },
+        "revoked_at": {
+          "$ref": "#/$defs/timestamp"
         },
         "proof": {
           "allOf": [

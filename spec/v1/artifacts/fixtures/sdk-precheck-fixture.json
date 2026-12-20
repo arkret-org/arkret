@@ -22,6 +22,7 @@
   },
   "cases": [
     {
+      "case_id": "an_envelope_that_fails_the_event_schema_never_reaches_the_reducer",
       "name": "an_envelope_that_fails_the_event_schema_never_reaches_the_reducer",
       "vector_id": "ak.vector.sdk.envelope_precheck_rejects_before_consumption.v1",
       "covers_decision_points": [
@@ -48,6 +49,7 @@
       ]
     },
     {
+      "case_id": "a_payload_that_fails_its_payload_class_never_reaches_the_reducer",
       "name": "a_payload_that_fails_its_payload_class_never_reaches_the_reducer",
       "vector_id": "ak.vector.sdk.envelope_precheck_rejects_before_consumption.v1",
       "covers_decision_points": [
@@ -73,6 +75,7 @@
       ]
     },
     {
+      "case_id": "a_rejected_envelope_is_not_repaired_or_partially_applied",
       "name": "a_rejected_envelope_is_not_repaired_or_partially_applied",
       "vector_id": "ak.vector.sdk.envelope_precheck_rejects_before_consumption.v1",
       "covers_decision_points": [
@@ -95,6 +98,7 @@
       ]
     },
     {
+      "case_id": "hlc_at_the_event_top_level_is_refused",
       "name": "hlc_at_the_event_top_level_is_refused",
       "vector_id": "ak.vector.sdk.envelope_forbidden_top_level_fields.v1",
       "covers_decision_points": [
@@ -117,6 +121,7 @@
       ]
     },
     {
+      "case_id": "producer_revision_at_the_event_top_level_is_refused",
       "name": "producer_revision_at_the_event_top_level_is_refused",
       "vector_id": "ak.vector.sdk.envelope_forbidden_top_level_fields.v1",
       "covers_decision_points": [
@@ -139,6 +144,7 @@
       ]
     },
     {
+      "case_id": "domain_refs_at_the_event_top_level_is_refused",
       "name": "domain_refs_at_the_event_top_level_is_refused",
       "vector_id": "ak.vector.sdk.envelope_forbidden_top_level_fields.v1",
       "covers_decision_points": [
@@ -161,6 +167,7 @@
       ]
     },
     {
+      "case_id": "requirements_at_the_event_top_level_is_refused",
       "name": "requirements_at_the_event_top_level_is_refused",
       "vector_id": "ak.vector.sdk.envelope_forbidden_top_level_fields.v1",
       "covers_decision_points": [
@@ -184,6 +191,7 @@
       ]
     },
     {
+      "case_id": "producer_proof_cannot_be_omitted_or_defaulted",
       "name": "producer_proof_cannot_be_omitted_or_defaulted",
       "vector_id": "ak.vector.sdk.envelope_forbidden_top_level_fields.v1",
       "covers_decision_points": [
@@ -208,6 +216,7 @@
       ]
     },
     {
+      "case_id": "scope_ref_cannot_be_omitted_or_defaulted",
       "name": "scope_ref_cannot_be_omitted_or_defaulted",
       "vector_id": "ak.vector.sdk.envelope_forbidden_top_level_fields.v1",
       "covers_decision_points": [
@@ -232,6 +241,7 @@
       ]
     },
     {
+      "case_id": "actor_id_cannot_be_omitted_or_defaulted",
       "name": "actor_id_cannot_be_omitted_or_defaulted",
       "vector_id": "ak.vector.sdk.envelope_forbidden_top_level_fields.v1",
       "covers_decision_points": [

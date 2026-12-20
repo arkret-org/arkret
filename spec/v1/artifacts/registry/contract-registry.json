@@ -2394,7 +2394,7 @@
         "wire_scope": "durable_event",
         "reducer_input": false,
         "admission": "self_authored_proof",
-        "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime version and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
+        "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime revision and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/contact_accepted_payload",
         "id_source": "not_an_object_id",
         "effect_ownership": {
@@ -2411,7 +2411,7 @@
         "wire_scope": "durable_event",
         "reducer_input": false,
         "admission": "self_authored_proof",
-        "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime version and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
+        "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime revision and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/contact_rejected_payload",
         "id_source": "not_an_object_id",
         "effect_ownership": {
@@ -2428,7 +2428,7 @@
         "wire_scope": "durable_event",
         "reducer_input": false,
         "admission": "self_authored_proof",
-        "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime version and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
+        "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime revision and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/contact_requested_payload",
         "id_source": "not_an_object_id",
         "effect_ownership": {
@@ -2444,7 +2444,7 @@
         "wire_scope": "durable_event",
         "reducer_input": false,
         "admission": "self_authored_proof",
-        "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime version and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
+        "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime revision and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/contact_scope_update_payload",
         "id_source": "not_an_object_id",
         "effect_ownership": {
@@ -2460,7 +2460,7 @@
         "wire_scope": "durable_event",
         "reducer_input": false,
         "admission": "self_authored_proof",
-        "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime version and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
+        "payload": "Holder-signed exact directional Contact operation under ak.contact.admission.v1: complete peer, trust domain, lifetime revision and exact own predecessor; fixed initial identity after first establishment. Request/reject carry no future contact_round_id, while accepted/scope/tombstone bind their exact established round. Normal/glare consumption, current scope instances and real source confirmation are private holder-Station effects, not Realm typed current state. No cross-round history chain.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/contact_tombstoned_payload",
         "id_source": "not_an_object_id",
         "effect_ownership": {
@@ -4175,7 +4175,7 @@
         "verb_form": "base",
         "wire_scope": "durable_event",
         "reducer_input": true,
-        "payload": "Policy object set Applet governance policy has the same exact-CAS mandatory expected_commit_id rule as Agent governance policy; kind cannot be rebound to bypass it.",
+        "payload": "Policy value keyed by policy_id with expected_commit_id for management policies and recovery_policy_certificate when required by recovery policy admission.",
         "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/policy_set_state_payload",
         "id_source": "reference",
         "state_writes": [
@@ -7537,7 +7537,7 @@
               }
             },
             "value_schema_ref": "schemas/event-payload.schema.json#/$defs/sidecar_context_attach_payload",
-            "notes": "zh/models/sidecar.md section 4. The exact Sidecar and tagged Strand/Relation context form the subject. version=1 requires no predecessor; every successor increments by one and names the exact current predecessor Event. Stale, skipped, cross-Sidecar or mismatched predecessors reject with zero writes. This family is private UI placement metadata and creates no Strand, Relation, membership or access grant."
+            "notes": "zh/models/sidecar.md section 4. The exact Sidecar and tagged Strand/Relation context form the subject. revision=1 requires no predecessor; every successor increments by one and names the exact current predecessor Event. Stale, skipped, cross-Sidecar or mismatched predecessors reject with zero writes. This family is private UI placement metadata and creates no Strand, Relation, membership or access grant."
           }
         ],
         "effect_ownership": {
@@ -11273,11 +11273,11 @@
       "contract_id": "ak.contact.admission.v1",
       "status": "active",
       "defined_in": "zh/identity/contact-and-direct-conversation.md",
-      "description": "Private durable Contact lifecycle with immutable initial identity, lifetime directional operation current, bounded slot admission, source-certified scope instances and original exact closures. Holder Events/real confirming Commits, outcome and outbox install atomically. The peer mirror never enters receiver canonical Event storage. Same-version conflicts compare immutable operation, not refreshed proof bytes; no continuity chain or cumulative Event prefix.",
+      "description": "Private durable Contact lifecycle with immutable initial identity, lifetime directional operation current, bounded slot admission, source-certified scope instances and original exact closures. Holder Events/real confirming Commits, outcome and outbox install atomically. The peer mirror never enters receiver canonical Event storage. Same-revision conflicts compare immutable operation, not refreshed proof bytes; no continuity chain or cumulative Event prefix.",
       "branches": [
         {
           "branch": "ak.contact.requested",
-          "durable_effect": "Install the new exact holder operation at lifetime version and its branch effect: request intent; exact-request rejection; normal establishment; scope-instance full replacement; or irreversible round closure. Bind fixed initial identity after first establishment; never reset on recontact.",
+          "durable_effect": "Install the new exact holder operation at lifetime revision and its branch effect: request intent; exact-request rejection; normal establishment; scope-instance full replacement; or irreversible round closure. Bind fixed initial identity after first establishment; never reset on recontact.",
           "unique_key": "(trust_domain_id, complete_holder_actor_id, complete_peer_actor_id, version)",
           "prior_state_cas": "Lock actual durable direction and bounded pair slot; exact own predecessor/version, request consumption, fixed initial identity and known round closure must match. No scan of cumulative historical Event refs.",
           "exact_retry": "Return the original immutable durable outcome; no new operation version, side effects, or reinstallation of historical scopes.",
@@ -11285,7 +11285,7 @@
         },
         {
           "branch": "ak.contact.rejected",
-          "durable_effect": "Install the new exact holder operation at lifetime version and its branch effect: request intent; exact-request rejection; normal establishment; scope-instance full replacement; or irreversible round closure. Bind fixed initial identity after first establishment; never reset on recontact.",
+          "durable_effect": "Install the new exact holder operation at lifetime revision and its branch effect: request intent; exact-request rejection; normal establishment; scope-instance full replacement; or irreversible round closure. Bind fixed initial identity after first establishment; never reset on recontact.",
           "unique_key": "(trust_domain_id, complete_holder_actor_id, complete_peer_actor_id, version)",
           "prior_state_cas": "Lock actual durable direction and bounded pair slot; exact own predecessor/version, request consumption, fixed initial identity and known round closure must match. No scan of cumulative historical Event refs.",
           "exact_retry": "Return the original immutable durable outcome; no new operation version, side effects, or reinstallation of historical scopes.",
@@ -11293,7 +11293,7 @@
         },
         {
           "branch": "ak.contact.accepted",
-          "durable_effect": "Install the new exact holder operation at lifetime version and its branch effect: request intent; exact-request rejection; normal establishment; scope-instance full replacement; or irreversible round closure. Bind fixed initial identity after first establishment; never reset on recontact.",
+          "durable_effect": "Install the new exact holder operation at lifetime revision and its branch effect: request intent; exact-request rejection; normal establishment; scope-instance full replacement; or irreversible round closure. Bind fixed initial identity after first establishment; never reset on recontact.",
           "unique_key": "(trust_domain_id, complete_holder_actor_id, complete_peer_actor_id, version)",
           "prior_state_cas": "Lock actual durable direction and bounded pair slot; exact own predecessor/version, request consumption, fixed initial identity and known round closure must match. No scan of cumulative historical Event refs.",
           "exact_retry": "Return the original immutable durable outcome; no new operation version, side effects, or reinstallation of historical scopes.",
@@ -11301,7 +11301,7 @@
         },
         {
           "branch": "ak.contact.scope.update / ak.contact.tombstone",
-          "durable_effect": "Install the new exact holder operation at lifetime version and its branch effect: request intent; exact-request rejection; normal establishment; scope-instance full replacement; or irreversible round closure. Bind fixed initial identity after first establishment; never reset on recontact.",
+          "durable_effect": "Install the new exact holder operation at lifetime revision and its branch effect: request intent; exact-request rejection; normal establishment; scope-instance full replacement; or irreversible round closure. Bind fixed initial identity after first establishment; never reset on recontact.",
           "unique_key": "(trust_domain_id, complete_holder_actor_id, complete_peer_actor_id, version)",
           "prior_state_cas": "Lock actual durable direction and bounded pair slot; exact own predecessor/version, request consumption, fixed initial identity and known round closure must match. No scan of cumulative historical Event refs.",
           "exact_retry": "Return the original immutable durable outcome; no new operation version, side effects, or reinstallation of historical scopes.",
@@ -11467,45 +11467,6 @@
         }
       },
       {
-        "schema_id": "ak.schema.sidecar.v1",
-        "file": "schemas/sidecar.schema.json",
-        "status": "active",
-        "description": "Controller-owned private AI workspace with private Realm scope and ownership-derived Agent access. Its participant set is fixed by its controller binding. See zh/models/sidecar.md."
-      },
-      {
-        "schema_id": "ak.schema.sidecar_event_exchange_binding.v1",
-        "file": "schemas/sidecar-event-exchange-binding.schema.json",
-        "status": "active",
-        "description": "Closed exchange binding inside the permitted plaintext metadata or authenticated encrypted metadata of Sidecar-scoped Message events. Sole normative declaration of explicit user-facing/internal response disposition. Never legal in plaintext metadata or shared Realm events. See zh/models/sidecar.md section 8."
-      },
-      {
-        "schema_id": "ak.schema.sidecar_exchange_control.v1",
-        "file": "schemas/sidecar-exchange-control.schema.json",
-        "status": "active",
-        "description": "Closed control selected by the signed protection of ak.sidecar.exchange.control. Sole durable source of Sidecar exchange coordinator reassignment and terminal state."
-      },
-      {
-        "schema_id": "ak.schema.sidecar_exchange_projection.v1",
-        "file": "schemas/sidecar-exchange-projection.schema.json",
-        "status": "active",
-        "description": "Disposable controller-device-local Event-fold cache for one source-routed Sidecar exchange. Not Account Data or wire truth.",
-        "consumer_binding": {
-          "kind": "prose_only",
-          "rationale": "Disposable controller-device-local fold cache; it is explicitly not Account Data, a transport body, or durable wire truth."
-        }
-      },
-      {
-        "schema_id": "ak.schema.sidecar_view_state.v1",
-        "file": "schemas/sidecar-view-state.schema.json",
-        "status": "active",
-        "description": "Controller-private decrypted Account Data for per-context Sidecar pin and local collapse state; it does not carry a display mode.",
-        "consumer_binding": {
-          "kind": "account_data_plaintext",
-          "selector": "ak.sidecar.view_state.v1:<controller_account_key>:<target_realm_id>:<target_strand_id>",
-          "normative_ref": "zh/models/private-objects.md"
-        }
-      },
-      {
         "schema_id": "ak.schema.applet_authority_material.v1",
         "file": "schemas/applet-authority-material.schema.json",
         "status": "active",
@@ -11547,12 +11508,6 @@
         "description": "Closed request/response DTO bundle for Applet edge and bridge operations."
       },
       {
-        "schema_id": "ak.schema.realm_ghost.v1",
-        "file": "schemas/realm-ghost.schema.json",
-        "status": "active",
-        "description": "Closed schemas for lightweight external bridge Ghost Actors (ActorId kind=ghost, realm_ghost_status, and ak.realm.ghost.{create,profile.update,status.set})."
-      },
-      {
         "schema_id": "ak.schema.applet_install_authoring.v1",
         "file": "schemas/applet-install-authoring.schema.json",
         "status": "active",
@@ -11564,6 +11519,18 @@
         "fragment": "#/$defs/install_authoring_request_basis",
         "status": "active",
         "description": "Administrator-authored service installation intent, including exact registration and parent grants; no managed Account.",
+        "consumer_binding": {
+          "kind": "standalone_schema_alias",
+          "selector": "Applet install preview authoring_request.basis",
+          "normative_ref": "zh/extensions/applet-integration.md"
+        }
+      },
+      {
+        "schema_id": "ak.schema.applet_install_intent.v1",
+        "file": "schemas/applet-install-authoring.schema.json",
+        "fragment": "#/$defs/install_intent",
+        "status": "active",
+        "description": "Closed unsigned administrator Applet installation intent for preview.",
         "consumer_binding": {
           "kind": "standalone_schema_alias",
           "selector": "Applet install preview authoring_request.basis",
@@ -11714,6 +11681,18 @@
         "file": "schemas/capability-grant.schema.json"
       },
       {
+        "schema_id": "ak.schema.client_ui_state.v1",
+        "file": "schemas/account-preferences.schema.json",
+        "fragment": "#/$defs/client_ui_state",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.client.ui_state.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.client.ui_state",
+          "normative_ref": "zh/discovery/client-preferences.md"
+        }
+      },
+      {
         "schema_id": "ak.schema.committed_event_subscribe_frame.v1",
         "file": "schemas/committed-event-subscribe-frame.schema.json",
         "status": "active",
@@ -11767,6 +11746,12 @@
         }
       },
       {
+        "schema_id": "ak.schema.content_block_forwarded.v1",
+        "file": "schemas/content-block-forwarded.schema.json",
+        "status": "active",
+        "description": "Closed single-layer flat snapshot content-block schema for ak.content.forwarded."
+      },
+      {
         "schema_id": "ak.schema.content_block_poll.v1",
         "file": "schemas/content-block-poll.schema.json",
         "status": "active",
@@ -11799,6 +11784,13 @@
           "selector": "content-history.md reconstructed C_item for application KDF and AAD",
           "normative_ref": "zh/crypto-media/content-history.md"
         }
+      },
+      {
+        "schema_id": "ak.schema.content_recovery_preparation.v1",
+        "file": "schemas/content-encryption.schema.json",
+        "fragment": "#/$defs/recovery_preparation",
+        "status": "active",
+        "description": "Private unit-derived content-recovery preparation, discovered by the accepted authorization Event; prepared material is distinct from client history-ready."
       },
       {
         "schema_id": "ak.schema.controller_account_gate_attestation.v1",
@@ -11911,23 +11903,6 @@
         "description": "Closed request/response DTO bundle for registered Directory discovery search, resolve, and private contact discovery operations; no Agent selector lookup operation is registered."
       },
       {
-        "schema_id": "ak.schema.content_block_forwarded.v1",
-        "file": "schemas/content-block-forwarded.schema.json",
-        "status": "active",
-        "description": "Closed single-layer flat snapshot content-block schema for ak.content.forwarded."
-      },
-      {
-        "schema_id": "ak.schema.private_profile_fields.v1",
-        "file": "schemas/private-profile-fields.schema.json",
-        "status": "active",
-        "description": "Closed decrypted plaintext shape for ak.profile.private_fields.",
-        "consumer_binding": {
-          "kind": "account_data_plaintext",
-          "selector": "ak.profile.private_fields",
-          "normative_ref": "zh/discovery/profiles-presence.md#231-私有-profile-字段"
-        }
-      },
-      {
         "schema_id": "ak.schema.dnd_schedule.v1",
         "file": "schemas/dnd-schedule.schema.json",
         "status": "active",
@@ -11952,6 +11927,29 @@
       {
         "schema_id": "ak.schema.encrypted_envelope.v1",
         "file": "schemas/encrypted-envelope.schema.json"
+      },
+      {
+        "schema_id": "ak.schema.encrypted_index_manifest.v1",
+        "file": "schemas/search-service.schema.json",
+        "fragment": "#/$defs/encrypted_index_manifest",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.search.index_manifest.v1:<scope_key>.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.search.index_manifest.v1:<scope_key>",
+          "normative_ref": "zh/sync/privacy-preserving-search.md"
+        }
+      },
+      {
+        "schema_id": "ak.schema.endpoint_auth_bundle.v1",
+        "file": "schemas/endpoint-auth-bundle.schema.json",
+        "status": "active",
+        "description": "Portable user authorization for human, owned Agent and ephemeral endpoints.",
+        "consumer_binding": {
+          "kind": "standalone_schema_alias",
+          "selector": "schemas/endpoint-auth-bundle.schema.json",
+          "normative_ref": "zh/crypto-media/device-lifecycle.md#82-设备验签公钥目录normative"
+        }
       },
       {
         "schema_id": "ak.schema.erasure_receipt.v1",
@@ -11990,7 +11988,7 @@
         "description": "Declarative extension loading and conformance manifest.",
         "consumer_binding": {
           "kind": "standalone_schema_alias",
-          "selector": "extension loader manifest_id",
+          "selector": "offline_package_manifest: extension loader manifest_id",
           "normative_ref": "zh/conformance/schema-registry.md"
         }
       },
@@ -12294,6 +12292,18 @@
         }
       },
       {
+        "schema_id": "ak.schema.notification_inbox.v1",
+        "file": "schemas/account-preferences.schema.json",
+        "fragment": "#/$defs/notification_inbox",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.notifications.inbox.<notification_id>.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.notifications.inbox.<notification_id>",
+          "normative_ref": "zh/discovery/client-preferences.md"
+        }
+      },
+      {
         "schema_id": "ak.schema.object_addressing.v1",
         "file": "schemas/object-addressing.schema.json",
         "status": "active",
@@ -12332,12 +12342,36 @@
         }
       },
       {
+        "schema_id": "ak.schema.pin_note_plaintext.v1",
+        "file": "schemas/event-payload.schema.json",
+        "fragment": "#/$defs/pin_note_plaintext",
+        "status": "active",
+        "description": "Strict UTF-8 note decoded without JSON wrapping.",
+        "consumer_binding": {
+          "kind": "mls_encrypted_payload",
+          "selector": "ak.pin.add encrypted_note content_type=text/plain",
+          "normative_ref": "zh/models/pins.md"
+        }
+      },
+      {
         "schema_id": "ak.schema.policy.v1",
         "file": "schemas/policy.schema.json",
         "consumer_binding": {
           "kind": "dynamic_schema_ref",
           "selector": "schema-selected Realm policy object",
           "normative_ref": "zh/models/governance-objects.md"
+        }
+      },
+      {
+        "schema_id": "ak.schema.poll_close_plaintext.v1",
+        "file": "schemas/event-payload.schema.json",
+        "fragment": "#/$defs/poll_close_plaintext",
+        "status": "active",
+        "description": "Closed authenticated plaintext of an E2EE poll closure.",
+        "consumer_binding": {
+          "kind": "mls_encrypted_payload",
+          "selector": "ak.poll.close envelope content_type=application/vnd.arkret.poll-close+json",
+          "normative_ref": "zh/models/content-types.md"
         }
       },
       {
@@ -12386,6 +12420,17 @@
         "description": "Closed adapter-discriminated registration anchor consumed identically by human registration and PCR genesis."
       },
       {
+        "schema_id": "ak.schema.private_profile_fields.v1",
+        "file": "schemas/private-profile-fields.schema.json",
+        "status": "active",
+        "description": "Closed decrypted plaintext shape for ak.profile.private_fields.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.profile.private_fields",
+          "normative_ref": "zh/discovery/profiles-presence.md#231-私有-profile-字段"
+        }
+      },
+      {
         "schema_id": "ak.schema.public_key.v1",
         "file": "schemas/public-key.schema.json",
         "status": "active",
@@ -12398,6 +12443,17 @@
         "description": "Closed request/response DTO bundle for push device registration and push wakeup delivery."
       },
       {
+        "schema_id": "ak.schema.push_rules.v1",
+        "file": "schemas/push-rules.schema.json",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.push_rules.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.push_rules",
+          "normative_ref": "zh/discovery/push-notifications.md"
+        }
+      },
+      {
         "schema_id": "ak.schema.query.v1",
         "file": "schemas/query.schema.json",
         "status": "active",
@@ -12406,6 +12462,30 @@
           "kind": "standalone_schema_alias",
           "selector": "OpenAPI QueryRequestBody/SearchRequestBody components",
           "normative_ref": "zh/conformance/query-schema.md"
+        }
+      },
+      {
+        "schema_id": "ak.schema.reaction_add_encrypted_payload_plaintext.v1",
+        "file": "schemas/event-payload.schema.json",
+        "fragment": "#/$defs/reaction_add_encrypted_payload_plaintext",
+        "status": "active",
+        "description": "Authenticated JSON plaintext for ak.reaction.add.",
+        "consumer_binding": {
+          "kind": "mls_encrypted_payload",
+          "selector": "ak.reaction.add encrypted_payload content_type=application/json",
+          "normative_ref": "zh/models/strand-and-message.md"
+        }
+      },
+      {
+        "schema_id": "ak.schema.reaction_remove_encrypted_payload_plaintext.v1",
+        "file": "schemas/event-payload.schema.json",
+        "fragment": "#/$defs/reaction_remove_encrypted_payload_plaintext",
+        "status": "active",
+        "description": "Authenticated JSON plaintext for ak.reaction.remove.",
+        "consumer_binding": {
+          "kind": "mls_encrypted_payload",
+          "selector": "ak.reaction.remove encrypted_payload content_type=application/json",
+          "normative_ref": "zh/models/strand-and-message.md"
         }
       },
       {
@@ -12434,6 +12514,18 @@
           "kind": "signal_plaintext_dispatch",
           "selector": "ak.receipt.read",
           "normative_ref": "zh/sync/signal.md#11-plaintext-payload-profile-通用最小集normative"
+        }
+      },
+      {
+        "schema_id": "ak.schema.read_receipt_preferences.v1",
+        "file": "schemas/account-preferences.schema.json",
+        "fragment": "#/$defs/read_receipt_preferences",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.read_receipt.preferences.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.read_receipt.preferences",
+          "normative_ref": "zh/discovery/client-preferences.md"
         }
       },
       {
@@ -12476,15 +12568,15 @@
         "description": "Dual-signed planned authority generation transfer."
       },
       {
-        "schema_id": "ak.schema.stream_commit.v1",
-        "file": "schemas/stream-commit.schema.json",
-        "status": "active",
-        "description": "Authority-signed finality record for one Realm or Sidecar stream."
-      },
-      {
         "schema_id": "ak.schema.realm_genesis.v1",
         "file": "schemas/realm-genesis.schema.json",
         "status": "active"
+      },
+      {
+        "schema_id": "ak.schema.realm_ghost.v1",
+        "file": "schemas/realm-ghost.schema.json",
+        "status": "active",
+        "description": "Closed schemas for lightweight external bridge Ghost Actors (ActorId kind=ghost, realm_ghost_status, and ak.realm.ghost.{create,profile.update,status.set})."
       },
       {
         "schema_id": "ak.schema.realm_invite_link.v1",
@@ -12586,6 +12678,18 @@
         "description": "Closed response DTOs for ACL-filtered enumeration of one Realm authority streams; see zh/sync/service-surface.md section 4.6."
       },
       {
+        "schema_id": "ak.schema.realm_remark.v1",
+        "file": "schemas/account-preferences.schema.json",
+        "fragment": "#/$defs/realm_remark",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.contacts.realm.<realm_id>.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.contacts.realm.<realm_id>",
+          "normative_ref": "zh/discovery/client-preferences.md"
+        }
+      },
+      {
         "schema_id": "ak.schema.realm_state_snapshot.v1",
         "file": "schemas/realm-state-snapshot.schema.json"
       },
@@ -12595,6 +12699,18 @@
         "fragment": "#/$defs/realm_stream_page",
         "status": "active",
         "description": "Paginated ACL-filtered enumeration outcome of one Realm's authority streams: per-stream head_commit_id, next_position and the caller's readable_floor, plus next_cursor and has_more."
+      },
+      {
+        "schema_id": "ak.schema.realm_tags.v1",
+        "file": "schemas/account-preferences.schema.json",
+        "fragment": "#/$defs/realm_tags",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.tags.realm.<realm_id>.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.tags.realm.<realm_id>",
+          "normative_ref": "zh/discovery/client-preferences.md"
+        }
       },
       {
         "schema_id": "ak.schema.recovery_completion_attestation.v1",
@@ -12616,6 +12732,34 @@
         "description": "Signed completion receipt for a principal recovery strand. Bound to recovery_session_id used by every proof, backup unlock, and MLS Welcome replay during the recovery. See identity/security-transactions.md §2 and crypto-media/device-lifecycle.md §14."
       },
       {
+        "schema_id": "ak.schema.recovery_scope_cleanup_request_body.v1",
+        "file": "schemas/content-encryption.schema.json",
+        "fragment": "#/$defs/recovery_scope_cleanup_request_body",
+        "status": "active",
+        "description": "Closed native recovery-scope retirement contract; see content-history.md section 10.1."
+      },
+      {
+        "schema_id": "ak.schema.recovery_scope_cleanup_response_body.v1",
+        "file": "schemas/content-encryption.schema.json",
+        "fragment": "#/$defs/recovery_scope_cleanup_response_body",
+        "status": "active",
+        "description": "Closed native recovery-scope retirement contract; see content-history.md section 10.1."
+      },
+      {
+        "schema_id": "ak.schema.recovery_scope_cleanup_self_response_body.v1",
+        "file": "schemas/content-encryption.schema.json",
+        "fragment": "#/$defs/recovery_scope_cleanup_self_response_body",
+        "status": "active",
+        "description": "Closed native recovery-scope retirement contract; see content-history.md section 10.1."
+      },
+      {
+        "schema_id": "ak.schema.recovery_scope_cleanup_source.v1",
+        "file": "schemas/content-encryption.schema.json",
+        "fragment": "#/$defs/recovery_scope_cleanup_source",
+        "status": "active",
+        "description": "Closed native recovery-scope retirement contract; see content-history.md section 10.1."
+      },
+      {
         "schema_id": "ak.schema.recovery_session.v1",
         "file": "schemas/recovery-session.schema.json",
         "status": "active",
@@ -12632,6 +12776,18 @@
         "file": "schemas/relation.schema.json"
       },
       {
+        "schema_id": "ak.schema.reminder.v1",
+        "file": "schemas/personal-productivity.schema.json",
+        "fragment": "#/$defs/reminder",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.reminders.v1:<id>.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.reminders.v1:<id>",
+          "normative_ref": "zh/models/personal-productivity.md"
+        }
+      },
+      {
         "schema_id": "ak.schema.resource_selector.v1",
         "file": "schemas/resource-selector.schema.json"
       },
@@ -12645,6 +12801,44 @@
           "selector": "event kind ak.rsvp.set payload",
           "normative_ref": "zh/models/calendar-event.md#84-admission"
         }
+      },
+      {
+        "schema_id": "ak.schema.saved_item.v1",
+        "file": "schemas/personal-productivity.schema.json",
+        "fragment": "#/$defs/saved_item",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.saved.v1:<collection_key>:<target_key>.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.saved.v1:<collection_key>:<target_key>",
+          "normative_ref": "zh/models/personal-productivity.md"
+        }
+      },
+      {
+        "schema_id": "ak.schema.scheduled_send.v1",
+        "file": "schemas/personal-productivity.schema.json",
+        "fragment": "#/$defs/scheduled_send",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.scheduled_send.v1:<scheduled_send_id>.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.scheduled_send.v1:<scheduled_send_id>",
+          "normative_ref": "zh/models/personal-productivity.md"
+        }
+      },
+      {
+        "schema_id": "ak.schema.scope_retirement_delivery_attestation.v1",
+        "file": "schemas/content-encryption.schema.json",
+        "fragment": "#/$defs/scope_retirement_delivery_attestation",
+        "status": "active",
+        "description": "Fresh current-governor delivery binding an immutable historical scope proof and exact current request."
+      },
+      {
+        "schema_id": "ak.schema.scope_retirement_proof.v1",
+        "file": "schemas/content-encryption.schema.json",
+        "fragment": "#/$defs/scope_retirement_proof",
+        "status": "active",
+        "description": "Closed native recovery-scope retirement contract; see content-history.md section 10.1."
       },
       {
         "schema_id": "ak.schema.sdk_conformance_claim.v1",
@@ -12696,6 +12890,45 @@
         "file": "schemas/service-operation-dtos.schema.json",
         "status": "active",
         "description": "Canonical DTO bundle for service operation request/response shapes migrated out of OpenAPI inline components."
+      },
+      {
+        "schema_id": "ak.schema.sidecar.v1",
+        "file": "schemas/sidecar.schema.json",
+        "status": "active",
+        "description": "Controller-owned private AI workspace with private Realm scope and ownership-derived Agent access. Its participant set is fixed by its controller binding. See zh/models/sidecar.md."
+      },
+      {
+        "schema_id": "ak.schema.sidecar_event_exchange_binding.v1",
+        "file": "schemas/sidecar-event-exchange-binding.schema.json",
+        "status": "active",
+        "description": "Closed exchange binding inside the permitted plaintext metadata or authenticated encrypted metadata of Sidecar-scoped Message events. Sole normative declaration of explicit user-facing/internal response disposition. Never legal in plaintext metadata or shared Realm events. See zh/models/sidecar.md section 8."
+      },
+      {
+        "schema_id": "ak.schema.sidecar_exchange_control.v1",
+        "file": "schemas/sidecar-exchange-control.schema.json",
+        "status": "active",
+        "description": "Closed control selected by the signed protection of ak.sidecar.exchange.control. Sole durable source of Sidecar exchange coordinator reassignment and terminal state."
+      },
+      {
+        "schema_id": "ak.schema.sidecar_exchange_projection.v1",
+        "file": "schemas/sidecar-exchange-projection.schema.json",
+        "status": "active",
+        "description": "Disposable controller-device-local Event-fold cache for one source-routed Sidecar exchange. Not Account Data or wire truth.",
+        "consumer_binding": {
+          "kind": "prose_only",
+          "rationale": "Disposable controller-device-local fold cache; it is explicitly not Account Data, a transport body, or durable wire truth."
+        }
+      },
+      {
+        "schema_id": "ak.schema.sidecar_view_state.v1",
+        "file": "schemas/sidecar-view-state.schema.json",
+        "status": "active",
+        "description": "Controller-private decrypted Account Data for per-context Sidecar pin and local collapse state; it does not carry a display mode.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.sidecar.view_state.v1:<controller_account_key>:<target_realm_id>:<target_strand_id>",
+          "normative_ref": "zh/models/private-objects.md"
+        }
       },
       {
         "schema_id": "ak.schema.signal_envelope.v1",
@@ -12763,12 +12996,42 @@
         "description": "Unified own-Station current/historical Device and Agent signing-key outcome; resolved keys bind an independent committed authorization ref, current revision and governance generation, while unavailable echoes the exact selector."
       },
       {
+        "schema_id": "ak.schema.snooze.v1",
+        "file": "schemas/personal-productivity.schema.json",
+        "fragment": "#/$defs/snooze",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.snooze.v1:<target_key>.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.snooze.v1:<target_key>",
+          "normative_ref": "zh/models/personal-productivity.md"
+        }
+      },
+      {
         "schema_id": "ak.schema.space.v1",
         "file": "schemas/space.schema.json"
       },
       {
+        "schema_id": "ak.schema.sticker_collection.v1",
+        "file": "schemas/account-preferences.schema.json",
+        "fragment": "#/$defs/sticker_collection",
+        "status": "active",
+        "description": "Holder-side encrypted Account Data plaintext for ak.collections.stickers.",
+        "consumer_binding": {
+          "kind": "account_data_plaintext",
+          "selector": "ak.collections.stickers",
+          "normative_ref": "zh/discovery/client-preferences.md"
+        }
+      },
+      {
         "schema_id": "ak.schema.strand.v1",
         "file": "schemas/strand.schema.json"
+      },
+      {
+        "schema_id": "ak.schema.stream_commit.v1",
+        "file": "schemas/stream-commit.schema.json",
+        "status": "active",
+        "description": "Authority-signed finality record for one Realm or Sidecar stream."
       },
       {
         "schema_id": "ak.schema.string_profiles.v1",
@@ -12933,245 +13196,164 @@
         "fragment": "#/$defs/welcome",
         "status": "active",
         "description": "Server authentication-success frame carrying effective connection and channel limits."
+      }
+    ],
+    "ciphertext_dispatch": [
+      {
+        "host_pointer": "schemas/calendar-event.schema.json#/properties/location/oneOf/1",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/json",
+        "inner_plaintext_schema_ref": "schemas/calendar-event.schema.json#/$defs/calendar_location"
       },
       {
-        "schema_id": "ak.schema.content_recovery_preparation.v1",
-        "file": "schemas/content-encryption.schema.json",
-        "fragment": "#/$defs/recovery_preparation",
-        "status": "active",
-        "description": "Private unit-derived content-recovery preparation, discovered by the accepted authorization Event; prepared material is distinct from client history-ready."
+        "host_pointer": "schemas/event-payload.schema.json#/$defs/account_data_set_payload/properties/encrypted_payload",
+        "kind": "account_data_encrypted_envelope",
+        "key_registry": "registry/account-data-key-registry.json#/account_data_key_patterns",
+        "selector": "encrypted_value_schema"
       },
       {
-        "schema_id": "ak.schema.recovery_scope_cleanup_request_body.v1",
-        "file": "schemas/content-encryption.schema.json",
-        "fragment": "#/$defs/recovery_scope_cleanup_request_body",
-        "status": "active",
-        "description": "Closed native recovery-scope retirement contract; see content-history.md section 10.1."
+        "host_pointer": "schemas/event-payload.schema.json#/$defs/member_identity_update_payload/properties/identity_payload/oneOf/1/properties/encrypted_payload",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/json",
+        "inner_plaintext_schema_ref": "schemas/member-identity.schema.json"
       },
       {
-        "schema_id": "ak.schema.recovery_scope_cleanup_source.v1",
-        "file": "schemas/content-encryption.schema.json",
-        "fragment": "#/$defs/recovery_scope_cleanup_source",
-        "status": "active",
-        "description": "Closed native recovery-scope retirement contract; see content-history.md section 10.1."
+        "host_pointer": "schemas/event-payload.schema.json#/$defs/message_encrypted_content/allOf/0",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/vnd.arkret.message+json",
+        "inner_plaintext_schema_ref": "schemas/message.schema.json#/$defs/content_block"
       },
       {
-        "schema_id": "ak.schema.recovery_scope_cleanup_response_body.v1",
-        "file": "schemas/content-encryption.schema.json",
-        "fragment": "#/$defs/recovery_scope_cleanup_response_body",
-        "status": "active",
-        "description": "Closed native recovery-scope retirement contract; see content-history.md section 10.1."
+        "host_pointer": "schemas/event-payload.schema.json#/$defs/message_encrypted_metadata/allOf/0",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/vnd.arkret.message-metadata+json",
+        "inner_plaintext_schema_ref": "schemas/message.schema.json#/$defs/message_metadata"
       },
       {
-        "schema_id": "ak.schema.recovery_scope_cleanup_self_response_body.v1",
-        "file": "schemas/content-encryption.schema.json",
-        "fragment": "#/$defs/recovery_scope_cleanup_self_response_body",
-        "status": "active",
-        "description": "Closed native recovery-scope retirement contract; see content-history.md section 10.1."
+        "host_pointer": "schemas/event-payload.schema.json#/$defs/pin_add_payload/properties/encrypted_note",
+        "kind": "mls_encrypted_text_payload",
+        "outer_content_type": "text/plain",
+        "inner_plaintext_schema_ref": "schemas/event-payload.schema.json#/$defs/pin_note_plaintext"
       },
       {
-        "schema_id": "ak.schema.scope_retirement_proof.v1",
-        "file": "schemas/content-encryption.schema.json",
-        "fragment": "#/$defs/scope_retirement_proof",
-        "status": "active",
-        "description": "Closed native recovery-scope retirement contract; see content-history.md section 10.1."
+        "host_pointer": "schemas/event-payload.schema.json#/$defs/poll_close_encrypted_content/allOf/0",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/vnd.arkret.poll-close+json",
+        "inner_plaintext_schema_ref": "schemas/event-payload.schema.json#/$defs/poll_close_plaintext"
       },
       {
-        "schema_id": "ak.schema.scope_retirement_delivery_attestation.v1",
-        "file": "schemas/content-encryption.schema.json",
-        "fragment": "#/$defs/scope_retirement_delivery_attestation",
-        "status": "active",
-        "description": "Fresh current-governor delivery binding an immutable historical scope proof and exact current request."
+        "host_pointer": "schemas/event-payload.schema.json#/$defs/reaction_payload/properties/encrypted_payload",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/json",
+        "inner_plaintext_schema_ref": "schemas/event-payload.schema.json#/$defs/reaction_add_encrypted_payload_plaintext"
       },
       {
-        "schema_id": "ak.schema.poll_close_plaintext.v1",
-        "file": "schemas/event-payload.schema.json",
-        "fragment": "#/$defs/poll_close_plaintext",
-        "status": "active",
-        "description": "Closed authenticated plaintext of an E2EE poll closure.",
-        "consumer_binding": {
-          "kind": "mls_encrypted_payload",
-          "selector": "ak.poll.close envelope content_type=application/vnd.arkret.poll-close+json",
-          "normative_ref": "zh/models/content-types.md"
-        }
+        "host_pointer": "schemas/event-payload.schema.json#/$defs/reaction_remove_payload/properties/encrypted_payload",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/json",
+        "inner_plaintext_schema_ref": "schemas/event-payload.schema.json#/$defs/reaction_remove_encrypted_payload_plaintext"
       },
       {
-        "schema_id": "ak.schema.reaction_encrypted_payload_plaintext.v1",
-        "file": "schemas/event-payload.schema.json",
-        "fragment": "#/$defs/reaction_encrypted_payload_plaintext",
-        "status": "active",
-        "description": "Closed authenticated plaintext of an E2EE Reaction add or encrypted self-remove.",
-        "consumer_binding": {
-          "kind": "mls_encrypted_payload",
-          "selector": "ak.reaction.add and ciphertext-carrying ak.reaction.remove envelope content_type=application/json",
-          "normative_ref": "zh/models/strand-and-message.md"
-        }
+        "host_pointer": "schemas/event-payload.schema.json#/$defs/relation_replace_payload/properties/encrypted_reason",
+        "kind": "mls_encrypted_text_payload",
+        "outer_content_type": "text/plain",
+        "inner_plaintext_schema_ref": "schemas/event-payload.schema.json#/$defs/relation_replace_payload/properties/reason"
       },
       {
-        "schema_id": "ak.schema.realm_tags.v1",
-        "file": "schemas/account-preferences.schema.json",
-        "fragment": "#/$defs/realm_tags",
-        "status": "active",
-        "description": "Holder-side encrypted Account Data plaintext for ak.tags.realm.<realm_id>.",
-        "consumer_binding": {
-          "kind": "account_data_plaintext",
-          "selector": "ak.tags.realm.<realm_id>",
-          "normative_ref": "zh/discovery/client-preferences.md"
-        }
+        "host_pointer": "schemas/event-payload.schema.json#/$defs/relation_tombstone_payload/properties/encrypted_reason",
+        "kind": "mls_encrypted_text_payload",
+        "outer_content_type": "text/plain",
+        "inner_plaintext_schema_ref": "schemas/event-payload.schema.json#/$defs/relation_tombstone_payload/properties/reason"
       },
       {
-        "schema_id": "ak.schema.notification_inbox.v1",
-        "file": "schemas/account-preferences.schema.json",
-        "fragment": "#/$defs/notification_inbox",
-        "status": "active",
-        "description": "Holder-side encrypted Account Data plaintext for ak.notifications.inbox.<notification_id>.",
-        "consumer_binding": {
-          "kind": "account_data_plaintext",
-          "selector": "ak.notifications.inbox.<notification_id>",
-          "normative_ref": "zh/discovery/client-preferences.md"
-        }
+        "host_pointer": "schemas/event-payload.schema.json#/$defs/relation_update_payload/properties/patch/properties/encrypted_fields/oneOf/0",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/vnd.arkret.relation-fields+json",
+        "inner_plaintext_schema_ref": "schemas/relation.schema.json#/properties/fields"
       },
       {
-        "schema_id": "ak.schema.sticker_collection.v1",
-        "file": "schemas/account-preferences.schema.json",
-        "fragment": "#/$defs/sticker_collection",
-        "status": "active",
-        "description": "Holder-side encrypted Account Data plaintext for ak.collections.stickers.",
-        "consumer_binding": {
-          "kind": "account_data_plaintext",
-          "selector": "ak.collections.stickers",
-          "normative_ref": "zh/discovery/client-preferences.md"
-        }
+        "host_pointer": "schemas/event-payload.schema.json#/$defs/relation_update_payload/properties/patch/properties/encrypted_fields/oneOf/1/properties/value",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/vnd.arkret.relation-fields+json",
+        "inner_plaintext_schema_ref": "schemas/relation.schema.json#/properties/fields"
       },
       {
-        "schema_id": "ak.schema.read_receipt_preferences.v1",
-        "file": "schemas/account-preferences.schema.json",
-        "fragment": "#/$defs/read_receipt_preferences",
-        "status": "active",
-        "description": "Holder-side encrypted Account Data plaintext for ak.read_receipt.preferences.",
-        "consumer_binding": {
-          "kind": "account_data_plaintext",
-          "selector": "ak.read_receipt.preferences",
-          "normative_ref": "zh/discovery/client-preferences.md"
-        }
+        "host_pointer": "schemas/event-payload.schema.json#/$defs/rsvp_encrypted_response/allOf/0",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/vnd.arkret.calendar-rsvp-response+json",
+        "inner_plaintext_schema_ref": "schemas/event-payload.schema.json#/$defs/rsvp_response"
       },
       {
-        "schema_id": "ak.schema.reminder.v1",
-        "file": "schemas/personal-productivity.schema.json",
-        "fragment": "#/$defs/reminder",
-        "status": "active",
-        "description": "Holder-side encrypted Account Data plaintext for ak.reminders.v1:<id>.",
-        "consumer_binding": {
-          "kind": "account_data_plaintext",
-          "selector": "ak.reminders.v1:<id>",
-          "normative_ref": "zh/models/personal-productivity.md"
-        }
+        "host_pointer": "schemas/event-payload.schema.json#/$defs/sidecar_exchange_control_payload/properties/encrypted_payload",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/json",
+        "inner_plaintext_schema_ref": "schemas/sidecar-exchange-control.schema.json"
       },
       {
-        "schema_id": "ak.schema.scheduled_send.v1",
-        "file": "schemas/personal-productivity.schema.json",
-        "fragment": "#/$defs/scheduled_send",
-        "status": "active",
-        "description": "Holder-side encrypted Account Data plaintext for ak.scheduled_send.v1:<scheduled_send_id>.",
-        "consumer_binding": {
-          "kind": "account_data_plaintext",
-          "selector": "ak.scheduled_send.v1:<scheduled_send_id>",
-          "normative_ref": "zh/models/personal-productivity.md"
-        }
+        "host_pointer": "schemas/message-authoring.schema.json#/$defs/message_authoring_content/oneOf/1/properties/encrypted_content",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/vnd.arkret.message+json",
+        "inner_plaintext_schema_ref": "schemas/message.schema.json#/$defs/content_block"
       },
       {
-        "schema_id": "ak.schema.snooze.v1",
-        "file": "schemas/personal-productivity.schema.json",
-        "fragment": "#/$defs/snooze",
-        "status": "active",
-        "description": "Holder-side encrypted Account Data plaintext for ak.snooze.v1:<target_key>.",
-        "consumer_binding": {
-          "kind": "account_data_plaintext",
-          "selector": "ak.snooze.v1:<target_key>",
-          "normative_ref": "zh/models/personal-productivity.md"
-        }
+        "host_pointer": "schemas/message-authoring.schema.json#/$defs/message_authoring_content/oneOf/1/properties/encrypted_metadata",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/vnd.arkret.message-metadata+json",
+        "inner_plaintext_schema_ref": "schemas/message.schema.json#/$defs/message_metadata"
       },
       {
-        "schema_id": "ak.schema.saved_item.v1",
-        "file": "schemas/personal-productivity.schema.json",
-        "fragment": "#/$defs/saved_item",
-        "status": "active",
-        "description": "Holder-side encrypted Account Data plaintext for ak.saved.v1:<collection_key>:<target_key>.",
-        "consumer_binding": {
-          "kind": "account_data_plaintext",
-          "selector": "ak.saved.v1:<collection_key>:<target_key>",
-          "normative_ref": "zh/models/personal-productivity.md"
-        }
+        "host_pointer": "schemas/message.schema.json#/properties/encrypted_content/allOf/0",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/vnd.arkret.message+json",
+        "inner_plaintext_schema_ref": "schemas/message.schema.json#/$defs/content_block"
       },
       {
-        "schema_id": "ak.schema.encrypted_index_manifest.v1",
-        "file": "schemas/search-service.schema.json",
-        "fragment": "#/$defs/encrypted_index_manifest",
-        "status": "active",
-        "description": "Holder-side encrypted Account Data plaintext for ak.search.index_manifest.v1:<scope_key>.",
-        "consumer_binding": {
-          "kind": "account_data_plaintext",
-          "selector": "ak.search.index_manifest.v1:<scope_key>",
-          "normative_ref": "zh/sync/privacy-preserving-search.md"
-        }
+        "host_pointer": "schemas/message.schema.json#/properties/encrypted_metadata/allOf/0",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/vnd.arkret.message-metadata+json",
+        "inner_plaintext_schema_ref": "schemas/message.schema.json#/$defs/message_metadata"
       },
       {
-        "schema_id": "ak.schema.client_ui_state.v1",
-        "file": "schemas/account-preferences.schema.json",
-        "fragment": "#/$defs/client_ui_state",
-        "status": "active",
-        "description": "Holder-side encrypted Account Data plaintext for ak.client.ui_state.",
-        "consumer_binding": {
-          "kind": "account_data_plaintext",
-          "selector": "ak.client.ui_state",
-          "normative_ref": "zh/discovery/client-preferences.md"
-        }
+        "host_pointer": "schemas/relation.schema.json#/$defs/relation_definition/properties/encrypted_fields",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/vnd.arkret.relation-fields+json",
+        "inner_plaintext_schema_ref": "schemas/relation.schema.json#/properties/fields"
       },
       {
-        "schema_id": "ak.schema.realm_remark.v1",
-        "file": "schemas/account-preferences.schema.json",
-        "fragment": "#/$defs/realm_remark",
-        "status": "active",
-        "description": "Holder-side encrypted Account Data plaintext for ak.contacts.realm.<realm_id>.",
-        "consumer_binding": {
-          "kind": "account_data_plaintext",
-          "selector": "ak.contacts.realm.<realm_id>",
-          "normative_ref": "zh/discovery/client-preferences.md"
-        }
+        "host_pointer": "schemas/relation.schema.json#/properties/encrypted_fields",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/vnd.arkret.relation-fields+json",
+        "inner_plaintext_schema_ref": "schemas/relation.schema.json#/properties/fields"
       },
       {
-        "schema_id": "ak.schema.push_rules.v1",
-        "file": "schemas/push-rules.schema.json",
-        "status": "active",
-        "description": "Holder-side encrypted Account Data plaintext for ak.push_rules.",
-        "consumer_binding": {
-          "kind": "account_data_plaintext",
-          "selector": "ak.push_rules",
-          "normative_ref": "zh/discovery/push-notifications.md"
-        }
+        "host_pointer": "schemas/service-operation-dtos.schema.json#/$defs/SpaceView/properties/encrypted_metadata",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/json",
+        "inner_plaintext_schema_ref": "schemas/space.schema.json#/$defs/space_metadata"
       },
       {
-        "schema_id": "ak.schema.applet_install_intent.v1",
-        "file": "schemas/applet-install-authoring.schema.json",
-        "fragment": "#/$defs/install_intent",
-        "status": "active",
-        "description": "Closed unsigned administrator Applet installation intent for preview.",
-        "consumer_binding": {
-          "kind": "standalone_schema_alias",
-          "selector": "Applet install preview authoring_request.basis",
-          "normative_ref": "zh/extensions/applet-integration.md"
-        }
+        "host_pointer": "schemas/space.schema.json#/properties/encrypted_metadata",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/json",
+        "inner_plaintext_schema_ref": "schemas/space.schema.json#/$defs/space_metadata"
       },
       {
-        "schema_id": "ak.schema.endpoint_auth_bundle.v1",
-        "file": "schemas/endpoint-auth-bundle.schema.json",
-        "status": "active",
-        "description": "Portable user authorization for human, owned Agent and ephemeral endpoints.",
-        "consumer_binding": {
-          "kind": "standalone_schema_alias",
-          "selector": "schemas/endpoint-auth-bundle.schema.json",
-          "normative_ref": "zh/crypto-media/device-lifecycle.md#82-设备验签公钥目录normative"
-        }
+        "host_pointer": "schemas/strand.schema.json#/$defs/strand_track/properties/encrypted_content",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/json",
+        "inner_plaintext_schema_ref": "schemas/strand.schema.json#/$defs/content_block"
+      },
+      {
+        "host_pointer": "schemas/strand.schema.json#/properties/encrypted_content",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/json",
+        "inner_plaintext_schema_ref": "schemas/strand.schema.json#/$defs/content_block"
+      },
+      {
+        "host_pointer": "schemas/strand.schema.json#/properties/encrypted_metadata",
+        "kind": "mls_encrypted_payload",
+        "outer_content_type": "application/json",
+        "inner_plaintext_schema_ref": "schemas/strand.schema.json#/$defs/strand_metadata"
       }
     ]
   },
@@ -13703,15 +13885,6 @@
         "storage_identity_key": [
           "typed_id"
         ]
-      },
-      {
-        "kind": "operation",
-        "category": "security",
-        "status": "active",
-        "wire_form": "ak:operation:<uuidv7>",
-        "description": "Identifier for a durable or reserved multi-phase protocol operation instance. It is allocated at reservation time, before the operation's first Event exists, so it can carry no content binding and MUST NOT be parsed for internal semantics; that is what id_form=producer_allocated means here, not a free-form value space.",
-        "id_form": "producer_allocated",
-        "identity_authority": "producer_signature"
       },
       {
         "kind": "policy",
@@ -14824,7 +14997,8 @@
         "surface": "account_data",
         "operations": [
           "ak.self.account_data.read.list.v1",
-          "ak.self.account_data.resource.get.v1"
+          "ak.self.account_data.resource.get.v1",
+          "ak.self.account_data.entry.command.dismiss.v1"
         ],
         "surface_class": "extension"
       },
@@ -20840,6 +21014,52 @@
         }
       },
       {
+        "operation_id": "ak.self.account_data.entry.command.dismiss.v1",
+        "http": "POST /_arkret/self/account-data/entries/dismiss",
+        "notes": "Human holder only. Compare the observed register revision before removing an existing entry. Missing entry or exact replay returns empty success without another revision or delta.",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "empty_response",
+        "idempotency_mechanism": "idempotency_key",
+        "retry_safe": true,
+        "request_schema_ref": "schemas/account-data-operations.schema.json#/$defs/station_cas_entry_dismiss_request_body",
+        "durable_effect": {
+          "kind": "none",
+          "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
+        },
+        "http_binding": {
+          "security": [
+            {
+              "SessionGrantAuth": [],
+              "DpopProof": []
+            }
+          ],
+          "parameters": [
+            {
+              "in": "header",
+              "name": "Idempotency-Key",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "operation_schema": "request"
+              }
+            }
+          },
+          "responses": {
+            "204": {
+              "description": "Entry dismissed or already absent."
+            }
+          }
+        }
+      },
+      {
         "operation_id": "ak.self.actor_private_events.command.submit.v1",
         "http": "POST /_arkret/self/actor-private-events",
         "notes": "Accepts exactly one caller-signed actor-private Event of any registered actor-private kind. The authenticated caller MUST be the actual signing actor, and the AccountId selected by storage_owner.account_id_source MUST belong to this Station, otherwise param_invalid with zero writes. The service validates the exact Event bytes and never rebuilds or co-signs. The private transaction evaluates the registered concurrency, persists the value projection and records the exact-retry outcome (zh/models/actor-private-effects.md section 2). No StreamCommit or shared stream write is produced. An exact retry of the same canonical Event bytes returns the first stored outcome; the same event_id with different bytes is duplicate_conflict. For ak.account_data.set the signed payload key determines holder_self_operations and deletion_mode, expected_server_revision is the single CAS precondition, and expected_commit_id is not accepted as an alias. A revision mismatch returns cas_conflict with account_data_revision_problem_extensions, without storing the value or tombstone. A push_route revision mismatch also returns cas_conflict. Account Data success returns revision and updated_at without echoing the key or value; read cursor success returns the winning marker as of first acceptance, including a losing no-op. A missing, terminal, expired or otherwise unwritable target returns failed_precondition with zero writes.",
@@ -21053,7 +21273,7 @@
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "response_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_participation_response_body",
-        "notes": " Controller-only bearer+DPoP; Agent runtime is forbidden. Runtime consumes authenticated session participation overlay only, never as action-time current.",
+        "notes": "Controller session only. Bind continuation to the exact Agent and the authenticated holder.",
         "http_binding": {
           "description": "Get the Account Authority's current versioned per-scope participation selections (controller-self only).",
           "security": [
@@ -21069,6 +21289,25 @@
               "required": true,
               "schema": {
                 "openapi_reference": "../schemas/common-ids.schema.json#/$defs/did_core_id"
+              }
+            },
+            {
+              "name": "cursor",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "openapi_reference": "../schemas/common-ids.schema.json#/$defs/cursor"
+              }
+            },
+            {
+              "name": "limit",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 256,
+                "default": 256
               }
             }
           ],
@@ -26975,7 +27214,7 @@
         "prototype_id": "ak.deployment_prototype.coland_directory_service.v1",
         "service_kind": "directory_service",
         "evidence_kind": "reference_implementation",
-        "evidence_ref": "coland:crates/http/src/routing/spaces/directory.rs#protocol_router",
+        "evidence_ref": "flagon:crates/server/src/query/describe.rs#SUPPORTED_OPERATION_BUNDLES",
         "independent_gates": []
       },
       {
@@ -27742,6 +27981,10 @@
           },
           {
             "operation_id": "ak.self.account.stream.subscribe.v1",
+            "binding_kind": "http_json"
+          },
+          {
+            "operation_id": "ak.self.account_data.entry.command.dismiss.v1",
             "binding_kind": "http_json"
           },
           {
@@ -32891,6 +33134,12 @@
         "restore": {
           "schema": "constant",
           "id": "selector.policy_id"
+        },
+        "source_state_kind": "policy",
+        "discriminator": {
+          "required": [
+            "rules"
+          ]
         }
       },
       "recovery_policy": {
@@ -32898,6 +33147,12 @@
         "restore": {
           "schema": "constant",
           "policy_id": "selector.policy_id"
+        },
+        "source_state_kind": "policy",
+        "discriminator": {
+          "required": [
+            "methods"
+          ]
         }
       }
     }

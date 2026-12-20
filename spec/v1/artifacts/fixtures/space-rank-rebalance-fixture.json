@@ -23,6 +23,7 @@
   },
   "cases": [
     {
+      "case_id": "head_zero_exhausted_rebalance_accepted",
       "case": "head_zero_exhausted_rebalance_accepted",
       "event_kind": "ak.space.rebalance_ranks",
       "ordered_ranks_before": [
@@ -42,6 +43,7 @@
       }
     },
     {
+      "case_id": "large_list_10000_cards_o1_digest_within_1mib_limit",
       "case": "large_list_10000_cards_o1_digest_within_1mib_limit",
       "event_kind": "ak.space.rebalance_ranks",
       "expected_card_count": 10000,
@@ -53,6 +55,7 @@
       }
     },
     {
+      "case_id": "stale_snapshot_digest_rejected_zero_writes",
       "case": "stale_snapshot_digest_rejected_zero_writes",
       "event_kind": "ak.space.rebalance_ranks",
       "snapshot_digest_matches": false,
@@ -64,6 +67,7 @@
       }
     },
     {
+      "case_id": "healthy_short_ranks_rebalance_rejected",
       "case": "healthy_short_ranks_rebalance_rejected",
       "event_kind": "ak.space.rebalance_ranks",
       "ordered_ranks_before": [
@@ -79,6 +83,7 @@
       }
     },
     {
+      "case_id": "board_unplace_and_reinsert",
       "case": "board_unplace_and_reinsert",
       "event_kind": "ak.strand.move",
       "steps": [
@@ -95,6 +100,7 @@
       }
     },
     {
+      "case_id": "kanban_cold_replay_and_wait",
       "case": "kanban_cold_replay_and_wait",
       "steps": [
         "Rebuild the Space hierarchy and accepted card positions after restart.",
