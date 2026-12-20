@@ -14,7 +14,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from tools.generators.regenerate_crypto_signature_fixture import refresh_jws_input
 from tools.generators.lib.call_recording_codec import ALGORITHM, CODEC_CASES, LABEL, TRANSCRIPT_LABEL, seal
 from tools.generators.regenerate_detached_object_signature_kat import (
     KEY_A_SEED, KEY_B_SEED, OLD_VM, b64u, jcs, make_signature, public_key,
@@ -120,8 +119,7 @@ def event(payload, position, kind='ak.call.state', authorization_ref=None, servi
     digest = 'sha256:' + hashlib.sha256(jcs(body)).hexdigest()
     binding = {'context': 'ak.event_proof.v1', 'event_digest': digest, 'actor_id': body['actor_id'],
                'verification_method': producer_vm, 'created_at': created_at}
-    signing_input = refresh_jws_input({'protected_header': {'alg': 'Ed25519'}}, jcs(binding))
-    sig = b64u(signer.sign(signing_input))
+    sig = b64u(signer.sign(jcs(binding)))
     return {**body, 'event_id': typed_id('event', body), 'producer_proof': {
         'verification_method': producer_vm,
         'created_at': created_at, 'signature': sig}}

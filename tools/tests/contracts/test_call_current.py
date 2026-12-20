@@ -30,6 +30,20 @@ class CallCurrentTest(unittest.TestCase):
                     actual = 'reject'
                 self.assertEqual(actual, case['expected'])
 
+    def test_producer_tamper_reaches_ed25519_verification(self):
+        with self.assertRaises(InvalidSignature):
+            gate.run_case(self.fixture, 'producer_signature_tampered')
+        event = copy.deepcopy(self.fixture['original_rows'][2]['event'])
+        key = self.fixture['test_keys']['producer_public_key_b64u']
+        gate.verify_producer(event, key)
+        proof = event['producer_proof']
+        proof['jws'] = 'eyJhbGciOiJFZDI1NTE5In0..' + proof['signature']
+        with self.assertRaisesRegex(ValueError, 'raw signature'):
+            gate.verify_producer(event, key)
+        del proof['signature']
+        with self.assertRaisesRegex(ValueError, 'raw signature'):
+            gate.verify_producer(event, key)
+
     def test_explicit_effective_cardinality_and_last_revision(self):
         roster_counts = [0, 0, 1, 2, 2, 2, 2, 2, 1, 0, 1]
         moderation_counts = [0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 2]

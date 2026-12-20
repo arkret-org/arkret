@@ -80,15 +80,12 @@ def verify_producer(event, key):
     binding = {'context': 'ak.event_proof.v1', 'event_digest': digest,
                'actor_id': event['actor_id'], 'verification_method': proof['verification_method'],
                'created_at': proof['created_at']}
-    if 'signature' in proof:
-        header = 'eyJhbGciOiJFZDI1NTE5In0'
-        signature = proof['signature']
-    else:
-        header, empty, signature = proof['jws'].split('.')
-        if empty or json.loads(unb64(header)) != {'alg': 'Ed25519'}:
-            raise ValueError('producer JWS')
-    message = header.encode() + b'.' + base64.urlsafe_b64encode(jcs(binding)).rstrip(b'=')
-    Ed25519PublicKey.from_public_bytes(unb64(key)).verify(unb64(signature), message)
+    if 'jws' in proof or 'signature' not in proof:
+        raise ValueError('Ed25519 producer requires a raw signature')
+    signature = unb64(proof['signature'])
+    if len(signature) != 64 or base64.urlsafe_b64encode(signature).rstrip(b'=').decode() != proof['signature']:
+        raise ValueError('noncanonical Ed25519 signature')
+    Ed25519PublicKey.from_public_bytes(unb64(key)).verify(signature, jcs(binding))
 
 
 def verify_binding(entry, realm_id, call_id):
@@ -337,7 +334,8 @@ def run_case(fixture, name):
     elif name == 'producer_signature_tampered':
         ev = copy.deepcopy(fixture['original_rows'][2]['event'])
         proof = ev['producer_proof']
-        proof['jws'] = proof['jws'][:-1] + ('A' if proof['jws'][-1] != 'A' else 'B')
+        raw = unb64(proof['signature'])
+        proof['signature'] = base64.urlsafe_b64encode(bytes([raw[0] ^ 1]) + raw[1:]).rstrip(b'=').decode()
         verify_producer(ev, keys['producer_public_key_b64u'])
         return 'accept'
     elif name == 'commit_signature_tampered':

@@ -4,9 +4,10 @@ import unittest
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
+from tools.artifact_lint.call_current import verify_producer
 from tools.artifact_lint.core import ARTIFACTS, schema_validator
 from tools.generators.lib import recovery_commit_kat as kat
-from tools.tests.contracts.test_security_event_vectors import verify_event
+from tools.generators.regenerate_crypto_signature_fixture import refresh_jws_input
 
 
 def validator(name, pointer="#"):
@@ -48,8 +49,8 @@ def publication(previous=None):
                 device_id=kat.DEVICE, holder_jkt="A" * 43, issued_at=kat.T,
                 expires_at="2026-11-14T12:01:00.000Z", verification_method=kat.SERVICE_VM,
                 target=dict(realm_id=kat.REALM, event_id=event["event_id"], event_digest=kat.digest(event)))
-    signing = kat.refresh_jws_input({"protected_header": {"alg": "Ed25519"}},
-                                    b"ak.recovery_policy_approval.signature.v1\n" + kat.jcs(core))
+    signing = refresh_jws_input({"protected_header": {"alg": "Ed25519"}},
+                                b"ak.recovery_policy_approval.signature.v1\n" + kat.jcs(core))
     signature = signing.decode().split(".")[0] + ".." + kat.b64u(authority.sign(signing))
     return dict(event=event, recovery_policy_approval=dict(core=core, signature=signature))
 
@@ -60,10 +61,10 @@ class PolicyPublicationTest(unittest.TestCase):
         submit = validator("authority-commit-operations", "#/$defs/self_submit_request_body")
         initial = publication()
         successor = publication(initial["event"]["payload"]["value"])
-        key = Ed25519PrivateKey.from_private_bytes(kat.SEED).public_key()
+        key = kat.b64u(Ed25519PrivateKey.from_private_bytes(kat.SEED).public_key().public_bytes_raw())
         for body in (initial, successor):
             event = body["event"]
-            verify_event(event, key)
+            verify_producer(event, key)
             envelope.validate(event)
             submit.validate(body)
             self.assertFalse(submit.is_valid({"event": event}))
@@ -85,8 +86,8 @@ class PolicyPublicationTest(unittest.TestCase):
             self.assertFalse(envelope.is_valid(changed["event"]), field)
             self.assertFalse(submit.is_valid(changed), field)
         del successor["event"]["payload"]["recovery_policy_certificate"]
-        with self.assertRaisesRegex(ValueError, "identity"):
-            verify_event(successor["event"], key)
+        with self.assertRaisesRegex(ValueError, "Event ID"):
+            verify_producer(successor["event"], key)
 
     def test_search_interval(self):
         search = validator("query", "#/$defs/search_request_body")

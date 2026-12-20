@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from cryptography.exceptions import InvalidSignature
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from tools.generators.lib.recovery_commit_kat import END, FIXTURE, admit, digest, issue_completion, make_completion_request, resign_receipt, specimen
 import tools.generators.lib.recovery_commit_kat as recovery_commit_kat
@@ -135,6 +136,28 @@ class RecoveryCommitKatTests(unittest.TestCase):
 
     def test_changed_signed_event(self):
         self.reject(lambda r: r['recovery_unit']['events'][1]['event']['payload'].update(authorized_device_generation=3))
+
+    def test_signed_receipt_cannot_wrap_jose_input_in_a_raw_event_signature(self):
+        kat = recovery_commit_kat
+        candidate = Ed25519PrivateKey.from_private_bytes(kat.SEED)
+        for index in range(2):
+            with self.subTest(slot=index):
+                receipt = copy.deepcopy(self.receipt)
+                event = receipt['recovery_unit']['events'][index]['event']
+                proof = event['producer_proof']
+                body = {k: v for k, v in event.items() if k not in ('event_id', 'producer_proof')}
+                binding = dict(context='ak.event_proof.v1', event_digest=digest(body),
+                               actor_id=event['actor_id'], verification_method=proof['verification_method'],
+                               created_at=proof['created_at'])
+                candidate.public_key().verify(kat.unb64(proof['signature']), kat.jcs(binding))
+                protected = kat.b64u(kat.jcs({'alg': 'Ed25519'}))
+                legacy = (protected + '.' + kat.b64u(kat.jcs(binding))).encode()
+                proof['signature'] = kat.b64u(candidate.sign(legacy))
+                resign_receipt(receipt)
+                ledger = {}
+                with self.assertRaises(InvalidSignature):
+                    admit(receipt, self.qualified, ledger)
+                self.assertEqual(ledger, {})
 
     def test_generic_approval_is_inapplicable_even_with_a_valid_receipt_signature(self):
         approvals = json.loads((FIXTURE.parent / 'approval-signature-kat-fixture.json').read_text(encoding='utf-8'))

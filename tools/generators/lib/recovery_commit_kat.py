@@ -17,7 +17,6 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from tools.generators.regenerate_crypto_signature_fixture import refresh_jws_input
 from tools.generators.lib.reference_json import jcs_text
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -132,8 +131,7 @@ def signed_event(kind, payload):
     body = {'kind': kind, 'scope_ref': STREAM, 'actor_id': ACTOR, 'created_at': T, 'payload': payload}
     event_digest = digest(body)
     binding = {'context': 'ak.event_proof.v1', 'event_digest': event_digest, 'actor_id': ACTOR, 'verification_method': VM, 'created_at': T}
-    signing = refresh_jws_input({'protected_header': {'alg': 'Ed25519'}}, jcs(binding))
-    proof = {'verification_method': VM, 'created_at': T, 'signature': b64u(Ed25519PrivateKey.from_private_bytes(SEED).sign(signing))}
+    proof = {'verification_method': VM, 'created_at': T, 'signature': b64u(Ed25519PrivateKey.from_private_bytes(SEED).sign(jcs(binding)))}
     return {**body, 'event_id': typed('event', body), 'producer_proof': proof}
 
 
@@ -163,11 +161,10 @@ def verify_event(event, public):
     if event['event_id'] != typed('event', body) or 'event_digest' in proof:
         raise ValueError('event_content_mismatch')
     binding = {'context': 'ak.event_proof.v1', 'event_digest': digest(body), 'actor_id': event['actor_id'], 'verification_method': proof['verification_method'], 'created_at': event['created_at']}
-    protected = b64u(jcs({'alg': 'Ed25519'}))
     signature = proof['signature']
     if 'jws' in proof or proof['verification_method'] != VM or proof['created_at'] != event['created_at']:
         raise ValueError('event_method_mismatch')
-    public.verify(unb64(signature), (protected + '.' + b64u(jcs(binding))).encode())
+    public.verify(unb64(signature), jcs(binding))
 
 
 def admit(receipt, qualified, ledger):
