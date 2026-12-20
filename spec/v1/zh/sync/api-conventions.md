@@ -550,7 +550,6 @@ HTTP/JSON binding 的 cursor cursor_kind 位置一致性如下：`cursor_kind=st
 ```json fragment
 {
   "<items_field>": [],
-  "next_cursor": "ak:cursor:...",
   "has_more": false
 }
 ```
@@ -558,11 +557,11 @@ HTTP/JSON binding 的 cursor cursor_kind 位置一致性如下：`cursor_kind=st
 - 优先使用资源复数名（`realms[]` / `strands[]` / `spaces[]` / `backups[]` / `notifications[]` / `messages[]` 等）；
 - 没有自然资源复数名时使用语义名：全文/混合实体搜索命中使用 `matches[]`，原始查询行使用 `rows[]`；
 - **MUST NOT** 使用 `results[]` 作为返回字段名，避免与 Rust `Result` 语义和 SDK 类型命名冲突；
-- **MUST NOT** 使用通用占位 `items[]`，也不得使用 `events[]` 作为非 Event 数组的字段名（device_messages 与 account subscribe `to_device` 的 `messages[]` 例外见 `ak.self.device_messages.read.list.v1` 与 `ak.self.account.stream.subscribe.v1`）。
+- **MUST NOT** 使用通用占位 `items[]`，也不得使用 `events[]` 作为非 Event 数组的字段名。设备消息列表和账号订阅 `to_device` 均使用 `deliveries[]`，其中可包含设备消息或 Welcome。
 
 **`next_cursor` / `has_more`** (normative)：
-- `next_cursor` 是 optional：缺省表示当前批次已经是末尾。
-- `has_more: boolean` MUST 出现：客户端 MUST 仅按 `has_more` 决定是否继续翻页；不得仅靠 `next_cursor` 是否存在做判断（实现可能在末尾仍返回 `next_cursor` 用作 long-poll resume token）。
+- `has_more: boolean` MUST 出现。客户端按 `has_more` 决定是否继续翻页，并校验它与续页游标一致。
+- `has_more` 为真时 MUST 携带非空 `next_cursor`，为假时 MUST 省略。设备消息和 Welcome 的 HTTP 收件页及账号订阅 `to_device` 均遵循此规则。非空末页仍须携带独立的 `acknowledgement_token`。长轮询或订阅恢复使用对应操作的恢复位置，不能借用末页的续页字段。
 
 本小节的三字段合同**不**适用于单 stream 扫描：`ak.self.committed_event.read.scan.v1` / `ak.peer.committed_event.read.scan.v1`
 既不返回 `next_cursor` 也不返回 `has_more`，字段集是 `stream_scan_response_body` 的 `{committed_events, truncated, readable_floor?}`
@@ -575,7 +574,7 @@ HTTP/JSON binding 的 cursor cursor_kind 位置一致性如下：`cursor_kind=st
 
 服务端 MAY 对 `limit` 设置上限。超过上限时 SHOULD 使用最大允许值或返回 `param_invalid`。
 
-四个本人列表统一使用条数与字节双界：sidecars 默认 50／最大 100；account-data、read-cursors、consent/results 默认 100／最大 200。**显式分页例外**：仅上述四类专有本人列表收窄为“有且仅有下一页才带 `next_cursor`”（末页省略 `next_cursor`，`has_more` 等价于 `next_cursor` 存在）；其余一般分页列表仍遵循上文规则（末页允许携带 resume cursor，客户端按 `has_more` 判定）。排序分别为 realm_id、key、二元组（realm_id 原始 UTF-8，完整 read_scope 的 RFC 8785 JCS UTF-8，按分量依次比较，track_name 缺省不补值且不重复比较，同键唯一，续页从最后完整键之后开始）、完整 peer ActorId 的 canonical JSON，均按无符号 UTF-8 字节升序。首次读取固定一致 cut；cursor 绑定完整账号／设备授权实例、operation、含 limit 的完整查询与该 cut。每页仍复核当前披露授权，不能拼接新 cut 的条目或值；cut 过期／丢失返回 cursor_expired，由客户端明确从首页重读。完整 canonical 页含 cursor 不超过 8 MiB。首版无 key_prefix。AccountSubscribe 基线完整性继续按其独立同步合同核验，分页不替代基线屏障。逐通知归档键和离散状态保持原语义，不能用数量门槛或时间水位顺带归档未处理项。
+四个本人列表统一使用条数与字节双界：sidecars 默认 50／最大 100；account-data、read-cursors、consent/results 默认 100／最大 200。四类本人列表也须在末页省略 `next_cursor`。排序分别为 realm_id、key、二元组（realm_id 原始 UTF-8，完整 read_scope 的 RFC 8785 JCS UTF-8，按分量依次比较，track_name 缺省不补值且不重复比较，同键唯一，续页从最后完整键之后开始）、完整 peer ActorId 的 canonical JSON，均按无符号 UTF-8 字节升序。首次读取固定一致 cut；cursor 绑定完整账号／设备授权实例、operation、含 limit 的完整查询与该 cut。每页仍复核当前披露授权，不能拼接新 cut 的条目或值；cut 过期／丢失返回 cursor_expired，由客户端明确从首页重读。完整 canonical 页含 cursor 不超过 8 MiB。首版无 key_prefix。AccountSubscribe 基线完整性继续按其独立同步合同核验，分页不替代基线屏障。逐通知归档键和离散状态保持原语义，不能用数量门槛或时间水位顺带归档未处理项。
 
 **有唯一重建来源的受限线路投影（normative）**：除上述四类列表分页收窄外，v1 仅在存在唯一确定重建来源时精简以下线路投影（不得扩至独立签名、账户落后错误关联、Sidecar 受众原件或独立 current 来源坐标）：
 1. Space/Strand 与本人已读页：仅在页面父键固定时省略子项 `realm_id` 或本人 `actor_id`，保留胜出设备、独立 marker、关系与可见性（未披露关系不表示无人负责）；
