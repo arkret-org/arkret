@@ -1,5 +1,5 @@
 {
-  "generated_by": "tools/generators/generate_contact_current_fixture.py",
+  "generated_by": "generate_contact_current_fixture",
   "spec_anchor": "spec/v1/zh/identity/contact-and-direct-conversation.md",
   "covers_vectors": [
     "ak.vector.contact.current_state.v1"
@@ -10,8 +10,7 @@
   ],
   "description": "Deterministic Ed25519 source current, closed-shape negatives and executable reference transitions. Event refs and lifecycle rows are synthetic conformance inputs, not verified native identity, live HTTP/PG admission, or complete holder-Event proofs.",
   "runner": {
-    "kind": "json_schema_and_semantic_cases",
-    "command": "python -B -m unittest tools.checks.check_contact_current_contract"
+    "kind": "json_schema_and_semantic_cases"
   },
   "source_public_key_b64u": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
   "signed_current": {

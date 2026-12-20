@@ -27,8 +27,10 @@ REQUEST = 'schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_re
 OUTCOME = 'schemas/keypackage-operations.schema.json#/$defs/peer_keypackages_claim_command_response_body'
 
 
-def jcs(value):
-    return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()
+if __package__:
+    from tools.generators.lib.reference_json import jcs_bytes as jcs
+else:
+    from lib.reference_json import jcs_bytes as jcs
 
 
 def b64(value):
@@ -192,8 +194,8 @@ def build():
     wrong_target['signature'] = signature
     return {
          'operation_id': OP,
-        'runner': {'kind': 'json_schema_and_semantic_cases', 'command': 'python -B -m unittest tools.checks.check_mimi_key_material_claim_contract'},
-        'generated_by': 'tools/generators/generate_mimi_key_material_fixture.py',
+        'runner': {'kind': 'json_schema_and_semantic_cases'},
+        'generated_by': 'generate_mimi_key_material_fixture',
         'description': 'Native closed carriers, real participant/receipt Ed25519 signatures and adapter boundary mutations. Authority facts are synthetic inputs; this fixture is not live provider, MLS processing, database atomicity or product acceptance evidence.',
         'machine_contracts': [REQUEST, OUTCOME],
         'participant_public_key': b64(participant.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)),

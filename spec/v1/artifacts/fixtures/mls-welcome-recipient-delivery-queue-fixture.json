@@ -21,9 +21,9 @@
           "id": "restore_deferred_original",
           "requirement": "Deferred queue material survives expiry and restart and becomes deliverable to the original authorized endpoint.",
           "evidence": [
-            "/cases/8/steps/2",
-            "/cases/8/steps/5",
-            "/cases/8/steps/6"
+            "/cases/@name=bound_welcome_survives_expiry_offline_restart/steps/@action=content_expiry",
+            "/cases/@name=bound_welcome_survives_expiry_offline_restart/steps/@action=read",
+            "/cases/@name=bound_welcome_survives_expiry_offline_restart/steps/@action=ack"
           ]
         }
       ]

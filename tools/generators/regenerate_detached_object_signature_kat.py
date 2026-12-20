@@ -54,16 +54,7 @@ def b64u(value: bytes) -> str:
     return base64.urlsafe_b64encode(value).rstrip(b"=").decode("ascii")
 
 
-def jcs(value: object) -> bytes:
-    """RFC 8785 bytes for this fixture's string/integer/boolean/null domain."""
-
-    return json.dumps(
-        value,
-        ensure_ascii=False,
-        allow_nan=False,
-        separators=(",", ":"),
-        sort_keys=True,
-    ).encode("utf-8")
+from tools.generators.lib.reference_json import jcs_bytes as jcs
 
 
 def public_key(seed: bytes) -> str:
@@ -579,6 +570,7 @@ def build_fixture() -> dict:
     ]
     return {
 
+        "generated_by": "regenerate_detached_object_signature_kat",
         "runner": {
             "kind": "named_suite",
             "entrypoint": "ak.suite.detached_object_signature_transcripts.v1",
@@ -596,19 +588,19 @@ def build_fixture() -> dict:
                         "id": "welcome_unsigned_projection_is_complete_and_digest_is_recomputed",
                         "requirement": "The Welcome verifier removes only producer_proof, canonicalizes the complete remaining closed host object, and compares its independently recomputed SHA-256 digest before trusting the signature.",
                         "evidence": [
-                            "/cases/5/unsigned_projection",
-                            "/cases/5/expected_signed_digest",
+                            "/cases/@case_id=mls_welcome_delivery/unsigned_projection",
+                            "/cases/@case_id=mls_welcome_delivery/expected_signed_digest",
                         ],
                     },
                     {
                         "id": "welcome_context_prefix_and_envelope_are_byte_exact",
                         "requirement": "The exact context plus one LF prefixes the RFC 8785 JCS five-member envelope, and Ed25519 verifies over those reconstructed bytes.",
-                        "evidence": ["/cases/5/prefix_bytes_hex", "/cases/5/signature_input_hex"],
+                        "evidence": ["/cases/@case_id=mls_welcome_delivery/prefix_bytes_hex", "/cases/@case_id=mls_welcome_delivery/signature_input_hex"],
                     },
                     {
                         "id": "welcome_signer_is_the_exact_commit_producer",
                         "requirement": "The structured authority basis binds commit_event_id to the winning Commit Event's exact producer actor, verified method and public key rather than a governance, recipient or claim-service key.",
-                        "evidence": ["/cases/5/authority_basis"],
+                        "evidence": ["/cases/@case_id=mls_welcome_delivery/authority_basis"],
                     },
                 ],
             }

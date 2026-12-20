@@ -112,72 +112,72 @@
       "id": "remote_welcome_intent",
       "requirement": "Inside the Commit acceptance transaction the governance Station queues a hosted recipient's Welcome locally and writes every other Welcome into the committed-replication intent of that recipient's routing service: exactly that service's recipients, in submission order, and no welcomes member for a target that hosts none.",
       "accept": [
-        "/cases/1/variants/0",
-        "/cases/1/variants/1",
-        "/cases/2/variants/1"
+        "/cases/@case_id=governance_routes_remote_welcomes_into_their_intents/variants/@variant_id=add_local_and_remote_recipients",
+        "/cases/@case_id=governance_routes_remote_welcomes_into_their_intents/variants/@variant_id=add_remote_recipients_only",
+        "/cases/@case_id=recipient_station_outside_the_target_set/variants/@variant_id=same_commit_without_that_recipient"
       ],
       "reject": [
-        "/cases/2/variants/0"
+        "/cases/@case_id=recipient_station_outside_the_target_set/variants/@variant_id=welcome_for_a_station_that_is_no_target"
       ]
     },
     {
       "id": "target_set_closure",
       "requirement": "A Welcome whose recipient's routing service is not a committed-replication target of the Commit refuses the whole submission with a bare failed_precondition and zero writes.",
       "accept": [
-        "/cases/2/variants/1"
+        "/cases/@case_id=recipient_station_outside_the_target_set/variants/@variant_id=same_commit_without_that_recipient"
       ],
       "reject": [
-        "/cases/2/variants/0"
+        "/cases/@case_id=recipient_station_outside_the_target_set/variants/@variant_id=welcome_for_a_station_that_is_no_target"
       ]
     },
     {
       "id": "welcomes_only_on_mls_commit",
       "requirement": "welcomes is allowed only on an ak.mls.commit item and is never empty; any other item carrying it is schema_violation and nothing is stored.",
       "accept": [
-        "/cases/3/variants/0"
+        "/cases/@case_id=welcomes_ride_only_an_mls_commit_item/variants/@variant_id=mls_commit_item_with_its_welcomes"
       ],
       "reject": [
-        "/cases/3/variants/1",
-        "/cases/3/variants/2"
+        "/cases/@case_id=welcomes_ride_only_an_mls_commit_item/variants/@variant_id=member_state_item_with_welcomes",
+        "/cases/@case_id=welcomes_ride_only_an_mls_commit_item/variants/@variant_id=mls_commit_item_with_empty_welcomes"
       ]
     },
     {
       "id": "destination_reverification",
       "requirement": "The destination re-verifies each Welcome's claim against its own ledger and queues each passing Welcome, with its claim binding, in the same replica transaction as the Commit; a Welcome whose claim is absent, expired, consumed, bound to another Welcome or names another endpoint is never queued, and the Commit replica is stored all the same.",
       "accept": [
-        "/cases/4/variants/0/expected/welcome_decisions/bob",
-        "/cases/4/variants/0/expected/welcome_decisions/carol"
+        "/cases/@case_id=destination_reverifies_each_claim_in_the_replica_transaction/variants/@variant_id=both_claims_live/expected/welcome_decisions/bob",
+        "/cases/@case_id=destination_reverifies_each_claim_in_the_replica_transaction/variants/@variant_id=both_claims_live/expected/welcome_decisions/carol"
       ],
       "reject": [
-        "/cases/4/variants/1/expected/welcome_decisions/carol",
-        "/cases/4/variants/2/expected/welcome_decisions/carol",
-        "/cases/4/variants/3/expected/welcome_decisions/carol",
-        "/cases/4/variants/4/expected/welcome_decisions/carol",
-        "/cases/4/variants/5/expected/welcome_decisions/carol",
-        "/cases/4/variants/6/expected/welcome_decisions/bob"
+        "/cases/@case_id=destination_reverifies_each_claim_in_the_replica_transaction/variants/@variant_id=claim_absent_from_the_destination_ledger/expected/welcome_decisions/carol",
+        "/cases/@case_id=destination_reverifies_each_claim_in_the_replica_transaction/variants/@variant_id=claim_expired/expected/welcome_decisions/carol",
+        "/cases/@case_id=destination_reverifies_each_claim_in_the_replica_transaction/variants/@variant_id=claim_already_consumed/expected/welcome_decisions/carol",
+        "/cases/@case_id=destination_reverifies_each_claim_in_the_replica_transaction/variants/@variant_id=claim_bound_to_another_welcome/expected/welcome_decisions/carol",
+        "/cases/@case_id=destination_reverifies_each_claim_in_the_replica_transaction/variants/@variant_id=claim_names_another_endpoint/expected/welcome_decisions/carol",
+        "/cases/@case_id=destination_reverifies_each_claim_in_the_replica_transaction/variants/@variant_id=no_welcome_passes/expected/welcome_decisions/bob"
       ]
     },
     {
       "id": "scan_replay_fills_welcomes",
       "requirement": "A replay of an item whose Commit is already held through scan or an earlier attempt returns duplicate and queues, in one transaction, each Welcome not queued yet that passes re-verification; a Welcome that fails stays unqueued and a further replay queues nothing.",
       "accept": [
-        "/cases/5/variants/1/expected/welcome_decisions/bob",
-        "/cases/5/variants/2",
-        "/cases/4/variants/7/expected/welcome_decisions/carol"
+        "/cases/@case_id=replay_after_scan_queues_the_missing_welcomes/variants/@variant_id=item_replay_queues_the_welcomes/expected/welcome_decisions/bob",
+        "/cases/@case_id=replay_after_scan_queues_the_missing_welcomes/variants/@variant_id=second_replay_queues_nothing",
+        "/cases/@case_id=destination_reverifies_each_claim_in_the_replica_transaction/variants/@variant_id=replica_after_expiry_original_winner/expected/welcome_decisions/carol"
       ],
       "reject": [
-        "/cases/5/variants/1/expected/welcome_decisions/carol"
+        "/cases/@case_id=replay_after_scan_queues_the_missing_welcomes/variants/@variant_id=item_replay_queues_the_welcomes/expected/welcome_decisions/carol"
       ]
     },
     {
       "id": "capacity_and_ack_only",
       "requirement": "A replicated Welcome counts toward its endpoint queue capacity but is never refused by it, unlike a first admission at capacity, and leaves the queue only through ACK.",
       "accept": [
-        "/cases/6/variants/1",
-        "/cases/6/variants/2"
+        "/cases/@case_id=replicated_welcomes_count_toward_but_are_not_refused_by_capacity/variants/@variant_id=replicated_welcome_at_capacity",
+        "/cases/@case_id=replicated_welcomes_count_toward_but_are_not_refused_by_capacity/variants/@variant_id=only_ack_removes_the_replicated_welcome"
       ],
       "reject": [
-        "/cases/6/variants/0"
+        "/cases/@case_id=replicated_welcomes_count_toward_but_are_not_refused_by_capacity/variants/@variant_id=local_first_admission_at_capacity"
       ]
     }
   ],
@@ -509,11 +509,11 @@
   ],
   "cases": [
     {
-      "name": "immutable_genesis_ref_on_later_add_replication",
+      "case_id": "immutable_genesis_ref_on_later_add_replication",
       "given": "Station X has accepted one Genesis and two subsequent Commits for the same effective scope and MLS group; the latest Commit adds bob at Station Y, whose since_join replica has no readable Genesis Event or earlier group current; the source-signed peer body is the exact durable outbox row",
       "variants": [
         {
-          "name": "later_epoch_signed_ref_installs_attestation",
+          "variant_id": "later_epoch_signed_ref_installs_attestation",
           "station": "member_y",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
@@ -541,7 +541,7 @@
           }
         },
         {
-          "name": "wrong_genesis_ref_conflicts_with_held_group",
+          "variant_id": "wrong_genesis_ref_conflicts_with_held_group",
           "station": "member_y",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
@@ -565,7 +565,7 @@
           }
         },
         {
-          "name": "replay_changes_genesis_ref",
+          "variant_id": "replay_changes_genesis_ref",
           "station": "member_y",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
@@ -591,11 +591,11 @@
       ]
     },
     {
-      "name": "governance_routes_remote_welcomes_into_their_intents",
+      "case_id": "governance_routes_remote_welcomes_into_their_intents",
       "given": "alice, erin (Station X), bob and carol (Station Y), dave (Station Z) and grace (Station V) are current joined members; frank on Station W is not; every added endpoint holds one live claim at its own Account Station",
       "variants": [
         {
-          "name": "add_local_and_remote_recipients",
+          "variant_id": "add_local_and_remote_recipients",
           "station": "governance",
           "operation_id": "ak.self.events.command.submit.v1",
           "submission": "mls_commit",
@@ -629,7 +629,7 @@
           }
         },
         {
-          "name": "add_remote_recipients_only",
+          "variant_id": "add_remote_recipients_only",
           "station": "governance",
           "operation_id": "ak.self.events.command.submit.v1",
           "submission": "mls_commit",
@@ -657,11 +657,11 @@
       ]
     },
     {
-      "name": "recipient_station_outside_the_target_set",
+      "case_id": "recipient_station_outside_the_target_set",
       "given": "the same Realm; Station W hosts no joined member, so it is no committed-replication target of the Commit",
       "variants": [
         {
-          "name": "welcome_for_a_station_that_is_no_target",
+          "variant_id": "welcome_for_a_station_that_is_no_target",
           "station": "governance",
           "operation_id": "ak.self.events.command.submit.v1",
           "submission": "mls_commit",
@@ -681,7 +681,7 @@
           }
         },
         {
-          "name": "same_commit_without_that_recipient",
+          "variant_id": "same_commit_without_that_recipient",
           "station": "governance",
           "operation_id": "ak.self.events.command.submit.v1",
           "submission": "mls_commit",
@@ -707,11 +707,11 @@
       ]
     },
     {
-      "name": "welcomes_ride_only_an_mls_commit_item",
+      "case_id": "welcomes_ride_only_an_mls_commit_item",
       "given": "Station Y receives one committed_replication item from Station X; bob's and carol's claims are live in Y's ledger",
       "variants": [
         {
-          "name": "mls_commit_item_with_its_welcomes",
+          "variant_id": "mls_commit_item_with_its_welcomes",
           "station": "member_y",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
@@ -748,7 +748,7 @@
           }
         },
         {
-          "name": "member_state_item_with_welcomes",
+          "variant_id": "member_state_item_with_welcomes",
           "station": "member_y",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
@@ -769,7 +769,7 @@
           }
         },
         {
-          "name": "mls_commit_item_with_empty_welcomes",
+          "variant_id": "mls_commit_item_with_empty_welcomes",
           "station": "member_y",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
@@ -790,11 +790,11 @@
       ]
     },
     {
-      "name": "destination_reverifies_each_claim_in_the_replica_transaction",
+      "case_id": "destination_reverifies_each_claim_in_the_replica_transaction",
       "given": "each variant starts from a Station Y that holds no replica of the Commit; bob and carol are joined; the item carries bob's and carol's Welcomes",
       "variants": [
         {
-          "name": "both_claims_live",
+          "variant_id": "both_claims_live",
           "station": "member_y",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
@@ -831,7 +831,7 @@
           }
         },
         {
-          "name": "claim_absent_from_the_destination_ledger",
+          "variant_id": "claim_absent_from_the_destination_ledger",
           "station": "member_y",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
@@ -866,7 +866,7 @@
           }
         },
         {
-          "name": "claim_expired",
+          "variant_id": "claim_expired",
           "station": "member_y",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
@@ -902,7 +902,7 @@
           "committed_at_equals_expiry": true
         },
         {
-          "name": "claim_already_consumed",
+          "variant_id": "claim_already_consumed",
           "station": "member_y",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
@@ -937,7 +937,7 @@
           }
         },
         {
-          "name": "claim_bound_to_another_welcome",
+          "variant_id": "claim_bound_to_another_welcome",
           "station": "member_y",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
@@ -972,7 +972,7 @@
           }
         },
         {
-          "name": "claim_names_another_endpoint",
+          "variant_id": "claim_names_another_endpoint",
           "station": "member_y",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
@@ -1007,7 +1007,7 @@
           }
         },
         {
-          "name": "no_welcome_passes",
+          "variant_id": "no_welcome_passes",
           "station": "member_y",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
@@ -1038,7 +1038,7 @@
           }
         },
         {
-          "name": "replica_after_expiry_original_winner",
+          "variant_id": "replica_after_expiry_original_winner",
           "station": "member_y",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
@@ -1081,11 +1081,11 @@
       ]
     },
     {
-      "name": "replay_after_scan_queues_the_missing_welcomes",
+      "case_id": "replay_after_scan_queues_the_missing_welcomes",
       "given": "Station Y first stores the exact Commit through ak.peer.committed_event.read.scan.v1, which carries no Welcome; bob's claim is live and carol's has expired",
       "variants": [
         {
-          "name": "commit_held_through_scan",
+          "variant_id": "commit_held_through_scan",
           "station": "member_y",
           "operation_id": "ak.peer.committed_event.read.scan.v1",
           "claims": {
@@ -1100,7 +1100,7 @@
           }
         },
         {
-          "name": "item_replay_queues_the_welcomes",
+          "variant_id": "item_replay_queues_the_welcomes",
           "station": "member_y",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
@@ -1131,7 +1131,7 @@
           }
         },
         {
-          "name": "second_replay_queues_nothing",
+          "variant_id": "second_replay_queues_nothing",
           "station": "member_y",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
@@ -1164,11 +1164,11 @@
       ]
     },
     {
-      "name": "replicated_welcomes_count_toward_but_are_not_refused_by_capacity",
+      "case_id": "replicated_welcomes_count_toward_but_are_not_refused_by_capacity",
       "given": "the endpoint queue capacity is 2 and each recipient endpoint already holds 2 unacknowledged deliveries",
       "variants": [
         {
-          "name": "local_first_admission_at_capacity",
+          "variant_id": "local_first_admission_at_capacity",
           "station": "governance",
           "operation_id": "ak.self.events.command.submit.v1",
           "submission": "mls_commit",
@@ -1189,7 +1189,7 @@
           }
         },
         {
-          "name": "replicated_welcome_at_capacity",
+          "variant_id": "replicated_welcome_at_capacity",
           "station": "member_y",
           "operation_id": "ak.peer.events.command.submit.v1",
           "submission_kind": "committed_replication",
@@ -1225,7 +1225,7 @@
           }
         },
         {
-          "name": "only_ack_removes_the_replicated_welcome",
+          "variant_id": "only_ack_removes_the_replicated_welcome",
           "station": "member_y",
           "operation_id": "ak.self.device_messages.command.ack.v1",
           "ack_through": "bob",
@@ -1249,8 +1249,8 @@
           "id": "timely_governance_acceptance",
           "requirement": "An offline endpoint can receive a delayed winning replication. A late first Add does not acquire a Welcome binding.",
           "evidence": [
-            "/cases/4/variants/2",
-            "/cases/4/variants/7"
+            "/cases/@case_id=destination_reverifies_each_claim_in_the_replica_transaction/variants/@variant_id=claim_expired",
+            "/cases/@case_id=destination_reverifies_each_claim_in_the_replica_transaction/variants/@variant_id=replica_after_expiry_original_winner"
           ]
         }
       ]

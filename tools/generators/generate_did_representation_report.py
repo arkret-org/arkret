@@ -212,7 +212,7 @@ def build_report() -> dict[str, Any]:
         )
     return {
 
-        "generated_by": "tools/generators/generate_did_representation_report.py",
+        "generated_by": "generate_did_representation_report",
         "profiles": ["did_core_id", "did", "did_url", "account_id", "actor_id", "realm_actor_id"],
         "multi_representation_fields": multi_representation_entries,
         "entries": entries,

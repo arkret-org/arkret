@@ -6,7 +6,6 @@ import json
 import unicodedata
 from datetime import datetime
 
-from tools.generators.lib.reference_json import jcs_text
 from tools.generators.lib.mls_scope import canonical_mls_group_id
 
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
@@ -20,8 +19,7 @@ SCHEME = "ak.encryption.epoch_content_aead.v1"
 STRATEGY = "ak.encryption_backup.epoch_content_roots.v1"
 
 
-def jcs(value):
-    return jcs_text(value).encode("utf-8")
+from tools.generators.lib.reference_json import jcs_bytes as jcs
 
 
 def b64(value):

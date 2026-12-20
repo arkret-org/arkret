@@ -57,11 +57,11 @@ def build() -> dict:
         rows.append({'name':'opaque_'+reason,'rule':'disclosure','input':{'reason':reason,'disclosable_fact':False},'expected':{'status':'deferred','material':None}})
     for name,choice,next_choice,expected in [('glare_to_normal','glare','normal',False),('glare_to_reject','glare','reject',False),('glare_exact_retry','glare','glare',True),('normal_to_glare','normal','glare',False)]:
         rows.append({'name':name,'rule':'consume','input':{'choice':choice,'next_choice':next_choice},'expected':expected})
-    return {'generated_by':'tools/generators/generate_contact_current_fixture.py','spec_anchor':'spec/v1/zh/identity/contact-and-direct-conversation.md',
+    return {'generated_by':'generate_contact_current_fixture','spec_anchor':'spec/v1/zh/identity/contact-and-direct-conversation.md',
         'covers_vectors':['ak.vector.contact.current_state.v1'],
         'source_refs':['spec/v1/artifacts/schemas/contact-operations.schema.json','spec/v1/zh/identity/contact-and-direct-conversation.md'],
         'description':'Deterministic Ed25519 source current, closed-shape negatives and executable reference transitions. Event refs and lifecycle rows are synthetic conformance inputs, not verified native identity, live HTTP/PG admission, or complete holder-Event proofs.',
-        'runner':{'kind':'json_schema_and_semantic_cases','command':'python -B -m unittest tools.checks.check_contact_current_contract'},
+        'runner':{'kind':'json_schema_and_semantic_cases'},
         'source_public_key_b64u':TEST_PUBLIC_KEY,
         'signed_current':proof,'canonical_unsigned':canonical_json({k:v for k,v in proof.items() if k!='signature'}),
         'expected_signed_digest':digest(proof),'schema_validation_cases':cases,'decision_cases':rows}

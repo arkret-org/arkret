@@ -3,7 +3,7 @@
     "kind": "named_suite",
     "entrypoint": "ak.suite.crypto.content_history.v1"
   },
-  "generated_by": "python -m tools.generators.generate_content_history_fixture",
+  "generated_by": "generate_content_history_fixture",
   "description": "RFC9420 exporter/ExpandWithLabel, original-byte Ed25519 and AES-GCM KAT. Signature is the explicitly stated primitive transcript, not an accepted Arkret Event or native authority proof. No product or storage durability claim.",
   "covers_vectors": [
     "ak.vector.crypto.content_history.v1"

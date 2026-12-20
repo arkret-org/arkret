@@ -37,8 +37,10 @@ ES256 = "ak.vector.encoding.crypto.es256_detached_jws.v1"
 MLDSA65 = "ak.vector.encoding.crypto.mldsa65_raw_detached_signature.v1"
 
 
-def canonical(value: object) -> bytes:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
+if __package__:
+    from tools.generators.lib.reference_json import jcs_bytes as canonical
+else:
+    from lib.reference_json import jcs_bytes as canonical
 
 
 def b64u(value: bytes) -> str:

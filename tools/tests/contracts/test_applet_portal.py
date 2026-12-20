@@ -40,7 +40,7 @@ class PortalContracts(unittest.TestCase):
 
     def test_portal_envelope_has_exact_signed_channel(self):
         events = document("fixtures/event-acceptance-fixture.json")["event_cases"]
-        event = next(row["input"] for row in events if row["name"] == "strand_create")
+        event = next(row["input"] for row in events if row["case_id"] == "strand_create")
         origin = {"protocol": "slack", "instance_id": "T1", "location_id": "C1"}
         event.update(applet_id="ak:applet:01904100-0000-7000-8000-bbbbbbbbbbbb",
                      authorization_ref="ak:grant:AdIAmf-J5rIPxEomGXwJblJdhNg-TllVN8uRTI85EUIM",

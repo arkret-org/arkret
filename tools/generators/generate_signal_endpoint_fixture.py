@@ -81,7 +81,7 @@ def build(source):
     aad1 = jcs({"sender_actor_id": phone["actor_id"], "sender_device_id": phone["endpoint"]["device_id"]})
     aad2 = jcs({"sender_actor_id": laptop["actor_id"], "sender_device_id": laptop["endpoint"]["device_id"]})
     result["signal_endpoint_contract"] = {
-        "generated_by": "python -m tools.generators.generate_signal_endpoint_fixture",
+        "generated_by": "generate_signal_endpoint_fixture",
         "context_schema_ref": "schemas/content-encryption.schema.json#/$defs/endpoint",
         "authority_boundary": "Verified native endpoint and accepted MLS leaf provenance are test inputs; this fixture does not establish real Station admission, production persistence or deployment exploitability.",
         "domains": rows,

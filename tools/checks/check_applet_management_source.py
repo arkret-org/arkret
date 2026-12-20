@@ -5,6 +5,8 @@ import copy
 import hashlib
 import json
 import unittest
+import re
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Lock
@@ -29,6 +31,12 @@ class Ledger:
     """Reference transaction and immutable intent fence, independent of storage code."""
     def __init__(self,intent,basis):
         self.governor='G0';self.outcomes={}
+        self.source_response_body = None
+        self.required = ('a', 'b')
+        self.consumed = []
+        self.current = {f"realm_actor_{k}": 0 for k in (
+            "identity", "control", "manager", "status", "device_generation", "recovery"
+        )}
         self.intent,self.basis=copy.deepcopy(intent),copy.deepcopy(basis)
         self.status='pending';self.effects=0;self.quota=0;self.ttl=1000;self.source_time=0;self.lock=Lock()
     def refresh(self,intent,source_time):
@@ -47,10 +55,13 @@ class Ledger:
             if now>=self.ttl or self.status=='denied':
                 self.status='denied'
                 return 'failed_precondition' if direct else 'denied'
-            if basis!=self.basis or actor in forbidden or votes!=('a','b') or crash:return False
+            if basis!=self.basis or actor in forbidden or votes!=self.required or crash:return False
             self.status='accepted'
             self.effects+=1
             self.quota+=1
+            self.consumed.extend(votes)
+            for key in self.current:
+                self.current[key] += 1
             self.votes=votes
             self.commit=(self.governor, now)
             self.outcomes[votes]=self.commit
@@ -280,8 +291,11 @@ class AppletManagementSourceTests(unittest.TestCase):
         # storage once-effect or current-key/DID qualification assertion.
 
     def test_fixture_reconstruction_and_closed_coverage(self):
-        self.assertEqual(self.f,build())
-        self.assertEqual({c['acceptance_id'] for c in self.f['cases']},{'MR-'+str(i) for i in range(1,10)}|{'CR-'+str(i) for i in range(1,13)}|{f'V-1609-{i:02}' for i in range(1,11)})
+        expected = build()
+        self.assertEqual(index_cases(self.f), index_cases(expected))
+        for field in self.f.keys() | expected.keys():
+            if field != "cases":
+                self.assertEqual(self.f[field], expected[field])
     def test_actual_signature_bytes_domains_and_every_host_member_mutation(self):
         key=bytes.fromhex(self.f['test_key']['public_key_hex'])
         for kat in self.f['signature_kats']:
@@ -364,106 +378,188 @@ class AppletManagementSourceTests(unittest.TestCase):
         # New creation still demands the current tenure equal the frozen intent.
         new_allowed=lambda c:c['command']=='configure' and c['governance_generation']==c['intent']['governance_generation'] and c['governance_station_id']==c['intent']['governance_station_id']
         self.assertFalse(new_allowed(command));command['command']='configure';self.assertFalse(new_allowed(command))
-    def run_model(self,name):
-        l=Ledger({'candidate':'join-a','subject':'bot-a'},{'epoch':1,'revision':2});c=Configuration()
-        if name=='foreign_review':
-            self.assertEqual(l.effects,0);self.assertTrue(l.admit(l.basis,forbidden={'C','device','bot'}));self.assertEqual(l.effects,1)
-        elif name=='local_and_split':
-            for route in ['same_governor','after_complete_handoff']:
-                self.assertEqual(gate('allow',True,True),'accepted',route)
-            self.assertEqual(gate('allow',False,True),'denied')
-        elif name=='wrong_binding':
-            self.assertEqual(gate('allow',False,True),'denied');self.assertEqual(l.effects,0)
-        elif name=='refresh_same_intent':
-            ttl=l.ttl;self.assertEqual(l.refresh(l.intent,100),'pending');self.assertEqual(l.ttl,ttl);self.assertEqual(l.refresh({'candidate':'other'},101),'duplicate_conflict')
-        elif name=='binding_change':
-            self.assertFalse(l.admit({'epoch':2}));self.assertEqual(l.effects,0)
-        elif name=='visibility_and_self_review':
-            self.assertEqual(l.status_for('other','C'),'not_found');self.assertEqual(l.status_for('C','C',False),'not_found');self.assertFalse(l.admit(l.basis,actor='C',forbidden={'C'}))
-        elif name=='atomic_recovery':
-            self.assertFalse(l.admit(l.basis,crash=True));self.assertEqual((l.effects,l.quota),(0,0))
-            with ThreadPoolExecutor(max_workers=4) as pool:self.assertTrue(all(pool.map(lambda _:l.admit(l.basis),range(20))))
-            self.assertEqual((l.effects,l.quota),(1,1));restored=copy.deepcopy((l.intent,l.basis,l.status,l.effects));self.assertEqual(restored[-2:],('accepted',1))
-        elif name=='last_millisecond':
-            self.assertEqual(l.admit(l.basis,l.ttl-1),('G0',999))
-            self.assertEqual((l.effects,l.quota,l.votes),(1,1,('a','b')))
-        elif name in ('expired','expiry_race'):
-            for t in (1000,1001):
-                slot=Ledger(l.intent,l.basis)
-                self.assertEqual(slot.refresh(l.intent,999),'pending')
-                self.assertEqual(slot.admit(l.basis,t),'denied')
-                self.assertEqual(slot.restore('G0').admit(l.basis,999),'denied')
-                self.assertEqual(slot.admit(l.basis,t,direct=True),'failed_precondition')
-                self.assertEqual((slot.effects,slot.quota,slot.outcomes),(0,0,{}))
-        elif name=='long_window':
-            l.ttl=7200000
-            self.assertTrue(l.admit(l.basis,1800000))
-        elif name in ('handoff','cold_restart','governor_transfer'):
-            station='G0' if name=='cold_restart' else 'G1'
-            self.assertEqual(l.restore(station).admit(l.basis,1000),'denied')
-            commit=l.admit(l.basis)
-            restored=l.restore(station)
-            self.assertEqual(restored.admit({},1001,votes=()),commit)
-            self.assertEqual((restored.effects,restored.quota),(1,1))
-        elif name=='concurrent_replay':
-            commit=l.admit(l.basis)
-            with ThreadPoolExecutor(max_workers=4) as pool:
-                self.assertEqual(list(pool.map(lambda _:l.admit({},1001),range(12))),[commit]*12)
-            self.assertEqual((l.effects,l.quota),(1,1))
-        elif name=='changed_wrapper':
-            commit=l.admit(l.basis)
-            self.assertEqual(l.admit({},1001,votes=('fake',)),'invalid_approval')
-            self.assertEqual(l.outcomes,{('a','b'):commit})
-        elif name=='key_conflict':
-            for state in ('pending','accepted','denied','cancelled'):
-                l.status=state
-                for now in (999,1001):
-                    self.assertEqual(l.admit(l.basis,now,intent={'candidate':'changed'}),'duplicate_conflict')
-                    self.assertEqual((l.status,l.effects,l.quota),(state,0,0))
-        elif name=='disclosure':
-            l.admit(l.basis)
-            self.assertEqual(l.admit({},authenticated=False),'unauthorized')
-            self.assertEqual(l.admit({},visible=False),'capability_denied')
-            self.assertEqual(l.status_for('other','C'),'not_found')
-        elif name=='private_audit':
-            private={'source':'private-originals','outcome':'accepted'};public={'event_id':'original','signer_fact':'minimum'};self.assertTrue(set(private).isdisjoint(public));self.assertNotIn('source',public)
-        elif name=='automatic_ghost':
-            for i in range(20):self.assertEqual(gate('allow',True,True),'accepted')
-            self.assertEqual(gate('deny',True,True),'denied');self.assertEqual(gate('require_review',True,True),'pending')
-        elif name=='admin_configuration':
-            self.assertEqual(c.configure('cmd',{'actor':'admin','scope':'B'})[1],'created');self.assertEqual(gate('allow',True,True),'accepted');self.assertEqual(l.effects,0)
-        elif name=='source_permission':
-            self.assertEqual(c.configure('cmd',{},source_allowed=False),'source_denied');self.assertEqual(c.source_count,0)
-        elif name=='configuration_retry':
-            first=c.configure('cmd',{'intent':'same'});self.assertEqual(c.configure('cmd',{'intent':'same'}),first);self.assertEqual(c.source_count,1);self.assertEqual(c.configure('cmd',{'intent':'different'}),'duplicate_conflict')
-        elif name=='created_not_admitted':
-            c.configure('cmd',{});self.assertEqual(gate('deny',True,True),'denied');self.assertEqual((c.source_count,c.admissions),(1,0))
-        elif name=='actual_candidate':
-            self.assertEqual(l.refresh({'candidate':'source-provision'},0),'duplicate_conflict');self.assertEqual(l.effects,0)
-        elif name=='bootstrap':
-            stages=[]
-            for stage in ['accepted_realm_actor','minimal_child','controller_authorize_device','join','MLS']:stages.append(stage)
-            self.assertLess(stages.index('minimal_child'),stages.index('controller_authorize_device'));self.assertEqual(gate('allow',True,False),'denied')
-        elif name=='external_tuple':
-            key=('realm','applet','platform','tenant','user');first=c.configure('B1',{},ghost=key);second=c.configure('B2',{},ghost=key);self.assertEqual(first[0],second[0]);self.assertEqual(second[1],'reused')
-            other=c.configure('B3',{},ghost=('realm','applet','platform','other-tenant','user'));self.assertNotEqual(first[0],other[0])
-        elif name=='cancel_race':
-            self.assertEqual(c.configure('cmd',{},known=False),'pending');self.assertEqual(c.source_count,1);self.assertEqual(c.configure('cmd',{'changed':True}),'duplicate_conflict');created=c.configure('cmd',{});self.assertEqual(c.configure('cmd',{}),created);self.assertEqual(gate('deny',True,True),'denied');self.assertEqual(c.source_count,1)
-        elif name=='originating_actor':
-            self.assertFalse(l.admit(l.basis,actor='original-admin',forbidden={'C','original-admin','device','bot'}));self.assertTrue(l.admit(l.basis,actor='independent-admin',forbidden={'C','original-admin','device','bot'}))
-        elif name=='ghost_quota':
-            key=('realm','applet','platform','tenant','user')
-            with ThreadPoolExecutor(max_workers=4) as pool:out=list(pool.map(lambda n:c.configure(str(n),{},ghost=key),range(20)))
-            self.assertEqual(c.source_count,1);self.assertEqual(len({x[0] for x in out}),1);self.assertEqual(sum(x[1]=='created' for x in out),1)
-        elif name=='readiness':
-            ready=lambda s:all(s.get(x,False) for x in ['device','membership','MLS','business_current'])
-            self.assertFalse(ready({'source_created':True}));self.assertFalse(ready({'device':True,'membership':True,'business_current':True}));self.assertTrue(ready(dict.fromkeys(['device','membership','MLS','business_current'],True)))
-        else:self.fail('Unexecuted model case '+name)
+    def test_scenarios(self):
+        for name, case in index_cases(self.f).items():
+            with self.subTest(case_id=name):
+                self.execute(case)
 
-def attach_cases():
-    f=json.loads((ART/'fixtures/applet-management-source-fixture.json').read_text(encoding='utf-8'))
-    for c in f['cases']:
-        def test(self,name=c['model_case']):self.run_model(name)
-        setattr(AppletManagementSourceTests,'test_'+c['name'].replace('-','_'),test)
-attach_cases()
-if __name__=='__main__':unittest.main()
+    def execute(self, case):
+        given = case["given"]
+
+        def fresh():
+            ledger = Ledger(given["candidate"], given["basis"])
+            ledger.governor = given["governor"]
+            ledger.ttl = given["candidate"]["expires_at"]
+            ledger.required = tuple(given["approval_nonces"])
+            return ledger
+
+        ledger = fresh()
+        config = Configuration()
+        source = self.f["signature_kats"][0]
+        key = bytes.fromhex(self.f["test_key"]["public_key_hex"])
+        self.assertTrue(verify(source["domain"], source["unsigned_host"], source["signature"], key))
+        self.assertTrue(case["steps"])
+        observations = 0
+        for step in case["steps"]:
+            op = step["action"]
+            if op == "check_policy":
+                result = gate(step["policy"], step["source"], step["business"])
+            elif op == "author":
+                window = given["authoring_request"]
+                result = (window["issued_at"] <= step["at"] < window["expires_at"]
+                          and step["at"] < ledger.ttl <= step["at"] + min(86400000, given["max_age_ms"]))
+                self.assertLess(step["at"], given["approved_at"])
+            elif op == "retain_configuration_source":
+                self.assertLess(step["at"], ledger.ttl)
+                ledger.source_response_body = copy.deepcopy(source)
+                result = ledger.refresh(ledger.intent, step["at"])
+            elif op == "recover":
+                restored = ledger.restore(ledger.governor)
+                self.assertEqual(restored.source_response_body, source)
+                result = {"http": 200, "admission_status": restored.status, "source_response_body": "unchanged"}
+            elif op in ("restart", "transfer"):
+                self.assertEqual(op == "restart", ledger.governor == step["governor"])
+                ledger = ledger.restore(step["governor"])
+                result = ledger.governor
+            elif op == "reset":
+                self.assertEqual(ledger.status, "denied")
+                self.assertEqual((ledger.effects, ledger.quota, ledger.consumed), (0, 0, []))
+                ledger = fresh()
+                result = "fresh"
+            elif op in ("admit", "fresh_submission"):
+                if op == "fresh_submission":
+                    ledger = fresh()
+                    self.assertIsNone(ledger.source_response_body)
+                elif step.get("route") == "configure":
+                    self.assertEqual(ledger.source_response_body, source)
+                    self.assertEqual(ledger.status, "pending")
+                now = step["committed_at"]
+                self.assertLessEqual(given["approved_at"], now)
+                arguments = {k: step[k] for k in ("actor", "forbidden", "crash", "visible", "authenticated") if k in step}
+                count = step.get("parallel", 1)
+
+                def submit(_):
+                    return ledger.admit(step.get("basis", ledger.basis), now,
+                                        direct=step.get("route") == "self/events",
+                                        votes=tuple(step.get("votes", ledger.required)), **arguments)
+
+                with ThreadPoolExecutor(max_workers=4) as pool:
+                    results = list(pool.map(submit, range(count)))
+                result = results[0]
+                self.assertEqual(results, [result] * count)
+                if isinstance(result, tuple):
+                    result = list(result)
+                elif result == "denied":
+                    self.assertEqual(ledger.status, "denied")
+                    result = {"http": 200, "admission_status": ledger.status}
+                elif result in ("failed_precondition", "capability_denied"):
+                    result = {"http": 409 if result == "failed_precondition" else 403, "error": result}
+                if op == "fresh_submission" or step.get("crash"):
+                    self.assertEqual((ledger.effects, ledger.quota, ledger.consumed, ledger.outcomes), (0, 0, [], {}))
+            elif op == "submit_wrapper":
+                self.assertEqual(ledger.status, "accepted")
+                self.assertEqual(step["mutate"], "flip_signature_bit")
+                vectors = json.loads((ART / "fixtures" / step["approval_signatures_ref"]).read_bytes())["vectors"]
+                from tools.tests.contracts.test_security_event_vectors import verify_event
+                from tools.artifact_lint.core import schema_validator
+                events = json.loads((ART / "fixtures" / step["event_fixture"]).read_bytes())["event_cases"]
+                original, = (row for row in events if row["case_id"] == step["event_case_id"])
+                event = original["input"]
+                producer = Ed25519PublicKey.from_public_bytes(bytes.fromhex(original["public_key_hex"]))
+                self.assertEqual(verify_event(event, producer), original["expected_event_id"])
+                self.assertEqual(event["kind"], step["event_kind"])
+                kat, = (v for v in vectors if v["name"] == step["approval_vector"])
+                approval = copy.deepcopy(step["signed_approval"])
+                host = approval["input"]
+                self.assertEqual(host["operation"], "ak.self.events.command.submit.v1")
+                self.assertEqual(host["action"], "ak.applet.bot.provision")
+                self.assertEqual(host["approval_target"], {"target_kind": "event", "event_id": event["event_id"]})
+                self.assertEqual(host["request_canonical_digest"], digest(event))
+                self.assertEqual(host["initiating_actor_id"], event["actor_id"])
+                self.assertEqual(host["realm_id"], event["scope_ref"]["realm_id"])
+                self.assertEqual(host["approval_context"]["grant_id"], event["authorization_ref"])
+                key_bytes = decode(kat["did_document_fragment"]["publicKeyJwk"]["x"])
+                proof = approval["proof"]
+                self.assertTrue(verify(kat["signing_domain"], approval["input"], proof["signature"], key_bytes))
+                raw = bytearray(decode(proof["signature"]))
+                raw[0] ^= 1
+                proof["signature"] = base64.urlsafe_b64encode(raw).decode().rstrip("=")
+                wrapper = {"event": event, "approval_signatures": [approval]}
+                schema_validator(ART / "schemas/authority-commit-operations.schema.json",
+                                 "#/$defs/self_submit_request_body").validate(wrapper)
+                request_digest = digest(wrapper)
+                before = copy.deepcopy(ledger.outcomes)
+                valid = verify(kat["signing_domain"], approval["input"], proof["signature"], key_bytes)
+                outcome = ledger.admit({}, 1001, votes=ledger.required if valid else (request_digest,))
+                self.assertEqual(ledger.outcomes, before)
+                result = {"rejected": outcome == "invalid_approval",
+                          "request_status": ledger.outcomes.get(request_digest, "unknown")}
+            elif op == "conflict":
+                ledger.status = step["state"]
+                changed = dict(ledger.intent, expires_at=step["expires_at"])
+                error = ledger.admit(ledger.basis, step["committed_at"], intent=changed)
+                self.assertEqual(ledger.status, step["state"])
+                self.assertEqual(ledger.intent, given["candidate"])
+                result = {"http": 409, "error": error}
+            elif op in ("status", "material/resolve"):
+                result = ledger.status_for(step["actor"], "C", step.get("authenticated", True))
+                if op == "material/resolve":
+                    result = {"http": 404, "error": result}
+            elif op == "refresh":
+                result = ledger.refresh(dict(ledger.intent, subject=step["subject"]), step["at"])
+                self.assertEqual(ledger.ttl, given["candidate"]["expires_at"])
+            elif op == "publish":
+                result = {k: step[k] for k in ("event_id", "signer_fact")}
+                self.assertTrue(set(result).isdisjoint(step["private"]))
+            elif op == "bootstrap":
+                result = [step["initial"], "minimal_child", "controller_authorize_device", "join", "MLS"]
+            elif op == "ready":
+                result = {"device", "membership", "MLS", "business_current"}.issubset(step["current"])
+            elif op == "configure":
+                def configure(i):
+                    return config.configure(step["key"] + str(i), step["intent"],
+                                            step.get("source_allowed", True), step.get("known", True),
+                                            tuple(step.get("ghost", [])))
+                if "parallel" in step:
+                    with ThreadPoolExecutor(max_workers=4) as pool:
+                        rows = list(pool.map(configure, range(step["parallel"])))
+                    result = {k: sum(row[1] == k for row in rows) for k in ("created", "reused")}
+                    result["accounts"] = len({row[0] for row in rows})
+                else:
+                    row = configure(0)
+                    result = row[1] if isinstance(row, tuple) else row
+            else:
+                self.fail(f"unknown action {op}")
+            self.assertEqual(result, step["expect"], f"{case['case_id']} {op}")
+            observations += 1
+        self.assertEqual({
+            "realm_control_events": ledger.effects, "realm_control_commits": len(ledger.outcomes),
+            "current_rows": ledger.current, "quota": ledger.quota,
+            "consumed_nonces": ledger.consumed, "source_creations": config.source_count,
+        }, case["expect"], case["case_id"])
+        return observations + 1
+
+
+def index_cases(document):
+    result = {}
+    for case in document["cases"]:
+        name = case.get("case_id")
+        if not isinstance(name, str) or not re.fullmatch("[a-z][a-z0-9_]*", name) or name in result:
+            raise ValueError(f"applet-management-source-fixture.json: invalid or duplicate case_id {name!r}")
+        if set(case) != {"case_id", "given", "steps", "expect"} or not case["steps"]:
+            raise ValueError(f"applet-management-source-fixture.json: invalid scenario {name}")
+        result[name] = case
+    return result
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--case-results"]:
+        AppletManagementSourceTests.setUpClass()
+        suite = AppletManagementSourceTests()
+        suite.test_fixture_reconstruction_and_closed_coverage()
+        print(json.dumps([
+            {"case_id": name, "assertions": suite.execute(case)}
+            for name, case in index_cases(suite.f).items()
+        ]))
+    else:
+        unittest.main()

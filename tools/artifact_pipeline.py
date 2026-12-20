@@ -1232,6 +1232,97 @@ def synchronize_release_readiness_counts(root: Path) -> None:
         path.write_text(updated, encoding="utf-8", newline="\n")
 
 
+# Ordered after registry projection. Inputs and outputs are relative to fixtures/
+# except repository-relative paths beginning with tools/ or spec/.
+FIXTURE_BUILD = (
+    ("generate_call_current_fixture", ("spec/v1/artifacts/registry/contract-registry.json",), ("call-current",)),
+    ("generate_contact_current_fixture", ("contact-round-kat.json",), ("contact-current-state",)),
+    ("generate_reaction_current_fixture", (), ("reaction-authority-order",)),
+    ("regenerate_applet_management_source_fixture",
+     ("managed-governance-fixture.json", "applet-registration-epoch-fixture.json",
+      "event-acceptance-fixture.json", "approval-signature-kat-fixture.json",
+      "tools/data/applet-management-scenarios.json"), ("applet-management-source",)),
+    ("regenerate_realm_actor_fixture", (), ("realm-actor-signature-kat",)),
+    ("regenerate_recovery_transcript_fixture", ("keypackage-write-transcript-fixture.json",), ("recovery-transcript",)),
+    ("regenerate_detached_object_signature_kat", ("resolution-commitment-fixture.json",), ("detached-object-signature-kat",)),
+    ("generate_mimi_key_material_fixture",
+     ("keypackage-lifecycle-fixture.json", "mls-keypackage-endpoint-kat-fixture.json"), ("mimi-key-material-claim",)),
+    ("generate_published_did_registration_fixture",
+     ("pcr-genesis-fixture.json", "content-bound-event-id-fixture.json"), ("published-did-registration",)),
+    ("regenerate_mls_governance_binding_fixture", (), ("mls-governance-binding-closure",)),
+    ("regenerate_agent_authority_evidence_fixture",
+     ("tools/generators/lib/agent-station-history.json", "tools/generators/lib/agent-controller-history.json",
+      "crypto-signature-fixture.json", "spec/v1/artifacts/registry/proof-context-registry.json"),
+     ("agent-authority-evidence",)),
+    ("generate_content_history_fixture",
+     ("mls-governance-binding-closure-fixture.json", "tools/data/registries/content-history-public-wire.json"),
+     ("content-history", "content-backup-source")),
+    ("regenerate_realm_actor_backup_fixture", ("content-history-fixture.json",), ("realm-actor-content-backup",)),
+)
+
+
+# Mixed documents are both inputs and targets. Verify their derived regions
+# after complete fixtures exist, without replacing authored sections.
+MIXED_BUILD = (
+    ("generate_account_data_kat", ("account-data-cas-convergence",)),
+    ("generate_key_backup_passphrase_kat", ("key-backup-hardening",)),
+    ("generate_signal_endpoint_fixture", ("arkret-private-kdf",)),
+    ("regenerate_controller_gate_basis_fixture", ("account-status-issuer-ledger",)),
+    ("regenerate_crypto_signature_fixture", ("crypto-signature", "event-acceptance")),
+    ("regenerate_did_webvh_witness_fixture", ("did-webvh-witness",)),
+    ("regenerate_human_pcr_registration_anchor", ("content-bound-event-id", "pcr-genesis")),
+    ("regenerate_keypackage_write_transcript_fixture", ("keypackage-write-transcript",)),
+    ("regenerate_mls_timeout_compensation", ("mls-roster-authority", "crypto-signature")),
+    ("regenerate_named_primitive_fixtures", ("applet-registration-epoch", "encoding", "blob-content-key",
+                                             "mls-roster-client-roles", "websocket-binding",
+                                             "expected-state-digest-kat", "did-binding-digest")),
+    ("regenerate_resolution_commitments", ("resolution-commitment", "pcr-genesis")),
+    ("regenerate_foreign_human_signer_transcript", ("signer-key-historical-coordinate",)),
+    ("regenerate_session_grant_fixture", ("session-grant-issuance",)),
+    ("regenerate_sdk_conformance_claim", ("sdk-conformance-claim",)),
+    ("regenerate_fixture_digests", ("auth-session-proof", "encoding")),
+)
+
+
+def check_mixed_derivations() -> None:
+    for module, names in MIXED_BUILD:
+        for path in fixture_outputs(names):
+            if not path.is_file():
+                raise ValueError(f"{module}: missing input {path}")
+        subprocess.run([sys.executable, "-B", "-m", f"tools.generators.{module}", "--check"],
+                       cwd=ROOT, check=True)
+    # This report is informational. It has no published file target.
+    subprocess.run([sys.executable, "-B", "-m", "tools.generators.generate_did_representation_report"],
+                   cwd=ROOT, stdout=subprocess.DEVNULL, check=True)
+
+
+def fixture_outputs(names):
+    return tuple(ARTIFACTS / "fixtures" / f"{name}-fixture.json" for name in names)
+
+
+def generated_outputs() -> tuple[Path, ...]:
+    """Fully derived files only. Mixed documents remain inputs and are diffed."""
+    return (
+        *generated_registry_payloads(load_contract_registry()),
+        OPENAPI_PATH,
+        OPERATION_SCHEMA_INDEX_PATH,
+        *(output for _, _, names in FIXTURE_BUILD for output in fixture_outputs(names)),
+    )
+
+
+def generate_fixtures():
+    for module, inputs, names in FIXTURE_BUILD:
+        for name in inputs:
+            path = (ROOT if "/" in name else ARTIFACTS / "fixtures") / name
+            if not path.is_file():
+                raise SystemExit(f"{module}: missing input {path}")
+        subprocess.run([sys.executable, "-B", "-m", f"tools.generators.{module}"],
+                       cwd=ROOT, check=True)
+        for path in fixture_outputs(names):
+            if not path.is_file():
+                raise SystemExit(f"{module}: missing output {path}")
+
+
 def cmd_generate(_: argparse.Namespace) -> int:
     synchronize_event_admission(ROOT, check=False)
     write_capability_action_derivations()
@@ -1243,6 +1334,8 @@ def cmd_generate(_: argparse.Namespace) -> int:
     synchronize_http_operation_table(ROOT, check=False)
     synchronize_release_readiness_counts(ROOT)
     write_operation_schema_index()
+    generate_fixtures()
+    check_mixed_derivations()
     print_contract_status()
     return verdict(
         "generate",
@@ -1272,6 +1365,7 @@ def verdict(command: str, failed: Sequence[str]) -> int:
 
 
 def cmd_check(args: argparse.Namespace) -> int:
+    check_mixed_derivations()
     errors = check_capability_action_derivations()
     try:
         synchronize_event_admission(ROOT, check=True)

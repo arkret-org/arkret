@@ -1,5 +1,5 @@
 {
-  "description": "Minimal positive and negative schema-validation cases for core wire objects. tools/artifact_lint validates schema_validation_cases[] against schema_ref.",
+  "description": "Minimal positive and negative schema-validation cases for core wire objects. Validate each schema_validation_cases[] instance against its schema_ref.",
   "runner": {
     "kind": "json_schema_validation_cases",
     "schema_dialect": "https://json-schema.org/draft/2020-12/schema",

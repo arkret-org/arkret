@@ -6,7 +6,7 @@
   "covers_vectors": [
     "ak.vector.reaction.authority_order_current.v1"
   ],
-  "generated_by": "tools/generators/generate_reaction_current_fixture.py",
+  "generated_by": "generate_reaction_current_fixture",
   "description": "Executable active-only Reaction current with actual Ed25519 producer/Commit/Snapshot signatures. Native DID authority, target existence and business authorization are independently validated inputs, not proven by fixture keys. Historical scans are read-only and no old Event is required to consume Snapshot metadata.",
   "test_keys": {
     "producer_public_key_b64u": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",

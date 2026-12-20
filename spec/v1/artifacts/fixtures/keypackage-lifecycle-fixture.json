@@ -651,56 +651,56 @@
           "id": "both_authorization_layers_are_mandatory",
           "requirement": "A peer KeyPackage claim requires both the participant authorization and the outer service authorization; either one missing or invalid fails closed, and the device and Agent signer-evidence branches are an exact XOR that cannot fall back to one another.",
           "evidence": [
-            "/cases/7"
+            "/cases/@name=peer_claim_double_authorization_privacy"
           ]
         },
         {
           "id": "participant_signature_binds_the_request_and_the_destination",
           "requirement": "The participant signature binds the exact unsigned request together with the source and destination service identity, so a valid authorization cannot be forwarded to another destination or deployment.",
           "evidence": [
-            "/cases/7"
+            "/cases/@name=peer_claim_double_authorization_privacy"
           ]
         },
         {
           "id": "destination_enforces_its_own_gates_and_leaks_no_inventory",
           "requirement": "The destination independently enforces both directional Contact heads and scopes, the capability gate and the requester authority without consulting Consent, and business failures expose neither target inventory nor per-device reasons while leaving KeyPackage state unchanged.",
           "evidence": [
-            "/cases/7"
+            "/cases/@name=peer_claim_double_authorization_privacy"
           ]
         },
         {
           "id": "claim_binds_the_authorization_event_id_of_its_closed_branch",
           "requirement": "Every claim record carries the accepted authorization Event id of its own closed branch as an exact XOR of the device and Agent forms; a record with neither, with both, or naming another accepted Event is rejected.",
           "evidence": [
-            "/cases/11"
+            "/cases/@name=peer_claim_response_verification_before_install"
           ]
         },
         {
           "id": "producer_proof_is_independently_verifiable_and_portable",
           "requirement": "The unique producer proof is verifiable from the authorization Event envelope and its portable signer evidence alone; a proof that can only be checked by replaying the producer's control history, or whose signer evidence resolves to a superseded key, does not satisfy the requirement.",
           "evidence": [
-            "/cases/11"
+            "/cases/@name=peer_claim_response_verification_before_install"
           ]
         },
         {
           "id": "destination_receipt_covers_the_exact_claim_bytes",
           "requirement": "The destination-signed claim_receipt is verified over the claim bytes the requester recomputes rather than over any reserialization carried in the response, and its claim_request_id is the request's own value.",
           "evidence": [
-            "/cases/11"
+            "/cases/@name=peer_claim_response_verification_before_install"
           ]
         },
         {
           "id": "requester_verifies_before_installing_or_authoring_a_welcome",
           "requirement": "The requester checks the device-branch signer through the peer directory attestation (or the Agent-branch signer through its Agent signer evidence), the claim receipt, the KeyPackage signature and every selector before installing a KeyPackage or authoring a Welcome, and any single mismatch blocks both.",
           "evidence": [
-            "/cases/11"
+            "/cases/@name=peer_claim_response_verification_before_install"
           ]
         },
         {
           "id": "wire_carries_no_signer_evidence_sidecar",
           "requirement": "The wire carries no PCR, control-history, device or Agent signer-evidence sidecar, and an external verifier never replays PCR genesis, StreamCommits or complete control history.",
           "evidence": [
-            "/cases/11"
+            "/cases/@name=peer_claim_response_verification_before_install"
           ]
         }
       ]
@@ -713,35 +713,35 @@
           "id": "keypackage_digest_is_recomputed_before_decrypt",
           "requirement": "The signed MlsWelcomeDelivery keypackage_claim_id resolves the exact durable claim record; the recipient recomputes the KeyPackage digest from those claimed bytes before decrypting. The delivery has no duplicated digest or Event payload.",
           "evidence": [
-            "/cases/8"
+            "/cases/@name=welcome_keypackage_hash"
           ]
         },
         {
           "id": "capabilities_digest_mismatch_rejects_before_decrypt",
           "requirement": "The recipient checks the signed LeafNode capability set in the exact claimed KeyPackage against group requirements before decrypting; a mismatch is rejected without relying on a duplicated Welcome capability digest.",
           "evidence": [
-            "/cases/9"
+            "/cases/@name=welcome_capabilities_digest_mismatch"
           ]
         },
         {
           "id": "welcome_matches_the_accepted_winning_add_commit",
           "requirement": "The recipient runtime checks the accepted winning Add Commit for that Welcome on the same accepted Genesis lineage; a Welcome with no accepted Add Commit, one matching a losing Commit of the same epoch, or one whose Commit was accepted on another lineage is rejected.",
           "evidence": [
-            "/cases/12"
+            "/cases/@name=welcome_add_commit_and_claim_record_binding"
           ]
         },
         {
           "id": "five_way_binding_resolves_against_one_claim_record",
           "requirement": "The signed delivery, durable claim ledger and accepted winning Add Commit agree on requester, recipient endpoint, KeyPackage claim, group and epoch; a mismatch or unverified local cache entry rejects before decrypting.",
           "evidence": [
-            "/cases/12"
+            "/cases/@name=welcome_add_commit_and_claim_record_binding"
           ]
         },
         {
           "id": "claim_is_consumed_only_after_durable_group_state",
           "requirement": "The original claim is consumed only after the Welcome is processed and the group state is durably stored; a failed durable store produces no recipient receipt, the peer surface offers no consume proxy, and an indeterminate result is recovered by replaying the same signed request rather than by rotating the claim identity or claiming a replacement in parallel.",
           "evidence": [
-            "/cases/13"
+            "/cases/@name=welcome_consume_only_after_durable_group_state"
           ]
         }
       ]
@@ -754,28 +754,28 @@
           "id": "only_registered_active_ciphersuites_reach_wire",
           "requirement": "Only an active mls-ciphersuite-registry row reaches KeyPackage or Commit wire; unknown and reserved rows are rejected without a state change.",
           "evidence": [
-            "/cases/14"
+            "/cases/@name=mls_keypackage_actor_and_ciphersuite_closure"
           ]
         },
         {
           "id": "publish_claim_and_commit_each_reject_unsupported_suites",
           "requirement": "Publish, claim and Commit submission independently reject an unregistered or inactive ciphersuite with no partial write.",
           "evidence": [
-            "/cases/14"
+            "/cases/@name=mls_keypackage_actor_and_ciphersuite_closure"
           ]
         },
         {
           "id": "no_try_many_or_local_suite_rewrite",
           "requirement": "A receiver neither tries a sequence until one suite succeeds nor rewrites a foreign suite identifier into the active identifier.",
           "evidence": [
-            "/cases/14"
+            "/cases/@name=mls_keypackage_actor_and_ciphersuite_closure"
           ]
         },
         {
           "id": "complete_actor_id_is_preserved_in_every_identity_carrier",
           "requirement": "The claim, Welcome delivery and RFC 9420 BasicCredential preserve the same complete ActorId rather than a principal, DID, device id or handle projection.",
           "evidence": [
-            "/cases/14"
+            "/cases/@name=mls_keypackage_actor_and_ciphersuite_closure"
           ]
         }
       ]
@@ -1573,6 +1573,6 @@
       "future_epoch_recovery": "conditional_on_effective_unknown_secret_update",
       "historical_confidentiality_restored": false
     },
-    "runner": "python -m tools.tests.lint.test_residual_simplification"
+    "runner": "ak.suite.crypto.keypackage_lifecycle.v1"
   }
 }

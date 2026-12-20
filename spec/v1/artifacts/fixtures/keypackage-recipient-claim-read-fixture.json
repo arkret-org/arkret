@@ -71,66 +71,66 @@
       "id": "exact_endpoint_original_bytes",
       "requirement": "The claim record's exact human-device endpoint, or its Agent endpoint under the current key authorization, reads the byte-identical keypackages_claim_response_body first serialized for the claim request.",
       "accept": [
-        "/cases/0/variants/0",
-        "/cases/0/variants/1",
-        "/cases/0/variants/2",
-        "/cases/1/variants/5"
+        "/cases/@case_id=the_claimed_endpoint_reads_the_original_outcome/variants/@variant_id=device_reads_its_claim",
+        "/cases/@case_id=the_claimed_endpoint_reads_the_original_outcome/variants/@variant_id=device_reads_its_claim_again",
+        "/cases/@case_id=the_claimed_endpoint_reads_the_original_outcome/variants/@variant_id=agent_reads_under_its_current_authorization",
+        "/cases/@case_id=every_other_reader_is_keypackage_unknown/variants/@variant_id=claimed_device_after_the_refusals"
       ],
       "reject": [
-        "/cases/1/variants/0",
-        "/cases/1/variants/1",
-        "/cases/1/variants/3"
+        "/cases/@case_id=every_other_reader_is_keypackage_unknown/variants/@variant_id=requester_reads_the_claim",
+        "/cases/@case_id=every_other_reader_is_keypackage_unknown/variants/@variant_id=other_device_of_the_claimed_account",
+        "/cases/@case_id=every_other_reader_is_keypackage_unknown/variants/@variant_id=agent_after_its_authorization_was_replaced"
       ]
     },
     {
       "id": "uniform_keypackage_unknown",
       "requirement": "An unknown claim id, another endpoint's claim (requester or another device of the same Account), a superseded Agent authorization and a claim past its query retention are all one keypackage_unknown.",
       "accept": [
-        "/cases/0/variants/0"
+        "/cases/@case_id=the_claimed_endpoint_reads_the_original_outcome/variants/@variant_id=device_reads_its_claim"
       ],
       "reject": [
-        "/cases/1/variants/0",
-        "/cases/1/variants/1",
-        "/cases/1/variants/2",
-        "/cases/1/variants/3",
-        "/cases/1/variants/4"
+        "/cases/@case_id=every_other_reader_is_keypackage_unknown/variants/@variant_id=requester_reads_the_claim",
+        "/cases/@case_id=every_other_reader_is_keypackage_unknown/variants/@variant_id=other_device_of_the_claimed_account",
+        "/cases/@case_id=every_other_reader_is_keypackage_unknown/variants/@variant_id=unknown_claim_id",
+        "/cases/@case_id=every_other_reader_is_keypackage_unknown/variants/@variant_id=agent_after_its_authorization_was_replaced",
+        "/cases/@case_id=every_other_reader_is_keypackage_unknown/variants/@variant_id=claim_after_final_unused_proof_and_gc"
       ]
     },
     {
       "id": "read_only",
       "requirement": "No read, answered or refused, changes the claim or KeyPackage state or writes anything.",
       "accept": [
-        "/cases/0/variants/0",
-        "/cases/0/variants/1"
+        "/cases/@case_id=the_claimed_endpoint_reads_the_original_outcome/variants/@variant_id=device_reads_its_claim",
+        "/cases/@case_id=the_claimed_endpoint_reads_the_original_outcome/variants/@variant_id=device_reads_its_claim_again"
       ],
       "reject": [
-        "/cases/1/variants/0",
-        "/cases/1/variants/4"
+        "/cases/@case_id=every_other_reader_is_keypackage_unknown/variants/@variant_id=requester_reads_the_claim",
+        "/cases/@case_id=every_other_reader_is_keypackage_unknown/variants/@variant_id=claim_after_final_unused_proof_and_gc"
       ]
     },
     {
       "id": "recipient_binds_before_decrypt",
       "requirement": "Before decrypting a Welcome the recipient reads the claim from its own Account Station, recomputes claims_digest, verifies the destination receipt under that Station's service key and binds claim, Welcome, the winning Add Commit and its current endpoint authorization; any failure, including a failed read, leaves the Welcome undecrypted.",
       "accept": [
-        "/cases/2/variants/0",
-        "/cases/2/variants/6"
+        "/cases/@case_id=the_recipient_binds_the_claim_before_decrypting/variants/@variant_id=exact_claim_receipt_welcome_and_add_commit",
+        "/cases/@case_id=the_recipient_binds_the_claim_before_decrypting/variants/@variant_id=timely_winner_restored_after_expiry"
       ],
       "reject": [
-        "/cases/2/variants/1",
-        "/cases/2/variants/2",
-        "/cases/2/variants/3",
-        "/cases/2/variants/4",
-        "/cases/2/variants/5"
+        "/cases/@case_id=the_recipient_binds_the_claim_before_decrypting/variants/@variant_id=wrong_endpoint_claim_read_refused",
+        "/cases/@case_id=the_recipient_binds_the_claim_before_decrypting/variants/@variant_id=claim_record_altered_after_the_receipt",
+        "/cases/@case_id=the_recipient_binds_the_claim_before_decrypting/variants/@variant_id=receipt_signed_by_another_key",
+        "/cases/@case_id=the_recipient_binds_the_claim_before_decrypting/variants/@variant_id=claimed_keypackage_not_added_by_the_commit",
+        "/cases/@case_id=the_recipient_binds_the_claim_before_decrypting/variants/@variant_id=endpoint_authorization_replaced"
       ]
     }
   ],
   "cases": [
     {
-      "name": "the_claimed_endpoint_reads_the_original_outcome",
+      "case_id": "the_claimed_endpoint_reads_the_original_outcome",
       "given": "alice claimed one of bob_device's KeyPackages and one of the Agent's KeyPackages on this Station; both claims are live and inside their query retention",
       "variants": [
         {
-          "name": "device_reads_its_claim",
+          "variant_id": "device_reads_its_claim",
           "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "reader": "bob_device",
           "claim": "bob_claim",
@@ -143,7 +143,7 @@
           }
         },
         {
-          "name": "device_reads_its_claim_again",
+          "variant_id": "device_reads_its_claim_again",
           "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "reader": "bob_device",
           "claim": "bob_claim",
@@ -156,7 +156,7 @@
           }
         },
         {
-          "name": "agent_reads_under_its_current_authorization",
+          "variant_id": "agent_reads_under_its_current_authorization",
           "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "reader": "agent_current",
           "claim": "agent_claim",
@@ -171,11 +171,11 @@
       ]
     },
     {
-      "name": "every_other_reader_is_keypackage_unknown",
+      "case_id": "every_other_reader_is_keypackage_unknown",
       "given": "the same two claims; every reader below holds an authenticated session on this Station",
       "variants": [
         {
-          "name": "requester_reads_the_claim",
+          "variant_id": "requester_reads_the_claim",
           "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "reader": "alice_device",
           "claim": "bob_claim",
@@ -188,7 +188,7 @@
           }
         },
         {
-          "name": "other_device_of_the_claimed_account",
+          "variant_id": "other_device_of_the_claimed_account",
           "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "reader": "bob_other_device",
           "claim": "bob_claim",
@@ -201,7 +201,7 @@
           }
         },
         {
-          "name": "unknown_claim_id",
+          "variant_id": "unknown_claim_id",
           "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "reader": "bob_device",
           "claim": "unknown_claim",
@@ -214,7 +214,7 @@
           }
         },
         {
-          "name": "agent_after_its_authorization_was_replaced",
+          "variant_id": "agent_after_its_authorization_was_replaced",
           "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "reader": "agent_replaced",
           "claim": "agent_claim",
@@ -227,7 +227,7 @@
           }
         },
         {
-          "name": "claim_after_final_unused_proof_and_gc",
+          "variant_id": "claim_after_final_unused_proof_and_gc",
           "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "reader": "bob_device",
           "claim": "bob_claim",
@@ -243,7 +243,7 @@
           "batch_retention_complete": true
         },
         {
-          "name": "claimed_device_after_the_refusals",
+          "variant_id": "claimed_device_after_the_refusals",
           "operation_id": "ak.self.keys.keypackage_claim.read.resolve.v1",
           "reader": "bob_device",
           "claim": "bob_claim",
@@ -258,11 +258,11 @@
       ]
     },
     {
-      "name": "the_recipient_binds_the_claim_before_decrypting",
+      "case_id": "the_recipient_binds_the_claim_before_decrypting",
       "given": "alice's accepted ak.mls.commit adds the KeyPackage of bob_claim with an inline Add; bob_device holds its producer-signed Welcome and its current device authorization is the one the claim record names",
       "variants": [
         {
-          "name": "exact_claim_receipt_welcome_and_add_commit",
+          "variant_id": "exact_claim_receipt_welcome_and_add_commit",
           "operation": "receive_welcome",
           "reader": "bob_device",
           "claim": "bob_claim",
@@ -273,7 +273,7 @@
           }
         },
         {
-          "name": "wrong_endpoint_claim_read_refused",
+          "variant_id": "wrong_endpoint_claim_read_refused",
           "operation": "receive_welcome",
           "reader": "bob_other_device",
           "claim": "bob_claim",
@@ -284,7 +284,7 @@
           }
         },
         {
-          "name": "claim_record_altered_after_the_receipt",
+          "variant_id": "claim_record_altered_after_the_receipt",
           "operation": "receive_welcome",
           "reader": "bob_device",
           "claim": "bob_claim",
@@ -296,7 +296,7 @@
           }
         },
         {
-          "name": "receipt_signed_by_another_key",
+          "variant_id": "receipt_signed_by_another_key",
           "operation": "receive_welcome",
           "reader": "bob_device",
           "claim": "bob_claim",
@@ -308,7 +308,7 @@
           }
         },
         {
-          "name": "claimed_keypackage_not_added_by_the_commit",
+          "variant_id": "claimed_keypackage_not_added_by_the_commit",
           "operation": "receive_welcome",
           "reader": "bob_device",
           "claim": "bob_claim",
@@ -320,7 +320,7 @@
           }
         },
         {
-          "name": "endpoint_authorization_replaced",
+          "variant_id": "endpoint_authorization_replaced",
           "operation": "receive_welcome",
           "reader": "bob_device",
           "claim": "bob_claim",
@@ -332,7 +332,7 @@
           }
         },
         {
-          "name": "timely_winner_restored_after_expiry",
+          "variant_id": "timely_winner_restored_after_expiry",
           "operation": "receive_welcome",
           "reader": "bob_device",
           "claim": "bob_claim",
@@ -505,28 +505,28 @@
           "id": "winning_binding_survives_expiry",
           "requirement": "The original endpoint can install a timely winner after expiry; other endpoints and superseded bindings cannot consume it.",
           "evidence": [
-            "/cases/2/variants/6",
-            "/cases/2/variants/5"
+            "/cases/@case_id=the_recipient_binds_the_claim_before_decrypting/variants/@variant_id=timely_winner_restored_after_expiry",
+            "/cases/@case_id=the_recipient_binds_the_claim_before_decrypting/variants/@variant_id=endpoint_authorization_replaced"
           ]
         },
         {
           "id": "authenticated_governance_finality",
           "requirement": "Only the authoritative complete cut may certify a non-winning claim after the durable deadline.",
           "evidence": [
-            "/finality_cases/0",
-            "/finality_cases/1",
-            "/finality_cases/3",
-            "/finality_cases/4"
+            "/finality_cases/@name=silent_group_after_restart_and_clock_rollback",
+            "/finality_cases/@name=in_flight_add_at_last_millisecond",
+            "/finality_cases/@name=successor_has_floor_but_only_partial_winners",
+            "/finality_cases/@name=hidden_winning_scope"
           ]
         },
         {
           "id": "package_specific_disposal",
           "requirement": "Disposal requires a known closed publication, original endpoint and final outcomes for every allocation.",
           "evidence": [
-            "/disposal_cases/0",
-            "/disposal_cases/1",
-            "/disposal_cases/3",
-            "/disposal_cases/5"
+            "/disposal_cases/@name=expired_unclaimed_original_upload",
+            "/disposal_cases/@name=lost_claim_id_pending_replication",
+            "/disposal_cases/@name=one_last_resort_claim_still_waiting",
+            "/disposal_cases/@name=same_actor_new_authorization"
           ]
         }
       ]

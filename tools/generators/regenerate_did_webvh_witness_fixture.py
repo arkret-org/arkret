@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -23,8 +24,10 @@ WITNESS_SEEDS = (bytes(range(32, 64)), bytes(range(64, 96)), bytes(range(96, 128
 
 
 
-def canonical(value: Any) -> str:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+if __package__:
+    from tools.generators.lib.reference_json import jcs_text as canonical
+else:
+    from lib.reference_json import jcs_text as canonical
 
 
 def b58(payload: bytes) -> str:
@@ -264,7 +267,12 @@ def main() -> None:
         "testable input rather than prose. Structural policy cases never substitute for the "
         "cryptographic vector. coverage_cases[] exercises signed cumulative coverage and cutoffs."
     )
-    FIXTURE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+    rendered = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    if "--check" in sys.argv:
+        if rendered != FIXTURE.read_text(encoding="utf-8"):
+            raise SystemExit(f"{FIXTURE.name}: witness drift")
+    else:
+        FIXTURE.write_text(rendered, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

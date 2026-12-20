@@ -28,8 +28,7 @@ ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 SEED = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
 
 
-def canonical(value: Any) -> str:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+from tools.generators.lib.reference_json import jcs_text as canonical
 
 
 def b58(payload: bytes) -> str:
@@ -372,8 +371,8 @@ def main() -> None:
             publish(FIXTURES / name, document)
     output = {
 
-        "generated_by": "tools/generators/regenerate_resolution_commitments.py",
-        "description": "Adapter evidence for every fixture resolution commitment covered by tools/data/registries/resolution-commitment-pointer-registry.json.",
+        "generated_by": "regenerate_resolution_commitments",
+        "description": "Adapter evidence for every fixture resolution commitment listed in this fixture.",
         "runner": {"kind": "known_answer_tests", "entrypoint": "ak.suite.identity.resolution_commitment.v1"},
         "vectors": list(vectors.values()),
     }

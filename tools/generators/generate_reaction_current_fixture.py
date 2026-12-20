@@ -217,7 +217,7 @@ def build_fixture():
         ("exact_moderation_remove_deletes_only_targeted_entry", "accept"),
     ]
     return {"runner": {"kind": "named_suite", "entrypoint": "ak.suite.reaction.authority_order.v1"},
-            "covers_vectors": [VECTOR], "generated_by": "tools/generators/generate_reaction_current_fixture.py",
+            "covers_vectors": [VECTOR], "generated_by": "generate_reaction_current_fixture",
             "description": "Executable active-only Reaction current with actual Ed25519 producer/Commit/Snapshot signatures. Native DID authority, target existence and business authorization are independently validated inputs, not proven by fixture keys. Historical scans are read-only and no old Event is required to consume Snapshot metadata.",
             "test_keys": {"producer_public_key_b64u": public_key(KEY_B_SEED), "governance_public_key_b64u": public_key(KEY_A_SEED)},
             "trusted_basis": {"stream_ref": STREAM, "target_ref": TARGET, "position": 0, "commit_id": ANCHOR},

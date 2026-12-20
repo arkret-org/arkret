@@ -1,6 +1,6 @@
 {
-  "generated_by": "tools/generators/regenerate_resolution_commitments.py",
-  "description": "Adapter evidence for every fixture resolution commitment covered by tools/data/registries/resolution-commitment-pointer-registry.json.",
+  "generated_by": "regenerate_resolution_commitments",
+  "description": "Adapter evidence for every fixture resolution commitment listed in this fixture.",
   "runner": {
     "kind": "known_answer_tests",
     "entrypoint": "ak.suite.identity.resolution_commitment.v1"

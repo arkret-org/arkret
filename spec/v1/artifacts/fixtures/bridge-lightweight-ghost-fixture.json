@@ -6,9 +6,13 @@
   "covers_vectors": [
     "ak.vector.bridge.lightweight_ghost_attribution_and_ban.v1"
   ],
+  "given": {
+    "gateway_device_id": "ak:device:01904100-0000-7000-8000-000000000044",
+    "leaves": ["gateway"]
+  },
   "cases": [
     {
-      "case": "new_ghost_first_encrypted_message_without_mls_rekey",
+      "case_id": "new_ghost_first_encrypted_message_without_mls_rekey",
       "event_kinds": [
         "ak.realm.ghost.create",
         "ak.message.create"
@@ -65,7 +69,7 @@
       }
     },
     {
-      "case": "paused_ghost_subsequent_message_rejected_zero_writes",
+      "case_id": "paused_ghost_subsequent_message_rejected_zero_writes",
       "ghost_status": "paused",
       "event_kind": "ak.message.create",
       "expected": {
@@ -81,7 +85,7 @@
       }
     },
     {
-      "case": "sibling_active_ghost_on_same_bridge_leaf_accepted",
+      "case_id": "sibling_active_ghost_on_same_bridge_leaf_accepted",
       "ghost_status": "active",
       "expected": {
         "decision": "accept",
@@ -118,7 +122,7 @@
       }
     },
     {
-      "case": "retired_ghost_terminal_irreversible",
+      "case_id": "retired_ghost_terminal_irreversible",
       "current_status": "retired",
       "requested_status": "active",
       "expected": {
@@ -127,7 +131,9 @@
       }
     },
     {
-      "case": "replacement_bridge_applet_inherits_ghost_id_and_ban_status",
+      "case_id": "replacement_bridge_applet_inherits_ghost_id_and_ban_status",
+      "previous": {"applet": "original", "ghost_status": "paused"},
+      "replacement": {"applet": "replacement", "same_external_user": true},
       "mapping_key": [
         "realm_id",
         "protocol",
@@ -141,7 +147,9 @@
       }
     },
     {
-      "case": "uninstall_bridge_after_two_ghosts",
+      "case_id": "uninstall_bridge_after_two_ghosts",
+      "remove": "gateway",
+      "history": ["U123", "U124"],
       "expected": {
         "gateway_leaves_removed": 1,
         "ghost_leaves_removed": 0,

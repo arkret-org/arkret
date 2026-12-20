@@ -2,6 +2,7 @@
 import copy
 import json
 import unittest
+import sys
 from tools.artifact_lint.registered_atomic_units import CONTRACT, SCHEMA, contract_errors
 
 class RegisteredAtomicUnitsTest(unittest.TestCase):
@@ -23,23 +24,47 @@ class RegisteredAtomicUnitsTest(unittest.TestCase):
         self.assertTrue(contract_errors(self.catalog, self.schema))
 
     def test_registered_boundary_fixture_mutations(self):
-        fixture = json.loads((CONTRACT.parent.parent / 'fixtures/registered-atomic-units-fixture.json').read_text(encoding='utf-8'))
-        for case in fixture['cases']:
-            with self.subTest(case=case['name']):
-                catalog, schema = copy.deepcopy(self.catalog), copy.deepcopy(self.schema)
-                mutation = case['mutation']
-                if mutation == 'unregistered_unit':
-                    row = copy.deepcopy(catalog['atomic_unit_registry']['units'][0])
-                    row['unit_kind'] = 'arbitrary_batch'
-                    catalog['atomic_unit_registry']['units'].append(row)
-                elif mutation == 'cross_stream':
-                    catalog['atomic_unit_registry']['units'][-1]['same_realm_stream'] = False
-                elif mutation == 'partial_acceptance':
-                    catalog['atomic_unit_registry']['units'][-1]['all_or_nothing'] = False
-                elif mutation == 'wrong_retry_identity':
-                    catalog['atomic_unit_registry']['units'][-1]['replay_fence'] = 'transport_retry_only'
-                elif mutation == 'first_admission_replica':
-                    schema['$defs']['peer_registered_atomic_unit']['oneOf'].append({'$ref': '#/$defs/ordinary_realm_bootstrap_unit_submission'})
-                elif mutation != 'none':
-                    self.fail('unregistered fixture mutation: ' + mutation)
-                self.assertEqual(case['expect_valid'], not contract_errors(catalog, schema))
+        for result in run_cases(self.catalog, self.schema):
+            self.assertGreater(result["assertions"], 0)
+
+
+def run_cases(catalog, schema):
+    fixture = json.loads((CONTRACT.parent.parent / "fixtures/registered-atomic-units-fixture.json").read_bytes())
+    if fixture["given"] != {
+        "registry_ref": "registry/contract-registry.json#/atomic_unit_registry/units",
+        "replicas_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_registered_atomic_unit/oneOf",
+    }:
+        raise ValueError("unexpected atomic admission input")
+    seen = set()
+    for case in fixture["cases"]:
+        name = case["case_id"]
+        if name in seen:
+            raise ValueError(f"duplicate case_id {name}")
+        seen.add(name)
+        current, definitions = copy.deepcopy(catalog), copy.deepcopy(schema)
+        units = current["atomic_unit_registry"]["units"]
+        mutation = case["mutation"]
+        if set(mutation) == {"append_unit"}:
+            units.append(mutation["append_unit"])
+        elif set(mutation) == {"unit_kind", "replace"}:
+            unit, = [u for u in units if u["unit_kind"] == mutation["unit_kind"]]
+            if not mutation["replace"].keys() <= unit.keys():
+                raise ValueError(f"{name}: missing unit field")
+            unit.update(mutation["replace"])
+        elif set(mutation) == {"append_replica_ref"}:
+            definitions["$defs"]["peer_registered_atomic_unit"]["oneOf"].append({"$ref": mutation["append_replica_ref"]})
+        elif mutation != {}:
+            raise ValueError(f"{name}: unknown mutation")
+        errors = contract_errors(current, definitions)
+        if case["expect_valid"] is not (not errors):
+            raise AssertionError(f"{name}: contract mismatch {errors}")
+        yield {"case_id": name, "assertions": 1}
+    if not seen:
+        raise ValueError("no atomic admission cases")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--case-results"]:
+        print(json.dumps(list(run_cases(json.loads(CONTRACT.read_bytes()), json.loads(SCHEMA.read_bytes())))))
+    else:
+        unittest.main()

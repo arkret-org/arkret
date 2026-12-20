@@ -920,8 +920,8 @@
           "id": "signed_first_and_rejoin_receipts",
           "requirement": "First and returning members use separately verified commitments binding the same exact draft and target.",
           "evidence": [
-            "/schema_validation_cases/3",
-            "/schema_validation_cases/4",
+            "/schema_validation_cases/@name=first_join_signed_receipt",
+            "/schema_validation_cases/@name=rejoin_join_signed_receipt",
             "/reserved_member_event/producer_proof"
           ]
         },
@@ -929,8 +929,8 @@
           "id": "private_journal_and_current_generation",
           "requirement": "A delayed Add or compensation can only affect its own member generation.",
           "evidence": [
-            "/cases/29/expected",
-            "/cases/32/expected"
+            "/cases/@name=unkeyed_member_rejoin_sequence/expected",
+            "/cases/@name=rejoin_compensate_superseded/expected"
           ]
         }
       ]

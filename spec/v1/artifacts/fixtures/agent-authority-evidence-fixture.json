@@ -7,7 +7,7 @@
     "ak.vector.agent.signer_evidence_binding.v1",
     "ak.vector.agent.historical_evidence_materialization.v1"
   ],
-  "generated_by": "tools/generators/regenerate_agent_authority_evidence_fixture.py",
+  "generated_by": "regenerate_agent_authority_evidence_fixture",
   "runtime_test_key": {
     "kid": "did:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN#runtime-key",
     "private_key_seed": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
@@ -227,45 +227,54 @@
   },
   "birth_anchor_cases": [
     {
+      "case_id": "birth_expanded_scope",
       "mutation": "expanded_scope",
       "expected": "accept"
     },
     {
+      "case_id": "birth_missing_digest",
       "mutation": "missing_digest",
       "expected": "reject"
     },
     {
+      "case_id": "birth_altered_digest",
       "mutation": "altered_digest",
       "expected": "reject"
     },
     {
+      "case_id": "birth_wrong_agent",
       "mutation": "wrong_agent",
       "expected": "reject"
     },
     {
+      "case_id": "birth_wrong_owner",
       "mutation": "wrong_owner",
       "expected": "reject"
     },
     {
+      "case_id": "birth_wrong_station",
       "mutation": "wrong_station",
       "expected": "reject"
     },
     {
+      "case_id": "birth_wrong_salt",
       "mutation": "wrong_salt",
       "expected": "reject"
     },
     {
+      "case_id": "birth_current_scope_substitution",
       "mutation": "current_scope_substitution",
       "expected": "reject"
     },
     {
+      "case_id": "birth_altered_signature",
       "mutation": "altered_signature",
       "expected": "reject"
     }
   ],
   "cases": [
     {
-      "name": "genesis_lifecycle_accept",
+      "case_id": "genesis_lifecycle_accept",
       "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
       "evidence": {
         "schema": "ak.schema.agent_authority_state_evidence.v1",
@@ -915,7 +924,7 @@
       }
     },
     {
-      "name": "pause_resume_lifecycle_accept",
+      "case_id": "pause_resume_lifecycle_accept",
       "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
       "evidence": {
         "schema": "ak.schema.agent_authority_state_evidence.v1",
@@ -1640,7 +1649,7 @@
       }
     },
     {
-      "name": "historical_materialization_accept",
+      "case_id": "historical_materialization_accept",
       "vector_id": "ak.vector.agent.historical_evidence_materialization.v1",
       "verification_mode": "historical_event",
       "producer_event": {
@@ -2371,7 +2380,7 @@
   ],
   "negative_cases": [
     {
-      "name": "empty_controller_dependencies",
+      "case_id": "empty_controller_dependencies",
       "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
       "evidence": {
         "schema": "ak.schema.agent_authority_state_evidence.v1",
@@ -2854,7 +2863,7 @@
       "target_event_id": "ak:event:AZWvvO4KM6ieNDyceCLLE989II0xCGniz5cWEuYXzfSP"
     },
     {
-      "name": "wrong_controller_reference",
+      "case_id": "wrong_controller_reference",
       "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
       "evidence": {
         "schema": "ak.schema.agent_authority_state_evidence.v1",
@@ -3501,7 +3510,7 @@
       "target_event_id": "ak:event:AZWvvO4KM6ieNDyceCLLE989II0xCGniz5cWEuYXzfSP"
     },
     {
-      "name": "default_birth_fragment",
+      "case_id": "default_birth_fragment",
       "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
       "evidence": {
         "schema": "ak.schema.agent_authority_state_evidence.v1",
@@ -4148,7 +4157,7 @@
       "target_event_id": "ak:event:AZWvvO4KM6ieNDyceCLLE989II0xCGniz5cWEuYXzfSP"
     },
     {
-      "name": "substituted_controller_proof",
+      "case_id": "substituted_controller_proof",
       "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
       "evidence": {
         "schema": "ak.schema.agent_authority_state_evidence.v1",
@@ -4795,7 +4804,7 @@
       "target_event_id": "ak:event:AZWvvO4KM6ieNDyceCLLE989II0xCGniz5cWEuYXzfSP"
     },
     {
-      "name": "paused_cannot_sign",
+      "case_id": "paused_cannot_sign",
       "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
       "evidence": {
         "schema": "ak.schema.agent_authority_state_evidence.v1",
@@ -5500,7 +5509,7 @@
       "target_event_id": "ak:event:AdapoBrTuuZIcsND4AIdzazUXSagLVkbu_2aoRw6UO1N"
     },
     {
-      "name": "deactivated_cannot_sign",
+      "case_id": "deactivated_cannot_sign",
       "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
       "evidence": {
         "schema": "ak.schema.agent_authority_state_evidence.v1",
@@ -6205,7 +6214,7 @@
       "target_event_id": "ak:event:AdapoBrTuuZIcsND4AIdzazUXSagLVkbu_2aoRw6UO1N"
     },
     {
-      "name": "genesis_with_accepted_status_event_rejected",
+      "case_id": "genesis_with_accepted_status_event_rejected",
       "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
       "evidence": {
         "schema": "ak.schema.agent_authority_state_evidence.v1",
@@ -6847,7 +6856,7 @@
       "expected": "schema_violation"
     },
     {
-      "name": "non_genesis_missing_accepted_status_event_rejected",
+      "case_id": "non_genesis_missing_accepted_status_event_rejected",
       "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
       "evidence": {
         "schema": "ak.schema.agent_authority_state_evidence.v1",
@@ -7478,7 +7487,7 @@
       "expected": "schema_violation"
     },
     {
-      "name": "witness_embedded_commit_rejected",
+      "case_id": "witness_embedded_commit_rejected",
       "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
       "evidence": {
         "schema": "ak.schema.agent_authority_state_evidence.v1",
@@ -8086,7 +8095,7 @@
       "expected": "schema_violation"
     },
     {
-      "name": "state_commit_lineages_rejected",
+      "case_id": "state_commit_lineages_rejected",
       "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
       "evidence": {
         "schema": "ak.schema.agent_authority_state_evidence.v1",
@@ -8684,7 +8693,7 @@
       "expected": "schema_violation"
     },
     {
-      "name": "bundle_genesis_duplicate_rejected",
+      "case_id": "bundle_genesis_duplicate_rejected",
       "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
       "evidence": {
         "schema": "ak.schema.agent_authority_state_evidence.v1",
@@ -9344,7 +9353,7 @@
       "expected": "schema_violation"
     },
     {
-      "name": "historical_compact_omission_rejected",
+      "case_id": "historical_compact_omission_rejected",
       "vector_id": "ak.vector.agent.historical_evidence_materialization.v1",
       "verification_mode": "historical_event",
       "evidence": {
@@ -9364,7 +9373,7 @@
       "expected": "historical_full_state_required"
     },
     {
-      "name": "tampered_state_digest_rejected",
+      "case_id": "tampered_state_digest_rejected",
       "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
       "evidence": {
         "schema": "ak.schema.agent_authority_state_evidence.v1",

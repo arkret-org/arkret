@@ -16,9 +16,7 @@ FAMILIES = ["identity", "control", "manager", "status", "device_generation", "de
 CONTEXTS = ["ak.realm_actor_" + name + "_signature.v1" for name in ["creation", "control_acceptance", "manager_acceptance", "material", "recovery_acceptance"]]
 
 
-def canonical(value):
-    """JCS for these fixtures' restricted integer/string/boolean domain."""
-    return json.dumps(value, ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+from tools.generators.lib.reference_json import jcs_bytes as canonical
 
 
 def digest(value):
@@ -150,7 +148,7 @@ def signature_fixture():
     original = cases[0].pop("unsigned_projection")
     cases[0]["candidate"] = {**original, "control_signature": cases[0]["signature"]}
     from tools.generators.lib.realm_actor_mls_contract import handoff_fixture
-    return {  "runner": {"kind": "named_suite", "entrypoint": "ak.suite.realm_actor.contract.v1", "in_tree_checker": "tools/checks/check_realm_actor_contract.py"}, "covers_vectors": ["ak.vector.realm_actor.contract.v1"], "generated_by": "tools/generators/regenerate_realm_actor_fixture.py", "description": "Real deterministic Ed25519 transcript KATs and schema-shaped hosts. Signature hosts do not claim native admission. Separate native_recovery vectors verify constructed SCID, predecessor hashes, pre-rotation, W3C eddsa-jcs-2022 proofs and witness signatures; no live resolver, governance trust or production SUT claim. Seeds are public test-only material. MLS claim handoff hosts verify distinct real signers with synthetic ledger digests, not an actual authority import.", "cases": cases, "device_possession": device_possession_fixture(), "native_recovery": native_recovery_fixture(), "mls_claim_handoff": handoff_fixture()}
+    return {  "runner": {"kind": "named_suite", "entrypoint": "ak.suite.realm_actor.contract.v1"}, "covers_vectors": ["ak.vector.realm_actor.contract.v1"], "generated_by": "regenerate_realm_actor_fixture", "description": "Real deterministic Ed25519 transcript KATs and schema-shaped hosts. Signature hosts do not claim native admission. Separate native_recovery vectors verify constructed SCID, predecessor hashes, pre-rotation, W3C eddsa-jcs-2022 proofs and witness signatures; no live resolver, governance trust or production SUT claim. Seeds are public test-only material. MLS claim handoff hosts verify distinct real signers with synthetic ledger digests, not an actual authority import.", "cases": cases, "device_possession": device_possession_fixture(), "native_recovery": native_recovery_fixture(), "mls_claim_handoff": handoff_fixture()}
 
 
 def device_possession_fixture():

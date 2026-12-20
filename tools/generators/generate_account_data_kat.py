@@ -16,9 +16,10 @@ def b64u(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).decode("ascii").rstrip("=")
 
 
-def jcs(value: object) -> bytes:
-    # The transcript only contains ASCII strings and no numbers.
-    return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")
+if __package__:
+    from tools.generators.lib.reference_json import jcs_bytes as jcs
+else:
+    from lib.reference_json import jcs_bytes as jcs
 
 
 def vector() -> dict:

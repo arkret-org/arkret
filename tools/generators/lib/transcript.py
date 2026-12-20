@@ -7,17 +7,7 @@ import json
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 
-def canonical(value):
-    """Conformance subset of JCS. Reject floats, non-I-JSON integers and surrogates."""
-    def order(item):
-        if isinstance(item, dict):
-            return {k: order(item[k]) for k in sorted(item, key=lambda k: k.encode("utf-16be"))}
-        if isinstance(item, list):
-            return [order(x) for x in item]
-        if isinstance(item, float) or isinstance(item, int) and abs(item) >= 2**53:
-            raise ValueError("number outside transcript KAT profile")
-        return item
-    return json.dumps(order(value), ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()
+from tools.generators.lib.reference_json import jcs_bytes as canonical
 
 
 def pointer(value, path):

@@ -230,7 +230,7 @@ def check_agent_runtime_contract(lint: Lint) -> None:
     check_agent_authority_evidence_fixture(lint)
 
 
-def check_agent_authority_evidence_fixture(lint: Lint) -> None:
+def check_agent_authority_evidence_fixture(lint: Lint, observations: list | None = None) -> None:
     """Verify the known-answer transcripts independently of the SDK receiver."""
     import base64
     import copy
@@ -246,7 +246,13 @@ def check_agent_authority_evidence_fixture(lint: Lint) -> None:
     fixture = load_json(lint, path)
     if not isinstance(fixture, dict):
         return
-    if fixture != build_fixture():
+    def by_identity(document):
+        result = document.copy()
+        for key in ("cases", "negative_cases", "birth_anchor_cases"):
+            result[key] = sorted(document[key], key=lambda row: row.get("case_id", ""))
+        return result
+
+    if by_identity(fixture) != by_identity(build_fixture()):
         lint.fail(path, "Agent KAT differs from the frozen Station history or signed transcripts")
     schema = 'schemas/agent-authority-evidence.schema.json#/$defs/agent_authority_state_evidence'
 
@@ -320,7 +326,7 @@ def check_agent_authority_evidence_fixture(lint: Lint) -> None:
         Ed25519PublicKey.from_public_bytes(key[2:]).verify(signature, b"ak.agent.birth_anchor_binding.v1\n" + jcs(context))
 
     def check_birth_matrix():
-        state = fixture["cases"][0]["evidence"]["state"]
+        state = next(c for c in fixture["cases"] if c["case_id"] == "genesis_lifecycle_accept")["evidence"]["state"]
         original = state["pcr_genesis_event"]
         grant = state["key_authorization_event"]["payload"]["agent_key_scope"]
         account = original["actor_id"]["account_id"]
@@ -336,6 +342,8 @@ def check_agent_authority_evidence_fixture(lint: Lint) -> None:
             if mutation == "expanded_scope":
                 verify_birth(genesis)
                 require(case["expected"] == "accept", "valid_birth")
+                if observations is not None:
+                    observations.append({"case_id": case["case_id"], "assertions": 1})
                 continue
             if mutation == "missing_digest":
                 del proof["requested_scope_digest"]
@@ -369,6 +377,8 @@ def check_agent_authority_evidence_fixture(lint: Lint) -> None:
                 require(mutation == "missing_digest" and str(error) == "closed_birth", "birth_failure_boundary")
             else:
                 raise ValueError("accepted_birth_mutation:" + mutation)
+            if observations is not None:
+                observations.append({"case_id": case["case_id"], "assertions": 1})
 
     try:
         check_birth_matrix()
@@ -473,8 +483,9 @@ def check_agent_authority_evidence_fixture(lint: Lint) -> None:
 
     for case in fixture["cases"] + fixture["negative_cases"]:
         ev = case["evidence"]
-        name = case["name"]
+        name = case["case_id"]
         expected = case["expected"]
+        before = len(lint.errors)
         try:
             verify_attestation(ev["attestation"], "ak.agent_authority_state_evidence.v1")
             probe = Lint()
@@ -497,3 +508,6 @@ def check_agent_authority_evidence_fixture(lint: Lint) -> None:
         except (InvalidSignature, ValueError, KeyError, TypeError, IndexError) as error:
             if not isinstance(error, ValueError) or str(error) != expected:
                 lint.fail(path, f"{name}: {type(error).__name__}: {error}")
+        finally:
+            if observations is not None and len(lint.errors) == before:
+                observations.append({"case_id": name, "assertions": 1})

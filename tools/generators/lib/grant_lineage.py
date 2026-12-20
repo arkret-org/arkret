@@ -9,8 +9,7 @@ MAX_TIME_MS = 253402300799999
 MODERATION_ACTIONS = {"ak.moderation.decision", "ak.moderation.decision.lift", "ak.moderation.review.resolve"}
 
 
-def canonical(value):
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+from tools.generators.lib.reference_json import jcs_text as canonical
 
 
 def window_covered(action, resource, child, sources, *, finite_required, committed_at,

@@ -13,7 +13,6 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURES = ROOT / "spec/v1/artifacts/fixtures"
 OUTPUT = FIXTURES / "mls-governance-binding-closure-fixture.json"
-FINAL_CLOSURE = FIXTURES / "final-conformance-closure-fixture.json"
 VECTOR_ID = "ak.vector.mls.governance_binding_closure.v1"
 EPOCH_VECTOR_ID = "ak.vector.mls.governance_epoch_binding.v1"
 UINT64_MAX = (1 << 64) - 1
@@ -334,19 +333,20 @@ def build_fixture() -> dict[str, Any]:
     empty = dict(participant, desired_agents=[])
     cases = json_coordinates(cases)
     return {
+        "generated_by": "regenerate_mls_governance_binding_fixture",
         "runner": {"kind": "named_suite", "entrypoint": "ak.suite.mls.governance_binding_closure.v1"},
         "covers_vectors": [VECTOR_ID, EPOCH_VECTOR_ID],
         "security_evidence": [{
             "vector_id": VECTOR_ID,
             "clause_id": "AK-NC-061",
             "decision_points": [
-                {"id": "closed_deterministic_cbor_and_bounds", "requirement": "Every received binding is the exact closed deterministic-CBOR map and fails before allocation when a syntax, range or decoder bound is violated.", "evidence": ["/cases/0"]},
-                {"id": "sidecar_members_are_scope_bound", "requirement": "The Sidecar scope carries only its signed participant digest in addition to shared fields. Missing digest, foreign-scope digest and the removed reference array are rejected; the digest commits the required member incarnations without a business count veto.", "evidence": ["/cases/0/accepted/1", "/cases/0/rejection_samples/2", "/cases/0/rejection_samples/3", "/cases/0/rejection_samples/4", "/participant_authority"]},
-                {"id": "all_scope_branches_have_fixed_acceptance_bytes", "requirement": "Realm, Sidecar and Genesis/null branches each have a positive fixed-byte acceptance KAT.", "evidence": ["/cases/0/accepted/0", "/cases/0/accepted/1", "/cases/0/accepted/2"]},
-                {"id": "epoch_and_revision_are_unsigned_monotonic_counters", "requirement": "Genesis is 0 to 0, Commit increments epoch by one, and key_access_revision is a monotonic unsigned 64-bit counter rather than a digest.", "evidence": ["/cases/1"]},
-                {"id": "valid_public_material_still_requires_exact_binding_equality", "requirement": "RFC 9420-valid public material is rejected when its internal binding differs from Station state or the Event payload.", "evidence": ["/cases/2"]},
-                {"id": "historical_replay_is_not_current_send_authority", "requirement": "Historical material is verified against its accepted historical binding and never grants current send authority.", "evidence": ["/cases/3"]},
-                {"id": "proposal_carrier_reuses_the_one_binding_schema", "requirement": "The closed pre-Genesis carrier fixes Event route, proposal kind, complete sender and target scope while directly reusing the one binding schema; a missing required member fails schema validation before semantic evaluation.", "evidence": ["/cases/4"]},
+                {"id": "closed_deterministic_cbor_and_bounds", "requirement": "Every received binding is the exact closed deterministic-CBOR map and fails before allocation when a syntax, range or decoder bound is violated.", "evidence": ["/cases/@name=governance_binding_wire_encoding_is_closed"]},
+                {"id": "sidecar_members_are_scope_bound", "requirement": "The Sidecar scope carries only its signed participant digest in addition to shared fields. Missing digest, foreign-scope digest and the removed reference array are rejected; the digest commits the required member incarnations without a business count veto.", "evidence": ["/cases/@name=governance_binding_wire_encoding_is_closed/accepted/@name=sidecar_scope_commit", "/cases/@name=governance_binding_wire_encoding_is_closed/rejection_samples/@name=sidecar_member_missing", "/cases/@name=governance_binding_wire_encoding_is_closed/rejection_samples/@name=non_sidecar_carries_sidecar_member", "/cases/@name=governance_binding_wire_encoding_is_closed/rejection_samples/@name=authority_stream_head_forbidden", "/participant_authority"]},
+                {"id": "all_scope_branches_have_fixed_acceptance_bytes", "requirement": "Realm, Sidecar and Genesis/null branches each have a positive fixed-byte acceptance KAT.", "evidence": ["/cases/@name=governance_binding_wire_encoding_is_closed/accepted/@name=realm_scope_commit", "/cases/@name=governance_binding_wire_encoding_is_closed/accepted/@name=sidecar_scope_commit", "/cases/@name=governance_binding_wire_encoding_is_closed/accepted/@name=realm_scope_genesis"]},
+                {"id": "epoch_and_revision_are_unsigned_monotonic_counters", "requirement": "Genesis is 0 to 0, Commit increments epoch by one, and key_access_revision is a monotonic unsigned 64-bit counter rather than a digest.", "evidence": ["/cases/@name=governance_binding_epoch_transition_is_fixed"]},
+                {"id": "valid_public_material_still_requires_exact_binding_equality", "requirement": "RFC 9420-valid public material is rejected when its internal binding differs from Station state or the Event payload.", "evidence": ["/cases/@name=binding_matches_public_state_and_payload"]},
+                {"id": "historical_replay_is_not_current_send_authority", "requirement": "Historical material is verified against its accepted historical binding and never grants current send authority.", "evidence": ["/cases/@name=historical_replay_does_not_grant_current_send_authority"]},
+                {"id": "proposal_carrier_reuses_the_one_binding_schema", "requirement": "The closed pre-Genesis carrier fixes Event route, proposal kind, complete sender and target scope while directly reusing the one binding schema; a missing required member fails schema validation before semantic evaluation.", "evidence": ["/cases/@name=pre_genesis_proposal_uses_the_same_binding_schema"]},
                 {"id": "external_commit_binding_uses_rfc_authenticated_data", "requirement": "Authorized External Commit carries the same exact deterministic-CBOR MlsGroupBinding in FramedContent.authenticated_data and inherits accepted-base GroupContext extensions. Changed binding or inherited bytes fail; native RFC signatures, authority and CAS require implementation evidence.", "evidence": ["/external_recovery_binding"]},
             ],
         }],
@@ -371,31 +371,8 @@ def write_json(path: Path, value: Any) -> None:
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
-def clean_final_closure() -> None:
-    data = json.loads(FINAL_CLOSURE.read_text(encoding="utf-8"))
-    data["covers_vectors"] = [
-        item for item in data["covers_vectors"] if item not in {VECTOR_ID, EPOCH_VECTOR_ID}
-    ]
-    data["security_evidence"] = [
-        item for item in data["security_evidence"] if item.get("vector_id") != VECTOR_ID
-    ]
-    for evidence in data["security_evidence"]:
-        for point in evidence.get("decision_points", []):
-            point["evidence"] = [
-                ref.replace("/cases/15", "/cases/9") for ref in point.get("evidence", [])
-            ]
-    cleaned_cases = []
-    for case in data["cases"]:
-        if case.get("vector_id") in {VECTOR_ID, EPOCH_VECTOR_ID}:
-            continue
-        cleaned_cases.append(case)
-    data["cases"] = cleaned_cases
-    write_json(FINAL_CLOSURE, data)
-
-
 def main() -> None:
     write_json(OUTPUT, build_fixture())
-    clean_final_closure()
 
 
 if __name__ == "__main__":

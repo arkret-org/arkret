@@ -1,0 +1,1887 @@
+[
+  {
+    "case_id": "foreign_review",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "admit",
+        "committed_at": 999,
+        "actor": "admin",
+        "forbidden": [
+          "C",
+          "device",
+          "bot"
+        ],
+        "expect": [
+          "G0",
+          999
+        ]
+      }
+    ],
+    "expect": {
+      "realm_control_events": 1,
+      "realm_control_commits": 1,
+      "current_rows": {
+        "realm_actor_identity": 1,
+        "realm_actor_control": 1,
+        "realm_actor_manager": 1,
+        "realm_actor_status": 1,
+        "realm_actor_device_generation": 1,
+        "realm_actor_recovery": 1
+      },
+      "quota": 1,
+      "consumed_nonces": [
+        "a",
+        "b"
+      ],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "local_and_split",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "check_policy",
+        "policy": "allow",
+        "source": true,
+        "business": true,
+        "expect": "accepted"
+      },
+      {
+        "action": "transfer",
+        "governor": "G1",
+        "expect": "G1"
+      },
+      {
+        "action": "check_policy",
+        "policy": "allow",
+        "source": true,
+        "business": true,
+        "expect": "accepted"
+      },
+      {
+        "action": "check_policy",
+        "policy": "allow",
+        "source": false,
+        "business": true,
+        "expect": "denied"
+      }
+    ],
+    "expect": {
+      "realm_control_events": 0,
+      "realm_control_commits": 0,
+      "current_rows": {
+        "realm_actor_identity": 0,
+        "realm_actor_control": 0,
+        "realm_actor_manager": 0,
+        "realm_actor_status": 0,
+        "realm_actor_device_generation": 0,
+        "realm_actor_recovery": 0
+      },
+      "quota": 0,
+      "consumed_nonces": [],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "wrong_binding",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "check_policy",
+        "policy": "allow",
+        "source": false,
+        "business": true,
+        "expect": "denied"
+      }
+    ],
+    "expect": {
+      "realm_control_events": 0,
+      "realm_control_commits": 0,
+      "current_rows": {
+        "realm_actor_identity": 0,
+        "realm_actor_control": 0,
+        "realm_actor_manager": 0,
+        "realm_actor_status": 0,
+        "realm_actor_device_generation": 0,
+        "realm_actor_recovery": 0
+      },
+      "quota": 0,
+      "consumed_nonces": [],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "refresh_same_intent",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "refresh",
+        "at": 100,
+        "subject": "bot-a",
+        "expect": "pending"
+      },
+      {
+        "action": "refresh",
+        "at": 101,
+        "subject": "other",
+        "expect": "duplicate_conflict"
+      }
+    ],
+    "expect": {
+      "realm_control_events": 0,
+      "realm_control_commits": 0,
+      "current_rows": {
+        "realm_actor_identity": 0,
+        "realm_actor_control": 0,
+        "realm_actor_manager": 0,
+        "realm_actor_status": 0,
+        "realm_actor_device_generation": 0,
+        "realm_actor_recovery": 0
+      },
+      "quota": 0,
+      "consumed_nonces": [],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "binding_change",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "admit",
+        "committed_at": 999,
+        "basis": {
+          "epoch": 2
+        },
+        "expect": false
+      }
+    ],
+    "expect": {
+      "realm_control_events": 0,
+      "realm_control_commits": 0,
+      "current_rows": {
+        "realm_actor_identity": 0,
+        "realm_actor_control": 0,
+        "realm_actor_manager": 0,
+        "realm_actor_status": 0,
+        "realm_actor_device_generation": 0,
+        "realm_actor_recovery": 0
+      },
+      "quota": 0,
+      "consumed_nonces": [],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "visibility_and_self_review",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "status",
+        "actor": "other",
+        "expect": "not_found"
+      },
+      {
+        "action": "status",
+        "actor": "C",
+        "authenticated": false,
+        "expect": "not_found"
+      },
+      {
+        "action": "admit",
+        "committed_at": 999,
+        "actor": "C",
+        "forbidden": [
+          "C"
+        ],
+        "expect": false
+      }
+    ],
+    "expect": {
+      "realm_control_events": 0,
+      "realm_control_commits": 0,
+      "current_rows": {
+        "realm_actor_identity": 0,
+        "realm_actor_control": 0,
+        "realm_actor_manager": 0,
+        "realm_actor_status": 0,
+        "realm_actor_device_generation": 0,
+        "realm_actor_recovery": 0
+      },
+      "quota": 0,
+      "consumed_nonces": [],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "atomic_recovery",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "admit",
+        "committed_at": 999,
+        "crash": true,
+        "expect": false
+      },
+      {
+        "action": "admit",
+        "committed_at": 999,
+        "parallel": 20,
+        "expect": [
+          "G0",
+          999
+        ]
+      },
+      {
+        "action": "restart",
+        "governor": "G0",
+        "expect": "G0"
+      },
+      {
+        "action": "status",
+        "actor": "C",
+        "expect": "accepted"
+      }
+    ],
+    "expect": {
+      "realm_control_events": 1,
+      "realm_control_commits": 1,
+      "current_rows": {
+        "realm_actor_identity": 1,
+        "realm_actor_control": 1,
+        "realm_actor_manager": 1,
+        "realm_actor_status": 1,
+        "realm_actor_device_generation": 1,
+        "realm_actor_recovery": 1
+      },
+      "quota": 1,
+      "consumed_nonces": [
+        "a",
+        "b"
+      ],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "handoff",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "retain_configuration_source",
+        "at": 999,
+        "expect": "pending"
+      },
+      {
+        "action": "transfer",
+        "governor": "G1",
+        "expect": "G1"
+      },
+      {
+        "action": "admit",
+        "committed_at": 999,
+        "expect": [
+          "G1",
+          999
+        ]
+      }
+    ],
+    "expect": {
+      "realm_control_events": 1,
+      "realm_control_commits": 1,
+      "current_rows": {
+        "realm_actor_identity": 1,
+        "realm_actor_control": 1,
+        "realm_actor_manager": 1,
+        "realm_actor_status": 1,
+        "realm_actor_device_generation": 1,
+        "realm_actor_recovery": 1
+      },
+      "quota": 1,
+      "consumed_nonces": [
+        "a",
+        "b"
+      ],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "private_audit",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "publish",
+        "private": {
+          "source": "private-originals",
+          "outcome": "accepted"
+        },
+        "event_id": "original",
+        "signer_fact": "minimum",
+        "expect": {
+          "event_id": "original",
+          "signer_fact": "minimum"
+        }
+      }
+    ],
+    "expect": {
+      "realm_control_events": 0,
+      "realm_control_commits": 0,
+      "current_rows": {
+        "realm_actor_identity": 0,
+        "realm_actor_control": 0,
+        "realm_actor_manager": 0,
+        "realm_actor_status": 0,
+        "realm_actor_device_generation": 0,
+        "realm_actor_recovery": 0
+      },
+      "quota": 0,
+      "consumed_nonces": [],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "automatic_ghost",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "check_policy",
+        "policy": "allow",
+        "source": true,
+        "business": true,
+        "expect": "accepted"
+      },
+      {
+        "action": "check_policy",
+        "policy": "deny",
+        "source": true,
+        "business": true,
+        "expect": "denied"
+      },
+      {
+        "action": "check_policy",
+        "policy": "require_review",
+        "source": true,
+        "business": true,
+        "expect": "pending"
+      }
+    ],
+    "expect": {
+      "realm_control_events": 0,
+      "realm_control_commits": 0,
+      "current_rows": {
+        "realm_actor_identity": 0,
+        "realm_actor_control": 0,
+        "realm_actor_manager": 0,
+        "realm_actor_status": 0,
+        "realm_actor_device_generation": 0,
+        "realm_actor_recovery": 0
+      },
+      "quota": 0,
+      "consumed_nonces": [],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "admin_configuration",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "configure",
+        "key": "cmd",
+        "intent": {
+          "actor": "admin",
+          "scope": "B"
+        },
+        "expect": "created"
+      },
+      {
+        "action": "check_policy",
+        "policy": "allow",
+        "source": true,
+        "business": true,
+        "expect": "accepted"
+      }
+    ],
+    "expect": {
+      "realm_control_events": 0,
+      "realm_control_commits": 0,
+      "current_rows": {
+        "realm_actor_identity": 0,
+        "realm_actor_control": 0,
+        "realm_actor_manager": 0,
+        "realm_actor_status": 0,
+        "realm_actor_device_generation": 0,
+        "realm_actor_recovery": 0
+      },
+      "quota": 0,
+      "consumed_nonces": [],
+      "source_creations": 1
+    }
+  },
+  {
+    "case_id": "source_permission",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "configure",
+        "key": "cmd",
+        "intent": {},
+        "source_allowed": false,
+        "expect": "source_denied"
+      }
+    ],
+    "expect": {
+      "realm_control_events": 0,
+      "realm_control_commits": 0,
+      "current_rows": {
+        "realm_actor_identity": 0,
+        "realm_actor_control": 0,
+        "realm_actor_manager": 0,
+        "realm_actor_status": 0,
+        "realm_actor_device_generation": 0,
+        "realm_actor_recovery": 0
+      },
+      "quota": 0,
+      "consumed_nonces": [],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "configuration_retry",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "configure",
+        "key": "cmd",
+        "intent": {
+          "intent": "same"
+        },
+        "expect": "created"
+      },
+      {
+        "action": "configure",
+        "key": "cmd",
+        "intent": {
+          "intent": "same"
+        },
+        "expect": "created"
+      },
+      {
+        "action": "configure",
+        "key": "cmd",
+        "intent": {
+          "intent": "different"
+        },
+        "expect": "duplicate_conflict"
+      }
+    ],
+    "expect": {
+      "realm_control_events": 0,
+      "realm_control_commits": 0,
+      "current_rows": {
+        "realm_actor_identity": 0,
+        "realm_actor_control": 0,
+        "realm_actor_manager": 0,
+        "realm_actor_status": 0,
+        "realm_actor_device_generation": 0,
+        "realm_actor_recovery": 0
+      },
+      "quota": 0,
+      "consumed_nonces": [],
+      "source_creations": 1
+    }
+  },
+  {
+    "case_id": "created_not_admitted",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "configure",
+        "key": "cmd",
+        "intent": {},
+        "expect": "created"
+      },
+      {
+        "action": "check_policy",
+        "policy": "deny",
+        "source": true,
+        "business": true,
+        "expect": "denied"
+      }
+    ],
+    "expect": {
+      "realm_control_events": 0,
+      "realm_control_commits": 0,
+      "current_rows": {
+        "realm_actor_identity": 0,
+        "realm_actor_control": 0,
+        "realm_actor_manager": 0,
+        "realm_actor_status": 0,
+        "realm_actor_device_generation": 0,
+        "realm_actor_recovery": 0
+      },
+      "quota": 0,
+      "consumed_nonces": [],
+      "source_creations": 1
+    }
+  },
+  {
+    "case_id": "actual_candidate",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "refresh",
+        "at": 0,
+        "subject": "source-provision",
+        "expect": "duplicate_conflict"
+      }
+    ],
+    "expect": {
+      "realm_control_events": 0,
+      "realm_control_commits": 0,
+      "current_rows": {
+        "realm_actor_identity": 0,
+        "realm_actor_control": 0,
+        "realm_actor_manager": 0,
+        "realm_actor_status": 0,
+        "realm_actor_device_generation": 0,
+        "realm_actor_recovery": 0
+      },
+      "quota": 0,
+      "consumed_nonces": [],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "bootstrap",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "bootstrap",
+        "initial": "accepted_realm_actor",
+        "expect": [
+          "accepted_realm_actor",
+          "minimal_child",
+          "controller_authorize_device",
+          "join",
+          "MLS"
+        ]
+      },
+      {
+        "action": "check_policy",
+        "policy": "allow",
+        "source": true,
+        "business": false,
+        "expect": "denied"
+      }
+    ],
+    "expect": {
+      "realm_control_events": 0,
+      "realm_control_commits": 0,
+      "current_rows": {
+        "realm_actor_identity": 0,
+        "realm_actor_control": 0,
+        "realm_actor_manager": 0,
+        "realm_actor_status": 0,
+        "realm_actor_device_generation": 0,
+        "realm_actor_recovery": 0
+      },
+      "quota": 0,
+      "consumed_nonces": [],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "external_tuple",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "configure",
+        "key": "B1",
+        "intent": {},
+        "ghost": [
+          "realm",
+          "applet",
+          "platform",
+          "tenant",
+          "user"
+        ],
+        "expect": "created"
+      },
+      {
+        "action": "configure",
+        "key": "B2",
+        "intent": {},
+        "ghost": [
+          "realm",
+          "applet",
+          "platform",
+          "tenant",
+          "user"
+        ],
+        "expect": "reused"
+      },
+      {
+        "action": "configure",
+        "key": "B3",
+        "intent": {},
+        "ghost": [
+          "realm",
+          "applet",
+          "platform",
+          "other-tenant",
+          "user"
+        ],
+        "expect": "created"
+      }
+    ],
+    "expect": {
+      "realm_control_events": 0,
+      "realm_control_commits": 0,
+      "current_rows": {
+        "realm_actor_identity": 0,
+        "realm_actor_control": 0,
+        "realm_actor_manager": 0,
+        "realm_actor_status": 0,
+        "realm_actor_device_generation": 0,
+        "realm_actor_recovery": 0
+      },
+      "quota": 0,
+      "consumed_nonces": [],
+      "source_creations": 2
+    }
+  },
+  {
+    "case_id": "cancel_race",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "configure",
+        "key": "cmd",
+        "intent": {},
+        "known": false,
+        "expect": "pending"
+      },
+      {
+        "action": "configure",
+        "key": "cmd",
+        "intent": {
+          "changed": true
+        },
+        "expect": "duplicate_conflict"
+      },
+      {
+        "action": "configure",
+        "key": "cmd",
+        "intent": {},
+        "expect": "created"
+      },
+      {
+        "action": "configure",
+        "key": "cmd",
+        "intent": {},
+        "expect": "created"
+      },
+      {
+        "action": "check_policy",
+        "policy": "deny",
+        "source": true,
+        "business": true,
+        "expect": "denied"
+      }
+    ],
+    "expect": {
+      "realm_control_events": 0,
+      "realm_control_commits": 0,
+      "current_rows": {
+        "realm_actor_identity": 0,
+        "realm_actor_control": 0,
+        "realm_actor_manager": 0,
+        "realm_actor_status": 0,
+        "realm_actor_device_generation": 0,
+        "realm_actor_recovery": 0
+      },
+      "quota": 0,
+      "consumed_nonces": [],
+      "source_creations": 1
+    }
+  },
+  {
+    "case_id": "originating_actor",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "admit",
+        "committed_at": 999,
+        "actor": "original-admin",
+        "forbidden": [
+          "C",
+          "original-admin",
+          "device",
+          "bot"
+        ],
+        "expect": false
+      },
+      {
+        "action": "admit",
+        "committed_at": 999,
+        "actor": "independent-admin",
+        "forbidden": [
+          "C",
+          "original-admin",
+          "device",
+          "bot"
+        ],
+        "expect": [
+          "G0",
+          999
+        ]
+      }
+    ],
+    "expect": {
+      "realm_control_events": 1,
+      "realm_control_commits": 1,
+      "current_rows": {
+        "realm_actor_identity": 1,
+        "realm_actor_control": 1,
+        "realm_actor_manager": 1,
+        "realm_actor_status": 1,
+        "realm_actor_device_generation": 1,
+        "realm_actor_recovery": 1
+      },
+      "quota": 1,
+      "consumed_nonces": [
+        "a",
+        "b"
+      ],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "ghost_quota",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "configure",
+        "key": "cmd",
+        "intent": {},
+        "ghost": [
+          "realm",
+          "applet",
+          "platform",
+          "tenant",
+          "user"
+        ],
+        "parallel": 20,
+        "expect": {
+          "created": 1,
+          "reused": 19,
+          "accounts": 1
+        }
+      }
+    ],
+    "expect": {
+      "realm_control_events": 0,
+      "realm_control_commits": 0,
+      "current_rows": {
+        "realm_actor_identity": 0,
+        "realm_actor_control": 0,
+        "realm_actor_manager": 0,
+        "realm_actor_status": 0,
+        "realm_actor_device_generation": 0,
+        "realm_actor_recovery": 0
+      },
+      "quota": 0,
+      "consumed_nonces": [],
+      "source_creations": 1
+    }
+  },
+  {
+    "case_id": "readiness",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "ready",
+        "current": [
+          "source_created"
+        ],
+        "expect": false
+      },
+      {
+        "action": "ready",
+        "current": [
+          "device",
+          "membership",
+          "business_current"
+        ],
+        "expect": false
+      },
+      {
+        "action": "ready",
+        "current": [
+          "device",
+          "membership",
+          "MLS",
+          "business_current"
+        ],
+        "expect": true
+      }
+    ],
+    "expect": {
+      "realm_control_events": 0,
+      "realm_control_commits": 0,
+      "current_rows": {
+        "realm_actor_identity": 0,
+        "realm_actor_control": 0,
+        "realm_actor_manager": 0,
+        "realm_actor_status": 0,
+        "realm_actor_device_generation": 0,
+        "realm_actor_recovery": 0
+      },
+      "quota": 0,
+      "consumed_nonces": [],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "last_millisecond",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "admit",
+        "committed_at": 999,
+        "expect": [
+          "G0",
+          999
+        ]
+      }
+    ],
+    "expect": {
+      "realm_control_events": 1,
+      "realm_control_commits": 1,
+      "current_rows": {
+        "realm_actor_identity": 1,
+        "realm_actor_control": 1,
+        "realm_actor_manager": 1,
+        "realm_actor_status": 1,
+        "realm_actor_device_generation": 1,
+        "realm_actor_recovery": 1
+      },
+      "quota": 1,
+      "consumed_nonces": [
+        "a",
+        "b"
+      ],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "expired",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "fresh_submission",
+        "route": "self/events",
+        "committed_at": 1000,
+        "expect": {
+          "http": 409,
+          "error": "failed_precondition"
+        }
+      },
+      {
+        "action": "fresh_submission",
+        "route": "self/events",
+        "committed_at": 1001,
+        "expect": {
+          "http": 409,
+          "error": "failed_precondition"
+        }
+      },
+      {
+        "action": "fresh_submission",
+        "route": "configure",
+        "committed_at": 1000,
+        "expect": {
+          "http": 200,
+          "admission_status": "denied"
+        }
+      },
+      {
+        "action": "fresh_submission",
+        "route": "configure",
+        "committed_at": 1001,
+        "expect": {
+          "http": 200,
+          "admission_status": "denied"
+        }
+      }
+    ],
+    "expect": {
+      "realm_control_events": 0,
+      "realm_control_commits": 0,
+      "current_rows": {
+        "realm_actor_identity": 0,
+        "realm_actor_control": 0,
+        "realm_actor_manager": 0,
+        "realm_actor_status": 0,
+        "realm_actor_device_generation": 0,
+        "realm_actor_recovery": 0
+      },
+      "quota": 0,
+      "consumed_nonces": [],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "long_window",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 7200000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900000,
+      "approval_nonces": [
+        "a",
+        "b"
+      ],
+      "authoring_request": {
+        "issued_at": 0,
+        "expires_at": 300000
+      },
+      "max_age_ms": 14400000
+    },
+    "steps": [
+      {
+        "action": "author",
+        "at": 60000,
+        "expect": true
+      },
+      {
+        "action": "admit",
+        "committed_at": 1800000,
+        "expect": [
+          "G0",
+          1800000
+        ]
+      }
+    ],
+    "expect": {
+      "realm_control_events": 1,
+      "realm_control_commits": 1,
+      "current_rows": {
+        "realm_actor_identity": 1,
+        "realm_actor_control": 1,
+        "realm_actor_manager": 1,
+        "realm_actor_status": 1,
+        "realm_actor_device_generation": 1,
+        "realm_actor_recovery": 1
+      },
+      "quota": 1,
+      "consumed_nonces": [
+        "a",
+        "b"
+      ],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "expiry_race",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "retain_configuration_source",
+        "at": 999,
+        "expect": "pending"
+      },
+      {
+        "action": "admit",
+        "committed_at": 1000,
+        "route": "configure",
+        "expect": {
+          "http": 200,
+          "admission_status": "denied"
+        }
+      },
+      {
+        "action": "recover",
+        "expect": {
+          "http": 200,
+          "admission_status": "denied",
+          "source_response_body": "unchanged"
+        }
+      }
+    ],
+    "expect": {
+      "realm_control_events": 0,
+      "realm_control_commits": 0,
+      "current_rows": {
+        "realm_actor_identity": 0,
+        "realm_actor_control": 0,
+        "realm_actor_manager": 0,
+        "realm_actor_status": 0,
+        "realm_actor_device_generation": 0,
+        "realm_actor_recovery": 0
+      },
+      "quota": 0,
+      "consumed_nonces": [],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "cold_restart",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "retain_configuration_source",
+        "at": 999,
+        "expect": "pending"
+      },
+      {
+        "action": "restart",
+        "governor": "G0",
+        "expect": "G0"
+      },
+      {
+        "action": "admit",
+        "committed_at": 1001,
+        "route": "configure",
+        "expect": {
+          "http": 200,
+          "admission_status": "denied"
+        }
+      },
+      {
+        "action": "recover",
+        "expect": {
+          "http": 200,
+          "admission_status": "denied",
+          "source_response_body": "unchanged"
+        }
+      },
+      {
+        "action": "reset",
+        "expect": "fresh"
+      },
+      {
+        "action": "admit",
+        "committed_at": 999,
+        "expect": [
+          "G0",
+          999
+        ]
+      },
+      {
+        "action": "restart",
+        "governor": "G0",
+        "expect": "G0"
+      },
+      {
+        "action": "admit",
+        "committed_at": 1001,
+        "votes": [],
+        "basis": {},
+        "expect": [
+          "G0",
+          999
+        ]
+      }
+    ],
+    "expect": {
+      "realm_control_events": 1,
+      "realm_control_commits": 1,
+      "current_rows": {
+        "realm_actor_identity": 1,
+        "realm_actor_control": 1,
+        "realm_actor_manager": 1,
+        "realm_actor_status": 1,
+        "realm_actor_device_generation": 1,
+        "realm_actor_recovery": 1
+      },
+      "quota": 1,
+      "consumed_nonces": [
+        "a",
+        "b"
+      ],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "governor_transfer",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "retain_configuration_source",
+        "at": 999,
+        "expect": "pending"
+      },
+      {
+        "action": "transfer",
+        "governor": "G1",
+        "expect": "G1"
+      },
+      {
+        "action": "admit",
+        "committed_at": 1001,
+        "route": "configure",
+        "expect": {
+          "http": 200,
+          "admission_status": "denied"
+        }
+      },
+      {
+        "action": "recover",
+        "expect": {
+          "http": 200,
+          "admission_status": "denied",
+          "source_response_body": "unchanged"
+        }
+      },
+      {
+        "action": "reset",
+        "expect": "fresh"
+      },
+      {
+        "action": "admit",
+        "committed_at": 999,
+        "expect": [
+          "G0",
+          999
+        ]
+      },
+      {
+        "action": "transfer",
+        "governor": "G1",
+        "expect": "G1"
+      },
+      {
+        "action": "admit",
+        "committed_at": 1001,
+        "votes": [],
+        "basis": {},
+        "expect": [
+          "G0",
+          999
+        ]
+      }
+    ],
+    "expect": {
+      "realm_control_events": 1,
+      "realm_control_commits": 1,
+      "current_rows": {
+        "realm_actor_identity": 1,
+        "realm_actor_control": 1,
+        "realm_actor_manager": 1,
+        "realm_actor_status": 1,
+        "realm_actor_device_generation": 1,
+        "realm_actor_recovery": 1
+      },
+      "quota": 1,
+      "consumed_nonces": [
+        "a",
+        "b"
+      ],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "concurrent_replay",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "admit",
+        "committed_at": 999,
+        "expect": [
+          "G0",
+          999
+        ]
+      },
+      {
+        "action": "admit",
+        "committed_at": 1001,
+        "basis": {},
+        "parallel": 12,
+        "expect": [
+          "G0",
+          999
+        ]
+      }
+    ],
+    "expect": {
+      "realm_control_events": 1,
+      "realm_control_commits": 1,
+      "current_rows": {
+        "realm_actor_identity": 1,
+        "realm_actor_control": 1,
+        "realm_actor_manager": 1,
+        "realm_actor_status": 1,
+        "realm_actor_device_generation": 1,
+        "realm_actor_recovery": 1
+      },
+      "quota": 1,
+      "consumed_nonces": [
+        "a",
+        "b"
+      ],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "changed_wrapper",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "admit",
+        "committed_at": 999,
+        "expect": [
+          "G0",
+          999
+        ]
+      },
+      {
+        "action": "submit_wrapper",
+        "route": "self/events",
+        "event_kind": "ak.realm.actor.create",
+        "event_fixture": "event-acceptance-fixture.json",
+        "event_case_id": "realm_actor_create",
+        "approval_action": "ak.applet.bot.provision",
+        "approval_vector": "ak.vector.authz.approval_signature_bytes.v1",
+        "approval_signatures_ref": "approval-signature-kat-fixture.json",
+        "mutate": "flip_signature_bit",
+        "expect": {
+          "rejected": true,
+          "request_status": "unknown"
+        }
+      }
+    ],
+    "expect": {
+      "realm_control_events": 1,
+      "realm_control_commits": 1,
+      "current_rows": {
+        "realm_actor_identity": 1,
+        "realm_actor_control": 1,
+        "realm_actor_manager": 1,
+        "realm_actor_status": 1,
+        "realm_actor_device_generation": 1,
+        "realm_actor_recovery": 1
+      },
+      "quota": 1,
+      "consumed_nonces": [
+        "a",
+        "b"
+      ],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "key_conflict",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "conflict",
+        "state": "pending",
+        "committed_at": 999,
+        "expires_at": 2000,
+        "expect": {
+          "http": 409,
+          "error": "duplicate_conflict"
+        }
+      },
+      {
+        "action": "conflict",
+        "state": "pending",
+        "committed_at": 1001,
+        "expires_at": 2000,
+        "expect": {
+          "http": 409,
+          "error": "duplicate_conflict"
+        }
+      },
+      {
+        "action": "conflict",
+        "state": "accepted",
+        "committed_at": 999,
+        "expires_at": 2000,
+        "expect": {
+          "http": 409,
+          "error": "duplicate_conflict"
+        }
+      },
+      {
+        "action": "conflict",
+        "state": "accepted",
+        "committed_at": 1001,
+        "expires_at": 2000,
+        "expect": {
+          "http": 409,
+          "error": "duplicate_conflict"
+        }
+      },
+      {
+        "action": "conflict",
+        "state": "denied",
+        "committed_at": 999,
+        "expires_at": 2000,
+        "expect": {
+          "http": 409,
+          "error": "duplicate_conflict"
+        }
+      },
+      {
+        "action": "conflict",
+        "state": "denied",
+        "committed_at": 1001,
+        "expires_at": 2000,
+        "expect": {
+          "http": 409,
+          "error": "duplicate_conflict"
+        }
+      },
+      {
+        "action": "conflict",
+        "state": "cancelled",
+        "committed_at": 999,
+        "expires_at": 2000,
+        "expect": {
+          "http": 409,
+          "error": "duplicate_conflict"
+        }
+      },
+      {
+        "action": "conflict",
+        "state": "cancelled",
+        "committed_at": 1001,
+        "expires_at": 2000,
+        "expect": {
+          "http": 409,
+          "error": "duplicate_conflict"
+        }
+      }
+    ],
+    "expect": {
+      "realm_control_events": 0,
+      "realm_control_commits": 0,
+      "current_rows": {
+        "realm_actor_identity": 0,
+        "realm_actor_control": 0,
+        "realm_actor_manager": 0,
+        "realm_actor_status": 0,
+        "realm_actor_device_generation": 0,
+        "realm_actor_recovery": 0
+      },
+      "quota": 0,
+      "consumed_nonces": [],
+      "source_creations": 0
+    }
+  },
+  {
+    "case_id": "disclosure",
+    "given": {
+      "governor": "G0",
+      "candidate": {
+        "subject": "bot-a",
+        "expires_at": 1000
+      },
+      "basis": {
+        "epoch": 1,
+        "revision": 2
+      },
+      "approved_at": 900,
+      "approval_nonces": [
+        "a",
+        "b"
+      ]
+    },
+    "steps": [
+      {
+        "action": "admit",
+        "committed_at": 999,
+        "expect": [
+          "G0",
+          999
+        ]
+      },
+      {
+        "action": "admit",
+        "committed_at": 1001,
+        "authenticated": false,
+        "expect": "unauthorized"
+      },
+      {
+        "action": "admit",
+        "committed_at": 1001,
+        "visible": false,
+        "expect": {
+          "http": 403,
+          "error": "capability_denied"
+        }
+      },
+      {
+        "action": "material/resolve",
+        "actor": "other",
+        "expect": {
+          "http": 404,
+          "error": "not_found"
+        }
+      }
+    ],
+    "expect": {
+      "realm_control_events": 1,
+      "realm_control_commits": 1,
+      "current_rows": {
+        "realm_actor_identity": 1,
+        "realm_actor_control": 1,
+        "realm_actor_manager": 1,
+        "realm_actor_status": 1,
+        "realm_actor_device_generation": 1,
+        "realm_actor_recovery": 1
+      },
+      "quota": 1,
+      "consumed_nonces": [
+        "a",
+        "b"
+      ],
+      "source_creations": 0
+    }
+  }
+]

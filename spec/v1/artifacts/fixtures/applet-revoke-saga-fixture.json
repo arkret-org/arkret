@@ -91,7 +91,7 @@
   },
   "invalid_step_reference_cases": [
     {
-      "name": "pending_event_with_committed_coordinate",
+      "case_id": "pending_event_with_committed_coordinate",
       "value": {
         "effect_kind": "capability_revoke_event",
         "committed_event_ref": {
@@ -107,7 +107,7 @@
       }
     },
     {
-      "name": "accepted_event_with_only_submitted_identity",
+      "case_id": "accepted_event_with_only_submitted_identity",
       "value": {
         "effect_kind": "membership_state_event",
         "submitted_event_id": "ak:event:AXKJvMpMFIFTD9GYNEzOeImU-2ytvLCtsCq3Mrq9-Ci8",
@@ -115,7 +115,7 @@
       }
     },
     {
-      "name": "event_id_disguised_as_local_effect_ref",
+      "case_id": "event_id_disguised_as_local_effect_ref",
       "value": {
         "effect_kind": "local_applet_fence",
         "effect_ref": "ak:event:AXKJvMpMFIFTD9GYNEzOeImU-2ytvLCtsCq3Mrq9-Ci8",
@@ -123,7 +123,7 @@
       }
     },
     {
-      "name": "event_step_disguised_as_local_resource",
+      "case_id": "event_step_disguised_as_local_resource",
       "value": {
         "effect_kind": "capability_revoke_event",
         "effect_ref": "ak:applet:019a6aa0-0000-7000-8000-000000000000",
@@ -150,7 +150,7 @@
   ],
   "cases": [
     {
-      "name": "complete_exact_plan",
+      "case_id": "complete_exact_plan",
       "request_binding": "key-1/body-a",
       "timeline": [
         "persist_ledger",
@@ -163,7 +163,7 @@
       "expected_status": "complete"
     },
     {
-      "name": "event_rejected_without_skip",
+      "case_id": "event_rejected_without_skip",
       "request_binding": "key-2/body-a",
       "timeline": [
         "persist_ledger",
@@ -177,7 +177,7 @@
       ]
     },
     {
-      "name": "crash_after_first_acceptance_then_exact_restart",
+      "case_id": "crash_after_first_acceptance_then_exact_restart",
       "request_binding": "key-3/body-a",
       "first_attempt": [
         "persist_ledger",
@@ -196,7 +196,7 @@
       "expected_status": "complete"
     },
     {
-      "name": "same_key_different_body_conflicts",
+      "case_id": "same_key_different_body_conflicts",
       "request_binding": "key-4/body-a",
       "replay_request_binding": "key-4/body-b",
       "timeline": [
@@ -207,7 +207,7 @@
       "expected_new_effect_count": 0
     },
     {
-      "name": "same_key_different_actor_or_service_conflicts",
+      "case_id": "same_key_different_actor_or_service_conflicts",
       "request_binding": "service-a/admin-a/key-4b/body-a",
       "replay_request_bindings": [
         "service-a/admin-b/key-4b/body-a",
@@ -221,7 +221,7 @@
       "expected_new_effect_count": 0
     },
     {
-      "name": "local_effect_partial_then_restart",
+      "case_id": "local_effect_partial_then_restart",
       "request_binding": "key-5/body-a",
       "first_attempt": [
         "persist_ledger",
@@ -242,7 +242,7 @@
       "expected_status": "complete"
     },
     {
-      "name": "plan_or_submission_mismatch_is_pre_effect",
+      "case_id": "plan_or_submission_mismatch_is_pre_effect",
       "request_binding": "key-6/body-a",
       "timeline": [
         "reject_plan_or_submission_mismatch"
@@ -251,7 +251,7 @@
       "expected_new_effect_count": 0
     },
     {
-      "name": "stale_preview_revision_requires_repreview",
+      "case_id": "stale_preview_revision_requires_repreview",
       "request_binding": "key-7/body-a",
       "timeline": [
         "reject_stale_recomputed_plan"
@@ -261,7 +261,7 @@
       "required_recovery": "repreview_reconfirm_resign"
     },
     {
-      "name": "stale_signed_event_cas_has_no_domain_effect",
+      "case_id": "stale_signed_event_cas_has_no_domain_effect",
       "request_binding": "key-8/body-a",
       "timeline": [
         "persist_ledger",

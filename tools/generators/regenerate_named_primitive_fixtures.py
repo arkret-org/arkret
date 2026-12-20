@@ -19,8 +19,10 @@ NAMES = ['applet-registration-epoch-fixture.json', 'handle-claim-kat.json',
          'did-binding-digest-fixture.json']
 
 
-def canonical(value):
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+if __package__:
+    from tools.generators.lib.reference_json import jcs_text as canonical
+else:
+    from lib.reference_json import jcs_text as canonical
 
 
 def sha(value):
@@ -61,7 +63,7 @@ def build(name, source):
         status['expected_digest'] = sha(status['domain'] + '\n' + canonical(unsigned))
         status['preimage']['status_proof']['payload_digest'] = status['expected_digest']
     elif name == 'did-binding-digest-fixture.json':
-        result['generated_by'] = 'tools/generators/regenerate_named_primitive_fixtures.py'
+        result['generated_by'] = 'regenerate_named_primitive_fixtures'
         digest_fields = {
             'normalized_document': 'document_digest',
             'evidence_receipt': 'evidence_digest',

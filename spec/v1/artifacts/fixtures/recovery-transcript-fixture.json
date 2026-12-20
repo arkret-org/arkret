@@ -1,5 +1,5 @@
 {
-  "generated_by": "tools/generators/regenerate_recovery_transcript_fixture.py",
+  "generated_by": "regenerate_recovery_transcript_fixture",
   "domain": "ak.identity.recovery_proof.v1",
   "description": "Byte-exact signing transcripts for all four recovery factors. The verifier reconstructs these bytes from stored session state and the submitted proof; clients never submit a transcript object.",
   "test_key": {

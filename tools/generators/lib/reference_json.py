@@ -33,3 +33,7 @@ def jcs_text(value: Any) -> str:
             for key in sorted(value, key=lambda key: key.encode("utf-16-be", errors="strict"))
         ) + "}"
     raise ValueError(f"unsupported JCS value type: {type(value).__name__}")
+
+
+def jcs_bytes(value: Any) -> bytes:
+    return jcs_text(value).encode("utf-8")

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hmac
+from graphlib import CycleError, TopologicalSorter
 import textwrap
 
 try:
@@ -2350,11 +2351,11 @@ def check_applet_revoke_saga_contract(lint: Lint) -> None:
         "event_step_disguised_as_local_resource",
     }
     invalid_by_name = {
-        row.get("name"): row.get("value")
+        row.get("case_id"): row.get("value")
         for row in invalid_steps or []
-        if isinstance(row, dict) and isinstance(row.get("name"), str)
+        if isinstance(row, dict) and isinstance(row.get("case_id"), str)
     }
-    if set(invalid_by_name) != expected_invalid_steps:
+    if len(invalid_steps or []) != len(expected_invalid_steps) or set(invalid_by_name) != expected_invalid_steps:
         lint.fail(fixture_path, "invalid Applet revoke step references must contain the closed four-case matrix")
     for name, value in invalid_by_name.items():
         check_json_instance_against_schema(
@@ -2368,9 +2369,9 @@ def check_applet_revoke_saga_contract(lint: Lint) -> None:
 
     cases = fixture.get("cases", [])
     case_by_name = {
-        case.get("name"): case
+        case.get("case_id"): case
         for case in cases
-        if isinstance(case, dict) and isinstance(case.get("name"), str)
+        if isinstance(case, dict) and isinstance(case.get("case_id"), str)
     }
     required_cases = {
         "complete_exact_plan",
@@ -2383,7 +2384,7 @@ def check_applet_revoke_saga_contract(lint: Lint) -> None:
         "stale_preview_revision_requires_repreview",
         "stale_signed_event_cas_has_no_domain_effect",
     }
-    if set(case_by_name) != required_cases:
+    if len(cases) != len(required_cases) or set(case_by_name) != required_cases:
         lint.fail(fixture_path, "revoke saga fixture must contain the closed nine-case matrix")
         return
 
@@ -4360,8 +4361,30 @@ def check_fixture_schema_validation_cases(lint: Lint, path: Path, data: Any) -> 
         lint.fail(path, "schema_validation_cases must be a non-empty array when present")
         return
     named_instances: dict[str, Any] = {}
-    for index, case in enumerate(cases):
-        label = f"schema_validation_cases[{index}]"
+    by_name = {}
+    dependencies = TopologicalSorter()
+    for row in cases:
+        name = row.get("name") if isinstance(row, dict) else None
+        if not isinstance(name, str) or not name or name in by_name:
+            lint.fail(path, f"schema_validation_cases: missing or duplicate identity {name!r}")
+            return
+        by_name[name] = row
+        source = row.get("instance_from")
+        if source is not None and (not isinstance(source, str) or "instance" in row):
+            lint.fail(path, f"{name}: ambiguous or invalid instance_from")
+            return
+        dependencies.add(name, *([source] if source is not None else []))
+    try:
+        ordered = list(dependencies.static_order())
+    except CycleError as exc:
+        lint.fail(path, f"schema_validation_cases: cyclic instance_from {exc.args[1]}")
+        return
+    for name in ordered:
+        label = f"schema_validation_cases[{name}]"
+        if name not in by_name:
+            lint.fail(path, f"{label}: unresolved instance_from")
+            return
+        case = by_name[name]
         if not isinstance(case, dict):
             lint.fail(path, f"{label} must be an object")
             continue
@@ -4374,7 +4397,7 @@ def check_fixture_schema_validation_cases(lint: Lint, path: Path, data: Any) -> 
             if base_instance is None or not isinstance(mutations, list):
                 lint.fail(
                     path,
-                    f"{label}.instance_from must name an earlier case and mutations must be an array",
+                    f"{label}.instance_from must name a resolved case and mutations must be an array",
                 )
                 continue
             instance = copy.deepcopy(base_instance)
@@ -4430,9 +4453,7 @@ def check_fixture_schema_validation_cases(lint: Lint, path: Path, data: Any) -> 
         elif not isinstance(first_expected_error, str) or not first_expected_error:
             lint.fail(path, f"{label}.first_expected_error must be a non-empty string when expect_valid=false")
             continue
-        case_name = case.get("name")
-        if not isinstance(case_name, str) or not case_name:
-            case_name = label
+        case_name = name
         named_instances[case_name] = copy.deepcopy(instance)
         check_json_instance_against_schema(
             lint,

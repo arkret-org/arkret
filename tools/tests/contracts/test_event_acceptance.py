@@ -370,7 +370,7 @@ class EventAcceptance(unittest.TestCase):
         kinds = [r["input"]["kind"] for r in self.cases] + [r["event_kind"] for r in roots]
         self.assertCountEqual(kinds, list(self.rows))
         self.assertEqual(set(snapshots()), set(kinds))
-        self.assertEqual(len({r["name"] for r in self.cases}), len(self.cases))
+        self.assertEqual(len({r["case_id"] for r in self.cases}), len(self.cases))
         for kind, info in collect_event_evidence(ART).items():
             self.assertEqual(info["tiers"], {"shape_only", "cryptographic_proof",
                                             "admission_and_state"}, kind)
@@ -399,6 +399,10 @@ class EventAcceptance(unittest.TestCase):
                 self.assertEqual(event["payload"][field], request[field])
         self.assertEqual(events["ak.contact.accepted"]["payload"]["contact_round_id"],
                          normal["expected_contact_round_id"])
+
+    def observe(self, row):
+        if hasattr(self, "observations"):
+            self.observations.append({"case_id": row["case_id"], "assertions": 1})
 
     def test_atomic_admission_and_replay(self):
         for case in self.cases:
@@ -468,7 +472,7 @@ class EventAcceptance(unittest.TestCase):
                         with self.assertRaisesRegex(ValueError, reason):
                             run(stale)
                 self.assertFalse(journal)
-
+                self.observe(case)
 
     def test_discussion_writes(self):
         cases = document("fixtures/event-acceptance-fixture.json")["discussion_writes"]
@@ -479,8 +483,7 @@ class EventAcceptance(unittest.TestCase):
             self.assertFalse(schema.is_valid(name))
         self.assertEqual(set(cases["kinds"]), {"ak.message.create", "ak.message.revise",
             "ak.message.redact", "ak.reaction.add", "ak.reaction.remove"})
-        implicit = {"state": "active", "tracks": {"discussion": {}}, "expected": "accepted"}
-        for row in [*cases["cases"], implicit]:
+        for row in cases["cases"]:
             if not row.get("visible", True):
                 result = "not_found"
             elif row["state"] != "active":
@@ -491,11 +494,13 @@ class EventAcceptance(unittest.TestCase):
             else:
                 result = "accepted"
             self.assertEqual(result, row["expected"])
+            self.observe(row)
 
     def test_read_cursor_merge(self):
         from itertools import permutations
 
-        scenario = document("fixtures/event-acceptance-fixture.json")["read_cursor_merge"]
+        scenario, = document("fixtures/event-acceptance-fixture.json")["read_cursor_merge"]
+        self.assertTrue(scenario["candidates"])
 
         def apply(current, sequence, target, index, floor):
             candidate = index.get(target)
@@ -519,3 +524,20 @@ class EventAcceptance(unittest.TestCase):
             index = {"below_floor": [9, "below_floor"], "position_conflict": [11, "position_conflict"]}
             for target, expected in scenario["refusals"].items():
                 self.assertEqual(apply(winner, sequence, target, index, 10), (winner, sequence, expected))
+        self.observe(scenario)
+
+
+if __name__ == "__main__":
+    import sys
+
+    if sys.argv[1:] == ["--case-results"]:
+        EventAcceptance.setUpClass()
+        runner = EventAcceptance()
+        runner.observations = []
+        runner.test_exact_partition()
+        runner.test_atomic_admission_and_replay()
+        runner.test_discussion_writes()
+        runner.test_read_cursor_merge()
+        print(json.dumps(runner.observations))
+    else:
+        unittest.main()

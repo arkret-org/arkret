@@ -2,7 +2,7 @@
   "description": "Test-only HMAC context KATs and closed Describe probes. Public fixed secrets are not deployment material. These checks do not prove deployed secret independence, provider unlinkability, registration durability or live delivery. Existing push lifecycle fixtures retain ownership of CAS, handoff and replay.",
   "runner": {
     "kind": "known_answer_tests",
-    "entrypoint": "tools.artifact_lint.push_target_boundary.check_push_target_boundary"
+    "entrypoint": "ak.suite.push_target_boundary.v1"
   },
   "derivations": [
     {

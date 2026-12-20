@@ -29,7 +29,7 @@ DECISION_POINT_ID_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
 def _resolve_pointer(document: Any, pointer: str) -> Any:
-    """Resolve an RFC 6901 JSON Pointer, returning ``None`` when it misses."""
+    """Resolve an evidence path with unique named array selectors, returning ``None`` when it misses."""
     if pointer == "":
         return document
     if not pointer.startswith("/"):
@@ -42,31 +42,22 @@ def _resolve_pointer(document: Any, pointer: str) -> Any:
                 return None
             current = current[token]
         elif isinstance(current, list):
-            if not token.isdigit():
+            field, _, value = token.partition("=")
+            if field not in {"@case_id", "@variant_id", "@name", "@vector_id", "@action", "@case"} or not value:
                 return None
-            index = int(token)
-            if index >= len(current):
+            matches = [item for item in current if isinstance(item, dict) and item.get(field[1:]) == value]
+            if len(matches) != 1:
                 return None
-            current = current[index]
+            current = matches[0]
         else:
             return None
     return current
 
 
 def _names_a_case(pointer: str) -> bool:
-    """True when the pointer's last step indexes a ``cases`` array.
-
-    Keying the per-case assertion check on a ``/cases/`` *prefix* only covered
-    fixtures whose executable unit is a top-level ``cases[]``. A fixture that
-    runs ``vectors[]`` and carries its cases inside one of them --
-    ``encoding-fixture.json`` is the first one to declare security evidence --
-    could point at ``/vectors/11/cases/0`` and skip the one check that asks
-    whether the named case states an expected observation at all.
-    """
-    if not pointer.startswith("/"):
-        return False
-    tokens = pointer[1:].split("/")
-    return len(tokens) >= 2 and tokens[-2] == "cases" and tokens[-1].isdigit()
+    """Require assertions for direct and nested case evidence alike."""
+    tokens = pointer.split("/")
+    return len(tokens) >= 3 and tokens[-2] == "cases" and tokens[-1].startswith("@")
 
 
 def _collect_security_evidence(
@@ -172,7 +163,7 @@ def _check_decision_points(
 
         def parse_pointer(pointer: Any) -> tuple[str | None, str | None]:
             if not isinstance(pointer, str) or not pointer.startswith("/"):
-                return None, "must be a JSON Pointer into this fixture"
+                return None, "must be a named evidence path into this fixture"
             return pointer, None
 
         def resolve_pointer(pointer: Any, key: object) -> str | None:
@@ -198,7 +189,7 @@ def _check_decision_points(
             path,
             f"{point_label}.evidence",
             point.get("evidence"),
-            empty_error=f"{point_label}.evidence must be a non-empty array of JSON Pointers",
+            empty_error=f"{point_label}.evidence must be a non-empty array of named evidence paths",
             parse=parse_pointer,
             resolve=resolve_pointer,
         ):

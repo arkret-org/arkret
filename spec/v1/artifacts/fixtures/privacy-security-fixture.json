@@ -27,7 +27,7 @@
           "id": "directory_surface_is_read_only_and_non_authoritative",
           "requirement": "Only the three registered read operations are discoverable; unregistered write attempts change no index; only confirmed, unexpired closed public metadata is returned; all non-public, hidden, expired, unconfirmed and absent results stay indistinguishable; entries never auto-renew and locator metadata never authorizes access.",
           "evidence": [
-            "/cases/0"
+            "/cases/@name=directory_read_only_vector_closure"
           ]
         }
       ]

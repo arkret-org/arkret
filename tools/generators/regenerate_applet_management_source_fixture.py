@@ -12,9 +12,11 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 OUT=ROOT/'spec/v1/artifacts/fixtures/applet-management-source-fixture.json'
 SEED=bytes(range(32))
-def canonical(v):
-    # This corpus uses integers and BMP strings only; this is the RFC8785 subset.
-    return json.dumps(v,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode('utf-8')
+
+
+from tools.generators.lib.reference_json import jcs_bytes as canonical
+
+
 def b64(v):return base64.urlsafe_b64encode(v).rstrip(b'=').decode('ascii')
 def digest(v):return 'sha256:'+hashlib.sha256(canonical(v)).hexdigest()
 def sign(domain,host):
@@ -132,11 +134,27 @@ def build():
     for k,schema in zip(kats,['applet-configuration-operations.schema.json#/$defs/applet_configuration_execution_response_body']):k['schema_ref']='schemas/'+schema
     for k in kats:
         k['verification_method']='did:webvh:z6mkfixtureapplet:applet.example#fixture'
-    cases=[('MR-1','foreign_review'),('MR-2','local_and_split'),('MR-3','wrong_binding'),('MR-4','refresh_same_intent'),('MR-5','binding_change'),('MR-6','visibility_and_self_review'),('MR-7','atomic_recovery'),('MR-8','handoff'),('MR-9','private_audit'),('CR-1','automatic_ghost'),('CR-2','admin_configuration'),('CR-3','source_permission'),('CR-4','configuration_retry'),('CR-5','created_not_admitted'),('CR-6','actual_candidate'),('CR-7','bootstrap'),('CR-8','external_tuple'),('CR-9','cancel_race'),('CR-10','originating_actor'),('CR-11','ghost_quota'),('CR-12','readiness')]
-    boundaries = ['last_millisecond', 'expired', 'long_window', 'expiry_race', 'cold_restart',
-                  'governor_transfer', 'concurrent_replay', 'changed_wrapper', 'key_conflict', 'disclosure']
-    cases.extend((f'V-1609-{i:02}', name) for i, name in enumerate(boundaries, 1))
-    return {'runner':{'kind':'named_suite','entrypoint':'ak.suite.applet.management_source.v1','in_tree_checker':'tools/checks/check_applet_management_source.py'},'covers_vectors':['ak.vector.applet.management_source.v1'],'generated_by':'tools/generators/regenerate_applet_management_source_fixture.py','description':'Executable reference models plus real deterministic Ed25519 outer transcript KATs. Referenced IDs and creation refs are shape material, not proof of accepted native Events. Native Realm actor create/Commit/current verification and all production MR/CR live runs remain required; no SUT or complete native signature-chain claim. Source binding tests are separate from whole-source cryptographic/native acceptance.','governance_delivery_kats':governance_delivery_kats(),'test_key':{'seed_hex':SEED.hex(),'public_key_hex':Ed25519PrivateKey.from_private_bytes(SEED).public_key().public_bytes(Encoding.Raw,PublicFormat.Raw).hex(),'verification_method':'did:webvh:z6mkfixturegovernor:governor.example#fixture'},'command':command,'signature_kats':kats,'cases':[{'name':label+'_'+name,'acceptance_id':label,'model_case':name} for label,name in cases]}
+    cases = json.loads((ROOT / "tools/data/applet-management-scenarios.json").read_bytes())
+    for case in cases:
+        for step in case["steps"]:
+            if step["action"] != "submit_wrapper":
+                continue
+            events = json.loads((OUT.parent / step["event_fixture"]).read_bytes())["event_cases"]
+            event, = (row["input"] for row in events if row["case_id"] == step["event_case_id"])
+            vectors = json.loads((OUT.parent / step["approval_signatures_ref"]).read_bytes())["vectors"]
+            kat, = (v for v in vectors if v["name"] == step["approval_vector"])
+            approval = kat["approval_signature"]
+            host = approval["input"]
+            host.update(action=step["approval_action"], initiating_actor_id=event["actor_id"],
+                        realm_id=event["scope_ref"]["realm_id"], approved_at=event["created_at"],
+                        request_canonical_digest=digest(event))
+            host["approval_context"]["grant_id"] = event["authorization_ref"]
+            host["approval_target"]["event_id"] = event["event_id"]
+            seed = base64.urlsafe_b64decode(kat["test_private_key_jwk"]["d"] + "==")
+            payload = kat["signing_domain"].encode() + b"\n" + canonical(host)
+            approval["proof"]["signature"] = b64(Ed25519PrivateKey.from_private_bytes(seed).sign(payload))
+            step["signed_approval"] = approval
+    return {'runner':{'kind':'named_suite','entrypoint':'ak.suite.applet.management_source.v1'},'covers_vectors':['ak.vector.applet.management_source.v1'],'generated_by':'regenerate_applet_management_source_fixture','description':'Executable reference models plus real deterministic Ed25519 outer transcript KATs. Referenced IDs and creation refs are shape material, not proof of accepted native Events. Native Realm actor create/Commit/current verification and production live runs remain required; no SUT or complete native signature-chain claim. Source binding tests are separate from whole-source cryptographic/native acceptance.','governance_delivery_kats':governance_delivery_kats(),'test_key':{'seed_hex':SEED.hex(),'public_key_hex':Ed25519PrivateKey.from_private_bytes(SEED).public_key().public_bytes(Encoding.Raw,PublicFormat.Raw).hex(),'verification_method':'did:webvh:z6mkfixturegovernor:governor.example#fixture'},'command':command,'signature_kats':kats,'cases':cases}
 def main():
     p=argparse.ArgumentParser();p.add_argument('--check',action='store_true');a=p.parse_args();text=json.dumps(build(),ensure_ascii=False,indent=2)+'\n'
     if a.check:

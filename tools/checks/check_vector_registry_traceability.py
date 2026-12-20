@@ -25,9 +25,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
+
+from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[2]
 ARTIFACTS = ROOT / "spec" / "v1" / "artifacts"
@@ -150,9 +153,47 @@ def registry_errors(registry: dict[str, Any], root: Path, digests: dict[str, str
     return errors
 
 
+def runner_errors(fixtures: Path) -> list[str]:
+    schema = json.loads((ROOT / "tools/data/fixture-runner.schema.json").read_bytes())
+    Draft202012Validator.check_schema(schema)
+    validator = Draft202012Validator(schema)
+    branches = {branch["properties"]["runner"]["properties"]["kind"]["const"]: branch
+                for branch in schema["oneOf"]}
+    errors = []
+    owners = {}
+    for path in sorted(fixtures.glob("*.json")):
+        doc = json.loads(path.read_bytes())
+        runner = doc.get("runner") if isinstance(doc, dict) else None
+        kind = runner.get("kind") if isinstance(runner, dict) else None
+        if not isinstance(kind, str) or kind not in branches:
+            errors.append(f"{path.name}: missing or unknown runner.kind")
+            continue
+        for case in doc.get("cases", []) if isinstance(doc.get("cases"), list) else []:
+            if not isinstance(case, dict) or "case_id" not in case:
+                continue
+            case_id = case["case_id"]
+            if not isinstance(case_id, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", case_id):
+                errors.append(f"{path.name}: invalid case_id {case_id!r}")
+                continue
+            scope = runner.get("entrypoint")
+            key = (scope if isinstance(scope, str) else path.name, case_id)
+            if key in owners:
+                errors.append(f"{path.name}: duplicate case_id {case_id} also in {owners[key]}")
+            owners[key] = path.name
+        for error in validator.evolve(schema=branches[kind]).iter_errors(doc):
+            reason = "missing required case inputs" if error.validator == "anyOf" else error.message[:200]
+            errors.append(f"{path.name}: {error.json_path} {reason}")
+    return errors
+
+
 def main() -> int:
     registry = json.loads(VECTOR_REGISTRY.read_text(encoding="utf-8"))
     errors = registry_errors(registry, ROOT, load_fixture_digests(FIXTURE_DIGESTS))
+    errors.extend(runner_errors(ARTIFACTS / "fixtures"))
+    registered = [row["kind"] for row in registry["runner_kinds"]]
+    used = {json.loads(path.read_bytes())["runner"]["kind"] for path in (ARTIFACTS / "fixtures").glob("*.json")} if not errors else set()
+    if not errors and (set(registered) != used or len(registered) != len(used)):
+        errors.append("runner_kinds must be unique and exactly match the published fixtures")
     rows = [row for row in registry.get("vectors", []) if isinstance(row, dict)]
     if errors:
         for error in errors:

@@ -98,18 +98,21 @@
     {
       "case_id": "queued_sender_revoked",
       "stage": "source_outbound_recheck",
+      "sender_active": false,
       "expected": "send_or_drop",
       "send": false
     },
     {
       "case_id": "peer_projection_stale",
       "stage": "destination_peer_ingress",
+      "projection_current": false,
       "expected": "opaque_per_item_relay_or_drop",
       "relay": false
     },
     {
       "case_id": "sender_revoked_before_delivery",
       "stage": "recipient_delivery",
+      "sender_active": false,
       "expected": "authenticated_frame_or_no_frame",
       "deliver": false
     },

@@ -17,7 +17,6 @@ from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from tools.generators.lib.reference_json import jcs_text
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURE = ROOT / 'spec/v1/artifacts/fixtures/security-transaction-resilience-fixture.json'
@@ -36,8 +35,7 @@ SESSION = 'ak:recovery_session:019ba000-0000-7000-8000-000000000002'
 POLICY = 'ak:policy:019ba000-0000-7000-8000-000000000003'
 
 
-def jcs(value):
-    return jcs_text(value).encode('utf-8')
+from tools.generators.lib.reference_json import jcs_bytes as jcs
 
 
 def b64u(raw):

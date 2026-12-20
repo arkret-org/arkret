@@ -3,7 +3,7 @@
     "kind": "named_suite",
     "entrypoint": "ak.suite.crypto.content_backup_source.v1"
   },
-  "generated_by": "python -m tools.generators.generate_content_history_fixture",
+  "generated_by": "generate_content_history_fixture",
   "description": "Independent original Event, producer/service Ed25519, root AEAD and backup-source binding primitives. No native root PUT, physical retention, method-native Service qualification or allowed atomic-unit assertion.",
   "covers_vectors": [
     "ak.vector.crypto.content_backup_source.v1"
@@ -174,7 +174,7 @@
           "id": "explicit_origin_backup_source_binding",
           "requirement": "Real original producer and service Ed25519 bytes bind exact original Event, actual endpoint, scope, destination, every registered protection slot and bounded observation window; native role and storage remain external.",
           "evidence": [
-            "/cases/0"
+            "/cases/@name=human"
           ]
         }
       ]

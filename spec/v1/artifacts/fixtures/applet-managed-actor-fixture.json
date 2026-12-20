@@ -21,5 +21,19 @@
     "RA-HANDOFF",
     "RA-PRIVACY"
   ],
-  "description": "Single Realm actor creation effect ownership gate. Executable successor suite: tools/checks/check_realm_actor_contract.py; real signature KATs in realm-actor-signature-kat-fixture.json. No production SUT claim."
+  "cases": [
+    {
+      "case_id": "create_initializes_generation_and_recovery",
+      "input": {
+        "event_kind": "ak.realm.actor.create"
+      },
+      "expected": {
+        "device_generation": 1,
+        "recovery_kind": "manager_native",
+        "enabled": true,
+        "pending": null
+      }
+    }
+  ],
+  "description": "Single Realm actor creation effect ownership gate. See ak.suite.realm_actor.contract.v1 and the signature KATs in realm-actor-signature-kat-fixture.json. No production SUT claim."
 }

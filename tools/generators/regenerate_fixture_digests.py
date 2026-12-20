@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -23,8 +24,10 @@ SHAPES = (
 )
 
 
-def canonical_json(value: Any) -> str:
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+if __package__:
+    from tools.generators.lib.reference_json import jcs_text as canonical_json
+else:
+    from lib.reference_json import jcs_text as canonical_json
 
 
 def iter_dict_nodes(value: Any) -> Iterable[dict[str, Any]]:
@@ -37,34 +40,7 @@ def iter_dict_nodes(value: Any) -> Iterable[dict[str, Any]]:
             yield from iter_dict_nodes(child)
 
 
-def replace(node: dict[str, Any], key: str, value: Any) -> int:
-    if node.get(key) == value:
-        return 0
-    node[key] = value
-    return 1
-
-
-def update_snapshot_witness_quorum(data: dict[str, Any]) -> int:
-    """Bind every witness proof to the complete Actor issuer projection."""
-    fixture = data.get("snapshot_witness_quorum")
-    if not isinstance(fixture, dict):
-        return 0
-    canonical_input = fixture.get("canonical_input")
-    if not isinstance(canonical_input, dict):
-        return 0
-    updates = 0
-    for node in iter_dict_nodes(fixture):
-        witness_id = node.get("witness_id")
-        proof = node.get("proof")
-        if not isinstance(witness_id, str) or not isinstance(proof, dict):
-            continue
-        transcript = {**canonical_input, "witness_id": witness_id}
-        digest = "sha256:" + hashlib.sha256(canonical_json(transcript).encode("utf-8")).hexdigest()
-        updates += replace(proof, "payload_digest", digest)
-    return updates
-
-
-def update_file(path: Path) -> int:
+def update_file(path: Path, *, check: bool = False) -> int:
     data = json.loads(path.read_text(encoding="utf-8"))
     updates = 0
     for node in iter_dict_nodes(data):
@@ -90,21 +66,24 @@ def update_file(path: Path) -> int:
                 if node["digest_input_hex"] != expected_hex:
                     node["digest_input_hex"] = expected_hex
                     updates += 1
-    if path.name == "sync-fixture.json" and isinstance(data, dict):
-        updates += update_snapshot_witness_quorum(data)
-    if updates:
+    if updates and not check:
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     return updates
 
 
 def main() -> int:
+    check = "--check" in sys.argv
     changed_files = 0
     changed_values = 0
     for path in sorted(FIXTURES.glob("*.json")):
-        updates = update_file(path)
+        updates = update_file(path, check=check)
+        if updates and check:
+            print(f"{path.name}: {updates} derived value(s) differ", file=sys.stderr)
         if updates:
             changed_files += 1
             changed_values += updates
+    if check:
+        return int(changed_files != 0)
     print(f"updated {changed_values} value(s) in {changed_files} fixture file(s)")
     return 0
 

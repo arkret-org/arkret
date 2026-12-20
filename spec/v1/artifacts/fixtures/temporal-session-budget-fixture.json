@@ -1,7 +1,7 @@
 {
   "runner": {
     "kind": "known_answer_tests",
-    "entrypoint": "tools.artifact_lint.session_budget.check_session_budget"
+    "entrypoint": "ak.suite.temporal_session_budget.v1"
   },
   "description": "Abstract verified authorization facts, not a wire format, internal RPC, receipt, signature verifier or evidence of a production issuer/consumer. Each predicate has explicit expected decisions for all four effects, alone and with an independent unrestricted grant. Lifecycle inputs describe mathematical state transitions only.",
   "predicate_cases": [

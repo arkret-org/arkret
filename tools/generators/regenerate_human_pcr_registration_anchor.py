@@ -25,6 +25,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -77,8 +78,10 @@ def b58encode(payload: bytes) -> str:
     return out
 
 
-def canonical(value: Any) -> str:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+if __package__:
+    from tools.generators.lib.reference_json import jcs_text as canonical
+else:
+    from lib.reference_json import jcs_text as canonical
 
 
 def sha256_token(data: bytes) -> str:
@@ -310,7 +313,7 @@ def recompute_case(entry: dict[str, Any]) -> None:
 
 
 def resign(entry: dict[str, Any], seed: bytes, verification_method: str) -> dict[str, Any]:
-    """Replace the case's single producer proof with a reproducible detached JWS."""
+    """Replace the case's single producer proof with its reproducible signature."""
     wire = entry["complete_wire_event"]
     proof = wire["producer_proof"]
     proof["verification_method"] = verification_method
@@ -323,7 +326,8 @@ def resign(entry: dict[str, Any], seed: bytes, verification_method: str) -> dict
         "verification_method": verification_method,
     }
     produced = detached_jws(seed, binding)
-    proof["jws"] = produced["jws"]
+    proof.pop("jws", None)
+    proof["signature"] = produced["jws"].rsplit(".", 1)[1]
     return {
         "context": "ak.event_proof.v1",
         "binding_object": binding,
@@ -723,11 +727,12 @@ def main() -> int:
         (PCR_GENESIS, genesis),
         (TEST_MATERIAL, material),
     ):
-        path.write_text(
-            json.dumps(document, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-            newline="\n",
-        )
+        rendered = json.dumps(document, ensure_ascii=False, indent=2) + "\n"
+        if "--check" in sys.argv:
+            if rendered != path.read_text(encoding="utf-8"):
+                raise SystemExit(f"{path.name}: registration evidence drift")
+        else:
+            path.write_text(rendered, encoding="utf-8", newline="\n")
     print(f"anchor digest        {derived['anchor_digest']}")
     print(f"version_id           {derived['version_id']}")
     print(f"method_history_head  {derived['method_history_head']}")

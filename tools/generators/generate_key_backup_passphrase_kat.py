@@ -26,8 +26,10 @@ def b64u(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).decode("ascii").rstrip("=")
 
 
-def jcs(value: object) -> bytes:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+if __package__:
+    from tools.generators.lib.reference_json import jcs_bytes as jcs
+else:
+    from lib.reference_json import jcs_bytes as jcs
 
 
 def subkey(root: bytes, info: str) -> bytes:
@@ -151,7 +153,7 @@ def main() -> int:
         return 0
     fixture["cases"] = [row for row in fixture["cases"] if row.get("vector_id") != VECTOR_ID]
     fixture["cases"].append(case)
-    fixture["generated_by"] = "tools/generators/generate_key_backup_passphrase_kat.py"
+    fixture["generated_by"] = "generate_key_backup_passphrase_kat"
     FIXTURE.write_text(json.dumps(fixture, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     subprocess.run(["node", "tools/generators/regenerate_key_backup_hardening_kat.mjs"], cwd=ROOT, check=True)
     return 0

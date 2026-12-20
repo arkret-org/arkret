@@ -570,7 +570,7 @@ def check_did_key_artifact_values(lint: Lint) -> None:
         if isinstance(node, dict):
             if (path.name == "agent-authority-evidence-fixture.json"
                     and re.fullmatch(r"/negative_cases/[0-9]+", pointer)
-                    and node.get("name") == "default_birth_fragment"
+                    and node.get("case_id") == "default_birth_fragment"
                     and node.get("expected") == "invalid_runtime_method"):
                 rejected_birth_method = True
             for key, value in node.items():

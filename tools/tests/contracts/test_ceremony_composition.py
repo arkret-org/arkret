@@ -68,7 +68,7 @@ class CeremonyComposition(unittest.TestCase):
     def test_agent_genesis_requires_the_signed_initial_commitment(self):
         validator = schema_validator(ARTIFACTS/"schemas/event-payload.schema.json", "#/$defs/realm_create_payload")
         fixture = json.loads((ARTIFACTS/"fixtures/agent-authority-evidence-fixture.json").read_text(encoding="utf-8"))
-        genesis = fixture["cases"][0]["evidence"]["state"]["pcr_genesis_event"]["payload"]
+        genesis = next(c for c in fixture["cases"] if c["case_id"] == "genesis_lifecycle_accept")["evidence"]["state"]["pcr_genesis_event"]["payload"]
         proof = genesis["birth_anchor_assertion"]
         self.assertTrue(validator.is_valid(genesis))
         self.assertFalse(validator.is_valid({"object": genesis["object"]}))

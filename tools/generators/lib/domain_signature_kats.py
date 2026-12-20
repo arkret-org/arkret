@@ -14,8 +14,7 @@ SEED = bytes(range(32))
 VM = 'did:web:alice.example#device'
 
 
-def canonical(value):
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False).encode('utf-8')
+from tools.generators.lib.reference_json import jcs_bytes as canonical
 
 
 def b64(value):

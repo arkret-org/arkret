@@ -24,20 +24,20 @@
           "id": "key_access_revision_governs_key_access_only",
           "requirement": "An unrelated governance change such as message metadata or a capability grant leaves the key-access revision untouched; only a membership event excluding a potential current key holder advances it and pauses encrypted sends until a covering safe Commit exists; a device or Agent key revocation leaves it untouched while the governance Station send gate refuses the revoked endpoint's own send at the same cut and other members keep sending where no scope-specific key exposure remains.",
           "evidence": [
-            "/cases/3",
-            "/cases/3/cases/1/expected",
-            "/cases/3/cases/2/expected",
-            "/cases/3/cases/3/expected",
-            "/cases/3/cases/4/expected"
+            "/cases/@case_id=mls_key_access_revision_key_access_only",
+            "/cases/@case_id=mls_key_access_revision_key_access_only/cases/@name=unrelated_governance_and_new_commit_ref/expected",
+            "/cases/@case_id=mls_key_access_revision_key_access_only/cases/@name=membership_change_pauses_sending/expected",
+            "/cases/@case_id=mls_key_access_revision_key_access_only/cases/@name=device_revoke_refuses_only_the_revoked_sender/expected",
+            "/cases/@case_id=mls_key_access_revision_key_access_only/cases/@name=agent_key_revoke_refuses_only_the_revoked_sender/expected"
           ]
         },
         {
           "id": "key_access_revision_decides_no_authorization_or_membership",
           "requirement": "The revision carries no authorization or membership decision of its own: a membership change with no key-access effect does not move it, a current revision does not authorize a producer who is not a member, and advancing it admits nobody.",
           "evidence": [
-            "/cases/7",
-            "/cases/7/samples/1",
-            "/cases/7/samples/2"
+            "/cases/@name=key_access_revision_decides_no_authorization_or_membership",
+            "/cases/@name=key_access_revision_decides_no_authorization_or_membership/samples/@name=current_revision_does_not_authorize_a_non_member_producer",
+            "/cases/@name=key_access_revision_decides_no_authorization_or_membership/samples/@name=advanced_revision_admits_nobody_by_itself"
           ]
         }
       ]
@@ -45,6 +45,7 @@
   ],
   "cases": [
     {
+      "case_id": "applet_transaction_delivery_authentication_record_digest",
       "vector_id": "ak.vector.applet.transaction_delivery_authentication_record_digest.v1",
       "assertions": [
         "valid_transaction_requires_delivery_authentication_record",
@@ -295,6 +296,7 @@
       ]
     },
     {
+      "case_id": "calendar_rsvp_occurrence_key",
       "vector_id": "ak.vector.calendar.rsvp_occurrence_key.v1",
       "assertions": [
         "instance_key_uses_event_timezone_local_wall_clock",
@@ -362,6 +364,7 @@
       "note": "The value-level no-op condition is byte equality of the whole entry, not equality of status alone; differing basis or ciphertext yields distinct heads."
     },
     {
+      "case_id": "federation_timing_bucket",
       "vector_id": "ak.vector.federation.timing_bucket.v1",
       "assertions": [
         "auth_failure_family_uses_same_public_status_reason_and_shape",
@@ -412,6 +415,7 @@
       }
     },
     {
+      "case_id": "mls_key_access_revision_key_access_only",
       "vector_id": "ak.vector.mls.key_access_revision_key_access_only.v1",
       "assertions": [
         "commit_binds_rederived_key_access_revision",
@@ -539,6 +543,7 @@
       ]
     },
     {
+      "case_id": "mls_proposal_producer_binding",
       "vector_id": "ak.vector.mls.proposal_producer_binding.v1",
       "assertions": [
         "member_sender_leaf_is_occupied_in_exact_accepted_base",
@@ -661,6 +666,7 @@
       ]
     },
     {
+      "case_id": "moderation_review_resolution_fold",
       "vector_id": "ak.vector.moderation.review_resolution_fold.v1",
       "assertions": [
         "multiple_active_decisions_use_strictest_fold_not_split",
@@ -745,6 +751,7 @@
       ]
     },
     {
+      "case_id": "relation_reference_projection_indistinguishable",
       "vector_id": "ak.vector.relation.reference_projection_indistinguishable.v1",
       "assertions": [
         "locked_existing_target_and_nonexistent_target_have_identical_shape",

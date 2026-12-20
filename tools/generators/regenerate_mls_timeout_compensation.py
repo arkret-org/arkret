@@ -1,5 +1,6 @@
 """Refresh the RFC 9420 Remove escrow and the dependent governor commitments."""
 
+import argparse
 import hashlib
 import json
 
@@ -71,8 +72,16 @@ def refresh_transcript(data):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
     for name, refresh in [("mls-roster-authority", refresh_roster), ("crypto-signature", refresh_transcript)]:
         path = ART / "fixtures" / f"{name}-fixture.json"
         document = json.loads(path.read_text(encoding="utf-8"))
         refresh(document)
-        path.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        rendered = json.dumps(document, ensure_ascii=False, indent=2) + "\n"
+        if args.check:
+            if rendered != path.read_text(encoding="utf-8"):
+                raise SystemExit(f"{path.name}: MLS timeout compensation drift")
+        else:
+            path.write_text(rendered, encoding="utf-8", newline="\n")

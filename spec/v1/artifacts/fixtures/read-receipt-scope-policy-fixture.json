@@ -1,8 +1,7 @@
 {
   "runner": {
     "kind": "named_suite",
-    "entrypoint": "ak.suite.read_receipt.scope_policy.v1",
-    "in_tree_checker": "tools/artifact_lint/read_receipt_scope_policy.py"
+    "entrypoint": "ak.suite.read_receipt.scope_policy.v1"
   },
   "description": "Unified ak.scope.read_receipt_policy / scope_read_receipt_policy schema and semantic decision vectors. Verified basis/authorization flags are preconditions supplied by the native verifier, not cryptographic evidence or production acceptance. Each case re-evaluates one exact scope; other policies are deliberate non-inputs.",
   "covers_vectors": [

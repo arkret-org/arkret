@@ -1,10 +1,9 @@
 {
   "operation_id": "ak.peer.mimi.key_material.exchange.request.v1",
   "runner": {
-    "kind": "json_schema_and_semantic_cases",
-    "command": "python -B -m unittest tools.checks.check_mimi_key_material_claim_contract"
+    "kind": "json_schema_and_semantic_cases"
   },
-  "generated_by": "tools/generators/generate_mimi_key_material_fixture.py",
+  "generated_by": "generate_mimi_key_material_fixture",
   "description": "Native closed carriers, real participant/receipt Ed25519 signatures and adapter boundary mutations. Authority facts are synthetic inputs; this fixture is not live provider, MLS processing, database atomicity or product acceptance evidence.",
   "machine_contracts": [
     "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_request_body",

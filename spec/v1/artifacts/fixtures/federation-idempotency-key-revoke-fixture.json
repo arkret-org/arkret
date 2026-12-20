@@ -19,36 +19,36 @@
           "id": "revoked_key_fails_current_transport",
           "requirement": "A replay signed by a revoked service key returns signature_invalid before idempotency cache access and cannot create a new write.",
           "evidence": [
-            "/cases/0"
+            "/cases/@name=replay_after_key_revoke_fails_current_auth"
           ]
         },
         {
           "id": "removed_binding_denies",
           "requirement": "With a currently valid service key, removal of the Realm origin binding denies replay with capability_denied.",
           "evidence": [
-            "/cases/1"
+            "/cases/@name=removed_origin_binding_denies_the_replay"
           ]
         },
         {
           "id": "basis_change_forces_reauthorization",
           "requirement": "After current transport authentication succeeds, a changed authorization basis forces the receiver to re-run the full authorization decision; a revoked key fails at transport first.",
           "evidence": [
-            "/cases/2",
-            "/cases/3"
+            "/cases/@name=a_changed_authorization_basis_forces_full_reauthorization",
+            "/cases/@name=an_idempotency_key_alone_never_admits_a_write"
           ]
         },
         {
           "id": "idempotency_key_is_not_authorization",
           "requirement": "Matching the Idempotency-Key alone never admits a write.",
           "evidence": [
-            "/cases/3"
+            "/cases/@name=an_idempotency_key_alone_never_admits_a_write"
           ]
         },
         {
           "id": "unchanged_basis_stays_idempotent",
           "requirement": "With the key active and the basis unchanged the original accepted outcome replays exactly once more.",
           "evidence": [
-            "/cases/4"
+            "/cases/@name=an_unchanged_basis_replays_the_original_outcome"
           ]
         }
       ]

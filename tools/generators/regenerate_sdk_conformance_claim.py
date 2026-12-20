@@ -41,7 +41,7 @@ KEY_FIXTURE = (
     ROOT / "tools" / "data/sdk-conformance-signing-key.json"
 )
 CLAIM_DOMAIN = b"arkret-sdk-conformance-claim-v1\n"
-GENERATED_BY = "tools/generators/regenerate_sdk_conformance_claim.py"
+GENERATED_BY = "regenerate_sdk_conformance_claim"
 _BASE58_ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
 

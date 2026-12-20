@@ -18,6 +18,7 @@ def load_manifest(path: Path = MANIFEST_PATH, root: Path = ROOT) -> dict:
 
 
 
+        "fixture_checkers",
         "description",
         "pipelines",
         "checks",
@@ -56,6 +57,15 @@ def load_manifest(path: Path = MANIFEST_PATH, root: Path = ROOT) -> dict:
             raise ValueError(f"{path}: pipeline {name} names unknown checks: {unknown}")
     if not set(pipelines["release_default"]).issubset(pipelines["release_strict"]):
         raise ValueError(f"{path}: release_strict must contain every default check")
+    owners = body["fixture_checkers"]
+    if not isinstance(owners, dict) or not owners:
+        raise ValueError(f"{path}: missing fixture checkers")
+    for fixture, script in owners.items():
+        if Path(fixture).name != fixture or not (root / "spec/v1/artifacts/fixtures" / fixture).is_file():
+            raise ValueError(f"{path}: missing fixture {fixture}")
+        checker = (root / script).resolve()
+        if not checker.is_relative_to((root / "tools").resolve()) or not checker.is_file():
+            raise ValueError(f"{path}: {fixture} checker does not exist: {script}")
     return body
 
 

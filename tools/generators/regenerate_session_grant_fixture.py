@@ -171,7 +171,7 @@ def build_fixture(previous: dict) -> dict:
     return {
         "runner": {"kind": "named_suite", "entrypoint": "ak.suite.auth.session_grant_issuer_record.v1"},
         "covers_vectors": ["ak.vector.auth.session_grant_issuer_record.v1", "ak.vector.session_grant.accepted_device_possession.v1"],
-        "generated_by": "tools/generators/regenerate_session_grant_fixture.py",
+        "generated_by": "regenerate_session_grant_fixture",
         "identity_contract_ref": "registry/id-kind-registry.json#/issuer_record_identity_contract",
         "model_scope": "Executable conformance reference; fixed public test entropy is never production randomness or native PCR authority.",
         "canonical_public_jwk": canonical,

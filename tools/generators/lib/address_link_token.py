@@ -9,9 +9,7 @@ from typing import Any
 TOKEN_KINDS = frozenset({"invite", "preview"})
 
 
-def canonical_json_bytes(value: Any) -> bytes:
-    """Serialize a JSON value using RFC 8785-compatible compact sorted keys."""
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+from tools.generators.lib.reference_json import jcs_bytes as canonical_json_bytes
 
 
 def target_digest(target_descriptor: dict[str, Any]) -> str:

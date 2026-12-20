@@ -20,39 +20,39 @@
           "id": "whole_value_cas",
           "requirement": "The blocklist is the encrypted value of account-data key ak.account.blocklist, replaced whole only through ak.account_data.set under expected_server_revision CAS; there is no second authoring Event kind.",
           "evidence": [
-            "/cases/0",
-            "/cases/1",
-            "/cases/2"
+            "/cases/@name=whole_value_cas_rejects_a_stale_expected_revision",
+            "/cases/@name=whole_value_cas_rejects_a_stale_concurrent_write",
+            "/cases/@name=unregistered_blocklist_event_kind_is_not_an_authoring_surface"
           ]
         },
         {
           "id": "target_closure",
           "requirement": "v1 registers no organization or realm blocklist target; official accounts and services are filtered by their exact ActorId.",
           "evidence": [
-            "/cases/3"
+            "/cases/@name=target_closure_rejects_realm_and_organization_targets"
           ]
         },
         {
           "id": "receive_before_filter",
           "requirement": "Shared history and holder-private requests are received under their existing authority and filtered only by a holder device afterwards; the sender observes nothing.",
           "evidence": [
-            "/cases/4",
-            "/cases/6"
+            "/cases/@name=shared_history_is_received_then_filtered_by_the_holder",
+            "/cases/@name=holder_side_request_filtering_stays_indistinguishable"
           ]
         },
         {
           "id": "unblock_projection_rebuild",
           "requirement": "The next revision stops the filtering immediately and the holder view is rebuilt from already retained material.",
           "evidence": [
-            "/cases/5"
+            "/cases/@name=unblock_rebuilds_the_projection_from_retained_material"
           ]
         },
         {
           "id": "non_enumerable_outcome",
           "requirement": "With the same sender, Realm, operation and authority, the server and federation submission path has no blocklist read or block-dependent branch, sender-visible submission response is independent of holder-side filtering, and live transport timings are recorded as regression evidence rather than judged by an invented threshold. Holder-side automatic receipt behavior may differ and is reported as a privacy limitation.",
           "evidence": [
-            "/cases/6",
-            "/cases/7"
+            "/cases/@name=holder_side_request_filtering_stays_indistinguishable",
+            "/cases/@name=an_unsynced_device_treats_freshness_as_unknown"
           ]
         }
       ]

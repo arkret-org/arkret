@@ -19,14 +19,14 @@
           "id": "accepted_genesis_activates_the_scope",
           "requirement": "An accepted ak.mls.genesis activates its effective scope for standard RFC 9420, and a second genesis for an already activated scope fails with mls_activation_irreversible.",
           "evidence": [
-            "/cases/0"
+            "/cases/@name=mls_activation_irreversible"
           ]
         },
         {
           "id": "no_path_returns_an_activated_scope_to_plaintext",
           "requirement": "No later Event, policy field or reducer path returns an activated scope to plaintext, so activation cannot be undone by downgrade or group replacement.",
           "evidence": [
-            "/cases/0"
+            "/cases/@name=mls_activation_irreversible"
           ]
         }
       ]
@@ -39,14 +39,14 @@
           "id": "plaintext_write_after_activation_is_rejected",
           "requirement": "A plaintext content write into an activated scope fails with mls_activation_required rather than being silently accepted or re-encrypted, while the same write is accepted before activation.",
           "evidence": [
-            "/cases/1"
+            "/cases/@name=plaintext_write_after_activation_rejected"
           ]
         },
         {
           "id": "activated_scope_accepts_only_epoch_content_aead_envelopes",
           "requirement": "An activated scope accepts persistent application content and encrypted Space metadata only in the registered ak.encryption.epoch_content_aead.v1 EncryptedEnvelope bound to the outer signed Event; raw MLS PrivateMessage application ciphertext and plaintext downgrades are rejected.",
           "evidence": [
-            "/cases/1"
+            "/cases/@name=plaintext_write_after_activation_rejected"
           ]
         }
       ]
@@ -59,7 +59,7 @@
           "id": "inactive_scope_ciphertext_rejected_without_write",
           "requirement": "When the governing Station definitely has no accepted MLS Genesis or current group, encrypted prepare and self/peer authority-forward submit return generic failed_precondition without a special reason or durable write; a temporarily unreadable current MLS result instead returns temporarily_unavailable and permits exact retry only before a Commit.",
           "evidence": [
-            "/cases/2"
+            "/cases/@name=ciphertext_write_before_activation_rejected"
           ]
         }
       ]

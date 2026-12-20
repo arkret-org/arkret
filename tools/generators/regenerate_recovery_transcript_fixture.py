@@ -27,8 +27,10 @@ def decode_b64u(value: str) -> bytes:
     return base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
 
 
-def canonical_json(value: object) -> str:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+if __package__:
+    from tools.generators.lib.reference_json import jcs_text as canonical_json
+else:
+    from lib.reference_json import jcs_text as canonical_json
 
 
 def base58btc(raw: bytes) -> str:
@@ -193,7 +195,7 @@ def main(argv: list[str] | None = None) -> int:
         )
     fixture = {
 
-        "generated_by": "tools/generators/regenerate_recovery_transcript_fixture.py",
+        "generated_by": "regenerate_recovery_transcript_fixture",
         "domain": "ak.identity.recovery_proof.v1",
         "description": "Byte-exact signing transcripts for all four recovery factors. The verifier reconstructs these bytes from stored session state and the submitted proof; clients never submit a transcript object.",
         "test_key": test_key,

@@ -14,8 +14,10 @@ SEED = bytes.fromhex('9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031c
 DOMAIN = b'ak.account_registration_control_proof.v1\n'
 
 
-def jcs(value):
-    return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode()
+if __package__:
+    from tools.generators.lib.reference_json import jcs_bytes as jcs
+else:
+    from lib.reference_json import jcs_bytes as jcs
 
 
 def digest(value):
@@ -124,9 +126,9 @@ def build():
     for name, value, valid in [('external_validation', complete_external, True), ('new_registry_acceptance', complete_new, True), ('mixed_time_roles', dict(complete_external, accepted_at=complete_new['accepted_at']), False)]:
         case(name, 'registration-did-evidence.schema.json', value, valid)
     return {
-          'generated_by': 'tools/generators/generate_published_did_registration_fixture.py',
+          'generated_by': 'generate_published_did_registration_fixture',
         'covers_vectors': ['ak.vector.identity.published_did_registration.v1'],
-        'runner': {'kind': 'json_schema_and_semantic_cases', 'command': 'python -B -m unittest tools.checks.check_published_did_registration_contract'},
+        'runner': {'kind': 'json_schema_and_semantic_cases'},
         'description': 'Schema-only genesis/draft objects include placeholder signatures and do not prove method, witness or Event verification. The outer account-control Ed25519 signature is real and reproducible under a published test key. Existing method/rotation/witness and genesis vectors remain independent prerequisites; this is not live external hosting, database atomicity or product acceptance.',
         'control_public_key': b64(Ed25519PrivateKey.from_private_bytes(SEED).public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)),
         'request': request,

@@ -15,25 +15,25 @@
           "id": "exact_atomic_authoring_basis",
           "requirement": "One active effective grant and its exact revision come from the same capability_grant current state; list digests and historical evaluation results cannot authorize signing.",
           "evidence": [
-            "/cases/0",
-            "/cases/1",
-            "/cases/2"
+            "/cases/@name=active_row_supplies_exact_atomic_revision",
+            "/cases/@name=historical_evaluation_must_refresh_before_authoring",
+            "/cases/@name=list_digest_is_not_revision"
           ]
         },
         {
           "id": "stale_and_concurrent_cas",
           "requirement": "A stale basis writes nothing, and concurrent revoke and relinquish against one revision have exactly one winner.",
           "evidence": [
-            "/cases/3",
-            "/cases/4"
+            "/cases/@name=stale_revision_conflicts_without_write",
+            "/cases/@name=concurrent_revoke_and_relinquish_have_one_winner"
           ]
         },
         {
           "id": "reconfirmation_and_non_enumeration",
           "requirement": "A refreshed revision requires explicit reconfirmation, while unauthorized, missing and terminal targets expose no authorable row and remain indistinguishable.",
           "evidence": [
-            "/cases/5",
-            "/cases/6"
+            "/cases/@name=refresh_requires_explicit_reconfirmation",
+            "/cases/@name=unreadable_missing_and_terminal_are_non_enumerating"
           ]
         }
       ]

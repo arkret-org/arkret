@@ -19,7 +19,7 @@ STRUCTURAL_ACTIONS = {
 }
 
 
-def check_direct_conversation_structure(lint: Lint) -> None:
+def check_direct_conversation_structure(lint: Lint, observations: list | None = None) -> None:
     contract = load_json(lint, CONTRACT)
     profile = load_json(lint, PROFILE)
     fixture = load_json(lint, FIXTURE)
@@ -96,3 +96,5 @@ def check_direct_conversation_structure(lint: Lint) -> None:
         valid = jsonschema.Draft202012Validator({"$ref": reference}, registry=registry).is_valid(case["value"])
         if valid != case["expect_valid"]:
             lint.fail(FIXTURE, f"structure wire vector failed: {case['case_id']}")
+        elif observations is not None:
+            observations.append({"case_id": case["case_id"], "assertions": 1})

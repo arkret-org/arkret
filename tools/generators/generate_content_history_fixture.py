@@ -315,7 +315,7 @@ def build(include_sources=False):
                        "pcr_cut": preparation_cut, "entries": []}
     pending = {"state": "pending", "replacement": replacement, "pcr_cut": preparation_cut}
     prepared = {**pending, "state": "prepared", "inventory_blob_ref": "ak:blob:sha256:" + hashlib.sha256(jcs(empty_inventory)).hexdigest()}
-    result = {"runner": {"kind": "named_suite", "entrypoint": "ak.suite.crypto.content_history.v1"}, "generated_by": "python -m tools.generators.generate_content_history_fixture",
+    result = {"runner": {"kind": "named_suite", "entrypoint": "ak.suite.crypto.content_history.v1"}, "generated_by": "generate_content_history_fixture",
             "description": "RFC9420 exporter/ExpandWithLabel, original-byte Ed25519 and AES-GCM KAT. Signature is the explicitly stated primitive transcript, not an accepted Arkret Event or native authority proof. No product or storage durability claim.",
             "covers_vectors": [VECTOR], "event_kinds_covered": ["ak.mls.history_grant", "ak.mls.history_request", "ak.mls.history_recovery"],
             "recovery_preparation_encoding": {"authorization_event_id": request_ref, "pending": pending, "prepared": prepared,
@@ -392,7 +392,7 @@ def build(include_sources=False):
 def source_fixture(document):
     cases = document.pop('content_backup_source_encoding')
     return {'runner': {'kind': 'named_suite', 'entrypoint': 'ak.suite.crypto.content_backup_source.v1'},
-            'generated_by': 'python -m tools.generators.generate_content_history_fixture',
+            'generated_by': 'generate_content_history_fixture',
             'description': 'Independent original Event, producer/service Ed25519, root AEAD and backup-source binding primitives. No native root PUT, physical retention, method-native Service qualification or allowed atomic-unit assertion.',
             'covers_vectors': [SOURCE_VECTOR], 'event_kinds_covered': ['ak.message.create'],
             'root_context': document['kat']['root_context'], 'root_hex': document['kat']['root_hex'],
@@ -403,7 +403,7 @@ def source_fixture(document):
             'security_evidence': [{'clause_id': 'AK-NC-131', 'vector_id': SOURCE_VECTOR,
                 'decision_points': [{'id': 'explicit_origin_backup_source_binding',
                     'requirement': 'Real original producer and service Ed25519 bytes bind exact original Event, actual endpoint, scope, destination, every registered protection slot and bounded observation window; native role and storage remain external.',
-                    'evidence': ['/cases/0']}]}]}
+                    'evidence': ['/cases/@name=human']}]}]}
 
 
 def main():

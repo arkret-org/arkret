@@ -1026,6 +1026,7 @@
       "value": "did:webvh:z6mkfixturemanager:manager.example",
       "role": "test_material",
       "sources": [
+        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json",
         "spec/v1/artifacts/fixtures/approval-signature-kat-fixture.json",
         "spec/v1/artifacts/fixtures/mls-cross-station-welcome-replication-fixture.json",
         "spec/v1/artifacts/fixtures/security-transaction-resilience-fixture.json"
@@ -1035,6 +1036,7 @@
       "value": "did:webvh:z6mkfixturemanager:manager.example#ed25519-2026-09-fixture",
       "role": "test_material",
       "sources": [
+        "spec/v1/artifacts/fixtures/applet-management-source-fixture.json",
         "spec/v1/artifacts/fixtures/approval-signature-kat-fixture.json",
         "spec/v1/artifacts/fixtures/mls-cross-station-welcome-replication-fixture.json",
         "spec/v1/artifacts/fixtures/security-transaction-resilience-fixture.json"
