@@ -1286,6 +1286,13 @@ committer 将原回执私下交给草案作者，经 `ak.self.events.command.sub
 
 **治理站 `G` 托管超时补偿与 `G -> C` 可验证终局销包（normative）。** 旧 `membership_compensation_delegation` 前置向 `C`／`E` 双端私有预投递与 `C` 签发 `terminal_certificate` 已退役。普通入群按 `join_commit_id`（`J`）在当前治理站 `G` 托管预签超时补偿 `mls_join_timeout_compensation`（签名域 `ak.mls_join_timeout_compensation.v1`，由入群／提交设备对 `{realm_id, join_commit_id, allocated_leaf_index, keypackage_ref, claim_id, remove_proposal_or_commit_digest, expires_at, verification_method}` 按 `UTF8(domain + LF) || RFC8785_JCS(object)` 进行裸 64 字节 Ed25519 签名），并由 `membership_compensation_unit_submission` 的 `membership_compensation_evidence.mls_join_timeout_compensation`（或 `EventAdmissionSubmission.mls_join_timeout_compensation`）承载，减权 Event 的 `authorization_ref` 固定为 `ak.authority.mls_join_timeout_compensation.v1`。
 
+普通 Human 单次领取分支 MUST 顺序执行以下步骤：
+
+1. 首次提交成员 Event 时 MUST 携带 `mls_join_admission_receipt`，MUST NOT 携带 `mls_join_timeout_compensation`。接纳后按实际成员 Commit `J` 固化获胜回执。
+2. 提交设备 MUST 在接纳后以该 `J` 领取真实 KeyPackage。补偿签署方 MUST 核验获胜回执及签名领取证明，绑定同一 `J`、目标、端点、授权事件、作用域、实际 `claim_id`、`keypackage_ref` 和拟分配的 RFC 9420 叶索引。MUST NOT 从预约号推算提交或领取结果。
+3. `EventAdmissionSubmission.mls_join_timeout_compensation` 仅用于向当前 `G` 私下托管，随附已接纳的原成员 Event 和原回执，不再次接纳成员。治理站 MUST 核验签名、当前成员头、领取证明、有效期和上述绑定后持久化。精确重试幂等，冲突原件零写入。
+4. 托管完成前 MUST NOT 提交或接纳该 `Add`。接纳时 `G` MUST 在同一事务中核验托管原件与已验证领取证明和实际分配的叶索引一致并锁定获胜结果。缺失、过期或不匹配时拒绝且零写入。
+
 `G` 在与 `Add` 互斥的同一原子锁内按 `J` 锁定该托管项：**获胜 `Add` 与超时补偿严格互斥**。超时激活前，`G` 必须校验持久化单调时间下界已达 `expires_at`、当前成员头仍为原 `J`、无任何已接受获胜 `Add` 且处于当前合法治理任期；若成员已离群、`J2` 已替代 `J1`、已有获胜 `Add` 或绑定不符，一律以 `membership_compensation_conflict` 且零写入拒绝；已成功重试精确恢复原结果。发生 `G0 -> G1` `RealmAuthorityHandoff` 时，未决托管项与已决终局随交接完整迁移至 `G1`，交接后迟到的旧任期 `G0` 终局签名一律拒绝。
 
 无论 `J` 以获胜 `Add` 还是超时补偿减权收口，现任治理站 `G` 均签发 `G -> C` 可验证终局回执 `mls_join_claim_terminal_receipt`（签名域 `ak.mls_join_claim_terminal_receipt.v1`，覆盖 `{realm_id, join_commit_id, keypackage_ref, claim_id, terminal_outcome: "admitted_add" | "compensated_timeout_remove", winning_terminal_commit_id, governor_service_id, verification_method, created_at}` 的裸 64 字节 Ed25519 `signature`）。承办／领包方 `C` 核验现任 `G` 签名与 `(join_commit_id, keypackage_ref, claim_id, winning_terminal_commit_id)` 绑定后，**幂等销毁／核销该已领单次 `KeyPackage`，严禁将其重新投回 `published` 库存**。已接受邀请与链接使用事实保留。

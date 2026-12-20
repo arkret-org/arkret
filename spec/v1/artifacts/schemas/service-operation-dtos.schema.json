@@ -996,7 +996,7 @@
         },
         "mls_join_timeout_compensation": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/mls_join_timeout_compensation",
-          "description": "G-escrowed pre-signed MLS join timeout compensation (ak.mls_join_timeout_compensation.v1) bound to join_commit_id (J), allocated_leaf_index, keypackage_ref, claim_id, remove_proposal_or_commit_digest and expires_at. Escrowed at G and migrated across G0 -> G1 handoff."
+          "description": "Private import at G only after acceptance of J and an authenticated KeyPackage claim. Forbidden at initial membership submission. G must durably escrow and match the original before Add. Pre-signed MLS join timeout compensation (ak.mls_join_timeout_compensation.v1) bound to join_commit_id (J), allocated_leaf_index, keypackage_ref, claim_id, remove_proposal_or_commit_digest and expires_at. Escrowed at G and migrated across G0 -> G1 handoff."
         },
         "mls_group_state_material": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/mls_group_state_material",
@@ -1015,6 +1015,27 @@
       },
       "additionalProperties": false,
       "dependentSchemas": {
+        "mls_join_timeout_compensation": {
+          "required": [
+            "mls_join_admission_receipt"
+          ],
+          "properties": {
+            "mls_join_admission_receipt": {
+              "properties": {
+                "reservation": {
+                  "required": [
+                    "post_join_claim_max_count"
+                  ],
+                  "properties": {
+                    "post_join_claim_max_count": {
+                      "const": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
         "mls_join_admission_receipt": {
           "properties": {
             "event": {
