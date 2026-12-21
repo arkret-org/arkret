@@ -3,6 +3,12 @@ import argparse
 import json
 from tools.checks.fixture_admission import blob, independent
 from tools.checks.fixture_event_identity import content
+from tools.checks.fixture_media import media
+from tools.checks.fixture_roster import client as roster_client
+from tools.checks.fixture_roster import authority as roster_authority
+from tools.checks.fixture_peer import peer
+from tools.checks.fixture_signer import signer
+from tools.checks.fixture_edge import edge
 from functools import lru_cache
 from pathlib import Path
 import re
@@ -202,6 +208,18 @@ def signature_kat(row):
 
 
 def execute_case(stem, document, section, row):
+    if stem == "media-backend-execution":
+        return media(row, compare)
+    if stem == "mls-roster-client-roles":
+        return roster_client(document, section, row, compare, check_schema)
+    if stem == "mls-roster-authority":
+        return roster_authority(section, row, compare, check_schema)
+    if stem == "peer-event-submit-semantic-union":
+        return peer(row, compare)
+    if stem == "signer-key-historical-coordinate":
+        return signer(document, row, compare)
+    if stem == "protocol-edge-cases":
+        return edge(row, compare)
     if stem == "content-bound-event-id":
         return content(document, row, compare)
     if stem == "blob-content-key":
@@ -290,6 +308,14 @@ def run(file, document):
         compare(sorted(row["case_id"] for row in rows), required)
         for row in rows:
             try:
+                for key, ids in catalog.get("variants", {}).get(row["case_id"], {}).items():
+                    actual = [item["variant_id"] for item in row[key]]
+                    if len(set(actual)) != len(actual) or not all(actual):
+                        raise ValueError("invalid or duplicate variant")
+                    compare(sorted(actual), ids)
+                for field, members in catalog.get("members", {}).get(row["case_id"], {}).items():
+                    key = members["key"]
+                    compare(sorted(item[key] if key else item for item in row[field]), members["required"])
                 count = execute_case(file.removesuffix("-fixture.json"), document, section, row)
                 if count < 1:
                     raise ValueError("zero assertions")

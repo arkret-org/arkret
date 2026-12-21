@@ -295,6 +295,12 @@
     }
   ],
   "fixture_checkers": {
+    "protocol-edge-cases-fixture.json": "tools/checks/check_fixture_cases.py",
+    "signer-key-historical-coordinate-fixture.json": "tools/checks/check_fixture_cases.py",
+    "peer-event-submit-semantic-union-fixture.json": "tools/checks/check_fixture_cases.py",
+    "mls-roster-authority-fixture.json": "tools/checks/check_fixture_cases.py",
+    "mls-roster-client-roles-fixture.json": "tools/checks/check_fixture_cases.py",
+    "media-backend-execution-fixture.json": "tools/checks/check_fixture_cases.py",
     "content-bound-event-id-fixture.json": "tools/checks/check_fixture_cases.py",
     "blob-content-key-fixture.json": "tools/checks/check_fixture_cases.py",
     "independent-admission-fixture.json": "tools/checks/check_fixture_cases.py",

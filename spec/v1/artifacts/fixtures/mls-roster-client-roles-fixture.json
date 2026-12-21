@@ -892,6 +892,9 @@
       "given": "legal cross station no client history",
       "expected": {
         "decision": "accept"
+      },
+      "input": {
+        "client_history": false
       }
     },
     {
@@ -900,6 +903,20 @@
       "given": "original times key rotation",
       "expected": {
         "decision": "accept"
+      },
+      "input": {
+        "keys": [
+          [
+            1,
+            6
+          ],
+          [
+            6,
+            10
+          ]
+        ],
+        "signed_at": 4,
+        "read_at": 9
       }
     },
     {
@@ -908,6 +925,10 @@
       "given": "later route unreachable historical valid",
       "expected": {
         "decision": "accept"
+      },
+      "input": {
+        "live_route": false,
+        "archive": true
       }
     },
     {
@@ -916,6 +937,9 @@
       "given": "wrong station core",
       "expected": {
         "decision": "reject"
+      },
+      "input": {
+        "issuer": "other"
       }
     },
     {
@@ -924,6 +948,9 @@
       "given": "wrong service role",
       "expected": {
         "decision": "reject"
+      },
+      "input": {
+        "role": "client"
       }
     },
     {
@@ -932,6 +959,9 @@
       "given": "truncated or tampered native history",
       "expected": {
         "decision": "reject"
+      },
+      "input": {
+        "archive": false
       }
     },
     {
@@ -940,6 +970,9 @@
       "given": "unknown method version",
       "expected": {
         "decision": "reject"
+      },
+      "input": {
+        "method_version": 4
       }
     },
     {
@@ -948,6 +981,15 @@
       "given": "historically revoked assertion method",
       "expected": {
         "decision": "reject"
+      },
+      "input": {
+        "keys": [
+          [
+            1,
+            3
+          ]
+        ],
+        "signed_at": 4
       }
     },
     {
@@ -956,6 +998,9 @@
       "given": "retained commit signer discovery without source",
       "expected": {
         "decision": "reject"
+      },
+      "input": {
+        "retained_source": false
       }
     },
     {
@@ -964,6 +1009,9 @@
       "given": "inline history as current endpoint",
       "expected": {
         "decision": "reject"
+      },
+      "input": {
+        "endpoint_source": "archive"
       }
     },
     {
@@ -972,6 +1020,9 @@
       "given": "remote self shaped keys",
       "expected": {
         "decision": "reject"
+      },
+      "input": {
+        "projection_source": "foreign"
       }
     },
     {
@@ -980,6 +1031,9 @@
       "given": "boolean only result",
       "expected": {
         "decision": "reject"
+      },
+      "input": {
+        "keys": []
       }
     },
     {
@@ -988,6 +1042,9 @@
       "given": "ordinary profile forced native verifier",
       "expected": {
         "decision": "reject"
+      },
+      "input": {
+        "require_native_client": true
       }
     },
     {
@@ -996,6 +1053,9 @@
       "given": "original claim attestation signature missing",
       "expected": {
         "decision": "reject"
+      },
+      "input": {
+        "attestation": false
       }
     },
     {
@@ -1004,6 +1064,13 @@
       "given": "duplicate claim_id across roster rejected",
       "expected": {
         "decision": "reject"
+      },
+      "input": {
+        "claims": [
+          "A",
+          "B",
+          "A"
+        ]
       }
     },
     {
@@ -1012,6 +1079,10 @@
       "given": "rejoin add requires matching target_membership_commit_id",
       "expected": {
         "decision": "reject"
+      },
+      "input": {
+        "membership": "J2",
+        "claim_membership": "J1"
       }
     },
     {
@@ -1020,6 +1091,9 @@
       "given": "leaf credential or proposal mismatch",
       "expected": {
         "decision": "reject"
+      },
+      "input": {
+        "leaf": "other"
       }
     },
     {
@@ -1028,6 +1102,9 @@
       "given": "self projection over response limit",
       "expected": {
         "decision": "reject"
+      },
+      "input": {
+        "response_bytes": 2097153
       }
     },
     {
@@ -1036,6 +1113,9 @@
       "given": "missing registered governance locator",
       "expected": {
         "decision": "reject"
+      },
+      "input": {
+        "locator": null
       }
     },
     {
@@ -1044,6 +1124,11 @@
       "given": "The authenticated claim and winning Add were timely. Read the original roster after LeafNode.not_after.",
       "expected": {
         "decision": "accept"
+      },
+      "input": {
+        "admitted_at": 4,
+        "read_at": 10,
+        "expires_at": 5
       }
     },
     {
@@ -1052,6 +1137,10 @@
       "given": "First admission is attempted at LeafNode.not_after, before claim expiry.",
       "expected": {
         "decision": "reject"
+      },
+      "input": {
+        "admitted_at": 5,
+        "expires_at": 5
       }
     },
     {
@@ -1060,6 +1149,10 @@
       "given": "Read the original roster at the authenticated historical time with an invalid KeyPackage signature.",
       "expected": {
         "decision": "reject"
+      },
+      "input": {
+        "package_signature": false,
+        "read_at": 9
       }
     },
     {
@@ -1068,6 +1161,34 @@
       "given": "Two occupied endpoints. One rejoined under the same key. Another depends on a recovery path.",
       "expected": {
         "effect": "Match the new Add and ordinal, original recovery and its complete dependencies before installation. Check every other record in background."
+      },
+      "input": {
+        "active": [
+          "add2",
+          "recover"
+        ],
+        "sources": {
+          "add1": [],
+          "add2": [
+            "J2"
+          ],
+          "J2": [],
+          "recover": [
+            "proof"
+          ],
+          "proof": []
+        }
+      },
+      "observations": {
+        "install": [
+          "J2",
+          "add2",
+          "proof",
+          "recover"
+        ],
+        "background": [
+          "add1"
+        ]
       }
     },
     {
@@ -1076,6 +1197,19 @@
       "given": "Verify the excerpt, persist the group and job together, checkpoint 128 pages of 256 records each and restart.",
       "expected": {
         "effect": "Resume the same full manifest at record 32768 only after revalidating the prefix, authorization and session."
+      },
+      "input": {
+        "pages": 128,
+        "records_per_page": 256,
+        "saved": "M1",
+        "resumed": "M1",
+        "prefix": true,
+        "authorized": true,
+        "session": true
+      },
+      "observations": {
+        "offset": 32768,
+        "manifest": "M1"
       }
     },
     {
@@ -1084,6 +1218,23 @@
       "given": "The open group advances during verification while another is waiting.",
       "expected": {
         "effect": "Keep the original target, reserve turns for both and share the per-group claim index with foreground updates."
+      },
+      "input": {
+        "jobs": [
+          "A",
+          "B"
+        ],
+        "pinned": 5,
+        "live": 7,
+        "turns": 3
+      },
+      "observations": {
+        "order": [
+          "A",
+          "B",
+          "A"
+        ],
+        "target": 5
       }
     },
     {
@@ -1092,6 +1243,14 @@
       "given": "Only a background page is temporarily unavailable.",
       "expected": {
         "effect": "Keep progress pending, retry automatically, continue only while current gates hold."
+      },
+      "input": {
+        "available": false,
+        "authorized": true
+      },
+      "observations": {
+        "pending": true,
+        "retry": true
       }
     },
     {
@@ -1100,6 +1259,21 @@
       "given": "An old page proves the same claim was used for another proposal by the live group.",
       "expected": {
         "effect": "Persist a local freeze of that group until repair and full revalidation."
+      },
+      "input": {
+        "claims": [
+          [
+            "a",
+            "P1"
+          ],
+          [
+            "a",
+            "P2"
+          ]
+        ]
+      },
+      "observations": {
+        "freeze": true
       }
     },
     {
@@ -1108,6 +1282,17 @@
       "given": "While an excerpt is pending, the common account loses authority.",
       "expected": {
         "effect": "Stop all dependent operations and further disclosure."
+      },
+      "input": {
+        "authorized": false,
+        "dependents": [
+          "read",
+          "install",
+          "send"
+        ]
+      },
+      "observations": {
+        "allowed": []
       }
     }
   ],
@@ -1215,5 +1400,37 @@
       "expected_projection_digest": "sha256:d196fe282a9f3a99e798955eaefcaece23c9b2b1410c8ecb11011ed004c316c5",
       "expect_valid": false
     }
-  ]
+  ],
+  "client_baseline": {
+    "issuer": "station",
+    "expected_issuer": "station",
+    "role": "station",
+    "archive": true,
+    "method_version": 1,
+    "keys": [
+      [
+        1,
+        7
+      ]
+    ],
+    "signed_at": 3,
+    "retained_source": true,
+    "endpoint_source": "registry",
+    "projection_source": "own",
+    "require_native_client": false,
+    "attestation": true,
+    "claims": [
+      "A",
+      "B"
+    ],
+    "membership": "J1",
+    "claim_membership": "J1",
+    "leaf": "credential",
+    "proposal": "credential",
+    "response_bytes": 2048,
+    "locator": "registered",
+    "admitted_at": 4,
+    "expires_at": 7,
+    "package_signature": true
+  }
 }

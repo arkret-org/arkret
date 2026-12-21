@@ -518,6 +518,19 @@
       "name": "cross_station_member_public_material_read",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "read_cross_station_true",
+          "action": "read",
+          "input": {
+            "cross_station": true
+          },
+          "observations": {
+            "outcome": "material",
+            "credential_disclosed": false
+          }
+        }
       ]
     },
     {
@@ -529,6 +542,30 @@
       "name": "prejoin_member_uses_signed_roster_genesis_refs",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "read_prejoin_true_signed_refs_true",
+          "action": "read",
+          "input": {
+            "prejoin": true,
+            "signed_refs": true
+          },
+          "observations": {
+            "outcome": "material"
+          }
+        },
+        {
+          "variant_id": "read_prejoin_true_signed_refs_false",
+          "action": "read",
+          "input": {
+            "prejoin": true,
+            "signed_refs": false
+          },
+          "observations": {
+            "outcome": "revision_unavailable"
+          }
+        }
       ]
     },
     {
@@ -540,6 +577,30 @@
       "name": "roster_genesis_ref_missing_or_mismatch_reject",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "read_ref_null",
+          "action": "read",
+          "input": {
+            "ref": null
+          },
+          "observations": {
+            "outcome": "revision_unavailable",
+            "installed": false
+          }
+        },
+        {
+          "variant_id": "read_ref_other",
+          "action": "read",
+          "input": {
+            "ref": "other"
+          },
+          "observations": {
+            "outcome": "revision_unavailable",
+            "installed": false
+          }
+        }
       ]
     },
     {
@@ -551,6 +612,20 @@
       "name": "later_joined_station_member_material_target_cut_accept",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "read_at_cut_true_at_genesis_false_caller_true",
+          "action": "read",
+          "input": {
+            "at_genesis": false,
+            "at_cut": true,
+            "caller": true
+          },
+          "observations": {
+            "outcome": "material"
+          }
+        }
       ]
     },
     {
@@ -562,6 +637,20 @@
       "name": "later_joined_station_replication_genesis_read_reject",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "read_at_cut_true_at_genesis_false_caller_false",
+          "action": "read",
+          "input": {
+            "at_genesis": false,
+            "at_cut": true,
+            "caller": false
+          },
+          "observations": {
+            "outcome": "not_found"
+          }
+        }
       ]
     },
     {
@@ -573,6 +662,29 @@
       "name": "member_public_material_fail_closed",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "read_joined_false",
+          "action": "read",
+          "input": {
+            "joined": false
+          },
+          "observations": {
+            "outcome": "not_found"
+          }
+        },
+        {
+          "variant_id": "read_valid_digest_false",
+          "action": "read",
+          "input": {
+            "valid_digest": false
+          },
+          "observations": {
+            "outcome": "revision_unavailable",
+            "installed": false
+          }
+        }
       ]
     },
     {
@@ -584,6 +696,20 @@
       "name": "genesis_explicit_distinct_key_accept",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "genesis_binding_l_producer_p",
+          "action": "genesis",
+          "input": {
+            "producer": "P",
+            "binding": "L"
+          },
+          "observations": {
+            "outcome": "accept",
+            "writes": 1
+          }
+        }
       ]
     },
     {
@@ -595,6 +721,19 @@
       "name": "genesis_missing_binding_reject",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "genesis_binding_null",
+          "action": "genesis",
+          "input": {
+            "binding": null
+          },
+          "observations": {
+            "outcome": "schema_violation",
+            "writes": 0
+          }
+        }
       ]
     },
     {
@@ -606,6 +745,30 @@
       "name": "genesis_wrong_key_or_authorization_reject",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "genesis_binding_p",
+          "action": "genesis",
+          "input": {
+            "binding": "P"
+          },
+          "observations": {
+            "outcome": "failed_precondition",
+            "writes": 0
+          }
+        },
+        {
+          "variant_id": "genesis_authorized_false",
+          "action": "genesis",
+          "input": {
+            "authorized": false
+          },
+          "observations": {
+            "outcome": "failed_precondition",
+            "writes": 0
+          }
+        }
       ]
     },
     {
@@ -617,6 +780,20 @@
       "name": "remote_add_frozen_at_admission_survives_recipient_station_outage",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "freeze_archive_true_issuer_online_false",
+          "action": "freeze",
+          "input": {
+            "issuer_online": false,
+            "archive": true
+          },
+          "observations": {
+            "outcome": "installed",
+            "remote_reads": 0
+          }
+        }
       ]
     },
     {
@@ -628,6 +805,51 @@
       "name": "rejoin_three_station_claim_attestation_causal_binding",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "join_claim_j1_current_j2",
+          "action": "join",
+          "input": {
+            "claim": "J1",
+            "current": "J2"
+          },
+          "observations": {
+            "outcome": "failed_precondition"
+          }
+        },
+        {
+          "variant_id": "join_claim_null_current_j2",
+          "action": "join",
+          "input": {
+            "claim": null,
+            "current": "J2"
+          },
+          "observations": {
+            "outcome": "failed_precondition"
+          }
+        },
+        {
+          "variant_id": "join_claim_j2_current_j2",
+          "action": "join",
+          "input": {
+            "claim": "J2",
+            "current": "J2"
+          },
+          "observations": {
+            "outcome": "accept"
+          }
+        },
+        {
+          "variant_id": "join_consumed_true",
+          "action": "join",
+          "input": {
+            "consumed": true
+          },
+          "observations": {
+            "outcome": "duplicate_conflict"
+          }
+        }
       ]
     },
     {
@@ -639,6 +861,20 @@
       "name": "frozen_claim_issuer_resolution_authorized_positive",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "freeze_archive_true_client_history_false",
+          "action": "freeze",
+          "input": {
+            "archive": true,
+            "client_history": false
+          },
+          "observations": {
+            "outcome": "installed",
+            "remote_reads": 0
+          }
+        }
       ]
     },
     {
@@ -650,6 +886,28 @@
       "name": "claim_issuer_resolution_missing_or_wrong_reject",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "freeze_archive_false",
+          "action": "freeze",
+          "input": {
+            "archive": false
+          },
+          "observations": {
+            "outcome": "revision_unavailable"
+          }
+        },
+        {
+          "variant_id": "freeze_role_other",
+          "action": "freeze",
+          "input": {
+            "role": "other"
+          },
+          "observations": {
+            "outcome": "revision_unavailable"
+          }
+        }
       ]
     },
     {
@@ -661,6 +919,19 @@
       "name": "claim_issuer_resolution_obeys_roster_privacy_gate",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "read_hidden_true",
+          "action": "read",
+          "input": {
+            "hidden": true
+          },
+          "observations": {
+            "outcome": "not_found",
+            "installed": false
+          }
+        }
       ]
     },
     {
@@ -672,6 +943,38 @@
       "name": "claim_issuer_resolution_byte_bounded_pages_positive",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "pages_count_257_own_2048_peer_1024",
+          "action": "pages",
+          "input": {
+            "count": 257,
+            "peer": 1024,
+            "own": 2048
+          },
+          "observations": {
+            "pages": [
+              256,
+              1
+            ]
+          }
+        },
+        {
+          "variant_id": "pages_count_3_own_1048576_peer_500000",
+          "action": "pages",
+          "input": {
+            "count": 3,
+            "peer": 500000,
+            "own": 1048576
+          },
+          "observations": {
+            "pages": [
+              2,
+              1
+            ]
+          }
+        }
       ]
     },
     {
@@ -683,6 +986,30 @@
       "name": "claim_issuer_resolution_oversize_or_gap_reject",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "pages_count_1_own_2097153_peer_100",
+          "action": "pages",
+          "input": {
+            "count": 1,
+            "peer": 100,
+            "own": 2097153
+          },
+          "observations": {
+            "outcome": "failed_precondition"
+          }
+        },
+        {
+          "variant_id": "read_offset_2",
+          "action": "read",
+          "input": {
+            "offset": 2
+          },
+          "observations": {
+            "outcome": "revision_unavailable"
+          }
+        }
       ]
     },
     {
@@ -694,6 +1021,30 @@
       "name": "inline_proposal_source_and_full_wire_order",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "proposals_kinds_psk_add_add_ordinals_1_2",
+          "action": "proposals",
+          "input": {
+            "kinds": [
+              "PSK",
+              "Add",
+              "Add"
+            ],
+            "ordinals": [
+              1,
+              2
+            ]
+          },
+          "observations": {
+            "outcome": "accept",
+            "ordinals": [
+              1,
+              2
+            ]
+          }
+        }
       ]
     },
     {
@@ -705,6 +1056,22 @@
       "name": "referenced_proposal_has_no_v1_source",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "proposals_kinds_reference_ordinals",
+          "action": "proposals",
+          "input": {
+            "kinds": [
+              "Reference"
+            ],
+            "ordinals": []
+          },
+          "observations": {
+            "outcome": "unsupported_feature",
+            "writes": 0
+          }
+        }
       ]
     },
     {
@@ -716,6 +1083,41 @@
       "name": "consumed_proposal_ordinal_sender_or_body_mismatch",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "proposals_kinds_add_add_ordinals_0_0",
+          "action": "proposals",
+          "input": {
+            "kinds": [
+              "Add",
+              "Add"
+            ],
+            "ordinals": [
+              0,
+              0
+            ]
+          },
+          "observations": {
+            "outcome": "revision_unavailable"
+          }
+        },
+        {
+          "variant_id": "proposals_kinds_add_ordinals_0_sender_other",
+          "action": "proposals",
+          "input": {
+            "kinds": [
+              "Add"
+            ],
+            "ordinals": [
+              0
+            ],
+            "sender_matches_actor": false
+          },
+          "observations": {
+            "outcome": "revision_unavailable"
+          }
+        }
       ]
     },
     {
@@ -727,6 +1129,19 @@
       "name": "forged_or_mismatched_claim_attestation_reject",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "join_signature_false",
+          "action": "join",
+          "input": {
+            "signature": false
+          },
+          "observations": {
+            "outcome": "signature_invalid",
+            "writes": 0
+          }
+        }
       ]
     },
     {
@@ -738,6 +1153,21 @@
       "name": "same_tuple_remove_add_keeps_new_provenance",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "join_claim_j2_current_j2_previous_j1",
+          "action": "join",
+          "input": {
+            "previous": "J1",
+            "current": "J2",
+            "claim": "J2"
+          },
+          "observations": {
+            "outcome": "accept",
+            "provenance": "J2"
+          }
+        }
       ]
     },
     {
@@ -749,6 +1179,20 @@
       "name": "former_member_and_hidden_scope_not_found",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "read_at_cut_true_joined_false",
+          "action": "read",
+          "input": {
+            "joined": false,
+            "at_cut": true
+          },
+          "observations": {
+            "outcome": "not_found",
+            "installed": false
+          }
+        }
       ]
     },
     {
@@ -760,6 +1204,30 @@
       "name": "page_digest_or_cut_change_reject",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "read_cursor_cut_new",
+          "action": "read",
+          "input": {
+            "cursor_cut": "new"
+          },
+          "observations": {
+            "outcome": "revision_unavailable",
+            "installed": false
+          }
+        },
+        {
+          "variant_id": "read_valid_digest_false",
+          "action": "read",
+          "input": {
+            "valid_digest": false
+          },
+          "observations": {
+            "outcome": "revision_unavailable",
+            "installed": false
+          }
+        }
       ]
     },
     {
@@ -771,6 +1239,23 @@
       "name": "genesis_cut_and_deterministic_pages",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "pages_count_1_own_512_peer_512",
+          "action": "pages",
+          "input": {
+            "count": 1,
+            "peer": 512,
+            "own": 512
+          },
+          "observations": {
+            "pages": [
+              1
+            ],
+            "reassembled": true
+          }
+        }
       ]
     },
     {
@@ -782,6 +1267,19 @@
       "name": "claim_id_uniqueness_and_source_order_reject",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "join_consumed_true",
+          "action": "join",
+          "input": {
+            "consumed": true
+          },
+          "observations": {
+            "outcome": "duplicate_conflict",
+            "writes": 0
+          }
+        }
       ]
     },
     {
@@ -793,6 +1291,38 @@
       "name": "no_inferred_leaf_index_or_private_material",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "read_extra_leaf_index",
+          "action": "read",
+          "input": {
+            "extra": "leaf_index"
+          },
+          "observations": {
+            "outcome": "schema_violation"
+          }
+        },
+        {
+          "variant_id": "read_extra_secret",
+          "action": "read",
+          "input": {
+            "extra": "secret"
+          },
+          "observations": {
+            "outcome": "schema_violation"
+          }
+        },
+        {
+          "variant_id": "read_extra_private_tree",
+          "action": "read",
+          "input": {
+            "extra": "private_tree"
+          },
+          "observations": {
+            "outcome": "schema_violation"
+          }
+        }
       ]
     },
     {
@@ -804,6 +1334,37 @@
       "name": "admission_source_shape",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "sources_sources_a_1_b_2_a_1_b_2",
+          "action": "sources",
+          "input": {
+            "sources": [
+              {
+                "a": 1,
+                "b": 2
+              },
+              {
+                "b": 2,
+                "a": 1
+              }
+            ]
+          },
+          "observations": {
+            "outcome": "schema_violation"
+          }
+        },
+        {
+          "variant_id": "sources_count_65",
+          "action": "sources",
+          "input": {
+            "count": 65
+          },
+          "observations": {
+            "outcome": "schema_violation"
+          }
+        }
       ]
     },
     {
@@ -815,6 +1376,26 @@
       "name": "admission_source_order",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "sources_sources_b_a_welcomes_a_b",
+          "action": "sources",
+          "input": {
+            "sources": [
+              "b",
+              "a"
+            ],
+            "welcomes": [
+              "a",
+              "b"
+            ]
+          },
+          "observations": {
+            "outcome": "failed_precondition",
+            "writes": 0
+          }
+        }
       ]
     },
     {
@@ -826,6 +1407,20 @@
       "name": "admission_replay_after_handoff_or_expiry",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "join_exact_retry_true_expired_true",
+          "action": "join",
+          "input": {
+            "exact_retry": true,
+            "expired": true
+          },
+          "observations": {
+            "outcome": "original",
+            "writes": 0
+          }
+        }
       ]
     },
     {
@@ -837,6 +1432,21 @@
       "name": "unkeyed_member_rejoin_sequence",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "join_claim_j2_current_j2_journal_j2",
+          "action": "join",
+          "input": {
+            "current": "J2",
+            "claim": "J2",
+            "journal": "J2"
+          },
+          "observations": {
+            "outcome": "accept",
+            "provenance": "J2"
+          }
+        }
       ]
     },
     {
@@ -848,6 +1458,21 @@
       "name": "rejoin_replica_lag",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "join_claim_j2_current_j2_replica_j1",
+          "action": "join",
+          "input": {
+            "replica": "J1",
+            "current": "J2",
+            "claim": "J2"
+          },
+          "observations": {
+            "outcome": "claim_failed",
+            "writes": 0
+          }
+        }
       ]
     },
     {
@@ -859,6 +1484,30 @@
       "name": "rejoin_no_replica",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "join_independent_true_replica_null",
+          "action": "join",
+          "input": {
+            "replica": null,
+            "independent": true
+          },
+          "observations": {
+            "outcome": "accept"
+          }
+        },
+        {
+          "variant_id": "join_independent_false_replica_null",
+          "action": "join",
+          "input": {
+            "replica": null,
+            "independent": false
+          },
+          "observations": {
+            "outcome": "claim_failed"
+          }
+        }
       ]
     },
     {
@@ -870,6 +1519,32 @@
       "name": "rejoin_compensate_superseded",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "join_claim_j1_compensate_true_current_j2",
+          "action": "join",
+          "input": {
+            "current": "J2",
+            "claim": "J1",
+            "compensate": true
+          },
+          "observations": {
+            "outcome": "membership_compensation_conflict",
+            "writes": 0
+          }
+        },
+        {
+          "variant_id": "join_claim_j1_current_j2",
+          "action": "join",
+          "input": {
+            "current": "J2",
+            "claim": "J1"
+          },
+          "observations": {
+            "outcome": "failed_precondition"
+          }
+        }
       ]
     },
     {
@@ -881,6 +1556,21 @@
       "name": "realm_requester_successor_admission",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "join_imported_true_issuer_h_station_g2",
+          "action": "join",
+          "input": {
+            "imported": true,
+            "issuer": "H",
+            "station": "G2"
+          },
+          "observations": {
+            "outcome": "accept",
+            "issuer": "H"
+          }
+        }
       ]
     },
     {
@@ -892,6 +1582,28 @@
       "name": "realm_requester_successor_wrong_source",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "join_imported_false",
+          "action": "join",
+          "input": {
+            "imported": false
+          },
+          "observations": {
+            "outcome": "failed_precondition"
+          }
+        },
+        {
+          "variant_id": "freeze_authorized_false",
+          "action": "freeze",
+          "input": {
+            "authorized": false
+          },
+          "observations": {
+            "outcome": "revision_unavailable"
+          }
+        }
       ]
     },
     {
@@ -903,6 +1615,21 @@
       "name": "pinned_page_after_head_advance",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "read_cursor_cut_cut_head_new",
+          "action": "read",
+          "input": {
+            "head": "new",
+            "cursor_cut": "cut"
+          },
+          "observations": {
+            "outcome": "material",
+            "cut": "cut",
+            "offset": 1
+          }
+        }
       ]
     },
     {
@@ -914,6 +1641,20 @@
       "name": "pinned_page_after_reader_revoked",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "read_head_new_joined_false",
+          "action": "read",
+          "input": {
+            "head": "new",
+            "joined": false
+          },
+          "observations": {
+            "outcome": "not_found",
+            "installed": false
+          }
+        }
       ]
     },
     {
@@ -925,6 +1666,32 @@
       "name": "single_add_admission_byte_budget",
       "covers_decision_points": [
         "AK-SDK-009/welcome_roster_requires_complete_historical_leaf_authority"
+      ],
+      "probes": [
+        {
+          "variant_id": "pages_count_1_own_2097152_peer_2000000",
+          "action": "pages",
+          "input": {
+            "count": 1,
+            "peer": 2000000,
+            "own": 2097152
+          },
+          "observations": {
+            "outcome": "accept"
+          }
+        },
+        {
+          "variant_id": "pages_count_1_own_2097153_peer_2000000",
+          "action": "pages",
+          "input": {
+            "count": 1,
+            "peer": 2000000,
+            "own": 2097153
+          },
+          "observations": {
+            "outcome": "failed_precondition"
+          }
+        }
       ]
     }
   ],

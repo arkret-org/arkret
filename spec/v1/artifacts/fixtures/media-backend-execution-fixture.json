@@ -28,37 +28,79 @@
           "name": "unverified_backend",
           "decision": "reject",
           "error_code": "unsupported_feature",
-          "accepted_effect": false
+          "accepted_effect": false,
+          "variant_id": "unverified_backend",
+          "steps": [
+            "unverified",
+            "stop"
+          ]
         },
         {
           "name": "handle_matches_another_connection_or_focus",
           "decision": "reject",
-          "accepted_effect": false
+          "accepted_effect": false,
+          "variant_id": "handle_matches_another_connection_or_focus",
+          "steps": [
+            "foreign",
+            "stop"
+          ]
         },
         {
           "name": "accepted_before_backend_confirmation",
           "decision": "accept",
           "durable_intent": true,
-          "execution_confirmed": false
+          "execution_confirmed": false,
+          "variant_id": "accepted_before_backend_confirmation",
+          "steps": [
+            "stop"
+          ]
         },
         {
           "name": "reversible_mute_or_client_ack_only",
-          "execution_confirmed": false
+          "execution_confirmed": false,
+          "variant_id": "reversible_mute_or_client_ack_only",
+          "steps": [
+            "stop",
+            "mute",
+            "ack"
+          ]
         },
         {
           "name": "confirmed_stop",
           "execution_confirmed": true,
           "old_track_forwarded": false,
-          "other_media_forwarded": true
+          "other_media_forwarded": true,
+          "variant_id": "confirmed_stop",
+          "steps": [
+            "stop",
+            "backend_stop"
+          ]
         },
         {
           "name": "old_track_unmute_resubscribe_renegotiate_or_resume",
-          "old_track_forwarded": false
+          "old_track_forwarded": false,
+          "variant_id": "old_track_unmute_resubscribe_renegotiate_or_resume",
+          "steps": [
+            "stop",
+            "backend_stop",
+            "unmute",
+            "subscribe",
+            "resume"
+          ]
         },
         {
           "name": "retry_or_restart_after_fresh_publish",
           "old_track_forwarded": false,
-          "fresh_authorised_track_forwarded": true
+          "fresh_authorised_track_forwarded": true,
+          "variant_id": "retry_or_restart_after_fresh_publish",
+          "steps": [
+            "stop",
+            "backend_stop",
+            "publish",
+            "restart",
+            "stop",
+            "backend_stop"
+          ]
         }
       ],
       "assertions": [
@@ -81,26 +123,56 @@
           "name": "active_revoked_admission",
           "old_connection_open": false,
           "old_media_sent": false,
-          "old_media_received": false
+          "old_media_received": false,
+          "variant_id": "active_revoked_admission",
+          "steps": [
+            "revoke",
+            "disconnect",
+            "enforce"
+          ]
         },
         {
           "name": "old_credential_initial_join_and_resume",
           "new_join_allowed": false,
           "resume_allowed": false,
-          "renewal_allowed": false
+          "renewal_allowed": false,
+          "variant_id": "old_credential_initial_join_and_resume",
+          "steps": [
+            "revoke",
+            "enforce",
+            "join",
+            "resume",
+            "renew"
+          ]
         },
         {
           "name": "disconnect_only_then_old_credential_rejoins",
-          "execution_confirmed": false
+          "execution_confirmed": false,
+          "variant_id": "disconnect_only_then_old_credential_rejoins",
+          "steps": [
+            "revoke",
+            "disconnect",
+            "join"
+          ]
         },
         {
           "name": "current_authority_unconfirmed",
-          "affected_media_allowed": false
+          "affected_media_allowed": false,
+          "variant_id": "current_authority_unconfirmed",
+          "steps": [
+            "unknown"
+          ]
         },
         {
           "name": "delayed_revocation_after_new_admission",
           "old_admission_allowed": false,
-          "fresh_authorised_connection_open": true
+          "fresh_authorised_connection_open": true,
+          "variant_id": "delayed_revocation_after_new_admission",
+          "steps": [
+            "new_admission",
+            "revoke",
+            "enforce"
+          ]
         }
       ],
       "assertions": [
@@ -120,20 +192,39 @@
       "scenarios": [
         {
           "name": "disconnect_without_winning_exclusion",
-          "affected_new_media_allowed": false
+          "affected_new_media_allowed": false,
+          "variant_id": "disconnect_without_winning_exclusion",
+          "steps": [
+            "disconnect"
+          ]
         },
         {
           "name": "new_key_slot_with_old_epoch_secret",
-          "affected_new_media_allowed": false
+          "affected_new_media_allowed": false,
+          "variant_id": "new_key_slot_with_old_epoch_secret",
+          "steps": [
+            "new_slot"
+          ]
         },
         {
           "name": "winning_new_epoch_and_sender_bound_keys",
           "remaining_endpoint_decrypts_new_frames": true,
-          "revoked_endpoint_decrypts_new_frames": false
+          "revoked_endpoint_decrypts_new_frames": false,
+          "variant_id": "winning_new_epoch_and_sender_bound_keys",
+          "steps": [
+            "exclude",
+            "new_epoch",
+            "bind_sender"
+          ]
         },
         {
           "name": "new_epoch_does_not_prove_backend_disconnect",
-          "disconnect_confirmed_by_rekey": false
+          "disconnect_confirmed_by_rekey": false,
+          "variant_id": "new_epoch_does_not_prove_backend_disconnect",
+          "steps": [
+            "exclude",
+            "new_epoch"
+          ]
         }
       ],
       "assertions": [
@@ -154,62 +245,131 @@
         {
           "name": "restart_or_qualified_handoff",
           "expected_deadline": "2026-01-01T00:01:00Z",
-          "remaining_ms": 10000
+          "remaining_ms": 10000,
+          "variant_id": "restart_or_qualified_handoff",
+          "steps": [
+            "restart"
+          ]
         },
         {
           "name": "late_connect_competes_with_expiry",
-          "accepted_transitions_from_same_basis": 1
+          "accepted_transitions_from_same_basis": 1,
+          "variant_id": "late_connect_competes_with_expiry",
+          "steps": [
+            "expire",
+            "connect"
+          ]
         },
         {
           "name": "repeat_empty_roster_observation",
-          "timer_restarted": false
+          "timer_restarted": false,
+          "variant_id": "repeat_empty_roster_observation",
+          "steps": [
+            "leave",
+            "observe_empty"
+          ]
         },
         {
           "name": "new_leg_cancels_empty_roster_timer",
-          "stale_timeout_ends_call": false
+          "stale_timeout_ends_call": false,
+          "variant_id": "new_leg_cancels_empty_roster_timer",
+          "steps": [
+            "leave",
+            "join",
+            "empty_timeout"
+          ]
         },
         {
           "name": "missing_authoritative_timer_or_roster_evidence",
-          "automatic_transition_accepted": false
+          "automatic_transition_accepted": false,
+          "variant_id": "missing_authoritative_timer_or_roster_evidence",
+          "steps": [
+            "lose_anchor",
+            "expire"
+          ]
         },
         {
           "name": "backend_empty_room_cleanup_only",
-          "call_state_changed": false
+          "call_state_changed": false,
+          "variant_id": "backend_empty_room_cleanup_only",
+          "steps": [
+            "cleanup"
+          ]
         },
         {
           "name": "producer_timestamp_does_not_advance_deadline",
-          "uses_author_created_at": false
+          "uses_author_created_at": false,
+          "variant_id": "producer_timestamp_does_not_advance_deadline",
+          "steps": [
+            "producer_date"
+          ]
         },
         {
           "name": "independent_media_service_timeout_first_admission",
-          "automatic_transition_accepted": false
+          "automatic_transition_accepted": false,
+          "variant_id": "independent_media_service_timeout_first_admission",
+          "steps": [
+            "foreign_station",
+            "expire"
+          ]
         },
         {
           "name": "encrypted_calendar_schedule",
-          "automatic_transition_accepted": false
+          "automatic_transition_accepted": false,
+          "variant_id": "encrypted_calendar_schedule",
+          "steps": [
+            "calendar",
+            "expire"
+          ]
         },
         {
           "name": "silence_is_not_durable_leave",
-          "automatic_transition_accepted": false
+          "automatic_transition_accepted": false,
+          "variant_id": "silence_is_not_durable_leave",
+          "steps": [
+            "silence",
+            "empty_timeout"
+          ]
         },
         {
           "name": "all_endpoints_silent_without_accepted_leave",
           "local_media_cleanup_allowed": true,
           "roster_changed": false,
-          "empty_window_started": false
+          "empty_window_started": false,
+          "variant_id": "all_endpoints_silent_without_accepted_leave",
+          "steps": [
+            "silence",
+            "cleanup"
+          ]
         },
         {
           "name": "expired_client_intent_after_same_device_rejoins",
-          "old_leave_may_target_rejoined_leg": false
+          "old_leave_may_target_rejoined_leg": false,
+          "variant_id": "expired_client_intent_after_same_device_rejoins",
+          "steps": [
+            "leave",
+            "join",
+            "old_intent"
+          ]
         },
         {
           "name": "local_transport_closed_but_accepted_roster_nonempty",
-          "automatic_transition_accepted": false
+          "automatic_transition_accepted": false,
+          "variant_id": "local_transport_closed_but_accepted_roster_nonempty",
+          "steps": [
+            "close",
+            "empty_timeout"
+          ]
         },
         {
           "name": "recovery_after_actual_leave_clears_final_leg",
           "anchor": "accepted_empty_roster_commit",
-          "empty_window_started": true
+          "empty_window_started": true,
+          "variant_id": "recovery_after_actual_leave_clears_final_leg",
+          "steps": [
+            "leave",
+            "restart"
+          ]
         }
       ],
       "assertions": [

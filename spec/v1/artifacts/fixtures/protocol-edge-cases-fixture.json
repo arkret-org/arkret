@@ -54,7 +54,35 @@
       "assertions": [
         "no grant is materialized",
         "freshness unknown never widens issuer authority"
-      ]
+      ],
+      "given": {
+        "actions": [
+          "read"
+        ],
+        "resources": [
+          "a"
+        ],
+        "requests": [
+          [
+            "write",
+            "a",
+            "fresh"
+          ],
+          [
+            "read",
+            "b",
+            "fresh"
+          ],
+          [
+            "read",
+            "a",
+            "unknown"
+          ]
+        ]
+      },
+      "observations": {
+        "materialized": 0
+      }
     },
     {
       "case_id": "effective_validity_window",
@@ -68,6 +96,36 @@
       "expected": {
         "empty_window_reason": "grant_validity_window_empty",
         "non_empty_window": "accept"
+      },
+      "given": {
+        "parent": [
+          0,
+          10
+        ],
+        "children": [
+          [
+            10,
+            12
+          ],
+          [
+            11,
+            12
+          ],
+          [
+            9,
+            12
+          ]
+        ]
+      },
+      "observations": {
+        "intersections": [
+          null,
+          null,
+          [
+            9,
+            10
+          ]
+        ]
       }
     },
     {
@@ -83,6 +141,62 @@
       "expected": {
         "widened_reason": "authority_expiry_widening",
         "first_use_state": false
+      },
+      "given": {
+        "parent": [
+          [
+            "read",
+            "a",
+            0,
+            5
+          ],
+          [
+            "read",
+            "a",
+            7,
+            9
+          ],
+          [
+            "write",
+            "b",
+            0,
+            5
+          ]
+        ],
+        "children": [
+          [
+            "read",
+            "a",
+            9,
+            11
+          ],
+          [
+            "read",
+            "a",
+            0,
+            6
+          ],
+          [
+            "read",
+            "a",
+            0,
+            9
+          ],
+          [
+            "read",
+            "b",
+            1,
+            2
+          ]
+        ]
+      },
+      "observations": {
+        "covered": [
+          false,
+          false,
+          false,
+          false
+        ]
       }
     },
     {
@@ -98,6 +212,55 @@
       "expected": {
         "forward_or_depth": "reject",
         "permitted_graph": "DAG"
+      },
+      "given": {
+        "edges": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "z",
+            "c"
+          ],
+          [
+            "b",
+            "c"
+          ],
+          [
+            "c",
+            "d"
+          ],
+          [
+            "d",
+            "agent"
+          ],
+          [
+            "agent",
+            "e"
+          ],
+          [
+            "d",
+            "f"
+          ],
+          [
+            "f",
+            "g"
+          ]
+        ],
+        "root": "a",
+        "terminal": [
+          "agent"
+        ]
+      },
+      "observations": {
+        "accepted": [
+          "b",
+          "c",
+          "d",
+          "agent",
+          "f"
+        ]
       }
     },
     {
@@ -113,6 +276,23 @@
       "expected": {
         "derived_dependency_invalidates_cache": true,
         "producer_hint": "schema_violation"
+      },
+      "given": {
+        "operations": [
+          "moderate",
+          "dependent",
+          "read"
+        ],
+        "registered": [
+          "dependent"
+        ]
+      },
+      "observations": {
+        "invalidate": [
+          true,
+          true,
+          false
+        ]
       }
     },
     {
@@ -188,6 +368,44 @@
         "realm_device_message_processing": false,
         "realm_device_message_ack": false,
         "ordinary_account_agent_unchanged": true
+      },
+      "given": {
+        "tokens": {
+          "one": [
+            "alice",
+            1
+          ],
+          "two": [
+            "alice",
+            2
+          ],
+          "foreign": [
+            "bob",
+            3
+          ]
+        },
+        "acks": [
+          "two",
+          "one",
+          "foreign",
+          "missing"
+        ],
+        "binding": "alice",
+        "pending": [
+          1,
+          2,
+          3
+        ],
+        "kinds": [
+          "mls_welcome",
+          "device_message"
+        ]
+      },
+      "observations": {
+        "cursor": 2,
+        "dropped": [
+          3
+        ]
       }
     },
     {
@@ -203,6 +421,43 @@
       ],
       "expected": {
         "cross_scope_or_mutated": "cursor_integrity_invalid"
+      },
+      "given": {
+        "scope": "one",
+        "filters": {
+          "a": 1,
+          "b": 2
+        },
+        "attempts": [
+          [
+            "one",
+            {
+              "b": 2,
+              "a": 1
+            }
+          ],
+          [
+            "two",
+            {
+              "a": 1,
+              "b": 2
+            }
+          ],
+          [
+            "one",
+            {
+              "a": 2,
+              "b": 2
+            }
+          ]
+        ]
+      },
+      "observations": {
+        "accepted": [
+          true,
+          false,
+          false
+        ]
       }
     },
     {
@@ -222,7 +477,18 @@
       },
       "assertions": [
         "current state is never substituted for window-start state"
-      ]
+      ],
+      "given": {
+        "deterministic_join": [
+          "a",
+          "a"
+        ],
+        "unreachable_basis": [],
+        "conflicting_heads": [
+          "a",
+          "b"
+        ]
+      }
     },
     {
       "case_id": "protocol_window_and_wire_limits",
@@ -351,7 +617,51 @@
       },
       "covers_decision_points": [
         "AK-SDK-008/a_changed_body_cannot_reuse_the_request_key"
-      ]
+      ],
+      "given": {
+        "original": [
+          "alice",
+          "save",
+          "k",
+          1
+        ],
+        "attempts": [
+          [
+            "alice",
+            "save",
+            "k",
+            1
+          ],
+          [
+            "alice",
+            "save",
+            "k",
+            2
+          ],
+          [
+            "bob",
+            "save",
+            "k",
+            1
+          ],
+          [
+            "alice",
+            "delete",
+            "k",
+            1
+          ]
+        ],
+        "ages_ms": [
+          86399999,
+          86400000
+        ]
+      },
+      "observations": {
+        "within_minimum": [
+          true,
+          false
+        ]
+      }
     },
     {
       "case_id": "retry_after",
@@ -662,6 +972,90 @@
         "periods_sorted_non_overlapping_non_adjacent": true,
         "malformed_update_replaces_last_valid": false,
         "first_malformed_suppresses_notifications": false
+      },
+      "given": {
+        "windows": [
+          [
+            [
+              60,
+              120
+            ]
+          ],
+          [
+            [
+              1380,
+              60
+            ]
+          ],
+          [
+            [
+              60,
+              60
+            ]
+          ],
+          [
+            [
+              60,
+              90
+            ],
+            [
+              85,
+              110
+            ]
+          ],
+          [
+            [
+              60,
+              90
+            ],
+            [
+              90,
+              110
+            ]
+          ],
+          [
+            [
+              150,
+              180
+            ],
+            [
+              60,
+              90
+            ]
+          ]
+        ],
+        "minutes": [
+          59,
+          60,
+          119,
+          120,
+          1439,
+          0
+        ]
+      },
+      "observations": {
+        "active": [
+          [
+            false,
+            true,
+            true,
+            false,
+            false,
+            false
+          ],
+          [
+            true,
+            false,
+            false,
+            false,
+            true,
+            true
+          ],
+          null,
+          null,
+          null,
+          null
+        ]
       }
     },
     {
@@ -678,6 +1072,30 @@
       ],
       "expected": {
         "continue_only_when_has_more": true
+      },
+      "given": {
+        "limit": 5,
+        "pages": [
+          [
+            0,
+            true
+          ],
+          [
+            5,
+            false
+          ],
+          [
+            2,
+            true
+          ]
+        ]
+      },
+      "observations": {
+        "advance": [
+          true,
+          false,
+          true
+        ]
       }
     },
     {
@@ -856,7 +1274,50 @@
         "a third-party ak.invite.revoke writes only invite_lifecycle because its payload carries no invitee_account_id",
         "private delivery failure, timeout or retry exhaustion derives zero shared writes; accepted and revoked require their own signed authorization Events",
         "revoked is irreversible after capability regain; current gates reject new claims before cleanup confirmation"
-      ]
+      ],
+      "given": {
+        "writes": {
+          "ak.invite.create": [
+            "invite_lifecycle",
+            "invite_directed_invitee",
+            "invite_live_target"
+          ],
+          "ak.invite.accept.directed": [
+            "lifecycle",
+            "join",
+            "release"
+          ],
+          "ak.invite.accept.third_party": [
+            "lifecycle",
+            "join"
+          ],
+          "ak.invite.cancel": [
+            "lifecycle",
+            "release"
+          ],
+          "ak.invite.revoke.directed_terminal": [
+            "lifecycle",
+            "release"
+          ],
+          "ak.invite.revoke.third_party": [
+            "lifecycle"
+          ]
+        },
+        "attempts": [
+          "pending",
+          "claimed",
+          "expired",
+          "missing"
+        ]
+      },
+      "observations": {
+        "join": [
+          true,
+          true,
+          false,
+          false
+        ]
+      }
     },
     {
       "case_id": "invite_live_target_uniqueness",
@@ -896,7 +1357,28 @@
         "the slot value is the literal ak:event: create_event_id; a release Event whose expected_commit_id carries the ak:invite: spelling is failed_precondition",
         "an effective unconsumed pending invite retries private delivery under its original invite_id without extending expiry, re-signing or releasing the slot",
         "an old terminal Event never clears a successor invite slot"
-      ]
+      ],
+      "given": {
+        "steps": [
+          "create",
+          "create",
+          "elapsed",
+          "create",
+          "release",
+          "create"
+        ]
+      },
+      "observations": {
+        "occupied": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "writes": 3
+      }
     },
     {
       "case_id": "join_policy_gate_axis_orthogonality",
@@ -920,7 +1402,51 @@
         "closed blocks applicant-initiated entry only; the four authorized-writer branches stay available",
         "the DM bootstrap batch reaches active member count 2",
         "adding a third member to an active DM Realm is still rejected"
-      ]
+      ],
+      "given": {
+        "attempts": [
+          [
+            "invite",
+            "deny",
+            0
+          ],
+          [
+            "public",
+            "cooldown",
+            0
+          ],
+          [
+            "closed",
+            "self",
+            0
+          ],
+          [
+            "closed",
+            "admin",
+            0
+          ],
+          [
+            "dm",
+            "admin",
+            1
+          ],
+          [
+            "dm",
+            "admin",
+            2
+          ]
+        ]
+      },
+      "observations": {
+        "allowed": [
+          false,
+          false,
+          false,
+          true,
+          true,
+          false
+        ]
+      }
     },
     {
       "case_id": "holder_quarantine_disclosure_indistinguishable",
@@ -963,7 +1489,26 @@
         "the consent_request branch carries no Event ref and none of introduction_kind, effective_kind, trust_tier, invite_event_id, request_digest or idempotency_key_digest; its consent_scope excludes invite",
         "the invite_delivery branch keeps all six members required and pins consent_scope to invite; any cross-branch member is a schema violation",
         "consent_request deduplicates by live-entry uniqueness over (account_id, source_peer_principal_id, consent_scope) because that operation has no idempotency key and no nonce"
-      ]
+      ],
+      "given": {
+        "surfaces": [
+          "invite_delivery",
+          "consent_request",
+          "contact_delivery"
+        ]
+      },
+      "observations": {
+        "entries": [
+          1,
+          1,
+          0
+        ],
+        "incoming": [
+          0,
+          0,
+          1
+        ]
+      }
     },
     {
       "case_id": "device_pairing_challenge_transcript",
@@ -1000,7 +1545,61 @@
         "stage resolve and status remain account-less and expose neither principal binding nor sibling targets",
         "an unauthorized fresh device receives no SessionGrant and cannot call any self device-messages operation",
         "the gate request requires a ready_for_claim record and refuses one that is still staged"
-      ]
+      ],
+      "given": {
+        "staged_key": {
+          "x": "a",
+          "kty": "OKP"
+        },
+        "resolved_key": {
+          "kty": "OKP",
+          "x": "a"
+        },
+        "audience": "station",
+        "request": "pending",
+        "expires": 5,
+        "gates": [
+          [
+            "station",
+            "pending",
+            4,
+            "a"
+          ],
+          [
+            "other",
+            "pending",
+            4,
+            "a"
+          ],
+          [
+            "station",
+            "old",
+            4,
+            "a"
+          ],
+          [
+            "station",
+            "pending",
+            5,
+            "a"
+          ],
+          [
+            "station",
+            "pending",
+            4,
+            "b"
+          ]
+        ]
+      },
+      "observations": {
+        "allowed": [
+          true,
+          false,
+          false,
+          false,
+          false
+        ]
+      }
     },
     {
       "case_id": "device_pairing_accepted_device_attestation",
@@ -1042,7 +1641,44 @@
         "the target device fetches the accepted authorize Event and verifies byte-identical device_signature, byte-identical key material and an expected principal_id before it assembles the identity locally",
         "account_id is a signed member obtained from the candidate's own pending account handoff; a server side channel, a route, a session audience or an unsigned body member never substitutes for it",
         "the authenticated finalize call is the only server-facing carrier of the proof, and the anonymous stage and resolve request surfaces still refuse it"
-      ]
+      ],
+      "given": {
+        "bindings": [
+          "accepted_device",
+          "root_anchored"
+        ],
+        "account": "alice",
+        "proofs": [
+          [
+            "accepted_device",
+            "accepted_device",
+            "alice"
+          ],
+          [
+            "root_anchored",
+            "accepted_device",
+            "alice"
+          ],
+          [
+            "accepted_device",
+            "root_anchored",
+            "alice"
+          ],
+          [
+            "accepted_device",
+            "accepted_device",
+            "bob"
+          ]
+        ]
+      },
+      "observations": {
+        "allowed": [
+          true,
+          false,
+          false,
+          false
+        ]
+      }
     },
     {
       "case_id": "device_pairing_code_claim",
@@ -1135,7 +1771,59 @@
         "a failed counter transaction rolls back both the increment and pending-state transition, so no partial abuse-control or business write is observable",
         "byte-identical replay of a successful finalize or terminal pair_device result never counts, and authorized or durable pair_device terminal outcomes are never rewritten by later failures",
         "counting or lockout never changes the existing not_found, proof_invalid or duplicate_conflict surface, reveals the count, authors an Event, grants authority, writes a current state or records a success outcome"
-      ]
+      ],
+      "given": {
+        "attempts": [
+          [
+            "allow",
+            true,
+            8
+          ],
+          [
+            "allow",
+            true,
+            9
+          ],
+          [
+            "allow",
+            false,
+            9
+          ],
+          [
+            "revoked",
+            true,
+            9
+          ],
+          [
+            "unavailable",
+            true,
+            9
+          ]
+        ]
+      },
+      "observations": {
+        "counts": [
+          9,
+          10,
+          9,
+          9,
+          9
+        ],
+        "expired": [
+          false,
+          true,
+          false,
+          false,
+          false
+        ],
+        "lookup": [
+          true,
+          true,
+          true,
+          false,
+          false
+        ]
+      }
     },
     {
       "case_id": "per_stream_window_start_basis",
@@ -1175,7 +1863,29 @@
         "a snapshot, row, head, floor or tail verification failure rejects the whole Account frame and leaves its aggregate cursor unchanged; preview_only remains a per-stream display state",
         "a scan clears preview only with the complete continuous position-0-to-target-head chain and cannot build typed current",
         "the exact signed snapshot remains available to the same authorized account for the actual Account stream cursor lifetime from issued_at through expires_at, at most 7 days; expiry does not require a new wire field"
-      ]
+      ],
+      "given": {
+        "realm_stream_after_committed_prefix": [
+          1,
+          true
+        ],
+        "realm_stream_position_zero_no_basis": [
+          0,
+          false
+        ],
+        "sidecar_stream_starts_at_nonzero_readable_floor": [
+          4,
+          false
+        ],
+        "sidecar_stream_missing_security_context": [
+          4,
+          false
+        ],
+        "start_after_zero_limited_false_missing_basis": [
+          1,
+          false
+        ]
+      }
     },
     {
       "case_id": "stream_scan_permitted_range_paging",
@@ -1238,7 +1948,34 @@
         "newer.previous_commit_id equals older.commit_id in both directions and across the page boundary between the first and second page",
         "a request carrying both or neither of after_position and before_position is a schema violation and MUST NOT be repaired by defaulting a direction",
         "the scan surface MUST reject an ak:cursor: value and MUST NOT issue one"
-      ]
+      ],
+      "given": {
+        "floor": 4,
+        "head": 9,
+        "limit": 3,
+        "queries": {
+          "before_position_null_descending_first_page": [
+            "before",
+            null
+          ],
+          "before_position_7_reaches_the_floor": [
+            "before",
+            7
+          ],
+          "after_position_null_ascending_from_the_floor": [
+            "after",
+            null
+          ],
+          "after_position_9_above_the_permitted_range": [
+            "after",
+            9
+          ],
+          "caller_with_no_readable_commit": [
+            "none",
+            null
+          ]
+        }
+      }
     },
     {
       "case_id": "stream_enumeration_has_no_starvation",
@@ -1270,7 +2007,21 @@
         "discovery of an added or removed stream MUST NOT be suppressed by an event-kind filter",
         "stream_refs entries MUST be unique, MUST name a Realm in realm_ids and MUST each be permitted; a non-permitted entry is rejected rather than dropped",
         "enumeration order and subscribe truncation order are both unsigned bytes of JCS(stream_ref), so the two agree on which streams a bounded window kept"
-      ]
+      ],
+      "given": {
+        "visible": 70,
+        "limit": 64,
+        "narrowed": [
+          65
+        ]
+      },
+      "observations": {
+        "pages": [
+          64,
+          6
+        ],
+        "after_narrowing": 5
+      }
     },
     {
       "case_id": "committed_event_view_integrity_and_disclosure",
@@ -1296,7 +2047,37 @@
         "the withheld branch contains only commit and event_disclosure.status=withheld",
         "a withheld view is not complete reducer input",
         "obsolete redacted Event and locked-stub shapes are not members of CommittedEventView"
-      ]
+      ],
+      "given": {
+        "commit": "a",
+        "views": {
+          "full_event_id_equals_commit_event_ref": [
+            "full",
+            "a",
+            false
+          ],
+          "full_event_id_differs_from_commit_event_ref": [
+            "full",
+            "b",
+            false
+          ],
+          "withheld_marker": [
+            "withheld",
+            null,
+            false
+          ],
+          "withheld_marker_offered_as_reducer_input": [
+            "withheld",
+            null,
+            true
+          ],
+          "obsolete_redacted_or_stub_shape": [
+            "stub",
+            null,
+            false
+          ]
+        }
+      }
     },
     {
       "case_id": "zero_window_and_empty_stream",
@@ -1322,7 +2103,28 @@
         "complete proves delivery of the frozen window only, never that the stream was read down to position 0",
         "limited marks history the caller may read, so unreadable history below the floor MUST NOT set it and MUST NOT clear it",
         "byte budgets decide segmentation only and MUST NOT lower max_window_event_count or flip limited inside one window"
-      ]
+      ],
+      "given": {
+        "history": [
+          1,
+          2,
+          3
+        ],
+        "floor": 2,
+        "limits": [
+          0,
+          2
+        ]
+      },
+      "observations": {
+        "delivered": [
+          [],
+          [
+            2,
+            3
+          ]
+        ]
+      }
     },
     {
       "case_id": "agent_action_approve_expiry_committed_at",

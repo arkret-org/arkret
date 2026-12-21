@@ -1022,5 +1022,583 @@
       "wrong_bundle_endpoint",
       "wrong_usage_signature"
     ]
-  }
+  },
+  "execution_cases": [
+    {
+      "case_id": "verified_account_subscribe_row_builds_durable_index",
+      "input": {
+        "carrier": "subscribe"
+      },
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "verified_per_stream_scan_row_builds_durable_index",
+      "input": {
+        "carrier": "scan"
+      },
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "restart_restores_full_coordinate_index",
+      "input": {
+        "restart": true
+      },
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "out_of_order_results_join_by_complete_selector",
+      "input": {
+        "order": [
+          "other",
+          "match"
+        ]
+      },
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "unavailable_echoes_complete_selector",
+      "input": {
+        "available": false
+      },
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "bounded_history_scan_respects_readable_floor",
+      "input": {
+        "floor": 12,
+        "carrier": "scan"
+      },
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "single_agent_reply_resolves_without_later_account_frame",
+      "input": {
+        "subsequent_frames": 0
+      },
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "changed_product_projection_still_resolves_historical_signer",
+      "input": {
+        "projection_changed": true
+      },
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "verified_key_revalidates_pending_reply_without_reload",
+      "input": {
+        "pending": true,
+        "reload": false
+      },
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "human_pcr_self_submission_resolves_from_original_self_admission_without_scan",
+      "input": {
+        "carrier": "self",
+        "scan": false
+      },
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "controller_human_agent_pcr_genesis_resolves_from_original_provision_delegation_transaction",
+      "input": {
+        "carrier": "self",
+        "provision": true,
+        "delegation": true
+      },
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "self_submission_checks_each_aggregate_slot_without_advancing_head_or_floor",
+      "input": {
+        "carrier": "self",
+        "slot": 2,
+        "accepted_slot": 2
+      },
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "historical_authorization_revoked_later_keeps_original_fact_without_current_authority",
+      "input": {
+        "revoked_at": 14
+      },
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "exact_genesis_verification_preserves_empty_pre_join_scan_and_current_head",
+      "input": {
+        "carrier": "genesis",
+        "scan": false
+      },
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "late_join_member_verifies_exact_genesis_without_ordinary_scan_row",
+      "input": {
+        "carrier": "genesis",
+        "joined_at": 9
+      },
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "historical_selector_uses_bare_event_id",
+      "input": {
+        "ref": "bare"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "historical_selector_missing_committed_event_ref",
+      "input": {
+        "ref": null
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "current_selector_carries_committed_event_ref",
+      "input": {
+        "mode": "current"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "request_realm_differs_from_selector_stream_realm",
+      "input": {
+        "request_realm": "other"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "row_event_id_differs_from_commit_event_ref",
+      "input": {
+        "event_id": "other"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "selector_commit_id_differs_from_verified_row",
+      "input": {
+        "commit_id": "other"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "selector_stream_ref_differs_from_verified_row",
+      "input": {
+        "stream_ref": "other"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "selector_stream_position_differs_from_verified_row",
+      "input": {
+        "position": 13
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "authorization_ref_missing",
+      "input": {
+        "remove": "authorization_ref"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "authorization_revision_missing",
+      "input": {
+        "remove": "revision"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "authorization_governance_generation_missing",
+      "input": {
+        "remove": "governance_generation"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "target_and_authorization_ref_forced_equal",
+      "input": {
+        "replace_authority": true
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "current_projection_nested_event_used_as_coordinate",
+      "input": {
+        "carrier": "projection"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "current_entry_source_applied_to_nested_event",
+      "input": {
+        "nested": true
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "array_index_used_for_result_correlation",
+      "input": {
+        "order": [
+          "other",
+          "match"
+        ],
+        "join": "index"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "redacted_row_used_for_producer_signature_verification",
+      "input": {
+        "redacted": true
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "late_response_for_another_recipient_account",
+      "input": {
+        "recipient": "other"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "bare_event_id_downgraded_to_current_query",
+      "input": {
+        "mode": "current",
+        "ref": "bare"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "cursor_or_created_at_used_to_guess_position",
+      "input": {
+        "position_source": "cursor"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "changed_projection_short_circuits_historical_query",
+      "input": {
+        "projection_changed": true,
+        "queried": false
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "agent_reply_waits_for_unrelated_account_frame_or_reload",
+      "input": {
+        "subsequent_frames": 0,
+        "requires_frame": true
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "self_submission_wrong_slot_or_foreign_commit",
+      "input": {
+        "carrier": "self",
+        "slot": 2
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "self_submission_wrong_station_account_or_epoch",
+      "input": {
+        "carrier": "self",
+        "epoch": 2
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "self_submission_sibling_or_foreign_admission",
+      "input": {
+        "carrier": "self",
+        "admission_owner": "other"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "self_submission_non_human_actual_producer",
+      "input": {
+        "carrier": "self",
+        "producer": "agent"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "self_submission_registration_missing_original_authorization",
+      "input": {
+        "carrier": "self",
+        "authorization": false
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "self_submission_agent_current_row_backfills_provision_or_delegation",
+      "input": {
+        "carrier": "self",
+        "provision": true,
+        "delegation": false
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "self_submission_missing_complete_historical_authorization",
+      "input": {
+        "carrier": "self",
+        "history_complete": false
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "self_submission_advances_head_or_floor",
+      "input": {
+        "carrier": "self",
+        "advance": true
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "self_submission_requires_pcr_history_scan",
+      "input": {
+        "carrier": "self",
+        "scan": true
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "member_genesis_advances_head_or_lowers_ordinary_floor",
+      "input": {
+        "carrier": "genesis",
+        "advance": true
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "member_genesis_changed_strategy_with_original_realm_id",
+      "input": {
+        "carrier": "genesis",
+        "strategy": "other"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "member_genesis_governance_only_without_original_producer_verification",
+      "input": {
+        "carrier": "genesis",
+        "producer_verified": false
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "member_genesis_missing_conflicting_or_current_backfilled_fact",
+      "input": {
+        "carrier": "genesis",
+        "original": false
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "member_genesis_non_member_or_revoked_membership",
+      "input": {
+        "carrier": "genesis",
+        "member": false
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "member_genesis_pcr_or_other_pre_join_event",
+      "input": {
+        "carrier": "genesis",
+        "kind": "pcr"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "member_genesis_predecessor_or_nonzero_generation",
+      "input": {
+        "carrier": "genesis",
+        "generation": 1
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "member_genesis_inactive_or_expired_reader_response",
+      "input": {
+        "carrier": "genesis",
+        "active": false
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "member_genesis_sibling_device_authorization_or_scope",
+      "input": {
+        "carrier": "genesis",
+        "scope": "other"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "member_genesis_unbound_or_unsigned_get",
+      "input": {
+        "carrier": "genesis",
+        "authenticated": false
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "member_genesis_wrong_realm_kind_scope_or_position",
+      "input": {
+        "carrier": "genesis",
+        "position": 4
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "member_genesis_wrong_station_account_or_epoch",
+      "input": {
+        "carrier": "genesis",
+        "station": "other"
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "member_genesis_no_digest_forged_producer_proof",
+      "input": {
+        "carrier": "genesis",
+        "digest": false,
+        "producer_verified": false
+      },
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "member_genesis_no_digest_only_self_consistency_without_original_authority",
+      "input": {
+        "carrier": "genesis",
+        "digest": false,
+        "original": false
+      },
+      "expected": {
+        "accepted": false
+      }
+    }
+  ]
 }

@@ -38,3 +38,36 @@ class ContractCases(unittest.TestCase):
                 else:
                     case["expected"][1] += 1
                 run(file, changed)
+
+    def test_observations_and_variant_identity(self):
+        mutations = {
+            "media-backend-execution": ("cases", "scenarios", "decision"),
+            "mls-roster-authority": ("cases", "probes", "observations"),
+            "mls-roster-client-roles": ("cases", None, "expected"),
+            "peer-event-submit-semantic-union": ("cases", "variants", "expected"),
+            "protocol-edge-cases": ("cases", "variants", "expected"),
+            "signer-key-historical-coordinate": ("execution_cases", None, "expected"),
+        }
+        for stem, (section, nested, field) in mutations.items():
+            file = stem + "-fixture.json"
+            doc = json.loads((ARTIFACTS / "fixtures" / file).read_bytes())
+            results = run(file, doc)
+            if nested:
+                row = next(r for r in doc[section] if r.get(nested)
+                           and isinstance(r[nested][0], dict) and len(r[nested]) > 1)
+                variants = row[nested]
+                variants.reverse()
+                self.assertEqual(results, run(file, doc))
+                original = variants.pop()
+                with self.subTest(file=file, action="delete"), self.assertRaisesRegex(ValueError, row["case_id"]):
+                    run(file, doc)
+                variants.append(variants[0])
+                with self.subTest(file=file, action="repeat"), self.assertRaisesRegex(ValueError, row["case_id"]):
+                    run(file, doc)
+                variants[-1] = original
+                target = variants[-1]
+            else:
+                row = target = doc[section][0]
+            target[field] = {"invalid_prediction": True}
+            with self.subTest(file=file, action="mutate"), self.assertRaisesRegex(ValueError, row["case_id"]):
+                run(file, doc)

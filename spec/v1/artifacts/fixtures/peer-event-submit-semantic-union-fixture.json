@@ -37,7 +37,41 @@
         "forwarding_peer_attempts_local_commit": "rejected_zero_writes",
         "response_lost_exact_full_body_replay": "byte_identical_original_outcome_no_second_commit",
         "same_canonical_hash_different_full_body": "duplicate_conflict_zero_writes"
-      }
+      },
+      "probes": [
+        {
+          "variant_id": "ordinary_event_current_governance_commits",
+          "input": {
+            "kind": "event"
+          }
+        },
+        {
+          "variant_id": "mls_commit_current_governance_commits",
+          "input": {
+            "kind": "mls"
+          }
+        },
+        {
+          "variant_id": "forwarding_peer_attempts_local_commit",
+          "input": {
+            "local": "forwarder"
+          }
+        },
+        {
+          "variant_id": "response_lost_exact_full_body_replay",
+          "input": {
+            "saved": "A",
+            "body": "A"
+          }
+        },
+        {
+          "variant_id": "same_canonical_hash_different_full_body",
+          "input": {
+            "saved": "A",
+            "body": "B"
+          }
+        }
+      ]
     },
     {
       "case_id": "committed_replication",
@@ -83,7 +117,140 @@
         "response_lost_exact_full_body_replay": "same_replication_outcomes_no_partial_retry",
         "duplicate_attempts_resign": "rejected_no_new_stream_commit",
         "duplicate_attempts_second_fanout": "rejected_no_new_fanout"
-      }
+      },
+      "probes": [
+        {
+          "variant_id": "bounded_source_event_and_commit_stored",
+          "input": {
+            "sequences": [
+              1
+            ]
+          }
+        },
+        {
+          "variant_id": "exact_duplicate",
+          "input": {
+            "previous": true
+          }
+        },
+        {
+          "variant_id": "wrong_authenticated_destination",
+          "input": {
+            "destination": "other"
+          }
+        },
+        {
+          "variant_id": "missing_source_commit",
+          "input": {
+            "commit": null
+          }
+        },
+        {
+          "variant_id": "event_ref_mismatch",
+          "input": {
+            "event_ref": "other"
+          }
+        },
+        {
+          "variant_id": "wrong_authority_generation",
+          "input": {
+            "generation": 2
+          }
+        },
+        {
+          "variant_id": "broken_previous_commit_chain",
+          "input": {
+            "parent": "other"
+          }
+        },
+        {
+          "variant_id": "redacted_or_locked_event",
+          "input": {
+            "redacted": true
+          }
+        },
+        {
+          "variant_id": "approval_signatures_on_committed_replication",
+          "input": {
+            "approvals": true
+          }
+        },
+        {
+          "variant_id": "no_eligible_local_member",
+          "input": {
+            "member": false
+          }
+        },
+        {
+          "variant_id": "membership_history_dependency_missing",
+          "input": {
+            "history": false
+          }
+        },
+        {
+          "variant_id": "history_or_plaintext_not_visible",
+          "input": {
+            "visible": false
+          }
+        },
+        {
+          "variant_id": "duplicate_source_coordinates_in_batch",
+          "input": {
+            "sequences": [
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "variant_id": "same_stream_out_of_order",
+          "input": {
+            "sequences": [
+              2,
+              1
+            ]
+          }
+        },
+        {
+          "variant_id": "member_exit_or_route_change_cancels_outbox",
+          "input": {
+            "route_valid": false
+          }
+        },
+        {
+          "variant_id": "one_item_rejected_other_item_stored",
+          "input": {
+            "sequences": [
+              1,
+              2
+            ],
+            "eligible": [
+              false,
+              true
+            ]
+          }
+        },
+        {
+          "variant_id": "response_lost_exact_full_body_replay",
+          "input": {
+            "retry": true
+          }
+        },
+        {
+          "variant_id": "duplicate_attempts_resign",
+          "input": {
+            "previous": true,
+            "sign": true
+          }
+        },
+        {
+          "variant_id": "duplicate_attempts_second_fanout",
+          "input": {
+            "previous": true,
+            "fanout": true
+          }
+        }
+      ]
     },
     {
       "case_id": "direct_conversation_founding",
@@ -141,7 +308,211 @@
         "direct_forward_single_commit_success": "response_rejected",
         "direct_forward_agent_resolution_dictionary": "schema_rejected_zero_writes",
         "direct_forward_device_foreign_bundle": "rejected_zero_writes"
-      }
+      },
+      "probes": [
+        {
+          "variant_id": "self_four_ordered_events_atomic_commit",
+          "input": {
+            "branch": "self"
+          }
+        },
+        {
+          "variant_id": "self_echoes_founding_authority_evidence",
+          "input": {
+            "branch": "self",
+            "proof": true
+          }
+        },
+        {
+          "variant_id": "main_strand_from_fourth_event",
+          "input": {
+            "strand": 4
+          }
+        },
+        {
+          "variant_id": "main_strand_from_third_event",
+          "input": {
+            "strand": 3
+          }
+        },
+        {
+          "variant_id": "peer_four_source_commits_atomic_materialization",
+          "input": {
+            "branch": "peer"
+          }
+        },
+        {
+          "variant_id": "peer_missing_event_or_commit",
+          "input": {
+            "branch": "peer",
+            "order": [
+              1,
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "variant_id": "peer_wrong_order",
+          "input": {
+            "branch": "peer",
+            "order": [
+              1,
+              3,
+              2,
+              4
+            ]
+          }
+        },
+        {
+          "variant_id": "peer_missing_authority_evidence",
+          "input": {
+            "branch": "peer",
+            "proof": false
+          }
+        },
+        {
+          "variant_id": "dependency_missing_closed_details",
+          "input": {
+            "available": false
+          }
+        },
+        {
+          "variant_id": "materialization_conflict",
+          "input": {
+            "pair_claimed": true
+          }
+        },
+        {
+          "variant_id": "exact_replay",
+          "input": {
+            "branch": "peer",
+            "retry": true
+          }
+        },
+        {
+          "variant_id": "direct_forward_device_four_ordered_proofs",
+          "input": {
+            "proofs": [
+              1,
+              2,
+              3,
+              4
+            ]
+          }
+        },
+        {
+          "variant_id": "direct_forward_agent_same_method_four_originals",
+          "input": {
+            "agent": true,
+            "methods": [
+              "K",
+              "K",
+              "K",
+              "K"
+            ]
+          }
+        },
+        {
+          "variant_id": "direct_forward_exact_retry",
+          "input": {
+            "retry": true
+          }
+        },
+        {
+          "variant_id": "direct_forward_key_reuse_changed_body",
+          "input": {
+            "retry": true,
+            "changed": true
+          }
+        },
+        {
+          "variant_id": "direct_forward_device_missing_dictionary",
+          "input": {
+            "dictionary": false
+          }
+        },
+        {
+          "variant_id": "direct_forward_device_resolution_index_mismatch",
+          "input": {
+            "index": 3
+          }
+        },
+        {
+          "variant_id": "direct_forward_device_third_proof_tampered",
+          "input": {
+            "valid": [
+              true,
+              true,
+              false,
+              true
+            ]
+          }
+        },
+        {
+          "variant_id": "direct_forward_device_first_replayed_for_third",
+          "input": {
+            "proofs": [
+              1,
+              2,
+              1,
+              4
+            ]
+          }
+        },
+        {
+          "variant_id": "direct_forward_device_proofs_swapped",
+          "input": {
+            "proofs": [
+              2,
+              1,
+              3,
+              4
+            ]
+          }
+        },
+        {
+          "variant_id": "direct_forward_device_missing_fourth",
+          "input": {
+            "proofs": [
+              1,
+              2,
+              3
+            ]
+          }
+        },
+        {
+          "variant_id": "direct_forward_agent_mixed_methods",
+          "input": {
+            "agent": true,
+            "methods": [
+              "K",
+              "H",
+              "K",
+              "K"
+            ]
+          }
+        },
+        {
+          "variant_id": "direct_forward_single_commit_success",
+          "input": {
+            "response_count": 1
+          }
+        },
+        {
+          "variant_id": "direct_forward_agent_resolution_dictionary",
+          "input": {
+            "agent": true,
+            "dictionary": true
+          }
+        },
+        {
+          "variant_id": "direct_forward_device_foreign_bundle",
+          "input": {
+            "owner": "other"
+          }
+        }
+      ]
     },
     {
       "case_id": "founding_authoring_material_non_echo",
@@ -157,7 +528,34 @@
         "resolver_returns_both_evidence_branches": "schema_rejected",
         "resolver_cannot_assemble_evidence": "temporarily_unavailable",
         "self_submission_echoes_evidence": "schema_rejected_zero_writes"
-      }
+      },
+      "probes": [
+        {
+          "variant_id": "resolver_returns_one_closed_evidence_branch",
+          "input": {
+            "branches": 1
+          }
+        },
+        {
+          "variant_id": "resolver_returns_both_evidence_branches",
+          "input": {
+            "branches": 2
+          }
+        },
+        {
+          "variant_id": "resolver_cannot_assemble_evidence",
+          "input": {
+            "branches": 0
+          }
+        },
+        {
+          "variant_id": "self_submission_echoes_evidence",
+          "input": {
+            "branches": 1,
+            "echo": true
+          }
+        }
+      ]
     },
     {
       "case_id": "membership_compensation",
@@ -187,7 +585,81 @@
         "superseded_by_j2_or_new_join": "membership_compensation_conflict_zero_writes",
         "single_use_replay": "original_outcome_no_second_write",
         "peer_missing_source_commit": "schema_rejected_zero_writes"
-      }
+      },
+      "probes": [
+        {
+          "variant_id": "self_terminal_failure_compensation",
+          "input": {
+            "branch": "self"
+          }
+        },
+        {
+          "variant_id": "peer_source_committed_compensation",
+          "input": {
+            "branch": "peer",
+            "commit": true
+          }
+        },
+        {
+          "variant_id": "missing_timeout_compensation",
+          "input": {
+            "timeout": false
+          }
+        },
+        {
+          "variant_id": "wrong_timeout_compensation_digest_or_signature",
+          "input": {
+            "verified": false
+          }
+        },
+        {
+          "variant_id": "winning_add_and_timeout_remove_mutually_exclusive",
+          "input": {
+            "add": true
+          }
+        },
+        {
+          "variant_id": "handoff_migrates_escrow_and_rejects_stale_g0",
+          "input": {
+            "handoff": true,
+            "governors": [
+              "G0",
+              "G1"
+            ]
+          }
+        },
+        {
+          "variant_id": "cross_admission_binding",
+          "input": {
+            "admission": "other"
+          }
+        },
+        {
+          "variant_id": "already_absent",
+          "input": {
+            "joined": false
+          }
+        },
+        {
+          "variant_id": "superseded_by_j2_or_new_join",
+          "input": {
+            "join": "J2"
+          }
+        },
+        {
+          "variant_id": "single_use_replay",
+          "input": {
+            "replay": true
+          }
+        },
+        {
+          "variant_id": "peer_missing_source_commit",
+          "input": {
+            "branch": "peer",
+            "commit": false
+          }
+        }
+      ]
     },
     {
       "case_id": "authority_forward_producer_device_evidence",
@@ -367,6 +839,9 @@
             "rejected_by": "account_station",
             "durable_writes": 0,
             "forwarded": false
+          },
+          "input": {
+            "material": false
           }
         },
         {
@@ -379,6 +854,9 @@
             "error_code": "device_unauthorized",
             "rejected_by": "governance_station",
             "durable_writes": 0
+          },
+          "input": {
+            "not_before": 5
           }
         },
         {
@@ -391,6 +869,9 @@
             "error_code": "device_unauthorized",
             "rejected_by": "governance_station",
             "durable_writes": 0
+          },
+          "input": {
+            "expires": 3
           }
         },
         {
@@ -403,6 +884,9 @@
             "error_code": "device_unauthorized",
             "rejected_by": "governance_station",
             "durable_writes": 0
+          },
+          "input": {
+            "evidence_end": 4
           }
         },
         {
@@ -415,6 +899,9 @@
             "error_code": "signature_invalid",
             "rejected_by": "governance_station",
             "durable_writes": 0
+          },
+          "input": {
+            "fragment": "other"
           }
         },
         {
@@ -427,6 +914,9 @@
             "error_code": "signature_invalid",
             "rejected_by": "governance_station",
             "durable_writes": 0
+          },
+          "input": {
+            "producer_signature": false
           }
         },
         {
@@ -439,6 +929,9 @@
             "error_code": "signature_invalid",
             "rejected_by": "governance_station",
             "durable_writes": 0
+          },
+          "input": {
+            "source": "other"
           }
         },
         {
@@ -451,6 +944,9 @@
             "error_code": "signature_invalid",
             "rejected_by": "governance_station",
             "durable_writes": 0
+          },
+          "input": {
+            "signer": "other"
           }
         },
         {
@@ -463,6 +959,9 @@
             "error_code": "signature_invalid",
             "rejected_by": "governance_station",
             "durable_writes": 0
+          },
+          "input": {
+            "method": false
           }
         },
         {
@@ -680,6 +1179,9 @@
             "decision": "reject",
             "rejected_as": "signature_invalid",
             "replica_writes": 0
+          },
+          "input": {
+            "digest": "other"
           }
         },
         {
@@ -690,6 +1192,9 @@
             "decision": "reject",
             "rejected_as": "signature_invalid",
             "replica_writes": 0
+          },
+          "input": {
+            "fragment": "other"
           }
         },
         {
@@ -700,6 +1205,9 @@
             "decision": "reject",
             "rejected_as": "signature_invalid",
             "replica_writes": 0
+          },
+          "input": {
+            "actor": "other"
           }
         },
         {
@@ -710,6 +1218,9 @@
             "decision": "reject",
             "rejected_as": "signature_invalid",
             "replica_writes": 0
+          },
+          "input": {
+            "commit_signature": false
           }
         },
         {
@@ -720,6 +1231,9 @@
             "decision": "reject",
             "rejected_as": "signature_invalid",
             "replica_writes": 0
+          },
+          "input": {
+            "governor": "old"
           }
         },
         {
@@ -741,6 +1255,9 @@
             "decision": "reject",
             "rejected_as": "signature_invalid",
             "replica_writes": 0
+          },
+          "input": {
+            "producer_signature": false
           }
         },
         {
@@ -751,6 +1268,9 @@
             "decision": "reject",
             "rejected_as": "signature_invalid",
             "replica_writes": 0
+          },
+          "input": {
+            "bound_key": false
           }
         }
       ],
