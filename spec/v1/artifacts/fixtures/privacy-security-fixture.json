@@ -725,7 +725,7 @@
       "name": "account_device_evidence_exact_closure",
       "evidence_schema": "account-device-signer-evidence.schema.json",
       "root_members": [
-        "device_projection_attestation",
+        "endpoint_liveness_attestation",
         "service_resolution"
       ],
       "content_address_rule": "signer evidence ref equals lowercase SHA-256 of RFC 8785 JCS complete root, with registered signer-evidence prefix",

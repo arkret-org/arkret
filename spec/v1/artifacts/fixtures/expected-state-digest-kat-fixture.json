@@ -205,7 +205,7 @@
               "replaces": [
                 {
                   "event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
-                  "payload_digest": "sha256:5c4272e0c81cc0fdfc3e58dfae0af4d8000fb65e3a0a4ef3bb5afd3e9c22e2cf"
+                  "payload_digest": "sha256:7d451a8942161e9aa7af5c79d4ead01def4f1d9380fcde63bde48b335ad8557f"
                 }
               ],
               "identity_payload": {
@@ -236,7 +236,7 @@
                   }
                 }
               },
-              "expected_state_digest": "sha256:d303e0138d86860c08f8c544307a930a715ed776c85e39ac5adff9f49436aba6"
+              "expected_state_digest": "sha256:4e8be3c22231ab506ef9d1bbfa32c0009e9d06cd78a1cf2a88ee57a045700090"
             }
           }
         ]
@@ -254,7 +254,7 @@
           "replaces": [
             {
               "event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD",
-              "payload_digest": "sha256:5c4272e0c81cc0fdfc3e58dfae0af4d8000fb65e3a0a4ef3bb5afd3e9c22e2cf"
+              "payload_digest": "sha256:7d451a8942161e9aa7af5c79d4ead01def4f1d9380fcde63bde48b335ad8557f"
             }
           ],
           "identity_payload": {
@@ -285,7 +285,7 @@
               }
             }
           },
-          "expected_state_digest": "sha256:d303e0138d86860c08f8c544307a930a715ed776c85e39ac5adff9f49436aba6"
+          "expected_state_digest": "sha256:4e8be3c22231ab506ef9d1bbfa32c0009e9d06cd78a1cf2a88ee57a045700090"
         },
         {
           "member_actor_id": {
@@ -326,8 +326,8 @@
           }
         }
       ],
-      "canonical_utf8": "[{\"expected_state_digest\":\"sha256:d303e0138d86860c08f8c544307a930a715ed776c85e39ac5adff9f49436aba6\",\"identity_payload\":{\"member_identity\":{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},\"asserted_at\":\"2026-09-26T00:02:00.000Z\",\"display_profile\":{\"display_name\":\"Alice (Work)\"},\"proof\":{\"signature\":\"AAAA\",\"verification_method\":\"did:webvh:z6mkfixturealice:alice.example#device-fixture\"},\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\",\"schema\":\"ak.schema.member_identity.v1\",\"subject_actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"}}},\"member_actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},\"replaces\":[{\"event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"payload_digest\":\"sha256:5c4272e0c81cc0fdfc3e58dfae0af4d8000fb65e3a0a4ef3bb5afd3e9c22e2cf\"}],\"segment\":\"member_identity\"},{\"identity_payload\":{\"member_identity\":{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},\"asserted_at\":\"2026-09-26T00:01:00.000Z\",\"display_profile\":{\"display_name\":\"Alice A.\"},\"proof\":{\"signature\":\"AAAA\",\"verification_method\":\"did:webvh:z6mkfixturealice:alice.example#device-fixture\"},\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\",\"schema\":\"ak.schema.member_identity.v1\",\"subject_actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"}}},\"member_actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},\"segment\":\"member_identity\"}]",
-      "expected_digest": "sha256:6f0f37b55dbddc42fdaca08c4911cc9e0e61e66aea5daf92b51f63558d052ba1",
+      "canonical_utf8": "[{\"expected_state_digest\":\"sha256:4e8be3c22231ab506ef9d1bbfa32c0009e9d06cd78a1cf2a88ee57a045700090\",\"identity_payload\":{\"member_identity\":{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},\"asserted_at\":\"2026-09-26T00:02:00.000Z\",\"display_profile\":{\"display_name\":\"Alice (Work)\"},\"proof\":{\"signature\":\"AAAA\",\"verification_method\":\"did:webvh:z6mkfixturealice:alice.example#device-fixture\"},\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\",\"schema\":\"ak.schema.member_identity.v1\",\"subject_actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"}}},\"member_actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},\"replaces\":[{\"event_id\":\"ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD\",\"payload_digest\":\"sha256:7d451a8942161e9aa7af5c79d4ead01def4f1d9380fcde63bde48b335ad8557f\"}],\"segment\":\"member_identity\"},{\"identity_payload\":{\"member_identity\":{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},\"asserted_at\":\"2026-09-26T00:01:00.000Z\",\"display_profile\":{\"display_name\":\"Alice A.\"},\"proof\":{\"signature\":\"AAAA\",\"verification_method\":\"did:webvh:z6mkfixturealice:alice.example#device-fixture\"},\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\",\"schema\":\"ak.schema.member_identity.v1\",\"subject_actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"}}},\"member_actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturealice\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationa\"},\"kind\":\"account\"},\"segment\":\"member_identity\"}]",
+      "expected_digest": "sha256:4b8d62c6d6565fc8d54f63ca651c95cc3223f497afc091d4b70367e24ac0476e",
       "why": "The third update validly replaces the first (its replaces edge carries the first identity_payload carrier digest), so the effective set is the second and third exact signed payloads ordered by event_id ascending. The third payload's own expected_state_digest is the digest of the effective set it was written against, the first and second payloads."
     }
   ]
