@@ -105,7 +105,6 @@ class ExpandedProjectionMutationTest(unittest.TestCase):
 class DerivedWireRemovalMutationTest(unittest.TestCase):
     ROW: ClassVar[dict] = {
         "rule_id": "ak.naming.local_derivation.example.v1",
-        "ruling": "example",
         "schema": "schemas/example.schema.json",
         "path": "/$defs/carrier",
         "forbidden": "derived_digest",
@@ -143,7 +142,7 @@ class DerivedWireRemovalMutationTest(unittest.TestCase):
 
     def test_removed_member_cannot_reappear(self) -> None:
         errors = self._check({"source_bytes": {"type": "string"}, "derived_digest": {"type": "string"}})
-        self.assertTrue(any("carries derived_digest again" in error for error in errors), errors)
+        self.assertTrue(any("carries forbidden local projection derived_digest" in error for error in errors), errors)
 
     def test_derivation_source_cannot_disappear(self) -> None:
         errors = self._check({"other": {"type": "string"}})

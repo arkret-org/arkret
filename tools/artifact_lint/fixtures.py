@@ -394,7 +394,7 @@ def check_content_bound_event_id_fixture(lint: Lint) -> None:
 
 
 
-# --- general derived-relation evidence gate (0520) --------------------------
+# --- general derived-relation evidence gate --------------------------
 # A fixture may assert that one value is derived from another: an Event id from
 # its canonical preimage, a Realm id from that Event token, a digest from a
 # canonical object. Those assertions used to be prose members next to the
@@ -1018,7 +1018,7 @@ REQUIRED_DERIVED_RELATIONS: tuple[tuple[str, str, str], ...] = (
         "equal_json_value",
         "case:agent_provision_forward_declaration_is_constructible#/derived_realm_id",
     ),
-    # 1105: the registration_anchor admission branch. Every webvh relation the
+    # The registration_anchor admission branch. Every webvh relation the
     # anchor asserts is recomputed, the identity-root control proof is verified
     # under the anchor's own update key, and both genesis branches' producer
     # proofs are verified under the key their branch resolves. Deleting any of
@@ -1709,7 +1709,7 @@ def _check_human_pcr_genesis_chain(
 ) -> None:
     """The human Principal Control Realm chain must be constructive.
 
-    Before 0520 this case carried four label members -- principal_kind,
+    The incomplete case carried four label members -- principal_kind,
     realm_purpose, realm_id_source and retype_is_byte_identical -- and no bytes
     at all, so the gate above was checking what the case claimed rather than
     whether the claim holds. The relation gate recomputes every declared
@@ -5044,13 +5044,8 @@ def _realm_create_admission_branches(lint: Lint, path: Path) -> tuple[list, list
 def check_human_pcr_admission_branch_evidence(lint: Lint) -> None:
     """The two human PCR branches have complete Events and an exhaustive split.
 
-    1105 removed the did_inception reference that used to route human PCR genesis
-    and split the two branches on the executor pair instead. What the repository
-    then had was a selector with no complete instance: every fixture carried a
-    digest preimage, which by definition omits event_id and producer_proof, so the members
-    that distinguish a wire Event from its own preimage were never validated, and
-    "this instance selects exactly one branch" was asserted only by a unit test
-    over instances that were not valid Events at all.
+    Validate complete Events for both executor pairs. Digest preimages omit
+    event_id and producer_proof and cannot establish the wire shape.
     """
     path = ARTIFACTS / "fixtures" / "content-bound-event-id-fixture.json"
     data = load_json(lint, path)
@@ -5368,7 +5363,7 @@ def check_human_pcr_registration_anchor_binding(lint: Lint) -> None:
     republishes the update key, that the create Event's producer proof resolves
     to the anchor's update key and not to the founding device, and that the
     control proof's forbidden members are actually absent. Those are the
-    substitutions 1105 names, and a fixture can satisfy every recomputation while
+    substitutions described here, and a fixture can satisfy every recomputation while
     failing all of them.
     """
 

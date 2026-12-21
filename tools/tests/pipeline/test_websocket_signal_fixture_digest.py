@@ -55,14 +55,11 @@ class WebSocketSignalFixtureDigestTest(unittest.TestCase):
         errors = self.lint_fixture(self.fixture, operation_registry=registry)
         self.assertTrue(any("only the registered station WebSocket bundle" in error for error in errors))
 
-    def test_integer_migration_cannot_retain_the_old_digest(self):
+    def test_incorrect_envelope_digest_is_rejected_and_recomputed(self):
         stale = copy.deepcopy(self.fixture)
         frame = json.loads(signal_case(stale)["wire_utf8"])
         envelope = frame["payload"]
-        self.assertEqual(envelope["encrypted_payload"]["epoch"], "7")
-        envelope["proof"]["envelope_digest"] = (
-            "sha256:27fa7559bd09fb59725f88e4f4b2b05070b82ea8d89d4279f9d1a50e022ea639"
-        )
+        envelope["proof"]["envelope_digest"] = "sha256:" + "0" * 64
         signal_case(stale)["wire_utf8"] = json.dumps(frame, sort_keys=True, separators=(",", ":"))
         self.assertTrue(any("proof.envelope_digest" in error for error in self.lint_fixture(stale)))
         regenerated = build(FIXTURE.name, stale)

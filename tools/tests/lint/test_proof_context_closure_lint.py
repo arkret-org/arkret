@@ -351,7 +351,7 @@ class ProofContextClosureLintTest(unittest.TestCase):
         self.assertAnyContains(errors, "is not a registered primitive")
 
     def test_proof_context_field_may_not_carry_a_replay_namespace(self) -> None:
-        """The exact naming collision 0748 reported: a namespace in a proof_context field."""
+        """The exact naming collision: a namespace in a proof_context field."""
 
         def collide(document) -> None:
             document["cases"][0]["proof_context"] = "ak.websocket_auth.v1"

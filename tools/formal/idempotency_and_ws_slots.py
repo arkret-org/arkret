@@ -67,7 +67,7 @@ def edges(s, mutate=False):
         else:
             yield ("genesis", unit), s._replace(winner=s.winner or unit)
 
-    # 0805 MIMI 2-layer retry identity: (authenticated_caller_service_id, operation_id, Idempotency-Key).
+    # MIMI 2-layer retry identity: (authenticated_caller_service_id, operation_id, Idempotency-Key).
     # 1. Missing signer evidence returns 409 dependency_missing and MUST NOT occupy the success slot.
     if not s.mimi_slot:
         if mutate == "cache dependency_missing":

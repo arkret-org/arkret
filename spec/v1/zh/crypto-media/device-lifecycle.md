@@ -1227,7 +1227,7 @@ ledger GC 后过期 command 必须拒绝，不能成为新 claim；网络发送�
 
 若全部已消费，签 closed_consumed；若全部永久不可履行，签 closed_invalidated；若全部永久未获胜，沿用 unaccepted_expired；若上述事实混合且全部义务均已结束，签 closed_mixed。混合回执只承诺整批已结束，不披露条目、组合、数量、撤销原因或治理材料。已冻结收据跨重启、迟到复制和受权交接原样恢复。普通 consumed、expired、revoked 在仍须保留并披露原件时继续携原签批次；删除 claim_outcome 或改写外层状态不能生成履行结束回执。
 
-上述三种 closed 回执复用 unaccepted_expired 的签名域、原两站、请求号、完整请求摘要、冻结时点、签发者历史资格及披露门。现有 peer command 精确重放和 read.claim 都返回同一外层 state 和同值的已签 terminal_state，只携 terminal_receipt，不携包引用或原批次。C 逐项核原 journal 及历史服务签名后，只能结束对该请求的等待；这些回执均不能用作 2113 的换号凭据或 1700 的补偿授权，也不能释放单次预约。重新尝试仍适用 §9.2.2 的独立依据，补偿仍按 §9.3 核原委托、C 的证书及 G 与 Add 互斥的获胜检查。已获胜 Add 的成员资格不因原端点失效而改变。
+上述三种 closed 回执复用 unaccepted_expired 的签名域、原两站、请求号、完整请求摘要、冻结时点、签发者历史资格及披露门。现有 peer command 精确重放和 read.claim 都返回同一外层 state 和同值的已签 terminal_state，只携 terminal_receipt，不携包引用或原批次。C 逐项核原 journal 及历史服务签名后，只能结束对该请求的等待；这些回执均不能用作 换号凭据或补偿授权，也不能释放单次预约。重新尝试仍适用 §9.2.2 的独立依据，补偿仍按 §9.3 核原委托、C 的证书及 G 与 Add 互斥的获胜检查。已获胜 Add 的成员资格不因原端点失效而改变。
 
 成功 outcome 的 `claim_receipt.signature` 由目标服务对 `` `ak.keypackage.peer_claim_receipt.v1\n` `` + JCS(receipt 除 `signature` 外全部字段) 签名；receipt MUST 携带并签名覆盖 `source_id`、`destination_id` 及 `claim_request_token`，禁止携带 request 回显，`request_digest` 绑定完整 peer command，`claims_digest` 绑定 `claims[]` canonical bytes。`claim_request_token`、冻结命令内同名字段与 outcome 同名字段必须一致。ledger 的可查询 outcome MUST 至少保留到 claim `expires_at + 10 minutes`；此后仍须满足 §9.2.5 的全部履行与恢复义务；只有它们均已终结才 MAY 只保留所需的终态证明、消费回执与 hash replay tombstone，不得长期保留可关联 private Realm 的不必要明文。
 

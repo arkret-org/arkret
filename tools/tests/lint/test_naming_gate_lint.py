@@ -136,7 +136,7 @@ class DirectNamingBranchTest(MutationHarness):
         self.assertTrue(any("NC-HTTP-001" in e and "conflicts with method" in e for e in errors), errors)
 
 
-class NamingGateBaselineTest(unittest.TestCase):
+class NamingGateContractTest(unittest.TestCase):
     def test_artifact_full_stem_lexicon_has_no_basename_exemptions(self):
         from tools.artifact_lint.naming import nc_artifact_001
         for name in ('event-kind-registry.json', 'one.schema.json', 'service-api.openapi.yaml', 'run-report.log'):

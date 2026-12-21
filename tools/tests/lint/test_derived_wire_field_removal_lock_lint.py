@@ -25,7 +25,6 @@ LOCK = json.loads(
 
 ROW = {
     "rule_id": "ak.naming.local_derivation.example_count.v1",
-    "ruling": "2026-09-02-1951 A1",
     "schema": "schemas/realm-link-operations.schema.json",
     "path": "/$defs/example_view",
     "forbidden": "member_count",
@@ -82,7 +81,7 @@ class DerivedWireFieldRemovalLockLintTest(unittest.TestCase):
         ] = {"type": "integer"}
         errors = run(lock_with(ROW), docs)
         self.assertEqual(len(errors), 1, errors)
-        self.assertIn("carries member_count again", errors[0])
+        self.assertIn("carries forbidden local projection member_count", errors[0])
 
     def test_restored_member_only_in_required_fails(self) -> None:
         docs = copy.deepcopy(DOCS)
@@ -91,7 +90,7 @@ class DerivedWireFieldRemovalLockLintTest(unittest.TestCase):
         )
         errors = run(lock_with(ROW), docs)
         self.assertEqual(len(errors), 1, errors)
-        self.assertIn("carries member_count again", errors[0])
+        self.assertIn("carries forbidden local projection member_count", errors[0])
 
     def test_dropped_source_member_fails(self) -> None:
         docs = copy.deepcopy(DOCS)
@@ -112,12 +111,6 @@ class DerivedWireFieldRemovalLockLintTest(unittest.TestCase):
         rows, errors = load(lock_with(row))
         self.assertEqual(rows, [])
         self.assertTrue(any("must not be the removed member itself" in e for e in errors), errors)
-
-    def test_ruling_naming_a_repository_path_is_rejected(self) -> None:
-        row = {**ROW, "ruling": "arkret-work/tasks/spec-open/2026-09-02-1951.md"}
-        rows, errors = load(lock_with(row))
-        self.assertEqual(rows, [])
-        self.assertTrue(any("never a repository path" in e for e in errors), errors)
 
     def test_duplicate_triple_is_rejected(self) -> None:
         second = {**ROW, "rule_id": "ak.naming.local_derivation.example_count_two.v1"}

@@ -1,4 +1,4 @@
-"""Artifact lint: executable naming predicates, full-coverage walker and debt baseline.
+"""Artifact lint: executable naming predicates, full-coverage walker and rule enforcement.
 
 This module owns the mechanically decidable portion of common-fields.md 2.0.1
 (R1-R8). Three properties are enforced here and must not regress:

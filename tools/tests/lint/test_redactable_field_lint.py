@@ -60,7 +60,7 @@ class RedactableFieldLintTest(unittest.TestCase):
         self.assertEqual(self._run(self.registry), [])
 
     def test_strand_plaintext_slot_is_registered(self) -> None:
-        # The exact 2248 regression: Strand listed only encrypted_content.
+        # Regression: Strand listed only encrypted_content.
         self.assertIsNotNone(self._row(self.registry, "strand", "content"))
 
     def test_dropping_a_prose_listed_slot_is_rejected(self) -> None:

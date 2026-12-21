@@ -2,9 +2,7 @@
 
 ``contract-registry.json`` carries ``http_signature_contract_registry``: the single
 owner of every RFC 9421 covered set, trigger condition and freshness numeral in the
-spec.  Before report 0110 those facts lived in eight hand-kept prose enumerations, two
-conformance-profile sentences and one fixture, and nothing compared them; editing one
-copy turned no test red.
+spec. Every projection must match the scenario that owns it.
 
 This module makes each copy a checked projection:
 
@@ -220,9 +218,7 @@ def check_http_signature_contract_closure(lint: Lint) -> None:
             continue
         lint.fail(
             CONTRACT_REGISTRY,
-            f"freshness profile {profile_id} is named by no scenario. Report 1240 retired the two "
-            "lifetime tightenings this guard replaces: a window nobody resolves is a numeral "
-            "waiting to be cited from prose.",
+            f"freshness profile {profile_id} is named by no scenario.",
         )
 
     _check_prose(lint, scenarios, applicable, profiles, registry)
@@ -459,7 +455,7 @@ def _check_boundary_vectors(
 ) -> None:
     """Boundary evidence is bound to the operations that really resolve the profile.
 
-    Report 1240 retired two per-operation lifetime tightenings. Testing a profile
+    The contract excludes two per-operation lifetime tightenings. Testing a profile
     nobody calls would not have caught either of them, so a profile that declares a
     boundary vector also names the operations whose requests it decides, and this
     gate resolves operation -> scenario -> profile to check the claim.

@@ -60,7 +60,6 @@ class AgentScopeDisclosureTest(unittest.TestCase):
         self.assertEqual(self.errors(), [])
 
     def test_frozen_preimage_and_original_signature(self):
-        # The migration only removes mirrored proof members. Keep the old independent KAT.
         import hashlib
         proof, = self.disclosure["proofs"]
         body = {k: v for k, v in self.disclosure.items() if k != "proofs"}

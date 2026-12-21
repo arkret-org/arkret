@@ -1,4 +1,4 @@
-"""Tests for the overlay-closure gate adopted by review `2026-09-02-1959` #5.
+"""Tests for the overlay-closure gate.
 
 `additionalProperties: false` only sees the schema object it sits in. An overlay
 that reaches a closed base through `$ref` or `allOf` and then requires a member

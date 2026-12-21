@@ -1,14 +1,6 @@
 """Tests for the HTTP Message Signature contract closure gate.
 
-Report 0110 found the same covered set copied into eight prose enumerations, two
-conformance-profile sentences and a fixture, with nothing comparing the copies:
-`federation.md` §3.2 had been reduced to a bare anchor years earlier and the
-seven pages citing it for a window and a component list all still read as if it
-carried them. The gate makes every copy a checked projection of
-`http_signature_contract_registry`.
-
-Each test below removes exactly one guarantee and asserts the gate turns red,
-because a gate nobody can make fail is indistinguishable from no gate.
+Each mutation checks a projection of the registered HTTP signature scenarios.
 """
 
 from __future__ import annotations
@@ -246,7 +238,7 @@ class HttpSignatureContractClosureTest(unittest.TestCase):
     # ------------------------------------------------- no per-operation deviation
 
     def test_an_unregistered_scenario_key_turns_the_gate_red(self) -> None:
-        """The successor to the deviation mechanism report 1240 removed.
+        """The successor to per-operation deviations.
 
         `operation_freshness_overrides` used to be a registered scenario key. It was
         removed with the two five-second ceilings it existed to carry. A key nobody
@@ -502,7 +494,7 @@ class HttpSignatureContractClosureTest(unittest.TestCase):
 
 
 class FreshnessWindowBoundaryVectorTest(unittest.TestCase):
-    """The boundary vector report 0110 R3 asked for, checked against the algorithm.
+    """The boundary vector, checked against the algorithm.
 
     A table of hand-written accept/reject expectations is worth exactly as much
     as the reader who last checked it. These tests recompute every row from the

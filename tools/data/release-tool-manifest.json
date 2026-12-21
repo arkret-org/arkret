@@ -10,7 +10,7 @@
       "authority_commit_protocol",
       "state_family_writer_gate",
       "current_principal_schema",
-      "operation_closure_locks",
+      "operation_closures",
       "operation_completeness_report",
       "payload_validator_profile",
       "event_kind_vector_gap",
@@ -194,9 +194,9 @@
       "owner_script": "tools/checks/check_mls_join_finality_contract.py"
     },
     {
-      "check_id": "operation_closure_locks",
-      "label": "operation closure locks",
-      "owner_script": "tools/checks/check_operation_closure_locks.py"
+      "check_id": "operation_closures",
+      "label": "operation closures",
+      "owner_script": "tools/checks/check_operation_closures.py"
     },
     {
       "check_id": "operation_completeness_report",

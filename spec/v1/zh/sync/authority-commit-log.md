@@ -418,7 +418,7 @@ G 串行核对原尝试、来源、补交比较摘要和当前全部接纳条件
 两种动态 evidence 的缺失只允许上述结果查询；正常首次接纳仍必须逐项通过原 presence、freshness、当前 producer 与 business／UOW 门。
 H 只有收到该明确 `not_found` 后，才可重跑原 Self producer／session-key 与 live current 门，并只刷新既有动态 evidence，
 复用原真实 material、原 Commit／Welcomes／retry key 及其不变 canonical business body 后提交。
-不同合法 holder 可读取同 Account 原已完成结果，不因此获得首次提交另一已撤销 Device 原件的许可；原 Decision 0107 允许携同 Account 仍有效 Device 的真实原签提交，不新增 session Device 与 Event Device 相等的限制。
+不同合法 holder 可读取同 Account 原已完成结果，不因此获得首次提交另一已撤销 Device 原件的许可；允许携同 Account 仍有效 Device 的真实原签提交，不新增 session Device 与 Event Device 相等的限制。
 H 已知撤销后，旧证据即使未过期也不能当作 current 门；网络、认证、shape、hash 冲突或数据库错误不得触发通用 second-send。
 不得用 Event／Commit scan 单独推导完整 MLS 接纳；专用 content recovery source 不适用此普通查询用途。
 所有 MLS 首发前必须耐久冻结实际 peer material；未终局继续原 current admission 门，不造占位 material 或延期证明。

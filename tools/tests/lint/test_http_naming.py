@@ -566,7 +566,7 @@ class HttpNamingTests(unittest.TestCase):
         diff_method_doc, diff_method_rows = build({"type": "string"}, literal_method="post", param_method="get")
         self.assertEqual(http_naming_errors(diff_method_doc, diff_method_rows), [])
 
-    def test_ruling_1416_slash_command_paths_and_target_uri_matching(self):
+    def test_slash_command_paths_and_target_uri_matching(self):
         expected_bindings = {
             "ak.edge.push.registration.command.apply.v1": (
                 "/_arkret/edge/push/registrations/apply",

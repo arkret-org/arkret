@@ -179,7 +179,7 @@ class StateSelectorEndpointGateTest(unittest.TestCase):
     # ---- the canonical_json component rules ------------------------------
 
     def test_canonical_json_as_a_top_level_selector_kind_is_reported(self) -> None:
-        """Ruling 2026-09-05-1200: `canonical_json` has no row in the
+        """`canonical_json` has no row in the
         `encoding.md` section 4.1 embedding table, so a top-level use has no
         defined wire id. It is spelled as a one-component composite."""
 

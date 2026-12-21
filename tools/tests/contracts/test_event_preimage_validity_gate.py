@@ -4,7 +4,7 @@ Hashing bytes and comparing the result is only half a known-answer vector. The
 other half — that the hashed bytes are an Event any implementation could have
 produced — went unchecked, and every preimage in the content-bound Event-ID
 family drifted through the hole at once. Each mutation below is a state the
-fixture was actually in before 0450, or the shape that let the two-step class C
+fixture must reject, or the shape that let the two-step class C
 exemption claim a match it did not have.
 """
 
@@ -116,7 +116,7 @@ class EventPreimageValidityGateTest(unittest.TestCase):
         )
 
     def test_realm_genesis_carrying_schema_refs_fails(self) -> None:
-        # The original 0450 finding: a closed realm-genesis object carrying a
+        # A closed realm-genesis object carrying a
         # `schema_refs` member the schema has no room for, holding a profile id.
         def mutate(fixture):
             self._patch_preimage(

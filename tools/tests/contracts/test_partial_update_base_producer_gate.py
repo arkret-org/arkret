@@ -102,7 +102,7 @@ class PartialUpdateBaseProducerTest(_GateHarness):
                     produced.add(family)
         self.assertEqual(
             updated,
-            # The object families joined in the 2200 landing, which stopped
+            # The object families joined in the lifecycle contract, which stopped
             # them at `state_writes: []` -- every one of them had an `update`
             # kind that was a reducer_input writing nothing, so the patch
             # surface these gates measure did not exist to be measured. Each

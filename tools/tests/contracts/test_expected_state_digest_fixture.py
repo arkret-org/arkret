@@ -40,12 +40,11 @@ class ExpectedStateDigestFixtureTest(unittest.TestCase):
         self.assertEqual(first["digest_input_value"]["authority_generation"], "0")
         self.assertEqual(first["expected_digest"], "sha256:3a3a04f20bb9deaabf9c1fe96b8f787e43ad00499be9cf3dc00f95bdd88ad70c")
 
-    def test_decimal_migration_cannot_retain_integer_known_answer(self):
+    def test_answers_must_match_the_declared_digest_input(self):
         stale = copy.deepcopy(self.fixture)
-        legacy_value = copy.deepcopy(stale["cases"][0]["digest_input_value"])
-        legacy_value["authority_generation"] = 0
-        stale["cases"][0]["canonical_utf8"] = canonical(legacy_value)
-        stale["cases"][0]["expected_digest"] = sha(canonical(legacy_value))
+        other = {**stale["cases"][0]["digest_input_value"], "authority_generation": "42"}
+        stale["cases"][0]["canonical_utf8"] = canonical(other)
+        stale["cases"][0]["expected_digest"] = sha(canonical(other))
         self.assertTrue(any("expected-state-digest-kat-fixture.json" in error for error in self.lint_fixture(stale)))
         self.assertEqual(build(FIXTURE.name, stale), self.fixture)
 

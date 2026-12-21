@@ -1,6 +1,6 @@
 """Three-state four-tuple recursive JSON Schema graph evaluator with deferred cycle settlement.
 
-Implements ruling 2026-12-20-0808 section 2.2:
+Schema traversal rules:
 - Cache key is the four-tuple:
   (document_id, schema_node_pointer, applicable_rule_id, decision_affecting_context)
 - Node states are strictly VISITING, VERIFIED_PASS, VERIFIED_FAIL.

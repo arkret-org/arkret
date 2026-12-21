@@ -1,4 +1,4 @@
-"""Structured, locatable Event-kind evidence and release-gap gate tests (2349)."""
+"""Structured, locatable Event-kind evidence and release-gap gate tests."""
 
 from __future__ import annotations
 

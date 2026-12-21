@@ -1,4 +1,4 @@
-"""Verify Agent birth requested_scope disclosure (0454) and Contact Agent producer history (0453)."""
+"""Verify Agent birth requested_scope disclosure and Contact Agent producer history."""
 
 from __future__ import annotations
 

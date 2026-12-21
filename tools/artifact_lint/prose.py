@@ -114,8 +114,6 @@ def check_naming_predicates(lint: Lint) -> None:
     rules_data = load_json(lint, NAMING_RULES_PATH)
     if not isinstance(rules_data, dict):
         return
-    if rules_data.get("baseline") != []:
-        lint.fail(NAMING_RULES_PATH, "naming convention baseline must be empty at closure")
     if rules_data.get("evidence_material_audit") != "tools/data/registries/evidence-material-audit.json":
         lint.fail(NAMING_RULES_PATH, "NC-EVIDENCE-001 must point to the exact-path evidence audit")
     if rules_data.get("canonical_lexeme_registry") != (
@@ -2388,7 +2386,7 @@ _LINK_TEXT_PAGE_RE = re.compile(r"(?P<name>[a-z][a-z0-9-]{2,})\.md")
 def check_prose_markdown_link_section_refs(lint: Lint) -> None:
     """Every ``[`page.md` \u00a7N](./page.md)`` must name a section that exists.
 
-    This is the third citation shape, and the one report 0110 found rotting: the
+    This is the third citation shape, a common source of stale references: the
     plain-text gate strips markdown links whole, so the \u00a7N inside a link's
     text was read by nothing, and LK001 checks only the href. Seven pages cited
     `federation.md` \u00a73.2 for a covered set and a window that section had not

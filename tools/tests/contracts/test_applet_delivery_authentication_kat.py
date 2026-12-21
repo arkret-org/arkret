@@ -229,7 +229,7 @@ class AppletDeliveryAuthenticationKatTests(unittest.TestCase):
     def test_an_operation_that_names_no_signature_scenario_turns_the_kat_red(self) -> None:
         """The required floor is resolved through the canonical signature contract.
 
-        Report 0110 moved the covered set off the operation: if the binding is
+        The scenario owns the covered set. If the binding is
         gone the floor is empty, and every covered_components list would pass
         for free.
         """

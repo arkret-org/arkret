@@ -3075,7 +3075,7 @@ def _registered_state_families(lint: Lint) -> set[str] | None:
 # multi-component subject is reduced to bytes. Neither has a row in the closed
 # embedding table, so neither has a defined wire id on its own, and neither is a
 # member of CELL_SUBJECT_KINDS -- a top-level use is already rejected there, and
-# is spelled as a single-component composite instead (ruling 2026-09-05-1200,
+# is spelled as a single-component composite instead (see
 # conformance/encoding.md section 9.5.1).
 _SUBJECT_COMPONENT_KINDS = frozenset({"canonical_json", "string_set_digest"})
 _MULTI_COMPONENT_SUBJECT_KINDS = frozenset({"composite", "tuple"})
@@ -3865,9 +3865,7 @@ def check_asserted_state_families_are_registered(lint: Lint) -> None:
     language parser.  Correctness continues to come from the registered writer,
     selector, schema and maintenance gates.
 
-    ``tools/data/exemptions/asserted-result-family-exemptions.json`` is a ratchet in the same
-    shape as the proof-context anchor ledger: entries may only be removed, and an
-    exempted name that becomes registered is itself an error.
+    An exemption must refer to an asserted family that is currently unregistered.
     """
     registered = _registered_state_families(lint)
     if registered is None:
@@ -4279,7 +4277,7 @@ def check_partial_update_base_producers(lint: Lint) -> None:
 
     unproduced = {family for family in updaters if not producers.get(family)}
 
-    # decisions/0029 section 3.2: a producer has to be usable as this update's
+    # A producer has to be usable as this update's
     # base, not merely present. A producer that addresses a different selector
     # shape names a different object, so it supplies no base for this one.
     for family in sorted(set(updaters) - unproduced):

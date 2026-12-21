@@ -1,4 +1,4 @@
-"""Regression checks for reports 1355, 1517 and 1600 R2."""
+"""Regression checks for operation contracts and bundle membership."""
 
 from __future__ import annotations
 
@@ -252,8 +252,16 @@ class OperationBundleInclusionTest(unittest.TestCase):
         sibling = self.bundle("other", ["issue", "status"], [child["operation_bundle_id"]])
         self.assertTrue(operation_bundle_inclusion_errors([child, parent, sibling]))
 
-    def test_inclusion_is_part_of_frozen_bundle_closure(self):
-        from tools.checks.check_operation_closure_locks import bundle_closures
+    def test_operation_closures_require_exact_error_mapping_coverage(self):
+        from tools.checks.check_operation_closures import operation_closures
+
+        catalog = load("registry/contract-registry.json")
+        catalog["operation_registry"]["operations"].pop()
+        with self.assertRaisesRegex(ValueError, "error mappings"):
+            operation_closures(catalog)
+
+    def test_inclusion_is_part_of_bundle_closure(self):
+        from tools.checks.check_operation_closures import bundle_closures
 
         child = self.bundle("issuer", ["issue"])
         parent = self.bundle("lifecycle", ["issue", "activate"])

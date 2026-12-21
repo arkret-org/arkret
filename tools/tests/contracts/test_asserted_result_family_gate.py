@@ -115,7 +115,7 @@ class AssertedStateFamilyGateTest(unittest.TestCase):
         )
         self.assertEqual(reported, [])
 
-    def test_the_ledger_is_a_ratchet_when_the_family_becomes_registered(self) -> None:
+    def test_registered_family_cannot_have_an_exemption(self) -> None:
         """A listed family that acquires a registration is itself an error, so
         the ledger cannot quietly outlive the gap it recorded."""
         reported = errors_for(
@@ -131,7 +131,7 @@ class AssertedStateFamilyGateTest(unittest.TestCase):
         )
         self.assertTrue(any("remove the exemption" in e for e in reported), reported)
 
-    def test_the_ledger_is_a_ratchet_when_the_assertion_disappears(self) -> None:
+    def test_exemption_requires_an_asserted_family(self) -> None:
         reported = errors_for(
             payload_schema='{"d": "no claim here"}',
             families=["realm_profile"],

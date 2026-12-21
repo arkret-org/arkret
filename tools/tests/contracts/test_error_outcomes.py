@@ -29,7 +29,7 @@ def simulate_push_unregister_sequence(
         # Successor B exists, A revocation is still in flight at gateway: server continues A only and returns 204.
         return (tuple(calls), original_reg, 1)
     if server_outcome == "transport_timeout":
-        # Round-7 rule: transport loss has no Problem; replay exact signed request for A, never re-sign on higher revision.
+        # Transport loss has no Problem; replay exact signed request for A, never re-sign on higher revision.
         calls.append(f"replay_exact({original_reg}@rev1)")
         return (tuple(calls), original_reg, 1)
     assert server_outcome == "active_same_installation_409"

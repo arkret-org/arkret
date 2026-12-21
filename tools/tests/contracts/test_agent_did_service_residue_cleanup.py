@@ -1,4 +1,4 @@
-"""Contract test for 0552: Agent DID Document service entry & did:webvh runtime residue cleanup."""
+"""Contract test for Agent DID Document service entry & did:webvh runtime residue cleanup."""
 
 from __future__ import annotations
 

@@ -16,7 +16,6 @@
 - 命名覆盖检查：`python -m tools.checks.check_naming_coverage --require-full`。
 - 确定性生成检查：`python -m tools.checks.check_artifact_determinism`。
 - 工件生成：`python tools/artifact_pipeline.py generate`。
-- 候选操作闭包锁刷新：`python tools/artifact_pipeline.py refresh-operation-closure-locks`。
 
 ## 人工维护 CLI 清单
 

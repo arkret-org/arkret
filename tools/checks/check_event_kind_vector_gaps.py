@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Machine-derived active Event-kind evidence and release-gap checker (2349).
+"""Machine-derived active Event-kind evidence and release-gap checker.
 
 Replaces substring/suffix text heuristics with locatable fixture case extraction,
 explicitly separating shape_only, cryptographic_proof, admission_and_state,

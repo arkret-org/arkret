@@ -1,6 +1,6 @@
 """Close family-specific typed-current composite-key derivations.
 
-Decision 0079 keeps ``state_selector.kind = composite`` as a closed, ordered
+The selector contract keeps ``state_selector.kind = composite`` as a closed, ordered
 family descriptor while forbidding the old generic ``composite_subject`` API.
 This gate pins the registered active families, their generated API metadata,
 their selector sources and their domain-separated KATs.  The digest is only a

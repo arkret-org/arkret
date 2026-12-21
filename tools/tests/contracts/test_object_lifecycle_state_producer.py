@@ -2,8 +2,7 @@
 
 `models/common-fields.md` section 5.2 is the normative map: `ak.<kind>.archive`
 -> archived, `ak.<kind>.restore` -> active, `ak.<kind>.tombstone` -> tombstoned,
-with the legal prior states and the one terminal marked. Before the 2200
-landing that map had no machine counterpart at all. `state` sits in
+with the legal prior states and the one terminal marked. `state` sits in
 `universal_forbidden_patch_paths` as `dedicated_event_owned`, so no patch may
 reach it; `object_initial_state` only makes the create value; and every one of
 the dedicated lifecycle kinds was a `reducer_input` row declaring

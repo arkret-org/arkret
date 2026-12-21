@@ -24,25 +24,25 @@ class JsonFenceDeclarationMutationTest(unittest.TestCase):
             with self.subTest(meta=meta):
                 self.assertEqual(self.run_meta(meta), [])
 
-    def test_p1_missing_declaration_fails(self) -> None:
+    def test_missing_declaration_fails(self) -> None:
         self.assertTrue(self.run_meta(""))
 
-    def test_p2_schema_plus_fragment_fails(self) -> None:
+    def test_schema_plus_fragment_fails(self) -> None:
         self.assertTrue(self.run_meta(" schema=schemas/probe.json fragment"))
 
-    def test_p3_schema_plus_illustrative_fails(self) -> None:
+    def test_schema_plus_illustrative_fails(self) -> None:
         self.assertTrue(self.run_meta(" schema=schemas/probe.json illustrative"))
 
-    def test_p4_fragment_plus_illustrative_fails(self) -> None:
+    def test_fragment_plus_illustrative_fails(self) -> None:
         self.assertTrue(self.run_meta(" fragment illustrative"))
 
-    def test_p5_all_three_declarations_fail(self) -> None:
+    def test_all_three_declarations_fail(self) -> None:
         self.assertTrue(self.run_meta(" schema=schemas/probe.json fragment illustrative"))
 
-    def test_p6_fragment_cannot_carry_expectation(self) -> None:
+    def test_fragment_cannot_carry_expectation(self) -> None:
         self.assertTrue(self.run_meta(" fragment expect=invalid"))
 
-    def test_p7_illustrative_cannot_carry_first_error(self) -> None:
+    def test_illustrative_cannot_carry_first_error(self) -> None:
         self.assertTrue(self.run_meta(' illustrative first_error="wrong"'))
 
     def test_live_tree_is_fully_declared_and_runner_is_wired(self) -> None:

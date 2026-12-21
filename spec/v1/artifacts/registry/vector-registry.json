@@ -3692,7 +3692,7 @@
       "applies_to_fixtures": [
         "mls-group-id-derivation-fixture.json"
       ],
-      "description": "The pre-2218 reversible encoding base64url_no_pad(canonical_effective_scope_key_bytes) is rejected. A verifier recomputes the v1 derivation and compares; it MUST NOT accept a second formula, and MUST NOT choose between formulas by string length, group epoch or local state.",
+      "description": "The reversible encoding base64url_no_pad(canonical_effective_scope_key_bytes) is rejected. A verifier recomputes the v1 derivation and compares; it MUST NOT accept a second formula, and MUST NOT choose between formulas by string length, group epoch or local state.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/mls-group-id-derivation-fixture.json",
         "spec/v1/zh/models/realm-and-space.md"

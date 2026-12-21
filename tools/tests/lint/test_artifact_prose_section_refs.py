@@ -221,7 +221,7 @@ class ProseMarkdownLinkSectionRefGateTest(unittest.TestCase):
     href, so `[`federation.md` §3.2](../sync/federation.md)` was true as long as
     the file existed. Seven pages cited that section for a covered set and a
     signature window it had not carried since it was reduced to a 39-character
-    anchor; report 0110 is the cleanup.
+    anchor.
     """
 
     API_CONVENTIONS = SPEC / "zh" / "sync" / "api-conventions.md"

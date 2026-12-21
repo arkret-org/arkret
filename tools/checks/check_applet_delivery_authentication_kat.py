@@ -257,7 +257,7 @@ def _scenario_components(
 ) -> tuple[list[str], list[str]]:
     """Resolve the required covered set through the canonical signature contract.
 
-    Report 0110 moved the array off the operation: the operation names a scenario
+    The operation names a scenario
     and the scenario owns the components, so this checker resolves the same way a
     receiver does instead of reading a copy that no longer exists.
     """

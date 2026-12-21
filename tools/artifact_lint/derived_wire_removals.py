@@ -22,7 +22,7 @@ from .schemas import CONTENT_ADDRESSED_REF_MIRROR_REMOVALS
 
 LOCK_PATH = ROOT / "tools" / "data" / "naming" / "local-derivations.json"
 
-ROW_KEYS = ("rule_id", "ruling", "schema", "path", "forbidden", "authoritative_source", "derivation", "spec_anchor")
+ROW_KEYS = ("rule_id", "schema", "path", "forbidden", "authoritative_source", "derivation", "spec_anchor")
 
 SOURCE_KEYS = frozenset({"schema", "path", "field", "presence_only", "when"})
 
@@ -89,10 +89,6 @@ def load_derived_wire_field_removals(
         if tuple(row.keys()) != ROW_KEYS:
             lint.fail(lock_path, f"{label}: keys must be exactly {list(ROW_KEYS)} in that order")
             continue
-        ruling = row["ruling"]
-        if not isinstance(ruling, str) or not ruling.strip() or "/" in ruling or "\\" in ruling:
-            lint.fail(lock_path, f"{label}.ruling must be a short adjudication label, never a repository path")
-            continue
         schema = row["schema"]
         if not isinstance(schema, str) or not schema.startswith("schemas/") or not (ARTIFACTS / schema).is_file():
             lint.fail(lock_path, f"{label}.schema must name an existing artifacts/schemas file")
@@ -126,7 +122,7 @@ def load_derived_wire_field_removals(
             continue
         derivation = row["derivation"]
         if not isinstance(derivation, str) or len(derivation.strip()) < 10:
-            lint.fail(lock_path, f"{label}.derivation must state the recomputation in the words of the ruling")
+            lint.fail(lock_path, f"{label}.derivation must state the recomputation")
             continue
         anchor = row["spec_anchor"]
         if not isinstance(anchor, str) or not anchor:
@@ -261,13 +257,13 @@ def check_derived_wire_field_removals(
             lint.fail(
                 schema_path,
                 f"{label}: locked object {path or '/'} no longer resolves to a schema object; "
-                "retarget the row to where the carrier moved or retire it with the ruling",
+                "retarget the row to where the carrier moved or remove the inapplicable rule",
             )
             continue
         if _member_facts(docs, file_name, node, removed) & MENTIONED:
             lint.fail(
                 schema_path,
-                f"{label}: {path or '/'} carries {removed} again; the {row['ruling']} ruling deleted it "
+                f"{label}: {path or '/'} carries forbidden local projection {removed} "
                 f"({row['derivation']})",
             )
         source = row["authoritative_source"]

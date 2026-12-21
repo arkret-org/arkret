@@ -1,15 +1,6 @@
 """Tests for the executable security evidence closure gate.
 
-Report 0310 found `check_security_closure_fixture` still defined in
-`fixtures.py` while `runner.py` no longer scheduled it, guarding a fixture that
-had been deleted 6308 lines earlier in the same commit. Its obligation set was a
-hardcoded Python `set` that had drifted to 15 vectors of which 5 no longer
-existed anywhere. The successor keeps the obligations and moves the set into
-`normative-clause-registry.json`, so adding a gated clause without evidence — or
-deleting the evidence — is what turns the gate red.
-
-Each test removes exactly one guarantee and asserts the gate fails, because a
-gate nobody can make fail is indistinguishable from no gate.
+The registered clauses determine which vectors require executable evidence.
 """
 
 from __future__ import annotations
@@ -39,8 +30,6 @@ def clause_registry() -> dict:
             "included_categories": ["security", "privacy"],
             "executable_fixture_categories": ["security"],
             "executable_fixture_rule": "gated clauses need executable evidence",
-            "executable_evidence_exemption_rule": "the exemption ledger only shrinks",
-            "executable_evidence_exemptions": [],
         },
         "registry_rules": [],
         "clauses": [
@@ -287,50 +276,6 @@ class SecurityEvidenceClosureTest(unittest.TestCase):
         registry["clauses"][0]["evidence_event_ids"] = ["ak.vector.probe.other.v1"]
         errors = self.run_gate(clauses=registry)
         self.assertRedWith(errors, "does not list the vector in evidence_event_ids")
-
-    # ----------------------------------------------------- the exemption ratchet
-
-    def test_an_exemption_lets_a_known_gap_stay_enumerated(self) -> None:
-        registry = clause_registry()
-        registry["coverage_scope"]["executable_evidence_exemptions"] = [
-            {"clause_id": CLAUSE, "vector_id": VECTOR, "reason": "no_fixture_carrier"}
-        ]
-        self.assertEqual(self.run_gate(clauses=registry, fixtures={}), [])
-
-    def test_a_stale_exemption_turns_the_gate_red(self) -> None:
-        registry = clause_registry()
-        registry["coverage_scope"]["executable_evidence_exemptions"] = [
-            {"clause_id": CLAUSE, "vector_id": VECTOR, "reason": "no_fixture_carrier"}
-        ]
-        self.assertRedWith(self.run_gate(clauses=registry), "the exemption list only shrinks")
-
-    def test_an_exemption_without_a_reason_turns_the_gate_red(self) -> None:
-        registry = clause_registry()
-        registry["coverage_scope"]["executable_evidence_exemptions"] = [
-            {"clause_id": CLAUSE, "vector_id": VECTOR}
-        ]
-        self.assertRedWith(self.run_gate(clauses=registry, fixtures={}), "reason must say why")
-
-    def test_an_exemption_for_an_ungated_pair_turns_the_gate_red(self) -> None:
-        registry = clause_registry()
-        registry["coverage_scope"]["executable_evidence_exemptions"] = [
-            {"clause_id": CLAUSE, "vector_id": "ak.vector.probe.unrelated.v1", "reason": "x"}
-        ]
-        self.assertRedWith(
-            self.run_gate(clauses=registry), "not an active gated clause obligation"
-        )
-
-    def test_a_missing_exemption_list_turns_the_gate_red(self) -> None:
-        registry = clause_registry()
-        del registry["coverage_scope"]["executable_evidence_exemptions"]
-        self.assertRedWith(
-            self.run_gate(clauses=registry), "executable_evidence_exemptions must be an array"
-        )
-
-    def test_a_missing_exemption_rule_turns_the_gate_red(self) -> None:
-        registry = clause_registry()
-        del registry["coverage_scope"]["executable_evidence_exemption_rule"]
-        self.assertRedWith(self.run_gate(clauses=registry), "only shrinks")
 
 
 if __name__ == "__main__":

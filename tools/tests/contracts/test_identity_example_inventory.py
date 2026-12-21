@@ -54,37 +54,37 @@ class IdentityExampleInventoryMutationTest(unittest.TestCase):
     def test_baseline_passes(self) -> None:
         self.assertEqual(self.check_document(registry()), [])
 
-    def test_p1_missing_live_value_fails(self) -> None:
+    def test_missing_live_value_fails(self) -> None:
         body = registry()
         body["identity_examples"].pop()
         self.assertTrue(any("misses live values" in e for e in self.check_document(body)))
 
-    def test_p2_unknown_role_fails(self) -> None:
+    def test_unknown_role_fails(self) -> None:
         body = registry()
         body["identity_examples"][1]["role"] = "example"
         self.assertTrue(any("role must be one of" in e for e in self.check_document(body)))
 
-    def test_p3_unreserved_test_material_fails(self) -> None:
+    def test_unreserved_test_material_fails(self) -> None:
         body = registry()
         body["identity_examples"][1]["role"] = "test_material"
         self.assertTrue(any("matches no reserved" in e for e in self.check_document(body)))
 
-    def test_p4_reserved_deployment_example_fails(self) -> None:
+    def test_reserved_deployment_example_fails(self) -> None:
         body = registry()
         body["identity_examples"][0]["role"] = "deployment_like_example"
         self.assertTrue(any("MUST NOT enter the reserved" in e for e in self.check_document(body)))
 
-    def test_p5_source_set_drift_fails(self) -> None:
+    def test_source_set_drift_fails(self) -> None:
         body = registry()
         body["identity_examples"][1]["sources"] = ["spec/v1/zh/elsewhere.md"]
         self.assertTrue(any("live occurrence set" in e for e in self.check_document(body)))
 
-    def test_p6_derived_positive_requires_pointer(self) -> None:
+    def test_derived_positive_requires_pointer(self) -> None:
         body = registry()
         del body["identity_examples"][2]["derivation_ref"]
         self.assertTrue(any("key set must be exactly" in e for e in self.check_document(body)))
 
-    def test_p7_derived_pointer_must_resolve_to_value(self) -> None:
+    def test_derived_pointer_must_resolve_to_value(self) -> None:
         body = registry()
         with mock.patch.object(gate, "_identity_example_sources", return_value=SOURCES), mock.patch.object(
             gate, "load_json", return_value={"value": "did:webvh:QmOther:derive.example"}

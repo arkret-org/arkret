@@ -129,7 +129,7 @@ class FairnessTests(TestCase):
         self.assertFalse(verify_counterexample(g3, left_only))
         self.assertIsNone(self.compare(Graph(oloro_rows[:2] + [("O", "b", "done")], strong=("a", "b"))))
 
-        # Graph 4 (Round 7): partial-SCC weak action w: A->B WITH internal edge + strong x: A->A.
+        # Graph 4: partial-SCC weak action w: A->B WITH internal edge + strong x: A->A.
         g4 = Graph([("A", "x", "A"), ("A", "w", "B"), ("B", "r", "A")], weak=("w",), strong=("x",))
         trace4 = self.compare(g4)
         self.assertCountEqual(tuple(e.action for e in trace4.cycle), ("x", "w", "r"))

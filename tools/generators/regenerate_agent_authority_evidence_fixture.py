@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate signed Agent portable authority-evidence KATs for 1429 vector activation.
+"""Generate signed Agent portable authority-evidence KATs for conformance vectors.
 
 Covers:
 - ak.vector.agent.signer_evidence_binding.v1
@@ -47,7 +47,7 @@ CONTROLLER_SEED = hashlib.sha256(b"arkret agent fixture anchor").digest()
 CONTROLLER_DEVICE_ID = "ak:device:019a0000-0000-7000-8000-0000000000aa"
 CONTROLLER_METHOD = f"{CONTROLLER_DID}#{CONTROLLER_DEVICE_ID}"
 # Independent, published conformance keys for birth, runtime, controller and Station.
-BIRTH_KEY = Ed25519PrivateKey.from_private_bytes(hashlib.sha256(b"arkret 0215 birth fixture").digest())
+BIRTH_KEY = Ed25519PrivateKey.from_private_bytes(bytes.fromhex("8d1879acf4f14a868fa86de3ccaedd2cf8c92c5b1754d243dd1f066813f521ab"))
 BIRTH_PUBLIC = BIRTH_KEY.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
 BIRTH_MULTIBASE = "z" + base58btc_encode(bytes((0xed, 1)) + BIRTH_PUBLIC)
 AGENT_CORE = "ak:did_core:key:" + BIRTH_MULTIBASE

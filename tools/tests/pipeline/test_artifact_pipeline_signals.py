@@ -21,7 +21,6 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import tools.artifact_pipeline as artifact_pipeline
-import tools.checks.check_operation_closure_locks as check_operation_closure_locks
 
 
 def call_arguments(source: str, opener: str) -> list[str]:
@@ -82,7 +81,7 @@ class CheckVerdictTest(unittest.TestCase):
         clean_steps = {
             name: Mock(return_value=0)
             for name in (
-                "run_operation_closure_locks",
+                "run_operation_closures",
                 "run_operation_completeness_report",
                 "run_payload_validator_profile_check",
                 "run_event_kind_vector_gap_check",

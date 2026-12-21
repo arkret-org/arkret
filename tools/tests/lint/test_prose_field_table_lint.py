@@ -1,4 +1,4 @@
-"""Tests for the prose field table gate adopted by review `2026-09-04-2153`.
+"""Tests for the prose field table gate.
 
 `member_roster_entry` was renamed in the schema while the `client-sync.md` field
 table and the schema's own descriptions kept the old row, and nothing compared

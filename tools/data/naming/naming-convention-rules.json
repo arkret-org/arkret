@@ -6,7 +6,6 @@
   "coverage_matrix": "tools/data/naming/naming-rule-coverage-matrix.json",
   "identifier_classification_registry": "tools/data/naming/identifier-classification-registry.json",
   "scope_note": "This file registers only the mechanically decidable predicates. It is not the inventory of the naming contract; every normative naming clause, including the ones enforced by registry closure, schema type or human review, is enumerated in coverage_matrix.",
-  "baseline": [],
   "rules": [
     {
       "rule_id": "NC-BOOL-001",

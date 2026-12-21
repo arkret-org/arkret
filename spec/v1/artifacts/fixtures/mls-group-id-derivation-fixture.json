@@ -7,7 +7,7 @@
     "ak.vector.mls.group_id_derivation_kat.v1",
     "ak.vector.mls.group_id_reversible_formula_rejected.v1"
   ],
-  "description": "Realm, Sidecar and Call pin the canonical MLS scope-key bytes and SHA-256 group IDs. The pre-2218 reversible encoding is rejected.",
+  "description": "Realm, Sidecar and Call pin the canonical MLS scope-key bytes and SHA-256 group IDs. The reversible encoding is rejected.",
   "cases": [
     {
       "case_id": "realm_scope",
@@ -74,7 +74,7 @@
       },
       "expected": {
         "accepted": false,
-        "reason": "The offered value is base64url_no_pad of the scope key bytes themselves, the pre-2218 encoding. It decodes straight back to the effective scope id. A verifier MUST recompute the v1 derivation and reject anything else, and MUST NOT decide between the two formulas by string length, group epoch or local state.",
+        "reason": "The offered value is base64url_no_pad of the scope key bytes themselves, a reversible encoding. It decodes straight back to the effective scope id. A verifier MUST recompute the v1 derivation and reject anything else, and MUST NOT decide between the two formulas by string length, group epoch or local state.",
         "recomputed_mls_group_id": "QjKOSorlqs3IquY7OikTUTy_Z0mMiL0X2mK4jAOT4R4"
       }
     }

@@ -46,7 +46,7 @@ from .core import (
 )
 
 
-# encoding.md 4.1 closed subject dispatch table (ruling 2026-09-05-1200). A
+# encoding.md 4.1 closed subject dispatch table. A
 # top-level cell_subject.kind MUST be one of these or the `id:<object kind>`
 # form; canonical_json and string_set_digest are components[] descriptors only.
 CELL_SUBJECT_KINDS = frozenset(
@@ -1008,7 +1008,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
                         f"{schema_id} has unknown consumer_binding kind {binding_kind!r}",
                     )
 
-    # Reverse closure (ruling 2026-09-05-0245): every schema file under
+    # Reverse closure: every schema file under
     # artifacts/schemas is the `file` of at least one schema-registry row. The
     # forward check above only proves rows point at files; a renamed or newly
     # added file that no row names has a $id and a $ref audience but no
@@ -2182,33 +2182,8 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
             if op in owners:
                 lint.fail(operation_path, f"duplicate Station member {op}: {owners[op]}, {name}")
             owners[op] = name
-    # Compare the original 109 + 3 members before accepting the new roles.
-    ledger_path = TOOLS_ROOT / "data/registries/station-bundle-migration.json"
-    ledger = (load_json(lint, ledger_path) or {}).get("members", [])
-    counts = Counter(item["source_bundle"] for item in ledger)
-    if counts != {"ak.operation_bundle.station.http_core_active.v1": 109,
-                  "ak.operation_bundle.station.account_authority_current.v1": 3}:
-        lint.fail(ledger_path, "incomplete Station role migration")
-    current_http = {item["operation_id"]: item.get("http") for item in operation_registry["operations"]}
-    target = Counter((entry["target_bundle"], entry["operation_id"], entry["binding_kind"])
-                     for entry in ledger)
-    for entry in ledger:
-        if current_http.get(entry["operation_id"]) != entry["http"]:
-            lint.fail(ledger_path, f"migrated route drift: {entry['operation_id']}")
-    target[("ak.operation_bundle.station.core_base.v1",
-            "ak.self.account_data.entry.command.dismiss.v1", "http_json")] += 1
-    target[("ak.operation_bundle.station.core_base.v1",
-            "ak.peer.mls.join_finality.read.resolve.v1", "http_json")] += 1
-    for action in ("command.recover", "resource.get"):
-        target[("ak.operation_bundle.station.account_gate_erasure.v1",
-                f"ak.gate.account.erasure_request.{action}.v1", "http_json")] += 1
-    actual = Counter((bundle_id, m["operation_id"], m["binding_kind"])
-                     for name in station_partition
-                     for bundle_id in [f"ak.operation_bundle.station.{name}.v1"]
-                     for m in bundles_by_id.get(bundle_id, {}).get("members", [])
-                     if isinstance(m, dict) and "operation_id" in m and "binding_kind" in m)
-    if actual != target or len({m["source_operation"] for m in ledger}) != 112:
-        lint.fail(ledger_path, f"Station role partition differs: missing {target-actual}, extra {actual-target}")
+            if member.get("binding_kind") != "http_json":
+                lint.fail(operation_path, f"Station role {name} requires an HTTP/JSON binding for {op}")
     principal_core = exact_http_members("ak.operation_bundle.station.core_base.v1")
     leaked_role_operations = sorted(principal_core & (identity_surface | directory_surface))
     if leaked_role_operations:

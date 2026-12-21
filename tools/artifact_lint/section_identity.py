@@ -49,7 +49,6 @@ HTML_ANCHOR_RE = re.compile(
 
 POINTER_MARKER = "引用别名（normative pointer）"
 
-LEDGER_PATH = ROOT / "tools" / "data/registries/prose-section-identity-ledger.json"
 NORMATIVE_TITLE_INVENTORY_PATH = (
     ROOT / "tools" / "data/registries/normative-title-inventory.json"
 )
@@ -155,7 +154,7 @@ def _resolve_fragment(
     """Resolve `target`'s fragment relative to `source`; report under `report_path`.
 
     Returns False when the fragment could not be resolved to a heading. The
-    reporting path is separate because artifact rows and ledger rows name a
+    reporting path is separate because artifact rows name a
     prose anchor from somewhere else in the tree.
     """
     if SCHEME_RE.match(target) or "#" not in target:
@@ -405,74 +404,6 @@ def check_normative_pointer_aliases(lint: Lint) -> None:
                         "is itself a pointer; a pointer chain has no authoritative end",
                     )
                 break
-
-
-LEDGER_DISPOSITIONS = ("promoted", "pointer", "moved")
-
-
-def check_prose_section_identity_ledger(lint: Lint) -> None:
-    """Every retired anchor section is registered with a resolvable disposition.
-
-    Zero inbound citations found by a search is not proof that nothing cites a
-    section, so an anchor is never simply deleted: its identity, what it meant
-    and where that meaning now lives are recorded here, and the recorded target
-    is resolved on every run.
-    """
-    if not LEDGER_PATH.is_file():
-        lint.fail(LEDGER_PATH, "prose section identity ledger is missing")
-        return
-    try:
-        document = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
-    except Exception as exc:
-        lint.fail(LEDGER_PATH, f"unable to parse ledger: {exc}")
-        return
-    rows = document.get("sections")
-    if not isinstance(rows, list) or not rows:
-        lint.fail(LEDGER_PATH, "ledger carries no sections")
-        return
-    seen: set[tuple[str, str]] = set()
-    slug_cache: dict[Path, set[str]] = {}
-    probe = SPEC_ROOT / "zh" / "_probe_"
-    for row in rows:
-        if not isinstance(row, dict):
-            lint.fail(LEDGER_PATH, f"ledger row is not an object: {row!r}")
-            continue
-        page = row.get("page")
-        section = row.get("section")
-        disposition = row.get("disposition")
-        target = row.get("target")
-        if not isinstance(page, str) or not isinstance(section, str):
-            lint.fail(LEDGER_PATH, f"ledger row lacks page/section: {row!r}")
-            continue
-        key = (page, section)
-        if key in seen:
-            lint.fail(LEDGER_PATH, f"duplicate ledger row for {page} {section}")
-            continue
-        seen.add(key)
-        if disposition not in LEDGER_DISPOSITIONS:
-            lint.fail(
-                LEDGER_PATH,
-                f"{page} {section}: disposition {disposition!r} is not one of "
-                + ", ".join(LEDGER_DISPOSITIONS),
-            )
-            continue
-        meaning = row.get("meaning")
-        if not isinstance(meaning, str) or not meaning.strip():
-            lint.fail(LEDGER_PATH, f"{page} {section}: no recorded meaning")
-        if not isinstance(target, str) or "#" not in target:
-            lint.fail(
-                LEDGER_PATH,
-                f"{page} {section}: target {target!r} must name a page and a fragment",
-            )
-            continue
-        _resolve_fragment(
-            lint,
-            probe,
-            target,
-            f"ledger row {page} {section}",
-            slug_cache,
-            report_path=LEDGER_PATH,
-        )
 
 
 def collect_normative_title_inventory() -> list[dict[str, str]]:

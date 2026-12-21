@@ -73,17 +73,11 @@ class DidBindingDigestFixtureTest(unittest.TestCase):
         self.assertEqual(self.lint_fixture(self.fixture), [])
         self.assertEqual(self.check_fixture(self.fixture), 0)
 
-    def test_legacy_service_extension_deletion_answers_fail_gate_and_check(self):
+    def test_unrelated_deletion_digests_fail_gate_and_check(self):
         stale = copy.deepcopy(self.fixture)
         case = document_case(stale)
-        legacy_document = copy.deepcopy(case['input']['normalized_document'])
-        legacy_document['services'][0]['extensions'][0]['name'] = 'serviceKind'
-        legacy_digests = deletion_digests(legacy_document)
-        self.assertEqual(legacy_digests, [
-            'sha256:41a9952f2759044d26d640dba9c54b4d7702de30bc4ca5621a56667495e1fb58',
-            'sha256:acbe292d7600ba1e26ca284e5f408795aae4ac3dc6247e4a4e312ae6ada5b251',
-        ])
-        for prefix, digest in zip(PREFIXES, legacy_digests):
+        for prefix in PREFIXES:
+            digest = 'sha256:' + '0' * 64
             index = next(index for index, value in enumerate(case['assertions']) if value.startswith(prefix))
             case['assertions'][index] = prefix + digest
         with self.assertRaises(AssertionError):

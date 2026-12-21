@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unified release gate (spec-review STR-005).
+"""Unified release gate.
 
 Runs the artifact pipeline and the spec-site cross-reference check as the
 authoritative release gate. The artifact pipeline already verifies generated

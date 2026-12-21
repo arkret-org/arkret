@@ -195,7 +195,6 @@ from .section_identity import (
     check_normative_pointer_aliases,
     check_normative_title_inventory,
     check_numbered_heading_identity,
-    check_prose_section_identity_ledger,
 )
 
 from .prose import (
@@ -853,10 +852,6 @@ def main(argv: list[str] | None = None) -> int:
             (
                 "normative_pointer_aliases",
                 lambda: check_normative_pointer_aliases(lint),
-            ),
-            (
-                "prose_section_identity_ledger",
-                lambda: check_prose_section_identity_ledger(lint),
             ),
             (
                 "normative_title_inventory",

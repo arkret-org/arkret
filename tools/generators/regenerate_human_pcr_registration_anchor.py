@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Rebuild the human PCR genesis registration evidence from real material.
 
-1105 replaced the unsatisfiable ``did_inception`` reference with an admission
+The admission contract replaces the unsatisfiable ``did_inception`` reference with an admission
 branch that resolves the create Event's signing key from the genesis unit's typed
 ``principal_registration_anchor``. Nothing in the repository carried such an
 anchor: ``initial_resolution.method_history_head`` and ``version_id`` were

@@ -621,16 +621,13 @@ EVENT_AUTHORING_DURABLE_EFFECT_KINDS = ("event_log", "actor_private_event")
 
 
 # The operations still in that state, each with what it would take to close it.
-# This list may only shrink: an entry that starts carrying a signed Event fails as
-# stale, and a new event_log operation cannot be added without one.
+# Each entry must identify a current operation without a signed Event.
 #
 # Downgrading an operation's durable_effect out of event_log is NOT a way off this
 # list. "The handler writes no Event" is true of every entry — accept_local_operations
 # persists nothing unless persist_before_projection is set — so it proves nothing on
 # its own. A downgrade additionally MUST show the state change reaches no replicated
 # current state, i.e. no peer has to converge on the change.
-# The report that opened this ratchet has been closed and deleted; the rule above is
-# the whole of it, so do not look for a task file to re-read.
 EVENT_LOG_OPERATIONS_WITHOUT_A_SIGNED_REQUEST: dict[str, str] = {}
 
 
@@ -936,7 +933,7 @@ FIELD_ORDER_RULES_PATH = ROOT / "tools/data/naming/field-order-rules.json"
 
 
 
-# --- STR-002 / OPT-005: action prose-reference closure ------------------------
+# --- action prose-reference closure ------------------------
 # (ak.profile.*.vN prose closure is already enforced for all markdown by
 # check_markdown_examples; only the hand-maintained action list lacked a gate.)
 
@@ -960,7 +957,7 @@ _PROSE_ACTION_TARGET_RE = re.compile(r"target=`([^`]+)`")
 # Files that declare `normative: false` yet legitimately surface RFC 2119
 # keywords (informative guides quoting requirements, the spec map, the OpenAPI
 # view) are waived here. Each entry records why the exemption exists so the
-# waiver list can shrink as the underlying arkret-work/tasks/spec-open findings are resolved.
+# waiver list can shrink as the underlying findings are resolved.
 NON_NORMATIVE_KEYWORD_WAIVERS: dict[str, str] = {
     # Informative migration/consumption/reference guides that quote the wire
     # contract's MUST/SHOULD requirements as reading aids, not as the

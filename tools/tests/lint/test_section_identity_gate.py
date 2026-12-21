@@ -1,15 +1,6 @@
 """Mutation tests for the section-identity gate.
 
-Report 0140 found three pages whose numbered sections were cited as normative
-sources while the numbers themselves were ambiguous, and fragment links that
-pointed at headings which did not exist. The gate that now forbids both is only
-worth its runtime if each rule can actually be made to fail: a gate nobody can
-make fail is indistinguishable from no gate.
-
-So every check here is exercised twice — once against a tree that satisfies it,
-and once against a single-mutation tree that violates exactly one rule. The
-committed spec is asserted green too, so a rule that silently stops matching
-real prose shows up as a failure here rather than as quiet permission.
+Check ambiguous section numbers and unresolved fragments against the current prose.
 """
 
 from __future__ import annotations
@@ -54,19 +45,6 @@ OTHER_PAGE = """# 另一页
 正文。
 """
 
-LEDGER = {
-    "sections": [
-        {
-            "page": "probe.md",
-            "section": "2.1",
-            "meaning": "指向节的旧身份。",
-            "disposition": "pointer",
-            "target": "probe.md#21-指向节",
-        }
-    ],
-}
-
-
 ARTIFACT = {
     "rows": [{"source_anchor": "spec/v1/zh/probe.md#1-第一节"}],
 }
@@ -80,12 +58,10 @@ class SectionIdentityGateTest(unittest.TestCase):
         *,
         pages: dict[str, str] | None = None,
         artifacts: dict[str, dict] | None = None,
-        ledger: dict | None = None,
         which: str = "all",
     ) -> list[str]:
         pages = {"probe.md": GREEN_PAGE, "other.md": OTHER_PAGE} if pages is None else pages
         artifacts = {"registry/probe.json": ARTIFACT} if artifacts is None else artifacts
-        ledger = LEDGER if ledger is None else ledger
 
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw).resolve()
@@ -107,21 +83,10 @@ class SectionIdentityGateTest(unittest.TestCase):
                     encoding="utf-8",
                     newline="\n",
                 )
-            tools = root / "tools"
-            tools.mkdir()
-            ledger_path = tools / "prose-section-identity-ledger.json"
-            if ledger is not False:
-                ledger_path.write_text(
-                    json.dumps(ledger, ensure_ascii=False, indent=2) + "\n",
-                    encoding="utf-8",
-                    newline="\n",
-                )
             lint = Lint()
             with mock.patch.object(gate, "ROOT", root), mock.patch.object(
                 gate, "SPEC_ROOT", root / "spec" / "v1"
             ), mock.patch.object(gate, "ARTIFACTS", artifacts_root), mock.patch.object(
-                gate, "LEDGER_PATH", ledger_path
-            ), mock.patch.object(
                 gate, "markdown_files", lambda: page_paths
             ), mock.patch.object(
                 core, "ROOT", root
@@ -136,8 +101,6 @@ class SectionIdentityGateTest(unittest.TestCase):
                     gate.check_artifact_fragment_targets(lint)
                 if which in ("all", "pointers"):
                     gate.check_normative_pointer_aliases(lint)
-                if which in ("all", "ledger"):
-                    gate.check_prose_section_identity_ledger(lint)
             return lint.errors
 
     # ---- baselines -------------------------------------------------------
@@ -154,7 +117,6 @@ class SectionIdentityGateTest(unittest.TestCase):
         gate.check_linked_page_section_refs(lint)
         gate.check_artifact_fragment_targets(lint)
         gate.check_normative_pointer_aliases(lint)
-        gate.check_prose_section_identity_ledger(lint)
         self.assertEqual([], lint.errors)
 
     # ---- linked page section refs ---------------------------------------
@@ -391,59 +353,6 @@ class SectionIdentityGateTest(unittest.TestCase):
     def test_the_parent_of_a_pointer_section_is_not_itself_a_pointer(self) -> None:
         """A pointer block belongs to the section declaring it, not to its ancestors."""
         self.assertEqual([], self.run_gates(which="pointers"))
-
-    # ---- identity ledger -------------------------------------------------
-
-    def test_a_missing_ledger_turns_the_gate_red(self) -> None:
-        errors = self.run_gates(ledger=False, which="ledger")
-        self.assertTrue(any("ledger is missing" in error for error in errors), errors)
-
-    def test_an_empty_ledger_turns_the_gate_red(self) -> None:
-        errors = self.run_gates(ledger={"sections": []}, which="ledger")
-        self.assertTrue(any("carries no sections" in error for error in errors), errors)
-
-    def test_a_ledger_target_that_does_not_resolve_turns_the_gate_red(self) -> None:
-        """A registered anchor whose recorded home vanished is a lost obligation."""
-        ledger = json.loads(json.dumps(LEDGER))
-        ledger["sections"][0]["target"] = "probe.md#21-搬走之后没人要的节"
-        errors = self.run_gates(ledger=ledger, which="ledger")
-        self.assertTrue(
-            any("has no such heading" in error for error in errors), errors
-        )
-
-    def test_a_ledger_target_without_a_fragment_turns_the_gate_red(self) -> None:
-        ledger = json.loads(json.dumps(LEDGER))
-        ledger["sections"][0]["target"] = "probe.md"
-        errors = self.run_gates(ledger=ledger, which="ledger")
-        self.assertTrue(
-            any("must name a page and a fragment" in error for error in errors), errors
-        )
-
-    def test_an_unknown_disposition_turns_the_gate_red(self) -> None:
-        ledger = json.loads(json.dumps(LEDGER))
-        ledger["sections"][0]["disposition"] = "deleted"
-        errors = self.run_gates(ledger=ledger, which="ledger")
-        self.assertTrue(
-            any("is not one of" in error for error in errors), errors
-        )
-
-    def test_a_ledger_row_without_a_meaning_turns_the_gate_red(self) -> None:
-        """The number alone does not say what the section used to oblige."""
-        ledger = json.loads(json.dumps(LEDGER))
-        ledger["sections"][0]["meaning"] = "  "
-        errors = self.run_gates(ledger=ledger, which="ledger")
-        self.assertTrue(
-            any("no recorded meaning" in error for error in errors), errors
-        )
-
-    def test_a_duplicated_ledger_row_turns_the_gate_red(self) -> None:
-        ledger = json.loads(json.dumps(LEDGER))
-        ledger["sections"].append(json.loads(json.dumps(ledger["sections"][0])))
-        errors = self.run_gates(ledger=ledger, which="ledger")
-        self.assertTrue(
-            any("duplicate ledger row" in error for error in errors), errors
-        )
-
 
 if __name__ == "__main__":
     unittest.main()

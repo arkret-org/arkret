@@ -75,7 +75,7 @@ class EffectOwnershipTest(unittest.TestCase):
         def mutate(document: dict) -> None:
             event_row(document, "ak.reaction.add")["effect_ownership"][
                 "owner_report"
-            ] = "arkret-work/tasks/spec-open/probe.md"
+            ] = "external/reports/probe.md"
 
         errors = self._new_errors(mutate)
         self.assertTrue(any("must have exactly" in error for error in errors), errors)
@@ -113,7 +113,7 @@ class EffectOwnershipTest(unittest.TestCase):
         def mutate(document: dict) -> None:
             event_row(document, "ak.contact.accepted")["effect_ownership"] = {
                 "kind": "owned_gap",
-                "owner_report": "arkret-work/tasks/spec-open/2026-09-19-0650-reducer-input-true-without-a-registered-result-family.md",
+                "owner_report": "external/reports/unregistered-owner.md",
                 "closure_condition": (
                     "Register the complete state_writes[] contract for ak.contact.accepted, including every written family, exact selector, projection, value schema, guard and field source."
                 ),
@@ -159,13 +159,13 @@ class EffectOwnershipTest(unittest.TestCase):
             row.pop("state_writes")
             row["effect_ownership"] = {
                 "kind": "owned_gap",
-                "owner_report": "arkret-work/tasks/spec-open/no-such-report.md",
+                "owner_report": "external/reports/no-such-report.md",
                 "closure_condition": "Register ak.schema.define state_writes[] including family, selector, projection, value schema, guard and field source.",
             }
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve() / "arkret"
             root.mkdir()
-            (root.parent / "arkret-work").mkdir()
+            (root.parent / "external").mkdir()
             with patch.object(gate, "ROOT", root):
                 errors = self._new_errors(mutate)
         self.assertTrue(any("orphaned" in error for error in errors), errors)
@@ -175,7 +175,7 @@ class EffectOwnershipTest(unittest.TestCase):
         def mutate(document: dict) -> None:
             event_row(document, "ak.schema.define")["effect_ownership"] = {
                 "kind": "owned_gap",
-                "owner_report": "arkret-work/tasks/spec-open/2026-09-19-0650-reducer-input-true-without-a-registered-result-family.md",
+                "owner_report": "external/reports/unregistered-owner.md",
                 "closure_condition": "later",
             }
 
@@ -187,7 +187,7 @@ class EffectOwnershipTest(unittest.TestCase):
             row = event_row(document, "ak.schema.define")
             row["effect_ownership"] = {
                 "kind": "owned_gap",
-                "owner_report": "arkret-work/tasks/spec-open/2026-09-19-0650-reducer-input-true-without-a-registered-result-family.md",
+                "owner_report": "external/reports/unregistered-owner.md",
                 "closure_condition": "Register the complete typed result write contract and replace this temporary classification.",
             }
 
@@ -256,7 +256,7 @@ class EffectOwnershipTest(unittest.TestCase):
         def mutate(document: dict) -> None:
             event_row(document, "ak.device.push_route")["effect_ownership"] = {
                 "kind": "owned_gap",
-                "owner_report": "arkret-work/tasks/spec-open/2026-09-19-1645-actor-private-events-lack-effect-owner-contracts.md",
+                "owner_report": "external/reports/unregistered-owner.md",
                 "closure_condition": (
                     "Register the complete actor-private durable effect contract for ak.device.push_route, "
                     "including its storage owner, unique key, CAS, retry, zero-side-effect rejection and "

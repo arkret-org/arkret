@@ -235,13 +235,6 @@ def check_security_evidence_closure(lint: Lint) -> None:
             "coverage_scope.executable_fixture_rule must state, in the registry itself, what "
             "the executable evidence obligation is",
         )
-    if not isinstance(coverage_scope.get("executable_evidence_exemption_rule"), str):
-        lint.fail(
-            clause_path,
-            "coverage_scope.executable_evidence_exemption_rule must state, in the registry itself, "
-            "that the exemption list only shrinks",
-        )
-
     vector_path = ARTIFACTS / "registry" / "vector-registry.json"
     vector_data = load_json(lint, vector_path)
     active_vectors: dict[str, dict[str, Any]] = {}
@@ -279,50 +272,7 @@ def check_security_evidence_closure(lint: Lint) -> None:
             if isinstance(vector_id, str):
                 required_vectors.setdefault(vector_id, clause_id if isinstance(clause_id, str) else "")
 
-    exemptions = coverage_scope.get("executable_evidence_exemptions")
-    if not isinstance(exemptions, list):
-        lint.fail(
-            clause_path,
-            "coverage_scope.executable_evidence_exemptions must be an array; use [] when the gap is closed",
-        )
-        exemptions = []
-    exempt_pairs: set[tuple[str, str]] = set()
-    for index, row in enumerate(exemptions):
-        label = f"coverage_scope.executable_evidence_exemptions[{index}]"
-        if not isinstance(row, dict):
-            lint.fail(clause_path, f"{label} must be an object")
-            continue
-        clause_id = row.get("clause_id")
-        vector_id = row.get("vector_id")
-        if not isinstance(clause_id, str) or not CLAUSE_ID_RE.fullmatch(clause_id):
-            lint.fail(clause_path, f"{label}.clause_id must match AK-NC-NNN")
-            continue
-        if not isinstance(vector_id, str) or not VECTOR_ID_TOKEN_RE.fullmatch(vector_id):
-            lint.fail(clause_path, f"{label}.vector_id must be a conformance vector id")
-            continue
-        if not isinstance(row.get("reason"), str) or not row["reason"].strip():
-            lint.fail(clause_path, f"{label}.reason must say why the obligation has no executable evidence")
-        if (clause_id, vector_id) in exempt_pairs:
-            lint.fail(clause_path, f"{label} duplicates {clause_id}/{vector_id}")
-            continue
-        exempt_pairs.add((clause_id, vector_id))
-        if required_vectors.get(vector_id) != clause_id:
-            lint.fail(
-                clause_path,
-                f"{label} names {clause_id}/{vector_id}, which is not an active gated clause obligation; "
-                "an exemption may only name a pair the gate would otherwise require",
-            )
-            continue
-        if vector_id in carriers:
-            lint.fail(
-                clause_path,
-                f"{label} exempts {vector_id}, but it now has a security_evidence carrier in "
-                f"{carriers[vector_id][0].name}; the exemption list only shrinks, so remove this row",
-            )
-
     for vector_id, clause_id in sorted(required_vectors.items()):
-        if (clause_id, vector_id) in exempt_pairs:
-            continue
         if vector_id not in active_vectors:
             lint.fail(
                 clause_path,

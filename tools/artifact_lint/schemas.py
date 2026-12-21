@@ -2390,7 +2390,7 @@ def check_composite_subject_terminal_types(
             subject_kind = subject.get("kind")
             subject_ref = f"{kind} state_writes[{write_index}].state_selector"
             if subject_kind == "canonical_json":
-                # Ruling 2026-09-05-1200: canonical_json is only a components[]
+                # canonical_json is only a components[]
                 # descriptor (encoding.md 9.5.1). A top-level use has no row in the
                 # 4.1 closed embedding table, so its wire id is undefined; spell it
                 # as a single-component composite instead.

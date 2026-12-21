@@ -77,16 +77,16 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
     def test_shipped_registry_passes(self) -> None:
         self.assertEqual(self.errors_after(lambda _: None), [])
 
-    def test_p01_construction_table_is_required(self) -> None:
+    def test_construction_table_is_required(self) -> None:
         self.assert_red(lambda d: d.pop("digest_constructions"), "must be a non-empty array")
 
-    def test_p02_construction_rows_are_closed(self) -> None:
+    def test_construction_rows_are_closed(self) -> None:
         self.assert_red(
             lambda d: d["digest_constructions"][0].__setitem__("algorithm_alias", "sha2"),
             "closed construction keys",
         )
 
-    def test_p03_construction_ids_are_unique(self) -> None:
+    def test_construction_ids_are_unique(self) -> None:
         def mutate(document: dict) -> None:
             document["digest_constructions"][1]["construction_id"] = document[
                 "digest_constructions"
@@ -94,13 +94,13 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
 
         self.assert_red(mutate, "duplicate digest construction")
 
-    def test_p04_primitive_dispatch_is_non_empty(self) -> None:
+    def test_primitive_dispatch_is_non_empty(self) -> None:
         self.assert_red(
             lambda d: d["digest_constructions"][0].__setitem__("applies_to_primitives", []),
             "non-empty unique string array",
         )
 
-    def test_p05_domain_is_not_a_transcript_member(self) -> None:
+    def test_domain_is_not_a_transcript_member(self) -> None:
         self.assert_red(
             lambda d: d["digest_constructions"][0].__setitem__(
                 "domain_is_a_transcript_member", True
@@ -108,7 +108,7 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
             "domain_is_a_transcript_member must be false",
         )
 
-    def test_p06_defining_literal_must_occur_in_the_normative_source(self) -> None:
+    def test_defining_literal_must_occur_in_the_normative_source(self) -> None:
         self.assert_red(
             lambda d: d["digest_constructions"][0].__setitem__(
                 "defining_literal", "SHA512(unregistered bytes)"
@@ -116,7 +116,7 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
             "defining_literal does not occur",
         )
 
-    def test_p07_canonical_digest_rows_are_closed(self) -> None:
+    def test_canonical_digest_rows_are_closed(self) -> None:
         self.assert_red(
             lambda d: _row(d, "ak.contact.no_outgoing_slot.v1").__setitem__(
                 "prefix_hex", _row(d, "ak.contact.no_outgoing_slot.v1")["prefix_bytes_hex"]
@@ -124,7 +124,7 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
             "open or incomplete shape",
         )
 
-    def test_p08_every_row_selects_a_registered_construction(self) -> None:
+    def test_every_row_selects_a_registered_construction(self) -> None:
         self.assert_red(
             lambda d: _row(d, "ak.contact.no_outgoing_slot.v1").__setitem__(
                 "digest_construction", "missing"
@@ -132,7 +132,7 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
             "digest_construction is not registered",
         )
 
-    def test_p09_selected_construction_must_apply_to_the_primitive(self) -> None:
+    def test_selected_construction_must_apply_to_the_primitive(self) -> None:
         self.assert_red(
             lambda d: d["digest_constructions"][0].__setitem__(
                 "applies_to_primitives", ["detached_signature"]
@@ -140,7 +140,7 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
             "does not apply to canonical_json_sha256",
         )
 
-    def test_p10_prefix_bytes_are_recomputed_from_domain(self) -> None:
+    def test_prefix_bytes_are_recomputed_from_domain(self) -> None:
         self.assert_red(
             lambda d: _row(d, "ak.contact.no_outgoing_slot.v1").__setitem__(
                 "domain", "ak.contact.no_outgoing_slot.v2"
@@ -148,7 +148,7 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
             "recomputed from domain",
         )
 
-    def test_p11_transcript_definition_must_define_its_domain(self) -> None:
+    def test_transcript_definition_must_define_its_domain(self) -> None:
         self.assert_red(
             lambda d: _row(d, "ak.contact.no_outgoing_slot.v1").__setitem__(
                 "transcript_defined_in",
@@ -157,7 +157,7 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
             "does not contain its domain literal",
         )
 
-    def test_p12_missing_kat_requires_a_reason_and_owner(self) -> None:
+    def test_missing_kat_requires_a_reason_and_owner(self) -> None:
         def mutate(document: dict) -> None:
             _row(document, "ak.contact.glare_unconsumed_slot.v1")["known_answer_ref"] = None
 
@@ -166,7 +166,7 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
             "requires kat_absence_reason",
         )
 
-    def test_p12b_known_answer_digest_is_recomputed(self) -> None:
+    def test_known_answer_digest_is_recomputed(self) -> None:
         def mutate_fixture(document: dict) -> None:
             document["outgoing_slot_absence"]["case"]["expected_digest"] = "sha256:" + "0" * 64
 
@@ -176,8 +176,8 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
             fixture_mutate=mutate_fixture,
         )
 
-    def test_p13_fixture_regenerator_does_not_rewrite_transcript_pairs(self) -> None:
-        """A transcript rename must not silently lose the domain prefix (0930 P13)."""
+    def test_fixture_regenerator_does_not_rewrite_transcript_pairs(self) -> None:
+        """A transcript rename must not silently lose the domain prefix."""
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "probe.json"
             original = {
@@ -189,14 +189,14 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
             self.assertEqual(regenerate_fixture_digests.update_file(path), 0)
             self.assertEqual(json.loads(path.read_text(encoding="utf-8")), original)
 
-    def test_p14_byte_kat_domain_matches_registry_row(self) -> None:
+    def test_byte_kat_domain_matches_registry_row(self) -> None:
         self.assert_red(
             lambda _: None,
             "KAT domain must equal row domain",
             digest_fixture_mutate=lambda d: d["cases"][0].__setitem__("domain", "ak.wrong.v1"),
         )
 
-    def test_p15_byte_kat_prefix_includes_exact_lf(self) -> None:
+    def test_byte_kat_prefix_includes_exact_lf(self) -> None:
         self.assert_red(
             lambda _: None,
             "KAT prefix must equal UTF8(domain + LF)",
@@ -205,7 +205,7 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
             ),
         )
 
-    def test_p16_byte_kat_transcript_members_match_registry(self) -> None:
+    def test_byte_kat_transcript_members_match_registry(self) -> None:
         def mutate_fixture(document: dict) -> None:
             transcript = document["cases"][0]["transcript"]
             transcript["scope"] = transcript.pop("scopes")
@@ -216,7 +216,7 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
             digest_fixture_mutate=mutate_fixture,
         )
 
-    def test_p17_byte_kat_output_is_lowercase_sha256_hex(self) -> None:
+    def test_byte_kat_output_is_lowercase_sha256_hex(self) -> None:
         self.assert_red(
             lambda _: None,
             "digest must use sha256:lowercase_hex",
@@ -225,7 +225,7 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
             ),
         )
 
-    def test_p18_byte_kat_canonical_transcript_is_recomputed(self) -> None:
+    def test_byte_kat_canonical_transcript_is_recomputed(self) -> None:
         self.assert_red(
             lambda _: None,
             "canonical_transcript_utf8 is not RFC8785_JCS",
@@ -234,7 +234,7 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
             ),
         )
 
-    def test_p19_byte_kat_digest_input_is_recomputed(self) -> None:
+    def test_byte_kat_digest_input_is_recomputed(self) -> None:
         self.assert_red(
             lambda _: None,
             "digest_input_hex must include the exact domain LF prefix",
@@ -243,7 +243,7 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
             ),
         )
 
-    def test_p20_accountability_scopes_are_normalized(self) -> None:
+    def test_accountability_scopes_are_normalized(self) -> None:
         def mutate_fixture(document: dict) -> None:
             document["cases"][0]["transcript"]["scopes"].reverse()
 
@@ -253,7 +253,7 @@ class DigestConstructionRegistrationTest(unittest.TestCase):
             digest_fixture_mutate=mutate_fixture,
         )
 
-    def test_p21_known_answer_reference_must_resolve_one_exact_pair(self) -> None:
+    def test_known_answer_reference_must_resolve_one_exact_pair(self) -> None:
         self.assert_red(
             lambda d: _row(d, "ak.contact.glare_unconsumed_slot.v1").__setitem__(
                 "known_answer_ref", "fixtures/contact-round-kat.json"

@@ -5,7 +5,7 @@
     {
       "name": "object_stage",
       "narrative_ref": "zh/models/common-fields.md#532-协议级枚举8-值固定",
-      "rationale": "Business-progression stage. common-fields.md 5.3.2 freezes it at 8 values and 1752 ruled it the only cross-implementation carrier in v1, so a drifted copy is an interoperability break rather than a cosmetic one.",
+      "rationale": "Business-progression stage. common-fields.md 5.3.2 freezes it at 8 values and defines it as the only cross-implementation carrier in v1, so a drifted copy is an interoperability break rather than a cosmetic one.",
       "values": [
         "draft",
         "proposed",

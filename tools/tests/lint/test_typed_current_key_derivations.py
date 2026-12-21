@@ -1,4 +1,4 @@
-"""Mutation tests for decision 0079 family-specific current-row keys."""
+"""Mutation tests for family-specific current-row keys."""
 
 from __future__ import annotations
 

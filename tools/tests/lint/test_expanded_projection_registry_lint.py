@@ -1,4 +1,4 @@
-"""Tests for the expanded-projection gate adopted by review `2026-09-02-1959` #6.
+"""Tests for the expanded-projection gate.
 
 A binding field that is not in the transcript's own wire leaf has to come from
 somewhere; the registry must name that source. The gate is a bijection, not a

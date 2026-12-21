@@ -1,4 +1,4 @@
-"""Reverse closure between artifacts/schemas and the schema registry (ruling 2026-09-05-0245).
+"""Reverse closure between artifacts/schemas and the schema registry.
 
 The forward check proves every registry row points at an existing file. A
 renamed or newly added schema file that no row names still has a `$id` and a

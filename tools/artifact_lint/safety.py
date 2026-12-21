@@ -120,7 +120,7 @@ def check_error_code_closure(lint: Lint) -> None:
         # Seal. It is not a reason_code (device-revocation-state.schema.json).
         "revocation_rejected",
         # 200 OK / in-event status enum tokens moved out of reason_codes[] under
-        # ruling 0806 because they are normal typed status fields rather than
+        # the current contract because they are normal typed status fields rather than
         # HTTP Problem reason_code values.
         "device_directory_unavailable",
         "device_result_unavailable",
@@ -839,7 +839,7 @@ def check_model_required_field_table_coverage(lint: Lint) -> None:
 
 
 def check_exporter_label_registry(lint: Lint) -> None:
-    """Validate the media exporter-label registry (OPT-003 / TERM-006).
+    """Validate the media exporter-label registry.
 
     Each label is a wire-breaking key-derivation domain separation parameter;
     the registry is the single source of truth for label string, Context field
@@ -1414,7 +1414,7 @@ def check_mls_pq_suite_registration(lint: Lint) -> None:
 
 
 def check_action_reference_closure(lint: Lint) -> None:
-    """STR-002 / OPT-005: every action declared in capabilities.md §5 (动作集合)
+    """every action declared in capabilities.md §5 (动作集合)
     bullet lists MUST resolve in capability-action-registry.json (the canonical
     action set generated from contract-registry.json). Scope is deliberately
     restricted to the §5 action-declaration bullets (`- `ak.<...>``) so that

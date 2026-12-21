@@ -4,14 +4,13 @@
     "path_rule": "path is the JSON Pointer (without the leading #) of the schema object that owned the removed member: empty string for the file root, otherwise /$defs/<name>[/properties/<member>|/items|/oneOf/<index>...]. It MUST resolve to a schema object.",
     "removed_rule": "forbidden must not be declared or required, including via a same-instance overlay or reference.",
     "source_rule": "authoritative_source must declare and require field in every applicable alternative at schema/path. presence_only permits an optional field when the projection depends on its presence. The source may be on the enclosing carrier. when restricts the applicable branch by constant values; null excludes a conditional trigger. Agent executor presence is checked by event admission.",
-    "derivation_rule": "derivation states the pure function or the transcript injection that replaces the wire member, in the words of the ruling; it is documentation for implementers and is not machine-evaluated.",
-    "spec_anchor_rule": "spec_anchor MUST be a spec/v1/zh prose path, optionally with #<heading-slug>; the file MUST exist and the heading, when given, MUST exist. ruling is a short label of the adjudication (review report date-time id plus item) and is never a repository path.",
+    "derivation_rule": "derivation states the pure function or the transcript injection that replaces the wire member; it is documentation for implementers and is not machine-evaluated.",
+    "spec_anchor_rule": "spec_anchor MUST be a spec/v1/zh prose path, optionally with #<heading-slug>; the file MUST exist and the heading, when given, MUST exist.",
     "rule_id_pattern": "^ak\\.naming\\.local_derivation\\.[a-z0-9_]+\\.v1$"
   },
   "projections": [
     {
       "rule_id": "ak.naming.local_derivation.agent_deactivate_payload_agent_id.v1",
-      "ruling": "2026-09-02-2004 agent lifecycle",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/agent_deactivate_payload",
       "forbidden": "agent_id",
@@ -25,7 +24,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.agent_deactivate_payload_controller_principal_id.v1",
-      "ruling": "2026-09-02-2004 agent lifecycle",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/agent_deactivate_payload",
       "forbidden": "controller_principal_id",
@@ -49,7 +47,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.agent_pause_payload_agent_id.v1",
-      "ruling": "2026-09-02-2004 agent lifecycle",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/agent_pause_payload",
       "forbidden": "agent_id",
@@ -63,7 +60,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.agent_pause_payload_controller_principal_id.v1",
-      "ruling": "2026-09-02-2004 agent lifecycle",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/agent_pause_payload",
       "forbidden": "controller_principal_id",
@@ -87,7 +83,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.agent_resume_payload_agent_id.v1",
-      "ruling": "2026-09-02-2004 agent lifecycle",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/agent_resume_payload",
       "forbidden": "agent_id",
@@ -101,7 +96,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.agent_resume_payload_controller_principal_id.v1",
-      "ruling": "2026-09-02-2004 agent lifecycle",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/agent_resume_payload",
       "forbidden": "controller_principal_id",
@@ -125,7 +119,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.applet_revoke_preview_outcome_revoke_plan_digest.v1",
-      "ruling": "2026-09-02-1951 A3",
       "schema": "schemas/applet-install-operations.schema.json",
       "path": "/$defs/applet_revoke_preview_response_body",
       "forbidden": "revoke_plan_digest",
@@ -137,7 +130,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.did_key_method_history_evidence_adapter_version.v1",
-      "ruling": "2026-09-02-1951 A8",
       "schema": "schemas/identity-resolution.schema.json",
       "path": "/$defs/did_key_method_history_evidence",
       "forbidden": "adapter_version",
@@ -149,7 +141,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.did_web_method_history_evidence_adapter_version.v1",
-      "ruling": "2026-09-02-1951 A8",
       "schema": "schemas/identity-resolution.schema.json",
       "path": "/$defs/did_web_method_history_evidence",
       "forbidden": "adapter_version",
@@ -161,7 +152,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.file_transfer_key_envelope_aad_digest.v1",
-      "ruling": "2026-09-02-1953 §2.2",
       "schema": "schemas/file-transfer.schema.json",
       "path": "/$defs/key_envelope",
       "forbidden": "aad_digest",
@@ -173,7 +163,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.founding_device_descriptor_device_key_digest.v1",
-      "ruling": "2026-09-02-1955",
       "schema": "schemas/realm-genesis.schema.json",
       "path": "/$defs/founding_device_descriptor",
       "forbidden": "device_key_digest",
@@ -185,7 +174,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.founding_device_descriptor_hpke_key_digest.v1",
-      "ruling": "2026-09-02-1955",
       "schema": "schemas/realm-genesis.schema.json",
       "path": "/$defs/founding_device_descriptor",
       "forbidden": "hpke_key_digest",
@@ -197,7 +185,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.handle_claim_status_view_claim_digest.v1",
-      "ruling": "2026-09-02-2003 H1",
       "schema": "schemas/handle-claim.schema.json",
       "path": "/$defs/handle_claim_status_view",
       "forbidden": "claim_digest",
@@ -209,7 +196,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.handle_claim_status_view_revocation_digest.v1",
-      "ruling": "2026-09-02-2003 H3",
       "schema": "schemas/handle-claim.schema.json",
       "path": "/$defs/handle_claim_status_view",
       "forbidden": "revocation_digest",
@@ -221,7 +207,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.recovery_completion_attestation_coordinator_id.v1",
-      "ruling": "2026-09-02-2004 S2",
       "schema": "schemas/recovery-authority.schema.json",
       "path": "/$defs/recovery_completion_attestation",
       "forbidden": "coordinator_id",
@@ -233,7 +218,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.security_transaction_coordinator_id.v1",
-      "ruling": "2026-09-02-2004 S1",
       "schema": "schemas/security-transaction.schema.json",
       "path": "",
       "forbidden": "coordinator_id",
@@ -245,7 +229,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.signal_encrypted_payload_aad_digest.v1",
-      "ruling": "2026-09-02-1953 §2.1",
       "schema": "schemas/signal-envelope.schema.json",
       "path": "/properties/encrypted_payload",
       "forbidden": "aad_digest",
@@ -257,7 +240,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.signal_key_ref_algorithm.v1",
-      "ruling": "2026-09-02-1953 §2.1",
       "schema": "schemas/signal-envelope.schema.json",
       "path": "/properties/encrypted_payload/properties/key_ref",
       "forbidden": "algorithm",
@@ -269,7 +251,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.signal_proof_created_at.v1",
-      "ruling": "2026-09-02-1952 §2",
       "schema": "schemas/signal-envelope.schema.json",
       "path": "/$defs/signal_proof",
       "forbidden": "created_at",
@@ -283,7 +264,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.webvh_method_history_evidence_adapter_version.v1",
-      "ruling": "2026-09-02-1951 A8",
       "schema": "schemas/identity-resolution.schema.json",
       "path": "/$defs/webvh_method_history_evidence",
       "forbidden": "adapter_version",
@@ -295,7 +275,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.realm_list_page_complete.v1",
-      "ruling": "2026-09-12-1825 A11",
       "schema": "schemas/account-subscribe-frame.schema.json",
       "path": "/$defs/realm_list_page",
       "forbidden": "complete",
@@ -310,7 +289,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.mls_governance_binding_realm_id.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/mls_governance_binding",
       "forbidden": "realm_id",
@@ -322,7 +300,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.mls_governance_binding_sidecar_id.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/mls_governance_binding",
       "forbidden": "sidecar_id",
@@ -334,7 +311,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.mls_governance_binding_mls_group_id.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/mls_governance_binding",
       "forbidden": "mls_group_id",
@@ -346,7 +322,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.mls_commit_payload_mls_group_id.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/mls_commit_payload",
       "forbidden": "mls_group_id",
@@ -358,7 +333,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.mls_commit_payload_base_epoch.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/mls_commit_payload",
       "forbidden": "base_epoch",
@@ -370,7 +344,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.mls_genesis_payload_mls_group_id.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/mls_genesis_payload",
       "forbidden": "mls_group_id",
@@ -382,7 +355,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.mls_genesis_payload_effective_scope.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/mls_genesis_payload",
       "forbidden": "effective_scope",
@@ -394,7 +366,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.mls_genesis_payload_epoch.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/mls_genesis_payload",
       "forbidden": "epoch",
@@ -406,7 +377,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.agent_provision_outcome_requested_scope_digest.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/agent-operations.schema.json",
       "path": "/$defs/agent_provision_response_body",
       "forbidden": "requested_scope_digest",
@@ -420,7 +390,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.participant_binding_scheme.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/participant_binding",
       "forbidden": "scheme",
@@ -434,7 +403,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.participant_binding_realm_id.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/participant_binding",
       "forbidden": "realm_id",
@@ -448,7 +416,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.participant_binding_call_id.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/participant_binding",
       "forbidden": "call_id",
@@ -462,7 +429,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.participant_binding_focus_id.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/participant_binding",
       "forbidden": "focus_id",
@@ -476,7 +442,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.participant_binding_actor_id.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/participant_binding",
       "forbidden": "actor_id",
@@ -490,7 +455,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.participant_binding_device_id.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/participant_binding",
       "forbidden": "device_id",
@@ -504,7 +468,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.participant_binding_participant_id.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/participant_binding",
       "forbidden": "participant_id",
@@ -518,7 +481,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.participant_binding_issued_at.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/event-payload.schema.json",
       "path": "/$defs/participant_binding",
       "forbidden": "issued_at",
@@ -532,7 +494,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.account_registration_control_proof_log_head_digest.v1",
-      "ruling": "2026-09-12-1825 A13",
       "schema": "schemas/account-operations.schema.json",
       "path": "/$defs/account_registration_control_proof",
       "forbidden": "log_head_digest",
@@ -544,7 +505,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.identity_creation_control_proof_log_head_digest.v1",
-      "ruling": "2026-09-12-1825 A13",
       "schema": "schemas/account-operations.schema.json",
       "path": "/$defs/identity_creation_control_proof",
       "forbidden": "log_head_digest",
@@ -556,7 +516,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.didwebvhidentitymethodevidence_log_head_digest.v1",
-      "ruling": "2026-09-12-1825 A13",
       "schema": "schemas/service-operation-dtos.schema.json",
       "path": "/$defs/DidWebvhIdentityMethodEvidence",
       "forbidden": "log_head_digest",
@@ -568,7 +527,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.device_route_push_key.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/push-operations.schema.json",
       "path": "/$defs/device_route",
       "forbidden": "push_key",
@@ -580,7 +538,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.device_route_app_id.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/push-operations.schema.json",
       "path": "/$defs/device_route",
       "forbidden": "app_id",
@@ -592,7 +549,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.device_route_platform.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/push-operations.schema.json",
       "path": "/$defs/device_route",
       "forbidden": "platform",
@@ -604,7 +560,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.device_route_visible_notification_opt_in.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/push-operations.schema.json",
       "path": "/$defs/device_route",
       "forbidden": "visible_notification_opted_in",
@@ -616,7 +571,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.blind_notification_timing_profile_hint.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/push-operations.schema.json",
       "path": "/$defs/blind_notification",
       "forbidden": "timing_profile_hint",
@@ -628,7 +582,6 @@
     },
     {
       "rule_id": "ak.naming.local_derivation.visible_notification_timing_profile_hint.v1",
-      "ruling": "2026-09-12-1825",
       "schema": "schemas/push-operations.schema.json",
       "path": "/$defs/visible_notification",
       "forbidden": "timing_profile_hint",

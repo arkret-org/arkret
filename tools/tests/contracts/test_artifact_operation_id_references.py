@@ -1,15 +1,6 @@
 """Mutation tests for the artifact operation-id reference gate.
 
-A fixture that names an operation id is telling a conformance runner which
-entry point to exercise. Report 1600 found three artifacts naming ids that
-`operation-registry.json` does not list, one of them the sole surviving trace
-of a wire surface deleted along with its prose. The gate that now forbids an
-unresolvable reference is only worth its runtime if each rule can be made to
-fail, so every rule here is exercised against a green probe tree and against a
-single-mutation tree that violates exactly that rule.
-
-The committed spec is asserted green as well, so a rule that quietly stops
-matching real artifacts shows up here rather than as silent permission.
+Every operation reference must resolve or carry a documented exception.
 """
 
 from __future__ import annotations
@@ -54,7 +45,7 @@ OWNED_ROW = {
     "token": "ak.self.committed_event.delivery_status.resource.get.v1",
     "artifact": "spec/v1/artifacts/fixtures/probe-fixture.json",
     "kind": "owned_gap",
-    "owner_report": "arkret-work/tasks/spec-open/probe.md",
+    "owner_report": "probe-operation-reference",
     "reason": "the read surface was deleted with its prose",
 }
 
@@ -129,7 +120,8 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
         for row in rows:
             self.assertIn(row["kind"], {"negative_token", "owned_gap"})
             if row["kind"] == "owned_gap":
-                self.assertTrue(row["owner_report"].startswith("arkret-work/tasks/"))
+                self.assertIsInstance(row["owner_report"], str)
+                self.assertTrue(row["owner_report"].strip())
             else:
                 self.assertNotIn("owner_report", row)
 
@@ -235,7 +227,7 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
     def test_a_negative_token_may_not_claim_an_owner(self) -> None:
         """A deliberate refusal case is not a gap waiting to be closed."""
         row = dict(NEGATIVE_ROW)
-        row["owner_report"] = "arkret-work/tasks/spec-open/probe.md"
+        row["owner_report"] = "probe-operation-reference"
         fixture = {
             "suite": "probe",
             "cases": [{"operation_id": "ak.self.events.command.unregistered.v1"}],
@@ -275,7 +267,7 @@ class ArtifactOperationIdReferenceTest(unittest.TestCase):
         self.assertEqual(2, len(errors), errors)
         self.assertIn("no reason", errors[0])
 
-    # ---- the ratchet self-checks ----------------------------------------
+    # ---- exception validation ----------------------------------------
 
     def test_a_row_whose_token_became_registered_turns_the_gate_red(self) -> None:
         row = dict(OWNED_ROW)

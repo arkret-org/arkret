@@ -70,7 +70,7 @@ class ReducerManagedPathLintTest(unittest.TestCase):
         self.assertEqual(self._run(), [])
 
     def test_relation_effective_scope_is_registered(self) -> None:
-        # The exact 2338 gap: the ban existed only inside each implementation.
+        # Validation gap: the ban existed only inside each implementation.
         row = self._object(self.registry, "relation")
         paths = {entry["path"]: entry for entry in row["forbidden_patch_paths"]}
         self.assertIn("effective_scope", paths)

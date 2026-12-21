@@ -11,7 +11,7 @@
       "fixture": "pcr-genesis-fixture.json",
       "pointer": "/founding_device_descriptor",
       "schema_ref": "schemas/realm-genesis.schema.json#/$defs/founding_device_descriptor",
-      "why": "Embedded in the root-signed PCR genesis payload, so it is not an independently signed object and carries no schema member. Review 2026-09-02-1955 deleted device_key_digest and hpke_key_digest from the schema; this fixture kept shipping both until 2026-09-03."
+      "why": "Embedded in the root-signed PCR genesis payload, so it is not an independently signed object and carries no schema member. The schema excludes device_key_digest and hpke_key_digest."
     },
     {
       "fixture": "pcr-genesis-fixture.json",

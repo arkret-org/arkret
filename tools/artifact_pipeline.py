@@ -75,7 +75,7 @@ PRESENCE_MANIFEST_SCRIPT = (ROOT / "tools/checks/check_property_presence.py")
 SCHEMA_COVERAGE_SCRIPT = (ROOT / "tools/checks/check_schema_consumer_coverage.py")
 OPERATION_STRING_CLASSIFICATION_SCRIPT = (ROOT / "tools/checks/check_operation_string_classification.py")
 OPERATION_STRING_CLASSIFICATION_TEST = (ROOT / "tools/checks/check_operation_string_field_classification.py")
-OPERATION_CLOSURE_LOCK_SCRIPT = (ROOT / "tools/checks/check_operation_closure_locks.py")
+OPERATION_CLOSURE_SCRIPT = (ROOT / "tools/checks/check_operation_closures.py")
 OPERATION_SCHEMA_INDEX_PATH = ARTIFACTS / "reports" / "operation-schema-index.json"
 CLASSIFICATION_FIELD_REGISTRY_PATH = ROOT / "tools/data/naming/classification-field-registry.json"
 OPENAPI_PATH = ARTIFACTS / "openapi" / "arkret-service-api.openapi.yaml"
@@ -1235,10 +1235,8 @@ def run_mls_creator_bootstrap_transaction_test() -> int:
     return result.returncode
 
 
-def run_operation_closure_locks(mode: str) -> int:
-    result = subprocess.run(
-        [sys.executable, str(OPERATION_CLOSURE_LOCK_SCRIPT), mode], cwd=ROOT
-    )
+def run_operation_closures() -> int:
+    return subprocess.run([sys.executable, str(OPERATION_CLOSURE_SCRIPT)], cwd=ROOT).returncode
     return result.returncode
 
 
@@ -1375,7 +1373,7 @@ def cmd_generate(_: argparse.Namespace) -> int:
     write_capability_action_derivations()
     write_id_wire_form_derivations()
     write_openapi_projection()
-    closure_status = run_operation_closure_locks("generate")
+    closure_status = run_operation_closures()
     write_derived_registry_views()
     synchronize_device_authorization(ROOT, check=False)
     synchronize_http_operation_table(ROOT, check=False)
@@ -1384,14 +1382,7 @@ def cmd_generate(_: argparse.Namespace) -> int:
     generate_fixtures()
     check_mixed_derivations()
     print_contract_status()
-    return verdict(
-        "generate",
-        [
-            name
-            for name, status in (("operation closure locks", closure_status),)
-            if status
-        ],
-    )
+    return verdict("generate", ["operation closures"] if closure_status else [])
 
 
 def verdict(command: str, failed: Sequence[str]) -> int:
@@ -1447,7 +1438,7 @@ def cmd_check(args: argparse.Namespace) -> int:
         "authority_commit_protocol": lambda: subprocess.run([sys.executable, "-m", "tools.checks.check_authority_commit_protocol"], cwd=ROOT).returncode,
         "state_family_writer_gate": lambda: subprocess.run([sys.executable, "-m", "unittest", "tools.checks.check_state_family_writer_gate"], cwd=ROOT).returncode,
         "current_principal_schema": lambda: subprocess.run([sys.executable, str(ROOT / "tools/checks/check_current_principal_schema.py")], cwd=ROOT).returncode,
-        "operation_closure_locks": lambda: run_operation_closure_locks("check"),
+        "operation_closures": run_operation_closures,
         "operation_completeness_report": lambda: run_operation_completeness_report(),
         "payload_validator_profile": run_payload_validator_profile_check,
         "event_kind_vector_gap": run_event_kind_vector_gap_check,
@@ -1512,11 +1503,6 @@ def cmd_snapshot(_: argparse.Namespace) -> int:
     ).returncode
 
 
-def cmd_refresh_operation_closure_locks(_: argparse.Namespace) -> int:
-    status = run_operation_closure_locks("refresh-candidate")
-    return verdict("refresh-operation-closure-locks", ["operation closure locks"] if status else [])
-
-
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
@@ -1539,15 +1525,6 @@ def build_parser() -> argparse.ArgumentParser:
         help="generate the version-pinned site registry snapshot under site/public/v1",
     )
     snapshot_parser.set_defaults(func=cmd_snapshot)
-
-    refresh_closure_parser = subparsers.add_parser(
-        "refresh-operation-closure-locks",
-        help=(
-            "explicitly replace operation closure locks while the canonical "
-            "spec release tag is candidate"
-        ),
-    )
-    refresh_closure_parser.set_defaults(func=cmd_refresh_operation_closure_locks)
 
     return parser
 
