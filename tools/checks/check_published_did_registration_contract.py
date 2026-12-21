@@ -98,12 +98,15 @@ class PublishedDidRegistrationContract(unittest.TestCase):
         transcript.update(context='ak.registration_did_evidence_control_proof.v1', method_evidence_digest=digest(evidence['method_evidence']), verification_method=control['verification_method'], created_at=control['created_at'])
         header = base64.urlsafe_b64encode(jcs({'alg': 'Ed25519'})).decode().rstrip('=')
         signature = control['signature']
-        message = (header + '.' + base64.urlsafe_b64encode(jcs(transcript)).decode().rstrip('=')).encode()
+        message = jcs(transcript)
         key = Ed25519PublicKey.from_public_bytes(unb64(self.fixture['control_public_key']))
         key.verify(unb64(signature), message)
         changed = deepcopy(transcript)
         changed['method_evidence_digest'] = 'sha256:' + '0' * 64
-        bad = (header + '.' + base64.urlsafe_b64encode(jcs(changed)).decode().rstrip('=')).encode()
+        wrapped = (header + '.' + base64.urlsafe_b64encode(message).decode().rstrip('=')).encode()
+        with self.assertRaises(InvalidSignature):
+            key.verify(unb64(signature), wrapped)
+        bad = jcs(changed)
         with self.assertRaises(InvalidSignature):
             key.verify(unb64(signature), bad)
 

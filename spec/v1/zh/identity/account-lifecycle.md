@@ -98,7 +98,7 @@ Account Authority 必须使用 holder-bound handoff；普通 OAuth token、OIDC 
    的闭合三字段结构。控制签名的绑定对象 MUST 按
    [`encoding.md` §6.0.2](../conformance/encoding.md#602-proof-binding-object-的统一构造normative)
    和 `ak.registration_did_evidence_control_proof.v1` 登记行构造。与 published DID 注册向量一致，
-   此族的签名输入固定为 `ASCII("eyJhbGciOiJFZDI1NTE5In0." || base64url(RFC8785_JCS(binding)))`。
+   此族的签名输入固定为 `RFC8785_JCS(binding) 的 UTF-8 字节`。不得加入 JOSE 头或再编码绑定对象。
    `context` 仅作为 JSON 成员出现。线上 `signature` 仅承载裸 64 字节 Ed25519 签名的无填充 base64url，禁止携带 `jws` 或另加域前缀。
 
 **单次提交的时效上界与信任边界（normative）**：客户端 MUST 完成本地材料准备与必要用户确认后再签署并直接提交 `register`。执行期上界沿用单个 CSPRNG `identity_creation_lease_id` 至多 15 minutes；取消独立 300 秒 challenge 窗口后，协议明确放弃两项时序保证：(a) 租约有效期内允许在根钥已不再可用时首次提交较早签妥的材料；(b) 已发布 DID 的根签名不再被证明晚于 Account Authority 的首次外部观察。作为补偿与核心不变量，Account Authority MUST 在首次外部副作用前于共享事务锁内重新核验当前 handoff 与 DPoP、账号、live lease（含 `identity_creation_lease_id`、`holder_jkt`、`fence` 与未过期）、全部冻结材料绑定与锚内控制证明，并原子冻结唯一 reservation 与完整规范化请求；锁等待期间租约到期仍必须拒绝且零副作用。
