@@ -283,7 +283,7 @@
           "action": "deliver_incremental",
           "stream_ref": {
             "kind": "realm",
-            "realm_id": "ak:realm:AUD2WOhX-Xh47vBHtRJPMRfXRQXGiOWQqOrJGJnE8CaI"
+            "realm_id": "ak:realm:ATh7OWLLpUdTVYsKdp6rkClScUpjYJlF1Y3byjeyHS8J"
           },
           "stream_position": 3
         },
@@ -311,7 +311,7 @@
           "action": "deliver_incremental",
           "stream_ref": {
             "kind": "realm",
-            "realm_id": "ak:realm:AUD2WOhX-Xh47vBHtRJPMRfXRQXGiOWQqOrJGJnE8CaI"
+            "realm_id": "ak:realm:ATh7OWLLpUdTVYsKdp6rkClScUpjYJlF1Y3byjeyHS8J"
           },
           "stream_position": 4
         },
@@ -334,7 +334,7 @@
           "action": "deliver_incremental",
           "stream_ref": {
             "kind": "realm",
-            "realm_id": "ak:realm:AUD2WOhX-Xh47vBHtRJPMRfXRQXGiOWQqOrJGJnE8CaI"
+            "realm_id": "ak:realm:ATh7OWLLpUdTVYsKdp6rkClScUpjYJlF1Y3byjeyHS8J"
           },
           "stream_position": 3
         },
@@ -446,11 +446,11 @@
       "server_outcome": "stream_tail_missing",
       "affected_stream_ref": {
         "kind": "realm",
-        "realm_id": "ak:realm:AUD2WOhX-Xh47vBHtRJPMRfXRQXGiOWQqOrJGJnE8CaI"
+        "realm_id": "ak:realm:ATh7OWLLpUdTVYsKdp6rkClScUpjYJlF1Y3byjeyHS8J"
       },
       "expected": "resume",
       "recovered_streams": [
-        "sidecar"
+        "realm"
       ],
       "baseline_redone": false,
       "expected_client_action": "bounded backfill of the missing authenticated tail, same-cut atomic install, then update private projection without refresh, request resend or repeated Agent execution",
