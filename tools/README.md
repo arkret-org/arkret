@@ -12,7 +12,7 @@
 ## 常用验证入口
 
 - 默认发布门禁：`python tools/release_gate.py`（执行 `artifact_pipeline.py check` 与站点 `crossref`）。
-- 严格发布门禁运行 `python tools/release_gate.py --strict --base-ref origin/main`。基线取目标分支已接受提交，检查命名覆盖退化并运行工具单测。
+- 严格发布门禁运行 `python tools/release_gate.py --strict`。检查当前规范的命名规则覆盖情况并运行工具单测。
 - 命名覆盖检查：`python -m tools.checks.check_naming_coverage --require-full`。
 - 确定性生成检查：`python -m tools.checks.check_artifact_determinism`。
 - 工件生成：`python tools/artifact_pipeline.py generate`。

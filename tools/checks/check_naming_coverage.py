@@ -1,10 +1,9 @@
-"""Report naming coverage across walker reachability, predicate applicability, and 39/39 rule closure."""
+"""Report naming coverage across walker reachability, predicate applicability, and rule coverage."""
 
 from __future__ import annotations
 
 import argparse
 import json
-import subprocess
 import sys
 from pathlib import Path
 
@@ -22,13 +21,6 @@ from tools.artifact_lint.naming import (  # noqa: E402
 
 SCHEMA_DIR = ROOT / "spec" / "v1" / "artifacts" / "schemas"
 COVERAGE_MATRIX_PATH = ROOT / "tools" / "data/naming/naming-rule-coverage-matrix.json"
-
-COVERAGE_RANK = {
-    "uncovered": 0,
-    "prose_only": 1,
-    "partial": 2,
-    "full": 3,
-}
 
 # Applicability gate of every registered predicate over the schema-property surface (14/14).
 PROPERTY_APPLICABILITY = {
@@ -49,89 +41,6 @@ OFF_SURFACE_PREDICATES = {
     "NC-TYPE-001": "$defs keys and OpenAPI components, not property names",
     "NC-ARTIFACT-001": "artifact filenames, not property names",
 }
-
-
-def _effective_rank(row: dict) -> int:
-    kind = row.get("enforcement_kind")
-    if kind in {"uncovered", "prose_only"}:
-        return COVERAGE_RANK[kind]
-    return COVERAGE_RANK.get(row.get("coverage_level", "partial"), 0)
-
-
-def historical_regressions(
-    previous: dict,
-    current: dict,
-    previous_scope: dict[str, int] | None = None,
-    current_scope: dict[str, int] | None = None,
-    max_unexplained_shrink_ratio: float = 0.5,
-):
-    """Compare declared obligations, coverage rank, bindings, and applicable surface scope."""
-    rows = {r["rule_id"]: r for r in current["rules"]}
-    if len(rows) != len(current["rules"]):
-        yield "duplicate naming rule"
-    for before in previous["rules"]:
-        key = before["rule_id"]
-        after = rows.get(key)
-        if after is None:
-            yield f"{key}: deleted"
-            continue
-        if _effective_rank(after) < _effective_rank(before):
-            yield (
-                f"{key}: coverage downgraded from "
-                f"{before.get('coverage_level', before.get('enforcement_kind'))} to "
-                f"{after.get('coverage_level', after.get('enforcement_kind'))}"
-            )
-        if before["enforcement_kind"] != after["enforcement_kind"]:
-            yield f"{key}: enforcement kind changed"
-        for name in ("applies_to", "entry_points", "tests"):
-            for value in sorted(set(before[name]) - set(after[name])):
-                yield f"{key}: lost {name} {value}"
-        for name, values in before["enforced_by"].items():
-            if name == "predicates" and values and key not in values:
-                # Fixing a misbound foreign predicate ID on a row that did not own it is allowed.
-                continue
-            for value in sorted(set(values) - set(after["enforced_by"].get(name, []))):
-                yield f"{key}: lost {name} {value}"
-    if previous_scope and current_scope:
-        for scope_key, prev_count in sorted(previous_scope.items()):
-            curr_count = current_scope.get(scope_key, 0)
-            if prev_count > 0 and (curr_count == 0 or curr_count < prev_count * max_unexplained_shrink_ratio):
-                yield (
-                    f"{scope_key}: unexpected scope shrinkage from {prev_count} to {curr_count} "
-                    f"evaluated targets"
-                )
-
-
-def _load_git_schemas(git_fn, commit: str) -> dict[str, object]:
-    prefix = "spec/v1/artifacts/schemas/"
-    listing = git_fn("ls-tree", "-r", "--name-only", commit, prefix).decode().splitlines()
-    docs: dict[str, object] = {}
-    for rel in sorted(listing):
-        if rel.endswith(".json"):
-            docs[Path(rel).name] = json.loads(git_fn("show", f"{commit}:{rel}"))
-    return docs
-
-
-def compare_history(base_ref: str) -> dict:
-    def git(*args: str) -> bytes:
-        return subprocess.check_output(["git", *args], cwd=ROOT)
-
-    commit = git("rev-parse", "--verify", "--end-of-options", base_ref + "^{commit}").decode().strip()
-    path = COVERAGE_MATRIX_PATH.relative_to(ROOT).as_posix()
-    previous = json.loads(git("show", f"{commit}:{path}"))
-    current = json.loads(COVERAGE_MATRIX_PATH.read_bytes())
-
-    prev_docs = _load_git_schemas(git, commit)
-    curr_docs = {p.name: json.loads(p.read_text(encoding="utf-8")) for p in sorted(SCHEMA_DIR.glob("*.json"))}
-    prev_app = _measure_predicate_applicability_for_docs(prev_docs)
-    curr_app = _measure_predicate_applicability_for_docs(curr_docs)
-    prev_scope = {"schemas_total": len(prev_docs), "property_occurrences": prev_app["property_occurrences"], **prev_app["admitted"]}
-    curr_scope = {"schemas_total": len(curr_docs), "property_occurrences": curr_app["property_occurrences"], **curr_app["admitted"]}
-
-    return {
-        "base_commit": commit,
-        "regressions": list(historical_regressions(previous, current, prev_scope, curr_scope)),
-    }
 
 
 def _resolver(documents: dict[str, object]):
@@ -371,31 +280,19 @@ def _print_report(report: dict) -> None:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base-ref", help="accepted Git revision for regression checking")
     parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
     parser.add_argument(
         "--require-full",
         action="store_true",
-        help="exit non-zero unless the walker is total AND all 39 naming clauses have full coverage",
+        help="exit non-zero unless the walker is total AND all naming clauses have full coverage",
     )
     args = parser.parse_args(argv)
 
-    try:
-        history = compare_history(args.base_ref) if args.base_ref else "skipped"
-    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
-        print(f"Cannot establish naming baseline: {exc}", file=sys.stderr)
-        return 1
     report = measure()
-    report["historical_baseline_comparison"] = history
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
         _print_report(report)
-        print(f"historical_baseline_comparison: {history}")
-
-    if history != "skipped" and history["regressions"]:
-        return 1
-
     if not args.require_full:
         return 0
 

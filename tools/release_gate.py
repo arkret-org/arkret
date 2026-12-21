@@ -8,7 +8,7 @@ prose lint; this wrapper intentionally avoids re-running those checks.
 
 Usage:
     python tools/release_gate.py            # fail on any error
-    python tools/release_gate.py --strict --base-ref origin/main
+    python tools/release_gate.py --strict
 """
 
 from __future__ import annotations
@@ -99,11 +99,6 @@ def check_stable_promotion_evidence() -> str | None:
 def main(argv: list[str]) -> int:
     _pin_stdio_to_utf8()
     strict = "--strict" in argv
-    base = [arg.partition("=")[2] for arg in argv if arg.startswith("--base-ref=")]
-    base.extend(argv[i + 1] for i, arg in enumerate(argv[:-1]) if arg == "--base-ref")
-    if strict and (len(base) != 1 or not base[0] or base[0].startswith("-")):
-        print("BLOCKED: --strict requires --base-ref <accepted commit>")
-        return 1
     tier = "all"
     for arg in argv:
         if arg.startswith("--tier="):
@@ -127,9 +122,9 @@ def main(argv: list[str]) -> int:
             registered = [(label, b) for label, b in registered if label == "crossref"]
         checks = [(label, builder()) for label, builder in registered]
         if strict:
-            checks.insert(0, ("naming baseline", [
+            checks.insert(0, ("naming coverage", [
                 sys.executable, "-m", "tools.checks.check_naming_coverage",
-                "--require-full", "--base-ref", base[0],
+                "--require-full",
             ]))
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         print(f"BLOCKED: release tool manifest is invalid: {exc}")

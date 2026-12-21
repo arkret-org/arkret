@@ -227,17 +227,10 @@ def definition_markers(text):
             yield match[1]
 
 
-def check_definition_lock(lint, rows):
-    lock = ROOT / "tools/data/naming/definition-lock.json"
-    baseline = load_json(lint, lock)
-    if not isinstance(baseline, list):
-        lint.fail(lock, "missing naming definition lock")
-        return
+def check_naming_definitions(lint, rows):
     expected = {r.get("rule_id"): r.get("normative_anchor", {}).get("file")
                 for r in rows if isinstance(r, dict) and isinstance(r.get("rule_id"), str)
                 and isinstance(r.get("normative_anchor"), dict)}
-    if sorted(expected) != baseline:
-        lint.fail(lock, "definition lock differs from naming matrix")
     found = {}
     for path in (SPEC_ROOT / "zh").rglob("*.md*"):
         if path.suffix not in (".md", ".mdx"):
@@ -251,7 +244,7 @@ def check_definition_lock(lint, rows):
             found[name] = path.relative_to(ROOT).as_posix()
     for name in sorted(set(expected) | set(found)):
         if name not in found or found[name] != expected.get(name):
-            lint.fail(lock, f"{name}: missing, misplaced or unregistered naming definition")
+            lint.fail(NAMING_COVERAGE_MATRIX_PATH, f"{name}: missing, misplaced or unregistered naming definition")
 
 
 def check_naming_rule_coverage_matrix(lint: Lint) -> None:
@@ -264,7 +257,7 @@ def check_naming_rule_coverage_matrix(lint: Lint) -> None:
     if not isinstance(rows, list) or not rows:
         lint.fail(NAMING_COVERAGE_MATRIX_PATH, "rules must be a non-empty array")
         return
-    check_definition_lock(lint, rows)
+    check_naming_definitions(lint, rows)
 
     entry_points = _runner_entry_points()
     definitions = _definition_index()

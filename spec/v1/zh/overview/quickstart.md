@@ -43,7 +43,7 @@ python -m unittest tools.test_domain_signature_kats
 最后运行完整规范门禁：
 
 ```sh
-python tools/release_gate.py --strict --base-ref origin/main
+python tools/release_gate.py --strict
 ```
 
 通过表示这个 checkout 的契约、引用与工具自测闭合。服务部署的接纳、持久化、跨站和客户端呈现仍须在对应实现中验证，不能用本地规范门禁替代。

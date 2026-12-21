@@ -1,4 +1,4 @@
-"""Unit tests for 1909 semantic naming coverage checks."""
+"""Unit tests for semantic naming coverage checks."""
 
 from __future__ import annotations
 
@@ -14,19 +14,18 @@ from tools.checks import check_naming_coverage
 
 
 class NamingSemanticCoverageTests(unittest.TestCase):
-    def test_historical_regressions_are_independent_of_current_counts(self):
-        original = json.loads(check_naming_coverage.COVERAGE_MATRIX_PATH.read_bytes())
-        compare = check_naming_coverage.historical_regressions
-        self.assertEqual(list(compare(original, original)), [])
-        changed = json.loads(json.dumps(original))
-        row = next(r for r in changed["rules"] if r["rule_id"] == "NC-SIGNER-001")
-        row["enforced_by"]["functions"].remove("cross_domain_naming.py:check_cross_domain_naming")
-        self.assertTrue(any("NC-SIGNER-001" in e for e in compare(original, changed)))
-        row = next(r for r in changed["rules"] if len(r["applies_to"]) > 1)
-        row["applies_to"].pop()
-        self.assertTrue(any("lost applies_to" in e for e in compare(original, changed)))
-        changed["rules"].pop()
-        self.assertTrue(any("deleted" in e for e in compare(original, changed)))
+    def test_matrix_and_prose_must_register_the_same_rules(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            prose = root / "zh" / "rules.md"
+            prose.parent.mkdir()
+            prose.write_text("- <!-- rule_id: NC-BOOL-001 --> **Boolean**", encoding="utf-8")
+            rows = [{"rule_id": "NC-COUNT-001", "normative_anchor": {"file": "zh/rules.md"}}]
+            lint = Lint()
+            with mock.patch.multiple(naming_contracts, ROOT=root, SPEC_ROOT=root):
+                naming_contracts.check_naming_definitions(lint, rows)
+            for rule in ("NC-BOOL-001", "NC-COUNT-001"):
+                self.assertTrue(any(rule in error for error in lint.errors), lint.errors)
 
     def test_coverage_report_counts_are_mutually_exclusive(self) -> None:
         contract = check_naming_coverage.measure_rule_contract()

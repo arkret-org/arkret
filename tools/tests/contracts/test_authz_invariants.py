@@ -1,4 +1,4 @@
-"""Property and invariant tests for 0607 resource-selector and grant-constraint security fixes."""
+"""Resource selector and grant constraint invariants."""
 from __future__ import annotations
 
 import json
@@ -36,7 +36,7 @@ def _derive_evaluation_class(constraint: dict) -> str:
     return "realm_state"
 
 
-class AuthzInvariants0607Test(unittest.TestCase):
+class AuthzInvariantsTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         reg = _registry()

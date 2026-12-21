@@ -1,4 +1,4 @@
-"""Mutation coverage for the shared typed-current closure owned by report 0650."""
+"""Mutation coverage for shared typed-current results."""
 
 from __future__ import annotations
 
@@ -37,7 +37,7 @@ def row_of(document: dict, kind: str) -> dict:
     return next(row for row in rows if row["event_kind"] == kind)
 
 
-class SharedResultClosure0650Test(unittest.TestCase):
+class SharedResultClosureTest(unittest.TestCase):
     def _owner_errors(self, mutate=None) -> list[str]:
         original = owner_gate.load_json
         document = copy.deepcopy(original(owner_gate.Lint(), owner_gate.CONTRACT_REGISTRY))

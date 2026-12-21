@@ -1,4 +1,4 @@
-"""Verification tests for ruling 1414 (NC-DURATION-001 fixed elapsed ms contract)."""
+"""NC-DURATION-001 fixed elapsed millisecond contract."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ def build_schema_registry() -> Registry:
     return registry
 
 
-class DurationContract1414Test(unittest.TestCase):
+class DurationContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.registry = build_schema_registry()
