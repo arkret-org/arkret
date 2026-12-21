@@ -85,7 +85,11 @@ def main() -> int:
         "stale_status", "expired_core", "revoker_account_station_mismatch",
         "revocation_digest_mismatch", "unknown_extension",
     }
-    if set(fixture["negative_cases"]) != expected_negatives:
+    rows = fixture["negative_cases"]
+    if (len(rows) != len(expected_negatives) or {r["case_id"] for r in rows} != expected_negatives
+            or any(r["input"]["base"] not in {"core", "revocation", "status"}
+                   or not r["input"]["mutation"]
+                   or r["expected"] not in {"invalid", "decode_error", "digest_mismatch"} for r in rows)):
         raise SystemExit("HandleClaim negative coverage drifted")
     print("handle claim KAT: core/status/revocation/proof transcripts OK")
     return 0

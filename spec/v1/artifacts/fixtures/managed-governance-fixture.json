@@ -249,21 +249,236 @@
     ]
   },
   "acceptance_cases": [
-    "service_only_install_no_bot",
-    "bot_and_ghost_independent",
-    "default_specific_exception_parent_deny",
-    "review_pending_has_no_effect",
-    "review_bound_target_current_and_once",
-    "public_intent_and_serve_intersection",
-    "parent_service_actor_exact_identity",
-    "creation_only_is_not_business_parent",
-    "terminal_child_no_further_regrant",
-    "parent_revocation_propagates",
-    "scope_a_revoke_scope_b_survives",
-    "shared_parent_quota_siblings",
-    "device_rfc9421_signed_metadata",
-    "device_account_scope_nonce_tampering",
-    "service_key_is_not_device_key",
-    "mls_future_material_and_blob_current_fence"
-  ]
+    {
+      "case_id": "service_only_install_no_bot",
+      "input": {
+        "action": "install",
+        "operation": "ak.self.applet.command.install.v1"
+      },
+      "expected": [
+        "ak.applet.registration",
+        "ak.capability.grant"
+      ]
+    },
+    {
+      "case_id": "bot_and_ghost_independent",
+      "input": {
+        "action": "revoke_role",
+        "active": [
+          "bot",
+          "ghost"
+        ],
+        "revoke": "bot"
+      },
+      "expected": [
+        "ghost"
+      ]
+    },
+    {
+      "case_id": "default_specific_exception_parent_deny",
+      "input": {
+        "action": "policy",
+        "controller": "alice",
+        "operation": "join",
+        "parent_rules": []
+      },
+      "expected": "deny"
+    },
+    {
+      "case_id": "review_pending_has_no_effect",
+      "input": {
+        "action": "vote",
+        "principals": [
+          "alice"
+        ],
+        "attempts": 1
+      },
+      "expected": {
+        "accepted": false,
+        "effects": 0
+      }
+    },
+    {
+      "case_id": "review_bound_target_current_and_once",
+      "input": {
+        "action": "vote",
+        "principals": [
+          "alice",
+          "bob"
+        ],
+        "attempts": 2
+      },
+      "expected": {
+        "accepted": true,
+        "effects": 1
+      }
+    },
+    {
+      "case_id": "public_intent_and_serve_intersection",
+      "input": {
+        "action": "intersect",
+        "intent": [
+          "join",
+          "post"
+        ],
+        "serve": [
+          "join",
+          "read"
+        ]
+      },
+      "expected": [
+        "join"
+      ]
+    },
+    {
+      "case_id": "parent_service_actor_exact_identity",
+      "input": {
+        "action": "lineage",
+        "replace_subject": "bot",
+        "changes": {}
+      },
+      "expected": false
+    },
+    {
+      "case_id": "creation_only_is_not_business_parent",
+      "input": {
+        "action": "lineage",
+        "changes": {
+          "parent_actions": [
+            "ak.applet.bot.provision"
+          ]
+        }
+      },
+      "expected": false
+    },
+    {
+      "case_id": "terminal_child_no_further_regrant",
+      "input": {
+        "action": "lineage",
+        "changes": {
+          "max_child_depth": 1
+        }
+      },
+      "expected": false
+    },
+    {
+      "case_id": "parent_revocation_propagates",
+      "input": {
+        "action": "lineage",
+        "changes": {
+          "parent_active": false
+        }
+      },
+      "expected": false
+    },
+    {
+      "case_id": "scope_a_revoke_scope_b_survives",
+      "input": {
+        "action": "scopes",
+        "active": [
+          false,
+          true
+        ]
+      },
+      "expected": [
+        false,
+        true
+      ]
+    },
+    {
+      "case_id": "shared_parent_quota_siblings",
+      "input": {
+        "action": "quota",
+        "limit": 2,
+        "actors": [
+          "bot_a",
+          "bridge_gateway",
+          "new_bot"
+        ]
+      },
+      "expected": [
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "case_id": "device_rfc9421_signed_metadata",
+      "input": {
+        "action": "verify_device",
+        "mutations": [
+          "none"
+        ]
+      },
+      "expected": [
+        true
+      ]
+    },
+    {
+      "case_id": "device_account_scope_nonce_tampering",
+      "input": {
+        "action": "verify_device",
+        "mutations": [
+          "actor_id",
+          "effective_scope",
+          "nonce"
+        ]
+      },
+      "expected": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case_id": "service_key_is_not_device_key",
+      "input": {
+        "action": "metadata",
+        "extra_member": "service_key"
+      },
+      "expected": false
+    },
+    {
+      "case_id": "mls_future_material_and_blob_current_fence",
+      "input": {
+        "action": "access",
+        "floor": 2,
+        "requests": [
+          [
+            2,
+            true
+          ],
+          [
+            1,
+            true
+          ],
+          [
+            2,
+            false
+          ]
+        ]
+      },
+      "expected": [
+        true,
+        false,
+        false
+      ]
+    }
+  ],
+  "approval_basis": {
+    "candidate": [
+      "exact_signed_candidate",
+      "policy_commit_1",
+      0,
+      3600000
+    ],
+    "now": 900000,
+    "eligible": [
+      "alice",
+      "bob",
+      "requester"
+    ],
+    "timeout_ms": 3600000,
+    "approved_at": 1000
+  }
 }

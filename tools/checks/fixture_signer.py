@@ -56,7 +56,7 @@ def valid(original, a):
 
 def signer(doc, row, compare):
     key = row["case_id"]
-    if (key in doc["negative_cases"]) == (key in doc["positive_flows"]):
+    if (key in doc["negative_case_ids"]) == (key in doc["positive_case_ids"]):
         raise ValueError("unclassified signer input")
     actual = valid(doc["positive_case"], row["input"])
-    return compare({"accepted": actual}, row["expected"]) + compare(actual, key in doc["positive_flows"])
+    return compare({"accepted": actual}, row["expected"]) + compare(actual, key in doc["positive_case_ids"])

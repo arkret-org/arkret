@@ -18,7 +18,8 @@ ART = ROOT / "spec/v1/artifacts"
 
 
 def jcs(value):
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    from tools.generators.lib.reference_json import jcs_text
+    return jcs_text(value)
 
 
 def decode(value):
@@ -161,6 +162,79 @@ class ManagedGovernanceTests(unittest.TestCase):
 
     def validator(self, file, fragment=""):
         return Draft202012Validator({"$ref": "https://arkret.org/v1/schemas/" + file + fragment}, registry=self.registry)
+
+    def test_acceptance_cases(self):
+        rows = self.fixture["acceptance_cases"]
+        self.assertEqual(len({row["case_id"] for row in rows}), 16)
+        self.assertEqual(len(rows), 16)
+        for row in rows:
+            with self.subTest(case_id=row["case_id"]):
+                self.assertEqual(self.observe(row["input"]), row["expected"])
+
+    def observe(self, data):
+        original = self.fixture["lineage"]
+        case = self.fixture["device_request"]
+        match data["action"]:
+            case "install":
+                operation = next(o for o in self.catalog["operation_registry"]["operations"]
+                                 if o["operation_id"] == data["operation"])
+                return operation["durable_effect"]["event_kinds"]
+            case "revoke_role":
+                return [role for role in data["active"] if role != data["revoke"]]
+            case "policy":
+                policy = self.fixture["policy"]
+                return policy_gate([policy, dict(policy, rules=data["parent_rules"])],
+                                   self.fixture["identities"][data["controller"]], data["operation"])
+            case "vote":
+                basis = self.fixture["approval_basis"]
+                admission = ApprovalAdmission()
+                candidate = tuple(basis["candidate"])
+                votes = tuple((candidate, principal, basis["approved_at"]) for principal in data["principals"])
+                accepted = [admission.accept(candidate, votes, policy=candidate[1], now=basis["now"],
+                                             eligible=set(basis["eligible"]), timeout_ms=basis["timeout_ms"])
+                            for _ in range(data["attempts"])]
+                return dict(accepted=all(accepted), effects=admission.effects)
+            case "intersect":
+                return sorted(set(data["intent"]) & set(data["serve"]))
+            case "lineage":
+                state = dict(original, **data["changes"])
+                if "replace_subject" in data:
+                    state["parent_subject"] = self.fixture["identities"][data["replace_subject"]]
+                return lineage_effective(state)
+            case "scopes":
+                return [lineage_effective(dict(original, scope_active=active)) for active in data["active"]]
+            case "quota":
+                remaining = data["limit"]
+                results = []
+                for actor in data["actors"]:
+                    results.append(remaining > 0)
+                    if remaining:
+                        remaining -= 1
+                return results
+            case "metadata":
+                metadata = {**case["metadata"], data["extra_member"]: case["public_key_base64url"]}
+                return self.validator("applet-device-authentication.schema.json").is_valid(metadata)
+            case "verify_device":
+                key = Ed25519PublicKey.from_public_bytes(decode(case["public_key_base64url"]))
+                verified = []
+                for field in data["mutations"]:
+                    message = case["signature_base_utf8"]
+                    if field == "nonce":
+                        message = message.replace(';nonce="', ';nonce="X')
+                    elif field != "none":
+                        metadata = copy.deepcopy(case["metadata"])
+                        del metadata[field]
+                        changed = base64.urlsafe_b64encode(jcs(metadata).encode()).decode().rstrip("=")
+                        message = message.replace(case["components"]["arkret-managed-device"], changed)
+                    try:
+                        key.verify(decode(case["signature_b64u"]), message.encode())
+                        verified.append(True)
+                    except InvalidSignature:
+                        verified.append(False)
+                return verified
+            case "access":
+                return [epoch >= data["floor"] and current for epoch, current in data["requests"]]
+        raise ValueError(data["action"])
 
     def test_closed_policy_and_default_specific_exception_parent_deny(self):
         p = self.fixture["policy"]

@@ -316,13 +316,13 @@ def check_signer_key_historical_coordinate(lint: Lint) -> None:
             lint.fail(FIXTURE, "fixture must close coordinate construction over existing rows and bound self submissions")
         if fixture.get("member_genesis_rule") != MEMBER_GENESIS_RULE:
             lint.fail(FIXTURE, "member Genesis fixture must preserve exact authenticated disclosure, producer verification and unchanged floor")
-        if not MEMBER_GENESIS_NEGATIVES.issubset(set(fixture.get("negative_cases", []))):
+        if not MEMBER_GENESIS_NEGATIVES.issubset(set(fixture.get("negative_case_ids", []))):
             lint.fail(FIXTURE, "member Genesis fixture is missing narrow-source negative cases")
-        if not MEMBER_GENESIS_FLOWS.issubset(set(fixture.get("positive_flows", []))):
+        if not MEMBER_GENESIS_FLOWS.issubset(set(fixture.get("positive_case_ids", []))):
             lint.fail(FIXTURE, "member Genesis fixture is missing late-join and unchanged-floor flows")
         if fixture.get("self_submission_rule") != SELF_SUBMISSION_RULE:
             lint.fail(FIXTURE, "self submission fixture must preserve exact binding, immutable authorization and restricted PCR rules")
-        if not SELF_SUBMISSION_FLOWS.issubset(set(fixture.get("positive_flows", []))):
+        if not SELF_SUBMISSION_FLOWS.issubset(set(fixture.get("positive_case_ids", []))):
             lint.fail(FIXTURE, "fixture is missing self submission authorization and no-scan flows")
         positive = fixture.get("positive_case")
         selector_ref = positive.get("selector", {}).get("committed_event_ref") if isinstance(positive, dict) else None
@@ -341,10 +341,10 @@ def check_signer_key_historical_coordinate(lint: Lint) -> None:
                 lint.fail(FIXTURE, "historical selector permitted repeated target stream")
         if not isinstance(selector_ref, dict) or not isinstance(authorization_ref, dict) or selector_ref == authorization_ref or dict(selector_ref, stream_ref=positive.get("request_stream_ref")) == authorization_ref:
             lint.fail(FIXTURE, "fixture must prove independent unequal target and authorization refs are valid")
-        negatives = set(fixture.get("negative_cases", []))
+        negatives = set(fixture.get("negative_case_ids", []))
         if not NEGATIVE_CASES.issubset(negatives):
             lint.fail(FIXTURE, "fixture is missing historical coordinate negative cases")
-        positive_flows = set(fixture.get("positive_flows", []))
+        positive_flows = set(fixture.get("positive_case_ids", []))
         if not {
             "single_agent_reply_resolves_without_later_account_frame",
             "changed_product_projection_still_resolves_historical_signer",

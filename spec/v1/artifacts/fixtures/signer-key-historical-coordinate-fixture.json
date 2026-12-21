@@ -84,7 +84,7 @@
       "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
     }
   },
-  "positive_flows": [
+  "positive_case_ids": [
     "verified_account_subscribe_row_builds_durable_index",
     "verified_per_stream_scan_row_builds_durable_index",
     "restart_restores_full_coordinate_index",
@@ -101,7 +101,7 @@
     "exact_genesis_verification_preserves_empty_pre_join_scan_and_current_head",
     "late_join_member_verifies_exact_genesis_without_ordinary_scan_row"
   ],
-  "negative_cases": [
+  "negative_case_ids": [
     "historical_selector_uses_bare_event_id",
     "historical_selector_missing_committed_event_ref",
     "current_selector_carries_committed_event_ref",

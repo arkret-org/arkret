@@ -134,13 +134,69 @@
     "proof_purpose": "issuer_attestation"
   },
   "negative_cases": [
-    "bare_core_hash",
-    "omitted_nullable_audience",
-    "swapped_proof_role",
-    "stale_status",
-    "expired_core",
-    "revoker_account_station_mismatch",
-    "revocation_digest_mismatch",
-    "unknown_extension"
+    {
+      "case_id": "bare_core_hash",
+      "input": {
+        "base": "core",
+        "mutation": "omit_domain"
+      },
+      "expected": "digest_mismatch"
+    },
+    {
+      "case_id": "omitted_nullable_audience",
+      "input": {
+        "base": "core",
+        "mutation": "remove_audience"
+      },
+      "expected": "decode_error"
+    },
+    {
+      "case_id": "swapped_proof_role",
+      "input": {
+        "base": "core",
+        "mutation": "first_proof_as_holder_acceptance"
+      },
+      "expected": "invalid"
+    },
+    {
+      "case_id": "stale_status",
+      "input": {
+        "base": "status",
+        "mutation": "resolve_at_cache_expires_at"
+      },
+      "expected": "invalid"
+    },
+    {
+      "case_id": "expired_core",
+      "input": {
+        "base": "status",
+        "mutation": "resolve_at_claim_expires_at"
+      },
+      "expected": "invalid"
+    },
+    {
+      "case_id": "revoker_account_station_mismatch",
+      "input": {
+        "base": "revocation",
+        "mutation": "substitute_revoker_station_and_rebind_digests"
+      },
+      "expected": "invalid"
+    },
+    {
+      "case_id": "revocation_digest_mismatch",
+      "input": {
+        "base": "revocation",
+        "mutation": "zero_proof_digest_and_rebind_status"
+      },
+      "expected": "invalid"
+    },
+    {
+      "case_id": "unknown_extension",
+      "input": {
+        "base": "status",
+        "mutation": "add_unknown_extension"
+      },
+      "expected": "decode_error"
+    }
   ]
 }

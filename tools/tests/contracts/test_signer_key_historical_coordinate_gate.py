@@ -114,12 +114,12 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
     def test_member_genesis_refusals_and_preserved_floor_are_required(self) -> None:
         for case in sorted(gate.MEMBER_GENESIS_NEGATIVES):
             def mutate(docs, case=case):
-                docs[gate.FIXTURE.resolve()]["negative_cases"].remove(case)
+                docs[gate.FIXTURE.resolve()]["negative_case_ids"].remove(case)
             with self.subTest(case=case):
                 self.assert_red(mutate, "member Genesis fixture is missing")
         for flow in sorted(gate.MEMBER_GENESIS_FLOWS):
             def mutate(docs, flow=flow):
-                docs[gate.FIXTURE.resolve()]["positive_flows"].remove(flow)
+                docs[gate.FIXTURE.resolve()]["positive_case_ids"].remove(flow)
             with self.subTest(flow=flow):
                 self.assert_red(mutate, "unchanged-floor flows")
 
@@ -246,7 +246,7 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
         self.assert_red(allow_fallback, "current-query fallback")
 
         def drop_rejection(docs):
-            docs[gate.FIXTURE.resolve()]["negative_cases"].remove("bare_event_id_downgraded_to_current_query")
+            docs[gate.FIXTURE.resolve()]["negative_case_ids"].remove("bare_event_id_downgraded_to_current_query")
         self.assert_red(drop_rejection, "negative cases")
 
         def substitute_current(docs):
@@ -323,7 +323,7 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
 
     def test_fixture_rejects_projection_fabrication(self) -> None:
         def mutate(docs: dict) -> None:
-            docs[gate.FIXTURE.resolve()]["negative_cases"].remove("current_projection_nested_event_used_as_coordinate")
+            docs[gate.FIXTURE.resolve()]["negative_case_ids"].remove("current_projection_nested_event_used_as_coordinate")
 
         self.assert_red(mutate, "negative cases")
 
@@ -335,7 +335,7 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
 
     def test_fixture_requires_query_despite_product_changes(self) -> None:
         def mutate(docs: dict) -> None:
-            docs[gate.FIXTURE.resolve()]["positive_flows"].remove(
+            docs[gate.FIXTURE.resolve()]["positive_case_ids"].remove(
                 "changed_product_projection_still_resolves_historical_signer"
             )
 
@@ -343,7 +343,7 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
 
     def test_fixture_rejects_waiting_for_reload(self) -> None:
         def mutate(docs: dict) -> None:
-            docs[gate.FIXTURE.resolve()]["negative_cases"].remove(
+            docs[gate.FIXTURE.resolve()]["negative_case_ids"].remove(
                 "agent_reply_waits_for_unrelated_account_frame_or_reload"
             )
 
@@ -395,14 +395,14 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
                 continue
             with self.subTest(case=case):
                 def mutate(docs, case=case):
-                    docs[gate.FIXTURE.resolve()]["negative_cases"].remove(case)
+                    docs[gate.FIXTURE.resolve()]["negative_case_ids"].remove(case)
                 self.assert_red(mutate, "negative cases")
 
     def test_self_submission_positive_flows_are_required(self) -> None:
         for flow in sorted(gate.SELF_SUBMISSION_FLOWS):
             with self.subTest(flow=flow):
                 def mutate(docs, flow=flow):
-                    docs[gate.FIXTURE.resolve()]["positive_flows"].remove(flow)
+                    docs[gate.FIXTURE.resolve()]["positive_case_ids"].remove(flow)
                 self.assert_red(mutate, "no-scan flows")
 
     def test_runner_invokes_gate(self) -> None:
