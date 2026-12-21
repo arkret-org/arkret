@@ -88,8 +88,7 @@ GET /_arkret/open/mimi/provider-directory
 directory 文档由 [`mimi-interop.schema.json#/$defs/provider_directory`](../../artifacts/schemas/mimi-interop.schema.json)
 定义：安全核心（`schema`、`service_id`、`proof`）与完整能力声明（`endpoints` /
 `features` / `mls_cipher_suites` / `content_profiles` / `room_policy_components`，均
-`minItems: 1`、排序去重）全部必备。`proof` 是共享闭合 detached-JWS
-（[`event-envelope.schema.json#/$defs/proof`](../../artifacts/schemas/event-envelope.schema.json)），
+`minItems: 1`、排序去重）全部必备。`proof` 使用共享闭合结构，按 [编码规则](../conformance/encoding.md) 和本族登记的 Ed25519 算法，在 `signature` 中携带对 JCS binding object 的 64 字节签名（无填充 Base64URL），不得携带 `jws`（[`event-envelope.schema.json#/$defs/proof`](../../artifacts/schemas/event-envelope.schema.json)），
 签名主体是 `service_id` 控制的 verification method；dev 摘要或任何可由公开输入复算的值不是签名。
 
 **精确（非"至少"）unsigned projection**。`proof.payload_digest` 是下列闭合对象的
@@ -150,7 +149,9 @@ controller 与 `service_id` 不同、unknown extension 试图改变路由、过�
 
 ## 4. Room Binding
 
-`CurrentMimiRoomBinding` 是 `current-state.schema.json#/$defs/current_mimi_room_binding` 的完整强类型：依次包含闭合 `selector: {kind: "mimi_room_binding", mimi_room_uri}`、`source_stream_ref`、`revision`、`value`。`source_stream_ref` MUST 来自精确覆盖该绑定 source Event 的已接受 StreamCommit，并与该 Commit 的 `realm_id`、`commit_id`、`stream_position` 一致；其 stream 的 Realm MUST 等于 `value.binding_scope.realm_id`；stream kind 沿用已接受 Commit 的真实值，不能从“控制面”术语推导为 Realm Actor 专用的 `realm_control` stream。selector URI MUST 等于 payload URI。缺失 covering Commit 或不匹配的坐标 MUST 拒绝，不能由 room URI、缓存或当前 head 猜测来源。facade 的 payload 投影不是完整 Current，也不得另保留三字段同名兼容类型。
+按 [同步规则](../sync/client-sync.md) 和 `current-state.schema.json#/$defs/current_mimi_room_binding`，`CurrentMimiRoomBinding` 行仅包含闭合 `selector: {kind: "mimi_room_binding", mimi_room_uri}`、`revision` 和 `value`。房间 URI MUST 等于已接纳 Event 的 payload URI，在线路上只由 selector 携带。还原领域值时从 selector 取回该 URI。
+
+来源流按具名读取合同的认证外层坐标或状态族的固定来源规则确定，行内不得携带 `source_stream_ref`。来源流和 `revision.commit_id`、`revision.stream_position` MUST 对应精确覆盖该绑定 Event 的同一已接纳 StreamCommit。流所属 Realm MUST 等于 `value.binding_scope.realm_id`，流类型沿用该 Commit 的真实值，不能从“控制面”术语推导为 Realm Actor 专用的 `realm_control` 流。缺失覆盖该 Event 的 Commit 或坐标不匹配时 MUST 拒绝，不得由房间 URI、缓存或当前 head 猜测来源。facade 的 payload 投影不能替代完整 Current。
 
 允许被导出为 MIMI room 的 Arkret 对象 MUST 有写入 `mimi_room_binding` current state 的 state-changing Event registered projection。对应 Event kind 为 `ak.mimi.room_binding`；current state subject 是 `payload.mimi_room_uri`，registry 中的 `state_selector.kind` 为 `uri`。
 
