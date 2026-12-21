@@ -23,8 +23,7 @@ directions, that
   ``expected`` -- so an empty case is not a pass;
 * the carrier declares a runner, and a ``named_suite`` runner declares a
   tool-neutral ``ak.suite.*.v1`` entrypoint, so an unloadable suite is not a pass;
-* every decision point in the contract is reached by at least one case, unless it
-  is recorded in the shrink-only ``decision_point_case_ratchet``.
+* every decision point in the contract is reached by at least one case.
 
 What the check deliberately does not do is read the requirement sentence or the
 case body for meaning. A case whose ``expected`` asserts the wrong thing in
@@ -126,21 +125,6 @@ def check_sdk_decision_point_cases(lint: Lint) -> None:
             "sdk_conformance_contract.decision_point_case_rule must state what a fixture case has "
             "to carry for a decision point to count as reached",
         )
-    ratchet_rule = contract.get("decision_point_case_ratchet_rule")
-    if not isinstance(ratchet_rule, str) or not ratchet_rule.strip():
-        lint.fail(
-            _contract_path(),
-            "sdk_conformance_contract.decision_point_case_ratchet_rule must state that the list "
-            "only shrinks and what a row means",
-        )
-    ceiling_rule = contract.get("decision_point_case_ratchet_ceiling_rule")
-    if not isinstance(ceiling_rule, str) or not ceiling_rule.strip():
-        lint.fail(
-            _contract_path(),
-            "sdk_conformance_contract.decision_point_case_ratchet_ceiling_rule must state what "
-            "the frozen baseline is and what widening it costs",
-        )
-
     # Only active rows route a decision point to a carrier. A vector that
     # leaves the active set stops carrying anything, so a clause still leaning
     # on it goes red here instead of staying green on a row the conformance
@@ -188,79 +172,6 @@ def check_sdk_decision_point_cases(lint: Lint) -> None:
                     if isinstance(entry, str) and entry in expanded:
                         carriers |= _fixture_carriers(vectors[entry])
             allowed_carriers[key] = carriers
-
-    # "Only shrinks" is not something prose can enforce: a list cannot tell a
-    # removed row from a newly added one. The ceiling is the controlled baseline
-    # that can -- the frozen set of pairs the ratchet was ever allowed to hold.
-    # Widening it is possible and deliberately expensive, because the ceiling
-    # lives inside sdk_conformance_contract, so editing it moves contract_digest
-    # and invalidates the signed claim fixture.
-    ceiling = contract.get("decision_point_case_ratchet_ceiling")
-    ceiling_keys: set[tuple[str, str]] = set()
-    if not isinstance(ceiling, list):
-        lint.fail(
-            _contract_path(),
-            "decision_point_case_ratchet_ceiling must be a list, even when it is empty",
-        )
-    else:
-        for index, entry in enumerate(ceiling):
-            where = f"decision_point_case_ratchet_ceiling[{index}]"
-            if not isinstance(entry, dict):
-                lint.fail(_contract_path(), f"{where} must be an object")
-                continue
-            clause_id = entry.get("clause_id")
-            point_id = entry.get("decision_point_id")
-            if not isinstance(clause_id, str) or not isinstance(point_id, str):
-                lint.fail(
-                    _contract_path(),
-                    f"{where} must name a clause_id and a decision_point_id",
-                )
-                continue
-            if (clause_id, point_id) in ceiling_keys:
-                lint.fail(_contract_path(), f"{where} duplicates {clause_id}/{point_id}")
-            ceiling_keys.add((clause_id, point_id))
-
-    ratchet = contract.get("decision_point_case_ratchet")
-    if not isinstance(ratchet, list):
-        lint.fail(_contract_path(), "decision_point_case_ratchet must be a list")
-        ratchet = []
-    ratchet_keys: set[tuple[str, str]] = set()
-    for index, entry in enumerate(ratchet):
-        where = f"decision_point_case_ratchet[{index}]"
-        if not isinstance(entry, dict):
-            lint.fail(_contract_path(), f"{where} must be an object")
-            continue
-        clause_id = entry.get("clause_id")
-        point_id = entry.get("decision_point_id")
-        if not isinstance(clause_id, str) or not isinstance(point_id, str):
-            lint.fail(
-                _contract_path(),
-                f"{where} must name a clause_id and a decision_point_id",
-            )
-            continue
-        key = (clause_id, point_id)
-        if key in ratchet_keys:
-            lint.fail(_contract_path(), f"{where} duplicates {clause_id}/{point_id}")
-        ratchet_keys.add(key)
-        owner = entry.get("owner_report")
-        if not isinstance(owner, str) or len(owner.strip()) < MIN_OWNER_REPORT_LENGTH:
-            lint.fail(
-                _contract_path(),
-                f"{where} must name the report that owns the gap",
-            )
-        if key not in declared_points:
-            lint.fail(
-                _contract_path(),
-                f"{where} lists {clause_id}/{point_id}, which the contract no longer declares; "
-                f"the ratchet only shrinks",
-            )
-        if isinstance(ceiling, list) and key not in ceiling_keys:
-            lint.fail(
-                _contract_path(),
-                f"{where} adds {clause_id}/{point_id}, which the frozen "
-                f"decision_point_case_ratchet_ceiling does not contain; the ratchet only shrinks, "
-                f"so a new gap needs the ceiling widened and the claim re-signed, not one more row",
-            )
 
     covered: set[tuple[str, str]] = set()
     case_index: dict[tuple[str, str], dict[str, Any]] = {}
@@ -391,20 +302,5 @@ def check_sdk_decision_point_cases(lint: Lint) -> None:
             resolve=resolve_required_ref,
         )
 
-    for clause_id, point_id in sorted(declared_points):
-        key = (clause_id, point_id)
-        if key in covered:
-            if key in ratchet_keys:
-                lint.fail(
-                    _contract_path(),
-                    f"decision_point_case_ratchet still lists {clause_id}/{point_id}, which now "
-                    f"has a fixture case; the ratchet only shrinks",
-                )
-            continue
-        if key in ratchet_keys:
-            continue
-        lint.fail(
-            _contract_path(),
-            f"{clause_id}.{point_id} is reached by no fixture case and "
-            f"decision_point_case_ratchet does not record it",
-        )
+    for clause_id, point_id in sorted(declared_points - covered):
+        lint.fail(_contract_path(), f"{clause_id}.{point_id} is reached by no fixture case")

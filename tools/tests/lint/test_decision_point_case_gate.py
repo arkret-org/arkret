@@ -1,14 +1,6 @@
 """Tests for the SDK decision-point-to-fixture-case reachability gate.
 
-Report 1955 found five conformance vectors that existed only in the prose and the
-registry: clauses named them as evidence, and no fixture under
-``artifacts/fixtures/`` carried a single byte of them. Closing that produced a
-carrier for each vector, but a carrier is a file, and a file proves nothing about
-whether the obligation is observed inside it. ``check_sdk_decision_point_cases``
-is the gate for the last two hops, so every test here removes exactly one link in
-``clause -> decision point -> active vector -> carrier -> case -> runner`` and
-asserts the gate turns red. A gate nobody can make fail is indistinguishable from
-no gate.
+Each mutation breaks one link from a declared decision point to a runnable case.
 
 The probe tree is deliberately tiny: one clause, two decision points, one vector,
 one carrier. That keeps each mutation about one link rather than about the shape
@@ -37,11 +29,8 @@ CARRIER = "probe-carrier-fixture.json"
 OTHER = "probe-unrelated-fixture.json"
 FIRST = "the_request_is_refused_before_any_write"
 SECOND = "the_refusal_leaves_no_partial_state"
-OWNER = "arkret-work/tasks/spec-open/probe-report.md"
 
 RULE = "a case names the decision point it observes and carries a non-empty expected result"
-RATCHET_RULE = "the list only shrinks; a row names a pair no case reaches yet"
-CEILING_RULE = "the frozen set of pairs the ratchet was ever allowed to hold"
 
 
 def vector_registry() -> dict:
@@ -64,16 +53,6 @@ def contract() -> dict:
         "sdk_conformance_contract": {
             "contract_version": "1",
             "decision_point_case_rule": RULE,
-            "decision_point_case_ratchet_rule": RATCHET_RULE,
-            "decision_point_case_ratchet": [],
-            "decision_point_case_ratchet_ceiling_rule": CEILING_RULE,
-            # Wide enough that the ratchet tests below exercise the rule each is
-            # named for; the ceiling itself gets its own tests.
-            "decision_point_case_ratchet_ceiling": [
-                {"clause_id": CLAUSE, "decision_point_id": FIRST},
-                {"clause_id": CLAUSE, "decision_point_id": SECOND},
-                {"clause_id": CLAUSE, "decision_point_id": "a_point_that_was_renamed_away"},
-            ],
             "clauses": [
                 {
                     "clause_id": CLAUSE,
@@ -125,10 +104,6 @@ def unrelated() -> dict:
         "runner": {"kind": "inline_cases"},
         "cases": [{"case_id": "something_else", "expected": {"ok": True}}],
     }
-
-
-def ratchet_row(point: str = FIRST) -> dict:
-    return {"clause_id": CLAUSE, "decision_point_id": point, "owner_report": OWNER}
 
 
 def contract_with_required_cases() -> dict:
@@ -317,103 +292,6 @@ class DecisionPointCaseGateTest(unittest.TestCase):
         errors = self.run_gate(fixtures={CARRIER: body})
         self.assertRedWith(errors, "ak.suite.*.v1 entrypoint")
 
-    # -------------------------------------------------------------- the ratchet
-
-    def test_an_unreached_point_outside_the_ratchet_turns_the_gate_red(self) -> None:
-        body = carrier()
-        body["cases"] = [body["cases"][0]]
-        errors = self.run_gate(fixtures={CARRIER: body})
-        self.assertRedWith(errors, "decision_point_case_ratchet does not record it")
-
-    def test_an_unreached_point_inside_the_ratchet_passes(self) -> None:
-        body = carrier()
-        body["cases"] = [body["cases"][0]]
-        document = contract()
-        document["sdk_conformance_contract"]["decision_point_case_ratchet"] = [
-            ratchet_row(SECOND)
-        ]
-        self.assertEqual(
-            self.run_gate(contract_document=document, fixtures={CARRIER: body}), []
-        )
-
-    def test_a_ratchet_row_for_a_point_that_now_has_a_case_turns_the_gate_red(self) -> None:
-        document = contract()
-        document["sdk_conformance_contract"]["decision_point_case_ratchet"] = [
-            ratchet_row(SECOND)
-        ]
-        errors = self.run_gate(contract_document=document)
-        self.assertRedWith(errors, "which now has a fixture case")
-
-    def test_a_ratchet_row_the_contract_no_longer_declares_turns_the_gate_red(self) -> None:
-        document = contract()
-        document["sdk_conformance_contract"]["decision_point_case_ratchet"] = [
-            ratchet_row("a_point_that_was_renamed_away")
-        ]
-        errors = self.run_gate(contract_document=document)
-        self.assertRedWith(errors, "no longer declares")
-
-    def test_a_ratchet_row_without_an_owner_report_turns_the_gate_red(self) -> None:
-        body = carrier()
-        body["cases"] = [body["cases"][0]]
-        document = contract()
-        row = ratchet_row(SECOND)
-        del row["owner_report"]
-        document["sdk_conformance_contract"]["decision_point_case_ratchet"] = [row]
-        errors = self.run_gate(contract_document=document, fixtures={CARRIER: body})
-        self.assertRedWith(errors, "must name the report that owns the gap")
-
-    def test_a_duplicate_ratchet_row_turns_the_gate_red(self) -> None:
-        body = carrier()
-        body["cases"] = [body["cases"][0]]
-        document = contract()
-        document["sdk_conformance_contract"]["decision_point_case_ratchet"] = [
-            ratchet_row(SECOND),
-            ratchet_row(SECOND),
-        ]
-        errors = self.run_gate(contract_document=document, fixtures={CARRIER: body})
-        self.assertRedWith(errors, "duplicates")
-
-    # ------------------------------------------------------- the frozen ceiling
-
-    def test_a_ratchet_row_outside_the_frozen_ceiling_turns_the_gate_red(self) -> None:
-        # The prose says the list only shrinks; this is what makes that a check
-        # rather than a promise. A decision point that newly loses its case
-        # cannot be silenced by writing one more row, because the row is not in
-        # the baseline.
-        body = carrier()
-        body["cases"] = [body["cases"][0]]
-        document = contract()
-        document["sdk_conformance_contract"]["decision_point_case_ratchet_ceiling"] = []
-        document["sdk_conformance_contract"]["decision_point_case_ratchet"] = [
-            ratchet_row(SECOND)
-        ]
-        errors = self.run_gate(contract_document=document, fixtures={CARRIER: body})
-        self.assertRedWith(errors, "the frozen decision_point_case_ratchet_ceiling does not contain")
-
-    def test_emptying_the_ratchet_below_the_ceiling_passes(self) -> None:
-        # Shrinking is the whole point: a ceiling entry with no ratchet row is
-        # a closed gap, not a violation.
-        self.assertEqual(self.run_gate(), [])
-
-    def test_dropping_the_ceiling_turns_the_gate_red(self) -> None:
-        document = contract()
-        del document["sdk_conformance_contract"]["decision_point_case_ratchet_ceiling"]
-        errors = self.run_gate(contract_document=document)
-        self.assertRedWith(errors, "decision_point_case_ratchet_ceiling must be a list")
-
-    def test_dropping_the_ceiling_rule_turns_the_gate_red(self) -> None:
-        document = contract()
-        del document["sdk_conformance_contract"]["decision_point_case_ratchet_ceiling_rule"]
-        errors = self.run_gate(contract_document=document)
-        self.assertRedWith(errors, "decision_point_case_ratchet_ceiling_rule must state")
-
-    def test_a_duplicate_ceiling_row_turns_the_gate_red(self) -> None:
-        document = contract()
-        ceiling = document["sdk_conformance_contract"]["decision_point_case_ratchet_ceiling"]
-        ceiling.append(dict(ceiling[0]))
-        errors = self.run_gate(contract_document=document)
-        self.assertRedWith(errors, "duplicates")
-
     # ------------------------------------------------------------- the rule text
 
     def test_dropping_the_case_rule_turns_the_gate_red(self) -> None:
@@ -421,12 +299,6 @@ class DecisionPointCaseGateTest(unittest.TestCase):
         del document["sdk_conformance_contract"]["decision_point_case_rule"]
         errors = self.run_gate(contract_document=document)
         self.assertRedWith(errors, "decision_point_case_rule must state")
-
-    def test_dropping_the_ratchet_rule_turns_the_gate_red(self) -> None:
-        document = contract()
-        del document["sdk_conformance_contract"]["decision_point_case_ratchet_rule"]
-        errors = self.run_gate(contract_document=document)
-        self.assertRedWith(errors, "decision_point_case_ratchet_rule must state")
 
     # ------------------------------------------ conjunctive required case refs
 

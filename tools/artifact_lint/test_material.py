@@ -730,72 +730,9 @@ def check_sdk_clause_vector_evidence(lint: Lint) -> None:
         if isinstance(entry, dict) and isinstance(entry.get("vector_id"), str)
     }
 
-    for key in (
-        "vector_evidence_rule",
-        "vector_evidence_carrier_ratchet_rule",
-        "vector_evidence_carrier_ratchet_ceiling_rule",
-    ):
-        if not isinstance(contract.get(key), str) or not contract[key].strip():
-            lint.fail(_contract_path(), f"sdk_conformance_contract.{key} must state the rule")
-
-    # The ratchet prose says the list only shrinks, but prose cannot tell a
-    # removed row from a newly added one. The ceiling is the controlled
-    # baseline that can: it is the frozen set of pairs the ratchet was ever
-    # allowed to hold, so a new gap cannot be made to disappear by writing one
-    # more row with a plausible owner. Widening it is possible and deliberately
-    # expensive -- the ceiling is inside sdk_conformance_contract, so editing it
-    # moves contract_digest and invalidates the signed claim fixture.
-    ceiling = contract.get("vector_evidence_carrier_ratchet_ceiling")
-    ceiling_pairs: set[tuple[str, str]] = set()
-    if not isinstance(ceiling, list):
-        lint.fail(
-            _contract_path(),
-            "vector_evidence_carrier_ratchet_ceiling must be a list, even when it is empty",
-        )
-    else:
-        for index, entry in enumerate(ceiling):
-            where = f"vector_evidence_carrier_ratchet_ceiling[{index}]"
-            if not isinstance(entry, dict):
-                lint.fail(_contract_path(), f"{where} must be an object")
-                continue
-            pair = (entry.get("clause_id"), entry.get("vector_id"))
-            if not isinstance(pair[0], str) or not isinstance(pair[1], str):
-                lint.fail(_contract_path(), f"{where} must name a clause_id and a vector_id")
-                continue
-            if pair in ceiling_pairs:
-                lint.fail(_contract_path(), f"{where} duplicates {pair[0]}/{pair[1]}")
-            ceiling_pairs.add(pair)  # type: ignore[arg-type]
-
-    ratchet = contract.get("vector_evidence_carrier_ratchet")
-    if not isinstance(ratchet, list):
-        lint.fail(_contract_path(), "vector_evidence_carrier_ratchet must be a list")
-        ratchet = []
-    ratchet_pairs: set[tuple[str, str]] = set()
-    for index, entry in enumerate(ratchet):
-        where = f"vector_evidence_carrier_ratchet[{index}]"
-        if not isinstance(entry, dict):
-            lint.fail(_contract_path(), f"{where} must be an object")
-            continue
-        pair = (entry.get("clause_id"), entry.get("vector_id"))
-        if not isinstance(pair[0], str) or not isinstance(pair[1], str):
-            lint.fail(_contract_path(), f"{where} must name a clause_id and a vector_id")
-            continue
-        if pair in ratchet_pairs:
-            lint.fail(_contract_path(), f"{where} duplicates {pair[0]}/{pair[1]}")
-        ratchet_pairs.add(pair)  # type: ignore[arg-type]
-        owner = entry.get("owner_report")
-        if not isinstance(owner, str) or not owner.strip():
-            lint.fail(_contract_path(), f"{where} must name the report that owns the gap")
-        if isinstance(ceiling, list) and pair not in ceiling_pairs:
-            lint.fail(
-                _contract_path(),
-                f"{where} adds {pair[0]}/{pair[1]}, which the frozen "
-                f"vector_evidence_carrier_ratchet_ceiling does not contain; the ratchet only "
-                f"shrinks, so a new gap needs the ceiling widened and the claim re-signed, not "
-                f"one more row",
-            )
-
-    used_ratchet_pairs: set[tuple[str, str]] = set()
+    rule = contract.get("vector_evidence_rule")
+    if not isinstance(rule, str) or not rule.strip():
+        lint.fail(_contract_path(), "sdk_conformance_contract.vector_evidence_rule must state the rule")
 
     clauses = contract.get("clauses")
     if not isinstance(clauses, list) or not clauses:
@@ -883,14 +820,7 @@ def check_sdk_clause_vector_evidence(lint: Lint) -> None:
                     f"{clause_id} names {vector_id}, which declares no source_refs",
                 )
             carriers = _fixture_carriers(vector)
-            pair = (clause_id, vector_id)
             if carriers:
-                if pair in ratchet_pairs:
-                    lint.fail(
-                        _contract_path(),
-                        f"vector_evidence_carrier_ratchet still lists {clause_id}/{vector_id}, "
-                        f"which now has a fixture carrier; the ratchet only shrinks",
-                    )
                 for name in sorted(carriers):
                     fixture_path = _fixtures_dir() / name
                     if not fixture_path.is_file():
@@ -905,14 +835,8 @@ def check_sdk_clause_vector_evidence(lint: Lint) -> None:
                             _contract_path(),
                             f"{clause_id} names {vector_id}, whose carrier {name} declares no runner",
                         )
-            elif pair in ratchet_pairs:
-                used_ratchet_pairs.add(pair)
             else:
-                lint.fail(
-                    _contract_path(),
-                    f"{clause_id} names {vector_id}, which no fixture carries and which "
-                    f"vector_evidence_carrier_ratchet does not record",
-                )
+                lint.fail(_contract_path(), f"{clause_id} names {vector_id}, which no fixture carries")
 
         points = evidence.get("decision_points")
         if not isinstance(points, list) or not points:
@@ -952,14 +876,6 @@ def check_sdk_clause_vector_evidence(lint: Lint) -> None:
                         f"{where}.vectors names {entry}, which is outside the clause's "
                         f"expanded vector set",
                     )
-
-    stale = sorted(ratchet_pairs - used_ratchet_pairs)
-    for clause_id, vector_id in stale:
-        lint.fail(
-            _contract_path(),
-            f"vector_evidence_carrier_ratchet lists {clause_id}/{vector_id}, which no clause "
-            f"mapping reaches; the ratchet only shrinks",
-        )
 
 
 # ----------------------------------------------------------------------

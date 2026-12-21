@@ -1012,7 +1012,7 @@ Conformance 面此前全部以部署形态 profile 为单位（`profile_requirem
 
 多个用例共同证明一个判定点时，`required_case_refs` 必须完整列出所有 `(fixture_ref, case_id)`，每个用例都必须有相应覆盖标签、预期和执行器。缺任一项即不成立。单用例已充分时可省略这个合取列表。
 
-尚无 case 的判定点 MUST 逐条登记进 `decision_point_case_ratchet`，每行携带 owner 报告；登记使门禁放行，但只表示该缺口已被点名，MUST NOT 被当作已闭合。ratchet 只减不增：已有 case 的行、契约不再声明的行，以及 `decision_point_case_ratchet_ceiling` 未冻结的新行，门禁 MUST 报红。ceiling 是该 ratchet 曾被允许持有的冻结集合，位于 `sdk_conformance_contract` 内，故扩大它会改变 `contract_digest` 并使既有签名 claim 失效。`vector_evidence_carrier_ratchet` 与其 ceiling 同理，当前均为空：任何条款都 MUST NOT 在无 fixture 承载的向量上接受 `vector_result`。
+每个条款引用的向量（包括通配符展开后的每个成员）MUST 由声明了 runner 的 fixture 承载。每个判定点 MUST 至少由一个符合上述条件的 case 覆盖。任一向量缺少承载或任一判定点缺少 case 时，门禁 MUST 失败。
 
 门禁只证明 `clause → decision point → active vector → 承载 fixture → case → runner` 这条链可解析，**不读 `requirement` 句子、也不读 case 正文的含义**；一条 `expected` 断言错了东西的 case 照样能让门禁变绿。case 是否真的观测了该义务 MUST 在登记与变更时经人工复核，门禁绿 MUST NOT 被作为语义已覆盖的证据。
 

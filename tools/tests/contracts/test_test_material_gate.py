@@ -1,15 +1,6 @@
 """Tests for the test-material, SDK clause evidence and claim binding gates.
 
-Report 0230 found `AK-SDK-014` asserting a MUST whose entire existence was its
-own table row: the truth source pointed at a section that never existed, no
-vector covered it, and `conformance-profiles.json` nevertheless graded it V and
-demanded a `vector_result`. Landing it produced three artifacts that only mean
-something if they can be made to fail: a registry of published signing material,
-a clause-to-vector evidence mapping, and a claim whose signature and contract
-digest are recomputable.
-
-Each test removes exactly one guarantee and asserts the gate turns red, because
-a gate nobody can make fail is indistinguishable from no gate.
+Each mutation breaks a registry, vector mapping, or signed claim invariant.
 """
 
 from __future__ import annotations
@@ -159,17 +150,6 @@ def contract_body() -> dict:
         "evidence_coverage_semantics": "acceptable_set",
         "contract_digest_computation": "sha256 over the JCS bytes of this contract object.",
         "vector_evidence_rule": "every vector_result clause carries vector_evidence",
-        "vector_evidence_carrier_ratchet_rule": "the ratchet only shrinks",
-        "vector_evidence_carrier_ratchet": [],
-        "vector_evidence_carrier_ratchet_ceiling_rule": (
-            "the frozen set of pairs the ratchet was ever allowed to hold"
-        ),
-        # Wide enough that the ratchet tests below exercise the rule each is
-        # named for; the ceiling itself gets its own test.
-        "vector_evidence_carrier_ratchet_ceiling": [
-            {"clause_id": CLAUSE, "vector_id": VECTOR},
-            {"clause_id": "AK-SDK-778", "vector_id": "ak.vector.probe.absent.v1"},
-        ],
         "rules": [],
         "clauses": [
             {
@@ -532,98 +512,13 @@ class TestMaterialGateTest(unittest.TestCase):
             "which is outside the clause's expanded vector set",
         )
 
-    # -------------------------------------------------- the carrier ratchet
-
-    def test_an_uncarried_vector_outside_the_ratchet_turns_the_gate_red(self) -> None:
+    def test_an_uncarried_vector_turns_the_gate_red(self) -> None:
         registry = vector_registry()
         registry["vectors"][0].pop("applies_to_fixtures")
         registry["vectors"][0]["source_refs"] = ["spec/v1/zh/conformance/conformance-vectors.md"]
         self.assertRedWith(
             self.run_gates(vectors=registry, which="evidence"),
-            "which no fixture carries and which vector_evidence_carrier_ratchet does not record",
-        )
-
-    def test_a_ratchet_row_for_a_now_carried_vector_turns_the_gate_red(self) -> None:
-        body = contract_body()
-        body["vector_evidence_carrier_ratchet"] = [
-            {"clause_id": CLAUSE, "vector_id": VECTOR, "owner_report": "report.md"}
-        ]
-        self.assertRedWith(
-            self.run_gates(contract_document=contract(body), which="evidence"),
-            "which now has a fixture carrier; the ratchet only shrinks",
-        )
-
-    def test_a_ratchet_row_no_clause_reaches_turns_the_gate_red(self) -> None:
-        body = contract_body()
-        body["vector_evidence_carrier_ratchet"] = [
-            {
-                "clause_id": "AK-SDK-778",
-                "vector_id": "ak.vector.probe.absent.v1",
-                "owner_report": "report.md",
-            }
-        ]
-        self.assertRedWith(
-            self.run_gates(contract_document=contract(body), which="evidence"),
-            "which no clause mapping reaches",
-        )
-
-    def test_a_ratchet_row_without_an_owner_report_turns_the_gate_red(self) -> None:
-        registry = vector_registry()
-        registry["vectors"][0].pop("applies_to_fixtures")
-        registry["vectors"][0]["source_refs"] = ["spec/v1/zh/conformance/conformance-vectors.md"]
-        body = contract_body()
-        body["vector_evidence_carrier_ratchet"] = [
-            {"clause_id": CLAUSE, "vector_id": VECTOR}
-        ]
-        self.assertRedWith(
-            self.run_gates(vectors=registry, contract_document=contract(body), which="evidence"),
-            "must name the report that owns the gap",
-        )
-
-    def test_a_ratchet_row_outside_the_frozen_ceiling_turns_the_gate_red(self) -> None:
-        # The prose says the list only shrinks; this is what makes that a check
-        # rather than a promise. A brand new uncarried pair cannot be silenced
-        # by writing one more row, because the row is not in the baseline.
-        registry = vector_registry()
-        registry["vectors"][0].pop("applies_to_fixtures")
-        registry["vectors"][0]["source_refs"] = ["spec/v1/zh/conformance/conformance-vectors.md"]
-        body = contract_body()
-        body["vector_evidence_carrier_ratchet_ceiling"] = []
-        body["vector_evidence_carrier_ratchet"] = [
-            {"clause_id": CLAUSE, "vector_id": VECTOR, "owner_report": "report.md"}
-        ]
-        self.assertRedWith(
-            self.run_gates(vectors=registry, contract_document=contract(body), which="evidence"),
-            "the frozen vector_evidence_carrier_ratchet_ceiling does not contain",
-        )
-
-    def test_a_ratchet_row_inside_the_frozen_ceiling_passes(self) -> None:
-        registry = vector_registry()
-        registry["vectors"][0].pop("applies_to_fixtures")
-        registry["vectors"][0]["source_refs"] = ["spec/v1/zh/conformance/conformance-vectors.md"]
-        body = contract_body()
-        body["vector_evidence_carrier_ratchet"] = [
-            {"clause_id": CLAUSE, "vector_id": VECTOR, "owner_report": "report.md"}
-        ]
-        self.assertEqual(
-            self.run_gates(vectors=registry, contract_document=contract(body), which="evidence"),
-            [],
-        )
-
-    def test_dropping_the_ceiling_turns_the_gate_red(self) -> None:
-        body = contract_body()
-        del body["vector_evidence_carrier_ratchet_ceiling"]
-        self.assertRedWith(
-            self.run_gates(contract_document=contract(body), which="evidence"),
-            "vector_evidence_carrier_ratchet_ceiling must be a list",
-        )
-
-    def test_dropping_the_ceiling_rule_turns_the_gate_red(self) -> None:
-        body = contract_body()
-        del body["vector_evidence_carrier_ratchet_ceiling_rule"]
-        self.assertRedWith(
-            self.run_gates(contract_document=contract(body), which="evidence"),
-            "vector_evidence_carrier_ratchet_ceiling_rule must state the rule",
+            "which no fixture carries",
         )
 
     def test_a_carrier_fixture_without_a_runner_turns_the_gate_red(self) -> None:
