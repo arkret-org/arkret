@@ -20,7 +20,8 @@ from datetime import datetime
 from typing import Any, Callable
 
 from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from tools.generators.lib.native_proof import Ed25519PublicKey
 
 
 from tools.generators.lib.reference_json import jcs_text

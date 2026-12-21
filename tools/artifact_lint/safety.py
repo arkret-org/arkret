@@ -986,7 +986,9 @@ def check_alg_registry(lint: Lint) -> None:
                 if (
                     not isinstance(property_schema, dict)
                     or property_schema.get("type") != "string"
-                    or property_schema.get("pattern") != detached_jws_pattern
+                    or property_schema.get("pattern") != (
+                        r"^eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19\.\.[A-Za-z0-9_-]{85}[AQgw]$"
+                    )
                 ):
                     lint.fail(
                         schema_path,
@@ -1065,6 +1067,8 @@ def check_alg_registry(lint: Lint) -> None:
                                     f"{label} protected alg is not an active detached_jws jose_algorithm; "
                                     f"allowed={expected_jws!r}",
                                 )
+                            elif protected_bytes != b'{"alg":"ES256","b64":false,"crit":["b64"]}' or len(signature_bytes) != 64:
+                                lint.fail(fixture_path, f"{label} invalid native ES256 header or signature width")
                 check_fixture_algorithm_names(child, fixture_path, f"{pointer}/{key}")
         elif isinstance(value, list):
             for index, child in enumerate(value):
@@ -1078,7 +1082,10 @@ def check_alg_registry(lint: Lint) -> None:
     dpop_alg = load_json(lint, ARTIFACTS / "schemas" / allowed_alg_property[0])
     dpop_value = json_pointer_get(dpop_alg, allowed_alg_property[1]) if isinstance(dpop_alg, dict) else None
     dpop_const = dpop_value.get("const") if isinstance(dpop_value, dict) else None
-    if dpop_const not in expected_jws:
+    # DPoP uses its JOSE mapping independently of native detached carriers.
+    active_jose = {row.get("jose_algorithm") for row in algorithms
+                   if isinstance(row, dict) and row.get("status") == "active" and row.get("jose_algorithm")}
+    if dpop_const not in active_jose:
         lint.fail(
             ARTIFACTS / "schemas" / allowed_alg_property[0],
             f"{allowed_alg_property[1]} must use an active jose_algorithm; got {dpop_const!r}",

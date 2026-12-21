@@ -567,7 +567,7 @@
     "recovery_policy_approval": {
       "type": "object",
       "x-arkret-signature-domain": "ak.recovery_policy_approval.signature.v1",
-      "description": "One Account Authority approval. The Ed25519 detached JWS payload is ASCII 'ak.recovery_policy_approval.signature.v1' followed by LF and JCS(core). The issuer is core.session_grant_ref.issuer_id; the only audience is core.account_id.station_id.",
+      "description": "One Account Authority approval. The raw Ed25519 signature input is ASCII 'ak.recovery_policy_approval.signature.v1' followed by LF and JCS(core). The issuer is core.session_grant_ref.issuer_id; the only audience is core.account_id.station_id.",
       "required": [
         "core",
         "signature"
@@ -577,8 +577,7 @@
           "$ref": "#/$defs/recovery_policy_approval_core"
         },
         "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]{85}[AQgw]$"
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
       "additionalProperties": false

@@ -364,8 +364,8 @@ backfill 重放，以及 canonical bytes／digest／签名校验。字节比较�
 subject 来源；哈希化 subject、URI fragment 截断与 caller 自行分配的备用 room 标识符一律拒绝。
 
 `ak.event_proof.v1` 的 transcript KAT 由 `ak.vector.encoding.signature_binding_payload.v1` 系列与
-`ak.vector.encoding.crypto.ed25519_detached_jws.v1` 承载：binding object 的 `event_digest` 取上述 preimage，
-canonical binding bytes 与 detached JWS 逐字节固定；`context` 作为 binding object 成员进入签名输入
+`ak.vector.encoding.crypto.ed25519_raw.v1` 承载：binding object 的 `event_digest` 取上述 preimage，
+canonical binding bytes 与 Ed25519 裸签名 逐字节固定；`context` 作为 binding object 成员进入签名输入
 （[`encoding.md` §6.0.2](./encoding.md)），因此同一未签名 body 在另一 proof context 下重放不能通过验证。
 
 `ak.vector.encoding.derived_relation_evidence.v1` MUST 证明：机器 fixture 中每一条派生结论都以它所命名的

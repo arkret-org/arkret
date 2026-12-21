@@ -94,12 +94,37 @@ def deadline(data, steps):
     authoritative = available = True
     cleanup = stale = restarted = False
     anchor = None
+    legs = {"primary"}
+    lost = set()
+    removals = elapsed = 0
     for step in steps:
         match step:
+            case "second_agent_leg":
+                legs.add("secondary")
+            case "owner_revoked":
+                lost = set(legs)
+                cleanup = True
+            case "governor_removal" | "forged_removal" | "stale_removal" | "mixed_removal":
+                if step == "governor_removal" and authoritative and available and lost & legs:
+                    leg = sorted(lost & legs)[0]
+                    legs.remove(leg)
+                    removals += 1
+                    current = bool(legs)
+                    empty = not current
+                    if empty:
+                        anchor = "accepted_empty_roster_commit"
+                        elapsed = 0
+            case "wait_119_seconds":
+                elapsed += 119
+            case "wait_one_second":
+                elapsed += 1
+            case "check_empty_deadline":
+                transitioned |= empty and authoritative and available and elapsed >= 120
             case "leave" if current:
                 current, empty, anchor = False, True, "accepted_empty_roster_commit"
             case "join":
                 current, empty, anchor = True, False, None
+                legs.add("new_instance")
                 generation += 1
             case "lose_anchor":
                 available = False
@@ -124,7 +149,8 @@ def deadline(data, steps):
                 stale_timeout_ends_call=transitioned, automatic_transition_accepted=transitioned,
                 call_state_changed=transitioned, uses_author_created_at=False,
                 local_media_cleanup_allowed=cleanup, roster_changed=not current or generation != 1,
-                empty_window_started=empty, anchor=anchor, old_leave_may_target_rejoined_leg=stale)
+                empty_window_started=empty, anchor=anchor, old_leave_may_target_rejoined_leg=stale,
+                committed_removals=removals)
 
 
 def media(row, compare):

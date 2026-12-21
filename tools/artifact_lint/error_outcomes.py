@@ -188,7 +188,10 @@ def compile_outcomes(
         if "response.current_entry.present" in selector:
             if selector["response.current_entry.present"] != ("current_entry" in required):
                 raise ValueError("current_entry presence contradicts recovery inputs")
-        if code == "cas_conflict" and "current_revision" not in required:
+        if code == "cas_conflict" and op_id.endswith(".agent.action_request.command.settle.v1"):
+            if required or not response_schema_ref.endswith("/actor_private_submit_conflict_response_body/oneOf/4"):
+                raise ValueError("settlement conflicts forbid private extensions")
+        elif code == "cas_conflict" and "current_revision" not in required:
             raise ValueError("missing current revision")
         if op_id.endswith(".command.unregister.v1") and "registration_id" not in request:
             raise ValueError("revocation lost original registration_id")
@@ -273,6 +276,33 @@ def compile_outcomes(
             continue
         seen_projected.add(proj_key)
         projected.append(row)
+    cas_operations = {
+        "ak.edge.push.device_registration.command.register.v1",
+        "ak.edge.push.device_registration.command.unregister.v1",
+        "ak.self.account_data.entry.command.dismiss.v1",
+        "ak.self.actor_private_events.command.submit.v1",
+        "ak.self.agent.action_request.command.settle.v1",
+        "ak.peer.agent.action_request.command.settle.v1",
+    }
+    declared = {op for op, codes in allowed.items() if "cas_conflict" in codes}
+    if declared != cas_operations:
+        raise ValueError("private CAS operation scope mismatch")
+    expected = {
+        (op, "service_signature" if op.startswith("ak.peer.") else "session_grant", kind, present)
+        for op in cas_operations
+        for kind, present in (
+            [("ak.account_data.set", True), ("ak.account_data.set", False),
+             ("ak.agent.participation.set", None)]
+            if ".actor_private_events." in op else [(None, None)]
+        )
+    }
+    actual = {
+        (row["operation_id"], row["auth_branch"], row["visible_discriminator_fields"].get("request.kind"),
+         row["visible_discriminator_fields"].get("response.current_entry.present"))
+        for row in projected if row["error_code"] == "cas_conflict"
+    }
+    if actual != expected:
+        raise ValueError("private CAS outcome coverage mismatch")
     return projected
 
 

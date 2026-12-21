@@ -65,16 +65,16 @@ def evaluate_read(value: dict) -> str:
     row = value["durable_row"]
     if written != (row is not None):
         return "revision_unavailable"
-    status = "current" if row is not None else "never_written"
+    status = "present" if row is not None else "never_written"
     response = value["response"]
     selector = response.get("selector") if response.get("status") == "never_written" else response.get("current_state", {}).get("selector")
     wanted_selector = {"kind": "strand_watch", "strand_id": request["strand_id"], "watcher_actor_id": actor}
     if (
-        response.get("realm_id") != request["realm_id"]
+        response.get("effective_stream_head", {}).get("stream_ref", {}).get("realm_id") != request["realm_id"]
         or int(response.get("governance_generation", "-1")) != value["generation"]
         or response.get("status") != status
         or selector != wanted_selector
-        or response.get("stream_head") != value["confirmed_head"]
+        or response.get("effective_stream_head") != value["confirmed_head"]
         or value["confirmed_head"]["stream_ref"] != value["scope_stream_ref"]
         or value["scope_stream_ref"].get("realm_id") != request["realm_id"]
     ):
@@ -174,6 +174,15 @@ def check_peer_watch_current(lint: Lint) -> None:
         if "$id" in schema:
             resources.append((schema["$id"], resource))
     registry = Registry().with_resources(resources)
+    ref = next(op["response_schema_ref"] for op in catalog["operation_registry"]["operations"] if op["operation_id"] == SELF)
+    file, fragment = ref.split("#")
+    schema = load_json(lint, ARTIFACTS / file)
+    validator = Draft202012Validator({"$ref": schema["$id"] + "#" + fragment}, registry=registry)
+    for case in fixture["cross_station_cases"]:
+        value = case_input(fixture, case)
+        for key in ("response", "confirmed_response"):
+            if key in value and value[key] is not None and not validator.is_valid(value[key]):
+                lint.fail(FIXTURE, f"Invalid nested {key}: {case['name']}")
     cases = fixture.get("schema_validation_cases", [])
     if len(cases) < 14:
         lint.fail(FIXTURE, "Watch wire schema cases missing")

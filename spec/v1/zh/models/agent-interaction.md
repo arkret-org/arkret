@@ -226,3 +226,7 @@ grant 尚在宣称 endpoint 已可发送。明确拒绝的密文不重放，修�
 ## Realm 公开治理门
 
 controller-only public模式接纳另须通过publish治理；持续公开请求和共享出站还须通过serve治理与实际caller/action/resource授权。管理者不能代写主人模式。模式public而serve失效时保留原签意图、拒绝新公开交付，不停止原本合法的私有协作。审批和用户差异化规则按 [managed-governance.md](../authz/managed-governance.md) 执行。
+
+## 受控运行时的数据隔离
+
+受控运行时 MUST 执行[自有 Agent 数据隔离](../authz/owned-agent-authority.md)。域内内容不能授权工具外联或自动跨域搬运，缓存与工具结果按主人、Agent 及作用域隔离。

@@ -7,6 +7,13 @@
   "policy_kind": "agent",
   "rule_kind": "agent",
   "exact_read_operation": "ak.self.current_state.read.exact.v1",
+  "runtime_isolation": {
+    "partition": ["controller_account_id", "agent_id", "effective_scope"],
+    "automatic_cross_scope": "registered_same_source_sidecar_exchange_only",
+    "external_tool_context": false,
+    "untrusted_content_can_authorize": false,
+    "recheck_on_retry": true
+  },
   "supported_actions": [
     "ak.call.join",
     "ak.call.record",

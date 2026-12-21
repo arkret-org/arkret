@@ -203,21 +203,20 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
     if peer.get("additionalProperties") is not False or _required(peer) != {"submission_kind"}:
         _fail(lint, SCHEMA, "peer_submit_request_body must be closed with branch as its common required field")
     branches = peer.get("oneOf") if isinstance(peer, dict) else None
-    if not isinstance(branches, list) or len(branches) != 6:
-        _fail(lint, SCHEMA, "peer_submit_request_body must have four authority-forward alternatives plus replication and atomic-unit alternatives")
+    if not isinstance(branches, list) or len(branches) != 5:
+        _fail(lint, SCHEMA, "peer_submit_request_body must have three authority-forward alternatives plus replication and atomic-unit alternatives")
     else:
         constants = [item.get("properties", {}).get("submission_kind", {}).get("const") for item in branches if isinstance(item, dict)]
-        if constants != ["authority_forward", "authority_forward", "authority_forward", "committed_replication", "registered_atomic_unit", "authority_forward"]:
+        if constants != ["authority_forward", "authority_forward", "committed_replication", "registered_atomic_unit", "authority_forward"]:
             _fail(lint, SCHEMA, "peer_submit_request_body alternatives drift from the registered branch partition")
         allowed_fields = (
             {"submission_kind", "service_resolutions", "event_submission", "mls_group_state_material", "content_backup_sources", "producer_device_evidence", "producer_agent_evidence", "successor_device_evidence"},
             {"submission_kind", "service_resolutions", "mls_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "producer_device_evidence", "producer_agent_evidence"},
-            {"submission_kind", "service_resolutions", "atomic_submission", "content_backup_sources", "producer_device_evidence"},
             {"submission_kind", "replications"},
             {"submission_kind", "unit"},
             {"submission_kind", "direct_conversation_founding_forward", "service_resolutions"},
         )
-        all_branch_fields = {"service_resolutions", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "successor_device_evidence", "direct_conversation_founding_forward"}
+        all_branch_fields = {"service_resolutions", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "successor_device_evidence", "direct_conversation_founding_forward"}
         for index, (item, allowed) in enumerate(zip(branches, allowed_fields, strict=True)):
             forbidden = {
                 next(iter(_required(candidate)))
@@ -228,7 +227,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
                 _fail(lint, SCHEMA, f"peer_submit_request_body alternative {index} must reject every cross-branch field")
 
     peer_properties = peer.get("properties", {})
-    if set(peer_properties) != {"session_anchor_at", "endpoint_auth_bundles", "submission_kind", "service_resolutions", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "successor_device_evidence", "direct_conversation_founding_forward"}:
+    if set(peer_properties) != {"session_anchor_at", "endpoint_auth_bundles", "submission_kind", "service_resolutions", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "successor_device_evidence", "direct_conversation_founding_forward"}:
         _fail(lint, SCHEMA, "peer_submit_request_body properties must be the exact branch field set")
     add_claim_sources = peer_properties.get("mls_add_claim_sources", {})
     if add_claim_sources.get("minItems") != 1 or add_claim_sources.get("maxItems") != 1000 or add_claim_sources.get("uniqueItems") is not True or _ref_name(add_claim_sources.get("items")) != "#/$defs/mls_add_claim_source":
@@ -427,7 +426,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
     commits = founding_outcome.get("properties", {}).get("commits", {})
     if (
         [_ref_name(row) for row in outcomes.get("oneOf", [])] != [
-            "#/$defs/submit_response_body", "#/$defs/membership_compensation_acceptance_outcome",
+            "#/$defs/submit_response_body",
             "#/$defs/direct_conversation_founding_acceptance_outcome",
         ]
         or commits.get("minItems") != 4 or commits.get("maxItems") != 4
@@ -578,6 +577,17 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             str(self_mapping_row.get("description", "")),
             ("four consecutive StreamCommits",),
         )
+
+    units = contract.get("atomic_unit_registry", {}).get("units", [])
+    internal = _find(units, "unit_kind", "membership_compensation") or {}
+    direct = _find(units, "unit_kind", "direct_conversation_founding") or {}
+    if (internal.get("self_submit_operation_id", True) is not None
+            or internal.get("authority_forward_path", True) is not None
+            or not internal.get("replication_schema_ref", "").endswith("/membership_compensation_federation_submission")
+            or direct.get("authority_forward_path") != "/direct_conversation_founding_forward"
+            or "membership_compensation" in str(defs.get("self_submit_request_body", {}))
+            or "membership_compensation" in str(defs.get("self_submit_response_body", {}))):
+        _fail(lint, CONTRACT, "only internal governor execution and source-committed compensation replication are allowed")
 
     membership_profile = profiles.get("profile_requirements", {}).get("ak.profile.membership_join_compensation.v1", {})
     expected_wire_refs = [

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/high-risk-authority-proof.schema.json",
   "title": "Arkret High-Risk Authority Proof Family",
-  "description": "Shared online authority proof family for service operations that key-management.md designates as high-risk material destruction or equivalent (first consumer: active-series key backup tail deletion, key-management.md section 7.8). Exactly one closed branch: recovery_unlock, device_quorum, did_root, or trusted_recovery_service, discriminated by `kind`. Every branch is initiated online by an authenticated active human device with zero recovery_session_id dependency and reuses the common detached-JWS leaf (event-envelope.schema.json#/$defs/proof) over the operation's single canonical delete-intent transcript; branches never restate the leaf fields. An ordinary single current-device session proof is deliberately NOT a branch of this family — operations that accept it for low-risk paths must say so in their own normative text. This is one wire leaf with per-consumer domain separation: the transcript context is owned by the consuming operation, never by the leaf, so x-arkret-proof-contexts below enumerates every registered consumer context and proof-context-registry.json carries the matching consumer_operation on each row.",
+  "description": "Shared online authority proof family for service operations that key-management.md designates as high-risk material destruction or equivalent (first consumer: active-series key backup tail deletion, key-management.md section 7.8). Exactly one closed branch: recovery_unlock, device_quorum, did_root, or trusted_recovery_service, discriminated by `kind`. Every branch is initiated online by an authenticated active human device with zero recovery_session_id dependency and reuses the common native leaf (event-envelope.schema.json#/$defs/proof) over the operation's single canonical delete-intent transcript; branches never restate the leaf fields. An ordinary single current-device session proof is deliberately NOT a branch of this family — operations that accept it for low-risk paths must say so in their own normative text. This is one wire leaf with per-consumer domain separation: the transcript context is owned by the consuming operation, never by the leaf, so x-arkret-proof-contexts below enumerates every registered consumer context and proof-context-registry.json carries the matching consumer_operation on each row.",
   "x-arkret-proof-contexts": [
     "ak.key_backup_delete_proof.v1"
   ],
@@ -26,7 +26,7 @@
     },
     "detached_proof": {
       "$ref": "./event-envelope.schema.json#/$defs/proof",
-      "description": "Common detached-JWS leaf. `payload_digest` MUST be the digest of the operation's canonical transcript, whose first member is the consuming operation's registered context (for key backup deletion: the 4-branch online delete-intent transcript of key-management.md section 7.8.1 under ak.key_backup_delete_proof.v1, binding authority_branch=proof.kind plus min_device_count for device_quorum or recovery_service_id for trusted_recovery_service); `created_at` MUST fall inside the server-issued challenge window when the operation binds one. A signature made under another consumer's context MUST be rejected even when it verifies cryptographically."
+      "description": "Common native leaf. `payload_digest` MUST be the digest of the operation's canonical transcript, whose first member is the consuming operation's registered context (for key backup deletion: the 4-branch online delete-intent transcript of key-management.md section 7.8.1 under ak.key_backup_delete_proof.v1, binding authority_branch=proof.kind plus min_device_count for device_quorum or recovery_service_id for trusted_recovery_service); `created_at` MUST fall inside the server-issued challenge window when the operation binds one. A signature made under another consumer's context MUST be rejected even when it verifies cryptographically."
     },
     "recovery_unlock_proof": {
       "type": "object",
@@ -57,7 +57,7 @@
         },
         "proof": {
           "$ref": "#/$defs/detached_proof",
-          "description": "Detached-JWS leaf whose verification_method MUST resolve, at proof.created_at, to an authorized non-revoked current-generation device key of exactly this device_id under the transcript's principal_id, and `device_id` MUST belong to the active recovery policy's `device_quorum.member_ids[]`. Every quorum member signs the same canonical transcript bytes."
+          "description": "Native leaf whose verification_method MUST resolve, at proof.created_at, to an authorized non-revoked current-generation device key of exactly this device_id under the transcript's principal_id, and `device_id` MUST belong to the active recovery policy's `device_quorum.member_ids[]`. Every quorum member signs the same canonical transcript bytes."
         }
       },
       "additionalProperties": false

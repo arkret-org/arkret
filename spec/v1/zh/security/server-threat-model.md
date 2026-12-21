@@ -8,9 +8,13 @@ sidebar:
   label: 服务端威胁模型
 ---
 
+HTTP 和 WebSocket 握手均须执行 [HTTP 入口约束](../sync/service-http-binding.md#1-surface-分层)。外部转发头不可信，不得切换签名目标或限流桶。昂贵解析与签名须前置限流，上传须按 [可续传上传](../crypto-media/media-and-blob.md#21-可续传上传resumable-upload-bindingoptional-extension) 持久预留字节和名额。
+
 ## 0. 规范语言
 
 本文中的规范关键字（**MUST** / **SHOULD** / **MAY** 等）按 [conformance/normative-language.md](../conformance/normative-language.md) 解释；仅大写形式具规范约束力。
+
+见[安全保证与边界](./guarantees.md)的观察者矩阵与客户端隔离要求。
 
 ## 1. 目标
 
@@ -105,7 +109,7 @@ sidebar:
     部署私有装载或下架被越权调用、维护输入被污染、未确认旧行被复用或有效期被擅自延长，会导致误导性公开索引或可用性损失。部署应约束本地维护授权、有效期与操作审计；公开响应边界以 [`discovery/discovery-directory.md` §2–§5／§10–§11](../discovery/discovery-directory.md) 为权威。此维护流程不是 Arkret ingest：current-v1 只广告三读，旧 announce／withdraw 请求必须未知或 unsupported 且零索引变化，不得通过 SDK、ServiceDescribe 或私有 HTTP alias 恢复写面。Directory 不携带 source refs 或治理证据，不证明 current authority；消费方仍按目标领域合同验证授权。
 
 26. **实时活动信号去匿名追踪（Real-time Activity-Signal Deanonymization）**
-    攻击者（外部 world-readable 观察者、受托 Station sync surface 或共谋成员）订阅并关联实时活动信号——read receipt（`ak.receipt.read`）已读位置、typing（`ak.typing`）逐键活动、presence（`ak.presence` 的 `dnd` / `idle` / bucket 化 `last_active_at`）、push wakeup timing，以及 reaction routing tag 在同一 `routing_window` 内的频率分布与跨 sender 等值聚类——以重建特定 actor 的活动时间序列、作息画像，甚至去匿名其阅读 / 输入 / 反应行为。这些信号单独看是产品功能，关联后成为去匿名 timing / equality oracle。防护以各自正文为权威：read receipt 的 world-readable / forced-public 组合 fail-closed 与 fanout 收口见 [`discovery/read-receipts.md` §2.5.1](../discovery/read-receipts.md)；typing 的 world_readable scope fail-closed 与 presence `dnd`/`idle` 对未授权观察者 MUST 降级见 [`discovery/profiles-presence.md` §3.4 / §3.5](../discovery/profiles-presence.md)；push wakeup bucket 化见 [`discovery/push-notifications.md` §2.4](../discovery/push-notifications.md)；reaction tag 按 Event 已签 `created_at` 派生一小时 `routing_window`，同 epoch/target/window 的同一 emoji 不按 sender 隔离，但绝不要求每小时 MLS Commit，见 [`crypto-media/encryption-and-audit.md` §2.8](../crypto-media/encryption-and-audit.md)。Mention recipient/token/sidecar 不属于 v1，mention 保持在 ciphertext 中并走 blind/batch wakeup。
+    攻击者（外部 world-readable 观察者、受托 Station sync surface 或共谋成员）订阅并关联实时活动信号——read receipt（`ak.receipt.read`）已读位置、typing（`ak.typing`）逐键活动、presence（`ak.presence` 的 `dnd` / `idle` / bucket 化 `last_active_at`）、push wakeup timing，以及 reaction routing tag 在同一 `routing_window` 内的频率分布与同作者等值聚类——以重建特定 actor 的活动时间序列、作息画像，甚至去匿名其阅读 / 输入 / 反应行为。这些信号单独看是产品功能，关联后成为去匿名 timing / equality oracle。防护以各自正文为权威：read receipt 的 world-readable / forced-public 组合 fail-closed 与 fanout 收口见 [`discovery/read-receipts.md` §2.5.1](../discovery/read-receipts.md)；typing 的 world_readable scope fail-closed 与 presence `dnd`/`idle` 对未授权观察者 MUST 降级见 [`discovery/profiles-presence.md` §3.4 / §3.5](../discovery/profiles-presence.md)；push wakeup bucket 化见 [`discovery/push-notifications.md` §2.4](../discovery/push-notifications.md)；reaction tag 按 Event 已签 `created_at` 派生一小时 `routing_window`，完整 actor_id 参与派生，同一作者、epoch、作用域、目标、小时窗与规范表情可关联，跨作者不共享该确定性上下文。作者、目标和时序仍可见。精确撤回和审核删除复制原 key，不按审核者重算，但绝不要求每小时 MLS Commit，见 [`crypto-media/encryption-and-audit.md` §2.8](../crypto-media/encryption-and-audit.md)。Mention recipient/token/sidecar 不属于 v1，mention 保持在 ciphertext 中并走 blind/batch wakeup。
 
 27. **实时媒体 / SFU 信任边界滥用（Media-Plane Abuse）**
     恶意或被攻陷的 token issuer、SFU/MCU、TURN 服务或 recording/transcription backend 可能注入未授权 participant、伪造 `participant_id` / frame-key 来源、静默把 `media_service_decryption_allowed` 从 false 降级为 true、滥用短期 TURN credential、把 backend 明文产物绕过 Arkret blob pipeline，或通过 room join/leave timing 与包大小重建会议参与图谱。防护以 [`crypto-media/media-service-binding.md` §3/§7/§8](../crypto-media/media-service-binding.md)、[`crypto-media/webrtc-signaling.md` §3a/§5/§10](../crypto-media/webrtc-signaling.md) 与 [`crypto-media/call-state.md` §4/§5](../crypto-media/call-state.md) 为权威：participant admission 必须同时验证 membership/account/device/capability 与 signed binding；远端 SFU 默认不得获得 exporter key；任何 backend 明文访问必须通过三层 governance gate；TURN credential 必须短期、audience/focus/call 绑定；录制/转写只经 Arkret authenticated encrypted-blob pipeline。任一校验不可得 MUST fail closed。即使内容 E2EE，SFU/relay 仍可观察 room timing/size；实现 MUST 在 UI/policy 披露该残余元数据面，高隐私部署 SHOULD 做 bucket/padding/短留存。

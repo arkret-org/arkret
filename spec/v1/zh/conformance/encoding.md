@@ -20,6 +20,8 @@ Canonical encoding 用于 Event ID、StreamCommit ID、authority handoff、snaps
 
 ## 2. Canonical JSON
 
+接收方 MUST 在建立映射前逐层拒绝解转义后同名的成员，拒绝名称和值中的孤立高、低代理项。合法代理对解为对应标量，禁止替换错误字符或静默归一化。按 RFC 8785 §3.2 对每层未转义名称按无符号 UTF-16 代码单元字典序排序，递归处理数组元素而保持数组顺序。
+
 Canonical JSON MUST 使用 UTF-8、无 BOM、无无意义空白、拒绝重复 key，并按 RFC 8785 等价规则排序
 object key。Arkret v1 wire 只允许 JSON integer；小数用整数与显式 scale 表达。整数必须位于 JSON safe
 integer 范围（-9007199254740991..9007199254740991）。逻辑 uint64 与非负完整 int64 MUST
@@ -100,11 +102,28 @@ Event、StreamCommit、handoff 与 snapshot 的 ID 都从各自 canonical body
 每条 Realm 或 Sidecar stream 的完整性由 `StreamCommit.previous_commit_id` 与 `stream_position` 的链接
 承诺给出：位置从 0 起在本 stream 内连续递增，每个 Commit 指向本 stream 的上一个 Commit。**区分内容地址与原签摘要**：`commit_id` 是对闭合 `StreamCommit` 正文**排除 `commit_id` 与 `signature` 自身后**的 canonical 摘要（`ak:stream_commit:<44-char-base64url-no-pad>`），承诺 Event ID、stream、位置、前驱、authority generation 与权威引用，**不承诺** `signature` 字节（更换签名字节不改变 `commit_id`，而原签覆盖该核心摘要与签名信封）。验证方据此先验证 closed schema 与规范编码，从 typed ID 恢复 suite 并重算无自身 ID 与签名的核心摘要，再独立验证 `signature` 与流链接。
 
-对 `EventEnvelope` 的 `producer_proof`，线路形式省略可由 `event_id` 唯一还原的重复 `event_digest`：验证方先核对封闭 Event、规范编码、33 字节 suite-tagged token 与固定 `0x01` 前缀，重算不含 `event_id` 与 `producer_proof` 的正文摘要并比对后，再将带 suite 的摘要注入原 JWS binding 验签（不得从未核 ID 直接信任正文；完整已签 Event 的 JCS 随之变化，入群预约、回执、审批、转发、证据与幂等摘要须基于新完整原件重算，禁止恢复旧线路成员后再算摘要）。
+对 `EventEnvelope` 的 `producer_proof`，线路形式省略可由 `event_id` 唯一还原的重复 `event_digest`：验证方先核对封闭 Event、规范编码、33 字节 suite-tagged token 与固定 `0x01` 前缀，重算不含 `event_id` 与 `producer_proof` 的正文摘要并比对后，再将带 suite 的摘要注入原签名 binding 验签（不得从未核 ID 直接信任正文；完整已签 Event 的 JCS 随之变化，入群预约、回执、审批、转发、证据与幂等摘要须基于新完整原件重算，禁止恢复旧线路成员后再算摘要）。
 
 仅 `StreamCommit`、`RealmStateSnapshot` 及合法 `RealmAuthorityHandoff` 的新旧两签这四个域统一使用重算并验证的无自身 ID、无本对象签名的核心摘要（由完整类型化 ID 唯一确定算法与摘要），签名信封继续承诺域、算法、方法、时间与该摘要，禁止双算法猜测。所有 [detached object 签名](../../artifacts/schemas/detached-object-signature.schema.json) 的线路对象均只携带 `verification_method`、`created_at`、`signature`。验证方按宿主确定 `context`，以 `Ed25519` 为 `signature_algorithm`，按各域规定的唯一投影或接受转录重建 `signed_digest`。其它域不得据此删除自身的 ID。
 
 **签名算法与编码载体双射及固定五步离线判定优先级（normative）**：v1 锁死 **Ed25519 $\iff$ 裸 64 字节无填充 Base64URL `signature`（`^[A-Za-z0-9_-]{85}[AQgw]$`，严禁携带 `jws`）** 与 **受限硬件/WebCrypto `ES256` $\iff$ RFC 7797 `b64:false` detached `jws`（严禁携带 `signature`）** 的双向唯一绑定。任何离线签名验证器 MUST 按固定顺序判定并报告错误：`1. schema_violation -> 2. unsupported_signature_algorithm -> 3. signature_carrier_mismatch -> 4. key_purpose_mismatch -> 5. signature_verification_failed`，不得随输入形态漂移错误分类。
+
+原生 Ed25519 使用已登记的原始签名输入，禁止 JOSE 包装。A、R 均须为严格规范的 32 字节点编码，拒绝小阶点，S 是小端整数且小于群阶 ℓ。A 必须是非单位元的素数阶子群成员（完整公钥验证，参见 NIST SP 800-186 D.1.3.2）。这是公钥输入限制，不主张增加不可伪造性。按 RFC 8032 §5.1.7 核对不乘余因子的等式 `[S]B = R + [k]A`。合格 A 和等式已蕴含 R 的子群归属，无需单独测试。
+
+仅已准用 ES256 的原生证明使用 RFC 7797 detached compact JWS。受保护头字节固定为 `{"alg":"ES256","b64":false,"crit":["b64"]}`，签名输入为头的无填充 Base64URL、ASCII 点和原始登记输入依次拼接，线路中间段为空。签名为两个大端 32 字节整数 r、s 的拼接，按无填充规范 Base64URL 输出。签署端输出低 S，接收端要求 1 ≤ r < n、1 ≤ s ≤ floor(n/2)，n 为 P-256 的群阶，禁止改写后验签。域、用途与完整对象摘要范围不变，独立签署不保证同字节。外部 DID、OIDC、DPoP、MLS 内部及 RFC 9421 各依自身格式。
+
+首次登记、换钥、独立解析或恢复原生证明依据时，MUST 在授权、安装和写入前以经验证的实现核实实际签名公钥资格。平台不足须由 SDK 补足，否则关闭能力。静态结果只可按算法、规范公钥字节及验证规则本地复用，未命中重验，不作线上凭据。每次仍须核对用途、授权实例、域和原签，历史按原任期、原方法和原件验证，禁止用当前钥补证。提前检查不改变五步顺序，仅结构违规属第一步，用途和资格均失败报第四步，仅资格失败报第五步。无签名登记不套用此序列。
+
+| 入口 | 必核依据和失败边界 |
+| --- | --- |
+| Station 的 service_to_service 与 Commit、快照、交接、回执 | 分别按用途核请求方法和原签，传输不授予代签权。请求认证失败按认证合同拒绝，历史证据不足不得推进可信头。 |
+| 受管 Bot／桥接设备 | 受管授权、applet_managed_device、Event 和 MLS 叶须绑定同一授权实例，白名单不授予会话或服务权限。 |
+| realm_actor_direct | 按接纳的控制关系、控制钥及登记私有命令核对，控制流另验原签，不得代签设备业务。 |
+| 自有 Agent | 运行钥授权、会话签发和刷新、Event、MLS 叶分别绑定完整 Agent、授权事件与方法。认证站和治理站依登记证据独立验证，禁止跨库或新增私有查询。 |
+| Principal／Organization | 登记、轮换、审批、组织创世和当前控制逐项核方法、主体和适用时间切面，解析成功不授予权限。 |
+| 设备与恢复叶 | 设备登记、KeyPackage 发布和领取、Add、换叶、恢复 External Commit 及 Event 验相同端点授权下的实际长期设备钥。即使未经领包也须在入树前核验。会话钥独立，禁止互代，仍须完成 MLS 自身验证。 |
+
+未通过时不得登记、替换、发放、入树或接纳。HTTP 沿用操作登记的认证、授权、不可枚举和错误披露顺序，必要证明无效依通用 `signature_invalid`，不得直返离线码、泄露公钥资格细因或以此覆盖专用错误。离线解析或历史验证失败不产生可信状态。
 
 跨 stream 的协调只经由已提交引用与显式补偿 Event：不存在共享 root、共享 position，也不存在隐含的跨 stream
 原子提交。Realm 与每个 Sidecar 各自独立，两条 stream 的位置之间没有可比较关系。
@@ -215,7 +234,7 @@ MUST NOT 为求形状齐整补键。
 受众时 MUST 使用单值形态，MUST NOT 写成单元素数组**；两个及以上受众时 MUST 使用数组，元素顺序在 canonical
 bytes 中逐字保留，接收方 MUST NOT 重排或去重后再验签。
 
-**(d) Context 常量的承载位置与逐族签名输入**：对象族的 `context` 常量默认作为 binding object 的成员出现，key 固定为 `"context"`，值逐字等于 registry 中该行的 `context`，不进入 JWS header（header 只携带受保护的 `alg`），亦不作为被签对象的 wire 字段。**逐族显式登记例外**：当 `proof-context-registry.json` 的该行显式声明了 `signature_input`（例如 `UTF8(context + LF) || RFC8785_JCS(binding_fields)` 或 `ASCII(domain) || 0x00 || RFC8785_JCS(...)` 的前缀形式）或 schema 显式声明了 wire-carried `context` 成员时，发送方与验证方 MUST 严格且唯一地遵循该行登记的精确构造。Verifier MUST 从 registry 取得唯一域常量与唯一构造方式，**MUST NOT** 采信请求方自报的 context，也 **MUST NOT** 在运行期按多套前像或分隔字节轮试。
+**(d) Context 常量的承载位置与逐族签名输入**：对象族的 `context` 常量默认作为 binding object 的成员出现，key 固定为 `"context"`，值逐字等于 registry 中该行的 `context`，不进入 JWS header（仅 ES256 有此头，固定为 §3 的三个受保护成员），亦不作为被签对象的 wire 字段。**逐族显式登记例外**：当 `proof-context-registry.json` 的该行显式声明了 `signature_input`（例如 `UTF8(context + LF) || RFC8785_JCS(binding_fields)` 或 `ASCII(domain) || 0x00 || RFC8785_JCS(...)` 的前缀形式）或 schema 显式声明了 wire-carried `context` 成员时，发送方与验证方 MUST 严格且唯一地遵循该行登记的精确构造。Verifier MUST 从 registry 取得唯一域常量与唯一构造方式，**MUST NOT** 采信请求方自报的 context，也 **MUST NOT** 在运行期按多套前像或分隔字节轮试。
 
 因此对同一未签名 body，一个族的 context 下产生的签名在任何相邻族的 context 下 MUST NOT 验证通过；
 domain 或 audience 任一不同也 MUST NOT 互相验证。

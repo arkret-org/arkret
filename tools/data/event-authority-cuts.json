@@ -2301,7 +2301,18 @@
         "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
       }
     },
-    "redacted": false
+    "redacted": false,
+    "creation_context": {
+      "strand_id": "ak:strand:AT3ARBdH1FM6GjXK9ulTx-YMvQOXys39dlUzZV6KyID9",
+      "created_by": {
+        "kind": "account",
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:z6mkfixture",
+          "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        }
+      },
+      "created_at": "2026-11-07T00:00:00.000Z"
+    }
   },
   "ak.mimi.room_binding": {
     "stream": {

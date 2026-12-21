@@ -162,7 +162,7 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
 - `roster_delta.participant.participant_binding`：token issuer 对 `(scope_ref, call_id, focus_id, actor_id, endpoint, participant_id, expires_at, media, issuer_kid)` 的签名承诺。reducer **MUST** 验证：
   1. `issuer_kid` 解析到的 service DID 出现在当前 epoch `ak.realm.media_service.service_id`；
   2. 从 enclosing Event/Call 取得 `scope_ref` / `call_id`，从该 participant entry 取得 `focus_id` / 完整 `actor_id` / 真实 `endpoint` / `participant_id` / 完整 `media`，并与 binding 的 `expires_at`、`issuer_kid` 重建唯一签名九字段；写入时 entry 的 `focus_id` 必须等于已接受的 selected focus，后续 focus 变化不得重解释旧 entry；
-  3. `expires_at` > event `created_at`（不接受已过期 binding）；
+  3. 凭该 binding 新入册或替换一条腿时，Event `created_at` 与覆盖该写入的 `committed_at` 均 MUST 严格早于 `expires_at`。到期不追溯逐出已入册者，不阻止退出或管理减权；
   4. `signature` 通过签名验证。
   任一失败 → `failed_precondition` `reason="participant_binding_invalid"`。
 - **P2P / mesh roster 分支**：当当前 `focus.call_topology_kind ∈ {p2p, mesh}` 且尚无
@@ -428,7 +428,9 @@ pending 复制 Start 的 key_ref 和 retention，附完整 Start EventId。产�
 
 #### 5.3.2 唯一形状与字节
 
-`artifact.encryption` MUST 恰含 `encryption_algorithm`、`exporter_label`、`context`、`key_ref`、`nonce_prefix`、`segment_bytes`。算法固定；录制的 label 与 Context 依 §5，转写依 §5.1，二者不得互换。`nonce_prefix` 是 canonical base64url-no-pad 的恰好 19 octets，production MUST 取 CSPRNG。`segment_bytes=L` 显式声明并沿既有 STREAM 的 1KiB–8MiB、段数 2^20 及 u32 index 上限；不存在 encryption_profile、plaintext_size、segment_count、ciphertext_digest 或 content_digest wire 镜像。普通 Blob storage 的独立 classification 仍为 `{encryption_profile:"ak.blob.stream_aead.v1"}`，上传授权不变。
+端侧及获派服务须在密文生成后写入原签 Ready 产物的 `encryption.key_commitment`。录制域为 `ak.call.recording.key_commitment.v1`，转写域为 `ak.call.transcript.key_commitment.v1`。依次拼接 UTF8(域 + LF)、原 encryption.context 的 RFC 8785 JCS 字节和原始 32 字节段钥，取 SHA-256，输出 `sha256:` 加小写十六进制。STREAM AAD 与 HPKE info 不追加结果。治理站不取段钥，须核结构、授权、Blob 和上传与 Ready 完整原件一致性。承诺不授予访问权或替代生产者授权。
+
+`artifact.encryption` MUST 恰含 `encryption_algorithm`、`exporter_label`、`context`、`key_ref`、`key_commitment`、`nonce_prefix`、`segment_bytes`。算法固定；录制的 label 与 Context 依 §5，转写依 §5.1，二者不得互换。`nonce_prefix` 是 canonical base64url-no-pad 的恰好 19 octets，production MUST 取 CSPRNG。`segment_bytes=L` 显式声明并沿既有 STREAM 的 1KiB–8MiB、段数 2^20 及 u32 index 上限；不存在 encryption_profile、plaintext_size、segment_count、ciphertext_digest 或 content_digest wire 镜像。普通 Blob storage 的独立 classification 仍为 `{encryption_profile:"ak.blob.stream_aead.v1"}`，上传授权不变。
 
 Blob 的 exact stored bytes 是各段 `ciphertext || 16-octet tag` 按顺序直接拼接，不嵌新的 header／framing。除最后一段外明文长度恰 L，最后为 1..L；空文件为唯一一个 0-byte 明文末段。nonce 严格是 `nonce_prefix[19] || u32_be(segment_index) || last_segment_flag`，flag 为单字节 0x00／0x01。每段从 0 连续编号，既有 STREAM 的 nonce、AEAD 和拼接算法不变。
 
@@ -481,4 +483,4 @@ artifact.size_bytes 是包含所有 tag 的完整 stored ciphertext octet 数 B�
 
 ### Owned Agent 的成员资格联动
 
-本面 MUST 执行 [Actor 的同切面失权规则](../models/actor.md)。有效通话名册立即排除失权 Agent 的所有活跃腿，撤销媒体转发与续接资格。保留既有治理禁令，不伪造 leave，也不靠等待超时落实失权。
+本面 MUST 执行 [Actor 的同切面失权规则](../models/actor.md)。有效通话名册立即排除失权 Agent 的所有活跃腿，撤销媒体转发与续接资格。主人资格变化经本域权威确认使 Agent 失权时，治理站对持久名册中每条受影响腿按失权离会规则分别原签 leave，不代签 Agent。私人 Sidecar 仅由 H 执行，来源项目失联不能证明永久失权。竞争或重启后须从持久名册重新核对原 join 实例和失权依据，逐笔更新 expected_commit_id，直至原实例移除或失权依据消失。仅最后清空的获胜提交启动计时，重放不续期，空名册不提前释放终态容量。

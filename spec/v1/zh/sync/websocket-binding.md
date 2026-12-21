@@ -132,7 +132,7 @@ payload 必须精确符合 `ak.schema.websocket_dpop_claims.v1`，字段为：
 | `jti` | 16..128 个 base64url 字符，生成时至少 96 bit 随机熵。 |
 | `htm` | 精确字符串 `ARKRET-WEBSOCKET-AUTH`。 |
 | `htu` | discovery `base_url` 通过 §2 canonical URI 校验后的**原字符串**；禁止 `ws`、`http`、`https` 映射。 |
-| `iat` | NumericDate integer；必须处于 challenge 的 5 秒认证窗口内。 |
+| `iat` | NumericDate integer；必须处于 challenge 的 5 秒认证窗口内。这是挑战有效期，不另加 HTTP 签名或 DPoP 时钟容差。 |
 | `ath` | `BASE64URL_NOPAD(SHA-256(ASCII(session_grant)))`，固定 43 字符，不带 `sha256:` 前缀。 |
 | `nonce` | 当前 `challenge.nonce` 原字符串。 |
 

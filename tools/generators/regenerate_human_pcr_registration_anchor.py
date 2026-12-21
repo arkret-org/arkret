@@ -112,19 +112,6 @@ def sign_raw(seed: bytes, message: bytes) -> bytes:
     return Ed25519PrivateKey.from_private_bytes(seed).sign(message)
 
 
-def detached_jws(seed: bytes, binding: dict[str, Any]) -> dict[str, str]:
-    """Produce the Event detached JWS exactly as crypto-signature-fixture pins it."""
-    header = b64u(canonical({"alg": "Ed25519"}).encode("utf-8"))
-    body = canonical(binding)
-    signing_input = f"{header}.{b64u(body.encode('utf-8'))}"
-    signature = b64u(sign_raw(seed, signing_input.encode("utf-8")))
-    return {
-        "canonical_binding_payload": body,
-        "jws_signing_input": signing_input,
-        "jws": f"{header}..{signature}",
-    }
-
-
 def event_identity(preimage: str, suite: int) -> tuple[str, str, str]:
     digest = hashlib.sha256(preimage.encode("utf-8")).digest()
     body = bytes((suite,)) + digest
@@ -325,15 +312,12 @@ def resign(entry: dict[str, Any], seed: bytes, verification_method: str) -> dict
         "event_digest": entry["event_digest"],
         "verification_method": verification_method,
     }
-    produced = detached_jws(seed, binding)
     proof.pop("jws", None)
-    proof["signature"] = produced["jws"].rsplit(".", 1)[1]
+    proof["signature"] = b64u(sign_raw(seed, canonical(binding).encode("utf-8")))
     return {
         "context": "ak.event_proof.v1",
         "binding_object": binding,
-        "canonical_binding_payload": produced["canonical_binding_payload"],
-        "protected_header_canonical": '{"alg":"Ed25519"}',
-        "jws_signing_input": produced["jws_signing_input"],
+        "canonical_binding_payload": canonical(binding),
         "omitted_optional_members": [
             "audience",
             "domain",

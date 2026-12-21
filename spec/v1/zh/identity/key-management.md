@@ -218,7 +218,7 @@ challenge 不是服务端预发凭证，不需要新增 challenge endpoint，与
 
 令 `R` 为完整 typed 请求 JSON：`request_canonical_digest` 固定为
 `sha256:hex(SHA-256(JCS(R 删除 proof.signature 与 proof.request_canonical_digest)))`。
-所有其它实际存在成员，包括 `holder_jkt`、发证方、操作、方法、规范外部目标 URI、资源 `audience_id`、scope、`agent_key_authorization_event_id`、`challenge`、两个时间与全部实际可选披露成员，均进入长期 `agent_key_proof` 签名摘要；缺席 optional 不补 `null`。runtime 使用当前 accepted Agent key 对 `UTF8("ak.agent_session_grant_request_signature.v1") || 0x0A || JCS(proof 删除 signature)` 直接作 Ed25519 签名，signature 使用无 padding 的 canonical Base64URL 编码的 64-byte raw signature。proof_kind 与 request digest 都在签名内；不得套用 Event JWS transcript 或添加私有前缀。接收方从收到的完整 typed 请求独立重算两段 bytes。
+所有其它实际存在成员，包括 `holder_jkt`、发证方、操作、方法、规范外部目标 URI、资源 `audience_id`、scope、`agent_key_authorization_event_id`、`challenge`、两个时间与全部实际可选披露成员，均进入长期 `agent_key_proof` 签名摘要；缺席 optional 不补 `null`。runtime 使用当前 accepted Agent key 对 `UTF8("ak.agent_session_grant_request_signature.v1") || 0x0A || JCS(proof 删除 signature)` 直接作 Ed25519 签名，signature 使用无 padding 的 canonical Base64URL 编码的 64-byte raw signature。proof_kind 与 request digest 都在签名内；不得套用 Event 签名输入 或添加私有前缀。接收方从收到的完整 typed 请求独立重算两段 bytes。
 
 在长期 `agent_key_proof` 已完整绑定上述 `holder_jkt`、发证方、操作、方法、规范外部目标、受众、scope、授权引用与 `challenge` 的前提下，请求体不再重复携带内嵌 `dpop_binding_proof.proof_jwt`；逐次 HTTP `DPoP` header 仍 MUST 独立验证同一 `holder_jkt`、当前规范外部目标、适用 nonce、`jti` 与独立 HTTP 新鲜度窗口（**MUST NOT** 把最长 300 秒的长期 `agent_key_proof` 窗口当作 HTTP 传输新鲜度）。换用新鲜 HTTP `DPoP` header 重试时保持冻结请求体与请求身份不变；命中 §6.2 已完成 issuance record 后，仍须重验当前 HTTP `DPoP` header 与原 `holder_jkt`、method/target、issuer/audience、canonical request digest 及 exact intent，未决与已完成精确重取严格分开，失效不重发。
 
@@ -258,6 +258,7 @@ Agent / controller private key、MLS private state、服务本地 `account_id` �
 pcr_genesis_event、key_authorization_event、key authorization、key state witness 和 Agent lifecycle witness。`state_digest` 只对 state
 做 RFC 8785/JCS SHA-256；`attestation` 由该 PCR 的权威 service DID 在独立 domain
 `ak.agent_authority_state_evidence.v1` 下签名并逐字绑定 authority、verification method、state digest 与时窗。
+该证明与下文 `ak.controller_account_gate.v1` 均用 `proof.signature` 承载 Ed25519 裸签名，输入为 UTF8(各自域 + LF) 后接删除整个 proof 的原对象 JCS 字节。不得留下空 proof 或添加 JOSE 头。
 从 state 唯一的 `commits` 按位置导出从 key/status witness StreamCommit 至 `source_commit_id` 的完整、无重复 predecessor closure；unknown、fork、跨 Realm、缺 predecessor 或签名无效均拒绝。
 
 authorization.accepted_at 是 key authorization 经 accepted_commit_id 生效的时点，MUST 等于 key_state_witness.authority commit.committed_at；accepted_commit_id、key_state_witness.commit_id 与 StreamCommit.id 必须相等。原 Event 的 producer proof 独立验证其 signer evidence；接收服务的存储时间不创造 runtime key 权限，covering StreamCommit 前不得把 key 当作已生效。

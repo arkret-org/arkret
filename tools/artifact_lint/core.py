@@ -1293,7 +1293,8 @@ def reject_lone_surrogates(value: Any, json_path: str = "$") -> None:
 
 
 def canonical_json(value: Any) -> str:
-    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True, allow_nan=False)
+    from tools.generators.lib.reference_json import jcs_text
+    return jcs_text(value)
 
 
 

@@ -95,6 +95,8 @@ Event canonical bytes、operation canonical body、HTTP wire bytes 是三个独�
 - `ak.time_tolerance.blob_presign_ttl.v1` 对未来的 `issued_at` 与过去的 `expires_at`
   使用其独立的短窗口量值，边界包含在可接受区间内。
 
+设备候选签发、证书签发、复确认、端点活性、领取请求及策略重发分别见[设备生命周期](../crypto-media/device-lifecycle.md)。账户证明和擦除申请取回分别见[DID](../identity/identity-did.md)与[账号生命周期](../identity/account-lifecycle.md)。[HTTP 签名与 DPoP](../sync/service-http-binding.md)比较整数秒，注册表中的毫秒向量检验归一化比较，不允许小数秒上网。[WebSocket 挑战](../sync/websocket-binding.md)不附加偏差。
+
 部署参数（例如 `revocation_index_propagation_max_ms`）不是协议时钟容差，MUST 显式声明，
 不得把上述任一量值当作未声明部署参数的隐式缺省值。
 Blob presign 的撤销判定按 [Blob §5.4.3.1](../crypto-media/media-and-blob.md#5431-撤销判定与交付点normative)
@@ -119,10 +121,10 @@ Authority commit 预算如下：
 | --- | ---: | --- |
 | 单 stream并发 head CAS | 1 winner | 相同 predecessor并发提交只有一个成功。 |
 | 单个治理任期内同一 stream、同一位置的有效 Commit | 1 | 两份不同的有效 Commit 构成治理站双签；冻结范围见[联邦故障规则](../sync/federation.md#4-完整性与故障)。 |
-| Realm active Sidecar数 | 10,000 | Sidecar各有独立 stream；部署可收紧。 |
+| 私人 Sidecar 数 | 部署配额 | 由主人 H 按完整 AccountId 原子计数，不按来源 Realm 或跨站累计。并发创建不得超额，暂停、转独用及来源失联不释放，首次不可逆终态仅释放一次并保留唯一性记录。 |
 | Realm State Snapshot 单次响应 | 8 MiB | 完整响应含外层证据与游标。entries 数组另限 4 MiB。 |
-| snapshot manifest streams | 11,001 | Realm + 上述 Sidecar理论上限；只返回 caller获准的 streams。 |
-| handoff manifest streams | 同上 | 私有传输覆盖全部 stream heads，不公开隐藏 stream。 |
+| snapshot manifest streams | 可见集合基数 | 同项目的业务流及获准控制流，独立私人快照仅一条。逐流精确匹配，页数不得替代首包验算。 |
+| handoff manifest streams | 可合法交接的完整集合 | 私有传输覆盖全部 stream heads，不公开隐藏 stream。 |
 
 ### 4.1 Realm Snapshot 硬容量预算
 

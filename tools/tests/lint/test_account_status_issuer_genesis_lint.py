@@ -113,7 +113,7 @@ class AccountStatusIssuerGenesisLintTest(unittest.TestCase):
             lambda c: c["gate"].__setitem__("eligibility", "active"),
             lambda c: c["gate"]["basis"].__setitem__("status_record_digest", "sha256:" + "0"*64),
             lambda c: c["gate"]["basis"].__setitem__("account_status_record_id", c["private_predecessor"]["account_status_record_id"]),
-            lambda c: c["gate"]["proof"].__setitem__("jws", "eyJhbGciOiJFZDI1NTE5In0.." + c["private_current_record"]["proof"]["signature"]),
+            lambda c: c["gate"]["proof"].__setitem__("signature", c["private_current_record"]["proof"]["signature"]),
         ]
         for mutation in mutations:
             with self.subTest(mutation=mutations.index(mutation)):
@@ -149,14 +149,14 @@ class AccountStatusIssuerGenesisLintTest(unittest.TestCase):
         self.assertTrue(list(validator.iter_errors(gate)))
 
     def test_true_resigned_other_binding_record_is_not_the_current_binding(self):
-        from tools.generators.regenerate_controller_gate_basis_fixture import record, verify_case, digest, jws, gate_bytes, basis_digest_for_gate
+        from tools.generators.regenerate_controller_gate_basis_fixture import record, verify_case, digest, sign_gate, gate_bytes, basis_digest_for_gate
         case=copy.deepcopy(self.body["controller_gate_basis_contract"]["cases"][2])
         changed=copy.deepcopy(case["private_current_record"]); changed["binding_revision"]+=1
         changed=record(changed,2,"soft_logged_out",case["private_predecessor"])
         case["private_current_record"]=changed
         case["gate"]["basis"]={"kind":"account_status_record","account_status_record_id":changed["account_status_record_id"],"status_record_digest":digest(changed)}
         case["gate"]["basis_digest"]=basis_digest_for_gate(case["gate"])
-        case["gate"]["proof"]["jws"]=jws(gate_bytes(case["gate"]))
+        case["gate"]["proof"]["signature"]=sign_gate(gate_bytes(case["gate"]))
         with self.assertRaisesRegex(ValueError,"complete private binding"):
             verify_case(case)
 
@@ -171,20 +171,20 @@ class AccountStatusIssuerGenesisLintTest(unittest.TestCase):
         self.assertTrue(self.run_gate(body))
 
     def test_true_resigned_gate_with_old_basis_only_digest_is_rejected(self):
-        from tools.generators.regenerate_controller_gate_basis_fixture import verify_case, digest, jws, gate_bytes, verify_jws
+        from tools.generators.regenerate_controller_gate_basis_fixture import verify_case, digest, sign_gate, gate_bytes, verify_gate
         case=copy.deepcopy(self.body["controller_gate_basis_contract"]["cases"][2])
         case["gate"]["basis_digest"]=digest(case["gate"]["basis"])
-        case["gate"]["proof"]["jws"]=jws(gate_bytes(case["gate"]))
-        verify_jws(case["gate"]["proof"]["jws"],gate_bytes(case["gate"]))
+        case["gate"]["proof"]["signature"]=sign_gate(gate_bytes(case["gate"]))
+        verify_gate(case["gate"]["proof"]["signature"],gate_bytes(case["gate"]))
         with self.assertRaisesRegex(ValueError,"basis digest"):
             verify_case(case)
 
     def test_true_resigned_gate_with_other_accepted_id_projection_is_rejected(self):
-        from tools.generators.regenerate_controller_gate_basis_fixture import verify_case, digest, jws, gate_bytes, verify_jws
+        from tools.generators.regenerate_controller_gate_basis_fixture import verify_case, digest, sign_gate, gate_bytes, verify_gate
         case=copy.deepcopy(self.body["controller_gate_basis_contract"]["cases"][2]);gate=case["gate"]
         gate["basis_digest"]=digest({"principal_id":gate["principal_id"],"accepted_id":"ak:did_core:webvh:zOtherStation","status":gate["status"],"basis":gate["basis"]})
-        gate["proof"]["jws"]=jws(gate_bytes(gate))
-        verify_jws(gate["proof"]["jws"],gate_bytes(gate))
+        gate["proof"]["signature"]=sign_gate(gate_bytes(gate))
+        verify_gate(gate["proof"]["signature"],gate_bytes(gate))
         with self.assertRaisesRegex(ValueError,"basis digest"):
             verify_case(case)
 

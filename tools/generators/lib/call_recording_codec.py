@@ -101,14 +101,14 @@ def state_event_id(key_ref):
     return value
 
 
-def header(artifact, start, source):
+def header(artifact, start, source, *, sealing=False):
     capture = start["payload"]["capture_kind"]
     if capture not in {"recording", "transcript"}:
         raise ValueError("capture kind")
     start_field = capture + "_start_event_id"
     label = LABEL if capture == "recording" else TRANSCRIPT_LABEL
     encryption = artifact["encryption"]
-    if not isinstance(encryption, dict) or set(encryption) != ENCRYPTION_FIELDS:
+    if not isinstance(encryption, dict) or set(encryption) != (ENCRYPTION_FIELDS if sealing else ENCRYPTION_FIELDS | {"key_commitment"}):
         raise ValueError("closed recording encryption")
     if encryption["encryption_algorithm"] != ALGORITHM or encryption["exporter_label"] != label:
         raise ValueError("recording algorithm or label")
@@ -182,12 +182,20 @@ def segment_nonce(prefix, index, last):
     return prefix + index.to_bytes(4, "big") + bytes([1 if last else 0])
 
 
+def key_commitment(purpose, context, key):
+    if len(key) != 32 or purpose not in {"call.recording", "call.transcript", "file_transfer"}:
+        raise ValueError("content key or purpose")
+    prefix = f"ak.{purpose}.key_commitment.v1\n".encode()
+    return "sha256:" + hashlib.sha256(prefix + jcs(context) + key).hexdigest()
+
+
 def seal(plaintext, artifact, start, source):
     artifact = copy.deepcopy(artifact)
+    artifact["encryption"].pop("key_commitment", None)
     length = artifact["encryption"]["segment_bytes"]
     count = max(1, len(plaintext) // length + bool(len(plaintext) % length))
     artifact["size_bytes"] = len(plaintext) + TAG_BYTES * count
-    encryption, prefix = header(artifact, start, source)
+    encryption, prefix = header(artifact, start, source, sealing=True)
     key = recording_key(unb64u(source["exporter_secret"], 32), encryption["context"], encryption["exporter_label"])
     chunks, aads, nonces = [], [], []
     for index in range(count):
@@ -199,6 +207,10 @@ def seal(plaintext, artifact, start, source):
         nonces.append(b64u(nonce))
     ciphertext = b"".join(chunks)
     artifact["blob_ref"] = "ak:blob:sha256:" + hashlib.sha256(ciphertext).hexdigest()
+    commitment = key_commitment("call." + start["payload"]["capture_kind"], encryption["context"], key)
+    artifact["encryption"] = {k: v for k, v in encryption.items() if k not in {"nonce_prefix", "segment_bytes"}}
+    artifact["encryption"].update(key_commitment=commitment, nonce_prefix=encryption["nonce_prefix"],
+                                  segment_bytes=encryption["segment_bytes"])
     return artifact, {"key": b64u(key), "segment_aad": aads, "segment_nonces": nonces,
                       "ciphertext": b64u(ciphertext)}
 
@@ -213,6 +225,8 @@ def open_recording(ciphertext, artifact, start, source, *, segment_key=None):
     if artifact["blob_ref"] != "ak:blob:sha256:" + hashlib.sha256(ciphertext).hexdigest():
         raise ValueError("ciphertext Blob commitment")
     key = segment_key if segment_key is not None else recording_key(unb64u(source["exporter_secret"], 32), encryption["context"], encryption["exporter_label"])
+    if encryption["key_commitment"] != key_commitment("call." + start["payload"]["capture_kind"], encryption["context"], key):
+        raise ValueError("content key commitment")
     plaintext, offset = [], 0
     for index in range(count):
         last = index == count - 1

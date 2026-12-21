@@ -682,11 +682,11 @@
       "kind": "canonical_json",
       "input": {
         "😀": 1,
-        "￿": 2
+        "": 2
       },
-      "expected_canonical_bytes_utf8": "{\"😀\":1,\"￿\":2}",
+      "expected_canonical_bytes_utf8": "{\"😀\":1,\"\":2}",
       "rules": [
-        "UTF-16 code-unit ordering places the supplementary-plane key before U+FFFF because its high surrogate 0xD83D sorts before 0xFFFF."
+        "UTF-16 high surrogate 0xD83D sorts before U+E000."
       ]
     },
     {
@@ -697,7 +697,7 @@
         "AK-SDK-006/duplicate_key_is_refused_not_last_wins"
       ],
       "kind": "canonical_json_reject_raw",
-      "input_hex": "7b2261223a312c2261223a327d",
+      "input_hex": "7b226f75746572223a5b7b2261223a312c225c7530303631223a327d5d7d",
       "expected": "reject",
       "rules": [
         "duplicate JSON object keys at the same level MUST reject before canonicalisation"
@@ -1309,5 +1309,27 @@
       "ak:relation:AUOjN8M8xm-W1G1Ve9UR6sHKJh7JPG7bM8ZDnzcGJ2Vh",
       "ak:relation:AUWg9ZNZBVNnkaSzPmpzkVewAlUWyhg0zoQttwVeVCzo"
     ]
-  }
+  },
+  "unicode_cases": [
+    {
+      "input_hex": "7b225c75643833645c7564653030223a312c225c7565303030223a327d",
+      "expected": "{\"😀\":1,\"\":2}",
+      "case_id": "unicode_paired_surrogate_order"
+    },
+    {
+      "input_hex": "7b226f75746572223a5b7b2261223a312c225c7530303631223a327d5d7d",
+      "expected": "reject",
+      "case_id": "unicode_escaped_duplicate"
+    },
+    {
+      "input_hex": "7b225c7564383030223a317d",
+      "expected": "reject",
+      "case_id": "unicode_lone_high_surrogate"
+    },
+    {
+      "input_hex": "5b225c7564666666225d",
+      "expected": "reject",
+      "case_id": "unicode_lone_low_surrogate"
+    }
+  ]
 }

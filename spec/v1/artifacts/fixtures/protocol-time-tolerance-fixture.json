@@ -96,6 +96,384 @@
       "expected": {
         "accepted": false
       }
+    },
+    {
+      "case_id": "candidate_issue_future_inside",
+      "scenario_id": "ak.time_tolerance.candidate_issue.v1",
+      "boundary": "future",
+      "offset_ms": 59999,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "candidate_issue_future_limit",
+      "scenario_id": "ak.time_tolerance.candidate_issue.v1",
+      "boundary": "future",
+      "offset_ms": 60000,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "candidate_issue_future_outside",
+      "scenario_id": "ak.time_tolerance.candidate_issue.v1",
+      "boundary": "future",
+      "offset_ms": 60001,
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "certificate_signing_future_inside",
+      "scenario_id": "ak.time_tolerance.certificate_signing.v1",
+      "boundary": "future",
+      "offset_ms": 59999,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "certificate_signing_future_limit",
+      "scenario_id": "ak.time_tolerance.certificate_signing.v1",
+      "boundary": "future",
+      "offset_ms": 60000,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "certificate_signing_future_outside",
+      "scenario_id": "ak.time_tolerance.certificate_signing.v1",
+      "boundary": "future",
+      "offset_ms": 60001,
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "reconfirmation_future_inside",
+      "scenario_id": "ak.time_tolerance.reconfirmation.v1",
+      "boundary": "future",
+      "offset_ms": 59999,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "reconfirmation_future_limit",
+      "scenario_id": "ak.time_tolerance.reconfirmation.v1",
+      "boundary": "future",
+      "offset_ms": 60000,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "reconfirmation_future_outside",
+      "scenario_id": "ak.time_tolerance.reconfirmation.v1",
+      "boundary": "future",
+      "offset_ms": 60001,
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "reconfirmation_past_inside",
+      "scenario_id": "ak.time_tolerance.reconfirmation.v1",
+      "boundary": "past",
+      "offset_ms": -59999,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "reconfirmation_past_limit",
+      "scenario_id": "ak.time_tolerance.reconfirmation.v1",
+      "boundary": "past",
+      "offset_ms": -60000,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "reconfirmation_past_outside",
+      "scenario_id": "ak.time_tolerance.reconfirmation.v1",
+      "boundary": "past",
+      "offset_ms": -60001,
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "endpoint_attestation_future_inside",
+      "scenario_id": "ak.time_tolerance.endpoint_attestation.v1",
+      "boundary": "future",
+      "offset_ms": 59999,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "endpoint_attestation_future_limit",
+      "scenario_id": "ak.time_tolerance.endpoint_attestation.v1",
+      "boundary": "future",
+      "offset_ms": 60000,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "endpoint_attestation_future_outside",
+      "scenario_id": "ak.time_tolerance.endpoint_attestation.v1",
+      "boundary": "future",
+      "offset_ms": 60001,
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "claim_request_future_inside",
+      "scenario_id": "ak.time_tolerance.claim_request.v1",
+      "boundary": "future",
+      "offset_ms": 59999,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "claim_request_future_limit",
+      "scenario_id": "ak.time_tolerance.claim_request.v1",
+      "boundary": "future",
+      "offset_ms": 60000,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "claim_request_future_outside",
+      "scenario_id": "ak.time_tolerance.claim_request.v1",
+      "boundary": "future",
+      "offset_ms": 60001,
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "policy_republication_past_inside",
+      "scenario_id": "ak.time_tolerance.policy_republication.v1",
+      "boundary": "past",
+      "offset_ms": -59999,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "policy_republication_past_limit",
+      "scenario_id": "ak.time_tolerance.policy_republication.v1",
+      "boundary": "past",
+      "offset_ms": -60000,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "policy_republication_past_outside",
+      "scenario_id": "ak.time_tolerance.policy_republication.v1",
+      "boundary": "past",
+      "offset_ms": -60001,
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "account_proof_future_inside",
+      "scenario_id": "ak.time_tolerance.account_proof.v1",
+      "boundary": "future",
+      "offset_ms": 299999,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "account_proof_future_limit",
+      "scenario_id": "ak.time_tolerance.account_proof.v1",
+      "boundary": "future",
+      "offset_ms": 300000,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "account_proof_future_outside",
+      "scenario_id": "ak.time_tolerance.account_proof.v1",
+      "boundary": "future",
+      "offset_ms": 300001,
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "account_proof_past_inside",
+      "scenario_id": "ak.time_tolerance.account_proof.v1",
+      "boundary": "past",
+      "offset_ms": -299999,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "account_proof_past_limit",
+      "scenario_id": "ak.time_tolerance.account_proof.v1",
+      "boundary": "past",
+      "offset_ms": -300000,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "account_proof_past_outside",
+      "scenario_id": "ak.time_tolerance.account_proof.v1",
+      "boundary": "past",
+      "offset_ms": -300001,
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "erasure_recover_future_inside",
+      "scenario_id": "ak.time_tolerance.erasure_recover.v1",
+      "boundary": "future",
+      "offset_ms": 29999,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "erasure_recover_future_limit",
+      "scenario_id": "ak.time_tolerance.erasure_recover.v1",
+      "boundary": "future",
+      "offset_ms": 30000,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "erasure_recover_future_outside",
+      "scenario_id": "ak.time_tolerance.erasure_recover.v1",
+      "boundary": "future",
+      "offset_ms": 30001,
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "http_signature_future_inside",
+      "scenario_id": "ak.time_tolerance.http_signature.v1",
+      "boundary": "future",
+      "offset_ms": 29999,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "http_signature_future_limit",
+      "scenario_id": "ak.time_tolerance.http_signature.v1",
+      "boundary": "future",
+      "offset_ms": 30000,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "http_signature_future_outside",
+      "scenario_id": "ak.time_tolerance.http_signature.v1",
+      "boundary": "future",
+      "offset_ms": 30001,
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "http_signature_past_inside",
+      "scenario_id": "ak.time_tolerance.http_signature.v1",
+      "boundary": "past",
+      "offset_ms": -29999,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "http_signature_past_limit",
+      "scenario_id": "ak.time_tolerance.http_signature.v1",
+      "boundary": "past",
+      "offset_ms": -30000,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "http_signature_past_outside",
+      "scenario_id": "ak.time_tolerance.http_signature.v1",
+      "boundary": "past",
+      "offset_ms": -30001,
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "dpop_future_inside",
+      "scenario_id": "ak.time_tolerance.dpop.v1",
+      "boundary": "future",
+      "offset_ms": 29999,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "dpop_future_limit",
+      "scenario_id": "ak.time_tolerance.dpop.v1",
+      "boundary": "future",
+      "offset_ms": 30000,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "dpop_future_outside",
+      "scenario_id": "ak.time_tolerance.dpop.v1",
+      "boundary": "future",
+      "offset_ms": 30001,
+      "expected": {
+        "accepted": false
+      }
+    },
+    {
+      "case_id": "dpop_past_inside",
+      "scenario_id": "ak.time_tolerance.dpop.v1",
+      "boundary": "past",
+      "offset_ms": -29999,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "dpop_past_limit",
+      "scenario_id": "ak.time_tolerance.dpop.v1",
+      "boundary": "past",
+      "offset_ms": -30000,
+      "expected": {
+        "accepted": true
+      }
+    },
+    {
+      "case_id": "dpop_past_outside",
+      "scenario_id": "ak.time_tolerance.dpop.v1",
+      "boundary": "past",
+      "offset_ms": -30001,
+      "expected": {
+        "accepted": false
+      }
     }
   ]
 }

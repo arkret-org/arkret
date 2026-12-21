@@ -6,7 +6,7 @@ import json
 import unittest
 
 from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from tools.generators.lib.native_proof import Ed25519PublicKey
 
 from tools.artifact_lint.core import ARTIFACTS, Lint, schema_validator
 from tools.artifact_lint.schemas import check_presence_contract
@@ -31,17 +31,17 @@ class ReplicaAndStageContracts(unittest.TestCase):
         vector = data["receipt_kat"]
         record = data["ledger"]["records"][2]["record"]
         receipt = vector["accepted"]["receipt"].copy()
+        self.assertEqual(receipt, vector["duplicate"]["receipt"])
         proof = receipt.pop("proof")
         self.assertEqual(receipt["record_digest"], digest(record))
         self.assertEqual(proof["payload_digest"], digest(receipt))
         self.assertEqual(proof["created_at"], receipt["accepted_at"])
         self.assertLess(record["issued_at"], vector["rotation_at"])
         self.assertLess(vector["rotation_at"], receipt["accepted_at"])
-        header = "eyJhbGciOiJFZDI1NTE5In0"
         signature = proof.pop("signature")
         binding = dict(proof, context="ak.account_status_replication_receipt_proof.v1")
         self.assertEqual(binding, vector["binding"])
-        signed = header.encode() + b"." + base64.urlsafe_b64encode(canonical(binding)).rstrip(b"=")
+        signed = canonical(binding)
         Ed25519PublicKey.from_public_bytes(decode(vector["after_public_key"])).verify(decode(signature), signed)
         with self.assertRaises(InvalidSignature):
             Ed25519PublicKey.from_public_bytes(decode(vector["before_public_key"])).verify(decode(signature), signed)

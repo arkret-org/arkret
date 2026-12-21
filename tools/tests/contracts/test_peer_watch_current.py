@@ -53,7 +53,7 @@ class PeerWatchCurrentTest(unittest.TestCase):
             self.assertEqual("revision_unavailable", evaluate_read(value), name)
             clean = copy.deepcopy(value["confirmed_response"])
             value["response"] = clean
-            self.assertIn(evaluate_read(value), {"current", "never_written"}, name)
+            self.assertIn(evaluate_read(value), {"present", "never_written"}, name)
 
     def test_cas_mutation_rejected(self):
         next(case for case in self.fixture["submit_cas_cases"] if case["name"] == "written_clear_omission_rejected")["expected"] = "accepted"

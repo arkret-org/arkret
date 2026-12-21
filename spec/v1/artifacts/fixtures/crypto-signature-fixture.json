@@ -5,9 +5,9 @@
   },
   "vectors": [
     {
-      "case_id": "vectors_ak_vector_encoding_crypto_ed25519_detached_jws_v1",
-      "name": "ak.vector.encoding.crypto.ed25519_detached_jws.v1",
-      "description": "Ed25519 detached JWS over the canonical proof binding object for a detached signed object.",
+      "case_id": "vectors_ak_vector_encoding_crypto_ed25519_raw_v1",
+      "name": "ak.vector.encoding.crypto.ed25519_raw.v1",
+      "description": "Raw Ed25519 over the canonical proof binding object for a detached signed object.",
       "did_document_fragment": {
         "id": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture",
         "type": "JsonWebKey2020",
@@ -41,29 +41,20 @@
       },
       "canonical_binding_payload": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"context\":\"ak.event_proof.v1\",\"created_at\":\"2026-05-02T00:00:00.000Z\",\"domain\":\"arkret-event-v1\",\"event_digest\":\"sha256:41244b66a2bf197edf0faf20e58a5d72ad1fe950540a313c006478f65c52baaf\",\"verification_method\":\"did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture\"}",
       "binding_digest": "sha256:94d504dc2461f6a3d22a1a0612562a23f5d3745f98cf1409222806da9e99028b",
-      "protected_header": {
-        "alg": "Ed25519"
-      },
-      "protected_header_canonical": "{\"alg\":\"Ed25519\"}",
       "detached_payload_b64u": "eyJhY3Rvcl9pZCI6eyJhY2NvdW50X2lkIjp7InByaW5jaXBhbF9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlIiwic3RhdGlvbl9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlc3RhdGlvbmV4YW1wbGUifSwia2luZCI6ImFjY291bnQifSwiY29udGV4dCI6ImFrLmV2ZW50X3Byb29mLnYxIiwiY3JlYXRlZF9hdCI6IjIwMjYtMDUtMDJUMDA6MDA6MDAuMDAwWiIsImRvbWFpbiI6ImFya3JldC1ldmVudC12MSIsImV2ZW50X2RpZ2VzdCI6InNoYTI1Njo0MTI0NGI2NmEyYmYxOTdlZGYwZmFmMjBlNThhNWQ3MmFkMWZlOTUwNTQwYTMxM2MwMDY0NzhmNjVjNTJiYWFmIiwidmVyaWZpY2F0aW9uX21ldGhvZCI6ImRpZDp3ZWJ2aDp6Nm1rZml4dHVyZTphbGljZS5leGFtcGxlI2VkMjU1MTktMjAyNi0wNS1maXh0dXJlIn0",
-      "jws_signing_input": "eyJhbGciOiJFZDI1NTE5In0.eyJhY3Rvcl9pZCI6eyJhY2NvdW50X2lkIjp7InByaW5jaXBhbF9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlIiwic3RhdGlvbl9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlc3RhdGlvbmV4YW1wbGUifSwia2luZCI6ImFjY291bnQifSwiY29udGV4dCI6ImFrLmV2ZW50X3Byb29mLnYxIiwiY3JlYXRlZF9hdCI6IjIwMjYtMDUtMDJUMDA6MDA6MDAuMDAwWiIsImRvbWFpbiI6ImFya3JldC1ldmVudC12MSIsImV2ZW50X2RpZ2VzdCI6InNoYTI1Njo0MTI0NGI2NmEyYmYxOTdlZGYwZmFmMjBlNThhNWQ3MmFkMWZlOTUwNTQwYTMxM2MwMDY0NzhmNjVjNTJiYWFmIiwidmVyaWZpY2F0aW9uX21ldGhvZCI6ImRpZDp3ZWJ2aDp6Nm1rZml4dHVyZTphbGljZS5leGFtcGxlI2VkMjU1MTktMjAyNi0wNS1maXh0dXJlIn0",
       "proof": {
         "verification_method": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture",
         "created_at": "2026-05-02T00:00:00.000Z",
         "domain": "arkret-event-v1",
-        "event_digest": "sha256:41244b66a2bf197edf0faf20e58a5d72ad1fe950540a313c006478f65c52baaf",
-        "signature": "Ho2F7yNrFkMYOMgU4jJF7MgNCGwbE5VCMwRufvLJIq7Kpy8uyldVR_SLGYpTg-Pai6I9j8rs0XHPuegBXI6PCA",
-        "jws": "eyJhbGciOiJFZDI1NTE5In0..Ho2F7yNrFkMYOMgU4jJF7MgNCGwbE5VCMwRufvLJIq7Kpy8uyldVR_SLGYpTg-Pai6I9j8rs0XHPuegBXI6PCA"
+        "signature": "RWV16Y1ToZbeH78LstSU0Tg4exH8qKzEcWDTHGl0ww1ACG9DsihINtGTDF1VV1ad5CXTPG_mfTWQv6HYmxaaCg"
       },
       "expected": {
         "verification_result": "valid",
         "reject_if_event_digest_changes": true,
         "reject_if_binding_is_not_canonical_json": true,
-        "reject_if_jws_payload_segment_is_non_empty_for_detached_profile": true,
         "reject_if_verification_method_not_in_did_document": true
       },
-      "event_digest": "sha256:41244b66a2bf197edf0faf20e58a5d72ad1fe950540a313c006478f65c52baaf",
-      "jose_algorithm": "Ed25519"
+      "event_digest": "sha256:41244b66a2bf197edf0faf20e58a5d72ad1fe950540a313c006478f65c52baaf"
     },
     {
       "case_id": "vectors_ak_vector_encoding_crypto_es256_detached_jws_v1",
@@ -109,18 +100,19 @@
       "binding_digest": "sha256:5de86b3d16b358e71613e1845270c0486184088a881dd35da191cedaf07af087",
       "protected_header": {
         "alg": "ES256",
-        "kid": "did:webvh:z6mkfixture:alice.example#es256-2026-07-fixture",
-        "typ": "JOSE"
+        "b64": false,
+        "crit": [
+          "b64"
+        ]
       },
-      "protected_header_canonical": "{\"alg\":\"ES256\",\"kid\":\"did:webvh:z6mkfixture:alice.example#es256-2026-07-fixture\",\"typ\":\"JOSE\"}",
+      "protected_header_canonical": "{\"alg\":\"ES256\",\"b64\":false,\"crit\":[\"b64\"]}",
       "detached_payload_b64u": "eyJhY3Rvcl9pZCI6eyJhY2NvdW50X2lkIjp7InByaW5jaXBhbF9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlIiwic3RhdGlvbl9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlc3RhdGlvbmV4YW1wbGUifSwia2luZCI6ImFjY291bnQifSwiY29udGV4dCI6ImFrLmV2ZW50X3Byb29mLnYxIiwiY3JlYXRlZF9hdCI6IjIwMjYtMDUtMDJUMDA6MDA6MDAuMDAwWiIsImRvbWFpbiI6ImFya3JldC1ldmVudC12MSIsImV2ZW50X2RpZ2VzdCI6InNoYTI1Njo0MTI0NGI2NmEyYmYxOTdlZGYwZmFmMjBlNThhNWQ3MmFkMWZlOTUwNTQwYTMxM2MwMDY0NzhmNjVjNTJiYWFmIiwidmVyaWZpY2F0aW9uX21ldGhvZCI6ImRpZDp3ZWJ2aDp6Nm1rZml4dHVyZTphbGljZS5leGFtcGxlI2VzMjU2LTIwMjYtMDctZml4dHVyZSJ9",
-      "jws_signing_input": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImRpZDp3ZWJ2aDp6Nm1rZml4dHVyZTphbGljZS5leGFtcGxlI2VzMjU2LTIwMjYtMDctZml4dHVyZSIsInR5cCI6IkpPU0UifQ.eyJhY3Rvcl9pZCI6eyJhY2NvdW50X2lkIjp7InByaW5jaXBhbF9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlIiwic3RhdGlvbl9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlc3RhdGlvbmV4YW1wbGUifSwia2luZCI6ImFjY291bnQifSwiY29udGV4dCI6ImFrLmV2ZW50X3Byb29mLnYxIiwiY3JlYXRlZF9hdCI6IjIwMjYtMDUtMDJUMDA6MDA6MDAuMDAwWiIsImRvbWFpbiI6ImFya3JldC1ldmVudC12MSIsImV2ZW50X2RpZ2VzdCI6InNoYTI1Njo0MTI0NGI2NmEyYmYxOTdlZGYwZmFmMjBlNThhNWQ3MmFkMWZlOTUwNTQwYTMxM2MwMDY0NzhmNjVjNTJiYWFmIiwidmVyaWZpY2F0aW9uX21ldGhvZCI6ImRpZDp3ZWJ2aDp6Nm1rZml4dHVyZTphbGljZS5leGFtcGxlI2VzMjU2LTIwMjYtMDctZml4dHVyZSJ9",
+      "jws_signing_input": "eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19.{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"context\":\"ak.event_proof.v1\",\"created_at\":\"2026-05-02T00:00:00.000Z\",\"domain\":\"arkret-event-v1\",\"event_digest\":\"sha256:41244b66a2bf197edf0faf20e58a5d72ad1fe950540a313c006478f65c52baaf\",\"verification_method\":\"did:webvh:z6mkfixture:alice.example#es256-2026-07-fixture\"}",
       "proof": {
         "verification_method": "did:webvh:z6mkfixture:alice.example#es256-2026-07-fixture",
         "created_at": "2026-05-02T00:00:00.000Z",
         "domain": "arkret-event-v1",
-        "jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImRpZDp3ZWJ2aDp6Nm1rZml4dHVyZTphbGljZS5leGFtcGxlI2VzMjU2LTIwMjYtMDctZml4dHVyZSIsInR5cCI6IkpPU0UifQ..AJwI4qpolPwhaH7z_pwW9M7rRU4EBYAjMPuaZj_F_vDOKNp6FWlz1LRt69BKg71nmDd5mRUwNQ52k5biW1A9sA",
-        "event_digest": "sha256:41244b66a2bf197edf0faf20e58a5d72ad1fe950540a313c006478f65c52baaf"
+        "jws": "eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19..THZMlX3GgXzOGICUmO4GGUzfEYbFE61sJdWzVk_7MJBuK5c5Biccx3jAZvsDM2czEn7XzrpxO26dcpcsyDNUTA"
       },
       "expected": {
         "verification_result": "valid",
@@ -180,10 +172,8 @@
     {
       "case_id": "negative_cases_reject_flipped_signature_bit",
       "name": "reject_flipped_signature_bit",
-      "base_vector": "ak.vector.encoding.crypto.ed25519_detached_jws.v1",
-      "description": "One bit of the Ed25519 signature is flipped (first signature byte XOR 0x01); everything else is byte-identical to the valid vector.",
-      "proof_jws": "eyJhbGciOiJFZDI1NTE5In0..H42F7yNrFkMYOMgU4jJF7MgNCGwbE5VCMwRufvLJIq7Kpy8uyldVR_SLGYpTg-Pai6I9j8rs0XHPuegBXI6PCA",
-      "jws_signing_input": "eyJhbGciOiJFZDI1NTE5In0.eyJhY3Rvcl9pZCI6eyJhY2NvdW50X2lkIjp7InByaW5jaXBhbF9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlIiwic3RhdGlvbl9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlc3RhdGlvbmV4YW1wbGUifSwia2luZCI6ImFjY291bnQifSwiY29udGV4dCI6ImFrLmV2ZW50X3Byb29mLnYxIiwiY3JlYXRlZF9hdCI6IjIwMjYtMDUtMDJUMDA6MDA6MDAuMDAwWiIsImRvbWFpbiI6ImFya3JldC1ldmVudC12MSIsImV2ZW50X2RpZ2VzdCI6InNoYTI1Njo0MTI0NGI2NmEyYmYxOTdlZGYwZmFmMjBlNThhNWQ3MmFkMWZlOTUwNTQwYTMxM2MwMDY0NzhmNjVjNTJiYWFmIiwidmVyaWZpY2F0aW9uX21ldGhvZCI6ImRpZDp3ZWJ2aDp6Nm1rZml4dHVyZTphbGljZS5leGFtcGxlI2VkMjU1MTktMjAyNi0wNS1maXh0dXJlIn0",
+      "base_vector": "ak.vector.encoding.crypto.ed25519_raw.v1",
+      "description": "reject flipped signature bit",
       "public_key_jwk": {
         "crv": "Ed25519",
         "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
@@ -191,38 +181,41 @@
       },
       "expected": {
         "decision": "reject",
-        "error_code": "signature_invalid",
+        "error_code": "signature_verification_failed",
         "reason": "signature bytes do not verify against the canonical proof binding object"
-      }
+      },
+      "signature": "RGV16Y1ToZbeH78LstSU0Tg4exH8qKzEcWDTHGl0ww1ACG9DsihINtGTDF1VV1ad5CXTPG_mfTWQv6HYmxaaCg"
     },
     {
       "case_id": "negative_cases_reject_alg_none",
       "name": "reject_alg_none",
-      "base_vector": "ak.vector.encoding.crypto.ed25519_detached_jws.v1",
-      "description": "Protected header declares alg=none. The signature segment carries well-formed base64url bytes so the rejection MUST come from the algorithm allowlist, not from shape validation.",
+      "base_vector": "ak.vector.encoding.crypto.ed25519_raw.v1",
+      "description": "The protected header is outside the exact RFC 7797 ES256 schema.",
       "protected_header": {
         "alg": "none",
         "kid": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture",
         "typ": "JOSE"
       },
-      "proof_jws": "eyJhbGciOiJub25lIiwia2lkIjoiZGlkOndlYnZoOno2bWtmaXh0dXJlOmFsaWNlLmV4YW1wbGUjZWQyNTUxOS0yMDI2LTA1LWZpeHR1cmUiLCJ0eXAiOiJKT1NFIn0..Ho2F7yNrFkMYOMgU4jJF7MgNCGwbE5VCMwRufvLJIq7Kpy8uyldVR_SLGYpTg-Pai6I9j8rs0XHPuegBXI6PCA",
+      "proof_jws": "eyJhbGciOiJub25lIiwia2lkIjoiZGlkOndlYnZoOno2bWtmaXh0dXJlOmFsaWNlLmV4YW1wbGUjZWQyNTUxOS0yMDI2LTA1LWZpeHR1cmUiLCJ0eXAiOiJKT1NFIn0..RWV16Y1ToZbeH78LstSU0Tg4exH8qKzEcWDTHGl0ww1ACG9DsihINtGTDF1VV1ad5CXTPG_mfTWQv6HYmxaaCg",
       "expected": {
         "decision": "reject",
-        "error_code": "unsupported_signature_algorithm",
-        "reason": "alg=none is not an active row of signature-alg-registry.json; critical proofs MUST fail closed before any verification is attempted"
+        "error_code": "schema_violation",
+        "reason": "Reject a noncanonical protected header before algorithm resolution."
       }
     },
     {
       "case_id": "negative_cases_reject_alg_key_type_mismatch",
       "name": "reject_alg_key_type_mismatch",
-      "base_vector": "ak.vector.encoding.crypto.ed25519_detached_jws.v1",
-      "description": "Protected header declares ES256 and the signature genuinely verifies under a P-256 key, but kid resolves to the Ed25519 OKP verification method. The verifier MUST bind alg to the resolved key type (jwk_kty/jwk_crv per signature-alg-registry.json) and fail closed.",
+      "base_vector": "ak.vector.encoding.crypto.es256_detached_jws.v1",
+      "description": "The valid ES256 carrier does not match the independently resolved Ed25519 method.",
       "protected_header": {
         "alg": "ES256",
-        "kid": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture",
-        "typ": "JOSE"
+        "b64": false,
+        "crit": [
+          "b64"
+        ]
       },
-      "proof_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImRpZDp3ZWJ2aDp6Nm1rZml4dHVyZTphbGljZS5leGFtcGxlI2VkMjU1MTktMjAyNi0wNS1maXh0dXJlIiwidHlwIjoiSk9TRSJ9..Ho2F7yNrFkMYOMgU4jJF7MgNCGwbE5VCMwRufvLJIq7Kpy8uyldVR_SLGYpTg-Pai6I9j8rs0XHPuegBXI6PCA",
+      "proof_jws": "eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19..THZMlX3GgXzOGICUmO4GGUzfEYbFE61sJdWzVk_7MJBuK5c5Biccx3jAZvsDM2czEn7XzrpxO26dcpcsyDNUTA",
       "resolved_public_key_jwk": {
         "crv": "Ed25519",
         "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
@@ -230,16 +223,15 @@
       },
       "expected": {
         "decision": "reject",
-        "error_code": "signature_invalid",
+        "error_code": "signature_carrier_mismatch",
         "reason": "declared alg ES256 does not match the resolved verification method key type (OKP/Ed25519); implementations MUST NOT verify with a substituted key"
       }
     },
     {
       "case_id": "negative_cases_reject_truncated_public_key",
       "name": "reject_truncated_public_key",
-      "base_vector": "ak.vector.encoding.crypto.ed25519_detached_jws.v1",
-      "description": "The DID Document publicKeyJwk.x is truncated to 31 bytes; the JWS is the untampered valid vector value.",
-      "proof_jws": "eyJhbGciOiJFZDI1NTE5In0..Ho2F7yNrFkMYOMgU4jJF7MgNCGwbE5VCMwRufvLJIq7Kpy8uyldVR_SLGYpTg-Pai6I9j8rs0XHPuegBXI6PCA",
+      "base_vector": "ak.vector.encoding.crypto.ed25519_raw.v1",
+      "description": "reject truncated public key",
       "public_key_jwk": {
         "crv": "Ed25519",
         "x": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMQ",
@@ -247,19 +239,20 @@
       },
       "expected": {
         "decision": "reject",
-        "error_code": "signature_invalid",
+        "error_code": "signature_verification_failed",
         "reason": "verification key fails to parse (31 bytes is not an Ed25519 public key length); key material errors MUST fail closed, not fall back to another key"
-      }
+      },
+      "signature": "RWV16Y1ToZbeH78LstSU0Tg4exH8qKzEcWDTHGl0ww1ACG9DsihINtGTDF1VV1ad5CXTPG_mfTWQv6HYmxaaCg"
     },
     {
       "case_id": "negative_cases_reject_non_empty_payload_segment",
       "name": "reject_non_empty_payload_segment",
-      "base_vector": "ak.vector.encoding.crypto.ed25519_detached_jws.v1",
-      "description": "The detached payload is re-attached as the JWS payload segment. The signature still verifies as an attached JWS over the identical signing input, so accepting it would silently downgrade the detached profile; receivers MUST reject on the non-empty payload segment alone.",
-      "proof_jws": "eyJhbGciOiJFZDI1NTE5In0.e30.Ho2F7yNrFkMYOMgU4jJF7MgNCGwbE5VCMwRufvLJIq7Kpy8uyldVR_SLGYpTg-Pai6I9j8rs0XHPuegBXI6PCA",
+      "base_vector": "ak.vector.encoding.crypto.es256_detached_jws.v1",
+      "description": "Reject a nonempty ES256 payload segment.",
+      "proof_jws": "eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19.e30.THZMlX3GgXzOGICUmO4GGUzfEYbFE61sJdWzVk_7MJBuK5c5Biccx3jAZvsDM2czEn7XzrpxO26dcpcsyDNUTA",
       "expected": {
         "decision": "reject",
-        "error_code": "signature_invalid",
+        "error_code": "schema_violation",
         "reason": "detached_jws payload segment MUST be empty in compact serialization (encoding.md section 6) even when the attached form would verify"
       }
     },
@@ -268,7 +261,7 @@
       "name": "reject_es256_truncated_signature",
       "base_vector": "ak.vector.encoding.crypto.es256_detached_jws.v1",
       "description": "The ES256 JOSE signature is 63 bytes instead of the required raw 64-byte r||s form.",
-      "proof_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImRpZDp3ZWJ2aDp6Nm1rZml4dHVyZTphbGljZS5leGFtcGxlI2VzMjU2LTIwMjYtMDctZml4dHVyZSIsInR5cCI6IkpPU0UifQ..AJwI4qpolPwhaH7z_pwW9M7rRU4EBYAjMPuaZj_F_vDOKNp6FWlz1LRt69BKg71nmDd5mRUwNQ52k5biW1A9",
+      "proof_jws": "eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19..THZMlX3GgXzOGICUmO4GGUzfEYbFE61sJdWzVk_7MJBuK5c5Biccx3jAZvsDM2czEn7XzrpxO26dcpcsyDNU",
       "public_key_jwk": {
         "crv": "P-256",
         "x": "elkxgIYMQDfIPBJ0mEXI7hQk3Sl_rcuJXjWCVdLH0rI",
@@ -277,7 +270,7 @@
       },
       "expected": {
         "decision": "reject",
-        "error_code": "signature_invalid",
+        "error_code": "schema_violation",
         "reason": "ES256 detached JWS signatures MUST be exactly 64 raw bytes (r||s)"
       }
     },
@@ -286,7 +279,7 @@
       "name": "reject_es256_truncated_public_key",
       "base_vector": "ak.vector.encoding.crypto.es256_detached_jws.v1",
       "description": "The P-256 x coordinate is truncated to 31 bytes while the detached JWS is otherwise valid.",
-      "proof_jws": "eyJhbGciOiJFUzI1NiIsImtpZCI6ImRpZDp3ZWJ2aDp6Nm1rZml4dHVyZTphbGljZS5leGFtcGxlI2VzMjU2LTIwMjYtMDctZml4dHVyZSIsInR5cCI6IkpPU0UifQ..AJwI4qpolPwhaH7z_pwW9M7rRU4EBYAjMPuaZj_F_vDOKNp6FWlz1LRt69BKg71nmDd5mRUwNQ52k5biW1A9sA",
+      "proof_jws": "eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19..THZMlX3GgXzOGICUmO4GGUzfEYbFE61sJdWzVk_7MJBuK5c5Biccx3jAZvsDM2czEn7XzrpxO26dcpcsyDNUTA",
       "public_key_jwk": {
         "crv": "P-256",
         "x": "elkxgIYMQDfIPBJ0mEXI7hQk3Sl_rcuJXjWCVdLH0g",
@@ -295,7 +288,7 @@
       },
       "expected": {
         "decision": "reject",
-        "error_code": "signature_invalid",
+        "error_code": "signature_verification_failed",
         "reason": "ES256 verification keys MUST contain valid 32-byte P-256 x and y coordinates"
       }
     },
@@ -524,7 +517,7 @@
           "expires_at": "2026-09-20T00:05:00.000Z",
           "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026"
         },
-        "signature": "aA..AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        "signature": "aLrGg88aMEIHbrwOSzTrTNDmJqO0GyS5Nl21lM6Pex-WdVavbSIEObNKwTqPKSePezug2wXDdooMfMBhS8WpCw"
       },
       "context": {},
       "input_sha256": "12a1aff5d50cdc3188d43f379c9e5956165484482b525bcd27ae0bc026542f56",
@@ -1084,9 +1077,9 @@
     },
     "ak.account_registration_control_proof.v1": {
       "context": {},
-      "input_sha256": "fe0dee4bbec2bbd2c7ad6756c0b746e1ad3cf87515935422f2cd0422ad59b767",
+      "input_sha256": "be70da92c6f8407bf3ba77e7775f9a1a624bd924fe9a4f859942695b1ca5b6c5",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "16af4d08482d9089a9b1877aa1249cd65d98cc155cb029afdca9097b18af376715db4db1c9259ebfcbedf83858a34cb6898a07e7ef383b127fbfc842d28c4c0d",
+      "signature_hex": "18ea800a8fb415a8fddd01b73eff775c32e1320334fed4e88e4b0f6fce41816ffbb800f056b7dc8e3c79eeaef0d7d12ec976236b8d3ce5619d0fcbd097436a02",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1233,9 +1226,9 @@
     },
     "ak.mls_join_device_check.v1": {
       "context": {},
-      "input_sha256": "9e5e8e6fb9f774d4960174e8c5fd020f62f8e09113150a60d0870941bd749fd2",
+      "input_sha256": "0310984e7cb8e49694427f1ce771c0058f1c930c9b96420b955cd1f6f91f05dc",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "ba3c1bc0e249b85cae321b086a6da29eb918121422db5a2804cb1f69fbdebc46efafc7e891a132447ceab43ead161152e32f0da03c7298dec86a208ecdf4330a",
+      "signature_hex": "9e982ee6f04f7f843cf2f081f26d1aea5f2f82d09843932bf2558927b3c3c007e3ae92e7203c8b201f73ca2a8b6474e28c7fa78dad8b9536f725e31842effa06",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -2124,7 +2117,7 @@
     }
   ],
   "covers_vectors": [
-    "ak.vector.encoding.crypto.ed25519_detached_jws.v1",
+    "ak.vector.encoding.crypto.ed25519_raw.v1",
     "ak.vector.encoding.crypto.es256_detached_jws.v1",
     "ak.vector.encoding.crypto.mldsa65_raw_detached_signature.v1",
     "ak.vector.encoding.crypto.signature_negative.v1",

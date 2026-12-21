@@ -47,7 +47,7 @@ from pathlib import Path
 from typing import Any
 
 from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from tools.generators.lib.native_proof import Ed25519PublicKey
 
 from .core import (
     ARTIFACTS,
@@ -1319,7 +1319,7 @@ def validate_owner_transfer_transport_reference(sample: dict, evidence=None, evi
         if errors: raise ValueError("owner-transfer source schema: "+str(errors))
     if (query["purpose"]!="realm_owner_transfer_acceptance" or query["requester_account_id"]!=event["actor_id"]["account_id"]
             or query["relationship_basis"]!={"kind":"realm_membership","realm_id":event["scope_ref"]["realm_id"]}
-            or query["device_keys"]!=[{"account_id":source["actor_id"]["account_id"],"device_ids":[source["device_id"]]}]
+            or query["device_key_selectors"]!=[{"account_id":source["actor_id"]["account_id"],"device_ids":[source["device_id"]]}]
             or query["owner_transfer_acceptance"]!={"intent":intent,"acceptance":event["payload"]["successor_acceptance"]}):
         raise ValueError("owner-transfer exact finite peer query")
     sha=lambda value:"sha256:"+hashlib.sha256(_detached_jcs(value)).hexdigest()
@@ -1383,7 +1383,7 @@ def run_owner_transfer_transport_case(original: dict, name: str) -> str:
     elif name=='c_intent_digest_changed': evidence['endpoint_liveness_attestation']['owner_transfer_acceptance_intent_digest']='sha256:'+'0'*64
     elif name=='ordinary_c_row_for_owner': del evidence['endpoint_liveness_attestation']['owner_transfer_acceptance_intent_digest']
     elif name=='contact_query': transport['query']['relationship_basis']={'kind':'contact'}
-    elif name=='batch_query': transport['query']['device_keys'].append(copy.deepcopy(transport['query']['device_keys'][0]))
+    elif name=='batch_query': transport['query']['device_key_selectors'].append(copy.deepcopy(transport['query']['device_key_selectors'][0]))
     else: raise ValueError('unregistered owner-transfer source mutation')
     if name in ('c_signature_changed','c_intent_digest_changed','ordinary_c_row_for_owner'):
         ref='ak:signer_evidence:sha256:'+hashlib.sha256(_detached_jcs(evidence)).hexdigest()

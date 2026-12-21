@@ -159,8 +159,8 @@ class OwnerTransferAcceptance(unittest.TestCase):
         changed=copy.deepcopy(query);changed.pop('owner_transfer_acceptance');mutations.append(changed)
         changed=copy.deepcopy(query);changed['purpose']='call_media';mutations.append(changed)
         changed=copy.deepcopy(query);changed['relationship_basis']={'kind':'contact'};mutations.append(changed)
-        changed=copy.deepcopy(query);changed['device_keys'][0]['device_ids'].append('ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbc');mutations.append(changed)
-        changed=copy.deepcopy(query);changed['device_keys'].append(copy.deepcopy(changed['device_keys'][0]));mutations.append(changed)
+        changed=copy.deepcopy(query);changed['device_key_selectors'][0]['device_ids'].append('ak:device:0199bbbb-bbbb-7bbb-8bbb-bbbbbbbbbbbc');mutations.append(changed)
+        changed=copy.deepcopy(query);changed['device_key_selectors'].append(copy.deepcopy(changed['device_key_selectors'][0]));mutations.append(changed)
         for changed in mutations:self.assertFalse(validator.is_valid(changed))
 
     def test_only_owner_transfer_single_forward_can_carry_successor_evidence(self):

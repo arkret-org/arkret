@@ -255,7 +255,7 @@
           "kind": "realm_membership",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
         },
-        "device_keys": [
+        "device_key_selectors": [
           {
             "account_id": {
               "principal_id": "ak:did_core:webvh:z6mkfixturebobexample",
@@ -281,7 +281,7 @@
           "kind": "realm_membership",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
         },
-        "device_keys": [
+        "device_key_selectors": [
           {
             "account_id": {
               "principal_id": "ak:did_core:webvh:z6mkfixturebobexample",
@@ -314,7 +314,7 @@
           "kind": "realm_membership",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
         },
-        "device_keys": [
+        "device_key_selectors": [
           {
             "account_id": {
               "principal_id": "ak:did_core:webvh:z6mkfixturebobexample",
@@ -327,7 +327,7 @@
         ],
         "requester_account_id": null
       },
-      "first_expected_error": "contains:{'request_id': 'ak:request:01970000-0000-7000-8000-000000000061', 'requester_actor_id': {'kind': 'realm', 'realm_actor_id': {'realm_id': 'ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5', 'principal_id': 'ak:did_core:webvh:z6mkfixture'}}, 'purpose': 'mls_group_admission', 'relationship_basis': {'kind': 'realm_membership', 'realm_id': 'ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5'}, 'device_keys': [{'account_id': {'principal_id': 'ak:did_core:webvh:z6mkfixturebobexample', 'station_id': 'ak:did_core:webvh:z6mkfixturepsexample'}, 'device_ids': ['ak:device:0196419b-0000-7000-8000-000000000002']}], 'requester_account_id': None} is not valid under any of the given schemas"
+      "first_expected_error": "contains:{'request_id': 'ak:request:01970000-0000-7000-8000-000000000061', 'requester_actor_id': {'kind': 'realm', 'realm_actor_id': {'realm_id': 'ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5', 'principal_id': 'ak:did_core:webvh:z6mkfixture'}}, 'purpose': 'mls_group_admission', 'relationship_basis': {'kind': 'realm_membership', 'realm_id': 'ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5'}, 'device_key_selectors': [{'account_id': {'principal_id': 'ak:did_core:webvh:z6mkfixturebobexample', 'station_id': 'ak:did_core:webvh:z6mkfixturepsexample'}, 'device_ids': ['ak:device:0196419b-0000-7000-8000-000000000002']}], 'requester_account_id': None} is not valid under any of the given schemas"
     },
     {
       "case_id": "realm_peer_lookup_missing",
@@ -341,7 +341,7 @@
           "kind": "realm_membership",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
         },
-        "device_keys": [
+        "device_key_selectors": [
           {
             "account_id": {
               "principal_id": "ak:did_core:webvh:z6mkfixturebobexample",
@@ -353,7 +353,7 @@
           }
         ]
       },
-      "first_expected_error": "contains:{'request_id': 'ak:request:01970000-0000-7000-8000-000000000061', 'purpose': 'mls_group_admission', 'relationship_basis': {'kind': 'realm_membership', 'realm_id': 'ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5'}, 'device_keys': [{'account_id': {'principal_id': 'ak:did_core:webvh:z6mkfixturebobexample', 'station_id': 'ak:did_core:webvh:z6mkfixturepsexample'}, 'device_ids': ['ak:device:0196419b-0000-7000-8000-000000000002']}]} is not valid under any of the given schemas"
+      "first_expected_error": "contains:{'request_id': 'ak:request:01970000-0000-7000-8000-000000000061', 'purpose': 'mls_group_admission', 'relationship_basis': {'kind': 'realm_membership', 'realm_id': 'ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5'}, 'device_key_selectors': [{'account_id': {'principal_id': 'ak:did_core:webvh:z6mkfixturebobexample', 'station_id': 'ak:did_core:webvh:z6mkfixturepsexample'}, 'device_ids': ['ak:device:0196419b-0000-7000-8000-000000000002']}]} is not valid under any of the given schemas"
     },
     {
       "case_id": "realm_peer_lookup_mixed",
@@ -374,7 +374,7 @@
           "kind": "realm_membership",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
         },
-        "device_keys": [
+        "device_key_selectors": [
           {
             "account_id": {
               "principal_id": "ak:did_core:webvh:z6mkfixturebobexample",
@@ -390,7 +390,7 @@
           "station_id": "ak:did_core:webvh:z6mkfixturepsexample"
         }
       },
-      "first_expected_error": "contains:{'request_id': 'ak:request:01970000-0000-7000-8000-000000000061', 'requester_actor_id': {'kind': 'realm', 'realm_actor_id': {'realm_id': 'ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5', 'principal_id': 'ak:did_core:webvh:z6mkfixture'}}, 'purpose': 'mls_group_admission', 'relationship_basis': {'kind': 'realm_membership', 'realm_id': 'ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5'}, 'device_keys': [{'account_id': {'principal_id': 'ak:did_core:webvh:z6mkfixturebobexample', 'station_id': 'ak:did_core:webvh:z6mkfixturepsexample'}, 'device_ids': ['ak:device:0196419b-0000-7000-8000-000000000002']}], 'requester_account_id': {'principal_id': 'ak:did_core:webvh:z6mkfixture', 'station_id': 'ak:did_core:webvh:z6mkfixturepsexample'}} is not valid under any of the given schemas"
+      "first_expected_error": "contains:{'request_id': 'ak:request:01970000-0000-7000-8000-000000000061', 'requester_actor_id': {'kind': 'realm', 'realm_actor_id': {'realm_id': 'ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5', 'principal_id': 'ak:did_core:webvh:z6mkfixture'}}, 'purpose': 'mls_group_admission', 'relationship_basis': {'kind': 'realm_membership', 'realm_id': 'ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5'}, 'device_key_selectors': [{'account_id': {'principal_id': 'ak:did_core:webvh:z6mkfixturebobexample', 'station_id': 'ak:did_core:webvh:z6mkfixturepsexample'}, 'device_ids': ['ak:device:0196419b-0000-7000-8000-000000000002']}], 'requester_account_id': {'principal_id': 'ak:did_core:webvh:z6mkfixture', 'station_id': 'ak:did_core:webvh:z6mkfixturepsexample'}} is not valid under any of the given schemas"
     },
     {
       "case_id": "realm_peer_lookup_call_media",
@@ -411,7 +411,7 @@
           "kind": "realm_membership",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
         },
-        "device_keys": [
+        "device_key_selectors": [
           {
             "account_id": {
               "principal_id": "ak:did_core:webvh:z6mkfixturebobexample",
@@ -444,7 +444,7 @@
           "kind": "realm_membership",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
         },
-        "device_keys": [
+        "device_key_selectors": [
           {
             "account_id": {
               "principal_id": "ak:did_core:webvh:z6mkfixturebobexample",
@@ -476,7 +476,7 @@
         "relationship_basis": {
           "kind": "contact"
         },
-        "device_keys": [
+        "device_key_selectors": [
           {
             "account_id": {
               "principal_id": "ak:did_core:webvh:z6mkfixturebobexample",
@@ -509,7 +509,7 @@
           "kind": "realm_membership",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
         },
-        "device_keys": [
+        "device_key_selectors": [
           {
             "account_id": {
               "principal_id": "ak:did_core:webvh:z6mkfixturebobexample",
@@ -539,7 +539,7 @@
           "kind": "realm_membership",
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
         },
-        "device_keys": [
+        "device_key_selectors": [
           {
             "account_id": {
               "principal_id": "ak:did_core:webvh:z6mkfixturebobexample",

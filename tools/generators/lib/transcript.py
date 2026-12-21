@@ -4,7 +4,7 @@ import copy
 import hashlib
 import json
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from tools.generators.lib.native_proof import Ed25519PublicKey
 
 
 from tools.generators.lib.reference_json import jcs_bytes as canonical

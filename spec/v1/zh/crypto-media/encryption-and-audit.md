@@ -716,6 +716,16 @@ Genesis 按§5.1.1验证epoch 0；Commit先沿exact accepted base完成原RFC握
 随后既有 `ak.peer.mls.group_state_material.read.resolve.v1` 按原 refs 原样提供；接受后的公开握手读取仍受 current／target cut 门，不因携 public material 就公开 PCR 业务。
 origin 与 outgoing intent 耐久冻结 exact 物料，终局未知仅重放原件；exact 重复返回原 outcome，普通 MLS 缺票（`approval_required`）换键补交须按 authority-commit-log §10 保持原静态材料与来源不变。
 
+**一次清理的容量预留（normative）。** 发送端冻结前按实际编码核算完整请求，转发站补齐证据后重验，治理站在写入前复算。包含内联 Proposal、Welcome、扩展、签名及全部跨站证明。先执行上述实际硬限与材料、授权和原生语义检查，随后执行预留，再与原 CAS 一起落账。拆分仅适用于可独立接纳的 Add，逐批在最新获胜状态上重建。明升密必须先验证实际 Genesis 与强制安装集合。失败零写入，不消费领取、不推进 head 或 epoch，不解除既有封禁、隔离和待办。不得转走 Blob 或先接纳后补证。
+
+用已验证的公开树计算如下字节向量。所有运算使用无符号 64 位检查，溢出或无法证明有限界的分量视为正无穷。所有上界都计长度前缀、标点和签名。令 B(x) = ceil(4x/3)，即无填充 base64url 长度。
+
+1. 对任意占用叶作提交者、任意其他单叶作目标，预留一笔内联纯排除。结构覆盖不授予管理权，不轮询活性。只有一叶时此向量为零。清理目标数记为 N。以删除前完整树槽数 S 和占用数 L 计算 d = ceil(log2(S))。沿任意提交路径每层兄弟子树的 resolution 不超过该子树原占用数，含 unmerged leaves。删除只减占用，各层兄弟集合不交，故密文总数取 L−1，路径节点数取 d，包括删除后可能重新展开的路径。不得采用最短路径或挑选在线叶。
+2. 活跃套件 0x0001 的每条 HPKE 密文按 (4+32)+(4+32+16) = 88 字节，每层公钥和向量前缀按 40 字节。每条内联 Remove 按 7 字节（类型 1、提案类型 2、叶索引 4）。令 C 为 RFC 9420 完整 Member 公共握手的剩余骨架长度上界，含唯一 GroupContextExtensions、提交叶、路径和提案列表前缀，不含上述 N 个 Remove 和路径节点。每个可变向量前缀一律取 4，固定字段取原宽。承继扩展保留原字节，刷新绑定时计数器取最大编码宽度，引用按登记 suite 全宽，作用域与端点按实际完整编码。提交叶按已验叶保持身份、能力与扩展，换用等宽钥及签名，改为 commit 来源并计满 parent_hash。取所有候选提交者中最大骨架。握手界 M = C + 7N + 40d + 88(L−1)。
+3. 树界 T 取当前完整树编码长度加 4（外层前缀增长）、最大完整新提交叶长度加 2（可选和节点类型）及 78d（每个新父节点含两个标签、两个 32 字节向量、空 unmerged 列表及各自最长前缀）。不扣除被清空节点。GroupInfo 界 I 按完整刷新骨架重算，沿用第 2 项长度规则，external_pub 与签名全宽，若须内嵌树则另加 T，不省略外部独立树。
+4. E 为原签 Event 的 JCS 长度，仅置空 commit_base64url 的字符串内容。R 为每条合法 self、peer 必需外层的 JCS 长度，扣去一次 Event 值及两份材料的字符串内容，保留引号。分别取所有适用主体与路由最大值。固定身份取实际转义长度，时间、序号、签名、摘要按登记最大宽度，未来必需证明逐项按对应 Schema 的最大基数和最大宽度计算（自由 JSON 字符串每个 Unicode 标量最多 6 字节），闭合分支取最大合法形态。无独立上界的外部证明不得用样本或当前短值代替。可省略的非必需成员不计入最小清理计划。最终 V = E + B(M)，J = R + V + B(I) + B(T)。按 V、I、T 及各路由 J 分别比对 Event、独立材料和 JSON 限额。预留采用无压缩 JCS 发送，J 还须满足 HTTP content 限额；实际传输另查实际字节。
+5. Genesis、普通 Commit 和恢复 External Commit 均算提交后向量。净增占用、扩大树槽或任一分量变大时，所有分量均须合格。复用空槽或同笔合法替换不豁免。获准且仅执行必要纯减权时只验当前实际硬限，其余未增长者仍核已知必需清理。恢复后有旧叶时，另限提交者为 replacement，N 取下一笔必须同时清除的完整旧叶集合大小，重算并要求全部合格。无旧叶则不虚构清理。不得为容量强造同笔 Remove、拆分原子清理或放行中间状态业务。仅预留或必需后继不足时返回 `failed_precondition`。该保证只及该切面的一步清理，不保证在线、未来加入或任意批量撤权。
+
 **MLS 准入的其它拒绝（normative）**：Genesis roster 不是恰好创建者一个 leaf、Commit 的 Welcome 与其新增 leaf 不
 一一对应、治理方负责核验的本地 claim 已不再 live、Welcome recipient 不是该 scope 的 current joined 成员、
 跨站 Add 缺少对应 `mls_add_claim_sources[]`（或形状合法但顺序／数量不符）、重入成员缺少匹配的 `target_membership_commit_id`、

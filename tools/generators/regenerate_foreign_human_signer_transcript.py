@@ -2,7 +2,7 @@
 import argparse,copy,hashlib,json
 from pathlib import Path
 from tools.generators.generate_content_bound_event_id_fixture import derive
-from tools.generators.regenerate_crypto_signature_fixture import b64u,unb64u,sign_ed25519,refresh_jws_input
+from tools.generators.regenerate_crypto_signature_fixture import b64u,unb64u,sign_ed25519
 from tools.generators.regenerate_detached_object_signature_kat import jcs,make_signature,public_key,KEY_A_SEED,KEY_B_SEED,NEW_VM
 from tools.artifact_lint.fixtures import base58btc_encode
 ROOT=Path(__file__).resolve().parents[2]
@@ -15,9 +15,6 @@ GOV_VM='did:webvh:z6mkfixturegovernor:governor.example#assertion-fixture'
 DEST='ak:did_core:webvh:z6mkfixturegovernor'
 def sha(v):return 'sha256:'+hashlib.sha256(jcs(v)).hexdigest()
 def typed_id(kind,v):return 'ak:'+kind+':'+b64u(b'\x01'+hashlib.sha256(jcs(v)).digest())
-def jws(binding,seed):
- v={'protected_header':{'alg':'Ed25519'}};msg=refresh_jws_input(v,jcs(binding))
- return msg.decode().split('.')[0]+'..'+b64u(sign_ed25519(b64u(seed),msg))
 def origin_signed(endpoint_bundle_id, device_authorize_event_id, attested_at=AT, expires_at='2026-09-20T00:00:30.000Z'):
  unsigned={'endpoint_bundle_id':endpoint_bundle_id,'device_authorize_event_id':device_authorize_event_id,'attested_at':attested_at,'expires_at':expires_at,'verification_method':ORIGIN_VM}
  sig=b64u(sign_ed25519(b64u(KEY_A_SEED),b'ak.endpoint_liveness_attestation.v1\n'+jcs(unsigned)))
@@ -27,7 +24,7 @@ def build_transcript():
  source=next(c for c in data['cases'] if c.get('name')=='strand_object_id_is_retyped_event_id')
  body=json.loads(source['digest_preimage_canonical_bytes_utf8']);body['created_at']=T;body['payload']['object']['created_at']=T;digest=sha(body);_,eid=derive(1,digest.split(':')[1])
  binding={'context':'ak.event_proof.v1','event_digest':digest,'actor_id':body['actor_id'],'verification_method':HUMAN_VM,'created_at':T}
- event=dict(body,event_id=eid,producer_proof={'verification_method':HUMAN_VM,'created_at':T,'signature':jws(binding,KEY_B_SEED).split('..',1)[1]})
+ event=dict(body,event_id=eid,producer_proof={'verification_method':HUMAN_VM,'created_at':T,'signature':b64u(sign_ed25519(b64u(KEY_B_SEED),jcs(binding)))})
  old=json.loads(FIXTURE.read_text())['positive_case']['resolved_key'];key=copy.deepcopy(old);key['public_key_base64url']=public_key(KEY_B_SEED)
  bundle_id='ak:endpoint_bundle:'+sha({'fixture_endpoint':HUMAN_VM})
  fact={'event_id':eid,'actor':body['actor_id'],'device_id':DEVICE,'verification_method':HUMAN_VM,'key':key,'accepted_at':'2026-08-01T00:00:00.000Z','endpoint_bundle_id':bundle_id}

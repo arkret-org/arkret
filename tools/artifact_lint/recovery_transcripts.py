@@ -6,7 +6,7 @@ from .core import ARTIFACTS, Any, Lint, base64, canonical_json, hashlib, load_js
 
 try:
     from cryptography.exceptions import InvalidSignature
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    from tools.generators.lib.native_proof import Ed25519PublicKey
 except ImportError:  # pragma: no cover - CI installs cryptography.
     InvalidSignature = None
     Ed25519PublicKey = None

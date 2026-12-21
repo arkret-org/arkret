@@ -7,7 +7,7 @@ UNIT_KINDS = {'ordinary_realm_bootstrap', 'direct_conversation_founding', 'membe
 REPLAY_FENCES = {
     'ordinary_realm_bootstrap': 'uuidv7_unit_key_and_full_canonical_unit',
     'direct_conversation_founding': 'uuidv7_founding_slot_and_full_canonical_unit',
-    'membership_compensation': 'event_id_full_unit_and_single_use_delegation',
+    'membership_compensation': 'event_id_full_unit_and_single_use_reservation',
 }
 
 def contract_errors(catalog: dict, schema: dict) -> list[str]:

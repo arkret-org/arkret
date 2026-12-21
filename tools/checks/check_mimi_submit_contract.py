@@ -5,12 +5,16 @@ import json
 import unittest
 
 from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+if __package__ in (None, ""):
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.generators.lib.native_proof import Ed25519PublicKey
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 from tools.generators.regenerate_foreign_human_signer_transcript import (
-    KEY_A_SEED, ORIGIN_VM, ROOT, T, b64u, build_transcript, jcs, jws,
+    KEY_A_SEED, ORIGIN_VM, ROOT, T, b64u, build_transcript, jcs, sign_ed25519,
     origin_signed, public_key, sha, unb64u,
 )
 
@@ -21,8 +25,7 @@ OUTCOME = 'https://arkret.org/v1/schemas/mimi-operations.schema.json#/$defs/mimi
 
 
 def verify_signature(key, signature, payload):
-    header, _, signature = signature.split('.')
-    key.verify(unb64u(signature), f'{header}.{b64u(jcs(payload))}'.encode('ascii'))
+    key.verify(unb64u(signature), jcs(payload))
 
 
 def verify_liveness(key, attestation):
@@ -198,9 +201,9 @@ class MimiSubmitContract(unittest.TestCase):
         binding = {'context': 'ak.mimi_content_mapping_receipt_proof.v1', **receipt}
         proof = {
             'verification_method': ORIGIN_VM, 'created_at': T,
-            'payload_digest': sha(binding), 'signature': jws(binding, KEY_A_SEED).split('..')[1],
+            'payload_digest': sha(binding), 'signature': b64u(sign_ed25519(b64u(KEY_A_SEED), jcs(binding))),
         }
-        verify_signature(self.public_key, 'eyJhbGciOiJFZDI1NTE5In0..'+proof['signature'], binding)
+        verify_signature(self.public_key, proof['signature'], binding)
         validator = Draft202012Validator({'$ref': OUTCOME}, registry=self.registry)
         for status in ['accepted', 'partial', 'rejected']:
             body = {'delivery': {'status': status}}
@@ -209,8 +212,8 @@ class MimiSubmitContract(unittest.TestCase):
             self.assertEqual(validator.is_valid(dict(body, content_mapping_receipt=signed)), status != 'rejected', status)
             self.assertFalse(validator.is_valid(dict(body, content_mapping_receipt=receipt)), status)
         with self.assertRaises(InvalidSignature):
-            verify_signature(self.public_key, 'eyJhbGciOiJFZDI1NTE5In0..'+proof['signature'],
+            verify_signature(self.public_key, proof['signature'],
                              {'context': binding['context'], 'receipt': receipt})
         changed = dict(receipt, mapped_operation_id='substitute')
         with self.assertRaises(InvalidSignature):
-            verify_signature(self.public_key, 'eyJhbGciOiJFZDI1NTE5In0..'+proof['signature'], dict(binding, mapped_operation_id=changed['mapped_operation_id']))
+            verify_signature(self.public_key, proof['signature'], dict(binding, mapped_operation_id=changed['mapped_operation_id']))

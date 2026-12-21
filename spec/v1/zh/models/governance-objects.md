@@ -247,7 +247,7 @@ approval constraint。它 MUST 在跨 grant 合并
 
 - 按 §9.2 的全部字段绑定与 replay 规则有效（`signing_bytes` 逐字节重算通过、`approved_at` 在该节规定的
   freshness 边界内、`(approver_did, nonce)` 未复用、签名由 `approver_did` 在 `approved_at` 时刻
-  未被撤销的 verification method 签发）；
+  未被撤销的 verification method 签发，且同一 DID、方法、公钥和批准用途在首次接纳切面仍有效）；
 - `request_canonical_digest` 等于**本次**请求 body 的 JCS SHA-256 摘要，`action` 等于 `A`，
   `realm_id` 等于 `R`；
 - 其 `approval_context` 是 §9.2.2 的两支之一：`context_kind="grant"` 时 `grant_id` MUST 是本次操作的
@@ -271,6 +271,8 @@ approval constraint。它 MUST 在跨 grant 合并
 的长期授权。`policy_action.value` 不携带 `timeout`，本层也 MUST NOT 自造一个：签名的时效边界
 只由 §9.3 的 `approved_at` 规则给出，而跨请求的累积本就不成立——换一次请求就换一个
 `request_canonical_digest`。
+
+首次计票 MUST 同时满足[审批首次消费规则](../authz/constraint-schema.md)的双时点方法、公钥和用途复核及原子消费要求，包括组织创世。当前 List 资格本身不足以证明方法有效。
 
 **未满足时的拒绝形态**：`effective_approval_required=true` 而计票不足时，该操作 MUST NOT 被接受。
 准入返回既有的 RFC 9457 Problem（`type=https://arkret.org/problems/claim_required`），顶层扩展成员 `reason_code=approval_required`；

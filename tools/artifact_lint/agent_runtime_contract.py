@@ -237,7 +237,7 @@ def check_agent_authority_evidence_fixture(lint: Lint, observations: list | None
     import re
     import hashlib
     from cryptography.exceptions import InvalidSignature
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    from tools.generators.lib.native_proof import Ed25519PublicKey
     from .core import canonical_json, check_json_instance_against_schema
     from .fixtures import base58btc_decode, base58btc_encode
     from tools.generators.regenerate_agent_authority_evidence_fixture import build_fixture
@@ -275,17 +275,12 @@ def check_agent_authority_evidence_fixture(lint: Lint, observations: list | None
         if not condition:
             raise ValueError(reason)
 
-    def verify_jws(role, signature, payload):
-        header, detached, sig = signature.split(".")
-        require(not detached and decode(header) == b'{"alg":"Ed25519"}', "detached_header")
-        key = Ed25519PublicKey.from_public_bytes(decode(fixture[role]["public_key"]))
-        key.verify(decode(sig), (header + "." + encode(payload)).encode())
-
     def verify_attestation(att, domain):
         signed = copy.deepcopy(att)
-        signature = signed["proof"].pop("jws")
+        signature = signed.pop("proof")["signature"]
         require(signed["verification_method"] == fixture["station_test_key"]["kid"], "station_method")
-        verify_jws("station_test_key", signature, domain.encode() + b"\n" + jcs(signed))
+        key = Ed25519PublicKey.from_public_bytes(decode(fixture["station_test_key"]["public_key"]))
+        key.verify(decode(signature), domain.encode() + b"\n" + jcs(signed))
 
     def event_proof(event, role):
         original = dict(event)

@@ -40,7 +40,7 @@ from .core import (
 
 try:  # pragma: no cover - CI installs cryptography.
     from cryptography.exceptions import InvalidSignature
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    from tools.generators.lib.native_proof import Ed25519PublicKey
 except ImportError:  # pragma: no cover
     InvalidSignature = None  # type: ignore[assignment]
     Ed25519PublicKey = None  # type: ignore[assignment]

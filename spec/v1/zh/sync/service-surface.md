@@ -79,6 +79,8 @@ closed `current_assertion` 删除 `signature` 后的全部实际存在成员，�
 
 ### 2.7 Device-pairing 分离部署边界（normative）
 
+客户端 MUST 从原账号 Station 已验证的 HTTP JSON base 保留部署前缀并追加一次 `/_arkret/gate/station/endpoint-reconfirmations/exchange`。该职责属于 ak.profile.station.v1。gate_account_base_url 只派生账号 gate，禁止用于此交换。误投不得回退或经账号权威代理，不共享 PCR 状态或凭据。
+
 device-pairing 的 open 两项及 bootstrap 共用已接纳的 Station HTTP JSON base，保留路径。已接纳描述给出的 `gate_account_base_url` 已含完整的账号 gate 路径，去除可选尾斜杠后 create、claim、approve 分别只追加一次 `/device-pairings`、`/device-pairings/claim-code`、`/device-pairings/approve`（旧 `propose`／`confirm` 往返已退役）。DPoP 的 htu 绑定实际目的 URI。分离主机或同源不同路径同样适用，不另开 open 面。Account Authority 是 Station 内部职责，不取得独立
 `service_kind` 或 Service DID；分离部署时，Station 按 [`service-http-binding.md` §2.2.3](./service-http-binding.md#223-deployment-internal-channel)
 的部署内私有通道，把 `ak.open.device_pairing.read.resolve.v1`（匿名返回 `device_pairing_bootstrap`，已认证同账号活跃设备只读预览返回 `{bootstrap, target_proof, candidate_pop}`）、
@@ -173,13 +175,12 @@ Describe 至少声明 self submit/read/subscribe 能力；承担 federation 的 
 ### 4.2 提交 Event
 
 `ak.self.events.command.submit.v1` 使用 endpoint-specific closed union：普通 `EventAdmissionSubmission` 与 MLS
-Commit 是单提交；Direct Conversation founding 是四 Event 原子 unit；membership compensation 是带 closed
-transport-only evidence 与 single-use CAS 的单 Event 原子 unit。Account Station 验证本地 session 与 producer
+Commit 是单提交；Direct Conversation founding 是四 Event 原子 unit；普通建群使用 self 专用原子单元，超时退群仅限治理站内部执行。Account Station 验证本地 session 与 producer
 proof，随后把 exact bytes 交给已验证 current authority；未取得 authority-signed `StreamCommit` 不得自行报告
 `committed`。founding success 只返回四个连续 source Commit；第四个 Commit 的 `committed_at` 是唯一接受时间，
 不返回第二张 receipt 或虚构的逐项 partial。
 
-`ak.peer.events.command.submit.v1` 是同一路径上的三分支 closed union：`authority_forward` 只把普通 Event／MLS
+`ak.peer.events.command.submit.v1` 是同一路径上的三分支 closed union：`authority_forward` 只把普通 Event／MLS／Direct 专用创世
 提交交给 current governance Station 首次接纳，跨站 human 设备 producer 由本分支的 `producer_device_evidence`
 承载设备证据（[`../crypto-media/device-lifecycle.md` §8.2.2](../crypto-media/device-lifecycle.md)），转发Genesis或Commit另必携`mls_group_state_material`，其它Event及atomic／replication禁带；`committed_replication`携完整source Event、source
 `StreamCommit`，`ak.mls.commit` 另携目标 service 托管 recipient 的 `welcomes[]`，接收方从自己的已验证 committed history 求值接收资格，并以

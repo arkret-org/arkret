@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from tools.generators.regenerate_crypto_signature_fixture import b64u, unb64u, refresh_jws_input
+from tools.generators.regenerate_crypto_signature_fixture import b64u, unb64u
 from tools.generators.regenerate_detached_object_signature_kat import jcs, public_key, KEY_A_SEED
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,17 +20,12 @@ def digest(value):
     return "sha256:" + hashlib.sha256(jcs(value)).hexdigest()
 
 
-def jws(message):
-    v = {"protected_header": {"alg": "Ed25519"}}
-    signing = refresh_jws_input(v, message)
-    return signing.decode().split(".")[0] + ".." + b64u(Ed25519PrivateKey.from_private_bytes(KEY_A_SEED).sign(signing))
+def sign_gate(message):
+    return b64u(Ed25519PrivateKey.from_private_bytes(KEY_A_SEED).sign(message))
 
 
-def verify_jws(value, message):
-    header, detached, signature = value.split(".")
-    if detached or unb64u(header) != jcs({"alg": "Ed25519"}):
-        raise ValueError("non-canonical fixture JWS header")
-    Ed25519PrivateKey.from_private_bytes(KEY_A_SEED).public_key().verify(unb64u(signature), (header + "." + b64u(message)).encode())
+def verify_gate(value, message):
+    Ed25519PrivateKey.from_private_bytes(KEY_A_SEED).public_key().verify(unb64u(value), message)
 
 
 def record(core, sequence, status, previous=None):
@@ -43,13 +38,13 @@ def record(core, sequence, status, previous=None):
     rid = "ak:account_status_record:" + b64u(b"\x01" + hashlib.sha256(jcs(value)).digest())
     proof = {"verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026", "payload_digest": digest(value), "created_at": value["issued_at"]}
     binding = {"context": "ak.account_status_record_proof.v1", "payload_digest": proof["payload_digest"], "verification_method": proof["verification_method"], "created_at": proof["created_at"]}
-    proof["signature"] = jws(jcs(binding)).split("..", 1)[1]
+    proof["signature"] = b64u(Ed25519PrivateKey.from_private_bytes(KEY_A_SEED).sign(jcs(binding)))
     return dict(value, account_status_record_id=rid, proof=proof)
 
 
 def gate_bytes(gate):
     value = copy.deepcopy(gate)
-    del value["proof"]["jws"]
+    del value["proof"]
     return b"ak.controller_account_gate.v1\n" + jcs(value)
 
 
@@ -67,9 +62,9 @@ def build(data):
     for status in ("initial",) + STATUSES:
         head = initial if status == "initial" else record(initial, 3, status, locked) if status == "active" else record(initial, 2, status, initial)
         basis = {"kind": "account_binding_default", "binding_revision": head["binding_revision"], "binding_receipt_digest": "sha256:" + "b" * 64} if status == "initial" else {"kind": "account_status_record", "account_status_record_id": head["account_status_record_id"], "status_record_digest": digest(head)}
-        gate = {"schema": "ak.schema.controller_account_gate_attestation.v1", "principal_id": head["account_id"]["principal_id"], "eligibility": "active" if head["status"] == "active" else "inactive", "status": head["status"], "basis": basis, "basis_digest": digest(basis), "authority_id": head["account_authority_id"], "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026", "issued_at": "2026-09-20T00:00:00.000Z", "expires_at": "2026-09-20T00:05:00.000Z", "proof": {"jws": ""}}
+        gate = {"schema": "ak.schema.controller_account_gate_attestation.v1", "principal_id": head["account_id"]["principal_id"], "eligibility": "active" if head["status"] == "active" else "inactive", "status": head["status"], "basis": basis, "basis_digest": digest(basis), "authority_id": head["account_authority_id"], "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026", "issued_at": "2026-09-20T00:00:00.000Z", "expires_at": "2026-09-20T00:05:00.000Z", "proof": {"signature": ""}}
         gate["basis_digest"] = basis_digest_for_gate(gate)
-        gate["proof"]["jws"] = jws(gate_bytes(gate))
+        gate["proof"]["signature"] = sign_gate(gate_bytes(gate))
         expected_binding = {k: copy.deepcopy(initial[k]) for k in ("account_id", "account_authority_id", "binding_revision", "principal_control_realm_id")}
         cases.append({"expected_private_binding": expected_binding, "name": "initial_active_default" if status == "initial" else "successor_" + status, "private_current_record": head, "private_predecessor": None if status == "initial" else locked if status == "active" else initial, "gate": gate})
     decisions = [
@@ -108,7 +103,7 @@ def verify_case(case):
     binding = {"context": "ak.account_status_record_proof.v1", "payload_digest": proof["payload_digest"], "verification_method": proof["verification_method"], "created_at": proof["created_at"]}
     if proof["payload_digest"] != digest(core) or proof["created_at"] != head["issued_at"]:
         raise ValueError("record proof metadata")
-    verify_jws("eyJhbGciOiJFZDI1NTE5In0.." + proof["signature"], jcs(binding))
+    Ed25519PrivateKey.from_private_bytes(KEY_A_SEED).public_key().verify(unb64u(proof["signature"]), jcs(binding))
     if head["status_sequence"] == 1:
         if head["status"] != "active" or "previous_account_status_record_id" in head:
             raise ValueError("invalid initial binding head")
@@ -126,7 +121,7 @@ def verify_case(case):
         raise ValueError("private current source mismatch")
     if gate["basis_digest"] != basis_digest_for_gate(gate):
         raise ValueError("basis digest")
-    verify_jws(gate["proof"]["jws"], gate_bytes(gate))
+    verify_gate(gate["proof"]["signature"], gate_bytes(gate))
 
 
 def refresh_ledger(data):
@@ -149,7 +144,7 @@ def refresh_ledger(data):
         rid = "ak:account_status_record:" + b64u(b"\x01" + hashlib.sha256(jcs(core)).digest())
         proof = {"verification_method": old_proof["verification_method"], "payload_digest": digest(core), "created_at": core["issued_at"]}
         binding = {"context": "ak.account_status_record_proof.v1", "payload_digest": proof["payload_digest"], "verification_method": proof["verification_method"], "created_at": proof["created_at"]}
-        proof["signature"] = jws(jcs(binding)).split("..", 1)[1]
+        proof["signature"] = b64u(Ed25519PrivateKey.from_private_bytes(KEY_A_SEED).sign(jcs(binding)))
         rebuilt[old_id] = dict(core, account_status_record_id=rid, proof=proof)
         return rebuilt[old_id]
 
@@ -168,7 +163,25 @@ def refresh_ledger(data):
             return {k: references(v) for k, v in value.items()}
         return value
 
-    return references(data)
+    data = references(data)
+    kat = data["receipt_kat"]
+    seed = hashlib.sha256(b"account-status-replica-fixture-receiver-after-rotation").digest()
+    receiver = Ed25519PrivateKey.from_private_bytes(seed)
+    kat["after_public_key"] = public_key(seed)
+    records = {r["account_status_record_id"]: r["record"] for r in data["ledger"]["records"]}
+    for case in (kat["accepted"], kat["duplicate"], *kat["invalid_cases"]):
+        receipt = case.get("receipt")
+        if not isinstance(receipt, dict):
+            continue
+        receipt["record_digest"] = digest(records[receipt["account_status_record_id"]])
+        proof = receipt["proof"]
+        proof["payload_digest"] = digest({k: v for k, v in receipt.items() if k != "proof"})
+        binding = {k: v for k, v in proof.items() if k != "signature"}
+        binding["context"] = "ak.account_status_replication_receipt_proof.v1"
+        proof["signature"] = b64u(receiver.sign(jcs(binding)))
+        if case is kat["accepted"]:
+            kat["binding"] = binding
+    return data
 
 
 def main():

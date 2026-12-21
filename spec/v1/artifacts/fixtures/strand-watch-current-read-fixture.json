@@ -26,7 +26,7 @@
       "accepted_watch_writes": 2,
       "last_write_level": null,
       "expected": {
-        "status": "current",
+        "status": "present",
         "value": null,
         "revision_present": true,
         "next_write_expected_value": null
@@ -557,6 +557,118 @@
         }
       },
       "expect_valid": true
+    },
+    {
+      "case_id": "reject_obsolete_watch_status",
+      "name": "reject_obsolete_watch_status",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
+      "instance": {
+        "status": "current",
+        "governance_generation": "4",
+        "current_state": {
+          "selector": {
+            "kind": "strand_watch",
+            "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
+            "watcher_actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:web:alice.example",
+                "station_id": "ak:did_core:web:station.example"
+              }
+            }
+          },
+          "revision": {
+            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq",
+            "stream_position": 12
+          },
+          "value": null
+        },
+        "effective_stream_head": {
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 12,
+          "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
+        }
+      },
+      "expect_valid": false,
+      "first_expected_error": "contains:is not valid under any of the given schemas"
+    },
+    {
+      "case_id": "reject_obsolete_watch_realm_id",
+      "name": "reject_obsolete_watch_realm_id",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
+      "instance": {
+        "status": "present",
+        "governance_generation": "4",
+        "current_state": {
+          "selector": {
+            "kind": "strand_watch",
+            "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
+            "watcher_actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:web:alice.example",
+                "station_id": "ak:did_core:web:station.example"
+              }
+            }
+          },
+          "revision": {
+            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq",
+            "stream_position": 12
+          },
+          "value": null
+        },
+        "effective_stream_head": {
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 12,
+          "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
+        },
+        "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+      },
+      "expect_valid": false,
+      "first_expected_error": "contains:is not valid under any of the given schemas"
+    },
+    {
+      "case_id": "reject_obsolete_watch_stream_head",
+      "name": "reject_obsolete_watch_stream_head",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_response_body",
+      "instance": {
+        "status": "present",
+        "governance_generation": "4",
+        "current_state": {
+          "selector": {
+            "kind": "strand_watch",
+            "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
+            "watcher_actor_id": {
+              "kind": "account",
+              "account_id": {
+                "principal_id": "ak:did_core:web:alice.example",
+                "station_id": "ak:did_core:web:station.example"
+              }
+            }
+          },
+          "revision": {
+            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq",
+            "stream_position": 12
+          },
+          "value": null
+        },
+        "stream_head": {
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 12,
+          "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
+        }
+      },
+      "expect_valid": false,
+      "first_expected_error": "contains:is not valid under any of the given schemas"
     }
   ],
   "cross_station_cases": [
@@ -609,17 +721,8 @@
           "value": null
         },
         "response": {
-          "status": "current",
-          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+          "status": "present",
           "governance_generation": "4",
-          "stream_head": {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-            },
-            "stream_position": 12,
-            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-          },
           "current_state": {
             "selector": {
               "kind": "strand_watch",
@@ -637,10 +740,18 @@
               "stream_position": 12
             },
             "value": null
+          },
+          "effective_stream_head": {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+            },
+            "stream_position": 12,
+            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
           }
         }
       },
-      "expected": "current"
+      "expected": "present"
     },
     {
       "case_id": "cross_station_cases_handoff_nonzero_generation_proven_never_written",
@@ -649,16 +760,7 @@
         "generation": 9,
         "response": {
           "status": "never_written",
-          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
           "governance_generation": "9",
-          "stream_head": {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-            },
-            "stream_position": 12,
-            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-          },
           "selector": {
             "kind": "strand_watch",
             "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
@@ -669,6 +771,14 @@
                 "station_id": "ak:did_core:web:station.example"
               }
             }
+          },
+          "effective_stream_head": {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+            },
+            "stream_position": 12,
+            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
           }
         }
       },
@@ -682,16 +792,7 @@
         "generation": 0,
         "response": {
           "status": "never_written",
-          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
           "governance_generation": "0",
-          "stream_head": {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-            },
-            "stream_position": 12,
-            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-          },
           "selector": {
             "kind": "strand_watch",
             "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
@@ -702,6 +803,14 @@
                 "station_id": "ak:did_core:web:station.example"
               }
             }
+          },
+          "effective_stream_head": {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+            },
+            "stream_position": 12,
+            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
           }
         }
       },
@@ -810,16 +919,7 @@
         },
         "response": {
           "status": "never_written",
-          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
           "governance_generation": "4",
-          "stream_head": {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-            },
-            "stream_position": 12,
-            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-          },
           "selector": {
             "kind": "strand_watch",
             "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
@@ -830,6 +930,14 @@
                 "station_id": "ak:did_core:web:other.example"
               }
             }
+          },
+          "effective_stream_head": {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+            },
+            "stream_position": 12,
+            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
           }
         }
       },
@@ -849,16 +957,7 @@
         },
         "response": {
           "status": "never_written",
-          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
           "governance_generation": "4",
-          "stream_head": {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-            },
-            "stream_position": 12,
-            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-          },
           "selector": {
             "kind": "strand_watch",
             "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
@@ -866,6 +965,14 @@
               "kind": "service",
               "service_id": "ak:did_core:web:station.example"
             }
+          },
+          "effective_stream_head": {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+            },
+            "stream_position": 12,
+            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
           }
         }
       },
@@ -893,16 +1000,7 @@
         },
         "response": {
           "status": "never_written",
-          "realm_id": "ak:realm:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
           "governance_generation": "4",
-          "stream_head": {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0"
-            },
-            "stream_position": 12,
-            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-          },
           "selector": {
             "kind": "strand_watch",
             "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
@@ -913,6 +1011,14 @@
                 "station_id": "ak:did_core:web:station.example"
               }
             }
+          },
+          "effective_stream_head": {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0"
+            },
+            "stream_position": 12,
+            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
           }
         },
         "scope_stream_ref": {
@@ -948,16 +1054,7 @@
         },
         "response": {
           "status": "never_written",
-          "realm_id": "ak:realm:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
           "governance_generation": "4",
-          "stream_head": {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0"
-            },
-            "stream_position": 12,
-            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-          },
           "selector": {
             "kind": "strand_watch",
             "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
@@ -968,6 +1065,14 @@
                 "station_id": "ak:did_core:web:station.example"
               }
             }
+          },
+          "effective_stream_head": {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0"
+            },
+            "stream_position": 12,
+            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
           }
         },
         "scope_stream_ref": {
@@ -1112,17 +1217,8 @@
           "value": null
         },
         "response": {
-          "status": "current",
-          "realm_id": "ak:realm:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
+          "status": "present",
           "governance_generation": "4",
-          "stream_head": {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-            },
-            "stream_position": 12,
-            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-          },
           "current_state": {
             "selector": {
               "kind": "strand_watch",
@@ -1140,20 +1236,19 @@
               "stream_position": 12
             },
             "value": null
+          },
+          "effective_stream_head": {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0"
+            },
+            "stream_position": 12,
+            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
           }
         },
         "confirmed_response": {
-          "status": "current",
-          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+          "status": "present",
           "governance_generation": "4",
-          "stream_head": {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-            },
-            "stream_position": 12,
-            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-          },
           "current_state": {
             "selector": {
               "kind": "strand_watch",
@@ -1171,6 +1266,14 @@
               "stream_position": 12
             },
             "value": null
+          },
+          "effective_stream_head": {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+            },
+            "stream_position": 12,
+            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
           }
         }
       },
@@ -1219,17 +1322,8 @@
           "value": null
         },
         "response": {
-          "status": "current",
-          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+          "status": "present",
           "governance_generation": "4",
-          "stream_head": {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-            },
-            "stream_position": 12,
-            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-          },
           "current_state": {
             "selector": {
               "kind": "strand_watch",
@@ -1247,20 +1341,19 @@
               "stream_position": 12
             },
             "value": null
-          }
-        },
-        "confirmed_response": {
-          "status": "current",
-          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
-          "governance_generation": "4",
-          "stream_head": {
+          },
+          "effective_stream_head": {
             "stream_ref": {
               "kind": "realm",
               "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
             },
             "stream_position": 12,
             "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-          },
+          }
+        },
+        "confirmed_response": {
+          "status": "present",
+          "governance_generation": "4",
           "current_state": {
             "selector": {
               "kind": "strand_watch",
@@ -1278,6 +1371,14 @@
               "stream_position": 12
             },
             "value": null
+          },
+          "effective_stream_head": {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+            },
+            "stream_position": 12,
+            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
           }
         }
       },
@@ -1326,17 +1427,8 @@
           "value": null
         },
         "response": {
-          "status": "current",
-          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+          "status": "present",
           "governance_generation": "3",
-          "stream_head": {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-            },
-            "stream_position": 12,
-            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-          },
           "current_state": {
             "selector": {
               "kind": "strand_watch",
@@ -1354,20 +1446,19 @@
               "stream_position": 12
             },
             "value": null
+          },
+          "effective_stream_head": {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+            },
+            "stream_position": 12,
+            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
           }
         },
         "confirmed_response": {
-          "status": "current",
-          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+          "status": "present",
           "governance_generation": "4",
-          "stream_head": {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-            },
-            "stream_position": 12,
-            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-          },
           "current_state": {
             "selector": {
               "kind": "strand_watch",
@@ -1385,6 +1476,14 @@
               "stream_position": 12
             },
             "value": null
+          },
+          "effective_stream_head": {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+            },
+            "stream_position": 12,
+            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
           }
         }
       },
@@ -1433,17 +1532,8 @@
           "value": null
         },
         "response": {
-          "status": "current",
-          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
+          "status": "present",
           "governance_generation": "4",
-          "stream_head": {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-            },
-            "stream_position": 12,
-            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-          },
           "current_state": {
             "selector": {
               "kind": "strand_watch",
@@ -1461,20 +1551,19 @@
               "stream_position": 13
             },
             "value": null
-          }
-        },
-        "confirmed_response": {
-          "status": "current",
-          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
-          "governance_generation": "4",
-          "stream_head": {
+          },
+          "effective_stream_head": {
             "stream_ref": {
               "kind": "realm",
               "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
             },
             "stream_position": 12,
             "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-          },
+          }
+        },
+        "confirmed_response": {
+          "status": "present",
+          "governance_generation": "4",
           "current_state": {
             "selector": {
               "kind": "strand_watch",
@@ -1492,6 +1581,14 @@
               "stream_position": 12
             },
             "value": null
+          },
+          "effective_stream_head": {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+            },
+            "stream_position": 12,
+            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
           }
         }
       },
@@ -1688,16 +1785,7 @@
     },
     "response": {
       "status": "never_written",
-      "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19",
       "governance_generation": "4",
-      "stream_head": {
-        "stream_ref": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-        },
-        "stream_position": 12,
-        "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
-      },
       "selector": {
         "kind": "strand_watch",
         "strand_id": "ak:strand:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
@@ -1708,6 +1796,14 @@
             "station_id": "ak:did_core:web:station.example"
           }
         }
+      },
+      "effective_stream_head": {
+        "stream_ref": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+        },
+        "stream_position": 12,
+        "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
       }
     },
     "scope_stream_ref": {

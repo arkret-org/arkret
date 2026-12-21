@@ -1842,7 +1842,14 @@
       "then": {
         "properties": {
           "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/message_revise_payload"
+            "$ref": "./event-payload.schema.json#/$defs/message_revise_payload",
+            "properties": {
+              "creation_context": {
+                "required": [
+                  "strand_id"
+                ]
+              }
+            }
           },
           "scope_ref": {
             "$ref": "#/$defs/scope_ref/oneOf/0"
@@ -4674,7 +4681,7 @@
         },
         "jws": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$",
+          "pattern": "^eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19\\.\\.[A-Za-z0-9_-]{85}[AQgw]$",
           "not": {
             "pattern": "^(eyJhbGciOiJFZDI1NTE5|eyJhbGciOiJFZERTQ)"
           },
@@ -4753,7 +4760,7 @@
         },
         "jws": {
           "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$",
+          "pattern": "^eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19\\.\\.[A-Za-z0-9_-]{85}[AQgw]$",
           "not": {
             "pattern": "^(eyJhbGciOiJFZDI1NTE5|eyJhbGciOiJFZERTQ)"
           },

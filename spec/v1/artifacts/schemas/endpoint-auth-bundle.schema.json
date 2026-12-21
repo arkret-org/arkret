@@ -681,6 +681,7 @@
       "x-arkret-name-role": "request_body"
     },
     "endpoint_reconfirmation_exchange_request_body": {
+      "description": "Pre-session Station-only exchange. Verify the original holder signature and inclusive 60-second skew on every attempt. Bind caller, operation, nonce, Idempotency-Key and canonical request atomically through proof expiry. Revalidate approval, frozen projection and revocation on retry. Never issue a session.",
       "type": "object",
       "required": [
         "account_id",

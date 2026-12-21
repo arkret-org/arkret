@@ -588,7 +588,15 @@
           "$ref": "./event-payload.schema.json#/$defs/message_create_payload"
         },
         {
-          "$ref": "./event-payload.schema.json#/$defs/message_revise_payload"
+          "$ref": "./event-payload.schema.json#/$defs/message_revise_payload",
+          "description": "The carrier is a Realm-scoped ak.message.revise. Require the same signed Strand as the Event, including when its creation precedes the visible floor.",
+          "properties": {
+            "creation_context": {
+              "required": [
+                "strand_id"
+              ]
+            }
+          }
         }
       ]
     },

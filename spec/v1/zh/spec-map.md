@@ -186,6 +186,7 @@ see_also:
 | `governance/history-visibility.md` | `since_join` / `all_history_for_current_members` 二态、当前成员 gate、plaintext历史和MLS加入后可读边界。 |
 | `governance/scope-settings.md` | Realm / Sidecar / Space / Strand 的设置继承、独立配置、上限与资格约束矩阵；独立 MLS 激活、retention / legal hold / 明文服务的既有义务、跨站擦除回执与明确未定义的通用能力。 |
 | `governance/content-moderation.md` | Realm/Organization 审核策略、治理决策与个人屏蔽入口。 |
+| `security/guarantees.md` | 安全保证、观察者矩阵与撤权边界。 |
 | `security/server-threat-model.md` | 服务端攻击模型与反滥用规则；物理位于 `security/` 安全分析专项目录。 |
 
 ### 4.5 同步、服务与联邦

@@ -370,6 +370,86 @@
             "leave",
             "restart"
           ]
+        },
+        {
+          "name": "agent_first_of_two",
+          "variant_id": "agent_first_of_two",
+          "steps": [
+            "second_agent_leg",
+            "owner_revoked",
+            "restart",
+            "governor_removal"
+          ],
+          "committed_removals": 1,
+          "empty_window_started": false,
+          "local_media_cleanup_allowed": true,
+          "automatic_transition_accepted": false
+        },
+        {
+          "name": "agent_final_after_restart",
+          "variant_id": "agent_final_after_restart",
+          "steps": [
+            "second_agent_leg",
+            "owner_revoked",
+            "governor_removal",
+            "restart",
+            "governor_removal",
+            "wait_119_seconds",
+            "governor_removal",
+            "wait_one_second",
+            "check_empty_deadline"
+          ],
+          "committed_removals": 2,
+          "empty_window_started": true,
+          "local_media_cleanup_allowed": true,
+          "automatic_transition_accepted": true
+        },
+        {
+          "name": "agent_rejoin_cancels_timeout",
+          "variant_id": "agent_rejoin_cancels_timeout",
+          "steps": [
+            "owner_revoked",
+            "governor_removal",
+            "wait_119_seconds",
+            "join",
+            "stale_removal",
+            "wait_one_second",
+            "check_empty_deadline"
+          ],
+          "committed_removals": 1,
+          "empty_window_started": false,
+          "local_media_cleanup_allowed": true,
+          "automatic_transition_accepted": false
+        },
+        {
+          "name": "agent_unverified_removals",
+          "variant_id": "agent_unverified_removals",
+          "steps": [
+            "owner_revoked",
+            "mixed_removal",
+            "stale_removal",
+            "forged_removal",
+            "foreign_station",
+            "governor_removal"
+          ],
+          "committed_removals": 0,
+          "empty_window_started": false,
+          "local_media_cleanup_allowed": true,
+          "automatic_transition_accepted": false
+        },
+        {
+          "name": "agent_before_empty_deadline",
+          "variant_id": "agent_before_empty_deadline",
+          "steps": [
+            "owner_revoked",
+            "governor_removal",
+            "wait_119_seconds",
+            "check_empty_deadline"
+          ],
+          "committed_removals": 1,
+          "empty_window_started": true,
+          "local_media_cleanup_allowed": true,
+          "automatic_transition_accepted": false
         }
       ],
       "assertions": [

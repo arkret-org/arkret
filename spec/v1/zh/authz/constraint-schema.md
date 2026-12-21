@@ -636,7 +636,7 @@ List metadata current revision；任一不等均不得计票。该支不能满�
 其它两支也不能替代 List WIP 票。`approver_did` 投影出的 DID core id MUST 不等于发起 ActorId 的 signing principal id，
 并在同一 cut 对目标 List 持有有效的 `ak.space.update` capability；List policy 自身不授予审批权。
 不同合格 `approver_did` 中至少一人签署才满足固定 quorum=1。签名有效期由已签 exact Event、
-当前 List revision、§9.2.4 的 `approved_at` future guard、`approved_at` 时点未撤销的 DID method 和本次准入的
+当前 List revision、§9.2.4 的 `approved_at` future guard、在 `approved_at` 和首次接纳切面均有效的同一 DID 方法、公钥及批准用途和本次准入的
 capability 资格共同界定；本层不增一个独立 TTL。已接纳记录仍按 §9.2.5 的 accepted-at basis 验证。
 
 `nonce` 的命名空间是 `(approval_context, approver_did)`：它 MUST NOT 与
@@ -674,6 +674,8 @@ capability 资格共同界定；本层不增一个独立 TTL。已接纳记录�
 | `approver_did` | did | 签发该 approval 的 approver DID。 |
 | `approved_at` | timestamp | 签名时间。reducer MUST 按 [`contract-registry.json#protocol_time_tolerance_registry`](../../artifacts/registry/contract-registry.json) 的 `ak.time_tolerance.approval_approved_at.v1` 执行单侧 future guard；`grant` 支另须满足下述逐 action 签票下界。approval 与 presign、temporal constraint 是三个独立场景，实现 MUST NOT 互相代入容差或方向。 |
 | `nonce` | string | approver 私有的、per-approval 唯一的随机字符串（≥ 128 bit 熵）。命名空间见 §9.2.2，消费规则见 §9.2.5。 |
+
+**首次消费（normative）。** `grant` 和 `realm_governance` 的每张票除在 `approved_at` 核验外，还 MUST 在覆盖目标的 `committed_at`（无 Commit 时为已登记的原子 `accepted_at`）重新按原主体的权威来源和新鲜度验证同一 DID、方法、公钥和批准用途仍有效。组织创世独立验证控制来源。当前 List 不替代此证据，同名换钥、撤销、过期、不可判定均不得计票。该切面原子复核 exact target、List revision、适用的 grant 下界、单侧未来护栏、含等号的 timeout_ms 上界与各层门槛，消费 nonce 并写结果。失败不写目标、不耗票。留存该切面证据并随合法交接导入。复制和审计验原切面，缺证不得确认。精确成功重试仍核调用和披露资格并按原结果合同处理，不以当前撤销推翻历史或凭历史批准新目标。
 
 **Grant 支的签票下界（normative）。** 令 `a` 为该票原签且与 exact 目标匹配的 `input.action`。`approved_at` MUST ≥ `max(grant.issued_at, applicable_allow_temporal.not_before[]?)`，零容差、含等号；后者只取该 grant 中 `constraint_kind=temporal`、`effect=allow` 且 `applies_to_actions` 省略或包含 `a` 的约束。其它 action 及 `deny`／`quarantine`／`require_review` 的起点不进入本下界。grant 没有 top-level `not_before`／`expires_at`；所有约束仍须先通过正式 shape／语义支持检查，实际执行的当前约束继续按 §15／§16 求值。
 
@@ -737,7 +739,7 @@ Device PCR／H 资格原件或其它私审计。后续 change 由已信 oldG 的
 2. 校验签名由 `approver_did` 在 `approved_at` 时点**未被撤销**的 verification method 签发；
    历史 WebVH native update key 的精确 did:key method 按 [`identity-did.md` §3.4](../identity/identity-did.md)
    证明其控制关系，不把 update key 的 did:key 投影当成 approver identity，
-   并按 §9.2.1 的 `signing_bytes` 重算。
+   并按 §9.2.1 的 `signing_bytes` 重算。首次消费另按 §9.2.4 在权威接纳切面复核同一方法、公钥和用途，历史复验使用留存的原切面证据。
 3. 按 §9.2.3 重算 `request_canonical_digest` 并逐字节比对；`event` 支还 MUST 校验
    `approval_target.event_id` 等于本次提交 Event 的 `event_id`。
 4. **nonce 在成功接纳目标时消费**，且与接纳写入同事务。同一 exact 已接纳目标的重放 MUST 返回

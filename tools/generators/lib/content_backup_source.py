@@ -2,7 +2,7 @@
 import datetime
 import hashlib
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from tools.generators.lib.native_proof import Ed25519PublicKey
 
 from tools.generators.lib.content_history import jcs, unb64
 

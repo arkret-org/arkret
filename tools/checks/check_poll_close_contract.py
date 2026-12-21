@@ -9,7 +9,7 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
 from tools.generators.lib.content_history import aad, content_key, content_root, jcs, key_commitment, root_ref, unb64
-from tools.generators.regenerate_human_pcr_registration_anchor import canonical, detached_jws, event_identity
+from tools.generators.regenerate_human_pcr_registration_anchor import canonical, b64u, sign_raw, event_identity
 from tools.checks.check_mls_join_finality_contract import ART, fixture
 
 
@@ -54,8 +54,8 @@ class PollCloseContractTests(unittest.TestCase):
         self.assertEqual(event_id, vector['event_id'])
         self.assertEqual(digest, vector['signature_input']['event_digest'])
         self.assertEqual(event['actor_id'], vector['signature_input']['actor_id'])
-        self.assertEqual(detached_jws(bytes.fromhex(source['signing_seed_hex']), vector['signature_input'])['jws'],
-                         vector['producer_jws'])
+        self.assertEqual(b64u(sign_raw(bytes.fromhex(source['signing_seed_hex']), jcs(vector['signature_input']))),
+                         vector['producer_signature'])
         context = vector['content_context']
         root = content_root(bytes.fromhex(source['exporter_secret_hex']), vector['root_context'])
         expected_root = root_ref(root, vector['root_context'])

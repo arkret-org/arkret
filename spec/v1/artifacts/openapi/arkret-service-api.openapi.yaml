@@ -4397,6 +4397,92 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/SessionRevokeRequestBody'
+  /_arkret/gate/station/endpoint-reconfirmations/exchange:
+    post:
+      operationId: ak.gate.station.endpoint_reconfirmation.command.exchange.v1
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          type: string
+        description: Stable key bound to the authenticated caller, operation and exact canonical request.
+      security: []
+      x-arkret-auth:
+        public_metadata: false
+        proof_in_body: true
+        notes: Read only the matching survivor record or return a signature. Require fresh original-key holder proof
+          and a live, unrevoked approval. No session or business privileges are issued.
+      summary: Read only the matching survivor record or return a signature.
+      description: Read only the matching survivor record or return a signature. Require fresh original-key holder
+        proof and a live, unrevoked approval. No session or business privileges are issued.
+      responses:
+        '200':
+          description: Current state of the exact candidate exchange.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_response_body
+        '400':
+          description: Possible registered errors include json_invalid, param_invalid, param_missing.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Possible registered errors include not_found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include conflict.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Possible registered errors include payload_too_large.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Possible registered errors include unsupported_content_encoding.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Possible registered errors include schema_violation.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: Possible registered errors include internal_error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Possible registered errors include service_unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_exchange_request_body
+      x-arkret-idempotency-carrier:
+        kind: header
+        header_name: Idempotency-Key
   /_arkret/open/device-pairings/resolve:
     post:
       operationId: ak.open.device_pairing.read.resolve.v1
@@ -6573,10 +6659,11 @@ paths:
     post:
       operationId: ak.peer.events.command.submit.v1
       summary: Process one closed peer authority-forward, committed-replication, or registered-atomic-unit branch
-      description: authority_forward sends one exact Event or MLS submission to current governance for first admission.
-        committed_replication verifies bounded full source EventAdmissionSubmission plus source StreamCommit rows
-        and stores exact replicas without re-signing or second fanout. registered_atomic_unit materializes only
-        registered source-committed units all-or-nothing. canonical_hash/full_body exact replay is branch-stable.
+      description: authority_forward sends one exact Event, MLS submission or Direct founding to current governance
+        for first admission. committed_replication verifies bounded full source EventAdmissionSubmission plus source
+        StreamCommit rows and stores exact replicas without re-signing or second fanout. registered_atomic_unit
+        materializes only registered source-committed units all-or-nothing. canonical_hash/full_body exact replay
+        is branch-stable.
       parameters:
       - in: header
         name: Idempotency-Key
@@ -6584,9 +6671,10 @@ paths:
         schema:
           type: string
           pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
-        description: Required only for MLS commit, ordinary Realm bootstrap and Direct founding submissions. Bind
-          to the authenticated caller, operation, branch and full canonical body hash. Reject reuse with a different
-          hash before replay.
+        description: Exactly one signed lowercase UUIDv7 required only for authority_forward mls_submission and
+          direct_conversation_founding_forward. Ordinary bootstrap is invalid on peer. Forbidden otherwise. Bind
+          caller, operation, target, branch and full canonical body. Preserve key on forwarding. Different body
+          returns 409 duplicate_conflict.
       requestBody:
         required: true
         content:
@@ -14681,92 +14769,6 @@ paths:
           headers:
             Retry-After:
               $ref: '#/components/headers/RetryAfter'
-  /_arkret/self/endpoint-reconfirmations/exchange:
-    post:
-      operationId: ak.self.endpoint_reconfirmation.command.exchange.v1
-      parameters:
-      - in: header
-        name: Idempotency-Key
-        required: true
-        schema:
-          type: string
-        description: Stable key bound to the authenticated caller, operation and exact canonical request.
-      security: []
-      x-arkret-auth:
-        public_metadata: false
-        proof_in_body: true
-        notes: Read only the matching survivor record or return a signature. Require fresh original-key holder proof
-          and a live, unrevoked approval. No session or business privileges are issued.
-      summary: Read only the matching survivor record or return a signature.
-      description: Read only the matching survivor record or return a signature. Require fresh original-key holder
-        proof and a live, unrevoked approval. No session or business privileges are issued.
-      responses:
-        '200':
-          description: Current state of the exact candidate exchange.
-          content:
-            application/json:
-              schema:
-                $ref: ../schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_response_body
-        '400':
-          description: Possible registered errors include json_invalid, param_invalid, param_missing.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '404':
-          description: Possible registered errors include not_found.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include conflict.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '413':
-          description: Possible registered errors include payload_too_large.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '415':
-          description: Possible registered errors include unsupported_content_encoding.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          description: Possible registered errors include schema_violation.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '500':
-          description: Possible registered errors include internal_error.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '503':
-          description: Possible registered errors include service_unavailable.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-          headers:
-            Retry-After:
-              $ref: '#/components/headers/RetryAfter'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: ../schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_exchange_request_body
-      x-arkret-idempotency-carrier:
-        kind: header
-        header_name: Idempotency-Key
   /_arkret/self/endpoint-reconfirmations/register:
     post:
       operationId: ak.self.endpoint_reconfirmation.command.register.v1
@@ -14884,8 +14886,7 @@ paths:
       operationId: ak.self.events.command.submit.v1
       summary: Submit one closed self Event or registered atomic-unit branch to current governance
       description: Ordinary Event and MLS submissions keep their single-submit semantics. Direct Conversation founding
-        is an ordered four-Event all-or-nothing unit and membership compensation is a one-Event aggregate with closed
-        transport-only evidence and a single-use CAS. The Account Station reports committed only after receiving
+        is an ordered four-Event all-or-nothing unit. The Account Station reports committed only after receiving
         the authority-signed StreamCommit(s). Native manager Service ak.key_backup.active_series Events use only
         the existing ak.edge.applet.transaction.command.submit.v1 events[] closed Service-producer ingress. This
         operation grants no new Service SessionGrant, Bearer or generic self/events permission. The Human PCR recovery-policy
@@ -14897,9 +14898,9 @@ paths:
         schema:
           type: string
           pattern: ^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$
-        description: Required only for MLS commit, ordinary Realm bootstrap and Direct founding submissions. Bind
-          to the authenticated caller, operation, branch and full canonical body hash. Reject reuse with a different
-          hash before replay.
+        description: Exactly one signed lowercase UUIDv7 required only for MLS Commit, ordinary_realm_bootstrap
+          and direct_conversation_founding. Forbidden otherwise. Bind caller, operation, target, branch and full
+          canonical body. Preserve key on forwarding. Different body returns 409 duplicate_conflict.
       requestBody:
         required: true
         content:
@@ -14937,8 +14938,8 @@ paths:
           description: Possible registered errors include account_generation_equivocation, call_already_answered,
             conflict, dependency_missing, device_generation_fenced, device_revocation_pending, device_revoked, did_method_successor_invalid,
             discussion_track_disabled, duplicate_conflict, endpoint_authorization_invalid, endpoint_delegation_parent_revoked,
-            epoch_mismatch, failed_precondition, membership_compensation_conflict, policy_revision_rollback, quarantine,
-            recovery_policy_equivocation, track_disabled.
+            epoch_mismatch, failed_precondition, policy_revision_rollback, quarantine, recovery_policy_equivocation,
+            track_disabled.
           content:
             application/problem+json:
               schema:

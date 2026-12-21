@@ -129,7 +129,7 @@ Event forwarding 始终保留 exact producer bytes，并只将 current authority
 `authority_forward` 是首次准入到治理 Station 的路径：若原 `EventAdmissionSubmission` 带
 `approval_signatures[]`，转发时 MUST 保留该证据供治理 Station 验证；成员站的
 `committed_replication` 则遵守 §4.1.1 的私密证据剥离规则。
-普通 MLS 成员 join 的私有 mls_join_admission_receipt 与适用的预签 membership_compensation_delegation 逐字进入首次转发的 event_submission 和 forward_body_digest。G 在已接纳的审计与单次槽中冻结它，目标 H 的 committed_replication 私有项另携获胜 join_admission_receipt_digest，按 device-lifecycle §9.2.2 与原 J 一起持久保存。其它成员站只取得原成员事实；预约、回执和预签委托不进入成员复制。H 收到已获胜 Add 的复制按 device-lifecycle §9.2.5 核准入时刻与原绑定，端点离线不阻止入队。
+普通 MLS 成员 join 的私有 mls_join_admission_receipt 及其绑定的预签超时授权 逐字进入首次转发的 event_submission 和 forward_body_digest。G 在已接纳的审计与单次槽中冻结它，目标 H 的 committed_replication 私有项另携获胜 join_admission_receipt_digest，按 device-lifecycle §9.2.2 与原 J 一起持久保存。其它成员站只取得原成员事实；预约、回执和预签委托不进入成员复制。H 收到已获胜 Add 的复制按 device-lifecycle §9.2.5 核准入时刻与原绑定，端点离线不阻止入队。
 
 
 转发`ak.mls.genesis`的event_submission或`ak.mls.commit`的mls_submission时，`authority_forward`另必携
@@ -141,7 +141,7 @@ Event forwarding 始终保留 exact producer bytes，并只将 current authority
 
 **跨站真实 Account Device producer（normative）**：transport 认证不证明 producer 设备授权，治理 Station 也没有 producer
 account Station 的 PCR。因此 producer 是 Human Account Device 且其 `account_id.station_id` 不是治理 Station 时，
-`ak.peer.events.command.submit.v1` 的 `authority_forward` 的单 Event／MLS 分支以及 §9.3 由外站 Account Device 执行的补偿 atomic_submission MUST 携带 `producer_device_evidence`，其它 producer
+`ak.peer.events.command.submit.v1` 的 `authority_forward` 的单 Event／MLS 分支中实际由外站 Account Device 原签时 MUST 携带 `producer_device_evidence`，其它 producer
 MUST NOT 携带；同站接纳读取本地 PCR，不携带证据。forwarding Station 在每次转发尝试前从自己 live gate 的同一
 耐久 cut 重验原生授权。只有同一授权实例在 §8.2 有效窗内的普通活性签名可以复用。每个 Event 的 `event_authorization`、本次请求的 `service_resolution_index` 与完整转发签名均须独立绑定。先持久化对象与引用再发送；设备已不可用时不转发。
 治理 Station 在首次写入前核对已认证 `Source-Service-ID` 与实际 producer 的账号站一致，从本请求的 `service_resolutions` 验证原站历史及活性签名，独立验证用户授权链、原授权窗口、活性时限、撤权与世代围栏，核对事件授权坐标、目标、转发摘要及 producer／proof fragment／签名 key 的逐字

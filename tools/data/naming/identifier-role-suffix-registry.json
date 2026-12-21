@@ -920,6 +920,7 @@
       "current-state.schema.json#/$defs/relation_state_value/properties/created_by",
       "current-state.schema.json#/$defs/space_state_value/properties/created_by",
       "current-state.schema.json#/$defs/strand_state_value/properties/created_by",
+      "event-payload.schema.json#/$defs/message_revise_payload/properties/creation_context/properties/created_by",
       "message.schema.json#/properties/created_by",
       "policy.schema.json#/properties/created_by",
       "realm.schema.json#/properties/created_by",
@@ -933,6 +934,8 @@
       "realm-join-candidate.schema.json#/properties/endpoint_url"
     ],
     "executed_by": [
+      "authority-commit-operations.schema.json#/$defs/membership_compensation_federation_submission/properties/committed_event/allOf/0/properties/event_submission/properties/event/properties/executed_by",
+      "authority-commit-operations.schema.json#/$defs/membership_compensation_unit_submission/properties/event_submission/properties/event/properties/executed_by",
       "event-envelope.schema.json#/allOf/152/then/properties/executed_by",
       "event-envelope.schema.json#/allOf/21/then/allOf/0/then/anyOf/1/properties/executed_by",
       "event-envelope.schema.json#/properties/executed_by",

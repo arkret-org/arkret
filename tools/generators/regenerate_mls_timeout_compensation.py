@@ -111,7 +111,7 @@ def refresh_roster(data):
     refresh_reservations(data)
     refresh_claims(data)
     allocation = data["post_join_allocation"]
-    unit = allocation["compensation_forward"]["atomic_submission"]
+    unit = allocation["internal_compensation"]
     case = data["compensation_replica"]
     item = case["replica"]["committed_event"]
     commit = item["source_commit"]
@@ -158,18 +158,6 @@ def refresh_roster(data):
     envelope = dict(without(proof, "signature"), context="ak.stream_commit_signature.v1",
                     signature_algorithm="Ed25519", signed_digest=digest(core))
     proof["signature"] = b64(GOVERNOR.sign(b"ak.stream_commit_signature.v1\n" + jcs(envelope)))
-
-    device = case["client_results"]["device_committed_event"]
-    device_commit = device["source_commit"]
-    device_commit["producer_signer_fact_digest"] = digest(device["producer_signer_fact"])
-    device_core = without(device_commit, "commit_id", "signature")
-    device_commit["commit_id"] = typed("stream_commit", device_core)
-    device_proof = device_commit["signature"]
-    device_envelope = dict(without(device_proof, "signature"), context="ak.stream_commit_signature.v1",
-                           signature_algorithm="Ed25519", signed_digest=digest(device_core))
-    device_proof["signature"] = b64(GOVERNOR.sign(b"ak.stream_commit_signature.v1\n" + jcs(device_envelope)))
-    request = case["client_results"]["account_device"]["request"]
-    request["queries"][0]["committed_event_ref"]["commit_id"] = device_commit["commit_id"]
 
     service = case["client_results"]["service"]
     service["request"]["queries"][0]["committed_event_ref"]["commit_id"] = commit["commit_id"]

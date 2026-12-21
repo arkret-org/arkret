@@ -226,7 +226,7 @@ def owner_transfer_transport(event, source):
     ref=lambda value:'ak:signer_evidence:sha256:'+hashlib.sha256(jcs(value)).hexdigest()
     query={"request_id":"ak:request:0199cccc-cccc-7ccc-8ccc-cccccccccccc","requester_account_id":copy.deepcopy(event['actor_id']['account_id']),
         "purpose":"realm_owner_transfer_acceptance","relationship_basis":{"kind":"realm_membership","realm_id":event['scope_ref']['realm_id']},
-        "device_keys":[{"account_id":copy.deepcopy(source['actor_id']['account_id']),"device_ids":[source['device_id']]}],
+        "device_key_selectors":[{"account_id":copy.deepcopy(source['actor_id']['account_id']),"device_ids":[source['device_id']]}],
         "owner_transfer_acceptance":{"intent":intent,"acceptance":copy.deepcopy(event['payload']['successor_acceptance'])}}
     body=lambda evidence:{"submission_kind":"authority_forward","event_submission":{"event":copy.deepcopy(event)},"successor_device_evidence":copy.deepcopy(evidence)}
     before,after=body(wrapper),body(fresh)

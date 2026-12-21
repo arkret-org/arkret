@@ -517,7 +517,7 @@ class RealmActorContractTests(unittest.TestCase):
         self.assertFalse(v.is_valid(bad))
 
     def test_device_raw_possession_signature_covers_every_field(self):
-        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        from tools.generators.lib.native_proof import Ed25519PublicKey
         from cryptography.exceptions import InvalidSignature
         f = signature_fixture()["device_possession"]
         self.validator("event-payload", "#/$defs/device_authorize_realm_actor_possession_transcript").validate(f["transcript"])
@@ -559,7 +559,7 @@ class RealmActorContractTests(unittest.TestCase):
 
     def test_private_create_envelope_and_controller_branch(self):
         candidate = signature_fixture()["cases"][0]["candidate"]
-        event = {"event_id":token("event"), "kind":"ak.realm.actor.create", "scope_ref":{"kind":"realm_control","realm_id":token("realm")}, "actor_id":{"kind":"service","service_id":candidate["service_id"]}, "created_at":"2026-10-19T00:00:00.000Z", "payload":candidate, "applet_id":candidate["applet_id"], "authorization_ref":candidate["creation_authorization_grant_id"], "producer_proof":{"verification_method":candidate["control_method_kid"],"created_at":"2026-10-19T00:00:00.000Z","jws":"YQ..Yg"}}
+        event = {"event_id":token("event"), "kind":"ak.realm.actor.create", "scope_ref":{"kind":"realm_control","realm_id":token("realm")}, "actor_id":{"kind":"service","service_id":candidate["service_id"]}, "created_at":"2026-10-19T00:00:00.000Z", "payload":candidate, "applet_id":candidate["applet_id"], "authorization_ref":candidate["creation_authorization_grant_id"], "producer_proof":{"verification_method":candidate["control_method_kid"],"created_at":"2026-10-19T00:00:00.000Z","signature":"A" * 86}}
         validator = self.validator("event-envelope", "#/$defs/shared_event_envelope")
         validator.validate(event)
         for change in [{"scope_ref":{"kind":"realm","realm_id":token("realm")}}, {"actor_id":actor()}, {"executed_by":actor()}]:
@@ -694,7 +694,7 @@ class RealmActorContractTests(unittest.TestCase):
         payload = {**case["unsigned_projection"]["payload_without_control_signature"], "control_signature":case["signature"]}
         self.validator("realm-actor", "#/$defs/recovery_begin_payload").validate(payload)
         candidate=signature_fixture()["cases"][0]["candidate"]
-        event={"event_id":token("event"),"kind":"ak.realm.actor.recovery.begin","scope_ref":{"kind":"realm_control","realm_id":token("realm")},"actor_id":{"kind":"service","service_id":candidate["service_id"]},"created_at":"2026-10-19T00:00:00.000Z","payload":payload,"applet_id":candidate["applet_id"],"producer_proof":{"verification_method":candidate["control_method_kid"],"created_at":"2026-10-19T00:00:00.000Z","jws":"YQ..Yg"}}
+        event={"event_id":token("event"),"kind":"ak.realm.actor.recovery.begin","scope_ref":{"kind":"realm_control","realm_id":token("realm")},"actor_id":{"kind":"service","service_id":candidate["service_id"]},"created_at":"2026-10-19T00:00:00.000Z","payload":payload,"applet_id":candidate["applet_id"],"producer_proof":{"verification_method":candidate["control_method_kid"],"created_at":"2026-10-19T00:00:00.000Z","signature":"A" * 86}}
         v=self.validator("event-envelope","#/$defs/shared_event_envelope");v.validate(event)
         for change in [{"actor_id":actor()},{"authorization_ref":token("grant")},{"executed_by":actor()},{"scope_ref":{"kind":"realm","realm_id":token("realm")}}]:
             self.assertFalse(v.is_valid({**event,**change}))

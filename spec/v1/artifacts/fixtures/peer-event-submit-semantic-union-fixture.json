@@ -29,14 +29,76 @@
         "mls_commit_current_governance_commits",
         "forwarding_peer_attempts_local_commit",
         "response_lost_exact_full_body_replay",
-        "same_canonical_hash_different_full_body"
+        "same_canonical_hash_different_full_body",
+        "self_mls_missing_key",
+        "self_mls_uppercase",
+        "self_mls_signed",
+        "self_direct_missing_key",
+        "self_direct_uppercase",
+        "self_direct_signed",
+        "self_bootstrap_missing_key",
+        "self_bootstrap_uppercase",
+        "self_bootstrap_signed",
+        "peer_mls_missing_key",
+        "peer_mls_uppercase",
+        "peer_mls_signed",
+        "peer_direct_missing_key",
+        "peer_direct_uppercase",
+        "peer_direct_signed",
+        "peer_bootstrap_missing_key",
+        "peer_bootstrap_uppercase",
+        "peer_bootstrap_signed",
+        "service_to_service_missing_coverage",
+        "service_to_service_modified_key",
+        "service_to_service_fresh_signature",
+        "applet_managed_device_missing_coverage",
+        "applet_managed_device_modified_key",
+        "applet_managed_device_fresh_signature",
+        "realm_actor_direct_missing_coverage",
+        "realm_actor_direct_modified_key",
+        "realm_actor_direct_fresh_signature",
+        "ordinary_forbidden_key",
+        "replica_forbidden_key",
+        "forward_changed_key",
+        "lost_disclosure_after_acceptance"
       ],
       "expected": {
         "ordinary_event_current_governance_commits": "one_authority_signed_stream_commit",
         "mls_commit_current_governance_commits": "one_authority_signed_stream_commit_and_required_welcomes",
         "forwarding_peer_attempts_local_commit": "rejected_zero_writes",
         "response_lost_exact_full_body_replay": "byte_identical_original_outcome_no_second_commit",
-        "same_canonical_hash_different_full_body": "duplicate_conflict_zero_writes"
+        "same_canonical_hash_different_full_body": "duplicate_conflict_zero_writes",
+        "self_mls_missing_key": "rejected_zero_writes",
+        "self_mls_uppercase": "rejected_zero_writes",
+        "self_mls_signed": "accepted_once",
+        "self_direct_missing_key": "rejected_zero_writes",
+        "self_direct_uppercase": "rejected_zero_writes",
+        "self_direct_signed": "accepted_once",
+        "self_bootstrap_missing_key": "rejected_zero_writes",
+        "self_bootstrap_uppercase": "rejected_zero_writes",
+        "self_bootstrap_signed": "accepted_once",
+        "peer_mls_missing_key": "rejected_zero_writes",
+        "peer_mls_uppercase": "rejected_zero_writes",
+        "peer_mls_signed": "accepted_once",
+        "peer_direct_missing_key": "rejected_zero_writes",
+        "peer_direct_uppercase": "rejected_zero_writes",
+        "peer_direct_signed": "accepted_once",
+        "peer_bootstrap_missing_key": "rejected_zero_writes",
+        "peer_bootstrap_uppercase": "rejected_zero_writes",
+        "peer_bootstrap_signed": "rejected_zero_writes",
+        "service_to_service_missing_coverage": "rejected_zero_writes",
+        "service_to_service_modified_key": "rejected_zero_writes",
+        "service_to_service_fresh_signature": "original_outcome_no_second_write",
+        "applet_managed_device_missing_coverage": "rejected_zero_writes",
+        "applet_managed_device_modified_key": "rejected_zero_writes",
+        "applet_managed_device_fresh_signature": "original_outcome_no_second_write",
+        "realm_actor_direct_missing_coverage": "rejected_zero_writes",
+        "realm_actor_direct_modified_key": "rejected_zero_writes",
+        "realm_actor_direct_fresh_signature": "original_outcome_no_second_write",
+        "ordinary_forbidden_key": "rejected_zero_writes",
+        "replica_forbidden_key": "rejected_zero_writes",
+        "forward_changed_key": "rejected_zero_writes",
+        "lost_disclosure_after_acceptance": "rejected_zero_writes"
       },
       "probes": [
         {
@@ -69,6 +131,287 @@
           "input": {
             "saved": "A",
             "body": "B"
+          }
+        },
+        {
+          "variant_id": "self_mls_missing_key",
+          "input": {
+            "surface": "self",
+            "kind": "mls"
+          }
+        },
+        {
+          "variant_id": "self_mls_uppercase",
+          "input": {
+            "surface": "self",
+            "kind": "mls",
+            "key": "019A0000-0000-7000-8000-00000000000B",
+            "signed_key": "019A0000-0000-7000-8000-00000000000B"
+          }
+        },
+        {
+          "variant_id": "self_mls_signed",
+          "input": {
+            "surface": "self",
+            "kind": "mls",
+            "key": "019a0000-0000-7000-8000-00000000000b",
+            "signed_key": "019a0000-0000-7000-8000-00000000000b"
+          }
+        },
+        {
+          "variant_id": "self_direct_missing_key",
+          "input": {
+            "surface": "self",
+            "kind": "direct"
+          }
+        },
+        {
+          "variant_id": "self_direct_uppercase",
+          "input": {
+            "surface": "self",
+            "kind": "direct",
+            "key": "019A0000-0000-7000-8000-00000000000B",
+            "signed_key": "019A0000-0000-7000-8000-00000000000B"
+          }
+        },
+        {
+          "variant_id": "self_direct_signed",
+          "input": {
+            "surface": "self",
+            "kind": "direct",
+            "key": "019a0000-0000-7000-8000-00000000000b",
+            "signed_key": "019a0000-0000-7000-8000-00000000000b"
+          }
+        },
+        {
+          "variant_id": "self_bootstrap_missing_key",
+          "input": {
+            "surface": "self",
+            "kind": "bootstrap"
+          }
+        },
+        {
+          "variant_id": "self_bootstrap_uppercase",
+          "input": {
+            "surface": "self",
+            "kind": "bootstrap",
+            "key": "019A0000-0000-7000-8000-00000000000B",
+            "signed_key": "019A0000-0000-7000-8000-00000000000B"
+          }
+        },
+        {
+          "variant_id": "self_bootstrap_signed",
+          "input": {
+            "surface": "self",
+            "kind": "bootstrap",
+            "key": "019a0000-0000-7000-8000-00000000000b",
+            "signed_key": "019a0000-0000-7000-8000-00000000000b"
+          }
+        },
+        {
+          "variant_id": "peer_mls_missing_key",
+          "input": {
+            "surface": "peer",
+            "kind": "mls"
+          }
+        },
+        {
+          "variant_id": "peer_mls_uppercase",
+          "input": {
+            "surface": "peer",
+            "kind": "mls",
+            "key": "019A0000-0000-7000-8000-00000000000B",
+            "signed_key": "019A0000-0000-7000-8000-00000000000B"
+          }
+        },
+        {
+          "variant_id": "peer_mls_signed",
+          "input": {
+            "surface": "peer",
+            "kind": "mls",
+            "key": "019a0000-0000-7000-8000-00000000000b",
+            "signed_key": "019a0000-0000-7000-8000-00000000000b"
+          }
+        },
+        {
+          "variant_id": "peer_direct_missing_key",
+          "input": {
+            "surface": "peer",
+            "kind": "direct"
+          }
+        },
+        {
+          "variant_id": "peer_direct_uppercase",
+          "input": {
+            "surface": "peer",
+            "kind": "direct",
+            "key": "019A0000-0000-7000-8000-00000000000B",
+            "signed_key": "019A0000-0000-7000-8000-00000000000B"
+          }
+        },
+        {
+          "variant_id": "peer_direct_signed",
+          "input": {
+            "surface": "peer",
+            "kind": "direct",
+            "key": "019a0000-0000-7000-8000-00000000000b",
+            "signed_key": "019a0000-0000-7000-8000-00000000000b"
+          }
+        },
+        {
+          "variant_id": "peer_bootstrap_missing_key",
+          "input": {
+            "surface": "peer",
+            "kind": "bootstrap"
+          }
+        },
+        {
+          "variant_id": "peer_bootstrap_uppercase",
+          "input": {
+            "surface": "peer",
+            "kind": "bootstrap",
+            "key": "019A0000-0000-7000-8000-00000000000B",
+            "signed_key": "019A0000-0000-7000-8000-00000000000B"
+          }
+        },
+        {
+          "variant_id": "peer_bootstrap_signed",
+          "input": {
+            "surface": "peer",
+            "kind": "bootstrap",
+            "key": "019a0000-0000-7000-8000-00000000000b",
+            "signed_key": "019a0000-0000-7000-8000-00000000000b"
+          }
+        },
+        {
+          "variant_id": "service_to_service_missing_coverage",
+          "input": {
+            "surface": "peer",
+            "kind": "mls",
+            "scenario": "service_to_service",
+            "key": "019a0000-0000-7000-8000-00000000000b"
+          }
+        },
+        {
+          "variant_id": "service_to_service_modified_key",
+          "input": {
+            "surface": "peer",
+            "kind": "mls",
+            "scenario": "service_to_service",
+            "key": "019a0000-0000-7000-8000-00000000000b",
+            "signed_key": "019a0000-0000-7000-8000-00000000000a"
+          }
+        },
+        {
+          "variant_id": "service_to_service_fresh_signature",
+          "input": {
+            "surface": "peer",
+            "kind": "mls",
+            "scenario": "service_to_service",
+            "key": "019a0000-0000-7000-8000-00000000000b",
+            "signed_key": "019a0000-0000-7000-8000-00000000000b",
+            "saved": "A",
+            "body": "A"
+          }
+        },
+        {
+          "variant_id": "applet_managed_device_missing_coverage",
+          "input": {
+            "surface": "self",
+            "kind": "mls",
+            "scenario": "applet_managed_device",
+            "key": "019a0000-0000-7000-8000-00000000000b"
+          }
+        },
+        {
+          "variant_id": "applet_managed_device_modified_key",
+          "input": {
+            "surface": "self",
+            "kind": "mls",
+            "scenario": "applet_managed_device",
+            "key": "019a0000-0000-7000-8000-00000000000b",
+            "signed_key": "019a0000-0000-7000-8000-00000000000a"
+          }
+        },
+        {
+          "variant_id": "applet_managed_device_fresh_signature",
+          "input": {
+            "surface": "self",
+            "kind": "mls",
+            "scenario": "applet_managed_device",
+            "key": "019a0000-0000-7000-8000-00000000000b",
+            "signed_key": "019a0000-0000-7000-8000-00000000000b",
+            "saved": "A",
+            "body": "A"
+          }
+        },
+        {
+          "variant_id": "realm_actor_direct_missing_coverage",
+          "input": {
+            "surface": "self",
+            "kind": "mls",
+            "scenario": "realm_actor_direct",
+            "key": "019a0000-0000-7000-8000-00000000000b"
+          }
+        },
+        {
+          "variant_id": "realm_actor_direct_modified_key",
+          "input": {
+            "surface": "self",
+            "kind": "mls",
+            "scenario": "realm_actor_direct",
+            "key": "019a0000-0000-7000-8000-00000000000b",
+            "signed_key": "019a0000-0000-7000-8000-00000000000a"
+          }
+        },
+        {
+          "variant_id": "realm_actor_direct_fresh_signature",
+          "input": {
+            "surface": "self",
+            "kind": "mls",
+            "scenario": "realm_actor_direct",
+            "key": "019a0000-0000-7000-8000-00000000000b",
+            "signed_key": "019a0000-0000-7000-8000-00000000000b",
+            "saved": "A",
+            "body": "A"
+          }
+        },
+        {
+          "variant_id": "ordinary_forbidden_key",
+          "input": {
+            "surface": "self",
+            "kind": "event",
+            "key": "019a0000-0000-7000-8000-00000000000b"
+          }
+        },
+        {
+          "variant_id": "replica_forbidden_key",
+          "input": {
+            "surface": "peer",
+            "kind": "replication",
+            "key": "019a0000-0000-7000-8000-00000000000b"
+          }
+        },
+        {
+          "variant_id": "forward_changed_key",
+          "input": {
+            "surface": "peer",
+            "kind": "mls",
+            "key": "019a0000-0000-7000-8000-00000000000b",
+            "signed_key": "019a0000-0000-7000-8000-00000000000b",
+            "original_key": "019a0000-0000-7000-8000-00000000000a"
+          }
+        },
+        {
+          "variant_id": "lost_disclosure_after_acceptance",
+          "input": {
+            "surface": "peer",
+            "kind": "mls",
+            "key": "019a0000-0000-7000-8000-00000000000b",
+            "signed_key": "019a0000-0000-7000-8000-00000000000b",
+            "saved": "A",
+            "body": "A",
+            "authorized": false
           }
         }
       ]
@@ -571,10 +914,12 @@
         "already_absent",
         "superseded_by_j2_or_new_join",
         "single_use_replay",
-        "peer_missing_source_commit"
+        "peer_missing_source_commit",
+        "governor_internal_timeout",
+        "foreign_first_admission"
       ],
       "expected": {
-        "self_terminal_failure_compensation": "one_authority_commit_and_single_use_claim_atomically",
+        "self_terminal_failure_compensation": "schema_rejected_zero_writes",
         "peer_source_committed_compensation": "source_fact_materialized_once_without_resigning_or_fanout",
         "missing_timeout_compensation": "schema_rejected_zero_writes",
         "wrong_timeout_compensation_digest_or_signature": "membership_compensation_conflict_zero_writes",
@@ -584,7 +929,9 @@
         "already_absent": "membership_compensation_conflict_zero_writes",
         "superseded_by_j2_or_new_join": "membership_compensation_conflict_zero_writes",
         "single_use_replay": "original_outcome_no_second_write",
-        "peer_missing_source_commit": "schema_rejected_zero_writes"
+        "peer_missing_source_commit": "schema_rejected_zero_writes",
+        "governor_internal_timeout": "one_authority_commit_and_single_use_claim_atomically",
+        "foreign_first_admission": "schema_rejected_zero_writes"
       },
       "probes": [
         {
@@ -657,6 +1004,18 @@
           "input": {
             "branch": "peer",
             "commit": false
+          }
+        },
+        {
+          "variant_id": "governor_internal_timeout",
+          "input": {
+            "branch": "internal"
+          }
+        },
+        {
+          "variant_id": "foreign_first_admission",
+          "input": {
+            "branch": "authority_forward"
           }
         }
       ]

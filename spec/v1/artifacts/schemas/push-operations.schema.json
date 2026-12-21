@@ -571,7 +571,7 @@
         },
         "proof": {
           "$ref": "./event-envelope.schema.json#/$defs/proof",
-          "description": "Gateway detached-JWS proof. payload_digest hashes this complete receipt with proof omitted. The signed binding is canonical_json({context:'ak.push_registration_installation_receipt_proof.v1',payload_digest,registration_id,push_target_id,state,request_digest,source_station_id,destination_gateway_id,verification_method,created_at,audience}); created_at equals stored_at and audience equals source_station_id."
+          "description": "Gateway native proof. payload_digest hashes this complete receipt with proof omitted. The signed binding is canonical_json({context:'ak.push_registration_installation_receipt_proof.v1',payload_digest,registration_id,push_target_id,state,request_digest,source_station_id,destination_gateway_id,verification_method,created_at,audience}); created_at equals stored_at and audience equals source_station_id."
         }
       },
       "additionalProperties": false,
@@ -739,6 +739,40 @@
               "$ref": "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal",
               "description": "Authoritative current push route revision for the exact authenticated target or installation when HTTP 409 cas_conflict is returned."
             }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "current_entry"
+                ]
+              },
+              {
+                "required": [
+                  "account_data_key"
+                ]
+              },
+              {
+                "required": [
+                  "current_selection"
+                ]
+              },
+              {
+                "required": [
+                  "current_workflow_state"
+                ]
+              },
+              {
+                "required": [
+                  "workflow_revision"
+                ]
+              },
+              {
+                "required": [
+                  "decision"
+                ]
+              }
+            ]
           }
         }
       ],

@@ -127,7 +127,7 @@
         "producer_proof": {
           "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
           "created_at": "2026-08-09T00:00:00.000Z",
-          "signature": "5-c9mIhHu7UPWIs2YpwZVGhKVeEqkAAOAvjMu5zM939KPlEmAtY7oxbjtnN04enE4qGH-HebLkJatd6FfGOdCA"
+          "signature": "gYjlrrtbDfDyfC7qS_ID0-YNeUqAuYzN10Tw-z1riqB1gluJAcoQLReJiBtBMT565uOHinlRiJYhfG3XPHAGCw"
         }
       },
       "admission_evidence": {
@@ -151,8 +151,6 @@
             "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw"
           },
           "canonical_binding_payload": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"context\":\"ak.event_proof.v1\",\"created_at\":\"2026-08-09T00:00:00.000Z\",\"event_digest\":\"sha256:489c30c336037e8a9140005fab68952ece0f5369abc8ba9c62b33a822a6183a5\",\"verification_method\":\"did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw\"}",
-          "protected_header_canonical": "{\"alg\":\"Ed25519\"}",
-          "jws_signing_input": "eyJhbGciOiJFZDI1NTE5In0.eyJhY3Rvcl9pZCI6eyJhY2NvdW50X2lkIjp7InByaW5jaXBhbF9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlIiwic3RhdGlvbl9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlc3RhdGlvbmV4YW1wbGUifSwia2luZCI6ImFjY291bnQifSwiY29udGV4dCI6ImFrLmV2ZW50X3Byb29mLnYxIiwiY3JlYXRlZF9hdCI6IjIwMjYtMDgtMDlUMDA6MDA6MDAuMDAwWiIsImV2ZW50X2RpZ2VzdCI6InNoYTI1Njo0ODljMzBjMzM2MDM3ZThhOTE0MDAwNWZhYjY4OTUyZWNlMGY1MzY5YWJjOGJhOWM2MmIzM2E4MjJhNjE4M2E1IiwidmVyaWZpY2F0aW9uX21ldGhvZCI6ImRpZDprZXk6ejZNa3R3dXBkbUxYVlZxVHpDdzRpNDZyNHVHeW9zR1hSblIzWGpONFpxN29NTXN3I3o2TWt0d3VwZG1MWFZWcVR6Q3c0aTQ2cjR1R3lvc0dYUm5SM1hqTjRacTdvTU1zdyJ9",
           "omitted_optional_members": [
             "audience",
             "domain"
@@ -621,7 +619,7 @@
         "producer_proof": {
           "verification_method": "did:webvh:z6mkfixtureorgexecutor:org.example#ak:device:019a0000-0000-7000-8000-00000000000b",
           "created_at": "2026-08-09T00:00:00.000Z",
-          "signature": "rALLyEKje4YGofjMrbeQ6Yzlyc6g3IhxfSDkr9sWV7ZXXHrhdKYN0OX5ehiyBh8yNOIRnc8NDHaW9lFGinURAQ"
+          "signature": "ICqgNQR-av8F-Gn-sAFRY_rjD4unoUjtUFEsWK7tZmmxl95b5rZms2dALSNGT4ne9KzELVx_GJUfa24ULQzYAQ"
         }
       },
       "admission_evidence": {
@@ -645,8 +643,6 @@
             "verification_method": "did:webvh:z6mkfixtureorgexecutor:org.example#ak:device:019a0000-0000-7000-8000-00000000000b"
           },
           "canonical_binding_payload": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"context\":\"ak.event_proof.v1\",\"created_at\":\"2026-08-09T00:00:00.000Z\",\"event_digest\":\"sha256:928dfdf34848913807d4b10a1aa4efad5791c729ee263a1b270153d6a67fd71d\",\"verification_method\":\"did:webvh:z6mkfixtureorgexecutor:org.example#ak:device:019a0000-0000-7000-8000-00000000000b\"}",
-          "protected_header_canonical": "{\"alg\":\"Ed25519\"}",
-          "jws_signing_input": "eyJhbGciOiJFZDI1NTE5In0.eyJhY3Rvcl9pZCI6eyJhY2NvdW50X2lkIjp7InByaW5jaXBhbF9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlIiwic3RhdGlvbl9pZCI6ImFrOmRpZF9jb3JlOndlYnZoOno2bWtmaXh0dXJlc3RhdGlvbmV4YW1wbGUifSwia2luZCI6ImFjY291bnQifSwiY29udGV4dCI6ImFrLmV2ZW50X3Byb29mLnYxIiwiY3JlYXRlZF9hdCI6IjIwMjYtMDgtMDlUMDA6MDA6MDAuMDAwWiIsImV2ZW50X2RpZ2VzdCI6InNoYTI1Njo5MjhkZmRmMzQ4NDg5MTM4MDdkNGIxMGExYWE0ZWZhZDU3OTFjNzI5ZWUyNjNhMWIyNzAxNTNkNmE2N2ZkNzFkIiwidmVyaWZpY2F0aW9uX21ldGhvZCI6ImRpZDp3ZWJ2aDp6Nm1rZml4dHVyZW9yZ2V4ZWN1dG9yOm9yZy5leGFtcGxlI2FrOmRldmljZTowMTlhMDAwMC0wMDAwLTcwMDAtODAwMC0wMDAwMDAwMDAwMGIifQ",
           "omitted_optional_members": [
             "audience",
             "domain"
@@ -1194,13 +1190,9 @@
       }
     },
     {
-      "relation": "ed25519_detached_jws_over_canonical_binding",
+      "relation": "ed25519_raw_over_canonical_binding",
       "why": "The registration_anchor branch resolves the producer key from the anchor's active update key, so the create Event's proof is verified under updateKeys[0] itself. A create Event signed by the founding device cannot pass this row.",
       "inputs": {
-        "protected_header_canonical": {
-          "case": "principal_control_realm_id_is_event_derived_and_nonzero_nibble_rejected",
-          "pointer": "/admission_evidence/proof_binding/protected_header_canonical"
-        },
         "binding_object": {
           "case": "principal_control_realm_id_is_event_derived_and_nonzero_nibble_rejected",
           "pointer": "/admission_evidence/proof_binding/binding_object"
@@ -1216,13 +1208,9 @@
       }
     },
     {
-      "relation": "ed25519_detached_jws_over_canonical_binding",
+      "relation": "ed25519_raw_over_canonical_binding",
       "why": "The organization-delegated branch resolves the producer key under the executor's own DID, so its proof verifies under the executor device key and not under the anchor.",
       "inputs": {
-        "protected_header_canonical": {
-          "case": "organization_governed_pcr_genesis_derives_a_distinct_realm",
-          "pointer": "/admission_evidence/proof_binding/protected_header_canonical"
-        },
         "binding_object": {
           "case": "organization_governed_pcr_genesis_derives_a_distinct_realm",
           "pointer": "/admission_evidence/proof_binding/binding_object"

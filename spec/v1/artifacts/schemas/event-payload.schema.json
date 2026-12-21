@@ -5170,7 +5170,8 @@
       },
       "description": "Payload for ak.message.revise. Revisions that introduce new direct mentions MAY generate mention notifications only when the implementation can compare against the previous accepted visible revision. Revisions that introduce an audience_mention AST node (including @all / @here mappings) MUST satisfy the same ak.message.mention.broadcast and policy gates as create.",
       "required": [
-        "message_id"
+        "message_id",
+        "creation_context"
       ],
       "allOf": [
         {
@@ -5234,6 +5235,26 @@
       "properties": {
         "message_id": {
           "$ref": "#/$defs/message_id"
+        },
+        "creation_context": {
+          "type": "object",
+          "required": [
+            "created_by",
+            "created_at"
+          ],
+          "properties": {
+            "strand_id": {
+              "$ref": "./message.schema.json#/properties/strand_id"
+            },
+            "created_by": {
+              "$ref": "./message.schema.json#/properties/created_by"
+            },
+            "created_at": {
+              "$ref": "./message.schema.json#/properties/created_at"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Immutable original creation facts. Require strand_id exactly for Realm scope. Match all fields against the accepted creation before admission."
         },
         "track_name": {
           "$ref": "#/$defs/track_name",
@@ -5456,6 +5477,15 @@
         }
       },
       "additionalProperties": false,
+      "x-arkret-cleanup-reservation": {
+        "source": "zh/crypto-media/encryption-and-audit.md",
+        "submitters": "all_occupied_leaves",
+        "targets": "each_other_leaf",
+        "recovery_successor": "complete_remaining_remove_set",
+        "growth_failure": "failed_precondition",
+        "actual_overflow": "payload_too_large",
+        "pure_cleanup_requires_future_reserve": false
+      },
       "x-arkret-removal-only": {
         "remove_set": "exact_nonempty_authorized_leaf_set",
         "duplicate_remove": false,
@@ -5795,7 +5825,7 @@
     },
     "participant_binding": {
       "type": "object",
-      "description": "Issuer signature over actor_id, call_id, endpoint, expires_at, focus_id, issuer_kid, media, participant_id and scope_ref reconstructed from the exact outcome or accepted roster entry.",
+      "description": "Issuer signature over actor_id, call_id, endpoint, expires_at, focus_id, issuer_kid, media, participant_id and scope_ref reconstructed from the exact outcome or accepted roster entry. For a new or replacement leg, both created_at and covering committed_at must precede expires_at. No retrospective eviction or exit restriction.",
       "required": [
         "expires_at",
         "issuer_kid",

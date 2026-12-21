@@ -46,6 +46,9 @@ class EncryptedAccountDataTest(unittest.TestCase):
                 record["access"] = dict(visibility="device_bound", recipient_device_ids=[record["origin_device_id"]])
                 record["encryption"]["key_delivery"] = dict(
                     method="to_device_wrapped_key", key_message_kind="ak.file_transfer.key.v1")
+                self.assertFalse(schema.is_valid(record))
+                record["encryption"]["key_commitment"] = read(
+                    "fixtures/file-transfer-stream-aead-fixture.json")["kat"]["device_bound_commitment"]
             for status in ("available", "downloaded", "dismissed"):
                 schema.validate(dict(record, status=status))
                 self.assertFalse(schema.is_valid(dict(deleted, status=status)))

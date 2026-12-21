@@ -1,6 +1,9 @@
 {
   "description": "Canonical signature algorithm vocabulary and explicit per-standard mappings for v1 JOSE, Arkret raw signatures, and RFC 9421 HTTP Message Signatures.",
   "registry_rules": [
+    "Native offline first-error order: schema_violation, unsupported_signature_algorithm, signature_carrier_mismatch, key_purpose_mismatch, signature_verification_failed. Public key eligibility fails at step five only, even if computed earlier.",
+    "Native Ed25519 uses raw R || S only. Require canonical non-small-order points, full prime-subgroup validation of A, S < L and the uncofactored RFC 8032 equation. External JOSE mappings do not authorize native Ed25519 JWS.",
+    "Native ES256 where allowed requires the exact protected header eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19, detached raw payload and canonical 64-byte P-256 r || low-s.",
     "A JWS protected header MUST use the standard JOSE member alg and its value MUST equal the active row's jose_algorithm. Arkret MUST NOT rename members inside a JOSE object.",
     "An Arkret-owned raw-signature carrier MUST use signature_algorithm and its value MUST equal an active row's raw_signature_algorithm. It MUST NOT use the JOSE abbreviation alg as an Arkret field name.",
     "An RFC 9421 Signature-Input alg parameter MUST use http_message_signature_algorithm. JOSE names such as ES256 are not HTTP Signature Algorithms registry names and MUST NOT be substituted.",
@@ -21,9 +24,8 @@
       "status": "active",
       "role": "v1_default_must",
       "profile_gate": null,
-      "kat_vector_id": "ak.vector.encoding.crypto.ed25519_detached_jws.v1",
+      "kat_vector_id": "ak.vector.encoding.crypto.ed25519_raw.v1",
       "proof_kinds": [
-        "detached_jws",
         "raw_detached_signature"
       ],
       "security_note": "Classical Ed25519 default signature suite; not post-quantum."

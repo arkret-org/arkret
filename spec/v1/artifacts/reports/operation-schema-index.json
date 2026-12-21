@@ -2914,11 +2914,12 @@
       "request": {
         "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
         "schema_kind": "oneOf",
-        "required": [],
+        "required": [
+          "submission_kind"
+        ],
         "properties": [
           "submission_kind",
-          "mls_submission",
-          "atomic_submission"
+          "mls_submission"
         ],
         "closed": false,
         "variants": [
@@ -2947,26 +2948,6 @@
               "mls_submission"
             ],
             "closed": false
-          },
-          {
-            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
-            "schema_kind": "oneOf",
-            "required": [],
-            "properties": [
-              "atomic_submission"
-            ],
-            "closed": false,
-            "variants": [
-              {
-                "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
-                "schema_kind": null,
-                "required": [],
-                "properties": [
-                  "atomic_submission"
-                ],
-                "closed": false
-              }
-            ]
           },
           {
             "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
@@ -6306,9 +6287,7 @@
         "required": [],
         "properties": [
           "unit_kind",
-          "events",
-          "event_submission",
-          "membership_compensation_evidence"
+          "events"
         ],
         "closed": false,
         "variants": [
@@ -6349,21 +6328,6 @@
             "properties": [
               "unit_kind",
               "events"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/membership_compensation_unit_submission",
-            "schema_kind": "object",
-            "required": [
-              "unit_kind",
-              "event_submission",
-              "membership_compensation_evidence"
-            ],
-            "properties": [
-              "unit_kind",
-              "event_submission",
-              "membership_compensation_evidence"
             ],
             "closed": true
           }
@@ -6452,21 +6416,6 @@
               "unit_kind",
               "status",
               "commits"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/membership_compensation_acceptance_outcome",
-            "schema_kind": "object",
-            "required": [
-              "unit_kind",
-              "status",
-              "commit"
-            ],
-            "properties": [
-              "unit_kind",
-              "status",
-              "commit"
             ],
             "closed": true
           }
@@ -7586,10 +7535,10 @@
         "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_query_request_body",
         "schema_kind": "object",
         "required": [
-          "device_keys"
+          "device_key_selectors"
         ],
         "properties": [
-          "device_keys",
+          "device_key_selectors",
           "timeout_ms"
         ],
         "closed": true
@@ -9074,7 +9023,7 @@
       }
     },
     {
-      "operation_id": "ak.self.endpoint_reconfirmation.command.exchange.v1",
+      "operation_id": "ak.gate.station.endpoint_reconfirmation.command.exchange.v1",
       "success_shape_kind": "schema_resource",
       "request": {
         "schema_ref": "schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_exchange_request_body",

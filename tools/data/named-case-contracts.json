@@ -282,6 +282,11 @@
     "variants": {
       "deadline_recovery": {
         "scenarios": [
+          "agent_before_empty_deadline",
+          "agent_final_after_restart",
+          "agent_first_of_two",
+          "agent_rejoin_cancels_timeout",
+          "agent_unverified_removals",
           "all_endpoints_silent_without_accepted_leave",
           "backend_empty_room_cleanup_only",
           "encrypted_calendar_schedule",
@@ -738,11 +743,42 @@
     "variants": {
       "authority_forward": {
         "probes": [
+          "applet_managed_device_fresh_signature",
+          "applet_managed_device_missing_coverage",
+          "applet_managed_device_modified_key",
+          "forward_changed_key",
           "forwarding_peer_attempts_local_commit",
+          "lost_disclosure_after_acceptance",
           "mls_commit_current_governance_commits",
           "ordinary_event_current_governance_commits",
+          "ordinary_forbidden_key",
+          "peer_bootstrap_missing_key",
+          "peer_bootstrap_signed",
+          "peer_bootstrap_uppercase",
+          "peer_direct_missing_key",
+          "peer_direct_signed",
+          "peer_direct_uppercase",
+          "peer_mls_missing_key",
+          "peer_mls_signed",
+          "peer_mls_uppercase",
+          "realm_actor_direct_fresh_signature",
+          "realm_actor_direct_missing_coverage",
+          "realm_actor_direct_modified_key",
+          "replica_forbidden_key",
           "response_lost_exact_full_body_replay",
-          "same_canonical_hash_different_full_body"
+          "same_canonical_hash_different_full_body",
+          "self_bootstrap_missing_key",
+          "self_bootstrap_signed",
+          "self_bootstrap_uppercase",
+          "self_direct_missing_key",
+          "self_direct_signed",
+          "self_direct_uppercase",
+          "self_mls_missing_key",
+          "self_mls_signed",
+          "self_mls_uppercase",
+          "service_to_service_fresh_signature",
+          "service_to_service_missing_coverage",
+          "service_to_service_modified_key"
         ]
       },
       "authority_forward_producer_device_evidence": {
@@ -839,6 +875,8 @@
         "probes": [
           "already_absent",
           "cross_admission_binding",
+          "foreign_first_admission",
+          "governor_internal_timeout",
           "handoff_migrates_escrow_and_rejects_stale_g0",
           "missing_timeout_compensation",
           "peer_missing_source_commit",

@@ -132,7 +132,7 @@
       "x-arkret-name-role": "response_body"
     },
     "self_submit_request_body": {
-      "description": "Closed self Event-submit union: single producer Event, MLS Commit, and exactly the registered ordinary Realm bootstrap, Direct Conversation founding, membership compensation unit. Shared atomic execution rules are in authority-commit-log section 5.1 and contract-registry.atomic_unit_registry; each registered branch retains its own typed shape and admission policy. No arbitrary events[] or atomic=true. Every ak.mls.genesis in the single-Event branch and every ak.mls.commit in client_mls_commit_submission MUST inline mls_group_state_material instead of pre-uploading via ak.self.blob.command.upload.v1; every other Event kind forbids mls_group_state_material. Every first ak.mls.commit uses the complete client MLS branch, including no-Add Commit with welcomes=[]; the single-Event branch excludes that kind for every Actor. Client recovery_source is forbidden; only the independent peer recovery specialization may carry it.",
+      "description": "Closed self Event-submit union: single producer Event, MLS Commit, and exactly the registered ordinary Realm bootstrap and Direct Conversation founding units. Shared atomic execution rules are in authority-commit-log section 5.1 and contract-registry.atomic_unit_registry; each registered branch retains its own typed shape and admission policy. No arbitrary events[] or atomic=true. Every ak.mls.genesis in the single-Event branch and every ak.mls.commit in client_mls_commit_submission MUST inline mls_group_state_material instead of pre-uploading via ak.self.blob.command.upload.v1; every other Event kind forbids mls_group_state_material. Every first ak.mls.commit uses the complete client MLS branch, including no-Add Commit with welcomes=[]; the single-Event branch excludes that kind for every Actor. Client recovery_source is forbidden; only the independent peer recovery specialization may carry it.",
       "oneOf": [
         {
           "allOf": [
@@ -147,6 +147,11 @@
                       "not": {
                         "const": "ak.mls.commit",
                         "x-arkret-value-source": "mls-commit-submission.schema.json#/properties/commit_event/allOf/1/properties/kind"
+                      }
+                    },
+                    "authorization_ref": {
+                      "not": {
+                        "$ref": "./event-envelope.schema.json#/$defs/mls_join_timeout_compensation_authority_ref"
                       }
                     }
                   }
@@ -258,9 +263,6 @@
         },
         {
           "$ref": "#/$defs/ordinary_realm_bootstrap_unit_submission"
-        },
-        {
-          "$ref": "#/$defs/membership_compensation_unit_submission"
         }
       ],
       "x-arkret-name-role": "request_body"
@@ -276,9 +278,6 @@
         },
         {
           "$ref": "#/$defs/ordinary_realm_bootstrap_acceptance_outcome"
-        },
-        {
-          "$ref": "#/$defs/membership_compensation_acceptance_outcome"
         }
       ],
       "x-arkret-name-role": "response_body"
@@ -313,6 +312,11 @@
                       "not": {
                         "const": "ak.mls.commit",
                         "x-arkret-value-source": "mls-commit-submission.schema.json#/properties/commit_event/allOf/1/properties/kind"
+                      }
+                    },
+                    "authorization_ref": {
+                      "not": {
+                        "$ref": "./event-envelope.schema.json#/$defs/mls_join_timeout_compensation_authority_ref"
                       }
                     }
                   }
@@ -398,13 +402,6 @@
         "unit": {
           "$ref": "#/$defs/peer_registered_atomic_unit"
         },
-        "atomic_submission": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/membership_compensation_unit_submission"
-            }
-          ]
-        },
         "successor_device_evidence": {
           "$ref": "./account-device-signer-evidence.schema.json",
           "description": "Required only for authority_forward event_submission whose exact Event kind is ak.realm.owner.transfer; forbidden for all other kinds, MLS, atomic and replication branches. Complete original successor Account Station evidence carrying owner_transfer_acceptance_intent_digest for the exact finite intent, independently verified from primary producer_device_evidence. Fresh transport evidence is excluded from the stable forward-body/idempotency projection just like existing mutable producer evidence, but remains included in the full HTTP authenticated body. The successor signature and full producer Event remain byte-identical across refreshed evidence; accepted exact Event retry returns original outcome before new-admission freshness."
@@ -457,11 +454,6 @@
               {
                 "required": [
                   "unit"
-                ]
-              },
-              {
-                "required": [
-                  "atomic_submission"
                 ]
               },
               {
@@ -545,11 +537,6 @@
               },
               {
                 "required": [
-                  "atomic_submission"
-                ]
-              },
-              {
-                "required": [
                   "successor_device_evidence"
                 ]
               },
@@ -560,84 +547,6 @@
               }
             ]
           }
-        },
-        {
-          "required": [
-            "submission_kind",
-            "atomic_submission"
-          ],
-          "properties": {
-            "submission_kind": {
-              "const": "authority_forward"
-            }
-          },
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "event_submission"
-                ]
-              },
-              {
-                "required": [
-                  "mls_group_state_material"
-                ]
-              },
-              {
-                "required": [
-                  "mls_add_claim_sources"
-                ]
-              },
-              {
-                "required": [
-                  "mls_submission"
-                ]
-              },
-              {
-                "required": [
-                  "producer_agent_evidence"
-                ]
-              },
-              {
-                "required": [
-                  "replications"
-                ]
-              },
-              {
-                "required": [
-                  "unit"
-                ]
-              },
-              {
-                "required": [
-                  "successor_device_evidence"
-                ]
-              },
-              {
-                "required": [
-                  "direct_conversation_founding_forward"
-                ]
-              }
-            ]
-          },
-          "oneOf": [
-            {
-              "not": {
-                "anyOf": [
-                  {
-                    "required": [
-                      "content_backup_sources"
-                    ]
-                  }
-                ]
-              },
-              "properties": {
-                "atomic_submission": {
-                  "$ref": "#/$defs/membership_compensation_unit_submission"
-                }
-              }
-            }
-          ]
         },
         {
           "required": [
@@ -689,11 +598,6 @@
               {
                 "required": [
                   "unit"
-                ]
-              },
-              {
-                "required": [
-                  "atomic_submission"
                 ]
               },
               {
@@ -764,11 +668,6 @@
               {
                 "required": [
                   "replications"
-                ]
-              },
-              {
-                "required": [
-                  "atomic_submission"
                 ]
               },
               {
@@ -844,11 +743,6 @@
               {
                 "required": [
                   "unit"
-                ]
-              },
-              {
-                "required": [
-                  "atomic_submission"
                 ]
               },
               {
@@ -1187,9 +1081,6 @@
           "oneOf": [
             {
               "$ref": "#/$defs/submit_response_body"
-            },
-            {
-              "$ref": "#/$defs/membership_compensation_acceptance_outcome"
             },
             {
               "$ref": "#/$defs/direct_conversation_founding_acceptance_outcome"
@@ -2276,7 +2167,36 @@
           "const": "membership_compensation"
         },
         "event_submission": {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
+          "properties": {
+            "event": {
+              "required": [
+                "authorization_ref",
+                "executed_by"
+              ],
+              "properties": {
+                "authorization_ref": {
+                  "$ref": "./event-envelope.schema.json#/$defs/mls_join_timeout_compensation_authority_ref"
+                },
+                "executed_by": {
+                  "$ref": "./common-ids.schema.json#/$defs/actor_id",
+                  "required": [
+                    "service_id"
+                  ]
+                },
+                "payload": {
+                  "required": [
+                    "membership"
+                  ],
+                  "properties": {
+                    "membership": {
+                      "const": "leave"
+                    }
+                  }
+                }
+              }
+            }
+          }
         },
         "membership_compensation_evidence": {
           "$ref": "#/$defs/membership_compensation_evidence"
@@ -2310,6 +2230,37 @@
                 },
                 "producer_signer_fact": {
                   "$ref": "#/$defs/membership_compensation_signer_fact"
+                },
+                "event_submission": {
+                  "properties": {
+                    "event": {
+                      "required": [
+                        "authorization_ref",
+                        "executed_by"
+                      ],
+                      "properties": {
+                        "authorization_ref": {
+                          "$ref": "./event-envelope.schema.json#/$defs/mls_join_timeout_compensation_authority_ref"
+                        },
+                        "executed_by": {
+                          "$ref": "./common-ids.schema.json#/$defs/actor_id",
+                          "required": [
+                            "service_id"
+                          ]
+                        },
+                        "payload": {
+                          "required": [
+                            "membership"
+                          ],
+                          "properties": {
+                            "membership": {
+                              "const": "leave"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
               },
               "not": {
@@ -3527,7 +3478,7 @@
     },
     "membership_compensation_signer_fact": {
       "type": "object",
-      "description": "Only for a source-committed membership reduction with an activated compensation delegation. The original StreamCommit producer_signer_fact_digest covers this entire fact. compensation_basis_digest commits to the salted private opening specified in device-lifecycle section 9.3. Device accepted_at retains the source PCR authorization time. Only the Station executor projection uses the reduction Commit time.",
+      "description": "Only the original executing governor signs. The source Commit binds the complete fact including the salted private basis digest. accepted_at equals committed_at.",
       "required": [
         "compensation_basis_digest",
         "executor_signer_fact"
@@ -3537,14 +3488,7 @@
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "executor_signer_fact": {
-          "oneOf": [
-            {
-              "$ref": "#/$defs/account_device_historical_signer_fact"
-            },
-            {
-              "$ref": "#/$defs/compensation_station_signer"
-            }
-          ]
+          "$ref": "#/$defs/compensation_station_signer"
         }
       },
       "additionalProperties": false

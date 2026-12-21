@@ -31,7 +31,7 @@ class DetachedJwsAlgorithmGateTest(unittest.TestCase):
         fixture_path = self.artifacts / "fixtures/example.json"
         fixture_path.parent.mkdir(parents=True, exist_ok=True)
         fixture_path.write_text(
-            json.dumps({"proof": {"jws": "eyJhbGciOiJFZDI1NTE5In0.." + "A" * 86}}, indent=2) + "\n",
+            json.dumps({"proof": {"jws": "eyJhbGciOiJFUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19.." + "A" * 86}}, indent=2) + "\n",
             encoding="utf-8",
             newline="\n",
         )

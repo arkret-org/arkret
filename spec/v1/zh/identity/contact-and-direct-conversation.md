@@ -532,7 +532,7 @@ authority、membership、lifecycle 与 MLS gates 仍逐项独立成立，source 
 DC 的 `history_access` 由 create 条件写原子初始化并永久固定为 `since_join`；任何 update 或 `all_history_for_current_members` materialized state 都必须拒绝。
 
 DC 不存在第二套 profile-fixed history sharing 对象。Exact-peer-only 来自 immutable exact-two participant binding 与 current
-membership gate，不来自 key-source allowlist。DC 的 `history_access` 永久为 `since_join` 且不存在 update/widen 分支。新 endpoint 只从自己的 Add/Welcome 获得加入后的 standard MLS state；协议不提供加入前历史密钥或群组私态恢复。
+membership gate，不来自 key-source allowlist。DC 的 `history_access` 永久为 `since_join` 且不存在 update/widen 分支。普通新 endpoint 只从自己的 Add/Welcome 获得加入后的 standard MLS state。§7.3 恢复专用 External Commit 只建立后续状态，不交付加入前历史密钥或旧群组私态。
 
 `governance_station_id` **MUST** 从 trust domain 已接受的 DM deployment policy 与 founder current service binding 确定性派生，caller **MUST NOT** 自选。founder 把已验证的 current Station service identity 逐字写入 genesis；接收方通过 generation-0 authority bundle 验证该身份与 service DID method history。单侧创建不依赖 peer 设备与 peer Station；只有该治理 Station 完成 admission 并签发 genesis StreamCommit 后，创建才达到 finality。
 
@@ -587,17 +587,18 @@ DM Realm 与所有其它 MLS-backed effective scope 使用同一规则：
 `mls_group_id` 按 [`../models/realm-and-space.md` §2.2](../models/realm-and-space.md) 的唯一派生式从该 scope 算出，每个 scope 恰有一个 immutable group 与从零开始且永不重置的 epoch lineage。
 首次 `ak.mls.genesis` 是 create-once；不存在第二个 group、候选 group、epoch reset 或额外 group selector。
 
-Founding、peer Add 和以后 repair 都只通过该 group 的 ordinary winning Commit 推进。只要至少一个 current authorized live member
+Founding、peer Add 和以后普通 repair 都只通过该 group 的 ordinary winning Commit 推进。只要至少一个 current authorized live member
 持有 private state，它可 author Remove/re-add Commit 和 Welcome；所有 reducer、authority-commit 与 key-access-revision 规则与普通 MLS Commit 相同，
 不得为 DC 新增 winner、barrier 或 quorum。Message 必须引用 event-time exact winning group state，后续 Commit 不追溯否定旧 Message。
 
-若所有成员均丢失该 group 的 private state，则旧 encrypted DC scope 永久终结：不得用同一 derived group id 重放 Genesis、把 epoch
-归零或激活第二组。同一 stable participant pair 与同一 trust domain 下也不得创建 successor DC Realm；resolver 保持 `suspended`，服务端只能返回已登记且可由当前状态证明的 `state_mismatch`，不得把设备私态丢失猜测成新的 wire 共识状态。只有实际不同的 stable participant pair 或不同 trust domain 才会按 §5.1 自然得到不同 `pair_key`
+绑定后即使所有成员均丢失原组私态，仍可按[内容历史与恢复](../crypto-media/content-history.md)与[恢复专用 External Commit](../crypto-media/encryption-and-audit.md) §2.5.1 继续原组。仅已接纳的 Human 恢复单元或既有 Agent 专用替换授权可以使用该例外。逐项核当前参与资格、原绑定、库存、fresh PoP、recovery_binding、已验证的 GroupInfo 与树和当前 base／epoch CAS。只安装获胜结果，按原合同清除旧叶并核收尾证明。恢复词、普通换端或 Agent 日常换钥均不产生该授权。不得调用首次入群超时补偿，不得扩大历史读权。账号恢复、握手成功、旧端隔离及获准历史分别判定。
+
+无可验证获胜状态、无权替换、安装失败或清理未完，按原条件保持 pending、隔离或发送屏障，无可行路径则保持不可写。治理站不能证明成员私态可用或推断全员丢失。仅 §5.7 和 resolver 已登记阻断条件可令其 `suspended`，私态丢失本身不构成条件。恢复不解除创世坐标冲突或终局不确定，不替代首次精确双人绑定。原 pair、Realm、main Strand、group ID、治理站及 epoch 谱系不变，不得交接、重放 Genesis、重置 epoch、激活第二组或创建 successor Realm。只有实际不同的 stable participant pair 或不同 trust domain 才会按 §5.1 自然得到不同 `pair_key`
 并进入新的普通建联流程；该新会话不是旧 lineage 的恢复，旧 Realm 的历史、backup、proof 与 epoch namespace 不与其合并。
 
 ### 7.4 standard MLS 私态边界
 
-客户端按 RFC 9420 保存并演进本地 group state。Arkret operation、Event、portable backup 与治理 Station均不得导出或恢复成员的 epoch secret；新 endpoint 只通过自己的 Add/Welcome 进入当前 epoch。
+客户端按 RFC 9420 保存并演进本地 group state。Arkret operation、Event、portable backup 与治理 Station均不得导出或恢复成员的 epoch secret；除 §7.3 的恢复专用例外外，新 endpoint 只通过自己的 Add/Welcome 进入当前 epoch。
 
 ## 8. Stable identity、repair 与 participant authority
 
@@ -619,7 +620,7 @@ canonical DM Realm **MUST** 拒绝任何 `ak.realm.tombstone`（`direct_conversa
 
 当前完整端点已在 verified roster 时 **MUST NOT** 因重复观察同一授权而再次 Add。缺少 current authorization、合法 fresh claim 或任何 current gate 时失败关闭／等待对应依赖；不得以旧 leaf 或旧 membership 代替授权。该恢复不改写 Realm、Strand、pair、founding authorization basis、固定 binding 或 initial exact-pair ref，不要求新 binding confirmation，不复制旧 active MLS state，不回退 epoch。所有私态丢失仍适用 §7.3；同步通知只唤醒重读，不能成为 Add authority。
 
-任一 directional Contact 已撤回时，membership Event 可以被保存，但 KeyPackage claim、MLS Add 与发送必须保持拒绝，resolver 返回 `suspended`。若没有成员保有 private state，则按 §7.3 终结旧 encrypted DC scope；同一 pair / trust domain 没有 successor Realm。
+任一 directional Contact 已撤回时，membership Event 可以被保存，但 KeyPackage claim、MLS Add 与发送必须保持拒绝，resolver 返回 `suspended`。若没有成员保有 private state，则按 §7.3 仅核原组恢复资格，当前授权仍不可绕过；同一 pair / trust domain 没有 successor Realm。
 
 ### 8.3 binding 与日常 authority
 
@@ -817,6 +818,8 @@ client_local_send_blocker = "personal_blocked"
 该集合 **MUST NOT** 出现在任何 wire 面：不进入 resolver outcome、任何 operation 的 request/response、任何 Event payload，也不进入 peer carrier 或联邦面。客户端在本地把它与 wire 返回的 `found.send_blockers[]` 合并，再决定是否放行发送。本规范只定义该封闭集合的语义与取值；类型实现属于共享 SDK 层，各客户端 **MUST NOT** 各自另立一套值。
 
 缺少当前 MLS group、epoch 或发送密钥时，客户端仍 **MUST** 在现行 MLS 发送就绪检查处 fail closed；这不属于 Direct Conversation client-local blocker，不得将旧历史密钥专用值恢复到封闭集合或 wire。
+
+原组私态丢失或本端未安装 winning Commit 时，resolver 仍按可验证的权威状态与当前门求值，恢复资格不替代绑定或日常授权。
 
 client-local blocker **MUST NOT** 令 resolver 返回 `suspended`，也 **MUST NOT** 改变任何 wire 状态：它只影响客户端本地是否放行发送。否则服务端状态会被本地状态污染，同一 pair 在两台设备上会得到不同的 resolver 结论。
 

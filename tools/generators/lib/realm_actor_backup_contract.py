@@ -13,7 +13,8 @@ import json
 from pathlib import Path
 
 from cryptography.exceptions import InvalidSignature, InvalidTag
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from tools.generators.lib.native_proof import Ed25519PublicKey
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
 
 from tools.generators.lib.content_history import ciphertext_digest, b64, unb64, hpke_seal, hpke_open, content_root, root_ref, verify_root_index

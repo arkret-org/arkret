@@ -590,21 +590,6 @@
       "spec_anchor": "spec/v1/zh/sync/authority-commit-log.md"
     },
     {
-      "exemption_id": "ak.exemption.sibling_digest.compensation_executor_basis.v1",
-      "status": "active",
-      "kind": "distinct_preimage",
-      "subject": {
-        "schema_file": "schemas/signer-key-operations.schema.json",
-        "json_path": "$.$defs.compensation_account_device_signer_key_resolution.properties",
-        "digest_field": "compensation_basis_digest",
-        "content_addressed_refs": [
-          "endpoint_bundle_id"
-        ]
-      },
-      "preimage": "SHA-256 commitment to salted membership compensation evidence, independent of the executor user authorization bundle.",
-      "spec_anchor": "spec/v1/zh/sync/server-trusted-results.md#56-按次-current-与精确历史签名公钥"
-    },
-    {
       "exemption_id": "ak.exemption.sibling_digest.mls_join_claim_terminal_receipt_keypackage_ref.v1",
       "status": "active",
       "kind": "distinct_preimage",

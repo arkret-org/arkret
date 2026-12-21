@@ -12,7 +12,12 @@ from copy import deepcopy
 from pathlib import Path
 
 from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+if __package__ in (None, ""):
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.generators.lib.native_proof import Ed25519PublicKey
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
@@ -44,26 +49,6 @@ def unb64u(value: str) -> bytes:
 def digest(value: object, domain: str | None = None) -> str:
     prefix = "" if domain is None else domain + "\n"
     return "sha256:" + hashlib.sha256((prefix + canonical_json(value)).encode()).hexdigest()
-
-
-def detached_jws(key: Ed25519PrivateKey, payload: bytes) -> str:
-    protected = b64u(canonical_json({"alg": "Ed25519"}).encode("utf-8"))
-    signing_input = (protected + "." + b64u(payload)).encode("ascii")
-    return protected + ".." + b64u(key.sign(signing_input))
-
-
-def verify_detached_jws(key: Ed25519PublicKey, value: str, payload: bytes) -> None:
-    parts = value.split(".")
-    if len(parts) != 3 or parts[1] != "":
-        raise InvalidSignature("signature is not a compact detached JWS")
-    try:
-        protected = json.loads(unb64u(parts[0]))
-    except (ValueError, json.JSONDecodeError) as exc:
-        raise InvalidSignature("protected header is not JSON") from exc
-    if protected != {"alg": "Ed25519"}:
-        raise InvalidSignature("protected header does not select Ed25519")
-    signing_input = (parts[0] + "." + b64u(payload)).encode("ascii")
-    key.verify(unb64u(parts[2]), signing_input)
 
 
 def signed_fact(body: dict, method: str, created_at: str, family: str) -> dict:

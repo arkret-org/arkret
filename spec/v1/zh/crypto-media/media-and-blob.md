@@ -101,6 +101,7 @@ TUS 创建的 `POST` 及上传资源的 `PATCH`、`HEAD`、`DELETE` 通过其登
 **协议绑定（normative）**
 
 - 该 binding MUST 采用 tus resumable upload 协议，当前 baseline 为 `tus 1.0.0`。服务端 MUST 支持 `creation` 扩展；SHOULD 支持 `creation-with-upload`、`checksum`、`expiration` 与 `termination`。
+- tus POST 在接纳首块前 MUST 对适用账号和作用域原子预留完整 Upload-Length 和一个未完成名额。各维度均有有限上限，同一账本只计一次，capture_blob 复用原段预约。并发创建、multipart 和其他计费写入统一扣除在途预留，幂等重试不得新增预留。完成复核抵扣自身预留并原子转实占，零长和首块完成同样适用。未引用对象在实际回收前继续计费，保留令优先。可续传失败保留预留，终止、创建失败、不可恢复失败或到期须先阻断迟到写者再清理并恰好释放一次。重启须恢复账本及写入资格后才开放写入。
 - 创建续传资源（tus `POST`、`ak.self.blob.command.upload.v1`，强制携带精确 `Upload-Length`，不接受 `Upload-Defer-Length`）时，服务端 MUST 在创建续传会话的第一跳（客户端开始流式分块加密与 `PATCH` 传输包体之前）同时校验 `Upload-Length <= effective_max_blob_bytes` 及调用方账户／目标作用域当前剩余存储配额；配额不足时立即在 `tus POST` 返回 `blob_quota_exceeded`，并在最终完成落库事务中再次原子复核配额以防并发超支。后续 `PATCH`（写入 segment）、`HEAD`（查询 `Upload-Offset` 续传点）、`DELETE`（终止）作用于服务端返回的 upload URL，是 tus 原生 verb，不注册为独立 arkret operation。
 
 **完成载体与恢复（normative）**

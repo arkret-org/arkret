@@ -141,14 +141,16 @@ class AudienceContractTest(unittest.TestCase):
         check = validator("event-envelope")
         now = "2026-11-09T00:00:01.000Z"
         proof = dict(verification_method="did:web:origin.example#key",
-                     created_at=now, jws="YQ..Yg")
+                     created_at=now, signature="A" * 86)
         content = dict(kind="ak.content.text", body="test")
         control = dict(schema="ak.schema.sidecar_exchange_control.v1", action="close",
                        exchange_id="b" * 22, request_event_id=token("event", 8),
                        basis_event_ids=[token("event", 8)], response_event_ids=[])
         for kind, payload in [
             ("ak.message.create", dict(content=content, strand_id=token("strand"), track_name="discussion")),
-            ("ak.message.revise", dict(content=content, message_id=token("message"))),
+            ("ak.message.revise", dict(content=content, message_id=token("message"),
+                                       creation_context=dict(strand_id=token("strand"),
+                                                             created_by=self.endpoint["actor_id"], created_at=now))),
             ("ak.sidecar.exchange.control", dict(plaintext_control=control,
              strand_id=token("strand"))),
         ]:

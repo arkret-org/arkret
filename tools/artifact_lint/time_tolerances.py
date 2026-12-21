@@ -8,9 +8,10 @@ from .core import ARTIFACTS, SPEC_ROOT, Lint, load_json, read_text, resolve_json
 
 CONTRACT = ARTIFACTS / "registry" / "contract-registry.json"
 REGISTRY_KEY = "protocol_time_tolerance_registry"
-ALLOWED_DIRECTIONS = {"future_only", "symmetric_not_before_and_expiry"}
-ALLOWED_BOUNDARIES = {"future", "future_not_before", "past_expiry"}
+ALLOWED_DIRECTIONS = {"past_only", "symmetric_timestamp", "future_only", "symmetric_not_before_and_expiry"}
+ALLOWED_BOUNDARIES = {"past", "future", "future_not_before", "past_expiry"}
 EXPECTED_TOLERANCE_NAMES = {
+    "ak.time_tolerance.device_skew.v1": "device_skew_ms",
     "ak.time_tolerance.hard_future_skew.v1": "hard_future_skew_ms",
     "ak.time_tolerance.expected_future_skew.v1": "expected_future_skew_ms",
 }
@@ -41,6 +42,25 @@ EXPECTED_SCENARIOS = {
         },
     ),
 }
+
+
+CLOCK_SCENARIOS = {
+    "ak.time_tolerance.candidate_issue.v1": ('ak.time_tolerance.device_skew.v1', 'future_only', ('future',)),
+    "ak.time_tolerance.certificate_signing.v1": ('ak.time_tolerance.device_skew.v1', 'future_only', ('future',)),
+    "ak.time_tolerance.reconfirmation.v1": ('ak.time_tolerance.device_skew.v1', 'symmetric_timestamp', ('future', 'past')),
+    "ak.time_tolerance.endpoint_attestation.v1": ('ak.time_tolerance.device_skew.v1', 'future_only', ('future',)),
+    "ak.time_tolerance.claim_request.v1": ('ak.time_tolerance.device_skew.v1', 'future_only', ('future',)),
+    "ak.time_tolerance.policy_republication.v1": ('ak.time_tolerance.device_skew.v1', 'past_only', ('past',)),
+    "ak.time_tolerance.account_proof.v1": ('ak.time_tolerance.hard_future_skew.v1', 'symmetric_timestamp', ('future', 'past')),
+    "ak.time_tolerance.erasure_recover.v1": ('ak.time_tolerance.expected_future_skew.v1', 'future_only', ('future',)),
+    "ak.time_tolerance.http_signature.v1": ('ak.time_tolerance.expected_future_skew.v1', 'symmetric_timestamp', ('future', 'past')),
+    "ak.time_tolerance.dpop.v1": ('ak.time_tolerance.expected_future_skew.v1', 'symmetric_timestamp', ('future', 'past')),
+}
+for scenario, (magnitude, direction, edges) in CLOCK_SCENARIOS.items():
+    EXPECTED_SCENARIOS[scenario] = (
+        magnitude, direction,
+        {(edge, diff, diff <= 0) for edge in edges for diff in (-1, 0, 1)},
+    )
 
 
 def _non_empty_strings(value: Any) -> bool:
@@ -175,9 +195,9 @@ def check_protocol_time_tolerance_closure(lint: Lint) -> None:
                 lint.fail(CONTRACT, f"duplicate boundary case {case_id}")
             if boundary not in ALLOWED_BOUNDARIES:
                 lint.fail(CONTRACT, f"{case_label}.boundary is not closed")
-            if not isinstance(beyond, int) or isinstance(beyond, bool) or beyond not in {0, 1}:
-                lint.fail(CONTRACT, f"{case_label}.beyond_limit_ms must be 0 or 1")
-            if not isinstance(accepted, bool) or accepted is not (beyond == 0):
+            if not isinstance(beyond, int) or isinstance(beyond, bool) or beyond not in {-1, 0, 1}:
+                lint.fail(CONTRACT, f"{case_label}.beyond_limit_ms must be -1, 0 or 1")
+            if not isinstance(accepted, bool) or accepted is not (isinstance(beyond, int) and beyond <= 0):
                 lint.fail(CONTRACT, f"{case_label}.accepted must be true at the limit and false beyond it")
             if direction == "future_only" and boundary != "future":
                 lint.fail(CONTRACT, f"{case_label}: future_only admits only the future boundary")
@@ -185,8 +205,21 @@ def check_protocol_time_tolerance_closure(lint: Lint) -> None:
                 "future_not_before", "past_expiry"
             }:
                 lint.fail(CONTRACT, f"{case_label}: symmetric scenario has the wrong boundary")
-            declared_cases[case_id] = (scenario_id, str(boundary), int(tolerance["value"]), bool(accepted))
+            declared_cases[case_id] = (scenario_id, str(boundary), int(tolerance["value"]) + (beyond if isinstance(beyond, int) else 0), bool(accepted))
 
+        if scenario_id in CLOCK_SCENARIOS:
+            rule = {
+                "future_only": "delta <= tolerance",
+                "past_only": "-tolerance <= delta <= 0",
+                "symmetric_timestamp": "abs(delta) <= tolerance",
+            }[CLOCK_SCENARIOS[scenario_id][1]]
+            comparison = row.get("comparison")
+            if not isinstance(comparison, str) or not comparison.endswith("; " + rule):
+                lint.fail(CONTRACT, f"{label} must compare the declared signed clock delta")
+            if any(token in str(comparison) for token in ("expires_at", "TTL", "retention")):
+                lint.fail(CONTRACT, f"{label} cannot use lifetime as clock skew")
+        if scenario_id in CLOCK_SCENARIOS and not row.get("failure"):
+            lint.fail(CONTRACT, f"{label} must identify a failure")
         expected_scenario = EXPECTED_SCENARIOS.get(scenario_id)
         if expected_scenario is not None:
             expected_tolerance, expected_direction, expected_boundaries = expected_scenario
@@ -234,8 +267,8 @@ def check_protocol_time_tolerance_closure(lint: Lint) -> None:
             lint.fail(fixture_path, f"duplicate case_id {case_id}")
         seen_cases.add(case_id)
         scenario_id, boundary, limit, accepted = declared_cases[case_id]
-        expected_offset = limit if accepted else limit + 1
-        if boundary == "past_expiry":
+        expected_offset = limit
+        if boundary in {"past", "past_expiry"}:
             expected_offset = -expected_offset
         if case.get("scenario_id") != scenario_id or case.get("boundary") != boundary:
             lint.fail(fixture_path, f"{label} does not project its declared scenario/boundary")

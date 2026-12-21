@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Regenerate the canonical binding bytes and signatures of crypto-signature-fixture.json.
 
-The fixture holds three detached-signature KATs (Ed25519 and ES256 detached
+The fixture holds three detached-signature KATs (raw Ed25519, ES256 detached
 JWS, raw ML-DSA-65) over canonical proof binding objects, plus nine
 algorithm-specific negatives. Edit a vector's ``binding_object`` (or its
 protected header), then run this script: it recomputes the RFC 8785 binding
@@ -32,7 +32,7 @@ from cryptography.hazmat.primitives.asymmetric import ec, ed25519, utils
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "spec" / "v1" / "artifacts" / "fixtures" / "crypto-signature-fixture.json"
-ED25519 = "ak.vector.encoding.crypto.ed25519_detached_jws.v1"
+ED25519 = "ak.vector.encoding.crypto.ed25519_raw.v1"
 ES256 = "ak.vector.encoding.crypto.es256_detached_jws.v1"
 MLDSA65 = "ak.vector.encoding.crypto.mldsa65_raw_detached_signature.v1"
 
@@ -66,7 +66,9 @@ def refresh_binding(vector: dict[str, Any]) -> bytes:
 def refresh_jws_input(vector: dict[str, Any], binding: bytes) -> bytes:
     header = canonical(vector["protected_header"])
     vector["protected_header_canonical"] = header.decode()
-    signing_input = f"{b64u(header)}.{b64u(binding)}".encode()
+    if vector["protected_header"] != {"alg": "ES256", "b64": False, "crit": ["b64"]}:
+        raise ValueError("native ES256 header")
+    signing_input = b64u(header).encode() + b"." + binding
     vector["jws_signing_input"] = signing_input.decode()
     return signing_input
 
@@ -79,6 +81,8 @@ def sign_es256(d_b64u: str, message: bytes) -> bytes:
     key = ec.derive_private_key(int.from_bytes(unb64u(d_b64u), "big"), ec.SECP256R1())
     der = key.sign(message, ec.ECDSA(hashes.SHA256(), deterministic_signing=True))
     r, s = utils.decode_dss_signature(der)
+    order = ec.SECP256R1().group_order
+    s = min(s, order - s)
     return r.to_bytes(32, "big") + s.to_bytes(32, "big")
 
 
@@ -149,10 +153,9 @@ def regenerate(data: dict[str, Any]) -> None:
     ed, es, ml = vectors[ED25519], vectors[ES256], vectors[MLDSA65]
 
     ed_binding = refresh_binding(ed)
-    ed_input = refresh_jws_input(ed, ed_binding)
-    ed_signature = sign_ed25519(ed["test_private_key_jwk"]["d"], ed_input)
-    ed_header = ed_input.decode().split(".", 1)[0]
-    ed["proof"]["jws"] = f"{ed_header}..{b64u(ed_signature)}"
+    ed_signature = sign_ed25519(ed["test_private_key_jwk"]["d"], ed_binding)
+    ed["proof"]["signature"] = b64u(ed_signature)
+    es["protected_header"] = {"alg": "ES256", "b64": False, "crit": ["b64"]}
 
     es_binding = refresh_binding(es)
     es_input = refresh_jws_input(es, es_binding)
@@ -196,6 +199,7 @@ def regenerate(data: dict[str, Any]) -> None:
         "ak.keypackage.peer_claim_receipt.v1": ed25519.Ed25519PrivateKey.from_private_bytes(bytes(range(32, 64))),
     }
     linked_domains = manager_domains | set(claim_keys) | {
+        "ak.account_registration_control_proof.v1", "ak.recovery_policy_approval.signature.v1",
         "ak.keypackage.claim_terminal_receipt.v1", "ak.keypackage.consume_receipt.v1",
         "ak.mls.recipient_durable_receipt.v1", "ak.keypackage_claim_attestation.v1",
         "ak.keypackage.peer_claim_authorization.v1",
@@ -226,18 +230,17 @@ def regenerate(data: dict[str, Any]) -> None:
             raise ValueError(f"unexpected test key for {domain}")
         message = preimage(entry["transcript_descriptor"], carrier, kat["context"])
         kat.update(input_sha256=hashlib.sha256(message).hexdigest(), signature_hex=signing_key.sign(message).hex())
+        if domain == "ak.recovery_policy_approval.signature.v1":
+            carrier["signature"] = b64u(bytes.fromhex(kat["signature_hex"]))
 
     cases = {case["name"]: case for case in data["negative_cases"]}
     flipped = bytes([ed_signature[0] ^ 1]) + ed_signature[1:]
-    cases["reject_flipped_signature_bit"]["proof_jws"] = f"{ed_header}..{b64u(flipped)}"
-    cases["reject_flipped_signature_bit"]["jws_signing_input"] = ed["jws_signing_input"]
-    cases["reject_truncated_public_key"]["proof_jws"] = ed["proof"]["jws"]
-    cases["reject_non_empty_payload_segment"]["proof_jws"] = f"{ed_header}.e30.{b64u(ed_signature)}"
-    # Both header-substitution negatives keep well-formed signature bytes (the
-    # valid Ed25519 signature) so rejection must come from alg handling.
-    for name in ("reject_alg_none", "reject_alg_key_type_mismatch"):
-        header = b64u(canonical(cases[name]["protected_header"]))
-        cases[name]["proof_jws"] = f"{header}..{b64u(ed_signature)}"
+    cases["reject_flipped_signature_bit"]["signature"] = b64u(flipped)
+    cases["reject_truncated_public_key"]["signature"] = ed["proof"]["signature"]
+    cases["reject_non_empty_payload_segment"]["proof_jws"] = f"{es_header}.e30.{b64u(es_signature)}"
+    header = b64u(canonical(cases["reject_alg_none"]["protected_header"]))
+    cases["reject_alg_none"]["proof_jws"] = f"{header}..{b64u(ed_signature)}"
+    cases["reject_alg_key_type_mismatch"]["proof_jws"] = es["proof"]["jws"]
     cases["reject_es256_truncated_signature"]["proof_jws"] = f"{es_header}..{b64u(es_signature[:-1])}"
     cases["reject_es256_truncated_public_key"]["proof_jws"] = es["proof"]["jws"]
     cases["reject_mldsa65_truncated_signature"]["signature_b64u"] = b64u(ml_signature[:-1])

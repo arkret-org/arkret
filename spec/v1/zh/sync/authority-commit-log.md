@@ -148,7 +148,7 @@ transport-only producer evidence 刷新不改变内层 signed unit；peer 外层
 读取父 Realm current 的授权 cut 不产生跨 stream Event 原子性。跨 stream／跨站工作流继续使用 committed ref、幂等恢复与明确补偿。
 Recovery／SecurityRotation 是 durable workflow，不能包装成单笔「全部回滚」的 Event 单元或通用 Saga DSL。
 
-`authority_forward` 是首次接纳：typed `atomic_submission` 支持 [治理站托管的超时补偿](../crypto-media/device-lifecycle.md) `membership_compensation`，核原封闭证据和精确执行者，
+`authority_forward` 首次接纳只收单 Event、MLS Commit 或 Direct 专用创世转发。[治理站托管的超时补偿](../crypto-media/device-lifecycle.md) 只由执行切面的 G 内部接纳，禁止 self、peer 或普通 Event 以 authorization_ref 触发，
 其它既有 self-only 单元不能因此被转发。`registered_atomic_unit` 是已 source-committed 单元的整体复制：
 补偿仅携原减权与 Commit 绑定的执行者事实及加盐依据摘要，私有准入证据由治理方保管。接收方验证原 source Commit／proof／signer fact、顺序与本机披露资格，整体保存／物化或零写；不重审首次 approval、
 不重签 Commit、不产生第二轮 fanout。回传 source acceptance outcome 仅描述原治理站事实，不是接收方新增 finality。
@@ -335,7 +335,7 @@ exact Event／Commit 绑定及原 native 接受来源／适用业务检查，不
 
 治理 Station MUST 在接受事务同一 authority/registration/installation/grant 锁定截点重核原 Service DID epoch、原 producer Ed25519 proof、method、grant 约束及 scope，并逐字比较签 Commit 前准备的最小 fact。Service fact 依次含 event_id、actor（actual_signer 的完整 Service actor）、verification_method、key、accepted_at；accepted_at 是原目标 Commit 的 committed_at，fact 内不得含目标 Commit 坐标，以免摘要循环。原 Commit 摘要、fact 与 canonical Event 同事务冻结。peer replication、peer scan 与 planned handoff 的原 producer_signer_fact/inventory 使用该已登记闭合联合，逐项核原治理签名、原 fact digest 与原 producer proof，复制原字节，不重新按当前 key/安装状态授权。普通 Applet 创建、问责记录仍保原读取权限；最小公钥投影不包含 private runtime fixed set、私钥、控制 Realm 历史或私有 Profile 内容。
 
-**通话服务原签事实（normative）**：接纳的原生治理站通话超时、捕获强制 stopped 与失权或超时 failed（均省略 media_assignment_ref）以及受指派的非 Applet 媒体服务受权录制／转写 ready、failed 原件 MUST 携 call_service_historical_signer_fact 摘要。该闭合 fact 固定 kind=call_service，冻结原 event_id、实际 Service Actor、verification_method、key、accepted_at；accepted_at 等于获胜 StreamCommit.committed_at。key 只包含原验证的 32 字节 Ed25519 公钥、接纳治理任期，以及适用时的 exact ak.realm.media_service 分配 media_assignment_ref；仅当前治理 Station 在其原生超时权限内签署时省略后者。治理 Station 在首次接纳时独立核验原 DID 方法、公钥与 Event proof，并在接纳事务重验受权主体、作用域、原权限来源和适用前态，不得把转运站 HTTP 身份用作原签者，亦不得用当前公钥补造历史事实。原 Event、fact 和承诺 SHA256(RFC8785_JCS(fact)) 的获胜 Commit 原子冻结；事实不含目标 Commit 坐标。peer committed_replication、peer_stream_scan 和合法 handoff 保留同一事实并验原签、摘要与原提交坐标，不扩张披露或交接资格。Applet 安装授权原件仍使用独立既有 Service fact。
+**通话服务原签事实（normative）**：接纳的原生治理站失权逐腿离会、通话超时、捕获强制 stopped 与失权或超时 failed（均省略 media_assignment_ref）以及受指派的非 Applet 媒体服务受权录制／转写 ready、failed 原件 MUST 携 call_service_historical_signer_fact 摘要。该闭合 fact 固定 kind=call_service，冻结原 event_id、实际 Service Actor、verification_method、key、accepted_at；accepted_at 等于获胜 StreamCommit.committed_at。key 只包含原验证的 32 字节 Ed25519 公钥、接纳治理任期，以及适用时的 exact ak.realm.media_service 分配 media_assignment_ref；仅当前治理 Station 在其原生失权清退、捕获强停、失败或超时权限内签署时省略后者。治理 Station 在首次接纳时独立核验原 DID 方法、公钥与 Event proof，并在接纳事务重验受权主体、作用域、原权限来源和适用前态，不得把转运站 HTTP 身份用作原签者，亦不得用当前公钥补造历史事实。原 Event、fact 和承诺 SHA256(RFC8785_JCS(fact)) 的获胜 Commit 原子冻结；事实不含目标 Commit 坐标。peer committed_replication、peer_stream_scan 和合法 handoff 保留同一事实并验原签、摘要与原提交坐标，不扩张披露或交接资格。Applet 安装授权原件仍使用独立既有 Service fact。
 
 ## 10. Applet 管理私态的既有交接
 

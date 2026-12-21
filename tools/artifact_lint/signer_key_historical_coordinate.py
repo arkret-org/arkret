@@ -463,7 +463,7 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
     import base64
     import copy
     import hashlib
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    from tools.generators.lib.native_proof import Ed25519PublicKey
     from .core import canonical_json
     from .fixtures import base58btc_decode
     errors = []
@@ -478,15 +478,6 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
     def check(condition, branch):
         if not condition:
             errors.append(branch)
-    def verify_jws(proof, binding, public):
-        if 'signature' in proof:
-            protected = 'eyJhbGciOiJFZDI1NTE5In0'
-            signature = proof['signature']
-        else:
-            protected, payload, signature = proof['jws'].split('.')
-            check(payload == '', 'detached_jws_payload')
-            check(json.loads(raw(protected)) == {'alg':'Ed25519'}, 'jose_algorithm')
-        Ed25519PublicKey.from_public_bytes(raw(public)).verify(raw(signature), protected.encode()+b'.'+base64.urlsafe_b64encode(jcs(binding)).rstrip(b'='))
     def verify_origin(att, public):
         unsigned={k:v for k,v in att.items() if k!='signature'}
         Ed25519PublicKey.from_public_bytes(raw(public)).verify(raw(att['signature']),b'ak.endpoint_liveness_attestation.v1\n'+jcs(unsigned))
@@ -516,7 +507,7 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
         for key in ['domain','audience']:
             if key in proof:binding[key]=proof[key]
         check('jws' not in proof, 'event_proof_single_signature')
-        verify_jws(proof, binding, human)
+        Ed25519PublicKey.from_public_bytes(raw(human)).verify(raw(proof['signature']), jcs(binding))
         check(transcript['event_binding']==binding,'event_binding_record')
         core,ob=verify_origin(transcript['origin_attestation'],station)
         check(transcript['origin_binding']==ob,'origin_binding_record')

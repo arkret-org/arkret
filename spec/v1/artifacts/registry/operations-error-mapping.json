@@ -1597,7 +1597,6 @@
         "failed_precondition",
         "identity_method_evidence_invalid",
         "invalid_membership_transition",
-        "membership_compensation_conflict",
         "policy_revision_rollback",
         "proof_invalid",
         "quarantine",
@@ -1645,7 +1644,7 @@
         "agent_request_already_approved",
         "agent_request_terminal_closed"
       ],
-      "description": "Endpoint-specific self authority-commit union. Ordinary and MLS branches keep single-submit semantics; Direct Conversation founding atomically commits exactly four ordered Events into four consecutive StreamCommits and returns no second receipt; membership compensation verifies transport-only evidence and claims its single-use CAS in the same Event transaction. A human device producer is resolved from the local PCR when this Station governs the target; otherwise the account Station refuses to forward an unusable device with device_unauthorized, device_revoked, device_revocation_pending or device_generation_fenced. Realm actor recovery uses standing current manager/recovery authority, exact pending CAS and native evidence; lifecycle outcome is separate from immutable Event acceptance. Ordinary MLS admission returns claim_required with approval_required for insufficient quorum. A confirmed exact refusal permits a fresh retry key on unchanged static originals with supplemented ballots. Reuse of an already consumed nonce for a different target returns failed_precondition with approval_nonce_reused. Only the exact local Human PCR recovery-policy branch requires a fresh Account Authority approval. It binds the owning Station, complete Account, exact active standard Human Device SessionGrant reference and DPoP key, producer Device, PCR, Event id and SHA256 of the complete canonical signed Event. The Station atomically consumes the approval in the same locked transaction as the policy Event and returns the original signed StreamCommit on exact replay.",
+      "description": "Endpoint-specific self authority-commit union. Ordinary and MLS branches keep single-submit semantics; Direct Conversation founding atomically commits exactly four ordered Events into four consecutive StreamCommits and returns no second receipt. Membership compensation is internal only and cannot be submitted. A human device producer is resolved from the local PCR when this Station governs the target; otherwise the account Station refuses to forward an unusable device with device_unauthorized, device_revoked, device_revocation_pending or device_generation_fenced. Realm actor recovery uses standing current manager/recovery authority, exact pending CAS and native evidence; lifecycle outcome is separate from immutable Event acceptance. Ordinary MLS admission returns claim_required with approval_required for insufficient quorum. A confirmed exact refusal permits a fresh retry key on unchanged static originals with supplemented ballots. Reuse of an already consumed nonce for a different target returns failed_precondition with approval_nonce_reused. Only the exact local Human PCR recovery-policy branch requires a fresh Account Authority approval. It binds the owning Station, complete Account, exact active standard Human Device SessionGrant reference and DPoP key, producer Device, PCR, Event id and SHA256 of the complete canonical signed Event. The Station atomically consumes the approval in the same locked transaction as the policy Event and returns the original signed StreamCommit on exact replay.",
       "codes": [
         "authoring_request_expired"
       ]
@@ -1827,7 +1826,7 @@
       "operation_specific": [
         "unsupported_ciphersuite"
       ],
-      "description": "No operation-specific error codes beyond the universal failure surface.",
+      "description": "After request authentication and structural validation, an ineligible leaf signing key invalidating a required proof fails the entire upload with universal 401 signature_invalid, no reason detail and no inventory or projection writes. Unsupported suites retain unsupported_ciphersuite.",
       "codes": []
     },
     {
@@ -2264,8 +2263,8 @@
       "codes": []
     },
     {
-      "operation_id": "ak.self.endpoint_reconfirmation.command.exchange.v1",
-      "http_alias": "POST /_arkret/self/endpoint-reconfirmations/exchange",
+      "operation_id": "ak.gate.station.endpoint_reconfirmation.command.exchange.v1",
+      "http_alias": "POST /_arkret/gate/station/endpoint-reconfirmations/exchange",
       "operation_specific": [
         "not_found"
       ],
@@ -2853,6 +2852,60 @@
       "response_required": [],
       "response_schema_ref": "schemas/http-problem-details.schema.json",
       "client_recovery_action": "prompt_explicit_account_reactivation_or_erasure",
+      "max_automatic_resubmissions": 0
+    },
+    {
+      "operation_id": "ak.self.account_data.entry.command.dismiss.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "cas_conflict",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "account_data_key",
+        "dismiss_entry_key",
+        "expected_entry_revision"
+      ],
+      "response_required": [
+        "account_data_key",
+        "current_revision",
+        "current_entry"
+      ],
+      "response_schema_ref": "schemas/account-data-operations.schema.json#/$defs/station_cas_entry_dismiss_conflict_response_body",
+      "client_recovery_action": "review_current_register_before_dismissal",
+      "max_automatic_resubmissions": 0
+    },
+    {
+      "operation_id": "ak.self.agent.action_request.command.settle.v1",
+      "auth_branch": "session_grant",
+      "client_selected_auth_mode": "session_grant",
+      "status_context": "default",
+      "error_code": "cas_conflict",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "attestation"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/account-data-operations.schema.json#/$defs/actor_private_submit_conflict_response_body/oneOf/4",
+      "client_recovery_action": "read_exact_decision_before_settlement",
+      "max_automatic_resubmissions": 0
+    },
+    {
+      "operation_id": "ak.peer.agent.action_request.command.settle.v1",
+      "auth_branch": "service_signature",
+      "client_selected_auth_mode": "service_signature",
+      "status_context": "default",
+      "error_code": "cas_conflict",
+      "reason_code": null,
+      "visible_discriminator_fields": {},
+      "request_inputs": [
+        "attestation"
+      ],
+      "response_required": [],
+      "response_schema_ref": "schemas/account-data-operations.schema.json#/$defs/actor_private_submit_conflict_response_body/oneOf/4",
+      "client_recovery_action": "read_exact_decision_before_settlement",
       "max_automatic_resubmissions": 0
     }
   ]

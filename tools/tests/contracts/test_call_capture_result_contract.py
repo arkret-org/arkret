@@ -208,9 +208,14 @@ class CallCaptureResultContract(unittest.TestCase):
                 if vector['name'] in ('empty', 'exact_segment'):
                     self.assertEqual(count, 1)
 
+    def test_wrong_epoch_secret_fails_commitment_before_segment_decryption(self):
+        kat = self.transcript['recording_codec_kat']
+        with self.assertRaisesRegex(ValueError, '^content key commitment$'):
+            codec.run_codec_case(kat, 'recording_codec_wrong_epoch_secret')
+
     def test_correct_blob_digest_does_not_bypass_a_bad_aead_tag_or_aad(self):
         kat = self.transcript['recording_codec_kat']
-        for name in ('tag_changed_digest_updated', 'wrong_aad_media_type', 'wrong_epoch_secret',
+        for name in ('tag_changed_digest_updated', 'wrong_aad_media_type',
                      'truncate_updated_length_and_digest', 'append_updated_length_and_digest'):
             with self.subTest(mutation=name):
                 with self.assertRaisesRegex(ValueError, 'segment authentication'):

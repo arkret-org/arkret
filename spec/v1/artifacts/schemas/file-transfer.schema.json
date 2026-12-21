@@ -124,6 +124,7 @@
             ]
           },
           "encryption": {
+            "required": ["key_commitment"],
             "properties": {
               "key_delivery": {
                 "properties": {
@@ -161,6 +162,7 @@
       "then": {
         "properties": {
           "encryption": {
+            "not": {"required": ["key_commitment"]},
             "properties": {
               "key_delivery": {
                 "properties": {
@@ -269,6 +271,11 @@
           "type": "integer",
           "minimum": 1024,
           "maximum": 8388608
+        },
+        "key_commitment": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "description": "ak.file_transfer.key_commitment.v1 over transfer_id, blob_ref and raw content key."
         },
         "key_delivery": {
           "oneOf": [

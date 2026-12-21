@@ -665,3 +665,7 @@ introspection 响应不投影 `auth_time` 或认证 proof kind 是有意的闭�
 恢复策略发布的高风险认证由 Account Authority 的一次性批准签发操作直接受理。
 Station 只验签、核对批准与原签 Event 的绑定，并在 PCR 接纳事务消费批准。
 见 [恢复策略发布](key-management.md#81-policy-生命周期)。
+
+**跨时钟判定（normative）** 依[时钟注册表](../../artifacts/registry/contract-registry.json)按场景执行。寿命、重放缓存、传播期限和实际生效窗口独立，偏差不得延长有效期。
+
+- `issued_at`（erasure_recover）使用 `ak.time_tolerance.erasure_recover.v1`。

@@ -1018,6 +1018,8 @@ Applet v1 conformance 按 profile 继承拆分。实现声明某 profile 时 MUS
 
 ## 17. Applet UI Widget
 
+**全生命周期限制。** 宿主 MUST 对导航、嵌套资源、重定向、脚本请求、WebSocket 建连及重连逐跳限制目标，按 [API 约定 §11.2](../sync/api-conventions.md) 在每次连接前核实际目标，初次 DNS 结果不授予后续许可。禁止逃出沙箱的顶层导航和未授权外联。平台不能强制执行时禁用相应联网能力，隔离不可保证时不加载。每条宿主消息核当前实例、来源与仍有效的授权交集，禁止向不透明来源广播秘密。撤权时关闭相应连接并丢弃未执行请求。拒绝须在向受禁目标发包或产生业务效果前完成。
+
 部分 Applet 在 Arkret 客户端内嵌入 UI widget（如 Slack-style 交互卡片、配置面板）。Widget 在 host 客户端的信任边界内渲染，因此 MUST 被沙箱隔离。本节定义 §16 引用的 widget sandbox 的最小 normative 形态。
 
 是否提供 widget 由 Applet 决定（可选）；但**若 Applet 提供 widget，则其 widget 声明（registration、package manifest 或 describe 响应内）MUST 通过 `ak.schema.applet_widget_declaration.v1` 校验**（[`applet-widget-declaration.schema.json`](../../artifacts/schemas/applet-widget-declaration.schema.json)）并包含下列全部 required 字段。顶层的可选性仅限"是否提供 widget"这一选择，不得用于省略已提供 widget 声明中的任一 required 字段：

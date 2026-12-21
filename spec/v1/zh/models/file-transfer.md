@@ -97,6 +97,8 @@ AAD MUST NOT 绑定 content-addressed `blob_ref`，因为这会让 `blob_ref = d
 
 ### 4.2 `to_device_wrapped_key`
 
+非 deleted 的 device_bound 记录 MUST 在密文生成后写入 `encryption.key_commitment`，值为 `sha256:` 加 SHA-256 的小写十六进制。输入依次拼接 UTF8("ak.file_transfer.key_commitment.v1" + LF)、仅含原 transfer_id 和完整 blob_ref 的对象的 RFC 8785 JCS 字节、原始 32 字节内容钥。actor_private 和删除记录禁止此字段。不得复制至 to-device 消息，原 AAD 和 HPKE info 不变。每台获准设备解包后、解密前 MUST 对照同一已认证记录核验，缺失或不符即停止，不得展示、降级或试其他钥。承诺不授予读取权，也不保证独立原件间的一致性。
+
 当 `access.visibility="device_bound"` 时，`access.recipient_device_ids` 是目标设备集合的唯一真相源，且 `encryption.key_delivery.method` MUST 是 `to_device_wrapped_key`。Producer MUST 为 `access.recipient_device_ids` 中的每个目标设备发送一条 `kind="ak.file_transfer.key.v1"` 的 to-device message；message `content` MUST validate as `ak.schema.file_transfer.v1#/$defs/file_transfer_key_content`。
 
 `ak.file_transfer.key.v1` 的 `key_envelope` MUST 使用接收设备的 HPKE / device key 加密 content key。服务端只可转发该 envelope，不得看到 content key 明文。该 message 的 content 只有 `transfer_id` 和 `key_envelope`，`expires_at` 只取自已认证的 `DeviceMessageEnvelope`；Receiver MUST 以 `transfer_id` 选择已认证、已解密的 exact account-data transfer record，并只从该 record 取得 `blob_ref`（其内嵌 digest 即 ciphertext commitment）、AEAD profile、nonce/nonce_prefix 与 segment 参数。`expires_at` 过期、record 不存在/未认证、envelope 无法在该 record 的 recipient/device context 下解开时 MUST 拒绝；不得接受 message 对这些 record 字段的回声或用回声替代 record 校验。

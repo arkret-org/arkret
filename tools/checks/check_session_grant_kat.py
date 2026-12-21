@@ -32,7 +32,7 @@ def check_agent_initial_proof() -> list[str]:
     from datetime import datetime, timedelta
     import jsonschema
     from referencing import Registry, Resource
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    from tools.generators.lib.native_proof import Ed25519PublicKey
     from cryptography.exceptions import InvalidSignature
 
     row = load_json(FIXTURE_PATH)["agent_initial_proof"]

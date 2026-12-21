@@ -8,7 +8,7 @@ import json
 import hashlib
 
 from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from tools.generators.lib.native_proof import Ed25519PublicKey
 
 from .core import ARTIFACTS, Lint, load_json
 

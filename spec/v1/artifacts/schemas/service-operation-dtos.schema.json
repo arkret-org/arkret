@@ -1831,7 +1831,7 @@
     "OrganizationRegistrationReceipt": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Provider-signed record that this deployment accepted an external Organization DID binding. receipt_claims is exactly the object formed by removing registration_receipt_id and proof from the receipt; registration_receipt_id is ak:organization_registration_receipt:<lowercase hex SHA-256(canonical_json(receipt_claims))>. proof.payload_digest hashes the complete receipt after registration_receipt_id is inserted and proof is removed, so neither digest is self-referential. proof is a detached JWS over the ak.organization_registration_receipt_proof.v1 binding object. The receipt proves acceptance of one generation of one local binding and nothing else: it is not a Realm capability, not membership, not a governance-Station designation, and not a service delegation.",
+      "description": "Provider-signed record that this deployment accepted an external Organization DID binding. receipt_claims is exactly the object formed by removing registration_receipt_id and proof from the receipt; registration_receipt_id is ak:organization_registration_receipt:<lowercase hex SHA-256(canonical_json(receipt_claims))>. proof.payload_digest hashes the complete receipt after registration_receipt_id is inserted and proof is removed, so neither digest is self-referential. proof is a native proof over the ak.organization_registration_receipt_proof.v1 binding object. The receipt proves acceptance of one generation of one local binding and nothing else: it is not a Realm capability, not membership, not a governance-Station designation, and not a service delegation.",
       "required": [
         "registration_receipt_id",
         "organization_id",
@@ -1922,7 +1922,7 @@
         },
         "proof": {
           "$ref": "./event-envelope.schema.json#/$defs/proof",
-          "description": "payload_digest = sha256(canonical_json(receipt with proof omitted)). detached_jws signs canonical_json({context:'ak.organization_registration_receipt_proof.v1', payload_digest, issuer_id, registration_receipt_id, organization_id, organization_did, verification_method, created_at, domain?, audience?}); created_at MUST equal issued_at. Consumers validate the registered organization's organization_did and project it to organization_id, then independently obtain the issuer service's verified resolution, require its service_did to project to issuer_id, and verify verification_method as a signing-time assertionMethod."
+          "description": "payload_digest = sha256(canonical_json(receipt with proof omitted)). native proof signs canonical_json({context:'ak.organization_registration_receipt_proof.v1', payload_digest, issuer_id, registration_receipt_id, organization_id, organization_did, verification_method, created_at, domain?, audience?}); created_at MUST equal issued_at. Consumers validate the registered organization's organization_did and project it to organization_id, then independently obtain the issuer service's verified resolution, require its service_did to project to issuer_id, and verify verification_method as a signing-time assertionMethod."
         }
       }
     },
@@ -2500,7 +2500,7 @@
     },
     "ServiceRegistrationReceipt": {
       "type": "object",
-      "description": "Provider-signed stable service-registration receipt. registration_receipt_id is ak:service_registration_receipt:<lowercase hex SHA-256(canonical_json(receipt claims))>. service_id is the projected did_core_id and did is the verified DID. proof is a detached JWS over the ak.service_registration_receipt_proof.v1 binding object; consumers verify the provider through its own resolution evidence.",
+      "description": "Provider-signed stable service-registration receipt. registration_receipt_id is ak:service_registration_receipt:<lowercase hex SHA-256(canonical_json(receipt claims))>. service_id is the projected did_core_id and did is the verified DID. proof is a native proof over the ak.service_registration_receipt_proof.v1 binding object; consumers verify the provider through its own resolution evidence.",
       "additionalProperties": false,
       "required": [
         "registration_receipt_id",
@@ -2550,7 +2550,7 @@
         },
         "proof": {
           "$ref": "./event-envelope.schema.json#/$defs/proof",
-          "description": "payload_digest = sha256(canonical_json(receipt with proof omitted)). detached_jws signs canonical_json({context:'ak.service_registration_receipt_proof.v1', payload_digest, provider_id, registration_receipt_id, verification_method, created_at, domain?, audience?}); created_at MUST equal issued_at. Consumers resolve the provider did, require project(did)=provider_id, and verify verification_method as a signing-time assertionMethod of that did."
+          "description": "payload_digest = sha256(canonical_json(receipt with proof omitted)). native proof signs canonical_json({context:'ak.service_registration_receipt_proof.v1', payload_digest, provider_id, registration_receipt_id, verification_method, created_at, domain?, audience?}); created_at MUST equal issued_at. Consumers resolve the provider did, require project(did)=provider_id, and verify verification_method as a signing-time assertionMethod of that did."
         }
       }
     },

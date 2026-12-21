@@ -7,7 +7,6 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from tools.artifact_lint.call_current import verify_producer
 from tools.artifact_lint.core import ARTIFACTS, schema_validator
 from tools.generators.lib import recovery_commit_kat as kat
-from tools.generators.regenerate_crypto_signature_fixture import refresh_jws_input
 
 
 def validator(name, pointer="#"):
@@ -49,9 +48,8 @@ def publication(previous=None):
                 device_id=kat.DEVICE, holder_jkt="A" * 43, issued_at=kat.T,
                 expires_at="2026-11-14T12:01:00.000Z", verification_method=kat.SERVICE_VM,
                 target=dict(realm_id=kat.REALM, event_id=event["event_id"], event_digest=kat.digest(event)))
-    signing = refresh_jws_input({"protected_header": {"alg": "Ed25519"}},
-                                b"ak.recovery_policy_approval.signature.v1\n" + kat.jcs(core))
-    signature = signing.decode().split(".")[0] + ".." + kat.b64u(authority.sign(signing))
+    signing = b"ak.recovery_policy_approval.signature.v1\n" + kat.jcs(core)
+    signature = kat.b64u(authority.sign(signing))
     return dict(event=event, recovery_policy_approval=dict(core=core, signature=signature))
 
 

@@ -207,7 +207,7 @@ class PeerEventSubmitGateTest(unittest.TestCase):
         missing = copy.deepcopy(publication)
         del missing["mls_group_state_material"]
         self.assertFalse(validator.is_valid(missing))
-        for field in ("event_submission", "replications", "unit", "atomic_submission"):
+        for field in ("event_submission", "replications", "unit"):
             with self.subTest(field=field):
                 mixed = {**publication, field: {}}
                 self.assertFalse(validator.is_valid(mixed))
@@ -221,7 +221,7 @@ class PeerEventSubmitGateTest(unittest.TestCase):
 
     def test_replication_branch_rejects_atomic_unit_field(self) -> None:
         def mutate(documents: dict) -> None:
-            branch = self.defs(documents)["peer_submit_request_body"]["oneOf"][3]
+            branch = self.defs(documents)["peer_submit_request_body"]["oneOf"][2]
             branch["not"]["anyOf"] = [
                 item for item in branch["not"]["anyOf"] if item["required"] != ["unit"]
             ]
@@ -252,7 +252,7 @@ class PeerEventSubmitGateTest(unittest.TestCase):
 
     def test_replication_branch_rejects_producer_device_evidence(self) -> None:
         def mutate(documents: dict) -> None:
-            branch = self.defs(documents)["peer_submit_request_body"]["oneOf"][3]
+            branch = self.defs(documents)["peer_submit_request_body"]["oneOf"][2]
             branch["not"]["anyOf"] = [
                 item for item in branch["not"]["anyOf"] if item["required"] != ["producer_device_evidence"]
             ]

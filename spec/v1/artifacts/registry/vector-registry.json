@@ -2115,13 +2115,13 @@
       ]
     },
     {
-      "vector_id": "ak.vector.encoding.crypto.ed25519_detached_jws.v1",
+      "vector_id": "ak.vector.encoding.crypto.ed25519_raw.v1",
       "status": "active",
       "domain": "encoding",
       "applies_to_fixtures": [
         "crypto-signature-fixture.json"
       ],
-      "description": "Ed25519 detached JWS over the canonical proof binding object: verification succeeds on the golden vector and fails when the event digest changes, the binding is not canonical JSON, the detached payload segment is non-empty, or the verification method is absent from the DID document.",
+      "description": "Raw Ed25519 over the canonical proof binding object: verification succeeds on the golden vector and fails when the event digest changes, the binding is not canonical JSON, a JWS carrier is present, or the verification method is absent from the DID document.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/crypto-signature-fixture.json"
       ]

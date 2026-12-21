@@ -885,7 +885,7 @@
           "type": "string",
           "format": "uri",
           "pattern": "^https://[^?#]+/_arkret/gate/account/?$",
-          "description": "Absolute base URL from which all client-visible /_arkret/gate/account/* endpoints MUST be derived."
+          "description": "Absolute base URL from which all client-visible /_arkret/gate/account/* endpoints MUST be derived. Never use it for /_arkret/gate/station/*, which uses the verified Station HTTP base including its deployment prefix."
         }
       }
     },

@@ -67,7 +67,8 @@ NEGATIVE_BRANCH_KEY_TOKENS = ("negative", "invalid", "malformed", "rejected", "t
 try:
     from cryptography.exceptions import InvalidSignature, InvalidTag
     from cryptography.hazmat.primitives import serialization
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from tools.generators.lib.native_proof import Ed25519PublicKey
     from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM, ChaCha20Poly1305
 except ImportError:  # pragma: no cover - CI installs the dependency.
@@ -938,8 +939,7 @@ DERIVED_RELATION_INPUTS: dict[str, dict[str, str]] = {
         "predecessor_version_id": "ref",
         "verification_method": "ref",
     },
-    "ed25519_detached_jws_over_canonical_binding": {
-        "protected_header_canonical": "ref",
+    "ed25519_raw_over_canonical_binding": {
         "binding_object": "ref",
         "public_key": "ref",
     },
@@ -1146,12 +1146,12 @@ REQUIRED_DERIVED_RELATIONS: tuple[tuple[str, str, str], ...] = (
     ),
     (
         "content-bound-event-id-fixture.json",
-        "ed25519_detached_jws_over_canonical_binding",
+        "ed25519_raw_over_canonical_binding",
         "case:principal_control_realm_id_is_event_derived_and_nonzero_nibble_rejected#/complete_wire_event/producer_proof/signature",
     ),
     (
         "content-bound-event-id-fixture.json",
-        "ed25519_detached_jws_over_canonical_binding",
+        "ed25519_raw_over_canonical_binding",
         "case:organization_governed_pcr_genesis_derives_a_distinct_realm#/complete_wire_event/producer_proof/signature",
     ),
     (
@@ -1608,20 +1608,8 @@ def _recompute_derived_relation(
             wrong("the controller proof does not verify over the entry-hash canonical bytes")
         return
 
-    if relation == "ed25519_detached_jws_over_canonical_binding":
+    if relation == "ed25519_raw_over_canonical_binding":
         if Ed25519PublicKey is None:  # pragma: no cover - CI installs cryptography.
-            return
-        header = inputs["protected_header_canonical"]
-        if not isinstance(header, str):
-            wrong("the protected header MUST be carried as canonical bytes")
-            return
-        try:
-            header_object = json.loads(header)
-        except json.JSONDecodeError:
-            wrong("the protected header bytes are not JSON")
-            return
-        if canonical_json(header_object) != header:
-            wrong("the protected header bytes are not canonical JSON")
             return
         key_octets, detail = _ed25519_public_key_octets(inputs["public_key"])
         if key_octets is None:
@@ -1630,26 +1618,8 @@ def _recompute_derived_relation(
         if not isinstance(output, str):
             wrong("proof signature output MUST be a string")
             return
-        if "." in output:
-            if output.count(".") != 2:
-                wrong("a detached JWS MUST be the three-segment compact serialization")
-                return
-            protected_segment, payload_segment, signature_segment = output.split(".")
-            if payload_segment:
-                wrong("a detached JWS MUST carry an empty payload segment")
-                return
-            if protected_segment != base64url_text(header):
-                wrong("the compact form's protected segment is not base64url of the declared header")
-                return
-        else:
-            if header_object != {"alg": "Ed25519"}:
-                wrong("bare signature carrier is permitted only for Ed25519")
-                return
-            protected_segment = base64url_text(header)
-            signature_segment = output
-        signing_input = protected_segment + "." + base64url_text(
-            canonical_json(inputs["binding_object"])
-        )
+        signature_segment = output
+        signing_input = canonical_json(inputs["binding_object"])
         try:
             signature = base64.urlsafe_b64decode(
                 signature_segment + "=" * (-len(signature_segment) % 4)
@@ -1659,10 +1629,10 @@ def _recompute_derived_relation(
             return
         try:
             Ed25519PublicKey.from_public_bytes(key_octets).verify(
-                signature, signing_input.encode("ascii")
+                signature, signing_input.encode("utf-8")
             )
         except Exception:  # noqa: BLE001 - InvalidSignature plus malformed input
-            wrong("the detached JWS does not verify over b64u(header).b64u(JCS(binding object))")
+            wrong("the raw Ed25519 signature does not verify over JCS(binding object)")
         return
 
     lint.fail(path, f"derived relation {relation} has no recomputation")  # pragma: no cover
@@ -4553,8 +4523,10 @@ def check_crypto_signature_fixture(lint: Lint) -> None:
 
         proof = vector.get("proof")
         if isinstance(proof, dict) and isinstance(vector.get("event_digest"), str):
-            if proof.get("event_digest") != vector["event_digest"]:
-                lint.fail(path, f"vectors[{index}] proof event_digest differs from vector event_digest")
+            if "event_digest" in proof or not isinstance(binding, dict) or binding.get("event_digest") != vector["event_digest"]:
+                lint.fail(path, f"vectors[{index}] event_digest must be reconstructed in the binding only")
+            if ("signature" in proof) == ("jws" in proof):
+                lint.fail(path, f"vectors[{index}] requires one native signature carrier")
 
     negative_cases = data.get("negative_cases")
     if not isinstance(negative_cases, list) or not negative_cases:
@@ -7078,7 +7050,7 @@ def websocket_canonical_wss_errors(value: object) -> list[str]:
 def check_agent_scope_disclosure(lint: Lint, path: Path, disclosure: dict) -> None:
     """Check the public disclosure KAT independently of its generator and the SDK."""
     from cryptography.exceptions import InvalidSignature
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    from tools.generators.lib.native_proof import Ed25519PublicKey
 
     try:
         proof, = disclosure["proofs"]
@@ -7114,7 +7086,7 @@ def check_agent_scope_disclosure(lint: Lint, path: Path, disclosure: dict) -> No
 def check_agent_runtime_key_claim(lint: Lint, path: Path, case: dict) -> None:
     """Verify the portable known-answer claim and its target-bound signature."""
     from cryptography.exceptions import InvalidSignature
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    from tools.generators.lib.native_proof import Ed25519PublicKey
 
     claim = case["claim"]
     proof = claim["proof_of_possession"]
@@ -7384,7 +7356,7 @@ def websocket_signal_fixture_digest_error(frame: Any) -> str | None:
     if not isinstance(frame, dict):
         return None
     from cryptography.exceptions import InvalidSignature
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    from tools.generators.lib.native_proof import Ed25519PublicKey
     import base64
     envelope = frame.get("payload")
     if not isinstance(envelope, dict) or "signal_class" not in envelope:
@@ -7978,6 +7950,9 @@ def check_websocket_binding_fixture(lint: Lint) -> None:
         or unselected_case.get("connection_remains_open") is not True
     ):
         lint.fail(path, "events_data_unselected_stream_rejected must reject out-of-filter stream with zero cursor advance")
+
+    from .websocket_events import check_event_filter
+    check_event_filter(lint, path, data, unselected_case)
 
     multiplex_trace = data.get("multiplex_trace")
     if not isinstance(multiplex_trace, dict):

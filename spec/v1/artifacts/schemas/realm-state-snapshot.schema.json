@@ -42,7 +42,7 @@
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
-      "description": "The exact visible source streams at the signed cut. A private stream history covers just that stream.",
+      "description": "Match each registered visible stream_ref at the signed cut exactly once. Only the same Realm business stream and authorized control streams are eligible. An independent private snapshot contains only its own single stream.",
       "items": {
         "$ref": "./stream-commit.schema.json#/$defs/stream_head"
       }

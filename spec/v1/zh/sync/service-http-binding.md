@@ -32,6 +32,10 @@ see_also:
 所有非 `open` 端点必须在解析大型 body 之前执行身份、audience、重放窗口和字节上限检查。
 未授权的 hidden Realm/Sidecar 必须使用不可枚举的统一失败形态。
 
+HTTP 请求和 WebSocket 握手 MUST 在路由、认证和限流前丢弃外部 Forwarded、X-Forwarded-* 和 X-Real-IP。只有显式配置且经验证、先清洗再重写的代理可提供入口信息。按直连、静态配置或该代理确定外部 origin，签名目标无法重建时拒绝。DPoP htu 去掉 query 与 fragment，HTTP 消息签名独立重建各覆盖组件，禁止复用裁剪 URI。来源取可信边界观测地址，未确定时共用保守预算。
+
+open resolve 和昂贵 gate 操作 MUST 在昂贵解析和在线签名前按可信来源、操作和全站并发上限准入。describe 的 rate_limit_policy 公布可见限额和退避，不公开内部池实时占用。耗尽时按操作限流，零签名且不可枚举。解析只缓存已验证的不可变前缀，成功断言必须重新绑定本次 request_nonce、当前任期、身份和 head，禁止公开 Human PCR。
+
 ## 2. HTTP 端点与 Event 提交
 
 ### 2.1 REST API 命名空间组织
@@ -214,8 +218,7 @@ Blob GET 的 `200` 返回完整字节，接受 Range 时以 `206` 返回区间�
 `#/$defs/self_submit_response_body`。普通 `EventAdmissionSubmission` 与 MLS Commit 保持各自单提交合同；
 `ordinary_realm_bootstrap` 是按 `contract-registry.json.realm_bootstrap_registry.ordinary_collaboration`
 固定 slot 顺序、在同一治理 Station／Realm stream 上整体接纳或整体回滚的原子分支；
-`direct_conversation_founding` 是恰四条有序 Event 的原子分支；`membership_compensation` 是一条 Event、
-closed transport-only evidence 与 single-use CAS 的原子分支。所有 branch 共用 [authority-commit-log §5.1](./authority-commit-log.md#51-登记式原子单元normative) 登记式执行与重放规则，保留各自 typed shape。Account Station 必须先耐久保存 exact
+`direct_conversation_founding` 是恰四条有序 Event 的原子分支。内部补偿单元禁止 self 提交。所有 branch 共用 [authority-commit-log §5.1](./authority-commit-log.md#51-登记式原子单元normative) 登记式执行与重放规则，保留各自 typed shape。Account Station 必须先耐久保存 exact
 producer-signed bytes，再解析 current authority bundle 并转发；没有验证到 authority-signed
 `StreamCommit` 时不得返回 `committed` 或对其它成员 fanout。这里没有 schema 外的 `queued`／`forwarding`
 success body。`wire_scope=actor_private_event` 的 kind 不经本 operation 接纳：MUST 以 `unsupported_event_kind` 零写入拒绝，
@@ -260,7 +263,7 @@ HTTP operation 的通用 batch 分支。以后若登记独立 Event 的便捷 ba
   [`key-management.md` §3.6.1](../identity/key-management.md) 验证并在首接纳事务原子保留；
   compact state cache miss 为 `dependency_missing`，只能经同一 ingress 完整重交，不新增取回端点。
 Realm Bot 或桥接网关直接由所属 Realm 当前治理方验证 realm_control 中的身份、控制、Device 与当前业务门；不得携跨站 Account 来源证明。普通 Account 的 producer_device_evidence 合同保持不变。历史复制只披露最小 realm_device fact，私有控制原件不进入成员 fanout。
-  补偿 atomic_submission 只表示当前 G 对原签预约的受限执行。任何外站不得代签或凭提交的空叶声明触发减权。执行切面与获胜 Add 互斥，交接时完整迁移。
+  禁止首次转发补偿，只有当前 G 可内部执行原签预约。任何外站不得代签或凭提交的空叶声明触发减权。执行切面与获胜 Add 互斥，交接时完整迁移。
   仅实际 Human Account Device 生产且含登记 Epoch Content AEAD 槽的原 Event 按原顺序携 `content_backup_sources`，每条一份，审计配对逐条计。Agent 不携来源，无合格项可省略或携 []；
   - Direct 创世转发的请求字典和摘要遵循[双人会话 §5.6](../identity/contact-and-direct-conversation.md#56-联邦例外)。设备分支按四个有序 `producer_device_evidences` 引用 1 至 4 项服务解析，按首次使用去重。验证各引用时展开，但计算 `forward_body_digest` 时保留冻结的请求级字典，只移除嵌套的四项设备证明数组。Agent 分支禁止该解析表。两分支的 HTTP 签名、Content-Digest 和幂等输入仍覆盖完整紧凑请求。
   - 其余 `authority_forward` 在同一请求中按 `content_backup_sources` 数组顺序、再按 `producer_device_evidence` 枚举来源。各来源以零起始整数 `service_resolution_index` 引用请求顶层 `service_resolutions` 中的一份 `AuthenticatedServiceResolution`。无引用 MUST 省略表。最多两个备份来源和一个生产者，表长不超过三。按首次使用顺序连续编号，拒绝未用、越界、重复或乱序项。独立解析每项原生历史得到确切 `(service_id, version_id)`，同键只允许一份。版本不同不得合并，无法确定版本则拒绝。每个引用仍须分别核对所需服务、角色、签名时点、历史授权和原签。若一份材料不能同时证明所有引用，拒绝整批。独立的继任者、MLS 领取、复制及历史离线证据保留完整自包含材料。
@@ -470,7 +473,7 @@ MLS private bytes 保持端到端加密；Station 只处理公开 transition 和
 - `schema_violation`：closed schema、canonical encoding 或 typed ID 失败。
 - 目标不是验证后的 current authority：使用已登记的 authority bundle 验证失败面，不输出未登记的顶层码。
 - self 提交与 peer authority_forward 先认证、核披露资格并恢复已接纳原件。首次接纳同锁比较，权威依据不可得返回 `revision_unavailable`。已知 position、前驱、expected_commit_id、expected_state_digest、audience revision 或精确 Reaction 引用不匹配统一返回 `409 failed_precondition`，保留领域 reason_code，零写入。调用方重读获权前态后构造并重签新 Event。复制已提交事实不再执行首次准入。
-- `revision_stale` 仅用于副本未追平显式读取屏障。`cas_conflict` 仅用于按操作登记的私有 CAS（账号私有资料、推送安装和 Agent 请求结算），共享流不得借此披露 current_entry。
+- `revision_stale` 仅用于副本未追平显式读取屏障。`cas_conflict` 仅用于按操作登记的私有 CAS（账号私有资料、推送安装和 Agent 请求结算），共享流不得借此披露 current_entry。先验当前身份和披露资格。推送注册及注销仅按各自安装冲突合同返回修订，actor_private_events 按原 kind 及可见条目返回对应扩展。dismiss 仅向有权本人返回 account_data_key、current_revision 和当前整键 current_entry。self 与 peer 的 Agent 结算发生槽位 CAS 冲突且未能确认可返回终态时，只返回 409 cas_conflict 基础 Problem，禁带账号、修订、工作流和决定。不得自动重提，先按原授权精确回读。已有可返回终态仍按结算成功处理。
 - `epoch_mismatch`：发送请求冻结的 MLS epoch／group-state／key-access revision 与已就绪的 current group 不符。
 - `duplicate_conflict`：相同幂等身份或内容 ID 对应不同 canonical bytes。
 - `temporarily_unavailable`：可安全 exact retry，且未产生 Commit。
@@ -665,6 +668,7 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.gate.account.session_grant.command.issue.v1` | `POST /_arkret/gate/account/session-grants` | - | - | request_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/SessionGrantRequestBody; response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/SessionGrantResponseBody |
 | `ak.gate.account.session_grant.command.refresh.v1` | `POST /_arkret/gate/account/session-grants/refresh` | - | - | request_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/SessionGrantRefreshRequestBody; response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/SessionGrantResponseBody |
 | `ak.gate.account.session_grant.command.revoke.v1` | `POST /_arkret/gate/account/session-grants/revoke` | - | - | request_schema_ref=schemas/account-operations.schema.json#/$defs/session_revoke_request_body; response_schema_ref=schemas/account-operations.schema.json#/$defs/session_revoke_response_body |
+| `ak.gate.station.endpoint_reconfirmation.command.exchange.v1` | `POST /_arkret/gate/station/endpoint-reconfirmations/exchange` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_exchange_request_body; response_schema_ref=schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_response_body |
 | `ak.open.device_pairing.read.resolve.v1` | `POST /_arkret/open/device-pairings/resolve` | - | - | request_schema_ref=schemas/device-pairing.schema.json#/$defs/device_pairing_resolve_request_body; response_schema_ref=schemas/device-pairing.schema.json#/$defs/device_pairing_resolve_response_body |
 | `ak.open.device_pairing.read.status.v1` | `POST /_arkret/open/device-pairings/status` | - | - | request_schema_ref=schemas/device-pairing.schema.json#/$defs/device_pairing_status_request_body; response_schema_ref=schemas/device-pairing.schema.json#/$defs/device_pairing_status_response_body |
 | `ak.open.invite_locator.read.resolve.v1` | `POST /_arkret/open/invite-locators/resolve` | - | - | request_schema_ref=schemas/principal-locator.schema.json#/$defs/principal_locator_resolve_request_body; response_schema_ref=schemas/principal-locator.schema.json |
@@ -770,7 +774,6 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 | `ak.self.device_messages.command.send.v1` | `POST /_arkret/self/device-messages` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/DeviceMessagesSendRequestBody; response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/DeviceMessagesSendResponseBody |
 | `ak.self.device_messages.read.list.v1` | `GET /_arkret/self/device-messages` | - | `cursor` (query), `limit` (query) | response_schema_ref=schemas/service-operation-dtos.schema.json#/$defs/DeviceMessagesGetResponseBody |
 | `ak.self.direct_conversation.read.resolve.v1` | `POST /_arkret/self/direct-conversations/resolve` | - | - | request_schema_ref=schemas/direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_request_body; response_schema_ref=schemas/direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_response_body |
-| `ak.self.endpoint_reconfirmation.command.exchange.v1` | `POST /_arkret/self/endpoint-reconfirmations/exchange` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_exchange_request_body; response_schema_ref=schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_response_body |
 | `ak.self.endpoint_reconfirmation.command.register.v1` | `POST /_arkret/self/endpoint-reconfirmations/register` | `Idempotency-Key` (header) | - | request_schema_ref=schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_register_request_body; response_schema_ref=schemas/endpoint-auth-bundle.schema.json#/$defs/endpoint_reconfirmation_response_body |
 | `ak.self.events.command.submit.v1` | `POST /_arkret/self/events` | - | `Idempotency-Key` (header) | request_schema_ref=schemas/authority-commit-operations.schema.json#/$defs/self_submit_request_body; response_schema_ref=schemas/authority-commit-operations.schema.json#/$defs/self_submit_response_body |
 | `ak.self.identity.resolution_audit.read.list.v1` | `POST /_arkret/self/identity/resolution-audits/list` | - | - | request_schema_ref=schemas/identity-resolution.schema.json#/$defs/principal_resolution_audit_request_body; response_schema_ref=schemas/identity-resolution.schema.json#/$defs/principal_resolution_audit_evidence |
@@ -827,3 +830,8 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
 <!-- END GENERATED OPERATION FIELD TABLE -->
 
 本节本地 authoring 的具名向量：`ak.vector.message.local_authoring.v1`，见正式 vector registry。
+
+**跨时钟判定（normative）** 依[时钟注册表](../../artifacts/registry/contract-registry.json)按场景执行。寿命、重放缓存、传播期限和实际生效窗口独立，偏差不得延长有效期。
+
+- `created`（http_signature）使用 `ak.time_tolerance.http_signature.v1`。
+- `iat`（dpop）使用 `ak.time_tolerance.dpop.v1`。

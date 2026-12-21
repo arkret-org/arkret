@@ -10,7 +10,11 @@ from datetime import datetime
 from functools import cache
 from pathlib import Path
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+if __package__ in (None, ""):
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from tools.generators.lib.native_proof import Ed25519PublicKey
 
 from tools.generators.lib.content_history import unb64
 from tools.generators.lib.transcript import canonical, context_preimage, preimage
@@ -214,6 +218,8 @@ def check_context(event, cut):
                 and context["group_state_event_id"] == cut["encryption_group"], "encryption group")
         if kind == "ak.rsvp.set":
             require(cut["schedule"] == p["entry"]["schedule_basis_event_ids"], "schedule basis")
+    if kind == "ak.message.revise":
+        require(p["creation_context"] == cut["creation_context"], "creation context")
     if kind in ("ak.message.revise", "ak.message.redact"):
         require(actor == cut["author"] and not cut["redacted"], "own live message")
     if kind in ("ak.sidecar.solo.begin", "ak.sidecar.audience.confirm"):

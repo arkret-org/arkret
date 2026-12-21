@@ -118,7 +118,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
 
     def test_member_envelope_binding_survives_transport_and_requires_original_proof(self):
         from cryptography.exceptions import InvalidSignature
-        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        from tools.generators.lib.native_proof import Ed25519PublicKey
 
         vector = fixture('mls-roster-authority')
         signed_again = vector['resigned_member_events']
@@ -207,7 +207,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
                 data = b'ak.realm_invite_link.accept_proof.v1\n' + jcs(binding)
                 self.assertNotIn('transcript_digest', payload['link_proof'])
                 raw_key = fixture('realm-invite-link-proof-kat')['public_key']
-                from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+                from tools.generators.lib.native_proof import Ed25519PublicKey
                 Ed25519PublicKey.from_public_bytes(base64.urlsafe_b64decode(raw_key+'==')).verify(
                     base64.urlsafe_b64decode(payload['link_proof']['signature']+'=='), data)
             self.assertNotIn('claim_attestation', commitment)
@@ -243,7 +243,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         self.assertEqual(proof['request_digest'], 'sha256:' + hashlib.sha256(jcs(request)).hexdigest())
         reservation = request['relationship_basis']['reservation']
         target = reservation['target']
-        self.assertEqual(request['device_keys'], [dict(account_id=target['actor_id']['account_id'],
+        self.assertEqual(request['device_key_selectors'], [dict(account_id=target['actor_id']['account_id'],
                                                        device_ids=[target['endpoint']['device_id']])])
         self.assertEqual(request['requester_account_id']['station_id'], reservation['issuer_station_id'])
         self.assertEqual(proof['issuer_station_id'], target['actor_id']['account_id']['station_id'])
@@ -252,7 +252,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
                                          'ak.mls_join_reservation.v1\n'))
         altered = dict(request, request_id=request['request_id'][:-1] + '9')
         self.assertNotEqual(proof['request_digest'], 'sha256:' + hashlib.sha256(jcs(altered)).hexdigest())
-        for bad in [dict(request, purpose='call_media'), dict(request, device_keys=request['device_keys'] * 2)]:
+        for bad in [dict(request, purpose='call_media'), dict(request, device_key_selectors=request['device_key_selectors'] * 2)]:
             self.assertFalse(accepts('request', bad))
         self.assertFalse(accepts('response', dict(response, failures=[])))
         self.assertFalse(verify_signature(dict(proof, checked_at=reservation['expires_at']), key,

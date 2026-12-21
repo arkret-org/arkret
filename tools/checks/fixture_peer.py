@@ -63,12 +63,37 @@ def direct(a):
     return "four_consecutive_commits_without_second_finality"
 
 
+def atomic_retry(a):
+    from uuid import UUID
+
+    key = a.get("key")
+    kind = a["kind"]
+    required = kind in {"mls", "direct", "bootstrap"}
+    if kind == "bootstrap" and a["surface"] != "self":
+        return "rejected_zero_writes"
+    if required != bool(key) or not a.get("authorized", True):
+        return "rejected_zero_writes"
+    if required:
+        try:
+            if UUID(key).version != 7 or str(UUID(key)) != key:
+                return "rejected_zero_writes"
+        except ValueError:
+            return "rejected_zero_writes"
+        if key != a.get("signed_key") or a.get("original_key", key) != key:
+            return "rejected_zero_writes"
+    if a.get("saved") is not None:
+        return "original_outcome_no_second_write" if a["saved"] == a["body"] else "duplicate_conflict_zero_writes"
+    return "accepted_once"
+
+
 def outcome(branch, a):
     if branch == "committed_replication":
         return replication(a)
     if branch == "direct_conversation_founding":
         return direct(a)
     if branch == "authority_forward":
+        if "surface" in a:
+            return atomic_retry(a)
         if a.get("local", "governor") != "governor":
             return "rejected_zero_writes"
         if "saved" in a:
@@ -85,7 +110,7 @@ def outcome(branch, a):
             return "schema_rejected"
         return "creation_required_with_next_founding_input_only"
     if branch == "membership_compensation":
-        if not a.get("timeout", True) or not a.get("commit", True):
+        if a.get("branch", "internal") not in ("peer", "internal") or not a.get("timeout", True) or not a.get("commit", True):
             return "schema_rejected_zero_writes"
         if a.get("replay"):
             return "original_outcome_no_second_write"

@@ -27,7 +27,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tools.artifact_lint.fixtures import base58btc_encode  # noqa: E402
-from tools.generators.regenerate_crypto_signature_fixture import b64u, refresh_jws_input  # noqa: E402
+from tools.generators.regenerate_crypto_signature_fixture import b64u  # noqa: E402
 from tools.generators.regenerate_detached_object_signature_kat import KEY_A_SEED, jcs  # noqa: E402
 
 FIXTURE = ROOT / "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json"
@@ -70,12 +70,8 @@ def pub_b64u(seed: bytes) -> str:
     return b64u(raw)
 
 
-def sign_detached_jws(seed: bytes, message: bytes) -> str:
-    v = {"protected_header": {"alg": "Ed25519"}}
-    signing_input = refresh_jws_input(v, message)
-    header = signing_input.decode("ascii").split(".")[0]
-    sig = b64u(Ed25519PrivateKey.from_private_bytes(seed).sign(signing_input))
-    return f"{header}..{sig}"
+def sign_raw(seed: bytes, message: bytes) -> str:
+    return b64u(Ed25519PrivateKey.from_private_bytes(seed).sign(message))
 
 
 def make_event_id(unsigned_event: dict) -> str:
@@ -153,12 +149,12 @@ def sign_state_attestation(state: dict, station_seed: bytes, issued_at: str, exp
         "state_digest": state_digest,
         "issued_at": issued_at,
         "expires_at": expires_at,
-        "proof": {"jws": ""},
+        "proof": {"signature": ""},
     }
     unsigned = copy.deepcopy(att)
-    del unsigned["proof"]["jws"]
+    del unsigned["proof"]
     sig_input = b"ak.agent_authority_state_evidence.v1\n" + jcs(unsigned)
-    att["proof"]["jws"] = sign_detached_jws(station_seed, sig_input)
+    att["proof"]["signature"] = sign_raw(station_seed, sig_input)
     return {
         "schema": "ak.schema.agent_authority_state_evidence.v1",
         "state": state,
@@ -201,7 +197,7 @@ def signed_producer(evidence: dict) -> dict:
     }
     gate["basis_digest"] = sha256_jcs({"principal_id": CONTROLLER_CORE, "accepted_id": STATION_CORE,
                                        "status": gate["status"], "basis": gate["basis"]})
-    gate["proof"]["jws"] = sign_detached_jws(STATION_SEED, b"ak.controller_account_gate.v1\n" + jcs(gate))
+    gate["proof"]["signature"] = sign_raw(STATION_SEED, b"ak.controller_account_gate.v1\n" + jcs({k: v for k, v in gate.items() if k != "proof"}))
     signer = {
         "signer_kind": "agent", "subject_id": AGENT_CORE, "verification_method": method,
         "public_key_jwk": {"kty": "OKP", "crv": "Ed25519", "x": authorization["public_key"]["key"]},

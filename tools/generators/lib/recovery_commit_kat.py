@@ -166,7 +166,7 @@ def verify_event(event, public):
 
 
 def admit(receipt, qualified, ledger):
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    from tools.generators.lib.native_proof import Ed25519PublicKey
     if not qualified['current_reader_authorized'] or qualified['account_id'] != receipt['account_id']:
         raise ValueError('current_exact_result_reader')
     key = (jcs(receipt['account_id']), receipt['transaction_id'])
@@ -257,7 +257,7 @@ def make_completion_request(receipt, now=T):
 
 
 def issue_completion(request, completion, qualified, ledger):
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+    from tools.generators.lib.native_proof import Ed25519PublicKey
     if set(request) != {'transaction_id', 'receipt_digest', 'initial_session', 'accepted_device_possession_proof'}:
         raise ValueError('completion_request_shape')
     receipt = qualified['fetched_receipt']

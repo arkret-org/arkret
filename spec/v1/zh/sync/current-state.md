@@ -136,9 +136,9 @@ self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义�
 - `member_identity_updates`：在 Realm 内以 `(member_actor_id, segment)` 选择 append-only update assertion set；
   `replaces[]` 是读侧 effective-set fold，坏 replacement edge 不得删除被引用 Event；可选
   `expected_state_digest` 对该 fold 的前态作 CAS（摘要输入见本节下文）；
-- self 与 peer 的单条精确读支持 `{kind: "message_revision", message_id}`。只在目标与当前承载事件均可披露时返回 present，同时在响应外层返回同切面 `carrier_event_ref`，核对其流、位置与 commit_id 和当前修订一致。取原件按此引用的 event_id 调用 committed_event.resource.get，H 缺失时向 G 按同一披露门补取。取件重新验证授权、下界与撤回。解密须使用该修订的完整外层 Event 构造 AAD，不得替换成创建事件。仅最新修订在下界内时不得补发下界前的创建原件。未知、失权、撤回或低于下界均返回 not_found，禁止返回 never_written。此内容行不进入状态快照。
+- self 与 peer 的单条精确读支持 `{kind: "message_revision", message_id}`。只在目标与当前承载事件均可披露时返回 present，同时在响应外层返回同切面 `carrier_event_ref`，核对其流、位置与 commit_id 和当前修订一致。取原件按此引用的 event_id 调用 committed_event.resource.get，H 缺失时向 G 按同一披露门补取。取件重新验证授权、下界与撤回。解密须使用该修订的完整外层 Event 构造 AAD，不得替换成创建事件。仅最新修订在下界内时不得补发下界前的创建原件。未知、失权、撤回或低于下界均返回 not_found，禁止返回 never_written。此内容行不进入状态快照。同切面先按原创建事实核身份、流和作用域，再核当前成员或代理权限、保留、撤回、历史窗口和实际最新载体，禁止回退旧修订。创建早于下界而最新改写恰在或晚于下界时，只要目标、创建头和载体可读即返回该改写。历史窗口按自身获准切面，禁止跨流比较位置或继承旧授权。扫描与精确读共用[改写创建信息](../models/content-types.md)。
 - `message_revision`：以 MessageId 选择 create / revise chain 的当前 accepted carrier；create 的 id
-  由 EventId 重类型，revise 明示同一 `message_id`。物化 Message 联合读取 creation history、当前 carrier
+  由 EventId 重类型，revise 明示同一 `message_id`。物化 Message 联合读取已验创建事实（可由改写的 creation_context 证明）、当前 carrier
   与独立的 `object_redaction`，不得把 redaction 伪装成 revision payload；
 - `realm_organization`：在 Realm 内以 `(organization_id, relationship)` 选择最新完整组织关系 statement；
   `statement_id` 只承载审计/替换链，Realm-side 与 Organization-side 两层授权均在置换前验证；

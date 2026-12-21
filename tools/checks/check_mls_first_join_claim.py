@@ -351,11 +351,16 @@ class PostJoinAllocationTests(unittest.TestCase):
 
     def test_native_compensation_first_admission(self):
         v = self.vector
-        forward = v['compensation_forward']
-        unit = forward['atomic_submission']
+        unit = v['internal_compensation']
+        forward = dict(submission_kind='authority_forward', atomic_submission=unit)
         evidence = unit['membership_compensation_evidence']
         catalog = 'authority-commit-operations'
-        self.assertTrue(self.accepts(catalog, 'peer_submit_request_body', forward))
+        self.assertTrue(self.accepts(catalog, 'membership_compensation_unit_submission', unit))
+        self.assertFalse(self.accepts(catalog, 'self_submit_request_body', unit))
+        self.assertFalse(self.accepts(catalog, 'peer_submit_request_body', forward))
+        self.assertFalse(self.accepts(catalog, 'self_submit_request_body', unit['event_submission']))
+        self.assertFalse(self.accepts(catalog, 'peer_submit_request_body',
+                                     dict(submission_kind='authority_forward', event_submission=unit['event_submission'])))
         self.assertFalse(self.accepts(catalog, 'peer_submit_request_body',
                                      dict(submission_kind='registered_atomic_unit', unit=unit)))
         self.assertFalse(self.accepts(catalog, 'peer_submit_request_body',
@@ -385,13 +390,13 @@ class PostJoinAllocationTests(unittest.TestCase):
 
     def test_private_opening_and_governor_signed_replica(self):
         from cryptography.exceptions import InvalidSignature
-        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        from tools.generators.lib.native_proof import Ed25519PublicKey
         from tools.generators.lib.recovery_commit_kat import typed
         data = fixture('mls-roster-authority')
         case = data['compensation_replica']
         replica = case['replica']
         item = replica['committed_event']
-        unit = self.vector['compensation_forward']['atomic_submission']
+        unit = self.vector['internal_compensation']
         event = unit['event_submission']['event']
         fact = item['producer_signer_fact']
         commit = item['source_commit']
@@ -477,7 +482,7 @@ class PostJoinAllocationTests(unittest.TestCase):
 
     def test_current_agent_and_mixed_signer_wire(self):
         # Schema vectors only. Runtime consumers independently verify the certificate chain.
-        pair = fixture('mls-roster-authority')['compensation_replica']['client_results']['account_device']
+        pair = fixture('mls-roster-authority')['ordinary_account_history']
         historical, = pair['request']['queries']
         answer, = pair['response']['resolutions']
         device = {k: v for k, v in historical.items() if k != 'committed_event_ref'}
@@ -509,13 +514,12 @@ class PostJoinAllocationTests(unittest.TestCase):
                                           dict(response, resolutions=[missing, wrong, native, answer, missing])))
 
     def test_compensation_client_resolutions(self):
-        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        from tools.generators.lib.native_proof import Ed25519PublicKey
         from tools.generators.lib.recovery_commit_kat import typed
         case = fixture('mls-roster-authority')['compensation_replica']
         cases = case['client_results']
         decode = lambda value: base64.urlsafe_b64decode(value + '==')
-        for kind, item in [('account_device', cases['device_committed_event']),
-                           ('service', case['replica']['committed_event'])]:
+        for kind, item in [('service', case['replica']['committed_event'])]:
             with self.subTest(kind=kind):
                 request, response = cases[kind]['request'], cases[kind]['response']
                 self.assertTrue(self.accepts('signer-key-operations', 'query_request_body', request))
@@ -529,8 +533,7 @@ class PostJoinAllocationTests(unittest.TestCase):
                 defn = 'compensation_' + kind + '_signer_key_resolution'
                 projection = answer
                 self.assertTrue(self.accepts('signer-key-operations', defn, projection))
-                other = 'service' if kind == 'account_device' else 'account_device'
-                self.assertFalse(self.accepts('signer-key-operations', defn, cases[other]['response']['resolutions'][0]))
+                self.assertFalse(self.accepts('signer-key-operations', defn, dict(answer, endpoint_bundle_id='private')))
                 for field in ('nonce', 'join_commit_id', 'delegation', 'terminal_certificate'):
                     self.assertFalse(self.accepts('signer-key-operations', defn, dict(projection, **{field: 'private'})))
                 c = item['source_commit']
@@ -540,18 +543,13 @@ class PostJoinAllocationTests(unittest.TestCase):
                 self.assertEqual(event['executed_by'], sel['actor'])
                 ex = dict(event_id=event['event_id'], actor=sel['actor'],
                           verification_method=sel['verification_method'], accepted_at=answer['accepted_at'])
-                if kind == 'account_device':
-                    ex.update(device_id=sel['device_id'], key=answer['key'], endpoint_bundle_id=answer['endpoint_bundle_id'])
-                    self.assertLess(ex['accepted_at'], c['committed_at'])
-                else:
-                    ex.update(answer['key'])
-                    self.assertEqual(ex['accepted_at'], c['committed_at'])
+                ex.update(answer['key'])
+                self.assertEqual(ex['accepted_at'], c['committed_at'])
                 fact = dict(compensation_basis_digest=answer['compensation_basis_digest'], executor_signer_fact=ex)
                 self.assertEqual(c['producer_signer_fact_digest'], digest(fact))
                 self.assertNotEqual(c['producer_signer_fact_digest'], digest(ex))
-                if kind == 'account_device':
-                    wrong = dict(fact, executor_signer_fact=dict(ex, accepted_at=c['committed_at']))
-                    self.assertNotEqual(c['producer_signer_fact_digest'], digest(wrong))
+                wrong = dict(fact, executor_signer_fact=dict(ex, accepted_at=0))
+                self.assertNotEqual(c['producer_signer_fact_digest'], digest(wrong))
                 public = Ed25519PublicKey.from_public_bytes(decode(answer['key']['public_key_base64url']))
                 proof = event['producer_proof']
                 content = {k:v for k,v in event.items() if k not in ('event_id','producer_proof')}

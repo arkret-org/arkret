@@ -24,6 +24,10 @@ Arkret 的 `message` 标准对象、Strand Description、Strand synthesis / disc
 
 ### 2.1 Content 是结构化的，不是裸字符串
 
+**改写创建信息（normative）**。所有明文、密文改写在 message_id 后必带闭合 creation_context，依次为原 strand_id（仅 effective_scope 含 realm_id 时必带，其余禁带）、完整 created_by 与原 created_at。作者从已验创建或已核实改写取值，不得用改写时间替代。不得附旧正文、附件、回复、密钥或其他创建负载。该头按完整 payload 一并纳入原签、事件 ID、Commit、摘要和字节预算，使用实际改写事件的加密上下文，禁止按收件人改写。
+
+治理站按作用域和 message_id 查原创建，逐字段比对并核作者权限、Strand 状态、轨道及撤回，缺证或冲突拒绝。接收站从尾流或精确读首次获得改写时，核原签、Commit、流、消息、作者和该位置可验前态。有原创建或已验头须逐项比对，否则依治理站已验接纳证明创建比对，以改写物化当前行和 Message，不能视作新建或声称独立验过原创建。缺前态或证明须暂停安装并补证。头有任何字段不可披露时扫描走不可披露分支，精确读返回 not_found，禁止展示关联或补建不可见关系。
+
 Message 的 `content` 字段、`ak.message.create` / `ak.message.revise` Event Envelope 的 `payload.content` 或 `payload.encrypted_content` 字段、Strand Description 的顶层 `content` / `encrypted_content`、Strand synthesis track 的 `tracks.synthesis.content` / `tracks.synthesis.encrypted_content` MUST 使用本规范定义的结构化 JSON 格式或其 canonical encrypted envelope，而非依赖客户端猜测渲染方式。
 
 ### 2.2 单一 Content Block 架构

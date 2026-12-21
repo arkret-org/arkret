@@ -12,7 +12,7 @@ from functools import lru_cache
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from tools.generators.lib.native_proof import Ed25519PublicKey
 
 from .core import ARTIFACTS, Lint, load_json
 from tools.generators.lib.call_recording_codec import b64u, open_recording, run_codec_case, seal, unb64u

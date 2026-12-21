@@ -39,7 +39,7 @@ def mutations(event, cut):
             yield field, dict(cut, source=dict(cut["source"], **{field: value}))
     for field, value in {
         "controller_method": "other", "service_document": {}, "registration_ref": "other", "live_invite": True,
-        "encryption_group": "other", "encryption_epoch": "-1", "schedule": [], "author": {}, "redacted": True,
+        "encryption_group": "other", "encryption_epoch": "-1", "schedule": [], "author": {}, "redacted": True, "creation_context": {},
         "audience_revision": "-1", "context": {}, "context_revision": -1, "participant_digest": "stale",
         "pcr_cut": {}, "policy_revision": -1, "allocated_pcr": "other", "foci": [], "call_ended": True,
         "open_call": True, "tombstoned": True, "board_lists": [], "registration_epoch": "different",

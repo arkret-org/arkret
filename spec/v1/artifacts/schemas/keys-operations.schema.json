@@ -490,10 +490,10 @@
     "keys_query_request_body": {
       "type": "object",
       "required": [
-        "device_keys"
+        "device_key_selectors"
       ],
       "properties": {
-        "device_keys": {
+        "device_key_selectors": {
           "$ref": "#/$defs/query_account_device_selectors"
         },
         "timeout_ms": {
@@ -630,7 +630,7 @@
         "request_id",
         "purpose",
         "relationship_basis",
-        "device_keys"
+        "device_key_selectors"
       ],
       "properties": {
         "request_id": {
@@ -651,7 +651,7 @@
         "relationship_basis": {
           "$ref": "#/$defs/peer_keys_relationship_basis"
         },
-        "device_keys": {
+        "device_key_selectors": {
           "$ref": "#/$defs/query_account_device_selectors",
           "description": "Targets for this destination only: every account_id.station_id MUST equal the authenticated Destination-Service-ID."
         },
@@ -745,7 +745,7 @@
                   "kind"
                 ]
               },
-              "device_keys": {
+              "device_key_selectors": {
                 "minItems": 1,
                 "maxItems": 1,
                 "items": {
@@ -791,7 +791,7 @@
               "purpose": {
                 "const": "mls_group_admission"
               },
-              "device_keys": {
+              "device_key_selectors": {
                 "minItems": 1,
                 "maxItems": 1,
                 "items": {

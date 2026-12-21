@@ -37,7 +37,7 @@ Snapshot 不授予写权限、不交付 MLS 私钥，也不替代当前授权、
 Realm 目录页和加入引导只列同一 Realm 的业务流与获准控制流。独立 Sidecar 的快照仅列自身，不能混入 Realm 的流头、历史下界或恢复资格。
 
 `visible_stream_heads[]` 对该快照范围内接收者获准读取的每条流分别记录 `stream_ref`、
-`stream_position` 与 `stream_commit_id`。不同 stream 的 position 不能比较，也不能由数组顺序推导总序。
+`stream_position` 与 `stream_commit_id`。验证方 MUST 对照同一签名切面下该类型的已登记且可见集合逐一比对，拒绝重复流、缺项、越权控制流、跨项目混入及私人多流。不同 stream 的 position 不能比较，也不能由数组顺序推导总序。
 
 普通 joiner 的 snapshot 只列出其当前可见 stream；因此它只能验证这些 stream 的连续性，不能证明隐藏
 Sidecar 不存在。planned authority handoff 使用单独的私有 full-stream-head manifest，不能从公开
@@ -64,7 +64,7 @@ reference-disclosure 要求。无权、未知或不可证明可披露的 endpoin
 写入 canonical `entries[]`。重取旧 Snapshot 时也必须重新执行同一披露判定。
 
 **状态与内容分离**。唯一内容族 `message_revision` 禁止进入任何页。G 和 H 继续维护该行，聊天历史以逐流扫描和单条精确读恢复。状态安装不得推进历史扫描或已下载水位。撤回可单独下发 object_redaction。其余状态按成员、scope 与各族附加门披露，状态来源修订可早于历史下界。
-`message_reactions` 还 MUST 满足目标 Message 当前可读且未撤回；不得利用该状态行绕过目标的 history floor、scope 或 redaction，亦不得披露受限 opaque tag 计数。
+`message_reactions` 还 MUST 满足目标 Message 当前可读且未撤回；不得利用该状态行绕过目标的 history floor、scope 或 redaction，亦不得披露受限 opaque tag 计数。按[最新载体及目标双重可读规则](../sync/current-state.md)判断。可读时获准活跃聚合的来源修订可早于下界，不附旧负载、原件或密钥。客户端先验清单、页、来源与目标，正文获准显示前不得展示关联。按原键移除，撤回、失权或过期即停显并清理可见关联。安装不推进历史水位。
 重取时逐页重验当前可披露范围，任一已承诺行不再可见则拒绝整次读取。
 承担归约职责的 Station 从 snapshot 边界之后的逐 stream tail 继续运行同一 typed reducer；普通客户端安装可信完整 typed current rows 与原子 checkpoint，再连续承接可信 current 更新，不新增领域归约职责。不得用 generic patch、
 current state merge 或 wall-clock last-write-wins 修补差异。`entries: []` 仅在该 cut

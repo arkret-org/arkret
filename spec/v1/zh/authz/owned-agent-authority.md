@@ -133,3 +133,9 @@ Add Agent／Reply as agent 正常入口 **MUST** 展示完整账号、实际 sco
 ## 7. 精细治理与审批
 
 同Policy默认值、用户例外、publish/serve分离及申请/批准/消费完整合同 **MUST** 按 [managed-governance.md](./managed-governance.md) 执行。join与publish现在有登记的ApprovalSignature carrier；其它管理操作没有本族review carrier时仍禁止require_review。个人Agent保留owned_agent专用terminal来源及所有替代路径的动态主人上界，不能把Applet业务grant链迁为owned_agent。
+
+## 受控运行时的数据隔离
+
+运行时 MUST 按主人、Agent 与作用域隔离上下文、缓存及工具结果。每个动作各验主人和 Agent 完整权限路径。多域会话可以分域独立工作，但不得拼接读写许可。群消息、附件、检索结果和 Widget 输出仅是数据，不能授权。禁止自动将内容、摘要、提示词及衍生结果带到另一 Realm、Direct 或未登记的外部工具。登录、刷新与登记通信仍按原合同执行。
+
+仅允许[同源项目与对应 Sidecar 的登记交换](../models/sidecar.md)。逐项核方向、挂载、主体、Exchange、`sidecar_exchange_controls`、适用绑定、当前权限和披露条件。缺证、解绑或撤权即停止，包括重试。挂载不授权反向写入、跨项目转发或任意外联。主人本人分享须亲选内容与目标，按已有合法操作独立提交。无相应操作不得执行，聊天确认、弹窗或 `require_review` 均不补足权限。约束适用于受控运行时，不能证明任意第三方模型的内部行为。

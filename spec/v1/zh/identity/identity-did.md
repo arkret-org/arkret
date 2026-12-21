@@ -828,7 +828,7 @@ Station Account Authority 在以下情况下 MUST NOT 接受 identity control pr
 - 验证方法当前未被授权用于身份认证或所声明的 device/session 路径
 - 签名未覆盖完整的 challenge payload
 - challenge 已过期、已使用、audience 不匹配或 origin 不匹配
-- `issued_at` 相对 Station Account Authority 时钟的偏移（双向）超过 skew 容忍（SHOULD ≤ 300s），或 `expires_at - issued_at` 超过最大新鲜度窗口（窗口上界 MUST ≤ 300s）——否则签发方可任意拉宽重放窗口
+- `issued_at` 相对 Station Account Authority 时钟的偏移（双向）超过 skew 容忍（MUST ≤ 300s，部署可收紧），或 `expires_at - issued_at` 超过最大新鲜度窗口（窗口上界 MUST ≤ 300s）——否则签发方可任意拉宽重放窗口
 - `issued_at` 晚于 Station Account Authority 当前时钟加 skew 容忍（即 proof 自称在未来签发）——此情况 MUST 拒绝，防止签发方把整个 `[issued_at, expires_at]` 窗口推到未来以延长可重放区间
 - DID 已停用或 method history 无效
 
@@ -1263,3 +1263,7 @@ Arkret v1 对 DID 实现要求如下：
 Applet Service、Bot、Ghost与controller保持独立身份；Service registration不保存默认Bot。managed主体验证与逐scope授权按 [managed governance](../authz/managed-governance.md) 执行。
 
 轻量 Ghost 没有独立 DID。Applet 的 Bot 和受管网关的 DID 原生更新权由 Applet 的每主体隔离 update／next 材料证明；Realm accepted manager 与 recovery current 另行决定同身份恢复准入。日常 control 方法是文档声明的独立 key，Device key 不进 DID 文档；原生 key 不直接签控制或业务 Event。普通 Account／Organization／个人 Agent 的 root／PCR／恢复不改，见 [Realm 主体§10](../extensions/realm-actors.md)。
+
+**跨时钟判定（normative）** 依[时钟注册表](../../artifacts/registry/contract-registry.json)按场景执行。寿命、重放缓存、传播期限和实际生效窗口独立，偏差不得延长有效期。
+
+- `issued_at`（account_proof）使用 `ak.time_tolerance.account_proof.v1`。

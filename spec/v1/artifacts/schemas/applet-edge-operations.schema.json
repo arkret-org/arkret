@@ -623,7 +623,7 @@
         },
         "producer_device_evidence": {
           "$ref": "./account-device-signer-evidence.schema.json",
-          "description": "Required exactly when the original actual producer is an Account whose proof verification_method fragment is an ak:device: id; forbidden otherwise. The immutable complete origin Station evidence is retained at original admission and its attestation/native Service history and original Event JWS are verified at the covering Commit committed_at, never receiver current time. It conveys no PCR log, current device authority, new read right or SessionGrant."
+          "description": "Required exactly when the original actual producer is an Account whose proof verification_method fragment is an ak:device: id; forbidden otherwise. The immutable complete origin Station evidence is retained at original admission and its attestation/native Service history and original Event signature are verified at the covering Commit committed_at, never receiver current time. It conveys no PCR log, current device authority, new read right or SessionGrant."
         },
         "producer_signer_fact": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/realm_device_historical_signer_fact"

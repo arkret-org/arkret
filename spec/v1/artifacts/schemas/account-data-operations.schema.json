@@ -558,6 +558,22 @@
         }
       ],
       "x-arkret-name-role": "response_body"
+    },
+    "station_cas_entry_dismiss_conflict_response_body": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/actor_private_submit_conflict_response_body/oneOf/0"
+        }
+      ],
+      "x-arkret-name-role": "response_body",
+      "required": [
+        "current_entry"
+      ],
+      "properties": {
+        "account_data_key": {
+          "$ref": "#/$defs/station_cas_entry_dismiss_request_body/properties/account_data_key"
+        }
+      }
     }
   }
 }

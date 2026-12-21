@@ -465,9 +465,6 @@
                 "$ref": "#/$defs/historical_realm_device_signer_key_resolution"
               },
               {
-                "$ref": "#/$defs/compensation_account_device_signer_key_resolution"
-              },
-              {
                 "$ref": "#/$defs/compensation_service_signer_key_resolution"
               }
             ]
@@ -792,42 +789,6 @@
           }
         }
       }
-    },
-    "compensation_account_device_signer_key_resolution": {
-      "type": "object",
-      "required": [
-        "status",
-        "key",
-        "accepted_at",
-        "compensation_basis_digest",
-        "principal_kind",
-        "endpoint_bundle_id"
-      ],
-      "properties": {
-        "status": {
-          "$ref": "#/$defs/historical_account_device_signer_key_resolution/properties/status"
-        },
-        "key": {
-          "$ref": "#/$defs/query_signing_key"
-        },
-        "accepted_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp",
-          "description": "Effective time of the referenced historical authorization fact; not an Event arrival or permanent-history acceptance timestamp."
-        },
-        "compensation_basis_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "principal_kind": {
-          "const": "compensation_account_device"
-        },
-        "endpoint_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-max-canonical-bytes": 16384,
-      "x-arkret-name-role": "key_resolution",
-      "description": "Resolve the committed endpoint bundle independently. Reject missing authorization or key mismatch before using the projection."
     },
     "compensation_service_signer_key_resolution": {
       "type": "object",

@@ -15,17 +15,15 @@
     }
   ],
   "$defs": {
-    "detached_jws": {
+    "attestation_proof": {
       "type": "object",
-      "description": "Local detached signature leaf of this file. The signing bytes are the registered domain separation label, a newline, then the JCS bytes of the enclosing object with this member jws removed; kind stays covered like every other closed member.",
+      "description": "Raw Ed25519 over UTF8(domain + LF) followed by the canonical enclosing object without proof.",
       "required": [
-        "jws"
+        "signature"
       ],
       "properties": {
-        "jws": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]+\\.\\.[A-Za-z0-9_-]+$",
-          "description": "Compact detached JWS. Its verification method is the enclosing object verification_method, resolved through the published DID document of the signer at the signing instant."
+        "signature": {
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
         }
       },
       "additionalProperties": false
@@ -135,7 +133,7 @@
           "description": "Positive validity window bound: expires_at is strictly after issued_at and at most 300 seconds after it."
         },
         "proof": {
-          "$ref": "#/$defs/detached_jws"
+          "$ref": "#/$defs/attestation_proof"
         }
       },
       "additionalProperties": false,
@@ -502,7 +500,7 @@
           "description": "Strictly after issued_at and at most 300 seconds after it."
         },
         "proof": {
-          "$ref": "#/$defs/detached_jws"
+          "$ref": "#/$defs/attestation_proof"
         }
       },
       "additionalProperties": false,

@@ -95,7 +95,7 @@ Profile 分两类（分类口径以 [`conformance-profiles.json`](../../artifact
 ### 4.1 Sync / encoding 向量（已在现有文件）
 
 - `authority-commit-fixture.json`、`cursor-negative-fixture.json` 与 `privacy-security-fixture.json`：独立 stream 顺序、分页缺口、snapshot、MLS 当前 epoch 与 decryption_pending。
-- `conformance-vectors.md` 与 `crypto-signature-fixture.json`：canonical JSON、digest、签名绑定、真实 Ed25519 detached JWS、HLC、cursor、encrypted envelope。
+- `conformance-vectors.md` 与 `crypto-signature-fixture.json`：canonical JSON、digest、签名绑定、真实 Ed25519 裸签名与 ES256 detached JWS、HLC、cursor、encrypted envelope。
 - `conformance-vectors.md` 与 `authority-commit-fixture.json`：独立 Realm/Sidecar authority stream、Event acceptance、state-changing Event StreamCommit finality、安全状态的唯一确认顺序与治理 Station handoff 向量。
 - `conformance-vectors.md`：redaction 保留与审计可见性向量。
 - [授权向量登记](../../artifacts/registry/vector-registry.json)（`ak.vector.capability.*`）：委派、撤销回滚、Strand discussion track 不继承 Strand synthesis 权限与审批约束向量。

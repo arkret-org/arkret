@@ -13,17 +13,16 @@ from pathlib import Path
 import unittest
 
 from cryptography.exceptions import InvalidSignature
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from tools.generators.lib.native_proof import Ed25519PublicKey
 
 from tools.artifact_lint import core
 from tools.checks.check_contact_round_kat import (
     b64u,
     canonical_json,
     decode_did_key_ed25519_raw32,
-    detached_jws,
     project_did_core,
     unb64u,
-    verify_detached_jws,
 )
 
 
@@ -180,9 +179,9 @@ def verify_contact_historical_carrier(
     if source_key is None or signed_carrier["issuer_station_id"] != expected_source_station_id:
         return ("reject", "wrong_source_station")
 
-    unsigned_carrier = {k: v for k, v in signed_carrier.items() if k != "source_jws"}
+    unsigned_carrier = {k: v for k, v in signed_carrier.items() if k != "source_signature"}
     try:
-        verify_detached_jws(source_key, signed_carrier["source_jws"], canonical_json(unsigned_carrier).encode("utf-8"))
+        source_key.verify(unb64u(signed_carrier["source_signature"]), canonical_json(unsigned_carrier).encode("utf-8"))
     except InvalidSignature:
         return ("reject", "source_signature_invalid")
 
@@ -193,7 +192,7 @@ def verify_contact_historical_carrier(
     if signed_event["proof"]["verification_method"] != descriptor["verification_method"]:
         return ("reject", "verification_method_mismatch")
     if signed_event["proof"]["binding_actor_id"] != signed_event["actor_id"]:
-        return ("reject", "jws_binding_actor_must_equal_event_actor")
+        return ("reject", "binding_actor_must_equal_event_actor")
 
     holder = signed_carrier["holder"]
     actor_account = signed_event["actor_id"]["account_id"]
@@ -250,7 +249,7 @@ def verify_contact_historical_carrier(
         }
     ).encode("utf-8")
     try:
-        verify_detached_jws(producer_key, signed_event["proof"]["jws"], event_transcript)
+        producer_key.verify(unb64u(signed_event["proof"]["signature"]), event_transcript)
     except InvalidSignature:
         return ("reject", "producer_signature_invalid")
 
@@ -557,7 +556,7 @@ class AgentBirthScopeAndContactHistoryTest(unittest.TestCase):
                 "proof": {
                     "verification_method": method,
                     "binding_actor_id": actor_id,
-                    "jws": detached_jws(signer_sk, event_transcript),
+                    "signature": b64u(signer_sk.sign(event_transcript)),
                 },
             }
             carrier_body = {
@@ -568,7 +567,7 @@ class AgentBirthScopeAndContactHistoryTest(unittest.TestCase):
             }
             signed_carrier = {
                 **carrier_body,
-                "source_jws": detached_jws(source_sk, canonical_json(carrier_body).encode("utf-8")),
+                "source_signature": b64u(source_sk.sign(canonical_json(carrier_body).encode("utf-8"))),
             }
             return signed_carrier, signed_event
 
@@ -640,12 +639,12 @@ class AgentBirthScopeAndContactHistoryTest(unittest.TestCase):
         birth_sk_fake = Ed25519PrivateKey.from_private_bytes(bytes([0x66]) * 32)
         _ = birth_sk_fake
         bad_rt_body = {
-            **{k: v for k, v in deepcopy(rt_carrier).items() if k != "source_jws"},
+            **{k: v for k, v in deepcopy(rt_carrier).items() if k != "source_signature"},
         }
         bad_rt_body["producer_signer"]["public_key_base64url"] = b64u(birth_raw32)
         bad_rt_carrier = {
             **bad_rt_body,
-            "source_jws": detached_jws(station_a_sk, canonical_json(bad_rt_body).encode("utf-8")),
+            "source_signature": b64u(station_a_sk.sign(canonical_json(bad_rt_body).encode("utf-8"))),
         }
         self.assertEqual(
             verify_contact_historical_carrier(

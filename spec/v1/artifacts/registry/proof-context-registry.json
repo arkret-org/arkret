@@ -1,6 +1,8 @@
 {
   "description": "Canonical security-domain labels for Arkret detached proofs and non-Event cryptographic transcripts. contexts remain schema-bound; domain_separations cover hash, signature, Merkle, HPKE-info and replay-cache-namespace separators and are not a general string registry. A replay_cache_namespace row separates replay-ledger partitions, never a signing transcript, and MUST NOT be carried by a wire or fixture field named proof_context.",
   "registry_rules": [
+    "Native proof inputs follow encoding.md section 3. Ed25519 signs the registered bytes directly. ES256 where allowed uses those bytes as the unencoded RFC 7797 detached payload.",
+    "Content commitments are sha256: plus lowercase SHA-256 hex of UTF8(domain + LF) || JCS(context) || raw 32-byte key. ak.file_transfer.key_commitment.v1 binds {transfer_id,blob_ref} on device_bound records. ak.call.recording.key_commitment.v1 and ak.call.transcript.key_commitment.v1 bind original artifact.encryption.context on Ready.",
     "context values and object_family values MUST be unique",
     "Every Arkret non-Event schema that uses event-envelope.schema.json#/$defs/proof MUST register an object-family context here",
     "contexts[] closure is triggered by a terminal use point of the shared event-envelope.schema.json#/$defs/proof leaf. A non-Event schema that declares its own local detached-proof or signature leaf instead of referencing the shared leaf is outside contexts[] by construction and MUST NOT be registered there",
