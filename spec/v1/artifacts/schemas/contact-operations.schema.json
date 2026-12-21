@@ -614,7 +614,8 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/contact_view"
-          }
+          },
+          "maxItems": 500
         },
         "next_cursor": {
           "$ref": "#/$defs/cursor"

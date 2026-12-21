@@ -80,7 +80,10 @@ def run():
     # If fresh approvals and sufficient time are provided, no accepted
     # irreversible prefix can strand the remaining work within this bound.
     for start in paths:
-        if not start.prefix or start.paused and len(start.consumed) == 2:
+        if start.paused and len(start.consumed) == 2:
+            # Third timeout: this finite environment has no fresh approval.
+            # Recovery must remain blocked, never counted as successful progress.
+            assert all(t == start for _, t in edges(start))
             continue
         s = start
         while s.prefix < 4:

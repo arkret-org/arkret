@@ -72,6 +72,11 @@ REQUIRED_HEAD_ABSENT_CONDITIONS = (
 
 
 def check_account_status_replica_decision_table(lint: Lint) -> None:
+    schema = load_json(lint, OPERATIONS_SCHEMA_PATH) or {}
+    record = schema.get("$defs", {}).get("account_status_record", {})
+    for field in ("binding_revision", "status_sequence"):
+        if field not in record.get("required", []) or field not in record.get("properties", {}):
+            lint.fail(OPERATIONS_SCHEMA_PATH, f"missing required replica comparison field {field}")
     data = load_json(lint, TABLE_PATH)
     if not isinstance(data, dict):
         return
@@ -191,7 +196,7 @@ def check_account_status_replica_decision_table(lint: Lint) -> None:
             lint.fail(TABLE_PATH, f"{label}.description must be a non-empty string")
 
         if reason_code == "account_status_binding_rollback":
-            if condition != "submitted.status_sequence >= head.status_sequence && submitted.binding_version < head.binding_version":
+            if condition != "submitted.status_sequence >= head.status_sequence && submitted.binding_revision < head.binding_revision":
                 lint.fail(TABLE_PATH, "binding rollback must not override a stale sequence")
             rollback_index = index if rollback_index is None else rollback_index
         elif isinstance(condition, str) and "status_sequence" in condition and first_sequence_index is None:
@@ -218,7 +223,7 @@ def check_account_status_replica_decision_table(lint: Lint) -> None:
     elif first_sequence_index is not None and rollback_index > first_sequence_index:
         lint.fail(
             TABLE_PATH,
-            "the binding_version rollback row must be evaluated before every sequence row so a "
+            "the binding_revision rollback row must be evaluated before every sequence row so a "
             "rolled-back binding can never be written by the advance branch",
         )
 

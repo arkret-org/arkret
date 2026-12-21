@@ -1243,7 +1243,7 @@
       "applies_to_fixtures": [
         "call-state-media-lifecycle-fixture.json"
       ],
-      "description": "Transcription requires ak.call.transcribe (transcription_denied otherwise), and transcript artifacts MUST use the ak.rtc-transcript-key/v1 exporter label with a dedicated Context (transcription_artifact_pipeline_bypassed otherwise).",
+      "description": "Transcription requires ak.call.transcribe (transcription_denied otherwise), and transcript artifacts MUST use the ak.rtc-transcript-key-v1 exporter label with a dedicated Context (transcription_artifact_pipeline_bypassed otherwise).",
       "source_refs": [
         "spec/v1/artifacts/fixtures/call-state-media-lifecycle-fixture.json"
       ]
@@ -3359,7 +3359,7 @@
       "applies_to_fixtures": [
         "media-binding-fixture.json"
       ],
-      "description": "SFrame frame keys derive only from the winning Call MLS epoch via ak.rtc-frame-key/v1 over the closed direct six-field or focus seven-field RFC 8785 JCS Context with uint64_decimal epoch_id; shared-field partial contexts, cross-branch mixes, invalid epoch encodings, same-epoch branch switches, wrong scope/epoch sources, and backend cloud key escrow fail closed with e2ee_key_source_unauthorised.",
+      "description": "SFrame frame keys derive only from the winning Call MLS epoch via ak.rtc-frame-key-v1 over the closed direct six-field or focus seven-field RFC 8785 JCS Context with uint64_decimal epoch_id; shared-field partial contexts, cross-branch mixes, invalid epoch encodings, same-epoch branch switches, wrong scope/epoch sources, and backend cloud key escrow fail closed with e2ee_key_source_unauthorised.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/media-binding-fixture.json",
         "spec/v1/zh/crypto-media/media-service-binding.md"
@@ -3438,7 +3438,7 @@
       "applies_to_fixtures": [
         "media-binding-fixture.json"
       ],
-      "description": "Recording artifacts use the ak.rtc-recording-key/v1 exporter label over the exact signed scope, call, segment, original producer branch and recording Start; SFrame and transcript labels are rejected for recording encryption.",
+      "description": "Recording artifacts use the ak.rtc-recording-key-v1 exporter label over the exact signed scope, call, segment, original producer branch and recording Start; SFrame and transcript labels are rejected for recording encryption.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/media-binding-fixture.json",
         "spec/v1/zh/crypto-media/bindings/livekit.md",
@@ -4528,7 +4528,7 @@
       "applies_to_fixtures": [
         "scalability-limits-fixture.json"
       ],
-      "description": "Realm governance admission measures the complete RFC 8785 canonical signed maximal-disclosure snapshot projection at the candidate durable cut. Exactly 8 MiB may be accepted; a one-byte overflow is rejected atomically with snapshot_capacity_exceeded, concurrent candidates recheck the winning cut, and no paging, truncation or partial state is introduced.",
+      "description": "Realm snapshot admission serializes concurrent candidates and checks charged weight against the applicable threshold.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/scalability-limits-fixture.json"
       ]
@@ -4906,14 +4906,15 @@
     },
     {
       "vector_id": "ak.vector.sidecar.existence_privacy.v1",
-      "status": "reserved",
+      "status": "active",
       "domain": "sidecar",
+      "description": "To a caller who is neither the controller nor one of its owned Agents, the account Event stream yields zero Events referencing the private Realm, no protocol Relation enumerates Sidecars or their source-context mappings, the Realm directory has no hit for realm_id or controller mapping, Sidecar Events raise no notification for source Strand participants, and source project commit metadata contains no trace of their existence.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/sidecar-access-fixture.json",
+        "spec/v1/zh/conformance/conformance-vectors.md"
+      ],
       "applies_to_profiles": [
         "ak.profile.sidecar.v1"
-      ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: To a caller who is neither the controller nor one of its owned Agents, the account Event stream yields zero Events referencing the private Realm, no protocol Relation enumerates Sidecars or their source-context mappings, the Realm directory has no hit for realm_id or controller mapping, Sidecar Events raise no notification for source Strand participants, and source project commit metadata contains no trace of their existence. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
-      "source_refs": [
-        "spec/v1/zh/models/sidecar.md"
       ]
     },
     {
@@ -4990,14 +4991,15 @@
     },
     {
       "vector_id": "ak.vector.sidecar.revoke_fail_closed.v1",
-      "status": "reserved",
+      "status": "active",
       "domain": "sidecar",
+      "description": "Accepted Agent revoke, pause or deactivate immediately stops new delivery, execution and writes without implicitly terminating exchanges.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/sidecar-access-fixture.json",
+        "spec/v1/zh/conformance/conformance-vectors.md"
+      ],
       "applies_to_profiles": [
         "ak.profile.sidecar.v1"
-      ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Accepted Agent revoke, pause or deactivate immediately stops new delivery, execution and writes without implicitly terminating exchanges. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
-      "source_refs": [
-        "spec/v1/zh/models/sidecar.md"
       ]
     },
     {
@@ -5678,6 +5680,19 @@
       "source_refs": [
         "spec/v1/artifacts/fixtures/private-client-state-fixture.json",
         "spec/v1/zh/models/personal-productivity.md"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.sidecar.media_authority.v1",
+      "status": "active",
+      "domain": "sidecar",
+      "description": "Project media admission requires the current generation, effective access and a live original authority window. Disconnect does not synthesize leave.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/sidecar-access-fixture.json",
+        "spec/v1/zh/conformance/conformance-vectors.md"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.sidecar.v1"
       ]
     }
   ],

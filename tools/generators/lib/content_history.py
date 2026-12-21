@@ -396,7 +396,7 @@ def authorize_history_read(proof, challenge, current, source, envelope):
         raise ValueError("challenge window too long")
     if proof["signature_proof"]["verification_method"] != current["verification_method"]:
         raise ValueError("wrong current signer")
-    for field in ("account_id", "requesting_device_id", "backup_id", "series_id", "ciphertext_digest", "challenge_id", "challenge", "audience", "service_id", "content_history"):
+    for field in ("account_id", "requesting_device_id", "backup_id", "series_id", "ciphertext_digest", "challenge_token", "challenge", "audience", "service_id", "content_history"):
         if proof.get(field) != challenge.get(field):
             raise ValueError("challenge intent mismatch")
     if any({"subject_actor_id", "custody_authorization_ref"} & obj.keys() for obj in (proof, challenge)):
@@ -420,7 +420,7 @@ def authorize_history_read(proof, challenge, current, source, envelope):
     if envelope["backup_id"] not in source["protection"]["backup_ids"] and envelope["backup_id"] not in source.get("retained_replacement_backup_refs", []):
         raise ValueError("unverified substitute block")
     signed = {**proof, "signature_proof": {k: v for k, v in proof["signature_proof"].items() if k != "signature"}}
-    Ed25519PublicKey.from_public_bytes(unb64(current["public_key_base64url"])).verify(unb64(proof["signature_proof"]["signature"]), jcs(signed))
+    Ed25519PublicKey.from_public_bytes(unb64(current["public_key_base64url"])).verify(unb64(proof["signature_proof"]["signature"]), b"ak.key_backup_unlock_proof_signature.v1\n" + jcs(signed))
     return requested
 
 

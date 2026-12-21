@@ -49,9 +49,9 @@ class AccountSubscribeControlFramesTest(unittest.TestCase):
                 self.validator.validate(minimal_frame(kind))
 
     def test_controls_cannot_carry_data_or_a_retired_carrier(self):
-        self.validator.validate({**minimal_frame("delta"), "realms": {}})
+        self.validator.validate({**minimal_frame("delta"), "realms_page": {}})
         for kind in CONTROL_KINDS:
-            for field in ("realms", "agent_draft_pending_intents"):
+            for field in ("realms_page", "agent_draft_pending_intents"):
                 with self.subTest(kind=kind, field=field):
                     self.assertFalse(
                         self.validator.is_valid({**minimal_frame(kind), field: {}})

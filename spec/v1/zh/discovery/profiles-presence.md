@@ -25,7 +25,7 @@ updated: 2026-07-03
 
 每个 Actor `did_core_id` MAY 关联一个标准化的 `actor_profile` 对象，作为其公开身份信息。Profile 数据由 Actor 签名 Event 发布，并通过 Identity 解析或授权投影 被其他节点发现。对象字段以 [`../../artifacts/schemas/actor-profile.schema.json`](../../artifacts/schemas/actor-profile.schema.json) 为准；权限仍以 `principal_id` 指向的稳定主体及其DID 控制证明 / capability 为准。
 
-```json fragment
+```json schema=schemas/actor-profile.schema.json
 {
   "id": "ak:actor_profile:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
   "schema": "ak.schema.actor_profile.v1",
@@ -33,7 +33,7 @@ updated: 2026-07-03
   "principal_id": "ak:did_core:webvh:zBfFLx7gUhQB7dPEQCj3qeHZR",
   "actor_kind": "user",
   "display_name": "Alice Chen",
-  "handle": "alice",
+  "handle": "alice:example.com",
   "avatar_blob_ref": "ak:blob:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
   "profile_fields": {
     "status_message": "On vacation until May 5",
@@ -43,9 +43,9 @@ updated: 2026-07-03
     "title": "Senior Engineer",
     "organization": "Acme Corp"
   },
-  "created_at": "2026-04-26T00:00:00Z",
+  "created_at": "2026-04-26T00:00:00.000Z",
   "updated_by": {"kind":"account","account_id":{"principal_id":"ak:did_core:webvh:zBfFLx7gUhQB7dPEQCj3qeHZR","station_id":"ak:did_core:webvh:z6mkfixturestationexample"}},
-  "updated_at": "2026-04-26T00:01:00Z"
+  "updated_at": "2026-04-26T00:01:00.000Z"
 }
 ```
 字段顺序与 §2.2 表 / canonical schema property ordering 一致（…`schema`、`realm_id`、`principal_id`、`actor_kind`、`display_name`、`handle`、`agent_slug`、`avatar_blob_ref`、`accountable_principal_ids`、`profile_fields`、`created_at`、`updated_by`、`updated_at`）；`realm_id`、`updated_by` / `updated_at` 为可选字段，初始 `ak.actor_profile.create` 后尚未发生更新时 MAY 省略。
@@ -57,8 +57,8 @@ updated: 2026-07-03
 |------|------|------|------|
 | `id` | id:actor_profile | MUST | Profile 对象 ID。 |
 | `schema` | string | MUST | `ak.schema.actor_profile.v1`。 |
-| `actor_id` | ActorId.realm | Realm 主体 | 完整 RealmActorId；只用于 受管 Bot（含桥接网关）。 |
 | `realm_id` | id:realm | 可选 | Profile state 所属的 principal control Realm 或 profile materialization scope。存在时 MUST 与承载该 profile create/update 的 principal control Realm 或授权 materialization scope 一致；不得被当作协作 Realm membership 或读取权限。 |
+| `actor_id` | ActorId.realm | Realm 主体 | 完整 RealmActorId；只用于 受管 Bot（含桥接网关）。 |
 | `principal_id` | did_core_id | 普通主体 | 普通主体的稳定业务身份；与 actor_id 互斥。 |
 | `actor_kind` | enum | MUST | `user`、`organization`、`team`、`agent`、`bot`、`service` 或 `integration`；`agent` 只表示 Agent，Applet automation 使用 `bot`（不含 `device`：设备非 actor 主体，见 [`../models/actor.md` §2](../models/actor.md)）。 |
 | `display_name` | string | MUST | 人类可读的显示名；按 `arkret_single_line_display_text` 验证，最大 128 个 Unicode code point，与 Contact `confirmed_display_name` 共用 `display_text_128` 机读 profile。 |
@@ -92,34 +92,20 @@ updated: 2026-07-03
 
 `payload.object` 是 `actor-profile.schema.json#/$defs/actor_profile_definition`——**作者区域**，不是物化对象：`schema`、`realm_id`、`created_at`、`updated_by`、`updated_at` 由 reducer 按 [`../models/common-fields.md` §3.3](../models/common-fields.md) 的 `object_schema_identifier` / `object_realm_binding` / `object_create_time` / `object_update_actor` / `object_update_time` 产出，作者 MUST NOT 携带；`id` 与 `resolution` 同样不在作者区域。`principal_id` 与 `actor_kind` 仍是作者输入（没有任何派生能产出「这份 profile 属于哪个 principal」），但二者 **create-locked**：`ak.actor_profile.update` 与 `ak.actor_profile.realm_override` 的 patch 面以 `propertyNames` 拒绝它们，换主体或换种类 MUST 新建对象，不得借 update 原地重绑；`agent_slug` 与 `actor_kind` 的既有跨字段约束不变：
 
-```json fragment
+下例只展示签名 Event 的 payload。外层 actor_id 必须是完整 ActorId，外层 producer_proof 按 Event 契约验证。
+
+```json schema=schemas/event-payload.schema.json#/$defs/actor_profile_create_payload
 {
-  "event_id": "ak:event:AQsHmGu_9sPOyJ4aG8VlWQBp8wGGhdC-BjfAaXqrIbk-",
-  "kind": "ak.actor_profile.create",
-  "realm_id": "ak:realm:ARmJMvTcKFyiF-V_8oL4mIoHfnlqERCrcgNBONtY4HQD",
-  "actor_id": "ak:did_core:webvh:zBfFLx7gUhQB7dPEQCj3qeHZR",
-  "created_at": "2026-04-26T00:00:00Z",
-  "payload": {
-    "object": {
-      "principal_id": "ak:did_core:webvh:zBfFLx7gUhQB7dPEQCj3qeHZR",
-      "actor_kind": "user",
-      "display_name": "Alice Chen",
-      "avatar_blob_ref": "ak:blob:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "profile_fields": {
-        "timezone": "Asia/Shanghai",
-        "locale": "zh-CN"
-      }
+  "object": {
+    "principal_id": "ak:did_core:webvh:zBfFLx7gUhQB7dPEQCj3qeHZR",
+    "actor_kind": "user",
+    "display_name": "Alice Chen",
+    "avatar_blob_ref": "ak:blob:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "profile_fields": {
+      "timezone": "Asia/Shanghai",
+      "locale": "zh-CN"
     }
-  },
-  "proofs": [
-    {
-      "kind": "detached_jws",
-      "verification_method": "did:webvh:zBfFLx7gUhQB7dPEQCj3qeHZR:alice.example.com#key-1",
-      "event_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-      "created_at": "2026-04-26T00:00:00Z",
-      "jws": "eyJhbGciOiJFZDI1NTE5In0..c2ln"
-    }
-  ]
+  }
 }
 ```
 Profile 后续变更通过 `ak.actor_profile.update` Event / compatible Event 提交。该 payload 使用 `actor_profile_update_payload`；Event 使用 `payload.actor_profile_id` 与 `ak.actor_profile.create` 共用同一 profile current state。变更字段放在 `payload.patch`，不得使用顶层 `actor` / `body` 形态：

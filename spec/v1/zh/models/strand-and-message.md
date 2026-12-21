@@ -956,7 +956,7 @@ Payload schema：add 使用 [`event-payload.schema.json#/$defs/reaction_payload`
 2. **精确自行撤回（仅携带 `expected_reaction_event_id`，省略 `reaction_actor_id`）**：目标作者固定为本次签名 Event 的完整 `actor_id`，使用本人 `ak.reaction.remove` 权限。调用方从当前可见的自身 active entry 原样复制 `target_ref` 和外层 `key`（含跨小时路由窗口或跨 MLS 周期的原 opaque `routing_tag`），绑定其 `source.event_id == expected_reaction_event_id`。MUST NOT 携带 `annotation`、`encrypted_payload` 或 `reaction_actor_id`，不需要旧 MLS／路由密钥，MUST NOT 重放旧密文，也不提供跨窗等值查询或从旧标签恢复明文。
 3. **精确审核移除（同时携带 `reaction_actor_id` 与 `expected_reaction_event_id`）**：即使 `reaction_actor_id` 恰好等于签名者本人 `Event.actor_id`，也 MUST 校验目标 scope 的 `ak.reaction.remove.others`，不得降级为普通 `ak.reaction.remove`。同样原样复制目标 active add 的 `target_ref` 与外层 `key`，MUST NOT 携带 `annotation` 或 `encrypted_payload`，不要求审核者持有历史密钥或解密旧表态。
 
-上述第 2、3 两种精确删除分支均是引用已接受 active add 的控制原件：接纳事务 MUST 在同一原子切面核验当前权限、effective scope、`target_ref`、完整目标作者（分支 2 为 `Event.actor_id`，分支 3 为 `payload.reaction_actor_id`）、原外层 `key` 与当前 active `source.event_id == expected_reaction_event_id`；权限已满足但该键缺失或 `source.event_id` 已变时 MUST 以 `revision_stale` 拒绝且零写入。已接纳请求的精确重试、原件历史读取下界及后续重新 `ak.reaction.add` 保持不变。
+上述第 2、3 两种精确删除分支均是引用已接受 active add 的控制原件：接纳事务 MUST 在同一原子切面核验当前权限、effective scope、`target_ref`、完整目标作者（分支 2 为 `Event.actor_id`，分支 3 为 `payload.reaction_actor_id`）、原外层 `key` 与当前 active `source.event_id == expected_reaction_event_id`；权限已满足但该键缺失或 `source.event_id` 已变时 MUST 以 `failed_precondition` 拒绝且零写入。已接纳请求的精确重试、原件历史读取下界及后续重新 `ak.reaction.add` 保持不变。
 
 解密后的 `application/json` 明文按事件种类分别验证 [`reaction_add_encrypted_payload_plaintext` 与 `reaction_remove_encrypted_payload_plaintext`](../../artifacts/schemas/event-payload.schema.json)。下表最后一行只适用于删除。
 
@@ -976,11 +976,11 @@ v1 core 的 Reaction `target_ref` MUST 指向与该 reaction 同一 effective sc
 
 `message_reactions` MUST 使用专属 `commit-ordered projection`。业务键为 `(完整 actor_id,target_ref,外层 key,effective scope)`；target 与 scope 由 current selector／source_stream_ref 固定。current value 的唯一 closed shape 是 `{entries:[{actor_id,key,source},...]}`，只存 active add；`source` 复用完整 `CommittedEventRef` 四坐标，取该键最后一个尚未被 remove 覆盖的 accepted add。
 
-receiver MUST 从原签 Event、完整冻结前态与真实 covering Commit 通过已登记 `reaction_effective_entries` 派生整份 entries。`ak.reaction.add` 插入或替换自己的键；普通按键 `ak.reaction.remove`（无精确引用字段）真实删除自己的键。仅携 `expected_reaction_event_id` 的精确自行撤回分支在同一接纳事务核验本人 `ak.reaction.remove`、当前 active add 的完整 `actor_id == Event.actor_id`、原外层 `key` 与精确 `source.event_id == expected_reaction_event_id` 后仅删除该确切 entry；同时携带 `reaction_actor_id` 与 `expected_reaction_event_id` 的审核分支在同一接纳事务验证目标 scope 的 `ak.reaction.remove.others`（即使 `reaction_actor_id == Event.actor_id` 亦不得降级）、完整原作者与精确 `source.event_id` 后仅删除该确切 entry；两种精确分支在前态不符时均 MUST 以 `revision_stale` 拒绝且零写入。普通无引用 remove 即使针对当前不存在的键也可在完整准入通过后接纳，保留真实新 revision，不能伪称 exact replay。空集合 MUST 为带真实整行 revision 的 `entries:[]`，不能变成 never_written 或省略。current 不存历史 dot、remove 墓碑、annotation、encrypted_payload 或 count/members 镜像。
+receiver MUST 从原签 Event、完整冻结前态与真实 covering Commit 通过已登记 `reaction_effective_entries` 派生整份 entries。`ak.reaction.add` 插入或替换自己的键；普通按键 `ak.reaction.remove`（无精确引用字段）真实删除自己的键。仅携 `expected_reaction_event_id` 的精确自行撤回分支在同一接纳事务核验本人 `ak.reaction.remove`、当前 active add 的完整 `actor_id == Event.actor_id`、原外层 `key` 与精确 `source.event_id == expected_reaction_event_id` 后仅删除该确切 entry；同时携带 `reaction_actor_id` 与 `expected_reaction_event_id` 的审核分支在同一接纳事务验证目标 scope 的 `ak.reaction.remove.others`（即使 `reaction_actor_id == Event.actor_id` 亦不得降级）、完整原作者与精确 `source.event_id` 后仅删除该确切 entry；两种精确分支在前态不符时均 MUST 以 `failed_precondition` 拒绝且零写入。普通无引用 remove 即使针对当前不存在的键也可在完整准入通过后接纳，保留真实新 revision，不能伪称 exact replay。空集合 MUST 为带真实整行 revision 的 `entries:[]`，不能变成 never_written 或省略。current 不存历史 dot、remove 墓碑、annotation、encrypted_payload 或 count/members 镜像。
 
 entries MUST 按 `UTF8(RFC8785_JCS(actor_id))` 再按 key 的 UTF-8 字节序排序，同 `(actor_id,key)` 不得出现两项。完整 ActorId 的 Station 分量参与身份。每项 source 的 stream MUST 等于外行 source_stream_ref，position 不晚于 row revision 和该 stream head；嵌套 source 只定位状态，不构造完整 committed_event_view、不作为历史 signer-key selector，也不授予 floor 以下原件读取权。
 
-成员/count 是 active entries 按 key 的集合投影；reader 不需要先取旧 Event 才能算出它。原件可读时仍按原职责核 producer／来源；floor 前 active metadata 由治理 Snapshot 承诺并由消费 Station 核验，普通客户端不得被迫补不可见前史。
+明文成员/count 是 active entries 按 key 的集合投影。加密表态只维护每位作者的 opaque key。仅在有权获得并成功解密验证相关原件后，客户端才可按规范表情本地聚合。没有历史密钥或原件时只能展示可见的表态活动，禁止将不同作者的标签当作同一表情计数。原件可读时仍按原职责核 producer／来源；floor 前 active metadata 由治理 Snapshot 承诺并由消费 Station 核验，普通客户端不得被迫补不可见前史。
 
 **顺序与基线（normative）**：治理／有职责的消费 Station MUST 按同 stream 已验证连续 Commit 归约，并原子保存 current 与 checkpoint。完整 Snapshot cut C 必须与其 stream head 原子安装；position≤已覆盖 checkpoint 的旧输入只读／去重，不得再改 live current。下一连续 position 及 predecessor 验证成功才归约；更大 position 先缓冲补缺，不得跳过未知语义伪造连续性。同 position 不同有效 identity MUST 按既有 equivocation 失败关闭，不以 EventId、到达时间或墙钟选 winner。
 
@@ -997,7 +997,7 @@ partial baseline、缺页、preview、无可靠 checkpoint 或缺依赖时，MUS
 #### 9.8.4 授权与防滥用
 
 - Capability：`ak.reaction.add` / `ak.reaction.remove`（均 low action_risk_tier，admin 默认 bundle 给成员）。capability 撤销后，因果上位于 revoke checkpoint 之后的 add MUST 在 reducer 改状态前被拒（`capability_denied`）；revoke checkpoint 之前已接受的 reaction 保留在 authority-ordered current（见 fixture `capability_revoked_blocks_subsequent_add`）。
-- **精确作者边界**：add、普通无引用 remove 与仅携 `expected_reaction_event_id` 的精确自行撤回只影响签名者 `Event.actor_id` 自己的 active current 成员（精确自行撤回指定他人 `source.event_id` 或异站同 principal `actor_id` 时以 `revision_stale` 零写入拒绝）；凡显式携带 `reaction_actor_id`（必同时携带 `expected_reaction_event_id`）的 remove 必须持有目标 scope 的 `ak.reaction.remove.others`，即使 `reaction_actor_id == Event.actor_id` 也不得回退到普通 `ak.reaction.remove` 权限。其余原件可见性、scope 与治理门禁保持有效；两种精确引用分支均仅引用现有 active metadata，不携带或重放加密正文。
+- **精确作者边界**：add、普通无引用 remove 与仅携 `expected_reaction_event_id` 的精确自行撤回只影响签名者 `Event.actor_id` 自己的 active current 成员（精确自行撤回指定他人 `source.event_id` 或异站同 principal `actor_id` 时以 `failed_precondition` 零写入拒绝）；凡显式携带 `reaction_actor_id`（必同时携带 `expected_reaction_event_id`）的 remove 必须持有目标 scope 的 `ak.reaction.remove.others`，即使 `reaction_actor_id == Event.actor_id` 也不得回退到普通 `ak.reaction.remove` 权限。其余原件可见性、scope 与治理门禁保持有效；两种精确引用分支均仅引用现有 active metadata，不携带或重放加密正文。
 - **限流**：Server MAY 对 `ak.reaction.add` 按 actor 限流；reducer MUST 把被限流事件归为 `rate_limited` / `quota_exceeded` / `quarantine` 之一，绝不可"接受后静默丢弃"（见 fixture `rate_limit_high_rate_reaction_burst`）。频率约束通过 `quota`(`constraint_subkind=rate`) constraint 表达。
 - **允许的 key 集合**：非 E2EE Realm MAY 通过 profile 把允许的 `key` 限定为注册 emoji 集合 / 短 tag 白名单；未命中白名单的 add 按 profile 声明 `deny` / `quarantine` 处理。E2EE Realm 下 server 看不到真实 emoji，key 集合策略只能在客户端 / 解密后 enforce。
 - **每 target / 每 actor 的去重 key 上限**：Realm/profile MAY 通过 `quota`(`constraint_subkind=resource`) 约束单 target 的 distinct key 数与单 actor 的 distinct key 数，防止表态轰炸。
@@ -1030,4 +1030,13 @@ Reaction 不是 mention。`ak.reaction.add` / `ak.reaction.remove` 仅对 effect
 
 ### Strand lifecycle 合同入口
 
-`strand` 的 lifecycle 以 contract registry 中对应 current state family 的 `transition_contracts` 与 Event `state_projection` 为转换真源；本节只定义对象组合规则，不复制转换表。archive 只从 active、restore 只从 archived 发起；非法源分别返回 `strand_not_active` / `strand_not_archived`；终态操作对已终态对象返回 `strand_already_terminal`。新的 same-state 写入不当作幂等成功，已接受 Event 的 exact replay 仍沿通用幂等合同处理。普通 update 只允许 active，不能隐式恢复对象。对象 redaction/terminal 优先于可逆 archive，restore 不能恢复已清除内容。缺对象或依赖时按 common-fields §5.1 保留 pending/replay。
+`strand` 的生命周期按 [common-fields §5.2](common-fields.md) 和 Event 的 `state_writes` 执行；本节只定义对象组合规则，不复制转换表。archive 只从 active、restore 只从 archived 发起；非法源分别返回 `strand_not_active` / `strand_not_archived`；终态操作对已终态对象返回 `strand_already_terminal`。新的 same-state 写入不当作幂等成功，已接受 Event 的 exact replay 仍沿通用幂等合同处理。普通 update 只允许 active，不能隐式恢复对象。对象 redaction/terminal 优先于可逆 archive，restore 不能恢复已清除内容。缺对象或依赖时按 common-fields §5.1 保留 pending/replay。
+
+#### 对象裁剪的原子条件写
+
+`ak.redaction` 须先检查目标类型、权限、依赖及原件重放。以下条件均在同一权威提交前态上求值，与 `object_redaction` 和默认指针清除同成同败。缺少前态的副本等待补齐，禁止按空值推断。
+
+- `targets_strand` 只匹配 Strand 对象 ID。active 或 archived 转为 redacted，终态新写返回 `failed_precondition` 与 `strand_already_terminal`。保留 tracks 等结构，读面、复制及调度禁止再披露被裁剪内容，restore 禁止复活。命中默认指针须同提交清空。
+- `targets_existing_calendar_source` 要求前项成立且已有配对行。保留范围，清空 source 和 metadata_context 为 null，strand_revision 前进至本次修订，停止调度。无行不建。
+- `targets_current_relation` 只匹配 Relation 对象 ID。按该 ID 的创建事实反查 `current.target_relation.primary_conflict_domain`，按创建时相同的 JCS 域键锁定并复核当前边的 ID。仅原边仍为 active 才写 tombstoned。已被替换时只裁剪旧对象，严禁改动后继。反查材料缺失不得猜测冲突域。
+- `ak:event:` 只裁剪单事件，禁止转换为派生对象 ID。Space 裁剪须复用活跃子依赖检查。Message 对象只能由 `ak.message.redact` 处理。

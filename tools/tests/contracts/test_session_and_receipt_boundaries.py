@@ -140,12 +140,13 @@ class SessionAndReceiptBoundaries(unittest.TestCase):
                          "sha256:" + hashlib.sha256(canonical_json(request).encode()).hexdigest())
         key = Ed25519PrivateKey.from_private_bytes(bytes(range(33, 65))).public_key()
         signature = base64.urlsafe_b64decode(proof["signature"] + "==")
-        message = canonical_json(attestation).encode()
+        prefix = b"ak.completion_attestation_signature.v1\n"
+        message = prefix + canonical_json(attestation).encode()
         key.verify(signature, message)
         with self.assertRaises(InvalidSignature):
             key.verify(bytes([signature[0] ^ 1]) + signature[1:], message)
         with self.assertRaises(InvalidSignature):
-            key.verify(signature, canonical_json(dict(attestation, new_device_generation="0")).encode())
+            key.verify(signature, prefix + canonical_json(dict(attestation, new_device_generation="0")).encode())
 
     def test_consume_projection_is_bound_to_the_original_method(self):
         fixture = read("fixtures/keypackage-write-transcript-fixture")

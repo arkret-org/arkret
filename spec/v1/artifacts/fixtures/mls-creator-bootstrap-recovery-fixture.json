@@ -270,6 +270,342 @@
         "no absent result is synthesized and no epoch-zero material is generated",
         "the winner is committed with the original immutable intent and can only be opened through Welcome, migration or recovery"
       ]
+    },
+    {
+      "case_id": "crash_cases_genesis_intent_persisted_to_quarantined_crash_before_commit",
+      "name": "genesis_intent_persisted_to_quarantined__crash_before_commit",
+      "transition": "genesis_intent_persisted_to_quarantined",
+      "injection": "pre_commit",
+      "expected_state": "genesis_intent_persisted",
+      "expected": "revalidate_durable_source",
+      "invariants": [
+        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
+        "Read the last durable genesis_intent_persisted record, retain all evidence and revalidate the transition before any publication or garbage collection."
+      ]
+    },
+    {
+      "case_id": "crash_cases_genesis_intent_persisted_to_quarantined_crash_after_commit",
+      "name": "genesis_intent_persisted_to_quarantined__crash_after_commit",
+      "transition": "genesis_intent_persisted_to_quarantined",
+      "injection": "post_commit",
+      "expected_state": "quarantined",
+      "expected": "isolate_attempt",
+      "invariants": [
+        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
+        "Keep the attempt isolated. Never resume publication or erase diagnostic evidence on restart."
+      ]
+    },
+    {
+      "case_id": "crash_cases_realm_accepted_to_superseded_crash_before_commit",
+      "name": "realm_accepted_to_superseded__crash_before_commit",
+      "transition": "realm_accepted_to_superseded",
+      "injection": "pre_commit",
+      "expected_state": "realm_accepted",
+      "expected": "revalidate_durable_source",
+      "invariants": [
+        "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
+        "Read the last durable realm_accepted record, retain all evidence and revalidate the transition before any publication or garbage collection."
+      ]
+    },
+    {
+      "case_id": "crash_cases_realm_accepted_to_superseded_crash_after_commit",
+      "name": "realm_accepted_to_superseded__crash_after_commit",
+      "transition": "realm_accepted_to_superseded",
+      "injection": "post_commit",
+      "expected_state": "superseded",
+      "expected": "recover_winning_genesis",
+      "invariants": [
+        "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
+        "Recover the winner, never resubmit the loser. Erase losing secrets only after durable terminal diagnostics."
+      ]
+    },
+    {
+      "case_id": "crash_cases_realm_accepted_to_quarantined_crash_before_commit",
+      "name": "realm_accepted_to_quarantined__crash_before_commit",
+      "transition": "realm_accepted_to_quarantined",
+      "injection": "pre_commit",
+      "expected_state": "realm_accepted",
+      "expected": "revalidate_durable_source",
+      "invariants": [
+        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
+        "Read the last durable realm_accepted record, retain all evidence and revalidate the transition before any publication or garbage collection."
+      ]
+    },
+    {
+      "case_id": "crash_cases_realm_accepted_to_quarantined_crash_after_commit",
+      "name": "realm_accepted_to_quarantined__crash_after_commit",
+      "transition": "realm_accepted_to_quarantined",
+      "injection": "post_commit",
+      "expected_state": "quarantined",
+      "expected": "isolate_attempt",
+      "invariants": [
+        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
+        "Keep the attempt isolated. Never resume publication or erase diagnostic evidence on restart."
+      ]
+    },
+    {
+      "case_id": "crash_cases_governance_result_pinned_to_superseded_crash_before_commit",
+      "name": "governance_result_pinned_to_superseded__crash_before_commit",
+      "transition": "governance_result_pinned_to_superseded",
+      "injection": "pre_commit",
+      "expected_state": "governance_result_pinned",
+      "expected": "revalidate_durable_source",
+      "invariants": [
+        "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
+        "Read the last durable governance_result_pinned record, retain all evidence and revalidate the transition before any publication or garbage collection."
+      ]
+    },
+    {
+      "case_id": "crash_cases_governance_result_pinned_to_superseded_crash_after_commit",
+      "name": "governance_result_pinned_to_superseded__crash_after_commit",
+      "transition": "governance_result_pinned_to_superseded",
+      "injection": "post_commit",
+      "expected_state": "superseded",
+      "expected": "recover_winning_genesis",
+      "invariants": [
+        "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
+        "Recover the winner, never resubmit the loser. Erase losing secrets only after durable terminal diagnostics."
+      ]
+    },
+    {
+      "case_id": "crash_cases_governance_result_pinned_to_quarantined_crash_before_commit",
+      "name": "governance_result_pinned_to_quarantined__crash_before_commit",
+      "transition": "governance_result_pinned_to_quarantined",
+      "injection": "pre_commit",
+      "expected_state": "governance_result_pinned",
+      "expected": "revalidate_durable_source",
+      "invariants": [
+        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
+        "Read the last durable governance_result_pinned record, retain all evidence and revalidate the transition before any publication or garbage collection."
+      ]
+    },
+    {
+      "case_id": "crash_cases_governance_result_pinned_to_quarantined_crash_after_commit",
+      "name": "governance_result_pinned_to_quarantined__crash_after_commit",
+      "transition": "governance_result_pinned_to_quarantined",
+      "injection": "post_commit",
+      "expected_state": "quarantined",
+      "expected": "isolate_attempt",
+      "invariants": [
+        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
+        "Keep the attempt isolated. Never resume publication or erase diagnostic evidence on restart."
+      ]
+    },
+    {
+      "case_id": "crash_cases_epoch0_state_persisted_to_superseded_crash_before_commit",
+      "name": "epoch0_state_persisted_to_superseded__crash_before_commit",
+      "transition": "epoch0_state_persisted_to_superseded",
+      "injection": "pre_commit",
+      "expected_state": "epoch0_state_persisted",
+      "expected": "revalidate_durable_source",
+      "invariants": [
+        "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
+        "Read the last durable epoch0_state_persisted record, retain all evidence and revalidate the transition before any publication or garbage collection."
+      ]
+    },
+    {
+      "case_id": "crash_cases_epoch0_state_persisted_to_superseded_crash_after_commit",
+      "name": "epoch0_state_persisted_to_superseded__crash_after_commit",
+      "transition": "epoch0_state_persisted_to_superseded",
+      "injection": "post_commit",
+      "expected_state": "superseded",
+      "expected": "recover_winning_genesis",
+      "invariants": [
+        "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
+        "Recover the winner, never resubmit the loser. Erase losing secrets only after durable terminal diagnostics."
+      ]
+    },
+    {
+      "case_id": "crash_cases_epoch0_state_persisted_to_quarantined_crash_before_commit",
+      "name": "epoch0_state_persisted_to_quarantined__crash_before_commit",
+      "transition": "epoch0_state_persisted_to_quarantined",
+      "injection": "pre_commit",
+      "expected_state": "epoch0_state_persisted",
+      "expected": "revalidate_durable_source",
+      "invariants": [
+        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
+        "Read the last durable epoch0_state_persisted record, retain all evidence and revalidate the transition before any publication or garbage collection."
+      ]
+    },
+    {
+      "case_id": "crash_cases_epoch0_state_persisted_to_quarantined_crash_after_commit",
+      "name": "epoch0_state_persisted_to_quarantined__crash_after_commit",
+      "transition": "epoch0_state_persisted_to_quarantined",
+      "injection": "post_commit",
+      "expected_state": "quarantined",
+      "expected": "isolate_attempt",
+      "invariants": [
+        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
+        "Keep the attempt isolated. Never resume publication or erase diagnostic evidence on restart."
+      ]
+    },
+    {
+      "case_id": "crash_cases_genesis_queued_to_rejected_crash_before_commit",
+      "name": "genesis_queued_to_rejected__crash_before_commit",
+      "transition": "genesis_queued_to_rejected",
+      "injection": "pre_commit",
+      "expected_state": "genesis_queued",
+      "expected": "revalidate_durable_source",
+      "invariants": [
+        "Require a definitive terminal rejection for the exact queued Genesis. Atomically stop retries and persist its Event id, digest, reason, stage and last verified result.",
+        "Read the last durable genesis_queued record, retain all evidence and revalidate the transition before any publication or garbage collection."
+      ]
+    },
+    {
+      "case_id": "crash_cases_genesis_queued_to_rejected_crash_after_commit",
+      "name": "genesis_queued_to_rejected__crash_after_commit",
+      "transition": "genesis_queued_to_rejected",
+      "injection": "post_commit",
+      "expected_state": "rejected",
+      "expected": "retain_terminal_rejection",
+      "invariants": [
+        "Require a definitive terminal rejection for the exact queued Genesis. Atomically stop retries and persist its Event id, digest, reason, stage and last verified result.",
+        "Keep retries stopped. Preserve terminal diagnostics before erasing mismatched secrets. Timeout alone is not rejection."
+      ]
+    },
+    {
+      "case_id": "crash_cases_genesis_queued_to_superseded_crash_before_commit",
+      "name": "genesis_queued_to_superseded__crash_before_commit",
+      "transition": "genesis_queued_to_superseded",
+      "injection": "pre_commit",
+      "expected_state": "genesis_queued",
+      "expected": "revalidate_durable_source",
+      "invariants": [
+        "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
+        "Read the last durable genesis_queued record, retain all evidence and revalidate the transition before any publication or garbage collection."
+      ]
+    },
+    {
+      "case_id": "crash_cases_genesis_queued_to_superseded_crash_after_commit",
+      "name": "genesis_queued_to_superseded__crash_after_commit",
+      "transition": "genesis_queued_to_superseded",
+      "injection": "post_commit",
+      "expected_state": "superseded",
+      "expected": "recover_winning_genesis",
+      "invariants": [
+        "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
+        "Recover the winner, never resubmit the loser. Erase losing secrets only after durable terminal diagnostics."
+      ]
+    },
+    {
+      "case_id": "crash_cases_genesis_queued_to_quarantined_crash_before_commit",
+      "name": "genesis_queued_to_quarantined__crash_before_commit",
+      "transition": "genesis_queued_to_quarantined",
+      "injection": "pre_commit",
+      "expected_state": "genesis_queued",
+      "expected": "revalidate_durable_source",
+      "invariants": [
+        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
+        "Read the last durable genesis_queued record, retain all evidence and revalidate the transition before any publication or garbage collection."
+      ]
+    },
+    {
+      "case_id": "crash_cases_genesis_queued_to_quarantined_crash_after_commit",
+      "name": "genesis_queued_to_quarantined__crash_after_commit",
+      "transition": "genesis_queued_to_quarantined",
+      "injection": "post_commit",
+      "expected_state": "quarantined",
+      "expected": "isolate_attempt",
+      "invariants": [
+        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
+        "Keep the attempt isolated. Never resume publication or erase diagnostic evidence on restart."
+      ]
+    },
+    {
+      "case_id": "crash_cases_genesis_accepted_to_quarantined_crash_before_commit",
+      "name": "genesis_accepted_to_quarantined__crash_before_commit",
+      "transition": "genesis_accepted_to_quarantined",
+      "injection": "pre_commit",
+      "expected_state": "genesis_accepted",
+      "expected": "revalidate_durable_source",
+      "invariants": [
+        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
+        "Read the last durable genesis_accepted record, retain all evidence and revalidate the transition before any publication or garbage collection."
+      ]
+    },
+    {
+      "case_id": "crash_cases_genesis_accepted_to_quarantined_crash_after_commit",
+      "name": "genesis_accepted_to_quarantined__crash_after_commit",
+      "transition": "genesis_accepted_to_quarantined",
+      "injection": "post_commit",
+      "expected_state": "quarantined",
+      "expected": "isolate_attempt",
+      "invariants": [
+        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
+        "Keep the attempt isolated. Never resume publication or erase diagnostic evidence on restart."
+      ]
+    },
+    {
+      "case_id": "crash_cases_artifacts_converged_to_quarantined_crash_before_commit",
+      "name": "artifacts_converged_to_quarantined__crash_before_commit",
+      "transition": "artifacts_converged_to_quarantined",
+      "injection": "pre_commit",
+      "expected_state": "artifacts_converged",
+      "expected": "revalidate_durable_source",
+      "invariants": [
+        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
+        "Read the last durable artifacts_converged record, retain all evidence and revalidate the transition before any publication or garbage collection."
+      ]
+    },
+    {
+      "case_id": "crash_cases_artifacts_converged_to_quarantined_crash_after_commit",
+      "name": "artifacts_converged_to_quarantined__crash_after_commit",
+      "transition": "artifacts_converged_to_quarantined",
+      "injection": "post_commit",
+      "expected_state": "quarantined",
+      "expected": "isolate_attempt",
+      "invariants": [
+        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
+        "Keep the attempt isolated. Never resume publication or erase diagnostic evidence on restart."
+      ]
+    },
+    {
+      "case_id": "crash_cases_rejected_to_realm_accepted_crash_before_commit",
+      "name": "rejected_to_realm_accepted__crash_before_commit",
+      "transition": "rejected_to_realm_accepted",
+      "injection": "pre_commit",
+      "expected_state": "rejected",
+      "expected": "revalidate_durable_source",
+      "invariants": [
+        "Independently confirm the exact accepted Realm and absence of accepted Genesis. Atomically close the rejected generation and open its successor with the original frozen selector.",
+        "Read the last durable rejected record, retain all evidence and revalidate the transition before any publication or garbage collection."
+      ]
+    },
+    {
+      "case_id": "crash_cases_rejected_to_realm_accepted_crash_after_commit",
+      "name": "rejected_to_realm_accepted__crash_after_commit",
+      "transition": "rejected_to_realm_accepted",
+      "injection": "post_commit",
+      "expected_state": "realm_accepted",
+      "expected": "resume_inherited_selector",
+      "invariants": [
+        "Independently confirm the exact accepted Realm and absence of accepted Genesis. Atomically close the rejected generation and open its successor with the original frozen selector.",
+        "Resume only the successor. Retain the selector, discard rejected transient material after durable diagnostics and obtain fresh governance evidence."
+      ]
+    },
+    {
+      "case_id": "crash_cases_rejected_to_superseded_crash_before_commit",
+      "name": "rejected_to_superseded__crash_before_commit",
+      "transition": "rejected_to_superseded",
+      "injection": "pre_commit",
+      "expected_state": "rejected",
+      "expected": "revalidate_durable_source",
+      "invariants": [
+        "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
+        "Read the last durable rejected record, retain all evidence and revalidate the transition before any publication or garbage collection."
+      ]
+    },
+    {
+      "case_id": "crash_cases_rejected_to_superseded_crash_after_commit",
+      "name": "rejected_to_superseded__crash_after_commit",
+      "transition": "rejected_to_superseded",
+      "injection": "post_commit",
+      "expected_state": "superseded",
+      "expected": "recover_winning_genesis",
+      "invariants": [
+        "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
+        "Recover the winner, never resubmit the loser. Erase losing secrets only after durable terminal diagnostics."
+      ]
     }
   ],
   "scenario_cases": [

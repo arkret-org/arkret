@@ -24,7 +24,7 @@
       "$ref": "./common-ids.schema.json#/$defs/cursor",
       "description": "Stream cursor (purpose='stream'). On `delta` / `catchup_complete` / `checkpoint` frames it points to the position covered by this frame; pass back as `after=` on the next subscribe call to resume. REQUIRED on `dropped` frames as the account-aggregate catch-up start for `GET /account/subscribe?after=<cursor>&catchup_requested=true`. MUST be present on `delta` / `catchup_complete` / `checkpoint` / `dropped`; absent on `heartbeat` / `resync_required` / `unauthorized`. This one stays opaque even though each individual stream now has a total order: the account aggregate spans N independent streams so there is no scalar position to state in the clear, a cleartext position vector would let the caller infer private streams it cannot see from the gaps (zh/sync/client-sync.md §4), and the server-side handle also binds filter_digest and device so a changed filter cannot silently skip events. Single-stream reads do NOT use a cursor — see zh/sync/api-conventions.md §7.2."
     },
-    "realms": {
+    "realms_page": {
       "type": "object",
       "description": "Per-Realm map on `delta` frames. Keys are `ak:realm:*`; values are that Realm's aggregate entry: per-stream window boundaries (streams[]), delivered commit rows (committed_events[]), projection state and account data. Membership state (`join` / `knock` / `leave` / `ban`) is carried by the events inside the Realm entry; pending Invite lifecycle remains a caller-private inbox projection and is not membership.",
       "patternProperties": {
@@ -185,7 +185,7 @@
     },
     "station_cas_account_data_removal": {
       "type": "object",
-      "description": "Explicit physical-delete or single-entry dismiss delta on a station_cas register. The revision is the per-key tombstone or post-dismissal high-water revision; optional (entry_id, expected_entry_revision) pairs record the exact dismissed entry and the prior register revision guarded by optimistic CAS when a single entry is dismissed rather than whole-register deletion; updated_at is diagnostic only and never selects a winner.",
+      "description": "Explicit physical-delete or single-entry dismiss delta on a station_cas register. The revision is the per-key tombstone or post-dismissal high-water revision; optional (dismiss_entry_key, expected_entry_revision) pairs record the exact dismissed entry and the prior register revision guarded by optimistic CAS when a single entry is dismissed rather than whole-register deletion; updated_at is diagnostic only and never selects a winner.",
       "required": [
         "account_data_key",
         "revision",
@@ -195,8 +195,8 @@
         "account_data_key": {
           "$ref": "./account-data-operations.schema.json#/$defs/account_data_key"
         },
-        "entry_id": {
-          "$ref": "./account-data-operations.schema.json#/$defs/station_cas_entry_dismiss_request_body/properties/entry_id"
+        "dismiss_entry_key": {
+          "$ref": "./account-data-operations.schema.json#/$defs/station_cas_entry_dismiss_request_body/properties/dismiss_entry_key"
         },
         "expected_entry_revision": {
           "$ref": "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal"
@@ -209,11 +209,11 @@
         }
       },
       "dependentRequired": {
-        "entry_id": [
+        "dismiss_entry_key": [
           "expected_entry_revision"
         ],
         "expected_entry_revision": [
-          "entry_id"
+          "dismiss_entry_key"
         ]
       },
       "additionalProperties": false
@@ -947,7 +947,7 @@
       "anyOf": [
         {
           "required": [
-            "realms"
+            "realms_page"
           ]
         },
         {

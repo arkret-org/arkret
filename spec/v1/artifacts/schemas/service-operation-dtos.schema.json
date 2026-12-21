@@ -235,8 +235,7 @@
       ],
       "properties": {
         "verification_method": {
-          "type": "string",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+          "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "payload": {
           "type": "object",
@@ -294,7 +293,8 @@
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
         }
-      }
+      },
+      "x-arkret-signature-domain": "ak.media.backend_token.v1"
     },
     "CallMediaTokenExchangeResponseBody": {
       "type": "object",
@@ -524,7 +524,8 @@
           "description": "Ordered recipient-private queue items, each discriminated as an unchanged DeviceMessageEnvelope or MlsWelcomeDelivery. These are not shared Event Envelope objects.",
           "items": {
             "$ref": "./account-subscribe-frame.schema.json#/$defs/recipient_delivery"
-          }
+          },
+          "maxItems": 100
         },
         "acknowledgement_token": {
           "type": "string",
@@ -975,7 +976,7 @@
     },
     "EventAdmissionSubmission": {
       "type": "object",
-      "description": "One complete original producer-signed Event plus applicable external approval signatures. Realm actor private control admission is resolved from its owning Realm accepted state, with no foreign Account/PCR source package. No arbitrary atomic Event list.",
+      "description": "Closed Event admission. The signed reservation carries the ordinary Human single-use timeout authorization. No separate post-join escrow write.",
       "required": [
         "event"
       ],
@@ -994,16 +995,6 @@
         "mls_join_admission_receipt": {
           "$ref": "./keypackage-operations.schema.json#/$defs/mls_join_evidence"
         },
-        "post_join_claim_attestation": {
-          "$ref": "./keypackage-operations.schema.json#/$defs/keypackage_claim_attestation",
-          "required": [
-            "target_membership_commit_id"
-          ]
-        },
-        "mls_join_timeout_compensation": {
-          "$ref": "./authority-commit-operations.schema.json#/$defs/mls_join_timeout_compensation",
-          "description": "Private import at G only after acceptance of J and an authenticated KeyPackage claim. Forbidden at initial membership submission. G must durably escrow and match the original before Add. Pre-signed MLS join timeout compensation (ak.mls_join_timeout_compensation.v1) bound to join_commit_id (J), allocated_leaf_index, keypackage_ref, claim_id, remove_proposal_or_commit_digest and expires_at. Escrowed at G and migrated across G0 -> G1 handoff."
-        },
         "mls_group_state_material": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/mls_group_state_material",
           "description": "Inline exported GroupInfo and ratchet_tree bytes for a client self ak.mls.genesis submission. Forbidden on every other Event kind and on peer inner EventAdmissionSubmission carriers (where authority_forward carries mls_group_state_material at the top level)."
@@ -1021,28 +1012,6 @@
       },
       "additionalProperties": false,
       "dependentSchemas": {
-        "mls_join_timeout_compensation": {
-          "required": [
-            "mls_join_admission_receipt",
-            "post_join_claim_attestation"
-          ],
-          "properties": {
-            "mls_join_admission_receipt": {
-              "properties": {
-                "reservation": {
-                  "required": [
-                    "post_join_claim_max_count"
-                  ],
-                  "properties": {
-                    "post_join_claim_max_count": {
-                      "const": 1
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
         "mls_join_admission_receipt": {
           "properties": {
             "event": {
@@ -1082,11 +1051,6 @@
           },
           "required": [
             "event"
-          ]
-        },
-        "post_join_claim_attestation": {
-          "required": [
-            "mls_join_timeout_compensation"
           ]
         }
       },
@@ -1153,14 +1117,16 @@
       "required": [
         "grants",
         "state_digest",
-        "evaluated_at"
+        "evaluated_at",
+        "has_more"
       ],
       "properties": {
         "grants": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/EffectiveCapabilityGrantView"
-          }
+          },
+          "maxItems": 200
         },
         "state_digest": {
           "type": "string",
@@ -1169,6 +1135,12 @@
         },
         "evaluated_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "next_cursor": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
+        },
+        "has_more": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false,
@@ -1181,7 +1153,38 @@
         "coverage_fields": [
           "grants"
         ]
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "has_more": {
+                "const": true
+              }
+            },
+            "required": [
+              "has_more"
+            ]
+          },
+          "then": {
+            "required": [
+              "next_cursor"
+            ],
+            "properties": {
+              "grants": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      ]
     },
     "IdentityDocumentView": {
       "type": "object",
@@ -1234,7 +1237,8 @@
           "description": "Verbatim method-native log entries in method order. Arkret does not reinterpret, renumber or re-sign them; verification follows the method specification.",
           "items": {
             "type": "object"
-          }
+          },
+          "maxItems": 200
         },
         "next_cursor": {
           "$ref": "./common-ids.schema.json#/$defs/cursor",
@@ -1285,7 +1289,8 @@
           "type": "array",
           "items": {
             "$ref": "./identity-receipt.schema.json"
-          }
+          },
+          "maxItems": 200
         },
         "threshold_met": {
           "type": "boolean",
@@ -2337,16 +2342,14 @@
           "type": "array",
           "minItems": 1,
           "items": {
-            "type": "string",
-            "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+            "$ref": "./common-ids.schema.json#/$defs/did_url"
           }
         },
         "assertionMethod": {
           "type": "array",
           "minItems": 1,
           "items": {
-            "type": "string",
-            "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+            "$ref": "./common-ids.schema.json#/$defs/did_url"
           }
         },
         "service": {
@@ -2379,8 +2382,7 @@
       ],
       "properties": {
         "id": {
-          "type": "string",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+          "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "type": {
           "const": "ArkretService",
@@ -2425,8 +2427,7 @@
       ],
       "properties": {
         "id": {
-          "type": "string",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+          "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "type": {
           "const": "Multikey",
@@ -2591,8 +2592,7 @@
           }
         },
         "verificationMethod": {
-          "type": "string",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+          "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "proofPurpose": {
           "const": "assertionMethod",
@@ -2877,8 +2877,7 @@
           "description": "MUST be after issued_at and no more than 300 seconds later."
         },
         "verification_method": {
-          "type": "string",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$",
+          "$ref": "./common-ids.schema.json#/$defs/did_url",
           "description": "DID URL of the accepted device key; its fragment MUST identify device_id and its bare did MUST project to account_id.principal_id."
         },
         "signature": {
@@ -2973,8 +2972,7 @@
           "description": "MUST be after issued_at and no more than 300 seconds later."
         },
         "verification_method": {
-          "type": "string",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+          "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "signature": {
           "type": "string",
@@ -3220,9 +3218,8 @@
               "$ref": "./time.schema.json#/$defs/timestamp"
             },
             "verification_method": {
-              "type": "string",
-              "description": "`ak.profile.agent_auth.v1` overlay. DID URL of the runtime signing key. REQUIRED when `proof_kind=\"agent_key_proof\"`; the verifier MUST parse and adapter-validate its canonical bare did component, require project(did)=principal_id, and then validate the referenced key at the accepted method-history position. A did_core_id MUST NOT be used as a DID URL prefix or concatenated with a fragment. Projection mismatch returns `verification_method_principal_mismatch`. MUST be omitted for human proof kinds.",
-              "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+              "$ref": "./common-ids.schema.json#/$defs/did_url",
+              "description": "`ak.profile.agent_auth.v1` overlay. DID URL of the runtime signing key. REQUIRED when `proof_kind=\"agent_key_proof\"`; the verifier MUST parse and adapter-validate its canonical bare did component, require project(did)=principal_id, and then validate the referenced key at the accepted method-history position. A did_core_id MUST NOT be used as a DID URL prefix or concatenated with a fragment. Projection mismatch returns `verification_method_principal_mismatch`. MUST be omitted for human proof kinds."
             },
             "holder_jkt": {
               "type": "string",
@@ -3248,11 +3245,12 @@
             },
             "signature": {
               "type": "string",
-              "description": "Canonical unpadded Base64URL raw Ed25519 signature over RFC 8785 JCS of the entire proof with signature omitted; no Event JWS wrapper or extra prefix.",
+              "description": "Unpadded Base64URL Ed25519 signature over UTF8(ak.agent_session_grant_request_signature.v1 + LF) || RFC8785_JCS(proof without signature), including the verified full request digest.",
               "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
             }
           },
-          "description": "Closed initial Agent proof. Require 0 < expires_at-issued_at <= 300 seconds, issued_at <= now+30 seconds, and now < expires_at for first validation. No additional nonce. Exact completed issuer-ledger replay reuses durable one-shot verification, with fresh matching-holder HTTP DPoP."
+          "description": "Closed initial Agent proof. Require 0 < expires_at-issued_at <= 300 seconds, issued_at <= now+30 seconds, and now < expires_at for first validation. No additional nonce. Exact completed issuer-ledger replay reuses durable one-shot verification, with fresh matching-holder HTTP DPoP.",
+          "x-arkret-signature-domain": "ak.agent_session_grant_request_signature.v1"
         }
       },
       "x-arkret-name-role": "request_body"
@@ -3951,6 +3949,15 @@
         },
         "evaluation_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "cursor": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 100
         }
       },
       "additionalProperties": false,

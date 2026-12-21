@@ -176,7 +176,7 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
         not same_claim_authority(claim_receipt, claim_attestation)
         or claim_attestation["issuer_station_id"] != claim_receipt["destination_id"]
         or claim_attestation["source_station_id"] != claim_receipt["source_id"]
-        or claim_attestation["claim_request_id"] != claim_receipt["claim_request_id"]
+        or claim_attestation["claim_request_token"] != claim_receipt["claim_request_token"]
         or claim_attestation["request_digest"] != claim_receipt["request_digest"]
         or claim_attestation["claimed_at"] != claim_receipt["claimed_at"]
         or claim_attestation.get("target_membership_commit_id") != kat["claim_fields"].get("target_membership_commit_id")

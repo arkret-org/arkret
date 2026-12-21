@@ -37,13 +37,13 @@
       "name": "admission_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "opaque_correlation",
-      "occurrences": 2,
+      "occurrences": 3,
       "example_path": "keypackage-operations.schema.json#/$defs/mls_join_reservation/allOf/0/then/properties/admission_id",
       "reason": "Bounded opaque admission coordinate scoped to the enclosing call invitation or media handshake; it carries no standalone authority outside the verified invitation/admission proof."
     },
     {
       "name": "agent_key_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)[a-zA-Z0-9._:-]{1,256}(?![\\\\s\\\\S])\"], [\"pattern\", \"^did:[a-z0-9]+:[^\\\\s#?]+#[A-Za-z0-9._:-]+$\"]]",
+      "terminal_signature": "[[\"pattern\", \"^(?!ak:)[a-zA-Z0-9._:-]{1,256}(?![\\\\s\\\\S])\"], [\"pattern\", \"^did:[a-z0-9]+:[A-Za-z0-9._:%-]+#[A-Za-z0-9._:-]+$\"]]",
       "category": "opaque_correlation",
       "occurrences": 2,
       "example_path": "agent-authority-evidence.schema.json#/$defs/agent_key_authorization/properties/agent_key_id",
@@ -90,35 +90,11 @@
       "reason": "Issuer-local opaque request correlation for the Agent human-approval Problem branch."
     },
     {
-      "name": "challenge_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"], [\"type\", \"\\\"string\\\"\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 1,
-      "example_path": "event-payload.schema.json#/$defs/join_gate_proof/properties/challenge_id",
-      "reason": "Provider-scoped single-use coordinate of a solved join gate challenge; it carries no authority by itself (join-policy.md section 4)."
-    },
-    {
-      "name": "challenge_id",
-      "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9_-]+$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 5,
-      "example_path": "keys-operations.schema.json#/$defs/keys_backups_delete_challenge/properties/challenge_id",
-      "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
-    },
-    {
       "name": "channel_id",
       "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9._~-]{1,64}$\"]]",
       "category": "opaque_correlation",
       "occurrences": 9,
       "example_path": "websocket-frame.schema.json#/$defs/open_account/properties/channel_id",
-      "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
-    },
-    {
-      "name": "claim_request_id",
-      "terminal_signature": "[[\"pattern\", \"^[A-Za-z0-9_-]+$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 10,
-      "example_path": "keypackage-operations.schema.json#/$defs/peer_keypackages_claim_fields/properties/claim_request_id",
       "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },
     {
@@ -234,22 +210,6 @@
       "reason": "MIMI / Matrix interop identifier retained verbatim from the external provider surface."
     },
     {
-      "name": "entry_id",
-      "terminal_signature": "[[\"pattern\", \"^ak:invite:[A-Za-z0-9_-]{44}$\"], [\"pattern\", \"^sha256:[0-9a-f]{64}$\"]]",
-      "category": "typed_object_id",
-      "occurrences": 2,
-      "example_path": "account-data-operations.schema.json#/$defs/station_cas_entry_dismiss_request_body/properties/entry_id",
-      "reason": "Discriminated station_cas entry selector: typed ak:invite: object ID on ak.account.invite_delivery or SHA-256 quarantine entry digest on ak.account.holder_quarantine."
-    },
-    {
-      "name": "entry_id",
-      "terminal_signature": "[[\"pattern\", \"^sha256:[0-9a-f]{64}$\"]]",
-      "category": "opaque_correlation",
-      "occurrences": 1,
-      "example_path": "account-data-operations.schema.json#/$defs/station_cas_entry_dismiss_request_body/allOf/0/then/properties/entry_id",
-      "reason": "Refinement branch constraining station_cas entry_id to the SHA-256 entry_digest when account_data_key is ak.account.holder_quarantine."
-    },
-    {
       "name": "epoch_id",
       "terminal_signature": "[[\"pattern\", \"^(?:0|[1-9][0-9]{0,18}|1[0-7][0-9]{18}|18[0-3][0-9]{17}|184[0-3][0-9]{16}|1844[0-5][0-9]{15}|18446[0-6][0-9]{14}|184467[0-3][0-9]{13}|1844674[0-3][0-9]{12}|184467440[0-6][0-9]{10}|1844674407[0-2][0-9]{9}|18446744073[0-6][0-9]{8}|1844674407370[0-8][0-9]{6}|18446744073709[0-4][0-9]{5}|184467440737095[0-4][0-9]{4}|18446744073709550[0-9]{3}|18446744073709551[0-5][0-9]{2}|1844674407370955160[0-9]{1}|1844674407370955161[0-4]|18446744073709551615)$\"]]",
       "category": "external_system_identifier",
@@ -309,9 +269,17 @@
       "name": "focus_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "opaque_correlation",
-      "occurrences": 10,
+      "occurrences": 11,
       "example_path": "call-invitation-operations.schema.json#/$defs/admission_request_body/properties/focus_id",
       "reason": "Exact semantic scope and actual authority are defined by string-profiles.schema.json#/$defs/media_focus_handle. One stable media focus lifecycle inside the exact Realm media-service configuration. Call, token, recording and exporter carriers retain the same realm_id, selected focus and accepted media authority. A matching opaque handle is only a correlation with the accepted foci configuration; it is not a global Arkret object identity, permission, or Event deduplication key. Existing Call, participant-binding and focus-election proof checks remain mandatory."
+    },
+    {
+      "name": "format_id",
+      "terminal_signature": "[[\"pattern\", \"^[a-z][a-z0-9._-]{0,63}$\"]]",
+      "category": "document_local_symbol",
+      "occurrences": 1,
+      "example_path": "search-service.schema.json#/$defs/encrypted_shard_ref/properties/format_id",
+      "reason": "Local index decoder format selected inside an authenticated private manifest. No external resolution or code loading."
     },
     {
       "name": "from_version_id",
@@ -379,7 +347,7 @@
     },
     {
       "name": "key_id",
-      "terminal_signature": "[[\"pattern\", \"^(?!ak:)[a-zA-Z0-9._:-]{1,256}(?![\\\\s\\\\S])\"], [\"pattern\", \"^did:[a-z0-9]+:[^\\\\s#?]+#[A-Za-z0-9._:-]+$\"]]",
+      "terminal_signature": "[[\"pattern\", \"^(?!ak:)[a-zA-Z0-9._:-]{1,256}(?![\\\\s\\\\S])\"], [\"pattern\", \"^did:[a-z0-9]+:[A-Za-z0-9._:%-]+#[A-Za-z0-9._:-]+$\"]]",
       "category": "opaque_correlation",
       "occurrences": 5,
       "example_path": "agent-operations.schema.json#/$defs/agent_key_authorization_state/properties/key_id",

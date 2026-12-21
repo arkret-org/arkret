@@ -152,7 +152,7 @@
         "account_status_record_id": "ak:account_status_record:AXOx_6WqwMPhDoU3ev47hPu3lJ7k_yM5B8AHSwQdfuzn"
       },
       {
-        "name": "binding_version_rollback_candidate",
+        "name": "binding_revision_rollback_candidate",
         "record": {
           "schema": "ak.schema.account_status_record.v1",
           "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
@@ -179,7 +179,7 @@
         "account_status_record_id": "ak:account_status_record:AXrjWX1R1e0QHyO7-jPutj27lCdlU7K8Ll_kpbbbiAO9"
       },
       {
-        "name": "binding_version_2_head",
+        "name": "binding_revision_2_head",
         "record": {
           "schema": "ak.schema.account_status_record.v1",
           "account_authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
@@ -279,7 +279,7 @@
       "durable_head": {
         "status_sequence": 1,
         "account_status_record_id": "ak:account_status_record:AWpiC8aS33r2KTO3bK5B7z-ndLz8aF3J0FuSgUzPtskh",
-        "binding_version": 1
+        "binding_revision": 1
       },
       "submitted": "ak:account_status_record:Ac9M5YXIWRnnnDJX3A0f8jKr8LRfhZ1RM_t7GQKinXo3",
       "expected": {
@@ -295,7 +295,7 @@
       "durable_head": {
         "status_sequence": 2,
         "account_status_record_id": "ak:account_status_record:Ac9M5YXIWRnnnDJX3A0f8jKr8LRfhZ1RM_t7GQKinXo3",
-        "binding_version": 1
+        "binding_revision": 1
       },
       "submitted": "ak:account_status_record:AXOx_6WqwMPhDoU3ev47hPu3lJ7k_yM5B8AHSwQdfuzn",
       "expected": {
@@ -313,7 +313,7 @@
       "durable_head": {
         "status_sequence": 2,
         "account_status_record_id": "ak:account_status_record:Ac9M5YXIWRnnnDJX3A0f8jKr8LRfhZ1RM_t7GQKinXo3",
-        "binding_version": 1
+        "binding_revision": 1
       },
       "submitted": "ak:account_status_record:Ac9M5YXIWRnnnDJX3A0f8jKr8LRfhZ1RM_t7GQKinXo3",
       "expected": {
@@ -329,7 +329,7 @@
       "durable_head": {
         "status_sequence": 2,
         "account_status_record_id": "ak:account_status_record:Ac9M5YXIWRnnnDJX3A0f8jKr8LRfhZ1RM_t7GQKinXo3",
-        "binding_version": 1
+        "binding_revision": 1
       },
       "submitted": "ak:account_status_record:ARw6FRat9nZC8E2LTZKGnDZFAcwsd2YT_I2RJkxbJ_ky",
       "expected": {
@@ -347,7 +347,7 @@
       "durable_head": {
         "status_sequence": 3,
         "account_status_record_id": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
-        "binding_version": 1
+        "binding_revision": 1
       },
       "submitted": "ak:account_status_record:Ac9M5YXIWRnnnDJX3A0f8jKr8LRfhZ1RM_t7GQKinXo3",
       "expected": {
@@ -365,7 +365,7 @@
       "durable_head": {
         "status_sequence": 1,
         "account_status_record_id": "ak:account_status_record:AWpiC8aS33r2KTO3bK5B7z-ndLz8aF3J0FuSgUzPtskh",
-        "binding_version": 1
+        "binding_revision": 1
       },
       "submitted": "ak:account_status_record:ASx-VGXUnHcw-l9oifXRCXm3rzecOntFCDdB-7Tn92hP",
       "expected": {
@@ -378,11 +378,11 @@
     {
       "case_id": "replica_classification_cases_binding_rollback_is_rejected_before_every_sequence_row",
       "name": "binding_rollback_is_rejected_before_every_sequence_row",
-      "classification": "binding_version_rollback",
+      "classification": "binding_revision_rollback",
       "durable_head": {
         "status_sequence": 4,
         "account_status_record_id": "ak:account_status_record:AUom9zpws4wwbIui2lN4Qup9vBGi3YifgMWDZkxDVYSr",
-        "binding_version": 2
+        "binding_revision": 2
       },
       "submitted": "ak:account_status_record:AXrjWX1R1e0QHyO7-jPutj27lCdlU7K8Ll_kpbbbiAO9",
       "expected": {

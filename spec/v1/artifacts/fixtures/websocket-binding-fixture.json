@@ -10,8 +10,7 @@
     "hard_max_frame_bytes": 1048576,
     "fixture_advertised_max_frame_bytes": 4096,
     "max_channel_count": 16,
-    "authentication_deadline_ms": 5000,
-    "replay_ledger_retention_seconds": 300
+    "authentication_deadline_ms": 5000
   },
   "discovery_cases": [
     {
@@ -195,12 +194,8 @@
       "expires_at": "2026-07-29T00:00:05.000Z",
       "consumed": false
     },
-    "expected_replay_ledger_key": [
-      "kPrK_qmxVWaYVA9wwBF6Iuo3vVzz7TxHCTwXBygrS4k",
-      "d3MtYXV0aC1qdGktMDAwMQ",
-      "ak.websocket_auth.v1"
-    ],
-    "expected": "accepted"
+    "expected": "accepted",
+    "expected_challenge_consumed": true
   },
   "dpop_negative_cases": [
     {
@@ -267,7 +262,6 @@
       "case_id": "dpop_negative_cases_replayed_nonce_and_jti",
       "name": "replayed_nonce_and_jti",
       "challenge_consumed": true,
-      "replay_ledger_key_present": true,
       "expected": "rejected"
     },
     {

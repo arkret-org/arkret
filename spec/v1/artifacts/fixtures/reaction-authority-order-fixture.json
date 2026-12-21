@@ -340,7 +340,7 @@
   ],
   "checkpoints": [
     {
-      "snapshot_id": "ak:realm_snapshot:AUYPlXHY7dUR8uY4bXrkgwha8BBJ7yi1F5iF9MLlXhSB",
+      "snapshot_id": "ak:realm_snapshot:AZnjP8v4dxD2H2j1DbDX6QaA_ZsgQHYOzNoc1D3fyYiZ",
       "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt",
       "governance_generation": "0",
       "snapshot_kind": "full_recovery",
@@ -354,6 +354,28 @@
           "stream_position": 1
         }
       ],
+      "retention_and_history_floor": {
+        "history_access": "since_join",
+        "stream_floors": [
+          {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt"
+            },
+            "oldest_position": 1
+          }
+        ]
+      },
+      "created_at": "2026-11-14T00:00:00.001Z",
+      "total_entry_count": "1",
+      "page_digests": [
+        "sha256:206d9d33e4e103410ff55a56f7f94730f7b71469c3bc0abb0f622886c1f0a3db"
+      ],
+      "signature": {
+        "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
+        "created_at": "2026-09-20T00:00:00.000Z",
+        "signature": "xhlWu6kE3pUg1cYlvcj0PTNnJN0z6T8lmzQU2iAm9PNSEXGp2p4T70PRn07fA6pv44csCTYAJxBkWFQEp7KGCQ"
+      },
       "current_state_entries": [
         {
           "selector": {
@@ -388,28 +410,10 @@
             ]
           }
         }
-      ],
-      "retention_and_history_floor": {
-        "history_access": "since_join",
-        "stream_floors": [
-          {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt"
-            },
-            "oldest_position": 1
-          }
-        ]
-      },
-      "created_at": "2026-11-14T00:00:00.001Z",
-      "signature": {
-        "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
-        "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "bFPWQleOgnMbdo7RKBnRlns9A3-XGqaOK6YP2GfuQRCxwZGQOatvKueglvycoF-pAEypXBAljEKquFatG1vICw"
-      }
+      ]
     },
     {
-      "snapshot_id": "ak:realm_snapshot:AbSk5tNgWIpnoaczJogxyEjuKGoddGXuAFGvWU8U7xO4",
+      "snapshot_id": "ak:realm_snapshot:AUb1JW6gCpBNcYf0uprgb6w_3fYEycww6wUDyuBo6_qA",
       "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt",
       "governance_generation": "0",
       "snapshot_kind": "full_recovery",
@@ -421,21 +425,6 @@
           },
           "commit_id": "ak:stream_commit:AWjCoMOza75naaHQ_WT5GRI7YPbA8YQTTFEjVIvEU4uv",
           "stream_position": 2
-        }
-      ],
-      "current_state_entries": [
-        {
-          "selector": {
-            "kind": "message_reactions",
-            "target_ref": "ak:message:AaiDQA89j_NmPkD6vtt1jGtj5Ivule8OdzTDSlppLzHq"
-          },
-          "revision": {
-            "commit_id": "ak:stream_commit:AWjCoMOza75naaHQ_WT5GRI7YPbA8YQTTFEjVIvEU4uv",
-            "stream_position": 2
-          },
-          "value": {
-            "entries": []
-          }
         }
       ],
       "retention_and_history_floor": {
@@ -451,14 +440,33 @@
         ]
       },
       "created_at": "2026-11-14T00:00:00.002Z",
+      "total_entry_count": "1",
+      "page_digests": [
+        "sha256:831ae517bc5f62ca87f11bb67e4ce70aa6b9d852a39daaf2e8162c5f6300d43b"
+      ],
       "signature": {
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "b7_xg1vR_L2zD51vk17lLpnJDSwpXbCZ_DmlZ1fF9whtCSLDTdz8Fe18gJxI6OcZ-q0t8qb64s6Z6pjGw11RAA"
-      }
+        "signature": "77M7U7Tay3LLR7Fa11_gbiJfoUYjDQSs5yDw_XfelDAk77er3fRXHQ_Ac9rUck0kNFUvcRvepMnciI3iDXn9Dw"
+      },
+      "current_state_entries": [
+        {
+          "selector": {
+            "kind": "message_reactions",
+            "target_ref": "ak:message:AaiDQA89j_NmPkD6vtt1jGtj5Ivule8OdzTDSlppLzHq"
+          },
+          "revision": {
+            "commit_id": "ak:stream_commit:AWjCoMOza75naaHQ_WT5GRI7YPbA8YQTTFEjVIvEU4uv",
+            "stream_position": 2
+          },
+          "value": {
+            "entries": []
+          }
+        }
+      ]
     },
     {
-      "snapshot_id": "ak:realm_snapshot:AbtU08O2GV_QLwFYHHaUFS_LCmmMwDBDF011_U8FpmSe",
+      "snapshot_id": "ak:realm_snapshot:AXvW8FlMr56OqxHe102TiwTSqXh5-YRXPaErVYDqxWXO",
       "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt",
       "governance_generation": "0",
       "snapshot_kind": "full_recovery",
@@ -472,6 +480,28 @@
           "stream_position": 3
         }
       ],
+      "retention_and_history_floor": {
+        "history_access": "since_join",
+        "stream_floors": [
+          {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt"
+            },
+            "oldest_position": 3
+          }
+        ]
+      },
+      "created_at": "2026-11-14T00:00:00.003Z",
+      "total_entry_count": "1",
+      "page_digests": [
+        "sha256:1dfca1aa0900c6766a69bf83a2807177dcbd5f9d5d9aa7264052ce722a4b8fe8"
+      ],
+      "signature": {
+        "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
+        "created_at": "2026-09-20T00:00:00.000Z",
+        "signature": "Ch5fb4rZDav6dJ09le0HJvrLSp1MJuQ3g66okWaueohpJ5BaBCKIEa0jJK4hdqOyanjRJeHJyckXaTMokO1RBA"
+      },
       "current_state_entries": [
         {
           "selector": {
@@ -506,28 +536,10 @@
             ]
           }
         }
-      ],
-      "retention_and_history_floor": {
-        "history_access": "since_join",
-        "stream_floors": [
-          {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt"
-            },
-            "oldest_position": 3
-          }
-        ]
-      },
-      "created_at": "2026-11-14T00:00:00.003Z",
-      "signature": {
-        "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
-        "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "Sit9U4fpseJGMm5H14e8513Xqj4OZLNzliqC9B-9L_ditNyl-XhyVDL0qoxqGMhYvZEjojCx8Ss7tqk8drKLCg"
-      }
+      ]
     },
     {
-      "snapshot_id": "ak:realm_snapshot:AezJnI-8W-euw_f9VV-VtsGr0pM00iM0qemTLBHKYPgh",
+      "snapshot_id": "ak:realm_snapshot:AQ8VxOhsx2lDFq7KXJ22Ttj3Gw0q_mErKZKiKC8JhHIJ",
       "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt",
       "governance_generation": "0",
       "snapshot_kind": "full_recovery",
@@ -541,6 +553,28 @@
           "stream_position": 4
         }
       ],
+      "retention_and_history_floor": {
+        "history_access": "since_join",
+        "stream_floors": [
+          {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt"
+            },
+            "oldest_position": 4
+          }
+        ]
+      },
+      "created_at": "2026-11-14T00:00:00.004Z",
+      "total_entry_count": "1",
+      "page_digests": [
+        "sha256:243bd5f6cf5950b5e7ed0df7ef930cd545d4052045f622fc2147ad4b27b3a18d"
+      ],
+      "signature": {
+        "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
+        "created_at": "2026-09-20T00:00:00.000Z",
+        "signature": "j2kS2hKoPWWu_O2ammlKhb7I9lXbf9KNNQgXCrhTMiJrFB6AtG3Lhsc6FhmCLNqKhDdAWWI4RRVq3Xv5N30UCA"
+      },
       "current_state_entries": [
         {
           "selector": {
@@ -594,28 +628,10 @@
             ]
           }
         }
-      ],
-      "retention_and_history_floor": {
-        "history_access": "since_join",
-        "stream_floors": [
-          {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt"
-            },
-            "oldest_position": 4
-          }
-        ]
-      },
-      "created_at": "2026-11-14T00:00:00.004Z",
-      "signature": {
-        "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
-        "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "3TjzQ363Fqze86wm-AijB4wnrMNRbFiH3TneAOIDua-nmvsKh1A-doSjNIZ1eYO6kpPHlKc5dSxtVNuQsNGZCA"
-      }
+      ]
     },
     {
-      "snapshot_id": "ak:realm_snapshot:AZjkkrrcUtsMeCqKAc5yYJV6ENoZTF_h04okD2624zAq",
+      "snapshot_id": "ak:realm_snapshot:AXoBIsFApr9kcOIMn1_SuPP79MnWUmO5OQbx5GI32fEd",
       "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt",
       "governance_generation": "0",
       "snapshot_kind": "full_recovery",
@@ -629,6 +645,28 @@
           "stream_position": 5
         }
       ],
+      "retention_and_history_floor": {
+        "history_access": "since_join",
+        "stream_floors": [
+          {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt"
+            },
+            "oldest_position": 4
+          }
+        ]
+      },
+      "created_at": "2026-11-14T00:00:00.005Z",
+      "total_entry_count": "1",
+      "page_digests": [
+        "sha256:dbad7878fad29faf4f65d2d4885b1dc4c69201405de5a44053211670c8ad331a"
+      ],
+      "signature": {
+        "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
+        "created_at": "2026-09-20T00:00:00.000Z",
+        "signature": "GtCpDp6nU3NVRrfjBYuWp0iZqdoo7SgefzCpZJ4qehYFfZ7wK0UWJ7pAe6YUWogr8Gb0ecv7tsjh7yt6XoP1BA"
+      },
       "current_state_entries": [
         {
           "selector": {
@@ -663,28 +701,10 @@
             ]
           }
         }
-      ],
-      "retention_and_history_floor": {
-        "history_access": "since_join",
-        "stream_floors": [
-          {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt"
-            },
-            "oldest_position": 4
-          }
-        ]
-      },
-      "created_at": "2026-11-14T00:00:00.005Z",
-      "signature": {
-        "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
-        "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "07iQqgQ4BX5FvR2ueqpzGq3MSb3TRR8DfR66hnELvKm5rJDTHP_dCoLHQIPfU02ia9n3SXzKRm9gJrV3YWF_Dw"
-      }
+      ]
     },
     {
-      "snapshot_id": "ak:realm_snapshot:AbpZZw8zbniOmO7GshNxcSHbjncyqRoIvowkKrmBh4Pc",
+      "snapshot_id": "ak:realm_snapshot:AQLkwiKJWiaQT6hiEgnCBICAjRUhVb2X0F9G2RyOrYvE",
       "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt",
       "governance_generation": "0",
       "snapshot_kind": "full_recovery",
@@ -696,21 +716,6 @@
           },
           "commit_id": "ak:stream_commit:AXg-qspMD3LGSbjS7AWKm2-CDPCpT_ZW_QcJHBu5eA4J",
           "stream_position": 6
-        }
-      ],
-      "current_state_entries": [
-        {
-          "selector": {
-            "kind": "message_reactions",
-            "target_ref": "ak:message:AaiDQA89j_NmPkD6vtt1jGtj5Ivule8OdzTDSlppLzHq"
-          },
-          "revision": {
-            "commit_id": "ak:stream_commit:AXg-qspMD3LGSbjS7AWKm2-CDPCpT_ZW_QcJHBu5eA4J",
-            "stream_position": 6
-          },
-          "value": {
-            "entries": []
-          }
         }
       ],
       "retention_and_history_floor": {
@@ -726,11 +731,30 @@
         ]
       },
       "created_at": "2026-11-14T00:00:00.006Z",
+      "total_entry_count": "1",
+      "page_digests": [
+        "sha256:17adfe016c248384d95af33a7665b56a59cd576c103b336263b536c32b8c93b5"
+      ],
       "signature": {
         "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
         "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "BuBJ9N41S_5vw2r4SGv2mBnu2egV8xn3i3YfOmtL1YqYEtTc6ai2fBCrprVsIMDH37WeBYmTMghcifGOHReQAg"
-      }
+        "signature": "ZiGmcsUlW0h0GvFvPzYKLUIc6HhDeuCIRu9lYH1LH1rV07GFs9ql-QpsRVneYLcENeToAnbeE7psoP1-xjb6Ag"
+      },
+      "current_state_entries": [
+        {
+          "selector": {
+            "kind": "message_reactions",
+            "target_ref": "ak:message:AaiDQA89j_NmPkD6vtt1jGtj5Ivule8OdzTDSlppLzHq"
+          },
+          "revision": {
+            "commit_id": "ak:stream_commit:AXg-qspMD3LGSbjS7AWKm2-CDPCpT_ZW_QcJHBu5eA4J",
+            "stream_position": 6
+          },
+          "value": {
+            "entries": []
+          }
+        }
+      ]
     }
   ],
   "exact_removal_rows": [
@@ -971,7 +995,7 @@
   ],
   "exact_removal_checkpoints": [
     {
-      "snapshot_id": "ak:realm_snapshot:AW33v_1U3wFiXJHH8rxl4v0SNrtqNbXCUNd2f3WwuVZE",
+      "snapshot_id": "ak:realm_snapshot:Ac65VlsVfnyUl0ueXK9h4Xrl-HB9KV7Pgqnxwom9HaPG",
       "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt",
       "governance_generation": "0",
       "snapshot_kind": "full_recovery",
@@ -985,6 +1009,28 @@
           "stream_position": 7
         }
       ],
+      "retention_and_history_floor": {
+        "history_access": "since_join",
+        "stream_floors": [
+          {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt"
+            },
+            "oldest_position": 4
+          }
+        ]
+      },
+      "created_at": "2026-11-14T00:10:00.000Z",
+      "total_entry_count": "1",
+      "page_digests": [
+        "sha256:c64ad6fe48eec5660ffcf21793735a7a582f725827e180b2fc0ae9796290b90a"
+      ],
+      "signature": {
+        "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
+        "created_at": "2026-09-20T00:00:00.000Z",
+        "signature": "tqceb0rB408T4rigSMi9UFtqUq2k067X_rYCJWWEeiOFLt93ILkGneVhA49Y6KaYPVskdTKIYso7o-OaVaAtCg"
+      },
       "current_state_entries": [
         {
           "selector": {
@@ -1019,28 +1065,10 @@
             ]
           }
         }
-      ],
-      "retention_and_history_floor": {
-        "history_access": "since_join",
-        "stream_floors": [
-          {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt"
-            },
-            "oldest_position": 4
-          }
-        ]
-      },
-      "created_at": "2026-11-14T00:10:00.000Z",
-      "signature": {
-        "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
-        "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "8wlz8Ah-J0E6vHMMWGlJyewrKJuB8jqC4znyRx7qvZ3Ptn2YTgj6By0lGkJQ-rayUB5orbLpPNcNp53C0x2nDg"
-      }
+      ]
     },
     {
-      "snapshot_id": "ak:realm_snapshot:AVqFtJyQpEcvRRcoAUjin_gAfsR-Zu0qR1hF_6pdOGxE",
+      "snapshot_id": "ak:realm_snapshot:ARjxOtJthxFZrYsUXAjbf_3pOHFy85t_sJTiTHCttD1D",
       "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt",
       "governance_generation": "0",
       "snapshot_kind": "full_recovery",
@@ -1054,6 +1082,28 @@
           "stream_position": 8
         }
       ],
+      "retention_and_history_floor": {
+        "history_access": "since_join",
+        "stream_floors": [
+          {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt"
+            },
+            "oldest_position": 4
+          }
+        ]
+      },
+      "created_at": "2026-11-14T01:10:00.000Z",
+      "total_entry_count": "1",
+      "page_digests": [
+        "sha256:f5fc64efd2fb15e4dd1e9bedd57a1042c3a826fbb292d120eb7183c5562486a6"
+      ],
+      "signature": {
+        "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
+        "created_at": "2026-09-20T00:00:00.000Z",
+        "signature": "L1wz3xmUmf_X1n4ngYUMh2KQ1PtaP5sEM--wZlK-D_zLn2R2mRSQGNhIw5Z7Itl_uCaC9tYJjUFpmr6a5qUABA"
+      },
       "current_state_entries": [
         {
           "selector": {
@@ -1107,28 +1157,10 @@
             ]
           }
         }
-      ],
-      "retention_and_history_floor": {
-        "history_access": "since_join",
-        "stream_floors": [
-          {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt"
-            },
-            "oldest_position": 4
-          }
-        ]
-      },
-      "created_at": "2026-11-14T01:10:00.000Z",
-      "signature": {
-        "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
-        "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "PihmcyOuvCCFwt_pjO-Y7nJmNKoAIuR3O_FcRd4Lzqg7_PCYg0MSC8r7pj_I8kMvfYPh_1nxIwunWRdyGAR4CQ"
-      }
+      ]
     },
     {
-      "snapshot_id": "ak:realm_snapshot:AZ3LEYXjNZ5TKgMue1miNzG6nmZi5t2T4y7ahZYBog_Z",
+      "snapshot_id": "ak:realm_snapshot:AcYgofQ0GQxNFSdQB704l9RVLFoBYiGp-irUKyQiDjkT",
       "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt",
       "governance_generation": "0",
       "snapshot_kind": "full_recovery",
@@ -1142,6 +1174,28 @@
           "stream_position": 9
         }
       ],
+      "retention_and_history_floor": {
+        "history_access": "since_join",
+        "stream_floors": [
+          {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt"
+            },
+            "oldest_position": 4
+          }
+        ]
+      },
+      "created_at": "2026-11-14T01:10:00.001Z",
+      "total_entry_count": "1",
+      "page_digests": [
+        "sha256:f6d91e9702b89066d4819b5f555380a8e84a75f055fb4dc1388ec9c36591139c"
+      ],
+      "signature": {
+        "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
+        "created_at": "2026-09-20T00:00:00.000Z",
+        "signature": "UffN1RZVctSJFssZuhz61B_VS3TtLEbyaPr7Ueq_Gb56l2aXKw4ZCSIv-EGw1g3YffCK-fi34DL0EwHSlQS3CQ"
+      },
       "current_state_entries": [
         {
           "selector": {
@@ -1214,28 +1268,10 @@
             ]
           }
         }
-      ],
-      "retention_and_history_floor": {
-        "history_access": "since_join",
-        "stream_floors": [
-          {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt"
-            },
-            "oldest_position": 4
-          }
-        ]
-      },
-      "created_at": "2026-11-14T01:10:00.001Z",
-      "signature": {
-        "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
-        "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "wJnBBY5BgvhXIn6dEh5Y0hBdSa-_A-guq5hmUeRuwStQJbtYTrDF4wtRCDVovVWs7SdSE4RTTjpxVub2A-ftBA"
-      }
+      ]
     },
     {
-      "snapshot_id": "ak:realm_snapshot:AWgpF7S9B_I5fLYo7fcQk3jrJDuK4-ySu-cqPNkLs4C0",
+      "snapshot_id": "ak:realm_snapshot:ATl3szBE2fQtwXNQmgYkE2gCtyYhgtu3ri1Yr_4acE9u",
       "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt",
       "governance_generation": "0",
       "snapshot_kind": "full_recovery",
@@ -1249,6 +1285,28 @@
           "stream_position": 10
         }
       ],
+      "retention_and_history_floor": {
+        "history_access": "since_join",
+        "stream_floors": [
+          {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt"
+            },
+            "oldest_position": 4
+          }
+        ]
+      },
+      "created_at": "2026-11-14T02:15:00.000Z",
+      "total_entry_count": "1",
+      "page_digests": [
+        "sha256:1ce1df26131405f0d8b854a0fb288225f16e590a6d283f23ac5bdd9f50bd8525"
+      ],
+      "signature": {
+        "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
+        "created_at": "2026-09-20T00:00:00.000Z",
+        "signature": "8OkS6ZAECqUhoFh1_0iGrNVNckVwECdUZNmb_YNE12kePX_Rqvb2sUrcfsGeyBO0UmWzbN-0pqQPgBcaZlVxBQ"
+      },
       "current_state_entries": [
         {
           "selector": {
@@ -1302,28 +1360,10 @@
             ]
           }
         }
-      ],
-      "retention_and_history_floor": {
-        "history_access": "since_join",
-        "stream_floors": [
-          {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt"
-            },
-            "oldest_position": 4
-          }
-        ]
-      },
-      "created_at": "2026-11-14T02:15:00.000Z",
-      "signature": {
-        "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
-        "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "uK0RTR50y_8ClMgn08sNyu2X2jmCFwswVA51pdbH98YL1IJKfVUZquHe8zmYVcv9S4GO9N3I6bDHINFUmiWtAw"
-      }
+      ]
     },
     {
-      "snapshot_id": "ak:realm_snapshot:AX_u-qr9hLEEaEMiZIUyzH3eWmNFYWQB_9bP3zOMkw5k",
+      "snapshot_id": "ak:realm_snapshot:AcJD8uBjxgVaYIB-D4WjvYuo4AuDV301keQC1C6WdWLy",
       "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt",
       "governance_generation": "0",
       "snapshot_kind": "full_recovery",
@@ -1337,6 +1377,28 @@
           "stream_position": 11
         }
       ],
+      "retention_and_history_floor": {
+        "history_access": "since_join",
+        "stream_floors": [
+          {
+            "stream_ref": {
+              "kind": "realm",
+              "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt"
+            },
+            "oldest_position": 4
+          }
+        ]
+      },
+      "created_at": "2026-11-14T02:15:00.001Z",
+      "total_entry_count": "1",
+      "page_digests": [
+        "sha256:c6af3cf6bf8fa51d3926bec2f89018fdeb8f988d63a8ed08d9fe5be16f951c1c"
+      ],
+      "signature": {
+        "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
+        "created_at": "2026-09-20T00:00:00.000Z",
+        "signature": "bp0ScSaFFSi1691P4dv2hT6n59Ve8yRtnlKZJAfKDRI7szx2eh-sBh5__IrSdh_nJkI7-8xcGKmlAJjjf1SOCQ"
+      },
       "current_state_entries": [
         {
           "selector": {
@@ -1371,25 +1433,7 @@
             ]
           }
         }
-      ],
-      "retention_and_history_floor": {
-        "history_access": "since_join",
-        "stream_floors": [
-          {
-            "stream_ref": {
-              "kind": "realm",
-              "realm_id": "ak:realm:AZWz8L0RjBwZ2rbkDRNo8J8zA6NFBm-wxEsKVW4_Matt"
-            },
-            "oldest_position": 4
-          }
-        ]
-      },
-      "created_at": "2026-11-14T02:15:00.001Z",
-      "signature": {
-        "verification_method": "did:webvh:z6mkfixturestationa:station-a.example#assertion-fixture",
-        "created_at": "2026-09-20T00:00:00.000Z",
-        "signature": "S6898y9KY05nvFexGDNE5S0fBzBCtibfYwtX2feuGwmwywtEiUZl8rjfUpRz2y0Ybbh6zSwRM1bxnWNxjwhEAg"
-      }
+      ]
     }
   ],
   "cases": [
@@ -1496,12 +1540,12 @@
     {
       "case_id": "exact_self_remove_wrong_station_or_other_author_source_stale",
       "name": "exact_self_remove_wrong_station_or_other_author_source_stale",
-      "expected": "revision_stale"
+      "expected": "failed_precondition"
     },
     {
       "case_id": "exact_self_remove_concurrent_readd_stale",
       "name": "exact_self_remove_concurrent_readd_stale",
-      "expected": "revision_stale"
+      "expected": "failed_precondition"
     },
     {
       "case_id": "explicit_reaction_actor_id_even_self_requires_remove_others",

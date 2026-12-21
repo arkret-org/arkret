@@ -10,7 +10,7 @@
       "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_request_body",
       "expect_valid": true,
       "instance": {
-        "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAQ",
+        "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAQ",
         "target_account_id": {
           "principal_id": "ak:did_core:webvh:z6mkfixturebobexample",
           "station_id": "ak:did_core:webvh:z6mkfixturepsexample"
@@ -56,7 +56,7 @@
       "expect_valid": false,
       "first_expected_error": "contains:service_binding",
       "instance": {
-        "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAQ",
+        "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAQ",
         "target_account_id": {
           "principal_id": "ak:did_core:webvh:z6mkfixturebobexample",
           "station_id": "ak:did_core:webvh:z6mkfixturepsexample"
@@ -118,7 +118,7 @@
         "claim_attestation": {
           "issuer_station_id": "ak:did_core:webvh:z6mkfixturepsexample",
           "source_station_id": "ak:did_core:webvh:z6mkfixturegovernanceexample",
-          "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAA",
+          "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAA",
           "request_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "claim_id": "ak:keypackage_claim:0199eeee-eeee-7eee-8eee-eeeeeeeeeeee",
           "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
@@ -609,7 +609,7 @@
     {
       "branch": "device",
       "unsigned_request": {
-        "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAQ",
+        "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAQ",
         "target_account_id": {
           "principal_id": "ak:did_core:webvh:z6mkfixturebobexample",
           "station_id": "ak:did_core:webvh:z6mkfixturepsexample"
@@ -632,13 +632,13 @@
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
         }
       },
-      "canonical_jcs": "{\"claim_kind\":\"realm_membership\",\"claim_request_id\":\"AAAAAAAAAAAAAAAAAAAAAQ\",\"expires_at\":\"2026-08-24T00:05:00.000Z\",\"intended_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"},\"mls_group_id\":\"QjKOSorlqs3IquY7OikTUTy_Z0mMiL0X2mK4jAOT4R4\",\"requester_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturepsexample\"},\"required_capabilities\":[\"ak.content.v1\"],\"target_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebobexample\",\"station_id\":\"ak:did_core:webvh:z6mkfixturepsexample\"},\"target_device_ids\":[\"ak:device:0196419b-0000-7000-8000-000000000002\"]}",
-      "request_digest": "sha256:bddfd6bb9df8a02337f6fee8a745cbbad3c489aeff0175301de26ac05078ce6d"
+      "canonical_jcs": "{\"claim_kind\":\"realm_membership\",\"claim_request_token\":\"AAAAAAAAAAAAAAAAAAAAAQ\",\"expires_at\":\"2026-08-24T00:05:00.000Z\",\"intended_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"},\"mls_group_id\":\"QjKOSorlqs3IquY7OikTUTy_Z0mMiL0X2mK4jAOT4R4\",\"requester_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturepsexample\"},\"required_capabilities\":[\"ak.content.v1\"],\"target_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixturebobexample\",\"station_id\":\"ak:did_core:webvh:z6mkfixturepsexample\"},\"target_device_ids\":[\"ak:device:0196419b-0000-7000-8000-000000000002\"]}",
+      "request_digest": "sha256:199f975c6e65637b938956fef4198e905e03329f376335d9885870429ae4d3b6"
     },
     {
       "branch": "agent",
       "unsigned_request": {
-        "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAg",
+        "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAg",
         "target_agent_id": "ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH",
         "target_agent_verification_method": "did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1",
         "target_agent_key_authorize_event_id": "ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g",
@@ -657,8 +657,8 @@
           "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
         }
       },
-      "canonical_jcs": "{\"claim_kind\":\"realm_membership\",\"claim_request_id\":\"AAAAAAAAAAAAAAAAAAAAAg\",\"expires_at\":\"2026-08-24T00:05:00.000Z\",\"intended_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"},\"mls_group_id\":\"QjKOSorlqs3IquY7OikTUTy_Z0mMiL0X2mK4jAOT4R4\",\"requester_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturepsexample\"},\"required_capabilities\":[\"ak.content.v1\"],\"target_agent_id\":\"ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"target_agent_key_authorize_event_id\":\"ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g\",\"target_agent_verification_method\":\"did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1\"}",
-      "request_digest": "sha256:918c2f916fb6842ae5fadc329fd083d6aa240f1bb6d8eea16d349ea0f83676b8"
+      "canonical_jcs": "{\"claim_kind\":\"realm_membership\",\"claim_request_token\":\"AAAAAAAAAAAAAAAAAAAAAg\",\"expires_at\":\"2026-08-24T00:05:00.000Z\",\"intended_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"},\"mls_group_id\":\"QjKOSorlqs3IquY7OikTUTy_Z0mMiL0X2mK4jAOT4R4\",\"requester_account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturepsexample\"},\"required_capabilities\":[\"ak.content.v1\"],\"target_agent_id\":\"ak:did_core:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH\",\"target_agent_key_authorize_event_id\":\"ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g\",\"target_agent_verification_method\":\"did:key:z6MkpTHR8VNsBxYAAWHut2Geadd9jSwuBV8xRoAnwWsdvktH#runtime-1\"}",
+      "request_digest": "sha256:1ded1cb2d0f2075cb09cb343ce61545495806ff06c3ff331c12664a32f88cc1c"
     }
   ],
   "security_evidence": [
@@ -703,7 +703,7 @@
         },
         {
           "id": "destination_receipt_covers_the_exact_claim_bytes",
-          "requirement": "The destination-signed claim_receipt is verified over the claim bytes the requester recomputes rather than over any reserialization carried in the response, and its claim_request_id is the request's own value.",
+          "requirement": "The destination-signed claim_receipt is verified over the claim bytes the requester recomputes rather than over any reserialization carried in the response, and its claim_request_token is the request's own value.",
           "evidence": [
             "/cases/@case_id=peer_claim_response_verification_before_install"
           ]
@@ -1066,17 +1066,17 @@
       "kind": "peer_claim_linearization_and_recovery",
       "source_id": "ak:did_core:webvh:z6mkfixtureserveralphaexample",
       "destination_id": "ak:did_core:webvh:z6mkfixtureserverbetaexample",
-      "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAQ",
+      "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAQ",
       "idempotency_key": "AAAAAAAAAAAAAAAAAAAAAQ",
       "request_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
       "conflicting_request_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
       "selected_keypackage_ref": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
       "sequence": [
         "command_commits_but_response_is_lost",
-        "query_original_claim_request_id_and_digest",
+        "query_original_claim_request_token_and_digest",
         "duplicate_transport_delivery_of_the_original_command",
-        "reuse_claim_request_id_with_conflicting_digest",
-        "new_attempt_uses_new_claim_request_id"
+        "reuse_claim_request_token_with_conflicting_digest",
+        "new_attempt_uses_new_claim_request_token"
       ],
       "expected": {
         "published_to_claimed_cas_count": 1,
@@ -1087,13 +1087,13 @@
         "second_keypackage_claimed": false
       },
       "assertions": [
-        "claim ledger uniqueness is scoped by source_id and claim_request_id",
-        "claim_envelope signing input binds claim_receipt.claim_request_id as claim_request_id without duplicating it in the envelope wire",
+        "claim ledger uniqueness is scoped by source_id and claim_request_token",
+        "claim_envelope signing input binds claim_receipt.claim_request_token as claim_request_token without duplicating it in the envelope wire",
         "claim CAS, the target authorization check against local PCR (or local Agent current authorization) and the serialized success outcome commit at one linearization boundary",
         "an uncertain caller queries the original request instead of issuing a fresh claim",
         "same request id with another canonical digest cannot mutate KeyPackage state",
         "exact replay and query return the byte-identical stored claim outcome rather than re-checking the target against a later authority snapshot",
-        "a genuinely new claim attempt uses a newly generated claim_request_id"
+        "a genuinely new claim attempt uses a newly generated claim_request_token"
       ]
     },
     {
@@ -1107,7 +1107,7 @@
       "device_authorization_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
       "device_generation": 1,
       "unsigned_request": {
-        "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAQ",
+        "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAQ",
         "target_account_id": {
           "principal_id": "ak:did_core:webvh:z6mkfixturebobexample",
           "station_id": "ak:did_core:webvh:z6mkfixturepsexample"
@@ -1136,19 +1136,19 @@
       },
       "object_identity": {
         "source_id": "ak:did_core:webvh:z6mkfixturepsexample",
-        "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAQ"
+        "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAQ"
       },
       "sequence": [
         "claim_cas_and_ledger_commit_but_response_is_lost",
-        "retry_same_source_service_claim_request_id_and_request_digest",
-        "reuse_source_service_claim_request_id_with_conflicting_request_digest"
+        "retry_same_source_service_claim_request_token_and_request_digest",
+        "reuse_source_service_claim_request_token_with_conflicting_request_digest"
       ],
       "negative_mutations": [
         "missing_requester_authorization",
         "authorization_branch_mismatch",
         "service_destination_mismatch",
         "stale_or_future_signed_at",
-        "short_claim_request_id",
+        "short_claim_request_token",
         "unaccepted_or_fenced_device_signer",
         "revoked_requester_device",
         "bearer_token_without_sender_constraint",
@@ -1166,7 +1166,7 @@
         "the authorization signer is the requester's accepted current-generation device method",
         "the device authorization Event and model generation are replay-verified before accepting the authorization",
         "participant authorization is independent of sender-constrained service transport authentication and target policy",
-        "claim CAS, claim_request_id ledger and serialized outcome commit at one linearization boundary",
+        "claim CAS, claim_request_token ledger and serialized outcome commit at one linearization boundary",
         "same identity and digest replay returns the original outcome without selecting another package",
         "conflicting identity reuse fails with duplicate_conflict before target inventory lookup, as on the peer claim"
       ]
@@ -1328,7 +1328,7 @@
       "claim_kind": "direct_conversation",
       "source_id": "ak:did_core:webvh:z6mkfixtureserveralphaexample",
       "destination_id": "ak:did_core:webvh:z6mkfixtureserverbetaexample",
-      "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAQ",
+      "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAQ",
       "keypackage_claim_record": {
         "branch": "device",
         "actor_id": {
@@ -1346,7 +1346,7 @@
       },
       "claim_receipt": {
         "signer_id": "ak:did_core:webvh:z6mkfixtureserverbetaexample",
-        "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAQ",
+        "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAQ",
         "covered_input": "the exact claim bytes of this keypackage_claim_record",
         "covers_recomputed_claim_bytes": true
       },
@@ -1369,7 +1369,7 @@
         "producer_proof_verifiable_only_by_replaying_the_producer_control_history",
         "directory_attestation_names_a_superseded_key_or_another_authorize_event",
         "claim_receipt_signed_over_a_reserialization_of_the_claim_bytes",
-        "claim_receipt_claim_request_id_differs_from_the_request",
+        "claim_receipt_claim_request_token_differs_from_the_request",
         "keypackage_signature_valid_but_selector_mismatched"
       ],
       "expected": {
@@ -1405,7 +1405,7 @@
       "vector_id": "ak.vector.mls.welcome_keypackage_hash.v1",
       "kind": "welcome_accepted_lineage_and_claim_record_binding",
       "claim_id": "ak:keypackage_claim:0199cccc-cccc-7ccc-8ccc-cccccccccccc",
-      "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAQ",
+      "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAQ",
       "mls_group_id": "fixture-dm-group-1",
       "epoch": 1,
       "accepted_winning_add_commit": {
@@ -1479,7 +1479,7 @@
       "vector_id": "ak.vector.mls.welcome_keypackage_hash.v1",
       "kind": "welcome_consume_ordering",
       "claim_id": "ak:keypackage_claim:0199cccc-cccc-7ccc-8ccc-cccccccccccc",
-      "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAQ",
+      "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAQ",
       "mls_group_id": "fixture-dm-group-1",
       "consume_operation": "ak.self.keys.keypackages.command.consume.v1",
       "sequence": [

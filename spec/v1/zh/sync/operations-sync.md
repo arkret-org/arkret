@@ -86,7 +86,7 @@ Own Station 返回 current state 和 source committed ref。Directory 只发布�
 
 ## 10. Snapshot
 
-Snapshot 由 current authority 签名，按 closed `realm-state-snapshot.schema.json` 内联 `current_state_entries[]` typed current rows、每条获准 `visible_stream_heads[]` 与 `retention_and_history_floor`；三者来自同一 durable cut。v1 没有额外 sections、state root 或 chunk digests wire 字段。
+Snapshot 由 current authority 签名，按 closed `realm-state-snapshot.schema.json` 通过 `page_digests[]` 承诺的分页状态行 typed current rows、每条获准 `visible_stream_heads[]` 与 `retention_and_history_floor`；三者来自同一 durable cut。v1 没有额外 sections、state root 或 chunk digests wire 字段。
 
 ## 11. 首次加入 Realm
 

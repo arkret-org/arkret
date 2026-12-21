@@ -42,6 +42,8 @@ class PostJoinAllocationTests(unittest.TestCase):
         reservation = receipt['reservation']
         self.assertEqual(reservation['post_join_claim_max_count'], 1)
         missing_count = {key: value for key, value in reservation.items() if key != 'post_join_claim_max_count'}
+        self.assertFalse(self.accepts('keypackage-operations', 'mls_join_reservation', missing_count))
+        missing_count.pop('timeout_authorization')
         self.assertTrue(self.accepts('keypackage-operations', 'mls_join_reservation', missing_count))
         for invalid in (dict(reservation, post_join_claim_max_count=2), dict(missing_count, post_join_claim_limit=1)):
             self.assertFalse(self.accepts('keypackage-operations', 'mls_join_reservation', invalid))
@@ -145,12 +147,12 @@ class PostJoinAllocationTests(unittest.TestCase):
         domain = 'ak.keypackage.claim_terminal_receipt.v1\n'
         self.assertEqual(terminal['terminal_state'], 'unaccepted_expired')
         self.assertEqual(terminal['request_digest'], digest(request))
-        self.assertEqual(terminal['claim_request_id'], request['claim_request_id'])
-        self.assertEqual(response['claim_request_id'], terminal['claim_request_id'])
+        self.assertEqual(terminal['claim_request_token'], request['claim_request_token'])
+        self.assertEqual(response['claim_request_token'], terminal['claim_request_token'])
         for field in ('source_id','destination_id'):
             self.assertEqual(terminal[field], request['service_binding'][field])
         self.assertTrue(verify_signature(terminal, key, domain))
-        for field in ('terminal_state','claim_request_id','request_digest','source_id','destination_id','terminal_at'):
+        for field in ('terminal_state','claim_request_token','request_digest','source_id','destination_id','terminal_at'):
             self.assertFalse(verify_signature(dict(terminal, **{field: 'altered'}), key, domain), field)
         for operation in ('command','query'):
             definition = f'peer_keypackages_claim_{operation}_response_body'
@@ -195,7 +197,7 @@ class PostJoinAllocationTests(unittest.TestCase):
             request = vectors['mixed_request'] if response['state'] == 'closed_mixed' else self.vector['claim']
             self.assertTrue(self.accepts('keypackage-operations','keypackages_claim_request_body',request))
             self.assertEqual(receipt['request_digest'], digest(request))
-            self.assertEqual(receipt['claim_request_id'], request['claim_request_id'])
+            self.assertEqual(receipt['claim_request_token'], request['claim_request_token'])
             self.assertEqual(receipt['source_id'],request['service_binding']['source_id'])
             self.assertEqual(receipt['destination_id'],request['service_binding']['destination_id'])
             key = verifier_key(receipt['signature']['verification_method'], bytes(range(32,64)))
@@ -256,90 +258,63 @@ class PostJoinAllocationTests(unittest.TestCase):
                                           dict(reservation, admission_id=handle)))
         separate = dict(reservation, admission_id='private-reservation')
         del separate['post_join_claim_max_count']
+        del separate['timeout_authorization']
         self.assertTrue(self.accepts('keypackage-operations', 'mls_join_reservation', separate))
 
-    def test_escrow_uses_the_remove_proposal_for_its_exact_leaf(self):
-        data = fixture('mls-roster-authority')
-        domain = 'ak.mls_join_timeout_compensation.v1'
-        transcript = fixture('crypto-signature')['transcript_kats'][domain]
-        escrows = [self.vector['timeout_compensation'], data['reserved_timeout_compensation'],
-                   transcript['carrier'], *(case['timeout_compensation'] for case in data['invite_admissions'])]
-        signer = Ed25519PrivateKey.from_private_bytes(bytes(range(32))).public_key()
-        for comp in escrows:
-            with self.subTest(claim=comp['claim_id']):
-                proposal = struct.pack('!HI', 3, comp['allocated_leaf_index'])
-                self.assertEqual(comp['remove_proposal_or_commit_digest'],
-                                 'sha256:' + hashlib.sha256(proposal).hexdigest())
-                unsigned = {k: v for k, v in comp.items() if k != 'signature'}
-                message = domain.encode() + b'\n' + jcs(unsigned)
-                signature = base64.urlsafe_b64decode(comp['signature'] + '==')
-                signer.verify(signature, message)
-                if comp is transcript['carrier']:
-                    self.assertEqual(transcript['input_sha256'], hashlib.sha256(message).hexdigest())
-                    self.assertEqual(transcript['signature_hex'], signature.hex())
-
-    def test_timeout_compensation_escrow_and_g_to_c_terminal_disposal(self):
+    def test_timeout_authority_and_exact_terminal(self):
         from cryptography.exceptions import InvalidSignature
         v = self.vector
-        timeout_comp = v['timeout_compensation']
-        self.assertTrue(self.accepts('authority-commit-operations', 'mls_join_timeout_compensation', timeout_comp))
-        self.assertEqual(timeout_comp['join_commit_id'], v['accepted_join_ref'])
-        record, = v['claim_outcome']['claims']
-        self.assertEqual(timeout_comp['claim_id'], record['claim_id'])
-        self.assertEqual(timeout_comp['keypackage_ref'], record['keypackage_ref'])
-        unsigned_comp = {k: val for k, val in timeout_comp.items() if k != 'signature'}
-        target_pub = Ed25519PrivateKey.from_private_bytes(bytes(range(32))).public_key()
-        target_pub.verify(
-            base64.urlsafe_b64decode(timeout_comp['signature'] + '=='),
-            b'ak.mls_join_timeout_compensation.v1\n' + jcs(unsigned_comp),
-        )
-        with self.assertRaises(InvalidSignature):
-            target_pub.verify(
-                base64.urlsafe_b64decode(timeout_comp['signature'] + '=='),
-                b'ak.mls_join_timeout_compensation.v1\n' + jcs(dict(unsigned_comp, allocated_leaf_index=99)),
-            )
-        msg = dict(
-            event=fixture('mls-roster-authority')['reserved_member_event'],
-            mls_join_admission_receipt=v['claim']['mls_join_admission_receipt'],
-            mls_join_timeout_compensation=timeout_comp,
-            post_join_claim_attestation=record["claim_attestation"],
-        )
-        self.assertTrue(self.accepts('service-operation-dtos', 'EventAdmissionSubmission', msg))
-        self.assertTrue(
-            self.accepts(
-                'service-operation-dtos',
-                'EventAdmissionSubmission',
-                {k: val for k, val in msg.items() if k not in ('mls_join_timeout_compensation', 'post_join_claim_attestation')},
-            )
-        )
-        for missing in ("mls_join_timeout_compensation", "post_join_claim_attestation"):
-            partial = {k: v for k, v in msg.items() if k != missing}
-            self.assertFalse(self.accepts("service-operation-dtos", "EventAdmissionSubmission", partial))
+        timeout_comp = v["timeout_compensation"]
+        reservation = v["claim"]["mls_join_admission_receipt"]["reservation"]
+        self.assertEqual(reservation["timeout_authorization"], "leave_if_no_admitted_add_and_no_active_leaf")
+        key = verifier_key(reservation["target"]["verification_method"], bytes(range(32)))
+        self.assertTrue(verify_signature(reservation, key, "ak.mls_join_reservation.v1" + chr(10)))
+        unsigned = dict(reservation)
+        del unsigned["timeout_authorization"]
+        self.assertFalse(self.accepts("keypackage-operations", "mls_join_reservation", unsigned))
+        self.assertTrue(self.accepts("authority-commit-operations", "mls_join_timeout_compensation", timeout_comp))
+        self.assertEqual(timeout_comp["join_commit_id"], v["accepted_join_ref"])
+        self.assertGreaterEqual(timeout_comp["checked_at"], reservation["expires_at"])
+        for field in ("active_leaf_count", "admitted_add_count", "allocated_leaf_index"):
+            self.assertFalse(self.accepts("authority-commit-operations", "mls_join_timeout_compensation",
+                                          dict(timeout_comp, **{field: 1})))
+        record, = v["claim_outcome"]["claims"]
+        msg = dict(event=fixture("mls-roster-authority")["reserved_member_event"],
+                   mls_join_admission_receipt=v["claim"]["mls_join_admission_receipt"])
+        self.assertTrue(self.accepts("service-operation-dtos", "EventAdmissionSubmission", msg))
+        for field, value in (("mls_join_timeout_compensation", timeout_comp),
+                             ("post_join_claim_attestation", record["claim_attestation"])):
+            self.assertFalse(self.accepts("service-operation-dtos", "EventAdmissionSubmission",
+                                          dict(msg, **{field: value})))
+        query = dict(admission_id=reservation["admission_id"], join_commit_id=v["accepted_join_ref"],
+                     claim_attestation=record["claim_attestation"])
+        self.assertTrue(self.accepts("keypackage-operations", "mls_join_finality_request_body", query))
+        self.assertFalse(self.accepts("keypackage-operations", "mls_claim_finality_request_body", query))
+        self.assertEqual(set(v["join_claim_terminal_receipts"]),
+                         {"admitted_add", "compensated_timeout_remove", "superseded"})
         att = record["claim_attestation"]
         issuer = att["issuer_station_id"]
         key = verifier_key(att["signature"]["verification_method"], bytes(range(32, 64)))
 
-        def escrow(proof, home, governor, historical_issuer, phase="escrow"):
-            if phase != "escrow":
+        def verify_add(proof, home, governor, historical_issuer, phase="verify_add"):
+            if phase != "verify_add":
                 return False
             if home != governor and historical_issuer != issuer:
                 return False
             return (proof["issuer_station_id"] == issuer
                     and proof["target_membership_commit_id"] == timeout_comp["join_commit_id"]
-                    and proof["claim_id"] == timeout_comp["claim_id"]
-                    and proof["keypackage_ref"] == timeout_comp["keypackage_ref"]
+                    and proof["claim_id"] == record["claim_id"]
+                    and proof["keypackage_ref"] == record["keypackage_ref"]
                     and verify_signature(proof, key, "ak.keypackage_claim_attestation.v1\n"))
 
-        self.assertTrue(escrow(att, "G", "G", None))
-        self.assertTrue(escrow(att, "H", "G", issuer))
+        self.assertTrue(verify_add(att, "G", "G", None))
+        self.assertTrue(verify_add(att, "H", "G", issuer))
         for wrong in (None, "H"):
-            self.assertFalse(escrow(att, "H", "G", wrong))
+            self.assertFalse(verify_add(att, "H", "G", wrong))
         for field in ("issuer_station_id", "target_membership_commit_id", "claim_id"):
-            self.assertFalse(escrow(dict(att, **{field: "other"}), "H", "G", issuer))
+            self.assertFalse(verify_add(dict(att, **{field: "other"}), "H", "G", issuer))
         for phase in ("first", "committed_replication"):
-            self.assertFalse(escrow(att, "H", "G", issuer, phase))
-        forward = dict(submission_kind="authority_forward", event_submission=msg)
-        self.assertFalse(self.accepts("authority-commit-operations", "peer_submit_request_body", forward))
+            self.assertFalse(verify_add(att, "H", "G", issuer, phase))
         gov_pub = Ed25519PrivateKey.from_private_bytes(bytes([4]) * 32).public_key()
         for outcome_kind, receipt in v['join_claim_terminal_receipts'].items():
             self.assertEqual(receipt['terminal_outcome'], outcome_kind)
@@ -348,7 +323,7 @@ class PostJoinAllocationTests(unittest.TestCase):
             self.assertEqual(receipt['keypackage_ref'], record['keypackage_ref'])
             self.assertTrue(self.accepts('keypackage-operations', 'mls_join_claim_terminal_receipt', receipt))
             self.assertTrue(
-                self.accepts('keypackage-operations', 'mls_claim_finality_response_body', {'terminal_receipt': receipt})
+                self.accepts('keypackage-operations', 'mls_join_finality_response_body', {'terminal_receipt': receipt})
             )
             unsigned_receipt = {k: val for k, val in receipt.items() if k != 'signature'}
             gov_pub.verify(
@@ -374,7 +349,7 @@ class PostJoinAllocationTests(unittest.TestCase):
                     result = 'zero_allocation'
                 self.assertEqual(result, case['result'])
 
-    def test_remote_compensation_first_admission(self):
+    def test_native_compensation_first_admission(self):
         v = self.vector
         forward = v['compensation_forward']
         unit = forward['atomic_submission']
@@ -395,10 +370,10 @@ class PostJoinAllocationTests(unittest.TestCase):
         transcript = dict(context='ak.event_proof.v1', event_digest=digest(content),
                           actor_id=event['actor_id'], verification_method=proof['verification_method'],
                           created_at=proof['created_at'])
-        self.assertEqual(base64.urlsafe_b64decode(proof['signature']+'=='), Ed25519PrivateKey.from_private_bytes(bytes([3])*32).sign(jcs(transcript)))
+        self.assertEqual(base64.urlsafe_b64decode(proof['signature']+'=='), Ed25519PrivateKey.from_private_bytes(bytes([4])*32).sign(jcs(transcript)))
         self.assertEqual(event['authorization_ref'], 'ak.authority.mls_join_timeout_compensation.v1')
         self.assertEqual(event['payload']['membership'], 'leave')
-        self.assertNotEqual(v['timeout_compensation']['remove_proposal_or_commit_digest'], digest(event))
+        self.assertEqual(event['executed_by']['service_id'], v['join_claim_terminal_receipts']['compensated_timeout_remove']['governor_service_id'])
 
     def test_selected_recipient_replication(self):
         pair = deepcopy(fixture('mls-cross-station-welcome-replication')['schema_validation_cases'][1]['instance'])
@@ -435,7 +410,7 @@ class PostJoinAllocationTests(unittest.TestCase):
         self.assertEqual(event['actor_id'], member['actor_id'])
         self.assertEqual(event['scope_ref'], member['scope_ref'])
         changed = deepcopy(private)
-        changed['compensation_submission']['event_submission']['event']['producer_proof']['signature'] = timeout_comp['signature']
+        changed['compensation_submission']['membership_compensation_evidence']['mls_join_timeout_compensation']['active_leaf_count'] = 1
         self.assertNotEqual(fact['compensation_basis_digest'], digest(changed))
         terminal = self.vector['join_claim_terminal_receipts']['compensated_timeout_remove']
         self.assertEqual(terminal['winning_terminal_commit_id'], commit['commit_id'])
@@ -485,8 +460,9 @@ class PostJoinAllocationTests(unittest.TestCase):
 
         executor = Ed25519PublicKey.from_public_bytes(decode(signer['public_key_base64url']))
         executor.verify(decode(signature), signed)
+        governor.verify(decode(signature), signed)
         with self.assertRaises(InvalidSignature):
-            governor.verify(decode(signature), signed)
+            Ed25519PrivateKey.from_private_bytes(bytes([3]) * 32).public_key().verify(decode(signature), signed)
 
     def test_new_request_after_bootstrap(self):
         for case in self.vector['bootstrap_retry_cases']:

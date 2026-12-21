@@ -412,9 +412,6 @@
         "direct_conversation_founding_forward": {
           "$ref": "#/$defs/direct_conversation_founding_forward"
         },
-        "claim_issuer_resolution": {
-          "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
-        },
         "service_resolutions": {
           "type": "array",
           "minItems": 1,
@@ -1128,41 +1125,6 @@
                   "required": [
                     "session_anchor_at"
                   ]
-                },
-                {
-                  "required": [
-                    "claim_issuer_resolution"
-                  ]
-                }
-              ]
-            }
-          }
-        },
-        {
-          "if": {
-            "required": [
-              "event_submission"
-            ],
-            "properties": {
-              "event_submission": {
-                "required": [
-                  "post_join_claim_attestation"
-                ]
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "claim_issuer_resolution"
-            ]
-          },
-          "else": {
-            "not": {
-              "anyOf": [
-                {
-                  "required": [
-                    "claim_issuer_resolution"
-                  ]
                 }
               ]
             }
@@ -1249,17 +1211,12 @@
       "properties": {
         "event_submission": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
-          "description": "Only the exact source Event; approval_signatures, mls_join_admission_receipt and mls_join_timeout_compensation are forbidden in committed replication and remain in the governance Station's private accepted-at audit/escrow.",
+          "description": "Only the exact source Event. Approval signatures and private admission evidence never travel in committed replication.",
           "not": {
             "anyOf": [
               {
                 "required": [
                   "mls_join_admission_receipt"
-                ]
-              },
-              {
-                "required": [
-                  "mls_join_timeout_compensation"
                 ]
               }
             ]
@@ -2308,7 +2265,7 @@
     },
     "membership_compensation_unit_submission": {
       "type": "object",
-      "description": "G-escrowed MLS join timeout compensation aggregate. The enclosed Event is an ak.member.state leave/remove or timeout reduction whose authorization_ref equals ak.authority.mls_join_timeout_compensation.v1, backed by G-escrowed mls_join_timeout_compensation (ak.mls_join_timeout_compensation.v1). Winning Add and timeout compensation are mutually exclusive under join_commit_id (J) and migrate across G0 -> G1 handoff; mismatch, already absent, prior winning Add or a superseding J2/new join is membership_compensation_conflict with zero writes.",
+      "description": "Only the current governor may sign this isolated no-leaf leave, serialized against all Add paths. No requester may activate the compensation over peer ingress.",
       "required": [
         "unit_kind",
         "event_submission",
@@ -2386,7 +2343,7 @@
     },
     "membership_compensation_evidence": {
       "type": "object",
-      "description": "Private G-escrowed timeout compensation carrier wrapping mls_join_timeout_compensation (ak.mls_join_timeout_compensation.v1). Replaces legacy C/E pre-delivered delegation and C-issued terminal_certificate.",
+      "description": "Private execution facts matched to the signed timeout authorization held at the governing Station.",
       "required": [
         "mls_join_timeout_compensation"
       ],
@@ -2399,51 +2356,38 @@
     },
     "mls_join_timeout_compensation": {
       "type": "object",
-      "description": "G-escrowed pre-signed MLS join timeout compensation (ak.mls_join_timeout_compensation.v1) signed by the joiner/committer device over UTF8('ak.mls_join_timeout_compensation.v1\\n') || RFC8785_JCS({realm_id, join_commit_id, allocated_leaf_index, keypackage_ref, claim_id, remove_proposal_or_commit_digest, expires_at, verification_method}). Escrowed at the current governance Station G under join_commit_id (J), mutually exclusive with a winning Add Commit, and migrated across G0 -> G1 RealmAuthorityHandoff.",
       "required": [
-        "realm_id",
         "join_commit_id",
-        "allocated_leaf_index",
-        "keypackage_ref",
-        "claim_id",
-        "remove_proposal_or_commit_digest",
-        "expires_at",
-        "verification_method",
-        "signature"
+        "governance_generation",
+        "group_state_event_id",
+        "checked_at",
+        "admitted_add_count",
+        "active_leaf_count"
       ],
       "properties": {
-        "realm_id": {
-          "$ref": "./common-ids.schema.json#/$defs/realm_id"
-        },
         "join_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
         },
-        "allocated_leaf_index": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 4294967295
+        "governance_generation": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
-        "keypackage_ref": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        "group_state_event_id": {
+          "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
-        "claim_id": {
-          "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_id"
-        },
-        "remove_proposal_or_commit_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "expires_at": {
+        "checked_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
-        "verification_method": {
-          "$ref": "./string-profiles.schema.json#/$defs/verification_method"
+        "admitted_add_count": {
+          "type": "integer",
+          "const": 0
         },
-        "signature": {
-          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
+        "active_leaf_count": {
+          "type": "integer",
+          "const": 0
         }
       },
       "additionalProperties": false,
-      "x-arkret-signature-domain": "ak.mls_join_timeout_compensation.v1"
+      "description": "Private execution cut, validated by the current governor against the exact J-bound signed reservation and current MLS tree. Does not authorize an MLS Remove."
     },
     "membership_compensation_acceptance_outcome": {
       "type": "object",
@@ -2596,8 +2540,7 @@
               "const": "service_verification_method"
             },
             "verification_method": {
-              "type": "string",
-              "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+              "$ref": "./common-ids.schema.json#/$defs/did_url"
             }
           },
           "additionalProperties": false
@@ -2919,9 +2862,8 @@
           "$ref": "./common-ids.schema.json#/$defs/device_id"
         },
         "verification_method": {
-          "type": "string",
-          "format": "uri",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+          "$ref": "./common-ids.schema.json#/$defs/did_url",
+          "format": "uri"
         },
         "key": {
           "$ref": "./signer-key-operations.schema.json#/$defs/query_signing_key"
@@ -3000,9 +2942,8 @@
           "$ref": "./signer-key-operations.schema.json#/$defs/signing_service_actor_id"
         },
         "verification_method": {
-          "type": "string",
-          "format": "uri",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+          "$ref": "./common-ids.schema.json#/$defs/did_url",
+          "format": "uri"
         },
         "key": {
           "$ref": "./signer-key-operations.schema.json#/$defs/service_historical_signing_key"
@@ -3015,7 +2956,7 @@
     },
     "call_service_historical_signer_fact": {
       "type": "object",
-      "description": "Minimal immutable actual producer fact for a governing Station natively signing a Call timeout or an assigned non-Applet Call media service signing an authorized capture result. Frozen at target governance acceptance, bound by the original Commit digest, and not itself an admission grant.",
+      "description": "Minimal immutable actual producer fact for a governing Station natively signing a Call timeout or an isolated authority-loss roster leave, or an assigned non-Applet Call media service signing an authorized capture result. Frozen at target governance acceptance, bound by the original Commit digest, and not itself an admission grant.",
       "required": [
         "kind",
         "event_id",
@@ -3035,9 +2976,8 @@
           "$ref": "./signer-key-operations.schema.json#/$defs/signing_service_actor_id"
         },
         "verification_method": {
-          "type": "string",
-          "format": "uri",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+          "$ref": "./common-ids.schema.json#/$defs/did_url",
+          "format": "uri"
         },
         "key": {
           "$ref": "./signer-key-operations.schema.json#/$defs/call_service_historical_signing_key"
@@ -3554,7 +3494,7 @@
     },
     "compensation_station_signer": {
       "type": "object",
-      "description": "Original native Station executor method and key verified by the accepting governor at execution. Only for the Service designated in the activated compensation.",
+      "description": "Actual executing governor at the accepted no-leaf timeout cut. Never a delegated device signer.",
       "required": [
         "event_id",
         "actor",
@@ -3570,9 +3510,8 @@
           "$ref": "./signer-key-operations.schema.json#/$defs/signing_service_actor_id"
         },
         "verification_method": {
-          "type": "string",
-          "format": "uri",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+          "$ref": "./common-ids.schema.json#/$defs/did_url",
+          "format": "uri"
         },
         "public_key_base64url": {
           "type": "string",

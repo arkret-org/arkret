@@ -3,7 +3,7 @@
   "$id": "https://arkret.org/v1/schemas/mimi-interop.schema.json",
   "title": "Arkret MIMI Interoperability",
   "description": "Provider directory, room binding, and content mapping receipt objects for ak.profile.mimi_interop.v1.",
-  "$comment": "Intentionally relaxed interop-extension surface: this profile tracks evolving IETF MIMI Internet-Drafts (see zh/extensions/mimi-interop.md §1), so additionalProperties is left open at the top level and on the mimi/binding_scope/payload subtrees to forward-carry draft fields without a breaking schema bump. Known fields are pinned; unknown draft fields are tolerated rather than rejected. The provider_directory security core (schema, service_id, proof) and the complete capability declaration are required, and proof is the shared closed detached-JWS shape, so the openness is limited to extension subtrees and cannot mask a missing or unverifiable signature. Unknown fields anywhere on this surface are security-inert (see zh/extensions/mimi-interop.md §9.2): receivers MUST ignore them for all security decisions and MUST NOT let them affect authorization, identity binding, policy_revision, MLS epoch/group state, routing, or any signature/digest transcript.",
+  "$comment": "Intentionally relaxed interop-extension surface: this profile tracks evolving IETF MIMI Internet-Drafts (see zh/extensions/mimi-interop.md §1), so additionalProperties is left open at the top level and on the mimi/binding_scope/payload subtrees to forward-carry draft fields without a breaking schema bump. Known fields are pinned; unknown draft fields are tolerated rather than rejected. The provider_directory security core (schema, service_id, proof) and the complete capability declaration are required, and proof is the closed provider directory Ed25519 shape, so the openness is limited to extension subtrees and cannot mask a missing or unverifiable signature. Unknown fields anywhere on this surface are security-inert (see zh/extensions/mimi-interop.md §9.2): receivers MUST ignore them for all security decisions and MUST NOT let them affect authorization, identity binding, policy_revision, MLS epoch/group state, routing, or any signature/digest transcript.",
   "anyOf": [
     {
       "$ref": "#/$defs/provider_directory"
@@ -186,8 +186,7 @@
           "additionalProperties": true
         },
         "proof": {
-          "$ref": "./event-envelope.schema.json#/$defs/proof",
-          "description": "Detached JWS by a verification method whose bare controller did validates under the registered method adapter and projects exactly to service_id (did_core_id), over the canonical unsigned projection (extensions/mimi-interop.md section 3.1). The projection's first member is the registered object-family context ak.mimi_provider_directory_proof.v1 (proof-context-registry.json); a signature made under any other context MUST be rejected even when it verifies cryptographically. Direct DID/core-id string comparison is forbidden. payload_digest is the projection digest; the proof object itself never enters the projection. A digest or dev placeholder is not a signature."
+          "$ref": "#/$defs/provider_directory_proof"
         }
       },
       "additionalProperties": true
@@ -412,6 +411,30 @@
         }
       },
       "additionalProperties": true
+    },
+    "provider_directory_proof": {
+      "type": "object",
+      "required": [
+        "verification_method",
+        "created_at",
+        "payload_digest",
+        "signature"
+      ],
+      "properties": {
+        "verification_method": {
+          "$ref": "./common-ids.schema.json#/$defs/did_url"
+        },
+        "created_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        },
+        "payload_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "signature": {
+          "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

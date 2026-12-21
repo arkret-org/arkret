@@ -91,7 +91,7 @@ class ReactionSelfRemoveAcrossWindowsTest(unittest.TestCase):
 
         # Verify same-window exact self-remove, cross-hour / cross-epoch without historical keys,
         # wrong-station actor rejection, other-author source rejection, lack of remove.others,
-        # concurrent re-add revision_stale, and exact accepted request replay returning prior commit.
+        # concurrent re-add failed_precondition, and exact accepted request replay returning prior commit.
         exact_rows = fixture["exact_removal_rows"]
         # Same-window exact self-remove removes only ACTOR's entry and updates revision.
         entries = apply([], exact_rows[0], capabilities={"ak.reaction.add"})
@@ -119,7 +119,7 @@ class ReactionSelfRemoveAcrossWindowsTest(unittest.TestCase):
             extra_payload={"expected_reaction_event_id": exact_rows[0]["event"]["event_id"]},
         )
         before_entries = copy.deepcopy(entries)
-        with self.assertRaisesRegex(ValueError, "revision_stale"):
+        with self.assertRaisesRegex(ValueError, "failed_precondition"):
             apply(
                 entries,
                 {"event": wrong_station_ev},

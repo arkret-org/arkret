@@ -21,18 +21,18 @@
     {
       "字段": "`id`",
       "组": "Universal",
-      "Realm": "Y",
-      "Space": "Y",
-      "Strand": "Y",
+      "Realm": "O",
+      "Space": "O",
+      "Strand": "O",
       "Message": "Y",
-      "Relation": "Y",
+      "Relation": "O",
       "Policy": "Y",
-      "Blob meta": "—（见 `blob_ref`，§3.2 第 2 类）",
+      "Blob meta": "—",
       "Capability Grant": "Y",
       "Invite": "Y",
-      "Read Cursor": "Y",
+      "Read Cursor": "—",
       "Notification": "Y",
-      "Actor Profile": "Y",
+      "Actor Profile": "O",
       "Sidecar": "Y"
     },
     {
@@ -47,7 +47,7 @@
       "Blob meta": "Y",
       "Capability Grant": "Y",
       "Invite": "Y",
-      "Read Cursor": "Y",
+      "Read Cursor": "—",
       "Notification": "Y",
       "Actor Profile": "Y",
       "Sidecar": "Y"
@@ -55,19 +55,19 @@
     {
       "字段": "`realm_id`",
       "组": "Universal",
-      "Realm": "—（Realm 自身即边界，无 `realm_id` 字段，schema 拒绝）",
+      "Realm": "—",
       "Space": "Y",
       "Strand": "Y",
-      "Message": "Y",
+      "Message": "—",
       "Relation": "Y",
       "Policy": "O",
-      "Blob meta": "O",
+      "Blob meta": "—",
       "Capability Grant": "O",
       "Invite": "Y",
-      "Read Cursor": "Y",
-      "Notification": "O",
+      "Read Cursor": "—",
+      "Notification": "—",
       "Actor Profile": "O",
-      "Sidecar": "— (see `source_realm_id`)"
+      "Sidecar": "—"
     },
     {
       "字段": "`created_by`",
@@ -75,16 +75,16 @@
       "Realm": "Y",
       "Space": "Y",
       "Strand": "Y",
-      "Message": "Y (reducer-derived from Event `actor_id`)",
+      "Message": "Y",
       "Relation": "Y",
       "Policy": "Y",
       "Blob meta": "Y",
-      "Capability Grant": "— (see `issuer_actor_id`)",
-      "Invite": "— (see `inviter_account_id`)",
-      "Read Cursor": "— (see `actor_id`)",
-      "Notification": "— (see `actor_id`)",
-      "Actor Profile": "— (see `principal_id`)",
-      "Sidecar": "— (see `controller_account_id`，见附注)"
+      "Capability Grant": "—",
+      "Invite": "—",
+      "Read Cursor": "—",
+      "Notification": "—",
+      "Actor Profile": "—",
+      "Sidecar": "—"
     },
     {
       "字段": "`created_at`",
@@ -96,9 +96,9 @@
       "Relation": "Y",
       "Policy": "Y",
       "Blob meta": "Y",
-      "Capability Grant": "—（见 `issued_at`，§3.2）",
+      "Capability Grant": "—",
       "Invite": "Y",
-      "Read Cursor": "—（仅 `updated_at`，见 §3.2）",
+      "Read Cursor": "—",
       "Notification": "Y",
       "Actor Profile": "Y",
       "Sidecar": "Y"
@@ -132,7 +132,7 @@
       "Blob meta": "O",
       "Capability Grant": "O",
       "Invite": "O",
-      "Read Cursor": "Y",
+      "Read Cursor": "—",
       "Notification": "O",
       "Actor Profile": "O",
       "Sidecar": "O"
@@ -140,7 +140,7 @@
     {
       "字段": "`state`",
       "组": "Lifecycle",
-      "Realm": "—（Realm 终态由 lifecycle facet 表达，schema 拒绝）",
+      "Realm": "—",
       "Space": "O",
       "Strand": "O",
       "Message": "Y",
@@ -148,20 +148,20 @@
       "Policy": "—",
       "Blob meta": "—",
       "Capability Grant": "—",
-      "Invite": "Y（流程状态轴，见附注）",
+      "Invite": "Y",
       "Read Cursor": "—",
-      "Notification": "Y（actor-private 处理轴，见附注）",
-      "Actor Profile": "— (see `status`，mirrors account status)",
-      "Sidecar": "Y（reducer 派生轴，含 `suspended`，见附注）"
+      "Notification": "Y",
+      "Actor Profile": "—",
+      "Sidecar": "Y"
     },
     {
       "字段": "`state_changed_at`",
       "组": "Lifecycle",
-      "Realm": "—（Realm 终态由 lifecycle facet 表达，schema 拒绝）",
-      "Space": "R when state≠active",
-      "Strand": "R when state≠active",
-      "Message": "R when state≠active",
-      "Relation": "R when state≠active",
+      "Realm": "—",
+      "Space": "O",
+      "Strand": "O",
+      "Message": "O",
+      "Relation": "O",
       "Policy": "—",
       "Blob meta": "—",
       "Capability Grant": "—",
@@ -169,7 +169,7 @@
       "Read Cursor": "—",
       "Notification": "—",
       "Actor Profile": "—",
-      "Sidecar": "R when state≠active"
+      "Sidecar": "O"
     },
     {
       "字段": "`stage`",
@@ -193,7 +193,7 @@
       "组": "Progress",
       "Realm": "—",
       "Space": "—",
-      "Strand": "R per `ak.strand.stage.set`",
+      "Strand": "O",
       "Message": "—",
       "Relation": "—",
       "Policy": "—",
@@ -236,7 +236,7 @@
       "Invite": "—",
       "Read Cursor": "—",
       "Notification": "—",
-      "Actor Profile": "— (see `profile_fields`)",
+      "Actor Profile": "—",
       "Sidecar": "—"
     }
   ]

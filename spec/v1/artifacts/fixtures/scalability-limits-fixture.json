@@ -653,29 +653,28 @@
       }
     },
     {
-      "case_id": "snapshot_capacity_accepts_exact_eight_mib_maximal_projection",
-      "name": "snapshot_capacity_accepts_exact_eight_mib_maximal_projection",
+      "case_id": "snapshot_capacity_accepts_exact_normal_weight",
+      "name": "snapshot_capacity_accepts_exact_normal_weight",
       "vector_id": "ak.vector.scalability.snapshot_inline_capacity.v1",
       "given_state": {
         "generator": {
-          "kind": "realm_snapshot_maximal_disclosure_projection",
-          "canonical_signed_body_bytes_after_candidate_commit": 8388608
+          "kind": "realm_snapshot_ordinary_growth",
+          "candidate_weight": 8321497152
         }
       },
       "expected": {
         "decision": "accept_when_all_other_admission_checks_pass",
-        "measurement": "RFC8785 canonical bytes of the complete signed body",
-        "paging_or_truncation_used": false
+        "measurement": "Charged snapshot weight"
       }
     },
     {
-      "case_id": "snapshot_capacity_rejects_candidate_commit_over_eight_mib",
-      "name": "snapshot_capacity_rejects_candidate_commit_over_eight_mib",
+      "case_id": "snapshot_capacity_rejects_growth_above_normal",
+      "name": "snapshot_capacity_rejects_growth_above_normal",
       "vector_id": "ak.vector.scalability.snapshot_inline_capacity.v1",
       "given_state": {
         "generator": {
-          "kind": "realm_snapshot_maximal_disclosure_projection",
-          "canonical_signed_body_bytes_after_candidate_commit": 8388609
+          "kind": "realm_snapshot_ordinary_growth",
+          "candidate_weight": 8321497153
         }
       },
       "expected": {
@@ -694,7 +693,7 @@
         "generator": {
           "kind": "concurrent_realm_snapshot_capacity_candidates",
           "each_candidate_individually_fits_old_cut": true,
-          "combined_canonical_signed_body_bytes": 8388609
+          "combined_weight": 8321497153
         }
       },
       "expected": {

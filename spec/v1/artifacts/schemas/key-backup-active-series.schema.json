@@ -106,7 +106,7 @@
         "signature": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "base64url signature over RFC 8785 JCS(record without signature_proof.signature). The closed record shape fixes the authenticated projection."
+          "description": "base64url signature over UTF8(ak.key_backup_active_series_signature.v1 + LF) || RFC 8785 JCS(record without signature_proof.signature). The closed record shape fixes the authenticated projection."
         }
       },
       "additionalProperties": false
@@ -223,5 +223,6 @@
         }
       }
     }
-  ]
+  ],
+  "x-arkret-signature-domain": "ak.key_backup_active_series_signature.v1"
 }

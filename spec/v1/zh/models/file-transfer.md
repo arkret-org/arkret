@@ -24,7 +24,7 @@ see_also:
 实现声明 `ak.profile.file_transfer.v1` 时，MUST 支持：
 
 - 用 `ak.self.blob.command.upload.v1` / `ak.self.blob.resource.get.v1` / `ak.self.blob.resource.head.v1` 承载文件密文字节。
-- 用 `ak.account_data.set` 写入 `ak.file_transfer.v1:<transfer_key>` 加密 account-data 记录。
+- 用 `ak.account_data.set` 写入 `ak.file_transfer.<transfer_key>` 加密 account-data 记录。
 - 用 `ak.self.actor_private_events.command.submit.v1` 承载 `ak.account_data.set` 的实际写入路径。
 - 用 `ak.self.account.stream.subscribe.v1` 把 account-data 更新同步到 holder 的其它授权设备。
 - 用 `ak.self.device_messages.command.send.v1` / `ak.self.device_messages.read.list.v1` 承载 device-bound key delivery（见 §4.2）。
@@ -36,7 +36,7 @@ see_also:
 文件传输由两个对象组成：
 
 1. **Blob ciphertext**：文件明文先在客户端本地加密，密文字节上传为 Blob。普通实现 SHOULD 把该 Blob 的 `realm_id` 绑定到 holder 的 Principal Control Realm 或其它 holder-owned private Realm，以便沿用 Blob quota、retention、legal hold 与 GC 规则。加密文件 Blob metadata 的 `media_type` SHOULD 是 `application/octet-stream`，`filename` SHOULD 省略；原始文件名、原始 MIME 与明文字节数只出现在加密 account-data 明文中。
-2. **Account-data transfer record**：写入 `ak.file_transfer.v1:<transfer_key>`。value MUST 先验证为 `ak.schema.file_transfer.v1`，再作为 encrypted account-data 写入 `ak.account_data.set`。
+2. **Account-data transfer record**：写入 `ak.file_transfer.<transfer_key>`。value MUST 先验证为 `ak.schema.file_transfer.v1`，再作为 encrypted account-data 写入 `ak.account_data.set`。
 
 `transfer_id` 由发送设备生成，MUST 至少包含 128 bit 随机熵，wire 形态见 `file-transfer.schema.json#/$defs/transfer_id`。`transfer_key` MUST 按下式派生：
 
@@ -50,7 +50,7 @@ transfer_key = derive_account_data_key(transfer_id)
 
 ## 3. Transfer Record
 
-`ak.file_transfer.v1:<transfer_key>` 的加密前及解密后完整值均按 Account Data 键登记校验，两种 visibility 的删除终态为闭合对象，仅含四个必填字段 `kind="file_transfer"`、`transfer_id`、`updated_hlc` 和 `status="deleted"`。不得携带任何其他字段，包括 Blob 引用、文件描述、设备、加密和密钥材料或占位值。读写两种分支时均 MUST 以同一账号的 namespace key 按 §2 重算并核对 transfer_key，不符即拒绝。下表仅适用于三个活动状态，字段顺序与 `ak.schema.file_transfer.v1` 对齐：
+`ak.file_transfer.<transfer_key>` 的加密前及解密后完整值均按 Account Data 键登记校验，两种 visibility 的删除终态为闭合对象，仅含四个必填字段 `kind="file_transfer"`、`transfer_id`、`updated_hlc` 和 `status="deleted"`。不得携带任何其他字段，包括 Blob 引用、文件描述、设备、加密和密钥材料或占位值。读写两种分支时均 MUST 以同一账号的 namespace key 按 §2 重算并核对 transfer_key，不符即拒绝。下表仅适用于三个活动状态，字段顺序与 `ak.schema.file_transfer.v1` 对齐：
 
 | 字段 | 必填 | 说明 |
 | --- | --- | --- |
@@ -64,10 +64,10 @@ transfer_key = derive_account_data_key(transfer_id)
 | `access` | yes | 封闭对象；`access.visibility` 取 `actor_private` 或 `device_bound`，`device_bound` 时必须携带互异的 `recipient_device_ids[]`，条目数 MUST 为 1–1,000。 |
 | `encryption` | yes | 文件密文 AEAD、AAD 与 key-delivery descriptor。 |
 | `origin_device_id` | yes | 发起上传的 `ak:device:<uuidv7>`。 |
+| `status` | yes | `available` / `downloaded` / `dismissed`。 |
 | `created_at` | yes | 传输创建时间，RFC3339 UTC。 |
 | `updated_hlc` | yes | LWW 状态合并用 HLC。 |
 | `retention_expires_at` | yes | transfer record 最晚保留时间。 |
-| `status` | yes | `available` / `downloaded` / `dismissed`。 |
 
 Producer MUST NOT 写入任何明文文件 digest / hash 字段（例如 `plaintext_digest`、`plaintext_sha256`、`cleartext_sha256` 或任何同义明文字段）、裸 `sha256`、裸 `size` 或任何可枚举本地路径字段。Receiver 遇到这些字段 MUST fail closed；schema 的 `additionalProperties:false` 同样会拒绝未列入 `ak.schema.file_transfer.v1` 的同义字段，且 [`forbidden-wire-fields.json`](../../artifacts/registry/forbidden-wire-fields.json) 对这些字段名提供机器可检索的 hard reject 约束。
 
@@ -121,7 +121,7 @@ envelope 成员取承载该 message 的 `DeviceMessageEnvelope` 原始 canonical
 
 每个 file-transfer item 是独立 account-data 值，MUST NOT 使用一个不断增长的大列表作为唯一真相源。
 
-状态更新（例如 `downloaded`、`dismissed`、`deleted`）写回同一个 `ak.file_transfer.v1:<transfer_key>`。v1 对该 key 固定采用 `current-value projection` 合并语义，registry row 只登记 `deletion_mode=value_tombstone`，不再复制 merge-strategy 常量：所有写入 MUST 走 [`account-data.md` §5](./account-data.md) 的 compare-and-set 循环，服务端只做 `expected_server_revision` 比较，下述状态规则 MUST 由客户端在解密明文上执行。
+状态更新（例如 `downloaded`、`dismissed`、`deleted`）写回同一个 `ak.file_transfer.<transfer_key>`。v1 对该 key 固定采用 `current-value projection` 合并语义，registry row 只登记 `deletion_mode=value_tombstone`，不再复制 merge-strategy 常量：所有写入 MUST 走 [`account-data.md` §5](./account-data.md) 的 compare-and-set 循环，服务端只做 `expected_server_revision` 比较，下述状态规则 MUST 由客户端在解密明文上执行。
 
 三个非 terminal 状态 `available`、`downloaded`、`dismissed` 之间允许双向迁移：重新下载可写 `downloaded`，从 UI 收起可写 `dismissed`，重新发送到同一授权设备集合前可写回 `available`；它们之间的冲突按 `(actor, transfer_key)` 做 last-writer-wins，比较源为 `updated_hlc`。两个活动值的 `updated_hlc` 相等时，MUST 保留已认证的当前服务端 revision 对应的解密值，不用本地候选覆盖。合并前 MUST 先检查两侧的 `retention_expires_at`，任一侧已到期时按 §7 转为删除态后再比较。`deleted` 是该 `transfer_key` 的不可逆 terminal tombstone，且 MUST 作为 value 永久保留在同一 key（使用 `ak.account_data.set` 的值分支），使任何长期离线设备重连后仍能观察删除事实：任一副本一旦观察到 `status="deleted"`，同一 `transfer_key` 后续或并发的非 deleted 状态 MUST NOT 复活该 transfer；需要重新发送时必须生成新的 `transfer_id` 与新的 `transfer_key`。删除压过任何活动状态，即使后者 HLC 更大。两个删除态取较大的 `updated_hlc`，相等时等价。
 
@@ -148,4 +148,4 @@ File transfer 是 holder-private inbox，不是可共享附件对象。把文件
 - 为目标 Realm 重新加密并上传新的 Realm-bound Blob，然后在新的 `ak.message.create` 或其它共享 Event 中引用该 Blob。
 - 若 policy 明确允许复用同一 ciphertext Blob，生成新的共享 Event 只引用目标授权所需的 Blob descriptor，并重新包装目标 recipient 能解开的内容 key；不得复用 file-transfer account-data 的 `content_key` 字段。
 
-任何情况下，共享 Event MUST NOT 引用 `ak.file_transfer.v1:<transfer_key>`，也不得泄露 file-transfer `transfer_id`、origin local path、私有 state 或 account-data ciphertext。
+任何情况下，共享 Event MUST NOT 引用 `ak.file_transfer.<transfer_key>`，也不得泄露 file-transfer `transfer_id`、origin local path、私有 state 或 account-data ciphertext。

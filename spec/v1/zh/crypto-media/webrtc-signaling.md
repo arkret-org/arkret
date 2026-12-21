@@ -109,7 +109,7 @@ v1 的参与管理动作包括 kick／ban／end-for-all：通过 `ak.call.signal
 
 唯一关系载体为 [invitation_envelope](../../artifacts/schemas/call-invitation-operations.schema.json)。签名覆盖完整 inviter_actor_id、holder_account_id、scope_ref、call_id、media、envelope_digest、expires_at 和实际存在的准入世代。父域必须逐字等于已接纳 CallCreate 的 CallScopeRef，call_id 从该原件派生。Sidecar 中若发起者或目标为 Agent，分别必填 inviter_admission_generation 或 holder_admission_generation，非 Agent 一侧省略，普通 Realm 两项都省略。提交、投递与接听时逐一核对连续有效的世代，失配即终止。准入查询的 subject_endpoint 绑定实际认证端点。
 
-`media` 是闭合 `{audio,video,screen}`，三个布尔值必填，至少一个为 true。解密 Invite 的可选 `media.screen` 缺席仅在比较时归一化为 false。`video=true` 或 `screen=true` 对应 `video_call`，否则 `audio=true` 对应 `voice_call`；视频不是 voice 与 video 的隐含双许可。后续 media token 的 desired media **MUST** 是该关系 media 的子集；增加 video／screen 必须取得覆盖扩展媒体的新邀请关系与新准入，不能借 voice 成功扩大权限。
+`media` 是闭合 `{audio_enabled,video_enabled,screen_share_enabled}`，三个布尔值必填，至少一个为 true。解密 Invite 的可选 `media.screen_share_enabled` 缺席仅在比较时归一化为 false。`video_enabled=true` 或 `screen_share_enabled=true` 对应 `video_call`，否则 `audio_enabled=true` 对应 `voice_call`；视频不是 voice 与 video 的隐含双许可。后续 media token 的 desired media **MUST** 是该关系 media 的子集；增加 video／screen 必须取得覆盖扩展媒体的新邀请关系与新准入，不能借 voice 成功扩大权限。
 
 `envelope_digest` 是 SHA-256 的 RFC 8785 JCS **完整 producer-signed SignalEnvelope（含 proof）**，仅绑定此次 exact 密文。它 **MUST NOT** 成为持久 Signal ID，也不能证明明文为 invite。关系 `expires_at` **MUST** 不晚于 envelope expiry；各消费者仍独立检查实际时间和 Invite 的解密 lifetime。每个 holder 单独签一份关系，禁止一个 holder 的通过覆盖多人邀请。
 
@@ -438,7 +438,7 @@ Candidate payload:
 | candidate | candidates；元素为 candidate、sdp_mid?、sdp_m_line_index? |
 | reject | reason（受控短码，如 call_already_answered、timeout、declined、busy） |
 | hangup | reason?；普通挂断可发送空对象 |
-| renegotiate | reason、ice_restart_requested、offer 或 answer（恰一个）、media? |
+| renegotiate | reason_code、ice_restart_requested、offer 或 answer（恰一个）、media? |
 | mute_state | audio_muted、video_muted、by、target_actor_id?、target_endpoint?；self 禁止两个 target，moderator 只能识别形状，语义层仍拒绝 |
 | media_state | screen?；screen 是 enabled、source_id?、audio_enabled? |
 | speaking | speaking、audio_level?（0 到 1） |
@@ -446,7 +446,7 @@ Candidate payload:
 | moderation | 保持 §3a 已登记的 action、目标与 reason 条件 |
 | error | code、message?（1–256 字符，不携私有后端细节） |
 
-offer / answer 的 type 分别固定为 offer / answer，SDP 非空；media 和 accepted_media 均为 audio、video、screen?。受控短码由 1–64 个小写 ASCII 字母、数字或下划线组成，以字母开头。
+offer / answer 的 type 分别固定为 offer / answer，SDP 非空；media 和 accepted_media 均为 audio_enabled、video_enabled、screen_share_enabled?。省略末项仅在比较时等价于 false，不回填原签字节。受控短码由 1–64 个小写 ASCII 字母、数字或下划线组成，以字母开头。
 
 ### 6.1 通话内状态信令（renegotiate / mute_state / speaking）
 
@@ -630,7 +630,7 @@ Push payload MUST NOT 包含 SDP、ICE candidate、TURN credential、principal D
 | `e2ee_required` | Realm 要求 E2EE，但当前媒体路径不满足。 |
 | `recording_denied` | 录制启动 Event 缺少能力或 policy 拒绝，以 `reason_code` 返回。 |
 | `transcription_denied` | 转写未授权或 policy 禁止(见 [`call-state.md` §5.1](./call-state.md))。 |
-| `recording_consent_required` | 进入录制 / 转写捕获态但缺少客户端二次确认(见 [`call-state.md` §5.2](./call-state.md))。 |
+| `recording_consent_required` | 捕获媒体令牌兑换或制品上传缺少对应有效 Start 时返回 409 failed_precondition，Start 字段非法返回 422 schema_violation(见 [`call-state.md` §5.2](./call-state.md))。 |
 | `call_moderation_unauthorised` | v1 已开放的主持动作(kick / ban / end-for-all)由不具 `ak.call.moderate` 的 actor 发起(见 §3a)。 |
 | `call_participant_removed` | 被 kick / ban 的参与者尝试重新建立 media leg 或重新兑换 join token(见 §3a)。 |
 | `session_focus_already_committed` | 已提交的 call `session_focus` 不可在同一生命周期内改写。 |

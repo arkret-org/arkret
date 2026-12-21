@@ -304,13 +304,15 @@ Arkret v1 支持以下 18 项 `kind`（完整 kind 集以 [`resource-selector.sc
 
 #### 5.0.2 Action token 槽位语法（normative）
 
+Realm 内容 Grant 的 actions 逐项取自已登记动作，排除 subject_only、root_control_only、reducer_only 和与任一 operation_id 逐字相等的服务调用动作。聚合授权在展开后仍 MUST 对每个目标动作执行该判定，越界拒绝整个请求。不得按 service 类别过滤，ak.call.join、ak.call.record、ak.call.transcribe、ak.call.moderate 和 ak.mls.commit 仍按各自领域约束评估。此限制不改变主体直接行权、SessionGrant、Agent key 或设备声明的独立规则。
+
 偏离类别（上表）与 **action 字符串本身的槽位语法**是两套正交规则：前者管 action↔event 映射，后者管 token 怎么拼。本节定义后者。
 
 **A. 普通动作**：不带版本的动作使用 `ak.<domain>.<segment>…`，按动作表的完整值识别。末段词义、后缀和 facet 可读性不决定权限；`ak.agent.pause` 等同名事件动作不继承 HTTP 调用面的规则。
 
 **B. 同名 Operation 动作**：带版本的 Action MUST 在动作表登记为 `non_event_surface`，并精确引用同名 Operation。语法及 HTTP 方法按 [API 约定](../sync/api-conventions.md) 的操作合同（包括 `resource.replace.v1` 对应 PUT），例如 `ak.self.committed_event.read.scan.v1`。仅在操作表中的值不是动作，只有先确认为 Operation 才适用 `ak.self.*` 调用面保护规则。
 
-**C. 限定词位置**：作用域限定词 MUST 作为**后缀**出现（`.own` / `.others`，见 §5.0 的 action 后缀约定）。`ak.member.compensate.leave` / `ak.member.compensate.remove` 把限定词放在动词之前，属**已登记的历史例外**——`compensate` 在此是补偿事务的语义前缀而非作用域限定词；新增作用域限定 MUST 用后缀形态。
+**C. 限定词位置**：作用域限定词 MUST 作为**后缀**出现（`.own` / `.others`，见 §5.0 的 action 后缀约定）。`ak.member.compensate.leave` 只能依签名预约执行，不可由一般 Grant 授予。它把限定词放在动词之前，属**已登记的历史例外**——`compensate` 在此是补偿事务的语义前缀而非作用域限定词；新增作用域限定 MUST 用后缀形态。
 
 **Ghost 精确读取。** ak.realm.ghost.resolve 是 Bridge 专用高风险非事件动作。按 profile 的 non_event_grant_authority_rules 核 ak.realm.admin 签发上界、当前登记申请和精确安装范围。actions 仅含该动作，subject 与 executed_by 均为当前 Service Actor。同一 applet_authority 绑定 applet_id、registration_epoch、执行者及非空 ghost_lookup_namespaces。其它动作禁止携带该列表。恰好一条 applet_authority。可另带至多一条普通 authority_control，仅允许 effect=allow、显式 max_authority_depth=0、authority_regrant_allowed 为 false 或省略，禁止 allowed_managed_actor_roles。其它时间、配额等限制仍生效。违反形状返回 schema_violation。必须以显式管理员 Grant 为来源，禁止 realm_root 或 owner 替代。按 [约束 §7.4](./constraint-schema.md) 逐个检查父授权。禁止作为任何子授权来源，引用返回 failed_precondition（authority_regrant_denied）。创建、安装、审计、代发与读取各自独立。
 
@@ -748,12 +750,16 @@ subject authoring 的唯一 revision 读面是 `ak.self.authz.effective_grant.re
 `capability_grant` current-state 快照返回 closed `EffectiveCapabilityGrantView { grant, revision }`。`revision` MUST 与该 row 的
 canonical grant value 属于同一个 current state；列表级 `state_digest`、`evaluated_at`、Event id、本地历史折叠或其它
 Realm checkpoint 都不能替代它。客户端选择 row 后只能逐字复制该 `revision.commit_id` 到 `ak.capability.relinquish.expected_commit_id`；
-缺少 revision 时 MUST 禁止 authoring。页面刷新或 `cas_conflict` 后必须重新读取并让用户重新确认，MUST NOT 静默替换
+缺少 revision 时 MUST 禁止 authoring。页面刷新或 `failed_precondition` 后必须重新读取并让用户重新确认，MUST NOT 静默替换
 用户已确认的 authoring basis 后自动重签。
+
+请求体的 `limit` 默认为 100，范围 1–200。首次读取 MUST 按完整 `grant_id` 的 UTF-8 字节升序冻结可见全集，按条数和响应字节预算先到者截页。写入时 MUST 保证单个视图连同修订、游标及响应包装可独立装页。
+每页 MUST 返回同一 `evaluated_at` 和覆盖冻结全集的 `state_digest`。仅在还有数据时 `has_more=true`，此时必须返回非空页和 `next_cursor`，否则禁止携带游标。
+续读时在请求体回传 `cursor`，绑定调用者、会话链、Realm、解析后的主体、求值参数、首次求值时间及权威切面。每次输出前重新验证可见性，权限收窄、参数不符或切面失效须拒绝续读，客户端丢弃旧页并重新首读。
 
 effective 列表只返回调用者有权读取且在该原子快照中仍为 active/effective 的 row。unauthorized、missing 与 terminal grant
 均不得通过响应形状、错误分支或 timing 被区分；直接按 id 探测不得由此读面产生。relinquish 与 issuer revoke 并发时，只有
-第一个 exact revision 匹配者可以提交，另一个 MUST 得到 `cas_conflict` 且零 projection write。
+第一个 exact revision 匹配者可以提交，另一个 MUST 得到 `failed_precondition` 且零 projection write。
 
 拒绝 MUST NOT 把 target 是否存在、或属于哪个 Realm，泄漏给无权 actor。
 
@@ -967,3 +973,7 @@ Arkret 使用已确认的 grant Event 及精确委托证据作为可携带授权
 
 
 Applet业务下放 **MUST** 使用真实Service ActorId parent→本Appletaccepted Bot 或受管网关 terminal child的普通grant链；ordinary authority_control的allowed_managed_actor_roles明确批准角色，创建grant／问责／namespace不构成业务parent。持续Applet上界、scope撤销与精细审批按 [managed governance](../authz/managed-governance.md) 执行。
+
+### Owned Agent 的成员资格联动
+
+本面 MUST 执行 [Actor 的同切面失权规则](../models/actor.md)。先检查有效成员再求值所有依赖该成员资格的直接与条件授权。旧缓存、旧分页切面及尚未清理的 grant 行均不能使失权 Agent 通过。

@@ -4544,8 +4544,7 @@
       "$ref": "./agent-operations.schema.json#/$defs/grant_id"
     },
     "did_delegation_ref": {
-      "type": "string",
-      "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$",
+      "$ref": "./common-ids.schema.json#/$defs/did_url",
       "description": "DID URL of a non-device controller/organization authority entry that designates executed_by for an operation profile. Principal device authorization never uses this DID-document branch: it resolves through accepted PCR evidence. Historical DID authority is resolved at the Event accepted-at basis."
     },
     "direct_conversation_participant_authority_ref": {
@@ -4636,8 +4635,7 @@
       ],
       "properties": {
         "verification_method": {
-          "type": "string",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$",
+          "$ref": "./common-ids.schema.json#/$defs/did_url",
           "description": "DID URL of the signing key for this non-Event detached proof. Same pattern as $defs/event_proof.verification_method; semantics are decoupled from Event proof (see $defs/event_proof for the Event-only shape)."
         },
         "payload_digest": {
@@ -4723,8 +4721,7 @@
       ],
       "properties": {
         "verification_method": {
-          "type": "string",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$",
+          "$ref": "./common-ids.schema.json#/$defs/did_url",
           "description": "DID URL of the Event-signing key. Generic verification extracts the canonical bare DID base under the active method adapter, validates that method history/key, projects the base DID to did_core_id, and compares it byte-for-byte with the principal component of executed_by when present or actor_id otherwise; a did_core_id is never concatenated into a DID URL. For principal device proofs the fragment MUST be the full device_id (`ak:device:<uuidv7>`). Only the admitting governance Station (and a receiver that hosts the producer's own account) resolves the complete actor_id plus device_id through its local device directory or authority_forward producer_device_evidence; every other committed-Event receiver checks this fragment and the projection, then relies on the governance StreamCommit instead of resolving a foreign human device key. The sole exception is an Event whose selected admission variant is registration_anchor: its closed verifier MUST instead resolve the registration-time active update key and controller-proof verification method from that unit's already verified typed principal_registration_anchor, require verification_method to equal that method, and verify the controller proof and update authority against the anchor's own frozen did:webvh history rather than any current resolution; there is no DID-inception Event reference to resolve, and a root did:key controller is not rewritten to the principal actor_id. This exception cannot apply to any other Event. PCR recovery uses the session-frozen replacement device identity key for both Events; did_root is only an optional policy factor, never an alternate Event signer."
         },
         "created_at": {

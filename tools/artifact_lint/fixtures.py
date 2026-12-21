@@ -3192,7 +3192,7 @@ def check_private_kdf_full_width_nonce(lint: Lint, path: Path, data: dict[str, A
         lint.fail(path, "full-width counter nonce KAT high_order_zero_bytes drift")
 
 
-def check_reaction_routing_cross_sender_equality(lint: Lint, path: Path, data: dict[str, Any]) -> None:
+def check_reaction_routing_cross_sender_isolation(lint: Lint, path: Path, data: dict[str, Any]) -> None:
     cases = {
         case.get("name"): case
         for case in data.get("cases", [])
@@ -3204,32 +3204,39 @@ def check_reaction_routing_cross_sender_equality(lint: Lint, path: Path, data: d
         return
     inputs = case.get("input", {})
     expected = case.get("expected", {})
-    cross_sender = expected.get("cross_sender_equality", {})
+    cross_sender = expected.get("cross_sender_isolation", {})
     if not all(isinstance(value, dict) for value in (inputs, expected, cross_sender)):
         lint.fail(path, "reaction routing HMAC KAT input/expected must be objects")
         return
     if not isinstance(inputs.get("target_ref"), str) or not inputs["target_ref"].startswith("ak:message:"):
         lint.fail(path, "reaction routing HMAC KAT target_ref must be a canonical ak:message: MessageId")
         return
-    if (
-        cross_sender.get("sender_a") == cross_sender.get("sender_b")
-        or not all(isinstance(cross_sender.get(field), str) for field in ("sender_a", "sender_b"))
-        or cross_sender.get("same_scope_target_window_epoch_and_emoji") is not True
-    ):
-        lint.fail(path, "reaction routing KAT must compare two distinct senders in one context")
+    if (not isinstance(inputs.get("actor_id"), dict)
+            or not isinstance(cross_sender.get("other_actor_id"), dict)
+            or inputs["actor_id"] == cross_sender["other_actor_id"]):
+        lint.fail(path, "reaction routing KAT needs two distinct ActorIds")
         return
     try:
         emoji_case = inputs["emoji_cases"][2]
         emoji = "".join(chr(int(value[2:], 16)) for value in emoji_case["source_codepoints"])
         nfc_bytes = unicodedata.normalize("NFC", emoji).encode("utf-8")
-        key = bytes.fromhex(expected["routing_hmac_key_hex"])
+        def derive(actor):
+            ctx = canonical_json(dict(effective_scope=inputs["effective_scope"], target_ref=inputs["target_ref"],
+                                      actor_id=actor, routing_window=inputs["routing_window"]))
+            return mls_expand_with_label_sha256(bytes.fromhex(inputs["routing_root_hex"]),
+                                                "ak.reaction-routing-v1", ctx.encode(), 32)
+
+        key = derive(inputs["actor_id"])
+        if key.hex() != expected["routing_hmac_key_hex"]:
+            lint.fail(path, "reaction routing key must bind the full ActorId")
         tag = hmac.new(key, nfc_bytes, hashlib.sha256).hexdigest()
+        other = hmac.new(derive(cross_sender["other_actor_id"]), nfc_bytes, hashlib.sha256).hexdigest()
     except (IndexError, KeyError, TypeError, ValueError):
         lint.fail(path, "reaction routing KAT cross-sender material is malformed")
         return
     tags = expected.get("tags_hex")
     if (
-        tag != cross_sender.get("tag_hex_for_both")
+        tag == other or other != cross_sender.get("other_tag_hex")
         or not isinstance(tags, list)
         or len(tags) < 3
         or tag != tags[2]
@@ -3239,9 +3246,9 @@ def check_reaction_routing_cross_sender_equality(lint: Lint, path: Path, data: d
     labels = registry.get("labels", []) if isinstance(registry, dict) else []
     routing = next((row for row in labels if row.get("label") == "ak.reaction-routing-v1"), None)
     if not isinstance(routing, dict) or routing.get("context_fields") != [
-        "effective_scope", "target_ref", "routing_window"
+        "effective_scope", "target_ref", "actor_id", "routing_window"
     ]:
-        lint.fail(path, "reaction routing context must stay closed and sender-independent")
+        lint.fail(path, "reaction routing context must stay closed and actor-bound")
 
 def check_fixture_schema_references(lint: Lint, owner: Path, data: Any) -> None:
     """Resolve artifact-valued fixture references, including descriptive metadata."""
@@ -3287,7 +3294,7 @@ def check_fixtures(lint: Lint, known: dict[str, set[str]]) -> None:
         check_fixture_operation_contracts(lint, path, data, operation_contracts)
         if path.name == "arkret-private-kdf-fixture.json" and isinstance(data, dict):
             check_private_kdf_full_width_nonce(lint, path, data)
-            check_reaction_routing_cross_sender_equality(lint, path, data)
+            check_reaction_routing_cross_sender_isolation(lint, path, data)
         if path.name == "producer-allocated-identity-collision-fixture.json":
             expected_parameter_source = {
                 "registry": "registry/contract-registry.json#id_kind_registry.id_kinds",
@@ -7717,10 +7724,10 @@ def check_websocket_binding_fixture(lint: Lint) -> None:
     ):
         lint.fail(path, "expired_challenge verification_time must be after expires_at")
     replay_case = dpop_by_name.get("replayed_nonce_and_jti") or {}
-    if replay_case.get("challenge_consumed") is not True or replay_case.get(
-        "replay_ledger_key_present"
-    ) is not True:
-        lint.fail(path, "replay negative must exercise consumed challenge and present ledger key")
+    if replay_case.get("challenge_consumed") is not True or kat.get("expected_challenge_consumed") is not True:
+        lint.fail(path, "successful authentication consumes the only challenge before replay")
+    if "expected_replay_ledger_key" in kat or "replay_ledger_key_present" in replay_case:
+        lint.fail(path, "connection challenges must not depend on a shared replay ledger")
     if (dpop_by_name.get("holder_thumbprint_mismatch") or {}).get(
         "grant_cnf_jkt"
     ) == kat.get("cnf_jkt"):
@@ -8636,6 +8643,14 @@ def check_mls_creator_bootstrap_transaction(lint: Lint) -> None:
         for key in ("commit_boundary", "crash_before_commit", "crash_after_commit"):
             if not isinstance(row[key], str) or not row[key].strip():
                 lint.fail(registry_path, f"{transition_id}.{key} must be a non-empty string")
+
+    declared = {(source, target) for source, row in state_rows.items()
+                for target in row.get("allowed_exits", []) if isinstance(target, str)}
+    actual = {(row.get("from_state"), row.get("to_state")) for row in transitions
+              if isinstance(row, dict) and isinstance(row.get("from_state"), str)
+              and isinstance(row.get("to_state"), str)}
+    if declared != actual:
+        lint.fail(registry_path, f"transition mismatch: missing={sorted(declared - actual)}, extra={sorted(actual - declared)}")
 
     if amendable_state is not None:
         amendment_arrow = f"{amendable_state}_to_{amendable_state}"

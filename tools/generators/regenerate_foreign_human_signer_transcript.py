@@ -34,8 +34,8 @@ def build_transcript():
  origin,ob=origin_signed(bundle_id,key['authorization_ref']['event_id'])
  alt_auth_event=typed_id('event',{'alternate_authorization':HUMAN_VM})
  alternate,ab=origin_signed(bundle_id,alt_auth_event,'2026-09-20T00:00:01.000Z','2026-09-20T00:00:31.000Z')
- af=copy.deepcopy(fact);af['key']['revision']=copy.deepcopy(fact['key']['revision']);af['key']['revision']['stream_position']+=1;af['key']['authorization_ref']['event_id']=alt_auth_event
- u={'stream_ref':body['scope_ref'],'stream_position':1,'previous_commit_id':old['revision']['commit_id'],'event_id':eid,'governance_generation':"1",'authority_ref':old['authorization_ref']['event_id'],'committed_at':'2026-09-20T00:00:00.000Z','producer_signer_fact_digest':sha(fact)}
+ af=copy.deepcopy(fact);af['key']['revision_anchor']=copy.deepcopy(fact['key']['revision_anchor']);af['key']['revision_anchor']['stream_position']+=1;af['key']['authorization_ref']['event_id']=alt_auth_event
+ u={'stream_ref':body['scope_ref'],'stream_position':1,'previous_commit_id':old['revision_anchor']['commit_id'],'event_id':eid,'governance_generation':"1",'authority_ref':old['authorization_ref']['event_id'],'committed_at':'2026-09-20T00:00:00.000Z','producer_signer_fact_digest':sha(fact)}
  cid=typed_id('stream_commit',u);u=dict(commit_id=cid,**u);signature,derived=make_signature('ak.stream_commit_signature.v1',u,GOV_VM,KEY_A_SEED);commit=dict(u,signature=signature)
  target={'event_id':eid,'commit_id':cid,'stream_ref':u['stream_ref'],'stream_position':u['stream_position']};entry={'target':target,'producer_signer_fact':fact}
  original_kat=json.loads((ROOT/'spec/v1/artifacts/fixtures/detached-object-signature-kat-fixture.json').read_text())

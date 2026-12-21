@@ -18,7 +18,8 @@ class State(NamedTuple):
     parent_known: bool = False
     root_known: bool = False
     accepted: bool = False
-    welcome: bool = False
+    welcome_persisted: bool = False
+    welcome: bool = False  # delivery, distinct from atomic acceptance
     violation: str = ""
 
     @property
@@ -35,6 +36,7 @@ def safe(s):
         not s.violation
         and (not s.parent_known or s.parent_revoked)
         and (not s.root_known or s.root_revoked)
+        and s.welcome_persisted == s.accepted
         and (not s.welcome or s.accepted)
     )
 
@@ -70,7 +72,9 @@ def edges(s, mutate=False):
     if not s.accepted and liveness_attestation_valid(
         s.now, ATTESTED_AT_MS, DUAL_CAP_EXPIRES_AT_MS, MIN_CHAIN_CERT_EXPIRES_AT_MS, s.known
     ):
-        yield "add", s._replace(accepted=True)
+        # Commit and the durable Welcome are one transaction. Delivery can lag.
+        yield "add", s._replace(accepted=True, welcome_persisted=mutate != "split welcome")
+        yield "rollback", s
     elif (mutate is True or mutate == "liveness overrides revocation") and not s.accepted and s.now < DUAL_CAP_EXPIRES_AT_MS and s.known:
         yield "add", s._replace(accepted=True, violation="revocation_fence_overridden")
 
@@ -108,6 +112,8 @@ def check(s, action, t):
     assert not s.accepted or t.accepted
     if action in ("add", "welcome"):
         assert not s.known
+    if action == "rollback":
+        assert s == t
     if action == "add":
         assert s.now < DUAL_CAP_EXPIRES_AT_MS
     if action in ("overlong chain attestation", "skewed expired attestation", "replay accepted"):

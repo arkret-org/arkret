@@ -9,7 +9,7 @@ from . import artifact, explore
 
 class Record(NamedTuple):
     status_sequence: int
-    binding_version: int
+    binding_revision: int
     account_status_record_id: str
     previous_account_status_record_id: str
 
@@ -59,9 +59,9 @@ def safety(table=TABLE):
         if gap < 0:
             expected = "rejected"
             assert name == "stale"
-        elif head and record.binding_version < head.binding_version:
+        elif head and record.binding_revision < head.binding_revision:
             expected = "rejected"
-            assert name == "binding_version_rollback"
+            assert name == "binding_revision_rollback"
         elif gap > 1:
             expected = "dependency_missing"
         elif record == head:

@@ -5,6 +5,7 @@ remain independently verified inputs. Fixture keys prove only signed bindings.
 """
 from __future__ import annotations
 
+from tools.checks.snapshot_pages import manifest_of, validate_checkpoint
 import copy
 import json
 import unittest
@@ -40,7 +41,7 @@ REQUEST = {"request_id": "ak:request:01964137-0000-7000-8000-000000000001", "rea
 def sign_basis(value):
     value = sign_snapshot(value)
     del value["signature"]
-    value["signature"], _ = make_signature("ak.realm_snapshot_signature.v1", value, G_VM, KEY_A_SEED)
+    value["signature"], _ = make_signature("ak.realm_snapshot_signature.v1", manifest_of(value), G_VM, KEY_A_SEED)
     return value
 
 
@@ -61,11 +62,11 @@ def signed_basis():
 def bound_floor(snapshot, request, current_join):
     """Check signed carrier bindings; never determine current read permission."""
     schema_validator(ARTIFACTS / "schemas/realm-join-intake.schema.json", "#/$defs/peer_bootstrap_request_body").validate(request)
-    schema_validator(ARTIFACTS / "schemas/realm-state-snapshot.schema.json", "").validate(snapshot)
+    validate_checkpoint(snapshot, lambda ptr: schema_validator(ARTIFACTS / "schemas/realm-state-snapshot.schema.json", ptr))
     if snapshot["signature"]["verification_method"].split("#")[0] != "did:" + G.removeprefix("ak:did_core:"):
         raise ValueError("fixture G signing method")
-    verify_detached(snapshot, "signature", public_key(KEY_A_SEED), "ak.realm_snapshot_signature.v1")
-    unsigned = {k: v for k, v in snapshot.items() if k not in ("snapshot_id", "signature")}
+    verify_detached(manifest_of(snapshot), "signature", public_key(KEY_A_SEED), "ak.realm_snapshot_signature.v1")
+    unsigned = {k: v for k, v in manifest_of(snapshot).items() if k not in ("snapshot_id", "signature")}
     basis = snapshot.get("history_basis", {})
     if (snapshot["snapshot_id"] != typed_id("realm_snapshot", unsigned) or snapshot["snapshot_kind"] != "stream_history"
             or snapshot["realm_id"] != request["realm_id"] or snapshot["governance_generation"] != "0"
@@ -132,7 +133,6 @@ class ProjectHistoryFloorSourceTest(unittest.TestCase):
 
 class PersonalSidecarSnapshotSchemaTest(unittest.TestCase):
     def test_create_reference_and_interval_inventory(self):
-        validate = schema_validator(ARTIFACTS / "schemas/realm-state-snapshot.schema.json", "")
         snapshot = signed_basis()
         basis = snapshot["history_basis"]
         basis.update(stream_ref=STREAM, accepted_dependency_refs=[])
@@ -152,7 +152,7 @@ class PersonalSidecarSnapshotSchemaTest(unittest.TestCase):
             with self.subTest(account=account):
                 basis["account_id"] = account
                 floor["oldest_position"] = first_position
-                validate.validate(sign_basis(copy.deepcopy(snapshot)))
+                validate_checkpoint(sign_basis(copy.deepcopy(snapshot)), lambda ptr: schema_validator(ARTIFACTS / "schemas/realm-state-snapshot.schema.json", ptr))
 
 
 def content_exchange():

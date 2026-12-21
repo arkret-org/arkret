@@ -120,33 +120,23 @@ Authority commit 预算如下：
 | 单 stream并发 head CAS | 1 winner | 相同 predecessor并发提交只有一个成功。 |
 | 单个治理任期内同一 stream、同一位置的有效 Commit | 1 | 两份不同的有效 Commit 构成治理站双签；冻结范围见[联邦故障规则](../sync/federation.md#4-完整性与故障)。 |
 | Realm active Sidecar数 | 10,000 | Sidecar各有独立 stream；部署可收紧。 |
-| Realm State Snapshot inline response | 8 MiB | `ak.self.realm_state_snapshot.head.read.resolve.v1` 属于 non-streaming JSON；超限必须 fail closed，不得截断 `current_state_entries[]`、visible heads 或 floors；v1 未登记 chunk/paging fallback。治理 Station 必须把可向任一 caller 披露的最大 closed signed snapshot 的 RFC 8785 canonical bytes 作为 Realm 硬容量预算。 |
+| Realm State Snapshot 单次响应 | 8 MiB | 完整响应含外层证据与游标。entries 数组另限 4 MiB。 |
 | snapshot manifest streams | 11,001 | Realm + 上述 Sidecar理论上限；只返回 caller获准的 streams。 |
 | handoff manifest streams | 同上 | 私有传输覆盖全部 stream heads，不公开隐藏 stream。 |
 
 ### 4.1 Realm Snapshot 硬容量预算
 
-v1 选择内联硬上限，不增加分页、chunk、continuation cursor 或第二套 snapshot identity。治理 Station 在接纳任何会改变
-visible stream head、typed current row 或 history floor 的 StreamCommit 前，必须以该事务的候选 durable cut 构造
-「最大披露投影」：包含该 cut 下全部可能对任一合法 caller 披露的 streams、rows 与 floors，加入完整固定长度 Ed25519
-signature 字段后按 RFC 8785 序列化。结果不得超过 8,388,608 bytes。超限时整个写入以
-`failed_precondition`／`snapshot_capacity_exceeded` 拒绝，Realm 状态零变化；不得先提交再让 snapshot read 失败。
+每笔候选提交在同一可串行化边界校验全部受影响行、固定槽和首包。常规行的 JCS 字节数不超过 1,048,576，call_roster 和 call_moderation 分别不超过 4,190,000。新 join 写后名册最多 1,000 腿且不超过 4,100,000 字节。新 join、新增 ban、stop_track 后治理行不得超过 350,000 字节。同一在册腿首次 kick 后到下次新 join 前不得重复增容。每腿净增上界 3,823 字节，另留 4,500 字节给行公共字段，合计 4,177,500 字节。超过行门返回 409 failed_precondition，reason_code 为 state_entry_limit_exceeded，零写入。
 
-任一实际 caller 的返回只能是该最大披露投影按权限删除元素后的 closed 同-cut 子投影，因此不得比已验收的最大投影更大。
-容量准入 MUST 以最终 canonical bytes 的精确长度为准。治理 Station MAY 在同一 durable admission serialization/CAS
-边界内维护逐行 RFC 8785 UTF-8 长度及容器开销的增量账本。账本 MUST 与该候选 cut 的整份序列化长度数学等价，
-包括新增、替换和删除造成的字段、数组分隔符、转义、固定字段与签名开销变化。无法确认同一 cut 或等价性时，
-MUST 测量整份候选投影。并发候选不能分别用同一旧总量通过容量边界。读取仍须复测最终 body；若旧数据、损坏或迁移造成超限，读取整份
-`payload_too_large` fail closed。该 Realm 随后只允许能在同一事务中使最大披露投影回到上限内的治理缩减写入，其他写入拒绝；
-不得截断、返回 partial success 或恢复旧 unsigned chunk。
+pin 和 message_reactions 每行最多 4,096 个活跃条目，先到行字节上限即停止新增，允许移除。每个私人 (realm_id, strand_id) 的 sidecar_exchange_controls 最多 4,096 个独立 dot，仍须满足单行上限，原件留在私有审计流。actor_profile_realm_override 仅保留六条允许路径各自最后一次赋值或移除所依赖的完整原件，按 dot 去重后至多六件，依接受顺序重放。已被逐路径覆盖的个人资料断言、同成员同段被显式替换的身份断言与已匹配解除的审核断言仅按已提交检查点折叠，保留审计原件和现行修订。已安装水位及以前的旧输入仅作幂等核验，禁止并集回灌。迟到的引用按原件核验，重放后的 CAS、继续写入结果与披露范围须一致。
 
-该预算有意约束完整可披露 current，而不仅约束流数量；仍保留且可披露的 `message_revision` payload 与其它
-current 对象都占用容量。它不是由单治理来源或客户端信任模型必然推出的限制。v1 选择有界 Realm 与完整原件：
-Account baseline 的账号分页不提供 Realm 同 cut 状态承诺，不能作为超限 fallback；逐流 scan 也不能要求受限成员
-补取不可读前史来重建 current。部署 MUST 在此预算内规划内容与对象保留，不能承诺无限累积而继续接纳超限写入。
-不登记 Snapshot 分页意味着没有断页续传或部分安装语义；失败重试仍须完整读取并验证同一个对象，当前授权收紧
-按 Snapshot §4.1 拒绝整份原件，成功后才可由各自原 head 接 tail。单纯增大常量、移除准入检查或省略内容型 rows
-都不是本合同允许的容量扩展。
+令 L = 4,194,303。W 按完整存储范围计，私人 Sidecar 单流独立计，排除 message_revision。普通行权重为 JCS 字节数加一。普通协作 Realm 创世即计入三个制动槽 realm_freeze、realm_archive、realm_tombstone 各 1,048,577，不重复计实占。私人 Sidecar 不计禁止写入的三个制动槽。两类 Realm 各自的非终态通话最多 16 场，每场从创建起以 9,428,579 代替 roster、moderation、state 三槽实占。首次终态原子改计留存实重，重放不重复释放。按所有变更行汇总差额，禁止并发复用旧余额。恢复时按同一切面重算。
+
+- W 不增加且未超过 2,048 × L 时通过容量门。制动动作和已计费三槽内的离会、首次踢人、解禁及终结按净变化判断，不豁免权限或生命周期检查。
+- 正增长退群、移除成员、撤权、裁剪、归档和墓碑可使用至 2,048 × L 的空间，其余正增长只允许至 1,984 × L。超过相应上界返回 409 failed_precondition，reason_code 为 snapshot_capacity_exceeded，零写入。可在未冻结时先执行合法缩减再重试，冻结后只允许既有豁免动作，禁止自动解冻。冻结不等于逐项撤权完成。
+- 相邻两页行权重和必大于 L，故 W 上界排除第 4,097 页。入群或签发非预览历史前，还要验证所有可签发清单、heads、floors、依赖引用、外层证据及最大游标和签名组成的各完整首包均不超过 8,388,608 字节。历史窗口无法满足时只允许 preview_only，禁止截断。每次响应按最终字节复验，分页规则见 [快照 §3.1](realm-state-snapshot-schema.md)。
+
+Account baseline 分页不能替代同切面的 Realm 清单和全部页。恢复时可在原游标有效期内续读，授权收紧或校验失败即丢弃暂存页。只有清单和全部页验证完毕才能原子安装，并从各自原 head 接 tail。不得要求受限成员补取不可读前史来重建 current。
 
 ### 4.2 Progressive authority-commit Backfill Profile
 

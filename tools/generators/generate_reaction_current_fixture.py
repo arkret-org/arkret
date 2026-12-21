@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from tools.checks.snapshot_pages import checkpoint_core
 import argparse
 import copy
 import hashlib
@@ -107,7 +108,7 @@ def apply(entries, row, *, capabilities=None):
             None,
         )
         if matched is None:
-            raise ValueError("revision_stale")
+            raise ValueError("failed_precondition")
 
     result = [copy.deepcopy(entry) for entry in entries
               if (jcs(entry["actor_id"]), entry["key"]) != (jcs(target_actor), key)]
@@ -115,10 +116,10 @@ def apply(entries, row, *, capabilities=None):
 
 
 def sign_snapshot(value):
-    unsigned = {key: item for key, item in value.items() if key not in {"snapshot_id", "signature"}}
+    unsigned = checkpoint_core(value)
     snapshot = {"snapshot_id": typed_id("realm_snapshot", unsigned), **unsigned}
     snapshot["signature"], _ = make_signature("ak.realm_snapshot_signature.v1", snapshot, OLD_VM, KEY_A_SEED)
-    return snapshot
+    return dict(snapshot, current_state_entries=value["current_state_entries"])
 
 
 def build_fixture():
@@ -211,8 +212,8 @@ def build_fixture():
         ("same_principal_other_station", "accept"), ("no_tombstone_or_payload_in_current", "accept"),
         ("floor_does_not_require_old_event", "accept"), ("nested_source_is_not_read_permission", "accept"),
         ("exact_self_remove_across_window_and_epoch_keeps_other_entries", "accept"),
-        ("exact_self_remove_wrong_station_or_other_author_source_stale", "revision_stale"),
-        ("exact_self_remove_concurrent_readd_stale", "revision_stale"),
+        ("exact_self_remove_wrong_station_or_other_author_source_stale", "failed_precondition"),
+        ("exact_self_remove_concurrent_readd_stale", "failed_precondition"),
         ("explicit_reaction_actor_id_even_self_requires_remove_others", "capability_denied"),
         ("exact_moderation_remove_deletes_only_targeted_entry", "accept"),
     ]

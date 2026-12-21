@@ -321,7 +321,6 @@
       "case_id": "blind_index_stale_posting_fail_closed",
       "vector_id": "ak.vector.search.blind_index_stale_posting_fail_closed.v1",
       "name": "blind_index_stale_posting_fail_closed",
-      "profile": "ak.profile.search.blind_index.v1",
       "inputs": [
         {
           "label": "revoked_capability",
@@ -348,14 +347,17 @@
         "must_not_return_unauthorized_hit": true,
         "may_omit_authorized_hit": true,
         "stale_posting_rejected_or_filtered": true,
-        "audit_reason": "search_stale_posting_filtered"
-      }
+        "audit_reason": "search_stale_posting_filtered",
+        "decision": "reject_at_feature_selection",
+        "error_code": "unsupported_feature"
+      },
+      "candidate_profile": "ak.profile.search.blind_index.v1"
     },
     {
       "case_id": "search_result_not_authorization_proof",
       "vector_id": "ak.vector.search.result_not_authz_proof.v1",
       "name": "search_result_not_authorization_proof",
-      "profile": "ak.profile.search.blind_index.v1",
+      "profile": "ak.profile.search.client_index.v1",
       "input": {
         "requester": "ak:did_core:webvh:z6mkfixture",
         "candidate_hit": {
@@ -408,19 +410,12 @@
           },
           {
             "surface": "privacy_preserving_search",
-            "profile": "ak.profile.search.blind_index.v1",
+            "profile": "ak.profile.search.client_index.v1",
             "payload": {
-              "effective_scope": {
-                "kind": "realm",
-                "realm_id": "ak:realm:AXHSTVD5ytlxxQe9ylL4IJEfvL9QDJ0A6XqSjW8G2tBI"
-              },
-              "index_generation": 7,
-              "epoch": "3",
-              "query_tokens": [
-                "sha256:1111111111111111111111111111111111111111111111111111111111111111",
-                "sha256:2222222222222222222222222222222222222222222222222222222222222222"
-              ],
-              "candidate_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+              "blob_ref": "ak:blob:sha256:c1a203ecbaa3736eaa47eb7b75fa56601b1dcffdcc5a151bd13fb143ffd90d7b",
+              "storage_encryption": {
+                "encryption_profile": "ak.blob.whole_file_aead.v1"
+              }
             }
           },
           {
@@ -786,5 +781,32 @@
         "distinct_from": "device_result_unavailable"
       }
     }
-  ]
+  ],
+  "search_shard_kat": {
+    "test_only": true,
+    "account_id": {
+      "principal_id": "ak:did_core:web:alice.example",
+      "station_id": "ak:did_core:web:station.example"
+    },
+    "plaintext_hex": "696e6465782d6b6174",
+    "ciphertext_hex": "f7ac6b1ae8ffe6cf471bcb7d5a46ed9d652894915fe42f022a",
+    "aad_utf8_hex": "5b22616b2e7365617263682e696e6465785f6d616e69666573742e7631222c7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a7765623a616c6963652e6578616d706c65222c2273746174696f6e5f6964223a22616b3a6469645f636f72653a7765623a73746174696f6e2e6578616d706c65227d2c7b226b696e64223a227265616c6d222c227265616c6d5f6964223a22616b3a7265616c6d3a415848535456443579746c7878516539796c4c34494a4566764c3951444a3041365871536a57384732744249227d2c372c2230313233343536373839616263646566222c226c6f63616c2e696e6465782e7631225d",
+    "decrypted_manifest": {
+      "scope_ref": {
+        "kind": "realm",
+        "realm_id": "ak:realm:AXHSTVD5ytlxxQe9ylL4IJEfvL9QDJ0A6XqSjW8G2tBI"
+      },
+      "index_generation": 7,
+      "shards": [
+        {
+          "shard_key": "0123456789abcdef",
+          "format_id": "local.index.v1",
+          "key_base64url": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "nonce_base64url": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYX",
+          "blob_ref": "ak:blob:sha256:c1a203ecbaa3736eaa47eb7b75fa56601b1dcffdcc5a151bd13fb143ffd90d7b"
+        }
+      ],
+      "updated_hlc": "fixture-1"
+    }
+  }
 }

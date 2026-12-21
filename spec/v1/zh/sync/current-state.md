@@ -136,6 +136,7 @@ self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义�
 - `member_identity_updates`：在 Realm 内以 `(member_actor_id, segment)` 选择 append-only update assertion set；
   `replaces[]` 是读侧 effective-set fold，坏 replacement edge 不得删除被引用 Event；可选
   `expected_state_digest` 对该 fold 的前态作 CAS（摘要输入见本节下文）；
+- self 与 peer 的单条精确读支持 `{kind: "message_revision", message_id}`。只在目标与当前承载事件均可披露时返回 present，同时在响应外层返回同切面 `carrier_event_ref`，核对其流、位置与 commit_id 和当前修订一致。取原件按此引用的 event_id 调用 committed_event.resource.get，H 缺失时向 G 按同一披露门补取。取件重新验证授权、下界与撤回。解密须使用该修订的完整外层 Event 构造 AAD，不得替换成创建事件。仅最新修订在下界内时不得补发下界前的创建原件。未知、失权、撤回或低于下界均返回 not_found，禁止返回 never_written。此内容行不进入状态快照。
 - `message_revision`：以 MessageId 选择 create / revise chain 的当前 accepted carrier；create 的 id
   由 EventId 重类型，revise 明示同一 `message_id`。物化 Message 联合读取 creation history、当前 carrier
   与独立的 `object_redaction`，不得把 redaction 伪装成 revision payload；
@@ -165,8 +166,8 @@ self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义�
   Agent mode read 必须已获授权知道 exact Agent AccountId，不能用 guessed ID 探测私人参与；返回的 mode
   不授予 selector/profile 披露或第三方唤醒权。权限不足、不可见、未知或跨 Realm 统一
   `not_found`，不得通过 absence 分支枚举状态；generation/head/selector 不匹配一律 fail closed；
-  带物理 lifecycle 的四族（`relation` / `space` /
-  `strand`）的 `state` 成员**只由**专用 `ak.<kind>.archive` / `.restore` / `.tombstone` 写入，
+  带物理 lifecycle 的三族（`relation` / `space` /
+  `strand`）的 `state` 成员除 §5.2 的关系改派与对象裁剪外，只由专用 `ak.<kind>.archive` / `.restore` / `.tombstone` 写入，
   reducer 按 [`../models/common-fields.md` §5.2](../models/common-fields.md) 的 kind → state 映射
   以 `object_lifecycle_state` 产出，payload 不携带目标状态；普通 update MUST NOT 复活终态。
   五族的成员来源均按 `value_member_maintenance` 逐项封闭：create 只投影 author business region，
@@ -208,7 +209,7 @@ self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义�
 - `call_recording_artifact` / `call_transcript_artifact`：以 `(call_id, recording_id)` 段键选择该段捕获的 ready/failed 结果；
 - `device_authorization`：以 `device_id` 选择该设备在本 principal control Realm 内的当前授权事实，整体置换写入；封闭 value 与被排除的成员（`device_status` / `attested_at` / `authorization_window`）见 [`../crypto-media/device-lifecycle.md` §5.5.1](../crypto-media/device-lifecycle.md)；
 - `device_generation`：PCR singleton，值为 `current_device_generation`。仅注册有序单元中的 `ak.device.authorize`（`authorization_binding_kind="registration_anchor"`）初始化为 `1`，`ak.device.reanchor` 以精确前代推进。Realm Bot 或桥接网关由 `ak.realm.actor.create` 初始化独立 `realm_actor_device_generation`，不得创建受管 Account 或 PCR；两族分别按原 Event／Commit 重放。
-- `device_revocation_proposals`：以 `device_id` 选择针对该设备的已接纳撤销提案 keyed set，元素不可变、永不删除；`revocation_pending` / `rejected` / `revoked` 是每个元素与其覆盖 command result 的读侧折叠，不是存储轴，见 [`../crypto-media/device-lifecycle.md` §5.5.3](../crypto-media/device-lifecycle.md)。
+- `device_revocation_proposals`：以 `device_id` 选择针对该设备的已接纳撤销提案 keyed set，审计原件不可变，当前索引只保留未决与生效撤销，已拒绝项按事务查回；`revocation_pending` / `rejected` / `revoked` 是每个元素与其覆盖 command result 的读侧折叠，不是存储轴，见 [`../crypto-media/device-lifecycle.md` §5.5.3](../crypto-media/device-lifecycle.md)。
 
 selector 的身份字段来自已接纳 Event 的 typed payload，不得由调用方另行声明或由服务端按显示名称猜测。新增领域结果
 必须先扩展 registry 与 schema；未知 selector 必须拒绝，不能退化为任意 JSON。
@@ -416,7 +417,7 @@ query/selector 范围、C 时获准 stream heads、floors 与同 cut typed rows�
 
 服务端在每次披露前核当前权限；普通客户端核固定账号/会话、来源及已知失权，不增加在线 DID/成员查询。
 失权原件整份拒绝，不改写原签 Snapshot；权限增加不偷加 C 的 rows。cursor 使用现有不可变句柄、TTL、
-原窗口保留及恢复规则，不延长租期，不新增 Snapshot 分页/chunk 或全局 position。
+原窗口保留及恢复规则，不延长租期，Snapshot 另按签名清单逐页验证，禁止引入全局 position。
 
 Realm join bootstrap 的消费 Account Station 从当前治理 Station 获取并验证 authority bundle、获准 stream heads、committed Events 与 current
 results；普通客户端经已绑定的自己 Station 按上述结果消费合同接收原件，不另行重放治理／方法历史。邀请人服务器只转交邀请和当前 governance Station 定位证据；它不是 bootstrap 真相源，除非它恰好就是经验证的

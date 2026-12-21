@@ -37,7 +37,7 @@ def unsigned_envelope(envelope):
 
 
 def envelope_bytes(envelope):
-    return canonical(unsigned_envelope(envelope))
+    return b"ak.key_backup_signature.v1\n" + canonical(unsigned_envelope(envelope))
 
 
 def backup_aad(envelope):
@@ -170,7 +170,7 @@ def series_key(actor, scope, kind="secret_storage"):
 def series_bytes(record):
     value = copy.deepcopy(record)
     value["signature_proof"].pop("signature", None)
-    return canonical(value)
+    return b"ak.key_backup_active_series_signature.v1\n" + canonical(value)
 
 
 def http_base(method, uri, headers, parameters):
@@ -720,7 +720,7 @@ def governance_fixture():
     auth = committed(213,0);auth["stream_ref"]["kind"]="realm"
     fact = {"event_id":event["event_id"],"actor":actor,"device_id":human_device,"verification_method":method,
         "accepted_at":event["created_at"],"key":{"public_key_base64url":b64(Ed25519PrivateKey.from_private_bytes(human_seed).public_key().public_bytes_raw()),
-            "authorization_ref":auth,"revision":{"commit_id":auth["commit_id"],"stream_position":0},"governance_generation":"0"}}
+            "authorization_ref":auth,"revision_anchor":{"commit_id":auth["commit_id"],"stream_position":0},"governance_generation":"0"}}
     fact["endpoint_bundle_id"] = "ak:endpoint_bundle:sha256:" + hashlib.sha256(human_device.encode()).hexdigest()
     original = attach_reference_commit(event,fact,bytes([100])*32,issuer_history["did"]+"#control-0",event["event_id"],0)
     return {"history":{"genesis":original,"genesis_resolution":resolution,"authority_transitions":[]},

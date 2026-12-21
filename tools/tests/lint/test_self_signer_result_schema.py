@@ -32,7 +32,7 @@ class SelfSignerResultTests(unittest.TestCase):
             "authorization_ref": self.committed_ref(
                 "ak:event:Ae6YFfDokA1FLUx_l-MhAbSvTvoys2ZpRPmqFwrWjd9g", 7
             ),
-            "revision": {
+            "revision_anchor": {
                 "commit_id": "ak:stream_commit:AQPhm6Di_JMyu-JM932ww_EvyQU0dIIEO2ykFmYb9nD5",
                 "stream_position": 15,
             },
@@ -87,7 +87,7 @@ class SelfSignerResultTests(unittest.TestCase):
         validator = self.validator("historical_account_device_signer_key_resolution")
         validator.validate(result)
         self.assertNotEqual(result["key"]["authorization_ref"], selector["committed_event_ref"])
-        for field in ["authorization_ref", "revision", "governance_generation"]:
+        for field in ["authorization_ref", "revision_anchor", "governance_generation"]:
             changed = copy.deepcopy(result)
             del changed["key"][field]
             self.assertFalse(validator.is_valid(changed))

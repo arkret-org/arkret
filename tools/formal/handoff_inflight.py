@@ -33,7 +33,7 @@ def safe(s):
         not s.violation
         and s.queued_media == 0
         and s.stop == s.original_stop
-        and (not s.revoked or s.stage != "ready")
+        and (s.stage != "ready" or not (s.revoked or s.sync_paused))
         and (
             s.stage != "failed"
             or s.reason == ("policy_revoked" if s.revoked else "media_source_unavailable")
@@ -61,7 +61,7 @@ def edges(s, mutate=False):
             yield "reject incomplete import", s
 
     # Sync disconnect during active capture immediately cuts actual media send path and clears queued buffer.
-    if s.stage == "active":
+    if s.stage in ("active", "sealing"):
         if not s.sync_paused:
             leaked = 1 if mutate == "keep paused buffer" else 0
             yield "sync disconnect", s._replace(sync_paused=True, queued_media=leaked)
@@ -87,7 +87,8 @@ def edges(s, mutate=False):
         if not s.sync_paused:
             yield "stop", s._replace(stage="sealing", stop=s.now, original_stop=s.now)
     elif s.now - s.stop < CAPTURE_SEAL_LIMIT_MS:
-        yield "ready", s._replace(stage="ready")
+        if not s.sync_paused or mutate == "ready while paused":
+            yield "ready", s._replace(stage="ready")
     else:
         yield "expire", s._replace(stage="failed", reason="media_source_unavailable")
         if mutate == "inclusive 120000 ready" and s.now - s.stop == CAPTURE_SEAL_LIMIT_MS:
@@ -105,4 +106,4 @@ def check(s, action, t):
         assert s == t and not t.transferred
     assert s.original_stop == -1 or (t.stop == s.original_stop and t.original_stop == s.original_stop)
     if t.stage == "ready":
-        assert not t.revoked and t.now < t.stop + CAPTURE_SEAL_LIMIT_MS
+        assert not t.sync_paused and not t.revoked and t.now < t.stop + CAPTURE_SEAL_LIMIT_MS

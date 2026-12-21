@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from tools.checks.snapshot_pages import manifest_of, validate_checkpoint
 import copy
 import json
 
@@ -83,8 +84,9 @@ class ReactionReference:
         return copy.deepcopy(row)
 
     def install(self, snapshot):
-        verify_detached(snapshot, "signature", self.keys["governance_public_key_b64u"], "ak.realm_snapshot_signature.v1")
-        unsigned = {key: value for key, value in snapshot.items() if key not in {"snapshot_id", "signature"}}
+        validate_checkpoint(snapshot, lambda ptr: schema_validator(ARTIFACTS / "schemas/realm-state-snapshot.schema.json", ptr))
+        verify_detached(manifest_of(snapshot), "signature", self.keys["governance_public_key_b64u"], "ak.realm_snapshot_signature.v1")
+        unsigned = {key: value for key, value in manifest_of(snapshot).items() if key not in {"snapshot_id", "signature"}}
         if typed_id("realm_snapshot", unsigned) != snapshot["snapshot_id"]:
             raise ValueError("Snapshot content identity")
         if snapshot["snapshot_kind"] != "full_recovery" or snapshot["realm_id"] != REALM:
@@ -229,7 +231,7 @@ def run_reaction_case(fixture, name):
             entries = []
             for r in exact_rows[:3]:
                 entries = apply(entries, r)
-            # ACTOR attempts exact self-remove (no reaction_actor_id) referencing OTHER's source EventId -> revision_stale, zero writes.
+            # ACTOR attempts exact self-remove (no reaction_actor_id) referencing OTHER's source EventId -> failed_precondition, zero writes.
             bad_ev = event(
                 ACTOR,
                 "remove",
@@ -305,7 +307,8 @@ def run_reaction_case(fixture, name):
             raise ValueError("unknown reference case")
     except Exception as exc:
         from cryptography.exceptions import InvalidSignature
-        if isinstance(exc, (ValueError, KeyError, TypeError, InvalidSignature)):
+        from jsonschema.exceptions import ValidationError
+        if isinstance(exc, (ValueError, KeyError, TypeError, InvalidSignature, ValidationError)):
             return "reject"
         raise
     return "reject"
@@ -332,7 +335,7 @@ def check_grant_reaction(lint: Lint):
             schema_validator(ARTIFACTS / "schemas/stream-commit.schema.json", "").validate(row["commit"])
             verified_row(row, fixture["test_keys"])
         for snapshot in fixture["checkpoints"] + fixture["exact_removal_checkpoints"]:
-            schema_validator(ARTIFACTS / "schemas/realm-state-snapshot.schema.json", "").validate(snapshot)
+            validate_checkpoint(snapshot, lambda ptr: schema_validator(ARTIFACTS / "schemas/realm-state-snapshot.schema.json", ptr))
             ReactionReference(fixture["test_keys"]).install(snapshot)
         for case in fixture["cases"]:
             actual = run_reaction_case(fixture, case["name"])

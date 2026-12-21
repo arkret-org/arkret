@@ -3,7 +3,7 @@
   "$id": "https://arkret.org/v1/schemas/realm-state-snapshot.schema.json",
   "title": "Arkret Realm Snapshot",
   "x-arkret-signature-domain": "ak.realm_snapshot_signature.v1",
-  "description": "Closed signed same-cut snapshot. Full Realm recovery covers all disclosed Realm rows, heads and floors within 8 MiB. Private history is issued by the home Station with only the target stream, its own position-zero definition and its readable interval.",
+  "description": "Signed snapshot manifest. Page digests commit to ordered row arrays. The manifest alone cannot install any current state.",
   "type": "object",
   "required": [
     "snapshot_id",
@@ -11,7 +11,8 @@
     "governance_generation",
     "snapshot_kind",
     "visible_stream_heads",
-    "current_state_entries",
+    "total_entry_count",
+    "page_digests",
     "retention_and_history_floor",
     "created_at",
     "signature"
@@ -46,11 +47,16 @@
         "$ref": "./stream-commit.schema.json#/$defs/stream_head"
       }
     },
-    "current_state_entries": {
+    "total_entry_count": {
+      "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+    },
+    "page_digests": {
       "type": "array",
-      "description": "Complete disclosable selector set within the signed coverage, read at the same cut as covered heads and floors. Omitted selectors outside stream_history coverage do not mean empty or deleted.",
+      "minItems": 1,
+      "maxItems": 4096,
       "items": {
-        "$ref": "./current-state.schema.json"
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
       }
     },
     "retention_and_history_floor": {
@@ -124,80 +130,6 @@
           ]
         }
       }
-    },
-    {
-      "if": {
-        "properties": {
-          "current_state_entries": {
-            "contains": {
-              "$ref": "./current-state.schema.json#/$defs/current_sidecar"
-            }
-          }
-        }
-      },
-      "then": {
-        "properties": {
-          "history_basis": {
-            "properties": {
-              "accepted_dependency_refs": {
-                "maxItems": 0
-              }
-            }
-          },
-          "current_state_entries": {
-            "contains": {
-              "$ref": "./current-state.schema.json#/$defs/current_sidecar"
-            },
-            "minContains": 1,
-            "maxContains": 1,
-            "items": {
-              "properties": {
-                "source_stream_ref": {
-                  "$ref": "./stream-commit.schema.json#/$defs/realm_stream_ref"
-                }
-              }
-            }
-          },
-          "visible_stream_heads": {
-            "minItems": 1,
-            "maxItems": 1,
-            "contains": {
-              "properties": {
-                "stream_ref": {
-                  "required": [
-                    "realm_id"
-                  ]
-                }
-              }
-            },
-            "minContains": 1,
-            "maxContains": 1
-          },
-          "retention_and_history_floor": {
-            "properties": {
-              "stream_floors": {
-                "minItems": 1,
-                "maxItems": 1,
-                "contains": {
-                  "properties": {
-                    "stream_ref": {
-                      "required": [
-                        "realm_id"
-                      ]
-                    }
-                  }
-                },
-                "minContains": 1,
-                "maxContains": 1
-              }
-            }
-          },
-          "governance_generation": {
-            "type": "string",
-            "pattern": "^0$"
-          }
-        }
-      }
     }
   ],
   "$defs": {
@@ -235,7 +167,8 @@
         "governance_generation",
         "snapshot_kind",
         "visible_stream_heads",
-        "current_state_entries",
+        "total_entry_count",
+        "page_digests",
         "retention_and_history_floor",
         "created_at"
       ],
@@ -258,8 +191,11 @@
         "visible_stream_heads": {
           "$ref": "#/properties/visible_stream_heads"
         },
-        "current_state_entries": {
-          "$ref": "#/properties/current_state_entries"
+        "total_entry_count": {
+          "$ref": "#/properties/total_entry_count"
+        },
+        "page_digests": {
+          "$ref": "#/properties/page_digests"
         },
         "retention_and_history_floor": {
           "$ref": "#/properties/retention_and_history_floor"
@@ -274,12 +210,142 @@
       "allOf": [
         {
           "$ref": "#/allOf/0"
-        },
-        {
-          "$ref": "#/allOf/1"
         }
       ],
       "additionalProperties": false
+    },
+    "snapshot_page": {
+      "type": "object",
+      "properties": {
+        "snapshot_id": {
+          "$ref": "#/properties/snapshot_id"
+        },
+        "page_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4095
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "./current-state.schema.json"
+              },
+              {
+                "not": {
+                  "$ref": "./current-state.schema.json#/$defs/current_message_revision"
+                }
+              }
+            ]
+          }
+        },
+        "next_cursor": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
+        }
+      },
+      "required": [
+        "snapshot_id",
+        "page_index",
+        "entries"
+      ],
+      "additionalProperties": false,
+      "description": "One greedy page of the authenticated manifest. next_cursor is mandatory exactly on nonfinal pages."
+    },
+    "self_snapshot_first_response_body": {
+      "type": "object",
+      "properties": {
+        "manifest": {
+          "$ref": "#/$defs/self_realm_state_snapshot_view"
+        },
+        "page": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/snapshot_page"
+            },
+            {
+              "properties": {
+                "page_index": {
+                  "const": 0
+                }
+              }
+            }
+          ]
+        },
+        "next_cursor": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
+        }
+      },
+      "required": [
+        "manifest"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "page"
+          ]
+        },
+        {
+          "required": [
+            "next_cursor"
+          ]
+        }
+      ],
+      "x-arkret-name-role": "response_body"
+    },
+    "signed_snapshot_first_response_body": {
+      "type": "object",
+      "properties": {
+        "manifest": {
+          "$ref": "#"
+        },
+        "page": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/snapshot_page"
+            },
+            {
+              "properties": {
+                "page_index": {
+                  "const": 0
+                }
+              }
+            }
+          ]
+        },
+        "next_cursor": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
+        }
+      },
+      "required": [
+        "manifest"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "page"
+          ]
+        },
+        {
+          "required": [
+            "next_cursor"
+          ]
+        }
+      ],
+      "x-arkret-name-role": "response_body"
+    },
+    "self_snapshot_read_response_body": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/self_snapshot_first_response_body"
+        },
+        {
+          "$ref": "#/$defs/snapshot_page"
+        }
+      ],
+      "x-arkret-name-role": "response_body"
     }
   },
   "x-arkret-name-role": "snapshot",
@@ -289,7 +355,8 @@
       "visible_stream_heads"
     ],
     "coverage_fields": [
-      "current_state_entries",
+      "page_digests",
+      "total_entry_count",
       "retention_and_history_floor"
     ]
   }

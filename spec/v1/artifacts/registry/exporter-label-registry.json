@@ -23,14 +23,15 @@
       "label": "ak.reaction-routing-v1",
       "primitive": "ExpandWithLabel",
       "parent_secret": "ak.reaction-routing-root-v1",
-      "purpose": "One-hour target-bound reaction routing HMAC key",
+      "purpose": "One-hour actor- and target-bound reaction routing HMAC key",
       "defined_in": "zh/crypto-media/encryption-and-audit.md §2.8",
       "context_fields": [
         "effective_scope",
         "target_ref",
+        "actor_id",
         "routing_window"
       ],
-      "context_encoding": "RFC 8785 JCS bytes of closed {effective_scope,target_ref,routing_window}",
+      "context_encoding": "RFC 8785 JCS bytes of closed {effective_scope,target_ref,actor_id,routing_window}, with complete signed Event.actor_id",
       "output_bytes": 32,
       "applies_to_profiles": [],
       "grandfathered": false,
@@ -82,7 +83,7 @@
       ]
     },
     {
-      "label": "ak.rtc-frame-key/v1",
+      "label": "ak.rtc-frame-key-v1",
       "primitive": "MLS-Exporter",
       "purpose": "SFrame per-sender media frame key (E2EE media frames)",
       "defined_in": "zh/crypto-media/media-service-binding.md §8.1",
@@ -103,13 +104,13 @@
       "empty_context_forbidden": true,
       "empty_context_error": "e2ee_key_source_unauthorised",
       "forbid_reuse_with": [
-        "ak.rtc-recording-key/v1",
-        "ak.rtc-transcript-key/v1"
+        "ak.rtc-recording-key-v1",
+        "ak.rtc-transcript-key-v1"
       ],
       "context_schema_ref": "schemas/media-service-binding-operations.schema.json#/$defs/rtc_frame_key_context"
     },
     {
-      "label": "ak.rtc-recording-key/v1",
+      "label": "ak.rtc-recording-key-v1",
       "primitive": "MLS-Exporter",
       "purpose": "Encryption key for a single recording segment produced by the original participating endpoint or assigned media service",
       "defined_in": "zh/crypto-media/call-state.md §5 and zh/crypto-media/media-service-binding.md §8.1",
@@ -129,13 +130,13 @@
       "empty_context_forbidden": true,
       "empty_context_error": "e2ee_key_source_unauthorised",
       "forbid_reuse_with": [
-        "ak.rtc-frame-key/v1",
-        "ak.rtc-transcript-key/v1"
+        "ak.rtc-frame-key-v1",
+        "ak.rtc-transcript-key-v1"
       ],
       "context_schema_ref": "call-recording-artifact.schema.json#/$defs/recording_encryption/properties/context"
     },
     {
-      "label": "ak.rtc-transcript-key/v1",
+      "label": "ak.rtc-transcript-key-v1",
       "primitive": "MLS-Exporter",
       "purpose": "Encryption key for a single transcript segment produced by the original participating endpoint or assigned media service",
       "defined_in": "zh/crypto-media/call-state.md §5.1",
@@ -155,8 +156,8 @@
       "empty_context_forbidden": true,
       "empty_context_error": "e2ee_key_source_unauthorised",
       "forbid_reuse_with": [
-        "ak.rtc-frame-key/v1",
-        "ak.rtc-recording-key/v1"
+        "ak.rtc-frame-key-v1",
+        "ak.rtc-recording-key-v1"
       ],
       "context_schema_ref": "call-transcript-artifact.schema.json#/$defs/transcript_encryption/properties/context"
     },
@@ -185,7 +186,7 @@
       "forbid_reuse_with": [
         "ak.reaction-routing-root-v1",
         "ak.signal-root-v1",
-        "ak.rtc-frame-key/v1"
+        "ak.rtc-frame-key-v1"
       ],
       "parent_secret": "ak.epoch-content-root-v1"
     },

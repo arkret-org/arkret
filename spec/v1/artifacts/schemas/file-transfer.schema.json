@@ -3,12 +3,12 @@
   "$id": "https://arkret.org/v1/schemas/file-transfer.schema.json",
   "title": "Arkret File Transfer Account Data",
   "type": "object",
-  "description": "Plaintext shape that MUST be encrypted before writing ak.file_transfer.v1:<transfer_key> account-data values.",
+  "description": "Plaintext shape that MUST be encrypted before writing ak.file_transfer.<transfer_key> account-data values.",
   "required": [
     "kind",
     "transfer_id",
-    "updated_hlc",
-    "status"
+    "status",
+    "updated_hlc"
   ],
   "properties": {
     "kind": {
@@ -50,15 +50,6 @@
     "origin_device_id": {
       "$ref": "#/$defs/device_id"
     },
-    "created_at": {
-      "$ref": "#/$defs/timestamp"
-    },
-    "updated_hlc": {
-      "$ref": "#/$defs/hlc"
-    },
-    "retention_expires_at": {
-      "$ref": "#/$defs/timestamp"
-    },
     "status": {
       "type": "string",
       "enum": [
@@ -67,6 +58,15 @@
         "dismissed",
         "deleted"
       ]
+    },
+    "created_at": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "updated_hlc": {
+      "$ref": "#/$defs/hlc"
+    },
+    "retention_expires_at": {
+      "$ref": "#/$defs/timestamp"
     }
   },
   "allOf": [

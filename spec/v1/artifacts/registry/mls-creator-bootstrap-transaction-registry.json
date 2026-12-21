@@ -405,6 +405,118 @@
       "commit_boundary": "The ready state and the MLS send-gate index are published in one durable commit.",
       "crash_before_commit": "The record stays at artifacts_converged, the last step is retried and the send gate stays closed.",
       "crash_after_commit": "Both the ready state and the send-gate index are visible. A ready flag without the artifact record, and an open send gate without the ready state, are both inconsistencies."
+    },
+    {
+      "transition_id": "genesis_intent_persisted_to_quarantined",
+      "from_state": "genesis_intent_persisted",
+      "to_state": "quarantined",
+      "commit_boundary": "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
+      "crash_before_commit": "Read the last durable genesis_intent_persisted record, retain all evidence and revalidate the transition before any publication or garbage collection.",
+      "crash_after_commit": "Keep the attempt isolated. Never resume publication or erase diagnostic evidence on restart."
+    },
+    {
+      "transition_id": "realm_accepted_to_superseded",
+      "from_state": "realm_accepted",
+      "to_state": "superseded",
+      "commit_boundary": "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
+      "crash_before_commit": "Read the last durable realm_accepted record, retain all evidence and revalidate the transition before any publication or garbage collection.",
+      "crash_after_commit": "Recover the winner, never resubmit the loser. Erase losing secrets only after durable terminal diagnostics."
+    },
+    {
+      "transition_id": "realm_accepted_to_quarantined",
+      "from_state": "realm_accepted",
+      "to_state": "quarantined",
+      "commit_boundary": "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
+      "crash_before_commit": "Read the last durable realm_accepted record, retain all evidence and revalidate the transition before any publication or garbage collection.",
+      "crash_after_commit": "Keep the attempt isolated. Never resume publication or erase diagnostic evidence on restart."
+    },
+    {
+      "transition_id": "governance_result_pinned_to_superseded",
+      "from_state": "governance_result_pinned",
+      "to_state": "superseded",
+      "commit_boundary": "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
+      "crash_before_commit": "Read the last durable governance_result_pinned record, retain all evidence and revalidate the transition before any publication or garbage collection.",
+      "crash_after_commit": "Recover the winner, never resubmit the loser. Erase losing secrets only after durable terminal diagnostics."
+    },
+    {
+      "transition_id": "governance_result_pinned_to_quarantined",
+      "from_state": "governance_result_pinned",
+      "to_state": "quarantined",
+      "commit_boundary": "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
+      "crash_before_commit": "Read the last durable governance_result_pinned record, retain all evidence and revalidate the transition before any publication or garbage collection.",
+      "crash_after_commit": "Keep the attempt isolated. Never resume publication or erase diagnostic evidence on restart."
+    },
+    {
+      "transition_id": "epoch0_state_persisted_to_superseded",
+      "from_state": "epoch0_state_persisted",
+      "to_state": "superseded",
+      "commit_boundary": "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
+      "crash_before_commit": "Read the last durable epoch0_state_persisted record, retain all evidence and revalidate the transition before any publication or garbage collection.",
+      "crash_after_commit": "Recover the winner, never resubmit the loser. Erase losing secrets only after durable terminal diagnostics."
+    },
+    {
+      "transition_id": "epoch0_state_persisted_to_quarantined",
+      "from_state": "epoch0_state_persisted",
+      "to_state": "quarantined",
+      "commit_boundary": "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
+      "crash_before_commit": "Read the last durable epoch0_state_persisted record, retain all evidence and revalidate the transition before any publication or garbage collection.",
+      "crash_after_commit": "Keep the attempt isolated. Never resume publication or erase diagnostic evidence on restart."
+    },
+    {
+      "transition_id": "genesis_queued_to_rejected",
+      "from_state": "genesis_queued",
+      "to_state": "rejected",
+      "commit_boundary": "Require a definitive terminal rejection for the exact queued Genesis. Atomically stop retries and persist its Event id, digest, reason, stage and last verified result.",
+      "crash_before_commit": "Read the last durable genesis_queued record, retain all evidence and revalidate the transition before any publication or garbage collection.",
+      "crash_after_commit": "Keep retries stopped. Preserve terminal diagnostics before erasing mismatched secrets. Timeout alone is not rejection."
+    },
+    {
+      "transition_id": "genesis_queued_to_superseded",
+      "from_state": "genesis_queued",
+      "to_state": "superseded",
+      "commit_boundary": "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
+      "crash_before_commit": "Read the last durable genesis_queued record, retain all evidence and revalidate the transition before any publication or garbage collection.",
+      "crash_after_commit": "Recover the winner, never resubmit the loser. Erase losing secrets only after durable terminal diagnostics."
+    },
+    {
+      "transition_id": "genesis_queued_to_quarantined",
+      "from_state": "genesis_queued",
+      "to_state": "quarantined",
+      "commit_boundary": "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
+      "crash_before_commit": "Read the last durable genesis_queued record, retain all evidence and revalidate the transition before any publication or garbage collection.",
+      "crash_after_commit": "Keep the attempt isolated. Never resume publication or erase diagnostic evidence on restart."
+    },
+    {
+      "transition_id": "genesis_accepted_to_quarantined",
+      "from_state": "genesis_accepted",
+      "to_state": "quarantined",
+      "commit_boundary": "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
+      "crash_before_commit": "Read the last durable genesis_accepted record, retain all evidence and revalidate the transition before any publication or garbage collection.",
+      "crash_after_commit": "Keep the attempt isolated. Never resume publication or erase diagnostic evidence on restart."
+    },
+    {
+      "transition_id": "artifacts_converged_to_quarantined",
+      "from_state": "artifacts_converged",
+      "to_state": "quarantined",
+      "commit_boundary": "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
+      "crash_before_commit": "Read the last durable artifacts_converged record, retain all evidence and revalidate the transition before any publication or garbage collection.",
+      "crash_after_commit": "Keep the attempt isolated. Never resume publication or erase diagnostic evidence on restart."
+    },
+    {
+      "transition_id": "rejected_to_realm_accepted",
+      "from_state": "rejected",
+      "to_state": "realm_accepted",
+      "commit_boundary": "Independently confirm the exact accepted Realm and absence of accepted Genesis. Atomically close the rejected generation and open its successor with the original frozen selector.",
+      "crash_before_commit": "Read the last durable rejected record, retain all evidence and revalidate the transition before any publication or garbage collection.",
+      "crash_after_commit": "Resume only the successor. Retain the selector, discard rejected transient material after durable diagnostics and obtain fresh governance evidence."
+    },
+    {
+      "transition_id": "rejected_to_superseded",
+      "from_state": "rejected",
+      "to_state": "superseded",
+      "commit_boundary": "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
+      "crash_before_commit": "Read the last durable rejected record, retain all evidence and revalidate the transition before any publication or garbage collection.",
+      "crash_after_commit": "Recover the winner, never resubmit the loser. Erase losing secrets only after durable terminal diagnostics."
     }
   ],
   "atomic_cut_points": [

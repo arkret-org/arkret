@@ -324,7 +324,7 @@ class AppletManagementSourceTests(unittest.TestCase):
         d=json.loads((ART/'schemas/service-operation-dtos.schema.json').read_text(encoding='utf-8'))['$defs']['EventAdmissionSubmission']
         self.assertEqual(set(d['properties']), {
             'event', 'approval_signatures', 'mls_join_admission_receipt',
-            'mls_join_timeout_compensation', 'post_join_claim_attestation', 'mls_group_state_material',
+            'mls_group_state_material',
             'recovery_policy_approval', 'agent_runtime_key_claim', 'request_attestation',
         })
         self.assertEqual(

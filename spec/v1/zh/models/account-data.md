@@ -8,6 +8,8 @@ updated: 2026-09-20
 
 `ak.account_data.set` 的 payload 不接受 `updated_at`。写入意图的时间取已签外层创建时间。接纳结果的 `updated_at` 由 Station 产生，客户端不得用本地时间覆盖该值或替代版本比较。
 
+参数化键逐个点号切分，参数槽非空且不得含点号。严格按 account-data-key-registry.json 的槽数、顺序及各族原有类型、长度、编码校验。Typed-ID 槽内的冒号保留。禁止旧格式别名。derive_account_data_key 输入及隐私派生不变，不得直接写入明文 target_ref。
+
 ## 0. 规范语言
 
 本文中的规范关键字（**MUST** / **SHOULD** / **MAY** 等）按 [normative-language.md](../conformance/normative-language.md) 解释；仅大写形式具规范约束力。

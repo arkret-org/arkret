@@ -1033,3 +1033,7 @@ ready须按分支逐项验证：rekeyed核相应原件／名册、accepted RFC�
 若完整原生census证明从未激活任何MLS scope，inventory.entries和对应cleanup.scope_cleanups可都为空；
 仍须保存真实私密preimage并由 §11.2 指定的持有者完成各自核验。空群库存不能代替受托设备核对 PCR 控制历史，也不要求 runtime 为未交付给它的原件签字。已激活但无内容或无旧leaf的群必须保留真实entry，
 不得为凑非空数组伪造Genesis、leaf、External或winning Remove，也不得以schema／摘要能接受空数组证明库存完整。
+
+### Owned Agent 的成员资格联动
+
+本面 MUST 执行 [Actor 的同切面失权规则](../models/actor.md)。历史窗口、密钥包、历史密钥材料与待发队列在签发和实际交付时均须重验。失权即停止对应交付，禁止凭旧游标或已排队任务续领。

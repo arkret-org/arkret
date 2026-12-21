@@ -49,6 +49,9 @@
         },
         {
           "$ref": "./current-state.schema.json#/$defs/current_strand_watch/properties/selector"
+        },
+        {
+          "$ref": "./current-state.schema.json#/$defs/current_message_revision/properties/selector"
         }
       ]
     },
@@ -140,6 +143,9 @@
         },
         {
           "$ref": "./current-state.schema.json#/$defs/current_strand_watch"
+        },
+        {
+          "$ref": "./current-state.schema.json#/$defs/current_message_revision"
         }
       ]
     },
@@ -247,6 +253,9 @@
               "additionalProperties": false
             }
           ]
+        },
+        "carrier_event_ref": {
+          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
         }
       },
       "additionalProperties": false,
@@ -498,6 +507,30 @@
               }
             }
           ]
+        },
+        {
+          "if": {
+            "properties": {
+              "current_state": {
+                "$ref": "./current-state.schema.json#/$defs/current_message_revision"
+              }
+            },
+            "required": [
+              "current_state"
+            ]
+          },
+          "then": {
+            "required": [
+              "carrier_event_ref"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "carrier_event_ref"
+              ]
+            }
+          }
         }
       ]
     },

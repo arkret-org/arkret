@@ -47,7 +47,7 @@ class CommitArtifactChallengeContract(unittest.TestCase):
     def test_single_challenge_canonical_bytes_and_old_nonce_rejected(self):
         schema = schema_validator(SCHEMAS / "keys-operations.schema.json", "#/$defs/keys_backups_delete_challenge")
         challenge = {
-            "challenge_id": "A" * 22, "challenge": base64.urlsafe_b64encode(bytes(range(32))).decode().rstrip("="),
+            "challenge_token": "A" * 22, "challenge": base64.urlsafe_b64encode(bytes(range(32))).decode().rstrip("="),
             "operation": "ak.self.keys.backup.command.erase.v1", "account_id": ACCOUNT,
             "backup_id": "ak:backup:01964137-0000-7000-8000-000000000001",
             "tail_backup_id": "ak:backup:01964137-0000-7000-8000-000000000001",

@@ -85,7 +85,7 @@ def _build_inputs():
     claim_attestation = {
         'issuer_station_id': request['service_binding']['destination_id'],
         'source_station_id': request['service_binding']['source_id'],
-        'claim_request_id': request['claim_request_id'],
+        'claim_request_token': request['claim_request_token'],
         'request_digest': request_digest,
         'claim_id': 'ak:keypackage_claim:0199eeee-eeee-7eee-8eee-eeeeeeeeeeee',
         'intended_scope': request['intended_scope'],
@@ -117,7 +117,7 @@ def _build_inputs():
         'claim_attestation': claim_attestation,
     }
     receipt = {
-        'claim_request_id': request['claim_request_id'], 'request_digest': request_digest,
+        'claim_request_token': request['claim_request_token'], 'request_digest': request_digest,
         'claims_digest': digest([claim]), **request['service_binding'],
         'claimed_at': signed_at, 'expires_at': request['expires_at'],
     }
@@ -125,8 +125,8 @@ def _build_inputs():
         'verification_method': 'did:webvh:z6mkfixturestationa:station.example#service-1',
         'signature': b64(destination.sign(b'ak.keypackage.peer_claim_receipt.v1\n' + jcs(receipt))),
     }
-    outcome = {'claim_request_id': request['claim_request_id'], 'state': 'claimed', 'claim_outcome': {
-        'claim_request_id': request['claim_request_id'], 'claims': [claim], 'claim_receipt': receipt}}
+    outcome = {'claim_request_token': request['claim_request_token'], 'state': 'claimed', 'claim_outcome': {
+        'claim_request_token': request['claim_request_token'], 'claims': [claim], 'claim_receipt': receipt}}
     cases = []
     schemas = [json.loads(p.read_text(encoding='utf-8')) for p in (ART / 'schemas').glob('*.json')]
     registry = Registry().with_resources((d['$id'], Resource.from_contents(d)) for d in schemas)
@@ -143,14 +143,14 @@ def _build_inputs():
     case('native_participant_authorized_request', REQUEST, request, True)
     case('complete_original_claim_outcome', OUTCOME, outcome, True)
     case('pending_uses_native_state', OUTCOME, {
-        'claim_request_id': request['claim_request_id'], 'state': 'pending', 'retry_after_ms': 100}, True)
+        'claim_request_token': request['claim_request_token'], 'state': 'pending', 'retry_after_ms': 100}, True)
     case('old_provider_only_request_rejected', REQUEST, {
         'requester_id': request['service_binding']['source_id'], 'strand_id': 'ak:strand:' + request['intended_scope']['realm_id'].split(':')[-1],
         'device_id': claim['device_id']}, False)
     case('old_narrow_keypackages_outcome_rejected', OUTCOME, {'keypackages': [{
         'device_id': claim['device_id'], 'keypackage_ref': claim['keypackage_ref'],
         'mls_keypackage': claim['keypackage']}]}, False)
-    for field in ('requester_authorization', 'service_binding', 'claim_request_id', 'target_account_id', 'intended_scope'):
+    for field in ('requester_authorization', 'service_binding', 'claim_request_token', 'target_account_id', 'intended_scope'):
         changed = deepcopy(request)
         del changed[field]
         case('missing_' + field, REQUEST, changed, False)
@@ -172,7 +172,7 @@ def _build_inputs():
         'provider_id': request['service_binding']['source_id'],
         'source_id': request['service_binding']['source_id'],
         'destination_id': request['service_binding']['destination_id'],
-        'idempotency_key': request['claim_request_id'],
+        'idempotency_key': request['claim_request_token'],
         'room_uri': 'mimi://station.example/room',
         'binding_room_uri': 'mimi://station.example/room',
         'binding_realm_id': request['intended_scope']['realm_id'],

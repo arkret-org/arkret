@@ -181,10 +181,40 @@ def regenerate(data: dict[str, Any]) -> None:
         raise ValueError("unexpected recovery transcript test key")
     kat.update(input_sha256=hashlib.sha256(message).hexdigest(), signature_hex=key.sign(message).hex())
 
-    contact_key = ed25519.Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+    fixture_key = ed25519.Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+    backup = json.loads(FIXTURE.with_name("realm-actor-content-backup-fixture.json").read_bytes())
+    manager_key = ed25519.Ed25519PrivateKey.from_private_bytes(
+        bytes.fromhex(backup["test_material"]["manager_seed_hex"])
+    )
+    manager_domains = {
+        "ak.realm_actor_manager_acceptance_signature.v1",
+        "ak.realm_actor_content_backup_offer_signature.v1",
+        "ak.realm_actor_content_backup_confirmation_signature.v1",
+    }
+    claim_keys = {
+        "ak.mls_claim_finality.v1": ed25519.Ed25519PrivateKey.from_private_bytes(bytes([4])*32),
+        "ak.keypackage.peer_claim_receipt.v1": ed25519.Ed25519PrivateKey.from_private_bytes(bytes(range(32, 64))),
+    }
+    linked_domains = manager_domains | set(claim_keys) | {
+        "ak.keypackage.claim_terminal_receipt.v1", "ak.keypackage.consume_receipt.v1",
+        "ak.mls.recipient_durable_receipt.v1", "ak.keypackage_claim_attestation.v1",
+        "ak.keypackage.peer_claim_authorization.v1",
+        "ak.realm_actor_content_backup_admission_signature.v1",
+        "ak.key_backup_signature.v1", "ak.key_backup_active_series_signature.v1",
+        "ak.key_backup_unlock_proof_signature.v1", "ak.agent_session_grant_request_signature.v1",
+        "ak.completion_attestation_signature.v1", "ak.media.participant_binding.v1",
+        "ak.media.backend_token.v1", "ak.media.sfu_answer.v1",
+        "ak.realm_snapshot_signature.v1", "ak.realm_authority_current_assertion_signature.v1",
+        "ak.mls_join_reservation.v1", "ak.mls_join_commitment.v1", "ak.mls_join_admission_receipt.v1",
+        "ak.mls_join_device_check.v1", "ak.mls_join_claim_terminal_receipt.v1",
+        "ak.realm_authority_handoff_new_acceptance_signature.v1", "ak.realm_authority_handoff_old_signature.v1",
+    }
     for entry in registry["domain_separations"]:
         domain = entry["domain"]
-        if not domain.startswith("ak.contact.") or "transcript_descriptor" not in entry:
+        if not (domain.startswith("ak.contact.") or domain in linked_domains):
+            continue
+        signing_key = manager_key if domain in manager_domains else claim_keys.get(domain, fixture_key)
+        if "transcript_descriptor" not in entry:
             continue
         kat = data["transcript_kats"][domain]
         if "source_carrier" in kat:
@@ -192,10 +222,10 @@ def regenerate(data: dict[str, Any]) -> None:
             carrier = pointer(json.loads((FIXTURE.parent.parent / source).read_bytes()), fragment)
         else:
             carrier = kat["carrier"]
-        if contact_key.public_key().public_bytes_raw().hex() != kat["public_key_hex"]:
+        if signing_key.public_key().public_bytes_raw().hex() != kat["public_key_hex"]:
             raise ValueError(f"unexpected test key for {domain}")
         message = preimage(entry["transcript_descriptor"], carrier, kat["context"])
-        kat.update(input_sha256=hashlib.sha256(message).hexdigest(), signature_hex=contact_key.sign(message).hex())
+        kat.update(input_sha256=hashlib.sha256(message).hexdigest(), signature_hex=signing_key.sign(message).hex())
 
     cases = {case["name"]: case for case in data["negative_cases"]}
     flipped = bytes([ed_signature[0] ^ 1]) + ed_signature[1:]

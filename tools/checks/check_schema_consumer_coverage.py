@@ -148,6 +148,12 @@ def build_report() -> dict[str, Any]:
         for operation in operations
         if isinstance(operation.get("response_schema_ref"), str)
     } - {None}
+    proof_inputs = {
+        normalize(entry["schema_ref"])
+        for entry in load(ARTIFACTS / "registry/proof-context-registry.json")["domain_separations"]
+        if entry.get("schema_ref") and isinstance(entry.get("transcript_descriptor"), dict)
+        and entry["transcript_descriptor"].get("domain") == entry["domain"]
+    }
     schema_references = collect_schema_references()
     schema_reference_origins = collect_schema_reference_origins()
     required_schema_ids, fixture_text = collect_vector_mentions()
@@ -205,6 +211,8 @@ def build_report() -> dict[str, Any]:
         reference = binding_kind(file_ref, consumer_references)
         if reference:
             consumers["schema_reference"] = reference
+        if file_ref in proof_inputs:
+            consumers["signature_input"] = "exact"
         if schema_id in event_kind_text:
             consumers["event_kind"] = "registered"
         if schema_id in required_schema_ids:
@@ -255,6 +263,7 @@ def build_report() -> dict[str, Any]:
                     "schema_reference",
                     "event_kind",
                     "declared_wire",
+                    "signature_input",
                 )
             ),
         }

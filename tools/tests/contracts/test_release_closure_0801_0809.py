@@ -185,6 +185,8 @@ class ReleaseClosure0801To0809Tests(unittest.TestCase):
             encoding = desc["preimage_encoding"]
             if encoding == "jcs_binding_object":
                 msg = body
+            elif encoding == "nul_prefixed_jcs":
+                msg = domain.encode("ascii") + bytes([0]) + body
             elif encoding == "domain_prefixed_jcs":
                 msg = domain.encode("utf-8") + b"\n" + body
             else:

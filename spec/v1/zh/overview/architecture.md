@@ -612,7 +612,7 @@ Arkret v1 不允许实现用单一聚合服务隐藏已声明的 Station / Direc
 - Capability cache 只能作为优化。缓存命中必须绑定 exact authority revision、grant / revoke / claim 状态和 policy version；上下文缺失、过期或无法验证时 MUST fail closed 或重新执行完整 authz。
 - 多 Station 或受托 search / projection 服务并存时，客户端 MUST 比较 DID service delegation、Realm policy、checkpoint、snapshot hash、fixed reducer semantics 和 plaintext visibility 后再选用服务。
 - 加密 envelope、Station device/key surface、MLS KeyPackage、Welcome、epoch backfill 和 key backup 按 `encryption-and-audit.md`、`device-lifecycle.md`、`key-management.md` 与 `media-and-blob.md` 执行。
-- 部署本地 export / import 若存在，仍须独立审查 Event replay、policy/redaction 与材料完整性，导入端 MUST NOT 仅信任外部 projection 或 search dump；current-v1 不登记可互操作的 export/import package、state hash 或 chunk digest wire（见 [`sovereign-deployment.md`](../sync/sovereign-deployment.md)）。`RealmStateSnapshot` 只按其 closed inline schema 与当前治理 Station 签名验证，不得从本地导出流程推导额外 snapshot 字段。
+- 部署本地 export / import 若存在，仍须独立审查 Event replay、policy/redaction 与材料完整性，导入端 MUST NOT 仅信任外部 projection 或 search dump；current-v1 不登记可互操作的 export/import package、state hash 或 chunk digest wire（见 [`sovereign-deployment.md`](../sync/sovereign-deployment.md)）。`RealmStateSnapshot` 只按其闭合清单、逐页摘要 与当前治理 Station 签名验证，不得从本地导出流程推导额外 snapshot 字段。
 
 ### 普通客户端与服务器的验证职责
 

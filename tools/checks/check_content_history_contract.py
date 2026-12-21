@@ -588,10 +588,10 @@ class ContentHistoryContractTest(unittest.TestCase):
         source = {"subject_actor_id": actor, "reference": self.fixture["hpke_grant"]["grant"]["history_cut"], "protection": self.fixture["kat"]["envelope"]["encryption_context"]["protection"]}
         proof = {"schema": "ak.schema.key_backup_unlock_proof.v1", "kind": "current_device", "account_id": actor["account_id"], "requesting_device_id": current["device_id"],
                  "backup_kind": "secret_storage", "ciphertext_digest": ciphertext_digest(f["envelope"]),
-                 **{k: f["envelope"][k] for k in ("backup_id", "series_id")}, "challenge_id": "A" * 22, "challenge": "A" * 43,
+                 **{k: f["envelope"][k] for k in ("backup_id", "series_id")}, "challenge_token": "A" * 22, "challenge": "A" * 43,
                  "audience": "https://example.test", "service_id": actor["account_id"]["station_id"], "issued_at": "2026-11-08T00:00:00.000Z", "expires_at": "2026-11-08T00:04:00.000Z",
                  "content_history": {"source": source["reference"], "root_refs": source["protection"]["root_refs"]}, "signature_proof": {"verification_method": current["verification_method"], "signature_algorithm": "Ed25519"}}
-        proof["signature_proof"]["signature"] = b64(signer.sign(jcs(proof)))
+        proof["signature_proof"]["signature"] = b64(signer.sign(b"ak.key_backup_unlock_proof_signature.v1\n" + jcs(proof)))
         challenge = {k: v for k, v in proof.items() if k not in ("schema", "kind", "signature_proof")}
         return proof, challenge, current, source
 
@@ -659,7 +659,7 @@ class ContentHistoryContractTest(unittest.TestCase):
                     key = other
                 signature = unb64(proof.pop("signature"))
                 try:
-                    key.verify(signature, jcs(packet))
+                    key.verify(signature, b"ak.key_backup_signature.v1\n" + jcs(packet))
                 except InvalidSignature:
                     return "signature_invalid"
                 return "original"
@@ -710,7 +710,7 @@ class ContentHistoryContractTest(unittest.TestCase):
             proof = packet["signature_proof"]
             key = Ed25519PublicKey.from_public_bytes(unb64(frozen["public_key_base64url"]))
             signature = unb64(proof.pop("signature"))
-            key.verify(signature, jcs(packet))
+            key.verify(signature, b"ak.key_backup_signature.v1\n" + jcs(packet))
             item, = packet["contents"]
             start = sample["start"]
             self.assertEqual(item["start_event_id"], start["event_id"])
@@ -748,7 +748,7 @@ class ContentHistoryContractTest(unittest.TestCase):
             self.assertEqual(frozen[field], proof[field])
         key = Ed25519PublicKey.from_public_bytes(unb64(frozen["public_key_base64url"]))
         signature = unb64(proof.pop("signature"))
-        key.verify(signature, jcs(packet))
+        key.verify(signature, b"ak.key_backup_signature.v1\n" + jcs(packet))
         private, _ = mnemonic_backup_key(self.fixture["hpke_grant"]["mnemonic"])
         sealed = unb64(packet["encryption"]["aead"]["enc"]) + unb64(packet["ciphertext"])
         opened = json.loads(hpke_open(private, sealed, bytes.fromhex(sample["info_hex"]), bytes.fromhex(sample["aad_hex"])))
@@ -967,7 +967,7 @@ class ContentHistoryContractTest(unittest.TestCase):
         binding = {"replacement": replacement, "base_group_state_event_id": ref, "expected_epoch": native["expected_path_leaf"]["epoch"], "authorization_event_id": ref, "inventory_digest": "sha256:" + "1" * 64}
         event = {"event_id": ref, "actor_id": actor, "scope_ref": native["native_scope"], "payload": {"recovery_binding": binding, "base_group_state_event_id": ref, "previous_epoch": binding["expected_epoch"]}}
         auth = copy.deepcopy(self.fixture["hpke_grant"]["grant"]["history_cut"]); auth["event_id"] = ref
-        fact = {"event_id": ref, "actor": actor, "endpoint_bundle_id": "ak:endpoint_bundle:sha256:" + "1" * 64, "device_id": replacement["endpoint"]["device_id"], "verification_method": "did:web:agent.example#runtime", "key": {"public_key_base64url": replacement["signature_key_base64url"], "authorization_ref": auth, "revision": {"commit_id": auth["commit_id"], "stream_position": auth["stream_position"]}, "governance_generation": "0"}, "accepted_at": "2026-11-07T22:00:00.000Z"}
+        fact = {"event_id": ref, "actor": actor, "endpoint_bundle_id": "ak:endpoint_bundle:sha256:" + "1" * 64, "device_id": replacement["endpoint"]["device_id"], "verification_method": "did:web:agent.example#runtime", "key": {"public_key_base64url": replacement["signature_key_base64url"], "authorization_ref": auth, "revision_anchor": {"commit_id": auth["commit_id"], "stream_position": auth["stream_position"]}, "governance_generation": "0"}, "accepted_at": "2026-11-07T22:00:00.000Z"}
         event["producer_proof"] = {"verification_method": fact["verification_method"]}
         digest = "sha256:" + hashlib.sha256(jcs(fact)).hexdigest()
         source = {"event_id": ref, "replacement": replacement, "effective_scope": native["native_scope"], "base_group_state_event_id": ref,
@@ -983,7 +983,7 @@ class ContentHistoryContractTest(unittest.TestCase):
         verify_recovery_source(record, key)
         human = copy.deepcopy(record)
         auth = copy.deepcopy(self.fixture["hpke_grant"]["grant"]["history_cut"]); auth["event_id"] = ref
-        human["producer_signer_fact"] = {"event_id": ref, "endpoint_bundle_id": "ak:endpoint_bundle:sha256:" + "1" * 64, "actor": actor, "device_id": replacement["endpoint"]["device_id"], "verification_method": fact["verification_method"], "key": {"public_key_base64url": replacement["signature_key_base64url"], "authorization_ref": auth, "revision": {"commit_id": auth["commit_id"], "stream_position": auth["stream_position"]}, "governance_generation": "0"}, "accepted_at": fact["accepted_at"]}
+        human["producer_signer_fact"] = {"event_id": ref, "endpoint_bundle_id": "ak:endpoint_bundle:sha256:" + "1" * 64, "actor": actor, "device_id": replacement["endpoint"]["device_id"], "verification_method": fact["verification_method"], "key": {"public_key_base64url": replacement["signature_key_base64url"], "authorization_ref": auth, "revision_anchor": {"commit_id": auth["commit_id"], "stream_position": auth["stream_position"]}, "governance_generation": "0"}, "accepted_at": fact["accepted_at"]}
         self.validate("authority-commit-operations.schema.json#/$defs/account_device_historical_signer_fact", human["producer_signer_fact"])
         human["covering_commit"]["producer_signer_fact_digest"] = "sha256:" + hashlib.sha256(jcs(human["producer_signer_fact"])).hexdigest()
         verify_recovery_source(human, key)

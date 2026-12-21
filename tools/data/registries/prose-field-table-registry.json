@@ -162,6 +162,7 @@
       "document": "spec/v1/zh/models/strand-and-message.md",
       "schema_ref": "event-payload.schema.json#/$defs/reaction_payload",
       "external_field_mentions": [
+        "actor_id",
         "effective_scope"
       ]
     },

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/key-backup-unlock-proof.schema.json",
   "title": "Arkret Key Backup Unlock Proof",
-  "description": "Exact single-object backup unlock intent signed by the accepted current device or by the verified recovery session frozen replacement identity key. Current authority and immutable object identity are rechecked even on exact replay. Native realm_actor_device is same-scope encrypted predecessor retrieval, not archive decryption authority. realm_actor_manager is exact current-manager archival ciphertext retrieval with a separate private capability. All native challenges bind actual current governor, actor/scope, original manager/policy, target packet/series/digest, audience and request epoch. No Account/PCR or current-key fallback. Native manager_ref/recovery_ref are current requester authority, not an instruction to rewrite or equate the target packet historical author refs. Original packet authorization/source remain frozen. Device series_predecessor unlock is only the exact current selected-series head; full actor/scope/requester/complete envelope digest/challenge bind together. Native envelope_digest is SHA256(JCS(complete original packet including signature_proof.signature)), never signature-excluding supersedes_digest. Exact target packet, ciphertext, current head for Device, current requester and original historical author remain distinct checked bindings.",
+  "description": "Exact single-object backup unlock intent signed by the accepted current device or by the verified recovery session frozen replacement identity key. Current authority and immutable object identity are rechecked even on exact replay. Native realm_actor_device is same-scope encrypted predecessor retrieval, not archive decryption authority. realm_actor_manager is exact current-manager archival ciphertext retrieval with a separate private capability. All native challenges bind actual current governor, actor/scope, original manager/policy, target packet/series/digest, audience and request epoch. No Account/PCR or current-key fallback. Native manager_ref/recovery_ref are current requester authority, not an instruction to rewrite or equate the target packet historical author refs. Original packet authorization/source remain frozen. Device series_predecessor unlock is only the exact current selected-series head; full actor/scope/requester/complete envelope digest/challenge bind together. Native envelope_digest is SHA256(JCS(complete original packet including signature_proof.signature)), never signature-excluding supersedes_digest. Exact target packet, ciphertext, current head for Device, current requester and original historical author remain distinct checked bindings. Signature input is UTF8(ak.key_backup_unlock_proof_signature.v1 + LF) || RFC8785_JCS(proof without signature_proof.signature).",
   "type": "object",
   "required": [
     "schema",
@@ -64,8 +64,8 @@
     "service_id": {
       "$ref": "./common-ids.schema.json#/$defs/did_core_id"
     },
-    "challenge_id": {
-      "$ref": "./keys-operations.schema.json#/$defs/keys_backups_unlock_challenge/properties/challenge_id"
+    "challenge_token": {
+      "$ref": "./keys-operations.schema.json#/$defs/keys_backups_unlock_challenge/properties/challenge_token"
     },
     "content_history": {
       "$ref": "./content-encryption.schema.json#/$defs/history_backup_access"
@@ -190,7 +190,7 @@
         }
       },
       "required": [
-        "challenge_id",
+        "challenge_token",
         "account_id",
         "requesting_device_id"
       ],
@@ -272,7 +272,7 @@
         "anyOf": [
           {
             "required": [
-              "challenge_id"
+              "challenge_token"
             ]
           },
           {
@@ -363,7 +363,7 @@
         "recovery_ref",
         "recipient_ref",
         "unlock_kind",
-        "challenge_id",
+        "challenge_token",
         "requesting_device_id",
         "device_authorize_event_id",
         "device_generation",
@@ -416,7 +416,7 @@
         "recovery_ref",
         "recipient_ref",
         "unlock_kind",
-        "challenge_id",
+        "challenge_token",
         "envelope_digest"
       ],
       "not": {
@@ -454,5 +454,6 @@
         ]
       }
     }
-  ]
+  ],
+  "x-arkret-signature-domain": "ak.key_backup_unlock_proof_signature.v1"
 }

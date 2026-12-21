@@ -93,6 +93,13 @@ def object_target_contract_errors(documents, catalog):
                     f"{row['event_kind']} {field}: operation target does not resolve in its canonical payload"
                 )
                 continue
+            if row["event_kind"] == "ak.redaction" and kind == "id:strand":
+                expected = {"strand": "targets_strand", "calendar_schedule_source": "targets_existing_calendar_source"}
+                if (field != "payload.target_ref" or shape != {"$ref": "#/$defs/cross_object_redaction_target_ref"}
+                        or write["state_family"] not in expected
+                        or write.get("condition") != {"kind": expected[write["state_family"]], "field": field}):
+                    errors.append("ak.redaction needs a Strand-specific guard on the closed non-Message union")
+                continue
             for error in object_target_name_errors(
                 documents, file_name, member, shape, kind[3:], materialized_kinds
             ):

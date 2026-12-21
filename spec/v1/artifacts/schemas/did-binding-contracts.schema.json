@@ -499,7 +499,7 @@
         "freshness_risk_tier",
         "did_method_selector",
         "fresh_for_ms",
-        "hard_expiry_ms"
+        "hard_ttl_ms"
       ],
       "properties": {
         "freshness_profile_id": {
@@ -533,7 +533,7 @@
           "maximum": 9007199254740991,
           "description": "The single freshness threshold in milliseconds: refresh_after = verified_at + fresh_for_ms, and the authority call's max_age MUST equal the same value — two separately maintained constants are forbidden."
         },
-        "hard_expiry_ms": {
+        "hard_ttl_ms": {
           "type": [
             "integer",
             "null"

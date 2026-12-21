@@ -110,23 +110,29 @@ def glare():
         refs = tuple(row["request_event_id"] for row in body["requests"])
         assert len(set(refs)) == len(refs) == 2
 
-        def edges(s):
-            seen, attestations, winner = s
-            for ref in refs:
-                yield ref, (seen | {ref}, attestations, winner)
-            if len(seen) == 2:
-                for side in (1, 2):
-                    yield side, (seen, attestations | side, winner)
-            for ref, count in product(refs, range(5)):
-                allowed = attestations == 3 and count == 4 and ref == min(seen, key=str.encode)
-                yield ("genesis", ref, count), (seen, attestations, ref if allowed else winner)
+        # G_0 is fixed. Its durable founding slot has one winner per execution.
+        for founders in (refs, refs[:1]):  # symmetric pair, controller-only pair
+            def edges(s):
+                seen, attestations, winner = s
+                for ref in refs:
+                    yield ref, (seen | {ref}, attestations, winner)
+                if len(seen) == 2:
+                    for side in (1, 2):
+                        yield side, (seen, attestations | side, winner)
+                for ref, count in product(refs, range(5)):
+                    allowed = attestations == 3 and count == 4 and ref in founders
+                    yield ("genesis", ref, count), (seen, attestations, winner or (ref if allowed else None))
 
-        def check(s, action, t):
-            if t[2]:
-                assert t[1] == 3 and t[2] == refs[0]
-                assert s[2] == t[2] or action == ("genesis", refs[0], 4)
+            def check(s, action, t):
+                if s[2] is not None:
+                    assert t[2] == s[2]
+                elif t[2] is not None:
+                    assert s[1] == 3 and t[2] in founders and action == ("genesis", t[2], 4)
 
-        results.append(explore((frozenset(), 0, None), edges, check))
+            paths = explore((frozenset(), 0, None), edges, check)
+            assert {winner for _, _, winner in paths if winner} == set(founders)
+            results.append(paths)
+    assert results
     return results
 
 

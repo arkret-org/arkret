@@ -7,9 +7,6 @@
       "$ref": "#/$defs/encrypted_index_manifest"
     },
     {
-      "$ref": "#/$defs/blind_index_query"
-    },
-    {
       "$ref": "#/$defs/search_policy"
     }
   ],
@@ -49,51 +46,35 @@
       "type": "object",
       "required": [
         "shard_key",
-        "blob_ref"
+        "blob_ref",
+        "format_id",
+        "key_base64url",
+        "nonce_base64url"
       ],
       "properties": {
         "shard_key": {
           "type": "string",
-          "minLength": 16
+          "minLength": 16,
+          "maxLength": 128
         },
         "blob_ref": {
           "$ref": "./common-ids.schema.json#/$defs/blob_ref"
+        },
+        "format_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+        },
+        "key_base64url": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$"
+        },
+        "nonce_base64url": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{32}$"
         }
       },
-      "additionalProperties": false
-    },
-    "blind_index_query": {
-      "type": "object",
-      "required": [
-        "effective_scope",
-        "epoch",
-        "index_generation",
-        "blind_tokens"
-      ],
-      "properties": {
-        "effective_scope": {
-          "$ref": "./event-payload.schema.json#/$defs/chat_scope_ref"
-        },
-        "epoch": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal",
-          "description": "Accepted winning MLS group epoch for effective_scope, encoded as canonical uint64 decimal text; distinct from integer index_generation."
-        },
-        "index_generation": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991
-        },
-        "blind_tokens": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 16
-          },
-          "minItems": 1,
-          "uniqueItems": true
-        }
-      },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "Inside encrypted Account Data only. Independent 32-byte key and 24-byte nonce. Whole-file XChaCha20-Poly1305 with search-specific AAD."
     },
     "search_policy": {
       "type": "object",
@@ -108,9 +89,7 @@
           "items": {
             "type": "string",
             "enum": [
-              "ak.profile.search.client_index.v1",
-              "ak.profile.search.blind_index.v1",
-              "ak.profile.search.forward_private.v1"
+              "ak.profile.search.client_index.v1"
             ]
           },
           "uniqueItems": true
@@ -128,7 +107,6 @@
             "type": "string",
             "enum": [
               "encrypted_index",
-              "blind_tokens",
               "plaintext",
               "reversible_summary"
             ]
@@ -146,22 +124,6 @@
             "fail_closed",
             "drop_stale"
           ]
-        },
-        "leakage_class": {
-          "type": "string",
-          "enum": [
-            "deterministic_token",
-            "forward_private",
-            "access_hiding"
-          ],
-          "default": "deterministic_token",
-          "description": "Machine-readable search leakage class. ak.profile.search.blind_index.v1 uses deterministic_token; ak.profile.search.forward_private.v1 requires forward_private; access_hiding is reserved for explicit PIR/ORAM-backed profiles."
-        },
-        "token_rotation_cadence_ms": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 9007199254740991,
-          "description": "Maximum intended interval between search token generations for profiles that rotate index keys or OPRF blinds."
         }
       },
       "additionalProperties": false

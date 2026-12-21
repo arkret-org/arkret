@@ -172,7 +172,7 @@ Recovery／SecurityRotation 是 durable workflow，不能包装成单笔「全�
 
 ## 7. Snapshot 与 join bootstrap
 
-Snapshot 是当前治理 Station 签署的 closed `realm-state-snapshot.schema.json` 对象：内联 `current_state_entries[]` 是可见范围内的 current state rows，并与 `governance_generation`、调用方获准的全部 `visible_stream_heads[]`、`retention_and_history_floor` 取自同一 durable cut。它不含另一个 `sections`／`chunk_digests` wire 层、独立 typed-current chunk/tree、state root、StreamCommit、fixed reducer semantics 或稀疏 Merkle proof。签名确认当前治理方对这份 materialization 负责；它不证明隐藏 stream 不存在，也不构成独立 omission proof。
+Snapshot 是当前治理 Station 签署的 closed `realm-state-snapshot.schema.json` 对象：通过 `page_digests[]` 承诺的分页状态行 是可见范围内的 current state rows，并与 `governance_generation`、调用方获准的全部 `visible_stream_heads[]`、`retention_and_history_floor` 取自同一 durable cut。它不含另一个 `sections`／`chunk_digests` wire 层、独立 typed-current chunk/tree、state root、StreamCommit、fixed reducer semantics 或稀疏 Merkle proof。签名确认当前治理方对这份 materialization 负责；它不证明隐藏 stream 不存在，也不构成独立 omission proof。
 
 加入流程必须为：
 
@@ -431,3 +431,9 @@ H 已知撤销后，旧证据即使未过期也不能当作 current 门；网络
 恢复 Service 的 realm_recovery_service 分支 MUST 按 [Realm 主体 §10.8](../extensions/realm-actors.md#108-恢复-service-的私有历史验签事实) 冻结原登记、管理关系及恢复许可，不适用业务 Service fact 的 installation／grant 要求；其余 Commit 摘要、原始签名、全集交接与私有披露约束全部适用。
 
 Agent恢复公开握手的原生最小signer fact及独立owning-Station recovery_source按content-history §9.1保留，并绑定实际字段producer_signer_fact_digest；不得使用未登记的producer_fact_digest别名或披露controller私有scope。
+
+### 计划交接的捕获排空与故障边界
+
+准备冻结时在与捕获 Start 相同的本地串行化边界先停开新段，释放本地锁后排空活跃和封存中的段。不得跨站持锁等待。排空失败则放弃本次计划交接，不得跳过封写或替任激活。首次封存必须严格早于原 Stop 的 StreamCommit.committed_at 加 120000 ms，119999 ms 仍可核验，120000 ms 必须拒绝。换任、重试和换钥均不顺延。孤儿制品仅可在检查引用、保留期和 legal hold 后回收。
+
+原治理站先原子封写定格，再按原双签流程移交激活。原站在封写后物理损毁或拒交私态时，公开摘要不能恢复缺失的私态。缺少交接证据时保持停写，禁止仅凭超时推选第二写者。此时可用性取决于完整可信备份或原站恢复。

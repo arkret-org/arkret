@@ -438,6 +438,42 @@
       "round_trip_requirement": "Preserve the HTTP media type application/json for the decrypted reaction payload.",
       "dispatch_authority": "external_standard",
       "arkret_extensions_allowed": false
+    },
+    {
+      "schema_ref": "openapi/arkret-service-api.openapi.yaml",
+      "json_pointer": "/components/schemas/SessionGrantReplayConflictProblem/properties/type",
+      "external_standard": "RFC 9457 Problem Details",
+      "external_field_path": "Problem Details type",
+      "round_trip_requirement": "Preserve the exact RFC 9457 replay problem type URI for SessionGrantReplayConflictProblem.",
+      "dispatch_authority": "external_standard",
+      "arkret_extensions_allowed": false
+    },
+    {
+      "schema_ref": "openapi/arkret-service-api.openapi.yaml",
+      "json_pointer": "/components/schemas/SessionGrantReplayExpiredProblem/properties/type",
+      "external_standard": "RFC 9457 Problem Details",
+      "external_field_path": "Problem Details type",
+      "round_trip_requirement": "Preserve the exact RFC 9457 replay problem type URI for SessionGrantReplayExpiredProblem.",
+      "dispatch_authority": "external_standard",
+      "arkret_extensions_allowed": false
+    },
+    {
+      "schema_ref": "openapi/arkret-service-api.openapi.yaml",
+      "json_pointer": "/components/schemas/SessionGrantReplayTerminalProblem/properties/type",
+      "external_standard": "RFC 9457 Problem Details",
+      "external_field_path": "Problem Details type",
+      "round_trip_requirement": "Preserve the exact RFC 9457 replay problem type URI for SessionGrantReplayTerminalProblem.",
+      "dispatch_authority": "external_standard",
+      "arkret_extensions_allowed": false
+    },
+    {
+      "schema_ref": "openapi/arkret-service-api.openapi.yaml",
+      "json_pointer": "/components/schemas/SessionRevokeReplayConflictProblem/properties/type",
+      "external_standard": "RFC 9457 Problem Details",
+      "external_field_path": "Problem Details type",
+      "round_trip_requirement": "Preserve the exact RFC 9457 replay problem type URI for SessionRevokeReplayConflictProblem.",
+      "dispatch_authority": "external_standard",
+      "arkret_extensions_allowed": false
     }
   ],
   "closed_class_fields": [
@@ -559,20 +595,10 @@
       "context": "schemas/search-service.schema.json#/$defs/search_policy/properties/data_classes",
       "allowed_values": [
         "encrypted_index",
-        "blind_tokens",
         "plaintext",
         "reversible_summary"
       ],
       "semantic_axis": "data_classes"
-    },
-    {
-      "context": "schemas/search-service.schema.json#/$defs/search_policy/properties/leakage_class",
-      "allowed_values": [
-        "deterministic_token",
-        "forward_private",
-        "access_hiding"
-      ],
-      "semantic_axis": "leakage_class"
     },
     {
       "context": "schemas/service-describe.schema.json#/properties/plaintext_visibility/properties/data_classes",
@@ -700,5 +726,301 @@
       "field": "projection_kind",
       "distinct_from": []
     }
-  ]
+  ],
+  "mode_role_fields": {
+    "schemas/agent-operations.schema.json#/$defs/sidecar_audience_state/properties/encryption_mode": [
+      "mls_required",
+      "plaintext_allowed"
+    ],
+    "schemas/agent-operations.schema.json#/$defs/sidecar_project_resume_view/properties/encryption_mode": [
+      "mls_required"
+    ],
+    "schemas/applet-install-authoring.schema.json#/$defs/approval_request/properties/ghost_actor_mode": [
+      "controller_approved",
+      "disallowed",
+      "policy_declared"
+    ],
+    "schemas/applet-install-authoring.schema.json#/$defs/actor_policy/properties/ghost_actor_mode": [
+      "controller_approved",
+      "disallowed",
+      "policy_declared"
+    ],
+    "schemas/applet-install-operations.schema.json#/$defs/applet_revoke_request_body/properties/revoke_mode": [
+      "revoke_all",
+      "revoke_runtime_only",
+      "revoke_widget_only"
+    ],
+    "schemas/applet-install-operations.schema.json#/$defs/applet_revoke_preview_request_body/properties/revoke_mode": [
+      "revoke_all",
+      "revoke_runtime_only",
+      "revoke_widget_only"
+    ],
+    "schemas/applet-install-operations.schema.json#/$defs/applet_revoke_plan/properties/revoke_mode": [
+      "revoke_all",
+      "revoke_runtime_only",
+      "revoke_widget_only"
+    ],
+    "schemas/authority-commit-operations.schema.json#/$defs/direct_conversation_member_join_submission/allOf/1/properties/event/properties/semantic_refs/not/contains/properties/role": [
+      "direct_conversation_agent_provision",
+      "direct_conversation_contact_round"
+    ],
+    "schemas/authority-commit-operations.schema.json#/$defs/direct_conversation_strand_create_submission/allOf/1/properties/event/properties/semantic_refs/not/contains/properties/role": [
+      "direct_conversation_agent_provision",
+      "direct_conversation_contact_round"
+    ],
+    "schemas/authority-commit-operations.schema.json#/$defs/realm_device_historical_signer_fact/properties/applet_admission/properties/actor_role": [
+      "bot"
+    ],
+    "schemas/authority-set-policy.schema.json#/properties/authorization_rules/items/properties/issuer_role": [
+      "accepted_device",
+      "identity_recovery",
+      "realm_admission"
+    ],
+    "schemas/calendar-event.schema.json#/properties/attendees/contains/properties/role": [
+      "organizer"
+    ],
+    "schemas/calendar-event.schema.json#/$defs/attendee/properties/role": [
+      "optional",
+      "organizer",
+      "required"
+    ],
+    "schemas/current-state.schema.json#/$defs/agent_interaction_value/properties/interaction_mode": [
+      "private",
+      "public"
+    ],
+    "schemas/current-state.schema.json#/$defs/realm_actor_identity_value/properties/actor_role": [
+      "bot",
+      "ghost"
+    ],
+    "schemas/current-state.schema.json#/$defs/realm_genesis_state_value/properties/encryption_mode": [
+      "mls_required",
+      "plaintext_allowed"
+    ],
+    "schemas/current-state.schema.json#/$defs/mimi_room_binding_state_value/properties/local_provider_role": [
+      "follower",
+      "hub",
+      "observer"
+    ],
+    "schemas/current-state.schema.json#/$defs/sidecar_state_value/properties/encryption_mode": [
+      "mls_required",
+      "plaintext_allowed"
+    ],
+    "schemas/did-binding-contracts.schema.json#/$defs/resolver_policy_snapshot/properties/fail_mode": [
+      "allow_cached_on_error",
+      "fail_closed"
+    ],
+    "schemas/endpoint-auth-bundle.schema.json#/$defs/recovery_policy_core/properties/custody_mode": [
+      "enterprise_custodial",
+      "self_custodial"
+    ],
+    "schemas/event-admission-overlay.schema.json#/allOf/7/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_contact_round"
+    ],
+    "schemas/event-admission-overlay.schema.json#/allOf/7/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_agent_provision"
+    ],
+    "schemas/event-admission-overlay.schema.json#/allOf/8/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_contact_round"
+    ],
+    "schemas/event-admission-overlay.schema.json#/allOf/8/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_agent_provision"
+    ],
+    "schemas/event-admission-overlay.schema.json#/allOf/9/if/allOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_contact_round"
+    ],
+    "schemas/event-admission-overlay.schema.json#/allOf/9/if/allOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_agent_provision"
+    ],
+    "schemas/event-admission-overlay.schema.json#/allOf/10/then/anyOf/0/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_contact_round"
+    ],
+    "schemas/event-admission-overlay.schema.json#/allOf/10/then/anyOf/0/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_agent_provision"
+    ],
+    "schemas/event-admission-overlay.schema.json#/allOf/10/then/anyOf/1/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_contact_round"
+    ],
+    "schemas/event-admission-overlay.schema.json#/allOf/10/then/anyOf/1/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_agent_provision"
+    ],
+    "schemas/event-admission-overlay.schema.json#/allOf/10/then/anyOf/2/allOf/1/not/anyOf/2/allOf/1/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_contact_round"
+    ],
+    "schemas/event-admission-overlay.schema.json#/allOf/10/then/anyOf/2/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_agent_provision"
+    ],
+    "schemas/event-admission-overlay.schema.json#/allOf/10/then/anyOf/3/allOf/0/allOf/1/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_contact_round"
+    ],
+    "schemas/event-admission-overlay.schema.json#/allOf/10/then/anyOf/3/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_agent_provision"
+    ],
+    "schemas/event-admission-overlay.schema.json#/allOf/10/then/anyOf/4/allOf/0/allOf/1/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_agent_provision"
+    ],
+    "schemas/event-admission-overlay.schema.json#/allOf/10/then/anyOf/4/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_contact_round"
+    ],
+    "schemas/event-admission-overlay.schema.json#/allOf/10/then/anyOf/5/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_contact_round"
+    ],
+    "schemas/event-admission-overlay.schema.json#/allOf/10/then/anyOf/5/allOf/1/not/anyOf/4/allOf/1/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_agent_provision"
+    ],
+    "schemas/event-admission-overlay.schema.json#/allOf/10/then/anyOf/6/allOf/1/not/anyOf/3/allOf/1/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_contact_round"
+    ],
+    "schemas/event-admission-overlay.schema.json#/allOf/10/then/anyOf/6/allOf/1/not/anyOf/4/allOf/1/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_agent_provision"
+    ],
+    "schemas/event-envelope.schema.json#/allOf/2/then/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_binding"
+    ],
+    "schemas/event-envelope.schema.json#/allOf/3/then/properties/semantic_refs/contains/properties/role": [
+      "direct_conversation_founding_unit"
+    ],
+    "schemas/event-envelope.schema.json#/$defs/semantic_ref/anyOf/0/properties/role": [
+      "authorized_by"
+    ],
+    "schemas/event-envelope.schema.json#/$defs/semantic_ref/anyOf/1/properties/role": [
+      "accountability",
+      "after",
+      "attestation",
+      "audit_pair",
+      "bootstrap_genesis",
+      "capture_stop",
+      "direct_conversation_agent_provision",
+      "direct_conversation_binding",
+      "direct_conversation_contact_round",
+      "direct_conversation_founding_unit",
+      "disclosure_authorization",
+      "parent_event",
+      "recovery_capability"
+    ],
+    "schemas/event-payload.schema.json#/$defs/mimi_room_binding_payload/properties/local_provider_role": [
+      "follower",
+      "hub",
+      "observer"
+    ],
+    "schemas/event-payload.schema.json#/$defs/realm_organization_payload/properties/authorization/properties/issuer_role": [
+      "account_authority",
+      "governance_service",
+      "organization",
+      "threshold_quorum"
+    ],
+    "schemas/event-payload.schema.json#/$defs/realm_organization_payload/properties/authorization/allOf/0/if/properties/issuer_role": [
+      "account_authority",
+      "governance_service"
+    ],
+    "schemas/event-payload.schema.json#/$defs/realm_media_service_payload/properties/value/properties/default_call_mode": [
+      "mcu",
+      "p2p",
+      "sfu"
+    ],
+    "schemas/event-payload.schema.json#/$defs/realm_discovery_payload/properties/value/properties/anti_enumeration/properties/member_count_mode": [
+      "bucketed",
+      "exact",
+      "omit"
+    ],
+    "schemas/event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload/properties/value/properties/download_mode": [
+      "client_mirror",
+      "direct",
+      "ohttp_relay",
+      "provider_proxy"
+    ],
+    "schemas/event-payload.schema.json#/$defs/agent_interaction_set_payload/properties/interaction_mode": [
+      "private",
+      "public"
+    ],
+    "schemas/event-payload.schema.json#/$defs/sidecar_audience_confirm_payload/properties/encryption_mode": [
+      "mls_required",
+      "plaintext_allowed"
+    ],
+    "schemas/event-payload.schema.json#/$defs/sidecar_audience_confirm_payload/allOf/0/then/properties/encryption_mode": [
+      "mls_required"
+    ],
+    "schemas/event-payload.schema.json#/$defs/sidecar_audience_confirm_payload/allOf/1/if/properties/encryption_mode": [
+      "mls_required"
+    ],
+    "schemas/handle-claim.schema.json#/$defs/revoker/oneOf/0/properties/role": [
+      "issuer"
+    ],
+    "schemas/handle-claim.schema.json#/$defs/revoker/oneOf/1/properties/role": [
+      "holder"
+    ],
+    "schemas/identity-receipt.schema.json#/properties/witness_role": [
+      "replica",
+      "witness",
+      "writer"
+    ],
+    "schemas/mimi-interop.schema.json#/$defs/room_binding/properties/payload/properties/local_provider_role": [
+      "follower",
+      "hub",
+      "observer"
+    ],
+    "schemas/realm-actor.schema.json#/$defs/create_payload/properties/actor_role": [
+      "bot"
+    ],
+    "schemas/realm-actor.schema.json#/$defs/creation_transcript/properties/actor_role": [
+      "bot"
+    ],
+    "schemas/realm-genesis.schema.json#/properties/encryption_mode": [
+      "mls_required",
+      "plaintext_allowed"
+    ],
+    "schemas/realm-organization-operations.schema.json#/$defs/realm_organization_relationship_view/properties/issuer_role": [
+      "account_authority",
+      "governance_service",
+      "organization",
+      "threshold_quorum"
+    ],
+    "schemas/sidecar-event-exchange-binding.schema.json#/properties/role": [
+      "internal",
+      "request",
+      "user_facing_response"
+    ],
+    "schemas/sidecar-event-exchange-binding.schema.json#/allOf/0/if/properties/role": [
+      "request"
+    ],
+    "schemas/sidecar-event-exchange-binding.schema.json#/allOf/1/if/properties/role": [
+      "internal",
+      "user_facing_response"
+    ],
+    "schemas/sidecar-event-exchange-binding.schema.json#/allOf/2/if/properties/role": [
+      "internal",
+      "user_facing_response"
+    ],
+    "schemas/sidecar-event-exchange-binding.schema.json#/allOf/3/if/properties/role": [
+      "internal",
+      "request"
+    ],
+    "schemas/sidecar-event-exchange-binding.schema.json#/allOf/4/then/properties/role": [
+      "user_facing_response"
+    ],
+    "schemas/sidecar.schema.json#/properties/encryption_mode": [
+      "mls_required",
+      "plaintext_allowed"
+    ],
+    "schemas/signer-key-operations.schema.json#/$defs/current_account_device_selector/properties/verification_mode": [
+      "current_admission"
+    ],
+    "schemas/signer-key-operations.schema.json#/$defs/current_agent_selector/properties/verification_mode": [
+      "current_admission"
+    ],
+    "schemas/signer-key-operations.schema.json#/$defs/historical_account_device_selector/properties/verification_mode": [
+      "historical_event"
+    ],
+    "schemas/signer-key-operations.schema.json#/$defs/historical_agent_selector/properties/verification_mode": [
+      "historical_event"
+    ],
+    "schemas/signer-key-operations.schema.json#/$defs/historical_service_selector/properties/verification_mode": [
+      "historical_event"
+    ],
+    "schemas/signer-key-operations.schema.json#/$defs/current_realm_device_selector/properties/verification_mode": [
+      "current"
+    ],
+    "schemas/signer-key-operations.schema.json#/$defs/historical_realm_device_selector/properties/verification_mode": [
+      "historical"
+    ]
+  }
 }

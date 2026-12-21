@@ -567,7 +567,10 @@
       "required_evaluator_checks": [
         "mls_join_timeout_compensation_exact",
         "accepted_join_event_is_current_membership_head",
-        "destination_single_use_cas"
+        "destination_single_use_cas",
+        "signed_timeout_authorization_only",
+        "no_admitted_add_and_no_active_leaf",
+        "current_governor_only"
       ],
       "target_event_kinds": [
         "ak.member.state"
@@ -575,23 +578,6 @@
       "profile": "ak.profile.membership_join_compensation.v1",
       "event_mapping_kind": "scope_suffix_variant",
       "notes": "Accepted-at compensation for a self-authored join only. It authorizes one fresh standard leave transition for the exact admission and old membership incarnation; it cannot be transferred or used as ordinary membership authority."
-    },
-    {
-      "action": "ak.member.compensate.remove",
-      "category": "membership",
-      "action_risk_tier": "high",
-      "required_constraints": [],
-      "required_evaluator_checks": [
-        "mls_join_timeout_compensation_exact",
-        "accepted_join_event_is_current_membership_head",
-        "destination_single_use_cas"
-      ],
-      "target_event_kinds": [
-        "ak.member.state"
-      ],
-      "profile": "ak.profile.membership_join_compensation.v1",
-      "event_mapping_kind": "scope_suffix_variant",
-      "notes": "Accepted-at compensation for a delegated/admin-authored join only. It authorizes one fresh standard remove transition for the exact admission and old membership incarnation; it grants no Realm admin capability."
     },
     {
       "action": "ak.member.leave.own",
@@ -1548,7 +1534,7 @@
       "target_event_kinds": [
         "ak.realm.search_policy"
       ],
-      "profile": "ak.profile.search.blind_index.v1",
+      "profile": "ak.profile.search.client_index.v1",
       "event_mapping_kind": "same_name",
       "required_evaluator_checks": []
     },

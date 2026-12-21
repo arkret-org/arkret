@@ -287,7 +287,7 @@ class PrivateState(unittest.TestCase):
         dismiss = schema_validator(ARTIFACTS / "schemas/account-data-operations.schema.json",
                                    "#/$defs/station_cas_entry_dismiss_request_body")
         item = dict(account_data_key="ak.account.holder_quarantine", expected_entry_revision="4",
-                    entry_id="sha256:" + "a" * 64)
+                    dismiss_entry_key="sha256:" + "a" * 64)
         dismiss.validate(item)
         self.assertFalse(dismiss.is_valid(dict(item, account_data_key="ak.account.invite_delivery")))
         rows = read("fixtures/event-acceptance-fixture.json")["event_cases"]

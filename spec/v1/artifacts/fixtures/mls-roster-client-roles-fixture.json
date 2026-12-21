@@ -374,7 +374,7 @@
       "name": "original_claim_receipt_shape",
       "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/peer_keypackage_claim_receipt",
       "instance": {
-        "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAA",
+        "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAA",
         "request_digest": "sha256:5fb9860f798b77c2005d7075b09e242d465992bfb91ea9adc4fbe63f1ee56976",
         "claims_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
         "source_id": "ak:did_core:web:committer-station.example",
@@ -396,7 +396,7 @@
       "instance": {
         "issuer_station_id": "ak:did_core:web:bob-station.example",
         "source_station_id": "ak:did_core:web:committer-station.example",
-        "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAA",
+        "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAA",
         "request_digest": "sha256:5fb9860f798b77c2005d7075b09e242d465992bfb91ea9adc4fbe63f1ee56976",
         "claim_id": "ak:keypackage_claim:019a0000-0000-7000-8000-000000000003",
         "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
@@ -775,7 +775,7 @@
   ],
   "signature_binding_kat": {
     "claim_receipt": {
-      "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAA",
+      "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAA",
       "request_digest": "sha256:1e556f2badf63f2af82bd8d81d1310bf9fa9f20ba5d7e293e8acc44747c2744c",
       "claims_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
       "source_id": "ak:did_core:web:governance.example",
@@ -784,13 +784,13 @@
       "expires_at": "2026-09-29T00:01:00.000Z",
       "signature": {
         "verification_method": "did:web:bob-station.example#key1",
-        "signature": "skRfkjXaLaYoj5sXMK30hP_VEldKjGsNyi4RN3KYjUZLaPx_c1vow9n-a7Mjgdv_uXg_2cPsINdI_ESep6qHBA"
+        "signature": "y0HvCkm-v7QZiCTTijP1s1wS44MA1R1zsrd_-jPOpSYWC40xpVekqUR_-G3qV5c3gBxwsms7r3FC26DsEk8CBA"
       }
     },
     "claim_attestation": {
       "issuer_station_id": "ak:did_core:web:bob-station.example",
       "source_station_id": "ak:did_core:web:governance.example",
-      "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAA",
+      "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAA",
       "request_digest": "sha256:1e556f2badf63f2af82bd8d81d1310bf9fa9f20ba5d7e293e8acc44747c2744c",
       "claim_id": "ak:keypackage_claim:019a0000-0000-7000-8000-000000000003",
       "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
@@ -820,7 +820,7 @@
       "expires_at": "2026-09-29T00:01:00.000Z",
       "signature": {
         "verification_method": "did:web:bob-station.example#key1",
-        "signature": "xEYwu2TqUfXp0vISUgjBLKsS5Ebjz8RLwlQN8_uOqn1JZq0qcSLh127ayIbMVJSBmxO6yVwjAguOJdutbz1UBA"
+        "signature": "owW0ZW22-UxME19FlX3XltZpt5WMhG54oMBj6Tco45PaYirScKBOZngJ91kabIHk2N1W7SBvDm1KSggCpQ9hAg"
       },
       "intended_scope": {
         "kind": "realm",
@@ -864,7 +864,7 @@
       "public_key_base64url": "Kay64UG8yvCyLhqU000LxzYeUm0L_hLIl5S8kyKWbdc"
     },
     "claim_fields": {
-      "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAA",
+      "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAA",
       "target_account_id": {
         "principal_id": "ak:did_core:web:bob.example",
         "station_id": "ak:did_core:web:bob-station.example"

@@ -35,10 +35,10 @@
     "realm_tags": {
       "type": "object",
       "required": [
-        "tags"
+        "tag_map"
       ],
       "properties": {
-        "tags": {
+        "tag_map": {
           "type": "object",
           "additionalProperties": {
             "type": "object",

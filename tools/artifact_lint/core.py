@@ -145,7 +145,7 @@ DID_LEGACY_GREEDY_PATTERN = r"^did:[a-z0-9]+:[^\s]+$"
 
 DID_BARE_PATTERN = r"^did:[a-z0-9]+:[^\s/?#]+$"
 
-DID_URL_PROFILE_PATTERN = r"^did:[a-z0-9]+:[^\s#?]+#[A-Za-z0-9._:-]+$"
+DID_URL_PROFILE_PATTERN = r"^did:[a-z0-9]+:[A-Za-z0-9._:%-]+#[A-Za-z0-9._:-]+$"
 
 TRUST_DOMAIN_PATTERN = r"^ak:trust_domain:[a-z0-9][a-z0-9._\-:]{0,127}$"
 

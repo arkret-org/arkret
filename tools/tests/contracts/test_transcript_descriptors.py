@@ -37,7 +37,15 @@ class TranscriptTests(unittest.TestCase):
 
         rows = {r["context"]: r for r in document("registry/proof-context-registry.json")["contexts"]
                 if r["preimage_construction"] == "domain_prefixed_jcs"}
-        self.assertEqual(len(rows), 5)
+        self.assertEqual(len(rows), 7)
+        for intent in ("accept", "preview"):
+            name = f"ak.realm_invite_link.{intent}_proof.v1"
+            row = rows[name]
+            binding = {key: key for key in row["binding_fields"]}
+            binding["audience"] = "arkret.realm_invite_link." + intent
+            self.assertEqual(context_preimage(row, binding), name.encode() + bytes([10]) + canonical(binding))
+            with self.assertRaises(ValueError):
+                context_preimage(row, dict(binding, audience="other"))
         for domain, keys in [
             ("ak.account_erasure_recover_proof.v1",
              "purpose target_service_id account_id request_id issued_at"),
@@ -122,6 +130,11 @@ class TranscriptTests(unittest.TestCase):
                 key = bytes.fromhex(case["public_key_hex"])
                 signature = bytes.fromhex(case["signature_hex"])
                 verify(desc, key, signature, msg)
+                if desc["preimage_encoding"] in ("domain_prefixed_jcs", "nul_prefixed_jcs"):
+                    prefix = msg[:len(domain)+1]
+                    for wrong in (msg[len(prefix):], prefix + msg):
+                        with self.assertRaises(InvalidSignature):
+                            verify(desc, key, signature, wrong)
                 self.assertEqual(case["reject"], ["bit_flip", "domain_swap", "wrong_key"]
                                  + ["missing:" + k for k in ctx])
                 with self.assertRaises(InvalidSignature):

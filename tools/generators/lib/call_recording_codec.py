@@ -20,8 +20,8 @@ from nacl.exceptions import CryptoError
 from tools.generators.lib.content_history import expand, jcs
 
 ALGORITHM = "mls_exporter_aead_xchacha20poly1305_stream"
-LABEL = "ak.rtc-recording-key/v1"
-TRANSCRIPT_LABEL = "ak.rtc-transcript-key/v1"
+LABEL = "ak.rtc-recording-key-v1"
+TRANSCRIPT_LABEL = "ak.rtc-transcript-key-v1"
 MIN_SEGMENT_BYTES = 1024
 MAX_SEGMENT_BYTES = 8 * 1024 * 1024
 MAX_SEGMENTS = 1 << 20

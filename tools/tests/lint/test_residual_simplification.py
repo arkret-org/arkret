@@ -146,7 +146,7 @@ class ResidualSimplificationTests(unittest.TestCase):
                 'stream_ref':{'kind':'realm','realm_id':'ak:realm:AZocxLUuB-7lfxVbVJzNCcxSEn-aDa07Di6MnigFwGfd'},
                 'stream_position':7,
             },
-            'revision':{
+            'revision_anchor':{
                 'commit_id':'ak:stream_commit:AQPhm6Di_JMyu-JM932ww_EvyQU0dIIEO2ykFmYb9nD5',
                 'stream_position':15,
             },

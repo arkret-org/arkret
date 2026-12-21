@@ -57,8 +57,9 @@ class BoundModels(unittest.TestCase):
     def test_concurrent_glare(self):
         cases = authority.glare()
         self.assertGreaterEqual(len(cases), 2)
-        for states in cases:
-            self.assertEqual(1, len({winner for _, _, winner in states if winner}))
+        for index, states in enumerate(cases):
+            winners = {winner for _, _, winner in states if winner}
+            self.assertEqual(2 if index % 2 == 0 else 1, len(winners))
 
     def test_claim(self):
         states = authority.keypackage()
@@ -73,7 +74,7 @@ class BoundModels(unittest.TestCase):
         status.liveness()
 
     def test_replica_mutations(self):
-        for name in ["binding_version_rollback", "fork_same_sequence", "sequence_gap", "genesis_gap"]:
+        for name in ["binding_revision_rollback", "fork_same_sequence", "sequence_gap", "genesis_gap"]:
             table = copy.deepcopy(status.TABLE)
             next(r for r in table if r["name"] == name)["replica_writes"] = "advance"
             with self.subTest(name=name), self.assertRaisesRegex(AssertionError, "counterexample"):

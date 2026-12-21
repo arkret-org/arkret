@@ -26,7 +26,7 @@ def validator(pattern):
 
 class EncryptedAccountDataTest(unittest.TestCase):
     def test_file_transfer_delete_is_minimal_for_both_delivery_modes(self):
-        schema = validator("ak.file_transfer.v1:<transfer_key>")
+        schema = validator("ak.file_transfer.<transfer_key>")
         record = json.loads(read("fixtures/file-transfer-stream-aead-fixture.json")["kat"]["record_json"])
         deleted = dict(kind="file_transfer", transfer_id=record["transfer_id"], updated_hlc=HLC, status="deleted")
         schema.validate(deleted)
@@ -81,13 +81,13 @@ class EncryptedAccountDataTest(unittest.TestCase):
         strand = "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS"
         message = dict(strand_id=strand, track_name="discussion", content=dict(kind="ak.content.text", body="hello"))
         cases = {
-            "ak.reminders.v1:<id>": dict(kind="reminder", target_ref=strand, due_at=TIME),
-            "ak.scheduled_send.v1:<scheduled_send_id>": dict(
+            "ak.reminder.<id>": dict(kind="reminder", target_ref=strand, due_at=TIME),
+            "ak.scheduled_send.<scheduled_send_id>": dict(
                 kind="scheduled_send", scheduled_send_id="ak:scheduled_send:0196419b-0000-7000-8000-000000000002",
                 send_at=TIME, message_payload=message, dispatch_state="pending",
                 executor_device_id="ak:device:0196419b-0000-7000-8000-000000000003"),
-            "ak.snooze.v1:<target_key>": dict(kind="snooze", target_ref=strand, snooze_expires_at=TIME),
-            "ak.saved.v1:<collection_key>:<target_key>": dict(kind="saved_item", collection_title="work", target_ref=strand),
+            "ak.snooze.<target_key>": dict(kind="snooze", target_ref=strand, snooze_expires_at=TIME),
+            "ak.saved_item.<collection_key>.<target_key>": dict(kind="saved_item", collection_title="work", target_ref=strand),
         }
         for pattern in cases:
             leaf = validator(pattern)
@@ -113,7 +113,7 @@ class EncryptedAccountDataTest(unittest.TestCase):
         original = fixtures.load_json
         for fragment in ("", "#/$defs/snooze", "#/$defs/absent", "#/$defs/reminder"):
             data = read(KEYS)
-            row = next(x for x in data["account_data_key_patterns"] if x["key_pattern"] == "ak.reminders.v1:<id>")
+            row = next(x for x in data["account_data_key_patterns"] if x["key_pattern"] == "ak.reminder.<id>")
             row["encrypted_value_schema"] = "schemas/personal-productivity.schema.json" + fragment
 
             def load(lint, path):

@@ -186,14 +186,7 @@ def check_error_code_closure(lint: Lint) -> None:
 
 
 def check_error_code_registry_uniqueness(lint: Lint) -> None:
-    """Reject duplicates and asymmetric explicit dual-registration metadata.
-
-    Top-level ``codes`` and item-level ``reason_codes`` may intentionally reuse
-    a string under the dual-registration model, but a duplicate inside the same
-    section has no stable first/last-wins semantics for SDK generation or
-    catalog UI. If either side explicitly labels a row dual-registered, the
-    matching row and reciprocal label are required on the other side.
-    """
+    """Reject duplicates within and across the two disjoint code namespaces."""
     path = ARTIFACTS / "registry" / "error-code-registry.json"
     data = load_json(lint, path)
     if not isinstance(data, dict):
@@ -607,10 +600,11 @@ def check_field_order(lint: Lint) -> None:
     ) -> None:
         index = {key: position for position, key in enumerate(keys)}
 
-        # Present members of the canonical identity/schema/scope leading group
-        # must occupy the first slots when the object declares that convention
-        # by beginning `required` with one of those members. This preserves
-        # non-canonical DTO/scope shapes that merely happen to carry realm_id.
+        # Optional leaders still precede business fields. A lone scope in a DTO is not a prefix.
+        for field in ("status", "deletion_audit"):
+            if field in index and any(index.get(stamp, len(keys)) < index[field]
+                                      for stamp in ("created_at", "updated_at")):
+                lint.fail(path, f"{json_path}.{where}: {field} follows an audit timestamp")
         if enforce_leading_group:
             present_leaders = [member for member in leading_group if member in index]
             if keys[:len(present_leaders)] != present_leaders:
@@ -714,10 +708,8 @@ def check_field_order(lint: Lint) -> None:
                 elif seen_proof:
                     lint.fail(path, f"{json_path}.properties.{name}: business field follows proof or signature")
             present_leaders = [member for member in leading_group if member in props]
-            enforce_leading_group = (
-                isinstance(required, list)
-                and "schema" in present_leaders
-                and required[: len(present_leaders)] == present_leaders
+            enforce_leading_group = len(present_leaders) >= 2 or (
+                present_leaders == ["schema"] and isinstance(required, list) and required[:1] == ["schema"]
             )
             check_order_of_keys(
                 path,

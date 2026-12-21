@@ -34,9 +34,8 @@
           "$ref": "#/$defs/signing_account_actor_id"
         },
         "verification_method": {
-          "type": "string",
-          "format": "uri",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+          "$ref": "./common-ids.schema.json#/$defs/did_url",
+          "format": "uri"
         },
         "public_key_base64url": {
           "type": "string",
@@ -55,7 +54,7 @@
       "required": [
         "public_key_base64url",
         "authorization_ref",
-        "revision",
+        "revision_anchor",
         "governance_generation"
       ],
       "properties": {
@@ -69,7 +68,7 @@
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref",
           "description": "Exact accepted authorization Event for this key. For a historical query this is independent of the selector's target committed_event_ref: the two MAY be equal but equality is not required."
         },
-        "revision": {
+        "revision_anchor": {
           "type": "object",
           "required": [
             "commit_id",
@@ -89,7 +88,7 @@
           "description": "Verified current revision of the authorization stream at resolution. The revision belongs to authorization_ref.stream_ref, is not older than authorization_ref.stream_position, and is never inferred from arrival order, a cursor or a current projection."
         },
         "governance_generation": {
-          "description": "Verified governance generation of revision.commit_id.",
+          "description": "Verified governance generation of revision_anchor.commit_id.",
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         }
       },
@@ -119,9 +118,8 @@
           "$ref": "./common-ids.schema.json#/$defs/device_id"
         },
         "verification_method": {
-          "type": "string",
-          "format": "uri",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+          "$ref": "./common-ids.schema.json#/$defs/did_url",
+          "format": "uri"
         }
       },
       "additionalProperties": false
@@ -145,9 +143,8 @@
           "$ref": "#/$defs/signing_account_actor_id"
         },
         "verification_method": {
-          "type": "string",
-          "format": "uri",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+          "$ref": "./common-ids.schema.json#/$defs/did_url",
+          "format": "uri"
         }
       },
       "additionalProperties": false
@@ -199,9 +196,8 @@
           "$ref": "./common-ids.schema.json#/$defs/device_id"
         },
         "verification_method": {
-          "type": "string",
-          "format": "uri",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+          "$ref": "./common-ids.schema.json#/$defs/did_url",
+          "format": "uri"
         },
         "committed_event_ref": {
           "$ref": "#/$defs/historical_target_ref",
@@ -230,9 +226,8 @@
           "$ref": "#/$defs/signing_account_actor_id"
         },
         "verification_method": {
-          "type": "string",
-          "format": "uri",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+          "$ref": "./common-ids.schema.json#/$defs/did_url",
+          "format": "uri"
         },
         "committed_event_ref": {
           "$ref": "#/$defs/historical_target_ref",
@@ -557,9 +552,8 @@
           "$ref": "#/$defs/signing_service_actor_id"
         },
         "verification_method": {
-          "type": "string",
-          "format": "uri",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+          "$ref": "./common-ids.schema.json#/$defs/did_url",
+          "format": "uri"
         },
         "committed_event_ref": {
           "$ref": "#/$defs/historical_target_ref",

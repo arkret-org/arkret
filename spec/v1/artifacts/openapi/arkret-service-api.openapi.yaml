@@ -4674,7 +4674,13 @@ paths:
   /_arkret/open/mimi/identifiers/lookup:
     post:
       operationId: ak.open.mimi.identifier.read.lookup.v1
-      parameters: []
+      parameters:
+      - name: Provider-ID
+        in: header
+        required: true
+        description: Authenticated provider bound to Source-Service-ID.
+        schema:
+          type: string
       security:
       - HttpMessageSignature: []
         SourceServiceId: []
@@ -5686,7 +5692,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include conflict.
+          description: Possible registered errors include conflict, failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -6814,7 +6820,7 @@ paths:
 
         The caller MUST be the same Source-Service-ID and provide the exact
 
-        request_digest recorded for claim_request_id. The response reveals only
+        request_digest recorded for claim_request_token. The response reveals only
 
         an opaque state and, when a claim existed, the original signed outcome.
 
@@ -6917,7 +6923,7 @@ paths:
 
         authorization and the outer source-service HTTP Message Signature.
 
-        Idempotency is scoped by (Source-Service-ID, claim_request_id), with the
+        Idempotency is scoped by (Source-Service-ID, claim_request_token), with the
 
         exact canonical request digest bound into the ledger and both signatures.
 
@@ -6930,7 +6936,7 @@ paths:
       - in: header
         name: Idempotency-Key
         required: true
-        description: 'MUST equal body.claim_request_id and be covered by the HTTP Message
+        description: 'MUST equal body.claim_request_token and be covered by the HTTP Message
 
           Signature. Reuse with different exact body bytes, as verified by
 
@@ -7151,6 +7157,12 @@ paths:
         schema:
           type: string
         description: Stable key bound to the authenticated caller, operation and exact canonical request.
+      - name: Provider-ID
+        in: header
+        required: true
+        description: Authenticated provider bound to Source-Service-ID.
+        schema:
+          type: string
       security:
       - HttpMessageSignature: []
         SourceServiceId: []
@@ -7244,7 +7256,19 @@ paths:
   /_arkret/peer/mimi/consents/update:
     post:
       operationId: ak.peer.mimi.consent.command.update.v1
-      parameters: []
+      parameters:
+      - name: Provider-ID
+        in: header
+        required: true
+        description: Authenticated provider bound to Source-Service-ID.
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: Bind the caller and operation to destination, path, room and canonical request digest.
+        schema:
+          type: string
       security:
       - HttpMessageSignature: []
         SourceServiceId: []
@@ -7283,7 +7307,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include conflict.
+          description: Possible registered errors include conflict, duplicate_conflict.
           content:
             application/problem+json:
               schema:
@@ -7338,6 +7362,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/MimiUpdateConsentRequestBody'
+      x-arkret-idempotency-carrier:
+        kind: header
+        header_name: Idempotency-Key
   /_arkret/peer/mimi/key-material/request:
     post:
       operationId: ak.peer.mimi.key_material.exchange.request.v1
@@ -7345,7 +7372,7 @@ paths:
       - name: Idempotency-Key
         in: header
         required: true
-        description: Exact claim_request_id; shared with the native destination claim ledger.
+        description: Exact claim_request_token; shared with the native destination claim ledger.
         schema:
           type: string
       - name: Provider-ID
@@ -7453,7 +7480,13 @@ paths:
   /_arkret/peer/mimi/media/proxy-download:
     post:
       operationId: ak.peer.mimi.media.command.proxy_download.v1
-      parameters: []
+      parameters:
+      - name: Provider-ID
+        in: header
+        required: true
+        description: Authenticated provider bound to Source-Service-ID.
+        schema:
+          type: string
       security:
       - HttpMessageSignature: []
         SourceServiceId: []
@@ -7555,6 +7588,24 @@ paths:
         required: true
         schema:
           $ref: ../schemas/strand.schema.json#/properties/id
+      - name: Provider-ID
+        in: header
+        required: true
+        description: Authenticated provider bound to Source-Service-ID.
+        schema:
+          type: string
+      - name: MIMI-Room-URI
+        in: header
+        required: true
+        description: Room bound to the current authenticated routing context.
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: Bind the caller and operation to destination, path, room and canonical request digest.
+        schema:
+          type: string
       responses:
         '200':
           description: MIMI message submission result
@@ -7583,7 +7634,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include conflict, dependency_missing.
+          description: Possible registered errors include conflict, dependency_missing, duplicate_conflict.
           content:
             application/problem+json:
               schema:
@@ -7638,6 +7689,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/MimiSubmitMessageRequestBody'
+      x-arkret-idempotency-carrier:
+        kind: header
+        header_name: Idempotency-Key
   /_arkret/peer/mimi/strands/{strand_id}/notify:
     post:
       operationId: ak.peer.mimi.strand.command.notify.v1
@@ -7652,6 +7706,18 @@ paths:
         required: true
         schema:
           $ref: ../schemas/strand.schema.json#/properties/id
+      - name: Provider-ID
+        in: header
+        required: true
+        description: Authenticated provider bound to Source-Service-ID.
+        schema:
+          type: string
+      - name: MIMI-Room-URI
+        in: header
+        required: true
+        description: Room bound to the current authenticated routing context.
+        schema:
+          type: string
       responses:
         '200':
           description: MIMI notification result
@@ -7748,6 +7814,24 @@ paths:
         required: true
         schema:
           $ref: ../schemas/strand.schema.json#/properties/id
+      - name: Provider-ID
+        in: header
+        required: true
+        description: Authenticated provider bound to Source-Service-ID.
+        schema:
+          type: string
+      - name: MIMI-Room-URI
+        in: header
+        required: true
+        description: Room bound to the current authenticated routing context.
+        schema:
+          type: string
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: Bind the caller and operation to destination, path, room and canonical request digest.
+        schema:
+          type: string
       responses:
         '200':
           description: MIMI room update result
@@ -7776,7 +7860,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include conflict.
+          description: Possible registered errors include conflict, duplicate_conflict.
           content:
             application/problem+json:
               schema:
@@ -7831,6 +7915,9 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/MimiRoomUpdateRequestBody'
+      x-arkret-idempotency-carrier:
+        kind: header
+        header_name: Idempotency-Key
   /_arkret/peer/mls/claim-finality/resolve:
     post:
       operationId: ak.peer.mls.claim_finality.read.resolve.v1
@@ -8050,6 +8137,113 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /_arkret/peer/mls/join-finality/resolve:
+    post:
+      operationId: ak.peer.mls.join_finality.read.resolve.v1
+      parameters: []
+      security:
+      - HttpMessageSignature: []
+        SourceServiceId: []
+        DestinationServiceId: []
+        SourceTrustDomain: []
+        DestinationTrustDomain: []
+        ContentDigest: []
+      summary: Resolve one J-bound claim for the original reservation issuer only. Unknown and unauthorized associations
+        return not_found. Pending is not a terminal or consumption proof.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/keypackage-operations.schema.json#/$defs/mls_join_finality_request_body
+      responses:
+        '200':
+          description: Resolve one J-bound claim for the original reservation issuer only. Unknown and unauthorized
+            associations return not_found. Pending is not a terminal or consumption proof.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/keypackage-operations.schema.json#/$defs/mls_join_finality_response_body
+        default:
+          description: Protocol error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '400':
+          description: Possible registered errors include json_invalid, param_invalid, param_missing.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include did_proof_required, signature_invalid, unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Possible registered errors include capability_denied.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '404':
+          description: Possible registered errors include not_found.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Possible registered errors include conflict.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Possible registered errors include payload_too_large.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Possible registered errors include unsupported_content_encoding.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Possible registered errors include schema_violation.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Possible registered errors include rate_limited.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              required: true
+              schema:
+                type: string
+        '500':
+          description: Possible registered errors include internal_error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Possible registered errors include service_unavailable, temporarily_unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
   /_arkret/peer/mls/recovery-scopes/reconcile:
     post:
       operationId: ak.peer.mls.recovery_scope.command.reconcile.v1
@@ -14109,11 +14303,12 @@ paths:
       - name: limit
         in: query
         required: false
-        description: Maximum number of queued device messages to return; the server MAY enforce an upper bound.
+        description: Combined page size across Welcome and ordinary messages.
         schema:
           type: integer
           minimum: 1
-          maximum: 9007199254740991
+          maximum: 100
+          default: 20
       responses:
         '200':
           description: Device message fetch
@@ -16378,7 +16573,8 @@ paths:
         required: true
         schema:
           type: string
-        description: MUST equal claim_request_id in the signed request. Changed intent under the same key is a conflict.
+        description: MUST equal claim_request_token in the signed request. Changed intent under the same key is
+          a conflict.
       security:
       - SessionGrantAuth: []
         DpopProof: []
@@ -17967,12 +18163,11 @@ paths:
       parameters: []
       responses:
         '200':
-          description: The current governance Station's complete closed signed Realm State Snapshot with inline
-            current rows, visible heads, and history floors.
+          description: Snapshot manifest with page zero or an initial cursor.
           content:
             application/json:
               schema:
-                $ref: ../schemas/realm-state-snapshot.schema.json#/$defs/self_realm_state_snapshot_view
+                $ref: ../schemas/realm-state-snapshot.schema.json#/$defs/self_snapshot_first_response_body
         '400':
           description: Possible registered errors include json_invalid, param_invalid, param_missing.
           content:
@@ -18095,13 +18290,18 @@ paths:
         schema:
           type: boolean
           default: false
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: ../schemas/common-ids.schema.json#/$defs/cursor
       responses:
         '200':
-          description: Exact issued snapshot projection with the requested snapshot_id and current disclosure authorization.
+          description: Exact first response or a continuation page authenticated by the issued manifest.
           content:
             application/json:
               schema:
-                $ref: ../schemas/realm-state-snapshot.schema.json#/$defs/self_realm_state_snapshot_view
+                $ref: ../schemas/realm-state-snapshot.schema.json#/$defs/self_snapshot_read_response_body
         '400':
           description: Possible registered errors include param_invalid, param_missing, query_invalid.
           content:

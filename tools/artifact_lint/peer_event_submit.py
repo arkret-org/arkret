@@ -228,7 +228,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
                 _fail(lint, SCHEMA, f"peer_submit_request_body alternative {index} must reject every cross-branch field")
 
     peer_properties = peer.get("properties", {})
-    if set(peer_properties) != {"session_anchor_at", "claim_issuer_resolution", "endpoint_auth_bundles", "submission_kind", "service_resolutions", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "successor_device_evidence", "direct_conversation_founding_forward"}:
+    if set(peer_properties) != {"session_anchor_at", "endpoint_auth_bundles", "submission_kind", "service_resolutions", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "content_backup_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "atomic_submission", "successor_device_evidence", "direct_conversation_founding_forward"}:
         _fail(lint, SCHEMA, "peer_submit_request_body properties must be the exact branch field set")
     add_claim_sources = peer_properties.get("mls_add_claim_sources", {})
     if add_claim_sources.get("minItems") != 1 or add_claim_sources.get("maxItems") != 1000 or add_claim_sources.get("uniqueItems") is not True or _ref_name(add_claim_sources.get("items")) != "#/$defs/mls_add_claim_source":
@@ -448,24 +448,16 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
     ):
         _fail(lint, SCHEMA, "membership compensation evidence must wrap closed G-escrowed mls_join_timeout_compensation")
     timeout_comp = defs.get("mls_join_timeout_compensation", {})
-    expected_timeout_fields = {
-        "realm_id",
-        "join_commit_id",
-        "allocated_leaf_index",
-        "keypackage_ref",
-        "claim_id",
-        "remove_proposal_or_commit_digest",
-        "expires_at",
-        "verification_method",
-        "signature",
-    }
+    expected_timeout_fields = {"join_commit_id", "governance_generation", "group_state_event_id",
+                               "checked_at", "admitted_add_count", "active_leaf_count"}
+    cut = timeout_comp.get("properties", {})
     if (
         timeout_comp.get("additionalProperties") is not False
         or _required(timeout_comp) != expected_timeout_fields
-        or set(timeout_comp.get("properties", {})) != expected_timeout_fields
-        or timeout_comp.get("x-arkret-signature-domain") != "ak.mls_join_timeout_compensation.v1"
+        or set(cut) != expected_timeout_fields
+        or any(cut[field].get("const") != 0 for field in ("admitted_add_count", "active_leaf_count"))
     ):
-        _fail(lint, SCHEMA, "mls_join_timeout_compensation must bind the exact 9-field ak.mls_join_timeout_compensation.v1 preimage and bare Ed25519 signature")
+        _fail(lint, SCHEMA, "timeout compensation must bind J and the verified empty execution cut")
     for retired_def in ("membership_compensation_delegation", "membership_compensation_delegation_core", "membership_compensation_terminal_certificate"):
         if retired_def in defs:
             _fail(lint, SCHEMA, f"retired compensation carrier {retired_def} must be absent")

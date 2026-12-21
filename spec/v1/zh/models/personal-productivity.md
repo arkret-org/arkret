@@ -37,13 +37,13 @@ see_also:
 
 四种加密值均按 [Account Data](./account-data.md) 的登记验证。按下文键模式依次选择 `personal-productivity.schema.json` 的 `reminder`、`scheduled_send`、`snooze`、`saved_item` 定义，不得用同文件其它分支代替。草稿使用独立登记。
 
-提醒写入 `ak.reminders.v1:<id>`。值必须验证为 `ak.schema.personal_productivity.v1` 中的 reminder plaintext value，并在写入 account-data 前加密。提醒是 holder-private 状态：服务可以按到期时间唤醒 holder 的设备，但不得把提醒内容、目标引用或说明写入共享 Event。
+提醒写入 `ak.reminder.<id>`。值必须验证为 `ak.schema.personal_productivity.v1` 中的 reminder plaintext value，并在写入 account-data 前加密。提醒是 holder-private 状态：服务可以按到期时间唤醒 holder 的设备，但不得把提醒内容、目标引用或说明写入共享 Event。
 
 提醒到期后，客户端 MAY 显示本地通知或生成后续共享动作；后续共享动作必须重新通过对应 Event.kind 的授权检查，不能继承提醒本身的私有状态。
 
 ## 4. Scheduled Send
 
-定时发送写入 `ak.scheduled_send.v1:<scheduled_send_id>`。`scheduled_send_id` MUST 是创建计划时
+定时发送写入 `ak.scheduled_send.<scheduled_send_id>`。`scheduled_send_id` MUST 是创建计划时
 分配并固定的 `ak:scheduled_send:<uuidv7>`；它只标识 principal-private 计划，MUST NOT 重类型为
 Event ID 或 Message ID。值必须验证为 `ak.schema.personal_productivity.v1` 中的 scheduled-send
 plaintext value，并在写入 account-data 前加密。`message_payload` MUST 同时省略 `event_id` 与
@@ -75,19 +75,19 @@ collision 规则处理，不由 scheduled-send 另建覆盖语义。定时发送
 
 ## 5. Snooze
 
-稍后处理写入 `ak.snooze.v1:<target_key>`，value 使用 `snooze_expires_at` 表达失效时间。它只影响 holder 的 inbox、提醒和本地排序投影，不得改变目标 Strand / Message / Relation 的共享状态。
+稍后处理写入 `ak.snooze.<target_key>`，value 使用 `snooze_expires_at` 表达失效时间。它只影响 holder 的 inbox、提醒和本地排序投影，不得改变目标 Strand / Message / Relation 的共享状态。
 
 服务端或受托投影如果持有 holder 授权，可以消费该状态为 holder 生成私有投影；对其他 actor 的 shared projection MUST NOT 暴露 snooze 命中。
 
 ## 6. Saved Items
 
-保存 / 收藏写入 `ak.saved.v1:<collection_key>:<target_key>`。每个 item 是独立账户数据项，MUST NOT 使用一个不断增长的大列表作为唯一真相源。集合标题只在加密 value 的 `collection_title` 内出现，key 中只能出现 `collection_key`。
+保存 / 收藏写入 `ak.saved_item.<collection_key>.<target_key>`。每个 item 是独立账户数据项，MUST NOT 使用一个不断增长的大列表作为唯一真相源。集合标题只在加密 value 的 `collection_title` 内出现，key 中只能出现 `collection_key`。
 
 Saved item 与 shared pin 不同：saved item 是 holder-private collection；shared pin 使用 `ak.pin.*` 并进入共享 Realm reducer。
 
 ## 7. Draft Sync
 
-草稿写入 `ak.draft.v1:<kind>:<target_key>:<slot_key>`。支持的 v1 key 形态：
+草稿写入 `ak.draft.<kind>.<target_key>.<slot_key>`。支持的 v1 key 形态：
 
 - `kind=message` 时，`slot_key=compose`。
 - `kind=strand_field` 时，`slot_key=field_<sha256(canonical_field_path)>`。

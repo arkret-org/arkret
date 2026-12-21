@@ -166,7 +166,7 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
 
     def test_key_requires_revision(self) -> None:
         def mutate(docs: dict) -> None:
-            self.defs(docs)["query_signing_key"]["required"].remove("revision")
+            self.defs(docs)["query_signing_key"]["required"].remove("revision_anchor")
 
         self.assert_red(mutate, "revision and generation")
 
@@ -178,7 +178,7 @@ class SignerKeyHistoricalCoordinateGateTest(unittest.TestCase):
 
     def test_revision_is_closed(self) -> None:
         def mutate(docs: dict) -> None:
-            self.defs(docs)["query_signing_key"]["properties"]["revision"]["additionalProperties"] = True
+            self.defs(docs)["query_signing_key"]["properties"]["revision_anchor"]["additionalProperties"] = True
 
         self.assert_red(mutate, "closed current commit coordinate")
 

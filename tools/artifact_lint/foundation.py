@@ -362,6 +362,8 @@ def lint_subject_field_path(lint: Lint, path: Path, ref: str, value: object) -> 
     if (
         value.startswith("payload.")
         or value in ENVELOPE_SUBJECT_SOURCES
+        or (value == "current.target_relation.primary_conflict_domain"
+            and ref.startswith("ak.redaction.state_writes[") and ".state_selector.components[" in ref)
         or (
             value == "item.key_id"
             and "ak.agent.key.authorize" in ref
@@ -393,6 +395,9 @@ def lint_cell_write_condition(lint: Lint, path: Path, ref: str, condition: objec
         "field_present",
         "field_absent",
         "matches_default_strand",
+        "targets_strand",
+        "targets_existing_calendar_source",
+        "targets_current_relation",
         "field_equals",
         "any_field_present",
         "critical_ref_role_exact_count",
@@ -418,7 +423,7 @@ def lint_cell_write_condition(lint: Lint, path: Path, ref: str, condition: objec
                 path,
                 f"{where} must be an explicitly sourced payload path: {candidate!r}",
             )
-    if condition_kind == "matches_default_strand" and condition.get("field") != "payload.target_ref":
+    if condition_kind in {"matches_default_strand", "targets_strand", "targets_existing_calendar_source", "targets_current_relation"} and condition.get("field") != "payload.target_ref":
         lint.fail(path, f"{ref} requires payload.target_ref")
     if condition_kind == "any_field_present":
         unknown = set(condition) - {"kind", "fields"}
@@ -2192,6 +2197,8 @@ def check_operation_bundles_and_features(lint: Lint) -> None:
             lint.fail(ledger_path, f"migrated route drift: {entry['operation_id']}")
     target[("ak.operation_bundle.station.core_base.v1",
             "ak.self.account_data.entry.command.dismiss.v1", "http_json")] += 1
+    target[("ak.operation_bundle.station.core_base.v1",
+            "ak.peer.mls.join_finality.read.resolve.v1", "http_json")] += 1
     for action in ("command.recover", "resource.get"):
         target[("ak.operation_bundle.station.account_gate_erasure.v1",
                 f"ak.gate.account.erasure_request.{action}.v1", "http_json")] += 1
@@ -4144,7 +4151,11 @@ def _shared_proof_use_points(documents: dict[str, Any]) -> list[tuple[str, str]]
     object family and therefore need a registered context.
     """
     edges = _proof_ref_edges(documents)
-    leaves = {SHARED_PROOF_LEAF, ("mimi-operations.schema.json", "/$defs/signature")}
+    leaves = {
+        SHARED_PROOF_LEAF,
+        ("mimi-operations.schema.json", "/$defs/signature"),
+        ("mimi-interop.schema.json", "/$defs/provider_directory_proof"),
+    }
     proof_nodes = {(file, pointer) for file, pointer, tf, tp in edges if (tf, tp) in leaves}
     changed = True
     while changed:

@@ -145,7 +145,7 @@ member。两段 JSON 使用 RFC 8785 JCS UTF-8 bytes；签名输入精确为
 Ed25519，第三段是 64-byte signature 的无 padding base64url。`websocket-binding-fixture.json`
 给出可重算的完整 KAT；只复制 expected compact string 而不验签不算通过。
 
-服务发送 challenge 前，必须在共享的一次性 challenge store 原子写入：
+服务发送 challenge 前，必须在当前连接所有者唯一的待验 challenge 槽 原子写入：
 
 ```text
 (connection_id, nonce) ->
@@ -159,18 +159,7 @@ claim `htu` 全部等于 record 后，才验证 grant active、audience、device
 scope、JWK thumbprint 等于 grant `cnf.jkt`，以及 `ath` 等于当前 frame 中
 `session_grant` 的 hash。任一失败不得消费为成功或建立部分 session。
 
-最终成功必须在同一原子步骤把 challenge 标为 consumed，并写 replay ledger key
-`(cnf.jkt, jti, "ak.websocket_auth.v1")`。第三个分量是 **replay-cache 分区命名空间**，不是
-detached proof 的 domain separation：它以
-`primitive="replay_cache_namespace"`、`object_family="websocket_dpop_replay_ledger"` 登记在
-[`proof-context-registry.json`](../../artifacts/registry/proof-context-registry.json) 的
-`domain_separations[]`，该处是它的唯一真源。任何其它表面 MUST NOT 复用该命名空间，
-新表面 MUST 先登记自己的一条 `replay_cache_namespace` 行再使用；该字面量 MUST NOT 出现在
-任何名为 `proof_context` 的 wire 或 fixture 字段中。统一词法不改变该 primitive 边界。同 key、同 nonce 或同
-`(connection_id, nonce)` 的第二次使用均失败；ledger 至少保留 300 秒，challenge record
-至少保留到 `expires_at` 后 300 秒，以区分 replay 与 unknown。多实例部署必须使用共享一致
-状态，不能用 process-local map。proof 重放、connection id/nonce/origin/htu/ath 不匹配或
-认证超时均以 policy failure 关闭连接。
+首次验证成功时连接所有者 MUST 原子核对当前槽仍匹配且未过期、消费该槽并安装会话。验证包括本次 proof 的 jti。并发验证至多一笔成功，不得凭相同 jti 或旧槽恢复会话。缺槽、已消费、重放、绑定不符或超时均按 policy failure 关闭连接。断线即销毁槽，切换实例必须重新挑战。reauth 用新挑战替换未消费槽，不延长原授权。不得附加旧的重放域标签。HTTP DPoP 的防重放规则不变。
 
 认证成功后服务端发送 `welcome`，至少包含 实际 limits 与 heartbeat
 interval。认证完成前双方不得发送/接受 `open`、`data` 或业务 control frame。
@@ -385,7 +374,7 @@ fallback；没有该 profile时不得在Arkret discovery中广告WebTransport。
 HTTP/JSON与bounded NDJSON。
 
 fixture 的 runner suite 固定为 `ak.suite.binding.websocket.v1`，必须执行而不是只加载 JSON：
-逐条验证 exact UTF-8 frame bytes、方向 schema、DPoP KAT/变异、challenge replay ledger、
+逐条验证 exact UTF-8 frame bytes、方向 schema、DPoP KAT/变异、单连接 challenge 消费、
 三 channel trace、reauth、drain、close code 和 HTTP fallback。profile requirement 同时登记
 该 vector、fixture、runner suite、全部 frame schema 与三个 canonical payload schema；缺少
 任一 runner mapping 的实现不得声称通过。

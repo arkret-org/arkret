@@ -36,7 +36,15 @@ def semantic_field_errors(docs, file, pointer, properties, vocabulary, used):
                 yield f"NC-COUNT-001 {path}: numeric role needs a unit or reviewed non-quantity meaning"
             used["other_integers"].add(name)
         if name.endswith(("_bytes", "_chars", "_code_points", "_count")) and types:
-            if types != {"integer"}:
+            # A uint64 count is represented by the canonical decimal schema.
+            carrier = {"$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"}
+            decimal_count = name.endswith("_count") and (
+                node == carrier or (
+                    node == {"$ref": "#/properties/" + name}
+                    and docs[file].get("properties", {}).get(name) == carrier
+                )
+            )
+            if types != {"integer"} and not decimal_count:
                 rule = "NC-SIZE-001" if name.endswith("_bytes") else "NC-COUNT-001"
                 yield f"{rule} {path}: quantity requires an integer carrier"
         if name.endswith("_code") and not (name == "error_code" or name == "reason_code"
@@ -262,6 +270,28 @@ def catalog_errors(registries, docs, aliases):
                 yield f"NC-IDKIND-001 NC-LEXEME-001 {name}: noncanonical abbreviation {alias}"
 
 
+def reviewed_scopes(docs, document, registry):
+    names = {name for group in ("boolean_facts", "other_integers", "set_roles")
+             for name in registry.get(group, [])}
+    for group, rows in registry.items():
+        if group.startswith("registered_") or group.endswith("_field_contracts"):
+            names.update(row["field"] for row in rows if "field" in row and "pointer" not in row)
+    scopes = {name: [] for name in sorted(names)}
+
+    def record(file, pointer, node):
+        fields = set(node.get("properties", {})) & names
+        for name in fields - set(external_literal_property_names(node)):
+            scopes[name].append(f"{file}#{pointer}/properties/{name}")
+
+    for file, doc in docs.items():
+        for owner in enumerate_property_owners(file, doc):
+            record(file, owner.pointer, owner.node)
+    for pointer, node in openapi_schema_positions(document):
+        if isinstance(node.get("properties"), dict):
+            record("arkret-service-api.openapi.yaml", pointer, node)
+    return {name: sorted(set(paths)) for name, paths in scopes.items()}
+
+
 def check_cross_domain_naming(lint):
     vocab = load_json(lint, VOCABULARY)
     docs = _schema_documents(lint)
@@ -287,6 +317,14 @@ def check_cross_domain_naming(lint):
                 lint.fail(ARTIFACTS / "schemas" / file, error)
     api = ARTIFACTS / "openapi/arkret-service-api.openapi.yaml"
     document = load_yaml(lint, api)
+    for path in (VOCABULARY, VOCABULARY.with_name("identifier-role-suffix-registry.json")):
+        registry = load_json(lint, path)
+        expected = registry.get("reviewed_field_scopes", {})
+        actual = reviewed_scopes(docs, document, registry)
+        for name in sorted(actual.keys() | expected.keys()):
+            if actual.get(name) != expected.get(name) or not actual.get(name):
+                lint.fail(path, f"unreviewed or stale property scope for {name}: "
+                          f"{sorted(set(actual.get(name, [])) ^ set(expected.get(name, [])))}")
     for error in api_errors(document):
         lint.fail(api, error)
     for pointer, node in openapi_schema_positions(document):

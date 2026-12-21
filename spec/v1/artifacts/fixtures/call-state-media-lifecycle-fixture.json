@@ -18,7 +18,7 @@
       "runner": "cotest::conformance::call_state_media_lifecycle::run_recording_retention_lock_vector",
       "assertions": [
         "audit_locked blocks recording deletion regardless of retention_expires_at",
-        "recording start without an event-bound consent_confirmed result fails before capture with recording_consent_required",
+        "Start without true consent_confirmed and visible_notice fails with 422 schema_violation. Capture upload or media token exchange without a valid accepted Start fails with 409 failed_precondition and reason recording_consent_required.",
         "unlocked expired retention permits deletion"
       ]
     },
@@ -40,7 +40,7 @@
       "runner": "cotest::conformance::call_state_media_lifecycle::run_transcribe_lifecycle_vector",
       "assertions": [
         "transcription requires ak.call.transcribe capability",
-        "transcript artifacts use ak.rtc-transcript-key/v1",
+        "transcript artifacts use ak.rtc-transcript-key-v1",
         "SFrame or recording exporter labels are rejected for transcripts"
       ]
     },

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from tools.checks.snapshot_pages import manifest_of, validate_checkpoint
 import base64
 import copy
 import hashlib
@@ -116,9 +117,9 @@ def validate_snapshot(snapshot, request, response, keys, *, known_rows=(), histo
             raise ValueError('authenticated local context')
     if not permitted or not source_available:
         return 'unavailable'
-    schema_validator(ARTIFACTS / 'schemas/realm-state-snapshot.schema.json', '').validate(snapshot)
-    verify_detached(snapshot, 'signature', keys['governance_public_key_b64u'], 'ak.realm_snapshot_signature.v1')
-    unsigned = {k: v for k, v in snapshot.items() if k not in ('signature', 'snapshot_id')}
+    validate_checkpoint(snapshot, lambda ptr: schema_validator(ARTIFACTS / "schemas/realm-state-snapshot.schema.json", ptr))
+    verify_detached(manifest_of(snapshot), 'signature', keys['governance_public_key_b64u'], 'ak.realm_snapshot_signature.v1')
+    unsigned = {k: v for k, v in manifest_of(snapshot).items() if k not in ('signature', 'snapshot_id')}
     if snapshot['snapshot_id'] != typed_id('realm_snapshot', unsigned):
         raise ValueError('Snapshot ID')
     if snapshot['realm_id'] != request['realm_id']:
@@ -478,7 +479,7 @@ def check_call_current(lint: Lint) -> None:
             verify_producer(original['event'], fixture['test_keys']['producer_public_key_b64u'])
             verify_detached(original['commit'], 'signature', fixture['test_keys']['governance_public_key_b64u'], 'ak.stream_commit_signature.v1')
         for snapshot in fixture['checkpoints']:
-            schema_validator(ARTIFACTS / 'schemas/realm-state-snapshot.schema.json', '').validate(snapshot)
+            validate_checkpoint(snapshot, lambda ptr: schema_validator(ARTIFACTS / "schemas/realm-state-snapshot.schema.json", ptr))
         validate_capture_transcripts(fixture)
         for case in fixture['cases']:
             try:

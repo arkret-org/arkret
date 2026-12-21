@@ -75,7 +75,7 @@ def segment_deposits(realm_id, agent, signer, deposit, frozen, bag, recipient, b
         packet["encryption"]["aead"]["enc"] = b64(sealed[:32])
         packet["ciphertext"] = b64(sealed[32:])
         del packet["signature_proof"]["signature"]
-        packet["signature_proof"]["signature"] = b64(signer.sign(jcs(packet)))
+        packet["signature_proof"]["signature"] = b64(signer.sign(b"ak.key_backup_signature.v1\n" + jcs(packet)))
         samples.append({"start": start, "stop": stop, "ready": ready, "source": source,
                         "response": {"backup": packet, "deposit_signer_key": dict(frozen, backup_id=packet["backup_id"])},
                         "ciphertext": encrypted["ciphertext"], "plaintext": b64(plain)})
@@ -286,7 +286,7 @@ def build(include_sources=False):
     sealed_backup = hpke_seal(bytes([133]) * 32, recipient_public, backup_info, jcs(bag), backup_aad)
     backup["encryption"]["aead"]["enc"] = b64(sealed_backup[:32])
     backup["ciphertext"] = b64(sealed_backup[32:])
-    backup_signature_transcript = jcs(backup)
+    backup_signature_transcript = b"ak.key_backup_signature.v1\n" + jcs(backup)
     backup["signature_proof"]["signature"] = b64(signer.sign(backup_signature_transcript))
     # A separate owner deposit is delivered with the immutable original runtime key.
     sidecar = {"kind": "realm", "realm_id": "ak:realm:" + event_id.split(":", 2)[2]}
@@ -306,7 +306,7 @@ def build(include_sources=False):
     sealed = hpke_seal(bytes([145]) * 32, recipient_public, deposit_info, jcs(deposit_bag), backup_aad)
     deposit["encryption"]["aead"]["enc"] = b64(sealed[:32])
     deposit["ciphertext"] = b64(sealed[32:])
-    deposit["signature_proof"]["signature"] = b64(agent_signer.sign(jcs(deposit)))
+    deposit["signature_proof"]["signature"] = b64(agent_signer.sign(b"ak.key_backup_signature.v1\n" + jcs(deposit)))
     frozen = {"backup_id": deposit["backup_id"], "agent_account_id": agent["actor_id"]["account_id"],
               "agent_authorization_event_id": request_ref, "agent_authorization_commit_id": cut["commit_id"],
               "verification_method": agent["endpoint"]["verification_method"],

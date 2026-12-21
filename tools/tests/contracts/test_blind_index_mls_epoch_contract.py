@@ -16,7 +16,7 @@ class BlindIndexMlsEpochContractTest(unittest.TestCase):
             (ARTIFACTS / "schemas" / "search-service.schema.json").read_text(encoding="utf-8")
         )
         cls.validator = Draft202012Validator(
-            {"$ref": cls.search_schema["$id"] + "#/$defs/blind_index_query"},
+            {"$ref": cls.search_schema["$id"]},
             registry=cls.registry,
         )
 
@@ -34,40 +34,14 @@ class BlindIndexMlsEpochContractTest(unittest.TestCase):
             "blind_tokens": ["0123456789abcdef0123456789abcdef"],
         }
 
-    def test_blind_index_query_accepts_canonical_uint64_decimal_epochs(self) -> None:
-        epoch_prop = self.search_schema["$defs"]["blind_index_query"]["properties"]["epoch"]
-        self.assertEqual(
-            epoch_prop["$ref"],
-            "./decimal-integers.schema.json#/$defs/uint64_decimal",
-        )
-        for valid_epoch in ("0", "7", "9007199254740992", "18446744073709551615"):
-            with self.subTest(epoch=valid_epoch):
-                self.assertTrue(self.validator.is_valid(self.base_query(epoch=valid_epoch)))
+    def test_candidate_query_never_enters_active_wire(self):
+        for epoch in ("0", "7", "9007199254740992", "18446744073709551615", -1, "01", None):
+            with self.subTest(epoch=epoch):
+                self.assertFalse(self.validator.is_valid(self.base_query(epoch)))
+        for kind in ("realm_control", "pcr", "call"):
+            self.assertFalse(self.validator.is_valid(self.base_query(scope={"kind": kind})))
 
-    def test_blind_index_query_rejects_numbers_leading_zeros_overflow_and_wrong_scopes(self) -> None:
-        for bad_epoch in (0, 7, 9007199254740992, "07", "-1", "18446744073709551616", "7.0", ""):
-            with self.subTest(bad_epoch=bad_epoch):
-                self.assertFalse(self.validator.is_valid(self.base_query(epoch=bad_epoch)))
-
-        # index_generation remains an independent safe integer, not a decimal string.
-        self.assertFalse(self.validator.is_valid(self.base_query(index_generation="3")))
-        self.assertFalse(self.validator.is_valid(self.base_query(index_generation=9007199254740992)))
-
-        # Non-chat scopes (realm_control, call, etc.) are rejected by chat_scope_ref.
-        for bad_scope in (
-            {
-                "kind": "realm_control",
-                "realm_id": "ak:realm:AXHSTVD5ytlxxQe9ylL4IJEfvL9QDJ0A6XqSjW8G2tBI",
-            },
-            {
-                "kind": "pcr",
-                "realm_id": "ak:realm:AXHSTVD5ytlxxQe9ylL4IJEfvL9QDJ0A6XqSjW8G2tBI",
-            },
-        ):
-            with self.subTest(bad_scope=bad_scope["kind"]):
-                self.assertFalse(self.validator.is_valid(self.base_query(scope=bad_scope)))
-
-    def test_privacy_security_fixture_and_profile_preserve_epoch_string_and_stale_posting_fail_closed(self) -> None:
+    def test_candidate_rejection_and_opaque_client_storage(self) -> None:
         fixture = json.loads(
             (ARTIFACTS / "fixtures" / "privacy-security-fixture.json").read_text(encoding="utf-8")
         )
@@ -83,8 +57,13 @@ class BlindIndexMlsEpochContractTest(unittest.TestCase):
         search_surface = next(
             s for s in sep["input"]["surfaces"] if s["surface"] == "privacy_preserving_search"
         )
-        self.assertEqual(search_surface["payload"]["epoch"], "3")
-        self.assertEqual(search_surface["payload"]["index_generation"], 7)
+        self.assertEqual(stale["expected"]["error_code"], "unsupported_feature")
+        self.assertEqual(search_surface["profile"], "ak.profile.search.client_index.v1")
+        self.assertEqual(set(search_surface["payload"]), {"blob_ref", "storage_encryption"})
+        manifest = fixture["search_shard_kat"]["decrypted_manifest"]
+        self.assertEqual(manifest["index_generation"], 7)
+        self.assertEqual(manifest["shards"][0]["blob_ref"], search_surface["payload"]["blob_ref"])
+        self.assertNotIn({"$ref": "#/$defs/blind_index_query"}, self.search_schema["oneOf"])
 
 
 if __name__ == "__main__":

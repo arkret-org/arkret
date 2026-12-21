@@ -218,7 +218,7 @@ challenge 不是服务端预发凭证，不需要新增 challenge endpoint，与
 
 令 `R` 为完整 typed 请求 JSON：`request_canonical_digest` 固定为
 `sha256:hex(SHA-256(JCS(R 删除 proof.signature 与 proof.request_canonical_digest)))`。
-所有其它实际存在成员，包括 `holder_jkt`、发证方、操作、方法、规范外部目标 URI、资源 `audience_id`、scope、`agent_key_authorization_event_id`、`challenge`、两个时间与全部实际可选披露成员，均进入长期 `agent_key_proof` 签名摘要；缺席 optional 不补 `null`。runtime 使用当前 accepted Agent key 对 `JCS(proof 删除 signature)` 直接作 Ed25519 签名，signature 使用无 padding 的 canonical Base64URL 编码的 64-byte raw signature。proof_kind 与 request digest 都在签名内；不得套用 Event JWS transcript 或添加私有前缀。接收方从收到的完整 typed 请求独立重算两段 bytes。
+所有其它实际存在成员，包括 `holder_jkt`、发证方、操作、方法、规范外部目标 URI、资源 `audience_id`、scope、`agent_key_authorization_event_id`、`challenge`、两个时间与全部实际可选披露成员，均进入长期 `agent_key_proof` 签名摘要；缺席 optional 不补 `null`。runtime 使用当前 accepted Agent key 对 `UTF8("ak.agent_session_grant_request_signature.v1") || 0x0A || JCS(proof 删除 signature)` 直接作 Ed25519 签名，signature 使用无 padding 的 canonical Base64URL 编码的 64-byte raw signature。proof_kind 与 request digest 都在签名内；不得套用 Event JWS transcript 或添加私有前缀。接收方从收到的完整 typed 请求独立重算两段 bytes。
 
 在长期 `agent_key_proof` 已完整绑定上述 `holder_jkt`、发证方、操作、方法、规范外部目标、受众、scope、授权引用与 `challenge` 的前提下，请求体不再重复携带内嵌 `dpop_binding_proof.proof_jwt`；逐次 HTTP `DPoP` header 仍 MUST 独立验证同一 `holder_jkt`、当前规范外部目标、适用 nonce、`jti` 与独立 HTTP 新鲜度窗口（**MUST NOT** 把最长 300 秒的长期 `agent_key_proof` 窗口当作 HTTP 传输新鲜度）。换用新鲜 HTTP `DPoP` header 重试时保持冻结请求体与请求身份不变；命中 §6.2 已完成 issuance record 后，仍须重验当前 HTTP `DPoP` header 与原 `holder_jkt`、method/target、issuer/audience、canonical request digest 及 exact intent，未决与已完成精确重取严格分开，失效不重发。
 
@@ -790,7 +790,7 @@ MLS authoring state只能由已验证本地状态、新Add／Welcome或content-h
 
 `ak.schema.key_backup.v1` 是 encrypted, signed, append-only series envelope。Human上传必须用当前accepted device key签署完整metadata与ciphertext digest，并携device_authorize_event_id；Agent runtime 仅按 content-history §3.3 给主人寄存个人 Sidecar 的单个聊天根或单段捕获密钥，不能伪造Device。Account Device 的 `source_commit_ref` 整体可选；出现时 MUST 同时携带 `stream_commit_id` 与 `device_generation`，MUST NOT 携带其它成员。`device_generation` 是最小值为 1 的 PCR-local monotonic integer，绝不是 DID `versionId` 或其字符串编码。两个成员 MUST 指向创建时可验证的 PCR checkpoint：`stream_commit_id` MUST 解析为该 PCR control stream 上一条 accepted StreamCommit，`device_generation` MUST 等于该 checkpoint 处 accepted 的 `current_device_generation`。首次 PUT 接纳 MUST 从该 Account 的 accepted authorization 解析实际签名 key，拒绝当前 revoked/fenced device、错误 authorize ref、stale checkpoint、破损 supersedes chain 或 digest mismatch。历史 envelope 的原签名与当前读取资格分别按 §7.4.1 与 §7.6／§7.8 核验；[content-history §8.1](../crypto-media/content-history.md#81-原创建资格与当前领取资格分离) 的窄历史根领取例外保持。
 
-Account Device envelope genesis／successor 的公开来源锚类型 MUST 等价于 `KeyBackupSourceCommitRef{stream_commit_id: StreamCommitId, device_generation: u64}`；builder 只接受该 typed value 或整体缺省，不得接受 `source_ref`、内嵌／完整 `CommittedEventRef`、字符串 generation、Seal、frontier digest 或调用方自定义对象。字段出现时 MUST 在签名之前以 `source_commit_ref` 原名进入 envelope，随后由 `RFC8785_JCS(envelope 删除 signature_proof.signature)` 认证；验签后改名、兼容别名或双读均被禁止。successor 仍 MUST 独立从直接 predecessor 生成并校验 `series_sequence + supersedes_id + supersedes_digest`；来源锚不能替代、推导或合并这组 predecessor/CAS 字段。
+Account Device envelope genesis／successor 的公开来源锚类型 MUST 等价于 `KeyBackupSourceCommitRef{stream_commit_id: StreamCommitId, device_generation: u64}`；builder 只接受该 typed value 或整体缺省，不得接受 `source_ref`、内嵌／完整 `CommittedEventRef`、字符串 generation、Seal、frontier digest 或调用方自定义对象。字段出现时 MUST 在签名之前以 `source_commit_ref` 原名进入 envelope，随后由 `UTF8("ak.key_backup_signature.v1") || 0x0A || RFC8785_JCS(envelope 删除 signature_proof.signature)` 认证；验签后改名、兼容别名或双读均被禁止。successor 仍 MUST 独立从直接 predecessor 生成并校验 `series_sequence + supersedes_id + supersedes_digest`；来源锚不能替代、推导或合并这组 predecessor/CAS 字段。
 
 KeyBackup 的 `backup_kind` 固定为 `secret_storage`，子域固定为 `key_backup`。外层不得传 `backup_kind`、`domain_separation` 或 `ciphertext_digest`。明文包、AAD、HPKE info 和独立选择器所需的类型值均取上述常量。`hkdf_info` 固定为 `arkret-key-backup/secret_storage/key_backup/v1`。独立元数据、挑战与回执所需的 `ciphertext_digest` 由接收方对严格解码的 `ciphertext`（含认证标签）做 SHA-256，编码为 `sha256:` 加小写十六进制。解锁时必须重算比对。AEAD/HPKE AAD 按以下步骤构造。
 
@@ -805,7 +805,7 @@ envelope `contents` 是必填、非空、闭合的明文 item 索引：普通核
 3. 仅 `realm_actor_recovery` 原生分支将完整 `authorization_binding` 以同名成员加入 base；其它分支禁止该成员。仅当唯一条目为 `call_capture_segment_key` 时，另以 `capture_segment` 将完整原签 `contents[0]` 加入 base，连同完整主人身份及实际 `recipient_key_ref` 一起认证。其它条目的 AAD 不变。
 4. `aead_aad_bytes = RFC8785_JCS(base)`。该字节串同时用于对称 AEAD AAD 与 §7.5.2 HPKE `aad`，不得合并自选扩展。
 
-Envelope 的签名输入固定为 `RFC8785_JCS(envelope 删除 signature_proof.signature)`。因此顶层所有实际存在的 required、optional 与 `x_*` 成员，以及 `signature_proof` 中除 `signature` 外的成员，都自动进入同一转录；缺席的 optional 成员不进入对象，producer 不得改写为 `null`。wire 上不携字段名清单，receiver 也不得按调用方提供的清单选择投影。
+Envelope 的签名输入固定为 `UTF8("ak.key_backup_signature.v1") || 0x0A || RFC8785_JCS(envelope 删除 signature_proof.signature)`。因此顶层所有实际存在的 required、optional 与 `x_*` 成员，以及 `signature_proof` 中除 `signature` 外的成员，都自动进入同一转录；缺席的 optional 成员不进入对象，producer 不得改写为 `null`。wire 上不携字段名清单，receiver 也不得按调用方提供的清单选择投影。
 
 核心密钥袋 `mls_account_secret` MUST 以原始 32 字节 CSPRNG 秘密的规范无填充 Base64URL 编码（43 字符）存储，携带递增 `secret_generation`；新代次使用新 `secret_id`。组包和解封后均 MUST 重算 [Account Data §3](../models/account-data.md#3-value-encryptionnormative) 的稳定承诺并与已验签 `contents[].key_ref` 逐项核对。整包条目数为 1..64，稳态活跃条目不超过 32；`(item_kind, secret_id)`、各 `mls_account_secret` 的 `key_ref` 及其 `secret_generation` 分别在单包内唯一。核心整包禁止 `expires_at`。
 
@@ -1006,7 +1006,7 @@ Agent signature、passphrase_kdf、recovery_public_key 及 secret_storage_mixed=
 
 ### 7.6 Backup Series & Freshness
 
-Account 每个 `(actor_id, backup_kind)` 的 series 使用严格递增 `series_sequence` 与 digest-bound `supersedes_id` 链。Active-series record由Human主体当前accepted device签名，不接受 Agent 指针或委托代签。签名输入固定为 `RFC8785_JCS(record 删除 signature_proof.signature)`；闭合 record 的全部实际存在成员自动受认证，不携字段名清单。record 携带其 `device_authorize_event_id`，并以整数 `source_commit_ref.device_generation` 绑定 current generation。服务器在 accepted PCR 状态中验证 pointer 的单调性、签名、generation 与分支，拒绝回滚、fork 和链缺口；**陈旧判据（normative）**：envelope、active-series record 与已冻结的 backup 清单只在 `source_commit_ref.device_generation` 不再等于当前活动 `current_device_generation` 时陈旧（`backup_revision_stale`），或在所绑 series pointer / 清单内容本身改变时失效；**同一 stream 上此后出现更晚的 StreamCommit 本身不使其陈旧**，因此不得以流头前进作废一份已冻结清单。普通客户端使用下述自己Station的当前指针结果，不验证PCR历史或要求列表携completeness/witness evidence。content-history §8.1的current-device、原件保护绑定history-only领取例外不受该创建时generation陈旧判据阻断；普通active读取及所有新写入继续本规则。
+Account 每个 `(actor_id, backup_kind)` 的 series 使用严格递增 `series_sequence` 与 digest-bound `supersedes_id` 链。Active-series record由Human主体当前accepted device签名，不接受 Agent 指针或委托代签。签名输入固定为 `UTF8("ak.key_backup_active_series_signature.v1") || 0x0A || RFC8785_JCS(record 删除 signature_proof.signature)`；闭合 record 的全部实际存在成员自动受认证，不携字段名清单。record 携带其 `device_authorize_event_id`，并以整数 `source_commit_ref.device_generation` 绑定 current generation。服务器在 accepted PCR 状态中验证 pointer 的单调性、签名、generation 与分支，拒绝回滚、fork 和链缺口；**陈旧判据（normative）**：envelope、active-series record 与已冻结的 backup 清单只在 `source_commit_ref.device_generation` 不再等于当前活动 `current_device_generation` 时陈旧（`backup_revision_stale`），或在所绑 series pointer / 清单内容本身改变时失效；**同一 stream 上此后出现更晚的 StreamCommit 本身不使其陈旧**，因此不得以流头前进作废一份已冻结清单。普通客户端使用下述自己Station的当前指针结果，不验证PCR历史或要求列表携completeness/witness evidence。content-history §8.1的current-device、原件保护绑定history-only领取例外不受该创建时generation陈旧判据阻断；普通active读取及所有新写入继续本规则。
 
 Account active-series signed payload 的来源锚只有一个 canonical wire 形状：顶层成员必须逐字为
 `source_commit_ref`，其闭合值必须逐字为 `{stream_commit_id, device_generation}`。
@@ -1114,7 +1114,7 @@ fresh series 与覆盖就绪，再显式 resume。旧 recipient 仅历史解封�
 
 Account 每次读取并尝试解密 key backup 都 MUST 产出一条对应 unlock proof；Realm Actor 使用§7.8.3的独立分支。明文 keybag 也 MUST 有固定 schema，避免“能下载密文”被误当作“有权使用解密结果”：
 
-- unlock proof MUST validate as `ak.schema.key_backup_unlock_proof.v1`；签名输入为 `RFC8785_JCS(proof 删除 signature_proof.signature)`，闭合分支全部实际存在字段均被认证。公共字段为 `kind/account_id/requesting_device_id/backup_id/backup_kind/series_id/ciphertext_digest/challenge/audience/service_id/issued_at/expires_at/signature_proof`。`kind="current_device"` 仅另携 `challenge_id`，MUST NOT 携独立 nonce，MUST NOT 携 session id，由 exact AccountId 当前 accepted、active、未撤销且 generation 匹配的设备 identity key 签署。`kind="recovery_session"` 仅另携 `recovery_session_id`，由 session 创建时冻结的 `requesting_device_public_key_did` 对应 replacement identity key 签署，MUST NOT 使用恢复因子 key。恢复分支的 challenge、audience/service、有效期与完整 AccountId/device 必须精确匹配该 verified、未过期、未完成、未撤销 session；实际恢复方法只读取其 durable proof_summary，不由 object proof 重报。grant/JKT 必须与冻结 session 相同，不能降级为 bearer 或任意 DID resolver fallback。Completed 后的新设备读取必须走 current_device。
+- unlock proof MUST validate as `ak.schema.key_backup_unlock_proof.v1`；签名输入为 `UTF8("ak.key_backup_unlock_proof_signature.v1") || 0x0A || RFC8785_JCS(proof 删除 signature_proof.signature)`，闭合分支全部实际存在字段均被认证。公共字段为 `kind/account_id/requesting_device_id/backup_id/backup_kind/series_id/ciphertext_digest/challenge/audience/service_id/issued_at/expires_at/signature_proof`。`kind="current_device"` 仅另携 `challenge_token`，MUST NOT 携独立 nonce，MUST NOT 携 session id，由 exact AccountId 当前 accepted、active、未撤销且 generation 匹配的设备 identity key 签署。`kind="recovery_session"` 仅另携 `recovery_session_id`，由 session 创建时冻结的 `requesting_device_public_key_did` 对应 replacement identity key 签署，MUST NOT 使用恢复因子 key。恢复分支的 challenge、audience/service、有效期与完整 AccountId/device 必须精确匹配该 verified、未过期、未完成、未撤销 session；实际恢复方法只读取其 durable proof_summary，不由 object proof 重报。grant/JKT 必须与冻结 session 相同，不能降级为 bearer 或任意 DID resolver fallback。Completed 后的新设备读取必须走 current_device。
 - 取回完整 ciphertext 的协议操作是 `ak.self.keys.backup.command.unlock.v1`（`POST /_arkret/self/keys/backups/{backup_id}/unlock`）：unlock proof MUST 作为 request body 的 `proof` 字段提交（`keys-operations.schema.json#/$defs/keys_backups_unlock_request_body`），path `backup_id` 与 `proof.backup_id` MUST 一致；实现 MUST NOT 用 header、query string 或私有载体承载该 proof。服务端在返回完整 ciphertext 之前，MUST 校验该 unlock proof 与请求 session、caller、新设备 key、active-series record 和目标 envelope 一致；任一不符 MUST fail closed（`recovery_evidence_unbound` / `backup_revision_stale` / `series_chain_broken` / `signature_invalid`）。
 - AEAD/HPKE open 后得到的明文 MUST validate as `ak.schema.key_backup_plaintext.v1`，且其中 `backup_id`、`backup_kind`、`series_id`、`series_sequence` MUST byte-for-byte 等于外层 envelope。适用的 `secret_entries[].secret_id` / `item_kind` 是 keybag 内部路由字段，不得替代外层 envelope 的授权判断。
 - 实现 MUST 把 plaintext keybag 限定为本地瞬时处理材料；除非它被重新加密进本地 secret storage，否则不得持久化明文。日志、crash dump、telemetry MUST NOT 记录 `secret_base64url`。
@@ -1142,7 +1142,7 @@ freshness MUST 由服务端发放，不得接受 caller 自造 nonce：
    （`POST /_arkret/self/keys/backups/{backup_id}/delete-challenges`，request body 为闭合
    `{request_id}`）仅接受已认证在线活跃人类设备调用，要求目标 `backup_id` 在签发切面确实等于当前活跃系列的尾对象 `tail_backup_id`，并在同一事务内原子冻结并返回 durable、单次使用、TTL 不超过 300 秒的 challenge
    （[`keys-operations.schema.json#/$defs/keys_backups_delete_challenge`](../../artifacts/schemas/keys-operations.schema.json)）：
-   `{challenge_id, challenge, operation, account_id, backup_id, tail_backup_id, policy_authority_commit_ref, root_authority_commit_ref, active_series_id, series_pointer_revision, series_tail_mutation_revision, audience, service_id, request_id, issued_at, expires_at}`。
+   `{challenge_token, challenge, operation, account_id, backup_id, tail_backup_id, policy_authority_commit_ref, root_authority_commit_ref, active_series_id, series_pointer_revision, series_tail_mutation_revision, audience, service_id, request_id, issued_at, expires_at}`。
    其中 `policy_authority_commit_ref` 冻结当前生效 recovery policy 的 PCR `StreamCommitId`（仅从未发布独立 policy commit 时为 `null`；已显式撤销为 `methods: []` 的 policy 保留其撤销 commit 锚点，绝不退化为未配置回退），`root_authority_commit_ref` 冻结当前 PCR root/generation 权威 `StreamCommitId`，`series_pointer_revision` 取原签 active-series record 的指针修订（不回写原签记录），`series_tail_mutation_revision` 为存储端按账号与系列持久维护的单调尾变更修订（每次成功追加、替换或尾删推进 1，清空系列亦不重置；将 B 后追加的 C 删除后，即使 B 再次成为尾部，旧挑战也因 `series_tail_mutation_revision` 已推进而失效；其他系列的追加不改变本系列的尾修订）。同一 `(account_id, backup_id, request_id)` 当前仍有权且 challenge 未消费、未过期时 MUST 返回同一 challenge；已消费或过期后同号签发请求 MUST 返回 `conflict`，重新申请 MUST 使用新 `request_id`。
 2. **唯一 canonical delete-intent transcript（零 `recovery_session_id`）**。所有高风险分支（含 `device_quorum` 中的每一份成员签名与 `trusted_recovery_service` 的设备＋服务双签）MUST 覆盖同一 canonical bytes，并按闭合 `proof.kind` 承诺实际授权分支与适用门槛或恢复服务身份（不把任何待生成的签名写回自身原像）：
 
@@ -1163,7 +1163,7 @@ freshness MUST 由服务端发放，不得接受 caller 自造 nonce：
      "series_pointer_revision": <challenge frozen positive_uint64_decimal>,
      "series_tail_mutation_revision": <challenge frozen nonnegative_int64_decimal>,
      "reason": <request value or JSON null>,
-     "challenge_id": <server-issued id>,
+     "challenge_token": <server-issued id>,
      "challenge": <server-issued bytes>,
      "audience": <server-issued audience>,
      "service_id": <server DID>,
@@ -1183,7 +1183,7 @@ freshness MUST 由服务端发放，不得接受 caller 自造 nonce：
    高风险 operation 时，MUST 先登记该 operation 自己的 context row（带自己的
    `consumer_operation`）并同步该注解，MUST NOT 复用本 context；用另一 consumer 的 context
    生成的签名即使密码学验签通过也 MUST 拒绝。
-3. **幂等优先于双修订校验、四分支在线验真与原子消费**。删除命令 body 为闭合 `{request_id, challenge_id, reason?, proof}`。服务端完成当前在线活跃人类设备认证与披露资格校验后，**MUST 先执行第 4 项 `(account_id, backup_id, request_id)` 幂等查重**，只有未命中历史结果时才进入首次执行流程。首次执行流程中，服务端 MUST 先按当前 caller / path / audience / service / TTL 校验未消费 challenge（重放、过期、path 不同、`backup_id != tail_backup_id`、audience / service 不同一律 fail closed），再按 challenge 冻结的 `policy_authority_commit_ref` 与 `root_authority_commit_ref` 验证四分支之一（若生效 policy 显式为 `methods: []`，说明全部高风险因子已被撤销，四支均 MUST 以 `failed_precondition` 拒绝，绝不作未配置回退）：
+3. **幂等优先于双修订校验、四分支在线验真与原子消费**。删除命令 body 为闭合 `{request_id, challenge_token, reason?, proof}`。服务端完成当前在线活跃人类设备认证与披露资格校验后，**MUST 先执行第 4 项 `(account_id, backup_id, request_id)` 幂等查重**，只有未命中历史结果时才进入首次执行流程。首次执行流程中，服务端 MUST 先按当前 caller / path / audience / service / TTL 校验未消费 challenge（重放、过期、path 不同、`backup_id != tail_backup_id`、audience / service 不同一律 fail closed），再按 challenge 冻结的 `policy_authority_commit_ref` 与 `root_authority_commit_ref` 验证四分支之一（若生效 policy 显式为 `methods: []`，说明全部高风险因子已被撤销，四支均 MUST 以 `failed_precondition` 拒绝，绝不作未配置回退）：
    - `recovery_unlock`：无需任何 `RecoverySession`，`proof.verification_method` MUST 命中 `policy_authority_commit_ref` 所锚定 active recovery policy 中未撤销、未过期的 `recovery_unlock.keys[]` 签名公钥（拒绝普通设备 key、DID 文档回退 key、服务 key 或 `backup_hpke` key）；
    - `device_quorum`：`signatures[]` 中每个 `device_id` MUST 同时是该 Account 当前活跃、未撤销、当前 generation 的人类设备，**且 MUST 属于 active recovery policy 的 `device_quorum.member_ids[]` 名单**（任何不在 `member_ids[]` 内的活跃设备签名均以 `failed_precondition` 拒绝）；按 `device_id` 去重后的有效签名数 MUST `>= min_device_count`，且 `min_device_count` MUST 精确等于 policy 的 `device_quorum.min_device_count`；
    - `did_root`：active recovery policy MUST 显式启用 `did_root` 方法，且 `proof` MUST 通过 `root_authority_commit_ref` 锚定的当前 `did_root` 控制权威验证；**消费该证明仅授权本次指定备份尾对象删除，零设备重锚、零 `device_generation` 推进、零账号擦除副作用**（注册或尾删时的 root 签名绝不隐含重锚授权）；
@@ -1195,18 +1195,18 @@ freshness MUST 由服务端发放，不得接受 caller 自造 nonce：
 
 #### 7.8.2 普通设备 unlock challenge 与耐久重试
 
-备份删除与解锁 challenge 的 `request_id` MUST 使用通用 `ak:request:<UUIDv7>`（包括 Realm actor 备份请求），签发响应保持同值。高风险删除仍须签入该值。解锁通过签入的 challenge_id 与 challenge 绑定原子冻结的唯一请求号、角色、意图、对象及窗口，记录缺失或不符即拒绝，不向前像注入隐藏字段。服务签发的 `challenge_id` 保持其独立的不透明 base64url 格式。
+备份删除与解锁 challenge 的 `request_id` MUST 使用通用 `ak:request:<UUIDv7>`（包括 Realm actor 备份请求），签发响应保持同值。高风险删除仍须签入该值。解锁通过签入的 challenge_token 与 challenge 绑定原子冻结的唯一请求号、角色、意图、对象及窗口，记录缺失或不符即拒绝，不向前像注入隐藏字段。服务签发的 `challenge_token` 保持其独立的不透明 base64url 格式。
 
-`ak.self.keys.backup.unlock_challenge.command.issue.v1`（`POST /_arkret/self/keys/backups/{backup_id}/unlock-challenges`）使用`keys-operations.schema.json`登记的closed请求：必带`request_id`，仅可选`content_history`严格按content-history §8绑定；返回`keys_backups_unlock_challenge`。服务端从当前caller与immutable备份记录填入完整AccountId、requesting device、backup/series/ciphertext、audience/service、challenge_id、challenge、operation、issued_at/expires_at；TTL ≤ 300秒，challenge为32-byte CSPRNG。不得接受caller自造challenge。相同`(AccountId,device_id,backup_id,request_id)`且完整canonical请求相同的有效未消费issuance返回同一对象；更改subject、custody或history选择必须幂等冲突，原challenge过期或消费不允许重绑请求。过期或已消费后重新申请必须用新 request_id 和新挑战。已接纳结果仅按当前披露权重取。challenge存储、限额、消费与exact result ledger MUST跨实例耐久。
+`ak.self.keys.backup.unlock_challenge.command.issue.v1`（`POST /_arkret/self/keys/backups/{backup_id}/unlock-challenges`）使用`keys-operations.schema.json`登记的closed请求：必带`request_id`，仅可选`content_history`严格按content-history §8绑定；返回`keys_backups_unlock_challenge`。服务端从当前caller与immutable备份记录填入完整AccountId、requesting device、backup/series/ciphertext、audience/service、challenge_token、challenge、operation、issued_at/expires_at；TTL ≤ 300秒，challenge为32-byte CSPRNG。不得接受caller自造challenge。相同`(AccountId,device_id,backup_id,request_id)`且完整canonical请求相同的有效未消费issuance返回同一对象；更改subject、custody或history选择必须幂等冲突，原challenge过期或消费不允许重绑请求。过期或已消费后重新申请必须用新 request_id 和新挑战。已接纳结果仅按当前披露权重取。challenge存储、限额、消费与exact result ledger MUST跨实例耐久。
 
-current_device proof 的 challenge_id、challenge、audience、service、account/device、backup/series/digest 逐字匹配服务端记录，`issued_at` 位于签发窗口，`expires_at` 等于签发截止时间；首次消费必须仍在窗口内。恢复分支复用 session.challenge 与 session.expires_at，不额外调用本接口。两分支均只授权一个 exact object，首次消费与结果引用原子提交；exact replay 仍校验当前 holder authority、对象未被撤销/删除、session 未完成且未过期。服务端不能以只发送 HTTP 成功作为耐久边界。
+current_device proof 的 challenge_token、challenge、audience、service、account/device、backup/series/digest 逐字匹配服务端记录，`issued_at` 位于签发窗口，`expires_at` 等于签发截止时间；首次消费必须仍在窗口内。恢复分支复用 session.challenge 与 session.expires_at，不额外调用本接口。两分支均只授权一个 exact object，首次消费与结果引用原子提交；exact replay 仍校验当前 holder authority、对象未被撤销/删除、session 未完成且未过期。服务端不能以只发送 HTTP 成功作为耐久边界。
 
 #### 7.8.3 Realm Actor 原生密文读取（normative）
 
 沿用逐对象 unlock-challenge／unlock，不新增 backup resource GET、batch unlock 或 raw-R RPC。
 原生 proof.kind 为 realm_actor_device 或 realm_actor_manager，两者与 current_device／recovery_session 的
 Account 分支、Sidecar 寄存领取 严格互斥。各自绑定完整 Actor、exact effective_scope、manager_ref／recovery_ref／
-recipient_ref、backup／series／ciphertext digest、服务端 challenge_id／challenge、audience／service、有效期和真实
+recipient_ref、backup／series／ciphertext digest、服务端 challenge_token／challenge、audience／service、有效期和真实
 角色签名；Device 的 challenge 必须逐字绑定本次 current requester 原 Device／generation、完整 Actor、exact scope、
 current head 与 packet digest，发放及消费均核 current head，不能以旧 challenge 取并发替换后的旧包。
 缺失、null、额外、混合身份或过期均拒绝。TTL≤300秒、fresh challenge、单次消费、同请求 exact

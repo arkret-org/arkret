@@ -68,13 +68,19 @@ def pointer(document: Any, fragment: str) -> Any:
 
 
 @lru_cache(maxsize=None)
+def _resolved(path: Path) -> Path:
+    """Resolve shared schema paths once per immutable closure-check process."""
+    return path.resolve()
+
+
+@lru_cache(maxsize=None)
 def schema_closure(schema_ref: str) -> dict[str, Any]:
     closure: dict[str, Any] = {}
     visiting: set[str] = set()
 
     def visit(file_path: Path, fragment: str) -> None:
-        file_path = file_path.resolve()
-        key = f"{file_path.relative_to(ARTIFACTS.resolve()).as_posix()}{fragment}"
+        file_path = _resolved(file_path)
+        key = f"{file_path.relative_to(_resolved(ARTIFACTS)).as_posix()}{fragment}"
         if key in closure or key in visiting:
             return
         visiting.add(key)
@@ -96,7 +102,7 @@ def schema_document(file_path: Path) -> Any:
 
 @lru_cache(maxsize=None)
 def schema_node(file_path: Path, fragment: str) -> Any:
-    return pointer(schema_document(file_path.resolve()), fragment)
+    return pointer(schema_document(_resolved(file_path)), fragment)
 
 
 @lru_cache(maxsize=None)
@@ -108,15 +114,15 @@ def schema_refs(file_path: Path, fragment: str) -> tuple[tuple[str, str], ...]:
             ref = value.get("$ref")
             if isinstance(ref, str) and not ref.startswith(("http://", "https://")):
                 target, separator, target_fragment = ref.partition("#")
-                target_file = file_path if not target else (file_path.parent / target).resolve()
-                refs_found.add((str(target_file.resolve()), f"#{target_fragment}" if separator else ""))
+                target_file = file_path if not target else _resolved(file_path.parent / target)
+                refs_found.add((str(_resolved(target_file)), f"#{target_fragment}" if separator else ""))
             for child in value.values():
                 walk(child)
         elif isinstance(value, list):
             for child in value:
                 walk(child)
 
-    walk(schema_node(file_path.resolve(), fragment))
+    walk(schema_node(_resolved(file_path), fragment))
     return tuple(sorted(refs_found))
 
 

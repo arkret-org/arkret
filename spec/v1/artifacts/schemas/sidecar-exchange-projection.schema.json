@@ -6,8 +6,8 @@
   "type": "object",
   "required": [
     "schema",
-    "controller_account_id",
     "realm_id",
+    "controller_account_id",
     "exchange_id",
     "source_hlc",
     "client_order_key",
@@ -25,11 +25,11 @@
     "schema": {
       "const": "ak.schema.sidecar_exchange_projection.v1"
     },
-    "controller_account_id": {
-      "$ref": "./common-ids.schema.json#/$defs/account_id"
-    },
     "realm_id": {
       "$ref": "./common-ids.schema.json#/$defs/realm_id"
+    },
+    "controller_account_id": {
+      "$ref": "./common-ids.schema.json#/$defs/account_id"
     },
     "exchange_id": {
       "$ref": "#/$defs/exchange_id"

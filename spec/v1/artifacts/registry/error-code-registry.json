@@ -372,7 +372,7 @@
       "code": "cas_conflict",
       "http_status": 409,
       "scope": "both",
-      "description": "An optimistic concurrency precondition failed because the authority-committed current state or stream head no longer equals the submitted expectation. The caller must read current state and create a new signed Event; exact retry retains the original identity.",
+      "description": "Private CAS conflict for registered account data, push installation or Agent settlement operations. Only the corresponding account data contract may disclose current_entry to its authorized owner. Shared stream submissions use failed_precondition.",
       "type_uri": "https://arkret.org/problems/cas_conflict",
       "title": "Cas conflict",
       "status": "active"
@@ -1418,7 +1418,7 @@
         "service_call",
         "state_resolution"
       ],
-      "description": "A Station received an otherwise valid AccountStatusRecord whose binding_version is lower than the durable floor for the same Account Authority and account. The receiver MUST return failed_precondition with this reason, perform zero replica/outbox/erasure-intent writes, and MUST NOT retry the same record. See zh/identity/account-lifecycle.md §3.",
+      "description": "A Station received an otherwise valid AccountStatusRecord whose binding_revision is lower than the durable floor for the same Account Authority and account. The receiver MUST return failed_precondition with this reason, perform zero replica/outbox/erasure-intent writes, and MUST NOT retry the same record. See zh/identity/account-lifecycle.md §3.",
       "status": "active"
     },
     {
@@ -1807,7 +1807,7 @@
         "event_envelope",
         "auth_decision"
       ],
-      "description": "A challenge proof was submitted whose issuance is older than `max_proof_age_ms`. The reducer MUST reject with failed_precondition and MUST NOT auto-renew; the applicant must obtain a fresh challenge_id. See zh/governance/join-policy.md §3.1 and §4.",
+      "description": "A challenge proof was submitted whose issuance is older than `max_proof_age_ms`. The reducer MUST reject with failed_precondition and MUST NOT auto-renew; the applicant must obtain a fresh challenge_token. See zh/governance/join-policy.md §3.1 and §4.",
       "status": "active"
     },
     {
@@ -1843,15 +1843,6 @@
         "auth_decision"
       ],
       "description": "Authorization outcome when a cached consent decision is re-evaluated and the underlying consent has been revoked; the stale cache entry MUST NOT authorize the action. See zh/conformance/conformance-vectors.md §3.5 (ak.vector.consent.cache_invalidation.v1).",
-      "status": "active"
-    },
-    {
-      "code": "consent_withdrawn",
-      "applies_to": [
-        "event_envelope",
-        "state_resolution"
-      ],
-      "description": "Required recording or transcription consent was withdrawn.",
       "status": "active"
     },
     {
@@ -2008,7 +1999,7 @@
       "applies_to": [
         "service_call"
       ],
-      "description": "A backend media SDK supplied an SFrame / frame encryption key from a source other than the Arkret MLS exporter (label `ak.rtc-frame-key/v1`). Clients MUST reject and refuse to publish / subscribe media. Closes the attack where backend cloud key escrow could intercept ostensibly-E2EE media. See zh/crypto-media/media-service-binding.md §8.1.",
+      "description": "A backend media SDK supplied an SFrame / frame encryption key from a source other than the Arkret MLS exporter (label `ak.rtc-frame-key-v1`). Clients MUST reject and refuse to publish / subscribe media. Closes the attack where backend cloud key escrow could intercept ostensibly-E2EE media. See zh/crypto-media/media-service-binding.md §8.1.",
       "status": "active"
     },
     {
@@ -3235,10 +3226,9 @@
     {
       "code": "recording_consent_required",
       "applies_to": [
-        "service_call",
-        "event_envelope"
+        "service_call"
       ],
-      "description": "A capture attempted to enter or stay in recording/transcribing without the consent evidence its Realm requires. The reachable trigger is the per-participant consent acknowledgment profile of zh/crypto-media/call-state.md §5.2: a recorded party has no current device-signed acknowledgment, or membership, device or capture epoch changed and the acknowledgment was not re-acquired. This code is NOT how a producer-declared consent value is refused: `call_recording_start_payload.capture_metadata.retention.consent_confirmed` is `const: true`, so any other value is `schema_violation` before the reducer runs, and the capture-kind start-event ref is stamped by the reducer because the payload MUST NOT carry it. Reducer MUST reject before either capture FSM or result current state is written.",
+      "description": "After authentication and disclosure checks, capture blob upload or capture media token exchange lacks the matching accepted Start segment. Return HTTP 409 failed_precondition. An absent or false visible_notice or consent_confirmed on Start fails earlier with HTTP 422 schema_violation.",
       "status": "active"
     },
     {
@@ -3601,7 +3591,16 @@
         "event_envelope",
         "auth_decision"
       ],
-      "description": "The candidate StreamCommit would make the maximal-disclosure, current governance Station-signed inline Realm State Snapshot exceed 8 MiB of complete RFC 8785 canonical signed bytes. Every operation branch that first admits an Event and signs a StreamCommit rechecks the final durable cut in the same transaction; overflow returns top-level failed_precondition (HTTP 409) with this reason_code and zero Event, StreamCommit, typed current, and snapshot writes. Exact 8 MiB is allowed. See zh/conformance/scalability-constraints.md section 4.1 and fixtures/scalability-limits-fixture.json.",
+      "description": "Candidate atomic charged snapshot weight or required first response exceeds the admission budget. HTTP 409 failed_precondition with this reason and zero writes. See scalability-constraints section 4.1.",
+      "status": "active"
+    },
+    {
+      "code": "state_entry_limit_exceeded",
+      "applies_to": [
+        "event_envelope",
+        "auth_decision"
+      ],
+      "description": "Candidate current row exceeds a row or call admission bound. HTTP 409 failed_precondition with this reason and zero writes.",
       "status": "active"
     },
     {
@@ -3754,7 +3753,7 @@
       "applies_to": [
         "service_call"
       ],
-      "description": "A backend attempted to deliver a transcription artifact outside the Arkret-side blob pipeline, or used a key not derived from the MLS-Exporter label `ak.rtc-transcript-key/v1` (e.g. reused the SFrame / recording label or an empty Context). Clients MUST fail closed. See zh/crypto-media/call-state.md §5.1 and zh/crypto-media/media-service-binding.md §8.1.",
+      "description": "A backend attempted to deliver a transcription artifact outside the Arkret-side blob pipeline, or used a key not derived from the MLS-Exporter label `ak.rtc-transcript-key-v1` (e.g. reused the SFrame / recording label or an empty Context). Clients MUST fail closed. See zh/crypto-media/call-state.md §5.1 and zh/crypto-media/media-service-binding.md §8.1.",
       "status": "active"
     },
     {

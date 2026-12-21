@@ -80,6 +80,12 @@ class ObjectLifecycleStateProducerTest(unittest.TestCase):
 
     def test_every_producer_is_one_of_the_registered_transitions(self) -> None:
         for kind, write in self.producers.items():
+            if kind == "ak.redaction":
+                event = next(r for r in self.kinds if r["event_kind"] == kind)
+                guarded = {w["state_family"]: w["condition"]["kind"] for w in event["state_writes"]
+                           if any(m["derivation"] == LIFECYCLE_DERIVATION for m in w.get("derived_members", []))}
+                self.assertEqual(guarded, {"strand": "targets_strand", "relation": "targets_current_relation"})
+                continue
             if kind == "ak.relation.replace":
                 self.assertEqual(write["condition"], {"kind": "field_equals",
                     "field": "payload.old_primary_conflict_domain.domain_kind", "const": "tuple"})
@@ -112,7 +118,7 @@ class ObjectLifecycleStateProducerTest(unittest.TestCase):
             for parts in [row["event_kind"].split(".")]
             if len(parts) == 3 and parts[1] in stateful and parts[2] in PROSE_MAP
         }
-        expected.add("ak.relation.replace")
+        expected.update({"ak.relation.replace", "ak.redaction"})
         self.assertEqual(sorted(self.producers), sorted(expected))
 
     # ---- the value is never authored -------------------------------------

@@ -212,7 +212,7 @@ source Commit 签名、authority generation 与 Event 绑定（不要求前驱�
 本地对该 stream 的读取 MUST `temporarily_unavailable`，后续 replica 的可见性重验 MUST `dependency_missing`。
 接收方随即以该 join 的 Commit 调用 `ak.peer.realm_join.read.bootstrap.v1`，按已验证 authority chain 验证返回
 snapshot 的签名与 generation、`retention_and_history_floor` 在本 stream 上等于该 join 位置、本 stream 的
-visible head 不低于该 join 位置——这就是「前缀」证据；然后把 snapshot 的 `current_state_entries` 原子装入本地
+visible head 不低于该 join 位置——这就是「前缀」证据；然后把 snapshot 的 全部已验分页状态行 原子装入本地
 typed current（锚定在 snapshot head），以 `ak.peer.committed_event.read.scan.v1` 补齐 join 之后直至 advertised
 head 的 Commit（snapshot head 及之前的行只作连续性与 canonical 持有，不再推进 current），之后每条 replica 以同一组
 typed reducer 推进本地 current，并据此完成本节的接收方重验。本地 current 是投影，不产生新的 accepted 判决。
@@ -342,3 +342,11 @@ membership bootstrap从现签名snapshot＋获准stream tail补材，coldscan/ba
 本条款复用检验向量 `ak.vector.signer_key.historical_commit_coordinate.v1`；签名字节夹具仅证明密码学转录，不替代原接纳事务与实际交接验证。
 
 Realm Device 业务复制沿相同 Commit digest 检查，原 fact 必须是 realm_device 分支；其 key 来自接纳时所属治理方冻结的控制状态，不读取 foreign Account evidence，不公开 realm_control 流。
+
+### Owned Agent 的成员资格联动
+
+本面 MUST 执行 [Actor 的同切面失权规则](../models/actor.md)。新复制与旧 outbox 实发均须排除失权 Agent 的 basis。仅在同站仍有其他独立完整有效 basis 时继续对应投递。发送 controller 自身终止事件的特殊授权不延伸给 Agent，禁止以派生失权伪造 Agent membership Event。
+
+### 通话失权离会的复制
+
+对治理站原生签署的孤立 roster leave，副本和离线独立验证者按接纳时任期核验 call_service 历史原签、Commit 绑定、无 media_assignment_ref、原名册修订及精确端点。禁止将该分支用于 join 或组合写。失权材料只在治理站留存，副本不得据此索取私人证据。普通客户端继续按已绑定本站的可信结果消费，不新增独立审计职责。

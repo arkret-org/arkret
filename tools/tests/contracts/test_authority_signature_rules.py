@@ -47,5 +47,5 @@ class AuthoritySignatureRules(unittest.TestCase):
                     self.assertTrue(any(field in payload for payload in examples[kind]), field)
         selectors = set(rules["ak.call.state"]["fields"])
         self.assertTrue(any(selectors.isdisjoint(p) for p in examples["ak.call.state"]))
-        self.assertEqual(rules["ak.mls.commit"]["fields"], ["covers_key_access_revision"])
+        self.assertEqual(rules["ak.mls.commit"]["fields"], ["covered_key_access_revision"])
         self.assertEqual(rules["ak.agent.interaction.set"]["fields"], ["interaction_mode"])

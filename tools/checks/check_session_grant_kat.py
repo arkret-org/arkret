@@ -67,12 +67,20 @@ def check_agent_initial_proof() -> list[str]:
         errors.append("agent holder binding accepts forbidden synthetic device_id")
     proof = request["proof"]
     signature = _strict_base64url(proof.pop("signature"), 64)
+    digest = proof.pop("request_canonical_digest")
+    canonical_request = jcs_text(request)
+    if canonical_request != row["request_canonical_bytes_utf8"]:
+        errors.append("agent request canonical bytes mismatch")
+    if digest != row["request_digest"] or digest != "sha256:" + hashlib.sha256(canonical_request.encode()).hexdigest():
+        errors.append("agent request digest mismatch")
+    proof["request_canonical_digest"] = digest
+    prefix = b"ak.agent_session_grant_request_signature.v1\n"
     proof_bytes = jcs_text(proof).encode()
     if proof_bytes.decode() != row["proof_canonical_bytes_utf8"]:
         errors.append("agent proof canonical bytes mismatch")
     public = Ed25519PublicKey.from_public_bytes(_strict_base64url(row["runtime_public_key_b64u"], 32))
     try:
-        public.verify(signature, proof_bytes)
+        public.verify(signature, prefix + proof_bytes)
     except InvalidSignature:
         errors.append("agent proof signature invalid")
     import base64
@@ -82,22 +90,16 @@ def check_agent_initial_proof() -> list[str]:
     for field in ("holder_jkt", "operation_id", "http_method", "canonical_target_uri", "issuer_id", "audience_id"):
         changed = dict(proof, **{field: proof[field] + "x"})
         try:
-            public.verify(signature, jcs_text(changed).encode())
+            public.verify(signature, prefix + jcs_text(changed).encode())
             errors.append(f"Agent proof accepted a changed {field}")
         except InvalidSignature:
             pass
     changed = dict(proof, issued_at="2026-09-09T00:00:00.001Z")
     try:
-        public.verify(signature, jcs_text(changed).encode())
+        public.verify(signature, prefix + jcs_text(changed).encode())
         errors.append("agent proof accepted a changed signed time")
     except InvalidSignature:
         pass
-    digest = proof.pop("request_canonical_digest")
-    canonical_request = jcs_text(request)
-    if canonical_request != row["request_canonical_bytes_utf8"]:
-        errors.append("agent request canonical bytes mismatch")
-    if digest != row["request_digest"] or digest != "sha256:" + hashlib.sha256(canonical_request.encode()).hexdigest():
-        errors.append("agent request digest mismatch")
     for field in ("issued_at", "expires_at"):
         invalid = copy.deepcopy(row["request"])
         del invalid["proof"][field]

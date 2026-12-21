@@ -190,7 +190,7 @@
       "required": [
         "issuer_station_id",
         "source_station_id",
-        "claim_request_id",
+        "claim_request_token",
         "request_digest",
         "claim_id",
         "intended_scope",
@@ -212,8 +212,8 @@
         "source_station_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
-        "claim_request_id": {
-          "$ref": "#/$defs/claim_request_id"
+        "claim_request_token": {
+          "$ref": "#/$defs/claim_request_token"
         },
         "request_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
@@ -731,7 +731,7 @@
       "type": "object",
       "x-arkret-signature-domain": "ak.keypackage.peer_claim_authorization.v1",
       "required": [
-        "claim_request_id",
+        "claim_request_token",
         "intended_scope",
         "mls_group_id",
         "claim_kind",
@@ -741,8 +741,8 @@
         "requester_authorization"
       ],
       "properties": {
-        "claim_request_id": {
-          "$ref": "#/$defs/claim_request_id"
+        "claim_request_token": {
+          "$ref": "#/$defs/claim_request_token"
         },
         "target_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id",
@@ -1312,7 +1312,7 @@
       "type": "object",
       "x-arkret-signature-domain": "ak.keypackage.peer_claim_receipt.v1",
       "required": [
-        "claim_request_id",
+        "claim_request_token",
         "request_digest",
         "claims_digest",
         "source_id",
@@ -1322,8 +1322,8 @@
         "signature"
       ],
       "properties": {
-        "claim_request_id": {
-          "$ref": "#/$defs/claim_request_id"
+        "claim_request_token": {
+          "$ref": "#/$defs/claim_request_token"
         },
         "request_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
@@ -1358,7 +1358,7 @@
       "type": "object",
       "required": [
         "domain",
-        "claim_request_id",
+        "claim_request_token",
         "request_digest",
         "terminal_state",
         "source_id",
@@ -1370,8 +1370,8 @@
         "domain": {
           "const": "ak.keypackage.claim_terminal_receipt.v1"
         },
-        "claim_request_id": {
-          "$ref": "#/$defs/claim_request_id"
+        "claim_request_token": {
+          "$ref": "#/$defs/claim_request_token"
         },
         "request_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
@@ -1443,13 +1443,13 @@
     "keypackages_claim_response_body": {
       "type": "object",
       "required": [
-        "claim_request_id",
+        "claim_request_token",
         "claims",
         "claim_receipt"
       ],
       "properties": {
-        "claim_request_id": {
-          "$ref": "#/$defs/claim_request_id"
+        "claim_request_token": {
+          "$ref": "#/$defs/claim_request_token"
         },
         "claims": {
           "type": "array",
@@ -1486,12 +1486,12 @@
     "peer_keypackages_claim_query_request_body": {
       "type": "object",
       "required": [
-        "claim_request_id",
+        "claim_request_token",
         "request_digest"
       ],
       "properties": {
-        "claim_request_id": {
-          "$ref": "#/$defs/claim_request_id"
+        "claim_request_token": {
+          "$ref": "#/$defs/claim_request_token"
         },
         "request_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
@@ -1502,12 +1502,12 @@
     "peer_keypackages_claim_query_response_body": {
       "type": "object",
       "required": [
-        "claim_request_id",
+        "claim_request_token",
         "state"
       ],
       "properties": {
-        "claim_request_id": {
-          "$ref": "#/$defs/claim_request_id"
+        "claim_request_token": {
+          "$ref": "#/$defs/claim_request_token"
         },
         "state": {
           "type": "string",
@@ -1827,7 +1827,7 @@
       "required": [
         "domain",
         "claim_id",
-        "claim_request_id",
+        "claim_request_token",
         "keypackage_ref",
         "recipient_id",
         "effective_scope",
@@ -1947,8 +1947,8 @@
         "claim_id": {
           "$ref": "./mls-welcome-delivery.schema.json#/properties/keypackage_claim_id"
         },
-        "claim_request_id": {
-          "$ref": "#/$defs/claim_request_id"
+        "claim_request_token": {
+          "$ref": "#/$defs/claim_request_token"
         },
         "keypackage_ref": {
           "$ref": "./string-profiles.schema.json#/$defs/keypackage_reference"
@@ -2244,6 +2244,10 @@
           "x-arkret-member-role": "count",
           "description": "Target authorizes one single-use allocation for this signed reservation after its winning membership Commit, for ordinary Human admission only."
         },
+        "timeout_authorization": {
+          "const": "leave_if_no_admitted_add_and_no_active_leaf",
+          "description": "Signed only by the target for the single ordinary Human membership identified by this reservation, at or after its expiry, by the current governor after verified succession."
+        },
         "signature": {
           "$ref": "#/$defs/signature"
         }
@@ -2264,6 +2268,16 @@
                 "format": "uuid",
                 "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
               }
+            },
+            "required": [
+              "timeout_authorization"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "timeout_authorization"
+              ]
             }
           }
         }
@@ -2295,7 +2309,7 @@
         "event",
         "reservation",
         "commitment",
-        "claim_request_id"
+        "claim_request_token"
       ],
       "properties": {
         "event": {
@@ -2307,8 +2321,8 @@
         "commitment": {
           "$ref": "#/$defs/mls_join_commitment"
         },
-        "claim_request_id": {
-          "$ref": "#/$defs/claim_request_id",
+        "claim_request_token": {
+          "$ref": "#/$defs/claim_request_token",
           "description": "Preallocated requester nonce for this private journal attempt. Its presence allocates no package and attests no membership Commit."
         }
       },
@@ -2436,7 +2450,7 @@
     },
     "mls_join_claim_terminal_receipt": {
       "type": "object",
-      "description": "G-signed verifiable join-claim terminal outcome (G -> C) binding (realm_id, join_commit_id, keypackage_ref, claim_id, terminal_outcome, winning_terminal_commit_id) under ak.mls_join_claim_terminal_receipt.v1 so committer Station C idempotently disposes the claimed KeyPackage without ever re-publishing it to published inventory. Migrated across G0 -> G1 RealmAuthorityHandoff; stale G0 receipts after handoff are rejected.",
+      "description": "Signed terminal for the exact join and claim. winning_terminal_commit_id identifies the winning Add, timeout leave or superseding membership commit. Never evidence of Welcome consumption.",
       "required": [
         "realm_id",
         "join_commit_id",
@@ -2466,7 +2480,8 @@
           "type": "string",
           "enum": [
             "admitted_add",
-            "compensated_timeout_remove"
+            "compensated_timeout_remove",
+            "superseded"
           ],
           "x-arkret-outcome-scope": "mls_join_claim_finality"
         },
@@ -2730,7 +2745,7 @@
       ],
       "x-arkret-signature-domain": "ak.mls_leaf_allocation.v1"
     },
-    "claim_request_id": {
+    "claim_request_token": {
       "$ref": "#/$defs/base64url",
       "minLength": 22,
       "maxLength": 128,
@@ -2784,7 +2799,7 @@
       "type": "object",
       "x-arkret-signature-domain": "ak.keypackage.peer_claim_authorization.v1",
       "required": [
-        "claim_request_id",
+        "claim_request_token",
         "intended_scope",
         "mls_group_id",
         "claim_kind",
@@ -2792,8 +2807,8 @@
         "expires_at"
       ],
       "properties": {
-        "claim_request_id": {
-          "$ref": "#/$defs/claim_request_id"
+        "claim_request_token": {
+          "$ref": "#/$defs/claim_request_token"
         },
         "target_account_id": {
           "$ref": "./common-ids.schema.json#/$defs/account_id",
@@ -3277,6 +3292,56 @@
         }
       },
       "additionalProperties": false
+    },
+    "mls_join_finality_request_body": {
+      "type": "object",
+      "required": [
+        "join_commit_id",
+        "admission_id",
+        "claim_attestation"
+      ],
+      "properties": {
+        "join_commit_id": {
+          "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
+        },
+        "admission_id": {
+          "$ref": "#/$defs/mls_join_reservation/properties/admission_id"
+        },
+        "claim_attestation": {
+          "$ref": "#/$defs/keypackage_claim_attestation"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "request_body"
+    },
+    "mls_join_finality_response_body": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "terminal_receipt"
+          ],
+          "properties": {
+            "terminal_receipt": {
+              "$ref": "#/$defs/mls_join_claim_terminal_receipt"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "pending"
+          ],
+          "properties": {
+            "pending": {
+              "const": true
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "x-arkret-name-role": "response_body"
     }
   }
 }

@@ -61,7 +61,7 @@ RecoverySession和该终局只有owning Station一个durable owner；Account Aut
 
 ### 2.3 Completion 原件与独立 Standard 签发
 
-CompletionAttestation保留原service Ed25519证明，签名输入为`JCS(complete attestation excluding signature_proof)`。它绑定完整已签receipt的terminal_receipt_digest、transaction/account/session/receipt/Device/generation、真实连续CommittedEventRef和actual completed_at；删除request/plan摘要。签发方必须为原account.station_id，不能凭caller公钥或裸accepted布尔成立。
+CompletionAttestation保留原service Ed25519证明，签名输入为`UTF8("ak.completion_attestation_signature.v1") || 0x0A || JCS(complete attestation excluding signature_proof)`。它绑定完整已签receipt的terminal_receipt_digest、transaction/account/session/receipt/Device/generation、真实连续CommittedEventRef和actual completed_at；删除request/plan摘要。签发方必须为原account.station_id，不能凭caller公钥或裸accepted布尔成立。
 
 `ak.gate.account.recovery_completion_grant.command.issue.v1` 接受紧凑上行请求 `{transaction_id, receipt_digest, initial_session, accepted_device_possession_proof}`（不并行开放第二套 wire 格式），其中 `receipt_digest = SHA-256(JCS(完整已签 R))`。客户端在首发与重试时仍在本地耐久冻结完整 `R` 与首次请求字节。AA 仅依据自身本地配置与 fresh Bound `AccountHandoff` 确定 `issuer_id`、完整 `AccountId` 与唯一原 owning Station，在取材前先核主体、设备选择器、意图与当前 holder；**本操作的每次新鲜外层 holder 证明（HTTP `DPoP`）MUST 在签名 JWT 的 `canonical_request_digest` claim 中携带本次完整正文的 sha256: 小写十六进制摘要（含过期探针），在取材前拒绝仅替换正文**（该证明只证明本次 holder 选择，不把自报 `receipt_digest` 当作 `R` 原件或设备资格）。首次接纳 MUST 经同 Station 既有部署内认证通道向原 Station 一跳承运并独立核验原始 `R` 与 `C`，不要求客户端先拿到 `C`，不能借此新增公开发现/operation 或读取对方数据库。
 

@@ -40,10 +40,10 @@ account data 默认是 holder-private 加密数据，Station sync surface 只存
 
 ### 2.2 `station_cas` 明文寄存器的条目级乐观 CAS 清理（normative）
 
-对 `account-data-key-registry.json` 登记为 `station_cas` 的服务托管明文寄存器键（`ak.account.holder_quarantine` 与 `ak.account.invite_delivery`），holder 客户端自签 `ak.account_data.set` 的整键 PUT／DELETE 始终禁止且零效果拒绝。holder 设备对单条已读／已处理条目的显式移除（dismiss）MUST 采用 [`account-data-operations.schema.json#/$defs/station_cas_entry_dismiss_request_body`](../../artifacts/schemas/account-data-operations.schema.json) 的闭合载荷 `{account_data_key, entry_id, expected_entry_revision}`（其中 `entry_id` 分别对应隔离条目的 `sha256:<64hex>` 或邀请投递的 `InviteId`，`expected_entry_revision` 为 `nonnegative_int64_decimal`）：
+对 `account-data-key-registry.json` 登记为 `station_cas` 的服务托管明文寄存器键（`ak.account.holder_quarantine` 与 `ak.account.invite_delivery`），holder 客户端自签 `ak.account_data.set` 的整键 PUT／DELETE 始终禁止且零效果拒绝。holder 设备对单条已读／已处理条目的显式移除（dismiss）MUST 采用 [`account-data-operations.schema.json#/$defs/station_cas_entry_dismiss_request_body`](../../artifacts/schemas/account-data-operations.schema.json) 的闭合载荷 `{account_data_key, dismiss_entry_key, expected_entry_revision}`（其中 `dismiss_entry_key` 分别对应隔离条目的 `sha256:<64hex>` 或邀请投递的 `InviteId`，`expected_entry_revision` 为 `nonnegative_int64_decimal`）：
 
 - 本人人类设备通过 `ak.self.account_data.entry.command.dismiss.v1`（`POST /_arkret/self/account-data/entries/dismiss`）提交，并携带 `Idempotency-Key`。默认使用 SessionGrant 与 DPoP，高安全部署使用 Arkret-Session 与 client_session_pop。Agent 会话返回 `403 capability_denied`。键与条目标识类型不匹配返回 `422 schema_violation`。同一幂等请求恢复原结果。
-- 在整键锁内，若目标已不存在，返回 204，不推进修订或发帧。目标存在时，`expected_entry_revision` MUST 等于读取条目时观察到且当前仍有效的**整键** `revision`，即使仅同键其他条目变化也须重新读取。任何方向的不等均返回 `409 cas_conflict`，随附 `account_data_revision_problem_extensions` 的 `account_data_key`、`current_revision` 与当前整键 `current_entry`，不写入。匹配时原子删除单条、推进一次整键修订并生成一条 `station_cas_account_data_removal`（原 `entry_id`、`expected_entry_revision`、新 `revision` 与 `updated_at`），返回 204 且无响应体。
+- 在整键锁内，若目标已不存在，返回 204，不推进修订或发帧。目标存在时，`expected_entry_revision` MUST 等于读取条目时观察到且当前仍有效的**整键** `revision`，即使仅同键其他条目变化也须重新读取。任何方向的不等均返回 `409 cas_conflict`，随附 `account_data_revision_problem_extensions` 的 `account_data_key`、`current_revision` 与当前整键 `current_entry`，不写入。匹配时原子删除单条、推进一次整键修订并生成一条 `station_cas_account_data_removal`（原 `dismiss_entry_key`、`expected_entry_revision`、新 `revision` 与 `updated_at`），返回 204 且无响应体。
 
 ## 3. 标准账户数据类型
 
@@ -54,13 +54,13 @@ account data 默认是 holder-private 加密数据，Station sync surface 只存
 
 用户可以给加入的 Realm 打上私有标签（例如“收藏”、“低优先级”、“公司项目”）。
 
-已索引的加密偏好按 [Account Data](../models/account-data.md) 的键登记选择解密值。标签映射 `tags` 与贴图映射 `images` 各在其值中必填，贴图项须有 `blob_ref` 和 `media_type`。回执覆盖项可缺省。
+已索引的加密偏好按 [Account Data](../models/account-data.md) 的键登记选择解密值。标签映射 `tag_map` 与贴图映射 `images` 各在其值中必填，贴图项须有 `blob_ref` 和 `media_type`。回执覆盖项可缺省。
 
 **Key:** `ak.tags.realm.<realm_id>`
 
 ```json fragment
 {
-  "tags": {
+  "tag_map": {
     "ak.favorite": { "order": "m" },
     "ak.low_priority": {},
     "org.example.work": {}
@@ -386,7 +386,7 @@ Realm 偏好编辑入口（包括本节备注与 §3.8 已读回执覆盖）SHOU
 
 控制是否向其他成员发送 `ak.receipt.read`（详见 [`discovery/read-receipts.md`](./read-receipts.md)）。MAY 设全局默认，并对特定 Realm 或 Strand / discussion track 单独重写。
 
-**Key:** `ak.read_receipt.preferences`
+**Key:** `ak.read_receipt.preference`
 
 ```json fragment
 {

@@ -162,7 +162,7 @@ def build_fixture(previous: dict) -> dict:
     agent_request_digest = "sha256:" + hashlib.sha256(agent_request_canonical.encode()).hexdigest()
     agent_proof_unsigned["request_canonical_digest"] = agent_request_digest
     agent_proof_canonical = jcs_text(agent_proof_unsigned)
-    agent_proof_unsigned["signature"] = b64u(agent_runtime_key.sign(agent_proof_canonical.encode()))
+    agent_proof_unsigned["signature"] = b64u(agent_runtime_key.sign(b"ak.agent_session_grant_request_signature.v1\n" + agent_proof_canonical.encode()))
     agent_initial_proof["request"] = agent_request_unsigned
     agent_initial_proof["runtime_public_key_b64u"] = agent_runtime_public
     agent_initial_proof["request_canonical_bytes_utf8"] = agent_request_canonical

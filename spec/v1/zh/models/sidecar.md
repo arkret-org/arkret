@@ -104,7 +104,7 @@ H 按 S、Agent、双方入群事件和 `admission_generation` 隔离已保存�
 
 主人设备须先展示完整目标名单和保护方式，再以 `ak.sidecar.audience.confirm` 签署 §6 原像、摘要与保护方式。已激活时同时绑定唯一 Genesis，明文时省略。H 逐项与当前切面比较。无人时允许独用。首次纳入 Agent、扩员、任一入会或准入世代更替、升级保护均须重新确认。待确认期间保留个人草稿，暂停新消息和新呼叫，不向新增者发提示、Welcome、历史或正文。纯减员立即生效，原确认只覆盖连续有效者。任何读者或保护变化都中止旧请求，旧草稿、排队任务和迟到输出不得自动扩大范围或重签。
 
-每份整组确认原签 expected_audience_revision，取自同一视图的 audience_state.audience_revision。H 先验原签及回执披露资格，精确重试已接纳 Event 仅返回原 StreamCommit，不再触发切换。新确认与准入变化同锁，先比较当前修订，不等返回 cas_conflict。独用确认使用 begin 推进后的修订，普通确认不因签名本身重复推进。
+每份整组确认原签 expected_audience_revision，取自同一视图的 audience_state.audience_revision。H 先验原签及回执披露资格，精确重试已接纳 Event 仅返回原 StreamCommit，不再触发切换。新确认与准入变化同锁，先比较当前修订，不等返回 failed_precondition。独用确认使用 begin 推进后的修订，普通确认不因签名本身重复推进。
 
 `ak.sidecar.permission.set` 由主人对单个完整 Agent 账号、双方项目 join EventId 与 `admission_generation` 全量替换。`expected_commit_id` 首次为 null，后续等于同世代上一次权限提交的 StreamCommitId。H 在同一事务比较并更新，冲突零写入。回复、主动发起、录音及转写许可分别默认关闭。`allowed_call_media` 的 audio、video、screen 只限定主动发起的上界，禁止发起时三项全关。接听或入会另验主人对本次 call_id 的定向邀请。动作改变不推进准入世代，也不赋予项目读写权。
 

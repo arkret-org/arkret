@@ -2450,6 +2450,12 @@ def check_composite_subject_terminal_types(
                     and component.get("kind") == "canonical_json"
                 ):
                     source = component.get("field")
+                    if kind == "ak.redaction" and source == "current.target_relation.primary_conflict_domain":
+                        # The locked RelationId lookup yields the original create domain.
+                        validate_domain = resolved_terminal_types("ak.relation.create", "payload.primary_conflict_domain")
+                        if not validate_domain[0] or validate_domain[1] != {"object"}:
+                            lint.fail(event_registry_path, f"{component_ref} missing typed Relation domain")
+                        continue
                     if source in ENVELOPE_SUBJECT_SOURCES:
                         continue
                     if not isinstance(source, str) or not source.startswith("payload."):

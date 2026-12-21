@@ -237,7 +237,7 @@ def admit(receipt, qualified, ledger):
         predecessor = commit['commit_id']
     refs = [{'event_id': event['event_id'], 'commit_id': commit['commit_id'], 'stream_ref': STREAM, 'stream_position': commit['stream_position']} for event, commit in zip(events, commits)]
     completion = {'schema': 'ak.schema.recovery_completion_attestation.v1', 'transaction_id': receipt['transaction_id'], 'account_id': receipt['account_id'], 'recovery_session_id': receipt['recovery_session_id'], 'terminal_receipt_id': receipt['receipt_id'], 'terminal_receipt_digest': digest(receipt), 'replacement_device_id': receipt['new_device_id'], 'new_device_generation': previous + 1, 'completed_at': T, 'reanchor_event_ref': refs[0], 'device_authorization_event_ref': refs[1]}
-    completion['signature_proof'] = {'verification_method': SERVICE_VM, 'signature_algorithm': 'Ed25519', 'signature': b64u(Ed25519PrivateKey.from_private_bytes(SERVICE_SEED).sign(jcs(completion)))}
+    completion['signature_proof'] = {'verification_method': SERVICE_VM, 'signature_algorithm': 'Ed25519', 'signature': b64u(Ed25519PrivateKey.from_private_bytes(SERVICE_SEED).sign(b"ak.completion_attestation_signature.v1\n" + jcs(completion)))}
     outcome = {'transaction_id': receipt['transaction_id'], 'kind': 'recovery', 'account_id': receipt['account_id'], 'created_at': T, 'recovery_receipt': copy.deepcopy(receipt), 'completion_attestation': completion}
     ledger[key] = (frozen, copy.deepcopy(outcome), commits)
     qualified.update(session_consumed=True, current_generation=previous + 1, candidate_already_authorized=True)
@@ -295,7 +295,7 @@ def issue_completion(request, completion, qualified, ledger):
     if completion['signature_proof']['verification_method'] != SERVICE_VM or completion['signature_proof']['signature_algorithm'] != 'Ed25519':
         raise ValueError('native_completion_signer')
     service = Ed25519PrivateKey.from_private_bytes(SERVICE_SEED).public_key()
-    service.verify(unb64(completion['signature_proof']['signature']), jcs({name: item for name, item in completion.items() if name != 'signature_proof'}))
+    service.verify(unb64(completion['signature_proof']['signature']), b"ak.completion_attestation_signature.v1\n" + jcs({name: item for name, item in completion.items() if name != 'signature_proof'}))
     if receipt['account_id'] != qualified['account_id'] or receipt['transaction_id'] != tx_id or digest(receipt) != request['receipt_digest'] or receipt['new_device_id'] != qualified['device_id'] or receipt['new_device_generation'] != qualified['current_generation']:
         raise ValueError('native_receipt_binding')
     if completion['account_id'] != qualified['account_id'] or completion['account_id']['station_id'] != qualified['issuer_id'] or completion['transaction_id'] != tx_id or completion['terminal_receipt_digest'] != request['receipt_digest'] or completion['replacement_device_id'] != qualified['device_id'] or completion['new_device_generation'] != qualified['current_generation']:
@@ -331,7 +331,7 @@ def check_fixture(fixture):
         service = Ed25519PrivateKey.from_private_bytes(SERVICE_SEED).public_key()
         proof = outcome['completion_attestation']['signature_proof']
         unsigned = {name: item for name, item in outcome['completion_attestation'].items() if name != 'signature_proof'}
-        service.verify(unb64(proof['signature']), jcs(unsigned))
+        service.verify(unb64(proof['signature']), b"ak.completion_attestation_signature.v1\n" + jcs(unsigned))
         native = kat['native_commits']
         if len(native) != 2:
             errors.append('native Commit pair cardinality')
@@ -387,6 +387,11 @@ def regenerate():
         ('candidate_not_previously_authorized', 'atomic_completed'), ('same_signed_receipt_response_lost', 'same_outcome'), ('changed_signature_bytes_same_transaction', 'duplicate_conflict'), ('swapped_slots', 'reject_zero_effects'), ('wrong_candidate', 'reject_zero_effects'), ('wrong_session_grant_issuer', 'reject_zero_effects'), ('stale_head_or_generation', 'reject_zero_effects'), ('policy_revoked', 'reject_zero_effects'), ('expired_before_first_acceptance', 'reject_zero_effects'), ('deactivated_completion_response_lost', 'fresh_handoff_original_closure_no_recommit'), ('new_holder_without_identity_pop', 'reject_zero_issuance')]]
     fixture['continue_cases'] = [row for row in fixture['continue_cases'] if row.get('transaction_kind') != 'recovery'] + [{'name': 'recovery_continue_is_not_a_submission_route', 'transaction_kind': 'recovery', 'expected': 'reject_without_side_effect', 'reason_code': 'failed_precondition'}]
     fixture['assertions'] = list(dict.fromkeys([text for text in fixture['assertions'] if not any(word in text.lower() for word in ['recovery', 'reanchor'])] + ['Recovery is one exact signed receipt containing two EventAdmissionSubmission slots; it has no prepare plan or outer terminal signature.', 'Recovery success atomically creates distinct consecutive Commits, device/generation/session terminal and native content-recovery fence.', 'The existing completion operation obtains the original success closure server-side and verifies a fresh accepted-device PoP for the new holder.']))
+    for group in ("schema_validation_cases", "continue_cases", "recovery_submit_cases"):
+        for index, row in enumerate(fixture[group]):
+            if "case_id" not in row:
+                prefix = "" if group == "schema_validation_cases" else group + "_"
+                fixture[group][index] = {"case_id": prefix + row["name"], **row}
     FIXTURE.write_text(json.dumps(fixture, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
 
 

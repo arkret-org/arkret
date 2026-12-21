@@ -97,31 +97,31 @@
                     "pattern": "^ak\\.presence\\.preference$"
                   },
                   {
-                    "pattern": "^ak\\.read_receipt\\.preferences$"
+                    "pattern": "^ak\\.read_receipt\\.preference$"
                   },
                   {
-                    "pattern": "^ak\\.reminders\\.v1:.+$"
+                    "pattern": "^ak\\.reminder\\..+$"
                   },
                   {
-                    "pattern": "^ak\\.scheduled_send\\.v1:.+$"
+                    "pattern": "^ak\\.scheduled_send\\..+$"
                   },
                   {
-                    "pattern": "^ak\\.snooze\\.v1:.+$"
+                    "pattern": "^ak\\.snooze\\..+$"
                   },
                   {
-                    "pattern": "^ak\\.saved\\.v1:.+:.+$"
+                    "pattern": "^ak\\.saved_item\\..+\\..+$"
                   },
                   {
-                    "pattern": "^ak\\.draft\\.v1:.+:.+:.+$"
+                    "pattern": "^ak\\.draft\\..+\\..+\\..+$"
                   },
                   {
-                    "pattern": "^ak\\.file_transfer\\.v1:.+$"
+                    "pattern": "^ak\\.file_transfer\\..+$"
                   },
                   {
-                    "pattern": "^ak\\.search\\.index_manifest\\.v1:.+$"
+                    "pattern": "^ak\\.search\\.index_manifest\\..+$"
                   },
                   {
-                    "pattern": "^ak\\.sidecar\\.view_state\\.v1:.+:.+:.+$"
+                    "pattern": "^ak\\.sidecar\\.view_state\\..+\\..+\\..+$"
                   },
                   {
                     "pattern": "^ak\\.profile\\.private_fields$"
@@ -1313,7 +1313,6 @@
             "media_source_unavailable",
             "storage_failed",
             "policy_revoked",
-            "consent_withdrawn",
             "integrity_failed"
           ]
         },
@@ -3084,7 +3083,8 @@
     "cross_object_redaction_target_ref": {
       "type": "string",
       "pattern": "^((?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|actor_profile|strand|relation|event|grant|invite|realm_invite_link|call):[A-Za-z0-9_-]{44}|ak:(policy|blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64}|did:[^\\s]+|(sha256|blake3):[0-9a-f]{64})$",
-      "description": "Cross-object ak.redaction object target. Identical to object_ref except that ak:message: is removed from the typed-object alternation: Message is the only object with a registered object-scoped redact kind, so a Message MUST enter state=redacted through ak.message.redact and MUST NOT be the target of a cross-object ak.redaction (models/common-fields.md 5.2)."
+      "description": "Cross-object ak.redaction object target. Identical to object_ref except that ak:message: is removed from the typed-object alternation: Message is the only object with a registered object-scoped redact kind, so a Message MUST enter state=redacted through ak.message.redact and MUST NOT be the target of a cross-object ak.redaction (models/common-fields.md 5.2).",
+      "maxLength": 512
     },
     "device_authorize_payload": {
       "type": "object",
@@ -4135,7 +4135,7 @@
           ],
           "description": "challenge_response only. MUST be one of the referenced gate's challenge_kinds[]."
         },
-        "challenge_id": {
+        "challenge_token": {
           "allOf": [
             {
               "$ref": "#/$defs/non_empty_string"
@@ -4188,7 +4188,7 @@
           "then": {
             "required": [
               "challenge_kind",
-              "challenge_id"
+              "challenge_token"
             ],
             "not": {
               "anyOf": [
@@ -4231,7 +4231,7 @@
                 },
                 {
                   "required": [
-                    "challenge_id"
+                    "challenge_token"
                   ]
                 }
               ]
@@ -5412,7 +5412,7 @@
         "base_group_state_event_id",
         "previous_epoch",
         "next_epoch",
-        "covers_key_access_revision",
+        "covered_key_access_revision",
         "commit_base64url",
         "governance_binding",
         "group_info_ref",
@@ -5429,7 +5429,7 @@
         "next_epoch": {
           "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal"
         },
-        "covers_key_access_revision": {
+        "covered_key_access_revision": {
           "description": "Unsigned 64-bit monotonic key-access revision covered by this Commit. It is a counter, not a digest.",
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         },
@@ -5814,7 +5814,8 @@
           "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "x-arkret-signature-domain": "ak.media.participant_binding.v1"
     },
     "patch": {
       "$ref": "patch.schema.json"
@@ -6482,7 +6483,7 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 128,
-          "description": "Reaction key. Plaintext scopes SHOULD use a single Unicode emoji cluster or registered short tag. End-to-end-encrypted scopes MUST carry the v1 keyed-HMAC routing tag here and carry the equivalent base64url tag in encrypted_payload.encryption_context.routing_context. The exact standard MLS derivation is routing_root[N] = MLS-Exporter(\"ak.reaction-routing-root-v1\", canonical_effective_scope_key_bytes(effective_scope), KDF.Nh), then ExpandWithLabel(routing_root[N], \"ak.reaction-routing-v1\", JCS({effective_scope,target_ref,routing_window}), 32), followed by HMAC-SHA256 over NFC(canonical_emoji). routing_window is derived from outer Event.created_at and does not require an hourly MLS Commit. See zh/crypto-media/encryption-and-audit.md §2.8. The canonical emoji travels only in encrypted_payload."
+          "description": "Reaction key. Plaintext scopes SHOULD use a single Unicode emoji cluster or registered short tag. End-to-end-encrypted scopes MUST carry the v1 keyed-HMAC routing tag here and carry the equivalent base64url tag in encrypted_payload.encryption_context.routing_context. The exact standard MLS derivation is routing_root[N] = MLS-Exporter(\"ak.reaction-routing-root-v1\", canonical_effective_scope_key_bytes(effective_scope), KDF.Nh), then ExpandWithLabel(routing_root[N], \"ak.reaction-routing-v1\", JCS({effective_scope,target_ref,actor_id,routing_window}), 32), followed by HMAC-SHA256 over NFC(canonical_emoji). routing_window is derived from outer Event.created_at and does not require an hourly MLS Commit. See zh/crypto-media/encryption-and-audit.md §2.8. The canonical emoji travels only in encrypted_payload."
         },
         "annotation": {
           "type": "string",
@@ -8836,8 +8837,7 @@
       "description": "Strand track key carried by Message Event payloads. In v1 Message payloads are restricted to 'discussion'; the materialized Message resolves its track through the referenced Strand and does not duplicate this payload-only field."
     },
     "verification_method": {
-      "type": "string",
-      "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$",
+      "$ref": "./common-ids.schema.json#/$defs/did_url",
       "description": "DID URL of a concrete verification method. Bare DIDs are not valid where a key binding is required."
     },
     "relation_create_object": {
@@ -9157,11 +9157,13 @@
           "$ref": "./applet-install-plan.schema.json#/$defs/effective_scope"
         },
         "actions": {
-          "allOf": [
-            {
-              "$ref": "./capability-grant.schema.json#/properties/actions"
-            }
-          ],
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^ak\\.[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+            "description": "Canonical action vocabulary. MUST be of the form ak.<segment>.<segment>... matching capabilities.md §5. Bare names without the ak. prefix are not permitted; consult capabilities.md before introducing new action names. Wildcards within a segment are not permitted in this schema; the resource selector controls scope, not action expansion."
+          },
+          "minItems": 1,
           "uniqueItems": true
         }
       },

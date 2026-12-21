@@ -51,6 +51,7 @@ def derive_routing_tag_b64u(
     target_ref: str,
     created_at_iso: str,
     raw_emoji: str,
+    actor_id: dict,
 ) -> tuple[int, str]:
     dt = datetime.fromisoformat(created_at_iso.replace("Z", "+00:00"))
     window = int(dt.timestamp() * 1000) // 3_600_000
@@ -59,6 +60,7 @@ def derive_routing_tag_b64u(
             "effective_scope": effective_scope,
             "target_ref": target_ref,
             "routing_window": window,
+            "actor_id": actor_id,
         }
     ).encode("utf-8")
     key = expand_with_label(routing_root, "ak.reaction-routing-v1", ctx, 32)
@@ -70,6 +72,7 @@ def derive_routing_tag_b64u(
 def validate_encrypted_reaction_bundle(
     *,
     event_kind: str,
+    actor_id: dict,
     created_at: str,
     effective_scope: dict,
     outer_payload: dict,
@@ -102,6 +105,7 @@ def validate_encrypted_reaction_bundle(
         outer_payload["target_ref"],
         created_at,
         decrypted_plaintext["key"],
+        actor_id,
     )
     if expected_tag != outer_payload["key"]:
         return ("reject", "routing_tag_verification_failed")
@@ -158,7 +162,7 @@ class ReactionRoutingAndPlaintextContractTest(unittest.TestCase):
             "ciphertext": "Y2lwaGVydGV4dA",
         }
 
-    def test_kdf_kat_uses_message_id_and_preserves_cross_sender_equality(self) -> None:
+    def test_kdf_kat_uses_message_id_and_binds_the_complete_actor(self) -> None:
         case = next(
             c for c in self.kdf_fixture["cases"] if c["case_id"] == "reaction_routing_hmac_nfc"
         )
@@ -171,6 +175,7 @@ class ReactionRoutingAndPlaintextContractTest(unittest.TestCase):
                 "effective_scope": inp["effective_scope"],
                 "target_ref": inp["target_ref"],
                 "routing_window": inp["routing_window"],
+                "actor_id": inp["actor_id"],
             }
         ).encode("utf-8")
         self.assertEqual(ctx_bytes.decode("utf-8"), inp["routing_context_canonical_json"])
@@ -184,7 +189,13 @@ class ReactionRoutingAndPlaintextContractTest(unittest.TestCase):
                 hmac.new(derived_key, nfc, hashlib.sha256).hexdigest(),
                 exp["tags_hex"][idx],
             )
-        self.assertEqual(exp["cross_sender_equality"]["tag_hex_for_both"], exp["tags_hex"][2])
+        second = exp["cross_sender_isolation"]
+        context = json.loads(ctx_bytes)
+        context["actor_id"] = second["other_actor_id"]
+        other_key = expand_with_label(root, inp["expand_with_label"], canonical_json(context).encode(), 32)
+        tag = hmac.new(other_key, bytes.fromhex(inp["emoji_cases"][2]["nfc_utf8_hex"]), hashlib.sha256).hexdigest()
+        self.assertEqual(tag, second["other_tag_hex"])
+        self.assertNotEqual(tag, exp["tags_hex"][2])
 
     def test_outer_payload_envelope_and_decrypted_plaintext_end_to_end(self) -> None:
         scope = {
@@ -195,7 +206,8 @@ class ReactionRoutingAndPlaintextContractTest(unittest.TestCase):
         other_msg = "ak:message:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
         root = bytes.fromhex("d499f8c5c470770810b6e7f9448b372c355e9e0230db3e7613757d1d3cbfb572")
         created_at = "2026-09-20T16:15:00.000Z"
-        _, tag = derive_routing_tag_b64u(root, scope, target_msg, created_at, "👍🏽")
+        actor = next(c for c in self.kdf_fixture["cases"] if c["case_id"] == "reaction_routing_hmac_nfc")["input"]["actor_id"]
+        _, tag = derive_routing_tag_b64u(root, scope, target_msg, created_at, "👍🏽", actor)
 
         outer_add = {
             "target_ref": target_msg,
@@ -205,6 +217,7 @@ class ReactionRoutingAndPlaintextContractTest(unittest.TestCase):
         plaintext_add = {"key": "👍🏽", "annotation": "ship it"}
         self.assertEqual(
             validate_encrypted_reaction_bundle(
+                actor_id=actor,
                 event_kind="ak.reaction.add",
                 created_at=created_at,
                 effective_scope=scope,
@@ -225,6 +238,7 @@ class ReactionRoutingAndPlaintextContractTest(unittest.TestCase):
         ] = "ak:event:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix"
         self.assertEqual(
             validate_encrypted_reaction_bundle(
+                actor_id=actor,
                 event_kind="ak.reaction.add",
                 created_at=created_at,
                 effective_scope=scope,
@@ -243,6 +257,7 @@ class ReactionRoutingAndPlaintextContractTest(unittest.TestCase):
         del missing_routing["encrypted_payload"]["encryption_context"]["routing_context"]
         self.assertEqual(
             validate_encrypted_reaction_bundle(
+                actor_id=actor,
                 event_kind="ak.reaction.add",
                 created_at=created_at,
                 effective_scope=scope,
@@ -263,6 +278,7 @@ class ReactionRoutingAndPlaintextContractTest(unittest.TestCase):
         ] = other_msg
         self.assertEqual(
             validate_encrypted_reaction_bundle(
+                actor_id=actor,
                 event_kind="ak.reaction.add",
                 created_at=created_at,
                 effective_scope=scope,
@@ -279,6 +295,7 @@ class ReactionRoutingAndPlaintextContractTest(unittest.TestCase):
         # Wrong hour window or wrong tag fails receiver tag verification.
         self.assertEqual(
             validate_encrypted_reaction_bundle(
+                actor_id=actor,
                 event_kind="ak.reaction.add",
                 created_at="2026-09-20T17:15:00.000Z",
                 effective_scope=scope,
@@ -298,6 +315,7 @@ class ReactionRoutingAndPlaintextContractTest(unittest.TestCase):
         ] = "Z" * 43
         self.assertEqual(
             validate_encrypted_reaction_bundle(
+                actor_id=actor,
                 event_kind="ak.reaction.add",
                 created_at=created_at,
                 effective_scope=scope,
@@ -320,6 +338,7 @@ class ReactionRoutingAndPlaintextContractTest(unittest.TestCase):
         }
         self.assertEqual(
             validate_encrypted_reaction_bundle(
+                actor_id=actor,
                 event_kind="ak.reaction.add",
                 created_at=created_at,
                 effective_scope=scope,
@@ -334,6 +353,7 @@ class ReactionRoutingAndPlaintextContractTest(unittest.TestCase):
         )
         self.assertEqual(
             validate_encrypted_reaction_bundle(
+                actor_id=actor,
                 event_kind="ak.reaction.remove",
                 created_at=created_at,
                 effective_scope=scope,
@@ -362,6 +382,7 @@ class ReactionRoutingAndPlaintextContractTest(unittest.TestCase):
         }
         self.assertEqual(
             validate_encrypted_reaction_bundle(
+                actor_id=actor,
                 event_kind="ak.reaction.remove",
                 created_at="2026-09-20T19:00:00.000Z",
                 effective_scope=scope,
@@ -376,6 +397,7 @@ class ReactionRoutingAndPlaintextContractTest(unittest.TestCase):
         )
         self.assertEqual(
             validate_encrypted_reaction_bundle(
+                actor_id=actor,
                 event_kind="ak.reaction.add",
                 created_at=created_at,
                 effective_scope=scope,

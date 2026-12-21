@@ -311,6 +311,15 @@
         },
         "content_intent": {
           "$ref": "#/$defs/owned_agent_content_intent"
+        },
+        "snapshot_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_snapshot_id"
+        },
+        "cursor": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
+        },
+        "governance_generation": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
         }
       },
       "additionalProperties": false,
@@ -319,7 +328,42 @@
           "history_stream_ref",
           "content_intent"
         ]
-      }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "snapshot_id",
+            "cursor",
+            "governance_generation"
+          ],
+          "not": {
+            "required": [
+              "content_intent"
+            ]
+          }
+        },
+        {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "snapshot_id"
+                ]
+              },
+              {
+                "required": [
+                  "cursor"
+                ]
+              },
+              {
+                "required": [
+                  "governance_generation"
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     "peer_bootstrap_response_body": {
       "type": "object",
@@ -338,7 +382,7 @@
           "description": "Original durable producer fact for authority_bundle.genesis_event only. Required exactly when its original genesis_commit carries producer_signer_fact_digest; the digest and original Event signature must verify. This member-only bootstrap disclosure does not extend ordinary stream floors or public authority bundles."
         },
         "snapshot": {
-          "$ref": "./realm-state-snapshot.schema.json"
+          "$ref": "./realm-state-snapshot.schema.json#/$defs/signed_snapshot_first_response_body"
         },
         "content_intent": {
           "$ref": "#/$defs/owned_agent_content_intent"
@@ -348,6 +392,9 @@
         },
         "scope_details": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/SessionGrantScope"
+        },
+        "snapshot_page": {
+          "$ref": "./realm-state-snapshot.schema.json#/$defs/snapshot_page"
         }
       },
       "additionalProperties": false,
@@ -411,6 +458,11 @@
                 "required": [
                   "scope_details"
                 ]
+              },
+              {
+                "required": [
+                  "snapshot_page"
+                ]
               }
             ]
           }
@@ -436,6 +488,51 @@
               {
                 "required": [
                   "producer_signer_fact"
+                ]
+              },
+              {
+                "required": [
+                  "snapshot_page"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "request_id",
+            "snapshot_page"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "authority_bundle"
+                ]
+              },
+              {
+                "required": [
+                  "producer_signer_fact"
+                ]
+              },
+              {
+                "required": [
+                  "snapshot"
+                ]
+              },
+              {
+                "required": [
+                  "content_intent"
+                ]
+              },
+              {
+                "required": [
+                  "membership_commit_id"
+                ]
+              },
+              {
+                "required": [
+                  "scope_details"
                 ]
               }
             ]

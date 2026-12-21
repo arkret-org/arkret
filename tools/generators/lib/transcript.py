@@ -73,6 +73,8 @@ def preimage(descriptor, carrier, context):
         if len(raw_sig) != 64 or base64.urlsafe_b64encode(raw_sig).decode("ascii").rstrip("=") != encoded:
             raise ValueError("expected a canonical 64-byte Ed25519 signature")
         return canonical(project(descriptor, carrier, context))
+    if descriptor["preimage_encoding"] == "nul_prefixed_jcs":
+        return descriptor["domain"].encode("ascii") + bytes([0]) + canonical(project(descriptor, carrier, context))
     if descriptor["preimage_encoding"] != "domain_prefixed_jcs":
         raise ValueError("unsupported encoding")
     return (descriptor["domain"] + "\n").encode() + canonical(project(descriptor, carrier, context))
@@ -91,6 +93,14 @@ def context_preimage(row, carrier, index=0):
             or row["signature_algorithm"] != "Ed25519"):
         raise ValueError("wrong object proof profile")
     domain = row["context"]
+    if domain in {"ak.realm_invite_link.accept_proof.v1", "ak.realm_invite_link.preview_proof.v1"}:
+        if index or set(carrier) != set(row["binding_fields"]):
+            raise ValueError("invalid invite proof binding")
+        expected = next(x["source"].removeprefix("constant ") for x in row["injected_fields"]
+                        if x["field"] == "audience")
+        if carrier["audience"] != expected:
+            raise ValueError("wrong invite audience")
+        return (domain + chr(10)).encode() + canonical(carrier)
     if domain in {"ak.account_erasure_recover_proof.v1", "ak.agent_action_request_attestation.v1"}:
         fields = row["binding_fields"]
         excluded = {"signature"}

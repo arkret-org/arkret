@@ -256,7 +256,7 @@
       ]
     },
     {
-      "key_pattern": "ak.read_receipt.preferences",
+      "key_pattern": "ak.read_receipt.preference",
       "status": "active",
       "scope": "principal_private_preference",
       "storage": "encrypted_account_data",
@@ -279,7 +279,7 @@
       "encrypted_value_schema": "schemas/account-preferences.schema.json#/$defs/read_receipt_preferences"
     },
     {
-      "key_pattern": "ak.reminders.v1:<id>",
+      "key_pattern": "ak.reminder.<id>",
       "status": "active",
       "scope": "principal_private_productivity_state",
       "storage": "encrypted_account_data",
@@ -301,7 +301,7 @@
       "encrypted_value_schema": "schemas/personal-productivity.schema.json#/$defs/reminder"
     },
     {
-      "key_pattern": "ak.scheduled_send.v1:<scheduled_send_id>",
+      "key_pattern": "ak.scheduled_send.<scheduled_send_id>",
       "status": "active",
       "scope": "principal_private_productivity_state",
       "storage": "encrypted_account_data",
@@ -323,7 +323,7 @@
       "encrypted_value_schema": "schemas/personal-productivity.schema.json#/$defs/scheduled_send"
     },
     {
-      "key_pattern": "ak.snooze.v1:<target_key>",
+      "key_pattern": "ak.snooze.<target_key>",
       "status": "active",
       "scope": "principal_private_productivity_state",
       "storage": "encrypted_account_data",
@@ -345,7 +345,7 @@
       "encrypted_value_schema": "schemas/personal-productivity.schema.json#/$defs/snooze"
     },
     {
-      "key_pattern": "ak.saved.v1:<collection_key>:<target_key>",
+      "key_pattern": "ak.saved_item.<collection_key>.<target_key>",
       "status": "active",
       "scope": "principal_private_productivity_state",
       "storage": "encrypted_account_data",
@@ -367,7 +367,7 @@
       "encrypted_value_schema": "schemas/personal-productivity.schema.json#/$defs/saved_item"
     },
     {
-      "key_pattern": "ak.draft.v1:<kind>:<target_key>:<slot_key>",
+      "key_pattern": "ak.draft.<kind>.<target_key>.<slot_key>",
       "status": "active",
       "scope": "principal_private_draft_state",
       "storage": "encrypted_account_data",
@@ -389,7 +389,7 @@
       "encrypted_value_schema": "schemas/draft-sync.schema.json"
     },
     {
-      "key_pattern": "ak.file_transfer.v1:<transfer_key>",
+      "key_pattern": "ak.file_transfer.<transfer_key>",
       "status": "active",
       "scope": "principal_private_file_transfer_state",
       "storage": "encrypted_account_data",
@@ -410,7 +410,7 @@
       "encrypted_value_schema": "schemas/file-transfer.schema.json"
     },
     {
-      "key_pattern": "ak.search.index_manifest.v1:<scope_key>",
+      "key_pattern": "ak.search.index_manifest.<scope_key>",
       "status": "active",
       "scope": "principal_private_search_state",
       "storage": "encrypted_account_data",
@@ -432,7 +432,7 @@
       "encrypted_value_schema": "schemas/search-service.schema.json#/$defs/encrypted_index_manifest"
     },
     {
-      "key_pattern": "ak.sidecar.view_state.v1:<controller_account_key>:<target_realm_id>:<target_strand_id>",
+      "key_pattern": "ak.sidecar.view_state.<controller_account_key>.<target_realm_id>.<target_strand_id>",
       "status": "active",
       "scope": "controller_private_preference",
       "storage": "encrypted_account_data",

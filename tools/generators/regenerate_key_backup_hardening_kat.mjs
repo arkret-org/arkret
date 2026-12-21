@@ -75,14 +75,14 @@ if (canonical(contents) !== canonical(vector.plaintext.secret_entries.map(({ ite
 }
 const envelopeUnsigned = structuredClone(envelope);
 delete envelopeUnsigned.signature_proof.signature;
-envelope.signature_proof.signature = b64u(sign(null, Buffer.from(canonical(envelopeUnsigned)), privateKey));
+envelope.signature_proof.signature = b64u(sign(null, Buffer.from('ak.key_backup_signature.v1\n' + canonical(envelopeUnsigned)), privateKey));
 vector.envelope = envelope;
 vector.session.requesting_device_public_key_did = did;
 vector.proof.ciphertext_digest = digest;
 vector.proof.signature_proof.verification_method = did + '#' + multikey;
 const proofUnsigned = structuredClone(vector.proof);
 delete proofUnsigned.signature_proof.signature;
-vector.proof.signature_proof.signature = b64u(sign(null, Buffer.from(canonical(proofUnsigned)), privateKey));
+vector.proof.signature_proof.signature = b64u(sign(null, Buffer.from('ak.key_backup_unlock_proof_signature.v1\n' + canonical(proofUnsigned)), privateKey));
 vector.test_key = {
   algorithm: 'Ed25519', private_key_seed: b64u(seed), public_key: b64u(publicBytes),
   note: 'Public offline conformance key registered in test-material-registry.json; live authorization MUST reject it as test_signing_material_denied.'
@@ -112,7 +112,7 @@ if (open(aad, combined) !== plaintext) throw Error('AEAD positive control failed
 for (const [changedAad, changedBytes] of [[aad + ' ', combined], [aad, Buffer.concat([Buffer.from([combined[0] ^ 1]), combined.subarray(1)])]]) {
   try { open(changedAad, changedBytes); throw Error('AEAD mutation accepted'); } catch (e) { if (e.message === 'AEAD mutation accepted') throw e; }
 }
-for (const [payload, signature] of [[canonical(envelopeUnsigned), envelope.signature_proof.signature], [canonical(proofUnsigned), vector.proof.signature_proof.signature]]) {
+for (const [payload, signature] of [['ak.key_backup_signature.v1\n' + canonical(envelopeUnsigned), envelope.signature_proof.signature], ['ak.key_backup_unlock_proof_signature.v1\n' + canonical(proofUnsigned), vector.proof.signature_proof.signature]]) {
   if (!verify(null, Buffer.from(payload), publicKey, Buffer.from(signature, 'base64url'))) throw Error('Ed25519 positive control failed');
   if (verify(null, Buffer.from(payload + ' '), publicKey, Buffer.from(signature, 'base64url'))) throw Error('Ed25519 mutation accepted');
 }
@@ -158,7 +158,7 @@ const device3Id = 'ak:device:0196419b-0000-7000-8000-000000000003';
 const recoveryServiceId = 'ak:did_core:web:recovery-service.example';
 
 const challengeRecord = {
-  challenge_id: 'delchal_0196419b000070008000000000000400',
+  challenge_token: 'delchal_0196419b000070008000000000000400',
   challenge: b64u(Buffer.alloc(32, 0x05)),
   operation: 'ak.self.keys.backup.command.erase.v1',
   account_id: accountId,
@@ -202,7 +202,7 @@ function buildDeleteTranscript(authorityBranch, overrides = {}) {
     series_pointer_revision: challengeRecord.series_pointer_revision,
     series_tail_mutation_revision: challengeRecord.series_tail_mutation_revision,
     reason: overrides.reason !== undefined ? overrides.reason : deleteReason,
-    challenge_id: challengeRecord.challenge_id,
+    challenge_token: challengeRecord.challenge_token,
     challenge: challengeRecord.challenge,
     audience: challengeRecord.audience,
     service_id: challengeRecord.service_id,
@@ -333,7 +333,7 @@ Object.assign(deleteVector, {
       binding_jcs: ruSigned.bindingJcs,
       request_body: {
         request_id: challengeRecord.request_id,
-        challenge_id: challengeRecord.challenge_id,
+        challenge_token: challengeRecord.challenge_token,
         reason: deleteReason,
         proof: {
           kind: 'recovery_unlock',
@@ -350,7 +350,7 @@ Object.assign(deleteVector, {
       member_binding_jcs: [dqSigned1.bindingJcs, dqSigned2.bindingJcs],
       request_body: {
         request_id: challengeRecord.request_id,
-        challenge_id: challengeRecord.challenge_id,
+        challenge_token: challengeRecord.challenge_token,
         reason: deleteReason,
         proof: {
           kind: 'device_quorum',
@@ -371,7 +371,7 @@ Object.assign(deleteVector, {
       binding_jcs: drSigned.bindingJcs,
       request_body: {
         request_id: challengeRecord.request_id,
-        challenge_id: challengeRecord.challenge_id,
+        challenge_token: challengeRecord.challenge_token,
         reason: deleteReason,
         proof: {
           kind: 'did_root',
@@ -395,7 +395,7 @@ Object.assign(deleteVector, {
       recovery_service_binding_jcs: trsServiceSigned.bindingJcs,
       request_body: {
         request_id: challengeRecord.request_id,
-        challenge_id: challengeRecord.challenge_id,
+        challenge_token: challengeRecord.challenge_token,
         reason: deleteReason,
         proof: {
           kind: 'trusted_recovery_service',

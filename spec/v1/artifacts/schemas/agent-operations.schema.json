@@ -665,7 +665,8 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/agent_projection"
-          }
+          },
+          "maxItems": 200
         },
         "next_cursor": {
           "$ref": "./common-ids.schema.json#/$defs/cursor"
@@ -1684,7 +1685,8 @@
               }
             },
             "additionalProperties": false
-          }
+          },
+          "maxItems": 200
         },
         "subscribe_after_cursor": {
           "$ref": "./common-ids.schema.json#/$defs/cursor"

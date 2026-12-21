@@ -62,10 +62,6 @@
       "reason": "service is the complete generic protocol role"
     },
     {
-      "field": "service_ids",
-      "reason": "plural of the complete generic service role"
-    },
-    {
       "field": "allowed_service_ids",
       "reason": "allowed qualifies the complete generic service role"
     },
@@ -78,14 +74,6 @@
       "reason": "service is the complete generic classified role"
     },
     {
-      "field": "service_kinds",
-      "reason": "plural of the complete generic classified service role"
-    },
-    {
-      "field": "media_service_kind",
-      "reason": "media_service is a registered composite protocol role"
-    },
-    {
       "field": "recovery_service_audience",
       "role_stem": "recovery_service_audience",
       "reason": "The trusted recovery service is the complete protocol role. Its signed audience selects a policy entry and is not a service identifier."
@@ -93,19 +81,9 @@
   ],
   "registered_service_qualified_fields": [
     {
-      "field": "service",
-      "role_stem": "service",
-      "reason": "complete generic service object role"
-    },
-    {
       "field": "services",
       "role_stem": "service",
       "reason": "plural complete generic service object role"
-    },
-    {
-      "field": "service_acceptance_ref",
-      "role_stem": "service_acceptance",
-      "reason": "reference to the registered service_acceptance protocol event role"
     },
     {
       "field": "service_binding",
@@ -113,19 +91,9 @@
       "reason": "complete registered federation service-binding object role"
     },
     {
-      "field": "service_binding_ref",
-      "role_stem": "service_binding",
-      "reason": "reference to the registered federation service-binding role"
-    },
-    {
       "field": "service_did_document",
       "role_stem": "service_did_document",
       "reason": "complete DID Document projected for the registered generic service role"
-    },
-    {
-      "field": "service_proof",
-      "role_stem": "service_proof",
-      "reason": "complete registered service-authentication proof role"
     },
     {
       "field": "service_resolution",
@@ -138,49 +106,9 @@
       "reason": "registered scope carried by the generic service role"
     },
     {
-      "field": "applet_service_signer_evidence",
-      "role_stem": "applet_service_signer_evidence",
-      "reason": "applet_service is the registered external producer role and the field carries its complete signer-evidence closure"
-    },
-    {
-      "field": "service_signer_evidence",
-      "role_stem": "service_signer_evidence",
-      "reason": "complete registered signer-evidence role for a service"
-    },
-    {
       "field": "media_service_decryption_allowed",
       "role_stem": "media_service",
       "reason": "media_service is the registered E2EE media-processing protocol role"
-    },
-    {
-      "field": "release_service_binding_ref",
-      "role_stem": "release_service",
-      "reason": "release_service is the registered audited-history key release authority role"
-    },
-    {
-      "field": "release_service_resolution_digest",
-      "role_stem": "release_service",
-      "reason": "digest binds the registered release_service resolution record"
-    },
-    {
-      "field": "release_service_resolution_ref",
-      "role_stem": "release_service",
-      "reason": "reference resolves the registered release_service authority"
-    },
-    {
-      "field": "release_service_route_digest",
-      "role_stem": "release_service",
-      "reason": "digest binds the registered release_service route"
-    },
-    {
-      "field": "release_service_signer_evidence_digest",
-      "role_stem": "release_service",
-      "reason": "digest binds signer evidence for the registered release_service authority"
-    },
-    {
-      "field": "release_service_signer_evidence_ref",
-      "role_stem": "release_service",
-      "reason": "reference names signer evidence for the registered release_service authority"
     },
     {
       "field": "new_service_signature",
@@ -872,6 +800,399 @@
         "did"
       ],
       "reason": "Closed timeline context union of registered Arkret object references and a bare DID; the complete reference is not a DID-only field."
+    },
+    {
+      "file": "account-data-operations.schema.json",
+      "pointer": "/$defs/station_cas_entry_dismiss_request_body/properties/dismiss_entry_key",
+      "terminal_categories": [
+        "typed_object_id"
+      ],
+      "reason": "Station CAS dismiss selector is a key-specific union of quarantine digest and InviteId. This occurrence admits the InviteId branch."
+    },
+    {
+      "file": "account-data-operations.schema.json",
+      "pointer": "/$defs/station_cas_entry_dismiss_request_body/allOf/0/else/properties/dismiss_entry_key",
+      "terminal_categories": [
+        "typed_object_id"
+      ],
+      "reason": "Station CAS dismiss selector is a key-specific union of quarantine digest and InviteId. This occurrence admits the InviteId branch."
+    },
+    {
+      "file": "account-subscribe-frame.schema.json",
+      "pointer": "/$defs/station_cas_account_data_removal/properties/dismiss_entry_key",
+      "terminal_categories": [
+        "typed_object_id"
+      ],
+      "reason": "Station CAS dismiss selector is a key-specific union of quarantine digest and InviteId. This occurrence admits the InviteId branch."
     }
-  ]
+  ],
+  "reviewed_field_scopes": {
+    "account_authority_base_url": [
+      "agent-operations.schema.json#/$defs/agent_provision_response_body/properties/account_authority_base_url",
+      "agent-operations.schema.json#/$defs/agent_runtime_connection_config/properties/account_authority_base_url",
+      "agent-operations.schema.json#/$defs/agent_runtime_target_config/properties/account_authority_base_url"
+    ],
+    "allowed_service_ids": [
+      "search-service.schema.json#/$defs/search_policy/properties/allowed_service_ids"
+    ],
+    "authorized_by": [
+      "current-state.schema.json#/$defs/device_authorization_value/allOf/0/then/properties/authorized_by",
+      "current-state.schema.json#/$defs/device_authorization_value/allOf/1/then/properties/authorized_by",
+      "current-state.schema.json#/$defs/device_authorization_value/allOf/2/then/properties/authorized_by",
+      "current-state.schema.json#/$defs/device_authorization_value/allOf/3/then/properties/authorized_by",
+      "current-state.schema.json#/$defs/device_authorization_value/properties/authorized_by",
+      "current-state.schema.json#/$defs/realm_actor_device_authorization_value/allOf/0/then/properties/authorized_by",
+      "current-state.schema.json#/$defs/realm_actor_device_authorization_value/properties/authorized_by",
+      "event-payload.schema.json#/$defs/device_authorize_payload/allOf/0/then/properties/authorized_by",
+      "event-payload.schema.json#/$defs/device_authorize_payload/allOf/1/then/properties/authorized_by",
+      "event-payload.schema.json#/$defs/device_authorize_payload/allOf/2/then/properties/authorized_by",
+      "event-payload.schema.json#/$defs/device_authorize_payload/allOf/3/then/properties/authorized_by",
+      "event-payload.schema.json#/$defs/device_authorize_payload/allOf/4/then/properties/authorized_by",
+      "event-payload.schema.json#/$defs/device_authorize_payload/properties/authorized_by",
+      "event-payload.schema.json#/$defs/device_authorize_possession_core/properties/authorized_by",
+      "event-payload.schema.json#/$defs/device_authorize_realm_actor_possession_transcript/properties/authorized_by"
+    ],
+    "base_url": [
+      "applet-install-plan.schema.json#/$defs/planned_registration_projection/properties/base_url",
+      "applet-package.schema.json#/properties/base_url",
+      "applet-registration-epoch-transcript.schema.json#/$defs/derived_registration/properties/base_url",
+      "current-state.schema.json#/$defs/applet_registration_state_value/properties/base_url",
+      "event-payload.schema.json#/$defs/applet_registration_payload/properties/base_url",
+      "identity-resolution.schema.json#/$defs/service_route_projection/properties/base_url",
+      "mimi-interop.schema.json#/$defs/provider_directory/properties/mimi/properties/base_url",
+      "service-describe.schema.json#/$defs/transport_binding_http_json/properties/base_url",
+      "service-describe.schema.json#/$defs/transport_binding_tus/properties/base_url",
+      "service-describe.schema.json#/$defs/transport_binding_websocket/properties/base_url"
+    ],
+    "canonical_target_uri": [
+      "service-operation-dtos.schema.json#/$defs/AgentSessionGrantRequestBody/properties/proof/properties/canonical_target_uri"
+    ],
+    "connect_url": [
+      "event-payload.schema.json#/$defs/media_service_focus/properties/connect_url",
+      "service-operation-dtos.schema.json#/$defs/CallMediaTokenExchangeResponseBody/properties/connect_url"
+    ],
+    "controller_account_id": [
+      "agent-membership-cascade.schema.json#/$defs/agent_cleanup_record/properties/controller_account_id",
+      "agent-membership-cascade.schema.json#/$defs/agent_controller_membership_binding/properties/controller_account_id",
+      "agent-operations.schema.json#/$defs/agent_issuer_view/properties/controller_account_id",
+      "agent-operations.schema.json#/$defs/agent_provision_response_body/properties/controller_account_id",
+      "agent-operations.schema.json#/$defs/agent_runtime_connection_config/properties/controller_account_id",
+      "agent-operations.schema.json#/$defs/agent_runtime_key_claim/properties/controller_account_id",
+      "agent-operations.schema.json#/$defs/agent_runtime_target_config/properties/controller_account_id",
+      "agent-operations.schema.json#/$defs/home_request_descriptor_attestation/properties/controller_account_id",
+      "agent-operations.schema.json#/$defs/key_state/properties/controller_account_id",
+      "agent-operations.schema.json#/$defs/sidecar_participant_authority_preimage/properties/controller_account_id",
+      "capability-grant.schema.json#/$defs/owned_agent_authority_ref/properties/controller_account_id",
+      "contact-operations.schema.json#/$defs/contact_agent_projection/properties/controller_account_id",
+      "contact-operations.schema.json#/$defs/contact_peer/oneOf/1/properties/controller_account_id",
+      "current-state.schema.json#/$defs/agent_interaction_value/properties/controller_account_id",
+      "current-state.schema.json#/$defs/sidecar_state_value/properties/controller_account_id",
+      "event-payload.schema.json#/$defs/agent_action_request_payload/properties/controller_account_id",
+      "policy.schema.json#/$defs/agent_target/oneOf/1/properties/controller_account_id",
+      "realm-join-intake.schema.json#/$defs/owned_agent_content_intent/properties/controller_account_id",
+      "sidecar-exchange-projection.schema.json#/properties/controller_account_id",
+      "sidecar-view-state.schema.json#/properties/controller_account_id",
+      "sidecar.schema.json#/properties/controller_account_id",
+      "signal-stream-frame.schema.json#/$defs/agent_product_authority/properties/controller_account_id"
+    ],
+    "controller_actor_id": [
+      "current-state.schema.json#/$defs/current_agent_action_request_decision/properties/selector/properties/controller_actor_id",
+      "current-state.schema.json#/$defs/realm_authority_root_value/properties/controller_actor_id",
+      "event-payload.schema.json#/$defs/realm_owner_transfer_payload/properties/patch/properties/controller_actor_id",
+      "exact-current-state-read.schema.json#/$defs/exact_current_state_present/properties/attribution/oneOf/3/properties/controller_actor_id"
+    ],
+    "controller_principal_id": [
+      "agent-authority-evidence.schema.json#/$defs/agent_key_authorization/properties/controller_principal_id",
+      "agent-provision.schema.json#/properties/controller_principal_id",
+      "agent-requested-scope-disclosure.schema.json#/properties/controller_principal_id",
+      "applet-install-plan.schema.json#/$defs/planned_registration_projection/properties/controller_principal_id",
+      "applet-package.schema.json#/properties/controller_principal_id",
+      "applet-registration-epoch-transcript.schema.json#/$defs/derived_registration/properties/controller_principal_id",
+      "current-state.schema.json#/$defs/agent_provisioning_value/properties/controller_principal_id",
+      "current-state.schema.json#/$defs/applet_registration_state_value/properties/controller_principal_id",
+      "current-state.schema.json#/$defs/current_agent_selector_claim/properties/selector/properties/controller_principal_id",
+      "event-payload.schema.json#/$defs/applet_registration_payload/properties/controller_principal_id",
+      "service-operation-dtos.schema.json#/$defs/SessionGrantScope/properties/controller_principal_id"
+    ],
+    "created_by": [
+      "blob.schema.json#/properties/created_by",
+      "current-state.schema.json#/$defs/policy_state_value/properties/created_by",
+      "current-state.schema.json#/$defs/relation_state_value/properties/created_by",
+      "current-state.schema.json#/$defs/space_state_value/properties/created_by",
+      "current-state.schema.json#/$defs/strand_state_value/properties/created_by",
+      "message.schema.json#/properties/created_by",
+      "policy.schema.json#/properties/created_by",
+      "realm.schema.json#/properties/created_by",
+      "relation.schema.json#/properties/created_by",
+      "service-operation-dtos.schema.json#/$defs/SpaceView/properties/created_by",
+      "service-operation-dtos.schema.json#/$defs/StrandView/properties/created_by",
+      "space.schema.json#/properties/created_by",
+      "strand.schema.json#/properties/created_by"
+    ],
+    "endpoint_url": [
+      "realm-join-candidate.schema.json#/properties/endpoint_url"
+    ],
+    "executed_by": [
+      "event-envelope.schema.json#/allOf/152/then/properties/executed_by",
+      "event-envelope.schema.json#/allOf/21/then/allOf/0/then/anyOf/1/properties/executed_by",
+      "event-envelope.schema.json#/properties/executed_by",
+      "event-payload.schema.json#/$defs/realm_organization_payload/properties/authorization/properties/executed_by",
+      "grant-constraint.schema.json#/properties/executed_by"
+    ],
+    "gate_account_base_url": [
+      "service-describe.schema.json#/$defs/account_authority/properties/gate_account_base_url"
+    ],
+    "gate_audience_uri": [
+      "device-pairing.schema.json#/$defs/device_pairing_bootstrap/properties/gate_audience_uri",
+      "device-pairing.schema.json#/$defs/device_pairing_create_response_body/properties/gate_audience_uri",
+      "device-pairing.schema.json#/$defs/device_pairing_target_proof/properties/gate_audience_uri",
+      "device-pairing.schema.json#/$defs/pairing_proof_context/properties/gate_audience_uri"
+    ],
+    "generated_by": [
+      "media-metadata.schema.json#/properties/thumbnails/items/properties/generated_by",
+      "message.schema.json#/$defs/encrypted_thumbnail/properties/generated_by"
+    ],
+    "geo_uri": [
+      "calendar-event.schema.json#/$defs/calendar_location/properties/geo_uri"
+    ],
+    "health_url": [
+      "event-payload.schema.json#/$defs/media_service_focus/properties/health_url"
+    ],
+    "holder_account_id": [
+      "call-invitation-operations.schema.json#/$defs/invitation_envelope/properties/holder_account_id",
+      "consent-operations.schema.json#/$defs/consent_current_read_request_body/properties/holder_account_id",
+      "consent-operations.schema.json#/$defs/consent_request_request_body/properties/holder_account_id",
+      "consent-operations.schema.json#/$defs/peer_consent_request_body/properties/holder_account_id",
+      "consent-private-operations.schema.json#/$defs/effects_publish_request_body/properties/holder_account_id",
+      "consent-private-operations.schema.json#/$defs/proxy_request_body/properties/holder_account_id",
+      "mimi-operations.schema.json#/$defs/mimi_request_consent_request_body/properties/holder_account_id"
+    ],
+    "ice_configuration_url": [
+      "event-payload.schema.json#/$defs/realm_media_service_payload/properties/value/properties/ice_configuration_url"
+    ],
+    "issuer_uri": [
+      "account-operations.schema.json#/$defs/account_handoff_authentication_proof/properties/issuer_uri",
+      "service-describe.schema.json#/$defs/authentication_method/properties/issuer_uri"
+    ],
+    "media_service_decryption_allowed": [
+      "event-payload.schema.json#/$defs/realm_policy_bundle_payload/properties/media_service_decryption_allowed"
+    ],
+    "media_service_id": [
+      "call-recording-artifact.schema.json#/$defs/recording_encryption/properties/context/oneOf/0/properties/media_service_id",
+      "call-transcript-artifact.schema.json#/$defs/transcript_encryption/properties/context/oneOf/0/properties/media_service_id"
+    ],
+    "mimi_room_uri": [
+      "current-state.schema.json#/$defs/current_mimi_room_binding/properties/selector/properties/mimi_room_uri",
+      "event-payload.schema.json#/$defs/mimi_room_binding_payload/properties/mimi_room_uri",
+      "mimi-interop.schema.json#/$defs/content_mapping_receipt/properties/mimi_room_uri",
+      "mimi-interop.schema.json#/$defs/room_binding/properties/payload/properties/mimi_room_uri",
+      "mimi-operations.schema.json#/$defs/mimi_notify_request_body/properties/routing/properties/mimi_room_uri"
+    ],
+    "mimi_uri": [
+      "mimi-operations.schema.json#/$defs/mimi_identifier_query_response_body/properties/matches/items/properties/mimi_uri"
+    ],
+    "new_service_signature": [
+      "realm-actor.schema.json#/$defs/manager_change_payload/properties/new_service_signature"
+    ],
+    "openid_configuration_url": [
+      "service-describe.schema.json#/$defs/authentication_method/properties/openid_configuration_url"
+    ],
+    "produced_by": [
+      "blob-operations.schema.json#/$defs/capture_blob_upload_request_body/properties/artifact/properties/produced_by",
+      "call-recording-artifact.schema.json#/allOf/0/if/properties/produced_by",
+      "call-recording-artifact.schema.json#/properties/produced_by",
+      "call-transcript-artifact.schema.json#/allOf/0/if/properties/produced_by",
+      "call-transcript-artifact.schema.json#/properties/produced_by",
+      "event-envelope.schema.json#/allOf/21/then/allOf/0/then/allOf/0/if/properties/payload/anyOf/0/properties/recording_transition/properties/capture_metadata/properties/artifact/properties/produced_by",
+      "event-envelope.schema.json#/allOf/21/then/allOf/0/then/allOf/0/if/properties/payload/anyOf/1/properties/transcript_transition/properties/capture_metadata/properties/artifact/properties/produced_by",
+      "event-envelope.schema.json#/allOf/21/then/allOf/0/then/anyOf/2/properties/payload/not/anyOf/0/properties/recording_transition/properties/capture_metadata/properties/artifact/properties/produced_by",
+      "event-envelope.schema.json#/allOf/21/then/allOf/0/then/anyOf/2/properties/payload/not/anyOf/1/properties/transcript_transition/properties/capture_metadata/properties/artifact/properties/produced_by"
+    ],
+    "provider_uri": [
+      "service-describe.schema.json#/$defs/authentication_method/properties/provider_uri"
+    ],
+    "public_base_url": [
+      "service-identity-bundle.schema.json#/properties/identity/properties/identity/properties/provider/properties/public_base_url",
+      "service-operation-dtos.schema.json#/$defs/ServiceRegistrationEnsureRequestBody/properties/public_base_url",
+      "service-operation-dtos.schema.json#/$defs/ServiceRegistrationResolveRequestBody/properties/public_base_url"
+    ],
+    "push_gateway_url": [
+      "push-operations.schema.json#/$defs/push_register_device_request_body/properties/push_gateway_url"
+    ],
+    "recovery_service_audience": [
+      "endpoint-auth-bundle.schema.json#/$defs/authority_proof/properties/recovery_service_audience"
+    ],
+    "recovery_service_proof": [
+      "high-risk-authority-proof.schema.json#/$defs/trusted_recovery_service_proof/properties/recovery_service_proof"
+    ],
+    "redirect_uri": [
+      "account-operations.schema.json#/$defs/account_handoff_authentication_proof/properties/redirect_uri"
+    ],
+    "removed_by": [
+      "event-payload.schema.json#/$defs/call_state_payload/properties/moderation_delta/oneOf/0/properties/removal/properties/removed_by"
+    ],
+    "requested_by": [
+      "call-recording-artifact.schema.json#/$defs/call_recording_deletion_audit/properties/requested_by"
+    ],
+    "resolution_url": [
+      "identity-resolution.schema.json#/$defs/service_resolution_carrier/oneOf/1/properties/resolution_url"
+    ],
+    "resolved_by": [
+      "contact-operations.schema.json#/$defs/contact_introduction_evidence/oneOf/2/properties/resolved_by",
+      "invite-delivery-request.schema.json#/$defs/handle_claim_evidence/properties/resolved_by"
+    ],
+    "restored_by": [
+      "event-payload.schema.json#/$defs/call_state_payload/properties/moderation_delta/oneOf/1/properties/restored_by"
+    ],
+    "retrieval_url": [
+      "extension-manifest.schema.json#/$defs/registry_content_ref/properties/retrieval_url"
+    ],
+    "revoked_by": [
+      "capability-grant.schema.json#/properties/revoked_by",
+      "current-state.schema.json#/$defs/capability_grant_state_value/properties/revoked_by",
+      "event-payload.schema.json#/$defs/agent_key_revoke_payload/properties/revoked_by",
+      "event-payload.schema.json#/$defs/device_revoke_payload/properties/revoked_by"
+    ],
+    "service_binding": [
+      "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/properties/service_binding"
+    ],
+    "service_did_document": [
+      "applet-registration-epoch-transcript.schema.json#/properties/service_did_document"
+    ],
+    "service_id": [
+      "applet-authority-material.schema.json#/$defs/applet_authority_material_response_body/properties/service_id",
+      "applet-authority-material.schema.json#/$defs/current_binding/oneOf/0/properties/service_id",
+      "applet-configuration-operations.schema.json#/$defs/applet_configuration_execution_response_body/properties/service_id",
+      "applet-configuration-operations.schema.json#/$defs/execution_intent/properties/service_id",
+      "applet-configuration-operations.schema.json#/$defs/intent/properties/service_id",
+      "applet-edge-operations.schema.json#/$defs/applet_ping_response_body/properties/service_id",
+      "applet-install-authoring.schema.json#/$defs/bot_authoring_request_basis/properties/service_id",
+      "applet-install-authoring.schema.json#/$defs/install_authoring_request_basis/properties/service_id",
+      "applet-install-authoring.schema.json#/$defs/install_intent/properties/service_id",
+      "applet-install-operations.schema.json#/$defs/applet_install_response_body/properties/service_id",
+      "applet-install-operations.schema.json#/$defs/applet_revoke_plan/properties/service_id",
+      "applet-install-operations.schema.json#/$defs/applet_revoke_preview_request_body/properties/service_id",
+      "applet-install-operations.schema.json#/$defs/applet_revoke_request_body/properties/service_id",
+      "applet-install-plan.schema.json#/$defs/planned_registration_projection/properties/service_id",
+      "applet-install-plan.schema.json#/properties/service_id",
+      "applet-package.schema.json#/properties/service_id",
+      "applet-registration-epoch-transcript.schema.json#/$defs/derived_registration/properties/service_id",
+      "authority-commit-operations.schema.json#/$defs/realm_device_historical_signer_fact/properties/applet_admission/properties/service_id",
+      "call-recording-artifact.schema.json#/$defs/capture_producer/oneOf/0/properties/service_id",
+      "common-ids.schema.json#/$defs/actor_id/oneOf/1/properties/service_id",
+      "current-state.schema.json#/$defs/current_applet_registration/properties/selector/properties/service_id",
+      "current-state.schema.json#/$defs/realm_actor_manager_value/properties/service_id",
+      "did-binding-contracts.schema.json#/$defs/organization_service_delegation/properties/service_id",
+      "event-payload.schema.json#/$defs/agent_key_scope/properties/resources/items/properties/service_id",
+      "event-payload.schema.json#/$defs/applet_registration_payload/properties/service_id",
+      "event-payload.schema.json#/$defs/plaintext_visible_services_payload/properties/services/items/properties/service_id",
+      "event-payload.schema.json#/$defs/realm_media_service_payload/properties/value/properties/service_id",
+      "identity-resolution.schema.json#/$defs/authenticated_service_resolution/properties/service_id",
+      "identity-resolution.schema.json#/$defs/service_route_projection/properties/service_id",
+      "key-backup-unlock-proof.schema.json#/properties/service_id",
+      "keys-operations.schema.json#/$defs/keys_backups_delete_challenge/properties/service_id",
+      "keys-operations.schema.json#/$defs/keys_backups_unlock_challenge/properties/service_id",
+      "keys-operations.schema.json#/$defs/realm_actor_backup_unlock_challenge/properties/service_id",
+      "keys-operations.schema.json#/$defs/realm_actor_content_backup_admission/properties/service_id",
+      "keys-operations.schema.json#/$defs/realm_actor_content_backup_admission_signature_input/properties/service_id",
+      "mimi-interop.schema.json#/$defs/provider_directory/properties/service_id",
+      "policy.schema.json#/$defs/applet_target/oneOf/3/properties/service_id",
+      "policy.schema.json#/$defs/server_selector/properties/service_id",
+      "realm-actor.schema.json#/$defs/create_payload/properties/service_id",
+      "realm-actor.schema.json#/$defs/creation_transcript/properties/service_id",
+      "realm-actor.schema.json#/$defs/recovery_acceptance_transcript/properties/service_id",
+      "realm-join-candidate.schema.json#/properties/service_id",
+      "recovery-policy.schema.json#/$defs/recovery_method/oneOf/3/properties/services/items/properties/service_id",
+      "recovery-session.schema.json#/$defs/trusted_recovery_service_proof/properties/service_id",
+      "recovery-session.schema.json#/$defs/trusted_recovery_service_proof_body/properties/service_id",
+      "service-describe.schema.json#/properties/egress_network_policy/properties/allowed_private_exceptions/items/properties/service_id",
+      "service-describe.schema.json#/properties/service_id",
+      "service-identity-bundle.schema.json#/properties/identity/properties/identity/properties/service_id",
+      "service-operation-dtos.schema.json#/$defs/EventDeliveryTargetStatus/properties/service_id",
+      "service-operation-dtos.schema.json#/$defs/ServiceRegistrationReceipt/properties/service_id",
+      "signer-key-operations.schema.json#/$defs/signing_service_actor_id/properties/service_id"
+    ],
+    "service_kind": [
+      "event-payload.schema.json#/$defs/plaintext_visible_services_payload/properties/services/items/properties/service_kind",
+      "identity-resolution.schema.json#/$defs/authenticated_service_resolution/properties/service_kind",
+      "identity-resolution.schema.json#/$defs/service_route_projection/properties/service_kind",
+      "media-service-binding-operations.schema.json#/$defs/media_service_binding_response_body/properties/route/properties/service_kind",
+      "mimi-interop.schema.json#/$defs/provider_directory/properties/service_kind",
+      "realm-join-candidate.schema.json#/properties/service_kind",
+      "service-describe.schema.json#/allOf/3/if/properties/service_kind",
+      "service-describe.schema.json#/properties/service_kind",
+      "service-operation-dtos.schema.json#/$defs/ServiceDidEndpoint/properties/service_kind",
+      "service-operation-dtos.schema.json#/$defs/ServiceRegistrationEnsureRequestBody/properties/service_kind",
+      "service-operation-dtos.schema.json#/$defs/ServiceRegistrationResolveRequestBody/properties/service_kind"
+    ],
+    "service_resolution": [
+      "account-device-signer-evidence.schema.json#/properties/service_resolution",
+      "agent-authority-evidence.schema.json#/$defs/agent_signer_dependency/oneOf/1/properties/service_resolution",
+      "contact-operations.schema.json#/$defs/contact_address/properties/service_resolution",
+      "identity-resolution.schema.json#/$defs/route_mirror_hint/properties/service_resolution",
+      "invite-delivery-request.schema.json#/$defs/self_invite_dispatch_request_body/properties/service_resolution",
+      "principal-locator.schema.json#/properties/service_resolution",
+      "service-describe.schema.json#/properties/service_resolution"
+    ],
+    "service_resolution_index": [
+      "account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence/properties/service_resolution_index",
+      "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/properties/producer_device_evidence/properties/service_resolution_index",
+      "content-encryption.schema.json#/$defs/backup_source/properties/service_resolution_index",
+      "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/allOf/5/then/properties/content_backup_source/properties/service_resolution_index",
+      "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/allOf/6/else/properties/producer_device_evidence/properties/service_resolution_index",
+      "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/allOf/6/then/properties/producer_device_evidence/properties/service_resolution_index",
+      "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/properties/producer_device_evidence/properties/service_resolution_index"
+    ],
+    "service_resolutions": [
+      "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/allOf/4/then/properties/service_resolutions",
+      "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/properties/service_resolutions",
+      "endpoint-auth-bundle.schema.json#/$defs/endpoint_auth_bundle/properties/service_resolutions",
+      "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/allOf/5/else/properties/service_resolutions",
+      "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/allOf/6/if/properties/service_resolutions",
+      "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/properties/service_resolutions"
+    ],
+    "service_scope": [
+      "erasure-receipt.schema.json#/$defs/scope/properties/service_scope"
+    ],
+    "services": [
+      "did-binding-contracts.schema.json#/$defs/normalized_did_document/properties/services",
+      "event-payload.schema.json#/$defs/plaintext_visible_services_payload/properties/services",
+      "recovery-policy.schema.json#/$defs/recovery_method/oneOf/3/properties/services"
+    ],
+    "station_base_url": [
+      "agent-operations.schema.json#/$defs/agent_provision_response_body/properties/station_base_url",
+      "agent-operations.schema.json#/$defs/agent_runtime_connection_config/properties/station_base_url",
+      "agent-operations.schema.json#/$defs/agent_runtime_target_config/properties/station_base_url",
+      "device-pairing.schema.json#/$defs/device_pairing_bootstrap/properties/station_base_url"
+    ],
+    "updated_by": [
+      "actor-profile.schema.json#/properties/updated_by",
+      "blob.schema.json#/properties/updated_by",
+      "capability-grant.schema.json#/properties/updated_by",
+      "current-state.schema.json#/$defs/actor_profile_state_value/properties/updated_by",
+      "current-state.schema.json#/$defs/capability_grant_state_value/properties/updated_by",
+      "current-state.schema.json#/$defs/policy_state_value/properties/updated_by",
+      "current-state.schema.json#/$defs/relation_state_value/properties/updated_by",
+      "current-state.schema.json#/$defs/space_state_value/properties/updated_by",
+      "current-state.schema.json#/$defs/strand_state_value/properties/updated_by",
+      "invite.schema.json#/properties/updated_by",
+      "message.schema.json#/properties/updated_by",
+      "policy.schema.json#/properties/updated_by",
+      "realm.schema.json#/properties/updated_by",
+      "relation.schema.json#/properties/updated_by",
+      "service-operation-dtos.schema.json#/$defs/StrandView/properties/updated_by",
+      "space.schema.json#/properties/updated_by",
+      "strand.schema.json#/properties/updated_by"
+    ],
+    "uri": [
+      "applet-edge-operations.schema.json#/$defs/external_ref/properties/uri",
+      "calendar-event.schema.json#/$defs/calendar_location/properties/uri",
+      "did-binding-contracts.schema.json#/$defs/normalized_did_service/properties/uri",
+      "event-envelope.schema.json#/$defs/external_ref/properties/uri",
+      "sdk-conformance-claim.schema.json#/$defs/artifact_subject/properties/uri"
+    ],
+    "url": [
+      "service-operation-dtos.schema.json#/$defs/BlobPresignResponseBody/properties/url"
+    ]
+  }
 }

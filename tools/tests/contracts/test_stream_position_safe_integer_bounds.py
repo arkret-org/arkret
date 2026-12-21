@@ -45,7 +45,7 @@ class StreamPositionSafeIntegerBoundsTest(unittest.TestCase):
             ("current-state.schema.json", "/$defs/revision/properties/stream_position"),
             (
                 "signer-key-operations.schema.json",
-                "/$defs/query_signing_key/properties/revision/properties/stream_position",
+                "/$defs/query_signing_key/properties/revision_anchor/properties/stream_position",
             ),
         ]
         for file_name, pointer in sites:

@@ -592,7 +592,7 @@
       "description": "Encrypted account-data plaintext shape for cross-device draft sync.",
       "consumer_binding": {
         "kind": "account_data_plaintext",
-        "selector": "ak.draft.v1:<kind>:<target_key>:<slot_key>",
+        "selector": "ak.draft.<kind>.<target_key>.<slot_key>",
         "normative_ref": "zh/models/personal-productivity.md#7-draft-sync"
       }
     },
@@ -605,10 +605,10 @@
       "file": "schemas/search-service.schema.json",
       "fragment": "#/$defs/encrypted_index_manifest",
       "status": "active",
-      "description": "Holder-side encrypted Account Data plaintext for ak.search.index_manifest.v1:<scope_key>.",
+      "description": "Holder-side encrypted Account Data plaintext for ak.search.index_manifest.<scope_key>.",
       "consumer_binding": {
         "kind": "account_data_plaintext",
-        "selector": "ak.search.index_manifest.v1:<scope_key>",
+        "selector": "ak.search.index_manifest.<scope_key>",
         "normative_ref": "zh/sync/privacy-preserving-search.md"
       }
     },
@@ -671,7 +671,7 @@
       "description": "Encrypted account-data plaintext shape and to-device key message content for principal-private cross-device file transfer.",
       "consumer_binding": {
         "kind": "account_data_plaintext",
-        "selector": "ak.file_transfer.v1:<transfer_key>",
+        "selector": "ak.file_transfer.<transfer_key>",
         "normative_ref": "zh/models/file-transfer.md"
       }
     },
@@ -802,6 +802,7 @@
         "signature_transcription": {
           "algorithm": "RFC8785_JCS",
           "projection": "envelope_without_signature_proof.signature",
+          "signature_domain": "ak.key_backup_signature.v1",
           "present_source_commit_ref_is_authenticated": true,
           "post_signature_alias_rewrite": "forbidden"
         },
@@ -890,6 +891,13 @@
       "fragment": "#/$defs/media_service_binding_response_body",
       "status": "active",
       "description": "Own-Station verified media service route and signing keys bound to the accepted anchor; route reuse window only, no key release or plaintext authorization."
+    },
+    {
+      "schema_id": "ak.schema.media_sfu_answer_binding.v1",
+      "file": "schemas/media-service-binding-operations.schema.json",
+      "fragment": "#/$defs/sfu_answer_binding",
+      "status": "active",
+      "description": "Native SFU signature projection over the authenticated call leg and exact SDP. No new endpoint."
     },
     {
       "schema_id": "ak.schema.member_identity.v1",
@@ -1193,10 +1201,10 @@
       "file": "schemas/account-preferences.schema.json",
       "fragment": "#/$defs/read_receipt_preferences",
       "status": "active",
-      "description": "Holder-side encrypted Account Data plaintext for ak.read_receipt.preferences.",
+      "description": "Holder-side encrypted Account Data plaintext for ak.read_receipt.preference.",
       "consumer_binding": {
         "kind": "account_data_plaintext",
-        "selector": "ak.read_receipt.preferences",
+        "selector": "ak.read_receipt.preference",
         "normative_ref": "zh/discovery/client-preferences.md"
       }
     },
@@ -1452,10 +1460,10 @@
       "file": "schemas/personal-productivity.schema.json",
       "fragment": "#/$defs/reminder",
       "status": "active",
-      "description": "Holder-side encrypted Account Data plaintext for ak.reminders.v1:<id>.",
+      "description": "Holder-side encrypted Account Data plaintext for ak.reminder.<id>.",
       "consumer_binding": {
         "kind": "account_data_plaintext",
-        "selector": "ak.reminders.v1:<id>",
+        "selector": "ak.reminder.<id>",
         "normative_ref": "zh/models/personal-productivity.md"
       }
     },
@@ -1479,10 +1487,10 @@
       "file": "schemas/personal-productivity.schema.json",
       "fragment": "#/$defs/saved_item",
       "status": "active",
-      "description": "Holder-side encrypted Account Data plaintext for ak.saved.v1:<collection_key>:<target_key>.",
+      "description": "Holder-side encrypted Account Data plaintext for ak.saved_item.<collection_key>.<target_key>.",
       "consumer_binding": {
         "kind": "account_data_plaintext",
-        "selector": "ak.saved.v1:<collection_key>:<target_key>",
+        "selector": "ak.saved_item.<collection_key>.<target_key>",
         "normative_ref": "zh/models/personal-productivity.md"
       }
     },
@@ -1491,10 +1499,10 @@
       "file": "schemas/personal-productivity.schema.json",
       "fragment": "#/$defs/scheduled_send",
       "status": "active",
-      "description": "Holder-side encrypted Account Data plaintext for ak.scheduled_send.v1:<scheduled_send_id>.",
+      "description": "Holder-side encrypted Account Data plaintext for ak.scheduled_send.<scheduled_send_id>.",
       "consumer_binding": {
         "kind": "account_data_plaintext",
-        "selector": "ak.scheduled_send.v1:<scheduled_send_id>",
+        "selector": "ak.scheduled_send.<scheduled_send_id>",
         "normative_ref": "zh/models/personal-productivity.md"
       }
     },
@@ -1598,7 +1606,7 @@
       "description": "Controller-private decrypted Account Data for per-context Sidecar pin and local collapse state; it does not carry a display mode.",
       "consumer_binding": {
         "kind": "account_data_plaintext",
-        "selector": "ak.sidecar.view_state.v1:<controller_account_key>:<target_realm_id>:<target_strand_id>",
+        "selector": "ak.sidecar.view_state.<controller_account_key>.<target_realm_id>.<target_strand_id>",
         "normative_ref": "zh/models/private-objects.md"
       }
     },
@@ -1672,10 +1680,10 @@
       "file": "schemas/personal-productivity.schema.json",
       "fragment": "#/$defs/snooze",
       "status": "active",
-      "description": "Holder-side encrypted Account Data plaintext for ak.snooze.v1:<target_key>.",
+      "description": "Holder-side encrypted Account Data plaintext for ak.snooze.<target_key>.",
       "consumer_binding": {
         "kind": "account_data_plaintext",
-        "selector": "ak.snooze.v1:<target_key>",
+        "selector": "ak.snooze.<target_key>",
         "normative_ref": "zh/models/personal-productivity.md"
       }
     },

@@ -224,11 +224,11 @@ def check_signer_key_historical_coordinate(lint: Lint) -> None:
     key = definitions.get("query_signing_key")
     required = key.get("required") if isinstance(key, dict) else None
     properties = key.get("properties") if isinstance(key, dict) else None
-    if required != ["public_key_base64url", "authorization_ref", "revision", "governance_generation"]:
+    if required != ["public_key_base64url", "authorization_ref", "revision_anchor", "governance_generation"]:
         lint.fail(SCHEMA, "query_signing_key must require key bytes, independent authorization ref, revision and generation")
     if not isinstance(properties, dict) or properties.get("authorization_ref", {}).get("$ref") != COMMITTED_REF:
         lint.fail(SCHEMA, "query_signing_key authorization_ref must be a committed_event_ref")
-    revision = properties.get("revision") if isinstance(properties, dict) else None
+    revision = properties.get("revision_anchor") if isinstance(properties, dict) else None
     if not isinstance(revision, dict) or revision.get("required") != ["commit_id", "stream_position"] or revision.get("additionalProperties") is not False:
         lint.fail(SCHEMA, "query_signing_key revision must be the closed current commit coordinate")
     if not isinstance(properties, dict) or properties.get("governance_generation", {}).get("$ref") != "./decimal-integers.schema.json#/$defs/uint64_decimal":
@@ -529,10 +529,10 @@ def _foreign_human_transcript_errors(transcript: dict) -> list[str]:
         check(fact['verification_method']==proof['verification_method'] and fact['device_id']==proof['verification_method'].split('#')[1],'fact_device_method')
         check(fact['key']['public_key_base64url']==human,'fact_actual_key')
         check(fact['key']['authorization_ref']['event_id']==core['device_authorize_event_id'],'origin_authorizer_event')
-        check(fact['key']['revision']['stream_position']>=fact['key']['authorization_ref']['stream_position'],'source_revision_floor')
+        check(fact['key']['revision_anchor']['stream_position']>=fact['key']['authorization_ref']['stream_position'],'source_revision_floor')
         check(alt['device_authorize_event_id']!=core['device_authorize_event_id'],'alternate_distinct_source')
         alt_key = copy.deepcopy(fact['key'])
-        alt_key['revision']['stream_position'] += 1
+        alt_key['revision_anchor']['stream_position'] += 1
         alt_key['authorization_ref']['event_id'] = alt['device_authorize_event_id']
         expected_alternate_fact = dict(fact, key=alt_key)
         check(transcript['alternate_fact'] == expected_alternate_fact, 'alternate_fact_from_authentic_origin')

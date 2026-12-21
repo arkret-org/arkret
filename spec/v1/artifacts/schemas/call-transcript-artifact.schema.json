@@ -68,12 +68,12 @@
       "$ref": "./call-recording-artifact.schema.json#/$defs/grant_ref",
       "description": "Required for ordinary group capture. Omitted for native Direct and Sidecar authority."
     },
-    "created_at": {
-      "$ref": "./call-recording-artifact.schema.json#/$defs/timestamp"
-    },
     "deletion_audit": {
       "$ref": "./call-recording-artifact.schema.json#/$defs/call_recording_deletion_audit",
       "description": "Present only after a delete attempt is scheduled, completed, or blocked. The referenced erasure receipt remains the durable audit proof."
+    },
+    "created_at": {
+      "$ref": "./call-recording-artifact.schema.json#/$defs/timestamp"
     }
   },
   "anyOf": [
@@ -112,7 +112,7 @@
           "$ref": "./call-recording-artifact.schema.json#/$defs/recording_encryption/properties/encryption_algorithm"
         },
         "exporter_label": {
-          "const": "ak.rtc-transcript-key/v1",
+          "const": "ak.rtc-transcript-key-v1",
           "x-arkret-value-ownership": {
             "class": "registered_literal",
             "authority": "../registry/exporter-label-registry.json#/labels/6/label"

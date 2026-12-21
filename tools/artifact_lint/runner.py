@@ -341,6 +341,12 @@ def run_lint_phase(
 
 
 
+def check_classification(lint):
+    from tools.artifact_pipeline import check_classification_discipline, CLASSIFICATION_FIELD_REGISTRY_PATH
+    for error in check_classification_discipline():
+        lint.fail(CLASSIFICATION_FIELD_REGISTRY_PATH, error)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--quiet", action="store_true", help="suppress phase progress")
@@ -882,6 +888,7 @@ def main(argv: list[str] | None = None) -> int:
             ("audit_field_contracts", lambda: check_audit_field_contracts(lint)),
             ("facet_set_event_evidence", lambda: check_facet_set_event_evidence(lint)),
             ("profile_graph", lambda: check_profile_dependency_graph(lint)),
+            ("classification_discipline", lambda: check_classification(lint)),
             ("field_matrix", lambda: check_common_object_field_matrix(lint)),
             ("prose_field_tables", lambda: check_prose_field_tables(lint)),
             ("keypackage_claim_proof_shape", lambda: check_keypackage_claim_proof_shape(lint)),

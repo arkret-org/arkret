@@ -43,6 +43,66 @@
         ],
         "evidence_env": "ARKRET_PQ_TLS_DEPLOYMENT_PROBE"
       }
+    },
+    {
+      "probe_id": "deployment_probe.trusted_proxy.v1",
+      "status": "active",
+      "scope": "reverse_proxy",
+      "requirement_level": "MUST",
+      "defined_in": [
+        "zh/sync/api-conventions.md §3.2"
+      ],
+      "probe": {
+        "kind": "isolated_assertions",
+        "required_assertions": [
+          "configured_public_origin_accepted",
+          "untrusted_host_cannot_override_origin",
+          "unreconstructable_origin_rejected"
+        ],
+        "success_condition": "All isolated deployment checks must return true for this exact deployment. Missing, unknown or stale evidence fails closed.",
+        "evidence_env": "ARKRET_TRUSTED_PROXY_DEPLOYMENT_PROBE"
+      }
+    },
+    {
+      "probe_id": "deployment_probe.tls_identity.v1",
+      "status": "active",
+      "scope": "tls_transport",
+      "requirement_level": "MUST",
+      "defined_in": [
+        "zh/sync/transport-bindings.md §5"
+      ],
+      "probe": {
+        "kind": "isolated_assertions",
+        "required_assertions": [
+          "valid_peer_accepted",
+          "wrong_identity_rejected",
+          "untrusted_chain_rejected",
+          "plaintext_fallback_rejected"
+        ],
+        "success_condition": "All isolated deployment checks must return true for this exact deployment. Missing, unknown or stale evidence fails closed.",
+        "evidence_env": "ARKRET_TLS_IDENTITY_DEPLOYMENT_PROBE"
+      }
+    },
+    {
+      "probe_id": "deployment_probe.outbound_policy.v1",
+      "status": "active",
+      "scope": "outbound_fetch",
+      "requirement_level": "MUST",
+      "defined_in": [
+        "zh/sync/api-conventions.md §11.2"
+      ],
+      "probe": {
+        "kind": "isolated_assertions",
+        "required_assertions": [
+          "approved_destination_accepted",
+          "forbidden_scheme_blocked_before_dns",
+          "redirect_rechecked",
+          "resolved_target_pinned",
+          "prohibited_target_zero_connections"
+        ],
+        "success_condition": "All isolated deployment checks must return true for this exact deployment. Missing, unknown or stale evidence fails closed.",
+        "evidence_env": "ARKRET_OUTBOUND_POLICY_DEPLOYMENT_PROBE"
+      }
     }
   ]
 }

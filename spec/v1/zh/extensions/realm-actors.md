@@ -825,7 +825,7 @@ record 同样携 `claim_attestation` 与 `claim_issuer_resolution`，但不得�
 
 ### 11.3 Consume、未知结果与连续交接
 
-claim 接受后响应丢失时，继续使用原 peer claims/query 的 claim_request_id 与 request_digest 精确恢复。
+claim 接受后响应丢失时，继续使用原 peer claims/query 的 claim_request_token 与 request_digest 精确恢复。
 若 Realm target 的目的站已经交接，请求发往当前治理方；若 Realm requester 的来源站也已交接，当前来源
 治理方可凭该 original request 的完整 requester_actor_id、同 Realm 连续治理链及自己的实际导入请求账本
 恢复结果。接收方从已移交的原请求核该资格；不能仅凭新 source 身份、相同 request_id 或相同 AppletId 放行。

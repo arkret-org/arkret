@@ -1787,7 +1787,7 @@
         "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_request_body",
         "schema_kind": "object",
         "required": [
-          "claim_request_id",
+          "claim_request_token",
           "intended_scope",
           "mls_group_id",
           "claim_kind",
@@ -1797,7 +1797,7 @@
           "requester_authorization"
         ],
         "properties": [
-          "claim_request_id",
+          "claim_request_token",
           "target_account_id",
           "target_actor_id",
           "requester_account_id",
@@ -3110,7 +3110,7 @@
         "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_request_body",
         "schema_kind": "object",
         "required": [
-          "claim_request_id",
+          "claim_request_token",
           "intended_scope",
           "mls_group_id",
           "claim_kind",
@@ -3120,7 +3120,7 @@
           "requester_authorization"
         ],
         "properties": [
-          "claim_request_id",
+          "claim_request_token",
           "target_account_id",
           "target_actor_id",
           "requester_account_id",
@@ -3162,11 +3162,11 @@
         "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_request_body",
         "schema_kind": "object",
         "required": [
-          "claim_request_id",
+          "claim_request_token",
           "request_digest"
         ],
         "properties": [
-          "claim_request_id",
+          "claim_request_token",
           "request_digest"
         ],
         "closed": true
@@ -3175,11 +3175,11 @@
         "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/peer_keypackages_claim_query_response_body",
         "schema_kind": "object",
         "required": [
-          "claim_request_id",
+          "claim_request_token",
           "state"
         ],
         "properties": [
-          "claim_request_id",
+          "claim_request_token",
           "state",
           "claim_outcome",
           "consume_receipt",
@@ -3351,6 +3351,59 @@
           },
           {
             "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_claim_finality_response_body",
+            "schema_kind": "object",
+            "required": [
+              "pending"
+            ],
+            "properties": [
+              "pending"
+            ],
+            "closed": true
+          }
+        ]
+      }
+    },
+    {
+      "operation_id": "ak.peer.mls.join_finality.read.resolve.v1",
+      "success_shape_kind": "schema_resource",
+      "request": {
+        "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_finality_request_body",
+        "schema_kind": "object",
+        "required": [
+          "join_commit_id",
+          "admission_id",
+          "claim_attestation"
+        ],
+        "properties": [
+          "join_commit_id",
+          "admission_id",
+          "claim_attestation"
+        ],
+        "closed": true
+      },
+      "response": {
+        "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_finality_response_body",
+        "schema_kind": "oneOf",
+        "required": [],
+        "properties": [
+          "terminal_receipt",
+          "pending"
+        ],
+        "closed": true,
+        "variants": [
+          {
+            "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_finality_response_body",
+            "schema_kind": "object",
+            "required": [
+              "terminal_receipt"
+            ],
+            "properties": [
+              "terminal_receipt"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_finality_response_body",
             "schema_kind": "object",
             "required": [
               "pending"
@@ -3637,22 +3690,30 @@
       "success_shape_kind": "typed_response",
       "request": {
         "schema_ref": "schemas/realm-join-intake.schema.json#/$defs/peer_bootstrap_request_body",
-        "schema_kind": "object",
-        "required": [
-          "request_id",
-          "realm_id",
-          "member_account_id",
-          "membership_commit_id"
-        ],
-        "properties": [
-          "request_id",
-          "realm_id",
-          "member_account_id",
-          "membership_commit_id",
-          "history_stream_ref",
-          "content_intent"
-        ],
-        "closed": true
+        "schema_kind": "oneOf",
+        "required": [],
+        "properties": [],
+        "closed": false,
+        "variants": [
+          {
+            "schema_ref": "schemas/realm-join-intake.schema.json#/$defs/peer_bootstrap_request_body",
+            "schema_kind": null,
+            "required": [
+              "snapshot_id",
+              "cursor",
+              "governance_generation"
+            ],
+            "properties": [],
+            "closed": false
+          },
+          {
+            "schema_ref": "schemas/realm-join-intake.schema.json#/$defs/peer_bootstrap_request_body",
+            "schema_kind": null,
+            "required": [],
+            "properties": [],
+            "closed": false
+          }
+        ]
       },
       "response": {
         "schema_ref": "schemas/realm-join-intake.schema.json#/$defs/peer_bootstrap_response_body",
@@ -3679,6 +3740,16 @@
               "content_intent",
               "membership_commit_id",
               "scope_details"
+            ],
+            "properties": [],
+            "closed": false
+          },
+          {
+            "schema_ref": "schemas/realm-join-intake.schema.json#/$defs/peer_bootstrap_response_body",
+            "schema_kind": null,
+            "required": [
+              "request_id",
+              "snapshot_page"
             ],
             "properties": [],
             "closed": false
@@ -4506,12 +4577,12 @@
         "schema_kind": "object",
         "required": [
           "account_data_key",
-          "entry_id",
+          "dismiss_entry_key",
           "expected_entry_revision"
         ],
         "properties": [
           "account_data_key",
-          "entry_id",
+          "dismiss_entry_key",
           "expected_entry_revision"
         ],
         "closed": true
@@ -5190,7 +5261,9 @@
         "properties": [
           "realm_id",
           "subject_actor_id",
-          "evaluation_at"
+          "evaluation_at",
+          "cursor",
+          "limit"
         ],
         "closed": true
       },
@@ -5200,12 +5273,15 @@
         "required": [
           "grants",
           "state_digest",
-          "evaluated_at"
+          "evaluated_at",
+          "has_more"
         ],
         "properties": [
           "grants",
           "state_digest",
-          "evaluated_at"
+          "evaluated_at",
+          "next_cursor",
+          "has_more"
         ],
         "closed": true
       }
@@ -5943,6 +6019,7 @@
           "effective_stream_head",
           "current_state",
           "attribution",
+          "carrier_event_ref",
           "selector",
           "realm_id",
           "join_commit_id"
@@ -5963,7 +6040,8 @@
               "governance_generation",
               "effective_stream_head",
               "current_state",
-              "attribution"
+              "attribution",
+              "carrier_event_ref"
             ],
             "closed": true
           },
@@ -6665,7 +6743,7 @@
         "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_delete_challenge",
         "schema_kind": "object",
         "required": [
-          "challenge_id",
+          "challenge_token",
           "challenge",
           "operation",
           "account_id",
@@ -6683,7 +6761,7 @@
           "expires_at"
         ],
         "properties": [
-          "challenge_id",
+          "challenge_token",
           "challenge",
           "operation",
           "account_id",
@@ -6762,7 +6840,7 @@
         "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_issue_unlock_challenge_response_body",
         "schema_kind": "oneOf",
         "required": [
-          "challenge_id",
+          "challenge_token",
           "challenge",
           "operation",
           "backup_id",
@@ -6775,7 +6853,7 @@
           "ciphertext_digest"
         ],
         "properties": [
-          "challenge_id",
+          "challenge_token",
           "challenge",
           "operation",
           "account_id",
@@ -6806,7 +6884,7 @@
             "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_backups_unlock_challenge",
             "schema_kind": "object",
             "required": [
-              "challenge_id",
+              "challenge_token",
               "challenge",
               "operation",
               "account_id",
@@ -6821,7 +6899,7 @@
               "ciphertext_digest"
             ],
             "properties": [
-              "challenge_id",
+              "challenge_token",
               "challenge",
               "operation",
               "account_id",
@@ -6842,7 +6920,7 @@
             "schema_ref": "schemas/keys-operations.schema.json#/$defs/realm_actor_backup_unlock_challenge",
             "schema_kind": "object",
             "required": [
-              "challenge_id",
+              "challenge_token",
               "challenge",
               "operation",
               "backup_id",
@@ -6863,7 +6941,7 @@
               "envelope_digest"
             ],
             "properties": [
-              "challenge_id",
+              "challenge_token",
               "challenge",
               "operation",
               "backup_id",
@@ -7116,12 +7194,12 @@
         "schema_kind": "object",
         "required": [
           "request_id",
-          "challenge_id",
+          "challenge_token",
           "proof"
         ],
         "properties": [
           "request_id",
-          "challenge_id",
+          "challenge_token",
           "reason",
           "proof"
         ],
@@ -7227,7 +7305,7 @@
         "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_request_body",
         "schema_kind": "object",
         "required": [
-          "claim_request_id",
+          "claim_request_token",
           "intended_scope",
           "mls_group_id",
           "claim_kind",
@@ -7237,7 +7315,7 @@
           "requester_authorization"
         ],
         "properties": [
-          "claim_request_id",
+          "claim_request_token",
           "target_account_id",
           "target_actor_id",
           "requester_account_id",
@@ -7268,12 +7346,12 @@
         "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_response_body",
         "schema_kind": "object",
         "required": [
-          "claim_request_id",
+          "claim_request_token",
           "claims",
           "claim_receipt"
         ],
         "properties": [
-          "claim_request_id",
+          "claim_request_token",
           "claims",
           "claim_receipt",
           "endpoint_auth_bundles"
@@ -7388,12 +7466,12 @@
         "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/keypackages_claim_response_body",
         "schema_kind": "object",
         "required": [
-          "claim_request_id",
+          "claim_request_token",
           "claims",
           "claim_receipt"
         ],
         "properties": [
-          "claim_request_id",
+          "claim_request_token",
           "claims",
           "claim_receipt",
           "endpoint_auth_bundles"
@@ -7630,13 +7708,13 @@
           "event",
           "reservation",
           "commitment",
-          "claim_request_id"
+          "claim_request_token"
         ],
         "properties": [
           "event",
           "reservation",
           "commitment",
-          "claim_request_id"
+          "claim_request_token"
         ],
         "closed": true
       },
@@ -8172,31 +8250,61 @@
       "operation_id": "ak.self.realm_state_snapshot.resource.get.v1",
       "success_shape_kind": "schema_resource",
       "response": {
-        "schema_ref": "schemas/realm-state-snapshot.schema.json#/$defs/self_realm_state_snapshot_view",
-        "schema_kind": "object",
-        "required": [
-          "snapshot_id",
-          "realm_id",
-          "governance_generation",
-          "snapshot_kind",
-          "visible_stream_heads",
-          "current_state_entries",
-          "retention_and_history_floor",
-          "created_at"
-        ],
+        "schema_ref": "schemas/realm-state-snapshot.schema.json#/$defs/self_snapshot_read_response_body",
+        "schema_kind": "oneOf",
+        "required": [],
         "properties": [
           "snapshot_id",
-          "realm_id",
-          "governance_generation",
-          "snapshot_kind",
-          "history_basis",
-          "visible_stream_heads",
-          "current_state_entries",
-          "retention_and_history_floor",
-          "created_at",
-          "signature"
+          "page_index",
+          "entries",
+          "next_cursor"
         ],
-        "closed": true
+        "closed": false,
+        "variants": [
+          {
+            "schema_ref": "schemas/realm-state-snapshot.schema.json#/$defs/self_snapshot_first_response_body",
+            "schema_kind": "oneOf",
+            "required": [],
+            "properties": [],
+            "closed": false,
+            "variants": [
+              {
+                "schema_ref": "schemas/realm-state-snapshot.schema.json#/$defs/self_snapshot_first_response_body",
+                "schema_kind": null,
+                "required": [
+                  "page"
+                ],
+                "properties": [],
+                "closed": false
+              },
+              {
+                "schema_ref": "schemas/realm-state-snapshot.schema.json#/$defs/self_snapshot_first_response_body",
+                "schema_kind": null,
+                "required": [
+                  "next_cursor"
+                ],
+                "properties": [],
+                "closed": false
+              }
+            ]
+          },
+          {
+            "schema_ref": "schemas/realm-state-snapshot.schema.json#/$defs/snapshot_page",
+            "schema_kind": "object",
+            "required": [
+              "snapshot_id",
+              "page_index",
+              "entries"
+            ],
+            "properties": [
+              "snapshot_id",
+              "page_index",
+              "entries",
+              "next_cursor"
+            ],
+            "closed": true
+          }
+        ]
       }
     },
     {
@@ -8215,31 +8323,31 @@
         "closed": true
       },
       "response": {
-        "schema_ref": "schemas/realm-state-snapshot.schema.json#/$defs/self_realm_state_snapshot_view",
-        "schema_kind": "object",
-        "required": [
-          "snapshot_id",
-          "realm_id",
-          "governance_generation",
-          "snapshot_kind",
-          "visible_stream_heads",
-          "current_state_entries",
-          "retention_and_history_floor",
-          "created_at"
-        ],
-        "properties": [
-          "snapshot_id",
-          "realm_id",
-          "governance_generation",
-          "snapshot_kind",
-          "history_basis",
-          "visible_stream_heads",
-          "current_state_entries",
-          "retention_and_history_floor",
-          "created_at",
-          "signature"
-        ],
-        "closed": true
+        "schema_ref": "schemas/realm-state-snapshot.schema.json#/$defs/self_snapshot_first_response_body",
+        "schema_kind": "oneOf",
+        "required": [],
+        "properties": [],
+        "closed": false,
+        "variants": [
+          {
+            "schema_ref": "schemas/realm-state-snapshot.schema.json#/$defs/self_snapshot_first_response_body",
+            "schema_kind": null,
+            "required": [
+              "page"
+            ],
+            "properties": [],
+            "closed": false
+          },
+          {
+            "schema_ref": "schemas/realm-state-snapshot.schema.json#/$defs/self_snapshot_first_response_body",
+            "schema_kind": null,
+            "required": [
+              "next_cursor"
+            ],
+            "properties": [],
+            "closed": false
+          }
+        ]
       }
     },
     {
@@ -8869,6 +8977,7 @@
           "effective_stream_head",
           "current_state",
           "attribution",
+          "carrier_event_ref",
           "selector",
           "realm_id",
           "join_commit_id"
@@ -8889,7 +8998,8 @@
               "governance_generation",
               "effective_stream_head",
               "current_state",
-              "attribution"
+              "attribution",
+              "carrier_event_ref"
             ],
             "closed": true
           },

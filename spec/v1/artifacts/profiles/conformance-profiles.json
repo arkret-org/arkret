@@ -1468,9 +1468,7 @@
     "ak.profile.calendar_event.v1",
     "ak.profile.calendar_notification_dispatch.v1",
     "ak.profile.pinned_items.v1",
-    "ak.profile.search.client_index.v1",
-    "ak.profile.search.blind_index.v1",
-    "ak.profile.search.forward_private.v1"
+    "ak.profile.search.client_index.v1"
   ],
   "profile_sets": {
     "v1_profile_catalog": [
@@ -1514,9 +1512,7 @@
       "ak.profile.signal_peer_relay.v1",
       "ak.profile.signal_message_stream.v1",
       "ak.profile.pinned_items.v1",
-      "ak.profile.search.client_index.v1",
-      "ak.profile.search.blind_index.v1",
-      "ak.profile.search.forward_private.v1"
+      "ak.profile.search.client_index.v1"
     ],
     "test_build_stance_rule": "Test/conformance builds are marked solely by the canonical development_only=true flag on the ServiceDescribe (see zh/sync/service-http-binding.md §2.1.2 and zh/sync/service-surface.md §3.0), which gates the test-only /_arkret/_conformance/* debug namespace and forces verified_profiles=[]. There is no separate ak.profile.* test-build profile: a test build is a deployment stance, not a negotiated interop capability.",
     "profile_set_rules": {
@@ -1567,7 +1563,9 @@
     "ak.profile.mls_ciphersuite.pq_auth.v1"
   ],
   "candidate_profiles": [
-    "ak.profile.binding.websocket.v1"
+    "ak.profile.binding.websocket.v1",
+    "ak.profile.search.blind_index.v1",
+    "ak.profile.search.forward_private.v1"
   ],
   "candidate_profiles_tier_rule": "Profiles pairing unregistered candidate workflow concept/action names / capabilities with an explicit fail-closed gate. Receivers MUST treat any capability action whose `profile` points to a candidate profile as unknown (risk_tier=high default) unless they implement the profile. Candidate profiles are NOT part of v1 active conformance and SHOULD be promoted (with paired wire Event.kind values registered under `ak.*`) once their underlying surface is formally registered.",
   "profile_roles_rule": "Every profile id MUST be annotated with exactly one role from the enum {client, server, gateway, directory, admin, interop}. Roles partition the profile namespace so that an implementation MUST NOT mistake e.g. a gateway profile (push_gateway, blob_node) for a client profile, or a deployment / hardening / vector profile (admin role) for a wire-conformance client / server profile. SDK manifests, client-side feature negotiation, and conformance harness loaders MUST consult `profile_roles` before claiming a profile as locally implemented. Roles in spec layer metadata; the per-profile object in `profile_requirements` MAY ALSO carry a `role` field for convenience, but `profile_roles` is the canonical source.",
@@ -1644,9 +1642,7 @@
     "ak.profile.calendar_event.v1": "client",
     "ak.profile.calendar_notification_dispatch.v1": "server",
     "ak.profile.pinned_items.v1": "client",
-    "ak.profile.search.client_index.v1": "client",
-    "ak.profile.search.blind_index.v1": "server",
-    "ak.profile.search.forward_private.v1": "server"
+    "ak.profile.search.client_index.v1": "client"
   },
   "federation_hardening": [
     "service_id_authentication",
@@ -3428,6 +3424,11 @@
         {
           "direction": "provide",
           "operation_id": "ak.peer.mls.claim_finality.read.resolve.v1",
+          "binding_kind": "http_json"
+        },
+        {
+          "direction": "provide",
+          "operation_id": "ak.peer.mls.join_finality.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {
@@ -5563,19 +5564,18 @@
       "optional_extensions": [],
       "authority_source": "ak.authority.mls_join_timeout_compensation.v1",
       "actions": {
-        "self_join": "ak.member.compensate.leave",
-        "delegated_or_admin_join": "ak.member.compensate.remove"
+        "self_join": "ak.member.compensate.leave"
       },
       "single_use_contract": [
-        "actual_join_authoring_signer_signs_delegation_core",
-        "exact_admission_and_join_event",
-        "executor_did_and_proof_key_exact",
-        "old_j1_provenance_only",
-        "already_absent_and_superseded_are_conflict_no_write",
-        "terminal_certificate_excluded_from_event_digest",
-        "federation_forwards_transport_evidence_unchanged",
-        "pre_join_delegation_activated_with_exact_winning_join_receipt",
-        "remote_executor_first_admission_against_current_governor"
+        "target_signed_timeout_authorization_exact",
+        "admission_and_join_event_exact",
+        "current_governor_and_continuous_handoff",
+        "current_positive_provenance_is_original_join_event",
+        "deadline_reached",
+        "no_admitted_add_and_no_active_leaf",
+        "destination_single_use_cas",
+        "superseded_membership_is_terminal_without_write",
+        "committed_replication_excludes_private_material"
       ],
       "feature_discovery": {
         "required": [
@@ -5920,7 +5920,7 @@
     },
     "ak.profile.media_service_binding.v1": {
       "role": "server",
-      "description": "Transport-agnostic media backend binding framework. Requires ak.realm.media_service to declare a multi-focus list with backend type discriminator; defines normative token exchange, session focus selection, participant binding, E2EE key injection via MLS-Exporter label ak.rtc-frame-key/v1, and recording artifact pipeline. Specific backends (livekit / arkret_native) declare an additional sub-profile. See zh/crypto-media/media-service-binding.md §2 / §3 / §5–§8 and zh/crypto-media/call-state.md §4. A Station may fulfill the media credential issuer role under its actual station DID endpoint, without a new service identity or relabeling. The accepted Realm assignment, verified current method state and Describe media binding profile, selected backend sub-profile and registered token HTTP operation bundle must all agree; assertion-capable signing keys come from that same current DID Document. This role does not require media traffic to traverse the Station process. Token issuer endpoints provide the self and peer exchange legs. Station routing consumes the peer leg and provides its authenticated current media-binding resolve surface; caller and issuer roles must not be conflated.",
+      "description": "Transport-agnostic media backend binding framework. Requires ak.realm.media_service to declare a multi-focus list with backend type discriminator; defines normative token exchange, session focus selection, participant binding, E2EE key injection via MLS-Exporter label ak.rtc-frame-key-v1, and recording artifact pipeline. Specific backends (livekit / arkret_native) declare an additional sub-profile. See zh/crypto-media/media-service-binding.md §2 / §3 / §5–§8 and zh/crypto-media/call-state.md §4. A Station may fulfill the media credential issuer role under its actual station DID endpoint, without a new service identity or relabeling. The accepted Realm assignment, verified current method state and Describe media binding profile, selected backend sub-profile and registered token HTTP operation bundle must all agree; assertion-capable signing keys come from that same current DID Document. This role does not require media traffic to traverse the Station process. Token issuer endpoints provide the self and peer exchange legs. Station routing consumes the peer leg and provides its authenticated current media-binding resolve surface; caller and issuer roles must not be conflated.",
       "enforcement_phases": [
         "conformance",
         "startup_claim_guard"
@@ -5973,9 +5973,9 @@
         "issuer_did_binding_must": "service_signature.kid and participant_binding.issuer_kid MUST resolve to a service DID declared in ak.realm.media_service.service_id of the current MLS epoch; otherwise reject with token_issuer_unauthorised.",
         "session_focus_must": "ak.call.state.session_focus is write-once per call; in-session focus migration is not supported in v1. Token issuer MUST reject focus_id != committed session_focus (focus_mismatch).",
         "participant_binding_must": "ak.call.state.roster_delta join participant_binding MUST be verified by both reducer (on event acceptance) and client (on backend ParticipantConnected event). Failure surfaces as participant_binding_invalid (reducer) or participant_id_unrecognised (client).",
-        "e2ee_key_source_must": "Client binding adapter MUST derive frame keys from the winning Call MLS epoch via Arkret MLS-Exporter label ak.rtc-frame-key/v1 (KDF.Nh=32 bytes) over the RFC 8785 JCS closed oneOf Context (`schemas/media-service-binding-operations.schema.json#/$defs/rtc_frame_key_context`) with `epoch_id` encoded as `uint64_decimal`: six-field `{frame_key_kind:\"direct\", scope_ref, call_id, epoch_id, actor_id, endpoint}` when direct SFrame is enabled without a committed focus, or seven-field `{frame_key_kind:\"focus\", scope_ref, call_id, focus_id, epoch_id, participant_id, endpoint}` for SFU, MCU, or a committed focus where sender identity is cross-checked against the verified call_roster entry and participant_binding. Empty Context, shared-field partial objects, cross-branch mixes, non-canonical epoch_id encodings, same-epoch branch switches, non-winning or foreign-scope epochs, and backend cloud key escrow MUST be rejected with e2ee_key_source_unauthorised.",
+        "e2ee_key_source_must": "Client binding adapter MUST derive frame keys from the winning Call MLS epoch via Arkret MLS-Exporter label ak.rtc-frame-key-v1 (KDF.Nh=32 bytes) over the RFC 8785 JCS closed oneOf Context (`schemas/media-service-binding-operations.schema.json#/$defs/rtc_frame_key_context`) with `epoch_id` encoded as `uint64_decimal`: six-field `{frame_key_kind:\"direct\", scope_ref, call_id, epoch_id, actor_id, endpoint}` when direct SFrame is enabled without a committed focus, or seven-field `{frame_key_kind:\"focus\", scope_ref, call_id, focus_id, epoch_id, participant_id, endpoint}` for SFU, MCU, or a committed focus where sender identity is cross-checked against the verified call_roster entry and participant_binding. Empty Context, shared-field partial objects, cross-branch mixes, non-canonical epoch_id encodings, same-epoch branch switches, non-winning or foreign-scope epochs, and backend cloud key escrow MUST be rejected with e2ee_key_source_unauthorised.",
         "recording_pipeline_must": "Backend-generated recording artifacts MUST strand through Arkret authenticated blob upload (media-and-blob.md) with recording_initiator_capability_grant_id. Direct backend-to-storage paths are forbidden (recording_artifact_pipeline_bypassed).",
-        "recording_key_source_must": "Recording artifact encryption keys MUST derive 32 bytes from the original Start-bound winning Call MLS epoch via Arkret MLS-Exporter label ak.rtc-recording-key/v1 over the RFC 8785 JCS closed oneOf Context (schemas/call-recording-artifact.schema.json#/$defs/recording_encryption/properties/context): six-field service branch {scope_ref, call_id, focus_id, recording_id, media_service_id, recording_start_event_id} matching the exact assigned media service and focus (forbidden for personal Sidecar, which grants no service decryption permission), or seven-field participant branch {scope_ref, call_id, epoch_id, recording_id, producer_actor_id, producer_endpoint, recording_start_event_id} with epoch_id encoded as uint64_decimal matching the full original participating actor and endpoint. Flattening scope_ref to realm_id or malformed branch shapes fail schema validation; historical verification stays pinned to the original Start epoch rather than switching to the latest epoch; unauthorised key sources, empty Context, cross-purpose label reuse (ak.rtc-frame-key/v1 or ak.rtc-transcript-key/v1, which keeps its own label and transcript_start_event_id), and backend KMS-generated keys MUST be rejected with e2ee_key_source_unauthorised.",
+        "recording_key_source_must": "Recording artifact encryption keys MUST derive 32 bytes from the original Start-bound winning Call MLS epoch via Arkret MLS-Exporter label ak.rtc-recording-key-v1 over the RFC 8785 JCS closed oneOf Context (schemas/call-recording-artifact.schema.json#/$defs/recording_encryption/properties/context): six-field service branch {scope_ref, call_id, focus_id, recording_id, media_service_id, recording_start_event_id} matching the exact assigned media service and focus (forbidden for personal Sidecar, which grants no service decryption permission), or seven-field participant branch {scope_ref, call_id, epoch_id, recording_id, producer_actor_id, producer_endpoint, recording_start_event_id} with epoch_id encoded as uint64_decimal matching the full original participating actor and endpoint. Flattening scope_ref to realm_id or malformed branch shapes fail schema validation; historical verification stays pinned to the original Start epoch rather than switching to the latest epoch; unauthorised key sources, empty Context, cross-purpose label reuse (ak.rtc-frame-key-v1 or ak.rtc-transcript-key-v1, which keeps its own label and transcript_start_event_id), and backend KMS-generated keys MUST be rejected with e2ee_key_source_unauthorised.",
         "capture_blob": {
           "operation_bundle_id": "ak.operation_bundle.station.capture_blob.v1",
           "operation_id": "ak.edge.capture_blob.command.upload.v1",
@@ -7099,90 +7099,6 @@
           "opaque_shard_hosting"
         ],
         "unsupported_optional": "fall back to local-only search without exposing plaintext or reversible search terms"
-      }
-    },
-    "ak.profile.search.blind_index.v1": {
-      "description": "Server-assisted blind-index search profile with HMAC tokens, scope/epoch binding, and fail-closed stale posting behavior.",
-      "enforcement_phases": [
-        "conformance",
-        "startup_claim_guard"
-      ],
-      "operation_requirements": [
-        {
-          "direction": "provide",
-          "operation_id": "ak.server.read.describe.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation_id": "ak.self.committed_event.read.scan.v1",
-          "binding_kind": "http_json"
-        }
-      ],
-      "required_event_kinds": [
-        "ak.realm.search_policy"
-      ],
-      "rejected_event_kinds": [],
-      "required_schemas": [
-        "ak.schema.search_service.v1"
-      ],
-      "required_fixtures": [
-        "privacy-security-fixture.json"
-      ],
-      "optional_extensions": [
-        "ak.profile.search.client_index.v1"
-      ],
-      "feature_discovery": {
-        "required": [
-          "blind_index_tokens",
-          "search_policy",
-          "stale_posting_fail_closed"
-        ],
-        "unsupported_optional": "return unsupported_feature rather than accepting blind-index tokens outside an explicit Realm search policy"
-      }
-    },
-    "ak.profile.search.forward_private.v1": {
-      "description": "Opt-in forward-private search profile layered on ak.profile.search.blind_index.v1. Service describe and Realm search policy expose leakage_class=forward_private, token rotation cadence, and revocation behavior; stale postings fail closed.",
-      "enforcement_phases": [
-        "conformance",
-        "startup_claim_guard"
-      ],
-      "operation_requirements": [
-        {
-          "direction": "provide",
-          "operation_id": "ak.server.read.describe.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation_id": "ak.self.committed_event.read.scan.v1",
-          "binding_kind": "http_json"
-        }
-      ],
-      "inherits": [
-        "ak.profile.search.blind_index.v1"
-      ],
-      "required_event_kinds": [
-        "ak.realm.search_policy"
-      ],
-      "rejected_event_kinds": [],
-      "required_schemas": [
-        "ak.schema.search_service.v1"
-      ],
-      "required_fixtures": [
-        "privacy-security-fixture.json"
-      ],
-      "optional_extensions": [
-        "ak.profile.search.client_index.v1"
-      ],
-      "feature_discovery": {
-        "required": [
-          "search_policy.leakage_class.forward_private",
-          "server_assisted_oprf_token_derivation",
-          "generation_bound_revocation",
-          "stale_posting_fail_closed"
-        ],
-        "unsupported_optional": "return unsupported_feature unless Realm search_policy explicitly enables ak.profile.search.forward_private.v1 and leakage_class=forward_private"
       }
     },
     "ak.profile.constraint.approval_workflow.v1": {

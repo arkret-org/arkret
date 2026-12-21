@@ -1,0 +1,505 @@
+{
+  "runner": {
+    "kind": "named_suite",
+    "entrypoint": "ak.suite.sidecar.access.v1"
+  },
+  "covers_vectors": [
+    "ak.vector.sidecar.existence_privacy.v1",
+    "ak.vector.sidecar.revoke_fail_closed.v1",
+    "ak.vector.sidecar.media_authority.v1"
+  ],
+  "cases": [
+    {
+      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "case_id": "account_event_clean",
+      "input": {
+        "caller": "outsider",
+        "observed": {
+          "account_event": 0,
+          "relation": 0,
+          "directory_realm": 0,
+          "directory_controller": 0,
+          "notification": 0,
+          "source_commit": 0
+        }
+      },
+      "expected": {
+        "conformant": true
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "case_id": "account_event_leak",
+      "input": {
+        "caller": "outsider",
+        "observed": {
+          "account_event": 1,
+          "relation": 0,
+          "directory_realm": 0,
+          "directory_controller": 0,
+          "notification": 0,
+          "source_commit": 0
+        }
+      },
+      "expected": {
+        "conformant": false
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "case_id": "relation_clean",
+      "input": {
+        "caller": "outsider",
+        "observed": {
+          "account_event": 0,
+          "relation": 0,
+          "directory_realm": 0,
+          "directory_controller": 0,
+          "notification": 0,
+          "source_commit": 0
+        }
+      },
+      "expected": {
+        "conformant": true
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "case_id": "relation_leak",
+      "input": {
+        "caller": "outsider",
+        "observed": {
+          "account_event": 0,
+          "relation": 1,
+          "directory_realm": 0,
+          "directory_controller": 0,
+          "notification": 0,
+          "source_commit": 0
+        }
+      },
+      "expected": {
+        "conformant": false
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "case_id": "directory_realm_clean",
+      "input": {
+        "caller": "outsider",
+        "observed": {
+          "account_event": 0,
+          "relation": 0,
+          "directory_realm": 0,
+          "directory_controller": 0,
+          "notification": 0,
+          "source_commit": 0
+        }
+      },
+      "expected": {
+        "conformant": true
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "case_id": "directory_realm_leak",
+      "input": {
+        "caller": "outsider",
+        "observed": {
+          "account_event": 0,
+          "relation": 0,
+          "directory_realm": 1,
+          "directory_controller": 0,
+          "notification": 0,
+          "source_commit": 0
+        }
+      },
+      "expected": {
+        "conformant": false
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "case_id": "directory_controller_clean",
+      "input": {
+        "caller": "outsider",
+        "observed": {
+          "account_event": 0,
+          "relation": 0,
+          "directory_realm": 0,
+          "directory_controller": 0,
+          "notification": 0,
+          "source_commit": 0
+        }
+      },
+      "expected": {
+        "conformant": true
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "case_id": "directory_controller_leak",
+      "input": {
+        "caller": "outsider",
+        "observed": {
+          "account_event": 0,
+          "relation": 0,
+          "directory_realm": 0,
+          "directory_controller": 1,
+          "notification": 0,
+          "source_commit": 0
+        }
+      },
+      "expected": {
+        "conformant": false
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "case_id": "notification_clean",
+      "input": {
+        "caller": "outsider",
+        "observed": {
+          "account_event": 0,
+          "relation": 0,
+          "directory_realm": 0,
+          "directory_controller": 0,
+          "notification": 0,
+          "source_commit": 0
+        }
+      },
+      "expected": {
+        "conformant": true
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "case_id": "notification_leak",
+      "input": {
+        "caller": "outsider",
+        "observed": {
+          "account_event": 0,
+          "relation": 0,
+          "directory_realm": 0,
+          "directory_controller": 0,
+          "notification": 1,
+          "source_commit": 0
+        }
+      },
+      "expected": {
+        "conformant": false
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "case_id": "source_commit_clean",
+      "input": {
+        "caller": "outsider",
+        "observed": {
+          "account_event": 0,
+          "relation": 0,
+          "directory_realm": 0,
+          "directory_controller": 0,
+          "notification": 0,
+          "source_commit": 0
+        }
+      },
+      "expected": {
+        "conformant": true
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.existence_privacy.v1",
+      "case_id": "source_commit_leak",
+      "input": {
+        "caller": "outsider",
+        "observed": {
+          "account_event": 0,
+          "relation": 0,
+          "directory_realm": 0,
+          "directory_controller": 0,
+          "notification": 0,
+          "source_commit": 1
+        }
+      },
+      "expected": {
+        "conformant": false
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "active",
+      "input": {
+        "accepted": "active",
+        "exchange_open": true
+      },
+      "expected": {
+        "delivery": true,
+        "execution": true,
+        "write": true,
+        "exchange_open": true
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "revoke",
+      "input": {
+        "accepted": "revoke",
+        "exchange_open": true
+      },
+      "expected": {
+        "delivery": false,
+        "execution": false,
+        "write": false,
+        "exchange_open": true
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "pause",
+      "input": {
+        "accepted": "pause",
+        "exchange_open": true
+      },
+      "expected": {
+        "delivery": false,
+        "execution": false,
+        "write": false,
+        "exchange_open": true
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "deactivate",
+      "input": {
+        "accepted": "deactivate",
+        "exchange_open": true
+      },
+      "expected": {
+        "delivery": false,
+        "execution": false,
+        "write": false,
+        "exchange_open": true
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.media_authority.v1",
+      "case_id": "live",
+      "input": {
+        "current_generation": 4,
+        "admitted_generation": 4,
+        "effective": true,
+        "evaluated_ms": 0,
+        "expires_ms": 80000,
+        "issued_ms": 50000,
+        "session_end_ms": 80000,
+        "key_end_ms": 80000,
+        "now_ms": 59999,
+        "uncertainty_ms": 0,
+        "clock_known": true
+      },
+      "expected": {
+        "media": true,
+        "renew": true,
+        "synthetic_leave": false
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.media_authority.v1",
+      "case_id": "at_limit",
+      "input": {
+        "current_generation": 4,
+        "admitted_generation": 4,
+        "effective": true,
+        "evaluated_ms": 0,
+        "expires_ms": 80000,
+        "issued_ms": 50000,
+        "session_end_ms": 80000,
+        "key_end_ms": 80000,
+        "now_ms": 60000,
+        "uncertainty_ms": 0,
+        "clock_known": true
+      },
+      "expected": {
+        "media": false,
+        "renew": false,
+        "synthetic_leave": false
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.media_authority.v1",
+      "case_id": "late_refresh",
+      "input": {
+        "current_generation": 4,
+        "admitted_generation": 4,
+        "effective": true,
+        "evaluated_ms": 0,
+        "expires_ms": 80000,
+        "issued_ms": 69000,
+        "session_end_ms": 80000,
+        "key_end_ms": 80000,
+        "now_ms": 70000,
+        "uncertainty_ms": 0,
+        "clock_known": true
+      },
+      "expected": {
+        "media": false,
+        "renew": false,
+        "synthetic_leave": false
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.media_authority.v1",
+      "case_id": "clock_margin",
+      "input": {
+        "current_generation": 4,
+        "admitted_generation": 4,
+        "effective": true,
+        "evaluated_ms": 0,
+        "expires_ms": 80000,
+        "issued_ms": 50000,
+        "session_end_ms": 80000,
+        "key_end_ms": 80000,
+        "now_ms": 59999,
+        "uncertainty_ms": 1,
+        "clock_known": true
+      },
+      "expected": {
+        "media": false,
+        "renew": false,
+        "synthetic_leave": false
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.media_authority.v1",
+      "case_id": "old_generation",
+      "input": {
+        "current_generation": 4,
+        "admitted_generation": 3,
+        "effective": true,
+        "evaluated_ms": 0,
+        "expires_ms": 80000,
+        "issued_ms": 50000,
+        "session_end_ms": 80000,
+        "key_end_ms": 80000,
+        "now_ms": 59999,
+        "uncertainty_ms": 0,
+        "clock_known": true
+      },
+      "expected": {
+        "media": false,
+        "renew": false,
+        "synthetic_leave": false
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.media_authority.v1",
+      "case_id": "pending",
+      "input": {
+        "current_generation": 4,
+        "admitted_generation": 4,
+        "effective": false,
+        "evaluated_ms": 0,
+        "expires_ms": 80000,
+        "issued_ms": 50000,
+        "session_end_ms": 80000,
+        "key_end_ms": 80000,
+        "now_ms": 59999,
+        "uncertainty_ms": 0,
+        "clock_known": true
+      },
+      "expected": {
+        "media": false,
+        "renew": false,
+        "synthetic_leave": false
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.media_authority.v1",
+      "case_id": "expired_source",
+      "input": {
+        "current_generation": 4,
+        "admitted_generation": 4,
+        "effective": true,
+        "evaluated_ms": 0,
+        "expires_ms": 59000,
+        "issued_ms": 50000,
+        "session_end_ms": 80000,
+        "key_end_ms": 80000,
+        "now_ms": 59999,
+        "uncertainty_ms": 0,
+        "clock_known": true
+      },
+      "expected": {
+        "media": false,
+        "renew": false,
+        "synthetic_leave": false
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.media_authority.v1",
+      "case_id": "session_end",
+      "input": {
+        "current_generation": 4,
+        "admitted_generation": 4,
+        "effective": true,
+        "evaluated_ms": 0,
+        "expires_ms": 80000,
+        "issued_ms": 50000,
+        "session_end_ms": 59999,
+        "key_end_ms": 80000,
+        "now_ms": 59999,
+        "uncertainty_ms": 0,
+        "clock_known": true
+      },
+      "expected": {
+        "media": false,
+        "renew": false,
+        "synthetic_leave": false
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.media_authority.v1",
+      "case_id": "key_end",
+      "input": {
+        "current_generation": 4,
+        "admitted_generation": 4,
+        "effective": true,
+        "evaluated_ms": 0,
+        "expires_ms": 80000,
+        "issued_ms": 50000,
+        "session_end_ms": 80000,
+        "key_end_ms": 59999,
+        "now_ms": 59999,
+        "uncertainty_ms": 0,
+        "clock_known": true
+      },
+      "expected": {
+        "media": false,
+        "renew": false,
+        "synthetic_leave": false
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.media_authority.v1",
+      "case_id": "restart",
+      "input": {
+        "current_generation": 4,
+        "admitted_generation": 4,
+        "effective": true,
+        "evaluated_ms": 0,
+        "expires_ms": 80000,
+        "issued_ms": 50000,
+        "session_end_ms": 80000,
+        "key_end_ms": 80000,
+        "now_ms": 59999,
+        "uncertainty_ms": 0,
+        "clock_known": false
+      },
+      "expected": {
+        "media": false,
+        "renew": false,
+        "synthetic_leave": false
+      }
+    }
+  ]
+}

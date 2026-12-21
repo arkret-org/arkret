@@ -43,7 +43,7 @@ class AgentKeyIdentifierProjectionTests(unittest.TestCase):
         self.assertEqual(len(unicode_did), 256)
         cases = [("runtime-key_1:main", True), ("a" * 256, True),
                  (prefix + "k" * (256 - len(prefix)), True),
-                 (unicode_did, True), (unicode_did.replace("#k", "a#k"), False),
+                 (unicode_did, False), (unicode_did.replace("#k", "a#k"), False),
                  (prefix + "\U0001f980", False),
                  ("", False), ("ak:key:example", False), ("a" * 257, False),
                  (prefix + "k" * (257 - len(prefix)), False),

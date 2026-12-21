@@ -8,7 +8,7 @@ def valid(original, a):
     stream = original["request_stream_ref"]
     key = dict(original["resolved_key"])
     key.pop(a.get("remove"), None)
-    if not all(key.get(field) for field in ("authorization_ref", "governance_generation", "revision")):
+    if not all(key.get(field) for field in ("authorization_ref", "governance_generation", "revision_anchor")):
         return False
     if a.get("ref", target) != target or a.get("mode", selector["verification_mode"]) != "historical_event":
         return False

@@ -10,9 +10,9 @@
   ],
   "classifications": [
     {
-      "name": "binding_version_rollback",
+      "name": "binding_revision_rollback",
       "head_state": "present",
-      "condition": "submitted.status_sequence >= head.status_sequence && submitted.binding_version < head.binding_version",
+      "condition": "submitted.status_sequence >= head.status_sequence && submitted.binding_revision < head.binding_revision",
       "outcome": "rejected",
       "error_code": "failed_precondition",
       "reason_code": "account_status_binding_rollback",

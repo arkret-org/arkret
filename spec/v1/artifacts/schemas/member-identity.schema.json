@@ -58,8 +58,7 @@
       ],
       "properties": {
         "verification_method": {
-          "type": "string",
-          "pattern": "^did:[a-z0-9]+:[^\\s#?]+#[A-Za-z0-9._:-]+$"
+          "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "signature": {
           "type": "string",

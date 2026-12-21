@@ -18,7 +18,7 @@ see_also:
 
 在 `self` 的 committed-event 单取、扫描、事件与账号订阅、快照读取中，`include_authority_signatures` 缺省为 `false`，除高敏提交外，普通读取投影省略 Commit 和快照的权威 `signature`。内容 ID 原像、生产者原签、连续性和同位冲突检查保持不变。`peer`、独立审计与权威证据一律要求完整原签，不得使用读取投影。
 
-高敏提交按 `event-kind-registry.json` 的 `authority_signature_rules` 判定，优先于省签选项。`always` 覆盖该事件的全部合法分支，包括全部捕获类型与公开模式双向转换。`any_present` 在任一列明字段出现时命中。`revision_advanced` 将 `covers_key_access_revision` 按无符号整数与前一已验覆盖值比较，缺前值时保留原签。单取、扫描、订阅与断线续传均 MUST 随命中提交交付 G 原签，接收方验明对应任期和原提交后才可据此放行；缺签或验签失败不得降级或推进依赖该提交的授权水位。快照不替代所需提交原签。
+高敏提交按 `event-kind-registry.json` 的 `authority_signature_rules` 判定，优先于省签选项。`always` 覆盖该事件的全部合法分支，包括全部捕获类型与公开模式双向转换。`any_present` 在任一列明字段出现时命中。`revision_advanced` 将 `covered_key_access_revision` 按无符号整数与前一已验覆盖值比较，缺前值时保留原签。单取、扫描、订阅与断线续传均 MUST 随命中提交交付 G 原签，接收方验明对应任期和原提交后才可据此放行；缺签或验签失败不得降级或推进依赖该提交的授权水位。快照不替代所需提交原签。
 
 需要离线举证的读取方 MUST 从首次观察开始选择 `include_authority_signatures=true`，同时保存对象原件和原签。交付方无法提供原签时必须拒绝该交付，禁止降级为无签名成功。无签名投影可发现本地冲突，不能证明权威站双签；事后重取不保证恢复另一分支。该选项不改变普通客户端的信任职责或当前披露权限。
 
@@ -76,7 +76,7 @@ Realm 进度、MLS 私态及 to-device ACK。Realm Snapshot 仍是完整内联�
 
 **Agent 自身成员列表。** 主人授权运行时发现其已加入的 Realm 时，当前主人原签的 key authorization 和会话 MUST 均覆盖 `ak.self.account.stream.subscribe.v1`。own Station MUST 接受满足上述条件的 Agent holder，并从凭据确定完整 Agent AccountId（含 Station）和当前运行时密钥；客户端不指定查询主体。仅申请自身成员列表时无需先知道 Realm ID 或持有 `ak.event.read`。该 operation 为可选能力，缺项按[自有 Agent 授权 §2](../authz/owned-agent-authority.md)的原层级恢复。
 
-Station MUST 通过 `realm_list.realms` 和 `realm_list_changes` 仅披露该账号已被接纳、当前仍有效且在凭据允许范围内可见的 `join`。每个 upsert 使用已有的 `realm_id`、`membership`、`revision`、`activity_position`；仅凭成员发现权限 MUST 省略 `title` 和 `default_strand_id`。列表的变化、排序和位置只反映可披露的活动。不得从 controller、同一主人其他 Agent 或其他 Station 的同 principal 继承成员关系。删除只用于撤回本调用方原可见的条目；未获准披露的 Realm 不得经删除、失效提示或分页泄露。
+账号 delta 顶层 `realms_page` 是按 RealmId 索引的条目映射，和 `realm_list.realms` 数组分开处理。Station MUST 通过 `realm_list.realms` 和 `realm_list_changes` 仅披露该账号已被接纳、当前仍有效且在凭据允许范围内可见的 `join`。每个 upsert 使用已有的 `realm_id`、`membership`、`revision`、`activity_position`；仅凭成员发现权限 MUST 省略 `title` 和 `default_strand_id`。列表的变化、排序和位置只反映可披露的活动。不得从 controller、同一主人其他 Agent 或其他 Station 的同 principal 继承成员关系。删除只用于撤回本调用方原可见的条目；未获准披露的 Realm 不得经删除、失效提示或分页泄露。
 
 每一页及后续交付 MUST 重验当前凭据和披露范围，HTTP 与 WebSocket 执行同一规则。省略、清空、扩大或替换详情 filter 均不得提高权限。其他账号 channel、Realm 详情及业务内容分别按其原授权输出。controller 私有审批、草稿、Sidecar 视图和 human device 队列 MUST 对该 Agent 保密。不得用该订阅交付 Agent Welcome 或推进设备 ACK；领取与确认沿用 §10 的 endpoint 队列。
 
@@ -237,6 +237,8 @@ Account-private 状态不进入 StreamCommit，包括 UI preference、DND、loca
 
 DeviceMessage 与 `MlsWelcomeDelivery` 是 recipient-scoped delivery，不是共享 Event。两者进入同一个
 recipient-private、有序耐久队列：account delta 的 `to_device.deliveries[]` 和
+`ak.self.device_messages.read.list.v1` 的 `limit` 默认为 20，范围 1–100。Welcome 与普通消息共用该页条数上限，各自队列配额保持独立。推进读游标不确认投递，累计确认只覆盖实际发出的集合。
+
 `ak.self.device_messages.read.list.v1` 的 `deliveries[]` 均使用闭合判别联合，
 `delivery_kind="device_message"` 携原样 `device_message`，`delivery_kind="mls_welcome"` 携
 原样且带 producer proof 的 `mls_welcome`。客户端先按判别分支验证完整对象，再持久化、处理并显式 ACK；

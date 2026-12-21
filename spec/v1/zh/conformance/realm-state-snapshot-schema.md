@@ -17,9 +17,8 @@ Station 更换规则见[治理提交日志](../sync/authority-commit-log.md)。
 ## 1. 目的与边界
 
 Snapshot 是加速恢复的派生物，不是真相源。真相源是 producer-signed Event 与当前治理 Station 签发的
-StreamCommit。Snapshot 必须绑定 Realm、authority generation、签发时各个可见 stream head、内联 typed
-current rows、对应 history floor、创建时间和 Station proof。closed wire 成员是 `snapshot_id`、
-Realm 快照才有的 `realm_id`、`governance_generation`、`snapshot_kind`、可选 `history_basis`、`visible_stream_heads[]`、`current_state_entries[]`、
+StreamCommit。Snapshot 必须绑定 Realm、authority generation、签发时各个可见 stream head、全部状态页的有序摘要、对应 history floor、创建时间和 Station proof。closed wire 成员是 `snapshot_id`、
+Realm 快照才有的 `realm_id`、`governance_generation`、`snapshot_kind`、可选 `history_basis`、`visible_stream_heads[]`、`total_entry_count`、`page_digests[]`、
 `retention_and_history_floor`、`created_at` 与 `signature`。v1 没有额外的 sections、chunk/chunk digest、
 state root 或 Blob 引用层；不得把旧 replay 容器作为此 schema 的兼容分支。
 
@@ -29,8 +28,8 @@ handoff；历史窗口只使用 `snapshot_kind="stream_history"` 的独立原签
 rows、逐流 heads 与 floors，也不承载原治理签名，MUST NOT 替代 Snapshot 或历史窗口的 exact basis。
 Snapshot 不授予写权限、不交付 MLS 私钥，也不替代当前授权、最终交付门或 handoff 的完整私有迁移。
 
-v1 保留完整内联基线及其 Realm 硬容量预算，包含按 §3 获准披露的内容型 rows；完整 signed canonical body
-不得超过 8 MiB，准入与恢复规则见 [scalability-constraints §4.1](./scalability-constraints.md#41-realm-snapshot-硬容量预算)。
+首包和每次续页各自遵守 [单次响应与状态容量预算](./scalability-constraints.md#41-realm-snapshot-硬容量预算)。清单核心去掉 snapshot_id 与 signature 后按既有内容寻址规则生成 snapshot_id，签名域仍为 `ak.realm_snapshot_signature.v1`。清单的 total_entry_count 是无符号十进制总行数。page_digests 按页序记录 1 至 4096 个 `sha256:<64hex>`，分别覆盖对应 entries 数组的 RFC 8785 字节。
+
 这是一项有界 Realm 的容量选择，不能解释为无限消息存储保证；客户端职责简化不解除服务端的容量门。
 
 ## 2. 可见 stream heads
@@ -46,7 +45,7 @@ authority bundle 或普通 join snapshot 获得隐藏 stream 列表。
 
 ## 3. Typed current rows
 
-`current_state_entries[]` 的每个元素必须是 `current-state.schema.json` 的 closed typed result；
+`entries[]` 的每个元素必须是 `current-state.schema.json` 的 closed typed result；
 其 selector、revision 和 value 由各 family 的 schema 决定，不额外包一层通用 row/chunk。当前治理 Station
 必须从同一 durable cut 读取本用途覆盖范围内全部可向该请求者披露的 rows、`visible_stream_heads[]` 和 stream floors，
 不得把无权 Sidecar 的 row、head 或 floor 混入；同一完整 typed subject 不得出现两个 current row。
@@ -62,24 +61,21 @@ value 是该 domain 唯一的完整当前 Relation（含 active 或 tombstoned �
 满足 [`../models/relation.md` §4](../models/relation.md#4-跨-realm-引用) 对两个 endpoint 的
 reference-disclosure 要求。无权、未知或不可证明可披露的 endpoint 不得通过 Snapshot 泄露；
 该完整 row MUST 省略，不能将 locked stub、部分 Relation 或未授权 target-side reverse edge
-写入 canonical `current_state_entries[]`。重取旧 Snapshot 时也必须重新执行同一披露判定。
+写入 canonical `entries[]`。重取旧 Snapshot 时也必须重新执行同一披露判定。
 
-**内容型与状态型 family 的披露（normative）**：「可向该请求者披露」按 family 性质分两类。
-`message_revision` 是 v1 唯一的内容型 family：它的 value 就是承载 Event 的 create／revise payload，即历史内容。
-它的 row 只在同时满足下列两条时进入 snapshot：(1) row 的 covering Commit（`revision` 所指）位于请求者在
-已确定来源流的可读区间内，即不早于该 stream 的 caller readable floor（`since_join` 成员为其当前有效
-join Commit，见 [`../governance/history-visibility.md` §3.1](../governance/history-visibility.md)）——不满足时
-请求者本来也不能经 scan 读到承载该 value 的 Event；(2) 该 Message 没有 `ak:message:` 拼写的 `object_redaction`
-row——已撤回 Message 只下发其 `object_redaction` row，原 payload 不得经 snapshot 恢复
-（[`../models/strand-and-message.md` §9.5.1](../models/strand-and-message.md)）。其余 family 都是状态型，按
-membership 与 scope 可见性披露，并保留各 family 自身的额外披露条件；状态行的 source revision 不要求位于 history floor 之后。
+**状态与内容分离**。唯一内容族 `message_revision` 禁止进入任何页。G 和 H 继续维护该行，聊天历史以逐流扫描和单条精确读恢复。状态安装不得推进历史扫描或已下载水位。撤回可单独下发 object_redaction。其余状态按成员、scope 与各族附加门披露，状态来源修订可早于历史下界。
 `message_reactions` 还 MUST 满足目标 Message 当前可读且未撤回；不得利用该状态行绕过目标的 history floor、scope 或 redaction，亦不得披露受限 opaque tag 计数。
-按 `snapshot_id` 重取已签发 snapshot 时同样按请求者当前可读区间、各 family 披露门与当前撤回状态重验，已含不再可披露
-`message_revision` row 的 snapshot 对该请求者不可用。接收方 MUST 接受「只有 `object_redaction`、没有
-`message_revision` row」的 Message，也 MUST NOT 把 floor 以下 Message row 的缺席当作缺口。
+重取时逐页重验当前可披露范围，任一已承诺行不再可见则拒绝整次读取。
 承担归约职责的 Station 从 snapshot 边界之后的逐 stream tail 继续运行同一 typed reducer；普通客户端安装可信完整 typed current rows 与原子 checkpoint，再连续承接可信 current 更新，不新增领域归约职责。不得用 generic patch、
-current state merge 或 wall-clock last-write-wins 修补差异。`current_state_entries: []` 仅在该 cut
+current state merge 或 wall-clock last-write-wins 修补差异。`entries: []` 仅在该 cut
 确实没有可披露 current row 时合法；它不是要求另取 chunk 的占位符，也不能证明隐藏 row 不存在。
+
+### 3.1 排序、传输与安装
+
+1. 逐行取已验证来源流、selector.kind、selector。依次按来源流 JCS 字节、kind UTF-8 字节、selector JCS 字节升序排列，逐项无符号比较，禁止重复或附加排序字段。页 entries 贪心装入 JCS 不超过 4,194,304 字节的最长连续非空前缀。空集仅第 0 页为空，摘要输入为两个 ASCII 字节 []。
+2. 首读返回 manifest 和 page（索引 0）。完整 JSON 响应超过 8,388,608 字节时只返回 manifest 与取第 0 页的 next_cursor，禁止改变页边界。页携 snapshot_id、page_index 和 entries，仅非末页携 next_cursor。self 的 head 开启新切面，按 ID 的 resource.get 省略 cursor 时重取历史首包，携带时只返回对应页。仅符合既有 self 省签条件时可省略清单签名。
+3. peer 首包保留成员分支全部原证据，内层 snapshot 使用签名首包。续读请求回传原始成员参数、governance_generation、snapshot_id 与 cursor，响应仅有 request_id 和 snapshot_page，禁止夹带 content_intent。游标不可转用，绑定认证主体、来源站、请求标识（如有）、成员加入提交、原任期、流范围、快照、披露切面和下一页序号。按历史 ID 续读不得签发新切面替代原件。失权或不可披露统一 not_found。
+4. 先验证清单，再按序核对页 ID、索引、摘要和游标条件。自第二页起，前页 entries 字节数加 1 加本页首行字节数必须严格大于 4,194,304。跨页延续严格排序检查。每页写隔离暂存区，释放该页内存。收齐所有摘要对应的页，核对总行数、范围及跨页依赖后一次原子发布。断线只按同一清单继续，拒绝时废弃暂存，不得推进任何安装水位。个人 Sidecar 的唯一创建行、单流 head 和 floor 约束对所有页合并后的集合生效。full_recovery 和 stream_history 不可互换。
 
 ## 4. 创建与验证
 
@@ -95,7 +91,7 @@ Snapshot 的 `signature` 使用 `ak.realm_snapshot_signature.v1`。按 [`encodin
 以该 Station 在 snapshot 签署时有效的 exact service signing key 验签。未知 generation、链外 Station、旧 key 代签新任期均必须拒绝；
 不能拿当前 Station key 替旧任期签名，也不能把已被取代的 snapshot 冒充当前 `/head`。
 
-当前治理 Station 在同一一致性快照中读取 visible stream heads、`current_state_entries[]` 与 history floors，构造 canonical body，
+当前治理 Station 在同一一致性快照中读取 visible stream heads、`entries[]` 与 history floors，构造 canonical body，
 计算 snapshot ID 并签名。消费 Account Station／独立审计者必须验证：
 
 1. fresh current authority bundle 证明签名 Station 是 snapshot 的 `governance_generation` 当时的治理 Station；当前 `/head` 还必须处于当前任期；

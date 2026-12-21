@@ -149,7 +149,7 @@ Read marker 与个人通知偏好、列宽 / 折叠等本地状态都属于 **ac
 私密提案与控制者视图状态使用不同的载体：
 
 - **Sidecar 私密提案**：复用既有个人 Sidecar 的标准 MLS Message、scope 权限与离线恢复。它保持普通消息，不创建独立草稿 AccountData 键或自动多设备导入状态机。
-- **`ak.sidecar.view_state.v1`**：controller-private context view state，使用 `ak.schema.sidecar_view_state.v1` plaintext。令 `controller_account_key = derive_account_data_key(RFC8785_JCS(controller_account_id))`，其中派生 primitive 严格复用 [`account-data.md` §2](./account-data.md)；Key pattern 为 `ak.sidecar.view_state.v1:<controller_account_key>:<target_realm_id>:<target_strand_id>`。不得把结构化 AccountId 的 JSON 直接插入冒号分隔 key；同 principal、异 Station 必须产生不同 `controller_account_key`。该 value 只保存 pin/局部折叠与跨设备 HLC；原 Strand 与 Sidecar 固定合并展示，不保存或接受 `display_mode` 字段。它引用 `realm_id`，但不得产生 shared Strand durable 写入；局部折叠不得成为阅读自己的私密消息必须切换模式或执行 publish 的条件（[`sidecar.md` §8](./sidecar.md)）。
+- **`ak.sidecar.view_state`**：controller-private context view state，使用 `ak.schema.sidecar_view_state.v1` plaintext。令 `controller_account_key = derive_account_data_key(RFC8785_JCS(controller_account_id))`，其中派生 primitive 严格复用 [`account-data.md` §2](./account-data.md)；Key pattern 为 `ak.sidecar.view_state.<controller_account_key>.<target_realm_id>.<target_strand_id>`。不得把结构化 AccountId 的 JSON 直接插入冒号分隔 key；同 principal、异 Station 必须产生不同 `controller_account_key`。该 value 只保存 pin/局部折叠与跨设备 HLC；原 Strand 与 Sidecar 固定合并展示，不保存或接受 `display_mode` 字段。它引用 `realm_id`，但不得产生 shared Strand durable 写入；局部折叠不得成为阅读自己的私密消息必须切换模式或执行 publish 的条件（[`sidecar.md` §8](./sidecar.md)）。
 
 仅视图状态使用专用 Account Data 键。`account-data-key-registry.json` MUST 登记完整 key pattern、加密值的解密后 schema 文件及 holder 约束；客户端据此验证归属、key/content binding 与 closed schema，Station 不读取密文内容。
 

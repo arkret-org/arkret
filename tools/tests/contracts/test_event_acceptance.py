@@ -61,6 +61,14 @@ def applicable(event, condition, pre):
         value = lookup(event, condition["field"])
     except KeyError:
         return op == "field_absent"
+    if op == "targets_strand":
+        return value.startswith("ak:strand:")
+    if op == "targets_existing_calendar_source":
+        return value.startswith("ak:strand:") and value in pre.get("calendar_sources", {})
+    if op == "targets_current_relation":
+        edge = pre.get("target_relation", {})
+        return (value.startswith("ak:relation:") and edge.get("relation_id") == value
+                and edge.get("state") == "active")
     if op == "matches_default_strand":
         return value == pre.get("default_strand")
     if op == "field_equals":
@@ -70,7 +78,7 @@ def applicable(event, condition, pre):
     raise ValueError("unknown condition")
 
 
-def selector_inputs(event, selector, item):
+def selector_inputs(event, selector, item, pre):
     # Observe ordered source components, not a synthetic serialized storage key.
     if not selector:
         return []
@@ -78,6 +86,8 @@ def selector_inputs(event, selector, item):
     for part in selector.get("components", [selector]):
         if isinstance(part, str):
             parts.append(lookup(event, part, item))
+        elif part.get("field") == "current.target_relation.primary_conflict_domain":
+            parts.append(pre["target_relation"]["primary_conflict_domain"])
         elif part["kind"] == "literal":
             parts.append(part["value"])
         elif "field" in part:
@@ -159,7 +169,7 @@ def reduce_effects(event, row, private, pre):
             family = write["state_family"]
             projection = write["state_projection"]
             for item in instances(event, write, pre):
-                parts = selector_inputs(event, write["state_selector"], item)
+                parts = selector_inputs(event, write["state_selector"], item, pre)
                 effect = dict(family=family, inputs=parts, operation=projection["kind"])
                 if projection["kind"] == "transition":
                     if pre["current"][family] != resolve(event, projection["from"]):

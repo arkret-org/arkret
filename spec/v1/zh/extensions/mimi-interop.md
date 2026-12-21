@@ -88,13 +88,13 @@ GET /_arkret/open/mimi/provider-directory
 directory 文档由 [`mimi-interop.schema.json#/$defs/provider_directory`](../../artifacts/schemas/mimi-interop.schema.json)
 定义：安全核心（`schema`、`service_id`、`proof`）与完整能力声明（`endpoints` /
 `features` / `mls_cipher_suites` / `content_profiles` / `room_policy_components`，均
-`minItems: 1`、排序去重）全部必备。`proof` 使用共享闭合结构，按 [编码规则](../conformance/encoding.md) 和本族登记的 Ed25519 算法，在 `signature` 中携带对 JCS binding object 的 64 字节签名（无填充 Base64URL），不得携带 `jws`（[`event-envelope.schema.json#/$defs/proof`](../../artifacts/schemas/event-envelope.schema.json)），
+`minItems: 1`、排序去重）全部必备。`proof` 使用目录专用闭合结构，按 [编码规则](../conformance/encoding.md) 和本族登记的 Ed25519 算法，在 `signature` 中携带对 JCS binding object 的 64 字节签名（无填充 Base64URL），不得携带 `jws`（[`mimi-interop.schema.json#/$defs/provider_directory_proof`](../../artifacts/schemas/mimi-interop.schema.json)），
 签名主体是 `service_id` 控制的 verification method；dev 摘要或任何可由公开输入复算的值不是签名。
 
 **精确（非"至少"）unsigned projection**。`proof.payload_digest` 是下列闭合对象的
 canonical JSON（[`../conformance/encoding.md` §2](../conformance/encoding.md)，JCS）
 SHA-256 typed digest；proof 自身与任何未登记扩展字段都不进入 projection。projection
-首个成员是本对象族在 [`proof-context-registry.json`](../../artifacts/registry/proof-context-registry.json)
+必须包含 context 成员，成员顺序由 JCS 决定。该值是本对象族在 [`proof-context-registry.json`](../../artifacts/registry/proof-context-registry.json)
 登记的唯一 context `ak.mimi_provider_directory_proof.v1`（schema 侧投影为
 `mimi-interop.schema.json#/$defs/provider_directory` 的 `x-arkret-proof-context`，两处 MUST
 逐字一致）；用其它对象族 context 生成的签名即使密码学验签通过也 MUST 拒绝：
@@ -263,6 +263,10 @@ MIMI facade 对 Arkret Realm 的入站投影失败时，MUST 使用稳定 reason
 
 ## 5. Endpoint Surface
 
+本节八个 POST 均签入 Provider-ID，包括 open 的 identifier lookup。strand update、strand notify、message submit、key material request 另签 MIMI-Room-URI。除 notify、lookup、proxy_download 外的五个 POST 必须签入 Idempotency-Key。跨域两头成对签入。覆盖组件按头名大小写无关去重，重复安全头拒绝。缺签名、漏签必需组件、时间窗失效分别返回 http_signature_required、http_signature_invalid、signature_window_invalid。
+
+先验当前来源、房间与披露资格，再按来源、操作和键串行锁定目标、规范路径参数、房间及正文摘要。同键异输入返回 409 duplicate_conflict。换键仍按下文业务原件去重，不重复写入、回执或扇出。dependency_missing 不占终局。重试须重签传输层。
+
 MIMI facade 至少定义以下 canonical operation：
 
 | operation_id | HTTP binding | 语义 |
@@ -314,7 +318,7 @@ decoded kind 不一致或 Event 绑定不一致，MUST 对外合并为同一个
 2. **内层领域唯一层**（整洁叠放在外层传输键之下，互不混淆）：
    - `update_room`：receipt-only 分支不写 Arkret Event；binding 分支（`update.kind == "ak.mimi.room_binding"`）在内层以 `room_binding_event.event.event_id` 执行 Event 准入唯一性；
    - `submit_message`：在内层以 `event_submission.event.event_id` 执行 Event 准入唯一性，并与 `content_mapping_receipt` 同事务落盘（§7）；
-   - `request_key_material`：强制 `Idempotency-Key == claim_request_id`，外层键与原生 destination authority 的唯一 `(source_id, claim_request_id)` 领取账本直接对齐，不派生第二套领取域（§6）；
+   - `request_key_material`：强制 `Idempotency-Key == claim_request_token`，外层键与原生 destination authority 的唯一 `(source_id, claim_request_token)` 领取账本直接对齐，不派生第二套领取域（§6）；
    - `request_consent`：与服务本地私有 `consent_id` correlation 记录在同一耐久事务内原子绑定（§10）；
    - `update_consent`：在内层以 `consent_event.event.event_id` 结合已冻结的 `(correlation.consent_id, decision)` 绑定执行精确 PCR CAS 准入（§10）。
 
@@ -423,7 +427,7 @@ Bearer user session 只证明当前调用会话；它 MUST 与 `actor_id` 一致
 
 目标只由标准 claim 的 closed selector 确定，不从 provider 身份、自由 DID、MIMI identifier 或相似标识猜测。请求 MUST 通过原生 current membership／policy／endpoint gates，`required_capabilities` MUST 包含 `mimi.content.v1`，`last_resort_allowed` MUST 缺省或为 `false`，返回包 MUST 为 single-use。能力与 cipher suite 验证沿用原生 KeyPackage／LeafNode 和 MLS group 规则，不另设能力镜像。请求 MUST 携带 §5 已签覆盖的 `MIMI-Room-URI`；接收 authority MUST 在 claim CAS 的同一接受边界核对该 URI 的 current accepted room binding、`intended_scope`、`mls_group_id` 与实际 effective scope，错 room／Realm／group 或失效 binding 均不得领取。room URI 只定位既存 binding，不授予权限，也不加入第二套 participant transcript。
 
-**唯一账本与结果恢复**：适配入口遵循 §5 的两层幂等合同，且强制 `Idempotency-Key` 逐字等于 `claim_request_id`，在外层 `(authenticated_caller_service_id, operation_id, Idempotency-Key)` 校验 canonical request digest（同键异体返回 `409 duplicate_conflict`）的同时，直接落入原生 destination authority 的同一 `(source_id, claim_request_id)` ledger；MIMI／原生接口不得按 URL 或 operation id 分出第二个领取域。HTTP signature 除 §5 的 provider 覆盖项外还 MUST 覆盖 `idempotency-key` header，以及跨 trust domain 时原生 service-to-service 合同要求的两个 trust-domain header。首次成功与 exact replay 均返回原生带状态结果及原签 `claim_outcome`；其中 `claims[]` 已含 `claim_id`、KeyPackage bytes／ref、endpoint binding、expiry 与 capabilities，`claim_receipt` 负责原生签名归责。不得另外要求 MIMI outcome `signature` 或重新签发领取收据。响应丢失后只能按原生规则重放同一 canonical request，或以原 source 身份使用既有 `ak.peer.keys.keypackage_claim.read.resolve.v1` 查询；不得换领取身份、改请求或另领替代包。
+**唯一账本与结果恢复**：适配入口遵循 §5 的两层幂等合同，且强制 `Idempotency-Key` 逐字等于 `claim_request_token`，在外层 `(authenticated_caller_service_id, operation_id, Idempotency-Key)` 校验 canonical request digest（同键异体返回 `409 duplicate_conflict`）的同时，直接落入原生 destination authority 的同一 `(source_id, claim_request_token)` ledger；MIMI／原生接口不得按 URL 或 operation id 分出第二个领取域。HTTP signature 除 §5 的 provider 覆盖项外还 MUST 覆盖 `idempotency-key` header，以及跨 trust domain 时原生 service-to-service 合同要求的两个 trust-domain header。首次成功与 exact replay 均返回原生带状态结果及原签 `claim_outcome`；其中 `claims[]` 已含 `claim_id`、KeyPackage bytes／ref、endpoint binding、expiry 与 capabilities，`claim_receipt` 负责原生签名归责。不得另外要求 MIMI outcome `signature` 或重新签发领取收据。响应丢失后只能按原生规则重放同一 canonical request，或以原 source 身份使用既有 `ak.peer.keys.keypackage_claim.read.resolve.v1` 查询；不得换领取身份、改请求或另领替代包。
 
 **Welcome 与核销**：沿用原生 `MlsWelcomeDelivery.keypackage_claim_id`，逐字引用上述 `claim_id`；Welcome 入队与单次绑定、recipient 查询原 claim、成功处理后 durable 保存群状态，再调用既有 `ak.self.keys.keypackages.command.consume.v1` 的完整规则均由 device-lifecycle §9 规定。发送或返回 KeyPackage 不等于 consumed；同一 claim 不得绑定第二份 Welcome，到期／撤权不得重新成为可用包。到期、重放、错 scope、撤权与 consume 响应丢失均复用原生拒绝／恢复规则，不新增 MIMI consume、查询端点或生命周期。
 
@@ -516,10 +520,7 @@ Arkret v1 把 Realm-level policy 映射为 state-changing Event 的 registered c
 
 #### 9.1.1 Candidate-profile-only 行（base profile MUST reject）
 
-下表中的条目**不是** v1 base profile 的 wire `Event.kind`，仅在显式声明对应 candidate profile 的 facade 上可见。**base profile 下 MIMI facade MUST reject / omit 这些条目，而不得把它们写入 shared Realm history。** 把它们与 §9.1 主表的 base-profile Event kind 分开列出，避免误读为 base profile 必须支持。
-
-| Arkret concept/action 名称 | 所属 candidate profile | MIMI policy component | base profile 行为 |
-| --- | --- | --- | --- |
+候选能力仅以 conformance-profiles.json 的候选声明为准。此处无额外候选映射。未显式启用的候选在 base profile 下 MUST reject / omit，不得写入共享历史。
 
 > 历史的 MIMI components（`roles`、`preauth`、`bot`、`message_expiration`、`operational`）在 Arkret 中都不是独立 Event kind。它们没有统一承载：facade 接收 MIMI policy update 时 MUST 按下表逐项归约到已登记的 Arkret 承载，再按 registry 派生 current state write；无法映射的子字段按 §9.2 unknown handling 处理，MUST NOT 塞进任何 closed payload 的未登记字段。
 >

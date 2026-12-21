@@ -93,9 +93,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         self.assertEqual(proof['signature'], b64(Ed25519PrivateKey.from_private_bytes(bytes(range(32))).sign(jcs(binding))))
         receipt = self.cases['rejoin_join_signed_receipt']['instance']
         self.assertEqual(receipt['reservation']['join_event_id'],ref)
-        submission = dict(event=event, mls_join_admission_receipt=receipt,
-                          post_join_claim_attestation=fixture('mls-roster-authority')['post_join_allocation']['claim_outcome']['claims'][0]['claim_attestation'],
-                          mls_join_timeout_compensation=fixture('mls-roster-authority')['reserved_timeout_compensation'])
+        submission = dict(event=event, mls_join_admission_receipt=receipt)
         def validator(doc, fragment):
             return Draft202012Validator({'$ref': 'https://arkret.org/v1/schemas/'
                                         +doc+'.schema.json#/$defs/'+fragment},registry=self.registry)
@@ -109,7 +107,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         replica['event_submission'] = submission
         self.assertFalse(validator(authority,'committed_event_submission').is_valid(replica))
         stage = dict(event=event, reservation=receipt['reservation'], commitment=receipt['commitment'],
-                     claim_request_id=self.claims['request']['claim_request_id'])
+                     claim_request_token=self.claims['request']['claim_request_token'])
         issue = validator('keypackage-operations', 'mls_join_receipt_issue_request_body')
         self.assertTrue(issue.is_valid(stage))
         for field in stage:
@@ -220,10 +218,8 @@ class AdmissionAndFinalityTests(unittest.TestCase):
                                                  'ak.' + domain + '.v1\n'))
             self.assertTrue(accepts('keypackage-operations', 'mls_join_receipt_issue_request_body',
                                     dict(event=event, reservation=reservation, commitment=commitment,
-                                         claim_request_id=self.claims['request']['claim_request_id'])))
-            submission = dict(event=event, mls_join_admission_receipt=receipt,
-                              post_join_claim_attestation=fixture('mls-roster-authority')['post_join_allocation']['claim_outcome']['claims'][0]['claim_attestation'],
-                          mls_join_timeout_compensation=case['timeout_compensation'])
+                                         claim_request_token=self.claims['request']['claim_request_token'])))
+            submission = dict(event=event, mls_join_admission_receipt=receipt)
             for branch in ('self_submit_request_body', 'peer_submit_request_body/properties/event_submission'):
                 self.assertTrue(accepts('authority-commit-operations', branch, submission))
                 mixed = deepcopy(submission)
@@ -331,7 +327,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         # A second valid signature over a different request must not reuse this claim slot.
         modified = second['claim_attestation']
         signature = modified.pop('signature')
-        modified['claim_request_id'] = 'B' * 32
+        modified['claim_request_token'] = 'B' * 32
         key = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
         signature['signature'] = b64(key.sign(b'ak.keypackage_claim_attestation.v1\n' + jcs(modified)))
         modified['signature'] = signature
@@ -347,7 +343,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
         distinct = []
         for index in range(1001):
             item = deepcopy(original)
-            item['claim_attestation']['claim_request_id'] = f'{index:032d}'
+            item['claim_attestation']['claim_request_token'] = f'{index:032d}'
             distinct.append(item)
         self.assertTrue(schema.is_valid(distinct[:1000]))
         self.assertFalse(schema.is_valid(distinct))

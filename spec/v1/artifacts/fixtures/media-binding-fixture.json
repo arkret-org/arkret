@@ -141,7 +141,7 @@
       "runner": "cotest::conformance::media_binding::run_e2ee_key_source_vector",
       "context_schema_ref": "schemas/media-service-binding-operations.schema.json#/$defs/rtc_frame_key_context",
       "expected": {
-        "frame_key_source": "winning Call MLS-Exporter ak.rtc-frame-key/v1 over the closed direct six-field or focus seven-field RFC 8785 JCS Context with uint64_decimal epoch_id",
+        "frame_key_source": "winning Call MLS-Exporter ak.rtc-frame-key-v1 over the closed direct six-field or focus seven-field RFC 8785 JCS Context with uint64_decimal epoch_id",
         "context_change_changes_frame_key": true,
         "same_epoch_branch_switch": "rejected",
         "backend_cloud_key_escrow": "rejected",
@@ -150,7 +150,7 @@
       "exporter_kat": {
         "ciphersuite": "MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519",
         "primitive": "MLS-Exporter",
-        "exporter_label": "ak.rtc-frame-key/v1",
+        "exporter_label": "ak.rtc-frame-key-v1",
         "output_bytes": 32,
         "exporter_secret_hex": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
         "vectors": [
@@ -179,7 +179,7 @@
             },
             "context_jcs_utf8": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"call_id\":\"ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL\",\"endpoint\":{\"device_id\":\"ak:device:0198c2f4-0000-7000-8000-000000000001\",\"kind\":\"device\"},\"epoch_id\":\"0\",\"frame_key_kind\":\"direct\",\"scope_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}}",
             "context_jcs_hex": "7b226163746f725f6964223a7b226163636f756e745f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265222c2273746174696f6e5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b6669787475726573746174696f6e6578616d706c65227d2c226b696e64223a226163636f756e74227d2c2263616c6c5f6964223a22616b3a63616c6c3a41527a5669633573324e555368703832433847506f2d7368626b6d37697355577976494c4c54686333614e4c222c22656e64706f696e74223a7b226465766963655f6964223a22616b3a6465766963653a30313938633266342d303030302d373030302d383030302d303030303030303030303031222c226b696e64223a22646576696365227d2c2265706f63685f6964223a2230222c226672616d655f6b65795f6b696e64223a22646972656374222c2273636f70655f726566223a7b226b696e64223a227265616c6d222c227265616c6d5f6964223a22616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35227d7d",
-            "expected_frame_key_hex": "f1d55eb4d23b7cc5a5c2e6bc9b29aa9d87c60794f5cb95cf3a08128cfdf43e83"
+            "expected_frame_key_hex": "af13ba779c46f519d29368c2c03b177467366d3cad8ba2510907583ccc44ffb6"
           },
           {
             "name": "focus_epoch_zero",
@@ -201,7 +201,7 @@
             },
             "context_jcs_utf8": "{\"call_id\":\"ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL\",\"endpoint\":{\"device_id\":\"ak:device:0198c2f4-0000-7000-8000-000000000001\",\"kind\":\"device\"},\"epoch_id\":\"0\",\"focus_id\":\"fra-1\",\"frame_key_kind\":\"focus\",\"participant_id\":\"ak:rtc_participant:0198c2f4-0000-7000-8000-000000000000\",\"scope_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}}",
             "context_jcs_hex": "7b2263616c6c5f6964223a22616b3a63616c6c3a41527a5669633573324e555368703832433847506f2d7368626b6d37697355577976494c4c54686333614e4c222c22656e64706f696e74223a7b226465766963655f6964223a22616b3a6465766963653a30313938633266342d303030302d373030302d383030302d303030303030303030303031222c226b696e64223a22646576696365227d2c2265706f63685f6964223a2230222c22666f6375735f6964223a226672612d31222c226672616d655f6b65795f6b696e64223a22666f637573222c227061727469636970616e745f6964223a22616b3a7274635f7061727469636970616e743a30313938633266342d303030302d373030302d383030302d303030303030303030303030222c2273636f70655f726566223a7b226b696e64223a227265616c6d222c227265616c6d5f6964223a22616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35227d7d",
-            "expected_frame_key_hex": "433c23f25353bdb894e65b07cca1d266775a017d77df05795442c298645a59f3"
+            "expected_frame_key_hex": "a2e91848ead3084accf01b77898945fabd985812e954afe6f29f08b4509158c7"
           },
           {
             "name": "direct_epoch_above_ieee754_safe_integer",
@@ -228,7 +228,7 @@
             },
             "context_jcs_utf8": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"call_id\":\"ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL\",\"endpoint\":{\"device_id\":\"ak:device:0198c2f4-0000-7000-8000-000000000001\",\"kind\":\"device\"},\"epoch_id\":\"9007199254740993\",\"frame_key_kind\":\"direct\",\"scope_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}}",
             "context_jcs_hex": "7b226163746f725f6964223a7b226163636f756e745f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265222c2273746174696f6e5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b6669787475726573746174696f6e6578616d706c65227d2c226b696e64223a226163636f756e74227d2c2263616c6c5f6964223a22616b3a63616c6c3a41527a5669633573324e555368703832433847506f2d7368626b6d37697355577976494c4c54686333614e4c222c22656e64706f696e74223a7b226465766963655f6964223a22616b3a6465766963653a30313938633266342d303030302d373030302d383030302d303030303030303030303031222c226b696e64223a22646576696365227d2c2265706f63685f6964223a2239303037313939323534373430393933222c226672616d655f6b65795f6b696e64223a22646972656374222c2273636f70655f726566223a7b226b696e64223a227265616c6d222c227265616c6d5f6964223a22616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35227d7d",
-            "expected_frame_key_hex": "911b411a10f597b562fee79a394bbcb839aa62321b0e8d94a7286351cd5f452c"
+            "expected_frame_key_hex": "66efc579186f02ec0add121499cc4370f26e0106bb621f96cfab091d41355152"
           },
           {
             "name": "focus_epoch_above_ieee754_safe_integer",
@@ -250,7 +250,7 @@
             },
             "context_jcs_utf8": "{\"call_id\":\"ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL\",\"endpoint\":{\"device_id\":\"ak:device:0198c2f4-0000-7000-8000-000000000001\",\"kind\":\"device\"},\"epoch_id\":\"9007199254740993\",\"focus_id\":\"fra-1\",\"frame_key_kind\":\"focus\",\"participant_id\":\"ak:rtc_participant:0198c2f4-0000-7000-8000-000000000000\",\"scope_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}}",
             "context_jcs_hex": "7b2263616c6c5f6964223a22616b3a63616c6c3a41527a5669633573324e555368703832433847506f2d7368626b6d37697355577976494c4c54686333614e4c222c22656e64706f696e74223a7b226465766963655f6964223a22616b3a6465766963653a30313938633266342d303030302d373030302d383030302d303030303030303030303031222c226b696e64223a22646576696365227d2c2265706f63685f6964223a2239303037313939323534373430393933222c22666f6375735f6964223a226672612d31222c226672616d655f6b65795f6b696e64223a22666f637573222c227061727469636970616e745f6964223a22616b3a7274635f7061727469636970616e743a30313938633266342d303030302d373030302d383030302d303030303030303030303030222c2273636f70655f726566223a7b226b696e64223a227265616c6d222c227265616c6d5f6964223a22616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35227d7d",
-            "expected_frame_key_hex": "75e8e63a40bf218fd7afc3f6a512c493326fb902f199d858c1c9113ff6b01fa9"
+            "expected_frame_key_hex": "5a30b1d263a6e152de904074c3c5c872952e900f03e82ef7427df1c154e92e81"
           },
           {
             "name": "direct_epoch_uint64_max",
@@ -277,7 +277,7 @@
             },
             "context_jcs_utf8": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"station_id\":\"ak:did_core:webvh:z6mkfixturestationexample\"},\"kind\":\"account\"},\"call_id\":\"ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL\",\"endpoint\":{\"device_id\":\"ak:device:0198c2f4-0000-7000-8000-000000000001\",\"kind\":\"device\"},\"epoch_id\":\"18446744073709551615\",\"frame_key_kind\":\"direct\",\"scope_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}}",
             "context_jcs_hex": "7b226163746f725f6964223a7b226163636f756e745f6964223a7b227072696e636970616c5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b66697874757265222c2273746174696f6e5f6964223a22616b3a6469645f636f72653a77656276683a7a366d6b6669787475726573746174696f6e6578616d706c65227d2c226b696e64223a226163636f756e74227d2c2263616c6c5f6964223a22616b3a63616c6c3a41527a5669633573324e555368703832433847506f2d7368626b6d37697355577976494c4c54686333614e4c222c22656e64706f696e74223a7b226465766963655f6964223a22616b3a6465766963653a30313938633266342d303030302d373030302d383030302d303030303030303030303031222c226b696e64223a22646576696365227d2c2265706f63685f6964223a223138343436373434303733373039353531363135222c226672616d655f6b65795f6b696e64223a22646972656374222c2273636f70655f726566223a7b226b696e64223a227265616c6d222c227265616c6d5f6964223a22616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35227d7d",
-            "expected_frame_key_hex": "dd5fa008a1683091fde5b89ccbfb71b25281eef8cfe9674b0a373150ac62f509"
+            "expected_frame_key_hex": "b74c6e41b8055e8efa387cad77223c15100abada9cf7f59b98a65f180fae7f45"
           },
           {
             "name": "focus_epoch_uint64_max",
@@ -299,7 +299,7 @@
             },
             "context_jcs_utf8": "{\"call_id\":\"ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL\",\"endpoint\":{\"device_id\":\"ak:device:0198c2f4-0000-7000-8000-000000000001\",\"kind\":\"device\"},\"epoch_id\":\"18446744073709551615\",\"focus_id\":\"fra-1\",\"frame_key_kind\":\"focus\",\"participant_id\":\"ak:rtc_participant:0198c2f4-0000-7000-8000-000000000000\",\"scope_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}}",
             "context_jcs_hex": "7b2263616c6c5f6964223a22616b3a63616c6c3a41527a5669633573324e555368703832433847506f2d7368626b6d37697355577976494c4c54686333614e4c222c22656e64706f696e74223a7b226465766963655f6964223a22616b3a6465766963653a30313938633266342d303030302d373030302d383030302d303030303030303030303031222c226b696e64223a22646576696365227d2c2265706f63685f6964223a223138343436373434303733373039353531363135222c22666f6375735f6964223a226672612d31222c226672616d655f6b65795f6b696e64223a22666f637573222c227061727469636970616e745f6964223a22616b3a7274635f7061727469636970616e743a30313938633266342d303030302d373030302d383030302d303030303030303030303030222c2273636f70655f726566223a7b226b696e64223a227265616c6d222c227265616c6d5f6964223a22616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35227d7d",
-            "expected_frame_key_hex": "d9df47e1ec1d43bc699f781f3db13d82221702d187a10a19695615e09ae72864"
+            "expected_frame_key_hex": "a6d4cf4677f4bfca63f1e7c0d32da0dea5336a5452a7eb85f8952d1ad711462b"
           },
           {
             "name": "focus_epoch_zero_distinct_endpoint",
@@ -321,7 +321,7 @@
             },
             "context_jcs_utf8": "{\"call_id\":\"ak:call:ARzVic5s2NUShp82C8GPo-shbkm7isUWyvILLThc3aNL\",\"endpoint\":{\"device_id\":\"ak:device:0198c2f4-0000-7000-8000-000000000002\",\"kind\":\"device\"},\"epoch_id\":\"0\",\"focus_id\":\"fra-1\",\"frame_key_kind\":\"focus\",\"participant_id\":\"ak:rtc_participant:0198c2f4-0000-7000-8000-000000000000\",\"scope_ref\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5\"}}",
             "context_jcs_hex": "7b2263616c6c5f6964223a22616b3a63616c6c3a41527a5669633573324e555368703832433847506f2d7368626b6d37697355577976494c4c54686333614e4c222c22656e64706f696e74223a7b226465766963655f6964223a22616b3a6465766963653a30313938633266342d303030302d373030302d383030302d303030303030303030303032222c226b696e64223a22646576696365227d2c2265706f63685f6964223a2230222c22666f6375735f6964223a226672612d31222c226672616d655f6b65795f6b696e64223a22666f637573222c227061727469636970616e745f6964223a22616b3a7274635f7061727469636970616e743a30313938633266342d303030302d373030302d383030302d303030303030303030303030222c2273636f70655f726566223a7b226b696e64223a227265616c6d222c227265616c6d5f6964223a22616b3a7265616c6d3a41633161434b386151646e6b59496d7664483344466a71346a4443503139387058595743477a477556796a35227d7d",
-            "expected_frame_key_hex": "ac68ccc3a8362289f006ad33e49666051f9c5160373e470e0fc0024bdbc8d89b"
+            "expected_frame_key_hex": "63f4f4d83a613b99f3dce4bb3a21a4269337a78cc29f3e3edac16bd09012ede2"
           }
         ],
         "negative_cases": [
@@ -341,7 +341,7 @@
         ]
       },
       "assertions": [
-        "SFrame frame keys derive only from the winning Call MLS epoch via the ak.rtc-frame-key/v1 exporter label",
+        "SFrame frame keys derive only from the winning Call MLS epoch via the ak.rtc-frame-key-v1 exporter label",
         "direct SFrame uses the closed six-field direct Context and SFU/MCU/committed-focus uses the closed seven-field focus Context with uint64_decimal epoch_id",
         "shared-field partial contexts, cross-branch mixes, non-canonical epoch_id encodings, same-epoch branch switches, foreign or non-winning epochs, and backend-cloud key escrow fail closed with e2ee_key_source_unauthorised"
       ]
@@ -372,7 +372,7 @@
       "vector_id": "ak.vector.media_binding.recording_exporter_label.v1",
       "runner": "cotest::conformance::media_binding::run_recording_exporter_label_vector",
       "assertions": [
-        "recording artifacts use the ak.rtc-recording-key/v1 exporter label",
+        "recording artifacts use the ak.rtc-recording-key-v1 exporter label",
         "SFrame or transcript labels are rejected for recording artifact encryption",
         "the service recording exporter Context binds scope_ref, call_id, focus_id, recording_id, media_service_id, and recording_start_event_id"
       ]

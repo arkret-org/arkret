@@ -58,12 +58,12 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 
 新增标准错误码必须继续登记在 `error-code-registry.json`，不得因为本例外而在其它 registry 里注册裸名 action / event / operation。
 
-**`codes` vs `reason_codes` 与双注册模型（normative）**：`error-code-registry.json` 有两个并列数组，语义不同:
+**`codes` vs `reason_codes` 互斥模型（normative）**：`error-code-registry.json` 有两个并列数组，语义不同:
 
 - **`codes`**:可作为**顶层 service error** 返回的码，携带 `http_status` 与 `scope`（`both` / `service_call` / `delivery` / `endpoint`）。
 - **`reason_codes`**:per-item / per-decision 的**子原因**（batch item 诊断、reducer reason、auth/policy decision reason），不携带 `http_status`，由 `applies_to` 声明适用上下文。
 
-一个 token 同时扮演两种角色时（既能作顶层服务错误返回、又能作某条目的子原因），**MUST 在两个数组中各登记一次（双注册）**，两处描述 SHOULD 一致并互相点明"dual-registered"。双注册是有意设计、不是漂移；新增码若兼具两种角色，MUST 保持两侧同步。算法-agility fail-closed 四项 `unsupported_digest_algorithm` / `unsupported_signature_algorithm` / `unsupported_hpke_suite` / `unsupported_ciphersuite` 即按此模型对称双注册（`codes` 均 `http_status=422` / `scope=both`，且各自在 `reason_codes` 有对应 per-item 条目），确保 digest / signature / HPKE / MLS ciphersuite 四类未识别 selector 的处置在 registry 中口径一致。
+两个数组的 token 集合 MUST 不相交。同一语义需要条目级原因时，另行登记独立 reason_code 和对应父码，严禁将其提升为顶层 code。
 
 两组公开 code 还共享同一条生产者纪律。每一行 MUST 显式声明 `status=active|reserved`：
 
@@ -83,7 +83,7 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 | Event、Action、Operation、Schema、符合性 Profile | `ak.event.read` 是动作，不是 Event kind | 各自登记表或 profile 矩阵。登记、端点资格和资源授权分别检查。 |
 | Feature 协商 | `ak.feature.identity.webvh_native_log.v1` | MUST 在 [feature registry](../../artifacts/registry/contract-registry.json) 登记，并满足所需 operation 与 binding。不能扩大响应 schema。 |
 | Proof context 与独立域分隔 | `ak.realm_invite_link.accept_proof.v1`、`ak.realm_invite_link.preview_proof.v1` | 两个邀请值是已登记的 `contexts[]`，不能互换；独立签名域按 [proof-context registry](../../artifacts/registry/proof-context-registry.json) 的 `domain_separations[]` 核验，两个集合不得重叠。 |
-| 专用密码标签与算法 | 内容根摘要、HPKE info/AAD、`ak.rtc-frame-key/v1` | 专用标签按所属原语的逐字节合同，不做拼写归一化；MLS exporter 和 HPKE suite 仍查各自专表。 |
+| 专用密码标签与算法 | 内容根摘要、HPKE info/AAD、`ak.rtc-frame-key-v1` | 专用标签按所属原语的逐字节合同，不做拼写归一化；MLS exporter 和 HPKE suite 仍查各自专表。 |
 | client-local scheme 与非互操作编码 | `ak.secret_storage.v1`、`ak.rank.lexofractional.v1` | 由各自定义文档或 schema 常量确定，不进入符合性 profile 表。 |
 | Signal plaintext payload kind | `ak.presence`、`ak.typing`、`ak.receipt.read`、`ak.call.signal`、`ak.message.stream` | [`../sync/signal.md` §1.1](../sync/signal.md) 的封闭登记表；每个 kind 的 closed plaintext schema 仍 MUST 注册（`ak.schema.signal_presence.v1` / `ak.schema.signal_typing.v1` / `ak.schema.read_receipt.v1` / `ak.schema.call_signal_plaintext.v1` / `ak.schema.signal_message_stream.v1`），kind 本身位于 ciphertext、不进 event-kind registry，也不分配 `wire_scope` |
 | 标准 account-data tag 词表 | `ak.favorite` | client-preferences.md §3.1（标准 tag 词表；tag 是加密 account data 内的私有分组标签，不进 wire registry） |
@@ -123,7 +123,7 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 | `ak.schema.event.v1` | Event Envelope |
 | `ak.schema.event_payload.v1` | Standard Event Payload Classes |
 | `ak.schema.cursor.v1` | Cursor |
-| `ak.schema.realm_state_snapshot.v1` | Snapshot Manifest（Authority-signed 内联 `current_state_entries[]`、per-stream visible heads 与 history floors；无独立 chunk digest） |
+| `ak.schema.realm_state_snapshot.v1` | Snapshot Manifest（Authority-signed 通过 `page_digests[]` 承诺的分页状态行、per-stream visible heads 与 history floors；无独立 chunk digest） |
 | `ak.schema.grant_constraint.v1` | Grant Constraint |
 | `ak.schema.resource_selector.v1` | Resource Selector |
 | `ak.schema.identity_resolution.v1` | did_core_id/did resolution、PCR evidence 与 AuthenticatedServiceResolution |

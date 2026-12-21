@@ -178,7 +178,7 @@ Content-Type: application/json
   - **轮换语义（normative）**：`participant_binding` 只承诺本节定义的九字段，**不**绑定签发时的 media_service epoch。issuer 锚定按**写入 `ak.call.state` 时的当前 epoch** `service_id` 判定（[`call-state.md` §4.1](./call-state.md)），因此一次 media_service 轮换（旧 `service_id` 被移出当前 epoch）即时作废由被移出 service 签发、尚在 TTL 内的在途 binding：reducer MUST 以 `token_issuer_unauthorised` 拒绝其落账，客户端 MUST 重新向当前 epoch service 兑换。这是已知的 ≤600s 活性窗口（与 TTL 上限一致），不引入跨 epoch binding 复用；实现 MUST NOT 为旧 epoch binding 增设 grace 接受。
 - **`participant_id` 形态**：作为 SFU-local 短期随机 handle，scope 限 `(call_id, focus_id, sfu_did)`；MUST NOT 携带可关联到长期 actor 身份的可识别信息（与 [`webrtc-signaling.md` §4.1](./webrtc-signaling.md) pairwise pseudonym 规则对齐），也不得由可公开重算的主体元组确定性派生。完整 ActorId／完整 EndpointId 与 media 范围的绑定职责由下方 `participant_binding` 的签名承诺承担。
 - **`participant_id` 传播边界**：因为它本身不携带 actor 链接信息，客户端 **MUST** 把它写入 `ak.call.state.roster_delta.op="join"` 的 participant value（用于 §7 cross-check）——这条安全集合 value 是 Realm-encrypted control state，不构成 actor-身份外泄。但 `participant_id` MUST NOT 进入下列三类 surface：(a) 任何 plaintext audit log / 服务方 access log（包括 backend SFU 自身的日志）；(b) 任何 unencrypted ephemeral / push / telemetry 通道；(c) backend 一侧对外的 metrics、tracing 标签或 cross-tenant 数据导出。Backend 内部允许保留它作为 SFU-local routing handle，但不应跨 call leg / 跨 tenant 复用。
-- **唯一载体与重建**：`participant_binding` 恰为 `{expires_at,issuer_kid,signature}`。outcome 的 actor_id/endpoint MUST 与认证请求的完整 ActorId／完整 EndpointId 逐字一致，required `media` 为实际签发的完整 `{audio,video,screen}` bool 对象。客户端将这些字段原样写入 roster；scope_ref/call_id 从 enclosing Call 取得，focus_id 使用该 entry 冻结的值。签名覆盖九字段，不允许匿名别名、私有主体回执或其摘要作为另一身份来源。p2p/mesh 不携带这组 SFU binding 字段。
+- **唯一载体与重建**：`participant_binding` 恰为 `{expires_at,issuer_kid,signature}`。outcome 的 actor_id/endpoint MUST 与认证请求的完整 ActorId／完整 EndpointId 逐字一致，required `media` 为实际签发的完整 `{audio_enabled,video_enabled,screen_share_enabled}` bool 对象。客户端将这些字段原样写入 roster；scope_ref/call_id 从 enclosing Call 取得，focus_id 使用该 entry 冻结的值。签名覆盖九字段，不允许匿名别名、私有主体回执或其摘要作为另一身份来源。p2p/mesh 不携带这组 SFU binding 字段。
 - **`participant_binding` 是 token issuer 对 `(scope_ref, call_id, focus_id, actor_id, endpoint, participant_id, expires_at, media, issuer_kid)` 的签名承诺**。客户端 MUST 先验证该 binding，再把它写入 / 对照 `call_roster` 已确认活跃集合（见 [`call-state.md` §4](./call-state.md)）。backend 只看到 `participant_id` 与 `backend_token`，不应获得长期 actor 身份。
 - **落账时序**：客户端在获得 token exchange response 后，MUST 先提交包含本端 `participant_id` 与 `participant_binding` 的单项 `ak.call.state.roster_delta` join，并等待该 event 被服务端接受，之后才可把该 identity 视为 durable roster 成员并向用户暴露/订阅对应 SFU media stream。`ak.call.signal` 中的 `invite` / `answer` 只表示实时协商意图，MUST NOT 作为 participant authorization 或 cross-check 真源。
   - **签名输入（normative，跨实现互通契约）**：`participant_binding.signature` MUST 是 issuer 私钥（对应 `issuer_kid`）对下列字节串的 Ed25519 签名：
@@ -190,7 +190,7 @@ Content-Type: application/json
                        focus_id, participant_id, scope_ref, media, issuer_kid })
     ```
 
-    固定 ASCII 域分隔 label 后接单字节 `0x00`，再接上述九字段的 RFC8785 JCS。`issuer_kid` 与完整 ActorId 均为签名承诺字段。media 为已签发的完整 `{audio,video,screen}` bool 对象；SFU／MCU roster entry MUST 显式携带相同三字段，不得省略、为 null 或扩大范围。接收方从完整身份 roster entry、compact binding 与 enclosing Call 重建全部九字段，任何字段替换均拒绝。
+    固定 ASCII 域分隔 label 后接单字节 `0x00`，再接上述九字段的 RFC8785 JCS。`issuer_kid` 与完整 ActorId 均为签名承诺字段。media 为已签发的完整 `{audio_enabled,video_enabled,screen_share_enabled}` bool 对象；SFU／MCU roster entry MUST 显式携带相同三字段，不得省略、为 null 或扩大范围。接收方从完整身份 roster entry、compact binding 与 enclosing Call 重建全部九字段，任何字段替换均拒绝。
 
 - 按已登记会话分支核验发送方证明及当前资格，高安全部署使用 Arkret-Session 与 client_session_pop。
 - Actor 在 `scope_ref` 拥有 `ak.call.join` capability；`desired_media` 不超过授权（`ak.call.screen_share` 等子 capability 检查）。
@@ -212,7 +212,7 @@ v1 Ed25519 媒体签名点与其 label 常量（逐字节 ASCII）：
 | --- | --- | --- | --- |
 | `participant_binding.signature` | `ak.media.participant_binding.v1` | `label \|\| 0x00 \|\| canonical_json({actor_id, call_id, endpoint, expires_at, focus_id, participant_id, scope_ref, media, issuer_kid})`（九字段，见 §3） | §3（已字节锁，本节仅引用，不改） |
 | `backend_token.signature`（`backend_kind="arkret_native"`） | `ak.media.backend_token.v1` | `label \|\| 0x00 \|\| canonical_json(backend_token.payload)` | [`bindings/arkret-native.md` §2](./bindings/arkret-native.md) |
-| `sfu_signature.signature`（`backend_kind="arkret_native"`） | `ak.media.sfu_answer.v1` | `label \|\| 0x00 \|\| canonical_json({call_id, focus_id, participant_id, scope_ref, sdp})` | [`bindings/arkret-native.md` §3](./bindings/arkret-native.md) |
+| `sfu_signature.signature`（签名输入投影 `ak.schema.media_sfu_answer_binding.v1`，`backend_kind="arkret_native"`） | `ak.media.sfu_answer.v1` | `label \|\| 0x00 \|\| canonical_json({call_id, focus_id, participant_id, scope_ref, sdp})` | [`bindings/arkret-native.md` §3](./bindings/arkret-native.md) |
 
 约束细则：
 
@@ -322,7 +322,7 @@ inject_frame_key(key_bytes: 32-byte secret,
 
 约束：
 
-- `key_bytes` 仅从本 Call 专属 MLS 获胜周期以 [已登记](../../artifacts/registry/exporter-label-registry.json) 的 `ak.rtc-frame-key/v1` 导出 32 字节。完整上下文以 RFC 8785 JCS 编码并由封闭 `oneOf` Schema [`media-service-binding-operations.schema.json#/$defs/rtc_frame_key_context`](../../artifacts/schemas/media-service-binding-operations.schema.json) 唯一钉定；接口签名中的 `epoch_id` 保持逻辑类型 `u64`，但在 JSON/JCS 导出上下文中 MUST 编码为 `uint64_decimal` 规范十进制字符串（禁止 JSON number、前导零、越界值或任何类型化前缀）。p2p 或 mesh 且无 `session_focus` 时，直连默认使用经通话信令认证 DTLS 指纹的 DTLS-SRTP，启用 SFrame 时取封闭六项分支 `{frame_key_kind:"direct",scope_ref,call_id,epoch_id,actor_id,endpoint}`（完整 `ActorId` 与 `EndpointId`）。sfu、mcu 或已提交 `session_focus` 时取封闭七项分支 `{frame_key_kind:"focus",scope_ref,call_id,focus_id,epoch_id,participant_id,endpoint}`，并从冻结名册及 `participant_binding` 核对发送者。注册表所列五项公共字段不构成可导出的完整对象；缺失任何分支必填字段、附加额外字段或跨分支混填均 MUST 拒绝派生（`e2ee_key_source_unauthorised`）。焦点强制 SFrame，仅普通协作群按 §8.2 三层策略允许解密。Sidecar 的 `media_service_decryption_allowed` 固定 `false`。
+- `key_bytes` 仅从本 Call 专属 MLS 获胜周期以 [已登记](../../artifacts/registry/exporter-label-registry.json) 的 `ak.rtc-frame-key-v1` 导出 32 字节。完整上下文以 RFC 8785 JCS 编码并由封闭 `oneOf` Schema [`media-service-binding-operations.schema.json#/$defs/rtc_frame_key_context`](../../artifacts/schemas/media-service-binding-operations.schema.json) 唯一钉定；接口签名中的 `epoch_id` 保持逻辑类型 `u64`，但在 JSON/JCS 导出上下文中 MUST 编码为 `uint64_decimal` 规范十进制字符串（禁止 JSON number、前导零、越界值或任何类型化前缀）。p2p 或 mesh 且无 `session_focus` 时，直连默认使用经通话信令认证 DTLS 指纹的 DTLS-SRTP，启用 SFrame 时取封闭六项分支 `{frame_key_kind:"direct",scope_ref,call_id,epoch_id,actor_id,endpoint}`（完整 `ActorId` 与 `EndpointId`）。sfu、mcu 或已提交 `session_focus` 时取封闭七项分支 `{frame_key_kind:"focus",scope_ref,call_id,focus_id,epoch_id,participant_id,endpoint}`，并从冻结名册及 `participant_binding` 核对发送者。注册表所列五项公共字段不构成可导出的完整对象；缺失任何分支必填字段、附加额外字段或跨分支混填均 MUST 拒绝派生（`e2ee_key_source_unauthorised`）。焦点强制 SFrame，仅普通协作群按 §8.2 三层策略允许解密。Sidecar 的 `media_service_decryption_allowed` 固定 `false`。
 - `epoch_id` 只取当前 Call 专属 MLS 组的获胜周期，不得借用父域聊天周期或其它通话周期。同一周期禁止更换 `direct`／`focus` 上下文分支；直连升级到焦点必须先确认焦点、完成令牌兑换与名册更新，再推进通话组周期并从推进后的新周期导出。
 - `rotation_trigger` 不得被 adapter 当作不透明枚举透传:`rotation_trigger=member_leave`（成员离开 / 被踢 / 被 ban）**MUST** 对应一次 MLS commit（Remove）并推进 `epoch_id`，使新 `key_bytes` 从离开成员不掌握的新 group secret 派生；adapter **MUST NOT** 在 `member_leave` 时仅更换 SFrame KID / keyIndex 而复用旧 epoch 的 group secret，否则离开成员仍能解密后续帧（E2EE 媒体前向保密失效）。`member_join` 同样 MUST 绑定推进后的 `epoch_id`。`manual` / `scheduled` 触发亦 MUST 携带推进后的 `epoch_id`；任何 `rotation_trigger` 下若 `epoch_id` 未相对前一帧密钥推进，客户端 MUST fail closed（`e2ee_key_source_unauthorised`）。
 - backend SDK / adapter 内部如何把该 sender-bound key 映射到 SFrame / 私有帧加密格式由附录指定，但 **MUST NOT** 接受任何非该接口的 key 源（如 backend 自带 KMS、自生成 random key）。SFrame KID / key slot MUST 区分同一 epoch 内的不同 sender；若 adapter 无法为 active sender 集合提供无冲突映射，客户端 MUST 拒绝启用该 binding。除非 Realm policy 明确允许 `media_service_decryption_allowed=true` 且完成 §8.2 三层校验，`key_bytes` MUST NOT 被发送给远端 SFU / MCU。
@@ -340,7 +340,7 @@ Conformance vectors for the full media binding framework：
 - `ak.vector.media_binding.unknown_type_fail_closed.v1` — §2 未知 `foci[].focus_kind` MUST fail closed。
 - `ak.vector.media_binding.participant_id_unrecognised.v1` — §7 backend 通知的 participant 不在 `call_roster` 已确认活跃集合 时拒绝该流。
 - `ak.vector.media_binding.recording_artifact_via_arkret_blob.v1` — [`call-state.md` §5](./call-state.md) backend-generated recording 必须经 Arkret blob pipeline。
-- `ak.vector.media_binding.recording_exporter_label.v1` — backend-generated recording 必须使用 `"ak.rtc-recording-key/v1"` 与绑定 recording transcript 的 Context，不得复用 SFrame key label。
+- `ak.vector.media_binding.recording_exporter_label.v1` — backend-generated recording 必须使用 `"ak.rtc-recording-key-v1"` 与绑定 recording transcript 的 Context，不得复用 SFrame key label。
 
 ### 8.2 治理绑定（normative）
 

@@ -732,7 +732,7 @@
     "ak.mls.commit": {
       "match": "revision_advanced",
       "fields": [
-        "covers_key_access_revision"
+        "covered_key_access_revision"
       ]
     },
     "ak.mls.genesis": {
@@ -1532,7 +1532,7 @@
       "verb_form": "not_applicable",
       "wire_scope": "durable_event",
       "reducer_input": true,
-      "payload": "Call state. Only the supplied lifecycle, roster, moderation, focus and capture deltas produce current state writes. Admission uses the exact ordinary Realm scope and stream of the accepted CallCreate. Native deadlines remain exclusive to the current governing Station.",
+      "payload": "Call state. Only the supplied lifecycle, roster, moderation, focus and capture deltas produce current state writes. Admission uses the exact ordinary Realm scope and stream of the accepted CallCreate. Native deadlines remain exclusive to the current governing Station. The current governance Station may natively sign an isolated roster leave after verified authority loss. Bind exact actor, endpoint and roster expected_commit_id. Recheck the original endpoint generation and private loss evidence before admission. No other delta or media permission is allowed.",
       "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/call_state_payload",
       "state_writes": [
         {
@@ -3315,7 +3315,7 @@
                 },
                 {
                   "name": "covered_key_access_revision",
-                  "field": "payload.covers_key_access_revision"
+                  "field": "payload.covered_key_access_revision"
                 },
                 {
                   "name": "public_tree_ref",
@@ -6478,6 +6478,147 @@
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/realm_set_default_strand_value",
           "notes": "Only a Realm-stream Strand object redaction matching the locked non-null Realm default clears the pointer at this Commit. Event targets never match."
+        },
+        {
+          "state_family": "strand",
+          "state_selector": {
+            "kind": "id:strand",
+            "field": "payload.target_ref"
+          },
+          "state_projection": {
+            "kind": "apply_patch",
+            "allowed_paths": []
+          },
+          "derived_members": [
+            {
+              "name": "state",
+              "derivation": "object_lifecycle_state"
+            },
+            {
+              "name": "state_changed_at",
+              "derivation": "object_state_transition_time"
+            },
+            {
+              "name": "updated_by",
+              "derivation": "object_update_actor"
+            },
+            {
+              "name": "updated_at",
+              "derivation": "object_update_time"
+            },
+            {
+              "name": "synthesis_revision",
+              "derivation": "strand_synthesis_revision"
+            }
+          ],
+          "retained_members": [
+            "schema",
+            "realm_id",
+            "schema_refs",
+            "agent_participation",
+            "metadata",
+            "encrypted_metadata",
+            "chat_rank",
+            "content",
+            "encrypted_content",
+            "tracks",
+            "stage",
+            "stage_changed_at",
+            "created_by",
+            "created_at"
+          ],
+          "value_schema_ref": "schemas/strand.schema.json",
+          "notes": "Only active or archived Strand objects become redacted. Retain structural fields and suppress content disclosure.",
+          "condition": {
+            "kind": "targets_strand",
+            "field": "payload.target_ref"
+          }
+        },
+        {
+          "state_family": "calendar_schedule_source",
+          "state_selector": {
+            "kind": "id:strand",
+            "field": "payload.target_ref"
+          },
+          "state_projection": {
+            "kind": "set",
+            "value_projection": {
+              "kind": "object",
+              "members": [
+                {
+                  "name": "effective_scope",
+                  "derivation": "calendar_source_effective_scope"
+                },
+                {
+                  "name": "source",
+                  "literal": null
+                },
+                {
+                  "name": "strand_revision",
+                  "derivation": "accepted_current_revision"
+                },
+                {
+                  "name": "metadata_context",
+                  "literal": null
+                }
+              ]
+            }
+          },
+          "value_schema_ref": "schemas/current-state.schema.json#/$defs/calendar_schedule_source_value",
+          "notes": "Clear both source and metadata_context and advance strand_revision only for an existing row.",
+          "condition": {
+            "kind": "targets_existing_calendar_source",
+            "field": "payload.target_ref"
+          }
+        },
+        {
+          "state_family": "relation",
+          "state_selector": {
+            "kind": "composite",
+            "components": [
+              {
+                "kind": "canonical_json",
+                "field": "current.target_relation.primary_conflict_domain"
+              }
+            ]
+          },
+          "state_projection": {
+            "kind": "apply_patch",
+            "allowed_paths": []
+          },
+          "derived_members": [
+            {
+              "name": "state",
+              "derivation": "object_lifecycle_state"
+            },
+            {
+              "name": "state_changed_at",
+              "derivation": "object_state_transition_time"
+            },
+            {
+              "name": "updated_by",
+              "derivation": "object_update_actor"
+            },
+            {
+              "name": "updated_at",
+              "derivation": "object_update_time"
+            }
+          ],
+          "retained_members": [
+            "schema",
+            "realm_id",
+            "created_by",
+            "created_at",
+            "relation_kind",
+            "from_ref",
+            "to_ref"
+          ],
+          "value_schema_ref": "schemas/relation.schema.json",
+          "notes": "Under the domain lock recheck exact RelationId before tombstoning the active edge. Never modify its successor.",
+          "condition": {
+            "kind": "targets_current_relation",
+            "field": "payload.target_ref"
+          }
         }
       ],
       "effect_ownership": {

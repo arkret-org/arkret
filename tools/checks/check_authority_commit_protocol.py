@@ -72,7 +72,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
             (peer, "peer_stream_scan_response_body", evidence["peer_scan"],
              ("committed_events", 0, "commit")),
             ("realm-join-intake", "peer_bootstrap_response_body/properties/snapshot",
-             snapshot, ()),
+             {"manifest": snapshot, "next_cursor": "ak:cursor:YWJj"}, ("manifest",)),
         ]
 
         for view in ("key_state", "agent_issuer_view"):
@@ -100,7 +100,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
                                     e.message == "'signature' is a required property" and
                                     tuple(e.absolute_path) == location
                                     for outer in check.iter_errors(value) for e in leaves(outer)))
-                kind = "stream_commit" if location else "realm_state_snapshot"
+                kind = "realm_state_snapshot" if location == ("manifest",) else "stream_commit"
                 self.assertTrue(validator(kind.replace("_", "-"), "self_" + kind + "_view").is_valid(obj))
 
     def test_member_bootstrap_genesis_fact_presence_binds_original_commit(self):
@@ -108,7 +108,7 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
         response = schema["$defs"]["peer_bootstrap_response_body"]
         self.assertEqual(list(response["properties"]), [
             "request_id", "authority_bundle", "producer_signer_fact", "snapshot",
-            "content_intent", "membership_commit_id", "scope_details",
+            "content_intent", "membership_commit_id", "scope_details", "snapshot_page",
         ])
         self.assertFalse(response["additionalProperties"])
         self.assertEqual(response["properties"]["producer_signer_fact"]["$ref"],

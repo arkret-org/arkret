@@ -93,7 +93,8 @@ class ConcurrentCuts(unittest.TestCase):
             Progress(
                 handoff_inflight,
                 lambda s: s.stage == "sealing",
-                weak=("ready", "expire", "settle revoked"),
+                weak=("reconnect catchup", "expire", "settle revoked"),
+                strong=("ready",),
             ),
             Progress(
                 uaa_mls_race,
@@ -125,12 +126,15 @@ class ConcurrentCuts(unittest.TestCase):
         ]
         for model in weak_cases:
             with self.subTest(instance=model.instance):
+                paths = explore(model.initial, model.module.edges, model.module.check)
+                self.assertTrue(any(model.outstanding(s) for s in paths), "unreachable pending predicate")
+                self.assertTrue(any(model.outstanding(s) and not model.outstanding(t)
+                                    for s in paths for _, t in model.module.edges(s)), "no completion edge")
                 self.assertEqual(search(model, model.instance), VERIFIED_NO_COUNTEREXAMPLE)
                 unfair = Progress(model.module, model.outstanding, weak=(), strong=(), uid=model.instance[1])
-                if model.module is not handoff_inflight:
-                    lasso = search(unfair, unfair.instance)
-                    self.assertIsInstance(lasso, FairLassoTrace)
-                    self.assertTrue(verify_counterexample(unfair, lasso))
+                lasso = search(unfair, unfair.instance)
+                self.assertIsInstance(lasso, FairLassoTrace)
+                self.assertTrue(verify_counterexample(unfair, lasso))
 
         # Strong vs weak fairness on intermittent sync-disconnect / reconnect flapping in handoff_inflight:
         # "stop" is disabled while sync_paused is True, so weak fairness alone permits a flapping lasso,
@@ -150,7 +154,7 @@ class ConcurrentCuts(unittest.TestCase):
             handoff_inflight,
             lambda s: s.stage in ("active", "sealing"),
             weak=("reconnect catchup", "ready", "expire", "settle revoked"),
-            strong=("stop", "settle revoked"),
+            strong=("stop", "ready", "settle revoked"),
             uid=2,
         )
         self.assertEqual(search(strong_flapping, strong_flapping.instance), VERIFIED_NO_COUNTEREXAMPLE)
@@ -291,11 +295,12 @@ class ConcurrentCuts(unittest.TestCase):
             {"before commit", "after commit", "before reply"},
         )
 
-        # 2. mls_join_compensation: J1 escrow migrated G0 -> G1, J2 reentry preserved, stale G0 rejected,
+        # 2. mls_join_compensation: J1 reservation migrated G0 -> G1, J2 reentry preserved, stale G0 rejected,
         # G1 signs terminal disposal to C, and C disposes KeyPackage idempotently.
         m_paths = explore(mls_join_compensation.State(), mls_join_compensation.edges, mls_join_compensation.check)
+        self.assertTrue(any(s.member == 2 and s.terminal == "superseded" and s.disposed for s in m_paths))
         m_add_race = next(
-            s for s in m_paths if s.member == 2 and s.handoff and s.disposed and s.disposed_by == "G1"
+            s for s in m_paths if s.member == 2 and s.terminal == "Add" and s.handoff and s.disposed and s.disposed_by == "G1"
         )
         self.assertEqual(
             replay_path(
@@ -375,6 +380,9 @@ class ConcurrentCuts(unittest.TestCase):
         # 5. handoff_inflight: <120,000ms inherited stop deadline across G0 -> G1 handoff vs policy_revoked
         # precedence over 120,000ms timeout.
         h_paths = explore(handoff_inflight.State(), handoff_inflight.edges, handoff_inflight.check)
+        paused = replay_path(handoff_inflight, handoff_inflight.State(), ("stop", "sync disconnect"))
+        self.assertNotIn("ready", dict(handoff_inflight.edges(paused)))
+        self.assertEqual(replay_path(handoff_inflight, paused, (("tick", 120000), "expire")).stage, "failed")
         h_ready = next(s for s in h_paths if s.transferred and s.stage == "ready" and s.now == 119_999)
         self.assertEqual(replay_path(handoff_inflight, handoff_inflight.State(), h_paths[h_ready]), h_ready)
         h_timeout = next(
@@ -450,6 +458,13 @@ class ConcurrentCuts(unittest.TestCase):
 
         for paths in (p_paths, m_paths, a_paths, u_paths, h_paths, i_paths, r_paths):
             self.assertLess(len(paths), 2000)
+
+    def test_atomicity_and_disconnection_mutants(self):
+        for module, mutant in ((uaa_mls_race, "split welcome"),
+                               (mls_join_compensation, "forget supersession"),
+                               (handoff_inflight, "ready while paused")):
+            with self.subTest(mutant=mutant), self.assertRaisesRegex(AssertionError, "counterexample"):
+                explore(module.State(), lambda s: module.edges(s, mutant), module.check)
 
     def test_persisted_handoff_requires_both_authority_sets(self):
         model = handoff_inflight

@@ -117,7 +117,7 @@
         },
         "target_ref": "ak:message:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix",
         "routing_window": 496448,
-        "routing_context_canonical_json": "{\"effective_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:AQpwDm7ZXVTjUWCnaqcmxxZ49Y8CpzFJ-vLzmvCjBXfw\"},\"routing_window\":496448,\"target_ref\":\"ak:message:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix\"}",
+        "routing_context_canonical_json": "{\"actor_id\":{\"account_id\":{\"principal_id\":\"ak:did_core:web:alice.example\",\"station_id\":\"ak:did_core:web:station.example\"},\"kind\":\"account\"},\"effective_scope\":{\"kind\":\"realm\",\"realm_id\":\"ak:realm:AQpwDm7ZXVTjUWCnaqcmxxZ49Y8CpzFJ-vLzmvCjBXfw\"},\"routing_window\":496448,\"target_ref\":\"ak:message:Af-qizSfVETcKiliXG093VVneO4nQF194ZXGkMWJijix\"}",
         "emoji_cases": [
           {
             "source_codepoints": [
@@ -139,30 +139,42 @@
             ],
             "nfc_utf8_hex": "f09f918df09f8fbd"
           }
-        ]
+        ],
+        "actor_id": {
+          "kind": "account",
+          "account_id": {
+            "principal_id": "ak:did_core:web:alice.example",
+            "station_id": "ak:did_core:web:station.example"
+          }
+        }
       },
       "expected": {
-        "routing_hmac_key_hex": "53561476c2094dfce318dbae3024688b2696b956d9126a7a73b60f6f538258b6",
+        "routing_hmac_key_hex": "e0f9ce1799d75f1e69f426963ea4d52ae9fc6ecfe53de12d0982b1f23fe8ab00",
         "tags_hex": [
-          "4096d79b214775dbceda9cfc27446c6e9d4aa44c4868cc40da5116ec2e53bc64",
-          "4096d79b214775dbceda9cfc27446c6e9d4aa44c4868cc40da5116ec2e53bc64",
-          "3afdc5f53c5b0e8c78fd8470294b992b37a2f4c4dbc07e499cfaf542929c1420"
+          "1f0436d4aa0ee356b63439644fdc730abd01db15afb601158a131c9e05f3b3c2",
+          "1f0436d4aa0ee356b63439644fdc730abd01db15afb601158a131c9e05f3b3c2",
+          "018dd681708cff84ac8b6399d01f37c87937c7973ab17c990830c1f23ecfdb2e"
         ],
-        "cross_sender_equality": {
-          "sender_a": "actor-a",
-          "sender_b": "actor-b",
-          "same_scope_target_window_epoch_and_emoji": true,
-          "tag_hex_for_both": "3afdc5f53c5b0e8c78fd8470294b992b37a2f4c4dbc07e499cfaf542929c1420"
-        },
         "negative_mutations": [
           "skip_NFC",
           "wrong_exporter_label",
           "different_effective_scope",
           "different_target_ref",
           "different_routing_window",
-          "reuse_key_after_epoch_change"
+          "reuse_key_after_epoch_change",
+          "different_actor_id"
         ],
-        "negative_decision": "reject"
+        "negative_decision": "reject",
+        "cross_sender_isolation": {
+          "other_actor_id": {
+            "kind": "account",
+            "account_id": {
+              "principal_id": "ak:did_core:web:alice.example",
+              "station_id": "ak:did_core:web:other-station.example"
+            }
+          },
+          "other_tag_hex": "98ae33abaf1a0e4fd390889e83cab93271e16b5f26a401653ccfd53e4ef21d08"
+        }
       }
     }
   ],

@@ -12,7 +12,7 @@ def evaluate_recording_key_admission(
     *,
     validator: Draft202012Validator,
     context: object,
-    exporter_label: str = "ak.rtc-recording-key/v1",
+    exporter_label: str = "ak.rtc-recording-key-v1",
     key_origin: str = "mls_exporter",
     is_personal_sidecar: bool = False,
     assigned_media_service_id: str = "ak:did_core:webvh:z6mkmediasvc:media.example",
@@ -22,7 +22,7 @@ def evaluate_recording_key_admission(
     start_winning_epoch: str = "4",
     authorized_participants: set[tuple[str, str]] | None = None,
 ) -> tuple[str, str | None]:
-    if key_origin != "mls_exporter" or exporter_label != "ak.rtc-recording-key/v1" or context == {}:
+    if key_origin != "mls_exporter" or exporter_label != "ak.rtc-recording-key-v1" or context == {}:
         return ("reject", "e2ee_key_source_unauthorised")
     if not validator.is_valid(context):
         return ("reject", "schema_violation")
@@ -89,7 +89,7 @@ class RecordingExporterContextContractTest(unittest.TestCase):
         self.assertNotIn("{realm_id,", clause)
 
         row = next(
-            r for r in self.exporter_registry["labels"] if r["label"] == "ak.rtc-recording-key/v1"
+            r for r in self.exporter_registry["labels"] if r["label"] == "ak.rtc-recording-key-v1"
         )
         self.assertEqual(row["output_bytes"], 32)
         self.assertEqual(
@@ -224,7 +224,7 @@ class RecordingExporterContextContractTest(unittest.TestCase):
             ),
             ("reject", "e2ee_key_source_unauthorised"),
         )
-        for bad_label in ("ak.rtc-frame-key/v1", "ak.rtc-transcript-key/v1"):
+        for bad_label in ("ak.rtc-frame-key-v1", "ak.rtc-transcript-key-v1"):
             self.assertEqual(
                 evaluate_recording_key_admission(
                     validator=self.context_validator,

@@ -104,7 +104,7 @@ class ExactCurrentStateReadTest(unittest.TestCase):
         path = ARTIFACTS / "schemas" / "realm-state-snapshot.schema.json"
         snapshot = json.loads(path.read_text(encoding="utf-8"))
         validator = Draft202012Validator(
-            {"$ref": snapshot["$id"] + "#/properties/current_state_entries"},
+            {"$ref": snapshot["$id"] + "#/$defs/snapshot_page/properties/entries"},
             registry=self.resource_registry,
         )
         entry = next(

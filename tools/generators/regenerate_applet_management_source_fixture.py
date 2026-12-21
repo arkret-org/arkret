@@ -70,7 +70,7 @@ def governance_delivery_kats():
     public=b64(Ed25519PrivateKey.from_private_bytes(old_seed).public_key().public_bytes(Encoding.Raw,PublicFormat.Raw))
     authorization=qualified_ref('original_Human_Device_authorization',{'kind':'realm','realm_id':token('realm',{'qualified_source':'Human_PCR'})})
     parent_fact={'event_id':parent_event['event_id'],'actor':ids['alice'],'device_id':'ak:device:01904100-0000-7000-8000-000000000012','verification_method':parent_event['producer_proof']['verification_method'],
-                 'key':{'public_key_base64url':public,'authorization_ref':authorization,'revision':{'commit_id':authorization['commit_id'],'stream_position':0},'governance_generation':'0'},'accepted_at':at}
+                 'key':{'public_key_base64url':public,'authorization_ref':authorization,'revision_anchor':{'commit_id':authorization['commit_id'],'stream_position':0},'governance_generation':'0'},'accepted_at':at}
     parent_fact["endpoint_bundle_id"]="ak:endpoint_bundle:"+digest({"fixture_endpoint":parent_fact["device_id"]})
     parent_commit=commit(parent_event,1,token('stream_commit',{'source':'qualified_predecessor'}),parent_fact)
     parent_ref={'event_id':parent_event['event_id'],'commit_id':parent_commit['commit_id'],'stream_ref':stream,'stream_position':1}

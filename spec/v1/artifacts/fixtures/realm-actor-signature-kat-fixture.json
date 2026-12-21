@@ -1052,7 +1052,7 @@
   "mls_claim_handoff": {
     "description": "Independent real Ed25519 signatures over closed claim receipt, claim_attestation and successor-governor roster manifest hosts. Ledger digests and governance refs are synthetic; no native method history, live handoff, actual claim or RFC MLS admission is asserted.",
     "claim_receipt": {
-      "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAA",
+      "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAA",
       "request_digest": "sha256:1e556f2badf63f2af82bd8d81d1310bf9fa9f20ba5d7e293e8acc44747c2744c",
       "claims_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
       "source_id": "ak:did_core:web:old-governor.example",
@@ -1061,14 +1061,14 @@
       "expires_at": "2026-09-29T00:01:00.000Z",
       "signature": {
         "verification_method": "did:web:old-governor.example#claim",
-        "signature": "pLpxNTKego9C6jtibVDWiJlus7r03_C2x9ziKK7Ph3C-icTRIY4RpfWNQT4SzMwSpag6MU7mrPBSK-c4GaESBA"
+        "signature": "NJ26LEQDVqM_fwKepS291OGB65cysr9GI4AIeeIKHNXdZxKYKUqq6agw24rrvRVw8HGZs_Cfw-mWCvbHG7bVCg"
       },
       "claim_authority_ref": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape"
     },
     "claim_attestation": {
       "issuer_station_id": "ak:did_core:web:old-governor.example",
       "source_station_id": "ak:did_core:web:old-governor.example",
-      "claim_request_id": "AAAAAAAAAAAAAAAAAAAAAA",
+      "claim_request_token": "AAAAAAAAAAAAAAAAAAAAAA",
       "request_digest": "sha256:1e556f2badf63f2af82bd8d81d1310bf9fa9f20ba5d7e293e8acc44747c2744c",
       "claim_id": "ak:keypackage_claim:019a0000-0000-7000-8000-000000000003",
       "mls_group_id": "9mQDxHnZGnZ7xn9Rad0cNJUsMxbj3DCDioD0MWmT74M",
@@ -1098,7 +1098,7 @@
       "expires_at": "2026-09-29T00:01:00.000Z",
       "signature": {
         "verification_method": "did:web:old-governor.example#claim",
-        "signature": "wezAL5KYqEur_9wGL7iiXfv37fqDfcFbfHq6r5yiNUMQom7mJrNlPxc0z0GscqqQdWMPP9JHxhcoIZqAg6lQBw"
+        "signature": "BqedGbcNn9G90D3SjUIbtDBw0wwezvdBGzWxAQ3_9ijw8dFtevLIjmgGbQWSEN5tb5rDEjZ09nxs_Slhq4hFDw"
       },
       "intended_scope": {
         "kind": "realm",

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from tools.checks.snapshot_pages import checkpoint_core
 import argparse
 import copy
 import hashlib
@@ -127,10 +128,10 @@ def event(payload, position, kind='ak.call.state', authorization_ref=None, servi
 
 def sign_snapshot(snapshot):
     snapshot = dict(snapshot, snapshot_kind='full_recovery')
-    unsigned = {k: v for k, v in snapshot.items() if k not in ('snapshot_id', 'signature')}
+    unsigned = checkpoint_core(snapshot)
     value = {'snapshot_id': typed_id('realm_snapshot', unsigned), **unsigned}
     signature, _ = make_signature('ak.realm_snapshot_signature.v1', value, OLD_VM, KEY_A_SEED)
-    return {**value, 'signature': signature}
+    return {**value, 'signature': signature, 'current_state_entries': snapshot['current_state_entries']}
 
 
 def capture_fixture(call_id, previous):

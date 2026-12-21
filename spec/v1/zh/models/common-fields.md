@@ -240,7 +240,7 @@ Realm Actor current 材料中，present 项携带 `current_state` 与匹配同�
 | `typed_object_id` <!-- identifier_category: typed_object_id --> | `ak:<kind>:<payload>`，其中 kind 或 special form 已登记于 [`id-kind-registry.json`](../../artifacts/registry/id-kind-registry.json)；schema 以指向 `common-ids.schema.json` 的 `$ref` 或等价 anchored pattern 声明 | 对象自身使用 `id`；引用他者使用 `<kind>_id` / `<role>_<kind>_id` / `expected_<role>_<kind>_id`（详见 §2.1.1） | 是。它是协议对象主键，可直接作为授权主体、去重键与签名 transcript 中的身份 |
 | `responsibility_identity_material` <!-- identifier_category: responsibility_identity_material --> | Arkret 的 `did_core_id`、由两个 core 组成的 closed `AccountId`、以 discriminator 封闭的 `ActorId`，或注册、resolution、method evidence 中使用的 W3C DID / DID URL；DID 的具体表示由下方正交 profile 表决定 | 稳定主体使用 `_id`；DID 使用 `did` / `<role>_did(s)`；DID URL key selector 使用 `verification_method` / `<role>_verification_method` | `did_core_id`、AccountId 与 ActorId 可以。DID 必须先经 adapter 投影并绑定 expected core；DID URL 只选择 key |
 | `registry_catalog_symbol` <!-- identifier_category: registry_catalog_symbol --> | 命名某个 registry 条目的符号，canonical 形态通常是 `ak.<symbol-path>`；schema 以 anchored `^ak\.` pattern、`const` 或该 registry 的闭合枚举声明 | 保留各 registry 的 canonical 字段名，例如 `operation_id`、`profile_id`、`schema_id`；新增 catalog 字段 SHOULD 使用 registry 自有名或 `*_symbol` | 否。它命名目录条目而不是对象实例，MUST NOT 作为授权主体或对象主键使用 |
-| `opaque_correlation` <!-- identifier_category: opaque_correlation --> | 有界 opaque 字符串（MUST 由 `pattern` 或 `maxLength` 限定上界），由某一方铸造用于关联一次请求、挑战、传输、租约或 transcript 位置；MUST NOT 复用 typed-ID 词法空间，即值 MUST NOT 以 `ak:` 开头 | 保留领域既有名，例如 `request_id`、`challenge_id`、`transaction_id`、`<noun>_round_id`、`*_handle` | 否。它只承载关联语义，MUST NOT 单独决定授权、身份归属或 envelope 去重 |
+| `opaque_correlation` <!-- identifier_category: opaque_correlation --> | 有界 opaque 字符串（MUST 由 `pattern` 或 `maxLength` 限定上界），由某一方铸造用于关联一次请求、挑战、传输、租约或 transcript 位置；MUST NOT 复用 typed-ID 词法空间，即值 MUST NOT 以 `ak:` 开头 | 保留领域既有名，例如 `claim_request_token`、`challenge_token`、`*_handle` | 否。它只承载关联语义，MUST NOT 单独决定授权、身份归属或 envelope 去重 |
 | `transport_idempotency_key` <!-- identifier_category: transport_idempotency_key --> | 传输层重复提交坐标，有界 opaque 字符串；不指向任何协议对象，也不进入对象身份 | HTTP 传输使用 `Idempotency-Key` 头，内部转录字段为 `idempotency_key`，MUST NOT 使用 `_id` 后缀，MUST NOT 复用 typed-ID 词法空间 | 否。只用于同一请求的重复提交判定，MUST NOT 进入身份、授权或因果判定 |
 | `external_system_identifier` <!-- identifier_category: external_system_identifier --> | 词法空间由外部标准或外部系统拥有并逐字保留的标识符，例如 RFC 9420 MLS group id、did:webvh `versionId`、OAuth/OIDC `client_id`、MIMI / Matrix 与媒体后端句柄 | 保留外部原名，MUST NOT 改写为 Arkret typed-ID 形态，也 MUST NOT 追加 `ak:` 前缀 | 否。只在该外部绑定内部有效，Arkret MUST NOT 把它解析成 typed ID 或授权主体 |
 | `document_local_symbol` <!-- identifier_category: document_local_symbol --> | 只在明确的逻辑 owner（对象、策略或 registry 行）内可解析的符号；schema 以有界 pattern 或闭合枚举声明；MUST NOT 复用 typed-ID 词法空间，即值 MUST NOT 以 `ak:` 开头 | `rule_id`、`gate_id`、`question_id`、`entry_id`、`widget_id` 等 | 否。离开逻辑 owner 即无意义，MUST NOT 作为授权主体或跨 owner 引用；同一 owner 的不同 Event carrier 不产生新 scope |
@@ -408,7 +408,7 @@ Arkret 自有 W3C DID 字段 MUST 使用对象中角色唯一且显然的 `did`�
 
 ### 3.1 字段 × 对象适用性矩阵（normative reference）
 
-下表把 §3 列出的公共字段按对象 kind 标注必填 / 可选 / 不适用。SDK / projection / fixture 生成器 MUST 严格按此表验证，不得给"不适用"格写值；新增对象 kind 时 MUST 先在本表落表再发布 schema。术语：`Y` = 必填；`O` = 可选；`R` = reducer-derived（actor MUST NOT 写）；`—` = 不适用（schema MUST 拒绝该字段）。
+下表由十三份对象 Schema 的顶层 properties 与 required 生成。Y 表示无条件必填，O 表示字段已声明但并非根级无条件必填，— 表示没有该字段。条件分支、写入主体和派生权限另按对应对象合同核验。
 
 字段按用途分四组：
 
@@ -419,25 +419,25 @@ Arkret 自有 W3C DID 字段 MUST 使用对象中角色唯一且显然的 `did`�
 
 | 字段 | 组 | Realm | Space | Strand | Message | Relation | Policy | Blob meta | Capability Grant | Invite | Read Cursor | Notification | Actor Profile | Sidecar |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `id` | Universal | Y | Y | Y | Y | Y | Y | —（见 `blob_ref`，§3.2 第 2 类） | Y | Y | Y | Y | Y | Y |
-| `schema` | Universal | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y | Y |
-| `realm_id` | Universal | —（Realm 自身即边界，无 `realm_id` 字段，schema 拒绝） | Y | Y | Y | Y | O | O | O | Y | Y | O | O | — (see `source_realm_id`) |
-| `created_by` | Authorship | Y | Y | Y | Y (reducer-derived from Event `actor_id`) | Y | Y | Y | — (see `issuer_actor_id`) | — (see `inviter_account_id`) | — (see `actor_id`) | — (see `actor_id`) | — (see `principal_id`) | — (see `controller_account_id`，见附注) |
-| `created_at` | Authorship | Y | Y | Y | Y | Y | Y | Y | —（见 `issued_at`，§3.2） | Y | —（仅 `updated_at`，见 §3.2） | Y | Y | Y |
+| `id` | Universal | O | O | O | Y | O | Y | — | Y | Y | — | Y | O | Y |
+| `schema` | Universal | Y | Y | Y | Y | Y | Y | Y | Y | Y | — | Y | Y | Y |
+| `realm_id` | Universal | — | Y | Y | — | Y | O | — | O | Y | — | — | O | — |
+| `created_by` | Authorship | Y | Y | Y | Y | Y | Y | Y | — | — | — | — | — | — |
+| `created_at` | Authorship | Y | Y | Y | Y | Y | Y | Y | — | Y | — | Y | Y | Y |
 | `updated_by` | Authorship | O | O | O | O | O | O | O | O | O | — | — | O | — |
-| `updated_at` | Authorship | O | O | O | O | O | O | O | O | O | Y | O | O | O |
-| `state` | Lifecycle | —（Realm 终态由 lifecycle facet 表达，schema 拒绝） | O | O | Y | O | — | — | — | Y（流程状态轴，见附注） | — | Y（actor-private 处理轴，见附注） | — (see `status`，mirrors account status) | Y（reducer 派生轴，含 `suspended`，见附注） |
-| `state_changed_at` | Lifecycle | —（Realm 终态由 lifecycle facet 表达，schema 拒绝） | R when state≠active | R when state≠active | R when state≠active | R when state≠active | — | — | — | — | — | — | — | R when state≠active |
+| `updated_at` | Authorship | O | O | O | O | O | O | O | O | O | — | O | O | O |
+| `state` | Lifecycle | — | O | O | Y | O | — | — | — | Y | — | Y | — | Y |
+| `state_changed_at` | Lifecycle | — | O | O | O | O | — | — | — | — | — | — | — | O |
 | `stage` | Progress | — | — | O | — | — | — | — | — | — | — | — | — | — |
-| `stage_changed_at` | Progress | — | — | R per `ak.strand.stage.set` | — | — | — | — | — | — | — | — | — | — |
+| `stage_changed_at` | Progress | — | — | O | — | — | — | — | — | — | — | — | — | — |
 | `labels` | Universal | — | O | — | — | — | — | — | — | — | — | — | — | — |
-| `fields` / `metadata.fields` | Universal | O | O | O (`metadata.fields`) | O (`metadata.fields`) | O | — | — | — | — | — | — | — (see `profile_fields`) | — |
+| `fields` / `metadata.fields` | Universal | O | O | O (`metadata.fields`) | O (`metadata.fields`) | O | — | — | — | — | — | — | — | — |
 
 附注：
 
-- Realm 使用通用 `created_by` 字段；其额外语义是 Realm create event 的 authorizing principal，并作为 genesis member bootstrap 主体（见 §4.1 / §4.2 与 [`realm-and-space.md` §2.5](./realm-and-space.md#25-akrealmcreate-reducer-bootstrapnormative)）。
-- Capability Grant / Invite / Read Cursor / Notification / Actor Profile 用领域特有的 authorship 字段（`issuer_actor_id` / `inviter_account_id` / `actor_id` / `principal_id`），各对象 schema 内部独立约束；本表对应格写"—"是因为它们不使用通用 `created_by`，并不表示没有创建主体记录。
-- Read Cursor / Notification 是 actor-private 状态：`realm_id` 在 Read Cursor 上必填（`read-cursor.schema.json` 列入 `required[]`），在 Notification 上可选（允许 actor-scoped 视图省略）；`updated_by` 均不适用——这些对象由系统派生或 actor 本人推进。
+- Realm 创建主体按创世合同确定，genesis member bootstrap 主体见（见 §4.1 / §4.2 与 [`realm-and-space.md` §2.5](./realm-and-space.md#25-akrealmcreate-reducer-bootstrapnormative)）。
+- Capability Grant / Invite / Notification / Actor Profile 用领域特有的 authorship 字段（`issuer_actor_id` / `inviter_account_id` / `actor_id` / `principal_id`），各对象 schema 内部独立约束；本表对应格写"—"是因为它们不使用通用 `created_by`，并不表示没有创建主体记录。
+- Read Cursor 仅需 read_scope 与 position，不含 id、schema、realm_id 或 updated_at。Notification 以 scope_ref 绑定范围。
 - **`state_changed_at` reducer-derived 总括 MUST（单一真源）**：任何承载物理 lifecycle `state` 轴的对象（Space / Strand / Message / Relation）在 `state != active` 时 MUST 写入 `state_changed_at`；该字段一律 **reducer-derived，actor MUST NOT 携带**。安全转换使用 §3 定义的 `max(Event.created_at, accepting StreamCommit.committed_at)`，普通转换只使用 `Event.created_at`；actor wire 值 MUST 被忽略（详见 §5.1）。各对象专属文件的 `state_changed_at` 行不必重复声明该 reducer-derived 约束，以本条为权威。本条不适用于 Notification / Invite 的 `state` 轴——它们由 Arkret 推进但不属于 §5.1 通用 lifecycle 状态机（见下条）。
 - Space、Strand 的可选 `state` 缺省时解释为 `active`；状态转换由 §5.1 的 lifecycle Event 决定。
 - Notification 的 `state` 是 schema required 字段（enum `unread / read / dismissed / archived`）：它承载 actor-private 的通知处理轴，属于 §5 的对象当前状态，**不是命名例外**；Notification 无 `state_changed_at`。Invite 的 `state` 同为 schema required，承载邀请流程的当前状态（见 [`governance-objects.md` §5](./governance-objects.md)）。二者各自服从所属领域合同，不从共用 `state` 名称推导通用 lifecycle 状态机。
@@ -695,15 +695,19 @@ common 只定义 `state` 与 `stage` 两个共享概念。`state` 是所属对�
 
 可归档对象使用独立 archive/restore Event；terminal/redaction 不被 restore 清除。
 
-**kind → 目标 state 映射（normative）**：下表三种专用事件的目标值由 kind 本身确定，作者不携带目标状态。除下述关系改派外，只有表列事件能修改已创建对象的 state。
+**kind → 目标 state 映射（normative）**：下表目标值由 kind 与经验证的目标类型确定，作者不携带目标状态。除下述关系改派外，只有表列事件能修改已创建对象的 state。
 
 | event kind 形状 | 目标 `state` | 合法前态 | 终态? |
 | --- | --- | --- | --- |
 | `ak.<kind>.archive` | `archived` | `active` | 否 |
 | `ak.<kind>.restore` | `active` | `archived` | 否 |
 | `ak.<kind>.tombstone` | `tombstoned` | `active` 或 `archived` | **是** |
+| `ak.redaction` 命中 Strand | `redacted` | `active` 或 `archived` | **是** |
+| `ak.redaction` 命中当前 Relation | `tombstoned` | `active` | **是** |
 
-唯一的组合写入为 `ak.relation.replace`。仅异键 tuple 旧域的活跃关系按 tombstone 行派生 `tombstoned`，写入转换时刻并保留原创建字段。同一提交的新域按创建规则激活。from 同键只安装一次新值并归档被替换的原件，不写中间墓碑。两域准入和冲突按 Relation §6.3 一并裁决。
+对象裁剪的条件和同事务写入见 [Strand lifecycle](strand-and-message.md#strand-lifecycle-合同入口)。
+
+另一项组合写入为 `ak.relation.replace`。仅异键 tuple 旧域的活跃关系按 tombstone 行派生 `tombstoned`，写入转换时刻并保留原创建字段。同一提交的新域按创建规则激活。from 同键只安装一次新值并归档被替换的原件，不写中间墓碑。两域准入和冲突按 Relation §6.3 一并裁决。
 
 reducer 按 §3.3 的 `object_lifecycle_state` 产出该值，同时按 `object_state_transition_time` 产出
 `state_changed_at`；两者 MUST 在同一次写入内一起产出。作者 MUST NOT 在 payload 里携带目标 state：

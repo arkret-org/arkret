@@ -112,7 +112,7 @@ def build(name, source):
             event = json.loads(alias[field])
             event.pop('realm_id', None)
             for node in nodes(event):
-                for key in ('governance_generation', 'covers_key_access_revision', 'key_access_revision', 'previous_epoch', 'next_epoch'):
+                for key in ('governance_generation', 'covered_key_access_revision', 'key_access_revision', 'previous_epoch', 'next_epoch'):
                     if isinstance(node.get(key), int):
                         node[key] = str(node[key])
             preimage = canonical(event)

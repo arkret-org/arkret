@@ -1536,7 +1536,7 @@
           "target_kind": "event",
           "event_id": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD"
         },
-        "request_canonical_digest": "sha256:8016b571480a4c74c77196c418a1ce2cb668c475b6138202b6595954725223ca",
+        "request_canonical_digest": "sha256:e488f8cbb458cd9622f27436b98f9da802924340f642f496c16c68793750df23",
         "operation": "ak.self.events.command.submit.v1",
         "action": "ak.mls.commit",
         "realm_id": "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5",
@@ -1553,7 +1553,7 @@
       },
       "proof": {
         "verification_method": "did:webvh:z6mkfixturemanager:manager.example#ed25519-2026-09-fixture",
-        "signature": "sqijO0i1qsjMBmgbq3moi_kSSsiALhIPGHUTJRLxTH0Nqh96D6AQ7tjuLB3KtnB7A4WAzetXrKDHAYInOyGTBA"
+        "signature": "P0OEN7HeRS2EUApOAbvNSb7IAU8DODeZaRHlMVb6PGBhd2_yoZOttLl90luoTJcPfXFi3kFLoCUZOS7TtdLXCQ"
       }
     },
     "short_key": "019aa000-0000-7000-8000-000000000123",
@@ -1562,9 +1562,9 @@
       "group_info_base64url": "Z3JvdXBfaW5mbw",
       "ratchet_tree_base64url": "cmF0Y2hldF90cmVl"
     },
-    "retry_comparison_digest": "sha256:80967b579525d2b7103c5c79aea9e5175161498056c4fe2115ecae401309b505",
-    "short_unit_digest": "sha256:80967b579525d2b7103c5c79aea9e5175161498056c4fe2115ecae401309b505",
-    "accepted_unit_digest": "sha256:05bb6761f6d983f5a980394a7d02d64a59a8e020261770e0bab2619034d4acdf",
+    "retry_comparison_digest": "sha256:2ac4773053ae50f24df16133e16a19ca8694de33e064b965b58b2c65c7f45e96",
+    "short_unit_digest": "sha256:2ac4773053ae50f24df16133e16a19ca8694de33e064b965b58b2c65c7f45e96",
+    "accepted_unit_digest": "sha256:5c9636f45e1cb33a1c51b570b0aa5272484c2606446d6f26a3e0b63ab6d9c860",
     "quorum": 1,
     "attempts": [
       {

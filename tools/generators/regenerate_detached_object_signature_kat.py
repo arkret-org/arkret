@@ -307,7 +307,8 @@ def build_fixture() -> dict:
                 "commit_id": commit_id,
             }
         ],
-        "current_state_entries": [],
+        "total_entry_count": "0",
+        "page_digests": ["sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"],
         "retention_and_history_floor": {
             "history_access": "since_join",
             "stream_floors": [],

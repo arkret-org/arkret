@@ -68,11 +68,11 @@ W3C DID Document 的 `controller` 因而可以同时是 external-standard-owned 
 
 | profile | canonical terminal | 用途 | 稳定授权 |
 | --- | --- | --- | --- |
-| `did_core_id` | `^ak:did_core:[a-z0-9]+:[^\s/?#]+$` | 持久主体引用、授权、相等、索引、去重 | 可以 |
+| `did_core_id` | `^ak:did_core:[a-z0-9]+:[A-Za-z0-9._:%-]+$` | 持久主体引用、授权、相等、索引、去重 | 可以 |
 | `did` | `^did:[a-z0-9]+:[^\s/?#]+$` | registration、resolution、method evidence | 不可以；必须经 adapter 投影并绑定 expected core |
-| `did_url` | `^did:[a-z0-9]+:[^\s#?]+#[A-Za-z0-9._:-]+$` | verification method / key selection | 不可以 |
+| `did_url` | `^did:[a-z0-9]+:[A-Za-z0-9._:%-]+#[A-Za-z0-9._:-]+$` | verification method / key selection | 不可以 |
 
-`did_url` 的 query 禁止、fragment 必备；当前 profile 不禁止 fragment 前出现 `/`。三种 terminal
+`did_url` 的 query 禁止、fragment 必备；fragment 前禁止裸 `/`。did_url 与 did_core_id 均限 512 个 ASCII 字节，禁止非 ASCII、反斜线和双引号。签发、换签、交接、历史重放和独立验证使用同一终端，另行保留各用途的适配器与控制权限制。三种 terminal
 都以 [`common-ids.schema.json`](../../artifacts/schemas/common-ids.schema.json) 为唯一机器定义。
 
 ### 2.2 Canonical naming grammar
@@ -279,7 +279,7 @@ policy_digest = "sha256:" + lowercase_hex(SHA-256(RFC8785_JCS(policy_snapshot)))
   皆可」的路径；registry 只固定 id 与 `freshness_risk_tier`，数值窗口仍由部署申报（见本节末）；
 - `high` tier 只覆盖登记为 current-DID-dependent 的调用点；principal registration、method successor、
   optional DID-root recovery 与 ongoing governance 的 current 检查属于此列。`high` 不得消费 stale binding，必须同步 refresh 或 fail closed，
-  `fresh_for_ms` 与 `hard_expiry_ms` 全部有限且
+  `fresh_for_ms` 与 `hard_ttl_ms` 全部有限且
   `0 < fresh_for <= hard_expiry`，没有 stale consumption window；
 - `low` 只允许 registry 明列的 accepted-only 只读 / replay 路径：stale 可用且不得因普通
   请求 live fallback（§3 的锚点纪律）；其 profile 可显式允许无 hard expiry；

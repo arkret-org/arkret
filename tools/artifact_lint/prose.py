@@ -985,7 +985,10 @@ def check_profile_dependency_graph(lint: Lint) -> None:
 def check_common_object_field_matrix(lint: Lint) -> None:
     """Check the derived §3.1 object-field matrix."""
 
+    from tools.generators.common_object_matrix import matrix_rows
     matrix = load_json(lint, COMMON_OBJECT_FIELD_MATRIX_PATH)
+    if isinstance(matrix, dict) and matrix.get("rows") != matrix_rows(SPEC_ROOT.parents[1]):
+        lint.fail(COMMON_OBJECT_FIELD_MATRIX_PATH, "matrix differs from root schema properties and required")
     prose_path = SPEC_ROOT / "zh" / "models" / "common-fields.md"
     if not isinstance(matrix, dict):
         return

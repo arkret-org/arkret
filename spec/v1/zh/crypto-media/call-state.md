@@ -205,6 +205,8 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
 
 **超时推进（normative）**：自动超时仅当前治理 Station 以真实 Service 签名提交；无论同站兼任还是外站指派，媒体服务、转运站及副本站角色都不能首次接纳或提交超时。普通 Collaboration 按既有规则交接；Direct Conversation 的治理 Station 固定为 genesis Station，任期恒为 0，禁止跨站交接。ring_timeout_ms 默认且最大 60,000，connecting_timeout_ms 默认且最大 120,000，二者从首次进入该状态的原 accepted StreamCommit.committed_at 起算，不使用作者的 created_at。到点分别提交 ringing → missed 或 connecting → failed（failure_reason_code 固定 media_negotiation_timeout）。原签 state_transition.timeout_basis 恰绑定 expected_commit_id 和治理 governance_generation；在接受事务逐字比较当前该 Call 状态轴与当前任期并重算截止点。普通成员转换不能携带该 basis，旧任期签名、提前提交、失去授权或 stale revision 均不得写入。计时器不直接改 reducer，exact 重送只恢复原获胜结果。
 
+**失权离会**。经权威核实成员失权、端点撤销、账号停用或擦除时，现任治理站以自身原生服务签名提交 `ak.call.state`，payload 只含 call_id 和 roster_delta。操作固定 leave，精确绑定原 actor_id、endpoint 和名册修订 expected_commit_id。治理站以该名册修订定位原 join，在同一事务锁定名册并重验失权依据、端点世代及未重入，任一变化须拒绝旧提交。私有依据与世代关联保留在治理站。禁止夹带其他变更或媒体授权。该操作不等待已失权主体自行签出。仅在确实将非空名册清空的已接纳 Commit 起算连续 120 秒，重新加入则取消。断网、媒体超时或进程退出均不构成失权，可释放媒体资源，不能据此从名册清退或擅自结束逻辑通话。
+
 **空 roster 终态（normative）**：对 P2P、mesh 及有 focus 的通话，自动 active → ended 的唯一依据是已接纳、曾非空的 call_roster 经授权记录变为空，并自该空 roster 原 Commit.committed_at 连续满 call_empty_timeout_ms（默认且最大 120,000）。timeout_basis 另必携该空 roster 原 expected_roster_commit_id；其它超时禁止携带该字段。新接纳 leg 取消旧窗口；同一个空切面重复读取不重启计时。事务内复核任期、当前状态、当前 roster revision 与空窗；媒体房间观测、后端 404、静默断线、令牌过期、加密 Signal 和站点转运凭证都不证明持久 roster 为空。共享 roster 继续只记录受权 join／leave，不创建保活 Event；未取得持久离场时不得据此自动结束。已注册的参与者显式终止流程不变。媒体后端自身断流与资源清理不改变 Call 状态，不把 token TTL 当成房间已经回收或连续为空的证明。
 
 **静默失联与回收边界（normative）**：call_roster 记录已接纳的参加资格与沿革，不是在线状态。对 P2P、mesh、SFU 和 MCU 均适用：没有收到离场原件时，超时、断网、崩溃、进程回收、后端空房或摄取失败都不等于离场。v1 不定义腿租约、保活准入、静默失联的持久自动除名或对应私有交接记录。本站和外站皆不得以拟造的 leave、伪造空 roster、扫描外站私态或解密 MLS Signal 来补偿未知状态。不得把未验证的在线状态由 roster 推断成事实或用作进一步的权限判据。
@@ -309,7 +311,7 @@ refresh；只可在同一实际 stream 比较，无法确认来源则失败关�
 暂不可得，该操作 MUST 返回既有不可用结果，不能用 current 摘要替代，也不能要求其它成员代取。
 冷恢复可从完整 current 恢复活跃 participant_id，但仍须本次认证及实际独立签名验证；不恢复私有 receipt。
 有效 ban／不同设备 kick 数量不受 roster 的 1,000 人上限约束；本节只消除重复历史成本，
-不改动 [Snapshot](../conformance/realm-state-snapshot-schema.md) 的全局 8 MiB、完整 inline 与容量接纳规则。
+不改动 [Snapshot](../conformance/realm-state-snapshot-schema.md) 的清单分页、每响应 8 MiB 和三槽计费规则。
 
 可执行规范样例与拒绝向量：`ak.vector.call_state.compact_current.v1`。它们验证 schema、确定性投影、
 来源坐标与真实签名字节，不冒充生产接纳、原生方法历史验证或产品／联合性能验收。
@@ -348,7 +350,7 @@ refresh；只可在同一实际 stream 比较，无法确认来源则失败关�
 - Start 按 capture_kind 精确要求 ak.call.record（录制）或 ak.call.transcribe（转写），不得互代。`ak.call.recording.start` 通过 **required** `capture_kind`(`recording` / `transcript`)区分录制与转写两条平行生命周期(转写见 §5.1)；它选择目标 current state family(`call_recording_state` / `call_transcript_state`)，因此 MUST 显式携带，缺失 MUST `schema_violation`，MUST NOT 由 missing-field default 推断。
 - `payload.recording_media_kind` MUST 显式携带，封闭为 `audio` / `audio_video`；无缺省值，缺失 MUST `schema_violation`。
 - `payload.visible_notice` MUST 显式为 `true`；客户端 MUST 对所有参会者显示录制中。
-- `payload.capture_metadata` MUST NOT 携带 `recording_start_event_id` 或 `transcript_start_event_id`：本 Event 的 ID 依赖 payload digest，写入自身 ID 会形成无解自引用。`capture_metadata.retention.consent_confirmed` MUST 为 `true`，否则 reducer 在创建 capture 领域状态 current state 前拒绝 `recording_consent_required`。Event 完成 digest / ID 校验后，reducer 按 `capture_kind` 把完整 accepted Event identity 写入对应 projected artifact current state；该 receiver-derived 字段不属于原 Event preimage。start event 原子写入 capture FSM 与独立 artifact current state，不能先进入捕获态再补交同意事实。
+- `payload.capture_metadata` MUST NOT 携带 `recording_start_event_id` 或 `transcript_start_event_id`：本 Event 的 ID 依赖 payload digest，写入自身 ID 会形成无解自引用。`capture_metadata.retention.consent_confirmed` MUST 为 `true`，否则在进入 reducer 前返回 `422 schema_violation`。Event 完成 digest / ID 校验后，reducer 按 `capture_kind` 把完整 accepted Event identity 写入对应 projected artifact current state；该 receiver-derived 字段不属于原 Event preimage。start event 原子写入 capture FSM 与独立 artifact current state，不能先进入捕获态再补交同意事实。
 - 录制或转写 Start 的 `capture_metadata.key_ref` MUST 按 §5.3 冻结同接纳截点的真实 accepted winning MLS state；pending result 复制该 exact 引用。transcript Start 同样冻结该字段，不替代原 consent、capability、当前 Service 或原签门。
 - `payload.recording_id` MUST 是该录制 artifact lifecycle 的稳定 opaque string，并进入 recording key exporter Context；缺失时 recording start event MUST `schema_violation` reject。它不是 `ak:*` typed ID；最终持久化产物仍通过 Arkret blob / artifact 引用暴露。由于 `recording_id` 是跨实现密钥派生输入（进入 §5 第 3 步的 `Context`），其 canonical 形态 MUST 由 `ak.call.state` recording start event 一次性固定并逐字节保留：取值 MUST 为 ASCII 子集 `[A-Za-z0-9._-]`、长度 1–128 字节；发送方写入后该字符串即为 canonical，**接收方 MUST NOT 做任何 normalize**（大小写折叠、Unicode NFC/NFKC、trim、re-encode 等），并 MUST 在所有引用该录制的 event / key 派生中逐字节复用 start event 的原值。任何对 `recording_id` 的本地规范化都会令派生出的 recording key 与发送方分裂、导致解密失败。
 - 手动停段用相应的 `recording_transition` 或 `transcript_transition`。原生产者、Sidecar 主人的任一当前受权设备、Direct 在场对等参与者或普通群有权主持／停录者均可请求停止。停段权不授予生产权。
@@ -357,7 +359,7 @@ refresh；只可在同一实际 stream 比较，无法确认来源则失败关�
 - **Backend-generated recording 必经 Arkret blob pipeline**（参见 [`media-service-binding.md` §8.1](./media-service-binding.md)）：backend 可能自带录制能力（LiveKit Egress、Janus recording plugin 等），但生成的 artifact MUST：
   1. 作为加密 blob 上传到 Arkret media service（独立服务录制与转写只走 [封存上传](./media-and-blob.md) 的 `ak.edge.capture_blob.command.upload.v1`），不得 backend 自行托管。
   2. 普通 Blob 上传继续执行既有身份、ACL 与 quota 门，不引入录制专用上传字段，也不在上传时声称已验证录制许可。发布 ready 的签名 artifact MUST 携带 `recording_initiator_capability_grant_id`；治理 Station 在发布准入时独立核对真实原 start、发起 actor、该 grant 的原接受来源和持续 live 资格。原 Start 行动的审批、quota 与字段限制在真实 Start Event/Commit 的接受事务履行一次；ready 不重做原计费或要求为旧 Event 新造审批。发布时 MUST 以原 capture 事实与当前动态源重核该 grant 的 status、root/lineage、时窗、资源及 claim/device/Applet/session/policy 等持续限制；未知动态源 MUST 拒绝。ready 作者自己的当前 Event 则独立执行其完整授权、审批及 quota 门。未发布的 Blob 不因此授予录制、读取或解密权限。
-  3. 加密 key MUST 由 Arkret 协议层提供（与 [`media-service-binding.md` §8.1](./media-service-binding.md) 同源，从 MLS exporter 派生），backend 不持久化明文。Recording artifact key label 固定为 `"ak.rtc-recording-key/v1"`，`Context=canonical_json({scope_ref, call_id, focus_id, recording_id, media_service_id, recording_start_event_id})`，输出 32 bytes；不得复用 SFrame label `"ak.rtc-frame-key/v1"` 或空 Context。
+  3. 加密 key MUST 由 Arkret 协议层提供（与 [`media-service-binding.md` §8.1](./media-service-binding.md) 同源，从 MLS exporter 派生），backend 不持久化明文。Recording artifact key label 固定为 `"ak.rtc-recording-key-v1"`，`Context=canonical_json({scope_ref, call_id, focus_id, recording_id, media_service_id, recording_start_event_id})`，输出 32 bytes；不得复用 SFrame label `"ak.rtc-frame-key-v1"` 或空 Context。
   4. 入库后通过 `ak.call.state` 的 `recording_transition` 发布 lifecycle；ready 的 `capture_metadata` 仅携唯一完整 artifact，其他字段从该 artifact 派生。
   绕过该 pipeline（如 backend 直接对外暴露 recording URL）MUST 被客户端拒绝并报 `recording_artifact_pipeline_bypassed`。这保证 backend 是 "录制执行单元" 而非 "录制档案库"。
 - 治理站按最先生效的权威事实对每段只提交一次 stopped。正常挂断、入退会、有效持钥集合变更、访问修订推进或任意通话 MLS epoch 推进（含拓扑更新）立即切断旧段写入。先停采，再交付新周期媒体。需要继续时待新组状态安装完毕，以新段号重新申请。仅进程无响应或短暂失联不合成持久离会或 Stop。
@@ -366,7 +368,7 @@ refresh；只可在同一实际 stream 比较，无法确认来源则失败关�
 - 到期即拒绝首次 ready。治理站以真实 Service 身份原签 `failed(media_source_unavailable)`。两类 transition 的超时分支独占 `timeout_basis={stopped_state_commit_id,governance_generation}`。先比对同段许可轴的原 Stop 提交和当前治理任期，再比对产物轴 pending 的 `expected_commit_id`，同一事务成功才允许写入。失权优先于超时。交接后新治理方沿用原 Stop 时间，以当前任期重新核验。所有自动收尾均遵循[原签来源保留](../sync/authority-commit-log.md)且不能签发 ready。
 - 独立服务自行原签 Ready，由经核验的当前授权寄宿 Station 另签 `ak.peer.events.command.submit.v1` 的 `authority_forward/event_submission` 转发。G 必须独立核实寄宿关系和两层签名，转发签名不能替代原签。首次到达 G 必须严格早于原 Stop 提交后 120000 ms，上传完成时间不替代到达时间。按 [封存上传](./media-and-blob.md) 复核私有授权关联与实际对象，已接纳 Ready 的精确恢复沿用 Event 幂等规则，独立于上传重试。
 - 成功产物仅以对应 transition 的 `capture_metadata={artifact}` 发布。核原 Start、原生产者、完整父作用域、同段 Stop、Blob 引用和加密上下文。失败元数据引用该段原始 Start、Stop 和原因。存储失败且不可恢复时用 `storage_failed`。禁止把存储成功当成发布成功。
-录制与转写的 `failure_reason_code` 共用封闭 core 集：`media_negotiation_timeout` / `permission_denied` / `backend_unavailable` / `media_source_unavailable` / `storage_failed` / `policy_revoked` / `consent_withdrawn` / `integrity_failed`。扩展值 MUST 使用 `x_` 前缀并匹配 `^x_[a-z0-9_]{1,62}$`；其它值 MUST `schema_violation`。
+录制与转写的 `failure_reason_code` 共用封闭 core 集：`media_negotiation_timeout` / `permission_denied` / `backend_unavailable` / `media_source_unavailable` / `storage_failed` / `policy_revoked` / `integrity_failed`。扩展值 MUST 使用 `x_` 前缀并匹配 `^x_[a-z0-9_]{1,62}$`；其它值 MUST `schema_violation`。
 
 - 转写与录制分别验权和派生密钥，互不授予。
 
@@ -376,7 +378,7 @@ refresh；只可在同一实际 stream 比较，无法确认来源则失败关�
 
 - 启动转写复用 `ak.call.recording.start` event kind，但 `capture_kind="transcript"`（该字段 required，无 missing-field default）；其 `recording_id` 同样是稳定 opaque 句柄，约束与 §5 录制 `recording_id` 完全一致（ASCII 子集 `[A-Za-z0-9._-]`、1–128 字节、逐字节 canonical、接收方 MUST NOT normalize），并进入 transcript key exporter Context。缺少 `ak.call.transcribe` 时 MUST 拒绝，`reason_code="transcription_denied"`。
 - 客户端 MUST 对所有参会者显示转写进行中提示（与录制提示同等级别）。
-- 转写文本 MUST 作为 **encrypted Blob / 受控 media object** 存储，绝不明文落 backend。转写 artifact 的加密 key MUST 由 Arkret MLS exporter 派生，**label 固定为 ASCII 字符串 `"ak.rtc-transcript-key/v1"`**（与 SFrame `"ak.rtc-frame-key/v1"`、录制 `"ak.rtc-recording-key/v1"` 区分），端侧 Context 依 §5.3.1，服务分支 `Context=canonical_json({scope_ref, call_id, focus_id, recording_id, media_service_id, transcript_start_event_id})`，输出 32 bytes；canonical 登记见 [`../../artifacts/registry/exporter-label-registry.json`](../../artifacts/registry/exporter-label-registry.json)。复用其它 label、空 Context，或接受 backend / KMS 自生成的 transcript key MUST fail closed `transcription_artifact_pipeline_bypassed`。
+- 转写文本 MUST 作为 **encrypted Blob / 受控 media object** 存储，绝不明文落 backend。转写 artifact 的加密 key MUST 由 Arkret MLS exporter 派生，**label 固定为 ASCII 字符串 `"ak.rtc-transcript-key-v1"`**（与 SFrame `"ak.rtc-frame-key-v1"`、录制 `"ak.rtc-recording-key-v1"` 区分），端侧 Context 依 §5.3.1，服务分支 `Context=canonical_json({scope_ref, call_id, focus_id, recording_id, media_service_id, transcript_start_event_id})`，输出 32 bytes；canonical 登记见 [`../../artifacts/registry/exporter-label-registry.json`](../../artifacts/registry/exporter-label-registry.json)。复用其它 label、空 Context，或接受 backend / KMS 自生成的 transcript key MUST fail closed `transcription_artifact_pipeline_bypassed`。
 - 仅服务分支要求原指派服务显式声明 transcription_supported=true 且满足媒体绑定的明文可见性规则。端侧分支不需要服务、focus 或服务解密权限。
 - v1 不为转写注册独立的 result / stop event kind；转写态变化一律通过 `ak.call.state` 写入。
 
@@ -388,9 +390,10 @@ refresh；只可在同一实际 stream 比较，无法确认来源则失败关�
 - **删除触发**：`retention.deletion_trigger ∈ { retention_expiry, manual, realm_policy, participant_erasure }`。`participant_erasure` 对应某参与者发起 erasure 时对其媒体片段的级联删除（见 account erasure 流程）。实际删除尝试的触发事实写入 result artifact 的 `deletion_audit.trigger`（或转写后续定义的等价 artifact 字段）；该值 MUST 与 retention 的 `deletion_trigger` 一致，不得由 Blob 服务或媒体 backend 自行改写。
 - **审计锁定**：`retention.audit_locked=true` 时该 artifact 处于 legal / audit hold，**任何**删除（含 retention 到期、manual）MUST 被拒绝 `legal_hold_active`，直到 audit 级 action 解除锁定；audit_locked 优先于 `retention_expires_at` 与 capability。**解除后删除（normative）**：audit_locked 被 audit 级 action 解除后，删除按**原本适用的** `deletion_trigger` 继续（`retention_expiry` 若已到期、否则按触发来源取 `manual` / `realm_policy` / `participant_erasure`），**不**新增独立 trigger 枚举值；该次删除的 deletion audit MUST 记录解锁来源（`legal_hold_ref` + 对应 `trigger_event_id`），使"曾被 legal hold 阻塞、解锁后按原 trigger 删除"在审计上可追溯。
 - **删除审计**：每次删除尝试 MUST 至少在服务审计日志中记录 `trigger`、`status`、`requested_by?`、`trigger_event_id?`、`requested_at`、`completed_at?`、`erasure_receipt_ref?`、`legal_hold_ref?` 与 `failure_reason_code?`，其 wire 形态见 `call-recording-artifact.schema.json#/$defs/call_recording_deletion_audit`。删除完成时 MUST 产出或引用 `ak.schema.erasure_receipt.v1`（可作为 `ak.audit.erasure_receipt` durable event），并把 `erasure_receipt_ref` 绑定到 deletion audit；因 legal hold 阻塞时 MUST 记录 `status="blocked_by_legal_hold"` 与 `legal_hold_ref`，不得伪造成已删除。
-- **客户端二次确认**:录制 / 转写进入捕获态只能由 `ak.call.recording.start` 完成；接受该 Event 前 MUST 取得用户的第二次显式同意，并将事实记入 `payload.capture_metadata.retention.consent_confirmed=true`。reducer MUST 原子验证该事实并写入独立 artifact current state，缺失或不为 true 时 MUST `failed_precondition` `reason_code="recording_consent_required"`；`ak.call.state` 不得提交 `to="recording"` / `to="transcribing"` 绕过 start gate。
-- **`consent_confirmed` 的保证类别（normative，诚实标注）**：`consent_confirmed=true` 是**流程性约束**，**不是**密码学同意证明——它由发起方客户端单方面置真，协议层无法强制其真实性。实现、UI、采购或合规文案 MUST NOT 把 `consent_confirmed=true` 表述为"已获得（被录制方的）密码学同意"或等价措辞，避免 false-positive 合规声明；该字段只表示"发起方声明已在本端取得用户二次确认"。
-- **per-participant consent acknowledgment（更强合规 profile，normative）**：每个被录制方设备签名的 consent acknowledgment，其 signing input MUST 覆盖 `(call_id, recording_artifact_ref 或 capture epoch, consenting_actor_id, consenting_device_id, consented_at)`，签名身份按 [`device-lifecycle.md` §8.2/§8.3](../crypto-media/device-lifecycle.md) 的设备验签公钥目录解析并 fail-closed 验证。`security_class=high_assurance` 或启用 attested / disclosed audit profile 的 Realm MUST 启用该门禁；其它 Realm MAY 启用。启用时，reducer MUST 对缺少任一当前被录制方有效 acknowledgment 的捕获态 `failed_precondition` `reason_code="recording_consent_required"`，且成员加入、设备切换或 capture epoch 改变后 MUST 重新取得 ack 后才能继续捕获。该签名集合是 `disclosed_policy` 之上的 `attested`-类强保证，可作为可审计同意证据。未启用该 profile 的部署仍只具备上一条的流程性保证，不得声称等价。
+- **发起端确认和告知**。录制和转写只能经 `ak.call.recording.start` 开始。发起端须由用户二次确认。Start 必须携带 `visible_notice=true` 与 `capture_metadata.retention.consent_confirmed=true`。任一缺失或非真，或以 `ak.call.state` 提交不属于 stopped、ready、failed 的捕获目标状态，均在结构校验时返回 422 schema_violation，零写入。已认证、已过披露门的捕获 Blob 上传或捕获媒体令牌兑换，若缺少对应有效已接纳的 Start 段，返回 409 failed_precondition，reason_code 为 recording_consent_required。
+- **非阻塞广播**。治理站在同一接纳事务核对 active 通话、对应的 ak.call.record 或 ak.call.transcribe 权限、获胜通话 MLS epoch、发起端确认和告知字段。提交并原子更新对应捕获状态与制品后即可启动。权威流向全部参会端点广播，客户端必须持续显式展示捕获状态，迟入或重连端须从当前状态恢复提示。任何保证级别均不等待逐人同意、逐设备签名、送达回执或全员在线。
+- **退出与停止**。不同意继续参与者可以挂断并提交 roster_delta 的 leave。任何参会者离会或通话 MLS epoch 前进都必须立即在实际写入端切断旧段，禁止把离会后媒体写回原段或跨代继续采集。重新捕获须重新通过 Start。
+- **保证边界**。consent_confirmed 只表示发起方声明完成本端二次确认。广播可核验告知事实，不能证明每人已经听见或读到。多端、离线设备及自动化主体会使全员回执阻塞会议，设备签名也无法阻止屏外拍摄、外录或宿主系统旁路采集。界面、审计和合规声明不得宣称已取得逐人同意或具备防止带外偷录的技术能力。
 - ready 录制与转写的 retention 只位于各自唯一 artifact；pending 从 Start 复制原 retention。保留期与捕获 FSM 正交，不新增写入权或第二份可写镜像。
 
 ### 5.3 录制 Blob 的单一 STREAM 编码（normative）
@@ -403,7 +406,7 @@ Start 签署的 `capture_metadata.key_ref={algorithm:"MLS",group_state_ref}` 复
 
 pending 复制 Start 的 key_ref 和 retention，附完整 Start EventId。产物保留原 key_ref 的原签表示、生产者与 Start。接收者从该状态重建原组、周期和签名来源，后续换代不改写旧段。
 
-产物顶层用 `scope_ref` 区分 Realm 和 Sidecar。端侧 `encryption.context` 只含 `scope_ref, call_id, epoch_id, recording_id, producer_actor_id, producer_endpoint` 及对应的 `recording_start_event_id` 或 `transcript_start_event_id`。周期按 uint64 规范十进制字符串编码。服务分支只含 `scope_ref, call_id, focus_id, recording_id, media_service_id` 及对应 Start ID，核原指派服务。各字段与原段完全一致。以该 Context 的 JCS 字节和本用途的标签执行 MLS-Exporter，输出 32 字节。录音标签为 `ak.rtc-recording-key/v1`，转写为 `ak.rtc-transcript-key/v1`。已获准恢复该段 DEK 的主人可按相同 Context、AAD 与 STREAM 规则解密，毋须恢复通话 MLS 私态。
+产物顶层用 `scope_ref` 区分 Realm 和 Sidecar。端侧 `encryption.context` 只含 `scope_ref, call_id, epoch_id, recording_id, producer_actor_id, producer_endpoint` 及对应的 `recording_start_event_id` 或 `transcript_start_event_id`。周期按 uint64 规范十进制字符串编码。服务分支只含 `scope_ref, call_id, focus_id, recording_id, media_service_id` 及对应 Start ID，核原指派服务。各字段与原段完全一致。以该 Context 的 JCS 字节和本用途的标签执行 MLS-Exporter，输出 32 字节。录音标签为 `ak.rtc-recording-key-v1`，转写为 `ak.rtc-transcript-key-v1`。已获准恢复该段 DEK 的主人可按相同 Context、AAD 与 STREAM 规则解密，毋须恢复通话 MLS 私态。
 
 此单文件绑定固定原 Start epoch。producer 观察到经验证的 epoch／捕获资格变化时 MUST 停止向原段采集；不得合成未授权 Stop Event。 已认证的新 epoch frame-key 安装／新 epoch 媒体帧交付，MUST 先在同一真实本地 writer fence 停写旧 Start key_ref／K_e 段，再允许新 epoch 明文进入捕获管线；异步通知 recording job 稍后暂停不足以满足此要求。codec 本身不证明 adapter 已执行该 fence。通过既有授权 Stop 及新 recording_id／新 Start／新 key_ref 才能续段，原二次确认不得被跳过。旧段可以在后继 epoch 才发布 ready，但不得改用新 key_ref。即使最终才加密单文件，旧 epoch key 持有者仍可解原 K 加密的全部内容；不能声称一个 K 跨成员变更保护后续新 epoch 内容。缺原合法 key／checkpoint 时保持不可解密，不借 Welcome、Recovery 或当前 metadata 授予历史密钥。
 
@@ -475,3 +478,7 @@ artifact.size_bytes 是包含所有 tag 的完整 stored ciphertext octet 数 B�
 ## 7. 通话记录（normative）
 
 协议不定义独立的通话摘要 Event。通话到达终态后的持久记录由 `call_state` 终态 head（`state`、`call_topology_kind` 等）与各捕获段 current state（`call_recording_artifact` / `call_transcript_artifact`）共同给出；客户端从这些 typed current 渲染通话记录，无需重放 ephemeral 信令。逐段捕获状态只读对应段的 capture typed current，不存在把多段折叠成单值的持久字段。
+
+### Owned Agent 的成员资格联动
+
+本面 MUST 执行 [Actor 的同切面失权规则](../models/actor.md)。有效通话名册立即排除失权 Agent 的所有活跃腿，撤销媒体转发与续接资格。保留既有治理禁令，不伪造 leave，也不靠等待超时落实失权。

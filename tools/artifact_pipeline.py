@@ -266,9 +266,29 @@ def apply_capability_action_derivations(catalog: dict[str, Any]) -> list[str]:
     return changed
 
 
+GRANT_SCHEMA = ARTIFACTS / "schemas" / "capability-grant.schema.json"
+
+
+def content_grant_actions(catalog: dict[str, Any]) -> list[str]:
+    """Endpoint invocation scopes are orthogonal to Realm content authority."""
+    operations = {row["operation_id"] for row in catalog["operation_registry"]["operations"]}
+    return sorted(
+        row["action"] for row in capability_action_rows(catalog)
+        if row["action"] not in operations
+        and "signed_timeout_authorization_only" not in row.get("required_evaluator_checks", [])
+        and not any(capability_action_flag(row, flag) for flag in CAPABILITY_ACTION_DERIVATION_FLAGS)
+    )
+
+
 def write_capability_action_derivations() -> None:
     catalog = load_contract_registry()
     changed = apply_capability_action_derivations(catalog)
+    schema = load_json(GRANT_SCHEMA)
+    items = schema["properties"]["actions"]["items"]
+    allowed = content_grant_actions(catalog)
+    if items.get("enum") != allowed:
+        items["enum"] = allowed
+        GRANT_SCHEMA.write_text(dump_json(schema), encoding="utf-8", newline="\n")
     if not changed:
         return
     CONTRACT_REGISTRY_PATH.write_text(dump_json(catalog), encoding="utf-8", newline="\n")
@@ -282,6 +302,9 @@ def check_capability_action_derivations() -> list[str]:
     catalog = load_contract_registry()
     derived = capability_action_derivations(catalog)
     errors: list[str] = []
+    items = load_json(GRANT_SCHEMA)["properties"]["actions"]["items"]
+    if items.get("enum") != content_grant_actions(catalog):
+        errors.append("CapabilityGrant.actions is stale: regenerate the content action set")
     for row in capability_action_rows(catalog):
         action = row.get("action")
         if action not in derived:
@@ -463,6 +486,7 @@ def resolve_json_pointer(document: Any, pointer: str) -> Any:
 def classification_axis(field: str) -> tuple[str, str] | None:
     """Return (semantic stem, axis) for classification-bearing field names."""
     for suffix, axis in (
+        ("_mode", "mode"), ("_role", "role"),
         ("_kinds", "kind"),
         ("_kind", "kind"),
         ("_types", "type"),
@@ -474,7 +498,7 @@ def classification_axis(field: str) -> tuple[str, str] | None:
     ):
         if field.endswith(suffix):
             return field[: -len(suffix)], axis
-    if field in {"kind", "type", "class", "tier"}:
+    if field in {"kind", "type", "class", "tier", "mode", "role"}:
         return "", field
     return None
 
@@ -722,6 +746,19 @@ def classification_discipline_errors(
     return errors
 
 
+def classification_bindings(documents):
+    """Pin Mode and Role by exact location, including OpenAPI inline schemas."""
+    result = {}
+    for path, document in documents.items():
+        for ptr, name, shape, _ in _walk_schema_properties(document):
+            axis = classification_axis(name)
+            if axis is None or axis[1] not in ("mode", "role"):
+                continue
+            values = closed_schema_values(ARTIFACTS / path, document, shape)
+            result[path + "#" + ptr] = sorted(values, key=str) if values else {"shape": shape}
+    return result
+
+
 def check_classification_discipline() -> list[str]:
     registry = load_json(CLASSIFICATION_FIELD_REGISTRY_PATH)
     schema_documents = {
@@ -734,7 +771,15 @@ def check_classification_discipline() -> list[str]:
             "event_kind_registry", {}
         )
     }
+    import yaml
+    schema_documents[OPENAPI_PATH.relative_to(ARTIFACTS).as_posix()] = yaml.load(
+        OPENAPI_PATH.read_text(encoding="utf-8"), Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
     errors = classification_discipline_errors(schema_documents, executable, registry)
+    observed = classification_bindings(schema_documents)
+    expected = registry.get("mode_role_fields", {})
+    for path in sorted(set(expected) | set(observed)):
+        if observed.get(path) != expected.get(path):
+            errors.append(f"{path}: mode/role field or its exact closed values changed")
 
     # Four fail-closed negative probes keep each criterion executable rather
     # than relying only on the current positive corpus.
@@ -1324,6 +1369,8 @@ def generate_fixtures():
 
 
 def cmd_generate(_: argparse.Namespace) -> int:
+    from tools.generators.common_object_matrix import synchronize
+    synchronize(ROOT)
     synchronize_event_admission(ROOT, check=False)
     write_capability_action_derivations()
     write_id_wire_form_derivations()

@@ -275,6 +275,7 @@
         "failed_precondition",
         "proof_invalid",
         "snapshot_capacity_exceeded",
+        "state_entry_limit_exceeded",
         "duplicate_conflict"
       ],
       "description": "A schema-valid target possession proof that fails Ed25519 material decoding, signature verification or reconstructed stage binding returns failed_precondition with reason_code proof_invalid. Missing required request members or signature_material shape violations remain schema_violation. Before the durable fence is installed, a retained request located by device_pairing_request_id counts code, approving-account/device, transcript, proof/stage or usable-state failures toward its private ten-failure budget. Once prepared, retryable/network failure or a missing/mismatched StreamCommit maps to temporarily_unavailable and preserves the fence; an authenticated terminal peer rejection proven zero-write removes only prepared and maps uniformly to failed_precondition with reason_code failed_precondition, while its peer reason remains private audit material rather than implementation-defined public translation. Same fence identity with another digest or holder is duplicate_conflict with zero writes. Exact completed replay returns the stored outcome, never counts and never submits a second Event.",
@@ -336,7 +337,8 @@
         "proof_invalid",
         "device_revocation_pending",
         "device_revoked",
-        "snapshot_capacity_exceeded"
+        "snapshot_capacity_exceeded",
+        "state_entry_limit_exceeded"
       ],
       "description": "Single-submit registration freezes canonical bytes before external work. Lease loss before freeze or takeover before completion yields failed_precondition with identity_creation_lease_fenced. Invalid control or anchor proof yields signature_invalid with proof_invalid. Different bytes for a reservation yield duplicate_conflict. A fresh valid same-holder handoff on the same live lease and fence requires no new root signature. The Account Authority verifies both signed Station commits over authenticated private handoff before binding. It obtains a fresh exact-intent current-device allow through the owning Station private TCB before issuing the first Standard grant from the durable issuer ledger. device_revocation_pending and device_revoked create no grant or issuer-ledger outcome. Completed exact replay with fresh DPoP and a matching unexpired, unrevoked handoff (including the consumed original) returns only the recorded response.",
       "codes": []
@@ -487,7 +489,8 @@
         "mimi_governance_binding_mismatch",
         "mimi_governance_binding_missing",
         "mimi_observer_write_forbidden",
-        "mimi_policy_revision_mismatch"
+        "mimi_policy_revision_mismatch",
+        "duplicate_conflict"
       ],
       "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale-window signatures each return their own registered Problem type rather than a generic code plus reason. Rejects an E2EE MIMI plaintext projection without transcript_binding or an explicit e2ee_downgrade marker with HTTP 400 mimi_e2ee_boundary_unmarked.",
       "codes": []
@@ -501,7 +504,9 @@
         "mimi_draft_unsupported",
         "not_found",
         "signature_window_invalid",
-        "snapshot_capacity_exceeded"
+        "snapshot_capacity_exceeded",
+        "state_entry_limit_exceeded",
+        "duplicate_conflict"
       ],
       "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale-window signatures each return their own registered Problem type rather than a generic code plus reason. Unknown, expired, source-mismatched and holder-invisible private correlations deliberately share the same not_found shape.",
       "codes": []
@@ -516,10 +521,12 @@
         "mimi_room_binding_event_invalid",
         "signature_window_invalid",
         "snapshot_capacity_exceeded",
+        "state_entry_limit_exceeded",
         "mimi_governance_binding_mismatch",
         "mimi_governance_binding_missing",
         "mimi_policy_revision_mismatch",
-        "mimi_room_state_incompatible"
+        "mimi_room_state_incompatible",
+        "duplicate_conflict"
       ],
       "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale-window signatures each return their own registered Problem type rather than a generic code plus reason. Missing, unexpected, kind-inconsistent and binding-mismatched room_binding_event inputs share one pre-admission failure envelope; the exact reason is audit-only.",
       "codes": []
@@ -535,7 +542,7 @@
         "duplicate_conflict",
         "failed_precondition"
       ],
-      "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale-window signatures each return their own registered Problem type rather than a generic code plus reason. Native claim business failures use opaque claim_failed; duplicate_conflict only reports reuse of the caller own claim_request_id with another canonical digest, before target reads. failed_precondition is limited to non-secret protocol-state violations.",
+      "description": "Provider-to-provider writes require the per-delivery RFC 9421 HTTP Message Signature of zh/extensions/mimi-interop.md 5; missing, invalid and stale-window signatures each return their own registered Problem type rather than a generic code plus reason. Native claim business failures use opaque claim_failed; duplicate_conflict only reports reuse of the caller own claim_request_token with another canonical digest, before target reads. failed_precondition is limited to non-secret protocol-state violations.",
       "codes": []
     },
     {
@@ -587,7 +594,7 @@
         "account_status_transition_invalid",
         "erasure_pending_is_terminal"
       ],
-      "description": "Exact Account Authority issuer-record replication. signature_invalid and unauthorized remain universal authentication failures. Ledger rejections use failed_precondition plus a closed reason_code: account_status_record_stale for lower sequence, account_status_record_fork for same-sequence different-record or next-sequence predecessor mismatch, account_status_binding_rollback for a lower binding_version, account_status_transition_invalid for an illegal lifecycle transition, and erasure_pending_is_terminal for a successor after the terminal state. Same Idempotency-Key with another canonical body alone is duplicate_conflict.",
+      "description": "Exact Account Authority issuer-record replication. signature_invalid and unauthorized remain universal authentication failures. Ledger rejections use failed_precondition plus a closed reason_code: account_status_record_stale for lower sequence, account_status_record_fork for same-sequence different-record or next-sequence predecessor mismatch, account_status_binding_rollback for a lower binding_revision, account_status_transition_invalid for an illegal lifecycle transition, and erasure_pending_is_terminal for a successor after the terminal state. Same Idempotency-Key with another canonical body alone is duplicate_conflict.",
       "codes": []
     },
     {
@@ -627,6 +634,7 @@
         "participant_id_unrecognised",
         "participant_binding_invalid",
         "call_participant_removed",
+        "failed_precondition",
         "recording_consent_required",
         "transcription_denied"
       ],
@@ -705,6 +713,7 @@
         "realm_frozen",
         "recording_denied",
         "snapshot_capacity_exceeded",
+        "state_entry_limit_exceeded",
         "source_refs_unverifiable",
         "space_parent_cycle",
         "track_disabled",
@@ -760,7 +769,7 @@
         "principal_deactivated",
         "unsupported_ciphersuite"
       ],
-      "description": "The destination KeyPackage authority exposes all target-, device-, inventory-, consent-, capability-, policy-, freshness-, and abuse-related business failures as claim_failed. duplicate_conflict covers claim_request_id reuse with another digest; failed_precondition is limited to a non-secret protocol-state violation that cannot reveal target inventory.",
+      "description": "The destination KeyPackage authority exposes all target-, device-, inventory-, consent-, capability-, policy-, freshness-, and abuse-related business failures as claim_failed. duplicate_conflict covers claim_request_token reuse with another digest; failed_precondition is limited to a non-secret protocol-state violation that cannot reveal target inventory.",
       "codes": []
     },
     {
@@ -770,7 +779,7 @@
         "claim_failed",
         "duplicate_conflict"
       ],
-      "description": "Read-only uncertain-outcome recovery. claim_failed is the opaque stored terminal failure; duplicate_conflict covers a known claim_request_id queried with a different request digest without returning target details.",
+      "description": "Read-only uncertain-outcome recovery. claim_failed is the opaque stored terminal failure; duplicate_conflict covers a known claim_request_token queried with a different request digest without returning target details.",
       "codes": []
     },
     {
@@ -1126,6 +1135,7 @@
         "agent_requested_scope_commitment_invalid",
         "agent_key_scope_reauthorization_required",
         "snapshot_capacity_exceeded",
+        "state_entry_limit_exceeded",
         "agent_pcr_genesis_declaration_conflict",
         "agent_provisioning_already_declared",
         "agent_grant_exceeds_key_scope"
@@ -1170,7 +1180,8 @@
         "agent_paused",
         "agent_deactivated",
         "failed_precondition",
-        "snapshot_capacity_exceeded"
+        "snapshot_capacity_exceeded",
+        "state_entry_limit_exceeded"
       ],
       "description": "Idempotent ensure: the protocol identity key is `(realm_id, controller_account_id)` for the Sidecar; `(realm_id, normalized_source_context_ref)` deduplicates context mappings without creating another protocol object. `agent_id` is not part of either key. Clients MUST NOT supply Idempotency-Key. sidecar_create_denied is a deliberately generic existence-privacy precondition.",
       "codes": []
@@ -1214,7 +1225,8 @@
         "applet_registration_unauthorized",
         "approval_carrier_unregistered",
         "duplicate_conflict",
-        "snapshot_capacity_exceeded"
+        "snapshot_capacity_exceeded",
+        "state_entry_limit_exceeded"
       ],
       "description": "Applet install commit recomputes the exact Service InstallPlan, binds approval to plan_digest, persists idempotency state, and atomically accepts registration/grant facts. It rechecks the signed Service registration CAS, publisher/controller proof, Realm/handle namespace syntax and exclusive conflicts. Stale previews fail closed with the registered errors and zero effects. Installation creates no actor, Profile or membership.",
       "codes": []
@@ -1227,7 +1239,8 @@
         "applet_revoked",
         "not_found",
         "failed_precondition",
-        "snapshot_capacity_exceeded"
+        "snapshot_capacity_exceeded",
+        "state_entry_limit_exceeded"
       ],
       "description": "Applet revoke validates caller-signed revoke/member submissions against a fresh plan, then resumes a durable event/external/local saga; the first accepted revoke fences future writes.",
       "codes": []
@@ -1354,6 +1367,7 @@
         "participant_id_unrecognised",
         "participant_binding_invalid",
         "call_participant_removed",
+        "failed_precondition",
         "recording_consent_required",
         "transcription_denied"
       ],
@@ -1417,7 +1431,8 @@
         "failed_precondition",
         "source_refs_unverifiable",
         "contact_lineage_conflict",
-        "snapshot_capacity_exceeded"
+        "snapshot_capacity_exceeded",
+        "state_entry_limit_exceeded"
       ],
       "description": "Only the request target may sign the proposal-terminal rejection. Glare, late reverse requests, slot conflicts and consumed refs fail closed; no Private Consent is written. A contact_operation_id and reservation_handle bind the exact phases; retry identity uses each phase request idempotency key.",
       "codes": []
@@ -1431,7 +1446,8 @@
         "revision_unavailable",
         "source_refs_unverifiable",
         "contact_lineage_conflict",
-        "snapshot_capacity_exceeded"
+        "snapshot_capacity_exceeded",
+        "state_entry_limit_exceeded"
       ],
       "description": "Two-phase holder-local Contact request acceptance stores one signed fact and its source receipt. Target resolution and delivery occur later through the receipted peer carrier, so an unresolved target does not reject prepare. It writes no Private Consent and conflicts on byte drift, slot reuse or an already-consumed request ref; revision_unavailable is retry-safe while the holder PCR actor or accepted StreamCommit checkpoint is unavailable. A contact_operation_id and reservation_handle bind the exact phases; retry identity uses each phase request idempotency key.",
       "codes": []
@@ -1444,7 +1460,8 @@
         "failed_precondition",
         "source_refs_unverifiable",
         "contact_lineage_conflict",
-        "snapshot_capacity_exceeded"
+        "snapshot_capacity_exceeded",
+        "state_entry_limit_exceeded"
       ],
       "description": "Only the request target may sign a normal acceptance. Glare, late reverse requests, slot conflicts and consumed refs fail closed; rejection uses the separate reject operation. A contact_operation_id and reservation_handle bind the exact phases; retry identity uses each phase request idempotency key.",
       "codes": []
@@ -1455,7 +1472,8 @@
       "operation_specific": [
         "contact_lineage_conflict",
         "contact_scope_stale",
-        "snapshot_capacity_exceeded"
+        "snapshot_capacity_exceeded",
+        "state_entry_limit_exceeded"
       ],
       "description": "Issuer-local version/predecessor conflicts quarantine; stale current proof cannot authorize an update or subsequent Contact-based create/send. A contact_operation_id and reservation_handle bind the exact phases; retry identity uses each phase request idempotency key.",
       "codes": []
@@ -1467,7 +1485,8 @@
         "failed_precondition",
         "source_refs_unverifiable",
         "contact_lineage_conflict",
-        "snapshot_capacity_exceeded"
+        "snapshot_capacity_exceeded",
+        "state_entry_limit_exceeded"
       ],
       "description": "A holder-signed tombstone ends one issuer-local Contact generation and cannot be replayed as a scope replacement or Private Consent revocation. A contact_operation_id and reservation_handle bind the exact phases; retry identity uses each phase request idempotency key.",
       "codes": []
@@ -1592,6 +1611,7 @@
         "recovery_proof_kind_unknown",
         "revision_unavailable",
         "snapshot_capacity_exceeded",
+        "state_entry_limit_exceeded",
         "space_parent_cycle",
         "track_disabled",
         "unknown_event_kind",
@@ -1769,7 +1789,7 @@
         "principal_deactivated",
         "unsupported_ciphersuite"
       ],
-      "description": "The authenticated requester may target another principal, so target absence, visibility, inventory, policy, capability, freshness and target-scoped abuse failures use the same target_private_claim disclosure policy and collapse to claim_failed. duplicate_conflict covers reuse of the caller's own claim_request_id with another digest; it is decided from the caller's ledger reservation before any target read, exactly as on the peer claim.",
+      "description": "The authenticated requester may target another principal, so target absence, visibility, inventory, policy, capability, freshness and target-scoped abuse failures use the same target_private_claim disclosure policy and collapse to claim_failed. duplicate_conflict covers reuse of the caller's own claim_request_token with another digest; it is decided from the caller's ledger reservation before any target read, exactly as on the peer claim.",
       "codes": []
     },
     {
@@ -2194,6 +2214,17 @@
       "operation_specific": [],
       "description": "Read the current governor proof for the authenticated issuer’s exact signed claim. An opaque pending result never authorizes deletion.",
       "codes": []
+    },
+    {
+      "operation_id": "ak.peer.mls.join_finality.read.resolve.v1",
+      "http_alias": "POST /_arkret/peer/mls/join-finality/resolve",
+      "operation_specific": [
+        "not_found"
+      ],
+      "description": "Resolve one J-bound claim for the original reservation issuer only. Unknown and unauthorized associations return not_found. Pending is not a terminal or consumption proof.",
+      "codes": [
+        "not_found"
+      ]
     },
     {
       "operation_id": "ak.self.keys.keypackage_disposal.read.resolve.v1",

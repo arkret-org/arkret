@@ -6,8 +6,8 @@
   "type": "object",
   "required": [
     "schema",
-    "controller_account_id",
     "realm_id",
+    "controller_account_id",
     "context_ref",
     "updated_hlc",
     "origin_device_id"
@@ -16,11 +16,11 @@
     "schema": {
       "const": "ak.schema.sidecar_view_state.v1"
     },
-    "controller_account_id": {
-      "$ref": "./common-ids.schema.json#/$defs/account_id"
-    },
     "realm_id": {
       "$ref": "./common-ids.schema.json#/$defs/realm_id"
+    },
+    "controller_account_id": {
+      "$ref": "./common-ids.schema.json#/$defs/account_id"
     },
     "context_ref": {
       "$ref": "#/$defs/strand_context_ref"

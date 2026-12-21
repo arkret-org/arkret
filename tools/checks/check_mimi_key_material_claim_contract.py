@@ -25,7 +25,7 @@ def adapter_accepts(request, world):
     binding = request['service_binding']
     return (world['provider_id'] == world['source_id'] == binding['source_id']
         and world['destination_id'] == binding['destination_id']
-        and world['idempotency_key'] == request['claim_request_id']
+        and world['idempotency_key'] == request['claim_request_token']
         and world['room_uri'] == world['binding_room_uri']
         and world['binding_realm_id'] == request['intended_scope']['realm_id']
         and world['binding_group_id'] == request['mls_group_id']
@@ -97,7 +97,7 @@ class MimiKeyMaterialClaimContract(unittest.TestCase):
         receipt = outcome['claim_receipt']
         self.assertEqual(receipt['request_digest'], digest(self.fixture['request']))
         self.assertEqual(receipt['claims_digest'], digest(outcome['claims']))
-        self.assertEqual(outcome['claim_request_id'], receipt['claim_request_id'])
+        self.assertEqual(outcome['claim_request_token'], receipt['claim_request_token'])
         kat = json.loads((ART / 'fixtures/mls-keypackage-endpoint-kat-fixture.json').read_text(encoding='utf-8'))['cases'][0]
         publication = json.loads(kat['upload_entry_jcs'])
         self.assertEqual(outcome['claims'][0]['capabilities'], publication['capabilities'])

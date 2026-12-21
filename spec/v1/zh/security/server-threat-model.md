@@ -187,7 +187,7 @@ sidebar:
 | 拓扑污染 | 是 | 按 [service-surface §2.6](../sync/service-surface.md) 验服务路由，按目标身份／Realm 领域合同验证当前权威与背书；[Directory §1／§4](../discovery/discovery-directory.md) 仅提供非权威 locator，不能代替这些验证。普通客户端按已登记 Station 结果消费。 |
 | 解析污染 | **部分** | resolver trust domain pinning、method adapter 证据核验、SCID 自证与 entry hash chain、freshness profile 的同步刷新或 fail closed。**默认 `did:webvh` 部署对 hosting 方 split-view 与历史截断不构成完整缓解**——witness 在 base v1 可选、consistency proof 仅高保障 profile 要求，见 §2.1a 的两条 residual risk。 |
 | 冲突/分叉 | **部分** | 完整哈希碰撞隔离涉及该 ID 的证据，治理站双签冻结发生双签的 stream。只有其他写入也依赖已受损的共同提交或授权依据时，暂停范围才扩大。普通合法写入按领域规则收敛；对已授权的恶意重写仍需限速、审计和撤权。 |
-| 快照投毒 | 是 | 当前治理 Station 对 closed inline Snapshot 签名，验证 generation、可见 stream head／current row／history floor 同 cut 与后续逐 stream Commit 连续性；不依赖不存在的 chunk hash 链。 |
+| 快照投毒 | 是 | 当前治理 Station 对 Snapshot 清单签名，核对全部分页摘要，验证 generation、可见 stream head／current row／history floor 同 cut 与后续逐 stream Commit 连续性；不依赖不存在的 chunk hash 链。 |
 | 跨域边界绕过 | 是 | source/destination/scope 每一层 must-bind 校验，禁止空域回退。 |
 | 邀请令牌滥用 | 是 | token 一次性约束、过期窗口、绑定 proof 重放检测。 |
 | 会话凭证滥用 | 是 | `account-lifecycle` 强制撤销链路、推送网关 token 与 service token 的短期有效策略。 |

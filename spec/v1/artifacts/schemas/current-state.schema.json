@@ -1027,7 +1027,8 @@
           "uniqueItems": true,
           "items": {
             "$ref": "#/$defs/reaction_current_entry"
-          }
+          },
+          "maxItems": 4096
         }
       },
       "additionalProperties": false
@@ -2741,7 +2742,8 @@
           "uniqueItems": true,
           "items": {
             "$ref": "#/$defs/pin_entry"
-          }
+          },
+          "maxItems": 4096
         }
       },
       "additionalProperties": false

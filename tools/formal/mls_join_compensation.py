@@ -1,4 +1,4 @@
-"""G-escrowed J1 join timeout compensation, racing Add, J2 reentry, G0->G1 handoff, and C disposal."""
+"""Reservation-authorized J1 join timeout compensation, racing Add, J2 reentry, G0->G1 handoff, and C disposal."""
 from typing import NamedTuple
 
 
@@ -19,7 +19,8 @@ def safe(s):
         not s.violation
         and s.kp_state in ("claimed", "disposed")
         and s.disposed == (s.kp_state == "disposed")
-        and s.terminal in ("", "Add", "Remove")
+        and s.terminal in ("", "Add", "Remove", "superseded")
+        and (s.member == 1 or bool(s.terminal))
         and (not s.disposed or (bool(s.terminal) and s.disposed_by in ("G0", "G1")))
     )
 
@@ -46,7 +47,12 @@ def edges(s, mutate=False):
         yield "timeout", s._replace(deadline=True)
 
     if s.member == 1:
-        yield "leave", s._replace(member=0)
+        # An independent membership Commit supersedes the original reservation.
+        if mutate == "forget supersession" and not s.terminal:
+            yield "leave", s._replace(member=0)
+        else:
+            yield "leave", s._replace(member=0, terminal=s.terminal or "superseded",
+                                      terminal_by=s.terminal_by or authority)
     elif s.member == 0:
         yield "rejoin", s._replace(member=2)
 
@@ -60,7 +66,7 @@ def edges(s, mutate=False):
 
     if s.deadline and not s.terminal and s.member == 1:
         yield "compensate", s._replace(member=0, terminal="Remove", terminal_by=authority)
-    elif (mutate is True or mutate == "compensate wrong head") and s.deadline and not s.terminal and s.member != 1:
+    elif (mutate is True or mutate == "compensate wrong head") and s.deadline and s.terminal == "superseded" and s.member != 1:
         yield "compensate", s._replace(
             member=0,
             terminal="Remove",

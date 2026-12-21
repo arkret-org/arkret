@@ -258,9 +258,10 @@
             "derivation": "object_lifecycle_state",
             "producer_kinds": [
               "ak.relation.tombstone",
-              "ak.relation.replace"
+              "ak.relation.replace",
+              "ak.redaction"
             ],
-            "condition": "An accepted ak.relation.tombstone, which zh/models/common-fields.md section 5.2 maps to tombstoned. Relation has no archive or restore kind, so tombstoned is the only state this derivation can produce here and it is terminal: a later update or a second tombstone MUST fail with failed_precondition. Tuple replacement also tombstones the old domain.",
+            "condition": "An accepted ak.relation.tombstone, which zh/models/common-fields.md section 5.2 maps to tombstoned. Relation has no archive or restore kind, so tombstoned is the only state this derivation can produce here and it is terminal: a later update or a second tombstone MUST fail with failed_precondition. Tuple replacement also tombstones the old domain. Object redaction also produces this member under the exact target and pre-state guards in common-fields section 5.2.",
             "producer_selector_fields": {
               "ak.relation.replace": "payload.old_primary_conflict_domain"
             }
@@ -270,9 +271,10 @@
             "derivation": "object_state_transition_time",
             "producer_kinds": [
               "ak.relation.tombstone",
-              "ak.relation.replace"
+              "ak.relation.replace",
+              "ak.redaction"
             ],
-            "condition": "The same accepted tombstone, in the same write. section 3.3 requires the two members of the state axis to be produced together, and forbids a create from producing this one at all, so its absence on a live Relation is the contract rather than a missing producer. Tuple replacement also tombstones the old domain.",
+            "condition": "The same accepted tombstone, in the same write. section 3.3 requires the two members of the state axis to be produced together, and forbids a create from producing this one at all, so its absence on a live Relation is the contract rather than a missing producer. Tuple replacement also tombstones the old domain. Object redaction also produces this member under the exact target and pre-state guards in common-fields section 5.2.",
             "producer_selector_fields": {
               "ak.relation.replace": "payload.old_primary_conflict_domain"
             }
@@ -467,18 +469,20 @@
             "derivation": "object_lifecycle_state",
             "producer_kinds": [
               "ak.strand.archive",
-              "ak.strand.restore"
+              "ak.strand.restore",
+              "ak.redaction"
             ],
-            "condition": "Accepted dedicated lifecycle transition."
+            "condition": "Accepted dedicated lifecycle transition. Object redaction also produces this member under the exact target and pre-state guards in common-fields section 5.2."
           },
           {
             "path": "state_changed_at",
             "derivation": "object_state_transition_time",
             "producer_kinds": [
               "ak.strand.archive",
-              "ak.strand.restore"
+              "ak.strand.restore",
+              "ak.redaction"
             ],
-            "condition": "Produced with an actual lifecycle transition."
+            "condition": "Produced with an actual lifecycle transition. Object redaction also produces this member under the exact target and pre-state guards in common-fields section 5.2."
           },
           {
             "path": "stage_changed_at",

@@ -595,6 +595,8 @@ MUST 全部拒绝并保持零媒体放行与零写入；前两种的稳定失败
 
 ### 3.16 Sidecar
 
+`ak.vector.sidecar.media_authority.v1` 按原项目证明签发切面核验跨站媒体。新授权不得延长原 60 秒上界。到期瞬间、时钟基准丢失、旧准入世代及未生效状态均停止媒体与续约，不合成离会。反枚举、失权与媒体时限的参考判定见 [Sidecar 访问夹具](../../artifacts/fixtures/sidecar-access-fixture.json)，部署仍需独立采集可观察结果。
+
 `ak.vector.sidecar.ensure_idempotent.v1` 核对两端竞争只提交获胜的创建与首条关联、同对重试返回原回执、既有流不写入及不同保护预期下保留草稿。
 
 `ak.vector.sidecar.eligibility_states.v1` 核对项目名单、可接入端及实际读者。分别按明文接入原件、MLS 实际消费建立下界。减员先阻断，恢复资格时推进世代、重设授权和下界。
