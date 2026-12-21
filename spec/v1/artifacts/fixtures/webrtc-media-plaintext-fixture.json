@@ -176,6 +176,7 @@
   ],
   "decryption_scope_matrix": [
     {
+      "case_id": "bootstrap_plaintext_parent_exact_creator_originating_endpoint",
       "name": "bootstrap_plaintext_parent_exact_creator_originating_endpoint",
       "phase": "issue_token",
       "parent_mls": "never_activated_plaintext_allowed",
@@ -193,6 +194,7 @@
       }
     },
     {
+      "case_id": "bootstrap_encrypted_parent_covered_exact_creator_originating_endpoint",
       "name": "bootstrap_encrypted_parent_covered_exact_creator_originating_endpoint",
       "phase": "issue_token",
       "parent_mls": "covered",
@@ -210,6 +212,7 @@
       }
     },
     {
+      "case_id": "bootstrap_encrypted_parent_lagging_rejected",
       "name": "bootstrap_encrypted_parent_lagging_rejected",
       "phase": "issue_token",
       "parent_mls": "lagging",
@@ -228,6 +231,7 @@
       }
     },
     {
+      "case_id": "bootstrap_parent_indeterminate_never_treated_as_plaintext",
       "name": "bootstrap_parent_indeterminate_never_treated_as_plaintext",
       "phase": "issue_token",
       "parent_mls": "indeterminate",
@@ -246,6 +250,7 @@
       }
     },
     {
+      "case_id": "bootstrap_creator_other_endpoint_rejected",
       "name": "bootstrap_creator_other_endpoint_rejected",
       "phase": "issue_token",
       "parent_mls": "covered",
@@ -264,6 +269,7 @@
       }
     },
     {
+      "case_id": "bootstrap_invitation_branch_rejected",
       "name": "bootstrap_invitation_branch_rejected",
       "phase": "issue_token",
       "parent_mls": "covered",
@@ -282,6 +288,7 @@
       }
     },
     {
+      "case_id": "bootstrap_refresh_branch_rejected",
       "name": "bootstrap_refresh_branch_rejected",
       "phase": "issue_token",
       "parent_mls": "covered",
@@ -301,6 +308,7 @@
       }
     },
     {
+      "case_id": "second_leg_after_first_roster_admitted_before_call_genesis_rejected_even_when_parent_covered",
       "name": "second_leg_after_first_roster_admitted_before_call_genesis_rejected_even_when_parent_covered",
       "phase": "issue_token",
       "parent_mls": "covered",
@@ -319,6 +327,7 @@
       }
     },
     {
+      "case_id": "emptied_roster_reentry_cannot_bootstrap",
       "name": "emptied_roster_reentry_cannot_bootstrap",
       "phase": "issue_token",
       "parent_mls": "covered",
@@ -337,6 +346,7 @@
       }
     },
     {
+      "case_id": "ordinary_join_token_admitted_once_call_mls_covered_before_new_leg_mls_add",
       "name": "ordinary_join_token_admitted_once_call_mls_covered_before_new_leg_mls_add",
       "phase": "issue_token",
       "parent_mls": "covered",
@@ -354,6 +364,7 @@
       }
     },
     {
+      "case_id": "ordinary_join_token_rejected_when_parent_lagging_despite_call_mls_covered",
       "name": "ordinary_join_token_rejected_when_parent_lagging_despite_call_mls_covered",
       "phase": "issue_token",
       "parent_mls": "lagging",
@@ -372,6 +383,7 @@
       }
     },
     {
+      "case_id": "refresh_token_rejected_when_call_mls_lagging",
       "name": "refresh_token_rejected_when_call_mls_lagging",
       "phase": "issue_token",
       "parent_mls": "covered",
@@ -392,6 +404,7 @@
       }
     },
     {
+      "case_id": "revocation_race_at_final_cut_invalidates_earlier_precheck",
       "name": "revocation_race_at_final_cut_invalidates_earlier_precheck",
       "phase": "issue_token",
       "parent_mls": "covered",
@@ -410,6 +423,7 @@
       }
     },
     {
+      "case_id": "terminal_call_rejects_token_issuance",
       "name": "terminal_call_rejects_token_issuance",
       "phase": "issue_token",
       "parent_mls": "covered",
@@ -428,6 +442,7 @@
       }
     },
     {
+      "case_id": "first_leg_concurrent_roster_join_admits_single_winner_and_idempotent_replay",
       "name": "first_leg_concurrent_roster_join_admits_single_winner_and_idempotent_replay",
       "phase": "first_leg_roster_join",
       "concurrent_candidates": [
@@ -461,6 +476,7 @@
       }
     },
     {
+      "case_id": "media_release_blocked_for_bootstrap_binding_before_call_genesis",
       "name": "media_release_blocked_for_bootstrap_binding_before_call_genesis",
       "phase": "release_media",
       "parent_mls": "covered",
@@ -474,6 +490,7 @@
       }
     },
     {
+      "case_id": "media_release_permitted_after_call_genesis_covered",
       "name": "media_release_permitted_after_call_genesis_covered",
       "phase": "release_media",
       "parent_mls": "covered",
@@ -486,6 +503,7 @@
       }
     },
     {
+      "case_id": "service_capture_start_uncreated_call_mls_fails_precondition_zero_writes",
       "name": "service_capture_start_uncreated_call_mls_fails_precondition_zero_writes",
       "phase": "service_capture_start",
       "parent_mls": "covered",
@@ -500,6 +518,7 @@
       }
     },
     {
+      "case_id": "service_capture_start_borrowing_parent_chat_or_other_call_key_ref_fails_precondition",
       "name": "service_capture_start_borrowing_parent_chat_or_other_call_key_ref_fails_precondition",
       "phase": "service_capture_start",
       "parent_mls": "covered",
@@ -514,6 +533,7 @@
       }
     },
     {
+      "case_id": "service_capture_start_parent_or_call_lagging_fails_stale_binding_zero_writes",
       "name": "service_capture_start_parent_or_call_lagging_fails_stale_binding_zero_writes",
       "phase": "service_capture_start",
       "parent_mls": "lagging",
@@ -528,6 +548,7 @@
       }
     },
     {
+      "case_id": "service_capture_start_both_axes_covered_and_exact_call_key_ref_accepted",
       "name": "service_capture_start_both_axes_covered_and_exact_call_key_ref_accepted",
       "phase": "service_capture_start",
       "parent_mls": "covered",

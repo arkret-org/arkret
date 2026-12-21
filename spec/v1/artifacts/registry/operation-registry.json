@@ -12382,7 +12382,7 @@
           "ak.invite.create"
         ],
         "predicate": "An invite flow targets an active Direct Conversation and its candidate, when one is resolvable, is inside the immutable pair. The atomic founding peer join is not an invite and is outside this stage.",
-        "positive_case": "founding_peer_join_accepts",
+        "positive_case": "founding_without_invite_accepts",
         "negative_cases": [
           "pair_member_invite_rejects"
         ]

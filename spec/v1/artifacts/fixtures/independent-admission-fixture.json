@@ -17,7 +17,18 @@
       "invariants": [
         "PCR ids and receipt digests are not equality inputs",
         "each Station enforces create-once lineage uniqueness for its pair"
-      ]
+      ],
+      "input": {
+        "action": "compare",
+        "left": [
+          "core",
+          "A"
+        ],
+        "right": [
+          "core",
+          "B"
+        ]
+      }
     },
     {
       "case_id": "semantic_cases_same_core_two_station_accounts_never_merge_state",
@@ -34,7 +45,20 @@
         "producer proofs remain signed by and attributable to their complete actor_id",
         "neither Station may take over, redirect or rewrite the other Station's data lineage",
         "DID representation, DID Document, handle and service route changes do not alter either AccountId"
-      ]
+      ],
+      "input": {
+        "action": "store",
+        "accounts": [
+          [
+            "core",
+            "A"
+          ],
+          [
+            "core",
+            "B"
+          ]
+        ]
+      }
     },
     {
       "case_id": "semantic_cases_deactivated_pair_rejects_local_replacement_account",
@@ -45,7 +69,12 @@
       "invariants": [
         "deactivation never releases pair uniqueness",
         "no second PCR lineage or account_id is allocated on the same Station"
-      ]
+      ],
+      "input": {
+        "action": "onboard",
+        "deactivated_station": "A",
+        "station": "A"
+      }
     },
     {
       "case_id": "semantic_cases_deactivated_pair_policy_denies_reactivation",
@@ -57,7 +86,13 @@
       "invariants": [
         "no account status, PCR, session or device authority write occurs",
         "pair uniqueness and the original account binding remain reserved"
-      ]
+      ],
+      "input": {
+        "action": "recover",
+        "policy": false,
+        "completed": true,
+        "generation": 2
+      }
     },
     {
       "case_id": "semantic_cases_account_auth_cannot_reactivate_without_pcr_recovery",
@@ -69,7 +104,13 @@
       "invariants": [
         "account authentication and admin policy do not authorize a PCR replacement device",
         "current DID control is insufficient unless the accepted PCR recovery policy enabled that factor"
-      ]
+      ],
+      "input": {
+        "action": "recover",
+        "policy": true,
+        "completed": false,
+        "generation": 1
+      }
     },
     {
       "case_id": "semantic_cases_completed_recovery_reactivates_original_account",
@@ -82,7 +123,13 @@
         "the Account Authority appends exactly one deactivated-to-active successor",
         "the Standard grant binds the exact replacement device authorization Event and new generation",
         "old sessions, devices, KeyPackages, delegations, push routes and pending deliveries remain terminal"
-      ]
+      ],
+      "input": {
+        "action": "recover",
+        "policy": true,
+        "completed": true,
+        "generation": 2
+      }
     },
     {
       "case_id": "semantic_cases_deactivated_principal_may_onboard_at_another_station",
@@ -94,7 +141,12 @@
         "the new account has a distinct station_id and account_id",
         "the old account, session, device and KeyPackage resources remain terminal",
         "onboarding at another Station is an independent holder choice, not a mandatory deactivation recovery path"
-      ]
+      ],
+      "input": {
+        "action": "onboard",
+        "deactivated_station": "A",
+        "station": "B"
+      }
     },
     {
       "case_id": "semantic_cases_direct_to_current_authority_with_origin_offline",
@@ -114,7 +166,12 @@
         "no_session_introspection",
         "exact_event_is_covered_by_one_new_stream_commit",
         "a_non_authority_receiver_can_only_queue_or_forward"
-      ]
+      ],
+      "input": {
+        "action": "live",
+        "origin_online": false,
+        "current_authority": true
+      }
     },
     {
       "case_id": "semantic_cases_pending_device_is_not_authorized",
@@ -122,7 +179,11 @@
       "given": {
         "device_activation_confirmed": false
       },
-      "expected": "reject"
+      "expected": "reject",
+      "input": {
+        "action": "live",
+        "device": "pending"
+      }
     },
     {
       "case_id": "semantic_cases_missing_cited_evidence",
@@ -130,7 +191,11 @@
       "given": {
         "portable_authority_complete": false
       },
-      "expected": "pending"
+      "expected": "pending",
+      "input": {
+        "action": "live",
+        "evidence": false
+      }
     },
     {
       "case_id": "semantic_cases_known_revocation_serializes_with_live_gate",
@@ -138,7 +203,11 @@
       "given": {
         "known_revocation": true
       },
-      "expected": "reject_new_live"
+      "expected": "reject_new_live",
+      "input": {
+        "action": "live",
+        "revoked": true
+      }
     },
     {
       "case_id": "semantic_cases_historical_cut_includes_event",
@@ -147,7 +216,12 @@
         "valid_original_authority": true,
         "in_all_applicable_cuts": true
       },
-      "expected": "eligible"
+      "expected": "eligible",
+      "input": {
+        "action": "historical",
+        "cut": 10,
+        "position": 10
+      }
     },
     {
       "case_id": "semantic_cases_historical_cut_excludes_event",
@@ -157,7 +231,12 @@
         "in_all_applicable_cuts": false,
         "previously_delivered": true
       },
-      "expected": "quarantined"
+      "expected": "quarantined",
+      "input": {
+        "action": "historical",
+        "cut": 10,
+        "position": 11
+      }
     },
     {
       "case_id": "semantic_cases_applet_crossed_installation_coordinates",
@@ -165,7 +244,18 @@
       "given": {
         "installation_matches_signed_producer_context": false
       },
-      "expected": "reject"
+      "expected": "reject",
+      "input": {
+        "action": "install",
+        "source": [
+          "A",
+          "install_a"
+        ],
+        "target": [
+          "A",
+          "install_b"
+        ]
+      }
     },
     {
       "case_id": "semantic_cases_exact_retry",
@@ -173,7 +263,14 @@
       "given": {
         "same_canonical_event": true
       },
-      "expected": "same_result_no_duplicate_effects"
+      "expected": "same_result_no_duplicate_effects",
+      "input": {
+        "action": "retry",
+        "requests": [
+          "original",
+          "original"
+        ]
+      }
     }
   ],
   "control_finality_cases": [

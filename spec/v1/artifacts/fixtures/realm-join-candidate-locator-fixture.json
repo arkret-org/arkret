@@ -70,26 +70,32 @@
   ],
   "rejected_locator_arrays": [
     {
+      "case_id": "exact_duplicate",
       "name": "exact_duplicate",
       "reason": "duplicate_service_id"
     },
     {
+      "case_id": "same_service_different_source",
       "name": "same_service_different_source",
       "reason": "conflicting_service_id"
     },
     {
+      "case_id": "same_service_different_endpoint",
       "name": "same_service_different_endpoint",
       "reason": "conflicting_service_id"
     },
     {
+      "case_id": "same_service_missing_endpoint",
       "name": "same_service_missing_endpoint",
       "reason": "conflicting_service_id"
     },
     {
+      "case_id": "reverse_service_id_order",
       "name": "reverse_service_id_order",
       "reason": "not_strictly_sorted_by_service_id_utf8_bytes"
     },
     {
+      "case_id": "empty_array",
       "name": "empty_array",
       "reason": "item_count_out_of_bounds"
     }

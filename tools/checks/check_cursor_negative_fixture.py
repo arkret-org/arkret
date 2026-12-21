@@ -58,8 +58,11 @@ def validation_errors(document: Any) -> list[str]:
         ),
         None,
     )
-    if vector is None:
+    if vector is None or len(vectors) != 1:
         return [f"missing vector {VECTOR_ID}"]
+    ids = [row.get("case_id") for row in vector["cases"]]
+    if not all(ids) or len(set(ids)) != len(ids):
+        return ["missing or duplicate cursor case_id"]
     controls = vector.get("decoded_body_size_controls")
     if not isinstance(controls, dict):
         errors.append("missing decoded_body_size_controls")
@@ -92,36 +95,36 @@ def validation_errors(document: Any) -> list[str]:
                         )
     cases = vector.get("cases")
     for row in cases or []:
-        if not isinstance(row, dict) or row.get("name") in {
+        if not isinstance(row, dict) or row.get("case_id") in {
             CASE_ID, "invalid_base64url", "malformed_json",
         }:
             continue
         token = row.get("input_cursor", "")
         if not isinstance(token, str) or not token.startswith(PREFIX):
-            errors.append(f"{row.get('name')}: invalid cursor prefix")
+            errors.append(f"{row.get('case_id')}: invalid cursor prefix")
             continue
         encoded = token[len(PREFIX):]
         try:
             raw = base64.b64decode(encoded + "=" * (-len(encoded) % 4), altchars=b"-_", validate=True).decode("utf-8")
             pairs = json.loads(raw, object_pairs_hook=list)
         except ValueError as error:
-            errors.append(f"{row.get('name')}: invalid cursor body: {error}")
+            errors.append(f"{row.get('case_id')}: invalid cursor body: {error}")
             continue
         if row.get("decoded_body_utf8") is not None and row["decoded_body_utf8"] != raw:
-            errors.append(f"{row.get('name')}: decoded_body_utf8 disagrees with input_cursor")
+            errors.append(f"{row.get('case_id')}: decoded_body_utf8 disagrees with input_cursor")
         if not isinstance(pairs, list) or not all(isinstance(item, tuple) for item in pairs):
-            errors.append(f"{row.get('name')}: cursor must be an object")
+            errors.append(f"{row.get('case_id')}: cursor must be an object")
             continue
         keys = [k for k, _ in pairs]
         if "cursor_kind" not in keys or "purpose" in keys:
-            errors.append(f"{row.get('name')}: cursor must carry cursor_kind")
-        if (len(keys) != len(set(keys))) != (row.get("name") == "duplicate_json_key"):
-            errors.append(f"{row.get('name')}: incorrect duplicate-key coverage")
+            errors.append(f"{row.get('case_id')}: cursor must carry cursor_kind")
+        if (len(keys) != len(set(keys))) != (row.get("case_id") == "duplicate_json_key"):
+            errors.append(f"{row.get('case_id')}: incorrect duplicate-key coverage")
     case = next(
         (
             row
             for row in cases or []
-            if isinstance(row, dict) and row.get("name") == CASE_ID
+            if isinstance(row, dict) and row.get("case_id") == CASE_ID
         ),
         None,
     )
@@ -164,7 +167,9 @@ def main() -> int:
         for error in errors:
             print(f"ERROR: {error}", file=sys.stderr)
         return 1
-    encoded_len = len(document["vectors"][0]["cases"][0]["input_cursor"]) - len(PREFIX)
+    vector, = document["vectors"]
+    oversized, = (row for row in vector["cases"] if row["case_id"] == CASE_ID)
+    encoded_len = len(oversized["input_cursor"]) - len(PREFIX)
     print(
         "cursor negative oversized vector: "
         f"PASS ({encoded_len} valid base64url chars > {MAX_ENCODED_BODY_CHARS} pre-decode cap)"

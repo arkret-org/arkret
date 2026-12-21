@@ -95,36 +95,43 @@
   },
   "negative": [
     {
+      "case_id": "accepted_signing_keys_unsorted",
       "name": "accepted_signing_keys_unsorted",
       "mutation": "reverse accepted_signing_keys",
       "expected": "reject_before_jcs"
     },
     {
+      "case_id": "accepted_signing_key_duplicate",
       "name": "accepted_signing_key_duplicate",
       "mutation": "append accepted_signing_keys[0]",
       "expected": "reject_before_jcs"
     },
     {
+      "case_id": "optional_null_forbidden",
       "name": "optional_null_forbidden",
       "mutation": "set service_did_document.method_version.version_time to null",
       "expected": "schema_violation"
     },
     {
+      "case_id": "unversioned_branch_carries_version",
       "name": "unversioned_branch_carries_version",
       "mutation": "set unversioned_refetch_performed=true while retaining version_id",
       "expected": "schema_violation"
     },
     {
+      "case_id": "did_web_current_snapshot_forbidden",
       "name": "did_web_current_snapshot_forbidden",
       "mutation": "replace service_did_document.did and method_version with an unversioned did:web current snapshot",
       "expected": "schema_violation"
     },
     {
+      "case_id": "security_field_change_rotates_epoch",
       "name": "security_field_change_rotates_epoch",
       "mutation": "set derived_registration.base_url to https://other.example/cx",
       "expected": "digest_mismatch"
     },
     {
+      "case_id": "resolved_service_did_is_deactivated",
       "name": "resolved_service_did_is_deactivated",
       "mutation": "resolve the exact service_did_document method version with method status deactivated",
       "expected": "applet_registration_epoch_evidence_deactivated"

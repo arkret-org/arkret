@@ -44,88 +44,88 @@
       "id": "admit_store_and_serve",
       "requirement": "Exact signed Genesis or Commit refs address both canonical public material objects. The RFC GroupInfo signature and external_pub, complete post-GroupContext and tree must match the exact validated transition; both objects are persisted atomically and served unchanged.",
       "accept": [
-        "/cases/0/variants/0",
-        "/cases/0/variants/1",
-        "/cases/5/variants/1",
-        "/cases/6/variants/0",
-        "/cases/6/variants/2"
+        "/cases/@case_id=forwarded_genesis_is_admitted_stored_and_served/variants/@variant_id=forward_with_inline_material",
+        "/cases/@case_id=forwarded_genesis_is_admitted_stored_and_served/variants/@variant_id=group_state_material_serves_the_carried_bytes",
+        "/cases/@case_id=addressed_bytes_must_be_the_epoch_zero_public_state/variants/@variant_id=addressed_epoch_zero_state",
+        "/cases/@case_id=every_commit_publishes_exact_post_state/variants/@variant_id=member_exact_post_state",
+        "/cases/@case_id=every_commit_publishes_exact_post_state/variants/@variant_id=new_member_commit_exact_post_state"
       ],
       "reject": [
-        "/cases/5/variants/0",
-        "/cases/6/variants/4",
-        "/cases/6/variants/5",
-        "/cases/6/variants/6",
-        "/cases/6/variants/7",
-        "/cases/6/variants/8"
+        "/cases/@case_id=addressed_bytes_must_be_the_epoch_zero_public_state/variants/@variant_id=addressed_bytes_are_not_a_group_info",
+        "/cases/@case_id=every_commit_publishes_exact_post_state/variants/@variant_id=base_epoch",
+        "/cases/@case_id=every_commit_publishes_exact_post_state/variants/@variant_id=wrong_post_transcript",
+        "/cases/@case_id=every_commit_publishes_exact_post_state/variants/@variant_id=wrong_post_tree",
+        "/cases/@case_id=every_commit_publishes_exact_post_state/variants/@variant_id=no_external_pub",
+        "/cases/@case_id=every_commit_publishes_exact_post_state/variants/@variant_id=bad_group_info_signature"
       ]
     },
     {
       "id": "material_presence",
       "requirement": "Genesis event_submission and every Member or approved External Commit mls_submission require mls_group_state_material. Other Events, atomic and replication branches forbid it; missing or mixed material is schema_violation with zero writes.",
       "accept": [
-        "/cases/2/variants/2"
+        "/cases/@case_id=material_presence_follows_the_event_kind/variants/@variant_id=genesis_with_its_material"
       ],
       "reject": [
-        "/cases/2/variants/0",
-        "/cases/2/variants/1",
-        "/cases/6/variants/1",
-        "/cases/6/variants/3"
+        "/cases/@case_id=material_presence_follows_the_event_kind/variants/@variant_id=genesis_without_material",
+        "/cases/@case_id=material_presence_follows_the_event_kind/variants/@variant_id=non_genesis_with_material",
+        "/cases/@case_id=every_commit_publishes_exact_post_state/variants/@variant_id=member_none",
+        "/cases/@case_id=every_commit_publishes_exact_post_state/variants/@variant_id=new_member_commit_none"
       ]
     },
     {
       "id": "content_addresses",
       "requirement": "Carried bytes that do not hash to their Genesis ref under the ref's embedded suite are digest_mismatch with zero writes.",
       "accept": [
-        "/cases/3/variants/2"
+        "/cases/@case_id=carried_bytes_address_the_genesis_refs/variants/@variant_id=refs_under_the_blake3_suite"
       ],
       "reject": [
-        "/cases/3/variants/0",
-        "/cases/3/variants/1",
-        "/cases/6/variants/9"
+        "/cases/@case_id=carried_bytes_address_the_genesis_refs/variants/@variant_id=members_swapped",
+        "/cases/@case_id=carried_bytes_address_the_genesis_refs/variants/@variant_id=ratchet_tree_byte_flipped",
+        "/cases/@case_id=every_commit_publishes_exact_post_state/variants/@variant_id=different_content_address"
       ]
     },
     {
       "id": "member_bound",
       "requirement": "Both members at their inclusive limits pass material_shape. On a forward within all request budgets, an overlong or non-canonical member yields schema_violation before digest checks, with zero writes.",
       "accept": [
-        "/cases/4/variants/0"
+        "/cases/@case_id=member_length_bounds_the_carrier/variants/@variant_id=both_members_at_the_bound"
       ],
       "reject": [
-        "/cases/4/variants/1",
-        "/cases/4/variants/2",
-        "/cases/4/variants/3"
+        "/cases/@case_id=member_length_bounds_the_carrier/variants/@variant_id=group_info_one_byte_over",
+        "/cases/@case_id=member_length_bounds_the_carrier/variants/@variant_id=ratchet_tree_one_byte_over",
+        "/cases/@case_id=member_length_bounds_the_carrier/variants/@variant_id=padded_member"
       ]
     },
     {
       "id": "operation_body_budget",
       "requirement": "The complete canonical peer submit body must fit in 8 MiB before member validation. Two individually in-bound members can exceed this budget under the 16 MiB wire ceiling. Governance rejects with HTTP 413 payload_too_large and zero writes.",
       "accept": [
-        "/cases/0/variants/0"
+        "/cases/@case_id=forwarded_genesis_is_admitted_stored_and_served/variants/@variant_id=forward_with_inline_material"
       ],
       "reject": [
-        "/cases/4/variants/4"
+        "/cases/@case_id=member_length_bounds_the_carrier/variants/@variant_id=both_members_at_bound_exceed_operation_budget"
       ]
     },
     {
       "id": "forwarding_station_verifies_inline_material",
       "requirement": "The client supplies mls_group_state_material inline on ak.self.events.command.submit.v1. The forwarding Station checks required inline presence and content addresses before forwarding; missing inline material is schema_violation, non-addressing bytes on a first submission are digest_mismatch, and nothing is forwarded.",
       "accept": [
-        "/cases/1/variants/4"
+        "/cases/@case_id=the_forwarding_station_verifies_inline_material/variants/@variant_id=both_inline_members_valid"
       ],
       "reject": [
-        "/cases/1/variants/0",
-        "/cases/1/variants/2",
-        "/cases/1/variants/3"
+        "/cases/@case_id=the_forwarding_station_verifies_inline_material/variants/@variant_id=inline_material_omitted",
+        "/cases/@case_id=the_forwarding_station_verifies_inline_material/variants/@variant_id=ratchet_tree_member_omitted",
+        "/cases/@case_id=the_forwarding_station_verifies_inline_material/variants/@variant_id=inline_bytes_do_not_address_the_ref"
       ]
     },
     {
       "id": "exact_replay",
       "requirement": "The byte-identical Genesis submitted again returns the original Commit and writes nothing; a refusal records no outcome, so the same bytes resubmitted unchanged are refused again.",
       "accept": [
-        "/cases/0/variants/2"
+        "/cases/@case_id=forwarded_genesis_is_admitted_stored_and_served/variants/@variant_id=exact_replay_returns_the_original_commit"
       ],
       "reject": [
-        "/cases/1/variants/1"
+        "/cases/@case_id=the_forwarding_station_verifies_inline_material/variants/@variant_id=refused_genesis_resubmitted_unchanged"
       ]
     }
   ],

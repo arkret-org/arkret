@@ -581,6 +581,7 @@
   },
   "reauth_trace": [
     {
+      "case_id": "fresh_reauth_succeeds",
       "name": "fresh_reauth_succeeds",
       "server_frame": "reauth_required",
       "new_nonce": true,
@@ -591,6 +592,7 @@
       "expected": "channels_continue"
     },
     {
+      "case_id": "old_proof_reuse_fails",
       "name": "old_proof_reuse_fails",
       "server_frame": "reauth_required",
       "reuse_old_nonce": true,
@@ -601,12 +603,14 @@
   ],
   "drain_and_close_traces": [
     {
+      "case_id": "channel_error_isolated",
       "name": "channel_error_isolated",
       "input": "channel-scoped error then closed",
       "websocket_close": null,
       "other_channels_continue": true
     },
     {
+      "case_id": "graceful_service_drain",
       "name": "graceful_service_drain",
       "input": "connection drain with reconnect_after_ms=5000 and deadline",
       "new_channel_admission": "rejected",
@@ -615,12 +619,14 @@
       "minimum_reconnect_delay_ms": 5000
     },
     {
+      "case_id": "protocol_error",
       "name": "protocol_error",
       "input": "duplicate member",
       "expected_close_code": 1002,
       "expected_transport": "http_json"
     },
     {
+      "case_id": "policy_error_retry_once",
       "name": "policy_error_retry_once",
       "input": "proof invalid",
       "first_close_code": 1008,
@@ -629,12 +635,14 @@
       "expected_transport": "http_json"
     },
     {
+      "case_id": "message_too_big",
       "name": "message_too_big",
       "input": "4097 bytes with effective limit 4096",
       "expected_close_code": 1009,
       "expected_transport": "http_json"
     },
     {
+      "case_id": "restart_retry_budget",
       "name": "restart_retry_budget",
       "input": "three consecutive 1012 closures before welcome",
       "attempts": 3,

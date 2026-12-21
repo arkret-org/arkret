@@ -123,6 +123,7 @@
   },
   "stream_tails": [
     {
+      "case_id": "realm_stream_tail_is_continuous",
       "name": "realm_stream_tail_is_continuous",
       "stream_ref": {
         "kind": "realm",
@@ -143,6 +144,7 @@
       "expected": "accepted"
     },
     {
+      "case_id": "second_realm_stream_tail_is_independent",
       "name": "second_realm_stream_tail_is_independent",
       "stream_ref": {
         "kind": "realm",
@@ -163,6 +165,7 @@
       "expected": "accepted"
     },
     {
+      "case_id": "sidecar_stream_tail_is_independent",
       "name": "sidecar_stream_tail_is_independent",
       "stream_ref": {
         "kind": "realm",
@@ -178,6 +181,7 @@
       "expected": "accepted"
     },
     {
+      "case_id": "unexplained_position_jump_stops_only_that_stream",
       "name": "unexplained_position_jump_stops_only_that_stream",
       "stream_ref": {
         "kind": "realm",
@@ -203,6 +207,7 @@
   ],
   "checkpoint_ordering": [
     {
+      "case_id": "projection_is_installed_before_the_checkpoint_advances",
       "name": "projection_is_installed_before_the_checkpoint_advances",
       "steps": [
         {
@@ -224,6 +229,7 @@
       "expected": "accepted"
     },
     {
+      "case_id": "checkpoint_before_projection_is_rejected",
       "name": "checkpoint_before_projection_is_rejected",
       "steps": [
         {
@@ -246,6 +252,7 @@
       "reason": "a durable checkpoint that outruns the installed projection loses the delta after a crash"
     },
     {
+      "case_id": "incremental_before_baseline_complete_merges_by_position",
       "name": "incremental_before_baseline_complete_merges_by_position",
       "steps": [
         {
@@ -268,6 +275,7 @@
       "expected_state": "the position-1 delta survives; the older baseline MUST NOT overwrite it"
     },
     {
+      "case_id": "sidecar_history_current_projection_same_cut_before_checkpoint",
       "name": "sidecar_history_current_projection_same_cut_before_checkpoint",
       "steps": [
         {
@@ -295,6 +303,7 @@
       "expected_state": "a restart recovers the response once from the same durable cut; no request replay or Agent execution"
     },
     {
+      "case_id": "sidecar_missing_tail_does_not_install_newer_current_or_checkpoint",
       "name": "sidecar_missing_tail_does_not_install_newer_current_or_checkpoint",
       "steps": [
         {
@@ -317,6 +326,7 @@
       "reason": "incomplete same-cut proof cannot partially install current, history, projection verification basis or checkpoint; retain the prior verified authorized cut"
     },
     {
+      "case_id": "sidecar_projection_transaction_failure_preserves_prior_cut",
       "name": "sidecar_projection_transaction_failure_preserves_prior_cut",
       "steps": [
         {
@@ -341,6 +351,7 @@
   ],
   "reconnect": [
     {
+      "case_id": "resume_from_the_last_durable_account_cursor",
       "name": "resume_from_the_last_durable_account_cursor",
       "stored_cursor": "ak:cursor:account-baseline-complete",
       "server_outcome": "accepted",
@@ -349,6 +360,7 @@
       "delivery_acks_invalidated": false
     },
     {
+      "case_id": "cursor_expired_redoes_only_that_surface_baseline",
       "name": "cursor_expired_redoes_only_that_surface_baseline",
       "stored_cursor": "ak:cursor:account-expired",
       "server_outcome": "cursor_expired",
@@ -360,6 +372,7 @@
       "delivery_acks_invalidated": false
     },
     {
+      "case_id": "cursor_integrity_invalid_redoes_only_that_surface_baseline",
       "name": "cursor_integrity_invalid_redoes_only_that_surface_baseline",
       "stored_cursor": "ak:cursor:account-tampered",
       "cursor_origin": "local_unknown_tampered_handle",
@@ -374,6 +387,7 @@
       "fresh_process_readback": true
     },
     {
+      "case_id": "foreign_station_cursor_redoes_only_that_surface_baseline",
       "name": "foreign_station_cursor_redoes_only_that_surface_baseline",
       "stored_cursor": "ak:cursor:account-foreign-station",
       "cursor_origin": "distinct_station_valid_issued_binding",
@@ -388,6 +402,7 @@
       "fresh_process_readback": true
     },
     {
+      "case_id": "revision_stale_keeps_the_cursor_and_continues_backfill",
       "name": "revision_stale_keeps_the_cursor_and_continues_backfill",
       "stored_cursor": "ak:cursor:account-backfill",
       "server_outcome": "revision_stale",
@@ -409,6 +424,7 @@
       "expected_client_action": "follow_the_response_continuation_cursor"
     },
     {
+      "case_id": "one_missing_stream_tail_recovers_only_that_stream",
       "name": "one_missing_stream_tail_recovers_only_that_stream",
       "stored_cursor": "ak:cursor:account-baseline-complete",
       "server_outcome": "stream_tail_missing",
@@ -424,6 +440,7 @@
       "to_device_acks_reset": false
     },
     {
+      "case_id": "sidecar_missing_tail_recovers_automatically_without_another_request",
       "name": "sidecar_missing_tail_recovers_automatically_without_another_request",
       "stored_cursor": "ak:cursor:sidecar-prior-verified-cut",
       "server_outcome": "stream_tail_missing",
@@ -443,6 +460,7 @@
   ],
   "delivery_cancellation": [
     {
+      "case_id": "explicit_ack_after_durable_processing_removes_the_delivery",
       "name": "explicit_ack_after_durable_processing_removes_the_delivery",
       "device_message_id": "ak:device_message:01964137-2000-7000-8000-000000000021",
       "durably_processed": true,
@@ -450,6 +468,7 @@
       "expected": "removed_from_recipient_queue"
     },
     {
+      "case_id": "cursor_advance_alone_does_not_cancel_a_delivery",
       "name": "cursor_advance_alone_does_not_cancel_a_delivery",
       "device_message_id": "ak:device_message:01964137-2000-7000-8000-000000000022",
       "durably_processed": false,
@@ -458,6 +477,7 @@
       "reason": "only an explicit ACK after durable processing cancels a recipient delivery"
     },
     {
+      "case_id": "cursor_expiry_does_not_invalidate_an_issued_ack_token",
       "name": "cursor_expiry_does_not_invalidate_an_issued_ack_token",
       "device_message_id": "ak:device_message:01964137-2000-7000-8000-000000000023",
       "durably_processed": true,
@@ -465,6 +485,7 @@
       "expected": "removed_from_recipient_queue"
     },
     {
+      "case_id": "backfill_path_shares_one_queue_and_ack_token",
       "name": "backfill_path_shares_one_queue_and_ack_token",
       "device_message_id": "ak:device_message:01964137-2000-7000-8000-000000000024",
       "durably_processed": true,
@@ -473,6 +494,7 @@
       "second_copy_created": false
     },
     {
+      "case_id": "expired_content_without_ack_remains_in_queue",
       "name": "expired_content_without_ack_remains_in_queue",
       "device_message_id": "ak:device_message:01964137-2000-7000-8000-000000000025",
       "durably_processed": false,
@@ -481,6 +503,7 @@
       "reason": "content expiry does not authorize recipient queue deletion"
     },
     {
+      "case_id": "full_endpoint_rejects_new_delivery_without_eviction",
       "name": "full_endpoint_rejects_new_delivery_without_eviction",
       "device_message_id": "ak:device_message:01964137-2000-7000-8000-000000000026",
       "durably_processed": false,

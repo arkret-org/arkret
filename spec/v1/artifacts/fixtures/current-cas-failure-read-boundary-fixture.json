@@ -24,7 +24,17 @@
       "assertions": [
         "there are zero durable writes",
         "the response does not invent current, current_state or a generic details bag as machine-readable current"
-      ]
+      ],
+      "input": {
+        "expected_revision": 4,
+        "current_revision": 5,
+        "read": false
+      },
+      "expected_effects": {
+        "writes": 0,
+        "inline_current": false,
+        "reuse_signature": false
+      }
     },
     {
       "case_id": "authorized_reauthoring_uses_an_independent_read",
@@ -36,7 +46,20 @@
       "assertions": [
         "the read is not described as data returned in the failed submit response",
         "the new submission still checks the then-current revision"
-      ]
+      ],
+      "input": {
+        "expected_revision": 4,
+        "current_revision": 5,
+        "read": true,
+        "authorised": true,
+        "verified": true,
+        "confirmed": true
+      },
+      "expected_effects": {
+        "writes": 1,
+        "inline_current": false,
+        "reuse_signature": false
+      }
     },
     {
       "case_id": "unreadable_selector_cannot_be_guessed",
@@ -49,7 +72,20 @@
       "assertions": [
         "no current value or hidden selector is disclosed",
         "the client does not infer current from an omitted snapshot entry, error text or stale cache and does not automatically replay the old signature"
-      ]
+      ],
+      "input": {
+        "expected_revision": 4,
+        "current_revision": 5,
+        "read": true,
+        "authorised": false,
+        "verified": false,
+        "confirmed": false
+      },
+      "expected_effects": {
+        "writes": 0,
+        "inline_current": false,
+        "reuse_signature": false
+      }
     }
   ]
 }

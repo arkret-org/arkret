@@ -43,125 +43,125 @@
       "id": "submit_surface",
       "requirement": "Actor-private kinds (with initial/new-revision ak.device.push_route restricted to inline device-registration operations and exact-event_id replay allowed on ak.self.actor_private_events.command.submit.v1) produce closed outcomes and zero StreamCommits.",
       "accept": [
-        "/cases/0/variants/1",
-        "/cases/1/variants/0",
-        "/cases/1/variants/6",
-        "/cases/5/variants/0",
-        "/cases/5/variants/3",
-        "/cases/5/variants/4"
+        "/cases/@case_id=push_route_inline_registration_gate_and_exact_retry/variants/@variant_id=push_route_create_exact_retry",
+        "/cases/@case_id=agent_action_request_and_rejection/variants/@variant_id=action_request_create",
+        "/cases/@case_id=agent_action_request_and_rejection/variants/@variant_id=action_reject_requested_target",
+        "/cases/@case_id=closed_request_and_payload_shapes/variants/@variant_id=account_data_set_on_actor_private_submit",
+        "/cases/@case_id=closed_request_and_payload_shapes/variants/@variant_id=action_request_without_draft_link",
+        "/cases/@case_id=closed_request_and_payload_shapes/variants/@variant_id=read_cursor_advance_on_actor_private_submit"
       ],
       "reject": [
-        "/cases/0/variants/3",
-        "/cases/0/variants/4",
-        "/cases/5/variants/1"
+        "/cases/@case_id=push_route_inline_registration_gate_and_exact_retry/variants/@variant_id=push_route_standalone_initial_rejected",
+        "/cases/@case_id=push_route_inline_registration_gate_and_exact_retry/variants/@variant_id=push_route_standalone_new_revision_rejected",
+        "/cases/@case_id=closed_request_and_payload_shapes/variants/@variant_id=action_reject_without_request_id"
       ]
     },
     {
       "id": "exact_retry_first_outcome",
       "requirement": "The same canonical Event bytes return the first stored outcome without a second write, even after a later write moved the register.",
       "accept": [
-        "/cases/0/variants/1",
-        "/cases/0/variants/6",
-        "/cases/1/variants/1",
-        "/cases/1/variants/7",
-        "/cases/2/variants/0",
-        "/cases/6/variants/3",
-        "/cases/7/variants/3"
+        "/cases/@case_id=push_route_inline_registration_gate_and_exact_retry/variants/@variant_id=push_route_create_exact_retry",
+        "/cases/@case_id=push_route_inline_registration_gate_and_exact_retry/variants/@variant_id=push_route_create_exact_retry_after_successor",
+        "/cases/@case_id=agent_action_request_and_rejection/variants/@variant_id=action_request_exact_retry",
+        "/cases/@case_id=agent_action_request_and_rejection/variants/@variant_id=action_reject_exact_retry",
+        "/cases/@case_id=agent_action_request/variants/@variant_id=action_request_exact_retry",
+        "/cases/@case_id=account_data_cas_and_exact_retry/variants/@variant_id=account_data_create_after_delete",
+        "/cases/@case_id=read_cursor_noop_and_exact_retry/variants/@variant_id=read_cursor_noop_retry_after_later_winner"
       ],
       "reject": [
-        "/cases/0/variants/2"
+        "/cases/@case_id=push_route_inline_registration_gate_and_exact_retry/variants/@variant_id=push_route_create_same_event_id_different_bytes"
       ]
     },
     {
       "id": "duplicate_conflict_zero_writes",
       "requirement": "The same event_id with different bytes, or a create-once key held by other bytes, is duplicate_conflict with zero writes.",
       "accept": [
-        "/cases/1/variants/0"
+        "/cases/@case_id=agent_action_request_and_rejection/variants/@variant_id=action_request_create"
       ],
       "reject": [
-        "/cases/0/variants/2",
-        "/cases/1/variants/2",
-        "/cases/1/variants/3",
-        "/cases/1/variants/9",
-        "/cases/2/variants/1"
+        "/cases/@case_id=push_route_inline_registration_gate_and_exact_retry/variants/@variant_id=push_route_create_same_event_id_different_bytes",
+        "/cases/@case_id=agent_action_request_and_rejection/variants/@variant_id=action_request_same_event_id_different_bytes",
+        "/cases/@case_id=agent_action_request_and_rejection/variants/@variant_id=action_request_key_occupied_by_other_bytes",
+        "/cases/@case_id=agent_action_request_and_rejection/variants/@variant_id=action_reject_rejection_id_reused_by_other_bytes",
+        "/cases/@case_id=agent_action_request/variants/@variant_id=action_request_same_event_id_different_bytes"
       ]
     },
     {
       "id": "push_route_inline_registration_gate",
       "requirement": "Initial or new-revision ak.device.push_route writes are admitted only inline via ak.edge.push.device_registration.command.{register,unregister}.v1; standalone ak.self.actor_private_events.command.submit.v1 only replays an already-accepted exact event_id and rejects any initial or new-revision push_route submission with 409 failed_precondition (reason_code=push_route_inline_registration_required) and zero writes.",
       "accept": [
-        "/cases/0/variants/0",
-        "/cases/0/variants/1",
-        "/cases/0/variants/5",
-        "/cases/0/variants/6"
+        "/cases/@case_id=push_route_inline_registration_gate_and_exact_retry/variants/@variant_id=push_route_register_inline",
+        "/cases/@case_id=push_route_inline_registration_gate_and_exact_retry/variants/@variant_id=push_route_create_exact_retry",
+        "/cases/@case_id=push_route_inline_registration_gate_and_exact_retry/variants/@variant_id=push_route_unregister_inline_at_current_revision",
+        "/cases/@case_id=push_route_inline_registration_gate_and_exact_retry/variants/@variant_id=push_route_create_exact_retry_after_successor"
       ],
       "reject": [
-        "/cases/0/variants/3",
-        "/cases/0/variants/4",
-        "/cases/3/variants/3",
-        "/cases/4/variants/3"
+        "/cases/@case_id=push_route_inline_registration_gate_and_exact_retry/variants/@variant_id=push_route_standalone_initial_rejected",
+        "/cases/@case_id=push_route_inline_registration_gate_and_exact_retry/variants/@variant_id=push_route_standalone_new_revision_rejected",
+        "/cases/@case_id=owner_account_station_binding/variants/@variant_id=push_route_standalone_owner_on_this_station_requires_inline_registration",
+        "/cases/@case_id=shared_submit_refuses_actor_private_kinds/variants/@variant_id=push_route_standalone_after_shared_refusal_rejected"
       ]
     },
     {
       "id": "owner_station",
       "requirement": "An owner AccountId selected by storage_owner.account_id_source that belongs to another Station is param_invalid with zero writes.",
       "accept": [
-        "/cases/3/variants/4"
+        "/cases/@case_id=owner_account_station_binding/variants/@variant_id=account_data_owner_on_this_station"
       ],
       "reject": [
-        "/cases/3/variants/0",
-        "/cases/3/variants/1",
-        "/cases/3/variants/2"
+        "/cases/@case_id=owner_account_station_binding/variants/@variant_id=push_route_owner_on_other_station",
+        "/cases/@case_id=owner_account_station_binding/variants/@variant_id=action_request_controller_on_other_station",
+        "/cases/@case_id=owner_account_station_binding/variants/@variant_id=action_reject_signer_on_other_station"
       ]
     },
     {
       "id": "shared_submit_refusal",
       "requirement": "ak.self.events.command.submit.v1 refuses every actor-private kind with unsupported_event_kind and writes nothing, so the actor-private surface still starts from an empty register.",
       "accept": [
-        "/cases/4/variants/4"
+        "/cases/@case_id=shared_submit_refuses_actor_private_kinds/variants/@variant_id=account_data_after_shared_refusal"
       ],
       "reject": [
-        "/cases/4/variants/0",
-        "/cases/4/variants/1",
-        "/cases/4/variants/2",
-        "/cases/4/variants/5",
-        "/cases/4/variants/6"
+        "/cases/@case_id=shared_submit_refuses_actor_private_kinds/variants/@variant_id=push_route_on_shared_submit",
+        "/cases/@case_id=shared_submit_refuses_actor_private_kinds/variants/@variant_id=action_request_on_shared_submit",
+        "/cases/@case_id=shared_submit_refuses_actor_private_kinds/variants/@variant_id=action_reject_on_shared_submit",
+        "/cases/@case_id=shared_submit_refuses_actor_private_kinds/variants/@variant_id=account_data_set_on_shared_submit",
+        "/cases/@case_id=shared_submit_refuses_actor_private_kinds/variants/@variant_id=read_cursor_advance_on_shared_submit"
       ]
     },
     {
       "id": "rejection_target",
       "requirement": "ak.agent.action_reject names only a required request_id; the request must exist, belong to the same controller/agent pair and still be requested, otherwise failed_precondition with zero writes.",
       "accept": [
-        "/cases/1/variants/6"
+        "/cases/@case_id=agent_action_request_and_rejection/variants/@variant_id=action_reject_requested_target"
       ],
       "reject": [
-        "/cases/1/variants/5",
-        "/cases/1/variants/8",
-        "/cases/5/variants/1",
-        "/cases/5/variants/2"
+        "/cases/@case_id=agent_action_request_and_rejection/variants/@variant_id=action_reject_missing_target",
+        "/cases/@case_id=agent_action_request_and_rejection/variants/@variant_id=action_reject_terminal_target",
+        "/cases/@case_id=closed_request_and_payload_shapes/variants/@variant_id=action_reject_without_request_id",
+        "/cases/@case_id=closed_request_and_payload_shapes/variants/@variant_id=action_reject_naming_a_draft"
       ]
     },
     {
       "id": "account_data_cas",
       "requirement": "A new stale write loses CAS, while successful deletion returns the accepted revision and update time.",
       "accept": [
-        "/cases/6/variants/0",
-        "/cases/6/variants/2"
+        "/cases/@case_id=account_data_cas_and_exact_retry/variants/@variant_id=account_data_create",
+        "/cases/@case_id=account_data_cas_and_exact_retry/variants/@variant_id=account_data_physical_delete"
       ],
       "reject": [
-        "/cases/6/variants/1"
+        "/cases/@case_id=account_data_cas_and_exact_retry/variants/@variant_id=account_data_stale_new_event"
       ]
     },
     {
       "id": "read_cursor_monotonic_progress",
       "requirement": "A losing cursor is admitted with the then-winning marker; a missing coordinate has zero effects.",
       "accept": [
-        "/cases/7/variants/0",
-        "/cases/7/variants/1",
-        "/cases/7/variants/2"
+        "/cases/@case_id=read_cursor_noop_and_exact_retry/variants/@variant_id=read_cursor_first_winner",
+        "/cases/@case_id=read_cursor_noop_and_exact_retry/variants/@variant_id=read_cursor_accepted_noop",
+        "/cases/@case_id=read_cursor_noop_and_exact_retry/variants/@variant_id=read_cursor_same_position_higher_hlc"
       ],
       "reject": [
-        "/cases/7/variants/4"
+        "/cases/@case_id=read_cursor_noop_and_exact_retry/variants/@variant_id=read_cursor_unknown_committed_position"
       ]
     }
   ],

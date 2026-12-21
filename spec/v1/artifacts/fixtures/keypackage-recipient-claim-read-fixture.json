@@ -527,20 +527,20 @@
           "id": "authenticated_governance_finality",
           "requirement": "Only the authoritative complete cut may certify a non-winning claim after the durable deadline.",
           "evidence": [
-            "/finality_cases/@name=silent_group_after_restart_and_clock_rollback",
-            "/finality_cases/@name=in_flight_add_at_last_millisecond",
-            "/finality_cases/@name=successor_has_floor_but_only_partial_winners",
-            "/finality_cases/@name=hidden_winning_scope"
+            "/finality_cases/@case_id=finality_cases_silent_group_after_restart_and_clock_rollback",
+            "/finality_cases/@case_id=finality_cases_in_flight_add_at_last_millisecond",
+            "/finality_cases/@case_id=finality_cases_successor_has_floor_but_only_partial_winners",
+            "/finality_cases/@case_id=finality_cases_hidden_winning_scope"
           ]
         },
         {
           "id": "package_specific_disposal",
           "requirement": "Disposal requires a known closed publication, original endpoint and final outcomes for every allocation.",
           "evidence": [
-            "/disposal_cases/@name=expired_unclaimed_original_upload",
-            "/disposal_cases/@name=lost_claim_id_pending_replication",
-            "/disposal_cases/@name=one_last_resort_claim_still_waiting",
-            "/disposal_cases/@name=same_actor_new_authorization"
+            "/disposal_cases/@case_id=disposal_cases_expired_unclaimed_original_upload",
+            "/disposal_cases/@case_id=disposal_cases_lost_claim_id_pending_replication",
+            "/disposal_cases/@case_id=disposal_cases_one_last_resort_claim_still_waiting",
+            "/disposal_cases/@case_id=disposal_cases_same_actor_new_authorization"
           ]
         }
       ]

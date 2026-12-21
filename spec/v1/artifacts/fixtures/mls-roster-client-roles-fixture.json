@@ -1113,6 +1113,7 @@
   ],
   "historical_cut_vectors": [
     {
+      "case_id": "admission_valid_genesis",
       "name": "admission_valid_genesis",
       "not_before": "2026-09-28T12:00:02.000Z",
       "expires_at": "2026-09-28T12:00:05.000Z",
@@ -1125,6 +1126,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "historical_admission_expired_at_read",
       "name": "historical_admission_expired_at_read",
       "not_before": "2026-09-28T12:00:02.000Z",
       "expires_at": "2026-09-28T12:00:05.000Z",
@@ -1140,6 +1142,7 @@
       "expect_valid": true
     },
     {
+      "case_id": "admission_before_validity",
       "name": "admission_before_validity",
       "not_before": "2026-09-28T12:00:02.000Z",
       "expires_at": "2026-09-28T12:00:05.000Z",
@@ -1152,6 +1155,7 @@
       "expect_valid": false
     },
     {
+      "case_id": "admission_at_expiry",
       "name": "admission_at_expiry",
       "not_before": "2026-09-28T12:00:02.000Z",
       "expires_at": "2026-09-28T12:00:05.000Z",
@@ -1167,6 +1171,7 @@
       "expect_valid": false
     },
     {
+      "case_id": "admission_after_expiry",
       "name": "admission_after_expiry",
       "not_before": "2026-09-28T12:00:02.000Z",
       "expires_at": "2026-09-28T12:00:05.000Z",
@@ -1182,6 +1187,7 @@
       "expect_valid": false
     },
     {
+      "case_id": "claim_after_admission",
       "name": "claim_after_admission",
       "not_before": "2026-09-28T12:00:02.000Z",
       "expires_at": "2026-09-28T12:00:05.000Z",
@@ -1197,6 +1203,7 @@
       "expect_valid": false
     },
     {
+      "case_id": "substituted_admission",
       "name": "substituted_admission",
       "not_before": "2026-09-28T12:00:02.000Z",
       "expires_at": "2026-09-28T12:00:05.000Z",

@@ -9,6 +9,7 @@
   ],
   "deactivation_kats": [
     {
+      "case_id": "deactivated_with_committed_nonempty_keys",
       "name": "deactivated_with_committed_nonempty_keys",
       "expected": "deactivated",
       "did": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example",
@@ -70,6 +71,7 @@
       "historical_after": "2026-12-17T00:00:10.001Z"
     },
     {
+      "case_id": "empty_update_keys_is_not_deactivation",
       "name": "empty_update_keys_is_not_deactivation",
       "expected": "invalid_under_arkret_active_key_profile",
       "did": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example",
@@ -145,6 +147,7 @@
       ]
     },
     {
+      "case_id": "deactivated_after_prerotation_exit",
       "name": "deactivated_after_prerotation_exit",
       "expected": "deactivated",
       "did": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example",
@@ -224,6 +227,7 @@
       "historical_after": "2026-12-17T00:00:20.001Z"
     },
     {
+      "case_id": "reject_validly_signed_successor_after_terminal",
       "name": "reject_validly_signed_successor_after_terminal",
       "expected": "terminal_not_final",
       "did": "did:webvh:QmeqDaXKhkZh6DfHQQy3f7z87jXCfozEnpV23tVKRwiw8X:deactivation-kat.example",

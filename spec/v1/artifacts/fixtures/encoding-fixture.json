@@ -42,71 +42,71 @@
           "id": "envelope_is_the_closed_five_member_wire",
           "requirement": "Every encrypted envelope is the closed {version, content_type, encryption_profile, encryption_context, ciphertext}: scope, mls_group_id, Event kind, AEAD algorithm and any AAD digest or reconstructed content_context copy are never duplicated on the wire, and omitting encryption_profile or adding a sixth member makes the envelope invalid rather than selecting another content scheme.",
           "evidence": [
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/closed_envelope",
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=header_copy_carried_alongside_the_envelope_is_refused"
+            "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/closed_envelope",
+            "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/cases/@case_id=header_copy_carried_alongside_the_envelope_is_refused"
           ]
         },
         {
           "id": "encryption_context_is_closed_to_the_registered_members",
           "requirement": "encryption_context requires epoch, group_state_event_id, content_key_salt, root_ref, key_commitment and protection, plus the registered routing_context for reaction Events only; omitting protection or adding a counter, inner encryption_profile/scheme copy, algorithm, scope, group id, AAD digest member or a null placeholder is rejected rather than reinterpreted.",
           "evidence": [
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/encryption_context_members",
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=extra_or_null_encryption_context_member_is_refused_not_reinterpreted"
+            "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/encryption_context_members",
+            "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/cases/@case_id=extra_or_null_encryption_context_member_is_refused_not_reinterpreted"
           ]
         },
         {
           "id": "digest_covers_the_wire_projection_and_never_the_plaintext",
           "requirement": "The envelope digest preimage is the RFC 8785 JCS bytes of the complete envelope M without ciphertext ({version, content_type, encryption_profile, encryption_context}) followed by the decoded raw ciphertext bytes, and implementations never hash the plaintext payload.",
           "evidence": [
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/digest_input_rule",
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/expected_digest",
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/rules"
+            "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/digest_input_rule",
+            "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/expected_digest",
+            "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/rules"
           ]
         },
         {
           "id": "receiver_rebuilds_aad_from_historical_outer_event_and_accepted_context",
           "requirement": "The receiver constructs AAD as RFC 8785 JCS({outer_event: E, envelope: M, content_context: C_item}), where E removes event_id, payload and producer_proof from the frozen signed outer Event, M removes ciphertext from the five-field envelope, and C_item is rebuilt from the original historical accepted MLS group result and original accepted producer facts; JSON object member permutations normalize under JCS without false tamper failure, while substituting any source or using today's state for historical decoding fails verification.",
           "evidence": [
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/reconstructed_header",
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=closed_header_is_rebuilt_locally_not_read_from_wire"
+            "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/reconstructed_header",
+            "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/cases/@case_id=closed_header_is_rebuilt_locally_not_read_from_wire"
           ]
         },
         {
           "id": "a_copy_carried_alongside_the_envelope_is_never_trusted",
           "requirement": "Any sixth top-level member or inner copy of outer_event, content_context or encryption_profile carried alongside or inside the envelope is refused on the closed member set before any AEAD open, and is not consulted even when byte-identical to reconstructed inputs.",
           "evidence": [
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=header_copy_carried_alongside_the_envelope_is_refused"
+            "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/cases/@case_id=header_copy_carried_alongside_the_envelope_is_refused"
           ]
         },
         {
           "id": "aad_mismatch_fails_closed",
           "requirement": "A rebuilt AAD differing from the AAD the ciphertext was sealed under fails with aad_digest_mismatch, and the transcript is not relaxed to the members both sides agree on.",
           "evidence": [
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=aad_transcript_mismatch_fails_closed"
+            "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/cases/@case_id=aad_transcript_mismatch_fails_closed"
           ]
         },
         {
           "id": "ciphertext_digest_mismatch_fails_closed",
           "requirement": "A ciphertext whose raw bytes do not hash to the digest the signed outer Event references fails with payload_digest_mismatch rather than as a decrypt failure.",
           "evidence": [
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=ciphertext_digest_mismatch_fails_closed"
+            "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/cases/@case_id=ciphertext_digest_mismatch_fails_closed"
           ]
         },
         {
           "id": "encryption_context_mismatch_fails_closed",
           "requirement": "An encryption_context that disagrees with the verified accepted MLS group result for the evaluation cut (current accepted group result on new write admission, original historical accepted group result on historical decoding) fails with epoch_mismatch; current wall-clock time, current UI state, today's live group/endpoint state during historical replay, or another stream head never substitute for that revision.",
           "evidence": [
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=encryption_context_disagrees_with_the_verified_group_result"
+            "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/cases/@case_id=encryption_context_disagrees_with_the_verified_group_result"
           ]
         },
         {
           "id": "fail_closed_admits_no_partial_write_no_downgrade_no_secret_reroll",
           "requirement": "Each of the three mismatches fails closed: no typed current or outbox partial result, no plaintext downgrade, and no retry under different secrets -- an ambiguous outcome is replayed byte-identically instead of re-encrypted.",
           "evidence": [
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=aad_transcript_mismatch_fails_closed",
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=ciphertext_digest_mismatch_fails_closed",
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=encryption_context_disagrees_with_the_verified_group_result",
-            "/vectors/@vector_id=ak.vector.encoding.encrypted_envelope_digest.v1/cases/@case_id=exact_retry_replays_the_same_bytes_and_never_re_encrypts"
+            "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/cases/@case_id=aad_transcript_mismatch_fails_closed",
+            "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/cases/@case_id=ciphertext_digest_mismatch_fails_closed",
+            "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/cases/@case_id=encryption_context_disagrees_with_the_verified_group_result",
+            "/vectors/@case_id=vectors_ak_vector_encoding_encrypted_envelope_digest_v1/cases/@case_id=exact_retry_replays_the_same_bytes_and_never_re_encrypts"
           ]
         }
       ]

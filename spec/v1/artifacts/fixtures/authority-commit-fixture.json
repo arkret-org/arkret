@@ -159,6 +159,7 @@
   ],
   "rejected_commits": [
     {
+      "case_id": "predecessor_from_another_stream_is_rejected",
       "name": "predecessor_from_another_stream_is_rejected",
       "vector_id": "ak.vector.authority_commit.stream_continuity_negative.v1",
       "stream_ref": {
@@ -180,6 +181,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "broken_predecessor_within_the_same_stream_is_rejected",
       "name": "broken_predecessor_within_the_same_stream_is_rejected",
       "vector_id": "ak.vector.authority_commit.stream_continuity_negative.v1",
       "stream_ref": {
@@ -201,6 +203,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "position_gap_is_rejected",
       "name": "position_gap_is_rejected",
       "vector_id": "ak.vector.authority_commit.stream_continuity_negative.v1",
       "stream_ref": {
@@ -222,6 +225,7 @@
       "writes_nothing": true
     },
     {
+      "case_id": "nonzero_position_with_null_predecessor_is_rejected",
       "name": "nonzero_position_with_null_predecessor_is_rejected",
       "vector_id": "ak.vector.authority_commit.stream_continuity_negative.v1",
       "stream_ref": {

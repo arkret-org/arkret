@@ -178,11 +178,14 @@ def backup_source_encoding(outer, producer, signer, method, body, metadata, plai
 
 def build(include_sources=False):
     governance = json.loads((ROOT / "spec/v1/artifacts/fixtures/mls-governance-binding-closure-fixture.json").read_text(encoding="utf-8"))
+    binding, = (r for r in governance["cases"] if r["case_id"] == "governance_binding_wire_encoding_is_closed")
+    accepted = {sample["variant_id"]: sample for sample in binding["accepted"]}
+    if len(accepted) != len(binding["accepted"]):
+        raise ValueError("ambiguous governance binding variant")
     external_binding = {"encoding": "MlsGroupBinding deterministic CBOR without prefix",
                         "carrier": "FramedContent.authenticated_data",
                         "group_context_extension": "inherited exact accepted base bytes",
-                        "cases": [sample for sample in governance["cases"][0]["accepted"]
-                                  if sample["name"] in {"realm_scope_commit", "sidecar_scope_commit"}]}
+                        "cases": [accepted[key] for key in ("realm_scope_commit", "sidecar_scope_commit")]}
     event_id = "ak:event:" + b64(b"\x01" + bytes([0x41]) * 32)
     realm = "ak:realm:" + event_id.split(":", 2)[2]
     actor = {"kind": "account", "account_id": {"principal_id": "ak:did_core:webvh:z6mkfixture", "station_id": "ak:did_core:webvh:z6mkfixturestationexample"}}

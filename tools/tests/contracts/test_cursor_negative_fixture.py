@@ -29,7 +29,7 @@ class CursorNegativeFixtureTest(unittest.TestCase):
         return next(
             case
             for case in source["vectors"][0]["cases"]
-            if case["name"] == CASE_ID
+            if case["case_id"] == CASE_ID
         )
 
     def test_committed_vector_hits_the_production_pre_decode_size_branch(self) -> None:

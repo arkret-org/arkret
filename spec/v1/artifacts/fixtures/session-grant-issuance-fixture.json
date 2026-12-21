@@ -17,6 +17,7 @@
   ],
   "accepted_vectors": [
     {
+      "case_id": "issuer_a_standard",
       "name": "issuer_a_standard",
       "random_bytes_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
       "metadata": {
@@ -60,6 +61,7 @@
       "dpop_ath": "6oZqdX5MOLq_qBJ8vppAnT4fk6AP8UiP9zX8-Rev_9A"
     },
     {
+      "case_id": "issuer_b_same_record_id",
       "name": "issuer_b_same_record_id",
       "random_bytes_hex": "1112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f30",
       "metadata": {
@@ -103,6 +105,7 @@
       "dpop_ath": "h2Sdz8jey6_zq5yyBIedd4mvBrwomKw36PLEmj06RT4"
     },
     {
+      "case_id": "recovery_candidate",
       "name": "recovery_candidate",
       "random_bytes_hex": "22232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f4041",
       "metadata": {
@@ -149,6 +152,7 @@
       "dpop_ath": "I1dsJjCjdpluWp4CodmTIofeqXAN7nyoeUBkaeTtPQE"
     },
     {
+      "case_id": "agent_runtime",
       "name": "agent_runtime",
       "random_bytes_hex": "333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152",
       "metadata": {
@@ -207,6 +211,7 @@
       "dpop_ath": "y5uDayOz10z6KUpg1_3DNagJTcT8VYXxDjriJiXkTV4"
     },
     {
+      "case_id": "refresh_successor",
       "name": "refresh_successor",
       "random_bytes_hex": "4445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f60616263",
       "metadata": {
@@ -250,6 +255,7 @@
       "dpop_ath": "Z16cDt07IcCyArVH6dlJa_bIxyf_lo0Q5AvxfwRHoyg"
     },
     {
+      "case_id": "absent_optional_is_omitted",
       "name": "absent_optional_is_omitted",
       "random_bytes_hex": "55565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f7071727374",
       "metadata": {
@@ -292,6 +298,7 @@
       "dpop_ath": "R0g8G5fuaCvuuGAOGX8rCpVn1hd6ohPZET06ogxpHCw"
     },
     {
+      "case_id": "refresh_narrowed_successor",
       "name": "refresh_narrowed_successor",
       "random_bytes_hex": "666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485",
       "metadata": {

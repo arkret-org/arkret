@@ -44,3 +44,42 @@
 3. 执行 `python tools/artifact_pipeline.py generate` 并审查 [公开夹具](../spec/v1/artifacts/fixtures/applet-management-source-fixture.json) 差异。仅在明确核对变更范围后更新对应文件的 SHA-256 行。检查命令不会修补摘要。
 4. 运行 `python -m tools.checks.check_applet_management_source --case-results`，核对该 ID 恰有一条非零断言记录。运行 `python -m unittest tools.tests.contracts.test_fixture_governance` 检验删除留存、错误放行或遗留待决状态都能触发失败。
 5. 执行 `python -m tools.checks.check_fixture_digests --check`、`python -m tools.checks.check_vector_registry_traceability` 和 `python -m tools.checks.check_artifact_determinism --check`。在 Cotest 仓执行 `cargo test -p cotest --lib named_preflight_reference_contracts_are_order_independent` 核对重排与重复身份。参考模型只报告 `in_tree_contract`。独立实现仍需在各自层级确认事务原子性和跨站恢复。
+
+## 夹具编写指南
+
+先从 `spec/v1/artifacts/registry/vector-registry.json` 找到适用向量、角色、Profile 和执行入口。确认本例验证的判定、需要的生产消费者和可观察副作用。区分直接必需、继承适用和可选覆盖。不得把接线缺口改成保留向量。
+
+1. 在 `spec/v1/artifacts/fixtures/` 中定位声明入口的夹具。手写场景直接编辑源文件。混合或生成夹具先在 `tools/artifact_pipeline.py` 找到源数据与生成器。手工声明业务预期，派生工具只计算确定性字节和引用。
+2. 用稳定的业务标识作为 `case_id`，匹配 `^[a-z][a-z0-9_]*$`。同一入口的各文件、各分组之间也要查重。嵌套变体按所属用例内唯一的 `variant_id` 定位。证据路径写成 `/cases/@case_id=example/variants/@variant_id=retry`。展示名、协调任务号、数组位置都不能充当身份。时间线中的动作仍按声明顺序执行。
+3. 明确初态、输入、时间依据、执行步骤、预期判定和副作用。拒绝用例写明错误和禁止产生的写入。结构用例声明 schema 引用、实例和有效性。已知答案测试固定原始输入、规范字节、域和派生输出。对照测试至少改变一个会影响判定的输入。
+4. 在对应检查器中独立执行判定。使用公共参考入口的套件须同步 `data/named-case-contracts.json` 的分组及 ID 清单，并核对 `data/release-tool-manifest.json`。逐例返回 ID 和实际断言数。生产层执行结果按实现与层级单独登记，参考检查不能核销生产义务。
+5. 检查旧新身份、下游消费者、判定点引用和生成差异。仅在人工审核具体差异后同步对应夹具的摘要。重排用例、删除一例、重复 ID、移除 ID、篡改预期和零断言均需回归。重排应保留同一结果集，其余故障应被拒绝。
+
+### 新增一例的完整示例
+
+以 `private-client-state-fixture.json` 中已登记的 `lost_lock_reply` 为例。复现时在独立检出中完成以下步骤，已有该例时不要重复追加。
+
+```json
+{
+  "case_id": "lost_lock_reply",
+  "action": "dispatch",
+  "input": ["prepare", "lose_lock_reply", "restart", "recover", "send"],
+  "expected": [1, 1, "sent"],
+  "vector_id": "ak.vector.account.private_dispatch.v1"
+}
+```
+
+初态为待发送、修订号 1、执行设备 A，无本地候选。准备时冻结原件。服务端取得锁后响应丢失，重启清空进程内状态。恢复须匹配已锁定的候选和同一执行设备，然后发送原件。预期依次为一次准备、一份被接纳的原件、本地状态为已发送。把第二项改成 2 必须失败。
+
+将该对象加入 `cases`，确认向量在 `covers_vectors` 中且注册表回指本文件。将 ID 加入参考目录该文件的 `sections.cases`。检查 `check_fixture_cases.run` 将动作与输入传给独立状态机、再与预期比较。Cotest 在 `src/conformance/named_suite_audit.rs` 为 `ak.suite.account.private_state.v1` 注册本文件的 `/cases`，按 ID 核对返回集合。以下命令从协议仓根目录运行，最后一条要求相邻 Cotest 检出。
+
+```sh
+python -B -m tools.checks.check_fixture_cases --case-results private-client-state-fixture.json
+python -B -m unittest tools.tests.contracts.test_named_contracts tools.tests.contracts.test_private_client_state
+python -B -m tools.checks.check_vector_registry_traceability
+python -B -m tools.checks.check_fixture_digests --check
+python -B -m tools.checks.check_artifact_determinism --check
+cargo test --manifest-path ../cotest/Cargo.toml -p cotest-suite-evidence -- --nocapture
+```
+
+检查输出中本例恰好出现一次、断言数大于零，且参考账本的未映射、未执行、失败、零断言各为零。正式验收还须另核生产层证据。

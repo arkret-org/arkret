@@ -40,6 +40,7 @@
   },
   "valid_outcomes": [
     {
+      "case_id": "authorized_relation_present_snapshot_carrier",
       "name": "authorized_relation_present_snapshot_carrier",
       "value": {
         "status": "present",
@@ -95,6 +96,7 @@
       }
     },
     {
+      "case_id": "authorized_relation_never_written",
       "name": "authorized_relation_never_written",
       "value": {
         "status": "never_written",
@@ -125,6 +127,7 @@
       }
     },
     {
+      "case_id": "authorized_moderation_present",
       "name": "authorized_moderation_present",
       "value": {
         "status": "present",
@@ -163,6 +166,7 @@
       }
     },
     {
+      "case_id": "reactivated_self_cleanup_basis",
       "name": "reactivated_self_cleanup_basis",
       "value": {
         "status": "member_cleanup_basis",
@@ -872,22 +876,27 @@
   ],
   "runtime_rejections": [
     {
+      "case_id": "different_selector",
       "name": "different_selector",
       "reason": "response selector must byte-match the requested closed selector"
     },
     {
+      "case_id": "different_realm_or_stream",
       "name": "different_realm_or_stream",
       "reason": "response Realm and effective stream head must belong to the requested Realm"
     },
     {
+      "case_id": "revision_ahead_of_effective_head",
       "name": "revision_ahead_of_effective_head",
       "reason": "present revision cannot be newer than the same-cut effective stream head"
     },
     {
+      "case_id": "stale_governance_generation",
       "name": "stale_governance_generation",
       "reason": "consumer must verify the returned generation against current governing-Station state"
     },
     {
+      "case_id": "unauthorized_or_invisible_selector",
       "name": "unauthorized_or_invisible_selector",
       "reason": "returns indistinguishable not_found, never never_written"
     }

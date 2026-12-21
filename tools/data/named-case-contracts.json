@@ -1,0 +1,465 @@
+{
+  "blob-content-key-fixture.json": {
+    "entrypoint": "ak.suite.blob.content_key.v1",
+    "sections": {
+      "cases": [
+        "descriptor_binding",
+        "durable_retry",
+        "equivalent_refs",
+        "historical_epoch",
+        "state_resolution_failure",
+        "thumbnail"
+      ],
+      "descriptor_cases": [
+        "descriptor_cases_blob_digest_suite_cannot_select_event_proof_hash_suite",
+        "descriptor_cases_key_envelope_forbidden",
+        "descriptor_cases_missing_salt",
+        "descriptor_cases_mixed_nonce_scheme",
+        "descriptor_cases_random_key_forbidden",
+        "descriptor_cases_salt_padding",
+        "descriptor_cases_stream_valid",
+        "descriptor_cases_whole_omitted_scheme_valid",
+        "descriptor_cases_wire_epoch_forbidden"
+      ],
+      "kats": [
+        "kats_sha256_aes_stream",
+        "kats_sha256_xchacha",
+        "kats_sha384_aes_stream",
+        "kats_sha384_xchacha"
+      ],
+      "salt_cases": [
+        "salt_cases_canonical",
+        "salt_cases_empty",
+        "salt_cases_long",
+        "salt_cases_padded",
+        "salt_cases_short",
+        "salt_cases_trailing_bits"
+      ]
+    }
+  },
+  "call-force-mute-v1-boundary-fixture.json": {
+    "entrypoint": "ak.suite.call.force_mute_v1_boundary.v1",
+    "sections": {
+      "cases": [
+        "moderator_mute_signal_does_not_control_media",
+        "self_mute_and_other_moderation_remain_open"
+      ]
+    }
+  },
+  "content-bound-event-id-fixture.json": {
+    "entrypoint": "ak.suite.encoding.content_bound_event_id.v1",
+    "sections": {
+      "cases": [
+        "agent_provision_and_genesis_in_one_batch_rejected",
+        "agent_provision_declares_the_frozen_genesis_realm_id",
+        "agent_provision_forward_declaration_is_constructible",
+        "carried_event_id_not_matching_recomputation_rejected",
+        "closed_single_genesis_kinds_retype_the_event_id",
+        "create_payload_carrying_object_id_rejected",
+        "full_digest_single_bit_difference_changes_event_id",
+        "genesis_without_accepted_provision_declaration_rejected",
+        "human_founding_device_authorize_binds_the_derived_realm",
+        "human_pcr_admission_selection_is_exclusive_over_the_executor_pair",
+        "human_pcr_genesis_on_a_second_station_derives_a_distinct_realm_id",
+        "invalid_zero_suite_code_rejected",
+        "nonzero_event_reserved_nibble_rejected",
+        "organization_governed_pcr_genesis_derives_a_distinct_realm",
+        "padding_rejected",
+        "principal_control_realm_id_is_event_derived_and_nonzero_nibble_rejected",
+        "realm_genesis_carrying_realm_id_rejected",
+        "realm_genesis_id_is_derived_and_self_certifying",
+        "reserved_suite_code_rejected",
+        "same_account_second_genesis_rejected_by_station_account_uniqueness",
+        "same_event_id_different_canonical_bytes_is_hash_collision",
+        "strand_object_id_is_retyped_event_id",
+        "suite_code_mismatch_rejected",
+        "two_provisions_declaring_one_realm_id_rejected",
+        "unknown_suite_code_rejected",
+        "wrong_decoded_length_rejected"
+      ]
+    }
+  },
+  "current-cas-failure-read-boundary-fixture.json": {
+    "entrypoint": "ak.suite.current.cas_failure_read_boundary.v1",
+    "sections": {
+      "cases": [
+        "authorized_reauthoring_uses_an_independent_read",
+        "stale_cas_has_no_inline_current",
+        "unreadable_selector_cannot_be_guessed"
+      ]
+    }
+  },
+  "direct-conversation-admission-fixture.json": {
+    "entrypoint": "ak.suite.direct_conversation.admission_producers.v1",
+    "sections": {
+      "rules": [
+        "agent_gate_missing_denies",
+        "all_participant_authority_inputs_accept",
+        "archive_freeze_and_reverse_accept",
+        "binding_exact_accepts",
+        "binding_input_missing_denies",
+        "binding_membership_disagreement_rejects",
+        "binding_wrong_group_state_rejects",
+        "binding_wrong_pair_key_rejects",
+        "bootstrap_masked_founding_action_accepts",
+        "consent_does_not_authorize",
+        "contact_input_missing_denies",
+        "device_gate_missing_denies",
+        "duplicate_participant_rejects",
+        "exact_two_distinct_accepts_gate",
+        "founding_peer_join_accepts",
+        "founding_without_invite_accepts",
+        "local_projection_does_not_authorize",
+        "membership_input_missing_denies",
+        "mls_cross_binding_missing_denies",
+        "one_participant_rejects",
+        "owner_aggregation_does_not_authorize",
+        "pair_member_invite_rejects",
+        "root_grant_action_rejects",
+        "root_member_governance_action_rejects",
+        "root_operational_action_rejects",
+        "root_policy_action_rejects",
+        "root_terminal_action_rejects",
+        "third_party_direct_join_rejects",
+        "third_party_invite_dual_match_uses_third_party_reason",
+        "third_party_invite_rejects",
+        "three_participants_rejects",
+        "tombstone_rejects",
+        "zero_participants_rejects"
+      ]
+    }
+  },
+  "direct-conversation-runtime-endpoint-repair-fixture.json": {
+    "entrypoint": "ak.suite.direct_conversation.admission_producers.v1",
+    "sections": {
+      "owned_agent_runtime_repair/cases": [
+        "all_private_state_lost",
+        "controller_binding_revoked",
+        "current_endpoint_already_present",
+        "different_actor",
+        "membership_inactive",
+        "missing_current_authorization",
+        "missing_fresh_claim",
+        "paused_agent",
+        "previous_leaf_already_removed",
+        "rotated_runtime_without_membership_change",
+        "same_key_new_authorization",
+        "scope_gate_denies",
+        "second_human_device"
+      ]
+    }
+  },
+  "governance-result-consumption-roles-fixture.json": {
+    "entrypoint": "ak.suite.authority_commit_projection.result_consumption_roles.v1",
+    "sections": {
+      "cases": [
+        "account_station_complete_verification",
+        "account_station_missing_genesis_and_continuous_handoff_chain",
+        "account_station_missing_historical_governance_signature_and_content_id",
+        "account_station_missing_independent_stream_continuity",
+        "account_station_missing_native_verifier",
+        "account_station_missing_nonce_audience_generation_and_freshness",
+        "account_station_missing_selector_visibility_and_original_bytes",
+        "boolean_only",
+        "independent_auditor_complete_verification",
+        "independent_auditor_missing_genesis_and_continuous_handoff_chain",
+        "independent_auditor_missing_historical_governance_signature_and_content_id",
+        "independent_auditor_missing_independent_stream_continuity",
+        "independent_auditor_missing_native_verifier",
+        "independent_auditor_missing_nonce_audience_generation_and_freshness",
+        "independent_auditor_missing_selector_visibility_and_original_bytes",
+        "legal_cross_station_original_self_result",
+        "missing_exact_realm_scope_selectors_and_coordinates",
+        "missing_exact_snapshot_floor_and_same_cut",
+        "missing_full_account_and_station_binding",
+        "missing_independent_mls_and_attachment_authentication",
+        "missing_independent_stream_continuity_and_no_rollback",
+        "missing_original_closed_shapes_and_content_ids",
+        "missing_producer_proof_self_consistency",
+        "ordinary_forced_history",
+        "retained_signer_discovery",
+        "self_result_portability",
+        "wrong_station"
+      ],
+      "own_membership_cases": [
+        "own_membership_cases_admin_leave",
+        "own_membership_cases_anchored_own_leave",
+        "own_membership_cases_expired_new_attempt",
+        "own_membership_cases_historical_key_absent",
+        "own_membership_cases_join_requires_bootstrap",
+        "own_membership_cases_knock_no_replica",
+        "own_membership_cases_knock_other_member",
+        "own_membership_cases_lost_reply_after_handoff",
+        "own_membership_cases_no_governing_result",
+        "own_membership_cases_other_target",
+        "own_membership_cases_pending_own_join",
+        "own_membership_cases_position_conflict",
+        "own_membership_cases_terminal_already_installed",
+        "own_membership_cases_unknown_basis",
+        "own_membership_cases_withdraw_no_replica",
+        "own_membership_cases_wrong_device"
+      ],
+      "snapshot_cases": [
+        "snapshot_cases_auditor_historical_after_handoff",
+        "snapshot_cases_auditor_missing_native_verification",
+        "snapshot_cases_basis_generation_mismatch",
+        "snapshot_cases_current_head",
+        "snapshot_cases_current_rows_advanced_original_still_disclosable",
+        "snapshot_cases_exact_ref_mismatch",
+        "snapshot_cases_future_tenure",
+        "snapshot_cases_head_substituted_for_exact_basis",
+        "snapshot_cases_historical_after_handoff",
+        "snapshot_cases_historical_replaces_newer_current",
+        "snapshot_cases_history_coverage_account_or_anchor_mismatch",
+        "snapshot_cases_missing_selector_dependency",
+        "snapshot_cases_narrow_basis_as_current",
+        "snapshot_cases_new_visible_stream_does_not_change_exact_original",
+        "snapshot_cases_old_tenure_as_head",
+        "snapshot_cases_ordinary_client_forced_method_history",
+        "snapshot_cases_original_missing_or_expired",
+        "snapshot_cases_required_dependency_revoked",
+        "snapshot_cases_target_scope_revoked",
+        "snapshot_cases_unauthorized_components_trimmed",
+        "snapshot_cases_unknown_historical_tenure",
+        "snapshot_cases_unrelated_scope_revoked_target_still_readable",
+        "snapshot_cases_wrong_account_session_or_mixed_cut",
+        "snapshot_cases_wrong_signer_or_signing_time_key"
+      ],
+      "terminal_custody_cases": [
+        "terminal_custody_cases_anchored_own_interval",
+        "terminal_custody_cases_before_opening",
+        "terminal_custody_cases_covered_by_other_after_custody",
+        "terminal_custody_cases_first_response_lost",
+        "terminal_custody_cases_fork",
+        "terminal_custody_cases_late_opening",
+        "terminal_custody_cases_missing_fact",
+        "terminal_custody_cases_new_opening",
+        "terminal_custody_cases_only_self_ack",
+        "terminal_custody_cases_other_member_interval",
+        "terminal_custody_cases_pending_opening",
+        "terminal_custody_cases_wrong_original"
+      ]
+    }
+  },
+  "independent-admission-fixture.json": {
+    "entrypoint": "ak.suite.identity.independent_admission.v1",
+    "sections": {
+      "control_finality_cases": [
+        "control_finality_cases_confirmed_rejection",
+        "control_finality_cases_confirmed_success_then_later_revoke",
+        "control_finality_cases_missing_confirmed_prefix",
+        "control_finality_cases_unconfirmed_command"
+      ],
+      "semantic_cases": [
+        "semantic_cases_account_auth_cannot_reactivate_without_pcr_recovery",
+        "semantic_cases_account_id_is_complete_external_identity",
+        "semantic_cases_applet_crossed_installation_coordinates",
+        "semantic_cases_completed_recovery_reactivates_original_account",
+        "semantic_cases_deactivated_pair_policy_denies_reactivation",
+        "semantic_cases_deactivated_pair_rejects_local_replacement_account",
+        "semantic_cases_deactivated_principal_may_onboard_at_another_station",
+        "semantic_cases_direct_to_current_authority_with_origin_offline",
+        "semantic_cases_exact_retry",
+        "semantic_cases_historical_cut_excludes_event",
+        "semantic_cases_historical_cut_includes_event",
+        "semantic_cases_known_revocation_serializes_with_live_gate",
+        "semantic_cases_missing_cited_evidence",
+        "semantic_cases_pending_device_is_not_authorized",
+        "semantic_cases_same_core_two_station_accounts_never_merge_state"
+      ]
+    }
+  },
+  "message-forwarded-content-fixture.json": {
+    "entrypoint": "ak.suite.message.forwarded_content_block.v1",
+    "sections": {
+      "cases": [
+        "bundle_items_2_to_100_accepted",
+        "composite_snapshot",
+        "nested_forwarded_block_rejected_with_schema_violation",
+        "nested_twice_via_parts",
+        "nested_via_comment",
+        "nested_via_parts",
+        "non_composite_parts",
+        "sanitized_forward_omits_source_hint_and_sender_actor_id",
+        "single_item_forwarded_block_accepted",
+        "source_hint_grants_zero_cross_realm_read_access"
+      ]
+    }
+  },
+  "message-poll-reducer-fixture.json": {
+    "entrypoint": "ak.suite.message.poll_reducer.v1",
+    "sections": {
+      "cases": [
+        "creator_explicit_poll_close_accepted",
+        "creator_revise_modifying_p0_poll_block_rejected_and_ignored",
+        "e2ee_creator_poll_close_after_authenticated_decryption",
+        "e2ee_non_creator_poll_close_ignored",
+        "e2ee_poll_close_known_non_poll_ignored",
+        "e2ee_poll_close_pending_target_recomputed",
+        "e2ee_poll_close_target_arrives_out_of_order",
+        "e2ee_vote_at_or_after_cutoff_ignored_by_reducer",
+        "non_creator_poll_close_rejected",
+        "one_top_level_poll_and_one_response_per_message",
+        "quarantine_sole_poll_close_reopens_poll_under_new_baseline",
+        "quiet_stream_past_closes_at_rejects_late_plaintext_vote_zero_writes",
+        "redaction_targeting_poll_close_event_rejected"
+      ]
+    }
+  },
+  "mls-welcome-recipient-delivery-queue-fixture.json": {
+    "entrypoint": "ak.suite.mls.welcome_recipient_delivery_queue.v1",
+    "sections": {
+      "cases": [
+        "agent_endpoint_replacement",
+        "agent_policy_and_controller",
+        "bound_welcome_survives_expiry_offline_restart",
+        "capacity_and_replay",
+        "human_generation_and_revocation",
+        "human_mixed_pages",
+        "parallel_response_loss",
+        "realm_order_and_missing_material",
+        "terminal_and_late_replica"
+      ]
+    }
+  },
+  "private-client-state-fixture.json": {
+    "entrypoint": "ak.suite.account.private_state.v1",
+    "sections": {
+      "cases": [
+        "agent_generation",
+        "all_off_visible",
+        "allow_child",
+        "allow_peer",
+        "bare_submission",
+        "baseline_delete",
+        "baseline_update",
+        "cancel_wins_before_lock",
+        "certificate_cutoff",
+        "confirmed_by_history",
+        "delete_once",
+        "disabled_deployment",
+        "dismiss_agent",
+        "dismiss_bad_key",
+        "dismiss_concurrent_insert",
+        "draft_merge_on_conflict",
+        "draft_preserves_local_newer",
+        "draft_untrusted_clock",
+        "edit_wins_before_lock",
+        "future_register",
+        "independent_domain",
+        "lock_wins_edit_cancel",
+        "lost_acceptance_retry",
+        "lost_acceptance_revoked",
+        "lost_lock_before_edit",
+        "lost_lock_reply",
+        "mutual_revoke_loser",
+        "only_executor_dispatches",
+        "other_agent_cursor",
+        "package_boundary",
+        "package_expired",
+        "package_over_limit",
+        "participation_next_page",
+        "pending_takeover",
+        "permission_exact",
+        "permission_first",
+        "permission_missing",
+        "refresh_does_not_extend",
+        "reminder",
+        "remove_delegation",
+        "restricted_baseline",
+        "root_guard",
+        "saved_item",
+        "snooze",
+        "stale_register",
+        "unknown_origin"
+      ]
+    }
+  },
+  "reaction-authority-order-fixture.json": {
+    "entrypoint": "ak.suite.reaction.authority_order.v1",
+    "sections": {
+      "cases": [
+        "commit_signature_tampered",
+        "complete_ordered_tail",
+        "duplicate_actor_key",
+        "exact_moderation_remove_deletes_only_targeted_entry",
+        "exact_self_remove_across_window_and_epoch_keeps_other_entries",
+        "exact_self_remove_concurrent_readd_stale",
+        "exact_self_remove_wrong_station_or_other_author_source_stale",
+        "explicit_reaction_actor_id_even_self_requires_remove_others",
+        "floor_does_not_require_old_event",
+        "gap_before_remove",
+        "history_scan_read_only",
+        "nested_source_is_not_read_permission",
+        "no_tombstone_or_payload_in_current",
+        "old_add_after_empty_cut",
+        "partial_snapshot_not_installed",
+        "producer_signature_tampered",
+        "remove_keeps_empty_row",
+        "resigned_reaction_wrong_target_realm",
+        "same_position_equivocation",
+        "same_principal_other_station",
+        "snapshot_then_tail",
+        "snapshot_value_tampered",
+        "source_after_row_revision",
+        "source_from_other_stream"
+      ]
+    }
+  },
+  "realm-actor-content-backup-fixture.json": {
+    "entrypoint": "ak.suite.realm_actor.content_backup.v1",
+    "sections": {
+      "decision_cases": [
+        "native_archive_recipient_requires_original_independent_private_key",
+        "native_local_freeze_needs_verified_reference_admission_before_publication"
+      ],
+      "schema_validation_cases": [
+        "native_archive_recipient_valid",
+        "native_packet_forbids_custodian_actor_id",
+        "native_packet_forbids_custody_authorization_ref",
+        "native_packet_forbids_expiry_null",
+        "native_packet_forbids_expiry_timestamp",
+        "native_packet_forbids_recovery_policy_ref",
+        "native_packet_forbids_source_commit_ref",
+        "native_packet_rejects_aead_nonce",
+        "native_packet_rejects_agent_author",
+        "native_packet_rejects_extra_auth",
+        "native_packet_rejects_mixed_account_subject",
+        "native_packet_rejects_mixed_recipient",
+        "native_packet_rejects_old_generation_alias",
+        "native_packet_rejects_two_root_items",
+        "native_root_packet_valid",
+        "native_scope_series_valid",
+        "native_series_forbids_custodian_actor_id",
+        "native_series_forbids_custody_authorization_ref",
+        "native_series_forbids_source_commit_ref",
+        "native_series_rejects_human_device_author"
+      ]
+    }
+  },
+  "realm-actor-signature-kat-fixture.json": {
+    "entrypoint": "ak.suite.realm_actor.contract.v1",
+    "sections": {
+      "cases": [
+        "ak_realm_actor_control_acceptance_signature_v1",
+        "ak_realm_actor_creation_signature_v1",
+        "ak_realm_actor_manager_acceptance_signature_v1",
+        "ak_realm_actor_material_signature_v1",
+        "ak_realm_actor_recovery_acceptance_signature_v1"
+      ]
+    }
+  },
+  "space-rank-rebalance-fixture.json": {
+    "entrypoint": "ak.suite.space.rank_rebalance.v1",
+    "sections": {
+      "cases": [
+        "board_unplace_and_reinsert",
+        "head_zero_exhausted_rebalance_accepted",
+        "healthy_short_ranks_rebalance_rejected",
+        "kanban_cold_replay_and_wait",
+        "large_list_10000_cards_o1_digest_within_1mib_limit",
+        "stale_snapshot_digest_rejected_zero_writes"
+      ]
+    }
+  }
+}

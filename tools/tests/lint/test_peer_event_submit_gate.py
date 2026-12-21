@@ -576,10 +576,10 @@ class PeerEventSubmitGateTest(unittest.TestCase):
 class MlsMaterialBudgetTest(unittest.TestCase):
     def setUp(self):
         fixture = read(gate.FIXTURE.with_name("federation-authority-forward-mls-material-fixture.json"))
-        self.case = next(case for case in fixture["cases"] if case["case_id"] == "member_length_bounds_the_carrier")
-        self.variants = {variant["name"]: variant for variant in self.case["variants"]}
+        self.case, = (case for case in fixture["cases"] if case["case_id"] == "member_length_bounds_the_carrier")
+        self.variants = {variant["variant_id"]: variant for variant in self.case["variants"]}
         self.points = {point["id"]: point for point in fixture["decision_points"]}
-        self.case_index = fixture["cases"].index(self.case)
+        self.assertEqual(len(self.variants), len(self.case["variants"]))
         self.member_limit = 4 * 1024**2
         self.body_limit = 8 * 1024**2
         self.wire_limit = 16 * 1024**2
@@ -590,8 +590,8 @@ class MlsMaterialBudgetTest(unittest.TestCase):
         return (decoded * 4 + 2) // 3
 
     def assert_http_rejection(self, variant, point, code):
-        index = self.case["variants"].index(variant)
-        self.assertIn(f"/cases/{self.case_index}/variants/{index}", self.points[point]["reject"])
+        pointer = f"/cases/@case_id={self.case['case_id']}/variants/@variant_id={variant['variant_id']}"
+        self.assertIn(pointer, self.points[point]["reject"])
         self.assertEqual(variant["operation_id"], "ak.self.events.command.submit.v1")
         self.assertEqual(variant["event_kind"], "ak.mls.genesis")
         expected = variant["expected"]

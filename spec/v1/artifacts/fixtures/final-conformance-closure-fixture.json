@@ -36,8 +36,8 @@
           "requirement": "The revision carries no authorization or membership decision of its own: a membership change with no key-access effect does not move it, a current revision does not authorize a producer who is not a member, and advancing it admits nobody.",
           "evidence": [
             "/cases/@case_id=key_access_revision_decides_no_authorization_or_membership",
-            "/cases/@case_id=key_access_revision_decides_no_authorization_or_membership/samples/@name=current_revision_does_not_authorize_a_non_member_producer",
-            "/cases/@case_id=key_access_revision_decides_no_authorization_or_membership/samples/@name=advanced_revision_admits_nobody_by_itself"
+            "/cases/@case_id=key_access_revision_decides_no_authorization_or_membership/samples/@variant_id=current_revision_does_not_authorize_a_non_member_producer",
+            "/cases/@case_id=key_access_revision_decides_no_authorization_or_membership/samples/@variant_id=advanced_revision_admits_nobody_by_itself"
           ]
         }
       ]
@@ -852,7 +852,8 @@
           "expected": {
             "decision": "accept",
             "key_access_revision_changed": false
-          }
+          },
+          "variant_id": "membership_change_without_key_access_effect"
         },
         {
           "name": "current_revision_does_not_authorize_a_non_member_producer",
@@ -862,7 +863,8 @@
             "decision": "reject",
             "reason": "not_member",
             "mls_reason_emitted": false
-          }
+          },
+          "variant_id": "current_revision_does_not_authorize_a_non_member_producer"
         },
         {
           "name": "advanced_revision_admits_nobody_by_itself",
@@ -871,7 +873,8 @@
           "expected": {
             "decision": "accept",
             "membership_admitted_by_revision": false
-          }
+          },
+          "variant_id": "advanced_revision_admits_nobody_by_itself"
         }
       ]
     },
@@ -921,7 +924,8 @@
             "membership": "leave",
             "cooldown": false,
             "realm_read": false
-          }
+          },
+          "variant_id": "reactivated_self_after_cache_loss"
         },
         {
           "name": "retain_then_resume",
@@ -932,7 +936,8 @@
           "expected": {
             "writes": 0,
             "qualification": "restored"
-          }
+          },
+          "variant_id": "retain_then_resume"
         },
         {
           "name": "retain_then_erasure",
@@ -948,7 +953,8 @@
             "writes": 1,
             "membership": "leave",
             "repeat_key_exclusion": false
-          }
+          },
+          "variant_id": "retain_then_erasure"
         },
         {
           "name": "offline_admin",
@@ -959,7 +965,8 @@
           ],
           "expected": {
             "writes": 0
-          }
+          },
+          "variant_id": "offline_admin"
         },
         {
           "name": "role_change_after_read",
@@ -971,7 +978,8 @@
           ],
           "expected": {
             "writes": 0
-          }
+          },
+          "variant_id": "role_change_after_read"
         },
         {
           "name": "competing_admin_and_self",
@@ -985,7 +993,8 @@
           "expected": {
             "writes": 1,
             "membership": "leave"
-          }
+          },
+          "variant_id": "competing_admin_and_self"
         },
         {
           "name": "late_cleanup",
@@ -997,7 +1006,8 @@
           "expected": {
             "additional_writes": 0,
             "membership": "join"
-          }
+          },
+          "variant_id": "late_cleanup"
         },
         {
           "name": "ban_preserved",
@@ -1008,7 +1018,8 @@
           "expected": {
             "writes": 0,
             "membership": "ban"
-          }
+          },
+          "variant_id": "ban_preserved"
         },
         {
           "name": "different_station_same_principal",
@@ -1019,7 +1030,8 @@
           "expected": {
             "writes": 0,
             "disclosed": false
-          }
+          },
+          "variant_id": "different_station_same_principal"
         }
       ]
     },
@@ -1056,7 +1068,8 @@
               51
             ],
             "proves_time": false
-          }
+          },
+          "variant_id": "delayed_and_offline"
         },
         {
           "name": "other_device_edit",
@@ -1077,7 +1090,8 @@
             "marked_positions": [
               51
             ]
-          }
+          },
+          "variant_id": "other_device_edit"
         },
         {
           "name": "verified_edit",
@@ -1098,7 +1112,8 @@
             "marked_positions": [
               52
             ]
-          }
+          },
+          "variant_id": "verified_edit"
         },
         {
           "name": "quarantined_revision",
@@ -1118,7 +1133,8 @@
           "expected": {
             "current": 52,
             "visible": false
-          }
+          },
+          "variant_id": "quarantined_revision"
         },
         {
           "name": "pending_gap",
@@ -1131,7 +1147,8 @@
           "expected": {
             "cut": 52,
             "marked_positions": []
-          }
+          },
+          "variant_id": "pending_gap"
         },
         {
           "name": "isolated_evidence",
@@ -1145,7 +1162,8 @@
           ],
           "expected": {
             "marked_positions": []
-          }
+          },
+          "variant_id": "isolated_evidence"
         }
       ]
     },
@@ -1282,7 +1300,8 @@
             "peer": "independent",
             "candidate": "direct",
             "can_introduce": false
-          }
+          },
+          "variant_id": "two_accounts_two_stations_three_device_signature_transcripts"
         },
         {
           "name": "local_challenge",
@@ -1294,7 +1313,8 @@
           ],
           "expected": {
             "accepted_confirmations": 1
-          }
+          },
+          "variant_id": "local_challenge"
         },
         {
           "name": "recognition_boundary",
@@ -1307,13 +1327,15 @@
           ],
           "expected": {
             "recognized": false
-          }
+          },
+          "variant_id": "recognition_boundary"
         },
         {
           "name": "undisclosed_revocation",
           "expected": {
             "proves_freshness": false
-          }
+          },
+          "variant_id": "undisclosed_revocation"
         }
       ]
     }

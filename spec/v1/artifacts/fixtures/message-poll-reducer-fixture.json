@@ -25,7 +25,9 @@
       "scope": "e2ee",
       "expected": {
         "counted": false
-      }
+      },
+      "vote_position": 12,
+      "cutoff_position": 12
     },
     {
       "case_id": "creator_revise_modifying_p0_poll_block_rejected_and_ignored",
@@ -214,7 +216,19 @@
         "counted_selection": "y",
         "total_votes": 1,
         "poll_configuration": "frozen at creation"
-      }
+      },
+      "votes": [
+        {
+          "poll": "original",
+          "actor": "voter",
+          "selection": "x"
+        },
+        {
+          "poll": "original",
+          "actor": "voter",
+          "selection": "y"
+        }
+      ]
     }
   ],
   "encrypted_close_kat": {

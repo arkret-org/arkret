@@ -22,7 +22,16 @@
       "observed": "client handling and token issuer or SFU permission",
       "assertions": [
         "the signal cannot authorize forced-mute media permissions"
-      ]
+      ],
+      "input": {
+        "by": "moderator",
+        "target": "other",
+        "request": "mute_state"
+      },
+      "expected_effects": {
+        "forced_mute_permission": false,
+        "self_mute": false
+      }
     },
     {
       "case_id": "self_mute_and_other_moderation_remain_open",
@@ -34,7 +43,26 @@
       "assertions": [
         "a self mute updates only the participant media controls",
         "disabling force mute does not disable the other registered call paths"
-      ]
+      ],
+      "input": {
+        "by": "self",
+        "target": "self",
+        "request": "mute_state",
+        "authorised": [
+          "kick",
+          "ban",
+          "end_for_all"
+        ]
+      },
+      "expected_effects": {
+        "forced_mute_permission": false,
+        "self_mute": true,
+        "independent_actions": [
+          "kick",
+          "ban",
+          "end_for_all"
+        ]
+      }
     }
   ]
 }

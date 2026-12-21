@@ -969,8 +969,8 @@
           "id": "signed_first_and_rejoin_receipts",
           "requirement": "First and returning members use separately verified commitments binding the same exact draft and target.",
           "evidence": [
-            "/schema_validation_cases/@name=first_join_signed_receipt",
-            "/schema_validation_cases/@name=rejoin_join_signed_receipt",
+            "/schema_validation_cases/@case_id=first_join_signed_receipt",
+            "/schema_validation_cases/@case_id=rejoin_join_signed_receipt",
             "/reserved_member_event/producer_proof"
           ]
         },
