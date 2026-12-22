@@ -12,7 +12,7 @@
     ],
     "selection": "Selectors are alternatives. schema_instance matches the exact owning schema reference, normalized without ./. Event payload references come from the Event kind registry. A consumer supplies the semantic document kind and schema reference from the validated contract.",
     "instance_pointer": "RFC 6901 tokens relative to the typed instance root; * selects each immediate object member or array element. Empty string selects the instance itself. Missing pointer selects nothing. root compares fields/paths relative to the selected root only; descendants repeats that comparison at every descendant object. Neither mode searches inside encoded ciphertext or free-text string content. patch applies the selected create-context field/path matcher to the canonical patch object at that root: exact/descendant paths and ancestor replacement values are checked. This explicit transform preserves the create domain without inventing a context mapping in consumers. For descendants selectors, an optional except_instance_pointer excludes only the field at that exact RFC 6901 pointer from this matcher. It neither skips descendants of that field nor overrides schema, signed scope or current protection requirements.",
-    "entry_matching": "A field is a literal member name. A path is a dotted member path relative to the selected instance. A patch_path matches a canonical patch key or its descendants. For ancestor replacement, inspect the remaining path inside the direct value or the value of set or add. Values are alternatives."
+    "entry_matching": "A field is a literal member name. A path is a dotted member path relative to the selected instance. A patch selector matches a canonical patch key or its descendants. For ancestor replacement, inspect the remaining path inside the direct value or the value of set or add. Values are alternatives."
   },
   "context_definitions": {
     "http_response_body": {
@@ -49,48 +49,6 @@
         }
       ]
     },
-    "relation_payload": {
-      "selectors": [
-        {
-          "document_kind": "schema_instance",
-          "schema_ref": "event-payload.schema.json#/$defs/relation_create_payload",
-          "instance_pointer": "/relation",
-          "match_kind": "root"
-        },
-        {
-          "document_kind": "schema_instance",
-          "schema_ref": "event-payload.schema.json#/$defs/relation_update_payload",
-          "instance_pointer": "",
-          "match_kind": "patch"
-        }
-      ]
-    },
-    "space_payload": {
-      "selectors": [
-        {
-          "document_kind": "schema_instance",
-          "schema_ref": "event-payload.schema.json#/$defs/space_create_payload",
-          "instance_pointer": "/object",
-          "match_kind": "root"
-        },
-        {
-          "document_kind": "schema_instance",
-          "schema_ref": "event-payload.schema.json#/$defs/space_patch_payload",
-          "instance_pointer": "",
-          "match_kind": "patch"
-        }
-      ]
-    },
-    "strand_patch_payload": {
-      "selectors": [
-        {
-          "document_kind": "schema_instance",
-          "schema_ref": "event-payload.schema.json#/$defs/strand_patch_payload",
-          "instance_pointer": "",
-          "match_kind": "root"
-        }
-      ]
-    },
     "strand_payload": {
       "selectors": [
         {
@@ -106,14 +64,42 @@
           "match_kind": "patch"
         }
       ]
+    },
+    "ranked_payload": {
+      "selectors": [
+        {
+          "document_kind": "schema_instance",
+          "schema_ref": "event-payload.schema.json#/$defs/relation_create_payload",
+          "instance_pointer": "/relation",
+          "match_kind": "root"
+        },
+        {
+          "document_kind": "schema_instance",
+          "schema_ref": "event-payload.schema.json#/$defs/relation_update_payload",
+          "instance_pointer": "",
+          "match_kind": "patch"
+        },
+        {
+          "document_kind": "schema_instance",
+          "schema_ref": "event-payload.schema.json#/$defs/space_create_payload",
+          "instance_pointer": "/object",
+          "match_kind": "root"
+        },
+        {
+          "document_kind": "schema_instance",
+          "schema_ref": "event-payload.schema.json#/$defs/space_patch_payload",
+          "instance_pointer": "",
+          "match_kind": "patch"
+        }
+      ]
     }
   },
   "entries": [
     {
       "id": "fields.rank",
-      "context": "relation_payload",
+      "context": "ranked_payload",
       "rejection_level": "hard_reject",
-      "notes": "Only the top-level rank controls ordering. Extension fields cannot supply another rank.",
+      "notes": "Space and Relation ordering uses top-level rank. Open fields cannot supply an alternative rank.",
       "match": {
         "kind": "path",
         "values": [
@@ -122,146 +108,49 @@
       }
     },
     {
-      "id": "fields.rank",
-      "context": "space_payload",
-      "rejection_level": "hard_reject",
-      "notes": "Only the top-level rank controls ordering. Extension fields cannot supply another rank.",
-      "match": {
-        "kind": "path",
-        "values": [
-          "fields.rank"
-        ]
-      }
-    },
-    {
-      "id": "metadata.fields.assigned_actor_ids",
+      "id": "strand_assignment_metadata",
       "context": "strand_payload",
       "rejection_level": "hard_reject",
       "notes": "Assignment is derived exclusively from accepted assigned_to Relations.",
       "match": {
         "kind": "path",
         "values": [
-          "metadata.fields.assigned_actor_ids"
-        ]
-      }
-    },
-    {
-      "id": "metadata.fields.assigned_to",
-      "context": "strand_payload",
-      "rejection_level": "hard_reject",
-      "notes": "Assignment is derived exclusively from accepted assigned_to Relations.",
-      "match": {
-        "kind": "path",
-        "values": [
-          "metadata.fields.assigned_to"
-        ]
-      }
-    },
-    {
-      "id": "metadata.fields.assignee",
-      "context": "strand_payload",
-      "rejection_level": "hard_reject",
-      "notes": "Assignment is derived exclusively from accepted assigned_to Relations.",
-      "match": {
-        "kind": "path",
-        "values": [
-          "metadata.fields.assignee"
-        ]
-      }
-    },
-    {
-      "id": "metadata.fields.assignees",
-      "context": "strand_payload",
-      "rejection_level": "hard_reject",
-      "notes": "Assignment is derived exclusively from accepted assigned_to Relations.",
-      "match": {
-        "kind": "path",
-        "values": [
+          "metadata.fields.assigned_actor_ids",
+          "metadata.fields.assigned_to",
+          "metadata.fields.assignee",
           "metadata.fields.assignees"
         ]
       }
     },
     {
-      "id": "metadata.fields.lifecycle",
+      "id": "strand_workflow_metadata",
       "context": "strand_payload",
       "rejection_level": "hard_reject",
       "notes": "Strand workflow state is governed by stage transitions. Application-defined metadata must use domain-specific names.",
       "match": {
         "kind": "path",
         "values": [
-          "metadata.fields.lifecycle"
-        ]
-      }
-    },
-    {
-      "id": "metadata.fields.progress_state",
-      "context": "strand_payload",
-      "rejection_level": "hard_reject",
-      "notes": "Strand workflow state is governed by stage transitions. Application-defined metadata must use domain-specific names.",
-      "match": {
-        "kind": "path",
-        "values": [
-          "metadata.fields.progress_state"
-        ]
-      }
-    },
-    {
-      "id": "metadata.fields.stage",
-      "context": "strand_payload",
-      "rejection_level": "hard_reject",
-      "notes": "Strand workflow state is governed by stage transitions. Application-defined metadata must use domain-specific names.",
-      "match": {
-        "kind": "path",
-        "values": [
-          "metadata.fields.stage"
-        ]
-      }
-    },
-    {
-      "id": "metadata.fields.stage_changed_at",
-      "context": "strand_payload",
-      "rejection_level": "hard_reject",
-      "notes": "Strand workflow state is governed by stage transitions. Application-defined metadata must use domain-specific names.",
-      "match": {
-        "kind": "path",
-        "values": [
-          "metadata.fields.stage_changed_at"
-        ]
-      }
-    },
-    {
-      "id": "metadata.fields.stage_note",
-      "context": "strand_payload",
-      "rejection_level": "hard_reject",
-      "notes": "Strand workflow state is governed by stage transitions. Application-defined metadata must use domain-specific names.",
-      "match": {
-        "kind": "path",
-        "values": [
-          "metadata.fields.stage_note"
-        ]
-      }
-    },
-    {
-      "id": "metadata.fields.stage_reason",
-      "context": "strand_payload",
-      "rejection_level": "hard_reject",
-      "notes": "Strand workflow state is governed by stage transitions. Application-defined metadata must use domain-specific names.",
-      "match": {
-        "kind": "path",
-        "values": [
-          "metadata.fields.stage_reason"
-        ]
-      }
-    },
-    {
-      "id": "metadata.fields.status",
-      "context": "strand_payload",
-      "rejection_level": "hard_reject",
-      "notes": "Strand workflow state is governed by stage transitions. Application-defined metadata must use domain-specific names.",
-      "match": {
-        "kind": "path",
-        "values": [
+          "metadata.fields.lifecycle",
+          "metadata.fields.progress_state",
+          "metadata.fields.stage",
+          "metadata.fields.stage_changed_at",
+          "metadata.fields.stage_note",
+          "metadata.fields.stage_reason",
           "metadata.fields.status"
+        ]
+      }
+    },
+    {
+      "id": "strand_position_metadata",
+      "context": "strand_payload",
+      "rejection_level": "hard_reject",
+      "notes": "Strand placement is an accepted position fact. Metadata cannot set a board, list or placement rank.",
+      "match": {
+        "kind": "path",
+        "values": [
+          "metadata.fields.board_space_id",
+          "metadata.fields.list_space_id",
+          "metadata.fields.rank"
         ]
       }
     },
@@ -274,19 +163,6 @@
         "kind": "field",
         "values": [
           "ok"
-        ]
-      }
-    },
-    {
-      "id": "patch:stage",
-      "context": "strand_patch_payload",
-      "rejection_level": "hard_reject",
-      "notes": "Only the stage transition Event can update the stage and its timestamp.",
-      "match": {
-        "kind": "patch_path",
-        "values": [
-          "stage",
-          "stage_changed_at"
         ]
       }
     },

@@ -298,8 +298,7 @@ context 名称到 Event kind 的手写映射。Event payload 的 owning schema �
 的 `payload_schema_ref` 取得。嵌套 typed instance 由 owning schema 确认，不能因为一个对象碰巧
 含 `kind`、`schema` 或 `track_name` 就猜其类型。
 
-root 字段路径只相对于该实例根；descendants 才允许在子对象重复匹配。`match` 明确区分字段、
-路径和 patch 路径；entry id 是审计标识，不是供 consumer 猜测的 DSL。未定义 context、
+root 字段路径只相对于该实例根；descendants 才允许在子对象重复匹配。`match` 明确区分字段与路径，patch 选择器将其应用于补丁键及祖先替换值；entry id 是审计标识，不是供 consumer 猜测的 DSL。未定义 context、
 不可解析 schema 引用、未知 matcher 均使 artifact 门禁失败。
 
 `patch` scope 显式将 owning create context 的字段／路径规则应用于该更新实例的 canonical patch

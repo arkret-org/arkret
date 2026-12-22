@@ -108,7 +108,7 @@ def vocabulary_errors(registry: dict, schemas: Path) -> list[str]:
                 errors.append(f'{name}: unresolved schema_ref {ref}: {error}')
     for entry in registry.get('entries', []):
         matcher = entry.get('match', {})
-        if matcher.get('kind') not in ('field', 'path', 'patch_path'):
+        if matcher.get('kind') not in ('field', 'path'):
             errors.append(f'{entry.get("id")}: invalid matcher kind')
         values = matcher.get('values')
         if not isinstance(values, list) or not values or any(not isinstance(v, str) or not v for v in values):
@@ -117,8 +117,6 @@ def vocabulary_errors(registry: dict, schemas: Path) -> list[str]:
             errors.append(f'{entry.get("id")}: unknown matcher property')
         if entry.get('context') not in definitions:
             errors.append(f'{entry.get("id")}: undefined context')
-        elif any(s.get('match_kind') == 'patch' for s in definitions[entry['context']].get('selectors', [])) and matcher.get('kind') not in ('field', 'path'):
-            errors.append(f'{entry.get("id")}: create-context patch scope requires a field or path matcher')
     return errors
 
 
