@@ -112,7 +112,12 @@
           "then": {
             "required": [
               "next_cursor"
-            ]
+            ],
+            "properties": {
+              "links": {
+                "minItems": 1
+              }
+            }
           },
           "else": {
             "not": {

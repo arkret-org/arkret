@@ -155,6 +155,16 @@ Realm link 查询返回 link graph，不返回产品导航树。产品导航应�
 [`realm-link-operations.schema.json`](../../artifacts/schemas/realm-link-operations.schema.json) 为唯一权威。
 §4 的 confirmed / unconfirmed projection 规则不增加未在该 operation artifact 登记的 wire 字段。
 
+`ak.self.realm_link.read.list.v1` 返回 `realm_link_page`。所有方向均按 `(target_realm_id, link_kind, realm_id)` 逐分量以无符号 UTF-8 字节严格升序排列。每页按 §2 第 5 条逐边复核来源 Realm 当前读取权及原件的历史可见下界。来源失权时跳过该边，不得用同键的新值替代冻结值。
+
+### 7.1 Realm 导航分页
+
+本节仅适用于上述链接查询和[组织关系查询](./realm-and-space.md)（各自使用本操作的完整排序键）。首次读取冻结一致截点及获准披露的投影，组织关系同时冻结求值时刻。游标绑定认证主体、会话链、操作、路径、含 `limit` 的完整规范化查询与冻结截点。游标校验及错误优先级遵循 [客户端同步 §12.2](../sync/client-sync.md)。有效绑定对应的截点过期或丢失时返回 `410 cursor_expired`，客户端从首页重读。
+
+每页 MUST 复核路径 `{realm_id}` 当前读取权，未知或无权统一返回 `404 not_found`。续页严格从上一页最后一行的完整键之后开始，不得复用输入游标或拼接新截点的行。先对剩余冻结行应用查询条件和当前披露授权，再按容量取有序前缀。仅当本页之后仍有可披露行时，MUST 返回 `has_more=true`、至少一行和非空 `next_cursor`。否则 MUST 返回 `has_more=false` 并省略 `next_cursor`。首页无结果或续页剩余行全部失权时返回空末页，禁止以内部扫描位置或隐藏行签发空中间页。
+
+`limit` 为 1 至 500，默认 500。完整 canonical JSON 响应体（含续页游标）不得超过 8 MiB。加入下一行将超限时在已选行后截页，重新计入游标；若第一行连同必要信封仍超限，返回 `413 payload_too_large`，不得截断行。
+
 ## 8. 与 Space Hierarchy 的关系
 
 客户端可以在导航中并列或分层展示已获准读取的多个 Realm 的 Space。每个 Space 的 parent 必须属于同一 Realm。以下缩进仅表示导航层级：

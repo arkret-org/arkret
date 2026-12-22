@@ -168,7 +168,12 @@
           "then": {
             "required": [
               "next_cursor"
-            ]
+            ],
+            "properties": {
+              "relationships": {
+                "minItems": 1
+              }
+            }
           },
           "else": {
             "not": {

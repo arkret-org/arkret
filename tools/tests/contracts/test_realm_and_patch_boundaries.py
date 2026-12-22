@@ -63,6 +63,22 @@ class RealmAndPatchBoundaries(unittest.TestCase):
             for invalid in ([], [core, core], ["ak.schema.strand.v1"], [core, "ak.profile.realm.v1"]):
                 self.assertFalse(check.is_valid(invalid))
 
+    def test_navigation_continuation_requires_visible_rows(self):
+        at = "2026-12-22T00:00:00.000Z"
+        link = dict(realm_id="ak:realm:ATYL-87CDhaLQem29G2JQCXbZ_8zuu7khej2MbrsGLK6",
+                    target_realm_id="ak:realm:AS1N4QnbZ6JgVObAF-yTx1GWoK2XnO_vUaZ2qe0WCyQV",
+                    link_kind="mirror_of", status="active", created_at=at, updated_at=at)
+        relationship = dict(statement_id="statement", organization_id="ak:did_core:web:example.org",
+                            relationship="owner", status="active", control_scopes=["realm_admin"],
+                            issued_at=at, issuer_role="organization", lifecycle_phase="verified_active")
+        for kind, field, row in (("link", "links", link), ("organization", "relationships", relationship)):
+            check = self.validator(f"realm-{kind}-operations")
+            for rows, more, cursor in product(([], [row]), (False, True), (False, True)):
+                page = {field: rows, "has_more": more}
+                if cursor:
+                    page["next_cursor"] = "ak:cursor:e30"
+                self.assertEqual(check.is_valid(page), more == cursor and (not more or bool(rows)), page)
+
     def test_relationship_page(self):
         check = self.validator("realm-organization-operations")
         empty = {"relationships": [], "has_more": False}

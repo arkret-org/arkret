@@ -181,7 +181,7 @@ genesis `purpose` 确定性投影到物化 `Realm` 的顶层只读 `purpose`（�
 - 组织能否控制治理 Station handoff，必须由 Realm authority、capability 与 `ak.realm.governance_station.change` 明确表示；不得从 `owning_organization_ids` 或 `ak.realm.organization` 自动继承。组织关系本身也不能替账号选择 Station。
 禁止单方组织提示。没有已接纳声明就没有关系行。对每个键按权威接纳顺序只取最新声明；active 且满足可选的 `not_before <= t` 与 `t < expires_at` 时为 `verified_active`，否则为 `revoked_or_expired`，不得复活旧声明。
 
-`ak.self.realm_organization.read.list.v1` 返回 `realm_organization_relationship_page`。按 `(organization_id, relationship)` 逐分量以无符号 UTF-8 升序，续页严格从最后完整键之后开始。首次冻结查询、主体、会话链、接纳截点与求值时间，每页重验当前 Realm 读取权。未知或无权统一 `404 not_found`。无行返回空 `relationships` 和 `has_more=false`，有后页才带 `next_cursor`。旧页不得证明当前授权。公开 Directory 不提供本操作。
+`ak.self.realm_organization.read.list.v1` 返回 `realm_organization_relationship_page`。按 `(organization_id, relationship)` 逐分量以无符号 UTF-8 升序，续页严格从最后完整键之后开始。适用 [Realm 导航分页 §7.1](./realm-links.md) 的截点与求值时刻冻结、逐页授权复核、先过滤后切片、条数与字节双界及错误规则。`has_more=true` 时 `relationships` 至少一行且必须带 `next_cursor`；空数组仅允许出现在省略游标的末页。旧页不得证明当前授权。公开 Directory 不提供本操作。
 
 ### 2.4 最小示例
 
