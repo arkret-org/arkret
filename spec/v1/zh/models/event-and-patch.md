@@ -39,9 +39,7 @@ Event Envelope 的顶层字段为：
 | `payload` | 是 | 由 kind 选择的 closed typed payload |
 | `producer_proof` | 是 | 唯一 producer proof；是单个对象，不是数组 |
 
-Event 不携带 `producer_revision`、`hlc`、`domain_refs`、通用 `preconditions`、`commit_authorization_state`、
-`commit_base`、`expected_commit_id`、`requirements` 或 `unsigned`。Event 也不携带前一个 Event/Commit；
-`previous_commit_id` 只存在于治理 Station 在接纳时创建的 `StreamCommit`。
+Event 根只接纳 [Event Schema](../../artifacts/schemas/event-envelope.schema.json) 声明的成员。`previous_commit_id` 只存在于治理 Station 在接纳时创建的 `StreamCommit`。
 
 ## 2. Event 提交与业务引用
 

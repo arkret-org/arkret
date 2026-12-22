@@ -20577,7 +20577,7 @@
             }
           ],
           "summary": "Relay encrypted Signal Extension envelopes to one peer.",
-          "description": "Optional `ak.profile.signal_peer_relay.v1` single-hop, best-effort\nrelay. The request contains 1..128 original producer-signed encrypted\nSignalEnvelope values for one Realm and has a 1 MiB canonical body\nceiling. The peer signature expires-created window is at most 5\nseconds. Idempotency-Key is forbidden; uncertain outcomes are dropped.\nThis operation never creates a durable Event, receipt, StreamCommit, producer_revision\nor Realm checkpoint update, and the destination cannot forward a received\nenvelope to a third peer.\nSource authenticates current exact-account device authority and the\nproducer signature. Destination authenticates peer source/body, sender\nrouting, proof transcript/digest and outer scope/MLS admission without\na remote device directory or producer signature verification. Recipient\nindependently verifies device trust, producer signature and MLS/AEAD\nbinding before display or effects. A schema-valid invalid item is\nsilently dropped; malformed request schema is rejected as a whole.\n",
+          "description": "Optional `ak.profile.signal_peer_relay.v1` single-hop, best-effort\nrelay. The request contains 1..128 original producer-signed encrypted\nSignalEnvelope values for one Realm and has a 1 MiB canonical body\nceiling. The peer signature expires-created window is at most 5\nseconds. Idempotency-Key is forbidden; uncertain outcomes are dropped.\nThis operation never creates a durable Event, receipt, StreamCommit\nor Realm checkpoint update, and the destination cannot forward a received\nenvelope to a third peer.\nSource authenticates current exact-account device authority and the\nproducer signature. Destination authenticates peer source/body, sender\nrouting, proof transcript/digest and outer scope/MLS admission without\na remote device directory or producer signature verification. Recipient\nindependently verifies device trust, producer signature and MLS/AEAD\nbinding before display or effects. A schema-valid invalid item is\nsilently dropped; malformed request schema is rejected as a whole.\n",
           "requestBody": {
             "required": true,
             "content": {
@@ -26954,7 +26954,7 @@
             }
           ],
           "summary": "Send an encrypted Signal Extension envelope.",
-          "description": "Sends a `ak.schema.signal_envelope.v1` encrypted envelope. Exact\npayload type and product target remain inside ciphertext. This endpoint\nnever persists the envelope as a durable Event and never advances\nproducer_revision, StreamCommit state, or Realm checkpoint. Point-to-point device\nverification and secret distribution use the to-device queue instead.\n",
+          "description": "Sends a `ak.schema.signal_envelope.v1` encrypted envelope. Exact\npayload type and product target remain inside ciphertext. This endpoint\nnever persists the envelope as a durable Event and never advances\nStreamCommit state, or Realm checkpoint. Point-to-point device\nverification and secret distribution use the to-device queue instead.\n",
           "requestBody": {
             "required": true,
             "content": {

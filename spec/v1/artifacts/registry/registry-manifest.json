@@ -113,7 +113,7 @@
       "file": "registry/forbidden-wire-fields.json",
       "kind": "drift_detection_forbidden_wire_fields",
       "source_role": "canonical",
-      "description": "Field names that MUST NOT appear in specified wire contexts (envelope / payload). Consumed by cotest drift scanner."
+      "description": "Context-specific constraints on extensions, patch paths, private bindings and HTTP responses."
     },
     {
       "name": "hpke_suites",

@@ -477,15 +477,6 @@ class AuthorityCommitProtocolTest(unittest.TestCase):
             "shared_store_expands_protocol_atomicity", row["forbidden_claims"]
         )
 
-    def test_event_schema_excludes_fields_forbidden_at_the_envelope_root(self):
-        event = read("schemas/event-envelope.schema.json")
-        rules = read("registry/forbidden-wire-fields.json")["entries"]
-        declared = set(event["properties"]) | set(event["required"])
-        for rule in rules:
-            if rule["context"] == "producer_event_envelope_root" and rule["match"]["kind"] == "field":
-                with self.subTest(rule=rule["id"]):
-                    self.assertTrue(declared.isdisjoint(rule["match"]["values"]))
-
     def test_realm_and_sidecar_are_independent_streams(self):
         schema = read("schemas/stream-commit.schema.json")["$defs"]
         stream = schema["stream_ref"]

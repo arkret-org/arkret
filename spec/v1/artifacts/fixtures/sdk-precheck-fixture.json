@@ -13,7 +13,7 @@
     "schemas/event-envelope.schema.json",
     "schemas/event-payload.schema.json#/$defs/strand_create_payload"
   ],
-  "description": "Executable evidence for current-v1 SDK precheck clauses: the complete Event schema, including its kind-selected payload dispatch, refuses an invalid Event before consumption and leaves no effect; Event root required members cannot be omitted or defaulted and the four forbidden members are refused at the closed Event root. The reserved generic requirements/critical_extensions capability is not represented by fixture-only objects. Schema admissibility is not the only observation point: effect cases also observe the absence of consumed state.",
+  "description": "Validate the complete Event before consumption, reject undeclared root members and missing required inputs, and observe that rejected inputs cause no effects.",
   "legal_base_event": {
     "fixture_ref": "fixtures/approval-signature-kat-fixture.json",
     "json_pointer": "/event_id_invariance/submission_with_evidence/event",
@@ -98,8 +98,8 @@
       ]
     },
     {
-      "case_id": "hlc_at_the_event_top_level_is_refused",
-      "name": "hlc_at_the_event_top_level_is_refused",
+      "case_id": "undeclared_event_root_member_is_refused",
+      "name": "undeclared_event_root_member_is_refused",
       "vector_id": "ak.vector.sdk.envelope_forbidden_top_level_fields.v1",
       "covers_decision_points": [
         "AK-SDK-002/forbidden_top_level_members_refused"
@@ -109,31 +109,8 @@
         "reason": "schema_violation"
       },
       "base_event_ref": "#/legal_base_event",
-      "mutation": "add top-level hlc=2026-09-20T00:00:00.000Z-0001-node and change no other member",
-      "given": "an otherwise valid Event Envelope carrying hlc as a top-level member",
-      "action": "submit it",
-      "decision": "reject",
-      "reason": "schema_violation",
-      "observed": "the returned outcome",
-      "assertions": [
-        "the member is refused rather than ignored or stripped",
-        "the refusal is schema_violation, not a softer acceptance with a warning"
-      ]
-    },
-    {
-      "case_id": "producer_revision_at_the_event_top_level_is_refused",
-      "name": "producer_revision_at_the_event_top_level_is_refused",
-      "vector_id": "ak.vector.sdk.envelope_forbidden_top_level_fields.v1",
-      "covers_decision_points": [
-        "AK-SDK-002/forbidden_top_level_members_refused"
-      ],
-      "expected": {
-        "decision": "reject",
-        "reason": "schema_violation"
-      },
-      "base_event_ref": "#/legal_base_event",
-      "mutation": "add top-level producer_revision=1 and change no other member",
-      "given": "an otherwise valid Event Envelope carrying producer_revision as a top-level member",
+      "mutation": "add top-level example_extension={} and change no other member",
+      "given": "an otherwise valid Event Envelope with an undeclared root member",
       "action": "submit it",
       "decision": "reject",
       "reason": "schema_violation",
@@ -141,53 +118,6 @@
       "assertions": [
         "the member is refused rather than ignored or stripped",
         "the refusal is schema_violation"
-      ]
-    },
-    {
-      "case_id": "domain_refs_at_the_event_top_level_is_refused",
-      "name": "domain_refs_at_the_event_top_level_is_refused",
-      "vector_id": "ak.vector.sdk.envelope_forbidden_top_level_fields.v1",
-      "covers_decision_points": [
-        "AK-SDK-002/forbidden_top_level_members_refused"
-      ],
-      "expected": {
-        "decision": "reject",
-        "reason": "schema_violation"
-      },
-      "base_event_ref": "#/legal_base_event",
-      "mutation": "add top-level domain_refs=[] and change no other member",
-      "given": "an otherwise valid Event Envelope carrying domain_refs as a top-level member",
-      "action": "submit it",
-      "decision": "reject",
-      "reason": "schema_violation",
-      "observed": "the returned outcome",
-      "assertions": [
-        "the member is refused rather than ignored or stripped",
-        "the refusal is schema_violation"
-      ]
-    },
-    {
-      "case_id": "requirements_at_the_event_top_level_is_refused",
-      "name": "requirements_at_the_event_top_level_is_refused",
-      "vector_id": "ak.vector.sdk.envelope_forbidden_top_level_fields.v1",
-      "covers_decision_points": [
-        "AK-SDK-002/forbidden_top_level_members_refused"
-      ],
-      "expected": {
-        "decision": "reject",
-        "reason": "schema_violation"
-      },
-      "base_event_ref": "#/legal_base_event",
-      "mutation": "add top-level requirements={} and change no other member",
-      "given": "an otherwise valid Event Envelope carrying requirements as a top-level member",
-      "action": "submit it",
-      "decision": "reject",
-      "reason": "schema_violation",
-      "observed": "the returned outcome",
-      "assertions": [
-        "the member is refused rather than ignored or stripped",
-        "the refusal is schema_violation",
-        "current-v1 has no generic requirements carrier, so this is a closed-root schema decision rather than feature negotiation"
       ]
     },
     {

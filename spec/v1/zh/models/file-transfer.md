@@ -69,7 +69,7 @@ transfer_key = derive_account_data_key(transfer_id)
 | `updated_hlc` | yes | LWW 状态合并用 HLC。 |
 | `retention_expires_at` | yes | transfer record 最晚保留时间。 |
 
-Producer MUST NOT 写入任何明文文件 digest / hash 字段（例如 `plaintext_digest`、`plaintext_sha256`、`cleartext_sha256` 或任何同义明文字段）、裸 `sha256`、裸 `size` 或任何可枚举本地路径字段。Receiver 遇到这些字段 MUST fail closed；schema 的 `additionalProperties:false` 同样会拒绝未列入 `ak.schema.file_transfer.v1` 的同义字段，且 [`forbidden-wire-fields.json`](../../artifacts/registry/forbidden-wire-fields.json) 对这些字段名提供机器可检索的 hard reject 约束。
+Producer MUST NOT 写入明文文件摘要、可枚举的本地路径或未声明的文件属性。Receiver MUST 按 [File Transfer Schema](../../artifacts/schemas/file-transfer.schema.json) 验证封闭对象，发现未声明成员时拒绝。
 
 ## 4. 加密与 key delivery
 

@@ -4540,7 +4540,7 @@
       "applies_to_profiles": [
         "ak.profile.full_client.v1"
       ],
-      "description": "hlc, producer_revision, domain_refs and requirements at the Event top level are each refused with schema_violation rather than ignored or stripped, and Event root required producer_proof, scope_ref and actor_id cannot be omitted or synthesized from a default, the transport, the session or a neighbouring event before the verification path runs. semantic_refs is optional unless a concrete event-kind admission selector requires a role.",
+      "description": "An undeclared Event root member is refused with schema_violation, and Event root required producer_proof, scope_ref and actor_id cannot be omitted or synthesized from a default, the transport, the session or a neighbouring event before the verification path runs. semantic_refs is optional unless a concrete event-kind admission selector requires a role.",
       "source_refs": [
         "spec/v1/zh/conformance/conformance-vectors.md",
         "spec/v1/zh/conformance/conformance-profiles.md",

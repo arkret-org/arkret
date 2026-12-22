@@ -89,7 +89,7 @@ vector MUST 使用同一 active 集合；owner 的 `schema_ref` / `profile_id` �
 
 ### 1.3 Interop 命名空间例外
 
-以下名称来自外部互通协议的固有术语，不属于 Arkret core 模型命名。`forbidden-wire-fields.json` 与 registry lint 只允许它们出现在登记的 interop 模块上下文中，授权 / 解析逻辑不得把这些术语提升为 core model 概念：
+以下名称来自外部互通协议的固有术语，不属于 Arkret core 模型命名。这些名称只用于登记的 interop 模块，授权 / 解析逻辑不得把这些术语提升为 core model 概念：
 
 | 名称 | 当前语义 | 允许理由 | 防护参考 |
 | --- | --- | --- | --- |
@@ -299,14 +299,13 @@ context 名称到 Event kind 的手写映射。Event payload 的 owning schema �
 含 `kind`、`schema` 或 `track_name` 就猜其类型。
 
 root 字段路径只相对于该实例根；descendants 才允许在子对象重复匹配。`match` 明确区分字段、
-路径、patch 路径和标量值；entry id 是审计标识，不是供 consumer 猜测的 DSL。未定义 context、
-不可解析 schema 引用、未知 matcher 均使 artifact 门禁失败。引用类 allowed_contexts 不能豁免
-任何真实提交的 wire 数据。
+路径和 patch 路径；entry id 是审计标识，不是供 consumer 猜测的 DSL。未定义 context、
+不可解析 schema 引用、未知 matcher 均使 artifact 门禁失败。
 
 `patch` scope 显式将 owning create context 的字段／路径规则应用于该更新实例的 canonical patch
 映射，包括 direct value、显式 set/add 与祖先替换中的剩余路径；不是按字段名猜测 create 类型。
 
-`track_name/message` 只禁止物化 Message 对象复制 track；`ak.message.create` payload 的
+物化 Message 对象不复制 track；`ak.message.create` payload 的
 `track_name` 仍是必填签名事实。Message 中不相关嵌套用户字段不得被根字段规则误拒。对象整体
 替换和 patch set 的嵌套值仍按其 owning create context 检查，不能通过替换祖先逃过禁字段。
 

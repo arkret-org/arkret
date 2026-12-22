@@ -9073,7 +9073,7 @@ paths:
 
         seconds. Idempotency-Key is forbidden; uncertain outcomes are dropped.
 
-        This operation never creates a durable Event, receipt, StreamCommit, producer_revision
+        This operation never creates a durable Event, receipt, StreamCommit
 
         or Realm checkpoint update, and the destination cannot forward a received
 
@@ -19707,7 +19707,7 @@ paths:
 
         never persists the envelope as a durable Event and never advances
 
-        producer_revision, StreamCommit state, or Realm checkpoint. Point-to-point device
+        StreamCommit state, or Realm checkpoint. Point-to-point device
 
         verification and secret distribution use the to-device queue instead.
 

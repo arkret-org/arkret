@@ -542,8 +542,7 @@ profile MUST 注册独立对象/event profile。
 该禁止是机读的，不依赖读者自觉：[`message.schema.json`](../../artifacts/schemas/message.schema.json)
 顶层用 `unevaluatedProperties: false` 闭合（顶层 `oneOf` 分支会贡献 evaluated properties，所以这里
 刻意不用 `additionalProperties`），并在顶层 `not.anyOf` 中与 `track` 并列显式列出 `track_name`；
-[`forbidden-wire-fields.json`](../../artifacts/registry/forbidden-wire-fields.json) 的
-`track_name/message` 是同一条规则的注册形态。物化对象上出现该字段 MUST `schema_violation`。
+[Message Schema](../../artifacts/schemas/message.schema.json) 限定物化对象的成员。
 消费者需要 track 维度时按 [`../discovery/push-notifications.md` §4.3.1](../discovery/push-notifications.md)
 的派生表从已验证 Event 与 Strand state 推导；普通 Realm 和 Direct 中 Message payload 的 `track_name` 本身是
 `const "discussion"`（[`event-payload.schema.json`](../../artifacts/schemas/event-payload.schema.json)
@@ -584,7 +583,7 @@ Schema id: `ak.schema.message.v1`
 | `encrypted_metadata` | conditional | `EncryptedPayload` | 与 `metadata` 二选一；plaintext 是同一个 Message metadata object，`content_type` MUST 精确为 `application/vnd.arkret.message-metadata+json`。不得用 ContentBlock 的 `application/vnd.arkret.message+json` wrapper 携带。 | E2EE 场景下包裹 Message metadata。 |
 | `state` | yes | `enum(active, redacted)` | 新建时 MUST 显式写 `active`(`state` 为 required，不靠默认补齐)。`redacted` 由 `ak.message.redact` reducer 设置（content / encrypted_content 被清空或替换为 redaction tombstone，但消息槽和审计元数据保留）。Message 不定义单独 `deleted` 终态；治理、retention 或 moderation 清除均落到 `redacted`。Message lifecycle 使用顶层 `state` 字段表达可见性。 | 消息生命周期状态。 |
 | `state_changed_at` | conditional | `timestamp` | `state != active` 时必填。 | 最近一次 state 转换时间。 |
-| `revision_root_id` | no | `id:message` | 第一条 revision MUST 等于 `id`；后续 revision 引用 chain 起点。同一 `revision_root_id` 下的 revision 形成有序 chain，由 `ak.message.revise` reducer 维护。**`ak.message.create` 的 payload MUST NOT 携带 `revision_root_id` 字段**（即使值与 `id` 相同）——首次创建时 reducer 自行初始化 `revision_root_id = id`；只有 `ak.message.revise` 与后续 revise event 才允许携带 `revision_root_id`，且其值 MUST 等于 chain 起点 message 的 `id`。create payload 出现 `revision_root_id` MUST 触发 `schema_violation`（见 [`artifacts/registry/forbidden-wire-fields.json`](../../artifacts/registry/forbidden-wire-fields.json)）。 | revision chain 起点（顶层 schema-validated）。 |
+| `revision_root_id` | no | `id:message` | 第一条 revision MUST 等于 `id`；后续 revision 引用 chain 起点。同一 `revision_root_id` 下的 revision 形成有序 chain，由 `ak.message.revise` reducer 维护。**`ak.message.create` 的 payload MUST NOT 携带 `revision_root_id` 字段**（即使值与 `id` 相同）——首次创建时 reducer 自行初始化 `revision_root_id = id`；只有 `ak.message.revise` 与后续 revise event 才允许携带 `revision_root_id`，且其值 MUST 等于 chain 起点 message 的 `id`。create payload 出现 `revision_root_id` MUST 触发 `schema_violation`（见 [Message 创建载荷](../../artifacts/schemas/event-payload.schema.json#/$defs/message_create_payload)）。 | revision chain 起点（顶层 schema-validated）。 |
 | `edited_at` | no | `timestamp` | 取 §9.5.1 canonical revision 对应 revise event 的 `created_at`；首次 create 后未编辑时缺省。MUST be no earlier than `created_at`。**仅为展示派生时间戳**；历史 revision 全部保留在 revision chain。 | canonical revision 的编辑时间。 |
 | `redaction_event_id` | conditional | `id:event` | `state=redacted` 时必填，指向触发 redaction 的 `ak.message.redact` event；其他 state MUST 缺省。 | redaction event 引用。 |
 | `created_by` | yes | `ActorId` |  | 发送者。 |

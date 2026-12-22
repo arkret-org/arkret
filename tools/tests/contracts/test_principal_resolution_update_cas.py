@@ -53,14 +53,6 @@ class PrincipalResolutionCasTests(unittest.TestCase):
         value['expected_commit_id'] = {'commit_id': value['expected_commit_id'], 'value': value['next']}
         self.assertFalse(self.validator().is_valid(value))
 
-    def test_envelope_guard_stays_forbidden(self):
-        envelope = json.loads((ART / 'schemas/event-envelope.schema.json').read_text(encoding='utf-8'))
-        self.assertFalse(envelope['additionalProperties'])
-        self.assertTrue({'expected_commit_id', 'preconditions'}.isdisjoint(envelope['properties']))
-        entries = json.loads((ART / 'registry/forbidden-wire-fields.json').read_text(encoding='utf-8'))['entries']
-        forbidden = {entry['id'] for entry in entries if entry.get('context') == 'producer_event_envelope_root'}
-        self.assertTrue({'expected_commit_id', 'preconditions'} <= forbidden)
-
     def test_adapter_contract_uses_typed_selector_and_signed_commit_guard(self):
         catalog = json.loads((ART / 'registry/contract-registry.json').read_text(encoding='utf-8'))
         contract = catalog['did_method_adapter_registry']['principal_resolution_contract']

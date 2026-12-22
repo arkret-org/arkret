@@ -3,8 +3,6 @@
 import copy
 import json
 import unittest
-from pathlib import Path
-
 import sys
 from pathlib import Path
 
@@ -27,7 +25,7 @@ class ForbiddenWireContextTests(unittest.TestCase):
         changed['entries'][0]['context'] = 'private_unregistered_scope'
         self.assertTrue(vocabulary_errors(changed, ARTIFACTS / 'schemas'))
         changed = copy.deepcopy(self.registry)
-        changed['context_definitions']['message']['selectors'][0]['schema_ref'] = 'message.schema.json#/$defs/missing'
+        changed['context_definitions']['strand_payload']['selectors'][0]['schema_ref'] = 'message.schema.json#/$defs/missing'
         self.assertTrue(vocabulary_errors(changed, ARTIFACTS / 'schemas'))
 
     def test_missing_matcher_is_not_interpreted_from_id(self):
@@ -35,13 +33,13 @@ class ForbiddenWireContextTests(unittest.TestCase):
         self.assertTrue(vocabulary_errors(self.registry, ARTIFACTS / 'schemas'))
 
     def test_nonexistent_instance_domain_fails_even_when_schema_exists(self):
-        self.registry['context_definitions']['message']['selectors'][0]['instance_pointer'] = '/nonexistent/container'
+        self.registry['context_definitions']['strand_payload']['selectors'][0]['instance_pointer'] = '/nonexistent/container'
         self.assertTrue(vocabulary_errors(self.registry, ARTIFACTS / 'schemas'))
 
     def test_consistently_renamed_noncanonical_vocabulary_is_rejected(self):
         changed = copy.deepcopy(self.registry)
-        previous = 'authority_ordered_projection_kind_value'
-        invalid = 'authority-ordered projection_kind_value'
+        previous = 'event_payload'
+        invalid = 'event-payload'
         kinds = changed['context_matching']['document_kinds']
         kinds[kinds.index(previous)] = invalid
         for definition in changed['context_definitions'].values():
@@ -50,8 +48,8 @@ class ForbiddenWireContextTests(unittest.TestCase):
                     selector['document_kind'] = invalid
         self.assertTrue(any('strict snake_case' in error for error in vocabulary_errors(changed, ARTIFACTS / 'schemas')))
         changed = copy.deepcopy(self.registry)
-        previous = 'crdt_authority_ordered_projection_enum'
-        invalid = 'crdt_authority-ordered projection_enum'
+        previous = 'strand_payload'
+        invalid = 'strand-payload'
         changed['context_definitions'][invalid] = changed['context_definitions'].pop(previous)
         for entry in changed['entries']:
             if entry['context'] == previous:

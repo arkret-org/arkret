@@ -108,26 +108,17 @@ def vocabulary_errors(registry: dict, schemas: Path) -> list[str]:
                 errors.append(f'{name}: unresolved schema_ref {ref}: {error}')
     for entry in registry.get('entries', []):
         matcher = entry.get('match', {})
-        if matcher.get('kind') not in ('field', 'path', 'patch_path', 'value', 'prefix', 'pattern'):
+        if matcher.get('kind') not in ('field', 'path', 'patch_path'):
             errors.append(f'{entry.get("id")}: invalid matcher kind')
         values = matcher.get('values')
         if not isinstance(values, list) or not values or any(not isinstance(v, str) or not v for v in values):
             errors.append(f'{entry.get("id")}: nonempty literal matcher values required')
-        elif matcher.get('kind') == 'pattern':
-            for value in values:
-                try:
-                    re.compile(value)
-                except re.error:
-                    errors.append(f'{entry.get("id")}: invalid matcher pattern')
-        if set(matcher) - {'kind', 'values', 'value_pointer'}:
+        if set(matcher) - {'kind', 'values'}:
             errors.append(f'{entry.get("id")}: unknown matcher property')
         if entry.get('context') not in definitions:
             errors.append(f'{entry.get("id")}: undefined context')
         elif any(s.get('match_kind') == 'patch' for s in definitions[entry['context']].get('selectors', [])) and matcher.get('kind') not in ('field', 'path'):
             errors.append(f'{entry.get("id")}: create-context patch scope requires a field or path matcher')
-        pointer = matcher.get('value_pointer', '')
-        if not isinstance(pointer, str) or (pointer and not pointer.startswith('/')) or re.search(r'~(?![01])', pointer):
-            errors.append(f'{entry.get("id")}: invalid matcher value_pointer')
     return errors
 
 

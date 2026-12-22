@@ -4943,7 +4943,7 @@
           }
         },
         {
-          "$comment": "ak.message.create payload MUST NOT carry revision_root. Reducer initializes revision_root := id on create; only ak.message.revise events may set it. See zh/models/strand-and-message.md §9 and forbidden-wire-fields.json `revision_root/message_create_payload`.",
+          "$comment": "ak.message.create payload MUST NOT carry revision_root. Reducer initializes revision_root := id on create; only ak.message.revise events may set it. See zh/models/strand-and-message.md §9.",
           "not": {
             "required": [
               "revision_root"
@@ -4951,7 +4951,7 @@
           }
         },
         {
-          "$comment": "ak.message.create payload MUST NOT carry message_id. The materialized Message.id is obtained by retyping the creating Event.event_id's full 33-byte / 44-character token; a second identity would create a conflicting truth source. See zh/models/strand-and-message.md §9 and forbidden-wire-fields.json `message_id/message_create_payload`.",
+          "$comment": "ak.message.create payload MUST NOT carry message_id. The materialized Message.id is obtained by retyping the creating Event.event_id's full 33-byte / 44-character token; a second identity would create a conflicting truth source. See zh/models/strand-and-message.md §9.",
           "not": {
             "required": [
               "message_id"

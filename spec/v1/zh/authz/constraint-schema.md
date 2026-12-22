@@ -797,12 +797,7 @@ MUST NOT 互用 nonce，也 MUST NOT 把一方的满足自动换算成另一方�
 
 #### 9.2.7 提交前审批（normative）
 
-v1 的所有审批均须在提交前完成，不存在先创建提案对象、
-再批准该对象的路径。审批目标只能是 §9.2.3 的两支之一。已移除的提案模式字段与
-绑定名由 [`forbidden-wire-fields.json`](../../artifacts/registry/forbidden-wire-fields.json)
-`hard_reject`，MUST NOT 以任何 `constraint_subkind=approval` 字段 或 evidence 成员
-重新出现。`approval_threshold` / `timeout_ms` 保留；没有独立 proposal 状态的 v1 不定义
-`auto_reject_on_timeout`，该成员不在 closed constraint 中，MUST `schema_violation`。
+所有审批 MUST 在提交前完成，审批目标只能是 §9.2.3 的两支之一。审批门槛和超时分别由 `approval_threshold`、`timeout_ms` 表达。约束及证据 MUST 按各自的封闭 Schema 验证。
 
 Agent 的 Sidecar 私密提案与既有 action_request／action_reject 不产生本节的审批 constraint，也不制造项目写权。
 

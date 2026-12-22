@@ -1,14 +1,4 @@
-"""Tests for the two gates added when `ak.events.checkpoint.*` was withdrawn.
-
-Three registered Merkle domain separations survived every existing gate for one
-reason each. `check_proof_context_object_family_schemas` exempts `merkle_*` by
-construction, so nothing required the families to be reachable; and the registry
-lint validates `binding_fields` only as a non-empty string array, so nothing
-noticed that the leaf hashed `producer_revision`, a member of the closed
-forbidden set for `producer_event_envelope_root`.
-
-These tests pin carrier anchors, field binding, and runner integration.
-"""
+"""Validate proof family anchors and Event proof binding sources."""
 
 from __future__ import annotations
 
@@ -139,109 +129,23 @@ class AnchorGateTest(unittest.TestCase):
         self.assertEqual(lint.errors, [])
 
 
-class ForbiddenBindingFieldGateTest(unittest.TestCase):
-    """Binding a field the Event wire forbids makes the separation unimplementable."""
-
-    FORBIDDEN = {
-        "entries": [
-            {
-                "id": "producer_revision",
-                "context": "producer_event_envelope_root",
-                "match": {"kind": "field", "values": ["producer_revision"]},
-            }
-        ]
-    }
-
-    def run_gate(self, registry: dict, forbidden: dict | None = None) -> list[str]:
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            registry_path = root / "proof-context-registry.json"
-            forbidden_path = root / "forbidden-wire-fields.json"
-            registry_path.write_text(json.dumps(registry), encoding="utf-8")
-            forbidden_path.write_text(
-                json.dumps(self.FORBIDDEN if forbidden is None else forbidden), encoding="utf-8"
-            )
-            lint = Lint()
-            with (
-                mock.patch.object(gate, "PROOF_CONTEXT_REGISTRY", registry_path),
-                mock.patch.object(gate, "FORBIDDEN_WIRE_FIELDS", forbidden_path),
-            ):
-                gate.check_domain_separation_binding_fields_are_carriable(lint)
-            return lint.errors
-
-    def test_forbidden_binding_field_fails(self) -> None:
-        errors = self.run_gate(
-            {
-                "contexts": [],
-                "domain_separations": [
-                    carrier_row(binding_fields=["kind", "event_id", "producer_revision"])
-                ],
-            }
-        )
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("producer_revision", errors[0])
-
-    def test_optional_marker_does_not_launder_the_field(self) -> None:
-        errors = self.run_gate(
-            {
-                "contexts": [],
-                "domain_separations": [carrier_row(binding_fields=["producer_revision?"])],
-            }
-        )
-        self.assertEqual(len(errors), 1, errors)
-
-    def test_contexts_rows_are_checked_too(self) -> None:
-        errors = self.run_gate(
-            {
-                "contexts": [
-                    {
-                        "context": "ak.probe_proof.v1",
-                        "object_family": "probe",
-                        "binding_fields": ["hlc"],
-                    }
-                ],
-                "domain_separations": [],
-            },
-            forbidden={
-                "entries": [
-                    {
-                        "id": "hlc",
-                        "context": "producer_event_envelope_root",
-                        "match": {"kind": "field", "values": ["hlc"]},
-                    }
-                ]
-            },
-        )
-        self.assertEqual(len(errors), 1, errors)
-        self.assertIn("hlc", errors[0])
-
-    def test_field_forbidden_only_in_another_context_is_allowed(self) -> None:
-        errors = self.run_gate(
-            {
-                "contexts": [],
-                "domain_separations": [carrier_row(binding_fields=["producer_revision"])],
-            },
-            forbidden={
-                "entries": [
-                    {
-                        "id": "producer_revision",
-                        "context": "some_other_context",
-                        "match": {"kind": "field", "values": ["producer_revision"]},
-                    }
-                ]
-            },
-        )
-        self.assertTrue(any("no field entries registered" in message for message in errors), errors)
-
-    def test_clean_registry_passes(self) -> None:
-        self.assertEqual(
-            self.run_gate({"contexts": [], "domain_separations": [carrier_row()]}), []
-        )
-
-    def test_shipped_registry_binds_no_forbidden_field(self) -> None:
+class EventBindingSourceTest(unittest.TestCase):
+    def test_event_bindings_use_declared_sources(self) -> None:
         lint = Lint()
         gate.check_domain_separation_binding_fields_are_carriable(lint)
         self.assertEqual(lint.errors, [])
+
+    def test_unavailable_event_input_is_rejected(self) -> None:
+        registry = json.loads(gate.PROOF_CONTEXT_REGISTRY.read_text(encoding="utf-8"))
+        row = next(r for r in registry["contexts"] if r["object_family"] == "event_envelope")
+        row["binding_fields"].append("undeclared_input?")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "proof-context-registry.json"
+            path.write_text(json.dumps(registry), encoding="utf-8")
+            lint = Lint()
+            with mock.patch.object(gate, "PROOF_CONTEXT_REGISTRY", path):
+                gate.check_domain_separation_binding_fields_are_carriable(lint)
+            self.assertTrue(any("undeclared_input" in e for e in lint.errors))
 
 
 class RunnerWiringTest(unittest.TestCase):

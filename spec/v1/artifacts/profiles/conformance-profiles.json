@@ -123,26 +123,14 @@
           "decision_points": [
             {
               "id": "forbidden_top_level_members_refused",
-              "requirement": "hlc, producer_revision, domain_refs and requirements at the Event top level are each refused with schema_violation rather than ignored or stripped.",
+              "requirement": "An undeclared Event root member is refused with schema_violation.",
               "vectors": [
                 "ak.vector.sdk.envelope_forbidden_top_level_fields.v1"
               ],
               "required_case_refs": [
                 {
                   "fixture_ref": "fixtures/sdk-precheck-fixture.json",
-                  "case_id": "hlc_at_the_event_top_level_is_refused"
-                },
-                {
-                  "fixture_ref": "fixtures/sdk-precheck-fixture.json",
-                  "case_id": "producer_revision_at_the_event_top_level_is_refused"
-                },
-                {
-                  "fixture_ref": "fixtures/sdk-precheck-fixture.json",
-                  "case_id": "domain_refs_at_the_event_top_level_is_refused"
-                },
-                {
-                  "fixture_ref": "fixtures/sdk-precheck-fixture.json",
-                  "case_id": "requirements_at_the_event_top_level_is_refused"
+                  "case_id": "undeclared_event_root_member_is_refused"
                 }
               ]
             },

@@ -665,10 +665,6 @@ def check_proof_context_object_family_schemas(lint: Lint) -> None:
                 )
 
 
-FORBIDDEN_WIRE_FIELDS = ARTIFACTS / "registry" / "forbidden-wire-fields.json"
-FORBIDDEN_EVENT_CONTEXT = "producer_event_envelope_root"
-
-
 def _row_is_anchored(row: dict[str, Any]) -> bool:
     """Require an explicit independent definition; a bare occurrence is not one.
 
@@ -739,65 +735,24 @@ def check_proof_context_carrier_family_anchors(lint: Lint) -> None:
 
 
 def check_domain_separation_binding_fields_are_carriable(lint: Lint) -> None:
-    """No proof context may bind a field the Event wire forbids.
-
-    ``ak.events.checkpoint.leaf.v1`` hashed ``producer_revision`` into its Merkle
-    leaf while ``zh/models/event-and-patch.md`` and
-    ``zh/sync/authority-commit-log.md`` both place that field in the closed
-    forbidden set for ``producer_event_envelope_root``. A binding field that can
-    never appear leaves an implementer two bad choices: derive no digest at all,
-    or silently skip the missing member, which discards the very separation the
-    row exists to provide. Either way the registry states a commitment nobody can
-    reproduce.
-
-    This rule is independent of whether any particular family survives: binding a
-    forbidden field is wrong whether the family is withdrawn or fleshed out.
-    """
-    forbidden = load_json(lint, FORBIDDEN_WIRE_FIELDS)
-    entries = forbidden.get("entries") if isinstance(forbidden, dict) else None
-    if not isinstance(entries, list) or not entries:
-        lint.fail(FORBIDDEN_WIRE_FIELDS, "entries[] must be a non-empty array")
+    """Require an available source for each Event proof binding input."""
+    registry = load_json(lint, PROOF_CONTEXT_REGISTRY)
+    schema = load_json(lint, ARTIFACTS / "schemas/event-envelope.schema.json")
+    if not isinstance(registry, dict) or not isinstance(schema, dict):
         return
-    names: set[str] = set()
-    for entry in entries:
-        if not isinstance(entry, dict) or entry.get("context") != FORBIDDEN_EVENT_CONTEXT:
-            continue
-        match = entry.get("match")
-        if not isinstance(match, dict) or match.get("kind") != "field":
-            continue
-        names.update(value for value in (match.get("values") or []) if isinstance(value, str))
-    if not names:
-        lint.fail(
-            FORBIDDEN_WIRE_FIELDS,
-            f"no field entries registered for context {FORBIDDEN_EVENT_CONTEXT}; "
-            "the proof-context binding gate would silently pass",
-        )
+    rows = [row for row in registry.get("contexts", [])
+            if row.get("object_family") == "event_envelope"]
+    if len(rows) != 1:
+        lint.fail(PROOF_CONTEXT_REGISTRY, "expected one Event envelope proof context")
         return
-
-    data = load_json(lint, PROOF_CONTEXT_REGISTRY)
-    if not isinstance(data, dict):
-        lint.fail(PROOF_CONTEXT_REGISTRY, "proof context registry must be an object")
-        return
-    for array_name in ("contexts", "domain_separations"):
-        rows = data.get(array_name)
-        if not isinstance(rows, list):
-            continue
-        for index, row in enumerate(rows):
-            if not isinstance(row, dict):
-                continue
-            fields = row.get("binding_fields")
-            if not isinstance(fields, list):
-                continue
-            offending = sorted(
-                {item.removesuffix("?") for item in fields if isinstance(item, str)} & names
-            )
-            if offending:
-                lint.fail(
-                    PROOF_CONTEXT_REGISTRY,
-                    f"{array_name}[{index}] binds {', '.join(offending)}, which the Event wire "
-                    f"forbids in the {FORBIDDEN_EVENT_CONTEXT} context; a binding field that can "
-                    "never appear makes the separation unimplementable",
-                )
+    row = rows[0]
+    proof = schema.get("$defs", {}).get("producer_event_proof", {})
+    sources = set(schema.get("properties", {})) | set(proof.get("properties", {}))
+    sources.update(item["field"] for item in row.get("injected_fields", [])
+                   if isinstance(item, dict) and isinstance(item.get("field"), str))
+    for name in row.get("binding_fields", []):
+        if not isinstance(name, str) or name.removesuffix("?") not in sources:
+            lint.fail(PROOF_CONTEXT_REGISTRY, f"Event proof binding has no declared source: {name}")
 
 
 def check_local_signature_binding_fields_match_schema(lint: Lint) -> None:

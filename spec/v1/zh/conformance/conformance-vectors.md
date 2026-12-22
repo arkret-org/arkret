@@ -566,8 +566,7 @@ reducer 状态、投影、查询结果、本地缓存与出向 effect port 中�
 也不会把它规整、补默认值或修复成可接纳形态。观测点是被消费效果的缺席，而不是另一个独立 payload acceptance gate；payload catalog
 仅可作为同一 canonical schema 合同的对账／authoring seam，不得形成第二套 acceptance semantics。
 
-`ak.vector.sdk.envelope_forbidden_top_level_fields.v1` MUST 证明：`hlc`、`producer_revision`、`domain_refs`、
-`requirements` 出现在 Event 顶层时逐个以 `schema_violation` 被拒，而不是被忽略或剥除；Event root required 的
+`ak.vector.sdk.envelope_forbidden_top_level_fields.v1` MUST 证明 Event 顶层的未声明成员触发 `schema_violation`。Event root required 的
 `producer_proof`、`scope_ref` 与 `actor_id` 各自缺失时同样被拒，且不从默认值、传输层、会话或相邻 Event 合成替代值后
 进入验证路径。`semantic_refs` 是 optional；只有具体 event-kind admission selector 能要求某一 role，本通用向量不得把
 `semantic_refs[role=authorized_by]` 虚构成所有 Event 的 required member。
