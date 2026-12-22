@@ -75,6 +75,12 @@
         },
         {
           "document_kind": "schema_instance",
+          "schema_ref": "event-payload.schema.json#/$defs/relation_replace_payload",
+          "instance_pointer": "/relation",
+          "match_kind": "root"
+        },
+        {
+          "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/relation_update_payload",
           "instance_pointer": "",
           "match_kind": "patch"
