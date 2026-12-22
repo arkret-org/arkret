@@ -532,7 +532,7 @@ non-empty text => count(U+000A) + (last scalar is U+000A ? 0 : 1)
 ```
 | 字段 | 类型 | 必需 | 说明 |
 |------|------|------|------|
-| `parts` | ContentBlock[] | MUST | 按展示顺序排列的 Content Block 数组。`parts` 是 `ak.content.composite` 的 canonical wire 字段名；旧拼写 `blocks` MUST 被 schema 以 `schema_violation` 拒绝（见 [`spec/v1/artifacts/registry/forbidden-wire-fields.json`](../../artifacts/registry/forbidden-wire-fields.json)）。 |
+| `parts` | ContentBlock[] | MUST | 按展示顺序排列的 Content Block 数组。 |
 
 ## 6. 引用与回复 (Reply)
 

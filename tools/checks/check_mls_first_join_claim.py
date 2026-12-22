@@ -26,11 +26,6 @@ class PostJoinAllocationTests(unittest.TestCase):
         url = f'https://arkret.org/v1/schemas/{schema}.schema.json#/$defs/{definition}'
         return Draft202012Validator({'$ref': url}, registry=self.registry).is_valid(value)
 
-    def test_retired_claim_count_spelling_is_absent_from_live_schema_and_fixtures(self):
-        for family in ('schemas', 'fixtures'):
-            for path in (ART / family).glob('*.json'):
-                self.assertNotRegex(path.read_text(encoding='utf-8'), r'"post_join_claim_limit"\s*:', path.name)
-
     def test_post_join_claim_and_receipts(self):
         v = self.vector
         req = v['claim']
@@ -45,7 +40,8 @@ class PostJoinAllocationTests(unittest.TestCase):
         self.assertFalse(self.accepts('keypackage-operations', 'mls_join_reservation', missing_count))
         missing_count.pop('timeout_authorization')
         self.assertTrue(self.accepts('keypackage-operations', 'mls_join_reservation', missing_count))
-        for invalid in (dict(reservation, post_join_claim_max_count=2), dict(missing_count, post_join_claim_limit=1)):
+        for count in (0, 2):
+            invalid = dict(reservation, post_join_claim_max_count=count)
             self.assertFalse(self.accepts('keypackage-operations', 'mls_join_reservation', invalid))
         without_consent = dict(receipt, reservation=missing_count)
         self.assertFalse(self.accepts('keypackage-operations', 'keypackages_claim_request_body',

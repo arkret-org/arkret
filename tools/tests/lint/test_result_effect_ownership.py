@@ -5,7 +5,6 @@ from __future__ import annotations
 import copy
 import sys
 import unittest
-import tempfile
 from unittest.mock import patch
 from pathlib import Path
 
@@ -49,15 +48,6 @@ class EffectOwnershipTest(unittest.TestCase):
     def test_live_contract_is_closed(self) -> None:
         self.assertEqual(self._run(), [])
 
-    def test_no_persistent_event_remains_owned_gap(self) -> None:
-        document = gate.load_json(gate.Lint(), gate.CONTRACT_REGISTRY)
-        gaps = [
-            row["event_kind"]
-            for row in document["event_kind_registry"]["event_kinds"]
-            if row.get("effect_ownership", {}).get("kind") == "owned_gap"
-        ]
-        self.assertEqual(gaps, [])
-
     def test_active_durable_kind_cannot_omit_ownership(self) -> None:
         errors = self._new_errors(
             lambda d: event_row(d, "ak.message.create").pop("effect_ownership")
@@ -74,8 +64,8 @@ class EffectOwnershipTest(unittest.TestCase):
     def test_typed_writer_cannot_name_a_second_owner(self) -> None:
         def mutate(document: dict) -> None:
             event_row(document, "ak.reaction.add")["effect_ownership"][
-                "owner_report"
-            ] = "external/reports/probe.md"
+                "service_contract_id"
+            ] = "example_service"
 
         errors = self._new_errors(mutate)
         self.assertTrue(any("must have exactly" in error for error in errors), errors)
@@ -111,13 +101,7 @@ class EffectOwnershipTest(unittest.TestCase):
 
     def test_service_branch_cannot_be_left_with_an_orphan_owner(self) -> None:
         def mutate(document: dict) -> None:
-            event_row(document, "ak.contact.accepted")["effect_ownership"] = {
-                "kind": "owned_gap",
-                "owner_report": "external/reports/unregistered-owner.md",
-                "closure_condition": (
-                    "Register the complete state_writes[] contract for ak.contact.accepted, including every written family, exact selector, projection, value schema, guard and field source."
-                ),
-            }
+            event_row(document, "ak.contact.accepted").pop("effect_ownership")
 
         errors = self._new_errors(mutate)
         self.assertTrue(any("orphan private effect owner" in error for error in errors), errors)
@@ -152,47 +136,6 @@ class EffectOwnershipTest(unittest.TestCase):
 
         errors = self._new_errors(mutate)
         self.assertTrue(any("duplicates governance_generation" in error for error in errors), errors)
-
-    def test_owned_gap_requires_a_live_owner_report(self) -> None:
-        def mutate(document: dict) -> None:
-            row = event_row(document, "ak.schema.define")
-            row.pop("state_writes")
-            row["effect_ownership"] = {
-                "kind": "owned_gap",
-                "owner_report": "external/reports/no-such-report.md",
-                "closure_condition": "Register ak.schema.define state_writes[] including family, selector, projection, value schema, guard and field source.",
-            }
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory).resolve() / "arkret"
-            root.mkdir()
-            (root.parent / "external").mkdir()
-            with patch.object(gate, "ROOT", root):
-                errors = self._new_errors(mutate)
-        self.assertTrue(any("orphaned" in error for error in errors), errors)
-
-
-    def test_owned_gap_requires_a_precise_closure_condition(self) -> None:
-        def mutate(document: dict) -> None:
-            event_row(document, "ak.schema.define")["effect_ownership"] = {
-                "kind": "owned_gap",
-                "owner_report": "external/reports/unregistered-owner.md",
-                "closure_condition": "later",
-            }
-
-        errors = self._new_errors(mutate)
-        self.assertTrue(any("closure_condition" in error for error in errors), errors)
-
-    def test_owned_gap_cannot_hide_a_registered_writer(self) -> None:
-        def mutate(document: dict) -> None:
-            row = event_row(document, "ak.schema.define")
-            row["effect_ownership"] = {
-                "kind": "owned_gap",
-                "owner_report": "external/reports/unregistered-owner.md",
-                "closure_condition": "Register the complete typed result write contract and replace this temporary classification.",
-            }
-
-        errors = self._new_errors(mutate)
-        self.assertTrue(any("already writes typed results" in error for error in errors), errors)
 
     def test_actor_private_kind_cannot_omit_ownership(self) -> None:
         def mutate(document: dict) -> None:
@@ -254,15 +197,7 @@ class EffectOwnershipTest(unittest.TestCase):
 
     def test_actor_private_effect_branch_cannot_be_orphaned(self) -> None:
         def mutate(document: dict) -> None:
-            event_row(document, "ak.device.push_route")["effect_ownership"] = {
-                "kind": "owned_gap",
-                "owner_report": "external/reports/unregistered-owner.md",
-                "closure_condition": (
-                    "Register the complete actor-private durable effect contract for ak.device.push_route, "
-                    "including its storage owner, unique key, CAS, retry, zero-side-effect rejection and "
-                    "maintenance sources; then classify it as private_service_effect."
-                ),
-            }
+            event_row(document, "ak.device.push_route").pop("effect_ownership")
 
         errors = self._new_errors(mutate)
         self.assertTrue(any("orphan private effect owner" in error for error in errors), errors)

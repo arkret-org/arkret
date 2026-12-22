@@ -80,7 +80,7 @@ PCR成功而response丢失，即使旧recovery grant已到期、AA账号仍deact
 ## 3. SecurityRotationTransaction
 
 固定绑定 revoke Event、新 secret commitment、唯一 `secret_storage`
-`backup_rotations[]` 与 `erase_confirmation_digest`（删除已退役的 `local_commit_digest`）。数组恰有一项并必须包含
+`backup_rotations[]` 与 `erase_confirmation_digest`。数组恰有一项并必须包含
 `previous_series_id`、`new_series_id`、完整 `new_backups[]`、`active_series_event_id` 与完整
 `old_backups[]`。该项或其任一 backup id/digest 在 create 后都不得替换。
 

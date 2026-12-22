@@ -229,7 +229,7 @@ create payload MUST 省略 `call_id`；`call_id = retype(event_id, "call")`，�
 `call_roster` 与 `call_moderation` 的 value MUST 为完整 `{entries,last_source}`，closed shape 由
 [`current-state.schema.json`](../../artifacts/schemas/current-state.schema.json) 的同名 value 定义。
 它们仍属于 `commit-ordered projection`；canonical registry 使用 `set` 与下列封闭 derivation，
-不再使用 Call 的累计 `keyed_set_add`。该变更不改变 Event delta、接受顺序或其它 keyed-set family。
+按 Event 的接纳顺序应用 delta。
 
 **确定性投影**：治理 Station MUST 在接受原 Event/StreamCommit 的同一事务内，从锁定的完整前态
 及本次 accepted delta 计算完整后态；副本 MUST 按原 stream 顺序重建同一结果，不得重新接纳或重签来源。

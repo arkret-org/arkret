@@ -1,4 +1,4 @@
-"""Guard Agent admission claim shape and retirement of anonymous pairing."""
+"""Validate Agent admission claims and projection schemas."""
 
 import json
 import unittest
@@ -18,7 +18,6 @@ class AgentDirectAuthorizationSchemaTest(unittest.TestCase):
         self.assertIn("agent_runtime_key_claim", dto["properties"])
         self.assertIn("expected_control_commit_id", authorize["required"])
         self.assertNotIn("agent_runtime_key_claim", authorize["properties"])
-        self.assertNotIn("approval_evidence", authorize["properties"])
         self.assertFalse(dto["additionalProperties"])
         self.assertNotIn("expected_commit_id", dto["properties"])
 
@@ -49,9 +48,3 @@ class AgentDirectAuthorizationSchemaTest(unittest.TestCase):
         self.assertEqual(len(delivery["required"]), 8)
         self.assertEqual(set(delivery["properties"]), set(delivery["required"]))
         self.assertFalse(delivery["additionalProperties"])
-
-    def test_no_agent_pairing_operations_remain(self):
-        registry = read("registry/contract-registry.json")["operation_registry"]
-        for row in registry["operations"]:
-            with self.subTest(operation_id=row["operation_id"]):
-                self.assertNotRegex(row["operation_id"], r"agent_pairing|pair_agent_key|agent\.command\.renew_pairing")

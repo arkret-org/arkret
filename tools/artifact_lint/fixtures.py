@@ -3760,33 +3760,6 @@ def check_fixture_schema_instance_bindings(lint: Lint) -> None:
         check_json_instance_against_schema(lint, path, pointer, schema_ref, instance)
 
 
-def _event_id_validation_error(value: Any, active_suite_codes: set[int]) -> str | None:
-    """Return the semantic v1 Event-ID validation error, if any."""
-
-    if not isinstance(value, str) or not value.startswith("ak:event:"):
-        return "must be an ak:event: identifier"
-    token = value.removeprefix("ak:event:")
-    if not re.fullmatch(r"[A-Za-z0-9_-]{44}", token):
-        return "must carry a canonical 44-character base64url token"
-    try:
-        body = base64.urlsafe_b64decode(token + "=" * (-len(token) % 4))
-    except (ValueError, binascii.Error):
-        return "must carry decodable base64url"
-    if base64.urlsafe_b64encode(body).rstrip(b"=").decode("ascii") != token:
-        return "must use canonical unpadded base64url"
-    if len(body) != 33:
-        return "must decode to the 33-byte v1 Event-ID body"
-    header = body[0]
-    if header >> 4:
-        return f"uses non-zero reserved header nibble 0x{header:02x}"
-    suite_code = header & 0x0F
-    if suite_code == 0:
-        return "uses permanently invalid digest-suite code 0x0"
-    if suite_code not in active_suite_codes:
-        return f"uses inactive or unassigned digest-suite code 0x{suite_code:x}"
-    return None
-
-
 def check_keypackage_write_transcript_fixture(lint: Lint) -> None:
     """Bind every KeyPackage write transcript to its wire schema and bytes.
 

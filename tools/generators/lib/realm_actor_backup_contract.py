@@ -487,11 +487,6 @@ class ArchiveReference:
             raise ValueError("root awaits a real matching publication acknowledgement")
         return sorted(refs)
 
-    def list_exact_scope(self, actor, scope):
-        wanted = series_key(actor, scope)
-        return [copy.deepcopy(packet) for packet in self.packets.values() if
-            series_key(packet["actor_id"], packet["contents"][0]["root_context"]["effective_scope"]) == wanted]
-
 
 def execute_decision_cases(data):
     """Recompute crypto/reference outcomes, never physical custody or process isolation."""

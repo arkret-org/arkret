@@ -159,7 +159,7 @@ see_also:
 | Plaintext Visible Service | 明文可见服务 | Realm policy 显式声明可接收非加密私有内容或可逆派生摘要的服务。 |
 | History Visibility | 历史可见性 | 控制加入 Realm 后能看到多少历史事件的范围规则。 |
 | Join Rule | 加入规则 | 控制 Actor 如何加入 Realm 的策略（public、invite、knock、restricted 等）。 |
-| Agent | 个人 Agent（canonical） | Controller 主动 provision、拥有独立 DID/PCR、accountability 与 Agent Runtime key 的一等 principal；Actor Profile 可分类为 `actor_kind=agent`，但安全身份来自 provisioning 与 accountability。Arkret 不再定义 Native/普通/托管等 Agent 子类；`Native Personal Agent` 与 `Personal Agent` 仅是历史称呼，新增 normative 文本 MUST 使用 **Agent**。详见 [`actor.md` §3.3](../models/actor.md)。 |
+| Agent | 个人 Agent（canonical） | Controller 主动 provision、拥有独立 DID/PCR、accountability 与 Agent Runtime key 的一等 principal；Actor Profile 可分类为 `actor_kind=agent`，但安全身份来自 provisioning 与 accountability。详见 [`actor.md` §3.3](../models/actor.md)。 |
 | Bot | Applet Bot（canonical） | Applet 创建或托管的自动化 Actor；Actor Profile 分类为 `actor_kind=bot`。Bot 的 lifecycle 与授权根来自 Applet registration/install/provisioning，不得以 Profile `actor_kind=agent` 冒充 Agent，也不进入 Agent provisioning、Sidecar 或 controller membership cascade。 |
 | Agent Runtime | Agent 运行时 | 执行 Agent 业务逻辑的进程或容器；持有运行私钥，依据 controller 原签并已接纳的 `ak.agent.key.authorize` 与原生激活结果使用该密钥。Agent Runtime 是部署单元，不是 protocol principal；它代表的 principal 只能是 Agent。Applet Bot 使用 Applet runtime/registration 路径，不称 Agent Runtime。 |
 | Ghost Actor | 幽灵 actor | 外部用户在 Realm 的无密钥映射。完整身份为 `{kind:"ghost",realm_ghost_id:{realm_id,ghost_id}}`，资料与状态以创建和已接纳的 Ghost 更新为准。业务由获准网关代发，Ghost 无独立 DID、Device 或 MLS 叶。 |

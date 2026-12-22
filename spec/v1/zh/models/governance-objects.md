@@ -41,7 +41,7 @@ Schema 在 wire 上以 schema id（如 `ak.schema.strand.v1`、`ak.schema.messag
 
 `ak.schema.define` 的 payload MUST 严格匹配
 [`schema_define_state_payload`](../../artifacts/schemas/event-payload.schema.json)：只允许 required
-`value`，不得携带旧 `schema_id` 回声或通用 wrapper 的 `state` / `reason`。`value` MUST 是声明
+`value`，只允许该载体声明的成员。`value` MUST 是声明
 `$schema="https://json-schema.org/draft/2020-12/schema"` 与 `$id` 的 JSON Schema 2020-12 文档；receiver
 MUST 执行 [`payload-validator-profile-registry.json`](../../artifacts/registry/payload-validator-profile-registry.json)
 的 `ak.validator.json_schema_2020_12_definition.v1`。合法但此前未登记的 `value.$id` 正是 define 的

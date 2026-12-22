@@ -352,10 +352,6 @@
           "kind": "service",
           "service_id": "ak:did_core:webvh:z6mkfixture"
         },
-        "sender_actor_id": {
-          "kind": "service",
-          "service_id": "ak:did_core:webvh:z6mkfixture"
-        },
         "created_at": "2026-04-26T00:00:00.000Z",
         "payload": {
           "strand_id": "ak:strand:AVEbR6LJe9T0RIh43YEQxR-vov-d4AbPcHIDId501TNw",
@@ -368,8 +364,7 @@
           "verification_method": "did:webvh:z6mkfixture:alice.example#ak_device_0197",
           "payload_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
           "signature": "signature-base64url-placeholder"
-        },
-        "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        }
       },
       "redaction_receipt": {
         "target_event_id": "ak:event:AS0yTilcRArn_38JhBXLOJlnUIbSufPbMrNVQGc9eVpF",
@@ -466,10 +461,6 @@
           "kind": "service",
           "service_id": "ak:did_core:webvh:z6mkfixture"
         },
-        "sender_actor_id": {
-          "kind": "service",
-          "service_id": "ak:did_core:webvh:z6mkfixture"
-        },
         "created_at": "2026-04-26T00:00:00.000Z",
         "payload": {
           "strand_id": "ak:strand:AVEbR6LJe9T0RIh43YEQxR-vov-d4AbPcHIDId501TNw",
@@ -482,8 +473,7 @@
           "verification_method": "did:webvh:z6mkfixture:alice.example#ak_device_0197",
           "payload_digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
           "signature": "signature-base64url-placeholder"
-        },
-        "station_id": "ak:did_core:webvh:z6mkfixturestationexample"
+        }
       },
       "redaction_receipt": {
         "schema": "ak.schema.erasure_receipt.v1",

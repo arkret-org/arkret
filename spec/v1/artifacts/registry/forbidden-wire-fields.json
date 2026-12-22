@@ -849,23 +849,12 @@
           "match_kind": "descendants"
         }
       ]
-    },
-    "mls_join_reservation": {
-      "selectors": [
-        {
-          "document_kind": "schema_instance",
-          "schema_ref": "keypackage-operations.schema.json#/$defs/mls_join_reservation",
-          "instance_pointer": "",
-          "match_kind": "root"
-        }
-      ]
     }
   },
   "entries": [
     {
       "id": "account_data_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "account_data_key",
       "allowed_contexts": [
@@ -883,7 +872,6 @@
     {
       "id": "account_data_types",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "account_data_key_patterns",
       "allowed_contexts": [
@@ -901,7 +889,6 @@
     {
       "id": "accountable_actor",
       "context": "agent_key_payload",
-      "since_revision": "2026-05-29",
       "rejection_level": "hard_reject",
       "replacement": "accountable_principal_id",
       "allowed_contexts": [
@@ -919,7 +906,6 @@
     {
       "id": "accountable_to",
       "context": "actor_profile",
-      "since_revision": "2026-05-29",
       "rejection_level": "hard_reject",
       "replacement": "accountable_principal_ids",
       "allowed_contexts": [
@@ -937,7 +923,6 @@
     {
       "id": "actor",
       "context": "mimi_update_consent_request_body",
-      "since_revision": "2026-06-10",
       "rejection_level": "hard_reject",
       "replacement": "actor_id",
       "allowed_contexts": [
@@ -955,7 +940,6 @@
     {
       "id": "actor_did",
       "context": "protocol_subject_field",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "actor_id",
       "allowed_contexts": [
@@ -973,7 +957,6 @@
     {
       "id": "actor_kind=agent_ghost",
       "context": "actor_profile.actor_kind",
-      "since_revision": "2026-05-29",
       "rejection_level": "hard_reject",
       "replacement": "actor_kind=integration for an external account/integration mirror or actor_kind=bot for an external bot mirror, plus Applet provenance",
       "allowed_contexts": [
@@ -992,7 +975,6 @@
     {
       "id": "actor_kind=agent_native",
       "context": "actor_profile.actor_kind",
-      "since_revision": "2026-05-29",
       "rejection_level": "hard_reject",
       "replacement": "actor_kind=agent",
       "allowed_contexts": [
@@ -1011,7 +993,6 @@
     {
       "id": "actor_kind=device",
       "context": "actor_profile.actor_kind",
-      "since_revision": "2026-06-09",
       "rejection_level": "hard_reject",
       "replacement": "owning user/organization principal DID as actor_id; device identity via device_id (ak:device:<uuid>) + ak.device.authorize",
       "allowed_contexts": [
@@ -1030,7 +1011,6 @@
     {
       "id": "actor_kind=ghost",
       "context": "actor_profile.actor_kind",
-      "since_revision": "2026-05-29",
       "rejection_level": "hard_reject",
       "replacement": "actor_kind=integration for an external account/integration mirror or actor_kind=bot for an external bot mirror, plus Applet provenance",
       "allowed_contexts": [
@@ -1049,7 +1029,6 @@
     {
       "id": "agent_did",
       "context": "agent_key_payload",
-      "since_revision": "2026-05-29",
       "rejection_level": "hard_reject",
       "replacement": "agent_id",
       "allowed_contexts": [
@@ -1067,7 +1046,6 @@
     {
       "id": "ak.agent.key.authorized",
       "context": "event_kind",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "ak.agent.key.authorize",
       "allowed_contexts": [
@@ -1085,7 +1063,6 @@
     {
       "id": "ak.agent.key.revoked",
       "context": "event_kind",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "ak.agent.key.revoke",
       "allowed_contexts": [
@@ -1103,7 +1080,6 @@
     {
       "id": "ak.agent.key.rotate",
       "context": "event_kind",
-      "since_revision": "2026-07-12",
       "rejection_level": "hard_reject",
       "replacement": "runtime replacement re-pairing: ak.agent.key.authorize (new key) + ak.agent.key.revoke (reason=superseded_by_repairing) in the same accepted transaction",
       "allowed_contexts": [
@@ -1121,7 +1097,6 @@
     {
       "id": "ak.agent.key.rotated",
       "context": "event_kind",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "runtime replacement re-pairing: ak.agent.key.authorize (new key) + ak.agent.key.revoke (reason=superseded_by_repairing) in the same accepted transaction",
       "allowed_contexts": [
@@ -1139,7 +1114,6 @@
     {
       "id": "ak.device.authorized",
       "context": "event_kind",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "ak.device.authorize",
       "allowed_contexts": [
@@ -1157,7 +1131,6 @@
     {
       "id": "ak.device.revoked",
       "context": "event_kind",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "ak.device.revoke",
       "allowed_contexts": [
@@ -1175,7 +1148,6 @@
     {
       "id": "ak.read.marker",
       "context": "event_kind_or_capability_action",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "ak.read_cursor.advance",
       "allowed_contexts": [
@@ -1193,7 +1165,6 @@
     {
       "id": "ak.relation.delete",
       "context": "event_kind",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "ak.relation.tombstone",
       "allowed_contexts": [
@@ -1211,7 +1182,6 @@
     {
       "id": "ak.schema.read_marker.v1",
       "context": "schema_id",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "ak.schema.read_cursor.v1",
       "allowed_contexts": [
@@ -1229,7 +1199,6 @@
     {
       "id": "ak:devmsg:",
       "context": "typed_id_prefix",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "ak:device_message:",
       "allowed_contexts": [
@@ -1247,7 +1216,6 @@
     {
       "id": "ak:notif:",
       "context": "typed_id_prefix",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "ak:notification_projection:",
       "allowed_contexts": [
@@ -1265,7 +1233,6 @@
     {
       "id": "ak:req:",
       "context": "typed_id_prefix",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "ak:request:",
       "allowed_contexts": [
@@ -1283,7 +1250,6 @@
     {
       "id": "ak:rtcpart:",
       "context": "typed_id_prefix",
-      "since_revision": "2026-05-31",
       "rejection_level": "hard_reject",
       "replacement": "ak:rtc_participant:",
       "allowed_contexts": [
@@ -1301,7 +1267,6 @@
     {
       "id": "ak:txn:",
       "context": "typed_id_prefix",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "ak:transaction:",
       "allowed_contexts": [
@@ -1319,7 +1284,6 @@
     {
       "id": "alias",
       "context": "realm_object_or_realm_lifecycle_payload",
-      "since_revision": "2026-07-30",
       "rejection_level": "hard_reject",
       "replacement": "ak.realm.alias",
       "allowed_contexts": [
@@ -1337,7 +1301,6 @@
     {
       "id": "allow_binding_sources",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "allowed_contexts": [
         "changelog",
@@ -1354,7 +1317,6 @@
     {
       "id": "allow_delegated_native_actors",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "delegated_native_actors_allowed",
       "allowed_contexts": [
@@ -1372,7 +1334,6 @@
     {
       "id": "allow_e2ee_join",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "e2ee_join_allowed",
       "allowed_contexts": [
@@ -1390,7 +1351,6 @@
     {
       "id": "allow_ghost_actors",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "ghost_actor_mode",
       "allowed_contexts": [
@@ -1408,7 +1368,6 @@
     {
       "id": "allow_if_visibility_allows",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "visibility_condition_allowed",
       "allowed_contexts": [
@@ -1426,7 +1385,6 @@
     {
       "id": "allow_ipv6",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "ipv6_allowed",
       "allowed_contexts": [
@@ -1444,7 +1402,6 @@
     {
       "id": "allow_last_resort",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "last_resort_allowed",
       "allowed_contexts": [
@@ -1462,7 +1419,6 @@
     {
       "id": "allow_mls_join",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "mls_join_allowed",
       "allowed_contexts": [
@@ -1480,7 +1436,6 @@
     {
       "id": "allow_plaintext_fallback",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "plaintext_fallback_allowed",
       "allowed_contexts": [
@@ -1498,7 +1453,6 @@
     {
       "id": "allow_plaintext_realms",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "plaintext_realms_allowed",
       "allowed_contexts": [
@@ -1516,7 +1470,6 @@
     {
       "id": "allow_redact_after_window",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "redact_after_window_allowed",
       "allowed_contexts": [
@@ -1534,7 +1487,6 @@
     {
       "id": "allow_scope_expansion",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "authority_scope",
       "allowed_contexts": [
@@ -1552,7 +1504,6 @@
     {
       "id": "allow_t0_visible_with_current_policy",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "t0_visibility_with_current_policy_allowed",
       "allowed_contexts": [
@@ -1570,7 +1521,6 @@
     {
       "id": "allow_tcp",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "tcp_allowed",
       "allowed_contexts": [
@@ -1588,7 +1538,6 @@
     {
       "id": "allow_udp",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "udp_allowed",
       "allowed_contexts": [
@@ -1606,7 +1555,6 @@
     {
       "id": "allow_widget",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "widget_allowed",
       "allowed_contexts": [
@@ -1624,7 +1572,6 @@
     {
       "id": "allowed_data_classes",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "allowed_data_labels",
       "allowed_contexts": [
@@ -1642,7 +1589,6 @@
     {
       "id": "allowed_introduction_kinds",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "holder_allowed_introduction_kinds",
       "allowed_contexts": [
@@ -1660,7 +1606,6 @@
     {
       "id": "allowed_object_types",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "allowed_object_kinds",
       "allowed_contexts": [
@@ -1678,7 +1623,6 @@
     {
       "id": "allowed_target_classes",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "allowed_target_kinds",
       "allowed_contexts": [
@@ -1696,7 +1640,6 @@
     {
       "id": "artifact DSL type",
       "context": "artifact_dsl",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "kind / value_shape",
       "allowed_contexts": [
@@ -1714,7 +1657,6 @@
     {
       "id": "available_count",
       "context": "keypackages_upload_response_body",
-      "since_revision": "2026-08-26",
       "rejection_level": "hard_reject",
       "replacement": "accepted/rejected settlement for the submitted batch only",
       "allowed_contexts": [
@@ -1732,7 +1674,6 @@
     {
       "id": "avatar_ref",
       "context": "member_identity.display_profile",
-      "since_revision": "2026-05-29",
       "rejection_level": "hard_reject",
       "replacement": "avatar_blob_ref",
       "allowed_contexts": [
@@ -1750,7 +1691,6 @@
     {
       "id": "backup_class",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "backup_kind",
       "allowed_contexts": [
@@ -1768,7 +1708,6 @@
     {
       "id": "batch_size",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "batch_item_count",
       "allowed_contexts": [
@@ -1786,7 +1725,6 @@
     {
       "id": "blocked_handle_domains",
       "context": "invite_receive_policy_constraints",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "denied_handle_domains",
       "allowed_contexts": [
@@ -1804,7 +1742,6 @@
     {
       "id": "blocks",
       "context": "content_block_composite",
-      "since_revision": "2026-05-23",
       "rejection_level": "hard_reject",
       "replacement": "parts",
       "allowed_contexts": [
@@ -1822,7 +1759,6 @@
     {
       "id": "branch",
       "context": "timeline_event_top_level",
-      "since_revision": "0a5ab85",
       "rejection_level": "hard_reject",
       "replacement": "track_name",
       "allowed_contexts": [
@@ -1840,7 +1776,6 @@
     {
       "id": "by_tier_and_class",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "by_surface_class_and_completeness_class",
       "allowed_contexts": [
@@ -1858,7 +1793,6 @@
     {
       "id": "cache_until",
       "context": "wire_schema_or_payload",
-      "since_revision": "2026-05-29",
       "rejection_level": "hard_reject",
       "replacement": "cache_expires_at",
       "allowed_contexts": [
@@ -1876,7 +1810,6 @@
     {
       "id": "cache_valid_until",
       "context": "wire_schema_or_payload",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "cache_expires_at",
       "allowed_contexts": [
@@ -1894,7 +1827,6 @@
     {
       "id": "capability_tiers",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "surface_classes",
       "allowed_contexts": [
@@ -1912,7 +1844,6 @@
     {
       "id": "changed_at",
       "context": "agent_lifecycle_payload",
-      "since_revision": "2026-05-29",
       "rejection_level": "hard_reject",
       "replacement": "status_changed_at",
       "allowed_contexts": [
@@ -1930,7 +1861,6 @@
     {
       "id": "claim_kind",
       "context": "handle_claim_top_level",
-      "since_revision": "2026-05-29",
       "rejection_level": "hard_reject",
       "replacement": "claim_kind",
       "allowed_contexts": [
@@ -1948,7 +1878,6 @@
     {
       "id": "claim_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "claim_kind",
       "allowed_contexts": [
@@ -1966,7 +1895,6 @@
     {
       "id": "cleartext_commitment",
       "context": "encrypted_envelope",
-      "since_revision": "2026-05-23",
       "rejection_level": "hard_reject",
       "replacement": null,
       "allowed_contexts": [
@@ -1984,7 +1912,6 @@
     {
       "id": "cleartext_sha256",
       "context": "file_transfer_payload_or_account_data_value",
-      "since_revision": "2026-07-02",
       "rejection_level": "hard_reject",
       "replacement": null,
       "allowed_contexts": [
@@ -2002,7 +1929,6 @@
     {
       "id": "constraint_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "constraint_kind",
       "allowed_contexts": [
@@ -2020,7 +1946,6 @@
     {
       "id": "content_class",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "content_kind / plaintext_data_class (context-specific)",
       "allowed_contexts": [
@@ -2038,7 +1963,6 @@
     {
       "id": "cotest_issuer_did",
       "context": "service_describe_verified_profiles",
-      "since_revision": "2026-06-10",
       "rejection_level": "hard_reject",
       "replacement": "verifier_id",
       "allowed_contexts": [
@@ -2056,7 +1980,6 @@
     {
       "id": "cotest_run_id",
       "context": "service_describe_verified_profiles",
-      "since_revision": "2026-06-10",
       "rejection_level": "hard_reject",
       "replacement": "verification_run_id",
       "allowed_contexts": [
@@ -2074,7 +1997,6 @@
     {
       "id": "data_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "account_data_key",
       "allowed_contexts": [
@@ -2092,7 +2014,6 @@
     {
       "id": "denied_object_types",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "denied_object_kinds",
       "allowed_contexts": [
@@ -2110,7 +2031,6 @@
     {
       "id": "deny_redacted_history",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "redacted_history_allowed",
       "allowed_contexts": [
@@ -2128,7 +2048,6 @@
     {
       "id": "destination_service_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "destination_kind",
       "allowed_contexts": [
@@ -2146,7 +2065,6 @@
     {
       "id": "device_key_alg",
       "context": "device_authorize_payload",
-      "since_revision": "2026-05-29",
       "rejection_level": "hard_reject",
       "replacement": "device_key_algorithm",
       "allowed_contexts": [
@@ -2164,7 +2082,6 @@
     {
       "id": "device_key_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "device_key_kind",
       "allowed_contexts": [
@@ -2182,7 +2099,6 @@
     {
       "id": "did_service_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "did_service_kind",
       "allowed_contexts": [
@@ -2200,7 +2116,6 @@
     {
       "id": "discussion_space_ref",
       "context": "strand_payload",
-      "since_revision": "59ac1d4",
       "rejection_level": "hard_reject",
       "replacement": "Realm of the Strand",
       "allowed_contexts": [
@@ -2218,7 +2133,6 @@
     {
       "id": "duration_compact_mini_dsl",
       "context": "wire_duration_string",
-      "since_revision": "2026-05-29",
       "rejection_level": "hard_reject",
       "replacement": "JSON integer milliseconds (*_ms)",
       "allowed_contexts": [
@@ -2236,7 +2150,6 @@
     {
       "id": "encrypted_payload",
       "context": "content_carrier_with_content_counterpart",
-      "since_revision": "2026-06-01",
       "rejection_level": "hard_reject",
       "replacement": "encrypted_content",
       "allowed_contexts": [
@@ -2254,7 +2167,6 @@
     {
       "id": "endpoint_signature",
       "context": "keypackage_upload_entry",
-      "since_revision": "2026-08-26",
       "rejection_level": "hard_reject",
       "replacement": "request-level endpoint_signature",
       "allowed_contexts": [
@@ -2272,7 +2184,6 @@
     {
       "id": "error.delta_contains_data_event",
       "context": "error_code",
-      "since_revision": "2026-09-12",
       "rejection_level": "hard_reject",
       "replacement": "delta_contains_ordinary_event",
       "allowed_contexts": [
@@ -2290,7 +2201,6 @@
     {
       "id": "events",
       "context": "account_subscribe_recipient_delivery_container",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "deliveries",
       "allowed_contexts": [
@@ -2308,7 +2218,6 @@
     {
       "id": "evidence_ref",
       "context": "agent_key_authorize_runtime_attestation",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "attestation_ref",
       "allowed_contexts": [
@@ -2326,7 +2235,6 @@
     {
       "id": "expected_classes",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "expected_confusable_classes",
       "allowed_contexts": [
@@ -2344,7 +2252,6 @@
     {
       "id": "failure_code",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "failure_reason_code",
       "allowed_contexts": [
@@ -2362,7 +2269,6 @@
     {
       "id": "field_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "field_definition",
       "allowed_contexts": [
@@ -2380,7 +2286,6 @@
     {
       "id": "field_types",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "field_definitions",
       "allowed_contexts": [
@@ -2398,7 +2303,6 @@
     {
       "id": "fields",
       "context": "strand_or_message_payload_top_level",
-      "since_revision": "2026-06-01",
       "rejection_level": "hard_reject",
       "replacement": "metadata.fields or encrypted_metadata",
       "allowed_contexts": [
@@ -2416,7 +2320,6 @@
     {
       "id": "fields.rank",
       "context": "relation_payload",
-      "since_revision": "2026-05-23",
       "rejection_level": "hard_reject",
       "replacement": "rank (top-level Relation field)",
       "allowed_contexts": [
@@ -2434,7 +2337,6 @@
     {
       "id": "fields.rank",
       "context": "space_payload",
-      "since_revision": "2026-05-23",
       "rejection_level": "hard_reject",
       "replacement": "rank (top-level Space field)",
       "allowed_contexts": [
@@ -2452,7 +2354,6 @@
     {
       "id": "forbidden_introduction_kinds",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "deployment_denied_introduction_kinds",
       "allowed_contexts": [
@@ -2470,7 +2371,6 @@
     {
       "id": "force_turn",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "turn_required",
       "allowed_contexts": [
@@ -2488,7 +2388,6 @@
     {
       "id": "from_tree_size",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "from_leaf_count",
       "allowed_contexts": [
@@ -2506,7 +2405,6 @@
     {
       "id": "from_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "from_kind",
       "allowed_contexts": [
@@ -2524,7 +2422,6 @@
     {
       "id": "grant_constraint_single_kind_refs_to_ids",
       "context": "grant_constraint",
-      "since_revision": "2026-05-31",
       "rejection_level": "hard_reject",
       "replacement": "allowed_strand_ids / denied_strand_ids / allowed_space_ids / denied_space_ids / realm_ids / approval_principal_ids",
       "allowed_contexts": [
@@ -2548,7 +2445,6 @@
     {
       "id": "hash#key_backup_kdf_params",
       "context": "key_backup.encryption.kdf.parameters",
-      "since_revision": "2026-05-31",
       "rejection_level": "hard_reject",
       "replacement": "digest_algorithm",
       "allowed_contexts": [
@@ -2566,7 +2462,6 @@
     {
       "id": "history_access",
       "context": "space_payload",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "ak.realm.history_access",
       "allowed_contexts": [
@@ -2584,7 +2479,6 @@
     {
       "id": "identifier_suffix_ref_to_id_batch",
       "context": "single_kind_identifier_fields",
-      "since_revision": "2026-05-25",
       "rejection_level": "hard_reject",
       "replacement": "parent_space_id / default_realm_id / retention_policy_id / disclosure_policy_id / rate_limit_policy / policy_id",
       "allowed_contexts": [
@@ -2607,7 +2501,6 @@
     {
       "id": "item_object_types",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "item_object_kinds",
       "allowed_contexts": [
@@ -2625,7 +2518,6 @@
     {
       "id": "item_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "item_kind",
       "allowed_contexts": [
@@ -2643,7 +2535,6 @@
     {
       "id": "item_types",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "item_kinds",
       "allowed_contexts": [
@@ -2661,7 +2552,6 @@
     {
       "id": "join_rule",
       "context": "space_payload",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "ak.realm.join_rule or ak.realm.policy_bundle join policy facet",
       "allowed_contexts": [
@@ -2679,7 +2569,6 @@
     {
       "id": "kind=room",
       "context": "strand_payload.kind",
-      "since_revision": "0a5ab85",
       "rejection_level": "hard_reject",
       "replacement": "realm",
       "allowed_contexts": [
@@ -2699,7 +2588,6 @@
     {
       "id": "authority-ordered projection_types",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "supported_domain reducers",
       "allowed_contexts": [
@@ -2717,7 +2605,6 @@
     {
       "id": "link_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "address_link_kind",
       "allowed_contexts": [
@@ -2735,7 +2622,6 @@
     {
       "id": "message_id",
       "context": "message_create_payload",
-      "since_revision": "2026-07-28",
       "rejection_level": "hard_reject",
       "replacement": "retype_message_id(Event.event_id)",
       "allowed_contexts": [
@@ -2753,7 +2639,6 @@
     {
       "id": "metadata.fields.assigned_actor_ids",
       "context": "strand_payload",
-      "since_revision": "2026-06-07",
       "rejection_level": "hard_reject",
       "replacement": "read-only projection assigned_actor_ids derived from assigned_to Relations",
       "allowed_contexts": [
@@ -2771,7 +2656,6 @@
     {
       "id": "metadata.fields.assigned_to",
       "context": "strand_payload",
-      "since_revision": "2026-06-07",
       "rejection_level": "hard_reject",
       "replacement": "Relation(relation_kind=assigned_to, from_ref=<strand_id>, to_ref=<ActorId object>)",
       "allowed_contexts": [
@@ -2789,7 +2673,6 @@
     {
       "id": "metadata.fields.assignee",
       "context": "strand_payload",
-      "since_revision": "2026-06-07",
       "rejection_level": "hard_reject",
       "replacement": "Relation(relation_kind=assigned_to, from_ref=<strand_id>, to_ref=<ActorId object>)",
       "allowed_contexts": [
@@ -2807,7 +2690,6 @@
     {
       "id": "metadata.fields.assignees",
       "context": "strand_payload",
-      "since_revision": "2026-06-07",
       "rejection_level": "hard_reject",
       "replacement": "Relation(relation_kind=assigned_to, from_ref=<strand_id>, to_ref=<ActorId object>)",
       "allowed_contexts": [
@@ -2825,7 +2707,6 @@
     {
       "id": "metadata.fields.lifecycle",
       "context": "strand_payload",
-      "since_revision": "2026-05-23",
       "rejection_level": "hard_reject",
       "replacement": "stage (top-level Strand field) or state (physical lifecycle)",
       "allowed_contexts": [
@@ -2843,7 +2724,6 @@
     {
       "id": "metadata.fields.progress_state",
       "context": "strand_payload",
-      "since_revision": "2026-05-23",
       "rejection_level": "hard_reject",
       "replacement": "stage (top-level Strand field)",
       "allowed_contexts": [
@@ -2861,7 +2741,6 @@
     {
       "id": "metadata.fields.stage",
       "context": "strand_payload",
-      "since_revision": "2026-05-23",
       "rejection_level": "hard_reject",
       "replacement": "stage (top-level Strand field)",
       "allowed_contexts": [
@@ -2879,7 +2758,6 @@
     {
       "id": "metadata.fields.stage_changed_at",
       "context": "strand_payload",
-      "since_revision": "2026-05-23",
       "rejection_level": "hard_reject",
       "replacement": "stage_changed_at (top-level Strand field, reducer-derived)",
       "allowed_contexts": [
@@ -2897,7 +2775,6 @@
     {
       "id": "metadata.fields.stage_note",
       "context": "strand_payload",
-      "since_revision": "2026-05-23",
       "rejection_level": "hard_reject",
       "replacement": "Message on the Strand's discussion track that references the ak.strand.stage.set event",
       "allowed_contexts": [
@@ -2915,7 +2792,6 @@
     {
       "id": "metadata.fields.stage_reason",
       "context": "strand_payload",
-      "since_revision": "2026-05-23",
       "rejection_level": "hard_reject",
       "replacement": "Message on the Strand's discussion track that references the ak.strand.stage.set event",
       "allowed_contexts": [
@@ -2933,7 +2809,6 @@
     {
       "id": "metadata.fields.status",
       "context": "strand_payload",
-      "since_revision": "2026-06-12",
       "rejection_level": "hard_reject",
       "replacement": "stage (top-level Strand field)",
       "allowed_contexts": [
@@ -2951,7 +2826,6 @@
     {
       "id": "not_after",
       "context": "wire_schema_or_payload",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "expires_at",
       "allowed_contexts": [
@@ -2969,7 +2843,6 @@
     {
       "id": "notification.space_name",
       "context": "notification_payload",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "notification.realm_title / notification.strand_title",
       "allowed_contexts": [
@@ -2987,7 +2860,6 @@
     {
       "id": "notification_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "notification_kind",
       "allowed_contexts": [
@@ -3005,7 +2877,6 @@
     {
       "id": "object_ref",
       "context": "object_patch_payload",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "target_ref",
       "allowed_contexts": [
@@ -3023,7 +2894,6 @@
     {
       "id": "object_ref",
       "context": "object_lifecycle_payload",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "target_ref",
       "allowed_contexts": [
@@ -3041,7 +2911,6 @@
     {
       "id": "object_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "object_kind",
       "allowed_contexts": [
@@ -3059,7 +2928,6 @@
     {
       "id": "object_types",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "object_kinds",
       "allowed_contexts": [
@@ -3077,7 +2945,6 @@
     {
       "id": "ok",
       "context": "http_response_body",
-      "since_revision": "2026-08-27",
       "rejection_level": "hard_reject",
       "replacement": "operation-specific outcome fields or an empty 204 response",
       "allowed_contexts": [
@@ -3095,7 +2962,6 @@
     {
       "id": "op_target_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "op_target_kind",
       "allowed_contexts": [
@@ -3113,7 +2979,6 @@
     {
       "id": "or-set",
       "context": "crdt_authority_ordered_projection_enum",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "keyed-set projection",
       "allowed_contexts": [
@@ -3131,7 +2996,6 @@
     {
       "id": "ordered-log",
       "context": "crdt_authority_ordered_projection_enum",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "append-only projection",
       "allowed_contexts": [
@@ -3149,7 +3013,6 @@
     {
       "id": "override_requires_organization_approval",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "override_organization_approval_required",
       "allowed_contexts": [
@@ -3167,7 +3030,6 @@
     {
       "id": "parent_realm_id",
       "context": "directory_search_request",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "source_realm_id",
       "allowed_contexts": [
@@ -3185,7 +3047,6 @@
     {
       "id": "parent_space_refs",
       "context": "join_policy_component",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "membership_source_realm_refs",
       "allowed_contexts": [
@@ -3203,7 +3064,6 @@
     {
       "id": "patch:fields.assigned_actor_ids",
       "context": "strand_patch_payload",
-      "since_revision": "2026-06-07",
       "rejection_level": "hard_reject",
       "replacement": "read-only projection assigned_actor_ids derived from assigned_to Relations",
       "allowed_contexts": [
@@ -3221,7 +3081,6 @@
     {
       "id": "patch:fields.assigned_to",
       "context": "strand_patch_payload",
-      "since_revision": "2026-06-07",
       "rejection_level": "hard_reject",
       "replacement": "ak.relation.create / ak.relation.tombstone with relation_kind=assigned_to",
       "allowed_contexts": [
@@ -3239,7 +3098,6 @@
     {
       "id": "patch:fields.assignee",
       "context": "strand_patch_payload",
-      "since_revision": "2026-06-07",
       "rejection_level": "hard_reject",
       "replacement": "ak.relation.create / ak.relation.tombstone with relation_kind=assigned_to",
       "allowed_contexts": [
@@ -3257,7 +3115,6 @@
     {
       "id": "patch:fields.assignees",
       "context": "strand_patch_payload",
-      "since_revision": "2026-06-07",
       "rejection_level": "hard_reject",
       "replacement": "ak.relation.create / ak.relation.tombstone with relation_kind=assigned_to",
       "allowed_contexts": [
@@ -3275,7 +3132,6 @@
     {
       "id": "patch:metadata.fields.assigned_actor_ids",
       "context": "strand_patch_payload",
-      "since_revision": "2026-06-07",
       "rejection_level": "hard_reject",
       "replacement": "read-only projection assigned_actor_ids derived from assigned_to Relations",
       "allowed_contexts": [
@@ -3293,7 +3149,6 @@
     {
       "id": "patch:metadata.fields.assigned_to",
       "context": "strand_patch_payload",
-      "since_revision": "2026-06-07",
       "rejection_level": "hard_reject",
       "replacement": "ak.relation.create / ak.relation.tombstone with relation_kind=assigned_to",
       "allowed_contexts": [
@@ -3311,7 +3166,6 @@
     {
       "id": "patch:metadata.fields.assignee",
       "context": "strand_patch_payload",
-      "since_revision": "2026-06-07",
       "rejection_level": "hard_reject",
       "replacement": "ak.relation.create / ak.relation.tombstone with relation_kind=assigned_to",
       "allowed_contexts": [
@@ -3329,7 +3183,6 @@
     {
       "id": "patch:metadata.fields.assignees",
       "context": "strand_patch_payload",
-      "since_revision": "2026-06-07",
       "rejection_level": "hard_reject",
       "replacement": "ak.relation.create / ak.relation.tombstone with relation_kind=assigned_to",
       "allowed_contexts": [
@@ -3347,7 +3200,6 @@
     {
       "id": "patch:stage",
       "context": "strand_patch_payload",
-      "since_revision": "2026-05-23",
       "rejection_level": "hard_reject",
       "replacement": "ak.strand.stage.set event",
       "allowed_contexts": [
@@ -3366,7 +3218,6 @@
     {
       "id": "payload_hash",
       "context": "event_proof",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "reconstructed event_digest in JWS binding (omitted on wire in producer_proof)",
       "allowed_contexts": [
@@ -3384,7 +3235,6 @@
     {
       "id": "permitted_introduction_kinds",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "deployment_allowed_introduction_kinds",
       "allowed_contexts": [
@@ -3402,7 +3252,6 @@
     {
       "id": "policy_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "policy_kind",
       "allowed_contexts": [
@@ -3420,7 +3269,6 @@
     {
       "id": "principal_did",
       "context": "protocol_subject_field",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "principal_id",
       "allowed_contexts": [
@@ -3438,7 +3286,6 @@
     {
       "id": "profile_tiers",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "profile_sets",
       "allowed_contexts": [
@@ -3456,7 +3303,6 @@
     {
       "id": "proposal_approval_mode_fields",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "allowed_contexts": [
         "changelog",
@@ -3474,7 +3320,6 @@
     {
       "id": "purpose_class",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "purpose_kind",
       "allowed_contexts": [
@@ -3492,7 +3337,6 @@
     {
       "id": "purpose_classes",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "purpose_kinds",
       "allowed_contexts": [
@@ -3510,7 +3354,6 @@
     {
       "id": "quorum_size",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "quorum_participant_count",
       "allowed_contexts": [
@@ -3528,7 +3371,6 @@
     {
       "id": "range_request_same_error_class",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "range_request_same_error_contract",
       "allowed_contexts": [
@@ -3546,7 +3388,6 @@
     {
       "id": "realm_alias",
       "context": "realm_object_or_realm_lifecycle_payload",
-      "since_revision": "2026-07-30",
       "rejection_level": "hard_reject",
       "replacement": "ak.realm.alias",
       "allowed_contexts": [
@@ -3564,7 +3405,6 @@
     {
       "id": "receipt_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "receipt_kind",
       "allowed_contexts": [
@@ -3582,7 +3422,6 @@
     {
       "id": "recipient_service_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "recipient_kind",
       "allowed_contexts": [
@@ -3600,7 +3439,6 @@
     {
       "id": "recovery transcript type",
       "context": "recovery_transcript",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "schema",
       "allowed_contexts": [
@@ -3618,7 +3456,6 @@
     {
       "id": "rejected_input_classes",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "rejected_input_categories",
       "allowed_contexts": [
@@ -3636,7 +3473,6 @@
     {
       "id": "rejection_code",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "rejection_reason_code",
       "allowed_contexts": [
@@ -3654,7 +3490,6 @@
     {
       "id": "requested_source_class",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "requested_source_kind",
       "allowed_contexts": [
@@ -3672,7 +3507,6 @@
     {
       "id": "requester",
       "context": "mimi_request_consent_request_body",
-      "since_revision": "2026-06-10",
       "rejection_level": "hard_reject",
       "replacement": "requester_id",
       "allowed_contexts": [
@@ -3690,7 +3524,6 @@
     {
       "id": "require_audit_trail",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "audit_trail_required",
       "allowed_contexts": [
@@ -3708,7 +3541,6 @@
     {
       "id": "require_consent",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-08-14",
       "rejection_level": "hard_reject",
       "replacement": "consent_required",
       "allowed_contexts": [
@@ -3726,7 +3558,6 @@
     {
       "id": "require_key_backup",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "key_backup_required",
       "allowed_contexts": [
@@ -3744,7 +3575,6 @@
     {
       "id": "require_parent_reference",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "issuer_authority_refs",
       "allowed_contexts": [
@@ -3762,7 +3592,6 @@
     {
       "id": "required_constraint_subtypes",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "required_constraint_subkinds",
       "allowed_contexts": [
@@ -3780,7 +3609,6 @@
     {
       "id": "required_constraint_types",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "required_constraint_kinds",
       "allowed_contexts": [
@@ -3798,7 +3626,6 @@
     {
       "id": "requires_claims",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "required_claims",
       "allowed_contexts": [
@@ -3816,7 +3643,6 @@
     {
       "id": "requires_consent",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "consent_required",
       "allowed_contexts": [
@@ -3834,7 +3660,6 @@
     {
       "id": "requires_fresh_authentication",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-08-14",
       "rejection_level": "hard_reject",
       "replacement": "fresh_authentication_required",
       "allowed_contexts": [
@@ -3852,7 +3677,6 @@
     {
       "id": "requires_human_review",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "human_review_required",
       "allowed_contexts": [
@@ -3870,7 +3694,6 @@
     {
       "id": "requires_mls_join",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "mls_join_required",
       "allowed_contexts": [
@@ -3888,7 +3711,6 @@
     {
       "id": "resource_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "resource_kind",
       "allowed_contexts": [
@@ -3906,7 +3728,6 @@
     {
       "id": "resource_types",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "resource_kinds",
       "allowed_contexts": [
@@ -3924,7 +3745,6 @@
     {
       "id": "retention_policy",
       "context": "realm_object_or_realm_lifecycle_payload",
-      "since_revision": "2026-07-31",
       "rejection_level": "hard_reject",
       "replacement": "retention_policy_id -> ak:policy: Policy object (policy_kind=retention)",
       "allowed_contexts": [
@@ -3942,7 +3762,6 @@
     {
       "id": "revision_root",
       "context": "message_create_payload",
-      "since_revision": "2026-05-23",
       "rejection_level": "hard_reject",
       "replacement": null,
       "allowed_contexts": [
@@ -3960,7 +3779,6 @@
     {
       "id": "risk_class",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "action_risk_tier",
       "allowed_contexts": [
@@ -3978,7 +3796,6 @@
     {
       "id": "room_kind",
       "context": "event_envelope_or_payload",
-      "since_revision": "0a5ab85",
       "rejection_level": "hard_reject",
       "replacement": "realm.kind",
       "allowed_contexts": [
@@ -3997,7 +3814,6 @@
     {
       "id": "root_hash",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "tree_root",
       "allowed_contexts": [
@@ -4015,7 +3831,6 @@
     {
       "id": "same_timing_class",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "timing_equivalence_group",
       "allowed_contexts": [
@@ -4033,7 +3848,6 @@
     {
       "id": "security_class",
       "context": "space_payload",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "ak.realm.create genesis or dedicated Realm security facet",
       "allowed_contexts": [
@@ -4051,7 +3865,6 @@
     {
       "id": "segment_size",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "segment_bytes",
       "allowed_contexts": [
@@ -4069,7 +3882,6 @@
     {
       "id": "sender",
       "context": "event_payload_or_projection",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "sender_actor_id",
       "allowed_contexts": [
@@ -4087,7 +3899,6 @@
     {
       "id": "sender_display_name",
       "context": "notification_projection",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "sender_actor_display_name",
       "allowed_contexts": [
@@ -4105,7 +3916,6 @@
     {
       "id": "serviceType",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "service_kind",
       "allowed_contexts": [
@@ -4123,7 +3933,6 @@
     {
       "id": "service_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "service_kind",
       "allowed_contexts": [
@@ -4141,7 +3950,6 @@
     {
       "id": "service_types",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "service_kinds",
       "allowed_contexts": [
@@ -4159,7 +3967,6 @@
     {
       "id": "sha256",
       "context": "blob_metadata",
-      "since_revision": "2026-05-29",
       "rejection_level": "hard_reject",
       "replacement": "content_digest",
       "allowed_contexts": [
@@ -4177,7 +3984,6 @@
     {
       "id": "share_class",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "share_kind",
       "allowed_contexts": [
@@ -4195,7 +4001,6 @@
     {
       "id": "sidecar_exchange_binding",
       "context": "plaintext_metadata_or_shared_scope_payload",
-      "since_revision": "2026-07-23",
       "rejection_level": "hard_reject",
       "replacement": null,
       "allowed_contexts": [
@@ -4213,7 +4018,6 @@
     {
       "id": "signal_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "signal_kind",
       "allowed_contexts": [
@@ -4231,7 +4035,6 @@
     {
       "id": "signature_alg",
       "context": "key_backup_recovery_auth_data",
-      "since_revision": "2026-05-29",
       "rejection_level": "hard_reject",
       "replacement": "signature_algorithm",
       "allowed_contexts": [
@@ -4249,7 +4052,6 @@
     {
       "id": "signed_by",
       "context": "proof_or_cross_signing_payload",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "verification_method",
       "allowed_contexts": [
@@ -4267,7 +4069,6 @@
     {
       "id": "signed_payload_hash",
       "context": "federation_verification_payload",
-      "since_revision": "2026-05-29",
       "rejection_level": "hard_reject",
       "replacement": "signed_payload_digest",
       "allowed_contexts": [
@@ -4285,7 +4086,6 @@
     {
       "id": "size",
       "context": "blob_upload_metadata",
-      "since_revision": "2026-05-29",
       "rejection_level": "hard_reject",
       "replacement": "size_bytes",
       "allowed_contexts": [
@@ -4303,7 +4103,6 @@
     {
       "id": "source_capability",
       "context": "capability_grant_payload",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "issuer_authority_refs",
       "allowed_contexts": [
@@ -4321,7 +4120,6 @@
     {
       "id": "space_bound",
       "context": "media_metadata.visibility",
-      "since_revision": "2026-05-29",
       "rejection_level": "hard_reject",
       "replacement": "realm_bound",
       "allowed_contexts": [
@@ -4340,7 +4138,6 @@
     {
       "id": "space_entry",
       "context": "account_subscribe_frame_schema_def",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "realm_sync_entry",
       "allowed_contexts": [
@@ -4358,7 +4155,6 @@
     {
       "id": "space_stream_head",
       "context": "checkpoint_object_property",
-      "since_revision": "T20",
       "rejection_level": "hard_reject",
       "replacement": "realm_stream_head",
       "allowed_contexts": [
@@ -4376,7 +4172,6 @@
     {
       "id": "subject_did",
       "context": "protocol_subject_field",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "subject_id",
       "allowed_contexts": [
@@ -4394,7 +4189,6 @@
     {
       "id": "subtype",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "constraint_subkind",
       "allowed_contexts": [
@@ -4412,7 +4206,6 @@
     {
       "id": "summary",
       "context": "strand_payload_top_level",
-      "since_revision": "2026-06-01",
       "rejection_level": "hard_reject",
       "replacement": "metadata.summary or encrypted_metadata",
       "allowed_contexts": [
@@ -4430,7 +4223,6 @@
     {
       "id": "surface group tier",
       "context": "artifact_surface_group",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "surface_class",
       "allowed_contexts": [
@@ -4448,7 +4240,6 @@
     {
       "id": "thumbnail_ref",
       "context": "blob_metadata",
-      "since_revision": "2026-05-29",
       "rejection_level": "hard_reject",
       "replacement": "thumbnail_blob_ref",
       "allowed_contexts": [
@@ -4466,7 +4257,6 @@
     {
       "id": "title",
       "context": "strand_payload_top_level",
-      "since_revision": "2026-06-01",
       "rejection_level": "hard_reject",
       "replacement": "metadata.title or encrypted_metadata",
       "allowed_contexts": [
@@ -4484,7 +4274,6 @@
     {
       "id": "to_tree_size",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "to_leaf_count",
       "allowed_contexts": [
@@ -4502,7 +4291,6 @@
     {
       "id": "to_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "to_kind",
       "allowed_contexts": [
@@ -4520,7 +4308,6 @@
     {
       "id": "track",
       "context": "strand_track_key_field",
-      "since_revision": "2026-06-01",
       "rejection_level": "hard_reject",
       "replacement": "track_name",
       "allowed_contexts": [
@@ -4538,7 +4325,6 @@
     {
       "id": "track_name",
       "context": "message",
-      "since_revision": "2026-09-05",
       "rejection_level": "hard_reject",
       "replacement": "derive from the referenced Strand.tracks and the ak.schema.message.v1 discussion identity",
       "allowed_contexts": [
@@ -4556,7 +4342,6 @@
     {
       "id": "tree_size",
       "context": "all_arkret_owned_wire_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "leaf_count",
       "allowed_contexts": [
@@ -4574,7 +4359,6 @@
     {
       "id": "type_restriction",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "kind_restriction",
       "allowed_contexts": [
@@ -4592,7 +4376,6 @@
     {
       "id": "valid_from",
       "context": "wire_schema_or_payload",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "not_before",
       "allowed_contexts": [
@@ -4610,7 +4393,6 @@
     {
       "id": "valid_until",
       "context": "wire_schema_or_payload",
-      "since_revision": "2026-05-24",
       "rejection_level": "hard_reject",
       "replacement": "expires_at",
       "allowed_contexts": [
@@ -4628,7 +4410,6 @@
     {
       "id": "verified_principal_type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "actor_kind",
       "allowed_contexts": [
@@ -4646,7 +4427,6 @@
     {
       "id": "via",
       "context": "membership_payload",
-      "since_revision": "2026-05-29",
       "rejection_level": "hard_reject",
       "allowed_contexts": [
         "changelog",
@@ -4663,7 +4443,6 @@
     {
       "id": "via_ids",
       "context": "membership_payload",
-      "since_revision": "2026-08-31",
       "rejection_level": "hard_reject",
       "allowed_contexts": [
         "changelog",
@@ -4680,7 +4459,6 @@
     {
       "id": "webhook_signature_policy.type",
       "context": "all_arkret_owned_wire_canonical_json_and_executable_artifact_contexts",
-      "since_revision": "2026-07-26",
       "rejection_level": "hard_reject",
       "replacement": "webhook_signature_policy.kind",
       "allowed_contexts": [
@@ -4698,7 +4476,6 @@
     {
       "id": "cowrite_policy",
       "context": "realm_object_or_realm_lifecycle_payload",
-      "since_revision": "2026-07-31",
       "rejection_level": "hard_reject",
       "replacement": null,
       "allowed_contexts": [
@@ -4716,7 +4493,6 @@
     {
       "id": "producer_revision",
       "context": "producer_event_envelope_root",
-      "since_revision": "2026-09-16",
       "rejection_level": "hard_reject",
       "allowed_contexts": [
         "changelog",
@@ -4733,7 +4509,6 @@
     {
       "id": "hlc",
       "context": "producer_event_envelope_root",
-      "since_revision": "2026-09-16",
       "rejection_level": "hard_reject",
       "allowed_contexts": [
         "changelog",
@@ -4750,7 +4525,6 @@
     {
       "id": "domain_refs",
       "context": "producer_event_envelope_root",
-      "since_revision": "2026-09-16",
       "rejection_level": "hard_reject",
       "allowed_contexts": [
         "changelog",
@@ -4767,7 +4541,6 @@
     {
       "id": "preconditions",
       "context": "producer_event_envelope_root",
-      "since_revision": "2026-09-16",
       "rejection_level": "hard_reject",
       "allowed_contexts": [
         "changelog",
@@ -4784,7 +4557,6 @@
     {
       "id": "commit_base",
       "context": "producer_event_envelope_root",
-      "since_revision": "2026-09-16",
       "rejection_level": "hard_reject",
       "allowed_contexts": [
         "changelog",
@@ -4801,7 +4573,6 @@
     {
       "id": "expected_commit_id",
       "context": "producer_event_envelope_root",
-      "since_revision": "2026-09-16",
       "rejection_level": "hard_reject",
       "allowed_contexts": [
         "changelog",
@@ -4818,7 +4589,6 @@
     {
       "id": "requirements",
       "context": "producer_event_envelope_root",
-      "since_revision": "2026-09-16",
       "rejection_level": "hard_reject",
       "allowed_contexts": [
         "changelog",
@@ -4835,7 +4605,6 @@
     {
       "id": "unsigned",
       "context": "producer_event_envelope_root",
-      "since_revision": "2026-09-16",
       "rejection_level": "hard_reject",
       "allowed_contexts": [
         "changelog",
@@ -4852,7 +4621,6 @@
     {
       "id": "commit_authorization_state",
       "context": "producer_event_envelope_root",
-      "since_revision": "2026-09-16",
       "rejection_level": "hard_reject",
       "allowed_contexts": [
         "changelog",
@@ -4869,7 +4637,6 @@
     {
       "id": "grant_constraint_approval_actor_ids_to_principal_ids",
       "context": "grant_constraint",
-      "since_revision": "2026-11-12",
       "rejection_level": "hard_reject",
       "replacement": "approval_principal_ids",
       "allowed_contexts": [
@@ -4881,24 +4648,6 @@
         "kind": "field",
         "values": [
           "approval_actor_ids"
-        ]
-      }
-    },
-    {
-      "id": "post_join_claim_limit",
-      "context": "mls_join_reservation",
-      "since_revision": "2026-12-10",
-      "rejection_level": "hard_reject",
-      "replacement": "post_join_claim_max_count",
-      "allowed_contexts": [
-        "changelog",
-        "negative_test"
-      ],
-      "notes": "The signed first-join reservation uses a direct count and has one canonical spelling. Validate the dedicated reservation shape wherever nested.",
-      "match": {
-        "kind": "field",
-        "values": [
-          "post_join_claim_limit"
         ]
       }
     }

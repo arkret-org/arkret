@@ -248,7 +248,7 @@ Schema evolution MUST：
 - reducer 行为变化需提供变更说明
 - 若变更授权、可见性、排序或收敛语义，需声明新 schema 或 fixed reducer semantics
 
-v1 canonical object（Event Envelope / StreamCommit / Operation / Snapshot / Grant / encrypted envelope）的 schema 是封闭的（`additionalProperties: false`）：schema 未声明的未知字段 MUST 被 schema validation 以 `schema_violation` 拒绝，**不存在**“接受并保留任意未知字段”的隐式路径。Event kind-bound payload 不允许 `{}` 空 schema：有限 family 必须由 payload schema直接以 `$ref` / `oneOf` 闭合。扩展只能使用该具体 payload显式声明的 `x_*`/extension member或新的 versioned kind/schema；Event顶层不再提供通用 `requirements` 或 `unsigned` 逃生口。`ak.schema.define.value` 的 wrapper仍 closed且 `value`必填，schema identity唯一取自 `value.$id`。receiver MUST执行 [`payload-validator-profile-registry.json`](../../artifacts/registry/payload-validator-profile-registry.json) 的定义校验 profile。对 schema允许但实现未识别的显式扩展内容，接收方必须在 canonical bytes、存储、转发和签名校验中原样保留。
+v1 canonical object（Event Envelope / StreamCommit / Operation / Snapshot / Grant / encrypted envelope）的 schema 是封闭的（`additionalProperties: false`）：schema 未声明的未知字段 MUST 被 schema validation 以 `schema_violation` 拒绝，**不存在**“接受并保留任意未知字段”的隐式路径。Event kind-bound payload 不允许 `{}` 空 schema：有限 family 必须由 payload schema直接以 `$ref` / `oneOf` 闭合。扩展只能使用该具体 payload显式声明的 `x_*`/extension member或新的 versioned kind/schema；Event 顶层只允许 Schema 声明的成员。`ak.schema.define.value` 的 wrapper仍 closed且 `value`必填，schema identity唯一取自 `value.$id`。receiver MUST执行 [`payload-validator-profile-registry.json`](../../artifacts/registry/payload-validator-profile-registry.json) 的定义校验 profile。对 schema允许但实现未识别的显式扩展内容，接收方必须在 canonical bytes、存储、转发和签名校验中原样保留。
 
 未知 critical feature MUST fail closed。能力协商只来自 ServiceDescribe、Realm current policy、kind/schema registry 及具体 typed payload 声明。
 
@@ -272,16 +272,16 @@ OpenAPI DTO MAY 使用 `additionalProperties: false`。若 DTO 内嵌 canonical 
 
 **b. schema 内闭集枚举（closed enum）**——由 JSON Schema `enum` 关键词在 canonical schema 中承载的封闭值集：如 Actor Profile 的 `actor_kind`（`user` / `organization` / `team` / `agent` / `bot` / `service` / `integration`）、cursor 的 `cursor_kind`（`stream` / `barrier`）。
 
-- 已发布 stable schema 向闭集枚举新增值 MUST 伴随对应 schema 版本 bump，并经 §6 的变更说明流程反映到 `conformance-profiles.json#profile_requirements` 的 `required_schemas`。尚未发布的 current-v1 candidate 在冻结前发现分类错误时 MUST 直接修正 current-v1 canonical schema、fixtures、SDK 与全部 consumer，不得为未发布错误保留 compatibility alias 或另造 v2。
-- 已发布旧实现对新值按 `schema_violation` 硬拒是**合规行为**，不是互操作缺陷；发起方在对端未声明新 schema 版本前 MUST NOT 发送新值（能力交集原则）。
+- 向已发布的稳定 Schema 闭集枚举新增值时，MUST 发布对应的 Schema 版本，并按 §6 的流程更新 `conformance-profiles.json#profile_requirements` 的 `required_schemas`。
+- 发起方 MUST 仅使用双方声明支持的 Schema 与能力交集。接收方 MUST 拒绝所选 Schema 闭集以外的值，并返回该字段规定的错误。
 - 生成代码 MAY 用封闭 enum 类型（无 Unknown 兜底）表达闭集值；闭集枚举值导致的反序列化失败不违反 a 条的"未知值保留"义务——该义务只适用于开放注册集。
 
 **b.1 registry-backed schema selector（算法 agility 的唯一分类）**——signature、digest、HPKE 与 MLS ciphersuite registry 是算法 token 与参数元组的唯一机器词表，但具体 canonical object schema 中的 selector 仍是**按 schema 版本冻结的闭集**，不属于 a 类开放注册集。"enum 由 active rows 生成"只允许发生在创建或 bump 该 canonical schema 版本时；registry release 不得原地扩写已发布 schema 的 enum。
 
-- reserved 算法行翻为 active 前，MUST 先发布包含该值的新 schema 版本、更新 profile `required_schemas` / capability negotiation，并满足 registry 的全部 activation requirements；旧 schema 的 enum 与签名字节保持不变。
-- producer 只有在对端声明新 schema 版本与相应算法 profile 后才可发送新 selector。旧 schema receiver 拒绝该新值是合规的版本协商结果。
+- reserved 算法行翻为 active 前，MUST 先发布包含该值的新 schema 版本、更新 profile `required_schemas` / capability negotiation，并满足 registry 的全部 activation requirements；其他已发布 schema 的 enum 与签名字节保持不变。
+- producer 只有在对端声明新 schema 版本与相应算法 profile 后才可发送新 selector。
 - 已选定 schema 版本后，selector 不在该版本 enum 内时，receiver MUST fail closed。对已知算法 selector 字段，错误映射优先使用对应稳定码 `unsupported_digest_algorithm` / `unsupported_signature_algorithm` / `unsupported_hpke_suite` / `unsupported_ciphersuite`；对象其它闭集 enum 违例仍使用 `schema_violation`。预解析器 MAY 保留原始字符串用于形成该错误，但不得把 Unknown 变体交给 reducer 或密码学库执行。
-- SDK/codegen 对这些 selector MUST 生成 per-schema-version 的封闭类型；可在 transport diagnostic 层提供 `Unknown(String)` 以承载稳定错误，但该值不得构造为已通过 schema 验证的 canonical object。registry consumer 不得把"registry 中 active"误解为"所有旧 schema 自动接受"。
+- SDK/codegen 对这些 selector MUST 生成 per-schema-version 的封闭类型；可在 transport diagnostic 层提供 `Unknown(String)` 以承载稳定错误，但该值不得构造为已通过 schema 验证的 canonical object。registry consumer 不得把"registry 中 active"误解为"所有 schema 自动接受"。
 
 **c. `status` 字段纪律**——`schema-registry.json` 的 schema 条目只允许 `active`；未知或非 active 状态一律 fail closed，不存在为了旧数据解析而保留的 schema 行。省略 `status` 的 source row按 `active` 解释；新增或修改 schema 行 MUST 显式写出 `status`。其它 registry 若定义 `profile_extension` 等状态，只在其自身 closed contract 内有效，不得套用到 schema registry。
 

@@ -21,7 +21,7 @@ MLS仍用于群成员、epoch、Commit／Welcome，Signal／RTC仍使用自身�
 
 encrypted envelope必带`encryption_profile`；`content_type`只标识解密后的业务内容。
 当前唯一active方案为`ak.encryption.epoch_content_aead.v1`：ciphertext是应用AEAD的
-`ciphertext || tag`，**不是**RFC 9420 PrivateMessage。信封版本保持`1.0`，不得猜测旧格式或回退明文。
+`ciphertext || tag`，**不是**RFC 9420 PrivateMessage。信封版本保持`1.0`，不得猜测编码格式或回退明文。
 
 Realm genesis必带`initial_encryption_backup_policy`，参与原Event ID preimage；Realm query的
 `encryption_backup_policy`从该原签值投影。当前唯一active策略为
@@ -589,7 +589,7 @@ Remove集合必须精确覆盖库存中该Actor尚存的旧endpoint，禁止删�
 
 ## 6. 用户管理Agent与保密边界
 
-Agent DID、完整Account、PCR、Station／controller pair和group ID不变。User-managed Agent 不再拥有独立的 24 词／Cold 历史托管或历史恢复协议（已退役 `ak.agent.provision.history_custody`、`ak.self.mls.content_recovery.command.stage_manifest.v1`、`agent_custodian_recovery` 与 `agent_runtime_recovery`）。
+Agent DID、完整 Account、PCR、Station／controller pair 和 group ID 不变。User-managed Agent 的历史恢复遵循本节的授权与资料范围，不使用独立的用户恢复密钥。
 
 Agent 运行端按 §3.3 使用 `sidecar_agent_runtime_deposit`。每次仅可向个人 Sidecar 寄存一个聊天根或本人生产的一段捕获密钥，不可访问人类控制链、不可覆盖核心 `KeyBackup`。旧 runtime 替换仅以完整 supersedes／activation fence 处理身份授权，不建立 Agent 24 词历史交接。
 
@@ -974,7 +974,7 @@ fresh ephemeral产生fresh AEAD key，旧端持有旧R／旧SSK也不能打开�
 
 ### 11.2 进度原件与私密物料的读取
 
-对于 Human 自恢复，同一替换设备核对自己的恢复库存与内容。`ak.mls.history_recovery` 仅使用 `history_recovery` 负载（移除 `coverage_head_digest` 与已退役的 `agent_custodian_recovery` / `agent_runtime_recovery`）；`recovery_inventory_entry` 仅保留 `{effective_scope, genesis_event_id}`，`scope_retirement_proof` 是失权项完成的必需原签依据。只有本次库存完整且每项同序验证通过才可声明隔离 ready，历史可读进度独立。
+对于 Human 自恢复，同一替换设备核对自己的恢复库存与内容。`ak.mls.history_recovery` 仅使用 `history_recovery` 负载；`recovery_inventory_entry` 仅保留 `{effective_scope, genesis_event_id}`，`scope_retirement_proof` 是失权项完成的必需原签依据。只有本次库存完整且每项同序验证通过才可声明隔离 ready，历史可读进度独立。
 
 检查点 `pending` 必须 `cleanup_completed=false`，带 `inventory_blob_ref`、`replacement`、固定 `pcr_cut`，不得带 `cleanup_blob_ref` 或 `cleanup_inventory_digest`；`ready` 则必须 `cleanup_completed=true`、带完整 `cleanup` 引用与摘要。允许多个后继检查点，但同一恢复 episode 的 `replacement`／`inventory`／`pcr_cut` 不变；只接受同 current 授权实例的连续进度，不以较新时间戳、别的设备或旧 episode 的 `ready` 覆盖当前 `pending`。Episode 由 replacement authorization Event 唯一绑定，不添加第二版本／profile。group 及业务仍须客户端实际验证后才可展示 ready。
 

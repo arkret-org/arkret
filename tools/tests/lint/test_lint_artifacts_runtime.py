@@ -54,7 +54,8 @@ class LintArtifactsRuntimeTest(unittest.TestCase):
             ROOT / "synthetic.json",
             {
                 "event_id": "ak:event:00000000-0000-7000-8000-000000000000",
-                "realm_id": "ak:realm:00000000-0000-7000-8000-000000000000",
+                "producer_proof": {},
+                "scope_ref": {"kind": "realm", "realm_id": "ak:realm:AYj1hkGaeWVFOEdto3Hsqc1nmIwSKd3TswkkqrnOkPa-"},
                 "kind": "ak.unknown",
                 "payload": {},
             },
@@ -74,7 +75,8 @@ class LintArtifactsRuntimeTest(unittest.TestCase):
                 "input": {
                     "event": {
                         "event_id": "ak:event:00000000-0000-7000-8000-000000000000",
-                        "realm_id": "ak:realm:00000000-0000-7000-8000-000000000000",
+                        "producer_proof": {},
+                        "scope_ref": {"kind": "realm", "realm_id": "ak:realm:AYj1hkGaeWVFOEdto3Hsqc1nmIwSKd3TswkkqrnOkPa-"},
                         "kind": "ak.typing",
                         "payload": {},
                     }

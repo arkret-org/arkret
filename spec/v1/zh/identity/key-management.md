@@ -592,7 +592,7 @@ Controller device 必须按 accepted delegation 签署 Agent PCR create/control 
 Realm stream 的 `StreamCommit(position=0)` 或后续 Commit。Station、Account Authority 或其它 service 的
 signature 只能证明接纳顺序，不得替代 Agent/controller producer proof。
 
-Agent 不建立独立的面向用户 Recovery Key，也不得要求用户为每个 Agent 保存另一套 24 词，且不再存在 Agent 24 词／Cold 历史托管或历史恢复协议（已退役 `history_custody`）。Agent DID／PCR 管理连续性来自当前 controller delegation；真实 runtime 经主人原签运行端授权后在获准业务 scope 经 Add／Welcome 加入。对于个人 Sidecar scope，Agent 运行端允许通过 `sidecar_agent_runtime_deposit` 路径提交严格限定为 `scope=sidecar` 的单根 `content_epoch_root` 寄存包，不可访问人类控制链或覆盖核心 `KeyBackup`。历史可解密不授 DID 控制、control authoring 或业务 capability；任何新写仍验证当前 delegation、controller／runtime 状态和目标 Event authorization，不创建新 Account／PCR 或切换逻辑 Station。
+Agent 不建立独立的面向用户 Recovery Key，也不得要求用户为每个 Agent 保存另一套 24 词。Agent DID／PCR 管理连续性来自当前 controller delegation；真实 runtime 经主人原签运行端授权后在获准业务 scope 经 Add／Welcome 加入。对于个人 Sidecar scope，Agent 运行端允许通过 `sidecar_agent_runtime_deposit` 路径提交严格限定为 `scope=sidecar` 的单根 `content_epoch_root` 寄存包，不可访问人类控制链或覆盖核心 `KeyBackup`。历史可解密不授 DID 控制、control authoring 或业务 capability；任何新写仍验证当前 delegation、controller／runtime 状态和目标 Event authorization，不创建新 Account／PCR 或切换逻辑 Station。
 
 实现 MAY 用 identity sidecar、device registry 或 DID/key-log operation 存储同一状态，但它们必须提供等价的签名、digest、auth dependency 和撤销语义；桥接到 Event Envelope 时仍必须遵守上述 `realm_id` 规则。
 
@@ -1013,7 +1013,7 @@ Account active-series signed payload 的来源锚只有一个 canonical wire 形
 `source_commit_ref`，其闭合值必须逐字为 `{stream_commit_id, device_generation}`。
 `stream_commit_id` 直接采用强类型 `StreamCommitId`；payload 不携 `source_ref`、内层 `commit_ref`，也不携
 `CommittedEventRef` 的 Event、stream 或 position 成员。producer、verifier 与签名转录不得接受别名、双读或
-从完整 committed Event reference 猜测／压缩该值。任一旧形状即 schema-invalid，并在验签或状态变异前
+从完整 committed Event reference 猜测／压缩该值。不符合该结构的输入即 schema-invalid，并在验签或状态变异前
 fail closed。
 
 #### 7.6.1 自己 Station 的 active series 与有界列表

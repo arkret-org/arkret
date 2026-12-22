@@ -388,7 +388,7 @@ authority 的调用**；device / capability / membership / recovery 等由 human
 #### 3.4.3 Witness evidence 在 Arkret 层的承载（normative）
 
 Arkret 层用 `identity-receipt.schema.json`
-（已退役的 witness receipt 对象）承载 witness 观测结论，
+承载 witness 观测结论，
 经 `ak.root.identity.receipt.read.list.v1` 以**闭合 discriminator 的 tagged union** 返回。
 
 该 receipt 与 `ak.schema.identity_receipt.v1` 是**两个不同的对象族**，不得合并：
@@ -1042,7 +1042,7 @@ bootstrap-only delegation 不授予 change；完整私有原件与审计仍须�
 本表的机器真相源是
 [`contract-registry.json#/did_document_contract_registry`](../../artifacts/registry/contract-registry.json)。
 接收方只接受 registry 登记的 DID service type。specialized organization type 不得替代 service bootstrap 的
-`ArkretService + service_kind`；旧的自有 Agent 公开 DID service 类型（`ArkretManagedPrincipalController`、`ArkretPrincipalControlRealm`）已退役并 MUST 被拒绝。
+`ArkretService + service_kind`。接收方 MUST 拒绝未注册的服务类型。
 
 自己 Station 为客户端解析组织控制或准备组织操作时，MUST 验证：
 

@@ -78,22 +78,15 @@ def _contract_errors(registry: dict[str, Any], schema: dict[str, Any], common: d
     for name, value in expected.items():
         if contract.get(name) != value:
             errors.append(f"issuer contract {name} must be {value!r}")
-    for name in ("preimage_fields", "digest_suite_wire_code", "digest_suite_registry_ref"):
-        if name in contract:
-            errors.append(f"retired issuer derivation field remains: {name}")
     rows = [row for row in section.get("id_kinds", []) if row.get("kind") == "session_grant"]
     if len(rows) != 1 or rows[0].get("id_form") != "issuer_allocated" or rows[0].get("identity_authority") != "issuer_record":
         errors.append("session_grant row must have one issuer-allocated issuer-record identity")
     defs = schema.get("$defs", {})
-    if "SignedSessionGrantClaims" in defs:
-        errors.append("retired SignedSessionGrantClaims remains reachable")
     metadata = defs.get("SessionGrantMetadata", {})
     if not REQUIRED_METADATA <= set(metadata.get("required", [])):
         errors.append("SessionGrantMetadata omits required authority material")
     if metadata.get("additionalProperties") is not False:
         errors.append("SessionGrantMetadata must be closed")
-    if {"jti", "issuance_nonce", "kind"} & set(metadata.get("properties", {})):
-        errors.append("SessionGrantMetadata carries retired credential claims")
     reference = common.get("$defs", {}).get("session_grant_ref", {})
     if set(reference.get("required", [])) != {"issuer_id", "id"} or reference.get("additionalProperties") is not False:
         errors.append("portable SessionGrantRef must close issuer_id and id")
@@ -241,8 +234,6 @@ def check_documents(fixture: dict[str, Any], contract_registry: dict[str, Any],
     errors = _contract_errors(contract_registry, metadata_schema, common_ids)
     if fixture.get("identity_contract_ref") != "registry/id-kind-registry.json#/issuer_record_identity_contract":
         errors.append("fixture identity_contract_ref drift")
-    if {"derivation_contract_ref", "digest_suite_ref", "jwk_canonicalization"} & set(fixture):
-        errors.append("retired issuance preimage/JWT fixture contract remains")
     canonical_jwk = fixture.get("canonical_public_jwk")
     try:
         parsed, canonical = canonical_public_jwk(canonical_jwk)

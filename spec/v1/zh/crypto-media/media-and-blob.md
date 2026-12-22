@@ -715,6 +715,7 @@ Cache-Control: public, immutable, max-age=31536000
         "provider_proxy",
         "ohttp_relay"
       ],
+      "routing_unlinkability_required": true,
       "direct_download_allowed": false,
       "upload_services": [
         "ak:did_core:webvh:z9L9sKcFqigzdgN2ucF1V6ztq"

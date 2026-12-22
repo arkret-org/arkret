@@ -51,7 +51,7 @@ Arkret 命名空间与分隔符约定（normative）：`.` 与 `:` 表达不同�
 
 <!-- rule_id: NC-NAMESPACE-001 --> 因此，看到 `ak:` 先按“typed ref / special-form ref”解析，对声明为 registry symbol / namespaced key 的 `ak.` 值按所属符号词法解析。领域 current-state selector 始终按其 closed JSON schema 解析，不编码成第三种字符串命名空间。完整 typed-ref special forms 以 [`id-kind-registry.json`](../../artifacts/registry/id-kind-registry.json) 和 [`encoding.md` §4](../conformance/encoding.md) 为准；缺席于当前 registry/schema 的前缀、selector kind 或拼写都不是 alias，parser MUST fail closed。
 
-<!-- rule_id: NC-SYMBOLLIT-001 --> 需要安全域分离的固定字符串 label 使用所属 primitive registry 明确登记的精确字节；它们即使以 `ak.` 开头，也不因此成为普通 catalog symbol。既有 exporter label、account-data HMAC domain、device-pairing digest domain 与 account-authority subject domain 可有其专属的 hyphen、slash 或 framing 语法，MUST 原样使用 owning registry／规范 preimage，不能按通用 symbol 词法重命名或正规化；涉及安全域变更须按所属 profile 合同处理并重建相应KAT，而不是增加别名。`proof-context-registry.json` 的 `contexts[].context` 与 `domain_separations[].domain` 统一使用 `ak.<symbol-path>.v1`：`.` 分隔命名层级、层级内复合词使用 snake_case。两类 label 不靠分隔符编码语义，而由其所属数组及 `primitive` 唯一决定；同一 label MUST NOT 同时登记于两类中。历史 `ak.<kebab-case>-proof-v1` 拼写无效且不是 alias；调用点 MUST 逐字使用所属 registry 行。MLS GroupContext extension 的当前 wire 名是 `mls_governance_binding`（codepoint 0xF1C0，不使用品牌前缀），实现 MUST 用 `mls_governance_binding`、MUST NOT 接受其它拼写。它唯一承载一个 deterministic-CBOR map：所有 scope 共有 `effective_scope`、`base_group_state_event_id`、`previous_epoch`、`next_epoch`、`key_access_revision` 五个公共成员，仅 Sidecar scope 另外必需 `participant_authority_digest`，Realm 携带它即 `schema_violation`。Sidecar 摘要的唯一五成员原像与 H/G 职责见 `sidecar.md` §6；它绑定本人/自有 Agent 的成员世代，不是 native/current 或 effective 证明。不承载 authority 引用数组，也不保留旧形状解码。外层 key 的编码字节顺序逐字等于 schema `map_key_order`：`next_epoch`、`previous_epoch`、`effective_scope`、`key_access_revision`、`base_group_state_event_id`、`participant_authority_digest`（缺席成员直接跳过）；三个整数均为 `0..2^64-1`，其中 `key_access_revision` 是单调计数器而非摘要。精确 decoder 上限与拒绝条件见 [`encryption-and-audit.md` §2.5.1](../crypto-media/encryption-and-audit.md)。
+<!-- rule_id: NC-SYMBOLLIT-001 --> 需要安全域分离的固定字符串 label 使用所属 primitive registry 明确登记的精确字节；它们即使以 `ak.` 开头，也不因此成为普通 catalog symbol。既有 exporter label、account-data HMAC domain、device-pairing digest domain 与 account-authority subject domain 可有其专属的 hyphen、slash 或 framing 语法，MUST 原样使用 owning registry／规范 preimage，不能按通用 symbol 词法重命名或正规化；涉及安全域变更须按所属 profile 合同处理并重建相应KAT，而不是增加别名。`proof-context-registry.json` 的 `contexts[].context` 与 `domain_separations[].domain` 统一使用 `ak.<symbol-path>.v1`：`.` 分隔命名层级、层级内复合词使用 snake_case。两类 label 不靠分隔符编码语义，而由其所属数组及 `primitive` 唯一决定；同一 label MUST NOT 同时登记于两类中。历史 `ak.<kebab-case>-proof-v1` 拼写无效且不是 alias；调用点 MUST 逐字使用所属 registry 行。MLS GroupContext extension 的当前 wire 名是 `mls_governance_binding`（codepoint 0xF1C0，不使用品牌前缀），实现 MUST 用 `mls_governance_binding`、MUST NOT 接受其它拼写。它唯一承载一个 deterministic-CBOR map：所有 scope 共有 `effective_scope`、`base_group_state_event_id`、`previous_epoch`、`next_epoch`、`key_access_revision` 五个公共成员，仅 Sidecar scope 另外必需 `participant_authority_digest`，Realm 携带它即 `schema_violation`。Sidecar 摘要的唯一五成员原像与 H/G 职责见 `sidecar.md` §6；它绑定本人/自有 Agent 的成员世代，不是 native/current 或 effective 证明。不承载 authority 引用数组。外层 key 的编码字节顺序逐字等于 schema `map_key_order`：`next_epoch`、`previous_epoch`、`effective_scope`、`key_access_revision`、`base_group_state_event_id`、`participant_authority_digest`（缺席成员直接跳过）；三个整数均为 `0..2^64-1`，其中 `key_access_revision` 是单调计数器而非摘要。精确 decoder 上限与拒绝条件见 [`encryption-and-audit.md` §2.5.1](../crypto-media/encryption-and-audit.md)。
 
 字段默认规则：
 
@@ -173,7 +173,7 @@ R4 的词汇分属不同分类轴，MUST NOT 当作一组可互换、互斥的�
 | 领域身份与独立目的 | 是否已有 canonical 对象；签名、授权、重放、保留和演进义务是否相同？ | 同一合同复用同一类型；不同目的不能仅因字段同形合并。领域主语本身可构成完整名字。 |
 | 对象职责与处理阶段 | 是领域值、当前状态、读取投影、保留事实、关联项、截点快照、裁决、验证判定或已定结局？ | 按实际职责选 Current、View、Record、Entry、Snapshot、Decision、Verdict、Outcome 等词；未结算阶段用 Progress/Status。 |
 | 集合与载体 | 有何分页、唯一性、排序或覆盖合同；承载完整领域对象还是新的消息体/外层结构？ | List/Page/Set 与 Body/Envelope/Frame 是集合或承载义务，不能改变元素身份，也不能为同一对象再造 alias。 |
-| 字段与表示 | 是主体标识、引用、数量、时刻、许可/义务、事实、意向，还是编码材料？ | 结合 lexical context、terminal 约束及职责，分别应用 §2.1、R1/R2/R5/R6 和编码词汇；不能从 Rust/TS 容器或旧名字反推角色。 |
+| 字段与表示 | 是主体标识、引用、数量、时刻、许可/义务、事实、意向，还是编码材料？ | 结合 lexical context、terminal 约束及职责，分别应用 §2.1、R1/R2/R5/R6 和编码词汇；不能从 Rust/TS 容器反推角色。 |
 
 选名 MUST 按以下顺序复核：
 
@@ -184,7 +184,7 @@ R4 的词汇分属不同分类轴，MUST NOT 当作一组可互换、互斥的�
 
 类型名只有一个完整合同，内部成员可以分别承担其它角色；不同分类轴的特征并不要求全部堆进类型名。名称不能替代 schema、authority、签名或完整性证据。 机器角色注解只使用已登记词汇；未知或拼写错误的注解 MUST 失败，不能使约束失效。例外 MUST 具名绑定当前仍有效的精确 owner 与合同/外部锚点；旧 envelope、旧用途或已失效的描述不能继续授权豁免，也不能沿同名字段或 `$ref` 传播。
 
-类型与成员的角色 MUST 先由其合同决定，再选择名字；不能从旧名字反推职责，也不能把以下词当成通用输出近义词。
+类型与成员的角色 MUST 先由其合同决定，再选择名字；不能把以下词当成通用输出近义词。
 
   | 角色 | 唯一职责与命名 |
   | --- | --- |
@@ -321,7 +321,7 @@ reference material 仅限 Typed ID 字符串（`ak:<kind>:...`）、套件标记
 
 新增字段若只允许一个具体 canonical materialized object kind，且不是上述因果、proof、schema/profile、content-addressed 或 profile-scoped reference，MUST 使用 `_id` 而不是 `_ref`。
 
-**操作目标的判定边界（normative）**：以 canonical payload 定义中的目标字段为判定单元，先递归展开其 terminal constraint，再判断具体 kind；事件名或某一使用分支的局部收窄不改变共享字段的命名。独立的专用单态 payload 不继承通用 patch 的 `target_ref` 名称：`ak.strand.update` 与 `ak.strand.tracks.update` 使用 `strand_id`，`ak.actor_profile.update` 与 `ak.actor_profile.realm_override` 使用 `actor_profile_id`，均不接受旧名或双字段形态。Actor Profile 是普通物化对象 kind `actor_profile`，不属于扩展 Profile 引用例外；Realm override 的生效边界由 Event 的 `scope_ref.realm_id` 唯一确定。
+**操作目标的判定边界（normative）**：以 canonical payload 定义中的目标字段为判定单元，先递归展开其 terminal constraint，再判断具体 kind；事件名或某一使用分支的局部收窄不改变共享字段的命名。独立的专用单态 payload 不继承通用 patch 的 `target_ref` 名称：`ak.strand.update` 与 `ak.strand.tracks.update` 使用 `strand_id`，`ak.actor_profile.update` 与 `ak.actor_profile.realm_override` 使用 `actor_profile_id`，每个字段只允许其登记的名称。Actor Profile 是普通物化对象 kind `actor_profile`，不属于扩展 Profile 引用例外；Realm override 的生效边界由 Event 的 `scope_ref.realm_id` 唯一确定。
 
 共享 `object_lifecycle_payload`、audit 的多类目标与 Watch audit 的 Strand 局部约束继续使用同一多态字段；Reaction 保留 §9.8.2 的 Profile 扩展目标合同（见 [strand-and-message.md](./strand-and-message.md)），EncryptedPayload routing context 的 Event 目标仍属于 Event reference。`object_target_naming` 门禁从 canonical registry 的 typed state selector 推导操作目标角色，检查其 canonical payload 类型与具体 kind／后缀；未由该角色覆盖的字段仍须按本节逐项语义复审，不能把这道门禁视为所有 `_ref` 的通用裁决。
 

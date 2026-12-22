@@ -34,7 +34,7 @@ from tools.generators.lib.recovery_scope_cleanup import project_self_delivery
 
 
 class ContentHistoryContractTest(unittest.TestCase):
-    def test_agent_pairing_recovery_recipient_uses_the_history_request_key_shape(self):
+    def test_agent_runtime_recovery_recipient_uses_the_history_request_key_shape(self):
         attestation = "event-payload.schema.json#/$defs/agent_key_authorize_payload/properties/runtime_attestation"
         self.validate(attestation, {"kind": "self_asserted"})
         public = self._history_request()["recipient_hpke_key_base64url"]
@@ -624,13 +624,11 @@ class ContentHistoryContractTest(unittest.TestCase):
         altered = copy.deepcopy(proof); altered["recovery_session_id"] = "ak:recovery_session:019a0000-0000-7000-8000-000000000001"
         self.invalid("key-backup-unlock-proof.schema.json", altered)
 
-    def test_agent_custody_is_retired_from_provision_and_key_authorize(self):
+    def test_provision_digest_preimage_matches_agent_schema(self):
         data = json.loads((ART / "fixtures/content-bound-event-id-fixture.json").read_text(encoding="utf-8"))
         case = next(x for x in data["cases"] if x["case_id"] == "agent_provision_declares_the_frozen_genesis_realm_id")
         value = json.loads(case["digest_preimage_canonical_bytes_utf8"])["payload"]
         self.validate("agent-provision.schema.json", value)
-        schema = json.loads((ART / "schemas/event-payload.schema.json").read_text(encoding="utf-8"))
-        self.assertNotIn("history_custody", schema["$defs"]["agent_key_authorize_payload"]["properties"])
 
     def test_deposit_decisions(self):
         root = self.fixture["sidecar_deposit"]["response"]

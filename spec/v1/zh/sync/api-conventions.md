@@ -339,10 +339,10 @@ DPoP: <DPoP proof JWT>
 - **DPoP 签名**:DPoP proof JWT MUST 用该 grant 的 grant-binding(DPoP)key 签名，其公钥 JWK thumbprint（[RFC 7638](https://www.rfc-editor.org/rfc/rfc7638)）MUST 等于 grant metadata 的 `cnf_jkt`(Station 通过 session-grant 内省取得 `cnf_jkt`,见 §3.1 与下文)。
 - **DPoP 绑定声明**:`htm` MUST 等于请求方法、`htu` MUST 等于请求 URL、`ath` MUST 等于 base64url_no_pad(SHA-256(ASCII(所出示43字符session_grant)));这些把该 proof 钉死到「本方法 + 本 URL + 本 grant」,防跨 endpoint / 跨 grant 复用。`htu` 比对遵循 [RFC 9449](https://www.rfc-editor.org/rfc/rfc9449) §4.3,先剥离 query 与 fragment，再逐字比较经规范化的 scheme + authority + path。**外部 URI 重建**:`htu` 的 authority 是客户端看到的 gate origin。直连部署 MUST 使用请求自身的 scheme 与 authority；反向代理部署 MUST 使用静态配置的 public origin，或仅接受由受信最后一跳代理写入、并在入口清洗所有客户端同名 header 后得到的 `Forwarded` / `X-Forwarded-Host` / `X-Forwarded-Proto`。实现不得信任任意首跳转发值，也不得退化为 path-only 比对；无法可靠重建完整外部 URI 时 MUST 以 `unauthenticated` 拒绝 DPoP 出示。
 - **grant class/binding**：唯一来源是 `SessionGrantMetadata` 的issuer-ledger exact内省。`standard/human_device`必须有真实accepted device_binding；`standard/agent_runtime`绑定完整Agent account、verification_method和current active agent_key_authorization_event_id，不得注入假Device；`recovery_session/recovery_candidate_device`最长15分钟、不可refresh/upgrade、无accepted device_binding且只执行闭合恢复operation。原grant不能在完成后原地变级，须独立Standard签发。资源Station MUST重验分支、当前Device/Agent/主人资格、generation、selection和管理门，不能以token外形或私有row替代权威metadata。
-- **最终放行**：授权方和资源站按既有 RFC 9421 服务签名合同双向验签。缓存命中、请求内复用与在途内省返回均须绑定相同凭据、受众和授权方上下文。失效时单调推进本地 `auth_invalidation_revision`（等价实现可用不可复用的代际标识，不在线上传输）。结果回填和最后一次异步验签后放行前均须确认代际未变，拒绝已退役结果，禁止把旧证明拼接到新查询。放行还须同时满足内省有效、会话预算及持有者当前资格。无会话语义或未设时限时预算不额外限时，设限且缺 `session_anchor_at` 时拒绝。人类设备按当前账号、PCR 活跃设备与世代核验，Agent 按自身、控制者及当前运行钥授权上界核验。
+- **最终放行**：授权方和资源站按既有 RFC 9421 服务签名合同双向验签。缓存命中、请求内复用与在途内省返回均须绑定相同凭据、受众和授权方上下文。失效时单调推进本地 `auth_invalidation_revision`（等价实现可用不可复用的代际标识，不在线上传输）。结果回填和最后一次异步验签后放行前均须确认代际未变，拒绝代际已失效的结果，禁止把旧证明拼接到新查询。放行还须同时满足内省有效、会话预算及持有者当前资格。无会话语义或未设时限时预算不额外限时，设限且缺 `session_anchor_at` 时拒绝。人类设备按当前账号、PCR 活跃设备与世代核验，Agent 按自身、控制者及当前运行钥授权上界核验。
 - **audience**:grant 的 audience MUST 等于本 Station 的 service DID。
 - **scope**：grant scope MUST 含当前 endpoint 对应的 operation scope；scope 只表达服务操作授权，MUST NOT
-  使用旧 `session.bind` 哨兵或 device scope 代替 typed holder binding。
+  使用 scope 代替 typed holder binding。
 - **principal / endpoint 绑定**：grant 的 subject 与 typed `holder_binding` MUST 与请求 principal / endpoint 一致；
   human introspection若同时返回顶层device metadata，它也MUST与唯一human holder binding 逐字一致；Agent introspection MUST NOT 注入 device metadata。
 - **未过期**:grant 与 DPoP proof 均 MUST 未过期。
@@ -545,7 +545,7 @@ HTTP/JSON binding 的 cursor cursor_kind 位置一致性如下：`cursor_kind=st
 - 同一字符串 cursor 在不同 issuing 服务间不可移植；合法外站未知句柄与本地未知句柄均 MUST 返回 `cursor_integrity_invalid`，不得猜测 issuer。
 - MLS 名册的 self 和 peer 查询都使用 `cursor_kind=stream` 的通用 cursor。归属站向客户端签发绑定当前持有者与精确查询的游标；治理站在 peer 边界另行绑定已认证的来源站、查询 Actor 和查询切面。归属站负责保存及续用治理站的游标。每页重新检查准入，并保留同一已签 manifest 和已接纳记录顺序。
 - TTL 硬上限：barrier cursor 与 stream cursor 的 `expires_at - issued_at` 硬上限的**唯一 canonical 数值定义点**是 [`cursor.schema.json`](../../artifacts/schemas/cursor.schema.json) 的 `expires_at`；本节与 [`encoding.md` §8](../conformance/encoding.md) 都不重复字面毫秒数值。
-- 公开游标撤销与 高保证游标撤销可选特性 在 v1 已退役（见 [`client-sync.md` §12.2.1](./client-sync.md)）；标准会话的续传与分页隔离由私有 `(issuer_id, session_id)` 绑定承担，跨会话或完整性失配统一返回 `cursor_integrity_invalid`。
+- 标准会话（见 [`client-sync.md` §12.2.1](./client-sync.md)）的续传与分页隔离由私有 `(issuer_id, session_id)` 绑定承担，跨会话或完整性失配统一返回 `cursor_integrity_invalid`。
 
 ### 7.1 列表分页（normative）
 
@@ -647,7 +647,7 @@ X-Arkret-Wait-For: <cursor>
 
 核心协议不定义全网统一的固定请求数下限；不同 sovereign、public federation、high-assurance 或离线 profile 可以有不同容量与滥用模型。但任何可被客户端或联邦对端调用的服务，MUST 通过 describe endpoint 暴露当前有效的限流配置，使对端能做自适应重试。
 
-限流配置 MUST 使用必填的闭合内联 `rate_limit_policy` 对象（已删除 `rate_limit_policy_id`）。策略至少包含：
+限流配置 MUST 使用必填的闭合内联 `rate_limit_policy` 对象。策略至少包含：
 
 - `policy_tag`（发布者作用域内的不透明策略标记，只做精确字符串相等比较；日期形与数字形字符串均保持不透明，不做大小排序）。
 - `entries[]`，每项绑定 `endpoint` 或 `operation_id`。

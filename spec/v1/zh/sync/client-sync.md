@@ -34,7 +34,7 @@ Client Sync 是 own Account Station 向客户端提供的受信账号聚合流�
 
 聚合流不是新的 Realm 总链。客户端不得把不同 scope 的 position 排成全局序，也不从 timeline 重放治理。
 
-旧 `self/seals/frontier` 与 `self/events/frontier` 两条路径不属于 v1 读取面。客户端 MUST NOT
+客户端 MUST NOT
 把 SealBasis、actor-only Event aggregate frontier 或跨 Realm 聚合位置当作 StreamCommit stream head、
 readable floor、authoring authority 或同步完成证据。获准 stream 的发现使用
 `ak.self.realm_stream.read.list.v1`，snapshot manifest head 使用

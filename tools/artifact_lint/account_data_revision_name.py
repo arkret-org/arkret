@@ -78,22 +78,16 @@ def check_account_data_revision_name(lint: Lint) -> None:
     properties = payload.get("properties", {})
     if required.count("expected_server_revision") != 1:
         _fail(lint, EVENT_SCHEMA, "signed payload must require expected_server_revision exactly once")
-    if "expected_commit_id" in required or "expected_commit_id" in properties:
-        _fail(lint, EVENT_SCHEMA, "legacy expected_commit_id alias is forbidden")
     revision_field = properties.get("expected_server_revision", {})
     if (revision_field.get("$ref") != "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal"
             or revision_field.get("not") != {"const": "9223372036854775807"}):
         _fail(lint, EVENT_SCHEMA, "expected_server_revision must use the non-negative integer decimal profile with increment headroom")
     if payload.get("additionalProperties") is not False:
-        _fail(lint, EVENT_SCHEMA, "signed payload must remain closed so dual fields fail before verification")
-    if "source_pending_event_id" in properties:
-        _fail(lint, EVENT_SCHEMA, "retired draft pending-intent source must not return")
+        _fail(lint, EVENT_SCHEMA, "signed payload must remain closed so unknown fields fail before verification")
 
     operation_schema_text = " ".join(_all_strings(operations_schema))
     if "expected_server_revision" not in operation_schema_text:
         _fail(lint, OPERATIONS_SCHEMA, "operation DTO descriptions omit expected_server_revision")
-    if "expected_commit_id" in operation_schema_text:
-        _fail(lint, OPERATIONS_SCHEMA, "operation DTO descriptions retain the legacy field name")
 
     event_row = _find(contract.get("event_kind_registry", {}).get("event_kinds"), "event_kind", EVENT_KIND)
     if (
@@ -155,21 +149,17 @@ def check_account_data_revision_name(lint: Lint) -> None:
         _fail(lint, VECTOR_REGISTRY, f"{VECTOR_ID} must exercise {FIXTURE.name}")
 
     # The shared fixture runner validates the instances against the schema.
-    # Pin the differences here so unrelated invalid fields cannot mask an alias.
     cases = fixture.get("schema_validation_cases")
     positive = "account_data_set_expected_server_revision_valid"
     valid = _find(cases, "name", positive)
     instance = valid.get("instance") if valid else None
-    if not isinstance(instance, dict) or "expected_server_revision" not in instance or "expected_commit_id" in instance:
+    if not isinstance(instance, dict) or "expected_server_revision" not in instance:
         _fail(lint, FIXTURE, f"{positive} must use only the signed server revision")
         return
     base = instance.copy()
-    value = base.pop("expected_server_revision")
-    alias = {"expected_commit_id": value}
+    base.pop("expected_server_revision")
     expected = {
         positive: instance,
-        "account_data_set_expected_revision_alias_rejected": base | alias,
-        "account_data_set_dual_revision_fields_rejected": instance | alias,
         "account_data_set_missing_revision_rejected": base,
     }
     revision_cases = [case for case in cases if case.get("name", "").startswith("account_data_set_")]

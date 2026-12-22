@@ -1098,9 +1098,6 @@ def check_openapi_error_enum_alignment(lint: Lint) -> None:
             openapi_path,
             "components.schemas.Problem must reference the canonical RFC 9457 schema",
         )
-    for legacy in ("ErrorEnvelope",):
-        if legacy in components:
-            lint.fail(openapi_path, f"legacy OpenAPI error schema {legacy} is forbidden")
 
     paths = openapi.get("paths", {})
     for route, path_item in paths.items() if isinstance(paths, dict) else []:

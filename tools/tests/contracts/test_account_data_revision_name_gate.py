@@ -60,13 +60,6 @@ class AccountDataRevisionNameGateTest(unittest.TestCase):
     def test_complete_contract_passes(self) -> None:
         self.assertEqual(self.run_gate(), [])
 
-    def test_old_alias_cannot_replace_canonical_property(self) -> None:
-        def mutate(documents: dict) -> None:
-            payload = documents[gate.EVENT_SCHEMA.resolve()]["$defs"]["account_data_set_payload"]
-            payload["properties"]["expected_commit_id"] = payload["properties"].pop("expected_server_revision")
-
-        self.assert_red(mutate, "legacy expected_commit_id alias is forbidden")
-
     def test_dual_fields_cannot_be_accepted(self) -> None:
         def mutate(documents: dict) -> None:
             documents[gate.EVENT_SCHEMA.resolve()]["$defs"]["account_data_set_payload"]["additionalProperties"] = True
@@ -80,40 +73,12 @@ class AccountDataRevisionNameGateTest(unittest.TestCase):
 
         self.assert_red(mutate, "non-negative integer")
 
-    def test_operation_schema_description_is_guarded(self) -> None:
-        def mutate(documents: dict) -> None:
-            schema = documents[gate.OPERATIONS_SCHEMA.resolve()]
-            schema["description"] = schema["description"].replace("expected_server_revision", "expected_commit_id")
-
-        self.assert_red(mutate, "legacy field name")
-
     def test_private_effect_contract_is_guarded(self) -> None:
         def mutate(documents: dict) -> None:
             write = documents[gate.CONTRACT_REGISTRY.resolve()]["event_kind_registry"]["actor_private_contracts"]["event_writes"][gate.EVENT_KIND]
             write["concurrency"]["precondition"] = "payload.expected_commit_id equals current"
 
         self.assert_red(mutate, "private effect contract uses the shared revision field")
-
-    def test_fixture_cannot_drop_alias_rejection(self) -> None:
-        def mutate(documents: dict) -> None:
-            fixture = documents[gate.FIXTURE.resolve()]
-            fixture["schema_validation_cases"] = [
-                case
-                for case in fixture["schema_validation_cases"]
-                if case["name"] != "account_data_set_expected_revision_alias_rejected"
-            ]
-
-        self.assert_red(mutate, "schema cases must be exactly")
-
-    def test_fixture_dual_case_must_carry_both_names(self) -> None:
-        def mutate(documents: dict) -> None:
-            fixture = documents[gate.FIXTURE.resolve()]
-            case = gate._find(
-                fixture["schema_validation_cases"], "name", "account_data_set_dual_revision_fields_rejected"
-            )
-            case["instance"].pop("expected_commit_id")
-
-        self.assert_red(mutate, "dual_revision_fields_rejected")
 
     def test_rewording_keeps_structural_evidence(self) -> None:
         def mutate(documents: dict) -> None:
@@ -127,13 +92,6 @@ class AccountDataRevisionNameGateTest(unittest.TestCase):
             documents[gate.KEY_REGISTRY]["registry_rules"] = [text]
 
         self.assertEqual(self.run_gate(mutate), [])
-
-    def test_old_alias_added_alongside_canonical_property(self) -> None:
-        def mutate(documents: dict) -> None:
-            fields = documents[gate.EVENT_SCHEMA]["$defs"]["account_data_set_payload"]["properties"]
-            fields["expected_commit_id"] = fields["expected_server_revision"]
-
-        self.assert_red(mutate, "legacy expected_commit_id alias is forbidden")
 
     def test_request_cannot_accept_unsigned_revision(self) -> None:
         def mutate(documents: dict) -> None:

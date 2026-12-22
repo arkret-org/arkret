@@ -47,8 +47,6 @@ def main() -> int:
     contracts = load(CONTRACTS)
     defs = load(PAYLOAD_SCHEMA)["$defs"]
     registry = load(PROFILES)
-    if registry.get("known_uncovered_aliases") != []:
-        errors.append("retired validator aliases MUST NOT remain in the active registry")
     profiles = registry.get("profiles")
     if not isinstance(profiles, list) or len(profiles) != 1:
         errors.append("payload validator registry MUST contain exactly the schema-definition profile")

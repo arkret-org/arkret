@@ -32,8 +32,3 @@ def load_release_metadata(path: Path = RELEASE_METADATA_PATH) -> dict[str, Any]:
 
 def current_release_tag() -> str:
     return load_release_metadata()["release_tag"]
-
-
-def is_candidate_release_tag(tag: str) -> bool:
-    match = RELEASE_TAG_RE.fullmatch(tag)
-    return match is not None and match.group("candidate") is not None

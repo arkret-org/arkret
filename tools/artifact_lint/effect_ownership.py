@@ -17,7 +17,6 @@ from typing import Any
 
 from .core import (
     ARTIFACTS,
-    ROOT,
     SPEC_ROOT,
     Lint,
     load_json,
@@ -33,7 +32,6 @@ _OWNERSHIP_KEYS = {
     "private_service_effect": frozenset({"kind", "service_contract_id"}),
     "durable_fact_no_current_projection": frozenset({"kind", "defined_in"}),
     "authority_commit_effect": frozenset({"kind", "service_contract_id"}),
-    "owned_gap": frozenset({"kind", "owner_report", "closure_condition"}),
 }
 _SERVICE_BRANCH_FIELDS = frozenset(
     {"branch", "durable_effect", "unique_key", "prior_state_cas", "exact_retry", "rejection"}
@@ -60,24 +58,6 @@ _ACTOR_PRIVATE_OWNER_SOURCES = {
     "ak.device.push_route": "payload.account_id",
     "ak.read_cursor.advance": "envelope.actor_id",
 }
-_SHARED_GAP_CLOSURE_TERMS = (
-    "state_writes[]",
-    "family",
-    "selector",
-    "projection",
-    "value schema",
-    "guard",
-    "field source",
-)
-_PRIVATE_GAP_CLOSURE_TERMS = (
-    "storage owner",
-    "unique key",
-    "CAS",
-    "retry",
-    "zero-side-effect rejection",
-    "maintenance sources",
-    "private_service_effect",
-)
 
 
 def _service_branch_event_kinds(service: dict[str, Any]) -> set[str]:
@@ -257,12 +237,6 @@ def _validate_actor_private_effect(
         lint.fail(CONTRACT_REGISTRY, f"{where}.shared_realm_effect must be none")
 
 
-def _owner_report_exists(owner: str) -> bool:
-    """A gate dependency must be tracked within this specification checkout."""
-    path = (ROOT / owner).resolve()
-    return path.is_relative_to(ROOT.resolve()) and path.is_file()
-
-
 def check_effect_ownership(lint: Lint) -> None:
     """Every active persistent Event has one non-contradictory effect owner."""
 
@@ -285,7 +259,6 @@ def check_effect_ownership(lint: Lint) -> None:
         for contract_id, service in services.items()
     }
     private_owners: dict[str, str] = {}
-    owner_reports: set[str] = set()
     active_persistent = 0
 
     for row in rows:
@@ -412,43 +385,6 @@ def check_effect_ownership(lint: Lint) -> None:
                         lint.fail(CONTRACT_REGISTRY, f"{where} duplicates governance_generation into a Realm typed result")
             if isinstance(event_kind, str) and isinstance(contract_id, str):
                 private_owners[event_kind] = contract_id
-        else:
-            owner = ownership.get("owner_report")
-            closure = ownership.get("closure_condition")
-            if has_writes:
-                lint.fail(
-                    CONTRACT_REGISTRY,
-                    f"{where} says owned_gap but the row already writes typed results",
-                )
-            if (
-                not isinstance(owner, str)
-                or not owner.startswith(("spec/v1/", "tools/config/"))
-                or not owner.endswith(".md")
-                or not _owner_report_exists(owner)
-            ):
-                lint.fail(CONTRACT_REGISTRY, f"{where}.owner_report is missing, malformed or orphaned: {owner!r}")
-            else:
-                owner_reports.add(owner)
-            required_terms = (
-                _PRIVATE_GAP_CLOSURE_TERMS
-                if row.get("wire_scope") == "actor_private_event"
-                else _SHARED_GAP_CLOSURE_TERMS
-            )
-            missing_terms = (
-                list(required_terms)
-                if not isinstance(closure, str)
-                else [term for term in required_terms if term not in closure]
-            )
-            if (
-                not isinstance(closure, str)
-                or len(closure.strip()) < 80
-                or str(event_kind) not in closure
-                or missing_terms
-            ):
-                lint.fail(
-                    CONTRACT_REGISTRY,
-                    f"{where}.closure_condition must name {event_kind} and the complete closure; missing terms {missing_terms}",
-                )
 
     if active_persistent == 0:
         lint.fail(CONTRACT_REGISTRY, "result effect ownership inspected no active persistent Event row")
@@ -503,16 +439,6 @@ def check_effect_ownership(lint: Lint) -> None:
                 lint.fail(CONTRACT_REGISTRY, f"actor_private_contracts.event_writes[{event_kind!r}] is an orphan branch")
             for event_kind in sorted(referenced - set(private_writes)):
                 lint.fail(CONTRACT_REGISTRY, f"actor-private service branch {event_kind} has no structured event_writes contract")
-
-    if any(
-        isinstance(row, dict)
-        and row.get("status") == "active"
-        and row.get("wire_scope") in {"durable_event", "actor_private_event"}
-        and isinstance(row.get("effect_ownership"), dict)
-        and row["effect_ownership"].get("kind") == "owned_gap"
-        for row in rows
-    ) and not owner_reports:
-        lint.fail(CONTRACT_REGISTRY, "owned_gap rows exist but no live owner_report resolved")
 
 
 def check_event_admission_paths(lint: Lint) -> None:

@@ -81,7 +81,7 @@ closed `current_assertion` 删除 `signature` 后的全部实际存在成员，�
 
 客户端 MUST 从原账号 Station 已验证的 HTTP JSON base 保留部署前缀并追加一次 `/_arkret/gate/station/endpoint-reconfirmations/exchange`。该职责属于 ak.profile.station.v1。gate_account_base_url 只派生账号 gate，禁止用于此交换。误投不得回退或经账号权威代理，不共享 PCR 状态或凭据。
 
-device-pairing 的 open 两项及 bootstrap 共用已接纳的 Station HTTP JSON base，保留路径。已接纳描述给出的 `gate_account_base_url` 已含完整的账号 gate 路径，去除可选尾斜杠后 create、claim、approve 分别只追加一次 `/device-pairings`、`/device-pairings/claim-code`、`/device-pairings/approve`（旧 `propose`／`confirm` 往返已退役）。DPoP 的 htu 绑定实际目的 URI。分离主机或同源不同路径同样适用，不另开 open 面。Account Authority 是 Station 内部职责，不取得独立
+device-pairing 的 open 两项及 bootstrap 共用已接纳的 Station HTTP JSON base，保留路径。已接纳描述给出的 `gate_account_base_url` 已含完整的账号 gate 路径，去除可选尾斜杠后 create、claim、approve 分别只追加一次 `/device-pairings`、`/device-pairings/claim-code`、`/device-pairings/approve`。DPoP 的 htu 绑定实际目的 URI。分离主机或同源不同路径同样适用，不另开 open 面。Account Authority 是 Station 内部职责，不取得独立
 `service_kind` 或 Service DID；分离部署时，Station 按 [`service-http-binding.md` §2.2.3](./service-http-binding.md#223-deployment-internal-channel)
 的部署内私有通道，把 `ak.open.device_pairing.read.resolve.v1`（匿名返回 `device_pairing_bootstrap`，已认证同账号活跃设备只读预览返回 `{bootstrap, target_proof, candidate_pop}`）、
 `ak.open.device_pairing.read.status.v1` 两项 open operation 以及 `ak.gate.account.device_pairing.command.create.v1`、

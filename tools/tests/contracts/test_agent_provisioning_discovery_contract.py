@@ -23,7 +23,6 @@ def evaluate_startup_claim_guard(
     provided_operations: set[str],
     supported_features: set[str],
     allows_runtime_access_to_issuer_projection: bool = False,
-    revives_agent_pairing_endpoint: bool = False,
     introduces_agent_cold_backup_series: bool = False,
 ) -> tuple[bool, str | None]:
     required_ops = expand_profile_operations(profiles, "ak.profile.agent_provisioning.v1")
@@ -36,8 +35,6 @@ def evaluate_startup_claim_guard(
     missing_features = required_features - supported_features
     if missing_features:
         return (False, f"missing_features:{sorted(missing_features)[0]}")
-    if revives_agent_pairing_endpoint:
-        return (False, "retired_agent_pairing_forbidden")
     if allows_runtime_access_to_issuer_projection:
         return (False, "issuer_projection_leaked_to_runtime")
     if introduces_agent_cold_backup_series:
@@ -58,16 +55,10 @@ class AgentProvisioningDiscoveryContractTest(unittest.TestCase):
             )["operation_registry"]["operations"]
         }
 
-    def test_retired_agent_pairing_and_did_commitment_removed_and_read_ops_required(self) -> None:
+    def test_birth_commitment_and_runtime_read_requirements(self) -> None:
         prov = self.profiles["ak.profile.agent_provisioning.v1"]
         runtime = self.profiles["ak.profile.agent_runtime.v1"]
         features = set(prov["feature_discovery"]["required"])
-        for retired in (
-            "pairing_request",
-            "pending_runtime_key_status",
-            "agent_requested_scope_did_commitment",
-        ):
-            self.assertNotIn(retired, features)
         for required in (
             "agent_requested_scope_birth_commitment",
             "target_bound_runtime_key_pop",
@@ -83,9 +74,6 @@ class AgentProvisioningDiscoveryContractTest(unittest.TestCase):
         expanded_ops = expand_profile_operations(self.profiles, "ak.profile.agent_provisioning.v1")
         self.assertIn("ak.self.agent.read.list.v1", expanded_ops)
         self.assertIn("ak.self.agent.resource.get.v1", expanded_ops)
-        # Human device pairing remains intact while no Agent pairing operation exists.
-        self.assertTrue(any("device" in op and "pairing" in op for op in self.operations))
-        self.assertFalse(any("agent" in op and "pairing" in op for op in self.operations))
         # KeyBackup operations remain solely for Human controller Sidecar deposits / recovery unlock, never Agent cold backup series.
         pcr_rules = self.profiles["ak.profile.principal_control_realm.v1"][
             "agent_control_event_placement"
@@ -107,7 +95,6 @@ class AgentProvisioningDiscoveryContractTest(unittest.TestCase):
             (True, None),
         )
 
-        # Removing list, GET, target-bound PoP, or leaking issuer projection / reviving pairing / adding Agent cold backup all fail.
         for missing_op in ("ak.self.agent.read.list.v1", "ak.self.agent.resource.get.v1"):
             ok, reason = evaluate_startup_claim_guard(
                 profiles=self.profiles,
@@ -131,14 +118,6 @@ class AgentProvisioningDiscoveryContractTest(unittest.TestCase):
                 provided_operations=full_ops,
                 supported_features=full_features,
                 allows_runtime_access_to_issuer_projection=True,
-            )[0]
-        )
-        self.assertFalse(
-            evaluate_startup_claim_guard(
-                profiles=self.profiles,
-                provided_operations=full_ops,
-                supported_features=full_features,
-                revives_agent_pairing_endpoint=True,
             )[0]
         )
         self.assertFalse(

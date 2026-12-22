@@ -91,7 +91,7 @@ Account Authority 必须使用 holder-bound handoff；普通 OAuth token、OIDC 
    `UTF8("ak.identity_creation_control_proof.v1" || 0x0A) || RFC8785_JCS(proof_without_signature)`；
    `proof_without_signature` 必须包含 closed schema 的全部 required 成员并只省略 `signature`，签名字节以
    unpadded base64url 写入 `signature`。它是 Arkret raw detached signature，不是 JWS，验证方不得接受缺少
-   `signature_algorithm`、使用 JOSE `alg` 成员、携带已退役 challenge 字段或遗漏任一登记绑定字段的替代形态。
+   `signature_algorithm`、使用 JOSE `alg` 成员、携带未声明字段或遗漏任一登记绑定字段的替代形态。
 
    `registration_did_evidence_draft.control_proof` MUST 使用
    [`principal-operations.schema.json#/$defs/signature`](../../artifacts/schemas/principal-operations.schema.json)

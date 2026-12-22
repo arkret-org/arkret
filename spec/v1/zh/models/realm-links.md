@@ -145,10 +145,7 @@ member、join-policy、policy 或 `ak.capability.grant` Event；governing Statio
 隐式继承 row、共享 revision 或跨 Realm 自动撤销。
 
 普通 `ak.capability.grant` 的 root 和 parent refs 必须属于 Event 的目标 Realm。source Realm 状态 MAY 作为 UI 建议，
-但不得成为 reducer 输入或授权依据。旧 `ak.realm.inheritance_policy`、`ak.capability.derived`、
-`inherits_policy_from` 与 effective-policy merge surface 已从 current-v1 删除；实现不得 reserved、alias、双读或把历史
-projection 重新解释为目标 Realm current state。未来 profile 若要重新引入自动传播，必须同时定义真实 producer、source
-Station 签名的 current evidence、peer operation、freshness、handoff 与撤销传播合同。
+但不得成为 reducer 输入或授权依据。实现不得把来源 Realm 的策略投影解释为目标 Realm 的当前状态。
 
 ## 7. Query
 

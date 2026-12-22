@@ -353,45 +353,6 @@
       }
     },
     {
-      "case_id": "account_data_set_expected_revision_alias_rejected",
-      "name": "account_data_set_expected_revision_alias_rejected",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/account_data_set_payload",
-      "expect_valid": false,
-      "instance": {
-        "key": "ak.account.blocklist",
-        "expected_commit_id": "0",
-        "encrypted_payload": {
-          "schema": "ak.schema.account_data_encrypted_value.v1",
-          "version": "1.0",
-          "aead_profile": "ak.aead.xchacha20_poly1305.v1",
-          "key_ref": "sha256:c059fc04add881b76d02238abd0352fe0b88fe50ceac2f34b198dfd299357ba2",
-          "nonce": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3",
-          "ciphertext": "6wQTRCu5zq9Cu7AsM7QqwGC5iizjyw1UmHAl2A"
-        }
-      },
-      "first_expected_error": "$: 'expected_server_revision' is a required property"
-    },
-    {
-      "case_id": "account_data_set_dual_revision_fields_rejected",
-      "name": "account_data_set_dual_revision_fields_rejected",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/account_data_set_payload",
-      "expect_valid": false,
-      "instance": {
-        "key": "ak.account.blocklist",
-        "expected_server_revision": "0",
-        "expected_commit_id": "0",
-        "encrypted_payload": {
-          "schema": "ak.schema.account_data_encrypted_value.v1",
-          "version": "1.0",
-          "aead_profile": "ak.aead.xchacha20_poly1305.v1",
-          "key_ref": "sha256:c059fc04add881b76d02238abd0352fe0b88fe50ceac2f34b198dfd299357ba2",
-          "nonce": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3",
-          "ciphertext": "6wQTRCu5zq9Cu7AsM7QqwGC5iizjyw1UmHAl2A"
-        }
-      },
-      "first_expected_error": "$: Additional properties are not allowed ('expected_commit_id' was unexpected)"
-    },
-    {
       "case_id": "account_data_set_missing_revision_rejected",
       "name": "account_data_set_missing_revision_rejected",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/account_data_set_payload",

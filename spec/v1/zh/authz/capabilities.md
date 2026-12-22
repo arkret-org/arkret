@@ -681,7 +681,7 @@ wire 上不存在"这是不是一次转授"的语义位——ref 的类型就是
 
 普通 author MUST 从已认证 own Station 的既有 exact `realm_authority_root` current value 取得 required `authority_event_id` 与 `authority_generation`，绑定请求完整账号／会话、Realm、selector 和 current cut。genesis 引用 accepted create Event；reset 同事务换代并更新引用；owner transfer／Station handoff MUST 保留委派 anchor。current revision 可能来自较后 transfer，MUST NOT 作为该 anchor。current 引用披露不扩大历史 floor，也不要求普通客户端取得隐藏 reset 原件；缺准确材料 MUST fail closed。`realm_authority_event_ref` 是 reset writer 的具名派生，值恰为该 accepted reset 的 envelope.event_id，作者无可选值。
 
-普通转授在接纳与行使两个阶段都须逐边核验父 `subject` 和子 `issuer_actor_id` 的完整 ActorId。动作和资源只能保持或收窄。各贡献祖先的剩余深度与总深度上限 4 同时生效。缺普通控制或深度已耗尽不得派生。剩余深度允许但父控制未显式准许继续转授时，只可签发携带显式普通控制、剩余深度为 0 且禁止继续转授的终端子授权。历史原签中存在已退役约束的授权及依赖该祖先的后代不得再用于行使或转授。
+普通转授在接纳与行使两个阶段都须逐边核验父 `subject` 和子 `issuer_actor_id` 的完整 ActorId。动作和资源只能保持或收窄。各贡献祖先的剩余深度与总深度上限 4 同时生效。缺普通控制或深度已耗尽不得派生。剩余深度允许但父控制未显式准许继续转授时，只可签发携带显式普通控制、剩余深度为 0 且禁止继续转授的终端子授权。原签含未登记约束的授权及依赖该祖先的后代不得再用于行使或转授。
 
 **接受后物化字段（normative）**：reducer MUST 物化下列两个字段；它们都不属于 producer 的 closed authoring body，因此不可由作者谎报：
 

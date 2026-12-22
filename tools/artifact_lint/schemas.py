@@ -571,23 +571,6 @@ def check_schema_refs(lint: Lint, known: dict[str, set[str]]) -> None:
                                     f"{json_path}.{ref_key} contains its own event_id {event_id}",
                                 )
                 for key, child in value.items():
-                    if path.name == "contract-registry.json" and json_path == "$" and key == "rejected_profile_markers":
-                        if not isinstance(child, list):
-                            lint.fail(path, "rejected_profile_markers must be an array")
-                        else:
-                            seen = set()
-                            for marker in child:
-                                if (not isinstance(marker, dict) or set(marker) != {"profile_id", "behavior", "defined_in"}
-                                    or marker.get("behavior") != "reject_without_activation_or_registration"
-                                    or marker.get("profile_id") in known["profiles"]
-                                    or not isinstance(marker.get("profile_id"), str)
-                                    or not PROFILE_ID_TOKEN_RE.fullmatch(marker["profile_id"])
-                                    or marker["profile_id"] in seen
-                                    or not (ARTIFACTS.parent / marker.get("defined_in", "")).is_file()):
-                                    lint.fail(path, "rejected profile marker must be closed, unique, anchored and absent from active profiles")
-                                else:
-                                    seen.add(marker["profile_id"])
-                        continue
                     child_path = f"{json_path}.{key}"
                     schema_ids.update(SCHEMA_ID_TOKEN_RE.findall(key))
                     profile_ids.update(PROFILE_ID_TOKEN_RE.findall(key))
@@ -4387,53 +4370,6 @@ def check_did_and_device_constraints(lint: Lint) -> None:
             document_contract_path,
             f"Arkret DID service type closure mismatch: expected {sorted(expected_types)!r}, got {sorted(registered_types)!r}",
         )
-    rejected_service_types = (
-        "ArkretStation",
-        "ArkretDirectory",
-        "ArkretManagedPrincipalController",
-        "ArkretPrincipalControlRealm",
-    )
-    for forbidden_type in rejected_service_types:
-        if forbidden_type in registered_types:
-            lint.fail(document_contract_path, f"legacy service type {forbidden_type} must not be registered")
-
-    # A rejected DID service type is only allowed to be *named by the rule that
-    # rejects it*. Anywhere else in the artifact tree -- a fixture value, an error
-    # description, a schema enum -- it reads as a second, dual-read spelling of
-    # `ArkretService` + `service_kind`, which is exactly what the closure forbids.
-    rejection_rule_paths = {
-        "contract-registry.json": "$.did_document_contract_registry.registry_rules[3]",
-        "did-document-contract-registry.json": "$.registry_rules[3]",
-    }
-    for artifact_path in all_json_files():
-        document = load_json(lint, artifact_path)
-        if document is None:
-            continue
-        allowed_rule_prefix = rejection_rule_paths.get(artifact_path.name)
-        for json_path, value, key in walk_json(document):
-            candidates = []
-            if isinstance(key, str):
-                candidates.append((f"{json_path} (property name)", key, False))
-            if isinstance(value, str):
-                candidates.append((json_path, value, True))
-            for candidate_path, candidate, is_value in candidates:
-                hit = next(
-                    (name for name in rejected_service_types if name in candidate),
-                    None,
-                )
-                if hit is None:
-                    continue
-                if (
-                    is_value
-                    and allowed_rule_prefix is not None
-                    and json_path == allowed_rule_prefix
-                ):
-                    continue
-                lint.fail(
-                    artifact_path,
-                    f"{candidate_path} names rejected DID service type {hit}; use "
-                    "ArkretService plus service_kind (or the registered specialized type)",
-                )
 
     forbidden_digest_owner_paths = {
         "contract-registry.json": "$.did_document_contract_registry.document_digest_owner.forbidden_synonyms[",

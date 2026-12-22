@@ -8201,6 +8201,11 @@
                 ]
               }
             },
+            "routing_unlinkability_required": {
+              "type": "boolean",
+              "x-arkret-member-role": "obligation",
+              "description": "When true, bearer presign and public direct download are prohibited regardless of direct_download_allowed."
+            },
             "direct_download_allowed": {
               "type": "boolean",
               "default": false,

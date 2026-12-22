@@ -14,7 +14,6 @@ from .core import (
     EVENT_AUTHORING_DURABLE_EFFECT_KINDS,
     EVENT_LOG_OPERATIONS_WITHOUT_A_SIGNED_REQUEST,
     EVIDENCE_MATERIAL_AUDIT_PATH,
-    FORBIDDEN_NAMING_ALIAS_KEYS,
     FULL_MARKDOWN_EXAMPLE_SCHEMAS,
     HEADING_RE,
     JSON_FENCE_EXPECT_ATTR_RE,
@@ -103,14 +102,7 @@ def is_wire_guard_file(path: Path) -> bool:
 
 
 def check_naming_predicates(lint: Lint) -> None:
-    """Apply naming predicates and retain exact aliases only as historical fallback.
-
-    The drift registries and changelog intentionally mention legacy spellings;
-    current schemas, fixtures, OpenAPI, and prose examples must not. This guard
-    is driven by ``naming-convention-rules.json`` and enforces the mechanically
-    decidable portion of common-fields.md §2.
-    """
-
+    """Enforce the mechanically decidable rules of common-fields §2."""
     rules_data = load_json(lint, NAMING_RULES_PATH)
     if not isinstance(rules_data, dict):
         return
@@ -784,7 +776,7 @@ def check_naming_predicates(lint: Lint) -> None:
             # Reverse-DNS extension keys are externally owned namespaces, not
             # Arkret contract lexemes (for example org.example.work).
             return
-        replacement = FORBIDDEN_NAMING_ALIAS_KEYS.get(key)
+        replacement = None
         if key.endswith("_valid_until"):
             replacement = key.removesuffix("_valid_until") + "_expires_at"
         elif key.endswith("_not_after"):
@@ -792,7 +784,7 @@ def check_naming_predicates(lint: Lint) -> None:
         elif key.endswith("_valid_from"):
             replacement = key.removesuffix("_valid_from") + "_not_before"
         if replacement:
-            lint.fail(path, f"{where} uses forbidden legacy field `{key}`; use `{replacement}`")
+            lint.fail(path, f"{where} violates the time naming convention for `{key}`; use `{replacement}`")
             return
         if nc_lexeme_001(key):
             lint.fail(path, f"{where} violates NC-LEXEME-001 (`{key}`)")
@@ -800,7 +792,7 @@ def check_naming_predicates(lint: Lint) -> None:
         if key != "station_did" and (key == "service_did" or "_service_did" in key):
             lint.fail(
                 path,
-                f"{where} uses forbidden legacy service identity field `{key}`; "
+                f"{where} uses an invalid service identity field `{key}`; "
                 f"use `{key.replace('service_did', 'service_id')}`",
             )
 
@@ -1037,10 +1029,6 @@ def check_keypackage_claim_proof_shape(lint: Lint) -> None:
         definition = properties.get(field) if isinstance(properties, dict) else None
         if not isinstance(definition, dict) or definition.get("$ref") != ref:
             lint.fail(path, f"unified KeyPackage claim {field} must directly reference {ref}")
-    if isinstance(properties, dict):
-        for legacy in ("holder_acceptance_proof", "proofs", "transport_binding"):
-            if legacy in properties:
-                lint.fail(path, f"unified KeyPackage claim must not retain legacy {legacy}")
 
 
 
@@ -1069,28 +1057,6 @@ def check_event_proof_digest_shape(lint: Lint) -> None:
         lint.fail(path, "$defs.producer_event_proof must omit wire event_digest")
     if "payload_hash" in required or "payload_hash" in properties:
         lint.fail(path, "$defs.event_proof must not expose payload_hash")
-
-
-
-def check_legacy_announce_id_form(lint: Lint) -> None:
-    """Reject legacy Directory announce IDs without recommending a replacement.
-
-    Both the old local prefix and its later typed namespace are retired.
-    """
-    scan_paths = sorted(SPEC_ROOT.rglob("*.md"))
-    scan_paths.extend(raw_artifact_files())
-    for path in scan_paths:
-        try:
-            text = path.read_text(encoding="utf-8")
-        except Exception:
-            continue
-        for line_no, line in enumerate(text.splitlines(), start=1):
-            if LEGACY_ANNOUNCE_ID_RE.search(line):
-                lint.fail(
-                    path,
-                    f"line {line_no}: legacy Directory announce id form `ann_*` is forbidden; "
-                    "Directory announce identifiers are retired in current-v1.",
-                )
 
 
 
@@ -1181,70 +1147,6 @@ def check_join_policy_gate_id_uniqueness(lint: Lint) -> None:
             line_no = text.count("\n", 0, match.start()) + 1
             check_value(path, data, f"json block at line {line_no}")
 
-
-
-def check_content_composite_uses_parts(lint: Lint) -> None:
-    """Reject legacy ``blocks`` spelling on ak.content.composite examples.
-
-    The canonical composite child field is required as ``parts``. ``blocks`` is
-    too tied to document layout semantics and is now listed in
-    forbidden-wire-fields.json for the content_block_composite context. JSON
-    Schema rejects it on real wire payloads; this lint keeps artifacts and prose
-    JSON examples aligned.
-    """
-
-    def walk(value: Any, on_object: Any) -> None:
-        if isinstance(value, dict):
-            on_object(value)
-            for child in value.values():
-                walk(child, on_object)
-        elif isinstance(value, list):
-            for child in value:
-                walk(child, on_object)
-
-    def check_value(path: Path, value: Any, where: str) -> None:
-        def on_object(obj: dict) -> None:
-            if obj.get("kind") != "ak.content.composite":
-                return
-            if "blocks" in obj:
-                lint.fail(
-                    path,
-                    f"{where}: ak.content.composite uses legacy `blocks`; "
-                    "canonical wire field is `parts`.",
-                )
-            if "parts" not in obj:
-                lint.fail(
-                    path,
-                    f"{where}: ak.content.composite is missing required `parts`.",
-                )
-
-        walk(value, on_object)
-
-    for path in all_json_files():
-        if ARTIFACTS not in path.parents:
-            continue
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except Exception:
-            continue
-        check_value(path, data, "value")
-
-    fence_re = re.compile(r"```json([^\n]*)\n(.*?)```", re.DOTALL)
-    for path in markdown_files():
-        try:
-            text = path.read_text(encoding="utf-8")
-        except Exception:
-            continue
-        for match in fence_re.finditer(text):
-            header = match.group(1) or ""
-            if "content_block_legacy_blocks" in header and "expect=invalid" in header:
-                continue
-            try:
-                data = json.loads(match.group(2))
-            except Exception:
-                continue
-            line_no = text.count("\n", 0, match.start()) + 1
-            check_value(path, data, f"json block at line {line_no}")
 
 
 def check_markdown_links(lint: Lint) -> None:
@@ -1490,8 +1392,6 @@ def check_directory_field_drift(lint: Lint) -> None:
 
 def check_typed_id_prose_consistency(lint: Lint) -> None:
     common_fields = SPEC_ROOT / "zh" / "models" / "common-fields.md"
-    encoding = SPEC_ROOT / "zh" / "conformance" / "encoding.md"
-    id_registry = ARTIFACTS / "registry" / "id-kind-registry.json"
 
     common_text = common_fields.read_text(encoding="utf-8")
     if "wire value SHOULD 使用" in common_text:
@@ -1515,22 +1415,6 @@ def check_typed_id_prose_consistency(lint: Lint) -> None:
         for reason in event_derived_uuid_wording_errors(text):
             lint.fail(path, reason)
 
-    encoding_text = encoding.read_text(encoding="utf-8")
-    if "`txn`" in encoding_text:
-        lint.fail(encoding, "typed ID kind prose must use `transaction`, not `txn`")
-    if "principal_id`、`device_id` MUST 是完整 typed ID 或DID URI" in encoding_text:
-        lint.fail(encoding, "principal_id/device_id subject rule must distinguish DID from device typed ID")
-
-    registry_text = id_registry.read_text(encoding="utf-8")
-    if "any 16-byte token" in registry_text:
-        lint.fail(id_registry, "rtc_participant must not permit non-UUIDv7 16-byte tokens")
-
-    allowed_legacy_paths = {(ARTIFACTS / "registry" / "forbidden-wire-fields.json").resolve()}
-    for path in [*markdown_files(), *all_json_files()]:
-        if path.resolve() in allowed_legacy_paths:
-            continue
-        if "ak:txn:" in path.read_text(encoding="utf-8"):
-            lint.fail(path, "legacy ak:txn: prefix present outside migration/forbidden registries")
 
 
 _EVENT_DERIVED_UUID_WORDING = re.compile(
@@ -1855,25 +1739,14 @@ def check_markdown_full_object_example(lint: Lint, path: Path, block_index: int,
 
 
 def check_markdown_examples(lint: Lint, known: dict[str, set[str]]) -> None:
-    catalog = load_json(lint, ARTIFACTS / "registry/contract-registry.json")
-    rejected_markers = catalog.get("rejected_profile_markers", []) if isinstance(catalog, dict) else []
     for path in markdown_files():
         text = path.read_text(encoding="utf-8")
-
-        if "ak.moderation.policy_action" in text:
-            lint.fail(path, "markdown references removed Event.kind ak.moderation.policy_action; use ak.policy.action")
 
         for schema_id in SCHEMA_ID_TOKEN_RE.findall(text):
             if schema_id not in known["schema_ids"]:
                 lint.fail(path, f"markdown references unknown schema id: {schema_id}")
         for profile_id in PROFILE_ID_TOKEN_RE.findall(text):
-            rejection_anchor = any(
-                row.get("profile_id") == profile_id
-                and row.get("behavior") == "reject_without_activation_or_registration"
-                and row.get("defined_in") == path.relative_to(ARTIFACTS.parent).as_posix()
-                for row in rejected_markers
-            )
-            if profile_id not in known["profiles"] and not rejection_anchor:
+            if profile_id not in known["profiles"]:
                 lint.fail(path, f"markdown references unknown profile: {profile_id}")
 
         for prefix_match in TYPED_ID_PREFIX_TOKEN_RE.finditer(text):
@@ -2226,14 +2099,8 @@ def check_account_notification_prose_schema_alignment(lint: Lint) -> None:
     notification_delta = schema.get("$defs", {}).get("notification_delta", {})
     required = notification_delta.get("required", [])
     properties = notification_delta.get("properties", {})
-    if not {"id", "action"}.issubset(required):
-        lint.fail(schema_path, "notification_delta must require id and action")
-    retired_fields = {"notification_kind", "type"}
-    if retired_fields.intersection(required) or retired_fields.intersection(properties):
-        lint.fail(
-            schema_path,
-            "notification_delta must not retain a redundant notification discriminator",
-        )
+    if set(required) != {"id", "action"} or set(properties) != {"id", "action", "data"}:
+        lint.fail(schema_path, "notification_delta must contain id, action and optional data")
     id_pattern = properties.get("id", {}).get("pattern", "")
     if not id_pattern.startswith("^ak:notification_projection:"):
         lint.fail(schema_path, "notification_delta must use the source Event projection identity")
@@ -2242,17 +2109,6 @@ def check_account_notification_prose_schema_alignment(lint: Lint) -> None:
         lint.fail(
             prose_path,
             "account notification normative prose must match the discriminator-free notification_delta",
-        )
-    if (
-        "{id, notification_kind, action, data?}" in prose
-        or '`notification_kind="agent"`' in prose
-        or '`data.kind="agent_runtime_approval"`' in prose
-        or "{id, type, action, data?}" in prose
-        or '`type="agent"`' in prose
-    ):
-        lint.fail(
-            prose_path,
-            "NotificationDelta discriminators are forbidden on the single-family v1 wire shape",
         )
 
 

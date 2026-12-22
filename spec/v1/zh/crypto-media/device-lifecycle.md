@@ -135,7 +135,7 @@ pairing_challenge_transcript_digest = "sha256:" || lowercase_hex(SHA256(challeng
 [`../conformance/conformance-vectors.md` 23.10](../conformance/conformance-vectors.md)）。它覆盖
 创建 到 gate 的单签名 round-trip 正例、同一 `new_device_public_key` canonical bytes 与 digest 全程不变，
 以及坏 audience / 旧 pairing code / 跨 request 重放 / 过期 / 改 key / 坏签名 /
-目标 device/key 不匹配 / 非 canonical transcript 域 / 旧 `{kid, alg, public_key}` 形态 /
+目标 device/key 不匹配 / 非 canonical transcript 域 / 公钥结构不符合 Schema /
 创建漏签、错账号、错 holder、错受众、错 HPKE key、服务器挑战被替换、泄露关联账号及未授权设备提前调用 self 接口都必须有负例。
 
 `vector_id`: `ak.vector.device_pairing.code_claim.v1`（向量说明见
@@ -752,7 +752,7 @@ Contact 列表的 peer_endpoint 只提供首次 exact device selector，不代�
 
 候选签发时间不得晚于收件时间 60 秒以上。人类配对、自有 Agent 和重确认首次接纳均要求 `delegation_depth == parent_depth + 1 <= 2`，并满足 `not_before <= accepted_at < min(candidate_issued_at + 900000ms, parent_cert.expires_at?, cert.expires_at, flow_request_expires_at?)`。上界取所有适用项中最早者，等号拒绝。父链各层须在接纳时有效。精确重试只重放冻结结果。历史核验缺乏私有请求期限时分项报告已核实证书窗口与不可核请求窗口，不得宣称已核验私有请求期限。
 
-- 人类配对在 `create.v1` 一次性冻结 `target_proof`（无 `device_generation`）与 `candidate_pop`（含 `device_generation`），直接进入 `ready_for_claim`（旧 `propose.v1`／`confirm.v1` 与 `candidate_pending`／`candidate_signed` 已退役）；批准设备经同账号认证 `resolve.v1` 只读预览或 `claim_code.v1` 取回双证明并独立验签后，在一次用户确认下直接调用 `approve.v1` 完成双签证书与 `ak.device.authorize` 原子提交。
+- 人类配对在 `create.v1` 一次性冻结 `target_proof`（无 `device_generation`）与 `candidate_pop`（含 `device_generation`），直接进入 `ready_for_claim`；批准设备经同账号认证 `resolve.v1` 只读预览或 `claim_code.v1` 取回双证明并独立验签后，在一次用户确认下直接调用 `approve.v1` 完成双签证书与 `ak.device.authorize` 原子提交。
 - 自有 Agent 交付运行钥声明后，控制者把候选连同完整 agent_key_scope 交给 Runtime。Runtime 核准 key_id、方法、目标、运行钥及范围的 JCS SHA-256，再回交持钥签名。外部交付不授予业务权。
 - 换代后逐项核准的幸存端点登记 pending_reconfirmation，绑定账号、新代、旧端点身份、原始公钥指纹与冻结投影。上线端点以原私钥持钥认证，仅可取本人记录、新代锚点前缀及回交持钥签名。独立验链且新代严格前进后方可签名。新代合格签发者复核批准记录与双签，拒绝未列入清单及已撤端点。未完成前绝不授予业务会话或发言权。
 - 当前人类签发设备经会话和 DPoP 向原站 `POST /_arkret/self/endpoint-reconfirmations/register` 登记已逐项批准的候选。站核验签发设备、前代已授权身份、原公钥、未撤销状态与当前代。相同投影可取得当前回签；只有过期候选才可重新冻结，旧签名不可沿用。

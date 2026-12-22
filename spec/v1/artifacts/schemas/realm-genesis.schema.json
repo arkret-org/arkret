@@ -177,7 +177,7 @@
           }
         }
       },
-      "description": "Agent PCR genesis commits the already accepted did:webvh inception head. The later PCR service binding update is continuous from this head and does not participate in the create Event preimage."
+      "description": "Agent PCR genesis binds initial_resolution to the deterministic resolution of the Agent's did:key birth anchor. The Station independently derives and verifies this resolution at acceptance."
     },
     {
       "if": {

@@ -134,7 +134,7 @@
         "proof",
         "attestation"
       ],
-      "reason": "Single hoisted shape of the activation-time Agent signer root, referenced by both key_state.current_signer_evidence and agent_runtime_approval_status_response_body.current_signer_evidence so the two carriers cannot drift."
+      "reason": "Agent signer evidence is bound to the accepted key authorization in key_state.current_signer_evidence."
     },
     {
       "file": "agent-operations.schema.json",

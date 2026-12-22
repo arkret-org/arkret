@@ -72,18 +72,6 @@ def resolve_ref(
     return doc_id, ptr, target
 
 
-def canonical_branch_signature(node: Any) -> str:
-    if not isinstance(node, dict):
-        return repr(node)
-    if "$ref" in node:
-        return f"$ref:{node['$ref']}"
-    props = sorted((node.get("properties") or {}).keys())
-    req = sorted(node.get("required") or [])
-    kind = node.get("type", "")
-    const = node.get("const", "")
-    return f"type={kind}|const={const}|req={','.join(req)}|props={','.join(props)}"
-
-
 class ThreeStateSchemaEvaluator:
     """Evaluate a local predicate across $ref and boolean combinators without cycle-pass leaks."""
 

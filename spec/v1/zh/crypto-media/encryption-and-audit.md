@@ -27,7 +27,7 @@ Arkret 使用 RFC 9420 MLS 为 普通 Realm 的应用内容提供端到端加密
 group transition、authority commit、recipient delivery queue 与路由 metadata；它不得取得 epoch secret、
 KeyPackage init private key、Welcome plaintext、private ratchet tree、application plaintext 或成员 private state。
 
-v1 不定义 `minimal_metadata_realm` MLS profile；旧标记的精确值为 `ak.profile.mls.minimal_metadata_realm.v1`，只能用于识别并拒绝旧状态，不能注册、声明或作为激活条件。v1 也没有以 Realm `schema_refs` 激活 profile 的通道。旧实现专属的 pairwise author identity 与一小时 epoch 上限不是现行可声明的安全合同，不能由客户端私有判定重新启用或向用户宣称已由治理 Station 强制执行。带旧标记的持久 Realm 状态按 [Realm schema 集合规则](../models/realm-and-space.md) fail closed；所有现行 Realm 仍须满足本章的通用 MLS 验证与治理准入义务。
+Realm 的 `schema_refs` 只声明适用于该 Realm 的 Schema，不激活 MLS profile。客户端 MUST 先验证 [Realm 的有效 Schema 集合](../models/realm-and-space.md) 和治理依据，再执行 MLS 操作。所有 Realm 均须满足本章的 MLS 验证与治理准入要求。
 
 ## 2. MLS 与 authority commit
 

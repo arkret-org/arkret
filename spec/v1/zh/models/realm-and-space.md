@@ -155,9 +155,8 @@ genesis `purpose` 确定性投影到物化 `Realm` 的顶层只读 `purpose`（�
 
 **核心 schema 与激活集合（normative）**：materialized Realm 的 `schema_refs` 必填，由 genesis reducer 初始化为唯一已注册核心 schema `["ak.schema.realm.v1"]`。不存在 `ak.realm.schema` facet 时，有效集合就是该核心 schema，**不得为未注册 schema 发明默认值**。`ak.realm.schema.payload.schema_refs` 是后续激活集合的唯一作者入口，采用**完整替换**语义：每次更新 MUST 显式包含核心 schema，其它成员 MUST 是已注册 `ak.schema.*.vN`；未知 / 未注册 id 与缺核心 schema 均 fail closed。materialized `schema_refs` MUST 与当前 accepted `realm_schema` 集合精确一致，不存在 genesis 集合与 facet 集合的不透明 union。
 
-旧 minimal-metadata MLS profile 不在 v1 注册集合，且 profile 不是 Realm `schema_refs` 的合法成员。接收方 MUST 将带此旧标记的 genesis、schema 更新或未经验证的本地旧投影视为不受支持并 fail closed；客户端 MUST NOT 把它静默解释为普通 Realm 后继续提交 Event、MLS Commit 或应用密文。既存历史数据只能在验证其现行治理 genesis 与 current schema 后按普通 Realm 继续；不能通过删除缓存中的旧标记来伪造一次升级，也不定义兼容性双读路径。
+接收方 MUST 验证 genesis 和 schema 更新声明的每个 Schema 标识符。客户端从本地投影恢复 Realm 时，MUST 核验治理 genesis 及当前有效 Schema 集合。验证失败或依据不足时，MUST 停止提交 Event、MLS Commit 和应用密文，直至验证成功。
 
-v1 不定义 monolithic `ak.realm.update` 或 `realm_metadata`。实现 MUST 拒绝这些形态，
 所有实现只读写上述唯一 carrier，不得把完整 Realm create object 缓存为第二真相源。
 
 `owning_organization_ids`、`fields`、`policy_id`、`preview_policy_id`、`default_strand_id` 与 `retention_policy_id` 不构成遗漏的自由写入面：它们分别由已接受的 `ak.realm.organization` 关系、registered extension projection、`ak.policy.set`、`ak.realm.preview_policy`、`ak.realm.default_strand.set` 与 retention Policy 投影。`fields` 禁止包含 `purpose` 或 `collaboration_role`；Realm 用途唯一由签名 genesis `purpose` 投影至物化 `Realm` 顶层只读 `purpose`。producer MUST NOT 在 profile 或 policy bundle 中重复声明这些 query 字段。
@@ -341,8 +340,7 @@ human `purpose="principal_control"` 分支的可构造 genesis 字节、第二 S
 完整 `EventAdmissionSubmission[]`；每项保留原 caller-signed Event bytes，所需
 `approval_signatures` 仍只在该项唯一的 transport sidecar，不进入 Event preimage。
 这不是 caller 可任意选择成员的通用原子 batch，也不授权跨 Realm 或
-Sidecar stream 的共同 position／事务。旧批量事件提交包装已退役，不属于
-此 self operation 的请求合同。
+Sidecar stream 的共同 position／事务。
 
 **state_writes[] 的覆盖度（normative）**：`state_writes[]` 是「某个 Event kind 写哪些 current state、顺序如何、条件是什么」的唯一机读合同，由 `tools/artifact_lint:result_write_contracts` 校验。**当前它只在部分 Event kind 上登记**（见 `contract-registry.json` 的 `event_kind_registry.registry_rules`，其中记录了确切的已覆盖 / 未覆盖计数）；其余 reducer-input kind 的 registered writes 目前只存在于正文。规范正文 **MUST NOT** 对尚未登记的 kind 引用其 `state_writes[]`——引用一个不存在的登记项，正是这个数组被引入来消除的缺陷。扩大覆盖面时同时收缩该注记，**MUST NOT** 把规则改写成看起来已经完整。
 

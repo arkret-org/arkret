@@ -235,117 +235,12 @@ def registry_source_role(path: Path) -> str | None:
     return next((row["source_role"] for row in manifest["registries"] if row["file"] == relative), None)
 
 
-EVENT_ENVELOPE_IDENTITY_FIELDS = frozenset({"event_id", "realm_id", "payload"})
-
-FORBIDDEN_EVENT_ENVELOPE_FIELDS = frozenset(
-    {"effects", "conflict_keys_digest", "effective_scope"}
-)
-
-
+EVENT_ENVELOPE_IDENTITY_FIELDS = frozenset({"event_id", "scope_ref", "payload", "producer_proof"})
 
 WIRE_GUARD_FILES = {"forbidden-wire-fields.json"}
 
 
-FORBIDDEN_NAMING_ALIAS_KEYS = {
-    "valid_from": "not_before",
-    "valid_until": "expires_at",
-    "not_after": "expires_at",
-    "cache_valid_until": "cache_expires_at",
-    "signed_by": "verification_method",
-    "sender": "sender_actor_id",
-    "sender_display_name": "sender_actor_display_name",
-    "source_capability": "parent_grant_id",
-    "parent_space_refs": "membership_source_realm_refs",
-    "parent_realm_id": "source_realm_id",
-    "retention_until": "retention_expires_at",
-    "queue_item_id": "id",
-    "series_seq": "series_sequence",
-    "profileRef": "profile_ref",
-    "featureRef": "feature_ref",
-    "eventRef": "event_id",
-    "criticalExtension": "critical_extension",
-    "parent_ref": "parent_space_id",
-    "default_realm_ref": "default_realm_id",
-    "metadata_encryption_profile": "metadata_encryption_floor",
-    "retention_policy_ref": "retention_policy_id",
-    "disclosure_policy_ref": "disclosure_policy_id",
-    "rate_limit_policy_ref": "rate_limit_policy",
-    "policy_ref": "policy_id for Policy objects, or policy_event_id for policy-revision Event references",
-    "allowed_strand_refs": "allowed_strand_ids",
-    "denied_strand_refs": "denied_strand_ids",
-    "allowed_space_refs": "allowed_space_ids",
-    "denied_space_refs": "denied_space_ids",
-    "realm_refs": "realm_ids",
-    "approval_actor_refs": "approval_principal_ids",
-    "approval_actor_ids": "approval_principal_ids",
-    # Hash → digest vocabulary unification (common-fields.md §2):
-    # algorithm selectors use _algorithm; hash output bytes use _digest; tree roots use _root.
-    "hash_profile": "digest_algorithm",
-    "previous_hash_profile": "previous_digest_algorithm",
-    "payload_hash": "payload_digest",
-    "state_hash": "state_digest",
-    "auth_state_hash": "auth_state_digest",
-    "expected_state_hash": "expected_state_digest",
-    "did_document_hash": "document_digest",
-    "old_did_document_hash": "old_document_digest",
-    "new_did_document_hash": "new_document_digest",
-    "old_did_document_canonical_hash": "old_document_digest",
-    "head_event_hash": "head_event_digest",
-    "prev_event_hash": "previous_event_digest",
-    "audit_policy_version_hash": "audit_policy_version_digest",
-    "code_hash": "code_digest",
-    "sha256_hash": "sha256_digest",
-    "material_hash": "material_digest",
-    "leaf_hash": "leaf_digest",
-    "query_hash": "query_digest",
-    "event_hash": "event_digest",
-    "frontier_hash": "frontier_digest",
-    "membership_frontier_hash": "membership_frontier_digest",
-    "policy_frontier_hash": "policy_frontier_digest",
-    "discussion_metadata_hash": "discussion_metadata_digest",
-    "group_info_hash": "group_info_digest",
-    "ratchet_tree_hash": "ratchet_tree_digest",
-    "commit_hash": "commit_digest",
-    "proposal_hash": "proposal_digest",
-    "keypackage_hash": "keypackage_digest",
-    "device_list_hash": "device_list_digest",
-    "audit_hash": "audit_digest",
-    "policy_hash": "policy_digest",
-    "diagnostic_hash": "diagnostic_digest",
-    "external_transcript_hash": "external_transcript_digest",
-    "full_transcript_hash": "full_transcript_digest",
-    "request_canonical_hash": "request_canonical_digest",
-    "source_ip_hash": "source_ip_digest",
-    "retained_stub_hash": "retained_stub_digest",
-    "artifact_hash": "artifact_digest",
-    "original_envelope_hash": "original_envelope_digest",
-    "causal_ref_hashes": "causal_ref_digests",
-    "canonical_hash": "canonical_digest",
-    "binding_hash": "binding_digest",
-    "realm_policy_hash": "realm_policy_digest",
-    "first_body_hash": "first_body_digest",
-    "second_body_hash": "second_body_digest",
-    "alpha_event_hash": "alpha_event_digest",
-    "beta_event_hash": "beta_event_digest",
-    "origin_key_state_hash": "origin_key_state_digest",
-    "content_hash": "content_digest",
-    "signed_payload_hash": "signed_payload_digest",
-    "avatar_ref": "avatar_blob_ref",
-    "icon_blob": "icon_blob_ref",
-    "derived_hash_prefix": "derived_digest_prefix",
-    "application_receipt_hash": "application_receipt_digest",
-    "review_receipt_hash": "review_receipt_digest",
-    "receipt_hash": "receipt_digest",
-    "pattern_hash": "pattern_digest",
-    "media_hash": "media_digest",
-    "presentation_hash": "presentation_digest",
-    "raw_document_hash": "raw_document_digest",
-    "filter_hash": "filter_digest",
-    "signature_over_content_hash": "signature_over_content_digest",
-    "prev_frontier_hash": "prev_frontier_digest",
-    "constraint_hash": "constraint_digest",
-    "must_not_affect_state_hash": "must_not_affect_state_digest",
-}
+
 
 
 
@@ -877,10 +772,6 @@ UNPAIRED_STATED_PREIMAGE_KEYS: dict[str, str] = {
     "canonical_preimage_equal_to": (
         "names another candidate's label: an equality assertion between two vector rows"
     ),
-    "forbidden_legacy_preimage": (
-        "names the retired preimage form a v1 implementation MUST NOT use; hashing it "
-        "is the failure, not the expectation"
-    ),
     "effect_op_canonical_bytes": (
         "ordered-log op transcript bytes; the vector pins the op ordering, and no digest "
         "over these bytes is registered"
@@ -1348,66 +1239,19 @@ def check_event_envelope_candidates(
     label: str = "",
     negative_context: bool = False,
 ) -> None:
-    def reject_legacy_auth_context_actor(
-        event: dict[str, Any],
-        event_path: str,
-    ) -> None:
-        auth_context = event.get("auth_context")
-        if isinstance(auth_context, dict) and "actor_id" in auth_context:
-            lint.fail(
-                owner,
-                f"{label}{event_path}.auth_context contains forbidden legacy actor_id; "
-                "derive the signer from executed_by or actor_id",
-            )
-
+    schema = load_json_schema_for_uri("https://arkret.org/v1/schemas/event-envelope.schema.json")
+    members = schema["properties"].keys()
     for json_path, event, is_negative in event_envelope_candidates(
         value,
         negative_context=negative_context,
     ):
-        reject_legacy_auth_context_actor(event, json_path)
         if is_negative:
             continue
         kind = event.get("kind")
         if isinstance(kind, str) and kind.startswith("ak.") and kind not in known_event_kinds:
             lint.fail(owner, f"{label}{json_path} references unregistered Event.kind: {kind}")
-        forbidden = sorted(FORBIDDEN_EVENT_ENVELOPE_FIELDS.intersection(event))
-        if forbidden:
-            lint.fail(
-                owner,
-                f"{label}{json_path} Event envelope contains forbidden legacy field(s): {forbidden}",
-            )
-        auth_context = event.get("auth_context")
-        if isinstance(auth_context, dict) and "delegated_grant_ids" in auth_context:
-            lint.fail(
-                owner,
-                f"{label}{json_path}.auth_context contains forbidden legacy delegated_grant_ids",
-            )
-
-    # Canonical transcript fixtures carry Event digest preimages as JSON strings.
-    # Parse only the registered transcript field names so a removed wire member
-    # cannot survive lint merely because it was escaped inside a string.
-    transcript_fields = {
-        "canonical_event_payload",
-        "expected_canonical_bytes_utf8",
-        "unsigned_jcs",
-        "wire_utf8",
-    }
-    preimage_fields = {"kind", "actor_id", "actor_seq", "auth_context", "payload"}
-    for string_path, child, key in walk_json(value):
-        if key not in transcript_fields or not isinstance(child, str):
-            continue
-        try:
-            parsed = json.loads(child)
-        except json.JSONDecodeError:
-            continue
-        for parsed_path, candidate, _ in event_envelope_candidates(parsed):
-            reject_legacy_auth_context_actor(candidate, f"{string_path}:{parsed_path}")
-        if isinstance(parsed, dict) and preimage_fields.issubset(parsed):
-            reject_legacy_auth_context_actor(parsed, f"{string_path}:$")
-        for parsed_path, candidate, _ in walk_json(parsed):
-            if isinstance(candidate, dict) and preimage_fields.issubset(candidate):
-                reject_legacy_auth_context_actor(candidate, f"{string_path}:{parsed_path}")
-
+        if unknown := sorted(event.keys() - members):
+            lint.fail(owner, f"{label}{json_path} Event envelope has unknown members: {unknown}")
 
 
 def split_ref(ref: str) -> str:

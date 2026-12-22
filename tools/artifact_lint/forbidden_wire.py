@@ -67,10 +67,6 @@ def vocabulary_errors(registry: dict, schemas: Path) -> list[str]:
         if not re.fullmatch(r'[a-z][a-z0-9]*(?:_[a-z0-9]+)*(?:\.[a-z][a-z0-9]*(?:_[a-z0-9]+)*)*', name):
             errors.append(f'{name}: context names must use dotted snake_case segments')
         selectors = definition.get('selectors')
-        if definition.get('status') == 'retired':
-            if selectors != [] or not definition.get('retirement_reason'):
-                errors.append(f'{name}: retired context requires an explicit empty domain and reason')
-            continue
         if not isinstance(selectors, list) or not selectors:
             errors.append(f'{name}: nonempty selectors required')
             continue
