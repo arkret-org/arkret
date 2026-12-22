@@ -818,7 +818,7 @@ class IdentifierRoleSuffixTest(MutationHarness):
 
     def test_bare_uri_issuer_fails(self) -> None:
         def mutate(document):
-            shape = document["$defs"]["account_handoff_authentication_proof"]
+            shape = document["$defs"]["account_handoff_request_body"]
             shape["required"] = ["issuer" if item == "issuer_uri" else item for item in shape["required"]]
             shape["properties"]["issuer"] = shape["properties"].pop("issuer_uri")
 

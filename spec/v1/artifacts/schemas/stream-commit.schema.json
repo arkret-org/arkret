@@ -162,7 +162,7 @@
       "additionalProperties": false
     },
     "self_stream_commit_view": {
-      "description": "Read-only self projection. The signature may be omitted only when authority signatures were not requested. Never admissible as independent authority evidence.",
+      "description": "Read-only self projection. The signature may be omitted only when authority signatures were not requested and no sensitive or in-frame segment-tail rule applies. Events subscription covers omitted deliveries with checkpoint anchors per client-sync. Never admissible as independent authority evidence.",
       "type": "object",
       "required": [
         "event_id",

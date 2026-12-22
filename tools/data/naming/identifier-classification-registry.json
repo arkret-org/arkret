@@ -110,7 +110,7 @@
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"], [\"type\", \"\\\"string\\\"\"]]",
       "category": "external_system_identifier",
       "occurrences": 1,
-      "example_path": "account-operations.schema.json#/$defs/account_handoff_authentication_proof/properties/client_id",
+      "example_path": "account-operations.schema.json#/$defs/account_handoff_request_body/properties/client_id",
       "reason": "Identifier minted by a system outside Arkret and retained verbatim; Arkret never parses it as a typed ID."
     },
     {

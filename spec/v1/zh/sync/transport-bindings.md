@@ -42,6 +42,7 @@ libp2p）属于 **binding extension profile**，core 实现 **不要求** 提供
   2. `dropped` frame MUST 携带 `cursor`；服务端无可用补齐 cursor 时 MUST 改发 `resync_required`（不带 cursor），MUST NOT 发送无 cursor 的 `dropped`。
   3. Account 的 `delta` / `checkpoint` / `catchup_complete` 与 Events 的 `checkpoint` / `catchup_complete` MUST 携带 `cursor`；Events 的 `committed_event` 禁止携带游标，初始检查点和重放按 client-sync.md §4.1；`heartbeat` / `resync_required` / `unauthorized` / `quarantined`（仅影响可披露的确切流）与 Signal 的 `call_media_lease`（仅内存态）MUST NOT 推进任何业务 cursor，且未选流的 tail 不得被推进。
   4. 客户端用作下一次 `after=` 的位置只来自合法且匹配已选订阅过滤的 cursor-bearing frame 的 `cursor`；不带 cursor 的控制帧或跨流不匹配帧不得推进重连位置。
+- Events 的 checkpoint、catchup_complete 按[连续段尾签](./client-sync.md#segment-signatures)绑定本周期实际交付的省签段。HTTP 和 WebSocket 均须按完整序列验证，不凭游标本身确认未签尾部。Account 在 delta 内逐段带签。
 - 对 Account Subscribe，六种控制帧均不得携带账户聚合数据：`catchup_complete`、`checkpoint`、`dropped` 必须携带 `cursor`；`heartbeat`、`resync_required`、`unauthorized` 不得携带 `cursor`。仅 `dropped` 和 `resync_required` 可选携带 `reconnect_after_ms`；该字段不改变帧序列或重连位置。
 - Stream 帧的事件驱动 schema MAY 另由 AsyncAPI 文档作 informative 补充；AsyncAPI 不改变本节 vector 的 normative 判定，也不改变 §1 的 core transport 锁定。
 

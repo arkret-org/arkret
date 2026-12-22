@@ -44,6 +44,16 @@
         "$ref": "./stream-commit.schema.json#/$defs/stream_head"
       },
       "description": "Only on the initial explicit-stream checkpoint. One authorized nonempty head per stream. Never disclose matching streams for an actor-only selection."
+    },
+    "anchored_stream_commits": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/anchored_stream_commit"
+      },
+      "description": "One original signature per continuous stream and tenure segment containing an unsigned delivery, in terminal delivery order. Absent when no such segment exists."
     }
   },
   "oneOf": [
@@ -355,6 +365,34 @@
         }
       ],
       "additionalProperties": false
+    },
+    "anchored_stream_commit": {
+      "type": "object",
+      "required": [
+        "stream_ref",
+        "governance_generation",
+        "stream_position",
+        "commit_id",
+        "signature"
+      ],
+      "properties": {
+        "stream_ref": {
+          "$ref": "./stream-commit.schema.json#/properties/stream_ref"
+        },
+        "governance_generation": {
+          "$ref": "./stream-commit.schema.json#/properties/governance_generation"
+        },
+        "stream_position": {
+          "$ref": "./stream-commit.schema.json#/properties/stream_position"
+        },
+        "commit_id": {
+          "$ref": "./stream-commit.schema.json#/properties/commit_id"
+        },
+        "signature": {
+          "$ref": "./stream-commit.schema.json#/properties/signature"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "allOf": [
@@ -369,6 +407,28 @@
           "kind": {
             "const": "checkpoint"
           }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "anchored_stream_commits"
+        ]
+      },
+      "then": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "checkpoint",
+              "catchup_complete"
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "stream_heads"
+          ]
         }
       }
     }

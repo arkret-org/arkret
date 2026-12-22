@@ -271,5 +271,32 @@
         "reason": "the explicit AEAD name MUST equal the selected active suite row"
       }
     }
-  ]
+  ],
+  "surface_cases": {
+    "description": "Primitive synthetic file transfer header, not an admitted DeviceMessage. The other entries reference complete application fixture transcripts. Reject identical-input substitution on either side of each split transcript.",
+    "file_transfer_key_envelope": {
+      "header": {
+        "device_message_id": "device-message",
+        "kind": "ak.file_transfer.key.v1",
+        "sender_account_id": {
+          "principal_id": "sender",
+          "station_id": "sender.example"
+        },
+        "sender_device_id": "sender-device",
+        "recipient_account_id": {
+          "principal_id": "recipient",
+          "station_id": "recipient.example"
+        },
+        "recipient_device_id": "recipient-device",
+        "expires_at": "2026-12-22T00:00:00.000Z",
+        "transfer_id": "transfer"
+      },
+      "sealed_hex": "1afa08d3dec047a643885163f1180476fa7ddb54c6a8029ea33f95796bf2ac4a3088ecca976286e87055cbaa0170e668a31ff5530067f8126fe52b2db73e256566a8dfca495a871de8813f8b349fedcb"
+    },
+    "split_inputs_required": [
+      "key_backup_recovery_public_key",
+      "key_backup_realm_actor_recovery",
+      "realm_actor_content_backup_sealed_handover"
+    ]
+  }
 }

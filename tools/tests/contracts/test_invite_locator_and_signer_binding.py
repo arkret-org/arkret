@@ -82,6 +82,29 @@ class InviteAndSigner(unittest.TestCase):
         self.assertFalse(resolve.is_valid(dict(locator_token="a" * 31)))
         resolve.validate(dict(locator_token="a" * 32))
 
+    def test_manageable_locator_pages(self):
+        fixture = read(ART / "fixtures/invite-locator-list-fixture.json")
+        validator = self.schema("principal-locator", "invite_locator_list_response_body")
+        for case in fixture["schema_validation_cases"]:
+            self.assertEqual(case["expect_valid"], validator.is_valid(case["instance"]), case["case_id"])
+        sample = fixture["schema_validation_cases"][0]["instance"]["locators"][0]
+        rows = [dict(sample, locator_id=sample["locator_id"][:-3] + f"{i:03x}") for i in range(65)]
+        validator.validate(dict(locators=rows[:64], has_more=True, next_cursor="ak:cursor:QQ"))
+        self.assertFalse(validator.is_valid(dict(locators=rows, has_more=False)))
+
+    def test_locator_continuation_rechecks_current_eligibility(self):
+        fixture = read(ART / "fixtures/invite-locator-list-fixture.json")
+        owner = ("alice", "home")
+        # Two equal deadlines, a later deadline, an expired row and two foreign accounts.
+        rows = [(10, "a", owner), (10, "b", owner), (11, "c", owner),
+                (9, "d", owner), (11, "e", ("alice", "other")), (11, "f", ("bob", "home"))]
+        for case in fixture["continuation_cases"]:
+            boundary = (10, case["after"])
+            visible = [(expiry, key) for expiry, key, account in rows
+                       if account == owner and expiry > 9 and (expiry, key) > boundary
+                       and key not in case["revoked"] and key not in case["bound"]]
+            self.assertEqual(case["expected"], [key for _, key in sorted(visible)], case["case_id"])
+
     def test_rotation(self):
         issue = self.schema("principal-locator", "invite_locator_issue_request_body")
         issue.validate({})

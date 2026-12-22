@@ -1296,18 +1296,6 @@
       ],
       "source_carrier": "fixtures/final-conformance-closure-fixture.json#/cases/10/samples/0/response/verification"
     },
-    "ak.mls_roster_installation_manifest.v1": {
-      "context": {},
-      "input_sha256": "8ede8d0cae5efca093d0ff29265c8dccfbdf85a98efed456bb0b80d91293c603",
-      "public_key_hex": "29acbae141bccaf0b22e1a94d34d0bc7361e526d0bfe12c89794bc9322966dd7",
-      "signature_hex": "28e0da17ddb5c175e6675d0b87754669c038bac2affee9ee3841004c8f91ad704f6e04025d4008ce4e459a1efbafe5d2fc88c9e7485e2525c71ca45554607906",
-      "reject": [
-        "bit_flip",
-        "domain_swap",
-        "wrong_key"
-      ],
-      "source_carrier": "fixtures/mls-roster-client-roles-fixture.json#/schema_validation_cases/12/instance/roster/installation/manifest"
-    },
     "ak.project_head_freshness_signature.v1": {
       "context": {},
       "input_sha256": "a03d96ce30db9c44aafee1283246a1c6aca80bfd9f919b8fd87b7978c7c430c3",

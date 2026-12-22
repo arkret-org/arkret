@@ -705,7 +705,7 @@ self wrapper唯一字段顺序为roster、manifest_signing_key、add_signing_key
 Add rows按页内Add顺序一对一保留 `claim_attestation_signing_key`；recovery rows按页内recovery顺序一对一返回原producer raw key；
 没有recovery则禁止该字段，有则必带非空数组。任何额外、缺项、重复、错digest／key拒绝整个安装。
 每页仍取同时满足peer和完整self编码<=2MiB的最长1..256条连续前缀，预算包括两类key投影及全部wrapper／cursor。
-默认路径在客户端收齐同一 manifest 所有页，重算 records_digest，核每条原来源、`claim_id` 全名册唯一性与 RFC leaf 后安装。仅[普通协作群两阶段路径](./encryption-and-audit.md)可在 H 独立核完全本、设备验完双签节选和全部当前依赖且原子登记固定终点任务后先行安装。节选的页坐标及公钥逐条对应当页原件，原记录 record_digest 不变。设备后台仍须完成本节全部核验并与并发前台跨期查重。
+客户端 MUST 收齐同一 manifest 所有页，重算 records_digest，核每条原来源、`claim_id` 全名册唯一性与 RFC leaf，完成[全本核验](./encryption-and-audit.md)后原子安装。部分页和已知冲突均不得放行。
 Member PublicMessage按RFC核membership MAC；恢复NewMemberCommit没有Member MAC，不能伪造或要求不存在的MAC。
 这些规则替代仅收集Genesis／Add的旧算法，Add 原 `claim_attestation` 与 native authority 责任不减少。
 

@@ -15497,6 +15497,7 @@
           "ak.self.invite_receive_policy.resource.replace.v1",
           "ak.self.invite_locator.command.issue.v1",
           "ak.self.invite_locator.command.revoke.v1",
+          "ak.self.invite_locator.read.list.v1",
           "ak.self.direct_conversation.read.resolve.v1"
         ],
         "surface_class": "extension"
@@ -17455,9 +17456,8 @@
           ],
           "x-arkret-auth": {
             "public_metadata": false,
-            "proof_in_body": true,
-            "proof_field": "proof",
-            "notes": "The OIDC code-exchange proof and request DPoP proof MUST resolve to the same holder key. The Account Authority binds the returned account_handoff_grant to that key's RFC 7638 thumbprint."
+            "proof_in_body": false,
+            "notes": "No Authorization or ath. Ed25519 DPoP canonical_request_digest MUST equal sha256: plus lowercase hex SHA-256 of the complete RFC 8785 request. Bind cnf.jkt to the verified JWK. Replay only the live result for the same holder and canonical request with a fresh jti. Serialize by request_id before consuming challenge or exchanging code."
           },
           "summary": "Exchange account authentication for a holder-bound onboarding handoff.",
           "description": "Exchanges an OIDC authorization code at the issuer token endpoint and\nreturns an opaque short-lived account_handoff_grant. The handoff is not\nak.session.grant and has no refresh-token semantics. Its closed\nallowlist is read.onboarding (read-only), abandon_identity_creation,\nregister, device pairing creation,\nissue_session_grant, and issue_recovery_completion_grant.\n",
@@ -20268,7 +20268,7 @@
       {
         "operation_id": "ak.peer.mls.roster_authority.read.resolve.v1",
         "http": "POST /_arkret/peer/mls/roster-authority/resolve",
-        "notes": "Current governance Station returns one signed page of a complete historical MLS roster only to the caller Actor's authenticated Account Station, after both current-head and target-cut member/history gates. Every signed page manifest carries the two immutable public Blob refs from the exact accepted Genesis so a later-joined member can construct the separate material read without crossing its history floor. Each Add record carries the recipient claim issuer Station's signed claim_attestation and its complete historical authenticated service resolution frozen atomically when the Add Commit was accepted; the signed full-record digest binds that closure. Pages hold the longest continuous prefix of 1..256 complete records fitting the 2 MiB canonical response limit, with a cut-bound cursor naming the next record. Missing Genesis refs, Add claim attestation, claim issuer resolution or changing cut, and a single record that cannot fit, are uniformly unavailable, never a partial list. The peer service signature is mandatory and each page repeats the same signed manifest. Governance budgets both this page and its exact self_roster_read_response_body key projection within 2 MiB; the Account Station must verify inline method history itself, not blindly proxy a verified label. A retained Commit signer never authorizes first live discovery. Ordinary Collaboration only: installation_nonce requests the signed current installation excerpt with the original signed full manifest; full_manifest_digest pins the full read. Only after independent Account Station verification of the full ordered history and exact selection may the self result convey an excerpt. Both response budgets and authorization cuts apply on every page. See encryption-and-audit section 2.2.2.",
+        "notes": "Current governance Station returns one signed page of a complete historical MLS roster only to the caller Actor's authenticated Account Station, after both current-head and target-cut member/history gates. Every signed page manifest carries the two immutable public Blob refs from the exact accepted Genesis so a later-joined member can construct the separate material read without crossing its history floor. Each Add record carries the recipient claim issuer Station's signed claim_attestation and its complete historical authenticated service resolution frozen atomically when the Add Commit was accepted; the signed full-record digest binds that closure. Pages hold the longest continuous prefix of 1..256 complete records fitting the 2 MiB canonical response limit, with a cut-bound cursor naming the next record. Missing Genesis refs, Add claim attestation, claim issuer resolution or changing cut, and a single record that cannot fit, are uniformly unavailable, never a partial list. The peer service signature is mandatory and each page repeats the same signed manifest. Governance budgets both this page and its exact self_roster_read_response_body key projection within 2 MiB; the Account Station must verify inline method history itself, not blindly proxy a verified label. A retained Commit signer never authorizes first live discovery. Verify the complete ordered roster before installation. A partial read never authorizes installation.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "request_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_roster_authority_read_request_body",
@@ -21586,7 +21586,7 @@
       {
         "operation_id": "ak.self.account.stream.subscribe.v1",
         "http": "POST /_arkret/self/account/subscribe",
-        "notes": "Bounded account long polling with independently paged Realm summaries, at most 16 selected Realm details, five segmented global baselines, explicit filter replacement and durable cursor recovery. Private windows are selected independently by exact stream reference, never implicitly. Current authorization and invalidation channels are never window-filtered. Canonical frame <=8 MiB; a round <=16 MiB and <=16 frames; see client-sync section 2.3. HTTP filter and realm_list are native members of the POST body, preserving empty objects and arrays. No query aliases are accepted. notifications.items carries the source-Event current-row projection with one notification channel position, one baseline channel and a shared per-frame budget. Ordinary rows carry no inbox state and are re-authorized on every frame, frozen baseline pages included; there is no second notification list operation. See client-sync sections 2.3 and 3.1. Ordinary self reads omit authority signatures by default. When explicitly requested return the original signatures at first observation or fail closed.",
+        "notes": "Bounded account long polling with independently paged Realm summaries, at most 16 selected Realm details, five segmented global baselines, explicit filter replacement and durable cursor recovery. Private windows are selected independently by exact stream reference, never implicitly. Current authorization and invalidation channels are never window-filtered. Canonical frame <=8 MiB; a round <=16 MiB and <=16 frames; see client-sync section 2.3. HTTP filter and realm_list are native members of the POST body, preserving empty objects and arrays. No query aliases are accepted. notifications.items carries the source-Event current-row projection with one notification channel position, one baseline channel and a shared per-frame budget. Ordinary rows carry no inbox state and are re-authorized on every frame, frozen baseline pages included; there is no second notification list operation. See client-sync sections 2.3 and 3.1. Default self projections omit authority signatures except mandatory sensitive commits and continuous stream-tenure segment tails per client-sync (scan pages, Account deltas, Events checkpoint or catchup_complete anchors). When explicitly requested return the original signatures at first observation or fail closed.",
         "body_class": "streaming_ndjson",
         "success_shape_kind": "event_stream",
         "response_schema_ref": "schemas/account-subscribe-frame.schema.json",
@@ -21598,7 +21598,7 @@
             }
           ],
           "summary": "Streaming push of account-aggregate deltas (NDJSON frames).",
-          "description": "Canonical JSON request with the same selectors and replay semantics as WebSocket open. Response is an NDJSON stream. Bounded account long polling with independently paged Realm summaries, at most 16 selected Realm details, five segmented global baselines, explicit filter replacement and durable cursor recovery. Private windows are selected independently by exact stream reference, never implicitly. Current authorization and invalidation channels are never window-filtered. Canonical frame <=8 MiB; a round <=16 MiB and <=16 frames; see client-sync section 2.3. HTTP filter and realm_list are native members of the POST body, preserving empty objects and arrays. No query aliases are accepted. notifications.items carries the source-Event current-row projection with one notification channel position, one baseline channel and a shared per-frame budget. Ordinary rows carry no inbox state and are re-authorized on every frame, frozen baseline pages included; there is no second notification list operation. See client-sync sections 2.3 and 3.1. Ordinary self reads omit authority signatures by default. When explicitly requested return the original signatures at first observation or fail closed.",
+          "description": "Canonical JSON request with the same selectors and replay semantics as WebSocket open. Response is an NDJSON stream. Bounded account long polling with independently paged Realm summaries, at most 16 selected Realm details, five segmented global baselines, explicit filter replacement and durable cursor recovery. Private windows are selected independently by exact stream reference, never implicitly. Current authorization and invalidation channels are never window-filtered. Canonical frame <=8 MiB; a round <=16 MiB and <=16 frames; see client-sync section 2.3. HTTP filter and realm_list are native members of the POST body, preserving empty objects and arrays. No query aliases are accepted. notifications.items carries the source-Event current-row projection with one notification channel position, one baseline channel and a shared per-frame budget. Ordinary rows carry no inbox state and are re-authorized on every frame, frozen baseline pages included; there is no second notification list operation. See client-sync sections 2.3 and 3.1. Default self projections omit authority signatures except mandatory sensitive commits and continuous stream-tenure segment tails per client-sync (scan pages, Account deltas, Events checkpoint or catchup_complete anchors). When explicitly requested return the original signatures at first observation or fail closed.",
           "parameters": [
             {
               "in": "header",
@@ -23267,7 +23267,7 @@
       {
         "operation_id": "ak.self.committed_event.read.scan.v1",
         "http": "POST /_arkret/self/streams/scan",
-        "notes": "Read one authorized Realm or Sidecar stream by continuous stream_position. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Agent PCR original-history reads additionally require the registered current_agent_controller policy, exact accepted provision, current controller Device and purpose-bound native delegation; no other cross-principal scope is authorized. Ordinary self reads omit authority signatures by default. When explicitly requested return the original signatures at first observation or fail closed.",
+        "notes": "Read one authorized Realm or Sidecar stream by continuous stream_position. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Agent PCR original-history reads additionally require the registered current_agent_controller policy, exact accepted provision, current controller Device and purpose-bound native delegation; no other cross-principal scope is authorized. Default self projections omit authority signatures except mandatory sensitive commits and continuous stream-tenure segment tails per client-sync (scan pages, Account deltas, Events checkpoint or catchup_complete anchors). When explicitly requested return the original signatures at first observation or fail closed.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "schema_resource",
         "request_schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/stream_scan_request_body",
@@ -23337,7 +23337,7 @@
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "response_schema_ref": "schemas/service-operation-dtos.schema.json#/$defs/CommittedEventView",
-        "notes": "Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Agent PCR original-history reads additionally require the registered current_agent_controller policy, exact accepted provision, current controller Device and purpose-bound native delegation; no other cross-principal scope is authorized. Exact member Realm Genesis is the narrow bound Full original source defined in server-trusted-results section 5.6; require current membership/Device disclosure and original producer verification, without changing ordinary history floors. For a personal Sidecar, H may return only the exact Full position-zero controller creation bound by a currently disclosable, live history basis issued to the authenticated Agent. No PCR Event or earlier business scan is authorized by this basis. Ordinary self reads omit authority signatures by default. When explicitly requested return the original signatures at first observation or fail closed.",
+        "notes": "Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Agent PCR original-history reads additionally require the registered current_agent_controller policy, exact accepted provision, current controller Device and purpose-bound native delegation; no other cross-principal scope is authorized. Exact member Realm Genesis is the narrow bound Full original source defined in server-trusted-results section 5.6; require current membership/Device disclosure and original producer verification, without changing ordinary history floors. For a personal Sidecar, H may return only the exact Full position-zero controller creation bound by a currently disclosable, live history basis issued to the authenticated Agent. No PCR Event or earlier business scan is authorized by this basis. Default self projections omit authority signatures except mandatory sensitive commits and continuous stream-tenure segment tails per client-sync (scan pages, Account deltas, Events checkpoint or catchup_complete anchors). When explicitly requested return the original signatures at first observation or fail closed.",
         "auth_requirements": {
           "managed_device_signature": {
             "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
@@ -23412,7 +23412,7 @@
       {
         "operation_id": "ak.self.committed_event.stream.subscribe.v1",
         "http": "POST /_arkret/self/committed-events/subscribe",
-        "notes": "Long-lived per-stream / actor event stream with optional bounded catch-up replay. `dropped` and `resync_required` control frames MAY carry `reconnect_after_ms`, a server-directed minimum delay before opening another subscription for the same caller/selector scope; early reconnects are rejected with rate_limited / Retry-After. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Ordinary self reads omit authority signatures by default. When explicitly requested return the original signatures at first observation or fail closed.",
+        "notes": "Long-lived per-stream / actor event stream with optional bounded catch-up replay. `dropped` and `resync_required` control frames MAY carry `reconnect_after_ms`, a server-directed minimum delay before opening another subscription for the same caller/selector scope; early reconnects are rejected with rate_limited / Retry-After. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Default self projections omit authority signatures except mandatory sensitive commits and continuous stream-tenure segment tails per client-sync (scan pages, Account deltas, Events checkpoint or catchup_complete anchors). When explicitly requested return the original signatures at first observation or fail closed.",
         "body_class": "streaming_ndjson",
         "success_shape_kind": "event_stream",
         "response_schema_ref": "schemas/committed-event-subscribe-frame.schema.json",
@@ -23450,7 +23450,7 @@
             }
           ],
           "summary": "Streaming event subscription with optional catch-up replay.",
-          "description": "Canonical JSON request with the same selectors and replay semantics as WebSocket open. Response is an NDJSON stream. Long-lived per-stream / actor event stream with optional bounded catch-up replay. `dropped` and `resync_required` control frames MAY carry `reconnect_after_ms`, a server-directed minimum delay before opening another subscription for the same caller/selector scope; early reconnects are rejected with rate_limited / Retry-After. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Ordinary self reads omit authority signatures by default. When explicitly requested return the original signatures at first observation or fail closed.",
+          "description": "Canonical JSON request with the same selectors and replay semantics as WebSocket open. Response is an NDJSON stream. Long-lived per-stream / actor event stream with optional bounded catch-up replay. `dropped` and `resync_required` control frames MAY carry `reconnect_after_ms`, a server-directed minimum delay before opening another subscription for the same caller/selector scope; early reconnects are rejected with rate_limited / Retry-After. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Default self projections omit authority signatures except mandatory sensitive commits and continuous stream-tenure segment tails per client-sync (scan pages, Account deltas, Events checkpoint or catchup_complete anchors). When explicitly requested return the original signatures at first observation or fail closed.",
           "parameters": [],
           "responses": {
             "200": {
@@ -24080,7 +24080,7 @@
       {
         "operation_id": "ak.self.current_state.read.exact.v1",
         "http": "POST /_arkret/self/current-state/exact",
-        "notes": "Select one native stream. Private definition, attached context and exchange controls are resolved only at the owner home Station under the current endpoint admission and floor. Except for the dedicated member_cleanup_basis result described below, the following general response rules apply. Authenticated non-enumerating read of exactly one closed Relation primary_conflict_domain or moderation_state target_ref selector from the current governing Station. The outcome binds realm_id, governance_generation, effective_stream_head and either one selector-identical present entry or an affirmative never_written selector from the same durable cut. never_written may supply a null CAS only in the explicitly registered first-write branches; moderation lift and Relation update/tombstone require present. Invisible, foreign, unknown and unauthorized selectors all return the same not_found and MUST NOT return never_written. Unavailable authority, incomplete coverage, timeout, stale generation, snapshot omission and holder-local history prove no absence. Consumers verify selector equality, Realm/stream binding, current governance generation and revision not ahead of the effective head before authoring; CAS conflict requires a new read, user confirmation and signature. Agent interaction also accepts the exact agent_interaction selector with complete agent_account_id; authorized same-cut never_written permits an omitted expected_commit_id first mode write and confirmed private default. A guessed ID is not disclosure authority. Mode reads do not expose private participation selection or authorize interaction. Original issuers may also read an exact capability_grant selector for their owned_agent grants, including ineffective and terminal rows and the exact CAS revision. No grant never_written or third-party disclosure. See authz/owned-agent-authority.md section 4. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Exact policy selector is restricted to current scope-authorized ak.policy.set callers for Agent/Applet Policy CAS. A known exact Policy id with authoritative absence yields never_written; other private policy ids are not enumerated. Exact applet_registration selector includes AppletId and ServiceId within the request Realm. Only an authenticated administrator with current ak.realm.admin for that Realm may read this installation CAS basis; never_written requires complete accepted history. No cross-Realm search or public enumeration. A member_join_origin selector reads only an effective current admission in a Collaboration Realm. Human account Devices only. Self or explicitly authorized, visible target only. Return present at the exact membership join revision with separately authorized attribution, never never_written. See zh/sync/current-state.md section 2.3. The member_cleanup_basis selector has its own exclusive same-cut response, without stream head, current_state, attribution or never_written. Bind Realm, exact account Actor selector, current governance generation and permanently invalidated current join Commit only. Recheck cleanup eligibility and target visibility at G, including reactivated self without Realm read access. No enumeration or write authority. See sync/current-state section 2.3. For strand_watch, require an account actor equal to the authenticated requester and current readable scope. The peer source must be its home Station. Only verified current governance with complete tenure or imported history can attest never_written. Recheck authorization at delivery.",
+        "notes": "Select one native stream. Private definition, attached context and exchange controls are resolved only at the owner home Station under the current endpoint admission and floor. Except for the dedicated member_cleanup_basis result described below, the following general response rules apply. Authenticated non-enumerating read of one closed selector from the current governing Station. The outcome binds realm_id, governance_generation, effective_stream_head and either one selector-identical present entry or an affirmative never_written selector from the same durable cut. never_written may supply a null CAS only in the explicitly registered first-write branches; moderation lift and Relation update/tombstone require present. Invisible, foreign, unknown and unauthorized selectors all return the same not_found and MUST NOT return never_written. Unavailable authority, incomplete coverage, timeout, stale generation, snapshot omission and holder-local history prove no absence. Consumers verify selector equality, Realm/stream binding, current governance generation and revision not ahead of the effective head before authoring; CAS conflict requires a new read, user confirmation and signature. Agent interaction also accepts the exact agent_interaction selector with complete agent_account_id; authorized same-cut never_written permits an omitted expected_commit_id first mode write and confirmed private default. A guessed ID is not disclosure authority. Mode reads do not expose private participation selection or authorize interaction. Original issuers may also read an exact capability_grant selector for their owned_agent grants, including ineffective and terminal rows and the exact CAS revision. No grant never_written or third-party disclosure. See authz/owned-agent-authority.md section 4. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Exact policy selector is restricted to current scope-authorized ak.policy.set callers for Agent/Applet Policy CAS. A known exact Policy id with authoritative absence yields never_written; other private policy ids are not enumerated. Exact applet_registration selector includes AppletId and ServiceId within the request Realm. Only an authenticated administrator with current ak.realm.admin for that Realm may read this installation CAS basis; never_written requires complete accepted history. No cross-Realm search or public enumeration. A member_join_origin selector reads only an effective current admission in a Collaboration Realm. Human account Devices only. Self or explicitly authorized, visible target only. Return present at the exact membership join revision with separately authorized attribution, never never_written. See zh/sync/current-state.md section 2.3. The member_cleanup_basis selector has its own exclusive same-cut response, without stream head, current_state, attribution or never_written. Bind Realm, exact account Actor selector, current governance generation and permanently invalidated current join Commit only. Recheck cleanup eligibility and target visibility at G, including reactivated self without Realm read access. No enumeration or write authority. See sync/current-state section 2.3. For strand_watch, require an account actor equal to the authenticated requester and current readable scope. The peer source must be its home Station. Only verified current governance with complete tenure or imported history can attest never_written. Recheck authorization at delivery. For actor_profile_realm_override require visible Realm membership and verify profile ownership and visibility before present or never_written. Select by actor_profile_id. A cleared fold remains present with the original assertion set and revision.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "request_schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_request_body",
@@ -24103,7 +24103,7 @@
           }
         },
         "http_binding": {
-          "summary": "Read one exact Relation or moderation current state.",
+          "summary": "Read one authorized exact current state at the current governance cut.",
           "description": "Select one native stream. Private definition, attached context and exchange controls are resolved only at the owner home Station under the current endpoint admission and floor. Except for the dedicated member_cleanup_basis result described below, the following general response rules apply. Authenticated non-enumerating read of exactly one closed Relation primary_conflict_domain or moderation_state target_ref selector from the current governing Station. The outcome binds realm_id, governance_generation, effective_stream_head and either one selector-identical present entry or an affirmative never_written selector from the same durable cut. never_written may supply a null CAS only in the explicitly registered first-write branches; moderation lift and Relation update/tombstone require present. Invisible, foreign, unknown and unauthorized selectors all return the same not_found and MUST NOT return never_written. Unavailable authority, incomplete coverage, timeout, stale generation, snapshot omission and holder-local history prove no absence. Consumers verify selector equality, Realm/stream binding, current governance generation and revision not ahead of the effective head before authoring; CAS conflict requires a new read, user confirmation and signature. Agent interaction also accepts the exact agent_interaction selector with complete agent_account_id; authorized same-cut never_written permits an omitted expected_commit_id first mode write and confirmed private default. A guessed ID is not disclosure authority. Mode reads do not expose private participation selection or authorize interaction. Original issuers may also read an exact capability_grant selector for their owned_agent grants, including ineffective and terminal rows and the exact CAS revision. No grant never_written or third-party disclosure. See authz/owned-agent-authority.md section 4. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Exact policy selector is restricted to current scope-authorized ak.policy.set callers for Agent/Applet Policy CAS. A known exact Policy id with authoritative absence yields never_written; other private policy ids are not enumerated. Exact applet_registration selector includes AppletId and ServiceId within the request Realm. Only an authenticated administrator with current ak.realm.admin for that Realm may read this installation CAS basis; never_written requires complete accepted history. No cross-Realm search or public enumeration. A member_join_origin selector reads only an effective current admission in a Collaboration Realm. Human account Devices only. Self or explicitly authorized, visible target only. Return present at the exact membership join revision with separately authorized attribution, never never_written. See zh/sync/current-state.md section 2.3. The member_cleanup_basis selector has its own exclusive same-cut response, without stream head, current_state, attribution or never_written. Bind Realm, exact account Actor selector, current governance generation and permanently invalidated current join Commit only. Recheck cleanup eligibility and target visibility at G, including reactivated self without Realm read access. No enumeration or write authority. See sync/current-state section 2.3. For strand_watch, require an account actor equal to the authenticated requester and current readable scope. The peer source must be its home Station. Only verified current governance with complete tenure or imported history can attest never_written. Recheck authorization at delivery.",
           "security": [
             {
@@ -24645,7 +24645,7 @@
       {
         "operation_id": "ak.self.invite_locator.command.revoke.v1",
         "http": "POST /_arkret/self/invite-locators/revoke",
-        "notes": "Idempotently revokes one locator owned by the authenticated principal. A same-principal retry returns the original revoked_at. Unknown, consumed, or cross-principal locator ids return not_found.",
+        "notes": "Idempotently revoke a locator owned by the authenticated account. Resolved single-use locators remain revocable until first delivery binding. Unknown, foreign or already bound single-use locators return not_found.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "idempotency_mechanism": "object_id",
@@ -24683,6 +24683,62 @@
               }
             }
           }
+        }
+      },
+      {
+        "operation_id": "ak.self.invite_locator.read.list.v1",
+        "http": "GET /_arkret/self/invite-locators",
+        "notes": "List only active and consumed_revocable locators for the exact authenticated AccountId. Recheck eligibility at each page. Continue strictly after (expires_at, locator_id) in ascending order. Never return a token, digest or recipient. Read only, no consumption or revocation.",
+        "body_class": "non_streaming_json",
+        "success_shape_kind": "typed_response",
+        "response_schema_ref": "schemas/principal-locator.schema.json#/$defs/invite_locator_list_response_body",
+        "http_binding": {
+          "security": [
+            {
+              "SessionGrantAuth": [],
+              "DpopProof": []
+            }
+          ],
+          "summary": "List manageable invite locators for the authenticated account.",
+          "description": "List only active and consumed_revocable locators for the exact authenticated AccountId. Recheck eligibility at each page. Continue strictly after (expires_at, locator_id) in ascending order. Never return a token, digest or recipient. Read only, no consumption or revocation.",
+          "parameters": [
+            {
+              "name": "cursor",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "openapi_reference": "#/components/schemas/Cursor"
+              }
+            },
+            {
+              "name": "limit",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 64,
+                "default": 32
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Current page of manageable locator metadata.",
+              "content": {
+                "application/json": {
+                  "operation_schema": "response"
+                }
+              }
+            }
+          }
+        },
+        "collection_contract": {
+          "pagination_mode": "keyset",
+          "handle_purpose": "Continue strictly after the last expires_at and locator_id with current eligibility checks.",
+          "frozen_scope": "Exact AccountId, device, issuing session, operation, filter and exclusive sort boundary. No frozen result set.",
+          "ack_mechanism": "none",
+          "failure_recovery_action": "discard_cursor_and_refetch_first_page"
         }
       },
       {
@@ -26131,7 +26187,7 @@
       {
         "operation_id": "ak.self.mls.roster_authority.read.resolve.v1",
         "http": "POST /_arkret/self/mls/roster-authority/resolve",
-        "notes": "Authenticated own Account Station binds the exact session Actor, request selectors and current/target authorization, verifies governance authority and each Add record's frozen method-native claim_issuer_resolution and original claim_attestation signature at claimed_at, then returns the unchanged governance roster page plus purpose-bound public keys. Ordinary clients independently verify manifest, each recipient claim_attestation signature, claim_id uniqueness across the roster, ordered digest and RFC leaf/Proposal bindings without a method-history verifier or live resolver. This self-only result is non-portable, has no verified boolean and grants no reusable authorization or current route. Both peer page and exact self projection including key material fit the 2 MiB canonical response limit; governance computes the longest continuous 1..256-record prefix fitting both. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Ordinary Collaboration only: installation_nonce requests the signed current installation excerpt with the original signed full manifest; full_manifest_digest pins the full read. Only after independent Account Station verification of the full ordered history and exact selection may the self result convey an excerpt. Both response budgets and authorization cuts apply on every page. See encryption-and-audit section 2.2.2.",
+        "notes": "Authenticated own Account Station binds the exact session Actor, request selectors and current/target authorization, verifies governance authority and each Add record's frozen method-native claim_issuer_resolution and original claim_attestation signature at claimed_at, then returns the unchanged governance roster page plus purpose-bound public keys. Ordinary clients independently verify manifest, each recipient claim_attestation signature, claim_id uniqueness across the roster, ordered digest and RFC leaf/Proposal bindings without a method-history verifier or live resolver. This self-only result is non-portable, has no verified boolean and grants no reusable authorization or current route. Both peer page and exact self projection including key material fit the 2 MiB canonical response limit; governance computes the longest continuous 1..256-record prefix fitting both. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. Verify the complete ordered roster before installation. A partial read never authorizes installation.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "request_schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_member_roster_authority_read_request_body",
@@ -26663,7 +26719,7 @@
         "body_class": "non_streaming_json",
         "success_shape_kind": "schema_resource",
         "response_schema_ref": "schemas/realm-state-snapshot.schema.json#/$defs/self_snapshot_read_response_body",
-        "notes": "Returns the exact previously issued closed signed snapshot identified by snapshot_id only to the same authenticated account while the stream and every disclosed row/head/floor remain authorized. A referenced non-preview window requires durable exact retrieval for its consumption lifetime; a missing basis before publication permits per-stream preview_only. An unavailable basis after publication rejects the frame. Personal Sidecar by-ref rechecks the issued account and native private scope, including the original enrollment for an Agent. Response IDs MUST exactly match request IDs; never regenerate, resign or substitute current head. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. A signed snapshot is a derived result without a stream position of its own. After tombstone at T, freeze business coverage at T and verify the continuous authorized audit tail to the actual head separately. Ordinary self reads omit authority signatures by default. When explicitly requested return the original signatures at first observation or fail closed.",
+        "notes": "Returns the exact previously issued closed signed snapshot identified by snapshot_id only to the same authenticated account while the stream and every disclosed row/head/floor remain authorized. A referenced non-preview window requires durable exact retrieval for its consumption lifetime; a missing basis before publication permits per-stream preview_only. An unavailable basis after publication rejects the frame. Personal Sidecar by-ref rechecks the issued account and native private scope, including the original enrollment for an Agent. Response IDs MUST exactly match request IDs; never regenerate, resign or substitute current head. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. A signed snapshot is a derived result without a stream position of its own. After tombstone at T, freeze business coverage at T and verify the continuous authorized audit tail to the actual head separately. Default self projections omit authority signatures except mandatory sensitive commits and continuous stream-tenure segment tails per client-sync (scan pages, Account deltas, Events checkpoint or catchup_complete anchors). When explicitly requested return the original signatures at first observation or fail closed.",
         "auth_requirements": {
           "managed_device_signature": {
             "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
@@ -26747,7 +26803,7 @@
         "body_class": "non_streaming_json",
         "success_shape_kind": "schema_resource",
         "response_schema_ref": "schemas/realm-state-snapshot.schema.json#/$defs/self_snapshot_first_response_body",
-        "notes": " Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. A signed snapshot is a derived result without a stream position of its own. After tombstone at T, freeze business coverage at T and verify the continuous authorized audit tail to the actual head separately. Ordinary self reads omit authority signatures by default. When explicitly requested return the original signatures at first observation or fail closed.",
+        "notes": " Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation. Existing SessionGrant paths are unchanged. A signed snapshot is a derived result without a stream position of its own. After tombstone at T, freeze business coverage at T and verify the continuous authorized audit tail to the actual head separately. Default self projections omit authority signatures except mandatory sensitive commits and continuous stream-tenure segment tails per client-sync (scan pages, Account deltas, Events checkpoint or catchup_complete anchors). When explicitly requested return the original signatures at first observation or fail closed.",
         "auth_requirements": {
           "managed_device_signature": {
             "signature_scenario_id": "ak.http_signature.scenario.applet_managed_device.v1",
@@ -27309,7 +27365,7 @@
       {
         "operation_id": "ak.peer.current_state.read.exact.v1",
         "http": "POST /_arkret/peer/current-state/exact",
-        "notes": "Except for the dedicated member_cleanup_basis result described below, the following general response rules apply. Authenticated Account Station H conveys the original complete requester_account_id; its station_id must equal Source-Service-ID. Destination G independently verifies its current governance tenure and the same selector-specific disclosure conditions as self exact read, at one consistent authority/read cut. Only the original owned_agent grant issuer retains the existing post-membership exact-read exception. Applet-managed Devices access G directly, never via account proxy. No forwarded credential, write authority or enumeration. Missing, invisible, foreign and unauthorized selectors use the same not_found. Only complete authoritative accepted history can prove never_written for relation, agent_interaction, policy or applet_registration. Grants, moderation and calendar have no never_written. Unknown coverage, timeout, governance change or replica omission uses revision_unavailable, never absence. H verifies exact selector, Realm, stream, generation and response provenance against independently resolved current governance, and rechecks its original session/device and current disclosure before delivery. A member_join_origin selector reads only an effective current admission in a Collaboration Realm. Human account Devices only. Self or explicitly authorized, visible target only. Return present at the exact membership join revision with separately authorized attribution, never never_written. See zh/sync/current-state.md section 2.3. The member_cleanup_basis selector has its own exclusive same-cut response, without stream head, current_state, attribution or never_written. Bind Realm, exact account Actor selector, current governance generation and permanently invalidated current join Commit only. Recheck cleanup eligibility and target visibility at G, including reactivated self without Realm read access. No enumeration or write authority. See sync/current-state section 2.3. For strand_watch, require an account actor equal to the authenticated requester and current readable scope. The peer source must be its home Station. Only verified current governance with complete tenure or imported history can attest never_written. Recheck authorization at delivery.",
+        "notes": "Except for the dedicated member_cleanup_basis result described below, the following general response rules apply. Authenticated Account Station H conveys the original complete requester_account_id; its station_id must equal Source-Service-ID. Destination G independently verifies its current governance tenure and the same selector-specific disclosure conditions as self exact read, at one consistent authority/read cut. Only the original owned_agent grant issuer retains the existing post-membership exact-read exception. Applet-managed Devices access G directly, never via account proxy. No forwarded credential, write authority or enumeration. Missing, invisible, foreign and unauthorized selectors use the same not_found. Only complete authoritative accepted history can prove never_written for relation, agent_interaction, policy or applet_registration. Grants, moderation and calendar have no never_written. Unknown coverage, timeout, governance change or replica omission uses revision_unavailable, never absence. H verifies exact selector, Realm, stream, generation and response provenance against independently resolved current governance, and rechecks its original session/device and current disclosure before delivery. A member_join_origin selector reads only an effective current admission in a Collaboration Realm. Human account Devices only. Self or explicitly authorized, visible target only. Return present at the exact membership join revision with separately authorized attribution, never never_written. See zh/sync/current-state.md section 2.3. The member_cleanup_basis selector has its own exclusive same-cut response, without stream head, current_state, attribution or never_written. Bind Realm, exact account Actor selector, current governance generation and permanently invalidated current join Commit only. Recheck cleanup eligibility and target visibility at G, including reactivated self without Realm read access. No enumeration or write authority. See sync/current-state section 2.3. For strand_watch, require an account actor equal to the authenticated requester and current readable scope. The peer source must be its home Station. Only verified current governance with complete tenure or imported history can attest never_written. Recheck authorization at delivery. For actor_profile_realm_override require visible Realm membership and verify profile ownership and visibility before present or never_written. Select by actor_profile_id. A cleared fold remains present with the original assertion set and revision.",
         "body_class": "non_streaming_json",
         "success_shape_kind": "typed_response",
         "request_schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/peer_exact_current_state_read_request_body",
@@ -27328,7 +27384,7 @@
           }
         },
         "http_binding": {
-          "summary": "Read one authorized exact current state from its current governing Station.",
+          "summary": "Read one authorized exact current state at the current governance cut.",
           "description": "Except for the dedicated member_cleanup_basis result described below, the following general response rules apply. Authenticated Account Station H conveys the original complete requester_account_id; its station_id must equal Source-Service-ID. Destination G independently verifies its current governance tenure and the same selector-specific disclosure conditions as self exact read, at one consistent authority/read cut. Only the original owned_agent grant issuer retains the existing post-membership exact-read exception. Applet-managed Devices access G directly, never via account proxy. No forwarded credential, write authority or enumeration. Missing, invisible, foreign and unauthorized selectors use the same not_found. Only complete authoritative accepted history can prove never_written for relation, agent_interaction, policy or applet_registration. Grants, moderation and calendar have no never_written. Unknown coverage, timeout, governance change or replica omission uses revision_unavailable, never absence. H verifies exact selector, Realm, stream, generation and response provenance against independently resolved current governance, and rechecks its original session/device and current disclosure before delivery. A member_join_origin selector reads only an effective current admission in a Collaboration Realm. Human account Devices only. Self or explicitly authorized, visible target only. Return present at the exact membership join revision with separately authorized attribution, never never_written. See zh/sync/current-state.md section 2.3. The member_cleanup_basis selector has its own exclusive same-cut response, without stream head, current_state, attribution or never_written. Bind Realm, exact account Actor selector, current governance generation and permanently invalidated current join Commit only. Recheck cleanup eligibility and target visibility at G, including reactivated self without Realm read access. No enumeration or write authority. See sync/current-state section 2.3. For strand_watch, require an account actor equal to the authenticated requester and current readable scope. The peer source must be its home Station. Only verified current governance with complete tenure or imported history can attest never_written. Recheck authorization at delivery.",
           "security": [
             {
@@ -28888,6 +28944,10 @@
           },
           {
             "operation_id": "ak.self.invite_locator.command.revoke.v1",
+            "binding_kind": "http_json"
+          },
+          {
+            "operation_id": "ak.self.invite_locator.read.list.v1",
             "binding_kind": "http_json"
           },
           {
@@ -31211,6 +31271,18 @@
         "required_evaluator_checks": []
       },
       {
+        "action": "ak.self.invite_locator.read.list.v1",
+        "category": "service",
+        "action_risk_tier": "low",
+        "required_constraints": [],
+        "target_event_kinds": [],
+        "profile": null,
+        "subject_only": true,
+        "notes": "Subject-only self read of manageable locator metadata. The session fixes the complete account. No delegation, issue, resolve or revoke authority.",
+        "event_mapping_kind": "non_event_surface",
+        "required_evaluator_checks": []
+      },
+      {
         "action": "ak.self.realm_state_snapshot.resource.get.v1",
         "category": "service",
         "action_risk_tier": "low",
@@ -31869,22 +31941,7 @@
             "rfc9420_credential_leaf_and_proposal_binding",
             "recovery_original_endpoint_signature_origin_binding_and_rfc_path_leaf"
           ],
-          "installation_before_full_verification": {
-            "scope": "ordinary_collaboration_first_install",
-            "before_install": [
-              "both_governance_signatures_and_request",
-              "complete_excerpt_order_digest_and_known_claim_conflicts",
-              "all_occupied_rfc_leaves_and_exact_original_sources",
-              "recursive_recovery_and_authorization_dependencies",
-              "atomic_local_install_and_pinned_full_verification_job"
-            ],
-            "background": [
-              "all_original_client_checks_through_fixed_target",
-              "recompute_exact_selection_and_original_positions",
-              "cross_epoch_claim_id_uniqueness"
-            ],
-            "verified_conflict": "durable_freeze_affected_group"
-          }
+          "installation_policy": "atomic_after_complete_verification"
         },
         "account_station": {
           "method_history_verifier": true,
@@ -32490,6 +32547,14 @@
       }
     ],
     "role_requirements": {
+      "station": {
+        "required_adapter_properties": {
+          "network_resolved_document": true,
+          "native_history_supported": true,
+          "verifiable_control_history": true,
+          "adapter_version": "did:webvh:1.0"
+        }
+      },
       "human_principal_anchor": {
         "required_adapter_properties": {
           "human_principal_anchor": true
@@ -35567,6 +35632,9 @@
           },
           "InviteLocatorIssueResponseBody": {
             "openapi_reference": "../schemas/principal-locator.schema.json#/$defs/invite_locator_issue_response_body"
+          },
+          "InviteLocatorListResponseBody": {
+            "openapi_reference": "../schemas/principal-locator.schema.json#/$defs/invite_locator_list_response_body"
           },
           "InviteLocatorRevokeRequestBody": {
             "openapi_reference": "../schemas/principal-locator.schema.json#/$defs/invite_locator_revoke_request_body"

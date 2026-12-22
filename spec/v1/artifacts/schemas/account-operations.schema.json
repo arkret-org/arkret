@@ -462,81 +462,6 @@
       "$comment": "The method adapter derives the canonical pinned version/entry commitment. control_key_digest serves bounded evidence consumers, and signed method transcript positions are reconstructed from the pinned entry; caller-supplied digest mirrors are rejected.",
       "x-arkret-signature-domain": "ak.account_registration_control_proof.v1"
     },
-    "account_handoff_authentication_proof": {
-      "type": "object",
-      "description": "OIDC authorization-code exchange proof used only to create a DPoP-bound account handoff. The signature is made by the same Ed25519 holder key as the request DPoP proof over utf8('ak.account_handoff_authentication_proof.v1\\n') || RFC8785_JCS(this object with signature omitted).",
-      "required": [
-        "proof_kind",
-        "challenge",
-        "request_canonical_digest",
-        "audience_id",
-        "issuer_uri",
-        "client_id",
-        "redirect_uri",
-        "state",
-        "nonce",
-        "authorization_code",
-        "code_verifier",
-        "signature"
-      ],
-      "properties": {
-        "proof_kind": {
-          "const": "oidc_code_exchange"
-        },
-        "challenge": {
-          "type": "string",
-          "minLength": 16,
-          "description": "Account Authority-generated challenge persisted with the OIDC authorization transaction and consumed by this exchange."
-        },
-        "request_canonical_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-          "description": "sha256:<lowercase-hex> of SHA-256 over RFC 8785 JCS bytes of the complete account_handoff_request_body with proof.request_canonical_digest and proof.signature omitted."
-        },
-        "audience_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "issuer_uri": {
-          "type": "string",
-          "format": "uri"
-        },
-        "client_id": {
-          "allOf": [
-            {
-              "$ref": "#/$defs/non_empty_string"
-            },
-            {
-              "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
-            }
-          ]
-        },
-        "redirect_uri": {
-          "type": "string",
-          "format": "uri"
-        },
-        "state": {
-          "type": "string",
-          "minLength": 16
-        },
-        "nonce": {
-          "type": "string",
-          "minLength": 16
-        },
-        "authorization_code": {
-          "$ref": "#/$defs/non_empty_string"
-        },
-        "code_verifier": {
-          "type": "string",
-          "minLength": 43,
-          "maxLength": 128
-        },
-        "signature": {
-          "type": "string",
-          "pattern": "^[A-Za-z0-9_-]{86}$",
-          "description": "64-byte Ed25519 signature encoded base64url without padding."
-        }
-      },
-      "additionalProperties": false
-    },
     "reserved_identity_creation": {
       "type": "object",
       "description": "Server-persisted identity-creation checkpoint, readable only by the authenticated current holder of the owning service account's identity-creation lease. It is NOT public: an unfinished reservation would otherwise leak that a specific account is mid-registration, and abandoning it would leave a permanent public trace. Once registration completes the public artifact is the published method-native anchor itself, so this checkpoint never needs to become public. It contains the exact unpublished or already-published registration anchor, never recovery words, seed material, private keys, or an encrypted root export.",
@@ -681,17 +606,69 @@
       "type": "object",
       "required": [
         "request_id",
-        "proof"
+        "proof_kind",
+        "challenge",
+        "audience_id",
+        "issuer_uri",
+        "client_id",
+        "redirect_uri",
+        "state",
+        "nonce",
+        "authorization_code",
+        "code_verifier"
       ],
       "properties": {
         "request_id": {
           "$ref": "#/$defs/request_id"
         },
-        "proof": {
-          "$ref": "#/$defs/account_handoff_authentication_proof"
+        "proof_kind": {
+          "const": "oidc_code_exchange"
+        },
+        "challenge": {
+          "type": "string",
+          "minLength": 16,
+          "description": "Account Authority-generated challenge persisted with the OIDC authorization transaction and consumed by this exchange."
+        },
+        "audience_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "issuer_uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "client_id": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/non_empty_string"
+            },
+            {
+              "$ref": "string-profiles.schema.json#/$defs/non_typed_identifier_floor"
+            }
+          ]
+        },
+        "redirect_uri": {
+          "type": "string",
+          "format": "uri"
+        },
+        "state": {
+          "type": "string",
+          "minLength": 16
+        },
+        "nonce": {
+          "type": "string",
+          "minLength": 16
+        },
+        "authorization_code": {
+          "$ref": "#/$defs/non_empty_string"
+        },
+        "code_verifier": {
+          "type": "string",
+          "minLength": 43,
+          "maxLength": 128
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "OIDC code exchange bound by the Ed25519 DPoP canonical_request_digest over the complete RFC 8785 request including request_id. The verified DPoP holder is the grant holder."
     },
     "account_handoff_response_body": {
       "type": "object",

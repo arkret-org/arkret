@@ -1971,6 +1971,18 @@
       "required_evaluator_checks": []
     },
     {
+      "action": "ak.self.invite_locator.read.list.v1",
+      "category": "service",
+      "action_risk_tier": "low",
+      "required_constraints": [],
+      "target_event_kinds": [],
+      "profile": null,
+      "subject_only": true,
+      "notes": "Subject-only self read of manageable locator metadata. The session fixes the complete account. No delegation, issue, resolve or revoke authority.",
+      "event_mapping_kind": "non_event_surface",
+      "required_evaluator_checks": []
+    },
+    {
       "action": "ak.self.realm_state_snapshot.resource.get.v1",
       "category": "service",
       "action_risk_tier": "low",

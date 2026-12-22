@@ -35,15 +35,18 @@ def direct(a):
     order = [1, 2, 3, 4]
     branch = a.get("branch", "forward")
     agent = a.get("agent", False)
-    proofs = a.get("proofs", order)
+    event_ids = a.get("event_ids", order)
     if (a.get("proof", branch != "self") != (branch != "self")
-            or a.get("dictionary", not agent) == agent or len(proofs) != len(order)):
+            or a.get("dictionary", not agent) == agent or len(event_ids) != len(order)
+            or len(set(event_ids)) != len(order) or a.get("index", 0) != 0
+            or a.get("resolution_count", 1) != 1):
         return "schema_rejected_zero_writes"
     if not a.get("available", True):
         return "one_atomic_rejection_with_bounded_typed_missing_set"
     if a.get("order", order) != order or a.get("strand", 4) != order[-1]:
         return "direct_conversation_founding_unit_invalid_zero_writes"
-    if (proofs != order or not all(a.get("valid", [True] * 4)) or a.get("index", 0) != 0
+    if (event_ids != order or not all(a.get("valid", [True] * 4))
+            or len(set(a.get("revisions", [1]))) != 1
             or len(set(a.get("methods", ["K"]))) != 1 or a.get("owner", "local") != "local"):
         return "rejected_zero_writes"
     if a.get("retry"):
@@ -52,6 +55,8 @@ def direct(a):
         if branch == "peer":
             return "same_four_byte_identical_source_commits_no_second_materialization"
         return "same_four_commits_and_fourth_timestamp"
+    if a.get("revoked") or a.get("now_ms", 0) >= a.get("expires_ms", 30000):
+        return "rejected_zero_writes"
     if a.get("pair_claimed"):
         return "direct_conversation_pair_materialization_conflict_zero_writes"
     if a.get("response_count", 4) != len(order):

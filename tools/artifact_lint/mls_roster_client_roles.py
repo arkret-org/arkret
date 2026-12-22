@@ -50,6 +50,8 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
     client = roles.get("ordinary_client", {})
     if client.get("method_history_verifier") is not False or client.get("live_did_discovery") is not False:
         lint.fail(path, "ordinary MLS client must have neither method history nor live discovery")
+    if client.get("installation_policy") != "atomic_after_complete_verification":
+        lint.fail(path, "roster installation must follow complete verification")
     required = {"recipient_claim_attestation_signature", "roster_claim_id_uniqueness", "rfc9420_credential_leaf_and_proposal_binding", "recovery_original_endpoint_signature_origin_binding_and_rfc_path_leaf"}
     if not required <= set(client.get("checks", [])):
         lint.fail(path, "ordinary client must independently verify claim attestation signature, claim_id uniqueness and RFC leaf")
@@ -96,7 +98,7 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
         } & prop.keys():
             lint.fail(schema_path, f"{name}.{field} must use the common Cursor wire contract")
     for name, fields in (
-        ("mls_member_roster_authority_read_request_body", ["effective_scope", "target_commit_event_id", "target_epoch", "caller_actor_id", "cursor", "installation_nonce", "full_manifest_digest"]),
+        ("mls_member_roster_authority_read_request_body", ["effective_scope", "target_commit_event_id", "target_epoch", "caller_actor_id", "cursor"]),
         ("roster_genesis_record", ["kind", "genesis_event_id", "committed_at", "actor_id", "leaf_signature_key_base64url", "endpoint", "authorization_event_id"]),
         ("roster_add_record", ["kind", "commit_event_id", "committed_at", "commit_stream_position", "epoch", "consumed_proposal_ordinal", "sender_actor_id", "proposal_wire_base64url", "claim_attestation", "claim_issuer_resolution"]),
         ("self_roster_read_response_body", ["roster", "manifest_signing_key", "add_signing_keys", "recovery_signing_keys"]),
@@ -106,7 +108,7 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
         ("roster_recovery_record", ["kind", "commit_event", "covering_commit", "producer_signer_fact", "recovery_source", "base_group_info_ref", "base_ratchet_tree_ref"]),
     ):
         row = definitions.get(name, {})
-        if row.get("required") != [field for field in fields if field not in {"cursor", "recovery_signing_keys", "installation_nonce", "full_manifest_digest"}] or list(row.get("properties", {})) != fields or row.get("additionalProperties") is not False:
+        if row.get("required") != [field for field in fields if field not in {"cursor", "recovery_signing_keys"}] or list(row.get("properties", {})) != fields or row.get("additionalProperties") is not False:
             lint.fail(schema_path, f"{name} must retain its exact closed required key bindings")
     native_path = ARTIFACTS / "schemas/authority-commit-operations.schema.json"
     native = load_json(lint, native_path)["$defs"]
@@ -132,17 +134,11 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
         data = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()
         return "sha256:" + hashlib.sha256(data).hexdigest()
 
-    signed = next(row["instance"] for row in fixture["schema_validation_cases"] if row["name"] == "signed_installation_genesis")
+    signed = next(row["instance"] for row in fixture["schema_validation_cases"] if row["name"] == "signed_roster_genesis")
     page = signed["roster"]
-    projection = page["installation"]
-    sources = [[page["page_index"], src["record_index"], src["purpose"], record]
-               for src, record in zip(projection["sources"], page["records"], strict=True)]
     if (digest(page["records"]) != page["manifest"]["records_digest"]
-            or digest(page["manifest"]) != projection["manifest"]["full_manifest_digest"]
-            or digest(sources) != projection["manifest"]["records_digest"]
-            or not verify_signature(page["manifest"], signed["manifest_signing_key"], "ak.mls_roster_authority_manifest.v1\n")
-            or not verify_signature(projection["manifest"], signed["manifest_signing_key"], "ak.mls_roster_installation_manifest.v1\n")):
-        lint.fail(fixture_path, "signed installation must cover the original committed_at")
+            or not verify_signature(page["manifest"], signed["manifest_signing_key"], "ak.mls_roster_authority_manifest.v1\n")):
+        lint.fail(fixture_path, "signed roster must cover the original committed_at")
     cuts = fixture.get("historical_cut_vectors", [])
     if {row["name"] for row in cuts} != {"admission_valid_genesis", "historical_admission_expired_at_read",
             "admission_before_validity", "admission_at_expiry", "admission_after_expiry", "claim_after_admission", "substituted_admission"}:

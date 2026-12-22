@@ -77,14 +77,14 @@ class PeerEventSubmitGateTest(unittest.TestCase):
 
     def test_direct_forward_producer_and_result_are_bound_to_all_four_events(self):
         def proofs(documents):
-            return self.defs(documents)["direct_conversation_founding_forward"]["properties"]["producer_device_evidences"]
+            return self.defs(documents)["founding_unit_device_authorization"]["properties"]["event_ids"]
 
         for field, value in (("minItems", 3), ("maxItems", 5), ("uniqueItems", False)):
             with self.subTest(field=field):
-                self.assert_red(lambda docs: proofs(docs).update({field: value}), "four ordered Device proofs")
+                self.assert_red(lambda docs: proofs(docs).update({field: value}), "one Device proof with four ordered Event IDs")
 
         self.assert_red(
-            lambda docs: self.defs(docs)["peer_submit_request_body"]["properties"]["service_resolutions"].update(maxItems=3),
+            lambda docs: self.defs(docs)["peer_submit_request_body"]["properties"]["service_resolutions"].update(maxItems=4),
             "Direct Device dictionary",
         )
         self.assert_red(

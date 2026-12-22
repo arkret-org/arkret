@@ -388,9 +388,12 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
 
     direct_key = "direct_conversation_founding_forward"
     direct = defs.get(direct_key, {})
-    device_key = "producer_device_evidences"
+    device_key = "producer_device_evidence"
     agent_key = "producer_agent_evidence"
     proofs = direct.get("properties", {}).get(device_key, {})
+    evidence = defs.get("founding_unit_device_evidence", {})
+    auth = defs.get("founding_unit_device_authorization", {})
+    ids = auth.get("properties", {}).get("event_ids", {})
     if (
         direct.get("additionalProperties") is not False
         or _required(direct) != {"unit", "founding_authority_evidence"}
@@ -399,18 +402,25 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             {"required": [device_key], "not": {"required": [agent_key]}},
             {"required": [agent_key], "not": {"required": [device_key]}},
         ]
-        or proofs.get("type") != "array"
-        or proofs.get("minItems") != 4 or proofs.get("maxItems") != 4
-        or proofs.get("uniqueItems") is not True
-        or _ref_name(proofs.get("items")) != "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence"
+        or _ref_name(proofs) != "#/$defs/founding_unit_device_evidence"
+        or evidence.get("additionalProperties") is not False
+        or _required(evidence) != {"endpoint_liveness_attestation", "service_resolution_index", "founding_unit_device_authorization"}
+        or evidence.get("properties", {}).get("service_resolution_index") != {"type": "integer", "const": 0}
+        or _ref_name(evidence.get("properties", {}).get("founding_unit_device_authorization")) != "#/$defs/founding_unit_device_authorization"
+        or auth.get("additionalProperties") is not False
+        or _required(auth) != {"event_ids", "verification_method", "destination_service_id", "forward_body_digest",
+                               "authorization_ref", "revision", "governance_generation", "accepted_at"}
+        or ids.get("type") != "array" or ids.get("minItems") != 4 or ids.get("maxItems") != 4
+        or ids.get("uniqueItems") is not True
+        or _ref_name(ids.get("items")) != "./common-ids.schema.json#/$defs/event_id"
         or _ref_name(direct.get("properties", {}).get(agent_key)) != "./agent-authority-evidence.schema.json#/$defs/agent_producer_evidence"
     ):
-        _fail(lint, SCHEMA, "Direct forwarding requires four ordered Device proofs or one Agent proof")
+        _fail(lint, SCHEMA, "Direct forwarding requires one Device proof with four ordered Event IDs or one Agent proof")
 
     condition = {"required": [direct_key], "properties": {direct_key: {"required": [device_key]}}}
     resolutions = peer_properties.get("service_resolutions", {})
     if (
-        resolutions.get("maxItems") != 4 or resolutions.get("minItems") != 1
+        resolutions.get("maxItems") != 3 or resolutions.get("minItems") != 1
         or resolutions.get("uniqueItems") is not True
         or not any(
             condition in rule.get("if", {}).get("anyOf", [])
@@ -418,10 +428,10 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             and rule.get("else") == {"not": {"required": ["service_resolutions"]}}
             for rule in peer.get("allOf", [])
         )
-        or {"if": {"not": {"required": [direct_key]}},
-            "then": {"properties": {"service_resolutions": {"maxItems": 3}}}} not in peer.get("allOf", [])
+        or {"if": {"required": [direct_key]},
+            "then": {"properties": {"service_resolutions": {"maxItems": 1}}}} not in peer.get("allOf", [])
     ):
-        _fail(lint, SCHEMA, "Direct Device dictionary required only for Device forwarding, bounded to four resolutions")
+        _fail(lint, SCHEMA, "Direct Device dictionary required only for Device forwarding, bounded to one resolution")
     outcomes = defs.get("peer_authority_forward_response_body", {}).get("properties", {}).get("response_body", {})
     commits = founding_outcome.get("properties", {}).get("commits", {})
     if (
@@ -688,19 +698,27 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         _fail(lint, FIXTURE, f"fixture cases drift: expected {sorted(required_cases)}, got {sorted(actual_cases)}")
     direct_case = _find(fixture.get("cases"), "name", "direct_conversation_founding") or {}
     required_direct = {
-        "direct_forward_device_four_ordered_proofs": "four_consecutive_commits_without_second_finality",
+        "direct_forward_device_one_proof_four_ordered_ids": "four_consecutive_commits_without_second_finality",
         "direct_forward_agent_same_method_four_originals": "four_consecutive_commits_without_second_finality",
         "direct_forward_exact_retry": "same_four_commits_and_fourth_timestamp",
         "direct_forward_key_reuse_changed_body": "duplicate_conflict_zero_writes",
         "direct_forward_device_missing_dictionary": "schema_rejected_zero_writes",
-        "direct_forward_device_resolution_index_mismatch": "rejected_zero_writes",
+        "direct_forward_device_resolution_index_mismatch": "schema_rejected_zero_writes",
         "direct_forward_device_third_proof_tampered": "rejected_zero_writes",
-        "direct_forward_device_first_replayed_for_third": "rejected_zero_writes",
-        "direct_forward_device_proofs_swapped": "rejected_zero_writes",
+        "direct_forward_device_first_replayed_for_third": "schema_rejected_zero_writes",
+        "direct_forward_device_ids_swapped": "rejected_zero_writes",
         "direct_forward_device_missing_fourth": "schema_rejected_zero_writes",
         "direct_forward_agent_mixed_methods": "rejected_zero_writes",
         "direct_forward_single_commit_success": "response_rejected",
         "direct_forward_agent_resolution_dictionary": "schema_rejected_zero_writes",
+        "direct_forward_device_mixed_methods": "rejected_zero_writes",
+        "self_device_mixed_methods": "rejected_zero_writes",
+        "direct_forward_device_mixed_revisions": "rejected_zero_writes",
+        "self_device_mixed_revisions": "rejected_zero_writes",
+        "direct_forward_device_extra_resolution": "schema_rejected_zero_writes",
+        "direct_forward_device_revoked": "rejected_zero_writes",
+        "direct_forward_device_expired": "rejected_zero_writes",
+        "direct_forward_device_expired_retry": "same_four_commits_and_fourth_timestamp",
         "direct_forward_device_foreign_bundle": "rejected_zero_writes",
     }
     for name, outcome in required_direct.items():

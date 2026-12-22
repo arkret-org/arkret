@@ -40,6 +40,28 @@ class ContactCurrentContract(unittest.TestCase):
         cls.registry=Registry().with_resources((d['$id'],Resource.from_contents(d)) for d in docs)
         cls.schema=json.loads((ARTIFACTS/'schemas/contact-operations.schema.json').read_text(encoding='utf-8'))
         cls.catalog=json.loads((ARTIFACTS/'registry/contract-registry.json').read_text(encoding='utf-8'))
+    def test_contact_verification_profile_and_revision_marks(self):
+        fixture = json.loads((ARTIFACTS / "fixtures/final-conformance-closure-fixture.json").read_text(encoding="utf-8"))
+        vectors = json.loads((ARTIFACTS / "registry/vector-registry.json").read_text(encoding="utf-8"))
+        by_id = {row["vector_id"]: row for row in vectors["vectors"]}
+        optional = "ak.profile.contact_device_verification.v1"
+        self.assertEqual(by_id["ak.vector.contact.device_verification.v1"]["applies_to_profiles"], [optional])
+        revision = "ak.vector.message.direct_revision_device.v1"
+        self.assertEqual(set(by_id[revision]["applies_to_profiles"]),
+                         {optional, "ak.profile.full_client.v1", "ak.profile.e2ee_client.v1"})
+        case = next(row for row in fixture["cases"] if row["vector_id"] == revision)
+        rows = [r for r in case["samples"] if "profile_selected" in r]
+        self.assertEqual({r["expected"]["mark"] for r in rows}, {"unverified", "independent", "directly_confirmed"})
+        self.assertTrue(any(not r["profile_selected"] for r in rows))
+        for row in rows:
+            mark = "unverified"
+            if row["profile_selected"] and row["comparison_verified"] and row["position"] > row["cut"]:
+                if row["actual_signer"] == row["comparison_peer"]:
+                    mark = "independent"
+                elif row["introduction_and_approval_verified"] and row["actual_signer"] == row["candidate"]:
+                    mark = "directly_confirmed"
+            self.assertEqual(mark, row["expected"]["mark"], row["name"])
+
     def test_direct_comparison_and_introduction_transcripts(self):
         fixture = json.loads((ARTIFACTS / "fixtures/final-conformance-closure-fixture.json").read_text(encoding="utf-8"))
         case = next(row for row in fixture["cases"] if row["vector_id"] == "ak.vector.contact.device_verification.v1")

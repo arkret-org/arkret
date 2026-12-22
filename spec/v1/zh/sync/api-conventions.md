@@ -361,7 +361,7 @@ DPoP: <DPoP proof JWT>
 
 实现 MUST 通过 `ak.vector.session.dpop_target_uri_binding.v1`，证明跨 authority、跨 scheme、伪造转发头与 authority 不可重建场景均 fail closed，且不存在 path-only fallback。
 
-**DPoP 与 RFC 9421 PoP 是两层正交保障**。DPoP（RFC 9449）提供 per-request 认证 + sender-constraint，但**不绑定请求 body**——默认 profile 下 body 完整性依赖 TLS(与 Matrix 同口径)。§3.2 的 RFC 9421 PoP 则额外提供 body 完整性(覆盖 `content-digest`)。两层用**同一把** Ed25519 grant-binding(DPoP)key:该 key 的 RFC 7638 thumbprint 即 grant metadata 的 `cnf_jkt`(DPoP 绑定),其公钥即 grant 委托的 `session_public_key`(9421 绑定),客户端无需为 DPoP 与 9421 各管理一把密钥。此 grant-binding key 是短期会话认证凭据，必须独立生成、独立存储并随 session 轮换；其私钥字节、公钥字节、JWK thumbprint 与 `kid` 都 MUST NOT 等于或复用签事件 / KeyPackage / MLS 的长期设备身份 key(`device_public_key_did`)。违反分离要求的请求 MUST 以 `unauthenticated` fail closed(见 [`../crypto-media/device-lifecycle.md` §3.3/§5.2](../crypto-media/device-lifecycle.md))。
+**DPoP 与 RFC 9421 PoP 是两层正交保障**。DPoP（RFC 9449）提供 per-request 认证 + sender-constraint，但除 §3.4 创建认证交接及其他明确要求 canonical_request_digest 的操作外，不绑定请求体——默认 profile 下 body 完整性依赖 TLS(与 Matrix 同口径)。§3.2 的 RFC 9421 PoP 则额外提供 body 完整性(覆盖 `content-digest`)。两层用**同一把** Ed25519 grant-binding(DPoP)key:该 key 的 RFC 7638 thumbprint 即 grant metadata 的 `cnf_jkt`(DPoP 绑定),其公钥即 grant 委托的 `session_public_key`(9421 绑定),客户端无需为 DPoP 与 9421 各管理一把密钥。此 grant-binding key 是短期会话认证凭据，必须独立生成、独立存储并随 session 轮换；其私钥字节、公钥字节、JWK thumbprint 与 `kid` 都 MUST NOT 等于或复用签事件 / KeyPackage / MLS 的长期设备身份 key(`device_public_key_did`)。违反分离要求的请求 MUST 以 `unauthenticated` fail closed(见 [`../crypto-media/device-lifecycle.md` §3.3/§5.2](../crypto-media/device-lifecycle.md))。
 
 - **默认 profile**：self-path 的会话出示就是本节的 `Authorization: DPoP <grant>` + `DPoP` proof；不得混用 `Arkret-Session` scheme。
 - **高安全 profile**（`sovereign_deployment` / `high_security_organization`，见 §3.2）：对所有受保护的 `ak.self.*` HTTP operation，Station **MUST** 仅接受单签 `Authorization: Arkret-Session <grant>` + RFC 9421 `client_session_pop`（覆盖 `authorization` 与其余必需组件）；仅出示 `Authorization: DPoP` + `DPoP` proof、混带 `DPoP` 头、使用 `Bearer` 或缺 `Signature-Input` 均 MUST 被拒（不得按缺头降级）。此时 Station 先在入口限额内按操作最严格新鲜度发起**一次** exact-token 内省，核对 `active`、issuer、audience、origin、主体、holder、代次、范围、当前资格、撤销，以及 `session_public_key`、`kid` 与复算 `cnf_jkt` 绑定同一密钥；**RFC 9421 验签、§8.3 时窗与跨副本原子 nonce 占用全部通过前，内省成功 MUST NOT 被当作已认证，也 MUST NOT 产生任何业务副作用**。
@@ -381,7 +381,7 @@ one-shot proof 与 request identity 重新认证。account-first 恢复不得重
 
 ### 3.4 Account handoff + DPoP（normative，pre-registration 路径）
 
-[`account-lifecycle.md` §2.1.2](../identity/account-lifecycle.md) 的 `account_handoff_grant` 是 Account Authority 的临时 sender-constrained 凭据，不是 `ak.session.grant` 或 OAuth bearer。创建 handoff 时尚无 credential 可计算 `ath`：客户端对 `POST /_arkret/gate/account/authentication-handoffs` 发送不带 Authorization 的 DPoP proof，proof JWT header 中的 public JWK 建立候选 holder；该 JWK MUST 是 Ed25519，body `AccountHandoffAuthenticationProof.signature` MUST 由同一 key 按 canonical schema transcript 签名。Account Authority 必须验证两处 key 一致后，才把其 RFC 7638 thumbprint写入 handoff `cnf.jkt`。
+[`account-lifecycle.md` §2.1.2](../identity/account-lifecycle.md) 的 `account_handoff_grant` 是 Account Authority 的临时 sender-constrained 凭据。创建时客户端向 `POST /_arkret/gate/account/authentication-handoffs` 提交闭合的 `account_handoff_request_body`，禁止 Authorization 和 `ath`。唯一持钥签名是 HTTP DPoP JWT。Account Authority MUST 验证 Ed25519 public JWK 与签名、POST、完整外部端点 URI（按 §3.3）、新鲜 iat、未用 jti 和必填 `canonical_request_digest`。该声明等于 `sha256:` 后接完整请求体 RFC 8785 JCS 的 SHA-256 小写十六进制，包括 request_id 和全部 OIDC 参数。所交 DPoP 缺失摘要声明或摘要不符，必须在消费 challenge 或换码前以 HTTP 401、`https://arkret.org/problems/signature_invalid` 和 `reason_code=proof_invalid` 零业务效果拒绝。签发时将已验 JWK 的 RFC 7638 thumbprint 绑定到 `cnf.jkt`。
 
 后续 challenge、register 与 returning-device `HumanSessionGrantRequestBody` 使用：
 
@@ -393,7 +393,7 @@ DPoP: <DPoP proof JWT>
 
 Account Authority MUST 验证 DPoP signature key thumbprint 等于 handoff `cnf.jkt`，`htm` / `htu` 精确绑定当前 method 与外部完整 endpoint URI，`ath` 等于所出示 handoff 的 hash，`jti` 未使用，`iat` 在新鲜度窗口内，handoff 未过期/撤销且当前 operation 位于其闭合 `allowed_operations`。外部 URI 重建与受信代理规则完全复用 §3.3；不得 path-only 比对。任一失败均 `unauthenticated` 或该 operation 登记的 `proof_invalid`，且不得进入 lease、challenge、DID publish、binding 或 grant 副作用。
 
-DPoP 本身不覆盖 request body。`create_handoff` 的 body 完整性由上述 holder signature覆盖；`register(identity_creation)` 的身份关键字段由 root-signed control proof 与 reserved operation digest覆盖。高安全部署 MAY 额外要求 §3.2 RFC 9421 `content-digest`，但不得因此省略 DPoP holder 校验或 root control proof。
+仅显式登记请求摘要的 DPoP 合同覆盖请求体。`register(identity_creation)` 的身份关键字段由 root-signed control proof 与 reserved operation digest覆盖。高安全部署 MAY 额外要求 §3.2 RFC 9421 `content-digest`，但不得因此省略 DPoP holder 校验或 root control proof。
 
 ## 4. 标准 HTTP 成功响应
 

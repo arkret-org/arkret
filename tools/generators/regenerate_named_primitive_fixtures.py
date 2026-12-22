@@ -144,16 +144,14 @@ def build(name, source):
             unsigned = {key: item for key, item in value.items() if key != 'signature'}
             value['signature']['signature'] = b64(key.sign(domain.encode() + canonical(unsigned).encode()))
         original = next(row["instance"] for row in result["schema_validation_cases"]
-                        if row["name"] == "signed_installation_genesis")
+                        if row["name"] == "signed_roster_genesis")
         page = original["roster"]
         original["manifest_signing_key"]["public_key_base64url"] = kat["manifest_signing_key"]["public_key_base64url"]
         key = Ed25519PrivateKey.from_private_bytes(bytes(range(32, 64)))
-        for manifest, domain in [(page["manifest"], "ak.mls_roster_authority_manifest.v1"),
-                                 (page["installation"]["manifest"], "ak.mls_roster_installation_manifest.v1")]:
-            if "full_manifest_digest" in manifest:
-                manifest["full_manifest_digest"] = "sha256:" + hashlib.sha256(canonical(page["manifest"]).encode()).hexdigest()
-            unsigned = {k: v for k, v in manifest.items() if k != "signature"}
-            manifest["signature"]["signature"] = b64(key.sign((domain + "\n" + canonical(unsigned)).encode()))
+        manifest = page["manifest"]
+        domain = "ak.mls_roster_authority_manifest.v1"
+        unsigned = {k: v for k, v in manifest.items() if k != "signature"}
+        manifest["signature"]["signature"] = b64(key.sign((domain + "\n" + canonical(unsigned)).encode()))
     elif name == 'websocket-binding-fixture.json':
         case = next(row for row in result['frame_schema_cases'] if row['name'] == 'signal_data')
         frame = json.loads(case['wire_utf8'])

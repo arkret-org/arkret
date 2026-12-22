@@ -1272,5 +1272,300 @@
       },
       "note": "the comparison is field-by-field equality against the current revision; a retry never refreshes a stale CAS on the caller's behalf"
     }
-  ]
+  ],
+  "segment_signatures": {
+    "description": "Ordered [stream ordinal, governance generation, position] projections of verified contiguous inputs. All deliveries omit ordinary signatures until the listed boundary. Missing or extra anchors must not advance progress.",
+    "deliveries": [
+      {
+        "boundary": "scan",
+        "segments": [
+          [
+            0,
+            1,
+            41
+          ],
+          [
+            1,
+            1,
+            8
+          ],
+          [
+            0,
+            1,
+            42
+          ],
+          [
+            0,
+            2,
+            43
+          ]
+        ],
+        "expected_tails": [
+          [
+            1,
+            1,
+            8
+          ],
+          [
+            0,
+            1,
+            42
+          ],
+          [
+            0,
+            2,
+            43
+          ]
+        ]
+      },
+      {
+        "boundary": "delta",
+        "segments": [
+          [
+            0,
+            1,
+            41
+          ],
+          [
+            1,
+            1,
+            8
+          ],
+          [
+            0,
+            1,
+            42
+          ],
+          [
+            0,
+            2,
+            43
+          ]
+        ],
+        "expected_tails": [
+          [
+            1,
+            1,
+            8
+          ],
+          [
+            0,
+            1,
+            42
+          ],
+          [
+            0,
+            2,
+            43
+          ]
+        ]
+      },
+      {
+        "boundary": "checkpoint",
+        "segments": [
+          [
+            0,
+            1,
+            41
+          ],
+          [
+            1,
+            1,
+            8
+          ],
+          [
+            0,
+            1,
+            42
+          ],
+          [
+            0,
+            2,
+            43
+          ]
+        ],
+        "expected_tails": [
+          [
+            1,
+            1,
+            8
+          ],
+          [
+            0,
+            1,
+            42
+          ],
+          [
+            0,
+            2,
+            43
+          ]
+        ]
+      },
+      {
+        "boundary": "catchup_complete",
+        "segments": [
+          [
+            0,
+            1,
+            41
+          ],
+          [
+            1,
+            1,
+            8
+          ],
+          [
+            0,
+            1,
+            42
+          ],
+          [
+            0,
+            2,
+            43
+          ]
+        ],
+        "expected_tails": [
+          [
+            1,
+            1,
+            8
+          ],
+          [
+            0,
+            1,
+            42
+          ],
+          [
+            0,
+            2,
+            43
+          ]
+        ]
+      },
+      {
+        "boundary": "checkpoint",
+        "segments": [],
+        "expected_tails": []
+      },
+      {
+        "boundary": "catchup_complete",
+        "segments": [],
+        "expected_tails": []
+      }
+    ],
+    "invalid_tails": {
+      "missing_stream": [
+        [
+          0,
+          1,
+          42
+        ],
+        [
+          0,
+          2,
+          43
+        ]
+      ],
+      "missing_tenure": [
+        [
+          1,
+          1,
+          8
+        ],
+        [
+          0,
+          2,
+          43
+        ]
+      ],
+      "duplicate": [
+        [
+          1,
+          1,
+          8
+        ],
+        [
+          0,
+          1,
+          42
+        ],
+        [
+          0,
+          1,
+          42
+        ],
+        [
+          0,
+          2,
+          43
+        ]
+      ],
+      "stale": [
+        [
+          1,
+          1,
+          8
+        ],
+        [
+          0,
+          1,
+          41
+        ],
+        [
+          0,
+          2,
+          43
+        ]
+      ],
+      "wrong_tenure": [
+        [
+          1,
+          1,
+          8
+        ],
+        [
+          0,
+          1,
+          42
+        ],
+        [
+          0,
+          1,
+          43
+        ]
+      ]
+    },
+    "audit_cases": [
+      {
+        "scenario": "different_heights_same_chain",
+        "expected": "no_conflict"
+      },
+      {
+        "scenario": "conflicting_authorized_branches",
+        "expected": "provable_equivocation"
+      },
+      {
+        "scenario": "unauthorized_key",
+        "expected": "unauthorized_signer_unproven_origin"
+      },
+      {
+        "scenario": "missing_predecessor",
+        "expected": "insufficient_evidence"
+      },
+      {
+        "scenario": "missing_history",
+        "expected": "insufficient_evidence"
+      },
+      {
+        "scenario": "invalid_signature",
+        "expected": "reject"
+      },
+      {
+        "scenario": "disconnect_before_anchor",
+        "expected": "provisional_conflict"
+      }
+    ]
+  }
 }

@@ -86,7 +86,7 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 3,
-          "description": "Zero-based index into the authorized request dictionary. Only ordered Direct founding Device proofs can reference index 3. Verify the exact Station version and reject unused or dangling indices."
+          "description": "Zero-based index into the authorized request dictionary. Verify the exact Station version and reject unused or dangling indices."
         },
         "event_authorization": {
           "$ref": "#/$defs/account_device_event_authorization"

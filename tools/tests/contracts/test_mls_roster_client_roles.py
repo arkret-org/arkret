@@ -23,22 +23,25 @@ class RosterClientRoleTests(unittest.TestCase):
             gate.check_mls_roster_client_roles(lint)
             return lint.errors
 
-    def test_signed_installation_and_full_manifest(self):
+    def test_partial_roster_cannot_enable_installation(self):
+        def mutate(name, data):
+            if name == "contract-registry.json":
+                roles = data["did_evidence_boundary_registry"]["mls_roster_verification_contract"]["roles"]
+                roles["ordinary_client"]["installation_policy"] = "partial"
+        self.assertTrue(any("follow complete verification" in error for error in self.run_gate(mutate)))
+
+    def test_signed_full_manifest(self):
         fixture = gate.load_json(Lint(), gate.ARTIFACTS / "fixtures/mls-roster-client-roles-fixture.json")
-        case = next(row for row in fixture["schema_validation_cases"] if row["name"] == "signed_installation_genesis")
+        case = next(row for row in fixture["schema_validation_cases"] if row["name"] == "signed_roster_genesis")
         page = case["instance"]["roster"]
         key = case["instance"]["manifest_signing_key"]
         self.assertTrue(gate.verify_signature(page["manifest"], key, "ak.mls_roster_authority_manifest.v1\n"))
-        excerpt = page["installation"]
-        self.assertTrue(gate.verify_signature(excerpt["manifest"], key, "ak.mls_roster_installation_manifest.v1\n"))
-        self.assertEqual(len(page["records"]), len(excerpt["sources"]))
-        self.assertEqual(excerpt["manifest"]["target_ratchet_tree_ref"], page["manifest"]["ratchet_tree_ref"])
 
-    def test_admission_time_is_covered_by_both_signed_manifests(self):
+    def test_admission_time_is_covered_by_the_signed_manifest(self):
         def mutate(name, data):
             if name == "mls-roster-client-roles-fixture.json":
                 page = next(row["instance"]["roster"] for row in data["schema_validation_cases"]
-                            if row["name"] == "signed_installation_genesis")
+                            if row["name"] == "signed_roster_genesis")
                 page["records"][0]["committed_at"] = page["manifest"]["issued_at"]
         self.assertTrue(any("committed_at" in message for message in self.run_gate(mutate)))
 

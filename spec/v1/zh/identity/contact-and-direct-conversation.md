@@ -357,7 +357,7 @@ controller-Agent founding material 的 `controller_binding_digest` MUST 为 acce
 2. 以该 `realm_id` author founder 自己的 `ak.member.state{join}`（§6.1 的 bootstrap no-basis shape，不携 `expected_commit_id`；founder 行在新 Realm 上天然不存在）；
 3. author 另一 participant 的 `ak.member.state{join}`；controller/Agent 分支显式携带绑定第 2 条的 `agent_controller_binding`；
 4. author `ak.strand.create`（payload 不携 `strand_id`），由其 Event ID 重类型得到 `main_strand_id`；
-5. 四条全部由 founder 签名，按该 wire 顺序构成 exact ordered unit 一次提交；不存在 server-created draft、reserved Event ID 或第二次 authoring 机会；
+5. 四条全部由 founder 签名。人类设备无论同站提交还是跨站转发，四条均 MUST 由同一账号、同一台当前获准设备以相同验证方法、端点束、PCR 授权原件和版本独立签署。逐槽核实类型、顺序和四份 producer_proof，混设备、混授权版本或任一项不符均整组拒绝。按该 wire 顺序构成 exact ordered unit 一次提交；不存在 server-created draft、reserved Event ID 或第二次 authoring 机会；
 6. 网络结果不明时 caller **MUST** 重放逐字节相同的 signed bytes，**MUST NOT** 重新 author 另一组 Event。
 
 `founding_unit_digest` 是该 unit 的唯一稳定标识，按 §2 的 `H` 定义为：
@@ -419,7 +419,9 @@ reason，避免把 Contact 状态经 reason 暴露给非参与者；§5.6 的 de
 Realm 尚不存在时无法取得普通 member federation authority，因此 Direct Conversation founding 严格区分两条跨站路径：
 
 1. **创世提交转发（`authority_forward.direct_conversation_founding_forward`）**。当 `human↔human` 或 `Agent↔第三方` 的执笔参与者位于 `H_other != G_0` 时，`H_other` 在该分支内交付 `unit`、`founding_authority_evidence` 及下列两类证据之一。不得同时携带两类证据或在顶层重复交付生产者证明。
-   - 设备分支必带有序四项 `producer_device_evidences`。第 i 项必须逐一绑定 `unit.events[i].event` 的实际 Event ID、验证方法、`authorization_ref` 和 `accepted_at`。使用 `forward_account_device_signer_evidence`，禁止目录根投影。按首次使用顺序为精确的 `(service_id, version_id)` 建立请求级 `service_resolutions`，1 至 4 项，同站同版本四项索引均为 0。按 [服务 HTTP 绑定](../sync/service-http-binding.md) 展开索引并核实服务、版本、时点与用途。冻结两张字典及原件后，仅移除完整请求中的 `/direct_conversation_founding_forward/producer_device_evidences`，对其余请求的 JCS 计算 SHA-256。四份原签须分别覆盖同一个 `forward_body_digest` 和目的站 `G_0`。不得交换、漏验、重复使用证明或只签其中一个 Event。
+   - 设备分支只带一份 `producer_device_evidence`。冻结请求级两张字典及原件，服务解析表 `service_resolutions` 恰一项，索引固定为 0。按[服务 HTTP 绑定](../sync/service-http-binding.md)核实来源站、版本、签署时点和用途。仅移除完整请求中的 `/direct_conversation_founding_forward/producer_device_evidence`，对其余紧凑请求的 JCS 计算 SHA-256 得 `forward_body_digest`。
+   - `endpoint_liveness_attestation` 只证明来源站签发的端点束和设备授权绑定及其活性窗，禁止继任者意图或目录根投影。外层 RFC 9421 服务签名覆盖目的站与完整请求的 Content-Digest，保护 `founding_unit_device_authorization` 的四项有序 `event_ids`、验证方法、目的站、转发摘要、授权引用、版本、治理任期与接纳时间。G_0 核实目的站为自己并重算摘要。逐槽比对 `event_ids[i]` 与 `unit.events[i].event.event_id`，按同一已验设备和 PCR 坐标分别核验四份作者原签并冻结四条 AccountDeviceHistoricalSignerFact。
+   - 首次接纳仍逐项执行当前撤权、撤权待决、设备世代与活性检查，达到 expires_at 即整组拒绝。已经接纳的完整同键同输入重试须先验外层身份和请求绑定，再从原账本取回结果，不重新判断首次活性窗，不重复接纳。
    - Agent 分支必带单份 `producer_agent_evidence`，不得携带 `service_resolutions`。四条 Event 均须匹配同一 Agent、同一 `verification_method` 和已核验的 `endpoint_bundle_id`。治理站必须按每条原件的实际时点、授权窗口独立核验四个 `producer_proof`。
    - 两分支按实际引用在外层 `endpoint_auth_bundles` 交付尚未缓存的端点证书包，按 ID 升序唯一，禁止夹带无关账号。缺少所需原件、引用错位或任一原签不符均整组拒绝，零写入。
    - 本分支强制 `Idempotency-Key`，绑定认证的 `H_other`、目的站 `G_0`、操作、分支及完整请求的 canonical hash。同键同输入重试返回原四条字节一致的 `StreamCommit`，保留第四条 `committed_at`。同键异输入须在重放前拒绝（`duplicate_conflict`），零写入。仅本分支使用 `peer_authority_forward_response_body.response_body` 的 `direct_conversation_founding_acceptance_outcome`，必须核实四条提交的顺序和对应关系。禁止以单条成功、部分结果或承诺后复制响应替代。

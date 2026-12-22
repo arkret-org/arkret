@@ -506,6 +506,8 @@ components:
       $ref: ../schemas/principal-locator.schema.json#/$defs/invite_locator_issue_request_body
     InviteLocatorIssueResponseBody:
       $ref: ../schemas/principal-locator.schema.json#/$defs/invite_locator_issue_response_body
+    InviteLocatorListResponseBody:
+      $ref: ../schemas/principal-locator.schema.json#/$defs/invite_locator_list_response_body
     InviteLocatorRevokeRequestBody:
       $ref: ../schemas/principal-locator.schema.json#/$defs/invite_locator_revoke_request_body
     InviteLocatorRevokeResponseBody:
@@ -2546,10 +2548,11 @@ paths:
       - DpopProof: []
       x-arkret-auth:
         public_metadata: false
-        proof_in_body: true
-        proof_field: proof
-        notes: The OIDC code-exchange proof and request DPoP proof MUST resolve to the same holder key. The Account
-          Authority binds the returned account_handoff_grant to that key's RFC 7638 thumbprint.
+        proof_in_body: false
+        notes: 'No Authorization or ath. Ed25519 DPoP canonical_request_digest MUST equal sha256: plus lowercase
+          hex SHA-256 of the complete RFC 8785 request. Bind cnf.jkt to the verified JWK. Replay only the live result
+          for the same holder and canonical request with a fresh jti. Serialize by request_id before consuming challenge
+          or exchanging code.'
       summary: Exchange account authentication for a holder-bound onboarding handoff.
       description: 'Exchanges an OIDC authorization code at the issuer token endpoint and
 
@@ -6351,7 +6354,7 @@ paths:
   /_arkret/peer/current-state/exact:
     post:
       operationId: ak.peer.current_state.read.exact.v1
-      summary: Read one authorized exact current state from its current governing Station.
+      summary: Read one authorized exact current state at the current governance cut.
       description: Except for the dedicated member_cleanup_basis result described below, the following general response
         rules apply. Authenticated Account Station H conveys the original complete requester_account_id; its station_id
         must equal Source-Service-ID. Destination G independently verifies its current governance tenure and the
@@ -10595,9 +10598,10 @@ paths:
         empty objects and arrays. No query aliases are accepted. notifications.items carries the source-Event current-row
         projection with one notification channel position, one baseline channel and a shared per-frame budget. Ordinary
         rows carry no inbox state and are re-authorized on every frame, frozen baseline pages included; there is
-        no second notification list operation. See client-sync sections 2.3 and 3.1. Ordinary self reads omit authority
-        signatures by default. When explicitly requested return the original signatures at first observation or
-        fail closed.
+        no second notification list operation. See client-sync sections 2.3 and 3.1. Default self projections omit
+        authority signatures except mandatory sensitive commits and continuous stream-tenure segment tails per client-sync
+        (scan pages, Account deltas, Events checkpoint or catchup_complete anchors). When explicitly requested return
+        the original signatures at first observation or fail closed.
       parameters:
       - in: header
         name: X-Arkret-Wait-For
@@ -12969,8 +12973,10 @@ paths:
         opening another subscription for the same caller/selector scope; early reconnects are rejected with rate_limited
         / Retry-After. Applet-managed Bot or managed bridge gateway Devices may use the registered applet_managed_device
         HTTP signature scenario, restricted to their exact Realm actor, Device, scope and current installation.
-        Existing SessionGrant paths are unchanged. Ordinary self reads omit authority signatures by default. When
-        explicitly requested return the original signatures at first observation or fail closed.
+        Existing SessionGrant paths are unchanged. Default self projections omit authority signatures except mandatory
+        sensitive commits and continuous stream-tenure segment tails per client-sync (scan pages, Account deltas,
+        Events checkpoint or catchup_complete anchors). When explicitly requested return the original signatures
+        at first observation or fail closed.
       parameters: []
       responses:
         '200':
@@ -14239,7 +14245,7 @@ paths:
   /_arkret/self/current-state/exact:
     post:
       operationId: ak.self.current_state.read.exact.v1
-      summary: Read one exact Relation or moderation current state.
+      summary: Read one authorized exact current state at the current governance cut.
       description: Select one native stream. Private definition, attached context and exchange controls are resolved
         only at the owner home Station under the current endpoint admission and floor. Except for the dedicated
         member_cleanup_basis result described below, the following general response rules apply. Authenticated non-enumerating
@@ -15137,6 +15143,88 @@ paths:
             schema:
               $ref: ../schemas/identity-resolution.schema.json#/$defs/principal_resolution_audit_request_body
   /_arkret/self/invite-locators:
+    get:
+      operationId: ak.self.invite_locator.read.list.v1
+      security:
+      - SessionGrantAuth: []
+        DpopProof: []
+      summary: List manageable invite locators for the authenticated account.
+      description: List only active and consumed_revocable locators for the exact authenticated AccountId. Recheck
+        eligibility at each page. Continue strictly after (expires_at, locator_id) in ascending order. Never return
+        a token, digest or recipient. Read only, no consumption or revocation.
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Cursor'
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 64
+          default: 32
+      responses:
+        '200':
+          description: Current page of manageable locator metadata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InviteLocatorListResponseBody'
+        '400':
+          description: Possible registered errors include cursor_integrity_invalid, cursor_invalid, param_invalid,
+            param_missing, query_invalid.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
+            did_proof_required, signature_invalid, soft_logged_out, unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Possible registered errors include account_suspended, capability_denied.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '410':
+          description: Possible registered errors include cursor_expired.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Possible registered errors include rate_limited.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              required: true
+              schema:
+                type: string
+        '500':
+          description: Possible registered errors include internal_error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Possible registered errors include service_unavailable, temporarily_unavailable.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
     post:
       operationId: ak.self.invite_locator.command.issue.v1
       parameters:

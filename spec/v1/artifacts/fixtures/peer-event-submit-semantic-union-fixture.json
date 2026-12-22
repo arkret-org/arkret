@@ -610,7 +610,7 @@
         "dependency_missing_closed_details",
         "materialization_conflict",
         "exact_replay",
-        "direct_forward_device_four_ordered_proofs",
+        "direct_forward_device_one_proof_four_ordered_ids",
         "direct_forward_agent_same_method_four_originals",
         "direct_forward_exact_retry",
         "direct_forward_key_reuse_changed_body",
@@ -618,12 +618,20 @@
         "direct_forward_device_resolution_index_mismatch",
         "direct_forward_device_third_proof_tampered",
         "direct_forward_device_first_replayed_for_third",
-        "direct_forward_device_proofs_swapped",
+        "direct_forward_device_ids_swapped",
         "direct_forward_device_missing_fourth",
         "direct_forward_agent_mixed_methods",
         "direct_forward_single_commit_success",
         "direct_forward_agent_resolution_dictionary",
-        "direct_forward_device_foreign_bundle"
+        "direct_forward_device_foreign_bundle",
+        "direct_forward_device_mixed_methods",
+        "self_device_mixed_methods",
+        "direct_forward_device_mixed_revisions",
+        "self_device_mixed_revisions",
+        "direct_forward_device_extra_resolution",
+        "direct_forward_device_revoked",
+        "direct_forward_device_expired",
+        "direct_forward_device_expired_retry"
       ],
       "expected": {
         "self_four_ordered_events_atomic_commit": "four_consecutive_commits_without_second_finality",
@@ -637,20 +645,28 @@
         "dependency_missing_closed_details": "one_atomic_rejection_with_bounded_typed_missing_set",
         "materialization_conflict": "direct_conversation_pair_materialization_conflict_zero_writes",
         "exact_replay": "same_four_byte_identical_source_commits_no_second_materialization",
-        "direct_forward_device_four_ordered_proofs": "four_consecutive_commits_without_second_finality",
+        "direct_forward_device_one_proof_four_ordered_ids": "four_consecutive_commits_without_second_finality",
         "direct_forward_agent_same_method_four_originals": "four_consecutive_commits_without_second_finality",
         "direct_forward_exact_retry": "same_four_commits_and_fourth_timestamp",
         "direct_forward_key_reuse_changed_body": "duplicate_conflict_zero_writes",
         "direct_forward_device_missing_dictionary": "schema_rejected_zero_writes",
-        "direct_forward_device_resolution_index_mismatch": "rejected_zero_writes",
+        "direct_forward_device_resolution_index_mismatch": "schema_rejected_zero_writes",
         "direct_forward_device_third_proof_tampered": "rejected_zero_writes",
-        "direct_forward_device_first_replayed_for_third": "rejected_zero_writes",
-        "direct_forward_device_proofs_swapped": "rejected_zero_writes",
+        "direct_forward_device_first_replayed_for_third": "schema_rejected_zero_writes",
+        "direct_forward_device_ids_swapped": "rejected_zero_writes",
         "direct_forward_device_missing_fourth": "schema_rejected_zero_writes",
         "direct_forward_agent_mixed_methods": "rejected_zero_writes",
         "direct_forward_single_commit_success": "response_rejected",
         "direct_forward_agent_resolution_dictionary": "schema_rejected_zero_writes",
-        "direct_forward_device_foreign_bundle": "rejected_zero_writes"
+        "direct_forward_device_foreign_bundle": "rejected_zero_writes",
+        "direct_forward_device_mixed_methods": "rejected_zero_writes",
+        "self_device_mixed_methods": "rejected_zero_writes",
+        "direct_forward_device_mixed_revisions": "rejected_zero_writes",
+        "self_device_mixed_revisions": "rejected_zero_writes",
+        "direct_forward_device_extra_resolution": "schema_rejected_zero_writes",
+        "direct_forward_device_revoked": "rejected_zero_writes",
+        "direct_forward_device_expired": "rejected_zero_writes",
+        "direct_forward_device_expired_retry": "same_four_commits_and_fourth_timestamp"
       },
       "probes": [
         {
@@ -734,9 +750,9 @@
           }
         },
         {
-          "variant_id": "direct_forward_device_four_ordered_proofs",
+          "variant_id": "direct_forward_device_one_proof_four_ordered_ids",
           "input": {
-            "proofs": [
+            "event_ids": [
               1,
               2,
               3,
@@ -795,7 +811,7 @@
         {
           "variant_id": "direct_forward_device_first_replayed_for_third",
           "input": {
-            "proofs": [
+            "event_ids": [
               1,
               2,
               1,
@@ -804,9 +820,9 @@
           }
         },
         {
-          "variant_id": "direct_forward_device_proofs_swapped",
+          "variant_id": "direct_forward_device_ids_swapped",
           "input": {
-            "proofs": [
+            "event_ids": [
               2,
               1,
               3,
@@ -817,7 +833,7 @@
         {
           "variant_id": "direct_forward_device_missing_fourth",
           "input": {
-            "proofs": [
+            "event_ids": [
               1,
               2,
               3
@@ -853,6 +869,79 @@
           "variant_id": "direct_forward_device_foreign_bundle",
           "input": {
             "owner": "other"
+          }
+        },
+        {
+          "variant_id": "direct_forward_device_mixed_methods",
+          "input": {
+            "methods": [
+              "A",
+              "A",
+              "B",
+              "A"
+            ]
+          }
+        },
+        {
+          "variant_id": "self_device_mixed_methods",
+          "input": {
+            "branch": "self",
+            "methods": [
+              "A",
+              "A",
+              "B",
+              "A"
+            ]
+          }
+        },
+        {
+          "variant_id": "direct_forward_device_mixed_revisions",
+          "input": {
+            "revisions": [
+              1,
+              1,
+              2,
+              1
+            ]
+          }
+        },
+        {
+          "variant_id": "self_device_mixed_revisions",
+          "input": {
+            "branch": "self",
+            "revisions": [
+              1,
+              1,
+              2,
+              1
+            ]
+          }
+        },
+        {
+          "variant_id": "direct_forward_device_extra_resolution",
+          "input": {
+            "resolution_count": 2
+          }
+        },
+        {
+          "variant_id": "direct_forward_device_revoked",
+          "input": {
+            "revoked": true
+          }
+        },
+        {
+          "variant_id": "direct_forward_device_expired",
+          "input": {
+            "now_ms": 30000,
+            "expires_ms": 30000
+          }
+        },
+        {
+          "variant_id": "direct_forward_device_expired_retry",
+          "input": {
+            "retry": true,
+            "now_ms": 30001,
+            "expires_ms": 30000
           }
         }
       ]

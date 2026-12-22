@@ -1164,6 +1164,81 @@
             "marked_positions": []
           },
           "variant_id": "isolated_evidence"
+        },
+        {
+          "name": "base_client_no_label",
+          "variant_id": "base_client_no_label",
+          "profile_selected": false,
+          "comparison_verified": true,
+          "introduction_and_approval_verified": false,
+          "comparison_peer": "A",
+          "candidate": "B",
+          "actual_signer": "A",
+          "cut": 50,
+          "position": 51,
+          "expected": {
+            "mark": "unverified"
+          }
+        },
+        {
+          "name": "comparison_without_introduction",
+          "variant_id": "comparison_without_introduction",
+          "profile_selected": true,
+          "comparison_verified": true,
+          "introduction_and_approval_verified": false,
+          "comparison_peer": "A",
+          "candidate": "B",
+          "actual_signer": "A",
+          "cut": 50,
+          "position": 51,
+          "expected": {
+            "mark": "independent"
+          }
+        },
+        {
+          "name": "confirmed_candidate_only",
+          "variant_id": "confirmed_candidate_only",
+          "profile_selected": true,
+          "comparison_verified": true,
+          "introduction_and_approval_verified": true,
+          "comparison_peer": "A",
+          "candidate": "B",
+          "actual_signer": "B",
+          "cut": 50,
+          "position": 51,
+          "expected": {
+            "mark": "directly_confirmed"
+          }
+        },
+        {
+          "name": "missing_independent_comparison",
+          "variant_id": "missing_independent_comparison",
+          "profile_selected": true,
+          "comparison_verified": false,
+          "introduction_and_approval_verified": true,
+          "comparison_peer": "A",
+          "candidate": "B",
+          "actual_signer": "B",
+          "cut": 50,
+          "position": 51,
+          "expected": {
+            "mark": "unverified"
+          }
+        },
+        {
+          "name": "other_signer_unverified",
+          "variant_id": "other_signer_unverified",
+          "profile_selected": true,
+          "comparison_verified": true,
+          "introduction_and_approval_verified": true,
+          "comparison_peer": "A",
+          "candidate": "B",
+          "actual_signer": "C",
+          "cut": 50,
+          "position": 51,
+          "expected": {
+            "mark": "unverified"
+          }
         }
       ]
     },

@@ -22,6 +22,7 @@ def client(doc, section, row, compare, check_schema):
     if "decision" in row["expected"]:
         s = {**doc["client_baseline"], **data}
         valid = (s["issuer"] == s["expected_issuer"] and s["role"] == "station" and s["archive"]
+                 and s["station_adapter"] == "did:webvh:1.0" and s["witness_complete"]
                  and s["method_version"] == 1 and any(a <= s["signed_at"] < b for a, b in s["keys"])
                  and s["retained_source"] and s["endpoint_source"] == "registry"
                  and s["projection_source"] == "own" and not s["require_native_client"]
@@ -30,33 +31,12 @@ def client(doc, section, row, compare, check_schema):
                  and s["response_bytes"] <= 2**21 and s["locator"] == "registered"
                  and s["admitted_at"] < s["expires_at"] and s["package_signature"])
         return compare({"decision": "accept" if valid else "reject"}, row["expected"])
-    if "sources" in data:
-        pending = list(data["active"])
-        required = set()
-        while pending:
-            node = pending.pop()
-            if node not in required:
-                required.add(node)
-                pending.extend(data["sources"][node])
-        actual = dict(install=sorted(required), background=sorted(set(data["sources"]) - required))
-    elif "pages" in data:
-        resume = data["prefix"] and data["authorized"] and data["session"] and data["saved"] == data["resumed"]
-        actual = dict(offset=data["pages"] * data["records_per_page"] if resume else 0, manifest=data["resumed"])
-    elif "jobs" in data:
-        queue = list(data["jobs"])
-        order = []
-        for _ in range(data["turns"]):
-            order.append(queue.pop(0))
-            queue.append(order[-1])
-        actual = dict(order=order, target=data["pinned"])
-    elif "available" in data:
-        actual = dict(pending=not data["available"], retry=data["authorized"] and not data["available"])
-    elif "claims" in data:
-        index = {}
-        conflict = any(index.setdefault(key, proposal) != proposal for key, proposal in data["claims"])
-        actual = dict(freeze=conflict)
-    else:
-        actual = dict(allowed=data["dependents"] if data["authorized"] else [])
+    pages = data["claim_pages"]
+    claims = [claim for page in pages for claim in page]
+    complete = len(pages) == data["page_count"] and all(pages)
+    install = (complete and data["authorized"] and not data["known_conflict"]
+               and len(claims) == len(set(claims)))
+    actual = dict(install=install)
     return compare(actual, row["observations"])
 
 

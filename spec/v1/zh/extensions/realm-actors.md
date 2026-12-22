@@ -63,6 +63,10 @@ Ghost 业务代发同时适用 Applet §4b、§9.1、§16 及本章 §8。每次
 
 ## 2. 私有控制流
 
+Station 按 `ak.operation_bundle.station.applet.v1` 与 `ak.operation_bundle.station.applet_install.v1` 各自登记的操作提供入口，未声明相应包时拒绝该入口。外部服务独立声明 `ak.profile.applet_service.v1` 及适用扩展；Station 的操作包、外部服务的声明都不能替代 Realm 当前策略与安装授权。未启用入口的消费站仍须保留合法复制的 Realm Actor 和 Ghost 作者。
+
+从未接纳控制提交的 Realm 不实例化控制流，不构造空流头。首笔提交从位置 0 建链。卸载或退役不能清除已有链、原签事实、审批与恢复账本。按[权威提交日志](../sync/authority-commit-log.md)既有保留和合法交接要求保全，披露限制不授权删除。不可见的控制流头不证明控制流不存在。
+
 `scope_ref` 与 `stream_ref` 增加同形 closed 分支 `{kind:"realm_control",realm_id}`。
 每个 Realm 至多一个，所有本 Realm 的 Applet 主体共用；不产生新 RealmId、独立成员集、authority root 或任期。
 这只是控制 Event 的归属与隔离流，**MUST NOT** 被当作消息、Blob、Call、MLS、KeyPackage、

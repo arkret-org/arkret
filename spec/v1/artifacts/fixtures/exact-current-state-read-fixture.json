@@ -15,7 +15,7 @@
       "instance"
     ]
   },
-  "description": "Closed exact-current read cases for Relation primary-domain and moderation-target selectors. All outcomes bind one Realm, governing generation and effective stream head; invalid cases must fail before a caller can treat local state as current authority. Agent mode exact reads cover both current values and affirmative never-written without a guessed-ID enumeration right.",
+  "description": "Closed exact-current read cases for Relation primary-domain and moderation-target selectors. All outcomes bind one Realm, governing generation and effective stream head; invalid cases must fail before a caller can treat local state as current authority. Agent mode exact reads cover both current values and affirmative never-written without a guessed-ID enumeration right. Realm profile override reads distinguish absence from clearing the final display path.",
   "schema_ref": "schemas/exact-current-state-read.schema.json",
   "request": {
     "selector": {
@@ -183,6 +183,76 @@
         },
         "governance_generation": "4",
         "join_commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
+      }
+    },
+    {
+      "case_id": "override_never_written",
+      "name": "override_never_written",
+      "value": {
+        "status": "never_written",
+        "governance_generation": "4",
+        "effective_stream_head": {
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 12,
+          "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
+        },
+        "selector": {
+          "kind": "actor_profile_realm_override",
+          "actor_profile_id": "ak:actor_profile:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0"
+        }
+      }
+    },
+    {
+      "case_id": "override_cleared_present",
+      "name": "override_cleared_present",
+      "value": {
+        "status": "present",
+        "governance_generation": "4",
+        "effective_stream_head": {
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+          },
+          "stream_position": 12,
+          "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
+        },
+        "current_state": {
+          "selector": {
+            "kind": "actor_profile_realm_override",
+            "actor_profile_id": "ak:actor_profile:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0"
+          },
+          "revision": {
+            "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq",
+            "stream_position": 12
+          },
+          "value": {
+            "assertions": [
+              {
+                "tag_id": "ak:event:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq:0",
+                "value": {
+                  "actor_profile_id": "ak:actor_profile:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
+                  "patch": {
+                    "display_name": "Alice"
+                  }
+                }
+              },
+              {
+                "tag_id": "ak:event:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0:0",
+                "value": {
+                  "actor_profile_id": "ak:actor_profile:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
+                  "patch": {
+                    "display_name": {
+                      "$op": "unset"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
       }
     }
   ],
@@ -872,6 +942,57 @@
           "station_id": "ak:did_core:web:ps.example"
         }
       }
+    },
+    {
+      "case_id": "override_exact",
+      "name": "override_exact",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_request_body",
+      "expect_valid": true,
+      "instance": {
+        "selector": {
+          "kind": "actor_profile_realm_override",
+          "actor_profile_id": "ak:actor_profile:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0"
+        },
+        "stream_ref": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+        }
+      }
+    },
+    {
+      "case_id": "override_wrong_key",
+      "name": "override_wrong_key",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_request_body",
+      "expect_valid": false,
+      "instance": {
+        "selector": {
+          "kind": "actor_profile_realm_override",
+          "actor_id": "ak:actor_profile:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0"
+        },
+        "stream_ref": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+        }
+      },
+      "first_expected_error": "contains:not valid under any of the given schemas"
+    },
+    {
+      "case_id": "override_repeated_realm",
+      "name": "override_repeated_realm",
+      "schema_ref": "schemas/exact-current-state-read.schema.json#/$defs/exact_current_state_read_request_body",
+      "expect_valid": false,
+      "instance": {
+        "selector": {
+          "kind": "actor_profile_realm_override",
+          "actor_profile_id": "ak:actor_profile:AdP2S6y0Ms7yp9-GNvXZ3sVfvTEo8mtnV3G_RfApIOn0",
+          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+        },
+        "stream_ref": {
+          "kind": "realm",
+          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
+        }
+      },
+      "first_expected_error": "contains:not valid under any of the given schemas"
     }
   ],
   "runtime_rejections": [
@@ -904,6 +1025,7 @@
   "covers_vectors": [
     "ak.vector.agent.interaction_mode.v1",
     "ak.vector.realm.member_join_origin.v1",
-    "ak.vector.realm.member_cleanup_basis.v1"
+    "ak.vector.realm.member_cleanup_basis.v1",
+    "ak.vector.realm.profile_override_read.v1"
   ]
 }

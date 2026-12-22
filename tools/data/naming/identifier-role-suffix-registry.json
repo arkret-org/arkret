@@ -974,7 +974,7 @@
       "event-payload.schema.json#/$defs/realm_media_service_payload/properties/value/properties/ice_configuration_url"
     ],
     "issuer_uri": [
-      "account-operations.schema.json#/$defs/account_handoff_authentication_proof/properties/issuer_uri",
+      "account-operations.schema.json#/$defs/account_handoff_request_body/properties/issuer_uri",
       "service-describe.schema.json#/$defs/authentication_method/properties/issuer_uri"
     ],
     "media_service_decryption_allowed": [
@@ -1029,7 +1029,7 @@
       "high-risk-authority-proof.schema.json#/$defs/trusted_recovery_service_proof/properties/recovery_service_proof"
     ],
     "redirect_uri": [
-      "account-operations.schema.json#/$defs/account_handoff_authentication_proof/properties/redirect_uri"
+      "account-operations.schema.json#/$defs/account_handoff_request_body/properties/redirect_uri"
     ],
     "removed_by": [
       "event-payload.schema.json#/$defs/call_state_payload/properties/moderation_delta/oneOf/0/properties/removal/properties/removed_by"
@@ -1139,6 +1139,7 @@
     ],
     "service_resolution_index": [
       "account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence/properties/service_resolution_index",
+      "authority-commit-operations.schema.json#/$defs/founding_unit_device_evidence/properties/service_resolution_index",
       "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/properties/producer_device_evidence/properties/service_resolution_index",
       "content-encryption.schema.json#/$defs/backup_source/properties/service_resolution_index",
       "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/allOf/5/then/properties/content_backup_source/properties/service_resolution_index",

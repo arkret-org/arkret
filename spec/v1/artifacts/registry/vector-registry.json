@@ -568,7 +568,7 @@
       "applies_to_fixtures": [
         "authority-commit-fixture.json"
       ],
-      "description": "Two signature-valid but different Commits on one (stream_ref, governance_generation, stream_position) freeze that stream; consumers MUST NOT pick a winner.",
+      "description": "Two signature-valid but different Commits on one (stream_ref, governance_generation, stream_position) freeze that stream; consumers MUST NOT pick a winner. Exercise segment_signatures coverage on scan, Account delta and Events checkpoints with independent tenure authorization and provisional disconnect handling.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/authority-commit-fixture.json",
         "spec/v1/zh/sync/authority-commit-log.md"
@@ -1894,7 +1894,7 @@
       "applies_to_profiles": [
         "ak.profile.direct_conversation_realm.v1"
       ],
-      "description": "One accepted founding unit per (trust_domain_id, pair_key) slot at the unique immutable founding station G_0 across same-Station, dual-Station (direct_conversation_founding_forward from H_other != G_0), and dual-participant concurrency: either participant in {p0, p1} may resolve creation_required, submit 4-Event founding with governance_station_id == G_0, and as winning_founder complete ak.mls.genesis + peer KeyPackage claim + Add/Welcome + first encrypted message even while the static designated anchor is offline; first valid unit wins, the loser gets direct_conversation_slot_already_committed with zero writes, tampered governance_station_id != G_0 rejects with zero writes, exact replay returns the same four byte-identical source StreamCommits without changing the fourth committed_at, and the same idempotency key with a different unit is duplicate_conflict. For Direct forwarding verify all four ordered Device proofs or all four original Agent signatures under one method, exact indexed dictionaries and a four-commit result. Preserve exact retries. Reject changed keyed bodies, missing, reordered, substituted or tampered evidence, and single-commit success.",
+      "description": "One accepted founding unit per (trust_domain_id, pair_key) slot at the unique immutable founding station G_0 across same-Station, dual-Station (direct_conversation_founding_forward from H_other != G_0), and dual-participant concurrency: either participant in {p0, p1} may resolve creation_required, submit 4-Event founding with governance_station_id == G_0, and as winning_founder complete ak.mls.genesis + peer KeyPackage claim + Add/Welcome + first encrypted message even while the static designated anchor is offline; first valid unit wins, the loser gets direct_conversation_slot_already_committed with zero writes, tampered governance_station_id != G_0 rejects with zero writes, exact replay returns the same four byte-identical source StreamCommits without changing the fourth committed_at, and the same idempotency key with a different unit is duplicate_conflict. For Direct forwarding verify the four original signatures under one method, one Device proof with four ordered Event IDs and a single resolution or one Agent proof without a dictionary. Reject mixed Device methods or authorization revisions on local and forwarded admission, revoked or expired first admission, and restore all four accepted Commits after liveness expiry. Preserve exact retries. Reject changed keyed bodies, missing, reordered, substituted or tampered evidence, and single-commit success.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/peer-event-submit-semantic-union-fixture.json",
         "spec/v1/zh/identity/contact-and-direct-conversation.md"
@@ -4764,7 +4764,7 @@
       "applies_to_fixtures": [
         "auth-session-proof-fixture.json"
       ],
-      "description": "DPoP htu binds scheme, authority, and path: cross-authority/scheme reuse, untrusted forwarding headers, and missing authority are rejected; only a configured trusted proxy with scrubbed headers may reconstruct the external URI.",
+      "description": "Account handoff DPoP binds the complete canonical request, holder and fresh jti. Only exact live retries with a fresh jti recover the grant. DPoP htu binds scheme, authority, and path: cross-authority/scheme reuse, untrusted forwarding headers, and missing authority are rejected; only a configured trusted proxy with scrubbed headers may reconstruct the external URI.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/auth-session-proof-fixture.json",
         "spec/v1/zh/sync/api-conventions.md"
@@ -5544,9 +5544,11 @@
       "status": "active",
       "domain": "message",
       "applies_to_profiles": [
-        "ak.profile.full_client.v1"
+        "ak.profile.full_client.v1",
+        "ak.profile.e2ee_client.v1",
+        "ak.profile.contact_device_verification.v1"
       ],
-      "description": "Recognize only the actual verified Direct body signer on the proven branch after the local cut, independently for each revision. Replay live, reordered and restarted delivery to convergence.",
+      "description": "Without the optional verification profile no revision may display a verified label. With the profile, recognize only the actual verified Direct body signer on the proven branch after the local cut, independently for each revision. Replay live, reordered and restarted delivery to convergence.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/final-conformance-closure-fixture.json",
         "spec/v1/zh/models/strand-and-message.md"
@@ -5557,7 +5559,7 @@
       "status": "active",
       "domain": "contact",
       "applies_to_profiles": [
-        "ak.profile.full_client.v1"
+        "ak.profile.contact_device_verification.v1"
       ],
       "description": "Independent holder comparison and original-approver introduction over an established encrypted Direct. The four signatures are primitive transcripts with synthetic accepted coordinates, not a live multi-station admission test.",
       "source_refs": [
@@ -5693,6 +5695,34 @@
       ],
       "applies_to_profiles": [
         "ak.profile.sidecar.v1"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.realm.profile_override_read.v1",
+      "status": "active",
+      "domain": "realm",
+      "description": "Read one visible Realm profile override by profile ID. A cleared fold retains its original assertions and revision.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/exact-current-state-read-fixture.json",
+        "spec/v1/zh/sync/current-state.md"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.station.v1",
+        "ak.profile.full_client.v1"
+      ]
+    },
+    {
+      "vector_id": "ak.vector.invite.locator_list.v1",
+      "status": "active",
+      "domain": "invite",
+      "description": "List manageable locator metadata only. Enforce eligibility, consumption, first binding, pagination and account isolation.",
+      "source_refs": [
+        "spec/v1/artifacts/fixtures/invite-locator-list-fixture.json",
+        "spec/v1/zh/sync/invite-addressing.md"
+      ],
+      "applies_to_profiles": [
+        "ak.profile.station.v1",
+        "ak.profile.full_client.v1"
       ]
     }
   ],

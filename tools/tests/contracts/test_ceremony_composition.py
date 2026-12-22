@@ -79,13 +79,77 @@ class CeremonyComposition(unittest.TestCase):
         for extra in ({"requested_scope": {}}, {"requested_scope_digest": None}, {"requested_scope_digest": "00"}):
             self.assertFalse(validator.is_valid(dict(genesis, birth_anchor_assertion={**proof, **extra})))
 
+    def test_account_handoff_dpop_canonical_intent(self):
+        fixture = json.loads((ARTIFACTS / "fixtures/auth-session-proof-fixture.json").read_text(encoding="utf-8"))
+        case = next(row["account_handoff"] for row in fixture["cases"] if row["name"] == "dpop_target_uri_binding")
+        body = case["body"]
+        validator = schema_validator(ARTIFACTS / "schemas/account-operations.schema.json",
+                                     "#/$defs/account_handoff_request_body")
+        validator.validate(body)
+        self.assertFalse(validator.is_valid(dict(body, proof={})))
+        for field in body:
+            self.assertFalse(validator.is_valid({k: v for k, v in body.items() if k != field}))
+
+        def digest(value):
+            return "sha256:" + hashlib.sha256(canonical_json(value).encode()).hexdigest()
+
+        self.assertEqual(digest(body), case["canonical_request_digest"])
+        for field in body:
+            self.assertNotEqual(digest(dict(body, **{field: body[field] + "a"})), digest(body))
+
+        def b64(value):
+            return base64.urlsafe_b64encode(value).rstrip(b"=")
+
+        def submit(value, key, jti, claimed):
+            jwk = dict(kty="OKP", crv="Ed25519", x=b64(key.public_key().public_bytes_raw()).decode())
+            header = dict(typ="dpop+jwt", alg="EdDSA", jwk=jwk)
+            claims = dict(htm="POST", htu=case["htu"], iat=case["iat"], jti=jti)
+            if claimed is not None:
+                claims["canonical_request_digest"] = claimed
+            signing_input = b64(canonical(header)) + b"." + b64(canonical(claims))
+            key.public_key().verify(key.sign(signing_input), signing_input)
+            if claims.get("canonical_request_digest") != digest(value):
+                return "signature_invalid"
+            holder = b64(hashlib.sha256(canonical(jwk)).digest())
+            with lock:
+                if (holder, jti) in used:
+                    return "unauthenticated"
+                used.add((holder, jti))
+                intent = (holder, digest(value))
+                if value["request_id"] in accepted:
+                    return "same_live_result" if accepted[value["request_id"]] == intent else "duplicate_conflict"
+                accepted[value["request_id"]] = intent
+                exchanges.append(value["authorization_code"])
+                return "one_code_exchange"
+
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Lock
+
+        lock, used, accepted, exchanges = Lock(), set(), {}, []
+        holder = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+        other = Ed25519PrivateKey.from_private_bytes(bytes(range(1, 33)))
+        expected = case["scenarios"]
+        changed = dict(body, authorization_code="substituted-code")
+        self.assertEqual(submit(body, holder, "missing", None), expected["missing_digest"])
+        self.assertEqual(submit(changed, holder, "changed", digest(body)), expected["changed_body_without_resigning"])
+        self.assertFalse(exchanges)
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(lambda jti: submit(body, holder, jti, digest(body)), ("first", "second")))
+        self.assertCountEqual(results, [expected["concurrent_fresh_jti"], "same_live_result"])
+        reordered = dict(reversed(list(body.items())))
+        self.assertEqual(submit(reordered, holder, "third", digest(body)), expected["same_second_fresh_jti_reordered_body"])
+        self.assertEqual(submit(body, holder, "first", digest(body)), expected["reused_jti"])
+        self.assertEqual(submit(changed, holder, "new", digest(changed)), expected["changed_body_resigned"])
+        self.assertEqual(submit(body, other, "new", digest(body)), expected["changed_holder"])
+        self.assertEqual(exchanges, [body["authorization_code"]])
+
     def test_direct_forward_digest_preserves_dictionary_and_all_four_events(self):
         from copy import deepcopy
         from tools.generators.lib.content_backup_source import direct_device_forward_digest, verify_direct_forward
 
         # Exercise the projection independently of schema and native-history tests.
         forward = "direct_conversation_founding_forward"
-        devices = "producer_device_evidences"
+        devices = "producer_device_evidence"
         rows = [{"event": {"event_id": f"event-{n}", "actor_id": {"account_id": {"principal_id": "agent"}},
                            "producer_proof": {"verification_method": "owner#device"}}} for n in range(4)]
         attached = {"unit": {"events": rows}, "founding_authority_evidence": {"round": 3}}
@@ -114,64 +178,61 @@ class CeremonyComposition(unittest.TestCase):
                                   lambda row, field, entry: entry["service_id"] == "H" and field == "service_resolution",
                                   check_original)
 
-        for refs in ([0, 0, 0, 0], [0, 1, 2, 3]):
-            body = deepcopy(request)
-            body["service_resolutions"] = [{"service_id": "H", "version_id": n + 1} for n in sorted(set(refs))]
-            expected = "sha256:" + hashlib.sha256(canonical(body)).hexdigest()
-            proofs = body[forward][devices] = []
-            liveness_unsigned = {
-                "endpoint_bundle_id": "owner-bundle",
-                "device_authorize_event_id": "auth-device-0",
-                "attested_at": "2026-09-20T00:00:00.000Z",
-                "expires_at": "2026-09-20T00:00:30.000Z",
-                "verification_method": "did:web:h.example#assertion-1",
-            }
-            reusable_liveness = dict(
-                liveness_unsigned,
-                signature=station_key.sign(
-                    b"ak.endpoint_liveness_attestation.v1\n" + canonical(liveness_unsigned)
-                ).hex(),
-            )
-            for i, ref in enumerate(refs):
-                auth = {
-                    "event_id": f"event-{i}",
-                    "verification_method": "owner#device",
-                    "destination_service_id": "G0",
-                    "forward_body_digest": expected,
-                    "authorization_ref": {"event_id": "auth-device-0", "commit_id": "c-0", "stream_ref": "pcr", "stream_position": 0},
-                    "revision": {"commit_id": "c-0", "stream_position": 0},
-                    "governance_generation": "0",
-                    "accepted_at": "2026-08-01T00:00:00.000Z",
-                }
-                proofs.append({
-                    "endpoint_liveness_attestation": deepcopy(reusable_liveness),
-                    "service_resolution_index": ref,
-                    "event_authorization": auth,
-                })
-            self.assertEqual(direct_device_forward_digest(body), expected)
-            seen.clear()
-            verify(body)
-            self.assertEqual(seen, [f"event-{n}" for n in range(4)])
+        body = deepcopy(request)
+        body["service_resolutions"] = [{"service_id": "H", "version_id": 1}]
+        expected = "sha256:" + hashlib.sha256(canonical(body)).hexdigest()
+        liveness_unsigned = {
+            "endpoint_bundle_id": "owner-bundle",
+            "device_authorize_event_id": "auth-device-0",
+            "attested_at": "2026-09-20T00:00:00.000Z",
+            "expires_at": "2026-09-20T00:00:30.000Z",
+            "verification_method": "did:web:h.example#assertion-1",
+        }
+        reusable_liveness = dict(
+            liveness_unsigned,
+            signature=station_key.sign(
+                b"ak.endpoint_liveness_attestation.v1\n" + canonical(liveness_unsigned)
+            ).hex(),
+        )
+        auth = {
+            "event_ids": [f"event-{i}" for i in range(4)],
+            "verification_method": "owner#device",
+            "destination_service_id": "G0",
+            "forward_body_digest": expected,
+            "authorization_ref": {"event_id": "auth-device-0", "commit_id": "c-0", "stream_ref": "pcr", "stream_position": 0},
+            "revision": {"commit_id": "c-0", "stream_position": 0},
+            "governance_generation": "0",
+            "accepted_at": "2026-08-01T00:00:00.000Z",
+        }
+        body[forward][devices] = {
+            "endpoint_liveness_attestation": deepcopy(reusable_liveness),
+            "service_resolution_index": 0,
+            "founding_unit_device_authorization": auth,
+        }
+        self.assertEqual(direct_device_forward_digest(body), expected)
+        seen.clear()
+        verify(body)
+        self.assertEqual(seen, [f"event-{n}" for n in range(4)])
 
-            def swap(x):
-                array = x[forward][devices]
-                array[1], array[2] = array[2], array[1]
+        def swap(x):
+            array = x[forward][devices]["founding_unit_device_authorization"]["event_ids"]
+            array[1], array[2] = array[2], array[1]
 
-            for mutate in (
-                lambda x: x.pop("service_resolutions"),
-                lambda x: x["service_resolutions"][0].update(version_id=99),
-                lambda x: x[forward][devices][2].update(service_resolution_index=4),
-                lambda x: x[forward][devices][2]["event_authorization"]["authorization_ref"].update(event_id="wrong-auth"),
-                lambda x: x[forward][devices].__setitem__(2, proofs[0]),
-                swap,
-                lambda x: x[forward][devices].pop(),
-                lambda x: x["endpoint_auth_bundles"][0].update(endpoint_bundle_id="other"),
-                lambda x: x[forward]["founding_authority_evidence"].update(round=4),
-            ):
-                changed = deepcopy(body)
-                mutate(changed)
-                with self.assertRaises(ValueError):
-                    verify(changed)
+        for mutate in (
+            lambda x: x.pop("service_resolutions"),
+            lambda x: x["service_resolutions"][0].update(version_id=99),
+            lambda x: x[forward][devices].update(service_resolution_index=4),
+            lambda x: x[forward][devices]["founding_unit_device_authorization"]["authorization_ref"].update(event_id="wrong-auth"),
+            lambda x: x["service_resolutions"].append({"service_id": "H", "version_id": 2}),
+            swap,
+            lambda x: x[forward][devices]["founding_unit_device_authorization"]["event_ids"].pop(),
+            lambda x: x["endpoint_auth_bundles"][0].update(endpoint_bundle_id="other"),
+            lambda x: x[forward]["founding_authority_evidence"].update(round=4),
+        ):
+            changed = deepcopy(body)
+            mutate(changed)
+            with self.assertRaises(ValueError):
+                verify(changed)
 
         request["endpoint_auth_bundles"][0]["endpoint_bundle_id"] = "agent-bundle"
         attached["producer_agent_evidence"] = {

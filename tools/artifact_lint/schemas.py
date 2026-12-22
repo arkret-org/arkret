@@ -4161,6 +4161,19 @@ def check_did_and_device_constraints(lint: Lint) -> None:
     if not isinstance(profiles, dict):
         lint.fail(profiles_path, "profiles must be an object")
         profiles = {}
+    station_methods = methods_eligible_for("station")
+    station = profiles.get("ak.profile.station.v1", {})
+    station_versions = [row.get("adapter_version") for row in adapters
+                        if row.get("status") == "active" and row.get("method") in station_methods]
+    if (station_methods != ["did:webvh"] or station_versions != ["did:webvh:1.0"]
+            or station.get("service_did_adapter") not in station_versions):
+        lint.fail(profiles_path, "Station requires the registry-derived native WebVH 1.0 service adapter")
+    contact = "ak.profile.contact_device_verification.v1"
+    for parent in ("ak.profile.full_client.v1", "ak.profile.e2ee_client.v1"):
+        requirement = profiles.get(parent, {})
+        if (contact not in requirement.get("optional_extensions", [])
+                or contact in requirement.get("inherits", [])):
+            lint.fail(profiles_path, f"{parent} must keep contact device verification optional")
     for profile_id, profile in profiles.items():
         if not isinstance(profile, dict):
             continue

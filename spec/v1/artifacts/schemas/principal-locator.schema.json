@@ -242,6 +242,112 @@
         }
       },
       "additionalProperties": false
+    },
+    "invite_locator_list_entry": {
+      "type": "object",
+      "required": [
+        "locator_id",
+        "issued_at",
+        "expires_at",
+        "single_use",
+        "state"
+      ],
+      "properties": {
+        "locator_id": {
+          "$ref": "#/$defs/locator_id"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "single_use": {
+          "type": "boolean"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "active",
+            "consumed_revocable"
+          ]
+        },
+        "display_hint": {
+          "$ref": "#/$defs/display_hint"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "consumed_revocable"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "single_use": {
+                "const": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    "invite_locator_list_response_body": {
+      "type": "object",
+      "required": [
+        "locators",
+        "has_more"
+      ],
+      "properties": {
+        "locators": {
+          "type": "array",
+          "maxItems": 64,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/invite_locator_list_entry"
+          }
+        },
+        "next_cursor": {
+          "$ref": "./common-ids.schema.json#/$defs/cursor"
+        },
+        "has_more": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "x-arkret-name-role": "response_body",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "has_more": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "next_cursor"
+            ],
+            "properties": {
+              "locators": {
+                "minItems": 1
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "next_cursor"
+              ]
+            }
+          }
+        }
+      ]
     }
   }
 }

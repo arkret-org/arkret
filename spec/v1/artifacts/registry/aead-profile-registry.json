@@ -4,7 +4,8 @@
     "canonical_id values are exact wire values and MUST be unique",
     "An AEAD profile names only the AEAD construction, key/nonce/tag sizes and AAD contract; it MUST NOT encode KEM or KDF semantics",
     "HPKE callers select a registered HPKE suite separately and MUST verify that its aead field agrees with this profile",
-    "Unknown or inactive profiles fail closed"
+    "Unknown or inactive profiles fail closed",
+    "Every AEAD choice has exactly one source by branch: independent ak.aead.* selectors use this registry; MLS group and Signal exporter algorithms use mls-ciphersuite-registry; application HPKE (including KeyBackup aead.name for HPKE recipients) uses hpke-suite-registry; embedded constructions such as epoch content, blob and capture use their closed profile constants. Fixed algorithms do not create independent wire selectors."
   ],
   "profiles": [
     {

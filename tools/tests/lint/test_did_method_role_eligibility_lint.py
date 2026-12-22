@@ -46,6 +46,26 @@ class PrincipalMethodAllowlistLintTest(unittest.TestCase):
         finally:
             lint_artifacts.load_json = original_load_json
 
+    def test_station_cannot_accept_a_no_history_adapter(self):
+        def mutate(profiles, adapters):
+            adapters["role_requirements"]["station"] = adapters["role_requirements"]["service"]
+
+        self.assertTrue(any("Station requires" in error for error in self._run(mutate)))
+
+    def test_station_profile_matches_registry_version(self):
+        def mutate(profiles, adapters):
+            profiles["profile_requirements"]["ak.profile.station.v1"]["service_did_adapter"] = "did:web:1"
+
+        self.assertTrue(any("Station requires" in error for error in self._run(mutate)))
+
+    def test_independent_verification_is_optional(self):
+        def mutate(profiles, adapters):
+            profiles["profile_requirements"]["ak.profile.full_client.v1"]["inherits"].append(
+                "ak.profile.contact_device_verification.v1"
+            )
+
+        self.assertTrue(any("contact device verification optional" in error for error in self._run(mutate)))
+
     def test_personal_node_cannot_add_did_key_as_human_anchor(self) -> None:
         def mutate(profiles, _adapters):
             profiles["profile_requirements"]["ak.profile.personal_node.v1"][

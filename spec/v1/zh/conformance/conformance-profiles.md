@@ -38,6 +38,7 @@ ak.profile.<name>.v<major>
 - `ak.profile.station.v1`
 - `ak.profile.full_client.v1`
 - `ak.profile.e2ee_client.v1`
+- `ak.profile.contact_device_verification.v1`（可选。按[设备生命周期](../crypto-media/device-lifecycle.md)分别验证独立核对与一次直接确认，按[消息修订](../models/strand-and-message.md)逐版展示。未选配的 full_client 和 e2ee_client 仍必须通过无证据不得标记的负例。）
 - `ak.profile.federation_minimal.v1`
 - `ak.profile.mimi_interop.v1`
 
@@ -298,6 +299,8 @@ SHOULD 支持：
 - quota accounting
 
 ## 8. Station
+
+`ak.profile.station.v1` 的服务身份仅允许 `did:webvh:1.0`，并按[身份方法](../identity/identity-did.md)保留与核验历史证据。Station 对 Applet 及安装操作按各自操作包声明，独立部署不代替外部集成服务声明 Applet Profile。
 
 `ak.profile.station.v1` 适用于用户、组织或 agent principal 控制/委托的服务入口。
 

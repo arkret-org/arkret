@@ -16,12 +16,27 @@ see_also:
 
 本文关键字按 [normative-language.md](../conformance/normative-language.md) 解释。Wire shape 以 schema、OpenAPI 和 canonical operation registry 为准。
 
-在 `self` 的 committed-event 单取、扫描、事件与账号订阅、快照读取中，`include_authority_signatures` 缺省为 `false`，除高敏提交外，普通读取投影省略 Commit 和快照的权威 `signature`。内容 ID 原像、生产者原签、连续性和同位冲突检查保持不变。`peer`、独立审计与权威证据一律要求完整原签，不得使用读取投影。
+在 `self` 的 committed-event 单取、扫描、事件与账号订阅、快照读取中，`include_authority_signatures` 缺省为 `false`，除高敏提交和[连续段尾签](./client-sync.md#segment-signatures)外，普通读取投影省略 Commit 和快照的权威 `signature`。内容 ID 原像、生产者原签、连续性和同位冲突检查保持不变。`peer`、独立审计与权威证据一律要求完整原签，不得使用读取投影。
 
 高敏提交按 `event-kind-registry.json` 的 `authority_signature_rules` 判定，优先于省签选项。`always` 覆盖该事件的全部合法分支，包括全部捕获类型与公开模式双向转换。`any_present` 在任一列明字段出现时命中。`revision_advanced` 将 `covered_key_access_revision` 按无符号整数与前一已验覆盖值比较，缺前值时保留原签。单取、扫描、订阅与断线续传均 MUST 随命中提交交付 G 原签，接收方验明对应任期和原提交后才可据此放行；缺签或验签失败不得降级或推进依赖该提交的授权水位。快照不替代所需提交原签。
 
-需要离线举证的读取方 MUST 从首次观察开始选择 `include_authority_signatures=true`，同时保存对象原件和原签。交付方无法提供原签时必须拒绝该交付，禁止降级为无签名成功。无签名投影可发现本地冲突，不能证明权威站双签；事后重取不保证恢复另一分支。该选项不改变普通客户端的信任职责或当前披露权限。
+需要逐条完整原签离线举证的读取方 MUST 从首次观察开始选择 `include_authority_signatures=true`，同时保存对象原件和原签。交付方无法提供原签时必须拒绝该交付，禁止降级为无签名成功。未被有效段尾签覆盖的省签投影可发现本地冲突，不能证明权威站双签；事后重取不保证恢复另一分支。该选项不改变普通客户端的信任职责或当前披露权限。
 
+
+### Segment signatures
+
+**省签读取的连续段尾签（normative）。** 只在未请求全签时适用。将实际交付按完整 stream_ref 分组，流内按位置递增、前驱相接且 governance_generation 相同的最大连续段分别验收。换任必须切段，合法历史下界和快照重开不能跨缺口证明旧前缀。禁止以切段掩盖缺项、跳位或前驱冲突。Sidecar 遵守本流固定任期。按以下交付边界取每段最后一笔原始 StreamCommit.signature，不另签摘要，不改变单取、快照或高敏规则。
+
+1. self 扫描的每页、Account 订阅的每个 delta 各自划段。Realm 与 sidecar_windows 的 committed_events 均须随段尾交付原签。客户端先核本帧各段再耐久推进 delta 游标，不等待另一个控制帧。无提交的 delta 及 Account 控制帧保持原合同。
+2. 独立 Events 订阅按 §4.1 触发检查点。自上一个 checkpoint 或 catchup_complete 后（首次从起点起），每个含省签提交的段都须在下一个 checkpoint 或 catchup_complete 的 anchored_stream_commits 数组出现一次，按段末项在本周期的发送顺序排列。逐项绑定 stream_ref、governance_generation、stream_position、commit_id 和原签 signature，段末已随高敏事件带签仍按相同字节核对。没有待锚定段时必须省略数组，包括初始检查点、空追赶和全签模式。检查点不得枚举未发流。初始 stream_heads 不替代回填。
+3. 必须逐笔重算核心摘要和 ID、检查前驱、生产者及既有授权依据，再按原任期核实尾签和所有必签项。段尾签经原签信封承诺本段连续前缀，不能还原中间签名字节。缺项、多项、重复、错序、任期或尾位不符、验签失败均禁止推进所涉页或帧的已验位置和续传游标。只在已验数据与相应进度共同耐久保存后恢复。正常关流先结清。dropped 仅给追补起点，不提升未签进度，无法补齐时用 resync_required。
+4. 实时省签帧在锚定前只能作为明确标注待核实的 provisional 预览，不得提升已验水位或触发依赖确认的不可逆动作。断线从最近已验可续传游标以 after 与 catchup_requested=true 补取，尚无此游标则重建起点。若重取同位异文且原观察仅为未锚定预览，保留获准的本地冲突线索，仅采信完整核验通过的分支，不得报告已证双签。
+
+**段证据审计（normative）。** 在获准本地保留窗口内保全连续可重算的提交核心、尾项原签及其验证上下文。独立审计者按[提交日志](./authority-commit-log.md)核对流、创世、交接、原任期实际治理站及签署时点的方法历史、适用见证和 assertionMethod 授权，重算争议位至各自尾项的完整连续链并验原签。数字代次或方法标识相符不能替代这些检查。普通客户端仍依[治理结果](./server-trusted-results.md)消费本站验证，不承担 DID 历史重放。即使开启全签，也须独立核实授权才可归责。
+
+- 可比重叠区间一致即无冲突，尾高可以不同。损坏或验签无效的材料直接拒绝，不推定密钥未授权。
+- 仅在同一实际治理站、同流同任期同一位置承诺不同 ID，双方均有连续链和有效获权尾签时判 provable_equivocation，执行分叉冻结。结论限于签署的承诺，不证明交付来源或主观意图。
+- 确证未授权的分支判 unauthorized_signer_unproven_origin，拒绝且不归责给该站。缺少必要原像、任期依据、历史或见证时判 insufficient_evidence。上述审计结论不新增线上错误类型，也不使省签投影成为完整原签原件。
 
 ## 1. 目标
 
@@ -162,7 +177,7 @@ StreamCommit。客户端核对 request/account/Realm/selector 与来源范围后
 该 source coordinate 只绑定写出 current entry 的 source Event，不绑定 entry value 中任意嵌套 Event。历史
 signer-key selector 的 `committed_event_ref` 可从已验证 `realm_sync_entry.committed_events[]` 的
 `committed_event_view{commit,event}` 逐字构造；窗口外回填继续使用 §5.2 的 per-stream scan，其
-`stream_scan_response_body.committed_events[]` 复用同一个 `committed_event_view`。两条面必须核对 Commit signature／generation、
+`stream_scan_response_body.committed_events[]` 复用同一个 `committed_event_view`。两条面必须按本章核对 Commit 原签或完整段尾签覆盖、任期、
 Realm／stream／position／predecessor 与 `commit.event_id == event.event_id` 后才可建本地耐久索引；不得新增
 Event 字段、account sibling map 或 signer 专用 carrier，也不得从 current projection、cursor、producer time、
 arrival order 或缓存拼坐标。redacted／reference-locked row 不提供可验 producer envelope，必须保持 unresolved。

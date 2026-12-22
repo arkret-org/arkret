@@ -133,6 +133,8 @@ Profile 后续变更通过 `ak.actor_profile.update` Event / compatible Event �
 
 ### 2.4 Per-Realm Profile 覆写
 
+需要条件更新时，客户端可按[群内资料覆盖精确读](../sync/current-state.md)用目标 Realm 和 actor_profile_id 取得同一切面的前态。资料可见不授予修改权，提交时仍须重新检查作者、授权和可选的前态摘要。
+
 用户 MAY 为特定 Realm 设置不同的显示名或头像（例如在公司 Realm 用真名，在开源项目 Realm 用昵称）：
 
 `ak.actor_profile.realm_override` 是 Realm-scoped profile override 事件 kind，目标 Realm 由 `envelope.scope_ref.realm_id` 唯一指定，不指向 `ak:space:` 容器，也不创建 Space 级访问边界。

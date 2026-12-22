@@ -2895,6 +2895,8 @@ def check_cryptographic_suite_kat_bindings(lint: Lint) -> None:
         and row.get("status") == "active"
         and isinstance(row.get("vector_id"), str)
     }
+    from .encryption_surfaces import check_encryption_surfaces
+    check_encryption_surfaces(lint, active_vectors)
     registries = {
         "signature-alg-registry.json": "algorithms",
         "digest-suite-registry.json": "suites",

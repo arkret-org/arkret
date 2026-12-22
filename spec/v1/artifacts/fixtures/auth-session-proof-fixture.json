@@ -284,6 +284,33 @@
       "name": "dpop_target_uri_binding",
       "vector_id": "ak.vector.session.dpop_target_uri_binding.v1",
       "kind": "dpop_htu_external_uri_binding",
+      "account_handoff": {
+        "body": {
+          "request_id": "ak:request:00000000-0000-7000-8000-000000000001",
+          "proof_kind": "oidc_code_exchange",
+          "challenge": "challenge-for-test",
+          "audience_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
+          "issuer_uri": "https://issuer.example",
+          "client_id": "arkret-example-client",
+          "redirect_uri": "https://client.example/callback",
+          "state": "state-for-testing",
+          "nonce": "nonce-for-testing",
+          "authorization_code": "synthetic-code",
+          "code_verifier": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        },
+        "canonical_request_digest": "sha256:90a8df09bd540a893da550dcb8496d8782711f56fc91651bf1655d3223145ee6",
+        "htu": "https://station.example/_arkret/gate/account/authentication-handoffs",
+        "iat": 1790000000,
+        "scenarios": {
+          "missing_digest": "signature_invalid",
+          "changed_body_without_resigning": "signature_invalid",
+          "same_second_fresh_jti_reordered_body": "same_live_result",
+          "reused_jti": "unauthenticated",
+          "changed_body_resigned": "duplicate_conflict",
+          "changed_holder": "duplicate_conflict",
+          "concurrent_fresh_jti": "one_code_exchange"
+        }
+      },
       "proof": {
         "htm": "POST",
         "htu": "https://service.example.com/_arkret/self/events",

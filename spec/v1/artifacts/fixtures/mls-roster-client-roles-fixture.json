@@ -503,8 +503,8 @@
       "first_expected_error": "contains:genesis_event_id"
     },
     {
-      "case_id": "signed_installation_genesis",
-      "name": "signed_installation_genesis",
+      "case_id": "signed_roster_genesis",
+      "name": "signed_roster_genesis",
       "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/self_roster_read_response_body",
       "instance": {
         "roster": {
@@ -557,28 +557,7 @@
               "authorization_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
               "committed_at": "2026-09-28T12:00:00.000Z"
             }
-          ],
-          "installation": {
-            "manifest": {
-              "installation_nonce": "V1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1c",
-              "full_manifest_digest": "sha256:7b953f23c7d42dea43ec6469efffc4f0ec2c0c245c4696d6e800217aff91a665",
-              "governance_generation": "0",
-              "target_ratchet_tree_ref": "ak:blob:sha256:2222222222222222222222222222222222222222222222222222222222222222",
-              "total_record_count": 1,
-              "page_count": 1,
-              "records_digest": "sha256:ac23ff92fc1cf0c31a9d545028d9a89e45e10e5cde4f0de9965ca8e81136b51f",
-              "signature": {
-                "verification_method": "did:web:governance.example#key1",
-                "signature": "KODaF921wXXmZ10Lh3VGacA4usKv_unuOEEATI-RrXBPbgQCXUAIzk5Fmh77r-XS_IjJ50heJSXHHKRVVGB5Bg"
-              }
-            },
-            "sources": [
-              {
-                "record_index": 0,
-                "purpose": "genesis"
-              }
-            ]
-          }
+          ]
         },
         "manifest_signing_key": {
           "verification_method": "did:web:governance.example#key1",
@@ -587,101 +566,7 @@
         "add_signing_keys": []
       },
       "expect_valid": true,
-      "semantic_outcome": "Verify the original and installation signatures with one key. Synthetic public RFC references only."
-    },
-    {
-      "case_id": "mls_member_roster_authority_read_request_body_installation_nonce",
-      "name": "mls_member_roster_authority_read_request_body_installation_nonce",
-      "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_member_roster_authority_read_request_body",
-      "instance": {
-        "effective_scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-        },
-        "target_commit_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
-        "target_epoch": "0",
-        "caller_actor_id": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:web:bob.example",
-            "station_id": "ak:did_core:web:bob-station.example"
-          }
-        },
-        "installation_nonce": "V1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1c"
-      },
-      "expect_valid": true,
-      "semantic_outcome": "One exact caller, view and frozen target."
-    },
-    {
-      "case_id": "mls_member_roster_authority_read_request_body_full_manifest_digest",
-      "name": "mls_member_roster_authority_read_request_body_full_manifest_digest",
-      "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_member_roster_authority_read_request_body",
-      "instance": {
-        "effective_scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-        },
-        "target_commit_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
-        "target_epoch": "0",
-        "caller_actor_id": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:web:bob.example",
-            "station_id": "ak:did_core:web:bob-station.example"
-          }
-        },
-        "full_manifest_digest": "sha256:23eb5bb4b8fc083b9753291774434f4bd5621faac10f2673de7a36725496cf89"
-      },
-      "expect_valid": true,
-      "semantic_outcome": "One exact caller, view and frozen target."
-    },
-    {
-      "case_id": "mls_roster_authority_read_request_body_installation_nonce",
-      "name": "mls_roster_authority_read_request_body_installation_nonce",
-      "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_roster_authority_read_request_body",
-      "instance": {
-        "effective_scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-        },
-        "genesis_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
-        "target_commit_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
-        "target_epoch": "0",
-        "caller_actor_id": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:web:bob.example",
-            "station_id": "ak:did_core:web:bob-station.example"
-          }
-        },
-        "installation_nonce": "V1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1c"
-      },
-      "expect_valid": true,
-      "semantic_outcome": "One exact caller, view and frozen target."
-    },
-    {
-      "case_id": "mls_roster_authority_read_request_body_full_manifest_digest",
-      "name": "mls_roster_authority_read_request_body_full_manifest_digest",
-      "schema_ref": "schemas/mls-roster-authority.schema.json#/$defs/mls_roster_authority_read_request_body",
-      "instance": {
-        "effective_scope": {
-          "kind": "realm",
-          "realm_id": "ak:realm:AdkQ-RmB1a8zyc52yl9GWAsodQ_EUle1WAVZqbO7pc19"
-        },
-        "genesis_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
-        "target_commit_event_id": "ak:event:ARELvWOpF6BRhrks3DlbQy-9XIE6aAQQumDQp7fA4Ape",
-        "target_epoch": "0",
-        "caller_actor_id": {
-          "kind": "account",
-          "account_id": {
-            "principal_id": "ak:did_core:web:bob.example",
-            "station_id": "ak:did_core:web:bob-station.example"
-          }
-        },
-        "full_manifest_digest": "sha256:23eb5bb4b8fc083b9753291774434f4bd5621faac10f2673de7a36725496cf89"
-      },
-      "expect_valid": true,
-      "semantic_outcome": "One exact caller, view and frozen target."
+      "semantic_outcome": "Verify the complete original manifest and ordered records. Synthetic public RFC references only."
     },
     {
       "case_id": "missing_genesis_committed_at",
@@ -1156,143 +1041,153 @@
       }
     },
     {
-      "case_id": "active_source_closure",
-      "name": "active_source_closure",
-      "given": "Two occupied endpoints. One rejoined under the same key. Another depends on a recovery path.",
+      "case_id": "complete_roster",
+      "name": "complete_roster",
+      "given": "complete roster",
       "expected": {
-        "effect": "Match the new Add and ordinal, original recovery and its complete dependencies before installation. Check every other record in background."
+        "effect": "Install atomically."
       },
       "input": {
-        "active": [
-          "add2",
-          "recover"
-        ],
-        "sources": {
-          "add1": [],
-          "add2": [
-            "J2"
+        "claim_pages": [
+          [
+            "a"
           ],
-          "J2": [],
-          "recover": [
-            "proof"
-          ],
-          "proof": []
-        }
-      },
-      "observations": {
-        "install": [
-          "J2",
-          "add2",
-          "proof",
-          "recover"
+          [
+            "b"
+          ]
         ],
-        "background": [
-          "add1"
-        ]
-      }
-    },
-    {
-      "case_id": "atomic_install_and_resume",
-      "name": "atomic_install_and_resume",
-      "given": "Verify the excerpt, persist the group and job together, checkpoint 128 pages of 256 records each and restart.",
-      "expected": {
-        "effect": "Resume the same full manifest at record 32768 only after revalidating the prefix, authorization and session."
-      },
-      "input": {
-        "pages": 128,
-        "records_per_page": 256,
-        "saved": "M1",
-        "resumed": "M1",
-        "prefix": true,
-        "authorized": true,
-        "session": true
-      },
-      "observations": {
-        "offset": 32768,
-        "manifest": "M1"
-      }
-    },
-    {
-      "case_id": "fair_continuation",
-      "name": "fair_continuation",
-      "given": "The open group advances during verification while another is waiting.",
-      "expected": {
-        "effect": "Keep the original target, reserve turns for both and share the per-group claim index with foreground updates."
-      },
-      "input": {
-        "jobs": [
-          "A",
-          "B"
-        ],
-        "pinned": 5,
-        "live": 7,
-        "turns": 3
-      },
-      "observations": {
-        "order": [
-          "A",
-          "B",
-          "A"
-        ],
-        "target": 5
-      }
-    },
-    {
-      "case_id": "unavailable_history",
-      "name": "unavailable_history",
-      "given": "Only a background page is temporarily unavailable.",
-      "expected": {
-        "effect": "Keep progress pending, retry automatically, continue only while current gates hold."
-      },
-      "input": {
-        "available": false,
+        "page_count": 2,
+        "known_conflict": false,
         "authorized": true
       },
       "observations": {
-        "pending": true,
-        "retry": true
+        "install": true
       }
     },
     {
-      "case_id": "verified_duplicate_across_epochs",
-      "name": "verified_duplicate_across_epochs",
-      "given": "An old page proves the same claim was used for another proposal by the live group.",
+      "case_id": "interrupted_roster",
+      "name": "interrupted_roster",
+      "given": "interrupted roster",
       "expected": {
-        "effect": "Persist a local freeze of that group until repair and full revalidation."
+        "effect": "No installation or sending."
       },
       "input": {
-        "claims": [
+        "claim_pages": [
           [
-            "a",
-            "P1"
-          ],
-          [
-            "a",
-            "P2"
+            "a"
           ]
-        ]
+        ],
+        "page_count": 2,
+        "known_conflict": false,
+        "authorized": true
       },
       "observations": {
-        "freeze": true
+        "install": false
+      }
+    },
+    {
+      "case_id": "final_page_duplicate",
+      "name": "final_page_duplicate",
+      "given": "final page duplicate",
+      "expected": {
+        "effect": "No installation or sending."
+      },
+      "input": {
+        "claim_pages": [
+          [
+            "a"
+          ],
+          [
+            "a"
+          ]
+        ],
+        "page_count": 2,
+        "known_conflict": false,
+        "authorized": true
+      },
+      "observations": {
+        "install": false
+      }
+    },
+    {
+      "case_id": "manifest_replacement_after_conflict",
+      "name": "manifest_replacement_after_conflict",
+      "given": "manifest replacement after conflict",
+      "expected": {
+        "effect": "No installation or sending."
+      },
+      "input": {
+        "claim_pages": [
+          [
+            "a"
+          ],
+          [
+            "b"
+          ]
+        ],
+        "page_count": 2,
+        "known_conflict": true,
+        "authorized": true
+      },
+      "observations": {
+        "install": false
       }
     },
     {
       "case_id": "shared_account_revocation",
       "name": "shared_account_revocation",
-      "given": "While an excerpt is pending, the common account loses authority.",
+      "given": "shared account revocation",
       "expected": {
-        "effect": "Stop all dependent operations and further disclosure."
+        "effect": "No installation or sending."
       },
       "input": {
-        "authorized": false,
-        "dependents": [
-          "read",
-          "install",
-          "send"
-        ]
+        "claim_pages": [
+          [
+            "a"
+          ],
+          [
+            "b"
+          ]
+        ],
+        "page_count": 2,
+        "known_conflict": false,
+        "authorized": false
       },
       "observations": {
-        "allowed": []
+        "install": false
+      }
+    },
+    {
+      "case_id": "station_without_native_history",
+      "name": "station_without_native_history",
+      "given": "station without native history",
+      "expected": {
+        "decision": "reject"
+      },
+      "input": {
+        "station_adapter": "did:web:1"
+      }
+    },
+    {
+      "case_id": "station_witness_gap",
+      "name": "station_witness_gap",
+      "given": "station witness gap",
+      "expected": {
+        "decision": "reject"
+      },
+      "input": {
+        "witness_complete": false
+      }
+    },
+    {
+      "case_id": "current_document_only",
+      "name": "current_document_only",
+      "given": "current document only",
+      "expected": {
+        "decision": "reject"
+      },
+      "input": {
+        "archive": false
       }
     }
   ],
@@ -1431,6 +1326,8 @@
     "locator": "registered",
     "admitted_at": 4,
     "expires_at": 7,
-    "package_signature": true
+    "package_signature": true,
+    "station_adapter": "did:webvh:1.0",
+    "witness_complete": true
   }
 }

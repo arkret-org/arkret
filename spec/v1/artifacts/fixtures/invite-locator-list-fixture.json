@@ -1,0 +1,218 @@
+{
+  "runner": {
+    "kind": "json_schema_validation_cases",
+    "schema_dialect": "https://json-schema.org/draft/2020-12/schema",
+    "assertion_fields": [
+      "schema_ref",
+      "expect_valid",
+      "instance"
+    ]
+  },
+  "covers_vectors": [
+    "ak.vector.invite.locator_list.v1"
+  ],
+  "spec_anchor": "spec/v1/zh/sync/invite-addressing.md",
+  "schema_ref": "schemas/principal-locator.schema.json",
+  "schema_validation_cases": [
+    {
+      "case_id": "active_metadata",
+      "name": "active_metadata",
+      "schema_ref": "schemas/principal-locator.schema.json#/$defs/invite_locator_list_response_body",
+      "expect_valid": true,
+      "instance": {
+        "locators": [
+          {
+            "locator_id": "ak:invite_locator:01964137-0000-7000-8000-000000000001",
+            "issued_at": "2026-12-22T01:00:00.000Z",
+            "expires_at": "2026-12-22T01:15:00.000Z",
+            "single_use": true,
+            "state": "active"
+          }
+        ],
+        "has_more": false
+      }
+    },
+    {
+      "case_id": "consumed_before_binding",
+      "name": "consumed_before_binding",
+      "schema_ref": "schemas/principal-locator.schema.json#/$defs/invite_locator_list_response_body",
+      "expect_valid": true,
+      "instance": {
+        "locators": [
+          {
+            "locator_id": "ak:invite_locator:01964137-0000-7000-8000-000000000001",
+            "issued_at": "2026-12-22T01:00:00.000Z",
+            "expires_at": "2026-12-22T01:15:00.000Z",
+            "single_use": true,
+            "state": "consumed_revocable"
+          }
+        ],
+        "has_more": false
+      }
+    },
+    {
+      "case_id": "empty_last_page",
+      "name": "empty_last_page",
+      "schema_ref": "schemas/principal-locator.schema.json#/$defs/invite_locator_list_response_body",
+      "expect_valid": true,
+      "instance": {
+        "locators": [],
+        "has_more": false
+      }
+    },
+    {
+      "case_id": "missing_continuation",
+      "name": "missing_continuation",
+      "schema_ref": "schemas/principal-locator.schema.json#/$defs/invite_locator_list_response_body",
+      "expect_valid": false,
+      "instance": {
+        "locators": [
+          {
+            "locator_id": "ak:invite_locator:01964137-0000-7000-8000-000000000001",
+            "issued_at": "2026-12-22T01:00:00.000Z",
+            "expires_at": "2026-12-22T01:15:00.000Z",
+            "single_use": true,
+            "state": "active"
+          }
+        ],
+        "has_more": true
+      },
+      "first_expected_error": "contains:'next_cursor' is a required property"
+    },
+    {
+      "case_id": "spurious_continuation",
+      "name": "spurious_continuation",
+      "schema_ref": "schemas/principal-locator.schema.json#/$defs/invite_locator_list_response_body",
+      "expect_valid": false,
+      "instance": {
+        "locators": [
+          {
+            "locator_id": "ak:invite_locator:01964137-0000-7000-8000-000000000001",
+            "issued_at": "2026-12-22T01:00:00.000Z",
+            "expires_at": "2026-12-22T01:15:00.000Z",
+            "single_use": true,
+            "state": "active"
+          }
+        ],
+        "has_more": false,
+        "next_cursor": "ak:cursor:QQ"
+      },
+      "first_expected_error": "contains:should not be valid"
+    },
+    {
+      "case_id": "reusable_cannot_be_consumed",
+      "name": "reusable_cannot_be_consumed",
+      "schema_ref": "schemas/principal-locator.schema.json#/$defs/invite_locator_list_response_body",
+      "expect_valid": false,
+      "instance": {
+        "locators": [
+          {
+            "locator_id": "ak:invite_locator:01964137-0000-7000-8000-000000000001",
+            "issued_at": "2026-12-22T01:00:00.000Z",
+            "expires_at": "2026-12-22T01:15:00.000Z",
+            "single_use": false,
+            "state": "consumed_revocable"
+          }
+        ],
+        "has_more": false
+      },
+      "first_expected_error": "contains:True was expected"
+    },
+    {
+      "case_id": "reject_token_digest",
+      "name": "reject_token_digest",
+      "schema_ref": "schemas/principal-locator.schema.json#/$defs/invite_locator_list_response_body",
+      "expect_valid": false,
+      "instance": {
+        "locators": [
+          {
+            "locator_id": "ak:invite_locator:01964137-0000-7000-8000-000000000001",
+            "issued_at": "2026-12-22T01:00:00.000Z",
+            "expires_at": "2026-12-22T01:15:00.000Z",
+            "single_use": true,
+            "state": "active",
+            "token_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "has_more": false
+      },
+      "first_expected_error": "contains:Additional properties are not allowed ('token_digest' was unexpected)"
+    },
+    {
+      "case_id": "reject_locator_token",
+      "name": "reject_locator_token",
+      "schema_ref": "schemas/principal-locator.schema.json#/$defs/invite_locator_list_response_body",
+      "expect_valid": false,
+      "instance": {
+        "locators": [
+          {
+            "locator_id": "ak:invite_locator:01964137-0000-7000-8000-000000000001",
+            "issued_at": "2026-12-22T01:00:00.000Z",
+            "expires_at": "2026-12-22T01:15:00.000Z",
+            "single_use": true,
+            "state": "active",
+            "locator_token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "has_more": false
+      },
+      "first_expected_error": "contains:Additional properties are not allowed ('locator_token' was unexpected)"
+    },
+    {
+      "case_id": "reject_locator_ref_digest",
+      "name": "reject_locator_ref_digest",
+      "schema_ref": "schemas/principal-locator.schema.json#/$defs/invite_locator_list_response_body",
+      "expect_valid": false,
+      "instance": {
+        "locators": [
+          {
+            "locator_id": "ak:invite_locator:01964137-0000-7000-8000-000000000001",
+            "issued_at": "2026-12-22T01:00:00.000Z",
+            "expires_at": "2026-12-22T01:15:00.000Z",
+            "single_use": true,
+            "state": "active",
+            "locator_ref_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ],
+        "has_more": false
+      },
+      "first_expected_error": "contains:Additional properties are not allowed ('locator_ref_digest' was unexpected)"
+    }
+  ],
+  "continuation_cases": [
+    {
+      "case_id": "revoke_boundary",
+      "after": "a",
+      "revoked": [
+        "a"
+      ],
+      "bound": [],
+      "expected": [
+        "b",
+        "c"
+      ]
+    },
+    {
+      "case_id": "bind_resolved",
+      "after": "a",
+      "revoked": [],
+      "bound": [
+        "b"
+      ],
+      "expected": [
+        "c"
+      ]
+    },
+    {
+      "case_id": "revoke_resolved",
+      "after": "a",
+      "revoked": [
+        "b"
+      ],
+      "bound": [],
+      "expected": [
+        "c"
+      ]
+    }
+  ]
+}

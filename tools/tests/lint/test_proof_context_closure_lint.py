@@ -164,9 +164,9 @@ class ProofContextClosureLintTest(unittest.TestCase):
         """A row claiming an inner family while pointing at the whole file."""
 
         def widen(document) -> None:
-            self._row(document, "ak.account_handoff_authentication_proof.v1")[
+            self._row(document, "ak.agent_session_refresh_proof.v1")[
                 "schema_ref"
-            ] = "schemas/account-operations.schema.json"
+            ] = "schemas/service-operation-dtos.schema.json"
 
         errors = self._run_with_mutations({REGISTRY: widen})
         self.assertAnyContains(errors, "tighten schema_ref to the object family it describes")

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/exact-current-state-read.schema.json",
   "title": "Arkret Exact current state Read",
-  "description": "Exact authorized Relation, moderation, Agent interaction, or Agent action request decision current read at one governing-Station cut. It is non-enumerating and binds never-written to the exact selector. For agent_action_request_decision keyed by (controller_actor_id, realm_id, request_event_id), both present and never_written are gated on caller disclosure eligibility and complete current governance tenure coverage (in-flight handoff or missing tenure coverage returns revision_unavailable rather than never_written). Includes the original issuer-only exact owned_agent capability_grant read, including ineffective and terminal rows; no never_written for grants. Also supports exact Agent/Applet Policy CAS reads by the authorized policy setter and exact Applet/Service registration CAS reads by a Realm administrator, including authoritative never_written. No enumeration or new permission. A member_join_origin selector reads only an effective current admission in a Collaboration Realm. Human account Devices only. Self or explicitly authorized, visible target only. Return present at the exact membership join revision with separately authorized attribution, never never_written. See sync/current-state section 2.3. The member_cleanup_basis selector has its own exclusive same-cut response, without stream head, current_state, attribution or never_written. Bind Realm, exact account Actor selector, current governance generation and permanently invalidated current join Commit only. Recheck cleanup eligibility and target visibility at G, including reactivated self without Realm read access. No enumeration or write authority. See sync/current-state section 2.3.",
+  "description": "Exact authorized Relation, moderation, Agent interaction, or Agent action request decision current read at one governing-Station cut. It is non-enumerating and binds never-written to the exact selector. For agent_action_request_decision keyed by (controller_actor_id, realm_id, request_event_id), both present and never_written are gated on caller disclosure eligibility and complete current governance tenure coverage (in-flight handoff or missing tenure coverage returns revision_unavailable rather than never_written). Includes the original issuer-only exact owned_agent capability_grant read, including ineffective and terminal rows; no never_written for grants. Also supports exact Agent/Applet Policy CAS reads by the authorized policy setter and exact Applet/Service registration CAS reads by a Realm administrator, including authoritative never_written. No enumeration or new permission. A member_join_origin selector reads only an effective current admission in a Collaboration Realm. Human account Devices only. Self or explicitly authorized, visible target only. Return present at the exact membership join revision with separately authorized attribution, never never_written. See sync/current-state section 2.3. The member_cleanup_basis selector has its own exclusive same-cut response, without stream head, current_state, attribution or never_written. Bind Realm, exact account Actor selector, current governance generation and permanently invalidated current join Commit only. Recheck cleanup eligibility and target visibility at G, including reactivated self without Realm read access. No enumeration or write authority. See sync/current-state section 2.3. Realm profile overrides use actor_profile_id in a visible Realm, including authoritative never_written and present with an empty fold. Preserve the assertion set and revision.",
   "oneOf": [
     {
       "$ref": "#/$defs/exact_current_state_read_request_body"
@@ -49,6 +49,9 @@
         },
         {
           "$ref": "./current-state.schema.json#/$defs/current_strand_watch/properties/selector"
+        },
+        {
+          "$ref": "./current-state.schema.json#/$defs/current_actor_profile_realm_override/properties/selector"
         },
         {
           "$ref": "./current-state.schema.json#/$defs/current_message_revision/properties/selector"
@@ -110,7 +113,25 @@
         }
       },
       "additionalProperties": false,
-      "x-arkret-name-role": "request_body"
+      "x-arkret-name-role": "request_body",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "selector": {
+                "$ref": "./current-state.schema.json#/$defs/current_actor_profile_realm_override/properties/selector"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "stream_ref": {
+                "$ref": "./stream-commit.schema.json#/$defs/realm_stream_ref"
+              }
+            }
+          }
+        }
+      ]
     },
     "exact_current_state": {
       "oneOf": [
@@ -143,6 +164,9 @@
         },
         {
           "$ref": "./current-state.schema.json#/$defs/current_strand_watch"
+        },
+        {
+          "$ref": "./current-state.schema.json#/$defs/current_actor_profile_realm_override"
         },
         {
           "$ref": "./current-state.schema.json#/$defs/current_message_revision"
@@ -531,6 +555,26 @@
               ]
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "current_state": {
+                "$ref": "./current-state.schema.json#/$defs/current_actor_profile_realm_override"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "effective_stream_head": {
+                "properties": {
+                  "stream_ref": {
+                    "$ref": "./stream-commit.schema.json#/$defs/realm_stream_ref"
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -573,6 +617,9 @@
                 },
                 {
                   "$ref": "./current-state.schema.json#/$defs/current_strand_watch/properties/selector"
+                },
+                {
+                  "$ref": "./current-state.schema.json#/$defs/current_actor_profile_realm_override/properties/selector"
                 }
               ]
             },
@@ -614,12 +661,35 @@
                     },
                     {
                       "$ref": "./current-state.schema.json#/$defs/current_strand_watch/properties/selector"
+                    },
+                    {
+                      "$ref": "./current-state.schema.json#/$defs/current_actor_profile_realm_override/properties/selector"
                     }
                   ]
                 }
               }
             }
           ]
+        },
+        {
+          "if": {
+            "properties": {
+              "selector": {
+                "$ref": "./current-state.schema.json#/$defs/current_actor_profile_realm_override/properties/selector"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "effective_stream_head": {
+                "properties": {
+                  "stream_ref": {
+                    "$ref": "./stream-commit.schema.json#/$defs/realm_stream_ref"
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     },

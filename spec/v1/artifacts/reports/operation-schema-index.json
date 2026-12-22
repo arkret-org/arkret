@@ -1264,11 +1264,29 @@
         "schema_kind": "object",
         "required": [
           "request_id",
-          "proof"
+          "proof_kind",
+          "challenge",
+          "audience_id",
+          "issuer_uri",
+          "client_id",
+          "redirect_uri",
+          "state",
+          "nonce",
+          "authorization_code",
+          "code_verifier"
         ],
         "properties": [
           "request_id",
-          "proof"
+          "proof_kind",
+          "challenge",
+          "audience_id",
+          "issuer_uri",
+          "client_id",
+          "redirect_uri",
+          "state",
+          "nonce",
+          "authorization_code",
+          "code_verifier"
         ],
         "closed": true
       },
@@ -3528,9 +3546,7 @@
           "target_commit_event_id",
           "target_epoch",
           "caller_actor_id",
-          "cursor",
-          "installation_nonce",
-          "full_manifest_digest"
+          "cursor"
         ],
         "closed": true
       },
@@ -3547,7 +3563,6 @@
           "manifest",
           "page_index",
           "records",
-          "installation",
           "next_cursor",
           "has_more",
           "endpoint_auth_bundles"
@@ -6547,6 +6562,24 @@
       }
     },
     {
+      "operation_id": "ak.self.invite_locator.read.list.v1",
+      "success_shape_kind": "typed_response",
+      "response": {
+        "schema_ref": "schemas/principal-locator.schema.json#/$defs/invite_locator_list_response_body",
+        "schema_kind": "object",
+        "required": [
+          "locators",
+          "has_more"
+        ],
+        "properties": [
+          "locators",
+          "next_cursor",
+          "has_more"
+        ],
+        "closed": true
+      }
+    },
+    {
       "operation_id": "ak.self.invite_receive_policy.resource.get.v1",
       "success_shape_kind": "typed_response",
       "response": {
@@ -7889,9 +7922,7 @@
           "target_commit_event_id",
           "target_epoch",
           "caller_actor_id",
-          "cursor",
-          "installation_nonce",
-          "full_manifest_digest"
+          "cursor"
         ],
         "closed": true
       },

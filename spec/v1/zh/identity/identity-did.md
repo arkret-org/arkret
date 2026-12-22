@@ -32,7 +32,7 @@ Arkret v1 不定义、注册或推荐任何自有 DID method。v1 主体创建�
 `role_requirements` 从 active adapter 客观属性推导的封闭 method 集。human 注册锚 method 只有
 `did:webvh`，它也是 MTI/default；`did:key` 与 `did:web` 均为 `human_principal_anchor=false`。Realm-local
 临时 pairwise actor 仍可使用 `did:key`，但该
-角色只由 exact MLS LeafNode 约束、不进入账号/PCR/设备目录。service method 集为 `did:webvh` 与
+角色只由 exact MLS LeafNode 约束、不进入账号/PCR/设备目录。非 Station service 的候选 method 集为 `did:webvh` 与
 `did:web`。未满足对应角色要求或未登记为 active adapter 的 method MUST
 `unsupported_did_method`，本地 trust policy 不得自行扩大可互操作的角色准入面。
 
@@ -134,7 +134,7 @@ did:webvh:<scid>:<host-and-path>
 
 - 它在 `did:web` 之上叠加了 `did.jsonl` 历史链 + SCID + 可选 witness 证据，提供了 **可审计的 DID 控制历史**。
 - DNS 劫持、TLS 证书失窃或域名转移在 `did:web` 上是静默的——攻击者可以替换 DID Document 而不留任何可被 verifier 检测的证据。`did:webvh` 通过 entry hash chain + controller proof + witness 让任何身份控制权变更都进入可验证账本，与 Arkret 自身 signed-event chain 范式同构。
-- 它与 Arkret 的 service DID 发现模型兼容，部署门槛仅比 `did:web` 多一份 `did.jsonl` 文件；service DID 若显式降级到 `did:web`，必须把 `history_evidence_kind="none"` / no-history trust profile 暴露给 verifier，不得伪装成默认强度。
+- 它与 Arkret 的 service DID 发现模型兼容，部署门槛仅比 `did:web` 多一份 `did.jsonl` 文件；非 Station 的 service DID 若按角色合同显式降级到 `did:web`，必须把 `history_evidence_kind="none"` / no-history trust profile 暴露给 verifier，不得伪装成默认强度。
 
 `did:web` 的当前状态只有 DNS/WebPKI 强度：WebPKI 证书认证的是 TLS endpoint，不对所服务的 DID Document body
 签名，因此 DNS/HTTPS 抓取副本、document digest、空 `method_proofs`、Account Authority 自签 receipt 或回源当前文档
@@ -154,7 +154,8 @@ did:webvh:<scid>:<host-and-path>
 | human principal | `did:webvh`（唯一、default/MTI） | 只有 `did:webvh:1.0` 声明 `registration_anchor_kind=webvh_registration`；`did:key` 与 `did:web` 均不进入 human 注册。额外 relocation/history/DID-root 能力按 adapter 属性分别启用。 |
 | 自有 Agent（`owned_agent_principal_anchor`） | `did:key`（唯一、离线自证出生锚点） | 固定归属主人原账号站 `H`（零跨站迁移）；采用内置 `did:key:1` 适配器投影 `ak:did_core:key:<multibase>`，在 `ak.realm.create(purpose="agent_control")` 携带 `birth_anchor_assertion` 离线自证，禁止自有 Agent 提交 `did:webvh` 或 `ak.identity.resolution.update`。运行端签名方法仅以此 DID 为身份基址，片段和公钥按[运行端授权](./key-management.md)核验，不属于出生锚自证方法。 |
 | 组织 DID | `did:webvh` | v1 core MUST-support；治理 / 合规部署强制可验证 history chain。 |
-| Service DID | `did:webvh` SHOULD / default；`did:web` MAY 显式声明 no-history profile | 服务发现虽依赖域名和 HTTPS endpoint，但 service DID 同样签发协议交易、describe、HTTP Message Signature 与 delegation；默认需要可审计历史。低风险或外部互通服务 MAY 使用 `did:web`，但 MUST 在 ServiceDescribe / resolver evidence 中声明无历史信任强度。 |
+| Station 服务 DID | 仅 `did:webvh:1.0` | `ak.profile.station.v1` 的注册、接纳及历史授权核验必须满足 `role_requirements.station`，禁止降级为无历史的 `did:web`。服务身份托管方与冻结证据保管方须在各自证据保留期内保存从创世到目标版本的连续 `did.jsonl` 与全部适用的 `did-witness.json`。轮钥后仍按原时点验证；仅有当前文档、历史链断裂或缺必要见证均不得认定历史授权。 |
+| 其他 Service DID（仅限角色合同允许的方法） | `did:webvh` SHOULD / default；`did:web` MAY 显式声明 no-history profile | 服务发现虽依赖域名和 HTTPS endpoint，但 service DID 同样签发协议交易、describe、HTTP Message Signature 与 delegation；默认需要可审计历史。低风险或外部互通服务 MAY 使用 `did:web`，但 MUST 在 ServiceDescribe / resolver evidence 中声明无历史信任强度。 |
 | 钱包、AT Protocol 或其它 interop identity | interop extension 自有 method | 可以作为外部 claim/bridge identity，但不进入 v1 principal 创建 allowlist；需要 Arkret principal 时必须另建 `did:webvh` principal 并走显式业务绑定。 |
 | 高安全或隔离部署 | `did:webvh` | sovereign / enclave / 内网部署可以收紧 resolver trust roots 与 witness 集合，不得本地扩展长期 principal method allowlist。 |
 
@@ -166,7 +167,8 @@ did:webvh:<scid>:<host-and-path>
 flowchart TB
     Q1{"DID 用途？"}
 
-    Q1 -- "service endpoint<br/>(Station / Policy / Media)" --> SVC["did:webvh<br/>(v1 core 默认 service method)<br/>did:web 仅显式 no-history profile"]
+    Q1 -- "Station" --> STATION["仅 did:webvh:1.0"]
+    Q1 -- "非 Station service endpoint<br/>(Policy / Media)" --> SVC["did:webvh<br/>(v1 core 默认 service method)<br/>did:web 仅显式 no-history profile"]
 
     Q1 -- "human principal" --> PRINCIPAL["did:webvh 唯一 / default / MTI<br/>did:key、did:web 不可作 human anchor"]
 
@@ -572,7 +574,8 @@ Resolver policy MUST 至少定义：
         "human_did_root_recovery",
         "human_relocatable",
         "ongoing_did_governance",
-        "service"
+        "service",
+        "station"
       ],
       "history_chain_required": true,
       "require_witness": "required",
@@ -596,7 +599,7 @@ Resolver policy MUST 至少定义：
   }
 }
 ```
-上面三条 `role` 都不是自由文本：`did:webvh` 满足全部五个 `role_requirements`；
+上面三条 `role` 都不是自由文本：`did:webvh` 满足包括 `station` 在内的全部六个 `role_requirements`；
 `did:web` 只满足 `service`（`native_history_supported=false` 命中该角色的 conditional，要求
 `history_evidence_kind="none"`，adapter 正好如此）；`did:key` 的
 `network_resolved_document=false`，因此它连 `service` 都不满足，`role` 是**空数组**。

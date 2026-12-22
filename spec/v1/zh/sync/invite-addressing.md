@@ -81,10 +81,20 @@ locator 只能由 subject 当前 Station 的认证 self surface 管理；客户�
 
 | operation | HTTP binding | 语义 |
 | --- | --- | --- |
+| `ak.self.invite_locator.read.list.v1` | `GET /_arkret/self/invite-locators` | 分页读取本人仍可管理的元数据。可选 query 为 `cursor` 和 `limit`（1 至 64，默认 32）。 |
 | `ak.self.invite_locator.command.issue.v1` | `POST /_arkret/self/invite-locators` | 为 session actor 发行新 locator。要求 `Idempotency-Key`。body 可含 `replaces_locator_id`、 `ttl_ms`（默认 900000，范围 60000..3600000）、`single_use`（默认 false）与可选 `display_hint`。`account_id` 与当前 `service_resolution` 均由服务端从认证 session、本机 service identity 和已验证 route record 推导，MUST NOT 由客户端提交。 |
 | `ak.self.invite_locator.command.revoke.v1` | `POST /_arkret/self/invite-locators/revoke` | 撤销属于 session actor 的 locator；对同一已撤销 locator 的重复请求是 idempotent success。已解析但尚未绑定投递意图的一次码仍可撤销，撤销与首次绑定必须串行。不存在、不属于 actor 或已绑定投递意图的一次码返回 `not_found`。 |
 
-issue 的成功响应是 `principal-locator.schema.json#/$defs/invite_locator_issue_response_body`，其中 `locator_token` 是以 CSPRNG 生成、至少含 192 bit 熵且每个意图只签发一次的 bearer secret；响应 MUST 携带 `Cache-Control: private, no-store`，服务端 MUST NOT 持久化 raw token，任何中间层也不得缓存响应体。revoke 成功响应是 `#/$defs/invite_locator_revoke_response_body`；同一 AccountId 对已撤销 locator 的重试 MUST 返回首次撤销记录的原始 `revoked_at`，不得用重试时刻改写它。这些 self operation 使用普通 session + PoP 写认证；locator 归属绑定 principal account，而不是某个 device/session，因此同一 AccountId 的其它有效 session MAY 轮换或撤销它。
+**本人可管理列表（`ak.vector.invite.locator_list.v1`）。** `ak.self.invite_locator.read.list.v1` 只接受有效的本人会话及持钥证明，主体限定为会话的完整 AccountId。不得通过委托、跨账号同一 principal 或客户端指定账号扩大权限。每次读取在同一事务切面检查归属、过期、撤销、消费及首次投递绑定。已撤销或 `expires_at <= now` 的记录不返回。仅有两种状态。
+
+- `active` 要求尚未消费，与 issue 的 16 槽配额共用判定条件。多次码成功解析后仍属此类。
+- `consumed_revocable` 仅限已消费但未绑定投递意图的一次码。它已释放签发槽位，只能撤销，不能再次解析或轮换。首次绑定成功即退出列表。读取不保留撤销权，写入时按 §7 与绑定操作串行重核。
+
+响应按 [列表结构](../../artifacts/schemas/principal-locator.schema.json) 返回 `locators`、可选 `next_cursor` 与 `has_more`。条目只含 `locator_id`、`issued_at`、`expires_at`、`single_use`、`state` 及可选 `display_hint`，禁止返回 token、其摘要或投递材料。响应使用 `Cache-Control: private, no-store`，读取不得消费、绑定、续期或撤销。
+
+按截止时刻、再按 locator_id 无符号 UTF-8 字节升序。续页使用 [列表游标](./api-conventions.md) 的 stream 类型，绑定完整账号、设备、签发会话、操作、过滤摘要及上页末项的两项排序值。仅当本次切面仍有后项时 `has_more=true` 并返回非空下一页游标。每页实时重核，只读取严格大于边界的记录，即使边界项已删除也不回退或按偏移跳项。插入边界之前的记录须刷新首页发现。不得将跨页合计用作剩余配额。
+
+issue 的成功响应是 `principal-locator.schema.json#/$defs/invite_locator_issue_response_body`，其中 `locator_token` 是以 CSPRNG 生成、至少含 192 bit 熵且每个意图只签发一次的 bearer secret；响应 MUST 携带 `Cache-Control: private, no-store`，服务端 MUST NOT 持久化 raw token，任何中间层也不得缓存响应体。revoke 成功响应是 `#/$defs/invite_locator_revoke_response_body`；同一 AccountId 对已撤销 locator 的重试 MUST 返回首次撤销记录的原始 `revoked_at`，不得用重试时刻改写它。issue 与 revoke 使用普通 session + PoP 写认证；locator 归属绑定 principal account，而不是某个 device/session，因此同一 AccountId 的其它有效 session MAY 轮换或撤销它。
 
 服务端 durable locator record MUST 至少保存：`locator_id`、`token_digest`（唯一索引）、`account_id`、`service_resolution`、`issued_at`、`expires_at`、`single_use`、`display_hint?`、`revoked_at?`、`consumed_at?`。`token_digest` MUST 使用 `sha256:<lowercase_hex>`，raw token MUST NOT 出现在数据库、audit log、analytics、crash report 或 durable event。resolve 成功时，返回的签名 `principal_locator.locator_ref_digest` MUST 精确等于该 record 的 `token_digest`，且 `account_id`、`service_resolution`、有效期与 `display_hint?` 必须从同一 record 派生，不得信任 resolve 调用方输入这些字段。每个 exact AccountId 同时 active locator 的 v1 上限为 16；达到上限时 issue MUST fail closed（`rate_limited` 或 `failed_precondition`），不得隐式撤销调用方未指定的 locator。
 

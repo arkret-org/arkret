@@ -61,7 +61,10 @@ class WireBoundaries(unittest.TestCase):
         rows = load("registry/capability-action-registry.json")["actions"]
         allowed = self.validator("capability-grant.schema.json#/properties/actions")
         endpoints = set(self.ops).intersection(row["action"] for row in rows)
-        self.assertEqual(len(endpoints), 13)
+        self.assertEqual(len(endpoints), 14)
+        locator = "ak.self.invite_locator.read.list.v1"
+        self.assertIn(locator, endpoints)
+        self.assertTrue(next(row for row in rows if row["action"] == locator)["subject_only"])
         self.assertFalse(allowed.is_valid(["ak.member.compensate.leave"]))
         for row in rows:
             if row["action"] in endpoints or row.get("subject_only") or row.get("root_control_only"):

@@ -412,12 +412,12 @@
         "service_resolutions": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 4,
+          "maxItems": 3,
           "uniqueItems": true,
           "items": {
             "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
           },
-          "description": "First-use ordered unique (service_id, version_id) entries. For Direct founding, index by the four ordered Device proofs and verify against the frozen request dictionary. Other forwards expand backup then producer references before digesting."
+          "description": "First-use ordered unique (service_id, version_id) entries. Direct Device founding requires exactly one entry referenced at index zero. Verify against the frozen request dictionary. Other forwards expand backup then producer references before digesting."
         },
         "endpoint_auth_bundles": {
           "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary"
@@ -965,7 +965,7 @@
                 "properties": {
                   "direct_conversation_founding_forward": {
                     "required": [
-                      "producer_device_evidences"
+                      "producer_device_evidence"
                     ]
                   }
                 }
@@ -987,16 +987,14 @@
         },
         {
           "if": {
-            "not": {
-              "required": [
-                "direct_conversation_founding_forward"
-              ]
-            }
+            "required": [
+              "direct_conversation_founding_forward"
+            ]
           },
           "then": {
             "properties": {
               "service_resolutions": {
-                "maxItems": 3
+                "maxItems": 1
               }
             }
           }
@@ -1795,9 +1793,89 @@
       "x-arkret-name-role": "terminal_outcome",
       "x-arkret-outcome-scope": "ordinary_realm_bootstrap_acceptance"
     },
+    "founding_unit_device_authorization": {
+      "description": "One pre-admission authorization for exactly four ordered Direct founding Events covered by the origin HTTP signature and Content-Digest. Each ID MUST equal the corresponding original Event ID.",
+      "type": "object",
+      "required": [
+        "event_ids",
+        "verification_method",
+        "destination_service_id",
+        "forward_body_digest",
+        "authorization_ref",
+        "revision",
+        "governance_generation",
+        "accepted_at"
+      ],
+      "properties": {
+        "event_ids": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "./common-ids.schema.json#/$defs/event_id"
+          }
+        },
+        "verification_method": {
+          "$ref": "./common-ids.schema.json#/$defs/did_url"
+        },
+        "destination_service_id": {
+          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+        },
+        "forward_body_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+        },
+        "authorization_ref": {
+          "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
+        },
+        "revision": {
+          "$ref": "./current-state.schema.json#/$defs/revision"
+        },
+        "governance_generation": {
+          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "accepted_at": {
+          "$ref": "./time.schema.json#/$defs/timestamp"
+        }
+      },
+      "additionalProperties": false
+    },
+    "founding_unit_device_evidence": {
+      "description": "A single Device, authorization version and service resolution for the complete founding unit.",
+      "type": "object",
+      "required": [
+        "endpoint_liveness_attestation",
+        "service_resolution_index",
+        "founding_unit_device_authorization"
+      ],
+      "properties": {
+        "endpoint_liveness_attestation": {
+          "allOf": [
+            {
+              "$ref": "./keys-operations.schema.json#/$defs/endpoint_liveness_attestation"
+            },
+            {
+              "not": {
+                "required": [
+                  "owner_transfer_acceptance_intent_digest"
+                ]
+              }
+            }
+          ]
+        },
+        "service_resolution_index": {
+          "type": "integer",
+          "const": 0
+        },
+        "founding_unit_device_authorization": {
+          "$ref": "#/$defs/founding_unit_device_authorization"
+        }
+      },
+      "additionalProperties": false
+    },
     "direct_conversation_founding_forward": {
       "type": "object",
-      "description": "A single ordered four-Event first admission at G_0. For Device producers, remove only /direct_conversation_founding_forward/producer_device_evidences from the complete request when computing forward_body_digest. For Agent producers, verify all four original signatures under the same Agent and method.",
+      "description": "A single ordered four-Event first admission at G_0. For Device producers, remove only /direct_conversation_founding_forward/producer_device_evidence from the complete request when computing forward_body_digest. For Agent producers, verify all four original signatures under the same Agent and method.",
       "required": [
         "unit",
         "founding_authority_evidence"
@@ -1809,15 +1887,8 @@
         "founding_authority_evidence": {
           "$ref": "./service-operation-dtos.schema.json#/$defs/DirectConversationFoundingAuthorityEvidence"
         },
-        "producer_device_evidences": {
-          "type": "array",
-          "minItems": 4,
-          "maxItems": 4,
-          "uniqueItems": true,
-          "items": {
-            "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence"
-          },
-          "description": "Proof i binds unit.events[i].event, its actual method, authorization and time, the same forward_body_digest and destination G_0."
+        "producer_device_evidence": {
+          "$ref": "#/$defs/founding_unit_device_evidence"
         },
         "producer_agent_evidence": {
           "$ref": "./agent-authority-evidence.schema.json#/$defs/agent_producer_evidence"
@@ -1826,7 +1897,7 @@
       "oneOf": [
         {
           "required": [
-            "producer_device_evidences"
+            "producer_device_evidence"
           ],
           "not": {
             "required": [
@@ -1840,7 +1911,7 @@
           ],
           "not": {
             "required": [
-              "producer_device_evidences"
+              "producer_device_evidence"
             ]
           }
         }

@@ -373,10 +373,11 @@
       "operation_id": "ak.gate.account.authentication_handoff.exchange.create.v1",
       "http_alias": "POST /_arkret/gate/account/authentication-handoffs",
       "operation_specific": [
+        "signature_invalid",
         "proof_invalid",
         "duplicate_conflict"
       ],
-      "description": "OIDC code exchange for a DPoP-bound account_handoff_grant. proof_invalid covers issuer/discovery/state/nonce/redirect_uri/PKCE/body-holder/DPoP binding failures; duplicate_conflict covers reuse of request_id with different canonical request bytes. A live lease owned by another holder is a typed identity_creation_busy outcome, not an error reply.",
+      "description": "OIDC code exchange for a DPoP-bound account_handoff_grant. proof_invalid covers issuer/discovery/state/nonce/redirect_uri/PKCE/DPoP binding failures. Missing or mismatched canonical_request_digest in submitted DPoP requires HTTP 401 signature_invalid with reason_code proof_invalid before challenge consumption or code exchange; duplicate_conflict covers reuse of request_id with different canonical request bytes. A live lease owned by another holder is a typed identity_creation_busy outcome, not an error reply.",
       "codes": []
     },
     {
@@ -1685,7 +1686,18 @@
       "operation_specific": [
         "not_found"
       ],
-      "description": "Repeated revocation by the same principal is idempotent; unknown, consumed, or cross-principal locator ids return not_found.",
+      "description": "Idempotently revoke a locator owned by the authenticated account. Resolved single-use locators remain revocable until first delivery binding. Unknown, foreign or already bound single-use locators return not_found.",
+      "codes": []
+    },
+    {
+      "operation_id": "ak.self.invite_locator.read.list.v1",
+      "http_alias": "GET /_arkret/self/invite-locators",
+      "operation_specific": [
+        "cursor_expired",
+        "cursor_integrity_invalid",
+        "cursor_invalid"
+      ],
+      "description": "List only active and consumed_revocable locators for the exact authenticated AccountId. Recheck eligibility at each page. Continue strictly after (expires_at, locator_id) in ascending order. Never return a token, digest or recipient. Read only, no consumption or revocation.",
       "codes": []
     },
     {
