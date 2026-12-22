@@ -330,3 +330,7 @@ Applet Realm 主体的私有材料使用 `ak.schema.realm_actor_material.v1`（s
 `ak.schema.content_encryption_context.v1`引用content-encryption.schema.json的封闭content_context，供重建KDF和密钥承诺使用。
 
 `ciphertext_dispatch` 逐项绑定外层密文位点与解密后验证规则。服务端检查外层类型和加密策略，持钥端按指定媒体类型和内层 Schema 验证明文。`text/plain` 严格解码 UTF-8，不拆 JSON 引号。账户私密值按账户键登记选择解密后 Schema。
+
+### 实例作用域与保护状态
+
+只按可信操作和所属 Schema 选择实例。封闭成员由类型检查，开放扩展只执行该位置的保留与安全规则。自由文本、密文字节及外部载荷不作专名扫描。HTTP 根检查仅用于 Arkret 结构化响应。解密方须认证后按 `ciphertext_dispatch` 校验原作用域和明文类型。消息绑定的位置例外不授权共享 Realm，私人 Sidecar 必须另验签名、归属及 MLS 状态。Strand 的补丁路径、替换值及解密后的 metadata 同样不得携带 `sidecar_exchange_binding`。接收端拒绝使用违规明文不撤销已提交的外层密文。

@@ -549,7 +549,7 @@
           "owner_kind": "event_kind",
           "owner": "ak.strand.stage.set",
           "schema_enforced": false,
-          "description": "Reducer overwrites it with the triggering stage event's created_at and ignores any wire value."
+          "description": "Reject actor input. Derive from event created_at on first setting or a changed stage only."
         },
         {
           "path": "synthesis_revision",

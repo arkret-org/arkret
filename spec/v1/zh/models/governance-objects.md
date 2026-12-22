@@ -65,7 +65,7 @@ Realm 通过 `schema_refs` 字段引用启用的 schema 集合。
 
 Schema 引用的写入路径：
 
-- Realm create：通过 `ak.realm.create.payload.object.schema_refs` 设置初值。
+- Realm create：创世不携带 `schema_refs`，未写时只投影核心单项，见 [Realm](./realm-and-space.md)。
 - Realm update：通过 `ak.realm.schema` state event 更新引用集合。
 
 

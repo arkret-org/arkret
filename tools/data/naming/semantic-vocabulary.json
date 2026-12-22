@@ -183,7 +183,6 @@
     "allowed_to_container_refs",
     "allowed_tracks",
     "allowed_write_fields",
-    "declared_organization_hint_ids",
     "denied_account_ids",
     "denied_actions",
     "denied_actor_ids",
@@ -413,6 +412,12 @@
       "grant-constraint.schema.json#/properties/allowed_managed_actor_roles"
     ],
     "allowed_modes": [
+      "event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload/properties/value/allOf/1/if/anyOf/1/properties/allowed_modes",
+      "event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload/properties/value/allOf/2/then/properties/allowed_modes",
+      "event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload/properties/value/allOf/3/then/properties/allowed_modes",
+      "event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload/properties/value/allOf/4/then/properties/allowed_modes",
+      "event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload/properties/value/allOf/5/then/properties/allowed_modes",
+      "event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload/properties/value/allOf/6/then/properties/allowed_modes",
       "event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload/properties/value/properties/allowed_modes"
     ],
     "allowed_object_kinds": [
@@ -583,9 +588,6 @@
     ],
     "cut_revision": [
       "account-subscribe-frame.schema.json#/$defs/realm_detail_baseline/properties/cut_revision"
-    ],
-    "declared_organization_hint_ids": [
-      "realm-organization-operations.schema.json#/$defs/realm_organization_relationship_page/properties/declared_organization_hint_ids"
     ],
     "delegation_depth": [
       "endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_certificate/properties/delegation_depth"

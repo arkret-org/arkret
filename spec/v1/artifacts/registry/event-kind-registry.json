@@ -5147,7 +5147,7 @@
             }
           },
           "value_schema_ref": "schemas/event-payload.schema.json#/$defs/realm_asset_privacy_policy_payload/properties/value",
-          "notes": "crypto-media/media-and-blob.md section 6 names the family and says this kind is its own sole carrier rather than a policy_bundle component. The same section treats an omitted direct_download_allowed as false, which is a read-side default and MUST NOT be materialized by the projection."
+          "notes": "crypto-media/media-and-blob.md section 6 names the family and says this kind is its own sole carrier rather than a policy_bundle component. The same section treats an omitted direct_download_allowed or routing_unlinkability_required as false, which is a read-side default and MUST NOT be materialized by the projection."
         }
       ],
       "id_source": "not_an_object_id",

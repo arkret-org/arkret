@@ -728,6 +728,16 @@
               "attendees"
             ],
             "$comment": "flat calendar schedule field is not v1 wire; the canonical path is metadata.fields.calendar.attendees"
+          },
+          {
+            "required": [
+              "stage_explanation"
+            ]
+          },
+          {
+            "required": [
+              "stage_comment"
+            ]
           }
         ]
       },

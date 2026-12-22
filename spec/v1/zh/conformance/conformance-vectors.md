@@ -753,6 +753,8 @@ HTTP／PG 验收须由工程执行，不以 fixture 存在或规范门禁通过�
 
 `ak.vector.blob.presign_revocation_at_delivery.v1` MUST 测试同一有效链接在正常重复 GET／HEAD／Range、签发后适用状态变化、请求开始后到交付前撤销及权威不可确认时的结果。覆盖 redaction、读取封禁、覆盖实际副本的 legal hold、已确认硬擦除、回执范围和结果、滞后索引及链接最后可接受时刻的 nonce 撤销。拒绝必须与缺失 Blob 同形且不披露对象响应头，HEAD 始终无正文。用例定义见 [privacy-security-fixture.json](../../artifacts/fixtures/privacy-security-fixture.json)，实际交付和并发时序由实现合规测试执行。
 
+`ak.vector.blob.presign_revocation_at_delivery.v1` 的 issuance 固定其余检查通过，分别验证可见性、签发资格和权威可用性。签发后以有效整值写入关闭直连或启用路由义务，再对相同有效令牌执行 GET、HEAD、Range 和重试，均不得泄露对象信息。
+
 `ak.vector.blob.direct_download.v1` MUST 验证 Station 直接交付 GET `200`、Range `206` 含 `Content-Range`、HEAD 无正文、隐藏与缺失同形及内容摘要不匹配拒收。向客户端注入意外的 3xx 或 `Location` 时，须验证原生与浏览器消费者均未发起第二跳。`ak.vector.api.http_error_projection.v1` 同时检查这些响应分支在 OpenAPI 中的投影。
 
 ## Applet 配置与 Realm 主体

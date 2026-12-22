@@ -7491,7 +7491,7 @@
             }
           },
           "403": {
-            "description": "`capability_denied` — caller lacks `ak.self.blob.command.presign.v1` for this\nblob or this purpose; or the grant's TTL constraint forbids the\nrequested `max_age_ms`; or the target is a routing-unlinkable\nRealm-owned blob for which bearer presign is forbidden by\nmedia-and-blob.md §5.4.4.1.\n",
+            "description": "`capability_denied` — caller lacks `ak.self.blob.command.presign.v1` for this\nblob or this purpose; or the grant's TTL constraint forbids the\nrequested `max_age_ms`; or the target is a routing-unlinkable\nRealm-owned blob for which bearer presign is forbidden by\nmedia-and-blob.md §5.4.4.1.\nFor a visible target after signing authorization, return the routing_unlinkability_presign_forbidden or direct_download_disallowed_presign_forbidden reason_code per media-and-blob section 5.4.4.1.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -7502,6 +7502,16 @@
           },
           "404": {
             "description": "`not_found` — blob does not exist or is not visible to the\ncaller. MUST NOT differentiate between non-existence and lack of\nvisibility.\n",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "openapi_reference": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "`service_unavailable` when an upstream authority is unavailable after visibility and signing permission are confirmed.",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -11368,7 +11378,7 @@
     {
       "operation_id": "ak.self.realm_organization.read.list.v1",
       "http": "GET /_arkret/self/realms/{realm_id}/organizations",
-      "notes": "Returns the projected ak.realm.organization relationship statements for the Realm (active / revoked / expired, latest-per-(organization_id, relationship)) plus declared owning_organization_ids hints with no verified statement. The caller must be authorized to read the Realm. A relationship is only verified when lifecycle_phase=verified_active; declared_organization_hint_ids are unverified claims and MUST NOT be rendered as official / governed / endorsed.",
+      "notes": "Latest accepted statement per organization and relationship at a frozen read cut and evaluation time. Recheck Realm read authority on every page.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "response_schema_ref": "schemas/realm-organization-operations.schema.json#/$defs/realm_organization_relationship_page",
@@ -11417,9 +11427,19 @@
                 "operation_schema": "response"
               }
             }
+          },
+          "404": {
+            "description": "`not_found` for unknown or inaccessible Realm.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "openapi_reference": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         },
-        "description": "Lists accepted Organization relationships and declared hints by Organization ID and relationship or hint."
+        "description": "Order by organization ID then relationship as unsigned UTF-8 byte strings. Unknown or inaccessible Realm returns 404."
       },
       "collection_contract": {
         "pagination_mode": "bounded_snapshot",

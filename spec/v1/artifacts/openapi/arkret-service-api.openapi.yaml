@@ -12128,7 +12128,8 @@ paths:
 
             media-and-blob.md §5.4.4.1.
 
-            '
+            For a visible target after signing authorization, return the routing_unlinkability_presign_forbidden
+            or direct_download_disallowed_presign_forbidden reason_code per media-and-blob section 5.4.4.1.'
           content:
             application/problem+json:
               schema:
@@ -12145,6 +12146,16 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+        '503':
+          description: '`service_unavailable` when an upstream authority is unavailable after visibility and signing
+            permission are confirmed.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
         '400':
           description: Possible registered errors include blob_presign_invalid, json_invalid, param_invalid, param_missing.
           content:
@@ -12205,15 +12216,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-        '503':
-          description: Possible registered errors include service_unavailable, temporarily_unavailable.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-          headers:
-            Retry-After:
-              $ref: '#/components/headers/RetryAfter'
   /_arkret/self/blobs/upload:
     post:
       operationId: ak.self.blob.command.upload.v1
@@ -18482,6 +18484,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RealmOrganizationRelationshipPage'
+        '404':
+          description: '`not_found` for unknown or inaccessible Realm.'
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
         '400':
           description: Possible registered errors include cursor_integrity_invalid, cursor_invalid, param_invalid,
             param_missing, query_invalid.
@@ -18534,8 +18542,8 @@ paths:
           headers:
             Retry-After:
               $ref: '#/components/headers/RetryAfter'
-      description: Lists accepted Organization relationships and declared hints by Organization ID and relationship
-        or hint.
+      description: Order by organization ID then relationship as unsigned UTF-8 byte strings. Unknown or inaccessible
+        Realm returns 404.
   /_arkret/self/realms/{realm_id}/spaces:
     get:
       operationId: ak.self.space.read.list.v1

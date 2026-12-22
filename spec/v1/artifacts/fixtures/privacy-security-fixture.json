@@ -205,6 +205,20 @@
         {
           "name": "nonce_revoked_at_last_acceptable_ttl_instant",
           "status": "deny"
+        },
+        {
+          "name": "realm_permission_removed_after_issue",
+          "status": "deny",
+          "audit_reason": "direct_download_disallowed_presign_forbidden"
+        },
+        {
+          "name": "realm_routing_privacy_required_after_issue",
+          "status": "deny",
+          "audit_reason": "routing_unlinkability_presign_forbidden"
+        },
+        {
+          "name": "realm_policy_unconfirmed_after_issue",
+          "status": "deny"
         }
       ],
       "expected": {
@@ -229,6 +243,44 @@
         "Run each case through GET, HEAD and a valid Range GET with an unexpired or still acceptable signed envelope.",
         "The confirmed-current clear case allows repeated reads of the same envelope; a subsequent Range rechecks state after the preceding read.",
         "For each applicable deny state other than nonce-only revocation, fresh issuance is denied as well."
+      ],
+      "issuance": [
+        {
+          "name": "realm_direct_permitted",
+          "status": 200
+        },
+        {
+          "name": "realm_policy_absent",
+          "status": 403,
+          "reason_code": "direct_download_disallowed_presign_forbidden"
+        },
+        {
+          "name": "realm_permission_omitted",
+          "status": 403,
+          "reason_code": "direct_download_disallowed_presign_forbidden"
+        },
+        {
+          "name": "realm_permission_false",
+          "status": 403,
+          "reason_code": "direct_download_disallowed_presign_forbidden"
+        },
+        {
+          "name": "realm_routing_required",
+          "status": 403,
+          "reason_code": "routing_unlinkability_presign_forbidden"
+        },
+        {
+          "name": "object_hidden",
+          "status": 404
+        },
+        {
+          "name": "authority_offline_after_visibility",
+          "status": 503
+        },
+        {
+          "name": "global_explicitly_permitted",
+          "status": 200
+        }
       ]
     },
     {

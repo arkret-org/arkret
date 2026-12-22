@@ -106,8 +106,8 @@ Schema id: `ak.schema.realm.v1`
 | `summary` | no | `string` | SHOULD <= 2048 chars。 | 简短说明。 |
 | `security_class` | no | `enum(standard, high_assurance)` | 默认 `standard`。`high_assurance` MUST 满足 `federation_policy ∈ {closed, restricted, quarantine}`。 | 安全等级标签。 |
 | `trust_domain` | yes | `id:trust_domain` | create-locked；必须匹配部署 `ServiceDescribe.trust_domain` 与 Realm receive context。 | 跨 deployment replay boundary。 |
-| `owning_organization_ids` | no | `array<did_core_id>` | 每项是 Organization Principal 的稳定身份；仅是 create/update 中的声明或投影，已验证归属必须有 active `ak.realm.organization`。 | 官方或治理组织。 |
-| `schema_refs` | yes | `array<string>` | reducer 初始化；MUST 始终包含核心 schema `ak.schema.realm.v1`，其余成员只允许已注册 `ak.schema.*.vN`。 | 当前激活 schema 集合；唯一作者入口是 `ak.realm.schema` 的完整替换。**不承载结构角色**，也不是通用 conformance / policy profile 激活面。 |
+| `owning_organization_ids` | no | `array<did_core_id>` | 只读，派生自当前有效 owner，空集省略。 | 不授予权限或徽章。 |
+| `schema_refs` | yes | `array<string>` | 完整依据证明未写时投影核心单项；MUST 始终包含核心 schema `ak.schema.realm.v1`，其余成员只允许已注册 `ak.schema.*.vN`。 | 当前激活 schema 集合；唯一作者入口是 `ak.realm.schema` 的完整替换。**不承载结构角色**，也不是通用 conformance / policy profile 激活面。 |
 | `fields` | no | object | 遵循 schema_refs | 扩展业务字段。 |
 | `policy_id` | no | `id:policy` | reducer 派生。 | 当前 Realm access policy 引用。 |
 | `preview_policy_id` | no | `id:policy` | reducer 派生或投影字段；canonical 写入路径为 `ak.realm.preview_policy`。 | 加入前 / token-scoped preview 的 policy 引用或摘要。 |
@@ -135,7 +135,7 @@ Schema id: `ak.schema.realm.v1`
 | --- | --- |
 | `trust_domain`、`security_class`、`governance_station_id`、`initial_join_rule`、`initial_history_access`、`initial_encryption_backup_policy`、`initial_discoverability` | `ak.realm.create` 的 closed `ak.schema.realm_genesis.v1` object；这些 generation-0 identity、authority 与初始策略坐标进入 Realm ID preimage。 |
 | 顶层只读 `purpose` | `ak.realm.create` 的 closed genesis `purpose`；reducer 逐值复制五值枚举，无独立作者入口；`fields.purpose` 与 `fields.collaboration_role` 禁止出现。 |
-| `schema_refs` | genesis reducer 初始化核心 schema；后续唯一作者入口是 `ak.realm.schema` → `realm_schema` 的完整替换。 |
+| `schema_refs` | 创世不写该族。未写时投影核心单项，唯一写者 `ak.realm.schema` 完整替换。 |
 | `title`、`summary`、`avatar_blob_ref` | `ak.realm.profile` → `realm_profile`。 |
 | `default_discoverability` | `ak.realm.discovery`。 |
 | `default_join_rule` | `ak.realm.join_rule`。 |
@@ -149,13 +149,13 @@ Schema id: `ak.schema.realm.v1`
 | lifecycle、其它已有专用 facet | 对应 registered event/current state。 |
 | `id`、`created_by`、`created_at`、`updated_by`、`updated_at` 与其它 query-only 字段 | 分别由 Realm identity、signed envelope 与 reducer history 派生，不由 producer 在 Realm object 中重复写入。 |
 
-**结构角色只由签名 genesis `purpose` 决定（normative）**：Realm 类别的唯一 authority 是已验证的 closed `ak.schema.realm_genesis.v1` 的 `purpose`（见 [§2.5](#25-akrealmcreate-reducer-bootstrapnormative)）。`schema_refs` **MUST NOT** 承载结构角色 profile；两条写入路径（genesis 与 `ak.realm.schema`）的接受面因此完全对称，都只接受已注册 `ak.schema.*.vN`。receiver MUST NOT 从 `schema_refs`、`fields`、私有 active-profile 集合、`ServiceDescribe` 或任何可编辑投影反推 Realm 类别；判定前 MUST 先验证 genesis 及其接受记录。
+**结构角色只由签名 genesis `purpose` 决定（normative）**：Realm 类别的唯一 authority 是已验证的 closed `ak.schema.realm_genesis.v1` 的 `purpose`（见 [§2.5](#25-akrealmcreate-reducer-bootstrapnormative)）。`schema_refs` **MUST NOT** 承载结构角色 profile。创世载荷不得含 `schema_refs`。receiver MUST NOT 从 `schema_refs`、`fields`、私有 active-profile 集合、`ServiceDescribe` 或任何可编辑投影反推 Realm 类别；判定前 MUST 先验证 genesis 及其接受记录。
 
 genesis `purpose` 确定性投影到物化 `Realm` 的顶层只读 `purpose`（五值逐字相等：`collaboration`、`direct_conversation`、`principal_control`、`agent_control`、`sidecar`）。普通协作也显式输出。`fields.purpose` 与 `fields.collaboration_role` 禁止出现（含 `null`、等值与冲突值），也不得通过扩展、profile 或 policy bundle 注入。
 
-**核心 schema 与激活集合（normative）**：materialized Realm 的 `schema_refs` 必填，由 genesis reducer 初始化为唯一已注册核心 schema `["ak.schema.realm.v1"]`。不存在 `ak.realm.schema` facet 时，有效集合就是该核心 schema，**不得为未注册 schema 发明默认值**。`ak.realm.schema.payload.schema_refs` 是后续激活集合的唯一作者入口，采用**完整替换**语义：每次更新 MUST 显式包含核心 schema，其它成员 MUST 是已注册 `ak.schema.*.vN`；未知 / 未注册 id 与缺核心 schema 均 fail closed。materialized `schema_refs` MUST 与当前 accepted `realm_schema` 集合精确一致，不存在 genesis 集合与 facet 集合的不透明 union。
+**核心 schema 与激活集合（normative）**：物化 Realm 的 `schema_refs` 必填。`ak.realm.create` 不写 `realm_schema`，不产生该族 revision 或快照行。已证明从未写入时只投影 `["ak.schema.realm.v1"]`。唯一写者 `ak.realm.schema` 的 `payload.schema_refs` 完整替换，按接纳顺序投影，不排序或合并。首次显式写核心单项仍产生真实状态行。两处引用 `realm.schema.json#/$defs/realm_schema_refs`。接纳方在结构、唯一性、核心成员与词法校验后逐项核验 schema registry 的 active 成员，遗漏核心或未注册均以 `schema_violation` 拒绝，零写入。`ak.schema.define` 不自动改变协议注册表或激活集合。
 
-接收方 MUST 验证 genesis 和 schema 更新声明的每个 Schema 标识符。客户端从本地投影恢复 Realm 时，MUST 核验治理 genesis 及当前有效 Schema 集合。验证失败或依据不足时，MUST 停止提交 Event、MLS Commit 和应用密文，直至验证成功。
+客户端恢复时 MUST 核验治理 genesis 及有效集合。由创世连续重放至当前流头，或验证当前治理方的 `full_recovery` 完整基线并连续应用尾部。可安装基线 MUST 完整覆盖该 Realm 的 `realm_schema`，无权覆盖时不得发放该基线。核对签名、Realm、治理任期、流头、全部页摘要和总行数后方能以缺行证明未写。`stream_history`、缓存缺项和不完整披露均不能证明未写。依据不足或验证失败时停止提交 Event、MLS Commit 与应用密文，重新取得完整依据后再恢复。
 
 所有实现只读写上述唯一 carrier，不得把完整 Realm create object 缓存为第二真相源。
 
@@ -165,7 +165,7 @@ genesis `purpose` 确定性投影到物化 `Realm` 的顶层只读 `purpose`（�
 
 ### 2.3.0 Realm 组织归属与治理同意（normative）
 
-`owning_organization_ids` 是 Realm metadata 中的声明 / 投影字段，不单独产生"官方 Realm"、"组织治理 Realm"或"组织控制 Realm"语义。客户端、Directory、搜索索引和管理 UI MUST NOT 仅凭该数组展示 verified badge、组织官方背书、组织治理归属或组织控制权。
+`owning_organization_ids` MUST 仅取同一截点 `lifecycle_phase=verified_active` 且 `relationship=owner` 的 `organization_id`，去重按无符号 UTF-8 字节升序，空集省略。预览需另获披露许可。该数组不得用作 verified badge、背书、治理权或控制权证明。
 
 已验证的组织关系 MUST 由 active `ak.realm.organization` 表示。该事件有两层独立授权：
 
@@ -179,9 +179,9 @@ genesis `purpose` 确定性投影到物化 `Realm` 的顶层只读 `purpose`（�
 - `relationship="owner"` 或 `control_scopes` 包含 `official_badge` 只表示组织背书该 Realm 的身份归属；不自动授予组织管理员 capability。
 - 组织能否管理成员、policy、retention、moderation 或明文可见服务，仍由 `ak.realm.admin` capability、Realm policy facet、service binding 或对应控制事件决定。
 - 组织能否控制治理 Station handoff，必须由 Realm authority、capability 与 `ak.realm.governance_station.change` 明确表示；不得从 `owning_organization_ids` 或 `ak.realm.organization` 自动继承。组织关系本身也不能替账号选择 Station。
-- Realm admin 单方面把某个稳定 Organization principal id 写入 `owning_organization_ids`，如果没有对应 active `ak.realm.organization` 组织侧证明，接收方 MUST 把它视为未验证声明。
+禁止单方组织提示。没有已接纳声明就没有关系行。对每个键按权威接纳顺序只取最新声明；active 且满足可选的 `not_before <= t` 与 `t < expires_at` 时为 `verified_active`，否则为 `revoked_or_expired`，不得复活旧声明。
 
-被授权读取 Realm 的客户端通过 self-surface 操作 `ak.self.realm_organization.read.list.v1`（`GET /_arkret/self/realms/{realm_id}/organizations`，response schema `schemas/realm-organization-operations.schema.json#/$defs/realm_organization_relationship_page`）取回该 Realm 的 `ak.realm.organization` 关系投影（active / revoked / expired，latest-per-`(organization_id, relationship)`，由 reducer 派生 `lifecycle_phase`）以及无验证语句的 `declared_organization_hint_ids`。客户端 MUST 仅在 `lifecycle_phase=verified_active` 时显示官方 / 治理 / 背书状态，并 MUST 把 `declared_organization_hint_ids` 渲染为未验证声明。公开 Directory 仅提供公开 Realm 元数据三读，不解析组织或 alias；组织证明须由合法的可验发行方原件取得，相关披露受 anti-enumeration 约束，不替代成员 / admin 侧的本操作。
+`ak.self.realm_organization.read.list.v1` 返回 `realm_organization_relationship_page`。按 `(organization_id, relationship)` 逐分量以无符号 UTF-8 升序，续页严格从最后完整键之后开始。首次冻结查询、主体、会话链、接纳截点与求值时间，每页重验当前 Realm 读取权。未知或无权统一 `404 not_found`。无行返回空 `relationships` 和 `has_more=false`，有后页才带 `next_cursor`。旧页不得证明当前授权。公开 Directory 不提供本操作。
 
 ### 2.4 最小示例
 

@@ -755,10 +755,10 @@ Realm 没有 materialized `state` 字段（§5.1 表末），因此 `ak.realm.ar
 
 1. **物理终态优先**:对象 `state ∈ {redacted, tombstoned, deleted}` 时,`ak.<kind>.stage.set` MUST 返回 `failed_precondition`,`reason="<kind>_already_terminal"`。
 2. **non-active 拒写**:对象 `state=archived` 时,`ak.<kind>.stage.set` MUST 返回 `failed_precondition`,`reason="<kind>_not_active"`(与 §5.1 update on non-active 同语义);想推进 stage 必须先 `ak.<kind>.restore`。
-3. **`stage_changed_at` reducer-derived**:reducer **MUST** 忽略 wire payload 中 actor-supplied 的 `stage_changed_at`,以触发 event 的 `created_at` 覆盖。
+3. **阶段时间**：`stage_changed_at` 只由 reducer 在首次设置或实际改变 stage 时取 Event `created_at`，同值保持。创建对象携带 stage 或时间是已知约束违例，`schema_violation`。`stage.set` 或 update 载荷根携带未声明的时间字段另带 `unknown_field`。不得剥离后接纳。
 4. **same-value self-transition**：新事件通过 `ak.<kind>.stage.set` 把 `stage` 设为与当前相同值时，reducer MUST 先在接纳事务锁内比较 `expected_stage`，匹配后产生新 `StreamCommit`、推进该对象的 `revision` 并按通用规则更新 `updated_at` / `updated_by` 等对象审计字段，但**保留**原有的 `stage_changed_at` 不变（与 §5.1 `ak.<kind>.archive` 在 same-state 时失败的规则**不同**）；仅同一 `EventId` 的精确重放才按 `duplicate` 返回原接纳结果且不新增 Commit。
-5. **stage 变更不携带 reason 字段**:`ak.<kind>.stage.set` payload **不**定义 reason / note / explanation 字段。需要解释时 SHOULD 在该对象的 discussion track 发 Message 并通过 Relation `references` 指向本次 stage event;事件日志本身的 `created_by` / `created_at` 已经是审计归属真源。reserved-name guard:对象顶层与 `fields.*` 上 `stage_reason` / `stage_note` / `stage_explanation` / `stage_comment` MUST 被 forbidden-wire-fields 拒绝。
-6. **`ak.<kind>.update` 禁写 stage**:patch path `stage` / `stage_changed_at` MUST 被 forbidden-wire-fields 拒绝(单源:stage 变更只能走 `ak.<kind>.stage.set`)。
+5. **stage 变更不携带 reason 字段**:`ak.<kind>.stage.set` payload **不**定义 reason / note / explanation 字段。需要解释时 SHOULD 在该对象的 discussion track 发 Message 并通过 Relation `references` 指向本次 stage event;事件日志本身的 `created_by` / `created_at` 已经是审计归属真源。仅 Strand 的 `metadata.fields` 保留 `stage_reason`、`stage_note`、`stage_explanation`、`stage_comment`，创建、补丁含祖先替换和解密后均以 `schema_violation` 拒绝，不附未知或受管路径原因。封闭顶层由所属 Schema 校验。
+6. Strand 更新的 `stage`、`stage_changed_at` 及点分后代按 `reducer-managed-path-registry.json` 拒绝，`schema_violation` 携 `patch_path_reducer_managed`。对已识别载荷的合法路径优先保留登记原因，正向白名单不得遮蔽。
 
 #### 5.3.4 与本地 workflow 的关系（normative）
 

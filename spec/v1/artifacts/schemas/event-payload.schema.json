@@ -7809,7 +7809,7 @@
             },
             {
               "propertyNames": {
-                "pattern": "^(?:kind|rank|schema_refs|title|summary|labels|fields|avatar_blob_ref|encrypted_metadata)(?:\\.|$)"
+                "pattern": "^(?:encrypted_metadata$|(?:kind|rank|schema_refs|title|summary|labels|fields|avatar_blob_ref)(?:\\.|$))"
               }
             },
             {
@@ -8199,12 +8199,13 @@
                   "ohttp_relay",
                   "client_mirror"
                 ]
-              }
+              },
+              "minItems": 1
             },
             "routing_unlinkability_required": {
               "type": "boolean",
               "x-arkret-member-role": "obligation",
-              "description": "When true, bearer presign and public direct download are prohibited regardless of direct_download_allowed."
+              "description": "True prohibits direct modes and permission. Omission evaluates to false without materialization."
             },
             "direct_download_allowed": {
               "type": "boolean",
@@ -8249,7 +8250,176 @@
               "x-arkret-member-role": "obligation"
             }
           },
-          "additionalProperties": false
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "required": [
+                  "routing_unlinkability_required"
+                ],
+                "properties": {
+                  "routing_unlinkability_required": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "not": {
+                  "required": [
+                    "direct_download_allowed"
+                  ],
+                  "properties": {
+                    "direct_download_allowed": {
+                      "const": true
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "download_mode"
+                    ],
+                    "properties": {
+                      "download_mode": {
+                        "const": "direct"
+                      }
+                    }
+                  },
+                  {
+                    "required": [
+                      "allowed_modes"
+                    ],
+                    "properties": {
+                      "allowed_modes": {
+                        "contains": {
+                          "const": "direct"
+                        }
+                      }
+                    }
+                  }
+                ]
+              },
+              "then": {
+                "required": [
+                  "direct_download_allowed"
+                ],
+                "properties": {
+                  "direct_download_allowed": {
+                    "const": true
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "direct_download_allowed"
+                ],
+                "properties": {
+                  "direct_download_allowed": {
+                    "const": true
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "allowed_modes": {
+                    "contains": {
+                      "const": "direct"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "download_mode"
+                ],
+                "properties": {
+                  "download_mode": {
+                    "const": "direct"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "allowed_modes": {
+                    "contains": {
+                      "const": "direct"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "download_mode"
+                ],
+                "properties": {
+                  "download_mode": {
+                    "const": "provider_proxy"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "allowed_modes": {
+                    "contains": {
+                      "const": "provider_proxy"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "download_mode"
+                ],
+                "properties": {
+                  "download_mode": {
+                    "const": "ohttp_relay"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "allowed_modes": {
+                    "contains": {
+                      "const": "ohttp_relay"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "required": [
+                  "download_mode"
+                ],
+                "properties": {
+                  "download_mode": {
+                    "const": "client_mirror"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "allowed_modes": {
+                    "contains": {
+                      "const": "client_mirror"
+                    }
+                  }
+                }
+              }
+            }
+          ]
         }
       },
       "additionalProperties": false
@@ -8261,17 +8431,7 @@
       ],
       "properties": {
         "schema_refs": {
-          "type": "array",
-          "minItems": 1,
-          "uniqueItems": true,
-          "items": {
-            "type": "string",
-            "pattern": "^ak\\.schema\\.[a-z0-9_]+(?:\\.[a-z0-9_]+)*\\.v[0-9]+$"
-          },
-          "contains": {
-            "const": "ak.schema.realm.v1"
-          },
-          "description": "Complete replacement set of activated schema ids. Members MUST be registered ak.schema.*.vN ids; unknown or unregistered ids fail closed. ak.schema.realm.v1 MUST be a member of every accepted value."
+          "$ref": "./realm.schema.json#/$defs/realm_schema_refs"
         }
       },
       "additionalProperties": false,
@@ -8490,7 +8650,7 @@
         "patch": {
           "$ref": "#/$defs/patch",
           "propertyNames": {
-            "pattern": "^(?:(?:schema_refs|agent_participation|metadata|encrypted_metadata|content|encrypted_content)(?:\\.[a-z][a-z0-9_]{0,63})*|topic|chat_rank|tracks\\.synthesis\\.(?:content|encrypted_content))$"
+            "pattern": "^(?:(?:schema_refs|agent_participation|metadata|content)(?:\\.[a-z][a-z0-9_]{0,63})*|encrypted_metadata|encrypted_content|topic|chat_rank|tracks\\.synthesis\\.(?:content|encrypted_content))$"
           },
           "description": "Only the two exact Synthesis content paths may reach tracks; replacing tracks, a track entry or configuration is forbidden.",
           "properties": {

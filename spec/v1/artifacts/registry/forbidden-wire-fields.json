@@ -10,7 +10,7 @@
       "event_payload",
       "http_response"
     ],
-    "selection": "Selectors are alternatives. schema_instance matches the exact owning schema reference, normalized without ./. Event payload references come from the Event kind registry. A consumer supplies the semantic document kind and schema reference from the validated contract.",
+    "selection": "Selectors are alternatives. schema_instance matches the exact owning schema reference, normalized without ./. Event payload references come from the Event kind registry. A consumer supplies the semantic document kind and schema reference from the validated contract. A binding exception selects only the candidate location. Verify private Sidecar authority and protection mode separately, including after authenticated decryption. Apply the Strand metadata restrictions relative to metadata on decrypted instances. HTTP responses require the registered structured Arkret body contract.",
     "instance_pointer": "RFC 6901 tokens relative to the typed instance root; * selects each immediate object member or array element. Empty string selects the instance itself. Missing pointer selects nothing. root compares fields/paths relative to the selected root only; descendants repeats that comparison at every descendant object. Neither mode searches inside encoded ciphertext or free-text string content. patch applies the selected create-context field/path matcher to the canonical patch object at that root: exact/descendant paths and ancestor replacement values are checked. This explicit transform preserves the create domain without inventing a context mapping in consumers. For descendants selectors, an optional except_instance_pointer excludes only the field at that exact RFC 6901 pointer from this matcher. It neither skips descendants of that field nor overrides schema, signed scope or current protection requirements.",
     "entry_matching": "A field is a literal member name. A path is a dotted member path relative to the selected instance. A patch selector matches a canonical patch key or its descendants. For ancestor replacement, inspect the remaining path inside the direct value or the value of set or add. Values are alternatives."
   },
@@ -45,6 +45,37 @@
           "document_kind": "schema_instance",
           "schema_ref": "event-payload.schema.json#/$defs/strand_create_payload",
           "instance_pointer": "/object",
+          "match_kind": "descendants"
+        },
+        {
+          "document_kind": "schema_instance",
+          "schema_ref": "message.schema.json#/$defs/message_metadata",
+          "instance_pointer": "",
+          "match_kind": "descendants",
+          "except_instance_pointer": "/sidecar_exchange_binding"
+        },
+        {
+          "document_kind": "schema_instance",
+          "schema_ref": "message.schema.json#/$defs/content_block",
+          "instance_pointer": "",
+          "match_kind": "descendants"
+        },
+        {
+          "document_kind": "schema_instance",
+          "schema_ref": "strand.schema.json#/$defs/strand_metadata",
+          "instance_pointer": "",
+          "match_kind": "descendants"
+        },
+        {
+          "document_kind": "schema_instance",
+          "schema_ref": "strand.schema.json#/$defs/content_block",
+          "instance_pointer": "",
+          "match_kind": "descendants"
+        },
+        {
+          "document_kind": "schema_instance",
+          "schema_ref": "event-payload.schema.json#/$defs/strand_patch_payload",
+          "instance_pointer": "/patch",
           "match_kind": "descendants"
         }
       ]
@@ -142,7 +173,9 @@
           "metadata.fields.stage_changed_at",
           "metadata.fields.stage_note",
           "metadata.fields.stage_reason",
-          "metadata.fields.status"
+          "metadata.fields.status",
+          "metadata.fields.stage_explanation",
+          "metadata.fields.stage_comment"
         ]
       }
     },

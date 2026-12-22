@@ -669,9 +669,11 @@ Cache-Control: public, immutable, max-age=31536000
   - **E2EE ciphertext** — 已经在 §5.4.4 MUST NOT 列出。E2EE 附件 fetch 走 client-side `fetch()` + `Authorization` header 路径。
   - **已撤销或状态不明的 Blob** — 签发 MUST 按 §5.4.3.1 的同一组 Blob 状态判据检查。适用的 redaction、读取封禁、legal hold、已确认硬擦除或状态无法确认时 MUST 拒绝签发，即便申请方持有 `ak.self.blob.command.presign.v1` capability。签发后每次读取仍须独立判定。
   - **private attachment 私有附件**（`visibility=actor_private` 或附 `ak.actor_private` policy 标签）— MUST NOT 走 presign 路径（`private_attachment`）。该类 blob 只允许 issuing actor 本人通过 header auth fetch。
-  - **routing-unlinkable Realm-owned blob** — blob metadata 绑定的 Realm 的 asset policy 声明 `routing_unlinkability_required=true` 时，服务端 MUST NOT 签发 bearer presign URL（`routing_unlinkability_presign_forbidden`）。该类 Realm 的下载必须走 header auth、`provider_proxy`、`ohttp_relay` 或等价的不把 `blob_ref` / bearer envelope 暴露到可转发 URL 的路径。只有 deployment-public/global blob（无 Realm 绑定，且 policy 明确允许 public direct download）可继续使用 presign。
+  - **routing-unlinkable Realm-owned blob** — blob metadata 绑定的 Realm 的 asset policy 声明 `routing_unlinkability_required=true` 时，服务端 MUST NOT 签发 bearer presign URL（`routing_unlinkability_presign_forbidden`）。该类 Realm 的下载必须走 header auth、`provider_proxy`、`ohttp_relay` 或等价的不把 `blob_ref` / bearer envelope 暴露到可转发 URL 的路径。认证头不能豁免路由义务。无 Realm 绑定时仅显式允许公开直连的 deployment-public/global 白名单可继续。
   - **未显式允许 direct download 的 Realm-owned blob** — blob metadata 绑定的 Realm 只有在当前 effective `ak.realm.asset_privacy_policy`（§6）中显式声明 `direct_download_allowed=true` 时，服务端才 MAY 继续评估 bearer presign；policy 缺失、不可验证、未成为该 Realm 当前已确认的 `realm_asset_privacy_policy` typed current、字段缺失或字段为 false，一律按 `direct_download_allowed=false` fail closed，MUST NOT 签发 bearer presign URL（`direct_download_disallowed_presign_forbidden`），即便该 Realm 未声明 `routing_unlinkability_required`、即便申请方持有 `ak.self.blob.command.presign.v1` capability。presign 产出的就是一个可转发的 bearer download URL；缺省放行会把成员限定读取权降格为“持链接即可读取”。该类 Realm 的媒体必须走 authenticated header fetch 或 `download_mode` 声明的 `provider_proxy` / `ohttp_relay` / `client_mirror` 路径。只有 effective policy 显式 `direct_download_allowed=true` 的 Realm-owned blob，以及 deployment-public/global 白名单中的 realm-less blob，才可继续评估 presign 的其余 gate。
 - **最小 conformance matrix（normative）**：实现 MUST 覆盖四个 case：(a) Realm-owned blob 无 asset policy → 拒绝；(b) `direct_download_allowed=false` → 拒绝；(c) 当前已确认的 `realm_asset_privacy_policy` typed current 显式声明 `direct_download_allowed=true` → 仅在本节其它 gate 全部通过时允许；(d) URL 签发后 `realm_asset_privacy_policy` typed current 缺失、未确认、不可验证或 `direct_download_allowed` 改为 false → 后续 GET / HEAD / Range 立即按步骤 11 拒绝。测试不得把 deployment-public/global realm-less 白名单分支当作 Realm-owned blob 的缺省回退。
+
+已认证合法请求先确认对象可见，缺失、不可见或可见性不明统一 `404 not_found`。确认可读且通过签发授权后，权威依赖中断返回 `503 service_unavailable`。策略禁止时返回 `403`，Problem `type=https://arkret.org/problems/capability_denied`，根 `reason_code` 为 `routing_unlinkability_presign_forbidden`（已确认路由义务优先）或 `direct_download_disallowed_presign_forbidden`（含策略缺失、不可验证、许可或模式不符）。绑定不明禁止退回无 Realm 分支。交付时按步骤 11 重判，不对外披露策略原因。
 - **future audience-bound 机制**（未来评估方向，不属于 v1）：若未来需要真正绑定 audience，方案有 (a) 把 presign 升级为 cookie-bound URL（依赖 `__Host-` cookie + SameSite=Strict + presign 校验 cookie binding），(b) 通过 session-bound token 把 presign 换给 client 后只在该 session 内可用。两条都需要客户端配合，不属于 v1 范围。
 
 #### 5.4.4.2 Bearer URL 泄漏面控制（normative）
@@ -717,13 +719,13 @@ Cache-Control: public, immutable, max-age=31536000
       ],
       "routing_unlinkability_required": true,
       "direct_download_allowed": false,
-      "upload_services": [
+      "upload_ids": [
         "ak:did_core:webvh:z9L9sKcFqigzdgN2ucF1V6ztq"
       ],
-      "download_proxy_services": [
+      "download_proxy_ids": [
         "ak:did_core:webvh:zGKqLZm5euMAfKUjGMsFkXR9E"
       ],
-      "ohttp_gateway_services": [
+      "ohttp_gateway_ids": [
         "ak:did_core:webvh:zAQ5daUZibU8q3K1aaxD9vMRg"
       ],
       "max_plaintext_metadata": [
@@ -748,7 +750,8 @@ Cache-Control: public, immutable, max-age=31536000
 
 规则：
 
-- 私有 Realm、E2EE 附件和高隐私 Realm 默认 SHOULD 使用 `provider_proxy` 或 `ohttp_relay`，不得默认 direct download。对声明 `routing_unlinkability_required=true` 的 Realm-owned blob，§5.4.4.1 的 presign hard reject 优先于本节的 `download_mode=direct`；deployment 不得用 direct download policy 绕过该 bearer URL 禁令。
+- 私有 Realm、E2EE 附件和高隐私 Realm 默认 SHOULD 使用 `provider_proxy` 或 `ohttp_relay`。`routing_unlinkability_required` 与 `direct_download_allowed` 仅在求值时缺省为 false，不回填原件。前者为 true 时禁止后者为 true、选择或列出 direct，禁止 bearer 与公开直连（含 MIMI）。显式选择或列出 direct 必须有显式许可。`download_mode` 是首选，`allowed_modes` 若存在必须非空、包含已选模式且在许可为真时包含 direct。
+- 冲突写入以 `schema_violation` 零效果拒绝。每次使用重验，冲突不得放行。
 - `direct_download_allowed` 的 presign 缺省值是 false：只有本 policy 的 `realm_asset_privacy_policy` 安全 current state 在当前已确认状态中已设置且字段逐字为 true，才允许继续评估 presign。policy 缺失、未确认、不可验证或字段省略都 MUST 按 false 处理；deployment-wide “允许 direct”不得覆盖 Realm-owned blob 的该缺省。
 - `direct_download_allowed=false` 时，客户端 MUST 遵守该 Realm 的代理等交付路径，不得通过外部 URL 绕过策略。服务端 MUST NOT 为此类 Realm-owned Blob 签发 `ak.self.blob.command.presign.v1` URL（§5.4.4.1 `direct_download_disallowed_presign_forbidden`），因为 presign 是可转发的 direct bearer URL。
 - Proxy 服务不因参与下载而获得正文解密权。E2EE 附件必须保持密文，proxy 只能处理密文字节、size bucket、content hash 和授权 envelope。

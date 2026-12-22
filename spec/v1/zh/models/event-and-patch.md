@@ -198,6 +198,8 @@ pre-state 的求值必须唯一且有界：携带 `expected_commit_id` 的 paylo
 `metadata.fields.*` 不是内容槽，其上的 `$op="unset"` MUST 被接受。patch path MUST NOT 指向目标对象 kind 的
 reducer-managed 字段；逐对象封闭禁集、及其通用最小集，都只从
 [`reducer-managed-path-registry.json`](../../artifacts/registry/reducer-managed-path-registry.json) 读取，
+
+Strand 与 Space 的加密信封仅可整包操作，禁止 `encrypted_metadata`、`encrypted_content` 和 `tracks.synthesis.encrypted_content` 的点分子路径。内容槽禁止 unset，移除加密 metadata 仍需满足更新后对象及加密约束。开放扩展命中保留名时返回 `schema_violation`，不得误报受管路径或未知字段。
 MUST NOT 从散文重新推导。
 
 ## 5. 事件应用
