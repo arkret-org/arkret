@@ -977,7 +977,7 @@
     },
     "EventAdmissionSubmission": {
       "type": "object",
-      "description": "Closed Event admission. The signed reservation carries the ordinary Human single-use timeout authorization. No separate post-join escrow write.",
+      "description": "Closed Event admission. The signed grant carries the ordinary Human single-use timeout authorization. No separate post-join escrow write.",
       "required": [
         "event"
       ],
@@ -993,8 +993,8 @@
           "minItems": 1,
           "description": "One ak.schema.approval_signature.v1 object per approver. An event-target signature binds approval_target.event_id equal to event.event_id. An operation-target signature is allowed only when capability-action-registry.json resolves its action to this exact carrier operation and binds request_canonical_digest to the original typed request with approval_signatures omitted. Every ingress that wraps EventAdmissionSubmission -- ordinary self submit, batch submission, control transactions, facade hand-off -- reuses this one field and MUST NOT define its own DTO. The array is omitted when no approval layer demands evidence; it MUST NOT be present and empty. The governance Station persists the evidence, the verification basis, the nonce consumption and the binding to this submission inside the same atomic acceptance transaction, and the shared Realm Event store keeps the original Event bytes unchanged."
         },
-        "mls_join_admission_receipt": {
-          "$ref": "./keypackage-operations.schema.json#/$defs/mls_join_evidence"
+        "mls_join_keypackage_grant": {
+          "$ref": "./keypackage-operations.schema.json#/$defs/mls_join_keypackage_grant"
         },
         "mls_group_state_material": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/mls_group_state_material",
@@ -1013,7 +1013,7 @@
       },
       "additionalProperties": false,
       "dependentSchemas": {
-        "mls_join_admission_receipt": {
+        "mls_join_keypackage_grant": {
           "properties": {
             "event": {
               "$ref": "./keypackage-operations.schema.json#/$defs/mls_join_member_event"

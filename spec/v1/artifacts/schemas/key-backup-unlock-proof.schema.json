@@ -179,7 +179,10 @@
       "$ref": "./common-ids.schema.json#/$defs/recovery_session_id"
     },
     "backup_kind": {
-      "$ref": "./key-backup-active-series.schema.json#/$defs/backup_kind"
+      "enum": [
+        "secret_storage",
+        "content_epoch_root_deposit"
+      ]
     }
   },
   "oneOf": [

@@ -232,7 +232,7 @@ issuer 签署 participant_binding 的九字段，将完整主体、端点、父�
 
 `join_context.kind=refresh` 恰含 kind 与 participant_id。issuer MUST 在稳定 accepted cut 下读取当前活跃 roster，逐字匹配认证完整 ActorId、完整 EndpointId、scope_ref、call_id、focus_id 与 participant_id，并核对 public participant_binding 和原 join source。请求媒体 MUST 为当前 accepted entry 的已签发 media 子集；未知 participant、其它 Station／设备／Call／focus、已 leave／适用 kick／ban、终态 Call 或当前 membership／device／capability 不满足均拒绝。participant_id 不是 bearer 授权，不能单独证明 established。Consent 撤销不自动终止既有 leg，也不能借 refresh 绕过首次邀请或扩大媒体权限。
 
-public binding 的 expires_at 限制首次落账，不能将未 accepted 的过期 binding 当成已有成员。已在有效期内 accepted 的原 binding 可作为历史来源继续验证；历史 key MUST 锚定该 join Commit 的 committed_at，不得用当前其它 key 重解释原签名。续期由当前获准 issuer 对同一活跃 participant_id、完整主体与请求允许的媒体范围签发新 binding；客户端提交 accepted roster 更新后才能将新范围视为 durable。cold recovery 从完整获准 roster 恢复本设备 participant_id，仍须通过本次认证和全部当前门禁，不读取私有身份回执，不自动退化成 voluntary／invitation。
+public binding 的 expires_at 限制首次落账，不能将未 accepted 的过期 binding 当成已有成员。已在有效期内 accepted 的原 binding 可作为历史来源继续验证；历史 key MUST 锚定该 join Commit 的 committed_at，不得用当前其它 key 重解释原签名。续期由当前获准 issuer 对同一活跃 participant_id、完整主体与请求允许的媒体范围签发新 binding；issuer 每次 refresh 必须重验当前成员、设备、活跃通话、既有腿与 call_key_access_revision。等范围或短期 token 仅取持久上限子集时直接使用新 token，客户端 MUST NOT 写入 roster 或等待提交回流。扩张、永久缩权、换端或重入必须提交 roster 更新，接纳后新范围方可持久生效。cold recovery 从完整获准 roster 恢复本设备 participant_id，仍须通过本次认证和全部当前门禁，不读取私有身份回执，不自动退化成 voluntary／invitation。
 
 roster 的完整有效 current 形状及冷恢复供材见 [call-state §4.3](./call-state.md#43-完整有效-current-与接受来源normative)。
 有效 SFU／MCU entry 内的 `participant_signing_key` 恰携原 issuer Ed25519 公钥，由原治理 Snapshot

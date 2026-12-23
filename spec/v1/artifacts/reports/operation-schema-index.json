@@ -1837,7 +1837,6 @@
           "last_resort_allowed",
           "service_binding",
           "requester_authorization",
-          "mls_join_admission_receipt",
           "leaf_allocation"
         ],
         "closed": true
@@ -3141,7 +3140,6 @@
           "last_resort_allowed",
           "service_binding",
           "requester_authorization",
-          "mls_join_admission_receipt",
           "leaf_allocation"
         ],
         "closed": true
@@ -3245,6 +3243,33 @@
             "closed": false
           }
         ]
+      }
+    },
+    {
+      "operation_id": "ak.peer.mls.first_leaf.command.reconcile.v1",
+      "success_shape_kind": "schema_resource",
+      "request": {
+        "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf_request_body",
+        "schema_kind": "object",
+        "required": [
+          "realm_id",
+          "target_membership_commit_id",
+          "caller"
+        ],
+        "properties": [
+          "realm_id",
+          "target_membership_commit_id",
+          "caller",
+          "leaf_allocation"
+        ],
+        "closed": true
+      },
+      "response": {
+        "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf",
+        "schema_kind": null,
+        "required": [],
+        "properties": [],
+        "closed": false
       }
     },
     {
@@ -3370,12 +3395,10 @@
         "schema_kind": "object",
         "required": [
           "join_commit_id",
-          "admission_id",
           "claim_attestation"
         ],
         "properties": [
           "join_commit_id",
-          "admission_id",
           "claim_attestation"
         ],
         "closed": true
@@ -4920,27 +4943,45 @@
       "success_shape_kind": "typed_response",
       "request": {
         "schema_ref": "schemas/principal-operations.schema.json#/$defs/sidecar_ensure_request_body",
-        "schema_kind": "object",
-        "required": [
-          "create_event",
-          "main_strand_event"
-        ],
-        "properties": [
-          "create_event",
-          "main_strand_event"
-        ],
-        "closed": true
+        "schema_kind": "oneOf",
+        "required": [],
+        "properties": [],
+        "closed": false,
+        "variants": [
+          {
+            "schema_ref": "schemas/principal-operations.schema.json#/$defs/sidecar_ensure_request_body",
+            "schema_kind": null,
+            "required": [
+              "create_event",
+              "main_strand_event"
+            ],
+            "properties": [],
+            "closed": false
+          },
+          {
+            "schema_ref": "schemas/principal-operations.schema.json#/$defs/sidecar_ensure_request_body",
+            "schema_kind": null,
+            "required": [
+              "realm_id"
+            ],
+            "properties": [],
+            "closed": false
+          }
+        ]
       },
       "response": {
         "schema_ref": "schemas/principal-operations.schema.json#/$defs/sidecar_ensure_response_body",
         "schema_kind": "oneOf",
         "required": [
-          "outcome"
+          "outcome",
+          "sidecar_view",
+          "claimed_agent_keypackages"
         ],
         "properties": [
           "outcome",
           "committed_event_refs",
-          "existing"
+          "sidecar_view",
+          "claimed_agent_keypackages"
         ],
         "closed": true,
         "variants": [
@@ -4949,11 +4990,15 @@
             "schema_kind": "object",
             "required": [
               "outcome",
-              "committed_event_refs"
+              "committed_event_refs",
+              "sidecar_view",
+              "claimed_agent_keypackages"
             ],
             "properties": [
               "outcome",
-              "committed_event_refs"
+              "committed_event_refs",
+              "sidecar_view",
+              "claimed_agent_keypackages"
             ],
             "closed": true
           },
@@ -4962,11 +5007,13 @@
             "schema_kind": "object",
             "required": [
               "outcome",
-              "existing"
+              "sidecar_view",
+              "claimed_agent_keypackages"
             ],
             "properties": [
               "outcome",
-              "existing"
+              "sidecar_view",
+              "claimed_agent_keypackages"
             ],
             "closed": true
           }
@@ -6182,8 +6229,6 @@
           "coordinates",
           "authorization_basis",
           "group_state_event_id",
-          "initial_exact_pair_group_state_event_id",
-          "peer_mls_admission",
           "send_blockers"
         ],
         "closed": true,
@@ -6232,16 +6277,13 @@
             "required": [
               "state",
               "coordinates",
-              "authorization_basis",
-              "peer_mls_admission"
+              "authorization_basis"
             ],
             "properties": [
               "state",
               "coordinates",
               "authorization_basis",
-              "group_state_event_id",
-              "initial_exact_pair_group_state_event_id",
-              "peer_mls_admission"
+              "group_state_event_id"
             ],
             "closed": true
           },
@@ -6345,6 +6387,19 @@
               "events"
             ],
             "closed": true
+          },
+          {
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/call_founder_join_and_mls_genesis_unit_submission",
+            "schema_kind": "object",
+            "required": [
+              "unit_kind",
+              "events"
+            ],
+            "properties": [
+              "unit_kind",
+              "events"
+            ],
+            "closed": true
           }
         ]
       },
@@ -6433,6 +6488,21 @@
               "commits"
             ],
             "closed": true
+          },
+          {
+            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/call_founder_join_and_mls_genesis_acceptance_outcome",
+            "schema_kind": "object",
+            "required": [
+              "unit_kind",
+              "status",
+              "commits"
+            ],
+            "properties": [
+              "unit_kind",
+              "status",
+              "commits"
+            ],
+            "closed": true
           }
         ]
       }
@@ -6476,6 +6546,7 @@
           "principal_control_realm_id",
           "principal_genesis_event",
           "founding_device_authorize_event",
+          "initial_recovery_policy_event",
           "genesis_commits",
           "current_resolution_event",
           "predecessor_resolution_events",
@@ -6488,6 +6559,7 @@
           "principal_control_realm_id",
           "principal_genesis_event",
           "founding_device_authorize_event",
+          "initial_recovery_policy_event",
           "genesis_commits",
           "current_resolution_event",
           "predecessor_resolution_events",
@@ -7225,7 +7297,8 @@
           "expires_at",
           "created_at",
           "updated_at",
-          "signature_proof"
+          "signature_proof",
+          "initial_active_series_event"
         ],
         "closed": true
       },
@@ -7319,7 +7392,6 @@
           "last_resort_allowed",
           "service_binding",
           "requester_authorization",
-          "mls_join_admission_receipt",
           "leaf_allocation"
         ],
         "closed": true
@@ -7681,58 +7753,30 @@
       }
     },
     {
-      "operation_id": "ak.self.mls.join_receipt.command.issue.v1",
-      "success_shape_kind": "typed_response",
+      "operation_id": "ak.self.mls.first_leaf.command.reconcile.v1",
+      "success_shape_kind": "schema_resource",
       "request": {
-        "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_request_body",
+        "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf_request_body",
         "schema_kind": "object",
         "required": [
-          "event",
-          "reservation",
-          "commitment",
-          "claim_request_token"
+          "realm_id",
+          "target_membership_commit_id",
+          "caller"
         ],
         "properties": [
-          "event",
-          "reservation",
-          "commitment",
-          "claim_request_token"
+          "realm_id",
+          "target_membership_commit_id",
+          "caller",
+          "leaf_allocation"
         ],
         "closed": true
       },
       "response": {
-        "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_response_body",
-        "schema_kind": "oneOf",
+        "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf",
+        "schema_kind": null,
         "required": [],
-        "properties": [
-          "reservation",
-          "admission_receipt"
-        ],
-        "closed": true,
-        "variants": [
-          {
-            "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_response_body",
-            "schema_kind": "object",
-            "required": [
-              "reservation"
-            ],
-            "properties": [
-              "reservation"
-            ],
-            "closed": true
-          },
-          {
-            "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_response_body",
-            "schema_kind": "object",
-            "required": [
-              "admission_receipt"
-            ],
-            "properties": [
-              "admission_receipt"
-            ],
-            "closed": true
-          }
-        ]
+        "properties": [],
+        "closed": false
       }
     },
     {

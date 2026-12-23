@@ -55,6 +55,8 @@ Strand 顶层字段不承载额外模式或业务分类；默认入口由 track 
 
 ## 3. Strand Schema 与字段
 
+建卡时，`ak.strand.create` 可在 object 外携带 `initial_placement`，恰含 board_space_id、非空 target_space_id 和 rank。卡片是有看板位置的 Strand。治理站从创建 Event 派生 StrandId，按 realm-and-space §3.6 对新对象执行与首次 move 相同的授权、审批、同域父子关系、排序及 WIP 校验。位置必须从未写入。创建与首版 strand_position 由同一 StreamCommit 生效，任何失败零写入。首次拖动按此提交的完整位置取前像。
+
 Schema id: `ak.schema.strand.v1`
 
 | 字段 | 必填 | 类型 | 约束 | 说明 |
@@ -671,7 +673,7 @@ DM 主 Strand MUST：
 - 主 Chat 使用双人 DM Realm 的 MLS group，所有消息受该 Realm 的成员资格与历史规则约束。
 - 启用 `tracks.discussion` 且 `tracks.discussion.primary=true`。
 - `stage` MAY 省略；若携带，MUST 是当前 v1 Strand schema 的合法枚举值。推荐 wire 值为 `stage="in_progress"`；UI MUST NOT 把 DM 主 Strand 的 `stage` 当成待办进度展示，也 SHOULD 禁用普通 `ak.strand.stage.set` 控件。
-- 由 `ak.direct_conversation.bound` fact 的 `main_strand_id` 标识为该 pair 的 canonical main Strand。`discussion.primary=true` 只是 Strand 内默认入口，不能单独证明"这是 DM 主 Strand"。
+- 由 首笔双人获胜 `ak.mls.commit` fact 的 `main_strand_id` 标识为该 pair 的 canonical main Strand。`discussion.primary=true` 只是 Strand 内默认入口，不能单独证明"这是 DM 主 Strand"。
 
 同一 DM Realm 至多一个 active canonical main Strand。DM Realm 内 MAY 有其它普通 Strand 用于把某个话题升级成独立议题；默认聊天消息必须写入 binding 指向的 main Strand。
 

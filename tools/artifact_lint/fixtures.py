@@ -6292,73 +6292,6 @@ def check_mls_governance_binding_closure_vector(lint: Lint) -> None:
         if schema["x-arkret-public-handshake-contract"].get("verified_realm_purposes") != ["collaboration", "direct_conversation"]:
             lint.fail(schema_path, "Public handshake requires verified business Realm purposes")
 
-    proposal_schema = definitions.get("mls_genesis_binding_proposal_carrier")
-    required_carrier = ["event_kind", "proposal_kind", "sender_actor_id", "target_scope", "proposed_group_genesis_binding"]
-    if not isinstance(proposal_schema, dict):
-        lint.fail(schema_path, "the formal pre-Genesis proposal carrier schema is missing")
-    else:
-        if proposal_schema.get("required") != required_carrier or proposal_schema.get("additionalProperties") is not False:
-            lint.fail(schema_path, "the formal proposal carrier must be the closed five-field route carrier")
-        properties = proposal_schema.get("properties", {})
-        if properties.get("event_kind", {}).get("const") != "ak.mls.genesis":
-            lint.fail(schema_path, "the proposal carrier must structurally select ak.mls.genesis")
-        if properties.get("proposal_kind", {}).get("const") != "group_genesis_binding":
-            lint.fail(schema_path, "the proposal carrier must structurally select group_genesis_binding")
-        if properties.get("sender_actor_id", {}).get("$ref") != "./common-ids.schema.json#/$defs/actor_id":
-            lint.fail(schema_path, "the proposal carrier sender must be a complete ActorId")
-        if properties.get("target_scope", {}).get("$ref") != "#/$defs/effective_scope":
-            lint.fail(schema_path, "the proposal carrier target_scope must reuse effective_scope")
-        if properties.get("proposed_group_genesis_binding", {}).get("$ref") != "#/$defs/mls_governance_binding":
-            lint.fail(schema_path, "the proposal carrier must reuse the one binding schema by direct $ref")
-
-    proposal_case = by_name.get("pre_genesis_proposal_uses_the_same_binding_schema")
-    if not isinstance(proposal_case, dict):
-        lint.fail(path, "the formal pre-Genesis proposal-carrier case is missing")
-    else:
-        carrier = proposal_case.get("accepted_carrier")
-        if not isinstance(carrier, dict) or list(carrier) != required_carrier:
-            lint.fail(path, "accepted proposal carrier must carry the five route/binding fields in schema order")
-        else:
-            proposed = carrier.get("proposed_group_genesis_binding")
-            if carrier.get("target_scope") != proposed.get("effective_scope") if isinstance(proposed, dict) else True:
-                lint.fail(path, "proposal target_scope must equal the binding effective_scope field by field")
-            if not isinstance(proposed, dict) or (
-                proposed.get("base_group_state_event_id") is not None
-                or proposed.get("previous_epoch") != "0"
-                or proposed.get("next_epoch") != "0"
-                or proposed.get("key_access_revision") != "0"
-            ):
-                lint.fail(path, "the accepted proposal binding must be the exact 0 -> 0 Genesis form")
-
-        rejection_samples = {
-            sample.get("name"): sample
-            for sample in proposal_case.get("rejection_samples", [])
-            if isinstance(sample, dict)
-        }
-        closed_schema_rejections = {
-            "proposal_binding_member_missing": "proposed_group_genesis_binding",
-            "proposal_sender_missing": "sender_actor_id",
-        }
-        expected_schema_rejection = {
-            "decision": "reject",
-            "reason": "schema_violation",
-            "proof_emitted": False,
-            "cache_entry_written": False,
-        }
-        for sample_name, missing_member in closed_schema_rejections.items():
-            sample = rejection_samples.get(sample_name)
-            sample_carrier = sample.get("carrier") if isinstance(sample, dict) else None
-            if (
-                not isinstance(sample_carrier, dict)
-                or missing_member in sample_carrier
-                or set(sample_carrier) != set(required_carrier) - {missing_member}
-                or sample.get("expected") != expected_schema_rejection
-            ):
-                lint.fail(
-                    path,
-                    f"{sample_name} must omit only {missing_member} and fail as schema_violation",
-                )
-
     extension_path = ARTIFACTS / "registry" / "mls-extension-registry.json"
     extension_registry = load_json(lint, extension_path)
     extension = next((row for row in (extension_registry or {}).get("extensions", []) if row.get("name") == "mls_governance_binding"), None)
@@ -6367,8 +6300,6 @@ def check_mls_governance_binding_closure_vector(lint: Lint) -> None:
     else:
         if extension.get("binding_schema_ref") != "schemas/event-payload.schema.json#/$defs/mls_governance_binding":
             lint.fail(extension_path, "MLS extension row does not point at the binding schema")
-        if extension.get("proposal_carrier_schema_ref") != "schemas/event-payload.schema.json#/$defs/mls_genesis_binding_proposal_carrier":
-            lint.fail(extension_path, "MLS extension row does not point at the formal proposal carrier")
         if extension.get("decoder_limits") != expected_limits:
             lint.fail(extension_path, "MLS extension decoder limits differ from schema and fixture")
         expected_external = {
@@ -6386,26 +6317,6 @@ def check_mls_governance_binding_closure_vector(lint: Lint) -> None:
         external = data.get("external_recovery_binding", {})
         if external.get("carrier") != "FramedContent.authenticated_data" or external.get("fixed_bytes") != accepted[:3]:
             lint.fail(path, "external recovery binding must reuse the exact existing CBOR KATs")
-
-    bootstrap_path = ARTIFACTS / "registry" / "mls-creator-bootstrap-transaction-registry.json"
-    bootstrap = load_json(lint, bootstrap_path)
-    carrier_contract = bootstrap.get("proposal_carrier_contract") if isinstance(bootstrap, dict) else None
-    if not isinstance(carrier_contract, dict):
-        lint.fail(bootstrap_path, "creator bootstrap registry has no formal proposal_carrier_contract")
-    else:
-        if carrier_contract.get("schema_ref") != "schemas/event-payload.schema.json#/$defs/mls_genesis_binding_proposal_carrier":
-            lint.fail(bootstrap_path, "creator bootstrap record does not use the formal proposal carrier")
-        if carrier_contract.get("binding_schema_ref") != "schemas/event-payload.schema.json#/$defs/mls_governance_binding":
-            lint.fail(bootstrap_path, "creator bootstrap record does not reuse the one binding schema")
-        if carrier_contract.get("durable_state") != "genesis_intent_persisted":
-            lint.fail(bootstrap_path, "proposal carrier must be durable before the pre-Genesis calculation")
-        if carrier_contract.get("route_constants") != {
-            "event_kind": "ak.mls.genesis",
-            "proposal_kind": "group_genesis_binding",
-        }:
-            lint.fail(bootstrap_path, "proposal carrier route constants are not closed")
-        if carrier_contract.get("wire_exposure") != "none":
-            lint.fail(bootstrap_path, "proposal carrier is local durable intent, not a new wire endpoint")
 
     final_path = ARTIFACTS / "fixtures" / "final-conformance-closure-fixture.json"
     final = load_json(lint, final_path)
@@ -8109,35 +8020,6 @@ MLS_CREATOR_BOOTSTRAP_FIXTURE_PATH = (
 
 MLS_CREATOR_BOOTSTRAP_VECTOR_ID = "ak.vector.mls.creator_bootstrap_recovery.v1"
 
-MLS_CREATOR_BOOTSTRAP_STATE_KEYS = (
-    "state_id",
-    "ordinal",
-    "kind",
-    "authority_source",
-    "entry_predicate",
-    "required_durable_fields",
-    "amendment_rule",
-    "allowed_exits",
-    "retry_rule",
-    "gc_rule",
-    "failure_disposition",
-)
-
-MLS_CREATOR_BOOTSTRAP_AMENDMENT_RULES = frozenset(
-    {"closed_intent_atomic_replacement", "forbidden"}
-)
-
-MLS_CREATOR_BOOTSTRAP_AMENDMENT_KEYS = (
-    "amendable_state",
-    "forbidden_from_state",
-    "transition_id",
-    "granularity",
-    "amendable_fields",
-    "immutable_fields",
-    "rationale",
-    "exit_rule",
-)
-
 MLS_CREATOR_BOOTSTRAP_REALM_PURPOSE_KEYS = (
     "applicable_realm_purposes",
     "excluded_realm_purposes",
@@ -8145,50 +8027,6 @@ MLS_CREATOR_BOOTSTRAP_REALM_PURPOSE_KEYS = (
 )
 
 MLS_CREATOR_BOOTSTRAP_REALM_PURPOSES = ("collaboration", "direct_conversation", "principal_control", "agent_control", "sidecar")
-
-MLS_CREATOR_BOOTSTRAP_TRANSITION_KEYS = (
-    "transition_id",
-    "from_state",
-    "to_state",
-    "commit_boundary",
-    "crash_before_commit",
-    "crash_after_commit",
-)
-
-MLS_CREATOR_BOOTSTRAP_STATE_KINDS = frozenset(
-    {"progress", "terminal_success", "terminal_attempt", "terminal_failure"}
-)
-
-MLS_CREATOR_BOOTSTRAP_PROGRESS_ORDER = (
-    "genesis_intent_persisted",
-    "realm_accepted",
-    "governance_result_pinned",
-    "epoch0_state_persisted",
-    "genesis_queued",
-    "genesis_accepted",
-    "artifacts_converged",
-    "ready",
-)
-
-MLS_CREATOR_BOOTSTRAP_SCENARIOS = (
-    "selector_amendment_at_genesis_intent_persisted",
-    "selector_amendment_after_realm_accepted",
-    "realm_create_response_loss",
-    "governance_evidence_response_loss",
-    "governance_evidence_unauthenticated",
-    "genesis_absence_unproved",
-    "creator_endpoint_unverified",
-    "public_blob_partial_upload",
-    "sign_before_enqueue",
-    "enqueue_commit_then_response_loss",
-    "accepted_then_local_confirmation_loss",
-    "artifact_partial_persistence",
-    "another_genesis_wins",
-    "winner_before_realm_acceptance_checkpoint",
-    "terminal_reject",
-    "local_corruption",
-)
-
 
 def check_mls_creator_bootstrap_realm_purposes(
     lint: Lint, registry_path: Path, registry: dict[str, Any]
@@ -8244,115 +8082,6 @@ def check_mls_creator_bootstrap_realm_purposes(
     rule = block["rule"]
     if not isinstance(rule, str) or "sidecar" not in rule:
         lint.fail(registry_path, "realm_purpose_applicability.rule must state the Sidecar exclusion")
-
-
-def check_mls_creator_bootstrap_amendment(
-    lint: Lint,
-    registry_path: Path,
-    registry: dict[str, Any],
-    state_rows: dict[str, dict[str, Any]],
-) -> str | None:
-    """Keep in-place selector amendment confined to genesis_intent_persisted.
-
-    The ruling allows a creator to replace the whole closed creation intent while
-    nothing outside the device can have observed it, and forbids it from
-    realm_accepted on, where the pinned governance outcome and the
-    selector-dependent random material already exist. The decay this refuses is a
-    registry that keeps the prose but quietly lets a later state stay amendable.
-    """
-
-    block = registry.get("selector_amendment")
-    if not isinstance(block, dict):
-        lint.fail(registry_path, "selector_amendment must be an object")
-        return None
-    if tuple(block.keys()) != MLS_CREATOR_BOOTSTRAP_AMENDMENT_KEYS:
-        lint.fail(
-            registry_path,
-            f"selector_amendment must declare exactly {list(MLS_CREATOR_BOOTSTRAP_AMENDMENT_KEYS)} in that order",
-        )
-        return None
-    for key in ("amendable_state", "forbidden_from_state", "transition_id", "granularity", "rationale", "exit_rule"):
-        if not isinstance(block[key], str) or not block[key].strip():
-            lint.fail(registry_path, f"selector_amendment.{key} must be a non-empty string")
-            return None
-    amendable_state = block["amendable_state"]
-    forbidden_from_state = block["forbidden_from_state"]
-    for key, value in (("amendable_state", amendable_state), ("forbidden_from_state", forbidden_from_state)):
-        if value not in state_rows:
-            lint.fail(registry_path, f"selector_amendment.{key} is not a registered state: {value!r}")
-            return None
-    if block["transition_id"] != f"{amendable_state}_to_{amendable_state}":
-        lint.fail(
-            registry_path,
-            f"selector_amendment.transition_id must be {amendable_state}_to_{amendable_state}",
-        )
-    for key in ("amendable_fields", "immutable_fields"):
-        value = block[key]
-        if not isinstance(value, list) or not value or len(set(value)) != len(value) or not all(
-            isinstance(item, str) and item.strip() for item in value
-        ):
-            lint.fail(
-                registry_path,
-                f"selector_amendment.{key} must be a non-empty duplicate-free array of non-empty strings",
-            )
-            return None
-    overlap = sorted(set(block["amendable_fields"]) & set(block["immutable_fields"]))
-    if overlap:
-        lint.fail(registry_path, f"selector_amendment lists the same field as amendable and immutable: {overlap}")
-    identity = registry.get("record_identity")
-    if isinstance(identity, dict):
-        locked = set(identity.get("logical_key_fields") or []) | set(
-            identity.get("immutable_non_key_fields") or []
-        )
-        leaked = sorted(locked & set(block["amendable_fields"]))
-        if leaked:
-            lint.fail(
-                registry_path,
-                f"selector_amendment.amendable_fields may not include a record identity field: {leaked}",
-            )
-
-    amendable_rows = sorted(
-        state_id
-        for state_id, row in state_rows.items()
-        if row.get("amendment_rule") == "closed_intent_atomic_replacement"
-    )
-    if amendable_rows != [amendable_state]:
-        lint.fail(
-            registry_path,
-            "exactly one state may carry amendment_rule=closed_intent_atomic_replacement and it MUST be "
-            f"selector_amendment.amendable_state {amendable_state!r}; found {amendable_rows}",
-        )
-    if state_rows[amendable_state]["ordinal"] != 1:
-        lint.fail(registry_path, f"{amendable_state} may only be amendable as the first state of the chain")
-    if state_rows[forbidden_from_state]["ordinal"] != state_rows[amendable_state]["ordinal"] + 1:
-        lint.fail(
-            registry_path,
-            f"selector_amendment.forbidden_from_state must be the state immediately after {amendable_state}",
-        )
-    still_amendable = sorted(
-        state_id
-        for state_id, row in state_rows.items()
-        if row.get("amendment_rule") != "forbidden"
-        and row["ordinal"] >= state_rows[forbidden_from_state]["ordinal"]
-    )
-    if still_amendable:
-        lint.fail(
-            registry_path,
-            f"the closed creation intent is immutable from {forbidden_from_state} on, but these states "
-            f"still allow amendment: {still_amendable}",
-        )
-    if amendable_state not in state_rows[amendable_state]["allowed_exits"]:
-        lint.fail(
-            registry_path,
-            f"{amendable_state} is amendable but does not list itself in allowed_exits",
-        )
-    for state_id, row in state_rows.items():
-        if state_id != amendable_state and state_id in (row.get("allowed_exits") or []):
-            lint.fail(
-                registry_path,
-                f"{state_id} forbids amendment but declares an in-place exit to itself",
-            )
-    return amendable_state
 
 
 def check_mls_genesis_timestamp_cases(lint: Lint, fixture: dict) -> None:
@@ -8425,275 +8154,88 @@ def check_mls_genesis_timestamp_cases(lint: Lint, fixture: dict) -> None:
 
 
 def check_mls_creator_bootstrap_transaction(lint: Lint) -> None:
-    """Bind the creator bootstrap FSM to a crash vector on both sides of every arrow.
-
-    encryption-and-audit.md section 5.1.2 registers one client-local durable
-    transaction. The gap the ruling closed was that two conforming clients could
-    each pick a different cut point, so the machine contract only helps if every
-    registered arrow is proven crash-recoverable from both sides. This walks the
-    registry and refuses an arrow, a state or a required durable field that no
-    fixture case exercises.
-    """
-
     registry_path = MLS_CREATOR_BOOTSTRAP_REGISTRY_PATH
-    registry = load_json(lint, registry_path)
-    if not isinstance(registry, dict):
-        return
-
-    evidence = registry.get("governance_evidence_contract")
-    evidence_keys = (
-        "evidence_source", "required_durable_fields", "genesis_absence_rule",
-        "creator_authority_rule", "binding_rule", "wire_rule", "unavailable_rule",
-    )
-    if not isinstance(evidence, dict) or tuple(evidence) != evidence_keys:
-        lint.fail(registry_path, "governance_evidence_contract must declare its closed evidence and absence contract")
-        evidence = {}
-    for key in evidence_keys:
-        if key != "required_durable_fields" and not (isinstance(evidence.get(key), str) and evidence[key].strip()):
-            lint.fail(registry_path, f"governance_evidence_contract.{key} must be a non-empty string")
-    if evidence.get("evidence_source") != "existing_verified_authority_and_authorized_current_reads":
-        lint.fail(registry_path, "governance_evidence_contract must use existing verified evidence, not a local or unregistered proof outcome")
-    evidence_fields = evidence.get("required_durable_fields")
-    if not isinstance(evidence_fields, list) or len(evidence_fields) != 6 or not all(isinstance(item, str) and item.strip() for item in evidence_fields):
-        lint.fail(registry_path, "governance_evidence_contract must retain all six required durable evidence fields")
-    elif len(set(evidence_fields)) != 6 or any("proof_base_basis" in item or "proof_target_basis" in item for item in evidence_fields):
-        lint.fail(registry_path, "governance_evidence_contract cannot reuse unregistered proof carriers or duplicate evidence")
-
-    states = registry.get("states")
-    if not isinstance(states, list) or not states:
-        lint.fail(registry_path, "states must be a non-empty list")
-        return
-
-    state_rows: dict[str, dict[str, Any]] = {}
-    ordinals: list[int] = []
-    for index, row in enumerate(states):
-        label = f"states[{index}]"
-        if not isinstance(row, dict):
-            lint.fail(registry_path, f"{label} must be an object")
-            continue
-        if tuple(row.keys()) != MLS_CREATOR_BOOTSTRAP_STATE_KEYS:
-            lint.fail(
-                registry_path,
-                f"{label} must declare exactly {list(MLS_CREATOR_BOOTSTRAP_STATE_KEYS)} in that order",
-            )
-            continue
-        state_id = row["state_id"]
-        if not isinstance(state_id, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", state_id):
-            lint.fail(registry_path, f"{label}.state_id must be a snake_case token")
-            continue
-        if state_id in state_rows:
-            lint.fail(registry_path, f"{label}.state_id duplicates {state_id}")
-        state_rows[state_id] = row
-        if not isinstance(row["ordinal"], int) or isinstance(row["ordinal"], bool):
-            lint.fail(registry_path, f"{state_id}.ordinal must be an integer")
-        else:
-            ordinals.append(row["ordinal"])
-        if row["kind"] not in MLS_CREATOR_BOOTSTRAP_STATE_KINDS:
-            lint.fail(
-                registry_path,
-                f"{state_id}.kind must be one of {sorted(MLS_CREATOR_BOOTSTRAP_STATE_KINDS)}",
-            )
-        for key in ("authority_source", "entry_predicate", "retry_rule", "gc_rule", "failure_disposition"):
-            if not isinstance(row[key], str) or not row[key].strip():
-                lint.fail(registry_path, f"{state_id}.{key} must be a non-empty string")
-        fields = row["required_durable_fields"]
-        if not isinstance(fields, list) or not fields or not all(
-            isinstance(item, str) and item.strip() for item in fields
-        ):
-            lint.fail(
-                registry_path,
-                f"{state_id}.required_durable_fields must be a non-empty array of non-empty strings",
-            )
-        if row["amendment_rule"] not in MLS_CREATOR_BOOTSTRAP_AMENDMENT_RULES:
-            lint.fail(
-                registry_path,
-                f"{state_id}.amendment_rule must be one of {sorted(MLS_CREATOR_BOOTSTRAP_AMENDMENT_RULES)}",
-            )
-        exits = row["allowed_exits"]
-        if not isinstance(exits, list) or len(exits) != len(set(exits)):
-            lint.fail(registry_path, f"{state_id}.allowed_exits must be a duplicate-free array")
-
-    pinned = state_rows.get("governance_result_pinned", {})
-    if pinned.get("required_durable_fields") != evidence_fields:
-        lint.fail(registry_path, "governance_result_pinned must retain the exact governance_evidence_contract required fields")
-
-    if ordinals != sorted(ordinals) or len(set(ordinals)) != len(ordinals):
-        lint.fail(registry_path, "states[].ordinal must be unique and strictly increasing in file order")
-
-    for state_id, row in state_rows.items():
-        for target in row["allowed_exits"]:
-            if target not in state_rows:
-                lint.fail(registry_path, f"{state_id}.allowed_exits references unknown state: {target!r}")
-        if row["kind"] in {"terminal_success", "terminal_failure"} and row["allowed_exits"]:
-            if row["kind"] == "terminal_failure":
-                lint.fail(registry_path, f"{state_id} is terminal_failure but declares an exit")
-        if row["kind"] == "progress" and not row["allowed_exits"]:
-            lint.fail(registry_path, f"{state_id} is a progress state with no exit")
-
-    for state_id in MLS_CREATOR_BOOTSTRAP_PROGRESS_ORDER:
-        if state_id not in state_rows:
-            lint.fail(registry_path, f"the ruled progress chain requires state {state_id!r}")
-
-    check_mls_creator_bootstrap_realm_purposes(lint, registry_path, registry)
-    amendable_state = check_mls_creator_bootstrap_amendment(
-        lint, registry_path, registry, state_rows
-    )
-
-    transitions = registry.get("transitions")
-    if not isinstance(transitions, list) or not transitions:
-        lint.fail(registry_path, "transitions must be a non-empty list")
-        return
-
-    transition_ids: list[str] = []
-    for index, row in enumerate(transitions):
-        label = f"transitions[{index}]"
-        if not isinstance(row, dict):
-            lint.fail(registry_path, f"{label} must be an object")
-            continue
-        if tuple(row.keys()) != MLS_CREATOR_BOOTSTRAP_TRANSITION_KEYS:
-            lint.fail(
-                registry_path,
-                f"{label} must declare exactly {list(MLS_CREATOR_BOOTSTRAP_TRANSITION_KEYS)} in that order",
-            )
-            continue
-        transition_id = row["transition_id"]
-        if not isinstance(transition_id, str) or not transition_id:
-            lint.fail(registry_path, f"{label}.transition_id must be a non-empty string")
-            continue
-        if transition_id in transition_ids:
-            lint.fail(registry_path, f"{label}.transition_id duplicates {transition_id}")
-        transition_ids.append(transition_id)
-        from_state = row["from_state"]
-        to_state = row["to_state"]
-        if from_state is not None and from_state not in state_rows:
-            lint.fail(registry_path, f"{transition_id}.from_state is not a registered state: {from_state!r}")
-        if to_state not in state_rows:
-            lint.fail(registry_path, f"{transition_id}.to_state is not a registered state: {to_state!r}")
-        elif from_state is None:
-            if state_rows[to_state]["ordinal"] != 1:
-                lint.fail(registry_path, f"{transition_id} may only enter the first state")
-        elif to_state not in state_rows[from_state]["allowed_exits"]:
-            lint.fail(
-                registry_path,
-                f"{transition_id} is not listed in {from_state}.allowed_exits",
-            )
-        if from_state is not None and from_state == to_state and from_state != amendable_state:
-            lint.fail(
-                registry_path,
-                f"{transition_id} is a self transition on {from_state}, but only the amendable state "
-                "may re-enter itself; a state that forbids amendment MUST NOT carry an in-place arrow",
-            )
-        expected_id = f"{from_state or 'absent'}_to_{to_state}"
-        if transition_id != expected_id:
-            lint.fail(registry_path, f"{transition_id} must be named {expected_id}")
-        for key in ("commit_boundary", "crash_before_commit", "crash_after_commit"):
-            if not isinstance(row[key], str) or not row[key].strip():
-                lint.fail(registry_path, f"{transition_id}.{key} must be a non-empty string")
-
-    declared = {(source, target) for source, row in state_rows.items()
-                for target in row.get("allowed_exits", []) if isinstance(target, str)}
-    actual = {(row.get("from_state"), row.get("to_state")) for row in transitions
-              if isinstance(row, dict) and isinstance(row.get("from_state"), str)
-              and isinstance(row.get("to_state"), str)}
-    if declared != actual:
-        lint.fail(registry_path, f"transition mismatch: missing={sorted(declared - actual)}, extra={sorted(actual - declared)}")
-
-    if amendable_state is not None:
-        amendment_arrow = f"{amendable_state}_to_{amendable_state}"
-        if amendment_arrow not in transition_ids:
-            lint.fail(
-                registry_path,
-                f"selector_amendment names {amendable_state} amendable but {amendment_arrow} is not "
-                "registered; an in-place amendment needs its own arrow so the crash vector covers it",
-            )
-
-    chain = ["absent_to_" + MLS_CREATOR_BOOTSTRAP_PROGRESS_ORDER[0]] + [
-        f"{a}_to_{b}"
-        for a, b in zip(
-            MLS_CREATOR_BOOTSTRAP_PROGRESS_ORDER, MLS_CREATOR_BOOTSTRAP_PROGRESS_ORDER[1:]
-        )
-    ]
-    missing_chain = [item for item in chain if item not in transition_ids]
-    if "genesis_intent_persisted_to_superseded" not in transition_ids:
-        lint.fail(registry_path, "the accepted winner before the local acceptance checkpoint requires genesis_intent_persisted_to_superseded")
-    if missing_chain:
-        lint.fail(registry_path, f"the ruled progress chain has unregistered arrows: {missing_chain}")
-
     fixture_path = MLS_CREATOR_BOOTSTRAP_FIXTURE_PATH
-    fixture = load_json(lint, fixture_path)
-    if not isinstance(fixture, dict):
-        return
+    registry = load_json(lint, registry_path) or {}
+    fixture = load_json(lint, fixture_path) or {}
+    check_mls_creator_bootstrap_realm_purposes(lint, registry_path, registry)
     check_mls_genesis_timestamp_cases(lint, fixture)
-    if fixture.get("covers_vectors") != [MLS_CREATOR_BOOTSTRAP_VECTOR_ID]:
-        lint.fail(fixture_path, f"covers_vectors must be exactly [{MLS_CREATOR_BOOTSTRAP_VECTOR_ID!r}]")
-    if fixture.get("registry_under_test") != "spec/v1/artifacts/registry/mls-creator-bootstrap-transaction-registry.json":
-        lint.fail(fixture_path, "registry_under_test must name the creator bootstrap transaction registry")
-    assertions = fixture.get("global_assertions")
-    if not isinstance(assertions, list) or len(assertions) < 3:
-        lint.fail(fixture_path, "global_assertions must state the single-accepted-Genesis closure")
-
-    crash_cases = fixture.get("crash_cases")
-    if not isinstance(crash_cases, list) or not crash_cases:
-        lint.fail(fixture_path, "crash_cases must be a non-empty list")
+    if registry.get("conformance_vector_ids") != [MLS_CREATOR_BOOTSTRAP_VECTOR_ID] or fixture.get("covers_vectors") != [MLS_CREATOR_BOOTSTRAP_VECTOR_ID]:
+        lint.fail(fixture_path, "creator transaction vector binding mismatch")
+    fields = {
+        "genesis_staged": [
+            "attempt_generation",
+            "encrypted_epoch0_private_state",
+            "creator_leaf_authority",
+            "cipher_suite",
+            "mls_group_state_material",
+            "signed_request_bytes",
+            "idempotency_key",
+            "genesis_event_id",
+            "outbound_queue_item_id"
+        ],
+        "ready": [
+            "attempt_generation",
+            "genesis_event_id",
+            "stream_commit",
+            "checkpoint_ref"
+        ],
+        "rejected": [
+            "attempt_generation",
+            "genesis_event_id",
+            "error_code"
+        ],
+        "superseded": [
+            "attempt_generation",
+            "genesis_event_id",
+            "winning_genesis_event_id"
+        ],
+        "quarantined": [
+            "attempt_generation",
+            "diagnostic_ref"
+        ]
+    }
+    edges = [(None, "genesis_staged"), *[("genesis_staged", state) for state in list(fields)[1:]], ("rejected", "genesis_staged")]
+    states = registry.get("states", [])
+    if [row.get("state_id") for row in states] != list(fields):
+        lint.fail(registry_path, "creator transaction states must match the five registered dispositions")
         return
-
-    observed: set[tuple[str, str]] = set()
-    for index, case in enumerate(crash_cases):
-        label = f"crash_cases[{index}]"
-        if not isinstance(case, dict):
-            lint.fail(fixture_path, f"{label} must be an object")
-            continue
-        transition_id = case.get("transition")
-        injection = case.get("injection")
-        if transition_id not in transition_ids:
-            lint.fail(fixture_path, f"{label}.transition is not a registered arrow: {transition_id!r}")
-            continue
-        if injection not in {"pre_commit", "post_commit"}:
-            lint.fail(fixture_path, f"{label}.injection must be pre_commit or post_commit")
-            continue
-        suffix = "crash_before_commit" if injection == "pre_commit" else "crash_after_commit"
-        if case.get("name") != f"{transition_id}__{suffix}":
-            lint.fail(fixture_path, f"{label}.name must be {transition_id}__{suffix}")
-        if (transition_id, injection) in observed:
-            lint.fail(fixture_path, f"{label} duplicates {transition_id} {injection}")
-        observed.add((transition_id, injection))
-        if not isinstance(case.get("expected_state"), str) or not case["expected_state"].strip():
-            lint.fail(fixture_path, f"{label}.expected_state must be a non-empty string")
-        elif case["expected_state"] not in state_rows and case["expected_state"] != "absent":
-            lint.fail(fixture_path, f"{label}.expected_state is not a registered state")
-        if not isinstance(case.get("expected"), str) or not case["expected"].strip():
-            lint.fail(fixture_path, f"{label}.expected must be a non-empty string")
-        invariants = case.get("invariants")
-        if not isinstance(invariants, list) or not invariants:
-            lint.fail(fixture_path, f"{label}.invariants must be a non-empty array")
-
-    for transition_id in transition_ids:
-        for injection in ("pre_commit", "post_commit"):
-            if (transition_id, injection) not in observed:
-                lint.fail(
-                    fixture_path,
-                    f"arrow {transition_id} has no {injection} crash case; "
-                    "every registered arrow needs a crash and reload on both sides",
-                )
-
-    scenario_cases = fixture.get("scenario_cases")
-    if not isinstance(scenario_cases, list):
-        lint.fail(fixture_path, "scenario_cases must be a list")
+    kinds = ("progress", "terminal_success", "terminal_attempt", "terminal_failure", "terminal_failure")
+    for index, row in enumerate(states):
+        state = row["state_id"]
+        if (row.get("ordinal") != index + 1 or row.get("kind") != kinds[index]
+                or row.get("required_durable_fields") != fields[state]
+                or row.get("allowed_exits") != [end for start, end in edges if start == state]
+                or row.get("failure_disposition") != ("quarantined" if index == 0 else "terminal")):
+            lint.fail(registry_path, f"invalid durable fields or disposition for {state}")
+    rows = registry.get("transitions", [])
+    if [(row.get("from_state"), row.get("to_state")) for row in rows] != edges:
+        lint.fail(registry_path, "creator transaction must cover exactly six directed transitions")
         return
-    scenario_names = [
-        case.get("name") for case in scenario_cases if isinstance(case, dict)
-    ]
-    missing_scenarios = [name for name in MLS_CREATOR_BOOTSTRAP_SCENARIOS if name not in scenario_names]
-    if missing_scenarios:
-        lint.fail(fixture_path, f"scenario_cases misses ruled failure coverage: {missing_scenarios}")
-    for index, case in enumerate(scenario_cases):
-        label = f"scenario_cases[{index}]"
-        if not isinstance(case, dict):
-            lint.fail(fixture_path, f"{label} must be an object")
-            continue
-        for key in ("name", "given", "action", "expected"):
-            if not isinstance(case.get(key), str) or not case[key].strip():
-                lint.fail(fixture_path, f"{label}.{key} must be a non-empty string")
-        invariants = case.get("invariants")
-        if not isinstance(invariants, list) or not invariants:
-            lint.fail(fixture_path, f"{label}.invariants must be a non-empty array")
+    expected = []
+    for row in rows:
+        start, end = row["from_state"] or "absent", row["to_state"]
+        tid = f"{start}_to_{end}"
+        if row.get("transition_id") != tid or not row.get("commit_boundary"):
+            lint.fail(registry_path, f"invalid transition boundary for {tid}")
+        for injection, state, field in [("pre_commit", start, "crash_before_commit"), ("post_commit", end, "crash_after_commit")]:
+            if not row.get(field):
+                lint.fail(registry_path, f"missing crash rule for {tid}")
+            expected.append((tid, injection, state, row.get(field)))
+    if [(c.get("transition"), c.get("injection"), c.get("expected_state"), c.get("expected")) for c in fixture.get("crash_cases", [])] != expected:
+        lint.fail(fixture_path, "cover both sides of every creator commit boundary")
+    scenarios = {
+        "lost_response": "replay_identical_request_and_key",
+        "revoked_after_timeout": "pause_keep_staged",
+        "replay_after_epoch_advance": "settle_preserve_newer_checkpoint",
+        "authenticated_zero_write": "reject_then_explicit_new_generation",
+        "different_winner": "persist_superseded_before_erasure",
+        "matching_winner": "verify_original_commit_before_ready",
+        "unknown_winner": "keep_staged",
+        "checkpoint_without_receipt": "resume_settlement_idempotently",
+        "unsigned_success": "keep_staged",
+        "damaged_staged_ciphertext": "quarantine",
+        "head_conflict": "freeze_fork"
+    }
+    if fixture.get("scenario_cases") != [dict(case_id=k, expected=v) for k, v in scenarios.items()]:
+        lint.fail(fixture_path, "creator recovery scenario mismatch")

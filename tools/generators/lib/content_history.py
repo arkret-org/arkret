@@ -357,7 +357,8 @@ def ciphertext_digest(envelope):
 
 
 def verify_root_index(envelope, plaintext):
-    if plaintext["backup_kind"] != "secret_storage":
+    device = envelope["actor_id"]["kind"] == "account" and "device_id" in envelope["signature_proof"]
+    if plaintext["backup_kind"] != ("content_epoch_root_deposit" if device else "secret_storage"):
         raise ValueError("invalid backup kind")
     for field in ("backup_id", "series_id", "series_sequence"):
         if envelope[field] != plaintext[field]:

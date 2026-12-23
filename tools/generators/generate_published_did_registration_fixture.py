@@ -47,10 +47,20 @@ def _build_inputs():
     anchor = deepcopy(genesis['principal_registration_anchor_evidence']['anchor'])
     create_case = next(x for x in content['cases'] if x['case_id'].startswith('principal_control_realm_id_is_event_derived'))
     create = deepcopy(create_case['complete_wire_event'])
-    authorize = deepcopy(create)
-    authorize['kind'] = 'ak.device.authorize'
-    authorize['payload'] = deepcopy(genesis['founding_authorize']['payload'])
-    authorize['event_id'] = next(x for x in content['cases'] if x['case_id'] == 'human_founding_device_authorize_binds_the_derived_realm')['derived_event_id']
+    from tools.generators.regenerate_human_pcr_registration_anchor import (
+        CONFORMANCE_ED25519_SEED, recompute_case, resign,
+    )
+    initial = genesis['initial_recovery_policy']
+    def device_event(kind, payload):
+        wire = dict(create, kind=kind, payload=payload,
+                    scope_ref=dict(kind='realm', realm_id=root['pcr_realm_id']),
+                    producer_proof=dict(created_at=create['created_at']))
+        entry = dict(complete_wire_event=wire, suite_wire_code=create_case['suite_wire_code'])
+        recompute_case(entry)
+        resign(entry, CONFORMANCE_ED25519_SEED, initial['signature_proof']['verification_method'])
+        return wire
+    authorize = device_event('ak.device.authorize', genesis['founding_authorize']['payload'])
+    policy = device_event('ak.policy.set', dict(policy_id=initial['policy_id'], value=initial))
     session = {
         'device_id': genesis['founding_device_descriptor']['device_id'],
         'session_public_key': genesis['initial_session_request']['value']['session_public_key'],
@@ -74,7 +84,7 @@ def _build_inputs():
         'identity_creation_lease_id': root['identity_creation_lease_id'], 'lease_fence': root['lease_fence'],
         'did': root['did'], 'principal_registration_anchor': anchor,
         'registration_did_evidence_draft': evidence,
-        'pcr_genesis_unit': {'events': [create, authorize]}, 'initial_session': session,
+        'pcr_genesis_unit': {'events': [create, authorize, policy]}, 'initial_session': session,
     }
     proof = {key: deepcopy(root[key]) for key in ('account_subject', 'principal_id', 'did', 'did_version_id', 'control_key_digest', 'registration_anchor_digest', 'pcr_realm_id', 'genesis_unit_kinds', 'identity_creation_lease_id', 'lease_fence', 'dpop_jkt', 'audience_id', 'origin', 'trust_domain')}
     proof.update(proof_kind='did_bound_signature', purpose='account_binding_for_published_did',
@@ -122,7 +132,7 @@ def _build_inputs():
     bad['published_identity']['pcr_genesis_unit']['events'].pop()
     case('partial_genesis', register, bad, False)
     bad = deepcopy(request)
-    bad['published_identity']['pcr_genesis_unit']['events'].reverse()
+    bad['published_identity']['pcr_genesis_unit']['events'][0:2] = reversed(bad['published_identity']['pcr_genesis_unit']['events'][0:2])
     case('reversed_genesis', register, bad, False)
     bad = deepcopy(request)
     bad['proof']['challenge_id'] = 'genesis-challenge-000001'

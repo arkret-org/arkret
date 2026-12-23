@@ -2185,6 +2185,9 @@
                 "expected_commit_id": {
                   "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
                   "description": "Exact covering Commit ID of this current write target. Preserve the registered selector, current authority, null/never-written and acceptance-transaction checks; read-side revision retains its position."
+                },
+                "end_if_empty": {
+                  "const": true
                 }
               },
               "additionalProperties": false
@@ -3840,9 +3843,9 @@
       ],
       "additionalProperties": false
     },
-    "direct_conversation_bound_payload": {
+    "direct_conversation_binding_facts": {
       "type": "object",
-      "description": "One immutable participant-signed confirmation of the founding coordinates and durable first exact-pair MLS completion. A different Event cannot add another confirmation. All fixed fields must match the original accepted founding unit and first exact-pair state; no binding_digest or extra state fields.",
+      "description": "Immutable projection of the original founding unit and first exact-pair winning MLS Commit.",
       "required": [
         "pair_key",
         "unordered_participant_ids",
@@ -5595,7 +5598,7 @@
     },
     "mls_governance_binding": {
       "type": "object",
-      "description": "Single closed MLS binding shared by signed Event payload, GroupContext extension and pre-Genesis proposal. Five shared members plus one Sidecar-only participant_authority_digest. The digest is the own Station's participant/incarnation intent, not a global current or endpoint-readiness proof. No authority-stream reference array is carried.",
+      "description": "Single closed MLS binding shared by the signed Event payload and GroupContext extension. Five shared members plus one Sidecar-only participant_authority_digest. The digest is the own Station's participant/incarnation intent, not a global current or endpoint-readiness proof. No authority-stream reference array is carried.",
       "x-arkret-deterministic-cbor": {
         "map_key_order": [
           "next_epoch",
@@ -5672,35 +5675,6 @@
           }
         }
       ],
-      "additionalProperties": false
-    },
-    "mls_genesis_binding_proposal_carrier": {
-      "type": "object",
-      "description": "Closed local pre-Genesis proposal carrier. It identifies the future ak.mls.genesis Event route, proposal class, complete sender and target scope, and reuses the exact mls_governance_binding definition instead of declaring a second binding shape. target_scope MUST equal proposed_group_genesis_binding.effective_scope field by field; the binding MUST carry a null base_group_state_event_id, previous_epoch=0, next_epoch=0 and key_access_revision=0.",
-      "required": [
-        "event_kind",
-        "proposal_kind",
-        "sender_actor_id",
-        "target_scope",
-        "proposed_group_genesis_binding"
-      ],
-      "properties": {
-        "event_kind": {
-          "const": "ak.mls.genesis"
-        },
-        "proposal_kind": {
-          "const": "group_genesis_binding"
-        },
-        "sender_actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/actor_id"
-        },
-        "target_scope": {
-          "$ref": "#/$defs/effective_scope"
-        },
-        "proposed_group_genesis_binding": {
-          "$ref": "#/$defs/mls_governance_binding"
-        }
-      },
       "additionalProperties": false
     },
     "moderation_decision_lift_payload": {
@@ -8494,6 +8468,26 @@
         },
         "audience_revision": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+        },
+        "initial_placement": {
+          "type": "object",
+          "required": [
+            "board_space_id",
+            "target_space_id",
+            "rank"
+          ],
+          "properties": {
+            "board_space_id": {
+              "$ref": "#/$defs/board_space_id"
+            },
+            "target_space_id": {
+              "$ref": "#/$defs/list_space_id"
+            },
+            "rank": {
+              "$ref": "#/$defs/rank"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false,

@@ -239,7 +239,7 @@
     },
     "pcr_genesis_unit": {
       "type": "object",
-      "description": "Exact ordered, atomic PCR genesis unit. The first Event is identity-root signed ak.realm.create; the second is founding-device signed ak.device.authorize. Neither signer has an accepted Arkret signer projection before this unit, so neither producer proof is resolved through the ordinary device directory. The first key is resolved only from principal_registration_anchor, branch-matched registration_did_evidence or published_registration_did_evidence and the selected registration control proof; the second key is resolved only from the root-signed founding descriptor, authorize payload and unit-local candidate overlay. For the second Event proof.verification_method, the verifier parses the DID URL, requires the registered adapter to project its bare DID component to principal_id, and requires its fragment to equal device_id (the complete ak:device UUID string); constructing a DID URL by appending to did_core_id is forbidden, and did:key is not accepted for this slot. The verifier MUST NOT consult or mutate the durable device directory until every check succeeds. These Events are replayable only inside this complete unit and its durable private genesis evidence and signed Station commits, never as standalone shared-history Events. No partial acceptance is permitted.",
+      "description": "Exact ordered, atomic PCR genesis unit. The first Event is identity-root signed ak.realm.create; the second is founding-device signed ak.device.authorize. Neither signer has an accepted Arkret signer projection before this unit, so neither producer proof is resolved through the ordinary device directory. The first key is resolved only from principal_registration_anchor, branch-matched registration_did_evidence or published_registration_did_evidence and the selected registration control proof; the second key is resolved only from the root-signed founding descriptor, authorize payload and unit-local candidate overlay. For the second Event proof.verification_method, the verifier parses the DID URL, requires the registered adapter to project its bare DID component to principal_id, and requires its fragment to equal device_id (the complete ak:device UUID string); constructing a DID URL by appending to did_core_id is forbidden, and did:key is not accepted for this slot. The verifier MUST NOT consult or mutate the durable device directory until every check succeeds. These Events are replayable only inside this complete unit and its durable private genesis evidence and signed Station commits, never as standalone shared-history Events. No partial acceptance is permitted. The founding device signs the third ak.policy.set Event and its complete effective revision-one policy. Its projection must exactly equal the root-certified initial_recovery_policy.",
       "required": [
         "events"
       ],
@@ -296,11 +296,49 @@
                   ]
                 }
               ]
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "./event-envelope.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "ak.policy.set"
+                    },
+                    "payload": {
+                      "$ref": "./recovery-policy.schema.json#/$defs/recovery_policy_set_payload",
+                      "properties": {
+                        "value": {
+                          "properties": {
+                            "policy_revision": {
+                              "const": 1
+                            },
+                            "supersedes_id": {
+                              "type": "null"
+                            }
+                          }
+                        }
+                      },
+                      "not": {
+                        "required": [
+                          "recovery_policy_certificate"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                }
+              ]
             }
           ],
           "items": false,
-          "minItems": 2,
-          "maxItems": 2
+          "minItems": 3,
+          "maxItems": 3
         }
       },
       "additionalProperties": false
@@ -443,7 +481,9 @@
           "type": "object",
           "required": [
             "outcome",
-            "committed_event_refs"
+            "committed_event_refs",
+            "sidecar_view",
+            "claimed_agent_keypackages"
           ],
           "properties": {
             "outcome": {
@@ -455,10 +495,17 @@
             },
             "committed_event_refs": {
               "type": "array",
-              "minItems": 2,
-              "maxItems": 2,
               "items": {
                 "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
+              }
+            },
+            "sidecar_view": {
+              "$ref": "./agent-operations.schema.json#/$defs/sidecar_view"
+            },
+            "claimed_agent_keypackages": {
+              "type": "array",
+              "items": {
+                "$ref": "./keypackage-operations.schema.json#/$defs/keypackages_claim_response_body"
               }
             }
           },
@@ -468,15 +515,22 @@
           "type": "object",
           "required": [
             "outcome",
-            "existing"
+            "sidecar_view",
+            "claimed_agent_keypackages"
           ],
           "properties": {
             "outcome": {
               "const": "existing",
               "x-arkret-outcome-scope": "sidecar_ensure"
             },
-            "existing": {
+            "sidecar_view": {
               "$ref": "./agent-operations.schema.json#/$defs/sidecar_view"
+            },
+            "claimed_agent_keypackages": {
+              "type": "array",
+              "items": {
+                "$ref": "./keypackage-operations.schema.json#/$defs/keypackages_claim_response_body"
+              }
             }
           },
           "additionalProperties": false
@@ -485,19 +539,207 @@
     },
     "sidecar_ensure_request_body": {
       "type": "object",
-      "required": [
-        "create_event",
-        "main_strand_event"
-      ],
       "properties": {
         "create_event": {
           "$ref": "#/$defs/sidecar_create_event"
         },
         "main_strand_event": {
           "$ref": "#/$defs/sidecar_main_strand_event"
+        },
+        "realm_id": {
+          "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "context_attach_event": {
+          "allOf": [
+            {
+              "$ref": "./event-envelope.schema.json"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "ak.sidecar.context.attach"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          ]
+        },
+        "mls_genesis_submission": {
+          "type": "object",
+          "required": [
+            "event",
+            "mls_group_state_material"
+          ],
+          "properties": {
+            "event": {
+              "allOf": [
+                {
+                  "$ref": "./event-envelope.schema.json"
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "const": "ak.mls.genesis"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                }
+              ]
+            },
+            "mls_group_state_material": {
+              "$ref": "./authority-commit-operations.schema.json#/$defs/mls_group_state_material"
+            }
+          },
+          "additionalProperties": false
+        },
+        "audience_confirm_event": {
+          "allOf": [
+            {
+              "$ref": "./event-envelope.schema.json"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "ak.sidecar.audience.confirm"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          ]
+        },
+        "permission_set_events": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "./event-envelope.schema.json"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "ak.sidecar.permission.set"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            ]
+          }
+        },
+        "claim_confirmed_agent_keypackages": {
+          "type": "boolean"
+        },
+        "confirmed_agent_claim_requests": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "./keypackage-operations.schema.json#/$defs/keypackages_claim_request_body"
+          }
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "create_event",
+            "main_strand_event"
+          ],
+          "not": {
+            "required": [
+              "realm_id"
+            ]
+          }
+        },
+        {
+          "required": [
+            "realm_id"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "create_event"
+                ]
+              },
+              {
+                "required": [
+                  "main_strand_event"
+                ]
+              }
+            ]
+          },
+          "anyOf": [
+            {
+              "required": [
+                "context_attach_event"
+              ]
+            },
+            {
+              "required": [
+                "mls_genesis_submission"
+              ]
+            },
+            {
+              "required": [
+                "audience_confirm_event"
+              ]
+            },
+            {
+              "required": [
+                "permission_set_events"
+              ]
+            },
+            {
+              "required": [
+                "claim_confirmed_agent_keypackages"
+              ],
+              "properties": {
+                "claim_confirmed_agent_keypackages": {
+                  "const": true
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "claim_confirmed_agent_keypackages"
+            ],
+            "properties": {
+              "claim_confirmed_agent_keypackages": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "confirmed_agent_claim_requests"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "confirmed_agent_claim_requests"
+              ]
+            }
+          }
+        }
+      ]
     },
     "signature": {
       "type": "object",

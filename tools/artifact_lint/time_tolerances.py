@@ -42,7 +42,7 @@ for magnitude, direction, step, slugs in [
         "accepted_device_possession server_challenge target_proof inline_recovery join_gate "
         "join_gate_event history_request contact_verification generation_cert endpoint_cert "
         "device_window user_did_genesis recovery_key mls_claim peer_claim mls_leaf "
-        "mls_claim_commit mls_claim_replay mls_reservation mls_join_check mls_join_receipt "
+        "mls_claim_commit mls_claim_replay mls_join_grant "
         "agent_authorization agent_accepted agent_liveness "
     )),
     ("device_skew", "symmetric_timestamp", 1, (
@@ -59,7 +59,7 @@ for magnitude, direction, step, slugs in [
         "content_retirement content_fact delivery_source consent_signed_read "
         "call_invitation_admission consent_human_read consent_proxy_write consent_publish "
         "consent_admission_cut agent_session_proof service_did_genesis method_history_head "
-        "actor_control actor_next_method actor_new_service actor_recovery genesis_absence "
+        "actor_control actor_next_method actor_new_service actor_recovery "
         "mls_finality mls_terminal session_grant security_rotation agent_authority "
         "controller_gate agent_resolved agent_signed agent_committed realm_snapshot handle_status "
         "handle_claim principal_locator locator_proof principal_projection did_observed "

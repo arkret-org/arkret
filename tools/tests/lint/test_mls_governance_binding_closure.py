@@ -19,7 +19,6 @@ FINAL = (gate.ARTIFACTS / "fixtures/final-conformance-closure-fixture.json").res
 SCHEMA = (gate.ARTIFACTS / "schemas/event-payload.schema.json").resolve()
 AGENT_SCHEMA = (gate.ARTIFACTS / "schemas/agent-operations.schema.json").resolve()
 EXTENSIONS = (gate.ARTIFACTS / "registry/mls-extension-registry.json").resolve()
-BOOTSTRAP = (gate.ARTIFACTS / "registry/mls-creator-bootstrap-transaction-registry.json").resolve()
 
 
 class MlsGovernanceBindingClosureTest(unittest.TestCase):
@@ -216,61 +215,6 @@ class MlsGovernanceBindingClosureTest(unittest.TestCase):
             value["$defs"]["mls_governance_binding"]["properties"]["key_access_revision"]["$ref"] = "./decimal-integers.schema.json#/$defs/nonnegative_int64_decimal"
 
         self.assertTrue(any("key_access_revision must be uint64" in error for error in self._run(SCHEMA, mutate)))
-
-    def test_proposal_carrier_must_reuse_the_binding_ref(self) -> None:
-        def mutate(value):
-            prop = value["$defs"]["mls_genesis_binding_proposal_carrier"]["properties"]
-            prop["proposed_group_genesis_binding"] = copy.deepcopy(value["$defs"]["mls_governance_binding"])
-
-        self.assertTrue(any("direct $ref" in error for error in self._run(SCHEMA, mutate)))
-
-    def test_proposal_carrier_route_kind_is_structural(self) -> None:
-        def mutate(value):
-            value["$defs"]["mls_genesis_binding_proposal_carrier"]["properties"]["event_kind"]["const"] = "ak.mls.commit"
-
-        self.assertTrue(any("ak.mls.genesis" in error for error in self._run(SCHEMA, mutate)))
-
-    def test_proposal_target_scope_must_equal_the_binding_scope(self) -> None:
-        def mutate(value):
-            value["cases"][4]["accepted_carrier"]["target_scope"]["realm_id"] = (
-                "ak:realm:ATh7OWLLpUdTVYsKdp6rkClScUpjYJlF1Y3byjeyHS8J"
-            )
-
-        self.assertTrue(any("target_scope" in error for error in self._run(FIXTURE, mutate)))
-
-    def test_missing_proposal_member_fails_at_closed_schema(self) -> None:
-        def mutate(value):
-            sample = next(
-                item for item in value["cases"][4]["rejection_samples"]
-                if item["name"] == "proposal_binding_member_missing"
-            )
-            sample["expected"]["reason"] = "mls_genesis_binding_proposal_required"
-
-        self.assertTrue(any("schema_violation" in error for error in self._run(FIXTURE, mutate)))
-
-    def test_missing_proposal_sender_fails_at_closed_schema(self) -> None:
-        def mutate(value):
-            sample = next(
-                item for item in value["cases"][4]["rejection_samples"]
-                if item["name"] == "proposal_sender_missing"
-            )
-            sample["expected"]["reason"] = "mls_genesis_binding_proposal_mismatch"
-
-        self.assertTrue(any("schema_violation" in error for error in self._run(FIXTURE, mutate)))
-
-    def test_extension_registry_must_point_at_the_carrier(self) -> None:
-        def mutate(value):
-            value["extensions"][1]["proposal_carrier_schema_ref"] = (
-                "schemas/event-payload.schema.json#/$defs/mls_governance_binding"
-            )
-
-        self.assertTrue(any("formal proposal carrier" in error for error in self._run(EXTENSIONS, mutate)))
-
-    def test_creator_bootstrap_registry_must_bind_the_formal_carrier(self) -> None:
-        def mutate(value):
-            value["proposal_carrier_contract"]["wire_exposure"] = "http"
-
-        self.assertTrue(any("wire endpoint" in error for error in self._run(BOOTSTRAP, mutate)))
 
     def test_digest_shaped_revision_cannot_return_to_final_fixture(self) -> None:
         def mutate(value):

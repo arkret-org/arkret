@@ -474,6 +474,7 @@
         "principal_control_realm_id",
         "principal_genesis_event",
         "founding_device_authorize_event",
+        "initial_recovery_policy_event",
         "genesis_commits",
         "current_resolution_event",
         "predecessor_resolution_events",
@@ -496,12 +497,18 @@
         "founding_device_authorize_event": {
           "$ref": "#/$defs/founding_device_authorize_event"
         },
+        "initial_recovery_policy_event": {
+          "$ref": "./principal-operations.schema.json#/$defs/pcr_genesis_unit/properties/events/prefixItems/2"
+        },
         "genesis_commits": {
           "type": "array",
-          "description": "The two consecutive StreamCommit objects accepting principal_genesis_event and founding_device_authorize_event in that order.",
-          "minItems": 2,
-          "maxItems": 2,
+          "description": "Consecutive StreamCommits accepting creation, device authorization and initial recovery policy.",
+          "minItems": 3,
+          "maxItems": 3,
           "prefixItems": [
+            {
+              "$ref": "./stream-commit.schema.json"
+            },
             {
               "$ref": "./stream-commit.schema.json"
             },

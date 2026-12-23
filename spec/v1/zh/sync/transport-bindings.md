@@ -96,7 +96,7 @@ Transport binding MUST 映射到 `artifacts/registry/contract-registry.json#oper
 | `ak.self.committed_event.stream.subscribe.v1` | 订阅获准 stream 的增量流，可选 bounded catch-up replay。 |
 | `ak.peer.events.command.submit.v1` | 唯一 peer Event ingress；closed union 严分 `authority_forward` 单提交、bounded `committed_replication` 与 `registered_atomic_unit`。 |
 | `ak.peer.committed_event.read.scan.v1` | federation peer 按获准的单个 authority stream 与 `stream_position` 拉取或回填 Event；不使用 cursor。 |
-| `ak.peer.contact.command.submit.v1` | federation peer以closed XOR投递原签名`ak.contact.*` fact、对应source-signed acceptance receipt与可刷新current proof；不得承载`ak.direct_conversation.bound`、共享Realm Event或unsigned service row。 |
+| `ak.peer.contact.command.submit.v1` | federation peer以closed XOR投递原签名`ak.contact.*` fact、对应source-signed acceptance receipt与可刷新current proof；不得承载共享Realm Event或unsigned service row。 |
 | `ak.self.contact.scope.command.update.v1` | Contact issuer-local signed full-set scope replacement，固定`phase=prepare\|commit`。 |
 | `ak.self.actor_private_events.command.submit.v1` | controller 携带 `Authorization: DPoP <session_grant>` 与 `DPoP: <dpop_proof_jws>` 在自己的 Account Authority 提交 `ak.agent.participation.set` 等私有事件；不产生 Realm Event、不走 peer relay。 |
 | `ak.self.account.read.viewer.v1` | 当前 holder 的账号主体自读；响应使用 signed handle claim / ref / digest。 |

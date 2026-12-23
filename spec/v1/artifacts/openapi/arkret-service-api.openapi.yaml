@@ -600,10 +600,6 @@ components:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialRequestBody
     MlsGroupStateMaterialResponseBody:
       $ref: ../schemas/service-operation-dtos.schema.json#/$defs/MlsGroupStateMaterialResponseBody
-    MlsJoinReceiptIssueRequestBody:
-      $ref: ../schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_request_body
-    MlsJoinReceiptIssueResponseBody:
-      $ref: ../schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_response_body
     MlsMemberGroupStateMaterialReadRequestBody:
       $ref: ../schemas/mls-roster-authority.schema.json#/$defs/mls_member_group_state_material_read_request_body
     MlsMemberRosterAuthorityReadRequestBody:
@@ -8110,6 +8106,108 @@ paths:
           headers:
             Retry-After:
               $ref: '#/components/headers/RetryAfter'
+  /_arkret/peer/mls/first-leaves/reconcile:
+    post:
+      operationId: ak.peer.mls.first_leaf.command.reconcile.v1
+      security:
+      - HttpMessageSignature: []
+        SourceServiceId: []
+        DestinationServiceId: []
+        SourceTrustDomain: []
+        DestinationTrustDomain: []
+        ContentDigest: []
+      summary: Reconcile one private first-leaf consent.
+      description: Private first leaf consent for a pre-Genesis member. An authenticated target registers its signed
+        allocation. An authorized current committer resolves the original for the exact active membership. Recheck
+        authorization on every retry. See device-lifecycle §9.2.2.
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf_request_body
+      responses:
+        '200':
+          description: Original target-signed first-leaf consent.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf
+        '404':
+          description: Unknown or unauthorized target (not_found).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Conflicting live allocation or ineligible membership (duplicate_conflict or failed_precondition).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Required native evidence is unavailable (revision_unavailable).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+        '400':
+          description: Possible registered errors include claim_failed, json_invalid, param_invalid, param_missing.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include did_proof_required, signature_invalid, unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Possible registered errors include capability_denied.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Possible registered errors include payload_too_large.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Possible registered errors include unsupported_content_encoding.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Possible registered errors include schema_violation.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Possible registered errors include rate_limited.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              required: true
+              schema:
+                type: string
+        '500':
+          description: Possible registered errors include internal_error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /_arkret/peer/mls/group-state-material/resolve:
     post:
       operationId: ak.peer.mls.group_state_material.read.resolve.v1
@@ -17320,6 +17418,105 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
+  /_arkret/self/mls/first-leaves/reconcile:
+    post:
+      operationId: ak.self.mls.first_leaf.command.reconcile.v1
+      security:
+      - SessionGrantAuth: []
+        DpopProof: []
+      summary: Reconcile one private first-leaf consent.
+      description: Private first leaf consent for a pre-Genesis member. An authenticated target registers its signed
+        allocation. An authorized current committer resolves the original for the exact active membership. Recheck
+        authorization on every retry. See device-lifecycle §9.2.2.
+      parameters: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf_request_body
+      responses:
+        '200':
+          description: Original target-signed first-leaf consent.
+          content:
+            application/json:
+              schema:
+                $ref: ../schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf
+        '404':
+          description: Unknown or unauthorized target (not_found).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          description: Conflicting live allocation or ineligible membership (duplicate_conflict or failed_precondition).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          description: Required native evidence is unavailable (revision_unavailable).
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+        '400':
+          description: Possible registered errors include claim_failed, json_invalid, param_invalid, param_missing.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '401':
+          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
+            did_proof_required, signature_invalid, soft_logged_out, unauthenticated.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '403':
+          description: Possible registered errors include account_suspended, capability_denied.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '413':
+          description: Possible registered errors include payload_too_large.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Possible registered errors include unsupported_content_encoding.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Possible registered errors include schema_violation.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          description: Possible registered errors include rate_limited.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          headers:
+            Retry-After:
+              required: true
+              schema:
+                type: string
+        '500':
+          description: Possible registered errors include internal_error.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
   /_arkret/self/mls/group-state-material/resolve:
     post:
       operationId: ak.self.mls.group_state_material.read.resolve.v1
@@ -17419,104 +17616,6 @@ paths:
             application/problem+json:
               schema:
                 $ref: '#/components/schemas/Problem'
-  /_arkret/self/mls/join-receipts/issue:
-    post:
-      operationId: ak.self.mls.join_receipt.command.issue.v1
-      parameters: []
-      security:
-      - SessionGrantAuth: []
-        DpopProof: []
-      responses:
-        '200':
-          description: Issue the committer Station receipt after verifying the original device reservation, commitment
-            and exact join draft and durably freezing the private journal.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MlsJoinReceiptIssueResponseBody'
-        default:
-          description: Protocol error.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '400':
-          description: Possible registered errors include json_invalid, param_invalid, param_missing.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '401':
-          description: Possible registered errors include account_deactivated, account_erased, account_locked, auth_expired,
-            did_proof_required, signature_invalid, soft_logged_out, unauthenticated.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '403':
-          description: Possible registered errors include account_suspended, capability_denied.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '409':
-          description: Possible registered errors include conflict, duplicate_conflict, failed_precondition.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '413':
-          description: Possible registered errors include payload_too_large.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '415':
-          description: Possible registered errors include unsupported_content_encoding.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '422':
-          description: Possible registered errors include schema_violation.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '429':
-          description: Possible registered errors include rate_limited.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-          headers:
-            Retry-After:
-              required: true
-              schema:
-                type: string
-        '500':
-          description: Possible registered errors include internal_error.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-        '503':
-          description: Possible registered errors include service_unavailable, temporarily_unavailable.
-          content:
-            application/problem+json:
-              schema:
-                $ref: '#/components/schemas/Problem'
-          headers:
-            Retry-After:
-              $ref: '#/components/headers/RetryAfter'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/MlsJoinReceiptIssueRequestBody'
-      summary: Issue the committer Station receipt after verifying the original device reservation, commitment and
-        exact join draft and durably freezing the private journal.
   /_arkret/self/mls/recovery-scopes/reconcile:
     post:
       operationId: ak.self.mls.recovery_scope.command.reconcile.v1
@@ -19628,14 +19727,15 @@ paths:
           maxLength: 512
         description: Stable key bound to caller, operation and canonical request. Service signatures cover this
           header.
-      description: Atomically accept owner-signed Sidecar Realm genesis and main discussion Strand. Exact retries
-        replay the pair. Existing returns the winning private view without writing.
+      description: Atomically create or complete an owner-signed Sidecar and optionally allocate confirmed Agent
+        KeyPackages.
       security:
       - SessionGrantAuth: []
         DpopProof: []
       responses:
         '200':
-          description: Two ordered committed references or the existing Sidecar view
+          description: Authoritative Sidecar view, ordered commit references where applicable and claimed Agent
+            KeyPackages
           content:
             application/json:
               schema:

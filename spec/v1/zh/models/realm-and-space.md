@@ -73,7 +73,7 @@ group_id_bytes = SHA-256(
 ```
 
 Arkret JSON 中的 `mls_group_id` 是 `base64url_no_pad(group_id_bytes)`，v1 固定 43 个字符。digest 固定为
-SHA-256，与 Event／StreamCommit 的固定 current-v1 content-address suite 相同——group identity 不为每个 Realm 增加 suite 分支。**承运与省略边界（normative）**：当请求或短应答同层已携带足以唯一派生 `effective_scope` 的已验证字段（含明确 `intended_scope → effective_scope` 映射与父级 Sidecar 绑定，不得取项目 Realm 代替私人范围）时，省略调用方可选择的 `mls_group_id` 镜像并由 reducer/SDK 从 `effective_scope` 派生验证；而在无同层 scope 的上传/上下文对象、RFC 9420 原生 MLS 字节及独立签名证据（回执、清单、预约）中 MUST 显式保留 `mls_group_id`（不得按字段名批删）。领取请求自身已嵌完整原件时可由精确原件派生 `join_admission_receipt_digest` 或 `leaf_allocation_digest`，同时保留仅有摘要的独立消费者及主体/整包/幂等承诺。接收方 MUST 实际验证 `GroupInfo`、目标树与精确授权，不得仅凭派生字符串接受。
+SHA-256，与 Event／StreamCommit 的固定 current-v1 content-address suite 相同——group identity 不为每个 Realm 增加 suite 分支。**承运与省略边界（normative）**：当请求或短应答同层已携带足以唯一派生 `effective_scope` 的已验证字段（含明确 `intended_scope → effective_scope` 映射与父级 Sidecar 绑定，不得取项目 Realm 代替私人范围）时，省略调用方可选择的 `mls_group_id` 镜像并由 reducer/SDK 从 `effective_scope` 派生验证；而在无同层 scope 的上传/上下文对象、RFC 9420 原生 MLS 字节及独立签名证据（回执、清单）中 MUST 显式保留 `mls_group_id`（不得按字段名批删）。领取请求自身已嵌完整原件时可由精确原件派生 `leaf_allocation_digest`，同时保留仅有摘要的独立消费者及主体/整包/幂等承诺。接收方 MUST 实际验证 `GroupInfo`、目标树与精确授权，不得仅凭派生字符串接受。
 
 v1 **只有**这一个公式。实现 MUST NOT 同时接受早期的可逆编码
 `base64url_no_pad(utf8(canonical_effective_scope_key(scope)))`，MUST NOT 按字符串长度、group epoch 或
@@ -358,20 +358,28 @@ Sidecar stream 的共同 position／事务。
 
 **genesis batch 内的 staged root proof（normative）**：同一 ordered submit batch 中位于 create 之后的 Event MAY 使用 staged authority-root proof，其绑定的 create Event MUST 是同批 slot 0，且 `controller_actor_id` MUST 等于 signed envelope `actor_id`。该 proof 只在此原子 unit 内有效；batch 外一律要求 accepted StreamCommit 下的 root-current state inclusion proof。
 
-Realm bootstrap event set 以 create 开始。创建时没有 accepted StreamCommit，因此下列两个**互斥封闭分支**内的 Event MAY 免 `expected_commit_id`（与 [`event-auth-state-resolution.md` §5](../authz/event-auth-state-resolution.md#8-安全状态与-authority commit) 使用同一句，两处 MUST 保持逐条一致）：
+Realm bootstrap event set 以 create 开始。创建时没有 accepted StreamCommit，因此下列**互斥封闭分支**内的 Event MAY 免 `expected_commit_id`（与 [`event-auth-state-resolution.md` §5](../authz/event-auth-state-resolution.md#8-安全状态与-authority commit) 使用同一句，两处 MUST 保持逐条一致）：
 
-- 普通 Collaboration 分支：`ak.realm.create`；同批同 actor 的 initial facets，顺序唯一由 `contract-registry.json.realm_bootstrap_registry.ordinary_collaboration` 登记：required `profile → policy_bundle → join_rule → history_access → discovery`，可选 `alias`，条件 `plaintext_visible_services`，最后 required creator `member.state{join}`。不得在实现中维护第二套顺序常量；
+- 普通 Collaboration 分支：`ak.realm.create`；同批同 actor 的 initial facets，顺序唯一由 `contract-registry.json.realm_bootstrap_registry.ordinary_collaboration` 登记：required `profile → policy_bundle → join_rule → history_access → discovery`，可选 `alias`，条件 `plaintext_visible_services`，required creator `member.state{join}`，可选成对 `ak.strand.create → ak.realm.default_strand.set`，最后可选 `ak.mls.genesis`。不得在实现中维护第二套顺序常量；
 - Sidecar 分支恰好本人原签 `ak.realm.create` 与主讨论 `ak.strand.create`，仅按 [Sidecar §3](./sidecar.md) 使用专用 ensure 接纳。统一使用 RealmId，无普通成员、邀请、权限转让或公开权威取材。
 - 1:1 Direct Conversation 分支：恰好 `ak.realm.create → founder ak.member.state{join} → peer ak.member.state{join} → main ak.strand.create` 四条，不得携普通 Collaboration facet。固定 profile、policy、join、history 与 discovery baseline 由 [`../identity/contact-and-direct-conversation.md` §6.2](../identity/contact-and-direct-conversation.md) 的 registered reducer contract 机械投影；第 2 槽显式写 founder membership 并携 `expected_commit_id null`。`ak.strand.create` 平时由治理 Station 解析出既有授权实例后才被接纳；但该 exact unit 的四条 Event 在同一个接纳事务内各自获得连续的 StreamCommit，Strand 无法引用尚未签发的 StreamCommit，因此在且仅在该 unit 内免 basis。
 
 不在该列表内的 state-changing Event 一律要求 `expected_commit_id`。Human PCR 只允许上文 root create + founding authorize 两项 shape；不得把普通 Realm follow-up 白名单混入 PCR genesis。批次结束后所有非锚点 state-changing Event 按 [`event-auth-state-resolution.md` §5](../authz/event-auth-state-resolution.md#8-安全状态与-authority commit) 携带 basis。
+
+普通协作群全部 7 至 12 个槽位由同一完整 Human Account（H 等于初始治理站）在同一 PCR 授权实例下以同一当前有效设备签署，省略 executed_by。
+除首槽外均指向首槽 EventId 派生的 Realm。加入后沿用 staged authority-root 及已成立的创建者成员资格，在明文切面接纳可选的初始讨论串对。
+创建主轨为 discussion 的 Strand，省略 metadata 与 encrypted_metadata；紧随其后的默认设置引用此创建 EventId 派生的 StrandId，
+仅在事务内确认从未写入时省略 expected_default_strand_id。两槽必须同现同隐。
+末尾可选 Genesis 的 effective_scope 等于外层 Realm，creator_leaf_authority 必须精确匹配同一设备及其有效 authorize_event_id。
+按独立激活相同规则核零基线、摘要、单叶、RFC 9420 GroupInfo 原签、external_pub、树及容量预留。
+两份公开 Blob、MLS current 与所有槽位同事务发布，任一失败全部回滚。
 
 Authz 含义：
 
 - 同批 facet 在 creator member slot 生效前依赖 staged authority-root proof，而不是 create 隐式 membership。批次外的授权不得回退到 envelope actor、create author 或服务本地 owner mirror。
 - `ak.realm.policy_bundle` payload MUST 携带单调递增的 `policy_revision`。初始 revision 为 `1`；后续更新必须满足 `new.policy_revision == previous.policy_revision + 1`，否则 reducer MUST 拒绝：回退用顶层 code=`policy_revision_rollback`，跳号用 code=`failed_precondition` 且 reason_code=`policy_revision_gap`。任何用于缓存或 identity_link 的 `policy_revision` MUST 覆盖 `policy_revision`，不得只 hash policy 字段值集合；MLS key-access revision 则只投影 key-access 字段，MUST NOT 因无关 revision 前进而变化。
 - **加密激活不可逆（normative）**：scope 在其唯一 `ak.mls.genesis` 被接受之前是明文 scope；该 Genesis 的 accepted StreamCommit 把 scope 不可逆地激活为 standard RFC 9420。协议不提供任何把已激活 scope 退回明文的 Event、policy 字段或 reducer 路径；激活后到达的明文内容写入 MUST `failed_precondition`，reason=`mls_activation_required`。
-- 同一 submit 批次内 reducer MUST 按 wire 顺序处理。普通 Realm：create 第一，其后是白名单内的 follow-up，最后是创建者显式 join；slot 数量、kind 或顺序不符按 closed request schema 以 `schema_violation` 整组零写入拒绝。human PCR：root-anchored create 第一、founding-device-signed authorize 第二且 unit 到此结束；其顺序或形态不符以 `pcr_genesis_unit_invalid` 原子拒绝。
+- 同一 submit 批次内 reducer MUST 按 wire 顺序处理。普通 Realm：create 第一，其后是白名单内的 follow-up，创建者显式 join 后才可按序追加默认讨论串对及 MLS 创世；slot 数量、kind 或顺序不符按 closed request schema 以 `schema_violation` 整组零写入拒绝。human PCR：root-anchored create 第一、founding-device-signed authorize 第二、同一创始设备签署的初始 ak.policy.set 第三；其顺序或形态不符以 `pcr_genesis_unit_invalid` 原子拒绝。
 - byte-identical unit retry 返回原 accepted identity/receipt，不产生第二个 Realm 或副作用；不同 canonical bytes 声称同一 Realm id 时 MUST `realm_already_exists` 或 collision quarantine。
 
 Server 端实现合规要点：
@@ -381,7 +389,7 @@ Server 端实现合规要点：
 - effective Realm query 必须组合 genesis/profile/discovery/join/history/policy/alias/lifecycle typed results；不得把 create payload 原样复制为完整 Realm，也不得读取 `realm_metadata` current state。
 - 不允许通过 spec 之外的 REST 端点（如 `POST /spaces` 之类的私造 lifecycle 命令面）来兜底 bootstrap。此类端点违反 [`sync/service-http-binding.md` §2.1](../sync/service-http-binding.md#21-rest-api-命名空间组织) 的"实现不得用未声明路径绕过 canonical operation"规则，且会让事件流上的 read-only consumer 看不到完整的 source-of-truth 事件。
 
-**Backfill / federation peer 一致性（normative）**：peer 可先取得 create bytes，但在完整 bootstrap closure 与 genesis state commitment 验证前必须保持 unresolved，不得接受后续 Realm Event、StreamCommit 或发布 effective projection。creator membership 来自 unit 最后独立 `ak.member.state{join}` slot；缺失不得本地补造。
+**Backfill / federation peer 一致性（normative）**：peer 可先取得 create bytes，但在完整 bootstrap closure 与 genesis state commitment 验证前必须保持 unresolved，不得接受后续 Realm Event、StreamCommit 或发布 effective projection。creator membership 来自 unit 中独立 `ak.member.state{join}` slot；缺失不得本地补造。
 
 ### 2.6 Realm 终态
 
@@ -447,7 +455,7 @@ v1 产品层 MUST NOT 提供不可逆的“无 successor 永久解散”提交�
 
 ### 2.7 Realm Membership FSM（normative）
 
-`ak.member.state` 以完整 `payload.member_actor_id: ActorId` 写入 `member_state`，状态模型为 `commit-ordered projection`，领域 membership 转移在唯一确认顺序处检查；账号分支的相等性包含 AccountId 两个分量。Realm 使用 [`common-fields.md` §4.5](./common-fields.md#45-membership-fsmnormative) 的共享 materialized membership FSM。永久作废加入的清理按[当前状态 §2.3](../sync/current-state.md)执行，属于 §2.6 的必要 leave。只投影 membership，成员版本取实际清理提交，原加入引用与实际写者保留在原签 Event。普通 Collaboration bootstrap 的创建者 membership 仅由 §2.5 原子 unit 最后一条独立 `ak.member.state{membership="join"}` 建立；该 slot 是对应 member current state 的 genesis write，MUST 携带 `expected_commit_id null` 并进入 genesis StreamCommit。`ak.realm.create` 自身 MUST NOT 隐式写入 membership，receiver 也不得在仅收到 create 时预置本地成员。完整 unit 接受后，服务端 MAY 从该显式 slot 建立可重建 read index。same-state transition 非法；endpoint 刷新不写 membership，更换 Station 则是 old Actor leave + new Actor 的定向 invite lifecycle create/accept，其中 accept 按当前规则原子执行新 Actor 的成员转移（knock_restricted 为 `knock -> join`，其它允许接受的规则为 `leave -> join`）。
+`ak.member.state` 以完整 `payload.member_actor_id: ActorId` 写入 `member_state`，状态模型为 `commit-ordered projection`，领域 membership 转移在唯一确认顺序处检查；账号分支的相等性包含 AccountId 两个分量。Realm 使用 [`common-fields.md` §4.5](./common-fields.md#45-membership-fsmnormative) 的共享 materialized membership FSM。永久作废加入的清理按[当前状态 §2.3](../sync/current-state.md)执行，属于 §2.6 的必要 leave。只投影 membership，成员版本取实际清理提交，原加入引用与实际写者保留在原签 Event。普通 Collaboration bootstrap 的创建者 membership 仅由 §2.5 原子 unit 中独立 `ak.member.state{membership="join"}` 建立；该 slot 是对应 member current state 的 genesis write，MUST 携带 `expected_commit_id null` 并进入 genesis StreamCommit。`ak.realm.create` 自身 MUST NOT 隐式写入 membership，receiver 也不得在仅收到 create 时预置本地成员。完整 unit 接受后，服务端 MAY 从该显式 slot 建立可重建 read index。same-state transition 非法；endpoint 刷新不写 membership，更换 Station 则是 old Actor leave + new Actor 的定向 invite lifecycle create/accept，其中 accept 按当前规则原子执行新 Actor 的成员转移（knock_restricted 为 `knock -> join`，其它允许接受的规则为 `leave -> join`）。
 
 Invite 过期只推进 `invite_lifecycle`，不写共享 member current state。base v1 bare `knock` 的过期只影响 operation eligibility，不会由本地计时器自动改写共享 member current state；其清理必须由上表列出的 authorized writer 提交显式 `leave`。receiver MUST NOT 根据本地墙钟合成 reducer-derived member event。
 
@@ -546,7 +554,7 @@ Direct Conversation Realm MUST：
 - `found` 且可发送时 active member count 等于 2；任一 participant 离开、被移除或其它 gate 失败时，同一稳定 DM 投影为 `suspended`，恢复时仍使用原 Realm。向 DM Realm 加第三人 MUST 被拒绝。binding 或 membership 投影不能解析为恰好两个 distinct principal participant 时，新写入 MUST fail closed，reason 为 `direct_conversation_member_count_invalid`；既有稳定会话投影为 `suspended` 而不是被替换。升级多人聊天必须创建新的普通 Realm / Strand，再用 Relation 或 Message 引用旧 DM 内容。
 - `default_join_rule` 为 `closed` 或等价 fail-closed policy。**这里必须区分三件事（normative）**：（a）**bootstrap peer join**——Realm bootstrap batch 内由 creator 写入的第二个成员（pair 的另一方）是 DM Realm 成立的必要步骤，MUST 被接受；它走 authorized-writer 分支（creator 在同批 genesis unit 内使用 staged authority-root proof 取得的 effective `ak.realm.owner`，见 [§2.5](#25-akrealmcreate-reducer-bootstrapnormative)），属于 [`../governance/join-policy.md` §4](../governance/join-policy.md) `closed` 行的封闭豁免列表第 3 项。（b）**pair 外 invite/join**——候选 Actor 不属于 immutable pair 时，MUST 先以 `direct_conversation_third_party_member_forbidden` 拒绝；即使同一请求也是 invite，也不得改报 invite reason。（c）**pair 内 active-DM invite**——候选属于 immutable pair、但请求仍试图走 invite flow 时，MUST 以 `direct_conversation_invite_forbidden` 拒绝。实现 MUST NOT 把（a）当成（b）或（c）拒掉，否则 1:1 私聊永远只有 1 个成员，违反“active member count 等于 2”。
 - 稳定 binding 后允许 [Contact／Direct Conversation §8.3.1](../identity/contact-and-direct-conversation.md#831-chat-与平铺-topic-的结构动作normative) 登记的 root Topic Space(kind=topic)、Strand.topic 唯一分类与额外普通 discussion Strand；逐目标 participant evaluator 必须完整通过。其它 Space kinds、parent 拓扑、field_access 与 bootstrap 结构扩展均拒绝，不改变 binding 指定的默认 main Strand。
-- 通过一次性 principal-scoped `ak.direct_conversation.bound` fact 绑定 unordered participant pair、`realm_id` 与 `main_strand_id`。同一 `(trust_domain,pair_key)` 只有一组永久坐标，且由 founder 一次 author 的四 Event atomic unit 自身派生（见 [`../identity/contact-and-direct-conversation.md` §5.5](../identity/contact-and-direct-conversation.md)）；不存在服务端预分配 ID、reserved/materializing draft、第二候选或 winner tie-break。
+- 通过一次性 principal-scoped 首笔双人获胜 `ak.mls.commit` fact 绑定 unordered participant pair、`realm_id` 与 `main_strand_id`。同一 `(trust_domain,pair_key)` 只有一组永久坐标，且由 founder 一次 author 的四 Event atomic unit 自身派生（见 [`../identity/contact-and-direct-conversation.md` §5.5](../identity/contact-and-direct-conversation.md)）；不存在服务端预分配 ID、reserved/materializing draft、第二候选或 winner tie-break。
 - DM Realm 继续只有一个技术 authority-root controller，但 root 的 operational owner aggregate MUST 与 `ak.profile.direct_conversation_realm.v1` 的 phase mask 求交。founding 之外的普通消息、成员、policy、grant 与 terminal 写不得借 owner 绕过；双方日常写统一从 `ak.authority.direct_conversation_participant.v1` 求值。
 - participant authority 只在 immutable binding、恰好两个 stable participant、actor active membership、conversation 未 suspended、Realm/Strand/MLS cross-binding、非终态 scope 与 action-specific gate 同时成立时生效。membership、`created_by`、role/projection mirror 与相同 `pair_key` 都不是其替代来源；authority reset 不使 baseline 失效。
 - 基数是同一 trust domain/pair 的 `0..1` stable binding，且一旦 accepted，该 pair 永久复用同一个 Realm 与 main Strand。suspended、rejoin、rekey、恢复或 erasure 都不创建 successor；结果不明的创建只能由 founder 重放逐字节相同的 signed unit，不得重新 author 另一组 Event。
@@ -674,6 +682,8 @@ value shape := { "list_space_id": id:space, "rank": string } | null
 canonical wire 编码，不适用 `tuple/composite` 的 SHA-256 subject；producer、reducer、Current
 publisher 与 selector validator MUST 从同一 registry row 得到完全相同的 current state id。解析时必须同时
 验证 Board 与 Strand 两个 typed-ID 分量，不能只截取末尾 Strand，也不能接受 hash subject。
+
+携带 initial_placement 的 ak.strand.create 按同一 typed pair 直接写出初始位置，第二分量为创建事件派生的 StrandId。
 
 `ak.strand.move` / `ak.strand.reorder` 的执行类别为普通数据。`expected_position` 是**可选的显式 compare-and-set 前置**：存在时 MUST 将完整 `{list_space_id, rank}` 前像与该 position current state 的当前已定位值按 canonical JSON 字节比较；字段缺失、`space_id`／`relation_id` 或其它额外成员均为 `schema_violation`。reorder 使用同一完整前像，不能只比较 rank。move 的 `expected_position:null` 显式比较当前未定位（从未定位或已清空）值，且禁止 `from_space_id`；首次放置也可省略该成员以明确不比较。reorder 不支持 null 前像。不等即 `failed_precondition` 且零写入；缺席时该次移动不做并发保护，MUST NOT 被实现补成隐式 CAS。该 position current state 的当前值就是**该 stream 上最后一个被接受的位置写入**，次序只由治理 Station 给出的 `stream_position` 决定；实现 MUST NOT 依据任何客户端可见的深度、HLC、`created_at` 或到达顺序另选 winner。多个并发位置写因此被 Station 串行化为该 stream 上的一串位置，不产生需要人工合并的第二个 UI “冲突列”；被 CAS 拒绝的写没有任何业务效果，客户端重读当前值后重新签发再试。WIP 容量在同一当前值上计算，不得按到达顺序撤销某一已接受的合法写来伪装硬容量保证。
 

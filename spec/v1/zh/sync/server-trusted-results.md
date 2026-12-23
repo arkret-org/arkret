@@ -90,6 +90,11 @@ Rejected 分支、任意本地 Event、外来 Commit 或错 slot 不构成此来
 MUST NOT 推进 stream head/floor、宣称已读取 timeline，或要求下载/重放 PCR/control stream；后续 timeline
 仍按其独立 scan floor 与连续性消费。独立 producer proof、精确历史公钥、Ed 签名与 MLS 检查仍全部必需。
 
+唯一的创世初始化例外为本会话完整冻结并提交的 `ordinary_realm_bootstrap`。必须重算每条自签 EventId，
+核对逐槽 Commit 对应的同一 Realm stream、位置从 0 到 n−1、首项 previous_commit_id 为 null、其后逐项链接、
+治理代为 0 及已认证初始治理站原签。全部通过后 MAY 按序推导该新 Realm 初始 CurrentState 并初始化其已验证位置至 n−1，
+不得推进其他流、floor 或账号游标。重放时若已持有较新 head 或 MLS epoch，只结算原队列，禁止回退流头、状态或私态；同位异 Commit 冻结处理。
+
 **普通 Collaboration Realm 的本人敲门和本人 leave 提交确认（normative）。** 仅适用于原账号站 H 认证的 Human Device 通过普通 self 单 Event 提交原签 `ak.member.state`，Realm scope、实际作者、成员目标、完整 AccountId 与原转发及设备均匹配，动作限无正文 `knock`、普通本人 `leave` 或[重激活本人 cleanup](./current-state.md)。后者另核实际目标与原加入 J，仅为本节确认及必要终止安装按普通本人 leave 处理，不开放群读权。治理站 G 独立核入群策略和真实成员前态。H 从认证转发取得 `committed`／`duplicate` 后，必须把获胜 Commit 与实际冻结的完整原签请求配对，核 Event 和 Commit 内容 ID、原签与历史设备绑定、Realm、stream、position、event_id、治理链、原签发任期与历史方法。每次交付均核当前会话及披露资格。同位置双签或与已验前驱冲突仍须拒绝并按原规则冻结；晚于该结果的合法已验 head 本身不构成冲突。
 
 本人敲门只确认这一笔已获接纳；普通本人 leave 只有在 H 已确认该账号没有须安装本次终止的已锚定成员区间时，才可作同样的单笔确认。仅为该确认，H 不需要取得前一条群记录、bootstrap 或扫描历史。客户端以本次冻结自签原件、原设备签名公钥及响应核对 producer proof 和本次绑定；密钥材料缺失时不能确认，不为未安装的该位置触发历史 signer 查询。这一用途不产生 current、head、floor、写权、历史读取或 MLS 资格，亦不能仅由 leave 推断操作前是 knock 还是 join。对于 H 已锚定的本人有效 join 区间，H 必须按 federation §4.1.1 追平并原子安装终止 leave、失效旧世代 Welcome、关闭已无其它托管成员的复制流，再按既有本人退群合同返回或重放原结果。已安装同一终止记录的重试仍核原成员区间、原签事实和完整冻结请求；不能因当前已非 join 而降级。本人的入群开流尚待锚定时，按 federation §4.1.1 核实并原子封口后方可确认；本人提交响应不能代替站间收存。无法确定本地依据时按原不可用合同处理。

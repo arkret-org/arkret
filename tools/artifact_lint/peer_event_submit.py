@@ -301,7 +301,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
     committed = defs["committed_event_submission"]
     if _required(committed) != {"event_submission", "source_commit"} or committed.get("additionalProperties") is not False:
         _fail(lint, SCHEMA, "committed_event_submission must be closed EventAdmissionSubmission + source_commit")
-    if set(committed.get("properties", {})) != {"event_submission", "source_commit", "genesis_event_id", "welcomes", "producer_signer_fact", "join_admission_receipt_digest"}:
+    if set(committed.get("properties", {})) != {"event_submission", "source_commit", "genesis_event_id", "welcomes", "producer_signer_fact", "join_grant"}:
         _fail(lint, SCHEMA, "committed_event_submission properties must be the Event pair plus the MLS Commit Genesis ref, welcomes and original Human fact carriers, with no echoes or hints")
     if _ref_name(committed.get("properties", {}).get("genesis_event_id")) != "./common-ids.schema.json#/$defs/event_id":
         _fail(lint, SCHEMA, "committed_event_submission.genesis_event_id must be a canonical EventId")

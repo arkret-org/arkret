@@ -200,6 +200,7 @@ def regenerate(data: dict[str, Any]) -> None:
     }
     linked_domains = manager_domains | set(claim_keys) | {
         "ak.account_registration_control_proof.v1", "ak.recovery_policy_approval.signature.v1",
+        "ak.identity_creation_control_proof.v1",
         "ak.keypackage.claim_terminal_receipt.v1", "ak.keypackage.consume_receipt.v1",
         "ak.mls.recipient_durable_receipt.v1", "ak.keypackage_claim_attestation.v1",
         "ak.keypackage.peer_claim_authorization.v1",
@@ -209,8 +210,8 @@ def regenerate(data: dict[str, Any]) -> None:
         "ak.completion_attestation_signature.v1", "ak.media.participant_binding.v1",
         "ak.media.backend_token.v1", "ak.media.sfu_answer.v1",
         "ak.realm_snapshot_signature.v1", "ak.realm_authority_current_assertion_signature.v1",
-        "ak.mls_join_reservation.v1", "ak.mls_join_commitment.v1", "ak.mls_join_admission_receipt.v1",
-        "ak.mls_join_device_check.v1", "ak.mls_join_claim_terminal_receipt.v1",
+        "ak.mls_join_keypackage_grant.v1", "ak.mls_leaf_allocation.v1",
+        "ak.mls_join_claim_terminal_receipt.v1",
         "ak.realm_authority_handoff_new_acceptance_signature.v1", "ak.realm_authority_handoff_old_signature.v1",
     }
     for entry in registry["domain_separations"]:

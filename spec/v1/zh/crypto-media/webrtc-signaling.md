@@ -145,6 +145,8 @@ holder hosting Station 只能向 **holder PCR 的当前 authority** 发起 `admi
 
 只有通过 holder product cut 的 exact envelope 才能在自身受认证 live Signal stream 的 `delivery_authority.call_invitation` 携带闭合 `delivery_view`。它包含 exact invitation、该设备的 product request 与 outcome，**MUST** 绑定同 frame recipient、sender、scope 和 envelope；不扩展 generic envelope／peer Signal relay。push 只能由同 product gate 的内部交付动作产生，不携带公开可转用材料。没有该材料的普通 rail Invite 可以解密，但客户端 **MUST** 丢弃其响铃、push 与首次接触 token 产品路径；不得再查“Call 存在”后绕过材料要求。
 
+创建者验证 ak.call.create 的提交响应原件后即可用父域 MLS 发出首声 Invite，并行准备首腿与通话组。此 Invite 豁免发送者已入册条件，仍须核验创建者端点、可响铃状态、邀请关系、Consent 和全部产品门。不得等待同一提交订阅回流。早接听只进入连接中，建组与媒体授权完成前禁止媒体。双人 P2P 的 Offer、Answer、Candidate 和 Hangup 仍使用通话子群，未接听的父域设备不得取得 SDP。
+
 #### 3b.3 响铃、时间与撤销竞争
 
 目标客户端在响铃前 **MUST** 核对已解密 plaintext 确为 Invite，call_id、normalized media、verified sender／device 与 exact关系一致，holder 等于当前登录完整 Account，scope 与已安装 accepted Call 相等；声明／明文不一致立即拒绝产品。客户端随后独立读取并验证／安装 holder-private **完整** Consent typed current（正式 `ak.self.consent.read.current.v1`，见 consent-model §6.3.1）；list／get仅供展示，summary 不能授权。consumer必须向当前holder PCR authority取得本次 exact peer 的完整 present／明确 never_written、同cut head与generation，验证并安装，检查时间／constraints，已知更晚revoke／revision不回退；读取失败、材料不完整或 authority 变化须刷新；明确 never_written／empty／缺项只作拒绝，不可猜有效值。读取前后的 account、设备、authority、current reset generation 改变使本次 attempt 无效。响铃仍独立执行本地 blocklist 和现有产品 gate。

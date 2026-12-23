@@ -504,7 +504,7 @@ def check_event_admission_paths(lint: Lint) -> None:
             authorized = modes == {"service_attested"} and row.get("effect_ownership", {}).get("kind") == "durable_fact_no_current_projection"
         elif kind == "ak.mls.commit":
             carrier = any(b.get("$ref") == "#/$defs/client_mls_commit_submission" for b in submitted)
-        elif kind in {"ak.realm.create", "ak.direct_conversation.bound"}:
+        elif kind == "ak.realm.create":
             scope = "realm_genesis" if kind == "ak.realm.create" else "realm"
             unit = units.get("ordinary_realm_bootstrap" if kind == "ak.realm.create"
                              else "direct_conversation_founding", {})

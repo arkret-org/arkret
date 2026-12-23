@@ -391,6 +391,10 @@ def lint_cell_write_condition(lint: Lint, path: Path, ref: str, condition: objec
     if not isinstance(condition, dict):
         lint.fail(path, f"{ref} must be an object")
         return
+    if condition.get("kind") == "first_authorized_direct_pair_commit":
+        if set(condition) != {"kind"} or not ref.startswith("ak.mls.commit.state_writes["):
+            lint.fail(path, f"{ref} requires the first exact-pair MLS Commit")
+        return
     allowed_kinds = {
         "field_present",
         "field_absent",
@@ -681,7 +685,16 @@ def check_ordinary_realm_bootstrap_carrier(lint: Lint) -> None:
         lint.fail(schema_path, "ordinary Realm bootstrap wire discriminator differs from registry")
 
     expected = [[]]
+    pair = [slot for slot in slots if isinstance(slot, dict) and slot.get("pair_group")]
+    if [slot.get("event_kind") for slot in pair] != ["ak.strand.create", "ak.realm.default_strand.set"] or slots[-3:-1] != pair or [slot.get("presence") for slot in pair] != ["optional", "conditional"] or any(slot["pair_group"] != "initial_default_strand" for slot in pair):
+        lint.fail(registry_path, "initial default Strand slots must be an adjacent ordered pair")
+        return
     for slot in slots:
+        if slot == pair[0]:
+            expected += [row + [entry["event_kind"] for entry in pair] for row in expected]
+            continue
+        if slot == pair[1]:
+            continue
         if not isinstance(slot, dict) or not isinstance(slot.get("event_kind"), str):
             lint.fail(registry_path, "ordinary Realm bootstrap has a malformed ordered slot")
             return
@@ -707,7 +720,10 @@ def check_ordinary_realm_bootstrap_carrier(lint: Lint) -> None:
             kind = ((constraints[-1].get("properties") or {}).get("event") or {}).get("properties", {}).get("kind", {}).get("const") if constraints else None
             kinds.append(kind)
         actual.append(kinds)
-    if sorted(expected) != sorted(actual):
+    commits = defs["ordinary_realm_bootstrap_acceptance_outcome"]["properties"]["commits"]
+    if (commits.get("minItems"), commits.get("maxItems")) != (7, 12):
+        lint.fail(schema_path, "ordinary Realm acceptance must return 7 to 12 commits")
+    if len(expected) != 16 or sorted(expected) != sorted(actual):
         lint.fail(schema_path, "ordinary Realm bootstrap wire tuples drift from ordered_slots")
 
 

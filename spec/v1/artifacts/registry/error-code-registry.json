@@ -1887,7 +1887,7 @@
         "auth_decision",
         "state_resolution"
       ],
-      "description": "The ak.self.events.command.submit.v1 Direct Conversation binding-integrity stage rejected an ak.direct_conversation.bound Event because its issuer, pair key, authorization basis, Realm role, exact two-member set, main Strand, founding unit digest, or founding MLS references did not match accepted authoritative facts. The rejection occurs before result application, is atomic, and writes nothing; see contract-registry.json operation_registry.direct_conversation_admission_mappings.",
+      "description": "The ak.self.events.command.submit.v1 Direct Conversation binding-integrity stage rejected a first exact-pair ak.mls.commit Event because its issuer, pair key, authorization basis, Realm role, exact two-member set, main Strand, founding unit digest, or founding MLS references did not match accepted authoritative facts. The rejection occurs before result application, is atomic, and writes nothing; see contract-registry.json operation_registry.direct_conversation_admission_mappings.",
       "status": "active"
     },
     {
@@ -2584,14 +2584,6 @@
         "state_resolution"
       ],
       "description": "Sub-reason for failed_precondition when a Strand, Message or Blob content or metadata write, or a plaintext ak.rsvp.set entry.response, is submitted to a scope whose ak.mls.genesis is already accepted. Never reused for the opposite pre-genesis encrypted_response rejection. See zh/models/realm-and-space.md section 2.5.1, zh/models/calendar-event.md section 8.2 and zh/crypto-media/encryption-and-audit.md.",
-      "status": "active"
-    },
-    {
-      "code": "mls_genesis_binding_proposal_mismatch",
-      "applies_to": [
-        "mls_validation"
-      ],
-      "description": "The proposed_group_genesis_binding differs from the signed Genesis binding, from the winning concurrently accepted Genesis binding, or is supplied after an accepted Genesis already exists. The losing caller MUST discard the proposal-bound proof, re-query without a proposal against the winning immutable binding, and MUST NOT reuse the old query/cache entry.",
       "status": "active"
     },
     {

@@ -341,7 +341,29 @@ def main() -> int:
     policy = dict(policy_revision=1, custody_mode="self_custodial",
                   methods=[{"kind": "did_root"}], cooldown_ms=0,
                   not_before=payload["not_before"], expires_at=None)
-    policy["policy_digest"] = sha256_token(canonical(policy).encode())
+    initial = dict(
+        schema="ak.schema.recovery_policy.v1",
+        policy_id="ak:policy:019a0000-0000-7000-8000-000000000001",
+        account_id=genesis["device_possession"]["canonical_object"]["account_id"],
+        policy_revision=1, supersedes_id=None,
+        trust_domain=genesis["identity_creation_control_transcript"]["signed_object"]["trust_domain"],
+        cooldown_ms=0, methods=policy["methods"], issued_at=payload["not_before"],
+        not_before=payload["not_before"],
+    )
+    initial["signature_proof"] = dict(
+        verification_method=DID + "#" + payload["device_id"],
+        signature_algorithm="Ed25519",
+        signature=b64u(sign_raw(CONFORMANCE_ED25519_SEED,
+            b"ak.identity.recovery_policy.signature.v1\n" + canonical(initial).encode())),
+    )
+    genesis["initial_recovery_policy"] = initial
+    policy["policy_digest"] = sha256_token(canonical(initial).encode())
+    unit = genesis["unit_contract"]
+    unit["ordered_kinds"] = ["ak.realm.create", "ak.device.authorize", "ak.policy.set"]
+    unit["authoring_checkpoint"]["equal_fields"] = [
+        f"events[{i}].{field}" for i in range(3)
+        for field in ("created_at", "producer_proof.created_at")
+    ]
     certificate = dict(
         account_id=genesis["device_possession"]["canonical_object"]["account_id"],
         device_generation=1, anchor_device_id=payload["device_id"],
@@ -576,7 +598,7 @@ def main() -> int:
             "payload_digest"
         ],
         "initial_session_request_digest": session_request["digest"],
-        "genesis_unit_kinds": ["ak.realm.create", "ak.device.authorize"],
+        "genesis_unit_kinds": unit["ordered_kinds"],
         "identity_creation_lease_id": "genesis-lease-fence-0001",
         "lease_fence": 1,
         "dpop_jkt": session_request["rfc7638_jkt"],

@@ -114,7 +114,6 @@ Arkret 命名空间与分隔符约定（normative）：`.` 与 `:` 表达不同�
   | `ak.contact.accepted` | Contact round 已进入接受终态的通告。 |
   | `ak.contact.rejected` | Contact round 已进入拒绝终态的通告。 |
   | `ak.contact.requested` | Contact round 已进入请求状态的通告。 |
-  | `ak.direct_conversation.bound` | 四 Event founding unit 已建立绑定的事实通告。 |
 
 - <!-- rule_id: NC-FACETEVENT-001 --> **Facet 值设置事件的命名形态（normative）**：写入单个 Realm 配置切面的 event kind 使用**裸名词形态** `ak.<scope>.<facet>`（如 `ak.realm.join_rule`、`ak.realm.history_access`、`ak.member.state`、`ak.call.state`），不追加 `.set`。`.set` 后缀**只保留**给两种情形：(a) 需要与同名 patch 路径区分（`ak.<kind>.stage.set` 对应 `stage` 字段，而 `ak.<kind>.update` 的 patch 路径 MUST NOT 触及 `stage`）；(b) 需要独立 capability 切分（`ak.strand.watch.set` / `ak.policy.set` / `ak.account_data.set` / `ak.rsvp.set`）。两种形态都是 canonical，选择依据 MUST 是上述判据而非作者偏好；新增 facet event 默认取裸名词形态。新增 `.set` 事件 **MUST** 在正式登记中提供可核的职责说明以举证适用 (a) 或 (b)。
 - <!-- rule_id: NC-ACTION-001 --> Capability action 命名约定：

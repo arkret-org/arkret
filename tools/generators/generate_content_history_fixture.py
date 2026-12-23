@@ -278,11 +278,11 @@ def build(include_sources=False):
               "encryption": {"recipient_kind": "recovery_public_key", "recipient_key_ref": did_key(recipient_public, b"\xec\x01"), "hpke_suite": "ak.hpke_x25519_aead_chacha20poly1305.v1", "aead": {"name": "chacha20_poly1305"}},
               "contents": [{k: v for k, v in root_item.items() if k != "root_base64url"}],
               "signature_proof": {"device_id": context["producer"]["endpoint"]["device_id"], "verification_method": did_key(public, b"\xed\x01"), "signature_algorithm": "Ed25519", "device_authorize_event_id": event_id}}
-    bag = {"schema": "ak.schema.key_backup_plaintext.v1", "backup_kind": "secret_storage", **{k: backup[k] for k in ("backup_id", "series_id", "series_sequence")}, "secret_entries": [root_item]}
+    bag = {"schema": "ak.schema.key_backup_plaintext.v1", "backup_kind": "content_epoch_root_deposit", **{k: backup[k] for k in ("backup_id", "series_id", "series_sequence")}, "secret_entries": [root_item]}
     backup_aad = jcs({"schema": "ak.schema.key_backup.v1", "actor_id": actor, "device_id": None,
-                      "backup_kind": "secret_storage", **{k: backup[k] for k in ( "backup_version", "created_at")},
+                      "backup_kind": "content_epoch_root_deposit", **{k: backup[k] for k in ( "backup_version", "created_at")},
                       "item_kinds": ["content_epoch_root"], "recipient_kind": "recovery_public_key", "recipient_key_ref": backup["encryption"]["recipient_key_ref"]})
-    backup_info = jcs(dict(backup_kind="secret_storage", **{k: backup[k] for k in ("backup_id", "series_id", "series_sequence", "actor_id", "backup_version", "created_at")}))
+    backup_info = jcs(dict(backup_kind="content_epoch_root_deposit", **{k: backup[k] for k in ("backup_id", "series_id", "series_sequence", "actor_id", "backup_version", "created_at")}))
     sealed_backup = hpke_seal(bytes([133]) * 32, recipient_public, backup_info, jcs(bag), backup_aad)
     backup["encryption"]["aead"]["enc"] = b64(sealed_backup[:32])
     backup["ciphertext"] = b64(sealed_backup[32:])
@@ -301,9 +301,10 @@ def build(include_sources=False):
     deposit["contents"] = [{k: v for k, v in item.items() if k != "root_base64url"}]
     deposit["signature_proof"] = {"verification_method": agent["endpoint"]["verification_method"],
                                   "signature_algorithm": "Ed25519", "agent_authorization_event_id": request_ref}
-    deposit_bag = {**bag, "backup_id": deposit["backup_id"], "series_id": deposit["series_id"], "secret_entries": [item]}
+    deposit_aad = jcs(dict(json.loads(backup_aad), backup_kind="secret_storage"))
+    deposit_bag = {**bag, "backup_kind": "secret_storage", "backup_id": deposit["backup_id"], "series_id": deposit["series_id"], "secret_entries": [item]}
     deposit_info = jcs({k: "secret_storage" if k == "backup_kind" else deposit[k] for k in json.loads(backup_info)})
-    sealed = hpke_seal(bytes([145]) * 32, recipient_public, deposit_info, jcs(deposit_bag), backup_aad)
+    sealed = hpke_seal(bytes([145]) * 32, recipient_public, deposit_info, jcs(deposit_bag), deposit_aad)
     deposit["encryption"]["aead"]["enc"] = b64(sealed[:32])
     deposit["ciphertext"] = b64(sealed[32:])
     deposit["signature_proof"]["signature"] = b64(agent_signer.sign(b"ak.key_backup_signature.v1\n" + jcs(deposit)))
@@ -348,9 +349,9 @@ def build(include_sources=False):
                 {"operation": "read", "deposited": True, "published": True, "result": "open_segment"}
             ],
             "sidecar_capture_deposits": segment_deposits(sidecar["realm_id"], agent, agent_signer, deposit, frozen,
-                                                          bag, recipient_public, backup_info, backup_aad),
+                                                          deposit_bag, recipient_public, deposit_info, deposit_aad),
             "sidecar_deposit": {"response": {"backup": deposit, "deposit_signer_key": frozen},
-                                "info_hex": deposit_info.hex(), "aad_hex": backup_aad.hex(),
+                                "info_hex": deposit_info.hex(), "aad_hex": deposit_aad.hex(),
                                 "message_root_refs": [item["root_ref"]]},
             "root_backup": {"envelope": backup, "plaintext": bag, "info_hex": backup_info.hex(), "aad_hex": backup_aad.hex(), "signing_hex": backup_signature_transcript.hex()},
             "security_evidence": [{"clause_id": "AK-NC-011", "vector_id": VECTOR, "decision_points": [

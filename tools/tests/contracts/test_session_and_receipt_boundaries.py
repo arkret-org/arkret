@@ -41,7 +41,7 @@ class SessionAndReceiptBoundaries(unittest.TestCase):
             "gate.account.device_pairing.command.approve",
             "gate.account.device_pairing.command.claim_code",
             "edge.push.device_registration.command.register", "edge.push.device_registration.command.unregister",
-            "self.applet.configuration.command.submit", "self.mls.join_receipt.command.issue",
+            "self.applet.configuration.command.submit",
         ):
             with self.subTest(operation=operation):
                 self.assertEqual(self.ops[f"ak.{operation}.v1"]["http_binding"]["security"],

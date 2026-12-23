@@ -1354,13 +1354,16 @@
     },
     "agent_runtime_target_config": {
       "type": "object",
-      "description": "Closed five-field cross-implementation Agent runtime target configuration derived from an accepted provision receipt. Contains no private keys or bearer credentials.",
+      "description": "Closed eight-field cross-implementation Agent runtime target configuration derived from an accepted provision receipt. Contains no private keys or bearer credentials.",
       "required": [
         "station_base_url",
         "account_authority_base_url",
         "agent_account_id",
         "controller_account_id",
-        "principal_control_realm_id"
+        "principal_control_realm_id",
+        "key_id",
+        "controller_device_generation",
+        "proposed_key_scope"
       ],
       "properties": {
         "station_base_url": {
@@ -1381,6 +1384,15 @@
         },
         "principal_control_realm_id": {
           "$ref": "./common-ids.schema.json#/$defs/realm_id"
+        },
+        "key_id": {
+          "$ref": "./event-payload.schema.json#/$defs/agent_key_id"
+        },
+        "controller_device_generation": {
+          "$ref": "./recovery-session.schema.json#/$defs/device_generation"
+        },
+        "proposed_key_scope": {
+          "$ref": "#/$defs/agent_key_scope"
         }
       },
       "additionalProperties": false
@@ -1773,6 +1785,35 @@
         "recording_allowed",
         "transcription_allowed"
       ],
+      "additionalProperties": false
+    },
+    "agent_runtime_enrollment_package": {
+      "type": "object",
+      "required": [
+        "agent_runtime_key_claim",
+        "endpoint_capability_candidate_pop"
+      ],
+      "properties": {
+        "agent_runtime_key_claim": {
+          "$ref": "#/$defs/agent_runtime_key_claim"
+        },
+        "endpoint_capability_candidate_pop": {
+          "type": "object",
+          "required": [
+            "candidate",
+            "candidate_pop_signature"
+          ],
+          "properties": {
+            "candidate": {
+              "$ref": "./endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_candidate_pop_input"
+            },
+            "candidate_pop_signature": {
+              "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
       "additionalProperties": false
     }
   }

@@ -92,16 +92,20 @@ def contract_errors(contract, operations, typed):
         errors.append("Consent read must distinguish complete present from never_written")
     elif branches[0]["properties"].get("current_state", {}).get("$ref") != "./current-state.schema.json#/$defs/current_consent":
         errors.append("Present read must supply the full typed current")
-    bound = next(row for row in events if row["event_kind"] == "ak.direct_conversation.bound")
-    projection = {"kind": "set", "value_projection": {"kind": "object", "members": [
-        {"name": "binding_event_id", "envelope_field": "event_id"}, {"name": "binding", "field": "payload"}]}}
-    if len(bound["state_writes"]) != 1 or bound["state_writes"][0]["state_projection"] != projection:
-        errors.append("Binding must store one original Event ref and exact payload")
+    commit = next(row for row in events if row["event_kind"] == "ak.mls.commit")
+    bindings = [w for w in commit["state_writes"] if w["state_family"] == "direct_conversation_binding"]
+    if (len(bindings) != 1 or bindings[0].get("condition") != {"kind": "first_authorized_direct_pair_commit"}
+            or bindings[0].get("state_selector") != {"kind": "composite", "components": [
+                {"kind": "derivation", "derivation": "direct_founding_pair_key"}]}
+            or bindings[0].get("state_projection") != {"kind": "set", "value_projection": {
+                "kind": "object", "members": [{"name": "binding_event_id", "envelope_field": "event_id"},
+                                               {"name": "binding", "derivation": "direct_conversation_binding_facts"}]}}):
+        errors.append("The first winning exact-pair Commit must establish its immutable binding")
     if set(typed["$defs"]["direct_conversation_binding_value"]["required"]) != {"binding_event_id", "binding"}:
         errors.append("Binding cannot retain endorsement collections")
     guard = contract["event_kind_registry"].get("direct_conversation_binding_contract", {})
     if (guard.get("first_write_predicate") != "never_written" or guard.get("replacement_allowed") is not False
-            or guard.get("source_ref") != "enclosing_bound_event_id"
+            or guard.get("source_ref") != "first_exact_pair_commit_event_id"
             or guard.get("reset_on_withdrawal_leaf_removal_or_restart") is not False):
         errors.append("Binding must be write-once with permanent bootstrap exit")
     policy = guard.get("governance_station_policy", {})
@@ -137,7 +141,7 @@ def contract_errors(contract, operations, typed):
         errors.append("Local authoring must close all six input groups")
     branches = message.get("branches", [])
     if {row.get("kind") for row in branches} != {
-            "realm_default", "sidecar", "direct_participant", "direct_provisional_founder", "delegated_or_agent"}:
+            "realm_default", "sidecar", "direct_participant", "delegated_or_agent"}:
         errors.append("Local authoring must cover every registered message branch")
     for branch in branches:
         if not set(branch.get("source_operations", [])) <= op_ids:

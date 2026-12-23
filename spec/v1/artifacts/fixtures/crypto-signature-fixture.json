@@ -746,9 +746,9 @@
     },
     "ak.identity_creation_control_proof.v1": {
       "context": {},
-      "input_sha256": "1cdf669ac6d154fd65fa91c4f49db7af59bb5074b1b83b64c7f9140dd10f6636",
+      "input_sha256": "001e6805a18b6fd924937da83bdbbb0230c64dcf8a57aa507b0f0e7cf528199d",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "c2b3c2646d70122dae4d00ba882ec9440caf489ccd47d779c55a4b8818e20f39ecad6fe0e682c787253580ee3a714bf4cb5843eb4f1408411ee57442f006ea09",
+      "signature_hex": "ef21beb049c592998a218e725e9c366d39daaaeceba0c5150bcb0dfc2b67dd9ae3c70805981103f7ad982fabdbc0faed8f170a955b4184bb282ab0127ad6fb0a",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -758,9 +758,9 @@
     },
     "ak.keypackage.claim_terminal_receipt.v1": {
       "context": {},
-      "input_sha256": "833fe08b476f265c4405ac1bf6b786ad30fb8736a9ddda49ef828e6488da8597",
+      "input_sha256": "3785533f1edcad71adffc89826e834ec37498a81b593f40273bc8708ee6ff7a8",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "2802a51158f7f5f98bda3c0012ea5d6d32513ee7db4324e30691f99900c466e398a9e5ef496b5d71ac0f03d8e3d5e3954f74f29c77bfe750f382f4348abc2b0c",
+      "signature_hex": "6a25c67c1980d4c27385b942bae1e34a4c93b955d3f2ef47c4adf8c493e3ce92c924be79eadbc9eb82d5b48f517fe554f2c3ba4b16c9c9c2c28849813388350f",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1077,9 +1077,9 @@
     },
     "ak.account_registration_control_proof.v1": {
       "context": {},
-      "input_sha256": "6a9ed3430eb55a6a5540d6651e5b9a9639126b9840ac6096edc02aa424429e73",
+      "input_sha256": "1559a9cb257acb685be071305565395e2d226aa495df1a3c90548d9e57c2ccb3",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "a250ca3da8032a2ed71142374ad44beffeedde934be5a18ce73393db4cd0913a93c8651e225fa29a030c782e9502a23537998972c85e4fc57258597f1ec9b80b",
+      "signature_hex": "d98be04af267bb40b4644ae49767a4c695d15c0a4c8cb21a88f3ef1ceb20fa6009e2631d102b73943b08a759c9191c22cca96c37b1cf602e76cf62acd1fee104",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1142,9 +1142,9 @@
     },
     "ak.mls_leaf_allocation.v1": {
       "context": {},
-      "input_sha256": "cb20b14294a1fcbdef882a788d0ea03d3e1b5dea7417c309f8450835e4ce9556",
+      "input_sha256": "7e24b623c747600350ef2a7b483ea22dfb2109f3100746ac7d94f969fda1d3d6",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "453e7e90250b081c11076bf16e5746e98a145cf172a05b4664b1512c8bfb1bfea30f8f95886fdc127d1a83d502fdd2c90248d52487dfe1ad7ffbebbbfdfb9604",
+      "signature_hex": "3267185a87633a0718663864a765a62b4d6d2a43eebfd48eb8c8287fa1e0babbb1793f76f87cd6d1d03297bc8fd46ca2dcad63e5250347ddaed9d6d49692a30e",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -1152,41 +1152,17 @@
       ],
       "source_carrier": "fixtures/mls-roster-authority-fixture.json#/existing_member_leaf_allocation/first_claim/leaf_allocation"
     },
-    "ak.mls_join_reservation.v1": {
+    "ak.mls_join_keypackage_grant.v1": {
       "context": {},
-      "input_sha256": "480bf59da4ac243e9f61c17ad0eb9a2c6737022cf0c2938a673b8a9baf20d5bb",
+      "input_sha256": "3b030e14f350286eab0db7a2bd738768227e58c2a21f688be382cb0855d51016",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "259a4f0b80cc1510cd8c66287c961067362f4669fb1ecb1a2c5bb479dadf01c84366e4e529d42a2c861ba739a2f3d443bcc1a67e8c3c45b21f66ad8e3713020f",
+      "signature_hex": "e3686aec734efdae6f25460845a7e4a9c18ae4a70213d156781c6e0c015b6fdbb4bb4f85f7f4cd78c76c49cc638f9bb476c485ed9d870aba5a7fb3abfaabfe00",
       "reject": [
         "bit_flip",
         "domain_swap",
         "wrong_key"
       ],
-      "source_carrier": "fixtures/mls-roster-authority-fixture.json#/schema_validation_cases/3/instance/reservation"
-    },
-    "ak.mls_join_commitment.v1": {
-      "context": {},
-      "input_sha256": "a700903a62a4143d3b7900f29ebb204511f2554fc727d3424ee9b4163f7d3341",
-      "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "f6eb07c9d8be769bdec117419b852f0f033230aa0ac8adbead4e41ea7b3e47b13784b1b257a9989254d7121b9ca16998cedb73cee3421effb63f3c8a949fa403",
-      "reject": [
-        "bit_flip",
-        "domain_swap",
-        "wrong_key"
-      ],
-      "source_carrier": "fixtures/mls-roster-authority-fixture.json#/schema_validation_cases/3/instance/commitment"
-    },
-    "ak.mls_join_admission_receipt.v1": {
-      "context": {},
-      "input_sha256": "0c0888e698e99dcdb4da27e67efd3bdfc1963d8c6c49339a4591b397e3a52581",
-      "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "3df7d125693eba6d5a0ae79dff0a02e1848dc4983626a9a1cb88b8dbdc828ab4ce051353d7666cca5d2c32d75138144b805e5d039130546f2f7f50c405e18c0a",
-      "reject": [
-        "bit_flip",
-        "domain_swap",
-        "wrong_key"
-      ],
-      "source_carrier": "fixtures/mls-roster-authority-fixture.json#/schema_validation_cases/3/instance/receipt"
+      "source_carrier": "fixtures/mls-roster-authority-fixture.json#/schema_validation_cases/3/instance"
     },
     "ak.mls_claim_finality.v1": {
       "context": {},
@@ -1223,18 +1199,6 @@
         "wrong_key"
       ],
       "source_carrier": "fixtures/mls-roster-client-roles-fixture.json#/schema_validation_cases/0/instance/roster/manifest"
-    },
-    "ak.mls_join_device_check.v1": {
-      "context": {},
-      "input_sha256": "0310984e7cb8e49694427f1ce771c0058f1c930c9b96420b955cd1f6f91f05dc",
-      "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "9e982ee6f04f7f843cf2f081f26d1aea5f2f82d09843932bf2558927b3c3c007e3ae92e7203c8b201f73ca2a8b6474e28c7fa78dad8b9536f725e31842effa06",
-      "reject": [
-        "bit_flip",
-        "domain_swap",
-        "wrong_key"
-      ],
-      "source_carrier": "fixtures/mls-roster-authority-fixture.json#/reservation_lookup/response/reservation_check"
     },
     "ak.key_transparency_log_head.v1": {
       "context": {},
@@ -2041,13 +2005,14 @@
       "event_kind": "ak.device.authorize",
       "source": "fixtures/published-did-registration-fixture.json#/request/published_identity/pcr_genesis_unit/events/1",
       "scope_ref": {
-        "kind": "realm_genesis"
+        "kind": "realm",
+        "realm_id": "ak:realm:AT0tF5aal7jJ74s_6JeCFpP9gE0Wm8tOw9sRm54EPLKT"
       },
-      "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
+      "verification_method": "did:webvh:z6mkfixture:alice.example#ak:device:019a0000-0000-7000-8000-000000000001",
       "created_at": "2026-08-09T00:00:00.000Z",
-      "public_key_hex": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a",
-      "expected_event_id": "ak:event:ASV1YlKRvnJNdemk16v4PL5HSqix2VHqHEiUHl73-YWP",
-      "expected_signature": "U9ToSur7nTv1XGWq5-89C5V7YdxiHHJ_gSMUOi2FK8fbxvnZt86vyXBOj_DN5sWnO5v3YUPgpQ4fwMFan1s7AQ",
+      "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+      "expected_event_id": "ak:event:AXTm58H0b6lhTezrAEPI3KCX_w9FXtZpGSmDJqeJvHxl",
+      "expected_signature": "Dhoptqzuh284iQy-GT1LFebSy2Av7Eoux2F4k1VojaDTje12QgEqfkcYGxLiUpqXDRZ3CV9Pa9acvKv0QoTwCA",
       "prestate": 0,
       "expected_state": 1,
       "expected_effects": [

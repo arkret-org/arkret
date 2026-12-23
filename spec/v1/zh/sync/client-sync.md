@@ -161,6 +161,8 @@ HTTP POST 与 WebSocket 共用 `events_subscribe_parameters`。`stream_refs` 与
 
 ### 5.0 current 与 timeline 的载体边界（normative）
 
+已认证归属站的连续账号增量在本地基线完整、链与尾签验证通过、配套 current 的选择器、来源、修订及权限切面均匹配时，客户端 MUST 原子保存事件、current 和游标，不得重拉 head 或重扫同段。缺项只补缺项，遇断链、重置或权限变化时停止推进并按恢复合同重建可信基线。历史窗口仅用已验缓存或 by-id 获取 basis_snapshot_id 指定的原件，禁止以当前 head 证明历史起点。
+
 Timeline 是 committed Event 的展示序列；current 是 own Station返回的 typed result。Timeline 不能替代 current，current 也不能证明客户端已下载全部历史。
 
 Sidecar 的真实 account-stream consumer、逐流补拉和重启恢复 MUST 执行

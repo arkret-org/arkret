@@ -592,7 +592,7 @@ class ContentHistoryContractTest(unittest.TestCase):
                    "verification_method": "did:key:z6Mknew#device", "public_key_base64url": b64(signer.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)), "lifecycle": "active", "now": "2026-11-08T00:01:00.000Z"}
         source = {"subject_actor_id": actor, "reference": self.fixture["hpke_grant"]["grant"]["history_cut"], "protection": self.fixture["kat"]["envelope"]["encryption_context"]["protection"]}
         proof = {"schema": "ak.schema.key_backup_unlock_proof.v1", "kind": "current_device", "account_id": actor["account_id"], "requesting_device_id": current["device_id"],
-                 "backup_kind": "secret_storage", "ciphertext_digest": ciphertext_digest(f["envelope"]),
+                 "backup_kind": "content_epoch_root_deposit", "ciphertext_digest": ciphertext_digest(f["envelope"]),
                  **{k: f["envelope"][k] for k in ("backup_id", "series_id")}, "challenge_token": "A" * 22, "challenge": "A" * 43,
                  "audience": "https://example.test", "service_id": actor["account_id"]["station_id"], "issued_at": "2026-11-08T00:00:00.000Z", "expires_at": "2026-11-08T00:04:00.000Z",
                  "content_history": {"source": source["reference"], "root_refs": source["protection"]["root_refs"]}, "signature_proof": {"verification_method": current["verification_method"], "signature_algorithm": "Ed25519"}}

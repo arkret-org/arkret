@@ -475,7 +475,7 @@ PCR-local generation 是一个 Realm 级单值 current state，family 名 `devic
 PCR 写入方只有两个，**都是已登记的 Event kind**：
 
 Realm Bot 或桥接网关的代际由 ak.realm.actor.create 初始化独立 realm_actor_device_generation=1；不写 PCR singleton，后续 reset／manager.change 原子递增，详见 Realm 主体合同。
-- `ak.device.authorize` 且 `authorization_binding_kind == "registration_anchor"`：置为 `1`。该 Event 是 `pcr_genesis_unit` 的两条成员之一（有序 `[ak.realm.create, ak.device.authorize]`，见 [`../identity/key-management.md`](../identity/key-management.md)），因此「generation 的初始值由 genesis unit 而非任何已登记 Event 写入」**不成立**：写它的正是这条已登记 Event，unit 只是它被原子接纳的方式。登记这一支不会产生「初始值没有写入方」的 family。
+- `ak.device.authorize` 且 `authorization_binding_kind == "registration_anchor"`：置为 `1`。该 Event 是 `pcr_genesis_unit` 的三条成员之一（有序 `[ak.realm.create, ak.device.authorize, ak.policy.set]`，见 [`../identity/key-management.md`](../identity/key-management.md)），因此「generation 的初始值由 genesis unit 而非任何已登记 Event 写入」**不成立**：写它的正是这条已登记 Event，unit 只是它被原子接纳的方式。登记这一支不会产生「初始值没有写入方」的 family。
 - `ak.device.reanchor`：置为 `payload.new_device_generation`。接纳方 **MUST** 同时要求 `payload.previous_device_generation` 等于当前值，且 `new_device_generation` 是其直接后继。
 
 注册初始化与重锚推进分离；`ak.device.reanchor` 仍只适用于已有合法 recovery admission，不授予 Bot 或桥接网关 human recovery。其余 authorize 分支只写各设备的授权实例，不写 generation。受管 Principal 的 DID resolution／key rotation、Service registration epoch 变化、Device replacement／扩 scope、安装撤销或复用均 MUST NOT 隐式初始化、推进或重置 generation。
@@ -692,7 +692,7 @@ POST /_arkret/self/keys/lookup
 
 `keys/query` 是**跨账号** 的关系门控面。它有两个**不同类型**的 device row，不得互相替代：客户端面的 `device_key_view` 与 Station↔Station 面（§8.2.1）的 `peer_device_key_view`。
 
-客户端面的 `device_key_view` MUST 恰以 `endpoint_bundle_id`、`trust_algorithms`、`device_projection` 与 `signer_evidence_id` 为成员。`device_projection` MUST 恰以 `device_signing_key_did`、`hpke_key`、`device_authorize_event_id`、`authorized_device_generation`、`device_status`、`attested_at`、`expires_at` 与 `authorization_window` 为成员。这些值在本 row 内只出现一次。外层证明包 ID 必须等于原站签署的 ID。该 row **MUST NOT** 携带 origin 的 `endpoint_liveness_attestation`，客户端也 MUST NOT 把 `device_projection` 当作可转交的 portable evidence。
+客户端面的 `device_key_view` MUST 恰以 `endpoint_bundle_id`、`trust_algorithms`与 `device_projection` 为成员；仅远端设备必须另附 `signer_evidence_id`，本地设备必须省略。`device_projection` MUST 恰以 `device_signing_key_did`、`hpke_key`、`device_authorize_event_id`、`authorized_device_generation`、`device_status`、`attested_at`、`expires_at` 与 `authorization_window` 为成员。这些值在本 row 内只出现一次。远端的外层证明包 ID 必须等于原站签署的 ID。本地直接取已验授权包 ID，按相同授权有效期和代次限制计算投影窗口。该 row **MUST NOT** 携带 origin 的 `endpoint_liveness_attestation`，客户端也 MUST NOT 把 `device_projection` 当作可转交的 portable evidence。
 
 Station↔Station 面的 `peer_device_key_view` MUST 恰以 `endpoint_bundle_id`、`trust_algorithms`、`endpoint_liveness_attestation` 与 `signer_evidence_id` 为成员；设备公钥、HPKE、世代与授权窗口已由内容寻址锁定的 `EndpointAuthBundle`（`endpoint_bundle_id`）及 `device_authorize_event_id` 唯一确定，不再在活性证明中重复携带。
 
@@ -808,7 +808,7 @@ peer 读取面交付。本节只负责它们都不覆盖的那段：**跨站设�
 | `requester_account_id` | `AccountId` | conditional | 与 `requester_actor_id` 恰选一项；本分支为发起查询的 exact 完整账号，其 `station_id` MUST 逐字等于已认证 `Source-Service-ID`。destination MUST NOT 从 principal 分量、路由或会话推断它。 |
 | `requester_actor_id` | `ActorId(kind=realm)` | conditional | 与 `requester_account_id` 恰选一项，只允许完整 Realm ActorId。仅用于 `mls_group_admission`，且 relationship 必须是该 actor 所属 Realm 的 `realm_membership`。 |
 | `purpose` | `enum(e2ee_message_encryption, mls_group_admission, call_media, realm_owner_transfer_acceptance)` | required | 本次取材的用途；destination 按用途独立判定授权，不得按最宽用途一次性放行。 |
-| `relationship_basis` | closed XOR | required | `{kind:"realm_membership", realm_id}`、`{kind:"contact"}` 或本节单次验权的 `{kind:"mls_join_reservation", reservation}`。 |
+| `relationship_basis` | closed XOR | required | `{kind:"realm_membership", realm_id}`、`{kind:"contact"}`。 |
 | `device_key_selectors` | `array` | required | closed `{account_id: AccountId, device_ids: device_id[]}` entries，1..16 项、每项 1..32 个 device；账号排序、唯一性和设备去重同 self，单选用途仍限一账号一设备。每个 `account_id.station_id` MUST 逐字等于已认证 `Destination-Service-ID`。 |
 | `owner_transfer_acceptance` | object | optional | 所有者转移的 intent 与 acceptance 配对提交。 |
 
@@ -828,12 +828,6 @@ MUST NOT 采信调用方自报的关系：
   `purpose`——`e2ee_message_encryption` 需 `direct_message`，`mls_group_admission` 需 `invite`，`call_media` 需
   `voice_call` 或 `video_call`。该分支 MUST NOT 要求存在共同 Realm；反过来，requester 单方面的 Contact 事实、
   历史成员身份、目录命中或 Consent quarantine 都不构成授权。
-
-**普通 Human 预约的单设备验权。** 目标设备签发 §9.3 预约即明确授权其归属站 H 仅向预约指定的 committer 站 C 披露本次验签所需的目标公钥。C 使用既有 `ak.peer.keys.read.lookup.v1`，purpose 为 `mls_group_admission`，relationship_basis 为 `{kind:"mls_join_reservation",reservation}`，携带完整原签预约。请求者必须是预约中的 Human committer 账号，选择器必须恰为预约中的一个 Human 目标账号和一个 Device。H 先认证 C 并核对 Source-Service-ID、requester 的 station_id 和预约 issuer_station_id 相等，再核目标归属、预约时间、Account 与端点、原方法及授权实例，在本地受限切面读取目标 PCR 并验证预约签名。该签名覆盖实际成员事件的内容地址、群、任期与确切提交者。私有核验可读取验证该设备签名所需的本地事实，对外披露以全部条件通过为前提。其它 requester／target 种类沿各自已登记的授权路径。此单次授权独立于共同成员或 Contact，不授予目录枚举、领取 KeyPackage 或接纳成员的权限。
-
-H 将验权与撤销、换代及账号状态变更串行化。目标实例必须在预约签发时有权且到本次 H 的 `checked_at` 仍连续有效，方法对应同一原设备 Ed25519 公钥。此时刻是本次验权的裁决点；在此前已生效的撤销导致拒绝，此后发生的撤销由后续操作各自的当前授权门处理。H 回显 request_id、requester_account_id，device_keys 为空数组，另携 `reservation_check`。本分支的肯定响应只能用于同一预约的本次调用；任何通用目录响应用在本分支，或该证明用在其它关系分支，均拒绝。证明含 H 的 service ID、完整本次请求的 SHA-256 RFC 8785 JCS 摘要、checked_at 和该公钥，按 keys-operations Schema 的签名域 + LF + 移除顶层 signature 后的 JCS UTF-8，以 H 当时获准的 assertion method 签发。不得附其它目录行、generation、历史材料或同账号设备数量。隐藏目标、无资格、过期、错误实例等沿现有不透明失败边界，不提供肯定证明。无证明不能推进私有预约阶段。
-
-C 在预登记和首次签发两个阶段各自发起独立在线核验（同站执行同一判定）。每次新核验均用新 request_id，绑定本地待决调用、阶段及确切预约；过时、超时或已放弃的调用不得用于新尝试。即使 H 收到重试也重新核当前切面。C 只在该次调用的有效传输时限和预约有效期内接收原响应，核 H 历史方法、签名、request_id、完整请求摘要、原目标授权实例、checked_at 与预约有效期，并以返回公钥核原预约签名。旧阶段的材料不能替代新阶段验权。H 不可达时保留原 journal 等待恢复；已持久签发的确切回执按 §9.3 幂等恢复。proof 仅随本尝试的私有 journal 保留，不进入目录缓存、共享复制、名册或 Welcome。采用该预约作为披露授权时，C 每次签发均执行上述核验。采用其它已登记关系时，原有设备目录的披露限制与签发阶段的当前授权门同时适用。
 
 Realm requester 分支的来源必须是该 Realm 经完整 authority bundle／连续交接链及 fresh current assertion
 验证的当前治理 Station；不能仅比较 RealmId、AppletId 或相信来源自报。来源治理方在发起前验证真实
@@ -941,6 +935,8 @@ Realm Bot 或桥接网关的身份、Device 与业务治理位于同一所属 Re
 
 #### 8.3 客户端设备信任（normative）
 
+`ak.self.keys.read.lookup.v1` 对本站设备只读已验设备投影，MUST NOT 为裁剪响应签发或写库 `account_device_signer_evidence`。跨站原件仍须先验证便携证据再投影，peer lookup 与 authority_forward 继续按各自合同签发和留存。
+
 客户端信任自己已认证 Station 确认的 exact account-device 当前授权投影。远端 origin Station 的 attestation 及其 assertion key/history 由自己 Station 验证；客户端不执行 DID/PCR 历史验证，不将任意服务直接返回的设备公钥视为本账号服务器结果。跨站目标的取材由自己 Station 按 §8.2.1 完成；客户端 MUST NOT 直连 origin Station 的 peer 面，也 MUST NOT 把自己的 SessionGrant / DPoP 交给任何其它服务。
 
 客户端 MUST 核对请求的完整 AccountId、device_id、密钥、generation、状态和有效期，并保留 KeyPackage/MLS/消息认证与 §10.1 的带外 verification checkpoint。服务器确认授权不能将未带外确认的新设备或替换密钥标为用户已验证。缓存按账号/自己 Station 会话隔离，已知撤销或 generation 变化立即失效，不越过 `expires_at`。收到 `device_directory_unavailable` 时，客户端 MUST 把该 `(account_id, device_id)` 视为**本次不可用**并保持等待或重试，MUST NOT 解释为该设备不存在、已撤销或对方无设备，MUST NOT 据此降级加密、跳过收件人或推进任何带外验证状态。
@@ -1004,7 +1000,7 @@ POST /_arkret/peer/keys/keypackage-claims/resolve
 `device | agent` `requester_authorization`，并签名 exact unsigned request 与
 `service_binding`；本章的普通 Human 入群领取在完整请求中附原签入群回执，其摘要和 J 进入同一 participant transcript。其它领取继续使用原封闭字段。
 
-**通话领包（normative）**。`claim_kind=call_participation` 与 `{kind:"call",parent_scope,call_id}` 双向绑定。`target_membership_commit_id` 指向当前活跃腿获胜的 roster join 提交。请求只指定该腿的一台设备或一项 Agent 授权，禁止复用聊天组的直接会话、入会预约、叶分配和兜底包。治理站与领包站在实际放行时均须核对父流、通话名册、请求者和目标端点当前资格及持钥修订。已离开后重入必须以新加入提交领取。通话 Welcome、持久回执、名册和组材料的读取与验证均绑定同一完整通话作用域，失权后不能凭历史领取资格继续读取。通话组不进入聊天备份与历史恢复。
+**通话领包（normative）**。`claim_kind=call_participation` 与 `{kind:"call",parent_scope,call_id}` 双向绑定。`target_membership_commit_id` 指向当前活跃腿获胜的 roster join 提交。请求只指定该腿的一台设备或一项 Agent 授权，禁止复用聊天组的直接会话、入会许可、叶分配和兜底包。治理站与领包站在实际放行时均须核对父流、通话名册、请求者和目标端点当前资格及持钥修订。已离开后重入必须以新加入提交领取。通话 Welcome、持久回执、名册和组材料的读取与验证均绑定同一完整通话作用域，失权后不能凭历史领取资格继续读取。通话组不进入聊天备份与历史恢复。
 
 **完整领包目标（normative）**。self、peer 和 MIMI 共用的请求、原签领取回执及逐包证明仅以 `intended_scope` 定位。普通协作、Direct 和 Realm Actor 使用所属 Realm，个人 Sidecar 仅在 H 领取，使用 `{kind:"realm",realm_id}`。H 在同一切面核验完整主人、已确认名单、本次准入世代、端点授权与已激活的聊天组。未就绪者可为本次 Add 领包，但领取不构成读取资格。
 
@@ -1206,19 +1202,19 @@ H 在领取事务内从被选中的目标 Device 或 Agent 当前授权实例取
 均声明 `ak.feature.mls_last_resort_keypackage.v1` 且请求显式 `last_resort_allowed=true` 时才可返回 last-resort
 record；否则 single-use pool 耗尽即失败。
 
-**普通 Human 成员 J 后的单次领取。** 普通加密 Realm 的 Human Device 提交者为新成员 Human Device 首次添加叶时，首加与重入均必须先按 §9.3 完成成员接纳。此分支的目标预约必须显式签入 post_join_claim_max_count=1。省略此字段的旧验权预约不产生领包同意。其余已登记的非普通 Human 用途禁止借该字段获得新权力。目标签署的预约只授权在该原件被 G 接纳后，为指定群、端点和提交者分配一个普通 single-use 包。C 先核已接纳成员 Event 与其 Commit J，登记实际领取字节，再以 `claim_kind=realm_membership` 领取。完整命令和参与者签名输入的 request 均携 `mls_join_admission_receipt` 平铺证据，禁止同传其摘要。独立复制项所需摘要为 `SHA256(JCS(完整三件证据))`；同时必带 `target_membership_commit_id=J`。H 验原服务绑定、领取签名与条件，并核回执内原目标预约、目标 Device 原签、签署时及当前授权、指定请求者、群与有效期。C 在本次领取前保存的请求号只用于该私有预约。
+**普通 Human 成员 J 后的单次领取。** H 在验证 §9.3 本人许可和 G 的成员接纳复制后，按 `(effective_scope, target_actor_id, target_device_authorize_event_id, J)` 串行分配。任何当前有权提交且持有效活跃叶的成员均可使用 `target_membership_commit_id=J`、精确目标账号及单设备选择器申请。不得携带私有许可。H 须验证原件签名、目标当前有效授权、双方当前成员、提交者权限、群、套件与期限，禁止 last-resort。缺少已验证复制时保持 pending，沿 §9.2.3 按原请求号恢复。
 
-**获胜回执。** G 在消费预约并写 J 的同一事务中冻结获胜回执摘要，为本次目标 H 创建绑定原源 Event 与 J 的已认证复制 intent。只有发往该 H 的这条成员复制项携 `join_admission_receipt_digest`。不复制回执、补偿委托或审批票。H 验复制资格与源 Commit，再把摘要和原 J 耐久绑定；同站以接受事务的原记录为准。H 首次托管本群成员时，按 federation §4.1.1 完成 join bootstrap、验快照、锚定并追平。同一 J 的摘要首次持久绑定后不可替换，精确复制重放恢复相同记录；其它 registered atomic unit、公开扫描和快照不得携该专属字段。只有 H 能证明本地当前成员世代仍为 J、已收到该 J 的原专属摘要且与请求原件重算相符、提交者仍具适用成员路由时才可新分配。先收到快照或领取命令时等原复制重送；缺摘要、错 H、错原件、未锚定或已离群均拒绝新分配。尚不能安全恢复获胜摘要时不得用提交者自报或 Contact 替代。适用此准入的分配不得借普通领取分支省略回执。
+H 在同一事务锁住唯一槽、扣除一个单次包并冻结包及 claim 身份。并发、切换合法提交者、换请求号、基准 epoch 推进或竞争失败均复用这一分配，累计最多扣一个包。精确重放返回原签结果；新合法请求按本次认证请求重新绑定 requester、request_digest 和批次签名，同一 claim_id、KeyPackage 与到期上界不变。不得将其他提交者的私有请求或证明转交。G 串行接纳至多一笔匹配该 J 与端点的 Add。已获胜只恢复获胜履行，失效或不可履行仅关账并等待补偿或本人重新确认加入，不释放槽或重新扣包。所有请求仍受 §9.0.1 限速与当前披露门约束。
 
-H 在同一事务内锁定该群、J、目标 Actor 及端点授权实例的唯一成功槽，复核当前成员与设备、原预约期限、claim 期限、套件和单包选择，同时写单次包占用、原签批次与单条证明、获胜请求号和精确响应。换号、接手或并发均不得再成功一次。精确成功重放经当前披露授权返回原结果；同号异文冲突，未知结果先向原 ledger 恢复。只有已证明上一请求终态且零分配、原资格仍有效时，才可在同一尝试登记新号。其它独立端点维护遵守其原有用途门。H 的复制切面可能落后于 G；G 在首次 Add 接纳锁内逐字核当前 J、原目标、获准请求者、claim 期限与唯一占用。C 在生成 Welcome 前按 §9.2.1 从 H 的受权设备投影验真实 RFC KeyPackage 与 LeafNode、签名 key、套件、端点、授权 Event 及获胜批次和单条证明。失败不安装、不签 Add。
+**已入群设备的首叶与换叶（normative）。** 普通 Realm 在成员加入以后才激活 MLS 时，原有效成员 Commit J、历史下限和邀请使用事实继续生效。现役普通 Human 设备仅为自身签署一次私有 `mls_leaf_allocation`，授权任一当前合法提交者为该设备取得一个普通单次包。签署前按 identity/key-management §7 的适用 profile 完成首次取得群密钥的恢复材料检查。G、H 分别从已验证的同一 Realm 流核对本目标当前 J 严格早于本 scope 唯一 Genesis；H 先按 federation §4.1.1 锚定、补齐连续来源并验证成员与 MLS typed current。仅供连续性的 Withheld、墙钟、缺入群回执和未验证的请求字段均不能证明顺序。H 缺所需获权依据时沿已有退避与查询恢复。G 在接纳 Add 的同一切面复核 J 及分支。Genesis 后才加入的普通新成员首次获叶仍用 §9.3 的本人许可。首叶授权失败只结束本次获钥，不能触发对原成员的补偿。
 
-C 对同一请求者与目标的首次／重入领取共用 §9.0.1 的限速预算。请求和结果未知时按 §9.2.3 恢复同一请求号，pending 至少等待 retry_after_ms。只有验明 H 原签 terminal_receipt 对应确切两站、原请求号及其摘要，且 terminal_state 为 never_claimed，才可为同一入群预约登记新号。该预约一旦成功分包，即使用该包的 Add 永久未获胜，也只能关闭原尝试，不得凭该预约再分包。补偿仍须独立满足 §9.3 的触发条件与原 J 的原子核验。C 必须耐久保存最早重试时刻，在同一预约上至多一个未决请求；首次不透明终态失败后，下一次新号至少间隔一个完整默认窗口（60 秒），有更长的服务端等待要求时取较晚者。后续连续零分配失败按上次等待的两倍退避，重启、接手和换号沿用已登记的截止时刻。C 可在到点后重新检查当前资格并尝试；该时刻本身不证明 H 已锚定。任何新号仍须原预约及新请求授权有效，期限不足即停止新分配并恢复原履行状态。不得通过高频新号轮询 H 的锚定进度，也不得把限速、未知结果或分区当成可补偿终态。
-
-**已入群设备的首叶与换叶（normative）。** 普通 Realm 在成员加入以后才激活 MLS 时，原有效成员 Commit J、历史下限和邀请使用事实继续生效。现役普通 Human 设备仅为自身签署一次私有 `mls_leaf_allocation`，授权指定提交者为该设备取得一个普通单次包。签署前按 identity/key-management §7 的适用 profile 完成首次取得群密钥的恢复材料检查。G、H 分别从已验证的同一 Realm 流核对本目标当前 J 严格早于本 scope 唯一 Genesis；H 先按 federation §4.1.1 锚定、补齐连续来源并验证成员与 MLS typed current。仅供连续性的 Withheld、墙钟、缺入群回执和未验证的请求字段均不能证明顺序。H 缺所需获权依据时沿已有退避与查询恢复。G 在接纳 Add 的同一切面复核 J 及分支。Genesis 后才加入的普通新成员首次获叶仍用 §9.3 的原获胜回执。首叶授权失败只结束本次获钥，不能触发对原成员的补偿。
-
-私有对象绑定随机 32 字节 nonce、Genesis、有效 J、scope、group、目标和指定提交者的完整原生身份与授权实例及有效期。首次获叶须有目标设备原签且无 replaced_leaf。对同一现役端点替换既有叶，必带 replaced_leaf，逐字绑定旧叶的创建 Event；历史 Add 还须携从零起算的 consumed_proposal_ordinal，Genesis 创始叶和 External Commit 的 recovery path leaf 均禁止该 ordinal。Update 保留原创建来源。换叶已有独立维护依据时以 maintenance_authority_event_id 定位已有获准原件，各方仍须按该原生合同验全本次动作、提交者、端点与旧叶的适用依据。仅已知过去的 Add 或成员资格不足以授权新领取。缺少可验证的独立授权时，目标设备须为此次替换单独签名。设备签名输入为对象登记的签名域、一个 LF 与去除顶层 signature 后的 RFC 8785 JCS 字节；verification_method 须为 target 的精确方法。授权旧叶不得用来移除其他设备、为撤销端点续权或替代专用恢复的本人证明。
+私有对象绑定随机 32 字节 nonce、Genesis、有效 J、scope、group、目标的完整原生身份与授权实例及有效期。首次获叶使用 committer="any_current_scope_member"，换叶指定精确提交者。首次获叶须有目标设备原签且无 replaced_leaf。对同一现役端点替换既有叶，必带 replaced_leaf，逐字绑定旧叶的创建 Event；历史 Add 还须携从零起算的 consumed_proposal_ordinal，Genesis 创始叶和 External Commit 的 recovery path leaf 均禁止该 ordinal。Update 保留原创建来源。换叶已有独立维护依据时以 maintenance_authority_event_id 定位已有获准原件，各方仍须按该原生合同验全本次动作、提交者、端点与旧叶的适用依据。仅已知过去的 Add 或成员资格不足以授权新领取。缺少可验证的独立授权时，目标设备须为此次替换单独签名。设备签名输入为对象登记的签名域、一个 LF 与去除顶层 signature 后的 RFC 8785 JCS 字节；verification_method 须为 target 的精确方法。授权旧叶不得用来移除其他设备、为撤销端点续权或替代专用恢复的本人证明。
 
 在现有 self／peer claim 上，命令和参与者签名输入携 leaf_allocation 原件，不重传摘要。独立证明中的 leaf_allocation_digest 为含签名（如有）的完整私有对象的 SHA-256 JCS 摘要，使用 sha256: 加小写十六进制。完整命令仍进入 request_digest。H 在分配锁中从原件重算摘要，核 nonce 的规范编码、原目标签名或独立维护依据、精确当前目标、提交者原生资格、签署时点、J、Genesis 和期限，核原请求只选择该目标端点、同一 scope/group 和同一提交者授权实例。按 `ak.time_tolerance.mls_leaf.v1` 在各接收端核验 issued_at，且各自当前时间严格早于 expires_at，签署时及分配时的目标设备授权均有效。H 在单条 claim_attestation 签入同一摘要，批次 claim_receipt.expires_at 须同时截断至本次授权期限；单条证明继续按 §9.0 的三项最早期限计算，C 从原批次即可复算。提交站在生成 Welcome 前核同一原件、实际单条证明与选中包。跨站提交时 C 在对应的 mls_add_claim_source 内私送 leaf_allocation 给 G，由原 forward_body_digest 覆盖。C=G 使用原来源账本，H=G 使用分配账本；获准治理交接须实际导入接纳所需的私有依据才可续办。G 核 H 原签的摘要、私有原件与实际 Event／MLS sender、目标、当前 J、分支及适用旧叶一致。此摘要的公开历史投影仅随原单条证明，nonce、授权原件及维护引用均不进入公开名册或收件站复制。其他独立目的沿用其原生合同；不得省略授权以切换目的。
+
+**首叶确认投递。** 成员从本人已验当前视图读取 Genesis 及本人有效 J，明确同意后签署上述首叶原件，通过 POST /_arkret/self/mls/first-leaves/reconcile 携带 leaf_allocation 提交。未持有该群私态不阻止本人确认。仅授权当前群的合法提交者可用同一路径省略 leaf_allocation，按 realm_id 和 target_membership_commit_id 向 G 拉取本人原签，沿用原生 claim、Add 和 Welcome。不得要求指定提交者、导入导出文件、重写 J 或创建第二笔成员事件。已有叶的替换不进入该操作。
+
+本人站须从当前会话精确核对 caller 的 Actor、端点与授权实例，登记前核本人设备签名、授权时点和有效期。G 不在本站时只用相同正文经认证的 POST /_arkret/peer/mls/first-leaves/reconcile 转交当前 G，来源须是 caller 的实际归属站，不得继续转发。G 复核本普通协作群有效 J 严格早于唯一 Genesis、当前成员与开放状态，按 scope、J、目标 Actor、端点和授权实例冻结原件。同槽同文幂等，未到期异文 duplicate_conflict，换号不得放大 H 分配额度。拉取时还须核调用者现役叶与提交权限，只返回该 J 当前可用的一份原件。离群、换代、已获叶、过期或缺少授权不得披露，目标相关失败统一按 `ak.outward_disclosure.target_private_claim.v1` 返回 `claim_failed`（HTTP 400），正文形状、头部与时序均不得泄露目标状态。仅与目标无关的依赖缺失可返回 `revision_unavailable`。恢复或重试须重验同一门禁。H 仍独立验目标原签与原生历史，G 接纳仍核当前提交权限及首叶唯一槽。私有确认不得写入公开流、普通 Snapshot 或跨站广播。
 
 H 在同一事务分别按 （scope、J、目标 Actor、端点授权实例、首叶） 或 （scope、J、目标 Actor、端点授权实例、replaced_leaf） 占用本次分配槽。换号、换提交者、重签及并发均不得绕过未决或获胜分配。精确重试按当前披露门恢复原结果，先恢复已登记结果再判新分配期限。对本段首叶或换叶，C 须先在原 journal 验得 H 的 never_claimed 或下述 unaccepted_expired 收据，H 仅在对应零分配或已核否定终局时释放同一槽。新尝试另用新请求号，重新核对有效授权、当前 J 与同一首叶或原旧叶来源，并遵守限速；旧包不得重新发布。首叶已经获胜时，后续独立换叶另立旧叶槽。H、G 均从可信已接纳历史核同一 J 和端点授权实例是否已经取得创建来源（含创始叶、历史 Add 与恢复叶），仅当前树缺叶不能证明首次。H 缺获准历史或结果未决时保持未决，不能通过删去 replaced_leaf、改报维护或重签 nonce 另行取得首包。新号不得把原结果改签为新号的成功；恢复方以原获胜请求号和原字节取回。H 依据本地已验证的原获胜历史核旧叶确属目标端点及当前 J，并核其尚未被另一获胜替换使用。G 在接纳事务中锁定并只消费一次旧创建来源，从原已验公开树确定真实 Remove 目标，或验证该来源此前已移除且未被后继替换；同一 Commit 的 Remove 按 before-state 解析。新 Add、唯一 claim 与旧来源的消费同成同败。无原叶依据须待补齐；相同账号、位置或签名 key 不足以替代来源。首次获胜及后续各笔 Welcome 继续按各自原件迟到安装和首次 consume，换叶、ACK 或授权到期都不单独终止旧履行。
 
@@ -1251,15 +1247,15 @@ transport HTTP signature 可刷新，participant intent、evidence、request ide
 ledger GC 后过期 command 必须拒绝，不能成为新 claim；网络发送与远端收到 bytes 不属于数据库原子事务。
 
 
-**已分配而永久未获胜的恢复。** 对普通 MLS 单次包，H 按已认证的原 C、原 claim_request_token 与完整 request_digest 定位唯一非空获分批次。H 须逐条核本地已冻结的原签证明和 §9.2.5 现任 G 的否定终局；签发者、治理连续性、期限与原件均须匹配。仅当整批每一条均已证永久未获胜时，H 才在与原批次、槽位及履行状态串行的事务中冻结唯一的最小终局收据。属于入群预约的成功分配记录永久占用该预约。pending、未追平、已获胜后消费或原绑定失效均不能签成未获胜。任何条目仍可履行或未决时继续保留整批；有权恢复者按原状态取回原签字节。即使整批已证否定，原件仍保留至最短查询期结束。
+**已分配而永久未获胜的恢复。** 对普通 MLS 单次包，H 按已认证的原 C、原 claim_request_token 与完整 request_digest 定位唯一非空获分批次。H 须逐条核本地已冻结的原签证明和 §9.2.5 现任 G 的否定终局；签发者、治理连续性、期限与原件均须匹配。仅当整批每一条均已证永久未获胜时，H 才在与原批次、槽位及履行状态串行的事务中冻结唯一的最小终局收据。属于入群许可的成功分配记录永久占用该许可。pending、未追平、已获胜后消费或原绑定失效均不能签成未获胜。任何条目仍可履行或未决时继续保留整批；有权恢复者按原状态取回原签字节。即使整批已证否定，原件仍保留至最短查询期结束。
 
-原认证查询与精确命令重放均返回 state=unaccepted_expired 及同态的 terminal_receipt。收据沿用原签名域，含原 source_id（C）、destination_id（H）、claim_request_token、完整 request_digest 与首次冻结的 terminal_at。该组合唯一指向原子获分的整批；不附包引用、原批次、G 的私有证明或补偿材料。H 跨重启保留可原样重放的原签收据与去重绑定。受权交接须实际导入原账本及所需证据；缺件不能签否定。已冻结的终局原样返回。Realm recipient 在终局冻结前已交接时，沿 realm-actors §11.3 的现任领取权威及历史目的站区分：实际导入完整原账本及逐条否定依据的现任 H 用自己的方法签署；destination_id 仍为原签目的站。继任签发者从导入的领取原件核旧 H 在 claimed_at 的任期及历史签名，并对这一事实负责。C 用自身留存的原请求核 Realm recipient 与原目的站，从同 Realm 的已验连续交接链核原目的站至实际签发者的承继关系及后者在 terminal_at 的资格；丢失原响应的 C 无需提供 claimed_at 或单条证明。固定站端点仅接受原 H 的方法。只向通过当前披露门的原来源返回，换号、冒用来源或同号异文均不能读出该结果，同源同号异文仍为 duplicate_conflict。Realm Device 作为请求者时，原来源的合法后继仅依 realm-actors §11.3 的连续治理、实际导入原请求与私有账本规则恢复同一结果；H 清理包与批次原件时保留此授权判断所需的请求依据。两站和原请求号均取原签值，交接不给新来源独立的查询权。C 验 H 在 terminal_at 的历史签名方法、收据签名、内外状态、原 journal 中的两站、请求号和完整摘要后，原子关闭原尝试。仅上文已有成员的首叶或换叶允许依此重新尝试；同一入群预约适用一次成功分配上限。unknown、普通 expired/revoked、无回执的错误或本地计时均不能替代该收据。
+原认证查询与精确命令重放均返回 state=unaccepted_expired 及同态的 terminal_receipt。收据沿用原签名域，含原 source_id（C）、destination_id（H）、claim_request_token、完整 request_digest 与首次冻结的 terminal_at。该组合唯一指向原子获分的整批；不附包引用、原批次、G 的私有证明或补偿材料。H 跨重启保留可原样重放的原签收据与去重绑定。受权交接须实际导入原账本及所需证据；缺件不能签否定。已冻结的终局原样返回。Realm recipient 在终局冻结前已交接时，沿 realm-actors §11.3 的现任领取权威及历史目的站区分：实际导入完整原账本及逐条否定依据的现任 H 用自己的方法签署；destination_id 仍为原签目的站。继任签发者从导入的领取原件核旧 H 在 claimed_at 的任期及历史签名，并对这一事实负责。C 用自身留存的原请求核 Realm recipient 与原目的站，从同 Realm 的已验连续交接链核原目的站至实际签发者的承继关系及后者在 terminal_at 的资格；丢失原响应的 C 无需提供 claimed_at 或单条证明。固定站端点仅接受原 H 的方法。只向通过当前披露门的原来源返回，换号、冒用来源或同号异文均不能读出该结果，同源同号异文仍为 duplicate_conflict。Realm Device 作为请求者时，原来源的合法后继仅依 realm-actors §11.3 的连续治理、实际导入原请求与私有账本规则恢复同一结果；H 清理包与批次原件时保留此授权判断所需的请求依据。两站和原请求号均取原签值，交接不给新来源独立的查询权。C 验 H 在 terminal_at 的历史签名方法、收据签名、内外状态、原 journal 中的两站、请求号和完整摘要后，原子关闭原尝试。仅上文已有成员的首叶或换叶允许依此重新尝试；同一入群许可适用一次成功分配上限。unknown、普通 expired/revoked、无回执的错误或本地计时均不能替代该收据。
 
 **已分配批次的履行结束回执。** 对普通 MLS 单次包，H 在最短查询期届满、整批非空、每条领取及其队列和恢复义务均已结束时，须在清理原件前与消费、交付及分配槽串行，核实并持久冻结最小签名收据。任一条尚可履行、暂缓、证据不全、已消费但仍应交付未 ACK 的 Welcome，均须保留原签整批。ACK、领取到期及一次查无结果均不能证明端点永久失效。逐条按以下顺序核实：有原签消费回执记已消费；其余有 §9.2.5 的逐条治理否定终局记永久未获胜；其余仅在 H 具有原绑定永久失效的独立终态证据时记永久不可履行。H 保留原消费回执及去重所需事实。
 
 若全部已消费，签 closed_consumed；若全部永久不可履行，签 closed_invalidated；若全部永久未获胜，沿用 unaccepted_expired；若上述事实混合且全部义务均已结束，签 closed_mixed。混合回执只承诺整批已结束，不披露条目、组合、数量、撤销原因或治理材料。已冻结收据跨重启、迟到复制和受权交接原样恢复。普通 consumed、expired、revoked 在仍须保留并披露原件时继续携原签批次；删除 claim_outcome 或改写外层状态不能生成履行结束回执。
 
-上述三种 closed 回执复用 unaccepted_expired 的签名域、原两站、请求号、完整请求摘要、冻结时点、签发者历史资格及披露门。现有 peer command 精确重放和 read.claim 都返回同一外层 state 和同值的已签 terminal_state，只携 terminal_receipt，不携包引用或原批次。C 逐项核原 journal 及历史服务签名后，只能结束对该请求的等待；这些回执均不能用作 换号凭据或补偿授权，也不能释放单次预约。重新尝试仍适用 §9.2.2 的独立依据，补偿仍按 §9.3 核原委托、C 的证书及 G 与 Add 互斥的获胜检查。已获胜 Add 的成员资格不因原端点失效而改变。
+上述三种 closed 回执复用 unaccepted_expired 的签名域、原两站、请求号、完整请求摘要、冻结时点、签发者历史资格及披露门。现有 peer command 精确重放和 read.claim 都返回同一外层 state 和同值的已签 terminal_state，只携 terminal_receipt，不携包引用或原批次。C 逐项核原 journal 及历史服务签名后，只能结束对该请求的等待；这些回执均不能用作 换号凭据或补偿授权，也不能释放单次许可。重新尝试仍适用 §9.2.2 的独立依据，补偿仍按 §9.3 核原委托、C 的证书及 G 与 Add 互斥的获胜检查。已获胜 Add 的成员资格不因原端点失效而改变。
 
 成功 outcome 的 `claim_receipt.signature` 由目标服务对 `` `ak.keypackage.peer_claim_receipt.v1\n` `` + JCS(receipt 除 `signature` 外全部字段) 签名；receipt MUST 携带并签名覆盖 `source_id`、`destination_id` 及 `claim_request_token`，禁止携带 request 回显，`request_digest` 绑定完整 peer command，`claims_digest` 绑定 `claims[]` canonical bytes。`claim_request_token`、冻结命令内同名字段与 outcome 同名字段必须一致。ledger 的可查询 outcome MUST 至少保留到 claim `expires_at + 10 minutes`；此后仍须满足 §9.2.5 的全部履行与恢复义务；只有它们均已终结才 MAY 只保留所需的终态证明、消费回执与 hash replay tombstone，不得长期保留可关联 private Realm 的不必要明文。
 
@@ -1271,7 +1267,7 @@ ledger GC 后过期 command 必须拒绝，不能成为新 claim；网络发送�
 
 Direct Conversation 唯一 Realm 与 main Strand **MUST** 从已接受的 caller-authored founding unit、四笔连续 source `StreamCommit`、`founding_authority_evidence` 与 pair 唯一 slot 验证，遵循 [私聊 §5–§7](../identity/contact-and-direct-conversation.md)。resolver 只读；不得创建 coordinator、reserved/materializing operation、第二张 acceptance receipt 或第二套坐标选择机制。唯一 MLS group 从 effective scope 派生；Add 与 Welcome 必须沿同一 accepted Genesis / winning Commit lineage 推进。
 
-Station **MUST** 在 founding self/peer admission 时验证 exact unit、四条 exact Event、四笔连续 source `StreamCommit`、peer 分支的 `founding_authority_evidence` 与本地唯一 slot；不存在 founding receipt 输入或输出。recipient runtime **MUST** 通过已登记的 accepted Event/StreamCommit/governance dependency 读取面验证 exact founding unit、pair、Realm、main Strand、current membership/endpoint gates、Welcome 对应的 accepted winning Add Commit，以及 `MlsWelcomeDelivery.keypackage_claim_id` 所指 durable claim ledger 的 requester、recipient、KeyPackage、group 和 epoch 绑定；claim 经 `ak.self.keys.keypackage_claim.read.resolve.v1` 读取。runtime 不得被要求读取 Station 私有 slot 或未提供查询入口的 founding evidence；也不得用未验证的本地缓存替代 accepted 证明。首次 Welcome 不得以最终 `ak.direct_conversation.bound` 已 accepted 为前提：该一次确认只能在 recipient durable 接受之后完成。已有 binding 时仍必须逐字匹配既有坐标与同一 group，不得另建候选 Realm 或重置 epoch。
+Station **MUST** 在 founding self/peer admission 时验证 exact unit、四条 exact Event、四笔连续 source `StreamCommit`、peer 分支的 `founding_authority_evidence` 与本地唯一 slot；不存在 founding receipt 输入或输出。recipient runtime **MUST** 通过已登记的 accepted Event/StreamCommit/governance dependency 读取面验证 exact founding unit、pair、Realm、main Strand、current membership/endpoint gates、Welcome 对应的 accepted winning Add Commit，以及 `MlsWelcomeDelivery.keypackage_claim_id` 所指 durable claim ledger 的 requester、recipient、KeyPackage、group 和 epoch 绑定；claim 经 `ak.self.keys.keypackage_claim.read.resolve.v1` 读取。runtime 不得被要求读取 Station 私有 slot 或未提供查询入口的 founding evidence；也不得用未验证的本地缓存替代 accepted 证明。首次 Welcome 对应的首笔合法双人 Add 即绑定原件。已有 binding 时仍必须逐字匹配既有坐标与同一 group，不得另建候选 Realm 或重置 epoch。
 
 Welcome 成功处理且 group state durable 保存后，才可生成 recipient durable receipt，并通过 own Station 的 `ak.self.keys.keypackages.command.consume.v1` 消费原 claim；peer surface 不提供 consume 代理。保存失败不得签收。consume 的 signed request 与原 outcome 按 §9.1 幂等恢复。
 
@@ -1295,46 +1291,14 @@ Welcome 成功处理且 group state durable 保存后，才可生成 recipient d
 
 ### 9.3 普通 MLS join admission 与补偿（normative）
 
-到期前，预留、设备检查、签发回执和入群后领取分别按 `ak.time_tolerance.mls_reservation.v1`、
-`ak.time_tolerance.mls_join_check.v1`、`ak.time_tolerance.mls_join_receipt.v1`、`ak.time_tolerance.mls_claim.v1` 在接收端检查。
-每步均须严格早于预留截止及已有领取截止，唯有原签请求、预留及承诺摘要可证明因果，不按跨机签发时间排序。
-到期后，终局查询证明与终局回执分别按 `ak.time_tolerance.mls_finality.v1` 和 `ak.time_tolerance.mls_terminal.v1` 检查。
-无 Add 超时补偿必须由治理站以本机 `checked_at >= reservation.expires_at` 判断，不要求消费方仍处在原预留窗内。
+普通已加密协作 Realm 的 Human 设备加入与重入时，客户端必须向用户明示一次分包和无叶到期退出，并在同一确认中签署实际成员原件与 `mls_join_keypackage_grant`，随 `EventAdmissionSubmission` 一起提交。覆盖实际产生资格的本人 join、邀请接受与链接接受；非本人签署的管理动作不能替代许可。非 Human、Direct、Sidecar、通话与已有叶维护遵循各自专用合同。
 
-普通 Realm 的 public/invite/closed/knock/admin-add 按成员先接纳、后领取的顺序办理普通 Human 设备准入。两支都核原有成员资格依据、目标设备签名的单次预约、成员 Event 草案 ID 和摘要、scope／group、治理任期、base epoch、key-access revision、提交者及接手资格、suite、签发者、期限和 reservation ID。G 在接纳成员 Event 的同一切面复核分支和预约，失效即拒绝。Direct 沿用其专用重入条款。
+1. 目标设备以精确授权方法对 `ak.mls_join_keypackage_grant.v1`、LF 与去除顶层 signature 后的 RFC 8785 JCS 签名。绑定随机小写 UUID admission_id、join_event_id、含 producer_proof 的完整成员 Event 的 SHA-256 JCS 摘要、Realm、作用域、目标端点授权实例、issued_at、expires_at、固定 post_join_claim_max_count=1 与 timeout_authorization=leave_if_no_admitted_add_and_no_active_leaf。按 `ak.time_tolerance.mls_join_grant.v1` 检查签发时间，各站接纳时必须早于截止。G 核本人原签、当前授权与成员准入，原子写入获胜成员 Commit J、许可和复制意图。H 作为目标设备归属与原提交站保留同次本人原签许可，仅在验证 G 复制的 J、原件及 join_grant 后激活。私有复制只在提交外层携带同一完整签名许可。其它站不得取得私有许可。重放不得延长许可、更改原件或新建槽。
+2. 当前合法提交站 C 在 J 后按 §9.2.2 申请，接收端按 `ak.time_tolerance.mls_claim.v1` 验签。跨站 Add 通过 mls_add_claim_sources 传递精确证明及签发者历史解析；G 在接纳锁内核实 J、授权实例、scope、真实叶、领取与 Welcome。收件端耐久安装后才可 consume。终局查询和终局回执分别按 `ak.time_tolerance.mls_finality.v1`、`ak.time_tolerance.mls_terminal.v1` 核验。
+3. 所有引叶入口与超时事务按 (J, effective_scope) 串行。到达 expires_at 后不得首次接纳该许可的 Add。若已获胜则恢复 admitted_add。若成员已离群或被新的加入世代替换，仅记 superseded，绑定替代 Commit。账本与已验证群树矛盾须停下修复，不得据此推断无叶。只有当前成员头仍为 J、确无获胜 Add、无活跃叶且到期时，才允许经连续交接证明的现任 G 原生服务钥使用 compensation_station_signer 执行一次 leave，actor_id 固定为原成员，executed_by 固定为 G。禁止伪造端点原签或 MLS Remove。重放恢复已冻结结果，迟到的真实领取证明只关联既有终局。
+4. 领取请求来源站 C 用 `ak.peer.mls.join_finality.read.resolve.v1` 提交 join_commit_id 和单条原签 claim_attestation。G 必须核验服务签名身份就是原 C，逐项绑定原许可和领取结果。未知与越权统一 not_found。未决只返回 pending=true，终局返回带治理签名的 mls_join_claim_terminal_receipt。winning_terminal_commit_id 对应获胜 Add、compensated_timeout_remove 的 leave 或 superseded 的替代提交。C 验证原签、任期及完整关联后幂等关账，绝不重发密钥包。H 的 claim_finality 查询保持独立。移交必须完整传递许可、原件、执行切面和终局关联。
 
-普通加密 Realm 的成员草案须为实际产生本次成员资格的完整已签 Event：`ak.member.state` 的 join、定向 `ak.invite.accept` 或链接 `ak.realm_invite_link.accept`。预约、预登记、承诺、签发、self／peer 提交、补偿委托及 J 始终绑定该原件；J 即其获胜 StreamCommitId。三个入口各自验证原有 payload 和主体。G 将单次回执消费和成员接纳置于同一事务；定向接受还在该事务推进邀请生命周期，链接接受同时检查并占用名额、登记该账号的使用事实。任一门失败整笔零写入，精确重放恢复唯一原结果。实际入群事件的内容地址不可与另一事件或另一接受分支互换。邀请接受者本人签署的补偿委托沿 self join 的 leave 分支；补偿只作用于原 J，已接受邀请和链接已使用事实均保留。prepare／preview 只准备原草案，不消耗回执、邀请或名额。
-
-普通 Human 首次加入和重入均由目标设备先耐久签署预约、提交者承办、C 签单次入群回执。回执承诺精确预约和原事件。获胜成员 Commit 之前不得领取。
-
-成员接纳前的签名回执与 journal genesis 仅绑定上述已知事实，不携尚未发生的 claim、KeyPackage ref 或新 join Commit。G 接纳成员 Event 后，以其实际 StreamCommitId 为 J。C 验证 J，先持久追加含 J 的准确领取意图、请求号与字节，再发出请求；将同一次领取的原结果、确切包和 committer 承诺一次性追加到同一 journal，才可生成 Add 和 Welcome。接手方认证原预约／草案、前驱及当前 epoch，以 journal CAS 继续原尝试。结果未知按 §9.2.3 恢复。G 在首次 Add 接纳锁中复核该成员仍处于 J。晚到的另一世代提交零写入；有效的新 join 使用新领取请求号、Event ID 和 Welcome ID。成员获得密钥以前的发送隔离按 encryption-and-audit §2.4.1。
-
-**签发、携带与留存。** 三份封闭对象见 keypackage-operations Schema。目标端点先持久化并签 `mls_join_reservation`，把原件与精确成员 Event 草案经双方选定的私有认证通道交给指定 committer；支持以该 Schema 的 UTF-8 JSON 私下导出、导入。目标签预约前先持久保存完整已签成员 Event，并在 `join_event_id` 后写入必填的 `join_event_envelope_digest`。前者按通用内容寻址规则计算；后者为实际提交的封闭 Event 对象经 RFC 8785 JCS 序列化后的 UTF-8 字节的 SHA-256，使用 `sha256:` 加 64 位小写十六进制。摘要包含 `event_id` 和整个原 `producer_proof`，含签名本身。self／peer 提交包装、转发证据和本地展示元数据在 Event 对象之外。C 在预登记和签发时、G 在成员接纳事务内，均从本次收到的原件重算两个值；各方保留原有的签名、授权、邀请与资格检查。G 对三种成员入口的首次及重入均验实际作者的原签名及授权，摘要相等不替代验签。坏签名沿用 signature_invalid，合法签名与预约原件不符在成员接纳时以 failed_precondition 整笔零写入拒绝，同一已登记阶段换原件仍按 duplicate_conflict。H 的领取和 G 的领取核查保留 §9.2.2 的非枚举失败结果。
-
-换设备取回原已签 Event 时，经当前授权的提交路径可以沿用原预约；JSON 空白或对象成员顺序变化不改变摘要。换设备重新签署后，即使内容地址相同，也须以新的 admission_id 重新预约。旧尝试结果未知时先恢复，已获胜的 J、已领包及已消费的回执沿用原有去重与终局规则。当前提交资格、原签署设备授权、预约端点及接手资格仍分别核验。接纳、私有 journal、接手与补偿沿同一预约和原件绑定续办。预约绑定目标、committer 和允许接手者各自的完整 Actor、端点、授权事件、方法，以及 G 任期、scope、当时的群头、epoch、revision、suite 和届期。committer 先以当前身份在同一 issue_join_receipt 操作提交 {event,reservation,claim_request_token}。该随机号由 committer 预分配，只关联将来的领取命令。C 核原件、目标签名、当前资格和预约坐标后按 (issuer_station_id, admission_id) 原子创建私有预约槽并原样回显 reservation，允许精确重试；此响应没有准入效力。C 只允许本尝试已预约的确切 committer、目标、群和套件使用预登记的随机号发起领取。C 按 (source_id, claim_request_token) 唯一定位该私有槽，防止并行草案串用；先写确切原请求字节再转发。仅在同一已验证 J 上取得原领取已终态且零分配的证明时，允许 committer 以相同预约及新随机号登记下一次领取意图；两笔成功领取不允许属于同一入群尝试。普通 Human 首加和重入的领取都须绑定已接受的 J。两支在 J 前的入群承诺均只绑定原预约。
-
-**首次建槽与回执一次办结（仅限普通 Human 预约取得 Human 目标设备证明分支，normative）**：committer 预先冻结 `{event, reservation, commitment, claim_request_token}`，以当前原生身份一次性调用 `ak.self.mls.join_receipt.command.issue.v1`。C 对完整原件、目标签名、签署时与当前端点实例、committer 当前资格、任期、有效窗与群状态执行一次新鲜验权（保留 H 的独立判定与签名及同站等价流程），在**同一原子事务**内按 `(issuer_station_id, admission_id)` 与 `(source_id, claim_request_token)` 双唯一约束落盘私有槽、精确原件、核验依据、journal 起点与原签 `mls_join_admission_receipt`（请求号不是领包权；任一步失败零写入、不留可消费半槽；不得把旧检查结果当作未决重试的新鲜依据）。J 前禁止领取；J 后仅凭同一尝试上一次领取已终态且零分配的证明，允许原预约登记新 `claim_request_token`（未知先恢复，已成功不能二领；禁止扩大至创世、Direct、补偿、其它角色或复制）。
-
-**入群证据与同包 Welcome 投影（normative）**。成功签发的 `admission_receipt` 与后续 `mls_join_admission_receipt` 字段均携 `mls_join_evidence = {reservation, commitment, receipt}`。目标签署 reservation。提交者签署含 `reservation_digest` 的 commitment，签发站签署含 `commitment_digest` 和 issued_at 的 receipt。两处摘要均为前一件含签名原件的 `sha256:` 加 SHA-256(JCS) 小写十六进制。接纳方 MUST 顺序核验三件原签、签署角色与有效期，逐项重算摘要，核对预约与实际 Event 和当前成员接纳条件。禁止跳过前件或将不同预约拼接。任何失败整笔拒绝。独立批次回执只证明完整请求与有序结果的摘要。核对请求须从私有日志取得对应冻结命令，缺失时不得从摘要推定资格。逐条核验签名的 claim_attestation 与命令中的目标、作用域和 J，批次与每条证明的 claim_authority_ref 必须同值且仅 Realm 主体必带。
-
-finality 保留治理站、代次、检查时间、签名与适用提交引用，pending 单列。`MlsWelcomeDelivery` 仅在同包提交和对应转发中可省去可由外层还原的 `effective_scope` 与 `commit_event_id`，接收方 MUST 先复原完整对象再验原签与摘要并持久化；独立队列、复制与消费载体仍保持自包含。三层签名分别使用对应 Schema 的签名域、一个 LF 与删顶层 signature 的 JCS，嵌套签名在内；预约和承诺的 verification_method 逐字等于相应端点的 verification_method，签发回执的 verification_method 属于预约锁定的 C。签发时刻及首次成员接纳时刻均按原预约有效期复核，回执不得展期。
-
-committer 将原回执私下交给草案作者，经 `ak.self.events.command.submit.v1` 普通 Event 分支的 `mls_join_admission_receipt` 提交。作者站完整转入 `ak.peer.events.command.submit.v1` 的 authority_forward.event_submission；同站直接以相同规则接纳。G 验 C 为该 committer 的实际权威及其历史授权服务签名，以其当时核验的两份端点签名及绑定为来源，并独立核自己权威的草案、资格、分支和当前群状态。G 以同一锁消费单次预约、接纳 Event、冻结该回执和验证依据；有权的精确重放恢复原终局。缺必需回执、错分支或失去准入资格为 failed_precondition，坏签名为 signature_invalid；越支携带为 schema_violation。批量或 facade 若允许同一普通 join，逐条保留同一私有凭据及门；Direct、bootstrap、补偿和 committed_replication 均禁带。签名输入和 forward 幂等摘要含回执，共享 Event、StreamCommit、公开名册及复制不含回执。G/C 对私有原件限制到本次接纳、接手续跑、审计及获准治理交接，保留至这些义务完结。接手续在同一 journal 上以签名绑定前驱摘要、当前 epoch、原承诺和已验证的 J；接手需仍具资格，不能变更目标或另领新包。已锁定 claim 后，接手者只能恢复原生产者已签提交，或以原 requester_actor_id 下仍有合法 MLS 叶和已核准端点身份的提交者完成原承诺；其它 Actor 不得借接手身份代签原请求者的 Add。尚未发出的原请求也按同一原签字节恢复。
-
-两支只有收件人已持久处理 Welcome 后才可 consume 原 claim。失败或接手不得另领第二个包来完成同一尝试。
-
-本节统一顺序适用于目标与提交者均为普通 Human Device 的成员准入。其余专用合同沿用原用途：需要在 J 前取包的非 Human 首加仍绑定确切 claim，重入以 J 领取；预约授权仅由执行切面 G 内部核对实际 join_commit_id 并原签执行，跨站限获胜复制。G 按已验证的原生主体和端点资格选择合同，不接受发送方以省略字段改变分支。
-
-普通 Human 的单次领取预约在目标签署前即须使用带连字符的小写 UUID 作为 admission_id，预登记与签发按原字节核验。该值关联同一尝试的预约、获胜提交和终局记录；各方不得重编码已签句柄。
-
-**普通 Human 单次入群的超时授权**。仅适用于目标真实端点签署预约、当前无活跃叶的普通单次加入（含重入时的新 J）。已有叶、换叶、非 Human、Direct 创世及创建者引导仍用专用合同。禁止用代签、普通 Grant 或管理员移除替代。
-
-1. 目标端点签名的 mls_join_reservation 在且仅在 post_join_claim_max_count=1 时包含 `timeout_authorization="leave_if_no_admitted_add_and_no_active_leaf"`。它与 admission_id、完整 target 和端点、realm_id、effective_scope、join_event_id 与原件摘要、基准群状态、初始任期、expires_at 同签。提交端签署 reservation_digest，预约签发站 C 签署 commitment_digest。治理站 G 首次接纳成员事件时验证三件证据，按真实获胜成员 Commit J 持久化预约。自此超时检查不依赖任何后续领取消息。
-2. C 在 J 后凭原 claim_request_token 领取单个 KeyPackage。回包丢失仅恢复原结果。归属站 H 将它移出可分配库存，只有收件端持久安装 Welcome 后方能 consume。提交端签署 Add 和 Welcome。跨站用 mls_add_claim_sources 携带精确领取证明及原签发方历史解析，同站按同一切面核对本地原件。G 在接纳 Add 时一次核对 J、目标、端点、授权事件、作用域、预约、领取记录与真实叶，不接收独立的领取后托管写。C 不持有端点私钥。
-3. 所有引叶入口与超时事务按 (J, effective_scope) 串行。到达 expires_at 后不得首次接纳该预约的 Add。若已获胜则恢复 admitted_add。若成员已离群或被新的加入世代替换，仅记 superseded，绑定替代 Commit。账本与已验证群树矛盾须停下修复，不得据此推断无叶。只有当前成员头仍为 J、确无获胜 Add、无活跃叶且到期时，才允许经连续交接证明的现任 G 原生服务钥使用 compensation_station_signer 执行一次 leave，actor_id 固定为原成员，executed_by 固定为 G。禁止伪造端点原签或 MLS Remove。重放恢复已冻结结果，迟到的真实领取证明只关联既有终局。
-4. 预约签发站 C 用 `ak.peer.mls.join_finality.read.resolve.v1` 提交 admission_id、join_commit_id 和单条原签 claim_attestation。G 必须核验服务签名身份就是原 C，逐项绑定原预约和领取结果。未知与越权统一 not_found。未决只返回 pending=true，终局返回带治理签名的 mls_join_claim_terminal_receipt。winning_terminal_commit_id 对应获胜 Add、compensated_timeout_remove 的 leave 或 superseded 的替代提交。C 验证原签、任期及完整关联后幂等关账，绝不重发密钥包。H 的 claim_finality 查询保持独立。移交必须完整传递预约、原件、执行切面和终局关联。
-
-**私有执行切面与复制**。内部接纳单元 `membership_compensation_unit_submission` 必须验证执行者是现任治理站，越权、错配或尝试对新世代执行旧授权时返回 `membership_compensation_conflict` 且零写入。跨站投递只用 `membership_compensation_federation_submission` 的已提交分支。G 生成 32 字节随机盐 nonce（无填充 Base64URL）。compensation_basis_digest 为 `sha256:` 加私有对象 `{nonce, join_commit_id, member_event, mls_join_admission_receipt, compensation_submission}` 的 JCS SHA-256 小写十六进制。补偿提交内的 mls_join_timeout_compensation 只记录 J、执行任期、已核实的群状态事件、检查时刻及两个零计数，禁止使用预约时猜测的叶索引。该切面须由 G 依本地锁定事实重构，不能相信转发者自述。producer_signer_fact_digest 覆盖补偿摘要和实际执行者原签事实，再计算 Commit ID 并签署。复制侧仅接收 committed_event，按签署时治理链核验执行者、Event 原签、fact 摘要及 Commit 后幂等安装，不披露私有依据。
+**私有执行切面与复制**。内部接纳单元 `membership_compensation_unit_submission` 必须验证执行者是现任治理站，越权、错配或尝试对新世代执行旧授权时返回 `membership_compensation_conflict` 且零写入。跨站投递只用 `membership_compensation_federation_submission` 的已提交分支。G 生成 32 字节随机盐 nonce（无填充 Base64URL）。compensation_basis_digest 为 `sha256:` 加私有对象 `{nonce, join_commit_id, member_event, mls_join_keypackage_grant, compensation_submission}` 的 JCS SHA-256 小写十六进制。补偿提交内的 mls_join_timeout_compensation 只记录 J、执行任期、已核实的群状态事件、检查时刻及两个零计数，禁止使用许可时猜测的叶索引。该切面须由 G 依本地锁定事实重构，不能相信转发者自述。producer_signer_fact_digest 覆盖补偿摘要和实际执行者原签事实，再计算 Commit ID 并签署。复制侧仅接收 committed_event，按签署时治理链核验执行者、Event 原签、fact 摘要及 Commit 后幂等安装，不披露私有依据。
 
 ## 10. 设备信任 checkpoint 与 Secret Sharing
 

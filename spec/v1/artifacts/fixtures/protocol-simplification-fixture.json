@@ -6,7 +6,7 @@
   "description": "Normative semantic obligations and executed schema-only shape cases for local message authoring, one immutable binding and peer full-set Consent. Placeholder identifiers/proofs are schema examples, not cryptographic or production acceptance evidence. Reference model tests exercise CAS, MIMI diff and exact replay only; real PG/HTTP/MLS/cold recovery remains downstream. Direct governance cases are a bounded policy reference only, not signature, SQL or production acceptance evidence.",
   "covers_vectors": [
     "ak.vector.consent.peer_current.v1",
-    "ak.vector.direct_conversation.single_confirmation.v1",
+    "ak.vector.direct_conversation.first_pair_commit.v1",
     "ak.vector.message.local_authoring.v1"
   ],
   "machine_contracts": [
@@ -202,20 +202,20 @@
       "case_id": "founding_slot_still_unique",
       "name": "founding_slot_still_unique",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
-      "action": "A confirmation does not replace founding uniqueness or create a second Realm.",
+      "action": "The accepted founding slot identifies the only Realm used by the first pair Commit.",
       "decision": "validate",
       "assertions": [
-        "A confirmation does not replace founding uniqueness or create a second Realm."
+        "The accepted founding slot identifies the only Realm used by the first pair Commit."
       ]
     },
     {
-      "case_id": "roster_not_durable_welcome",
-      "name": "roster_not_durable_welcome",
+      "case_id": "atomic_add_welcome_and_binding",
+      "name": "atomic_add_welcome_and_binding",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
-      "action": "Two roster members without durable Welcome/provenance cannot confirm.",
+      "action": "The first pair Commit atomically accepts the Add, Welcome, provenance and binding.",
       "decision": "validate",
       "assertions": [
-        "Two roster members without durable Welcome/provenance cannot confirm."
+        "The first pair Commit atomically accepts the Add, Welcome, provenance and binding."
       ]
     },
     {
@@ -229,13 +229,13 @@
       ]
     },
     {
-      "case_id": "two_devices_one_confirmation",
-      "name": "two_devices_one_confirmation",
+      "case_id": "two_devices_one_pair_commit",
+      "name": "two_devices_one_pair_commit",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
-      "action": "At most one different Event wins; loser has zero writes and resolves the original Event ref.",
+      "action": "Concurrent pair Commits on one head yield a single winner and the loser resolves its Event ID.",
       "decision": "validate",
       "assertions": [
-        "At most one different Event wins; loser has zero writes and resolves the original Event ref."
+        "Concurrent pair Commits on one head yield a single winner and the loser resolves its Event ID."
       ]
     },
     {
@@ -249,13 +249,13 @@
       ]
     },
     {
-      "case_id": "no_ready_certificate",
-      "name": "no_ready_certificate",
+      "case_id": "pair_commit_is_binding_source",
+      "name": "pair_commit_is_binding_source",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
-      "action": "Only the producer-signed accepted bound and covering Commit establish first completion.",
+      "action": "Both binding identifiers equal the first accepted exact-pair MLS Commit Event ID.",
       "decision": "validate",
       "assertions": [
-        "Only the producer-signed accepted bound and covering Commit establish first completion."
+        "Both binding identifiers equal the first accepted exact-pair MLS Commit Event ID."
       ]
     },
     {
@@ -282,10 +282,10 @@
       "case_id": "all_consumers_same_ref",
       "name": "all_consumers_same_ref",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
-      "action": "Message, Signal, repair, watch and owned Agent consume the same unique ref; offline founder provisional sends remain legal.",
+      "action": "Message, Signal, repair, watch and owned Agent reference the winning pair Commit even while the recipient is offline.",
       "decision": "validate",
       "assertions": [
-        "Message, Signal, repair, watch and owned Agent consume the same unique ref; offline founder provisional sends remain legal."
+        "Message, Signal, repair, watch and owned Agent reference the winning pair Commit even while the recipient is offline."
       ]
     },
     {
@@ -984,7 +984,7 @@
     {
       "case_id": "bound_has_no_semantic_digest",
       "name": "bound_has_no_semantic_digest",
-      "schema_ref": "schemas/event-payload.schema.json#/$defs/direct_conversation_bound_payload",
+      "schema_ref": "schemas/event-payload.schema.json#/$defs/direct_conversation_binding_facts",
       "instance": {
         "authorization_basis": {
           "event_refs": [

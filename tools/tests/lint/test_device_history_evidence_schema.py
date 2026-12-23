@@ -16,10 +16,11 @@ class DeviceHistoryEvidenceSchemaTest(unittest.TestCase):
             (SCHEMAS / "keys-operations.schema.json").read_text(encoding="utf-8")
         )
 
-    def test_device_rows_require_the_retained_signer_evidence_ref(self):
+    def test_peer_rows_require_the_retained_signer_evidence_ref(self):
         for name in DEVICE_RECORDS:
             record = self.keys["$defs"][name]
-            self.assertIn("signer_evidence_id", record["required"], name)
+            if name == "peer_device_key_view":
+                self.assertIn("signer_evidence_id", record["required"], name)
             self.assertEqual(
                 record["properties"]["signer_evidence_id"]["$ref"],
                 "./authenticated-signer-resolution-evidence.schema.json#/$defs/signer_evidence_id",

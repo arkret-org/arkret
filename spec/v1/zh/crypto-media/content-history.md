@@ -77,13 +77,11 @@ exact retry重发完全相同原件；改变正文、epoch、scope、endpoint或
 ## 3. 备份与耐久覆盖
 
 不保管原始exporter_secret、secret tree、已消费消息key、旧leaf signer或可克隆endpoint状态。
-现有`backup_kind=secret_storage`增加closed `content_epoch_root` item，含C_root、R与root_ref；
-沿用既有KeyBackup签名、series、AAD／HPKE、current policy及active-series规则，不建立第二套备份API。
-公开contents列item_kind／secret_id，根条目还列root_context／root_ref；解密后必须与完整条目逐项对应。
+Human Account Device 使用现有 KeyBackup PUT 独立寄存每个 `content_epoch_root`，每包恰含一个 C_root、R 与 root_ref，使用新鲜 HPKE ephemeral 和当前恢复策略的充分 recipient。公开 contents 的 item_kind、secret_id、root_context、root_ref 与解密条目必须逐项相等。账户秘密仍走 secret_storage。Realm Actor 与个人 Sidecar 的 Agent 代存分别遵循 §3.2、§3.3。
 
-多个R可以批量封装在不可变块中；每个新块必须fresh独立AEAD key；HPKE块以fresh CSPRNG ephemeral通过key schedule派生。含新R的压实块不得复用旧端掌握的
-块key／account secret，所有recipient分支都不得再向旧设备开放。recipient公钥只从accepted policy
-取，日常设备／runtime不持久保管backup私钥或助记词。普通DID root轮换不改变backup key。
+寄存类型 `content_epoch_root_deposit` 由 Account 设备签名和唯一根条目派生，按 key-management §7.2 绑定明文、AAD 与 HPKE info。不得预读链尾、争用 active_series 或创建每群子链。接纳站在同一事务验证完整设备资格、当前 recovery_policy_ref 与实物，按 (actor_id, effective_scope, recovery_policy_ref, root_ref, recipient_key_ref) 互斥去重。命中须有同一收件人、同一公钥的耐久原包。并发仅首包入库，后到返回 duplicate 和获胜原件的 backup_id、ciphertext_digest。业务保护只能引用已认证响应的获胜 ID，首用前须完成寄存。换策略前必须重封并核验全部承诺历史范围；旧策略命中不能满足新业务的当前策略写入。
+
+普通人类设备的逻辑覆盖键为 (actor_id, effective_scope, recovery_policy_ref, root_ref)。在业务接纳截点 T，RequiredRecipients(P_current, T) 为已接纳当前策略 recovery_unlock 中未撤销、按 ak.time_tolerance.recovery_key.v1 有效且可作 backup_hpke 的全部收件人。未启用该方法时集合为空。启用却无有效钥时拒绝写入。对每个根，protection.backup_ids 须逐把引用所有必需收件人的已接纳包，按完整作用域、上下文、策略、密钥引用与公钥字节核对。跨站 backup_source 同样逐包核验全覆盖，有效截止取所依赖全部资格、策略、钥与包截止的最小值。缺失任一覆盖即拒绝。§3.3 Agent 受托单目标代存独立适用。日常设备不得保存恢复私钥或助记词。
 
 含登记 Epoch Content AEAD 槽的持久业务 Event 与换端 External Commit + Remove 后的 scope_cleanup.rekeyed 都须承诺当前 MLS epoch 的真实非空 root_refs。接纳者按已验证实际生产者与 effective_scope 逐项核验必填 backup_ids，违背任一方向均零写入拒绝。
 - Human Account Device 和所属加密 Realm 的 Managed Bot 或桥接网关 Device 必须提供非空引用、充分实物与适用来源证明。
@@ -448,13 +446,13 @@ Device sibling head 正例必须核独立原签且拒完整授权／其它主体
 每一新 accepted epoch，已 effective 的 Agent MAY 作为首个实际业务作者。若已从自己的合法内容入口取得同一 epoch 的完整业务原件，可核对当前 R、完整 root_context、root_ref 与原签保护引用后复用。实际发言仍使用自己的 producer、fresh salt、AAD 和签名。没有可读原件时用以下原生入口；无需主人先发消息。
 
 * **聊天根的来源与主体。** 仅适用于 accepted 私人 Sidecar、具备当前业务写权的实际 Agent 端点，通过 `sidecar_agent_runtime_deposit` 路径提交严格限定为 `scope=sidecar` 的单根 `content_epoch_root` 寄存包（使用 `sidecar_deposit_backup_unlock_response_body` 解锁）。该路径不可访问人类控制链、不可覆盖核心 `KeyBackup`，且仅限当前主人已选定有效恢复 recipient 的个人 Sidecar；pending、普通 Realm、其它主人的 scope 或 PCR 根不能使用本分支。
-* **聊天根首次准备。** Agent 用自己的活跃会话调用现有备份列表，只传 `realm_id`。H 逐次核验 accepted create、当前双方成员、实际已消费的 MLS 叶、业务写权、备份准备和 PUT 权限，以及主人的恢复资格。H 按完整主人 Account 与 Sidecar 独立维护追加序列，不改主人的 active-series 指针。仅按 `sidecar_backup_series_context_response_body` 返回当前精确根上下文、稳定序列与下一序号、非首包前驱 ID 和摘要、当前恢复策略引用和选定的充分 `backup_hpke`。只有当前可写聊天的运行端能准备和提交聊天根。H 按已接纳的 `recovery_unlock.keys[]` 优先级选定主目标 `backup_hpke`。仅检查该完整主人与本 Sidecar 下已接纳的 `content_epoch_root` 寄存包或其主序列已接纳替代包。须完整匹配当前 `root_context`、有效 `recovery_policy_ref`，且实际 `encryption.recipient_key_ref` 与本次 `backup_hpke.key_agreement_ref` 逐字一致并对应同一把 X25519 公钥。策略重叠期间仅封给旧公钥的包不覆盖新目标。满足时 `current_epoch_covered_backup` 只含该包的 `{backup_id, root_ref}`，否则省略。此项不适用于录音或转写。不得返回 provision ID、前驱密文、主人库存或控制链。无合格 recipient 则拒绝。
+* **聊天根首次准备。** Agent 用自己的活跃会话调用现有备份列表，只传 `realm_id`。H 逐次核验 accepted create、当前双方成员、实际已消费的 MLS 叶、业务写权、备份准备和 PUT 权限，以及主人的恢复资格。H 按完整主人 Account 与 Sidecar 独立维护追加序列，不改主人的 active-series 指针。仅按 `sidecar_backup_series_context_response_body` 返回当前精确根上下文、稳定序列与下一序号、非首包前驱 ID 和摘要、当前恢复策略引用和选定的充分 `backup_hpke`。只有当前可写聊天的运行端能准备和提交聊天根。H 按已接纳的 `recovery_unlock.keys[]` 优先级选定主目标 `backup_hpke`。仅检查该完整主人与本 Sidecar 下已接纳的 `content_epoch_root` 寄存包或其已接纳独立替代寄存包。须完整匹配当前 `root_context`、有效 `recovery_policy_ref`，且实际 `encryption.recipient_key_ref` 与本次 `backup_hpke.key_agreement_ref` 逐字一致并对应同一把 X25519 公钥。策略重叠期间仅封给旧公钥的包不覆盖新目标。满足时 `current_epoch_covered_backup` 只含该包的 `{backup_id, root_ref}`，否则省略。此项不适用于录音或转写。不得返回 provision ID、前驱密文、主人库存或控制链。无合格 recipient 则拒绝。
 * **签名与归属。** 运行端用合法持有的 R 核对 context 和 root_ref，按 §11.1 密封一根。包的 `actor_id` 是主人完整 Account Actor，实际签名者是 Agent。`sidecar_agent_runtime_deposit` 指 KeyBackup 中必带 `signature_proof.agent_authorization_event_id` 的分支，沿用 verification_method、signature_algorithm 与 signature，禁止设备字段、source_commit_ref 或托管字段。H 从原授权确定实际 Agent，独立验证原签、当前授权实例、主人绑定、Sidecar、当前 Genesis／epoch、选定 recipient 与前驱 CAS。首次 PUT 原子保留原签来源及包、主人、序列、根和策略的绑定。并发首次 PUT 收到 HTTP 409 时重新准备。仅当响应包含 `current_epoch_covered_backup` 且其 `root_ref` 与运行端从本次当前 MLS epoch 独立派生的引用逐字一致，才免 PUT 并采用 `protection.backup_ids = [current_epoch_covered_backup.backup_id]`。否则使用新前驱与选定的 `backup_hpke` 重新封装提交。不得使用冲突前的上下文，不授 runtime 常规列表或 unlock 权。
 
 个人 Sidecar 首份内容根的准备与 PUT 由 H 依据本次原签、当前获准的业务写动作、确切 Sidecar、Genesis／epoch 与接收端核准。重试和每次交付重核当前授权。该私有备份上下文不得用于站际签发、复制或项目历史恢复。
 * **首次 PUT 的验签依据。** H 须在同一接纳事务核实际 Agent 完整账号、active 生命周期、Agent PCR 当前有效的原签授权及其覆盖提交、实际验签公钥、主人绑定、已激活 MLS 和对应条目写权，随原包不可变保存 `deposit_signer_key={backup_id,agent_account_id,agent_authorization_event_id,agent_authorization_commit_id,verification_method,public_key_base64url}`。授权提交取原 Agent 授权的覆盖提交，绝不取业务消息、当前头或备份序号。精确重放、重启、运行端换钥或退役均不得改绑，原包可领取期间必须可核。
 * **领取未替代的原包。** H 每次重验主人 current_device 及 challenge、unlock 和该包的当前披露权，成功仅交付闭合的 `{backup,deposit_signer_key}`。设备依次核请求、两处 backup_id 和已验主人一致，核原包 signature_proof 的授权 Event 与 verification_method 逐字相等且方法属于完整 agent_account_id，核 H 提供的该授权覆盖提交绑定，再以冻结的 32 字节 Ed25519 公钥按 [KeyBackup 原签规则](../identity/key-management.md)独立验证原封套。依据缺失或矛盾不得解封。授权原件和历史公钥对应关系由 H 核实，领取者不查询 Agent 今日密钥、业务签名查找接口或 Agent PCR。该证明不授权当前写入。
-* **核对用途。** 验签后按原签条目类型解封。聊天根按 §11.1 用本人 24 词派生的 HPKE 私钥恢复 R，核对明密索引、原作用域与周期，重算 root_ref 并与业务消息签入的 protection.root_refs 精确匹配才可用于该消息。只领取密钥不增加消息可见性。主人轮换后按已验 replaced_by_backup_id 定位主 active_series_id 中由 Human Device 重封的替代包，重新按其 ID、权限和标准人类设备分支领取并验原签，禁止附带或复用原包 deposit_signer_key。
+* **核对用途。** 验签后按原签条目类型解封。聊天根按 §11.1 用本人 24 词派生的 HPKE 私钥恢复 R，核对明密索引、原作用域与周期，重算 root_ref 并与业务消息签入的 protection.root_refs 精确匹配才可用于该消息。只领取密钥不增加消息可见性。主人轮换后按已验 replaced_by_backup_id 定位由 Human Device 重封的独立 content_epoch_root_deposit 替代包，重新按其 ID、权限和标准人类设备分支领取并验原签，禁止附带或复用原包 deposit_signer_key。
 * **恢复与撤权。** 普通 Sidecar 根必须单包单根，解密领取仅在本 Sidecar 主人当前仍具备恢复资格且满足现有 unlock 门时通过。列表、按 ID 领取、challenge、unlock、替代包与轮换均从首次 PUT 的 root_context 分派并重核当前披露资格；Agent PCR 控制权本身不能读取这些业务根。失权立即停止新供给，已存包仍按 §8.3 保留充分的合法恢复覆盖。私钥不下发给运行端。
 
 **个人通话的单段寄存。** 同一 `sidecar_agent_runtime_deposit` 入口按下列两种用途互斥取材。聊天根沿用上文。捕获段不授予聊天写权，只有捕获许可而没有回复权的实际参会 Agent 仍能完成本段。仅有聊天写权不能寄存通话密钥。两种准备及 PUT 均须本流已激活 MLS，纯明文未激活时返回 `mls_activation_required`。
@@ -639,7 +637,7 @@ Agent恢复记录使用authority-commit-operations的agent_runtime_historical_si
 其 source 是该 Account 有权恢复的加密业务 scope 中已接纳的原 CommittedEventRef，root_refs是该原件原签protection的非空子集。
 服务按原cut核Event／StreamCommit、scope及backup_ids，核所选envelope公开root索引确实覆盖这些root，
 并确认原件及所选根属于该 Account 在该 scope 的获准历史范围，且符合 §3 的保管关系。PCR 控制原件不得用于领取内容根。原始backup ref可以定位原包，
-受保管的同root_ref／root_context经当前series原签登记的充分recipient替代包也可领取，
+受保管的同root_ref／root_context由人类设备原签独立寄存的充分recipient替代包也可领取，
 不得为重封装改写原Event；原包删除前替代映射和包必须已耐久且经客户端核原root_ref。不得把调用者自报ref或任意旧series当成依据。
 
 该分支按envelope创建时的原签者、原generation／policy／recipient验证，不因之后generation推进、
@@ -660,7 +658,8 @@ signer、policy、设备目录或active MLS state。查询获准业务原件及�
 policy轮换不得使当前24词丢失全部旧根。若更换backup HPKE key／24词，先发布含旧新recipient的
 accepted重叠policy，再逐块重封装该账户仍须保管的业务内容根并逐项核对替代包，最后才发布撤销旧recipient的后继policy。
 最终当前24词切换与充分恢复状态只在该覆盖核对完成后生效；不能先宣称新词充分再best-effort补材。
-若只更新policy版本且backup key不变，历史包按原policy验签解封即可，无需重写旧密文。
+人类设备重封一律独立寄存，不绑定 active_series，包括替代 Agent 代存根。同一策略内排期交接允许在新钥生效前预封寄存，在旧钥到期前须完成全部保管根的新钥覆盖及逐项核验，未生效的钥不能提前授权领取。
+恢复时分页枚举寄存及适用代存包。按包原策略验签、核对收件人引用及公钥与当前持钥一致，不要求原策略修订等于当前修订。用原业务引用经首次接纳索引绑定同账户、同 root_context 与 root_ref 的替代包后可逐包领取，即使原包密文已删除。恢复完整性只按获准历史内已核实业务原件所需的全部 root_refs 判定，缺根必须明确报告，其他收件人的副本不计缺口。
 怀疑24词泄露的紧急撤销仍依key-management §3.3独立安全策略；未完成的重封装保持明确pending，
 新epoch根／新内容不得再向失陷recipient封装，不能用旧根保留推导新根访问权。
 
@@ -680,7 +679,7 @@ Station 在查询、分页、重试和交付时均须核 accepted agent_control 
 解封后按完整索引投影逐项核对，重复secret_id、额外／遗漏root、错context／root_ref都失败。
 完整envelope签名覆盖所有索引；保留既有AAD构造，根值及索引的正确性须再以root_ref／原protection核对。
 每个首次原生PUT已接纳的content_epoch_root必须有可用的充分recipient包，不以已有accepted PCR引用为条件。
-普通DELETE／retention／series轮换、待决失败或来源过期不得删除最后一份必要包；同root_ref替代包必须先耐久且可由当前24词解开。
+普通 DELETE、保留期清理和轮换在同一账户策略锁与备份锁内排除目标包后，须对每个根核实全部当前必需收件人仍分别有未删除、未过期的有效包，缺任一项以 409 failed_precondition 拒绝且零删除。
 recipient轮换及根包删除与该完整根索引使用同一原生互斥边界，覆盖从首次PUT起的全部根，不能只查已成功Event的引用。
 旧包可在充分替代后删除密文，但首次索引／原签引用到充分替代包的绑定须继续可验证，不新增查找API。
 账号正式终止／擦除是独立生命周期，

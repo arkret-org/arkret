@@ -59,7 +59,7 @@ class TypedPairSubjectTest(unittest.TestCase):
         ]
         self.assertEqual(
             sorted(kind for kind, _, _ in observed),
-            ["ak.applet.registration", "ak.space.rebalance_ranks", "ak.strand.move", "ak.strand.move", "ak.strand.reorder"],
+            ["ak.applet.registration", "ak.space.rebalance_ranks", "ak.strand.create", "ak.strand.move", "ak.strand.move", "ak.strand.reorder"],
         )
         for kind, family, selector in observed:
             if kind == "ak.applet.registration":
@@ -68,6 +68,10 @@ class TypedPairSubjectTest(unittest.TestCase):
             else:
                 self.assertEqual(family, "strand_position", kind)
                 expected = LIVE
+                if kind == "ak.strand.create":
+                    expected = {"kind": "typed_pair", "components": [
+                        {"kind": "id:space", "field": "payload.initial_placement.board_space_id"},
+                        {"kind": "id:strand", "field": "event_id"}]}
                 if kind == "ak.space.rebalance_ranks":
                     expected = {"kind": "typed_pair", "components": [
                         LIVE["components"][0], {"kind": "id:strand", "field": "item.strand_id"}]}

@@ -298,18 +298,23 @@
     },
     {
       "fixture": "event-acceptance-fixture.json",
-      "pointer": "/event_cases/28/input/payload/next",
+      "pointer": "/event_cases/27/input/payload/next",
       "evidence_id": "agent_inception"
     },
     {
       "fixture": "event-acceptance-fixture.json",
-      "pointer": "/event_cases/60/input/payload/next_resolution",
+      "pointer": "/event_cases/59/input/payload/next_resolution",
       "evidence_id": "native_realm_actor_manager_transition"
     },
     {
       "fixture": "event-acceptance-fixture.json",
-      "pointer": "/event_cases/61/input/payload/initial_resolution",
+      "pointer": "/event_cases/60/input/payload/initial_resolution",
       "evidence_id": "native_realm_actor_inception"
+    },
+    {
+      "fixture": "event-acceptance-fixture.json",
+      "pointer": "/event_cases/62/input/payload/next_resolution",
+      "evidence_id": "native_realm_actor_manager_transition"
     },
     {
       "fixture": "event-acceptance-fixture.json",
@@ -318,12 +323,7 @@
     },
     {
       "fixture": "event-acceptance-fixture.json",
-      "pointer": "/event_cases/64/input/payload/next_resolution",
-      "evidence_id": "native_realm_actor_manager_transition"
-    },
-    {
-      "fixture": "event-acceptance-fixture.json",
-      "pointer": "/event_cases/71/input/payload/object/initial_resolution",
+      "pointer": "/event_cases/70/input/payload/object/initial_resolution",
       "evidence_id": "agent_inception"
     }
   ]

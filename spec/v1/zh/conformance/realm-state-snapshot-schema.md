@@ -14,6 +14,8 @@ sidebar:
 [`realm-state-snapshot.schema.json`](../../artifacts/schemas/realm-state-snapshot.schema.json)，bootstrap 与治理
 Station 更换规则见[治理提交日志](../sync/authority-commit-log.md)。
 
+治理站每次读取 head 必须重新核权。调用方、授权与披露范围、治理世代、所有可见流头及 readable_floor、完整 current 和签名资格均不变且已签原件仍有效时，MUST 直接返回该原件，不进入签发写事务。任一项变化必须重新物化，不能仅比较主流头。并发同切面签发须合并。
+
 ## 1. 目的与边界
 
 Snapshot 是加速恢复的派生物，不是真相源。真相源是 producer-signed Event 与当前治理 Station 签发的

@@ -1952,33 +1952,6 @@
       }
     },
     {
-      "case_id": "genesis_absence_future_inside",
-      "scenario_id": "ak.time_tolerance.genesis_absence.v1",
-      "boundary": "future",
-      "offset_ms": 29999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "genesis_absence_future_at_limit",
-      "scenario_id": "ak.time_tolerance.genesis_absence.v1",
-      "boundary": "future",
-      "offset_ms": 30000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "genesis_absence_future_outside",
-      "scenario_id": "ak.time_tolerance.genesis_absence.v1",
-      "boundary": "future",
-      "offset_ms": 30001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
       "case_id": "mls_claim_future_inside",
       "scenario_id": "ak.time_tolerance.mls_claim.v1",
       "boundary": "future",
@@ -2114,8 +2087,8 @@
       }
     },
     {
-      "case_id": "mls_reservation_future_inside",
-      "scenario_id": "ak.time_tolerance.mls_reservation.v1",
+      "case_id": "mls_join_grant_future_inside",
+      "scenario_id": "ak.time_tolerance.mls_join_grant.v1",
       "boundary": "future",
       "offset_ms": 59999,
       "expected": {
@@ -2123,8 +2096,8 @@
       }
     },
     {
-      "case_id": "mls_reservation_future_at_limit",
-      "scenario_id": "ak.time_tolerance.mls_reservation.v1",
+      "case_id": "mls_join_grant_future_at_limit",
+      "scenario_id": "ak.time_tolerance.mls_join_grant.v1",
       "boundary": "future",
       "offset_ms": 60000,
       "expected": {
@@ -2132,62 +2105,8 @@
       }
     },
     {
-      "case_id": "mls_reservation_future_outside",
-      "scenario_id": "ak.time_tolerance.mls_reservation.v1",
-      "boundary": "future",
-      "offset_ms": 60001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
-      "case_id": "mls_join_check_future_inside",
-      "scenario_id": "ak.time_tolerance.mls_join_check.v1",
-      "boundary": "future",
-      "offset_ms": 59999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "mls_join_check_future_at_limit",
-      "scenario_id": "ak.time_tolerance.mls_join_check.v1",
-      "boundary": "future",
-      "offset_ms": 60000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "mls_join_check_future_outside",
-      "scenario_id": "ak.time_tolerance.mls_join_check.v1",
-      "boundary": "future",
-      "offset_ms": 60001,
-      "expected": {
-        "accepted": false
-      }
-    },
-    {
-      "case_id": "mls_join_receipt_future_inside",
-      "scenario_id": "ak.time_tolerance.mls_join_receipt.v1",
-      "boundary": "future",
-      "offset_ms": 59999,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "mls_join_receipt_future_at_limit",
-      "scenario_id": "ak.time_tolerance.mls_join_receipt.v1",
-      "boundary": "future",
-      "offset_ms": 60000,
-      "expected": {
-        "accepted": true
-      }
-    },
-    {
-      "case_id": "mls_join_receipt_future_outside",
-      "scenario_id": "ak.time_tolerance.mls_join_receipt.v1",
+      "case_id": "mls_join_grant_future_outside",
+      "scenario_id": "ak.time_tolerance.mls_join_grant.v1",
       "boundary": "future",
       "offset_ms": 60001,
       "expected": {
@@ -6076,64 +5995,22 @@
       "accepted": false
     },
     {
-      "case_id": "mls_reservation_now_minus_expiry_below",
-      "scenario_id": "ak.time_tolerance.mls_reservation.v1",
+      "case_id": "mls_join_grant_now_minus_expiry_below",
+      "scenario_id": "ak.time_tolerance.mls_join_grant.v1",
       "check": "now_minus_expiry",
       "value_ms": -1,
       "accepted": true
     },
     {
-      "case_id": "mls_reservation_now_minus_expiry_equal",
-      "scenario_id": "ak.time_tolerance.mls_reservation.v1",
+      "case_id": "mls_join_grant_now_minus_expiry_equal",
+      "scenario_id": "ak.time_tolerance.mls_join_grant.v1",
       "check": "now_minus_expiry",
       "value_ms": 0,
       "accepted": false
     },
     {
-      "case_id": "mls_reservation_now_minus_expiry_above",
-      "scenario_id": "ak.time_tolerance.mls_reservation.v1",
-      "check": "now_minus_expiry",
-      "value_ms": 1,
-      "accepted": false
-    },
-    {
-      "case_id": "mls_join_check_now_minus_expiry_below",
-      "scenario_id": "ak.time_tolerance.mls_join_check.v1",
-      "check": "now_minus_expiry",
-      "value_ms": -1,
-      "accepted": true
-    },
-    {
-      "case_id": "mls_join_check_now_minus_expiry_equal",
-      "scenario_id": "ak.time_tolerance.mls_join_check.v1",
-      "check": "now_minus_expiry",
-      "value_ms": 0,
-      "accepted": false
-    },
-    {
-      "case_id": "mls_join_check_now_minus_expiry_above",
-      "scenario_id": "ak.time_tolerance.mls_join_check.v1",
-      "check": "now_minus_expiry",
-      "value_ms": 1,
-      "accepted": false
-    },
-    {
-      "case_id": "mls_join_receipt_now_minus_expiry_below",
-      "scenario_id": "ak.time_tolerance.mls_join_receipt.v1",
-      "check": "now_minus_expiry",
-      "value_ms": -1,
-      "accepted": true
-    },
-    {
-      "case_id": "mls_join_receipt_now_minus_expiry_equal",
-      "scenario_id": "ak.time_tolerance.mls_join_receipt.v1",
-      "check": "now_minus_expiry",
-      "value_ms": 0,
-      "accepted": false
-    },
-    {
-      "case_id": "mls_join_receipt_now_minus_expiry_above",
-      "scenario_id": "ak.time_tolerance.mls_join_receipt.v1",
+      "case_id": "mls_join_grant_now_minus_expiry_above",
+      "scenario_id": "ak.time_tolerance.mls_join_grant.v1",
       "check": "now_minus_expiry",
       "value_ms": 1,
       "accepted": false

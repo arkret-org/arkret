@@ -754,6 +754,14 @@
       "reason": "Existing opaque Agent signing-key selector role; the closed DID URL or local token union does not make this selector a verification-method DID URL carrier."
     },
     {
+      "file": "agent-operations.schema.json",
+      "pointer": "/$defs/agent_runtime_target_config/properties/key_id",
+      "terminal_categories": [
+        "did_url"
+      ],
+      "reason": "Existing opaque Agent signing-key selector role; the closed DID URL or local token union does not make this selector a verification-method DID URL carrier."
+    },
+    {
       "file": "current-state.schema.json",
       "pointer": "/$defs/current_agent_key/properties/selector/properties/agent_key_id",
       "terminal_categories": [
@@ -936,7 +944,7 @@
     "executed_by": [
       "authority-commit-operations.schema.json#/$defs/membership_compensation_federation_submission/properties/committed_event/allOf/0/properties/event_submission/properties/event/properties/executed_by",
       "authority-commit-operations.schema.json#/$defs/membership_compensation_unit_submission/properties/event_submission/properties/event/properties/executed_by",
-      "event-envelope.schema.json#/allOf/152/then/properties/executed_by",
+      "event-envelope.schema.json#/allOf/151/then/properties/executed_by",
       "event-envelope.schema.json#/allOf/21/then/allOf/0/then/anyOf/1/properties/executed_by",
       "event-envelope.schema.json#/properties/executed_by",
       "event-payload.schema.json#/$defs/realm_organization_payload/properties/authorization/properties/executed_by",

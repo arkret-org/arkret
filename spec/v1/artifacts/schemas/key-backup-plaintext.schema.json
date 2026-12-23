@@ -20,7 +20,10 @@
       "pattern": "^ak:backup:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
     },
     "backup_kind": {
-      "const": "secret_storage"
+      "enum": [
+        "secret_storage",
+        "content_epoch_root_deposit"
+      ]
     },
     "series_id": {
       "type": "string",
@@ -207,6 +210,32 @@
         "properties": {
           "secret_entries": {
             "maxItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "backup_kind": {
+            "const": "content_epoch_root_deposit"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "series_sequence": {
+            "const": 0
+          },
+          "secret_entries": {
+            "maxItems": 1,
+            "items": {
+              "properties": {
+                "item_kind": {
+                  "const": "content_epoch_root"
+                }
+              }
+            }
           }
         }
       }

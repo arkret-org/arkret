@@ -1,4 +1,4 @@
-"""Refresh reservation authority, exact claim evidence and governor commitments."""
+"""Refresh join grants, exact claim evidence and governor commitments."""
 
 import argparse
 import hashlib
@@ -17,41 +17,22 @@ def without(obj, *fields):
     return {k: v for k, v in obj.items() if k not in fields}
 
 
-def refresh_reservations(data):
-    committer = Ed25519PrivateKey.from_private_bytes(bytes([2]) * 32)
-    issuing_station = Ed25519PrivateKey.from_private_bytes(bytes([3]) * 32)
-    home = Ed25519PrivateKey.from_private_bytes(bytes(range(32, 64)))
-
-    def sign(obj, context, signer):
-        payload = ("ak." + context + ".v1" + chr(10)).encode() + jcs(without(obj, "signature"))
-        obj["signature"]["signature"] = b64(signer.sign(payload))
-
-    def visit(obj):
-        if isinstance(obj, list):
-            for child in obj:
-                visit(child)
-        if not isinstance(obj, dict):
-            return
-        for child in obj.values():
-            visit(child)
-        if "post_join_claim_max_count" in obj:
-            obj["timeout_authorization"] = "leave_if_no_admitted_add_and_no_active_leaf"
-            sign(obj, "mls_join_reservation", JOINER)
-        if "post_join_claim_max_count" in obj.get("reservation", {}) and "commitment" in obj:
-            commitment = obj["commitment"]
-            commitment["reservation_digest"] = digest(obj["reservation"])
-            sign(commitment, "mls_join_commitment", committer)
-            if "receipt" in obj:
-                obj["receipt"]["commitment_digest"] = digest(commitment)
-                sign(obj["receipt"], "mls_join_admission_receipt", issuing_station)
-
-    visit(data)
-    lookup = data["reservation_lookup"]
-    proof = lookup["response"]["reservation_check"]
-    proof["request_digest"] = digest(lookup["request"])
-    sign(proof, "mls_join_device_check", home)
+def refresh_grants(data):
+    def sign(grant, domain):
+        body = (domain + chr(10)).encode() + jcs(without(grant, "signature"))
+        grant["signature"]["signature"] = b64(JOINER.sign(body))
+    for row in data["schema_validation_cases"]:
+        if row["schema_ref"].endswith("/mls_join_keypackage_grant"):
+            sign(row["instance"], "ak.mls_join_keypackage_grant.v1")
+    for row in data["invite_admissions"]:
+        sign(row["grant"], "ak.mls_join_keypackage_grant.v1")
     allocation = data["post_join_allocation"]
-    allocation["recipient_receipt_digest"] = digest(allocation["claim"]["mls_join_admission_receipt"])
+    sign(allocation["grant"], "ak.mls_join_keypackage_grant.v1")
+    allocation["recipient_grant_digest"] = digest(allocation["grant"])
+    existing = data["existing_member_leaf_allocation"]
+    leaf = existing["first_claim"]["leaf_allocation"]
+    sign(leaf, "ak.mls_leaf_allocation.v1")
+    existing["first_outcome"]["claims"][0]["claim_attestation"]["leaf_allocation_digest"] = digest(leaf)
 
 
 def refresh_claims(data):
@@ -108,7 +89,7 @@ def refresh_claims(data):
 
 def refresh_roster(data):
     from tools.generators.regenerate_human_pcr_registration_anchor import canonical, event_identity
-    refresh_reservations(data)
+    refresh_grants(data)
     refresh_claims(data)
     allocation = data["post_join_allocation"]
     unit = allocation["internal_compensation"]
@@ -117,7 +98,6 @@ def refresh_roster(data):
     commit = item["source_commit"]
     event = unit["event_submission"]["event"]
     proof = event["producer_proof"]
-    reservation = allocation["claim"]["mls_join_admission_receipt"]["reservation"]
     terminal = allocation["join_claim_terminal_receipts"]["compensated_timeout_remove"]
     event["executed_by"]["service_id"] = terminal["governor_service_id"]
     proof["verification_method"] = commit["signature"]["verification_method"]
@@ -137,7 +117,7 @@ def refresh_roster(data):
     query["committed_event_ref"]["event_id"] = event["event_id"]
     service["response"]["resolutions"][0]["key"]["public_key_base64url"] = case["source_governor_public_key"]
     cut = dict(join_commit_id=allocation["accepted_join_ref"], governance_generation=commit["governance_generation"],
-               group_state_event_id=reservation["base_group_state_event_id"], checked_at=event["created_at"],
+               group_state_event_id=allocation["timeout_compensation"]["group_state_event_id"], checked_at=event["created_at"],
                admitted_add_count=0, active_leaf_count=0)
     unit["membership_compensation_evidence"]["mls_join_timeout_compensation"] = cut
     allocation["timeout_compensation"] = cut
@@ -146,7 +126,7 @@ def refresh_roster(data):
         invite.pop("timeout_compensation", None)
     opening = dict(nonce=case["private_nonce"], join_commit_id=allocation["accepted_join_ref"],
                    member_event=data["reserved_member_event"],
-                   mls_join_admission_receipt=allocation["claim"]["mls_join_admission_receipt"],
+                   mls_join_keypackage_grant=allocation["grant"],
                    compensation_submission=unit)
     fact = item["producer_signer_fact"]
     fact["compensation_basis_digest"] = digest(opening)

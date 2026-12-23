@@ -18,7 +18,6 @@ EPOCH_VECTOR_ID = "ak.vector.mls.governance_epoch_binding.v1"
 UINT64_MAX = (1 << 64) - 1
 
 REALM_ID = "ak:realm:Ac1aCK8aQdnkYImvdH3DFjq4jDCP198pXYWCGzGuVyj5"
-OTHER_REALM_ID = "ak:realm:ATh7OWLLpUdTVYsKdp6rkClScUpjYJlF1Y3byjeyHS8J"
 PRIVATE_REALM_ID = "ak:realm:AZUfzdx1qBOtCsg2CGmS3QLP7vlDe_kxRx0pxdxefWTa"
 BASE_REF = "ak:event:AZk4PXzJ6MpkxXnYTUmgXzeIYNd0Wfnz3N0hwLHNV6Xq"
 OTHER_BASE_REF = "ak:event:AbhX3-n_FG8scl_4zkFai8VRhqvIwjOeWHvA8D3mQ9V7"
@@ -171,17 +170,6 @@ def build_fixture() -> dict[str, Any]:
         b"\xc2\x49\x01\x00\x00\x00\x00\x00\x00\x00\x00",
     )
 
-    carrier = {
-        "event_kind": "ak.mls.genesis",
-        "proposal_kind": "group_genesis_binding",
-        "sender_actor_id": {
-            "kind": "service",
-            "service_id": "ak:did_core:web:creator.example",
-        },
-        "target_scope": realm_scope(),
-        "proposed_group_genesis_binding": genesis,
-    }
-
     cases = [
         {
             "name": "governance_binding_wire_encoding_is_closed",
@@ -299,24 +287,7 @@ def build_fixture() -> dict[str, Any]:
                 "current_send_reason": "epoch_update_required",
             },
         },
-        {
-            "name": "pre_genesis_proposal_uses_the_same_binding_schema",
-            "assertions": [
-                "proposal_carrier_structurally_binds_event_kind_kind_sender_and_target_scope",
-                "proposal_carrier_reuses_the_one_mls_governance_binding_schema",
-                "missing_required_carrier_member_is_a_schema_violation",
-                "mismatched_complete_proposal_leaves_no_proof_or_cache_entry",
-            ],
-            "carrier_schema_ref": "schemas/event-payload.schema.json#/$defs/mls_genesis_binding_proposal_carrier",
-            "binding_schema_ref": "schemas/event-payload.schema.json#/$defs/mls_governance_binding",
-            "accepted_carrier": carrier,
-            "rejection_samples": [
-                {"name": "proposal_binding_member_missing", "carrier": {key: value for key, value in carrier.items() if key != "proposed_group_genesis_binding"}, "expected": {"decision": "reject", "reason": "schema_violation", "proof_emitted": False, "cache_entry_written": False}},
-                {"name": "proposal_target_scope_differs", "carrier": {**carrier, "target_scope": {"kind": "realm", "realm_id": OTHER_REALM_ID}}, "expected": {"decision": "reject", "reason": "mls_genesis_binding_proposal_mismatch", "proof_emitted": False, "cache_entry_written": False}},
-                {"name": "proposal_event_kind_differs", "carrier": {**carrier, "event_kind": "ak.mls.commit"}, "expected": {"decision": "reject", "reason": "mls_genesis_binding_proposal_mismatch", "proof_emitted": False, "cache_entry_written": False}},
-                {"name": "proposal_sender_missing", "carrier": {key: value for key, value in carrier.items() if key != "sender_actor_id"}, "expected": {"decision": "reject", "reason": "schema_violation", "proof_emitted": False, "cache_entry_written": False}},
-            ],
-        },
+
     ]
 
     def json_coordinates(value):
@@ -354,7 +325,6 @@ def build_fixture() -> dict[str, Any]:
                 {"id": "epoch_and_revision_are_unsigned_monotonic_counters", "requirement": "Genesis is 0 to 0, Commit increments epoch by one, and key_access_revision is a monotonic unsigned 64-bit counter rather than a digest.", "evidence": ["/cases/@case_id=governance_binding_epoch_transition_is_fixed"]},
                 {"id": "valid_public_material_still_requires_exact_binding_equality", "requirement": "RFC 9420-valid public material is rejected when its internal binding differs from Station state or the Event payload.", "evidence": ["/cases/@case_id=binding_matches_public_state_and_payload"]},
                 {"id": "historical_replay_is_not_current_send_authority", "requirement": "Historical material is verified against its accepted historical binding and never grants current send authority.", "evidence": ["/cases/@case_id=historical_replay_does_not_grant_current_send_authority"]},
-                {"id": "proposal_carrier_reuses_the_one_binding_schema", "requirement": "The closed pre-Genesis carrier fixes Event route, proposal kind, complete sender and target scope while directly reusing the one binding schema; a missing required member fails schema validation before semantic evaluation.", "evidence": ["/cases/@case_id=pre_genesis_proposal_uses_the_same_binding_schema"]},
                 {"id": "external_commit_binding_uses_rfc_authenticated_data", "requirement": "Authorized External Commit carries the same exact deterministic-CBOR MlsGroupBinding in FramedContent.authenticated_data and inherits accepted-base GroupContext extensions. Changed binding or inherited bytes fail; native RFC signatures, authority and CAS require implementation evidence.", "evidence": ["/external_recovery_binding"]},
             ],
         }],

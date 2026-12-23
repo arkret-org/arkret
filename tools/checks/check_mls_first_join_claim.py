@@ -30,28 +30,7 @@ class PostJoinAllocationTests(unittest.TestCase):
         v = self.vector
         req = v['claim']
         self.assertTrue(self.accepts('keypackage-operations', 'keypackages_claim_request_body', req))
-        for required in ('target_membership_commit_id',):
-            self.assertFalse(self.accepts('keypackage-operations', 'keypackages_claim_request_body',
-                                          {k: val for k, val in req.items() if k != required}))
-        receipt = req['mls_join_admission_receipt']
-        reservation = receipt['reservation']
-        self.assertEqual(reservation['post_join_claim_max_count'], 1)
-        missing_count = {key: value for key, value in reservation.items() if key != 'post_join_claim_max_count'}
-        self.assertFalse(self.accepts('keypackage-operations', 'mls_join_reservation', missing_count))
-        missing_count.pop('timeout_authorization')
-        self.assertTrue(self.accepts('keypackage-operations', 'mls_join_reservation', missing_count))
-        for count in (0, 2):
-            invalid = dict(reservation, post_join_claim_max_count=count)
-            self.assertFalse(self.accepts('keypackage-operations', 'mls_join_reservation', invalid))
-        without_consent = dict(receipt, reservation=missing_count)
-        self.assertFalse(self.accepts('keypackage-operations', 'keypackages_claim_request_body',
-                                      dict(req, mls_join_admission_receipt=without_consent)))
-        self.assertNotIn('claim_attestation', receipt['commitment'])
-        self.assertEqual(digest(receipt), v['recipient_receipt_digest'])
-        self.assertNotIn('join_admission_receipt_digest', req)
         self.assertEqual(req['target_membership_commit_id'], v['accepted_join_ref'])
-        self.assertFalse(self.accepts('keypackage-operations', 'mls_join_commitment',
-                                     dict(receipt['commitment'], claim_attestation={})))
         out = v['claim_outcome']
         batch = out['claim_receipt']
         record, = out['claims']
@@ -68,7 +47,7 @@ class PostJoinAllocationTests(unittest.TestCase):
                           request=unsigned, service_binding=req['service_binding'])
         from cryptography.exceptions import InvalidSignature
         missing = dict(transcript, request={k: v for k, v in transcript['request'].items()
-                                            if k not in ('mls_join_admission_receipt', 'leaf_allocation')})
+                                            if k not in ('target_membership_commit_id', 'leaf_allocation')})
         with self.assertRaises(InvalidSignature):
             Ed25519PrivateKey.from_private_bytes(bytes([2])*32).public_key().verify(
                 base64.urlsafe_b64decode(auth['signature']['signature']+'=='),
@@ -81,7 +60,7 @@ class PostJoinAllocationTests(unittest.TestCase):
             self.assertTrue(verify_signature(obj, verifier_key(obj['signature']['verification_method'], bytes(range(32,64))), domain+'\n'))
         package = base64.urlsafe_b64decode(record['keypackage']+'==')
         self.assertEqual('sha256:'+hashlib.sha256(package).hexdigest(), claim['keypackage_ref'])
-        self.assertEqual(claim['authorization_event_id'], receipt['reservation']['target']['authorization_event_id'])
+        self.assertEqual(claim['authorization_event_id'], v['grant']['target']['authorization_event_id'])
 
     def test_existing_member_first_leaf_transcripts(self):
         case = fixture('mls-roster-authority')['existing_member_leaf_allocation']
@@ -106,7 +85,7 @@ class PostJoinAllocationTests(unittest.TestCase):
                           authorization={k: v for k, v in auth.items() if k not in ('kind', 'signature')})
         from cryptography.exceptions import InvalidSignature
         missing = dict(transcript, request={k: v for k, v in transcript['request'].items()
-                                            if k not in ('mls_join_admission_receipt', 'leaf_allocation')})
+                                            if k not in ('target_membership_commit_id', 'leaf_allocation')})
         with self.assertRaises(InvalidSignature):
             Ed25519PrivateKey.from_private_bytes(bytes([2])*32).public_key().verify(
                 base64.urlsafe_b64decode(auth['signature']['signature']+'=='),
@@ -246,43 +225,32 @@ class PostJoinAllocationTests(unittest.TestCase):
                     dict(signed, replaced_leaf=dict(old, leaf_index=2))):
             self.assertFalse(self.accepts('keypackage-operations','mls_leaf_allocation',bad))
 
-    def test_single_use_reservation_handle_survives_signed_compensation(self):
-        reservation = self.vector['claim']['mls_join_admission_receipt']['reservation']
-        self.assertTrue(self.accepts('keypackage-operations', 'mls_join_reservation', reservation))
-        for handle in ('private-reservation', reservation['admission_id'].upper()):
-            self.assertFalse(self.accepts('keypackage-operations', 'mls_join_reservation',
-                                          dict(reservation, admission_id=handle)))
-        separate = dict(reservation, admission_id='private-reservation')
-        del separate['post_join_claim_max_count']
-        del separate['timeout_authorization']
-        self.assertTrue(self.accepts('keypackage-operations', 'mls_join_reservation', separate))
-
     def test_timeout_authority_and_exact_terminal(self):
         from cryptography.exceptions import InvalidSignature
         v = self.vector
         timeout_comp = v["timeout_compensation"]
-        reservation = v["claim"]["mls_join_admission_receipt"]["reservation"]
-        self.assertEqual(reservation["timeout_authorization"], "leave_if_no_admitted_add_and_no_active_leaf")
-        key = verifier_key(reservation["target"]["verification_method"], bytes(range(32)))
-        self.assertTrue(verify_signature(reservation, key, "ak.mls_join_reservation.v1" + chr(10)))
-        unsigned = dict(reservation)
+        grant = v["grant"]
+        self.assertEqual(grant["timeout_authorization"], "leave_if_no_admitted_add_and_no_active_leaf")
+        key = verifier_key(grant["target"]["verification_method"], bytes(range(32)))
+        self.assertTrue(verify_signature(grant, key, "ak.mls_join_keypackage_grant.v1" + chr(10)))
+        unsigned = dict(grant)
         del unsigned["timeout_authorization"]
-        self.assertFalse(self.accepts("keypackage-operations", "mls_join_reservation", unsigned))
+        self.assertFalse(self.accepts("keypackage-operations", "mls_join_keypackage_grant", unsigned))
         self.assertTrue(self.accepts("authority-commit-operations", "mls_join_timeout_compensation", timeout_comp))
         self.assertEqual(timeout_comp["join_commit_id"], v["accepted_join_ref"])
-        self.assertGreaterEqual(timeout_comp["checked_at"], reservation["expires_at"])
+        self.assertGreaterEqual(timeout_comp["checked_at"], grant["expires_at"])
         for field in ("active_leaf_count", "admitted_add_count", "allocated_leaf_index"):
             self.assertFalse(self.accepts("authority-commit-operations", "mls_join_timeout_compensation",
                                           dict(timeout_comp, **{field: 1})))
         record, = v["claim_outcome"]["claims"]
         msg = dict(event=fixture("mls-roster-authority")["reserved_member_event"],
-                   mls_join_admission_receipt=v["claim"]["mls_join_admission_receipt"])
+                   mls_join_keypackage_grant=v["grant"])
         self.assertTrue(self.accepts("service-operation-dtos", "EventAdmissionSubmission", msg))
         for field, value in (("mls_join_timeout_compensation", timeout_comp),
                              ("post_join_claim_attestation", record["claim_attestation"])):
             self.assertFalse(self.accepts("service-operation-dtos", "EventAdmissionSubmission",
                                           dict(msg, **{field: value})))
-        query = dict(admission_id=reservation["admission_id"], join_commit_id=v["accepted_join_ref"],
+        query = dict(join_commit_id=v["accepted_join_ref"],
                      claim_attestation=record["claim_attestation"])
         self.assertTrue(self.accepts("keypackage-operations", "mls_join_finality_request_body", query))
         self.assertFalse(self.accepts("keypackage-operations", "mls_claim_finality_request_body", query))
@@ -336,9 +304,9 @@ class PostJoinAllocationTests(unittest.TestCase):
     def test_allocation_decisions(self):
         for case in self.vector['decisions']:
             with self.subTest(case=case['name']):
-                if case['prior'] == 'exact':
+                if case['prior'] in ('exact', 'other_request') and case['membership'] == 'current' and case['anchored'] and case['grant'] == 'winning':
                     result = 'original'
-                elif (case['anchored'] and case['receipt'] == 'winning'
+                elif (case['anchored'] and case['grant'] == 'winning'
                       and case['membership'] == 'current' and case['prior'] == 'none'):
                     result = 'allocated_once'
                 else:
@@ -379,9 +347,9 @@ class PostJoinAllocationTests(unittest.TestCase):
     def test_selected_recipient_replication(self):
         pair = deepcopy(fixture('mls-cross-station-welcome-replication')['schema_validation_cases'][1]['instance'])
         pair['event_submission'] = dict(event=fixture('mls-roster-authority')['reserved_member_event'])
-        pair['join_admission_receipt_digest'] = self.vector['recipient_receipt_digest']
+        pair['join_grant'] = self.vector['grant']
         self.assertTrue(self.accepts('authority-commit-operations', 'committed_event_submission', pair))
-        pair['event_submission']['mls_join_admission_receipt'] = self.vector['claim']['mls_join_admission_receipt']
+        pair['event_submission']['mls_join_keypackage_grant'] = self.vector['grant']
         self.assertFalse(self.accepts('authority-commit-operations', 'committed_event_submission', pair))
 
     def test_private_opening_and_governor_signed_replica(self):
@@ -398,16 +366,16 @@ class PostJoinAllocationTests(unittest.TestCase):
         commit = item['source_commit']
         private = dict(nonce=case['private_nonce'], join_commit_id=self.vector['accepted_join_ref'],
                        member_event=data['reserved_member_event'],
-                       mls_join_admission_receipt=self.vector['claim']['mls_join_admission_receipt'],
+                       mls_join_keypackage_grant=self.vector['grant'],
                        compensation_submission=unit)
         member = private['member_event']
-        reservation = private['mls_join_admission_receipt']['reservation']
+        grant = private['mls_join_keypackage_grant']
         timeout_comp = unit['membership_compensation_evidence']['mls_join_timeout_compensation']
-        self.assertEqual(reservation['join_event_id'], member['event_id'])
-        self.assertEqual(reservation['join_event_envelope_digest'], digest(member))
+        self.assertEqual(grant['join_event_id'], member['event_id'])
+        self.assertEqual(grant['join_event_envelope_digest'], digest(member))
         self.assertEqual(timeout_comp['join_commit_id'], self.vector['accepted_join_ref'])
         self.assertEqual(timeout_comp, self.vector['timeout_compensation'])
-        self.assertEqual(event['payload']['member_actor_id'], reservation['target']['actor_id'])
+        self.assertEqual(event['payload']['member_actor_id'], grant['target']['actor_id'])
         self.assertEqual(event['actor_id'], member['actor_id'])
         self.assertEqual(event['scope_ref'], member['scope_ref'])
         changed = deepcopy(private)
@@ -416,8 +384,8 @@ class PostJoinAllocationTests(unittest.TestCase):
         terminal = self.vector['join_claim_terminal_receipts']['compensated_timeout_remove']
         self.assertEqual(terminal['winning_terminal_commit_id'], commit['commit_id'])
         other = data['invite_admissions'][0]['event']
-        self.assertNotEqual(reservation['join_event_id'], other['event_id'])
-        self.assertNotEqual(reservation['join_event_envelope_digest'], digest(other))
+        self.assertNotEqual(grant['join_event_id'], other['event_id'])
+        self.assertNotEqual(grant['join_event_envelope_digest'], digest(other))
         self.assertEqual(fact['compensation_basis_digest'], digest(private))
         for name in private:
             self.assertNotEqual(fact['compensation_basis_digest'], digest(dict(private, **{name: None})))
@@ -471,7 +439,7 @@ class PostJoinAllocationTests(unittest.TestCase):
                 delay = max(60000 * 2 ** (case.get('consecutive_zero_results', 1) - 1),
                             case.get('server_retry_after_ms', 0))
                 elapsed = case['elapsed_ms']
-                remaining = case.get('reservation_remaining_at_failure_ms')
+                remaining = case.get('grant_remaining_at_failure_ms')
                 self.assertEqual(case['new_number'],
                                  case['state'] == 'verified_zero' and elapsed >= delay
                                  and (remaining is None or elapsed < remaining))

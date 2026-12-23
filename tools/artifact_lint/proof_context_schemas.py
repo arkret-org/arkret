@@ -3064,6 +3064,10 @@ def _check_subject_component(
         )
         return
     kind = component.get("kind")
+    if kind == "derivation":
+        if event_kind != "ak.mls.commit" or component != {"kind": "derivation", "derivation": "direct_founding_pair_key"}:
+            lint.fail(EVENT_KIND_REGISTRY, f"{ref} requires the Direct founding pair selector")
+        return
     if kind == "literal":
         if set(component) != {"kind", "value"} or not ((event_kind == "ak.realm.actor.create" and component.get("value") in {"governance", "owner"}) or (event_kind == "ak.realm.actor.recovery.begin" and component.get("value") == "owner")):
             lint.fail(EVENT_KIND_REGISTRY, f"{ref}: literal selector is restricted to Realm actor creation gates or recovery.begin owner pause")

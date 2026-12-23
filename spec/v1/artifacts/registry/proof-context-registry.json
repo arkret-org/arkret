@@ -3152,8 +3152,8 @@
       }
     },
     {
-      "domain": "ak.mls_join_reservation.v1",
-      "object_family": "mls_join_reservation",
+      "domain": "ak.mls_join_keypackage_grant.v1",
+      "object_family": "mls_join_keypackage_grant",
       "primitive": "detached_signature",
       "binding_fields": [
         "admission_id",
@@ -3161,31 +3161,23 @@
         "join_event_envelope_digest",
         "realm_id",
         "effective_scope",
-        "governance_generation",
-        "base_group_state_event_id",
-        "previous_epoch",
-        "key_access_revision",
-        "cipher_suite",
         "target",
-        "committer",
-        "successor",
-        "issuer_station_id",
         "issued_at",
         "expires_at",
         "post_join_claim_max_count",
         "timeout_authorization"
       ],
       "defined_in": "zh/crypto-media/device-lifecycle.md",
-      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_reservation",
+      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_keypackage_grant",
       "prefix_form": "UTF8(domain + LF)",
-      "prefix_bytes_hex": "616b2e6d6c735f6a6f696e5f7265736572766174696f6e2e76310a",
+      "prefix_bytes_hex": "616b2e6d6c735f6a6f696e5f6b65797061636b6167655f6772616e742e76310a",
       "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
       "signature_algorithm": "Ed25519",
       "preimage_construction": "domain_prefixed_jcs",
       "signature_encoding": "unpadded_base64url_64bytes",
       "transcript_descriptor": {
-        "domain": "ak.mls_join_reservation.v1",
-        "carrier_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_reservation",
+        "domain": "ak.mls_join_keypackage_grant.v1",
+        "carrier_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_keypackage_grant",
         "proof_field_path": "/signature",
         "stripped_fields": [
           "/signature"
@@ -3196,73 +3188,7 @@
           "Ed25519"
         ],
         "positive_negative_vector_refs": [
-          "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.mls_join_reservation.v1"
-        ]
-      }
-    },
-    {
-      "domain": "ak.mls_join_commitment.v1",
-      "object_family": "mls_join_commitment",
-      "primitive": "detached_signature",
-      "binding_fields": [
-        "reservation_digest",
-        "claim_attestation"
-      ],
-      "defined_in": "zh/crypto-media/device-lifecycle.md",
-      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_commitment",
-      "prefix_form": "UTF8(domain + LF)",
-      "prefix_bytes_hex": "616b2e6d6c735f6a6f696e5f636f6d6d69746d656e742e76310a",
-      "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
-      "signature_algorithm": "Ed25519",
-      "preimage_construction": "domain_prefixed_jcs",
-      "signature_encoding": "unpadded_base64url_64bytes",
-      "transcript_descriptor": {
-        "domain": "ak.mls_join_commitment.v1",
-        "carrier_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_commitment",
-        "proof_field_path": "/signature",
-        "stripped_fields": [
-          "/signature"
-        ],
-        "injected_context_bindings": {},
-        "preimage_encoding": "domain_prefixed_jcs",
-        "allowed_algorithms": [
-          "Ed25519"
-        ],
-        "positive_negative_vector_refs": [
-          "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.mls_join_commitment.v1"
-        ]
-      }
-    },
-    {
-      "domain": "ak.mls_join_admission_receipt.v1",
-      "object_family": "mls_join_admission_receipt",
-      "primitive": "detached_signature",
-      "binding_fields": [
-        "commitment_digest",
-        "issued_at"
-      ],
-      "defined_in": "zh/crypto-media/device-lifecycle.md",
-      "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_admission_receipt",
-      "prefix_form": "UTF8(domain + LF)",
-      "prefix_bytes_hex": "616b2e6d6c735f6a6f696e5f61646d697373696f6e5f726563656970742e76310a",
-      "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
-      "signature_algorithm": "Ed25519",
-      "preimage_construction": "domain_prefixed_jcs",
-      "signature_encoding": "unpadded_base64url_64bytes",
-      "transcript_descriptor": {
-        "domain": "ak.mls_join_admission_receipt.v1",
-        "carrier_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_admission_receipt",
-        "proof_field_path": "/signature",
-        "stripped_fields": [
-          "/signature"
-        ],
-        "injected_context_bindings": {},
-        "preimage_encoding": "domain_prefixed_jcs",
-        "allowed_algorithms": [
-          "Ed25519"
-        ],
-        "positive_negative_vector_refs": [
-          "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.mls_join_admission_receipt.v1"
+          "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.mls_join_keypackage_grant.v1"
         ]
       }
     },
@@ -3392,41 +3318,6 @@
         ],
         "positive_negative_vector_refs": [
           "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.mls_roster_authority_manifest.v1"
-        ]
-      }
-    },
-    {
-      "domain": "ak.mls_join_device_check.v1",
-      "object_family": "mls_join_device_check",
-      "primitive": "detached_signature",
-      "binding_fields": [
-        "issuer_station_id",
-        "request_digest",
-        "checked_at",
-        "public_key_base64url"
-      ],
-      "defined_in": "zh/crypto-media/device-lifecycle.md",
-      "schema_ref": "schemas/keys-operations.schema.json#/$defs/mls_join_device_check",
-      "prefix_form": "UTF8(domain + LF)",
-      "prefix_bytes_hex": "616b2e6d6c735f6a6f696e5f6465766963655f636865636b2e76310a",
-      "signature_input": "prefix_bytes || RFC8785_JCS(object excluding its outer signature; optional fields included exactly when present)",
-      "signature_algorithm": "Ed25519",
-      "preimage_construction": "domain_prefixed_jcs",
-      "signature_encoding": "unpadded_base64url_64bytes",
-      "transcript_descriptor": {
-        "domain": "ak.mls_join_device_check.v1",
-        "carrier_schema_ref": "schemas/keys-operations.schema.json#/$defs/mls_join_device_check",
-        "proof_field_path": "/signature",
-        "stripped_fields": [
-          "/signature"
-        ],
-        "injected_context_bindings": {},
-        "preimage_encoding": "domain_prefixed_jcs",
-        "allowed_algorithms": [
-          "Ed25519"
-        ],
-        "positive_negative_vector_refs": [
-          "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.mls_join_device_check.v1"
         ]
       }
     },

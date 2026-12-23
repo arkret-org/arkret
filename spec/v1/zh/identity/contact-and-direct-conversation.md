@@ -376,7 +376,7 @@ founding_unit_digest = H("ak.direct-conversation.founding-unit.v1",
                                         strand_create_event_id]})
 ```
 
-四个 Event ID **MUST** 按 §6.1 的 wire 顺序列出，**MUST NOT** 排序、去重或替换为 digest。该值不进入任一 unit Event 的 preimage，因此不存在自指；founding outcome 与 `ak.direct_conversation.bound` 只引用或重算它。实现 **MUST** 执行 [`ak.vector.direct_conversation.founding_unit.v1`](../../artifacts/registry/vector-registry.json) 的逐字节 KAT。
+四个 Event ID **MUST** 按 §6.1 的 wire 顺序列出，**MUST NOT** 排序、去重或替换为 digest。该值不进入任一 unit Event 的 preimage，因此不存在自指；founding outcome 与 首笔双人获胜 `ak.mls.commit` 只引用或重算它。实现 **MUST** 执行 [`ak.vector.direct_conversation.founding_unit.v1`](../../artifacts/registry/vector-registry.json) 的逐字节 KAT。
 
 唯一创世治理站 `G_0` **MUST** 以本地唯一约束保证同一 `(trust_domain_id, pair_key)` 至多一组 founding unit 被 accepted。`G_0` 的接纳事务（无论来自同站 `self/events` 还是外站 `H_other` 的 `peer/events` `direct_conversation_founding_forward`）**MUST** 在同一事务内完成：确认该 pair 尚无 accepted DM Realm、CAS 占用 slot、按 §5.4 与 §6 完整验证四条 Event、round 与派生坐标、零项或四项原子接受、签发四条连续 StreamCommit、写入 peer-delivery outbox。acceptance **只固定 caller 已派生的坐标**，**MUST NOT** 分配、替换或重新协商任一 ID。
 
@@ -390,7 +390,7 @@ founding 不再定义第二张 acceptance receipt。peer verifier 所需事实�
 
 旧 `accepted_contact_evidence_digest` 没有登记可重算的前像、domain 或算法，**MUST NOT** 保留为 opaque commitment；
 `direct_conversation_founding_acceptance_receipt`、`source_acceptance_receipt`、founding `receipt` outcome 字段及同义
-compatibility alias 均为禁止成员。`ak.direct_conversation.bound` binding fact 的 `pair_key`、authorization basis、
+compatibility alias 均为禁止成员。首笔双人获胜 `ak.mls.commit` binding fact 的 `pair_key`、authorization basis、
 Realm role、exact two-member set、main Strand、`founding_unit_digest` 或 founding MLS 引用任一无效时，verifier
 **MUST** 拒绝该 binding（reason `direct_conversation_binding_invalid`）。
 
@@ -552,28 +552,9 @@ membership gate，不来自 key-source allowlist。DC 的 `history_access` 永�
 
 ### 7.2 bootstrap participant authority
 
-binding 尚不存在时普通 DM participant authority 未激活，因此 **MUST NOT** 以 founder、`created_by` 或技术 root owner 身份暗中放行 Message。本规范登记封闭 authority source `ak.authority.direct_conversation_bootstrap_participant.v1`，只含两个由 verifier 从 accepted facts 重算、producer 不可自选的互斥 phase：
+唯一创世槽的四条 Event 获接纳后，只有仍通过当前授权及端点检查的实际执笔人 `winning_founder = accepted_realm_create.created_by` 可在该组创世确定不存在时签署唯一 `ak.mls.genesis`，在其获接纳后管理自己的叶、领取精确对端的 KeyPackage 并提交同组 `ak.mls.commit`（Add 与 Welcome）。结果未知须恢复原请求。不得发送业务消息、扩大成员或另建组。
 
-1. `provisional_history_send`：定义 **`winning_founder = accepted_realm_create.created_by`**（即实际成功在 `G_0` 占槽的执笔参与者，而非静态站点派生锚点）。本 phase 严格分为前后两段：
-   - **首次 MLS 创世提交**：当四条 founding unit 已在 `G_0` 接纳且权威状态已确认为尚无 MLS 群（definite Genesis-absent）时，仅当前仍合格的 `winning_founder` 可提交唯一一次 `ak.mls.genesis`（未决重试只恢复同一原签字节，禁止第二群或双主）。
-   - **创世后临时引导发送**：仅在该唯一 `ak.mls.genesis` 的 `StreamCommit` 确认已接纳且对应 current authorization 与 endpoint gates 通过后，`winning_founder` 方可管理自身 leaf、按 `contact.read.list` 的 `peer_endpoint` 领取离线对端 `KeyPackage`、提交同组 `Add/Welcome` 并在 `bound` 前发送标准 MLS 加密 `ak.message.create`（若 `winning_founder` 在外站 `H_other != G_0`，上述事件照常经 `H_other` `authority_forward` 投递至 `G_0`）；不得放行 policy、grant、第三 participant、其它 Strand 或普通 membership 写。若 `winning_founder` 在完成 `Add/Welcome` 前掉线，对端须等待其恢复完成引导，协议不转授 `provisional` 引导权以维护单一 MLS 群创世唯一性。
-2. `exact_pair_founding_completion`：该同一 group 的 accepted winning state 已含 exact pair authorized leaves、joiner 已 durable 接受 Welcome、current gates 通过且 binding 尚未确认 时，只允许提交 `ak.direct_conversation.bound` 确认；不得创建第二组、重建 Genesis 或扩大成员。
-
-每条 Event **MUST** 使用该 source 的 registered `authorization_ref`/proof context 并携 action-specific critical refs；owned Agent 分支仍叠加 controller delegation。wire 承载是 `authorization_ref` 的封闭常量
-`direct_conversation_bootstrap_authority_ref`（值为 `ak.authority.direct_conversation_bootstrap_participant.v1`），
-**MUST** 恰好配一条 critical `semantic_refs[role=direct_conversation_founding_unit]` 指向该 unit 的 accepted
-`ak.realm.create`；binding 尚不存在，因此该阶段 **MUST NOT** 使用 `direct_conversation_binding` ref role 或
-`ak.authority.direct_conversation_participant.v1`。phase 由 verifier 从 accepted facts 重算，producer 不得在 wire
-上声明。唯一合法 binding confirmation accepted 后两 phase **MUST** 永久退出，后续业务动作只走
-`ak.authority.direct_conversation_participant.v1`。
-
-首次确认后不同 Event 的再次确认（包括等价载体）零写入拒绝；exact Event 重试只恢复原终局，见 §8.3。
-
-首次 completion 的 durable Welcome **MUST** 属于当前仍 occupied 的 peer leaf 的创建 Add；验证方按 accepted consumed-proposal provenance 的 leaf index 与 Commit 位置判定创建 Add。同一 Commit 的 Remove 针对 before-state leaf，不得因 wire consumed-proposal ordinal 排在 Add 后而移除该 Commit 新创建的 Add 来源，后续 Update 不改变创建来源，Remove 使该来源失效，重新 Add 即使复用相同 actor、endpoint 或 signature key 也必须使用新来源。已移除 leaf 的旧 consumed claim **MUST NOT** 证明新 leaf 已 durable。至少一个当前 authorized peer leaf 的 exact Add/Welcome claim 已 consumed，才满足 joiner durable 条件；其余 current gates 与 exact-pair roster 检查不变。
-
-首次 Add 的 claim terminal 后，founder 在 `provisional_history_send` 内 **MAY** 通过同组 ordinary Remove/re-add 替换该 exact peer endpoint，使用 fresh claim 与 fresh Welcome；不得迟到 consume、复活旧 claim、扩大 pair 或重建 Genesis。`initial_exact_pair_group_state_event_id` 永久指向首个 accepted exact-pair winning state；repair completion 只更新当前 occupied leaf 的 durable 证据，不改变该 immutable ref、founding basis、固定 binding 输入或坐标。
-
-
+上述引导操作使用 `authorization_ref=ak.authority.direct_conversation_bootstrap_participant.v1`，必须恰有一个 critical `semantic_refs[role=direct_conversation_founding_unit]` 指向已接纳的 `ak.realm.create`，自有 Agent 仍须核验 controller delegation。§8.3 绑定成立即永久结束引导权。
 
 既有 holder-authenticated `ak.self.contact.read.list.v1` 的 accepted human row MAY 携闭合
 `peer_endpoint{contact_event_id,device_id}`，其它状态与 Agent row MUST NOT 携带。自己的 Station MUST
@@ -626,23 +607,17 @@ canonical DM Realm **MUST** 拒绝任何 `ak.realm.tombstone`（`direct_conversa
 
 **自有 Agent runtime 端点收敛（normative）**：`agent_controller` 分支中，accepted runtime-key authorization 的替换也触发普通端点收敛；它不改变二人 Actor membership，不要求再次 join/rejoin，也不推进 `key_access_revision`。有 current authorization 且保有该唯一 group 私态的 controller endpoint，其普通同步器在获知授权变化或重新读取相关 current 状态时 **MUST** 比较 verified occupied roster 与当前完整 Agent endpoint `(agent_id, verification_method, authorized_event_id)`；不能仅因 ActorId 已在 group 而跳过。授权、controller binding、Agent active、membership 与 scope gates 全部成立且当前端点缺失时，**MUST** 按既有合同取得该端点的 exact signed KeyPackage claim，并在同一 ordinary winning Commit 中 Remove 同一 Agent 的旧 runtime leaf（若存在）、Add 当前端点、交付其自己的 Welcome。只替换同一完整 ActorId 的 Agent runtime；同一 human Actor 的不同 device 是独立 leaf，不得据 ActorId 合并或移除。
 
-当前完整端点已在 verified roster 时 **MUST NOT** 因重复观察同一授权而再次 Add。缺少 current authorization、合法 fresh claim 或任何 current gate 时失败关闭／等待对应依赖；不得以旧 leaf 或旧 membership 代替授权。该恢复不改写 Realm、Strand、pair、founding authorization basis、固定 binding 或 initial exact-pair ref，不要求新 binding confirmation，不复制旧 active MLS state，不回退 epoch。所有私态丢失仍适用 §7.3；同步通知只唤醒重读，不能成为 Add authority。
+当前完整端点已在 verified roster 时 **MUST NOT** 因重复观察同一授权而再次 Add。缺少 current authorization、合法 fresh claim 或任何 current gate 时失败关闭／等待对应依赖；不得以旧 leaf 或旧 membership 代替授权。该恢复不改写 Realm、Strand、pair、founding authorization basis、固定 binding 或 initial exact-pair ref，不要求新 binding，不复制旧 active MLS state，不回退 epoch。所有私态丢失仍适用 §7.3；同步通知只唤醒重读，不能成为 Add authority。
 
 任一 directional Contact 已撤回时，membership Event 可以被保存，但 KeyPackage claim、MLS Add 与发送必须保持拒绝，resolver 返回 `suspended`。若没有成员保有 private state，则按 §7.3 仅核原组恢复资格，当前授权仍不可绕过；同一 pair / trust domain 没有 successor Realm。
 
 ### 8.3 binding 与日常 authority
 
-`ak.direct_conversation.bound` 是一次 participant 原签确认，记录固定 founding coordinates、首次 exact-pair MLS 与 joiner durable Welcome 完成已由治理接纳的共享事实；不承担 §5.4 founding slot 的唯一创建职责。payload 保留 `pair_key,unordered_participant_ids,realm_id,main_strand_id,founding_unit_digest,authorization_basis,initial_exact_pair_group_state_event_id,created_at`。
+登记 `state_writes` 闭合条件 `first_authorized_direct_pair_commit`，仅用于 `ak.mls.commit`，在接纳前后经验证的权威切面检查本节首次成对谓词。仅该写入允许 composite 分量 `{kind:"derivation",derivation:"direct_founding_pair_key"}`，其值为已接纳原始创世单元的 pair_key，按字符串分量编码。`direct_conversation_binding_facts` 投影依下述规则从创世与提交派生，不接收调用方提供的字段。
 
-current `direct_conversation_binding` 在该唯一 Realm 中以 pair_key 为 selector，使用 commit-ordered 单值 set projection，value 为 `{binding_event_id,binding}`；前者是 enclosing bound EventId，后者是其完整原 payload。它是不可变一次写入，不能把数组限制为1后保留集合语义；无 endorsement set、Event dot、participant 去重键、代表引用或等价背书 semantic digest。
+在唯一私聊 Realm 的获胜历史中，首次使该组合法活跃叶的主体集合精确等于创世双方的 `ak.mls.commit` 即为绑定原件。治理站 `G_0` 必须在接纳该 Add 与 Welcome 的同一事务内验证原始创世单元、双方当前授权、成员和端点、唯一组与获胜前驱，并按创世 `pair_key` 将 `direct_conversation_binding` 从未写入原子物化为 `{binding_event_id, binding}`。前者与后者的 `initial_exact_pair_group_state_event_id` 均取这笔获胜提交的 EventId，后者其余字段逐项取原始已接纳创世单元。任何不一致均零写入拒绝。重放按获胜顺序确定同一首笔，重试不产生额外效果。
 
-接受事务在同一 Realm 原有治理串行边界检查该 current 尚从未写入，并核对所有 payload 固定字段与原 accepted founding unit、真实首次 exact-pair group、当前 authorized pair、surviving leaf 对应 Add／Welcome 的真实耐久消费，以及当前 Contact／Agent／设备／key-access gates，然后接受调用方原签 Event、原 StreamCommit 与完整单值。服务端不得改写／代签。roster 两人齐全或 resolver 裸 ready 不证明 durable Welcome；Remove 后不能复用旧 consumed claim，必须沿原 fresh Add／Welcome repair。
-
-exact signed Event retry 返回其原 accepted Commit，零新增效果；两设备生成不同但同固定 binding 的合法 Event，只允许一份完成一次 CAS，另一份 `duplicate_conflict`、零写入，重读 resolver 取得唯一原 ref，不伪报其新 Event accepted。绑定后再提交不同 Event 不累计确认。不同坐标／participants／basis／initial group 拒绝；两套矛盾的已确认事实是 authority 故障，保留证据并 suspended，不能按时钟／token 选 winner。
-
-首次合法确认后 bootstrap 永久退出。成员离开、Contact 撤回、leaf replacement 与冷启动只影响当前 gate／repair，不能清除 binding、改 initial ref 或再次首次确认。Direct 治理 Station 自 accepted genesis 起终身固定在原 governance_station_id，governance_generation 恒为0；在 founding／materialization／bound 的全部阶段禁止跨 Station 交接。合法 current controller 或旧／新 Station 双签不能改变该资格，不从可变 profile／角色标签重判 genesis。authority bundle／历史链必须拒绝非空 handoff chain、非零 generation 或不同 governor，普通 generation-0 bundle 仍可按原披露门取得。保持相同 Station DID core 身份的 endpoint／key／部署变化不改变治理身份或任期；不新增逐消息在线探测或任何 A/B 恢复机制。冷启动、迟到复制与 peer 历史消费保留原 Event、covering Commit 与原 accepted-at signer；历史身份验证后仍独立检查当前披露及授权。
-
-**发送证据与稳定引用（normative）**：普通 participant Message 的唯一 critical `direct_conversation_binding` ref、Signal、repair、owned Agent 与 watch 消费者 MUST 逐字引用这同一 binding_event_id，且 covering StreamCommit 已确认。resolver found 必须返回该唯一原 EventId 和当前 group_state_event_id。客户端使用自己 Station 的 exact resolver／committed submission decision 核 actor、Realm、intent 与 basis，不下载历史闭包、不等待第二方确认。缺当前材料则等待对应来源，不改坐标、不重建 group、不放松 current gates。§7.2 离线 founder 的受限 provisional history send 保留。
+消息、通话 Signal、`ak.strand.watch.set` 与端点修复均以该原件作为唯一 critical `direct_conversation_binding` 引用。离线收件人的 Welcome 安装进度仅影响该端读取和端点修复。后续退群、撤权、换叶或修复均不替换绑定，仍须独立验证当前成员、端点、设备、授权及生命周期。
 
 binding **MUST NOT** 携带 `binding_state`、`supersedes_binding_ref`、永久 `mls_group_id` 或 consume receipt，也 **MUST NOT** 改变 membership、MLS、policy 或 Realm 坐标；若未来增加此类字段，**MUST** 拆为独立安全命令。
 
@@ -650,7 +625,7 @@ binding **MUST NOT** 携带 `binding_state`、`supersedes_binding_ref`、永久 
 
 **授权基础的分支必须贯穿 current gate（normative）**：上文的双方 directional Contact gate 只适用于
 `authorization_basis.kind="accepted_contact"`。`kind="agent_controller"` 的 controller↔自有 Agent 分支
-不建立或要求 Contact；bootstrap send、MLS Add/Welcome、bound 后日常动作与 repair 均改验 §5.4 的 exact
+不建立或要求 Contact；MLS Add/Welcome、bound 后日常动作与 repair 均改验 §5.4 的 exact
 controller/Agent Account pair、accepted 且仍 current 的 provision/controller binding、Agent active lifecycle 与
 当前有效 runtime-key authorization，并继续叠加 action-specific endpoint、membership 与 delegation gates。
 不能只凭 founding slot 或裸 principal 判定 ownership，不能把此分支用于 Agent↔第三方。合法 runtime-key
@@ -683,7 +658,7 @@ Chat／Topic 用户 metadata 使用同一 Realm group 下的完整 encrypted_met
 
 稳定 participant authority 覆盖 `ak.call.join`、`ak.call.signal.send`、`ak.call.screen_share`、`ak.call.record`、`ak.call.transcribe`。其中信令发送按加密信令准入，其他四项按事件准入。控制关系型 Direct 复核当前归属，联系人型 Direct 复核双方当前联系资格。仅实际在场的对等参与者可以控制本次捕获及按段恢复，任一方可强制停录。第三方与 Agent 通话时，场外主人无权旁听、主持、停录或取得产物。恢复材料只进入获准参与者的个人备份或精确参会端点的 HPKE 信封，禁止进入 Sidecar 寄存流。G₀ 执行自动收尾。
 
-稳定 participant authority 的单 Event 动作 allowlist 另包含 `ak.strand.watch.set`，它不是 §8.3.1 的结构动作。仅允许 participant 写自己的完整 `(strand_id, watcher_actor_id)` cell：watcher 唯一取自原签 envelope 的完整 `actor_id`，target MUST 是同一 DM Realm 内 Chat 的实际 Strand。必须携带既有 participant authorization_ref 与合法 accepted binding confirmation ref；bootstrap source、technical root、普通 grant 和 founder 身份不授予该动作。
+稳定 participant authority 的单 Event 动作 allowlist 另包含 `ak.strand.watch.set`，它不是 §8.3.1 的结构动作。仅允许 participant 写自己的完整 `(strand_id, watcher_actor_id)` cell：watcher 唯一取自原签 envelope 的完整 `actor_id`，target MUST 是同一 DM Realm 内 Chat 的实际 Strand。必须携带既有 participant authorization_ref 与合法 accepted binding ref；bootstrap source、technical root、普通 grant 和 founder 身份不授予该动作。
 
 该权限不包括为 pair 中另一 participant 写私人 watch cell；失败按 closed participant evaluator 折叠为 `direct_conversation_participant_authority_denied`，零 durable 写入。membership、Contact／owned-Agent controller、MLS、device、executor delegation 与实际 target lifecycle gates 均继续适用。合法 authority 后保留 Strand watch whole-value CAS、读回与本人私有披露规则；未写 cell 的默认 mentions-only 不变。通知按实际 Strand 路由，不按 Main Chat 或 Topic 汇总后冒充目标。
 
@@ -704,7 +679,7 @@ effect **MUST** 全部保持零写入。拒绝不是已提交 exact replay；后
 
 结构化规则表中的七条 producer path 与正文义务一一对应：
 
-- `binding_integrity` 只处理 `ak.direct_conversation.bound` 的 immutable cross-field／accepted-fact 比对，失败为
+- `binding_integrity` 只处理 首笔双人获胜 `ak.mls.commit` 的 immutable cross-field／accepted-fact 比对，失败为
   `direct_conversation_binding_invalid`；
 - `terminal_guard` 在普通 Realm authority 之前拒绝 canonical DM 上的
   `ak.realm.tombstone`，失败为 `direct_conversation_terminal_forbidden`；archive、freeze、restore 与 unfreeze
@@ -722,7 +697,7 @@ effect **MUST** 全部保持零写入。拒绝不是已提交 exact replay；后
   operational、grant、member-governance、policy 或 terminal family 动作，失败为
   `direct_conversation_root_mask_violation`。「依赖技术 authority-root」的判定式是：Event actor 是该 Realm
   authority-root typed current 的当前 controller，且该 Event 不在 participant allowlist 内（或是作用于另一成员的
-  `ak.member.state` 边）、不是 `ak.direct_conversation.bound`，且其 kind 有登记的 capability action。mask 是 closed
+  `ak.member.state` 边），且其 kind 有登记的 capability action。mask 是 closed
   集合：founding 阶段只有 §6.1 的四 Event unit，materialization 阶段只有该 scope 唯一的 `ak.mls.genesis` 与加入
   另一 participant 的同组 Add／Welcome `ak.mls.commit`；`found` 之后 mask 为空。机读形态见结构化表该规则的
   `root_reliance` 与 `masked_actions`；
@@ -752,17 +727,15 @@ effect **MUST** 全部保持零写入。拒绝不是已提交 exact replay；后
 | `creation_blocked` | 无 accepted DM Realm，且 current Contact/account/Agent/profile/governance-Station gate 确定性拒绝；**MUST NOT** author genesis Event 或派生 Realm token，也不得诱导重试 |
 | `awaiting_founder` | 仅限 `controller↔owned Agent` 分支下无 accepted DM Realm 且本方为 Agent runtime 时；等待时长 **MUST NOT** 改变 create authority |
 | `provisional` | 唯一 founding unit 已 accepted 但尚无合法 binding；只可执行 §7.2 的封闭 bootstrap 动作 |
-| `found` | 唯一合法 binding confirmation、唯一 group 的 exact-pair winning state 与普通 participant authority evaluator 均通过 |
+| `found` | 唯一首笔双人绑定、唯一 group 的 exact-pair winning state 与普通 participant authority evaluator 均通过 |
 | `suspended` | 已有 Realm 但 materialization/object conflict、terminal fault 或 membership/Contact/Agent/account/MLS/governance-Station/lifecycle gate 阻止继续；blocker **MUST** 可机读 |
 | `temporarily_unavailable` | 必需依赖不可验证，无法安全归类 |
 
 求值优先级固定：依赖不足以验证 current round 或 founder 时 `temporarily_unavailable`；无 Realm 时区分 `creation_blocked | creation_required | awaiting_founder`；有 Realm 后 identity/materialization/terminal/governance-Station 冲突优先 `suspended`；否则无 binding 为 `provisional`；最后才在 binding、unique group state 与 daily gates 齐备时 `found`。`retry_after` 只是调度提示，**MUST NOT** 产生 fallback authority。
 
-`provisional` **MUST** 携带 `peer_mls_admission`，只读供料值为封闭集合 `missing | pending | durable | repair_required`，以同一 governing cut 的 current occupied peer leaf 创建 Add、exact Welcome/claim binding 和 recipient durable consume 为依据。无 occupied peer Add 为 `missing`；至少一个 occupied authorized peer leaf 的 exact claim consumed 为 `durable`；否则至少一个及时获胜的 exact claim 仍待履行为 `pending`；仅当全部对应 claim 已证永久不可履行时为 `repair_required`。缺少必要 provenance 或无法验证 claim 状态时服务 **MUST NOT** 猜测 terminal，返回依赖不可用并保留既有坐标的本地缓存。该状态仅向通过既有 exact-pair/current authorization read gate 的 caller 供应，不披露 raw claim ledger、endpoint 清单或第三方状态。
+解析操作只读已接纳历史与当前授权投影，禁止跨站探查对端消费进度。客户端按提交结果或同步推进，不得轮询绑定。
 
-客户端只在 `missing` 或 `repair_required` 时执行相应 fresh admission；`pending` 时等待 exact durable consume，不因本地时间、opaque claim failure 或 roster 已含 peer 而重做 Add；`durable` 时才尝试首次 binding。供料不是写权限，接受事务 **MUST** 重算所有事实，陈旧供料不能放行 Event。首次 exact-pair state 已存在时 `provisional` 还 **MUST** 携带 `initial_exact_pair_group_state_event_id`，逐字等于 immutable 首次 ref；binding author 不得用当前 epoch 的 Commit 替代它。
-
-`provisional` **MUST** 携带 `authorization_basis`，其值必须逐项等于 accepted founding unit 所固化的原始授权依据（§8.3）。客户端直接使用该依据 author binding，**MUST NOT** 以 current Contact round、current runtime key 或跨流时间推断重建它。该供料不授予额外权限；binding integrity 与 current participant/bootstrap gates 仍独立执行。
+`provisional` **MUST** 携带 `authorization_basis`，其值必须逐项等于 accepted founding unit 所固化的原始授权依据（§8.3）。客户端按该依据核验创世单元，**MUST NOT** 以 current Contact round、current runtime key 或跨流时间推断重建它。该供料不授予额外权限；binding integrity 与 current participant/bootstrap gates 仍独立执行。
 
 resolver 对已存在的 unique group winning state **MUST** 返回完整 `group_state_event_id`，不存在 winning state 时省略。该 ref 是 winning Genesis/Commit 的完整 Event ID，suite 与全部 Event digest bytes 均从 ref 无损恢复，MUST NOT 再返回 sibling `group_state_digest`。
 `found` 必有该 ref；`provisional`/`suspended` 在 winning state 已存在时也不得隐藏。客户端不得从最大 epoch、局部 MLS snapshot 或坐标猜 Event ID。
@@ -886,7 +859,7 @@ closed schema 正反例见 `ak.vector.contact.peer_endpoint_selector.v1` 与 `cu
 
 现registered Direct四项的每个实际Human device producer MUST 按server-trusted-results新ordinary冻结职责，在原完整founding事务保原授权fact与GovCommitdigest，包含local governor Human为foreign member产生的四项。peer materialization复用committed_event_submission.producer_signer_fact，各item exact原件/事实核验同四项事务原子，缺任一fact零materialization，不新增receipt/独立Direct载体。四项不包含后续Bound Event；最小来源闭包不允许造Bound、绕原Contact/Direct审批与durable binding门，亦不宣称供材修复可单因解释S3后续无submit。
 
-具名简化向量：`ak.vector.direct_conversation.single_confirmation.v1`，见正式 vector registry；生产验证按领域任务执行。
+具名简化向量：`ak.vector.direct_conversation.first_pair_commit.v1`，见正式 vector registry；生产验证按领域任务执行。
 
 ### 跨站事实的签名域
 

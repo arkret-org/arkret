@@ -59,7 +59,7 @@ Schema id：`ak.schema.sidecar.v1`。
 
 仅主人设备明确打开 S、确认建私人讨论或实际发送私人请求时调用 ensure。预览、输入 mention、加入和恢复读取不得创建。仅允许当前加入普通 Collaboration R 的主人。H 验证原签、账号、本地资格、项目证据、保护下限，按完整账号与 R 原子保留唯一键，终态不释放。禁止递归创建。
 
-两件均由同一主人设备原签。位置 0 为 `ak.realm.create`，使用 `realm_genesis`，标准 salt、H、用途 sidecar、source_realm_id、保护与备份策略，基础进入、历史、发现分别锁定为 closed、since_join、invite_only。禁止邀请。位置 1 为 `ak.strand.create`，作用域和对象指向首件派生的 S。仅该组合可使用同批创世权威免既有 basis。主人由创世确立，无额外 join、Agent、grant 或挂载。H 同事务签发连续提交并绑定第二件派生的 `main_strand_id` M，任一失败全无效果。禁止客户端指定结果 ID、普通 bootstrap 或通用提交绕过。
+两件均由同一主人设备原签。位置 0 为 `ak.realm.create`，使用 `realm_genesis`，标准 salt、H、用途 sidecar、source_realm_id、保护与备份策略，基础进入、历史、发现分别锁定为 closed、since_join、invite_only。禁止邀请。位置 1 为 `ak.strand.create`，作用域和对象指向首件派生的 S。仅该组合可使用同批创世权威免既有 basis。主人由创世确立，创世两件自身不隐含 join、Agent、grant 或挂载。H 同事务签发连续提交并绑定第二件派生的 `main_strand_id` M，任一失败全无效果。禁止客户端指定结果 ID、普通 bootstrap 或通用提交绕过。
 
 ### 3.2 后续 Event scope
 
@@ -98,7 +98,7 @@ H 按 S、Agent、双方入群事件和 `admission_generation` 隔离已保存�
 
 `ak.self.agent.participation.resource.get.v1` 按 RealmId 的 UTF-8 字节序排列，同一 Realm 整体在前，随后按 StrandId 字节序。`limit` 为 1 至 256，默认 256。仅 `has_more=true` 时必带 `next_cursor`，续页用 `cursor` 绑定原调用者、路径 Agent 和查询范围，逐页重验资格。
 
-设权成功只保存选择。实际投递前 MUST 重核目标世代、授权、对应权限与当前受众确认，明文还须端点确认，密文还须完成当前 MLS 准入与耐久 consume。重放 S 先按原事件坐标归约已接纳的写入，再与 R 的已验切面求有效权限；不得按两个流到达的先后覆盖不同世代。同一对连续水位上的在线、全量与快照续放结果 MUST 一致。
+设权成功只保存选择。实际投递前 MUST 重核目标世代、授权、对应权限与当前受众确认，明文还须端点确认，密文的主人发送须满足 §6.1 耐久入队条件，Agent 读取另核耐久 consume。重放 S 先按原事件坐标归约已接纳的写入，再与 R 的已验切面求有效权限；不得按两个流到达的先后覆盖不同世代。同一对连续水位上的在线、全量与快照续放结果 MUST 一致。
 
 在同一已验证项目位置，H 核对主人与 Agent 当前都在群，Agent 的 `agent_controller_binding` 指向该主人本次入群，且属于 H 上该主人的自有 Agent。仅受邀者、其他人的 Agent、Bot、Ghost 和 Service 不进入名单。项目内各 Strand 共享该名单。退出使名单清空，证据不足则标为未知。再按本地账号、active 生命周期、运行端授权及项目 read／deliver 策略筛出目标读者。界面列明被暂停者及原因，并区分目标、实际读者和本次寻址对象。mention 不缩小已持钥的潜在读者范围。
 
@@ -153,7 +153,7 @@ transaction；独立 group、stream、epoch 和下面的参与者签名绑定不
 未激活且允许明文时，H 可读消息、附件与交互控制，须提示用户，包括 H 与 G 同运营方的情形。项目权限不能用于读取私人内容。明文也需传输认证、生产者原签、私有存储隔离、历史裁剪与留存删除。激活后只接受认证密文。两种表示互斥。密文行动提案、Signal、流式预览、语音视频和密钥寄存依赖本流 MLS，未激活时返回 `mls_activation_required`。
 ### 6.1 私有握手、历史与排队投递（normative）
 
-主人设备以单个主人叶完成 `ak.mls.genesis` 时 epoch 为 0，尚无有效 Agent。确认本次保护下的整组名单后，主人在 H 以 `intended_scope={kind:"realm",realm_id}` 领取对应世代的 KeyPackage，提交本组 Add 与逐端 Welcome。H 不代持私钥。
+主人设备以单个主人叶完成 `ak.mls.genesis` 时 epoch 为 0，尚无有效 Agent。确认本次保护下的整组名单后，主人在 H 以 `intended_scope={kind:"realm",realm_id}` 领取对应世代的 KeyPackage，提交本组 Add 与逐端 Welcome。H 不代持私钥。覆盖当前确认受众的获胜 Add 及逐端 MlsWelcomeDelivery 在 H 耐久入队，授权与内容根备份门禁满足后，主人即可发送密文，无须等待 Agent 在线或 consume。Agent 上线先安装 Welcome 并上报 consume，再按本次 Add 确立的下界补读同 Epoch 首包。
 
 首次 Welcome 由 H 依本地真实会话和当前准入世代投递。H 同时核对原 Add、其原签 Welcome、claim、接收端及当前授权密钥。领取和 consume 前允许端点尚未 effective。业务历史要求该端点已 effective。每次实际发送队列字节前重核当前会话、端点和资格；撤权后已经排队的内容也不得交付。
 
@@ -294,7 +294,9 @@ MUST NOT 被伪装为已验证或当前结果。恢复提示只影响未就绪�
 
 ## 9. Ensure 与读取
 
-`POST /_arkret/self/sidecars/ensure` 以 `Idempotency-Key` 请求头一次提交 `create_event`、`main_strand_event`。请求首次持久化 salt、幂等键与完整签名两件，重启不重建。新建返回 committed 与两条有序提交引用。同主体相同请求精确重试可返回 duplicate 和原引用，同键变更请求冲突。另一设备已创建时零写入并返回 existing 与权威 SidecarView。期望加密而现有流尚为明文时保留本地草稿，提示并先激活，禁止自动关联或发送。现有流已要求加密时按加密流程处理。保护一致后，胜方绑定核实后新上下文走普通 `POST /_arkret/self/events`。
+`POST /_arkret/self/sidecars/ensure` 使用 `Idempotency-Key`。新建提交 `create_event` 与 `main_strand_event`，补齐既有流仅以 `realm_id` 定位。随后按序处理可选 `context_attach_event`、`mls_genesis_submission`（主人单叶 Epoch 0 Event 和内联组材料）、`audience_confirm_event`、`permission_set_events`。同一主人设备原签，按同一流前槽结果逐项核原准入、保护、权限和受众修订，同事务提交，失败全回滚。既有流至少补一项或请求领包。持久化完整请求后发送，重启不重签。同键异体冲突，精确重试经披露资格复核返回 duplicate 与原有序提交引用、原分配，不重领。竞争建流失败返回 existing、胜方视图及空包，零写入。保护不匹配时保留草稿，先明确确认升级。
+
+成功始终返回权威 `sidecar_view` 与 `claimed_agent_keypackages`（每项为一个端点的完整 `keypackages_claim_response_body`，保留领包令牌、签章回执与端点证明），committed 和 duplicate 另带逐槽 `committed_event_refs`。仅显式 `claim_confirmed_agent_keypackages=true` 时，随请求携带逐端点主人设备原签的 `confirmed_agent_claim_requests[]`；H 在预签槽位事务完成后按当前已确认名单、运行钥和准入世代为尚待 Add 的各端点依次按 §6.1 领包。无事件的仅领包请求用 existing 返回。逐项保留原请求令牌与账本分配，重试不能重复分配。未知修订先取视图，展示完整名单后一次批准。主人端收到包自动提交本地构造的 Add 和逐端 Welcome，再续发原草稿。修订或读者变化中断续发，保留草稿并重新确认。
 
 主人用 `GET /_arkret/self/sidecars` 按 `source_realm_id` 可选过滤，按 ID 读取单个视图。视图披露本次目标依据、实际端点和准备状态，激活后才有 MLS 上下文。未授权与不存在不可区分。Agent 不枚举主人私有流。
 ## 10. 验收不变量

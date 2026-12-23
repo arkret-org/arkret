@@ -814,20 +814,6 @@
       "reason": "Cross-Station MIMI original-signed message submission carries the same fresh account_device signer evidence (origin device projection attestation plus method-native Service resolution) as authority_forward so the target governance Station can verify a real Account Device producer."
     },
     {
-      "file": "mls-creator-bootstrap-transaction-registry.json",
-      "key": "evidence_source",
-      "occurrences": 1,
-      "disposition": "registry_contract",
-      "reason": "Defines independently verified existing authority and complete authorized current-read inputs to the client-local durable transaction; it introduces no wire evidence carrier, proof RPC or Station-signed local proposal."
-    },
-    {
-      "file": "mls-creator-bootstrap-transaction-registry.json",
-      "key": "governance_evidence_contract",
-      "occurrences": 1,
-      "disposition": "registry_contract",
-      "reason": "Defines independently verified existing authority and complete authorized current-read inputs to the client-local durable transaction; it introduces no wire evidence carrier, proof RPC or Station-signed local proposal."
-    },
-    {
       "file": "operation-registry.json",
       "key": "deployment_evidence",
       "occurrences": 37,
@@ -1017,18 +1003,6 @@
         "receipt"
       ],
       "reason": "Realm-link references admit multiple registered material families."
-    },
-    {
-      "file": "keypackage-operations.schema.json",
-      "key": "mls_join_evidence",
-      "occurrences": 1,
-      "disposition": "polymorphic_container",
-      "material_families": [
-        "proof",
-        "commitment",
-        "receipt"
-      ],
-      "reason": "Three independently signed objects bind the target, committer and issuer in order."
     }
   ]
 }

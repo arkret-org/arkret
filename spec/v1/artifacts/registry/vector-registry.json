@@ -1965,10 +1965,10 @@
       ]
     },
     {
-      "vector_id": "ak.vector.direct_conversation.single_confirmation.v1",
+      "vector_id": "ak.vector.direct_conversation.first_pair_commit.v1",
       "status": "active",
       "domain": "direct_conversation",
-      "description": "A confirmation does not replace founding uniqueness or create a second Realm.; Two roster members without durable Welcome/provenance cannot confirm.; Removed leaf consumed claims do not authorize replacement; original binding/initial ref remains.; At most one different Event wins; loser has zero writes and resolves the original Event ref.; Only byte-identical Event obtains its original Commit; another Event never gets a forged accepted outcome.; Only the producer-signed accepted bound and covering Commit establish first completion.; Contact/lifecycle withdrawal suspends current use, never resets bootstrap or immutable binding.; Restart and late replication preserve original Event/Commit and historical signer; cross-Station governance handoff is forbidden with zero effects and current gates remain independent.; Message, Signal, repair, watch and owned Agent consume the same unique ref; offline founder provisional sends remain legal.",
+      "description": "The accepted founding slot identifies the only Realm used by the first pair Commit.; The first pair Commit atomically accepts the Add, Welcome, provenance and binding.; Removed leaf consumed claims do not authorize replacement; original binding/initial ref remains.; Concurrent pair Commits on one head yield a single winner and the loser resolves its Event ID.; Only byte-identical Event obtains its original Commit; another Event never gets a forged accepted outcome.; Both binding identifiers equal the first accepted exact-pair MLS Commit Event ID.; Contact/lifecycle withdrawal suspends current use, never resets bootstrap or immutable binding.; Restart and late replication preserve original Event/Commit and historical signer; cross-Station governance handoff is forbidden with zero effects and current gates remain independent.; Message, Signal, repair, watch and owned Agent reference the winning pair Commit even while the recipient is offline.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/protocol-simplification-fixture.json",
         "spec/v1/zh/identity/contact-and-direct-conversation.md"
@@ -3630,7 +3630,7 @@
       "applies_to_fixtures": [
         "mls-creator-bootstrap-recovery-fixture.json"
       ],
-      "description": "The creator client drives one encrypted effective scope through the single durable transaction genesis_intent_persisted -> realm_accepted -> governance_result_pinned -> epoch0_state_persisted -> genesis_queued -> genesis_accepted -> artifacts_converged -> ready. A crash and a reload are injected before and after every registered arrow, and the run also covers Realm-create response loss, 0->0 response loss, partial public blob upload, sign-before-enqueue, a lost response after the enqueue commit, a lost local confirmation after acceptance, partial artifact persistence, another accepted Genesis winning, a terminal rejection and local corruption. Every positive run ends with exactly one accepted ak.mls.genesis whose bytes equal the bytes frozen in the outbound queue item, deleting every current or UI projection changes no outcome, and no branch declares completion from an HTTP success, a duplicate code, a queue item or an emitted flag. Executable timestamp predicate cases cover equal timestamps, one-millisecond inequality in both directions, independent later proof/commit clocks, zero accepted effects on mismatch and accepted-winner timestamp eligibility for Realm and Sidecar. Predicate success is not complete Event acceptance; Sidecar remains outside the creator transaction FSM. An accepted winner discovered while the original intent is still at genesis_intent_persisted terminates directly to superseded, preserving the independently authenticated accepted scope-create and winner atomically without manufacturing an absent result; both sides of that arrow include crash and reload.",
+      "description": "Crash and recover before and after each of six creator transaction transitions. Check frozen retries, authenticated winner resolution, monotonic checkpoint installation, terminal rejection and quarantine.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/mls-creator-bootstrap-recovery-fixture.json"
       ]
@@ -3655,7 +3655,7 @@
       "applies_to_fixtures": [
         "mls-governance-binding-closure-fixture.json"
       ],
-      "description": "The fixed GroupContext binding is a closed deterministic-CBOR five-member map with bounded decoding. Realm, Sidecar and Genesis/null acceptance bytes are fixed; malformed, trailing, out-of-range and resource-limit inputs fail closed. Epochs and key_access_revision are unsigned 64-bit monotonic counters, a valid RFC 9420 public object still fails when its inner binding differs from the Event payload or Station state, historical replay grants no current send authority, and the closed pre-Genesis proposal carrier directly reuses the same binding schema.",
+      "description": "The fixed GroupContext binding is a closed deterministic-CBOR five-member map with bounded decoding. Realm, Sidecar and Genesis/null acceptance bytes are fixed; malformed, trailing, out-of-range and resource-limit inputs fail closed. Epochs and key_access_revision are unsigned 64-bit monotonic counters, a valid RFC 9420 public object still fails when its inner binding differs from the Event payload or Station state, and historical replay grants no current send authority.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/mls-governance-binding-closure-fixture.json"
       ]

@@ -750,7 +750,7 @@
           "$ref": "./common-ids.schema.json#/$defs/event_id"
         },
         "binding": {
-          "$ref": "./event-payload.schema.json#/$defs/direct_conversation_bound_payload"
+          "$ref": "./event-payload.schema.json#/$defs/direct_conversation_binding_facts"
         }
       },
       "additionalProperties": false
@@ -775,7 +775,7 @@
               "const": "direct_conversation_binding"
             },
             "pair_key": {
-              "$ref": "./event-payload.schema.json#/$defs/direct_conversation_bound_payload/properties/pair_key"
+              "$ref": "./event-payload.schema.json#/$defs/direct_conversation_binding_facts/properties/pair_key"
             }
           },
           "additionalProperties": false

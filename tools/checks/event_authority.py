@@ -376,12 +376,6 @@ def check_domain(event, cut):
         subject = p.get("agent_account_id", {}).get("principal_id", p.get("agent_id"))
         require(cut["agent_id"] == subject and cut["lifecycle"] == "active"
                 and (kind == "ak.agent.action_request" or cut["controller"] == actor), "controller")
-    if kind == "ak.direct_conversation.bound":
-        members = p["unordered_participant_ids"]
-        require(actor in members and len({canonical(m) for m in members}) == 2
-                and pair_key(cut["trust_domain_id"], members) == p["pair_key"]
-                and cut["founding_unit_digest"] == p["founding_unit_digest"]
-                and cut["bound_pair"] is None, "direct pair")
     if kind == "ak.identity.accountability_grant":
         require(account["principal_id"] == p["issuer_id"] and cut["pcr_owner"] == actor, "issuer")
     if kind == "ak.member.identity.update":

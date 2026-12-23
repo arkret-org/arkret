@@ -9,797 +9,141 @@
   "spec_anchor": "spec/v1/zh/crypto-media/encryption-and-audit.md#512-创建-transaction",
   "registry_under_test": "spec/v1/artifacts/registry/mls-creator-bootstrap-transaction-registry.json",
   "global_assertions": [
-    "the server ends every positive run with exactly one accepted ak.mls.genesis for the effective scope",
-    "the accepted Genesis bytes are byte-identical to the bytes frozen in the outbound queue item",
-    "deleting every current and UI projection before the recoverer runs does not change any outcome",
-    "a non-enrollment client that cannot load its expected Account MLS root reports local recovery_required without creating a replacement root",
-    "no run reaches write-ready from an HTTP success, a duplicate code, a queue item, an emitted flag or a page projection",
-    "no run writes this record or any of its fields onto a Realm Event, a current projection, an Account Data key, a sync surface or a federation surface",
-    "no run amends the closed creation intent at or after realm_accepted, and no run opens a second record for the same logical key when the selector changes at genesis_intent_persisted",
-    "timestamp_gate_cases recompute only the signed Event timestamp admission predicate, not signature, authority, RFC, CAS or complete acceptance. Equality passes this gate without proving acceptance; either direction of a one-millisecond mismatch rejects before all accepted effects and is ineligible as an accepted winner. The later proof and commit clocks remain independent. Real Station zero-write and winner/reload execution belongs to implementation conformance."
+    "One active attempt per logical key.",
+    "No network transmission before staging.",
+    "Only verified exact winning commits permit completion.",
+    "Never roll back local head or epoch."
   ],
   "crash_cases": [
     {
-      "case_id": "crash_cases_absent_to_genesis_intent_persisted_crash_before_commit",
-      "name": "absent_to_genesis_intent_persisted__crash_before_commit",
-      "transition": "absent_to_genesis_intent_persisted",
+      "case_id": "absent_to_genesis_staged_pre_commit",
+      "transition": "absent_to_genesis_staged",
       "injection": "pre_commit",
       "expected_state": "absent",
-      "expected": "no_attempt_exists",
-      "invariants": [
-        "no Realm create was submitted and no governance evidence was read",
-        "no selector-dependent random material was generated",
-        "the next run requires an explicit closed creation intent and may not infer the proposed_group_genesis_binding"
-      ]
+      "expected": "Start fresh without external effects."
     },
     {
-      "case_id": "crash_cases_absent_to_genesis_intent_persisted_crash_after_commit",
-      "name": "absent_to_genesis_intent_persisted__crash_after_commit",
-      "transition": "absent_to_genesis_intent_persisted",
+      "case_id": "absent_to_genesis_staged_post_commit",
+      "transition": "absent_to_genesis_staged",
       "injection": "post_commit",
-      "expected_state": "genesis_intent_persisted",
-      "expected": "resume_from_frozen_selector",
-      "invariants": [
-        "the record carries the complete owner_actor_id, the canonical effective_scope and operation=mls_genesis",
-        "the complete closed proposed_group_genesis_binding is readable without any projection",
-        "the create Event id is derived from the frozen signed unit, not from a server response"
-      ]
+      "expected_state": "genesis_staged",
+      "expected": "Keep all recovery material. Replay only the exact signed bytes and key when authorized."
     },
     {
-      "case_id": "crash_cases_genesis_intent_persisted_to_genesis_intent_persisted_crash_before_commit",
-      "name": "genesis_intent_persisted_to_genesis_intent_persisted__crash_before_commit",
-      "transition": "genesis_intent_persisted_to_genesis_intent_persisted",
+      "case_id": "genesis_staged_to_ready_pre_commit",
+      "transition": "genesis_staged_to_ready",
       "injection": "pre_commit",
-      "expected_state": "genesis_intent_persisted",
-      "expected": "resume_from_the_previous_closed_intent",
-      "invariants": [
-        "the replacement never became durable, so the previously committed proposed_group_genesis_binding is still the only readable intent",
-        "a selector the user picked but the client never committed authorizes nothing and is not recovered from UI state",
-        "no second record exists for the same (owner_actor_id, effective_scope, operation) key"
-      ]
+      "expected_state": "genesis_staged",
+      "expected": "Keep all recovery material. Replay only the exact signed bytes and key when authorized."
     },
     {
-      "case_id": "crash_cases_genesis_intent_persisted_to_genesis_intent_persisted_crash_after_commit",
-      "name": "genesis_intent_persisted_to_genesis_intent_persisted__crash_after_commit",
-      "transition": "genesis_intent_persisted_to_genesis_intent_persisted",
-      "injection": "post_commit",
-      "expected_state": "genesis_intent_persisted",
-      "expected": "resume_from_the_replaced_closed_intent",
-      "invariants": [
-        "the whole closed intent was replaced atomically; no run observes the new proposed_group_genesis_binding beside the old one",
-        "the superseded selector is no longer readable and is never used to rebuild the governance-evidence read",
-        "the logical key, the immutable creator device and signer method, the frozen signed Realm-create unit and the create Event id derived from it are unchanged",
-        "the replacement precedes governance-evidence reads and every selector-dependent random material"
-      ]
-    },
-    {
-      "case_id": "crash_cases_genesis_intent_persisted_to_realm_accepted_crash_before_commit",
-      "name": "genesis_intent_persisted_to_realm_accepted__crash_before_commit",
-      "transition": "genesis_intent_persisted_to_realm_accepted",
-      "injection": "pre_commit",
-      "expected_state": "genesis_intent_persisted",
-      "expected": "resolve_the_derived_create_event_id",
-      "invariants": [
-        "no second ak.realm.create is submitted",
-        "an unknown or timed-out create result does not enter realm_accepted",
-        "a missing current projection does not enter realm_accepted"
-      ]
-    },
-    {
-      "case_id": "crash_cases_genesis_intent_persisted_to_realm_accepted_crash_after_commit",
-      "name": "genesis_intent_persisted_to_realm_accepted__crash_after_commit",
-      "transition": "genesis_intent_persisted_to_realm_accepted",
-      "injection": "post_commit",
-      "expected_state": "realm_accepted",
-      "expected": "verify_existing_authority_and_complete_current_evidence",
-      "invariants": [
-        "the accepted create Event id, its bytes digest, the digest suite and the authority-root resolution are durable",
-        "the exact accepted-Genesis query returned a definite absent before this state was entered",
-        "every genesis_intent_persisted field is unchanged"
-      ]
-    },
-    {
-      "case_id": "crash_cases_realm_accepted_to_governance_result_pinned_crash_before_commit",
-      "name": "realm_accepted_to_governance_result_pinned__crash_before_commit",
-      "transition": "realm_accepted_to_governance_result_pinned",
-      "injection": "pre_commit",
-      "expected_state": "realm_accepted",
-      "expected": "repeat_existing_evidence_reads_with_the_same_durable_selector",
-      "invariants": [
-        "no MLS or HPKE random material was generated",
-        "the repeated query carries the same proposed_group_genesis_binding"
-      ]
-    },
-    {
-      "case_id": "crash_cases_realm_accepted_to_governance_result_pinned_crash_after_commit",
-      "name": "realm_accepted_to_governance_result_pinned__crash_after_commit",
-      "transition": "realm_accepted_to_governance_result_pinned",
-      "injection": "post_commit",
-      "expected_state": "governance_result_pinned",
-      "expected": "resume_with_the_pinned_verified_evidence_and_local_binding",
-      "invariants": [
-        "all six required governance evidence fields and the unchanged local binding are durable in one commit",
-        "a current projection or a refreshed basis does not replace the pinned pair",
-        "exactly one governance_binding is adopted"
-      ]
-    },
-    {
-      "case_id": "crash_cases_governance_result_pinned_to_epoch0_state_persisted_crash_before_commit",
-      "name": "governance_result_pinned_to_epoch0_state_persisted__crash_before_commit",
-      "transition": "governance_result_pinned_to_epoch0_state_persisted",
-      "injection": "pre_commit",
-      "expected_state": "governance_result_pinned",
-      "expected": "regenerate_epoch0_from_the_same_pinned_binding",
-      "invariants": [
-        "nothing was externally observable, so the discarded in-memory material is not a recoverable attempt",
-        "regeneration uses the pinned binding and never a refreshed current cut"
-      ]
-    },
-    {
-      "case_id": "crash_cases_governance_result_pinned_to_epoch0_state_persisted_crash_after_commit",
-      "name": "governance_result_pinned_to_epoch0_state_persisted__crash_after_commit",
-      "transition": "governance_result_pinned_to_epoch0_state_persisted",
-      "injection": "post_commit",
-      "expected_state": "epoch0_state_persisted",
-      "expected": "reuse_the_persisted_epoch0_material",
-      "invariants": [
-        "the device-secret-encrypted private state, the raw GroupInfo and ratchet tree bytes and refs, the frozen created_at and the exact unsigned Genesis core are all durable",
-        "no randomness is regenerated"
-      ]
-    },
-    {
-      "case_id": "crash_cases_epoch0_state_persisted_to_genesis_queued_crash_before_commit",
-      "name": "epoch0_state_persisted_to_genesis_queued__crash_before_commit",
-      "transition": "epoch0_state_persisted_to_genesis_queued",
-      "injection": "pre_commit",
-      "expected_state": "epoch0_state_persisted",
-      "expected": "discard_the_uncommitted_signature_and_sign_the_same_core_again",
-      "invariants": [
-        "a signature that was never committed together with a queue item is not an original",
-        "already uploaded public blobs are content-addressed and are re-verified rather than re-minted",
-        "no transaction state records bytes that no queue item can send"
-      ]
-    },
-    {
-      "case_id": "crash_cases_epoch0_state_persisted_to_genesis_queued_crash_after_commit",
-      "name": "epoch0_state_persisted_to_genesis_queued__crash_after_commit",
-      "transition": "epoch0_state_persisted_to_genesis_queued",
-      "injection": "post_commit",
-      "expected_state": "genesis_queued",
-      "expected": "resend_only_the_frozen_bytes",
-      "invariants": [
-        "the Event id, the exact signed bytes, the canonical bytes digest, the outbound_queue_item_id and the public blob refs are bound one-to-one in the same commit",
-        "re-signing, rebuilding MLS state and replacing the proof basis are refused"
-      ]
-    },
-    {
-      "case_id": "crash_cases_genesis_queued_to_genesis_accepted_crash_before_commit",
-      "name": "genesis_queued_to_genesis_accepted__crash_before_commit",
-      "transition": "genesis_queued_to_genesis_accepted",
-      "injection": "pre_commit",
-      "expected_state": "genesis_queued",
-      "expected": "query_the_exact_accepted_genesis_before_resending",
-      "invariants": [
-        "an HTTP 2xx, a duplicate code, an exhausted queue and a completed UI effect do not advance the transaction",
-        "a definite absent with a retryable last result continues the same queue item",
-        "an unknown result keeps the state unchanged"
-      ]
-    },
-    {
-      "case_id": "crash_cases_genesis_queued_to_genesis_accepted_crash_after_commit",
-      "name": "genesis_queued_to_genesis_accepted__crash_after_commit",
-      "transition": "genesis_queued_to_genesis_accepted",
-      "injection": "post_commit",
-      "expected_state": "genesis_accepted",
-      "expected": "resume_at_artifact_installation",
-      "invariants": [
-        "the accepted bytes are byte-identical to the bytes frozen at enqueue",
-        "the queue item stays completed-but-retained until artifacts converge"
-      ]
-    },
-    {
-      "case_id": "crash_cases_genesis_accepted_to_artifacts_converged_crash_before_commit",
-      "name": "genesis_accepted_to_artifacts_converged__crash_before_commit",
-      "transition": "genesis_accepted_to_artifacts_converged",
-      "injection": "pre_commit",
-      "expected_state": "genesis_accepted",
-      "expected": "retry_the_install_as_a_whole",
-      "invariants": [
-        "a partially persisted install never reports convergence",
-        "the send gate stays closed"
-      ]
-    },
-    {
-      "case_id": "crash_cases_genesis_accepted_to_artifacts_converged_crash_after_commit",
-      "name": "genesis_accepted_to_artifacts_converged__crash_after_commit",
-      "transition": "genesis_accepted_to_artifacts_converged",
-      "injection": "post_commit",
-      "expected_state": "artifacts_converged",
-      "expected": "resume_at_the_ready_publication",
-      "invariants": [
-        "the accepted artifact ref, the private-state binding, the public-material binding and the consistency results are durable",
-        "the record is still not write-ready"
-      ]
-    },
-    {
-      "case_id": "crash_cases_artifacts_converged_to_ready_crash_before_commit",
-      "name": "artifacts_converged_to_ready__crash_before_commit",
-      "transition": "artifacts_converged_to_ready",
-      "injection": "pre_commit",
-      "expected_state": "artifacts_converged",
-      "expected": "retry_the_ready_publication",
-      "invariants": [
-        "the send gate stays closed",
-        "no in-memory ready flag survives the reload"
-      ]
-    },
-    {
-      "case_id": "crash_cases_artifacts_converged_to_ready_crash_after_commit",
-      "name": "artifacts_converged_to_ready__crash_after_commit",
-      "transition": "artifacts_converged_to_ready",
+      "case_id": "genesis_staged_to_ready_post_commit",
+      "transition": "genesis_staged_to_ready",
       "injection": "post_commit",
       "expected_state": "ready",
-      "expected": "write_ready_and_send_gate_index_both_visible",
-      "invariants": [
-        "the ready state and the send-gate index were published in one durable commit",
-        "the minimal terminal receipt is readable after compaction"
-      ]
+      "expected": "Keep the verified checkpoint or a newer one. Enforce current send gate."
     },
     {
-      "case_id": "crash_cases_genesis_intent_persisted_to_superseded_crash_before_commit",
-      "name": "genesis_intent_persisted_to_superseded__crash_before_commit",
-      "transition": "genesis_intent_persisted_to_superseded",
+      "case_id": "genesis_staged_to_rejected_pre_commit",
+      "transition": "genesis_staged_to_rejected",
       "injection": "pre_commit",
-      "expected_state": "genesis_intent_persisted",
-      "expected": "repeat_exact_reads_without_assuming_absence",
-      "invariants": [
-        "the exact accepted scope-create and winning Genesis are independently authenticated",
-        "no absent result is synthesized and no epoch-zero material is generated",
-        "the winner is committed with the original immutable intent and can only be opened through Welcome, migration or recovery"
-      ]
+      "expected_state": "genesis_staged",
+      "expected": "Keep all recovery material. Replay only the exact signed bytes and key when authorized."
     },
     {
-      "case_id": "crash_cases_genesis_intent_persisted_to_superseded_crash_after_commit",
-      "name": "genesis_intent_persisted_to_superseded__crash_after_commit",
-      "transition": "genesis_intent_persisted_to_superseded",
-      "injection": "post_commit",
-      "expected_state": "superseded",
-      "expected": "retain_the_original_intent_and_terminal_winner",
-      "invariants": [
-        "the exact accepted scope-create and winning Genesis are independently authenticated",
-        "no absent result is synthesized and no epoch-zero material is generated",
-        "the winner is committed with the original immutable intent and can only be opened through Welcome, migration or recovery"
-      ]
-    },
-    {
-      "case_id": "crash_cases_genesis_intent_persisted_to_quarantined_crash_before_commit",
-      "name": "genesis_intent_persisted_to_quarantined__crash_before_commit",
-      "transition": "genesis_intent_persisted_to_quarantined",
-      "injection": "pre_commit",
-      "expected_state": "genesis_intent_persisted",
-      "expected": "revalidate_durable_source",
-      "invariants": [
-        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
-        "Read the last durable genesis_intent_persisted record, retain all evidence and revalidate the transition before any publication or garbage collection."
-      ]
-    },
-    {
-      "case_id": "crash_cases_genesis_intent_persisted_to_quarantined_crash_after_commit",
-      "name": "genesis_intent_persisted_to_quarantined__crash_after_commit",
-      "transition": "genesis_intent_persisted_to_quarantined",
-      "injection": "post_commit",
-      "expected_state": "quarantined",
-      "expected": "isolate_attempt",
-      "invariants": [
-        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
-        "Keep the attempt isolated. Never resume publication or erase diagnostic evidence on restart."
-      ]
-    },
-    {
-      "case_id": "crash_cases_realm_accepted_to_superseded_crash_before_commit",
-      "name": "realm_accepted_to_superseded__crash_before_commit",
-      "transition": "realm_accepted_to_superseded",
-      "injection": "pre_commit",
-      "expected_state": "realm_accepted",
-      "expected": "revalidate_durable_source",
-      "invariants": [
-        "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
-        "Read the last durable realm_accepted record, retain all evidence and revalidate the transition before any publication or garbage collection."
-      ]
-    },
-    {
-      "case_id": "crash_cases_realm_accepted_to_superseded_crash_after_commit",
-      "name": "realm_accepted_to_superseded__crash_after_commit",
-      "transition": "realm_accepted_to_superseded",
-      "injection": "post_commit",
-      "expected_state": "superseded",
-      "expected": "recover_winning_genesis",
-      "invariants": [
-        "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
-        "Recover the winner, never resubmit the loser. Erase losing secrets only after durable terminal diagnostics."
-      ]
-    },
-    {
-      "case_id": "crash_cases_realm_accepted_to_quarantined_crash_before_commit",
-      "name": "realm_accepted_to_quarantined__crash_before_commit",
-      "transition": "realm_accepted_to_quarantined",
-      "injection": "pre_commit",
-      "expected_state": "realm_accepted",
-      "expected": "revalidate_durable_source",
-      "invariants": [
-        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
-        "Read the last durable realm_accepted record, retain all evidence and revalidate the transition before any publication or garbage collection."
-      ]
-    },
-    {
-      "case_id": "crash_cases_realm_accepted_to_quarantined_crash_after_commit",
-      "name": "realm_accepted_to_quarantined__crash_after_commit",
-      "transition": "realm_accepted_to_quarantined",
-      "injection": "post_commit",
-      "expected_state": "quarantined",
-      "expected": "isolate_attempt",
-      "invariants": [
-        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
-        "Keep the attempt isolated. Never resume publication or erase diagnostic evidence on restart."
-      ]
-    },
-    {
-      "case_id": "crash_cases_governance_result_pinned_to_superseded_crash_before_commit",
-      "name": "governance_result_pinned_to_superseded__crash_before_commit",
-      "transition": "governance_result_pinned_to_superseded",
-      "injection": "pre_commit",
-      "expected_state": "governance_result_pinned",
-      "expected": "revalidate_durable_source",
-      "invariants": [
-        "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
-        "Read the last durable governance_result_pinned record, retain all evidence and revalidate the transition before any publication or garbage collection."
-      ]
-    },
-    {
-      "case_id": "crash_cases_governance_result_pinned_to_superseded_crash_after_commit",
-      "name": "governance_result_pinned_to_superseded__crash_after_commit",
-      "transition": "governance_result_pinned_to_superseded",
-      "injection": "post_commit",
-      "expected_state": "superseded",
-      "expected": "recover_winning_genesis",
-      "invariants": [
-        "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
-        "Recover the winner, never resubmit the loser. Erase losing secrets only after durable terminal diagnostics."
-      ]
-    },
-    {
-      "case_id": "crash_cases_governance_result_pinned_to_quarantined_crash_before_commit",
-      "name": "governance_result_pinned_to_quarantined__crash_before_commit",
-      "transition": "governance_result_pinned_to_quarantined",
-      "injection": "pre_commit",
-      "expected_state": "governance_result_pinned",
-      "expected": "revalidate_durable_source",
-      "invariants": [
-        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
-        "Read the last durable governance_result_pinned record, retain all evidence and revalidate the transition before any publication or garbage collection."
-      ]
-    },
-    {
-      "case_id": "crash_cases_governance_result_pinned_to_quarantined_crash_after_commit",
-      "name": "governance_result_pinned_to_quarantined__crash_after_commit",
-      "transition": "governance_result_pinned_to_quarantined",
-      "injection": "post_commit",
-      "expected_state": "quarantined",
-      "expected": "isolate_attempt",
-      "invariants": [
-        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
-        "Keep the attempt isolated. Never resume publication or erase diagnostic evidence on restart."
-      ]
-    },
-    {
-      "case_id": "crash_cases_epoch0_state_persisted_to_superseded_crash_before_commit",
-      "name": "epoch0_state_persisted_to_superseded__crash_before_commit",
-      "transition": "epoch0_state_persisted_to_superseded",
-      "injection": "pre_commit",
-      "expected_state": "epoch0_state_persisted",
-      "expected": "revalidate_durable_source",
-      "invariants": [
-        "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
-        "Read the last durable epoch0_state_persisted record, retain all evidence and revalidate the transition before any publication or garbage collection."
-      ]
-    },
-    {
-      "case_id": "crash_cases_epoch0_state_persisted_to_superseded_crash_after_commit",
-      "name": "epoch0_state_persisted_to_superseded__crash_after_commit",
-      "transition": "epoch0_state_persisted_to_superseded",
-      "injection": "post_commit",
-      "expected_state": "superseded",
-      "expected": "recover_winning_genesis",
-      "invariants": [
-        "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
-        "Recover the winner, never resubmit the loser. Erase losing secrets only after durable terminal diagnostics."
-      ]
-    },
-    {
-      "case_id": "crash_cases_epoch0_state_persisted_to_quarantined_crash_before_commit",
-      "name": "epoch0_state_persisted_to_quarantined__crash_before_commit",
-      "transition": "epoch0_state_persisted_to_quarantined",
-      "injection": "pre_commit",
-      "expected_state": "epoch0_state_persisted",
-      "expected": "revalidate_durable_source",
-      "invariants": [
-        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
-        "Read the last durable epoch0_state_persisted record, retain all evidence and revalidate the transition before any publication or garbage collection."
-      ]
-    },
-    {
-      "case_id": "crash_cases_epoch0_state_persisted_to_quarantined_crash_after_commit",
-      "name": "epoch0_state_persisted_to_quarantined__crash_after_commit",
-      "transition": "epoch0_state_persisted_to_quarantined",
-      "injection": "post_commit",
-      "expected_state": "quarantined",
-      "expected": "isolate_attempt",
-      "invariants": [
-        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
-        "Keep the attempt isolated. Never resume publication or erase diagnostic evidence on restart."
-      ]
-    },
-    {
-      "case_id": "crash_cases_genesis_queued_to_rejected_crash_before_commit",
-      "name": "genesis_queued_to_rejected__crash_before_commit",
-      "transition": "genesis_queued_to_rejected",
-      "injection": "pre_commit",
-      "expected_state": "genesis_queued",
-      "expected": "revalidate_durable_source",
-      "invariants": [
-        "Require a definitive terminal rejection for the exact queued Genesis. Atomically stop retries and persist its Event id, digest, reason, stage and last verified result.",
-        "Read the last durable genesis_queued record, retain all evidence and revalidate the transition before any publication or garbage collection."
-      ]
-    },
-    {
-      "case_id": "crash_cases_genesis_queued_to_rejected_crash_after_commit",
-      "name": "genesis_queued_to_rejected__crash_after_commit",
-      "transition": "genesis_queued_to_rejected",
+      "case_id": "genesis_staged_to_rejected_post_commit",
+      "transition": "genesis_staged_to_rejected",
       "injection": "post_commit",
       "expected_state": "rejected",
-      "expected": "retain_terminal_rejection",
-      "invariants": [
-        "Require a definitive terminal rejection for the exact queued Genesis. Atomically stop retries and persist its Event id, digest, reason, stage and last verified result.",
-        "Keep retries stopped. Preserve terminal diagnostics before erasing mismatched secrets. Timeout alone is not rejection."
-      ]
+      "expected": "Do not retry automatically."
     },
     {
-      "case_id": "crash_cases_genesis_queued_to_superseded_crash_before_commit",
-      "name": "genesis_queued_to_superseded__crash_before_commit",
-      "transition": "genesis_queued_to_superseded",
+      "case_id": "genesis_staged_to_superseded_pre_commit",
+      "transition": "genesis_staged_to_superseded",
       "injection": "pre_commit",
-      "expected_state": "genesis_queued",
-      "expected": "revalidate_durable_source",
-      "invariants": [
-        "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
-        "Read the last durable genesis_queued record, retain all evidence and revalidate the transition before any publication or garbage collection."
-      ]
+      "expected_state": "genesis_staged",
+      "expected": "Keep all recovery material. Replay only the exact signed bytes and key when authorized."
     },
     {
-      "case_id": "crash_cases_genesis_queued_to_superseded_crash_after_commit",
-      "name": "genesis_queued_to_superseded__crash_after_commit",
-      "transition": "genesis_queued_to_superseded",
+      "case_id": "genesis_staged_to_superseded_post_commit",
+      "transition": "genesis_staged_to_superseded",
       "injection": "post_commit",
       "expected_state": "superseded",
-      "expected": "recover_winning_genesis",
-      "invariants": [
-        "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
-        "Recover the winner, never resubmit the loser. Erase losing secrets only after durable terminal diagnostics."
-      ]
+      "expected": "Recover the verified winner. Never resend the losing submission."
     },
     {
-      "case_id": "crash_cases_genesis_queued_to_quarantined_crash_before_commit",
-      "name": "genesis_queued_to_quarantined__crash_before_commit",
-      "transition": "genesis_queued_to_quarantined",
+      "case_id": "genesis_staged_to_quarantined_pre_commit",
+      "transition": "genesis_staged_to_quarantined",
       "injection": "pre_commit",
-      "expected_state": "genesis_queued",
-      "expected": "revalidate_durable_source",
-      "invariants": [
-        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
-        "Read the last durable genesis_queued record, retain all evidence and revalidate the transition before any publication or garbage collection."
-      ]
+      "expected_state": "genesis_staged",
+      "expected": "Keep all recovery material. Replay only the exact signed bytes and key when authorized."
     },
     {
-      "case_id": "crash_cases_genesis_queued_to_quarantined_crash_after_commit",
-      "name": "genesis_queued_to_quarantined__crash_after_commit",
-      "transition": "genesis_queued_to_quarantined",
+      "case_id": "genesis_staged_to_quarantined_post_commit",
+      "transition": "genesis_staged_to_quarantined",
       "injection": "post_commit",
       "expected_state": "quarantined",
-      "expected": "isolate_attempt",
-      "invariants": [
-        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
-        "Keep the attempt isolated. Never resume publication or erase diagnostic evidence on restart."
-      ]
+      "expected": "Keep isolated. Never discard recovery material automatically."
     },
     {
-      "case_id": "crash_cases_genesis_accepted_to_quarantined_crash_before_commit",
-      "name": "genesis_accepted_to_quarantined__crash_before_commit",
-      "transition": "genesis_accepted_to_quarantined",
-      "injection": "pre_commit",
-      "expected_state": "genesis_accepted",
-      "expected": "revalidate_durable_source",
-      "invariants": [
-        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
-        "Read the last durable genesis_accepted record, retain all evidence and revalidate the transition before any publication or garbage collection."
-      ]
-    },
-    {
-      "case_id": "crash_cases_genesis_accepted_to_quarantined_crash_after_commit",
-      "name": "genesis_accepted_to_quarantined__crash_after_commit",
-      "transition": "genesis_accepted_to_quarantined",
-      "injection": "post_commit",
-      "expected_state": "quarantined",
-      "expected": "isolate_attempt",
-      "invariants": [
-        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
-        "Keep the attempt isolated. Never resume publication or erase diagnostic evidence on restart."
-      ]
-    },
-    {
-      "case_id": "crash_cases_artifacts_converged_to_quarantined_crash_before_commit",
-      "name": "artifacts_converged_to_quarantined__crash_before_commit",
-      "transition": "artifacts_converged_to_quarantined",
-      "injection": "pre_commit",
-      "expected_state": "artifacts_converged",
-      "expected": "revalidate_durable_source",
-      "invariants": [
-        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
-        "Read the last durable artifacts_converged record, retain all evidence and revalidate the transition before any publication or garbage collection."
-      ]
-    },
-    {
-      "case_id": "crash_cases_artifacts_converged_to_quarantined_crash_after_commit",
-      "name": "artifacts_converged_to_quarantined__crash_after_commit",
-      "transition": "artifacts_converged_to_quarantined",
-      "injection": "post_commit",
-      "expected_state": "quarantined",
-      "expected": "isolate_attempt",
-      "invariants": [
-        "On unverifiable or inconsistent durable evidence, atomically fence publication, persist the mismatch and quarantine the attempt without trusting its secrets.",
-        "Keep the attempt isolated. Never resume publication or erase diagnostic evidence on restart."
-      ]
-    },
-    {
-      "case_id": "crash_cases_rejected_to_realm_accepted_crash_before_commit",
-      "name": "rejected_to_realm_accepted__crash_before_commit",
-      "transition": "rejected_to_realm_accepted",
+      "case_id": "rejected_to_genesis_staged_pre_commit",
+      "transition": "rejected_to_genesis_staged",
       "injection": "pre_commit",
       "expected_state": "rejected",
-      "expected": "revalidate_durable_source",
-      "invariants": [
-        "Independently confirm the exact accepted Realm and absence of accepted Genesis. Atomically close the rejected generation and open its successor with the original frozen selector.",
-        "Read the last durable rejected record, retain all evidence and revalidate the transition before any publication or garbage collection."
-      ]
+      "expected": "Do not retry automatically."
     },
     {
-      "case_id": "crash_cases_rejected_to_realm_accepted_crash_after_commit",
-      "name": "rejected_to_realm_accepted__crash_after_commit",
-      "transition": "rejected_to_realm_accepted",
+      "case_id": "rejected_to_genesis_staged_post_commit",
+      "transition": "rejected_to_genesis_staged",
       "injection": "post_commit",
-      "expected_state": "realm_accepted",
-      "expected": "resume_inherited_selector",
-      "invariants": [
-        "Independently confirm the exact accepted Realm and absence of accepted Genesis. Atomically close the rejected generation and open its successor with the original frozen selector.",
-        "Resume only the successor. Retain the selector, discard rejected transient material after durable diagnostics and obtain fresh governance evidence."
-      ]
-    },
-    {
-      "case_id": "crash_cases_rejected_to_superseded_crash_before_commit",
-      "name": "rejected_to_superseded__crash_before_commit",
-      "transition": "rejected_to_superseded",
-      "injection": "pre_commit",
-      "expected_state": "rejected",
-      "expected": "revalidate_durable_source",
-      "invariants": [
-        "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
-        "Read the last durable rejected record, retain all evidence and revalidate the transition before any publication or garbage collection."
-      ]
-    },
-    {
-      "case_id": "crash_cases_rejected_to_superseded_crash_after_commit",
-      "name": "rejected_to_superseded__crash_after_commit",
-      "transition": "rejected_to_superseded",
-      "injection": "post_commit",
-      "expected_state": "superseded",
-      "expected": "recover_winning_genesis",
-      "invariants": [
-        "Independently authenticate the exact accepted scope-create and a different winning Genesis. Atomically store the winner and fence the losing queue and attempt.",
-        "Recover the winner, never resubmit the loser. Erase losing secrets only after durable terminal diagnostics."
-      ]
+      "expected_state": "genesis_staged",
+      "expected": "Keep all recovery material. Replay only the exact signed bytes and key when authorized."
     }
   ],
   "scenario_cases": [
     {
-      "case_id": "scenario_cases_selector_amendment_at_genesis_intent_persisted",
-      "name": "selector_amendment_at_genesis_intent_persisted",
-      "given": "the record is at genesis_intent_persisted with a committed proposed_group_genesis_binding, and the creator regenerates that binding before any governance-evidence read",
-      "action": "commit the replacement intent and run the recoverer after a reload",
-      "expected": "resume_from_the_replaced_closed_intent",
-      "invariants": [
-        "the whole closed intent including proposed_group_genesis_binding is replaced in one durable commit, never patched field by field",
-        "the already signed ak.realm.create unit stays valid because its closed payload carries no part of the binding",
-        "no second active record and no second attempt generation is created"
-      ]
+      "case_id": "lost_response",
+      "expected": "replay_identical_request_and_key"
     },
     {
-      "case_id": "scenario_cases_realm_create_response_loss",
-      "name": "realm_create_response_loss",
-      "given": "the record is at genesis_intent_persisted and the ak.realm.create response is dropped",
-      "action": "reload the client and run the recoverer",
-      "expected": "resolve_the_derived_create_event_id",
-      "invariants": [
-        "exactly one accepted ak.realm.create exists",
-        "an unknown result keeps the record at genesis_intent_persisted",
-        "the selector is never re-read from UI state or a default"
-      ]
+      "case_id": "revoked_after_timeout",
+      "expected": "pause_keep_staged"
     },
     {
-      "case_id": "scenario_cases_governance_evidence_response_loss",
-      "name": "governance_evidence_response_loss",
-      "given": "the record is at realm_accepted and an existing authority or authorized current read response is dropped",
-      "action": "reload the client and run the recoverer",
-      "expected": "repeat_existing_evidence_reads_with_the_same_durable_selector",
-      "invariants": [
-        "no MLS or HPKE random material is generated before verified evidence and the unchanged local binding are pinned",
-        "the durable selector is unchanged; a fresh transport nonce does not amend the local proposal or open a second intent"
-      ]
+      "case_id": "replay_after_epoch_advance",
+      "expected": "settle_preserve_newer_checkpoint"
     },
     {
-      "case_id": "scenario_cases_governance_evidence_unauthenticated",
-      "name": "governance_evidence_unauthenticated",
-      "given": "the record is at realm_accepted and the authority bundle or chain is not independently authenticated",
-      "action": "reload the client and attempt to pin governance evidence",
-      "expected": "remain_at_realm_accepted_without_random_material",
-      "invariants": [
-        "no local proposal is treated as a Station-signed outcome",
-        "no MLS material, upload, signature or queue item is created"
-      ]
+      "case_id": "authenticated_zero_write",
+      "expected": "reject_then_explicit_new_generation"
     },
     {
-      "case_id": "scenario_cases_genesis_absence_unproved",
-      "name": "genesis_absence_unproved",
-      "given": "the record is at realm_accepted and an incomplete current projection omits the MLS group or a read returns not_found",
-      "action": "reload the client and attempt to pin governance evidence",
-      "expected": "remain_at_realm_accepted_without_random_material",
-      "invariants": [
-        "only a verified complete authorized cut covering the exact scope proves Genesis absence",
-        "the missing projection row or HTTP status does not advance the state"
-      ]
+      "case_id": "different_winner",
+      "expected": "persist_superseded_before_erasure"
     },
     {
-      "case_id": "scenario_cases_creator_endpoint_unverified",
-      "name": "creator_endpoint_unverified",
-      "given": "the record is at realm_accepted and creator authorization names another Station, device or signer method",
-      "action": "reload the client and attempt to pin governance evidence",
-      "expected": "remain_at_realm_accepted_without_random_material",
-      "invariants": [
-        "the immutable complete owner ActorId, creator device and signer method remain unchanged",
-        "the mismatched endpoint cannot take over the record or create a second intent"
-      ]
+      "case_id": "matching_winner",
+      "expected": "verify_original_commit_before_ready"
     },
     {
-      "case_id": "scenario_cases_public_blob_partial_upload",
-      "name": "public_blob_partial_upload",
-      "given": "the epoch-0 recovery unit is durable and only one of the two public blobs was uploaded",
-      "action": "reload the client and run the recoverer",
-      "expected": "reupload_the_missing_blob_from_the_persisted_bytes",
-      "invariants": [
-        "the refs are recomputed from the persisted raw bytes and are unchanged",
-        "no epoch-0 randomness is regenerated",
-        "the Genesis is not signed until both blobs resolve"
-      ]
+      "case_id": "unknown_winner",
+      "expected": "keep_staged"
     },
     {
-      "case_id": "scenario_cases_sign_before_enqueue",
-      "name": "sign_before_enqueue",
-      "given": "the exact Genesis was signed and the process died before the atomic transaction-and-queue commit",
-      "action": "reload the client and run the recoverer",
-      "expected": "discard_the_uncommitted_signature_and_sign_the_same_core_again",
-      "invariants": [
-        "no queue item exists that the transaction cannot name",
-        "no transaction field names bytes that no queue item can send",
-        "the exact unsigned Genesis core is unchanged"
-      ]
+      "case_id": "checkpoint_without_receipt",
+      "expected": "resume_settlement_idempotently"
     },
     {
-      "case_id": "scenario_cases_enqueue_commit_then_response_loss",
-      "name": "enqueue_commit_then_response_loss",
-      "given": "the record is at genesis_queued and the submit response is lost",
-      "action": "run the outbound worker and the recoverer",
-      "expected": "query_the_exact_accepted_genesis_before_resending",
-      "invariants": [
-        "only the frozen bytes are ever resent",
-        "a duplicate code does not advance the transaction",
-        "the server ends with exactly one accepted Genesis"
-      ]
+      "case_id": "unsigned_success",
+      "expected": "keep_staged"
     },
     {
-      "case_id": "scenario_cases_accepted_then_local_confirmation_loss",
-      "name": "accepted_then_local_confirmation_loss",
-      "given": "the Station accepted the Genesis and the client crashed before committing genesis_accepted",
-      "action": "reload the client and run the recoverer",
-      "expected": "resolve_the_accepted_event_and_commit_genesis_accepted",
-      "invariants": [
-        "the accepted bytes equal the bytes frozen at enqueue",
-        "no second Genesis is authored",
-        "the send gate stays closed until artifacts converge"
-      ]
+      "case_id": "damaged_staged_ciphertext",
+      "expected": "quarantine"
     },
     {
-      "case_id": "scenario_cases_artifact_partial_persistence",
-      "name": "artifact_partial_persistence",
-      "given": "the accepted Event was installed but the private-state binding was not committed",
-      "action": "reload the client and run the recoverer",
-      "expected": "retry_the_install_as_a_whole",
-      "invariants": [
-        "the record stays at genesis_accepted",
-        "no partially ready scope is exposed"
-      ]
-    },
-    {
-      "case_id": "scenario_cases_another_genesis_wins",
-      "name": "another_genesis_wins",
-      "given": "the record is at genesis_queued and an exact query finds a different accepted Genesis for the scope",
-      "action": "run the recoverer",
-      "expected": "superseded",
-      "invariants": [
-        "the winner Event id and its immutable binding are recorded",
-        "the loser queue item is stopped and removed",
-        "the local private state is never matched to the winner and never becomes ready",
-        "the scope proceeds only through Welcome, device migration or recovery"
-      ]
-    },
-    {
-      "case_id": "scenario_cases_terminal_reject",
-      "name": "terminal_reject",
-      "given": "the exact signed Genesis receives a definite terminal rejection",
-      "action": "run the recoverer, then open a new attempt generation",
-      "expected": "rejected_then_new_attempt_generation_under_the_same_logical_key",
-      "invariants": [
-        "the rejected Event id and digest, the original reason code, the rejection stage and the last verified accepted-or-absent result are durable",
-        "queue retry stops",
-        "a new attempt opens only after an exact query again confirms that no accepted Genesis exists",
-        "the new attempt inherits the selector from the original durable intent",
-        "the tombstone recording a terminal attempt for this logical key survives erasure"
-      ]
-    },
-    {
-      "case_id": "scenario_cases_local_corruption",
-      "name": "local_corruption",
-      "given": "the record, the queue item, the private state, the public refs, the signed bytes and the accepted result disagree without a single explanation",
-      "action": "run the recoverer",
-      "expected": "quarantined",
-      "invariants": [
-        "the logical key, the last state, the failed invariant, the Event id and digest, the outbound_queue_item_id, any known winner, the reason code and the detection time are retained",
-        "automatic authoring, queue retry and the send gate all stop",
-        "clearing a flag and starting over is refused",
-        "original recovery material is not erased automatically"
-      ]
-    },
-    {
-      "case_id": "scenario_cases_selector_amendment_after_realm_accepted",
-      "name": "selector_amendment_after_realm_accepted",
-      "given": "the record has reached realm_accepted and the creator asks for a different proposed_group_genesis_binding",
-      "action": "attempt to replace the closed creation intent",
-      "expected": "fail_closed",
-      "invariants": [
-        "the durable intent is unchanged and no partial field is written",
-        "the only legal continuations are finishing this attempt or reaching a terminal state and opening a new attempt generation",
-        "a new attempt generation inherits the selector from the original durable intent and never re-reads it from UI state, a default, a Realm profile or a facet"
-      ]
-    },
-    {
-      "case_id": "scenario_cases_winner_before_realm_acceptance_checkpoint",
-      "name": "winner_before_realm_acceptance_checkpoint",
-      "given": "the local record is genesis_intent_persisted, scope-create was accepted before a crash, and another endpoint accepted Genesis before reload",
-      "action": "independently resolve the exact original create and the accepted Genesis at one complete current cut",
-      "expected": "superseded",
-      "invariants": [
-        "the original closed intent, exact accepted create and covering Commit, winning Event and immutable binding are durable together",
-        "realm_accepted is never synthesized because no verified absence exists",
-        "no loser private unit, signature or queue item is generated",
-        "unavailable or invalid winner evidence preserves the original intent and closed send gate"
-      ]
+      "case_id": "head_conflict",
+      "expected": "freeze_fork"
     }
   ],
   "timestamp_gate_cases": [

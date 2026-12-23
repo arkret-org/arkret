@@ -42,6 +42,12 @@ Realm 与每个 Sidecar 分别拥有独立 commit stream。当前结果响应携
 
 ## 2. 领域 selector 与 revision
 
+`mls_group` 精确选择器只接受普通协作群或双人会话的 Realm scope_ref。self 外层必须是同 Realm stream，peer 外层 realm_id 必须相等。
+Call、控制域和创世 scope 不合法，私人 Sidecar 不经该路径或 peer 转发。G 与跨站交付的 H 必须在同一权威切面核当前成员读取权；
+未知、未授权、已离群或混入私人 Realm 统一返回 404 not_found。完整切面证明从未激活才返回 never_written，存在时返回 present 和
+完整 current_mls_group（含创世 EventId、当前 epoch 及密钥访问版本），两者均携 governance_generation 和 effective_stream_head。
+交接未决或切面不可用为 revision_unavailable。单键读取无需访问 readable_floor 前的原件，不能替代创世回执或私钥恢复。
+
 每条结果是一个 closed typed object，包含领域 `selector`、`revision` 与完整领域值。v1 登记的 selector kind 为：
 
 - `realm_actor_identity`、`realm_actor_control`、`realm_actor_manager`、`realm_actor_status`、`realm_actor_device_generation`、`realm_actor_device_authorization`、`realm_actor_device_revocation_proposals`、`realm_actor_profile`、`realm_actor_recovery`：按完整 realm ActorId 和族内 selector 选择私有 current；只通过 Realm actor exact material 披露，不能使用普通成员基线或通用 current 读取。

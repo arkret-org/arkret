@@ -215,9 +215,8 @@
     },
     "device_key_view": {
       "type": "object",
-      "description": "Per-(account_id, device_id) entry in keys_query_response_body, the client-facing self surface. account_id and device_id are the device_keys entry and map keys, not row fields. The row is the restricted typed result the client's own authenticated Station produces after it verified the origin Station's endpoint_liveness_attestation and the user authorization path, so it carries the verified projection and the signer_evidence_id the client actually uses, and never the origin proof or its verification wrapper. A device whose generation is fenced, or which is revoked, is not degraded into a partial row -- it is omitted from device_keys or reported through the non-enumerating failures shape, so an incomplete row can never be mistaken for a usable one.",
+      "description": "Verified self projection. Local rows omit signer_evidence_id and require no signature or evidence write. Remote rows require the exact origin signer_evidence_id after portable proof verification.",
       "required": [
-        "signer_evidence_id",
         "trust_algorithms",
         "device_projection",
         "endpoint_bundle_id"
@@ -395,7 +394,10 @@
       "additionalProperties": false
     },
     "backup_kind": {
-      "$ref": "./key-backup-active-series.schema.json#/$defs/backup_kind"
+      "enum": [
+        "secret_storage",
+        "content_epoch_root_deposit"
+      ]
     },
     "backup_metadata": {
       "type": "object",
@@ -576,50 +578,6 @@
             }
           },
           "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "kind",
-            "reservation"
-          ],
-          "properties": {
-            "kind": {
-              "const": "mls_join_reservation"
-            },
-            "reservation": {
-              "$ref": "./keypackage-operations.schema.json#/$defs/mls_join_reservation",
-              "properties": {
-                "target": {
-                  "properties": {
-                    "actor_id": {
-                      "$ref": "./common-ids.schema.json#/$defs/actor_id",
-                      "required": [
-                        "account_id"
-                      ]
-                    },
-                    "endpoint": {
-                      "$ref": "./common-ids.schema.json#/$defs/endpoint_id/oneOf/0"
-                    }
-                  }
-                },
-                "committer": {
-                  "properties": {
-                    "actor_id": {
-                      "$ref": "./common-ids.schema.json#/$defs/actor_id",
-                      "required": [
-                        "account_id"
-                      ]
-                    },
-                    "endpoint": {
-                      "$ref": "./common-ids.schema.json#/$defs/endpoint_id/oneOf/0"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "additionalProperties": false
         }
       ]
     },
@@ -767,45 +725,6 @@
               ]
             }
           }
-        },
-        {
-          "if": {
-            "properties": {
-              "relationship_basis": {
-                "properties": {
-                  "kind": {
-                    "const": "mls_join_reservation"
-                  }
-                },
-                "required": [
-                  "kind"
-                ]
-              }
-            }
-          },
-          "then": {
-            "required": [
-              "requester_account_id"
-            ],
-            "properties": {
-              "purpose": {
-                "const": "mls_group_admission"
-              },
-              "device_key_selectors": {
-                "minItems": 1,
-                "maxItems": 1,
-                "items": {
-                  "properties": {
-                    "device_ids": {
-                      "minItems": 1,
-                      "maxItems": 1,
-                      "$ref": "#/$defs/query_account_device_selectors/items/properties/device_ids"
-                    }
-                  }
-                }
-              }
-            }
-          }
         }
       ]
     },
@@ -841,9 +760,6 @@
             "$ref": "#/$defs/query_failure"
           }
         },
-        "reservation_check": {
-          "$ref": "#/$defs/mls_join_device_check"
-        },
         "endpoint_auth_bundles": {
           "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary"
         }
@@ -872,32 +788,7 @@
         }
       ],
       "x-arkret-name-role": "response_body",
-      "dependentSchemas": {
-        "reservation_check": {
-          "required": [
-            "requester_account_id"
-          ],
-          "properties": {
-            "device_keys": {
-              "maxItems": 0
-            }
-          },
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "device_generations"
-                ]
-              },
-              {
-                "required": [
-                  "failures"
-                ]
-              }
-            ]
-          }
-        }
-      }
+      "dependentSchemas": {}
     },
     "keys_backups_replace_response_body": {
       "oneOf": [
@@ -924,7 +815,8 @@
             }
           },
           "additionalProperties": false,
-          "x-arkret-name-role": "response_body"
+          "x-arkret-name-role": "response_body",
+          "description": "Account PUT returns the durable winner backup_id and ciphertext_digest. A duplicate content_epoch_root_deposit uses the stored packet for the same actor, effective scope, recovery policy, root reference and recipient key reference."
         },
         {
           "type": "object",
@@ -2979,37 +2871,6 @@
       "additionalProperties": false,
       "x-arkret-name-role": "response_body",
       "description": "Original owner-only Sidecar deposit unlock. Verify the original envelope with its frozen signer at first PUT. Human rewrapped replacements use the ordinary Account branch."
-    },
-    "mls_join_device_check": {
-      "description": "Time checks: ak.time_tolerance.mls_join_check.v1.",
-      "type": "object",
-      "required": [
-        "issuer_station_id",
-        "request_digest",
-        "checked_at",
-        "public_key_base64url",
-        "signature"
-      ],
-      "properties": {
-        "issuer_station_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
-        },
-        "request_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-        },
-        "checked_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
-        },
-        "public_key_base64url": {
-          "$ref": "./keypackage-operations.schema.json#/$defs/signature_key",
-          "x-arkret-member-role": "binary_encoding"
-        },
-        "signature": {
-          "$ref": "./keypackage-operations.schema.json#/$defs/signature"
-        }
-      },
-      "additionalProperties": false,
-      "x-arkret-signature-domain": "ak.mls_join_device_check.v1"
     },
     "deposit_signer_key": {
       "type": "object",

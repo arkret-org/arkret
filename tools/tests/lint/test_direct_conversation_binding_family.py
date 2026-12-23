@@ -18,24 +18,12 @@ class DirectConversationBindingFamilyTest(unittest.TestCase):
         self.c = load("registry/contract-registry.json")
         self.o = load("schemas/consent-operations.schema.json")
         self.t = load("schemas/current-state.schema.json")
-        self.bound = next(row for row in self.c["event_kind_registry"]["event_kinds"]
-                          if row["event_kind"] == "ak.direct_conversation.bound")
 
     def errors(self):
         return contract_errors(self.c, self.o, self.t)
 
     def test_contract(self):
         self.assertEqual(self.errors(), [])
-
-    def test_tagged_set_rejected(self):
-        self.bound["state_writes"][0]["state_projection"] = {
-            "kind": "keyed_set_add", "tag": {"dot": True}, "value": {"field": "payload"}}
-        self.assertTrue(self.errors())
-
-    def test_changing_source_ref_rejected(self):
-        self.bound["state_writes"][0]["state_projection"]["value_projection"]["members"][0] = {
-            "name": "binding_event_id", "field": "payload.initial_exact_pair_group_state_event_id"}
-        self.assertTrue(self.errors())
 
     def test_endorsement_array_rejected(self):
         self.t["$defs"]["direct_conversation_binding_value"]["required"] = ["endorsements"]
@@ -44,14 +32,6 @@ class DirectConversationBindingFamilyTest(unittest.TestCase):
     def test_replacement_guard_cannot_be_weakened(self):
         self.c["event_kind_registry"]["direct_conversation_binding_contract"]["replacement_allowed"] = True
         self.assertTrue(self.errors())
-
-    def test_pair_selector_and_closed_payload(self):
-        self.assertEqual(self.bound["state_writes"][0]["state_selector"],
-                         {"kind": "composite", "components": ["payload.pair_key"]})
-        self.assertNotIn("direct_conversation_binding_endorsement_entry", self.t["$defs"])
-        props = load("schemas/event-payload.schema.json")["$defs"]["direct_conversation_bound_payload"]["properties"]
-        for name in ["binding_digest", "binding_state", "supersedes_binding_ref"]:
-            self.assertNotIn(name, props)
 
     def test_scope_filtered_edit_rejected(self):
         self.o["$defs"]["consent_current_read_request_body"]["properties"]["consent_scope"] = {}

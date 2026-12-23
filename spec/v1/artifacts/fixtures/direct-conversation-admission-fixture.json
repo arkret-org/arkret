@@ -13,7 +13,7 @@
       "producer_path_id": "ak.direct_conversation.admission.binding_integrity.v1",
       "positive": {
         "case_id": "binding_exact_accepts",
-        "event_kind": "ak.direct_conversation.bound",
+        "event_kind": "ak.mls.commit",
         "all_binding_fields_match_accepted_facts": true,
         "expected_gate": "pass"
       },

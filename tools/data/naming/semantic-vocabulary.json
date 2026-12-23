@@ -17,6 +17,7 @@
     "audio_enabled",
     "audio_muted",
     "audit_locked",
+    "claim_confirmed_agent_keypackages",
     "collapsed",
     "complete",
     "complete_for_authorized_streams",
@@ -221,7 +222,6 @@
     "attach": "base",
     "authorize": "base",
     "begin": "base",
-    "bound": "past_participle",
     "bridge_error": "not_applicable",
     "cancel": "base",
     "change": "base",
@@ -932,6 +932,7 @@
       "event-payload.schema.json#/$defs/realm_policy_bundle_payload/properties/policy_revision",
       "key-backup.schema.json#/properties/recovery_policy_ref/properties/policy_revision",
       "mimi-interop.schema.json#/$defs/room_binding/properties/payload/properties/policy_revision",
+      "principal-operations.schema.json#/$defs/pcr_genesis_unit/properties/events/prefixItems/2/allOf/1/properties/payload/properties/value/properties/policy_revision",
       "recovery-policy.schema.json#/$defs/recovery_policy_ref/properties/policy_revision",
       "recovery-policy.schema.json#/$defs/recovery_policy_summary/properties/policy_revision",
       "recovery-policy.schema.json#/properties/policy_revision",
@@ -1169,9 +1170,13 @@
       "signal-message-stream.schema.json#/$defs/keyframe/allOf/1/properties/sequence"
     ],
     "series_sequence": [
+      "key-backup-plaintext.schema.json#/allOf/2/then/properties/series_sequence",
       "key-backup-plaintext.schema.json#/properties/series_sequence",
+      "key-backup.schema.json#/$defs/upload/allOf/12/then/properties/series_sequence",
+      "key-backup.schema.json#/$defs/upload/allOf/13/then/properties/series_sequence",
       "key-backup.schema.json#/$defs/upload/properties/series_sequence",
       "key-backup.schema.json#/allOf/1/if/properties/series_sequence",
+      "key-backup.schema.json#/allOf/13/then/properties/series_sequence",
       "key-backup.schema.json#/allOf/2/if/properties/series_sequence",
       "key-backup.schema.json#/properties/series_sequence",
       "keys-operations.schema.json#/$defs/backup_metadata/properties/series_sequence",
@@ -1443,6 +1448,7 @@
       "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/5/if/properties/current_state/properties/value",
       "exact-current-state-read.schema.json#/$defs/exact_current_state_present/allOf/0/then/allOf/5/then/properties/current_state/properties/value",
       "patch.schema.json#/additionalProperties/oneOf/1/properties/value",
+      "principal-operations.schema.json#/$defs/pcr_genesis_unit/properties/events/prefixItems/2/allOf/1/properties/payload/properties/value",
       "push-rules.schema.json#/$defs/push_rule/properties/conditions/items/oneOf/4/properties/pattern/properties/value",
       "query.schema.json#/$defs/field_filter/properties/value",
       "recovery-policy.schema.json#/$defs/recovery_policy_set_payload/properties/value"
@@ -1483,6 +1489,11 @@
     ],
     "writable": [
       "signal-stream-frame.schema.json#/$defs/sidecar_signal_sender/oneOf/0/properties/writable"
+    ],
+    "claim_confirmed_agent_keypackages": [
+      "principal-operations.schema.json#/$defs/sidecar_ensure_request_body/allOf/0/if/properties/claim_confirmed_agent_keypackages",
+      "principal-operations.schema.json#/$defs/sidecar_ensure_request_body/oneOf/1/anyOf/4/properties/claim_confirmed_agent_keypackages",
+      "principal-operations.schema.json#/$defs/sidecar_ensure_request_body/properties/claim_confirmed_agent_keypackages"
     ]
   }
 }

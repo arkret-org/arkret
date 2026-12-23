@@ -526,7 +526,7 @@
     "Event carries no chain predecessor or authority-commit proof. Only StreamCommit carries previous_commit_id, and only within the same stream.",
     "Reducers derive typed current state by replaying committed Events in stream position order. Account-private material is outside shared authority-commit streams.",
     "wire_scope=durable_event does NOT imply reducer_input=true. A durable Event is one whose exact bytes a StreamCommit can cover; reducer_input=true additionally asserts that replaying this Realm's committed Events suffices to derive the typed current state the kind writes. A kind whose real durable effect is holder-Station private service state -- keyed on material that never enters the Event stream, or on a counterpart mirror that zh/identity/contact-and-direct-conversation.md section 3 forbids from advancing a reducer -- MUST carry reducer_input=false and MUST name the canonical service_contracts row that spells out its branches, durable effect, unique key, prior-state CAS, exact retry and zero-side-effect rejection. Withdrawing Realm typed-result dispatch never withdraws the kind's admission, signature, commit evidence or private transactional effect: the five ak.contact.* kinds are the worked example (ak.contact.admission.v1). Setting reducer_input=false without registering where the effect actually lands is the defect this rule exists to prevent.",
-    "state_writes[] is the machine contract for which typed current state one Event kind writes, in what order, and under which closed condition; zh/models/realm-and-space.md section 2.5.1 and zh/authz/capabilities.md section 10 read it as the source of truth, and tools/artifact_lint:result_write_contracts validates every declared row: a declared value_projection member MUST be declared by that row's value_schema_ref, and a whole-value set MUST write every member that schema requires. COVERAGE IS PARTIAL AND THIS IS A KNOWN GAP: 111 of the 119 reducer_input kinds declare it; the remaining 8 have an explicit durable-fact or authority-commit effect classification and intentionally no current-state row. The declaring kinds are deliberately not enumerated here: event_kinds[] already is that list, and tools/artifact_lint:result_write_coverage_note recomputes both counts from the rows. Normative prose MUST NOT cite state_writes[] for a kind that does not declare it. The converse obligation binds a declaring kind: its rows MUST enumerate EVERY current state its accepted admission writes on the shared face; atomic multi-family writes land all rows in one batch or none.",
+    "state_writes[] is the machine contract for which typed current state one Event kind writes, in what order, and under which closed condition; zh/models/realm-and-space.md section 2.5.1 and zh/authz/capabilities.md section 10 read it as the source of truth, and tools/artifact_lint:result_write_contracts validates every declared row: a declared value_projection member MUST be declared by that row's value_schema_ref, and a whole-value set MUST write every member that schema requires. COVERAGE IS PARTIAL AND THIS IS A KNOWN GAP: 110 of the 118 reducer_input kinds declare it; the remaining 8 have an explicit durable-fact or authority-commit effect classification and intentionally no current-state row. The declaring kinds are deliberately not enumerated here: event_kinds[] already is that list, and tools/artifact_lint:result_write_coverage_note recomputes both counts from the rows. Normative prose MUST NOT cite state_writes[] for a kind that does not declare it. The converse obligation binds a declaring kind: its rows MUST enumerate EVERY current state its accepted admission writes on the shared face; atomic multi-family writes land all rows in one batch or none.",
     "Every active persistent kind (durable_event or actor_private_event) MUST carry one closed effect_ownership object. A typed_state_writer owns non-empty state_writes[] and no second owner; a private_service_effect names an active service_contracts row whose branches cover that exact actor-private Event kind; a durable_fact_no_current_projection names its normative definition and carries no current-state write; an authority_commit_effect names the structured authority-commit service contract and MUST NOT introduce a second governance counter. Unknown classifications, unresolved definitions, orphan service branches, shared/private mixing, malformed authority contracts or any classification that contradicts reducer_input/state_writes[] fail tools/artifact_lint:effect_ownership.",
     "transition_contracts declares the lifecycle axis of a current state family: its closed state set, its entry idiom (exactly one of initial_state / initial_states / template), its terminal states and its allowed (from, to) edges. tools/artifact_lint:fsm_reachability reads it together with every transition state_projection and requires that each declared state be reachable from the entry set, that each allowed edge have a write that can perform it, that no const edge leave the table and that no terminal state carry an outgoing edge. A family that declares a machine MUST NOT be written by any non-transition projection: a set installs a state without passing the table, which would make allowed_transitions documentation rather than a rule. Between the authority-commit clean break and 2026-09-18 this block did not exist while the gate still read it under the removed cell_* names, so check reported success over two normative chapters (zh/models/realm-and-space.md, zh/models/strand-and-message.md) that name transition_contracts as the source of truth for object lifecycle transitions; an absent or empty block is now a failure. Those object families are themselves still unregistered, so their archive / restore lifecycle has no machine contract yet -- that is a coverage gap, not a licence to read the prose as satisfied.",
     "Dot-bearing keyed sets serialize by the tuple (complete event_id in unsigned UTF-8 byte order, numeric write_index). write_index is canonical decimal without leading zeros. Duplicate dots or one dot with conflicting values are rejected, never silently folded. This ordering is not authority or causal ordering.",
@@ -1748,7 +1748,7 @@
               ]
             }
           },
-          "notes": "crypto-media/call-state.md section 4.3: atomically derive complete effective entries from the frozen accepted prestate and this accepted delta; attach its canonical write dot and actual original StreamCommit as last_source. Retain original effective join/removal provenance and original verified participant issuer key where required. Leave/restore advance the whole-axis revision even when entries becomes empty. No append-only assertion set, producer-provided source/key, partial result or new state model.",
+          "notes": "A self leave with end_if_empty true also terminates the Call in this Commit exactly when the locked resulting roster is empty.",
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/call_roster_value"
         }
       ],
@@ -2417,51 +2417,6 @@
           "admission": "self_authored_proof"
         }
       ]
-    },
-    {
-      "event_kind": "ak.direct_conversation.bound",
-      "category": "contact",
-      "status": "active",
-      "verb_form": "past_participle",
-      "verb_form_rationale": "Binding fact announcement: the binding is established by the four-Event founding unit, and this Event records that the binding already holds.",
-      "wire_scope": "durable_event",
-      "reducer_input": true,
-      "admission": "self_authored_proof",
-      "payload": "One immutable participant-signed confirmation of the founding coordinates and durable first exact-pair MLS completion. A different Event cannot add another confirmation.",
-      "payload_schema_ref": "schemas/event-payload.schema.json#/$defs/direct_conversation_bound_payload",
-      "id_source": "not_an_object_id",
-      "state_writes": [
-        {
-          "state_family": "direct_conversation_binding",
-          "state_selector": {
-            "kind": "composite",
-            "components": [
-              "payload.pair_key"
-            ]
-          },
-          "state_projection": {
-            "kind": "set",
-            "value_projection": {
-              "kind": "object",
-              "members": [
-                {
-                  "name": "binding_event_id",
-                  "envelope_field": "event_id"
-                },
-                {
-                  "name": "binding",
-                  "field": "payload"
-                }
-              ]
-            }
-          },
-          "value_schema_ref": "schemas/current-state.schema.json#/$defs/direct_conversation_binding_value",
-          "notes": "Write once while this Realm/pair current is never written. Under the same acceptance lock, validate original founding unit, exact pair, initial group state, surviving leaf Add/Welcome durable provenance and current gates, then store the signed Event reference and payload. Exact Event retry returns its original Commit. A different Event, including a valid concurrent equivalent, fails duplicate_conflict with zero writes; refresh resolver for the original unique ref. Current and bootstrap exit never reset on Contact withdrawal, leaf removal, restart or handoff. No endorsement set, dot, representative selection or semantic binding digest."
-        }
-      ],
-      "effect_ownership": {
-        "kind": "typed_state_writer"
-      }
     },
     {
       "event_kind": "ak.identity.accountability_grant",
@@ -3326,6 +3281,39 @@
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/mls_group_value",
           "notes": "Current winning Commit updates epoch, coverage and its exact public tree; immutable genesis/ciphersuite and current key-access revision remain retained. Recovery-only External Commit obeys content_encryption_contract."
+        },
+        {
+          "state_family": "direct_conversation_binding",
+          "state_selector": {
+            "kind": "composite",
+            "components": [
+              {
+                "kind": "derivation",
+                "derivation": "direct_founding_pair_key"
+              }
+            ]
+          },
+          "condition": {
+            "kind": "first_authorized_direct_pair_commit"
+          },
+          "state_projection": {
+            "kind": "set",
+            "value_projection": {
+              "kind": "object",
+              "members": [
+                {
+                  "name": "binding_event_id",
+                  "envelope_field": "event_id"
+                },
+                {
+                  "name": "binding",
+                  "derivation": "direct_conversation_binding_facts"
+                }
+              ]
+            }
+          },
+          "value_schema_ref": "schemas/current-state.schema.json#/$defs/direct_conversation_binding_value",
+          "notes": "Only for the first winning Commit establishing the exact authorized founding pair. Derive pair_key and immutable facts from the original accepted founding unit and this Event; see contact-and-direct-conversation section 8.3."
         }
       ],
       "id_source": "not_an_object_id",
@@ -8019,6 +8007,44 @@
           },
           "value_schema_ref": "schemas/current-state.schema.json#/$defs/calendar_schedule_source_value",
           "notes": "models/calendar-event.md section 6: every Strand writer atomically refreshes the paired Strand revision. Only eligible signed Calendar/metadata ancestor intent replaces source; title-only, tracks and lifecycle preserve it. Whole encrypted_metadata replacement is eligible; metadata_context is the original actual signer/kind and exact envelope digest, not a cropped producer signature. Source may precede readable floor under current scope authorization; unrelated historical Event fields are not disclosed."
+        },
+        {
+          "state_family": "strand_position",
+          "state_selector": {
+            "kind": "typed_pair",
+            "components": [
+              {
+                "kind": "id:space",
+                "field": "payload.initial_placement.board_space_id"
+              },
+              {
+                "kind": "id:strand",
+                "field": "event_id"
+              }
+            ]
+          },
+          "state_projection": {
+            "kind": "set",
+            "value_projection": {
+              "kind": "object",
+              "members": [
+                {
+                  "name": "list_space_id",
+                  "field": "payload.initial_placement.target_space_id"
+                },
+                {
+                  "name": "rank",
+                  "field": "payload.initial_placement.rank"
+                }
+              ]
+            }
+          },
+          "value_schema_ref": "schemas/current-state.schema.json#/$defs/strand_position_value",
+          "notes": "The Strand ID is derived from this create Event. Apply first-placement authorization and WIP checks atomically.",
+          "condition": {
+            "kind": "field_present",
+            "field": "payload.initial_placement"
+          }
         }
       ],
       "id_source": "event_derived",
@@ -9366,26 +9392,25 @@
   },
   "direct_conversation_binding_contract": {
     "normative_source": "zh/identity/contact-and-direct-conversation.md#83-binding-与日常-authority",
-    "event_kind": "ak.direct_conversation.bound",
+    "event_kind": "ak.mls.commit",
     "state_family": "direct_conversation_binding",
     "namespace": "verified_unique_direct_conversation_realm",
     "selector": [
-      "payload.pair_key"
+      "founding_unit.pair_key"
     ],
     "first_write_predicate": "never_written",
-    "source_ref": "enclosing_bound_event_id",
+    "source_ref": "first_exact_pair_commit_event_id",
     "source_commit": "original_covering_stream_commit",
     "replacement_allowed": false,
     "exact_event_retry": "original_accepted_event_and_commit_zero_write",
-    "different_event_after_first_confirmation": "duplicate_conflict_zero_write_resolve_original_ref",
     "required_facts": [
       "original_accepted_founding_unit_and_coordinates",
       "original_initial_exact_pair_group_state",
       "current_authorized_pair",
-      "surviving_leaf_fresh_add_and_durable_welcome_provenance",
+      "winning_add_with_welcome",
       "current_contact_or_owned_agent_device_key_access_gates"
     ],
-    "bootstrap_exit": "permanent_after_first_accepted_confirmation",
+    "bootstrap_exit": "permanent_on_first_exact_pair_commit",
     "consumers": [
       "message",
       "signal",
@@ -10062,35 +10087,6 @@
             "authorization_policy_id": "ak.pcr_exposure_policy.relationship_or_shared_context.v1",
             "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.single_valued_failure.v1"
           },
-          {
-            "carrier": "exact_event",
-            "surface": "operation",
-            "operation_id": "ak.peer.events.command.submit.v1",
-            "direction": "request",
-            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/peer_submit_request_body",
-            "json_pointers": [
-              "/$defs/peer_submit_request_body/properties/event_submission"
-            ],
-            "authorization_policy_id": "ak.pcr_exposure_policy.current_pcr_native_forward.v1",
-            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-          },
-          {
-            "carrier": "derived_field",
-            "surface": "operation",
-            "operation_id": "ak.peer.realm_authority.command.handoff.v1",
-            "direction": "request",
-            "schema_ref": "schemas/authority-commit-operations.schema.json#/$defs/realm_authority_handoff_request_body",
-            "json_pointers": [
-              "/$defs/realm_authority_handoff_request_body/properties/snapshot"
-            ],
-            "authorization_policy_id": "ak.pcr_exposure_policy.planned_handoff_participant.v1",
-            "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.indistinguishable_not_found.v1"
-          }
-        ]
-      },
-      {
-        "event_kind": "ak.direct_conversation.bound",
-        "exposures": [
           {
             "carrier": "exact_event",
             "surface": "operation",
@@ -10867,7 +10863,6 @@
         "ak.contact.scope.update",
         "ak.contact.tombstone",
         "ak.device.push_route",
-        "ak.direct_conversation.bound",
         "ak.identity.accountability_grant",
         "ak.mimi.room_binding",
         "ak.moderation.decision",

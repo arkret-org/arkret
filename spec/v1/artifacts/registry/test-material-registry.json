@@ -680,9 +680,11 @@
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/artifacts/fixtures/content-backup-source-fixture.json",
+        "spec/v1/artifacts/fixtures/crypto-signature-fixture.json",
         "spec/v1/artifacts/fixtures/event-acceptance-fixture.json",
         "spec/v1/artifacts/fixtures/message-poll-reducer-fixture.json",
-        "spec/v1/artifacts/fixtures/pcr-genesis-fixture.json"
+        "spec/v1/artifacts/fixtures/pcr-genesis-fixture.json",
+        "spec/v1/artifacts/fixtures/published-did-registration-fixture.json"
       ]
     },
     {
@@ -1086,13 +1088,6 @@
       ]
     },
     {
-      "value": "did:webvh:z6mkfixturepsexample:source.example#service",
-      "role": "deployment_like_example",
-      "sources": [
-        "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json"
-      ]
-    },
-    {
       "value": "did:webvh:z6mkfixturepushgateway:push.example#key-1",
       "role": "deployment_like_example",
       "sources": [
@@ -1208,13 +1203,6 @@
       "sources": [
         "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json",
         "spec/v1/artifacts/fixtures/realm-invite-link-proof-kat-fixture.json"
-      ]
-    },
-    {
-      "value": "did:webvh:z6mkkatordinary:target.example#ak:device:01904100-0000-7000-8000-00000000aa12",
-      "role": "deployment_like_example",
-      "sources": [
-        "spec/v1/artifacts/fixtures/mls-roster-authority-fixture.json"
       ]
     },
     {

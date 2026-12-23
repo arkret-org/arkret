@@ -58,7 +58,6 @@
         "ak.device.push_route",
         "ak.device.reanchor",
         "ak.device.revoke",
-        "ak.direct_conversation.bound",
         "ak.identity.accountability_grant",
         "ak.identity.resolution.update",
         "ak.invite.accept",
@@ -1439,25 +1438,6 @@
         "properties": {
           "payload": {
             "$ref": "./event-payload.schema.json#/$defs/device_revoke_payload"
-          }
-        }
-      }
-    },
-    {
-      "if": {
-        "properties": {
-          "kind": {
-            "const": "ak.direct_conversation.bound"
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "then": {
-        "properties": {
-          "payload": {
-            "$ref": "./event-payload.schema.json#/$defs/direct_conversation_bound_payload"
           }
         }
       }
@@ -4221,7 +4201,7 @@
       "if": {
         "properties": {
           "kind": {
-            "$ref": "#/allOf/99/if/properties/kind"
+            "$ref": "#/allOf/98/if/properties/kind"
           }
         }
       },
@@ -4255,10 +4235,10 @@
           "kind": {
             "oneOf": [
               {
-                "$ref": "#/allOf/49/if/properties/kind"
+                "$ref": "#/allOf/48/if/properties/kind"
               },
               {
-                "$ref": "#/allOf/50/if/properties/kind"
+                "$ref": "#/allOf/49/if/properties/kind"
               }
             ]
           },
@@ -4279,7 +4259,7 @@
         "if": {
           "properties": {
             "kind": {
-              "$ref": "#/allOf/151/then/properties/kind"
+              "$ref": "#/allOf/150/then/properties/kind"
             }
           }
         },
@@ -4567,7 +4547,7 @@
     "direct_conversation_bootstrap_authority_ref": {
       "type": "string",
       "const": "ak.authority.direct_conversation_bootstrap_participant.v1",
-      "description": "Pre-binding profile-scoped non-grant authority for a Direct Conversation between accepted founding unit and unique legal binding confirmation. It requires one critical founding-unit ref. provisional_history_send authorizes only founder actions in the one scope-derived group; exact_pair_founding_completion applies once that same group holds exact authorized pair leaves. Both retire after the first binding. Neither phase authorizes a second Genesis/group, policy, grant, a third participant, another Strand or ordinary membership writes."
+      "description": "The winning founder alone may use ak.authority.direct_conversation_bootstrap_participant.v1 with a critical direct_conversation_founding_unit Event ref for Genesis and same-group MLS commits until the first authorized exact-pair winning commit atomically establishes the binding."
     },
     "mls_join_timeout_compensation_authority_ref": {
       "type": "string",
@@ -4843,7 +4823,6 @@
                 "ak.device.authorize",
                 "ak.device.reanchor",
                 "ak.device.revoke",
-                "ak.direct_conversation.bound",
                 "ak.identity.accountability_grant",
                 "ak.identity.resolution.update",
                 "ak.invite.accept",
@@ -4990,7 +4969,6 @@
             "ak.device.push_route",
             "ak.device.reanchor",
             "ak.device.revoke",
-            "ak.direct_conversation.bound",
             "ak.identity.accountability_grant",
             "ak.identity.resolution.update",
             "ak.invite.accept",

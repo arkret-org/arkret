@@ -55,6 +55,9 @@
         },
         {
           "$ref": "./current-state.schema.json#/$defs/current_message_revision/properties/selector"
+        },
+        {
+          "$ref": "#/$defs/mls_group_exact_current_selector"
         }
       ]
     },
@@ -170,6 +173,20 @@
         },
         {
           "$ref": "./current-state.schema.json#/$defs/current_message_revision"
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "./current-state.schema.json#/$defs/current_mls_group"
+            },
+            {
+              "properties": {
+                "selector": {
+                  "$ref": "#/$defs/mls_group_exact_current_selector"
+                }
+              }
+            }
+          ]
         }
       ]
     },
@@ -575,6 +592,30 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "current_state": {
+                "properties": {
+                  "selector": {
+                    "$ref": "#/$defs/mls_group_exact_current_selector"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "effective_stream_head": {
+                "properties": {
+                  "stream_ref": {
+                    "$ref": "./stream-commit.schema.json#/$defs/realm_stream_ref"
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -620,6 +661,9 @@
                 },
                 {
                   "$ref": "./current-state.schema.json#/$defs/current_actor_profile_realm_override/properties/selector"
+                },
+                {
+                  "$ref": "#/$defs/mls_group_exact_current_selector"
                 }
               ]
             },
@@ -664,6 +708,9 @@
                     },
                     {
                       "$ref": "./current-state.schema.json#/$defs/current_actor_profile_realm_override/properties/selector"
+                    },
+                    {
+                      "$ref": "#/$defs/mls_group_exact_current_selector"
                     }
                   ]
                 }
@@ -676,6 +723,26 @@
             "properties": {
               "selector": {
                 "$ref": "./current-state.schema.json#/$defs/current_actor_profile_realm_override/properties/selector"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "effective_stream_head": {
+                "properties": {
+                  "stream_ref": {
+                    "$ref": "./stream-commit.schema.json#/$defs/realm_stream_ref"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "selector": {
+                "$ref": "#/$defs/mls_group_exact_current_selector"
               }
             }
           },
@@ -870,6 +937,22 @@
           "additionalProperties": false
         }
       ]
+    },
+    "mls_group_exact_current_selector": {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope_ref"
+      ],
+      "properties": {
+        "kind": {
+          "const": "mls_group"
+        },
+        "scope_ref": {
+          "$ref": "./stream-commit.schema.json#/$defs/realm_stream_ref"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

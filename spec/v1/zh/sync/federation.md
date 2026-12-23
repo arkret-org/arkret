@@ -127,7 +127,7 @@ Event forwarding 始终保留 exact producer bytes，并只将 current authority
 `authority_forward` 是首次准入到治理 Station 的路径：若原 `EventAdmissionSubmission` 带
 `approval_signatures[]`，转发时 MUST 保留该证据供治理 Station 验证；成员站的
 `committed_replication` 则遵守 §4.1.1 的私密证据剥离规则。
-普通 MLS 成员 join 的私有 mls_join_admission_receipt 及其绑定的预签超时授权 逐字进入首次转发的 event_submission 和 forward_body_digest。G 在已接纳的审计与单次槽中冻结它，目标 H 的 committed_replication 私有项另携获胜 join_admission_receipt_digest，按 device-lifecycle §9.2.2 与原 J 一起持久保存。其它成员站只取得原成员事实；预约、回执和预签委托不进入成员复制。H 收到已获胜 Add 的复制按 device-lifecycle §9.2.5 核准入时刻与原绑定，端点离线不阻止入队。
+普通 MLS 成员 join 的私有 mls_join_keypackage_grant 及其绑定的预签超时授权 逐字进入首次转发的 event_submission 和 forward_body_digest。G 在已接纳的审计与单次槽中冻结它，目标 H 的 committed_replication 私有项另携获胜 join_grant，按 device-lifecycle §9.2.2 与原 J 一起持久保存。其它成员站只取得原成员事实；本人许可与超时授权不进入成员复制。H 收到已获胜 Add 的复制按 device-lifecycle §9.2.5 核准入时刻与原绑定，端点离线不阻止入队。
 
 
 转发`ak.mls.genesis`的event_submission或`ak.mls.commit`的mls_submission时，`authority_forward`另必携

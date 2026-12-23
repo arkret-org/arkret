@@ -10,6 +10,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
+from tools.checks.check_contact_round_kat import decode_did_key_ed25519_raw32
 from tools.generators.lib.transcript import canonical
 from tools.tests.contracts.test_transcript_descriptors import document, ART
 
@@ -450,10 +451,11 @@ class AdmissionProjectionTests(unittest.TestCase):
         self.assertEqual(cert["anchor_device_id"], payload["device_id"])
         self.assertEqual(cert["anchor_algorithms"], payload["algorithms"])
         self.assertEqual(cert["device_generation"], 1)
-        root = next(row for row in document("fixtures/crypto-signature-fixture.json")["event_cases"]
-                    if row["event_kind"] == "ak.device.authorize")
+        method = fixture["principal_registration_anchor_evidence"]["derivations"]["root_verification_method"]
+        self.assertEqual(cert["authority_proof"]["signer_kids"], [method])
+        _, root_key = decode_did_key_ed25519_raw32(method.split("#", 1)[0])
         signature, = cert["authority_proof"].pop("signatures")
-        Ed25519PublicKey.from_public_bytes(bytes.fromhex(root["public_key_hex"])).verify(
+        Ed25519PublicKey.from_public_bytes(root_key).verify(
             urlsafe_b64decode(signature + "=="), message("account_generation_cert", cert))
         del cert["authority_proof"]
         pop = cert.pop("anchor_device_pop_signature")

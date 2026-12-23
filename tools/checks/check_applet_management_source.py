@@ -327,7 +327,7 @@ class AppletManagementSourceTests(unittest.TestCase):
     def test_registered_event_carrier_and_configuration_domains(self):
         d=json.loads((ART/'schemas/service-operation-dtos.schema.json').read_text(encoding='utf-8'))['$defs']['EventAdmissionSubmission']
         self.assertEqual(set(d['properties']), {
-            'event', 'approval_signatures', 'mls_join_admission_receipt',
+            'event', 'approval_signatures', 'mls_join_keypackage_grant',
             'mls_group_state_material',
             'recovery_policy_approval', 'agent_runtime_key_claim', 'request_attestation',
         })

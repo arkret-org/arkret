@@ -39,7 +39,7 @@
     "series_id": {
       "type": "string",
       "pattern": "^ak:backup_series:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
-      "description": "Stable identifier for one immutable chain of backup envelopes belonging to a single (actor_id, backup_kind). A pair MAY have multiple series during compromise rotation or migration; active series selection is outside this envelope and MUST come from the signed active-series record in identity/key-management.md §7.6. Receivers use (actor_id, backup_kind, series_id) to detect server-side rollback / withholding within the selected series."
+      "description": "For an independent Account content root deposit, reuse the backup UUID under the backup_series type as a pagination coordinate. Other envelopes bind one immutable series and follow the active-series rules for their owner."
     },
     "series_sequence": {
       "type": "integer",
@@ -1486,6 +1486,47 @@
           ]
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "actor_id": {
+            "properties": {
+              "kind": {
+                "const": "account"
+              }
+            },
+            "$ref": "./common-ids.schema.json#/$defs/actor_id"
+          },
+          "signature_proof": {
+            "required": [
+              "device_id"
+            ]
+          },
+          "contents": {
+            "contains": {
+              "properties": {
+                "item_kind": {
+                  "const": "content_epoch_root"
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "recovery_policy_ref"
+        ],
+        "properties": {
+          "series_sequence": {
+            "const": 0
+          },
+          "contents": {
+            "maxItems": 1
+          }
+        }
+      }
     }
   ],
   "patternProperties": {
@@ -1602,6 +1643,24 @@
         },
         "signature_proof": {
           "$ref": "#/properties/signature_proof"
+        },
+        "initial_active_series_event": {
+          "allOf": [
+            {
+              "$ref": "./event-envelope.schema.json"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "ak.key_backup.active_series"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            }
+          ]
         }
       },
       "allOf": [
@@ -1640,6 +1699,67 @@
         },
         {
           "$ref": "#/allOf/11"
+        },
+        {
+          "if": {
+            "required": [
+              "initial_active_series_event"
+            ]
+          },
+          "then": {
+            "required": [
+              "device_id"
+            ],
+            "properties": {
+              "series_sequence": {
+                "const": 0
+              },
+              "actor_id": {
+                "$ref": "./common-ids.schema.json#/$defs/account_actor"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "actor_id": {
+                "properties": {
+                  "kind": {
+                    "const": "account"
+                  }
+                },
+                "$ref": "./common-ids.schema.json#/$defs/actor_id"
+              },
+              "signature_proof": {
+                "required": [
+                  "device_id"
+                ]
+              },
+              "contents": {
+                "contains": {
+                  "properties": {
+                    "item_kind": {
+                      "const": "content_epoch_root"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "recovery_policy_ref"
+            ],
+            "properties": {
+              "series_sequence": {
+                "const": 0
+              },
+              "contents": {
+                "maxItems": 1
+              }
+            }
+          }
         }
       ],
       "patternProperties": {

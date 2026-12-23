@@ -292,6 +292,7 @@ NORMALIZED_STRING_SET_CONTEXTS = {
 
 
 VALUE_PROJECTION_DERIVATIONS = {
+    "direct_conversation_binding_facts",
     "call_capture_pending_details",
     "reaction_effective_entries",
     "pin_effective_entries",

@@ -56,9 +56,6 @@ LeafNode/KeyPackage 逐字节向量见
 
 ### 2.2 Commit 与 Welcome
 
-创建者在线核验 `mls_creator_bootstrap.genesis_absence.created_at` 时适用 `ak.time_tolerance.genesis_absence.v1`；
-原请求、主体、治理任期及不存在性证明仍须匹配，旧观察不得替代新授权。
-
 `ak.mls.commit` 是 producer-signed、authority-committed 共享 Event。Welcome 是
 `MlsWelcomeDelivery` recipient object，不是 Event，不进入 Realm stream，也不获得独立 finality。
 
@@ -88,6 +85,8 @@ C 转发完整原序票数组，在签 producer evidence 前将其纳入 `forwar
 `ak.self.events.command.submit.v1`。G 按实际授权所需的 action、Realm、发起 Actor、
 grant／治理上下文、审批人资格、票龄与唯一审批人阈值逐项验证。
 Direct 仍先执行专用资格门；携带通用票不能授权 Direct 写入。原生 recovery 提交禁止此字段。
+
+**精确定位获胜原件。** 收件端以 `MlsWelcomeDelivery.commit_event_id` 调用 `ak.self.committed_event.resource.get.v1`，归属站按 EventId 唯一索引定位，核验当前端点及历史可见范围。Full 候选须为同作用域获胜 `ak.mls.commit`。按候选的 stream_ref 和 stream_position + 1 作一次 limit=1 的 before_position 精确回读，验证原件、Commit 身份、生产者签名和当前会话。按 `keypackage_claim_id` 调用 `ak.self.keys.keypackage_claim.read.resolve.v1` 校验本端领取原件。缺失、不可见或不匹配不得安装。定位请求数与后续聊天长度无关。已验且绑定同一创世或名册切面的材料可复用，缺失页继续按名册分页规则核验。
 
 每条 delivery 至少包含 `welcome_id`、`effective_scope`、`commit_event_id`、
 recipient actor 与 endpoint、`keypackage_claim_id`、canonical ciphertext 和 producer proof。客户端在首次网络
@@ -510,21 +509,9 @@ GroupContextExtensions Proposal，内部新binding放入RFC `FramedContent.authe
 不得用当前epoch与继承extension旧epoch相等作为判据；下一笔Member Commit恢复通常extension更新规则。
 这不放宽Genesis、普通Member Commit、current native恢复授权或业务发送屏障。
 
-**提案形态就是同一个 binding（normative）**：`proposed_group_genesis_binding` **不是第二套 binding 概念**。
-正式 carrier 是 `event-payload.schema.json#/$defs/mls_genesis_binding_proposal_carrier` 的封闭对象：
-`event_kind` 固定为 `ak.mls.genesis`，`proposal_kind` 固定为 `group_genesis_binding`，`sender_actor_id` 是完整 ActorId，
-`target_scope` 是精确 effective scope，`proposed_group_genesis_binding` 直接引用同一
-`#/$defs/mls_governance_binding`。`target_scope` 必须与 binding 的 `effective_scope` 逐字段相等；提案 binding 的
-`base_group_state_event_id` 为 null，三个整数均为 `0`。因此提案与 Event kind、发送者和目标 scope 都可结构化判定，
-同时没有第二份 binding 字段表或第二条校验路径。
-
-在尚无 accepted Genesis 时，消费该本地 carrier 的 `0 -> 0` key-access revision 计算 MUST 使用精确的提案不可变
-binding。carrier 缺少 `sender_actor_id`、`proposed_group_genesis_binding` 或任何其他 required member 时，必须先以
-`schema_violation` 拒绝且不进入语义校验、不产生证明或缓存条目；v1 不定义 partial/pre-validation carrier。提案与签名 Genesis binding
-不一致、与并发胜出的 Genesis binding 不一致，或在已有 accepted Genesis 后仍被提交，均以
-`mls_genesis_binding_proposal_mismatch` 拒绝；落败方 MUST 丢弃 proposal-bound 结果并针对胜出 binding 重新计算，
-MUST NOT 复用旧请求或缓存条目。该 carrier 是 §5.1.2 客户端本地持久化意图的一部分，不新增 HTTP operation、
-服务端持久化记录或对等方可信声明。
+构造与接纳 Genesis 时 MUST 直接核对签名作者、唯一创建者叶授权和精确 effective scope。以该 scope 派生 group id，
+要求 `base_group_state_event_id` 为 null，`previous_epoch`、`next_epoch`、`key_access_revision` 均为 `"0"`。
+同 scope 的并发竞争只以权威站接纳的唯一 Genesis 为准。
 
 历史 replay／恢复必须把 extension 与对应 accepted Event 的历史 binding 比较，而不是与最新 revision 比较。历史
 revision 小于 current revision 的材料仍可作为历史记录通过验证，但它不授予 current 发送权；当前发送 gate 仍因未被
@@ -675,7 +662,7 @@ leaf index 不承载权限含义（§2.2.1）。
 
 #### 5.1.2 创建 transaction
 
-Genesis 经 `ak.self.events.command.submit.v1` 的普通 Event 分支单独提交，不使用 `MlsCommitSubmission`（其
+Genesis 经 `ak.self.events.command.submit.v1` 的普通 Event 分支单独提交，或作为登记创世单元的末槽提交，不使用 `MlsCommitSubmission`（其
 `commit_event.kind` 固定为 `ak.mls.commit`）：epoch 0 的 RFC 9420 group 恰有创建者本人一个 leaf，因而 Genesis
 不携 Welcome；其它初始 endpoint 由随后第一条带 Welcome 的 `ak.mls.commit` 加入。Station 提交前验证 creator
 current authority 与「roster 恰为创建者」。
@@ -698,7 +685,7 @@ creator leaf 归资源 Event.actor_id。实际业务群的 Member、Proposal 与
 后来的成员须按 exact accepted Genesis Event／Commit 和历史签名 key 独立重验该绑定；
 缺 `creator_leaf_authority` 的旧 Genesis 不得被静默推断或由 current keys lookup 补齐。
 
-**MLS 状态的 public material 内联交付与跨站转发（normative）**：Genesis 或 Commit 引用的 GroupInfo 与 ratchet tree 不通过 `ak.self.blob.command.upload.v1` 预上传，而是由客户端在调用 `ak.self.events.command.submit.v1` 时随请求单轨必带内联 `mls_group_state_material`（`{group_info_base64url, ratchet_tree_base64url}`，两份 unpadded base64url 原始字节）：单 Event 分支仅 `ak.mls.genesis` 必带（其余全部 Event kind 禁带），MLS 分支每份 `client_mls_commit_submission`（包括普通 Member、日常 `self-update`、获准的恢复 External Commit 与后继 Member Remove 清理 Commit，以及同站受管 Bot 或桥接网关提交）均必带。producer 的 Account Station 不是治理 Station 时，它在接纳 self submit 进入转发队列前先验证调用方提交资格、原签 producer 及恢复 episode，再校验两份内联字节的规范编码并按 `group_info_ref`／`ratchet_tree_ref` 各自内嵌的 digest suite 重算核对，不符以 `digest_mismatch` 零写入拒绝，缺失或越支携带以 `schema_violation` 零写入拒绝，不得转发未通过核验的请求；随后 `ak.peer.events.command.submit.v1` 的 `authority_forward` 在顶层 `event_submission` 或 `mls_submission` 旁必带同一 `mls_group_state_material`（内层 `event_submission`／`mls_submission`、其它 Event、`atomic` 及 `committed_replication` 分支一律禁带）。同站接纳直接核验客户端内联材料，执行完全相同的字节、RFC 及耐久验证。
+**MLS 状态的 public material 内联交付与跨站转发（normative）**：Genesis 或 Commit 引用的 GroupInfo 与 ratchet tree 不通过 `ak.self.blob.command.upload.v1` 预上传，而是由客户端在调用 `ak.self.events.command.submit.v1` 时随请求单轨必带内联 `mls_group_state_material`（`{group_info_base64url, ratchet_tree_base64url}`，两份 unpadded base64url 原始字节）：逐 Event 校验，仅 `ak.mls.genesis` 必带（其余全部 Event kind 禁带），MLS 分支每份 `client_mls_commit_submission`（包括普通 Member、日常 `self-update`、获准的恢复 External Commit 与后继 Member Remove 清理 Commit，以及同站受管 Bot 或桥接网关提交）均必带。producer 的 Account Station 不是治理 Station 时，它在接纳 self submit 进入转发队列前先验证调用方提交资格、原签 producer 及恢复 episode，再校验两份内联字节的规范编码并按 `group_info_ref`／`ratchet_tree_ref` 各自内嵌的 digest suite 重算核对，不符以 `digest_mismatch` 零写入拒绝，缺失或越支携带以 `schema_violation` 零写入拒绝，不得转发未通过核验的请求；随后 `ak.peer.events.command.submit.v1` 的 `authority_forward` 在顶层 `event_submission` 或 `mls_submission` 旁必带同一 `mls_group_state_material`（内层 `event_submission`／`mls_submission`、其它 Event、`atomic` 及 `committed_replication` 分支一律禁带）。同站接纳直接核验客户端内联材料，执行完全相同的字节、RFC 及耐久验证。
 两个成员各自至多 5592406 个 unpadded base64url 字符，即解码后每份至多 4194304 bytes，两份解码后的字节合计至多 8388608 bytes。
 成员均取上限时，局部材料形状合法。完整客户端提交与转发请求均适用 scalability-constraints §2.1 的独立预算：签名 Event 至多 1 MiB，
 非流式 HTTP content 至多 16 MiB。含编码材料、Event 与全部证明的完整外层请求按 RFC 8785 规范化后，UTF-8 长度至多 8,388,608 字节。
@@ -743,55 +730,24 @@ canonical typed scope，不能是页面路由、展示用 Realm 名或裸字符�
 为 sidecar scope 打开该记录。`creator_device_id` 与 `creator_signer_method` 是记录的不可变字段但**不进逻辑键**，
 因此同一账号的重载或第二个窗口找到同一条记录，而另一台设备不会静默开出第二次 Genesis。
 
-记录只沿以下已登记箭头前进：
+状态、转移及恢复字段遵循[创建事务注册表](../../artifacts/registry/mls-creator-bootstrap-transaction-registry.json)。
+此记录仅限本地，禁止进入 Event、投影、账号数据、同步或联邦。普通协作群可同批激活；独立激活适用于既有协作群和已成立的双人会话。
+同一作用域只允许一个活动尝试，窗口间以原子比较并交换去重。
 
-```text
-genesis_intent_persisted -> realm_accepted -> governance_result_pinned -> epoch0_state_persisted
-  -> genesis_queued -> genesis_accepted -> artifacts_converged -> ready
-```
-
-终态为 `ready`（成功）、`rejected`（可回到 `realm_accepted` 重试）、`superseded` 与 `quarantined`。机读真源是
-[`mls-creator-bootstrap-transaction-registry.json`](../../artifacts/registry/mls-creator-bootstrap-transaction-registry.json)，
-实现 MUST 从该 registry 读取状态、箭头与持久化要求，MUST NOT 从本节散文重新推导。
-
-**钉住的治理证据（normative）**：`governance_result_pinned` 不表示新的 Station proof RPC 或其 outcome。
-客户端使用既有 authority 与授权 current 读取面，独立验证 nonce-bound current authority bundle、完整 authority
-链、exact accepted scope-create Event／covering Commit，以及覆盖精确 effective scope 的完整授权 current cut。
-只有经验证的完整 cut 才能证明该 scope 尚无 accepted Genesis；不完整投影的缺行、HTTP `not_found`、超时或
-不可用结果都不能证明缺席。完整 owner ActorId、不可变 creator device／signer 与该 cut 的创建者和 endpoint
-授权必须一致。每个 Realm 核对自身的 accepted create 与所属 scope，不能借用其它 Realm 的材料。
-
-这些已验证证据与原 durable intent 中的 canonical local proposal 在一次 durable commit 中钉住；proposal binding
-保持 exact scope、派生 group id、null base 和三个零，不是 Station 签发的证明，不新增 HTTP operation、wire
-request／outcome 或字段。未知、未认证、不完整或不一致证据使状态保持 `realm_accepted`，禁止随机材料、上传、
-签名与入队。钉住前可用原 selector 和新 transport nonce 重读既有证据；钉住后只复用原证据与 binding，不能
-用刷新后的 cut 或 UI 投影静默替换。并发 accepted Genesis winner 进入 `superseded`，仍由原正式准入 CAS 裁定。
-
-若 scope-create 已接受，但客户端在提交 `realm_accepted` 前崩溃，另一 endpoint 在此期间接受了 Genesis，
-恢复方 MUST 在独立验证 exact accepted scope-create／covering Commit 和同 scope 的合法 accepted Genesis 后，
-通过 registry 的 `genesis_intent_persisted_to_superseded` 直接原子保存原 intent、accepted create 与 winner。
-此路径 MUST NOT 伪造 Genesis absence 或中间 `realm_accepted`，也不得生成 loser epoch-0 材料、签名或队列项。
-读面不可用或 winner 不合法时保留原状态并保持不可写；成功终止后只能经独立 Welcome、迁移或恢复取得 winner 私态。
-
-原子切点（normative）：
-
-+ selector 在 `ak.realm.create` 的**第一次网络副作用之前**、任何治理证据读取之前、任何依赖 selector 的
-  随机材料生成之前落盘；
-+ governance binding 在任何依赖它的 MLS / HPKE 随机材料之前钉住；
-+ epoch-0 private state、public 原始字节与 exact unsigned Genesis core 作为**同一个恢复单元**提交，且必须早于
-  public blob 上传、Genesis 签名与入队；
-+ exact signed Event bytes 与 outbound queue item 在同一次 durable commit 中建立；
-+ `ready` 与 send-gate 索引原子发布。
-
-记录停留在 `genesis_intent_persisted` 时，整条封闭 creation intent MAY 在一次原子 durable commit 中被**整体
-替换**（自转移 `genesis_intent_persisted_to_genesis_intent_persisted`）；对单个 selector 的部分 patch 不是合法
-写入。从 `realm_accepted` 起，以及在任何终态中，该 intent 不可变；要换 selector 只能结束本次尝试并开启新的
-attempt generation。
-
-只有 exact accepted Event 证明完成：队列耗尽、HTTP 2xx、duplicate code、UI 效果完成或本地 emitted/submitted
-标志都 MUST NOT 被当作完成信号。该记录**永不进入任何 wire**：它 MUST NOT 出现在 `ak.realm.create` payload、
-任何 current state 或查询投影、Account Data key、client sync 或 federation 面，也 MUST NOT 被用来让对端相信
-另一方的本地状态——Genesis 是否存在、创建者坐标、锁定的 selector 与可写状态一律只由 exact accepted Event 判定。
+1. 首次发送前，原子写入 `genesis_staged`。冻结尝试代、作者设备和签名方法、设备密钥加密的 Epoch 0 私态、密码套件、唯一叶授权、
+   两份公开材料及摘要、完整签名原件（含唯一创建时间与 EventId）、幂等键和关联发送队列项。同批时冻结整个请求。写入前崩溃不得有外发副作用。
+   超时、5xx、暂不可用或结果未知均保留原状态及全部恢复材料，只能原键原字节重放。设备撤权、会话失权或 404 无法证伪此前接纳时暂停重投并提示结果未确认，禁止自动换盐重建。
+2. 从 `genesis_staged` 到 `ready` 必须按 [治理结果 §2.1](../sync/server-trusted-results.md) 核验当前任期权威原签 StreamCommit，
+   其 event_id 必须等于冻结的 Genesis。创世同批还须逐项验证从位置零开始的完整原签链。HTTP 成功、无签名投影或本地标记均不充分。
+   先耐久保存绑定获胜 group_state_event_id 与 Commit 的私态 checkpoint，再原子结算队列并发布成功；跨库中断按原件幂等补齐。
+   已有较新 epoch 时保留较新私态。发送仍受当前私态、epoch 和 key_access_revision 门禁限制。
+3. 仅经认证的确定性业务拒绝证明本笔整组零写入时，从 `genesis_staged` 停队并记录错误进入 `rejected`。
+   同 scope 用户显式重试才能关闭旧代、递增尝试代并重新原子写入 `genesis_staged`。换盐生成新 Realm 单独处理，无需查询未成立的群。
+4. 独立激活遇 `mls_activation_irreversible` 或恢复发现已有赢家，核已验证本地 current，缺失时使用 [精确读取](../sync/current-state.md)。
+   同一 genesis_event_id 须补齐原 Commit 进入成功路径，未查明时保持冻结。仅经验证的不同赢家允许从 `genesis_staged` 到 `superseded`，
+   持久记录赢家并清理败方队列后才能擦除败方私钥。
+5. 未完成记录、密文、摘要或原件损坏时由 `genesis_staged` 进入 `quarantined`，禁止自动重投及发送，保留诊断材料。
+   成功后丢失私钥不回退成功事实，阻止发送并走标准恢复。包装根丢失按密钥管理 §7.3.1 返回 `recovery_required`。
 
 ### 5.2 意图与生效
 

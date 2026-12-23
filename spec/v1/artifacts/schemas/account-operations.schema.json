@@ -825,10 +825,13 @@
         },
         {
           "const": "ak.device.authorize"
+        },
+        {
+          "const": "ak.policy.set"
         }
       ],
-      "minItems": 2,
-      "maxItems": 2
+      "minItems": 3,
+      "maxItems": 3
     },
     "identity_creation_control_proof": {
       "type": "object",
@@ -1386,10 +1389,13 @@
         },
         "pcr_genesis_commits": {
           "type": "array",
-          "description": "Required two accepted genesis StreamCommits in registered order in either successful registration branch. No binding-only success exists.",
-          "minItems": 2,
-          "maxItems": 2,
+          "description": "Required three accepted genesis StreamCommits in registered order in either successful registration branch. No binding-only success exists.",
+          "minItems": 3,
+          "maxItems": 3,
           "prefixItems": [
+            {
+              "$ref": "./stream-commit.schema.json"
+            },
             {
               "$ref": "./stream-commit.schema.json"
             },

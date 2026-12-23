@@ -41,9 +41,15 @@ def envelope_bytes(envelope):
     return b"ak.key_backup_signature.v1\n" + canonical(unsigned_envelope(envelope))
 
 
+def backup_kind(envelope):
+    if (envelope["actor_id"]["kind"] == "account" and "device_id" in envelope["signature_proof"]
+            and any(item["item_kind"] == "content_epoch_root" for item in envelope["contents"])):
+        return "content_epoch_root_deposit"
+    return "secret_storage"
+
+
 def backup_aad(envelope):
-    """Existing base plus native authorization_binding only; Account/Agent bytes stay unchanged."""
-    value = {"schema": "ak.schema.key_backup.v1", "backup_kind": "secret_storage", **{name: envelope[name] for name in ("actor_id", "backup_version", "created_at")}}
+    value = {"schema": "ak.schema.key_backup.v1", "backup_kind": backup_kind(envelope), **{name: envelope[name] for name in ("actor_id", "backup_version", "created_at")}}
     value.update(device_id=envelope.get("device_id"),
         item_kinds=sorted({item["item_kind"] for item in envelope["contents"]}, key=lambda x: x.encode()),
         recipient_kind=envelope["encryption"]["recipient_kind"])
@@ -55,7 +61,7 @@ def backup_aad(envelope):
 
 
 def backup_info(envelope):
-    return canonical(dict(backup_kind="secret_storage", **{name: envelope[name] for name in ("backup_id", "series_id", "series_sequence", "actor_id", "backup_version", "created_at")}))
+    return canonical(dict(backup_kind=backup_kind(envelope), **{name: envelope[name] for name in ("backup_id", "series_id", "series_sequence", "actor_id", "backup_version", "created_at")}))
 
 
 def check_recipient(descriptor, history, declaration_index):

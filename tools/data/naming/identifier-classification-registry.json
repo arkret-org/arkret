@@ -37,8 +37,8 @@
       "name": "admission_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"]]",
       "category": "opaque_correlation",
-      "occurrences": 3,
-      "example_path": "keypackage-operations.schema.json#/$defs/mls_join_reservation/allOf/0/then/properties/admission_id",
+      "occurrences": 1,
+      "example_path": "keypackage-operations.schema.json#/$defs/mls_join_keypackage_grant/properties/admission_id",
       "reason": "Bounded opaque admission coordinate scoped to the enclosing call invitation or media handshake; it carries no standalone authority outside the verified invitation/admission proof."
     },
     {
@@ -349,7 +349,7 @@
       "name": "key_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)[a-zA-Z0-9._:-]{1,256}(?![\\\\s\\\\S])\"], [\"pattern\", \"^did:[a-z0-9]+:[A-Za-z0-9._:%-]+#[A-Za-z0-9._:-]+$\"]]",
       "category": "opaque_correlation",
-      "occurrences": 5,
+      "occurrences": 6,
       "example_path": "agent-operations.schema.json#/$defs/agent_key_authorization_state/properties/key_id",
       "reason": "Signing-key selector scoped to the exact Agent. The shared agent_key_id terminal bounds both the DID URL form and local token form, excludes the typed-ID namespace and retains the literal. The verified accepted authorize Event and its covering StreamCommit carry authority; the selector is not principal identity material or a standalone authorization bearer."
     },
@@ -557,7 +557,7 @@
       "name": "target_device_ids",
       "terminal_signature": "[]",
       "category": "typed_object_id",
-      "occurrences": 8,
+      "occurrences": 6,
       "example_path": "keypackage-operations.schema.json#/$defs/keypackages_claim_request_body/allOf/2/then/properties/target_device_ids",
       "reason": "Constraint refinement branch of a property whose base declaration is typed elsewhere; it adds cardinality, not a value category."
     },

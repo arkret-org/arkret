@@ -116,6 +116,7 @@
         "ak.peer.keys.keypackage_claim.read.resolve.v1",
         "ak.peer.keys.read.lookup.v1",
         "ak.peer.signal.command.relay.v1",
+        "ak.peer.mls.first_leaf.command.reconcile.v1",
         "ak.peer.mls.recovery_scope.command.reconcile.v1",
         "ak.peer.mls.claim_finality.read.resolve.v1",
         "ak.peer.mls.join_finality.read.resolve.v1",
@@ -176,6 +177,7 @@
         "ak.self.mls.group_state_material.read.resolve.v1",
         "ak.self.mls.removal_target.read.resolve.v1",
         "ak.self.mls.roster_authority.read.resolve.v1",
+        "ak.self.mls.first_leaf.command.reconcile.v1",
         "ak.self.mls.recovery_scope.command.reconcile.v1"
       ],
       "surface_class": "extension"
@@ -268,7 +270,6 @@
         "ak.self.keys.backup.command.erase.v1",
         "ak.self.mls.content_recovery.resource.get.v1",
         "ak.self.keys.keypackage_disposal.read.resolve.v1",
-        "ak.self.mls.join_receipt.command.issue.v1",
         "ak.gate.station.endpoint_reconfirmation.command.exchange.v1"
       ],
       "surface_class": "extension"
@@ -4626,6 +4627,93 @@
       }
     },
     {
+      "operation_id": "ak.peer.mls.first_leaf.command.reconcile.v1",
+      "http": "POST /_arkret/peer/mls/first-leaves/reconcile",
+      "body_class": "non_streaming_json",
+      "success_shape_kind": "schema_resource",
+      "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf_request_body",
+      "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf",
+      "notes": "Private first leaf consent for a pre-Genesis member. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See device-lifecycle §9.2.2.",
+      "idempotency_mechanism": "canonical_hash",
+      "retry_safe": true,
+      "canonical_hash_input": "full_body",
+      "durable_effect": {
+        "kind": "none",
+        "rationale": "No Event or StreamCommit. The governor retains the original private consent for one current member endpoint until expiration or acceptance."
+      },
+      "http_binding": {
+        "security": [
+          {
+            "HttpMessageSignature": [],
+            "SourceServiceId": [],
+            "DestinationServiceId": [],
+            "SourceTrustDomain": [],
+            "DestinationTrustDomain": [],
+            "ContentDigest": []
+          }
+        ],
+        "summary": "Reconcile one private first-leaf consent.",
+        "description": "Private first leaf consent for a pre-Genesis member. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See device-lifecycle §9.2.2.",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "operation_schema": "request"
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Original target-signed first-leaf consent.",
+            "content": {
+              "application/json": {
+                "operation_schema": "response"
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or unauthorized target (not_found).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "openapi_reference": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicting live allocation or ineligible membership (duplicate_conflict or failed_precondition).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "openapi_reference": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Required native evidence is unavailable (revision_unavailable).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "openapi_reference": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "auth_requirements": {
+        "service_signature": {
+          "standard": "RFC 9421 HTTP Message Signature",
+          "bearer_only_allowed": false,
+          "signature_scenario_id": "ak.http_signature.scenario.service_to_service.v1"
+        }
+      },
+      "outward_disclosure_policy_id": "ak.outward_disclosure.target_private_claim.v1"
+    },
+    {
       "operation_id": "ak.peer.mls.recovery_scope.command.reconcile.v1",
       "http": "POST /_arkret/peer/mls/recovery-scopes/reconcile",
       "body_class": "non_streaming_json",
@@ -4774,7 +4862,7 @@
     {
       "operation_id": "ak.peer.mls.join_finality.read.resolve.v1",
       "http": "POST /_arkret/peer/mls/join-finality/resolve",
-      "notes": "Resolve one J-bound claim for the original reservation issuer only. Unknown and unauthorized associations return not_found. Pending is not a terminal or consumption proof.",
+      "notes": "Verify the authenticated claim requester against the signed claim and accepted membership Commit. Return its immutable governance terminal outcome or pending.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "schema_resource",
       "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_finality_request_body",
@@ -6887,7 +6975,7 @@
     {
       "operation_id": "ak.self.sidecar.command.ensure.v1",
       "http": "POST /_arkret/self/sidecars/ensure",
-      "notes": "Atomically accept owner-signed Sidecar Realm genesis and main discussion Strand. Exact retries replay the pair. Existing returns the winning private view without writing.",
+      "notes": "Atomically create or complete an owner-signed Sidecar and optionally allocate confirmed Agent KeyPackages.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "idempotency_mechanism": "idempotency_key",
@@ -6898,7 +6986,11 @@
         "kind": "event_log",
         "event_kinds": [
           "ak.realm.create",
-          "ak.strand.create"
+          "ak.strand.create",
+          "ak.sidecar.context.attach",
+          "ak.mls.genesis",
+          "ak.sidecar.audience.confirm",
+          "ak.sidecar.permission.set"
         ]
       },
       "http_binding": {
@@ -6915,7 +7007,7 @@
             "description": "Stable key bound to caller, operation and canonical request. Service signatures cover this header."
           }
         ],
-        "description": "Atomically accept owner-signed Sidecar Realm genesis and main discussion Strand. Exact retries replay the pair. Existing returns the winning private view without writing.",
+        "description": "Atomically create or complete an owner-signed Sidecar and optionally allocate confirmed Agent KeyPackages.",
         "security": [
           {
             "SessionGrantAuth": [],
@@ -6924,7 +7016,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Two ordered committed references or the existing Sidecar view",
+            "description": "Authoritative Sidecar view, ordered commit references where applicable and claimed Agent KeyPackages",
             "content": {
               "application/json": {
                 "operation_schema": "response"
@@ -9096,7 +9188,7 @@
     {
       "operation_id": "ak.self.direct_conversation.read.resolve.v1",
       "http": "POST /_arkret/self/direct-conversations/resolve",
-      "notes": "Query-only resolver for the pair single stable Direct Conversation. Found carries the unique immutable accepted binding_event_id and current group_state_event_id. No second confirmation, representative ref selection, group or epoch reset exists. Source/historical accepted-at verification and current participant/repair gates remain independent.",
+      "notes": "Query-only resolver for the pair single stable Direct Conversation. Found carries the unique immutable accepted binding_event_id and current group_state_event_id. No second binding, representative ref selection, group or epoch reset exists. Source/historical accepted-at verification and current participant/repair gates remain independent.",
       "body_class": "non_streaming_json",
       "success_shape_kind": "typed_response",
       "request_schema_ref": "schemas/direct-conversation-operations.schema.json#/$defs/direct_conversation_resolve_request_body",
@@ -10652,53 +10744,34 @@
       }
     },
     {
-      "operation_id": "ak.self.mls.join_receipt.command.issue.v1",
-      "http": "POST /_arkret/self/mls/join-receipts/issue",
-      "notes": "Issue the committer Station receipt after verifying the original device reservation, commitment and exact join draft and durably freezing the private journal.",
+      "operation_id": "ak.self.mls.first_leaf.command.reconcile.v1",
+      "http": "POST /_arkret/self/mls/first-leaves/reconcile",
       "body_class": "non_streaming_json",
-      "success_shape_kind": "typed_response",
-      "idempotency_mechanism": "object_id",
+      "success_shape_kind": "schema_resource",
+      "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf_request_body",
+      "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_first_leaf",
+      "notes": "Private first leaf consent for a pre-Genesis member. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See device-lifecycle §9.2.2.",
+      "idempotency_mechanism": "canonical_hash",
       "retry_safe": true,
-      "uncertain_outcome": {
-        "strategy": "replay_same_operation",
-        "operation_id": "ak.self.mls.join_receipt.command.issue.v1",
-        "requires_same_request_identity_and_canonical_intent": true
-      },
-      "request_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_request_body",
-      "response_schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_receipt_issue_response_body",
+      "canonical_hash_input": "full_body",
       "durable_effect": {
         "kind": "none",
-        "rationale": "service_local_material_identity_log_queue_or_external_effect_only"
+        "rationale": "No Event or StreamCommit. The governor retains the original private consent for one current member endpoint until expiration or acceptance.",
+        "cross_service_effects": [
+          "ak.peer.mls.first_leaf.command.reconcile.v1"
+        ],
+        "irreversibility_note": "Publication authorizes the single first-leaf slot. Submission does not create a new membership or allocate a package."
       },
-      "outward_disclosure_policy_id": "ak.outward_disclosure.owner_diagnostic.v1",
       "http_binding": {
-        "parameters": [],
         "security": [
           {
             "SessionGrantAuth": [],
             "DpopProof": []
           }
         ],
-        "responses": {
-          "200": {
-            "description": "Issue the committer Station receipt after verifying the original device reservation, commitment and exact join draft and durably freezing the private journal.",
-            "content": {
-              "application/json": {
-                "operation_schema": "response"
-              }
-            }
-          },
-          "default": {
-            "description": "Protocol error.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "openapi_reference": "#/components/schemas/Problem"
-                }
-              }
-            }
-          }
-        },
+        "summary": "Reconcile one private first-leaf consent.",
+        "description": "Private first leaf consent for a pre-Genesis member. An authenticated target registers its signed allocation. An authorized current committer resolves the original for the exact active membership. Recheck authorization on every retry. See device-lifecycle §9.2.2.",
+        "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
@@ -10707,8 +10780,48 @@
             }
           }
         },
-        "summary": "Issue the committer Station receipt after verifying the original device reservation, commitment and exact join draft and durably freezing the private journal."
-      }
+        "responses": {
+          "200": {
+            "description": "Original target-signed first-leaf consent.",
+            "content": {
+              "application/json": {
+                "operation_schema": "response"
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown or unauthorized target (not_found).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "openapi_reference": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicting live allocation or ineligible membership (duplicate_conflict or failed_precondition).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "openapi_reference": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Required native evidence is unavailable (revision_unavailable).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "openapi_reference": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "outward_disclosure_policy_id": "ak.outward_disclosure.target_private_claim.v1"
     },
     {
       "operation_id": "ak.self.mls.recovery_scope.command.reconcile.v1",
@@ -12617,7 +12730,7 @@
         "reason_code": "direct_conversation_binding_invalid",
         "stage": "direct_conversation_binding_integrity_before_result_application",
         "event_kinds": [
-          "ak.direct_conversation.bound"
+          "ak.mls.commit"
         ],
         "predicate": "Any issuer, pair_key, authorization_basis, Realm role, exact-two participant set, main Strand, founding_unit_digest, or initial MLS reference differs from the accepted founding facts or unique scope-derived group state.",
         "positive_case": "binding_exact_accepts",
@@ -12705,7 +12818,7 @@
           "*"
         ],
         "predicate": "A root-reliant Event (root_reliance) requests an action outside the closed mask of the Realm's current phase (masked_actions): the founding phase admits only the exact four-Event founding unit, the materialization phase only the scope's unique ak.mls.genesis and the ak.mls.commit that Adds the other participant with its Welcome, and found admits none. Operational, grant, member-governance, policy and terminal families therefore always fail.",
-        "root_reliance": "The Event actor is the current controller of the Realm authority-root typed current, the Event kind has a registered capability action, and the Event is neither ak.direct_conversation.bound nor inside the participant allowlist (an ak.member.state edge targeting another member is outside it).",
+        "root_reliance": "The Event actor is the current controller of the Realm authority-root typed current, the Event kind has a registered capability action, and the Event is outside the participant allowlist (an ak.member.state edge targeting another member is outside it).",
         "masked_actions": {
           "founding": [
             "ak.realm.create",
@@ -13583,6 +13696,10 @@
           "binding_kind": "http_json"
         },
         {
+          "operation_id": "ak.peer.mls.first_leaf.command.reconcile.v1",
+          "binding_kind": "http_json"
+        },
+        {
           "operation_id": "ak.peer.mls.group_state_material.read.resolve.v1",
           "binding_kind": "http_json"
         },
@@ -13807,11 +13924,11 @@
           "binding_kind": "http_json"
         },
         {
-          "operation_id": "ak.self.mls.group_state_material.read.resolve.v1",
+          "operation_id": "ak.self.mls.first_leaf.command.reconcile.v1",
           "binding_kind": "http_json"
         },
         {
-          "operation_id": "ak.self.mls.join_receipt.command.issue.v1",
+          "operation_id": "ak.self.mls.group_state_material.read.resolve.v1",
           "binding_kind": "http_json"
         },
         {
