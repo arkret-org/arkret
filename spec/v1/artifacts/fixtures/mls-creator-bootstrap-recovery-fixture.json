@@ -34,7 +34,7 @@
       "transition": "genesis_staged_to_ready",
       "injection": "pre_commit",
       "expected_state": "genesis_staged",
-      "expected": "Keep all recovery material. Replay only the exact signed bytes and key when authorized."
+      "expected": "Retain genesis_staged and keep sending blocked during temporary resolution failure. With a durable ordinary Realm acceptance, resume resolution and verification from the saved commits and frozen request. Never resubmit, regenerate the salt or reread Realm state. Only replay exact authorized bytes and key when the result is unknown."
     },
     {
       "case_id": "genesis_staged_to_ready_post_commit",
