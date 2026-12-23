@@ -736,9 +736,13 @@ canonical typed scope，不能是页面路由、展示用 Realm 名或裸字符�
 
 1. 首次发送前，原子写入 `genesis_staged`。冻结尝试代、作者设备和签名方法、设备密钥加密的 Epoch 0 私态、密码套件、唯一叶授权、
    两份公开材料及摘要、完整签名原件（含唯一创建时间与 EventId）、幂等键和关联发送队列项。同批时冻结整个请求。写入前崩溃不得有外发副作用。
-   超时、5xx、暂不可用或结果未知均保留原状态及全部恢复材料，只能原键原字节重放。设备撤权、会话失权或 404 无法证伪此前接纳时暂停重投并提示结果未确认，禁止自动换盐重建。
+   提交超时、5xx、暂不可用或结果未知均保留原状态及全部恢复材料，未取得终端结果时只能原键原字节重放。设备撤权、会话失权或 404 无法证伪此前接纳时暂停重投并提示结果未确认，禁止自动换盐重建。
 2. 从 `genesis_staged` 到 `ready` 必须按 [治理结果 §2.1](../sync/server-trusted-results.md) 核验当前任期权威原签 StreamCommit，
    其 event_id 必须等于冻结的 Genesis。创世同批还须逐项验证从位置零开始的完整原签链。HTTP 成功、无签名投影或本地标记均不充分。
+   普通群创世在初始治理站（即归属站）的服务方法历史与逐槽原签全部验真前 MUST 保持 `genesis_staged`，
+   禁止开放 `send_gate`、写入已验证 Realm CurrentState 或发布 `ready`。解析超时或暂不可用不得转入 `rejected` 或 `quarantined`。
+   发送队列已耐久保存成功终端响应时，重试与重启恢复直接配对冻结请求和原 `commits`，只补解析及验签，
+   禁止重投创世、重摇 `genesis_salt` 或回扫 Realm。正常路径的两次 Outbound 提交分别为发送前冻结与验签后完成。
    先耐久保存绑定获胜 group_state_event_id 与 Commit 的私态 checkpoint，再原子结算队列并发布成功；跨库中断按原件幂等补齐。
    已有较新 epoch 时保留较新私态。发送仍受当前私态、epoch 和 key_access_revision 门禁限制。
 3. 仅经认证的确定性业务拒绝证明本笔整组零写入时，从 `genesis_staged` 停队并记录错误进入 `rejected`。

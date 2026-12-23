@@ -65,7 +65,8 @@ own Station 按 content-history §10.1 区分同站原生事务与跨站当次�
 按自己的已登记来源执行同一验证。普通客户端 MUST 经 §1.2 已持久接纳、已认证到完整 AccountId
 的自己的 Station 消费原件，MUST NOT 把该客户端消费合同当作独立治理审计或第三方 portable proof。
 客户端 MUST NOT 从 retained Commit 的 signature kid 发起首次 DID discovery、猜测治理 endpoint，
-或为普通同步、current、提交、join、MLS 恢复强制执行方法历史 verifier。
+或为普通同步、current、提交、join、MLS 恢复强制执行方法历史 verifier。下述普通群创世初始化例外
+仅验证已接纳的本人归属站，仍禁止按 Commit 自报的签名方法发现服务。
 
 `ak.vector.authority_commit_projection.result_consumption_roles.v1` 验证本节的角色与输入边界。
 
@@ -94,6 +95,29 @@ MUST NOT 推进 stream head/floor、宣称已读取 timeline，或要求下载/�
 核对逐槽 Commit 对应的同一 Realm stream、位置从 0 到 n−1、首项 previous_commit_id 为 null、其后逐项链接、
 治理代为 0 及已认证初始治理站原签。全部通过后 MAY 按序推导该新 Realm 初始 CurrentState 并初始化其已验证位置至 n−1，
 不得推进其他流、floor 或账号游标。重放时若已持有较新 head 或 MLS epoch，只结算原队列，禁止回退流头、状态或私态；同位异 Commit 冻结处理。
+
+**普通群创世回执验签（normative）。** 初始治理站 `G_0` 必须是当前已认证账号的归属站 H。
+`OrdinaryRealmBootstrapAcceptanceOutcome` 只含 `unit_kind`、`status`、`commits`，禁止附加裸公钥或服务解析包。
+客户端 MUST 对全部 7 至 12 槽核对 `governance_generation == 0`、`authority_ref == slot_0.event_id`
+及 `signature.verification_method` 的控制器 DID 投影等于 H 的 `station_id`。身份或创世链错配直接拒绝。
+
+1. 按 `(service_id, version_id, method_history_head)` 复用已完整验真的 `AuthenticatedServiceResolution`。
+   服务须为同一 H、角色为 `station` 且未停用。从同一 SCID 首版连续重放 `did:webvh:1.0` 日志，核哈希链、
+   更新授权、`nextKeyHashes` 与适用见证签名。已验链必须覆盖本地已知的最新
+   `ServiceDescribe.service_resolution` 承诺，逐项匹配 DID、原生版本及该版完整条目摘要。
+   仅按日志链序判断先后，禁止以版本字符串排序、同版异头或回滚替换已验高水位。
+2. 对每条 Commit 的 `signature.created_at` 与 `committed_at` 分别按
+   [唯一选版规则](../identity/identity-did.md#34-didwebvh-作为-v1-core-默认) 核验。服务首版左界为首版时间减 30 秒，
+   轮换版自生效时刻起算，右界均不含后继生效时刻。两个截点都须唯一命中授权同一方法与同一 Ed25519 公钥的
+   `assertionMethod`，并按 StreamCommit 专用签名上下文逐槽验证原签，禁止跨版借钥。
+3. 无缓存、缺方法或时间覆盖、已知承诺未覆盖或缓存验签未通过时，必须先刷新一轮。
+   新历史须包含原已验前缀并满足上述承诺和全链核验后才能更新缓存，随后重验全部槽位。
+   仍缺授权、原签不符或历史冲突按 `signature_invalid` 或相应协议错误拒绝，禁止安装未验证的投影。
+
+提交、解析和 Realm 回读分列计量。无丢包重放时 `POST /_arkret/self/events` 一次。仅上述本地证据全部命中时
+解析零请求，总计一次 HTTP 请求。冷启动或签名前换钥造成未命中时，一轮解析可用一次
+`GET /_arkret/open/services/{service_id}/resolution`（最多 1 MiB，离线重放），或按方法原生规则获取日志与适用见证。
+首次或原键重放取得完整回执后，三种路径均不得为初始化回读 Realm 快照、扫描流或读取精确 current。
 
 **普通 Collaboration Realm 的本人敲门和本人 leave 提交确认（normative）。** 仅适用于原账号站 H 认证的 Human Device 通过普通 self 单 Event 提交原签 `ak.member.state`，Realm scope、实际作者、成员目标、完整 AccountId 与原转发及设备均匹配，动作限无正文 `knock`、普通本人 `leave` 或[重激活本人 cleanup](./current-state.md)。后者另核实际目标与原加入 J，仅为本节确认及必要终止安装按普通本人 leave 处理，不开放群读权。治理站 G 独立核入群策略和真实成员前态。H 从认证转发取得 `committed`／`duplicate` 后，必须把获胜 Commit 与实际冻结的完整原签请求配对，核 Event 和 Commit 内容 ID、原签与历史设备绑定、Realm、stream、position、event_id、治理链、原签发任期与历史方法。每次交付均核当前会话及披露资格。同位置双签或与已验前驱冲突仍须拒绝并按原规则冻结；晚于该结果的合法已验 head 本身不构成冲突。
 
@@ -159,8 +183,9 @@ Account Station 负责 session、本地可见性、缓存与本客户端合同�
 ### 1.2 普通客户端的 Station 接入（normative）
 
 Realm finality 的信任锚是 genesis + handoff chain 确定的 current governance Station。本节是普通客户端首次
-登录、恢复连接与重新接入自己 Station 的唯一合同：它**不要求**客户端实现 DID method-native 的历史 verifier，
-也**不授权**客户端把任意外部服务当作自己的 Station。
+登录、恢复连接与重新接入自己 Station 的唯一合同。仅建立连接无需重放 DID 方法历史，也不授权客户端把任意外部服务当作自己的 Station。
+`StationConnectionBinding` 与 `ServiceDescribe`（含 `ResolutionCommitment`）均不提供 StreamCommit 验签公钥，
+不得替代 §2.1 普通群创世回执要求的已验方法历史。已知的新承诺约束缓存复用，即使认证绑定未变也须核对。
 
 1. **独立起点**：客户端 MUST 从用户明确选择的 Station HTTPS base URL，或部署独立预配的 base URL 与预期
    身份/认证绑定开始。搜索结果、邀请、二维码与 redirect 只提供候选，MUST NOT 自动替换该选择。TLS MUST
@@ -183,7 +208,7 @@ Realm finality 的信任锚是 genesis + handoff chain 确定的 current governa
    refresh 与既有凭据发送，并保留旧绑定与账号材料；只有用户显式重新选择并确认新绑定，或独立受信的部署
    管理渠道授权更新之后，才可安装新绑定并**重新认证**。MUST NOT 向新权威转交旧 handoff、authorization
    code、refresh token 或 SessionGrant，MUST NOT 以"重试""重新连接"或清缓存代替重新接入。
-6. **独立验证不被替代**：客户端不重放 DID 历史，并不免除服务端的独立验证义务——Station、registry、联邦
+6. **独立验证不被替代**：客户端接入时不重放 DID 历史，并不免除服务端的独立验证义务——Station、registry、联邦
    接收方与独立审计者各自的原生验证职责不变。不能验证的候选 MUST NOT 被标记 verified，也 MUST NOT 作为
    隐式账号接入依据。
 
