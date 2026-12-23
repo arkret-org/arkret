@@ -78,7 +78,7 @@
     },
     "controller_account_gate_attestation": {
       "type": "object",
-      "description": "Account Authority answer to one question: is the controller principal behind an Agent key authorization still eligible? Signed under ak.controller_account_gate.v1. Member order is byte-for-byte the binding_fields order of that domain_separations row; proof follows as the detached signature over exactly those bound members. It is privacy minimised by construction: a service-local account_id, a raw account current state or a caller-asserted active boolean is a schema violation, not an optional member.",
+      "description": "Account Authority answer to one question: is the controller principal behind an Agent key authorization still eligible? Signed under ak.controller_account_gate.v1. Member order is byte-for-byte the binding_fields order of that domain_separations row; proof follows as the detached signature over exactly those bound members. It is privacy minimised by construction: a service-local account_id, a raw account current state or a caller-asserted active boolean is a schema violation, not an optional member. Applies ak.time_tolerance.controller_gate.v1.",
       "required": [
         "schema",
         "principal_id",
@@ -201,7 +201,7 @@
     },
     "agent_key_authorization": {
       "type": "object",
-      "description": "Projection of the key authenticated by one complete ak.agent.key.authorize Event. It is never a second wire certificate and never an authority source: the consumer separately verifies the Event producer proof and the authority-signed StreamCommit that covers it.",
+      "description": "Projection of the key authenticated by one complete ak.agent.key.authorize Event. It is never a second wire certificate and never an authority source: the consumer separately verifies the Event producer proof and the authority-signed StreamCommit that covers it. Applies ak.time_tolerance.agent_authorization.v1.",
       "required": [
         "agent_id",
         "agent_key_id",
@@ -472,7 +472,7 @@
     },
     "agent_authority_state_attestation": {
       "type": "object",
-      "description": "The single Agent Authority state signature, made under ak.agent_authority_state_evidence.v1 by the authoritative service DID of that PCR. It binds the exact authority, verification method, state digest and observation window verbatim; the controller proof, the Account Authority gate and the StreamCommit signatures each stay separate.",
+      "description": "The single Agent Authority state signature, made under ak.agent_authority_state_evidence.v1 by the authoritative service DID of that PCR. It binds the exact authority, verification method, state digest and observation window verbatim; the controller proof, the Account Authority gate and the StreamCommit signatures each stay separate. Applies ak.time_tolerance.agent_authority.v1.",
       "required": [
         "authority_id",
         "verification_method",

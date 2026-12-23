@@ -564,7 +564,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Exact recipient-native-endpoint signed history request. Endpoint authorization is recipient.authorization_event_id. Scope read authority is independently verified at the accepting StreamCommit cut and again for new grant issuance/delivery; this object is not a permission grant. Its endpoint key is the native verified MLS leaf key and may differ from the independently verified Event producer key. No top-level authorization_event_id exists."
+      "description": "Exact recipient-native-endpoint signed history request. Endpoint authorization is recipient.authorization_event_id. Scope read authority is independently verified at the accepting StreamCommit cut and again for new grant issuance/delivery; this object is not a permission grant. Its endpoint key is the native verified MLS leaf key and may differ from the independently verified Event producer key. No top-level authorization_event_id exists. Time checks: ak.time_tolerance.history_request.v1."
     },
     "history_backup_access": {
       "type": "object",
@@ -733,6 +733,7 @@
       "description": "Private canonical Blob preimage; scope_cleanups correspond one-for-one to all original inventory entries in the same order. Each entry has verified rekeyed, removed or irreversible terminated evidence. A departed scope is never omitted or rejoined. SHA256 domain is ak.content.cleanup_inventory.v1 followed by LF and JCS."
     },
     "recovery_source_attestation": {
+      "description": "Time checks: ak.time_tolerance.content_recovery.v1. Applies ak.time_tolerance.content_recovery_commit.v1, ak.time_tolerance.content_recovery_replay.v1.",
       "type": "object",
       "required": [
         "event_id",
@@ -786,7 +787,7 @@
     },
     "recovery_source": {
       "type": "object",
-      "description": "Human fact.accepted_at is the original Device authorization Commit time, no later than attested_at. The covering MLS StreamCommit independently dates recovery acceptance within the source window. Agent runtime fact.accepted_at remains its covering Commit time. The two recovery MLS steps in a Human holder PCR retain this fact only with verified native authorization, prepared inventory and private disclosure.",
+      "description": "Human fact.accepted_at is the original Device authorization Commit time, bounded against attested_at by ak.time_tolerance.content_fact.v1. The covering MLS StreamCommit independently dates recovery acceptance within the source window. Agent runtime fact.accepted_at remains its covering Commit time. The two recovery MLS steps in a Human holder PCR retain this fact only with verified native authorization, prepared inventory and private disclosure.",
       "required": [
         "attestation",
         "origin_resolution"
@@ -861,7 +862,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Origin backup-keeper statement for a Human Account Device over the exact complete original Event and registered protection slots. The issuer verifies native accepted root storage, sufficient recipient and permanent retention from first PUT; a signer-only proof or copied ciphertext cannot issue this statement. The statement grants no writer, membership, read or migration authority."
+      "description": "Origin backup-keeper statement for a Human Account Device over the exact complete original Event and registered protection slots. The issuer verifies native accepted root storage, sufficient recipient and permanent retention from first PUT; a signer-only proof or copied ciphertext cannot issue this statement. The statement grants no writer, membership, read or migration authority. Time checks: ak.time_tolerance.content_backup.v1. Applies ak.time_tolerance.content_backup_commit.v1, ak.time_tolerance.content_backup_replay.v1."
     },
     "backup_source": {
       "type": "object",
@@ -1000,7 +1001,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Native current origin authorization. Stable I contains exactly replacement, inventory_digest, inventory_entry and nonce_base64url. Current destination, delivery challenge, method, validity and signature are signed but excluded from I. They are included in the full outer request hash; no nonce-only canonical hash is permitted. After current/native qualification, subject/episode/nonce durably reserves exact I even when first domain eligibility rejects; fresh delivery challenge cannot rebind I. Origin reservation is global across destinations and precedes source signing. Reservation alone installs no scope safety effect. The origin-signed predecessor_authorization_event_ids is a frozen native association to I, excluded from its four-field digest but immutable across observations. The governor associates only retained exact same-Actor/scope/genesis obligations; no unsigned or caller-provided causal relation is accepted. Accepting verified supersession evidence durably fences these exact instances under the scope lock before the participation result, independently of reservation or retirement eligibility."
+      "description": "Native current origin authorization. Stable I contains exactly replacement, inventory_digest, inventory_entry and nonce_base64url. Current destination, delivery challenge, method, validity and signature are signed but excluded from I. They are included in the full outer request hash; no nonce-only canonical hash is permitted. After current/native qualification, subject/episode/nonce durably reserves exact I even when first domain eligibility rejects; fresh delivery challenge cannot rebind I. Origin reservation is global across destinations and precedes source signing. Reservation alone installs no scope safety effect. The origin-signed predecessor_authorization_event_ids is a frozen native association to I, excluded from its four-field digest but immutable across observations. The governor associates only retained exact same-Actor/scope/genesis obligations; no unsigned or caller-provided causal relation is accepted. Accepting verified supersession evidence durably fences these exact instances under the scope lock before the participation result, independently of reservation or retirement eligibility. Time checks: ak.time_tolerance.content_cleanup.v1. Applies ak.time_tolerance.content_cleanup_commit.v1, ak.time_tolerance.content_cleanup_replay.v1."
     },
     "recovery_scope_cleanup_source": {
       "type": "object",
@@ -1138,7 +1139,7 @@
           }
         }
       ],
-      "description": "Governor-signed private native absence or irreversible terminal fact for one frozen recovery inventory entry. removed proves every displaced endpoint is absent after reconciliation and the episode fence; terminated proves a registered irreversible lifecycle and permanent no-future-content gate, not a fictional zero leaf count. No current membership, business history, other-member roster, root or backup is disclosed. The signature domain is ak.mls.scope_retirement.v1 followed by LF and JCS(proof without signature). scope_cut belongs to the target scope. terminal_source_digest binds an independently native-qualified direct or registered upstream terminal source; that private source can belong to another stream and is not disclosed by the proof."
+      "description": "Governor-signed private native absence or irreversible terminal fact for one frozen recovery inventory entry. removed proves every displaced endpoint is absent after reconciliation and the episode fence; terminated proves a registered irreversible lifecycle and permanent no-future-content gate, not a fictional zero leaf count. No current membership, business history, other-member roster, root or backup is disclosed. The signature domain is ak.mls.scope_retirement.v1 followed by LF and JCS(proof without signature). scope_cut belongs to the target scope. terminal_source_digest binds an independently native-qualified direct or registered upstream terminal source; that private source can belong to another stream and is not disclosed by the proof. Time checks: ak.time_tolerance.content_retirement.v1."
     },
     "recovery_scope_cleanup_response_body": {
       "oneOf": [
@@ -1297,7 +1298,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Current-governor signed delivery of one immutable historical proof. It certifies native proof and monotone fence retention/import at delivery, binds the exact fresh origin authorization, challenge, stable intent and recipient Station, and never rewrites the original proof. Signature domain: ak.mls.scope_retirement_delivery.v1 plus LF and JCS(attestation without signature). Freshness applies at receipt, not as a global completion lease."
+      "description": "Current-governor signed delivery of one immutable historical proof. It certifies native proof and monotone fence retention/import at delivery, binds the exact fresh origin authorization, challenge, stable intent and recipient Station, and never rewrites the original proof. Signature domain: ak.mls.scope_retirement_delivery.v1 plus LF and JCS(attestation without signature). Freshness applies at receipt, not as a global completion lease. Time checks: ak.time_tolerance.content_delivery.v1, ak.time_tolerance.delivery_source.v1. Applies ak.time_tolerance.content_delivery_commit.v1, ak.time_tolerance.content_delivery_replay.v1."
     },
     "recovery_chat_commit_ref": {
       "allOf": [

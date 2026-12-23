@@ -3945,7 +3945,7 @@
       "applies_to_fixtures": [
         "protocol-time-tolerance-fixture.json"
       ],
-      "description": "Projects the three registered protocol clock-tolerance scenarios at every inclusive limit and one millisecond beyond it: approval approved_at is future-only, while temporal constraints and blob presign TTLs cover both future not-before and past-expiry edges.",
+      "description": "Projects the canonical signed delta, precision, lifetime, expiry and elapsed-time boundaries per clock scenario.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/protocol-time-tolerance-fixture.json"
       ]

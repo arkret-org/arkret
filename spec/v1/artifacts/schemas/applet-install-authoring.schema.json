@@ -429,6 +429,7 @@
       "additionalProperties": false
     },
     "authoring_request": {
+      "description": "Apply issuance freshness only to candidate generation. ak.time_tolerance.applet_authoring.v1.",
       "type": "object",
       "x-arkret-signature-domain": "ak.applet_managed_actor_authoring_request_proof.v1",
       "required": [

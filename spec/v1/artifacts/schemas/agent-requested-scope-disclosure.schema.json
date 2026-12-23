@@ -85,7 +85,7 @@
         },
         "created_at": {
           "$ref": "#/$defs/timestamp",
-          "description": "issued_at <= created_at <= verification time < expires_at."
+          "description": "Apply ak.time_tolerance.challenge_proof.v1 to created_at. Match the issued challenge and consume it once before expires_at on its issuer clock. Do not order clocks across machines."
         },
         "signature": {
           "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature",

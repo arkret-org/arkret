@@ -88,7 +88,7 @@
     },
     "consent_admission_cut": {
       "type": "object",
-      "description": "Inline caller-station consent admission cut (0 < expires_at - evaluated_at <= 10s, <= invitation.expires_at) covered by RFC 9421 signature and >=128-bit nonce.",
+      "description": "Inline caller-station consent admission cut covered by RFC 9421 signature and >=128-bit nonce. Required exactly for invitation exchange. Apply ak.time_tolerance.consent_admission_cut.v1. Enforce positive lifetime, strict local expiry capped by invitation expiry, and no reuse or inferred transit age.",
       "required": [
         "evaluated_at",
         "expires_at"

@@ -518,6 +518,7 @@
       "x-arkret-name-role": "request_body"
     },
     "proxy_response_body": {
+      "description": "Read-only list and effects require a live request-bound HTTP response signature under ak.time_tolerance.consent_signed_read.v1. Writes use ak.time_tolerance.consent_proxy_write.v1. Never extend the request deadline or restart the original timer on retry.",
       "type": "object",
       "required": [
         "request_digest",
@@ -672,7 +673,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Only the independently verified current PCR authority publishes accepted private effects to the exact holder hosting Station; this is a display and wakeup projection, never a private CAS command.",
+      "description": "Only the independently verified current PCR authority publishes accepted private effects to the exact holder hosting Station; this is a display and wakeup projection, never a private CAS command. Apply ak.time_tolerance.consent_publish.v1 to each fresh attempt. The receiver has no request timer or authorization cache.",
       "x-arkret-name-role": "request_body"
     },
     "effects_publish_response_body": {

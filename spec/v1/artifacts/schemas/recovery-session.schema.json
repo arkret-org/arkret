@@ -986,6 +986,7 @@
       "x-arkret-signature-domain": "ak.identity.recovery_device_possession.v1"
     },
     "inline_recovery_proof": {
+      "description": "Time checks: ak.time_tolerance.inline_recovery.v1.",
       "type": "object",
       "required": [
         "kind",

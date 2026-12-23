@@ -131,7 +131,7 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 9007199254740991,
-      "description": "Fixed elapsed duration in milliseconds from the issuer-ledger original authenticated session start. Refresh, reconnect and restart preserve the same lineage and start. Verified sessionless operations make only this predicate neutral. Zero expires immediately; timestamp+duration overflow is unknown."
+      "description": "Fixed elapsed duration in milliseconds from the issuer-ledger original authenticated session start under ak.time_tolerance.session_budget.v1. The entire trusted issuer-time interval must be within the authorized window to match. Refresh, reconnect and restart preserve the same lineage and start. Verified sessionless operations make only this predicate neutral. Zero expires immediately; timestamp+duration overflow is unknown."
     },
     "message_edit_window_ms": {
       "type": "integer",
@@ -521,7 +521,7 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 9007199254740991,
-      "description": "Positive fixed elapsed duration in milliseconds. Each approval vote is valid only when the target covering committed_at <= that vote input.approved_at + timeout_ms, inclusive and with zero tolerance. The same rule applies to Event and operation targets; receiver clocks and first-seen timestamps never anchor it. Omission adds no grant-local age limit."
+      "description": "Positive fixed elapsed duration in milliseconds under ak.time_tolerance.approval_timeout.v1, bounding the signed timestamp span independently of physical delivery time. Each approval vote is valid only when the target covering committed_at <= that vote input.approved_at + timeout_ms, inclusive and with zero tolerance. The same rule applies to Event and operation targets; receiver clocks and first-seen timestamps never anchor it. Omission adds no grant-local age limit."
     },
     "approval_threshold": {
       "oneOf": [

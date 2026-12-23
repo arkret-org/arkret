@@ -187,7 +187,7 @@
     },
     "recovery_key_agreement_entry": {
       "type": "object",
-      "description": "Dedicated X25519 HPKE recipient for key-backup envelopes. It cannot verify recovery_unlock or authorize DID/Event operations.",
+      "description": "Dedicated X25519 HPKE recipient for key-backup envelopes. It cannot verify recovery_unlock or authorize DID/Event operations. Time checks: ak.time_tolerance.recovery_key.v1.",
       "required": [
         "key_agreement_ref",
         "key_agreement_algorithm",

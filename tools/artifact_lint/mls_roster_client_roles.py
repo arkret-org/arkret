@@ -5,6 +5,8 @@ from __future__ import annotations
 import base64
 import copy
 import json
+
+from tools.checks.identity_clock import claim_at_commit
 import hashlib
 
 from cryptography.exceptions import InvalidSignature
@@ -147,7 +149,7 @@ def check_mls_roster_client_roles(lint: Lint) -> None:
         record = row["record_projection"]
         at = record["committed_at"]
         valid = (row["not_before"] <= at < row["expires_at"]
-                 and (record["kind"] == "genesis" or record["claim_attestation"]["claimed_at"] <= at)
+                 and claim_at_commit(record)
                  and digest([record]) == row["expected_projection_digest"])
         if valid != row["expect_valid"]:
             lint.fail(fixture_path, f"historical admission cut failed for {row['name']}")

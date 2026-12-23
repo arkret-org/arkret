@@ -242,7 +242,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Minimal audience/request/stage-bound verdict, consumed only as the direct response to the outstanding fresh authorized request. Signature/TTL alone never authorize another cut. No Consent ID, revision, value, PCR head, existence or history is disclosed.",
+      "description": "Minimal audience/request/stage-bound verdict, consumed only as the direct response to the outstanding fresh authorized request. Signature/TTL alone never authorize another cut. No Consent ID, revision, value, PCR head, existence or history is disclosed. Apply ak.time_tolerance.call_invitation_admission.v1 at release with the original local request timer. Never outlive the invitation.",
       "x-arkret-signature-domain": "ak.call.invitation.admission.v1",
       "x-arkret-name-role": "decision"
     },
@@ -348,7 +348,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Require endpoint proof for a first join across distinct services. Omit only on same-service admission or a current exact endpoint renewal under media-service-binding section 3.",
+      "description": "Require endpoint proof for a first join across distinct services. Omit only on same-service admission or a current exact endpoint renewal under media-service-binding section 3. Validate created_at, positive lifetime and strict expiry per ak.time_tolerance.call_voluntary.v1.",
       "x-arkret-signature-domain": "ak.call.voluntary_join.v1"
     },
     "voluntary_join_proof": {

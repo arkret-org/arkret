@@ -362,6 +362,7 @@
       "description": "Home Station evidence for one encrypted Sidecar frame. Both cuts bind the same sender and active admission. The current context set is complete. Omit the entire projection if it exceeds 32768 canonical JSON bytes."
     },
     "call_media_lease": {
+      "description": "Apply ak.time_tolerance.call_media_lease.v1 per leg. Upstream session, key and project deadlines may only shorten the lease. Repeating a frame cannot renew it.",
       "type": "object",
       "required": [
         "kind",

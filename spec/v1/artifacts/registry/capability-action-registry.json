@@ -2295,6 +2295,14 @@
       "duration_arithmetic": "fixed_elapsed_integer_milliseconds",
       "valid_interval": "anchor_inclusive_deadline_exclusive",
       "clock_uncertainty": "unknown_on_boundary_overlap_no_skew_grace",
+      "issuer_time": {
+        "sample": "active_exact_token_response.evaluated_at",
+        "binding": "signed_request_and_credential",
+        "sources": "request_sample_or_direct_issuer_sync",
+        "both": "intersect_or_unknown",
+        "neither": "unknown",
+        "precommit": "locked_recheck_before_recompute_at"
+      },
       "evaluation_class": {
         "max_duration_ms": "realm_state_or_external_by_authorization_owner",
         "max_session_duration_ms": "external"

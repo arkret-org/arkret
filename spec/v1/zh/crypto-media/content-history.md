@@ -130,7 +130,7 @@ signature使用标准Ed25519 service签名形状，kid等于verification_method�
 `UTF8("ak.content.backup_source.v1\n") || JCS(attestation删除signature)`。
 origin_resolution须在attested_at冻结完整method-native Service历史，独立验证该Station保管服务的
 实际签名method／公钥；不是调用方公钥、当前DID捷径或仅有签名者授权的证明。
-attested_at不得晚于首次准入now，`0 < expires_at-attested_at <= 300秒`且now早于expires_at；
+首次准入按 `ak.time_tolerance.content_backup.v1` 核 attested_at、签发寿命及本机严格截止；
 来源过期只要求重新核验签发，不允许删除根。已accepted exact retry仍先返回原结果，不重跑当前门。
 
 origin在自己的同一原生锁定cut核原Event／proof、原群结果、根包首次接纳索引、精确Root／backup引用、
@@ -153,6 +153,10 @@ Human／用户管理Agent不因此取得更换逻辑Station的能力；同Statio
 它不证明根包原生PUT、Service当前资格或故障后的物理耐久，后者须独立真实服务验收。
 
 ### 3.2 Realm Bot 或桥接网关的原生根备份（normative）
+
+Realm Actor 来源证明用 `ak.time_tolerance.actor_content_backup.v1`。所有在线备份、恢复和清理来源
+均须在接收与关联提交截点分别核验原签 `attested_at` 的未来上界与严格截止。未绑定请求的转发证明
+在途时间未知，仅当前事务可用，不得缓存授权。
 
 桥接代发仅由实际持钥的受管网关按本节备份和恢复，不为其代表的轻量 Ghost 分别建立备份。
 
@@ -360,6 +364,7 @@ recovery_ref、recipient_ref、accepted_at、真实 service_id／governance_gene
 context 固定为 `ak.realm_actor_content_backup_admission_signature.v1`；按 proof registry 的 unsigned projection
 及 detached-signature 转录验证，receipt.signature.created_at 与原 admission.accepted_at 一致；包的 created_at 仍是原 producer 签署值，不得改写。
 admission.accepted_at 必须取真实 first-PUT 耐久接受时钟，不由包 created_at／客户端声称时间或重试时钟代替。
+首次 PUT、接收及重放均按该原始回执核对签名时间相等。此来源没有在线证明的 attested_at 或 expires_at，MUST NOT 从接纳时间推导新期限，也不授予新的写权限。外层请求仍按当前授权及传输窗口核验。
 服务签名必须由独立验证的原始治理任期及
 原 Service method-native history 支持；origin_resolution 只证明方法 key，不单独证明谁是原治理方。
 governance_history 必含真实 Genesis Event＋Commit＋依原 digest 约束携带的 producer fact，以及到原接受任期的
@@ -509,7 +514,7 @@ recipient先提交原签durable `ak.mls.history_request`，payload为closed hist
 其payload由`history_grant`定义。recipient_key_event_id必须指向上述accepted request原件；
 核原request producer原签与原生端点绑定；grant的完整recipient、HPKE公钥、history_cut及expires_at
 必须与该request逐字段相等，不能换key、换授权实例或扩大cut。recipient_key_event_id绑定原request Event。
-请求TTL最多900秒、expires_at大于created_at，过期请求不能签发或领取新的grant；
+按 `ak.time_tolerance.history_request.v1` 验证请求原签 Event 的 created_at、正寿命与截止，过期请求不能签发或领取新的grant；
 issuer与recipient在交付时均重查current资格，不能以请求原来有效绕过撤销。
 issuer须有当前披露资格和对应材料；recipient须有当前读取资格，
 并与Actor／endpoint／HPKE key／原请求及有效期逐字段绑定。该kind不授予membership、不修改MLS私态。
@@ -720,7 +725,7 @@ recovery_source，包含exact recovery_source_attestation及在attested_at冻结
 attestation按UTF8("ak.mls.recovery_source.v1\n") || JCS(attestation删除signature)签署，复用标准Ed25519 service签名形状。
 必须逐字绑定Event ref、完整replacement、scope、base、previous_epoch、inventory_digest与该origin来源的verification_method；
 origin签署时原Event ID、endpoint、授权实例和公钥均已冻结，不预签尚未由governor确定的committed_at或最终fact摘要。binding.authorization_event_id必须等于replacement.authorization_event_id，
-binding.base_group_state_event_id及expected_epoch必须逐项等于原payload的base_group_state_event_id及previous_epoch；scope/current membership仍由governor独立核验。原接纳时TTL<=300秒，attested_at <= committed_at < expires_at且expires_at-attested_at在(0,300秒]内，
+binding.base_group_state_event_id及expected_epoch必须逐项等于原payload的base_group_state_event_id及previous_epoch；scope/current membership仍由governor独立核验。按 `ak.time_tolerance.content_recovery.v1` 验证 attested_at 和正寿命，收件用当前时刻，提交和全端名册回放用原 committed_at，两者均须通过签发上界并严格早于 expires_at，
 签名method在attested_at须属于该Actor owning Station且获assertionMethod／Station服务角色授权。
 source.verification_method仅标识该owning Station对source的服务签名方法；它不是原Event的Device／Agent producer方法，二者不得强制相等。
 重试保留完全相同source；终局未知先对账，不能重绑到新Event或新base。
@@ -729,7 +734,7 @@ roster recovery记录保留完整recovery_source，origin_resolution不是当前
 同core、已登记方法版本、完整历史及原签，核source与原Event／binding逐项一致；
 另核covering StreamCommit的producer_signer_fact_digest等于SHA256(JCS完整原fact))。
 原fact的Event、完整Actor和authorization Event须逐字绑定source／replacement；其实际method须逐字等于原Event.producer_proof.verification_method，并以原fact的公钥独立验证该Event producer原签，
-Human 还须核 DeviceId。Human fact.accepted_at 精确等于设备授权原 Commit.committed_at，须不晚于 source.attested_at；原授权在来源签署时及治理接纳时均有效。换钥时间由覆盖换钥 Event 的 StreamCommit.committed_at 单独证明。Agent runtime fact.accepted_at 仍等于该覆盖 Commit.committed_at。
+Human 还须核 DeviceId。Human fact.accepted_at 精确等于设备授权原 Commit.committed_at，须按 `ak.time_tolerance.content_fact.v1` 核对相对 source.attested_at 的签发上界；原授权在来源签署时及治理接纳时均有效。换钥时间由覆盖换钥 Event 的 StreamCommit.committed_at 单独证明。Agent runtime fact.accepted_at 仍等于该覆盖 Commit.committed_at。
 
 Human 业务 MLS scope 的恢复握手使用原 Account Device 历史事实合同；PCR 本身禁止 External Commit 与 Member 清理 Commit。PCR 注册、授权、设备重锚与原签 ak.mls.history_recovery 控制进度沿各自原生证明合同，保留 PCR 私有读取门。
 再验原endpoint producer签名及RFC path leaf。
@@ -853,7 +858,7 @@ predecessor_authorization_event_ids为本Actor在该exact scope／genesis关联�
 PCR cut／原件或Agent私有requested scope。signature为标准Ed25519 service形状，kid等于verification_method，
 签名字节唯一为`UTF8("ak.mls.recovery_scope_cleanup_authorization.v1\n") || JCS(attestation删除signature)`。
 origin_resolution按attested_at验证method-native Station服务角色、原签及同core；不能以当前DID、公钥自报或一个verified布尔替代。
-在原生准入cut要求attested_at<=now<expires_at且有效期在(0,300秒]内；writer等待后也重核当前资格与有效期。
+在原生准入 cut 按 `ak.time_tolerance.content_cleanup.v1` 检查 attested_at、正寿命与严格截止；writer等待后也重核当前资格与有效期。
 peer还须通过Service HTTP认证，实际caller／来源Station／replacement.actor_id.account_id.station_id相符，destination为当前governor；
 治理方独立核原group／scope／genesis、accepted entry basis及自己账本中的原endpoint参与事实。无此原生参与来源不得受理。
 同Station也执行相同门；各服务仅经登记网络接口调用，数据库、配置、私钥和后端函数继续隔离。
@@ -901,8 +906,8 @@ governance_generation、nonce_base64url、delivery_challenge_base64url、atteste
 authorization_digest=`sha256(JCS(本次完整来源attestation，包括signature))`；proof_digest=`sha256(JCS(完整原proof))`。
 request_digest与nonce取同I，challenge逐字取本次请求，recipient_service_id为经认证的owning Station；gov／generation为本次合法当前任期。
 标准Ed25519签名的kid等于verification_method，字节为`UTF8("ak.mls.scope_retirement_delivery.v1\n") || JCS(delivery_attestation删除signature)`。
-本次source.attested_at<=delivery.attested_at<delivery.expires_at<=source.expires_at，交付窗口在(0,300秒]内；
-receiver首次验收时要求delivery.attested_at<=now<delivery.expires_at。错challenge、来源摘要、audience、任期、proof或未导入fence均拒绝。
+本次按 `ak.time_tolerance.delivery_source.v1` 核 source.attested_at 相对 delivery.attested_at 的上界，且 delivery.expires_at 不得晚于 source.expires_at；
+首次验收按 `ak.time_tolerance.content_delivery.v1` 核 delivery.attested_at、正寿命与本机严格截止。历史清理原件按 `ak.time_tolerance.content_retirement.v1` 于原业务截点核验，不能替代新交付证明。错challenge、来源摘要、audience、任期、proof或未导入fence均拒绝。
 原证明历史资格与本次交付current资格分开核验；旧method正常轮换不撤销原签事实，当前非法governor却不能因持旧proof签新交付。
 
 **交接、缓存及重试**：只在authority-commit-log §8.1／§8.2允许的原Realm发生合法治理handoff；Human／用户管理Agent PCR、

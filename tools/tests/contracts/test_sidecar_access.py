@@ -1,9 +1,18 @@
 """Executable reference decisions for Sidecar authorization and isolated probe evidence."""
+from functools import cache
 import json
 from pathlib import Path
 import unittest
 
 ART = Path(__file__).resolve().parents[3] / "spec/v1/artifacts"
+
+
+@cache
+def time_rule(name):
+    registry = json.loads((ART / "registry/contract-registry.json").read_bytes())["protocol_time_tolerance_registry"]
+    rule = next(row for row in registry["scenarios"] if row["scenario_id"] == f"ak.time_tolerance.{name}.v1")
+    skew = next(row["value"] for row in registry["tolerances"] if row["tolerance_id"] == rule["tolerance_id"])
+    return rule["window"], skew
 
 
 def decide(vector, data):
@@ -18,12 +27,20 @@ def decide(vector, data):
                     exchange_open=data["exchange_open"])
     if vector != "ak.vector.sidecar.media_authority.v1":
         raise ValueError(vector)
-    limit = min(data["evaluated_ms"] + 60000, data["issued_ms"] + 60000, data["expires_ms"],
-                data["session_end_ms"], data["key_end_ms"])
+    project, project_skew = time_rule("project_head_freshness")
+    lease, lease_skew = time_rule("call_media_lease")
+    lifetime = data["project_expires_ms"] - data["evaluated_ms"]
+    remaining = min(project["max_elapsed_ms"] - data["rtt_ms"], lifetime - data["rtt_ms"],
+                    data["project_expires_ms"] - data["received_ms"])
+    limit = min(data["project_expires_ms"], data["expires_ms"], data["session_end_ms"], data["key_end_ms"])
     live = (data["clock_known"] and data["effective"]
             and data["admitted_generation"] == data["current_generation"]
-            and data["issued_ms"] <= data["now_ms"]
-            and data["now_ms"] + data["uncertainty_ms"] < limit)
+            and data["evaluated_ms"] <= data["received_ms"] + project_skew
+            and 0 < lifetime <= project["max_lifetime_ms"]
+            and data["rtt_ms"] >= 0 and 0 <= data["held_ms"] < remaining
+            and data["issued_ms"] <= data["now_ms"] + lease_skew
+            and 0 < data["expires_ms"] - data["issued_ms"] <= lease["max_lifetime_ms"]
+            and data["now_ms"] < limit)
     return dict(media=live, renew=live, synthetic_leave=False)
 
 

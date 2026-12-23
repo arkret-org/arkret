@@ -212,8 +212,7 @@ challenge，编码为无 padding 的 canonical Base64URL；同一申请的重传
 challenge 不是服务端预发凭证，不需要新增 challenge endpoint，与 runtime key Claim 的一次准入证明彼此独立。
 `audience_id` 是已验证的目标 resource service 身份，不得由 HTTP Host 或 caller 自选 verifier 替代。
 
-首次验证必须满足 `0 < expires_at-issued_at <=300s`、`issued_at <= now+30s`、
-`now < expires_at`。30 秒仅容忍签发时间领先，不延长 expiry 或 proof lifetime。
+初次会话及刷新 proof 首次验证按 `ak.time_tolerance.agent_session_proof.v1` 检查 issued_at、正寿命和严格截止。
 时间使用 canonical timestamp；缺失值不得补写。该时窗不改变上述独立 session TTL。
 
 令 `R` 为完整 typed 请求 JSON：`request_canonical_digest` 固定为
@@ -430,7 +429,7 @@ Agent projection MUST 分离三轴：`lifecycle=active|paused|deactivated` 是du
 
 Runtime 持久化本地 Ed25519 私钥，输出仅有 `kty`、`algorithm`、`key` 的公钥。后两层 proof 与 Event 公钥分别按其各自合同编码。Claim MUST 写明完整 `agent_account_id`、`controller_account_id` 和 `principal_control_realm_id`。主人设备验证目标及 raw-key 指纹，再分配 `key_id` 并使 authorize Event 公钥的 `verification_method` 逐字等于 `verification_method`。
 
-PoP 签署 `JCS({context, agent_account_id, controller_account_id, principal_control_realm_id, public_key_digest, attestation_digest?, signature_algorithm, created_at, expires_at})`。context 固定为 `ak.agent_runtime_key_claim_proof.v1`；`public_key_digest` 按已登记的 decoded 32-byte Ed25519 helper 计算；可选 attestation 用其 canonical JCS 摘要，缺席时略去该成员。签名用 canonical unpadded Base64URL 的 64-byte Ed25519 原始值。权威首次接纳使用 canonical UTC 毫秒，要求 `created_at <= now + 60s`、`0 < expires_at - created_at <= 900s` 且 `now < expires_at`。attestation 本身不授予权限。
+PoP 签署 `JCS({context, agent_account_id, controller_account_id, principal_control_realm_id, public_key_digest, attestation_digest?, signature_algorithm, created_at, expires_at})`。context 固定为 `ak.agent_runtime_key_claim_proof.v1`；`public_key_digest` 按已登记的 decoded 32-byte Ed25519 helper 计算；可选 attestation 用其 canonical JCS 摘要，缺席时略去该成员。签名用 canonical unpadded Base64URL 的 64-byte Ed25519 原始值。权威首次接纳使用 canonical UTC 毫秒，按 `ak.time_tolerance.agent_runtime_claim.v1` 核验 created_at、正寿命和严格截止。attestation 本身不授予权限。
 
 新 raw key 的原 Claim MUST 位于单 Event `EventAdmissionSubmission.agent_runtime_key_claim`。同钥续权或其他 Event kind MUST 省略。Station 比较 Claim 与主人原签 Event 的完整身份、PCR 和 raw key。当 Event 为 `ak.agent.key.authorize` 时，提交禁止外层 `expected_commit_id`。Claim 仅计入 canonical `full_body` 摘要，不进入 EventId、StreamCommit 或副本。精确重试保留原完整提交字节；恢复已接纳结果不再校验旧 PoP 的当前时效或重跑接纳。未接受的请求仍核当前前态及 PoP。更换 Claim 形成不同的外层请求，既不能二次接纳同一 Event，也不构成 EventId 见证分歧。
 
@@ -732,9 +731,19 @@ class/holder 是闭合组合：
 | `standard` | `agent_runtime` | 完整 Agent Account、真实 verification_method、当前 active agent_key_authorization_event_id；禁止伪 Device 字段，保留主人/current/selection/管理门 |
 | `recovery_session` | `recovery_candidate_device` | fresh Bound AccountHandoff 与 candidate 持钥，最长 15 分钟、不可 refresh/upgrade、无 accepted device_binding，仅限已登记恢复操作 |
 
-恢复完成只能经独立 Standard 签发，旧 record 不得原地升级。issuer 与资源服务 MUST 拒绝 not_before 前、expires_at 后或 class/holder/scope 不一致的请求。尚未 not_before 使用既有 failed_precondition，不新增生命周期状态。
+恢复完成只能经独立 Standard 签发，旧 record 不得原地升级。issuer 与资源服务 MUST 拒绝已到 expires_at 或 class/holder/scope 不一致的请求。
+仅已确认即签即用且所有父授权已生效的 SessionGrant 跨服务起点采用 `ak.time_tolerance.session_grant.v1`。
+显式排期或无法辨别时严格要求 `not_before <= now`。尚未生效使用既有 failed_precondition，不新增生命周期状态。
+受限会话另按 [约束规则](../authz/constraint-schema.md) 核对签发方预算；资源服务只能依据认证的 exact-token 内省响应取其 `evaluated_at` 采样。
 
 ### 6.2 签发与 durable exact replay（normative）
+
+Owned Agent 的在线权威和控制者门分别按 `ak.time_tolerance.agent_authority.v1` 和
+`ak.time_tolerance.controller_gate.v1` 核签发上界及严格截止。发行视图和签名者证据按
+`ak.time_tolerance.agent_resolved.v1`、`ak.time_tolerance.agent_signed.v1`、`ak.time_tolerance.agent_committed.v1`
+分别核签名者解析证据的 resolved_at、当前授权 Commit 的 signature.created_at 与 committed_at。三者仅核未来上界，不凭空增加截止字段或淘汰长期有效的已提交授权。内嵌的即签授权、接纳事实与端点活性按 `ak.time_tolerance.agent_authorization.v1`、
+`ak.time_tolerance.agent_accepted.v1`、`ak.time_tolerance.agent_liveness.v1` 核业务截点，不得延长原截止。
+跨站转发未绑定接收方请求时不能推断原始年龄，不得建立治理站授权缓存。
 
 issuer MUST 在同一自身事务中固定 `(issuer_id,operation_or_proof_kind,request_identity)`、完整 canonical intent、独立 ID、随机 secret、全部 immutable metadata、生命周期与首次 outcome，再对外响应。secret 和可精确重放的 outcome MUST 按现有静态加密/secret-store 规则保护；只存不可恢复 hash 而重试再生 secret 不合规。
 
@@ -821,6 +830,11 @@ Envelope 的签名输入固定为 `UTF8("ak.key_backup_signature.v1") || 0x0A ||
 server 只存 ciphertext、索引和 signed metadata，不能解密、重签或选择 primary recovery series。closed plaintext keybag 的 item kind 由 schema allowlist 决定，不包含 identity-root 或 device private key。
 
 ### 7.3 恢复流程
+
+备份解锁、删除、Realm Actor 解锁、Agent 作用域披露、恢复交接和组织注册的服务端随机挑战，
+客户端按 `ak.time_tolerance.server_challenge.v1` 验签发时刻，服务端按 `ak.time_tolerance.challenge_proof.v1` 验回传证明。
+签发方以自身时钟在原子消费时检查挑战未到期，核对主体、用途、请求摘要与挑战原件。独立证明有截止时也必须未到期。
+不以挑战和异机证明的墙钟先后关系替代签名绑定及单次消费。
 
 Account 的恢复流程：
 
@@ -1334,6 +1348,10 @@ JCS SHA256；发布方与当前代有效 Device 的授权、策略 CAS 和原有
 中进入签名/绑定原像的 `identity_model` 仍保留，consumer 不得用前者的省略删除后者。
 
 ### 8.2 恢复授权方与精确授权（normative）
+
+`RecoveryKeyAgreementEntry.not_before` 等于所属已验策略 `issued_at` 且策略已按
+`ak.time_tolerance.policy_republication.v1` 原子生效时，按 `ak.time_tolerance.recovery_key.v1` 与策略同时启用。
+排期密钥必须到达自身起点，过期和撤销立即生效。
 
 产品自行完成人脸、身份证明、人工审核、企业审批、通知等待等身份核验；这些流程、材料与证据 MUST NOT 进入协议，接收方也 MUST NOT 接收或校验它们。协议只回答三件事：账号是否**事先**授权了这位恢复授权方，该授权方是否为**本次**账号控制权变更签发了有效且精确绑定的授权，以及这次执行**现在**是否仍被允许。
 

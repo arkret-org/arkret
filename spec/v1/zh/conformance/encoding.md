@@ -272,9 +272,10 @@ Hybrid Logical Clock 的 wire 形态固定为 `<unix_ms_hex>-<logical_hex>-<node
 排序按 `(unix_ms, logical, node_id_hash)` 字典序。任一字段宽度、大小写或分隔符不符的输入 MUST 以
 `schema_violation` 拒绝，验证方不得先宽松解析再正规化。
 
+**写入保护（normative）**：服务端与端侧推进前 MUST 对远端物理分量和本节点持久化水位各自同时应用 `ak.time_tolerance.hlc_warning.v1` 和 `ak.time_tolerance.hlc_hard_limit.v1`，写入前再检查候选值。越过告警界告警，越过硬界拒绝推进。每次推进同时比对启动以来 UTC 增量与单调经过量，前者超出后者超过硬界则停止持久化并告警。重启时水位超前越过硬界须等待确认，不得回退或清零。
+
 **溢出（normative）**：生产者若在同一 `unix_ms` 内需要把 `logical_hex` 从 `ffff` 再递增，MUST NOT 回绕到
-`0000`，也 MUST NOT 复用任何已发出的 HLC tuple。它 MUST 二选一：等待本地可生成更大的 `unix_ms_hex` 后以
-`logical_hex=0000` 生成新 HLC；或在生成 canonical bytes 之前以本地临时错误终止该次写入并稍后重试。
+`0000`，也 MUST NOT 复用任何已发出的 HLC tuple。生产者 MUST 在生成 canonical bytes 前返回可重试的 `hlc_logical_overflow` 本地错误，禁止人为向物理毫秒进位。`ffff` 本身合法。
 MUST NOT 为逃避溢出伪造更大的 wall clock skew。消费者观察到同一 producer 的 `unix_ms` 不变而 `logical_hex`
 从 `ffff` 回绕到更小值时，MUST 视为无效 HLC 并拒绝，MUST NOT 当作正常排序值接受。
 

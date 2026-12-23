@@ -175,7 +175,7 @@ Service可用已登记authority material读取面取得自己的parent及current
 
 managed author 请求只消费 provision_bot。basis 携完整 effective_scope、accepted registration／
 creation authority／epoch evidence、目标 Station、Applet／Service、package 与标准 `request_id`（`ak:request:<uuidv7>`）。Bridge Service 直接签署轻量 Ghost 的创建 Event，见 [Realm 主体 §3.1](./realm-actors.md#31-轻量-ghost-创建接纳normative)。
-Station request proof绑定exactbasis、current governance identity、issued_at/expires_at，期限≤5minutes；
+Station request proof绑定exactbasis、current governance identity、issued_at/expires_at，仅生成候选时按 `ak.time_tolerance.applet_authoring.v1` 验签发时间和截止，proof.created_at 必须等于 issued_at，后续独立审批不复用此短窗口；
 配置执行的 `new_bot` 路径必须携带治理站签发的 `authoring_request` 原件。验证端只移除请求顶层 `proof`，对其余完整请求的 RFC 8785 规范字节计算 SHA-256 并注入 `payload_digest`，禁止在 proof 中传输该摘要。绑定对象由 `context`、`payload_digest`、`verification_method`、`created_at`、`audience_id` 组成，后三项必须分别匹配已验证治理方签名方法、请求签发时间、目标 Applet Service。`context` 固定注入 `ak.applet_managed_actor_authoring_request_proof.v1`，Ed25519 直接签署 `UTF8(context) || 0x0A || RFC8785_JCS(binding)`，无填充 Base64URL 编码的 64 字节签名仅通过 `proof.signature` 传输。
 
 Service 返回唯一原签 create_event，其中候选的控制签名与外层 Service 签名独立验证。`provision_bot` 返回的 `create_event.payload.request_id` 与 creation transcript 的 `request_id` MUST 与 `basis.request_id` 逐字相等。原件落盘后冷热重放均返回原件，不续期或重签。首次落盘前若授权已过期，必须拒绝创作，由治理方先查询原结果并确认无候选，再重新核权；禁止凭客户端超时推定失败。创立单元、runtimecompletion、current复验、审批及重试按

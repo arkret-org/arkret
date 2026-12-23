@@ -305,7 +305,7 @@
     },
     "device_pairing_target_proof": {
       "type": "object",
-      "description": "Sign the domain prefix and JCS of this object without device_signature before any server allocation. Account and audience must equal the holder-bound gate authorization.",
+      "description": "Sign the domain prefix and JCS of this object without device_signature before any server allocation. Account and audience must equal the holder-bound gate authorization. Time checks: ak.time_tolerance.target_proof.v1.",
       "required": [
         "account_id",
         "device_id",

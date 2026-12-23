@@ -52,7 +52,7 @@ sidebar:
 
 在合并视图中，呼叫私人 Agent 只用该 Sidecar，项目群呼叫只用所选项目。两者禁止隐式回退、桥接或泄露私人活动。Sidecar 由 H 在治理世代 0 独占处理，按入账时间负责 60 秒响铃、120 秒连接及 120 秒空会超时，以本站原生服务签名推进。来源项目 G 不参与该通话。Calendar 软引用不变。
 
-**Sidecar 参会授权（normative）**。H 在同一权威切面校验当前 `admission_generation`、`effective` 状态、项目资格的 60 秒新鲜度及运行密钥与会话动作。主人任一有效设备均可管理权限、强制停录。实际生产录音或转写仍须由获准入册的精确端点签署。
+**Sidecar 参会授权（normative）**。H 在同一权威切面校验当前 `admission_generation`、`effective` 状态、[项目资格的实际剩余有效期](../sync/federation.md)及运行密钥与会话动作。主人任一有效设备均可管理权限、强制停录。实际生产录音或转写仍须由获准入册的精确端点签署。
 
 - 接听新通话或中途加入他人创建的会议均须主人针对本次 Call 和目标世代签署的定向邀请。接听无需预先授予主动呼叫权。直连加入须携 `answer_invitation`，经焦点加入须核对原定向邀请与受权绑定。禁止以 `voluntary`、旧邀请或其他设备的名册记录入场。
 - 主动呼叫限当前世代 `call_initiate_allowed=true` 的 Agent，默认关闭。请求媒体须为 `allowed_call_media` 的子集。只可为自己创建的新通话提交发起腿，向主人发送邀请。该授权不允许加入其他会议。
@@ -411,6 +411,10 @@ pending 复制 Start 的 key_ref 和 retention，附完整 Start EventId。产�
 此单文件绑定固定原 Start epoch。producer 观察到经验证的 epoch／捕获资格变化时 MUST 停止向原段采集；不得合成未授权 Stop Event。 已认证的新 epoch frame-key 安装／新 epoch 媒体帧交付，MUST 先在同一真实本地 writer fence 停写旧 Start key_ref／K_e 段，再允许新 epoch 明文进入捕获管线；异步通知 recording job 稍后暂停不足以满足此要求。codec 本身不证明 adapter 已执行该 fence。通过既有授权 Stop 及新 recording_id／新 Start／新 key_ref 才能续段，原二次确认不得被跳过。旧段可以在后继 epoch 才发布 ready，但不得改用新 key_ref。即使最终才加密单文件，旧 epoch key 持有者仍可解原 K 加密的全部内容；不能声称一个 K 跨成员变更保护后续新 epoch 内容。缺原合法 key／checkpoint 时保持不可解密，不借 Welcome、Recovery 或当前 metadata 授予历史密钥。
 
 #### 5.3.1.1 指派媒体服务的单段密钥交付（normative）
+
+服务端录制和转写按[协议时间总表](../conformance/scalability-constraints.md)判定。控制、停止、封存上传与 Ready 交付的实时交互适用 `ak.time_tolerance.media_interaction.v1`。原件 Event 的提交适用 `ak.time_tolerance.capture_event.v1`，仅限制未来超前，不能把实时交互的过去年龄限制用于历史原件。
+
+启动和单段 DEK 交接分别适用 `ak.time_tolerance.capture_start.v1` 和 `ak.time_tolerance.capture_dek.v1`。交付期限以原 Start 的 `commit.committed_at` 为起点，必须为正且不得超出该场景上限和各授权截止。接收端在实际启动或接收本段密钥时 MUST 确认本机时间严格早于该期限，并复核本段当前授权、撤销、指派和各自的密钥交付资格。恰好到期即拒绝，重试不续期。无接收端挑战起点，不能从票面跨度推断实际传输时长。交付时限不替代后续使用时的授权与密钥有效期。
 
 仅普通 Collaboration Realm 的 `media_service` 捕获生产者分支适用。发端 MUST 是仍获准持有原 Start 所绑定、已接纳的通话专属 MLS 获胜组状态的端点，持有状态不得仅由自报证明；接收端 MUST 是原 Start 指派且在交付时仍获准的精确 Service。发收两端 MUST 认证对方，使用部署绑定内部的保密、完整性保护通道；逐次核对原 Start Event／Commit、完整捕获作用域与通话、段号、`capture_kind`、focus、Service、原样 `key_ref` 与对应 epoch。交付前必须取得仍有效的权威依据，确认本段仍为原 pending 段且当前生产资格、策略、父域撤权及通话 MLS 轴符合[媒体绑定 §8.2](./media-service-binding.md#82-治理绑定normative)。Direct、Sidecar、无精确指派或未获准解密均不得使用该交付。
 

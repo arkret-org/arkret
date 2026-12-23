@@ -63,6 +63,8 @@ key；`verification_method` 必须属于该 exact service identity。按 [`encod
 - `stream_ref` 必须由 Event 的 effective scope 和注册 kind 派生，caller 不得选择；
 - 每条 stream 的 position 从 0 开始严格加一，`stream_position` 是闭合的 JSON 安全整数 `0..9007199254740991`（见 [规范编码 §2](../conformance/encoding.md#2-canonical-json)）；入站在任何浮点转换和签名规范化前 MUST 拒绝越界，分配下一个位置时 MUST 先检查完整单条提交或 §5.1 原子多提交单元所需的连续区间均不超过 `9007199254740991`，位置耗尽时拒绝且零写入，不得四舍五入、回绕、重置或改用双表示；
 - 同一条 `stream_ref` 上 `stream_position > 0` 时，`committed_at >= previous_commit.committed_at`（单调不减，含治理交接 handoff 承接前驱下界）；
+- 写入时在流锁内取治理站当前 UTC 与该流前驱提交时刻的最大值作为 `committed_at`，无前驱仅取本机 UTC。交接沿用已验证前驱。MUST NOT 用外站或客户端的证明、审批、证书时间推高提交时间，亦不得等待墙钟追平。收件预检后须在最终提交点重核资格、截止和信号窗口，不通过则整笔零写入。历史回放用原截点。流序与在线快照分别遵循 `ak.time_tolerance.stream_order.v1`、`ak.time_tolerance.realm_snapshot.v1`；
+- 任期历史签发资格按 `ak.time_tolerance.authority_term.v1` 的闭区间校验，含冻结等号。冻结后立即拒绝新业务写入；
 - position 0 的 `previous_commit_id` 必须为 null；
 - 其它 position 必须引用同一 stream 的 position - 1 Commit；
 - predecessor 不得引用另一 Realm 或 Sidecar stream；
@@ -437,3 +439,15 @@ Agent恢复公开握手的原生最小signer fact及独立owning-Station recover
 准备冻结时在与捕获 Start 相同的本地串行化边界先停开新段，释放本地锁后排空活跃和封存中的段。不得跨站持锁等待。排空失败则放弃本次计划交接，不得跳过封写或替任激活。首次封存必须严格早于原 Stop 的 StreamCommit.committed_at 加 120000 ms，119999 ms 仍可核验，120000 ms 必须拒绝。换任、重试和换钥均不顺延。孤儿制品仅可在检查引用、保留期和 legal hold 后回收。
 
 原治理站先原子封写定格，再按原双签流程移交激活。原站在封写后物理损毁或拒交私态时，公开摘要不能恢复缺失的私态。缺少交接证据时保持停写，禁止仅凭超时推选第二写者。此时可用性取决于完整可信备份或原站恢复。
+
+### 内容来源的提交与回放
+
+下表的 RealmActor 原生回执只按[首次 PUT 原件](../crypto-media/content-history.md)核对，无 StreamCommit，表中的提交指原生耐久接纳。其余在线证明入站按收件时间预验。提交与历史验证分别按下列场景在原提交截点核验签发未来界与严格截止，MUST NOT 以今日墙钟淘汰已接纳事实。
+
+| 来源 | 提交 | 历史重放 |
+| --- | --- | --- |
+| ContentBackupSourceAttestation.attested_at | `ak.time_tolerance.content_backup_commit.v1` | `ak.time_tolerance.content_backup_replay.v1` |
+| ContentRecoverySource.attested_at | `ak.time_tolerance.content_recovery_commit.v1` | `ak.time_tolerance.content_recovery_replay.v1` |
+| RealmActor 首次 PUT 原生回执的签名与接纳时间相等（无在线期限） | `ak.time_tolerance.actor_content_backup_commit.v1` | `ak.time_tolerance.actor_content_backup_replay.v1` |
+| ContentRecoveryScopeCleanupSource.attested_at | `ak.time_tolerance.content_cleanup_commit.v1` | `ak.time_tolerance.content_cleanup_replay.v1` |
+| ContentScopeRetirementDeliveryAttestation.attested_at | `ak.time_tolerance.content_delivery_commit.v1` | `ak.time_tolerance.content_delivery_replay.v1` |

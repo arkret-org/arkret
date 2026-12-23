@@ -351,6 +351,8 @@ DPoP: <DPoP proof JWT>
 **SessionGrant exact-token 内省权威（normative）**：`ak.session.grant` 的状态与权威元数据只有一个来源——签发它的 Account Authority 的 issuer ledger，经 [`service-http-binding.md` §2.2.3](./service-http-binding.md) 的部署内认证通道以 exact-token 内省取得。
 
 - **权威判定分支**：用于请求准入的内省 MUST 使用 `session_grant` 分支提交本次出示的**完整 token 字节**，并携带本 Station 的 `audience_id`；Account Authority MUST 在 ledger 中定位该 exact credential 后判定状态，并在 `active` 时返回本次准入所需的全部权威元数据（`issuer_id`、完整 `account_id`、`audience_id`、`credential_class`、`holder_binding`、`scopes`、`session_anchor_at`、`not_before`、`expires_at`、`session_id`、`cnf_jkt`、`session_public_key`）。
+- **内省采样。** 对 `session_grant` 分支的 `active` 结果，签发方 MUST 在同次账本判定点采样毫秒 UTC，在部署内认证响应顶层 `status` 后、布尔字段 `response.proof_required` 前返回必填 `evaluated_at`。它不进入不可变的 `SessionGrantMetadata`、客户端凭据、管理 `id` 查询或非活跃结果。签发方须确认 `not_before ≤ evaluated_at < expires_at`。响应签名覆盖正文摘要并以 `"signature";req` 绑定本次已认证请求和同一凭据、受众。调用方在发起请求前及验收时记录本机单调时刻，按 [受限会话时间](../authz/constraint-schema.md#323-时钟体验与验收normative) 使用采样。重试、转发、命中缓存不得刷新采样或借用别的请求起点。
+- **跨机起点。** 对已由签发方确认当前生效且可证即签即用的凭据，资源站按 `ak.time_tolerance.session_grant.v1` 检查 `not_before`，另验当前时刻严格早于 `expires_at`。不得提前启用排期凭据、未生效父授权或无法区分排期的材料。适用 `max_session_duration_ms` 时还须满足 `ak.time_tolerance.session_budget.v1`。
 - **会话起点。** `session_anchor_at <= not_before < expires_at`。签发方在首次标准会话建立时固定起点，同一 refresh 链、断线重连和重启逐字保留。不可续期的 `recovery_session` 使用自身 `not_before`。完整元数据由现有认证响应保护，跨机响应签名覆盖起点；可选请求 JWS 声明不变。管理查询及客户端时间均不得替代 exact-token 结果。对受限授权，所有读写和每次后续交付均须处于 `[session_anchor_at, session_anchor_at + max_session_duration_ms)`。缓存与短期令牌有效性不延长时限。到期即停止依赖该授权的交付，独立授权另行求值。
 
 - **`id` 分支边界**：`id` 分支只能用于其合同原本允许的管理 / 状态查询。它返回的 `active` MUST NOT 用来为另一份未逐字节核对的opaque凭据 授权；任何以 ID 为键的等价本地状态读取，MUST 先证明所出示 token 的 exact bytes（或等价的完整凭据绑定）与该 ledger record 相同。

@@ -228,6 +228,16 @@ Arkret v1 core conformance 要求如下：
 
 ### 3.4 `did:webvh` 作为 v1 core 默认
 
+**唯一选版。** 对已验日志的创建时间序列 `t_i`，按截点选版只可命中 `[t_i, t_{i+1})`，
+末版无后继时不设右界。所有轮换按 `ak.time_tolerance.did_rotation.v1`，在边界处仅命中新版。
+只有首版的左界可按以下场景提前，右界仍严格排除后继创建时刻，停用与撤销不宽限。
+
+- 用户首版按 `ak.time_tolerance.user_did_genesis.v1`。仅限同次首次注册，必须核同账号 SCID、首版
+  `updateKeys`、锚点持钥签名、`device_generation == 1` 与 `previous_generation_cert_digest == null`。
+  签发截点为该世代证书 `issued_at`。不得跨注册借用，亦不得改写账号注册持钥挑战时序。
+- 服务、组织与 Realm Actor 首版按 `ak.time_tolerance.service_did_genesis.v1`，须绑定同笔 Genesis 原件。
+  锚定 `version_id` 与 `method_history_head` 的证明按 `ak.time_tolerance.method_history_head.v1` 核接纳上界，并须验证原版本、原方法与完整历史，禁止跨版借钥。
+
 `did:webvh` 在 `did:web` 之上提供：
 
 - `did.jsonl` 历史（SCID + entry hash chain + controller proof）
@@ -544,6 +554,12 @@ resolver / verifier，供 [`did-usage-and-verification.md` §4](./did-usage-and-
 授权 selector 匹配和命中既有 key binding 的 Event 验签不因此触发解析。
 
 ### 4.1 Resolver Policy
+
+在线 `PrincipalLocator.issued_at` 与 `proof.created_at` 分别适用 `ak.time_tolerance.principal_locator.v1` 和
+`ak.time_tolerance.locator_proof.v1`，二者仍须相等。公开解析投影签发及 DID、服务绑定的 `observed_at`
+分别适用 `ak.time_tolerance.principal_projection.v1`、`ak.time_tolerance.did_observed.v1` 和
+`ak.time_tolerance.service_observed.v1`。当前检查或显式解析截点均须严格早于适用的截止，
+历史证据只按原截点复验。
 
 Resolver policy MUST 至少定义：
 

@@ -70,6 +70,8 @@ Station MAY 按 media-service-binding §2.1 兼任媒体 credential issuer；此
 
 Realm authority 还必须验证 genesis 的 generation-0 service、连续 old→new handoff chain、已观察最高 generation 的防回滚约束，以及目标 service 对 caller nonce 的短期 `current_assertion`。只有这一 bundle 验证成功后，endpoint 才可作为 current governance Station。
 
+在线消费 MUST 按 [时间总表](../conformance/scalability-constraints.md#22-protocol-level-time-tolerancesnormative) 的 `ak.time_tolerance.realm_current_assertion.v1` 核对本次 Realm、新 nonce、签发时间、票面寿命、严格截止与请求单调预算。不得复用旧响应或由此放宽路由与密钥的授权窗口。部署内设备门按 `ak.time_tolerance.private_current_device.v1` 独立验证，非空委托链的肯定响应必须提供最早证书截止且响应不得晚于它，锚设备空链或拒绝响应允许缺省。
+
 `current_assertion.signature` 使用 `ak.realm_authority_current_assertion_signature.v1`。其 unsigned projection 是从
 closed `current_assertion` 删除 `signature` 后的全部实际存在成员，包括 `nonce`、`expires_at`，以及允许为 `null` 的
 `last_handoff_id`；缺席成员不得补 `null`。验证方对该投影作 RFC 8785 JCS 与 SHA-256，重建签名输入中的 `signed_digest`，

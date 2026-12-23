@@ -114,6 +114,39 @@ def and3(values):
     return 'no_match' if 'no_match' in values else 'unknown' if 'unknown' in values else 'match'
 
 
+def issuer_clock(*, sample=None, synchronized=None):
+    """Bound the issuer clock using verified millisecond observations only."""
+    ranges = []
+    try:
+        if sample is not None:
+            evaluated, rtt, age, ppm, error = sample
+            if any(type(x) is not int or x < 0 for x in (rtt, age, ppm, error)) or ppm > 1_000_000:
+                return {'trusted': False}
+            base = instant(evaluated)
+            low = age * (1_000_000 - ppm) // 1_000_000 - error
+            high = ((rtt + age) * (1_000_000 + ppm) + 999_999) // 1_000_000 + error
+            ranges.append((base + timedelta(milliseconds=low), base + timedelta(milliseconds=high)))
+        if synchronized is not None:
+            verified_at, uncertainty = synchronized
+            if type(uncertainty) is not int or uncertainty < 0:
+                return {'trusted': False}
+            base, error = instant(verified_at), timedelta(milliseconds=uncertainty)
+            ranges.append((base - error, base + error))
+        if not ranges:
+            return {'trusted': False}
+        earliest = max(x[0] for x in ranges)
+        latest = min(x[1] for x in ranges)
+        if earliest > latest:
+            return {'trusted': False}
+        return {
+            'trusted': True,
+            'earliest': earliest.isoformat(timespec='milliseconds').replace('+00:00', 'Z'),
+            'latest': latest.isoformat(timespec='milliseconds').replace('+00:00', 'Z'),
+        }
+    except (TypeError, ValueError, OverflowError):
+        return {'trusted': False}
+
+
 def interval(anchor, duration, clock):
     try:
         if clock.get('trusted') is not True:
@@ -200,6 +233,14 @@ def check_session_budget(lint: Lint) -> None:
             'duration_arithmetic': 'fixed_elapsed_integer_milliseconds',
             'valid_interval': 'anchor_inclusive_deadline_exclusive',
             'clock_uncertainty': 'unknown_on_boundary_overlap_no_skew_grace',
+            'issuer_time': {
+                'sample': 'active_exact_token_response.evaluated_at',
+                'binding': 'signed_request_and_credential',
+                'sources': 'request_sample_or_direct_issuer_sync',
+                'both': 'intersect_or_unknown',
+                'neither': 'unknown',
+                'precommit': 'locked_recheck_before_recompute_at',
+            },
             'evaluation_class': {'max_duration_ms': 'realm_state_or_external_by_authorization_owner', 'max_session_duration_ms': 'external'},
             'local_failure': 'authorization_path_only_not_global_logout',
             'issuer_expiry': 'terminal_lineage_no_resurrection',
@@ -250,7 +291,11 @@ def check_session_budget(lint: Lint) -> None:
                     lint.fail(FIXTURE, 'budget duration schema mismatch: ' + case['name'] + '/' + field)
     except (KeyError, TypeError, ValueError, OverflowError) as exc:
         lint.fail(FIXTURE, 'malformed session budget conformance input: ' + str(exc))
+    api = read_text(SPEC_ROOT / 'zh/sync/api-conventions.md')
+    for marker in ['`evaluated_at`', '`"signature";req`', 'ak.time_tolerance.session_budget.v1']:
+        if marker not in api:
+            lint.fail(CATALOG, 'missing authenticated issuer time binding: ' + marker)
     prose = read_text(SPEC_ROOT / 'zh/authz/constraint-schema.md')
-    for marker in ['#### 3.2.1 ', '#### 3.2.2 ', '#### 3.2.3 ', 'predicate_verified_session_budget', 'budget_interval', FIXTURE.name]:
+    for marker in ['#### 3.2.1 ', '#### 3.2.2 ', '#### 3.2.3 ', 'predicate_verified_session_budget', 'budget_interval', 'verified_issuer_time_interval', 'recompute_at', 'ak.time_tolerance.agent_issuance_budget.v1', FIXTURE.name]:
         if marker not in prose:
             lint.fail(FIXTURE, 'missing normative session budget rule: ' + marker)

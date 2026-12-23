@@ -3592,6 +3592,7 @@
       "additionalProperties": false
     },
     "project_head_freshness": {
+      "description": "Apply ak.time_tolerance.project_head_freshness.v1 to the nonce-bound batch. Preserve both original expiry and the local monotonic budget computed from request start.",
       "type": "object",
       "required": [
         "query_kind",

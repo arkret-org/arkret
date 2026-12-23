@@ -12,7 +12,7 @@ sidebar:
 
 **名册历史接纳时点（规范性）。** 治理站必须将 Genesis 和每条 Add 的原始已接纳 covering StreamCommit.committed_at 逐字写入对应 roster_genesis_record.committed_at 或 roster_add_record.committed_at，并由 roster_manifest.records_digest 和签名完整覆盖。摘录也必须覆盖这些原值。Recovery 直接使用 covering_commit.committed_at。此投影不授权 later joiner 读取 since_join 之前的 Genesis Event。
 
-客户端安装前按对应 committed_at 核对每条用户叶的 endpoint_auth_bundle、世代连续性、端点身份和证书窗口（not_before ≤ committed_at < expires_at），逐字匹配 RFC 9420 GroupInfo 所认证的 RatchetTree 叶签名钥与 0xF1C2。Add 还须核对 proposal_wire_base64url 中的原叶，在 claim_attestation.claimed_at 核对领取时 KeyPackage 有效性和历史签名（按角色由持有 claim_issuer_resolution 的站验证原生历史，普通客户端使用经核实的历史公钥），并要求 claimed_at ≤ committed_at。缺少接纳时点、时间倒置、替换摘要或任一项核验失败均保持 pending，禁止安装。历史有效但读取时已过期的叶按原时点核验，严禁替换为 manifest.issued_at 或墙钟。发放新秘密须另验当前活性。
+客户端安装前按对应 committed_at 核对每条用户叶的 endpoint_auth_bundle、世代连续性、端点身份和证书窗口（按 [设备生命周期](./device-lifecycle.md) 在 committed_at 区分签发即生效与排期，严格早于 expires_at），逐字匹配 RFC 9420 GroupInfo 所认证的 RatchetTree 叶签名钥与 0xF1C2。Add 还须核对 proposal_wire_base64url 中的原叶，在 claim_attestation.claimed_at 核对领取时 KeyPackage 有效性和历史签名（按角色由持有 claim_issuer_resolution 的站验证原生历史，普通客户端使用经核实的历史公钥），并按 `ak.time_tolerance.mls_claim_replay.v1` 核对领取时刻相对原提交时间的未来上界及严格截止。缺少接纳时点、超出允许窗口、替换摘要或任一项核验失败均保持 pending，禁止安装。历史有效但读取时已过期的叶按原时点核验，严禁替换为 manifest.issued_at 或墙钟。发放新秘密须另验当前活性。
 
 
 同层强制携带 `effective_scope` 的名册读取、组材料读取、名册清单、入群预约、叶分配与接收端耐久回执，必须从该精确作用域按登记算法导出组标识，不得再传 `mls_group_id`。接收方始终校验 MLS 原始字节内的组标识与导出结果相同，且与创世锚、纪元、服务授权一致。签名覆盖实际紧凑对象，不注入多余的组标识。仅含预期范围的独立领取证明保留原始组标识。
@@ -55,6 +55,9 @@ LeafNode/KeyPackage 逐字节向量见
 `ak.vector.mls.keypackage_actor_and_ciphersuite_closure.v1` 封闭。
 
 ### 2.2 Commit 与 Welcome
+
+创建者在线核验 `mls_creator_bootstrap.genesis_absence.created_at` 时适用 `ak.time_tolerance.genesis_absence.v1`；
+原请求、主体、治理任期及不存在性证明仍须匹配，旧观察不得替代新授权。
 
 `ak.mls.commit` 是 producer-signed、authority-committed 共享 Event。Welcome 是
 `MlsWelcomeDelivery` recipient object，不是 Event，不进入 Realm stream，也不获得独立 finality。
@@ -348,7 +351,10 @@ key row；缺项、重复、额外 key row 或不同记录绑定 MUST 拒绝。�
 Account／Agent 再核 `claim_attestation.issuer_station_id` 等于目标收件人的权威 Station，Realm actor 则由本站预先验证同 Realm 的领取治理任期及连续交接；该确定性标识投影不是
 方法历史验证。公钥可以因历史轮换而不同。
 
-已接纳 Add 的历史验包 MUST 使用该证据对应的可信时间。G 首次接纳及按原 Commit 复核时，在获胜 Add 的 `committed_at` 核对 RFC KeyPackage 叶有效期，并要求该时刻严格早于领取证明到期时间。读取已签名册时，读取方在 H 原签的 `claimed_at` 核对同一包的叶有效期，仍须核对原叶签名、包签名、完整包摘要、Actor、端点绑定及治理签名。读取或迟到安装当天的时间不能使原获胜结果过期。迟到安装仍按 device-lifecycle §9.2.5 核对当前成员世代和端点授权。历史验证不得用于批准新的 Add。
+已接纳 Add 的历史验包 MUST 使用该证据对应的可信时间。
+治理站落盘时执行 `ak.time_tolerance.mls_claim_commit.v1`，各端回放时执行 `ak.time_tolerance.mls_claim_replay.v1`。
+两者在同一个原始 `committed_at` 上验证 `claimed_at` 的单侧未来上界及 `committed_at < claim_attestation.expires_at`；
+不得用读取时钟替代或据此放宽 RFC 叶的有效期。G 首次接纳及按原 Commit 复核时，在获胜 Add 的 `committed_at` 核对 RFC KeyPackage 叶有效期，并要求该时刻严格早于领取证明到期时间。读取已签名册时，读取方在 H 原签的 `claimed_at` 核对同一包的叶有效期，仍须核对原叶签名、包签名、完整包摘要、Actor、端点绑定及治理签名。读取或迟到安装当天的时间不能使原获胜结果过期。迟到安装仍按 device-lifecycle §9.2.5 核对当前成员世代和端点授权。历史验证不得用于批准新的 Add。
 
 客户端 MUST 只从持久接纳的自己 Station 认证会话取得该 self 结果，并核对完整 AccountId／
 ActorId 与本次请求的 Realm、scope、group、Genesis、target Commit／epoch、页与 cursor。该

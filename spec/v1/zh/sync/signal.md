@@ -157,6 +157,7 @@ MUST NOT 按字段名手工解析。新增 profile 只能新增登记行，不�
 
 对应可执行向量为 `ak.vector.signal.sequence_high_water.v1`。
 
+- 每次在线准入和投递 MUST 按[协议时间总表](../conformance/scalability-constraints.md)的 `ak.time_tolerance.signal_sent.v1` 核对 `sent_at`，当前时间必须严格早于 `expires_at`。解密后 `ak.presence` 按 `ak.time_tolerance.presence_sent.v1` 再验相同的外层发送时间及[有效截止](../discovery/profiles-presence.md)。签发超前容差不延长 TTL，也不放宽授权、流序和重放检查；
 - `expires_at` 必须晚于 `sent_at`，差值硬上限 120 seconds；
 - `setup` 最大 120 seconds，`moderation` 最大 60 seconds，`session` 协议最大外层窗口为 **120 seconds**；部署若在 `ServiceDescribe.limits` 广告 `signal_session_max_ttl_ms` 收紧**本机客户端 `POST /_arkret/self/signals` 发送入口**上限，该收紧值 MUST `>= 20000`（未收紧时本账号站有效上限 `own_station_session_outer_ttl = 120000ms`）。合规客户端提交任何 `signal_class == "session"` 信封（`ak.typing` 或 `ak.presence`）时外层 `expires_at` MUST 统一对齐自身账号归属站 `H` 的 `sent_at + own_station_session_outer_ttl`（严禁要求客户端发现远端成员站或逐站分别签包），`H` 在 `self/signal` 本地准入时校验 `0 < expires_at - sent_at <= H.own_station_session_outer_ttl` 且严禁在转发时改写 `expires_at`；而跨站联邦入口 `POST /_arkret/peer/signals/relay`（`ak.peer.signal.command.relay.v1`）对 `signal_class == "session"` 的外层 TTL 准入 MUST 统一按协议标准硬上限 `0 < expires_at - sent_at <= 120s` 接纳，MUST NOT 用本机面向 `self/signal` 的收紧值去拒绝来自 `120s` 远端账号站的合法已签信封；
 - canonical envelope ≤ 64 KiB（65,536 bytes），AEAD plaintext ≤ 46 KiB（47,104 bytes）。AEAD tag 计入
@@ -210,7 +211,7 @@ ActorId 一致。同 principal/device 在不同 Station 下的账号具有独立
 
 ### 3.0 Realm 授权与历史提交
 
-`authority_commit_id` 必须引用原签 `scope_ref` 所属 Realm stream 的已接纳提交，且提交时间不得晚于 `sent_at`。接纳方在同一次读取中核验该提交和当前 head 的成员资格、授权和 MLS basis。任一时点 Realm 已终止、冻结或归档都须拒绝。对于 moderation，应分别核验 `ak.call.moderate`、issuer graph、ownership root、authority reset 和相应时点的时间约束。退出再加入不得恢复旧加入实例的投递资格。每次出站和逐帧投递时重验当前资格。
+`authority_commit_id` 必须引用原签 `scope_ref` 所属 Realm stream 的已接纳提交，且关联提交时间相对 `sent_at` 的超前量必须满足 `ak.time_tolerance.signal_commit.v1`。接纳方在同一次读取中核验该提交和当前 head 的成员资格、授权和 MLS basis。任一时点 Realm 已终止、冻结或归档都须拒绝。对于 moderation，应分别核验 `ak.call.moderate`、issuer graph、ownership root、authority reset 和相应时点的时间约束。退出再加入不得恢复旧加入实例的投递资格。每次出站和逐帧投递时重验当前资格。
 
 覆盖证明 MUST 来自当前唯一治理 Station 已签发的 accepted history 或签名 snapshot 与可验证 tail。
 每个 source cut 独立证明其所属 stream、完整 Commit identity、authority generation 与当前已知 head。
@@ -281,7 +282,7 @@ Event、Commit、授权租约或可写 ledger；客户端 MUST NOT 为它逐帧�
 
 **私人流。** H 对每一帧密文使用相同的只读取材规则，交付 `kind:"sidecar"` 分支。H 不解密，不按明文种类或目标选择证据。分别按原依据在 `sent_at` 与当前投递切面为同一发送者提供 `historical_sender`、`current_sender`，并给出当前已关联上下文的完整去重集合 `attached_context_refs`。证据不可核实或整体超过 32 KiB 时省略整个投影，不能截短集合。客户端在完成验签和解密后执行以下检查。
 
-- 主人两次都须处于活跃且可写状态，并与创世主人一致。Agent 两次都须 `effective`、`reply_allowed`，准入世代相同且仍有效，运行端与已验签密钥一致。H 与项目治理站 G 同站时按同一权威切面核实，不设缓存宽限。异站时 `project_expires_at` 取 G 批次 `evaluated_at` 加 60 秒与更短原期限的较早值，并扣除可证明的时钟误差。时钟回退或基准失效须立即重核，不能用投递时间续期。原切面在发送时有效，当前切面在展示时仍有效。
+- 主人两次都须处于活跃且可写状态，并与创世主人一致。Agent 两次都须 `effective`、`reply_allowed`，准入世代相同且仍有效，运行端与已验签密钥一致。H 与项目治理站 G 同站时按同一权威切面核实，不设缓存宽限。异站时 H 按[联邦批次](./federation.md)的 `ak.time_tolerance.project_head_freshness.v1` 计算剩余量。`project_expires_at` 不晚于 G 原截止、H 当次投递时间加剩余量和各上游截止。接收端不得重置预算、推定新的请求起点或延长截止。时钟回退或基准失效须立即重核，不能用投递时间续期。原切面在发送时有效，当前切面在展示时仍有效。
 - `key_scope` 只投影当次授权允许的三个相关动作的子集。Agent 输入提示须两次均含 `ak.typing.broadcast`，流式预览须两次均含 `ak.message.stream.send` 与 `ak.sidecar.write`。主人按本流主人资格求值。两种明文的 `target_ref.source_context_ref` 均须命中完整集合，并与本地已知关联和当前可见性一致。缺失、失效或冲突时不展示，不从来源项目授权补全。
 
 **Realm（含 Direct）。** `current_realm_head`、`current_scope_head` 是最终投递 gate 在同一只读一致性 cut 观察的已验证 head。
@@ -379,7 +380,7 @@ control frame 不得推进任何 account/events position。
 
 通话治理站通过认证实时连接向当前参会端点单独下发 `call_media_lease`。这是只读、仅存内存的控制帧，禁止持久化、补拉或转授。端点验证 `scope_ref, call_id, actor_id, endpoint`，用 `roster_join_commit_id` 精确绑定本次入册，用 `authorization_event_id` 绑定当前设备或运行端授权。`granted_media` 为请求与当前授权的交集。同钥续权也重算允许的音频、视频与屏幕，立即停掉被收回的轨道。已安装通话组须覆盖 `call_key_access_revision`，发现更高修订立即停用旧租约，等 Remove 与新租约到齐再恢复。
 
-每条腿的 `issued_at` 严格递增。等时只接受完全相同的重传，不能顺延。`authority_expires_at` 取签发后 60 秒、会话及密钥授权到期中的最早时刻。跨站 Sidecar 再受 G 原证明 `evaluated_at + 60s` 与 `expires_at` 限制，H 不能重置该窗口。接收方扣除时钟不确定度后映射到本机单调时钟，宜每 25 至 30 秒刷新。基准丢失、重启、获知失权或到期时，立即停止采集、播放和 RTP 发送。治理站停止信令、ICE、SFU 和租约续期，断开可控 SFU 并销毁可控 TURN allocation。断网超时本身不合成 leave。恢复后须重验并重协商，仍有权的原端可自行签署离会。资格未明只停媒体、续租和续接。权威确认失权后按[失权离会](../crypto-media/call-state.md)由治理站逐腿原签清退，不等待租约到期。
+每条腿的 `issued_at` 严格递增。等时只接受完全相同的重传，不能顺延。信令流每个 `CallMediaLease` 按 `ak.time_tolerance.call_media_lease.v1` 核验 `issued_at` 和寿命。`authority_expires_at` 取本腿签发寿命上限所定截止、会话及密钥授权到期中的最早时刻。跨站 Sidecar 再受上述项目剩余量和原截止限制。接收方禁止将推送视作新请求，按本机收件时间到原截止的正剩余量与票面寿命之较小值映射到本机单调时钟，仍须严格早于原截止，宜每 25 至 30 秒刷新。基准丢失、重启、获知失权或到期时，立即停止采集、播放和 RTP 发送。治理站停止信令、ICE、SFU 和租约续期，断开可控 SFU 并销毁可控 TURN allocation。断网超时本身不合成 leave。恢复后须重验并重协商，仍有权的原端可自行签署离会。资格未明只停媒体、续租和续接。权威确认失权后按[失权离会](../crypto-media/call-state.md)由治理站逐腿原签清退，不等待租约到期。
 
 “既有 authenticated live connection”指 binding 可以复用同一 authenticated transport
 session，而不是允许把 Signal 放进其它 operation 的 payload。启用

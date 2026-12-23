@@ -9,6 +9,7 @@ from datetime import datetime
 from tools.generators.lib.mls_scope import canonical_mls_group_id
 
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
+from tools.checks.identity_clock import signed_window
 from tools.generators.lib.native_proof import Ed25519PublicKey
 from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
@@ -390,7 +391,9 @@ def authorize_history_read(proof, challenge, current, source, envelope):
         raise ValueError("revoked current authority")
     moment = lambda value: datetime.fromisoformat(value.replace("Z", "+00:00"))
     now = moment(current["now"])
-    if not moment(challenge["issued_at"]) <= moment(proof["issued_at"]) <= now <= moment(proof["expires_at"]) <= moment(challenge["expires_at"]):
+    if (not moment(challenge["issued_at"]) <= now < moment(challenge["expires_at"])
+            or moment(proof["expires_at"]) > moment(challenge["expires_at"])
+            or not signed_window("challenge_proof", moment(proof["issued_at"]), now, moment(proof["expires_at"]))):
         raise ValueError("expired challenge or intent")
     if (moment(challenge["expires_at"]) - moment(challenge["issued_at"])).total_seconds() > 300:
         raise ValueError("challenge window too long")
@@ -493,7 +496,7 @@ def verify_recovery_source(record, origin_key):
         raise ValueError("inconsistent original recovery binding")
     parse_time = lambda value: datetime.fromisoformat(value.replace("Z", "+00:00"))
     issued, expiry, accepted = map(parse_time, (source["attested_at"], source["expires_at"], record["covering_commit"]["committed_at"]))
-    if not issued <= accepted < expiry or not 0 < (expiry - issued).total_seconds() <= 300:
+    if not signed_window("content_recovery_commit", issued, accepted, expiry):
         raise ValueError("source was not valid at original acceptance")
     fact_digest = "sha256:" + hashlib.sha256(jcs(record["producer_signer_fact"])).hexdigest()
     if record["covering_commit"]["producer_signer_fact_digest"] != fact_digest:
@@ -505,7 +508,7 @@ def verify_recovery_source(record, origin_key):
         if source["replacement"]["endpoint"] != {"kind": "agent_runtime", "verification_method": fact["verification_method"]}:
             raise ValueError("Agent recovery cannot use a Device endpoint")
     elif "device_id" in fact:
-        valid_time = parse_time(fact["accepted_at"]) <= issued
+        valid_time = signed_window("content_fact", parse_time(fact["accepted_at"]), issued)
         actor, public, authorization, event_id = fact["actor"], fact["key"]["public_key_base64url"], fact["key"]["authorization_ref"]["event_id"], fact["event_id"]
         if source["replacement"]["endpoint"] != {"kind": "device", "device_id": fact["device_id"]}:
             raise ValueError("wrong original device endpoint")

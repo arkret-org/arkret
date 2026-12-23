@@ -101,6 +101,8 @@ sidebar:
 
 媒体兑换经原账号及原端点的认证会话提交。归属站是当前 issuer 时本地签发，否则按已核授权及焦点路由，将完整请求、nonce 与 `endpoint_signer={verification_method,public_key_base64url}` 经 `ak.peer.call.media_token.exchange.issue.v1` 转交。本站从当前端点原授权解析实际公钥，签名覆盖请求、操作、双方 Station、时窗和 nonce。接收方核授权方法与端点一致，禁止由请求方自行声明公钥。
 
+站间兑换仅在 `join_context.kind=invitation` 时必须携带内联 `consent_admission_cut`（见 [media-operations.schema.json](../../artifacts/schemas/media-operations.schema.json)）。其它分支 MUST 省略。该字段恰含 `evaluated_at` 和 `expires_at`，随站间请求由 RFC 9421 签名及本次至少 128 bit 的随机 nonce 绑定。H MUST 每次兑换重新求值，不得从缓存或幂等重取结果签发。M 按[协议时间总表](../conformance/scalability-constraints.md)的 `ak.time_tolerance.consent_admission_cut.v1` 验证超前量和严格正寿命，截止不得晚于邀请截止，实际消费时必须严格早于截止。此内联材料没有 M 的请求计时起点，仅限本次兑换使用，不缓存、不证明实际传输时长，亦不能代替下述最终释放前的现行判定。
+
 此站间兑换适用于当前 Human 账号设备。归属站发送前 MUST 在本地 accepted Human PCR genesis 上核完整 Account、当前治理站和 generation 0，连同当前设备授权对原请求作站间签名。按 authority-commit-log §8.1，Human PCR 的治理站固定为该账号归属站。对邀请分支，SFU 签发方在最终释放前 MUST 用新 nonce 向该归属站请求现行 media_token Consent 裁决，核逐字段绑定的请求摘要、有效期、generation 0，以及归属站在裁决时点的 assertion key 签名。归属站自行验证私有 genesis 与当前 Consent；签发方使用本站独立验证的归属站 DID 方法权威，不要求复制远端私有 PCR。组织或 Agent 的 PCR 不得走这一 Human 设备分支。
 
 
@@ -172,10 +174,10 @@ Content-Type: application/json
 核心约束（normative）：
 
 - **Backend token branch**：`backend_kind` 与 `backend_token` 形状 MUST 逐项匹配。`arkret_native` branch 是 closed `{verification_method,payload,signature}` object，其中 `payload` 也是 closed typed object；其余 v1 branch 是非空 string。实现不得使用 `Value`、object-as-JSON-string、先尝试 string 再尝试 object，或任何未登记 fallback。
-- **TTL 短期化**：`backend_token` / `participant_binding` `expires_at` 的硬上限 MUST ≤ 600s（10 分钟）；推荐上限 SHOULD ≤ 300s。过期前客户端 MUST 重新兑换；backend token 一旦泄漏在 TTL 内通常不可吊销（除非 backend 提供 revocation list），短 TTL 是工程兜底。
+- **TTL 短期化**：`backend_token` 和 `participant_binding` 的签发方 MUST 按 `ak.time_tolerance.media_token.v1` 约束实际正寿命。验证端按 `ak.time_tolerance.media_token_remaining.v1` 限定 `expires_at` 减本机当前时间的正剩余量；若载体同时绑定可信签发时刻，还须核验起点超前量与实际签发寿命。不得将接收方的偏差额度用于延长签发寿命或到期宽限；推荐上限 SHOULD ≤ 300s。过期前客户端 MUST 重新兑换；backend token 一旦泄漏在 TTL 内通常不可吊销（除非 backend 提供 revocation list），短 TTL 是工程兜底。
 - **Token issuer DID 锚定**：`ak.realm.media_service` 是 `commit-ordered projection` 单值 current state；`participant_binding.issuer_kid` 的 controller bare DID MUST 逐字等于当前 epoch 唯一 settled `ak.realm.media_service.service_id`，具体 key MUST 命中 §2.1 同一 service 结果 `signing_keys` 中的某个 `verification_method`。current state 缺失、必要证明未就绪、安全确认故障或结果 service 不等时均不可用，不存在多 service 列表或“之一”分支；验签不要求逐 token 在线解析 DID。出现新 service / key epoch、binding invalidation 或该结果窗口过期时重新取得 §2.1 的结果，普通客户端不因此获得 DID 权威验证职责。客户端 MUST 拒绝来自未授权 DID 的 token，错误码 `token_issuer_unauthorised`。该规则把 token 签发权与 Realm policy 锁定，防止任意 service 凭空铸造 join token。
   - **命名与类型（normative）**：`issuer_kid` 是 issuer **key identifier**，不是 issuer service identifier，因此该字段名不得改成 `issuer_id`。其值 MUST 是带 verification-method fragment 的 DID URL（例如 `did:web:media.example#key-1`）；去掉 `#fragment` 后得到的 service DID 才与当前 epoch 的 `service_id` 做锚定。`service_id` 标识服务主体，`issuer_kid` 标识该主体用于本次签名的具体密钥，二者不可互换。
-  - **轮换语义（normative）**：`participant_binding` 只承诺本节定义的九字段，**不**绑定签发时的 media_service epoch。issuer 锚定按**写入 `ak.call.state` 时的当前 epoch** `service_id` 判定（[`call-state.md` §4.1](./call-state.md)），因此一次 media_service 轮换（旧 `service_id` 被移出当前 epoch）即时作废由被移出 service 签发、尚在 TTL 内的在途 binding：reducer MUST 以 `token_issuer_unauthorised` 拒绝其落账，客户端 MUST 重新向当前 epoch service 兑换。这是已知的 ≤600s 活性窗口（与 TTL 上限一致），不引入跨 epoch binding 复用；实现 MUST NOT 为旧 epoch binding 增设 grace 接受。
+  - **轮换语义（normative）**：`participant_binding` 只承诺本节定义的九字段，**不**绑定签发时的 media_service epoch。issuer 锚定按**写入 `ak.call.state` 时的当前 epoch** `service_id` 判定（[`call-state.md` §4.1](./call-state.md)），因此一次 media_service 轮换（旧 `service_id` 被移出当前 epoch）即时作废由被移出 service 签发、尚在 TTL 内的在途 binding：reducer MUST 以 `token_issuer_unauthorised` 拒绝其落账，客户端 MUST 重新向当前 epoch service 兑换。此活性窗口受原签发寿命限制，不引入跨 epoch binding 复用；实现 MUST NOT 为旧 epoch binding 增设 grace 接受。
 - **`participant_id` 形态**：作为 SFU-local 短期随机 handle，scope 限 `(call_id, focus_id, sfu_did)`；MUST NOT 携带可关联到长期 actor 身份的可识别信息（与 [`webrtc-signaling.md` §4.1](./webrtc-signaling.md) pairwise pseudonym 规则对齐），也不得由可公开重算的主体元组确定性派生。完整 ActorId／完整 EndpointId 与 media 范围的绑定职责由下方 `participant_binding` 的签名承诺承担。
 - **`participant_id` 传播边界**：因为它本身不携带 actor 链接信息，客户端 **MUST** 把它写入 `ak.call.state.roster_delta.op="join"` 的 participant value（用于 §7 cross-check）——这条安全集合 value 是 Realm-encrypted control state，不构成 actor-身份外泄。但 `participant_id` MUST NOT 进入下列三类 surface：(a) 任何 plaintext audit log / 服务方 access log（包括 backend SFU 自身的日志）；(b) 任何 unencrypted ephemeral / push / telemetry 通道；(c) backend 一侧对外的 metrics、tracing 标签或 cross-tenant 数据导出。Backend 内部允许保留它作为 SFU-local routing handle，但不应跨 call leg / 跨 tenant 复用。
 - **唯一载体与重建**：`participant_binding` 恰为 `{expires_at,issuer_kid,signature}`。outcome 的 actor_id/endpoint MUST 与认证请求的完整 ActorId／完整 EndpointId 逐字一致，required `media` 为实际签发的完整 `{audio_enabled,video_enabled,screen_share_enabled}` bool 对象。客户端将这些字段原样写入 roster；scope_ref/call_id 从 enclosing Call 取得，focus_id 使用该 entry 冻结的值。签名覆盖九字段，不允许匿名别名、私有主体回执或其摘要作为另一身份来源。p2p/mesh 不携带这组 SFU binding 字段。
@@ -334,7 +336,7 @@ Conformance vectors for the full media binding framework：
 
 - `ak.vector.media_binding.focus_selection_oldest_membership.v1` — §5 oldest_membership 选举正确性。
 - `ak.vector.media_binding.session_focus_no_split_brain.v1` — `session_focus` 写入后 connect 失败 MUST 暴露为不可用，不静默切 focus。
-- `ak.vector.media_binding.token_exchange_minimal.v1` — §3 token exchange 最小字段集 + TTL ≤ 600s。
+- `ak.vector.media_binding.token_exchange_minimal.v1` — §3 token exchange 最小字段集与 `ak.time_tolerance.media_token.v1` 签发、接收边界。
 - `ak.vector.media_binding.token_issuer_unauthorised.v1` — issuer DID 不在 service_id 锚定列表时拒绝。
 - `ak.vector.media_binding.participant_binding_required.v1` — 缺失或签名无效的 `participant_binding` 必须拒绝。
 - `ak.vector.media_binding.unknown_type_fail_closed.v1` — §2 未知 `foci[].focus_kind` MUST fail closed。

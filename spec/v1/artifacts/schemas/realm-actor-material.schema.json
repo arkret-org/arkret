@@ -497,6 +497,7 @@
       "x-arkret-name-role": "status_view"
     },
     "realm_actor_material_response_body": {
+      "description": "Check the online envelope at consumption independently of historical event time. ak.time_tolerance.realm_actor_material.v1, ak.time_tolerance.realm_ghost_material.v1.",
       "type": "object",
       "required": [
         "realm_id",

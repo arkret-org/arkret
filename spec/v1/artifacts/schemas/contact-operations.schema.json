@@ -422,7 +422,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Complete source-authenticated directional current at one durable cut. Only a new committed holder operation advances revision; establishment, peer closure and proof refresh do not. Same-revision conflicts compare immutable operation bytes, not proof bytes. Refresh never replaces known closures. The expected Station is independently derived from holder; no shared tombstone head or per-round completeness chain.",
+      "description": "Complete source-authenticated directional current at one durable cut. Only a new committed holder operation advances revision; establishment, peer closure and proof refresh do not. Same-revision conflicts compare immutable operation bytes, not proof bytes. Refresh never replaces known closures. The expected Station is independently derived from holder; no shared tombstone head or per-round completeness chain. Time checks: ak.time_tolerance.contact_current.v1.",
       "x-arkret-signature-domain": "ak.contact.contact_current_proof.v1"
     },
     "contact_introduction_evidence": {
@@ -1385,7 +1385,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "The source durably chooses glare for these exact requests in the same transaction as this attestation. revision is the subject request operation revision; finalizing glare does not increment it. No cumulative observed Event list, no later normal/reject choice, no unilateral authorizing success.",
+      "description": "The source durably chooses glare for these exact requests in the same transaction as this attestation. revision is the subject request operation revision; finalizing glare does not increment it. No cumulative observed Event list, no later normal/reject choice, no unilateral authorizing success. Time checks: ak.time_tolerance.glare_concurrency.v1, ak.time_tolerance.glare_signature.v1.",
       "x-arkret-signature-domain": "ak.contact.glare_concurrency_attestation.v1"
     },
     "normal_response_acceptance_receipt": {

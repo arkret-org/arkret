@@ -14,6 +14,7 @@ import unittest
 
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from tools.checks.identity_clock import signed_window
 from tools.generators.lib.native_proof import Ed25519PublicKey
 
 from tools.artifact_lint import core
@@ -105,7 +106,7 @@ def verify_private_birth_scope_disclosure(
     unsigned = {k: v for k, v in disclosure.items() if k != "proofs"}
     payload_digest = "sha256:" + hashlib.sha256(canonical_json(unsigned).encode("utf-8")).hexdigest()
     proof = disclosure["proofs"][0]
-    if not issued_at <= parse_ts(proof["created_at"]) <= now < expires_at:
+    if not issued_at <= now < expires_at or not signed_window("challenge_proof", parse_ts(proof["created_at"]), now):
         return ("reject", "proof_outside_window")
     if proof["verification_method"] not in current_methods:
         return ("reject", "controller_unavailable")
@@ -347,14 +348,14 @@ class AgentBirthScopeAndContactHistoryTest(unittest.TestCase):
             dict(current_methods=set()), dict(current_methods={method + "-old"}),
             dict(expected_audience="https://wrong.example"), dict(expected_verifier_id=agent_id),
             dict(expected_challenge="another challenge"), dict(expected_request_id="different"),
-            dict(now=parse_ts(unsigned["expires_at"])), dict(now=parse_ts("2026-04-25T23:59:59.999Z")),
+            dict(now=parse_ts(unsigned["expires_at"])), dict(now=parse_ts("2026-04-26T00:01:00.001Z")), dict(now=parse_ts("2026-04-25T23:59:59.999Z")),
             dict(disclosure=dict(disclosure, expires_at="2026-04-26T00:05:00.001Z")),
             dict(verified_birth_source=dict(verified_birth, requested_scope_digest="sha256:" + "0" * 64)),
         ):
             failed = set()
             self.assertEqual(attempt(consumed_tuples=failed, **change)[0], "reject")
             self.assertFalse(failed)
-        self.assertEqual(attempt(now=parse_ts("2026-04-26T00:03:59.999Z")), ("accept", digest_a))
+        self.assertEqual(attempt(now=parse_ts("2026-04-26T00:01:00.000Z")), ("accept", digest_a))
         concurrent = set()
         with ThreadPoolExecutor(max_workers=4) as pool:
             results = list(pool.map(lambda _: attempt(consumed_tuples=concurrent), range(8)))

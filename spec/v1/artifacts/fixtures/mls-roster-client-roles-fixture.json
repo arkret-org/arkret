@@ -1215,10 +1215,11 @@
         "kind": "add",
         "committed_at": "2026-09-28T12:00:03.000Z",
         "claim_attestation": {
-          "claimed_at": "2026-09-28T12:00:02.000Z"
+          "claimed_at": "2026-09-28T12:00:02.000Z",
+          "expires_at": "2026-09-28T12:02:00.000Z"
         }
       },
-      "expected_projection_digest": "sha256:1cd595bf3981f5455dbcafc69f7509a57c955bb2a52fa3f288bed627d9123679",
+      "expected_projection_digest": "sha256:7e878479d79efef60515f2314022dd4f18f9aae9c32fe3e3404595a2bfb0283d",
       "expect_valid": true
     },
     {
@@ -1244,10 +1245,11 @@
         "kind": "add",
         "committed_at": "2026-09-28T12:00:05.000Z",
         "claim_attestation": {
-          "claimed_at": "2026-09-28T12:00:02.000Z"
+          "claimed_at": "2026-09-28T12:00:02.000Z",
+          "expires_at": "2026-09-28T12:02:00.000Z"
         }
       },
-      "expected_projection_digest": "sha256:22cf5b56089fe1e4faf0c2557bc4fa5be01df5297dd6f3bc758ae88a0ef9c056",
+      "expected_projection_digest": "sha256:80538a0bb5e97f2447acfeb30916edfc8e79921dbcbfef7d1d1ea968031b256e",
       "expect_valid": false
     },
     {
@@ -1260,10 +1262,11 @@
         "kind": "add",
         "committed_at": "2026-09-28T12:00:06.000Z",
         "claim_attestation": {
-          "claimed_at": "2026-09-28T12:00:03.000Z"
+          "claimed_at": "2026-09-28T12:00:03.000Z",
+          "expires_at": "2026-09-28T12:02:00.000Z"
         }
       },
-      "expected_projection_digest": "sha256:d14ddc639f73007151726fbb09bd6294897e336181cd0481fa48163c9c6fc903",
+      "expected_projection_digest": "sha256:fe21b1e915d2e9005b5cdefafe16e04a37e2c9c64ddc0b9edc6ba85affff3921",
       "expect_valid": false
     },
     {
@@ -1276,10 +1279,11 @@
         "kind": "add",
         "committed_at": "2026-09-28T12:00:03.000Z",
         "claim_attestation": {
-          "claimed_at": "2026-09-28T12:00:04.000Z"
+          "claimed_at": "2026-09-28T12:01:03.001Z",
+          "expires_at": "2026-09-28T12:02:00.000Z"
         }
       },
-      "expected_projection_digest": "sha256:e2ebc6aaf36356d40ba48b6ded1ee52b7d786d4f49eb31dc84efbfea5703d536",
+      "expected_projection_digest": "sha256:2258ec1fa4cd841813667ae11ef0e994da87919f489f88ddb688fee7bc26543a",
       "expect_valid": false
     },
     {

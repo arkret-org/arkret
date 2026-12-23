@@ -58,7 +58,7 @@ Station-to-Station 请求必须绑定 exact source/destination service identity�
 
 公开 `/_arkret/*` 仅接受每项操作已登记的认证分支，部署内部凭据不得作为备用 Bearer 访问公开路由。独立部署的 Account Authority 与 Station 通过内部认证通道双向验证服务签名，不共享私钥或直接读取对方账本。
 
-`peer_submit_request_body` 的 `authority_forward` 由 H 以 RFC 9421 服务签名覆盖完整正文。H 经人类设备或 Agent 会话受理时 MUST 在顶层附该请求已核验的 `session_anchor_at`，禁止添加到可复用活性证明、MIMI 设备证据或已提交复制。G 验签后按本地接纳时钟求值；仅实际认证分支与主体均证明无会话时才豁免。设限且来源不明或缺起点时返回 `403 capability_denied`。普通入群的领取证明与其历史解析在 Add 的 `mls_add_claim_sources` 内按[设备生命周期 §9.3](../crypto-media/device-lifecycle.md#93-普通-mls-join-admission-与补偿normative)验证。
+`peer_submit_request_body` 的 `authority_forward` 由 H 以 RFC 9421 服务签名覆盖完整正文。H 经人类设备或 Agent 会话受理时 MUST 在顶层附该请求已核验的 `session_anchor_at`，禁止添加到可复用活性证明、MIMI 设备证据或已提交复制。G 验签后按 [受限会话时间](../authz/constraint-schema.md#323-时钟体验与验收normative) 在本地接纳点求值。H 转发的起点不证明当前签发方时间；G 无本机发起的绑定采样时，须独立证明相对签发方的同步误差上界。仅实际认证分支与主体均证明无会话时才豁免。设限且来源不明或缺起点时返回 `403 capability_denied`。普通入群的领取证明与其历史解析在 Add 的 `mls_add_claim_sources` 内按[设备生命周期 §9.3](../crypto-media/device-lifecycle.md#93-普通-mls-join-admission-与补偿normative)验证。
 
 同一 Station TCB 内部的函数、RPC、标准认证 provider API、journal 与 outbox 都是实现细节，不登记 canonical
 operation，也不得借用 peer operation 假装成跨服务互操作。实现 MAY 为拆进程或拆库选择私有认证与恢复机制，
@@ -246,7 +246,7 @@ HTTP operation 的通用 batch 分支。以后若登记独立 Event 的便捷 ba
   forwarding Station 调用 exact current governance Station；仅后者执行首次 admission 并签发新
   `StreamCommit`。本分支另有本人 Device 来源成员 `producer_device_evidence`（`forward_account_device_signer_evidence`，内含闭合 6+1 字段 `endpoint_liveness_attestation`），其有无由
   Event 决定：实际签名方是 Account 且 proof fragment 为 `ak:device:` 时必带，其它情况禁带，MLS 以 Commit Event
-  的 producer 为准；缺失或多余为 `schema_violation`。归属站 `H` 与治理站 `G` 首次接纳均执行 `0 < expires_at - attested_at <= 30000ms`、非空链 `expires_at <= min_chain_cert_expires_at`、`attested_at <= G_now + 60000ms` 与 `G_now < expires_at` 校验，`G` 已知更晚撤权／`revocation_pending`／换代围栏无条件优先拒绝，并从 `(endpoint_bundle_id, device_authorize_event_id)` 恢复 7 项端点投影属性（[`../crypto-media/device-lifecycle.md` §8.2.2](../crypto-media/device-lifecycle.md)）；
+  的 producer 为准；缺失或多余为 `schema_violation`。归属站 `H` 与治理站 `G` 首次接纳各自以本机截点按 `ak.time_tolerance.endpoint_attestation.v1` 校验签发、寿命和严格到期，非空链另验 `expires_at <= min_chain_cert_expires_at`，`G` 已知更晚撤权／`revocation_pending`／换代围栏无条件优先拒绝，并从 `(endpoint_bundle_id, device_authorize_event_id)` 恢复 7 项端点投影属性（[`../crypto-media/device-lifecycle.md` §8.2.2](../crypto-media/device-lifecycle.md)）；
   其它两支不得携带它。`event_submission`的Event是`ak.mls.genesis`时及每份Commit `mls_submission`均必带
   `mls_group_state_material`（原签Event所引两个Blob的原始字节），其它Event／atomic／replication禁带；
   治理Station核对内容寻址、RFC GroupInfo签名／external_pub及exact post-context／tree后在接纳事务内保存
@@ -579,7 +579,7 @@ MUST NOT 替代任何一层内层 proof，也 MUST NOT 成为 Event authority。
 - `now < expires`；到达 `expires` 即过期，MUST NOT 为 `expires` 另加 skew 宽限。
 <!-- END ak-http-signature-freshness -->
 
-三项 MUST 同时满足，任一不满足返回 `signature_window_invalid`。边界判定由
+`created`、`expires` 和本机核验时刻均按整数 Unix 秒比较，先分别取整，不对毫秒差再取整。三项 MUST 同时满足，任一不满足返回 `signature_window_invalid`。边界判定由
 `ak.vector.service.http_signature_freshness_window_boundaries.v1` 钉死：
 上限与两侧偏差边界取等号时接受、越界一秒即拒绝，寿命为零或为负拒绝，
 到达 `expires` 即拒绝，replay cache evict 后的逐字节重放仍由时间检查拒绝，
@@ -616,6 +616,8 @@ RFC 9449 DPoP proof 只有 `iat`，没有 `expires` parameter，因此它 **MUST
   否则仍可接受的 proof 会在其 `jti` 被遗忘后被重放。
 <!-- END ak-http-signature-freshness -->
 
+对 `iat` 和本机核验时刻分别取整数 Unix 秒后再比较。防重放记录必须覆盖最后一个仍可接受的完整整数秒。
+同一判断的窗口与重放占用 MUST 使用同一应用时钟参数。跨机数据库不得另取自身 UTC 决定记录是否过期。
 保留期内 `jti` 重复 MUST fail closed，即使 `iat` 仍在窗口内。DPoP 与 RFC 9421 PoP
 共用同一把 grant-binding key（见 [`api-conventions.md` §3.3](./api-conventions.md)），
 但**共用密钥不合并合同**：两份 profile 的数值 MUST NOT 互相代入。

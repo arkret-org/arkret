@@ -100,7 +100,7 @@ Upgrade 成功不表示 authenticated。服务端首先发送：
   "expires_at": "2026-07-28T12:00:30.000Z"
 }
 ```
-客户端必须在 5 秒内返回 `authenticate`：
+客户端须立即返回 `authenticate`。服务端以 §3.1 的挑战槽消费时限判定成功。
 
 ```json fragment
 {
@@ -132,7 +132,7 @@ payload 必须精确符合 `ak.schema.websocket_dpop_claims.v1`，字段为：
 | `jti` | 16..128 个 base64url 字符，生成时至少 96 bit 随机熵。 |
 | `htm` | 精确字符串 `ARKRET-WEBSOCKET-AUTH`。 |
 | `htu` | discovery `base_url` 通过 §2 canonical URI 校验后的**原字符串**；禁止 `ws`、`http`、`https` 映射。 |
-| `iat` | NumericDate integer；必须处于 challenge 的 5 秒认证窗口内。这是挑战有效期，不另加 HTTP 签名或 DPoP 时钟容差。 |
+| `iat` | NumericDate integer。按 `ak.time_tolerance.dpop.v1` 与消费方当前整数 Unix 秒比较，独立于挑战时限。 |
 | `ath` | `BASE64URL_NOPAD(SHA-256(ASCII(session_grant)))`，固定 43 字符，不带 `sha256:` 前缀。 |
 | `nonce` | 当前 `challenge.nonce` 原字符串。 |
 
@@ -149,10 +149,14 @@ Ed25519，第三段是 64-byte signature 的无 padding base64url。`websocket-b
 
 ```text
 (connection_id, nonce) ->
-  {canonical_origin, canonical_base_url, issued_at, expires_at, consumed=false}
+  {canonical_origin, canonical_base_url, issued_at, expires_at, monotonic_start, consumed=false}
 ```
 
-`connection_id` 与 `nonce` 各至少含 128 bit 随机熵；`expires_at - issued_at` 不得超过 5 秒。
+`connection_id` 与 `nonce` 各至少含 128 bit 随机熵；连接所有者在签发挑战时同时记录本机单调起点和 UTC 签发时刻。
+按 `ak.time_tolerance.websocket_challenge.v1`，`challenge_ttl_ms = expires_at - issued_at`（毫秒）须为正且不超过登记上限。
+连接所有者在原子消费点 MUST 重核 `0 ≤ elapsed_ms < challenge_ttl_ms`，包括异步验签、排队和等锁耗时。
+收件时有效不保证消费成功。恰好到期、无法证明单调计时连续或连接所有者变更均须销毁旧槽。
+不得对挑战时限另加容差，也不得要求 `iat` 落在挑战票面区间内。客户端不得凭本机墙钟对比挑战截止自行断开。
 `connection_id` 和 Origin **不进入私有 JWT claim**：它们由该 server-side record 间接绑定。
 服务验证 `authenticate.connection_id`、claim `nonce`、当前 socket 的 canonical Origin 与
 claim `htu` 全部等于 record 后，才验证 grant active、audience、device binding、expiry、

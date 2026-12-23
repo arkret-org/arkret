@@ -245,7 +245,7 @@
       "x-arkret-pcr-outward-event-kinds": [
         "ak.consent.replace"
       ],
-      "description": "Signed same-cut exact subject assertion required for Organization PCR self reads (including generation 0) and all peer proxy reads: request_digest binds holder/peer/audience/nonce; PCR/generation/head binds the actual authority cut. Present contains complete original value including empty, expired, future and unevaluable entries. Never_written asserts no accepted current ever existed, never position zero or missing scope. Both response branches bind the independently anchored holder inception PCR's Realm main stream via effective_stream_head.stream_ref. For a present revision the position is positive and no later than the head; equal positions require identical Commit IDs. Require evaluated_at <= now < expires_at <= evaluated_at + 30s.",
+      "description": "Signed same-cut exact subject assertion required for Organization PCR self reads (including generation 0) and all peer proxy reads: request_digest binds holder/peer/audience/nonce; PCR/generation/head binds the actual authority cut. Present contains complete original value including empty, expired, future and unevaluable entries. Never_written asserts no accepted current ever existed, never position zero or missing scope. Both response branches bind the independently anchored holder inception PCR's Realm main stream via effective_stream_head.stream_ref. For a present revision the position is positive and no later than the head; equal positions require identical Commit IDs. Apply ak.time_tolerance.consent_signed_read.v1 to the nonce-bound live response once, including sender lifetime, monotonic elapsed time from request start and strict expiry.",
       "x-arkret-name-role": "response_body"
     },
     "consent_current_read_state": {
@@ -316,7 +316,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Closed unsigned same-cut exact-peer Consent read response strictly for a Human fixed-origin PCR read on its own authenticated owning Station at generation 0. Relies on the authenticated owning-Station channel and pre-established Human PCR Genesis/session/device binding; MUST NOT be used for Organization PCRs or peer proxy reads and MUST NOT be forwarded as a portable credential. Both response branches bind the independently anchored holder inception PCR's Realm main stream via effective_stream_head.stream_ref. For a present revision the position is positive and no later than the head; equal positions require identical Commit IDs. Require evaluated_at <= now < expires_at <= evaluated_at + 30s.",
+      "description": "Closed unsigned same-cut exact-peer Consent read response strictly for a Human fixed-origin PCR read on its own authenticated owning Station at generation 0. Relies on the authenticated owning-Station channel and pre-established Human PCR Genesis/session/device binding; MUST NOT be used for Organization PCRs or peer proxy reads and MUST NOT be forwarded as a portable credential. Both response branches bind the independently anchored holder inception PCR's Realm main stream via effective_stream_head.stream_ref. For a present revision the position is positive and no later than the head; equal positions require identical Commit IDs. Apply ak.time_tolerance.consent_human_read.v1 once with the original local request timer and strict expiry.",
       "x-arkret-name-role": "response_body"
     },
     "self_consent_current_read_response_body": {

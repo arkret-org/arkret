@@ -185,7 +185,7 @@
     },
     "keypackage_claim_attestation": {
       "type": "object",
-      "description": "Per-claim portable authority proof signed by the destination claim issuer Station at claimed_at inside the atomic claim transaction. It binds one claimed KeyPackage leaf, its accepted endpoint authorization, the exact claim target scope/group, the requester Actor, and any accepted target_membership_commit_id without disclosing sibling KeyPackages from the same claim batch. For Realm actors, claim_authority_ref binds the issuer Station's governing tenure at claimed_at.",
+      "description": "Per-claim portable authority proof signed by the destination claim issuer Station at claimed_at inside the atomic claim transaction. It binds one claimed KeyPackage leaf, its accepted endpoint authorization, the exact claim target scope/group, the requester Actor, and any accepted target_membership_commit_id without disclosing sibling KeyPackages from the same claim batch. For Realm actors, claim_authority_ref binds the issuer Station's governing tenure at claimed_at. Time checks: ak.time_tolerance.mls_claim.v1, ak.time_tolerance.mls_claim_commit.v1, ak.time_tolerance.mls_claim_replay.v1.",
       "x-arkret-signature-domain": "ak.keypackage_claim_attestation.v1",
       "required": [
         "issuer_station_id",
@@ -1352,7 +1352,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Destination-service-signed durable receipt. source_id and request are covered by the receipt signature; request_digest additionally binds the complete transport command, including participant authorization. Realm target receipts additionally sign claim_authority_ref from the actual claim acceptance cut; it must resolve to destination_id as that Realm's authority at claimed_at. Originals remain immutable across governance handoff."
+      "description": "Destination-service-signed durable receipt. source_id and request are covered by the receipt signature; request_digest additionally binds the complete transport command, including participant authorization. Realm target receipts additionally sign claim_authority_ref from the actual claim acceptance cut; it must resolve to destination_id as that Realm's authority at claimed_at. Originals remain immutable across governance handoff. Time checks: ak.time_tolerance.peer_claim.v1."
     },
     "keypackage_claim_terminal_receipt": {
       "type": "object",
@@ -2168,6 +2168,7 @@
       "additionalProperties": false
     },
     "mls_join_reservation": {
+      "description": "Time checks: ak.time_tolerance.mls_reservation.v1.",
       "type": "object",
       "required": [
         "admission_id",
@@ -2354,6 +2355,7 @@
       "x-arkret-name-role": "request_body"
     },
     "mls_join_admission_receipt": {
+      "description": "Time checks: ak.time_tolerance.mls_join_receipt.v1.",
       "type": "object",
       "required": [
         "commitment_digest",
@@ -2417,6 +2419,7 @@
       "x-arkret-name-role": "request_body"
     },
     "mls_claim_finality_proof": {
+      "description": "Time checks: ak.time_tolerance.mls_finality.v1.",
       "type": "object",
       "required": [
         "governance_station_id",
@@ -2450,7 +2453,7 @@
     },
     "mls_join_claim_terminal_receipt": {
       "type": "object",
-      "description": "Signed terminal for the exact join and claim. winning_terminal_commit_id identifies the winning Add, timeout leave or superseding membership commit. Never evidence of Welcome consumption.",
+      "description": "Signed terminal for the exact join and claim. winning_terminal_commit_id identifies the winning Add, timeout leave or superseding membership commit. Never evidence of Welcome consumption. Time checks: ak.time_tolerance.mls_terminal.v1.",
       "required": [
         "realm_id",
         "join_commit_id",
@@ -2671,6 +2674,7 @@
       "description": "Creation source of the specific previously accepted leaf. An Add requires its exact inline ordinal. Genesis and the external recovery path leaf have no Add ordinal. An Update preserves the creation source."
     },
     "mls_leaf_allocation": {
+      "description": "Time checks: ak.time_tolerance.mls_leaf.v1.",
       "type": "object",
       "required": [
         "nonce",

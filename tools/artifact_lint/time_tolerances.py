@@ -4,63 +4,129 @@ from __future__ import annotations
 
 from typing import Any
 
+from tools.generators.protocol_time import BEGIN, END, PAGE, render, window_cases
+
 from .core import ARTIFACTS, SPEC_ROOT, Lint, load_json, read_text, resolve_json_pointer
 
 CONTRACT = ARTIFACTS / "registry" / "contract-registry.json"
 REGISTRY_KEY = "protocol_time_tolerance_registry"
-ALLOWED_DIRECTIONS = {"past_only", "symmetric_timestamp", "future_only", "symmetric_not_before_and_expiry"}
+ALLOWED_DIRECTIONS = {"not_applicable", "past_only", "symmetric_timestamp", "future_only", "symmetric_not_before_and_expiry"}
 ALLOWED_BOUNDARIES = {"past", "future", "future_not_before", "past_expiry"}
 EXPECTED_TOLERANCE_NAMES = {
+    "ak.time_tolerance.zero_skew.v1": "zero_skew_ms",
+    "ak.time_tolerance.not_applicable.v1": "not_applicable_ms",
     "ak.time_tolerance.device_skew.v1": "device_skew_ms",
     "ak.time_tolerance.hard_future_skew.v1": "hard_future_skew_ms",
     "ak.time_tolerance.expected_future_skew.v1": "expected_future_skew_ms",
 }
-EXPECTED_SCENARIOS = {
-    "ak.time_tolerance.approval_approved_at.v1": (
-        "ak.time_tolerance.hard_future_skew.v1",
-        "future_only",
-        {("future", 0, True), ("future", 1, False)},
-    ),
-    "ak.time_tolerance.temporal_constraint.v1": (
-        "ak.time_tolerance.hard_future_skew.v1",
-        "symmetric_not_before_and_expiry",
-        {
-            ("future_not_before", 0, True),
-            ("future_not_before", 1, False),
-            ("past_expiry", 0, True),
-            ("past_expiry", 1, False),
-        },
-    ),
-    "ak.time_tolerance.blob_presign_ttl.v1": (
-        "ak.time_tolerance.expected_future_skew.v1",
-        "symmetric_not_before_and_expiry",
-        {
-            ("future_not_before", 0, True),
-            ("future_not_before", 1, False),
-            ("past_expiry", 0, True),
-            ("past_expiry", 1, False),
-        },
-    ),
+EXPECTED_SCENARIOS = {}
+DIRECTION_EDGES = {
+    "future_only": ("future",),
+    "symmetric_timestamp": ("future", "past"),
+    "symmetric_not_before_and_expiry": ("future_not_before", "past_expiry"),
+    "not_applicable": (),
 }
+for magnitude, direction, step, slugs in [
+    ("hard_future_skew", "future_only", 1, (
+        "approval_approved_at approval_commit cursor_issue hlc_hard_limit "
+    )),
+    ("hard_future_skew", "symmetric_not_before_and_expiry", 1, (
+        "temporal_constraint "
+    )),
+    ("expected_future_skew", "symmetric_not_before_and_expiry", 1, (
+        "blob_presign_ttl "
+    )),
+    ("device_skew", "future_only", 1, (
+        "candidate_issue certificate_signing endpoint_attestation claim_request "
+        "candidate_exchange owner_transfer private_current_device agent_runtime_claim "
+        "accepted_device_possession server_challenge target_proof inline_recovery join_gate "
+        "join_gate_event history_request contact_verification generation_cert endpoint_cert "
+        "device_window user_did_genesis recovery_key mls_claim peer_claim mls_leaf "
+        "mls_claim_commit mls_claim_replay mls_reservation mls_join_check mls_join_receipt "
+        "agent_authorization agent_accepted agent_liveness "
+    )),
+    ("device_skew", "symmetric_timestamp", 1, (
+        "reconfirmation policy_republication challenge_proof "
+    )),
+    ("hard_future_skew", "symmetric_timestamp", 1, (
+        "account_proof mimi_proof "
+    )),
+    ("expected_future_skew", "future_only", 1, (
+        "erasure_recover realm_current_assertion realm_actor_material realm_ghost_material "
+        "applet_authoring project_head_freshness contact_current contact_operation "
+        "contact_source_signature glare_concurrency glare_signature content_backup "
+        "content_recovery content_cleanup content_delivery "
+        "content_retirement content_fact delivery_source consent_signed_read "
+        "call_invitation_admission consent_human_read consent_proxy_write consent_publish "
+        "consent_admission_cut agent_session_proof service_did_genesis method_history_head "
+        "actor_control actor_next_method actor_new_service actor_recovery genesis_absence "
+        "mls_finality mls_terminal session_grant security_rotation agent_authority "
+        "controller_gate agent_resolved agent_signed agent_committed realm_snapshot handle_status "
+        "handle_claim principal_locator locator_proof principal_projection did_observed "
+        "service_observed signal_sent signal_commit presence_sent call_voluntary ice_config "
+        "call_media_lease media_token capture_start capture_dek capture_event hlc_warning "
+        "content_backup_commit content_backup_replay content_recovery_commit "
+        "content_recovery_replay "
+        "content_cleanup_commit content_cleanup_replay content_delivery_commit "
+        "content_delivery_replay "
+    )),
+    ("expected_future_skew", "symmetric_timestamp", 1000, (
+        "http_signature dpop "
+    )),
+    ("zero_skew", "future_only", 1, (
+        "approval_timeout did_rotation mls_key_package scheduled_authorization authority_term "
+    )),
+    ("not_applicable", "not_applicable", 1, (
+        "endpoint_history websocket_challenge session_budget agent_issuance_budget "
+        "media_token_remaining stream_order idempotent_replay "
+        "actor_content_backup actor_content_backup_commit actor_content_backup_replay "
+    )),
+    ("expected_future_skew", "symmetric_timestamp", 1, (
+        "media_interaction "
+    )),
+]:
+    for slug in slugs.split():
+        EXPECTED_SCENARIOS[f"ak.time_tolerance.{slug}.v1"] = (
+            f"ak.time_tolerance.{magnitude}.v1", direction,
+            {(edge, diff, diff <= 0) for edge in DIRECTION_EDGES[direction] for diff in (-step, 0, step)},
+        )
 
 
-CLOCK_SCENARIOS = {
-    "ak.time_tolerance.candidate_issue.v1": ('ak.time_tolerance.device_skew.v1', 'future_only', ('future',)),
-    "ak.time_tolerance.certificate_signing.v1": ('ak.time_tolerance.device_skew.v1', 'future_only', ('future',)),
-    "ak.time_tolerance.reconfirmation.v1": ('ak.time_tolerance.device_skew.v1', 'symmetric_timestamp', ('future', 'past')),
-    "ak.time_tolerance.endpoint_attestation.v1": ('ak.time_tolerance.device_skew.v1', 'future_only', ('future',)),
-    "ak.time_tolerance.claim_request.v1": ('ak.time_tolerance.device_skew.v1', 'future_only', ('future',)),
-    "ak.time_tolerance.policy_republication.v1": ('ak.time_tolerance.device_skew.v1', 'past_only', ('past',)),
-    "ak.time_tolerance.account_proof.v1": ('ak.time_tolerance.hard_future_skew.v1', 'symmetric_timestamp', ('future', 'past')),
-    "ak.time_tolerance.erasure_recover.v1": ('ak.time_tolerance.expected_future_skew.v1', 'future_only', ('future',)),
-    "ak.time_tolerance.http_signature.v1": ('ak.time_tolerance.expected_future_skew.v1', 'symmetric_timestamp', ('future', 'past')),
-    "ak.time_tolerance.dpop.v1": ('ak.time_tolerance.expected_future_skew.v1', 'symmetric_timestamp', ('future', 'past')),
-}
-for scenario, (magnitude, direction, edges) in CLOCK_SCENARIOS.items():
-    EXPECTED_SCENARIOS[scenario] = (
-        magnitude, direction,
-        {(edge, diff, diff <= 0) for edge in edges for diff in (-1, 0, 1)},
-    )
+def _validate_window(lint, row, tolerance):
+    sid = row["scenario_id"]
+    w = row.get("window")
+    required = {
+        "clock", "subject", "phase", "precision_ms", "expiry", "min_delta_ms",
+        "min_inclusive", "max_lifetime_ms", "elapsed", "max_elapsed_ms", "rule",
+    }
+    if not isinstance(w, dict) or not required.issubset(w):
+        lint.fail(CONTRACT, f"{sid}: missing time window fields")
+        return False
+    if not all(isinstance(w[k], str) and w[k] for k in ("phase", "subject", "clock", "rule")):
+        lint.fail(CONTRACT, f"{sid}: invalid phase, subject, clock or rule")
+    if w["expiry"] not in ("strict", "none", "grace") or (
+        (w["expiry"] == "grace") != (row.get("direction") == "symmetric_not_before_and_expiry")
+    ):
+        lint.fail(CONTRACT, f"{sid}: invalid expiry")
+    if type(w["precision_ms"]) is not int or w["precision_ms"] not in (1, 1000) or type(w["min_inclusive"]) is not bool:
+        lint.fail(CONTRACT, f"{sid}: invalid wire precision or minimum")
+        return False
+    if w["elapsed"] not in ("request", "challenge", "none", "unknown") or (
+        (w["elapsed"] in ("request", "challenge")) != (w["max_elapsed_ms"] is not None)
+    ):
+        lint.fail(CONTRACT, f"{sid}: invalid elapsed budget")
+    for field in ("max_lifetime_ms", "max_elapsed_ms", "max_remaining_ms", "min_delta_ms"):
+        v = w.get(field)
+        if v is not None and (type(v) is not int or (v >= 0 if field == "min_delta_ms" else v <= 0)):
+            lint.fail(CONTRACT, f"{sid}: invalid {field}")
+            return False
+    if row.get("direction") == "symmetric_timestamp" and (
+        w["min_delta_ms"] != -tolerance["value"] or not w["min_inclusive"]
+    ):
+        lint.fail(CONTRACT, f"{sid}: asymmetric bounds")
+    if not _non_empty_strings(row.get("prose_bindings")) or len(row["prose_bindings"]) < 2 or PAGE not in row["prose_bindings"] or not row.get("failure"):
+        lint.fail(CONTRACT, f"{sid}: missing domain reference, table or failure")
+    return True
 
 
 def _non_empty_strings(value: Any) -> bool:
@@ -101,8 +167,8 @@ def check_protocol_time_tolerance_closure(lint: Lint) -> None:
             lint.fail(CONTRACT, f"duplicate tolerance_id {tolerance_id}")
         if not isinstance(name, str) or not name.endswith("_ms") or name in names:
             lint.fail(CONTRACT, f"{label}.name must be a unique *_ms name")
-        if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
-            lint.fail(CONTRACT, f"{label}.value must be a positive integer")
+        if not isinstance(value, int) or isinstance(value, bool) or value < 0 or (value == 0) != (name in ("zero_skew_ms", "not_applicable_ms")):
+            lint.fail(CONTRACT, f"{label}.value must use zero only for exact or inapplicable clocks")
         if row.get("unit") != "milliseconds":
             lint.fail(CONTRACT, f"{label}.unit must be milliseconds")
         tolerances[tolerance_id] = row
@@ -115,6 +181,8 @@ def check_protocol_time_tolerance_closure(lint: Lint) -> None:
         if isinstance(row, dict) and row.get("name") != expected_name:
             lint.fail(CONTRACT, f"{tolerance_id}.name must be {expected_name}")
 
+    windows = "ak.time_tolerance.zero_skew.v1" in EXPECTED_TOLERANCE_NAMES
+    valid_windows = True
     scenario_rows = registry.get("scenarios")
     if not isinstance(scenario_rows, list) or not scenario_rows:
         lint.fail(CONTRACT, f"{REGISTRY_KEY}.scenarios must be a non-empty list")
@@ -173,8 +241,11 @@ def check_protocol_time_tolerance_closure(lint: Lint) -> None:
                 if not isinstance(target, dict) or scenario_id not in str(target.get("description", "")):
                     lint.fail(CONTRACT, f"{label} machine binding does not cite {scenario_id}: {binding}")
 
+        if windows:
+            valid_windows &= _validate_window(lint, row, tolerance)
+        step = (row["window"]["precision_ms"] if windows and valid_windows else 1)
         boundary_rows = row.get("boundary_cases")
-        if not isinstance(boundary_rows, list) or not boundary_rows:
+        if not isinstance(boundary_rows, list) or (not boundary_rows and direction != "not_applicable"):
             lint.fail(CONTRACT, f"{label}.boundary_cases must be non-empty")
             continue
         for case_index, case in enumerate(boundary_rows):
@@ -195,8 +266,8 @@ def check_protocol_time_tolerance_closure(lint: Lint) -> None:
                 lint.fail(CONTRACT, f"duplicate boundary case {case_id}")
             if boundary not in ALLOWED_BOUNDARIES:
                 lint.fail(CONTRACT, f"{case_label}.boundary is not closed")
-            if not isinstance(beyond, int) or isinstance(beyond, bool) or beyond not in {-1, 0, 1}:
-                lint.fail(CONTRACT, f"{case_label}.beyond_limit_ms must be -1, 0 or 1")
+            if not isinstance(beyond, int) or isinstance(beyond, bool) or beyond not in {-step, 0, step}:
+                lint.fail(CONTRACT, f"{case_label}.beyond_limit_ms must be within one wire unit")
             if not isinstance(accepted, bool) or accepted is not (isinstance(beyond, int) and beyond <= 0):
                 lint.fail(CONTRACT, f"{case_label}.accepted must be true at the limit and false beyond it")
             if direction == "future_only" and boundary != "future":
@@ -207,19 +278,6 @@ def check_protocol_time_tolerance_closure(lint: Lint) -> None:
                 lint.fail(CONTRACT, f"{case_label}: symmetric scenario has the wrong boundary")
             declared_cases[case_id] = (scenario_id, str(boundary), int(tolerance["value"]) + (beyond if isinstance(beyond, int) else 0), bool(accepted))
 
-        if scenario_id in CLOCK_SCENARIOS:
-            rule = {
-                "future_only": "delta <= tolerance",
-                "past_only": "-tolerance <= delta <= 0",
-                "symmetric_timestamp": "abs(delta) <= tolerance",
-            }[CLOCK_SCENARIOS[scenario_id][1]]
-            comparison = row.get("comparison")
-            if not isinstance(comparison, str) or not comparison.endswith("; " + rule):
-                lint.fail(CONTRACT, f"{label} must compare the declared signed clock delta")
-            if any(token in str(comparison) for token in ("expires_at", "TTL", "retention")):
-                lint.fail(CONTRACT, f"{label} cannot use lifetime as clock skew")
-        if scenario_id in CLOCK_SCENARIOS and not row.get("failure"):
-            lint.fail(CONTRACT, f"{label} must identify a failure")
         expected_scenario = EXPECTED_SCENARIOS.get(scenario_id)
         if expected_scenario is not None:
             expected_tolerance, expected_direction, expected_boundaries = expected_scenario
@@ -230,7 +288,7 @@ def check_protocol_time_tolerance_closure(lint: Lint) -> None:
                 for case in boundary_rows
                 if isinstance(case, dict)
             }
-            if actual_boundaries != expected_boundaries:
+            if actual_boundaries != expected_boundaries or len(boundary_rows) != len(expected_boundaries):
                 lint.fail(CONTRACT, f"{label}.boundary_cases do not close the canonical edges")
 
     if set(scenarios) != set(EXPECTED_SCENARIOS):
@@ -249,6 +307,12 @@ def check_protocol_time_tolerance_closure(lint: Lint) -> None:
     runner = fixture.get("runner")
     if not isinstance(runner, dict) or runner.get("entrypoint") != "ak.suite.protocol.time_tolerance.v1":
         lint.fail(fixture_path, "time-tolerance boundary cases have no registered runner")
+    if windows and valid_windows and not lint.errors:
+        table = read_text(SPEC_ROOT / PAGE)
+        if table.count(BEGIN) != 1 or table.count(END) != 1 or render(registry) not in table:
+            lint.fail(SPEC_ROOT / PAGE, "clock table drift: run python -m tools.generators.protocol_time")
+        if fixture.get("window_cases") != window_cases(registry):
+            lint.fail(fixture_path, "clock window boundaries do not match the registry")
     cases = fixture.get("cases")
     if not isinstance(cases, list):
         lint.fail(fixture_path, "cases must be a list")

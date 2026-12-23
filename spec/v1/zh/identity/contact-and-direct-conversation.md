@@ -185,6 +185,12 @@ commitment 与 receipt 的 `accepted_at` 一致。延后签名按该历史时点
 
 ### 2.4 peer carrier 与只读 current_refresh
 
+`ContactCurrentProof.issued_at` 按 `ak.time_tolerance.contact_current.v1` 核对，必须严格早于 `cache_expires_at` 才可消费。
+跨站操作证据的 `accepted_at` 及 `source_signature.created_at` 分别按 `ak.time_tolerance.contact_operation.v1`、
+`ak.time_tolerance.contact_source_signature.v1` 核对。并发证明的 `observed_at` 及 `signature.created_at` 分别按
+`ak.time_tolerance.glare_concurrency.v1`、`ak.time_tolerance.glare_signature.v1` 核对。
+历史操作原件不以今日时钟淘汰，轮次关闭、撤回及已知撤销仍立即阻断新授权。
+
 本人写入的成功应答只含 `status`、`operation_kind` 及分支投影。request、response、reject 均返回 `acceptance_receipt_digest`，即含原签的对应受理回执 JCS 的 SHA-256（小写十六进制带 `sha256:` 前缀）。response、scope_update、tombstone 同时或单独返回受理时同一事务冻结的 `head_event_id` 与 `revision`。重试返回首次投影。本站在首次成功前须持久化原签材料，申诉、跨站同步和授权验证仍须取得完整原件。此应答禁止嵌入完整回执、lineage 或 current_proof，不能充当跨站授权证据。
 
 `ak.peer.contact.command.submit.v1` 是唯一闭合 carrier：五类原 signed Event＋对应 receipt／lineage、glare_finalize，以及 current_refresh。它 **MUST NOT** 承载 Realm Event 或 DM binding。原件保持原 bytes，peer Message Signature 只认证传输。成功事件结果使用 Event mirror receipt；glare/current_refresh 使用 request-kind 绑定的 control receipt，不能伪造另一 Event mirror receipt。其 control_material_digest 为 `H("ak.peer-contact.control-result.v1",{request_digest,state_kind,glare_concurrency_attestation?,current_proof?,material?})`，覆盖实际返回的全部相应成员，省略的成员整体缺席。

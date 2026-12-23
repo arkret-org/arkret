@@ -7,6 +7,7 @@ from datetime import datetime
 from cryptography.exceptions import InvalidSignature
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from tools.checks.identity_clock import signed_window
 from tools.generators.lib.native_proof import Ed25519PublicKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
@@ -117,10 +118,10 @@ def qualify_source(attestation, inventory, entry, reader, route, now):
         raise ValueError('source does not bind current origin, route and exact inventory')
     for key in ('nonce_base64url', 'delivery_challenge_base64url'):
         canonical_nonce(attestation[key])
-    if not moment(attestation['attested_at']) <= moment(now) < moment(attestation['expires_at']):
-        raise ValueError('source expired or future-dated')
-    if not 0 < (moment(attestation['expires_at']) - moment(attestation['attested_at'])).total_seconds() <= 300:
-        raise ValueError('source window exceeds 300 seconds')
+    if not signed_window('content_cleanup', moment(attestation['attested_at']), moment(now), moment(attestation['expires_at'])):
+        if moment(now) >= moment(attestation['expires_at']):
+            raise ValueError('source expired')
+        raise ValueError('invalid source window')
 
 
 def verify_retirement(result, attestation, inventory, entry, historical):
@@ -165,10 +166,9 @@ def verify_retirement(result, attestation, inventory, entry, historical):
     for key in ('governance_station_id', 'governance_generation', 'scope_cut', 'group_state_event_id', 'epoch'):
         if proof[key] != historical[key]:
             raise ValueError('original governance or cut mismatch')
-    if not moment(original['attested_at']) <= moment(proof['attested_at']) < moment(original['expires_at']):
+    if not signed_window('content_cleanup_replay', moment(original['attested_at']),
+                         moment(proof['attested_at']), moment(original['expires_at'])):
         raise ValueError('proof finalized outside its original authorization window')
-    if not 0 < (moment(original['expires_at']) - moment(original['attested_at'])).total_seconds() <= 300:
-        raise ValueError('original source window exceeds 300 seconds')
     for key in ('nonce_base64url', 'delivery_challenge_base64url'):
         canonical_nonce(original[key])
     if state == 'removed':
@@ -207,9 +207,9 @@ def verify_delivery(peer, authorization, route, now):
             or any(delivery[key] != authorization[key] for key in ('nonce_base64url', 'delivery_challenge_base64url'))):
         raise ValueError('delivery route, import, audience, intent or challenge mismatch')
     issued, expiry = moment(delivery['attested_at']), moment(delivery['expires_at'])
-    if (not moment(authorization['attested_at']) <= issued < expiry <= moment(authorization['expires_at'])
-            or not issued <= moment(now) < expiry
-            or not 0 < (expiry - issued).total_seconds() <= 300):
+    if (expiry > moment(authorization['expires_at'])
+            or not signed_window('delivery_source', moment(authorization['attested_at']), issued, moment(authorization['expires_at']))
+            or not signed_window('content_delivery', issued, moment(now), expiry)):
         raise ValueError('delivery is not fresh within its current source window')
     return delivery
 
@@ -633,7 +633,8 @@ def _satisfaction_record(terminals, obligations, predecessor, successor, native)
     if (set(successor) != SOURCE_FIELDS or not native['origin_native_qualified']
             or native['origin_service_id'] != successor['replacement']['actor_id']['account_id']['station_id']
             or native['origin_verification_method'] != successor['verification_method']
-            or not moment(successor['attested_at']) <= moment(native['causal_source_accepted_at']) < moment(successor['expires_at'])):
+            or not signed_window('content_cleanup_replay', moment(successor['attested_at']),
+                                 moment(native['causal_source_accepted_at']), moment(successor['expires_at']))):
         raise ValueError('original causal source is not natively qualified')
     verify_signature(successor, native['origin_public_key'], source=True)
     chain = native['supersedes_chain']

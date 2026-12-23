@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/media-ice-configuration-response-body.schema.json",
   "title": "Arkret Media ICE Configuration Response Body",
-  "description": "Result shape for the home-station WebRTC ICE config endpoint. Used by ak.profile.webrtc_media.v1; see crypto-media/webrtc-signaling.md §4. Relies on authenticated home-station TLS and per-call request binding rather than a detached response signature.",
+  "description": "Result shape for the home-station WebRTC ICE config endpoint. Used by ak.profile.webrtc_media.v1; see crypto-media/webrtc-signaling.md §4. Relies on authenticated home-station TLS and per-call request binding rather than a detached response signature. Apply ak.time_tolerance.ice_config.v1 to issued_at. The computed credential expiry is exclusive.",
   "type": "object",
   "required": [
     "scope_ref",

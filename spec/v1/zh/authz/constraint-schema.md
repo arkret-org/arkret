@@ -186,7 +186,19 @@ grant 内的预算失败只关闭该授权路径。issuer 自身会话策略的�
 
 `max_duration_ms` 与 `max_session_duration_ms` 使用非负 JSON 整数毫秒（`0 <= duration_ms <= 9007199254740991`）；零时长允许但立即到期。UTC 加法一律直接按固定经过毫秒数相加（`anchor + duration_ms`），不使用日历月份或年份折算，不用本地 DST，不解析负数、小数或字符串。时间戳加减溢出、无法解释、未来锚点或不可信时钟为 unknown。not_before／expires_at／recurrence 不改变上述起点，仍独立 AND。
 
+`ak.time_tolerance.scheduled_authorization.v1` 适用于显式排期的治理和顶层授权，起点包含、截止排除；普通 temporal 约束的宽限不得提前激活或延长这些授权。
+
 预算有效区间为 `[anchor, deadline)`，刚到 deadline 即不命中；同一求值固定可信 UTC verification time。这里是同一权威时间域内的持续时间预算，不借用§16.1普通时间窗口的对称 skew 宽限，也不得因内省缓存、网络重连或重启延长。若可信时钟只能给出范围，范围全部位于有效区间内才 match，全部不早于 deadline 才 no_match，跨边界或包含起点之前则 unknown。恢复时必须检测时钟回退，不能使已终结 lineage 复活。
+
+`ak.time_tolerance.session_budget.v1` 的 `anchor` 取签发方账本的 `session_anchor_at`，求值的 `[earliest, latest]` 必须位于同一签发方 UTC 时间域。可用依据仅限：
+
+1. [绑定本次请求的内省采样](../sync/api-conventions.md) 给出 `S = evaluated_at`。求值方本机单调时钟测得从发起到验收的全过程 `R`，从验收到使用的时长 `D`。以毫秒向外取整，区间为 `[floor(S + (1 − ρ)D − ε), ceil(S + (1 + ρ)(R + D) + ε)]`。`ρ` 是覆盖全程的双端相对速率误差上界，`ε` 覆盖线时间精度和采样误差。不能证明误差上界或计时连续时不得使用此来源。
+2. 直接针对签发方的独立可信同步保证给出 `[T − ε_sync, T + ε_sync]`。共用同一账本时钟可取零误差。HTTP 接受窗、中间站时钟和转发的 `checked_at` 都不构成此保证。
+
+仅有一种有效依据时用其区间，两种均有时 MUST 取交集。交集为空时作废缓存、告警并返回 `unknown`，不得挑选有利来源。两种均无、区间跨界、时钟跳变或计算溢出时均返回 `unknown`。内省缓存不得超过原缓存上限、凭据截止及所依赖同步保证的有效期；时钟跳变、休眠计时不连续或重启丢失基准后清除相关缓存并重新取证。不得跨请求缓存预算求值结果。
+
+`ak.time_tolerance.agent_issuance_budget.v1` 仅允许发行方请求只读预求值。按 §15.4 对每个 `(action, resource)` 分别归约独立路径，区分无适用预算、缺必要证据及有界结果。有界结果的 `recompute_at` 是完整决策集首次可能变化的时刻，同一动作的独立允许取并集，不同 scope 不得互相延寿。预求值不得直接放行实时动作。
+首次签发与刷新均须取得账本事务锁，在不可逆接纳前用签发方最新时刻复核同一请求、授权依据、会话起点和证明截止。缺证或到达 `recompute_at` 时不得沿用旧决定，须回滚并重新求值或拒绝，不得启用新凭据或消耗原凭据。已提交的精确重取按 `ak.time_tolerance.idempotent_replay.v1` 复核当前认证和披露权后返回原结果。
 
 协议不强制所有部署配置这些预算，示例数字不是默认值。Agent 使用自身会话。短期凭据继续按现有流程无感轮换；已知硬截止 SHOULD 提前提示，必要认证保留本地草稿／进度，但新受保护操作与后续交付仍按截止、撤销及各业务 gate 拒绝，不能给既有流无限授权。缺事实只阻断依赖该事实的授权路径并按§15.0处理拒绝类 unknown，不能伪报账号撤销或清除其它会话。
 
@@ -746,7 +758,7 @@ Device PCR／H 资格原件或其它私审计。后续 change 由已信 oldG 的
    原 outcome；同 `(approval_context, approver_did, nonce)` 被用于**另一个**目标 MUST 返回
    `failed_precondition` reason=`approval_nonce_reused`。未达 quorum 或验证失败 MUST NOT 提前消费
    nonce——否则正常的补票重试永远失败。并发校验与消费 MUST 在同一事务内完成。
-5. `timeout_ms` 是每张票从其已签 `approved_at` 起到 covering Commit 的最长年龄；只接受正整数毫秒
+5. 按 `ak.time_tolerance.approval_timeout.v1`，`timeout_ms` 限定每张票从其已签 `approved_at` 起到 covering Commit 的票面跨度，不保证真实等待时长；只接受正整数毫秒
    （`1 <= timeout_ms <= 9007199254740991`），不接受日历 year/month 或字符串。缺省不增加本层年龄
    上限。唯一截止为 `approved_at + timeout_ms`，covering `committed_at <=` 截止才有效，零容差、含等号，
    Event 与 operation target 相同；不得用 Event.created_at、第一次接收时间或当前墙钟起算。
@@ -1195,7 +1207,8 @@ function predicate_verified_session_budget(operation, constraint, now):
         session = issuer_verified_current_session(operation)
         if not session or not exact_holder_lineage_binding(session, operation):
             return and3(result, unknown)
-        result = and3(result, budget_interval(session.started_at, constraint.max_session_duration_ms, now))
+        issuer_now = verified_issuer_time_interval(session, operation)
+        result = and3(result, budget_interval(session.started_at, constraint.max_session_duration_ms, issuer_now))
     return result
 
 function budget_interval(anchor, duration_ms, now):

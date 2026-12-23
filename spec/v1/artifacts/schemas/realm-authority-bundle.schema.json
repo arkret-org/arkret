@@ -63,6 +63,7 @@
       "description": "The Event must be ak.realm.governance_station.change in the Realm stream; all IDs and consecutive generations must match the handoff."
     },
     "current_assertion": {
+      "description": "Online only. Verify the fresh caller nonce, signed lifetime, exclusive expiry and monotonic request budget. ak.time_tolerance.realm_current_assertion.v1.",
       "x-arkret-signature-domain": "ak.realm_authority_current_assertion_signature.v1",
       "type": "object",
       "required": [

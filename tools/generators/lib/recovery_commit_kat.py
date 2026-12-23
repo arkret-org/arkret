@@ -13,6 +13,8 @@ import json
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from tools.checks.identity_clock import signed_window
+
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -286,7 +288,8 @@ def issue_completion(request, completion, qualified, ledger):
         raise ValueError('account_reactivation_denied')
     if proof['context'] != 'ak.session_grant_accepted_device_possession_proof.v1' or proof['purpose'] != 'recovery_completion_grant_issue' or proof['session_intent_digest'] != digest({'transaction_id': tx_id, 'receipt_digest': request['receipt_digest'], 'initial_session': initial}) or proof['account_id'] != qualified['account_id'] or proof['account_subject'] != qualified['account_subject'] or proof['account_handoff_grant_digest'] != qualified['handoff_digest'] or proof['verification_method'] != qualified['candidate_method'] or proof['device_id'] != qualified['device_id'] or proof['audience_id'] != qualified['audience_id']:
         raise ValueError('completion_possession_binding')
-    if not proof['issued_at'] <= qualified['now'] < proof['expires_at'] or not 0 < (timestamp(proof['expires_at']) - timestamp(proof['issued_at'])).total_seconds() <= 300:
+    if not signed_window('accepted_device_possession', timestamp(proof['issued_at']),
+                         timestamp(qualified['now']), timestamp(proof['expires_at'])):
         raise ValueError('completion_possession_window')
     candidate = Ed25519PublicKey.from_public_bytes(unb64(qualified['candidate_public_key']))
     candidate.verify(unb64(proof['signature']), b'ak.session_grant_accepted_device_possession_proof.v1\n' + jcs({name: item for name, item in proof.items() if name != 'signature'}))

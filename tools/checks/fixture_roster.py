@@ -2,6 +2,8 @@
 import hashlib
 import json
 
+from tools.checks.identity_clock import claim_at_commit
+
 
 def digest(records):
     return "sha256:" + hashlib.sha256(json.dumps(
@@ -15,7 +17,7 @@ def client(doc, section, row, compare, check_schema):
         record = row["record_projection"]
         at = record["committed_at"]
         valid = (row["not_before"] <= at < row["expires_at"]
-                 and (record["kind"] == "genesis" or record["claim_attestation"]["claimed_at"] <= at)
+                 and claim_at_commit(record)
                  and digest([record]) == row["expected_projection_digest"])
         return compare(valid, row["expect_valid"])
     data = row["input"]

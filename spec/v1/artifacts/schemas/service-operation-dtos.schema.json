@@ -297,6 +297,7 @@
       "x-arkret-signature-domain": "ak.media.backend_token.v1"
     },
     "CallMediaTokenExchangeResponseBody": {
+      "description": "Apply ak.time_tolerance.media_token.v1. The verifier remaining-time allowance in ak.time_tolerance.media_token_remaining.v1 does not extend issuer lifetime or expiry.",
       "type": "object",
       "required": [
         "scope_ref",
@@ -3724,10 +3725,12 @@
           "description": "Effective authorized scope strings after intersection, sorted and deduplicated before the issuer freezes the record."
         },
         "session_anchor_at": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
+          "$ref": "./time.schema.json#/$defs/timestamp",
+          "description": "Immutable issuer-ledger session origin under ak.time_tolerance.session_budget.v1. The active exact-token introspection response binds its separate evaluated_at sample to the request. A trusted sample interval or independent issuer synchronization is sufficient. Intersect both when available. Missing time evidence or an empty intersection yields unknown."
         },
         "not_before": {
-          "$ref": "./time.schema.json#/$defs/timestamp"
+          "$ref": "./time.schema.json#/$defs/timestamp",
+          "description": "Apply ak.time_tolerance.session_grant.v1 only to proven immediate issuance. Explicit scheduling and expiry stay strict."
         },
         "expires_at": {
           "$ref": "./time.schema.json#/$defs/timestamp"

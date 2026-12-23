@@ -177,7 +177,7 @@
         "ak.endpoint_auth.capability_candidate_pop.v1",
         "ak.endpoint_auth.endpoint_capability_cert.v1"
       ],
-      "description": "The candidate pre-sorts algorithms before signing and signs only account_id, device_generation, endpoint_subject and candidate_issued_at under ak.endpoint_auth.capability_candidate_pop.v1 (no 7/8-field proposal fallback). The issuer binds the entire unsigned certificate including candidate_pop_signature. First acceptance requires delegation_depth == parent_depth + 1 <= 2 and not_before <= accepted_at < min(candidate_issued_at + 900000ms, parent_cert.expires_at?, expires_at, flow_request_expires_at?)."
+      "description": "The candidate pre-sorts algorithms before signing and signs only account_id, device_generation, endpoint_subject and candidate_issued_at under ak.endpoint_auth.capability_candidate_pop.v1 (no 7/8-field proposal fallback). The issuer binds the entire unsigned certificate including candidate_pop_signature. First acceptance requires delegation_depth == parent_depth + 1 <= 2 and the signed immediate or scheduled activation rule and accepted_at < min(candidate_issued_at + 900000ms, parent_cert.expires_at?, expires_at, flow_request_expires_at?). Time checks: ak.time_tolerance.endpoint_cert.v1, ak.time_tolerance.candidate_exchange.v1."
     },
     "recovery_policy_core": {
       "type": "object",
@@ -235,7 +235,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Exact signed policy projection. An empty method set is explicit revocation, never a fallback to did_root."
+      "description": "Exact signed policy projection. An empty method set is explicit revocation, never a fallback to did_root. Time checks: ak.time_tolerance.policy_republication.v1."
     },
     "authority_proof": {
       "type": "object",
@@ -393,6 +393,7 @@
       ]
     },
     "account_generation_certificate": {
+      "description": "Time checks: ak.time_tolerance.generation_cert.v1, ak.time_tolerance.user_did_genesis.v1.",
       "type": "object",
       "required": [
         "account_id",

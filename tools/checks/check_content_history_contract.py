@@ -1408,13 +1408,24 @@ class ScopeRetirementContractTest(unittest.TestCase):
         key = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(self.kat['governor_signing_seed_hex']))
         for field, value in [('expires_at', '2026-11-09T00:05:01.000Z'),
                              ('attested_at', '2026-11-08T23:59:59.000Z'),
-                             ('attested_at', '2026-11-09T00:00:04.000Z')]:
+                             ('attested_at', '2026-11-09T00:00:33.001Z')]:
             response = copy.deepcopy(self.kat['self_deliveries']['removed'])
             delivery = sign({**response['delivery']['delivery_attestation'], field: value}, key, delivery=True)
             response['delivery']['delivery_attestation'] = delivery
             response['delivery_signing_key']['delivery_digest'] = digest(delivery)
             with self.subTest(field=field, value=value), self.assertRaises(ValueError):
                 self.consume(response=response)
+
+    def test_delivery_future_skew_includes_exact_limit(self):
+        from tools.generators.lib.recovery_scope_cleanup import sign, digest
+        key = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(self.kat['governor_signing_seed_hex']))
+        for value in ('2026-11-09T00:00:04.000Z', '2026-11-09T00:00:32.999Z', '2026-11-09T00:00:33.000Z'):
+            with self.subTest(attested_at=value):
+                response = copy.deepcopy(self.kat['self_deliveries']['removed'])
+                delivery = sign({**response['delivery']['delivery_attestation'], 'attested_at': value}, key, delivery=True)
+                response['delivery']['delivery_attestation'] = delivery
+                response['delivery_signing_key']['delivery_digest'] = digest(delivery)
+                self.assertEqual(self.consume(response=response), self.kat['results']['removed']['retirement_proof'])
 
     def test_delivery_binds_fresh_challenge_audience_authorization_and_original_proof(self):
         from tools.generators.lib.recovery_scope_cleanup import sign, digest

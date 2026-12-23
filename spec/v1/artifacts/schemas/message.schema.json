@@ -743,6 +743,7 @@
       "additionalProperties": false
     },
     "contact_verification_request": {
+      "description": "Time checks: ak.time_tolerance.contact_verification.v1.",
       "type": "object",
       "required": [
         "realm_id",

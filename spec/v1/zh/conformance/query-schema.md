@@ -168,3 +168,5 @@ Strand synthesis 与 discussion 的 relation 查询必须遵守有效 access 授
 - 在 E2EE Realm 中不得对密文正文做服务器全文搜索；客户端本地搜索只能覆盖本设备已解密且当前 actor 仍有权读取的内容。
 
 完整请求必须显式携带非空且去重的 realm_ids，逐 Realm 验权；本地模板只可由明确且有权的容器补全，验证、签名或执行前必须形成完整对象。省略范围绝不表示全站。项目查询、计数及游标不得隐式并入挂载于同一上下文的 Sidecar 私人结果，私人检索按实际 scope 独立验权后才在客户端合并展示。
+
+多副本分页游标签发时间适用 `ak.time_tolerance.cursor_issue.v1`，不得延长原游标截止、最大年龄或业务授权。

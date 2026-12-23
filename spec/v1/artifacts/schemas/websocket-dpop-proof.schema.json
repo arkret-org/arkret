@@ -116,6 +116,7 @@
           ]
         },
         "iat": {
+          "description": "Apply ak.time_tolerance.dpop.v1 to integer Unix seconds at consumption. Independently enforce ak.time_tolerance.websocket_challenge.v1 on the connection owner's monotonic clock at atomic slot consumption.",
           "type": "integer",
           "minimum": 0,
           "maximum": 9007199254740991

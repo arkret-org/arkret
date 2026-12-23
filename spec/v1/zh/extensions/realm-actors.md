@@ -334,7 +334,7 @@ ledger 恢复自己创建／恢复意图的 exact 结果；真实 Account 必须
 request_digest、request_nonce、requester_actor_id、governance_generation、authority_ref、control_stream_head、issued_at、
 expires_at、material、signature。旧线字段 `purpose`、`outcome`、`result` MUST 拒绝，不接受别名。request_digest 是完整本次读取请求 SHA256(JCS)，不同于原操作 target_request_digest；
 requester_actor_id 来自真实认证 caller，不接受自报。authority_ref 沿已验证治理链，gen0 为 Realm genesis，后继为生效 handoff。
-current、head、披露权限和 nonce 在同一 cut 获取，不拼接多次读取。最多 60 秒有效，且不得超过相关授权／方法窗口；
+current、head、披露权限和 nonce 在同一 cut 获取，不拼接多次读取。Actor 与 Ghost 在线外层分别遵循 `ak.time_tolerance.realm_actor_material.v1`、`ak.time_tolerance.realm_ghost_material.v1` 的请求计时、签发与有效期规则，且不得超过相关授权／方法窗口；
 signature.created_at 等于 issued_at，issued_at < expires_at。签整个 host 仅删 signature，context 为
 `ak.realm_actor_material_signature.v1`。它不是写入 allow 租约，所有写仍重核 current。
 
@@ -868,3 +868,5 @@ attestation、Welcome 绑定、queue／ACK／cursor 与 consume 原结果都必�
 具名验收为 RA-CLAIM-1 和 RA-HANDOFF-1～6：完整身份正反例、旧 claim／新 Add、已接受 Add 的后继读取、
 consume 未知结果精确恢复、错误链／缺库存／过期／撤销零效果、连续交接与冻结竞态、普通账号回归及隐私预算。
 schema／真实双签 KAT／参考状态机分别报告，不算真实数据库或双站生产联调通过。
+
+控制、下一方法、新服务和恢复签名以接纳时刻分别按 `ak.time_tolerance.actor_control.v1`、`ak.time_tolerance.actor_next_method.v1`、`ak.time_tolerance.actor_new_service.v1` 和 `ak.time_tolerance.actor_recovery.v1` 检查，保留过去年龄上界。显式版本与方法历史头遵循 `ak.time_tolerance.method_history_head.v1`，不得改变历史选版。

@@ -109,7 +109,7 @@
     },
     "endpoint_liveness_attestation": {
       "type": "object",
-      "description": "Closed 6+1 field origin-Station endpoint liveness attestation (ak.endpoint_liveness_attestation.v1) signed over UTF8('ak.endpoint_liveness_attestation.v1\\n') || RFC8785_JCS(object without signature). Both origin Station H at issuance and governance/receiving Station G at first admission MUST enforce: 0 < expires_at - attested_at <= 30000ms, expires_at <= min_chain_cert_expires_at when the EndpointAuthBundle delegation chain is non-empty, attested_at <= G_now + 60000ms (skew tolerance applies only to attested_at and NEVER extends expires_at), and G_now < expires_at. Any later revocation, revocation_pending, or device-generation fence known to G unconditionally overrides an unexpired liveness window and rejects first admission. G recovers the 7 omitted endpoint projection attributes (account_id, device_id, device_signing_key_did, hpke_key, authorized_device_generation, device_status, authorization_window) deterministically from the resolved EndpointAuthBundle identified by endpoint_bundle_id and the authorization fact identified by device_authorize_event_id; missing bundle or unresolvable coordinates fail closed on first admission while exact replay of an already-accepted Event restores the original ledger outcome. owner_transfer_acceptance_intent_digest is required iff attesting ak.realm.owner.transfer successor evidence and MUST be omitted on all other paths.",
+      "description": "Closed 6+1 field origin-Station endpoint liveness attestation (ak.endpoint_liveness_attestation.v1) signed over UTF8('ak.endpoint_liveness_attestation.v1\\n') || RFC8785_JCS(object without signature). Both origin Station H at issuance and governance/receiving Station G at first admission MUST enforce: 0 < expires_at - attested_at <= 30000ms, expires_at <= min_chain_cert_expires_at when the EndpointAuthBundle delegation chain is non-empty, attested_at <= G_now + 60000ms (skew tolerance applies only to attested_at and NEVER extends expires_at), and G_now < expires_at. Any later revocation, revocation_pending, or device-generation fence known to G unconditionally overrides an unexpired liveness window and rejects first admission. G recovers the 7 omitted endpoint projection attributes (account_id, device_id, device_signing_key_did, hpke_key, authorized_device_generation, device_status, authorization_window) deterministically from the resolved EndpointAuthBundle identified by endpoint_bundle_id and the authorization fact identified by device_authorize_event_id; missing bundle or unresolvable coordinates fail closed on first admission while exact replay of an already-accepted Event restores the original ledger outcome. owner_transfer_acceptance_intent_digest is required iff attesting ak.realm.owner.transfer successor evidence and MUST be omitted on all other paths. Time checks: ak.time_tolerance.endpoint_attestation.v1, ak.time_tolerance.endpoint_history.v1, ak.time_tolerance.owner_transfer.v1.",
       "required": [
         "endpoint_bundle_id",
         "device_authorize_event_id",
@@ -1042,7 +1042,7 @@
     },
     "keys_backups_delete_challenge": {
       "type": "object",
-      "description": "Server-issued, durable, single-use delete challenge (TTL <= 300s). Every field, including the six frozen series/tail/policy/root anchors, is materialized by the service; the client echoes challenge_token in the erase body and every proof signs the canonical delete-intent transcript of key-management.md section 7.8.1, which embeds these exact values. Replay, expiry, path mismatch, tail advancement, or audience/service mismatch MUST fail closed.",
+      "description": "Server-issued, durable, single-use delete challenge (TTL <= 300s). Every field, including the six frozen series/tail/policy/root anchors, is materialized by the service; the client echoes challenge_token in the erase body and every proof signs the canonical delete-intent transcript of key-management.md section 7.8.1, which embeds these exact values. Replay, expiry, path mismatch, tail advancement, or audience/service mismatch MUST fail closed. Time checks: ak.time_tolerance.server_challenge.v1.",
       "required": [
         "challenge_token",
         "challenge",
@@ -1368,7 +1368,7 @@
     },
     "keys_backups_unlock_challenge": {
       "type": "object",
-      "description": "Shared-durable single-use current-device unlock challenge, TTL <= 300 seconds, scoped to authenticated account/device, exact backup/series/ciphertext, origin and service. All values are server materialized. Recovery-session unlock reuses its session challenge and MUST NOT call this operation.",
+      "description": "Shared-durable single-use current-device unlock challenge, TTL <= 300 seconds, scoped to authenticated account/device, exact backup/series/ciphertext, origin and service. All values are server materialized. Recovery-session unlock reuses its session challenge and MUST NOT call this operation. Time checks: ak.time_tolerance.server_challenge.v1.",
       "required": [
         "challenge_token",
         "challenge",
@@ -1682,7 +1682,7 @@
         }
       },
       "additionalProperties": false,
-      "description": "Immutable native first-PUT custody admission, fixed and signed only in the same durable transaction as exact ciphertext, original native Device authority and root index. envelope_digest hashes the complete canonical KeyBackup including its real producer proof. No EventId, StreamCommitId, fake stream position or boolean substitutes for this non-Event receipt. Validate the original Device public key against original authorization and verify actual Ed; current Device revocation does not change accepted-at validity. Signature uses the registered detached context and accepted_at; actual issuer/tenure and historical method must independently verify.",
+      "description": "Immutable native first-PUT custody admission, fixed and signed only in the same durable transaction as exact ciphertext, original native Device authority and root index. envelope_digest hashes the complete canonical KeyBackup including its real producer proof. No EventId, StreamCommitId, fake stream position or boolean substitutes for this non-Event receipt. Validate the original Device public key against original authorization and verify actual Ed; current Device revocation does not change accepted-at validity. Signature uses the registered detached context and accepted_at; actual issuer/tenure and historical method must independently verify. The original signature time equals accepted_at. No live expiry is inferred. Time checks: ak.time_tolerance.actor_content_backup.v1, ak.time_tolerance.actor_content_backup_commit.v1, ak.time_tolerance.actor_content_backup_replay.v1.",
       "x-arkret-signature-domain": "ak.realm_actor_content_backup_admission_signature.v1"
     },
     "realm_actor_content_backup_source": {
@@ -2854,7 +2854,7 @@
           }
         }
       ],
-      "description": " envelope_digest is SHA256(JCS(complete original KeyBackup including signature_proof.signature)); it is distinct from supersedes_digest. Bind it to the selected exact original and reject any complete-packet mutation, including signature-only mutation.",
+      "description": " envelope_digest is SHA256(JCS(complete original KeyBackup including signature_proof.signature)); it is distinct from supersedes_digest. Bind it to the selected exact original and reject any complete-packet mutation, including signature-only mutation. Time checks: ak.time_tolerance.server_challenge.v1.",
       "x-arkret-name-role": "domain_value"
     },
     "keys_backups_issue_unlock_challenge_response_body": {
@@ -2981,6 +2981,7 @@
       "description": "Original owner-only Sidecar deposit unlock. Verify the original envelope with its frozen signer at first PUT. Human rewrapped replacements use the ordinary Account branch."
     },
     "mls_join_device_check": {
+      "description": "Time checks: ak.time_tolerance.mls_join_check.v1.",
       "type": "object",
       "required": [
         "issuer_station_id",
