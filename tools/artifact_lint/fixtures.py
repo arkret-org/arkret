@@ -2259,7 +2259,7 @@ def check_applet_revoke_atomic_contract(lint: Lint) -> None:
 
     cases = fixture.get("cases", [])
     expected = ['managed_backup_self', 'managed_backup_edge', 'managed_backup_keys', 'widget_only', 'widget_smuggled_member', 'widget_smuggled_grant', 'transferred', 'independent', 'last_mls_access', 'runtime_only', 'stale_plan', 'stale_revision', 'late_failure', 'lost_response', 'changed_plan', 'changed_event', 'unknown_room_binding', 'unknown_payload', 'unknown_binding_scope', 'unknown_content_mapping_receipt',
-                'grant_257', 'member_257', 'widget_257', 'expired_widget_frees_slot', 'atomic_batch_budget', 'approval_9', 'first_widget_fence', 'repeated_widget_fence', 'empty_plan_reinstall', 'mimi_calendar_profile', 'mimi_unmapped_content_profile', 'mimi_unpaired_migration']
+                'grant_65', 'member_65', 'widget_257', 'expired_widget_frees_slot', 'atomic_batch_budget', 'approval_17', 'first_widget_fence', 'repeated_widget_fence', 'empty_plan_reinstall', 'mimi_calendar_profile', 'mimi_unmapped_content_profile', 'mimi_unpaired_migration', 'atomic_dual_approval_budget']
     if [case.get("case_id") for case in cases] != expected:
         lint.fail(fixture_path, "atomic revoke coverage matrix drift")
     rows = operations.get("operations", [])

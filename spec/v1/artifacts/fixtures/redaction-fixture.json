@@ -609,14 +609,38 @@
       "further_tightening": false
     },
     {
-      "target": "realm_custom",
+      "target": "strand",
       "initial_count": 33,
       "accepted_count": 34
     },
     {
-      "target": "realm_custom",
+      "target": "strand",
       "initial_count": 64,
       "accepted_count": 65
     }
-  ]
+  ],
+  "strict_subset_vector": {
+    "initial": [
+      "created_at",
+      "created_by",
+      "updated_at"
+    ],
+    "next": [
+      "created_by",
+      "updated_at"
+    ],
+    "rejected": [
+      "created_at",
+      "updated_at"
+    ],
+    "reason_code": "redaction_preserve_not_strict_subset",
+    "status": 409,
+    "writes": 0,
+    "accepted": [
+      [
+        "updated_at"
+      ],
+      []
+    ]
+  }
 }

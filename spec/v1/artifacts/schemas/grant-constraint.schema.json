@@ -504,7 +504,10 @@
       "items": {
         "$ref": "./common-ids.schema.json#/$defs/did_core_id"
       },
-      "description": "Explicit distinct-principal approval roster of DidCoreId values, as defined by constraint-schema section 9.1. These are principal identities, not ActorId or AccountId carriers. The rename changes no approval threshold, identity, authorization or vote semantics; no old-name alias is accepted."
+      "description": "Explicit distinct-principal approval roster of DidCoreId values, as defined by constraint-schema section 9.1. These are principal identities, not ActorId or AccountId carriers. The rename changes no approval threshold, identity, authorization or vote semantics; no old-name alias is accepted.",
+      "minItems": 1,
+      "maxItems": 8,
+      "uniqueItems": true
     },
     "approval_relation": {
       "type": "string",
@@ -535,7 +538,7 @@
         {
           "type": "integer",
           "minimum": 1,
-          "maximum": 9007199254740991
+          "maximum": 8
         }
       ],
       "default": "unanimous",

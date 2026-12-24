@@ -3294,14 +3294,6 @@ def _value_schema_alternatives(
         except (KeyError, IndexError, ValueError):
             return []
         return _value_schema_alternatives(lint, target_ref, target, depth + 1)
-    branches = node.get("oneOf") or node.get("anyOf")
-    if isinstance(branches, list) and branches:
-        alternatives: list[tuple[set[str], set[str]]] = []
-        for branch in branches:
-            if isinstance(branch, dict) and branch.get("type") == "null":
-                continue
-            alternatives.extend(_value_schema_alternatives(lint, file_ref, branch, depth + 1))
-        return alternatives
     declared = set(node["properties"]) if isinstance(node.get("properties"), dict) else set()
     required = set(node["required"]) if isinstance(node.get("required"), list) else set()
     for member in node.get("allOf") or ():
@@ -3310,6 +3302,17 @@ def _value_schema_alternatives(
         ):
             declared |= member_declared
             required |= member_required
+    branches = node.get("oneOf") or node.get("anyOf")
+    if isinstance(branches, list) and branches:
+        alternatives: list[tuple[set[str], set[str]]] = []
+        for branch in branches:
+            if isinstance(branch, dict) and branch.get("type") == "null":
+                continue
+            variants = _value_schema_alternatives(lint, file_ref, branch, depth + 1)
+            if not variants and declared and isinstance(branch, dict) and "required" in branch:
+                variants = [(set(), set(branch["required"]))]
+            alternatives.extend((declared | names, required | needed) for names, needed in variants)
+        return alternatives
     if not declared:
         return []
     return [(declared, required)]

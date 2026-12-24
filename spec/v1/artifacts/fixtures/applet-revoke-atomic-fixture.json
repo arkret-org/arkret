@@ -241,19 +241,19 @@
       "expected": 422
     },
     {
-      "case_id": "grant_257",
+      "case_id": "grant_65",
       "input": {
         "inventory": "capability_revocations",
-        "active": 256,
+        "active": 64,
         "add": 1
       },
       "expected": 409
     },
     {
-      "case_id": "member_257",
+      "case_id": "member_65",
       "input": {
         "inventory": "membership_removals",
-        "active": 256,
+        "active": 64,
         "add": 1
       },
       "expected": 409
@@ -281,21 +281,21 @@
       "case_id": "atomic_batch_budget",
       "input": {
         "inventory": "budget",
-        "grants": 256,
-        "members": 256,
+        "grants": 64,
+        "members": 64,
         "tokens": 256,
         "approvals": 8
       },
-      "expected": 6295552
+      "expected": 3450875
     },
     {
-      "case_id": "approval_9",
+      "case_id": "approval_17",
       "input": {
         "inventory": "budget",
         "grants": 1,
         "members": 0,
         "tokens": 0,
-        "approvals": 9
+        "approvals": 17
       },
       "expected": 422
     },
@@ -346,6 +346,17 @@
         "unknown": "migration_outcome"
       },
       "expected": 422
+    },
+    {
+      "case_id": "atomic_dual_approval_budget",
+      "input": {
+        "inventory": "budget",
+        "grants": 64,
+        "members": 64,
+        "tokens": 256,
+        "approvals": 16
+      },
+      "expected": 6535163
     }
   ]
 }

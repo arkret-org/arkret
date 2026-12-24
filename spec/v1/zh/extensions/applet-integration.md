@@ -251,7 +251,7 @@ Bot 由获准的 Applet Service 在本地完成候选创作（保留端点持钥
 Realm admin可通过profile明确登记的创建action初始签发规则批准这两项；只拥有creation grant不能下放业务权限。
 每项创建grant和业务parent均带applet_authority，exact applet/service/epoch，遵循[精细治理](../authz/managed-governance.md)。
 
-G 必须在同一 Realm 权威流和安装锁内，以 `(applet_id, service_id, effective_scope, registration_event_id)` 分别限制三类活跃库存。初装及追加授权、受管主体创建／入群／管理权转入、Widget 令牌签发均须在落笔前核验整批变更后的有效安装授权、依赖该安装驻留的受管成员、活跃 Widget 令牌各不超过 256 项。超过任一上限返回 `409 limit_exceeded` 并回滚全部写入。计数与预览、提交采用相同口径，按各自权威切面排除已撤销或过期的 Grant、转交或独立驻留的成员以及 `invalidated_at` 非空或 `expires_at <= evaluation_time` 的令牌。并发争用最后名额时只能有一个成功。
+G 必须在同一 Realm 权威流和安装锁内，以 `(applet_id, service_id, effective_scope, registration_event_id)` 分别限制三类活跃库存。初装及追加授权、受管主体创建／入群／管理权转入、Widget 令牌签发均须在落笔前核验整批变更后的有效安装授权及依赖该安装驻留的受管成员各不超过 64 项，活跃 Widget 令牌不超过 256 项。超过任一上限返回 `409 limit_exceeded` 并回滚全部写入。计数与预览、提交采用相同口径，按各自权威切面排除已撤销或过期的 Grant、转交或独立驻留的成员以及 `invalidated_at` 非空或 `expires_at <= evaluation_time` 的令牌。并发争用最后名额时只能有一个成功。
 
 每份计划必含创世登记 `registration_event_id` 和按 UTF-8 字节升序去重的 `planned_fence_refs`。依模式只列新建围栏，运行期为 `ak:applet_fence:<registration_event_id>:runtime`，Widget 为 `ak:applet_fence:<registration_event_id>:widget`，其中占位符原样代入完整 EventId。全量模式取二者中尚未立起的子集，单模式只选自身。首次零令牌 Widget 撤销仍建围栏，同一安装再次预览则为空。两字段均纳入计划摘要。重装即使沿用登记 epoch 也须更换创世登记，旧计划以新键提交须返回 `409 failed_precondition` 并零写入。
 
@@ -350,7 +350,9 @@ scope 限制 MUST 只使用 [`authz/constraint-schema.md`](../authz/constraint-s
 
 ## 7. Applet API
 
-`ak.self.applet.command.revoke.v1` 两组分别至多 256 个提交项，每项 `approval_signatures` 至多 8 个。每项按 12,288 B、外框按 4,096 B 预留，512 项计 6,295,552 B（小于 6.01 MiB）。此预算不放宽 8 MiB 的实际 HTTP 正文上限，不允许拆分单次原子撤销。
+`ak.self.applet.command.revoke.v1` 两组各至多 64 项。每个提交项只含 `event` 和可选 `approval_signatures`。事件必须是管理员 Account 原签的 `ak.capability.revoke` 或 `ak.member.state`（`leave`），可选成员仅限 Grant `authorization_ref`。必填的 `payload.reason` 与计划 `reason_code` 逐字相同，须匹配 `^[a-z][a-z0-9_]{0,63}$`。每票目标均为本 Event，绑定 EventId、`sha256(JCS(event))`、本撤销操作 ID 和对应动作。仅允许 grant、realm_governance 两层，各至多需要 8 票，允许按资格兼计，名单不交时最多合计 16 票。缺票不得放行，禁止借用其他专用准入证明。
+
+按单项 8 票预留 27,568 B、16 票预留 52,216 B，外框预留 902 B 并为每项预留 1 字节分隔符。128 项双层预算为 6,684,678 B，小于 8,388,608 B 的非流式 JCS 硬上限。实现 MUST 另核完整正文，不能拆分原子操作。见 [满载签名向量](../../artifacts/fixtures/applet-revoke-atomic-fixture.json)。
 
 Applet API 是 Arkret 节点调用 Applet 的接口。  
 Applet 调用 Arkret 节点时使用常规 Events API / Station sync surface / authz API。

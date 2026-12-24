@@ -180,7 +180,7 @@ def check_redactable_field_registry(lint: Lint) -> None:
         return
 
     policies = data.get("target_redaction_policies")
-    expected = {"event", "message", "space", "strand", "relation", "actor_profile", "realm_custom"}
+    expected = {"event", "message", "space", "strand", "relation", "actor_profile"}
     groups = {"mandatory_retained_system_paths", "always_erased_content_paths", "caller_preservable_paths"}
     if not isinstance(policies, dict) or set(policies) != expected:
         lint.fail(REGISTRY_PATH, "target_redaction_policies must cover exactly the registered target families")

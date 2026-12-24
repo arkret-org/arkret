@@ -78,10 +78,6 @@
     "session_grant_id": {
       "$ref": "./common-ids.schema.json#/$defs/session_grant_id"
     },
-    "typed_ref": {
-      "type": "string",
-      "pattern": "^ak:[a-z][a-z0-9_]*:[A-Za-z0-9._:-]+$"
-    },
     "request_id": {
       "$ref": "./common-ids.schema.json#/$defs/request_id"
     },

@@ -42,8 +42,8 @@ Schema id: `ak.schema.relation.v1`
 | `encrypted_fields` | no | `EncryptedEnvelope` | 与 `fields` 互斥；引用 [`encrypted-envelope.schema.json`](../../artifacts/schemas/encrypted-envelope.schema.json)（内层 `content_type="application/vnd.arkret.relation-fields+json"`，解密后满足与 `fields` 相同的闭合对象约束且禁含 `rank`）。 | 端到端加密的关系属性信封。 |
 | `state` | no | `enum(active, tombstoned)` | `tombstoned` 同时覆盖删除与 redaction；若操作提供原因，原因保存在对应 `ak.relation.tombstone` / `ak.redaction` event 上，物化对象只保留当前状态。 | 关系状态。 |
 | `state_changed_at` | conditional | `timestamp` | `state != active` 时必填。 | 最近一次 state 转换时间。 |
-| `created_by` | yes | `ActorId` |  | 创建者。 |
-| `created_at` | yes | `timestamp` |  | 创建时间。 |
+| `created_by` | conditional | `ActorId` | 未擦除时必填，擦除后仅显式保留时出现。 | 创建者。 |
+| `created_at` | conditional | `timestamp` | 未擦除时必填，擦除后仅显式保留时出现。 | 创建时间。 |
 | `updated_by` | no | `ActorId` |  | 最近更新者。 |
 | `updated_at` | no | `timestamp` | 不早于 `created_at`。 | 最近更新时间。 |
 

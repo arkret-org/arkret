@@ -1365,6 +1365,8 @@ create-time PoP 的封闭对象由
 只证明持有 device id 字符串或 DPoP key 不满足该条件。session create 的 canonical intent 幂等摘要覆盖完整
 请求（包括 PoP）；同 grant/request_id 异 intent 为 `duplicate_conflict`，精确重试不换 key、不换 challenge。
 
+**签署前发现。** 新设备使用本账号受限 grant 读取 `ak.self.recovery_policy.resource.get.v1`，按[密钥管理 §8.1](../identity/key-management.md)核对账号、当前政策引用、设备世代和权限快照。必须先复算完整上下文的 JCS SHA-256，核对 `authority_commit_id == active_policy.acceptance_basis_commit_id`，并确认所选方法确实列于对应规则的签发者中。只有零冷却且上述检查通过时才能签入摘要和 `current_device_generation + 1`。服务端在创建事务内按同一算法重新求值；政策、世代或摘要失配须在消费 nonce 与占用 grant 之前以 `409 recovery_policy_mismatch` 零写入拒绝。客户端可刷新后用全新请求标识和 nonce 重签，或用原 grant 创建无内联证明的 pending 会话。不得为获取摘要而预建会话。
+
 **创建时内联单因子证明** 请求可携 `recovery_proof`，此时必须携带 `expected_recovery_policy_ref`。仅允许 `did_root`、`recovery_unlock` 或 `trusted_recovery_service` 在当前生效政策明确允许该因子独立授权且 `cooldown_ms == 0` 时使用。正冷却期必须以 `409 recovery_policy_mismatch` 零写入拒绝，客户端应改为创建 pending 会话并在冷却期满后异步提交。`device_quorum` 必须按原挑战与异步提交路径收集不同设备签名。不得以单设备替代 quorum 或忽略无效的内联证明。
 
 签名输入为 `UTF8("ak.identity.inline_recovery_proof.v1") || 0x0A || JCS(inline_recovery_transcript)`。`possession` 是上述由服务端重建并已验签的完整创建转录（含政策引用与 grant 绑定），其余字段逐字取内联证明并排除签名。客户端使用独立 256 bit 随机 nonce，目标 `audience_id` 必须等于已认证的账号归属站。首次验证按 `ak.time_tolerance.inline_recovery.v1` 核 `created_at`，窗口须为正，同时不得超过原 grant 有效期。验证方法必须唯一匹配该政策与当前有效 DID 历史、恢复解锁钥或受信服务的相应授权。受信服务必须按[密钥管理 §8.2](../identity/key-management.md)唯一匹配方法、主体与本站受众。服务端要求 `expected_recovery_policy_ref` 精确等于当前生效的 `{policy_id, policy_revision}`，`device_generation` 等于当前授权世代加一，`publication_authority_context_digest` 等于当前发布权限上下文的规范摘要。

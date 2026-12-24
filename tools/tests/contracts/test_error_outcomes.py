@@ -70,6 +70,21 @@ class OutcomeTests(unittest.TestCase):
         self.registry = json.loads((REGISTRY_ROOT / "error-code-registry.json").read_text(encoding="utf-8"))
         self.rows = compile_outcomes(self.mapping, self.registry)
 
+    def test_backup_switch_inventory_limits_are_recoverable_not_query_limits(self) -> None:
+        reasons = {r["code"]: r for r in self.registry["reason_codes"]}
+        operations = {r["operation_id"]: r for r in self.mapping["operations"]}
+        inventory = ("superseded_series_limit_exceeded", "backup_revision_stale")
+        for code in inventory:
+            reason = reasons[code]
+            self.assertEqual((reason["problem_code"], reason["response_status"], reason["default_recovery_class"]),
+                             ("failed_precondition", 409, "resync_state_and_rebase"))
+            self.assertIn("event_envelope", reason["applies_to"])
+            for mode in ("self", "peer"):
+                self.assertIn(code, operations[f"ak.{mode}.events.command.submit.v1"]["operation_specific"])
+        query = reasons["limit_exceeded"]
+        self.assertEqual((query["problem_code"], query["response_status"], query["default_recovery_class"]),
+                         ("payload_too_large", 413, "fail_terminal_no_retry"))
+
     def test_codes_and_reason_codes_are_disjoint(self) -> None:
         codes = {r["code"] for r in self.registry["codes"]}
         reasons = {r["code"] for r in self.registry["reason_codes"]}

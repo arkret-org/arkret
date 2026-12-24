@@ -2711,7 +2711,8 @@
           "items": {
             "$ref": "#/$defs/object_redaction_entry"
           },
-          "maxItems": 65
+          "maxItems": 65,
+          "minItems": 1
         }
       },
       "additionalProperties": false
@@ -4285,9 +4286,7 @@
     "strand_state_value": {
       "type": "object",
       "required": [
-        "tracks",
-        "created_by",
-        "created_at"
+        "tracks"
       ],
       "properties": {
         "schema_refs": {
@@ -4353,7 +4352,90 @@
         "stage_changed_at": [
           "stage"
         ]
-      }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "tracks",
+            "created_by",
+            "created_at"
+          ],
+          "not": {
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "const": "redacted"
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "state",
+            "state_changed_at"
+          ],
+          "properties": {
+            "state": {
+              "const": "redacted"
+            },
+            "metadata": {
+              "required": [
+                "fields"
+              ],
+              "properties": {
+                "fields": {
+                  "minProperties": 1
+                }
+              },
+              "additionalProperties": false
+            },
+            "tracks": {
+              "additionalProperties": {
+                "properties": {
+                  "primary": {}
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "agent_participation"
+                ]
+              },
+              {
+                "required": [
+                  "chat_rank"
+                ]
+              },
+              {
+                "required": [
+                  "content"
+                ]
+              },
+              {
+                "required": [
+                  "encrypted_content"
+                ]
+              },
+              {
+                "required": [
+                  "encrypted_metadata"
+                ]
+              },
+              {
+                "required": [
+                  "topic"
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     "realm_genesis_state_value": {
       "type": "object",
@@ -4577,9 +4659,7 @@
     "relation_state_value": {
       "type": "object",
       "required": [
-        "to_ref",
-        "created_by",
-        "created_at"
+        "to_ref"
       ],
       "properties": {
         "id": {
@@ -4625,14 +4705,73 @@
           "encrypted_fields"
         ]
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "to_ref",
+            "created_by",
+            "created_at"
+          ],
+          "not": {
+            "required": [
+              "state",
+              "state_changed_at"
+            ],
+            "properties": {
+              "state": {
+                "const": "tombstoned"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "encrypted_fields"
+                  ]
+                },
+                {
+                  "required": [
+                    "fields"
+                  ]
+                }
+              ]
+            },
+            "$comment": "For an ordinary tombstone attribution remains required. Match the object_redaction row at the same cut to enforce the erasure branch and exact preserve membership."
+          }
+        },
+        {
+          "required": [
+            "state",
+            "state_changed_at"
+          ],
+          "properties": {
+            "state": {
+              "const": "tombstoned"
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "encrypted_fields"
+                ]
+              },
+              {
+                "required": [
+                  "fields"
+                ]
+              }
+            ]
+          },
+          "$comment": "For an ordinary tombstone attribution remains required. Match the object_redaction row at the same cut to enforce the erasure branch and exact preserve membership."
+        }
+      ]
     },
     "space_state_value": {
       "type": "object",
       "required": [
-        "kind",
-        "created_by",
-        "created_at"
+        "kind"
       ],
       "properties": {
         "parent_space_id": {
@@ -4684,14 +4823,103 @@
           "$ref": "./space.schema.json#/properties/updated_at"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "kind",
+            "created_by",
+            "created_at"
+          ],
+          "not": {
+            "required": [
+              "state",
+              "state_changed_at"
+            ],
+            "properties": {
+              "state": {
+                "const": "tombstoned"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "avatar_blob_ref"
+                  ]
+                },
+                {
+                  "required": [
+                    "encrypted_metadata"
+                  ]
+                },
+                {
+                  "required": [
+                    "labels"
+                  ]
+                },
+                {
+                  "required": [
+                    "summary"
+                  ]
+                },
+                {
+                  "required": [
+                    "title"
+                  ]
+                }
+              ]
+            },
+            "$comment": "For an ordinary tombstone attribution remains required. Match the object_redaction row at the same cut to enforce the erasure branch and exact preserve membership."
+          }
+        },
+        {
+          "required": [
+            "state",
+            "state_changed_at"
+          ],
+          "properties": {
+            "state": {
+              "const": "tombstoned"
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "avatar_blob_ref"
+                ]
+              },
+              {
+                "required": [
+                  "encrypted_metadata"
+                ]
+              },
+              {
+                "required": [
+                  "labels"
+                ]
+              },
+              {
+                "required": [
+                  "summary"
+                ]
+              },
+              {
+                "required": [
+                  "title"
+                ]
+              }
+            ]
+          },
+          "$comment": "For an ordinary tombstone attribution remains required. Match the object_redaction row at the same cut to enforce the erasure branch and exact preserve membership."
+        }
+      ]
     },
     "actor_profile_state_value": {
       "type": "object",
       "required": [
-        "actor_kind",
-        "display_name",
-        "created_at"
+        "actor_kind"
       ],
       "properties": {
         "realm_id": {
@@ -4735,9 +4963,85 @@
         },
         "updated_at": {
           "$ref": "./actor-profile.schema.json#/properties/updated_at"
+        },
+        "state": {
+          "$ref": "./actor-profile.schema.json#/properties/state"
+        },
+        "state_changed_at": {
+          "$ref": "./actor-profile.schema.json#/properties/state_changed_at"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "required": [
+            "actor_kind",
+            "display_name",
+            "created_at"
+          ],
+          "not": {
+            "required": [
+              "state"
+            ],
+            "properties": {
+              "state": {
+                "const": "redacted"
+              }
+            }
+          }
+        },
+        {
+          "required": [
+            "state",
+            "state_changed_at"
+          ],
+          "properties": {
+            "state": {
+              "const": "redacted"
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "agent_slug"
+                ]
+              },
+              {
+                "required": [
+                  "avatar_blob_ref"
+                ]
+              },
+              {
+                "required": [
+                  "display_name"
+                ]
+              },
+              {
+                "required": [
+                  "handle"
+                ]
+              },
+              {
+                "required": [
+                  "profile_fields"
+                ]
+              },
+              {
+                "required": [
+                  "resolution"
+                ]
+              },
+              {
+                "required": [
+                  "actor_id",
+                  "principal_id"
+                ]
+              }
+            ]
+          }
+        }
+      ]
     },
     "sidecar_context_state_value": {
       "type": "object",
@@ -5122,6 +5426,37 @@
       },
       "additionalProperties": false,
       "x-arkret-name-role": "current_state"
+    },
+    "redacted_event_stub_view": {
+      "title": "RedactedEventStubView",
+      "type": "object",
+      "required": [
+        "event_id",
+        "kind",
+        "scope_ref",
+        "redaction_revision"
+      ],
+      "properties": {
+        "event_id": {
+          "$ref": "./event-envelope.schema.json#/properties/event_id"
+        },
+        "kind": {
+          "$ref": "./event-envelope.schema.json#/properties/kind"
+        },
+        "scope_ref": {
+          "$ref": "./event-envelope.schema.json#/properties/scope_ref"
+        },
+        "actor_id": {
+          "$ref": "./event-envelope.schema.json#/properties/actor_id"
+        },
+        "created_at": {
+          "$ref": "./event-envelope.schema.json#/properties/created_at"
+        },
+        "redaction_revision": {
+          "$ref": "#/$defs/revision"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

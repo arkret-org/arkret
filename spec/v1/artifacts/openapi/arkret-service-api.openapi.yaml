@@ -15143,14 +15143,15 @@ paths:
                 $ref: '#/components/schemas/Problem'
         '409':
           description: Possible registered errors include failed_precondition (account_generation_equivocation),
-            duplicate_conflict (call_already_answered), failed_precondition (conflict), stream_resync_required (dependency_missing),
-            endpoint_revoked_or_fenced (device_generation_fenced), endpoint_revoked_or_fenced (device_revoked),
-            failed_precondition (did_method_successor_invalid), failed_precondition (discussion_track_disabled),
-            duplicate_conflict, endpoint_revoked_or_fenced (endpoint_authorization_invalid), endpoint_revoked_or_fenced
-            (endpoint_delegation_parent_revoked), cas_conflict (epoch_mismatch), failed_precondition, failed_precondition
-            (mls_join_grant_not_applicable), failed_precondition (mls_join_grant_required), cas_conflict (policy_revision_rollback),
-            failed_precondition (quarantine), failed_precondition (realm_frozen), failed_precondition (recovery_policy_equivocation),
-            failed_precondition (track_disabled).
+            failed_precondition (backup_revision_stale), duplicate_conflict (call_already_answered), failed_precondition
+            (conflict), stream_resync_required (dependency_missing), endpoint_revoked_or_fenced (device_generation_fenced),
+            endpoint_revoked_or_fenced (device_revoked), failed_precondition (did_method_successor_invalid), failed_precondition
+            (discussion_track_disabled), duplicate_conflict, endpoint_revoked_or_fenced (endpoint_authorization_invalid),
+            endpoint_revoked_or_fenced (endpoint_delegation_parent_revoked), cas_conflict (epoch_mismatch), failed_precondition,
+            failed_precondition (mls_join_grant_not_applicable), failed_precondition (mls_join_grant_required),
+            cas_conflict (policy_revision_rollback), failed_precondition (quarantine), failed_precondition (realm_frozen),
+            failed_precondition (recovery_policy_equivocation), failed_precondition (redaction_preserve_not_strict_subset),
+            failed_precondition (superseded_series_limit_exceeded), failed_precondition (track_disabled).
           content:
             application/problem+json:
               schema:
@@ -16418,7 +16419,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict).
+          description: Possible registered errors include failed_precondition (backup_revision_stale), failed_precondition
+            (conflict).
           content:
             application/problem+json:
               schema:
@@ -19193,7 +19195,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict), failed_precondition (recovery_policy_mismatch).
+          description: Possible registered errors include failed_precondition (conflict), failed_precondition (recovery_policy_mismatch),
+            failed_precondition (recovery_publication_authority_invalid).
           content:
             application/problem+json:
               schema:

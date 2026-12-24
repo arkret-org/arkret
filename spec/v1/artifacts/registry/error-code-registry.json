@@ -509,10 +509,27 @@
       "code": "backup_revision_stale",
       "applies_to": [
         "device_recovery",
-        "state_resolution"
+        "state_resolution",
+        "event_envelope"
       ],
-      "description": "`ak.schema.key_backup.v1.source_commit_ref.stream_commit_id` does not resolve to an accepted StreamCommit on the principal control stream, or `device_generation` does not equal the active `current_device_generation`. A later StreamCommit on the same stream does not by itself make the envelope stale. Receivers MUST refuse to use the envelope as the primary recovery source. See zh/identity/key-management.md §7.6.",
-      "status": "active"
+      "description": "`ak.schema.key_backup.v1.source_commit_ref.stream_commit_id` does not resolve to an accepted StreamCommit on the principal control stream, or `device_generation` does not equal the active `current_device_generation`. A later StreamCommit on the same stream does not by itself make the envelope stale. Receivers MUST refuse to use the envelope as the primary recovery source. See zh/identity/key-management.md §7.6. For ak.key_backup.active_series, a valid previous_series_ids list differing from the complete retained superseded inventory at superseded_retention_revision (within 64 entries) also fails with zero writes. An authorized device rereads the pointer and signs again without erasing another series or re-uploading the replacement.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "resync_state_and_rebase"
+    },
+    {
+      "code": "superseded_series_limit_exceeded",
+      "applies_to": [
+        "event_envelope",
+        "state_resolution",
+        "device_recovery"
+      ],
+      "description": "A valid ak.key_backup.active_series switch would retain more than 64 superseded secret_storage series. HTTP 409 failed_precondition, zero writes. Erase at least one retained series, reread the pointer and sign again. Reuse the uploaded replacement.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "resync_state_and_rebase"
     },
     {
       "code": "backup_superseded_by_replacement",
@@ -1556,6 +1573,18 @@
       ],
       "description": "A redaction preserve path is outside the target caller_preservable_paths set. Reject with schema_violation before writing.",
       "status": "active"
+    },
+    {
+      "code": "redaction_preserve_not_strict_subset",
+      "applies_to": [
+        "event_envelope",
+        "state_resolution"
+      ],
+      "description": "A subsequent preserve list is not a strict subset of the last effective set. No writes.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "resync_state_and_rebase"
     },
     {
       "code": "payload_digest_mismatch",
@@ -3223,6 +3252,18 @@
       "code": "recovery_policy_mismatch",
       "scope": "both",
       "description": "A recovery session or proof does not satisfy the principal's declared recovery policy. See zh/identity/key-management.md §8.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "fail_terminal_no_retry",
+      "applies_to": [
+        "http"
+      ]
+    },
+    {
+      "code": "recovery_publication_authority_invalid",
+      "scope": "both",
+      "description": "No executable publication authority rule remains at the recovery session creation cut. See zh/identity/key-management.md §8.1.",
       "status": "active",
       "problem_code": "failed_precondition",
       "response_status": 409,

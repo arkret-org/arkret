@@ -10,7 +10,7 @@
   ],
   "policies": [
     {
-      "authority_set_id": "ak.authority_set.recovery_identity_reanchor.v1",
+      "authority_set_id": "ak.authority_set.recovery.identity_reanchor.v1",
       "policy_kind": "principal_control",
       "source_kind": "recovery_policy",
       "rules_source": "accepted_recovery_policy.methods projected by kind into deterministic recovery authorization rules using linked accepted state",

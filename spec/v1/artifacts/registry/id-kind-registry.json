@@ -694,6 +694,19 @@
       "genesis_event_kinds": [
         "ak.realm.actor.create"
       ]
+    },
+    {
+      "kind": "widget_token",
+      "category": "extension",
+      "status": "active",
+      "wire_form": "ak:widget_token:<uuidv7>",
+      "id_form": "issuer_allocated",
+      "identity_authority": "issuer_record",
+      "storage_identity_key": [
+        "station_id",
+        "typed_id"
+      ],
+      "description": "Opaque installation Widget token reference. The issuing Station binds the record to its registration Event, scope and expiry. This reference is not a bearer credential."
     }
   ],
   "uuid_pattern_producer_allocated": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",

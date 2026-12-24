@@ -6,9 +6,7 @@
   "required": [
     "schema",
     "realm_id",
-    "tracks",
-    "created_by",
-    "created_at"
+    "tracks"
   ],
   "not": {
     "anyOf": [
@@ -237,6 +235,16 @@
               "const": "ak.schema.calendar_event.v1"
             }
           }
+        },
+        "not": {
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "const": "redacted"
+            }
+          }
         }
       },
       "then": {
@@ -273,6 +281,16 @@
                   "calendar"
                 ]
               }
+            }
+          }
+        },
+        "not": {
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "const": "redacted"
             }
           }
         }
@@ -870,5 +888,91 @@
     "stage_changed_at": [
       "stage"
     ]
-  }
+  },
+  "oneOf": [
+    {
+      "required": [
+        "schema",
+        "realm_id",
+        "tracks",
+        "created_by",
+        "created_at"
+      ],
+      "not": {
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "const": "redacted"
+          }
+        }
+      }
+    },
+    {
+      "required": [
+        "state",
+        "state_changed_at",
+        "id"
+      ],
+      "properties": {
+        "state": {
+          "const": "redacted"
+        },
+        "metadata": {
+          "required": [
+            "fields"
+          ],
+          "properties": {
+            "fields": {
+              "minProperties": 1
+            }
+          },
+          "additionalProperties": false
+        },
+        "tracks": {
+          "additionalProperties": {
+            "properties": {
+              "primary": {}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "agent_participation"
+            ]
+          },
+          {
+            "required": [
+              "chat_rank"
+            ]
+          },
+          {
+            "required": [
+              "content"
+            ]
+          },
+          {
+            "required": [
+              "encrypted_content"
+            ]
+          },
+          {
+            "required": [
+              "encrypted_metadata"
+            ]
+          },
+          {
+            "required": [
+              "topic"
+            ]
+          }
+        ]
+      }
+    }
+  ]
 }

@@ -903,8 +903,10 @@
       "exact-current-state-read.schema.json#/$defs/member_join_origin_value/properties/preceded_by_knock"
     ],
     "primary": [
+      "current-state.schema.json#/$defs/strand_state_value/oneOf/1/properties/tracks/additionalProperties/properties/primary",
       "principal-operations.schema.json#/$defs/sidecar_main_strand_event/allOf/1/properties/payload/properties/object/properties/tracks/properties/discussion/properties/primary",
-      "strand.schema.json#/$defs/strand_track/properties/primary"
+      "strand.schema.json#/$defs/strand_track/properties/primary",
+      "strand.schema.json#/oneOf/1/properties/tracks/additionalProperties/properties/primary"
     ],
     "priority": [
       "account-subscribe-frame.schema.json#/properties/priority",

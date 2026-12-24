@@ -157,9 +157,17 @@ MUST 同批更新，reducer、SDK 与 conformance MUST 从 registry 取值，MUS
 
 **保留路径（规范性）**　`ak.message.redact` 与 `ak.redaction` 按 `redactable-field-registry.json` 的 `target_redaction_policies` 解析目标。原 `redactable_fields` 仍约束 patch。系统骨架 `mandatory_retained_system_paths` 自动保留，禁止写入 preserve。正文、证明、每个 encrypted_ 槽及登记的 `always_erased_content_paths` 连同后代强制清除。仅可选保留 `caller_preservable_paths` 中目标实际具有的归因和时间字段。三类互斥。未登记的目标没有可选保留路径，登记本身不授予擦除权限。
 
-`preserve` 省略等价于空数组。最多 64 个严格按 UTF-8 字节升序的唯一 ASCII 路径，每项最多 128 字节，匹配 `^[a-z][a-z0-9_]{0,63}(\.[a-z][a-z0-9_]{0,63}){0,3}$`。未知、必留、强制擦除路径均以 422 `schema_violation`（`redaction_preserve_invalid_path`）零写入拒绝。Realm 自定义对象只能在基础归因字段外显式登记顶层非内容元数据 `preservable_on_redaction: true`，禁止与 `redactable: true` 或密文、系统路径重叠，合计至多 64 项。按适用的已验证 Schema 判定，缺失时不得放行自定义路径。
+`preserve` 省略等价于空数组。最多 64 个严格按 UTF-8 字节升序的唯一 ASCII 路径，每项最多 128 字节，匹配 `^[a-z][a-z0-9_]{0,63}(\.[a-z][a-z0-9_]{0,63}){0,3}$`。未知、必留、强制擦除路径均以 422 `schema_violation`（`redaction_preserve_invalid_path`）零写入拒绝。裸 DID 仅允许 `did:[a-z0-9]+:[A-Za-z0-9._:%-]+`，整个目标最多 512 个 ASCII 字节。
 
-有效集初值为首次 preserve，之后每次与本次 preserve 取交集且必须严格缩小。禁止恢复已擦除字段，空集后不再接受任何新擦除。最多 65 个断言。若每次仅列当前仍保留的字段，递减路径共至多 2,080 项，按每项 131 字节、65 份各 4,098 字节的原因及 44,794 字节包装预算，合计 583,644 字节（按 512 ASCII 字节目标估算）。原始断言可能重复列出已擦除路径，不能据此估算替代 1 MiB 整行实际 JCS 校验。
+仅 Strand 和 Space 可扩展四项基础路径。治理站与副本从同 Realm 严格早于首次擦除位点的目标前态读取 `value.schema_refs`，不得采用调用者自报、Realm 默认值或浮动缓存。每项自定义绑定须解析为严格早于对象写入、同 Realm 已提交且 $id 不可变的 `current_schema_definition`。创建或修改绑定时验证定义已存在（缺依赖 409）、合并后含内置不超过 64 项（超限 422），失败零写入。目标不存在返回 404，缺失或无法验证定义绝不授权扩展，副本缺前置提交时因果挂起。无绑定无扩展。首次擦除后冻结绑定。
+
+- Strand 只识别 `properties.metadata.properties.fields.properties.<key>` 或标记 `x_arkret_extension_container=strand_metadata_fields` 的子树根 `properties.<key>`，路径唯一为 `metadata.fields.<key>`。禁用 stage_reason、stage_note、stage_explanation、stage_comment、status。
+- Space 只识别 `properties.fields.properties.<key>` 或标记 `x_arkret_extension_container=space_fields` 的子树根 `properties.<key>`，路径唯一为 `fields.<key>`，禁用 rank。
+- 键匹配 `^[a-z][a-z0-9_]{0,63}$`，禁止 encrypted_ 前缀、内容槽及顶层别名。擦除优先，至少一份定义声明，且所有同名声明必须显式 `preservable_on_redaction: true` 且均无 `redactable: true`。未声明者不参与，除非对应容器以 `additionalProperties: false` 排除该键。仅保留获准且实际存在的叶字段，无剩余叶则删整个容器。
+
+首次有效集为原始 preserve。之后每次提交的原始列表必须是前次有效集的严格真子集，重复、复列已剔除路径、空集后再提交均以 409 `failed_precondition`（`redaction_preserve_not_strict_subset`）零写入拒绝。点序不等于提交序，可按集合大小重建严格包含链，交集即最终有效集。至多 65 条断言、64 + … + 0 = 2,080 项。按 1,024 个四字节码点的 reason 估算，无可选路径、Event、基础对象、满扩展 Strand 的整行预算分别为 5,385、13,075、21,728、450,896 B，语法包络 580,506 B。每次仍 MUST 实测整行 JCS 不超过 1,048,576 B。
+
+成员同步、回填与跨站复制对已擦除 Event 和已撤回 Message 的 create/revise 原件只返回 `CommittedEventWithheldView`，保留 commit 及 event_disclosure.status=withheld，省略 event。禁止改写签名。非签名 `RedactedEventStubView` 仅有 event_id、kind、scope_ref、redaction_revision，actor_id 和 created_at 仅按当前保留集出现，禁止 payload、producer_proof。硬擦除前仅授权法律保留或合规审计可在本地隔离封存原签字节或验证存根。硬擦除销毁 payload 与 producer_proof，所有接口不可恢复。
 
 **Event-targeted redaction 不驱动对象 state（normative）**：cross-object `ak.redaction` 的 `target_ref` 是
 唯一目标载体，其词法空间同时覆盖对象 typed id 与 `ak:event:` 目标；对 `id_source=event_derived` 的对象，
@@ -220,7 +228,7 @@ MUST NOT 从散文重新推导。
 
 以下取值只从已验签的原始 Event 读取，payload 不得再次携带。验 Event ID、签名和 CAS 时始终使用实际传输的闭合 payload。进入 reducer 时，涉及的作用域和主体分支必须存在且与当前授权对象逐字一致，缺失、错支或跨主体均拒绝，零写入。
 
-- 成员身份按成员与段整值替换，群资料覆盖按已接纳顺序写时应用 patch。擦除 preserve 仅含目标登记的可保留路径，按 UTF-8 字节严格升序，最多 64 项、每项最多 128 ASCII 字节。首次后必须使有效保留集与本次 preserve 的交集严格缩小，空集后拒绝重复擦除。原因文本按 audit_reason_text 最多 1024 码点或字段更小上限。
+- 成员身份按成员与段整值替换，群资料覆盖按已接纳顺序写时应用 patch。擦除 preserve 仅含目标登记的可保留路径，按 UTF-8 字节严格升序，最多 64 项、每项最多 128 ASCII 字节。首次后原始 preserve 必须是前次有效集的严格真子集，空集后拒绝重复擦除。原因文本按 audit_reason_text 最多 1024 码点或字段更小上限。
 
 - `ak.applet.bridge_error`、`ak.member.identity.update`、`ak.actor_profile.realm_override`、`ak.realm.organization`、`ak.realm.owner.transfer`、`ak.realm.settings.update` 和 `ak.realm.authority.reset` 的目标 Realm 取 `scope_ref.realm_id`。组织声明的独立签名转录仍须注入该 Realm，跨 Realm 不可移植。桥接错误仍携带 Applet 标识，Realm 不能唯一确定 Applet。
 - `ak.strand.watch.set` 的订阅者与 `ak.audit.accessed` 的写入者取完整 `actor_id`。`ak.device.reanchor` 的账号、`ak.agent.interaction.set` 的控制者、`ak.invite.accept` 的被邀请人取 `actor_id.account_id`。必须独立核验 PCR 归属、控制关系或冻结邀请目标，不能把代执行者当作主体。

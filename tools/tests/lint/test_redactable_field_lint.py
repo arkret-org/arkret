@@ -79,8 +79,8 @@ class RedactableFieldLintTest(unittest.TestCase):
                 self.assertFalse(case["further_tightening"])
             else:
                 n = case["initial_count"]
-                fields = [f"f{i:02}" + "a"*61 for i in range(n)]
-                subject = "ak:space:" + "A"*44
+                fields = sorted([*allowed, *(f"metadata.fields.f{i:02}" + "a"*61 for i in range(n-4))])
+                subject = "ak:strand:" + "A"*44
                 rows = []
                 effective = None
                 for count in range(n, -1, -1):
@@ -95,7 +95,67 @@ class RedactableFieldLintTest(unittest.TestCase):
                 row = {"selector": {"kind": "object_redaction", "target_ref": subject},
                        "revision": {"stream_position": 9007199254740991, "commit_id": "ak:stream_commit:"+"A"*44},
                        "value": {"assertions": list(reversed(rows))}}
-                self.assertLess(len(json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode()), 583644)
+                self.assertLess(len(json.dumps(row, ensure_ascii=False, separators=(",", ":")).encode()), 451 * 1024)
+
+    def test_closed_erasure_views_and_compact_values(self):
+        from tools.artifact_lint.fixtures import Lint, check_json_instance_against_schema
+        path = REGISTRY.parent.parent / "fixtures/redaction-fixture.json"
+        sample = _load(path)["schema_validation_cases"][0]["instance"]
+        realm, strand = sample["realm_id"], sample["id"]
+        scope = {"kind": "realm", "realm_id": realm}
+        event = strand.replace(":strand:", ":event:")
+        compact = _load(REGISTRY.parent.parent / "schemas/current-state.schema.json")["$defs"]
+        def check(ref, obj, valid=True):
+            lint = Lint()
+            check_json_instance_against_schema(lint, path, "erasure", "schemas/" + ref, obj)
+            self.assertEqual(not lint.errors, valid, (ref, lint.errors[:1]))
+        for family, attrs, forbidden in [
+            ("message", dict(effective_scope=scope, strand_id=strand, redaction_event_id=event), "metadata"),
+            ("strand", dict(realm_id=realm, tracks=sample["tracks"]), "content"),
+            ("space", dict(realm_id=realm, kind="space"), "title"),
+            ("relation", dict(realm_id=realm, relation_kind="references", from_ref=strand,
+                              to_ref=realm.replace(":realm:", ":strand:")), "fields"),
+            ("actor_profile", dict(actor_kind="bot"), "display_name"),
+            ("event", dict(event_id=event, scope_ref=scope, kind="ak.strand.create",
+                           redaction_revision=dict(commit_id=event.replace(":event:", ":stream_commit:"), stream_position=7)), "payload"),
+        ]:
+            ref = family.replace("_", "-") + ".schema.json"
+            if family == "event":
+                ref = "current-state.schema.json#/$defs/redacted_event_stub_view"
+            else:
+                attrs.update(id=strand.replace(":strand:", ":" + family + ":"), schema="ak.schema." + family + ".v1",
+                             state_changed_at=sample["state_changed_at"],
+                             state="tombstoned" if family in ("space", "relation") else "redacted")
+            for preserve in [None, [], ["created_at"], []]:
+                obj = attrs.copy()
+                if preserve:
+                    obj["created_at"] = sample["created_at"]
+                check(ref, obj)
+                if family not in ("event", "message"):
+                    name = family + "_state_value"
+                    check("current-state.schema.json#/$defs/" + name,
+                          {k: v for k, v in obj.items() if k in compact[name]["properties"]})
+            check(ref, dict(attrs, **{forbidden: {} if forbidden in ("metadata", "fields", "payload") else "leak"}), False)
+
+    def test_direct_subset_and_ascii_target(self):
+        import re
+        fixture = _load(REGISTRY.parent.parent / "fixtures/redaction-fixture.json")
+        case = fixture["strict_subset_vector"]
+        previous = set(case["initial"])
+        for request in [case["next"], case["rejected"], *case["accepted"]]:
+            if request == case["rejected"]:
+                self.assertFalse(set(request) < previous)
+                self.assertLess(previous.intersection(request), previous)
+            else:
+                self.assertLess(set(request), previous)
+                previous = set(request)
+        self.assertEqual(previous, set())
+        for name, key in [("common-ids", "did"), ("common-ids", "event_payload_object_ref"),
+                          ("event-payload", "cross_object_redaction_target_ref")]:
+            schema = _load(REGISTRY.parent.parent / f"schemas/{name}.schema.json")["$defs"][key]
+            self.assertEqual(schema["maxLength"], 512)
+            self.assertIsNone(re.fullmatch(schema["pattern"], "did:web:例"))
+            self.assertIsNotNone(re.fullmatch(schema["pattern"], "did:web:example.org"))
 
     def test_committed_registry_passes(self) -> None:
         self.assertEqual(self._run(self.registry), [])

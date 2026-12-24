@@ -61,16 +61,18 @@ updated: 2026-07-03
 | `actor_id` | ActorId.realm | Realm 主体 | 完整 RealmActorId；只用于 受管 Bot（含桥接网关）。 |
 | `principal_id` | did_core_id | 普通主体 | 普通主体的稳定业务身份；与 actor_id 互斥。 |
 | `actor_kind` | enum | MUST | `user`、`organization`、`team`、`agent`、`bot`、`service` 或 `integration`；`agent` 只表示 Agent，Applet automation 使用 `bot`（不含 `device`：设备非 actor 主体，见 [`../models/actor.md` §2](../models/actor.md)）。 |
-| `display_name` | string | MUST | 人类可读的显示名；按 `arkret_single_line_display_text` 验证，最大 128 个 Unicode code point，与 Contact `confirmed_display_name` 共用 `display_text_128` 机读 profile。 |
+| `display_name` | string | conditional | 未擦除时必填。 人类可读的显示名；按 `arkret_single_line_display_text` 验证，最大 128 个 Unicode code point，与 Contact `confirmed_display_name` 共用 `display_text_128` 机读 profile。 |
 | `handle` | string | 可选 | 本地或目录展示 handle。经授权 projection 披露时同受 §5 handle 披露 gate 约束（不得旁路 handle 搜索披露限制）。 |
 | `agent_slug` | string | 可选 | Agent 的 controller-scoped selector label projection。必须由 `ak.agent.provision` 写入的当前 `agent_selector_claim` typed current 支撑，仅用于已获授权且已知完整 Agent AccountId 的 picker 展示/校验；不得与 controller handle 拼作自由文本寻址；不是全局 handle 或公开目录发现键。 |
 | `avatar_blob_ref` | id:blob | 可选 | 头像图片的 Blob 引用。 |
 | `accountable_principal_ids` | did[] | 可选 | agent / service / 托管账号的责任主体。 |
 | `resolution` | object | 可选 | 只读身份解析投影。 |
 | `profile_fields` | object | 可选 | 个人简介的 canonical 落点是 `profile_fields.biography`；此外可承载代词、时区、locale、状态消息与组织自定义展示字段。`biography` 与 `status_message` 各 MUST ≤ 256 字符（Unicode code point 计），并受 §3.3 相同的 NFC / 控制字符约束。`avatar_url` 不是协议字段；头像必须先保存为 Blob，再写入顶层 `avatar_blob_ref`。 |
-| `created_at` | timestamp | MUST | 创建时间。 |
+| `created_at` | timestamp | conditional | 未擦除时必填，擦除后按有效保留集。 |
 | `updated_by` | ActorId | 可选 | 最近更新者；由 profile update Event actor 派生。 |
 | `updated_at` | timestamp | 可选 | 最近更新时间。 |
+| `state` | string | MAY | active（默认）或 redacted。 |
+| `state_changed_at` | timestamp | conditional | 擦除时必填。 |
 
 **`status` 不是 durable profile 成员（normative）**：它曾是本表的一行，投影
 [`../identity/account-lifecycle.md` §3](../identity/account-lifecycle.md) 的 `AccountStatusRecord`
@@ -85,6 +87,8 @@ updated: 2026-07-03
 不按 profile 的。
 
 ### 2.3 Profile 创建与更新
+
+ActorProfile 默认 active。擦除后 state=redacted，保留 state_changed_at、id、schema、actor_kind 和原有 principal_id、realm_id、accountable_principal_ids。移除 display_name、handle、agent_slug、avatar_blob_ref、profile_fields、resolution，禁止匿名占位。actor_id 仅原有且有效保留时出现。后续仅允许收紧。
 
 轻量 Ghost 的资料来自创建和已接纳的 `ak.realm.ghost.profile.update`，状态按 `ak.realm.ghost.status.set` 维护，不使用网关 Profile。本节普通主体使用 PCR；受管 Bot（含桥接网关） 只在所属 Realm 的私有 realm_control 中持有一份 Profile，使用完整 actor_id，不携 principal_id、handle、agent_slug 或 accountability。控制方法维护私有 Profile，公开 applet_interaction 意图另验指定业务 scope 的 publish／review 及当前权限；不由每个 scope 各建一份 Profile。
 

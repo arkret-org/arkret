@@ -758,8 +758,7 @@
       "value": "did:webvh:z6mkfixtureacmeexample:acme.example",
       "role": "test_material",
       "sources": [
-        "spec/v1/artifacts/fixtures/organization-registration-fixture.json",
-        "spec/v1/artifacts/fixtures/realm-organization-fixture.json"
+        "spec/v1/artifacts/fixtures/organization-registration-fixture.json"
       ]
     },
     {
@@ -1214,6 +1213,34 @@
       "role": "deployment_like_example",
       "sources": [
         "spec/v1/zh/identity/identity-did.md"
+      ]
+    },
+    {
+      "value": "did:webvh:z6mkfixtureacmeexample:acme.example:delegations:account-authority-1",
+      "role": "test_material",
+      "sources": [
+        "spec/v1/artifacts/fixtures/realm-organization-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:z6mkfixtureacmeexample:acme.example:delegations:badge-only-1",
+      "role": "test_material",
+      "sources": [
+        "spec/v1/artifacts/fixtures/realm-organization-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:z6mkfixtureacmeexample:acme.example:delegations:governance-service-1",
+      "role": "test_material",
+      "sources": [
+        "spec/v1/artifacts/fixtures/realm-organization-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:z6mkfixtureacmeexample:acme.example:governance:policy-1",
+      "role": "test_material",
+      "sources": [
+        "spec/v1/artifacts/fixtures/realm-organization-fixture.json"
       ]
     }
   ]

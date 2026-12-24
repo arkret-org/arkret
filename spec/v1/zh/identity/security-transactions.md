@@ -82,7 +82,7 @@ H 在同一 PCR 事务锁内先识别精确重试，再核对原签、批文、�
 
 新签 `secret_storage` 的 `previous_series_ids` MUST 精确等于本次提交生效后仍未完成整系擦除的全部已取代系列，按 UTF-8 字节严格升序，最多 64 项。首次激活用 `[]`，同系重锚照签读取切面的 `retained_superseded_series_ids`，换系再并入原活跃系列。已取代 ID 永久保留墓碑，不得重新激活；已擦除 ID 不得重入新清单。保留原签 `expected_commit_id` 供重验，下一次 CAS 必须取外层 `revision.commit_id`。
 
-换系和整系擦除以相同顺序持有账号备份系列锁和 PCR 权威锁。先按 `event_id` 核对规范事件逐字节相等并重放原 Commit（200 duplicate），或按账号、被擦除系列及 `request_id` 重放原 204，即使此后库存变化亦然。新提交结构或排序违规返回 422。库存冲突统一返回 HTTP 409，顶层 Problem 为 `failed_precondition`。应签集合超过 64 项时 `reason_code` 为 `limit_exceeded`，与当前全集不符时为 `backup_revision_stale`。此处的库存上限仅适用于换系，不改变其他操作的 413 映射。失败均零写入。客户端从[备份列表](key-management.md)发现库存，逐项整系擦除，满 64 项须先擦除至少一项。并发擦除导致陈旧时重读指针并重签一次，复用已上传的新系列，无须重传。
+换系和整系擦除以相同顺序持有账号备份系列锁和 PCR 权威锁。先按 `event_id` 核对规范事件逐字节相等并重放原 Commit（200 duplicate），或按账号、被擦除系列及 `request_id` 重放原 204，即使此后库存变化亦然。请求自身的 `previous_series_ids` 超过 64 项、重复、未按 UTF-8 字节严格升序或包含新活跃系列，返回 422 `schema_violation`，恢复分类为 `fail_terminal_no_retry`。库存冲突统一返回 HTTP 409，顶层 Problem 为 `failed_precondition`。两者的恢复分类均为 `resync_state_and_rebase`。锁内推导的应签集合超过 64 项时 `reason_code` 为 `superseded_series_limit_exceeded`；容量内与当前全集不符或设备代际陈旧时为 `backup_revision_stale`。指针 CAS 失配保留既有版本分叉语义。失败均零写入。客户端从[备份列表](key-management.md)发现库存，逐项整系擦除，满 64 项须先擦除至少一项。并发擦除导致陈旧或指针 CAS 失配时，仍有权的设备只需重读指针并重签一次，无需擦除。两类恢复均复用已上传的新系列，无须重传。
 
 存活设备生成新 secret_storage 系列，PUT 后验证覆盖和实际可恢复性，再以 `ak.key_backup.active_series` 的 `expected_commit_id` 比较并交换。并发失败者重读当前指针，未获胜的候选不构成已取代系列。
 

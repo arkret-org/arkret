@@ -685,6 +685,7 @@
         "approval_nonce_reused",
         "approval_required",
         "authority_regrant_denied",
+        "backup_revision_stale",
         "call_already_answered",
         "claim_required",
         "dependency_missing",
@@ -713,6 +714,8 @@
         "state_entry_limit_exceeded",
         "source_refs_unverifiable",
         "space_parent_cycle",
+        "redaction_preserve_not_strict_subset",
+        "superseded_series_limit_exceeded",
         "track_disabled",
         "unknown_event_kind",
         "unsupported_feature",
@@ -989,7 +992,8 @@
       "operation_id": "ak.self.recovery_session.command.create.v1",
       "http_alias": "POST /_arkret/self/recovery-sessions",
       "operation_specific": [
-        "recovery_policy_mismatch"
+        "recovery_policy_mismatch",
+        "recovery_publication_authority_invalid"
       ],
       "codes": []
     },
@@ -1580,6 +1584,7 @@
         "approval_required",
         "authority_regrant_denied",
         "avatar_blob_ref_invalid",
+        "backup_revision_stale",
         "call_already_answered",
         "claim_required",
         "dependency_missing",
@@ -1610,6 +1615,8 @@
         "snapshot_capacity_exceeded",
         "state_entry_limit_exceeded",
         "space_parent_cycle",
+        "redaction_preserve_not_strict_subset",
+        "superseded_series_limit_exceeded",
         "track_disabled",
         "unknown_event_kind",
         "unsupported_profile_patch_path",

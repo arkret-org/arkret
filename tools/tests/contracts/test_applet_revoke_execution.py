@@ -8,6 +8,83 @@ from tools.artifact_lint.fixtures import (
 )
 
 
+def full_request(count):
+    """Build and verify both host-authorized vote layers from public test keys."""
+    from tools.generators.regenerate_crypto_signature_fixture import b64u, canonical
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    def digest(value):
+        return "sha256:" + hashlib.sha256(canonical(value)).hexdigest()
+
+    def token(label):
+        return b64u(bytes([1]) + hashlib.sha256(label.encode()).digest())
+
+    def signed(key, domain, body):
+        raw = domain.encode() + bytes([10]) + canonical(body)
+        proof = key.sign(raw)
+        key.public_key().verify(proof, raw)
+        return b64u(proof)
+
+    def key(i):
+        return Ed25519PrivateKey.from_private_bytes(hashlib.sha256(f"applet fixture {i}".encode()).digest())
+
+    def core(i):
+        return f"ak:did_core:web:v{i}.example:".ljust(512, "x")
+
+    realm = "ak:realm:" + token("realm")
+    actor = dict(kind="account", account_id=dict(principal_id=core(0), station_id=core(1)))
+    producer = key(0)
+    method = core(0).replace("ak:did_core:", "did:") + "#signing"
+    at = "2026-12-24T12:00:00.000Z"
+    reason = "r" * 64
+    scope = dict(kind="realm", realm_id=realm)
+    grant = "ak:grant:" + token("admin")
+    request = dict(reason_code=reason, effective_scope=scope, service_id=core(2), revoke_mode="revoke_all",
+                   capability_revoke_events=[], membership_state_events=[])
+    plan = dict(json.loads((ARTIFACTS / "fixtures/applet-revoke-atomic-fixture.json").read_bytes())
+                ["preview_plan_digest_kat"]["revoke_plan"], service_id=core(2), effective_scope=scope,
+                reason_code=reason, capability_revocations=[], membership_removals=[])
+    signers = [(key(i + 1), f"did:web:approver{i}.example:".ljust(504, "a")) for i in range(count)]
+    for i in range(128):
+        revoke = i < 64
+        target = token(str(i))
+        if revoke:
+            payload = dict(grant_id="ak:grant:" + target, expected_commit_id="ak:stream_commit:" + token("head" + str(i)), reason=reason)
+            kind, action, field = "ak.capability.revoke", "ak.capability.revoke", "capability_revoke_events"
+            plan["capability_revocations"].append(dict(event_kind=kind, grant_id=payload["grant_id"],
+                expected_commit_id=payload["expected_commit_id"], registration_epoch=plan["registration_epoch"], reason_code=reason))
+        else:
+            member = dict(kind="realm", realm_actor_id=dict(realm_id=realm, bot_id="ak:bot:" + target))
+            payload = dict(member_actor_id=member, membership="leave", reason=reason)
+            kind, action, field = "ak.member.state", "ak.realm.admin", "membership_state_events"
+            plan["membership_removals"].append(dict(event_kind=kind, member_actor_id=member, membership="leave", reason_code=reason))
+        event = dict(kind=kind, scope_ref=scope, actor_id=actor, created_at=at, payload=payload, authorization_ref=grant)
+        body_hash = hashlib.sha256(canonical(event)).digest()
+        binding = dict(context="ak.event_proof.v1", actor_id=actor, event_digest="sha256:" + body_hash.hex(),
+                       verification_method=method, created_at=at)
+        event["event_id"] = "ak:event:" + b64u(bytes([1]) + body_hash)
+        event["producer_proof"] = dict(verification_method=method, created_at=at, signature=signed(producer, "ak.event_proof.v1", binding))
+        votes = []
+        for j, (signer, did) in enumerate(signers):
+            context = dict(context_kind="grant", grant_id=grant) if j < 8 else dict(context_kind="realm_governance")
+            # Each independent key signs a different 256-byte nonce for each Event.
+            nonce = hashlib.shake_256(f"test nonce {i}:{j}".encode()).hexdigest(128)
+            data = dict(approval_context=context, approval_target=dict(target_kind="event", event_id=event["event_id"]),
+                        request_canonical_digest=digest(event), operation="ak.self.applet.command.revoke.v1",
+                        action=action, realm_id=realm, initiating_actor_id=actor, approver_did=did, approved_at=at, nonce=nonce)
+            votes.append(dict(input=data, proof=dict(verification_method=did + "#signing",
+                              signature=signed(signer, "ak.approval.signature.v1", data))))
+        request[field].append(dict(event=event, approval_signatures=votes))
+    for field, intents, identity in [
+        ("capability_revoke_events", "capability_revocations", "grant_id"),
+        ("membership_state_events", "membership_removals", "member_actor_id")
+    ]:
+        plan[intents].sort(key=lambda item: canonical(item[identity]))
+        request[field].sort(key=lambda item: canonical(item["event"]["payload"][identity]))
+    request["revoke_plan_digest"] = digest(plan)
+    return request
+
+
 def replay(entry):
     if "inventory" in entry or "fence" in entry:
         defs = json.loads((ARTIFACTS / "schemas/applet-install-operations.schema.json").read_bytes())["$defs"]
@@ -36,14 +113,26 @@ def replay(entry):
                     return 409
             return [ref.rsplit(":", 1)[-1] for ref in plan["planned_fence_refs"]]
         if entry["inventory"] == "budget":
-            request = defs["applet_revoke_request_body"]["properties"]
-            for group, count in [("capability_revoke_events", entry["grants"]), ("membership_state_events", entry["members"])]:
-                items = request[group]["items"]["allOf"][1]["properties"]
-                if count > request[group]["maxItems"] or entry["approvals"] > items["approval_signatures"]["maxItems"]:
+            from tools.generators.regenerate_crypto_signature_fixture import canonical
+            if entry["approvals"] > 16:
+                body = full_request(17)
+                body["capability_revoke_events"] = body["capability_revoke_events"][:1]
+                body["membership_state_events"] = []
+            else:
+                body = full_request(entry["approvals"])
+            raw = canonical(body)
+            if len(raw) >= 8388608:
+                raise ValueError("oversize Applet atomic revoke")
+            lint = Lint()
+            check_json_instance_against_schema(lint, ARTIFACTS / "fixtures/applet-revoke-atomic-fixture.json",
+                "full request", "schemas/applet-install-operations.schema.json#/$defs/applet_revoke_request_body", body)
+            if lint.errors:
+                if entry["approvals"] > 16:
                     return 422
-            if entry["tokens"] + 2 > defs["applet_revoke_response_body"]["properties"]["local_effect_refs"]["maxItems"]:
-                raise ValueError("receipt cannot hold a full installation")
-            return (entry["grants"] + entry["members"]) * 12288 + 4096
+                raise ValueError(str(lint.errors)[:500])
+            if len(body["capability_revoke_events"]) != entry["grants"] or len(body["membership_state_events"]) != entry["members"]:
+                raise ValueError("unexpected full inventory size")
+            return len(raw)
         size = entry["active"] - entry.get("expired", 0) + entry["add"]
         return 409 if size > inventory[entry["inventory"]]["maxItems"] else size
     if "managed_backup" in entry:
@@ -131,7 +220,7 @@ def results():
 
 class RevokeTests(unittest.TestCase):
     def test_all(self):
-        self.assertEqual(len(results()), 32)
+        self.assertEqual(len(results()), 33)
 
 
 if __name__ == "__main__":

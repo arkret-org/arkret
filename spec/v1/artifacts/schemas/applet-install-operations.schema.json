@@ -42,9 +42,6 @@
     "grant_id": {
       "$ref": "./agent-operations.schema.json#/$defs/grant_id"
     },
-    "typed_ref": {
-      "$ref": "./account-operations.schema.json#/$defs/typed_ref"
-    },
     "non_empty_string": {
       "$ref": "./account-operations.schema.json#/$defs/non_empty_string"
     },
@@ -168,7 +165,7 @@
         },
         "capability_revoke_events": {
           "type": "array",
-          "maxItems": 256,
+          "maxItems": 64,
           "uniqueItems": true,
           "items": {
             "allOf": [
@@ -194,14 +191,128 @@
                           },
                           "scope_ref": {
                             "$ref": "./event-envelope.schema.json#/$defs/scope_ref/oneOf/0"
+                          },
+                          "actor_id": {
+                            "$ref": "./common-ids.schema.json#/$defs/account_actor"
+                          },
+                          "authorization_ref": {
+                            "$ref": "./event-envelope.schema.json#/$defs/grant_ref"
+                          },
+                          "payload": {
+                            "type": "object",
+                            "required": [
+                              "reason"
+                            ],
+                            "properties": {
+                              "reason": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                              }
+                            }
                           }
+                        },
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": [
+                                "applet_id"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "executed_by"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "external_ref"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "semantic_refs"
+                              ]
+                            }
+                          ]
                         }
                       }
                     ]
                   },
                   "approval_signatures": {
-                    "maxItems": 8
+                    "maxItems": 16,
+                    "items": {
+                      "properties": {
+                        "input": {
+                          "properties": {
+                            "operation": {
+                              "const": "ak.self.applet.command.revoke.v1"
+                            },
+                            "approval_target": {
+                              "properties": {
+                                "target_kind": {
+                                  "const": "event"
+                                }
+                              }
+                            },
+                            "approval_context": {
+                              "properties": {
+                                "context_kind": {
+                                  "enum": [
+                                    "grant",
+                                    "realm_governance"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
                   }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "mls_join_keypackage_grant"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "mls_group_state_material"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "recovery_policy_approval"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "agent_runtime_key_claim"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "request_attestation"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "device_revoke_approval"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "request_descriptor"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "authority_locator_hints"
+                      ]
+                    }
+                  ]
                 }
               }
             ]
@@ -210,7 +321,7 @@
         },
         "membership_state_events": {
           "type": "array",
-          "maxItems": 256,
+          "maxItems": 64,
           "uniqueItems": true,
           "items": {
             "allOf": [
@@ -233,14 +344,131 @@
                         "properties": {
                           "kind": {
                             "const": "ak.member.state"
+                          },
+                          "actor_id": {
+                            "$ref": "./common-ids.schema.json#/$defs/account_actor"
+                          },
+                          "authorization_ref": {
+                            "$ref": "./event-envelope.schema.json#/$defs/grant_ref"
+                          },
+                          "payload": {
+                            "type": "object",
+                            "required": [
+                              "reason"
+                            ],
+                            "properties": {
+                              "reason": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]{0,63}$"
+                              },
+                              "membership": {
+                                "const": "leave"
+                              }
+                            }
                           }
+                        },
+                        "not": {
+                          "anyOf": [
+                            {
+                              "required": [
+                                "applet_id"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "executed_by"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "external_ref"
+                              ]
+                            },
+                            {
+                              "required": [
+                                "semantic_refs"
+                              ]
+                            }
+                          ]
                         }
                       }
                     ]
                   },
                   "approval_signatures": {
-                    "maxItems": 8
+                    "maxItems": 16,
+                    "items": {
+                      "properties": {
+                        "input": {
+                          "properties": {
+                            "operation": {
+                              "const": "ak.self.applet.command.revoke.v1"
+                            },
+                            "approval_target": {
+                              "properties": {
+                                "target_kind": {
+                                  "const": "event"
+                                }
+                              }
+                            },
+                            "approval_context": {
+                              "properties": {
+                                "context_kind": {
+                                  "enum": [
+                                    "grant",
+                                    "realm_governance"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
                   }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "mls_join_keypackage_grant"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "mls_group_state_material"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "recovery_policy_approval"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "agent_runtime_key_claim"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "request_attestation"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "device_revoke_approval"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "request_descriptor"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "authority_locator_hints"
+                      ]
+                    }
+                  ]
                 }
               }
             ]
@@ -343,7 +571,7 @@
         },
         "capability_revocations": {
           "type": "array",
-          "maxItems": 256,
+          "maxItems": 64,
           "uniqueItems": true,
           "items": {
             "$ref": "#/$defs/applet_capability_revoke_intent"
@@ -351,7 +579,7 @@
         },
         "membership_removals": {
           "type": "array",
-          "maxItems": 256,
+          "maxItems": 64,
           "uniqueItems": true,
           "items": {
             "$ref": "#/$defs/applet_membership_remove_intent"
@@ -362,7 +590,7 @@
           "maxItems": 256,
           "uniqueItems": true,
           "items": {
-            "$ref": "#/$defs/typed_ref"
+            "$ref": "./common-ids.schema.json#/$defs/widget_token_id"
           }
         },
         "registration_event_id": {
@@ -373,8 +601,8 @@
           "maxItems": 2,
           "uniqueItems": true,
           "items": {
-            "$ref": "#/$defs/applet_revoke_local_effect_ref",
-            "pattern": "^ak:applet_fence:ak:event:[A-Za-z0-9_-]{44}:(runtime|widget)$"
+            "pattern": "^ak:applet_fence:ak:event:[A-Za-z0-9_-]{44}:(runtime|widget)$",
+            "type": "string"
           },
           "description": "New installation fences, sorted by UTF-8 bytes, each naming registration_event_id."
         }
@@ -505,7 +733,7 @@
         },
         "capability_revoke_commit_refs": {
           "type": "array",
-          "maxItems": 256,
+          "maxItems": 64,
           "uniqueItems": true,
           "items": {
             "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
@@ -513,7 +741,7 @@
         },
         "membership_state_commit_refs": {
           "type": "array",
-          "maxItems": 256,
+          "maxItems": 64,
           "uniqueItems": true,
           "items": {
             "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
@@ -533,9 +761,14 @@
       "x-arkret-name-role": "response_body"
     },
     "applet_revoke_local_effect_ref": {
-      "description": "Typed service-local revoke effect reference. EventId and StreamCommitId are forbidden because only Event admission can produce a committed Event coordinate.",
-      "type": "string",
-      "pattern": "^ak:(?!event:|stream_commit:)[a-z][a-z0-9_]*:[A-Za-z0-9._~:/-]+$"
+      "oneOf": [
+        {
+          "$ref": "./common-ids.schema.json#/$defs/widget_token_id"
+        },
+        {
+          "$ref": "#/$defs/applet_revoke_plan/properties/planned_fence_refs/items"
+        }
+      ]
     }
   }
 }

@@ -423,12 +423,12 @@ Arkret 自有 W3C DID 字段 MUST 使用对象中角色唯一且显然的 `did`�
 | `id` | Universal | O | O | O | Y | O | Y | — | Y | Y | — | Y | O | Y |
 | `schema` | Universal | Y | Y | Y | Y | Y | Y | Y | Y | Y | — | Y | Y | Y |
 | `realm_id` | Universal | — | Y | Y | — | Y | O | — | O | Y | — | — | O | — |
-| `created_by` | Authorship | Y | Y | Y | Y | Y | Y | Y | — | — | — | — | — | — |
-| `created_at` | Authorship | Y | Y | Y | Y | Y | Y | Y | — | Y | — | Y | Y | Y |
+| `created_by` | Authorship | Y | O | O | O | O | Y | Y | — | — | — | — | — | — |
+| `created_at` | Authorship | Y | O | O | O | O | Y | Y | — | Y | — | Y | O | Y |
 | `updated_by` | Authorship | O | O | O | O | O | O | O | O | O | — | — | O | — |
 | `updated_at` | Authorship | O | O | O | O | O | O | O | O | O | — | O | O | O |
-| `state` | Lifecycle | — | O | O | Y | O | — | — | — | Y | — | Y | — | Y |
-| `state_changed_at` | Lifecycle | — | O | O | O | O | — | — | — | — | — | — | — | O |
+| `state` | Lifecycle | — | O | O | Y | O | — | — | — | Y | — | Y | O | Y |
+| `state_changed_at` | Lifecycle | — | O | O | O | O | — | — | — | — | — | — | O | O |
 | `stage` | Progress | — | — | O | — | — | — | — | — | — | — | — | — | — |
 | `stage_changed_at` | Progress | — | — | O | — | — | — | — | — | — | — | — | — | — |
 | `labels` | Universal | — | O | — | — | — | — | — | — | — | — | — | — | — |
@@ -705,6 +705,11 @@ common 只定义 `state` 与 `stage` 两个共享概念。`state` 是所属对�
 | `ak.<kind>.tombstone` | `tombstoned` | `active` 或 `archived` | **是** |
 | `ak.redaction` 命中 Strand | `redacted` | `active` 或 `archived` | **是** |
 | `ak.redaction` 命中当前 Relation | `tombstoned` | `active` | **是** |
+| `ak.message.redact` 命中 Message | `redacted` | `active` | **是** |
+| `ak.redaction` 命中无活跃子依赖的 Space | `tombstoned` | `active` 或 `archived` | **是** |
+| `ak.redaction` 命中 ActorProfile | `redacted` | `active`（默认） | **是** |
+
+Event 只扣留原件，不改变对象状态。首次擦除和历次合法收紧均在同一提交原子更新断言及目标物化行 revision。收紧不再迁移状态，保留首次 state_changed_at 和 redaction_event_id。按 [§4.2.4](event-and-patch.md) 精确裁剪，未保留的 created_at、created_by、updated_at、updated_by 或 actor_id 必须物理缺席，不得注入操作者、时间或占位值。保留骨架和拓扑引用。Space 和 Relation 的普通墓碑仍要求创建归因，须以同切面 object_redaction 行区分擦除，存在断言时拒绝任何多余字段。
 
 对象裁剪的条件和同事务写入见 [Strand lifecycle](strand-and-message.md#strand-lifecycle-合同入口)。
 

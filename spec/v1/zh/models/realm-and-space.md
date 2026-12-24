@@ -589,8 +589,8 @@ Schema id: `ak.schema.space.v1`
 | `encrypted_metadata` | conditional | `EncryptedEnvelope` | 与明文 title／summary／labels／avatar 互斥；MLS 激活后必填。 | 解密后为封闭 `space_metadata`，不复制用户明文到服务端投影。 |
 | `state` | no | `enum(active, archived, tombstoned)` | 默认 `active`。 | Space 生命周期状态。 |
 | `state_changed_at` | no | `timestamp` | `state != active` 时必填。 | 最近一次 state 转换时间。 |
-| `created_by` | yes | `ActorId` |  | 创建者。 |
-| `created_at` | yes | `timestamp` |  | 创建时间。 |
+| `created_by` | conditional | `ActorId` | 未擦除时必填，擦除后仅显式保留时出现。 | 创建者。 |
+| `created_at` | conditional | `timestamp` | 未擦除时必填，擦除后仅显式保留时出现。 | 创建时间。 |
 | `updated_by` | no | `ActorId` |  | 最近更新者。 |
 | `updated_at` | no | `timestamp` | 不早于 `created_at`。 | 最近更新时间。 |
 

@@ -143,7 +143,7 @@ DID_LEGACY_PREFIX_PATTERN = r"^did:"
 
 DID_LEGACY_GREEDY_PATTERN = r"^did:[a-z0-9]+:[^\s]+$"
 
-DID_BARE_PATTERN = r"^did:[a-z0-9]+:[^\s/?#]+$"
+DID_BARE_PATTERN = r"^did:[a-z0-9]+:[A-Za-z0-9._:%-]+$"
 
 DID_URL_PROFILE_PATTERN = r"^did:[a-z0-9]+:[A-Za-z0-9._:%-]+#[A-Za-z0-9._:-]+$"
 

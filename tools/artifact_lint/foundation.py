@@ -814,6 +814,13 @@ def check_issuer_allocated_id_contract(
     lint: Lint, path: Path, row: dict[str, Any], registry: dict[str, Any]
 ) -> None:
     """Bind the issuer-allocated wire ID to its immutable issuer record contract."""
+    if row.get("kind") == "widget_token":
+        expected = {"id_form": "issuer_allocated", "identity_authority": "issuer_record",
+                    "wire_form": "ak:widget_token:<uuidv7>", "category": "extension",
+                    "storage_identity_key": ["station_id", "typed_id"]}
+        if any(row.get(key) != value for key, value in expected.items()) or "genesis_event_kinds" in row:
+            lint.fail(path, "Widget token must bind its issuer record by Station and typed ID")
+        return
     expected_row = {
         "kind": "session_grant",
         "id_form": "issuer_allocated",
@@ -1230,7 +1237,7 @@ def check_registries(lint: Lint) -> dict[str, set[str]]:
         id_form = row.get("id_form")
         authority = row.get("identity_authority")
         genesis_kinds = row.get("genesis_event_kinds")
-        if id_kind == "session_grant" or id_form == "issuer_allocated":
+        if id_kind in ("session_grant", "widget_token") or id_form == "issuer_allocated":
             check_issuer_allocated_id_contract(lint, id_path, row, id_registry)
         if id_form == "event_derived" and id_kind == "event":
             if authority != "canonical_event_content" or genesis_kinds is not None:

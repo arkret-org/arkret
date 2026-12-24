@@ -330,7 +330,7 @@
     },
     "authority_stream_head": {
       "type": "object",
-      "description": "Optional account control-stream checkpoint under which the active policy was observed.",
+      "description": "Authenticated PCR stream checkpoint at evaluated_at. source_commit_ref is the SHA-256 of JCS of the exact CommitStreamHead.",
       "properties": {
         "event_ids": {
           "type": "array",
@@ -350,7 +350,7 @@
     },
     "recovery_policy_status_view": {
       "type": "object",
-      "description": "Response for ak.self.recovery_policy.resource.get.v1. `active_policy=null` is a successful read meaning no accepted recovery policy currently exists for the resolved exact account.",
+      "description": "Response for ak.self.recovery_policy.resource.get.v1. `active_policy=null` is a successful read meaning no accepted recovery policy currently exists for the resolved exact account. Authenticated same-account read only. At evaluated_at, include both publication fields iff at least one executable authorization rule remains.",
       "required": [
         "active_policy"
       ],
@@ -371,7 +371,7 @@
         },
         "recovery_policy_ref": {
           "$ref": "#/$defs/recovery_policy_ref",
-          "description": "Convenience tuple for the active policy. MUST be absent or null-equivalent when active_policy is null, and MUST match active_policy.policy_id/policy_revision when active_policy is present."
+          "description": "Exactly active_policy.policy_id and policy_revision. Absent when active_policy is null."
         },
         "evaluated_at": {
           "$ref": "#/$defs/timestamp",
@@ -379,10 +379,78 @@
         },
         "authority_stream_head": {
           "$ref": "#/$defs/authority_stream_head"
+        },
+        "current_device_generation": {
+          "$ref": "./recovery-session.schema.json#/$defs/device_generation",
+          "description": "Accepted device generation at authority_stream_head. The inline target is exactly this value plus one."
+        },
+        "publication_authority_context": {
+          "$ref": "./recovery-session.schema.json#/$defs/publication_authority_context"
+        },
+        "publication_authority_context_digest": {
+          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
+          "description": "SHA-256 of JCS(publication_authority_context), without a signature domain prefix."
         }
       },
       "additionalProperties": false,
-      "x-arkret-name-role": "status_view"
+      "x-arkret-name-role": "status_view",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "active_policy": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "active_policy"
+            ]
+          },
+          "then": {
+            "required": [
+              "account_id",
+              "recovery_policy_ref",
+              "evaluated_at",
+              "authority_stream_head",
+              "current_device_generation"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "recovery_policy_ref"
+                  ]
+                },
+                {
+                  "required": [
+                    "current_device_generation"
+                  ]
+                },
+                {
+                  "required": [
+                    "publication_authority_context"
+                  ]
+                },
+                {
+                  "required": [
+                    "publication_authority_context_digest"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "dependentRequired": {
+        "publication_authority_context": [
+          "publication_authority_context_digest"
+        ],
+        "publication_authority_context_digest": [
+          "publication_authority_context"
+        ]
+      }
     },
     "recovery_method": {
       "oneOf": [

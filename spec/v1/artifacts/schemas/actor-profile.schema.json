@@ -5,9 +5,7 @@
   "type": "object",
   "required": [
     "schema",
-    "actor_kind",
-    "display_name",
-    "created_at"
+    "actor_kind"
   ],
   "properties": {
     "id": {
@@ -111,6 +109,17 @@
     },
     "updated_at": {
       "$ref": "#/$defs/timestamp"
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "active",
+        "redacted"
+      ],
+      "default": "active"
+    },
+    "state_changed_at": {
+      "$ref": "#/properties/created_at"
     }
   },
   "$defs": {
@@ -314,23 +323,102 @@
   "oneOf": [
     {
       "required": [
-        "principal_id"
+        "schema",
+        "actor_kind",
+        "display_name",
+        "created_at"
       ],
       "not": {
         "required": [
-          "actor_id"
-        ]
-      }
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "const": "redacted"
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "principal_id"
+          ],
+          "not": {
+            "required": [
+              "actor_id"
+            ]
+          }
+        },
+        {
+          "required": [
+            "actor_id"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "principal_id"
+                ]
+              },
+              {
+                "required": [
+                  "handle"
+                ]
+              },
+              {
+                "required": [
+                  "agent_slug"
+                ]
+              },
+              {
+                "required": [
+                  "accountable_principal_ids"
+                ]
+              },
+              {
+                "required": [
+                  "encrypted_private_fields"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "actor_kind": {
+              "enum": [
+                "bot",
+                "integration"
+              ]
+            }
+          }
+        }
+      ]
     },
     {
       "required": [
-        "actor_id"
+        "state",
+        "state_changed_at",
+        "id"
       ],
+      "properties": {
+        "state": {
+          "const": "redacted"
+        }
+      },
       "not": {
         "anyOf": [
           {
             "required": [
-              "principal_id"
+              "agent_slug"
+            ]
+          },
+          {
+            "required": [
+              "avatar_blob_ref"
+            ]
+          },
+          {
+            "required": [
+              "display_name"
             ]
           },
           {
@@ -340,28 +428,21 @@
           },
           {
             "required": [
-              "agent_slug"
+              "profile_fields"
             ]
           },
           {
             "required": [
-              "accountable_principal_ids"
+              "resolution"
             ]
           },
           {
             "required": [
-              "encrypted_private_fields"
+              "actor_id",
+              "principal_id"
             ]
           }
         ]
-      },
-      "properties": {
-        "actor_kind": {
-          "enum": [
-            "bot",
-            "integration"
-          ]
-        }
       }
     }
   ],

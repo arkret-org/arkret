@@ -3988,7 +3988,10 @@
           "active_policy",
           "recovery_policy_ref",
           "evaluated_at",
-          "authority_stream_head"
+          "authority_stream_head",
+          "current_device_generation",
+          "publication_authority_context",
+          "publication_authority_context_digest"
         ],
         "closed": true
       }

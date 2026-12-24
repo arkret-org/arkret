@@ -7,9 +7,7 @@
     "id",
     "schema",
     "effective_scope",
-    "state",
-    "created_by",
-    "created_at"
+    "state"
   ],
   "not": {
     "anyOf": [
@@ -79,18 +77,27 @@
             ]
           }
         }
+      ],
+      "required": [
+        "id",
+        "schema",
+        "effective_scope",
+        "state",
+        "created_by",
+        "created_at"
       ]
     },
     {
+      "required": [
+        "redaction_event_id",
+        "state_changed_at",
+        "state"
+      ],
       "properties": {
         "state": {
           "const": "redacted"
         }
       },
-      "required": [
-        "redaction_event_id",
-        "state_changed_at"
-      ],
       "not": {
         "anyOf": [
           {
@@ -100,7 +107,22 @@
           },
           {
             "required": [
+              "edited_at"
+            ]
+          },
+          {
+            "required": [
               "encrypted_content"
+            ]
+          },
+          {
+            "required": [
+              "encrypted_metadata"
+            ]
+          },
+          {
+            "required": [
+              "metadata"
             ]
           }
         ]

@@ -9,6 +9,8 @@ an unreachable DID service cannot block policy recovery. Both halves are guarded
 here so neither can regress into the other.
 """
 
+import base64
+import hashlib
 import json
 import unittest
 from pathlib import Path
@@ -185,6 +187,51 @@ class RecoverySessionStateContractTest(unittest.TestCase):
                     state = "completed"
                     self.assertEqual(submit(valid), 200)
                     self.assertEqual(submit(other), 409)
+
+
+    def test_publication_snapshot_agrees_with_sdk_vectors(self) -> None:
+        # This fixture contains only ASCII strings and small integers, so
+        # compact sorted JSON equals its RFC 8785 canonical encoding.
+        scope = {"kind": "realm", "realm_id": "ak:realm:ARmJMvTcKFyiF-V_8oL4mIoHfnlqERCrcgNBONtY4HQD"}
+        basis = "ak:stream_commit:" + base64.urlsafe_b64encode(bytes([1]) + bytes([3]) * 32).decode()
+        did = "did:webvh:z6mkfixture:alice.example#"
+        actions = ["ak.device.reanchor"]
+
+        def digest(methods):
+            rules = []
+            for kind, methods_for_kind in sorted(methods.items()):
+                quorum = kind == "device_quorum"
+                rules.append({
+                    "rule_id": kind,
+                    "issuer_role": "accepted_device" if quorum else "identity_recovery",
+                    "allowed_actions": actions,
+                    "issuers": [{"verification_method": key} for key in sorted(set(methods_for_kind))],
+                    "min_signature_count": 2 if quorum else 1,
+                })
+            context = {
+                "authority_commit_id": basis,
+                "scope_ref": scope,
+                "allowed_actions": actions,
+                "authority_set_policy": {
+                    "schema": "ak.schema.authority_set_policy.v1",
+                    "authority_set_id": "ak.authority_set.recovery.identity_reanchor.v1",
+                    "policy_kind": "principal_control",
+                    "scope_ref": scope,
+                    "source_commit_id": basis,
+                    "authorization_rules": rules,
+                },
+            }
+            encoded = json.dumps(context, sort_keys=True, separators=(",", ":")).encode()
+            return hashlib.sha256(encoded).hexdigest()
+
+        methods = {"recovery_unlock": [did + "recovery-key-1"]}
+        self.assertEqual(digest(methods), "1771dadf5e8cb3164a8491407957a186583f7be61060f27b0e6ca13e7a655782")
+        methods.update({
+            "trusted_recovery_service": ["did:web:b.example#recovery", "did:web:a.example#recovery"],
+            "did_root": [did + "root"],
+            "device_quorum": [did + "ak:device:0198ff00-0000-7000-8000-00000000000" + n for n in "ba"],
+        })
+        self.assertEqual(digest(methods), "801ae609bce3b548943c24afcec45272f3b6f76d99f1cfa1c548fa0a34eec8d5")
 
 
 if __name__ == "__main__":

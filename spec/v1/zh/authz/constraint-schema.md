@@ -531,6 +531,8 @@ quota-only、未知条件或 authority/identity 不可证的准备 MUST 在任�
 
 ### 9.1 预审批
 
+治理动作 `min_approver_count` 以及整数型 `approval_threshold` 取 1 至 8。显式 `approval_principal_ids` 含 1 至 8 个互异主体。违规策略和授权写入返回 `422 schema_violation`。每个 EventAdmissionSubmission 至多附 16 条协签，足够同时承载各需 8 票且名单不交的 Grant 与治理审批。符合两层资格的票按规则兼计，不减免任一层。协签 `approver_did` 是至多 512 字节的 ASCII 裸 DID，`nonce` 用 22 至 256 个 ASCII 非保留字符（字母、数字、点、下划线、波浪线或连字符），随机熵至少 128 位。
+
 批准人资格 MUST 按目标动作登记的管理或业务 capability 校验，包括 §9.2.2 规定的例外资格。
 
 所有审批必须在目标提交前完成。目标写入在满足全部独立审批要求前 MUST NOT 生效（§9.2.7）。

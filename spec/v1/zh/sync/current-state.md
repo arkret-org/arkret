@@ -65,7 +65,7 @@ Call、控制域和创世 scope 不合法，私人 Sidecar 不经该路径或 pe
   （`ak.redaction`）选择该对象上的 redaction 断言集合
   （见 [`../models/event-and-patch.md` §4.2.4](../models/event-and-patch.md)）；两种拼法各自成 subject，
   从不合并；值是 `keyed-set projection` 的 dot 集合，两个 kind **都只能 `keyed_set_add`**——
-  同一对象的多条擦除按 preserve 交集生效。Message 首次撤回确定终态与 redaction_event_id，后续只可收紧保留集。
+  后续 preserve 必须为前次有效集严格真子集。增量、快照、精确读取与回放应用同一切面。观察到断言更新、原件被扣留或终态行时，客户端、副本与索引必须在同一本地事务驱逐旧正文、密文、修订链、Reaction 预览、全文索引、Blob 解密缓存和缺席属性，以新行整体替换，禁止合并回填。Message 首次撤回确定终态与 redaction_event_id，后续只可收紧保留集。
   `ak:event:` 目标只裁剪该 Event 自身；
 - `policy`：以 `payload.policy_id` 选择一份 Policy 文档整体，由 `ak.policy.set` 单一写者整体置换
   （见 [`../models/governance-objects.md` §3.2](../models/governance-objects.md)）；

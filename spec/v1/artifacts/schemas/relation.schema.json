@@ -8,9 +8,7 @@
     "realm_id",
     "relation_kind",
     "from_ref",
-    "to_ref",
-    "created_by",
-    "created_at"
+    "to_ref"
   ],
   "properties": {
     "id": {
@@ -273,5 +271,72 @@
       "additionalProperties": false
     }
   },
-  "unevaluatedProperties": false
+  "unevaluatedProperties": false,
+  "oneOf": [
+    {
+      "required": [
+        "schema",
+        "realm_id",
+        "relation_kind",
+        "from_ref",
+        "to_ref",
+        "created_by",
+        "created_at"
+      ],
+      "not": {
+        "required": [
+          "state",
+          "state_changed_at",
+          "id"
+        ],
+        "properties": {
+          "state": {
+            "const": "tombstoned"
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "encrypted_fields"
+              ]
+            },
+            {
+              "required": [
+                "fields"
+              ]
+            }
+          ]
+        },
+        "$comment": "For an ordinary tombstone attribution remains required. Match the object_redaction row at the same cut to enforce the erasure branch and exact preserve membership."
+      }
+    },
+    {
+      "required": [
+        "state",
+        "state_changed_at",
+        "id"
+      ],
+      "properties": {
+        "state": {
+          "const": "tombstoned"
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "encrypted_fields"
+            ]
+          },
+          {
+            "required": [
+              "fields"
+            ]
+          }
+        ]
+      },
+      "$comment": "For an ordinary tombstone attribution remains required. Match the object_redaction row at the same cut to enforce the erasure branch and exact preserve membership."
+    }
+  ]
 }

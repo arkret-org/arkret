@@ -212,6 +212,11 @@ class AppletManagementSourceTests(unittest.TestCase):
             self.assertFalse(grant_validator.is_valid(wrong),'Realm genesis cannot authorize an ordinary grant')
         revoke=case['body']['events'][0]
         submission=self.schema('schemas/applet-install-operations.schema.json#/$defs/applet_revoke_request_body/properties/capability_revoke_events/items')
+        self.assertFalse(submission.is_valid({'event':revoke}), 'service authoring cannot enter account revoke')
+        revoke=copy.deepcopy(revoke)
+        revoke.pop('applet_id')
+        revoke['actor_id']=case['source_rows'][0]['event']['actor_id']
+        revoke['payload']['reason']='user_request'
         submission.validate({'event':revoke})
         wrong=copy.deepcopy(revoke);wrong['scope_ref']={'kind':'realm_genesis'}
         self.assertFalse(submission.is_valid({'event':wrong}))

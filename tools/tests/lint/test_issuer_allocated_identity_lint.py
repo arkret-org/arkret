@@ -61,7 +61,7 @@ class IssuerAllocatedIdentityLintTest(unittest.TestCase):
 
     def test_issuer_contract_is_invoked_from_registry_gate(self) -> None:
         source = inspect.getsource(foundation.check_registries)
-        self.assertIn('id_kind == "session_grant" or id_form == "issuer_allocated"', source)
+        self.assertIn('id_kind in ("session_grant", "widget_token") or id_form == "issuer_allocated"', source)
         self.assertIn("check_issuer_allocated_id_contract(lint, id_path, row, id_registry)", source)
         self.assertIn('"issuer_allocated_id_kinds"', source)
 

@@ -220,8 +220,8 @@
     },
     "did": {
       "type": "string",
-      "pattern": "^did:[a-z0-9]+:[^\\s/?#]+$",
-      "maxLength": 2048,
+      "pattern": "^did:[a-z0-9]+:[A-Za-z0-9._:%-]+$",
+      "maxLength": 512,
       "description": "Canonical bare DID used for registration, DID method resolution and owner-published current resolution. It contains no path, query or fragment and MUST project through the registered method adapter to exactly one did_core_id."
     },
     "webvh_did": {
@@ -338,7 +338,7 @@
     },
     "event_payload_object_ref": {
       "type": "string",
-      "pattern": "^((?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|actor_profile|strand|message|relation|event|grant|invite|realm_invite_link|call):[A-Za-z0-9_-]{44}|ak:(policy|blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64}|did:[^\\s]+|(sha256|blake3):[0-9a-f]{64})$",
+      "pattern": "^((?:ak:realm:[A-Za-z0-9_-]{44}|ak:(space|actor_profile|strand|message|relation|event|grant|invite|realm_invite_link|call):[A-Za-z0-9_-]{44}|ak:(policy|blob):[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})|ak:blob:(sha256|blake3):[0-9a-f]{64}|did:[a-z0-9]+:[A-Za-z0-9._:%-]+|(sha256|blake3):[0-9a-f]{64})$",
       "maxLength": 512
     },
     "relation_endpoint_object_ref": {
@@ -413,6 +413,11 @@
     "bot_id": {
       "type": "string",
       "pattern": "^ak:bot:[A-Za-z0-9_-]{44}$"
+    },
+    "widget_token_id": {
+      "type": "string",
+      "pattern": "^ak:widget_token:[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "maxLength": 52
     }
   }
 }

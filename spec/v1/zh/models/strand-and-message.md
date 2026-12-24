@@ -78,8 +78,8 @@ Schema id: `ak.schema.strand.v1`
 | `stage` | no | `enum(draft, proposed, planned, in_progress, blocked, done, cancelled, superseded)` | 枚举、唯一写入路径、reserved-name guard 与 reducer 硬约束以 [common-fields.md §5.3](./common-fields.md) 为唯一权威。create payload MUST NOT 携带本字段；需要进度轴时，首条 `ak.strand.stage.set` 初始化为合法值。Strand 的人类解释写入 discussion Message 并 `references` stage event。 | 可选业务进度阶段（与 `state` 正交）。 |
 | `stage_changed_at` | conditional | `timestamp` | **Reducer-derived**：仅当 `stage` 存在且实际变更时由 reducer 用触发 event 的 `created_at` 覆盖写入；与 `stage` 必须同时存在或同时省略，两者均禁止 null，StrandView 与当前状态同样适用；same-value self-transition 不更新本字段。 | 最近一次 stage 转换时间。 |
 | `synthesis_revision` | conditional | `CurrentRevision` | reducer 派生，不可由作者填写；仅从未写纪要时省略。 | 最后显式纪要正文写入的独立 Commit 修订，其它卡片字段变更保留。 |
-| `created_by` | yes | `ActorId` |  | 创建者。 |
-| `created_at` | yes | `timestamp` |  | 创建时间。 |
+| `created_by` | conditional | `ActorId` | 未擦除时必填，擦除后仅显式保留时出现。 | 创建者。 |
+| `created_at` | conditional | `timestamp` | 未擦除时必填，擦除后仅显式保留时出现。 | 创建时间。 |
 | `updated_by` | no | `ActorId` |  | 最近更新者。 |
 | `updated_at` | no | `timestamp` |  | 更新时间。 |
 
@@ -571,6 +571,8 @@ Message MAY reply to another Message, mention Actor or object, reference Strand 
 
 ### 9.2 Schema 与字段
 
+活跃 Message 要求创建归因及明密文二选一。撤回后只保留系统骨架、原有 strand_id 与 revision_root_id 以及有效集内归因，删除正文、密文、metadata、encrypted_metadata 与 edited_at。不生成占位正文。
+
 Schema id: `ak.schema.message.v1`
 
 | 字段 | 必填 | 类型 | 约束 | 说明 |
@@ -588,8 +590,8 @@ Schema id: `ak.schema.message.v1`
 | `revision_root_id` | no | `id:message` | 第一条 revision MUST 等于 `id`；后续 revision 引用 chain 起点。同一 `revision_root_id` 下的 revision 形成有序 chain，由 `ak.message.revise` reducer 维护。**`ak.message.create` 的 payload MUST NOT 携带 `revision_root_id` 字段**（即使值与 `id` 相同）——首次创建时 reducer 自行初始化 `revision_root_id = id`；只有 `ak.message.revise` 与后续 revise event 才允许携带 `revision_root_id`，且其值 MUST 等于 chain 起点 message 的 `id`。create payload 出现 `revision_root_id` MUST 触发 `schema_violation`（见 [Message 创建载荷](../../artifacts/schemas/event-payload.schema.json#/$defs/message_create_payload)）。 | revision chain 起点（顶层 schema-validated）。 |
 | `edited_at` | no | `timestamp` | 取 §9.5.1 canonical revision 对应 revise event 的 `created_at`；首次 create 后未编辑时缺省。MUST be no earlier than `created_at`。**仅为展示派生时间戳**；历史 revision 全部保留在 revision chain。 | canonical revision 的编辑时间。 |
 | `redaction_event_id` | conditional | `id:event` | `state=redacted` 时必填，指向触发 redaction 的 `ak.message.redact` event；其他 state MUST 缺省。 | redaction event 引用。 |
-| `created_by` | yes | `ActorId` |  | 发送者。 |
-| `created_at` | yes | `timestamp` |  | 创建时间。 |
+| `created_by` | conditional | `ActorId` | 未擦除时必填，擦除后仅显式保留时出现。 | 发送者。 |
+| `created_at` | conditional | `timestamp` | 未擦除时必填，擦除后仅显式保留时出现。 | 创建时间。 |
 | `updated_by` | no | `ActorId` | 由最近一次 revise / redact 等 materialized update 的 Event actor 派生。 | 最近更新者。 |
 | `updated_at` | no | `timestamp` | 不早于 `created_at`。 | 最近更新时间。 |
 
@@ -1037,7 +1039,7 @@ Reaction 不是 mention。`ak.reaction.add` / `ak.reaction.remove` 仅对 effect
 
 `ak.redaction` 须先检查目标类型、权限、依赖及原件重放。以下条件均在同一权威提交前态上求值，与 `object_redaction` 和默认指针清除同成同败。缺少前态的副本等待补齐，禁止按空值推断。
 
-- `targets_strand` 只匹配 Strand 对象 ID。active 或 archived 转为 redacted，终态新写返回 `failed_precondition` 与 `strand_already_terminal`。保留 tracks 等结构，读面、复制及调度禁止再披露被裁剪内容，restore 禁止复活。命中默认指针须同提交清空。
+- `targets_strand` 只匹配 Strand 对象 ID。active 或 archived 转为 redacted，后续仅允许严格收紧，清空所有正文、topic、chat_rank、agent_participation 及未保留的 metadata，tracks 仅留结构和 primary。其他终态新写返回 `failed_precondition` 与 `strand_already_terminal`。保留 tracks 等结构，读面、复制及调度禁止再披露被裁剪内容，restore 禁止复活。命中默认指针须同提交清空。
 - `targets_existing_calendar_source` 要求前项成立且已有配对行。保留范围，清空 source 和 metadata_context 为 null，strand_revision 前进至本次修订，停止调度。无行不建。
 - `targets_current_relation` 只匹配 Relation 对象 ID。按该 ID 的创建事实反查 `current.target_relation.primary_conflict_domain`，按创建时相同的 JCS 域键锁定并复核当前边的 ID。仅原边仍为 active 才写 tombstoned。已被替换时只裁剪旧对象，严禁改动后继。反查材料缺失不得猜测冲突域。
 - `ak:event:` 只裁剪单事件，禁止转换为派生对象 ID。Space 裁剪须复用活跃子依赖检查。Message 对象只能由 `ak.message.redact` 处理。

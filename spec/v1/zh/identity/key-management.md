@@ -1019,7 +1019,7 @@ provenance；它不是 signed active-series payload 内的 `source_commit_ref`�
 exact `ak.key_backup.active_series` current state（人类账号由当前 accepted 人类设备签署），`series_pointer_revision` 为 `positive_uint64_decimal`（首次为 `"1"`，每次切换系列单调加 1），`series_tail_mutation_revision` 为存储端持久维护的 `nonnegative_int64_decimal`（同系列每次成功追加、替换或尾删单调加 1，绝不改写原签 active-series record）；basis 和 class 足以定位结果，不额外携带历史证明或 Event 清单。absent 只表示服务器已完成该 basis 的求值且没有指针；
 未验证、缺依赖、安全确认故障、PCR 不可用必须使请求返回 revision_unavailable，不得以 absent、空列表、字段省略或 null 掩盖。
 
-同账号获授权人类会话或已核验恢复会话直接从该指针发现旧系列。`retained_superseded_series_ids` 是同一读取切面全部未整系擦除的已取代 secret_storage 系列，按 UTF-8 字节严格升序，最多 64 项，无则为 `[]`。`superseded_retention_revision` 是从 `"0"` 开始的 `nonnegative_int64_decimal`，每次原活跃系列被取代或未擦除系列首次完成整系擦除时在同锁下持久加一。同系重锚、尾部变更和重放均不推进；整系擦除不改写 PCR 指针或已签事件。客户端按[安全事务](security-transactions.md)逐项清理或签署完整清单。
+同账号获授权人类会话或已核验恢复会话直接从该指针发现旧系列。`retained_superseded_series_ids` 是同一读取切面全部未整系擦除的已取代 secret_storage 系列，按 UTF-8 字节严格升序，最多 64 项，无则为 `[]`。`superseded_retention_revision` 是从 `"0"` 开始的 `nonnegative_int64_decimal`，每次原活跃系列被取代或未擦除系列首次完成整系擦除时在同锁下持久加一。同系重锚、尾部变更和重放均不推进；整系擦除不改写 PCR 指针或已签事件。客户端按[安全事务](security-transactions.md)逐项清理或签署完整清单。换系使未擦除旧系列达到第 65 项时，返回 HTTP 409 `failed_precondition` 和 `reason_code=superseded_series_limit_exceeded`，须先整系擦除至少一项。容量内清单不符或设备代际陈旧时，同一 409 的原因为 `backup_revision_stale`，不额外擦除。仍有权的设备重读库存并重签，复用已上传备份包。请求自身超过 64 项为 422 `schema_violation`，其他查询的 `limit_exceeded` 仍为 413。
 
 普通客户端 MUST 信任本次自己 Station 的结果，检查账号、PCR 与结果形状；不得下载 PCR 闭包、历史 DID、签名清单或独立
 witness 来重建 active 指针。不得把唯一可见 series 猜成 active，也不得由列表到达次序、最大 seq 或 created_at 选出 active。
@@ -1236,6 +1236,19 @@ JCS SHA256；发布方与当前代有效 Device 的授权、策略 CAS 和原有
 创建请求必须绑定完整账号与受限 grant，尚无会话标识及服务端挑战。内联证明只按 [设备生命周期 §14](../crypto-media/device-lifecycle.md) 绑定完整 possession、当前已生效政策引用、下一设备世代、发布上下文、受众、一次性 nonce 和时间窗；仅限冷却期为零且该单因子足以独立授权。
 
 异步提交端点 `ak.self.recovery_session.proof.command.submit.v1` 的四类因子（did_root / recovery_unlock / device_quorum / trusted_recovery_service）的 session state 与 proof transcript MUST 绑定 exact closed `account_id: AccountId {principal_id, station_id}`，以及 `(policy_id, policy_revision, recovery_session_id)`；create wire 不接受旧顶层 `principal_id`。接收方 MUST 要求 `account_id.station_id` 等于自身 authenticated service DID，并以完整 pair 选择唯一 lifetime PCR lineage，unknown/wrong-service/mismatch fail closed。不绑定的 proof MUST `recovery_evidence_unbound`。Device recovery 场景还 MUST 使用 `crypto-media/device-lifecycle.md` §14 定义的 canonical transcript，其字段集同时绑定 create `request_id`、认证该 create 的 `recovery_session` SessionGrantRef、该grant 的 `cnf.jkt`、`requesting_device_id`、`requesting_device_public_key_did`、`trust_domain`、`identity_model="pcr_policy"`、`device_generation`、session `challenge`、session `created_at` 与 `expires_at`；`device_generation` 必须等于 PCR current device generation，且不得由 DID `versionId` 推导。RecoverySession get、proof submit、backup unlock与RecoveryTransaction首次create MUST出示同一原issuer grant ref/JKT；transport grant、session state 或 proof transcript 任一 binding 不同都必须 `recovery_evidence_unbound`。`did_root` 仅在冻结 policy 显式启用时成立。
+
+**恢复发布权限快照。** 仅本账号已认证的人类设备会话或本账号未过期、未撤销且 DPoP `cnf.jkt` 匹配的受限 RecoverySession grant 可调用 `GET /_arkret/self/recovery-policy`。匿名及跨账号分别拒绝 401、403，禁止通过匿名探测暴露因子、公钥或设备世代。存在 `active_policy` 时必须同时返回 `account_id`、`recovery_policy_ref`、`evaluated_at`、`authority_stream_head` 和同一 PCR 切面的 `current_device_generation`。流头检查点的 `source_commit_ref` 为该切面 CommitStreamHead 的 JCS SHA-256 摘要。至少一条规则可执行时必须同时给出 `publication_authority_context` 和 `publication_authority_context_digest = "sha256:" + lowercase_hex(SHA-256(JCS(publication_authority_context)))`，否则两者均省略。
+
+读取使用 `evaluated_at`，创建使用 `created_at`，同一次求值不得混用时刻。外层 `authority_commit_id` 与内层 `source_commit_id` 均为 `active_policy.acceptance_basis_commit_id`，普通 PCR 流头推进不改变该值。内外 `scope_ref` 均为该账号的 PCR Realm。内层策略固定使用 `ak.schema.authority_set_policy.v1`、`ak.authority_set.recovery.identity_reanchor.v1` 与 `principal_control`；外层及每条规则仅允许 `["ak.device.reanchor"]`。每个已声明方法产生至多一条规则，`rule_id` 为方法种类。
+
+| rule_id | issuer_role | 签发者与门限 |
+|---|---|---|
+| device_quorum | accepted_device | 当前世代已接纳、未吊销且授权窗覆盖求值时刻的政策成员，使用已验证主体 DID 与设备 ID 构成的 `<principal_did>#<device_id>`，门限 `min_device_count` |
+| did_root | identity_recovery | 当前已验证 DID 文档中有效的根控制或恢复方法，门限 1 |
+| recovery_unlock | identity_recovery | `not_before <= T < expires_at` 且未到 `revoked_at` 的解锁方法，门限 1 |
+| trusted_recovery_service | identity_recovery | 全部登记的 `authorization_verification_method`，门限 1 |
+
+每条规则内 `issuers` 按 `verification_method` 的 UTF-8 字节去重并严格升序排列。仅省略不同签发者数量未达门限的规则。保留规则按 `rule_id` 的 UTF-8 字节严格升序排列。所有规则均不可执行时，创建必须以 `409 recovery_publication_authority_invalid` 零写入拒绝。
 
 `recovery-session.schema.json#/$defs/publication_authority_context` 的 schema identity 固定
 `pcr_policy` authority model，因此该内嵌 context 不携 `identity_model`；session state 与 proof transcript

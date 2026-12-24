@@ -67,16 +67,18 @@ Schema id: `ak.schema.actor_profile.v1`
 | `actor_id` | Realm 主体 | `ActorId.realm` | 与 principal_id 互斥；绑定所属 Realm；不可 patch。 | Bot 或受管网关完整身份。 |
 | `principal_id` | 普通主体 | `did_core_id` | 权限仍以经DID 证明的稳定主体与 capability 为准。 | Principal 的稳定业务身份。 |
 | `actor_kind` | yes | `enum(user, organization, team, agent, bot, service, integration)` | 不含 `device`：设备非 actor 主体，见 §2 与 device-lifecycle §4。仅用于 Profile 展示、发现与 compose-time 分类；不得作为 Event 授权、签名归属或审计问责的权威来源。 | Actor Profile 分类。 |
-| `display_name` | yes | `string` | 1..128 chars。 | 展示名。 |
+| `display_name` | conditional | `string` | 未擦除时必填，1..128 chars。 | 展示名。 |
 | `handle` | no | `string` | 必须通过 handle 双向验证后展示为 verified。 | 可读 handle。 |
 | `agent_slug` | no | `string` | 仅 Agent 可用；pattern 以 `actor-profile.schema.json` 为准。若出现，MUST 可由当前 `agent_selector_claim` typed current 对已知完整 AccountId 校验；冲突时该 label 不得显示为 verified。 | controller-scoped picker label 投影 hint；不是 handle、权限主体或目录发现键。 |
 | `avatar_blob_ref` | no | `id:blob` |  | 头像。 |
 | `accountable_principal_ids` | no | `array<did>` | Agent、Bot 与托管 integration SHOULD 设置；每个 DID 必须由对应 `ak.identity.accountability_grant` 背书，详见 §3.3.1。 | 责任主体。 |
 | `resolution` | no | object | 只读 | 身份解析投影。 |
 | `profile_fields` | no | `object` | 不得包含未授权披露的私密 handle。 | 扩展展示字段。 |
-| `created_at` | yes | `timestamp` |  | 创建时间。 |
+| `created_at` | conditional | `timestamp` | 未擦除时必填，擦除后仅显式保留时出现。 | 创建时间。 |
 | `updated_by` | no | `ActorId` |  | 最近更新主体。 |
 | `updated_at` | no | `timestamp` |  | 更新时间。 |
+| `state` | no | `string` | active 或 redacted。 | 默认 active。 |
+| `state_changed_at` | conditional | `timestamp` | 擦除时必填。 | 首次擦除时间。 |
 
 ### 3.3 `principal_id` 与 `actor_kind` 的语义
 

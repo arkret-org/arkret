@@ -78,7 +78,8 @@
           "type": "string",
           "minLength": 22,
           "maxLength": 256,
-          "description": "Approver-private, per-approval unique random string carrying at least 128 bits of entropy. Its namespace is (approval_context, approver_did) and it MUST NOT be shared with the ak.agent.action_approve confirmation nonce, with any challenge, or with any other signature evidence. It is consumed only when the target is successfully accepted, in that same transaction."
+          "description": "Approver-private, per-approval unique random string carrying at least 128 bits of entropy. Its namespace is (approval_context, approver_did) and it MUST NOT be shared with the ak.agent.action_approve confirmation nonce, with any challenge, or with any other signature evidence. It is consumed only when the target is successfully accepted, in that same transaction.",
+          "pattern": "^[A-Za-z0-9._~-]+$"
         }
       },
       "allOf": [

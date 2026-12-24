@@ -82,7 +82,7 @@
     },
     "publication_authority_context": {
       "type": "object",
-      "description": "Server-snapshotted PCR recovery authority evaluated by the current governance Station.",
+      "description": "Snapshot evaluated at a single GET evaluated_at or session created_at. Pin authority_commit_id and authority_set_policy.source_commit_id to the policy acceptance commit. Keep only executable rules in strictly increasing UTF-8 rule_id order. Deduplicate issuers and sort strictly by UTF-8 verification_method.",
       "required": [
         "authority_commit_id",
         "scope_ref",
@@ -97,7 +97,8 @@
           "$ref": "./event-envelope.schema.json#/$defs/scope_ref"
         },
         "authority_set_policy": {
-          "$ref": "./authority-set-policy.schema.json"
+          "$ref": "./authority-set-policy.schema.json",
+          "description": "ak.authority_set.recovery.identity_reanchor.v1, principal_control, same Realm scope, ak.device.reanchor only."
         },
         "allowed_actions": {
           "type": "array",

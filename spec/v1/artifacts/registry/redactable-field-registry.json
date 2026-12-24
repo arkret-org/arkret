@@ -141,7 +141,6 @@
         "content",
         "encrypted_content",
         "encrypted_metadata",
-        "metadata",
         "topic",
         "tracks.synthesis.content",
         "tracks.synthesis.encrypted_content"
@@ -168,7 +167,6 @@
       "always_erased_content_paths": [
         "avatar_blob_ref",
         "encrypted_metadata",
-        "fields",
         "labels",
         "summary",
         "title"
@@ -211,7 +209,9 @@
         "id",
         "principal_id",
         "realm_id",
-        "schema"
+        "schema",
+        "state",
+        "state_changed_at"
       ],
       "always_erased_content_paths": [
         "agent_slug",
@@ -227,25 +227,6 @@
         "updated_at",
         "updated_by"
       ]
-    },
-    "realm_custom": {
-      "mandatory_retained_system_paths": [
-        "id",
-        "realm_id",
-        "schema",
-        "state",
-        "state_changed_at"
-      ],
-      "always_erased_content_paths": [
-        "encrypted_*"
-      ],
-      "caller_preservable_paths": [
-        "actor_id",
-        "created_at",
-        "created_by",
-        "updated_at",
-        "updated_by"
-      ]
     }
   },
   "target_redaction_rules": {
@@ -256,6 +237,15 @@
     "encrypted_prefix": "encrypted_",
     "forbidden_event_kinds": [
       "ak.poll.close"
-    ]
+    ],
+    "extension_containers": {
+      "strand": "metadata.fields",
+      "space": "fields"
+    },
+    "schema_source": "target_pre_state.schema_refs",
+    "merge": "erase-overrides",
+    "subsequent_preserve": "strict_subset",
+    "unlisted_target_paths": [],
+    "event_stub_schema_ref": "schemas/current-state.schema.json#/$defs/redacted_event_stub_view"
   }
 }

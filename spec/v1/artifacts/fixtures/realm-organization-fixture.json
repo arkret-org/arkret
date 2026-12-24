@@ -96,12 +96,12 @@
           "moderation_policy"
         ],
         "issued_at": "2026-05-01T00:00:00.000Z",
-        "organization_policy_ref": "did:webvh:z6mkfixtureacmeexample:acme.example/governance/policy-1",
+        "organization_policy_ref": "did:webvh:z6mkfixtureacmeexample:acme.example:governance:policy-1",
         "authorization": {
           "issuer_id": "ak:did_core:webvh:z6mkfixturegovacmeexample",
           "issuer_role": "governance_service",
           "verification_method": "did:webvh:z6mkfixturegovacmeexample:gov.acme.example#gov-signing-key-1",
-          "delegation_ref": "did:webvh:z6mkfixtureacmeexample:acme.example/delegations/governance-service-1",
+          "delegation_ref": "did:webvh:z6mkfixtureacmeexample:acme.example:delegations:governance-service-1",
           "executed_by": {
             "kind": "service",
             "service_id": "ak:did_core:webvh:z6mkfixtureadminacmeexample"
@@ -158,7 +158,7 @@
           "issuer_id": "ak:did_core:webvh:z6mkfixtureaaacmeexample",
           "issuer_role": "account_authority",
           "verification_method": "did:webvh:z6mkfixtureaaacmeexample:aa.acme.example#aa-signing-key-1",
-          "delegation_ref": "did:webvh:z6mkfixtureacmeexample:acme.example/delegations/account-authority-1",
+          "delegation_ref": "did:webvh:z6mkfixtureacmeexample:acme.example:delegations:account-authority-1",
           "signed_at": "2026-05-01T00:00:00.000Z",
           "proof": "signature-base64url-placeholder"
         }
@@ -377,7 +377,7 @@
           "issuer_id": "ak:did_core:webvh:z6mkfixturegovacmeexample",
           "issuer_role": "governance_service",
           "verification_method": "did:webvh:z6mkfixturegovacmeexample:gov.acme.example#gov-signing-key-1",
-          "delegation_ref": "did:webvh:z6mkfixtureacmeexample:acme.example/delegations/badge-only-1",
+          "delegation_ref": "did:webvh:z6mkfixtureacmeexample:acme.example:delegations:badge-only-1",
           "signed_at": "2026-05-01T00:00:00.000Z",
           "proof": "signature-base64url-placeholder"
         }

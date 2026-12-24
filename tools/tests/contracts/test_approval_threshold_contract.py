@@ -33,10 +33,10 @@ class ApprovalThresholdContractTest(unittest.TestCase):
         visit(fixture)
 
     def test_only_executable_thresholds_are_accepted(self):
-        for value in ['majority', 'unanimous', 1, 2, 100]:
+        for value in ['majority', 'unanimous', 1, 2, 8]:
             with self.subTest(value=value):
                 self.assertTrue(self.validator.is_valid(value))
-        for value in ['quorum', 'custom', '', None, True, False, 0, -1, 1.5, {}, []]:
+        for value in ['quorum', 'custom', '', None, True, False, 0, -1, 9, 100, 1.5, {}, []]:
             with self.subTest(value=value):
                 self.assertFalse(self.validator.is_valid(value))
         self.assertEqual(self.threshold['default'], 'unanimous')

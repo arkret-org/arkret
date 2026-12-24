@@ -7,9 +7,7 @@
   "required": [
     "schema",
     "realm_id",
-    "kind",
-    "created_by",
-    "created_at"
+    "kind"
   ],
   "properties": {
     "id": {
@@ -181,60 +179,6 @@
           }
         }
       }
-    },
-    {
-      "oneOf": [
-        {
-          "required": [
-            "title"
-          ],
-          "not": {
-            "required": [
-              "encrypted_metadata"
-            ]
-          }
-        },
-        {
-          "required": [
-            "encrypted_metadata"
-          ],
-          "not": {
-            "anyOf": [
-              {
-                "required": [
-                  "title"
-                ]
-              },
-              {
-                "required": [
-                  "summary"
-                ]
-              },
-              {
-                "required": [
-                  "labels"
-                ]
-              },
-              {
-                "required": [
-                  "avatar_blob_ref"
-                ]
-              }
-            ]
-          },
-          "properties": {
-            "fields": {
-              "type": "object",
-              "propertyNames": {
-                "enum": [
-                  "max_active_strand_count",
-                  "active_strand_count_enforcement"
-                ]
-              }
-            }
-          }
-        }
-      ]
     }
   ],
   "$defs": {
@@ -293,5 +237,152 @@
       "additionalProperties": false
     }
   },
-  "unevaluatedProperties": false
+  "unevaluatedProperties": false,
+  "oneOf": [
+    {
+      "required": [
+        "schema",
+        "realm_id",
+        "kind",
+        "created_by",
+        "created_at"
+      ],
+      "not": {
+        "required": [
+          "state",
+          "state_changed_at",
+          "id"
+        ],
+        "properties": {
+          "state": {
+            "const": "tombstoned"
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "avatar_blob_ref"
+              ]
+            },
+            {
+              "required": [
+                "encrypted_metadata"
+              ]
+            },
+            {
+              "required": [
+                "labels"
+              ]
+            },
+            {
+              "required": [
+                "summary"
+              ]
+            },
+            {
+              "required": [
+                "title"
+              ]
+            }
+          ]
+        },
+        "$comment": "For an ordinary tombstone attribution remains required. Match the object_redaction row at the same cut to enforce the erasure branch and exact preserve membership."
+      },
+      "oneOf": [
+        {
+          "required": [
+            "title"
+          ],
+          "not": {
+            "required": [
+              "encrypted_metadata"
+            ]
+          }
+        },
+        {
+          "required": [
+            "encrypted_metadata"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "title"
+                ]
+              },
+              {
+                "required": [
+                  "summary"
+                ]
+              },
+              {
+                "required": [
+                  "labels"
+                ]
+              },
+              {
+                "required": [
+                  "avatar_blob_ref"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "fields": {
+              "type": "object",
+              "propertyNames": {
+                "enum": [
+                  "max_active_strand_count",
+                  "active_strand_count_enforcement"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "required": [
+        "state",
+        "state_changed_at",
+        "id"
+      ],
+      "properties": {
+        "state": {
+          "const": "tombstoned"
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "avatar_blob_ref"
+            ]
+          },
+          {
+            "required": [
+              "encrypted_metadata"
+            ]
+          },
+          {
+            "required": [
+              "labels"
+            ]
+          },
+          {
+            "required": [
+              "summary"
+            ]
+          },
+          {
+            "required": [
+              "title"
+            ]
+          }
+        ]
+      },
+      "$comment": "For an ordinary tombstone attribution remains required. Match the object_redaction row at the same cut to enforce the erasure branch and exact preserve membership."
+    }
+  ]
 }
