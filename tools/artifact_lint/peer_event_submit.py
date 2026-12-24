@@ -188,6 +188,13 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         _fail(lint, SCHEMA, f"missing canonical definitions: {missing_defs}")
         return
 
+    for kind, field in (("authority_forward", "response_body"),
+                        ("committed_replication", "replication_outcomes"),
+                        ("registered_atomic_unit", "outcome")):
+        reply = defs.get(f"peer_{kind}_response_body", {})
+        if (_required(reply) != {field} or reply.get("additionalProperties") is not False
+                or set(reply.get("properties", {})) != {field}):
+            _fail(lint, SCHEMA, f"{kind} response must be closed and identified by {field}")
     peer = defs["peer_submit_request_body"]
     branch = peer.get("properties", {}).get("submission_kind", {}) if isinstance(peer, dict) else {}
     if branch.get("enum") != ["authority_forward", "committed_replication", "registered_atomic_unit"]:

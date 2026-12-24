@@ -832,7 +832,7 @@
       ]
     },
     "management_review_requirement": {
-      "description": "Semantic invariant: across the union of approver_actor_ids in each operation and effective priority group, at most eight distinct signing principals are allowed and each must use the same full ActorId throughout that group. Validate each threshold separately. Other groups and the default roster are independent. Violations reject ak.policy.set with 422 schema_violation.",
+      "description": "Only complete Account actors are eligible in rule and default rosters. Semantic invariant: across the union of approver_actor_ids in each operation and effective priority group, at most eight distinct signing principals are allowed and each must use the same full ActorId throughout that group. Validate each threshold separately. Other groups and the default roster are independent. Violations reject ak.policy.set with 422 schema_violation.",
       "type": "object",
       "required": [
         "approver_actor_ids",
@@ -845,7 +845,7 @@
           "minItems": 1,
           "uniqueItems": true,
           "items": {
-            "$ref": "./common-ids.schema.json#/$defs/actor_id"
+            "$ref": "./common-ids.schema.json#/$defs/account_actor"
           },
           "maxItems": 8
         },

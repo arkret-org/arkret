@@ -361,3 +361,7 @@ Conformance vectors for the full media binding framework：
 实际效果：SFU / MCU 不能在 MLS transcript 之外单独变更为可解密媒体的一方。任何看起来“切换成功”但未被当前 accepted policy 授权的状态都是 attack，必须 fail closed。
 
 本节首次接触准入向量为 `ak.vector.consent.call_invitation_admission.v1`，执行义务见 webrtc-signaling §3b。
+
+### ICE 配置响应与请求绑定
+
+安装任何 ICE 服务器或 TURN 凭证前，调用方 MUST 逐项核对响应中的 `actor_id`、`endpoint`、`scope_ref`、`call_id` 与发起该请求时冻结的四元组。任一缺失或不等均终局丢弃整份响应，不得将凭证降级复用到同一设备或作用域的其他通话。TURN 用户名不得代替通话绑定。

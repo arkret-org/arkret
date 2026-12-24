@@ -2064,8 +2064,10 @@
       "applies_to": [
         "event_envelope"
       ],
-      "description": "An `ak.call.state` event requested a `recording_transition` or `transcript_transition` not listed in the per-capture controlled state machine (e.g. transitioning out of terminal `ready` / `failed`, `stopped â†’ failed`, or attempting to enter a capturing state without a new `ak.call.recording.start`). The reducer MUST `failed_precondition`. The same code covers both orthogonal capture dimensions. See zh/crypto-media/call-state.md §4.2.",
-      "status": "active"
+      "description": "An `ak.call.state` event requested a `recording_transition` or `transcript_transition` not listed in the per-capture controlled state machine (e.g. transitioning out of terminal `ready` / `failed`, `stopped â†’ failed`, or attempting to enter a capturing state without a new `ak.call.recording.start`). The reducer MUST `failed_precondition`. The same code covers both orthogonal capture dimensions. See zh/crypto-media/call-state.md §4.2. Duplicate Start on the same call and recording id or a stale from state also fails with zero writes. Refresh the capture state and allocate a fresh recording_id for a new segment.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "default_recovery_class": "resync_state_and_rebase"
     },
     {
       "code": "recovery_evidence_unbound",
@@ -2241,8 +2243,10 @@
         "auth_decision",
         "state_resolution"
       ],
-      "description": "The signed Event `scope_ref` does not equal the security scope deterministically resolved from the target or referenced accepted object state. Receiver MUST reject the Event and MUST NOT rewrite or reducer-stamp the signed scope. See zh/models/event-and-patch.md.",
-      "status": "active"
+      "description": "The signed Event `scope_ref` does not equal the security scope deterministically resolved from the target or referenced accepted object state. Receiver MUST reject the Event and MUST NOT rewrite or reducer-stamp the signed scope. See zh/models/event-and-patch.md. No writes. Terminal no_retry for this signed EventId, including forwarding. Resolve the real scope and sign a new Event.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "default_recovery_class": "fail_terminal_no_retry"
     },
     {
       "code": "secret_id_reused_for_different_key",

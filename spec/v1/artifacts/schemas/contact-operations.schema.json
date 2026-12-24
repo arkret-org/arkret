@@ -685,158 +685,28 @@
       "additionalProperties": false,
       "description": "Server-provided exact next operation cursor: same contact_round_id, revision=current lifetime holder direction revision+1 and predecessor_event_id=own exact current operation head. Copy verbatim; do not derive from list summary refs. Accepted rows carry it; pending/terminal rows do not. Normal requester heads are their original requests, without synthetic accepted Events."
     },
-    "contact_operation_response_body": {
-      "oneOf": [
-        {
-          "type": "object",
-          "required": [
-            "status",
-            "operation_kind",
-            "acceptance_receipt_digest"
-          ],
-          "properties": {
-            "status": {
-              "const": "accepted"
-            },
-            "operation_kind": {
-              "const": "request"
-            },
-            "acceptance_receipt_digest": {
-              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "status",
-            "operation_kind",
-            "acceptance_receipt_digest",
-            "head_event_id",
-            "revision"
-          ],
-          "properties": {
-            "status": {
-              "const": "accepted"
-            },
-            "operation_kind": {
-              "const": "response"
-            },
-            "acceptance_receipt_digest": {
-              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-            },
-            "head_event_id": {
-              "$ref": "#/$defs/contact_current_proof/properties/head_event_id"
-            },
-            "revision": {
-              "$ref": "#/$defs/contact_current_proof/properties/revision"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "status",
-            "operation_kind",
-            "acceptance_receipt_digest"
-          ],
-          "properties": {
-            "status": {
-              "const": "accepted"
-            },
-            "operation_kind": {
-              "const": "reject"
-            },
-            "acceptance_receipt_digest": {
-              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "status",
-            "operation_kind",
-            "head_event_id",
-            "revision"
-          ],
-          "properties": {
-            "status": {
-              "const": "accepted"
-            },
-            "operation_kind": {
-              "const": "scope_update"
-            },
-            "head_event_id": {
-              "$ref": "#/$defs/contact_current_proof/properties/head_event_id"
-            },
-            "revision": {
-              "$ref": "#/$defs/contact_current_proof/properties/revision"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "status",
-            "operation_kind",
-            "head_event_id",
-            "revision"
-          ],
-          "properties": {
-            "status": {
-              "const": "accepted"
-            },
-            "operation_kind": {
-              "const": "tombstone"
-            },
-            "head_event_id": {
-              "$ref": "#/$defs/contact_current_proof/properties/head_event_id"
-            },
-            "revision": {
-              "$ref": "#/$defs/contact_current_proof/properties/revision"
-            }
-          },
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "required": [
-            "status",
-            "operation_kind",
-            "reason_code"
-          ],
-          "properties": {
-            "status": {
-              "const": "failed"
-            },
-            "operation_kind": {
-              "enum": [
-                "request",
-                "response",
-                "reject",
-                "scope_update",
-                "tombstone"
-              ]
-            },
-            "reason_code": {
-              "type": "string",
-              "enum": [
-                "contact_idempotency_conflict",
-                "contact_round_conflict",
-                "contact_lineage_conflict",
-                "contact_terminal",
-                "contact_scope_stale"
-              ]
-            }
-          },
-          "additionalProperties": false
-        }
+    "contact_operation_failed_response_body": {
+      "type": "object",
+      "required": [
+        "status",
+        "reason_code"
       ],
+      "properties": {
+        "status": {
+          "const": "failed"
+        },
+        "reason_code": {
+          "type": "string",
+          "enum": [
+            "contact_idempotency_conflict",
+            "contact_round_conflict",
+            "contact_lineage_conflict",
+            "contact_terminal",
+            "contact_scope_stale"
+          ]
+        }
+      },
+      "additionalProperties": false,
       "x-arkret-name-role": "response_body"
     },
     "contact_request_request_body": {
@@ -912,20 +782,25 @@
       ]
     },
     "contact_reject_response_body": {
-      "allOf": [
-        {
-          "$ref": "#/$defs/contact_operation_response_body"
-        },
+      "oneOf": [
         {
           "type": "object",
           "required": [
-            "operation_kind"
+            "status",
+            "acceptance_receipt_digest"
           ],
           "properties": {
-            "operation_kind": {
-              "const": "reject"
+            "status": {
+              "const": "accepted"
+            },
+            "acceptance_receipt_digest": {
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             }
-          }
+          },
+          "additionalProperties": false
+        },
+        {
+          "$ref": "#/$defs/contact_operation_failed_response_body"
         }
       ],
       "x-arkret-name-role": "response_body"
@@ -959,39 +834,57 @@
       "x-arkret-name-role": "request_body"
     },
     "contact_request_response_body": {
-      "allOf": [
-        {
-          "$ref": "#/$defs/contact_operation_response_body"
-        },
+      "oneOf": [
         {
           "type": "object",
           "required": [
-            "operation_kind"
+            "status",
+            "acceptance_receipt_digest"
           ],
           "properties": {
-            "operation_kind": {
-              "const": "request"
+            "status": {
+              "const": "accepted"
+            },
+            "acceptance_receipt_digest": {
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
             }
-          }
+          },
+          "additionalProperties": false
+        },
+        {
+          "$ref": "#/$defs/contact_operation_failed_response_body"
         }
       ],
       "x-arkret-name-role": "response_body"
     },
     "contact_respond_response_body": {
-      "allOf": [
-        {
-          "$ref": "#/$defs/contact_operation_response_body"
-        },
+      "oneOf": [
         {
           "type": "object",
           "required": [
-            "operation_kind"
+            "status",
+            "acceptance_receipt_digest",
+            "head_event_id",
+            "revision"
           ],
           "properties": {
-            "operation_kind": {
-              "const": "response"
+            "status": {
+              "const": "accepted"
+            },
+            "acceptance_receipt_digest": {
+              "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
+            },
+            "head_event_id": {
+              "$ref": "#/$defs/contact_current_proof/properties/head_event_id"
+            },
+            "revision": {
+              "$ref": "#/$defs/contact_current_proof/properties/revision"
             }
-          }
+          },
+          "additionalProperties": false
+        },
+        {
+          "$ref": "#/$defs/contact_operation_failed_response_body"
         }
       ],
       "x-arkret-name-role": "response_body"
@@ -1007,20 +900,29 @@
       ]
     },
     "contact_scope_update_response_body": {
-      "allOf": [
-        {
-          "$ref": "#/$defs/contact_operation_response_body"
-        },
+      "oneOf": [
         {
           "type": "object",
           "required": [
-            "operation_kind"
+            "status",
+            "head_event_id",
+            "revision"
           ],
           "properties": {
-            "operation_kind": {
-              "const": "scope_update"
+            "status": {
+              "const": "accepted"
+            },
+            "head_event_id": {
+              "$ref": "#/$defs/contact_current_proof/properties/head_event_id"
+            },
+            "revision": {
+              "$ref": "#/$defs/contact_current_proof/properties/revision"
             }
-          }
+          },
+          "additionalProperties": false
+        },
+        {
+          "$ref": "#/$defs/contact_operation_failed_response_body"
         }
       ],
       "x-arkret-name-role": "response_body"
@@ -1116,20 +1018,29 @@
       ]
     },
     "contact_tombstone_response_body": {
-      "allOf": [
-        {
-          "$ref": "#/$defs/contact_operation_response_body"
-        },
+      "oneOf": [
         {
           "type": "object",
           "required": [
-            "operation_kind"
+            "status",
+            "head_event_id",
+            "revision"
           ],
           "properties": {
-            "operation_kind": {
-              "const": "tombstone"
+            "status": {
+              "const": "accepted"
+            },
+            "head_event_id": {
+              "$ref": "#/$defs/contact_current_proof/properties/head_event_id"
+            },
+            "revision": {
+              "$ref": "#/$defs/contact_current_proof/properties/revision"
             }
-          }
+          },
+          "additionalProperties": false
+        },
+        {
+          "$ref": "#/$defs/contact_operation_failed_response_body"
         }
       ],
       "x-arkret-name-role": "response_body"

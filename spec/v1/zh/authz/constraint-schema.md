@@ -390,7 +390,7 @@ grant 内的预算失败只关闭该授权路径。issuer 自身会话策略的�
 ```
 ### 7.3 Applet 授权绑定（constraint_subkind=applet_authority）
 
-每份 Agent 或 Applet 管理 Policy 内，所有 `require_review` 规则按操作和有效优先级（缺省 0）分组。同组审批名单并集至多 8 个 principal，每个 principal 只能对应一个完整 ActorId。组间及默认名单独立，详见 [管理治理 §3](./managed-governance.md)。
+每份 Agent 或 Applet 管理 Policy 内，所有 `require_review` 规则按操作和有效优先级（缺省 0）分组。默认和各规则的审批名单元素必须是完整 `account_actor`。同组名单并集至多 8 个 principal，每个 principal 只能对应一个完整 Account ActorId。组间及默认名单独立，详见 [管理治理 §3](./managed-governance.md)。
 
 Applet 管理操作与普通业务提交的协签容量见 §9.2。原子卸载仅消费授权与治理两层，每个卸载项仍至多 16 票。
 
@@ -646,7 +646,7 @@ MUST NOT 被实现成「先对 JSON 求 SHA-256、再签那个摘要」的第二
 的批准。一份 `grant` 支证据若**同时**满足两层各自现行的资格条件，MAY 分别计入两层；
 两层的合并方式仍按 §9.3，各自 quorum 独立判定，MUST NOT 把票数合并成一个阈值。
 
-管理审批逐份 Policy 在实际命中的审核组内唯一解析完整 ActorId，按 `(policy_id, principal)` 去重，重复返回 409 `duplicate_conflict`。不同 Policy 下同一 principal 可分别使用相同或不同 Station 的 Account，必须逐票绑定各自的当前 Commit 和独立 nonce，独立核验具体账号资格。未命中名单不得干扰，反自批按 principal 全局执行。
+管理审批逐份 Policy 在实际命中的审核组内唯一解析完整 Account ActorId，按 `(policy_id, principal)` 去重，重复返回 409 `duplicate_conflict`。不同 Policy 下同一 principal 可分别使用相同或不同 Station 的 Account，必须逐票绑定各自的当前 Commit 和独立 nonce，独立核验具体账号资格。未命中名单不得干扰，反自批按 principal 全局执行。
 
 `management` 支 MUST 命中管理治理 §3 的同一候选及其 Policy 覆盖 Commit，并按该节验证候选、请求人、实际 producer、
 受益主体、批准权、current revisions、期限及终态。管理票 MUST NOT 计入 grant、Realm governance

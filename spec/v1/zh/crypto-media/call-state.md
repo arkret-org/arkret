@@ -351,6 +351,10 @@ refresh；只可在同一实际 stream 比较，无法确认来源则失败关�
 
 - Start 按 capture_kind 精确要求 ak.call.record（录制）或 ak.call.transcribe（转写），不得互代。`ak.call.recording.start` 通过 **required** `capture_kind`(`recording` / `transcript`)区分录制与转写两条平行生命周期(转写见 §5.1)；它选择目标 current state family(`call_recording_state` / `call_transcript_state`)，因此 MUST 显式携带，缺失 MUST `schema_violation`，MUST NOT 由 missing-field default 推断。
 - `payload.recording_media_kind` MUST 显式携带，封闭为 `audio` / `audio_video`；无缺省值，缺失 MUST `schema_violation`。
+发起端构造 API 必须显式接收 `visible_notice` 和 `consent_confirmed` 两个布尔值，不得默认同意。任一非真须在签名前拒绝。线格式缺失或非真一律在 reducer 前以 422 `schema_violation` 零写入拒绝。接纳后将签名覆盖的 retention 原样带入 pending 与最终产物。无已接纳 Start 的媒体令牌或封存上传请求返回 409 `recording_consent_required`。
+
+同一 `(call_id, recording_id)` 重复启动、录制或转写转换的 `from` 不符、非法状态机边均以 409 `failed_precondition` 和 `recording_state_transition_invalid` 零写入拒绝。调用方禁止重发该转换，必须重读当前捕获态。新段使用新的 `recording_id`。
+
 - `payload.visible_notice` MUST 显式为 `true`；客户端 MUST 对所有参会者显示录制中。
 - `payload.capture_metadata` MUST NOT 携带 `recording_start_event_id` 或 `transcript_start_event_id`：本 Event 的 ID 依赖 payload digest，写入自身 ID 会形成无解自引用。`capture_metadata.retention.consent_confirmed` MUST 为 `true`，否则在进入 reducer 前返回 `422 schema_violation`。Event 完成 digest / ID 校验后，reducer 按 `capture_kind` 把完整 accepted Event identity 写入对应 projected artifact current state；该 receiver-derived 字段不属于原 Event preimage。start event 原子写入 capture FSM 与独立 artifact current state，不能先进入捕获态再补交同意事实。
 - 录制或转写 Start 的 `capture_metadata.key_ref` MUST 按 §5.3 冻结同接纳截点的真实 accepted winning MLS state；pending result 复制该 exact 引用。transcript Start 同样冻结该字段，不替代原 consent、capability、当前 Service 或原签门。

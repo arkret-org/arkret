@@ -73,6 +73,22 @@ def producer_artifact_files(artifacts_root: Path) -> list[Path]:
     return files
 
 
+def implementation_references(root: Path, codes: set[str]) -> set[str]:
+    """Collect call sites independently of generated declarations and registries."""
+    used = set()
+    constant = re.compile(r"\bReasonCode\s*::\s*([A-Z][A-Z0-9_]*)\b")
+    for repo in ("arkret-rust-sdk", "coland", "inkson", "garth", "cotest", "coauth"):
+        for folder in ("src", "crates"):
+            for path in (root.parent / repo / folder).rglob("*.rs"):
+                if "generated" in path.parts or "target" in path.parts:
+                    continue
+                used.update(m.lower() for m in constant.findall(_read_text(path)))
+    for folder in ("artifact_lint", "generators", "checks"):
+        for path in (root / "tools" / folder).rglob("*.py"):
+            used.update(codes.intersection(_TOKEN_RE.findall(_read_text(path))))
+    return used & codes
+
+
 def referenced_reason_codes(codes: list[str], files: list[Path]) -> set[str]:
     """Codes that appear as a bare token in at least one of ``files``."""
     targets = set(codes)
@@ -98,6 +114,8 @@ def check_reason_code_producer_paths(
     files = producer_artifact_files(artifacts_root)
     all_codes = [row["code"] for field in ("codes", "reason_codes") for row in code_rows[field]]
     referenced = referenced_reason_codes(all_codes, files)
+    if artifacts_root.resolve() == ARTIFACTS.resolve():
+        referenced.update(implementation_references(artifacts_root.resolve().parents[2], set(all_codes)))
 
     for field in ("codes", "reason_codes"):
         for index, row in enumerate(code_rows[field]):

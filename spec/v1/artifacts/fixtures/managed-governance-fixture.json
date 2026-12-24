@@ -111,6 +111,94 @@
     },
     "created_at": "2026-10-09T00:00:00.000Z"
   },
+  "review_roster_cases": [
+    {
+      "location": "rule",
+      "identities": [
+        "alice"
+      ],
+      "expected": "accept",
+      "case_id": "review_rule_alice"
+    },
+    {
+      "location": "rule",
+      "identities": [
+        "service"
+      ],
+      "expected": "schema_violation",
+      "case_id": "review_rule_service"
+    },
+    {
+      "location": "rule",
+      "identities": [
+        "alice",
+        "service"
+      ],
+      "expected": "schema_violation",
+      "case_id": "review_rule_alice_service"
+    },
+    {
+      "location": "rule",
+      "identities": [
+        "alice",
+        "bot"
+      ],
+      "expected": "schema_violation",
+      "case_id": "review_rule_alice_bot"
+    },
+    {
+      "location": "rule",
+      "identities": [
+        "alice",
+        "ghost"
+      ],
+      "expected": "schema_violation",
+      "case_id": "review_rule_alice_ghost"
+    },
+    {
+      "location": "default",
+      "identities": [
+        "alice"
+      ],
+      "expected": "accept",
+      "case_id": "review_default_alice"
+    },
+    {
+      "location": "default",
+      "identities": [
+        "service"
+      ],
+      "expected": "schema_violation",
+      "case_id": "review_default_service"
+    },
+    {
+      "location": "default",
+      "identities": [
+        "alice",
+        "service"
+      ],
+      "expected": "schema_violation",
+      "case_id": "review_default_alice_service"
+    },
+    {
+      "location": "default",
+      "identities": [
+        "alice",
+        "bot"
+      ],
+      "expected": "schema_violation",
+      "case_id": "review_default_alice_bot"
+    },
+    {
+      "location": "default",
+      "identities": [
+        "alice",
+        "ghost"
+      ],
+      "expected": "schema_violation",
+      "case_id": "review_default_alice_ghost"
+    }
+  ],
   "device_request": {
     "metadata": {
       "actor_id": {

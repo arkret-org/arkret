@@ -1229,6 +1229,10 @@ JCS SHA256；发布方与当前代有效 Device 的授权、策略 CAS 和原有
 
 **恢复发布权限快照。** 仅本账号已认证的人类设备会话或本账号未过期、未撤销且 DPoP `cnf.jkt` 匹配的受限 RecoverySession grant 可调用 `GET /_arkret/self/recovery-policy`。匿名及跨账号分别拒绝 401、403，禁止通过匿名探测暴露因子、公钥或设备世代。存在 `active_policy` 时必须同时返回 `account_id`、`recovery_policy_ref`、`evaluated_at`、`authority_stream_head` 和同一 PCR 切面的 `current_device_generation`。流头检查点必须直接使用标准 `CommitStreamHead` 三元组，`stream_ref` 限该账号的 PCR Realm 流，`stream_position` 和 `commit_id` 对应评估时的最新已提交位置。外层 `evaluated_at` 是切面的唯一时间戳。缺字段或附带任何额外字段均按 `schema_violation` 拒绝。至少一条规则可执行时必须同时给出 `publication_authority_context` 和 `publication_authority_context_digest = "sha256:" + lowercase_hex(SHA-256(JCS(publication_authority_context)))`，否则两者均省略。
 
+受限读不设部分披露模式。无权读取原件者返回 401 或 403，不得披露策略是否存在、摘要或方法。已授权但没有已接纳策略时返回 200 和 `active_policy: null`，省略切面、世代束、原签路径与发布上下文。其余已授权读取均返回 200 和完整原签 `active_policy.policy`，包括 `methods: []` 的显式撤销策略，撤销时省略发布上下文及其摘要。接收方必须逐项比对摘要与原件的 `policy_id`、`account_id`、`policy_revision`、`trust_domain`、`supersedes_id`、`issued_at`、`expires_at`、`methods` 及顶层账号和策略引用。原件缺失、字段冲突或投影不一致按协议校验失败拒绝，禁止签署证明、创建会话或构造交易。
+
+策略原签方法固定为原始发布世代已授权人类设备的 `<principal_did>#<ak:device:...>`。创世后所有变更只允许通过独立的同代 `ak.policy.set` 提交完整原件、`recovery_policy_certificate` 及 self 提交所需 `recovery_policy_approval`，验签及重算投影后与 PCR 提交原子持久化。换代必须原样继承上一代最后有效核心及其摘要，不允许随换代改变策略。跨代验签始终从首次引入该投影的世代追溯原签设备，禁止使用后继世代锚点替代。
+
 当 `active_policy` 非空时，受限读 MUST 在同一 `authority_stream_head` 切面交付 `current_endpoint_auth_bundle` 和 `policy_signer_capability_path`。前者包含从创世至 `current_device_generation` 的完整世代、策略更新及匹配的 `did_webvh_control_proof`，顶层 `capability_certificates` 固定为 `[]`。后者只含策略原签设备的最短历史授权路径，禁止携无关设备或另报裸公钥。`active_policy=null` 时两项均 MUST 缺席。
 
 签署内联证明、提交异步证明或构造恢复交易前，候选端 MUST 先以交接确认的 SCID 和 DID 离线验证上述世代束，包括创世冷根签名、历代 `previous_generation_cert_digest`、`previous_policy_digest` 和每次 `authority_proof`。链尾世代号必须等于 `current_device_generation`，链尾策略与重算的 `active_policy.policy` 核心投影（含 `policy_digest`）必须逐字节相等。已取得的交接世代束必须是同账号历史前缀，已知证书和策略更新不得替换、回退或分叉。再依 [设备生命周期 §8.2.0](../crypto-media/device-lifecycle.md) 核验原签路径，仅用由该链导出的唯一受权公钥在 `ak.identity.recovery_policy.signature.v1` 域验通完整策略原签。任一步失败立即中止。

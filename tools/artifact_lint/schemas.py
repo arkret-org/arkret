@@ -808,8 +808,13 @@ def check_canonical_wire_source_closure(lint: Lint) -> None:
     }
     if contact_refs:
         lint.fail(contact_path, "Contact single-shot writes must not reference retired prepared_event_draft")
-    contact_outcome = contact_defs.get("contact_operation_response_body") if isinstance(contact_defs, dict) else None
-    contact_branches = contact_outcome.get("oneOf", []) if isinstance(contact_outcome, dict) else []
+    contact_branches = []
+    if isinstance(contact_defs, dict):
+        for operation in ("request", "respond", "reject", "scope_update", "tombstone"):
+            outcome = contact_defs.get(f"contact_{operation}_response_body")
+            if isinstance(outcome, dict):
+                contact_branches.extend(outcome.get("oneOf", []))
+        contact_branches.append(contact_defs.get("contact_operation_failed_response_body"))
     prepared_contact_branches = [
         branch
         for branch in contact_branches

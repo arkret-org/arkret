@@ -126,6 +126,24 @@ class ManagedGovernanceTests(unittest.TestCase):
     def validator(self, file, fragment=""):
         return Draft202012Validator({"$ref": "https://arkret.org/v1/schemas/" + file + fragment}, registry=self.registry)
 
+    def test_management_review_requires_complete_accounts_on_create_and_replace(self):
+        validator = self.validator("event-payload.schema.json", "#/$defs/policy_set_state_payload")
+        cases = self.fixture["review_roster_cases"]
+        self.assertEqual(len(cases), 10)
+        for case in cases:
+            policy = copy.deepcopy(self.fixture["policy"])
+            requirement = policy["rules"][1]["review_requirement"]
+            if case["location"] == "default":
+                requirement = copy.deepcopy(requirement)
+                policy.update(default_effect="require_review", default_operations=["join"],
+                              default_review_requirement=requirement)
+            requirement["approver_actor_ids"] = [self.fixture["identities"][name]
+                                                 for name in case["identities"]]
+            for previous in (None, "ak:stream_commit:" + "A" * 44):
+                with self.subTest(case=case, previous=previous):
+                    payload = {"expected_commit_id": previous, "policy_id": policy["id"], "value": policy}
+                    self.assertEqual("accept" if validator.is_valid(payload) else "schema_violation", case["expected"])
+
     def test_acceptance_cases(self):
         rows = self.fixture["acceptance_cases"]
         self.assertEqual(len({row["case_id"] for row in rows}), 16)

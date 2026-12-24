@@ -63,7 +63,7 @@ invoke 按完整 caller 和实际动作／资源匹配；调用人无权时不�
 
 ## 3. 可执行审批与申请生命周期
 
-每个 `management_review_requirement` 的 `approver_actor_ids` 必须包含 1 至 8 个可识别且 principal 互异的 Actor。即使 Account 或 Station 不同，同一签名 principal 也不得重复列入。`min_approver_count` 必须为 1 至名单长度的整数。默认审核与逐规则审核一律适用，违反时 `ak.policy.set` 返回 422 `schema_violation`，零写入。
+每个 `management_review_requirement` 的 `approver_actor_ids` 必须包含 1 至 8 个 `kind=account` 且 principal 互异的完整 Account ActorId，每项必须同时包含 `principal_id` 和 `station_id`。名单禁止列入 Service、Realm Bot 或 Ghost。混入单个非账号、仅出现在未命中规则或默认名单中也违反约束。Service 作为 Applet 请求方、生产者及 `requester` 匹配目标的既有语义不变，不得以相同 DID 的 Account 代替 Service。即使 Account 或 Station 不同，同一签名 principal 也不得重复列入。`min_approver_count` 必须为 1 至名单长度的整数。默认审核与逐规则审核一律适用，违反时 `ak.policy.set` 新建及 CAS 更新均返回 422 `schema_violation`，整笔零写入。已登记账号后来停用、退出或失去显式管理权不改变策略的结构合法性。业务准入复核时拒绝其选票并返回 `capability_denied`，整笔零写入。
 
 对每份管理 Policy，按每条 `require_review` 规则的 `agent_operations` 或 `applet_operations` 中的每个操作和有效优先级（`priority` 缺省为 0）分组。无论目标和资源选择器是否相交，同组所有 `approver_actor_ids` 的并集 MUST 至多包含 8 个不同签名 principal，同一 principal 跨规则 MUST 使用相同的完整 ActorId。不同操作、不同优先级及 `default_review_requirement` 的名单分别计算。SDK、权威新建与 CAS 更新、副本重放均须校验，违反时 `ak.policy.set` 返回 422 `schema_violation`，整笔零写入。求值读到无效策略必须拒绝放行，不得截断、跳过或代签。
 

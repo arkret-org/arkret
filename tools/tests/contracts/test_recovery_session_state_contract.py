@@ -31,6 +31,22 @@ class RecoverySessionStateContractTest(unittest.TestCase):
         schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
         self.state = schema["$defs"]["recovery_session_state"]
 
+    def test_recovery_status_must_disclose_original_and_omit_inactive_cut(self) -> None:
+        from tools.artifact_lint.call_current import ARTIFACTS, schema_validator
+
+        validator = schema_validator(ARTIFACTS / "schemas/recovery-policy.schema.json",
+                                     "#/$defs/recovery_policy_status_view")
+        cases = json.loads((ARTIFACTS / "fixtures/key-backup-fixture.json").read_text("utf-8"))
+        view = next(case["instance"] for case in cases["schema_validation_cases"]
+                    if case["case_id"] == "recovery_status_evidence_anchor")
+        validator.validate(view)
+        del view["active_policy"]["policy"]
+        self.assertFalse(validator.is_valid(view))
+        validator.validate({"active_policy": None})
+        for name in ("evaluated_at", "authority_stream_head", "current_endpoint_auth_bundle",
+                     "policy_signer_capability_path"):
+            self.assertFalse(validator.is_valid({"active_policy": None, name: view[name]}))
+
     def test_authoritative_pcr_snapshot_fields_are_required_and_non_nullable(self) -> None:
         required = set(self.state["required"])
         snapshot_fields = {

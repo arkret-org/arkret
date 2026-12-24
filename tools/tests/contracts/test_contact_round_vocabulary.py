@@ -137,5 +137,95 @@ class ContactRoundVocabularyTest(unittest.TestCase):
         self.assertNotIn("bilateral_continuity_checkpoint_core", self.contact_ops["$defs"])
 
 
+class ContactRouteResponses(unittest.TestCase):
+    """Exercise the closed route branches with full nested wire objects."""
+
+    @classmethod
+    def setUpClass(cls):
+        from jsonschema import Draft202012Validator
+        from referencing import Registry, Resource
+
+        schemas = ARTIFACTS / "schemas"
+        docs = [_load(path) for path in schemas.glob("*.schema.json")]
+        registry = Registry().with_resources(
+            (doc["$id"], Resource.from_contents(doc)) for doc in docs if "$id" in doc
+        )
+        root = _load(schemas / "contact-operations.schema.json")
+        cls.validator = Draft202012Validator(root, registry=registry)
+        fixtures = ARTIFACTS / "fixtures"
+        cls.proof = _load(fixtures / "contact-current-state-fixture.json")["signed_current"]
+        cls.digest = "sha256:" + "a" * 64
+
+    def check_branch(self, name, payload, expected):
+        definition = self.validator.schema["$defs"][name]
+        branches = definition["oneOf"]
+        actual = [i for i, branch in enumerate(branches)
+                  if self.validator.evolve(schema=branch).is_valid(payload)]
+        self.assertEqual(actual, [] if expected is None else [expected], (name, payload))
+
+    def test_contact_route_minimal_and_mixed(self):
+        receipt = {"acceptance_receipt_digest": self.digest}
+        head = {"head_event_id": self.proof["head_event_id"], "revision": 1}
+        failed = {"status": "failed", "reason_code": "contact_round_conflict"}
+        for route, fields in (
+            ("request", receipt), ("respond", head | receipt), ("reject", receipt),
+            ("scope_update", head), ("tombstone", head),
+        ):
+            name = f"contact_{route}_response_body"
+            accepted = {"status": "accepted", **fields}
+            self.check_branch(name, accepted, 0)
+            self.check_branch(name, failed, 1)
+            self.check_branch(name, failed | fields, None)
+            self.check_branch(name, accepted | {"reason_code": failed["reason_code"]}, None)
+            for payload in [accepted, failed]:
+                self.check_branch(name, payload | {"operation_kind": route}, None)
+            for key in fields:
+                self.check_branch(name, {k: v for k, v in accepted.items() if k != key}, None)
+            for key, value in (head | receipt).items():
+                if key not in fields:
+                    self.check_branch(name, accepted | {key: value}, None)
+
+    def test_contact_route_peer_proof_matrix(self):
+        name = "peer_contact_submit_response_body"
+        proof = self.proof
+        base = {
+            "request_digest": self.digest, "issuer_id": proof["issuer_id"],
+            "received_at": proof["issued_at"], "signature": proof["signature"],
+            "recipient_id": proof["peer"]["account_id"]["station_id"],
+        }
+        for status in ("accepted", "duplicate", "deferred"):
+            mirror = dict(base, signed_event_id=proof["head_event_id"], outcome=status)
+            for kind in ("request", "response", "reject", "scope_update", "tombstone"):
+                event = dict(operation_kind=kind, status=status, mirror_receipt=mirror)
+                required = status != "deferred" and kind in ("scope_update", "tombstone")
+                forbidden = status == "deferred" or kind == "reject"
+                self.check_branch(name, event, None if required else 0)
+                self.check_branch(name, dict(event, current_proof=proof), None if forbidden else 0)
+                self.check_branch(name, dict(event, request_kind="current_refresh"), None)
+                self.check_branch(name, dict(event, retry_after_ms=0), 0 if status == "deferred" else None)
+
+        fixtures = ARTIFACTS / "fixtures"
+        events = _load(fixtures / "event-acceptance-fixture.json")["event_cases"]
+        request = next(case["input"] for case in events if case["case_id"] == "contact_requested")
+        receipts = _load(fixtures / "contact-round-kat.json")["producer_signer_kat"]["cases"]
+        receipt = next(case["signed_object"] for case in receipts if case["name"] == "request_0")
+        material = {
+            "head_operation": dict(kind="request", signed_event=request, request_receipt=receipt),
+            "scope_grants": [], "historical_intervals": [], "current_proof": proof,
+        }
+        control = dict(base, request_kind="current_refresh")
+        refresh = dict(operation_kind="current_refresh", status="accepted", material=material,
+                       control_receipt=dict(control, outcome="accepted", control_material_digest=self.digest))
+        deferred = dict(operation_kind="control_deferred", status="deferred", request_kind="current_refresh",
+                        control_receipt=dict(control, outcome="deferred"))
+        self.check_branch(name, refresh, 1)
+        self.check_branch(name, deferred, 2)
+        self.check_branch(name, dict(deferred, material=material), None)
+        self.check_branch(name, dict(refresh, request_kind="current_refresh"), None)
+        for payload in (refresh, deferred):
+            self.check_branch(name, dict(payload, current_proof=proof), None)
+            self.check_branch(name, dict(payload, mirror_receipt=mirror), None)
+
+
 if __name__ == "__main__":  # pragma: no cover
     unittest.main()

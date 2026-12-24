@@ -82,7 +82,7 @@
       "properties": {
         "verification_method": {
           "$ref": "#/$defs/did_url",
-          "description": "DID URL identifying the authorized issuer: founding device after genesis; current-generation accepted device for later updates; identity root for re-anchor; or a coordinator satisfying the superseded policy quorum. Receivers resolve this semantic authority from accepted principal-control state, not from arbitrary DID Document membership."
+          "description": "The authorized human device in the generation that originally published this policy, exactly <principal_did>#<ak:device:...>. Generation transitions do not re-sign the inherited policy."
         },
         "signature_algorithm": {
           "type": "string",
@@ -264,7 +264,7 @@
     },
     "recovery_policy_summary": {
       "type": "object",
-      "description": "Read-model summary of the currently accepted recovery policy. `policy` carries the original ak.schema.recovery_policy.v1 object when the service can disclose it to the caller.",
+      "description": "Complete disclosure of the accepted signed recovery policy. Summary fields MUST equal the corresponding original fields. No partial disclosure is permitted.",
       "required": [
         "policy_id",
         "account_id",
@@ -272,6 +272,7 @@
         "acceptance_basis_commit_id",
         "trust_domain",
         "issued_at",
+        "policy",
         "methods"
       ],
       "properties": {
@@ -311,7 +312,7 @@
         },
         "policy": {
           "$ref": "#",
-          "description": "Full accepted ak.schema.recovery_policy.v1 object. Omitted only when the caller is authorized to learn that a policy exists but not to receive the accepted method entries."
+          "description": "Full signed ak.schema.recovery_policy.v1 original, including explicit revocation (methods=[])."
         },
         "methods": {
           "type": "array",
@@ -392,7 +393,7 @@
           "items": {
             "$ref": "./endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_certificate"
           },
-          "description": "Minimal human device delegation path at policy.issued_at from the publishing generation anchor to the original policy signer. Empty for the anchor or an authorized generation-transition WebVH root."
+          "description": "Minimal historical path at policy.issued_at from the anchor of the earliest generation introducing the exact projection to the original human device signer. Empty only for that anchor. Later generations inherit the projection unchanged."
         },
         "publication_authority_context": {
           "$ref": "./recovery-session.schema.json#/$defs/publication_authority_context"
@@ -433,6 +434,16 @@
                 {
                   "required": [
                     "recovery_policy_ref"
+                  ]
+                },
+                {
+                  "required": [
+                    "evaluated_at"
+                  ]
+                },
+                {
+                  "required": [
+                    "authority_stream_head"
                   ]
                 },
                 {

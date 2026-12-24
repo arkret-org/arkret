@@ -84,7 +84,7 @@ class CanonicalWireSourceLintTest(unittest.TestCase):
 
     def test_contact_draft_kind_specialization_fails(self) -> None:
         def mutate(schema) -> None:
-            branch = schema["$defs"]["contact_operation_response_body"]["oneOf"][0]
+            branch = schema["$defs"]["contact_request_response_body"]["oneOf"][0]
             branch["properties"]["event_draft"] = {
                 "allOf": [
                     {"$ref": "./principal-operations.schema.json#/$defs/prepared_event_draft"},

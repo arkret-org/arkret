@@ -1021,6 +1021,20 @@
       }
     },
     {
+      "case_id": "recovery_status_evidence_missing_policy",
+      "name": "recovery_status_evidence_missing_policy",
+      "schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_status_view",
+      "expect_valid": false,
+      "first_expected_error": "contains:$.active_policy:",
+      "instance_from": "recovery_status_evidence_anchor",
+      "mutations": [
+        {
+          "op": "remove",
+          "path": "/active_policy/policy"
+        }
+      ]
+    },
+    {
       "case_id": "recovery_status_evidence_missing_current_endpoint_auth_bundle",
       "name": "recovery_status_evidence_missing_current_endpoint_auth_bundle",
       "schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_status_view",

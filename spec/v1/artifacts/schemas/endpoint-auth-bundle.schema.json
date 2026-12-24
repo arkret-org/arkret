@@ -440,7 +440,8 @@
           "uniqueItems": true
         },
         "initial_recovery_policy": {
-          "$ref": "#/$defs/recovery_policy_core"
+          "$ref": "#/$defs/recovery_policy_core",
+          "description": "Generation one binds the founding signed policy at revision 1. Every successor MUST inherit the exact final policy core of the immediately preceding generation. previous_policy_digest is SHA-256(JCS(that core)). Only an independent ak.policy.set may change it."
         },
         "previous_generation_cert_digest": {
           "oneOf": [

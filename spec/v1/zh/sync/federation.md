@@ -396,3 +396,9 @@ Realm Device 业务复制沿相同 Commit digest 检查，原 fact 必须是 rea
 ### 通话失权离会的复制
 
 对治理站原生签署的孤立 roster leave，副本和离线独立验证者按接纳时任期核验 call_service 历史原签、Commit 绑定、无 media_assignment_ref、原名册修订及精确端点。禁止将该分支用于 join 或组合写。失权材料只在治理站留存，副本不得据此索取私人证据。普通客户端继续按已绑定本站的可信结果消费，不新增独立审计职责。
+
+### 跨站提交响应与终局拒绝
+
+`ak.peer.events.command.submit.v1` 请求保留原签绑定的 `submission_kind`。响应禁止该键。发送端须按请求类型核对唯一的响应分支，`authority_forward`、`committed_replication`、`registered_atomic_unit` 分别要求 `response_body`、`replication_outcomes`、`outcome`。缺失、混合或错配均不得确认成功。
+
+本域 Event 提交与跨站转发中，原签 `scope_ref` 与目标权威作用域不符时返回 `failed_precondition` 和 `scope_ref_mismatch`，零写入。该 EventId 终局 `no_retry`，发件箱必须停止重投。业务仍需执行时须读取目标的真实作用域并构造、重签新 Event。录制状态转换的 `recording_state_transition_invalid` 同样不得重投，须按[捕获状态机](../crypto-media/call-state.md)重新读取当前状态。

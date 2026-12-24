@@ -64,6 +64,21 @@ class ReasonCodeProducerLintTest(unittest.TestCase):
         source = (ROOT / "tools/artifact_lint/runner.py").read_text(encoding="utf-8")
         self.assertIn("check_reason_code_producer_paths(lint)", source)
 
+    def test_cross_repo_reason_code_use_excludes_generated_declarations(self):
+        from tools.artifact_lint.reason_code_producers import implementation_references
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "arkret"
+            for name, content in (
+                ("arkret/tools/checks/event.py", 'reject("scope_ref_mismatch")'),
+                ("arkret-rust-sdk/crates/a/src/generated/decl.rs", 'ReasonCode::UNUSED'),
+                ("coland/crates/domain/src/call.rs", 'arkret_wire::ReasonCode::RECORDING_STATE_TRANSITION_INVALID'),
+            ):
+                path = root.parent / name
+                path.parent.mkdir(parents=True)
+                path.write_text(content, encoding="utf-8")
+            live = {"recording_state_transition_invalid", "scope_ref_mismatch"}
+            self.assertEqual(implementation_references(root, live | {"unused"}), live)
+
     def test_referenced_code_passes(self) -> None:
         errors = run(registry_with(active("bound_code")), REFERENCING_SCHEMA)
         self.assertEqual(errors, [])
