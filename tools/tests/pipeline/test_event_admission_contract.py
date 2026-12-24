@@ -237,7 +237,7 @@ class EventAdmissionContractTest(unittest.TestCase):
     def test_complete_event_fixture_matrix(self):
         instances = {}
         tested = 0
-        for case in read("fixtures/event-kind-payload-coverage-fixture.json")["schema_validation_cases"]:
+        for case in read("fixtures/event-payload-validation-fixture.json")["schema_validation_cases"]:
             instance = copy.deepcopy(case.get("instance"))
             if instance is None and case.get("instance_from") in instances:
                 instance = copy.deepcopy(instances[case["instance_from"]])

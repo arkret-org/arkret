@@ -29,8 +29,6 @@ updated: 2026-05-25
   - 一致性测试向量（encoding、crypto signature、Event Envelope 负向、authority-commit/authority-ordered projection、capability、sync、privacy/security、federation、MIMI 等）。
 - `artifacts/deployment-probes.json`
   - 部署层机器探针，覆盖 TLS 握手、运维 posture 等不属于 object-model conformance vector 的可验收要求。
-- `artifacts/reports/*`
-  - **协议契约派生报告**（如 `operation-schema-index.json`、`fixture-digests.json`，保留实际 `generated_from` / `generated_by`，是从 `contract-registry.json` 等契约真源派生的生成视图）。不作为协议规范来源，随契约真源由 pipeline 重生成。
 
 ### 1.2 生成视图（Generated）
 

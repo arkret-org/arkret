@@ -1267,8 +1267,7 @@
         }
       },
       "expected": {
-        "reject_before_decrypt": true,
-        "reason": "keypackage_welcome_envelope_mismatch"
+        "reject_before_decrypt": true
       },
       "assertions": [
         "the closed MlsWelcomeDelivery carries one typed keypackage_claim_id, producer proof and exact ciphertext; it is not an Event payload",
@@ -1440,7 +1439,6 @@
       ],
       "expected": {
         "reject_before_decrypt": true,
-        "reason": "keypackage_welcome_envelope_mismatch",
         "accepted_winning_add_commit_required": true,
         "all_five_bindings_resolved_against_one_claim_record": true,
         "unverified_local_cache_accepted_as_proof": false,

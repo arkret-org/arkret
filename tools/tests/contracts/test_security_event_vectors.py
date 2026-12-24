@@ -41,10 +41,8 @@ def apply(event, public, position, accepted, cut=None):
     authorize(event, public.public_bytes_raw().hex(), branch, snapshots()[event["kind"]] if cut is None else cut)
     payload = event["payload"]
     if event["kind"] == "ak.mls.commit":
-        before, after = int(payload["previous_epoch"]), int(payload["next_epoch"])
-        for field in ("base_group_state_event_id", "previous_epoch", "next_epoch"):
-            if payload[field] != payload["governance_binding"][field]:
-                raise ValueError("MLS binding")
+        binding = payload["governance_binding"]
+        before, after = int(binding["previous_epoch"]), int(binding["next_epoch"])
     elif event["kind"] == "ak.device.authorize":
         before, after = 0, payload["authorized_device_generation"]
         if payload["authorization_binding_kind"] != "registration_anchor":

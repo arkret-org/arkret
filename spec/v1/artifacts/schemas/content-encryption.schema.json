@@ -332,22 +332,12 @@
       "type": "object",
       "required": [
         "replacement",
-        "authorization_event_id",
-        "base_group_state_event_id",
         "expected_epoch",
         "inventory_digest"
       ],
       "properties": {
         "replacement": {
           "$ref": "#/$defs/endpoint"
-        },
-        "authorization_event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id",
-          "x-arkret-preimage-commitment": "fixed_event"
-        },
-        "base_group_state_event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id",
-          "x-arkret-preimage-commitment": "fixed_event"
         },
         "expected_epoch": {
           "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
@@ -570,22 +560,13 @@
     "recovery_inventory": {
       "type": "object",
       "required": [
-        "actor_id",
         "replacement",
-        "authorization_event_id",
         "pcr_cut",
         "entries"
       ],
       "properties": {
-        "actor_id": {
-          "$ref": "./common-ids.schema.json#/$defs/actor_id"
-        },
         "replacement": {
           "$ref": "#/$defs/endpoint"
-        },
-        "authorization_event_id": {
-          "$ref": "./common-ids.schema.json#/$defs/event_id",
-          "x-arkret-preimage-commitment": "fixed_event"
         },
         "pcr_cut": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
@@ -730,7 +711,8 @@
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "signature": {
-          "$ref": "./keypackage-operations.schema.json#/$defs/signature"
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
         }
       },
       "additionalProperties": false
@@ -837,7 +819,8 @@
           "$ref": "./time.schema.json#/$defs/timestamp"
         },
         "signature": {
-          "$ref": "./keypackage-operations.schema.json#/$defs/signature"
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
         }
       },
       "additionalProperties": false,
@@ -1144,15 +1127,13 @@
         "verification_method": {
           "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
-        "remaining_old_leaf_count": {
-          "const": 0
-        },
         "terminal_source_digest": {
           "type": "string",
           "pattern": "^sha256:[0-9a-f]{64}$"
         },
         "signature": {
-          "$ref": "./keypackage-operations.schema.json#/$defs/signature"
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
         }
       },
       "additionalProperties": false,
@@ -1169,9 +1150,6 @@
             ]
           },
           "then": {
-            "required": [
-              "remaining_old_leaf_count"
-            ],
             "not": {
               "required": [
                 "terminal_source_digest"
@@ -1181,12 +1159,7 @@
           "else": {
             "required": [
               "terminal_source_digest"
-            ],
-            "not": {
-              "required": [
-                "remaining_old_leaf_count"
-              ]
-            }
+            ]
           }
         }
       ],
@@ -1357,7 +1330,8 @@
           "$ref": "./common-ids.schema.json#/$defs/did_url"
         },
         "signature": {
-          "$ref": "./keypackage-operations.schema.json#/$defs/signature"
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{85}[AQgw]$"
         }
       },
       "additionalProperties": false,

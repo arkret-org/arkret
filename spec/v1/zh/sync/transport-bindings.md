@@ -133,7 +133,7 @@ HTTP/JSON 是默认 profile：
 - 核心 HTTP 流 MUST 使用 OpenAPI 登记的 `application/x-ndjson`。可选 WebSocket 的通道及帧使用 [WebSocket 绑定](./websocket-binding.md)定义；信号载荷遵循[信号 Schema](../../artifacts/schemas/signal-envelope.schema.json)。
 - 错误使用统一 JSON error object，并映射到 HTTP status。
 
-HTTP binding 的 canonical 路径和请求/响应 shape SHOULD 遵循 `service-http-binding.md`、OpenAPI 以及生成的 `artifacts/reports/operation-schema-index.json`；`service-api-schema.mdx` 只提供 operation 分组与治理说明视图。实现不得把未注册路径宣称为 Arkret canonical binding，不得在 `/_arkret` namespace 中表达版本，也不得包含 `/v1/`、`/api/v1`、`/arkret/v1` 等版本 path 段。v1 core conformance 测试始终以 canonical HTTP/JSON path 与字段为基准。
+HTTP binding 的 canonical 路径和请求/响应 shape SHOULD 遵循 `service-http-binding.md`、OpenAPI ；`service-api-schema.mdx` 只提供 operation 分组与治理说明视图。实现不得把未注册路径宣称为 Arkret canonical binding，不得在 `/_arkret` namespace 中表达版本，也不得包含 `/v1/`、`/api/v1`、`/arkret/v1` 等版本 path 段。v1 core conformance 测试始终以 canonical HTTP/JSON path 与字段为基准。
 
 ## 6. Non-HTTP Binding Extensions
 

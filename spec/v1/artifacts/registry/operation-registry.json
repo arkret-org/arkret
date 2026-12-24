@@ -2442,16 +2442,6 @@
           },
           "503": {
             "openapi_reference": "#/components/responses/TemporarilyUnavailable"
-          },
-          "422": {
-            "description": "Required high-assurance key transparency proof is missing.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "openapi_reference": "#/components/schemas/Problem"
-                }
-              }
-            }
           }
         }
       }
@@ -4582,16 +4572,6 @@
                 "operation_schema": "response"
               }
             }
-          },
-          "422": {
-            "description": "Required high-assurance key transparency proof is missing.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "openapi_reference": "#/components/schemas/Problem"
-                }
-              }
-            }
           }
         }
       }
@@ -5859,16 +5839,6 @@
           },
           "404": {
             "openapi_reference": "#/components/responses/NotFound"
-          },
-          "422": {
-            "description": "Required high-assurance key transparency proof is missing.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "openapi_reference": "#/components/schemas/Problem"
-                }
-              }
-            }
           }
         }
       },
@@ -10429,16 +10399,6 @@
           "content": {
             "application/json": {
               "operation_schema": "request"
-            }
-          },
-          "422": {
-            "description": "Required high-assurance key transparency proof is missing.",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "openapi_reference": "#/components/schemas/Problem"
-                }
-              }
             }
           }
         }

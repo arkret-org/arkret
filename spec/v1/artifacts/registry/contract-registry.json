@@ -1008,7 +1008,7 @@
       "ak.mls.commit": {
         "match": "revision_advanced",
         "fields": [
-          "covered_key_access_revision"
+          "governance_binding.key_access_revision"
         ]
       },
       "ak.mls.genesis": {
@@ -3298,11 +3298,11 @@
                   },
                   {
                     "name": "epoch",
-                    "field": "payload.next_epoch"
+                    "field": "payload.governance_binding.next_epoch"
                   },
                   {
                     "name": "covered_key_access_revision",
-                    "field": "payload.covered_key_access_revision"
+                    "field": "payload.governance_binding.key_access_revision"
                   },
                   {
                     "name": "public_tree_ref",
@@ -8778,7 +8778,7 @@
               "direction": "response",
               "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_query_response_body",
               "json_pointers": [
-                "/$defs/verified_device_projection/properties/device_status"
+                "/$defs/keys_query_response_body/properties/device_keys"
               ],
               "authorization_policy_id": "ak.pcr_exposure_policy.relationship_or_shared_context.v1",
               "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.single_valued_failure.v1"
@@ -9585,7 +9585,7 @@
         "Every active Event.kind in event-kind-registry.json MUST appear in exactly one layer array.",
         "Kernel MUST NOT depend on a Collaboration Base or Extension schema, fixed reducer semantics, operation, or fixture.",
         "Collaboration Base MAY depend on Kernel and MUST NOT depend on an Extension.",
-        "An Extension MAY depend on Kernel and Collaboration Base and MUST declare its closure through an Extension Manifest.",
+        "An Extension MAY depend on Kernel and Collaboration Base and MUST declare its closure through the registered schemas, operations and conformance profiles.",
         "A layer reassignment is a conformance-packaging change and requires updating dependent profiles, manifests, and vectors in the same change."
       ]
     }
@@ -10351,17 +10351,6 @@
         "description": "Closed authenticated request/outcome carrier for one exact Relation primary-domain or moderation-target current state at a governing-Station durable cut."
       },
       {
-        "schema_id": "ak.schema.extension_manifest.v1",
-        "file": "schemas/extension-manifest.schema.json",
-        "status": "active",
-        "description": "Declarative extension loading and conformance manifest.",
-        "consumer_binding": {
-          "kind": "standalone_schema_alias",
-          "selector": "offline_package_manifest: extension loader manifest_id",
-          "normative_ref": "zh/conformance/schema-registry.md"
-        }
-      },
-      {
         "schema_id": "ak.schema.file_transfer.v1",
         "file": "schemas/file-transfer.schema.json",
         "status": "active",
@@ -10532,17 +10521,6 @@
         "file": "schemas/key-backup-unlock-proof.schema.json",
         "status": "active",
         "description": "Proof binding a key-backup read/decrypt action to one recovery session, requesting device, backup object, selected series, ciphertext digest, and accepted proof transcript."
-      },
-      {
-        "schema_id": "ak.schema.key_transparency.v1",
-        "file": "schemas/key-transparency.schema.json",
-        "status": "active",
-        "description": "Canonical log head, inclusion proof, consistency proof and witness evidence for ak.profile.key_transparency.v1 and high-security log-backed identity checks.",
-        "consumer_binding": {
-          "kind": "standalone_schema_alias",
-          "selector": "ak.profile.key_transparency.v1 evidence",
-          "normative_ref": "zh/identity/identity-did.md"
-        }
       },
       {
         "schema_id": "ak.schema.keypackage_operations.v1",
@@ -10795,17 +10773,6 @@
         "file": "schemas/principal-registration-anchor.schema.json",
         "status": "active",
         "description": "Closed adapter-discriminated registration anchor consumed identically by human registration and PCR genesis."
-      },
-      {
-        "schema_id": "ak.schema.private_profile_fields.v1",
-        "file": "schemas/private-profile-fields.schema.json",
-        "status": "active",
-        "description": "Closed decrypted plaintext shape for ak.profile.private_fields.",
-        "consumer_binding": {
-          "kind": "account_data_plaintext",
-          "selector": "ak.profile.private_fields",
-          "normative_ref": "zh/discovery/profiles-presence.md#231-私有-profile-字段"
-        }
       },
       {
         "schema_id": "ak.schema.public_key.v1",
@@ -11218,17 +11185,6 @@
         "description": "Closed native recovery-scope retirement contract; see content-history.md section 10.1."
       },
       {
-        "schema_id": "ak.schema.sdk_conformance_claim.v1",
-        "file": "schemas/sdk-conformance-claim.schema.json",
-        "status": "active",
-        "description": "Machine-verifiable SDK release claim against the canonical sdk_conformance_contract.",
-        "consumer_binding": {
-          "kind": "standalone_schema_alias",
-          "selector": "published SDK conformance claim artifact",
-          "normative_ref": "zh/conformance/conformance-profiles.md"
-        }
-      },
-      {
         "schema_id": "ak.schema.search_service.v1",
         "file": "schemas/search-service.schema.json",
         "status": "active",
@@ -11387,18 +11343,6 @@
       {
         "schema_id": "ak.schema.space.v1",
         "file": "schemas/space.schema.json"
-      },
-      {
-        "schema_id": "ak.schema.sticker_collection.v1",
-        "file": "schemas/account-preferences.schema.json",
-        "fragment": "#/$defs/sticker_collection",
-        "status": "active",
-        "description": "Holder-side encrypted Account Data plaintext for ak.collections.stickers.",
-        "consumer_binding": {
-          "kind": "account_data_plaintext",
-          "selector": "ak.collections.stickers",
-          "normative_ref": "zh/discovery/client-preferences.md"
-        }
       },
       {
         "schema_id": "ak.schema.strand.v1",
@@ -20598,16 +20542,6 @@
             },
             "503": {
               "openapi_reference": "#/components/responses/TemporarilyUnavailable"
-            },
-            "422": {
-              "description": "Required high-assurance key transparency proof is missing.",
-              "content": {
-                "application/problem+json": {
-                  "schema": {
-                    "openapi_reference": "#/components/schemas/Problem"
-                  }
-                }
-              }
             }
           }
         }
@@ -22694,16 +22628,6 @@
                   "operation_schema": "response"
                 }
               }
-            },
-            "422": {
-              "description": "Required high-assurance key transparency proof is missing.",
-              "content": {
-                "application/problem+json": {
-                  "schema": {
-                    "openapi_reference": "#/components/schemas/Problem"
-                  }
-                }
-              }
             }
           }
         }
@@ -23971,16 +23895,6 @@
             },
             "404": {
               "openapi_reference": "#/components/responses/NotFound"
-            },
-            "422": {
-              "description": "Required high-assurance key transparency proof is missing.",
-              "content": {
-                "application/problem+json": {
-                  "schema": {
-                    "openapi_reference": "#/components/schemas/Problem"
-                  }
-                }
-              }
             }
           }
         },
@@ -28474,16 +28388,6 @@
               "application/json": {
                 "operation_schema": "request"
               }
-            },
-            "422": {
-              "description": "Required high-assurance key transparency proof is missing.",
-              "content": {
-                "application/problem+json": {
-                  "schema": {
-                    "openapi_reference": "#/components/schemas/Problem"
-                  }
-                }
-              }
             }
           }
         }
@@ -32566,7 +32470,6 @@
     "agent_authority_evidence_contract": {
       "state_fields": [
         "authority_id",
-        "agent_id",
         "source_commit_id",
         "pcr_genesis_event",
         "key_authorization_event",
@@ -32586,7 +32489,6 @@
       "runtime_enrollment_package_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_enrollment_package",
       "runtime_target_config_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_target_config",
       "runtime_connection_config_schema_ref": "schemas/agent-operations.schema.json#/$defs/agent_runtime_connection_config",
-      "compact_cache_miss": "dependency_missing",
       "known_digest_request": false,
       "extra_fetch_endpoint": false,
       "participation_in_state": false,
@@ -32601,22 +32503,7 @@
         "consumer_verifies_hidden_record": false,
         "new_status_event_or_checkpoint": false,
         "successor_active_uses_default": false,
-        "exact_replay": "original_saved_gate_bytes_before_current_rejudgment",
-        "basis_digest_preimage": {
-          "canonicalization": "jcs",
-          "digest_suite": "sha256",
-          "domain_prefix": false,
-          "fields": {
-            "principal_id": "gate.principal_id",
-            "accepted_id": "gate.authority_id",
-            "status": "gate.status",
-            "basis": "gate.basis"
-          },
-          "accepted_id_source": "original_internal_request_agent_authority_id_equal_owning_aa_station",
-          "accepted_id_is_wire_member": false,
-          "consumer_recompute_exact_eq": true,
-          "consumer_record_fetch": false
-        }
+        "exact_replay": "original_saved_gate_bytes_before_current_rejudgment"
       }
     },
     "agent_participation_runtime_contract": {

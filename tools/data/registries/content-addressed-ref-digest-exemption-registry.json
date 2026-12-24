@@ -16,21 +16,6 @@
   },
   "exemptions": [
     {
-      "exemption_id": "ak.exemption.sibling_digest.agent_authority_evidence_key_authorization_public_key_digest.v1",
-      "status": "active",
-      "kind": "distinct_preimage",
-      "subject": {
-        "schema_file": "schemas/agent-authority-evidence.schema.json",
-        "json_path": "$.$defs.agent_key_authorization.properties",
-        "digest_field": "public_key_digest",
-        "content_addressed_refs": [
-          "accepted_commit_id"
-        ]
-      },
-      "preimage": "SHA-256 of the decoded 32 raw Ed25519 public-key octets, so a verifier can index and compare the runtime key without parsing any DTO, JWK, multibase or hex spelling; accepted_commit_id addresses the StreamCommit that made the authorization effective, a different object",
-      "spec_anchor": "spec/v1/zh/identity/key-management.md"
-    },
-    {
       "exemption_id": "ak.exemption.sibling_digest.keypackage_claim_attestation_keypackage_ref.v1",
       "status": "active",
       "kind": "distinct_preimage",

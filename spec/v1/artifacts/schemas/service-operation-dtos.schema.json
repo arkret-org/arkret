@@ -185,10 +185,6 @@
         "expires_at": {
           "$ref": "./time.schema.json#/$defs/timestamp",
           "description": "Server-determined expiry; SHOULD be earlier than `now() + max_age_ms`."
-        },
-        "purpose": {
-          "type": "string",
-          "description": "Echo of the issued `purpose`."
         }
       },
       "additionalProperties": false,
@@ -3143,10 +3139,6 @@
         "agent_session_refresh_proof"
       ],
       "properties": {
-        "audience_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id",
-          "description": "If present, MUST equal the predecessor grant audience."
-        },
         "principal_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },

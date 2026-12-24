@@ -54,7 +54,7 @@ account data 默认是 holder-private 加密数据，Station sync surface 只存
 
 用户可以给加入的 Realm 打上私有标签（例如“收藏”、“低优先级”、“公司项目”）。
 
-已索引的加密偏好按 [Account Data](../models/account-data.md) 的键登记选择解密值。标签映射 `tag_map` 与贴图映射 `images` 各在其值中必填，贴图项须有 `blob_ref` 和 `media_type`。回执覆盖项可缺省。
+已索引的加密偏好按 [Account Data](../models/account-data.md) 的键登记选择解密值。标签映射 `tag_map` 在其值中必填。回执覆盖项可缺省。
 
 **Key:** `ak.tags.realm.<realm_id>`
 
@@ -106,22 +106,6 @@ Notification projection 的 `dismissed` / `archived` 跨设备状态使用
 [`../conformance/conformance-vectors.md` §5.11](../conformance/conformance-vectors.md) 的
 `ak.vector.account_data.notification_inbox_binding.v1`。
 
-### 3.3 自定义 Emoji 与 Sticker (Custom Emojis)
-
-用户个人收藏的表情包或贴纸集。
-
-**Key:** `ak.collections.stickers`
-
-```json fragment
-{
-  "images": {
-    "party_parrot": {
-      "blob_ref": "ak:blob:sha256:abcd...",
-      "media_type": "image/gif"
-    }
-  }
-}
-```
 ### 3.4 客户端 UI 偏好 (UI State)
 
 保存侧栏折叠状态、最近访问的 Realm、界面语言等偏好，以便在新设备登录时恢复。

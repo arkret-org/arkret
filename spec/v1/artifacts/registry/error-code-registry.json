@@ -672,7 +672,7 @@
       "status": "active"
     },
     {
-      "code": "consent_revoked",
+      "code": "consent_revoke",
       "applies_to": [
         "auth_decision"
       ],
@@ -834,14 +834,6 @@
         "service_call"
       ],
       "description": "A backend media SDK supplied an SFrame / frame encryption key from a source other than the Arkret MLS exporter (label `ak.rtc-frame-key-v1`). Clients MUST reject and refuse to publish / subscribe media. Closes the attack where backend cloud key escrow could intercept ostensibly-E2EE media. See zh/crypto-media/media-service-binding.md §8.1.",
-      "status": "active"
-    },
-    {
-      "code": "e2ee_required",
-      "applies_to": [
-        "realtime_signaling"
-      ],
-      "description": "The Realm requires end-to-end encryption and the selected media path cannot provide it.",
       "status": "active"
     },
     {
@@ -1209,15 +1201,6 @@
         "keypackage_lifecycle"
       ],
       "description": "A reusable last-resort KeyPackage was revoked because its holder came online and rotated it to fresh init / encryption key material. This is a revocation reason, not a KeyPackage lifecycle state. See zh/crypto-media/encryption-and-audit.md §2.6.2.",
-      "status": "active"
-    },
-    {
-      "code": "keypackage_welcome_envelope_mismatch",
-      "applies_to": [
-        "event_envelope",
-        "auth_decision"
-      ],
-      "description": "An MLS Welcome arrived with a `claim_envelope` whose canonical signing input does not match the Welcome's actual intended_scope / claim_id / requester_actor_id, or the envelope signature does not chain to the requester's PCR current accepted device signing key and authorization Event. See zh/crypto-media/encryption-and-audit.md §2.6.",
       "status": "active"
     },
     {
@@ -2033,39 +2016,12 @@
       "status": "active"
     },
     {
-      "code": "realm_organization_delegation_missing",
-      "applies_to": [
-        "event_envelope",
-        "state_resolution"
-      ],
-      "description": "A ak.realm.organization statement whose authorization.issuer_role is governance_service or account_authority omitted authorization.delegation_ref, or the referenced delegation does not resolve to a live organization DID delegation whose purpose covers ak.realm.organization and the requested relationship/control_scopes.",
-      "status": "active"
-    },
-    {
       "code": "realm_organization_expired",
       "applies_to": [
         "event_envelope",
         "state_resolution"
       ],
       "description": "A ak.realm.organization statement is outside its validity window: the evaluation time is before payload.not_before, after payload.expires_at, or outside the referenced delegation's validity period. Schema validation passes; the reducer MUST reject the statement as expired or not-yet-valid.",
-      "status": "active"
-    },
-    {
-      "code": "realm_organization_realm_acceptance_missing",
-      "applies_to": [
-        "event_envelope",
-        "state_resolution"
-      ],
-      "description": "A ak.realm.organization statement lacks the Realm-side acceptance layer: the writing principal does not hold ak.realm.admin and the event is not part of an allowed create-bootstrap initial-configuration batch. Realm-side acceptance is independent of the organization-side proof.",
-      "status": "active"
-    },
-    {
-      "code": "realm_organization_scope_missing",
-      "applies_to": [
-        "event_envelope",
-        "state_resolution"
-      ],
-      "description": "A ak.realm.organization statement asserts a control_scope (or relationship) that the verified organization-side authorization or its delegation does not cover. The endorsement boundary in payload.control_scopes exceeds what the proof/delegation grants.",
       "status": "active"
     },
     {
@@ -2871,18 +2827,6 @@
       "status": "active",
       "problem_code": "failed_precondition",
       "response_status": 409,
-      "default_recovery_class": "fail_terminal_no_retry",
-      "applies_to": [
-        "http"
-      ]
-    },
-    {
-      "code": "key_transparency_proof_missing",
-      "scope": "both",
-      "description": "A profile requiring log-backed key transparency omitted its inclusion proof, consistency proof, log head, or required witness evidence.",
-      "status": "active",
-      "problem_code": "schema_violation",
-      "response_status": 422,
       "default_recovery_class": "fail_terminal_no_retry",
       "applies_to": [
         "http"

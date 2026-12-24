@@ -58,7 +58,7 @@
       "expect_valid": false,
       "first_expected_error": "$.authorization: 'delegation_ref' is a required property",
       "semantic_outcome": "reject",
-      "expected_reason_code": "realm_organization_delegation_missing",
+      "expected_reason_code": "realm_organization_authorization_invalid",
       "notes": "issuer_role=governance_service without delegation_ref. Schema allOf requires delegation_ref for governance_service / account_authority.",
       "instance": {
         "statement_id": "org-stmt-00000002",
@@ -118,7 +118,7 @@
       "expect_valid": false,
       "first_expected_error": "$.authorization: 'delegation_ref' is a required property",
       "semantic_outcome": "reject",
-      "expected_reason_code": "realm_organization_delegation_missing",
+      "expected_reason_code": "realm_organization_authorization_invalid",
       "notes": "issuer_role=account_authority without delegation_ref. Same allOf requirement as governance_service.",
       "instance": {
         "statement_id": "org-stmt-00000004",
@@ -361,8 +361,8 @@
       "expect_valid": true,
       "schema_only_valid": true,
       "semantic_outcome": "reject",
-      "expected_reason_code": "realm_organization_scope_missing",
-      "notes": "Schema-valid. The control_scopes claim realm_admin / realm_authority but the resolved delegation purpose only covers official_badge; reducer MUST reject as realm_organization_scope_missing.",
+      "expected_reason_code": "realm_organization_authorization_invalid",
+      "notes": "Schema-valid. The control_scopes claim realm_admin / realm_authority but the resolved delegation purpose only covers official_badge; reducer MUST reject as realm_organization_authorization_invalid.",
       "instance": {
         "statement_id": "org-stmt-00000013",
         "organization_id": "ak:did_core:webvh:z6mkfixtureacmeexample",
@@ -390,8 +390,8 @@
       "expect_valid": true,
       "schema_only_valid": true,
       "semantic_outcome": "reject",
-      "expected_reason_code": "realm_organization_realm_acceptance_missing",
-      "notes": "Schema-valid and organization-side proof is well-formed, but the writing principal does not hold ak.realm.admin and the event is not part of an allowed create-bootstrap batch. The Realm-side acceptance layer is independent of the organization-side proof and MUST fail as realm_organization_realm_acceptance_missing.",
+      "expected_reason_code": "realm_organization_authorization_invalid",
+      "notes": "Schema-valid and organization-side proof is well-formed, but the writing principal does not hold ak.realm.admin and the event is not part of an allowed create-bootstrap batch. The Realm-side acceptance layer is independent of the organization-side proof and MUST fail as realm_organization_authorization_invalid.",
       "instance": {
         "statement_id": "org-stmt-00000014",
         "organization_id": "ak:did_core:webvh:z6mkfixtureacmeexample",

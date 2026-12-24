@@ -45,14 +45,14 @@ class MimiSubmitContract(unittest.TestCase):
 
     def projection(self, vector):
         # KAT for the projected request bytes. Independent authority and slot
-        # verifiers supply the expected keys, never the received indices.
+        # verifiers supply the expected keys, never the received fields.
         transport = json.loads((ART / 'fixtures/detached-object-signature-kat-fixture.json').read_text(
             encoding='utf-8'))['owner_transfer']['transport']
-        table = [transport[name]['service_resolution'] for name in vector['versions']]
+        resolution = transport[vector['version']]['service_resolution']
         return {
             'event_submission': {'event': self.transcript['event']},
             **vector['additional_projected_members'],
-            'service_resolutions': table,
+            'producer_service_resolution': resolution,
         }
 
     def test_user_endpoint_dictionary_and_signed_reference(self):
@@ -81,7 +81,6 @@ class MimiSubmitContract(unittest.TestCase):
         verify_liveness(self.public_key, attestation)
         evidence = {
             'endpoint_liveness_attestation': attestation,
-            'service_resolution_index': 0,
         }
         original = dict(projection, producer_device_evidence=evidence)
         self.assertTrue(validator.is_valid(original))
@@ -127,15 +126,12 @@ class MimiSubmitContract(unittest.TestCase):
             encoding='utf-8'))['$defs']['mimi_submit_message_request_body']
         # Check the table schema and the cross-field clauses separately from
         # the original event/attestation schemas. These are byte-projection KATs.
-        table = deepcopy(contract['properties']['service_resolutions'])
-        table['items']['$ref'] = table['items']['$ref'].replace('./', 'https://arkret.org/v1/schemas/')
-        evidence = json.loads((ART / 'schemas/account-device-signer-evidence.schema.json').read_text(
-            encoding='utf-8'))['$defs']['forward_account_device_signer_evidence']
-        index_schema = evidence['properties']['service_resolution_index']
+        resolution = deepcopy(contract['properties']['producer_service_resolution'])
+        resolution['$ref'] = resolution['$ref'].replace('./', 'https://arkret.org/v1/schemas/')
         validator = Draft202012Validator({
-            'properties': {'service_resolutions': table,
-                           'producer_device_evidence': {'properties': {'service_resolution_index': index_schema}}},
-            'allOf': [rule for rule in contract['allOf'] if 'service_resolutions' in str(rule)],
+            'properties': {'producer_service_resolution': resolution,
+                           'producer_device_evidence': {'type': 'object'}},
+            'allOf': [rule for rule in contract['allOf'] if 'producer_service_resolution' in str(rule)],
         }, registry=self.registry)
         self.assertTrue(validator.is_valid({}))
         self.assertEqual({v['id'] for v in self.vectors}, {
@@ -143,33 +139,20 @@ class MimiSubmitContract(unittest.TestCase):
         for vector in self.vectors:
             with self.subTest(vector['id']):
                 projection = self.projection(vector)
-                rows = projection['service_resolutions']
-                versions = [r['method_history_evidence']['boundary']['to_version_id'] for r in rows]
-                self.assertEqual(len(set(versions)), len(versions))
-                self.assertEqual(len({r['service_id'] for r in rows}), 1)
-                index = vector['device_index']
-                self.assertEqual(index, len(rows) - 1)
-                device = {'service_resolution_index': index}
+                device = {}
                 body = dict(projection, producer_device_evidence=device)
                 validator.validate(body)
                 self.assertFalse(validator.is_valid(projection))
                 self.assertFalse(validator.is_valid({'producer_device_evidence': device}))
-                self.assertFalse(validator.is_valid(dict(body, service_resolutions=rows + [rows[0]])))
-                for bad_index in [1 - index, 2]:
-                    changed = dict(body, producer_device_evidence={'service_resolution_index': bad_index})
-                    self.assertFalse(validator.is_valid(changed))
-                    del changed['producer_device_evidence']
-                    self.assertEqual(sha(changed), vector['forward_body_digest'])
+                self.assertFalse(validator.is_valid(dict(body, producer_service_resolution=[projection['producer_service_resolution']])))
                 self.assertEqual(sha(projection), vector['forward_body_digest'])
                 attestation = deepcopy(self.transcript['origin_attestation'])
                 self.assertEqual(attestation['signature'], vector['origin_signature'])
                 verify_liveness(self.public_key, attestation)
                 mutations = [{k: v for k, v in projection.items() if k != name} for name in projection]
-                if len(rows) > 1:
-                    mutations.append(dict(projection, service_resolutions=rows[::-1]))
                 for name in ['service_id', 'version']:
                     altered = deepcopy(projection)
-                    row = altered['service_resolutions'][0]
+                    row = altered['producer_service_resolution']
                     if name == 'service_id':
                         row['service_id'] = 'ak:did_core:web:wrong.example'
                     else:

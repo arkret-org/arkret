@@ -426,8 +426,7 @@
       "operation_id": "ak.open.principal.resolution.resource.get.v1",
       "http_alias": "GET /_arkret/open/principals/{principal_id}/resolution",
       "operation_specific": [
-        "not_found",
-        "key_transparency_proof_missing"
+        "not_found"
       ],
       "description": "Operation-specific errors include the non-enumerating not_found required by the canonical operation contract. An unknown or non-public principal returns not_found; the response itself is evidence and never an authorization decision.",
       "codes": []
@@ -787,9 +786,7 @@
     {
       "operation_id": "ak.peer.keys.read.lookup.v1",
       "http_alias": "POST /_arkret/peer/keys/lookup",
-      "operation_specific": [
-        "key_transparency_proof_missing"
-      ],
+      "operation_specific": [],
       "description": "Read-only single-hop directory fetch with no durable effect. Absent, invisible, unrelated, revoked, fenced and policy-denied targets are indistinguishable inside the typed 200 outcome, so no target-specific error code is exposed; transport authentication failures are decided before any target read and are identical for every selector.",
       "codes": []
     },
@@ -964,7 +961,6 @@
         "current_did_authority_unavailable",
         "did_not_found",
         "did_revoked",
-        "key_transparency_proof_missing",
         "unsupported_did_method",
         "webvh_cache_too_stale"
       ],
@@ -1854,9 +1850,7 @@
     {
       "operation_id": "ak.self.keys.read.lookup.v1",
       "http_alias": "POST /_arkret/self/keys/lookup",
-      "operation_specific": [
-        "key_transparency_proof_missing"
-      ],
+      "operation_specific": [],
       "description": "No operation-specific error codes beyond the universal failure surface.",
       "codes": []
     },

@@ -477,6 +477,8 @@ RFC 9420 GroupContext extension `0xF1C0` 使用 deterministic CBOR 编码唯一�
 }
 ```
 
+`ak.mls.commit` 的前驱、前后纪元和覆盖修订仅由 `payload.governance_binding` 提供。前驱 MUST 非空，`next_epoch` MUST 等于 `previous_epoch + 1`。治理方 MUST 核对前驱、当前纪元、作用域和密钥访问修订与接纳切点一致，再以 `next_epoch` 和 `key_access_revision` 分别投影 `epoch` 和 `covered_key_access_revision`。
+
 不存在 authority 引用数组或其兼容分支。三个整数都限于 `0..2^64-1`。外层 map 的
 deterministic-CBOR key 编码字节顺序逐字等于 schema `map_key_order`：`next_epoch`、`previous_epoch`、
 `effective_scope`、`key_access_revision`、`base_group_state_event_id`；嵌套 `effective_scope` 同样按 RFC 8949 的编码后 key 字节排序。未知字段、缺字段、

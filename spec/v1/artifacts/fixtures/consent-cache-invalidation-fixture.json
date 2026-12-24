@@ -151,12 +151,12 @@
       "given": "an active Consent permitted a holder invite delivery preflight",
       "action": "commit a matching revoke before the private delivery CAS, then retry the delivery",
       "decision": "reject",
-      "reason": "consent_revoked",
+      "reason": "consent_revoke",
       "observed": "the holder delivery state and opaque requester response",
       "assertions": [
         "no stale preflight authorizes the holder-private delivery CAS",
         "the gate uses current Consent under the same holder PCR lock as Replace",
-        "the requester receives opaque deferred without a consent_revoked reason"
+        "the requester receives opaque deferred without a consent_revoke reason"
       ]
     },
     {
@@ -165,7 +165,7 @@
       "given": "All four concrete entries exist in one exact-peer current and caches bind its revision.",
       "action": "Accept a holder-signed empty complete replacement using that exact current revision.",
       "decision": "reject",
-      "reason": "consent_revoked",
+      "reason": "consent_revoke",
       "observed": "All registered admission gates after the replacement.",
       "assertions": [
         "All four scopes deny; no independent any or record can keep an omitted scope active.",
@@ -195,7 +195,7 @@
       "observed": "the external response shape and timing for both peers",
       "assertions": [
         "both requester responses have the same opaque deferred shape and disclosure class",
-        "consent_revoked is an internal authorization outcome and MUST NOT be the reason the requester sees",
+        "consent_revoke is an internal authorization outcome and MUST NOT be the reason the requester sees",
         "timing does not separate the two"
       ]
     },

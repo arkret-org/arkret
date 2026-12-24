@@ -597,7 +597,6 @@ POST /_arkret/edge/push/notify
     "enabled": true,
     "schedule": {
       "timezone": "Asia/Shanghai",
-      "tzdb_version": "2025b",
       "all_day": false,
       "periods": [
         { "start": "22:00", "end": "08:00" }
@@ -615,7 +614,7 @@ POST /_arkret/edge/push/notify
 - 根对象必须且只能含 `dnd`；`enabled`、`schedule`、`exceptions` 与 schedule 的四个字段均为必填，
   consumer 不得接受省略字段、未知字段或直接把内层 `dnd` 当根对象的旧写法。
 - `timezone` MUST 是大小写精确的 canonical IANA zone name；`local`、缩写和 alias 均非法。v1 的
-  `tzdb_version` 固定为 `2025b`，producer 与 consumer 必须使用相同版本；版本不匹配按整个值非法处理，
+  免打扰日程统一使用 `2025b` 时区规则，版本由协议指定，
   不得用系统时区数据库猜测。
 - period 时间只能是零填充 `HH:MM`，表示该 timezone 下的 recurring wall-clock minute。每段采用半开
   `[start,end)`；`start > end` 表示跨午夜，`start == end` 非法。全天静默只能写

@@ -25,7 +25,7 @@
             "actor_id",
             "material_kind",
             "request_nonce",
-            "selectors"
+            "selector"
           ],
           "properties": {
             "actor_id": {
@@ -38,14 +38,8 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{22,128}$"
             },
-            "selectors": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/selector"
-              },
-              "minItems": 1,
-              "maxItems": 1,
-              "uniqueItems": true
+            "selector": {
+              "$ref": "#/$defs/selector"
             }
           },
           "additionalProperties": false
@@ -106,7 +100,7 @@
             "realm_ghost_id",
             "material_kind",
             "request_nonce",
-            "selectors"
+            "selector"
           ],
           "properties": {
             "realm_ghost_id": {
@@ -119,13 +113,8 @@
               "type": "string",
               "pattern": "^[A-Za-z0-9_-]{22,128}$"
             },
-            "selectors": {
-              "type": "array",
-              "minItems": 1,
-              "maxItems": 1,
-              "items": {
-                "$ref": "./current-state.schema.json#/$defs/realm_ghost_status_selector"
-              }
+            "selector": {
+              "$ref": "./current-state.schema.json#/$defs/realm_ghost_status_selector"
             }
           },
           "additionalProperties": false
@@ -183,17 +172,11 @@
     "current_material": {
       "type": "object",
       "required": [
-        "entries"
+        "entry"
       ],
       "properties": {
-        "entries": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/current_entry"
-          },
-          "minItems": 1,
-          "maxItems": 1,
-          "uniqueItems": true
+        "entry": {
+          "$ref": "#/$defs/current_entry"
         }
       },
       "additionalProperties": false
@@ -748,33 +731,28 @@
     "ghost_current_material": {
       "type": "object",
       "required": [
-        "entries"
+        "entry"
       ],
       "properties": {
-        "entries": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 1,
-          "items": {
-            "type": "object",
-            "required": [
-              "status",
-              "current_state",
-              "source_ref"
-            ],
-            "properties": {
-              "status": {
-                "const": "present"
-              },
-              "current_state": {
-                "$ref": "./current-state.schema.json#/$defs/current_realm_ghost_status"
-              },
-              "source_ref": {
-                "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
-              }
+        "entry": {
+          "type": "object",
+          "required": [
+            "status",
+            "current_state",
+            "source_ref"
+          ],
+          "properties": {
+            "status": {
+              "const": "present"
             },
-            "additionalProperties": false
-          }
+            "current_state": {
+              "$ref": "./current-state.schema.json#/$defs/current_realm_ghost_status"
+            },
+            "source_ref": {
+              "$ref": "./authority-commit-operations.schema.json#/$defs/committed_event_ref"
+            }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false

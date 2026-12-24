@@ -714,7 +714,7 @@ pin／局部折叠／HLC，固定合并展示不引入新的授权或存储键�
 
 `ak.vector.agent.interaction_mode.v1`：`agent-participation-fixture.json` 与 artifact fixture gate 执行已确认
 private 默认／unknown 区分、controller-only／CAS／委托禁止、共享 action 门及公开／私人 composer 矩阵，
-`event-kind-payload-coverage-fixture.json` 执行模式 payload 的 closed schema 正反例。Containment assertions
+`event-payload-validation-fixture.json` 执行模式 payload 的 closed schema 正反例。Containment assertions
 固定 Sidecar roster 不变、Message scope 不迁移、上下文不自动发布及 fanout 非追溯；
 同 fixture 的 `reply_configuration_contract` 决策表验证 human／Agent 独立消息 authority、明确配置
 与仅 preference／mode 的区别、grant issuer／scope／ceiling、逐步骤接纳和 unknown、有效状态与

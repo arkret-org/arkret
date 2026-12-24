@@ -323,15 +323,6 @@
       "arkret_extensions_allowed": false
     },
     {
-      "schema_ref": "schemas/account-preferences.schema.json",
-      "json_pointer": "/$defs/sticker_collection/properties/images/additionalProperties/properties/media_type",
-      "external_standard": "IANA Media Types and HTTP Content-Type",
-      "external_field_path": "Content-Type media type",
-      "round_trip_requirement": "Preserve the registered media type token without Arkret taxonomy remapping.",
-      "dispatch_authority": "external_standard",
-      "arkret_extensions_allowed": false
-    },
-    {
       "schema_ref": "schemas/message.schema.json",
       "json_pointer": "/$defs/content_block_image/properties/media_type",
       "external_standard": "IANA Media Types and HTTP Content-Type",
@@ -507,15 +498,6 @@
         "session"
       ],
       "semantic_axis": "signal_delivery_class"
-    },
-    {
-      "context": "schemas/extension-manifest.schema.json#/properties/confidentiality_class",
-      "allowed_values": [
-        "plaintext_allowed",
-        "recipient_encrypted",
-        "e2ee_required"
-      ],
-      "semantic_axis": "extension_confidentiality_class"
     },
     {
       "context": "schemas/erasure-receipt.schema.json#/properties/erased_classes",

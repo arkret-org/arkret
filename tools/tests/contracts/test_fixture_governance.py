@@ -41,7 +41,7 @@ class GovernanceTests(unittest.TestCase):
                     path.write_text(json.dumps({"runner": doc["runner"]}))
                     if kind != "named_suite":
                         self.assertTrue(runner_errors(path.parent))
-        self.assertEqual(len(seen), 9)
+        self.assertEqual(len(seen), 8)
 
     def test_schema_dependencies(self):
         from tools.artifact_lint.fixtures import Lint, check_fixture_schema_validation_cases

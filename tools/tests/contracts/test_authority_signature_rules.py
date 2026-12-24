@@ -40,12 +40,20 @@ class AuthoritySignatureRules(unittest.TestCase):
                 self.assertIn(kind, active)
                 self.assertTrue(examples[kind])
                 path, pointer = active[kind]["payload_schema_ref"].split("#/$defs/")
-                properties = read(path)["$defs"][pointer].get("properties", {})
+                root_properties = read(path)["$defs"][pointer].get("properties", {})
                 self.assertIn(rule["match"], ("always", "any_present", "revision_advanced"))
                 for field in rule.get("fields", []):
-                    self.assertIn(field, properties)
-                    self.assertTrue(any(field in payload for payload in examples[kind]), field)
+                    properties = root_properties
+                    rows = examples[kind]
+                    for part in field.split("."):
+                        self.assertIn(part, properties)
+                        rows = [row[part] for row in rows if isinstance(row, dict) and part in row]
+                        node = properties[part]
+                        if node.get("$ref", "").startswith("#/$defs/"):
+                            node = read(path)["$defs"][node["$ref"].split("/")[-1]]
+                        properties = node.get("properties", {})
+                    self.assertTrue(rows, field)
         selectors = set(rules["ak.call.state"]["fields"])
         self.assertTrue(any(selectors.isdisjoint(p) for p in examples["ak.call.state"]))
-        self.assertEqual(rules["ak.mls.commit"]["fields"], ["covered_key_access_revision"])
+        self.assertEqual(rules["ak.mls.commit"]["fields"], ["governance_binding.key_access_revision"])
         self.assertEqual(rules["ak.agent.interaction.set"]["fields"], ["interaction_mode"])

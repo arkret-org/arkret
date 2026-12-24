@@ -59,7 +59,7 @@ def _vector_registry_path() -> Path:
 
 
 def _claim_fixture_path() -> Path:
-    return ARTIFACTS / "fixtures" / "sdk-conformance-claim-fixture.json"
+    return ROOT / "tools" / "data" / "sdk-conformance-claim-fixture.json"
 
 
 def _fixtures_dir() -> Path:

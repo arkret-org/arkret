@@ -23,14 +23,11 @@
     }
   },
   "generated_by": "regenerate_sdk_conformance_claim",
-  "covers_vectors": [
-    "ak.vector.sdk_conformance.claim_validation.v1"
-  ],
   "schema_validation_cases": [
     {
       "case_id": "valid_signed_artifact_bound_claim",
       "name": "valid_signed_artifact_bound_claim",
-      "schema_ref": "schemas/sdk-conformance-claim.schema.json",
+      "schema_ref": "sdk-conformance-claim.schema.json",
       "expect_valid": true,
       "semantic_outcome": "accept_after_digest_revision_and_signature_verification",
       "instance": {
@@ -72,7 +69,7 @@
     {
       "case_id": "zero_revision_and_digest_rejected",
       "name": "zero_revision_and_digest_rejected",
-      "schema_ref": "schemas/sdk-conformance-claim.schema.json",
+      "schema_ref": "sdk-conformance-claim.schema.json",
       "expect_valid": false,
       "first_expected_error": "$.sdk_artifact.digest: 'sha256:0000000000000000000000000000000000000000000000000000000000000000' should not be valid under {'pattern': '^(sha256|blake3):0{64}$'}",
       "semantic_outcome": "reject",
@@ -119,7 +116,7 @@
     {
       "case_id": "missing_evidence_digest_rejected",
       "name": "missing_evidence_digest_rejected",
-      "schema_ref": "schemas/sdk-conformance-claim.schema.json",
+      "schema_ref": "sdk-conformance-claim.schema.json",
       "expect_valid": false,
       "first_expected_error": "$.clause_claims[0].evidence[0]: 'digest' is a required property",
       "semantic_outcome": "reject",
@@ -159,7 +156,7 @@
     {
       "case_id": "bad_signature_semantic_rejected",
       "name": "bad_signature_semantic_rejected",
-      "schema_ref": "schemas/sdk-conformance-claim.schema.json",
+      "schema_ref": "sdk-conformance-claim.schema.json",
       "expect_valid": true,
       "semantic_outcome": "reject",
       "expected_reason_code": "signature_invalid",
@@ -206,7 +203,7 @@
     {
       "case_id": "vector_result_evidence_without_covers_vectors_rejected",
       "name": "vector_result_evidence_without_covers_vectors_rejected",
-      "schema_ref": "schemas/sdk-conformance-claim.schema.json",
+      "schema_ref": "sdk-conformance-claim.schema.json",
       "expect_valid": false,
       "semantic_outcome": "reject",
       "expected_reason_code": "schema_violation",
@@ -247,7 +244,7 @@
     {
       "case_id": "non_vector_evidence_carrying_covers_vectors_rejected",
       "name": "non_vector_evidence_carrying_covers_vectors_rejected",
-      "schema_ref": "schemas/sdk-conformance-claim.schema.json",
+      "schema_ref": "sdk-conformance-claim.schema.json",
       "expect_valid": false,
       "semantic_outcome": "reject",
       "expected_reason_code": "schema_violation",
@@ -291,7 +288,7 @@
     {
       "case_id": "wrong_contract_binding_semantic_rejected",
       "name": "wrong_contract_binding_semantic_rejected",
-      "schema_ref": "schemas/sdk-conformance-claim.schema.json",
+      "schema_ref": "sdk-conformance-claim.schema.json",
       "expect_valid": true,
       "semantic_outcome": "reject_contract_binding",
       "instance": {
@@ -335,7 +332,7 @@
     {
       "case_id": "signed_other_revision_with_current_contract_digest_rejected",
       "name": "signed_other_revision_with_current_contract_digest_rejected",
-      "schema_ref": "schemas/sdk-conformance-claim.schema.json",
+      "schema_ref": "sdk-conformance-claim.schema.json",
       "expect_valid": true,
       "semantic_outcome": "reject_specification_revision",
       "instance": {
@@ -381,7 +378,7 @@
     {
       "case_id": "result_instead_of_verdict_rejected",
       "name": "result_instead_of_verdict_rejected",
-      "schema_ref": "schemas/sdk-conformance-claim.schema.json",
+      "schema_ref": "sdk-conformance-claim.schema.json",
       "expect_valid": false,
       "semantic_outcome": "reject",
       "instance": {
@@ -425,7 +422,7 @@
     {
       "case_id": "both_result_and_verdict_rejected",
       "name": "both_result_and_verdict_rejected",
-      "schema_ref": "schemas/sdk-conformance-claim.schema.json",
+      "schema_ref": "sdk-conformance-claim.schema.json",
       "expect_valid": false,
       "semantic_outcome": "reject",
       "instance": {

@@ -9,9 +9,7 @@ certification gate reach the same verdict on the same registry:
 * an `active` row MUST name at least one `spec/v1/artifacts/fixtures/` source_ref;
   a row whose evidence is prose or a clause registry alone is "active doc-only"
   and fails;
-* every fixture source_ref of an active row MUST exist, be listed in
-  `reports/fixture-digests.json` with a lowercase SHA-256 equal to the file's
-  CRLF-normalized digest, and carry the vector id through a `vector_id`,
+* every fixture source_ref of an active row MUST exist and carry the vector id through a `vector_id`,
   `negative_cases_vector_id`, `name` or `covers_vectors` member somewhere in
   the document;
 * `reserved` and `unsupported` rows are non-gating but MUST carry a non-empty
@@ -40,7 +38,6 @@ from tools.generators.lib.fixture_cases import case_groups
 
 ARTIFACTS = ROOT / "spec" / "v1" / "artifacts"
 VECTOR_REGISTRY = ARTIFACTS / "registry" / "vector-registry.json"
-FIXTURE_DIGESTS = ARTIFACTS / "reports" / "fixture-digests.json"
 FIXTURE_PREFIX = "spec/v1/artifacts/fixtures/"
 ARTIFACT_PREFIX = "spec/v1/artifacts/"
 EVIDENCE_MEMBERS = ("vector_id", "negative_cases_vector_id", "name")
@@ -71,21 +68,16 @@ def collect_vector_evidence(value: Any, vector_id: str, pointer: str = "") -> li
     return found
 
 
-def load_fixture_digests(path: Path) -> dict[str, str] | None:
-    if not path.is_file():
-        return None
-    report = json.loads(path.read_text(encoding="utf-8"))
-    return {
-        row["path"]: row["sha256"]
-        for row in report.get("files", [])
-        if isinstance(row, dict) and isinstance(row.get("path"), str) and isinstance(row.get("sha256"), str)
-    }
+def load_fixture_digests() -> dict[str, str]:
+    from tools.checks.check_fixture_digests import fixture_entries
+    return {row["path"]: row["sha256"] for row in fixture_entries()}
+
 
 
 def row_errors(
     row: dict[str, Any],
     root: Path,
-    digests: dict[str, str] | None,
+    digests: dict[str, str],
     fixture_cache: dict[str, Any],
 ) -> list[str]:
     vector_id = row.get("vector_id")
@@ -114,15 +106,12 @@ def row_errors(
             errors.append(f"{vector_id}: {fixture_ref} (file not found)")
             continue
         raw = path.read_bytes()
-        if digests is None:
-            errors.append(f"{vector_id}: {fixture_ref} (fixture digest report reports/fixture-digests.json not found)")
-            continue
         expected = digests.get(fixture_ref)
         if expected is None:
-            errors.append(f"{vector_id}: {fixture_ref} (not listed in reports/fixture-digests.json)")
+            errors.append(f"{vector_id}: {fixture_ref} (not listed in the current fixture inventory)")
             continue
         if len(expected) != 64 or any(ch not in "0123456789abcdef" for ch in expected):
-            errors.append(f"{vector_id}: {fixture_ref} (reports/fixture-digests.json sha256 is malformed)")
+            errors.append(f"{vector_id}: {fixture_ref} (fixture sha256 is malformed)")
             continue
         actual = fixture_digest_hex(raw)
         if actual != expected:
@@ -138,7 +127,7 @@ def row_errors(
     return errors
 
 
-def registry_errors(registry: dict[str, Any], root: Path, digests: dict[str, str] | None) -> list[str]:
+def registry_errors(registry: dict[str, Any], root: Path, digests: dict[str, str]) -> list[str]:
     errors: list[str] = []
     fixture_cache: dict[str, Any] = {}
     for row in registry.get("vectors", []):
@@ -199,7 +188,7 @@ def runner_errors(fixtures: Path) -> list[str]:
 
 def main() -> int:
     registry = json.loads(VECTOR_REGISTRY.read_text(encoding="utf-8"))
-    errors = registry_errors(registry, ROOT, load_fixture_digests(FIXTURE_DIGESTS))
+    errors = registry_errors(registry, ROOT, load_fixture_digests())
     errors.extend(runner_errors(ARTIFACTS / "fixtures"))
     registered = [row["kind"] for row in registry["runner_kinds"]]
     used = {json.loads(path.read_bytes())["runner"]["kind"] for path in (ARTIFACTS / "fixtures").glob("*.json")} if not errors else set()

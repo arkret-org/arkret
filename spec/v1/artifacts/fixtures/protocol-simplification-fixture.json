@@ -92,10 +92,10 @@
       "case_id": "opaque_request_not_permission",
       "name": "opaque_request_not_permission",
       "given": "The real accepted source and current authority gates described by the normative domain contract.",
-      "action": "A private correlation or accepted_for_processing does not prove a current exists or grant permission.",
+      "action": "A private correlation or an empty request acknowledgement does not prove a current exists or grant permission.",
       "decision": "validate",
       "assertions": [
-        "A private correlation or accepted_for_processing does not prove a current exists or grant permission."
+        "A private correlation or an empty request acknowledgement does not prove a current exists or grant permission."
       ]
     },
     {

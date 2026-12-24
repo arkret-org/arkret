@@ -489,7 +489,7 @@ Realm（ak.schema.realm.v1，schema 层统一）
 - Genesis discriminator 与 effective projection MUST：
   - human / organization PCR create genesis `purpose = "principal_control"`；Agent PCR create genesis `purpose = "agent_control"`。两者是该 discriminator 的完整取值集合，`realm.schema.json` 与 `realm-genesis.schema.json` 的 enum 与本表逐字相等
   - 该 discriminator 的唯一权威是已验证 genesis 自身；`schema_refs` 与 materialized `fields.purpose` 都不是判定依据（[§2.3.A](#23a-字段-carrier-inventorynormative)）
-  - PCR **不启用** MLS 群组加密：`ak.mls.genesis`、`ak.mls.commit`、`ak.mls.history_request` 与 `ak.mls.history_grant` 均在 PCR allowlist 中禁止写入。原生身份／设备／policy／握手事实以及公开展示的 Profile 字段均以闭合 schema 规定的明文控制 metadata 提交，不得加密整个控制 Event。私有 Profile 字段已迁至账号私密 `encrypted_account_data`（`ak.profile.private_fields`，见 `profiles-presence.md` §2.3.1），不再通过 PCR Event 承载。
+  - PCR **不启用** MLS 群组加密：`ak.mls.genesis`、`ak.mls.commit`、`ak.mls.history_request` 与 `ak.mls.history_grant` 均在 PCR allowlist 中禁止写入。原生身份／设备／policy／握手事实以及公开展示的 Profile 字段均以闭合 schema 规定的明文控制 metadata 提交，不得加密整个控制 Event。私有资料不得写入 PCR Event。
   - `created_by` 从 create envelope 的完整 `actor_id` 派生；`governance_station_id` 明确指定 generation-0 治理 Station。StreamCommit 必须由该 generation 的治理 Station service identity 签署，并通过 service DID 的 historical method evidence 验证。
   - genesis `security_class = "high_assurance"`；effective `federation_policy ∈ {closed, restricted, quarantine}` 来自 profile/policy projection。
   - effective `history_access = "since_join"`。同Actor新endpoint保留原Actor的genesis join floor；历史按content-history.md的获权根／DEK恢复，不以新Add时间截断。控制baseline不得冒充全部原历史。

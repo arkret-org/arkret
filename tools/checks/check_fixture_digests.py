@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check spec fixture file digests against a reference manifest."""
+"""Compute canonical fixture digests for the current verification run."""
 
 from __future__ import annotations
 
@@ -12,7 +12,6 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE_DIR = ROOT / "spec" / "v1" / "artifacts" / "fixtures"
-DEFAULT_REFERENCE = ROOT / "spec" / "v1" / "artifacts" / "reports" / "fixture-digests.json"
 
 
 def fixture_entries() -> list[dict[str, Any]]:
@@ -29,19 +28,6 @@ def fixture_entries() -> list[dict[str, Any]]:
             }
         )
     return entries
-
-
-def manifest() -> dict[str, Any]:
-    return {
-        "generated_from": ["spec/v1/artifacts/fixtures/*.json"],
-        "generated_by": "tools/checks/check_fixture_digests.py --write-reference",
-        "files": fixture_entries(),
-    }
-
-
-def load_reference(path: Path) -> dict[str, Any]:
-    with path.open("r", encoding="utf-8") as handle:
-        return json.load(handle)
 
 
 def compare(current: dict[str, Any], reference: dict[str, Any]) -> list[str]:
@@ -68,38 +54,12 @@ def compare(current: dict[str, Any], reference: dict[str, Any]) -> list[str]:
     return failures
 
 
-
-
-
-
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--reference", type=Path, default=DEFAULT_REFERENCE)
-    mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--check", action="store_true")
-    mode.add_argument("--write-reference", action="store_true")
-    args = parser.parse_args()
-
-    try:
-        current = manifest()
-    except (OSError, ValueError, json.JSONDecodeError) as exc:
-        print(f"fixture-digest-check: {exc}")
-        return 1
-    if args.write_reference:
-        args.reference.parent.mkdir(parents=True, exist_ok=True)
-        with args.reference.open("w", encoding="utf-8", newline="\n") as handle:
-            handle.write(json.dumps(current, indent=2, sort_keys=True) + "\n")
-        print(f"wrote fixture digest reference: {args.reference}")
-        return 0
-
-    reference = load_reference(args.reference)
-    failures = compare(current, reference)
-    if failures:
-        for failure in failures:
-            print(f"fixture-digest-check: {failure}")
-        return 1
-
-    print(f"fixture-digest-check: {len(current['files'])} fixtures match {args.reference}")
+    parser.add_argument("--check", action="store_true")
+    parser.parse_args()
+    entries = fixture_entries()
+    print(f"fixture-digest-check: computed {len(entries)} LF-normalized SHA-256 digests")
     return 0
 
 

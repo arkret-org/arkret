@@ -642,17 +642,6 @@
       "description": "Closed authenticated request/outcome carrier for one exact Relation primary-domain or moderation-target current state at a governing-Station durable cut."
     },
     {
-      "schema_id": "ak.schema.extension_manifest.v1",
-      "file": "schemas/extension-manifest.schema.json",
-      "status": "active",
-      "description": "Declarative extension loading and conformance manifest.",
-      "consumer_binding": {
-        "kind": "standalone_schema_alias",
-        "selector": "offline_package_manifest: extension loader manifest_id",
-        "normative_ref": "zh/conformance/schema-registry.md"
-      }
-    },
-    {
       "schema_id": "ak.schema.file_transfer.v1",
       "file": "schemas/file-transfer.schema.json",
       "status": "active",
@@ -823,17 +812,6 @@
       "file": "schemas/key-backup-unlock-proof.schema.json",
       "status": "active",
       "description": "Proof binding a key-backup read/decrypt action to one recovery session, requesting device, backup object, selected series, ciphertext digest, and accepted proof transcript."
-    },
-    {
-      "schema_id": "ak.schema.key_transparency.v1",
-      "file": "schemas/key-transparency.schema.json",
-      "status": "active",
-      "description": "Canonical log head, inclusion proof, consistency proof and witness evidence for ak.profile.key_transparency.v1 and high-security log-backed identity checks.",
-      "consumer_binding": {
-        "kind": "standalone_schema_alias",
-        "selector": "ak.profile.key_transparency.v1 evidence",
-        "normative_ref": "zh/identity/identity-did.md"
-      }
     },
     {
       "schema_id": "ak.schema.keypackage_operations.v1",
@@ -1086,17 +1064,6 @@
       "file": "schemas/principal-registration-anchor.schema.json",
       "status": "active",
       "description": "Closed adapter-discriminated registration anchor consumed identically by human registration and PCR genesis."
-    },
-    {
-      "schema_id": "ak.schema.private_profile_fields.v1",
-      "file": "schemas/private-profile-fields.schema.json",
-      "status": "active",
-      "description": "Closed decrypted plaintext shape for ak.profile.private_fields.",
-      "consumer_binding": {
-        "kind": "account_data_plaintext",
-        "selector": "ak.profile.private_fields",
-        "normative_ref": "zh/discovery/profiles-presence.md#231-私有-profile-字段"
-      }
     },
     {
       "schema_id": "ak.schema.public_key.v1",
@@ -1509,17 +1476,6 @@
       "description": "Closed native recovery-scope retirement contract; see content-history.md section 10.1."
     },
     {
-      "schema_id": "ak.schema.sdk_conformance_claim.v1",
-      "file": "schemas/sdk-conformance-claim.schema.json",
-      "status": "active",
-      "description": "Machine-verifiable SDK release claim against the canonical sdk_conformance_contract.",
-      "consumer_binding": {
-        "kind": "standalone_schema_alias",
-        "selector": "published SDK conformance claim artifact",
-        "normative_ref": "zh/conformance/conformance-profiles.md"
-      }
-    },
-    {
       "schema_id": "ak.schema.search_service.v1",
       "file": "schemas/search-service.schema.json",
       "status": "active",
@@ -1678,18 +1634,6 @@
     {
       "schema_id": "ak.schema.space.v1",
       "file": "schemas/space.schema.json"
-    },
-    {
-      "schema_id": "ak.schema.sticker_collection.v1",
-      "file": "schemas/account-preferences.schema.json",
-      "fragment": "#/$defs/sticker_collection",
-      "status": "active",
-      "description": "Holder-side encrypted Account Data plaintext for ak.collections.stickers.",
-      "consumer_binding": {
-        "kind": "account_data_plaintext",
-        "selector": "ak.collections.stickers",
-        "normative_ref": "zh/discovery/client-preferences.md"
-      }
     },
     {
       "schema_id": "ak.schema.strand.v1",

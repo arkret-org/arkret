@@ -73,7 +73,6 @@ class CheckVerdictTest(unittest.TestCase):
                 "check_id_wire_form_derivations",
                 "check_openapi_projection",
                 "check_derived_registry_views",
-                "check_operation_schema_index",
                 "check_public_registry_snapshot",
                 "check_classification_discipline",
             )
@@ -127,7 +126,6 @@ class CheckVerdictTest(unittest.TestCase):
                 "check_id_wire_form_derivations",
                 "check_openapi_projection",
                 "check_derived_registry_views",
-                "check_operation_schema_index",
                 "check_public_registry_snapshot",
                 "check_classification_discipline",
             )

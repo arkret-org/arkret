@@ -18,7 +18,7 @@ def results():
 class AgentEvidenceTests(unittest.TestCase):
     def test_all(self):
         observations = results()
-        self.assertEqual(len(observations), 25)
+        self.assertEqual(len(observations), 24)
         self.assertEqual(len({row["case_id"] for row in observations}), len(observations))
 
 

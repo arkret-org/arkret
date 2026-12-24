@@ -330,9 +330,9 @@
     },
     "ak.agent_authority_state_evidence.v1": {
       "context": {},
-      "input_sha256": "bf1455bfb340e45cd6733155b5bd809e4937f0a94c216aa1cac610c64dfc9ff2",
+      "input_sha256": "31223156f093e271000869d52a730cc055265081e18009e17f5ca91d55835a88",
       "public_key_hex": "e238b382993096a68e108b578accd48f15424af8922a15d4488dfefe83f7eda8",
-      "signature_hex": "3d11b1d428718981502281519823052d56aa2530997f1623040079667c4b29ac28d205774eb05eb0b11a91e4d4442a17504eefcc5cd3f91258ac1c9521d86b0b",
+      "signature_hex": "62ff741222558ffc7dd29f99ce4f85d976c0dc1f32c498422cdc1834428e35c2d07f2587779de4443db479e0c67c1c11d40d9dde8dca3ac5557c1df9e0bc9506",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -354,9 +354,9 @@
     },
     "ak.controller_account_gate.v1": {
       "context": {},
-      "input_sha256": "6211d347e8a9a116f00f7c4ad36e507c1c3c8f6a6f621c58b1e4aac81d8ce533",
+      "input_sha256": "14fb60f324e818237bc5bd47e1da14f3b81ec8af92d3ccde86180bc839d220a4",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "099fbe6ce2dd4c50b4d816c1cf75356eadd4b16f181e1622d6be776cb5552dbd7b4d212d22cbbe45ba6fde0ed38c2e2661b6a716a6f42aa2ecb5e3c69f6aca01",
+      "signature_hex": "ab29d9e38f645067d5a961b5722de00e0ea7198a8f543ab8385e774196ff8b5efbf24d8436426ae281633637884e269bd203759c12059275e356bbc7cb5e750b",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -718,9 +718,9 @@
     },
     "ak.realm_actor_material_signature.v1": {
       "context": {},
-      "input_sha256": "8b61117a84123749cc2595bd29c5c5e4ac600c19c552e3de2df64272e8e3585e",
+      "input_sha256": "0c81785116f96f833885c592977108dbbe34deac7bcb9d7c7406215ca903917e",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "41dd3ad78d03db8b74a725d0c678e0dd5ddb8b67f067cff1ba6ac870c890d89a96aaffc1bbd24e3b41bf28b6bfe329207817313b709296177c07b251e75eec08",
+      "signature_hex": "b3c2582877e3d5a4515ba62c866c8a313d3e28d9da710d3674a279d14a6ae9efae7e28496d636bddb535ba0e3a3a5ec8a6a2b98e0d7a57ac9373f4be085a6c08",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -771,9 +771,9 @@
     },
     "ak.mls_join_keypackage_grant.v1": {
       "context": {},
-      "input_sha256": "84a220fc7b0da73e746011f6a648ab49fc8f0dd01f7889ecb1fbfb2806c5a819",
+      "input_sha256": "e0a741ad746c94d464451d34647cf2c4e46ccf9385506c936e2353deb7ec6bf4",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "1fd80d78f5ef3e2b2150076d3396fdb9c9ab563f066116f81d701ac604a960186fba186fab1d70a93a486ff9107002be20a0ae697fd64c58f8618d0305177a0c",
+      "signature_hex": "d0be0d07b6e192ac0bc027afb62d9415cc3237122a4d199e68c40eedf544e20dae93fb3dc925b873c92391b01cfbc1b214a16d50e222603bc4213b6adcff1406",
       "reject": [
         "bit_flip",
         "domain_swap",
@@ -816,18 +816,6 @@
         "wrong_key"
       ],
       "source_carrier": "fixtures/mls-roster-client-roles-fixture.json#/schema_validation_cases/0/instance/roster/manifest"
-    },
-    "ak.key_transparency_log_head.v1": {
-      "context": {},
-      "input_sha256": "15789e5db3115873ae319cbe5305378ad018e55fe9111ebc85bc73a75d46d614",
-      "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "signature_hex": "cd107922fa1b988c97fbedb043eff1faa1f7dcb9c542d296647e23a2dbb4b7462cde69e299e251f10f5ebfbc7a567121582fceb5d82d66f2337876db029c190f",
-      "reject": [
-        "bit_flip",
-        "domain_swap",
-        "wrong_key"
-      ],
-      "source_carrier": "fixtures/key-transparency-fixture.json#/schema_validation_cases/0/instance"
     },
     "ak.contact.comparison.reader.v1": {
       "context": {},
@@ -1536,8 +1524,8 @@
       "verification_method": "did:webvh:z6mkfixture:alice.example#ed25519-2026-05-fixture",
       "created_at": "2026-08-06T00:00:00.000Z",
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "expected_event_id": "ak:event:AdCr2kH1WknF8g7S1sATGEewJYwiz1Vnz7DbMRMGkTAh",
-      "expected_signature": "nm1hJx8CZ5wBhbXfEkXqXUS3I6sJNnEUjlpU7Z4TYd_wOsaZJ0h09CSVJwfMeLCs3ld7einih76MAhmdHwgcCQ",
+      "expected_event_id": "ak:event:AaHmyYfoL5PvJzgDSyEpd6dw6KaDXKxykFAq448UJgcI",
+      "expected_signature": "Gcu8kP6vz21wRLshvPjBWyT_yTf2BkoF6BCimfDZkpfOMp6ATh4Cxuw5HDjO3CPCa7sVta7aXI6YrkiVafnsBQ",
       "prestate": 0,
       "expected_state": 1,
       "expected_effects": [

@@ -1,15 +1,11 @@
 {
   "runner": {
-    "kind": "registry_coverage",
-    "inputs": [
-      "registry/contract-registry.json",
-      "registry/event-kind-registry.json",
-      "schemas/event-envelope.schema.json",
-      "schemas/event-payload.schema.json",
-      "schemas/invite-receive-policy.schema.json",
-      "schemas/accountability-grant.schema.json",
-      "schemas/agent-provision.schema.json",
-      "schemas/read-cursor.schema.json"
+    "kind": "json_schema_validation_cases",
+    "schema_dialect": "https://json-schema.org/draft/2020-12/schema",
+    "assertion_fields": [
+      "schema_ref",
+      "expect_valid",
+      "instance"
     ]
   },
   "schema_validation_cases": [
@@ -489,24 +485,6 @@
         "members": []
       },
       "first_expected_error": "contains:members"
-    }
-  ],
-  "assertions": [
-    {
-      "id": "catalog_registry_bijection",
-      "rule": "contract-registry event_kinds and generated event-kind-registry rows form a one-to-one mapping by kind."
-    },
-    {
-      "id": "payload_schema_ref_resolves",
-      "rule": "Every active standard event kind declares exactly one explicit payload_schema_ref; the reference resolves and equals that kind's single Event Envelope payload dispatch. Naming-convention inference and fallback payload definitions are forbidden."
-    },
-    {
-      "id": "wire_scope_matches_envelope",
-      "rule": "Durable, actor-private, and ephemeral kinds are accepted only by their designated envelope class."
-    },
-    {
-      "id": "unknown_durable_kind_fails_closed",
-      "rule": "An unknown durable event kind is rejected before reducer dispatch."
     }
   ],
   "covers_vectors": [

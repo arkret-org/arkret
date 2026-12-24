@@ -1,7 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/sdk-conformance-claim.schema.json",
-  "x-arkret-conformance-vector": "ak.vector.sdk_conformance.claim_validation.v1",
   "title": "Arkret SDK Conformance Claim",
   "description": "Signed, artifact-bound SDK release claim. The proof covers RFC 8785 JCS bytes of the object with proof omitted, prefixed by the UTF-8 domain separator arkret-sdk-conformance-claim-v1 followed by LF.",
   "type": "object",

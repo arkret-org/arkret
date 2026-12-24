@@ -98,14 +98,6 @@
       "reason": "Bounded opaque coordinate minted to correlate one request or flow; it carries no authority by itself."
     },
     {
-      "name": "clause_id",
-      "terminal_signature": "[[\"pattern\", \"^AK-SDK-[0-9]{3}$\"]]",
-      "category": "registry_catalog_symbol",
-      "occurrences": 1,
-      "example_path": "sdk-conformance-claim.schema.json#/$defs/clause_claim/properties/clause_id",
-      "reason": "Registry catalog symbol naming a registered entry, not an instance of a protocol object."
-    },
-    {
       "name": "client_id",
       "terminal_signature": "[[\"pattern\", \"^(?!ak:)\"], [\"type\", \"\\\"string\\\"\"]]",
       "category": "external_system_identifier",
@@ -592,14 +584,6 @@
       "occurrences": 3,
       "example_path": "sidecar-exchange-projection.schema.json#/allOf/0/then/properties/user_facing_response_event_ids",
       "reason": "Constraint refinement branch of a property whose base declaration is typed elsewhere; it adds cardinality, not a value category."
-    },
-    {
-      "name": "variant_id",
-      "terminal_signature": "[[\"pattern\", \"^[a-z0-9][a-z0-9._-]{0,127}$\"]]",
-      "category": "document_local_symbol",
-      "occurrences": 1,
-      "example_path": "sdk-conformance-claim.schema.json#/$defs/build_variant/properties/variant_id",
-      "reason": "Symbol scoped to the containing document; it is only resolvable inside that object and is never an authorization subject."
     },
     {
       "name": "verification_run_id",

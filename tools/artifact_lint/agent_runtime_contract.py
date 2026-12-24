@@ -177,7 +177,7 @@ def check_agent_runtime_contract(lint: Lint) -> None:
     schema = load_json(lint, path)
     defs = schema['$defs']
     state = defs['agent_authority_state']
-    required = {'authority_id', 'agent_id', 'source_commit_id', 'pcr_genesis_event',
+    required = {'authority_id', 'source_commit_id', 'pcr_genesis_event',
                 'key_authorization_event', 'authorization', 'key_state_witness',
                 'agent_lifecycle_witness', 'commits',
                 'authority_bundle', 'signer_dependencies', 'producer_bindings'}
@@ -384,12 +384,12 @@ def check_agent_authority_evidence_fixture(lint: Lint, observations: list | None
         ev = case["evidence"]
         state = ev["state"]
         att = ev["attestation"]
-        require(digest(state) == ev["state_digest"] == att["state_digest"], "state_digest_mismatch")
+        require(digest(state) == att["state_digest"], "state_digest_mismatch")
         require(len(jcs(ev)) <= 262144, "canonical_size")
         accepted = case["accepted_at"]
         require(att["issued_at"] <= accepted < att["expires_at"], "attestation_window")
         auth = state["authorization"]
-        method = auth["verification_method"]
+        method = auth["public_key"]["verification_method"]
         genesis = state["pcr_genesis_event"]
         verify_birth(genesis)
         origin = genesis["payload"]["object"]
@@ -470,7 +470,7 @@ def check_agent_authority_evidence_fixture(lint: Lint, observations: list | None
                 and gate["principal_id"] == expected_controller_account["principal_id"], "controller_gate")
         asre = case["authenticated_signer_evidence"]
         require(asre["authority_commit_id"] == previous and asre["verification_method"] == method
-                and asre["subject_id"] == state["agent_id"] and asre["signer_kind"] == "agent",
+                and asre["subject_id"] == auth["agent_id"] and asre["signer_kind"] == "agent",
                 "signer_binding")
         require(lifecycle["current_state"]["value"] == "active", "inactive")
         require(case["target_event_id"] == case["producer_event"]["event_id"], "target")
@@ -489,16 +489,13 @@ def check_agent_authority_evidence_fixture(lint: Lint, observations: list | None
                 require(probe.errors, "negative_schema_accepted")
                 continue
             require(not probe.errors, "schema_violation")
-            if expected == "historical_full_state_required":
-                require("state" not in ev and case["verification_mode"] == "historical_event", "historical_omission")
-                continue
             if expected == "state_digest_mismatch":
-                require(digest(ev["state"]) != ev["state_digest"], "negative_digest_accepted")
+                require(digest(ev["state"]) != ev["attestation"]["state_digest"], "negative_digest_accepted")
                 continue
             check_portable(case)
             require(isinstance(expected, dict) and expected["accepted"], "negative_case_accepted")
             if case.get("verification_mode") == "historical_event":
-                require(ev["state_digest"] == expected["state_digest"] and
+                require(ev["attestation"]["state_digest"] == expected["state_digest"] and
                         case["verifier_now"] >= ev["attestation"]["expires_at"], "historical_cut")
         except (InvalidSignature, ValueError, KeyError, TypeError, IndexError) as error:
             if not isinstance(error, ValueError) or str(error) != expected:

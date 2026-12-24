@@ -80,7 +80,7 @@ holder Station必须在 invite delivery、Contact delivery 与 consent request �
 
 ### 6.2 跨 Station
 
-请求者可通过 `POST /_arkret/self/consents/request` 请求单项 `voice_call`、`video_call` 或 `presence`。请求者归属站 MUST 从有效的本地会话取得完整 ActorId，按真实来源执行出站限速，并将 `Idempotency-Key` 与同一规范化请求绑定。网络结果不确定时以同一键重放同一请求。响应固定为 `{ "accepted_for_processing": true }`，发起方无核查读口。
+请求者可通过 `POST /_arkret/self/consents/request` 请求单项 `voice_call`、`video_call` 或 `presence`。请求者归属站 MUST 从有效的本地会话取得完整 ActorId，按真实来源执行出站限速，并将 `Idempotency-Key` 与同一规范化请求绑定。网络结果不确定时以同一键重放同一请求。响应固定为 `{}`，发起方无核查读口。
 
 目标 `AccountId.station_id` 与发起站不同时，发起站 MUST 使用 `ak.peer.consent.command.request.v1`，按 RFC 9421 签名向精确目标归属站单跳提交 `{requester_actor_id, holder_account_id, consent_scope}`。签名绑定本次投递的稳定幂等键。接收站 MUST 验证实际签名源是 `requester_actor_id` 的归属站，且签名目的地、本机与 `holder_account_id.station_id` 一致。接收站以完整来源身份进入 §6.1.1 的当地共同入口，限速、去重和 `holder_quarantine` 写入共用事务。分离治理的 Organization PCR 继续由目标归属站经 §6.3.2 代理 `request`，原来源保持不变。Peer 请求的授权成功响应与客户端一致，均不披露目标存在性和受理结果。
 
@@ -142,7 +142,7 @@ Human 的 完整替换、current、quarantine、quota／去重、policy、delive
 | `effects` | `holder_session` | 同 cut 读取 holder quarantine、invite delivery 与 receive policy 的完整 revision/content。required nullable cell 的 null 只证明该 cut 从未写入／当前不存在；缺项或来源未知不能当空值。 |
 | `invite_policy` | `holder_session` | 复用原 closed receive policy，完整 account 必须等于 holder；在同一 PCR 私有接受锁下耐久替换并返回 revision/content。 |
 | `invite_delivery` | `station` | 保留原完整 `InviteDeliveryRequest` 及原认证 notification source；重验 Event／Commit／原 producer 证据和 recipient／introduction 关系，沿同一个 receive-policy、quota、去重、Consent current 与最终 private CAS 接受路径执行。对原 requester 仍只给原 opaque 结果。 |
-| `request` | `station` | 保留 hosting Station 已认证的完整 requester ActorId 与原 closed Consent request；requester 必须为该 hosting Station 的真实 Account，目标必须为 exact holder。原 quota／live-entry 去重和 holder-private queue 在同一接受事务执行，结果仍恒为 accepted_for_processing。 |
+| `request` | `station` | 保留 hosting Station 已认证的完整 requester ActorId 与原 closed Consent request；requester 必须为该 hosting Station 的真实 Account，目标必须为 exact holder。原 quota／live-entry 去重和 holder-private queue 在同一接受事务执行，结果仍恒为 `{}`。 |
 
 分离治理 Organization 的 `invite_delivery_command` 在 H 完成 [邀请 §7](../sync/invite-addressing.md) 的签发、撤销核验和投递绑定后才可发送。H 以认证 station 上下文保留原通知来源与完整 peer delivery，locator 只携 E，代理时窗不得超过 locator 或邀请有效期。G 必须验证 exact H、任期、nonce、时窗，重算 E 承诺，独立核对原 Event、Commit、所需 fact、目标及当前策略。仅 G 执行最终私有 CAS，按原业务意图去重，换代理 nonce 不改变意图。写后丢回执先对账，过期后不得新接纳。有效代理上下文内无法确认原结果时保留未知状态，禁止推定成功、重新发起或释放绑定。
 
@@ -176,7 +176,7 @@ MIMI request 的 opaque consent_id 仅绑定私有 correlation，不进入原生
 
 ## 8. 隐私与管理
 
-list 与 current 只允许原 holder 或正式获准 controller，peer 不读取许可集合、revision、expiry、empty／never_written 或历史。管理 UI 展示完整前态与目标差异；关闭全部以单份空集合原签替换，不再逐 ID 聚合撤销。原生 request 删除 any，仍禁止 invite（邀请走 invite delivery），其结果恒为 accepted_for_processing=true；quarantine、new-source quota、同事务去重及不可枚举响应保持。请求待审不自动授权。
+list 与 current 只允许原 holder 或正式获准 controller，peer 不读取许可集合、revision、expiry、empty／never_written 或历史。管理 UI 展示完整前态与目标差异；关闭全部以单份空集合原签替换，不再逐 ID 聚合撤销。原生 request 删除 any，仍禁止 invite（邀请走 invite delivery），其结果恒为 `{}`；quarantine、new-source quota、同事务去重及不可枚举响应保持。请求待审不自动授权。
 
 ## 9. Conformance
 

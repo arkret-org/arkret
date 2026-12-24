@@ -46,7 +46,7 @@ class VectorRegistryTraceabilityTest(unittest.TestCase):
         (self.root / FIXTURE_REF).write_bytes(data)
         return {FIXTURE_REF: gate.fixture_digest_hex(data)}
 
-    def _run(self, row: dict, digests: dict[str, str] | None) -> list[str]:
+    def _run(self, row: dict, digests: dict[str, str]) -> list[str]:
         return gate.registry_errors({"vectors": [row]}, self.root, digests)
 
     def _active(self, source_refs: list[str]) -> dict:
@@ -55,7 +55,7 @@ class VectorRegistryTraceabilityTest(unittest.TestCase):
     def test_committed_registry_is_traceable(self) -> None:
         registry = json.loads(gate.VECTOR_REGISTRY.read_text(encoding="utf-8"))
         self.assertEqual(
-            gate.registry_errors(registry, gate.ROOT, gate.load_fixture_digests(gate.FIXTURE_DIGESTS)), []
+            gate.registry_errors(registry, gate.ROOT, gate.load_fixture_digests()), []
         )
 
     def test_active_doc_only_row_is_rejected(self) -> None:
@@ -83,8 +83,6 @@ class VectorRegistryTraceabilityTest(unittest.TestCase):
         self.assertTrue(any("fixture digest drift" in error for error in drift), drift)
         unlisted = self._run(self._active([FIXTURE_REF]), {})
         self.assertTrue(any("not listed" in error for error in unlisted), unlisted)
-        missing_report = self._run(self._active([FIXTURE_REF]), None)
-        self.assertTrue(any("report" in error for error in missing_report), missing_report)
 
     def test_crlf_checkout_does_not_create_false_drift(self) -> None:
         lf = self._fixture({"covers_vectors": [VECTOR]})

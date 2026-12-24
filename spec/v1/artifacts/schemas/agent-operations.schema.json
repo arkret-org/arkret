@@ -411,9 +411,6 @@
       },
       "additionalProperties": false
     },
-    "runtime_attestation": {
-      "$ref": "./event-payload.schema.json#/$defs/agent_key_authorize_payload/properties/runtime_attestation"
-    },
     "agent_key_scope": {
       "$ref": "./event-payload.schema.json#/$defs/agent_key_scope"
     },
@@ -989,9 +986,6 @@
         },
         "public_key": {
           "$ref": "#/$defs/agent_runtime_claim_public_key"
-        },
-        "runtime_attestation": {
-          "$ref": "#/$defs/runtime_attestation"
         },
         "proof_of_possession": {
           "$ref": "#/$defs/agent_runtime_key_claim_proof"

@@ -82,10 +82,8 @@
       "required": [
         "schema",
         "principal_id",
-        "eligibility",
         "status",
         "basis",
-        "basis_digest",
         "authority_id",
         "verification_method",
         "issued_at",
@@ -100,23 +98,11 @@
           "$ref": "./common-ids.schema.json#/$defs/did_core_id",
           "description": "Controller principal did_core_id. The consumer independently derives the complete controller AccountId from the key authorization Event and MUST reject a gate whose principal does not match it."
         },
-        "eligibility": {
-          "type": "string",
-          "enum": [
-            "active",
-            "inactive"
-          ],
-          "description": "The only decision a consumer acts on. It is active if and only if status is active."
-        },
         "status": {
           "$ref": "./account-operations.schema.json#/$defs/account_state"
         },
         "basis": {
           "$ref": "#/$defs/controller_account_gate_basis"
-        },
-        "basis_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-          "description": "SHA-256(JCS({principal_id:gate.principal_id,accepted_id:gate.authority_id,status:gate.status,basis:gate.basis})), without a domain prefix. accepted_id is a derived preimage key equal to the original internal request agent_authority_id and owning AA/Station; it is not another wire member. Consumers MUST recompute exact equality from these public Gate fields, independently of signature verification; this does not authenticate the hidden original Record/current ledger head."
         },
         "authority_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id",
@@ -141,33 +127,6 @@
         {
           "if": {
             "properties": {
-              "status": {
-                "const": "active"
-              }
-            },
-            "required": [
-              "status"
-            ]
-          },
-          "then": {
-            "properties": {
-              "eligibility": {
-                "const": "active"
-              }
-            }
-          },
-          "else": {
-            "properties": {
-              "eligibility": {
-                "const": "inactive"
-              }
-            }
-          },
-          "description": "status active holds exactly when eligibility is active; every other status is inactive."
-        },
-        {
-          "if": {
-            "properties": {
               "basis": {
                 "properties": {
                   "kind": {
@@ -187,9 +146,6 @@
             "properties": {
               "status": {
                 "const": "active"
-              },
-              "eligibility": {
-                "const": "active"
               }
             }
           },
@@ -205,9 +161,7 @@
       "required": [
         "agent_id",
         "agent_key_id",
-        "verification_method",
         "public_key",
-        "public_key_digest",
         "controller_principal_id",
         "accepted_commit_id",
         "accepted_at",
@@ -220,16 +174,9 @@
         "agent_key_id": {
           "$ref": "./event-payload.schema.json#/$defs/agent_key_id"
         },
-        "verification_method": {
-          "$ref": "./account-operations.schema.json#/$defs/did_url"
-        },
         "public_key": {
           "$ref": "./agent-operations.schema.json#/$defs/agent_runtime_public_key",
-          "description": "Closed Ed25519 profile. verification_method MUST equal verification_method and key MUST decode to exactly 32 octets."
-        },
-        "public_key_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-          "description": "SHA-256 over the decoded 32 raw Ed25519 octets. It is never a hash of the PublicKey DTO, a JWK, a multibase form or a hex string."
+          "description": "Closed Ed25519 profile. Key MUST decode to exactly 32 octets."
         },
         "controller_principal_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
@@ -400,7 +347,6 @@
       "description": "One exact confirmed StreamCommit state of the Agent Principal Control Realm, carrying the complete PCR genesis Event, key authorization Event, key authorization, key state witness, Agent lifecycle witness and contiguous commits through source_commit_id.",
       "required": [
         "authority_id",
-        "agent_id",
         "source_commit_id",
         "pcr_genesis_event",
         "key_authorization_event",
@@ -416,9 +362,6 @@
         "authority_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id",
           "description": "The immutable owning Station of the user-managed Agent PCR, Agent Account and controller Account pair. Derive it from the complete AccountId.station_id and accepted agent_control genesis/provision, never from a self-reported authority. No PCR handoff is permitted; every Commit is generation zero."
-        },
-        "agent_id": {
-          "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
         "source_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id",
@@ -508,10 +451,10 @@
     },
     "agent_authority_state_evidence": {
       "type": "object",
-      "description": "Portable Agent Authority state evidence. state_digest is the RFC 8785 JCS SHA-256 of state alone, so a compact transport root MAY omit state when the receiver already holds that exact digest fully verified; the receiver MUST restore the complete state before recomputing any digest or verifying any signature.",
+      "description": "Portable Agent Authority state evidence. attestation.state_digest MUST equal SHA-256 of the RFC 8785 JCS bytes of the complete state.",
       "required": [
         "schema",
-        "state_digest",
+        "state",
         "attestation"
       ],
       "properties": {
@@ -520,9 +463,6 @@
         },
         "state": {
           "$ref": "#/$defs/agent_authority_state"
-        },
-        "state_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "attestation": {
           "$ref": "#/$defs/agent_authority_state_attestation"
@@ -575,7 +515,7 @@
     "agent_producer_evidence": {
       "x-arkret-max-canonical-bytes": 1802240,
       "type": "object",
-      "description": "authority_forward Agent sibling. The retained producer signer_resolution_evidence_id addresses the six-member authenticated_signer_evidence alone; authority state and controller gate are independent signed siblings. authority_resolution supplies method-native history for the state attestation and controller gate at their respective observation times. It carries no participation selection. Canonical persistence restores compact state first. The bundle ID addresses the exact controller-bound runtime chain whose last certificate is the endpoint_capability_certificate of the accepted key_authorization_event.",
+      "description": "authority_forward Agent sibling. The retained producer signer_resolution_evidence_id addresses the six-member authenticated_signer_evidence alone; authority state and controller gate are independent signed siblings. authority_resolution supplies method-native history for the state attestation and controller gate at their respective observation times. It carries no participation selection. The bundle ID addresses the exact controller-bound runtime chain whose last certificate is the endpoint_capability_certificate of the accepted key_authorization_event.",
       "required": [
         "endpoint_bundle_id",
         "authenticated_signer_evidence",

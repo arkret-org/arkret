@@ -200,10 +200,6 @@
             "created_at": "2026-08-06T00:00:00.000Z",
             "kind": "ak.mls.commit",
             "payload": {
-              "base_group_state_event_id": "ak:event:Af4SEejSE8i2b42EGKDqqUWAIJ2U3a3CUK-dSaeFoHON",
-              "previous_epoch": "0",
-              "next_epoch": "1",
-              "covered_key_access_revision": "0",
               "commit_base64url": "Y29tbWl0",
               "governance_binding": {
                 "effective_scope": {
@@ -469,23 +465,8 @@
       "mutations": [
         {
           "op": "replace",
-          "path": "/event_submission/event/payload/base_group_state_event_id",
-          "value": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD"
-        },
-        {
-          "op": "replace",
           "path": "/event_submission/event/payload/governance_binding/base_group_state_event_id",
           "value": "ak:event:AQJmSg1s9QyzppFeJL40dN92YVHZeLdBBt3UWHa9XNOD"
-        },
-        {
-          "op": "replace",
-          "path": "/event_submission/event/payload/previous_epoch",
-          "value": "2"
-        },
-        {
-          "op": "replace",
-          "path": "/event_submission/event/payload/next_epoch",
-          "value": "3"
         },
         {
           "op": "replace",

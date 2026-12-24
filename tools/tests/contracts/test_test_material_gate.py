@@ -288,8 +288,9 @@ class TestMaterialGateTest(unittest.TestCase):
             )
             for name, body in supplied.items():
                 dump(artifacts / "fixtures" / name, body)
+            (root / "tools" / "data").mkdir(parents=True, exist_ok=True)
             dump(
-                artifacts / "fixtures" / CLAIM_FIXTURE,
+                root / "tools" / "data" / CLAIM_FIXTURE,
                 claim_fixture(contract_document) if claim is None else claim,
             )
 

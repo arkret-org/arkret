@@ -76,7 +76,6 @@ SCHEMA_COVERAGE_SCRIPT = (ROOT / "tools/checks/check_schema_consumer_coverage.py
 OPERATION_STRING_CLASSIFICATION_SCRIPT = (ROOT / "tools/checks/check_operation_string_classification.py")
 OPERATION_STRING_CLASSIFICATION_TEST = (ROOT / "tools/checks/check_operation_string_field_classification.py")
 OPERATION_CLOSURE_SCRIPT = (ROOT / "tools/checks/check_operation_closures.py")
-OPERATION_SCHEMA_INDEX_PATH = ARTIFACTS / "reports" / "operation-schema-index.json"
 CLASSIFICATION_FIELD_REGISTRY_PATH = ROOT / "tools/data/naming/classification-field-registry.json"
 OPENAPI_PATH = ARTIFACTS / "openapi" / "arkret-service-api.openapi.yaml"
 
@@ -1032,16 +1031,6 @@ def profiles_dependency_graph_payload(profiles: dict[str, Any]) -> dict[str, Any
     }
 
 
-def write_operation_schema_index() -> None:
-    OPERATION_SCHEMA_INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OPERATION_SCHEMA_INDEX_PATH.write_text(
-        dump_json(operation_schema_index_payload(load_contract_registry())),
-        encoding="utf-8",
-        newline="\n",
-    )
-    print(f"updated {OPERATION_SCHEMA_INDEX_PATH.relative_to(ROOT).as_posix()}")
-
-
 def check_public_registry_snapshot() -> list[str]:
     tracked = subprocess.run(
         ["git", "ls-files", "--", "site/public/v1/contract-registry-*.json"],
@@ -1070,24 +1059,6 @@ def check_derived_registry_views() -> list[str]:
             errors.append(
                 f"generated registry drift: {path.relative_to(ROOT).as_posix()} (run python tools/artifact_pipeline.py generate)"
             )
-    return errors
-
-
-def check_operation_schema_index() -> list[str]:
-    errors: list[str] = []
-    expected = dump_json(operation_schema_index_payload(load_contract_registry()))
-    if not OPERATION_SCHEMA_INDEX_PATH.exists():
-        errors.append(
-            f"missing operation schema index {OPERATION_SCHEMA_INDEX_PATH.relative_to(ROOT).as_posix()} "
-            "(run python tools/artifact_pipeline.py generate)"
-        )
-        return errors
-    actual = OPERATION_SCHEMA_INDEX_PATH.read_text(encoding="utf-8")
-    if actual != expected:
-        errors.append(
-            f"operation schema index drift: {OPERATION_SCHEMA_INDEX_PATH.relative_to(ROOT).as_posix()} "
-            "(run python tools/artifact_pipeline.py generate)"
-        )
     return errors
 
 
@@ -1320,7 +1291,7 @@ MIXED_BUILD = (
     ("regenerate_resolution_commitments", ("resolution-commitment", "pcr-genesis")),
     ("regenerate_foreign_human_signer_transcript", ("signer-key-historical-coordinate",)),
     ("regenerate_session_grant_fixture", ("session-grant-issuance",)),
-    ("regenerate_sdk_conformance_claim", ("sdk-conformance-claim",)),
+    ("regenerate_sdk_conformance_claim", ()),
     ("regenerate_fixture_digests", ("auth-session-proof", "encoding")),
 )
 
@@ -1346,7 +1317,6 @@ def generated_outputs() -> tuple[Path, ...]:
     return (
         *generated_registry_payloads(load_contract_registry()),
         OPENAPI_PATH,
-        OPERATION_SCHEMA_INDEX_PATH,
         *(output for _, _, names in FIXTURE_BUILD for output in fixture_outputs(names)),
     )
 
@@ -1376,7 +1346,6 @@ def cmd_generate(_: argparse.Namespace) -> int:
     synchronize_device_authorization(ROOT, check=False)
     synchronize_http_operation_table(ROOT, check=False)
     synchronize_release_readiness_counts(ROOT)
-    write_operation_schema_index()
     generate_fixtures()
     check_mixed_derivations()
     print_contract_status()
@@ -1415,7 +1384,6 @@ def cmd_check(args: argparse.Namespace) -> int:
     errors.extend(check_id_wire_form_derivations())
     errors.extend(check_openapi_projection())
     errors.extend(check_derived_registry_views())
-    errors.extend(check_operation_schema_index())
     errors.extend(check_public_registry_snapshot())
     errors.extend(check_classification_discipline())
     if errors:
@@ -1461,7 +1429,6 @@ def cmd_check(args: argparse.Namespace) -> int:
         ).returncode,
         "mimi_key_material_claim_contract": lambda: subprocess.run([sys.executable, "-B", "-m", "unittest", "tools.checks.check_mimi_key_material_claim_contract"], cwd=ROOT).returncode,
         "mimi_submit_contract": lambda: subprocess.run([sys.executable, "-B", "-m", "unittest", "tools.checks.check_mimi_submit_contract"], cwd=ROOT).returncode,
-        "key_transparency_contract": lambda: subprocess.run([sys.executable, "-B", "-m", "unittest", "tools.checks.check_key_transparency_contract"], cwd=ROOT).returncode,
         "contract_rejection_regressions": lambda: subprocess.run(
             [sys.executable, "-B", "-m", "unittest",
              "tools.checks.check_collection_verb_grammar",

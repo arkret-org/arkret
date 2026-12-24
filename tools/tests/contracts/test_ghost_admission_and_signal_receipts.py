@@ -82,7 +82,7 @@ def audit_decision(request, context):
     ):
         return "not_found"
     if request["material_kind"] == "current":
-        if request["selectors"][0]["realm_ghost_id"] != target:
+        if request["selector"]["realm_ghost_id"] != target:
             return "not_found"
     elif context["event_ghost_id"] != target:
         return "not_found"
@@ -151,7 +151,7 @@ class GhostAdmissionAndAuditVectors(unittest.TestCase):
                 self.assertEqual(audit_decision(inner, context), case["decision"])
         current = self.fixture["audit_requests"]["current"]
         self.assertFalse(request.is_valid({**current, "selectors": []}))
-        self.assertFalse(request.is_valid({**current, "selectors": current["selectors"] * 2}))
+        self.assertFalse(request.is_valid({**current, "selector": [current["selector"]]}))
         self.assertFalse(request.is_valid({**current, "material_kind": "request_status"}))
 
     def test_create_wire_and_management_approval_target_use_the_same_event(self):
@@ -182,7 +182,7 @@ class GhostAdmissionAndAuditVectors(unittest.TestCase):
         signed = validator(MATERIAL, "realm_actor_material_response_body")
         signed.validate(response)
         validator(MATERIAL, "realm_actor_material_signature_input").validate(host)
-        entry, = host["material"]["entries"]
+        entry = host["material"]["entry"]
         self.assertEqual(entry["source_ref"], committed(4, position=1))
         self.assertEqual(entry["current_state"]["revision"]["commit_id"], entry["source_ref"]["commit_id"])
         self.assertNotIn("source_stream_ref", entry["current_state"])

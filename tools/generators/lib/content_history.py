@@ -483,15 +483,15 @@ def verify_recovery_source(record, origin_key):
         raise ValueError("wrong original producer actor")
     if source["replacement"]["actor_id"].get("kind") != "account" or origin_key["station_id"] != source["replacement"]["actor_id"]["account_id"]["station_id"]:
         raise ValueError("origin is not the original owning Account Station")
-    if source["signature"]["verification_method"] != origin_key["verification_method"] or source["verification_method"] != origin_key["verification_method"]:
+    if source["verification_method"] != origin_key["verification_method"]:
         raise ValueError("wrong original origin method")
     Ed25519PublicKey.from_public_bytes(unb64(origin_key["public_key_base64url"])).verify(
-        unb64(source["signature"]["signature"]), b"ak.mls.recovery_source.v1\n" + jcs({k: v for k, v in source.items() if k != "signature"}))
+        unb64(source["signature"]), b"ak.mls.recovery_source.v1\n" + jcs({k: v for k, v in source.items() if k != "signature"}))
     checks = {"event_id": event["event_id"], "replacement": binding["replacement"], "effective_scope": event["scope_ref"],
-              "base_group_state_event_id": payload["base_group_state_event_id"], "previous_epoch": payload["previous_epoch"], "inventory_digest": binding["inventory_digest"]}
+              "base_group_state_event_id": payload["governance_binding"]["base_group_state_event_id"], "previous_epoch": payload["governance_binding"]["previous_epoch"], "inventory_digest": binding["inventory_digest"]}
     if any(source[k] != value for k, value in checks.items()):
         raise ValueError("recovery source differs from original submission")
-    if binding["authorization_event_id"] != binding["replacement"]["authorization_event_id"] or binding["base_group_state_event_id"] != payload["base_group_state_event_id"] or binding["expected_epoch"] != payload["previous_epoch"]:
+    if set(binding) != {"replacement", "expected_epoch", "inventory_digest"} or binding["expected_epoch"] != payload["governance_binding"]["previous_epoch"]:
         raise ValueError("inconsistent original recovery binding")
     parse_time = lambda value: datetime.fromisoformat(value.replace("Z", "+00:00"))
     issued, expiry, accepted = map(parse_time, (source["attested_at"], source["expires_at"], record["covering_commit"]["committed_at"]))

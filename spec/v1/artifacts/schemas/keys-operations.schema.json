@@ -109,7 +109,7 @@
     },
     "endpoint_liveness_attestation": {
       "type": "object",
-      "description": "Closed 6+1 field origin-Station endpoint liveness attestation (ak.endpoint_liveness_attestation.v1) signed over UTF8('ak.endpoint_liveness_attestation.v1\\n') || RFC8785_JCS(object without signature). Both origin Station H at issuance and governance/receiving Station G at first admission MUST enforce: 0 < expires_at - attested_at <= 30000ms, expires_at <= min_chain_cert_expires_at when the EndpointAuthBundle delegation chain is non-empty, attested_at <= G_now + 60000ms (skew tolerance applies only to attested_at and NEVER extends expires_at), and G_now < expires_at. Any later revocation, revoked, or device-generation fence known to G unconditionally overrides an unexpired liveness window and rejects first admission. G recovers the 7 omitted endpoint projection attributes (account_id, device_id, device_signing_key_did, hpke_key, authorized_device_generation, device_status, authorization_window) deterministically from the resolved EndpointAuthBundle identified by endpoint_bundle_id and the authorization fact identified by device_authorize_event_id; missing bundle or unresolvable coordinates fail closed on first admission while exact replay of an already-accepted Event restores the original ledger outcome. owner_transfer_acceptance_intent_digest is required iff attesting ak.realm.owner.transfer successor evidence and MUST be omitted on all other paths. Time checks: ak.time_tolerance.endpoint_attestation.v1, ak.time_tolerance.endpoint_history.v1, ak.time_tolerance.owner_transfer.v1.",
+      "description": "Closed 6+1 field origin-Station endpoint liveness attestation (ak.endpoint_liveness_attestation.v1) signed over UTF8('ak.endpoint_liveness_attestation.v1\\n') || RFC8785_JCS(object without signature). Both origin Station H at issuance and governance/receiving Station G at first admission MUST enforce: 0 < expires_at - attested_at <= 30000ms, expires_at <= min_chain_cert_expires_at when the EndpointAuthBundle delegation chain is non-empty, attested_at <= G_now + 60000ms (skew tolerance applies only to attested_at and NEVER extends expires_at), and G_now < expires_at. Any later revocation, revoked, or device-generation fence known to G unconditionally overrides an unexpired liveness window and rejects first admission. G recovers the 7 omitted endpoint projection attributes (account_id, device_id, device_signing_key_did, hpke_key, authorized_device_generation, authorization_window) deterministically from the resolved EndpointAuthBundle identified by endpoint_bundle_id and the authorization fact identified by device_authorize_event_id; missing bundle or unresolvable coordinates fail closed on first admission while exact replay of an already-accepted Event restores the original ledger outcome. owner_transfer_acceptance_intent_digest is required iff attesting ak.realm.owner.transfer successor evidence and MUST be omitted on all other paths. Time checks: ak.time_tolerance.endpoint_attestation.v1, ak.time_tolerance.endpoint_history.v1, ak.time_tolerance.owner_transfer.v1.",
       "required": [
         "endpoint_bundle_id",
         "device_authorize_event_id",
@@ -156,7 +156,6 @@
         "hpke_key",
         "device_authorize_event_id",
         "authorized_device_generation",
-        "device_status",
         "attested_at",
         "expires_at",
         "authorization_window"
@@ -173,10 +172,6 @@
         },
         "authorized_device_generation": {
           "$ref": "./recovery-session.schema.json#/$defs/device_generation"
-        },
-        "device_status": {
-          "const": "active",
-          "description": "This surface projects usable devices only. A revoked or fenced device is omitted from device_keys or reported through the non-enumerating failures shape, so the projected status is constant rather than a disclosure channel."
         },
         "attested_at": {
           "$ref": "#/$defs/timestamp",
@@ -279,8 +274,7 @@
       "required": [
         "signer_evidence_id",
         "trust_algorithms",
-        "endpoint_liveness_attestation",
-        "endpoint_bundle_id"
+        "endpoint_liveness_attestation"
       ],
       "properties": {
         "signer_evidence_id": {
@@ -297,9 +291,6 @@
         "endpoint_liveness_attestation": {
           "$ref": "#/$defs/endpoint_liveness_attestation",
           "description": "Origin-Station 6+1 field endpoint liveness attestation binding endpoint_bundle_id and device_authorize_event_id. Consumers recover the 7 endpoint projection fields from the verified EndpointAuthBundle and authorization fact; its signer MUST project onto account_id.station_id."
-        },
-        "endpoint_bundle_id": {
-          "$ref": "./common-ids.schema.json#/$defs/endpoint_bundle_id"
         }
       },
       "additionalProperties": false,

@@ -167,18 +167,16 @@ def signing_bytes(value, source=False, delivery=False):
 def sign(value, key, source=False, delivery=False):
     value = copy.deepcopy(value)
     value.pop('signature', None)
-    value['signature'] = {'verification_method': value['verification_method'],
-                          'signature': b64(key.sign(signing_bytes(value, source, delivery)))}
+    value['signature'] = b64(key.sign(signing_bytes(value, source, delivery)))
     return value
 
 
 def verify_signature(value, public_key, source=False, delivery=False):
     signature = value['signature']
-    if (set(signature) != {'verification_method', 'signature'}
-            or signature['verification_method'] != value['verification_method']):
-        raise ValueError('signature role or method mismatch')
+    if not isinstance(signature, str) or len(signature) != 86 or b64(unb64(signature)) != signature:
+        raise ValueError('noncanonical Ed25519 signature')
     Ed25519PublicKey.from_public_bytes(unb64(public_key)).verify(
-        unb64(signature['signature']), signing_bytes(value, source, delivery))
+        unb64(signature), signing_bytes(value, source, delivery))
 
 
 def moment(value):
@@ -194,8 +192,8 @@ def canonical_nonce(value):
 def qualify_reader(inventory, reader):
     """Current authenticated reader/episode/control only; no old scope membership."""
     if (not reader['current_authorized'] or not reader['episode_current'] or not reader['inventory_prepared']
-            or reader['subject_actor_id'] != inventory['actor_id']
-            or reader['authorization_event_id'] != inventory['authorization_event_id']
+            or reader['subject_actor_id'] != inventory['replacement']['actor_id']
+            or reader['authorization_event_id'] != inventory['replacement']['authorization_event_id']
             or reader['role'] not in {'subject_holder', 'agent_controller'}
             or (reader['role'] == 'agent_controller' and not reader['control_authorized'])):
         raise ValueError('no current reader authority for this subject and episode')
@@ -254,7 +252,8 @@ def verify_retirement(result, attestation, inventory, entry, historical):
     expected = {'state', 'replacement', 'inventory_digest', 'inventory_entry_digest', 'request_digest',
                 'effective_scope', 'genesis_event_id', 'governance_station_id', 'governance_generation',
                 'scope_cut', 'group_state_event_id', 'epoch', 'nonce_base64url', 'attested_at', 'verification_method', 'signature'}
-    expected.add('remaining_old_leaf_count' if state == 'removed' else 'terminal_source_digest')
+    if state == 'terminated':
+        expected.add('terminal_source_digest')
     if set(proof) != expected:
         raise ValueError('retirement proof is not closed')
     verify_signature(proof, historical['governor_public_key'])
@@ -288,7 +287,7 @@ def verify_retirement(result, attestation, inventory, entry, historical):
     for key in ('nonce_base64url', 'delivery_challenge_base64url'):
         canonical_nonce(original[key])
     if state == 'removed':
-        if proof['remaining_old_leaf_count'] != 0 or historical['old_endpoint_count'] != 0:
+        if historical['old_endpoint_count'] != 0:
             raise ValueError('displaced endpoints existed at finalization')
     elif (not historical['terminal_irreversible'] or not historical['terminal_all_writes_blocked']
           or not historical['terminal_source_native_qualified']
@@ -485,8 +484,7 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
     scope_authority = {'kind': scope_kind, 'native_source_complete': True,
                        'effective_scope': copy.deepcopy(entry['effective_scope']),
                        'genesis_event_id': entry['genesis_event_id'], 'inception_governor': governor_id}
-    inventory = {'actor_id': replacement['actor_id'], 'replacement': replacement,
-                 'authorization_event_id': replacement['authorization_event_id'], 'pcr_cut': pcr_cut, 'entries': [entry]}
+    inventory = {'replacement': replacement, 'pcr_cut': pcr_cut, 'entries': [entry]}
     authorization = sign({'replacement': replacement, 'inventory_digest': inventory_digest(inventory),
                           'inventory_entry': entry, 'destination_service_id': governor_id,
                           'census_commitment': census_commitment([], []),
@@ -509,14 +507,13 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
                'governance_station_id': governor_id, 'governance_generation': '0', 'scope_cut': scope_cut,
                'group_state_event_id': entry['genesis_event_id'], 'epoch': '12',
                'nonce_base64url': authorization['nonce_base64url'], 'attested_at': '2026-11-09T00:00:01.000Z',
-               'verification_method': governor_method, 'remaining_old_leaf_count': 0}
+               'verification_method': governor_method}
     terminated = copy.deepcopy(removed)
     terminated['state'] = 'terminated'
-    terminated.pop('remaining_old_leaf_count')
     terminated['terminal_source_digest'] = historical['terminal_source_digest']
     results = {state: {'retirement_proof': sign(proof, governor)}
                for state, proof in [('removed', removed), ('terminated', terminated)]}
-    reader = {'subject_actor_id': inventory['actor_id'], 'authorization_event_id': inventory['authorization_event_id'],
+    reader = {'subject_actor_id': inventory['replacement']['actor_id'], 'authorization_event_id': inventory['replacement']['authorization_event_id'],
               'role': 'subject_holder', 'current_authorized': True, 'episode_current': True,
               'inventory_prepared': True, 'control_authorized': False}
     route = {'origin_service_id': origin_id, 'origin_verification_method': origin_method, 'origin_public_key': public(origin),

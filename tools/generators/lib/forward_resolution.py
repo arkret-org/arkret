@@ -5,29 +5,25 @@ from tools.generators.lib.content_history import jcs, unb64
 def expand_forward_sources(request, authenticate_version, authorize_use):
     """Expand a schema-validated body. The callbacks must validate native history and each role."""
     result = dict(request)
-    table = result.pop('service_resolutions', [])
+    resolution = result.pop('producer_service_resolution', None)
     producer = request.get('producer_device_evidence')
     direct = request.get('direct_conversation_founding_forward')
-    if (len(table) > 1
-            or ('service_resolutions' in request and not table)
-            or (table and request['submission_kind'] != 'authority_forward')):
-        raise ValueError('invalid resolution table')
-    used = set()
+    if 'producer_service_resolution' in request and not isinstance(resolution, dict):
+        raise ValueError('invalid producer resolution')
+    used = False
 
     def expand(row, field):
-        index = row.get('service_resolution_index')
-        if type(index) is not int or not 0 <= index < len(table) or index > len(used) or field in row:
-            raise ValueError('invalid resolution reference')
-        entry = table[index]
-        if index == len(used):
-            service, version = authenticate_version(entry)
-            if not service or service != entry['service_id'] or not version or (service, version) in used:
-                raise ValueError('duplicate or unauthenticated service version')
-            used.add((service, version))
+        nonlocal used
+        entry = resolution
+        if used or entry is None or field in row or request['submission_kind'] != 'authority_forward':
+            raise ValueError('missing or misplaced producer resolution')
+        service, version = authenticate_version(entry)
+        if not service or service != entry['service_id'] or not version:
+            raise ValueError('unauthenticated service version')
+        used = True
         if not authorize_use(row, field, entry):
             raise ValueError('service not authorized for this use')
         expanded = dict(row)
-        del expanded['service_resolution_index']
         expanded[field] = entry
         return expanded
 
@@ -43,7 +39,7 @@ def expand_forward_sources(request, authenticate_version, authorize_use):
                 direct, producer_device_evidence=expand(device, 'service_resolution'))
     if producer is not None:
         result['producer_device_evidence'] = expand(producer, 'service_resolution')
-    if len(used) != len(table):
+    if used != (resolution is not None):
         raise ValueError('unused resolution')
     return result
 

@@ -68,7 +68,16 @@ def refresh_event_proofs(cases: list[dict[str, Any]]) -> None:
             body = {k: v for k, v in event.items() if k not in ("event_id", "producer_proof", "unsigned")}
             proof = event["producer_proof"]
         digest = hashlib.sha256(canonical(body)).digest()
-        if row["expected_event_id"] != "ak:event:" + b64u(b"\x01" + digest):
+        event_id = "ak:event:" + b64u(b"\x01" + digest)
+        if "input" in row and body["kind"] == "ak.agent.key.authorize":
+            row["input"]["event_id"] = row["expected_event_id"] = event_id
+            row["prestate"]["confirmed_event_id"] = event_id
+            row["expected_state"]["accepted_event_id"] = event_id
+            write, = row["expected_state"]["writes"]
+            write["value_digest"] = "sha256:" + hashlib.sha256(canonical(body["payload"])).hexdigest()
+        elif body["kind"] == "ak.mls.commit" and "source" in row:
+            row["expected_event_id"] = event_id
+        elif row["expected_event_id"] != event_id:
             raise ValueError(f"Event body drift in {body['kind']}")
         binding = dict(context="ak.event_proof.v1", actor_id=body["actor_id"],
                        event_digest="sha256:" + digest.hex(), verification_method=proof["verification_method"],
@@ -119,8 +128,9 @@ def regenerate(data: dict[str, Any]) -> None:
         "ak.keypackage.peer_claim_receipt.v1": ed25519.Ed25519PrivateKey.from_private_bytes(bytes(range(32, 64))),
     }
     linked_domains = manager_domains | set(claim_keys) | {
+        "ak.realm_actor_material_signature.v1",
         "ak.realm_owner_transfer_acceptance_signature.v1", "ak.applet.configuration_outcome.v1",
-        "ak.device_revoke_approval.v1",
+        "ak.device_revoke_approval.v1", "ak.controller_account_gate.v1",
         "ak.account_registration_control_proof.v1", "ak.recovery_policy_approval.signature.v1",
         "ak.identity_creation_control_proof.v1",
         "ak.keypackage.claim_terminal_receipt.v1", "ak.keypackage.consume_receipt.v1",

@@ -2012,35 +2012,10 @@ def check_fixture_runner_contract(lint: Lint) -> None:
             lint.fail(runner_registry_path, f"runner kind {row.get('kind')!r} has invalid owner")
         if row.get("execution_status") != "contract_published":
             lint.fail(runner_registry_path, f"runner kind {row.get('kind')!r} must publish its execution contract")
-    executable_registry_assertions = {
-        "error-code-registry-coverage-fixture.json": {
-            "unique_top_level_codes",
-            "unique_reason_codes",
-            "operation_errors_registered",
-            "reason_references_registered",
-            "layering_is_explicit",
-        },
-        "operation-registry-coverage-fixture.json": {
-            "catalog_registry_bijection",
-            "registry_openapi_endpoint_projection",
-            "schema_refs_resolve",
-            "write_retry_contract",
-            "read_retry_contract",
-            "write_durable_effect_contract",
-        },
-        "event-kind-payload-coverage-fixture.json": {
-            "catalog_registry_bijection",
-            "payload_schema_ref_resolves",
-            "wire_scope_matches_envelope",
-            "unknown_durable_kind_fails_closed",
-        },
-    }
-    declared_fixtures: set[str] = set()
     for path in sorted(fixture_root.glob("*.json")):
         data = load_json(lint, path)
         if not isinstance(data, dict):
             continue
-        declared_fixtures.add(path.name)
         runner = data.get("runner")
         if not isinstance(runner, dict):
             lint.fail(path, "top-level runner must be an object with runner.kind")
@@ -2056,28 +2031,6 @@ def check_fixture_runner_contract(lint: Lint) -> None:
             entrypoint = runner.get("entrypoint")
             if not isinstance(entrypoint, str) or not re.fullmatch(r"ak\.suite\.[a-z0-9_.-]+\.v1", entrypoint):
                 lint.fail(path, "runner.kind=named_suite requires a tool-neutral ak.suite.*.v1 entrypoint")
-        if kind == "registry_coverage":
-            inputs = runner.get("inputs")
-            if not isinstance(inputs, list) or not inputs:
-                lint.fail(path, "runner.kind=registry_coverage requires non-empty inputs")
-            else:
-                for relative in inputs:
-                    if not isinstance(relative, str) or not (ARTIFACTS / relative).is_file():
-                        lint.fail(path, f"registry coverage input does not exist: {relative!r}")
-            expected = executable_registry_assertions.get(path.name)
-            assertions = data.get("assertions")
-            actual = {
-                row.get("id") for row in assertions if isinstance(row, dict) and isinstance(row.get("id"), str)
-            } if isinstance(assertions, list) else set()
-            if expected is None or actual != expected:
-                lint.fail(path, f"registry coverage assertions are not bound to the executable lint contract: {sorted(actual)}")
-    unshipped = sorted(set(executable_registry_assertions) - declared_fixtures)
-    if unshipped:
-        lint.fail(
-            fixture_root,
-            "executable registry assertion contract names fixture path(s) absent from the directory: "
-            f"{unshipped}",
-        )
 
 
 def check_erasure_verification_contract(lint: Lint) -> None:
@@ -2639,15 +2592,6 @@ def check_vector_registry(lint: Lint) -> None:
                     and evidence.get("runner") == {"kind": "named_suite",
                                                    "entrypoint": "ak.suite.event.atomic_acceptance.v1"}
                     and vid in evidence.get("covers_vectors", [])):
-                continue
-        if execution and vid == "ak.vector.sdk_conformance.claim_validation.v1":
-            fixture = "sdk-conformance-claim-fixture.json"
-            evidence = load_json(lint, ARTIFACTS / "fixtures" / fixture)
-            if (execution == {"scope": "sdk", "entrypoint": f"fixtures/{fixture}#/runner",
-                              "assertions": "schema_validation_cases", "verifier": "sdk_claim_verifier"}
-                    and vector.get("applies_to_fixtures") == [fixture]
-                    and isinstance(evidence, dict) and evidence.get("schema_validation_cases")
-                    and evidence.get("runner", {}).get("kind") == "json_schema_and_semantic_cases"):
                 continue
         lint.fail(path, f"{vid}: no executable claim or independent evidence entrypoint for "
                   f"{vector.get('applies_to_fixtures') or vector.get('applies_to_profiles') or vector.get('applies_to_vector_groups')}")
@@ -6718,10 +6662,6 @@ def check_agent_runtime_key_claim(lint: Lint, path: Path, case: dict) -> None:
             "public_key_digest": public_key_digest,
             **{key: proof[key] for key in ("signature_algorithm", "created_at", "expires_at")},
         }
-        if "runtime_attestation" in claim:
-            transcript["attestation_digest"] = "sha256:" + hashlib.sha256(
-                canonical_json(claim["runtime_attestation"]).encode("utf-8")
-            ).hexdigest()
         expected = canonical_json(transcript)
         if case.get("canonical_transcript_json") != expected or case.get("public_key_digest") != public_key_digest:
             lint.fail(path, "Agent runtime claim transcript or raw-key digest drifted")

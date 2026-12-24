@@ -1839,12 +1839,15 @@ def check_operation_dto_closure(lint: Lint) -> None:
     MUST declare ``additionalProperties: false`` unless the object is explicitly
     marked as an intentional extension surface via ``x_extension_surface: true``
     or a non-empty ``$comment`` (models/common-fields.md DTO-closure policy).
-    Reads the generated operation-schema-index (already verified current).
+    Resolve summaries directly from the canonical operation registry.
     """
-    index_path = ARTIFACTS / "reports" / "operation-schema-index.json"
-    index = load_json(lint, index_path)
-    if not isinstance(index, dict):
+    from tools.artifact_pipeline import operation_schema_index_payload
+
+    index_path = ARTIFACTS / "registry" / "contract-registry.json"
+    registry = load_json(lint, index_path)
+    if not isinstance(registry, dict):
         return
+    index = operation_schema_index_payload(registry)
     def summaries(dto: dict[str, Any]):
         yield dto
         for variant in dto.get("variants", []):

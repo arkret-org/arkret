@@ -240,6 +240,8 @@ class EndpointAuthTest(unittest.TestCase):
         validator.validate(holder)
         returned = dict(holder, candidate_digest=digest(candidate), candidate_pop_signature=self.cap["candidate_pop_signature"])
         validator.validate(returned)
+        response = Draft202012Validator({"$ref": base + "endpoint_reconfirmation_response_body"}, registry=registry)
+        self.assertTrue(any(e.validator == "additionalProperties" for e in response.iter_errors({"candidate_digest": digest(candidate)})))
         for field in ("candidate_digest", "candidate_pop_signature"):
             self.assertFalse(validator.is_valid({k: v for k, v in returned.items() if k != field}))
         with self.assertRaises(InvalidSignature):

@@ -421,9 +421,9 @@ def check_domain(event, cut):
         require(p["actor_id"] == actor and actor["kind"] == "account", "backup principal")
     if kind == "ak.mls.commit":
         binding = p["governance_binding"]
-        require(p["base_group_state_event_id"] == cut["group_head"]
+        require(binding["base_group_state_event_id"] == cut["group_head"]
                 and binding["effective_scope"] == event["scope_ref"]
-                and p["covered_key_access_revision"] == binding["key_access_revision"] == cut["key_access_revision"],
+                and binding["key_access_revision"] == cut["key_access_revision"],
                 "group predecessor")
     if kind == "ak.device.authorize":
         require(p["authorized_by"] == account["principal_id"] and cut["anchor_device"] == p["device_id"]

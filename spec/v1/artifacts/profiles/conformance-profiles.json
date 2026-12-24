@@ -1352,8 +1352,7 @@
     "ak.profile.public_network_identity.v1",
     "ak.profile.organization_high_assurance_identity.v1",
     "ak.profile.principal_control_realm.v1",
-    "ak.profile.direct_conversation_realm.v1",
-    "ak.profile.key_transparency.v1"
+    "ak.profile.direct_conversation_realm.v1"
   ],
   "deployment_profiles": [
     "ak.profile.personal_node.v1",
@@ -1416,7 +1415,6 @@
     "ak.profile.identity_registry.v1": "directory",
     "ak.profile.public_network_identity.v1": "directory",
     "ak.profile.organization_high_assurance_identity.v1": "directory",
-    "ak.profile.key_transparency.v1": "directory",
     "ak.profile.blob_node.v1": "gateway",
     "ak.profile.push_gateway.v1": "gateway",
     "ak.profile.push_gateway.blind_wakeup.v1": "gateway",
@@ -1502,9 +1500,7 @@
   "vector_groups": [
     "ak.vector_group.authority_commit.v1",
     "ak.vector_group.discovery.v1",
-    "ak.vector_group.error_code_registry_coverage.v1",
     "ak.vector_group.event_kind_payload_coverage.v1",
-    "ak.vector_group.operation_registry_coverage.v1",
     "ak.vector_group.redaction.v1",
     "ak.vector_group.security_transaction.v1"
   ],
@@ -1547,12 +1543,12 @@
         "ak.schema.event_payload.v1"
       ],
       "required_fixtures": [
-        "event-kind-payload-coverage-fixture.json"
+        "event-payload-validation-fixture.json"
       ],
       "required_runner_suites": [
         {
           "suite": "event_kind_payload_coverage_fixture",
-          "artifact_fixture": "event-kind-payload-coverage-fixture.json"
+          "artifact_fixture": "event-payload-validation-fixture.json"
         }
       ],
       "optional_extensions": [],
@@ -1569,50 +1565,6 @@
           "binding_kind": "http_json"
         }
       ]
-    },
-    "ak.vector_group.operation_registry_coverage.v1": {
-      "required_event_kinds": [],
-      "rejected_event_kinds": [],
-      "required_schemas": [],
-      "required_fixtures": [
-        "operation-registry-coverage-fixture.json"
-      ],
-      "required_runner_suites": [
-        {
-          "suite": "operation_registry_coverage_fixture",
-          "artifact_fixture": "operation-registry-coverage-fixture.json"
-        }
-      ],
-      "optional_extensions": [],
-      "feature_discovery": {
-        "required": [
-          "operation_registry_coverage_runner"
-        ],
-        "unsupported_optional": "not applicable"
-      },
-      "operation_requirements": []
-    },
-    "ak.vector_group.error_code_registry_coverage.v1": {
-      "required_event_kinds": [],
-      "rejected_event_kinds": [],
-      "required_schemas": [],
-      "required_fixtures": [
-        "error-code-registry-coverage-fixture.json"
-      ],
-      "required_runner_suites": [
-        {
-          "suite": "error_code_registry_coverage_fixture",
-          "artifact_fixture": "error-code-registry-coverage-fixture.json"
-        }
-      ],
-      "optional_extensions": [],
-      "feature_discovery": {
-        "required": [
-          "error_code_registry_coverage_runner"
-        ],
-        "unsupported_optional": "not applicable"
-      },
-      "operation_requirements": []
     },
     "ak.vector_group.redaction.v1": {
       "required_event_kinds": [
@@ -2998,9 +2950,7 @@
       "required_fixtures": [
         "agent-authority-evidence-fixture.json"
       ],
-      "optional_extensions": [
-        "ak.profile.key_transparency.v1"
-      ],
+      "optional_extensions": [],
       "feature_discovery": {
         "required": [
           "agent_signer_evidence",
@@ -4245,8 +4195,7 @@
       "required_schemas": [
         "ak.schema.identity_resolution.v1",
         "ak.schema.identity_receipt.v1",
-        "ak.schema.handle_claim.v1",
-        "ak.schema.key_transparency.v1"
+        "ak.schema.handle_claim.v1"
       ],
       "required_fixtures": [
         "privacy-security-fixture.json",
@@ -4335,12 +4284,10 @@
       "rejected_event_kinds": [],
       "required_schemas": [
         "ak.schema.identity_receipt.v1",
-        "ak.schema.handle_claim.v1",
-        "ak.schema.key_transparency.v1"
+        "ak.schema.handle_claim.v1"
       ],
       "required_fixtures": [
-        "did-webvh-v1-fixture.json",
-        "key-transparency-fixture.json"
+        "did-webvh-v1-fixture.json"
       ],
       "optional_extensions": [
         "did:webvh_witness",
@@ -4352,65 +4299,9 @@
           "history_bearing_did_method",
           "witness_or_watcher_policy",
           "resolver_cache_policy",
-          "did_webvh_1_0",
-          "key_transparency_inclusion_proof",
-          "key_transparency_consistency_proof"
+          "did_webvh_1_0"
         ],
         "unsupported_optional": "return unsupported_did_method"
-      }
-    },
-    "ak.profile.key_transparency.v1": {
-      "description": "Append-only key-transparency profile for principal DID history, PCR device authorization roots, active device-key-set digests and KeyPackage publication digests. Claims require independently verifiable log heads, inclusion proofs, consistency proofs and at least two distinct witness signatures.",
-      "enforcement_phases": [
-        "conformance",
-        "startup_claim_guard"
-      ],
-      "operation_requirements": [
-        {
-          "direction": "provide",
-          "operation_id": "ak.root.identity.read.resolve.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation_id": "ak.root.identity.log.read.list.v1",
-          "binding_kind": "http_json"
-        },
-        {
-          "direction": "provide",
-          "operation_id": "ak.root.identity.receipt.read.list.v1",
-          "binding_kind": "http_json"
-        }
-      ],
-      "required_event_kinds": [],
-      "rejected_event_kinds": [],
-      "required_schemas": [
-        "ak.schema.key_transparency.v1",
-        "ak.schema.identity_receipt.v1"
-      ],
-      "required_fixtures": [
-        "key-transparency-fixture.json",
-        "did-webvh-v1-fixture.json"
-      ],
-      "optional_extensions": [],
-      "feature_discovery": {
-        "required": [
-          "key_transparency_log_head",
-          "key_transparency_inclusion_proof",
-          "key_transparency_consistency_proof",
-          "key_transparency_split_view_evidence"
-        ],
-        "unsupported_optional": "omit the profile claim and fail closed for any high-risk operation whose deployment profile requires log-backed witness evidence"
-      },
-      "default_unsupported_behavior": "fail_closed",
-      "identity": {
-        "did_method": "did:webvh",
-        "did_method_versions": [
-          "did:webvh:1.0"
-        ],
-        "witness_threshold_minimum": 2,
-        "require_inclusion_proof": true,
-        "require_consistency_proof": true
       }
     },
     "ak.profile.blob_node.v1": {
@@ -5468,12 +5359,10 @@
       "rejected_event_kinds": [],
       "required_schemas": [
         "ak.schema.policy.v1",
-        "ak.schema.capability.v1",
-        "ak.schema.key_transparency.v1"
+        "ak.schema.capability.v1"
       ],
       "required_fixtures": [
-        "did-webvh-v1-fixture.json",
-        "key-transparency-fixture.json"
+        "did-webvh-v1-fixture.json"
       ],
       "optional_extensions": [
         "isolated_resolver",
@@ -5484,9 +5373,7 @@
           "resolver_policy",
           "federation_boundary",
           "audit_policy",
-          "did_webvh_1_0",
-          "key_transparency_inclusion_proof",
-          "key_transparency_consistency_proof"
+          "did_webvh_1_0"
         ],
         "unsupported_optional": "deny bridge until explicit policy exists"
       },
@@ -5496,7 +5383,6 @@
       "additional_requirements": {
         "sender_constrained_session_pop_must": "Per RFC 9700 (BCP 240) sender-constrained-token guidance, production current-v1 protected endpoints MUST ALWAYS reject Authorization: Bearer for ak.session.grant even if another proof header is present. For this high-security profile, every protected ak.self.* HTTP operation MUST use single-proof Authorization: Arkret-Session <ak.session.grant> with RFC 9421 HTTP Message Signature (client_session_pop) whose signing key is the session_public_key delegated by ak.session.grant, covering @method/@target-uri/@authority/authorization, content-digest (when body present), idempotency-key (when participating), and x-arkret-wait-for (when present), with created/expires/nonce inside §8.3; DPoP header MUST NOT be mixed into this single-proof mode and raw signature base strings MUST NOT be logged or persisted. The ak.self. prefix is the machine-enforceable default-protected surface; new or unknown operations default to fail closed. See api-conventions.md §3.2 and service-http-binding.md §8.",
         "mls_last_resort_forbidden_must": "Realms claiming this profile MUST NOT allow last-resort KeyPackage join: services MUST NOT advertise ak.feature.mls_last_resort_keypackage.v1 for those Realms, claim responses MUST NOT return last_resort_only=true packages, and requesters MUST treat any last_resort_only=true claim record as profile-forbidden and fail closed.",
-        "key_transparency_must": "High-risk identity, recovery, service delegation and membership decisions MUST verify ak.schema.key_transparency.v1 inclusion and consistency proofs under ak.profile.key_transparency.v1; missing or invalid proof fails closed.",
         "realm_hosting_boundary_must": "This deployment profile is advertised only through ServiceDescribe.supported_profiles and MUST NOT be written into Realm genesis, schema_refs or any Realm facet. It creates no primary_server, hosted_on, home_server, canonical mirror or complete-history authority.",
         "canonical_realm_data_path_must": "Realm creation, facets, invitation, membership, Event persistence, federation and recovery MUST use registered ak.* Event kinds and operations backed by the canonical durable Event store. Private /_coland/* endpoints, in-memory Realm records, caller-seeded Realm ids and arbitrary JSON store-and-forward queues MUST NOT satisfy this profile.",
         "live_claim_gate_must": "ServiceDescribe MUST omit this profile unless live conformance evidence covers independent Station processes and databases, restart on both sides, durable-outbox outage recovery, external-member boundaries, and effective federation_policy enforcement on ingress, destination selection and fanout. Static fixture ids and private state-machine tests are insufficient."
@@ -6093,13 +5979,11 @@
       "rejected_event_kinds": [],
       "required_schemas": [
         "ak.schema.realm_state_snapshot.v1",
-        "ak.schema.encrypted_envelope.v1",
-        "ak.schema.key_transparency.v1"
+        "ak.schema.encrypted_envelope.v1"
       ],
       "required_fixtures": [
         "privacy-security-fixture.json",
-        "did-webvh-v1-fixture.json",
-        "key-transparency-fixture.json"
+        "did-webvh-v1-fixture.json"
       ],
       "optional_extensions": [
         "witness_quorum",
@@ -6110,9 +5994,7 @@
           "snapshot_witness",
           "mls_governance_binding",
           "revocation_freshness",
-          "did_webvh_1_0",
-          "key_transparency_inclusion_proof",
-          "key_transparency_consistency_proof"
+          "did_webvh_1_0"
         ],
         "unsupported_optional": "fail closed for high-risk action"
       },
@@ -6122,7 +6004,6 @@
       "additional_requirements": {
         "sender_constrained_session_pop_must": "Per RFC 9700 (BCP 240) sender-constrained-token guidance, production current-v1 protected endpoints MUST ALWAYS reject Authorization: Bearer for ak.session.grant even if another proof header is present. For this high-security profile, every protected ak.self.* HTTP operation MUST use single-proof Authorization: Arkret-Session <ak.session.grant> with RFC 9421 HTTP Message Signature (client_session_pop) whose signing key is the session_public_key delegated by ak.session.grant, covering @method/@target-uri/@authority/authorization, content-digest (when body present), idempotency-key (when participating), and x-arkret-wait-for (when present), with created/expires/nonce inside §8.3; DPoP header MUST NOT be mixed into this single-proof mode and raw signature base strings MUST NOT be logged or persisted. The ak.self. prefix is the machine-enforceable default-protected surface; new or unknown operations default to fail closed. See api-conventions.md §3.2 and service-http-binding.md §8.",
         "mls_last_resort_forbidden_must": "Realms claiming this profile MUST NOT allow last-resort KeyPackage join: services MUST NOT advertise ak.feature.mls_last_resort_keypackage.v1 for those Realms, claim responses MUST NOT return last_resort_only=true packages, and requesters MUST treat any last_resort_only=true claim record as profile-forbidden and fail closed.",
-        "key_transparency_must": "High-risk identity, recovery, service delegation and membership decisions MUST verify ak.schema.key_transparency.v1 inclusion and consistency proofs under ak.profile.key_transparency.v1; missing or invalid proof fails closed.",
         "sender_constrained_session_pop_covered_components_must": {
           "signature_scenario_id": "ak.http_signature.scenario.client_session_pop.v1",
           "covered_components": [

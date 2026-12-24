@@ -57,11 +57,6 @@
       "file": "query.schema.json",
       "pointer": "/$defs/query_request_body/properties/order_by",
       "reason": "registered ordered query-clause grammar; order_by names the whole ordered clause"
-    },
-    {
-      "file": "sdk-conformance-claim.schema.json",
-      "pointer": "/$defs/clause_claim/properties/evidence",
-      "reason": "evidence is an established collective mass noun scoped by one conformance clause claim"
     }
   ],
   "pagination_objects": [

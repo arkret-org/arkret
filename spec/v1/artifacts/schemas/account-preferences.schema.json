@@ -54,35 +54,6 @@
       },
       "additionalProperties": false
     },
-    "sticker_collection": {
-      "type": "object",
-      "required": [
-        "images"
-      ],
-      "properties": {
-        "images": {
-          "type": "object",
-          "additionalProperties": {
-            "type": "object",
-            "required": [
-              "blob_ref",
-              "media_type"
-            ],
-            "properties": {
-              "blob_ref": {
-                "$ref": "./common-ids.schema.json#/$defs/blob_ref"
-              },
-              "media_type": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            "additionalProperties": false
-          }
-        }
-      },
-      "additionalProperties": false
-    },
     "receipt_override": {
       "type": "object",
       "properties": {

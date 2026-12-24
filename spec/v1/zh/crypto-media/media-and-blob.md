@@ -695,7 +695,7 @@ Cache-Control: public, immutable, max-age=31536000
 - `blob_presign_max_ttl_ms`：grant 允许的最大 TTL 上限（硬上限不超过 3600000 ms）
 - `blob_presign_scope`：grant 允许的 purpose 集合（`media_inline` / `thumbnail` / `download`）与可选 blob_ref pattern（按 Realm / purpose 细分）
 
-服务端在 `ak.self.blob.command.presign.v1` 调用时按 grant constraint 收窄请求的 `max_age_ms` / `purpose`；超过 constraint 返回 `capability_denied`。
+服务端在 `ak.self.blob.command.presign.v1` 调用时按 grant constraint 收窄请求的 `max_age_ms` / `purpose`；超过 constraint 返回 `capability_denied`。成功响应仅返回 `url` 和 `expires_at`，用途由请求和签发的 URL 绑定。
 
 #### 5.4.6 与 §5.2 / §5.3 的关系
 

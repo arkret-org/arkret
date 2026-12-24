@@ -898,7 +898,6 @@
         "payload": {
           "agent_id": "ak:did_core:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN",
           "key_id": "runtime-key",
-          "verification_method": "did:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN#runtime-key",
           "public_key": {
             "kty": "OKP",
             "verification_method": "did:key:z6MkropbstVHAtC86sssM5eC5spGBwHdYK7R98TktHjsbLSN#runtime-key",
@@ -925,16 +924,16 @@
           "issued_at": "2026-09-24T00:00:30.000Z",
           "expected_control_commit_id": "ak:stream_commit:AYDma2zptqX7RcBCDtBQDFvN0iKdfz-FJ3LQtgtIdhri"
         },
-        "event_id": "ak:event:AcuqS-sDyKMLidQ__x6_NOLs4j8Wwof7oJ_o3LMISwp5",
+        "event_id": "ak:event:AWe1ZGKRnmGBlKIAAfhV_pH0j5AUmHDgL8HVqgxuuDn0",
         "producer_proof": {
           "verification_method": "did:web:fixture.example#producer",
           "created_at": "2026-09-24T00:00:30.000Z",
-          "signature": "xLO2f9M67bcnI3vLQQL-3WOtHjlsN6-24kte7ob0rRyE6KaoJxql4n3M0vRJU9R_Xq70bF_pmhD6ivvKbe5wDg"
+          "signature": "JkIV8T0oachg9PTP6EiBWCw3671NhdlWQ89Qf5caBZXtU0QRG95NxMbVpvxcOZIgWZWFcs7DIyjQebzLyUwTAA"
         }
       },
       "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
-      "expected_event_id": "ak:event:AcuqS-sDyKMLidQ__x6_NOLs4j8Wwof7oJ_o3LMISwp5",
-      "expected_signature": "xLO2f9M67bcnI3vLQQL-3WOtHjlsN6-24kte7ob0rRyE6KaoJxql4n3M0vRJU9R_Xq70bF_pmhD6ivvKbe5wDg",
+      "expected_event_id": "ak:event:AWe1ZGKRnmGBlKIAAfhV_pH0j5AUmHDgL8HVqgxuuDn0",
+      "expected_signature": "JkIV8T0oachg9PTP6EiBWCw3671NhdlWQ89Qf5caBZXtU0QRG95NxMbVpvxcOZIgWZWFcs7DIyjQebzLyUwTAA",
       "prestate": {
         "verified_authority": {
           "kind": "ak.agent.key.authorize",
@@ -953,7 +952,7 @@
           "branch": "capability_gated",
           "verification_method": "did:web:fixture.example#producer"
         },
-        "confirmed_event_id": "ak:event:AcuqS-sDyKMLidQ__x6_NOLs4j8Wwof7oJ_o3LMISwp5",
+        "confirmed_event_id": "ak:event:AWe1ZGKRnmGBlKIAAfhV_pH0j5AUmHDgL8HVqgxuuDn0",
         "commits": {
           "expected_control_commit_id": "ak:stream_commit:AYDma2zptqX7RcBCDtBQDFvN0iKdfz-FJ3LQtgtIdhri"
         },
@@ -961,7 +960,7 @@
         "control_commit_id": "ak:stream_commit:AYDma2zptqX7RcBCDtBQDFvN0iKdfz-FJ3LQtgtIdhri"
       },
       "expected_state": {
-        "accepted_event_id": "ak:event:AcuqS-sDyKMLidQ__x6_NOLs4j8Wwof7oJ_o3LMISwp5",
+        "accepted_event_id": "ak:event:AWe1ZGKRnmGBlKIAAfhV_pH0j5AUmHDgL8HVqgxuuDn0",
         "owner": "typed_state_writer",
         "writes": [
           {
@@ -971,7 +970,7 @@
               "runtime-key"
             ],
             "operation": "keyed_set_add",
-            "value_digest": "sha256:f2c417bba554e528ec2eb8c2fdd48bfd912f970dd382d522c0b2960593435cec"
+            "value_digest": "sha256:47f9eefff50ff760820148cfd032244c426dcb084c9d08be6459adeefd8249df"
           }
         ]
       },

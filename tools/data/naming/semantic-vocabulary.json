@@ -110,11 +110,9 @@
     "interval",
     "iterations",
     "known_revision",
-    "leaf_index",
     "lease_fence",
     "limit",
     "max_authority_depth",
-    "max_depth",
     "memory_kib",
     "new_epoch",
     "next_position",
@@ -132,7 +130,6 @@
     "sdp_m_line_index",
     "sequence",
     "series_sequence",
-    "service_resolution_index",
     "snapshot_revision",
     "start_index",
     "status_sequence",
@@ -782,9 +779,6 @@
       "keypackage-operations.schema.json#/$defs/keypackage_claim_record/properties/last_resort_only",
       "keypackage-operations.schema.json#/$defs/keypackage_upload_entry/properties/last_resort_only"
     ],
-    "leaf_index": [
-      "key-transparency.schema.json#/$defs/inclusion_proof/properties/leaf_index"
-    ],
     "lease_fence": [
       "account-operations.schema.json#/$defs/account_binding_receipt/properties/lease_fence",
       "account-operations.schema.json#/$defs/account_registration_control_proof/properties/lease_fence",
@@ -825,9 +819,6 @@
       "capability-grant.schema.json#/allOf/3/then/properties/constraints/items/then/properties/max_authority_depth",
       "event-payload.schema.json#/$defs/capability_grant_payload/properties/grant/allOf/0/then/properties/constraints/contains/properties/max_authority_depth",
       "grant-constraint.schema.json#/properties/max_authority_depth"
-    ],
-    "max_depth": [
-      "extension-manifest.schema.json#/properties/resource_limits/properties/max_depth"
     ],
     "memory_kib": [
       "key-backup.schema.json#/allOf/0/then/properties/encryption/properties/kdf/properties/parameters/properties/memory_kib",
@@ -1118,12 +1109,6 @@
     "server_administrator_enabled": [
       "account-operations.schema.json#/$defs/account_view/properties/server_administrator_enabled"
     ],
-    "service_resolution_index": [
-      "account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence/properties/service_resolution_index",
-      "authority-commit-operations.schema.json#/$defs/founding_unit_device_evidence/properties/service_resolution_index",
-      "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/properties/producer_device_evidence/properties/service_resolution_index",
-      "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/properties/producer_device_evidence/properties/service_resolution_index"
-    ],
     "sidebar_collapsed": [
       "account-preferences.schema.json#/$defs/client_ui_state/properties/sidebar_collapsed"
     ],
@@ -1361,8 +1346,7 @@
       "account-data-encrypted-value.schema.json#/properties/version",
       "account-preferences.schema.json#/$defs/realm_remark/properties/version",
       "contact-remark.schema.json#/properties/version",
-      "encrypted-envelope.schema.json#/properties/version",
-      "event-payload.schema.json#/$defs/agent_key_authorize_payload/properties/runtime_attestation/properties/version"
+      "encrypted-envelope.schema.json#/properties/version"
     ],
     "video_enabled": [
       "agent-operations.schema.json#/$defs/sidecar_current_permission/allOf/0/then/properties/allowed_call_media/properties/video_enabled",

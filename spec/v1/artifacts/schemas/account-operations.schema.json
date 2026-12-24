@@ -690,18 +690,6 @@
       "additionalProperties": false,
       "x-arkret-name-role": "response_body"
     },
-    "account_onboarding_goal": {
-      "type": "object",
-      "required": [
-        "goal"
-      ],
-      "properties": {
-        "goal": {
-          "const": "complete_identity"
-        }
-      },
-      "additionalProperties": false
-    },
     "account_onboarding_state": {
       "type": "object",
       "required": [
@@ -725,7 +713,7 @@
           "$ref": "#/$defs/account_handoff_binding"
         },
         "goal": {
-          "$ref": "#/$defs/account_onboarding_goal"
+          "const": "complete_identity"
         },
         "current_endpoint_auth_bundle": {
           "description": "Required when binding.state == 'bound' and forbidden otherwise. Empty-delegation generation prefix (capability_certificates == []) allowing a pairing candidate device to verify the account's current device_generation offline from SCID before calling ak.gate.account.device_pairing.command.create.v1 without disclosing other devices.",
@@ -1007,7 +995,6 @@
     "account_binding_receipt": {
       "type": "object",
       "required": [
-        "binding_state",
         "binding_kind",
         "account_authority_id",
         "account_subject",
@@ -1022,9 +1009,6 @@
         "issued_at"
       ],
       "properties": {
-        "binding_state": {
-          "const": "bound"
-        },
         "binding_kind": {
           "type": "string",
           "enum": [

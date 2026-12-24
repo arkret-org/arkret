@@ -202,13 +202,13 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         if constants != ["authority_forward", "authority_forward", "committed_replication", "registered_atomic_unit", "authority_forward"]:
             _fail(lint, SCHEMA, "peer_submit_request_body alternatives drift from the registered branch partition")
         allowed_fields = (
-            {"submission_kind", "service_resolutions", "event_submission", "mls_group_state_material", "producer_device_evidence", "producer_agent_evidence", "successor_device_evidence"},
-            {"submission_kind", "service_resolutions", "mls_submission", "mls_group_state_material", "mls_add_claim_sources", "producer_device_evidence", "producer_agent_evidence"},
+            {"submission_kind", "producer_service_resolution", "event_submission", "mls_group_state_material", "producer_device_evidence", "producer_agent_evidence", "successor_device_evidence"},
+            {"submission_kind", "producer_service_resolution", "mls_submission", "mls_group_state_material", "mls_add_claim_sources", "producer_device_evidence", "producer_agent_evidence"},
             {"submission_kind", "replications"},
             {"submission_kind", "unit"},
-            {"submission_kind", "direct_conversation_founding_forward", "service_resolutions"},
+            {"submission_kind", "direct_conversation_founding_forward", "producer_service_resolution"},
         )
-        all_branch_fields = {"service_resolutions", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "successor_device_evidence", "direct_conversation_founding_forward"}
+        all_branch_fields = {"producer_service_resolution", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "successor_device_evidence", "direct_conversation_founding_forward"}
         for index, (item, allowed) in enumerate(zip(branches, allowed_fields, strict=True)):
             forbidden = {
                 next(iter(_required(candidate)))
@@ -219,7 +219,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
                 _fail(lint, SCHEMA, f"peer_submit_request_body alternative {index} must reject every cross-branch field")
 
     peer_properties = peer.get("properties", {})
-    if set(peer_properties) != {"session_anchor_at", "endpoint_auth_bundles", "submission_kind", "service_resolutions", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "successor_device_evidence", "direct_conversation_founding_forward"}:
+    if set(peer_properties) != {"session_anchor_at", "endpoint_auth_bundles", "submission_kind", "producer_service_resolution", "event_submission", "mls_group_state_material", "mls_add_claim_sources", "mls_submission", "producer_device_evidence", "producer_agent_evidence", "replications", "unit", "successor_device_evidence", "direct_conversation_founding_forward"}:
         _fail(lint, SCHEMA, "peer_submit_request_body properties must be the exact branch field set")
     add_claim_sources = peer_properties.get("mls_add_claim_sources", {})
     if add_claim_sources.get("minItems") != 1 or add_claim_sources.get("maxItems") != 1000 or add_claim_sources.get("uniqueItems") is not True or _ref_name(add_claim_sources.get("items")) != "#/$defs/mls_add_claim_source":
@@ -326,11 +326,11 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
 
     replication_outcome = defs["peer_committed_replication_response_body"]
     outcome_properties = replication_outcome.get("properties", {})
-    if set(outcome_properties) != {"submission_kind", "replication_outcomes"}:
-        _fail(lint, SCHEMA, "replication outcome properties must be exactly branch and replication_outcomes")
+    if set(outcome_properties) != {"replication_outcomes"}:
+        _fail(lint, SCHEMA, "replication outcome properties must be exactly replication_outcomes")
     outcomes = outcome_properties.get("replication_outcomes", {})
-    if _required(replication_outcome) != {"submission_kind", "replication_outcomes"}:
-        _fail(lint, SCHEMA, "replication outcome must require only branch and replication_outcomes")
+    if _required(replication_outcome) != {"replication_outcomes"}:
+        _fail(lint, SCHEMA, "replication outcome must require only replication_outcomes")
     if outcomes.get("minItems") != 1 or outcomes.get("maxItems") != 100 or _ref_name(outcomes.get("items")) != "#/$defs/committed_event_replication_outcome":
         _fail(lint, SCHEMA, "replication outcome must return 1..100 same-order typed replication_outcomes")
     result_branches = defs.get("committed_event_replication_outcome", {}).get("oneOf", [])
@@ -397,8 +397,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         ]
         or _ref_name(proofs) != "#/$defs/founding_unit_device_evidence"
         or evidence.get("additionalProperties") is not False
-        or _required(evidence) != {"endpoint_liveness_attestation", "service_resolution_index", "founding_unit_device_authorization"}
-        or evidence.get("properties", {}).get("service_resolution_index") != {"type": "integer", "const": 0}
+        or _required(evidence) != {"endpoint_liveness_attestation", "founding_unit_device_authorization"}
         or _ref_name(evidence.get("properties", {}).get("founding_unit_device_authorization")) != "#/$defs/founding_unit_device_authorization"
         or auth.get("additionalProperties") is not False
         or _required(auth) != {"event_ids", "verification_method", "destination_service_id", "forward_body_digest",
@@ -411,20 +410,17 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         _fail(lint, SCHEMA, "Direct forwarding requires one Device proof with five ordered Event IDs or one Agent proof")
 
     condition = {"required": [direct_key], "properties": {direct_key: {"required": [device_key]}}}
-    resolutions = peer_properties.get("service_resolutions", {})
+    resolutions = peer_properties.get("producer_service_resolution", {})
     if (
-        resolutions.get("maxItems") != 1 or resolutions.get("minItems") != 1
-        or resolutions.get("uniqueItems") is not True
+        resolutions != {"$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"}
         or not any(
             condition in rule.get("if", {}).get("anyOf", [])
-            and rule.get("then") == {"required": ["service_resolutions"]}
-            and rule.get("else") == {"not": {"required": ["service_resolutions"]}}
+            and rule.get("then") == {"required": ["producer_service_resolution"]}
+            and rule.get("else") == {"not": {"required": ["producer_service_resolution"]}}
             for rule in peer.get("allOf", [])
         )
-        or {"if": {"required": [direct_key]},
-            "then": {"properties": {"service_resolutions": {"maxItems": 1}}}} not in peer.get("allOf", [])
     ):
-        _fail(lint, SCHEMA, "Direct Device dictionary required only for Device forwarding, bounded to one resolution")
+        _fail(lint, SCHEMA, "Direct Device forwarding requires exactly one producer service resolution")
     outcomes = defs.get("peer_authority_forward_response_body", {}).get("properties", {}).get("response_body", {})
     commits = founding_outcome.get("properties", {}).get("commits", {})
     if (

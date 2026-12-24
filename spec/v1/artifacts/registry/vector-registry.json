@@ -161,7 +161,7 @@
       "applies_to_fixtures": [
         "agent-authority-evidence-fixture.json"
       ],
-      "description": "Historical Agent materialization freezes original state and tagged acceptance: full agent_authority_state is required in historical_event mode (compact omission rejected), same selector and acceptance replay returns the original root, conflicting acceptance/root never overwrites it, and complete historical method evidence is evaluated at original proof times independent of verifier-now expiry.",
+      "description": "Historical Agent materialization freezes original state and tagged acceptance: complete agent_authority_state is required in every verification mode, same selector and acceptance replay returns the original root, conflicting acceptance/root never overwrites it, and complete historical method evidence is evaluated at original proof times independent of verifier-now expiry.",
       "source_refs": [
         "spec/v1/zh/identity/key-management.md",
         "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json"
@@ -173,14 +173,14 @@
       "domain": "agent",
       "applies_to_fixtures": [
         "agent-participation-fixture.json",
-        "event-kind-payload-coverage-fixture.json",
+        "event-payload-validation-fixture.json",
         "exact-current-state-read-fixture.json"
       ],
       "description": "Realm Agent interaction mode carrier, controller/CAS admission, automatic Sidecar roster, public/private composer and action gates, non-retroactive delivery, scope containment and private context isolation. Explicit scoped reply configuration, independent human/Agent message authority, partial acceptance, effective readiness, and cold/reset/restart recovery boundaries.",
       "source_refs": [
         "spec/v1/zh/models/agent-interaction.md",
         "spec/v1/artifacts/fixtures/agent-participation-fixture.json",
-        "spec/v1/artifacts/fixtures/event-kind-payload-coverage-fixture.json",
+        "spec/v1/artifacts/fixtures/event-payload-validation-fixture.json",
         "spec/v1/artifacts/fixtures/exact-current-state-read-fixture.json",
         "spec/v1/zh/authz/capabilities.md",
         "spec/v1/zh/conformance/conformance-profiles.md"
@@ -517,7 +517,7 @@
       "applies_to_profiles": [
         "ak.profile.station.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: field_access.sensitive_fields read projection handling: redact/hash/omit remove original values, hash uses keyed/salted digest discipline, and unenforceable handling falls back to omit. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: field_access.sensitive_fields read projection handling: redact/hash/omit remove original values, hash uses keyed/salted digest discipline, and unenforceable handling falls back to omit. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/authz/constraint-schema.md"
       ]
@@ -1267,7 +1267,7 @@
       "applies_to_profiles": [
         "ak.profile.constraint.approval_workflow.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: An unmet approval constraint blocks direct execution even for a high-privilege grant: the write MUST NOT take effect before ak.schema.approval_signature.v1 evidence from the required approvers is verified and accepted in the same transaction. approval_mode is the closed single value before_commit, so there is no path that first materializes a proposal object and then approves that object. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: An unmet approval constraint blocks direct execution even for a high-privilege grant: the write MUST NOT take effect before ak.schema.approval_signature.v1 evidence from the required approvers is verified and accepted in the same transaction. approval_mode is the closed single value before_commit, so there is no path that first materializes a proposal object and then approves that object. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/conformance/conformance-suite.md"
       ]
@@ -1279,7 +1279,7 @@
       "applies_to_profiles": [
         "ak.profile.station.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Capability materialization preserves exact issuer and concrete-subject ActorIds, derives maximum depth plus canonical sorted and deduplicated root identities, and requires each parent subject ActorId to equal the child issuer ActorId in full. Producer-supplied derived members and same-DID cross-Station replay are rejected; missing parents remain dependency-pending and independent reducers produce the same state-root input. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Capability materialization preserves exact issuer and concrete-subject ActorIds, derives maximum depth plus canonical sorted and deduplicated root identities, and requires each parent subject ActorId to equal the child issuer ActorId in full. Producer-supplied derived members and same-DID cross-Station replay are rejected; missing parents remain dependency-pending and independent reducers produce the same state-root input. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/conformance/conformance-vectors.md"
       ]
@@ -1291,7 +1291,7 @@
       "applies_to_profiles": [
         "ak.profile.station.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: A multi-level authority chain built from one grant shape: each grant records the grant it was issued under in issuer_authority_refs, and revoking an ancestor invalidates its descendants at read time without any cascading write. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: A multi-level authority chain built from one grant shape: each grant records the grant it was issued under in issuer_authority_refs, and revoking an ancestor invalidates its descendants at read time without any cascading write. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/conformance/conformance-suite.md"
       ]
@@ -1333,7 +1333,7 @@
       "applies_to_profiles": [
         "ak.profile.direct_conversation_realm.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Direct Conversation participant authority is a profile-scoped non-grant source, survives root generation changes, requires the pair's unique immutable binding, and cannot issue child grants. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Direct Conversation participant authority is a profile-scoped non-grant source, survives root generation changes, requires the pair's unique immutable binding, and cannot issue child grants. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/authz/capabilities.md"
       ]
@@ -1412,7 +1412,7 @@
       "applies_to_profiles": [
         "ak.profile.station.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: After an accepted ak.capability.revoke of grant G, a pending Event authorized by a child grant derived from G fails closed or is quarantined with a stable reason code, allow and policy-decision cache entries depending on G or its child are invalidated in the same reducer transaction, and later snapshots and exports never present G as currently valid. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: After an accepted ak.capability.revoke of grant G, a pending Event authorized by a child grant derived from G fails closed or is quarantined with a stable reason code, allow and policy-decision cache entries depending on G or its child are invalidated in the same reducer transaction, and later snapshots and exports never present G as currently valid. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/conformance/conformance-vectors.md"
       ]
@@ -1463,7 +1463,7 @@
       "vector_id": "ak.vector.consent.peer_current.v1",
       "status": "active",
       "domain": "consent",
-      "description": "Remove voice only, preserve the complete presence entry and optional-member presence.; Only one exact prior revision succeeds; stale write has zero effects and requires a fresh read and user confirmation.; Accepted empty remains current when an older accepted Event is replayed; return the original finality only.; Same principal at a different Station selects another peer and inherits no permission.; Only one rule per scope; a second same-scope rule cannot authorize or create another current.; Explicit all-select contains only the registered four scopes; future scope is absent and denied.; At delivery, verify the original invite introduction against the current holder and peer authorization. A removed invite entry stays removed.; A private correlation or accepted_for_processing does not prove a current exists or grant permission.; Caller signs the complete target; facade cannot complete, alter or co-sign the set.; Independent Contact, Realm, device and membership gates are still required.; Expired, future and unknown-constrained entries remain in the same-cut editing value.; Present without requested scope, present empty and never_written are distinct; only the last allows first-write predicate.; A never_written attempt loses to another accepted empty and cannot overwrite it.; Two purposes with distinct IDs serialize the same exact peer; second must refresh its stale prestate.; MIMI voice revoke that also changes presence is not_found with zero writes.; Exact accepted correlation/decision/Event retry returns original result after later native changes; never rolls them back.; Requester/provider cannot read complete current, revision or never_written using an opaque ID.; Native/MIMI any requests reject and do not expand; native invite remains excluded.",
+      "description": "Remove voice only, preserve the complete presence entry and optional-member presence.; Only one exact prior revision succeeds; stale write has zero effects and requires a fresh read and user confirmation.; Accepted empty remains current when an older accepted Event is replayed; return the original finality only.; Same principal at a different Station selects another peer and inherits no permission.; Only one rule per scope; a second same-scope rule cannot authorize or create another current.; Explicit all-select contains only the registered four scopes; future scope is absent and denied.; At delivery, verify the original invite introduction against the current holder and peer authorization. A removed invite entry stays removed.; A private correlation or an empty request acknowledgement does not prove a current exists or grant permission.; Caller signs the complete target; facade cannot complete, alter or co-sign the set.; Independent Contact, Realm, device and membership gates are still required.; Expired, future and unknown-constrained entries remain in the same-cut editing value.; Present without requested scope, present empty and never_written are distinct; only the last allows first-write predicate.; A never_written attempt loses to another accepted empty and cannot overwrite it.; Two purposes with distinct IDs serialize the same exact peer; second must refresh its stale prestate.; MIMI voice revoke that also changes presence is not_found with zero writes.; Exact accepted correlation/decision/Event retry returns original result after later native changes; never rolls them back.; Requester/provider cannot read complete current, revision or never_written using an opaque ID.; Native/MIMI any requests reject and do not expand; native invite remains excluded.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/protocol-simplification-fixture.json",
         "spec/v1/zh/identity/consent-model.md"
@@ -1493,7 +1493,7 @@
       "applies_to_profiles": [
         "ak.profile.direct_conversation_realm.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The ak.self.contact.read.list.v1 projection carries the closed next_prepare_input successor cursor: an accepted row MUST carry it and the five non-authorable contact_state values MUST NOT, its contact_round_id, revision and predecessor_event_id are copied verbatim into the scope_update and tombstone prepare phases, revision is the next Event's revision and predecessor_event_id is the current lineage head rather than that head's predecessor, and a stale cursor is refused with contact_lineage_conflict or contact_scope_stale and MUST be re-read rather than guessed or retried unchanged. It also covers the direction-independent founding edge: the normal responder's accepted Event is its own direction's revision 1, while the normal requester  take their own request Event ID as the bootstrap predecessor and MUST author their first successor at revision 2, so a normal requester narrowing scope or tombstoning right after acceptance is accepted rather than refused as a glare-only shape; complete_through agrees with that revision 1 in all three directions, and a first successor naming the wrong issuer, the wrong contact round, a head that is not the current lineage head, or a revision other than 2 is refused with zero writes. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The ak.self.contact.read.list.v1 projection carries the closed next_prepare_input successor cursor: an accepted row MUST carry it and the five non-authorable contact_state values MUST NOT, its contact_round_id, revision and predecessor_event_id are copied verbatim into the scope_update and tombstone prepare phases, revision is the next Event's revision and predecessor_event_id is the current lineage head rather than that head's predecessor, and a stale cursor is refused with contact_lineage_conflict or contact_scope_stale and MUST be re-read rather than guessed or retried unchanged. It also covers the direction-independent founding edge: the normal responder's accepted Event is its own direction's revision 1, while the normal requester  take their own request Event ID as the bootstrap predecessor and MUST author their first successor at revision 2, so a normal requester narrowing scope or tombstoning right after acceptance is accepted rather than refused as a glare-only shape; complete_through agrees with that revision 1 in all three directions, and a first successor naming the wrong issuer, the wrong contact round, a head that is not the current lineage head, or a revision other than 2 is refused with zero writes. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/identity/contact-and-direct-conversation.md"
       ]
@@ -1518,7 +1518,7 @@
       "applies_to_profiles": [
         "ak.profile.direct_conversation_realm.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Own-Station verified incoming request projection includes exact request_event_id and optional original request_message. The client submits peer/ref, checks the prepared intent and signs without resolving the request Event or verifying foreign receipts/history. The server loads durable evidence and rejects stale, wrong-holder, wrong-peer, misdirected and consumed slots with zero writes. Contact mirrors are never exposed through Event resolve. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Own-Station verified incoming request projection includes exact request_event_id and optional original request_message. The client submits peer/ref, checks the prepared intent and signs without resolving the request Event or verifying foreign receipts/history. The server loads durable evidence and rejects stale, wrong-holder, wrong-peer, misdirected and consumed slots with zero writes. Contact mirrors are never exposed through Event resolve. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/identity/contact-and-direct-conversation.md"
       ]
@@ -1870,7 +1870,7 @@
       "applies_to_profiles": [
         "ak.profile.direct_conversation_realm.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: A lost Direct Conversation founder never transfers the existing pair slot: ordinary recovery of the exact same (principal_id, station_id) resumes as the original founder, while timeout, root Contact recovery policy, third-party attestation and after-the-fact bilateral designation all write nothing. Only an owned Agent awaiting its controller before founding remains awaiting_founder. Either eligible Contact participant may submit before founding. Once founded but not bound, the pair is provisional; the closed wire union has no founder_unrecoverable state, and only a genuinely different stable participant pair derives a new pair_key with no inherited history, MLS state, keys, audit identity or authority. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: A lost Direct Conversation founder never transfers the existing pair slot: ordinary recovery of the exact same (principal_id, station_id) resumes as the original founder, while timeout, root Contact recovery policy, third-party attestation and after-the-fact bilateral designation all write nothing. Only an owned Agent awaiting its controller before founding remains awaiting_founder. Either eligible Contact participant may submit before founding. Once founded but not bound, the pair is provisional; the closed wire union has no founder_unrecoverable state, and only a genuinely different stable participant pair derives a new pair_key with no inherited history, MLS state, keys, audit identity or authority. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/identity/contact-and-direct-conversation.md"
       ]
@@ -1934,7 +1934,7 @@
       "applies_to_profiles": [
         "ak.profile.direct_conversation_realm.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The Direct Conversation resolver reports only server-verifiable send blockers. personal_blocked is absent from the closed wire enum because holder blocklist state is encrypted to holder devices, so a reply carrying it is a schema_violation; it is carried instead by the closed client-local blocker set, which never appears on any wire surface and never turns the resolver state into suspended. Current MLS group, epoch and send-secret readiness is checked separately and fails closed; no historical-key-specific blocker is restored. presence_offline and keypackage_empty remain server-verifiable but are returned only to an existing exact-pair participant, and a non-participant probe gets the same opaque failure as a nonexistent pair. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The Direct Conversation resolver reports only server-verifiable send blockers. personal_blocked is absent from the closed wire enum because holder blocklist state is encrypted to holder devices, so a reply carrying it is a schema_violation; it is carried instead by the closed client-local blocker set, which never appears on any wire surface and never turns the resolver state into suspended. Current MLS group, epoch and send-secret readiness is checked separately and fails closed; no historical-key-specific blocker is restored. presence_offline and keypackage_empty remain server-verifiable but are returned only to an existing exact-pair participant, and a non-participant probe gets the same opaque failure as a nonexistent pair. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/identity/contact-and-direct-conversation.md"
       ]
@@ -2045,7 +2045,7 @@
       "status": "reserved",
       "domain": "encoding",
       "scope": "universal",
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Canonical presentation order over unordered candidate Events sorts on decoded digest octets in unsigned lexicographic order with the canonical suite id as the second key, includes a case where wire-string order contradicts octet order, keeps every candidate with no winner, and never lets the order decide authorization, admission, finality, stream_position or previous_commit_id. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Canonical presentation order over unordered candidate Events sorts on decoded digest octets in unsigned lexicographic order with the canonical suite id as the second key, includes a case where wire-string order contradicts octet order, keeps every candidate with no winner, and never lets the order decide authorization, admission, finality, stream_position or previous_commit_id. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/conformance/conformance-vectors.md"
       ]
@@ -2441,7 +2441,7 @@
       "status": "reserved",
       "domain": "encoding",
       "scope": "universal",
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The canonical MIMI room URI is the current state subject source; hashed subjects, URI fragment truncation and caller-allocated alternate room identifiers are all rejected. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The canonical MIMI room URI is the current state subject source; hashed subjects, URI fragment truncation and caller-allocated alternate room identifiers are all rejected. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/extensions/mimi-interop.md"
       ]
@@ -2579,7 +2579,7 @@
       "applies_to_profiles": [
         "ak.profile.core_event_store.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Realm alias intent is carried by exactly one registered Event kind; namespace activation separately enforces unique names across Realms. Resolution requires both facts, a stale expected_commit_id rejects, and RealmId chat does not depend on the issuer. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Realm alias intent is carried by exactly one registered Event kind; namespace activation separately enforces unique names across Realms. Resolution requires both facts, a stale expected_commit_id rejects, and RealmId chat does not depend on the issuer. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/discovery/object-addressing.md"
       ]
@@ -2781,7 +2781,7 @@
         "ak.profile.station.v1",
         "ak.profile.identity_registry.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Complete recovery units freeze one canonical millisecond authoring checkpoint shared byte-for-byte by both Event created_at values and both producer-proof created_at values; mismatch, non-canonical time, a missing pre-signing floor, or a checkpoint outside the applicable window is rejected before any write. Valid units advance the device generation only through Committed results on the unique lawful PCR Realm stream. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Complete recovery units freeze one canonical millisecond authoring checkpoint shared byte-for-byte by both Event created_at values and both producer-proof created_at values; mismatch, non-canonical time, a missing pre-signing floor, or a checkpoint outside the applicable window is rejected before any write. Valid units advance the device generation only through Committed results on the unique lawful PCR Realm stream. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/crypto-media/device-lifecycle.md",
         "spec/v1/zh/identity/key-management.md"
@@ -2867,18 +2867,6 @@
       ]
     },
     {
-      "vector_id": "ak.vector.identity.key_transparency_proofs.v1",
-      "status": "active",
-      "domain": "identity",
-      "applies_to_fixtures": [
-        "key-transparency-fixture.json"
-      ],
-      "description": "Key transparency proof objects validate against their schema and their semantic outcome, so an inclusion or consistency proof that parses but does not verify is rejected with its registered reason code.",
-      "source_refs": [
-        "spec/v1/artifacts/fixtures/key-transparency-fixture.json"
-      ]
-    },
-    {
       "vector_id": "ak.vector.identity.organization_registration.v1",
       "status": "active",
       "domain": "identity",
@@ -2910,7 +2898,7 @@
       "applies_to_profiles": [
         "ak.profile.identity_registry.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Every PCR outward carrier has an exact registered operation/direction/schema/pointer/policy reverse edge; private kinds have none, and shared-Realm Actor Profile resolution merges unknown, unauthorized and wrong-selector failures. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Every PCR outward carrier has an exact registered operation/direction/schema/pointer/policy reverse edge; private kinds have none, and shared-Realm Actor Profile resolution merges unknown, unauthorized and wrong-selector failures. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/models/realm-and-space.md"
       ]
@@ -2946,7 +2934,7 @@
       "applies_to_profiles": [
         "ak.profile.identity_registry.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The unauthenticated principal-resolution response contains only a service-attested current projection and method-history evidence; every PCR id, Event, receipt, StreamCommit and history field is forbidden. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The unauthenticated principal-resolution response contains only a service-attested current projection and method-history evidence; every PCR id, Event, receipt, StreamCommit and history field is forbidden. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/identity/identity-did.md"
       ]
@@ -2986,7 +2974,7 @@
         "ak.profile.full_client.v1",
         "ak.profile.station.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Recovery policy separates roles inline: every recovery-proof signing entry carries its own backup_hpke entry with a policy-unique key_agreement_ref, proof verification uses only the signing entry, and dangling or duplicate refs, revoked or expired entries, reused signing/HPKE material, suite mismatch and DID-document-only declarations are all rejected. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Recovery policy separates roles inline: every recovery-proof signing entry carries its own backup_hpke entry with a policy-unique key_agreement_ref, proof verification uses only the signing entry, and dangling or duplicate refs, revoked or expired entries, reused signing/HPKE material, suite mismatch and DID-document-only declarations are all rejected. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/identity/key-management.md"
       ]
@@ -2998,7 +2986,7 @@
       "applies_to_profiles": [
         "ak.profile.identity_registry.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Canonical recovery-policy submission shape, closed method-entry validity, PCR allowlist/reducer admission, acceptance-basis materialization and fail-closed retry semantics. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Canonical recovery-policy submission shape, closed method-entry validity, PCR allowlist/reducer admission, acceptance-basis materialization and fail-closed retry semantics. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/identity/key-management.md"
       ]
@@ -3013,7 +3001,7 @@
         "ak.profile.station.v1",
         "ak.profile.identity_registry.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Without a pre-existing independent authority an in-place same-DID handoff after secret compromise is refused and the DID must be re-minted; with one, only a two-entry staged handoff with durable checkpoints is accepted, and the old policy key is revoked last, after re-anchor, new policy, re-wrapped backup envelopes and pointer advance, with idempotent resume from any crash point. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Without a pre-existing independent authority an in-place same-DID handoff after secret compromise is refused and the DID must be re-minted; with one, only a two-entry staged handoff with durable checkpoints is accepted, and the old policy key is revoked last, after re-anchor, new policy, re-wrapped backup envelopes and pointer advance, with idempotent resume from any crash point. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/identity/key-management.md"
       ]
@@ -3546,7 +3534,7 @@
       "applies_to_profiles": [
         "ak.profile.mimi_interop.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Every identifiers query carries a per-request RFC 9421 provider-source signature. Missing or invalid signatures fail before response construction; valid requests return matched=false for every commitment without invoking private discovery or PSI; a missing @target-uri fails the coverage check, and a target URI replaced after signing fails signature verification. mimi-room-uri is required whenever the endpoint addresses one MIMI room. The provider-directory read does not inherit this profile. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Every identifiers query carries a per-request RFC 9421 provider-source signature. Missing or invalid signatures fail before response construction; valid requests return matched=false for every commitment without invoking private discovery or PSI; a missing @target-uri fails the coverage check, and a target URI replaced after signing fails signature verification. mimi-room-uri is required whenever the endpoint addresses one MIMI room. The provider-directory read does not inherit this profile. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/extensions/mimi-interop.md"
       ]
@@ -3558,7 +3546,7 @@
       "applies_to_profiles": [
         "ak.profile.mimi_interop.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The provider directory carries its full required security core and capability declaration, and its domain-prefixed raw signature verifies over the exact canonical unsigned projection: missing required capabilities or empty capability arrays, tampered endpoints / cipher suites / content profiles / room policy components, a proof controller different from service_id, an unknown extension attempting to change routing, a stale created_at, a dev digest in place of a signature, and an HTTP-signature-valid but directory-JWS-invalid response (and the reverse) MUST all be rejected. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The provider directory carries its full required security core and capability declaration, and its domain-prefixed raw signature verifies over the exact canonical unsigned projection: missing required capabilities or empty capability arrays, tampered endpoints / cipher suites / content profiles / room policy components, a proof controller different from service_id, an unknown extension attempting to change routing, a stale created_at, a dev digest in place of a signature, and an HTTP-signature-valid but directory-JWS-invalid response (and the reverse) MUST all be rejected. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/extensions/mimi-interop.md"
       ]
@@ -3582,7 +3570,7 @@
       "applies_to_profiles": [
         "ak.profile.mimi_interop.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The semantic /update/kind discriminator selects exactly one branch: ak.mimi.room_binding requires one matching caller-authored Event admitted unchanged, while every other kind is receipt-only and forbids that Event; all pre-admission branch errors share one outward bucket. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The semantic /update/kind discriminator selects exactly one branch: ak.mimi.room_binding requires one matching caller-authored Event admitted unchanged, while every other kind is receipt-only and forbids that Event; all pre-admission branch errors share one outward bucket. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/extensions/mimi-interop.md"
       ]
@@ -3825,7 +3813,7 @@
       "applies_to_profiles": [
         "ak.profile.core_event_store.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Field patches apply atomically against the declared pre-state: a partially applied patch or an unbound pre-state is rejected and the target object is left completely unchanged. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Field patches apply atomically against the declared pre-state: a partially applied patch or an unbound pre-state is rejected and the target object is left completely unchanged. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/conformance/conformance-vectors.md"
       ]
@@ -3849,7 +3837,7 @@
       "applies_to_profiles": [
         "ak.profile.core_event_store.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Pins strand update/tracks update to data-plane target_ref routing while stage.set follows its registered execution contract; reducer projections are recomputed from the single registered base, remain independent of receiver-local projections, hold on missing dependencies, and reject missing/multiple bases or non-canonical projected post-state with reducer_projection_failed. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Pins strand update/tracks update to data-plane target_ref routing while stage.set follows its registered execution contract; reducer projections are recomputed from the single registered base, remain independent of receiver-local projections, hold on missing dependencies, and reject missing/multiple bases or non-canonical projected post-state with reducer_projection_failed. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/conformance/conformance-vectors.md"
       ]
@@ -3861,7 +3849,7 @@
       "applies_to_profiles": [
         "ak.profile.core_event_store.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Pins the event-and-patch.md Â§4.2.4 slot-existence rule against the machine-readable redactable-field-registry.json: $op=\"unset\" on every registered content-carrier slot is rejected with patch_unset_redactable_field, plaintext and encrypted forms of one slot decide identically, $op=\"set\" with an empty body stays ordinary authoring, and metadata.title / metadata.summary / metadata.fields.* accept unset so an optional field can never become write-once. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Pins the event-and-patch.md Â§4.2.4 slot-existence rule against the machine-readable redactable-field-registry.json: $op=\"unset\" on every registered content-carrier slot is rejected with patch_unset_redactable_field, plaintext and encrypted forms of one slot decide identically, $op=\"set\" with an empty body stays ordinary authoring, and metadata.title / metadata.summary / metadata.fields.* accept unset so an optional field can never become write-once. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/conformance/conformance-vectors.md"
       ]
@@ -4148,7 +4136,7 @@
       "applies_to_profiles": [
         "ak.profile.core_event_store.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Realm Link transition contract: all declared initial states and transitions are accepted, tombstoned is terminal except byte-equivalent replay, undeclared transitions reject with realm_link_invalid_transition, competing same-revision transitions are serialized and stale commands reject without changing the confirmed state, general graph cycles remain valid, and self-reference rejects with realm_link_self_reference. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Realm Link transition contract: all declared initial states and transitions are accepted, tombstoned is terminal except byte-equivalent replay, undeclared transitions reject with realm_link_invalid_transition, competing same-revision transitions are serialized and stale commands reject without changing the confirmed state, general graph cycles remain valid, and self-reference rejects with realm_link_self_reference. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/models/realm-links.md"
       ]
@@ -4588,25 +4576,6 @@
       ]
     },
     {
-      "vector_id": "ak.vector.sdk_conformance.claim_validation.v1",
-      "status": "active",
-      "domain": "sdk_conformance",
-      "applies_to_fixtures": [
-        "sdk-conformance-claim-fixture.json"
-      ],
-      "description": "An SDK conformance claim validates against its schema and its semantic outcome, so a claim that parses but overstates the verified surface is rejected with its registered reason code.",
-      "source_refs": [
-        "spec/v1/artifacts/fixtures/sdk-conformance-claim-fixture.json",
-        "spec/v1/zh/conformance/conformance-profiles.md"
-      ],
-      "execution": {
-        "scope": "sdk",
-        "entrypoint": "fixtures/sdk-conformance-claim-fixture.json#/runner",
-        "assertions": "schema_validation_cases",
-        "verifier": "sdk_claim_verifier"
-      }
-    },
-    {
       "vector_id": "ak.vector.search.blind_index_stale_posting_fail_closed.v1",
       "status": "active",
       "domain": "search",
@@ -4779,7 +4748,7 @@
       "applies_to_profiles": [
         "ak.profile.sidecar.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Runtime producer and controller consumer bind exchange identity only to the accepted request Event id and reject message, local-intent and unaccepted identities. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Runtime producer and controller consumer bind exchange identity only to the accepted request Event id and reject message, local-intent and unaccepted identities. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/models/sidecar.md"
       ]
@@ -4791,7 +4760,7 @@
       "applies_to_profiles": [
         "ak.profile.sidecar.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Same-sequence request and control siblings choose the bytewise maximum canonical accepted Event envelope digest, never Event id, HLC, arrival or database order. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Same-sequence request and control siblings choose the bytewise maximum canonical accepted Event envelope digest, never Event id, HLC, arrival or database order. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/models/sidecar.md"
       ]
@@ -4803,7 +4772,7 @@
       "applies_to_profiles": [
         "ak.profile.sidecar.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Controller-only complete pagination and structural Event pairing recover private Sidecar context locators without adding a disclosure endpoint. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Controller-only complete pagination and structural Event pairing recover private Sidecar context locators without adding a disclosure endpoint. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/models/sidecar.md"
       ]
@@ -4815,7 +4784,7 @@
       "applies_to_profiles": [
         "ak.profile.sidecar.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: An enrolled and otherwise eligible owned Agent without a published KeyPackage is in desired_agent_ids but outside effective access with access_readiness=key_material_pending and no plaintext branch; it gains only post-join epoch keys through the Sidecar Welcome, and once deactivated or withdrawn from this Sidecar by the controller it leaves the derived desired set, addressing and delivery stop immediately, a durable MLS removal obligation is created, and its later proofs, writes and queries fail closed. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json. Check read-only solo resume, revision races, exact replay, stale roster, empty MLS rotation, durable continuation and termination before consume.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: An enrolled and otherwise eligible owned Agent without a published KeyPackage is in desired_agent_ids but outside effective access with access_readiness=key_material_pending and no plaintext branch; it gains only post-join epoch keys through the Sidecar Welcome, and once deactivated or withdrawn from this Sidecar by the controller it leaves the derived desired set, addressing and delivery stop immediately, a durable MLS removal obligation is created, and its later proofs, writes and queries fail closed. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above. Check read-only solo resume, revision races, exact replay, stale roster, empty MLS rotation, durable continuation and termination before consume.",
       "source_refs": [
         "spec/v1/zh/models/sidecar.md"
       ]
@@ -4827,7 +4796,7 @@
       "applies_to_profiles": [
         "ak.profile.sidecar.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Concurrent Realm and main Strand creation for one (controller_account_id, source_realm_id) converge on a single Sidecar whose realm_id is the winning create event_id retyped, callers may not supply or overwrite it, a mutated draft conflicts with zero writes while the exact draft replays idempotently, and context attach only projects the (realm_id, source_context_ref) mapping without creating membership, Strand or Relation. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Concurrent Realm and main Strand creation for one (controller_account_id, source_realm_id) converge on a single Sidecar whose realm_id is the winning create event_id retyped, callers may not supply or overwrite it, a mutated draft conflicts with zero writes while the exact draft replays idempotently, and context attach only projects the (realm_id, source_context_ref) mapping without creating membership, Strand or Relation. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/models/sidecar.md"
       ]
@@ -4839,7 +4808,7 @@
       "applies_to_profiles": [
         "ak.profile.sidecar.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Explicit response closed loop with runtime addressed/self eligibility and restart dedupe gates, coordinator completion policy, causal request refs, controller validation, fail-closed non-echo handling, and controller-authored durable close control. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Explicit response closed loop with runtime addressed/self eligibility and restart dedupe gates, coordinator completion policy, causal request refs, controller validation, fail-closed non-echo handling, and controller-authored durable close control. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/models/sidecar.md"
       ]
@@ -4851,7 +4820,7 @@
       "applies_to_profiles": [
         "ak.profile.sidecar.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Containment: plaintext or shared-scope occurrences of exchange binding/control schema ids or exchange_id are hard rejects/invalid; publish output, Account Data, and public/shared surfaces carry no exchange material. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Containment: plaintext or shared-scope occurrences of exchange binding/control schema ids or exchange_id are hard rejects/invalid; publish output, Account Data, and public/shared surfaces carry no exchange material. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/models/sidecar.md"
       ]
@@ -4863,7 +4832,7 @@
       "applies_to_profiles": [
         "ak.profile.sidecar.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Event-fold and local-cache recovery: rebuild from accepted private history, fold validation, no Account Data merge, controller-controlled ordering and sibling resolution, terminal absorption, reassignment, action-by-response-set mapping, and projection schema state invariants. The actual account-stream consumer, backfill and restart paths atomically install history, current and projection verification basis at one authenticated cut before checkpoints; incomplete cuts preserve the prior authorized verified cut and recover automatically, without refresh or repeated request execution. Live UI responsiveness and bounded scheduling require the named production acceptance cases in sidecar section 8.2 and conformance-vectors section 3.16. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Event-fold and local-cache recovery: rebuild from accepted private history, fold validation, no Account Data merge, controller-controlled ordering and sibling resolution, terminal absorption, reassignment, action-by-response-set mapping, and projection schema state invariants. The actual account-stream consumer, backfill and restart paths atomically install history, current and projection verification basis at one authenticated cut before checkpoints; incomplete cuts preserve the prior authorized verified cut and recover automatically, without refresh or repeated request execution. Live UI responsiveness and bounded scheduling require the named production acceptance cases in sidecar section 8.2 and conformance-vectors section 3.16. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/models/sidecar.md"
       ]
@@ -4888,7 +4857,7 @@
       "applies_to_profiles": [
         "ak.profile.sidecar.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Only explicit controller confirmation creates one allowlisted ordinary shared Event, with zero private identifiers, history or locators. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Only explicit controller confirmation creates one allowlisted ordinary shared Event, with zero private identifiers, history or locators. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/models/sidecar.md"
       ]
@@ -4900,7 +4869,7 @@
       "applies_to_profiles": [
         "ak.profile.sidecar.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Context attach establishes only the source-context mapping and rejects extra track or message fields under the closed schema; the local echo projection rebuilds without duplicating requests or Agent executions, orders after the last seen shared position by stable key, keeps the main Strand title, breadcrumb and track tabs visible in fixed merged presentation; the authorized controller reads requests and user-facing replies without publish, approval, mode switching or manual refresh, while other source Strand members receive and see none of them; the closed view-state plaintext has no display_mode field, shows an empty state instead of falling back to shared read/write, and admits only requests and explicit user-facing responses into the echo. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Context attach establishes only the source-context mapping and rejects extra track or message fields under the closed schema; the local echo projection rebuilds without duplicating requests or Agent executions, orders after the last seen shared position by stable key, keeps the main Strand title, breadcrumb and track tabs visible in fixed merged presentation; the authorized controller reads requests and user-facing replies without publish, approval, mode switching or manual refresh, while other source Strand members receive and see none of them; the closed view-state plaintext has no display_mode field, shows an empty state instead of falling back to shared read/write, and admits only requests and explicit user-facing responses into the echo. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/models/sidecar.md"
       ]
@@ -4912,7 +4881,7 @@
       "applies_to_profiles": [
         "ak.profile.sidecar.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The Sidecar participant set is exactly the controller plus the currently enrolled and eligible owned Agents of this Sidecar whose read access follows the verified active MLS tree and admission generation; exactly one genesis wins through Station admission and compare-and-set, the server generates no MLS private state, forges no GroupInfo or ratchet-tree digest and offers no bootstrap endpoint bypassing Event proof, and every binding mutation fails closed. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: The Sidecar participant set is exactly the controller plus the currently enrolled and eligible owned Agents of this Sidecar whose read access follows the verified active MLS tree and admission generation; exactly one genesis wins through Station admission and compare-and-set, the server generates no MLS private state, forges no GroupInfo or ratchet-tree digest and offers no bootstrap endpoint bypassing Event proof, and every binding mutation fails closed. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/models/sidecar.md"
       ]
@@ -4924,7 +4893,7 @@
       "applies_to_profiles": [
         "ak.profile.sidecar.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Desired membership, a delivered Welcome and a claimed KeyPackage are each insufficient alone and any incomplete combination stays pending; only an accepted Add Commit, a matching accepted Welcome referencing it, and that device consuming the same claim on an authenticated session together make the device effective, and other devices of the same principal gain nothing automatically. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Desired membership, a delivered Welcome and a claimed KeyPackage are each insufficient alone and any incomplete combination stays pending; only an accepted Add Commit, a matching accepted Welcome referencing it, and that device consuming the same claim on an authenticated session together make the device effective, and other devices of the same principal gain nothing automatically. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/models/sidecar.md"
       ]
@@ -4936,7 +4905,7 @@
       "applies_to_profiles": [
         "ak.profile.sidecar.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: When an Agent publishes, actor_id and executed_by are a single Agent DID with no group-style composite attribution; publishing content covered only by another Agent's grant, or without a fresh approval, fails closed, while its own grant lets it publish independently under its single DID. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: When an Agent publishes, actor_id and executed_by are a single Agent DID with no group-style composite attribution; publishing content covered only by another Agent's grant, or without a fresh approval, fails closed, while its own grant lets it publish independently under its single DID. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/models/sidecar.md"
       ]
@@ -4948,7 +4917,7 @@
       "applies_to_profiles": [
         "ak.profile.sidecar.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Every shared list, expansion, activity, export, URL, log and telemetry surface discloses no Sidecar locator, identity, content or fold input. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Every shared list, expansion, activity, export, URL, log and telemetry surface discloses no Sidecar locator, identity, content or fold input. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/models/sidecar.md"
       ]
@@ -4973,7 +4942,7 @@
       "applies_to_profiles": [
         "ak.profile.sidecar.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Sidecar union history exposes a checkpoint bounded by the controller's own eligibility; it never widens historical visibility beyond the effective access of the requesting principal. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: Sidecar union history exposes a checkpoint bounded by the controller's own eligibility; it never widens historical visibility beyond the effective access of the requesting principal. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/models/sidecar.md"
       ]
@@ -5118,7 +5087,7 @@
       "applies_to_profiles": [
         "ak.profile.core_event_store.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: One ak.strand.tracks.update patches tracks atomically: switching the primary within a single Event never exposes an intermediate projection with two or zero primary=true, enable/disable and profile updates land in the same typed current update, a violating Event is rejected with schema_violation leaving tracks unchanged, and unregistered TrackNames are rejected rather than created from regex shape. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: One ak.strand.tracks.update patches tracks atomically: switching the primary within a single Event never exposes an intermediate projection with two or zero primary=true, enable/disable and profile updates land in the same typed current update, a violating Event is rejected with schema_violation leaving tracks unchanged, and unregistered TrackNames are rejected rather than created from regex shape. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/conformance/conformance-vectors.md"
       ]
@@ -5234,7 +5203,7 @@
       "applies_to_profiles": [
         "ak.profile.full_client.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: DeviceMessageEnvelope requires a sender-assigned device_message_id; unacknowledged byte-identical redelivery executes durable handler effects once, conflicting reuse fails with duplicate_conflict/device_message_id_conflict, and distinct ids remain distinct logical messages. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: DeviceMessageEnvelope requires a sender-assigned device_message_id; unacknowledged byte-identical redelivery executes durable handler effects once, conflicting reuse fails with duplicate_conflict/device_message_id_conflict, and distinct ids remain distinct logical messages. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above.",
       "source_refs": [
         "spec/v1/zh/conformance/conformance-vectors.md"
       ]
@@ -5669,12 +5638,6 @@
       "execution_status": "contract_published",
       "execution_contract": "runner.entrypoint MUST match ^ak\\.suite\\.[a-z0-9_.-]+\\.v1$ and is a tool-neutral suite identifier. A verifier maps it to a local implementation and MUST execute the fixture assertions, not merely load the file. Unknown or unmapped suite IDs fail closed.",
       "owner": "protocol"
-    },
-    {
-      "kind": "registry_coverage",
-      "execution_status": "contract_published",
-      "execution_contract": "Load runner.inputs and execute the registered assertion IDs against canonical registries and generated views.",
-      "owner": "in_tree_lint"
     },
     {
       "kind": "json_schema_and_semantic_cases",

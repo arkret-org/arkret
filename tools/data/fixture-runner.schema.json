@@ -300,37 +300,6 @@
           "type": "object",
           "required": [
             "kind",
-            "inputs"
-          ],
-          "additionalProperties": false,
-          "properties": {
-            "kind": {
-              "const": "registry_coverage"
-            },
-            "inputs": {
-              "$ref": "#/$defs/names"
-            }
-          }
-        },
-        "assertions": {
-          "type": "array",
-          "minItems": 1
-        }
-      },
-      "anyOf": [
-        {
-          "required": [
-            "assertions"
-          ]
-        }
-      ]
-    },
-    {
-      "properties": {
-        "runner": {
-          "type": "object",
-          "required": [
-            "kind",
             "canonicalization",
             "must_not_allocate_declared_cardinality"
           ],

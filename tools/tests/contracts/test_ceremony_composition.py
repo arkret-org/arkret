@@ -25,12 +25,12 @@ class CeremonyComposition(unittest.TestCase):
             self.assertFalse(validator.is_valid({k: v for k, v in scope.items() if k != missing}))
         self.assertFalse(validator.is_valid(dict(scope, match_kind="children")))
 
-    def test_forward_table_requires_a_single_verified_producer(self):
+    def test_forward_resolution_requires_a_single_verified_producer(self):
         from tools.generators.lib.forward_resolution import expand_forward_sources
-        source = dict(service_resolution_index=0)
+        source = {}
         first = dict(service_id="H", version="one")
         second = dict(service_id="H", version="two")
-        body = dict(submission_kind="authority_forward", service_resolutions=[first],
+        body = dict(submission_kind="authority_forward", producer_service_resolution=first,
                     producer_device_evidence=source)
         calls = []
 
@@ -49,14 +49,11 @@ class CeremonyComposition(unittest.TestCase):
 
         expected = stable(body)
         self.assertEqual(calls, ["one", "service_resolution"])
-        refreshed = dict(body, service_resolutions=[first, second],
-                         producer_device_evidence=dict(service_resolution_index=1))
-        for bad in (dict(refreshed, service_resolutions=[first, dict(first)]),
-                    dict(body, service_resolutions=[first, second]),
-                    dict(body, service_resolutions=[]),
+        self.assertNotEqual(expected, stable(dict(body, producer_service_resolution=second)))
+        for bad in (dict(body, producer_service_resolution=[first]),
+                    dict(body, producer_service_resolution=None),
                     dict(body, submission_kind="committed_replication"),
-                    *(dict(body, producer_device_evidence=dict(service_resolution_index=i))
-                      for i in (-1, True, 1, "0"))):
+                    dict(body, producer_device_evidence=None)):
             with self.assertRaises(ValueError):
                 stable(bad)
         with self.assertRaises(ValueError):
@@ -176,7 +173,7 @@ class CeremonyComposition(unittest.TestCase):
                                   check_original)
 
         body = deepcopy(request)
-        body["service_resolutions"] = [{"service_id": "H", "version_id": 1}]
+        body["producer_service_resolution"] = {"service_id": "H", "version_id": 1}
         expected = "sha256:" + hashlib.sha256(canonical(body)).hexdigest()
         liveness_unsigned = {
             "endpoint_bundle_id": "owner-bundle",
@@ -203,7 +200,6 @@ class CeremonyComposition(unittest.TestCase):
         }
         body[forward][devices] = {
             "endpoint_liveness_attestation": deepcopy(reusable_liveness),
-            "service_resolution_index": 0,
             "founding_unit_device_authorization": auth,
         }
         self.assertEqual(direct_device_forward_digest(body), expected)
@@ -216,11 +212,10 @@ class CeremonyComposition(unittest.TestCase):
             array[1], array[2] = array[2], array[1]
 
         for mutate in (
-            lambda x: x.pop("service_resolutions"),
-            lambda x: x["service_resolutions"][0].update(version_id=99),
-            lambda x: x[forward][devices].update(service_resolution_index=4),
+            lambda x: x.pop("producer_service_resolution"),
+            lambda x: x["producer_service_resolution"].update(version_id=99),
             lambda x: x[forward][devices]["founding_unit_device_authorization"]["authorization_ref"].update(event_id="wrong-auth"),
-            lambda x: x["service_resolutions"].append({"service_id": "H", "version_id": 2}),
+            lambda x: x.update(producer_service_resolution=[x["producer_service_resolution"]]),
             swap,
             lambda x: x[forward][devices]["founding_unit_device_authorization"]["event_ids"].pop(),
             lambda x: x["endpoint_auth_bundles"][0].update(endpoint_bundle_id="other"),
@@ -239,7 +234,7 @@ class CeremonyComposition(unittest.TestCase):
         verify(request)
         self.assertEqual(seen, [f"event-{n}" for n in range(5)])
         with self.assertRaises(ValueError):
-            verify(dict(request, service_resolutions=[{"service_id": "H", "version_id": 1}]))
+            verify(dict(request, producer_service_resolution={"service_id": "H", "version_id": 1}))
         rows[2]["event"]["producer_proof"]["verification_method"] = "other"
         with self.assertRaises(ValueError):
             verify(request)

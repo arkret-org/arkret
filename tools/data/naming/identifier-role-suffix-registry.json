@@ -116,14 +116,14 @@
       "reason": "Acceptance signature of the next management Service over the exact Realm actor manager transfer transcript."
     },
     {
-      "field": "service_resolutions",
-      "role_stem": "service_resolution",
-      "reason": "Ordered authenticated service resolution records of the forward request"
+      "field": "producer_service_resolution",
+      "role_stem": "producer_service_resolution",
+      "reason": "Authenticated Station history for the single Device producer of an authority forward or MIMI submission."
     },
     {
-      "field": "service_resolution_index",
+      "field": "service_resolutions",
       "role_stem": "service_resolution",
-      "reason": "Zero-based reference into the request service resolution table"
+      "reason": "Authenticated service resolution records of the endpoint bundle"
     },
     {
       "field": "recovery_service_proof",
@@ -294,13 +294,6 @@
         "https"
       ],
       "reason": "dereferenceable push-gateway locator"
-    },
-    {
-      "field": "retrieval_url",
-      "schemes": [
-        "https"
-      ],
-      "reason": "dereferenceable registry-content retrieval hint"
     },
     {
       "field": "url",
@@ -1062,9 +1055,6 @@
     "restored_by": [
       "event-payload.schema.json#/$defs/call_state_payload/properties/moderation_delta/oneOf/1/properties/restored_by"
     ],
-    "retrieval_url": [
-      "extension-manifest.schema.json#/$defs/registry_content_ref/properties/retrieval_url"
-    ],
     "revoked_by": [
       "capability-grant.schema.json#/properties/revoked_by",
       "current-state.schema.json#/$defs/capability_grant_state_value/properties/revoked_by",
@@ -1147,17 +1137,12 @@
       "principal-locator.schema.json#/properties/service_resolution",
       "service-describe.schema.json#/properties/service_resolution"
     ],
-    "service_resolution_index": [
-      "account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence/properties/service_resolution_index",
-      "authority-commit-operations.schema.json#/$defs/founding_unit_device_evidence/properties/service_resolution_index",
-      "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/properties/producer_device_evidence/properties/service_resolution_index",
-      "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/properties/producer_device_evidence/properties/service_resolution_index"
+    "producer_service_resolution": [
+      "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/properties/producer_service_resolution",
+      "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/properties/producer_service_resolution"
     ],
     "service_resolutions": [
-      "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/allOf/4/then/properties/service_resolutions",
-      "authority-commit-operations.schema.json#/$defs/peer_submit_request_body/properties/service_resolutions",
       "endpoint-auth-bundle.schema.json#/$defs/endpoint_auth_bundle/properties/service_resolutions",
-      "mimi-operations.schema.json#/$defs/mimi_submit_message_request_body/properties/service_resolutions",
       "mls-roster-authority.schema.json#/$defs/roster_read_response_body/properties/service_resolutions"
     ],
     "service_scope": [
@@ -1196,8 +1181,7 @@
       "applet-edge-operations.schema.json#/$defs/external_ref/properties/uri",
       "calendar-event.schema.json#/$defs/calendar_location/properties/uri",
       "did-binding-contracts.schema.json#/$defs/normalized_did_service/properties/uri",
-      "event-envelope.schema.json#/$defs/external_ref/properties/uri",
-      "sdk-conformance-claim.schema.json#/$defs/artifact_subject/properties/uri"
+      "event-envelope.schema.json#/$defs/external_ref/properties/uri"
     ],
     "url": [
       "service-operation-dtos.schema.json#/$defs/BlobPresignResponseBody/properties/url"

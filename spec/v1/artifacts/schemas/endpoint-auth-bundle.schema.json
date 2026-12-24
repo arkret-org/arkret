@@ -732,8 +732,7 @@
       "type": "object",
       "required": [
         "candidate",
-        "current_endpoint_auth_bundle",
-        "candidate_digest"
+        "current_endpoint_auth_bundle"
       ],
       "properties": {
         "candidate": {
@@ -746,9 +745,6 @@
               "maxItems": 0
             }
           }
-        },
-        "candidate_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         },
         "candidate_pop_signature": {
           "$ref": "./string-profiles.schema.json#/$defs/ed25519_signature"

@@ -56,10 +56,10 @@ def request(agent):
                     authorization_ref=dict(revision, event_id=controller["authorize_event"]["event_id"],
                                            stream_ref=commit["stream_ref"]),
                     revision=revision, governance_generation="0", accepted_at=at)
-        body["service_resolutions"] = [original["service_resolution"]]
+        body["producer_service_resolution"] = original["service_resolution"]
         body["producer_device_evidence"] = dict(
             endpoint_liveness_attestation=original["endpoint_liveness_attestation"],
-            service_resolution_index=0, event_authorization=auth)
+            event_authorization=auth)
     return copy.deepcopy(body)
 
 
@@ -121,7 +121,7 @@ class CapacityTests(unittest.TestCase):
         for agent in (True, False):
             body = request(agent)
             resolution = (body["producer_agent_evidence"]["authority_resolution"]
-                          if agent else body["service_resolutions"][0])
+                          if agent else body["producer_service_resolution"])
             doc = resolution["normalized_did_document"]
             doc["contexts"] = ["a" * 262144]
             with self.assertRaisesRegex(ValidationError, "payload_too_large"):

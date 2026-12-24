@@ -234,14 +234,14 @@ GroupContextExtensions Proposal，因此此唯一恢复分支不更新GroupConte
 其精确编码必须完整放入RFC `FramedContent.authenticated_data`，不得添加前缀、JCS包装或trailing bytes。
 该CBOR binding须与原Event的`governance_binding`及current scope／base／previous_epoch／next_epoch／
 key_access_revision逐字段相等，并验证RFC原Commit签名、path及transcript。
-`recovery_binding`仍由原Event producer proof和origin source逐项绑定；authenticated_data本身不授予恢复资格。
+`recovery_binding` 的授权事件取自 `replacement.authorization_event_id`，前驱取自同一 Commit 的 `governance_binding.base_group_state_event_id`。`recovery_binding`仍由原Event producer proof和origin source逐项绑定；authenticated_data本身不授予恢复资格。
 Genesis及Member Commit继续按通常`0xF1C0`合同验证；后续首笔Member清理Commit必须更新该extension
 至自己的新binding。读取刚恢复epoch的公开物料或恢复本地checkpoint时，必须连同原External Commit
 验证上述AAD binding及继承关系，不能把继承extension的旧epoch误当当前epoch，也不能跳过exact accepted base。
 参考固定字节与负例见`content-history-fixture.json.external_recovery_binding`；真实RFC验证仍属实现验收。
 
 恢复准入及后续清理使用同一current恢复授权门，不要求普通成员额外取得Realm管理员能力。
-使用恢复例外提交的每个清理 Commit 仍带按其新 base／epoch 更新的 recovery_binding；该例外的 producer 必须是已批准 replacement，
+使用恢复例外提交的每个清理 Commit 在 governance_binding 中携带新前驱，并更新 recovery_binding.expected_epoch；该例外的 producer 必须是已批准 replacement，
 Remove集合必须精确覆盖库存中该Actor尚存的旧endpoint，禁止删除其它Actor、普通Add／扩权或借机改变policy。
 该窄例外仅允许完成已验证安全收尾，不等于给replacement通用ak.mls.commit管理权。
 普通 Collaboration 或 Direct 中符合[纯排除资格](./encryption-and-audit.md#221-mls-group-admin-推导)的健康成员可在本群签纯 Remove（不带他人的 recovery_binding）。G 核当前授权、原生排除目标、真实 RFC 签名、exact base、完整旧叶集合并保留其他成员，按 CAS 接纳。只要 G 已从独立原生依据核实精确排除事实，即可在个人清单 prepared 前或替换端失联后独立清理。仅凭跨站恢复替换关系才能确定的目标，须先接纳下述私有原签清单。获权提交端按 encryption-and-audit §2.2.1 定向取得索引，不读取私有替换关系；该结果解除已核清的群安全风险。替换端回归后按现有恢复授权和届时的 exact base 接入。若获权端先已移除旧叶，核实原 Remove 的连续历史、无复活路径及本人接入后实际可备份的新周期；个人清单的 winning_commit 与 root_refs 必须属于同一实际获胜周期，原移除依据仍按原件保留。个人清单引用真实获胜结果和本人备份，不能重复 Remove、冒签恢复或恢复旧准入。没有合格签名者时保持本范围密文暂停。
@@ -353,7 +353,7 @@ recovery记录的原Commit、covering StreamCommit和source fact必须独立核�
 已接纳replacement及RFC PublicMessage UpdatePath leaf／BasicCredential／signature key，不能只凭manifest。
 
 为使后加入客户端能验证原RFC恢复握手，recovery记录另必带`base_group_info_ref`与
-`base_ratchet_tree_ref`，逐字取自`commit_event.payload.base_group_state_event_id`所指exact accepted
+`base_ratchet_tree_ref`，逐字取自`commit_event.payload.governance_binding.base_group_state_event_id`所指exact accepted
 Genesis／Commit原payload。治理方签发前及own Station投影前均须独立核对该原base、epoch和refs；
 不得用恢复后的GroupInfo／tree、当前tree或调用者自报值替代。两refs在完整record_digest及manifest摘要内。
 客户端从已验证record的base ref／previous_epoch／这两refs与原manifest的caller／target cut构造既有
@@ -406,7 +406,7 @@ StreamCommit.producer_signer_fact_digest；该联合新增第六分支而不把A
 
 ## 10. 安全库存、收尾结果与私密Blob（normative）
 
-recovery_inventory是closed canonical preimage，inventory_digest等于
+`recovery_inventory` 的规范原像仅包含 `replacement`、`pcr_cut` 和 `entries`。主体和授权事件由 `replacement` 唯一给出。inventory_digest 等于
 sha256(UTF8("ak.content.recovery_inventory.v1\n") || JCS(inventory))。
 H 在接纳替换授权的同一事务以 pcr_cut 冻结本地耐久账本。entries 每项闭合为 {effective_scope, genesis_event_id}，按完整项 JCS 无符号 UTF-8 字节升序去重。只列核查范围，叶位置不参与库存。合并历次未结风险、已接纳叶、已签发领取、未入树和结果不明的准入及旧恢复请求。已知完整坐标即可入表，不等外站在线。定位或枚举有缺口时保持准备中，禁止发布部分清单。
 每个已激活的协作 Realm、Direct、Sidecar 分别取自身聊天 ak.mls.genesis，空群或没有当前叶仍须核查。项目创世、Sidecar 创建、通话创世均不能替代。私人群仅由 H 验证并出具证明。PCR、通话组和捕获段不单列。仅有已证不可逆终止，或退群且旧端清零并无未决再入路径，才可从后续库存排除。上次完成换钥的端点本次被替换时仍须重核。
@@ -558,7 +558,7 @@ proof.attested_at须落在首次终局实际使用的来源窗口内，不得先
 
 **原证明与三态结算**：scope_retirement_proof的字段顺序保持schema：state、replacement、inventory_digest、inventory_entry_digest、
 request_digest、effective_scope、genesis_event_id、governance_station_id、governance_generation、scope_cut、group_state_event_id、epoch、
-nonce_base64url、attested_at、verification_method，随后仅removed携remaining_old_leaf_count=0，仅terminated携terminal_source_digest，最后signature。
+nonce_base64url、attested_at、verification_method，仅terminated携terminal_source_digest。removed 必须按历史状态验证旧叶已清空。四种恢复与清理证明均以顶层 verification_method 指定验签密钥，signature 为 64 字节 Ed25519 签名的无填充 base64url 字符串。
 原governor／generation、scope_cut和MLS结果按首次终局cut验证；后续current head、method轮换、成员重入或handoff不改写它们。
 inventory_entry_digest=`sha256(JCS(完整原entry))`；proof签名字节为`UTF8("ak.mls.scope_retirement.v1\n") || JCS(proof删除signature)`。
 退群及终止的 scope_cleanup 只含 {retirement_proof}。state、effective_scope、genesis_event_id 一律从原签证明读取，逐项核清单坐标、替换授权、请求和摘要。不得重复外层字段或附带新根。

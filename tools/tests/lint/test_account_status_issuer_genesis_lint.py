@@ -110,7 +110,6 @@ class AccountStatusIssuerGenesisLintTest(unittest.TestCase):
             lambda c: c["private_current_record"]["account_id"].__setitem__("station_id", "ak:did_core:webvh:zOtherStation"),
             lambda c: c["private_current_record"].__setitem__("principal_control_realm_id", "ak:realm:" + "A"*44),
             lambda c: c["private_current_record"]["proof"].__setitem__("signature", c["private_predecessor"]["proof"]["signature"]),
-            lambda c: c["gate"].__setitem__("eligibility", "active"),
             lambda c: c["gate"]["basis"].__setitem__("status_record_digest", "sha256:" + "0"*64),
             lambda c: c["gate"]["basis"].__setitem__("account_status_record_id", c["private_predecessor"]["account_status_record_id"]),
             lambda c: c["gate"]["proof"].__setitem__("signature", c["private_current_record"]["proof"]["signature"]),
@@ -145,17 +144,16 @@ class AccountStatusIssuerGenesisLintTest(unittest.TestCase):
     def test_binding_default_inactive_schema_is_rejected(self):
         validator = schema_validator(ROOT / "spec/v1/artifacts/schemas/agent-authority-evidence.schema.json", "#/$defs/controller_account_gate_attestation")
         gate=copy.deepcopy(self.body["controller_gate_basis_contract"]["cases"][0]["gate"])
-        gate["status"]="locked"; gate["eligibility"]="inactive"
+        gate["status"]="locked"
         self.assertTrue(list(validator.iter_errors(gate)))
 
     def test_true_resigned_other_binding_record_is_not_the_current_binding(self):
-        from tools.generators.regenerate_controller_gate_basis_fixture import record, verify_case, digest, sign_gate, gate_bytes, basis_digest_for_gate
+        from tools.generators.regenerate_controller_gate_basis_fixture import record, verify_case, digest, sign_gate, gate_bytes
         case=copy.deepcopy(self.body["controller_gate_basis_contract"]["cases"][2])
         changed=copy.deepcopy(case["private_current_record"]); changed["binding_revision"]+=1
         changed=record(changed,2,"soft_logged_out",case["private_predecessor"])
         case["private_current_record"]=changed
         case["gate"]["basis"]={"kind":"account_status_record","account_status_record_id":changed["account_status_record_id"],"status_record_digest":digest(changed)}
-        case["gate"]["basis_digest"]=basis_digest_for_gate(case["gate"])
         case["gate"]["proof"]["signature"]=sign_gate(gate_bytes(case["gate"]))
         with self.assertRaisesRegex(ValueError,"complete private binding"):
             verify_case(case)
@@ -170,23 +168,6 @@ class AccountStatusIssuerGenesisLintTest(unittest.TestCase):
         body["controller_gate_basis_contract"]["default_decisions"][3]["allowed"]=True
         self.assertTrue(self.run_gate(body))
 
-    def test_true_resigned_gate_with_old_basis_only_digest_is_rejected(self):
-        from tools.generators.regenerate_controller_gate_basis_fixture import verify_case, digest, sign_gate, gate_bytes, verify_gate
-        case=copy.deepcopy(self.body["controller_gate_basis_contract"]["cases"][2])
-        case["gate"]["basis_digest"]=digest(case["gate"]["basis"])
-        case["gate"]["proof"]["signature"]=sign_gate(gate_bytes(case["gate"]))
-        verify_gate(case["gate"]["proof"]["signature"],gate_bytes(case["gate"]))
-        with self.assertRaisesRegex(ValueError,"basis digest"):
-            verify_case(case)
-
-    def test_true_resigned_gate_with_other_accepted_id_projection_is_rejected(self):
-        from tools.generators.regenerate_controller_gate_basis_fixture import verify_case, digest, sign_gate, gate_bytes, verify_gate
-        case=copy.deepcopy(self.body["controller_gate_basis_contract"]["cases"][2]);gate=case["gate"]
-        gate["basis_digest"]=digest({"principal_id":gate["principal_id"],"accepted_id":"ak:did_core:webvh:zOtherStation","status":gate["status"],"basis":gate["basis"]})
-        gate["proof"]["signature"]=sign_gate(gate_bytes(gate))
-        verify_gate(gate["proof"]["signature"],gate_bytes(gate))
-        with self.assertRaisesRegex(ValueError,"basis digest"):
-            verify_case(case)
 
 
 if __name__ == "__main__":

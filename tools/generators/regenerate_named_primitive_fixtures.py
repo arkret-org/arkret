@@ -110,6 +110,13 @@ def build(name, source):
         replacements = {}
         for field, digest_field in [('event_preimage_canonical_bytes_utf8', 'proof_hash'), ('wrong_preimage_utf8', 'wrong_proof_hash')]:
             event = json.loads(alias[field])
+            if event.get("kind") == "ak.mls.commit":
+                payload = event["payload"]
+                for key in ("base_group_state_event_id", "previous_epoch", "next_epoch", "covered_key_access_revision"):
+                    if key in payload:
+                        source = key.removeprefix("covered_")
+                        if str(payload.pop(key)) != str(payload["governance_binding"][source]):
+                            raise ValueError(f"MLS Commit coordinate mismatch: {key}")
             event.pop('realm_id', None)
             for node in nodes(event):
                 for key in ('governance_generation', 'covered_key_access_revision', 'key_access_revision', 'previous_epoch', 'next_epoch'):

@@ -256,7 +256,7 @@ def build():
     replacement = {**context["producer"], "endpoint": {"kind": "device", "device_id": "ak:device:019a0000-0000-7000-8000-000000000002"},
                    "authorization_event_id": request_ref, "signature_key_base64url": b64(Ed25519PrivateKey.from_private_bytes(bytes([211]) * 32).public_key().public_bytes(Encoding.Raw, PublicFormat.Raw))}
     preparation_cut = {**cut, "event_id": request_ref, "stream_position": 1}
-    empty_inventory = {"actor_id": actor, "replacement": replacement, "authorization_event_id": request_ref,
+    empty_inventory = {"replacement": replacement,
                        "pcr_cut": preparation_cut, "entries": []}
     pending = {"state": "pending", "replacement": replacement, "pcr_cut": preparation_cut}
     prepared = {**pending, "state": "prepared", "inventory_blob_ref": "ak:blob:sha256:" + hashlib.sha256(jcs(empty_inventory)).hexdigest()}

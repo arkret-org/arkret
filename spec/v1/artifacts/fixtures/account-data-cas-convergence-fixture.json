@@ -376,19 +376,19 @@
       "schema_ref": "schemas/event-payload.schema.json#/$defs/account_data_set_payload",
       "expect_valid": false,
       "instance": {
-        "key": "ak.profile.private_fields",
+        "key": "ak.read_receipt.preference",
         "expected_server_revision": "0",
         "body": {}
       },
       "first_expected_error": "contains:should not be valid"
     },
     {
-      "case_id": "encrypted_profile_fields_valid_envelope",
-      "name": "encrypted_profile_fields_valid_envelope",
+      "case_id": "encrypted_receipt_preference_valid_envelope",
+      "name": "encrypted_receipt_preference_valid_envelope",
       "schema_ref": "schemas/event-payload.schema.json#/$defs/account_data_set_payload",
       "expect_valid": true,
       "instance": {
-        "key": "ak.profile.private_fields",
+        "key": "ak.read_receipt.preference",
         "expected_server_revision": "0",
         "encrypted_payload": {
           "schema": "ak.schema.account_data_encrypted_value.v1",

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/account-device-signer-evidence.schema.json",
   "title": "Arkret Account Device Signer Evidence",
-  "description": "Immutable Human account_device evidence for the directory/current-query and successor-evidence contracts (ak.vector.device.account_device_signer_evidence.v1), pairing the closed 6+1 field endpoint_liveness_attestation with service_resolution. The forwarding sibling in $defs (authority_forward and MIMI) pairs endpoint_liveness_attestation with service_resolution_index into the enclosing request's deduplicated service_resolutions dictionary. Neither branch adds a member to AuthenticatedSignerResolutionEvidence. signer_evidence_id is SHA-256(RFC 8785 JCS of the complete object). Both H at issuance and G at first admission enforce 0 < expires_at - attested_at <= 30000ms, expires_at <= min_chain_cert_expires_at (when chain non-empty), attested_at <= G_now + 60000ms, G_now < expires_at, G revocation/fence precedence, and 7-field projection recovery from (endpoint_bundle_id, device_authorize_event_id). The Service signature alone never authorizes an endpoint.",
+  "description": "Immutable Human account_device evidence for the directory/current-query and successor-evidence contracts (ak.vector.device.account_device_signer_evidence.v1), pairing the closed 6+1 field endpoint_liveness_attestation with service_resolution. The forwarding sibling in $defs (authority_forward and MIMI) pairs endpoint_liveness_attestation with the enclosing producer_service_resolution. Neither branch adds a member to AuthenticatedSignerResolutionEvidence. signer_evidence_id is SHA-256(RFC 8785 JCS of the complete object). Both H at issuance and G at first admission enforce 0 < expires_at - attested_at <= 30000ms, expires_at <= min_chain_cert_expires_at (when chain non-empty), attested_at <= G_now + 60000ms, G_now < expires_at, G revocation/fence precedence, and 7-field projection recovery from (endpoint_bundle_id, device_authorize_event_id). The Service signature alone never authorizes an endpoint.",
   "type": "object",
   "required": [
     "endpoint_liveness_attestation",
@@ -61,11 +61,10 @@
     },
     "forward_account_device_signer_evidence": {
       "x-arkret-max-canonical-bytes": 65536,
-      "description": "Shared authority_forward and MIMI origin-Station liveness and PCR coordinate closure for Human Account Devices. Pairs the closed 6-field endpoint_liveness_attestation (omitting owner_transfer_acceptance_intent_digest, reusable across events within <=30s) with service_resolution_index into the enclosing submission's service_resolutions dictionary and event_authorization carrying the per-event and origin-PCR historical coordinates. Resolve the signed endpoint_bundle_id from the enclosing peer submission and recover the 7 omitted endpoint projection fields from (endpoint_bundle_id, device_authorize_event_id).",
+      "description": "Shared authority_forward and MIMI origin-Station liveness and PCR coordinate closure for Human Account Devices. Pairs the closed 6-field endpoint_liveness_attestation (omitting owner_transfer_acceptance_intent_digest, reusable across events within <=30s) with the enclosing producer_service_resolution and event_authorization carrying the per-event and origin-PCR historical coordinates. Resolve the signed endpoint_bundle_id from the enclosing peer submission and recover the 7 omitted endpoint projection fields from (endpoint_bundle_id, device_authorize_event_id).",
       "type": "object",
       "required": [
         "endpoint_liveness_attestation",
-        "service_resolution_index",
         "event_authorization"
       ],
       "properties": {
@@ -82,11 +81,6 @@
               }
             }
           ]
-        },
-        "service_resolution_index": {
-          "type": "integer",
-          "description": "Zero-based index into the authorized request dictionary. Verify the exact Station version and reject unused or dangling indices.",
-          "const": 0
         },
         "event_authorization": {
           "$ref": "#/$defs/account_device_event_authorization"

@@ -892,28 +892,6 @@
       "reason": "Closed pre-acceptance account-local registration evidence with a dedicated control proof."
     },
     {
-      "file": "sdk-conformance-claim.schema.json",
-      "key": "evidence",
-      "occurrences": 3,
-      "disposition": "polymorphic_container",
-      "material_families": [
-        "proof",
-        "attestation"
-      ],
-      "reason": "Conformance clauses may attach executable proof artifacts or externally issued test attestations."
-    },
-    {
-      "file": "sdk-conformance-claim.schema.json",
-      "key": "evidence_ref",
-      "occurrences": 1,
-      "disposition": "polymorphic_container",
-      "material_families": [
-        "proof",
-        "attestation"
-      ],
-      "reason": "References either an executable proof artifact or an externally issued test attestation."
-    },
-    {
       "file": "service-operation-dtos.schema.json",
       "key": "approval_evidence_event_ids",
       "occurrences": 1,

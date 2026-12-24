@@ -84,8 +84,8 @@ class PeerEventSubmitGateTest(unittest.TestCase):
                 self.assert_red(lambda docs: proofs(docs).update({field: value}), "one Device proof with five ordered Event IDs")
 
         self.assert_red(
-            lambda docs: self.defs(docs)["peer_submit_request_body"]["properties"]["service_resolutions"].update(maxItems=4),
-            "Direct Device dictionary",
+            lambda docs: self.defs(docs)["peer_submit_request_body"]["properties"]["producer_service_resolution"].update(maxItems=4),
+            "Direct Device forwarding requires",
         )
         self.assert_red(
             lambda docs: self.defs(docs)["peer_authority_forward_response_body"]["properties"]["response_body"]["oneOf"].pop(),

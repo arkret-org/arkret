@@ -178,25 +178,6 @@
       "signature_encoding": "unpadded_base64url_64bytes"
     },
     {
-      "context": "ak.extension_manifest_proof.v1",
-      "object_family": "extension_manifest",
-      "binding_fields": [
-        "payload_digest",
-        "extension_id",
-        "publisher_id",
-        "verification_method",
-        "created_at",
-        "domain?",
-        "audience?"
-      ],
-      "defined_in": "zh/extensions/extension-manifest.md",
-      "schema_ref": "schemas/extension-manifest.schema.json",
-      "preimage_construction": "domain_prefixed_jcs",
-      "prefix_form": "UTF8(context + LF)",
-      "signature_algorithm": "Ed25519",
-      "signature_encoding": "unpadded_base64url_64bytes"
-    },
-    {
       "context": "ak.handle_claim_proof.v1",
       "object_family": "handle_claim",
       "binding_fields": [
@@ -748,7 +729,6 @@
         "controller_account_id",
         "principal_control_realm_id",
         "public_key_digest",
-        "attestation_digest",
         "signature_algorithm",
         "created_at",
         "expires_at"
@@ -759,10 +739,6 @@
         {
           "field": "public_key_digest",
           "source": "SHA-256 of the decoded 32-byte Ed25519 public_key.key"
-        },
-        {
-          "field": "attestation_digest",
-          "source": "SHA-256 of JCS(runtime_attestation), omitted when the optional attestation is absent"
         }
       ],
       "preimage_construction": "domain_prefixed_jcs",
@@ -1069,10 +1045,8 @@
       "binding_fields": [
         "schema",
         "principal_id",
-        "eligibility",
         "status",
         "basis",
-        "basis_digest",
         "authority_id",
         "verification_method",
         "issued_at",
@@ -2564,8 +2538,7 @@
         "effective_scope",
         "target",
         "issued_at",
-        "expires_at",
-        "post_join_claim_max_count"
+        "expires_at"
       ],
       "defined_in": "zh/crypto-media/device-lifecycle.md",
       "schema_ref": "schemas/keypackage-operations.schema.json#/$defs/mls_join_keypackage_grant",
@@ -2718,52 +2691,6 @@
         ],
         "positive_negative_vector_refs": [
           "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.mls_roster_authority_manifest.v1"
-        ]
-      }
-    },
-    {
-      "domain": "ak.key_transparency_leaf.v1",
-      "object_family": "key_transparency_leaf",
-      "primitive": "merkle_leaf_sha256",
-      "binding_fields": [
-        "subject",
-        "key_material_digest"
-      ],
-      "defined_in": "zh/identity/identity-did.md",
-      "preimage_construction": "merkle_leaf_sha256",
-      "prefix_form": "UTF8(domain + LF)"
-    },
-    {
-      "domain": "ak.key_transparency_log_head.v1",
-      "object_family": "key_transparency_log_head",
-      "primitive": "detached_signature",
-      "binding_fields": [
-        "log_id",
-        "log_head"
-      ],
-      "defined_in": "zh/identity/identity-did.md",
-      "schema_ref": "schemas/key-transparency.schema.json",
-      "preimage_construction": "domain_prefixed_jcs",
-      "prefix_form": "UTF8(domain + LF)",
-      "signature_algorithm": "Ed25519",
-      "signature_encoding": "unpadded_base64url_64bytes",
-      "transcript_descriptor": {
-        "domain": "ak.key_transparency_log_head.v1",
-        "carrier_schema_ref": "schemas/key-transparency.schema.json",
-        "proof_field_path": "/witness_signatures/0",
-        "stripped_fields": [
-          "/witness_signatures"
-        ],
-        "injected_context_bindings": {
-          "log_id": "/log_id",
-          "log_head": "/log_head"
-        },
-        "preimage_encoding": "domain_prefixed_jcs",
-        "allowed_algorithms": [
-          "Ed25519"
-        ],
-        "positive_negative_vector_refs": [
-          "fixtures/crypto-signature-fixture.json#/transcript_kats/ak.key_transparency_log_head.v1"
         ]
       }
     },

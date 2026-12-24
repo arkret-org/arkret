@@ -141,8 +141,8 @@ Event forwarding 始终保留 exact producer bytes，并只将 current authority
 account Station 的 PCR。因此 producer 是 Human Account Device 且其 `account_id.station_id` 不是治理 Station 时，
 `ak.peer.events.command.submit.v1` 的 `authority_forward` 的单 Event／MLS 分支中实际由外站 Account Device 原签时 MUST 携带 `producer_device_evidence`，其它 producer
 MUST NOT 携带；同站接纳读取本地 PCR，不携带证据。forwarding Station 在每次转发尝试前从自己 live gate 的同一
-耐久 cut 重验原生授权。只有同一授权实例在 §8.2 有效窗内的普通活性签名可以复用。每个 Event 的 `event_authorization`、本次请求的 `service_resolution_index` 与完整转发签名均须独立绑定。先持久化对象与引用再发送；设备已不可用时不转发。
-治理 Station 在首次写入前核对已认证 `Source-Service-ID` 与实际 producer 的账号站一致，从本请求的 `service_resolutions` 验证原站历史及活性签名，独立验证用户授权链、原授权窗口、活性时限、撤权与世代围栏，核对事件授权坐标、目标、转发摘要及 producer／proof fragment／签名 key 的逐字
+耐久 cut 重验原生授权。只有同一授权实例在 §8.2 有效窗内的普通活性签名可以复用。每个 Event 的 `event_authorization`、本次请求的 `producer_service_resolution` 与完整转发签名均须独立绑定。先持久化对象与引用再发送；设备已不可用时不转发。
+治理 Station 在首次写入前核对已认证 `Source-Service-ID` 与实际 producer 的账号站一致，从本请求的 `producer_service_resolution` 验证原站历史及活性签名，独立验证用户授权链、原授权窗口、活性时限、撤权与世代围栏，核对事件授权坐标、目标、转发摘要及 producer／proof fragment／签名 key 的逐字
 绑定；任一失败零写入。exact 重复的 Event 先返回原 outcome 再检查证据时效；完整 evidence 与 ref 在接纳事务内
 持久化，仅供审计，历史 replay 以 `StreamCommit` 与治理权威链为准。origin 逐原签 pair 验每个实际 scope／action；governor 独立核真实 managed provenance 与当前业务门，不能从 Applet 标签或裸 fact 推导授权。一般目录／current-query 与最小历史 fact 的披露合同不扩大。完整规则与错误码见
 [`../crypto-media/device-lifecycle.md` §8.2.2](../crypto-media/device-lifecycle.md)，正负例由

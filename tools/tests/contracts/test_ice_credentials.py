@@ -183,7 +183,7 @@ class IceCredentialTest(unittest.TestCase):
         alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
         for schema, fragment in fragments:
             validator = gate.schema_validator(
-                gate.ARTIFACTS / "schemas" / f"{schema}.schema.json", f"#{fragment}/properties/signature"
+                (gate.ARTIFACTS.parents[2] / "tools/data" if schema == "sdk-conformance-claim" else gate.ARTIFACTS / "schemas") / f"{schema}.schema.json", f"#{fragment}/properties/signature"
             )
             self.assertFalse(validator.is_valid("A" * 86 + "\n"), schema)
             for index, tail in enumerate(alphabet):

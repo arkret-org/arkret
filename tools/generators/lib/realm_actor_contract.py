@@ -107,12 +107,12 @@ def signature_fixture():
     current = dict(selector=selector, revision=revision(), value=state)
     nonce = "B" * 22
     issued = "2026-11-08T00:00:00.000Z"
-    request = dict(actor_id=subject, material_kind="current", selectors=[selector], request_nonce=nonce)
+    request = dict(actor_id=subject, material_kind="current", selector=selector, request_nonce=nonce)
     material = dict(realm_id=realm, actor_id=subject, material_kind="current", request_digest=digest(request),
                     request_nonce=nonce, requester_actor_id=event["actor_id"], governance_generation="0",
                     authority_ref=token("event"), control_stream_head=dict(stream_ref=ref["stream_ref"], **revision()),
                     issued_at=issued, expires_at="2026-11-08T00:01:00.000Z",
-                    material=dict(entries=[dict(status="present", current_state=current, source_ref=ref)]))
+                    material=dict(entry=dict(status="present", current_state=current, source_ref=ref)))
     cases = []
     refs = ["realm-actor.schema.json#/$defs/manager_acceptance_transcript",
             "realm-actor-material.schema.json#/$defs/realm_actor_material_signature_input"]

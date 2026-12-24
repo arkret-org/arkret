@@ -20,7 +20,7 @@ see_also:
 
 Welcome 以 commit_event_id 调用 ak.self.committed_event.resource.get.v1，显式 include_payload=true 与 include_authority_signatures=true。H 在同一切面核对 EventId 与 (stream_ref, stream_position) 双索引的原件及 Commit 完全一致，同时满足 get、scan 披露门与 readable_floor 才可返回带治理站原签的 Full。单取不返回 truncated、不推进历史游标。缺首次下界、连续性证据、Genesis 或必要名册仍须扫描补齐。精确扫描最大位置 9007199254740991 时使用 before_position=null、limit=1 并断言位置相等，禁止加一。
 
-高敏提交按 `event-kind-registry.json` 的 `authority_signature_rules` 判定，优先于省签选项。`always` 覆盖该事件的全部合法分支，包括全部捕获类型与公开模式双向转换。`any_present` 在任一列明字段出现时命中。`revision_advanced` 将 `covered_key_access_revision` 按无符号整数与前一已验覆盖值比较，缺前值时保留原签。单取、扫描、订阅与断线续传均 MUST 随命中提交交付 G 原签，接收方验明对应任期和原提交后才可据此放行；缺签或验签失败不得降级或推进依赖该提交的授权水位。快照不替代所需提交原签。
+高敏提交按 `event-kind-registry.json` 的 `authority_signature_rules` 判定，优先于省签选项。`always` 覆盖该事件的全部合法分支，包括全部捕获类型与公开模式双向转换。`any_present` 在任一列明字段出现时命中。`revision_advanced` 将 Commit 的 `governance_binding.key_access_revision` 按无符号整数与前一已验覆盖值比较，缺前值时保留原签。单取、扫描、订阅与断线续传均 MUST 随命中提交交付 G 原签，接收方验明对应任期和原提交后才可据此放行；缺签或验签失败不得降级或推进依赖该提交的授权水位。快照不替代所需提交原签。
 
 需要逐条完整原签离线举证的读取方 MUST 从首次观察开始选择 `include_authority_signatures=true`，同时保存对象原件和原签。交付方无法提供原签时必须拒绝该交付，禁止降级为无签名成功。未被有效段尾签覆盖的省签投影可发现本地冲突，不能证明权威站双签；事后重取不保证恢复另一分支。该选项不改变普通客户端的信任职责或当前披露权限。
 

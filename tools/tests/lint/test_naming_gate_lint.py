@@ -1133,14 +1133,14 @@ class IdentifierRoleSuffixTest(MutationHarness):
         )
         self.assertTrue(any("pagination owner closure drift" in error for error in errors), errors)
 
-    def test_collective_noun_exception_is_exact_path_and_closed(self) -> None:
+    def test_ordered_query_exception_is_exact_path_and_closed(self) -> None:
         def mutate(document):
             document["exact_exceptions"] = [
                 row
                 for row in document["exact_exceptions"]
                 if not (
-                    row["file"] == "sdk-conformance-claim.schema.json"
-                    and row["pointer"].endswith("/properties/evidence")
+                    row["file"] == "query.schema.json"
+                    and row["pointer"].endswith("/properties/order_by")
                 )
             ]
 
@@ -1149,7 +1149,7 @@ class IdentifierRoleSuffixTest(MutationHarness):
             mutate,
             check=check_collection_field_contracts,
         )
-        self.assertTrue(any("role_stem=evidence" in error for error in errors), errors)
+        self.assertTrue(any("role_stem=order_by" in error for error in errors), errors)
 
     def test_did_method_selector_cannot_claim_did_representation(self) -> None:
         def mutate(document):

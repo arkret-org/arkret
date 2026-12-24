@@ -100,28 +100,6 @@
       ]
     },
     {
-      "key_pattern": "ak.collections.stickers",
-      "status": "active",
-      "scope": "principal_private_preference",
-      "storage": "encrypted_account_data",
-      "writer_authorities": [
-        "holder_event"
-      ],
-      "holder_self_operations": [
-        "put",
-        "delete"
-      ],
-      "write_event_kinds": [
-        "ak.account_data.set"
-      ],
-      "deletion_mode": "physical_delete",
-      "description": "Principal-private custom emoji and sticker collection metadata.",
-      "source_refs": [
-        "spec/v1/zh/discovery/client-preferences.md"
-      ],
-      "encrypted_value_schema": "schemas/account-preferences.schema.json#/$defs/sticker_collection"
-    },
-    {
       "key_pattern": "ak.client.ui_state",
       "status": "active",
       "scope": "device_or_principal_private_preference",
@@ -471,29 +449,6 @@
       "source_refs": [
         "spec/v1/zh/sync/client-sync.md",
         "spec/v1/zh/identity/consent-model.md"
-      ]
-    },
-    {
-      "key_pattern": "ak.profile.private_fields",
-      "status": "active",
-      "scope": "principal_private_profile",
-      "storage": "encrypted_account_data",
-      "writer_authorities": [
-        "holder_event"
-      ],
-      "holder_self_operations": [
-        "put",
-        "delete"
-      ],
-      "write_event_kinds": [
-        "ak.account_data.set"
-      ],
-      "encrypted_value_schema": "schemas/private-profile-fields.schema.json",
-      "deletion_mode": "physical_delete",
-      "description": "Principal-private profile fields stored in account-private encrypted_account_data rather than in the PCR Event log or public Actor Profile. Decrypted plaintext validates as ak.schema.private_profile_fields.v1.",
-      "source_refs": [
-        "spec/v1/zh/discovery/profiles-presence.md",
-        "spec/v1/zh/models/account-data.md"
       ]
     },
     {

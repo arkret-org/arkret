@@ -2079,7 +2079,6 @@
         "target",
         "issued_at",
         "expires_at",
-        "post_join_claim_max_count",
         "signature"
       ],
       "properties": {
@@ -2109,12 +2108,6 @@
         },
         "expires_at": {
           "$ref": "#/$defs/timestamp"
-        },
-        "post_join_claim_max_count": {
-          "type": "integer",
-          "const": 1,
-          "x-arkret-member-role": "count",
-          "description": "Target authorizes one single-use allocation for this signed grant after its winning membership Commit, for ordinary Human admission only."
         },
         "signature": {
           "$ref": "#/$defs/signature"

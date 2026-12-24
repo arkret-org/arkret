@@ -62,36 +62,27 @@
     {
       "id": "without_encrypted_slots",
       "additional_projected_members": {},
-      "forward_body_digest": "sha256:60baaf29d5f6e271e9564b8dc8584b6f77e6252e0605955cc9981802c30a97f8",
-      "versions": [
-        "evidence"
-      ],
-      "device_index": 0,
-      "origin_signature": "zVrCbOs__aMdGx9xYbNPm1f6BlONlbuM4cobk4F5qalfkGGRizEicTqyCO05TQGlCzDqKo-t8wHzdGcV64ZHDA"
+      "forward_body_digest": "sha256:0c4948d3ff3b9d55df34a843dabf983224f4967f9c0f443219734bba6be9f873",
+      "origin_signature": "zVrCbOs__aMdGx9xYbNPm1f6BlONlbuM4cobk4F5qalfkGGRizEicTqyCO05TQGlCzDqKo-t8wHzdGcV64ZHDA",
+      "version": "evidence"
     },
     {
       "id": "with_encrypted_slots",
       "additional_projected_members": {
         "mls_group_id": "Y3Jvc3Mtc3RhdGlvbi1taW1p"
       },
-      "forward_body_digest": "sha256:7f05fc593164f076052a33ae5ad2370323a02a22a196803770718c1c47749594",
-      "versions": [
-        "evidence"
-      ],
-      "device_index": 0,
-      "origin_signature": "zVrCbOs__aMdGx9xYbNPm1f6BlONlbuM4cobk4F5qalfkGGRizEicTqyCO05TQGlCzDqKo-t8wHzdGcV64ZHDA"
+      "forward_body_digest": "sha256:c1fb0b41de85f5890784bb7d8845903d5c17e875a7160088ed58579b2fdc7a73",
+      "origin_signature": "zVrCbOs__aMdGx9xYbNPm1f6BlONlbuM4cobk4F5qalfkGGRizEicTqyCO05TQGlCzDqKo-t8wHzdGcV64ZHDA",
+      "version": "evidence"
     },
     {
       "id": "alternate_device_version",
       "additional_projected_members": {
         "mls_group_id": "Y3Jvc3Mtc3RhdGlvbi1taW1p"
       },
-      "forward_body_digest": "sha256:7f05fc593164f076052a33ae5ad2370323a02a22a196803770718c1c47749594",
-      "versions": [
-        "evidence"
-      ],
-      "device_index": 0,
-      "origin_signature": "zVrCbOs__aMdGx9xYbNPm1f6BlONlbuM4cobk4F5qalfkGGRizEicTqyCO05TQGlCzDqKo-t8wHzdGcV64ZHDA"
+      "forward_body_digest": "sha256:c1fb0b41de85f5890784bb7d8845903d5c17e875a7160088ed58579b2fdc7a73",
+      "origin_signature": "zVrCbOs__aMdGx9xYbNPm1f6BlONlbuM4cobk4F5qalfkGGRizEicTqyCO05TQGlCzDqKo-t8wHzdGcV64ZHDA",
+      "version": "evidence"
     }
   ]
 }

@@ -32,9 +32,6 @@
         },
         "key": {
           "$ref": "#/$defs/base64url"
-        },
-        "key_digest": {
-          "$ref": "./string-profiles.schema.json#/$defs/sha256_digest"
         }
       },
       "additionalProperties": false

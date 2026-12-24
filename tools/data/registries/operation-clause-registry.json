@@ -68,10 +68,10 @@
       },
       "requirement": "Every write operation MUST expose machine-readable idempotency, retry safety, and an uncertain-outcome recovery strategy when blind retry is unsafe.",
       "required_evidence": [
-        "operation_registry_coverage_fixture"
+        "operation_registry_check"
       ],
       "source_refs": [
-        "spec/v1/artifacts/fixtures/operation-registry-coverage-fixture.json"
+        "spec/v1/artifacts/registry/operation-registry.json"
       ]
     },
     {
@@ -96,11 +96,11 @@
       },
       "requirement": "Operation-specific and universal failures MUST use registered error codes and preserve the minimal-disclosure Problem Details.",
       "required_evidence": [
-        "error_code_registry_coverage_fixture",
+        "error_code_registry_check",
         "operations_error_mapping_check"
       ],
       "source_refs": [
-        "spec/v1/artifacts/fixtures/error-code-registry-coverage-fixture.json"
+        "spec/v1/artifacts/registry/error-code-registry.json"
       ]
     },
     {

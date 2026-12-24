@@ -1426,20 +1426,12 @@ def check_sdk_conformance_contract(lint: Lint) -> None:
     if seen != expected_ids:
         lint.fail(path, "sdk_conformance_contract must define exactly AK-SDK-001 through AK-SDK-024")
 
-    schema_path = ARTIFACTS / "schemas" / "sdk-conformance-claim.schema.json"
-    fixture_path = ARTIFACTS / "fixtures" / "sdk-conformance-claim-fixture.json"
+    schema_path = ROOT / "tools" / "data" / "sdk-conformance-claim.schema.json"
+    fixture_path = ROOT / "tools" / "data" / "sdk-conformance-claim-fixture.json"
     if not schema_path.is_file():
-        lint.fail(path, "sdk_conformance_contract requires schemas/sdk-conformance-claim.schema.json")
+        lint.fail(path, "sdk_conformance_contract requires tools/data/sdk-conformance-claim.schema.json")
     if not fixture_path.is_file():
-        lint.fail(path, "sdk_conformance_contract requires fixtures/sdk-conformance-claim-fixture.json")
-    schema_registry = load_json(lint, ARTIFACTS / "registry" / "schema-registry.json")
-    registered_schema_ids = {
-        row.get("schema_id")
-        for row in schema_registry.get("schemas", [])
-        if isinstance(row, dict)
-    } if isinstance(schema_registry, dict) else set()
-    if "ak.schema.sdk_conformance_claim.v1" not in registered_schema_ids:
-        lint.fail(path, "sdk conformance claim schema is not registered")
+        lint.fail(path, "sdk_conformance_contract requires tools/data/sdk-conformance-claim-fixture.json")
 
 
 
@@ -3333,7 +3325,6 @@ CONTENT_ADDRESSED_REF_MIRROR_REMOVALS = (
     ("media-metadata.schema.json", ("properties", "thumbnails", "items"), "thumbnail_blob_ref", "thumbnail_ciphertext_digest"),
     ("call-recording-artifact.schema.json", (), "blob_ref", "content_digest"),
     ("call-recording-artifact.schema.json", (), "blob_ref", "ciphertext_digest"),
-    ("event-payload.schema.json", ("$defs", "agent_key_authorize_payload", "properties", "runtime_attestation"), "attestation_ref", "attestation_digest"),
     ("agent-membership-cascade.schema.json", ("$defs", "agent_cleanup_record"), "controller_terminal_event_id", "controller_terminal_event_digest"),
     ("recovery-authority.schema.json", ("$defs", "recovery_completion_attestation"), "device_authorization_event_ref", "device_authorization_event_digest"),
     ("contact-operations.schema.json", ("$defs", "contact_current_proof"), "head_event_id", "head_digest"),

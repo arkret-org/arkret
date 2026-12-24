@@ -61,7 +61,7 @@ class SdkConformanceClaimRegeneratorTest(unittest.TestCase):
         self.assertEqual(rebuilt, self.claim)
 
     def test_claim_required_fields_and_verdict_enum_match_schema(self) -> None:
-        schema = load(CONTRACT.parents[1] / "schemas/sdk-conformance-claim.schema.json")
+        schema = load(CLAIM_FIXTURE.parent / "sdk-conformance-claim.schema.json")
         contract = self.contract["sdk_conformance_contract"]
         clause = schema["$defs"]["clause_claim"]
         self.assertCountEqual(contract["claim_required_fields"], schema["required"])

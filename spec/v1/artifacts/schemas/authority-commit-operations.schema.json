@@ -357,12 +357,7 @@
         },
         "producer_device_evidence": {
           "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence",
-          "description": "authority_forward only. Complete account_device evidence for a cross-Station real Account Device producer (Human or accepted Applet-managed), freshly signed by the forwarding Station (the producer's account Station) from the same durable cut as its live gate before every first-admission forwarding attempt and persisted with its ref before sending; never a cached or keys/query-returned object. The governance Station verifies Source-Service-ID equals attestation.account_id.station_id, the attestation signature under the carried Service history at attested_at, now earlier than attestation expires_at, the original authorization_window covering both Event created_at and now, device_status active, and exact producer AccountId/device fragment/key binding, and persists the complete object and ref inside the acceptance transaction for audit only. An exact duplicate Event returns its original outcome before evidence freshness is checked. event_authorization is required, covers the exact original Event and destination/canonical body, and freezes independent original authorization coordinates, revision, PCR tenure and source accepted_at. The complete evidence remains private audit; only the separately committed minimal fact is replicated. Ordinary complete MLS original-result probes omit both producer evidence objects; they cannot perform first admission, even when an earlier frozen attestation remains unexpired.",
-          "properties": {
-            "service_resolution_index": {
-              "maximum": 2
-            }
-          }
+          "description": "authority_forward only. Complete account_device evidence for a cross-Station real Account Device producer (Human or accepted Applet-managed), freshly signed by the forwarding Station (the producer's account Station) from the same durable cut as its live gate before every first-admission forwarding attempt and persisted with its ref before sending; never a cached or keys/query-returned object. The governance Station verifies Source-Service-ID equals attestation.account_id.station_id, the attestation signature under the carried Service history at attested_at, now earlier than attestation expires_at, the original authorization_window covering both Event created_at and now, device_status active, and exact producer AccountId/device fragment/key binding, and persists the complete object and ref inside the acceptance transaction for audit only. An exact duplicate Event returns its original outcome before evidence freshness is checked. event_authorization is required, covers the exact original Event and destination/canonical body, and freezes independent original authorization coordinates, revision, PCR tenure and source accepted_at. The complete evidence remains private audit; only the separately committed minimal fact is replicated. Ordinary complete MLS original-result probes omit both producer evidence objects; they cannot perform first admission, even when an earlier frozen attestation remains unexpired."
         },
         "producer_agent_evidence": {
           "$ref": "./agent-authority-evidence.schema.json#/$defs/agent_producer_evidence",
@@ -386,15 +381,8 @@
         "direct_conversation_founding_forward": {
           "$ref": "#/$defs/direct_conversation_founding_forward"
         },
-        "service_resolutions": {
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 1,
-          "uniqueItems": true,
-          "items": {
-            "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
-          },
-          "description": "The sole producer Device resolution is referenced at index zero. Omit the table when unused."
+        "producer_service_resolution": {
+          "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
         },
         "endpoint_auth_bundles": {
           "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary"
@@ -584,7 +572,7 @@
               },
               {
                 "required": [
-                  "service_resolutions"
+                  "producer_service_resolution"
                 ]
               }
             ]
@@ -649,7 +637,7 @@
               },
               {
                 "required": [
-                  "service_resolutions"
+                  "producer_service_resolution"
                 ]
               }
             ]
@@ -926,28 +914,14 @@
           },
           "then": {
             "required": [
-              "service_resolutions"
+              "producer_service_resolution"
             ]
           },
           "else": {
             "not": {
               "required": [
-                "service_resolutions"
+                "producer_service_resolution"
               ]
-            }
-          }
-        },
-        {
-          "if": {
-            "required": [
-              "direct_conversation_founding_forward"
-            ]
-          },
-          "then": {
-            "properties": {
-              "service_resolutions": {
-                "maxItems": 1
-              }
             }
           }
         },
@@ -1057,13 +1031,9 @@
     "peer_authority_forward_response_body": {
       "type": "object",
       "required": [
-        "submission_kind",
         "response_body"
       ],
       "properties": {
-        "submission_kind": {
-          "const": "authority_forward"
-        },
         "response_body": {
           "oneOf": [
             {
@@ -1341,13 +1311,9 @@
       "type": "object",
       "description": "Per-item replication outcome. replication_outcomes has exactly the same length and order as request.replications. Input order identifies each row, so an outcome does not repeat an index or source coordinates. rejected means that item was not stored. Transport retry replays the complete request body and returns the same outcomes. This branch has no accepted finality vocabulary.",
       "required": [
-        "submission_kind",
         "replication_outcomes"
       ],
       "properties": {
-        "submission_kind": {
-          "const": "committed_replication"
-        },
         "replication_outcomes": {
           "type": "array",
           "minItems": 1,
@@ -1837,7 +1803,6 @@
       "type": "object",
       "required": [
         "endpoint_liveness_attestation",
-        "service_resolution_index",
         "founding_unit_device_authorization"
       ],
       "properties": {
@@ -1854,10 +1819,6 @@
               }
             }
           ]
-        },
-        "service_resolution_index": {
-          "type": "integer",
-          "const": 0
         },
         "founding_unit_device_authorization": {
           "$ref": "#/$defs/founding_unit_device_authorization"
@@ -2226,13 +2187,9 @@
     "peer_registered_atomic_unit_response_body": {
       "type": "object",
       "required": [
-        "submission_kind",
         "outcome"
       ],
       "properties": {
-        "submission_kind": {
-          "const": "registered_atomic_unit"
-        },
         "outcome": {
           "oneOf": [
             {

@@ -35,7 +35,7 @@ from tools.artifact_lint.core import canonical_json  # noqa: E402
 CONTRACT_PATH = "spec/v1/artifacts/profiles/conformance-profiles.json"
 CONTRACT = ROOT / CONTRACT_PATH
 CLAIM_FIXTURE = (
-    ROOT / "spec" / "v1" / "artifacts" / "fixtures" / "sdk-conformance-claim-fixture.json"
+    ROOT / "tools" / "data" / "sdk-conformance-claim-fixture.json"
 )
 KEY_FIXTURE = (
     ROOT / "tools" / "data/sdk-conformance-signing-key.json"

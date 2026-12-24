@@ -204,7 +204,7 @@ see_also:
 | `sync/service-http-binding.md` | 默认 HTTP/JSON binding 路径、请求/响应和标准错误码。 |
 | `sync/invite-addressing.md` | Realm invite 的显式 invite address、online principal locator、introduction evidence、private invite delivery 与 handle/mention 边界。 |
 | `sync/realm-invite-links.md` | Realm 邀请链接的客户端凭据、创建／撤销／接受、有效期、使用次数与账号绑定。 |
-| `sync/service-api-schema.mdx` | canonical operation 分组与治理说明视图（含 `<OperationTable />` 组件）；request / response shape 以 OpenAPI、JSON Schema 和 `artifacts/reports/operation-schema-index.json` 为准。 |
+| `sync/service-api-schema.mdx` | canonical operation 分组与治理说明视图（含 `<OperationTable />` 组件）；request / response shape 以 OpenAPI、JSON Schema 为准。 |
 | `sync/api-conventions.md` | 错误、分页、幂等、feature discovery。 |
 | `sync/transport-bindings.md` | HTTP/REST、gRPC、WebSocket、SSE、MQ、libp2p 等 binding。 |
 | `sync/websocket-binding.md` | （optional profile）`ak.profile.binding.websocket.v1`：三条 stream operation 的 WebSocket 承载、帧 schema、DPoP 绑定、重连与 flow control。 |
@@ -242,7 +242,6 @@ see_also:
 | --- | --- |
 | `extensions/realm-actors.md` | Applet Realm Bot／Ghost 身份、私有控制、设备、签名与治理交接。 |
 | `extensions/applet-integration.md` | Applet / bridge / bot / Ghost Actor / portal Realm。 |
-| `extensions/extension-manifest.md` | Extension Manifest 的声明式边界、依赖与禁止可执行 DSL 规则。 |
 | `extensions/applet-management-source.md` | Applet 管理配置、治理方准入、自动 Ghost 许可、审批与精确结果恢复。 |
 | `extensions/applet-schema.md` | Applet schema 与 OpenAPI binding。 |
 | `extensions/mimi-interop.md` | MIMI Provider Facade、room binding、content/policy/identity mapping。 |

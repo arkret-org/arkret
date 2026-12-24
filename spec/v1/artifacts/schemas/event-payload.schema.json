@@ -76,9 +76,6 @@
                     "pattern": "^ak\\.dnd_schedule$"
                   },
                   {
-                    "pattern": "^ak\\.collections\\.stickers$"
-                  },
-                  {
                     "pattern": "^ak\\.client\\.ui_state$"
                   },
                   {
@@ -122,9 +119,6 @@
                   },
                   {
                     "pattern": "^ak\\.sidecar\\.view_state\\..+\\..+\\..+$"
-                  },
-                  {
-                    "pattern": "^ak\\.profile\\.private_fields$"
                   }
                 ]
               }
@@ -451,7 +445,6 @@
       "required": [
         "agent_id",
         "key_id",
-        "verification_method",
         "public_key",
         "accountable_principal_id",
         "agent_key_scope",
@@ -466,12 +459,9 @@
         "key_id": {
           "$ref": "#/$defs/agent_key_id"
         },
-        "verification_method": {
-          "$ref": "#/$defs/verification_method"
-        },
         "public_key": {
           "$ref": "./agent-operations.schema.json#/$defs/agent_runtime_public_key",
-          "description": "The complete canonical Ed25519 signing key authenticated by this Event. verification_method MUST equal verification_method; key decodes to exactly 32 bytes. No second controller signature or independently authored key digest exists."
+          "description": "The complete canonical Ed25519 signing key authenticated by this Event. Key decodes to exactly 32 bytes. No second controller signature or independently authored key digest exists."
         },
         "accountable_principal_id": {
           "$ref": "#/$defs/did_core_id"
@@ -488,43 +478,6 @@
         "expires_at": {
           "$ref": "#/$defs/timestamp",
           "description": "Optional: absent means the key authorization is non-expiring and governed solely by revocation (ak.agent.key.revoke / lifecycle cascade)."
-        },
-        "revocation_check_ref": {
-          "$ref": "./common-ids.schema.json#/$defs/event_payload_object_ref",
-          "description": "Optional freshness source for revocation checking. When expires_at is absent, authorization lifetime is governed by the canonical revocation chain and lifecycle cascade; this field may identify the freshness source used for that check."
-        },
-        "runtime_attestation": {
-          "type": "object",
-          "description": "Optional runtime / workload attestation captured at pairing approval time. v1 enum includes self_asserted as baseline; future profiles MAY register TEE / SLSA / SPIFFE attestation kinds. Implementations encountering an unknown kind MUST fail closed.",
-          "required": [
-            "kind"
-          ],
-          "properties": {
-            "kind": {
-              "type": "string",
-              "enum": [
-                "self_asserted"
-              ],
-              "description": "v1 enum. Future profiles MAY extend via accepted attestation taxonomy."
-            },
-            "software": {
-              "type": "string",
-              "maxLength": 256
-            },
-            "version": {
-              "type": "string",
-              "maxLength": 64
-            },
-            "attestation_ref": {
-              "$ref": "./common-ids.schema.json#/$defs/blob_ref",
-              "description": "Optional content-addressed reference to exact external verifiable attestation bytes (TEE quote, SLSA provenance, etc.). Its embedded suite and digest are the sole wire commitment to that material."
-            },
-            "recipient_hpke_key_base64url": {
-              "$ref": "./content-encryption.schema.json#/$defs/history_request/properties/recipient_hpke_key_base64url",
-              "description": "Fresh X25519 public key of this runtime for receiving approved Agent recovery material. Bound by the existing runtime-key possession transcript and accepted controller authorization. Presence confers no right to material."
-            }
-          },
-          "additionalProperties": false
         },
         "expected_control_commit_id": {
           "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
@@ -5055,30 +5008,12 @@
     "mls_commit_payload": {
       "type": "object",
       "required": [
-        "base_group_state_event_id",
-        "previous_epoch",
-        "next_epoch",
-        "covered_key_access_revision",
         "commit_base64url",
         "governance_binding",
         "group_info_ref",
         "ratchet_tree_ref"
       ],
       "properties": {
-        "base_group_state_event_id": {
-          "$ref": "#/$defs/event_id",
-          "x-arkret-preimage-commitment": "fixed_event"
-        },
-        "previous_epoch": {
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-        },
-        "next_epoch": {
-          "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal"
-        },
-        "covered_key_access_revision": {
-          "description": "Unsigned 64-bit monotonic key-access revision covered by this Commit. It is a counter, not a digest.",
-          "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
-        },
         "commit_base64url": {
           "type": "string",
           "minLength": 1,
@@ -5086,7 +5021,16 @@
           "x-arkret-member-role": "binary_encoding"
         },
         "governance_binding": {
-          "$ref": "#/$defs/mls_governance_binding"
+          "$ref": "#/$defs/mls_governance_binding",
+          "properties": {
+            "base_group_state_event_id": {
+              "$ref": "#/$defs/event_id",
+              "x-arkret-preimage-commitment": "fixed_event"
+            },
+            "next_epoch": {
+              "$ref": "./decimal-integers.schema.json#/$defs/positive_uint64_decimal"
+            }
+          }
         },
         "group_info_ref": {
           "$ref": "./common-ids.schema.json#/$defs/blob_ref"
@@ -6818,7 +6762,6 @@
                   "ak.schema.event_admission_overlay.v1",
                   "ak.schema.event_payload.v1",
                   "ak.schema.exact_current_state_read.v1",
-                  "ak.schema.extension_manifest.v1",
                   "ak.schema.file_transfer.v1",
                   "ak.schema.grant_constraint.v1",
                   "ak.schema.handle_claim.v1",
@@ -6837,7 +6780,6 @@
                   "ak.schema.key_backup_active_series.v1",
                   "ak.schema.key_backup_plaintext.v1",
                   "ak.schema.key_backup_unlock_proof.v1",
-                  "ak.schema.key_transparency.v1",
                   "ak.schema.keypackage_operations.v1",
                   "ak.schema.keys_operations.v1",
                   "ak.schema.media_ice_configuration_response_body.v1",
@@ -6870,7 +6812,6 @@
                   "ak.schema.principal_locator.v1",
                   "ak.schema.principal_operations.v1",
                   "ak.schema.principal_registration_anchor.v1",
-                  "ak.schema.private_profile_fields.v1",
                   "ak.schema.public_key.v1",
                   "ak.schema.push_operations.v1",
                   "ak.schema.push_rules.v1",
@@ -6925,7 +6866,6 @@
                   "ak.schema.scheduled_send.v1",
                   "ak.schema.scope_retirement_delivery_attestation.v1",
                   "ak.schema.scope_retirement_proof.v1",
-                  "ak.schema.sdk_conformance_claim.v1",
                   "ak.schema.search_service.v1",
                   "ak.schema.security_transaction.v1",
                   "ak.schema.service_describe.v1",
@@ -6946,7 +6886,6 @@
                   "ak.schema.signer_key_query_response_body.v1",
                   "ak.schema.snooze.v1",
                   "ak.schema.space.v1",
-                  "ak.schema.sticker_collection.v1",
                   "ak.schema.strand.v1",
                   "ak.schema.stream_commit.v1",
                   "ak.schema.string_profiles.v1",

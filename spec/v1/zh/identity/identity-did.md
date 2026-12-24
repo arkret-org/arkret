@@ -145,7 +145,7 @@ did:webvh:<scid>:<host-and-path>
 分支、注册 evidence 与 conformance vector，并满足 `role_requirements.human_principal_anchor`。v1 core 实现 MUST 支持
 `did:webvh:1.0` adapter，以保证 mandatory-to-implement 的联邦互验基线。
 
-> **残留暴露面与 Key Transparency profile（informative）**：`did:webvh` history 与 witness 只证明单个 DID 的 method continuity，不决定某个 Arkret 业务关系选择哪条 PCR。`did:web` 的 DNS/WebPKI split-view 与 controller transfer 风险仍适用于 service resolution bootstrap；human 侧不再暴露该风险面，因为 `did:web` 已不是 human principal anchor。可选 `ak.profile.key_transparency.v1` 的 PCR label 必须包含完整 account authority pair，不能只用 `did_core_id`，否则同 core 多 PCR 会被错误合并。
+> **残留暴露面（informative）**：`did:webvh` history 与 witness 只证明单个 DID 的 method continuity，不决定某个 Arkret 业务关系选择哪条 PCR。`did:web` 的 DNS/WebPKI split-view 与 controller transfer 风险仍适用于 service resolution bootstrap；human 侧不再暴露该风险面，因为 `did:web` 已不是 human principal anchor。
 
 ### 3.1 Method Selection
 
@@ -275,12 +275,6 @@ Arkret v1 core conformance 要求如下：
 > **Log-backed witness 增强（informative scope）**：`did:webvh` witness 可以采用 transparency-log 形态（append-only Merkle log + 第三方可独立审计 consistency / inclusion proof + 抗 split-view）。当前 v1 baseline 仍为 §3.4.2 基线表的"≥2 witness from distinct controlling organization"；log-backed witness 是下述高保障 profile 的加固项，不改变 base v1 的 witness 语义。
 
 > **高保障 profile 加固（normative，profile-gated）**：`high_security_organization` 与 `sovereign_deployment` 对登记为 `method_successor` 或 `ongoing_governance` 的 `did:webvh` 调用，MUST 使用带 inclusion/consistency proof 的 append-only witness log。该要求不适用于仅由 human PCR 授权的 recovery、membership、device 或 capability 动作。
-
-> **`ak.profile.key_transparency.v1` 覆盖范围（normative，profile-gated）**：设备密钥、PCR 授权检查点与 KeyPackage 发布摘要使用闭合 `subject={kind:"account",account_id:AccountId}`。完整 `(principal_id, station_id)` 构成账号标签，PCR realm、genesis receipt 与 checkpoint 只作为这对标识下的内部材料。仅 did:webvh 方法级历史见证使用 `subject={kind:"did_history",principal_id:DidCoreId}`。
-
-Merkle 叶的原像是单字节 `0x00`、UTF-8 域 `ak.key_transparency_leaf.v1` 与一个 LF，再连接 RFC 8785 JCS `{subject,key_material_digest}`，取 SHA-256。内部节点取 SHA-256，输入为 `0x01`、左子节点的 32 字节与右子节点的 32 字节。树以严格小于当前叶数的最大 2 的幂分成左右子树。验证者以调用所期望的完整 subject 与材料摘要重算叶，依 `leaf_index`、`leaf_count` 与 `audit_path` 折叠至 `log_head.tree_root`。两处 leaf count 必须相同，路径必须恰好消费完毕。同 principal 跨 Station 更换 `station_id` 一律不能通过验真。
-
-见证者以 Ed25519 签名 `UTF8("ak.key_transparency_log_head.v1\n") || JCS({log_id,log_head})`。验证者按本地信任配置核对 `witness_id` 与见证时点授权的 `verification_method`，验证 64 字节裸签名的规范无填充 base64url 表示，并核实已信任树头到新树头的一致性。高保障配置要求透明证明时，身份解析与设备密钥查询缺少必要 log head、包含或一致性证明或见证签名，返回 `key_transparency_proof_missing`。
 
 完整 method-specific 操作（创建、轮换、恢复、deactivation、history validation）的规范见
 DIF / identity.foundation `did:webvh` method specification（<https://identity.foundation/didwebvh/v1.0/>）
@@ -789,10 +783,6 @@ MUST 逐字返回该 DID 的 **method-native** 日志条目：
 只会把"此 method 无可验证历史"这一事实包装得看不出来。
 
 ## 5. Resolver、Station Account Authority 与组织授权
-
-### 5.0 Key transparency 与 IETF KEYTRANS 的边界
-
-`ak.profile.key_transparency.v1` / `ak.schema.key_transparency.v1` 是 Arkret 自有的 log-head、inclusion、consistency 与 witness evidence 格式，不是 IETF KEYTRANS wire protocol。实现 MUST NOT 仅凭该 profile 声明 KEYTRANS 兼容。需要 KEYTRANS 互操作时，适配器 MUST 另行声明版本化 profile，并精确钉定 `draft-ietf-keytrans-protocol-05`；Arkret evidence 与 KEYTRANS monitoring proof 之间的每个字段、hash suite、tree position 和 auditor/witness trust mapping 都必须在该 profile 中登记并有向量覆盖。由于该 IETF 文档仍为活跃 Internet-Draft，本 v1 不把其易变 wire shape 合并进核心 schema。
 
 DID 解析、登录认证和组织数据授权是三个不同职责：
 

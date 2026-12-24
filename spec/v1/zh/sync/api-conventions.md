@@ -144,8 +144,7 @@ MUST 使用由接收方确定的 exact `operation_id`。要求 RFC 9421 签名�
 一个 operation 不得同时声明静态 kind 与任一种动态 source，也不得同时声明
 `event_kind_source` 与 `event_kind_sources`，不得把 actor-private kind 填进
 `event_log`。各 transport 的 adapter 必须实现同一效果映射；成功响应不能绕过该声明产生
-未登记 durable Event。该闭包由 `tools/artifact_lint` 与
-`operation-registry-coverage-fixture.json` 机械校验。
+未登记 durable Event。该闭包由 `tools/artifact_lint` 直接核对操作注册表与 OpenAPI。
 
 **leaf effect 的成员集合是封闭的（normative）**：上述三种 `kind` 各自的成员集合逐字封闭，
 未登记的 key MUST 使整条 registry 行失败。`branched` 是**组合节点**而不是 leaf effect：

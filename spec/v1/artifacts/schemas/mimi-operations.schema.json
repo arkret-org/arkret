@@ -339,12 +339,7 @@
         },
         "producer_device_evidence": {
           "$ref": "./account-device-signer-evidence.schema.json#/$defs/forward_account_device_signer_evidence",
-          "description": "Required for a cross-Station Account Device. The event_authorization.forward_body_digest is SHA-256 of RFC 8785 JCS of the complete MIMI request with only the top-level producer_device_evidence omitted, independent of whether the original Event has encrypted slots.",
-          "properties": {
-            "service_resolution_index": {
-              "maximum": 1
-            }
-          }
+          "description": "Required for a cross-Station Account Device. The event_authorization.forward_body_digest is SHA-256 of RFC 8785 JCS of the complete MIMI request with only the top-level producer_device_evidence omitted, independent of whether the original Event has encrypted slots."
         },
         "producer_agent_evidence": {
           "$ref": "./agent-authority-evidence.schema.json#/$defs/agent_producer_evidence",
@@ -354,15 +349,8 @@
           "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary",
           "description": "Exactly the uncached signed endpoint reference for a cross-Station Human or Personal Agent producer. Forbidden for local, Realm Device and Service producers. The full dictionary is covered by the request signature and the Human forward_body_digest."
         },
-        "service_resolutions": {
-          "description": "The sole producer Device resolution is referenced at index zero. Omit the table when unused.",
-          "type": "array",
-          "minItems": 1,
-          "maxItems": 1,
-          "uniqueItems": true,
-          "items": {
-            "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
-          }
+        "producer_service_resolution": {
+          "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
         }
       },
       "allOf": [
@@ -450,7 +438,7 @@
           },
           "then": {
             "required": [
-              "service_resolutions"
+              "producer_service_resolution"
             ]
           },
           "else": {
@@ -458,7 +446,7 @@
               "anyOf": [
                 {
                   "required": [
-                    "service_resolutions"
+                    "producer_service_resolution"
                   ]
                 }
               ]

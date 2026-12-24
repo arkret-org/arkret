@@ -539,20 +539,18 @@
         "gate": {
           "schema": "ak.schema.controller_account_gate_attestation.v1",
           "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "eligibility": "active",
           "status": "active",
           "basis": {
             "kind": "account_binding_default",
             "binding_revision": 1,
             "binding_receipt_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
           },
-          "basis_digest": "sha256:3df9c2aca9c425d169fbca9b3551c02b5037a97ee9f1f8002c0d4b72fa81376f",
           "authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
           "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
           "issued_at": "2026-09-20T00:00:00.000Z",
           "expires_at": "2026-09-20T00:05:00.000Z",
           "proof": {
-            "signature": "CZ--bOLdTFC02BbBz3U1bq3UsW8YHhYi1r53bLVVLb17TSEtIsu-Rbpv3g7TjC4mYbanFqb0KqLstePGn2rKAQ"
+            "signature": "qynZ449kUGfVqWG1ci3gDg6nGYqPVDq4OF53QZb_i1778k2ENkJq4oFjNjeITiab0gN1nBIFknXjVrvHy151Cw"
           }
         }
       },
@@ -612,20 +610,18 @@
         "gate": {
           "schema": "ak.schema.controller_account_gate_attestation.v1",
           "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "eligibility": "active",
           "status": "active",
           "basis": {
             "kind": "account_status_record",
             "account_status_record_id": "ak:account_status_record:Afpu4yvYHsXuUINGTBPXnZDa4HwDMuJDjoNUhRbouauY",
             "status_record_digest": "sha256:2af93690b867437e4d6c902e336ed4b2202e8dbfd9a180c80f42e6297e0dad60"
           },
-          "basis_digest": "sha256:02141536fb7514c56d831f1780861a87a9318ee93d205eefb9c84f3bf46ad150",
           "authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
           "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
           "issued_at": "2026-09-20T00:00:00.000Z",
           "expires_at": "2026-09-20T00:05:00.000Z",
           "proof": {
-            "signature": "mFqQsiZNrYS-CXSzn1wKs5Lu9MRgwm276A9yN-zN2pdfyvRPPklwHHR_KYCr-MLTKc7fFgpIzNneZZ3R-xRcCA"
+            "signature": "0PGgrixD5Z8FKTCyOuDLHNUkqyAmolqfNLd3UHJnGBjPPyLPYmvpT0NGJQX7CWhiaYovDE07wEWdG5XwFPbVDQ"
           }
         }
       },
@@ -684,20 +680,18 @@
         "gate": {
           "schema": "ak.schema.controller_account_gate_attestation.v1",
           "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "eligibility": "inactive",
           "status": "soft_logged_out",
           "basis": {
             "kind": "account_status_record",
             "account_status_record_id": "ak:account_status_record:ASl34wDia92_8bpxLGBw5steAD5trQO6BmQ5H3pVEkxM",
             "status_record_digest": "sha256:03c6b46f59852dd3c6404c39bd8ef39df7828ee81ee5cc6f780aa2fde002bc30"
           },
-          "basis_digest": "sha256:86c50741de8e1f40c1a721b8088ff0992cda7f09646f18c1499c8801328b8ab5",
           "authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
           "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
           "issued_at": "2026-09-20T00:00:00.000Z",
           "expires_at": "2026-09-20T00:05:00.000Z",
           "proof": {
-            "signature": "ioDZqeVA6-OG-iWOQ8TVJSkhTyrTuZt72HV0lbN5Zifyu-iBy05LN5XQirVQtrq-zave10mPI98srTKqYbCCBg"
+            "signature": "1dMjUiqze83qkoP7K0A1LHoVCHA9kOi1aZN4NVEwd_FKwoqIXk41V6MNoZK3h-jA_1XeGj3ml6vx6YUeizx2Dw"
           }
         }
       },
@@ -756,20 +750,18 @@
         "gate": {
           "schema": "ak.schema.controller_account_gate_attestation.v1",
           "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "eligibility": "inactive",
           "status": "locked",
           "basis": {
             "kind": "account_status_record",
             "account_status_record_id": "ak:account_status_record:AXphh7VgD3rAgt29A-YWN5ArAT411LaYErupP-2jEl-t",
             "status_record_digest": "sha256:212e7dd97a93452a855a4b81c4527aa0f631877fddf291f6f8a3b7cae7f1974b"
           },
-          "basis_digest": "sha256:82c06002e3628dfd261f6bd2840785041b15c67b08208a548fa4ee3df73e5262",
           "authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
           "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
           "issued_at": "2026-09-20T00:00:00.000Z",
           "expires_at": "2026-09-20T00:05:00.000Z",
           "proof": {
-            "signature": "QVWuMNyjycmt5YYRxouQ5uaDaXWccw50hWxGflYqfFQGusajgl-CaAw9NHTjkCaWLECZdmUbPTHBqJpo1BC8Cw"
+            "signature": "wA0nVntMuygraz42ou8w6mzsqmjkahef0E4XEzHzpQxxoNE1PfvYdOwiXpVkTjvqG3gSV4LBa-Tb2ZluRHthAQ"
           }
         }
       },
@@ -828,20 +820,18 @@
         "gate": {
           "schema": "ak.schema.controller_account_gate_attestation.v1",
           "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "eligibility": "inactive",
           "status": "suspended",
           "basis": {
             "kind": "account_status_record",
             "account_status_record_id": "ak:account_status_record:Aeftgsbg-KiRuJXAvT9xqd-NaCg_Scacs3ix16SAMDvN",
             "status_record_digest": "sha256:d897c57dbfc339fef0deaa672211fd4b45f6c21ddbfd75bf676532a719ec29c9"
           },
-          "basis_digest": "sha256:398ca900c33aa3a88c0cf622f7c0664534fe9cd4fd251ba6d5553353c03b3c44",
           "authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
           "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
           "issued_at": "2026-09-20T00:00:00.000Z",
           "expires_at": "2026-09-20T00:05:00.000Z",
           "proof": {
-            "signature": "PKtr9BVwi02vmWqmq3TPpof_v-OExOG5qlUren5DG8D-DNU_0td_OF3vNmxh4L9vFs5HRGK_hzGmvZICK5yACg"
+            "signature": "brJnXDRPwZ191vLmBDuIAwtF-i6yW9iC0IP9zxoFpclsfpiUKmhiCMAv1pklyq6--wl0VglfsnKwnfmWDVXnAA"
           }
         }
       },
@@ -900,20 +890,18 @@
         "gate": {
           "schema": "ak.schema.controller_account_gate_attestation.v1",
           "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "eligibility": "inactive",
           "status": "deactivated",
           "basis": {
             "kind": "account_status_record",
             "account_status_record_id": "ak:account_status_record:AUtQ_nIvQuX_1kShaKuPn-XgFrrYQTBOzauUHMEo2AaX",
             "status_record_digest": "sha256:273bdab855b5b6e42e7c28853792f6a25541d60e5437bd5d196ad65f80ddee67"
           },
-          "basis_digest": "sha256:8eeb6c04d6915e2bae3f960901ca3b4a4137c0da3a64bca82c000842c312d72c",
           "authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
           "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
           "issued_at": "2026-09-20T00:00:00.000Z",
           "expires_at": "2026-09-20T00:05:00.000Z",
           "proof": {
-            "signature": "bDP7OIGrezqze4xYgFjCg-AjPNJ_7yN_lm9xGNG66Yy-QjD4yfZDIt5_pDoPwWRI1KEvn6I8Chz-dlDXMdAQCQ"
+            "signature": "cRC9rs1L1Xnax5ijJKNjYIQfwDHNfRp-AmNXY1A6kmFJelHr9Ptfy2IQVsJ8x6qkMxNPPko8cxao3tcuLDQpAA"
           }
         }
       },
@@ -972,20 +960,18 @@
         "gate": {
           "schema": "ak.schema.controller_account_gate_attestation.v1",
           "principal_id": "ak:did_core:webvh:z6mkfixture",
-          "eligibility": "inactive",
           "status": "erasure_pending",
           "basis": {
             "kind": "account_status_record",
             "account_status_record_id": "ak:account_status_record:AZ1N3ovTd9y-DL6-sFuShniAM4Q7pu_x021n_WuaG9uf",
             "status_record_digest": "sha256:9a868cd3c667f94280f40e129b3df56c917fafc34138d089c3e67ec83497f039"
           },
-          "basis_digest": "sha256:217f19839dfd1f919a222750426138017d095a764487e591cda50833511318ae",
           "authority_id": "ak:did_core:webvh:z6mkfixtureaccountauthority",
           "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026",
           "issued_at": "2026-09-20T00:00:00.000Z",
           "expires_at": "2026-09-20T00:05:00.000Z",
           "proof": {
-            "signature": "wI6rYWT1P5DWXw0I2xd5qois6ljMmv2iAglNTUUP4FveE_XqO9kYDm_sD0mV_TAsxp3Ikzk5r5DcD9E3dmMXAQ"
+            "signature": "PNldxfHZCl_C8NcXGDmUPQZ26Zyk1rUnrSi1k4FAxLWC0coc9G1PaztWGqXBuUVzzUz8fTq4iOrK93kdkKCrBg"
           }
         }
       }

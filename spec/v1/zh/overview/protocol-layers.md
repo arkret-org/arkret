@@ -36,7 +36,6 @@ Kernel 仅包含下列安全原语：
 6. core to-device queue；
 7. self sync、peer federation 与 dependency fetch；
 8. Blob descriptor、上传/下载与内容 digest；
-9. Extension Manifest 的装载、隔离和资源约束；
 10. `RecoveryTransaction`。
 
 Kernel Event Envelope 不登记普通产品对象的寻址规则。新增应用 payload type MUST NOT 修改
@@ -61,14 +60,14 @@ Event.kind 的唯一归属，以及本节开头的依赖方向约束。只覆盖
 
 Signal、Calendar、Call/Media、Moderation、Directory/Push、Agent/Applet/Sidecar、
 Organization/MIMI 与 identity hardening/witness 均为 Extension。扩展通过
-[`extension-manifest.md`](../extensions/extension-manifest.md) 声明自己的 schema、reducer、
+协议注册表声明自己的 schema、reducer、
 transport、资源上限与 vectors，不得把领域特例写回 Kernel gate。
 
 ### 1.4 Event.kind 的机器归属
 
 [`contract-registry.json#/event_kind_registry/protocol_layers`](../../artifacts/registry/contract-registry.json) 是全部
 active `Event.kind` 的穷尽分类真源。每个 kind 必须且只能出现在 `kernel`、
-`collaboration_base`、`extension` 之一。新增或移动 kind 时，受影响的 conformance profile、向量以及引用该 kind 的 Extension Manifest MUST 在同一变更中更新。仅修改正文描述不构成有效分层。
+`collaboration_base`、`extension` 之一。新增或移动 kind 时，受影响的 conformance profile、向量和引用该 kind 的注册表 MUST 在同一变更中更新。仅修改正文描述不构成有效分层。
 
 ## 2. 单一事实源
 

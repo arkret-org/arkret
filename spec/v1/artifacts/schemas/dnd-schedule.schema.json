@@ -39,7 +39,6 @@
       "type": "object",
       "required": [
         "timezone",
-        "tzdb_version",
         "all_day",
         "periods"
       ],
@@ -50,9 +49,6 @@
           "maxLength": 64,
           "pattern": "^(?:Etc/UTC|[A-Za-z][A-Za-z0-9._+-]*/[A-Za-z][A-Za-z0-9._+/-]*)$",
           "description": "Canonical case-sensitive IANA zone name; aliases and the token local are forbidden by semantic validation."
-        },
-        "tzdb_version": {
-          "const": "2025b"
         },
         "all_day": {
           "type": "boolean"

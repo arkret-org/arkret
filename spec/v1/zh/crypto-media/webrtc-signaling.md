@@ -629,7 +629,6 @@ Push payload MUST NOT 包含 SDP、ICE candidate、TURN credential、principal D
 | `ice_config_denied` | 无权获取 ICE 配置。 |
 | `turn_credential_expired` | TURN credential 已过期。 |
 | `sfu_not_allowed` | 尚未提交 `session_focus` 时，所请求 SFU 未列入当前 Realm 绑定允许的 `foci[]`。已提交 focus 的冲突使用 `focus_mismatch`。 |
-| `e2ee_required` | Realm 要求 E2EE，但当前媒体路径不满足。 |
 | `recording_denied` | 录制启动 Event 缺少能力或 policy 拒绝，以 `reason_code` 返回。 |
 | `transcription_denied` | 转写未授权或 policy 禁止(见 [`call-state.md` §5.1](./call-state.md))。 |
 | `recording_consent_required` | 捕获媒体令牌兑换或制品上传缺少对应有效 Start 时返回 409 failed_precondition，Start 字段非法返回 422 schema_violation(见 [`call-state.md` §5.2](./call-state.md))。 |

@@ -612,7 +612,7 @@
     "ak.mls.commit": {
       "match": "revision_advanced",
       "fields": [
-        "covered_key_access_revision"
+        "governance_binding.key_access_revision"
       ]
     },
     "ak.mls.genesis": {
@@ -2902,11 +2902,11 @@
                 },
                 {
                   "name": "epoch",
-                  "field": "payload.next_epoch"
+                  "field": "payload.governance_binding.next_epoch"
                 },
                 {
                   "name": "covered_key_access_revision",
-                  "field": "payload.covered_key_access_revision"
+                  "field": "payload.governance_binding.key_access_revision"
                 },
                 {
                   "name": "public_tree_ref",
@@ -8382,7 +8382,7 @@
             "direction": "response",
             "schema_ref": "schemas/keys-operations.schema.json#/$defs/keys_query_response_body",
             "json_pointers": [
-              "/$defs/verified_device_projection/properties/device_status"
+              "/$defs/keys_query_response_body/properties/device_keys"
             ],
             "authorization_policy_id": "ak.pcr_exposure_policy.relationship_or_shared_context.v1",
             "anti_enumeration_policy_id": "ak.pcr_anti_enumeration.single_valued_failure.v1"
@@ -9189,7 +9189,7 @@
       "Every active Event.kind in event-kind-registry.json MUST appear in exactly one layer array.",
       "Kernel MUST NOT depend on a Collaboration Base or Extension schema, fixed reducer semantics, operation, or fixture.",
       "Collaboration Base MAY depend on Kernel and MUST NOT depend on an Extension.",
-      "An Extension MAY depend on Kernel and Collaboration Base and MUST declare its closure through an Extension Manifest.",
+      "An Extension MAY depend on Kernel and Collaboration Base and MUST declare its closure through the registered schemas, operations and conformance profiles.",
       "A layer reassignment is a conformance-packaging change and requires updating dependent profiles, manifests, and vectors in the same change."
     ]
   }

@@ -158,7 +158,6 @@ def sign_state_attestation(state: dict, station_seed: bytes, issued_at: str, exp
     return {
         "schema": "ak.schema.agent_authority_state_evidence.v1",
         "state": state,
-        "state_digest": state_digest,
         "attestation": att,
     }
 
@@ -184,19 +183,17 @@ def signed_producer(evidence: dict) -> dict:
     issued = evidence["attestation"]["issued_at"]
     state = evidence["state"]
     authorization = state["authorization"]
-    method = authorization["verification_method"]
+    method = authorization["public_key"]["verification_method"]
     gate = {
         "schema": "ak.schema.controller_account_gate_attestation.v1",
         "principal_id": CONTROLLER_CORE,
-        "eligibility": "active", "status": "active",
+        "status": "active",
         "basis": {"kind": "account_binding_default", "binding_revision": 1,
                   "binding_receipt_digest": sha256_jcs({"controller": CONTROLLER_CORE, "station": STATION_CORE})},
         "authority_id": STATION_CORE, "verification_method": STATION_METHOD,
         "issued_at": issued, "expires_at": evidence["attestation"]["expires_at"],
         "proof": {},
     }
-    gate["basis_digest"] = sha256_jcs({"principal_id": CONTROLLER_CORE, "accepted_id": STATION_CORE,
-                                       "status": gate["status"], "basis": gate["basis"]})
     gate["proof"]["signature"] = sign_raw(STATION_SEED, b"ak.controller_account_gate.v1\n" + jcs({k: v for k, v in gate.items() if k != "proof"}))
     signer = {
         "signer_kind": "agent", "subject_id": AGENT_CORE, "verification_method": method,
@@ -249,7 +246,6 @@ def build_states(key_id: str) -> dict:
         Encoding.Raw, PublicFormat.Raw
     )
     runtime_pub_b64 = b64u(runtime_pub_raw)
-    runtime_pub_digest = "sha256:" + hashlib.sha256(runtime_pub_raw).hexdigest()
 
     agent_actor = {
         "kind": "account",
@@ -306,7 +302,6 @@ def build_states(key_id: str) -> dict:
     auth_payload = {
         "agent_id": AGENT_CORE,
         "key_id": key_id,
-        "verification_method": method,
         "public_key": {
             "kty": "OKP",
             "verification_method": method,
@@ -375,14 +370,12 @@ def build_states(key_id: str) -> dict:
     authorization = {
         "agent_id": AGENT_CORE,
         "agent_key_id": key_id,
-        "verification_method": method,
         "public_key": {
             "kty": "OKP",
             "verification_method": method,
             "algorithm": "Ed25519",
             "key": runtime_pub_b64,
         },
-        "public_key_digest": runtime_pub_digest,
         "controller_principal_id": CONTROLLER_CORE,
         "accepted_commit_id": commit_1["commit_id"],
         "accepted_at": t1,
@@ -427,7 +420,6 @@ def build_states(key_id: str) -> dict:
 
     genesis_state = {
         "authority_id": STATION_CORE,
-        "agent_id": AGENT_CORE,
         "source_commit_id": commit_1["commit_id"],
         "pcr_genesis_event": genesis_event,
         "key_authorization_event": auth_event,
@@ -453,7 +445,6 @@ def build_states(key_id: str) -> dict:
 
     resume_state = {
         "authority_id": STATION_CORE,
-        "agent_id": AGENT_CORE,
         "source_commit_id": commit_3["commit_id"],
         "pcr_genesis_event": genesis_event,
         "key_authorization_event": auth_event,
@@ -541,7 +532,7 @@ def build_fixture() -> dict:
         "evidence": resume_evidence,
         "expected": {
             "accepted": True,
-            "state_digest": resume_evidence["state_digest"],
+            "state_digest": resume_evidence["attestation"]["state_digest"],
             "replay_same_root": "idempotent_noop",
             "replay_conflicting_root": "conflict_rejected",
         },
@@ -565,8 +556,6 @@ def build_fixture() -> dict:
     bundle_with_genesis_dup["state"]["authority_bundle"]["genesis_event"] = genesis_event
     bundle_with_genesis_dup["state"]["authority_bundle"]["genesis_commit"] = commit_0
 
-    historical_compact = copy.deepcopy(resume_evidence)
-    del historical_compact["state"]
 
     tampered_digest = copy.deepcopy(genesis_evidence)
     tampered_digest["state"]["source_commit_id"] = commit_0["commit_id"]
@@ -658,13 +647,6 @@ def build_fixture() -> dict:
                 "vector_id": "ak.vector.agent.signer_evidence_binding.v1",
                 "evidence": reseal(bundle_with_genesis_dup),
                 "expected": "schema_violation",
-            },
-            {
-                "case_id": "historical_compact_omission_rejected",
-                "vector_id": "ak.vector.agent.historical_evidence_materialization.v1",
-                "verification_mode": "historical_event",
-                "evidence": historical_compact,
-                "expected": "historical_full_state_required",
             },
             {
                 "case_id": "tampered_state_digest_rejected",

@@ -48,11 +48,6 @@ def gate_bytes(gate):
     return b"ak.controller_account_gate.v1\n" + jcs(value)
 
 
-def basis_digest_for_gate(gate):
-    # accepted_id is a derived preimage key, never an extra Gate wire member.
-    return digest({"principal_id": gate["principal_id"], "accepted_id": gate["authority_id"], "status": gate["status"], "basis": gate["basis"]})
-
-
 def build(data):
     core = copy.deepcopy(data["ledger"]["records"][0]["record"])
     core["account_id"]["station_id"] = core["account_authority_id"]
@@ -62,8 +57,7 @@ def build(data):
     for status in ("initial",) + STATUSES:
         head = initial if status == "initial" else record(initial, 3, status, locked) if status == "active" else record(initial, 2, status, initial)
         basis = {"kind": "account_binding_default", "binding_revision": head["binding_revision"], "binding_receipt_digest": "sha256:" + "b" * 64} if status == "initial" else {"kind": "account_status_record", "account_status_record_id": head["account_status_record_id"], "status_record_digest": digest(head)}
-        gate = {"schema": "ak.schema.controller_account_gate_attestation.v1", "principal_id": head["account_id"]["principal_id"], "eligibility": "active" if head["status"] == "active" else "inactive", "status": head["status"], "basis": basis, "basis_digest": digest(basis), "authority_id": head["account_authority_id"], "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026", "issued_at": "2026-09-20T00:00:00.000Z", "expires_at": "2026-09-20T00:05:00.000Z", "proof": {"signature": ""}}
-        gate["basis_digest"] = basis_digest_for_gate(gate)
+        gate = {"schema": "ak.schema.controller_account_gate_attestation.v1", "principal_id": head["account_id"]["principal_id"], "status": head["status"], "basis": basis, "authority_id": head["account_authority_id"], "verification_method": "did:webvh:z6mkfixtureaccountauthority:authority.example#account-status-2026", "issued_at": "2026-09-20T00:00:00.000Z", "expires_at": "2026-09-20T00:05:00.000Z", "proof": {"signature": ""}}
         gate["proof"]["signature"] = sign_gate(gate_bytes(gate))
         expected_binding = {k: copy.deepcopy(initial[k]) for k in ("account_id", "account_authority_id", "binding_revision", "principal_control_realm_id")}
         cases.append({"expected_private_binding": expected_binding, "name": "initial_active_default" if status == "initial" else "successor_" + status, "private_current_record": head, "private_predecessor": None if status == "initial" else locked if status == "active" else initial, "gate": gate})
@@ -117,10 +111,8 @@ def verify_case(case):
             raise ValueError("initial binding basis")
     elif basis != {"kind": "account_status_record", "account_status_record_id": head["account_status_record_id"], "status_record_digest": digest(head)}:
         raise ValueError("original complete signed record basis")
-    if gate["status"] != head["status"] or gate["eligibility"] != ("active" if head["status"] == "active" else "inactive") or gate["principal_id"] != head["account_id"]["principal_id"] or gate["authority_id"] != head["account_authority_id"]:
+    if gate["status"] != head["status"] or gate["principal_id"] != head["account_id"]["principal_id"] or gate["authority_id"] != head["account_authority_id"]:
         raise ValueError("private current source mismatch")
-    if gate["basis_digest"] != basis_digest_for_gate(gate):
-        raise ValueError("basis digest")
     verify_gate(gate["proof"]["signature"], gate_bytes(gate))
 
 

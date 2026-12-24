@@ -133,7 +133,7 @@ Profile 后续变更通过 `ak.actor_profile.update` Event / compatible Event �
 
 账号自身 PCR 的 `ak.actor_profile.create` 与 `ak.actor_profile.update` 经 `POST /_arkret/self/events` 提交，返回原签 `StreamCommit`。外层 `event.preconditions` 为空，`executed_by`、`authorization_ref`、`applet_id` 与 `external_ref` 不得出现。create 在谱系内只接纳一次，ID 由 Event 派生。update 使用签名负载的 可选 `expected_commit_id`。允许字段仅限公开展示字段（`display_name`、`handle`、`agent_slug`、`avatar_blob_ref`、`accountable_principal_ids`、`profile_fields.*`）。头像继续按公开未加密图片验收，账号读模型提供完整物化结果。
 
-私有 Profile 数据不再作为 PCR Event 上的 `encrypted_private_fields` 写入，而是存储在账号私密 `encrypted_account_data` 注册键 **`ak.profile.private_fields`**（`writer_authorities=["holder_event"]`、`holder_self_operations=["put","delete"]`、`deletion_mode="physical_delete"`）。解密后的明文 JSON MUST 符合 `schemas/private-profile-fields.schema.json`（`ak.schema.private_profile_fields.v1`）：闭合外层仅有 `profile_fields`，内部复用既有 Profile 用户字段约束。作者 MUST NOT 把私有明文镜像写入公开展示字段；启用恢复策略时，非墓碑写入所引用的 `mls_account_secret` 稳定 `key_ref` MUST 由每个已初始化必选恢复槽的最新核心 `KeyBackup` 覆盖；首次启用尚未初始化时按密钥管理门禁 A 拒绝（`account_data_key_not_backed_up`）。物理删除豁免该门禁。
+作者 MUST NOT 将私有资料写入 PCR Event 或公开展示字段。
 
 ### 2.4 Per-Realm Profile 覆写
 

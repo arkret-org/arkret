@@ -148,14 +148,7 @@
     "consent_request_response_body": {
       "type": "object",
       "description": "Constant anti-enumeration response. Missing holder, denial, rate-limit drop and quarantine acceptance all return this exact shape; no current state id, state, dots, timestamps or expiry are exposed.",
-      "required": [
-        "accepted_for_processing"
-      ],
-      "properties": {
-        "accepted_for_processing": {
-          "const": true
-        }
-      },
+      "properties": {},
       "additionalProperties": false,
       "x-arkret-name-role": "response_body"
     },

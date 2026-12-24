@@ -258,7 +258,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         after = self.f['handoff']
         m.verify_self_retirement(after['self_deliveries']['removed'], after['authorization'], self.inventory,
             self.entry, self.reader, self.historical, after['current_delivery'], '2026-11-09T00:06:02.000Z')
-        self.assertEqual(after['authorization']['replacement']['actor_id'], self.inventory['actor_id'])
+        self.assertEqual(after['authorization']['replacement']['actor_id'], self.inventory['replacement']['actor_id'])
         self.assertNotEqual(after['current_delivery']['governance_station_id'], self.route['origin_service_id'])
         with self.assertRaisesRegex(ValueError, 'natively qualified'):
             m.qualify_source(after['authorization'], self.inventory, self.entry, self.reader,
@@ -434,7 +434,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
                  'genesis_event_id': 'ak:event:' + m.b64(b'\x01' + bytes([228]) * 32)}
         f = m.fixture(self.inventory['replacement'], entry, self.inventory['pcr_cut'], scope_kind='direct')
         self.assertNotEqual(target, f['inventory']['pcr_cut']['stream_ref'])
-        self.assertEqual(f['inventory']['actor_id'], self.inventory['actor_id'])
+        self.assertEqual(f['inventory']['replacement']['actor_id'], self.inventory['replacement']['actor_id'])
         m.verify_self_retirement(f['self_deliveries']['removed'], f['authorization'], f['inventory'], entry,
             f['reader_authority'], f['historical_completion_basis'], f['current_delivery'], '2026-11-09T00:00:03.000Z')
         after = f['handoff']
@@ -547,7 +547,6 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
             # branch has a distinct final authorization/cut from the base case.
             ref = 'ak:event:' + m.b64(b'\x01' + bytes([253]) * 32)
             f['inventory']['replacement']['authorization_event_id'] = ref
-            f['inventory']['authorization_event_id'] = ref
             f['inventory']['pcr_cut'].update(event_id=ref,
                 commit_id='ak:stream_commit:' + m.b64(b'\x01' + bytes([252]) * 32), stream_position=5)
             f['reader']['authorization_event_id'] = ref
@@ -1006,7 +1005,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
                                         self.authorization, f['authorization'], native)
         def mutate(record, kind):
             if kind == 'intent': record['predecessor_request_digest'] = 'sha256:' + '0' * 64
-            if kind == 'signature': record['source_authorization']['signature']['signature'] = m.b64(bytes(64))
+            if kind == 'signature': record['source_authorization']['signature'] = m.b64(bytes(64))
             if kind == 'role': record['source_native_basis']['origin_native_qualified'] = False
             if kind == 'method': record['source_native_basis']['origin_verification_method'] = 'did:web:wrong.example#key'
             if kind == 'window': record['source_native_basis']['causal_source_accepted_at'] = '2026-11-09T01:00:00.000Z'
