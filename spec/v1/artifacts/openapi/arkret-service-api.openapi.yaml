@@ -286,6 +286,13 @@ components:
       description: Standard retry hint.
       schema:
         type: string
+    PeerSourceServiceId:
+      description: Optional consistency assertion, never authentication. On a verified direct TLS response only,
+        allow zero fields or one field exactly equal to the pinned governor DidCoreId. Reject a mismatch, invalid
+        syntax, comma lists or repeated fields (even identical) as revision_unavailable before accepting the body.
+      required: false
+      schema:
+        $ref: ../schemas/common-ids.schema.json#/$defs/did_core_id
   schemas:
     AccountDataEntry:
       $ref: ../schemas/account-data-operations.schema.json#/$defs/account_data_entry
@@ -6443,7 +6450,10 @@ paths:
         or write authority. See sync/current-state section 2.3. For strand_watch, require an account actor equal
         to the authenticated requester and current readable scope. The peer source must be its home Station. Only
         verified current governance with complete tenure or imported history can attest never_written. Recheck authorization
-        at delivery.
+        at delivery. H signs the request with Source-Service-ID H and Destination-Service-ID G. Before accepting
+        any 200 body, bind the same TLS exchange to G's exact verified station endpoint and the independently verified
+        current governance chain. The optional response Source-Service-ID is a consistency check only. A provenance
+        failure or a separate body generation mismatch yields revision_unavailable.
       security:
       - HttpMessageSignature: []
         SourceServiceId: []
@@ -6462,6 +6472,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ExactCurrentStateReadResponseBody'
+          headers:
+            Source-Service-ID:
+              $ref: '#/components/headers/PeerSourceServiceId'
         '400':
           description: Possible registered errors include invalid_request (json_invalid), invalid_request (param_invalid),
             invalid_request (param_missing).

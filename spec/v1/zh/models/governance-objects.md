@@ -100,7 +100,7 @@ quota（速率 / 资源上限）不作为独立 `policy_kind`，而是通过相�
 
 Schema id: `ak.schema.policy.v1`
 
-每个 Realm 的 `agent` 和 `applet` 各最多占用 6 个永久 `policy_id`，不得跨族、跨 Realm 复用。v1 无停用位、墓碑或删除事件。`ak.policy.action` 关闭审批、未到 `not_before`、超过 `expires_at` 或全 allow 均保留槽位。满额仍允许授权方以 `ak.policy.set` 携带与当前 `revision.commit_id` 相同的 `expected_commit_id` 整体替换原 ID 的 value。接纳时立即推进当前提交，业务准入拒绝绑定旧提交的管理票且零写入。并发新建按 [管理治理 §3](../authz/managed-governance.md) 仲裁。self 与 peer 精确读取、RealmStateSnapshot 导入导出、冷启动和副本重放均须按该 Realm 全部已接纳的同族 `current_policy` 行维护并核验同一上限。
+每个 Realm 的 `agent` 和 `applet` 各最多占用 6 个永久 `policy_id`，不得跨族、跨 Realm 复用。v1 无停用位、墓碑或删除事件。`ak.policy.action` 关闭审批、未到 `not_before`、超过 `expires_at` 或全 allow 均保留槽位。满额仍允许授权方以 `ak.policy.set` 携带与当前 `revision.commit_id` 相同的 `expected_commit_id` 整体替换原 ID 的 value。接纳时立即推进当前提交，业务准入拒绝绑定旧提交的管理票且零写入。并发新建按 [管理治理 §3](../authz/managed-governance.md) 仲裁。权威站按全部已接纳同族行核验上限。普通 RealmStateSnapshot 仅校验可见行，不能证明空槽或代替完整治理历史。
 
 | 字段 | 必填 | 类型 | 约束 | 说明 |
 | --- | --- | --- | --- | --- |

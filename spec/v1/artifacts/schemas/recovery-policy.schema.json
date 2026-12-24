@@ -376,6 +376,24 @@
           "$ref": "./recovery-session.schema.json#/$defs/device_generation",
           "description": "Accepted device generation at authority_stream_head. The inline target is exactly this value plus one."
         },
+        "current_endpoint_auth_bundle": {
+          "$ref": "./endpoint-auth-bundle.schema.json#/$defs/endpoint_auth_bundle",
+          "properties": {
+            "capability_certificates": {
+              "maxItems": 0
+            }
+          },
+          "description": "Verified generation and policy history at authority_stream_head, with no endpoint delegations."
+        },
+        "policy_signer_capability_path": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 2,
+          "items": {
+            "$ref": "./endpoint-auth-bundle.schema.json#/$defs/endpoint_capability_certificate"
+          },
+          "description": "Minimal human device delegation path at policy.issued_at from the publishing generation anchor to the original policy signer. Empty for the anchor or an authorized generation-transition WebVH root."
+        },
         "publication_authority_context": {
           "$ref": "./recovery-session.schema.json#/$defs/publication_authority_context"
         },
@@ -404,7 +422,9 @@
               "recovery_policy_ref",
               "evaluated_at",
               "authority_stream_head",
-              "current_device_generation"
+              "current_device_generation",
+              "current_endpoint_auth_bundle",
+              "policy_signer_capability_path"
             ]
           },
           "else": {
@@ -418,6 +438,16 @@
                 {
                   "required": [
                     "current_device_generation"
+                  ]
+                },
+                {
+                  "required": [
+                    "current_endpoint_auth_bundle"
+                  ]
+                },
+                {
+                  "required": [
+                    "policy_signer_capability_path"
                   ]
                 },
                 {

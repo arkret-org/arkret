@@ -36,6 +36,8 @@ Snapshot 不授予写权限、不交付 MLS 私钥，也不替代当前授权、
 
 ## 2. 可见 stream heads
 
+普通接收者仅对实际可见的管理 Policy 校验 ID 互异及 `agent`、`applet` 各不超过 6 行。不得附加隐藏 Policy 的 ID、数量或省略标记。可见行不足 6 条不能证明存在空槽，精确读取也不能枚举或证明隐藏集合完整。
+
 Realm 目录页和加入引导只列同一 Realm 的业务流与获准控制流。独立 Sidecar 的快照仅列自身，不能混入 Realm 的流头、历史下界或恢复资格。
 
 `visible_stream_heads[]` 对该快照范围内接收者获准读取的每条流分别记录 `stream_ref`、
@@ -128,6 +130,8 @@ genesis-to-current 的 nonce-bound authority bundle，再从该 current governan
 或 genesis Station 不能覆盖已验证的 current authority；Station／独立审计者不因客户端职责简化而免除原治理验证。
 
 ## 6. Planned handoff
+
+普通快照不得作为权威激活基线。接任方须依 [权威历史 §10](../sync/authority-commit-log.md) 独立完成私有导出摘要比对和未过滤管理状态的完整历史重放核验，任一缺失不得签发接纳回执或激活写权。
 
 旧 Station 私下向新 Station 交付 snapshot、完整 stream-head manifest 及每条 stream 的缺口材料。公开
 handoff certificate 只披露 Realm stream head 与 full manifest digest。新 generation 在每条既有 stream 上的

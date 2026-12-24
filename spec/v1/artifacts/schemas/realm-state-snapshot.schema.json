@@ -3,7 +3,7 @@
   "$id": "https://arkret.org/v1/schemas/realm-state-snapshot.schema.json",
   "title": "Arkret Realm Snapshot",
   "x-arkret-signature-domain": "ak.realm_snapshot_signature.v1",
-  "description": "Signed snapshot manifest. Page digests commit to ordered row arrays. The manifest alone cannot install any current state. Check online snapshot time independently from historical commits. ak.time_tolerance.realm_snapshot.v1.",
+  "description": "Signed snapshot manifest. Validate distinct visible management Policy IDs and at most six per family. Never infer free slots or disclose hidden IDs, counts or omissions. Page digests commit to ordered row arrays. The manifest alone cannot install any current state. Check online snapshot time independently from historical commits. ak.time_tolerance.realm_snapshot.v1.",
   "type": "object",
   "required": [
     "snapshot_id",

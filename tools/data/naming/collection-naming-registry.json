@@ -24,6 +24,11 @@
       "reason": "Approved exact operand: one ordered capability path of zero to two EndpointCapabilityCert hops. The array represents the single path, not an unordered collection of paths."
     },
     {
+      "file": "recovery-policy.schema.json",
+      "pointer": "/$defs/recovery_policy_status_view/properties/policy_signer_capability_path",
+      "reason": "A single ordered path of zero to two capability certificates connects one generation anchor to the original policy signer."
+    },
+    {
       "file": "did-binding-contracts.schema.json",
       "pointer": "/$defs/normalized_did_document/properties/authentication",
       "reason": "authentication is the W3C DID Core verification-relationship collective name retained by the normalized projection; its closed array entries each carry one verification_method reference"

@@ -836,6 +836,613 @@
         }
       ],
       "first_expected_error": "contains:non-unique elements"
+    },
+    {
+      "case_id": "recovery_status_evidence_anchor",
+      "name": "recovery_status_evidence_anchor",
+      "schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_status_view",
+      "expect_valid": true,
+      "instance": {
+        "account_id": {
+          "principal_id": "ak:did_core:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo",
+          "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+        },
+        "active_policy": {
+          "policy_id": "ak:policy:01964140-0000-7000-8000-000000000000",
+          "policy_revision": 1,
+          "account_id": {
+            "principal_id": "ak:did_core:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo",
+            "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+          },
+          "trust_domain": "ak:trust_domain:did.webvh.example",
+          "issued_at": "2026-04-26T00:00:00.000Z",
+          "methods": [],
+          "acceptance_basis_commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq",
+          "policy": {
+            "schema": "ak.schema.recovery_policy.v1",
+            "policy_id": "ak:policy:01964140-0000-7000-8000-000000000000",
+            "account_id": {
+              "principal_id": "ak:did_core:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo",
+              "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+            },
+            "policy_revision": 1,
+            "supersedes_id": null,
+            "trust_domain": "ak:trust_domain:did.webvh.example",
+            "cooldown_ms": 60000,
+            "issued_at": "2026-04-26T00:00:00.000Z",
+            "signature_proof": {
+              "verification_method": "did:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo:alice.example:webvh:holder-pcr#ak:device:019a0000-0000-7000-8000-0000000000aa",
+              "signature_algorithm": "Ed25519",
+              "signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            },
+            "methods": []
+          }
+        },
+        "recovery_policy_ref": {
+          "policy_id": "ak:policy:01964140-0000-7000-8000-000000000000",
+          "policy_revision": 1
+        },
+        "evaluated_at": "2026-04-26T00:00:00.000Z",
+        "authority_stream_head": {
+          "stream_ref": {
+            "kind": "realm",
+            "realm_id": "ak:realm:AZF6PtRRxduK7Zhy7WeMXR5hfY45NiowGkHGogoEFFZ2"
+          },
+          "stream_position": 3,
+          "commit_id": "ak:stream_commit:AT33EWBTXdTx5CjY-ogbIIF2T4vh-v7jCMCQ80Fss2Rq"
+        },
+        "current_device_generation": 1,
+        "current_endpoint_auth_bundle": {
+          "account_id": {
+            "principal_id": "ak:did_core:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo",
+            "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+          },
+          "capability_certificates": [],
+          "did_webvh_control_proof": {
+            "boundary": {
+              "from_method_history_head": "sha256:b84fb9ec71eac23870dbfa5aae4aaac43067fa4f05068ae72ab7d994d8932beb",
+              "from_version_id": "1-QmRBpNKowUXBKBHLYszD1VzsS2bfcPVVshriopeHxr4Rtg",
+              "to_method_history_head": "sha256:b84fb9ec71eac23870dbfa5aae4aaac43067fa4f05068ae72ab7d994d8932beb",
+              "to_version_id": "1-QmRBpNKowUXBKBHLYszD1VzsS2bfcPVVshriopeHxr4Rtg"
+            },
+            "evidence": {
+              "document_digest": "sha256:8f9b8b2c37d26d244db7e45cd78fd30571992b67c205c22df75b598b36c82c6b",
+              "kind": "ak.did.binding_evidence.v1",
+              "method": "webvh",
+              "method_proofs": [
+                {
+                  "history_head": "sha256:b84fb9ec71eac23870dbfa5aae4aaac43067fa4f05068ae72ab7d994d8932beb",
+                  "kind": "webvh_log",
+                  "witness_proofs_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                  "witnesses": []
+                }
+              ]
+            },
+            "evidence_kind": "webvh_log",
+            "log_entries": [
+              {
+                "parameters": {
+                  "method": "did:webvh:1.0",
+                  "nextKeyHashes": [
+                    "QmeCSSHYYyM5J4dYeN7yTVfq6rty4HWzLNNCq4gk8F3Jbn"
+                  ],
+                  "scid": "QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo",
+                  "updateKeys": [
+                    "z6MkghLt1e8m1fmANsdJJco3aCLV8Xnigr5UWwC3u5iZFPd3"
+                  ]
+                },
+                "proof": [
+                  {
+                    "cryptosuite": "eddsa-jcs-2022",
+                    "proofPurpose": "assertionMethod",
+                    "proofValue": "z5gQAyhpvAaE7jkzhiAXYn4E4Pp5muy4jFgkf1fZxDsAV8VZ3jiwke7z5N2tqFQUEAKtvupiafioUBpxjhbLZPRDb",
+                    "type": "DataIntegrityProof",
+                    "verificationMethod": "did:key:z6MkghLt1e8m1fmANsdJJco3aCLV8Xnigr5UWwC3u5iZFPd3#z6MkghLt1e8m1fmANsdJJco3aCLV8Xnigr5UWwC3u5iZFPd3"
+                  }
+                ],
+                "state": {
+                  "@context": [
+                    "https://www.w3.org/ns/did/v1"
+                  ],
+                  "alsoKnownAs": [],
+                  "id": "did:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo:alice.example:webvh:holder-pcr",
+                  "service": [
+                    {
+                      "id": "did:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo:alice.example:webvh:holder-pcr#coland",
+                      "serviceEndpoint": "https://alice.example/",
+                      "service_kind": "station",
+                      "type": "ArkretService"
+                    }
+                  ]
+                },
+                "versionId": "1-QmRBpNKowUXBKBHLYszD1VzsS2bfcPVVshriopeHxr4Rtg",
+                "versionTime": "2026-09-24T00:00:00Z"
+              }
+            ],
+            "witness_records": []
+          },
+          "generation_entries": [
+            {
+              "certificate": {
+                "account_id": {
+                  "principal_id": "ak:did_core:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo",
+                  "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+                },
+                "anchor_algorithms": [
+                  "Ed25519",
+                  "HPKE-X25519-HKDF-SHA256-AES128GCM"
+                ],
+                "anchor_device_id": "ak:device:019a0000-0000-7000-8000-0000000000aa",
+                "anchor_device_pop_signature": "TLCtzPneQvqwTjvU6AatZewiPchO2PpN-3FW5oRIIkT05DIxwH6ofr1fCStTXvGgQDos8602V29pfcQM-KQHAA",
+                "anchor_hpke_key": "_y7kVgHsG2cxDHeQQEWFrmlzMe7hwfjPJBlzHB__Pms",
+                "anchor_signing_key": "pN38vHymTgbfTRLeNKd-dUIfd3AEI1i9QjaABfMF02w",
+                "authority_proof": {
+                  "device_witnesses": [],
+                  "method": "did_root",
+                  "signatures": [
+                    "DeyZMlgcvTbQhMz8Ufl9b-0Q9t5JFu7TyNAR85XiWtcyOgIqVCDr560902bm16AzLQCOs2UqGGfX3A4i6tL1Bg"
+                  ],
+                  "signer_kids": [
+                    "did:key:z6MkghLt1e8m1fmANsdJJco3aCLV8Xnigr5UWwC3u5iZFPd3#z6MkghLt1e8m1fmANsdJJco3aCLV8Xnigr5UWwC3u5iZFPd3"
+                  ]
+                },
+                "device_generation": 1,
+                "initial_recovery_policy": {
+                  "cooldown_ms": 0,
+                  "custody_mode": "self_custodial",
+                  "expires_at": null,
+                  "methods": [
+                    {
+                      "kind": "did_root"
+                    }
+                  ],
+                  "not_before": "2026-09-24T00:00:00.000Z",
+                  "policy_digest": "sha256:0991043e10bb3437e3022f5fd49b57a62a11b18848d5906508f86117d948aa58",
+                  "policy_revision": 1
+                },
+                "issued_at": "2026-09-24T00:00:00.000Z",
+                "previous_generation_cert_digest": null,
+                "previous_policy_digest": null
+              },
+              "policy_updates": []
+            }
+          ]
+        },
+        "policy_signer_capability_path": []
+      }
+    },
+    {
+      "case_id": "recovery_status_evidence_inactive",
+      "name": "recovery_status_evidence_inactive",
+      "schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_status_view",
+      "expect_valid": true,
+      "instance": {
+        "active_policy": null
+      }
+    },
+    {
+      "case_id": "recovery_status_evidence_missing_current_endpoint_auth_bundle",
+      "name": "recovery_status_evidence_missing_current_endpoint_auth_bundle",
+      "schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_status_view",
+      "expect_valid": false,
+      "first_expected_error": "contains:current_endpoint_auth_bundle",
+      "instance_from": "recovery_status_evidence_anchor",
+      "mutations": [
+        {
+          "op": "remove",
+          "path": "/current_endpoint_auth_bundle"
+        }
+      ]
+    },
+    {
+      "case_id": "recovery_status_evidence_inactive_current_endpoint_auth_bundle",
+      "name": "recovery_status_evidence_inactive_current_endpoint_auth_bundle",
+      "schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_status_view",
+      "expect_valid": false,
+      "first_expected_error": "contains:current_endpoint_auth_bundle",
+      "instance_from": "recovery_status_evidence_anchor",
+      "mutations": [
+        {
+          "op": "remove",
+          "path": "/account_id"
+        },
+        {
+          "op": "remove",
+          "path": "/recovery_policy_ref"
+        },
+        {
+          "op": "remove",
+          "path": "/evaluated_at"
+        },
+        {
+          "op": "remove",
+          "path": "/authority_stream_head"
+        },
+        {
+          "op": "remove",
+          "path": "/current_device_generation"
+        },
+        {
+          "op": "remove",
+          "path": "/policy_signer_capability_path"
+        },
+        {
+          "op": "replace",
+          "path": "/active_policy",
+          "value": null
+        }
+      ]
+    },
+    {
+      "case_id": "recovery_status_evidence_missing_policy_signer_capability_path",
+      "name": "recovery_status_evidence_missing_policy_signer_capability_path",
+      "schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_status_view",
+      "expect_valid": false,
+      "first_expected_error": "contains:policy_signer_capability_path",
+      "instance_from": "recovery_status_evidence_anchor",
+      "mutations": [
+        {
+          "op": "remove",
+          "path": "/policy_signer_capability_path"
+        }
+      ]
+    },
+    {
+      "case_id": "recovery_status_evidence_inactive_policy_signer_capability_path",
+      "name": "recovery_status_evidence_inactive_policy_signer_capability_path",
+      "schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_status_view",
+      "expect_valid": false,
+      "first_expected_error": "contains:policy_signer_capability_path",
+      "instance_from": "recovery_status_evidence_anchor",
+      "mutations": [
+        {
+          "op": "remove",
+          "path": "/account_id"
+        },
+        {
+          "op": "remove",
+          "path": "/recovery_policy_ref"
+        },
+        {
+          "op": "remove",
+          "path": "/evaluated_at"
+        },
+        {
+          "op": "remove",
+          "path": "/authority_stream_head"
+        },
+        {
+          "op": "remove",
+          "path": "/current_device_generation"
+        },
+        {
+          "op": "remove",
+          "path": "/current_endpoint_auth_bundle"
+        },
+        {
+          "op": "replace",
+          "path": "/active_policy",
+          "value": null
+        }
+      ]
+    },
+    {
+      "case_id": "recovery_status_evidence_depth_1",
+      "name": "recovery_status_evidence_depth_1",
+      "schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_status_view",
+      "expect_valid": true,
+      "instance_from": "recovery_status_evidence_anchor",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/active_policy/policy/signature_proof/verification_method",
+          "value": "did:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo:alice.example:webvh:holder-pcr#ak:device:019a0000-0000-7000-8000-0000000000a1"
+        },
+        {
+          "op": "replace",
+          "path": "/policy_signer_capability_path",
+          "value": [
+            {
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo",
+                "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+              },
+              "device_generation": 1,
+              "delegation_depth": 1,
+              "issuer_device_id": "ak:device:019a0000-0000-7000-8000-0000000000aa",
+              "endpoint_subject": {
+                "kind": "human_device",
+                "device_id": "ak:device:019a0000-0000-7000-8000-0000000000a1",
+                "signing_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "hpke_key": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "algorithms": [
+                  "Ed25519"
+                ]
+              },
+              "candidate_issued_at": "2026-04-26T00:00:00.000Z",
+              "not_before": "2026-04-26T00:00:00.000Z",
+              "expires_at": "2027-04-26T00:00:00.000Z",
+              "candidate_pop_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "issuer_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "recovery_status_evidence_depth_2",
+      "name": "recovery_status_evidence_depth_2",
+      "schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_status_view",
+      "expect_valid": true,
+      "instance_from": "recovery_status_evidence_anchor",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/active_policy/policy/signature_proof/verification_method",
+          "value": "did:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo:alice.example:webvh:holder-pcr#ak:device:019a0000-0000-7000-8000-0000000000a2"
+        },
+        {
+          "op": "replace",
+          "path": "/policy_signer_capability_path",
+          "value": [
+            {
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo",
+                "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+              },
+              "device_generation": 1,
+              "delegation_depth": 1,
+              "issuer_device_id": "ak:device:019a0000-0000-7000-8000-0000000000aa",
+              "endpoint_subject": {
+                "kind": "human_device",
+                "device_id": "ak:device:019a0000-0000-7000-8000-0000000000a1",
+                "signing_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "hpke_key": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "algorithms": [
+                  "Ed25519"
+                ]
+              },
+              "candidate_issued_at": "2026-04-26T00:00:00.000Z",
+              "not_before": "2026-04-26T00:00:00.000Z",
+              "expires_at": "2027-04-26T00:00:00.000Z",
+              "candidate_pop_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "issuer_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            },
+            {
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo",
+                "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+              },
+              "device_generation": 1,
+              "delegation_depth": 2,
+              "issuer_device_id": "ak:device:019a0000-0000-7000-8000-0000000000a1",
+              "endpoint_subject": {
+                "kind": "human_device",
+                "device_id": "ak:device:019a0000-0000-7000-8000-0000000000a2",
+                "signing_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "hpke_key": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "algorithms": [
+                  "Ed25519"
+                ]
+              },
+              "candidate_issued_at": "2026-04-26T00:00:00.000Z",
+              "not_before": "2026-04-26T00:00:00.000Z",
+              "expires_at": "2027-04-26T00:00:00.000Z",
+              "candidate_pop_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "issuer_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "recovery_status_evidence_too_deep",
+      "name": "recovery_status_evidence_too_deep",
+      "schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_status_view",
+      "expect_valid": false,
+      "first_expected_error": "contains:$.policy_signer_capability_path:",
+      "instance_from": "recovery_status_evidence_anchor",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/active_policy/policy/signature_proof/verification_method",
+          "value": "did:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo:alice.example:webvh:holder-pcr#ak:device:019a0000-0000-7000-8000-0000000000a2"
+        },
+        {
+          "op": "replace",
+          "path": "/policy_signer_capability_path",
+          "value": [
+            {
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo",
+                "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+              },
+              "device_generation": 1,
+              "delegation_depth": 1,
+              "issuer_device_id": "ak:device:019a0000-0000-7000-8000-0000000000aa",
+              "endpoint_subject": {
+                "kind": "human_device",
+                "device_id": "ak:device:019a0000-0000-7000-8000-0000000000a1",
+                "signing_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "hpke_key": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "algorithms": [
+                  "Ed25519"
+                ]
+              },
+              "candidate_issued_at": "2026-04-26T00:00:00.000Z",
+              "not_before": "2026-04-26T00:00:00.000Z",
+              "expires_at": "2027-04-26T00:00:00.000Z",
+              "candidate_pop_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "issuer_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            },
+            {
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo",
+                "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+              },
+              "device_generation": 1,
+              "delegation_depth": 2,
+              "issuer_device_id": "ak:device:019a0000-0000-7000-8000-0000000000a1",
+              "endpoint_subject": {
+                "kind": "human_device",
+                "device_id": "ak:device:019a0000-0000-7000-8000-0000000000a2",
+                "signing_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "hpke_key": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "algorithms": [
+                  "Ed25519"
+                ]
+              },
+              "candidate_issued_at": "2026-04-26T00:00:00.000Z",
+              "not_before": "2026-04-26T00:00:00.000Z",
+              "expires_at": "2027-04-26T00:00:00.000Z",
+              "candidate_pop_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "issuer_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            },
+            {
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo",
+                "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+              },
+              "device_generation": 1,
+              "delegation_depth": 2,
+              "issuer_device_id": "ak:device:019a0000-0000-7000-8000-0000000000a1",
+              "endpoint_subject": {
+                "kind": "human_device",
+                "device_id": "ak:device:019a0000-0000-7000-8000-0000000000a2",
+                "signing_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "hpke_key": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "algorithms": [
+                  "Ed25519"
+                ]
+              },
+              "candidate_issued_at": "2026-04-26T00:00:00.000Z",
+              "not_before": "2026-04-26T00:00:00.000Z",
+              "expires_at": "2027-04-26T00:00:00.000Z",
+              "candidate_pop_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "issuer_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "case_id": "recovery_status_evidence_directory_leak",
+      "name": "recovery_status_evidence_directory_leak",
+      "schema_ref": "schemas/recovery-policy.schema.json#/$defs/recovery_policy_status_view",
+      "expect_valid": false,
+      "first_expected_error": "contains:$.current_endpoint_auth_bundle.capability_certificates:",
+      "instance_from": "recovery_status_evidence_anchor",
+      "mutations": [
+        {
+          "op": "replace",
+          "path": "/active_policy/policy/signature_proof/verification_method",
+          "value": "did:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo:alice.example:webvh:holder-pcr#ak:device:019a0000-0000-7000-8000-0000000000a2"
+        },
+        {
+          "op": "replace",
+          "path": "/current_endpoint_auth_bundle/capability_certificates",
+          "value": [
+            {
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo",
+                "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+              },
+              "device_generation": 1,
+              "delegation_depth": 1,
+              "issuer_device_id": "ak:device:019a0000-0000-7000-8000-0000000000aa",
+              "endpoint_subject": {
+                "kind": "human_device",
+                "device_id": "ak:device:019a0000-0000-7000-8000-0000000000a1",
+                "signing_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "hpke_key": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "algorithms": [
+                  "Ed25519"
+                ]
+              },
+              "candidate_issued_at": "2026-04-26T00:00:00.000Z",
+              "not_before": "2026-04-26T00:00:00.000Z",
+              "expires_at": "2027-04-26T00:00:00.000Z",
+              "candidate_pop_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "issuer_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            },
+            {
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo",
+                "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+              },
+              "device_generation": 1,
+              "delegation_depth": 2,
+              "issuer_device_id": "ak:device:019a0000-0000-7000-8000-0000000000a1",
+              "endpoint_subject": {
+                "kind": "human_device",
+                "device_id": "ak:device:019a0000-0000-7000-8000-0000000000a2",
+                "signing_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "hpke_key": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "algorithms": [
+                  "Ed25519"
+                ]
+              },
+              "candidate_issued_at": "2026-04-26T00:00:00.000Z",
+              "not_before": "2026-04-26T00:00:00.000Z",
+              "expires_at": "2027-04-26T00:00:00.000Z",
+              "candidate_pop_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "issuer_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            }
+          ]
+        },
+        {
+          "op": "replace",
+          "path": "/policy_signer_capability_path",
+          "value": [
+            {
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo",
+                "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+              },
+              "device_generation": 1,
+              "delegation_depth": 1,
+              "issuer_device_id": "ak:device:019a0000-0000-7000-8000-0000000000aa",
+              "endpoint_subject": {
+                "kind": "human_device",
+                "device_id": "ak:device:019a0000-0000-7000-8000-0000000000a1",
+                "signing_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "hpke_key": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "algorithms": [
+                  "Ed25519"
+                ]
+              },
+              "candidate_issued_at": "2026-04-26T00:00:00.000Z",
+              "not_before": "2026-04-26T00:00:00.000Z",
+              "expires_at": "2027-04-26T00:00:00.000Z",
+              "candidate_pop_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "issuer_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            },
+            {
+              "account_id": {
+                "principal_id": "ak:did_core:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo",
+                "station_id": "ak:did_core:webvh:QmPM6m7U5jmyDZFyhKjBiaaxWYWuoG9Lxs8KkDeBzRSfVR"
+              },
+              "device_generation": 1,
+              "delegation_depth": 2,
+              "issuer_device_id": "ak:device:019a0000-0000-7000-8000-0000000000a1",
+              "endpoint_subject": {
+                "kind": "human_device",
+                "device_id": "ak:device:019a0000-0000-7000-8000-0000000000a2",
+                "signing_key": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+                "hpke_key": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+                "algorithms": [
+                  "Ed25519"
+                ]
+              },
+              "candidate_issued_at": "2026-04-26T00:00:00.000Z",
+              "not_before": "2026-04-26T00:00:00.000Z",
+              "expires_at": "2027-04-26T00:00:00.000Z",
+              "candidate_pop_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+              "issuer_signature": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+            }
+          ]
+        }
+      ]
     }
   ]
 }

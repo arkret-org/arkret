@@ -679,5 +679,116 @@
       "source": "G2",
       "expected": "install_tightened_stub"
     }
+  ],
+  "exact_response_provenance_vectors": [
+    {
+      "case_id": "absent",
+      "governor": "ak:did_core:web:g1.example",
+      "authenticated_endpoint": "ak:did_core:web:g1.example",
+      "response_source_fields": [],
+      "authority_generation": 1,
+      "response_generation": 1,
+      "expected_stage": "accept"
+    },
+    {
+      "case_id": "matching",
+      "governor": "ak:did_core:web:g1.example",
+      "authenticated_endpoint": "ak:did_core:web:g1.example",
+      "response_source_fields": [
+        "ak:did_core:web:g1.example"
+      ],
+      "authority_generation": 1,
+      "response_generation": 1,
+      "expected_stage": "accept"
+    },
+    {
+      "case_id": "echo",
+      "governor": "ak:did_core:web:g1.example",
+      "authenticated_endpoint": "ak:did_core:web:g1.example",
+      "response_source_fields": [
+        "ak:did_core:web:h.example"
+      ],
+      "authority_generation": 1,
+      "response_generation": 1,
+      "expected_stage": "channel"
+    },
+    {
+      "case_id": "retired",
+      "governor": "ak:did_core:web:g1.example",
+      "authenticated_endpoint": "ak:did_core:web:g1.example",
+      "response_source_fields": [
+        "ak:did_core:web:g0.example"
+      ],
+      "authority_generation": 1,
+      "response_generation": 1,
+      "expected_stage": "channel"
+    },
+    {
+      "case_id": "duplicate",
+      "governor": "ak:did_core:web:g1.example",
+      "authenticated_endpoint": "ak:did_core:web:g1.example",
+      "response_source_fields": [
+        "ak:did_core:web:g1.example",
+        "ak:did_core:web:g1.example"
+      ],
+      "authority_generation": 1,
+      "response_generation": 1,
+      "expected_stage": "channel"
+    },
+    {
+      "case_id": "wrong_endpoint",
+      "governor": "ak:did_core:web:g1.example",
+      "authenticated_endpoint": "ak:did_core:web:g0.example",
+      "response_source_fields": [
+        "ak:did_core:web:g1.example"
+      ],
+      "authority_generation": 1,
+      "response_generation": 1,
+      "expected_stage": "channel"
+    },
+    {
+      "case_id": "merged",
+      "governor": "ak:did_core:web:g1.example",
+      "authenticated_endpoint": "ak:did_core:web:g1.example",
+      "response_source_fields": [
+        "ak:did_core:web:g1.example",
+        "ak:did_core:web:g1.example"
+      ],
+      "authority_generation": 1,
+      "response_generation": 1,
+      "expected_stage": "channel",
+      "combine_with_comma": true
+    },
+    {
+      "case_id": "invalid",
+      "governor": "ak:did_core:web:g1.example",
+      "authenticated_endpoint": "ak:did_core:web:g1.example",
+      "response_source_fields": [
+        "invalid"
+      ],
+      "authority_generation": 1,
+      "response_generation": 1,
+      "expected_stage": "channel"
+    },
+    {
+      "case_id": "stale_body",
+      "governor": "ak:did_core:web:g1.example",
+      "authenticated_endpoint": "ak:did_core:web:g1.example",
+      "response_source_fields": [
+        "ak:did_core:web:g1.example"
+      ],
+      "authority_generation": 1,
+      "response_generation": 0,
+      "expected_stage": "body"
+    },
+    {
+      "case_id": "advanced_body",
+      "governor": "ak:did_core:web:g1.example",
+      "authenticated_endpoint": "ak:did_core:web:g1.example",
+      "response_source_fields": [],
+      "authority_generation": 1,
+      "response_generation": 2,
+      "expected_stage": "body"
+    }
   ]
 }

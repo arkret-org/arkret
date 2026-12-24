@@ -428,7 +428,8 @@
       "value": "did:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo:alice.example:webvh:holder-pcr",
       "role": "derived_positive",
       "sources": [
-        "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json"
+        "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json",
+        "spec/v1/artifacts/fixtures/key-backup-fixture.json"
       ],
       "derivation_ref": "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json#/controller_original/did"
     },
@@ -436,7 +437,8 @@
       "value": "did:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo:alice.example:webvh:holder-pcr#ak:device:019a0000-0000-7000-8000-0000000000aa",
       "role": "derived_positive",
       "sources": [
-        "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json"
+        "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json",
+        "spec/v1/artifacts/fixtures/key-backup-fixture.json"
       ],
       "derivation_ref": "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json#/controller_test_key/kid"
     },
@@ -444,7 +446,8 @@
       "value": "did:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo:alice.example:webvh:holder-pcr#coland",
       "role": "derived_positive",
       "sources": [
-        "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json"
+        "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json",
+        "spec/v1/artifacts/fixtures/key-backup-fixture.json"
       ],
       "derivation_ref": "spec/v1/artifacts/fixtures/agent-authority-evidence-fixture.json#/controller_original/endpoint/bundle/did_webvh_control_proof/log_entries/0/state/service/0/id"
     },
@@ -1241,6 +1244,20 @@
       "role": "test_material",
       "sources": [
         "spec/v1/artifacts/fixtures/realm-organization-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo:alice.example:webvh:holder-pcr#ak:device:019a0000-0000-7000-8000-0000000000a1",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/key-backup-fixture.json"
+      ]
+    },
+    {
+      "value": "did:webvh:QmbEooXNZnUGoXf1Y5PGT52Jx9urEv8e1CRZXDzSwyZBEo:alice.example:webvh:holder-pcr#ak:device:019a0000-0000-7000-8000-0000000000a2",
+      "role": "deployment_like_example",
+      "sources": [
+        "spec/v1/artifacts/fixtures/key-backup-fixture.json"
       ]
     }
   ]

@@ -341,6 +341,12 @@ exact Event／Commit 绑定及原 native 接受来源／适用业务检查，不
 
 ## 10. Applet 管理私态的既有交接
 
+治理恢复仅接受同切面完整私有运维状态及权威历史。计划交接须先核验双签承诺覆盖的 `private_state_digest` 及导入后重导出的 `private_state.state_digest`，沿用五字段清单。每次签署接纳回执、激活治理写权、冷启动恢复、管理 Policy 新建或 CAS 更新及依赖策略的受管业务准入前，独立核验以下条件。
+
+1. Realm 治理流及关联治理流从位置 0 到冻结 `final_head` 或当前 head 的 StreamCommit 链连续。每条已接纳 `ak.policy.set` 的完整原签 Event 均须保留并通过验签，禁止按保留期裁剪。
+2. 对所有管理 Policy 逐 ID 按 `expected_commit_id` 重建唯一链。终态与未过滤 `current_policy` 行在 `(policy_id, policy_kind, current_commit_id, current_stream_position, value)` 上逐项双射相等，每族至多 6 个。缺行、多行、断链、分叉、签名或摘要不符均拒绝，摘要匹配不能替代重放。
+3. 仅有成员快照、私有材料不全或重放失败时，不得激活治理或执行上述写入。保持交接未激活或返回 `revision_unavailable`，整笔零写入，不向无权调用人披露隐藏 ID 或数量。
+
 每次合法交接 MUST 携 `private_state_digest = SHA256(JCS(private_state))`。私有请求 MUST 携
 `private_state`（realm_id、governance_generation、final_stream_heads_digest、nonce、state_digest），前三项须等于旧任期冻结切面。
 状态为空仍携同类加盐承诺，不能按Applet安装／review存在与否决定外露。两份现handoff签名覆盖新承诺，nonce至少128bit CSPRNG。

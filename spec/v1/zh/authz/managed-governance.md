@@ -32,7 +32,7 @@ requester 的 actor_id 必须是当次真实认证请求人（安装／调用人
 Agent／Applet 管理 Policy 的 `ak.policy.set` payload **MUST** 携精确 nullable `expected_commit_id`。
 首次 `null` 只来自完整权威无记录证明；更新须命中当前 revision，Policy id 禁止换成另一族逃避 CAS。
 写入者通过 `ak.self.current_state.read.exact.v1` 的 `selector={kind:policy,policy_id}` 读取同 cut Policy typed current；
-仅当前有本 scope `ak.policy.set` 权限者可读 Agent／Applet Policy。真正不存在返回 exact `never_written`，无权或隐藏返回 not_found；不提供 Policy 枚举。
+普通成员快照仅能证明已披露的行，不得据其推断槽位空缺或恢复治理写权。仅当前有本 scope `ak.policy.set` 权限者可读 Agent／Applet Policy。真正不存在返回 exact `never_written`，无权或隐藏返回 not_found；不提供 Policy 枚举。
 写入者须有该 scope 当前 `ak.policy.set` 权限；用户例外不是成员自行修改管理员 Policy 的入口。
 
 Policy 的协议语法合法性、目标 Station 已实现的 matcher／review carrier 支持范围、以及当次操作的实际授权，**MUST** 分别判定。客户端配置预检 **SHOULD** 使用目标后端已知的支持事实；预检成功 **MUST NOT** 代替 Station 在实际接纳事务内独立核验语法、实现支持与当前权限。后端缺少某种 matcher 或 review carrier 时 **MUST NOT** 静默忽略该规则；该实现的暂时限制也 **MUST NOT** 被表述为所有实现的协议语法禁令或完整支持声明。共享校验实现不改变本规范已规定的审批操作边界。
@@ -69,6 +69,8 @@ invoke 按完整 caller 和实际动作／资源匹配；调用人无权时不�
 
 单个候选只取一个操作的最高匹配优先级组，无匹配时才取默认名单。同一张合格签票可计入本 Policy 本次操作中包含该 ActorId 且满足票龄等条件的各条命中规则，每条规则仍须独立达到门限。因此每份至多需要 8 票。单个业务 Event 只匹配一族，且不同时触发 List WIP，故管理审批与授权、治理两层叠加最坏需要 8 + 8 + 6 × 8 = 64 票，见 [审批签名 §9.2](./constraint-schema.md)。
 
+治理站在交接回执签署、写权激活、冷恢复、每次管理策略新建或 CAS 更新及受管业务准入前，必须按 [权威历史 §10](../sync/authority-commit-log.md) 核验完整历史与未过滤管理行的双射。证据不全则返回 `revision_unavailable` 或保持交接未激活，整笔零写入，详情不得泄露隐藏 ID 或数量。
+
 每个 Realm 的 `current_policy` 按 `agent`、`applet` 分族跨 scope 各有 6 个永久 `policy_id` 槽位。所有已接纳 ID 终生绑定 Realm 和族。接纳事务在 Realm 授权锁下串行计数，同族并发争用最后一席时只有一笔可成功。新增第 7 个 ID 返回 409 `failed_precondition`，`reason_code = state_entry_limit_exceeded`，整笔零写入。满额仍可原地 CAS 替换，旧版本签票立即失效。关闭审批、尚未生效、过期或改为全 allow 均不释放名额，详见 [Policy §3.2](../models/governance-objects.md)。
 
 只有 join、publish、create_bot、map_ghost 支持本管理族的 require_review；其它管理操作 **MUST NOT** 配置
@@ -90,6 +92,8 @@ Bot 和轻量 Ghost 分别批准完整 Service 原签 `ak.realm.actor.create` �
 签名输入按 [constraint-schema §9.2](./constraint-schema.md) 绑定原签候选的 `request_canonical_digest`、动作、主体、批准人、签署时刻和 nonce。`management` 分支再绑定操作、实际 scope、命中 Policy 当前覆盖 Commit 的 `expected_commit_id`、候选签发与截止时刻。每个独立 Policy 单独收票，同一门的票必须绑定同一候选和同一上下文。不得用繁忙 Realm 的全局最新 Commit 代替 Policy 版本。
 
 预览和 authoring 请求仅在自身有效期内生成候选。生成时固定 `issued_at` 与 `expires_at`，候选若携带相应时间须逐项相等。时长须为正，至多 86400000 ms，并取所有命中审批规则 `max_age_ms` 与适用审批约束 `timeout_ms` 的更小上限。可以超过五分钟。无命中规则时仍限 24 小时。create_bot 以 control_signature.created_at 起算，approval_context.expires_at 必须等于 payload.expires_at。authoring_request 仅限制生成，不截短首次接纳窗口。收票、重试、冷重启与交接均不得续期。已接纳精确重试先核当前认证及披露权再只读恢复原结果，外层异票须另验签和上下文，绝不得新增私有 request_status 摘要。每票须满足 `issued_at ≤ approved_at < expires_at`，且 `committed_at < expires_at`。收件按 `ak.time_tolerance.approval_approved_at.v1` 预验，落盘按 `ak.time_tolerance.approval_commit.v1` 对最终提交时刻重验签票的未来上界。两次均须核验批准人和方法资格；签名绑定原候选，禁止用票面时间推高流时钟或等待墙钟追平。原业务自身的有效期、grant 每票时限与当前资格仍须独立满足。不得在收票或重试时改写候选或顺延窗口。
+
+每张管理票以 `expected_commit_id` 唯一定位当前 Policy，仅在本次操作、作用域、目标实际命中的最高优先级审核组（或实际生效的默认名单）中按 `approver_did` 投影的 principal 解析唯一完整 ActorId。未命中组不参与解析。不同 Policy 可将同一 principal 分别映射到相同或不同 Station 的 Account，均须按各自版本独立签票、使用独立 nonce。不得跨策略或跨版本复用。重复 `(policy_id, principal)` 返回 409 `duplicate_conflict`。逐票核验对应完整账号当前有效、有效成员资格和实际作用域显式管理权，核验签署与接纳时刻的方法控制历史。按 principal 全局排除请求人、实际生产者和受益人的所有账号。任一票无效、版本被调换、缺票或任一规则未达门限，整笔零写入且不消费任何 nonce。
 
 首次接纳在同一写事务内重算候选、核验原签和批准人历史钥，逐一比较各 Policy 的覆盖 Commit，并重验当前批准权、控制关系、成员资格、安装、epoch、外部元组、生命周期、grant、quota 及 Join／MLS 条件。任一失败零写入，策略改回原值也不得复用旧版本签名。成功时原子持久化业务效果、Commit、审批证据、nonce 消费及精确结果。经身份与结果可见性检查的已消费精确重试只恢复原结果，不重复写入或续期。
 

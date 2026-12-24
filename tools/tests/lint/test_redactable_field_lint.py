@@ -157,6 +157,40 @@ class RedactableFieldLintTest(unittest.TestCase):
             check_json_instance_against_schema(lint, path, family, case["schema_ref"], response)
             self.assertFalse(lint.errors, lint.errors[:1])
 
+    def test_empty_preserve_budget_by_target(self):
+        from tools.artifact_lint.fixtures import Lint, check_json_instance_against_schema
+
+        base = ["created_at", "created_by", "updated_at", "updated_by"]
+        did = "did:web:".ljust(512, "a")
+        extensions = [f"metadata.fields.f{i:02}" + "a" * 61 for i in range(60)]
+        envelope = [f"f{i:02}" + "a" * 61 + "." + "b" * 63 for i in range(64)]
+        for target, fields, dot, omitted, explicit in (
+            (did, [], 0, 5432, 5446),
+            ("ak:actor_profile:" + "A" * 44, base, 0, 21768, 21782),
+            ("ak:strand:" + "A" * 44, base + extensions, 0, 449736, 449750),
+            (did, envelope, 999, 580634, 580648),
+        ):
+            assertions = [
+                {"tag_id": f"ak:event:{i:044d}:{dot}",
+                 "value": {"target_ref": target, "reason": "😀" * 1024,
+                           "preserve": sorted(fields[i:])}}
+                for i in range(len(fields) + 1)
+            ]
+            row = {"selector": {"kind": "object_redaction", "target_ref": target},
+                   "revision": {"stream_position": 9007199254740991,
+                                "commit_id": "ak:stream_commit:" + "A" * 44},
+                   "value": {"assertions": assertions}}
+            for expected in (explicit, omitted):
+                if expected == omitted:
+                    del assertions[-1]["value"]["preserve"]
+                self.assertEqual(len(json.dumps(row, ensure_ascii=False, sort_keys=True,
+                                                separators=(",", ":")).encode()), expected)
+                lint = Lint()
+                check_json_instance_against_schema(
+                    lint, REGISTRY, target[:20],
+                    "schemas/current-state.schema.json#/$defs/current_object_redaction", row)
+                self.assertFalse(lint.errors, lint.errors[:1])
+
     def test_closed_erasure_views_and_compact_values(self):
         from tools.artifact_lint.fixtures import Lint, check_json_instance_against_schema
         path = REGISTRY.parent.parent / "fixtures/redaction-fixture.json"

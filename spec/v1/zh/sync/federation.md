@@ -174,7 +174,7 @@ H 在加入、提交资格变更、治理交接以及 Station DID 方法发布�
 
 可见的 `ak.message.redact` 或指向 `ak:event:` 的 `ak.redaction` 缺少因 withheld 扣留的同流前态时，成员站 MUST 按原目标调用 `ak.peer.current_state.read.exact.v1`，禁止查询历史存根。对 `present` 结果同时核验：
 
-1. 认证的 `Source-Service-ID` 等于 G_auth，响应外层 `governance_generation == gen_auth`。历史提交可早于本任期，禁止以 gen_commit 代替 gen_auth。
+1. 请求由 H 签署 `Source-Service-ID = H`、`Destination-Service-ID = G_auth`。先按 [HTTP 绑定 §8.2](./service-http-binding.md#82-peer-signature-与-content-digestnormative) 核验治理束、G_auth 的已认证精确 station 端点与本次受保护连接。可选的响应头 `Source-Service-ID` 缺席合法，出现时只接受单个与 G_auth 完全相同的 DidCoreId，禁止重复及逗号多值。通过后另核响应外层 `governance_generation == gen_auth`。历史提交可早于本任期，禁止以 gen_commit 代替 gen_auth。
 2. `effective_stream_head.stream_ref` 等于历史提交流，`current_state.selector` 为精确的 `{kind: "object_redaction", target_ref}`，存根的 Message 或 Event 主键等于 target_ref。
 3. `commit.stream_position <= current_state.revision.stream_position <= effective_stream_head.stream_position`。修订与回放提交同位时，两者 commit_id 必须逐字节相等。
 4. `assertions` 含原签事件的 `<event_id>:0`，该点的 value 与原签 event.payload 逐字段相等。已核验的当前存根仅作为最小保留基线，后续回放幂等收紧，禁止复活已删除字段。游标只跟随逐条核验的扫描提交推进，严禁跳至基线修订位置。

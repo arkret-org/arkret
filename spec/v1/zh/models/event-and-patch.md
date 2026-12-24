@@ -157,7 +157,7 @@ MUST 同批更新，reducer、SDK 与 conformance MUST 从 registry 取值，MUS
 
 **保留路径（规范性）**　`ak.message.redact` 与 `ak.redaction` 按 `redactable-field-registry.json` 的 `target_redaction_policies` 解析目标。原 `redactable_fields` 仍约束 patch。系统骨架 `mandatory_retained_system_paths` 自动保留，禁止写入 preserve。正文、证明、每个 encrypted_ 槽及登记的 `always_erased_content_paths` 连同后代强制清除。仅可选保留 `caller_preservable_paths` 中目标实际具有的归因和时间字段。三类互斥。未登记的目标没有可选保留路径，登记本身不授予擦除权限。
 
-`preserve` 省略等价于空数组。最多 64 个严格按 UTF-8 字节升序的唯一 ASCII 路径，每项最多 128 字节，匹配 `^[a-z][a-z0-9_]{0,63}(\.[a-z][a-z0-9_]{0,63}){0,3}$`。未知、必留、强制擦除路径均以 422 `schema_violation`（`redaction_preserve_invalid_path`）零写入拒绝。裸 DID 仅允许 `did:[a-z0-9]+:[A-Za-z0-9._:%-]+`，整个目标最多 512 个 ASCII 字节。
+对 `ak.message.redact` 与 `ak.redaction`，省略 `preserve` 和显式 `"preserve": []` 均合法且有效集均为空。接纳端及副本 MUST 在 `assertions[].value` 原样保留原签形态，禁止补写或删除空数组。两种空终态后再提交任何合法列表或省略该字段均以 409 `failed_precondition`（`redaction_preserve_not_strict_subset`）整笔零写入拒绝。最多 64 个严格按 UTF-8 字节升序的唯一 ASCII 路径，每项最多 128 字节，匹配 `^[a-z][a-z0-9_]{0,63}(\.[a-z][a-z0-9_]{0,63}){0,3}$`。未知、必留、强制擦除路径均以 422 `schema_violation`（`redaction_preserve_invalid_path`）零写入拒绝。裸 DID 仅允许 `did:[a-z0-9]+:[A-Za-z0-9._:%-]+`，整个目标最多 512 个 ASCII 字节。
 
 仅 Strand 和 Space 可扩展四项基础路径。治理站与副本从同 Realm 严格早于首次擦除位点的目标前态读取 `value.schema_refs`，不得采用调用者自报、Realm 默认值或浮动缓存。每项自定义绑定须解析为严格早于对象写入、同 Realm 已提交且 $id 不可变的 `current_schema_definition`。创建或修改绑定时验证定义已存在（缺依赖 409）、合并后含内置不超过 64 项（超限 422），失败零写入。目标不存在返回 404，缺失或无法验证定义绝不授权扩展，副本缺前置提交时因果挂起。无绑定无扩展。首次擦除后冻结绑定。
 
@@ -172,17 +172,18 @@ MUST 同批更新，reducer、SDK 与 conformance MUST 从 registry 取值，MUS
 首次有效集为原始 preserve。之后每次提交的原始列表必须是前次有效集的严格真子集，重复、复列已剔除路径、空集后再提交均以 409 `failed_precondition`（`redaction_preserve_not_strict_subset`）零写入拒绝。点序不等于提交序，可按集合大小重建严格包含链，交集即最终有效集。至多 65 条断言、64 + … + 0 = 2,080 项。
 每次写入 MUST 实测完整 `current_object_redaction` 的 JCS 长度不超过 1,048,576 B。存根没有独立子限额。不得为了局部预算删去合法保留的归因、时间或作用域。同一修订上的持久行、快照和 self／peer 精确读 MUST 输出逐字节一致的 `object_redaction_value` 规范表示。
 
-下表按目标分别核算。每条 `reason` 取 1,024 个四字节码点，使用 `:0` 点标签，最后一步省略空 `preserve`。账号主体与站点标识各取 512 ASCII 字节，Message 同时保留创建者和更新者，Event 使用最长 34 字节 kind 和含父级 Realm 的 call 作用域。收紧时先移除时间再移除身份。
+下表按最大可编码实例核算。每条 `reason` 取 1,024 个四字节码点，流位置取 9007199254740991。前五行使用 `:0` 点标签。主体与站点标识各取 512 ASCII 字节，完整账号 ActorId 占 1,091 B。Message 同时保留创建者和更新者，Event 使用最长 34 字节 kind 和含父级 Realm 的 call 作用域（179 B）。每步先移除最短路径，同长时先移除时间再移除身份。
 
-| 目标 | 断言数上限 | 存根尺寸范围（B） | 各阶整行预算或末阶预算（B） |
-|---|---:|---:|---|
-| 无可选路径 | 1 | 无 | 5,385 |
-| Event | 3 | 438–1,581 | 6,155、10,395、13,548 |
-| 无扩展基础对象 | 5 | 无 | 21,728 |
-| Message | 5 | 486–2,776 | 7,405、11,701、15,984、19,189、22,368 |
-| 满扩展 Strand | 65 | 无 | 450,896（语法包络 580,506） |
+| 目标 | 断言数上限 | 存根尺寸范围（B） | 末阶前各步整行（B） | 末阶省略 preserve（B） | 末阶显式空数组（B） |
+|---|---:|---:|---|---:|---:|
+| 无可选路径（512 B 裸 DID） | 1 | 无 | — | 5,432 | 5,446 |
+| Event | 3 | 438–1,581 | 6,155、10,395 | 13,548 | 13,562 |
+| 无扩展基础对象（61 B 的 actor_profile） | 5 | 无 | 5,021、9,227、13,420、17,600 | 21,768 | 21,782 |
+| Message | 5 | 486–2,776 | 7,405、11,701、15,984、19,189 | 22,368 | 22,382 |
+| 满扩展 Strand（4 项基础及 60 项 80 B 扩展路径） | 65 | 无 | 逐阶递增 | 449,736 | 449,750 |
+| 语法包络（512 B 目标、64 项 128 B 路径、`:999` 标签） | 65 | 无 | — | 580,634 | 580,648 |
 
-仅 Message 与 Event 携带存根，均不能叠加 65 条断言。显式空数组与省略在语义上等价，保留原签载荷时必须按实际编码计费。
+仅 Message 与 Event 携带存根，均不能叠加 65 条断言。末阶显式 `,"preserve":[]` 增加 14 B。分族尺寸仅作容量证明，禁止据此拒绝或裁剪。唯一写入字节上限为整行 1,048,576 B。
 
 禁止将可收紧的元数据值写入原签撤回载荷或只增断言。仅在同一切面的 object_redaction_value 维护可替换存根。Message 目标必带 redacted_message，Event 目标必带 redacted_event_stub，二者互斥，其他目标均禁止。每次收紧重新投影并物理删除已剔除字段。
 

@@ -2676,7 +2676,7 @@
     },
     "object_redaction_entry": {
       "type": "object",
-      "description": "One tagged entry of the object_redaction current state. The tag is the canonical dot of the accepted Event write that produced it; the value is the complete redact payload of that Event, unassembled. models/event-and-patch.md section 4.2.4 says several redactions may stand on one subject and deliberately registers no rule for choosing among them, which is why each one keeps its own dot instead of replacing the previous value.",
+      "description": "One assertion tagged by the accepted Event dot. Keep the original signed payload verbatim, including the distinction between omitted preserve and explicit []. Both spellings leave an empty set and forbid any further tightening (409 redaction_preserve_not_strict_subset).",
       "required": [
         "tag_id",
         "value"

@@ -697,6 +697,10 @@ Contact 列表的 peer_endpoint 只提供首次 exact device selector，不代�
 
 规范向量包括 `ak.vector.endpoint_auth.uaa_chain_and_compaction.v1`、`ak.vector.endpoint_auth.multi_generation_recovery_policy.v1`、`ak.vector.mls.leaf_credential_all_entrypoints_guard.v1`、`ak.vector.federation.governor_forged_and_backdated_signer_rejection.v1`。
 
+**恢复策略原签设备授权路径。** [密钥管理 §8.1](../identity/key-management.md) 的受限策略读取必须在已验世代链中唯一定位产生当前策略投影的世代，匹配该世代的 `initial_recovery_policy` 或其某次 `policy_updates[].policy`。该世代锚设备原签时 `policy_signer_capability_path` 必须为 `[]`，取其 `anchor_signing_key`。换代时由冷根控制方法原签的路径也必须为空，只能取已验 `did_webvh_control_proof` 中签署当时有效且匹配该方法的根控制公钥。
+
+普通人类设备原签时，路径必须恰为所属世代锚点至签署设备的唯一最短委托链，按父子顺序一至两张证书。逐张核对完整账号、所属世代、从 1 连增的 `delegation_depth` 和 `human_device` 主体，核对 `issuer_device_id` 并从世代锚公钥起逐跳验通 `issuer_signature` 和每张证书的 `candidate_pop_signature`。末证书设备必须逐字匹配原签 `verification_method` 中已验 DID 后的设备片段。每跳均须满足 `not_before <= policy.issued_at < expires_at`，另有接纳时点时按 `ak.time_tolerance.endpoint_cert.v1` 核验接纳窗口。事后撤权或自然过期不追溯否定已接纳且未被替换的策略原签，也不恢复设备当前权限。
+
 #### 8.2.1 跨站 peer 设备目录查询（normative）
 
 `keys/query` 的目标 AccountId 的 `station_id` 不是本 Station 时，本 Station MUST 通过

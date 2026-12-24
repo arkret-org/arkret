@@ -455,6 +455,12 @@ MIMI provider-to-provider 见 [`../extensions/mimi-interop.md` §5](../extension
 Event/Commit/handoff proof。transport signature 只认证请求来源与传输完整性，
 MUST NOT 替代任何一层内层 proof，也 MUST NOT 成为 Event authority。
 
+**跨站精确读取的响应来源。** 对 `ak.peer.current_state.read.exact.v1`，发起站 H 按 RFC 9421 覆盖请求方法、目标、`Source-Service-ID = H`、`Destination-Service-ID = G_auth` 和 `Content-Digest`。G_auth 验证签名及 `requester_account_id.station_id == H`。请求签名不认证响应方。
+
+H 在采信任何 200 正文前 MUST 独立验证创世原件和连续双签交接链，固定当任治理站及代际 (G_auth, gen_auth)，从该站已验证的 DID 文档和 ServiceRegistration 解析精确的 station HTTPS 端点，并确认响应直接来自本次对该端点完成 TLS 服务端证书验证的同一受保护连接。禁止凭客户端提示、裸主机名、异端点或响应头自报认定来源。
+
+G_auth SHOULD 在 200 响应附单个 `Source-Service-ID`，值为自身 DidCoreId。此头仅检查一致性，缺席合法。若出现，按头名大小写不敏感合计 MUST 仅一条，值为合法 DidCoreId 且逐字节等于 G_auth。回显 H、旧站或第三方、逗号拼接、非法值或重复（即使同值）一律拒绝。通道通过后另核正文 `governance_generation == gen_auth` 和相应选择器的当前切面约束。任一阶段失败均为 `revision_unavailable`，补扫时整页零写入，交接时按[联邦补扫](./federation.md)重定位。
+
 带 body 的签名请求 MUST 按下列顺序处理，且顺序本身是规范性的：
 
 1. sender MUST 把 `canonical_json(request_body)` 的结果**逐字节**作为 exact HTTP message content，

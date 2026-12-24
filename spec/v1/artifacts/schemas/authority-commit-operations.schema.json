@@ -3350,7 +3350,7 @@
         },
         "state_digest": {
           "$ref": "./string-profiles.schema.json#/$defs/sha256_digest",
-          "description": "SHA-256 over the complete exported private state set persisted by the accepting Governor."
+          "description": "SHA-256 over the complete exported private state set persisted by the accepting Governor. Unfiltered management Policy rows must correspond one-to-one to the terminal revisions replayed from every signed policy.set Event in the complete frozen commit chains. Verify both replay and re-export before activation."
         }
       },
       "additionalProperties": false

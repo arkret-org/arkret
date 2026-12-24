@@ -393,6 +393,7 @@
               "$ref": "./stream-commit.schema.json#/$defs/realm_stream_ref"
             },
             "expected_commit_id": {
+              "description": "Resolve each principal only in this Policy revision's active review group. Distinct policies require independent votes and may name different Accounts of the same principal. Reject duplicate (policy_id, principal) votes with duplicate_conflict.",
               "$ref": "./common-ids.schema.json#/$defs/stream_commit_id"
             },
             "issued_at": {

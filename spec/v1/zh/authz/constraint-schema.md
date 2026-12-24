@@ -646,6 +646,8 @@ MUST NOT 被实现成「先对 JSON 求 SHA-256、再签那个摘要」的第二
 的批准。一份 `grant` 支证据若**同时**满足两层各自现行的资格条件，MAY 分别计入两层；
 两层的合并方式仍按 §9.3，各自 quorum 独立判定，MUST NOT 把票数合并成一个阈值。
 
+管理审批逐份 Policy 在实际命中的审核组内唯一解析完整 ActorId，按 `(policy_id, principal)` 去重，重复返回 409 `duplicate_conflict`。不同 Policy 下同一 principal 可分别使用相同或不同 Station 的 Account，必须逐票绑定各自的当前 Commit 和独立 nonce，独立核验具体账号资格。未命中名单不得干扰，反自批按 principal 全局执行。
+
 `management` 支 MUST 命中管理治理 §3 的同一候选及其 Policy 覆盖 Commit，并按该节验证候选、请求人、实际 producer、
 受益主体、批准权、current revisions、期限及终态。管理票 MUST NOT 计入 grant、Realm governance
 或 List WIP 的 quorum，反向也不得替代管理批准。申请方离线收集签名；
