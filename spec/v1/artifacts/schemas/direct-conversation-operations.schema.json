@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://arkret.org/v1/schemas/direct-conversation-operations.schema.json",
   "title": "Arkret Direct Conversation Operations",
-  "description": "Closed carriers for the Direct Conversation resolver and single-sided founding. Creation is never carried here: a Direct Conversation Realm is created only by the founder derived from the pair's root Contact round through the direct_conversation_genesis admission variant of ak.realm.create.",
+  "description": "Read-only Direct Conversation resolver. Either eligible Contact participant can author the complete founding unit at the immutable governance Station. Only the controller can found a Direct Conversation with its own Agent.",
   "oneOf": [
     {
       "$ref": "#/$defs/direct_conversation_coordinates"
@@ -44,7 +44,7 @@
     },
     "direct_conversation_founding_input": {
       "type": "object",
-      "description": "Authoring material for the founding unit the caller is now entitled to author, carried only by the creation_required outcome. The founder reads the current Contact round, continuity chain and binding coordinates from it to author and sign the four Events; it is not an echo container, because DirectConversationFoundingUnitSubmission carries no founding_authority_evidence member and the founder's current Station re-verifies the unit against its own current evidence (zh/identity/contact-and-direct-conversation.md section 9.1.1). This container never carries Event bytes, coordinates or a receipt. Material that the service cannot assemble or verify yields temporarily_unavailable instead of a creation_required outcome without it.",
+      "description": "Authoring material for the founding unit the caller is now entitled to author, carried only by the creation_required outcome. The founder reads the current Contact round, continuity chain and binding coordinates from it to author and sign the five Events; it is not an echo container, because DirectConversationFoundingUnitSubmission carries no founding_authority_evidence member and the founder's current Station re-verifies the unit against its own current evidence (zh/identity/contact-and-direct-conversation.md section 9.1.1). This container never carries Event bytes, coordinates or a receipt. Material that the service cannot assemble or verify yields temporarily_unavailable instead of a creation_required outcome without it.",
       "required": [
         "founding_authority_evidence"
       ],

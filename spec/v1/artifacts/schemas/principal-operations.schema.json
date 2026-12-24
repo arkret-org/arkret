@@ -239,7 +239,7 @@
     },
     "pcr_genesis_unit": {
       "type": "object",
-      "description": "Exact ordered, atomic PCR genesis unit. The first Event is identity-root signed ak.realm.create; the second is founding-device signed ak.device.authorize. Neither signer has an accepted Arkret signer projection before this unit, so neither producer proof is resolved through the ordinary device directory. The first key is resolved only from principal_registration_anchor, branch-matched registration_did_evidence or published_registration_did_evidence and the selected registration control proof; the second key is resolved only from the root-signed founding descriptor, authorize payload and unit-local candidate overlay. For the second Event proof.verification_method, the verifier parses the DID URL, requires the registered adapter to project its bare DID component to principal_id, and requires its fragment to equal device_id (the complete ak:device UUID string); constructing a DID URL by appending to did_core_id is forbidden, and did:key is not accepted for this slot. The verifier MUST NOT consult or mutate the durable device directory until every check succeeds. These Events are replayable only inside this complete unit and its durable private genesis evidence and signed Station commits, never as standalone shared-history Events. No partial acceptance is permitted. The founding device signs the third ak.policy.set Event and its complete effective revision-one policy. Its projection must exactly equal the root-certified initial_recovery_policy.",
+      "description": "Atomic Human registration only. The three Events use the same Account actor without delegation. The first uses realm_genesis and the pinned WebVH active update key. Its descriptor commits to the authorize payload, never an Event ID. The second and third scope_ref.realm_id must equal the retyped create Event ID. No predecessor refs. Both producer_proof.verification_method values and the policy signature_proof.verification_method must equal the verified initial_resolution.did plus # and the full device_id. Resolve only through the matching descriptor and authorize payload in the unit-local candidate overlay, never a did_core_id concatenation, did:key, root key or durable directory. The signed revision-one policy must match the complete root-certified initial_recovery_policy projection. The external control proof covers pcr_realm_id, both payload digests, the initial session digest and all three ordered kinds. Persist positions 0, 1 and 2, projections and receipt atomically. No public visibility or Standard grant before all three commits are durable and verified. Replay only as a complete private unit.",
       "required": [
         "events"
       ],
@@ -271,11 +271,32 @@
                       "required": [
                         "object"
                       ]
+                    },
+                    "scope_ref": {
+                      "properties": {
+                        "kind": {
+                          "const": "realm_genesis"
+                        }
+                      }
                     }
                   },
                   "required": [
                     "kind"
-                  ]
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "executed_by"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "authorization_ref"
+                        ]
+                      }
+                    ]
+                  }
                 }
               ]
             },
@@ -289,11 +310,32 @@
                   "properties": {
                     "kind": {
                       "const": "ak.device.authorize"
+                    },
+                    "scope_ref": {
+                      "properties": {
+                        "kind": {
+                          "const": "realm"
+                        }
+                      }
                     }
                   },
                   "required": [
                     "kind"
-                  ]
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "executed_by"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "authorization_ref"
+                        ]
+                      }
+                    ]
+                  }
                 }
               ]
             },
@@ -327,11 +369,32 @@
                           "recovery_policy_certificate"
                         ]
                       }
+                    },
+                    "scope_ref": {
+                      "properties": {
+                        "kind": {
+                          "const": "realm"
+                        }
+                      }
                     }
                   },
                   "required": [
                     "kind"
-                  ]
+                  ],
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "executed_by"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "authorization_ref"
+                        ]
+                      }
+                    ]
+                  }
                 }
               ]
             }

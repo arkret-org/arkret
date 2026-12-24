@@ -367,7 +367,28 @@
               }
             },
             "minContains": 1,
-            "maxContains": 1
+            "maxContains": 1,
+            "items": {
+              "not": {
+                "required": [
+                  "role"
+                ],
+                "properties": {
+                  "role": {
+                    "enum": [
+                      "direct_conversation_agent_provision",
+                      "direct_conversation_contact_round"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "kind": {
+            "enum": [
+              "ak.mls.genesis",
+              "ak.mls.commit"
+            ]
           }
         }
       }
@@ -3727,7 +3748,7 @@
     "direct_conversation_bootstrap_authority_ref": {
       "type": "string",
       "const": "ak.authority.direct_conversation_bootstrap_participant.v1",
-      "description": "The winning founder alone may use ak.authority.direct_conversation_bootstrap_participant.v1 with a critical direct_conversation_founding_unit Event ref for Genesis and same-group MLS commits until the first authorized exact-pair winning commit atomically establishes the binding."
+      "description": "Only the founder in the final slot of the atomic unit, then the verified winning founder, may use ak.authority.direct_conversation_bootstrap_participant.v1 with a critical direct_conversation_founding_unit Event ref for Genesis and same-group MLS commits until the first authorized exact-pair winning commit atomically establishes the binding."
     },
     "semantic_ref": {
       "description": "Closed business-reference union. authorized_by names a stable GrantId; all other roles name an immutable Event. Commit continuity is carried only by StreamCommit.previous_commit_id.",

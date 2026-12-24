@@ -1,10 +1,75 @@
 """Reference projections over already verified facts; no authority is inferred here."""
 
 from dataclasses import dataclass
+from functools import lru_cache
 from math import inf
 
+from jsonschema import Draft202012Validator, ValidationError, validators
+from referencing.jsonschema import DRAFT202012
+
+from tools.artifact_lint.core import build_schema_registry, schema_format_checker
+from tools.generators.lib.reference_json import jcs_bytes
+
 MIB = 1 << 20
+PEER_OUTER = 2 * MIB
+MAX_SAFE_INTEGER = (1 << 53) - 1
 LIMITS = (MIB, 4*MIB, 4*MIB, 8*MIB, 8*MIB, 16*MIB, 16*MIB)
+
+
+def attachment_segments(size, segment):
+    if (type(size) is not int or type(segment) is not int or not 0 <= size <= MAX_SAFE_INTEGER
+            or not 1024 <= segment <= 8 * MIB):
+        raise ValueError("segment_bounds_invalid")
+    whole, remaining = divmod(size, segment)
+    count = max(1, whole + bool(remaining))
+    if count > MIB:
+        raise ValueError("segment_bounds_invalid")
+    return count
+
+
+def _canonical_limit(validator, limit, instance, schema):
+    if len(jcs_bytes(instance)) > limit:
+        yield ValidationError("payload_too_large")
+
+
+@lru_cache(maxsize=1)
+def bounded_schema_validator():
+    """Apply byte limits recursively, including across external Schema references."""
+    dialect = validators.extend(Draft202012Validator, {"x-arkret-max-canonical-bytes": _canonical_limit})
+    registry = build_schema_registry()
+    # Do not let an external document switch the validator back to stock Draft 2020-12.
+    resources = [(uri, DRAFT202012.create_resource(
+        {k: v for k, v in resource.contents.items() if k != "$schema"}))
+        for uri, resource in registry.items() if isinstance(resource.contents, dict)]
+    return dialect({}, registry=registry.with_resources(resources), format_checker=schema_format_checker())
+
+
+def validate_bounded(value, schema):
+    bounded_schema_validator().evolve(schema=schema).validate(value)
+
+
+def cleanup_outer_bytes(total, event, material):
+    outer = total - event - material
+    if not 0 <= outer <= PEER_OUTER:
+        raise ValueError("payload_too_large")
+    return outer
+
+
+def peer_cleanup_outer(body):
+    """Measure a verified pure Remove first admission, never a probe or an Add."""
+    size = len(jcs_bytes(body))
+    if size > 8 * MIB:
+        raise ValueError("payload_too_large")
+    validate_bounded(body, {"$ref": "https://arkret.org/v1/schemas/"
+                            "authority-commit-operations.schema.json#/$defs/peer_submit_request_body"})
+    submission = body.get("mls_submission", {})
+    if (body["submission_kind"] != "authority_forward"
+            or set(submission) != {"commit_event", "welcomes"} or submission["welcomes"]
+            or "mls_add_claim_sources" in body
+            or not ({"producer_device_evidence", "producer_agent_evidence"} & body.keys())):
+        raise ValueError("expected a minimal pure exclusion request")
+    return cleanup_outer_bytes(size, len(jcs_bytes(submission["commit_event"])),
+                               len(jcs_bytes(body["mls_group_state_material"])))
 
 
 def checked(value):
@@ -26,7 +91,7 @@ class Cut:
     info: int
     event: int
     self_outer: int
-    peer_outer: int | None
+    has_peer: bool
     inline_tree: bool = False
 
     def reserve(self, n=1):
@@ -40,7 +105,7 @@ class Cut:
         v = checked(self.event + b64(m))
         common = checked(v + b64(i) + b64(t))
         local = checked(self.self_outer + common)
-        peer = 0 if self.peer_outer is None else checked(self.peer_outer + common)
+        peer = checked(PEER_OUTER + common) if self.has_peer else 0
         return v, i, t, local, peer, local, peer
 
     def single(self):

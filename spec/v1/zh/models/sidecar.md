@@ -121,7 +121,7 @@ S 采用[公共握手与五字段绑定](../crypto-media/encryption-and-audit.md
 
 H 为各获准主体签发私有历史依据。主人的历史可在同 H 的已授权设备恢复；Agent 的读取下界绑定其本 Sidecar 当前准入世代与受理的 MLS 状态。重新启用后拒绝旧世代的快照、Welcome 与日志游标，拒绝时不得推进检查点。H 验证历史原件、连续 commit 链、签名、MLS 与授权范围，允许获授权新设备独立验证并耐久安装。准备或写入首次备份根也由 H 核本次写动作、完整 Sidecar 与精确 MLS epoch。私有握手、历史、备份、同步及恢复均不得使用来源项目的站际 bootstrap、scan、事件转发、推送或离线补发。
 
-个人 Sidecar 当前快照中，主人设备和 Agent 对创建原件的来源覆盖分别按 [Snapshot §4](../conformance/realm-state-snapshot-schema.md#4-创建与验证) 验证。Agent 只取得目标流的 head 与 floor。H 对创建原件和历史签名材料的精确读取沿用同一当前披露门。
+个人 Sidecar 当前快照中，主人设备和 Agent 对创建原件的来源覆盖分别按 [Snapshot §4](../conformance/realm-state-snapshot-schema.md#4-创建与验证) 验证。Agent 只取得目标流的 head 与 floor。H 签发快照、每次翻页及单读 `sidecar_exchange_controls` 时 MUST 同时核实 Agent 当前活跃叶、本准入世代的耐久消费证明与 `row.revision.stream_position >= readable_floor`。即使曾获准，重入也只按本次 Add 下界。下界前的控制密文和修订均不得披露，位置 0 验签例外不适用。失权或换代立即作废整份旧快照游标。主人设备按本人完整历史权限取全部控制行。H 对创建原件和历史签名材料的精确读取沿用同一当前披露门。
 
 ## 7. 生命周期
 
@@ -133,11 +133,11 @@ H 与 G 同站时直接读本地权威项目切面。异站按项目头新鲜度
 
 ## 8. Private view 与显式发布
 
-`ak.sidecar.exchange.control` 仅主人可写。H 验签并核外层 strand_id 属于 S。按 `(envelope.scope_ref.realm_id, payload.strand_id)` 分区，以 Event dot 保存全部原件，禁止分区内相互覆盖。只用 encrypted_payload。H 不读取密文内的请求、交互或来源建立索引。
+`ak.sidecar.exchange.control` 仅主人可写。H 验签并核外层 strand_id 属于 S。从已验证事件按 `(envelope.scope_ref.realm_id, payload.strand_id, envelope.event_id)` 唯一派生 `(realm_id, strand_id, control_event_id)`，调用方不得选键。每事件只创建一条 `sidecar_exchange_controls` 行，以该次接纳修订为 revision，直接将 `payload.encrypted_payload` 写入 value。精确重放返回原结果，同 ID 异文按事件冲突规则零写入拒绝。H 不获知 exchange_id、动作或明文。按[快照披露门](../conformance/realm-state-snapshot-schema.md)逐行裁剪，精确读取只核已知全键，未知、失权、低于下界同形返回 not_found。
 
 每个请求在自身所属讨论内绑定 Exchange。项目请求发往 M，发送端先完成 attach，再冻结 source_track_ref、可选的来源创建 Event 锚点、source_hlc 和 client_order_key，空讨论锚在起点。原生请求用 M 或指定私人讨论，省略来源和锚点。两类请求均保留寻址和协调者规则。端点验签解密后核请求、回复、控制同 S、同 Strand、同 Exchange，逐项核原件、来源与有效挂载。缺证时不执行、不回显、不调用工具，不自动降级为原生请求。合法私人历史仍可在 S 阅读。锚点撤回可合法定位时保留位置，缺页等待，失权停止投影。相同锚点按 source_hlc、client_order_key、请求 EventId 逐字升序，组内按 S 提交位置。来源分组只读当前获权标题，不建镜像。
 
-获准端按原保护方式验签和必要的解密，再按 `exchange_id`、`basis_event_ids`、`action` 折叠协调者改派与终态。仅已验证的请求和回复可成为依据。错主体、上下文、认证、因果覆盖或状态迁移均不得部分应用。读取侧折叠不改写已提交原件。
+获准端按原保护方式验签和必要的解密，再按 `exchange_id`、`basis_event_ids`、`action` 折叠协调者改派与终态。仅已验证的请求和回复可成为依据。错主体、上下文、认证、因果覆盖或状态迁移均不得部分应用。读取侧折叠不改写已提交原件。合并已验同切面快照各页与连续流尾部时，按原事件去重、核验因果并依提交顺序恢复，禁止用分页顺序裁决。终态与 sidecar_exchange_ref、response_event_ids 定位必须与受权全流重放一致。
 
 提供 Sidecar 上下文交互的客户端 MUST 在原 source Strand 的讨论中，向当前获授权的 controller
 合并展示普通 Strand 消息及其 Sidecar 的已验证 request 与显式 user-facing response，并明确标记

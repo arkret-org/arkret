@@ -7925,10 +7925,11 @@
             "family": "sidecar_exchange_controls",
             "inputs": [
               "ak:realm:AUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFB",
-              "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS"
+              "ak:strand:AT0qp3NTTWtVZNVOgsvsAncs9xRV-c5HXCz7uzXd7NQS",
+              "ak:event:AWI5vi6bcHkIwNfhAwIZs76ggRxLPgZ_VXVqu1W_lzsg"
             ],
-            "operation": "keyed_set_add",
-            "value_digest": "sha256:4c9a81c8f5e6d3b46d7eb04b6e3c133e0517f9aee884784cb6e1be71b3c89553"
+            "operation": "set",
+            "value_digest": "sha256:82c36cc4dc0d05fe72b33c6f60a477f2cb4e1f2f7966adfb298c2807c22062fa"
           }
         ]
       },
@@ -9290,6 +9291,136 @@
         "reject_authority",
         "reject_unconfirmed"
       ]
+    }
+  ],
+  "initial_placement_cases": [
+    {
+      "case_id": "placement_discussion_only",
+      "bare": true,
+      "move": false,
+      "expected": "accepted"
+    },
+    {
+      "case_id": "placement_discussion_approval_not_transferable",
+      "bare": true,
+      "vote": "valid",
+      "move": false,
+      "expected": "accepted"
+    },
+    {
+      "case_id": "placement_missing_move",
+      "move": false,
+      "vote": "valid",
+      "expected": "capability_denied"
+    },
+    {
+      "case_id": "placement_missing_create",
+      "create": false,
+      "vote": "valid",
+      "expected": "capability_denied"
+    },
+    {
+      "case_id": "placement_last_place_race",
+      "active": 0,
+      "policy": "reject",
+      "expected": "one_winner"
+    },
+    {
+      "case_id": "placement_warn",
+      "policy": "warn",
+      "expected": "warn"
+    },
+    {
+      "case_id": "placement_reject_despite_vote",
+      "policy": "reject",
+      "vote": "valid",
+      "expected": "failed_precondition"
+    },
+    {
+      "case_id": "placement_override",
+      "override": true,
+      "vote": "valid",
+      "expected": "accepted"
+    },
+    {
+      "case_id": "placement_review",
+      "vote": "valid",
+      "expected": "reviewed"
+    },
+    {
+      "case_id": "placement_no_vote",
+      "expected": "approval_required"
+    },
+    {
+      "case_id": "placement_other_list",
+      "vote": "other_list",
+      "expected": "approval_required"
+    },
+    {
+      "case_id": "placement_other_rank",
+      "vote": "other_rank",
+      "expected": "approval_required"
+    },
+    {
+      "case_id": "placement_old_revision",
+      "vote": "old_revision",
+      "expected": "approval_required"
+    },
+    {
+      "case_id": "placement_other_operation",
+      "vote": "other_operation",
+      "expected": "approval_required"
+    },
+    {
+      "case_id": "placement_self",
+      "vote": "self",
+      "expected": "approval_required"
+    },
+    {
+      "case_id": "placement_revoked",
+      "vote": "revoked",
+      "expected": "approval_required"
+    },
+    {
+      "case_id": "placement_future",
+      "vote": "future",
+      "expected": "approval_required"
+    },
+    {
+      "case_id": "placement_spent",
+      "vote": "spent",
+      "expected": "approval_required"
+    },
+    {
+      "case_id": "placement_invalid_signature",
+      "vote": "invalid_signature",
+      "expected": "approval_required"
+    },
+    {
+      "case_id": "placement_other_action",
+      "vote": "other_action",
+      "expected": "approval_required"
+    },
+    {
+      "case_id": "placement_terminal_list",
+      "target_live": false,
+      "expected": "failed_precondition"
+    },
+    {
+      "case_id": "placement_other_board",
+      "parent_matches": false,
+      "expected": "failed_precondition"
+    },
+    {
+      "case_id": "placement_rollback",
+      "vote": "valid",
+      "abort": true,
+      "expected": "aborted"
+    },
+    {
+      "case_id": "placement_at_guard",
+      "vote": "at_guard",
+      "expected": "reviewed"
     }
   ]
 }

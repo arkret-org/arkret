@@ -210,9 +210,7 @@ class StateSelectorEndpointGateTest(unittest.TestCase):
         self.assertIn("must be a closed object", reported[0])
 
     def test_a_canonical_json_component_outside_the_payload_is_reported(self) -> None:
-        """`envelope.actor_id` is the one envelope source a selector may embed;
-        every other envelope member is assigned at submission and would key the
-        result on transport metadata."""
+        """The control Event ID is only a scalar component of its own Sidecar selector."""
 
         def mutate(registry: dict) -> None:
             write = write_of(registry, "ak.member.state", "member_state")

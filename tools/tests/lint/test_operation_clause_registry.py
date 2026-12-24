@@ -36,7 +36,12 @@ class OperationClauseTests(unittest.TestCase):
         return "\n".join(lint.errors)
 
     def test_current_registry_includes_non_retryable_writes(self):
-        self.assertIs(self.rows["ak.self.keys.keypackages.command.upload.v1"]["retry_safe"], False)
+        self.assertIs(self.rows["ak.gate.account.device_revoke_approval.command.issue.v1"]["retry_safe"], False)
+        upload = self.rows["ak.self.keys.keypackages.command.upload.v1"]
+        self.assertIs(upload["retry_safe"], True)
+        self.assertEqual(upload["idempotency_mechanism"], "canonical_hash")
+        self.assertEqual(upload["canonical_hash_input"], "full_body")
+        self.assertNotIn("uncertain_outcome", upload)
         self.assertIs(self.rows[WRITE]["retry_safe"], True)
         self.assertEqual(self.rows[WRITE]["idempotency_mechanism"], "request_id")
         self.assertEqual(self.errors(), "")

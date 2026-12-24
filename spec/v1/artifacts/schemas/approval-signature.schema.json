@@ -256,6 +256,37 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "approval_context": {
+                "properties": {
+                  "context_kind": {
+                    "const": "list_wip"
+                  }
+                }
+              }
+            },
+            "required": [
+              "approval_context"
+            ]
+          },
+          "then": {
+            "properties": {
+              "action": {
+                "const": "ak.strand.move"
+              },
+              "approval_target": {
+                "properties": {
+                  "target_kind": {
+                    "const": "event"
+                  }
+                }
+              }
+            },
+            "description": "Bind the exact move or create with initial_placement, its submission operation, target List and current List revision."
+          }
         }
       ],
       "additionalProperties": false,

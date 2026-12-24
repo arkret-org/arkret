@@ -102,7 +102,7 @@ Event、StreamCommit、handoff 与 snapshot 的 ID 都从各自 canonical body
 每条 Realm 或 Sidecar stream 的完整性由 `StreamCommit.previous_commit_id` 与 `stream_position` 的链接
 承诺给出：位置从 0 起在本 stream 内连续递增，每个 Commit 指向本 stream 的上一个 Commit。**区分内容地址与原签摘要**：`commit_id` 是对闭合 `StreamCommit` 正文**排除 `commit_id` 与 `signature` 自身后**的 canonical 摘要（`ak:stream_commit:<44-char-base64url-no-pad>`），承诺 Event ID、stream、位置、前驱、authority generation 与权威引用，**不承诺** `signature` 字节（更换签名字节不改变 `commit_id`，而原签覆盖该核心摘要与签名信封）。验证方据此先验证 closed schema 与规范编码，从 typed ID 恢复 suite 并重算无自身 ID 与签名的核心摘要，再独立验证 `signature` 与流链接。
 
-对 `EventEnvelope` 的 `producer_proof`，线路形式省略可由 `event_id` 唯一还原的重复 `event_digest`：验证方先核对封闭 Event、规范编码、33 字节 suite-tagged token 与固定 `0x01` 前缀，重算不含 `event_id` 与 `producer_proof` 的正文摘要并比对后，再将带 suite 的摘要注入原签名 binding 验签（不得从未核 ID 直接信任正文；完整已签 Event 的 JCS 随之变化，入群预约、回执、审批、转发、证据与幂等摘要须基于新完整原件重算，禁止恢复旧线路成员后再算摘要）。
+对 `EventEnvelope` 的 `producer_proof`，线路形式省略可由 `event_id` 唯一还原的重复 `event_digest`：验证方先核对封闭 Event、规范编码、33 字节 suite-tagged token 与固定 `0x01` 前缀，重算不含 `event_id` 与 `producer_proof` 的正文摘要并比对后，再将带 suite 的摘要注入原签名 binding 验签（不得从未核 ID 直接信任正文；完整已签 Event 的 JCS 随之变化，入群许可、审批、转发、证据与幂等摘要须基于新完整原件重算，禁止恢复旧线路成员后再算摘要）。
 
 仅 `StreamCommit`、`RealmStateSnapshot` 及合法 `RealmAuthorityHandoff` 的新旧两签这四个域统一使用重算并验证的无自身 ID、无本对象签名的核心摘要（由完整类型化 ID 唯一确定算法与摘要），签名信封继续承诺域、算法、方法、时间与该摘要，禁止双算法猜测。所有 [detached object 签名](../../artifacts/schemas/detached-object-signature.schema.json) 的线路对象均只携带 `verification_method`、`created_at`、`signature`。验证方按宿主确定 `context`，以 `Ed25519` 为 `signature_algorithm`，按各域规定的唯一投影或接受转录重建 `signed_digest`。其它域不得据此删除自身的 ID。
 
@@ -432,7 +432,7 @@ Typed reducer 直接读取 kind 对应的封闭 Event payload 和 envelope；sub
 subject 的 registry 字段来源必须显式命名：payload 来源写成 `payload.<具名路径>`，Event Envelope 来源写成
 `envelope.<字段>`；裸字段名与"先查 payload、再查 envelope"的 fallback 求值一律未定义并 MUST
 `schema_violation`。
-v1 的 envelope 来源白名单包含 `envelope.scope_ref.realm_id`（仅私人流上下文与交互控制）、`envelope.actor_id` 与 `envelope.actor_id.account_id`（仅限已认证的账号分支，取完整 AccountId）；`envelope.realm_id`、`envelope.executed_by` 及其它未登记字段均不得用于 subject。
+v1 的 envelope 来源白名单包含 `envelope.scope_ref.realm_id`（仅私人流上下文与交互控制）、`envelope.event_id`（仅作私人交互控制复合键的第三分量，取验讫的控制事件 ID）、`envelope.actor_id` 与 `envelope.actor_id.account_id`（仅限已认证的账号分支，取完整 AccountId）；`envelope.realm_id`、`envelope.executed_by` 及其它未登记字段均不得用于 subject。
 
 需要多字段业务键时，schema 必须列出固定字段、顺序与正规化方法；实现按 typed reducer 构造数据库唯一
 键。该数据库键不是 wire ID，也不得作为跨实现授权材料。

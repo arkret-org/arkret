@@ -133,7 +133,9 @@ class SharedResultClosureTest(unittest.TestCase):
         serialized = repr(write["state_selector"])
         self.assertNotIn("exchange_id", serialized)
         self.assertNotIn("encrypted_payload", serialized)
-        self.assertEqual(write["state_projection"]["kind"], "keyed_set_add")
+        self.assertEqual(write["state_selector"]["components"],
+                         ["envelope.scope_ref.realm_id", "payload.strand_id", "envelope.event_id"])
+        self.assertEqual(write["state_projection"], {"kind": "set", "value": {"field": "payload.encrypted_payload"}})
 
     def test_all_new_families_resolve_to_closed_result_defs(self) -> None:
         contract = owner_gate.load_json(owner_gate.Lint(), owner_gate.CONTRACT_REGISTRY)

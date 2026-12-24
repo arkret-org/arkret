@@ -545,6 +545,163 @@ class EventAcceptance(unittest.TestCase):
                 self.assertFalse(journal)
                 self.observe(case)
 
+    def test_initial_placement(self):
+        from datetime import datetime, timedelta
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        from tools.checks.check_approval_signature_kat import signing_bytes
+        from tools.generators.regenerate_agent_authority_evidence_fixture import sign_event
+
+        clocks = document("registry/contract-registry.json")["protocol_time_tolerance_registry"]
+        scenario, = [s for s in clocks["scenarios"]
+                     if s["scenario_id"] == "ak.time_tolerance.approval_approved_at.v1"]
+        guard, = [row for row in clocks["tolerances"] if row["tolerance_id"] == scenario["tolerance_id"]]
+        actions = document("registry/capability-action-registry.json")["actions"]
+        move, = [a for a in actions if a["action"] == "ak.strand.move"]
+        self.assertIn("ak.strand.create", move["target_event_kinds"])
+        condition = move["target_event_conditions"]["ak.strand.create"]
+        self.assertEqual(condition, dict(present="payload.initial_placement", source_space_id=None,
+                                        target_space_id="payload.initial_placement.target_space_id"))
+        create, = [a for a in actions if a["action"] == "ak.strand.create"]
+        self.assertIn("ak.strand.create", create["target_event_kinds"])
+        examples = {case["case_id"]: case["input"] for case in self.cases}
+        unsigned = {k: v for k, v in examples["strand_create"].items()
+                    if k not in ("event_id", "producer_proof")}
+        placement = {k: v for k, v in examples["strand_move"]["payload"].items()
+                     if k in ("board_space_id", "target_space_id", "rank")}
+        revision = dict(commit_id="ak:stream_commit:" + "A" * 44, stream_position=7)
+        reviewer = Ed25519PrivateKey.from_private_bytes(bytes(reversed(range(32))))
+        producer = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))
+        operation = "ak.self.events.command.submit.v1"
+        cut = datetime.fromisoformat(unsigned["created_at"])
+        latest = cut + timedelta(milliseconds=guard["value"])
+
+        def card(position):
+            body = copy.deepcopy(unsigned)
+            if position is not None:
+                body["payload"]["initial_placement"] = position
+            event = sign_event(body, bytes(range(32)), "did:web:fixture.example#producer", body["created_at"])
+            validator().validate(event)
+            verify_event(event, producer.public_key())
+            return event
+
+        def vote_for(event, mode):
+            if not mode:
+                return None
+            target = event
+            if mode == "other_rank":
+                target = card(dict(placement, rank="a1"))
+            if mode == "other_list":
+                target = card(dict(placement, target_space_id="ak:space:" + "B" * 44))
+            ctx = dict(context_kind="list_wip", list_policy_revision=revision,
+                       list_space_id=target["payload"].get("initial_placement", placement)["target_space_id"])
+            if mode == "old_revision":
+                ctx["list_policy_revision"] = dict(revision, stream_position=6)
+            data = dict(approval_context=ctx, approval_target=dict(target_kind="event", event_id=target["event_id"]),
+                        request_canonical_digest=digest(target), operation=operation, action=move["action"],
+                        realm_id=event["scope_ref"]["realm_id"], initiating_actor_id=event["actor_id"],
+                        approver_did="did:web:review.example", approved_at=event["created_at"],
+                        nonce=b64(hashlib.sha256(canonical(ctx)).digest()))
+            if mode == "self":
+                data["approver_did"] = event["actor_id"]["account_id"]["principal_id"].replace("ak:did_core:", "did:")
+            if mode in ("future", "at_guard"):
+                stamp = latest + timedelta(milliseconds=int(mode == "future"))
+                data["approved_at"] = stamp.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+            if mode == "other_operation":
+                data["operation"] = "ak.peer.events.command.submit.v1"
+            if mode == "other_action":
+                data["action"] = create["action"]
+            signature = (producer if mode == "invalid_signature" else reviewer).sign(signing_bytes(data))
+            return dict(input=data, proof=dict(signature=b64(signature),
+                        verification_method=data["approver_did"] + "#approval"))
+
+        def valid_vote(vote, event, current, qualified, spent):
+            if not vote or not validator("approval-signature").is_valid(vote):
+                return False
+            data = vote["input"]
+            try:
+                reviewer.public_key().verify(unb64(vote["proof"]["signature"]), signing_bytes(data))
+            except InvalidSignature:
+                return False
+            expected_context = dict(context_kind="list_wip", list_policy_revision=revision, list_space_id=current)
+            return (data["approval_context"] == expected_context and data["operation"] == operation
+                    and data["action"] == move["action"] and data["request_canonical_digest"] == digest(event)
+                    and data["approval_target"] == dict(target_kind="event", event_id=event["event_id"])
+                    and data["realm_id"] == event["scope_ref"]["realm_id"]
+                    and data["initiating_actor_id"] == event["actor_id"]
+                    and data["approver_did"].replace("did:", "ak:did_core:", 1)
+                    != event["actor_id"]["account_id"]["principal_id"]
+                    and qualified and not spent and datetime.fromisoformat(data["approved_at"]) <= latest)
+
+        for case in document("fixtures/event-acceptance-fixture.json")["initial_placement_cases"]:
+            with self.subTest(case=case["case_id"]):
+                event = card(None if case.get("bare") else placement)
+                vote = vote_for(event, case.get("vote"))
+                active = set(range(case.get("active", 1)))
+                writes = {}
+
+                def submit_card(candidate):
+                    identity = candidate["event_id"]
+                    if identity in writes:
+                        return "duplicate"
+                    if not case.get("create", True):
+                        return "capability_denied"
+                    strand = identity.replace("ak:event:", "ak:strand:")
+                    changes = dict(strand=strand, commit=identity, outbox=identity)
+                    outcome = "accepted"
+                    projection = reduce_effects(candidate, self.rows[candidate["kind"]], self.private, {})
+                    positions = [r for r in projection["writes"] if r["family"] == "strand_position"]
+                    placed = condition["present"].split(".")[-1] in candidate["payload"]
+                    self.assertEqual(len(positions), int(placed))
+                    if placed:
+                        if not case.get("move", True):
+                            return "capability_denied"
+                        if not case.get("target_live", True) or not case.get("parent_matches", True):
+                            return "failed_precondition"
+                        target = lookup(candidate, condition["target_space_id"])
+                        position = candidate["payload"]["initial_placement"]
+                        self.assertEqual(positions[0]["inputs"], [position["board_space_id"], identity])
+                        changes["strand_position"] = (position["board_space_id"], strand, target, position["rank"])
+                        if len(active | {strand}) > 1 and not case.get("override"):
+                            policy = case.get("policy", "require_review")
+                            if policy == "reject":
+                                return "failed_precondition"
+                            if policy == "warn":
+                                outcome = "warn"
+                            elif not valid_vote(vote, candidate, target, case.get("vote") != "revoked",
+                                                case.get("vote") == "spent"):
+                                return "approval_required"
+                            else:
+                                changes["consumed"] = vote["input"]["nonce"]
+                                outcome = "reviewed"
+                    if case.get("abort"):
+                        return "aborted"
+                    writes[identity] = changes
+                    if "strand_position" in changes:
+                        active.add(strand)
+                    return outcome
+
+                if case["expected"] == "one_winner":
+                    other = card(dict(placement, rank="a1"))
+                    for pair in ((event, other), (other, event)):
+                        writes.clear()
+                        active.clear()
+                        self.assertEqual([submit_card(c) for c in pair], ["accepted", "failed_precondition"])
+                        self.assertEqual(len(writes), 1)
+                        self.assertEqual(len(active), 1)
+                else:
+                    result = submit_card(event)
+                    self.assertEqual(result, case["expected"])
+                    if result in ("accepted", "reviewed", "warn"):
+                        state = writes[event["event_id"]]
+                        self.assertEqual("consumed" in state, result == "reviewed")
+                        self.assertEqual("strand_position" in state, not case.get("bare", False))
+                        self.assertEqual(submit_card(event), "duplicate")
+                        self.assertEqual(len(writes), 1)
+                    else:
+                        self.assertFalse(writes)
+                        self.assertEqual(len(active), case.get("active", 1))
+                self.observe(case)
+
     def test_discussion_writes(self):
         cases = document("fixtures/event-acceptance-fixture.json")["discussion_writes"]
         track = validator("event-payload")
@@ -607,6 +764,7 @@ if __name__ == "__main__":
         runner.observations = []
         runner.test_exact_partition()
         runner.test_atomic_admission_and_replay()
+        runner.test_initial_placement()
         runner.test_discussion_writes()
         runner.test_read_cursor_merge()
         print(json.dumps(runner.observations))

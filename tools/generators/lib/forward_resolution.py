@@ -63,8 +63,8 @@ def verify_direct_forward(request, destination, authenticate_version, authorize_
     key = 'direct_conversation_founding_forward'
     view = expand_forward_sources(request, authenticate_version, authorize_use)[key]
     events = [row['event'] for row in view['unit']['events']]
-    if len(events) != 4 or len({row['event_id'] for row in events}) != 4:
-        raise ValueError('expected four distinct original Events')
+    if len(events) != 5 or len({row['event_id'] for row in events}) != 5:
+        raise ValueError('expected five distinct original Events')
     if 'producer_device_evidence' in view:
         digest = direct_device_forward_digest(request)
         proof = view['producer_device_evidence']

@@ -240,7 +240,7 @@ class PostJoinAllocationTests(unittest.TestCase):
 
     def test_selected_recipient_replication(self):
         pair = deepcopy(fixture('mls-cross-station-welcome-replication')['schema_validation_cases'][1]['instance'])
-        pair['event_submission'] = dict(event=fixture('mls-roster-authority')['reserved_member_event'])
+        pair['event_submission'] = dict(event=fixture('mls-roster-authority')['signed_member_event'])
         pair['join_grant'] = self.vector['grant']
         self.assertTrue(self.accepts('authority-commit-operations', 'committed_event_submission', pair))
         pair['event_submission']['mls_join_keypackage_grant'] = self.vector['grant']

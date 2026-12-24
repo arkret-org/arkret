@@ -834,6 +834,14 @@
         "typed_object_id"
       ],
       "reason": "Station CAS dismiss selector is a key-specific union of quarantine digest and InviteId. This occurrence admits the InviteId branch."
+    },
+    {
+      "file": "content-encryption.schema.json",
+      "pointer": "/$defs/recovery_scope_cleanup_source/oneOf/2/properties/items",
+      "terminal_categories": [
+        "typed_object_id"
+      ],
+      "reason": "Closed recovery census page. The array_kind discriminator selects predecessor authorization Event IDs or full endpoint records under the same items member."
     }
   ],
   "reviewed_field_scopes": {

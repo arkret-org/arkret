@@ -5,7 +5,6 @@ import itertools
 import json
 import unittest
 from dataclasses import replace
-from math import inf
 
 from tools.artifact_lint.core import ARTIFACTS, Lint
 from tools.artifact_lint.time_tolerances import check_protocol_time_tolerance_closure
@@ -14,7 +13,7 @@ from tools.checks.admission_boundaries import (
     reaction_context, widget,
 )
 
-BASE = Cut(4, 3, 700, 2000, 300, 512, 1024, 2048, 4096)
+BASE = Cut(4, 3, 700, 2000, 300, 512, 1024, 2048, True)
 ACTUAL = (1000,) * 7
 
 
@@ -51,7 +50,7 @@ class AdmissionBoundaries(unittest.TestCase):
         self.assertEqual(admit(exact, replace(exact, event=exact.event+1), ACTUAL),
                          "failed_precondition")
         for changed in (replace(exact, slots=8), replace(exact, occupied=4),
-                        replace(exact, slots=8, occupied=5), replace(exact, peer_outer=inf),
+                        replace(exact, slots=8, occupied=5),
                         replace(exact, leaf=1 << 64)):
             self.assertEqual(admit(exact, changed, ACTUAL), "failed_precondition")
             self.assertEqual(admit(exact, changed, ACTUAL, pure_cleanup=True), "accepted")

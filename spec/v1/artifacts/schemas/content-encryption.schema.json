@@ -792,8 +792,7 @@
         "inventory_digest",
         "inventory_entry",
         "destination_service_id",
-        "predecessor_authorization_event_ids",
-        "superseded_endpoints",
+        "census_commitment",
         "nonce_base64url",
         "delivery_challenge_base64url",
         "verification_method",
@@ -815,36 +814,8 @@
         "destination_service_id": {
           "$ref": "./common-ids.schema.json#/$defs/did_core_id"
         },
-        "predecessor_authorization_event_ids": {
-          "type": "array",
-          "items": {
-            "$ref": "./common-ids.schema.json#/$defs/event_id",
-            "x-arkret-preimage-commitment": "fixed_event"
-          },
-          "uniqueItems": true,
-          "description": "Canonical UTF-8 sorted exact prior recovery authorization refs for this Actor/scope, frozen with the prepared intent association. The qualified origin attests native full supersedes/generation causality to this replacement. Empty only when the complete census has no unresolved predecessor association. No private PCR originals or positions."
-        },
-        "superseded_endpoints": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "type": "object",
-            "required": [
-              "endpoint",
-              "authorization_event_id"
-            ],
-            "properties": {
-              "endpoint": {
-                "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
-              },
-              "authorization_event_id": {
-                "$ref": "./common-ids.schema.json#/$defs/event_id",
-                "x-arkret-preimage-commitment": "fixed_event"
-              }
-            },
-            "additionalProperties": false
-          },
-          "description": "Private origin census at the inventory PCR cut. Strict ascending unsigned JCS bytes. Frozen with I outside its digest, signed only for the exact destination. Excludes replacement and retained grants."
+        "census_commitment": {
+          "$ref": "#/$defs/recovery_census_commitment"
         },
         "nonce_base64url": {
           "type": "string",
@@ -870,23 +841,234 @@
         }
       },
       "additionalProperties": false,
-      "description": "Native current origin authorization. Stable I contains exactly replacement, inventory_digest, inventory_entry and nonce_base64url. Current destination, delivery challenge, method, validity and signature are signed but excluded from I. They are included in the full outer request hash; no nonce-only canonical hash is permitted. After current/native qualification, subject/episode/nonce durably reserves exact I even when first domain eligibility rejects; fresh delivery challenge cannot rebind I. Origin reservation is global across destinations and precedes source signing. Reservation alone installs no scope safety effect. The origin-signed predecessor_authorization_event_ids is a frozen native association to I, excluded from its four-field digest but immutable across observations. The governor associates only retained exact same-Actor/scope/genesis obligations; no unsigned or caller-provided causal relation is accepted. Accepting verified supersession evidence durably fences these exact instances under the scope lock before the participation result, independently of reservation or retirement eligibility. Time checks: ak.time_tolerance.content_cleanup.v1. Applies ak.time_tolerance.content_cleanup_commit.v1, ak.time_tolerance.content_cleanup_replay.v1."
+      "description": "Native current origin authorization. Stable I contains exactly replacement, inventory_digest, inventory_entry and nonce_base64url. Current destination, delivery challenge, method, validity and signature are signed but excluded from I. They are included in the full outer request hash; no nonce-only canonical hash is permitted. After current/native qualification, subject/episode/nonce durably reserves exact I even when first domain eligibility rejects; fresh delivery challenge cannot rebind I. Origin reservation is global across destinations and precedes source signing. Reservation alone installs no scope safety effect. The origin-signed census_commitment covers both complete ordered arrays and is a frozen native association to I, excluded from its four-field digest but immutable across observations. The governor associates only retained exact same-Actor/scope/genesis obligations; no unsigned or caller-provided causal relation is accepted. Accepting verified supersession evidence durably fences these exact instances under the scope lock before the participation result, independently of reservation or retirement eligibility. Time checks: ak.time_tolerance.content_cleanup.v1. Applies ak.time_tolerance.content_cleanup_commit.v1, ak.time_tolerance.content_cleanup_replay.v1."
     },
     "recovery_scope_cleanup_source": {
-      "type": "object",
-      "required": [
-        "attestation",
-        "origin_resolution"
-      ],
-      "properties": {
-        "attestation": {
-          "$ref": "#/$defs/recovery_scope_cleanup_authorization"
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "attestation",
+            "origin_resolution",
+            "predecessor_authorization_event_ids",
+            "superseded_endpoints"
+          ],
+          "properties": {
+            "attestation": {
+              "$ref": "#/$defs/recovery_scope_cleanup_authorization"
+            },
+            "origin_resolution": {
+              "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
+            },
+            "predecessor_authorization_event_ids": {
+              "type": "array",
+              "items": {
+                "$ref": "./common-ids.schema.json#/$defs/event_id",
+                "x-arkret-preimage-commitment": "fixed_event"
+              },
+              "uniqueItems": true,
+              "description": "Canonical UTF-8 sorted exact prior recovery authorization refs for this Actor/scope, frozen with the prepared intent association. The qualified origin attests native full supersedes/generation causality to this replacement. Empty only when the complete census has no unresolved predecessor association. No private PCR originals or positions."
+            },
+            "superseded_endpoints": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "required": [
+                  "endpoint",
+                  "authorization_event_id"
+                ],
+                "properties": {
+                  "endpoint": {
+                    "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+                  },
+                  "authorization_event_id": {
+                    "$ref": "./common-ids.schema.json#/$defs/event_id",
+                    "x-arkret-preimage-commitment": "fixed_event"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "description": "Private origin census at the inventory PCR cut. Strict ascending unsigned JCS bytes. Frozen with I outside its digest, signed only for the exact destination. Excludes replacement and retained grants."
+            }
+          },
+          "additionalProperties": false
         },
-        "origin_resolution": {
-          "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
+        {
+          "type": "object",
+          "required": [
+            "attestation",
+            "origin_resolution"
+          ],
+          "properties": {
+            "attestation": {
+              "$ref": "#/$defs/recovery_scope_cleanup_authorization"
+            },
+            "origin_resolution": {
+              "$ref": "./identity-resolution.schema.json#/$defs/authenticated_service_resolution"
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "intent",
+            "source_service_id",
+            "destination_service_id",
+            "governance_generation",
+            "census_commitment",
+            "array_kind",
+            "start_index",
+            "items"
+          ],
+          "properties": {
+            "intent": {
+              "type": "object",
+              "required": [
+                "replacement",
+                "inventory_digest",
+                "inventory_entry",
+                "nonce_base64url"
+              ],
+              "properties": {
+                "replacement": {
+                  "$ref": "#/$defs/endpoint"
+                },
+                "inventory_digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "inventory_entry": {
+                  "$ref": "#/$defs/recovery_inventory_entry"
+                },
+                "nonce_base64url": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+                  "x-arkret-member-role": "binary_encoding"
+                }
+              },
+              "additionalProperties": false
+            },
+            "source_service_id": {
+              "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+            },
+            "destination_service_id": {
+              "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+            },
+            "governance_generation": {
+              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+            },
+            "census_commitment": {
+              "$ref": "#/$defs/recovery_census_commitment"
+            },
+            "array_kind": {
+              "const": "predecessor_authorization_event_ids"
+            },
+            "start_index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4096,
+              "items": {
+                "$ref": "./common-ids.schema.json#/$defs/event_id",
+                "x-arkret-preimage-commitment": "fixed_event"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "intent",
+            "source_service_id",
+            "destination_service_id",
+            "governance_generation",
+            "census_commitment",
+            "array_kind",
+            "start_index",
+            "items"
+          ],
+          "properties": {
+            "intent": {
+              "type": "object",
+              "required": [
+                "replacement",
+                "inventory_digest",
+                "inventory_entry",
+                "nonce_base64url"
+              ],
+              "properties": {
+                "replacement": {
+                  "$ref": "#/$defs/endpoint"
+                },
+                "inventory_digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "inventory_entry": {
+                  "$ref": "#/$defs/recovery_inventory_entry"
+                },
+                "nonce_base64url": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+                  "x-arkret-member-role": "binary_encoding"
+                }
+              },
+              "additionalProperties": false
+            },
+            "source_service_id": {
+              "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+            },
+            "destination_service_id": {
+              "$ref": "./common-ids.schema.json#/$defs/did_core_id"
+            },
+            "governance_generation": {
+              "$ref": "./decimal-integers.schema.json#/$defs/uint64_decimal"
+            },
+            "census_commitment": {
+              "$ref": "#/$defs/recovery_census_commitment"
+            },
+            "array_kind": {
+              "const": "superseded_endpoints"
+            },
+            "start_index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4096,
+              "items": {
+                "type": "object",
+                "required": [
+                  "endpoint",
+                  "authorization_event_id"
+                ],
+                "properties": {
+                  "endpoint": {
+                    "$ref": "./common-ids.schema.json#/$defs/endpoint_id"
+                  },
+                  "authorization_event_id": {
+                    "$ref": "./common-ids.schema.json#/$defs/event_id",
+                    "x-arkret-preimage-commitment": "fixed_event"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
         }
-      },
-      "additionalProperties": false
+      ],
+      "description": "Closed inline confirmation, compact confirmation or isolated typed census page. The complete canonical request must fit 8388608 bytes. Each ordered page is authenticated for the exact origin and current target generation. Only confirmation after verification of the entire census or retained commitment can produce a business effect."
     },
     "scope_retirement_proof": {
       "type": "object",
@@ -1039,10 +1221,22 @@
             }
           },
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "required": [
+            "state"
+          ],
+          "properties": {
+            "state": {
+              "const": "staged"
+            }
+          },
+          "additionalProperties": false
         }
       ],
       "x-arkret-name-role": "response_body",
-      "description": "Pending observation, or an immutable historical cleanup plus a fresh current-governor delivery attestation. Current rejoin does not deny delivery of an existing terminal. The original pending observation is immutable for the full-body retry and challenge; it does not freeze native intent settlement. A subsequent observation uses a fresh delivery challenge."
+      "description": "A staged receipt only confirms the isolated page. Pending observation, or an immutable historical cleanup plus a fresh current-governor delivery attestation. Current rejoin does not deny delivery of an existing terminal. The original pending observation is immutable for the full-body retry and challenge; it does not freeze native intent settlement. A subsequent observation uses a fresh delivery challenge."
     },
     "recovery_scope_cleanup_self_response_body": {
       "type": "object",
@@ -1252,6 +1446,36 @@
           "additionalProperties": false
         }
       ]
+    },
+    "recovery_census_commitment": {
+      "type": "object",
+      "required": [
+        "predecessor_count",
+        "predecessor_digest",
+        "superseded_count",
+        "superseded_digest"
+      ],
+      "properties": {
+        "predecessor_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "predecessor_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "superseded_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "superseded_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false
     }
   }
 }

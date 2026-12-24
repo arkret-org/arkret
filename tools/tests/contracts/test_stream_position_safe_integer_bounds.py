@@ -19,8 +19,7 @@ def allocate_contiguous_stream_positions(next_position: int, unit_commit_count: 
         raise ValueError("atomic unit must commit at least one Event")
     if next_position < 0 or next_position > JSON_MAX_SAFE_INTEGER:
         raise ValueError("next_position outside safe stream_position domain")
-    last_position = next_position + unit_commit_count - 1
-    if last_position > JSON_MAX_SAFE_INTEGER:
+    if unit_commit_count - 1 > JSON_MAX_SAFE_INTEGER - next_position:
         raise ValueError("stream_position exhausted; zero writes permitted")
     return list(range(next_position, next_position + unit_commit_count))
 
@@ -71,24 +70,15 @@ class StreamPositionSafeIntegerBoundsTest(unittest.TestCase):
                     validator.is_valid(invalid), f"{file_name}#{pointer} invalid={invalid!r}"
                 )
 
-    def test_terminal_single_commit_and_multi_commit_atomic_exhaustion_and_replay(self) -> None:
-        # Terminal single commit at 9007199254740991 succeeds.
-        self.assertEqual(
-            allocate_contiguous_stream_positions(JSON_MAX_SAFE_INTEGER, 1),
-            [JSON_MAX_SAFE_INTEGER],
-        )
-        # Multi-commit atomic unit crossing 9007199254740991 fails closed with zero allocation.
-        with self.assertRaises(ValueError):
-            allocate_contiguous_stream_positions(JSON_MAX_SAFE_INTEGER, 2)
-        with self.assertRaises(ValueError):
-            allocate_contiguous_stream_positions(JSON_MAX_SAFE_INTEGER - 1, 3)
-        # Contiguous multi-commit finishing exactly at 9007199254740991 succeeds, and any subsequent write rejects.
-        self.assertEqual(
-            allocate_contiguous_stream_positions(JSON_MAX_SAFE_INTEGER - 1, 2),
-            [JSON_MAX_SAFE_INTEGER - 1, JSON_MAX_SAFE_INTEGER],
-        )
-        with self.assertRaises(ValueError):
-            allocate_contiguous_stream_positions(JSON_MAX_SAFE_INTEGER + 1, 1)
+    def test_whole_unit_tail_is_checked_before_allocation(self) -> None:
+        for count in (1, 2, 3, 4, 5, 6, 7):
+            first = JSON_MAX_SAFE_INTEGER - (count - 1)
+            self.assertEqual(allocate_contiguous_stream_positions(first, count),
+                             list(range(first, JSON_MAX_SAFE_INTEGER + 1)))
+            writes = []
+            with self.assertRaises(ValueError):
+                writes.extend(allocate_contiguous_stream_positions(first + 1, count))
+            self.assertEqual(writes, [])
 
     def test_all_schema_and_openapi_integers_have_explicit_safe_bounds(self) -> None:
         errors: list[str] = []

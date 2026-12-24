@@ -382,10 +382,9 @@ notify 分支的 holder-private 投递承载是 account-data 私有 current stat
 
 写入语义是封闭的：
 
-- 该 current state 是 [`../models/account-data.md` §5](../models/account-data.md) 的 server-versioned CAS whole-value register：每次写入携带 `expected_server_revision`，冲突时写入方 MUST 重读当前值、按本节规则重新合并后重试，重试 MUST 有界（至多 3 次）；重试耗尽 MUST 放弃本次投递写入并以内部冲突失败，MUST NOT 以 stale revision 强行覆盖。
-- 每次写入 MUST 先清除 `expires_at <= now` 的过期 entry，再按 `invite_id` 去重（同一 `invite_id` 的重复投递替换旧 entry，不重复占位），随后 append 新 entry；结果超过 200 条上限时 MUST 从 `received_at` 最旧的 entry 开始逐出，直至不超过 200 条。
+- 接收站在 notify 投递事务内按固定锁序锁住 (holder, ak.account.invite_delivery)，读取最新 server_revision 与列表，重核接收策略、Consent、拒收名单与幂等记录。清除 `expires_at <= now` 的过期项、按 invite_id 去重替换并追加、按最旧 received_at 逐出至不超过 200 条，同事务提交 `server_revision + 1`、`account_data.station_cas` 投影及去重记录。客户端整键 CAS 仍须提交 `expected_server_revision`，服务端不得代合并。锁等待必须有界；超时或等效乐观 CAS 至多三次冲突耗尽时投递零写，禁止自旋或覆盖旧修订。一次码绑定、隔离与丢弃的固定时序和不透明响应保持不变。
 - entry 的 `expires_at` MUST 取自 invite Event payload 的 `expires_at`；payload 未携带时服务端 MUST 以该 Event 的 `created_at` 加 7 天兜底。`expires_at <= now` 的 entry 是 stale 的：客户端 MUST NOT 用它执行 accept，并 MUST 在读取时按 `expires_at` 过滤。
-- 写入被 CAS 接受时，服务端 MUST 在同一事务推进 account subscribe 的 Station-CAS 投影位置，使 holder 的全部 active devices 可通过顶层 `account_data.station_cas` 的 cursor-covered upsert 取得 accepted revision/value；删除使用显式 remove。服务端 MAY 另以 `ak.account_data.update` actor-private device update 做低延迟唤醒，该 envelope 使用 `DeviceMessageSender::Service { sender_id }` 分支：`recipient_account_id == holder`，`sender_id` 等于 `recipient_account_id.station_id` 与当前接收 Station 的 service identity；该分支不携 `sender_account_id`，不伪造 origin device，不走 holder device revocation gate，也不排除任一 active holder device。to-device 不是权威投影；离线或错过它的设备从 account subscribe baseline/catch-up 恢复，list/get 只作诊断与定点恢复。CAS 冲突或其它未接受写入不得推进投影或 fanout。
+- 写入成功时，服务端 MUST 在同一事务推进 account subscribe 的 Station-CAS 投影位置，使 holder 的全部 active devices 可通过顶层 `account_data.station_cas` 的 cursor-covered upsert 取得 accepted revision/value；删除使用显式 remove。服务端 MAY 另以 `ak.account_data.update` actor-private device update 做低延迟唤醒，该 envelope 使用 `DeviceMessageSender::Service { sender_id }` 分支：`recipient_account_id == holder`，`sender_id` 等于 `recipient_account_id.station_id` 与当前接收 Station 的 service identity；该分支不携 `sender_account_id`，不伪造 origin device，不走 holder device revocation gate，也不排除任一 active holder device。to-device 不是权威投影；离线或错过它的设备从 account subscribe baseline/catch-up 恢复，list/get 只作诊断与定点恢复。CAS 冲突或其它未接受写入不得推进投影或 fanout。
 - private delivery material MUST NOT 物化到 Invite 对象或任何 Realm state（[`../models/governance-objects.md` §5.3](../models/governance-objects.md)）；该 current state 是定向邀请送达被邀请方设备的唯一规范私有承载。定向邀请没有 bearer token：预览与接受的授权只来自治理 Station 已接受 Invite 对 exact invitee AccountId 的绑定——预览由被邀请方 Station 的服务间认证绑定该账号，接受由被邀请账号 producer 签名的 join Event 证明。
 
 `holder_quarantine.last_invalidation.removed_entry_count` 是本次 Consent 撤销实际移除的隔离条目数量（1..200），不是条目集合；成员顺序及其它字段以 holder-quarantine schema 为准。
@@ -402,35 +401,35 @@ MUST NOT 成为预览来源；locator 与定位规则见 [`../governance/join-po
 - 客户端只调用 `ak.self.realm_join.read.preview.v1`（`POST /_arkret/self/realm-joins/preview`）。请求体是 closed
   `realm-join-intake.schema.json#/$defs/self_preview_request_body`：`request_id` 与 `target`。邀请目标的
   `target.realm_id`、`target.invite_id` 与 `target.authority_locator_hints` 逐字取自 §7 的
-  `ak.account.invite_delivery` entry；非邀请目标只携 `realm_id` 与取自 Directory discovery projection 的 hints。
+  `ak.account.invite_delivery` entry。链接目标改用 `target.realm_invite_link_id` 与链接内的 hints，并在顶层携带与请求和本人账号绑定的 `link_proof`（[预览用途](./realm-invite-links.md)）。目录目标只携 `realm_id` 与取自 Directory discovery projection 的 hints。
 - 自己的 Station 以 `target.realm_id` 为唯一 Realm scope，用自己生成的 nonce 经
   `ak.open.realm_authority_bundle.read.resolve.v1` 取得 RealmAuthorityBundle，验证 genesis、连续 handoff chain 与未过期的
   nonce-bound `current_assertion`，由此确定 current governance Station。该 Station 就是本服务时 MUST 走等价的本地
   路径，MUST NOT 合成 federation trust header 或自签 S2S 材料；否则调用
-  `ak.peer.realm_join.read.preview.v1`（`POST /_arkret/peer/realm-joins/preview`），请求体只携 `request_id`、
-  `realm_id`、`requester_account_id` 与可选 `invite_id`。调用方 MUST 使用 §3.2 的服务间认证并绑定
+  `ak.peer.realm_join.read.preview.v1`（`POST /_arkret/peer/realm-joins/preview`），请求体必携 `request_id`、
+  `realm_id`、`requester_account_id`。定向邀请另携 `invite_id`，链接另携成对的 `realm_invite_link_id` 与 `link_proof`，两类材料互斥。调用方 MUST 使用 §3.2 的服务间认证并绑定
   Source/Destination service DID、trust domain 与 Content-Digest，`Destination-Service-ID` 等于已验证的 current
   governance Station，`requester_account_id` 是已认证会话的完整账号且其 `station_id` 等于 `Source-Service-ID`。
   **MUST NOT 透传被请求者的本地 bearer / session 凭据**。
 
-current governance Station MUST：
+**预览与意图预检。** 普通 `self_preview` 转发时省略 `intent`，不核特定操作的成员前态，永不返回 409。无预览或需要预检时，客户端向归属站 H 调用 `ak.self.realm_join.command.prepare.v1`。H 同样用自有新鲜 nonce 核验权威包，将 `intent` 原样随上述 peer preview 发给现任治理站 G，按 RFC 9421 绑定站对及完整正文摘要。同站直接在 G 权威切面求值。H 仅按本次已认证请求对应的 G 裁决映射 200、404 或 409，不得从旧敲门、流头变化、超时或 404 推测前态。对获准披露的目标，prepare 无法确立唯一可信现任 G 或所有候选不可达时返回 503 revision_unavailable，不得换源。
 
-1. 确认自己是 `realm_id` 的 current governance Station；携 `invite_id` 时在自身**已接受状态**中定位该 invite，
-   要求其处于 live 状态并逐字绑定 `requester_account_id` 的完整 AccountId；
-2. 求值 effective `ak.realm.settings.update` 对该 audience（受邀者或非受邀者）的披露范围，并只按其 `fields` 披露；
-3. 返回 closed `peer_preview_response_body`（`request_id`、`preview`）。响应 MUST NOT 携带 authority bundle、
-   `join_candidates`、`source_event_ids`、`stale` 或 `divergent`，也 MUST NOT 携带正文历史、成员列表、policy 原文、
-   隐藏 edge 或 E2EE 明文。
+self 的 `target` 与 peer 的顶层来源一致。无邀请、定向邀请、链接三者互斥。仅链接来源必须在请求顶层携带预览用途的 `link_proof`，禁止上传 seed 或提前发送接受证明。`member_join` 只用无邀请来源。`knock` 可用任一来源。`invite_accept` 和 `invite_link_accept` 必须分别使用定向邀请和链接来源，意图内相应 ID 与来源 ID 须逐字相等。
 
-策略允许但没有可披露内容时，MUST 返回只含必填成员的最小 `preview`，MUST NOT 因此扩张读取。无预览权限（或策略拒绝预览）不表示不能发起入群或敲门申请。未知 Realm、
-非 current governance Station、未知／不匹配／已终态的邀请、错误来源以及 Realm 未声明有效 preview policy，MUST
-共用一个与不存在不可区分的失败，并按 §3.2 同口径固定 timing bucket。current governance Station 不可达是可重试的
-上游失败，MUST NOT 换源。
+**G 在一个权威读取切面按以下顺序求值。** 两阶段均不写成员状态或消耗邀请及链接额度。
+
+1. 先核目标可见性和入口资格。未知 Realm、非现任 G、错来源站或账号、当前 ban、未通过任何适用的 `principal_admission` 硬门、来源无效或意图不获当前规则允许，统一返回 404 not_found，按 §3.2 使用不可区分的外观与固定 timing bucket。不得在来源失效时降级为无邀请请求。
+   - 无邀请只允许 `public`、`knock`、`restricted`、`knock_restricted`。定向邀请须 live 且完整绑定本人。链接须核本人预览证明和当前有效、未撤销、未耗尽的定义；预检链接接受还要核该完整账号未在此链接用过额度。
+   - 有意图时，`member_join` 只允许 public 或 restricted，`knock` 只允许 knock 或 knock_restricted。两类接受均要求非 closed、对应入口开放且创建者当前仍有相应邀请权限。
+2. 仅第一阶段通过且携带意图时，核当前成员前态与主动退出冷却期。未写入过按 leave 计。敲门、直接加入均要求 leave。两类接受在 knock_restricted 下要求当前仍有已接纳的本人 knock，其余允许接受的规则要求 leave。前态不符或冷却未结束均返回 409 failed_precondition，包括已加入、重复敲门或所需敲门已被拒绝或撤回。
+3. 通过后返回 `peer_preview_response_body`（`request_id`、`preview`）。最小 `public_preview` 包含 `realm_id`、`join_rule`、`history_access`、`governance_generation`、`mls_activated`（同切面主作用域是否已有已接纳 Genesis）。无展示策略或 `preview_kind` 为 none 时仅返回最小字段。可选 display_name 须另核策略和受众。不得返回 authority bundle、候选列表、来源事件、陈旧或分歧标记、成员记录、历史、策略原文、隐藏关系或明文。
 
 自己的 Station 返回 closed `self_preview_response_body`：逐字回显 `request_id`，给出本 Station 以自己 nonce 验证过的
 `authority_bundle` 与 governance Station 披露的 `preview`。客户端 MUST 核对 `authority_bundle.realm_id` 与
 `preview.realm_id` 都等于请求的 `target.realm_id` 后才展示；MUST NOT 直连来源 Station、MUST NOT 选择转发候选，
-也 MUST NOT 把预览当作 membership 或加入承诺。预览成功不产生任何加入副作用；`ak.self.realm_join.command.prepare.v1` 仅返回 `request_id` 与本 Station 核验后的 `authority_bundle`（不预留位置、不签发资格、不代写 Event 草稿）。对已持有全部签前材料且无需额外入群预约的普通路径，若本人站 H 可从现有受信来源恢复候选，可随提交按原披露门合并发现步骤；对需要签前预约、目标签名与回执的加密入群路径（[`device-lifecycle.md`](../crypto-media/device-lifecycle.md)），在各分支证明材料可得前保留 `prepare`。正式加入 Event 经 self Event submit
+也 MUST NOT 把预览当作 membership 或加入承诺。prepare 成功只返回 `request_id`、`authority_bundle` 与 `mls_activated`。仅当同账号、同目标、同治理任期的有效 self preview 足以确定全部签前条件且确认语义未变时可跳过 prepare，例如首次直接加入、首次敲门或非 knock_restricted 下首次接受邀请。若须确认 knock_restricted 下的敲门仍然有效，应调用 prepare。即使 MLS 已激活，敲门也不触发入群恢复门。仅 self/events 的 member join、knock、定向接受与链接接受可附 authority_locator_hints；H 只用它寻址，转发与复制前必须剥离。
+
+普通已激活 MLS 的直接入群先过[恢复前置门](../identity/key-management.md)，本人一次确认，先签完整成员 Event 再签绑定原件摘要及当前端点的单次 mls_join_keypackage_grant，一并提交。knock 不得带许可。误带格式合法的许可时，传输层仍能解析以便执行下述准入判定，绝不分配领包槽。H 耐久绑定原件与幂等身份，跨站转发保留 `event_submission.mls_join_keypackage_grant`。获胜复制仅给本人归属站另携 `join_grant`。无论是否预检，G 在最终流写锁内先重核可见性、来源凭据、成员前态、自动 gate、授权与额度，再核当前加密状态及许可，之后才可对缺许可返回 409 failed_precondition / mls_join_grant_required，对未激活或敲门误带许可返回 mls_join_grant_not_applicable，均零写、零扣额。明升密后须重过恢复门、显式确认并另签。有效许可与 J、使用索引及复制意图同交。正式加入 Event 经 self Event submit
 按 [`authority-commit-log.md` §4](./authority-commit-log.md) 同步取得治理结果；结果不确定时以相同 Event bytes 精确重试，
 协议不另设加入申请状态读取面。
 邀请本身不保证存在名称或头像；`display_name` 等只是策略许可后的展示信息。

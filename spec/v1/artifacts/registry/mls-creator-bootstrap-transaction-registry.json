@@ -102,7 +102,7 @@
       "transition_id": "genesis_staged_to_ready",
       "from_state": "genesis_staged",
       "to_state": "ready",
-      "commit_boundary": "Authenticate the winning Commit. For ordinary Realm bootstrap, verify every founding Commit against authenticated home Station method history covering both signing and commit times and the known resolution commitment before installing verified state. Make the monotonic checkpoint recoverable before settling the queue and publishing ready.",
+      "commit_boundary": "Authenticate the winning Commit. For Direct founding, verify all five linked source Commits and the staged single-leaf Genesis before installation. Persist authenticated winner evidence before isolating and erasing any losing private candidate. For ordinary Realm bootstrap, verify every founding Commit against authenticated home Station method history covering both signing and commit times and the known resolution commitment before installing verified state. Make the monotonic checkpoint recoverable before settling the queue and publishing ready.",
       "crash_before_commit": "Retain genesis_staged and keep sending blocked during temporary resolution failure. With a durable ordinary Realm acceptance, resume resolution and verification from the saved commits and frozen request. Never resubmit, regenerate the salt or reread Realm state. Only replay exact authorized bytes and key when the result is unknown.",
       "crash_after_commit": "Keep the verified checkpoint or a newer one. Enforce current send gate."
     },

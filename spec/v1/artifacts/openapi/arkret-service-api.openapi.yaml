@@ -8452,7 +8452,8 @@ paths:
         terminal response preserves the original proof and carries an independent fresh current-governor delivery
         attestation after actual native proof and fence retention or import. A pending observation is immutable
         for the original request and challenge; subsequent observation uses a fresh challenge. No membership, roots,
-        private PCR coordinates or generic history access is granted.
+        private PCR coordinates or generic history access is granted. Only final confirmation may install fences.
+        Stage oversized censuses in isolation and omit arrays when polling a committed intent.
       parameters: []
       requestBody:
         required: true
@@ -8462,7 +8463,7 @@ paths:
               $ref: '#/components/schemas/RecoveryScopeCleanupSource'
       responses:
         '200':
-          description: Pending obligation or a complete private retirement result.
+          description: Isolated page receipt, pending obligation or complete private retirement result.
           content:
             application/json:
               schema:
@@ -8474,7 +8475,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Conflicting nonce intent or ineligible state (duplicate_conflict or failed_precondition).
+          description: Conflicting intent, commitment or page (duplicate_conflict), or failed_precondition including
+            reason census_page_missing before first acceptance.
           content:
             application/problem+json:
               schema:
@@ -8509,7 +8511,8 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '413':
-          description: Possible registered errors include payload_too_large.
+          description: Possible registered errors include payload_too_large (census_staging_capacity_exceeded),
+            payload_too_large.
           content:
             application/problem+json:
               schema:
@@ -9075,7 +9078,7 @@ paths:
               $ref: '#/components/schemas/RealmJoinPeerPreviewRequestBody'
       responses:
         '200':
-          description: Preview members the effective preview policy permits for the requester's audience; no authority
+          description: Same-cut intake fields including mls_activated and any permitted display fields. No authority
             bundle.
           content:
             application/json:
@@ -9108,7 +9111,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '409':
-          description: Possible registered errors include failed_precondition (conflict).
+          description: Possible registered errors include failed_precondition (conflict), failed_precondition.
           content:
             application/problem+json:
               schema:
@@ -14873,19 +14876,13 @@ paths:
       - SessionGrantAuth: []
         DpopProof: []
       summary: Resolve the pair's single stable 1:1 DM coordinates.
-      description: 'Query-only. This endpoint never creates: a Direct Conversation Realm is
-
-        created solely by the founder derived from the pair''s root Contact round
-
-        (the responder) through the direct_conversation_genesis admission variant of
-
-        ak.realm.create. Outcomes are evaluated in a fixed order and expose
+      description: 'Query-only. Either eligible Contact participant may submit a five-Event founding unit at G_0.
+        Only the controller may found with its own Agent. Outcomes are evaluated in a fixed order and expose
 
         creation_required, creation_blocked, awaiting_founder, provisional,
 
-        found, suspended or temporarily_unavailable. Waiting never grants create
-
-        authority to the non-founder; there is no timeout fallback or takeover.
+        found, suspended or temporarily_unavailable. Waiting never transfers authority; there is no timeout fallback
+        or takeover.
 
         Existing coordinates are never hidden by presence, session, KeyPackage
 
@@ -15096,7 +15093,7 @@ paths:
       operationId: ak.self.events.command.submit.v1
       summary: Submit one closed self Event or registered atomic-unit branch to current governance
       description: Ordinary Event and MLS submissions keep their single-submit semantics. Direct Conversation founding
-        is an ordered four-Event all-or-nothing unit. The Account Station reports committed only after receiving
+        is an ordered five-Event all-or-nothing unit. The Account Station reports committed only after receiving
         the authority-signed StreamCommit(s). The Human PCR recovery-policy branch requires an exact one-time Account
         Authority approval and returns the original signed StreamCommit.
       parameters:
@@ -15151,9 +15148,10 @@ paths:
             endpoint_revoked_or_fenced (device_generation_fenced), endpoint_revoked_or_fenced (device_revoked),
             failed_precondition (did_method_successor_invalid), failed_precondition (discussion_track_disabled),
             duplicate_conflict, endpoint_revoked_or_fenced (endpoint_authorization_invalid), endpoint_revoked_or_fenced
-            (endpoint_delegation_parent_revoked), cas_conflict (epoch_mismatch), failed_precondition, cas_conflict
-            (policy_revision_rollback), failed_precondition (quarantine), failed_precondition (realm_frozen), failed_precondition
-            (recovery_policy_equivocation), failed_precondition (track_disabled).
+            (endpoint_delegation_parent_revoked), cas_conflict (epoch_mismatch), failed_precondition, failed_precondition
+            (mls_join_grant_not_applicable), failed_precondition (mls_join_grant_required), cas_conflict (policy_revision_rollback),
+            failed_precondition (quarantine), failed_precondition (realm_frozen), failed_precondition (recovery_policy_equivocation),
+            failed_precondition (track_disabled).
           content:
             application/problem+json:
               schema:
@@ -18201,8 +18199,8 @@ paths:
               $ref: '#/components/schemas/RealmJoinPrepareRequestBody'
       responses:
         '200':
-          description: Echoed request_id and the Station-verified current RealmAuthorityBundle; does not reserve
-            a slot, issue eligibility, or return a server-authored Event draft.
+          description: Echoed request_id, verified authority_bundle and mls_activated. No reservation, eligibility
+            grant or Event draft.
           content:
             application/json:
               schema:

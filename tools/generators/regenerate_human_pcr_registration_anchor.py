@@ -566,6 +566,7 @@ def main() -> int:
     }
 
     session_request = genesis["initial_session_request"]
+    session_request["value"]["audience_id"] = genesis["initial_recovery_policy"]["account_id"]["station_id"]
     session_request["canonical_json"] = canonical(session_request["value"])
     session_request["digest"] = sha256_token(
         session_request["canonical_json"].encode("utf-8")
@@ -602,7 +603,7 @@ def main() -> int:
         "identity_creation_lease_id": "genesis-lease-fence-0001",
         "lease_fence": 1,
         "dpop_jkt": session_request["rfc7638_jkt"],
-        "audience_id": ACCOUNT_AUTHORITY_ID,
+        "audience_id": session_request["value"]["audience_id"],
         "origin": "https://account.example",
         "trust_domain": TRUST_DOMAIN,
         "verification_key_multibase": derived["root_control_key_multibase"],
@@ -668,13 +669,7 @@ def main() -> int:
 
     device_method = f"{DID}#ak:device:019a0000-0000-7000-8000-000000000001"
     genesis["founding_event_proof_binding"] = {
-        "note": (
-            "The two Events of one genesis unit resolve their signing keys from different "
-            "material: the create Event from the frozen registration anchor, the authorize "
-            "Event from the root-signed descriptor and the unit-local candidate overlay. "
-            "Collapsing both onto one device verification method is what left the "
-            "registration_anchor admission branch with no constructible instance."
-        ),
+        "note": "Resolve create through the frozen registration anchor. Resolve authorize, the initial policy signature and policy Event through the descriptor and unit-local candidate overlay.",
         "create_event": {
             "admission": "registration_anchor",
             "verification_method": derived["root_verification_method"],
@@ -701,6 +696,10 @@ def main() -> int:
                 "any fragment other than the complete device_id",
                 "the registration anchor root controller method",
             ],
+        },
+        "policy_event": {
+            "verification_method": device_method,
+            "policy_signature_method": genesis["initial_recovery_policy"]["signature_proof"]["verification_method"],
         },
     }
 

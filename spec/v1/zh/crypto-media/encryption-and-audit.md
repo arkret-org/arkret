@@ -15,7 +15,7 @@ sidebar:
 客户端安装前按对应 committed_at 核对每条用户叶的 endpoint_auth_bundle、世代连续性、端点身份和证书窗口（按 [设备生命周期](./device-lifecycle.md) 在 committed_at 区分签发即生效与排期，严格早于 expires_at），逐字匹配 RFC 9420 GroupInfo 所认证的 RatchetTree 叶签名钥与 0xF1C2。Add 还须核对 proposal_wire_base64url 中的原叶，在 claim_attestation.claimed_at 核对领取时 KeyPackage 有效性和历史签名（按角色由持有 claim_issuer_resolution 的站验证原生历史，普通客户端使用经核实的历史公钥），并按 `ak.time_tolerance.mls_claim_replay.v1` 核对领取时刻相对原提交时间的未来上界及严格截止。缺少接纳时点、超出允许窗口、替换摘要或任一项核验失败均保持 pending，禁止安装。历史有效但读取时已过期的叶按原时点核验，严禁替换为 manifest.issued_at 或墙钟。发放新秘密须另验当前活性。
 
 
-同层强制携带 `effective_scope` 的名册读取、组材料读取、名册清单、入群预约、叶分配与接收端耐久回执，必须从该精确作用域按登记算法导出组标识，不得再传 `mls_group_id`。接收方始终校验 MLS 原始字节内的组标识与导出结果相同，且与创世锚、纪元、服务授权一致。签名覆盖实际紧凑对象，不注入多余的组标识。仅含预期范围的独立领取证明保留原始组标识。
+同层强制携带 `effective_scope` 的名册读取、组材料读取、名册清单、入群许可、叶分配与接收端耐久回执，必须从该精确作用域按登记算法导出组标识，不得再传 `mls_group_id`。接收方始终校验 MLS 原始字节内的组标识与导出结果相同，且与创世锚、纪元、服务授权一致。签名覆盖实际紧凑对象，不注入多余的组标识。仅含预期范围的独立领取证明保留原始组标识。
 
 ## 0. 规范语言
 
@@ -86,7 +86,7 @@ C 转发完整原序票数组，在签 producer evidence 前将其纳入 `forwar
 grant／治理上下文、审批人资格、票龄与唯一审批人阈值逐项验证。
 Direct 仍先执行专用资格门；携带通用票不能授权 Direct 写入。原生 recovery 提交禁止此字段。
 
-**精确定位获胜原件。** 收件端以 `MlsWelcomeDelivery.commit_event_id` 调用 `ak.self.committed_event.resource.get.v1`，归属站按 EventId 唯一索引定位，核验当前端点及历史可见范围。Full 候选须为同作用域获胜 `ak.mls.commit`。按候选的 stream_ref 和 stream_position + 1 作一次 limit=1 的 before_position 精确回读，验证原件、Commit 身份、生产者签名和当前会话。按 `keypackage_claim_id` 调用 `ak.self.keys.keypackage_claim.read.resolve.v1` 校验本端领取原件。缺失、不可见或不匹配不得安装。定位请求数与后续聊天长度无关。已验且绑定同一创世或名册切面的材料可复用，缺失页继续按名册分页规则核验。
+**精确定位获胜原件。** Welcome 以 commit_event_id 调用 ak.self.committed_event.resource.get.v1，显式 include_payload=true 与 include_authority_signatures=true。H 在同一切面核对 EventId 与 (stream_ref, stream_position) 双索引的原件及 Commit 完全一致，同时满足 get、scan 披露门与 readable_floor 才可返回带治理站原签的 Full。单取不返回 truncated、不推进历史游标。缺首次下界、连续性证据、Genesis 或必要名册仍须扫描补齐。精确扫描最大位置 9007199254740991 时使用 before_position=null、limit=1 并断言位置相等，禁止加一。须验证同作用域获胜 Add、原签与端点，缺签、Withheld、错流或错端点停止安装，同位有效异文保全证据、冻结告警。按 keypackage_claim_id 调用 ak.self.keys.keypackage_claim.read.resolve.v1，H 释放原件前重核当前可见性。设备安装并原子保存可重放 consume 意图前再核撤权、代次与会话；ACK 仅销队列，独立恢复。
 
 每条 delivery 至少包含 `welcome_id`、`effective_scope`、`commit_event_id`、
 recipient actor 与 endpoint、`keypackage_claim_id`、canonical ciphertext 和 producer proof。客户端在首次网络
@@ -130,8 +130,7 @@ destination，它在保存该 item 的同一 replica 事务内，按
 [`device-lifecycle.md` §9.2.3](./device-lifecycle.md) 及 §9.2.5 以签名 committed_at 判首次接纳期限，以本地 ledger 复核每条 delivery 的
 claim、destination receipt、`target_membership_commit_id`（存在时）与当前端点授权，并把通过复核的 Welcome 写入各自 recipient endpoint 的本地 queue、在本地 claim ledger 记录写入同一 Welcome 绑定；Commit replica 与这些
 Welcome 同时 durable，不存在只见 Commit、有效 Welcome 仍待另行投递的窗口。原签或 claim 绑定不能通过复制准入复核的 delivery 永不入队、只进受限 audit。对已有可验证历史绑定且已证明其成员世代或确切端点授权终止的 Welcome，按 federation §4.1.1 保存终态去重依据。复制准入已通过而当前输出门缺本地证明时按 client-sync §10.0 暂缓。这些处理均不阻止 Commit replica 保存，也不影响已原子冻结在治理 Station 的历史名册完整性。
-Commit replica 已由 `ak.peer.committed_event.read.scan.v1` 或先前尝试保存时，同一 item 的重放仍在一个事务内补写
-尚未记录的合法 Welcome 并返回 `duplicate`，原已确认或已失效记录不得复活。复制写入的 Welcome 与本地 Welcome 共用队列和显式确认规则；queued／deferred 项计入该
+首次收到该复制项前若 bootstrap 或 scan 已安装相同原件，同事务补齐尚未入队的有效 Welcome 并记 `duplicate`。保留期内该项重放按[联邦 §4.1.1](../sync/federation.md)恢复首次成功终局，首次 `stored` 保持不变。已确认或永久失效的 Welcome 不得复活。复制写入的 Welcome 与本地 Welcome 共用队列和显式确认规则；queued／deferred 项计入该
 endpoint 的容量但不因容量被拒绝：[`../sync/client-sync.md` §10.1](../sync/client-sync.md) 的容量前置限制属于首次接纳
 边界，而跨站 Welcome 的数量已由成员站自己的 claim 发放（单次使用、限速）约束。
 
@@ -697,8 +696,12 @@ origin 与 outgoing intent 耐久冻结 exact 物料，终局未知仅重放原�
 1. 对任意占用叶作提交者、任意其他单叶作目标，预留一笔内联纯排除。结构覆盖不授予管理权，不轮询活性。只有一叶时此向量为零。清理目标数记为 N。以删除前完整树槽数 S 和占用数 L 计算 d = ceil(log2(S))。沿任意提交路径每层兄弟子树的 resolution 不超过该子树原占用数，含 unmerged leaves。删除只减占用，各层兄弟集合不交，故密文总数取 L−1，路径节点数取 d，包括删除后可能重新展开的路径。不得采用最短路径或挑选在线叶。
 2. 活跃套件 0x0001 的每条 HPKE 密文按 (4+32)+(4+32+16) = 88 字节，每层公钥和向量前缀按 40 字节。每条内联 Remove 按 7 字节（类型 1、提案类型 2、叶索引 4）。令 C 为 RFC 9420 完整 Member 公共握手的剩余骨架长度上界，含唯一 GroupContextExtensions、提交叶、路径和提案列表前缀，不含上述 N 个 Remove 和路径节点。每个可变向量前缀一律取 4，固定字段取原宽。承继扩展保留原字节，刷新绑定时计数器取最大编码宽度，引用按登记 suite 全宽，作用域与端点按实际完整编码。提交叶按已验叶保持身份、能力与扩展，换用等宽钥及签名，改为 commit 来源并计满 parent_hash。取所有候选提交者中最大骨架。握手界 M = C + 7N + 40d + 88(L−1)。
 3. 树界 T 取当前完整树编码长度加 4（外层前缀增长）、最大完整新提交叶长度加 2（可选和节点类型）及 78d（每个新父节点含两个标签、两个 32 字节向量、空 unmerged 列表及各自最长前缀）。不扣除被清空节点。GroupInfo 界 I 按完整刷新骨架重算，沿用第 2 项长度规则，external_pub 与签名全宽，若须内嵌树则另加 T，不省略外部独立树。
-4. E 为原签 Event 的 JCS 长度，仅置空 commit_base64url 的字符串内容。R 为每条合法 self、peer 必需外层的 JCS 长度，扣去一次 Event 值及两份材料的字符串内容，保留引号。分别取所有适用主体与路由最大值。固定身份取实际转义长度，时间、序号、签名、摘要按登记最大宽度，未来必需证明逐项按对应 Schema 的最大基数和最大宽度计算（自由 JSON 字符串每个 Unicode 标量最多 6 字节），闭合分支取最大合法形态。无独立上界的外部证明不得用样本或当前短值代替。可省略的非必需成员不计入最小清理计划。最终 V = E + B(M)，J = R + V + B(I) + B(T)。按 V、I、T 及各路由 J 分别比对 Event、独立材料和 JSON 限额。预留采用无压缩 JCS 发送，J 还须满足 HTTP content 限额；实际传输另查实际字节。
+4. E 为原签 Event 的 JCS 长度，仅置空 commit_base64url 的字符串内容。本地 R_self 取最小合法直提外层的最大 JCS 长度，扣去一次 Event 值及两份材料的字符串内容，保留引号。固定身份取实际转义长度，时间、序号、签名、摘要按登记最大宽度。每条可用的跨站纯排除路线统一取 R_peer = R_max = 2,097,152 字节，见下文，已计入的证明不重复计费。不轮询 H 私有 PCR，不以入群时样本、缓存命中或当前短值降低预留。可省略的非必需成员不计入最小清理计划。最终 V = E + B(M)，J = R + V + B(I) + B(T)。按 V、I、T 及各路由 J 分别比对 Event、独立材料和 JSON 限额。预留采用无压缩 JCS 发送，J 还须满足 HTTP content 限额；实际传输另查实际字节。
 5. Genesis、普通 Commit 和恢复 External Commit 均算提交后向量。净增占用、扩大树槽或任一分量变大时，所有分量均须合格。复用空槽或同笔合法替换不豁免。获准且仅执行必要纯减权时只验当前实际硬限，其余未增长者仍核已知必需清理。恢复后有旧叶时，另限提交者为 replacement，N 取下一笔必须同时清除的完整旧叶集合大小，重算并要求全部合格。无旧叶则不虚构清理。不得为容量强造同笔 Remove、拆分原子清理或放行中间状态业务。仅预留或必需后继不足时返回 `failed_precondition`。该保证只及该切面的一步清理，不保证在线、未来加入或任意批量撤权。
+
+**跨站纯排除外层（normative）。** 对最小合法 `authority_forward` 以完整 `peer_submit_request_body` 的 JCS 字节数减去 `mls_submission.commit_event` 和顶层 `mls_group_state_material` 两个完整值的 JCS 字节数求 R_actual。R_actual MUST 不超过 R_max。计算 J 时还须覆盖材料对象的键、引号及标点，故下列 512 字节包装预算也计入该空字符串骨架、会话锚点、空 `welcomes`、解析表方括号和全部外层格式。按[转发边界](../sync/federation.md)计入一份未缓存端点束字典（含方括号至多 262,146 字节）。Human 路线共至多 1,376,256 + 65,536 + 262,146 + 512 = 1,704,450 字节。合格 Owned Agent 路线（含满足专属资格的 Direct）共至多 1,802,240 + 262,146 + 512 = 2,064,898 字节。两者均含上述骨架且小于 R_max。
+
+例如 V = 32,768 时，B(I) + B(T) 可用 6,258,688 字节，I + T 至多 4,694,016 字节，仍须分别向上取整并检查独立硬限。预留不足不得阻止当前证据合规、完整请求实际不超过 8,388,608 字节且通过其余检查的纯减权。若某 H 后续超限，其他合格现役叶仍可清理。若唯一剩余合法叶证明超限，仅暂停受阻加密范围的新应用密文，直至取得合规证明或恢复并完成清理。不得误踢仍获授权的成员、回退明文或提前解除屏障（AK-INV-003、AK-INV-004）。
 
 **MLS 准入的其它拒绝（normative）**：Genesis roster 不是恰好创建者一个 leaf、Commit 的 Welcome 与其新增 leaf 不
 一一对应、治理方负责核验的本地 claim 已不再 live、Welcome recipient 不是该 scope 的 current joined 成员、

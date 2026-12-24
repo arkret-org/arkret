@@ -128,7 +128,8 @@
         "realm_id",
         "join_rule",
         "history_access",
-        "governance_generation"
+        "governance_generation",
+        "mls_activated"
       ],
       "properties": {
         "realm_id": {
@@ -147,6 +148,10 @@
         "display_name": {
           "type": "string",
           "maxLength": 256
+        },
+        "mls_activated": {
+          "type": "boolean",
+          "description": "Accepted main-scope MLS Genesis at the same governance cut as the answer."
         }
       },
       "additionalProperties": false
@@ -168,7 +173,28 @@
           "$ref": "./realm-invite-link.schema.json#/$defs/proof"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "target": {
+            "required": [
+              "realm_invite_link_id"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "link_proof"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "link_proof"
+          ]
+        }
+      }
     },
     "self_preview_response_body": {
       "type": "object",
@@ -217,6 +243,10 @@
         },
         "link_proof": {
           "$ref": "./realm-invite-link.schema.json#/$defs/proof"
+        },
+        "intent": {
+          "$ref": "#/$defs/join_intent",
+          "description": "Forward the original prepare intent. Omit for ordinary preview. Acceptance IDs must equal the source ID byte for byte."
         }
       },
       "additionalProperties": false,
@@ -225,7 +255,91 @@
           "invite_id",
           "realm_invite_link_id"
         ]
-      }
+      },
+      "dependentRequired": {
+        "realm_invite_link_id": [
+          "link_proof"
+        ],
+        "link_proof": [
+          "realm_invite_link_id"
+        ]
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "intent"
+            ],
+            "properties": {
+              "intent": {
+                "properties": {
+                  "kind": {
+                    "const": "invite_accept"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "invite_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "intent"
+            ],
+            "properties": {
+              "intent": {
+                "properties": {
+                  "kind": {
+                    "const": "invite_link_accept"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "realm_invite_link_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "intent"
+            ],
+            "properties": {
+              "intent": {
+                "properties": {
+                  "kind": {
+                    "const": "member_join"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "invite_id"
+                  ]
+                },
+                {
+                  "required": [
+                    "realm_invite_link_id"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
     },
     "peer_preview_response_body": {
       "type": "object",
@@ -261,15 +375,129 @@
         },
         "intent": {
           "$ref": "#/$defs/join_intent"
+        },
+        "link_proof": {
+          "$ref": "./realm-invite-link.schema.json#/$defs/proof"
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "target": {
+            "required": [
+              "realm_invite_link_id"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "link_proof"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "link_proof"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "intent"
+            ],
+            "properties": {
+              "intent": {
+                "properties": {
+                  "kind": {
+                    "const": "invite_accept"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "target": {
+                "required": [
+                  "invite_id"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "intent"
+            ],
+            "properties": {
+              "intent": {
+                "properties": {
+                  "kind": {
+                    "const": "invite_link_accept"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "target": {
+                "required": [
+                  "realm_invite_link_id"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "intent"
+            ],
+            "properties": {
+              "intent": {
+                "properties": {
+                  "kind": {
+                    "const": "member_join"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "target": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "invite_id"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "realm_invite_link_id"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "Knock accepts any one of the three sources. Member join uses no invitation. Acceptance requires the matching source and byte-identical invitation or link ID. Link sources require a preview-purpose proof."
     },
     "self_prepare_response_body": {
       "type": "object",
       "required": [
         "request_id",
-        "authority_bundle"
+        "authority_bundle",
+        "mls_activated"
       ],
       "properties": {
         "request_id": {
@@ -277,6 +505,10 @@
         },
         "authority_bundle": {
           "$ref": "./realm-authority-bundle.schema.json"
+        },
+        "mls_activated": {
+          "type": "boolean",
+          "description": "Accepted main-scope MLS Genesis at the same governance cut as the answer."
         }
       },
       "additionalProperties": false,

@@ -29,13 +29,17 @@ see_also:
 | 单 header value / aggregate | 8 KiB / 32 KiB | 专用字段可更小。 |
 | path + query | 8 KiB | 大 selector 使用注册的 POST body。 |
 | Event `semantic_refs[]` | 128 | typed business refs；不存在 predecessor/actor-chain refs。 |
-| 一次 authority submit | 1 Event | v1 不定义通用 Event batch原子提交。 |
+| 一次 authority submit | 普通分支 1 Event 或一笔 `MlsCommitSubmission` | 仅下列封闭单元可多事件提交。 |
 | stream scan page | 1,000 Commits | 一次仅一个 `stream_ref`。 |
-| authority generation | unsigned 64-bit | 严格单调；不能回滚。 |
-| stream position | unsigned 64-bit | 每条 Realm/Sidecar stream各自从 0 连续递增。 |
+| `governance_generation` | 十进制字符串 uint64，0 至 2^64−1 | 严格单调，不能回滚。 |
+| `stream_position` | JSON 安全整数 0 至 2^53−1（9,007,199,254,740,991） | 每条 Realm/Sidecar stream 各自从 0 连续递增。 |
 | canonical JSON/CBOR嵌套深度 | 64 | 超限 `structure_depth_exceeded`。 |
 | deterministic CBOR单 map/array项数 | 65,536 | 解码器在分配前检查。 |
 | Cursor 解码体 | 4 KiB（4,096 字节，含等号） | 计入完整 canonical JSON 的 UTF-8 字节，包括服务私有字段。前缀与 base64url 编码开销另计；各 transport 仍执行自身更小的上限。 |
+
+`ak.self.events.command.submit.v1` 与 `ak.peer.events.command.submit.v1` 的多事件准入仅按 `atomic_unit_registry` 各自登记路线和完整槽位校验，包括普通建群 4 至 7 笔、私聊创世 5 笔和通话创始入册建组 2 笔。复制不创建新权威提交。专用原子命令各按自身封闭合同执行，个人 Sidecar `ak.self.sidecar.command.ensure.v1` 建立时 3 笔、PCR 注册 `ak.gate.account.command.register.v1` 创世 3 笔、身份恢复 `ak.self.security_transaction.command.create.v1` 恢复单元 2 笔。不得接受任意 Event 批量。每条 Event 独立限 1,048,576 字节，整请求限 8,388,608 字节。
+
+所有权威事务写入连续 k 笔 StreamCommit（k ≥ 1）前，MUST 在同一事务中按目标流待分配首位 p 先核 `0 <= p <= 9007199254740991`，再以受检整数核 `k - 1 <= 9007199254740991 - p`。已耗尽或尾位越界时整单元零写入拒绝，不得回绕、拆分或截断。
 
 ### 2.1 三层大小边界（normative）
 
@@ -249,7 +253,7 @@ Authority commit 预算如下：
 
 每笔候选提交在同一可串行化边界校验全部受影响行、固定槽和首包。常规行的 JCS 字节数不超过 1,048,576，call_roster 和 call_moderation 分别不超过 4,190,000。新 join 写后名册最多 1,000 腿且不超过 4,100,000 字节。新 join、新增 ban、stop_track 后治理行不得超过 350,000 字节。同一在册腿首次 kick 后到下次新 join 前不得重复增容。每腿净增上界 3,823 字节，另留 4,500 字节给行公共字段，合计 4,177,500 字节。超过行门返回 409 failed_precondition，reason_code 为 state_entry_limit_exceeded，零写入。
 
-pin 和 message_reactions 每行最多 4,096 个活跃条目，先到行字节上限即停止新增，允许移除。每个私人 (realm_id, strand_id) 的 sidecar_exchange_controls 最多 4,096 个独立 dot，仍须满足单行上限，原件留在私有审计流。actor_profile_realm_override 仅保留六条允许路径各自最后一次赋值或移除所依赖的完整原件，按 dot 去重后至多六件，依接受顺序重放。已被逐路径覆盖的个人资料断言、同成员同段被显式替换的身份断言与已匹配解除的审核断言仅按已提交检查点折叠，保留审计原件和现行修订。已安装水位及以前的旧输入仅作幂等核验，禁止并集回灌。迟到的引用按原件核验，重放后的 CAS、继续写入结果与披露范围须一致。
+pin 和 message_reactions 每行最多 4,096 个活跃条目，先到行字节上限即停止新增，允许移除。私人 sidecar_exchange_controls 按 (realm_id, strand_id, control_event_id) 每个已接纳控制事件独立成行，无每 Strand 累计条数上限。每行 JCS 至多 1,048,576 B，按新增整行 JCS 字节计入私人 Realm 总 W，超限整笔零写入。原件留在私有审计流。actor_profile_realm_override 仅保留六条允许路径各自最后一次赋值或移除所依赖的完整原件，按 dot 去重后至多六件，依接受顺序重放。已被逐路径覆盖的个人资料断言、同成员同段被显式替换的身份断言与已匹配解除的审核断言仅按已提交检查点折叠，保留审计原件和现行修订。已安装水位及以前的旧输入仅作幂等核验，禁止并集回灌。迟到的引用按原件核验，重放后的 CAS、继续写入结果与披露范围须一致。
 
 令 L = 4,194,303。W 按完整存储范围计，私人 Sidecar 单流独立计，排除 message_revision。普通行权重为 JCS 字节数加一。普通协作 Realm 创世即计入两个制动槽 realm_lifecycle、realm_tombstone 各 1,048,577，不重复计实占。私人 Sidecar 不计禁止写入的三个制动槽。两类 Realm 各自的非终态通话最多 16 场，每场从创建起以 9,428,579 代替 roster、moderation、state 三槽实占。首次终态原子改计留存实重，重放不重复释放。按所有变更行汇总差额，禁止并发复用旧余额。恢复时按同一切面重算。
 
@@ -279,9 +283,14 @@ Account baseline 分页不能替代同切面的 Realm 清单和全部页。恢�
 | 项 | 上限 | 规则 |
 | --- | ---: | --- |
 | KeyPackage claim batch | 100 | 每个 claim一次消费。 |
+| MLS 内容恢复单份清单暂存上限 M_single | 至少 67,108,864 B（64 MiB） | 两数组完整 JCS 总字节。每个 (effective_scope, genesis_event_id) 的有限池 M_pool ≥ M_single，至少保证一个已准入活跃租约独占完整 M_single。 |
+| 恢复清单暂存单步租期 T_lease | 至少 900 秒 | 仅新连续页推进时滑动续期，旧页重放不延长。单页 ≤ 4,096 项且完整请求 ≤ 8,388,608 B。结构性超限与瞬时竞争按[内容历史 §10.1](../crypto-media/content-history.md)分别返回 413 与 429。 |
 | MLS Welcome deliveries / submission | 1,000 | 与 `ak.mls.commit`原子全成或全败。 |
 | Welcome ciphertext | 1 MiB | 每 recipient独立测量。 |
 | MLS public tree material | 每项解码后 4 MiB | GroupInfo 与 ratchet_tree 随提交内联；编码后的完整 canonical 请求仍限 8 MiB，不得经 Blob 旁路。 |
+| 跨站 MLS 纯排除外层预留 | 2,097,152 字节 | [加密与审计 §5.1.2](../crypto-media/encryption-and-audit.md) 的 Human 与 Owned Agent 路线共用。 |
+| 流式 AEAD 附件段长 | `1,024 <= segment_bytes <= 8,388,608` 字节 | 令 B 为段长，P 为已认证明文 `size_bytes`。 |
+| 流式 AEAD 派生段数 | `N = max(1, ceil(P / B)) <= 1,048,576`（2^20） | 下载或密钥派生前以受检整数商余数计算并拒绝越界，不得在线上信封携带 `segment_count`。通话录制与转写沿用专用密文长度反解规则。 |
 | epoch gap 恢复 | 32 | 更大 gap 使用 snapshot/public-state 与已持有的本地 MLS state；服务器不交付 epoch secret。 |
 | active push routes / device | 16 | Account-private delivery限制。 |
 

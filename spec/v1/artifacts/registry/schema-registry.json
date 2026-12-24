@@ -1285,14 +1285,14 @@
       "file": "schemas/realm-join-intake.schema.json",
       "fragment": "#/$defs/peer_preview_request_body",
       "status": "active",
-      "description": "Authenticated service-to-service pre-join preview read against the exact inviter Station of one directed invite."
+      "description": "Authenticated preview from the current governance Station for the requesting account, with a directed invite, a link and its preview proof, or a permitted non-invited request."
     },
     {
       "schema_id": "ak.schema.realm_join_peer_preview_response_body.v1",
       "file": "schemas/realm-join-intake.schema.json",
       "fragment": "#/$defs/peer_preview_response_body",
       "status": "active",
-      "description": "Policy-permitted pre-join disclosure for exactly one invite and invitee, without Directory result provenance or join routing hints."
+      "description": "Required pre-join fields including mls_activated and any audience-permitted display fields, without Directory provenance or routing hints."
     },
     {
       "schema_id": "ak.schema.realm_join_prepare_request.v1",
@@ -1306,7 +1306,7 @@
       "file": "schemas/realm-join-intake.schema.json",
       "fragment": "#/$defs/self_prepare_response_body",
       "status": "active",
-      "description": "Own-Station validated join preparation: verified governance facts plus the exact Event kind, canonical payload and preconditions to sign. It is not admission and not membership."
+      "description": "Echoed request_id, verified authority_bundle and mls_activated for local signing. No admission or membership is granted."
     },
     {
       "schema_id": "ak.schema.realm_join_self_preview_request.v1",
@@ -1953,6 +1953,12 @@
     },
     {
       "host_pointer": "schemas/event-payload.schema.json#/$defs/sidecar_exchange_control_payload/properties/encrypted_payload",
+      "kind": "mls_encrypted_payload",
+      "outer_content_type": "application/json",
+      "inner_plaintext_schema_ref": "schemas/sidecar-exchange-control.schema.json"
+    },
+    {
+      "host_pointer": "schemas/current-state.schema.json#/$defs/current_sidecar_exchange_controls/properties/value",
       "kind": "mls_encrypted_payload",
       "outer_content_type": "application/json",
       "inner_plaintext_schema_ref": "schemas/sidecar-exchange-control.schema.json"

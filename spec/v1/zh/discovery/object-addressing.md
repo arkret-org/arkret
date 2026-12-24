@@ -188,7 +188,7 @@ preview token 只按其签名 claims 与有效 preview policy 提供已登记的
 
 `ak.realm.settings.update` 的 `payload.settings.preview_policy` 以 [Preview Policy Schema](../../artifacts/schemas/event-payload.schema.json#/$defs/realm_settings/properties/preview_policy) 为唯一闭合线格式。必填成员为 `preview_kind`、`audiences`、`fields`；可选成员为 `history`、`token`，其中 `history_stub` 与 `history_snippet` 必须携带 `history`。`preview_kind` 只允许 `none`、`directory_card`、`stripped_state`、`history_stub`、`history_snippet`。发出、验证和投影均 MUST 使用原始签名 Event 的同一字段；旧 `mode` 无论单独还是与 `preview_kind` 同时出现均 MUST 拒绝，不转写原件、不保留别名。
 
-只有当前有效并已接纳的 Realm policy 可提供该受众的预览；只披露 `fields` 明列且在原授权边界内的内容。未声明或无有效 policy MUST fail closed（不披露 history snippet／export；preview link 返回统一 `not_found`）。`none` 不授予预览。公开可发现、可加入、成员历史策略和未启用 MLS 均不得替代有效 policy 或互相推导。
+本节限制展示内容。[入群签前最小字段](../sync/invite-addressing.md)仅在独立披露门通过后返回，不受展示策略缺失或关闭影响。只有当前有效并已接纳的 Realm policy 可提供该受众的可选预览；只披露 `fields` 明列且在原授权边界内的内容。未声明或无有效 policy MUST fail closed（不披露 history snippet／export；preview link 返回统一 `not_found`）。`none` 不授予预览。公开可发现、可加入、成员历史策略和未启用 MLS 均不得替代有效 policy 或互相推导。
 
 历史投影只允许与当前 policy 一致的 `history.range`、`history.content` 和约束，不扩大为完整历史读取。`plaintext_if_unencrypted` 只允许原本未加密且有权披露的内容；既有 [E2EE 明文边界](../governance/history-visibility.md) 不变，不披露 MLS secrets 或授予密钥共享。有效 token 仍受既有签名、受众、目标与生命周期约束，不能绕过 policy 或授予邀请、成员资格、写入权限。
 
@@ -219,7 +219,7 @@ HTTPS 落地链接中，`strand` / `m` / 尤其 `tok` **MUST** 放在 URL **frag
 
 Realm 邀请链接只携 Realm；客户端读取 fragment 后清理地址栏，校验私密 token 的 canonical Realm 与 URL 一致。用户先登录并明确选择完整账号，通过自己的 Station 调用已登记 Realm preview／prepare，再显式签署并提交 ak.realm_invite_link.accept。自己的 Station 验证 nonce-bound RealmAuthorityBundle，通过正常 peer 面转交给当前治理方；用户 bearer 与链接秘密均不转发。
 
-preview 必须遵守 effective preview policy；未知、撤销、到期、耗尽或证明错误使用统一 not_found，不泄露成员、消息、MLS secrets。prepare 只是发现当前权威和提交 stream，既不接受邀请也不承诺稍后一定入组；所有最终准入以接受事务的当前 cut 为准。
+preview 的可选展示字段必须遵守 effective preview policy；未知、撤销、到期、耗尽或证明错误使用统一 not_found，不泄露成员、消息、MLS secrets。prepare 由现任治理站同切面核对意图、披露资格、成员前态与冷却期，不消耗邀请也不承诺入组；所有最终准入以接受事务的当前 cut 为准。
 
 ## 7. 规范性引用
 

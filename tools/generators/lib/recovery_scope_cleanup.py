@@ -15,12 +15,129 @@ from tools.generators.lib.content_history import b64, jcs, unb64
 
 INTENT_FIELDS = {'replacement', 'inventory_digest', 'inventory_entry', 'nonce_base64url'}
 SOURCE_FIELDS = INTENT_FIELDS | {'destination_service_id', 'delivery_challenge_base64url',
-                                 'predecessor_authorization_event_ids', 'superseded_endpoints',
+                                 'census_commitment',
                                  'verification_method', 'attested_at', 'expires_at', 'signature'}
 
 
 def digest(value):
     return 'sha256:' + hashlib.sha256(jcs(value)).hexdigest()
+
+
+def census_commitment(predecessors, endpoints):
+    return {'predecessor_count': len(predecessors), 'predecessor_digest': digest(predecessors),
+            'superseded_count': len(endpoints), 'superseded_digest': digest(endpoints)}
+
+
+def matches_predecessors(source, refs):
+    commitment = source['census_commitment']
+    return (refs == sorted(set(refs)) and len(refs) == commitment['predecessor_count']
+            and digest(refs) == commitment['predecessor_digest'])
+
+
+ARRAYS = ('predecessor_authorization_event_ids', 'superseded_endpoints')
+PAGE_LIMIT = 4096
+BODY_LIMIT = 8388608
+
+
+def census_pages(source, route):
+    for kind in ARRAYS:
+        for start in range(0, len(route[kind]), PAGE_LIMIT):
+            page = dict(intent=request_intent(source), source_service_id=route['origin_service_id'],
+                        destination_service_id=route['governance_station_id'],
+                        governance_generation=route['governance_generation'],
+                        census_commitment=source['census_commitment'], array_kind=kind,
+                        start_index=start, items=route[kind][start:start + PAGE_LIMIT])
+            # Fixed-width corpus, so the count limit binds before bytes.
+            if len(jcs(page)) > BODY_LIMIT:
+                raise ValueError('payload_too_large')
+            yield page
+
+
+SINGLE_LIMIT = 64 * 1024 * 1024
+LEASE_SECONDS = 900
+
+
+def minimum_census_size(commitment):
+    def size(n, width):
+        return n * (width + 1) + 1 if n else 2
+    return size(commitment['predecessor_count'], 55) + size(commitment['superseded_count'], 172)
+
+
+def stage_page(pages, page, source, route, *, lease, now=0, limit=SINGLE_LIMIT, busy_until=0):
+    """One protected slot per scope. Pages stand for durable isolated segments.
+
+    A copied running digest models a checkpoint, not a serialized hash format.
+    busy_until is the earliest release of a competing reservation.
+    """
+    if (not route['origin_native_qualified'] or not route['governance_active']
+            or not route['scope_authority']['native_source_complete']
+            or route['scope_authority']['effective_scope'] != source['inventory_entry']['effective_scope']
+            or route['scope_authority']['genesis_event_id'] != source['inventory_entry']['genesis_event_id']
+            or page['source_service_id'] != source['replacement']['actor_id']['account_id']['station_id']
+            or page['source_service_id'] != route['origin_service_id']
+            or page['destination_service_id'] != route['governance_station_id']
+            or page['governance_generation'] != route['governance_generation']):
+        raise ValueError('not_found')
+    if page['intent'] != request_intent(source) or page['census_commitment'] != source['census_commitment']:
+        raise ValueError('duplicate_conflict')
+    kind, start, items = page['array_kind'], page['start_index'], page['items']
+    key = kind, start
+    if lease and now >= lease['expires']:
+        pages.clear()
+        lease.clear()
+    binding = (request_digest(source), source['census_commitment'], route['governance_generation'])
+    if lease and binding != lease['binding']:
+        raise ValueError('duplicate_conflict')
+    if minimum_census_size(source['census_commitment']) > limit:
+        pages.clear()
+        lease.clear()
+        raise ValueError('census_staging_capacity_exceeded')
+    if key in pages:
+        if pages[key] != page:
+            raise ValueError('duplicate_conflict')
+        return {'state': 'staged'}
+    prefixes = lease.get('prefixes', {})
+    current = prefixes.get(kind, dict(size=2, offset=0, last=None, running=hashlib.sha256(b'[')))
+    counts = dict(zip(ARRAYS, [source['census_commitment'][k] for k in ('predecessor_count', 'superseded_count')]))
+    if (kind not in counts or not 0 <= start < counts[kind] or start % PAGE_LIMIT
+            or len(items) != min(PAGE_LIMIT, counts[kind] - start)
+            or len(jcs(page)) > BODY_LIMIT
+            or start != current['offset']
+            or (kind == ARRAYS[1] and counts[ARRAYS[0]] != prefixes.get(ARRAYS[0], {}).get('offset', 0))):
+        raise ValueError('failed_precondition')
+    offset, size, last, running = current['offset'], current['size'], current['last'], current['running'].copy()
+    for item in items:
+        encoded = jcs(item)
+        if last is not None and last >= encoded:
+            raise ValueError('failed_precondition')
+        if offset:
+            running.update(b',')
+            size += 1
+        size += len(encoded)
+        running.update(encoded)
+        offset += 1
+        last = encoded
+    if size + sum(prefixes.get(k, {}).get('size', 2) for k in ARRAYS if k != kind) > limit:
+        pages.clear()
+        lease.clear()
+        raise ValueError('census_staging_capacity_exceeded')
+    if not lease and now < busy_until:
+        raise ValueError('rate_limited', busy_until - now)
+    pages[key] = copy.deepcopy(page)
+    prefixes[kind] = dict(size=size, offset=offset, last=last, running=running)
+    lease.update(binding=binding, expires=now + LEASE_SECONDS, prefixes=prefixes)
+    return {'state': 'staged'}
+
+
+def assemble_census(pages, source):
+    arrays = {k: [v for p in sorted(pages.values(), key=lambda p: p['start_index'])
+                  if p['array_kind'] == k for v in p['items']] for k in ARRAYS}
+    actual = census_commitment(*arrays.values())
+    if actual != source['census_commitment']:
+        if any(actual[k] < source['census_commitment'][k] for k in ('predecessor_count', 'superseded_count')):
+            raise ValueError('census_page_missing')
+        raise ValueError('failed_precondition')
+    return arrays
 
 
 def request_intent(attestation):
@@ -96,17 +213,17 @@ def qualify_source(attestation, inventory, entry, reader, route, now):
     if set(attestation) != SOURCE_FIELDS:
         raise ValueError('source is not closed')
     verify_signature(attestation, route['origin_public_key'], source=True)
-    targets = attestation['superseded_endpoints']
+    targets = route['superseded_endpoints']
     replacement = attestation['replacement']
-    if (not isinstance(targets, list) or targets != route['superseded_endpoints']
+    if (not isinstance(targets, list)
             or any(not isinstance(t, dict) or set(t) != {'endpoint', 'authorization_event_id'}
                    or t['authorization_event_id'] == replacement['authorization_event_id'] for t in targets)
             or list(map(jcs, targets)) != sorted(set(map(jcs, targets)))):
         raise ValueError('invalid superseded endpoint census')
-    predecessors = attestation['predecessor_authorization_event_ids']
+    predecessors = route['predecessor_authorization_event_ids']
     if (predecessors != sorted(set(predecessors), key=lambda ref: ref.encode('utf-8'))
             or attestation['replacement']['authorization_event_id'] in predecessors
-            or predecessors != route['predecessor_authorization_event_ids']):
+            or census_commitment(predecessors, targets) != attestation['census_commitment']):
         raise ValueError('predecessor association lacks complete native source qualification')
     if (not route['governance_active'] or not route['origin_native_qualified']
             or route['origin_service_id'] != inventory['replacement']['actor_id']['account_id']['station_id']
@@ -150,8 +267,7 @@ def verify_retirement(result, attestation, inventory, entry, historical):
             or not historical['native_source_complete'] or historical['eligible_at_completion']
             or not historical['episode_fenced'] or historical['pending_admission_count'] != 0
             or request_intent(original) != request_intent(attestation)
-            or original['superseded_endpoints'] != attestation['superseded_endpoints']
-            or original['predecessor_authorization_event_ids'] != attestation['predecessor_authorization_event_ids']
+            or original['census_commitment'] != attestation['census_commitment']
             or original['destination_service_id'] != historical['governance_station_id']):
         raise ValueError('original finalization authority or intent mismatch')
     for key in ('effective_scope', 'genesis_event_id'):
@@ -252,7 +368,7 @@ class FirstFinalizationRejected(ValueError):
         super().__init__('failed_precondition')
 
 
-def reserve_intent(ledger, authorization):
+def reserve_intent(ledger, authorization, census=None):
     """Durable minimal binding, after native qualification and before domain evaluation.
 
     The origin uses this CAS across all destinations before signing/sending a
@@ -263,24 +379,29 @@ def reserve_intent(ledger, authorization):
     identity = (jcs(replacement['actor_id']), replacement['authorization_event_id'], authorization['nonce_base64url'])
     intent = request_digest(authorization)
     intent_bytes = jcs(request_intent(authorization))
-    predecessors = copy.deepcopy(authorization['predecessor_authorization_event_ids'])
+    commitment = authorization['census_commitment']
     if identity in ledger:
         row = ledger[identity]
         if (row['request_digest'] != intent or row['intent_bytes'] != intent_bytes
-                or row['superseded_endpoints'] != authorization['superseded_endpoints']
-                or row['predecessor_authorization_event_ids'] != predecessors):
+                or row['census_commitment'] != commitment):
             raise ValueError('duplicate_conflict')
     else:
+        refs = census['predecessor_authorization_event_ids'] if census is not None else []
+        targets = census['superseded_endpoints'] if census is not None else []
+        if census_commitment(refs, targets) != commitment:
+            raise ValueError('census_page_missing' if census is None else 'failed_precondition')
         ledger[identity] = {'request_digest': intent, 'intent_bytes': intent_bytes,
-                            'predecessor_authorization_event_ids': predecessors,
-                            'superseded_endpoints': copy.deepcopy(authorization['superseded_endpoints']), 'cleanup': None}
+                            'census_commitment': copy.deepcopy(commitment),
+                            'predecessor_authorization_event_ids': copy.deepcopy(refs),
+                            'superseded_endpoints': copy.deepcopy(targets), 'cleanup': None}
     return ledger[identity]
 
 
-def settle_intent(ledger, authorization, first_eligible, candidate):
+def settle_intent(ledger, authorization, first_eligible, candidate, census=None):
     """Native-model inner CAS; a domain rejection retains the reserved I."""
-    row = reserve_intent(ledger, authorization)
+    row = reserve_intent(ledger, authorization, census)
     # Caller has qualified the source and serialized admission on this scope.
+    row.setdefault('original_source', copy.deepcopy(authorization))
     row.setdefault('fenced_instances', copy.deepcopy(row['superseded_endpoints']))
     if row['cleanup'] is not None:
         return copy.deepcopy(row['cleanup'])
@@ -368,7 +489,7 @@ def fixture(replacement, entry, pcr_cut, scope_kind='ordinary_realm', terminal_s
                  'authorization_event_id': replacement['authorization_event_id'], 'pcr_cut': pcr_cut, 'entries': [entry]}
     authorization = sign({'replacement': replacement, 'inventory_digest': inventory_digest(inventory),
                           'inventory_entry': entry, 'destination_service_id': governor_id,
-                          'predecessor_authorization_event_ids': [], 'superseded_endpoints': [],
+                          'census_commitment': census_commitment([], []),
                           'nonce_base64url': b64(bytes([93]) * 32), 'delivery_challenge_base64url': b64(bytes([94]) * 32),
                           'verification_method': origin_method, 'attested_at': '2026-11-09T00:00:00.000Z',
                           'expires_at': '2026-11-09T00:05:00.000Z'}, origin, source=True)
@@ -528,7 +649,7 @@ def cleanup_facts(cleanup):
     return cleanup.get('retirement_proof', cleanup)
 
 
-def settle_retirement_for_scope(terminals, ledger, authorization, first_eligible, candidate):
+def settle_retirement_for_scope(terminals, ledger, authorization, first_eligible, candidate, census=None):
     """Shared native-model scope/episode CAS; the narrow command never returns roots."""
     identity = scope_episode_identity(authorization)
     if identity in terminals:
@@ -536,7 +657,7 @@ def settle_retirement_for_scope(terminals, ledger, authorization, first_eligible
         if terminal['inventory_digest'] != authorization['inventory_digest']:
             raise ValueError('duplicate_conflict')
         if cleanup_facts(terminal['cleanup'])['state'] == 'rekeyed':
-            reserve_intent(ledger, authorization)
+            reserve_intent(ledger, authorization, census)
             raise FirstFinalizationRejected()
         if terminal['cleanup']['retirement_proof']['request_digest'] != request_digest(authorization):
             raise ValueError('duplicate_conflict')
@@ -544,7 +665,7 @@ def settle_retirement_for_scope(terminals, ledger, authorization, first_eligible
                    and row['intent_bytes'] == jcs(request_intent(authorization))
                    and row['cleanup'] == terminal['cleanup'] for row in ledger.values()):
             raise ValueError('revision_unavailable')
-    cleanup = settle_intent(ledger, authorization, first_eligible, candidate)
+    cleanup = settle_intent(ledger, authorization, first_eligible, candidate, census)
     if cleanup_facts(cleanup).get('state') in {'removed', 'terminated'}:
         terminal = {'inventory_digest': authorization['inventory_digest'], 'cleanup': copy.deepcopy(cleanup)}
         if identity in terminals and terminals[identity] != terminal:
@@ -615,7 +736,8 @@ def _satisfaction_record(terminals, obligations, predecessor, successor, native)
     """Reconstruct an audit from retained, qualified facts, without mutating it."""
     old, new = scope_episode_identity(predecessor), scope_episode_identity(successor)
     if (old == new or old[0] != new[0] or old[2:] != new[2:]
-            or old[1] not in successor['predecessor_authorization_event_ids']
+            or not matches_predecessors(successor, native['predecessor_authorization_event_ids'])
+            or old[1] not in native['predecessor_authorization_event_ids']
             or old not in obligations or new not in terminals):
         raise ValueError('no exact pending predecessor and qualified successor terminal')
     obligation, terminal = obligations[old], terminals[new]
@@ -743,7 +865,7 @@ def successor_completion_ready(terminals, obligations, satisfactions, successor,
     """
     current = scope_episode_identity(successor)
     refs = sorted(old['replacement']['authorization_event_id'] for old in predecessors)
-    if (current not in terminals or refs != successor['predecessor_authorization_event_ids']):
+    if (current not in terminals or not matches_predecessors(successor, refs)):
         return False
     for old in predecessors:
         identity = scope_episode_identity(old)
@@ -797,7 +919,7 @@ def finalize_successor_rekey(terminals, obligations, satisfactions, blockers,
     staged_terminals, staged_records, staged_blockers = copy.deepcopy((terminals, satisfactions, blockers))
     current_custodies = copy.deepcopy(custodies or {})
     refs = sorted(old['replacement']['authorization_event_id'] for old, _ in predecessor_sources)
-    if refs != successor['predecessor_authorization_event_ids']:
+    if not matches_predecessors(successor, refs):
         raise ValueError('revision_unavailable: incomplete signed predecessor census')
     complete_scope_rekey(staged_terminals, staged_blockers, successor, result, rekey_native)
     for predecessor, native in predecessor_sources:
@@ -850,7 +972,7 @@ def combination_fixture(base):
            'commit_id': 'ak:stream_commit:' + b64(b'\x01' + bytes([234]) * 32), 'stream_position': 3}
     later = fixture(replacement, entry, cut)
     predecessor_refs = [base['authorization']['replacement']['authorization_event_id']]
-    source = sign({**later['authorization'], 'predecessor_authorization_event_ids': predecessor_refs,
+    source = sign({**later['authorization'], 'census_commitment': census_commitment(predecessor_refs, []),
                    'attested_at': '2026-11-09T00:10:00.000Z',
                    'expires_at': '2026-11-09T00:15:00.000Z'}, origin, source=True)
     historical = {**later['historical_completion_basis'], 'authorization': source}
@@ -874,7 +996,8 @@ def combination_fixture(base):
                   'intent_bytes_hex': jcs(request_intent(base['authorization'])).hex(),
                   'endpoint_ids': ['old-native-endpoint', 'other-displaced-native-endpoint'],
                   'admission_ids': ['issued-claim', 'inflight-outgoing', 'claimed-not-consumed']}
-    coverage = {'subject_actor_id': replacement['actor_id'], 'effective_scope': entry['effective_scope'],
+    coverage = {'predecessor_authorization_event_ids': predecessor_refs,
+                'subject_actor_id': replacement['actor_id'], 'effective_scope': entry['effective_scope'],
                 'genesis_event_id': entry['genesis_event_id'], 'source_cleanup_digest': digest(rekeyed),
                 'coverage_source_ref': winning,
                 'source_native_qualified': True, 'source_facts_durable': True,
@@ -926,7 +1049,7 @@ def satisfaction_reuse_fixture(base, previous, source, rekeyed, rekey_native, co
     third = fixture(replacement, source['inventory_entry'], cut)
     origin = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(base['origin_signing_seed_hex']))
     refs = sorted(predecessor_refs if predecessor_refs is not None else [base['authorization']['replacement']['authorization_event_id']])
-    authorization = sign({**third['authorization'], 'predecessor_authorization_event_ids': refs,
+    authorization = sign({**third['authorization'], 'census_commitment': census_commitment(refs, []),
                           'attested_at': f'2026-11-09T00:{minute:02d}:00.000Z',
                           'expires_at': f'2026-11-09T00:{minute + 5:02d}:00.000Z'},
                          origin, source=True)
@@ -938,6 +1061,7 @@ def satisfaction_reuse_fixture(base, previous, source, rekeyed, rekey_native, co
               'accepted_commit_refs': accepted, 'epoch': rekey_native['epoch'] + 2}
     basis = {**copy.deepcopy(coverage), 'source_cleanup_digest': digest(result), 'coverage_source_ref': winning,
              'accepted_commit_refs': accepted, 'causal_source_accepted_at': f'2026-11-09T00:{minute:02d}:03.000Z',
+             'predecessor_authorization_event_ids': refs,
              'covered_endpoint_ids': coverage['covered_endpoint_ids'] + [f'displaced-D{ordinal - 1}'],
              'retained_fence_endpoint_ids': coverage['retained_fence_endpoint_ids'] + [f'displaced-D{ordinal - 1}'],
              'supersedes_chain': coverage['supersedes_chain'] + [replacement['authorization_event_id']]}

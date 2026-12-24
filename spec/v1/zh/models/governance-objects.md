@@ -388,7 +388,7 @@ Invite 是针对一个完整 AccountId 的定向邀请。它不携带可转发�
 - `ak.invite.revoke`：由当前具备该操作权限的 producer 执行，target_state 只为 revoked／expired。invitee_account_id 与 expected_state 均必填。
 - `expected_state` 必须为 pending，接纳时与锁定的 lifecycle 精确比较。过期的准入拒绝不能凭空生成 expired Event；状态推进仍需要合法原签 Event 与 StreamCommit。
 
-普通加密 Realm 的接受者按[设备生命周期 §9.3](../crypto-media/device-lifecycle.md)为本次接受 Event 取得私有签名回执，治理站原子消费回执并接纳同一 Event。精确重试恢复该 Event 的原始 Commit。
+普通加密 Realm 的接受者按[设备生命周期 §9.3](../crypto-media/device-lifecycle.md)在直接入群时依次签署接受 Event 与 mls_join_keypackage_grant，一次提交，由治理站原子接纳。敲门不携许可。精确重试恢复该 Event 的原始 Commit。
 
 三个 typed-current family 在同一个 Realm 事务内工作：
 

@@ -174,7 +174,17 @@
       "expected": "accept"
     },
     "atomic": true,
-    "create_once": true
+    "create_once": true,
+    "stream_positions": [
+      0,
+      1,
+      2
+    ],
+    "device_signed_slots": [
+      1,
+      2
+    ],
+    "scope_realm_source": "retype(events[0].event_id, \"realm\")"
   },
   "registration_saga_cases": [
     {
@@ -361,7 +371,8 @@
     {
       "case_id": "mutation_cases_genesis_unit_partial_submission",
       "field": "genesis_unit.partial_submission",
-      "expected": "reject_zero_writes"
+      "expected": "reject_zero_writes",
+      "mutation": "missing_policy"
     },
     {
       "case_id": "mutation_cases_identity_creation_control_proof_initial_session_request_digest",
@@ -374,15 +385,15 @@
       "expected": "reject"
     },
     {
-      "case_id": "mutation_cases_initial_session_requested_scope",
-      "field": "initial_session.requested_scope",
+      "case_id": "mutation_cases_initial_session_audience_id",
+      "field": "initial_session.audience_id",
       "expected": "reject"
     },
     {
-      "case_id": "mutation_cases_genesis_unit_events_1_proof_verification_method_did_key",
-      "field": "genesis_unit.events[1].proof.verification_method",
+      "case_id": "mutation_cases_genesis_unit_events_1_producer_proof_verification_method_did_key",
+      "field": "genesis_unit.events[1].producer_proof.verification_method",
       "mutation": "did:key",
-      "expected": "reject"
+      "expected": "reject_zero_writes"
     },
     {
       "case_id": "mutation_cases_genesis_unit_events_0_created_at_one_millisecond_after_frozen_checkpoint",
@@ -511,25 +522,111 @@
       "mutation": "accepted_device",
       "expected": "schema_violation",
       "notes": "accepted_device signs device_pairing_target_proof under its own domain; a transcript MUST NOT be reused across binding kinds."
+    },
+    {
+      "case_id": "registration_slot_1_wrong_realm",
+      "field": "genesis_unit.events[1].scope_ref.realm_id",
+      "mutation": "wrong_realm",
+      "expected": "reject_zero_writes"
+    },
+    {
+      "case_id": "registration_slot_1_predecessor",
+      "field": "genesis_unit.events[1].semantic_refs",
+      "mutation": "predecessor",
+      "expected": "reject_zero_writes"
+    },
+    {
+      "case_id": "registration_slot_1_executor",
+      "field": "genesis_unit.events[1].executed_by",
+      "mutation": "executor",
+      "expected": "reject_zero_writes"
+    },
+    {
+      "case_id": "registration_slot_1_root_method",
+      "field": "genesis_unit.events[1].producer_proof.verification_method",
+      "mutation": "root_method",
+      "expected": "reject_zero_writes"
+    },
+    {
+      "case_id": "registration_slot_1_core_fragment",
+      "field": "genesis_unit.events[1].producer_proof.verification_method",
+      "mutation": "core_fragment",
+      "expected": "reject_zero_writes"
+    },
+    {
+      "case_id": "registration_slot_2_wrong_realm",
+      "field": "genesis_unit.events[2].scope_ref.realm_id",
+      "mutation": "wrong_realm",
+      "expected": "reject_zero_writes"
+    },
+    {
+      "case_id": "registration_slot_2_predecessor",
+      "field": "genesis_unit.events[2].semantic_refs",
+      "mutation": "predecessor",
+      "expected": "reject_zero_writes"
+    },
+    {
+      "case_id": "registration_slot_2_executor",
+      "field": "genesis_unit.events[2].executed_by",
+      "mutation": "executor",
+      "expected": "reject_zero_writes"
+    },
+    {
+      "case_id": "registration_slot_2_root_method",
+      "field": "genesis_unit.events[2].producer_proof.verification_method",
+      "mutation": "root_method",
+      "expected": "reject_zero_writes"
+    },
+    {
+      "case_id": "registration_slot_2_core_fragment",
+      "field": "genesis_unit.events[2].producer_proof.verification_method",
+      "mutation": "core_fragment",
+      "expected": "reject_zero_writes"
+    },
+    {
+      "case_id": "registration_slot_2_did_key",
+      "field": "genesis_unit.events[2].producer_proof.verification_method",
+      "mutation": "did:key",
+      "expected": "reject_zero_writes"
+    },
+    {
+      "case_id": "registration_extra_certificate",
+      "field": "genesis_unit.events[2].payload.recovery_policy_certificate",
+      "mutation": "extra_certificate",
+      "expected": "reject_zero_writes"
+    },
+    {
+      "case_id": "registration_mismatched_policy",
+      "field": "genesis_unit.events[2].payload.value.cooldown_ms",
+      "mutation": "mismatched_policy",
+      "expected": "reject_zero_writes"
+    },
+    {
+      "case_id": "registration_root_policy_method",
+      "field": "genesis_unit.events[2].payload.value.signature_proof.verification_method",
+      "mutation": "root_policy_method",
+      "expected": "reject_zero_writes"
+    },
+    {
+      "case_id": "registration_wrong_external_realm",
+      "field": "control_proof.pcr_realm_id",
+      "mutation": "wrong_external_realm",
+      "expected": "reject_zero_writes"
     }
   ],
   "initial_session_request": {
     "value": {
       "device_id": "ak:device:019a0000-0000-7000-8000-000000000001",
       "session_public_key": "{\"crv\":\"Ed25519\",\"kty\":\"OKP\",\"x\":\"11qYAYdk9Jc1iP4Z9Qv7XKpM6Jw8LmN0RsTuVwXyZaB\"}",
-      "audience": "did:webvh:z6mkfixtureprincipalexample:principal.example",
-      "requested_scope": [
-        "ak.self.account.read.viewer.v1",
-        "ak.self.committed_event.read.scan.v1"
-      ]
+      "audience_id": "ak:did_core:webvh:z6mkfixturestationexample"
     },
-    "canonical_json": "{\"audience\":\"did:webvh:z6mkfixtureprincipalexample:principal.example\",\"device_id\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"requested_scope\":[\"ak.self.account.read.viewer.v1\",\"ak.self.committed_event.read.scan.v1\"],\"session_public_key\":\"{\\\"crv\\\":\\\"Ed25519\\\",\\\"kty\\\":\\\"OKP\\\",\\\"x\\\":\\\"11qYAYdk9Jc1iP4Z9Qv7XKpM6Jw8LmN0RsTuVwXyZaB\\\"}\"}",
-    "digest": "sha256:4a8a06282d64d29bbdc80feaa4cf1dc54e2dd430a12bc6d60aa986bf90079322",
+    "canonical_json": "{\"audience_id\":\"ak:did_core:webvh:z6mkfixturestationexample\",\"device_id\":\"ak:device:019a0000-0000-7000-8000-000000000001\",\"session_public_key\":\"{\\\"crv\\\":\\\"Ed25519\\\",\\\"kty\\\":\\\"OKP\\\",\\\"x\\\":\\\"11qYAYdk9Jc1iP4Z9Qv7XKpM6Jw8LmN0RsTuVwXyZaB\\\"}\"}",
+    "digest": "sha256:eb559b1b9b8f4bda2e95bab2c6a484f636b10ec2c8bead2ad0425d12e2054a24",
     "rfc7638_jkt": "RmUcxdimV8pkm16cAFWb1EXxQd9Ri-7Dq6qs1u53gWI",
     "constraints": [
       "rfc7638(session_public_key) == identity_creation_control_proof.dpop_jkt",
       "device_id == founding_device_descriptor.device_id",
-      "audience and requested_scope are within the handoff ceiling"
+      "audience_id == identity_creation_control_proof.audience_id"
     ]
   },
   "identity_creation_control_transcript": {
@@ -546,7 +643,7 @@
       "pcr_realm_id": "ak:realm:AT0tF5aal7jJ74s_6JeCFpP9gE0Wm8tOw9sRm54EPLKT",
       "realm_create_payload_digest": "sha256:181ace53b04c22f12aefb8382b0a2359a485388056fa9e95043c2b97cb88155f",
       "founding_authorize_payload_digest": "sha256:d707ad0744daec532b3897a4b97ae81320eb3392778c3d435038212f3d7fb7fa",
-      "initial_session_request_digest": "sha256:4a8a06282d64d29bbdc80feaa4cf1dc54e2dd430a12bc6d60aa986bf90079322",
+      "initial_session_request_digest": "sha256:eb559b1b9b8f4bda2e95bab2c6a484f636b10ec2c8bead2ad0425d12e2054a24",
       "genesis_unit_kinds": [
         "ak.realm.create",
         "ak.device.authorize",
@@ -555,14 +652,14 @@
       "identity_creation_lease_id": "genesis-lease-fence-0001",
       "lease_fence": 1,
       "dpop_jkt": "RmUcxdimV8pkm16cAFWb1EXxQd9Ri-7Dq6qs1u53gWI",
-      "audience_id": "ak:did_core:webvh:z6mkfixtureaccountexample",
+      "audience_id": "ak:did_core:webvh:z6mkfixturestationexample",
       "origin": "https://account.example",
       "trust_domain": "ak:trust_domain:fixture.example",
       "verification_key_multibase": "z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
       "signature_algorithm": "Ed25519"
     },
-    "canonical_json": "{\"account_subject\":\"sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467\",\"audience_id\":\"ak:did_core:webvh:z6mkfixtureaccountexample\",\"control_key_digest\":\"sha256:39f07e8b4ba3818a5682b8ca6dda21287012e48a562315fe943de5b7a529c028\",\"did\":\"did:webvh:z6mkfixture:alice.example\",\"did_version_id\":\"1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut\",\"dpop_jkt\":\"RmUcxdimV8pkm16cAFWb1EXxQd9Ri-7Dq6qs1u53gWI\",\"founding_authorize_payload_digest\":\"sha256:d707ad0744daec532b3897a4b97ae81320eb3392778c3d435038212f3d7fb7fa\",\"genesis_unit_kinds\":[\"ak.realm.create\",\"ak.device.authorize\",\"ak.policy.set\"],\"identity_creation_lease_id\":\"genesis-lease-fence-0001\",\"initial_session_request_digest\":\"sha256:4a8a06282d64d29bbdc80feaa4cf1dc54e2dd430a12bc6d60aa986bf90079322\",\"lease_fence\":1,\"origin\":\"https://account.example\",\"pcr_realm_id\":\"ak:realm:AT0tF5aal7jJ74s_6JeCFpP9gE0Wm8tOw9sRm54EPLKT\",\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"proof_kind\":\"did_webvh_inception_update_key\",\"purpose\":\"account_binding_and_pcr_genesis\",\"realm_create_payload_digest\":\"sha256:181ace53b04c22f12aefb8382b0a2359a485388056fa9e95043c2b97cb88155f\",\"registration_anchor_digest\":\"sha256:e7484e3548b9463b4a63d5f4aa87de25bc0c7a517fc8488415a3b1edd00ce5ea\",\"signature_algorithm\":\"Ed25519\",\"trust_domain\":\"ak:trust_domain:fixture.example\",\"verification_key_multibase\":\"z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw\"}",
-    "canonical_json_sha256": "sha256:fd8d588dc8cc4f17281d4207e9cdf2f6c466087c457e5a1f5d40a9981e09c03a",
+    "canonical_json": "{\"account_subject\":\"sha256:47a1dfc40a92fdabc2612a41dc8ef1a09ece55fd697312f881fcf2ce72c3b467\",\"audience_id\":\"ak:did_core:webvh:z6mkfixturestationexample\",\"control_key_digest\":\"sha256:39f07e8b4ba3818a5682b8ca6dda21287012e48a562315fe943de5b7a529c028\",\"did\":\"did:webvh:z6mkfixture:alice.example\",\"did_version_id\":\"1-QmVYPUMb3ZNa1xCxC7NzXFhtY21FbDCqPCaMVyiiJ5m7Ut\",\"dpop_jkt\":\"RmUcxdimV8pkm16cAFWb1EXxQd9Ri-7Dq6qs1u53gWI\",\"founding_authorize_payload_digest\":\"sha256:d707ad0744daec532b3897a4b97ae81320eb3392778c3d435038212f3d7fb7fa\",\"genesis_unit_kinds\":[\"ak.realm.create\",\"ak.device.authorize\",\"ak.policy.set\"],\"identity_creation_lease_id\":\"genesis-lease-fence-0001\",\"initial_session_request_digest\":\"sha256:eb559b1b9b8f4bda2e95bab2c6a484f636b10ec2c8bead2ad0425d12e2054a24\",\"lease_fence\":1,\"origin\":\"https://account.example\",\"pcr_realm_id\":\"ak:realm:AT0tF5aal7jJ74s_6JeCFpP9gE0Wm8tOw9sRm54EPLKT\",\"principal_id\":\"ak:did_core:webvh:z6mkfixture\",\"proof_kind\":\"did_webvh_inception_update_key\",\"purpose\":\"account_binding_and_pcr_genesis\",\"realm_create_payload_digest\":\"sha256:181ace53b04c22f12aefb8382b0a2359a485388056fa9e95043c2b97cb88155f\",\"registration_anchor_digest\":\"sha256:e7484e3548b9463b4a63d5f4aa87de25bc0c7a517fc8488415a3b1edd00ce5ea\",\"signature_algorithm\":\"Ed25519\",\"trust_domain\":\"ak:trust_domain:fixture.example\",\"verification_key_multibase\":\"z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw\"}",
+    "canonical_json_sha256": "sha256:962a85c09f402233ec49a088621a88a927b20c27d0f00bf382e8308b2e8a15da",
     "forbidden_fields": [
       "audience",
       "challenge",
@@ -578,7 +675,7 @@
     ],
     "schema_ref": "schemas/account-operations.schema.json#/$defs/identity_creation_control_proof",
     "signing_input": "UTF-8(\"ak.identity_creation_control_proof.v1\" || 0x0A) || JCS(signature_omitted_object)",
-    "signature": "fTTnCrmEcBZKupRlSsntMrrzYNv-f7CEBuQDSfArYgxTXldrhDy_nClVs5Ch863ceD9_Kt_8Maw4yuHYZJZpAA",
+    "signature": "B1-qbF45nIKebJ1VrSq3DJB9U0E_KgFxNChAehFttL0KSHF-bwWDs7Ltnzp9wkQl5CTHUPbq4OA-0j1PUriiAg",
     "signed_object": {
       "proof_kind": "did_webvh_inception_update_key",
       "purpose": "account_binding_and_pcr_genesis",
@@ -591,7 +688,7 @@
       "pcr_realm_id": "ak:realm:AT0tF5aal7jJ74s_6JeCFpP9gE0Wm8tOw9sRm54EPLKT",
       "realm_create_payload_digest": "sha256:181ace53b04c22f12aefb8382b0a2359a485388056fa9e95043c2b97cb88155f",
       "founding_authorize_payload_digest": "sha256:d707ad0744daec532b3897a4b97ae81320eb3392778c3d435038212f3d7fb7fa",
-      "initial_session_request_digest": "sha256:4a8a06282d64d29bbdc80feaa4cf1dc54e2dd430a12bc6d60aa986bf90079322",
+      "initial_session_request_digest": "sha256:eb559b1b9b8f4bda2e95bab2c6a484f636b10ec2c8bead2ad0425d12e2054a24",
       "genesis_unit_kinds": [
         "ak.realm.create",
         "ak.device.authorize",
@@ -600,12 +697,12 @@
       "identity_creation_lease_id": "genesis-lease-fence-0001",
       "lease_fence": 1,
       "dpop_jkt": "RmUcxdimV8pkm16cAFWb1EXxQd9Ri-7Dq6qs1u53gWI",
-      "audience_id": "ak:did_core:webvh:z6mkfixtureaccountexample",
+      "audience_id": "ak:did_core:webvh:z6mkfixturestationexample",
       "origin": "https://account.example",
       "trust_domain": "ak:trust_domain:fixture.example",
       "verification_key_multibase": "z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
       "signature_algorithm": "Ed25519",
-      "signature": "fTTnCrmEcBZKupRlSsntMrrzYNv-f7CEBuQDSfArYgxTXldrhDy_nClVs5Ch863ceD9_Kt_8Maw4yuHYZJZpAA"
+      "signature": "B1-qbF45nIKebJ1VrSq3DJB9U0E_KgFxNChAehFttL0KSHF-bwWDs7Ltnzp9wkQl5CTHUPbq4OA-0j1PUriiAg"
     },
     "account_subject_preimage": {
       "domain": "ak.account-subject.v1",
@@ -624,7 +721,7 @@
     }
   },
   "founding_event_proof_binding": {
-    "note": "The two Events of one genesis unit resolve their signing keys from different material: the create Event from the frozen registration anchor, the authorize Event from the root-signed descriptor and the unit-local candidate overlay. Collapsing both onto one device verification method is what left the registration_anchor admission branch with no constructible instance.",
+    "note": "Resolve create through the frozen registration anchor. Resolve authorize, the initial policy signature and policy Event through the descriptor and unit-local candidate overlay.",
     "create_event": {
       "admission": "registration_anchor",
       "verification_method": "did:key:z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw#z6MktwupdmLXVVqTzCw4i46r4uGyosGXRnR3XjN4Zq7oMMsw",
@@ -648,6 +745,10 @@
         "any fragment other than the complete device_id",
         "the registration anchor root controller method"
       ]
+    },
+    "policy_event": {
+      "verification_method": "did:webvh:z6mkfixture:alice.example#ak:device:019a0000-0000-7000-8000-000000000001",
+      "policy_signature_method": "did:webvh:z6mkfixture:alice.example#ak:device:019a0000-0000-7000-8000-000000000001"
     }
   },
   "provisional_identity_abandonment": {

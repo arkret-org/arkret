@@ -55,7 +55,9 @@ def check_event_submit_idempotency(lint: Lint) -> None:
         "同 identity 异完整 body 的 `duplicate_conflict`",
         "具体 request／outcome shape 只由 operation registry 同行的 `request_schema_ref`／`response_schema_ref` 决定",
         "不存在顶层 `accepted[]`／`duplicate[]`",
-        "调用方不得从完整 replay 中删去已经 stored 的 item 来构造 partial retry",
+        "`K_item` 与 `item_canonical_hash`",
+        "仅重组未终结且仍有权的原项",
+        "已确认项不得重投",
         "同一 24 小时保留窗口内",
         "返回原 branch outcome 或等价幂等结果",
     )

@@ -102,7 +102,15 @@
         "case_id": "founding_peer_join_accepts",
         "carrier": "direct_conversation_founding_unit_submission",
         "candidate_is_bound_peer": true,
-        "expected_gate": "founding_unit_admission"
+        "expected_gate": "founding_unit_admission",
+        "ordered_kinds": [
+          "ak.realm.create",
+          "ak.member.state",
+          "ak.member.state",
+          "ak.strand.create",
+          "ak.mls.genesis"
+        ],
+        "founder_leaves": 1
       },
       "negative": [
         {
@@ -135,7 +143,15 @@
         "case_id": "founding_without_invite_accepts",
         "carrier": "direct_conversation_founding_unit_submission",
         "is_invite": false,
-        "expected_gate": "founding_unit_admission"
+        "expected_gate": "founding_unit_admission",
+        "ordered_kinds": [
+          "ak.realm.create",
+          "ak.member.state",
+          "ak.member.state",
+          "ak.strand.create",
+          "ak.mls.genesis"
+        ],
+        "founder_leaves": 1
       },
       "negative": [
         {
@@ -155,7 +171,15 @@
         "carrier": "direct_conversation_founding_unit_submission",
         "phase": "founding",
         "action": "ak.realm.create",
-        "expected_gate": "founding_unit_admission"
+        "expected_gate": "founding_unit_admission",
+        "ordered_kinds": [
+          "ak.realm.create",
+          "ak.member.state",
+          "ak.member.state",
+          "ak.strand.create",
+          "ak.mls.genesis"
+        ],
+        "founder_leaves": 1
       },
       "negative": [
         {

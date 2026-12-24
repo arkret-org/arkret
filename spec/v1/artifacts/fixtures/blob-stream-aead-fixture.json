@@ -20,7 +20,7 @@
       "assertions": [
         "multi-segment plaintext with a short final segment decrypts byte-for-byte",
         "incremental segment verification accepts only ascending segment indices",
-        "ciphertext_digest is recomputed over the concatenated ciphertext and mismatches fail with digest_mismatch",
+        "the digest over concatenated ciphertext must match the authenticated blob_ref or fail with digest_mismatch",
         "Event refs and proof-hash refs both resolve the exact winning group state and derive the same epoch without carrying epoch on the attachment wire object",
         "an unresolved or non-winning group_state_event_id fails before key derivation with attachment_group_state_unresolved",
         "resolving a different winning epoch changes AAD and causes authentication failure"
@@ -56,7 +56,7 @@
       "assertions": [
         "unknown stream attachment schemes fail closed with unsupported_attachment_scheme",
         "valid stream envelopes satisfy blob.schema.json#/$defs/encrypted_attachment",
-        "envelopes carrying both nonce and nonce_prefix/segment_* fields fail encrypted_attachment oneOf validation"
+        "a stream envelope with segment_bytes rejects nonce, nonce_prefix and segment_count individually and in combination"
       ]
     },
     {
@@ -76,7 +76,7 @@
             "decision": "reject",
             "error_code": "schema_violation",
             "reason_code": "segment_bounds_invalid",
-            "limit": "segment_count <= 1048576 (2^20)"
+            "limit": "derived segment count <= 1048576 (2^20)"
           }
         },
         {

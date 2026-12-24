@@ -997,7 +997,7 @@
     },
     "EventAdmissionSubmission": {
       "type": "object",
-      "description": "Closed Event admission. The signed grant carries the ordinary Human single-use timeout authorization. No separate post-join escrow write.",
+      "description": "Closed Event admission. Only self join and knock may supply untrusted routing hints. A signed grant authorizes one physical allocation after an eligible MLS join.",
       "required": [
         "event"
       ],
@@ -1018,7 +1018,7 @@
         },
         "mls_group_state_material": {
           "$ref": "./authority-commit-operations.schema.json#/$defs/mls_group_state_material",
-          "description": "Inline exported GroupInfo and ratchet_tree bytes for a client self ak.mls.genesis submission. Forbidden on every other Event kind and on peer inner EventAdmissionSubmission carriers (where authority_forward carries mls_group_state_material at the top level)."
+          "description": "Inline Genesis material on self submission, also retained in the final slot of a forwarded Direct founding unit. Ordinary peer forwarding uses top-level material."
         },
         "recovery_policy_approval": {
           "$ref": "./recovery-policy.schema.json#/$defs/recovery_policy_approval",
@@ -1035,14 +1035,39 @@
         },
         "request_descriptor": {
           "$ref": "./agent-operations.schema.json#/$defs/home_request_descriptor"
+        },
+        "authority_locator_hints": {
+          "$ref": "./realm-join-intake.schema.json#/$defs/join_target/properties/authority_locator_hints"
         }
       },
       "additionalProperties": false,
       "dependentSchemas": {
         "mls_join_keypackage_grant": {
+          "description": "A well-formed grant on a knock reaches the eligibility gate. It never authorizes allocation and is rejected as mls_join_grant_not_applicable only after visibility and eligibility checks.",
           "properties": {
             "event": {
-              "$ref": "./keypackage-operations.schema.json#/$defs/mls_join_member_event"
+              "anyOf": [
+                {
+                  "$ref": "./keypackage-operations.schema.json#/$defs/mls_join_member_event"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "const": "ak.member.state"
+                    },
+                    "payload": {
+                      "required": [
+                        "membership"
+                      ],
+                      "properties": {
+                        "membership": {
+                          "const": "knock"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
             }
           }
         },
@@ -1079,6 +1104,34 @@
           "required": [
             "event"
           ]
+        },
+        "authority_locator_hints": {
+          "properties": {
+            "event": {
+              "anyOf": [
+                {
+                  "$ref": "./keypackage-operations.schema.json#/$defs/mls_join_member_event"
+                },
+                {
+                  "properties": {
+                    "kind": {
+                      "const": "ak.member.state"
+                    },
+                    "payload": {
+                      "required": [
+                        "membership"
+                      ],
+                      "properties": {
+                        "membership": {
+                          "const": "knock"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
         }
       },
       "allOf": [

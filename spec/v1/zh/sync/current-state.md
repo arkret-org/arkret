@@ -106,11 +106,11 @@ membership 为 `join` 才满足 gate（[`../governance/join-policy.md` §4](../g
 - `agent_action_approval`：以 `approval_id` 选择一条 controller 对 exact 预写 Event 的不可变确认；
   `(controller ActorId, approval_nonce)` 是一次性分配，exact replay 返回原结果，换字节复用 nonce 必须零写入拒绝；
 - `agent_action_request_decision`：以 `(controller_actor_id, realm_id, request_event_id)` 选择目标治理站 G 对一条带 `request_id` 的跨站／同站 Agent action request 的唯一权威终态裁决（`value` 引用 [`agent-operations.schema.json#/$defs/agent_action_request_decision`](../../artifacts/schemas/agent-operations.schema.json)，`decision ∈ {"approved", "closed_expired"}`），由首次胜出的带 `request_id` `ak.agent.action_approve`（写 `"approved"`）或过期结算 `ak.{self,peer}.agent.action_request.command.settle.v1`（写 `"closed_expired"`）一次性写入；`ak.{self,peer}.current_state.read.exact.v1` 仅在调用方通过披露资格校验且当前 G 具备完整治理任期覆盖（含 `RealmAuthorityHandoff` 私态完整导入完毕）时返回 `present` 或 `never_written`（`G0 -> G1` 交接在途或覆盖不完整时返回 `revision_unavailable`，越权／不可见统一 `not_found`）。外层必须返回同切面的 `governance_generation` 和 `effective_stream_head`。present 的 selector.request_event_id 必须等于 value.request_event_id。仅 approved 必带 revision，commit_id、stream_position 同源于批准覆盖提交且 commit_id 与 value 相等。closed_expired 为仅含 request_event_id、decision、committed_at 的私账决定，禁止 revision。相同流头也可从 never_written 变为 closed_expired，禁止按流头缓存空态，须同切面核验原生终态表与 private_state_digest 完整导入证据。
-- `sidecar_exchange_controls` 按本流及私人 Strand 定位。原签控制按原保护方式验证，认证密文先解密，再按 exchange_id、basis_event_ids 与 action 折叠。
+- `sidecar_exchange_controls` 按私人流、Strand 及控制 Event 唯一定位，value 直接保存 encrypted_payload，revision 为该事件的接纳修订。原签控制按原保护方式验证，认证密文先解密，再按 exchange_id、basis_event_ids 与 action 折叠。
 
 **群内资料覆盖精确读（`ak.vector.realm.profile_override_read.v1`）。** self 请求限定 `stream_ref={kind:"realm",realm_id}`，peer 沿用外层 `realm_id`。两者只用 `{kind:"actor_profile_realm_override",actor_profile_id}`。G 在同一切面先核调用账号当前有效成员读取权、资料归属及目标成员与资料的可见性。未知 Realm、未知资料、无权或不可见统一 `not_found`。已获权但任期、来源或覆盖不完整返回 `revision_unavailable`。确证该键从未写入才返回 `never_written`。已有写入必须返回 `present` 和完整 `current_actor_profile_realm_override` 行，保留 assertion set 与最后影响该行的 revision。两种结果均绑定同一任期及有效流头，禁止从快照缺项推断未写入。展示与条件更新按下文在已接纳提交顺序上折叠，不按 dot 排序决定胜者。全部 unset 后与未写入时的摘要输入同为 `{}`，清空不删除已写入事实。不得用折叠值覆盖原集合。
 
-self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义、关联或交互控制。定义只传 kind，关联再传 `source_context_ref`，交互控制再传私人 `strand_id`。由该流导出 私人 RealmId。H 在同一切面核对端点、准入世代和下界。失权、不可见或未知流统一隐藏。已获准且确知从未写入时才可给 never_written。present 与 never_written 从 `effective_stream_head.stream_ref` 取得唯一流坐标。逐项核结果来源、修订及 selector，私人流任期固定 0。peer 只处理 Realm 的既有 selector，私人流不转发。
+self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义、关联或交互控制。定义只传 kind，关联再传 `source_context_ref`，交互控制必传 `{kind:"sidecar_exchange_controls",realm_id,strand_id,control_event_id}`，realm_id 必须与流一致。仅可核验一个已知控制事件及其修订。未知、失权或低于可读下界均同形返回 `not_found`，不得返回 never_written。未知控制项只能通过受权快照分页加连续流尾部发现。H 在同一切面核对端点、准入世代和下界。失权、不可见或未知流统一隐藏。已获准且确知从未写入时才可给 never_written。present 与 never_written 从 `effective_stream_head.stream_ref` 取得唯一流坐标。逐项核结果来源、修订及 selector，私人流任期固定 0。peer 只处理 Realm 的既有 selector，私人流不转发。
 
 `ak.peer.current_state.read.exact.v1` 将原 `requester_account_id` 与同一 self selector 送到当前 G。H 认证原会话；G 要求完整账号的 station_id 等于已验 Source-Service-ID，并独立按各类 selector 的当前披露门在同一治理任期／stream cut 读取。除下述无流头的 member_cleanup_basis 专项外，只有原签发人的 owned_agent grant 沿既有退群后精确撤权读取例外；受管 Applet 设备仍直接访问 G。对带流头的答复，H 独立解析并核 G 的当前权威、同 Realm／stream、generation、selector 和 revision 不超 head，再复核原 session／device 与交付权限。超时、换任期、缺覆盖或缺项均为 revision_unavailable，不能推出 never_written；越权、不可见与未知目标统一 not_found。
 
@@ -132,7 +132,7 @@ self 精确读取用 `stream_ref` 和 selector。私人流只向 H 请求定义�
 - `schema_definition`：以稳定 JSON Schema `$id` 选择 create-once 定义；exact replay 幂等，异字节复用同 id 拒绝；
 - `sidecar`：以 Event-derived `realm_id` 选择私人 Realm 的 Sidecar 投影；create 同时占用
   `(controller_account_id, source_realm_id)` singleton，禁止第二个 live Sidecar；
-- `sidecar_exchange_controls` 按私人 realm_id 和真实 strand_id 选择带独立 Event dot 的集合，不以密文内部值索引。
+- `sidecar_exchange_controls` 按私人 realm_id、真实 strand_id 和 control_event_id 选择一行，不以密文内部值索引。
 - `sidecar_context`：以 `(realm_id, canonical source_context_ref)` 选择版本化 UI context attach；
 - `strand_watch`：以 `(strand_id, watcher_actor_id)` 选择 watch current value；值是
   `null` 或 `{level, level_public?}`，`expected_commit_id` 只作 revision CAS，不进入结果；

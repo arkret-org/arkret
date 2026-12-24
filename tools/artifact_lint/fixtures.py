@@ -1813,7 +1813,7 @@ def _check_human_pcr_genesis_chain(
             if authorize_envelope.get("actor_id") != step1_envelope.get("actor_id"):
                 lint.fail(
                     path,
-                    f"{authorize_name}: both Events of one genesis unit must carry the "
+                    f"{authorize_name}: the create and authorize Events must carry the "
                     "same account ActorId",
                 )
             authorize_id = authorize.get("derived_event_id")
@@ -5590,7 +5590,7 @@ def check_human_pcr_registration_anchor_binding(lint: Lint) -> None:
     if not isinstance(binding, dict):
         lint.fail(
             pcr_path,
-            "founding_event_proof_binding MUST separate the two Events' signing material; one "
+            "founding_event_proof_binding MUST separate root and device signing material; one "
             "shared device method is what left this branch unconstructible",
         )
         return
@@ -5638,6 +5638,9 @@ def check_human_pcr_registration_anchor_binding(lint: Lint) -> None:
             f"complete device_id, so its verification method MUST be {did}#{device_id}, got "
             f"{authorize_method!r}",
         )
+    policy_binding = binding.get("policy_event", {})
+    if policy_binding != {"verification_method": authorize_method, "policy_signature_method": authorize_method}:
+        lint.fail(pcr_path, "initial policy and its Event must use the founding device method")
     if authorize_method == root_method:
         lint.fail(
             pcr_path,

@@ -1319,7 +1319,7 @@
     },
     {
       "case_id": "unkeyed_member_rejoin_sequence",
-      "given": "Invited member left before acquiring a leaf. G accepts the reserved rejoin draft; C persists J and exact request before claim. H returns a selected claim. C crashes before Add",
+      "given": "Invited member left before acquiring a leaf. G accepts the signed rejoin Event and its bound grant. C persists J and exact request before claim. H returns a selected claim. C crashes before Add",
       "expected": {
         "decision": "resume the same journal and claim; Add only with the current J; first join also binds the accepted membership Commit before allocation"
       },
@@ -1576,7 +1576,7 @@
       ]
     }
   ],
-  "reserved_member_event": {
+  "signed_member_event": {
     "kind": "ak.member.state",
     "scope_ref": {
       "kind": "realm",
@@ -1615,11 +1615,11 @@
       "decision_points": [
         {
           "id": "signed_first_and_rejoin_receipts",
-          "requirement": "First and returning members use separately verified commitments binding the same exact draft and target.",
+          "requirement": "First and returning members use verified grants bound to the exact signed member Event and target.",
           "evidence": [
             "/schema_validation_cases/@case_id=first_join_signed_grant",
             "/schema_validation_cases/@case_id=rejoin_join_signed_grant",
-            "/reserved_member_event/producer_proof"
+            "/signed_member_event/producer_proof"
           ]
         },
         {

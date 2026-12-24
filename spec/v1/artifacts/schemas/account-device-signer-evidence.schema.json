@@ -60,6 +60,7 @@
       "additionalProperties": false
     },
     "forward_account_device_signer_evidence": {
+      "x-arkret-max-canonical-bytes": 65536,
       "description": "Shared authority_forward and MIMI origin-Station liveness and PCR coordinate closure for Human Account Devices. Pairs the closed 6-field endpoint_liveness_attestation (omitting owner_transfer_acceptance_intent_digest, reusable across events within <=30s) with service_resolution_index into the enclosing submission's service_resolutions dictionary and event_authorization carrying the per-event and origin-PCR historical coordinates. Resolve the signed endpoint_bundle_id from the enclosing peer submission and recover the 7 omitted endpoint projection fields from (endpoint_bundle_id, device_authorize_event_id).",
       "type": "object",
       "required": [

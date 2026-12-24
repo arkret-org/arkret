@@ -3111,16 +3111,105 @@
       "success_shape_kind": "typed_response",
       "request": {
         "schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_source",
-        "schema_kind": "object",
-        "required": [
-          "attestation",
-          "origin_resolution"
-        ],
+        "schema_kind": "oneOf",
+        "required": [],
         "properties": [
           "attestation",
-          "origin_resolution"
+          "origin_resolution",
+          "predecessor_authorization_event_ids",
+          "superseded_endpoints",
+          "intent",
+          "source_service_id",
+          "destination_service_id",
+          "governance_generation",
+          "census_commitment",
+          "array_kind",
+          "start_index",
+          "items"
         ],
-        "closed": true
+        "closed": true,
+        "variants": [
+          {
+            "schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_source",
+            "schema_kind": "object",
+            "required": [
+              "attestation",
+              "origin_resolution",
+              "predecessor_authorization_event_ids",
+              "superseded_endpoints"
+            ],
+            "properties": [
+              "attestation",
+              "origin_resolution",
+              "predecessor_authorization_event_ids",
+              "superseded_endpoints"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_source",
+            "schema_kind": "object",
+            "required": [
+              "attestation",
+              "origin_resolution"
+            ],
+            "properties": [
+              "attestation",
+              "origin_resolution"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_source",
+            "schema_kind": "object",
+            "required": [
+              "intent",
+              "source_service_id",
+              "destination_service_id",
+              "governance_generation",
+              "census_commitment",
+              "array_kind",
+              "start_index",
+              "items"
+            ],
+            "properties": [
+              "intent",
+              "source_service_id",
+              "destination_service_id",
+              "governance_generation",
+              "census_commitment",
+              "array_kind",
+              "start_index",
+              "items"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_source",
+            "schema_kind": "object",
+            "required": [
+              "intent",
+              "source_service_id",
+              "destination_service_id",
+              "governance_generation",
+              "census_commitment",
+              "array_kind",
+              "start_index",
+              "items"
+            ],
+            "properties": [
+              "intent",
+              "source_service_id",
+              "destination_service_id",
+              "governance_generation",
+              "census_commitment",
+              "array_kind",
+              "start_index",
+              "items"
+            ],
+            "closed": true
+          }
+        ]
       },
       "response": {
         "schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_response_body",
@@ -3154,6 +3243,17 @@
             "properties": [
               "cleanup",
               "delivery_attestation"
+            ],
+            "closed": true
+          },
+          {
+            "schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_scope_cleanup_response_body",
+            "schema_kind": "object",
+            "required": [
+              "state"
+            ],
+            "properties": [
+              "state"
             ],
             "closed": true
           }
@@ -3564,7 +3664,8 @@
           "requester_account_id",
           "invite_id",
           "realm_invite_link_id",
-          "link_proof"
+          "link_proof",
+          "intent"
         ],
         "closed": true
       },
@@ -7150,7 +7251,6 @@
         ],
         "properties": [
           "accepted_count",
-          "rejections",
           "keypackage_refs"
         ],
         "closed": true
@@ -7704,7 +7804,8 @@
         "properties": [
           "request_id",
           "target",
-          "intent"
+          "intent",
+          "link_proof"
         ],
         "closed": true
       },
@@ -7713,11 +7814,13 @@
         "schema_kind": "object",
         "required": [
           "request_id",
-          "authority_bundle"
+          "authority_bundle",
+          "mls_activated"
         ],
         "properties": [
           "request_id",
-          "authority_bundle"
+          "authority_bundle",
+          "mls_activated"
         ],
         "closed": true
       }

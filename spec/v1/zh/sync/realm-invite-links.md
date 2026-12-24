@@ -42,21 +42,23 @@ tok MUST 只在HTTPS fragment内；客户端读取后 MUST 清理地址栏。lan
 
 产品默认选择7天、1次，并在签名前明确显示。Realm policy bundle中的 `invite_link_limits` 是生成限制：`max_lifetime_ms` 默认 2592000000，取值范围为 60000 至 4294967295000 毫秒，max_use_count_per_link默认1000且必须为正整数；创建寿命不得短于60秒，也不得超过该cut上的最大寿命。客户端使用既有Event可信时间窗口；治理方必须在接纳时确认尚未过期，且expires_at相对创建Event.created_at的寿命满足限制。超限拒绝，不修改已签payload。限制只约束新创建，不悄悄延长、缩短或增减已接纳链接；当前加入策略仍逐次生效。
 
-创建Event、冻结定义与active生命周期 MUST 在同一个StreamCommit事务中持久化。得到真实accepted Commit前客户端 MUST NOT 将链接显示为可用。精确重试保留原Event与seed，不重新发钥。服务端只能读取公钥及授权定义，不能恢复链接秘密；丢失秘密后由有权管理者撤销旧链接、创建新链接。替换不另定义rotate alias，旧撤销必须先获得终局确认。
+创建Event、冻结定义与active生命周期 MUST 在同一个StreamCommit事务中持久化。得到真实accepted Commit前客户端 MUST NOT 将链接显示为可用。精确重试保留原Event与seed，不重新发钥。服务端只能读取公钥及授权定义，不能恢复链接秘密；丢失秘密后由有权管理者撤销旧链接、创建新链接。
+
+替换链接须先取得旧链 revoke 终局再提交新链 create，获接纳后才展示；允许本地预生成 seed。失答逐笔原件重试，禁止并发双活或合并回滚复活旧链。
 
 ## 4. 持有证明与账号确认
 
 public_key是原创建Event冻结的32-byte Ed25519公钥；不是DID verification method，也不得代替账号producer key。链接持有证明使用既有Ed25519／SHA256／RFC8785密码原语；[持有证明](../../artifacts/schemas/realm-invite-link.schema.json#/$defs/proof) 只携带 `signature_algorithm` 和 `signature`，验证方根据用途和完整账号重建签名输入。
 
-接受transcript是 `utf8("ak.realm_invite_link.accept_proof.v1\n") || canonical_json({realm_id,realm_invite_link_id,subject_account_id,request_id,audience:"arkret.realm_invite_link.accept"})`。preview 使用独立 `ak.realm_invite_link.preview_proof.v1` context及 `arkret.realm_invite_link.preview` audience，绑定相同完整目标与请求身份；它不能成为接受证明。只有对应current链接定义的公钥可以验证证明。prepare 仅获取权威材料，MUST NOT 在 intent 中携带 link_proof。
+接受transcript是 `utf8("ak.realm_invite_link.accept_proof.v1\n") || canonical_json({realm_id,realm_invite_link_id,subject_account_id,request_id,audience:"arkret.realm_invite_link.accept"})`。preview 使用独立 `ak.realm_invite_link.preview_proof.v1` context及 `arkret.realm_invite_link.preview` audience，绑定相同完整目标与请求身份；它不能成为接受证明。只有对应current链接定义的公钥可以验证证明。预览及 prepare 当且仅当目标带 realm_invite_link_id 时，须在顶层携带该预览用途的 link_proof。链接来源允许预检 knock 或 invite_link_accept，接受意图中的链接 ID 必须逐字匹配目标，禁止上传 secret_seed 或提前发送 accept_proof。
 
 `ak.realm_invite_link.accept` 的 [payload](../../artifacts/schemas/realm-invite-link.schema.json#/$defs/accept_payload) 必须携带 `realm_invite_link_id`、`request_id` 和 `link_proof`。签名输入及使用记录中的 `subject_account_id` MUST 取自 `envelope.actor_id` 的完整账号分量，MUST NOT 在接受载荷中重复携带。普通账号 producer proof 覆盖包含 link_proof 的完整 Event。持有证明不能转移至另一账号、另一Station、另一链接、另一Realm或另一用途。仅持有账号签名或仅持有链接证明都不足。
 
 策略要求申请人出示入群证明时，申请人 MUST 在签署接受 Event 前把 `gate_proofs[]` 放在
 `link_proof` 同级。它复用普通成员 join 的数组、上限与逐 gate 校验规则，申请人签名覆盖完整 payload。
 每项的 `applicant_actor_id` 必须是该 Event 的完整账号 Actor。链接持有证明仍按本节固定 transcript 验证。
-无需申请人证明时可以省略数组。客户端应在签名和预约前告知申请人，原件包含提交的证明，
-普通加密群的 C、H、G 可在相应的预约、领取和治理步骤取得它，接纳后按成员 Event 的原有可见范围披露。
+无需申请人证明时可以省略数组。客户端应在签名前告知申请人，原件包含提交的证明，
+H 与 G 在提交与治理时核验，接纳后按成员 Event 既有范围披露。
 
 客户端只向自己的Station调用正式Realm preview／prepare／Event submit。既有RealmJoinIntent和目标合同增加闭合、互斥的链接来源分支；MUST NOT 用InviteId、裸URL、未登记resolve_target或x_*承载新授权。自己的Station独立验证nonce-bound RealmAuthorityBundle及当前治理身份，peer请求使用普通服务间认证，不转发用户bearer。
 
@@ -64,9 +66,9 @@ public_key是原创建Event冻结的32-byte Ed25519公钥；不是DID verificati
 
 链接持有者显式确认后才签署接受Event。治理方在同一Realm授权锁定cut核对：创建原件／公钥、active且未撤销、接受线性化时点严格早于expires_at、创建者当前仍具适用Realm邀请权限、全部现行join_rule／join_policy／ban及主体资格门、同账号未使用、已用集合基数小于max_use_count。会话退出和密钥轮换不追溯撤销创建事实，新的接受仍遵守当前Realm授权。
 
-在允许接受链接的规则下，接受者的权威成员前态必须为 leave，但 knock_restricted 要求同一 Realm 的同一完整 Actor 已由 G 接纳为 knock。G 在入群事务核对该前态。接受者必须尚未join；已经是成员的打开或重复尝试不产生新Commit、使用记录或成员写入。`realm_invite_link_use` 的身份是(link ID,canonical_json(完整subject_account_id))，create-locked、不可删除或复用，记录必须引用本次真实接受Event／Commit。同一账号每链接至多一次；退出后不得再凭同链接入组，同principal在另一Station是另一个账号。次数以完整账号而非自然人为单位。
+在允许接受链接的规则下，接受者的权威成员前态必须为 leave，但 knock_restricted 要求同一 Realm 的同一完整 Actor 已由 G 接纳为 knock。按[加入前预览](./invite-addressing.md)由 G 在预检时核前态及冷却期，失配返回 409。普通预览不检查特定动作前态。最终入群事务必须重新核验，期间敲门失效则拒绝且不计次。接受者必须尚未join；已经是成员的打开或重复尝试不产生新Commit、使用记录或成员写入。`realm_invite_link_use` 的身份是(link ID,canonical_json(完整subject_account_id))，create-locked、不可删除或复用，记录必须引用本次真实接受Event／Commit。同一账号每链接至多一次；退出后不得再凭同链接入组，同principal在另一Station是另一个账号。次数以完整账号而非自然人为单位。
 
-普通加密 Realm 的接受者按[设备生命周期 §9.3](../crypto-media/device-lifecycle.md)为本次接受 Event 取得私有签名回执，治理站原子消费回执并接纳同一 Event。G 在成员事务验证原签 Event 的链接和 Join Policy，成功时才使用名额。链接撤销、过期、名额耗尽、资格丧失或策略变化致使原证明不再匹配时，最终接纳拒绝，使用次数及成员状态均无写入。精确重试恢复该 Event 的原始 Commit。
+普通加密 Realm 的接受者按[设备生命周期 §9.3](../crypto-media/device-lifecycle.md)在直接入群时依次签署接受 Event 与 mls_join_keypackage_grant，一次提交，由治理站原子接纳。敲门不携许可。G 在成员事务验证原签 Event 的链接和 Join Policy，成功时才使用名额。链接撤销、过期、名额耗尽、资格丧失或策略变化致使原证明不再匹配时，最终接纳拒绝，使用次数及成员状态均无写入。精确重试恢复该 Event 的原始 Commit。
 
 使用记录、按当前规则完成的成员 knock→join 或 leave→join、原Event、StreamCommit、必要outbox与索引 MUST 同事务提交。max_use_count前态在该事务内求值，MUST NOT 让producer签某个head或旧计数来模拟排序。最后一次额度并发只能一个成功；全部拒绝零共享写入。计数规范来源为已接纳使用事实的唯一集合基数；物化counter只是可重建索引，MUST NOT 独立修改、因退群返还、因GC或交接清零。集合完整性与基数约束必须登记为security admission合同。
 
@@ -78,9 +80,9 @@ public_key是原创建Event冻结的32-byte Ed25519公钥；不是DID verificati
 
 `ak.realm_invite_link.revoke` 引用精确链接ID，由当前有相应权限的创建者或Realm管理者签署。撤销在同Realm stream提交active→revoked后永久生效；不能恢复或通过重写URL／seed绕过。原撤销Event精确重试返回原终局，不追加新状态改变。撤销先提交则后接受拒绝；接受先提交则保留已加入成员，踢人使用独立成员管理Event。
 
-存储生命周期只保存active／revoked。管理 `RealmInviteLinkView` 从原件及current派生期限、max_use_count、use_count和显示status；评估时刻使用 `evaluated_at`，表示该 View 判断期限和展示状态时的 canonical UTC 时刻。显示优先级revoked、expired、exhausted、active，不把显示状态当独立授权。读取与分页复用正式Realm current／history面与其披露权限，不返回秘密或把Replica旧View当当前接纳权威。预览只披露现行政策允许的入组前摘要，不泄露成员列表、消息或MLS secrets。
+存储生命周期只保存active／revoked。管理 `RealmInviteLinkView` 从原件及current派生期限、max_use_count、use_count和显示status；评估时刻使用 `evaluated_at`，表示该 View 判断期限和展示状态时的 canonical UTC 时刻。显示优先级revoked、expired、exhausted、active，不把显示状态当独立授权。读取与分页复用正式Realm current／history面与其披露权限，不返回秘密或把Replica旧View当当前接纳权威。预览返回获准的最小签前字段，可选展示内容另核政策，不泄露成员列表、消息或MLS secrets。
 
-未知、撤销、过期、耗尽、错账号和无权认领对外统一not_found；管理员自身有权读取的状态可显示原因。schema、认证及已登记运行错误保留其原分类，不能以404掩盖内部错误。失败审计不得记录秘密。
+未知、撤销、过期、耗尽、错账号和无权认领对外统一not_found。链接接受预检时该完整账号已用过本链接也在成员前态判定前统一返回 404；管理员自身有权读取的状态可显示原因。schema、认证及已登记运行错误保留其原分类，不能以404掩盖内部错误。失败审计不得记录秘密。
 
 ## 7. 合同闭合与能力广告
 

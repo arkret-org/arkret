@@ -894,7 +894,7 @@
     },
     "sidecar_exchange_control_payload": {
       "type": "object",
-      "description": "Partition controls by verified private Realm and target Strand. Preserve independent Event dots. Validate request and exchange after decryption.",
+      "description": "Store the encrypted envelope once per verified private Realm, Strand and control Event. Validate request and exchange after decryption.",
       "required": [
         "strand_id",
         "encrypted_payload"
@@ -3634,7 +3634,7 @@
         "founding_unit_digest": {
           "type": "string",
           "pattern": "^sha256:[0-9a-f]{64}$",
-          "description": "Digest of the accepted four Event atomic founding unit this binding endorses."
+          "description": "Digest of the accepted five Event atomic founding unit this binding endorses."
         },
         "authorization_basis": {
           "$ref": "#/$defs/direct_conversation_authorization_basis"

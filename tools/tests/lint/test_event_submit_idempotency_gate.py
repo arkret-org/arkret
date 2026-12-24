@@ -86,11 +86,11 @@ class EventSubmitIdempotencyGateTest(unittest.TestCase):
             prose_mutate=lambda prose: prose + "\n两项虽登记为 `protocol_sequence`。\n",
         )
 
-    def test_prose_must_reject_batch_partial_retry(self) -> None:
+    def test_prose_requires_item_scoped_retry(self) -> None:
         self.assert_red(
             marker="normative prose omits",
             prose_mutate=lambda prose: prose.replace(
-                "不存在顶层 `accepted[]`／`duplicate[]`",
+                "仅重组未终结且仍有权的原项",
                 "当前登记 schema 允许逐项求差",
             ),
         )

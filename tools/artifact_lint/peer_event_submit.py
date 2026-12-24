@@ -53,7 +53,7 @@ PROSE_MARKERS = {
         "不携带 `founding_authority_evidence`",
         "重签第二套 Commit",
         "第二轮 fanout",
-        "第四个 Commit 的 `committed_at` 是唯一 founding acceptance time",
+        "第五个 Commit 的 `committed_at` 是唯一 founding acceptance time",
     ),
     SPEC_ROOT / "zh" / "crypto-media" / "device-lifecycle.md": (
         "#### 8.2.2 真实 Account Device producer 解析（normative）",
@@ -359,24 +359,25 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         "#/$defs/direct_conversation_member_join_submission",
         "#/$defs/direct_conversation_member_join_submission",
         "#/$defs/direct_conversation_strand_create_submission",
+        "#/$defs/direct_conversation_mls_genesis_submission",
     ]
     actual_order = [_ref_name(item) for item in events.get("prefixItems", [])]
-    if events.get("minItems") != 4 or events.get("maxItems") != 4 or events.get("items") is not False or actual_order != expected_order:
-        _fail(lint, SCHEMA, "self founding unit must be exactly realm/create, founder/join, peer/join, strand/create")
+    if events.get("minItems") != 5 or events.get("maxItems") != 5 or events.get("items") is not False or actual_order != expected_order:
+        _fail(lint, SCHEMA, "self founding unit must be exactly realm/create, founder/join, peer/join, strand/create, MLS Genesis")
     if "founding_authority_evidence" in self_founding.get("properties", {}):
         _fail(lint, SCHEMA, "self founding unit must reject founding_authority_evidence echo")
 
     peer_founding = defs["direct_conversation_founding_federation_submission"]
     if _required(peer_founding) != {"unit_kind", "committed_events", "founding_authority_evidence"} or set(peer_founding.get("properties", {})) != _required(peer_founding):
-        _fail(lint, SCHEMA, "peer founding unit must require only four source rows and authority evidence")
+        _fail(lint, SCHEMA, "peer founding unit must require only five source rows and authority evidence")
     if peer_founding.get("additionalProperties") is not False:
         _fail(lint, SCHEMA, "peer founding unit must be closed")
     founding_rows = peer_founding.get("properties", {}).get("committed_events", {})
-    if founding_rows.get("minItems") != 4 or founding_rows.get("maxItems") != 4 or founding_rows.get("items") is not False:
-        _fail(lint, SCHEMA, "peer founding committed row count must be exactly four")
+    if founding_rows.get("minItems") != 5 or founding_rows.get("maxItems") != 5 or founding_rows.get("items") is not False:
+        _fail(lint, SCHEMA, "peer founding committed row count must be exactly five")
     founding_outcome = defs.get("direct_conversation_founding_acceptance_outcome", {})
     if _required(founding_outcome) != {"unit_kind", "status", "commits"} or set(founding_outcome.get("properties", {})) != _required(founding_outcome):
-        _fail(lint, SCHEMA, "founding outcome must return only the four source commits")
+        _fail(lint, SCHEMA, "founding outcome must return only the five source commits")
 
     direct_key = "direct_conversation_founding_forward"
     direct = defs.get(direct_key, {})
@@ -402,12 +403,12 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         or auth.get("additionalProperties") is not False
         or _required(auth) != {"event_ids", "verification_method", "destination_service_id", "forward_body_digest",
                                "authorization_ref", "revision", "governance_generation", "accepted_at"}
-        or ids.get("type") != "array" or ids.get("minItems") != 4 or ids.get("maxItems") != 4
+        or ids.get("type") != "array" or ids.get("minItems") != 5 or ids.get("maxItems") != 5
         or ids.get("uniqueItems") is not True
         or _ref_name(ids.get("items")) != "./common-ids.schema.json#/$defs/event_id"
         or _ref_name(direct.get("properties", {}).get(agent_key)) != "./agent-authority-evidence.schema.json#/$defs/agent_producer_evidence"
     ):
-        _fail(lint, SCHEMA, "Direct forwarding requires one Device proof with four ordered Event IDs or one Agent proof")
+        _fail(lint, SCHEMA, "Direct forwarding requires one Device proof with five ordered Event IDs or one Agent proof")
 
     condition = {"required": [direct_key], "properties": {direct_key: {"required": [device_key]}}}
     resolutions = peer_properties.get("service_resolutions", {})
@@ -431,10 +432,10 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             "#/$defs/submit_response_body",
             "#/$defs/direct_conversation_founding_acceptance_outcome",
         ]
-        or commits.get("minItems") != 4 or commits.get("maxItems") != 4
+        or commits.get("minItems") != 5 or commits.get("maxItems") != 5
         or _ref_name(commits.get("items")) != "./stream-commit.schema.json"
     ):
-        _fail(lint, SCHEMA, "Direct forward acceptance must return exactly four source Commits")
+        _fail(lint, SCHEMA, "Direct forward acceptance must return exactly five source Commits")
 
     atomic = defs.get("peer_registered_atomic_unit", {}).get("oneOf", [])
     atomic_refs = [_ref_name(item) for item in atomic if isinstance(item, dict)]
@@ -489,7 +490,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             CONTRACT,
             "self Event-submit notes",
             str(self_row.get("notes", "")),
-            ("same four consecutive source StreamCommits", "fourth committed_at is the sole acceptance time"),
+            ("same five consecutive source StreamCommits", "fifth committed_at is the sole acceptance time"),
         )
 
     code_rows = [
@@ -526,7 +527,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             ERRORS,
             "Direct Conversation materialization-conflict code",
             str(materialization_conflict.get("description", "")),
-            ("four exact Events", "four consecutive source StreamCommits", "founding-authority evidence"),
+            ("five exact Events", "five consecutive source StreamCommits", "founding-authority evidence"),
         )
     slot_committed = _find(code_rows, "code", "direct_conversation_slot_already_committed")
     if not isinstance(slot_committed, dict):
@@ -537,7 +538,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             ERRORS,
             "Direct Conversation slot-committed code",
             str(slot_committed.get("description", "")),
-            ("same four byte-identical source StreamCommits", "without changing the fourth committed_at"),
+            ("same five byte-identical source StreamCommits", "without changing the fifth committed_at"),
         )
 
     mapping_row = _find(mapping.get("operations"), "operation_id", "ak.peer.events.command.submit.v1")
@@ -554,7 +555,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
             ERROR_MAPPING,
             "self Event-submit error-map description",
             str(self_mapping_row.get("description", "")),
-            ("four consecutive StreamCommits",),
+            ("five consecutive StreamCommits",),
         )
 
     units = contract.get("atomic_unit_registry", {}).get("units", [])
@@ -573,7 +574,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         PROFILES,
         "Direct Conversation founding-slot invariant",
         slot_invariant,
-        ("same four byte-identical source StreamCommits", "without changing the fourth committed_at"),
+        ("same five byte-identical source StreamCommits", "without changing the fifth committed_at"),
     )
 
     founding_slot_description = str(
@@ -584,7 +585,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         SCHEMA,
         "authority schema founding-slot description",
         founding_slot_description,
-        ("same four byte-identical source StreamCommits", "without changing the fourth committed_at"),
+        ("same five byte-identical source StreamCommits", "without changing the fifth committed_at"),
     )
 
     vector_rows = vectors.get("vectors")
@@ -636,7 +637,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
     if "sole member is founding_authority_evidence" not in authoring or "rejects any echo" not in authoring:
         _fail(lint, VECTORS, "authoring-material vector must pin the evidence/submission non-echo boundary")
     admission = descriptions.get("ak.vector.direct_conversation.founding_admission.v1", "")
-    if "same four byte-identical source StreamCommits" not in admission or "fourth committed_at" not in admission:
+    if "same five byte-identical source StreamCommits" not in admission or "fifth committed_at" not in admission:
         _fail(lint, VECTORS, "founding-admission vector must pin commit-only finality")
 
     required_cases = {
@@ -652,16 +653,16 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         _fail(lint, FIXTURE, f"fixture cases drift: expected {sorted(required_cases)}, got {sorted(actual_cases)}")
     direct_case = _find(fixture.get("cases"), "name", "direct_conversation_founding") or {}
     required_direct = {
-        "direct_forward_device_one_proof_four_ordered_ids": "four_consecutive_commits_without_second_finality",
-        "direct_forward_agent_same_method_four_originals": "four_consecutive_commits_without_second_finality",
-        "direct_forward_exact_retry": "same_four_commits_and_fourth_timestamp",
+        "direct_forward_device_one_proof_five_ordered_ids": "five_consecutive_commits_without_second_finality",
+        "direct_forward_agent_same_method_five_originals": "five_consecutive_commits_without_second_finality",
+        "direct_forward_exact_retry": "same_five_commits_and_fifth_timestamp",
         "direct_forward_key_reuse_changed_body": "duplicate_conflict_zero_writes",
         "direct_forward_device_missing_dictionary": "schema_rejected_zero_writes",
         "direct_forward_device_resolution_index_mismatch": "schema_rejected_zero_writes",
         "direct_forward_device_third_proof_tampered": "rejected_zero_writes",
         "direct_forward_device_first_replayed_for_third": "schema_rejected_zero_writes",
         "direct_forward_device_ids_swapped": "rejected_zero_writes",
-        "direct_forward_device_missing_fourth": "schema_rejected_zero_writes",
+        "direct_forward_device_missing_fifth": "schema_rejected_zero_writes",
         "direct_forward_agent_mixed_methods": "rejected_zero_writes",
         "direct_forward_single_commit_success": "response_rejected",
         "direct_forward_agent_resolution_dictionary": "schema_rejected_zero_writes",
@@ -672,7 +673,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         "direct_forward_device_extra_resolution": "schema_rejected_zero_writes",
         "direct_forward_device_revoked": "rejected_zero_writes",
         "direct_forward_device_expired": "rejected_zero_writes",
-        "direct_forward_device_expired_retry": "same_four_commits_and_fourth_timestamp",
+        "direct_forward_device_expired_retry": "same_five_commits_and_fifth_timestamp",
         "direct_forward_device_foreign_bundle": "rejected_zero_writes",
     }
     for name, outcome in required_direct.items():
@@ -737,7 +738,7 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         service_surface,
         "service-surface Event-submit section",
         service_submit_section,
-        ("founding success 只返回四个连续 source Commit", "第四个 Commit 的 `committed_at` 是唯一接受时间"),
+        ("founding success 只返回五个连续 source Commit", "第五个 Commit 的 `committed_at` 是唯一接受时间"),
     )
 
     device_lifecycle = SPEC_ROOT / "zh" / "crypto-media" / "device-lifecycle.md"
@@ -751,5 +752,5 @@ def check_peer_event_submit_semantic_union(lint: Lint) -> None:
         device_lifecycle,
         "device-lifecycle accepted-founding section",
         device_founding_section,
-        ("四笔连续 source `StreamCommit`", "`founding_authority_evidence` 与本地唯一 slot"),
+        ("五笔连续 source `StreamCommit`", "`founding_authority_evidence` 与本地唯一 slot"),
     )

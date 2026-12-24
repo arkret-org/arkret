@@ -949,6 +949,10 @@
     "schemas/event-envelope.schema.json#/allOf/2/then/properties/semantic_refs/contains/properties/role": [
       "direct_conversation_binding"
     ],
+    "schemas/event-envelope.schema.json#/allOf/3/then/properties/semantic_refs/items/not/properties/role": [
+      "direct_conversation_agent_provision",
+      "direct_conversation_contact_round"
+    ],
     "schemas/event-envelope.schema.json#/allOf/3/then/properties/semantic_refs/contains/properties/role": [
       "direct_conversation_founding_unit"
     ],

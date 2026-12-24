@@ -24,6 +24,8 @@ updated: 2026-09-20
 账户私有数据 SHOULD 作为 encrypted account data 或 actor-private Event 保存。通常只有 holder 的受信任设备有权读写；Sync / Station 只存储闭合加密 envelope 或不透明 bytes，不解析明文。唯一的例外形态是 registry 中 `storage="plaintext_account_data"` 且 `writer_authorities` 含 `station_cas` 的条目：这类 current state 由服务端在投递流程中写入（例如 `ak.account.invite_delivery`、`ak.account.holder_quarantine`），其明文内容本就是服务端基础设施已持有的材料，服务端不因此获得任何超出其既有信任域的信息；客户端 MUST 按该条目的 `plaintext_schema` 校验后再使用。`holder_event` writer 通过 `ak.self.actor_private_events.command.submit.v1` 提交原签 `ak.account_data.set`。
 每个值写入要求 key 的 `holder_self_operations` 包含 `put`，物理删除要求包含 `delete` 并满足 §5.3。
 `expected_server_revision` 始终取自 signed Event payload。Station-CAS writer 只能从受限的内部投递事务携带同名字段。
+
+接收站在 notify 投递事务内按固定锁序锁住 (holder, ak.account.invite_delivery)，读取最新 server_revision 与列表，重核接收策略、Consent、拒收名单与幂等记录。清过期、按 invite_id 去重替换并追加、按最旧 received_at 逐出至不超过 200 条，同交 server_revision + 1、account_data.station_cas 投影及去重记录。锁等待必须有界；超时或等效乐观 CAS 至多三次冲突耗尽时投递零写，禁止自旋或覆盖旧修订。一次码绑定、隔离与丢弃的固定时序和不透明响应保持不变。客户端整键 CAS 仍由本人解决冲突，服务端不得代合并。
 创建一个从未写入的 key 使用 `expected_server_revision="0"`。该整数是 account-private `server_revision_cas`
 的唯一名称，shared Realm current state 使用 `expected_commit_id: StreamCommitId`，二者不得互换、别名、双写或在验签后改名。
 

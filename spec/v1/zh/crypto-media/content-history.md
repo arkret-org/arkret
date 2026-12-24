@@ -300,6 +300,8 @@ Agent恢复记录使用authority-commit-operations的agent_runtime_historical_si
 普通policy版本更新、原writer正常撤销、active pointer切换而抹除已经accepted的历史事实。
 当前 reader 必须是目标 Account 自己的当前 accepted Device。每次重核授权、generation、policy 与原件可读权。持有旧 24 词不能取代当前 API 权限；旧设备、旧 recovery session、过期或已消费的 challenge 仍拒绝。
 
+current_device 必须逐 backup_id 调用 `ak.self.keys.backup.unlock_challenge.command.issue.v1`，冻结精确 request_id、backup_id、角色及 content_history 选择。禁止设备级通配挑战、跨包消费或批量释放。可在速率与字节预算内流水线准备独立请求；逐对象 unlock 时实时核当前设备代次、作用域成员和历史下界读取权，首包后撤权或吊销立即阻断后续包，冷备失败不得阻塞实时发送。
+
 issue_unlock_challenge 请求、响应和 unlock proof 逐字段绑定同一 content_history，禁止跨主体选择。相同 request_id 只允许完整 canonical 请求精确重放，改变 content_history 必须幂等冲突，不得重绑。每次使用 fresh challenge／nonce，TTL ≤ 300 秒，
 
 消费与返回immutable对象结果同事务。此读取不消费或重开已完成的identity RecoverySession，
@@ -489,10 +491,10 @@ MUST 在own Station与governor各自原生账本固定唯一nonce及完整I；�
 
 **当前原生来源**：own Station由prepared episode和完整账本取replacement／exact entry，先核当前reader再解析当前合法governor，
 以peer命令`ak.peer.mls.recovery_scope.command.reconcile.v1`（`POST /_arkret/peer/mls/recovery-scopes/reconcile`）
-发送closed recovery_scope_cleanup_source：仅attestation及完整冻结origin_resolution。客户端禁止自报来源。
-own Station在首次peer发送前，须将派生的完整peer body及其self请求／内层身份／challenge绑定原子耐久；
+发送封闭的 recovery_scope_cleanup_source。仅最终确认携带 attestation 及本次完整冻结的 origin_resolution；暂存页不发起交付观察。客户端禁止自报来源。
+own Station 在发送每页前耐久固定其完整 body 和内层身份；首次发送最终确认前将完整确认 body 及其 self 请求／内层身份／challenge 绑定原子耐久；
 崩溃重启或self exact retry复用原签来源，不重新签发同challenge。未发送的过期来源也不能原地改签，须明确失败后由fresh challenge发起新观察。
-attestation字段顺序为replacement、inventory_digest、inventory_entry、destination_service_id、predecessor_authorization_event_ids、superseded_endpoints、nonce_base64url、
+attestation字段顺序为replacement、inventory_digest、inventory_entry、destination_service_id、census_commitment、nonce_base64url、
 delivery_challenge_base64url、verification_method、attested_at、expires_at、signature。
 来源由replacement.actor_id.account_id.station_id的原生保管Station签发；§6.1绑定实际Human replacement，不按资源Agent猜Actor。
 predecessor_authorization_event_ids为本Actor在该exact scope／genesis关联的未完成前序恢复授权Event ref集合，按canonical字符串UTF8升序唯一；
@@ -506,6 +508,23 @@ predecessor_authorization_event_ids为本Actor在该exact scope／genesis关联�
 后继正常rekeyed在发布完成前使用它核前序关联。没有这份具名签名来源时不得用裸bool或新时间替代跨站因果资格。
 
 **精确替换范围（normative）。** H 在同一 `pcr_cut`、完整 Actor、`effective_scope`、`genesis_event_id` 锁序下，按原生代次及替换链核全准入、领取、消费、在途 Add 和外发意图。`superseded_endpoints` 逐项为 `{endpoint,authorization_event_id}`，按完整项 JCS 无符号 UTF-8 字节严格升序唯一。纳入全部被替换的普通授权、仅领取或在途授权、已结清及未结清的前次恢复旧授权，不纳入本次 replacement 或未被替换的合法端，包括新代次新增端。完整证明无实例才可为空。缺证保持准备中，禁止截断。此集合与前序关联分别冻结，同 I、同 episode 条目的 fresh 观察不得换绑，冲突为 `duplicate_conflict`。它不进入 I 摘要或库存，受完整来源签名与请求哈希保护。仅在受认证的 H 和目标 G 之间交付，禁止写入 `recovery_source_attestation`、名册、修复投影、self 终态证明或公开日志。
+
+**清单承诺与传输。** H 在预留 I 的同一事务冻结两份完整有序数组和 `census_commitment={predecessor_count,predecessor_digest,superseded_count,superseded_digest}`。两组字段依次对应 predecessor_authorization_event_ids 和 superseded_endpoints。count 为元素数（0 至 2^53−1），digest 为 `sha256:` 加完整数组 RFC 8785 JCS 的 SHA-256 小写十六进制，空数组也须计算。签名覆盖承诺，原数组不进 attestation。G 每次先核当前来源、目标任期与原生资格。同 I 异承诺一律 duplicate_conflict。仅本私有 peer 命令传输，不新增公开列举面，继续参与的 recovery_source 不变。
+
+1. 首次确认的完整 `{attestation,origin_resolution,predecessor_authorization_event_ids,superseded_endpoints}` 的 JCS 不超过 8,388,608 B 时，H MUST 一次内联发送，零暂存。超过时拒绝超限请求（413 payload_too_large），H 改用下述分页，收齐后以新鲜挑战、现行来源证明发送 `{attestation,origin_resolution}`。确认本身仍受同一硬限。
+2. 暂存请求为 `{intent,source_service_id,destination_service_id,governance_generation,census_commitment,array_kind,start_index,items}`。intent 即完整 I。逐页重验 S2S 认证、来源 H、目标 G、现任治理代次、主体与作用域。按上述数组顺序，array_kind 取对应字段名，start_index 从各自 0 起连续递增。空数组零页；非空按剩余项中同时满足 4,096 项和完整请求 JCS 8,388,608 B 的最长前缀切片。G 按上述身份与承诺隔离暂存，核类型、范围、严格跨页升序唯一与页边界，禁止跳页、重叠、越界或换序。相同位置异内容为 duplicate_conflict，其余非法顺序为 failed_precondition。相同页精确重放幂等返回 `{"state":"staged"}`，只证明页收存，不产生任何封禁、解禁、业务接纳或观察。
+3. G 在任何页分配前 MUST 逐次核 RFC 9421 服务签名、`source_service_id == intent.replacement.actor_id.account_id.station_id`、目标为本 G、现任 governance_generation，且本地权威账本有同 Actor、effective_scope、genesis_event_id 的已接纳原生端点参与来源。失权或无来源零分配。按下述容量及租约门受理。仅首次确认尚未落盘且缺页才返 409 failed_precondition（reason_code 为 census_page_missing），H 依原确定性切片补传，以新鲜 delivery_challenge 确认。该错误不结算业务意图。
+4. G 在确认时对内联或收齐的两份数组逐项或流式核严格顺序、去重、计数、完整 JCS 摘要与原签承诺；不符拒绝，零业务写入。首次验齐在同一权威耐久事务保存 I、承诺、原签证明、完整冻结数组及关联、全部逐实例永久封禁并结算本次观察。事务失败不留部分封禁，不削弱既有封禁。落盘后清除暂存。即使返回 pending、崩溃重启或合法交接后，H 的新观察只发不含数组的确认，G 以完整耐久账本逐字核承诺，重验当前来源、群树、待决义务与新挑战后出具状态或 delivery_attestation。不得要求重传已接纳清单。丢失首次确认结果时先按原请求核销，需新观察时先轻量确认。已接纳账本缺损或交接未完整导入返 revision_unavailable，禁止降为缺页或重新执行。
+
+**受保护暂存与续租。** 声明支持 MLS 内容恢复的 G MUST 满足[容量约束 §6](../conformance/scalability-constraints.md)。每份清单可暂存的两数组 JCS 总字节上限 `M_single >= 67,108,864`。每个 (effective_scope, genesis_event_id) 的有限池 `M_pool >= M_single`，至少为一个已准入活跃租约独占保留完整 M_single。总并发数有界，有限竞争下公平分配，后续请求不得挤占既有保底额度。不得按未验证申报量预分配。
+
+- G 按 (effective_scope, genesis_event_id, actor_id, I, governance_generation, array_kind, start_index) 隔离持久化分段，每个新连续页与该数组的 `next_start_index`、`cumulative_jcs_bytes`、`last_item_jcs_bytes`、`running_sha256_state` 及整份租约的 `lease_expires_at` 同事务提交。逐项校验跨页顺序与唯一性，按完整数组字节流累积 SHA-256，数组括号只计一次，非首项前计一个逗号，空数组取 `[]`。内存相对总项数为常数。只有推进 next_start_index 的新页将到期时刻设为 G 可信当前 UTC 加有限的 T_lease（至少 900 秒）。精确重放只返回原 staged，不续租。
+- H 持久保留冻结切片和已确认位置。任一方重启或丢答后，在有效租约内精确重放未确认页、从下一偏移继续，无需重发已确认前缀。G 可信当前 UTC 达到或超过到期时刻且尚未最终落盘时，原子清除整份租约、全部暂存段与增量状态并释放额度。过期后从首个非空数组的偏移 0 实际重建，不得凭旧回执跳页。合法治理交接仅承接已确认账本及永久封禁，不迁未确认暂存；旧任期页拒绝，H 向新 G 按新任期重新认证并从头暂存。
+
+**容量判定顺序。** G 在每页准入前以防溢出运算计算 `B_arr(0,w)=2`，正数 n 时 `B_arr(n,w)=n×(w+1)+1`。令 `B_min=B_arr(predecessor_count,55)+B_arr(superseded_count,172)`；B_cum 为本页加入后两数组已收连续前缀的实际完整 JCS 总字节数，按各自数组计括号与分隔符，重放不重复计入。
+
+1. 若 B_min 或 B_cum 超过 M_single，立即返回 413 payload_too_large，reason_code 为 `census_staging_capacity_exceeded`，同事务回收该未确认租约全部分段与配额。禁止返回 429。此容量拒绝不缓存为领域终局，不改变或要求重签冻结的 I 与承诺，不部分封禁或解除既有屏障。仅本作用域对账保持未决，不阻塞 PCR 恢复、登录、恢复策略轮换、其他作用域对账与正常加密通信。G 扩容至足量或普通 Realm 合法交接至容量足够的新 G 后，H 按同 I 与承诺从偏移 0 重传并以新挑战完成首次原子确认。后续一律免重传。
+2. 两项都不超限，仅因作用域或站点未到期活跃租约占满并发额度时才返回 429 rate_limited。按[重试规则](../sync/api-conventions.md)给出受最早可释放额度租约剩余时间约束的 Retry-After 与一致的 retry_after_ms。租约完成或停滞到期即释放，H 重试可取得保底额度。
 
 继续参与者也须经上述 reconcile 留存来源。G 核过来源角色、历史方法、时窗、目标站、精确实例、库存和幂等一致性后，在原群锁内对照叶来源及准入账本，**接纳替换事实与逐实例永久封禁必须同事务耐久，先于参与资格结果，不得等待 External Commit**。仅预留 I 无此效果。先获胜的 Add 计入实际树清理，后到的 claim、Add、Welcome 及其他再入均受 fence 阻断。缺证或冲突不能签发安全终局。按 encryption-and-audit §2.5.2 同锁重算发送条件，仍有旧叶或准入未核清时维持屏障。仅领取未入树者不得伪造 Remove。原观察、原终局重读不得重新执行效果。重启和合法治理交接激活前必须恢复或导入原签清单、关联、封禁、待决义务和终局账本。
 
@@ -603,7 +622,7 @@ endpoint fence始终保留，以上变化不推进key_access_revision，不增�
 重开旧授权、改写旧I、原观察或首次proof完成前序义务。原生worker仅维护已受理的安全义务，不借此新增Remove／Commit作者权限。
 它可用依法已接纳的正常rekeyed结果或原生removed／terminated终局满足前序义务；没有安全结果仍保持pending／明确不可用。
 
-G 依完整主体、effective_scope 与 genesis_event_id 锁定原群。H 按原生代次或 supersedes 关系证明替换范围，分别签署完整 superseded_endpoints 与 predecessor_authorization_event_ids。G 按已验证来源逐项核对原请求、旧授权、领取、消费、外发结果、竞争准入与实际树。签名关联只在获准的 H、G 间使用，不公开进名册。不得以最大代次、时间、叶序号、当前零叶或除新机外全删替代枚举。旧位置已复用时保留合法新成员和未被替换的另一端。
+G 依完整主体、effective_scope 与 genesis_event_id 锁定原群。H 按原生代次或 supersedes 关系证明替换范围，签署完整 superseded_endpoints 与 predecessor_authorization_event_ids 的两组计数和摘要。G 按已验证来源逐项核对原请求、旧授权、领取、消费、外发结果、竞争准入与实际树。签名关联只在获准的 H、G 间使用，不公开进名册。不得以最大代次、时间、叶序号、当前零叶或除新机外全删替代枚举。旧位置已复用时保留合法新成员和未被替换的另一端。
 
 本次终局与覆盖证据同事务耐久。逐项绑定原请求、已验替换关系、实际排除的完整端点和准入路径以及获胜 Commit 或原证明截点。在该切面永久封住被替换授权的迟到 claim、Add、恢复和其它再入路径。只核销同切面已证覆盖的前序义务，未覆盖风险继续阻断本项，保留其它主体与群的独立状态。禁止在后来安全的树上追补早期终局。无需历次恢复先后达到 ready，不另建逐次满足记录链。原终局及覆盖依据已存在时按原件核验复用，完全相同请求只读返回，冲突 duplicate_conflict。保留原始去重、签名、封禁和必要的历史依据，重启及合法交接后仍须能验证。终止后禁止新换钥，不抹除先前已验结果。
 

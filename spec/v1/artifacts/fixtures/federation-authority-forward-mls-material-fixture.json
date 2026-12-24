@@ -32,12 +32,18 @@
       "member",
       "new_member_commit"
     ],
-    "forbidden_carrier_branches": [
+    "forbidden_top_level_carrier_branches": [
       "ordinary_event",
       "direct_conversation_founding_forward",
       "committed_replication",
       "registered_atomic_unit"
-    ]
+    ],
+    "direct_founding_material": {
+      "slot": 4,
+      "max_decoded_bytes": 65536,
+      "max_encoded_chars": 87382,
+      "replicate_inline": false
+    }
   },
   "decision_points": [
     {
@@ -61,7 +67,7 @@
     },
     {
       "id": "material_presence",
-      "requirement": "Genesis event_submission and every Member or approved External Commit mls_submission require mls_group_state_material. Other Events, atomic and replication branches forbid it; missing or mixed material is schema_violation with zero writes.",
+      "requirement": "Genesis event_submission and every Member or approved External Commit mls_submission require mls_group_state_material. Direct founding requires inline material only inside unit.events[4]. Other Events and replication forbid material; missing or mixed material is schema_violation with zero writes.",
       "accept": [
         "/cases/@case_id=material_presence_follows_the_event_kind/variants/@variant_id=genesis_with_its_material"
       ],

@@ -2,6 +2,9 @@
 
 
 def replication(a):
+    if "steps" in a:
+        from tools.checks.fixture_replication import trace
+        return trace(a["steps"])
     seq = a.get("sequences", [1])
     if sorted(set(seq)) != seq:
         return "whole_request_rejected_zero_replica_writes"
@@ -16,8 +19,7 @@ def replication(a):
             or a.get("parent", "P") != "P" or a.get("redacted")
             or not a.get("member", True) or not a.get("visible", True)):
         return "rejected_zero_replica_write"
-    if a.get("retry"):
-        return "same_replication_outcomes_no_partial_retry"
+    # A pre-existing replica can come from bootstrap or scan.
     if a.get("previous"):
         if a.get("sign"):
             return "rejected_no_new_stream_commit"
@@ -27,12 +29,12 @@ def replication(a):
     eligibility = a.get("eligible", [True] * len(seq))
     stored = [s for s, eligible in zip(seq, eligibility, strict=True) if eligible]
     if 0 < len(stored) < len(seq):
-        return "per_item_replication_outcomes_no_retry_subtraction_contract"
+        return "retry_only_unconfirmed_authorized_items"
     return "same_order_stored_replication_outcome_without_coordinate_echo"
 
 
 def direct(a):
-    order = [1, 2, 3, 4]
+    order = [1, 2, 3, 4, 5]
     branch = a.get("branch", "forward")
     agent = a.get("agent", False)
     event_ids = a.get("event_ids", order)
@@ -43,9 +45,13 @@ def direct(a):
         return "schema_rejected_zero_writes"
     if not a.get("available", True):
         return "one_atomic_rejection_with_bounded_typed_missing_set"
-    if a.get("order", order) != order or a.get("strand", 4) != order[-1]:
+    if a.get("order", order) != order or a.get("strand", 4) != order[3]:
         return "direct_conversation_founding_unit_invalid_zero_writes"
-    if (event_ids != order or not all(a.get("valid", [True] * 4))
+    if (a.get("leaf_count", 1) != 1 or not a.get("founder_leaf", True)
+            or max(a.get("tree_bytes", 1), a.get("info_bytes", 1)) > 65536
+            or (a.get("owned_agent") and a.get("binding_slot") != 1)
+            or len(a.get("valid", order)) != len(order)
+            or event_ids != order or not all(a.get("valid", [True] * 5))
             or len(set(a.get("revisions", [1]))) != 1
             or len(set(a.get("methods", ["K"]))) != 1 or a.get("owner", "local") != "local"):
         return "rejected_zero_writes"
@@ -53,19 +59,19 @@ def direct(a):
         if a.get("changed"):
             return "duplicate_conflict_zero_writes"
         if branch == "peer":
-            return "same_four_byte_identical_source_commits_no_second_materialization"
-        return "same_four_commits_and_fourth_timestamp"
+            return "same_five_byte_identical_source_commits_no_second_materialization"
+        return "same_five_commits_and_fifth_timestamp"
     if a.get("revoked") or a.get("now_ms", 0) >= a.get("expires_ms", 30000):
         return "rejected_zero_writes"
     if a.get("pair_claimed"):
         return "direct_conversation_pair_materialization_conflict_zero_writes"
-    if a.get("response_count", 4) != len(order):
+    if a.get("response_count", 5) != len(order):
         return "response_rejected"
     if "strand" in a:
         return "accepted"
     if branch == "peer":
-        return "stored_all_four_or_none_without_resigning_or_fanout"
-    return "four_consecutive_commits_without_second_finality"
+        return "stored_all_five_or_none_without_resigning_or_fanout"
+    return "five_consecutive_commits_without_second_finality"
 
 
 def atomic_retry(a):

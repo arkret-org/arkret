@@ -24,6 +24,7 @@
       "description": "Lowercase hexadecimal SHA-256 digest."
     },
     "authenticated_service_resolution": {
+      "x-arkret-max-canonical-bytes": 1376256,
       "type": "object",
       "description": "Public method-native service evidence. All route coordinates are derived from the independently verified DID state; this carrier creates no signed address history.",
       "required": [
@@ -86,6 +87,7 @@
       "additionalProperties": false
     },
     "webvh_method_history_evidence": {
+      "x-arkret-max-canonical-bytes": 1048576,
       "type": "object",
       "description": "Complete did:webvh log, proof and witness material routed by evidence_kind webvh_log to the active did:webvh adapter. log_entries is the gap-free native history from inception through boundary.to_version_id, not a resolver summary or a partial segment. witness_records is the complete did-witness.json record set required by every witness policy active in that interval and is empty only when no entry activates a witness policy. The receiver independently verifies SCID derivation, every versionId/hash-chain link, every controller proof, rotation authorization, all applicable witness thresholds, the exact boundary endpoints and canonical equality of the terminal state with normalized_did_document. Canonical encoded evidence MUST NOT exceed 1 MiB; an over-limit service history is ineligible for retained historical-signer and governance-Station bootstrap and fails closed rather than returning partial evidence.",
       "required": [

@@ -52,7 +52,7 @@
       "name": "departure_with_gap",
       "vector_id": "ak.vector.federation.terminal_replication_authority.v1",
       "assertions": [
-        "Existing withheld-chain repair reaches the termination Commit inclusive, never grants post-departure terminal/history replication. The original full-body retry can complete only the unfinished positions through the departure cut; post-cut ingress is capability_denied before any gap recovery or cached success."
+        "Existing withheld-chain repair reaches the termination Commit inclusive, never grants post-departure terminal/history replication. Only still-authorized unfinished items may be retried, preserving exact item identity through the departure cut; post-cut ingress is capability_denied before any gap recovery or cached success."
       ]
     },
     {
@@ -71,5 +71,1188 @@
         "Historical holders still receive authenticated erasure_receipt_package on the separate registered erasure rail; terminal fanout does not substitute for erasure."
       ]
     }
-  ]
+  ],
+  "membership_intervals": [
+    {
+      "scenario": "unban",
+      "steps": [
+        [
+          "membership",
+          "B",
+          1,
+          "join"
+        ],
+        [
+          "open",
+          "B",
+          1
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "A",
+            3
+          ]
+        ],
+        [
+          "membership",
+          "B",
+          4,
+          "ban"
+        ],
+        [
+          "membership",
+          "B",
+          5,
+          "leave"
+        ],
+        [
+          "departure",
+          "B",
+          4
+        ],
+        [
+          "departure",
+          "B",
+          5
+        ],
+        [
+          "terminate",
+          [
+            "ban",
+            "B",
+            4
+          ]
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "A",
+            3
+          ]
+        ]
+      ],
+      "expected": {
+        "phases": [
+          "dependency_missing",
+          [
+            1,
+            4
+          ],
+          [],
+          "stored",
+          "stored"
+        ],
+        "seals": {
+          "A": 3,
+          "B": 4
+        },
+        "invalidated": [
+          "A",
+          "B"
+        ],
+        "head": null
+      }
+    },
+    {
+      "scenario": "later_ban",
+      "steps": [
+        [
+          "membership",
+          "B",
+          1,
+          "join"
+        ],
+        [
+          "open",
+          "B",
+          1
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "A",
+            3
+          ]
+        ],
+        [
+          "membership",
+          "B",
+          4,
+          "leave"
+        ],
+        [
+          "membership",
+          "B",
+          5,
+          "ban"
+        ],
+        [
+          "departure",
+          "B",
+          4
+        ],
+        [
+          "departure",
+          "B",
+          5
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "B",
+            4
+          ]
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "A",
+            3
+          ]
+        ]
+      ],
+      "expected": {
+        "phases": [
+          "dependency_missing",
+          [
+            1,
+            4
+          ],
+          [],
+          "stored",
+          "stored"
+        ],
+        "seals": {
+          "A": 3,
+          "B": 4
+        },
+        "invalidated": [
+          "A",
+          "B"
+        ],
+        "head": null
+      }
+    },
+    {
+      "scenario": "knock",
+      "steps": [
+        [
+          "membership",
+          "B",
+          1,
+          "join"
+        ],
+        [
+          "open",
+          "B",
+          1
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "A",
+            3
+          ]
+        ],
+        [
+          "membership",
+          "B",
+          4,
+          "leave"
+        ],
+        [
+          "membership",
+          "B",
+          5,
+          "knock"
+        ],
+        [
+          "departure",
+          "B",
+          4
+        ],
+        [
+          "departure",
+          "B",
+          5
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "B",
+            4
+          ]
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "A",
+            3
+          ]
+        ]
+      ],
+      "expected": {
+        "phases": [
+          "dependency_missing",
+          [
+            1,
+            4
+          ],
+          [],
+          "stored",
+          "stored"
+        ],
+        "seals": {
+          "A": 3,
+          "B": 4
+        },
+        "invalidated": [
+          "A",
+          "B"
+        ],
+        "head": null
+      }
+    },
+    {
+      "scenario": "withdraw",
+      "steps": [
+        [
+          "membership",
+          "B",
+          1,
+          "join"
+        ],
+        [
+          "open",
+          "B",
+          1
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "A",
+            3
+          ]
+        ],
+        [
+          "membership",
+          "B",
+          4,
+          "leave"
+        ],
+        [
+          "membership",
+          "B",
+          5,
+          "knock"
+        ],
+        [
+          "membership",
+          "B",
+          6,
+          "leave"
+        ],
+        [
+          "departure",
+          "B",
+          4
+        ],
+        [
+          "departure",
+          "B",
+          5
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "B",
+            4
+          ]
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "A",
+            3
+          ]
+        ]
+      ],
+      "expected": {
+        "phases": [
+          "dependency_missing",
+          [
+            1,
+            4
+          ],
+          [],
+          "stored",
+          "stored"
+        ],
+        "seals": {
+          "A": 3,
+          "B": 4
+        },
+        "invalidated": [
+          "A",
+          "B"
+        ],
+        "head": null
+      }
+    },
+    {
+      "scenario": "deny",
+      "steps": [
+        [
+          "membership",
+          "B",
+          1,
+          "join"
+        ],
+        [
+          "open",
+          "B",
+          1
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "A",
+            3
+          ]
+        ],
+        [
+          "membership",
+          "B",
+          4,
+          "leave"
+        ],
+        [
+          "membership",
+          "B",
+          5,
+          "knock"
+        ],
+        [
+          "membership",
+          "B",
+          6,
+          "ban"
+        ],
+        [
+          "departure",
+          "B",
+          4
+        ],
+        [
+          "departure",
+          "B",
+          5
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "B",
+            4
+          ]
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "A",
+            3
+          ]
+        ]
+      ],
+      "expected": {
+        "phases": [
+          "dependency_missing",
+          [
+            1,
+            4
+          ],
+          [],
+          "stored",
+          "stored"
+        ],
+        "seals": {
+          "A": 3,
+          "B": 4
+        },
+        "invalidated": [
+          "A",
+          "B"
+        ],
+        "head": null
+      }
+    },
+    {
+      "scenario": "anchored_unban",
+      "steps": [
+        [
+          "membership",
+          "B",
+          1,
+          "join"
+        ],
+        [
+          "open",
+          "B",
+          1
+        ],
+        [
+          "anchor",
+          "B",
+          1
+        ],
+        [
+          "membership",
+          "B",
+          4,
+          "ban"
+        ],
+        [
+          "membership",
+          "B",
+          5,
+          "leave"
+        ],
+        [
+          "departure",
+          "B",
+          4
+        ],
+        [
+          "scan",
+          2
+        ],
+        [
+          "scan",
+          3
+        ],
+        [
+          "terminate",
+          [
+            "ban",
+            "B",
+            4
+          ]
+        ],
+        [
+          "live"
+        ]
+      ],
+      "expected": {
+        "phases": [
+          [
+            1,
+            4
+          ],
+          "stored",
+          []
+        ],
+        "head": 4
+      }
+    },
+    {
+      "scenario": "unban_after_delivery",
+      "steps": [
+        [
+          "membership",
+          "B",
+          1,
+          "join"
+        ],
+        [
+          "membership",
+          "B",
+          4,
+          "ban"
+        ],
+        [
+          "terminate",
+          [
+            "ban",
+            "B",
+            4
+          ]
+        ],
+        [
+          "membership",
+          "B",
+          5,
+          "leave"
+        ],
+        [
+          "departure",
+          "B",
+          4
+        ],
+        [
+          "departure",
+          "B",
+          5
+        ]
+      ],
+      "expected": {
+        "phases": [
+          "stored",
+          [
+            1,
+            4
+          ],
+          []
+        ],
+        "head": null,
+        "seals": {
+          "B": 4
+        },
+        "invalidated": [
+          "B"
+        ]
+      }
+    },
+    {
+      "scenario": "rejoin_anchored",
+      "steps": [
+        [
+          "membership",
+          "B",
+          1,
+          "join"
+        ],
+        [
+          "open",
+          "B",
+          1
+        ],
+        [
+          "anchor",
+          "B",
+          1
+        ],
+        [
+          "membership",
+          "B",
+          4,
+          "leave"
+        ],
+        [
+          "membership",
+          "B",
+          6,
+          "join"
+        ],
+        [
+          "departure",
+          "B",
+          4
+        ],
+        [
+          "open",
+          "B",
+          6
+        ],
+        [
+          "open",
+          "B",
+          1
+        ],
+        [
+          "anchor",
+          "B",
+          1
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "A",
+            3
+          ]
+        ]
+      ],
+      "expected": {
+        "phases": [
+          [],
+          "stored"
+        ],
+        "head": null,
+        "seals": {
+          "A": 3
+        },
+        "invalidated": [
+          "A"
+        ],
+        "opens": {
+          "B": 6
+        }
+      }
+    },
+    {
+      "scenario": "rejoin_unanchored",
+      "steps": [
+        [
+          "membership",
+          "B",
+          1,
+          "join"
+        ],
+        [
+          "open",
+          "B",
+          1
+        ],
+        [
+          "membership",
+          "B",
+          4,
+          "leave"
+        ],
+        [
+          "membership",
+          "B",
+          6,
+          "join"
+        ],
+        [
+          "departure",
+          "B",
+          4
+        ],
+        [
+          "open",
+          "B",
+          6
+        ],
+        [
+          "open",
+          "B",
+          1
+        ],
+        [
+          "anchor",
+          "B",
+          1
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "A",
+            3
+          ]
+        ]
+      ],
+      "expected": {
+        "phases": [
+          [],
+          "stored"
+        ],
+        "head": null,
+        "seals": {
+          "A": 3
+        },
+        "invalidated": [
+          "A"
+        ],
+        "opens": {
+          "B": 6
+        }
+      }
+    },
+    {
+      "scenario": "rejoin_then_ban",
+      "steps": [
+        [
+          "membership",
+          "B",
+          1,
+          "join"
+        ],
+        [
+          "open",
+          "B",
+          1
+        ],
+        [
+          "anchor",
+          "B",
+          1
+        ],
+        [
+          "membership",
+          "B",
+          4,
+          "leave"
+        ],
+        [
+          "membership",
+          "B",
+          6,
+          "join"
+        ],
+        [
+          "membership",
+          "B",
+          7,
+          "ban"
+        ],
+        [
+          "membership",
+          "B",
+          8,
+          "leave"
+        ],
+        [
+          "departure",
+          "B",
+          4
+        ],
+        [
+          "departure",
+          "B",
+          7
+        ],
+        [
+          "terminate",
+          [
+            "ban",
+            "B",
+            7,
+            {
+              "floor": 6
+            }
+          ]
+        ],
+        [
+          "open",
+          "B",
+          1
+        ]
+      ],
+      "expected": {
+        "phases": [
+          [],
+          [
+            6,
+            7
+          ],
+          "stored"
+        ],
+        "head": null,
+        "seals": {
+          "B": 7
+        },
+        "invalidated": [
+          "B"
+        ]
+      }
+    },
+    {
+      "scenario": "controller_and_agent",
+      "steps": [
+        [
+          "open",
+          "B",
+          1
+        ],
+        [
+          "open",
+          "agent",
+          2,
+          "B",
+          1
+        ],
+        [
+          "terminate",
+          [
+            "ban",
+            "B",
+            4
+          ]
+        ],
+        [
+          "open",
+          "agent",
+          2,
+          "B",
+          1
+        ],
+        [
+          "open",
+          "B",
+          5
+        ]
+      ],
+      "expected": {
+        "phases": [
+          "stored"
+        ],
+        "head": null,
+        "seals": {
+          "B": 4,
+          "agent": 4
+        },
+        "invalidated": [
+          "agent"
+        ],
+        "opens": {
+          "B": 5
+        }
+      }
+    },
+    {
+      "scenario": "live_sibling",
+      "steps": [
+        [
+          "open",
+          "B",
+          1
+        ],
+        [
+          "open",
+          "A",
+          2
+        ],
+        [
+          "open",
+          "C",
+          3
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "A",
+            4
+          ],
+          [
+            "ban",
+            "C",
+            5
+          ]
+        ],
+        [
+          "anchor",
+          "B",
+          3
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "A",
+            4
+          ],
+          [
+            "ban",
+            "C",
+            5
+          ]
+        ],
+        [
+          "live"
+        ]
+      ],
+      "expected": {
+        "phases": [
+          "dependency_missing",
+          "dependency_missing",
+          "stored",
+          "stored",
+          [
+            "B"
+          ]
+        ],
+        "head": 5,
+        "seals": {
+          "A": 4,
+          "C": 5
+        },
+        "invalidated": [
+          "A",
+          "C"
+        ]
+      }
+    },
+    {
+      "scenario": "withheld_credentials",
+      "steps": [
+        [
+          "membership",
+          "B",
+          1,
+          "join"
+        ],
+        [
+          "open",
+          "B",
+          1
+        ],
+        [
+          "membership",
+          "B",
+          4,
+          "leave"
+        ],
+        [
+          "departure",
+          "B",
+          4,
+          false
+        ],
+        [
+          "unavailable",
+          "bootstrap_404"
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "A",
+            3
+          ]
+        ]
+      ],
+      "expected": {
+        "phases": [
+          [],
+          "dependency_missing",
+          "dependency_missing"
+        ],
+        "head": null,
+        "opens": {
+          "B": 1
+        },
+        "seals": {
+          "A": 3
+        },
+        "invalidated": [
+          "A"
+        ]
+      }
+    },
+    {
+      "scenario": "bad_generation",
+      "steps": [
+        [
+          "open",
+          "B",
+          1
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "B",
+            4,
+            {
+              "generation": false
+            }
+          ]
+        ]
+      ],
+      "expected": {
+        "phases": [
+          "rejected"
+        ],
+        "head": null,
+        "opens": {
+          "B": 1
+        }
+      }
+    },
+    {
+      "scenario": "bad_route",
+      "steps": [
+        [
+          "open",
+          "B",
+          1
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "B",
+            4,
+            {
+              "route": false
+            }
+          ]
+        ]
+      ],
+      "expected": {
+        "phases": [
+          "rejected"
+        ],
+        "head": null,
+        "opens": {
+          "B": 1
+        }
+      }
+    },
+    {
+      "scenario": "bad_signer_fact",
+      "steps": [
+        [
+          "open",
+          "B",
+          1
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "B",
+            4,
+            {
+              "signer_fact": false
+            }
+          ]
+        ]
+      ],
+      "expected": {
+        "phases": [
+          "rejected"
+        ],
+        "head": null,
+        "opens": {
+          "B": 1
+        }
+      }
+    },
+    {
+      "scenario": "bad_target_account",
+      "steps": [
+        [
+          "open",
+          "B",
+          1
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "B",
+            4,
+            {
+              "target_account": false
+            }
+          ]
+        ]
+      ],
+      "expected": {
+        "phases": [
+          "rejected"
+        ],
+        "head": null,
+        "opens": {
+          "B": 1
+        }
+      }
+    },
+    {
+      "scenario": "mixed_batch_verified_floor",
+      "steps": [
+        [
+          "open",
+          "B",
+          1
+        ],
+        [
+          "anchor",
+          "B",
+          1
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "A",
+            3
+          ],
+          [
+            "ban",
+            "B",
+            8,
+            {
+              "floor": 7,
+              "signer_fact": true
+            }
+          ]
+        ]
+      ],
+      "expected": {
+        "phases": [
+          "stored",
+          "stored"
+        ],
+        "head": null,
+        "seals": {
+          "A": 3,
+          "B": 8
+        },
+        "invalidated": [
+          "A",
+          "B"
+        ]
+      }
+    },
+    {
+      "scenario": "mixed_batch_invalid_floor_proof",
+      "steps": [
+        [
+          "open",
+          "B",
+          1
+        ],
+        [
+          "anchor",
+          "B",
+          1
+        ],
+        [
+          "terminate",
+          [
+            "leave",
+            "A",
+            3
+          ],
+          [
+            "ban",
+            "B",
+            8,
+            {
+              "floor": 7,
+              "signer_fact": false
+            }
+          ]
+        ]
+      ],
+      "expected": {
+        "phases": [
+          "dependency_missing",
+          "rejected"
+        ],
+        "head": 1
+      }
+    }
+  ],
+  "interval_contract": "Departure probes return inclusive scan bounds for the exact last joined interval, or an empty array when no right survives. Only its last position has a termination delivery basis."
 }

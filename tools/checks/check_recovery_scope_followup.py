@@ -31,15 +31,163 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         key = m.Ed25519PrivateKey.from_private_bytes(bytes.fromhex(self.f['origin_signing_seed_hex']))
         return m.sign({**self.authorization, 'delivery_challenge_base64url': m.b64(bytes([challenge]) * 32)}, key, source=True)
 
+    def test_census_transport_boundaries(self):
+        key = m.Ed25519PrivateKey.from_private_bytes(bytes.fromhex(self.f['origin_signing_seed_hex']))
+        schema = 'content-encryption.schema.json#/$defs/recovery_scope_cleanup_source'
+        self.validate('content-encryption.schema.json#/$defs/recovery_scope_cleanup_response_body', {'state': 'staged'})
+        for case in self.f['census_cases']:
+            with self.subTest(case=case['case_id']):
+                event = lambda i: 'ak:event:' + m.b64(bytes([1]) + i.to_bytes(32, 'big'))
+                refs = sorted(event(i) for i in range(case['predecessors']))
+                endpoints = sorted([dict(endpoint=dict(kind='device', device_id=f'ak:device:019a0000-0000-7000-8000-{i:012x}'),
+                                         authorization_event_id=event(i)) for i in range(case['endpoints'])], key=m.jcs)
+                arrays = dict(zip(m.ARRAYS, [refs, endpoints]))
+                route = {**self.route, **arrays}
+                commitment = m.census_commitment(refs, endpoints)
+                source = m.sign({**self.authorization, 'census_commitment': commitment}, key, source=True)
+                self.validate('content-encryption.schema.json#/$defs/recovery_scope_cleanup_authorization', source)
+                self.assertFalse(set(m.ARRAYS).intersection(source))
+                # Even excluding the service evidence, both large requests exceed the cap.
+                inline_size = len(m.jcs(dict(attestation=source, **arrays)))
+                if case['endpoints'] == 48489:
+                    self.assertEqual(len(m.jcs(endpoints)), 8388598)
+                pages, ledger, lease = {}, {}, {}
+                if inline_size > m.BODY_LIMIT:
+                    for page in m.census_pages(source, route):
+                        self.assertEqual(m.stage_page(pages, page, source, route, lease=lease), {'state': 'staged'})
+                        if page['start_index'] == 0:
+                            self.validate(schema, {**page, 'items': page['items'][:1]})
+                            self.assertEqual(m.stage_page(pages, page, source, route, lease=lease), {'state': 'staged'})
+                            with self.assertRaisesRegex(ValueError, 'duplicate_conflict'):
+                                m.stage_page(pages, {**page, 'items': []}, source, route, lease=lease)
+                    self.assertEqual(ledger, {})
+                    for kind, prefix in lease['prefixes'].items():
+                        digest = prefix['running'].copy()
+                        digest.update(b']')
+                        self.assertEqual('sha256:' + digest.hexdigest(), m.digest(arrays[kind]))
+                    self.assertEqual(m.assemble_census(pages, source), arrays)
+                    if case['endpoints'] == 50000:
+                        self.assertEqual(lease['prefixes'][m.ARRAYS[1]]['size'], 8650001)
+                self.assertEqual(len(pages), case['pages'])
+                m.qualify_source(source, self.inventory, self.entry, self.reader, route, '2026-11-09T00:00:03.000Z')
+                self.assertEqual(m.settle_intent(ledger, source, False, None, arrays), {'state': 'pending'})
+                pages.clear()
+                lease.clear()
+                imported = copy.deepcopy(ledger)
+                for auth, delivery, now in [(source, route, '2026-11-09T00:00:04.000Z'),
+                        (self.f['handoff']['authorization'], self.f['handoff']['current_delivery'], '2026-11-09T00:06:03.000Z')]:
+                    fresh = m.sign({**auth, 'census_commitment': commitment,
+                                    'delivery_challenge_base64url': m.b64(bytes([122]) * 32)}, key, source=True)
+                    row = next(iter(imported.values()))
+                    self.assertEqual(len(row['fenced_instances']), case['fences'])
+                    m.qualify_source(fresh, self.inventory, self.entry, self.reader,
+                                     {**delivery, **{k: row[k] for k in m.ARRAYS}}, now)
+                    self.assertEqual(m.settle_intent(imported, fresh, False, None), {'state': 'pending'})
+                    self.assertFalse(pages)
+
+    def test_protected_census_lease(self):
+        refs = sorted('ak:event:' + m.b64(bytes([1]) + i.to_bytes(32, 'big')) for i in range(4097))
+        source = {**self.authorization, 'census_commitment': m.census_commitment(refs, [])}
+        route = {**self.route, 'predecessor_authorization_event_ids': refs}
+        first, last = m.census_pages(source, route)
+        pages, lease = {}, {}
+        absent = {**route, 'scope_authority': {**route['scope_authority'], 'native_source_complete': False}}
+        with self.assertRaisesRegex(ValueError, 'not_found'):
+            m.stage_page(pages, first, source, absent, lease=lease)
+        self.assertFalse(pages or lease)
+        with self.assertRaises(ValueError) as failure:
+            m.stage_page(pages, first, source, route, lease=lease, busy_until=20, now=3)
+        self.assertEqual(failure.exception.args, ('rate_limited', 17))
+        self.assertFalse(pages or lease)
+        m.stage_page(pages, first, source, route, lease=lease, busy_until=20, now=20)
+        self.assertEqual(lease['expires'], 920)
+        m.stage_page(pages, first, source, route, lease=lease, now=900)
+        self.assertEqual(lease['expires'], 920)
+        # Restart with persisted page bytes, progress and independent hash state.
+        pages = copy.deepcopy(pages)
+        prefix = lease['prefixes'][m.ARRAYS[0]]
+        lease = {**lease, 'prefixes': {m.ARRAYS[0]: {**prefix, 'running': prefix['running'].copy()}}}
+        m.stage_page(pages, last, source, route, lease=lease, now=919)
+        self.assertEqual(lease['expires'], 1819)
+        self.assertEqual(m.assemble_census(pages, source)[m.ARRAYS[0]], refs)
+        with self.assertRaisesRegex(ValueError, 'failed_precondition'):
+            m.stage_page(pages, last, source, route, lease=lease, now=1819)
+        self.assertFalse(pages or lease)
+        m.stage_page(pages, first, source, route, lease=lease, now=1820)
+        self.assertEqual(len(pages), 1)
+        successor = {**self.f['handoff']['current_delivery'], 'predecessor_authorization_event_ids': refs}
+        fresh = {**source, 'destination_service_id': successor['governance_station_id']}
+        pages, lease = {}, {}
+        with self.assertRaisesRegex(ValueError, 'not_found'):
+            m.stage_page(pages, first, fresh, successor, lease=lease)
+        for page in m.census_pages(fresh, successor):
+            m.stage_page(pages, page, fresh, successor, lease=lease)
+        self.assertEqual(m.assemble_census(pages, fresh)[m.ARRAYS[0]], refs)
+        self.assertEqual(m.request_digest(fresh), m.request_digest(source))
+
+    def test_census_single_capacity_precedes_pool_contention(self):
+        self.assertEqual(m.minimum_census_size(m.census_commitment([], [])), 4)
+        self.assertEqual(m.SINGLE_LIMIT, 67108864)
+        rows = [dict(endpoint=dict(kind='agent_runtime', verification_method='did:key:' + 'x' * 500 + '#key'),
+                     authorization_event_id='ak:event:' + m.b64(bytes([1]) + i.to_bytes(32, 'big')))
+                for i in range(25 * m.PAGE_LIMIT)]
+        rows.sort(key=m.jcs)
+        source = {**self.authorization, 'census_commitment': m.census_commitment([], rows)}
+        route = {**self.route, 'superseded_endpoints': rows}
+        first = next(m.census_pages(source, route))
+        pages, lease = {}, {}
+        too_many = {**source, 'census_commitment': {**source['census_commitment'], 'superseded_count': 400000}}
+        with self.assertRaisesRegex(ValueError, 'census_staging_capacity_exceeded'):
+            m.stage_page(pages, {**first, 'census_commitment': too_many['census_commitment']}, too_many,
+                         route, lease=lease, busy_until=100)
+        self.assertFalse(pages or lease)
+        required = 67174403
+        self.assertLess(m.minimum_census_size(source['census_commitment']), m.SINGLE_LIMIT)
+        self.assertGreater(required, m.SINGLE_LIMIT)
+        with self.assertRaisesRegex(ValueError, 'census_staging_capacity_exceeded'):
+            for page in m.census_pages(source, route):
+                m.stage_page(pages, page, source, route, lease=lease)
+        self.assertEqual(page['start_index'], 24 * m.PAGE_LIMIT)
+        self.assertFalse(pages or lease)
+        for page in m.census_pages(source, route):
+            m.stage_page(pages, page, source, route, lease=lease, limit=required)
+        self.assertEqual(lease['prefixes'][m.ARRAYS[1]]['size'] + 2, required)
+        self.assertEqual(m.assemble_census(pages, source)['superseded_endpoints'], rows)
+        self.assertEqual(m.request_digest(source), m.request_digest(self.authorization))
+
+    def test_census_staging_failures(self):
+        key = m.Ed25519PrivateKey.from_private_bytes(bytes.fromhex(self.f['origin_signing_seed_hex']))
+        refs = sorted('ak:event:' + m.b64(bytes([1]) + i.to_bytes(32, 'big')) for i in range(4097))
+        route = {**self.route, 'predecessor_authorization_event_ids': refs}
+        source = m.sign({**self.authorization, 'census_commitment': m.census_commitment(refs, [])}, key, source=True)
+        first, last = m.census_pages(source, route)
+        pages, lease = {}, {}
+        for page in [last, {**first, 'start_index': len(refs)}, {**first, 'items': refs[:4096][::-1]},
+                     {**first, 'governance_generation': '999'}, {**last, 'census_commitment': m.census_commitment([], [])}]:
+            with self.assertRaises(ValueError):
+                m.stage_page(pages, page, source, route, lease=lease)
+            self.assertFalse(pages)
+        with self.assertRaisesRegex(ValueError, 'not_found'):
+            m.stage_page(pages, first, source, {**route, 'origin_native_qualified': False}, lease=lease)
+        m.stage_page(pages, first, source, route, lease=lease)
+        with self.assertRaisesRegex(ValueError, 'census_page_missing'):
+            m.assemble_census(pages, source)
+        m.stage_page(pages, last, source, route, lease=lease)
+        pages[m.ARRAYS[0], 4096]['items'][0] = refs[1]
+        with self.assertRaisesRegex(ValueError, 'failed_precondition'):
+            m.assemble_census(pages, source)
+        with self.assertRaisesRegex(ValueError, 'expired'):
+            m.qualify_source(source, self.inventory, self.entry, self.reader, route, '2026-11-09T00:06:03.000Z')
+
     def test_verified_census_fences_before_participation_result(self):
         old = {'endpoint': self.authorization['replacement']['endpoint'],
                'authorization_event_id': self.entry['genesis_event_id']}
         key = m.Ed25519PrivateKey.from_private_bytes(bytes.fromhex(self.f['origin_signing_seed_hex']))
-        source = m.sign({**self.authorization, 'superseded_endpoints': [old]}, key, source=True)
+        source = m.sign({**self.authorization, 'census_commitment': m.census_commitment([], [old])}, key, source=True)
         route = {**self.route, 'superseded_endpoints': [old]}
         m.qualify_source(source, self.inventory, self.entry, self.reader, route, '2026-11-09T00:00:03.000Z')
         ledger = {}
-        row = m.reserve_intent(ledger, source)
+        row = m.reserve_intent(ledger, source, route)
         self.assertNotIn('fenced_instances', row)
         with self.assertRaises(m.FirstFinalizationRejected):
             m.settle_intent(ledger, source, True, None)
@@ -49,7 +197,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'duplicate_conflict'):
             m.reserve_intent(ledger, self.authorization)
         for invalid in ([old, old], [self.authorization['replacement']]):
-            bad = m.sign({**source, 'superseded_endpoints': invalid}, key, source=True)
+            bad = m.sign({**source, 'census_commitment': m.census_commitment([], invalid)}, key, source=True)
             with self.assertRaises(ValueError):
                 m.qualify_source(bad, self.inventory, self.entry, self.reader,
                                  {**route, 'superseded_endpoints': invalid}, '2026-11-09T00:00:03.000Z')
@@ -393,7 +541,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
     def successor_context(self, state='rekeyed', extra_predecessor=None):
         f = copy.deepcopy(self.f['combination_boundaries']['continuous_recovery'])
         if extra_predecessor is not None:
-            refs = sorted(f['authorization']['predecessor_authorization_event_ids'] + [extra_predecessor])
+            refs = sorted(f['route']['predecessor_authorization_event_ids'] + [extra_predecessor])
             key = m.Ed25519PrivateKey.from_private_bytes(bytes.fromhex(self.f['origin_signing_seed_hex']))
             # Reserve the two additional Human recovery-unit positions. This
             # branch has a distinct final authorization/cut from the base case.
@@ -405,10 +553,11 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
             f['reader']['authorization_event_id'] = ref
             from tools.generators.lib.content_history import inventory_digest
             f['authorization'] = m.sign({**f['authorization'], 'replacement': f['inventory']['replacement'],
-                'inventory_digest': inventory_digest(f['inventory']), 'predecessor_authorization_event_ids': refs}, key, source=True)
+                'inventory_digest': inventory_digest(f['inventory']), 'census_commitment': m.census_commitment(refs, [])}, key, source=True)
             f['rekey_native']['replacement'] = f['inventory']['replacement']
             f['coverage']['supersedes_chain'][-1] = ref
             f['route']['predecessor_authorization_event_ids'] = refs
+            f['coverage']['predecessor_authorization_event_ids'] = refs
             f['historical']['authorization'] = f['authorization']
         source = f['authorization']
         m.qualify_source(source, f['inventory'], self.entry, f['reader'], f['route'],
@@ -425,7 +574,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         elif state != 'pending':
             cleanup = f['retirement_results'][state]
             m.verify_retirement(cleanup, source, f['inventory'], self.entry, f['historical'])
-            m.settle_retirement_for_scope(terminals, intents, source, False, cleanup)
+            m.settle_retirement_for_scope(terminals, intents, source, False, cleanup, f['route'])
             blockers.discard(new)  # Normal retirement's already qualified native terminal transaction.
         native = copy.deepcopy(f['coverage'])
         if state in {'removed', 'terminated'}:
@@ -636,7 +785,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         middle_key = m.Ed25519PrivateKey.from_private_bytes(bytes([239]) * 32)
         middle['replacement']['signature_key_base64url'] = m.b64(middle_key.public_key().public_bytes(m.Encoding.Raw, m.PublicFormat.Raw))
         origin = m.Ed25519PrivateKey.from_private_bytes(bytes.fromhex(self.f['origin_signing_seed_hex']))
-        middle = m.sign({**middle, 'predecessor_authorization_event_ids': [self.authorization['replacement']['authorization_event_id']],
+        middle = m.sign({**middle, 'census_commitment': m.census_commitment([self.authorization['replacement']['authorization_event_id']], []),
                          'attested_at': '2026-11-09T00:06:00.000Z',
                          'expires_at': '2026-11-09T00:11:00.000Z'}, origin, source=True)
         f, terminals, _, obligations, records, blockers, native = self.successor_context(
@@ -681,15 +830,15 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         source = f['authorization']
         key = m.Ed25519PrivateKey.from_private_bytes(bytes.fromhex(self.f['origin_signing_seed_hex']))
         missing = copy.deepcopy(source)
-        missing.pop('predecessor_authorization_event_ids')
+        missing.pop('census_commitment')
         with self.assertRaises(ValidationError):
             self.validate('content-encryption.schema.json#/$defs/recovery_scope_cleanup_authorization', missing)
         ledger = {}
         with self.assertRaises(m.FirstFinalizationRejected):
-            m.settle_intent(ledger, source, True, None)
-        for refs in [[], source['predecessor_authorization_event_ids'] * 2,
+            m.settle_intent(ledger, source, True, None, f['route'])
+        for refs in [[], f['route']['predecessor_authorization_event_ids'] * 2,
                      [source['replacement']['authorization_event_id']]]:
-            changed = m.sign({**source, 'predecessor_authorization_event_ids': refs,
+            changed = m.sign({**source, 'census_commitment': m.census_commitment(refs, []),
                 'delivery_challenge_base64url': m.b64(bytes([109]) * 32)}, key, source=True)
             before = copy.deepcopy(ledger)
             with self.subTest(refs=refs), self.assertRaises(ValueError):
@@ -698,7 +847,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'duplicate_conflict'):
                 m.reserve_intent(ledger, changed)
             self.assertEqual(ledger, before)
-        tampered = {**source, 'predecessor_authorization_event_ids': []}
+        tampered = {**source, 'census_commitment': m.census_commitment([], [])}
         with self.assertRaises(InvalidSignature):
             m.verify_signature(tampered, f['route']['origin_public_key'], source=True)
 
@@ -707,7 +856,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         before = copy.deepcopy((terminals, records, blockers))
         with self.assertRaises(ValueError):
             m.satisfy_predecessor_obligation(terminals, obligations, records, blockers, self.authorization,
-                {**f['authorization'], 'predecessor_authorization_event_ids': []}, native)
+                {**f['authorization'], 'census_commitment': m.census_commitment([], [])}, native)
         self.assertEqual((terminals, records, blockers), before)
 
         self.assertFalse(m.successor_completion_ready(terminals, obligations, records, f['authorization'], []))
@@ -727,7 +876,7 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
                          '2026-11-09T00:20:03.000Z')
         bindings = {}
         with self.assertRaises(m.FirstFinalizationRejected):
-            m.settle_intent(bindings, third['authorization'], True, None)
+            m.settle_intent(bindings, third['authorization'], True, None, third['route'])
         self.assertEqual(blockers, {m.scope_episode_identity(self.authorization)})
         # A qualified normal External/repair path, not the rejected reservation,
         # installs E3's business blocker before its final completion.
@@ -811,8 +960,9 @@ class RecoveryScopeFollowupTest(unittest.TestCase):
         refs = sorted([a1['replacement']['authorization_event_id'], a2['replacement']['authorization_event_id']])
         origin = m.Ed25519PrivateKey.from_private_bytes(bytes.fromhex(self.f['origin_signing_seed_hex']))
         # This scenario freezes both pending ancestors before E3 is registered.
-        third['authorization'] = m.sign({**third['authorization'], 'predecessor_authorization_event_ids': refs}, origin, source=True)
+        third['authorization'] = m.sign({**third['authorization'], 'census_commitment': m.census_commitment(refs, [])}, origin, source=True)
         third['route']['predecessor_authorization_event_ids'] = refs
+        third['coverage']['predecessor_authorization_event_ids'] = refs
         fourth = m.satisfaction_reuse_fixture(self.f, third, third['authorization'], third['rekeyed'],
             third['rekey_native'], third['coverage'], seed=248, ordinal=4, minute=30, predecessor_refs=refs)
         for step, now in [(third, '2026-11-09T00:20:03.000Z'), (fourth, '2026-11-09T00:30:03.000Z')]:

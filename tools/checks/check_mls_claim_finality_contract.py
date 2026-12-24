@@ -64,7 +64,7 @@ class AdmissionAndFinalityTests(unittest.TestCase):
 
     def test_member_grants(self):
         vector = fixture('mls-roster-authority')
-        entries = [(vector['reserved_member_event'], self.cases[name]['instance'])
+        entries = [(vector['signed_member_event'], self.cases[name]['instance'])
                    for name in ('first_join_signed_grant', 'rejoin_join_signed_grant')]
         entries.extend((case['event'], case['grant']) for case in vector['invite_admissions'])
         for event, grant in entries:
@@ -75,6 +75,50 @@ class AdmissionAndFinalityTests(unittest.TestCase):
             body = dict(event=event, mls_join_keypackage_grant=grant)
             ref = 'https://arkret.org/v1/schemas/service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission'
             self.assertTrue(Draft202012Validator({'$ref': ref}, registry=self.registry).is_valid(body))
+
+    def test_knock_grant_reaches_eligibility_gate_but_cannot_be_replicated(self):
+        event = fixture("mls-roster-authority")["signed_member_event"]
+        event["payload"]["membership"] = "knock"
+        grant = self.cases["first_join_signed_grant"]["instance"]
+        refs = "https://arkret.org/v1/schemas/"
+        admission = Draft202012Validator(
+            {"$ref": refs + "service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"},
+            registry=self.registry)
+        body = dict(event=event, mls_join_keypackage_grant=grant)
+        admission.validate(body)
+        admission.validate(dict(body, authority_locator_hints=fixture("realm-invite-link-proof-kat")["token"]["authority_locator_hints"]))
+        member = Draft202012Validator(
+            {"$ref": refs + "keypackage-operations.schema.json#/$defs/mls_join_member_event"},
+            registry=self.registry)
+        self.assertFalse(member.is_valid(event))
+        event["payload"]["membership"] = "leave"
+        self.assertFalse(admission.is_valid(body))
+
+    def test_preview_and_prepare_bind_link_proof_shape(self):
+        vector = fixture("realm-invite-link-proof-kat")
+        preview = next(c for c in vector["accepted_proof_cases"] if c["case"] == "preview_purpose")
+        target = {k: vector["token"][k] for k in ("realm_id", "realm_invite_link_id", "authority_locator_hints")}
+        link = target["realm_invite_link_id"]
+        common = dict(request_id=preview["binding"]["request_id"], link_proof=preview["proof"])
+        own = dict(common, target=target)
+        peer = dict(common, realm_id=target["realm_id"], realm_invite_link_id=link,
+                    requester_account_id=preview["binding"]["subject_account_id"])
+        prepare = dict(own, intent=dict(kind="invite_link_accept", realm_invite_link_id=link))
+        for name, request in (("self_preview", own), ("peer_preview", peer), ("self_prepare", prepare)):
+            ref = "https://arkret.org/v1/schemas/realm-join-intake.schema.json#/$defs/" + name + "_request_body"
+            validator = Draft202012Validator({"$ref": ref}, registry=self.registry)
+            validator.validate(request)
+            bad = deepcopy(request)
+            del bad["link_proof"]
+            self.assertFalse(validator.is_valid(bad))
+            bad = deepcopy(request)
+            del bad.get("target", bad)["realm_invite_link_id"]
+            self.assertFalse(validator.is_valid(bad))
+            del bad["link_proof"]
+            if name == "self_prepare":
+                self.assertFalse(validator.is_valid(bad))
+                bad["intent"] = dict(kind="knock")
+            validator.validate(bad)
 
     def test_correctly_signed_wrong_target_rejected(self):
         record = self.claims['outcome']['claim_outcome']['claims'][0]
@@ -115,17 +159,90 @@ class AdmissionAndFinalityTests(unittest.TestCase):
     def test_immutable_governance_finality(self):
         for row in self.lifetime['finality_cases']:
             with self.subTest(row['name']):
-                durable_floor = max(row['floor'], row['now'])
+                floor = row['floor']
+                writes, checked = 0, None
                 result = 'pending'
-                if row['authoritative'] and row['complete'] and row['issuer_matches']:
+                if not row.get('query', True):
+                    result = 'idle'
+                elif row['authoritative'] and row['complete'] and row['issuer_matches']:
+                    effective = max(floor, row['now'])
                     if row['winner']:
                         result = 'accepted'
-                    elif durable_floor >= row['deadline']:
-                        result = 'unaccepted_expired'
-                self.assertEqual(result, row['expected'])
+                    elif effective >= row['deadline']:
+                        if floor < effective and row.get('durable', True):
+                            floor, writes = effective, 1
+                        if floor == effective:
+                            result, checked = 'unaccepted_expired', floor
+                self.assertEqual((result, writes, checked), (row['expected'], row['expected_floor_writes'],
+                                                             row['expected_checked_at']))
                 if result == 'unaccepted_expired':
-                    # Even with a subsequent wall clock rollback the original cannot win.
-                    self.assertGreaterEqual(max(durable_floor, row['now'] - 1000), row['deadline'])
+                    self.assertGreaterEqual(max(floor, row['now'] - 1000), row['deadline'])
+
+    def test_physical_slot_and_unique_claim_selection(self):
+        slot = self.lifetime['physical_slot']
+        for case in slot['limits']:
+            self.assertEqual(case['issued_in_minute'] < 5 and case['outstanding'] < 16, case['allow'])
+        tokens, claims, debits = {}, {}, set()
+        for request in slot['requests']:
+            key = request['requester'], request['token']
+            if key not in tokens:
+                claim = len(tokens) + 1
+                tokens[key] = claim
+                debits.add('original')
+                claims[claim] = dict(package='original', expires=slot['deadline'], digest=request['digest'])
+            claim = tokens[key]
+            result = claim if claims[claim]['digest'] == request['digest'] else 'duplicate_conflict'
+            self.assertEqual(result, request['expected'])
+        self.assertEqual(len(debits), slot['expected_debits'])
+        self.assertEqual(len({c['expires'] for c in claims.values()}), 1)
+        winner = None
+        for attempt in slot['attempts']:
+            allowed = (winner is None and attempt['claim'] in claims
+                       and attempt['package'] == claims[attempt['claim']]['package']
+                       and attempt['committed_at'] < claims[attempt['claim']]['expires'])
+            self.assertEqual(allowed, attempt['accepted'])
+            if allowed:
+                winner = attempt['claim']
+        self.assertEqual(winner, slot['winner'])
+        for read in slot['reads']:
+            self.assertGreater(read['now'], slot['deadline'])
+            visible = read['claim'] == winner and read['authorized']
+            self.assertEqual(claims[winner]['digest'] if visible else None, read['expected'])
+
+    def test_bounded_replenishment(self):
+        registry = json.loads((ART / 'registry/operation-registry.json').read_text())['operations']
+        upload = next(op for op in registry if op['operation_id'] == 'ak.self.keys.keypackages.command.upload.v1')
+        self.assertEqual((upload['idempotency_mechanism'], upload['canonical_hash_input'], upload['retry_safe']),
+                         ('canonical_hash', 'full_body', True))
+        defs = json.loads((ART / 'schemas/keypackage-operations.schema.json').read_text())['$defs']
+        self.assertTrue({'expires_at', 'strand_id', 'mls_group_id'}.isdisjoint(
+            defs['keypackages_upload_request_body']['properties']))
+        self.assertNotIn('rejections', defs['keypackages_upload_response_body']['properties'])
+        self.assertEqual(defs['keypackages_revoke_response_body']['properties']['failures']['items']['$ref'],
+                         '#/$defs/failure')
+        inventory, receipts = {}, {}
+        for row in fixture('keypackage-lifecycle')['upload_replay_cases']:
+            with self.subTest(row['case_id']):
+                body = row['body']
+                before = inventory.copy()
+                key = jcs_digest(body)
+                if not row['active']:
+                    result = 'denied'
+                elif key in receipts and row['elapsed'] < 86400:
+                    result = receipts[key]
+                elif not all(body):
+                    result = 'invalid'
+                elif set(body).intersection(inventory):
+                    result = 'duplicate'
+                else:
+                    inventory.update(dict.fromkeys(body, 'published'))
+                    result = receipts[key] = len(body)
+                self.assertEqual(result, row['expected'])
+                self.assertEqual(len(inventory) - len(before), row['new_packages'])
+                if row['new_packages']:
+                    inventory.update(zip(body, ('claimed', 'consumed', 'revoked', 'expired_locally')))
+                else:
+                    self.assertEqual(inventory, before)
 
     def test_dispose_only_exact_closed_package(self):
         for row in self.lifetime['disposal_cases']:

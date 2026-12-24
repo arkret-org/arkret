@@ -102,10 +102,10 @@ def check_restricted_acceptance(case, registry, link_key):
     event_binding = {'event_digest': 'sha256:' + digest.hex(), 'created_at': producer['created_at'], 'verification_method': producer['verification_method']}
     event_binding.update(context='ak.event_proof.v1', actor_id=event['actor_id'])
     verify_binding(producer, Ed25519PublicKey.from_public_bytes(decode(case['applicant_public_key'])), event_binding)
-    assert sha256(event) == case['reservation_event_digest']
+    assert sha256(event) == case['join_event_envelope_digest']
     changed = copy.deepcopy(event)
     del changed['payload']['gate_proofs']
-    assert sha256(changed) != case['reservation_event_digest']
+    assert sha256(changed) != case['join_event_envelope_digest']
 
     directed = case['directed_event']
     directed_validator = Draft202012Validator(
@@ -182,10 +182,90 @@ def check_invitation_membership(case):
             assert len(uses) == int(link and success)
 
 
+def preflight(cut, source, intent, rule="knock_restricted"):
+    state = cut["state"] or "leave"
+    hidden = (404, "opaque")
+    if state == "ban" or not cut.get("principal_allowed", True):
+        return hidden
+    if source == "directory" and rule not in ("public", "knock", "restricted", "knock_restricted"):
+        return hidden
+    if cut.get("credential", "live") != "live":
+        return hidden
+    if intent is None:
+        return (200, "minimal")
+    required = "leave"
+    if intent == "member_join":
+        if rule not in ("public", "restricted") or source != "directory":
+            return hidden
+    elif intent == "knock":
+        if rule not in ("knock", "knock_restricted"):
+            return hidden
+    else:
+        if rule == "closed" or not cut.get("creator_allowed", True):
+            return hidden
+        if intent == "invite_link_accept" and cut.get("consumed"):
+            return hidden
+        if rule == "knock_restricted":
+            required = "knock"
+    if state != required or cut.get("cooldown"):
+        return (409, "failed_precondition")
+    return (200, "minimal")
+
+
+def check_preflight(fixture, resources):
+    token = fixture["token"]
+    case = fixture["accepted_proof_cases"][1]
+    invite_id = fixture["restricted_link_acceptance"]["directed_event"]["payload"]["invite_id"]
+    base = "https://arkret.org/v1/schemas/realm-join-intake.schema.json#/$defs/"
+    validators = {name: Draft202012Validator({"$ref": base + name + "_request_body"}, registry=resources)
+                  for name in ("self_preview", "self_prepare", "peer_preview")}
+    sources = {"directory": {}, "invite": {"invite_id": invite_id},
+               "link": {"realm_invite_link_id": token["realm_invite_link_id"]}}
+    accepts = {"invite": "invite_accept", "link": "invite_link_accept"}
+    for source, ids in sources.items():
+        common = {"request_id": case["binding"]["request_id"]}
+        if source == "link":
+            common["link_proof"] = case["proof"]
+        target = dict(ids, realm_id=token["realm_id"], authority_locator_hints=token["authority_locator_hints"])
+        for intent in (None, "knock", "member_join", "invite_accept", "invite_link_accept"):
+            own = dict(common, target=target)
+            remote = dict(common, **ids, realm_id=token["realm_id"],
+                          requester_account_id=case["binding"]["subject_account_id"])
+            if intent:
+                action = dict(kind=intent)
+                if intent in accepts.values():
+                    action.update(sources[next(k for k, v in accepts.items() if v == intent)])
+                own["intent"] = remote["intent"] = action
+            allowed = intent in (None, "knock", accepts.get(source, "member_join"))
+            assert validators["self_prepare" if intent else "self_preview"].is_valid(own) == allowed
+            assert validators["peer_preview"].is_valid(remote) == allowed
+            if not allowed or intent == "member_join":
+                continue
+            for cut in fixture["preflight"]["scenarios"]:
+                if cut.get("source", source) != source:
+                    continue
+                expected = cut["expect_preview" if not intent else "expect_knock" if intent == "knock" else "expect_accept"]
+                local = preflight(cut, source, intent)
+                forwarded = remote.get("intent", {}).get("kind")
+                peer = preflight(cut, source, forwarded)
+                assert local == peer and local[0] == expected, (source, intent, cut["scenario"])
+                if expected == 404:
+                    assert local[1] == "opaque"
+                if intent == "invite_link_accept" and "submit_state" in cut:
+                    assert expected == 200
+                    final = preflight(dict(cut, state=cut["submit_state"]), source, intent)
+                    accepted = int(final[0] == 200)
+                    assert (accepted, accepted) == (cut["expect_writes"], cut["expect_uses"])
+    for rule, expected in fixture["preflight"]["directory_rules"].items():
+        assert [preflight({"state": "leave"}, "directory", intent, rule)[0]
+                for intent in (None, "member_join", "knock")] == expected
+
+
 def main():
     fixture=read(ART/'fixtures/realm-invite-link-proof-kat-fixture.json')
     schemas={p.name:read(p) for p in (ART/'schemas').glob('*.json')}
     resources=Registry().with_resources((v['$id'],Resource.from_contents(v)) for v in schemas.values() if '$id' in v)
+    check_preflight(fixture,resources)
     proof_schema={'$ref':'https://arkret.org/v1/schemas/realm-invite-link.schema.json#/$defs/proof'}
     proof_validator=Draft202012Validator(proof_schema,registry=resources)
     token_validator=Draft202012Validator(schemas['realm-invite-link-token.schema.json'],registry=resources)
@@ -293,7 +373,7 @@ def main():
     assert contract['event_kind_registry']['transition_contracts']['invite_lifecycle']['states']==['pending','accepted','rejected','revoked','expired']
     for family in ['definition','lifecycle','use']:
         assert 'current_realm_invite_link_'+family in schemas['current-state.schema.json']['$defs']
-    print('Realm invite link contract: two purpose KATs, exact account binding and closed private fragment verified; native admission is a separate gate')
+    print('Realm invite link contract: same-cut entry checks, two purpose KATs, exact account binding and closed private fragment verified; native admission is a separate gate')
     return 0
 
 if __name__=='__main__':raise SystemExit(main())

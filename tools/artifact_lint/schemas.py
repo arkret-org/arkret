@@ -2327,7 +2327,7 @@ def check_composite_subject_terminal_types(
                         if not validate_domain[0] or validate_domain[1] != {"object"}:
                             lint.fail(event_registry_path, f"{component_ref} missing typed Relation domain")
                         continue
-                    if source in ENVELOPE_SUBJECT_SOURCES:
+                    if source in ENVELOPE_SUBJECT_SOURCES and source != "envelope.event_id":
                         continue
                     if not isinstance(source, str) or not source.startswith("payload."):
                         lint.fail(

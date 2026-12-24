@@ -75,13 +75,13 @@ class PeerEventSubmitGateTest(unittest.TestCase):
             gate.load_json = original_json
             gate.read_text = original_text
 
-    def test_direct_forward_producer_and_result_are_bound_to_all_four_events(self):
+    def test_direct_forward_producer_and_result_are_bound_to_all_five_events(self):
         def proofs(documents):
             return self.defs(documents)["founding_unit_device_authorization"]["properties"]["event_ids"]
 
-        for field, value in (("minItems", 3), ("maxItems", 5), ("uniqueItems", False)):
+        for field, value in (("minItems", 3), ("maxItems", 6), ("uniqueItems", False)):
             with self.subTest(field=field):
-                self.assert_red(lambda docs: proofs(docs).update({field: value}), "one Device proof with four ordered Event IDs")
+                self.assert_red(lambda docs: proofs(docs).update({field: value}), "one Device proof with five ordered Event IDs")
 
         self.assert_red(
             lambda docs: self.defs(docs)["peer_submit_request_body"]["properties"]["service_resolutions"].update(maxItems=4),
@@ -89,11 +89,11 @@ class PeerEventSubmitGateTest(unittest.TestCase):
         )
         self.assert_red(
             lambda docs: self.defs(docs)["peer_authority_forward_response_body"]["properties"]["response_body"]["oneOf"].pop(),
-            "exactly four source Commits",
+            "exactly five source Commits",
         )
         self.assert_red(
             lambda docs: self.defs(docs)["direct_conversation_founding_acceptance_outcome"]["properties"]["commits"].update(minItems=1),
-            "exactly four source Commits",
+            "exactly five source Commits",
         )
 
     def assert_red(self, mutate=None, marker="", text_mutate=None, closure=False) -> None:
@@ -352,7 +352,7 @@ class PeerEventSubmitGateTest(unittest.TestCase):
         def mutate(documents: dict) -> None:
             self.defs(documents)["direct_conversation_founding_federation_submission"]["required"].remove("founding_authority_evidence")
 
-        self.assert_red(mutate, "four source rows and authority evidence")
+        self.assert_red(mutate, "five source rows and authority evidence")
 
     def test_direct_conversation_schema_description_keeps_commit_only_marker(self) -> None:
         def mutate(documents: dict) -> None:
@@ -364,56 +364,56 @@ class PeerEventSubmitGateTest(unittest.TestCase):
     def test_self_submit_notes_keep_commit_only_marker(self) -> None:
         def mutate(documents: dict) -> None:
             row = self.operation(documents, "ak.self.events.command.submit.v1")
-            row["notes"] = row["notes"].replace("fourth committed_at is the sole acceptance time", "acceptance time is stored separately")
+            row["notes"] = row["notes"].replace("fifth committed_at is the sole acceptance time", "acceptance time is stored separately")
 
         self.assert_red(mutate, "self Event-submit notes omits commit-only marker")
 
     def test_materialization_conflict_code_keeps_commit_only_marker(self) -> None:
         def mutate(documents: dict) -> None:
             row = self.error_code(documents, "direct_conversation_pair_materialization_conflict")
-            row["description"] = row["description"].replace("four consecutive source StreamCommits", "an opaque acceptance result")
+            row["description"] = row["description"].replace("five consecutive source StreamCommits", "an opaque acceptance result")
 
         self.assert_red(mutate, "materialization-conflict code omits commit-only marker")
 
     def test_slot_committed_code_keeps_commit_only_marker(self) -> None:
         def mutate(documents: dict) -> None:
             row = self.error_code(documents, "direct_conversation_slot_already_committed")
-            row["description"] = row["description"].replace("without changing the fourth committed_at", "without changing acceptance state")
+            row["description"] = row["description"].replace("without changing the fifth committed_at", "without changing acceptance state")
 
         self.assert_red(mutate, "slot-committed code omits commit-only marker")
 
     def test_self_submit_error_map_keeps_commit_only_marker(self) -> None:
         def mutate(documents: dict) -> None:
             row = self.error_mapping(documents, "ak.self.events.command.submit.v1")
-            row["description"] = row["description"].replace("four consecutive StreamCommits", "one opaque result")
+            row["description"] = row["description"].replace("five consecutive StreamCommits", "one opaque result")
 
         self.assert_red(mutate, "self Event-submit error-map description omits commit-only marker")
 
     def test_direct_conversation_profile_keeps_commit_only_marker(self) -> None:
         def mutate(documents: dict) -> None:
             invariants, index = self.founding_slot_invariant(documents)
-            invariants[index] = invariants[index].replace("without changing the fourth committed_at", "without changing acceptance state")
+            invariants[index] = invariants[index].replace("without changing the fifth committed_at", "without changing acceptance state")
 
         self.assert_red(mutate, "founding-slot invariant omits commit-only marker")
 
     def test_authority_schema_founding_slot_keeps_commit_only_marker(self) -> None:
         def mutate(documents: dict) -> None:
             row = self.defs(documents)["direct_conversation_founding_unit_submission"]
-            row["description"] = row["description"].replace("same four byte-identical source StreamCommits", "same opaque result")
+            row["description"] = row["description"].replace("same five byte-identical source StreamCommits", "same opaque result")
 
         self.assert_red(mutate, "authority schema founding-slot description omits commit-only marker")
 
     def test_service_surface_keeps_commit_only_marker(self) -> None:
         def text_mutate(texts: dict) -> None:
             path = (gate.SPEC_ROOT / "zh" / "sync" / "service-surface.md").resolve()
-            texts[path] = texts[path].replace("第四个 Commit 的 `committed_at` 是唯一接受时间", "接受时间另行保存")
+            texts[path] = texts[path].replace("第五个 Commit 的 `committed_at` 是唯一接受时间", "接受时间另行保存")
 
         self.assert_red(marker="service-surface Event-submit section omits commit-only marker", text_mutate=text_mutate)
 
     def test_device_lifecycle_keeps_commit_only_marker(self) -> None:
         def text_mutate(texts: dict) -> None:
             path = (gate.SPEC_ROOT / "zh" / "crypto-media" / "device-lifecycle.md").resolve()
-            texts[path] = texts[path].replace("四笔连续 source `StreamCommit`", "founding finality 由服务内部保存")
+            texts[path] = texts[path].replace("五笔连续 source `StreamCommit`", "founding finality 由服务内部保存")
 
         self.assert_red(marker="device-lifecycle accepted-founding section omits commit-only marker", text_mutate=text_mutate)
 

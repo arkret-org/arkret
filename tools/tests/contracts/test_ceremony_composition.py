@@ -140,7 +140,7 @@ class CeremonyComposition(unittest.TestCase):
         self.assertEqual(submit(body, other, "new", digest(body)), expected["changed_holder"])
         self.assertEqual(exchanges, [body["authorization_code"]])
 
-    def test_direct_forward_digest_preserves_dictionary_and_all_four_events(self):
+    def test_direct_forward_digest_preserves_dictionary_and_all_five_events(self):
         from copy import deepcopy
         from tools.generators.lib.forward_resolution import direct_device_forward_digest, verify_direct_forward
 
@@ -148,7 +148,7 @@ class CeremonyComposition(unittest.TestCase):
         forward = "direct_conversation_founding_forward"
         devices = "producer_device_evidence"
         rows = [{"event": {"event_id": f"event-{n}", "actor_id": {"account_id": {"principal_id": "agent"}},
-                           "producer_proof": {"verification_method": "owner#device"}}} for n in range(4)]
+                           "producer_proof": {"verification_method": "owner#device"}}} for n in range(5)]
         attached = {"unit": {"events": rows}, "founding_authority_evidence": {"round": 3}}
         request = {"submission_kind": "authority_forward", forward: attached,
                    "endpoint_auth_bundles": [{"endpoint_bundle_id": "owner-bundle"}]}
@@ -192,7 +192,7 @@ class CeremonyComposition(unittest.TestCase):
             ).hex(),
         )
         auth = {
-            "event_ids": [f"event-{i}" for i in range(4)],
+            "event_ids": [f"event-{i}" for i in range(5)],
             "verification_method": "owner#device",
             "destination_service_id": "G0",
             "forward_body_digest": expected,
@@ -209,7 +209,7 @@ class CeremonyComposition(unittest.TestCase):
         self.assertEqual(direct_device_forward_digest(body), expected)
         seen.clear()
         verify(body)
-        self.assertEqual(seen, [f"event-{n}" for n in range(4)])
+        self.assertEqual(seen, [f"event-{n}" for n in range(5)])
 
         def swap(x):
             array = x[forward][devices]["founding_unit_device_authorization"]["event_ids"]
@@ -237,7 +237,7 @@ class CeremonyComposition(unittest.TestCase):
             "authenticated_signer_evidence": {"verification_method": "owner#device", "subject_id": "agent"}}
         seen.clear()
         verify(request)
-        self.assertEqual(seen, [f"event-{n}" for n in range(4)])
+        self.assertEqual(seen, [f"event-{n}" for n in range(5)])
         with self.assertRaises(ValueError):
             verify(dict(request, service_resolutions=[{"service_id": "H", "version_id": 1}]))
         rows[2]["event"]["producer_proof"]["verification_method"] = "other"

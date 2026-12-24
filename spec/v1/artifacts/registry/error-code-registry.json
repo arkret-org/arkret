@@ -114,7 +114,7 @@
       "code": "duplicate_conflict",
       "http_status": 409,
       "scope": "both",
-      "description": "The same idempotency key, non-Event stable identifier or Event identity was reused with different canonical content or canonical Event bytes. An Event Envelope whose carried event_id does not match its own digest uses event_id_digest_mismatch; confirmed full-hash collision evidence uses witness_disagreement.",
+      "description": "The same idempotency key, non-Event stable identifier or Event identity was reused with different canonical content or canonical Event bytes. An Event Envelope whose carried event_id does not match its own digest uses event_id_digest_mismatch; confirmed full-hash collision evidence uses witness_disagreement. Includes changing a recovery census commitment for one intent or changing an existing page at the same offset.",
       "type_uri": "https://arkret.org/problems/duplicate_conflict",
       "title": "Duplicate conflict",
       "status": "active",
@@ -714,7 +714,7 @@
         "service_call",
         "federation_transaction"
       ],
-      "description": "A Direct Conversation founding unit is not the closed caller-authored four-Event unit. Causes include a count other than four, wrong wire order, a missing peer or founder ak.member.state{join}, a missing ak.strand.create, a fifth Event, a mixed actor/pair/profile/Realm, any envelope field naming a predecessor Event inside the unit, an envelope realm_id that is not retype(events[0] event_id), a main_strand_id that is not retype(events[3] event_id), a founding_unit_digest that does not match the recomputed value, or any request field asserting a service-allocated identifier, reservation handle or materialization draft, or a genesis whose initial_join_rule, initial_discoverability or initial_history_access is not the create-locked closed, invite_only or since_join. Carried under failed_precondition on both the self and the peer path; the whole unit is rejected with zero writes. See zh/identity/contact-and-direct-conversation.md sections 5.5 and 6.1.",
+      "description": "A Direct Conversation founding unit is not the closed caller-authored five-Event unit. Causes include a count other than five, wrong wire order, a missing peer or founder ak.member.state{join}, a missing ak.strand.create, a missing single-leaf Genesis or a sixth Event, a mixed actor/pair/profile/Realm, an unregistered predecessor reference, a scope_ref.realm_id that is not retype(events[0] event_id), a main_strand_id that is not retype(events[3] event_id), a founding_unit_digest that does not match the recomputed value, or any request field asserting a service-allocated identifier, reservation handle or materialization draft, or a genesis whose initial_join_rule, initial_discoverability or initial_history_access is not the create-locked closed, invite_only or since_join. Carried under failed_precondition on both the self and the peer path; the whole unit is rejected with zero writes. See zh/identity/contact-and-direct-conversation.md sections 5.5 and 6.1.",
       "status": "active"
     },
     {
@@ -743,7 +743,7 @@
         "auth_decision",
         "state_resolution"
       ],
-      "description": "A second accepted Direct Conversation Realm was observed for the same pair_key while both carried apparently valid founder admission, four exact Events, four consecutive source StreamCommits and founding-authority evidence, indicating slot, cutover-fence or signature equivocation by a trusted current Station. Both Realms freeze new Message, membership, policy, MLS and binding writes and all evidence is retained; implementations MUST NOT pick a winner by Realm-token lexical order or arrival order, tombstone either Realm, or migrate history. See zh/identity/contact-and-direct-conversation.md §5.7.",
+      "description": "A second accepted Direct Conversation Realm was observed for the same pair_key while both carried apparently valid founder admission, five exact Events, five consecutive source StreamCommits and founding-authority evidence, indicating slot, cutover-fence or signature equivocation by a trusted current Station. Both Realms freeze new Message, membership, policy, MLS and binding writes and all evidence is retained; implementations MUST NOT pick a winner by Realm-token lexical order or arrival order, tombstone either Realm, or migrate history. See zh/identity/contact-and-direct-conversation.md §5.7.",
       "status": "active"
     },
     {
@@ -771,7 +771,7 @@
         "service_call",
         "federation_transaction"
       ],
-      "description": "The founder's current Station already closed its local (founder_id, trust_domain_id, pair_key) founding slot with a different unit, so this unit is refused with zero writes. Carried under conflict. The caller MUST re-resolve the existing coordinates through ak.self.direct_conversation.read.resolve.v1 instead of authoring another unit; the service MUST NOT accept a second unit, degrade it to a partial acceptance or quarantine it. A byte-identical replay of the committed unit is not this code: it returns the same four byte-identical source StreamCommits without changing the fourth committed_at. See zh/identity/contact-and-direct-conversation.md section 5.5.",
+      "description": "The unique founding Station already closed its local (trust_domain_id, pair_key) founding slot with a different unit, so this unit is refused with zero writes. Carried under conflict. The caller MUST re-resolve the existing coordinates through ak.self.direct_conversation.read.resolve.v1 instead of authoring another unit; the service MUST NOT accept a second unit, degrade it to a partial acceptance or quarantine it. A byte-identical replay of the committed unit is not this code: it returns the same five byte-identical source StreamCommits without changing the fifth committed_at. See zh/identity/contact-and-direct-conversation.md section 5.5.",
       "status": "active"
     },
     {
@@ -1404,6 +1404,30 @@
       "status": "active",
       "problem_code": "failed_precondition",
       "default_recovery_class": "await_external_gate"
+    },
+    {
+      "code": "mls_join_grant_not_applicable",
+      "applies_to": [
+        "http"
+      ],
+      "description": "A visible eligible knock or non-MLS join cannot use a grant.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "default_recovery_class": "await_external_gate",
+      "scope": "service_call",
+      "response_status": 409
+    },
+    {
+      "code": "mls_join_grant_required",
+      "applies_to": [
+        "http"
+      ],
+      "description": "A visible eligible join now requires a signed MLS grant. Repeat recovery checks and confirmation before signing again.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "default_recovery_class": "await_external_gate",
+      "scope": "service_call",
+      "response_status": 409
     },
     {
       "code": "mls_governance_binding_stale",
@@ -4320,6 +4344,30 @@
       "applies_to": [
         "http"
       ]
+    },
+    {
+      "code": "census_page_missing",
+      "applies_to": [
+        "http"
+      ],
+      "description": "The authenticated recovery scope confirmation lacks a complete staged census before first acceptance. Restage the frozen pages and confirm with a fresh challenge. Never request pages for a durably accepted intent.",
+      "status": "active",
+      "problem_code": "failed_precondition",
+      "response_status": 409,
+      "default_recovery_class": "resync_state_and_rebase",
+      "scope": "service_call"
+    },
+    {
+      "code": "census_staging_capacity_exceeded",
+      "applies_to": [
+        "http"
+      ],
+      "description": "The signed recovery census lower bound or staged cumulative canonical byte count exceeds the single-census capacity. Clear the entire unconfirmed lease. Retry the same frozen intent from offset zero only after capacity expansion or lawful handoff to a capable governor.",
+      "status": "active",
+      "problem_code": "payload_too_large",
+      "response_status": 413,
+      "default_recovery_class": "await_external_gate",
+      "scope": "service_call"
     }
   ],
   "vocabulary": {

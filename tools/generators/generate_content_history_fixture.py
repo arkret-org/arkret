@@ -328,6 +328,12 @@ def build():
         'genesis_event_id': retirement_genesis}, preparation_cut)
     from tools.generators.lib.recovery_scope_cleanup import combination_fixture
     result['scope_retirement']['combination_boundaries'] = combination_fixture(result['scope_retirement'])
+    result['scope_retirement']['census_cases'] = [
+        dict(case_id='inline_empty', predecessors=0, endpoints=0, pages=0, fences=0),
+        dict(case_id='device_census', predecessors=0, endpoints=48489, pages=12, fences=48489),
+        dict(case_id='protected_staging', predecessors=0, endpoints=50000, pages=13, fences=50000),
+        dict(case_id='prior_authorizations', predecessors=150000, endpoints=1, pages=38, fences=1),
+    ]
     result['attachment_key_receive'] = attachment_receive_vector(coordinate, root, context, outer, signer, grant, recipient_public)
     return result
 

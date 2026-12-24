@@ -159,7 +159,7 @@
     },
     {
       "id": "scan_replay_fills_welcomes",
-      "requirement": "A replay of an item whose Commit is already held through scan or an earlier attempt returns duplicate and queues, in one transaction, each Welcome not queued yet that passes re-verification; a Welcome that fails stays unqueued and a further replay queues nothing.",
+      "requirement": "A first replication whose Commit is already held through scan returns duplicate and queues, in one transaction, each Welcome not queued yet that passes re-verification. A Welcome that fails stays unqueued. Replays restore the first terminal status and never revive consumed or invalidated deliveries.",
       "accept": [
         "/cases/@case_id=replay_after_scan_queues_the_missing_welcomes/variants/@variant_id=item_replay_queues_the_welcomes/expected/welcome_decisions/bob",
         "/cases/@case_id=replay_after_scan_queues_the_missing_welcomes/variants/@variant_id=second_replay_queues_nothing",
@@ -1262,6 +1262,70 @@
           ]
         }
       ]
+    }
+  ],
+  "welcome_lookup": [
+    {
+      "scenario": "signed_add",
+      "expect": "install"
+    },
+    {
+      "scenario": "missing_signature",
+      "signed": false,
+      "expect": "stop"
+    },
+    {
+      "scenario": "withheld",
+      "full": false,
+      "expect": "stop"
+    },
+    {
+      "scenario": "changed_floor",
+      "floor": 8,
+      "expect": "stop"
+    },
+    {
+      "scenario": "leave_before_release",
+      "can_release": false,
+      "expect": "stop"
+    },
+    {
+      "scenario": "session_changed",
+      "same_session": false,
+      "expect": "stop"
+    },
+    {
+      "scenario": "scan_denied",
+      "scan": false,
+      "expect": "stop"
+    },
+    {
+      "scenario": "missing_baseline",
+      "baseline": false,
+      "expect": "scan"
+    },
+    {
+      "scenario": "missing_roster",
+      "roster": false,
+      "expect": "scan"
+    },
+    {
+      "scenario": "wrong_endpoint",
+      "endpoint": false,
+      "expect": "stop"
+    },
+    {
+      "scenario": "same_position_fork",
+      "second_signed_commit": true,
+      "expect": "freeze"
+    },
+    {
+      "scenario": "maximum_position",
+      "position": 9007199254740991,
+      "continuous": false,
+      "before_position": null,
+      "limit": 1,
+      "expect": "scan"
     }
   ]
 }

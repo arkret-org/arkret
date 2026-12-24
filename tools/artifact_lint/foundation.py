@@ -356,6 +356,9 @@ def lint_field_path(lint: Lint, path: Path, ref: str, value: object) -> None:
 
 def lint_subject_field_path(lint: Lint, path: Path, ref: str, value: object) -> None:
     """Validate an explicitly sourced cell-subject field path."""
+    if value == "envelope.event_id" and ref != "ak.sidecar.exchange.control.state_writes[0].state_selector.components[2]":
+        lint.fail(path, f"{ref} uses an unregistered envelope source for this selector: {value!r}")
+        return
     lint_field_path(lint, path, ref, value)
     if not isinstance(value, str) or FIELD_PATH_RE.fullmatch(value) is None:
         return

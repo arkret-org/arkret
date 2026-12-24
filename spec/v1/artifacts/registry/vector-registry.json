@@ -844,7 +844,7 @@
       "applies_to_fixtures": [
         "blob-stream-aead-fixture.json"
       ],
-      "description": "Streaming AEAD declared-bounds negatives (declared fields only, no multi-MiB payload materialised): segment_count above 2^20, segment_bytes below 1 KiB or above 8 MiB, and segment_count inconsistent with ceil(size_bytes / segment_bytes) MUST all be rejected fail-closed (schema_violation, reason_code segment_bounds_invalid) before key derivation or any segment download.",
+      "description": "Streaming AEAD declared-bounds negatives (declared fields only, no multi-MiB payload materialised): locally derived N = max(1, ceil(size_bytes / segment_bytes)) above 1,048,576 or segment_bytes outside 1,024..8,388,608 MUST be rejected fail-closed (schema_violation, reason_code segment_bounds_invalid) before key derivation or any segment download.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/blob-stream-aead-fixture.json"
       ]
@@ -868,7 +868,7 @@
       "applies_to_fixtures": [
         "blob-stream-aead-fixture.json"
       ],
-      "description": "Streaming chunked AEAD (ak.blob.stream_aead.v1) happy path: Event and proof-hash group-state refs derive the exact winning epoch without a wire epoch; multi-segment plaintext with a short final segment is split, per-segment AEAD encrypted, incrementally verified, and the top-level ciphertext_digest is recomputed. Unresolved/non-winning refs and a different derived epoch fail closed.",
+      "description": "Streaming chunked AEAD (ak.blob.stream_aead.v1) happy path: Event and proof-hash group-state refs derive the exact winning epoch without a wire epoch; multi-segment plaintext with a short final segment is split, per-segment AEAD encrypted, incrementally verified, and the ciphertext digest is checked against the authenticated blob_ref. Unresolved/non-winning refs and a different derived epoch fail closed.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/blob-stream-aead-fixture.json"
       ]
@@ -880,7 +880,7 @@
       "applies_to_fixtures": [
         "blob-stream-aead-fixture.json"
       ],
-      "description": "Streaming AEAD scheme closure: an unknown attachment scheme MUST fail closed with unsupported_attachment_scheme (no fallback decrypt); an envelope carrying both whole-file nonce and chunked nonce_prefix/segment_* fields MUST fail blob.schema.json encrypted_attachment oneOf validation.",
+      "description": "Streaming AEAD scheme closure: an unknown attachment scheme MUST fail closed with unsupported_attachment_scheme (no fallback decrypt); a stream envelope with segment_bytes carrying nonce, nonce_prefix or segment_count MUST fail blob.schema.json encrypted_attachment validation.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/blob-stream-aead-fixture.json"
       ]
@@ -892,7 +892,7 @@
       "applies_to_fixtures": [
         "blob-stream-aead-fixture.json"
       ],
-      "description": "Streaming AEAD truncation: a dropped final segment, a last segment whose flag stays 0x00, or segment_count exhausted without last_segment_flag=0x01 MUST be rejected with segment_stream_truncated and buffered plaintext discarded.",
+      "description": "Streaming AEAD truncation: a dropped final segment, a last segment whose flag stays 0x00, or the derived segment count exhausted without last_segment_flag=0x01 MUST be rejected with segment_stream_truncated and buffered plaintext discarded.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/blob-stream-aead-fixture.json"
       ]
@@ -1870,7 +1870,7 @@
       "applies_to_profiles": [
         "ak.profile.direct_conversation_realm.v1"
       ],
-      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: A lost Direct Conversation founder never transfers the existing pair slot: ordinary recovery of the exact same (principal_id, station_id) resumes as the original founder, while timeout, root Contact recovery policy, third-party attestation and after-the-fact bilateral designation all write nothing. The non-founder remains awaiting_founder, the closed wire union has no founder_unrecoverable state, and only a genuinely different stable participant pair derives a new pair_key with no inherited history, MLS state, keys, audit identity or authority. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
+      "description": "Reserved: no conformance fixture carries this vector yet, so it is non-gating and no implementation may claim it. Obligation: A lost Direct Conversation founder never transfers the existing pair slot: ordinary recovery of the exact same (principal_id, station_id) resumes as the original founder, while timeout, root Contact recovery policy, third-party attestation and after-the-fact bilateral designation all write nothing. Only an owned Agent awaiting its controller before founding remains awaiting_founder. Either eligible Contact participant may submit before founding. Once founded but not bound, the pair is provisional; the closed wire union has no founder_unrecoverable state, and only a genuinely different stable participant pair derives a new pair_key with no inherited history, MLS state, keys, audit identity or authority. Activation: return the row to active only in the change that adds a spec/v1/artifacts/fixtures/ fixture binding this vector_id through vector_id or covers_vectors, with executable accept and reject cases for each decision point above, listed in reports/fixture-digests.json.",
       "source_refs": [
         "spec/v1/zh/identity/contact-and-direct-conversation.md"
       ]
@@ -1882,7 +1882,7 @@
       "applies_to_profiles": [
         "ak.profile.direct_conversation_realm.v1"
       ],
-      "description": "One accepted founding unit per (trust_domain_id, pair_key) slot at the unique immutable founding station G_0 across same-Station, dual-Station (direct_conversation_founding_forward from H_other != G_0), and dual-participant concurrency: either participant in {p0, p1} may resolve creation_required, submit 4-Event founding with governance_station_id == G_0, and as winning_founder complete ak.mls.genesis + peer KeyPackage claim + Add/Welcome + first encrypted message even while the static designated anchor is offline; first valid unit wins, the loser gets direct_conversation_slot_already_committed with zero writes, tampered governance_station_id != G_0 rejects with zero writes, exact replay returns the same four byte-identical source StreamCommits without changing the fourth committed_at, and the same idempotency key with a different unit is duplicate_conflict. For Direct forwarding verify the four original signatures under one method, one Device proof with four ordered Event IDs and a single resolution or one Agent proof without a dictionary. Reject mixed Device methods or authorization revisions on local and forwarded admission, revoked or expired first admission, and restore all four accepted Commits after liveness expiry. Preserve exact retries. Reject changed keyed bodies, missing, reordered, substituted or tampered evidence, and single-commit success.",
+      "description": "One accepted founding unit per (trust_domain_id, pair_key) slot at the unique immutable founding station G_0 across same-Station, dual-Station (direct_conversation_founding_forward from H_other != G_0), and dual-participant concurrency: either participant in {p0, p1} may resolve creation_required, submit five-Event founding ending in single-leaf ak.mls.genesis with governance_station_id == G_0, and as winning_founder complete peer KeyPackage claim + Add/Welcome + first encrypted message even while the static designated anchor is offline; first valid unit wins, the loser gets direct_conversation_slot_already_committed with zero writes, tampered governance_station_id != G_0 rejects with zero writes, exact replay returns the same five byte-identical source StreamCommits without changing the fifth committed_at, and the same idempotency key with a different unit is duplicate_conflict. For Direct forwarding verify the five original signatures under one method, one Device proof with five ordered Event IDs and a single resolution or one Agent proof without a dictionary. Reject mixed Device methods or authorization revisions on local and forwarded admission, revoked or expired first admission, and restore all five accepted Commits after liveness expiry. Preserve exact retries. Reject changed keyed bodies, missing, reordered, substituted or tampered evidence, and single-commit success.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/peer-event-submit-semantic-union-fixture.json",
         "spec/v1/zh/identity/contact-and-direct-conversation.md"
@@ -1895,7 +1895,7 @@
       "applies_to_profiles": [
         "ak.profile.direct_conversation_realm.v1"
       ],
-      "description": "The creation_required resolver outcome carries a closed next_founding_input whose sole member is founding_authority_evidence, with exactly one evidence branch and no Event bytes or coordinates. The caller consumes that material to author four Events, but the closed self founding submission has no founding_authority_evidence member and rejects any echo; temporarily_unavailable is returned when material cannot be assembled.",
+      "description": "The creation_required resolver outcome carries a closed next_founding_input whose sole member is founding_authority_evidence, with exactly one evidence branch and no Event bytes or coordinates. The caller consumes that material to author five Events, but the closed self founding submission has no founding_authority_evidence member and rejects any echo; temporarily_unavailable is returned when material cannot be assembled.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/peer-event-submit-semantic-union-fixture.json",
         "spec/v1/zh/identity/contact-and-direct-conversation.md"
@@ -1908,7 +1908,7 @@
       "applies_to_profiles": [
         "ak.profile.direct_conversation_realm.v1"
       ],
-      "description": "Caller-authored first-valid founding unit: byte-exact founding_unit_digest KAT over the four ordered Event IDs, realm_id and main_strand_id retyped from the first and fourth Event IDs, explicit founder membership, closed self and peer carrier branch shapes, and rejection of server-allocated identifiers, reserved or materializing drafts, coordinator election, reordering, a fifth Event and a carried coordinate field.",
+      "description": "Caller-authored first-valid founding unit: byte-exact founding_unit_digest KAT over the five ordered Event IDs, realm_id and main_strand_id retyped from the first and fourth Event IDs, explicit founder membership, closed self and peer carrier branch shapes, and rejection of server-allocated identifiers, reserved or materializing drafts, coordinator election, reordering, a missing single-leaf Genesis or a sixth Event and a carried coordinate field.",
       "source_refs": [
         "spec/v1/artifacts/fixtures/peer-event-submit-semantic-union-fixture.json",
         "spec/v1/zh/identity/contact-and-direct-conversation.md"

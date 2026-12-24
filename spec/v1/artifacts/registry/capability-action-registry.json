@@ -2057,11 +2057,19 @@
       "required_constraints": [],
       "target_event_kinds": [
         "ak.strand.move",
-        "ak.space.rebalance_ranks"
+        "ak.space.rebalance_ranks",
+        "ak.strand.create"
       ],
       "profile": null,
       "event_mapping_kind": "operation_verb",
-      "required_evaluator_checks": []
+      "required_evaluator_checks": [],
+      "target_event_conditions": {
+        "ak.strand.create": {
+          "present": "payload.initial_placement",
+          "source_space_id": null,
+          "target_space_id": "payload.initial_placement.target_space_id"
+        }
+      }
     },
     {
       "action": "ak.strand.read",

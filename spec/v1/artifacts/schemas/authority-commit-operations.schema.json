@@ -303,7 +303,16 @@
         "event_submission": {
           "allOf": [
             {
-              "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+              "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
+              "allOf": [
+                {
+                  "not": {
+                    "required": [
+                      "authority_locator_hints"
+                    ]
+                  }
+                }
+              ]
             },
             {
               "properties": {
@@ -964,6 +973,44 @@
               ]
             }
           }
+        },
+        {
+          "if": {
+            "required": [
+              "submission_kind"
+            ],
+            "properties": {
+              "submission_kind": {
+                "const": "authority_forward"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "mls_add_claim_sources"
+                  ]
+                },
+                {
+                  "required": [
+                    "successor_device_evidence"
+                  ]
+                },
+                {
+                  "required": [
+                    "direct_conversation_founding_forward"
+                  ]
+                }
+              ]
+            }
+          },
+          "then": {
+            "properties": {
+              "endpoint_auth_bundles": {
+                "maxItems": 1
+              }
+            }
+          }
         }
       ],
       "x-arkret-pcr-outward-event-kinds": [
@@ -1026,7 +1073,7 @@
               "$ref": "#/$defs/direct_conversation_founding_acceptance_outcome"
             }
           ],
-          "description": "Match the original authority forward request. Only Direct founding requires direct_conversation_founding_acceptance_outcome with all four ordered Commits. Other branches must not use it."
+          "description": "Match the original authority forward request. Only Direct founding requires direct_conversation_founding_acceptance_outcome with all five ordered Commits. Other branches must not use it."
         }
       },
       "additionalProperties": false,
@@ -1051,7 +1098,16 @@
                 ]
               }
             ]
-          }
+          },
+          "allOf": [
+            {
+              "not": {
+                "required": [
+                  "authority_locator_hints"
+                ]
+              }
+            }
+          ]
         },
         "source_commit": {
           "$ref": "./stream-commit.schema.json"
@@ -1566,7 +1622,16 @@
           }
         },
         {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
+          "allOf": [
+            {
+              "not": {
+                "required": [
+                  "authority_locator_hints"
+                ]
+              }
+            }
+          ]
         },
         {
           "properties": {
@@ -1591,7 +1656,16 @@
           }
         },
         {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
+          "allOf": [
+            {
+              "not": {
+                "required": [
+                  "authority_locator_hints"
+                ]
+              }
+            }
+          ]
         },
         {
           "properties": {
@@ -1616,7 +1690,16 @@
           }
         },
         {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
+          "allOf": [
+            {
+              "not": {
+                "required": [
+                  "authority_locator_hints"
+                ]
+              }
+            }
+          ]
         },
         {
           "properties": {
@@ -1641,7 +1724,16 @@
           }
         },
         {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
+          "allOf": [
+            {
+              "not": {
+                "required": [
+                  "authority_locator_hints"
+                ]
+              }
+            }
+          ]
         },
         {
           "properties": {
@@ -1694,7 +1786,7 @@
       "x-arkret-outcome-scope": "ordinary_realm_bootstrap_acceptance"
     },
     "founding_unit_device_authorization": {
-      "description": "One pre-admission authorization for exactly four ordered Direct founding Events covered by the origin HTTP signature and Content-Digest. Each ID MUST equal the corresponding original Event ID.",
+      "description": "One pre-admission authorization for exactly five ordered Direct founding Events covered by the origin HTTP signature and Content-Digest. Each ID MUST equal the corresponding original Event ID.",
       "type": "object",
       "required": [
         "event_ids",
@@ -1709,8 +1801,8 @@
       "properties": {
         "event_ids": {
           "type": "array",
-          "minItems": 4,
-          "maxItems": 4,
+          "minItems": 5,
+          "maxItems": 5,
           "uniqueItems": true,
           "items": {
             "$ref": "./common-ids.schema.json#/$defs/event_id"
@@ -1775,7 +1867,7 @@
     },
     "direct_conversation_founding_forward": {
       "type": "object",
-      "description": "A single ordered four-Event first admission at G_0. For Device producers, remove only /direct_conversation_founding_forward/producer_device_evidence from the complete request when computing forward_body_digest. For Agent producers, verify all four original signatures under the same Agent and method.",
+      "description": "A single ordered five-Event first admission at G_0. For Device producers, remove only /direct_conversation_founding_forward/producer_device_evidence from the complete request when computing forward_body_digest. For Agent producers, verify all five original signatures under the same Agent and method.",
       "required": [
         "unit",
         "founding_authority_evidence"
@@ -1820,7 +1912,7 @@
     },
     "direct_conversation_founding_unit_submission": {
       "type": "object",
-      "description": "Self-only caller-authored Direct Conversation founding unit. The current Station recomputes authority from current evidence and therefore rejects a founding_authority_evidence echo. The four Events are accepted atomically in this exact order with consecutive StreamCommits: realm create, founder join, peer join, strand create. realm_id is retyped from events[0].event.event_id and main_strand_id from events[3].event.event_id. Idempotency-Key header: Lowercase UUIDv7 founding slot key. Exact replay returns the same four byte-identical source StreamCommits without changing the fourth committed_at.",
+      "description": "Self-only caller-authored Direct Conversation founding unit. The current Station recomputes authority from current evidence and therefore rejects a founding_authority_evidence echo. The five Events are accepted atomically in this exact order with consecutive StreamCommits: realm create, founder join, peer join, strand create, single-leaf MLS Genesis. realm_id is retyped from events[0].event.event_id and main_strand_id from events[3].event.event_id. Idempotency-Key header: Lowercase UUIDv7 founding slot key. Exact replay returns the same five byte-identical source StreamCommits without changing the fifth committed_at.",
       "required": [
         "unit_kind",
         "events"
@@ -1831,8 +1923,8 @@
         },
         "events": {
           "type": "array",
-          "minItems": 4,
-          "maxItems": 4,
+          "minItems": 5,
+          "maxItems": 5,
           "prefixItems": [
             {
               "$ref": "#/$defs/direct_conversation_realm_create_submission"
@@ -1845,6 +1937,9 @@
             },
             {
               "$ref": "#/$defs/direct_conversation_strand_create_submission"
+            },
+            {
+              "$ref": "#/$defs/direct_conversation_mls_genesis_submission"
             }
           ],
           "items": false
@@ -1855,7 +1950,16 @@
     "direct_conversation_realm_create_submission": {
       "allOf": [
         {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
+          "allOf": [
+            {
+              "not": {
+                "required": [
+                  "authority_locator_hints"
+                ]
+              }
+            }
+          ]
         },
         {
           "properties": {
@@ -1867,13 +1971,29 @@
               }
             }
           }
+        },
+        {
+          "not": {
+            "required": [
+              "mls_group_state_material"
+            ]
+          }
         }
       ]
     },
     "direct_conversation_member_join_submission": {
       "allOf": [
         {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
+          "allOf": [
+            {
+              "not": {
+                "required": [
+                  "authority_locator_hints"
+                ]
+              }
+            }
+          ]
         },
         {
           "properties": {
@@ -1899,11 +2019,28 @@
                       }
                     }
                   }
+                },
+                "payload": {
+                  "properties": {
+                    "membership": {
+                      "const": "join"
+                    }
+                  },
+                  "required": [
+                    "membership"
+                  ]
                 }
               }
             }
           },
           "description": "payload action MUST be join. The first occurrence is the founder and the second is the peer; the pair and Realm bindings must match the realm-create Event."
+        },
+        {
+          "not": {
+            "required": [
+              "mls_group_state_material"
+            ]
+          }
         }
       ],
       "not": {
@@ -1915,7 +2052,16 @@
     "direct_conversation_strand_create_submission": {
       "allOf": [
         {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
+          "allOf": [
+            {
+              "not": {
+                "required": [
+                  "authority_locator_hints"
+                ]
+              }
+            }
+          ]
         },
         {
           "properties": {
@@ -1945,12 +2091,19 @@
               }
             }
           }
+        },
+        {
+          "not": {
+            "required": [
+              "mls_group_state_material"
+            ]
+          }
         }
       ]
     },
     "direct_conversation_founding_federation_submission": {
       "type": "object",
-      "description": "Peer-only source-committed Direct Conversation founding unit. The four committed rows have the same Event order as the self unit; their source commits have one Realm/generation/stream, consecutive positions and exact previous_commit_id linkage. The receiver derives every coordinate from the four Events, verifies the source commits and bounded authority evidence, then materializes all four rows or none without re-signing commits or creating fanout. No second acceptance receipt or finality object exists.",
+      "description": "Peer-only source-committed Direct Conversation founding unit. The five committed rows have the same Event order as the self unit; their source commits have one Realm/generation/stream, consecutive positions and exact previous_commit_id linkage. The receiver derives every coordinate from the five Events, verifies the source commits and bounded authority evidence, then materializes all five rows or none without re-signing commits or creating fanout. No second acceptance receipt or finality object exists.",
       "required": [
         "unit_kind",
         "committed_events",
@@ -1962,8 +2115,8 @@
         },
         "committed_events": {
           "type": "array",
-          "minItems": 4,
-          "maxItems": 4,
+          "minItems": 5,
+          "maxItems": 5,
           "prefixItems": [
             {
               "$ref": "#/$defs/committed_direct_conversation_realm_create"
@@ -1976,6 +2129,9 @@
             },
             {
               "$ref": "#/$defs/committed_direct_conversation_strand_create"
+            },
+            {
+              "$ref": "#/$defs/committed_direct_conversation_mls_genesis"
             }
           ],
           "items": false
@@ -2030,7 +2186,7 @@
     },
     "direct_conversation_founding_acceptance_outcome": {
       "type": "object",
-      "description": "One indivisible Direct Conversation founding outcome. Self first success, peer success and exact replay return the same four verified source commits. The commits are ordered like the unit and form one consecutive source chain; the fourth committed_at is the founding acceptance time. No receipt or per-item partial result exists. Exact replay returns the same four byte-identical source StreamCommits without changing the fourth committed_at.",
+      "description": "One indivisible Direct Conversation founding outcome. Self first success, peer success and exact replay return the same five verified source commits. The commits are ordered like the unit and form one consecutive source chain; the fifth committed_at is the founding acceptance time. No receipt or per-item partial result exists. Exact replay returns the same five byte-identical source StreamCommits without changing the fifth committed_at.",
       "required": [
         "unit_kind",
         "status",
@@ -2048,8 +2204,8 @@
         },
         "commits": {
           "type": "array",
-          "minItems": 4,
-          "maxItems": 4,
+          "minItems": 5,
+          "maxItems": 5,
           "items": {
             "$ref": "./stream-commit.schema.json"
           }
@@ -3233,7 +3389,16 @@
             {
               "allOf": [
                 {
-                  "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+                  "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
+                  "allOf": [
+                    {
+                      "not": {
+                        "required": [
+                          "authority_locator_hints"
+                        ]
+                      }
+                    }
+                  ]
                 },
                 {
                   "required": [
@@ -3271,7 +3436,16 @@
             {
               "allOf": [
                 {
-                  "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+                  "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
+                  "allOf": [
+                    {
+                      "not": {
+                        "required": [
+                          "authority_locator_hints"
+                        ]
+                      }
+                    }
+                  ]
                 },
                 {
                   "required": [
@@ -3338,7 +3512,16 @@
           }
         },
         {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
+          "allOf": [
+            {
+              "not": {
+                "required": [
+                  "authority_locator_hints"
+                ]
+              }
+            }
+          ]
         },
         {
           "properties": {
@@ -3376,7 +3559,16 @@
           ]
         },
         {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
+          "allOf": [
+            {
+              "not": {
+                "required": [
+                  "authority_locator_hints"
+                ]
+              }
+            }
+          ]
         },
         {
           "properties": {
@@ -3401,7 +3593,16 @@
           }
         },
         {
-          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission"
+          "$ref": "./service-operation-dtos.schema.json#/$defs/EventAdmissionSubmission",
+          "allOf": [
+            {
+              "not": {
+                "required": [
+                  "authority_locator_hints"
+                ]
+              }
+            }
+          ]
         },
         {
           "properties": {
@@ -3417,6 +3618,76 @@
                     }
                   }
                 }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "direct_conversation_mls_genesis_submission": {
+      "type": "object",
+      "required": [
+        "event",
+        "mls_group_state_material"
+      ],
+      "properties": {
+        "event": {
+          "$ref": "./event-envelope.schema.json",
+          "properties": {
+            "kind": {
+              "const": "ak.mls.genesis"
+            },
+            "authorization_ref": {
+              "$ref": "./event-envelope.schema.json#/$defs/direct_conversation_bootstrap_authority_ref"
+            }
+          },
+          "required": [
+            "authorization_ref",
+            "semantic_refs"
+          ]
+        },
+        "mls_group_state_material": {
+          "$ref": "#/$defs/mls_group_state_material",
+          "properties": {
+            "group_info_base64url": {
+              "maxLength": 87382
+            },
+            "ratchet_tree_base64url": {
+              "maxLength": 87382
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "committed_direct_conversation_mls_genesis": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/committed_event_submission"
+        },
+        {
+          "properties": {
+            "event_submission": {
+              "properties": {
+                "event": {
+                  "properties": {
+                    "kind": {
+                      "const": "ak.mls.genesis"
+                    },
+                    "authorization_ref": {
+                      "$ref": "./event-envelope.schema.json#/$defs/direct_conversation_bootstrap_authority_ref"
+                    }
+                  },
+                  "required": [
+                    "authorization_ref",
+                    "semantic_refs"
+                  ]
+                }
+              },
+              "not": {
+                "required": [
+                  "mls_group_state_material"
+                ]
               }
             }
           }

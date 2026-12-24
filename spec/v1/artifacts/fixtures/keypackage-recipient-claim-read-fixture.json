@@ -359,7 +359,9 @@
       "authoritative": true,
       "complete": true,
       "issuer_matches": true,
-      "expected": "unaccepted_expired"
+      "expected": "unaccepted_expired",
+      "expected_floor_writes": 1,
+      "expected_checked_at": 600
     },
     {
       "case_id": "finality_cases_in_flight_add_at_last_millisecond",
@@ -371,7 +373,9 @@
       "authoritative": true,
       "complete": true,
       "issuer_matches": true,
-      "expected": "accepted"
+      "expected": "accepted",
+      "expected_floor_writes": 0,
+      "expected_checked_at": null
     },
     {
       "case_id": "finality_cases_signed_minimum_not_yet_at_expiry",
@@ -383,7 +387,9 @@
       "authoritative": true,
       "complete": true,
       "issuer_matches": true,
-      "expected": "pending"
+      "expected": "pending",
+      "expected_floor_writes": 0,
+      "expected_checked_at": null
     },
     {
       "case_id": "finality_cases_successor_has_floor_but_only_partial_winners",
@@ -395,7 +401,9 @@
       "authoritative": true,
       "complete": false,
       "issuer_matches": true,
-      "expected": "pending"
+      "expected": "pending",
+      "expected_floor_writes": 0,
+      "expected_checked_at": null
     },
     {
       "case_id": "finality_cases_hidden_winning_scope",
@@ -407,7 +415,9 @@
       "authoritative": false,
       "complete": true,
       "issuer_matches": true,
-      "expected": "pending"
+      "expected": "pending",
+      "expected_floor_writes": 0,
+      "expected_checked_at": null
     },
     {
       "case_id": "finality_cases_foreign_claim_authenticated_station",
@@ -419,7 +429,9 @@
       "authoritative": true,
       "complete": true,
       "issuer_matches": false,
-      "expected": "pending"
+      "expected": "pending",
+      "expected_floor_writes": 0,
+      "expected_checked_at": null
     },
     {
       "case_id": "finality_cases_successor_imported_floor_and_winning_index",
@@ -431,7 +443,89 @@
       "authoritative": true,
       "complete": true,
       "issuer_matches": true,
-      "expected": "unaccepted_expired"
+      "expected": "unaccepted_expired",
+      "expected_floor_writes": 0,
+      "expected_checked_at": 300
+    },
+    {
+      "case_id": "finality_cases_authorized_deadline",
+      "name": "authorized_deadline",
+      "floor": 250,
+      "now": 300,
+      "deadline": 300,
+      "winner": false,
+      "authoritative": true,
+      "complete": true,
+      "issuer_matches": true,
+      "query": true,
+      "durable": true,
+      "expected": "unaccepted_expired",
+      "expected_floor_writes": 1,
+      "expected_checked_at": 300
+    },
+    {
+      "case_id": "finality_cases_authorized_after_deadline",
+      "name": "authorized_after_deadline",
+      "floor": 250,
+      "now": 310,
+      "deadline": 300,
+      "winner": false,
+      "authoritative": true,
+      "complete": true,
+      "issuer_matches": true,
+      "query": true,
+      "durable": true,
+      "expected": "unaccepted_expired",
+      "expected_floor_writes": 1,
+      "expected_checked_at": 310
+    },
+    {
+      "case_id": "finality_cases_before_deadline",
+      "name": "before_deadline",
+      "floor": 250,
+      "now": 299,
+      "deadline": 300,
+      "winner": false,
+      "authoritative": true,
+      "complete": true,
+      "issuer_matches": true,
+      "query": true,
+      "durable": true,
+      "expected": "pending",
+      "expected_floor_writes": 0,
+      "expected_checked_at": null
+    },
+    {
+      "case_id": "finality_cases_durability_failure",
+      "name": "durability_failure",
+      "floor": 250,
+      "now": 301,
+      "deadline": 300,
+      "winner": false,
+      "authoritative": true,
+      "complete": true,
+      "issuer_matches": true,
+      "query": true,
+      "durable": false,
+      "expected": "pending",
+      "expected_floor_writes": 0,
+      "expected_checked_at": null
+    },
+    {
+      "case_id": "finality_cases_idle_scope",
+      "name": "idle_scope",
+      "floor": 250,
+      "now": 400,
+      "deadline": 300,
+      "winner": false,
+      "authoritative": true,
+      "complete": true,
+      "issuer_matches": true,
+      "query": false,
+      "durable": true,
+      "expected": "idle",
+      "expected_floor_writes": 0,
+      "expected_checked_at": null
     }
   ],
   "disposal_cases": [
@@ -508,6 +602,54 @@
       "owner_matches": true,
       "upload_known": false,
       "expected": false
+    },
+    {
+      "case_id": "disposal_cases_sibling_awaiting_replication",
+      "name": "sibling_awaiting_replication",
+      "publication_closed": true,
+      "claims": [
+        "unaccepted_expired",
+        "pending"
+      ],
+      "owner_matches": true,
+      "upload_known": true,
+      "expected": false
+    },
+    {
+      "case_id": "disposal_cases_sibling_won_before_deadline",
+      "name": "sibling_won_before_deadline",
+      "publication_closed": true,
+      "claims": [
+        "unaccepted_expired",
+        "delivered"
+      ],
+      "owner_matches": true,
+      "upload_known": true,
+      "expected": false
+    },
+    {
+      "case_id": "disposal_cases_all_negative_but_issuance_open",
+      "name": "all_negative_but_issuance_open",
+      "publication_closed": false,
+      "claims": [
+        "unaccepted_expired",
+        "unaccepted_expired"
+      ],
+      "owner_matches": true,
+      "upload_known": true,
+      "expected": false
+    },
+    {
+      "case_id": "disposal_cases_closed_with_all_negative",
+      "name": "closed_with_all_negative",
+      "publication_closed": true,
+      "claims": [
+        "unaccepted_expired",
+        "unaccepted_expired"
+      ],
+      "owner_matches": true,
+      "upload_known": true,
+      "expected": true
     }
   ],
   "security_evidence": [
@@ -545,5 +687,105 @@
         }
       ]
     }
-  ]
+  ],
+  "physical_slot": {
+    "deadline": 300,
+    "requests": [
+      {
+        "requester": "alice",
+        "token": "a",
+        "digest": "first",
+        "expected": 1
+      },
+      {
+        "requester": "alice",
+        "token": "a",
+        "digest": "first",
+        "expected": 1
+      },
+      {
+        "requester": "alice",
+        "token": "a",
+        "digest": "changed",
+        "expected": "duplicate_conflict"
+      },
+      {
+        "requester": "alice",
+        "token": "b",
+        "digest": "second",
+        "expected": 2
+      },
+      {
+        "requester": "charlie",
+        "token": "c",
+        "digest": "third",
+        "expected": 3
+      }
+    ],
+    "expected_debits": 1,
+    "winner": 2,
+    "attempts": [
+      {
+        "claim": 1,
+        "package": "original",
+        "committed_at": 300,
+        "accepted": false
+      },
+      {
+        "claim": 2,
+        "package": "original",
+        "committed_at": 299,
+        "accepted": true
+      },
+      {
+        "claim": 3,
+        "package": "original",
+        "committed_at": 299,
+        "accepted": false
+      },
+      {
+        "claim": 4,
+        "package": "changed",
+        "committed_at": 299,
+        "accepted": false
+      }
+    ],
+    "reads": [
+      {
+        "claim": 2,
+        "now": 350,
+        "authorized": true,
+        "expected": "second"
+      },
+      {
+        "claim": 3,
+        "now": 350,
+        "authorized": true,
+        "expected": null
+      },
+      {
+        "claim": 2,
+        "now": 350,
+        "authorized": false,
+        "expected": null
+      }
+    ],
+    "limits": [
+      {
+        "issued_in_minute": 4,
+        "outstanding": 15,
+        "allow": true
+      },
+      {
+        "issued_in_minute": 5,
+        "outstanding": 5,
+        "allow": false
+      },
+      {
+        "issued_in_minute": 1,
+        "outstanding": 16,
+        "allow": false
+      }
+    ]
+  }
 }

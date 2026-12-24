@@ -10,7 +10,7 @@
     "ak.schema.realm_invite_link_token.v1",
     "ak.schema.realm_invite_link.v1"
   ],
-  "coverage_boundary": "Codec and cryptographic transcript KAT only. IDs are frozen syntactic targets; this fixture asserts no accepted link creation, issuer ledger, membership or native contract coverage. Live native tests must obtain real accepted creation originals. The restricted-link case checks original signatures, gate and reservation bindings, and expected effects at the two cuts using a reference model.",
+  "coverage_boundary": "Proof and token KATs plus a reference model for same-cut preflight, membership checks and atomic link use. Syntactic targets do not establish native admission or issuer-ledger coverage.",
   "public_key": "A6EHv_POEL4dcN0Y50vAmWfk1jCbpQ1fHdyGZBJVMbg",
   "private_key_seed": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
   "accepted_proof_cases": [
@@ -210,10 +210,10 @@
         "signature": "g8FE6LfnFd7tSLHKB5TYmoHcQgDyqKG0zGAsdfmx793YfIL2eJpUf7EAp-zgpA0YTiid4foowHLSIFwz7nXlBA"
       }
     },
-    "reservation_event_digest": "sha256:b880296339c07f984c13e7b131e05a77b1f2599bf22e2289e3a334c8b692a77a",
+    "join_event_envelope_digest": "sha256:b880296339c07f984c13e7b131e05a77b1f2599bf22e2289e3a334c8b692a77a",
     "cuts": [
       {
-        "name": "no_capacity_reserved",
+        "name": "preview_consumes_no_capacity",
         "member_check": "none",
         "prior_uses": 0,
         "replay": false,
@@ -429,5 +429,166 @@
         "original_member_cut": "knock"
       }
     ]
+  },
+  "preflight": {
+    "scenarios": [
+      {
+        "scenario": "first_attempt",
+        "state": null,
+        "expect_knock": 200,
+        "expect_accept": 409,
+        "expect_preview": 200
+      },
+      {
+        "scenario": "accepted_knock",
+        "state": "knock",
+        "expect_knock": 409,
+        "expect_accept": 200,
+        "expect_preview": 200
+      },
+      {
+        "scenario": "admin_reject",
+        "state": "leave",
+        "expect_knock": 200,
+        "expect_accept": 409,
+        "expect_preview": 200
+      },
+      {
+        "scenario": "self_withdraw",
+        "state": "leave",
+        "expect_knock": 200,
+        "expect_accept": 409,
+        "expect_preview": 200
+      },
+      {
+        "scenario": "joined",
+        "state": "join",
+        "expect_knock": 409,
+        "expect_accept": 409,
+        "expect_preview": 200
+      },
+      {
+        "scenario": "banned",
+        "state": "ban",
+        "expect_knock": 404,
+        "expect_accept": 404,
+        "expect_preview": 404
+      },
+      {
+        "scenario": "principal_denial",
+        "state": "knock",
+        "expect_knock": 404,
+        "expect_accept": 404,
+        "expect_preview": 404,
+        "principal_allowed": false
+      },
+      {
+        "scenario": "departure_cooldown",
+        "state": "leave",
+        "expect_knock": 409,
+        "expect_accept": 409,
+        "expect_preview": 200,
+        "cooldown": true
+      },
+      {
+        "scenario": "link_revoked",
+        "state": "knock",
+        "expect_knock": 404,
+        "expect_accept": 404,
+        "expect_preview": 404,
+        "source": "link",
+        "credential": "revoked"
+      },
+      {
+        "scenario": "link_exhausted",
+        "state": "knock",
+        "expect_knock": 404,
+        "expect_accept": 404,
+        "expect_preview": 404,
+        "source": "link",
+        "credential": "exhausted"
+      },
+      {
+        "scenario": "link_used",
+        "state": "leave",
+        "expect_knock": 200,
+        "expect_accept": 404,
+        "expect_preview": 200,
+        "source": "link",
+        "consumed": true
+      },
+      {
+        "scenario": "wrong_invitee",
+        "state": "knock",
+        "expect_knock": 404,
+        "expect_accept": 404,
+        "expect_preview": 404,
+        "source": "invite",
+        "credential": "wrong_account"
+      },
+      {
+        "scenario": "missing_invite_authority",
+        "state": "knock",
+        "expect_knock": 409,
+        "expect_accept": 404,
+        "expect_preview": 200,
+        "source": "invite",
+        "creator_allowed": false
+      },
+      {
+        "scenario": "rejected_before_submit",
+        "state": "knock",
+        "expect_knock": 409,
+        "expect_accept": 200,
+        "expect_preview": 200,
+        "source": "link",
+        "submit_state": "leave",
+        "expect_writes": 0,
+        "expect_uses": 0
+      },
+      {
+        "scenario": "eligible_at_submit",
+        "state": "knock",
+        "expect_knock": 409,
+        "expect_accept": 200,
+        "expect_preview": 200,
+        "source": "link",
+        "submit_state": "knock",
+        "expect_writes": 1,
+        "expect_uses": 1
+      }
+    ],
+    "directory_rules": {
+      "public": [
+        200,
+        200,
+        404
+      ],
+      "restricted": [
+        200,
+        200,
+        404
+      ],
+      "knock": [
+        200,
+        404,
+        200
+      ],
+      "knock_restricted": [
+        200,
+        404,
+        200
+      ],
+      "invite": [
+        404,
+        404,
+        404
+      ],
+      "closed": [
+        404,
+        404,
+        404
+      ]
+    }
   }
 }

@@ -530,6 +530,118 @@
         "renew": false,
         "synthetic_leave": false
       }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "controller_complete_history",
+      "input": {
+        "control_position": 1,
+        "reader": "controller",
+        "active": true,
+        "consumed": true,
+        "cursor_generation": 2,
+        "current_generation": 2,
+        "readable_floor": 4098
+      },
+      "expected": {
+        "visible": true,
+        "exact": "present"
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "agent_reentry_pre_floor",
+      "input": {
+        "control_position": 4097,
+        "reader": "agent",
+        "active": true,
+        "consumed": true,
+        "cursor_generation": 2,
+        "current_generation": 2,
+        "readable_floor": 4098
+      },
+      "expected": {
+        "visible": false,
+        "exact": "not_found"
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "agent_current_floor",
+      "input": {
+        "control_position": 4098,
+        "reader": "agent",
+        "active": true,
+        "consumed": true,
+        "cursor_generation": 2,
+        "current_generation": 2,
+        "readable_floor": 4098
+      },
+      "expected": {
+        "visible": true,
+        "exact": "present"
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "agent_old_cursor",
+      "input": {
+        "control_position": 4099,
+        "reader": "agent",
+        "active": true,
+        "consumed": true,
+        "cursor_generation": 1,
+        "current_generation": 2,
+        "readable_floor": 4098
+      },
+      "expected": {
+        "visible": false,
+        "exact": "not_found"
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "agent_missing_consume",
+      "input": {
+        "control_position": 4099,
+        "reader": "agent",
+        "active": true,
+        "consumed": false,
+        "cursor_generation": 2,
+        "current_generation": 2,
+        "readable_floor": 4098
+      },
+      "expected": {
+        "visible": false,
+        "exact": "not_found"
+      }
+    },
+    {
+      "vector_id": "ak.vector.sidecar.revoke_fail_closed.v1",
+      "case_id": "agent_removed",
+      "input": {
+        "control_position": 4099,
+        "reader": "agent",
+        "active": false,
+        "consumed": true,
+        "cursor_generation": 2,
+        "current_generation": 2,
+        "readable_floor": 4098
+      },
+      "expected": {
+        "visible": false,
+        "exact": "not_found"
+      }
     }
-  ]
+  ],
+  "control_snapshot": {
+    "prior_controls": 4097,
+    "tail_actions": [
+      "close",
+      "cancel",
+      "fail"
+    ],
+    "accepted_rows": 4100,
+    "min_pages": 2
+  }
 }

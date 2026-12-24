@@ -549,15 +549,6 @@
           },
           "minItems": 1
         },
-        "expires_at": {
-          "$ref": "#/$defs/timestamp"
-        },
-        "strand_id": {
-          "$ref": "#/$defs/strand_id"
-        },
-        "mls_group_id": {
-          "$ref": "./common-ids.schema.json#/$defs/mls_group_id"
-        },
         "endpoint_auth_bundles": {
           "$ref": "./endpoint-auth-bundle.schema.json#/$defs/dictionary"
         }
@@ -594,13 +585,7 @@
           "minimum": 0,
           "maximum": 4294967295,
           "x-arkret-member-role": "count",
-          "description": "Number of KeyPackages accepted by this upload attempt; not a boolean or a delivery guarantee."
-        },
-        "rejections": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/failure"
-          }
+          "description": "Original accepted batch size, frozen across exact retries. Never an inventory count."
         },
         "keypackage_refs": {
           "$ref": "#/$defs/keypackage_ref_array",

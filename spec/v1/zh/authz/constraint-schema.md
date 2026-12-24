@@ -641,9 +641,9 @@ MUST NOT 被实现成「先对 JSON 求 SHA-256、再签那个摘要」的第二
 或 List WIP 的 quorum，反向也不得替代管理批准。申请方离线收集签名；
 最终批准仍经原 Event submission 或已登记 creation operation 接纳并同事务消费。
 
-`list_wip` 支仅能用于 `ak.strand.move` 的 Event target：`action` MUST 为 `ak.strand.move`，
+`list_wip` 支仅能用于 `ak.strand.move` 或带 initial_placement 的 ak.strand.create 的 Event target：`action` MUST 为 `ak.strand.move`，
 `operation` MUST 是承载该 Event 的已登记提交 operation。`list_space_id` MUST 等于已签
-Event payload 的 `target_space_id`，`list_policy_revision` MUST 等于同一 authority cut 的目标
+Event payload 的 `target_space_id`（建卡取 initial_placement.target_space_id，改列或改 rank 须重新签票），`list_policy_revision` MUST 等于同一 authority cut 的目标
 List metadata current revision；任一不等均不得计票。该支不能满足 grant 或 Realm governance 层，
 其它两支也不能替代 List WIP 票。`approver_did` 投影出的 DID core id MUST 不等于发起 ActorId 的 signing principal id，
 并在同一 cut 对目标 List 持有有效的 `ak.space.update` capability；List policy 自身不授予审批权。
@@ -661,7 +661,7 @@ capability 资格共同界定；本层不增一个独立 TTL。已接纳记录�
 | 支 | 形状 | `request_canonical_digest` 的 original input |
 | --- | --- | --- |
 | `event` | `{"target_kind":"event","event_id": EventId}` | **完整预写 Event**（含它自己的 producer proof）。 |
-| `operation` | `{"target_kind":"operation"}` | 该 operation 的**原始 typed RequestBody**，仅按精确剥离路径省略 registry 登记的 evidence carrier 字段（保留单 Event `ak.self.events.command.submit.v1` 的 operation 审批正例）。对聚合提交（如四条 Direct 创世单元、多条控制单元），必须逐类登记唯一载体与精确剥离路径，未登记的聚合载体一律 fail closed；嵌套槽 MUST NOT 被当作独立完整请求单独剥离或替代外层载体。该支只允许 `approval-signature.schema.json` 当前投影出的真实 carrier operation。 |
+| `operation` | `{"target_kind":"operation"}` | 该 operation 的**原始 typed RequestBody**，仅按精确剥离路径省略 registry 登记的 evidence carrier 字段（保留单 Event `ak.self.events.command.submit.v1` 的 operation 审批正例）。对聚合提交（如五条 Direct 创世单元、多条控制单元），必须逐类登记唯一载体与精确剥离路径，未登记的聚合载体一律 fail closed；嵌套槽 MUST NOT 被当作独立完整请求单独剥离或替代外层载体。该支只允许 `approval-signature.schema.json` 当前投影出的真实 carrier operation。 |
 
 `request_canonical_digest` = `sha256:` + SHA-256(JCS(original input))。
 

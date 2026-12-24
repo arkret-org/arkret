@@ -49,6 +49,7 @@
     "limited",
     "lost",
     "matched",
+    "mls_activated",
     "not_found_blinding_enabled",
     "organization_directory_listed",
     "pinned",
@@ -133,6 +134,7 @@
     "series_sequence",
     "service_resolution_index",
     "snapshot_revision",
+    "start_index",
     "status_sequence",
     "stream_position",
     "to",
@@ -830,6 +832,10 @@
       "key-backup.schema.json#/properties/encryption/properties/kdf/allOf/0/then/properties/parameters/properties/memory_kib",
       "key-backup.schema.json#/properties/encryption/properties/kdf/properties/parameters/properties/memory_kib"
     ],
+    "mls_activated": [
+      "realm-join-intake.schema.json#/$defs/public_preview/properties/mls_activated",
+      "realm-join-intake.schema.json#/$defs/self_prepare_response_body/properties/mls_activated"
+    ],
     "new_epoch": [
       "committed-event-subscribe-frame.schema.json#/$defs/epoch_rotation_payload/properties/new_epoch"
     ],
@@ -1139,6 +1145,10 @@
     "speaking": [
       "call-signal-plaintext.schema.json#/$defs/call_signal_speaking_data/properties/speaking"
     ],
+    "start_index": [
+      "content-encryption.schema.json#/$defs/recovery_scope_cleanup_source/oneOf/2/properties/start_index",
+      "content-encryption.schema.json#/$defs/recovery_scope_cleanup_source/oneOf/3/properties/start_index"
+    ],
     "status_sequence": [
       "account-operations.schema.json#/$defs/account_status_publication_response_body/allOf/0/then/properties/status_sequence",
       "account-operations.schema.json#/$defs/account_status_publication_response_body/properties/status_sequence",
@@ -1312,7 +1322,6 @@
       "current-state.schema.json#/$defs/member_identity_update_entry/properties/value",
       "current-state.schema.json#/$defs/moderation_decision_entry/properties/value",
       "current-state.schema.json#/$defs/object_redaction_entry/properties/value",
-      "current-state.schema.json#/$defs/sidecar_exchange_control_entry/properties/value",
       "did-binding-contracts.schema.json#/$defs/normalized_did_document/properties/extensions/items/allOf/1/then/properties/value",
       "did-binding-contracts.schema.json#/$defs/normalized_did_document_extension/properties/value",
       "event-payload.schema.json#/$defs/policy_action_state_payload/properties/value",

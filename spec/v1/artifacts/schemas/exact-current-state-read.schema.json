@@ -670,7 +670,10 @@
             {
               "$ref": "#/$defs/sidecar_exact_selector"
             }
-          ]
+          ],
+          "not": {
+            "$ref": "./current-state.schema.json#/$defs/current_sidecar_exchange_controls/properties/selector"
+          }
         }
       },
       "additionalProperties": false,
@@ -921,20 +924,7 @@
           "additionalProperties": false
         },
         {
-          "type": "object",
-          "required": [
-            "kind",
-            "strand_id"
-          ],
-          "properties": {
-            "kind": {
-              "$ref": "./current-state.schema.json#/$defs/current_sidecar_exchange_controls/properties/selector/properties/kind"
-            },
-            "strand_id": {
-              "$ref": "./event-payload.schema.json#/$defs/strand_id"
-            }
-          },
-          "additionalProperties": false
+          "$ref": "./current-state.schema.json#/$defs/current_sidecar_exchange_controls/properties/selector"
         }
       ]
     },

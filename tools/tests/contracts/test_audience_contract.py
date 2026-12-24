@@ -70,7 +70,10 @@ class AudienceContractTest(unittest.TestCase):
 
     def test_private_control_selects_real_strand(self):
         check = validator("exact-current-state-read", "#/$defs/sidecar_exact_selector")
-        selector = dict(kind="sidecar_exchange_controls", strand_id=token("strand"))
+        selector = dict(kind="sidecar_exchange_controls", realm_id=token("realm"),
+                        strand_id=token("strand"), control_event_id=token("event"))
+        for key in selector:
+            self.assertFalse(check.is_valid({k: v for k, v in selector.items() if k != key}))
         check.validate(selector)
         source = dict(kind="strand", strand_id=token("strand", 2))
         self.assertFalse(check.is_valid(dict(selector, source_context_ref=source)))

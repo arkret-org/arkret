@@ -65,7 +65,7 @@ reference-disclosure 要求。无权、未知或不可证明可披露的 endpoin
 该完整 row MUST 省略，不能将 locked stub、部分 Relation 或未授权 target-side reverse edge
 写入 canonical `entries[]`。重取旧 Snapshot 时也必须重新执行同一披露判定。
 
-**状态与内容分离**。唯一内容族 `message_revision` 禁止进入任何页。G 和 H 继续维护该行，聊天历史以逐流扫描和单条精确读恢复。状态安装不得推进历史扫描或已下载水位。撤回可单独下发 object_redaction。其余状态按成员、scope 与各族附加门披露，状态来源修订可早于历史下界。
+**状态与内容分离**。唯一内容族 `message_revision` 禁止进入任何页。G 和 H 继续维护该行，聊天历史以逐流扫描和单条精确读恢复。状态安装不得推进历史扫描或已下载水位。撤回可单独下发 object_redaction。其余状态按成员、scope 与各族附加门披露，通常状态来源修订可早于历史下界。私人 `sidecar_exchange_controls` 行承载加密业务控制，严格排除此豁免。H 在计算行数、排序、分页和摘要前滤除低于 Agent 本次 readable_floor 的全部控制行及修订元数据。
 `message_reactions` 还 MUST 满足目标 Message 当前可读且未撤回；不得利用该状态行绕过目标的 history floor、scope 或 redaction，亦不得披露受限 opaque tag 计数。按[最新载体及目标双重可读规则](../sync/current-state.md)判断。可读时获准活跃聚合的来源修订可早于下界，不附旧负载、原件或密钥。客户端先验清单、页、来源与目标，正文获准显示前不得展示关联。按原键移除，撤回、失权或过期即停显并清理可见关联。安装不推进历史水位。
 重取时逐页重验当前可披露范围，任一已承诺行不再可见则拒绝整次读取。
 承担归约职责的 Station 从 snapshot 边界之后的逐 stream tail 继续运行同一 typed reducer；普通客户端安装可信完整 typed current rows 与原子 checkpoint，再连续承接可信 current 更新，不新增领域归约职责。不得用 generic patch、
@@ -109,7 +109,7 @@ signer selector、MLS 与附件验证。历史 exact by-ref 的任期 MUST 与�
 
 **个人 Sidecar 创建依据。** head 的 POST 请求体携带完整 `stream_ref`。按引用读取仅以路径中的 `snapshot_id` 定位原件，服务端重验同一账号和当前披露权限，客户端须核对已保存的流、快照与原签名。URL 不承载序列化对象。H 在私人 Realm 的当前切面签发完整快照，任期为 `"0"`。主人设备与有效 Agent 各自的 heads、floors 都只含本流一项。全部行取本流。唯一的定义行指向本流位置 0 的创建 Commit。按创建 Event 的同一 token 恢复 私人 RealmId，核主人、签名、H、位置及定义。后加入者仅按 [验签规则](../sync/server-trusted-results.md) 取得最小创世锚点，不披露早于其下界的业务原件，不新增 PCR 读取权。
 
-H 在窗口有效期内保留原始依据。签发与每次领取均重核完整账号、当前端点、原准入世代、目标下界、所含各行和原签取材的披露资格。失权、换代、错配或依据不可用时拒绝整份快照。主人历史和 Agent 本次下界分别裁剪。来源项目和账号的状态变化不得改写已签切面。
+H 在窗口有效期内保留原始依据。签发与每次领取均重核完整账号、当前端点、原准入世代、目标下界、所含各行和原签取材的披露资格。失权、换代、错配或依据不可用时拒绝整份快照。主人设备按完整历史权限取全部控制行。Agent 签发、翻页及精确读须同时核当前活跃叶、当前准入世代消费证明和 `row.revision.stream_position >= readable_floor`，独用后重入以新 Add 为界。位置 0 的创世验签例外不适用。换代或失权立即废止整份旧快照游标。来源项目和账号的状态变化不得改写已签切面。
 
 每次 exact by-ref 读取，Station MUST 在同一当前授权 cut 重验所有实际包含的 rows、heads、floors 及 exact
 accepted dependencies，包括 membership、scope、history floor、retention 与 redaction。目标自身或真实依赖失权时

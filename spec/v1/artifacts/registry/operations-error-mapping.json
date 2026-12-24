@@ -735,7 +735,9 @@
         "selector_too_complex",
         "unsupported_signature_algorithm",
         "agent_request_already_approved",
-        "agent_request_terminal_closed"
+        "agent_request_terminal_closed",
+        "mls_join_grant_required",
+        "mls_join_grant_not_applicable"
       ],
       "description": "Closed peer authority-forward, committed-replication and registered-atomic-unit ingress. Forward admission is evaluated by the current governance Station. Replication rejects unverifiable source Event/Commit coordinates, authority generation, chain, witness or visibility without re-signing or fanout. Direct Conversation founding are all-or-nothing; dependency_missing carries the registered closed details shape and no per-item partial is returned. A cross-Station real Account Device producer (Human or accepted Applet-managed) is resolved only from authority_forward producer_device_evidence: a missing, surplus or malformed member is schema_violation, signature/key/Service-history or source-Station mismatch is signature_invalid, unauthorized device, out-of-window authorization or expired evidence is device_unauthorized, and revoked and fenced devices use device_revoked and device_generation_fenced. A forwarded ak.mls.genesis or ak.mls.commit whose mls_group_state_material bytes do not hash to the original Event group_info_ref or ratchet_tree_ref is digest_mismatch with zero writes; a missing or surplus mls_group_state_material is schema_violation. A carried Welcome that fails the destination's claim-ledger re-verification is not queued and does not reject the replicated Commit. A complete ordinary Account MLS original-result-only probe whose exact complete unit has no terminal result returns not_found with zero admission writes; an Event already terminal under another key remains duplicate_conflict. Ordinary MLS admission returns claim_required with approval_required for insufficient quorum. A confirmed exact refusal permits a fresh retry key on unchanged static originals with supplemented ballots. Reuse of an already consumed nonce for a different target returns failed_precondition with approval_nonce_reused.",
       "codes": []
@@ -858,9 +860,10 @@
       "http_alias": "POST /_arkret/peer/realm-joins/preview",
       "operation_specific": [
         "not_found",
+        "failed_precondition",
         "payload_too_large"
       ],
-      "description": "Unknown Realm, unknown invite, an invite that does not bind the requested invitee, a source Station that is not the invitee's Station, a revoked or expired credential and a Realm without an effective preview policy all share one non-enumerating 404 not_found under the same fixed timing bucket. Request canonical bytes above 64 KiB are 413 payload_too_large.",
+      "description": "Unknown or hidden Realm, wrong Station or account, ban, principal denial, invalid or disallowed source, already consumed link on acceptance and disallowed intent share the same opaque 404 not_found timing bucket. Only an eligible explicit intent may fail with 409 failed_precondition for a membership mismatch or active departure cooldown. Ordinary preview never returns 409. Request canonical bytes above 64 KiB are 413 payload_too_large.",
       "codes": []
     },
     {
@@ -1637,9 +1640,11 @@
         "service_not_plaintext_visible",
         "unsupported_signature_algorithm",
         "agent_request_already_approved",
-        "agent_request_terminal_closed"
+        "agent_request_terminal_closed",
+        "mls_join_grant_required",
+        "mls_join_grant_not_applicable"
       ],
-      "description": "Endpoint-specific self authority-commit union. Ordinary and MLS branches keep single-submit semantics; Direct Conversation founding atomically commits exactly four ordered Events into four consecutive StreamCommits and returns no second receipt.",
+      "description": "Endpoint-specific self authority-commit union. Ordinary and MLS branches keep single-submit semantics; Direct Conversation founding atomically commits exactly five ordered Events into five consecutive StreamCommits and returns no second receipt.",
       "codes": [
         "authoring_request_expired"
       ]
@@ -1931,7 +1936,7 @@
         "failed_precondition",
         "payload_too_large"
       ],
-      "description": "An account or Station that does not match the authenticated session, an unknown or hidden Realm, an invalid, expired or revoked invite credential and a join policy that does not admit the declared intent share one non-enumerating 404 not_found. An intent outside the registered invite_accept, member_join and knock branches is 501 unsupported_feature. A basis, digest suite or encryption profile that cannot currently be obtained and verified is 503 revision_unavailable and never a defaulted value. A pre-state that no longer holds under the current accepted basis is 409 failed_precondition and requires a fresh preparation, never a rewrite of already signed material. Request canonical bytes above 64 KiB are 413 payload_too_large. A required authority-stream head or admission basis that cannot be derived is 503 revision_unavailable and never a defaulted position=0. For an otherwise disclosable target, no verifiable current governance Station, unreachable candidates, or candidate evidence that cannot establish one consistent verified authority return revision_unavailable (503), with no draft or default basis. Unknown or hidden targets retain opaque not_found behavior.",
+      "description": "Forward invite_accept, invite_link_accept, member_join or knock to the current governor. Unsupported intent is 501 unsupported_feature. Hidden targets, invalid sources, ban, principal denial and disallowed intents share opaque 404 not_found. Only after disclosure checks, a membership mismatch or departure cooldown returns 409 failed_precondition. For an otherwise disclosable target, unreachable candidates or inability to establish a unique verified current governor returns 503 revision_unavailable. Never infer membership or a default head. Request canonical bytes above 64 KiB are 413 payload_too_large.",
       "codes": []
     },
     {
@@ -2195,9 +2200,13 @@
         "not_found",
         "revision_unavailable",
         "failed_precondition",
-        "duplicate_conflict"
+        "duplicate_conflict",
+        "census_page_missing",
+        "rate_limited",
+        "payload_too_large",
+        "census_staging_capacity_exceeded"
       ],
-      "description": "Private native recovery scope reconciliation; failed_precondition for unprepared inventory, a still-entitled actor at first retirement without a prior terminal, or an episode already finalized as rekeyed. An existing removed/terminated terminal remains readable after rejoin subject to current reader, source and fresh delivery checks. Deterministic first domain failures are exact-replay outcomes; temporary native unavailability is not finalization. No new effect on malformed, unauthorized, missing-source or conflicting nonce reuse. A qualified first domain rejection retains the durable subject/episode/nonce to exact-I reservation without installing scope effects; a fresh challenge with changed I is duplicate_conflict, including a different inventory entry or governor. Predecessor-obligation coverage or imported native sources not yet confirmed cannot release a barrier or be reported as current scope completion; retain pending or the registered native-unavailability error. A private satisfaction record does not authorize old-episode reads. An already fulfilled predecessor uses a verified read of the immutable original audit and fresh native keeper facts, not a different-candidate write. Missing original evidence, current custody or complete lawful import is revision_unavailable with no release; a real conflicting write remains duplicate_conflict. Inconsistent exact Commit references cannot establish a successful completion. Previously durable legitimate acceptance is not retroactively expired by this live native check.",
+      "description": "Private native recovery scope reconciliation; failed_precondition for unprepared inventory, a still-entitled actor at first retirement without a prior terminal, or an episode already finalized as rekeyed. An existing removed/terminated terminal remains readable after rejoin subject to current reader, source and fresh delivery checks. Deterministic first domain failures are exact-replay outcomes; temporary native unavailability is not finalization. No new effect on malformed, unauthorized, missing-source or conflicting nonce reuse. A qualified first domain rejection retains the durable subject/episode/nonce to exact-I reservation without installing scope effects; a fresh challenge with changed I is duplicate_conflict, including a different inventory entry or governor. Predecessor-obligation coverage or imported native sources not yet confirmed cannot release a barrier or be reported as current scope completion; retain pending or the registered native-unavailability error. A private satisfaction record does not authorize old-episode reads. An already fulfilled predecessor uses a verified read of the immutable original audit and fresh native keeper facts, not a different-candidate write. Missing original evidence, current custody or complete lawful import is revision_unavailable with no release; a real conflicting write remains duplicate_conflict. Inconsistent exact Commit references cannot establish a successful completion. Previously durable legitimate acceptance is not retroactively expired by this live native check. Before initial acceptance only, an incomplete staged census at confirmation gives census_page_missing. A different commitment or conflicting page gives duplicate_conflict. Active lease contention alone yields 429 rate_limited with bounded Retry-After. A single census exceeding capacity yields 413 payload_too_large with reason census_staging_capacity_exceeded. Neither outcome finalizes the intent.",
       "codes": []
     },
     {

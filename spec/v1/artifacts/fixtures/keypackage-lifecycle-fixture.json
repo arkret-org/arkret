@@ -1608,5 +1608,81 @@
       "historical_confidentiality_restored": false
     },
     "runner": "ak.suite.crypto.keypackage_lifecycle.v1"
-  }
+  },
+  "upload_replay_cases": [
+    {
+      "case_id": "first_batch",
+      "active": true,
+      "elapsed": 0,
+      "body": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "expected": 4,
+      "new_packages": 4
+    },
+    {
+      "case_id": "lost_receipt",
+      "active": true,
+      "elapsed": 86399,
+      "body": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "expected": 4,
+      "new_packages": 0
+    },
+    {
+      "case_id": "authorization_changed",
+      "active": false,
+      "elapsed": 86399,
+      "body": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "expected": "denied",
+      "new_packages": 0
+    },
+    {
+      "case_id": "changed_body",
+      "active": true,
+      "elapsed": 86399,
+      "body": [
+        "fresh",
+        "a"
+      ],
+      "expected": "duplicate",
+      "new_packages": 0
+    },
+    {
+      "case_id": "outside_retention",
+      "active": true,
+      "elapsed": 86401,
+      "body": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "expected": "duplicate",
+      "new_packages": 0
+    },
+    {
+      "case_id": "malformed_member",
+      "active": true,
+      "elapsed": 86402,
+      "body": [
+        "fresh",
+        null
+      ],
+      "expected": "invalid",
+      "new_packages": 0
+    }
+  ]
 }

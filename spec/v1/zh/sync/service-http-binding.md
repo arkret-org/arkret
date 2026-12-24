@@ -140,7 +140,7 @@ Blob GET 的 `200` 返回完整字节，接受 Range 时以 `206` 返回区间�
 `#/$defs/self_submit_response_body`。普通 `EventAdmissionSubmission` 与 MLS Commit 保持各自单提交合同；
 `ordinary_realm_bootstrap` 是按 `contract-registry.json.realm_bootstrap_registry.ordinary_collaboration`
 固定 slot 顺序、在同一治理 Station／Realm stream 上整体接纳或整体回滚的原子分支；
-`direct_conversation_founding` 是恰四条有序 Event 的原子分支。所有 branch 共用 [authority-commit-log §5.1](./authority-commit-log.md#51-登记式原子单元normative) 登记式执行与重放规则，保留各自 typed shape。Account Station 必须先耐久保存 exact
+`direct_conversation_founding` 是恰五条有序 Event 的原子分支。所有 branch 共用 [authority-commit-log §5.1](./authority-commit-log.md#51-登记式原子单元normative) 登记式执行与重放规则，保留各自 typed shape。Account Station 必须先耐久保存 exact
 producer-signed bytes，再解析 current authority bundle 并转发；没有验证到 authority-signed
 `StreamCommit` 时不得返回 `committed` 或对其它成员 fanout。这里没有 schema 外的 `queued`／`forwarding`
 success body。`wire_scope=actor_private_event` 的 kind 不经本 operation 接纳：MUST 以 `unsupported_event_kind` 零写入拒绝，
@@ -186,6 +186,7 @@ HTTP operation 的通用 batch 分支。以后若登记独立 Event 的便捷 ba
   compact state cache miss 为 `dependency_missing`，只能经同一 ingress 完整重交，不新增取回端点。
 Realm Bot 或桥接网关直接由所属 Realm 当前治理方验证 realm_control 中的身份、控制、Device 与当前业务门；不得携跨站 Account 来源证明。普通 Account 的 producer_device_evidence 合同保持不变。历史复制只披露最小 realm_device fact，私有控制原件不进入成员 fanout。
   - Direct 创世转发的请求字典和摘要遵循[双人会话 §5.6](../identity/contact-and-direct-conversation.md#56-联邦例外)。设备分支的单份 `producer_device_evidence` 以索引 0 引用唯一一项服务解析。验证引用时展开，但计算 `forward_body_digest` 时保留冻结的请求级字典，只移除嵌套的单份设备证明。Agent 分支禁止该解析表。两分支的 HTTP 签名、Content-Digest 和幂等输入仍覆盖完整紧凑请求。
+  - 单生产者 `authority_forward` 无 `mls_add_claim_sources` 时，`endpoint_auth_bundles` 至多一项，未缓存时必须携带所需生产者原件。独立继任者证明与 Direct 创世仍按各自合同。含跨站来源的多收件人 Add 和多事件扫描页保留多项字典能力。按[联邦 §4.1](./federation.md)逐个载体测量，纯排除另核[外层 2,097,152 字节上限](../crypto-media/encryption-and-audit.md)，完整请求仍限 8,388,608 字节。
   - 其余 `authority_forward` 在同一请求中按 `producer_device_evidence` 枚举来源。各来源以零起始整数 `service_resolution_index` 引用请求顶层 `service_resolutions` 中的一份 `AuthenticatedServiceResolution`。无引用 MUST 省略表。只有一个生产者，表长为一。按首次使用顺序连续编号，拒绝未用、越界、重复或乱序项。独立解析每项原生历史得到确切 `(service_id, version_id)`，同键只允许一份。版本不同不得合并，无法确定版本则拒绝。每个引用仍须分别核对所需服务、角色、签名时点、历史授权和原签。若一份材料不能同时证明所有引用，拒绝整批。独立的继任者、MLS 领取、复制及历史离线证据保留完整自包含材料。
   - 上述非 Direct 分支的 HTTP 签名和 Content-Digest 覆盖紧凑请求原文。计算 `forward_body_digest` 和稳定重试投影前 MUST 先移除表并将每个索引原位替换为完整对象，生产者使用 `service_resolution`。其后再按各分支删除规定的可刷新证明。下文及其他章节所称此类摘要的完整请求均指该展开结果，禁止直接签索引、尝试第二种原像或因生产者凭据刷新而改写已冻结来源。展开时以只读引用处理，计入原请求资源上限，不允许递归解析。
 - `committed_replication`：携 `replications[1..100]`；每项直接是
@@ -193,13 +194,9 @@ Realm Bot 或桥接网关直接由所属 Realm 当前治理方验证 realm_contr
   `{event: 完整 source Event}`；`approval_signatures` MUST 省略，带该成员的 item 为 `schema_violation` 且零写入。
   `authority_forward` 首次准入仍将原提交中的审批证据送达治理 Station；治理 Station 在本地事务保留私密审计，
   复制接收方只依 Event／source Commit 与本机可验证的当前事实判定复制资格，不重审首次审批。
-  source Event 为 `ak.mls.commit` 时可另携
-  目标 service 托管的 recipient 的 `welcomes[]`（其它 kind 禁带），接收方在同一 replica 事务按本地 claim ledger 复核并入队
-  （[`../crypto-media/encryption-and-audit.md` §2.2](../crypto-media/encryption-and-audit.md)）。`processing`、`committed_event`
+  按 [联邦 §4.1.1](./federation.md) 另携适用的 `producer_signer_fact`、仅发本人归属站的 `join_grant`，以及 MLS Commit 必携的 `genesis_event_id` 与目标站应收的全部 `welcomes[]`。适用时同事务复核 claim 并入队。`processing`、`committed_event`
   wrapper、`recipient_witnesses` 与 destination echo 均不存在。接收方逐项验证 event/commit/ref、source
-  authority generation、同 stream 连续性；producer proof 只按 [`federation.md` §3](./federation.md) 的
-  “非治理接收方以治理签名为准”核对自身一致与治理签名，不独立解析外站 human 设备 key；并只从自己已验证的 committed membership history／typed current
-  projection 求值本机托管成员的 scope、history、reference disclosure 与 plaintext visibility；发送方字段不得
+  authority generation、同 stream 连续性；按 [联邦 §3](./federation.md) 独立验治理签名、历史签署者事实及原签，不查外站当前设备目录。按已验成员历史及当前投影核可见性，未锚定终止收存按联邦 §4.1.1 的两阶段私有封口处理。发送方字段不得
   充当 membership proof。依赖缺失时 fail closed。接收方只保存 exact source bytes，不得重做首次 admission、
   重签 Commit 或创建第二轮 fanout。response 的同序 `replication_outcomes[]` 只允许
   `{status:"stored"|"duplicate"}` 或 `{status:"rejected",reason_code}`；数组位置已绑定输入项，故不重复
@@ -208,8 +205,7 @@ Realm Bot 或桥接网关直接由所属 Realm 当前治理方验证 realm_contr
   整个 unit 要么 materialize、要么零写；不存在 per-item partial。DC dependency 缺口直接以顶层 `missing_dependencies` 数组（引用
   `direct_conversation_founding_missing_dependency_list`）承载有界 typed set，不使用外层 `details` 包装。
 
-三支都使用 operation registry 登记的 `canonical_hash/full_body/retry_safe=true`。response 丢失时只能重放
-逐字节相同完整 body，并返回原 branch outcome（包括逐项顺序与首次 `stored` 状态）；首次 `stored` 的同请求 exact replay MUST NOT 改报 `duplicate`。`duplicate` 仅表示另一个完整请求首次处理该项时已有相同 source Event / Commit。请求结果的耐久保存 MUST 与所表示的写入同事务；同 hash 异 body 为 `duplicate_conflict`。请求必须使用
+三支的传输摘要均覆盖完整正文。`authority_forward` 与 `registered_atomic_unit` 丢答时仍按 `canonical_hash/full_body/retry_safe=true` 重放完整请求。`committed_replication` 的 8 MiB 有序批次仅作传输，按 [联邦 §4.1.1](./federation.md) 逐项绑定 K_item 与 item_canonical_hash，重验后仅重投未确认且有权项。响应只对应当次请求。首次成功结果与写入同事务保存，保留期内换批恢复首次终局，首次 stored 不改报 duplicate。请求必须使用
 service-to-service authentication 绑定 source/destination service identity、operation、body digest 与有界时间窗。
 同一 replication request 内的 source coordinates 必须唯一；同一 stream 的项按 `stream_position` 严格升序，
 不同 stream 的逐项连续性与失败互不回滚。重复 coordinates 或同 stream 乱序在处理任何项前拒绝整个 request。
@@ -386,7 +382,7 @@ MLS private bytes 保持端到端加密；Station 只处理公开 transition 和
 
 ## 6. 错误与缓存
 
-`ak.self.realm_join.command.prepare.v1` 对已获准披露的目标，在无法取得可验证 current governance Station、所有候选不可达，或候选材料不能形成唯一且一致的已验证 current authority 结论时，MUST 返回 `revision_unavailable`（503），不得生成 draft、预留 Event / Commit 或回退到 caller-selected Station。未知或不可见目标、无效 invitation 与不允许该 intent 的 join policy 仍按该 operation 的统一 `not_found`（404）；只有已验证 current pre-state 与 caller intent 不再匹配时才返回 `failed_precondition`（409）。网络或暂态失败不得伪造权威缺席、position 0 或默认 basis。
+按[入群预检 §7.1](./invite-addressing.md)执行。普通预览不传 `intent`，不返回 409。`ak.self.realm_join.command.prepare.v1` 用新鲜 nonce 核验权威包，向现任 G 的 `ak.peer.realm_join.read.preview.v1` 原样传递意图。同站在相同权威切面执行。G 先核可见性、来源、封禁、主体硬门、既有链接使用和意图入口规则，失败统一 404 not_found 与固定时序分桶。仅获准意图的成员前态不符或主动退出冷却未结束返回 409 failed_precondition。H 不得猜测前态。获准披露但无法验证唯一现任 G 或候选全部不可达时，prepare 返回 503 revision_unavailable，不生成草稿、不预留位置、不回退到指定候选。
 
 - `schema_violation`：closed schema、canonical encoding 或 typed ID 失败。
 - 目标不是验证后的 current authority：使用已登记的 authority bundle 验证失败面，不输出未登记的顶层码。

@@ -310,38 +310,6 @@
         }
       ]
     },
-    "sidecar_exchange_control_entry": {
-      "type": "object",
-      "required": [
-        "tag_id",
-        "value"
-      ],
-      "properties": {
-        "tag_id": {
-          "$ref": "#/$defs/canonical_event_dot"
-        },
-        "value": {
-          "$ref": "./event-payload.schema.json#/$defs/sidecar_exchange_control_payload"
-        }
-      },
-      "additionalProperties": false
-    },
-    "sidecar_exchange_controls_value": {
-      "type": "object",
-      "required": [
-        "assertions"
-      ],
-      "properties": {
-        "assertions": {
-          "type": "array",
-          "uniqueItems": true,
-          "items": {
-            "$ref": "#/$defs/sidecar_exchange_control_entry"
-          }
-        }
-      },
-      "additionalProperties": false
-    },
     "current_sidecar_exchange_controls": {
       "type": "object",
       "required": [
@@ -355,7 +323,8 @@
           "required": [
             "kind",
             "realm_id",
-            "strand_id"
+            "strand_id",
+            "control_event_id"
           ],
           "properties": {
             "kind": {
@@ -366,6 +335,9 @@
             },
             "strand_id": {
               "$ref": "./event-payload.schema.json#/$defs/strand_id"
+            },
+            "control_event_id": {
+              "$ref": "./common-ids.schema.json#/$defs/event_id"
             }
           },
           "additionalProperties": false
@@ -374,7 +346,7 @@
           "$ref": "#/$defs/revision"
         },
         "value": {
-          "$ref": "#/$defs/sidecar_exchange_controls_value"
+          "$ref": "./encrypted-envelope.schema.json"
         }
       },
       "additionalProperties": false,

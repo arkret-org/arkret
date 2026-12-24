@@ -289,23 +289,23 @@ exact `request_event_id` 与可选的原始 `request_message`；客户端只提�
 重复响应与已消费 slot 一律零写入拒绝；Contact 镜像永不通过 Event resolve 暴露。
 
 `ak.vector.direct_conversation.founding_unit.v1` MUST 证明：caller 自行作者化的 first-valid founding unit——
-对四个有序 Event ID 的 `founding_unit_digest` 逐字节 KAT，`realm_id` 与 `main_strand_id` 分别由第一与第四个
+对五个有序 Event ID 的 `founding_unit_digest` 逐字节 KAT，`realm_id` 与 `main_strand_id` 分别由第一与第四个
 Event ID 重类型得到，founder 成员身份显式表达，self 与 peer 载体分支形状封闭；拒绝服务端分配的标识符、
-保留或物化中的草稿、协调者选举、重排、第五条 Event 以及任何被携带的坐标字段。
+保留或物化中的草稿、协调者选举、重排、缺失末槽单叶 Genesis、第六条 Event 以及任何被携带的坐标字段。
 
 `ak.vector.direct_conversation.founding_authoring_material.v1` MUST 证明：`creation_required` 解析结果携带
 `next_founding_input`，其成员名与 founding unit 提交完全一致，恰好一个 `founding_authority_evidence` 分支，
 不含 Event 字节或坐标；材料无法装配时返回 `temporarily_unavailable`；提交侧必须重新验证，绝不信任回显副本。
 
 `ak.vector.direct_conversation.founding_admission.v1` MUST 证明：每个
-`(founder_id, trust_domain_id, pair_key)` slot 在同 Station、双 Station 与 founder 多设备并发下只接纳一个
+`(trust_domain_id, pair_key)` slot 在同 Station、双 Station 与 founder 多设备并发下只接纳一个
 founding unit——首个有效 unit 胜出，失败方得到 `direct_conversation_slot_already_committed` 且零写入；
-逐字重放返回字节相同的 receipt 且不推进 `accepted_at`；同一幂等键配不同 unit 判 `duplicate_conflict`；
+逐字重放返回字节相同的五笔 StreamCommit，保留末笔 `committed_at`；同一幂等键配不同 unit 判 `duplicate_conflict`；
 任一崩溃点都收敛到同一坐标；federation 分支把缺失的有界依赖报成顶层可重试 `dependency_missing` 而非部分成功。
 
 `ak.vector.direct_conversation.founder_loss_terminality.v1` MUST 证明：失去 founder 的 Direct Conversation
 绝不转移既有 pair slot——完全相同的 `(principal_id, station_id)` 通过普通恢复重新作为原 founder 续用；
-超时、root Contact 恢复策略、第三方背书与事后双边指定一律零写入。非 founder 一方保持 `awaiting_founder`，
+超时、root Contact 恢复策略、第三方背书与事后双边指定一律零写入。仅自有 Agent 在尚未创世时等待 controller，返回 `awaiting_founder`；联系人双方在未创世时均可向同一治理站提交，已创世未绑定时返回 `provisional`，
 封闭 wire 联合体中不存在 `founder_unrecoverable` 状态；只有确实不同的稳定参与者对才派生新的 `pair_key`，
 且不继承任何历史、MLS 状态、密钥、审计身份或权限。
 
