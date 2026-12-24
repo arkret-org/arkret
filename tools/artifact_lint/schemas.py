@@ -47,6 +47,7 @@ from .core import (
     schema_validator,
     SCHEMA_ID_RE,
     SCHEMA_ID_TOKEN_RE,
+    declared_schema_inputs,
     SPEC_ROOT,
     SUPPLY_EXEMPTION_REGISTRY_PATH,
     TRUST_DOMAIN_PATTERN,
@@ -558,6 +559,8 @@ def check_schema_refs(lint: Lint, known: dict[str, set[str]]) -> None:
         schema_ids: set[str] = set()
         profile_ids: set[str] = set()
 
+        definitions = declared_schema_inputs(path, data)
+
         def visit(value: Any, json_path: str) -> None:
             if isinstance(value, dict):
                 if path.name != "event-envelope-negative-fixture.json":
@@ -585,7 +588,8 @@ def check_schema_refs(lint: Lint, known: dict[str, set[str]]) -> None:
                 for index, child in enumerate(value):
                     visit(child, f"{json_path}[{index}]")
             elif isinstance(value, str):
-                schema_ids.update(SCHEMA_ID_TOKEN_RE.findall(value))
+                if definitions.get(json_path) != value:
+                    schema_ids.update(SCHEMA_ID_TOKEN_RE.findall(value))
                 profile_ids.update(PROFILE_ID_TOKEN_RE.findall(value))
 
         visit(data, "$")

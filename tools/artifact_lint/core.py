@@ -1845,3 +1845,29 @@ def projected_property_source(properties):
             return None
         source = owner
     return tuple(source[2:].split("#", 1))
+
+
+def declared_schema_inputs(path: Path, document: object) -> dict[str, str]:
+    """Bind a definition and its own selector write without registering a built-in."""
+    if path.name != "event-acceptance-fixture.json" or not isinstance(document, dict):
+        return {}
+    result = {}
+    for index, case in enumerate(document.get("event_cases", [])):
+        if not isinstance(case, dict):
+            continue
+        event = case.get("input")
+        if not isinstance(event, dict) or event.get("kind") != "ak.schema.define":
+            continue
+        try:
+            name = event["payload"]["value"]["$id"]
+            writes = case["expected_state"]["writes"]
+        except (KeyError, TypeError):
+            continue
+        if not isinstance(name, str) or not SCHEMA_ID_TOKEN_RE.fullmatch(name):
+            continue
+        base = f"$.event_cases[{index}]"
+        result[base + ".input.payload.value.$id"] = name
+        for i, write in enumerate(writes):
+            if isinstance(write, dict) and write.get("family") == "schema_definition":
+                result[f"{base}.expected_state.writes[{i}].inputs[0]"] = name
+    return result

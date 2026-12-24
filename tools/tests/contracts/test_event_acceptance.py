@@ -475,6 +475,20 @@ class EventAcceptance(unittest.TestCase):
         if hasattr(self, "observations"):
             self.observations.append({"case_id": row["case_id"], "assertions": 1})
 
+    def test_custom_definition_is_local_to_its_own_selector_write(self):
+        from pathlib import Path
+        from tools.artifact_lint.core import declared_schema_inputs
+
+        fixture = Path("event-acceptance-fixture.json")
+        case = next(c for c in self.cases if c["input"]["kind"] == "ak.schema.define")
+        name = case["input"]["payload"]["value"]["$id"]
+        self.assertEqual(declared_schema_inputs(fixture, {"event_cases": [case]}), {
+            "$.event_cases[0].input.payload.value.$id": name,
+            "$.event_cases[0].expected_state.writes[0].inputs[0]": name,
+        })
+        unrelated = dict(case, input=dict(case["input"], kind="ak.space.create"))
+        self.assertEqual(declared_schema_inputs(fixture, {"event_cases": [unrelated]}), {})
+
     def test_atomic_admission_and_replay(self):
         for case in self.cases:
             body = case["input"]

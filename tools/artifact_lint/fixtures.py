@@ -25,6 +25,7 @@ from .core import (
     Registry,
     Resource,
     SCHEMA_ID_TOKEN_RE,
+    declared_schema_inputs,
     SPEC_ROOT,
     STATED_PREIMAGE_DIGEST_PAIRS,
     STATED_PREIMAGE_KEY_RE,
@@ -3125,6 +3126,7 @@ def check_fixtures(lint: Lint, known: dict[str, set[str]]) -> None:
                 lint.fail(path, "producer-ID collision fixture must not freeze a hand-maintained kind list")
         check_fixture_schema_validation_cases(lint, path, data)
         check_event_envelope_candidates(lint, path, data, known["event_kinds"])
+        definitions = declared_schema_inputs(path, data)
         for json_path, value, key in walk_json(data):
             if key in {"auth_weight", "authority_class"}:
                 lint.fail(path, f"{json_path} uses removed state-resolution authority field: {key}")
@@ -3135,7 +3137,7 @@ def check_fixtures(lint: Lint, known: dict[str, set[str]]) -> None:
             # schema-definition-validator-kat.json supplies documents to
             # ak.schema.define; their value.$id values are definitions,
             # not references that must already exist in the registry.
-            if path.name != "schema-definition-validator-kat.json":
+            if path.name != "schema-definition-validator-kat.json" and definitions.get(json_path) != value:
                 for schema_id in SCHEMA_ID_TOKEN_RE.findall(value):
                     if schema_id not in known["schema_ids"]:
                         lint.fail(path, f"{json_path} references unknown schema id: {schema_id}")
