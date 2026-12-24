@@ -28,7 +28,7 @@
         "GC"
       ],
       "carries": "Closed deterministic-CBOR map: exactly five identical members for all scopes. Native qualification belongs to the controller owning Station; membership, RFC transition and local scope fence belong to governance.",
-      "wire_encoding": "RFC 8949 deterministic CBOR with definite lengths; key order equals the schema map_key_order of the six registered members.",
+      "wire_encoding": "RFC 8949 deterministic CBOR with definite lengths and exactly the five registered members in deterministic key order.",
       "binding_schema_ref": "schemas/event-payload.schema.json#/$defs/mls_governance_binding",
       "key_access_revision_contract": "Monotonic unsigned 64-bit integer counter; it is never encoded or compared as a digest.",
       "external_recovery_binding": {
@@ -49,8 +49,7 @@
       "iana_codepoint": null,
       "source_refs": [
         "spec/v1/zh/crypto-media/encryption-and-audit.md"
-      ],
-      "participant_authority_preimage_schema_ref": "schemas/agent-operations.schema.json#/$defs/sidecar_participant_authority_preimage"
+      ]
     }
   ]
 }

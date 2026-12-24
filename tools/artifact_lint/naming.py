@@ -587,7 +587,7 @@ def registry_metadata_key_errors(file_name: str, document: Any) -> list[str]:
 
     if file_name == "contract-registry.json":
         required_root(("realm_actor_contract", "service_change"))
-        required_root(("content_encryption_contract", "realm_actor_native_custody"))
+        required_root(("content_encryption_contract",))
         operation_registry = document.get("operation_registry") if isinstance(document, dict) else None
         operations = operation_registry.get("operations") if isinstance(operation_registry, dict) else None
         if not isinstance(operations, list):
@@ -597,7 +597,7 @@ def registry_metadata_key_errors(file_name: str, document: Any) -> list[str]:
                 if isinstance(row, dict) and "auth_requirements" in row:
                     roots.append((f"/operation_registry/operations/{index}/auth_requirements", row["auth_requirements"]))
     elif file_name == "content-encryption-registry.json":
-        required_root(("realm_actor_native_custody",))
+        required_root(())
 
     def visit(pointer: str, node: Any) -> None:
         if isinstance(node, dict):

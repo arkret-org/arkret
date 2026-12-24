@@ -34320,11 +34320,12 @@
     "strategy_mutability": "create_locked",
     "history_grant_event_kind": "ak.mls.history_grant",
     "history_grant_schema_ref": "schemas/content-encryption.schema.json#/$defs/history_grant",
-    "coverage_schema_ref": "schemas/content-encryption.schema.json#/$defs/coverage",
     "pcr_guarantees": [
       "all_originals_from_genesis",
       "mnemonic_only_local_credential",
-      "durable_before_acceptance",
+      "accepted_events_and_ciphertext_durable_before_acceptance",
+      "local_epoch_root_queue_atomic_with_epoch_install",
+      "remote_root_custody_after_verified_deposit",
       "no_lossy_retention",
       "generation_fence_before_replay",
       "all_scope_security_closure_before_complete"
@@ -34352,7 +34353,6 @@
     "current_list_title_batch_schema_ref": "schemas/content-encryption.schema.json#/$defs/current_list_title_batch",
     "cleanup_schema_ref": "schemas/content-encryption.schema.json#/$defs/cleanup_inventory",
     "history_backup_access": "current_device_object_bound_original_root_ref_only",
-    "coverage_page_size": 256,
     "history_recovery_event_kind": "ak.mls.history_recovery",
     "recovery_source_schema_ref": "schemas/content-encryption.schema.json#/$defs/recovery_source",
     "scope_cleanup_states": [
@@ -34476,16 +34476,6 @@
         },
         "exact_committed_ref": "all_event_commit_stream_position_members_match_independently_qualified_native_originals_no_id_alias_rebinding"
       }
-    },
-    "realm_actor_native_custody": {
-      "contract_ref": "registry/contract-registry.json#/realm_actor_contract/content_backup_contract",
-      "scope": "exact_full_RealmActor_and_its_Realm",
-      "first_use": "native_Device_real_root_PUT_before_salt_and_Event",
-      "native_origin": "owning_Realm_current_governance_Station_with_exact_accepted_tenure_and_handoff_archive_import",
-      "account_origin_unchanged": true,
-      "manager_private_keys_in_station": false,
-      "restore_lane": "history_only_current_membership_scope_and_retention_gates",
-      "new_public_api": false
     },
     "history_key_receive": {
       "normative_ref": "zh/crypto-media/content-history.md#4-获授权后加入者",

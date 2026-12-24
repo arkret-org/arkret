@@ -52,7 +52,7 @@ class StructuralVocabularyTest(unittest.TestCase):
         self.assertTrue(list(validator.iter_errors({"field": "stage", "op": "eq", "value": "done"})))
 
     def test_authorization_stem_is_unambiguous_in_fields_and_types(self):
-        for name in ("auth_binding", "realm_actor_backup_auth_binding", "RealmActorBackupAuthBinding"):
+        for name in ("auth_binding", "device_auth_binding", "DeviceAuthBinding"):
             self.assertTrue(nc_lexeme_001(name), name)
         self.assertFalse(nc_lexeme_001("authorization_binding"))
 
@@ -61,7 +61,7 @@ class FixedRegistryMetadataTest(unittest.TestCase):
     def contract(self):
         return {
             "realm_actor_contract": {"service_change": {"source_disclosure": {"device": []}}},
-            "content_encryption_contract": {"realm_actor_native_custody": {}},
+            "content_encryption_contract": {"schemes": [], "strategies": []},
             "operation_registry": {"operations": []},
         }
 
